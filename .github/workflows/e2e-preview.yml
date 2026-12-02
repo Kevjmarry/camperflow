@@ -1,0 +1,72 @@
+name: E2E (mobile) on Vercel preview
+
+# Runs the Playwright mobile suite (Pixel 7 / Chromium + iPhone 13 / WebKit) against
+# each Vercel *preview* deployment. Vercel's GitHub integration creates a GitHub
+# deployment per push; when it reports success, this workflow runs on that commit and
+# shows up as a check on the PR.
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+# The suite writes to the shared Alpine demo company and resets it afterwards, so runs
+# must never overlap (one run's reset would wipe another run's test bookings).
+concurrency:
+  group: e2e-demo-company
+  cancel-in-progress: false
+
+jobs:
+  e2e-mobile:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      startsWith(github.event.deployment_status.environment, 'Preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PLAYWRIGHT_BASE_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+      # Must point at the same Supabase project the preview deployment uses.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+      # Staff login in the Alpine demo company (setup aborts for any other company).
+      E2E_STAFF_EMAIL: ${{ secrets.E2E_STAFF_EMAIL }}
+      E2E_STAFF_PASSWORD: ${{ secrets.E2E_STAFF_PASSWORD }}
+      # Optional: only needed if Vercel Deployment Protection is on for previews.
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - name: Check required secrets
+        run: |
+          missing=0
+          for v in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY E2E_STAFF_EMAIL E2E_STAFF_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::Missing repository secret for $v (see tests/e2e/README.md)"; missing=1; fi
+          done
+          [ -n "$PLAYWRIGHT_BASE_URL" ] || { echo "::error::Deployment has no preview URL"; missing=1; }
+          exit $missing
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Run mobile e2e suite
+        run: npx playwright test --project=checklist-mobile-chromium --project=checklist-mobile-webkit
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.event.deployment.sha }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

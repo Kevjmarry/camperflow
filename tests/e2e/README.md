@@ -31,6 +31,26 @@ npx playwright show-report
 
 Uses a running dev server on :3000 or starts `npm run dev`.
 
+### CI (GitHub Actions)
+
+`.github/workflows/e2e-preview.yml` runs both mobile projects against every successful
+Vercel **preview** deployment (`deployment_status` event), so results appear as a check
+on the PR. Runs are serialized repo-wide because they share the demo company.
+
+Repository secrets (Settings → Secrets and variables → Actions → New repository secret):
+
+| Secret | Value |
+|---|---|
+| `E2E_SUPABASE_URL` | Supabase URL used by **Preview** deployments (Vercel env `NEXT_PUBLIC_SUPABASE_URL`) |
+| `E2E_SUPABASE_ANON_KEY` | Matching anon key (`NEXT_PUBLIC_SUPABASE_ANON_KEY`) |
+| `E2E_STAFF_EMAIL` | Demo-company staff login |
+| `E2E_STAFF_PASSWORD` | Its password |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` | Only if Vercel Deployment Protection is on for previews: Vercel → Project → Settings → Deployment Protection → Protection Bypass for Automation |
+
+The suite never types the password into the browser (setup signs in from Node and
+injects session cookies), and setup/teardown record no traces, so credentials don't
+end up in uploaded artifacts. The bypass secret is only ever sent as a header.
+
 ### Demo reset (automatic, opt-out)
 
 After the checklist projects finish, the `demo-reset` teardown restores the demo company
