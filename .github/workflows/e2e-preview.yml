@@ -21,7 +21,8 @@ jobs:
     if: >-
       github.event.deployment_status.state == 'success' &&
       startsWith(github.event.deployment_status.environment, 'Preview')
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is 26.04, which Playwright 1.60 does not support.
+    runs-on: ubuntu-24.04
     # Official Playwright image: Chromium + WebKit and their system libraries are
     # preinstalled, so no apt step on the runner. Keep the tag in sync with the
     # @playwright/test version in package-lock.json.
