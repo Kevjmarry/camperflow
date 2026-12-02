@@ -22,7 +22,16 @@ jobs:
       github.event.deployment_status.state == 'success' &&
       startsWith(github.event.deployment_status.environment, 'Preview')
     runs-on: ubuntu-latest
+    # Official Playwright image: Chromium + WebKit and their system libraries are
+    # preinstalled, so no apt step on the runner. Keep the tag in sync with the
+    # @playwright/test version in package-lock.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      options: --ipc=host
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     env:
       PLAYWRIGHT_BASE_URL: ${{ github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
       # Must point at the same Supabase project the preview deployment uses.
@@ -54,9 +63,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium webkit
 
       - name: Run mobile e2e suite
         run: npx playwright test --project=checklist-mobile-chromium --project=checklist-mobile-webkit
