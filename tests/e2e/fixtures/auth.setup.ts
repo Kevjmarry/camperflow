@@ -1,20 +1,18 @@
-import { test as setup } from '@playwright/test';
-import path from 'path';
+import { test as setup, expect } from '@playwright/test';
+import { demoStaffClient, requireEnv, STAFF_SESSION_FILE } from './demo-guard';
 
-// Staff session setup — implemented in Phase 8 batch 2.
-//
-// Plan:
-// 1. Call Supabase Admin API (generateLink) to get a magic link token directly — no email inbox needed.
-// 2. Navigate to that token URL on localhost to establish a real Supabase session.
-// 3. Save the resulting session via page.context().storageState() to STAFF_SESSION_FILE below.
-// 4. All staff test projects declare: use: { storageState: STAFF_SESSION_FILE }
-//
-// data-testid philosophy:
-// Any element Playwright needs to interact with should carry data-testid="<descriptive-name>".
-// Never select by CSS class, nth-child, or arbitrary text content.
+// Staff session setup: logs in through the real login form and saves the session.
+// Before touching the browser it verifies (via demo-guard) that the e2e user belongs
+// to the demo company — the run aborts for any other company.
 
-export const STAFF_SESSION_FILE = path.join(__dirname, '.auth', 'staff.json');
+setup('authenticate as demo-company staff', async ({ page }) => {
+  await demoStaffClient(); // throws unless the user is in the demo company
 
-setup('authenticate as staff', async () => {
-  setup.skip(true, 'Staff auth not implemented yet — see Phase 8 batch 2');
+  await page.goto('/en/staff/login');
+  await page.locator('#email').fill(requireEnv('E2E_STAFF_EMAIL'));
+  await page.locator('#password').fill(requireEnv('E2E_STAFF_PASSWORD'));
+  await page.locator('form button[type="submit"]').click();
+  await expect(page).not.toHaveURL(/\/staff\/login/, { timeout: 60_000 });
+
+  await page.context().storageState({ path: STAFF_SESSION_FILE });
 });
