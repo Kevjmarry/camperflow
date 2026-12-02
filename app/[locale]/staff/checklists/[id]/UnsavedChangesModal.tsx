@@ -54,6 +54,7 @@ export default function UnsavedChangesModal({
       <div
         role="alertdialog"
         aria-modal="true"
+        data-testid="unsaved-changes-modal"
         className="surface"
         style={{
           width: '100%',

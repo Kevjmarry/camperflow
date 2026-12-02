@@ -14,6 +14,7 @@ export default function SaveErrorNotice({ onRetry, message }: SaveErrorNoticePro
   return (
     <div
       role="alert"
+      data-testid="save-error-notice"
       style={{
         display: 'flex',
         alignItems: 'center',

@@ -2312,6 +2312,7 @@ export default function ChecklistDetailClient({
               )}
               <button
                 type="button"
+                data-testid="return-complete-button"
                 onClick={() => { setReturnBlockedError(null); void withSavesFlushed(handleReturnCompleteButton); }}
                 disabled={returnCompleting}
                 style={{

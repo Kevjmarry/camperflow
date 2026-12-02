@@ -145,6 +145,7 @@ export default function ChecklistItem({
 
   return (
     <div
+      data-testid={`checklist-item-${item.id}`}
       style={{
         border: isFlagged
           ? '1px solid #f59e0b'
@@ -282,6 +283,7 @@ export default function ChecklistItem({
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                 <button
                   type="button"
+                  data-testid="item-notes-toggle"
                   onClick={onToggleNotes}
                   style={{
                     fontSize: '12px',
@@ -384,6 +386,7 @@ export default function ChecklistItem({
 
           {!isChecklistLocked && isNotesOpen && (
             <textarea
+              data-testid="item-notes-input"
               placeholder={t('notesPlaceholder')}
               value={item.notes ?? ''}
               onChange={(e) => onNotesChange(e.target.value)}

@@ -1,4 +1,11 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
+import fs from 'fs';
+
+// Load Supabase URL/anon key (.env.local) and the e2e demo login (.env.e2e.local).
+// Both files are gitignored (.env*). Existing process env vars win.
+for (const file of ['.env.local', '.env.e2e.local']) {
+  if (fs.existsSync(file)) process.loadEnvFile(file);
+}
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -6,11 +13,21 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   workers: 1,
-  reporter: [['html', { open: 'never' }]],
+  reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
   },
+  // Start the dev server if one isn't already running on :3000.
+  webServer: process.env.PLAYWRIGHT_BASE_URL
+    ? undefined
+    : {
+        command: 'npm run dev',
+        url: 'http://localhost:3000',
+        reuseExistingServer: true,
+        timeout: 180_000,
+      },
   projects: [
     // Guest tests — no auth needed
     {
@@ -18,20 +35,56 @@ export default defineConfig({
       testMatch: '**/flows/guest*.spec.ts',
     },
 
-    // Staff auth setup — uncomment in batch 2 when auth is implemented
-    // {
-    //   name: 'staff-setup',
-    //   testMatch: '**/fixtures/auth.setup.ts',
-    // },
+    // Staff login for the demo company. Aborts unless E2E_STAFF_EMAIL belongs to the
+    // demo company (see tests/e2e/fixtures/demo-guard.ts). After every dependent
+    // project finishes, 'demo-reset' restores the demo company from its snapshot
+    // (opt out with E2E_SKIP_DEMO_RESET=1).
+    {
+      name: 'staff-setup',
+      testMatch: '**/fixtures/auth.setup.ts',
+      teardown: 'demo-reset',
+    },
+    {
+      name: 'demo-reset',
+      testMatch: '**/fixtures/demo-reset.teardown.ts',
+    },
 
-    // Staff tests — uncomment in batch 2 once auth.setup.ts is implemented
+    // PR #1 checklist save reliability on mobile: Android/Chromium and iPhone/WebKit.
+    {
+      name: 'checklist-mobile-chromium',
+      testMatch: '**/flows/checklist-save-reliability.spec.ts',
+      dependencies: ['staff-setup'],
+      timeout: 120_000,
+      use: {
+        ...devices['Pixel 7'],
+        storageState: 'tests/e2e/.auth/staff.json',
+        // The app's service worker (public/sw.js) handles fetches itself, and Playwright
+        // can't intercept requests a service worker handles. Block it so page.route() can
+        // simulate failed saves (WebKit otherwise lets them through).
+        serviceWorkers: 'block',
+      },
+    },
+    {
+      name: 'checklist-mobile-webkit',
+      testMatch: '**/flows/checklist-save-reliability.spec.ts',
+      dependencies: ['staff-setup'],
+      timeout: 120_000,
+      use: {
+        ...devices['iPhone 13'],
+        storageState: 'tests/e2e/.auth/staff.json',
+        // The app's service worker (public/sw.js) handles fetches itself, and Playwright
+        // can't intercept requests a service worker handles. Block it so page.route() can
+        // simulate failed saves (WebKit otherwise lets them through).
+        serviceWorkers: 'block',
+      },
+    },
+
+    // Staff smoke tests — still skipped inside the spec until enabled.
     // {
     //   name: 'staff',
-    //   testMatch: '**/flows/!(guest)*.spec.ts',
+    //   testMatch: '**/flows/staff*.spec.ts',
     //   dependencies: ['staff-setup'],
-    //   use: {
-    //     storageState: 'tests/e2e/.auth/staff.json',
-    //   },
+    //   use: { storageState: 'tests/e2e/.auth/staff.json' },
     // },
   ],
 });

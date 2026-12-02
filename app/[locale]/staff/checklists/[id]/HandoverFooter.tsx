@@ -33,6 +33,7 @@ export default function HandoverFooter({ completing, blockedError, onComplete }:
         <button
           type="button"
           className="btn btn-primary"
+          data-testid="handover-complete-button"
           onClick={onComplete}
           disabled={completing}
           style={{
