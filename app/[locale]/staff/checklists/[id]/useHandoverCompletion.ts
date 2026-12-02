@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 import type { ChecklistInstanceType, ChecklistItemType, SyncError } from './types';
 import { parseSyncError, isLockError, getPickupAuditDisplayLabel } from './helpers';
 
@@ -33,7 +33,8 @@ interface UseHandoverCompletionProps {
   getMissingPickupData: () => string[];
   navigateAfterCompletion: () => void;
   pickupExtrasCheckedRef: MutableRefObject<Record<string, boolean>>;
-  staffMetaRef: MutableRefObject<Record<string, unknown>>;
+  /** Serialized single-key write to bookings.staff_metadata (re-reads the row, replaces only its key). */
+  patchStaffMeta: (key: string, value: unknown) => Promise<{ error: PostgrestError | null }>;
   t: (key: string, ...args: any[]) => string;
 }
 
@@ -53,7 +54,7 @@ export function useHandoverCompletion({
   getMissingPickupData,
   navigateAfterCompletion,
   pickupExtrasCheckedRef,
-  staffMetaRef,
+  patchStaffMeta,
   t,
 }: UseHandoverCompletionProps) {
   const [handoverCompleting, setHandoverCompleting] = useState(false);
@@ -98,9 +99,9 @@ export function useHandoverCompletion({
 
     // Transition booking to on_rent and persist handed_over_extras as two separate
     // writes. Once this handover is completed, migration 080's append-only trigger
-    // guards bookings.staff_metadata for this booking — if a concurrent session added
-    // an evidence photo since our last sync, staffMetaRef.current is stale and the
-    // metadata write can be rejected. Keeping status a separate statement means that
+    // guards bookings.staff_metadata evidence photos for this booking. patchStaffMeta
+    // re-reads the row and replaces only handed_over_extras, so a photo another session
+    // added is preserved; keeping status a separate statement still means a metadata
     // rejection can never block the on_rent transition itself.
     // The DB trigger on bookings (migration 011) will recompute vehicle readiness.
     // Guarded by .eq('status', 'confirmed') so we never downgrade an already-on-rent booking.
@@ -135,10 +136,7 @@ export function useHandoverCompletion({
         }
       }
 
-      const { error: metaSyncError } = await supabase
-        .from('bookings')
-        .update({ staff_metadata: { ...staffMetaRef.current, handed_over_extras: handedOverIds } })
-        .eq('id', instance.booking_id);
+      const { error: metaSyncError } = await patchStaffMeta('handed_over_extras', handedOverIds);
 
       if (metaSyncError) {
         // Non-fatal: the booking status transition above already succeeded independently.

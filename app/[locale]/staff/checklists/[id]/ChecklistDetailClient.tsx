@@ -5,6 +5,7 @@ import type { ComponentProps } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
+import type { PostgrestError } from '@supabase/supabase-js';
 import PageContainer from '@/components/PageContainer';
 import BackLink from '@/components/staff/BackLink';
 
@@ -25,6 +26,8 @@ import HandoverFooter from './HandoverFooter';
 import StandardChecklistSections from './StandardChecklistSections';
 import ReopenHistorySection from './ReopenHistorySection';
 import ReturnOfficeSectionCard from './ReturnOfficeSectionCard';
+import SaveErrorNotice from './SaveErrorNotice';
+import UnsavedChangesModal from './UnsavedChangesModal';
 
 import { useChecklistUser } from './useChecklistUser';
 import { useChecklistStatusSync } from './useChecklistStatusSync';
@@ -43,6 +46,49 @@ import type {
   EvidencePhoto,
   HandoverField,
 } from './types';
+
+// ─── Save-reliability helpers ─────────────────────────────────────────────────
+
+/** Key-order-independent JSON serialisation — jsonb reorders object keys on the way back. */
+function stableStringify(value: unknown): string {
+  if (value === undefined) return 'null';
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  const obj = value as Record<string, unknown>;
+  return `{${Object.keys(obj).sort().map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`).join(',')}}`;
+}
+
+/** Compares one item field as the server would return it ('' and null notes are equivalent; timestamps by instant). */
+function itemFieldEquals(key: string, a: unknown, b: unknown): boolean {
+  const norm = (v: unknown) => (v === '' || v === undefined ? null : v);
+  const x = norm(a);
+  const y = norm(b);
+  if (key === 'checked_at' && typeof x === 'string' && typeof y === 'string') return Date.parse(x) === Date.parse(y);
+  return x === y;
+}
+
+/** An update that matched no rows (e.g. filtered by RLS) — treated as "not saved", never as success. */
+function noRowsError(): PostgrestError {
+  return { name: 'PostgrestError', message: 'No rows updated', code: 'no_rows_updated', details: '', hint: '' } as PostgrestError;
+}
+
+/** Normalises a thrown exception (e.g. network failure) into the same error shape as a Supabase error. */
+function thrownError(e: unknown): PostgrestError {
+  const message = e instanceof Error ? e.message : String(e);
+  return { name: 'PostgrestError', message, code: 'client_exception', details: '', hint: '' } as PostgrestError;
+}
+
+const NOTE_SAVE_DEBOUNCE_MS = 800;
+
+/**
+ * After our own save is confirmed, a dirty value is released on the next server snapshot
+ * once this long has passed, even if it doesn't match. Items have no updated_at, so this is
+ * how another user's later change (e.g. an uncheck or note edit) eventually becomes visible.
+ * Shorter than this risks a refresh that started before the save reverting it.
+ */
+const CONFIRMED_DIRTY_RELEASE_MS = 15_000;
+
+type SaveState = 'saving' | 'error';
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
@@ -98,6 +144,8 @@ export default function ChecklistDetailClient({
   });
   const pickupExtrasCheckedRef = useRef(pickupExtrasChecked);
   pickupExtrasCheckedRef.current = pickupExtrasChecked;
+  const extrasCheckedRef = useRef(extrasChecked);
+  extrasCheckedRef.current = extrasChecked;
 
   const [evidencePhotos, setEvidencePhotos] = useState<{ general: EvidencePhoto[]; damage: EvidencePhoto[]; id: EvidencePhoto[] }>({
     general: [],
@@ -156,8 +204,222 @@ export default function ChecklistDetailClient({
       : {}
   );
 
+  // Always-current view of localItems for code that runs after an await.
+  const localItemsRef = useRef(localItems);
+  localItemsRef.current = localItems;
+
+  // ── Save reliability ─────────────────────────────────────────────────────────
+  // Local edits the server hasn't confirmed yet. A dirty field is only released once
+  // incoming server data matches it (or, for check state, is newer) — NOT when the
+  // write resolves — so a refresh that started before the save can never revert it.
+  // confirmedAt: per field, when our save of the CURRENT local value was confirmed by the server.
+  const dirtyItemsRef = useRef<Map<string, {
+    fields: Partial<ChecklistItemType>;
+    at: number;
+    confirmedAt: Partial<Record<string, number>>;
+  }>>(new Map());
+  const dirtyMetaRef = useRef<Record<string, unknown>>({});
+  const dirtyMetaConfirmedAtRef = useRef<Record<string, number>>({});
+
+  const markItemDirty = (itemId: string, fields: Partial<ChecklistItemType>) => {
+    const prev = dirtyItemsRef.current.get(itemId);
+    const confirmedAt = { ...(prev?.confirmedAt ?? {}) };
+    for (const k of Object.keys(fields)) delete confirmedAt[k]; // a new edit is unconfirmed again
+    dirtyItemsRef.current.set(itemId, { fields: { ...(prev?.fields ?? {}), ...fields }, at: Date.now(), confirmedAt });
+  };
+  /** Records that the server accepted these values — only for fields whose local value is still the one written. */
+  const confirmItemFields = (itemIds: string[], written: Partial<ChecklistItemType>) => {
+    const now = Date.now();
+    for (const id of itemIds) {
+      const entry = dirtyItemsRef.current.get(id);
+      if (!entry) continue;
+      for (const [k, v] of Object.entries(written)) {
+        if (k in entry.fields && itemFieldEquals(k, (entry.fields as any)[k], v)) entry.confirmedAt[k] = now;
+      }
+    }
+  };
+  const clearItemDirty = (itemIds: string[], keys: (keyof ChecklistItemType)[]) => {
+    for (const id of itemIds) {
+      const entry = dirtyItemsRef.current.get(id);
+      if (!entry) continue;
+      for (const k of keys) { delete entry.fields[k]; delete entry.confirmedAt[k]; }
+      if (Object.keys(entry.fields).length === 0) dirtyItemsRef.current.delete(id);
+    }
+  };
+  /** Rolls back only the check state of the given items — never touches newer edits elsewhere (e.g. notes). */
+  const revertChecked = (itemIds: string[], prevItems: ChecklistItemType[]) => {
+    clearItemDirty(itemIds, ['checked', 'checked_at', 'checked_by']);
+    setLocalItems((cur) =>
+      cur.map((it) => {
+        if (!itemIds.includes(it.id)) return it;
+        const p = prevItems.find((x) => x.id === it.id);
+        return p ? { ...it, checked: p.checked, checked_at: p.checked_at, checked_by: p.checked_by } : it;
+      })
+    );
+  };
+
+  // Per-key save status ("note:<itemId>", "meta:<staff_metadata key>") + retry callbacks.
+  const [saveStatus, setSaveStatusState] = useState<Record<string, SaveState>>({});
+  const saveStatusRef = useRef<Record<string, SaveState>>({});
+  const saveRetryRef = useRef<Record<string, () => void>>({});
+  const setSaveStatus = (key: string, state: SaveState | null, retry?: () => void) => {
+    const next = { ...saveStatusRef.current };
+    if (state) next[key] = state;
+    else delete next[key];
+    saveStatusRef.current = next;
+    setSaveStatusState(next);
+    if (retry) saveRetryRef.current[key] = retry;
+    else if (!state) delete saveRetryRef.current[key];
+  };
+  const retryAllFailedSaves = () => {
+    Object.entries(saveStatusRef.current)
+      .filter(([, s]) => s === 'error')
+      .forEach(([k]) => saveRetryRef.current[k]?.());
+  };
+
+  // ── bookings.staff_metadata: serialized, single-key read-then-write ─────────
+  // Writes run one at a time; each re-reads the row and replaces ONLY its own key,
+  // so rapid local edits and other sessions' keys are not clobbered.
+  // Residual risk: two devices writing within the same read→write window can still race
+  // (closing that needs a server-side merge RPC — tracked as a follow-up).
+  const metaQueueRef = useRef<Promise<unknown>>(Promise.resolve());
+  const metaPendingRef = useRef<Record<string, number>>({});
+
+  const patchStaffMeta = (key: string, value: unknown): Promise<{ error: PostgrestError | null }> => {
+    const bookingId = instance.booking_id;
+    if (!bookingId) return Promise.resolve({ error: null });
+    // Optimistic: callers that build on staffMetaRef (e.g. appending photos) see this immediately.
+    staffMetaRef.current = { ...staffMetaRef.current, [key]: value };
+    dirtyMetaRef.current[key] = value;
+    delete dirtyMetaConfirmedAtRef.current[key]; // a new edit is unconfirmed again
+    metaPendingRef.current[key] = (metaPendingRef.current[key] ?? 0) + 1;
+    setSaveStatus(`meta:${key}`, 'saving');
+
+    let written: unknown;
+    const run = async (): Promise<{ error: PostgrestError | null }> => {
+      try {
+        // Newest local value for this key — coalesces rapid edits.
+        const localValue = staffMetaRef.current[key];
+        written = localValue;
+        const { data, error: readError } = await supabase
+          .from('bookings')
+          .select('staff_metadata')
+          .eq('id', bookingId)
+          .single();
+        if (readError) return { error: readError };
+        const fresh = ((data as { staff_metadata?: Record<string, unknown> | null } | null)?.staff_metadata ?? {});
+        const newMeta = { ...fresh, [key]: localValue };
+        const { data: updated, error } = await supabase
+          .from('bookings')
+          .update({ staff_metadata: newMeta })
+          .eq('id', bookingId)
+          .select('id');
+        if (error) return { error };
+        if (!updated || updated.length === 0) return { error: noRowsError() };
+        // Adopt other sessions' keys; keep local values for keys with unconfirmed edits.
+        const keep = Object.fromEntries(Object.keys(dirtyMetaRef.current).map((k) => [k, staffMetaRef.current[k]]));
+        staffMetaRef.current = { ...newMeta, ...keep };
+        return { error: null };
+      } catch (e) {
+        return { error: thrownError(e) };
+      }
+    };
+
+    const p = metaQueueRef.current.then(run, run).then((result) => {
+      metaPendingRef.current[key] -= 1;
+      if (result.error) {
+        console.error('[checklist] staff_metadata save failed', { key, code: result.error?.code, message: result.error?.message });
+        if (isLockError(result.error)) setLockNotice(lockMessageFromError(result.error));
+        setSaveStatus(`meta:${key}`, 'error', () => { void patchStaffMeta(key, staffMetaRef.current[key]); });
+      } else if (metaPendingRef.current[key] === 0) {
+        setSaveStatus(`meta:${key}`, null);
+        if (stableStringify(written) === stableStringify(dirtyMetaRef.current[key])) {
+          dirtyMetaConfirmedAtRef.current[key] = Date.now();
+        }
+      }
+      return result;
+    });
+    metaQueueRef.current = p;
+    return p;
+  };
+
+  // ── Notes: debounced autosave, serialized per item ───────────────────────────
+  const noteTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const noteChainRef = useRef<Record<string, Promise<void>>>({});
+  const latestNotesRef = useRef<Record<string, string>>({});
+
+  const saveNote = (itemId: string): Promise<void> => {
+    const timer = noteTimersRef.current[itemId];
+    if (timer) { clearTimeout(timer); delete noteTimersRef.current[itemId]; }
+    const notes = latestNotesRef.current[itemId];
+    if (notes === undefined) return noteChainRef.current[itemId] ?? Promise.resolve();
+    setSaveStatus(`note:${itemId}`, 'saving');
+    const run = async () => {
+      let error: PostgrestError | null;
+      try {
+        const res = await supabase.from('checklist_instance_items').update({ notes }).eq('id', itemId).select('id');
+        error = res.error ?? (!res.data || res.data.length === 0 ? noRowsError() : null);
+      } catch (e) {
+        error = thrownError(e);
+      }
+      if (error) {
+        console.error('[checklist] note save failed', { itemId, code: error?.code, message: error?.message });
+        if (isLockError(error)) setLockNotice(lockMessageFromError(error));
+        setSaveStatus(`note:${itemId}`, 'error', () => { void saveNote(itemId); });
+      } else if (latestNotesRef.current[itemId] === notes && !noteTimersRef.current[itemId]) {
+        setSaveStatus(`note:${itemId}`, null);
+        confirmItemFields([itemId], { notes });
+      }
+    };
+    const p = (noteChainRef.current[itemId] ?? Promise.resolve()).then(run);
+    noteChainRef.current[itemId] = p;
+    return p;
+  };
+
+  /** Fires pending note debounces and waits for all queued writes. Returns false if any save is in error. */
+  const flushPendingSaves = async (): Promise<boolean> => {
+    Object.keys(noteTimersRef.current).forEach((id) => { void saveNote(id); });
+    await Promise.all(Object.values(noteChainRef.current));
+    let q: Promise<unknown>;
+    do { q = metaQueueRef.current; await q; } while (q !== metaQueueRef.current);
+    return !Object.values(saveStatusRef.current).includes('error');
+  };
+
+  // Don't drop the last few hundred ms of typing when navigating away.
+  useEffect(() => () => {
+    Object.keys(noteTimersRef.current).forEach((id) => { void saveNote(id); });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => { localInstanceRef.current = localInstance; }, [localInstance]);
-  useEffect(() => { setLocalItems(initialItems); }, [initialItems]);
+  // Merge (not replace) server items: fields with local edits win until the server
+  // matches, is newer, or our confirmed save is older than CONFIRMED_DIRTY_RELEASE_MS.
+  useEffect(() => {
+    const dirty = dirtyItemsRef.current;
+    if (dirty.size === 0) { setLocalItems(initialItems); return; }
+    const now = Date.now();
+    const merged = initialItems.map((server) => {
+      const entry = dirty.get(server.id);
+      if (!entry) return server;
+      const serverCheckedAt = server.checked_at ? Date.parse(server.checked_at) : 0;
+      const serverIsNewerCheck = serverCheckedAt > entry.at;
+      const remaining: Partial<ChecklistItemType> = {};
+      for (const [k, v] of Object.entries(entry.fields)) {
+        const isCheckField = k === 'checked' || k === 'checked_at' || k === 'checked_by';
+        const confirmedAt = entry.confirmedAt[k];
+        const released =
+          itemFieldEquals(k, (server as any)[k], v) ||
+          (isCheckField && serverIsNewerCheck) ||
+          (confirmedAt !== undefined && now - confirmedAt >= CONFIRMED_DIRTY_RELEASE_MS);
+        if (released) { delete entry.confirmedAt[k]; continue; }
+        (remaining as any)[k] = v;
+      }
+      if (Object.keys(remaining).length === 0) { dirty.delete(server.id); return server; }
+      entry.fields = remaining;
+      return { ...server, ...remaining };
+    });
+    setLocalItems(merged);
+  }, [initialItems]);
   useEffect(() => { setLocalInstance(instance); }, [instance]);
 
   // Persist a read cache for offline use — fire-and-forget, never blocks the UI
@@ -232,7 +494,25 @@ export default function ChecklistDetailClient({
   }, [focusItemId, localItems]);
   useEffect(() => {
     if (instance.checklist_type !== 'return' && instance.checklist_type !== 'handover' && instance.checklist_type !== 'pickup') return;
-    staffMetaRef.current = (instance.bookings as any)?.staff_metadata ?? {};
+    // Server meta, overlaid with keys whose local edits the server hasn't confirmed yet.
+    // A dirty key is released (when no write is queued) once the server value matches, or
+    // once our confirmed save is older than CONFIRMED_DIRTY_RELEASE_MS.
+    const serverMeta = ((instance.bookings as any)?.staff_metadata ?? {}) as Record<string, unknown>;
+    const metaNow = Date.now();
+    for (const k of Object.keys(dirtyMetaRef.current)) {
+      if (metaPendingRef.current[k]) continue;
+      const confirmedAt = dirtyMetaConfirmedAtRef.current[k];
+      if (
+        stableStringify(serverMeta[k]) === stableStringify(dirtyMetaRef.current[k]) ||
+        (confirmedAt !== undefined && metaNow - confirmedAt >= CONFIRMED_DIRTY_RELEASE_MS)
+      ) {
+        delete dirtyMetaRef.current[k];
+        delete dirtyMetaConfirmedAtRef.current[k];
+      }
+    }
+    const meta: any = { ...serverMeta };
+    for (const k of Object.keys(dirtyMetaRef.current)) meta[k] = staffMetaRef.current[k];
+    staffMetaRef.current = meta;
 
     // Accept both legacy plain-string paths and new { path, rotation } objects.
     type EvidenceEntry = string | { path: string; rotation?: number };
@@ -244,11 +524,11 @@ export default function ChecklistDetailClient({
     };
 
     if (instance.checklist_type === 'pickup') {
-      const handedOverIds: string[] = (instance.bookings as any)?.staff_metadata?.handed_over_extras ?? [];
+      const handedOverIds: string[] = meta?.handed_over_extras ?? [];
       setPickupExtrasChecked(Object.fromEntries(handedOverIds.map((id: string) => [id, true])));
-      const hvd = (instance.bookings as any)?.staff_metadata?.handover_vehicle_data;
+      const hvd = meta?.handover_vehicle_data;
       setVehicleData({ km: hvd?.km ?? '', fuel: hvd?.fuel ?? '', adblue: hvd?.adblue ?? '' });
-      const hep = (instance.bookings as any)?.staff_metadata?.handover_evidence_photos as { general?: EvidenceEntry[]; damage?: EvidenceEntry[]; id?: EvidenceEntry[] } | undefined;
+      const hep = meta?.handover_evidence_photos as { general?: EvidenceEntry[]; damage?: EvidenceEntry[]; id?: EvidenceEntry[] } | undefined;
       setEvidencePhotos({
         general: (hep?.general ?? []).map(pathToStored),
         damage: (hep?.damage ?? []).map(pathToStored),
@@ -258,12 +538,12 @@ export default function ChecklistDetailClient({
     }
 
     if (instance.checklist_type === 'return') {
-      const rvd = (instance.bookings as any)?.staff_metadata?.return_vehicle_data;
+      const rvd = meta?.return_vehicle_data;
       setVehicleData({ km: rvd?.km ?? '', fuel: rvd?.fuel ?? '', adblue: rvd?.adblue ?? '' });
       lastSavedReturnKmRef.current = rvd?.km ?? '';
-      const returnedIds: string[] = (instance.bookings as any)?.staff_metadata?.extras_returned ?? [];
+      const returnedIds: string[] = meta?.extras_returned ?? [];
       setExtrasChecked(Object.fromEntries(returnedIds.map((id: string) => [id, true])));
-      const rep = (instance.bookings as any)?.staff_metadata?.return_evidence_photos as { general?: EvidenceEntry[]; damage?: EvidenceEntry[] } | undefined;
+      const rep = meta?.return_evidence_photos as { general?: EvidenceEntry[]; damage?: EvidenceEntry[] } | undefined;
       setEvidencePhotos({
         general: (rep?.general ?? []).map(pathToStored),
         damage: (rep?.damage ?? []).map(pathToStored),
@@ -272,11 +552,11 @@ export default function ChecklistDetailClient({
     }
 
     if (instance.checklist_type === 'handover') {
-      const handedOverIds: string[] = (instance.bookings as any)?.staff_metadata?.handed_over_extras ?? [];
+      const handedOverIds: string[] = meta?.handed_over_extras ?? [];
       setPickupExtrasChecked(Object.fromEntries(handedOverIds.map((id: string) => [id, true])));
-      const hvd = (instance.bookings as any)?.staff_metadata?.handover_vehicle_data;
+      const hvd = meta?.handover_vehicle_data;
       setVehicleData({ km: hvd?.km ?? '', fuel: hvd?.fuel ?? '', adblue: hvd?.adblue ?? '' });
-      const hep = (instance.bookings as any)?.staff_metadata?.handover_evidence_photos as { general?: EvidenceEntry[]; damage?: EvidenceEntry[]; id?: EvidenceEntry[] } | undefined;
+      const hep = meta?.handover_evidence_photos as { general?: EvidenceEntry[]; damage?: EvidenceEntry[]; id?: EvidenceEntry[] } | undefined;
       setEvidencePhotos({
         general: (hep?.general ?? []).map(pathToStored),
         damage: (hep?.damage ?? []).map(pathToStored),
@@ -471,6 +751,7 @@ export default function ChecklistDetailClient({
     setLocalItems,
     fetchInitialsForUsers,
     initialsByUserId,
+    patchStaffMeta,
   });
 
   const {
@@ -492,9 +773,9 @@ export default function ChecklistDetailClient({
     showHandoverSafetyModal,
     setHandoverSafetyModal,
     getMissingPickupData,
-    navigateAfterCompletion,
+    navigateAfterCompletion: () => { void navigateAfterCompletionWithLog(); },
     pickupExtrasCheckedRef,
-    staffMetaRef,
+    patchStaffMeta,
     t,
   });
 
@@ -515,12 +796,12 @@ export default function ChecklistDetailClient({
     lockMessageFromError,
     showReturnModal: (urgentItems, onConfirm) =>
       showHandoverSafetyModal(urgentItems, onConfirm, [], '', ''),
-    navigateAfterCompletion,
+    navigateAfterCompletion: () => { void navigateAfterCompletionWithLog(); },
     returnExtrasIds: instance.checklist_type === 'return'
       ? (((instance.bookings as any)?.staff_metadata?.handed_over_extras ?? []) as string[])
       : [],
     extrasChecked,
-    staffMetaRef,
+    patchStaffMeta,
     t,
   });
 
@@ -581,9 +862,11 @@ export default function ChecklistDetailClient({
   const handleSafetyCancel = () => {
     setHandoverSafetyModal(null);
     pendingCompletionRef.current = null;
+    abandonPendingToggle();
   };
 
   const handleSafetyMarkUrgent = async () => {
+    pendingToggleRevertRef.current = null; // this path persists the trigger items itself
     const modal = handoverSafetyModal;
     const attentionItems = (modal?.flaggedItems ?? []).filter((it) => it.issue_blocking !== true);
     const attentionIds = attentionItems.map((it) => it.id);
@@ -770,9 +1053,7 @@ export default function ChecklistDetailClient({
     if (!instance.booking_id) return;
     const currentRvd = (staffMetaRef.current as any)?.return_vehicle_data ?? {};
     const newRvd = { ...currentRvd, [field]: value || null };
-    const newMeta = { ...staffMetaRef.current, return_vehicle_data: newRvd };
-    staffMetaRef.current = newMeta;
-    await supabase.from('bookings').update({ staff_metadata: newMeta }).eq('id', instance.booking_id);
+    await patchStaffMeta('return_vehicle_data', newRvd);
     const returnVehicleId = localInstance.vehicle_id ?? instance.vehicle_id ?? instance.bookings?.vehicle_id;
     console.log('[saveReturnVehicleField] debug', { field, returnVehicleId });
     if (field === 'km' && value && returnVehicleId) {
@@ -802,9 +1083,7 @@ export default function ChecklistDetailClient({
   // ── Return: save evidence photos into bookings.staff_metadata.return_evidence_photos ──
   const saveReturnEvidencePhotos = async (rep: { general: EvidencePhotoEntry[]; damage: EvidencePhotoEntry[] }) => {
     if (!instance.booking_id) return;
-    const newMeta = { ...staffMetaRef.current, return_evidence_photos: rep };
-    staffMetaRef.current = newMeta;
-    await supabase.from('bookings').update({ staff_metadata: newMeta }).eq('id', instance.booking_id);
+    await patchStaffMeta('return_evidence_photos', rep);
   };
 
   // ── Handover: save vehicle data into bookings.staff_metadata.handover_vehicle_data ──
@@ -813,9 +1092,7 @@ export default function ChecklistDetailClient({
     if (!instance.booking_id) return;
     const currentHvd = (staffMetaRef.current as any)?.handover_vehicle_data ?? {};
     const newHvd = { ...currentHvd, [field]: value || null };
-    const newMeta = { ...staffMetaRef.current, handover_vehicle_data: newHvd };
-    staffMetaRef.current = newMeta;
-    await supabase.from('bookings').update({ staff_metadata: newMeta }).eq('id', instance.booking_id);
+    await patchStaffMeta('handover_vehicle_data', newHvd);
     const handoverVehicleId = localInstance.vehicle_id ?? instance.vehicle_id ?? instance.bookings?.vehicle_id;
     if (field === 'km' && value && handoverVehicleId) {
       const kmNum = parseInt(value, 10);
@@ -829,9 +1106,7 @@ export default function ChecklistDetailClient({
   // ── Handover: save evidence photos into bookings.staff_metadata.handover_evidence_photos ──
   const saveHandoverEvidencePhotos = async (rep: { general: EvidencePhotoEntry[]; damage: EvidencePhotoEntry[]; id: EvidencePhotoEntry[] }) => {
     if (!instance.booking_id) return;
-    const newMeta = { ...staffMetaRef.current, handover_evidence_photos: rep };
-    staffMetaRef.current = newMeta;
-    await supabase.from('bookings').update({ staff_metadata: newMeta }).eq('id', instance.booking_id);
+    await patchStaffMeta('handover_evidence_photos', rep);
   };
 
   // ── Post-completion supplementary evidence — append-only, never touches original evidence ──
@@ -1006,8 +1281,10 @@ export default function ChecklistDetailClient({
     // Optimistic flip fires synchronously so the controlled checkbox doesn't
     // flicker unchecked while auth.getUser() is in-flight. checked_by is null
     // until auth resolves; doToggleWrites overwrites it with the real user.id.
-    setLocalItems(
-      prevItems.map((it) =>
+    // Functional update touching only this item, so concurrent edits to other items survive.
+    markItemDirty(itemId, { checked: newChecked, checked_at: newChecked ? now : null });
+    setLocalItems((cur) =>
+      cur.map((it) =>
         it.id === itemId
           ? { ...it, checked: newChecked, checked_at: newChecked ? now : null, checked_by: null }
           : it
@@ -1016,7 +1293,7 @@ export default function ChecklistDetailClient({
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      setLocalItems(prevItems);
+      revertChecked([itemId], prevItems);
       return;
     }
 
@@ -1029,9 +1306,13 @@ export default function ChecklistDetailClient({
     // Auto-complete only for pickup type — handover uses the explicit button
     const wouldComplete = instance.checklist_type === 'pickup' && nextItems.every((it) => it.checked);
     if (wouldComplete) {
+      // The tick is shown optimistically but not written until a modal path proceeds;
+      // any cancel on the way (unsaved / missing data / safety) undoes it.
+      pendingToggleRevertRef.current = () => revertChecked([itemId], prevItems);
       const proceedToggle = async () => {
         const urgentItems = prevItems.filter((it) => it.issue_blocking === true);
         if (urgentItems.length > 0) {
+          pendingToggleRevertRef.current = null;
           const urgentIds = urgentItems.map((it) => it.id);
           const nextWithUrgentsUnchecked = nextItems.map((it) =>
             urgentIds.includes(it.id) ? { ...it, checked: false, checked_at: null, checked_by: null } : it
@@ -1056,12 +1337,15 @@ export default function ChecklistDetailClient({
         await doToggleWrites(itemId, newChecked, now, user.id, nextItems, prevItems, prevInstance, currentChecked);
       };
 
-      const missing = getMissingPickupData();
-      if (missing.length > 0) {
-        setPickupDataWarningModal({ missing, onConfirm: proceedToggle });
-        return;
-      }
-      await proceedToggle();
+      // Flush autosaves first — once pickup completes, the 080 lock rejects them.
+      await withSavesFlushed(async () => {
+        const missing = getMissingPickupData();
+        if (missing.length > 0) {
+          setPickupDataWarningModal({ missing, onConfirm: proceedToggle });
+          return;
+        }
+        await proceedToggle();
+      });
       return;
     }
 
@@ -1078,14 +1362,18 @@ export default function ChecklistDetailClient({
     prevInstance: ChecklistInstanceType,
     currentChecked: boolean
   ) => {
-    setLocalItems(nextItems);
+    pendingToggleRevertRef.current = null; // the write is going ahead
+    const checkPatch = { checked: newChecked, checked_at: newChecked ? now : null, checked_by: newChecked ? uid : null };
+    markItemDirty(itemId, checkPatch);
+    setLocalItems((cur) => cur.map((it) => (it.id === itemId ? { ...it, ...checkPatch } : it)));
     const { error: itemError } = await supabase
       .from('checklist_instance_items')
-      .update({ checked: newChecked, checked_at: newChecked ? now : null, checked_by: newChecked ? uid : null })
+      .update(checkPatch)
       .eq('id', itemId);
+    if (!itemError) confirmItemFields([itemId], checkPatch);
 
     if (itemError) {
-      setLocalItems(prevItems);
+      revertChecked([itemId], prevItems);
       setLocalInstance(prevInstance);
       if (isLockError(itemError)) {
         setSyncError(null);
@@ -1098,8 +1386,12 @@ export default function ChecklistDetailClient({
     }
 
     try {
-      const result = await syncInstanceStatus(nextItems, uid, prevItems, prevInstance);
+      // Compute status from the latest local state (other items may have been ticked
+      // while this write was in flight), not the snapshot captured at click time.
+      const latestItems = localItemsRef.current.map((it) => (it.id === itemId ? { ...it, ...checkPatch } : it));
+      const result = await syncInstanceStatus(latestItems, uid, prevItems, prevInstance);
       if ('locked' in result) {
+        clearItemDirty([itemId], ['checked', 'checked_at', 'checked_by']);
         const prevItem = prevItems.find((it) => it.id === itemId);
         await supabase.from('checklist_instance_items')
           .update({
@@ -1110,16 +1402,16 @@ export default function ChecklistDetailClient({
           .eq('id', itemId);
         return;
       }
-      if (instance.checklist_type === 'pickup' && nextItems.every((it) => it.checked) && instance.booking_id) {
+      if (instance.checklist_type === 'pickup' && latestItems.every((it) => it.checked) && instance.booking_id) {
         const handedOverIds = Object.entries(pickupExtrasCheckedRef.current).filter(([, v]) => v).map(([k]) => k);
-        const newMeta = { ...staffMetaRef.current, handed_over_extras: handedOverIds };
-        staffMetaRef.current = newMeta;
-        await supabase.from('bookings').update({ staff_metadata: newMeta }).eq('id', instance.booking_id);
+        await patchStaffMeta('handed_over_extras', handedOverIds);
       }
+      if (instance.checklist_type === 'pickup' && latestItems.every((it) => it.checked)) await logUnsavedCompletionIfNeeded();
       router.refresh();
     } catch {
-      setLocalItems(initialItems);
-      setLocalInstance(instance);
+      // Roll back only what this action changed — initialItems may be older than other local edits.
+      revertChecked([itemId], prevItems);
+      setLocalInstance(prevInstance);
       router.refresh();
     }
   };
@@ -1181,12 +1473,15 @@ export default function ChecklistDetailClient({
         await doCompleteSectionWrites(user.id, now, uncheckedIds, nextItems, prevItems, prevInstance);
       };
 
-      const missing = getMissingPickupData();
-      if (missing.length > 0) {
-        setPickupDataWarningModal({ missing, onConfirm: proceedCompleteSection });
-        return;
-      }
-      await proceedCompleteSection();
+      // Flush autosaves first — once pickup completes, the 080 lock rejects them.
+      await withSavesFlushed(async () => {
+        const missing = getMissingPickupData();
+        if (missing.length > 0) {
+          setPickupDataWarningModal({ missing, onConfirm: proceedCompleteSection });
+          return;
+        }
+        await proceedCompleteSection();
+      });
       return;
     }
 
@@ -1201,14 +1496,17 @@ export default function ChecklistDetailClient({
     prevItems: ChecklistItemType[],
     prevInstance: ChecklistInstanceType
   ) => {
-    setLocalItems(nextItems);
+    const checkPatch = { checked: true, checked_at: now, checked_by: uid };
+    uncheckedIds.forEach((id) => markItemDirty(id, checkPatch));
+    setLocalItems((cur) => cur.map((it) => (uncheckedIds.includes(it.id) ? { ...it, ...checkPatch } : it)));
     const { error: itemError } = await supabase
       .from('checklist_instance_items')
-      .update({ checked: true, checked_at: now, checked_by: uid })
+      .update(checkPatch)
       .in('id', uncheckedIds);
+    if (!itemError) confirmItemFields(uncheckedIds, checkPatch);
 
     if (itemError) {
-      setLocalItems(prevItems);
+      revertChecked(uncheckedIds, prevItems);
       setLocalInstance(prevInstance);
       if (isLockError(itemError)) {
         setSyncError(null);
@@ -1221,8 +1519,10 @@ export default function ChecklistDetailClient({
     }
 
     try {
-      const result = await syncInstanceStatus(nextItems, uid, prevItems, prevInstance);
+      const latestItems = localItemsRef.current.map((it) => (uncheckedIds.includes(it.id) ? { ...it, ...checkPatch } : it));
+      const result = await syncInstanceStatus(latestItems, uid, prevItems, prevInstance);
       if ('locked' in result) {
+        clearItemDirty(uncheckedIds, ['checked', 'checked_at', 'checked_by']);
         await Promise.all(
           uncheckedIds.map((id) => {
             const prevItem = prevItems.find((it) => it.id === id);
@@ -1235,35 +1535,119 @@ export default function ChecklistDetailClient({
         );
         return;
       }
-      if (instance.checklist_type === 'pickup' && nextItems.every((it) => it.checked) && instance.booking_id) {
+      if (instance.checklist_type === 'pickup' && latestItems.every((it) => it.checked) && instance.booking_id) {
         const handedOverIds = Object.entries(pickupExtrasCheckedRef.current).filter(([, v]) => v).map(([k]) => k);
-        const newMeta = { ...staffMetaRef.current, handed_over_extras: handedOverIds };
-        staffMetaRef.current = newMeta;
-        await supabase.from('bookings').update({ staff_metadata: newMeta }).eq('id', instance.booking_id);
+        await patchStaffMeta('handed_over_extras', handedOverIds);
       }
+      if (instance.checklist_type === 'pickup' && latestItems.every((it) => it.checked)) await logUnsavedCompletionIfNeeded();
       router.refresh();
     } catch {
-      setLocalItems(initialItems);
-      setLocalInstance(instance);
+      revertChecked(uncheckedIds, prevItems);
+      setLocalInstance(prevInstance);
       router.refresh();
     }
   };
 
   // ── Notes / section collapse ──────────────────────────────────────────────────
 
+  // Notes autosave while typing (debounced) and flush immediately on blur. The item
+  // stays dirty until the server echoes the text back, so a refresh can't wipe it.
   const handleNotesChange = (itemId: string, notes: string) => {
     if (isReadOnly) return;
+    latestNotesRef.current[itemId] = notes;
+    markItemDirty(itemId, { notes });
     setLocalItems((prev) => prev.map((it) => (it.id === itemId ? { ...it, notes } : it)));
+    const timer = noteTimersRef.current[itemId];
+    if (timer) clearTimeout(timer);
+    noteTimersRef.current[itemId] = setTimeout(() => { void saveNote(itemId); }, NOTE_SAVE_DEBOUNCE_MS);
   };
 
-  const handleNotesBlur = async (itemId: string, notes: string) => {
+  const handleNotesBlur = (itemId: string) => {
     if (isReadOnly) return;
-    try {
-      await supabase.from('checklist_instance_items').update({ notes }).eq('id', itemId);
-    } catch {
-      router.refresh();
+    // Only write if there's an unsaved change (pending debounce or a failed save).
+    if (!noteTimersRef.current[itemId] && saveStatusRef.current[`note:${itemId}`] !== 'error') return;
+    void saveNote(itemId);
+  };
+
+  // ── Completion guard: flush autosaves before the 080 lock can reject them ────
+  const [unsavedWarning, setUnsavedWarning] = useState<{ proceed: () => Promise<void> } | null>(null);
+  const [unsavedRetrying, setUnsavedRetrying] = useState(false);
+  // Set by "Complete anyway"; consumed by logUnsavedCompletionIfNeeded once completion succeeds.
+  const completedWithUnsavedRef = useRef(false);
+  // Undo for a pickup tick that is shown optimistically but held back behind a modal.
+  const pendingToggleRevertRef = useRef<(() => void) | null>(null);
+
+  const abandonPendingToggle = () => {
+    const revert = pendingToggleRevertRef.current;
+    pendingToggleRevertRef.current = null;
+    revert?.();
+  };
+
+  const withSavesFlushed = async (proceed: () => Promise<void>) => {
+    completedWithUnsavedRef.current = false;
+    const ok = await flushPendingSaves();
+    if (!ok) { setUnsavedWarning({ proceed }); return; }
+    await proceed();
+  };
+
+  /** Human-readable label for a save-status key, for the audit entry. */
+  const describeSaveKey = (key: string): string => {
+    if (key.startsWith('note:')) {
+      const item = localItemsRef.current.find((it) => it.id === key.slice('note:'.length));
+      return t('unsavedFieldNote', { item: item?.template.label ?? key.slice('note:'.length) });
+    }
+    switch (key.slice('meta:'.length)) {
+      case 'extras_returned': return t('extrasReturnedTitle');
+      case 'handed_over_extras': return t('extrasHandedOverTitle');
+      case 'return_vehicle_data': return t('returnVehicleDataTitle');
+      case 'handover_vehicle_data': return t('auditVehicleDataTitle');
+      case 'return_evidence_photos': return t('returnEvidenceTitle');
+      case 'handover_evidence_photos': return t('auditEvidenceTitle');
+      default: return key;
     }
   };
+
+  /**
+   * After a "Complete anyway", records in the append-only completion activity log how
+   * many changes were unsaved and which fields. Must run after the instance is completed
+   * (the activity table's insert policy requires status = 'completed').
+   */
+  const logUnsavedCompletionIfNeeded = async () => {
+    if (!completedWithUnsavedRef.current) return;
+    completedWithUnsavedRef.current = false;
+    const failedKeys = Object.entries(saveStatusRef.current)
+      .filter(([, s]) => s === 'error')
+      .map(([k]) => k);
+    if (failedKeys.length === 0) return; // a background retry succeeded in the meantime
+    if (!userId || !companyId) {
+      console.error('[checklist] could not log unsaved-changes completion: user/company not loaded', { failedKeys });
+      return;
+    }
+    await addSupplementaryNote(
+      null,
+      t('unsavedLogEntry', { count: failedKeys.length, fields: failedKeys.map(describeSaveKey).join('; ') })
+    );
+  };
+
+  // Handover/return hooks navigate away right after completing — log first.
+  const navigateAfterCompletionWithLog = async () => {
+    await logUnsavedCompletionIfNeeded();
+    navigateAfterCompletion();
+  };
+
+  const handleUnsavedRetry = async () => {
+    const pending = unsavedWarning;
+    setUnsavedRetrying(true);
+    retryAllFailedSaves();
+    const ok = await flushPendingSaves();
+    setUnsavedRetrying(false);
+    if (ok && pending) {
+      setUnsavedWarning(null);
+      await pending.proceed();
+    }
+  };
+
+  const hasSaveErrors = Object.values(saveStatus).includes('error');
 
   const toggleNotes = (itemId: string) => {
     setOpenNotesById((prev) => ({ ...prev, [itemId]: !prev[itemId] }));
@@ -1384,7 +1768,9 @@ export default function ChecklistDetailClient({
     onFlagRemovePhoto: (idx: number) => handleFlagRemovePhoto(item.id, idx),
     onSaveFlag: () => { handleSaveFlag(item.id); promoteReturnToInProgress(); },
     onNotesChange: (value: string) => handleNotesChange(item.id, value),
-    onNotesBlur: (value: string) => handleNotesBlur(item.id, value),
+    onNotesBlur: () => handleNotesBlur(item.id),
+    noteSaveState: saveStatus[`note:${item.id}`] ?? null,
+    onRetryNoteSave: () => { void saveNote(item.id); },
     issuePhotoUrls: (item.issue_photo_paths ?? []).map(
       (p) => supabase.storage.from('checklist-evidence').getPublicUrl(p).data.publicUrl
     ),
@@ -1437,6 +1823,11 @@ export default function ChecklistDetailClient({
         isOffline={isOffline}
         isReturn={instance.checklist_type === 'return'}
       />
+      {hasSaveErrors && (
+        <div style={{ marginBottom: '12px' }}>
+          <SaveErrorNotice message={t('unsavedBanner')} onRetry={retryAllFailedSaves} />
+        </div>
+      )}
 
       <PostCompletionActivityLog
         entries={activityLog}
@@ -1563,6 +1954,9 @@ export default function ChecklistDetailClient({
                     <span style={{ fontWeight: 600, fontSize: '13px', color: 'rgb(var(--text))' }}>
                       {t('extrasHandedOverTitle')}
                     </span>
+                    {saveStatus['meta:handed_over_extras'] === 'error' && (
+                      <SaveErrorNotice onRetry={() => saveRetryRef.current['meta:handed_over_extras']?.()} />
+                    )}
                     {pickupExtras.map((extra) => (
                       <div
                         key={extra.id}
@@ -1590,13 +1984,12 @@ export default function ChecklistDetailClient({
                                 id={`pickup-extras-check-${extra.id}`}
                                 checked={!!pickupExtrasChecked[extra.id]}
                                 onChange={async () => {
-                                  const next = { ...pickupExtrasChecked, [extra.id]: !pickupExtrasChecked[extra.id] };
+                                  const next = { ...pickupExtrasCheckedRef.current, [extra.id]: !pickupExtrasCheckedRef.current[extra.id] };
+                                  pickupExtrasCheckedRef.current = next;
                                   setPickupExtrasChecked(next);
                                   if (instance.booking_id) {
                                     const handedOverIds = Object.entries(next).filter(([, v]) => v).map(([k]) => k);
-                                    const newMeta = { ...staffMetaRef.current, handed_over_extras: handedOverIds };
-                                    staffMetaRef.current = newMeta;
-                                    await supabase.from('bookings').update({ staff_metadata: newMeta }).eq('id', instance.booking_id);
+                                    await patchStaffMeta('handed_over_extras', handedOverIds);
                                   }
                                 }}
                                 style={{ position: 'absolute', opacity: 0, width: 0, height: 0 }}
@@ -1657,7 +2050,7 @@ export default function ChecklistDetailClient({
               <HandoverFooter
                 completing={handoverCompleting || handoverValidating}
                 blockedError={handoverBlockedError}
-                onComplete={handleHandoverCompleteValidated}
+                onComplete={() => withSavesFlushed(handleHandoverCompleteValidated)}
               />
             )}
         </div>
@@ -1818,6 +2211,9 @@ export default function ChecklistDetailClient({
                     <span style={{ fontWeight: 600, fontSize: '13px', color: 'rgb(var(--text))' }}>
                       {t('extrasReturnedTitle')}
                     </span>
+                    {saveStatus['meta:extras_returned'] === 'error' && (
+                      <SaveErrorNotice onRetry={() => saveRetryRef.current['meta:extras_returned']?.()} />
+                    )}
                     {returnExtras.map((extra) => (
                       <div
                         key={extra.id}
@@ -1844,15 +2240,14 @@ export default function ChecklistDetailClient({
                                 type="checkbox"
                                 id={`extras-check-${extra.id}`}
                                 checked={!!extrasChecked[extra.id]}
-                                onChange={() => {
-                                  const next = { ...extrasChecked, [extra.id]: !extrasChecked[extra.id] };
+                                onChange={async () => {
+                                  const next = { ...extrasCheckedRef.current, [extra.id]: !extrasCheckedRef.current[extra.id] };
+                                  extrasCheckedRef.current = next;
                                   setExtrasChecked(next);
                                   promoteReturnToInProgress();
                                   if (instance.booking_id) {
                                     const returnedIds = Object.entries(next).filter(([, v]) => v).map(([k]) => k);
-                                    const newMeta = { ...staffMetaRef.current, extras_returned: returnedIds };
-                                    staffMetaRef.current = newMeta;
-                                    supabase.from('bookings').update({ staff_metadata: newMeta }).eq('id', instance.booking_id);
+                                    await patchStaffMeta('extras_returned', returnedIds);
                                   }
                                 }}
                                 style={{ position: 'absolute', opacity: 0, width: 0, height: 0 }}
@@ -1917,7 +2312,7 @@ export default function ChecklistDetailClient({
               )}
               <button
                 type="button"
-                onClick={() => { setReturnBlockedError(null); handleReturnCompleteButton(); }}
+                onClick={() => { setReturnBlockedError(null); void withSavesFlushed(handleReturnCompleteButton); }}
                 disabled={returnCompleting}
                 style={{
                   padding: '14px 24px',
@@ -1981,6 +2376,19 @@ export default function ChecklistDetailClient({
         isReturn={instance.checklist_type === 'return'}
       />
 
+      <UnsavedChangesModal
+        isOpen={unsavedWarning !== null}
+        retrying={unsavedRetrying}
+        onRetry={() => { void handleUnsavedRetry(); }}
+        onCompleteAnyway={async () => {
+          const fn = unsavedWarning!.proceed;
+          setUnsavedWarning(null);
+          // Recorded in the completion activity log once completion actually succeeds.
+          completedWithUnsavedRef.current = true;
+          await fn();
+        }}
+        onCancel={() => { setUnsavedWarning(null); abandonPendingToggle(); }}
+      />
       <PickupDataWarningModal
         isOpen={pickupDataWarningModal !== null}
         missing={pickupDataWarningModal?.missing ?? []}
@@ -1989,7 +2397,7 @@ export default function ChecklistDetailClient({
           setPickupDataWarningModal(null);
           await fn();
         }}
-        onCancel={() => setPickupDataWarningModal(null)}
+        onCancel={() => { setPickupDataWarningModal(null); abandonPendingToggle(); }}
       />
     </PageContainer>
   );

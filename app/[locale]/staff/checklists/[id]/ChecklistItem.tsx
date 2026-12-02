@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { ActivityLogEntry, EvidencePhoto } from './types';
+import SaveErrorNotice from './SaveErrorNotice';
 
 type DbIssueSeverity = 'low' | 'medium' | 'high' | 'critical';
 type IssueSeverity = 'attention' | 'urgent';
@@ -73,6 +74,9 @@ type ChecklistItemProps = {
   onSaveFlag: () => void;
   onNotesChange: (value: string) => void;
   onNotesBlur: (value: string) => void;
+  /** Autosave state of this item's note; 'error' shows a "Not saved — Retry" indicator. */
+  noteSaveState?: 'saving' | 'error' | null;
+  onRetryNoteSave?: () => void;
   issuePhotoUrls: string[];
   /** True once the checklist is completed and this item is eligible to receive append-only supplementary notes. */
   canAddSupplementaryNote?: boolean;
@@ -102,6 +106,8 @@ export default function ChecklistItem({
   onSaveFlag,
   onNotesChange,
   onNotesBlur,
+  noteSaveState,
+  onRetryNoteSave,
   issuePhotoUrls,
   canAddSupplementaryNote,
   supplementaryNotes,
@@ -392,6 +398,11 @@ export default function ChecklistItem({
                 fontFamily: 'inherit',
               }}
             />
+          )}
+
+          {/* Shown whether or not the notes panel is open, so a failed save is never silent */}
+          {noteSaveState === 'error' && onRetryNoteSave && (
+            <SaveErrorNotice onRetry={onRetryNoteSave} />
           )}
 
           {/* Locked: show note as read-only text */}

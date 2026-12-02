@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 import type { ChecklistInstanceType, ChecklistItemType, ReopenHistoryEntry, SyncError } from './types';
 import { parseSyncError } from './helpers';
 
@@ -17,6 +17,8 @@ interface UseChecklistReopenProps {
   setLocalItems: Dispatch<SetStateAction<ChecklistItemType[]>>;
   fetchInitialsForUsers: (userIds: string[]) => Promise<void>;
   initialsByUserId: Record<string, string>;
+  /** Serialized single-key write to bookings.staff_metadata (re-reads the row, replaces only its key). */
+  patchStaffMeta: (key: string, value: unknown) => Promise<{ error: PostgrestError | null }>;
 }
 
 export function useChecklistReopen({
@@ -30,6 +32,7 @@ export function useChecklistReopen({
   setLocalItems,
   fetchInitialsForUsers,
   initialsByUserId,
+  patchStaffMeta,
 }: UseChecklistReopenProps) {
   const [reopenModal, setReopenModal] = useState(false);
   const [reopenReason, setReopenReason] = useState('');
@@ -205,16 +208,14 @@ export function useChecklistReopen({
         }
       }
 
-      const newMeta = {
-        ...currentMeta,
-        return_vehicle_data:    null,
-        return_evidence_photos: { general: [], damage: [] },
-        extras_returned:        [],
-      };
-      await supabase
-        .from('bookings')
-        .update({ staff_metadata: newMeta })
-        .eq('id', instance.booking_id);
+      // Each key goes through the serialized single-key writer (re-reads the row and
+      // replaces only that key), so other staff_metadata keys are never clobbered.
+      // Failures surface as "not saved — retry" on the checklist screen.
+      await Promise.all([
+        patchStaffMeta('return_vehicle_data', null),
+        patchStaffMeta('return_evidence_photos', { general: [], damage: [] }),
+        patchStaffMeta('extras_returned', []),
+      ]);
     }
 
     setLocalInstance((prev) => ({
