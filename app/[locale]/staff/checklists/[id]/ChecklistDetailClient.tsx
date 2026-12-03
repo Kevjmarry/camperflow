@@ -24,7 +24,8 @@ import AuditChecklistBlock from './AuditChecklistBlock';
 import OfficeSectionCard from './OfficeSectionCard';
 import HandoverFooter from './HandoverFooter';
 import LateHandoverBanner from './LateHandoverBanner';
-import type { HandoverCatchUp } from '@/lib/checklists/missedHandover';
+import ExpressHandoverToggle from './ExpressHandoverToggle';
+import type { HandoverCatchUp, HandoverExpress } from '@/lib/checklists/missedHandover';
 import StandardChecklistSections from './StandardChecklistSections';
 import ReopenHistorySection from './ReopenHistorySection';
 import ReturnOfficeSectionCard from './ReturnOfficeSectionCard';
@@ -181,6 +182,10 @@ export default function ChecklistDetailClient({
     () => ((instance.bookings as any)?.staff_metadata?.handover_catch_up as HandoverCatchUp | undefined)?.reason ?? ''
   );
   const [lateReasonMissing, setLateReasonMissing] = useState(false);
+  const savedExpress = (instance.bookings as any)?.staff_metadata?.handover_express as HandoverExpress | undefined;
+  const [expressMode, setExpressMode] = useState<boolean>(() => !!savedExpress);
+  const [expressReason, setExpressReason] = useState<string>(() => savedExpress?.reason ?? '');
+  const [expressReasonMissing, setExpressReasonMissing] = useState(false);
   const [validationHighlights, setValidationHighlights] = useState({
     missingAudit: false,
     missingVehicleData: false,
@@ -633,7 +638,7 @@ export default function ChecklistDetailClient({
     setHandoverBlockedError(null);
 
     const missingPickupFields = getMissingPickupData();
-    const missingAudit = localItems.some(
+    const missingAudit = !expressMode && localItems.some(
       (it) =>
         it.template.ui_section === 'checklist_actions' &&
         !it.checked &&
@@ -650,6 +655,8 @@ export default function ChecklistDetailClient({
 
     const missingLateReason = lateHandover && lateReason.trim() === '';
     setLateReasonMissing(missingLateReason);
+    const missingExpressReason = expressMode && expressReason.trim() === '';
+    setExpressReasonMissing(missingExpressReason);
 
     if (missingAudit || missingVehicleData || missingPhotos || missingOffice || missingHandover) {
       setValidationHighlights({ missingAudit, missingVehicleData, missingPhotos, missingOffice, missingHandover });
@@ -660,6 +667,11 @@ export default function ChecklistDetailClient({
     if (missingLateReason) {
       setTimeout(() => setHandoverValidating(false), 400);
       setHandoverBlockedError(t('lateHandoverReasonRequired'));
+      return;
+    }
+    if (missingExpressReason) {
+      setTimeout(() => setHandoverValidating(false), 400);
+      setHandoverBlockedError(t('expressHandoverReasonRequired'));
       return;
     }
 
@@ -677,6 +689,20 @@ export default function ChecklistDetailClient({
       if (catchUpError) {
         setHandoverValidating(false);
         setSyncError(parseSyncError(catchUpError, 'status_sync_failed'));
+        return;
+      }
+    }
+
+    // Express handover: record why and by whom (inspection rows stay unticked). Clear a
+    // stale record if express was switched off again before completing.
+    if (expressMode || savedExpress) {
+      const express: HandoverExpress | null = expressMode
+        ? { reason: expressReason.trim(), recorded_at: new Date().toISOString(), recorded_by: userId ?? null }
+        : null;
+      const { error: expressError } = await patchStaffMeta('handover_express', express);
+      if (expressError) {
+        setHandoverValidating(false);
+        setSyncError(parseSyncError(expressError, 'status_sync_failed'));
         return;
       }
     }
@@ -797,6 +823,7 @@ export default function ChecklistDetailClient({
     navigateAfterCompletion: () => { void navigateAfterCompletionWithLog(); },
     pickupExtrasCheckedRef,
     patchStaffMeta,
+    skipAuditCheck: expressMode,
     t,
   });
 
@@ -1525,6 +1552,7 @@ export default function ChecklistDetailClient({
       case 'return_evidence_photos': return t('returnEvidenceTitle');
       case 'handover_evidence_photos': return t('auditEvidenceTitle');
       case 'handover_catch_up': return t('lateHandoverTitle');
+      case 'handover_express': return t('expressHandoverTitle');
       default: return key;
     }
   };
@@ -1771,16 +1799,34 @@ export default function ChecklistDetailClient({
               highlight={lateReasonMissing}
             />
           )}
+          <ExpressHandoverToggle
+            enabled={expressMode}
+            onToggle={(next) => {
+              setExpressMode(next);
+              setExpressReasonMissing(false);
+              setValidationHighlights((prev) => ({ ...prev, missingAudit: false }));
+              setHandoverBlockedError(null);
+            }}
+            reason={expressReason}
+            onReasonChange={(v) => {
+              setExpressReason(v);
+              if (v.trim()) setExpressReasonMissing(false);
+            }}
+            readOnly={isReadOnly}
+            highlight={expressReasonMissing}
+          />
           <PhaseSummaryStrip />
 
-          {/* Phase 1: Hospitality Tour */}
-          <PhaseCard phase={1} label={t('phase1Label')}>
-            <div style={{ padding: '14px 16px' }}>
-              <p style={{ fontSize: '13px', color: 'rgb(var(--muted))', margin: 0, lineHeight: '1.6' }}>
-                {t('phase1Desc')}
-              </p>
-            </div>
-          </PhaseCard>
+          {/* Phase 1: Hospitality Tour (hidden in express handover) */}
+          {!expressMode && (
+            <PhaseCard phase={1} label={t('phase1Label')}>
+              <div style={{ padding: '14px 16px' }}>
+                <p style={{ fontSize: '13px', color: 'rgb(var(--muted))', margin: 0, lineHeight: '1.6' }}>
+                  {t('phase1Desc')}
+                </p>
+              </div>
+            </PhaseCard>
+          )}
 
           {/* Phase 2: Audit */}
           <PhaseCard phase={2} label={t('phase2Label')}>
@@ -1882,6 +1928,7 @@ export default function ChecklistDetailClient({
                 renderItemProps={renderItemProps}
                 getDisplayLabel={getPickupAuditDisplayLabel}
                 highlight={validationHighlights.missingAudit}
+                skippedNote={expressMode ? t('expressHandoverInspectionSkipped') : undefined}
                 footerContent={isPickupOrHandover && pickupExtras.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <span style={{ fontWeight: 600, fontSize: '13px', color: 'rgb(var(--text))' }}>

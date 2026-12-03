@@ -36,6 +36,8 @@ interface UseHandoverCompletionProps {
   pickupExtrasCheckedRef: MutableRefObject<Record<string, boolean>>;
   /** Serialized single-key write to bookings.staff_metadata (re-reads the row, replaces only its key). */
   patchStaffMeta: (key: string, value: unknown) => Promise<{ error: PostgrestError | null }>;
+  /** Express handover: the inspection (audit) rows are optional. */
+  skipAuditCheck?: boolean;
   t: (key: string, ...args: any[]) => string;
 }
 
@@ -56,6 +58,7 @@ export function useHandoverCompletion({
   navigateAfterCompletion,
   pickupExtrasCheckedRef,
   patchStaffMeta,
+  skipAuditCheck = false,
   t,
 }: UseHandoverCompletionProps) {
   const [handoverCompleting, setHandoverCompleting] = useState(false);
@@ -163,8 +166,8 @@ export function useHandoverCompletion({
   const handleHandoverCompleteButton = async () => {
     if (isChecklistLocked || handoverCompleting) return;
 
-    // 1. All visible audit items must be checked (blocking)
-    const hasUncheckedAudit = localItems.some(
+    // 1. All visible audit items must be checked (blocking), unless express handover
+    const hasUncheckedAudit = !skipAuditCheck && localItems.some(
       (it) =>
         it.template.ui_section === 'checklist_actions' &&
         !it.checked &&

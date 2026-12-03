@@ -16,6 +16,8 @@ type AuditChecklistBlockProps = {
   getDisplayLabel: (label: string) => string | null;
   highlight?: boolean;
   footerContent?: React.ReactNode;
+  /** When set (express handover), shown instead of the rows; the rows stay unticked. */
+  skippedNote?: React.ReactNode;
 };
 
 export default function AuditChecklistBlock({
@@ -28,6 +30,7 @@ export default function AuditChecklistBlock({
   getDisplayLabel,
   highlight,
   footerContent,
+  skippedNote,
 }: AuditChecklistBlockProps) {
   const t = useTranslations('checklistDetail');
 
@@ -59,7 +62,9 @@ export default function AuditChecklistBlock({
 
       {/* Sections */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
-        {sections.map(({ name, items: sectionItems }, sectionIdx) => {
+        {skippedNote ? (
+          <div style={{ padding: '12px 14px', fontSize: '13px', color: 'rgb(var(--muted))' }}>{skippedNote}</div>
+        ) : sections.map(({ name, items: sectionItems }, sectionIdx) => {
           const visibleItems = sectionItems.filter((it) => getDisplayLabel(it.template.label) !== null);
           const completedCount = visibleItems.filter((it) => it.checked).length;
           const totalCount = visibleItems.length;

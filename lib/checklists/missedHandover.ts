@@ -32,6 +32,13 @@ export async function getCompanyClock(
   };
 }
 
+/** Stored in bookings.staff_metadata.handover_express when a handover is completed as express. */
+export type HandoverExpress = {
+  reason: string;
+  recorded_at: string;
+  recorded_by: string | null;
+};
+
 /** Stored in bookings.staff_metadata.handover_catch_up when a missed handover is completed late. */
 export type HandoverCatchUp = {
   reason: string;

@@ -2150,6 +2150,13 @@
     "dragToReorderSectionAria": "Drag to reorder section"
   },
   "checklistDetail": {
+    "expressHandoverTitle": "Express handover",
+    "expressHandoverHint": "Skip the vehicle inspection and the tour. km, fuel, photos, office checks and keys/documents are still required.",
+    "expressHandoverBadge": "Express handover — vehicle inspection skipped",
+    "expressHandoverReasonLabel": "Reason for express handover",
+    "expressHandoverReasonPlaceholder": "e.g. returning customer, same vehicle as last week",
+    "expressHandoverReasonRequired": "Enter a reason for the express handover before completing.",
+    "expressHandoverInspectionSkipped": "Vehicle inspection skipped (express handover). These rows stay unticked.",
     "lateHandoverTitle": "Late handover",
     "lateHandoverBody": "The pickup day is over and this handover was never completed. Enter km, fuel and photos as they were at pickup, and say why it is late.",
     "lateHandoverReasonLabel": "Reason for late handover",
