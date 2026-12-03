@@ -23,6 +23,8 @@ export async function createTestBooking(
   client: SupabaseClient,
   /** Override the default far-future dates, e.g. a past pickup for missed-handover tests. */
   dates?: { pickupAt: Date; returnAt: Date },
+  /** Booking status at insert (checklists are provisioned for confirmed and on_rent). */
+  status: 'confirmed' | 'on_rent' = 'confirmed',
 ): Promise<TestBooking> {
   const { data: vehicle, error: vehicleError } = await client
     .from('vehicles')
@@ -51,7 +53,7 @@ export async function createTestBooking(
     .insert({
       company_id: DEMO_COMPANY_ID,
       booking_number: bookingNumber,
-      status: 'confirmed',
+      status,
       pickup_at: pickup.toISOString(),
       return_at: ret.toISOString(),
       vehicle_id: vehicle.id,

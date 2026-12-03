@@ -17,8 +17,9 @@ const isUUID = (v: unknown): v is string =>
   typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
 
 /**
- * Confirmed bookings whose pickup day has ended (company time zone) without a
- * completed handover. Until it is caught up, the return checklist cannot be completed.
+ * Confirmed or on-rent bookings whose pickup day has ended (company time zone) without
+ * a completed handover. Until it is caught up, the return checklist cannot be completed.
+ * (On-rent without a completed handover happens with data set before migration 082.)
  */
 export async function getOpsMissedHandovers(): Promise<OpsMissedHandover[]> {
   const supabase = await createClient()
@@ -38,7 +39,7 @@ export async function getOpsMissedHandovers(): Promise<OpsMissedHandover[]> {
     .from('ops_bookings')
     .select('id, booking_number, customer_name, vehicle_name, pickup_at, return_at')
     .eq('company_id', companyId)
-    .eq('booking_status', 'confirmed')
+    .in('booking_status', ['confirmed', 'on_rent'])
     .eq('handover_checklist_done', false)
     .lt('pickup_at', clock.now)
     .order('pickup_at', { ascending: true })
