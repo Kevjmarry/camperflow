@@ -8,7 +8,7 @@ Standing rules for all work in this repo. They apply to every task unless Kevin 
 2. **Surgical, minimal changes.** Change only what the task needs. No unrelated refactors, renames or cleanups.
 3. **Plan first.** Before editing, show the plan and the list of files to be changed, and wait for approval.
 4. **Every change gets e2e tests.** Add Playwright tests that run on both mobile projects (`checklist-mobile-chromium` = Pixel 7, `checklist-mobile-webkit` = iPhone 13). Run them in CI and show the results.
-5. **Branches and PRs only.** Work on a new branch and open a PR. Never push to `master`.
+5. **Branches and PRs only.** Work on a new branch and open a PR. Never push to `master`. Open the PR yourself with the GitHub CLI (`C:\Program Files\GitHub CLI\gh.exe`, run from PowerShell; pass the body with `--body-file`) and turn on auto-merge (`gh pr merge <branch> --auto --merge`). The "Protect master" ruleset merges only when `e2e-mobile` is green. Stage files by name; never commit `.claude/settings.local.json`.
 6. **Database changes:** a migration in `supabase/migrations/` plus a rollback script in `supabase/rollback/`. Base the rollback on the current live definitions. Show both before anything is applied, and never apply to the hosted DB without approval.
 7. **Test data: Alpine demo company only** (`aa8c5a35-8c06-4dee-8c13-7b3523f549d2`). Never touch real companies' data. The e2e setup aborts for any other company (`tests/e2e/fixtures/demo-guard.ts`).
 8. **One manual task for Kevin at a time.** Explain any step he has to do (dashboard settings, secrets, SQL to run) in plain language: where to click, what to paste, what to expect.
@@ -17,8 +17,14 @@ Standing rules for all work in this repo. They apply to every task unless Kevin 
 
 ## Roadmap
 
-1. **PR #2: handover-stage unification** (in progress). Treat checklist types `pickup` and `handover` as the same stage everywhere, in code (`lib/checklists/handoverStage.ts`) and in the DB (migration 082).
-2. **Express handover + missed-handover catch-up.**
-3. **Push notifications.** The first one is a missed-handover reminder.
-4. **Full audit.** Start with tenant isolation.
-5. **Make the repo private.**
+1. ✅ **Handover-stage unification** (done: PRs #4, #7; migration 082 applied). Checklist types `pickup` and `handover` are the same stage everywhere. New code must use `isHandoverStage` / `HANDOVER_STAGE_TYPES` from `lib/checklists/handoverStage.ts`, never `'handover'` alone.
+2. ✅ **Express handover + missed-handover catch-up** (done: PRs #8, #9, #10; no DB changes). Records are kept in `bookings.staff_metadata.handover_catch_up` and `handover_express`.
+3. ✅ **Full audit: tenant isolation** (done 2026-12-03: migrations 083–092, PRs #5, #6, #13–#15, #16, #18–#20). Rules for new code:
+   - Any new view sets `security_invoker = true`.
+   - Any new SECURITY DEFINER function: `REVOKE EXECUTE ... FROM PUBLIC, anon` (and from `authenticated` unless the app calls it), and check the caller's company inside.
+   - Guest access needs the booking's secret token: `get_guest_booking(code, token)`, or booking code + email via `get_guest_access_token`. Never look up a guest booking by number alone.
+   - anon gets only the columns guest pages need (see 085 `companies`, 091 `company_settings`).
+   - Accepted (low risk): anon can read guest checklist templates of every company.
+4. **Make the repo private.**
+5. **Finish the booking system.**
+6. **Push notifications**, built together with the booking system. The first one is a missed-handover reminder.
