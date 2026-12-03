@@ -17,8 +17,8 @@ Standing rules for all work in this repo. They apply to every task unless Kevin 
 
 ## Roadmap
 
-1. **PR #2: handover-stage unification** (in progress). Treat checklist types `pickup` and `handover` as the same stage everywhere, in code (`lib/checklists/handoverStage.ts`) and in the DB (migration 082).
-2. **Express handover + missed-handover catch-up.**
+1. ✅ **Handover-stage unification** (done: PRs #4, #7; migration 082 applied). Checklist types `pickup` and `handover` are the same stage everywhere. New code must use `isHandoverStage` / `HANDOVER_STAGE_TYPES` from `lib/checklists/handoverStage.ts`, never `'handover'` alone.
+2. ✅ **Express handover + missed-handover catch-up** (done: PRs #8, #9, #10; no DB changes). Records are kept in `bookings.staff_metadata.handover_catch_up` and `handover_express`.
 3. **Push notifications.** The first one is a missed-handover reminder.
-4. **Full audit.** Start with tenant isolation.
+4. **Full audit.** Start with tenant isolation. Done so far: all public views run with `security_invoker` and anon can't read them (migrations 083, 084; PRs #5, #6). Any new view must set `security_invoker = true`. Next: tables, RLS policies and SECURITY DEFINER functions.
 5. **Make the repo private.**
