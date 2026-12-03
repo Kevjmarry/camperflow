@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 
-// Migration 089: anonymous visitors cannot call internal SECURITY DEFINER functions;
-// logged-in staff still can. All ids are random or Alpine demo, so nothing real is touched
+// Migrations 089 + 090: anonymous visitors and logged-in staff cannot call internal
+// SECURITY DEFINER functions; staff keep the few that database triggers rely on. All ids are random or Alpine demo, so nothing real is touched
 // (and anon calls are refused before the function body runs).
 
 const RANDOM_ID = '22222222-2222-4222-8222-222222222222';
@@ -45,7 +45,15 @@ test('anon cannot call internal functions that change data', async () => {
   refused((await anon.rpc('vehicle_is_ready', { p_vehicle_id: RANDOM_ID })).error);
 });
 
-test('logged-in demo staff can still call them', async () => {
+test('logged-in staff cannot call them either (migration 090)', async () => {
+  refused((await db.rpc('resolve_vehicle_issue', { p_issue_id: RANDOM_ID })).error);
+  refused((await db.rpc('reopen_vehicle_issue', { p_issue_id: RANDOM_ID })).error);
+  refused((await db.rpc('refresh_demo_company', { p_company_id: RANDOM_ID })).error);
+  refused((await db.rpc('provision_default_checklist_templates', { p_company_id: RANDOM_ID })).error);
+  refused((await db.rpc('vehicle_is_ready', { p_vehicle_id: RANDOM_ID })).error);
+});
+
+test('logged-in demo staff can still call the functions triggers rely on', async () => {
   const { data: vehicle, error: vErr } = await db
     .from('vehicles')
     .select('id')
@@ -53,6 +61,6 @@ test('logged-in demo staff can still call them', async () => {
     .limit(1)
     .single();
   if (vErr) throw vErr;
-  const { error } = await db.rpc('vehicle_is_ready', { p_vehicle_id: vehicle.id });
+  const { error } = await db.rpc('fn_calculate_vehicle_status', { p_vehicle_id: vehicle.id });
   expect(error).toBeNull();
 });
