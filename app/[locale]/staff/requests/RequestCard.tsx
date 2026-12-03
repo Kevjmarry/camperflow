@@ -1,0 +1,171 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { quote, formatMoney, localName, type PricingData } from "@/lib/booking/pricing";
+
+// Booking system PR 6: one booking request on the staff Requests page.
+
+export interface RequestRow {
+  id: string;
+  vehicle_id: string;
+  pickup_date: string;
+  return_date: string;
+  status: "pending" | "confirmed" | "declined" | "expired" | "cancelled";
+  guest_name: string;
+  guest_email: string;
+  guest_phone: string | null;
+  message: string | null;
+  locale: string;
+  extras: Record<string, number>;
+  package_id: string | null;
+  estimated_total: number | null;
+  currency: string | null;
+  final_price: number | null;
+  staff_note: string | null;
+  expires_at: string;
+  decided_at: string | null;
+  booking_id: string | null;
+  created_at: string;
+}
+
+interface Props {
+  req: RequestRow;
+  locale: string;
+  isAdmin: boolean;
+  vehicleName: string;
+  extraName: (catalogId: string) => string;
+  pricing: PricingData | null;
+  currency: string;
+  onDone: (text: string) => void;
+}
+
+const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
+
+export default function RequestCard({ req, locale, isAdmin, vehicleName, extraName, pricing, currency, onDone }: Props) {
+  const t = useTranslations("staffRequests");
+
+  // Today's price for the same request, with the shared calculator.
+  const q = pricing
+    ? quote(pricing, { vehicleId: req.vehicle_id, pickupDate: req.pickup_date, returnDate: req.return_date, extras: req.extras, packageId: req.package_id })
+    : null;
+  const currentTotal = q?.ok ? q.total : null;
+  const suggested = currentTotal ?? (req.estimated_total != null ? Number(req.estimated_total) : null);
+
+  const [price, setPrice] = useState(suggested != null ? suggested.toFixed(2) : "");
+  const [note, setNote] = useState("");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const money = (n: number | null) => (n == null ? "–" : formatMoney(Number(n), req.currency ?? currency, locale));
+  const expired = req.status === "expired" || (req.status === "pending" && Date.parse(req.expires_at) <= Date.now());
+  const status = expired ? "expired" : req.status;
+  const hoursLeft = Math.max(0, Math.round((Date.parse(req.expires_at) - Date.now()) / 3_600_000));
+  const packageName = req.package_id ? localName(pricing?.charges.find((c) => c.id === req.package_id)?.name_i18n, locale) : "";
+  const extras = Object.entries(req.extras ?? {}).filter(([, n]) => n > 0);
+
+  const errorText = (code: string | undefined) => {
+    const known = ["no_permission", "not_pending", "expired", "dates_taken", "invalid_price"];
+    return code && known.includes(code) ? t(`errors.${code}`) : t("errors.generic");
+  };
+
+  const act = async (kind: "confirm" | "decline") => {
+    if (kind === "decline" && !window.confirm(t("decline.confirmPrompt", { name: req.guest_name }))) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await fetch(`/api/staff/requests/${req.id}/${kind}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(kind === "confirm" ? { price: price.trim() === "" ? null : Number(price), note } : { reason }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMsg({ ok: false, text: errorText(data.error) });
+      } else {
+        const text = kind === "confirm" ? t("confirm.done", { number: data.bookingNumber ?? "" }) : t("decline.done");
+        onDone(data.emailed === false ? `${text} ${t("emailFailed")}` : text);
+      }
+    } catch {
+      setMsg({ ok: false, text: t("errors.generic") });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const row: React.CSSProperties = { display: "flex", justifyContent: "space-between", gap: "var(--space-3)", fontSize: "14px" };
+  const muted: React.CSSProperties = { color: "rgb(var(--muted))" };
+  const badgeColor: Record<string, string> = { pending: "var(--warning)", confirmed: "var(--success)", declined: "var(--danger)", expired: "var(--muted)", cancelled: "var(--muted)" };
+  const nights = nightsBetween(req.pickup_date, req.return_date);
+
+  return (
+    <article data-testid={`request-card-${req.id}`} data-status={status}
+      style={{ border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-5)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "baseline" }}>
+        <div>
+          <div style={{ fontWeight: 600, fontSize: "16px", color: "rgb(var(--text))" }}>{req.guest_name}</div>
+          <div style={{ ...muted, fontSize: "13px" }}>
+            <a href={`mailto:${req.guest_email}`}>{req.guest_email}</a>{req.guest_phone ? ` · ${req.guest_phone}` : ""} · {req.locale.toUpperCase()}
+          </div>
+        </div>
+        <span style={{ fontSize: "12px", fontWeight: 600, color: `rgb(${badgeColor[status]})` }}>
+          {t(`status.${status}`)}{status === "pending" ? ` · ${t("hoursLeft", { n: hoursLeft })}` : ""}
+        </span>
+      </div>
+
+      <div style={row}><span style={muted}>{t("vehicle")}</span><span>{vehicleName}</span></div>
+      <div style={row}>
+        <span style={muted}>{t("dates")}</span>
+        <span>{req.pickup_date} → {req.return_date} ({t("nights", { count: nights })})</span>
+      </div>
+      {packageName && <div style={row}><span style={muted}>{t("package")}</span><span>{packageName}</span></div>}
+      {extras.length > 0 && (
+        <div style={row}><span style={muted}>{t("extras")}</span><span>{extras.map(([id, n]) => `${extraName(id)} × ${n}`).join(", ")}</span></div>
+      )}
+      <div style={row}><span style={muted}>{t("estimate")}</span><span data-testid="request-estimate">{money(req.estimated_total)}</span></div>
+      {req.status === "pending" && currentTotal != null && (
+        <div style={row}><span style={muted}>{t("currentPrice")}</span><span>{money(currentTotal)}</span></div>
+      )}
+      {req.final_price != null && <div style={row}><span style={muted}>{t("finalPrice")}</span><span>{money(req.final_price)}</span></div>}
+      {req.message && <p style={{ margin: 0, fontSize: "14px", whiteSpace: "pre-wrap", ...muted }}>“{req.message}”</p>}
+      {req.staff_note && <p style={{ margin: 0, fontSize: "13px", ...muted }}>{t("noteSent")}: {req.staff_note}</p>}
+      {req.booking_id && (
+        <div><Link href={`/${locale}/staff/bookings/${req.booking_id}`} data-testid="request-booking-link">{t("openBooking")}</Link></div>
+      )}
+
+      {status === "pending" && isAdmin && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", borderTop: "1px solid rgb(var(--border))", paddingTop: "var(--space-3)" }}>
+          <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "flex-end" }}>
+            <div>
+              <label htmlFor={`price-${req.id}`} className="label">{t("confirm.price", { currency: req.currency ?? currency })}</label>
+              <input id={`price-${req.id}`} data-testid="confirm-price" className="input" type="number" min={0} step="0.01" inputMode="decimal"
+                value={price} onChange={(e) => setPrice(e.target.value)} style={{ width: 140 }} disabled={busy} />
+            </div>
+            <div style={{ flex: "1 1 220px" }}>
+              <label htmlFor={`note-${req.id}`} className="label">{t("confirm.note")}</label>
+              <input id={`note-${req.id}`} data-testid="confirm-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} disabled={busy} />
+            </div>
+            <button type="button" className="btn btn-primary" data-testid="confirm-request" disabled={busy} onClick={() => act("confirm")}>
+              {t("confirm.button")}
+            </button>
+          </div>
+          <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "flex-end" }}>
+            <div style={{ flex: "1 1 220px" }}>
+              <label htmlFor={`reason-${req.id}`} className="label">{t("decline.reason")}</label>
+              <input id={`reason-${req.id}`} data-testid="decline-reason" className="input" value={reason} onChange={(e) => setReason(e.target.value)} disabled={busy} />
+            </div>
+            <button type="button" className="btn btn-secondary" data-testid="decline-request" disabled={busy} onClick={() => act("decline")}>
+              {t("decline.button")}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {msg && (
+        <p role="status" data-testid="request-msg" style={{ margin: 0, fontSize: "14px", color: msg.ok ? "rgb(var(--success))" : "rgb(var(--danger))" }}>{msg.text}</p>
+      )}
+    </article>
+  );
+}

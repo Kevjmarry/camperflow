@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { ExtraCatalogItem } from "@/contexts/ThemeContext";
@@ -361,7 +362,10 @@ export default function ChargesSection(props: Shared & { card: React.CSSProperti
       <section style={card}>
         <div style={cardHead}>
           <h2 style={h2}>{t("extras.title")}</h2>
-          <p style={helper}>{t("extras.helper")}</p>
+          <p style={helper}>
+            {t("extras.helper")}{" "}
+            <Link href={`/${uiLang}/staff/company`} data-testid="extras-catalog-link">{t("extras.catalogLink")}</Link>
+          </p>
         </div>
         <div style={cardBody}>
           {activeCatalog.length === 0 && <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("noCatalog")}</p>}
