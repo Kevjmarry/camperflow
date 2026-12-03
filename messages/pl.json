@@ -2704,6 +2704,54 @@
       "saveFailed": "Zapisywanie nie powiodło się. Spróbuj ponownie.",
       "seasonRequired": "Podaj nazwę, pierwszy i ostatni dzień.",
       "endBeforeStart": "Ostatni dzień musi być taki sam lub późniejszy niż pierwszy dzień."
+    },
+    "charges": {
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "delete": "Usuń",
+      "confirmDelete": "Na pewno usunąć? Ustawienia dla poszczególnych pojazdów też zostaną usunięte.",
+      "offerOnline": "oferuj online",
+      "name": "Nazwa",
+      "feePlaceholder": "Opłata serwisowa",
+      "packagePlaceholder": "Pakiet VIP",
+      "perks": "Co zawiera",
+      "perksPlaceholder": "Priorytetowe wydanie, pełny bak, pakiet powitalny",
+      "otherLanguages": "Inne języki (opcjonalnie, puste = język domyślny)",
+      "percentLabel": "Procent ceny wynajmu",
+      "amountLabel": "Cena ({currency})",
+      "calcLabel": "Naliczanie",
+      "calc": {
+        "perBooking": "Za rezerwację",
+        "percent": "% ceny wynajmu"
+      },
+      "maxQty": "Maksymalna liczba",
+      "active": "Aktywne",
+      "includedExtras": "Zawarte dodatki (liczba)",
+      "noCatalog": "Brak dodatków. Dodaj je w Ustawieniach firmy → Dodatki.",
+      "perVehicle": "Dla poszczególnych pojazdów",
+      "standardAmount": "Cena standardowa",
+      "errors": {
+        "nameRequired": "Podaj nazwę w języku {lang}.",
+        "amount": "Podaj cenę 0 lub wyższą.",
+        "percent": "Procent nie może przekraczać 100.",
+        "maxQty": "Maksymalna liczba musi wynosić co najmniej 1."
+      },
+      "fees": {
+        "title": "Opłaty",
+        "helper": "Dodawane automatycznie do każdej rezerwacji, na przykład opłata serwisowa lub za sprzątanie.",
+        "empty": "Brak opłat.",
+        "add": "Dodaj opłatę"
+      },
+      "extras": {
+        "title": "Dodatki",
+        "helper": "Twoje dodatki z Ustawień firmy. Zaznacz te, które goście mogą zarezerwować online, i ustal ich cenę."
+      },
+      "packages": {
+        "title": "Pakiety",
+        "helper": "Pakiety do wyboru dla gości, na przykład VIP. Zawarte dodatki nic nie kosztują; kolejne sztuki są liczone po normalnej cenie.",
+        "empty": "Brak pakietów.",
+        "add": "Dodaj pakiet"
+      }
     }
   }
 }

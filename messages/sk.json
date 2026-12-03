@@ -2704,6 +2704,54 @@
       "saveFailed": "Uloženie zlyhalo. Skúste to znova.",
       "seasonRequired": "Zadajte názov, prvý a posledný deň.",
       "endBeforeStart": "Posledný deň musí byť rovnaký alebo neskorší ako prvý deň."
+    },
+    "charges": {
+      "save": "Uložiť",
+      "saved": "Uložené",
+      "delete": "Odstrániť",
+      "confirmDelete": "Naozaj odstrániť? Odstránia sa aj nastavenia pre jednotlivé vozidlá.",
+      "offerOnline": "ponúkať online",
+      "name": "Názov",
+      "feePlaceholder": "Servisný poplatok",
+      "packagePlaceholder": "VIP balík",
+      "perks": "Čo je zahrnuté",
+      "perksPlaceholder": "Prednostné odovzdanie, plná nádrž, uvítací balíček",
+      "otherLanguages": "Ďalšie jazyky (voliteľné, prázdne = predvolený jazyk)",
+      "percentLabel": "Percento z ceny prenájmu",
+      "amountLabel": "Cena ({currency})",
+      "calcLabel": "Účtovanie",
+      "calc": {
+        "perBooking": "Za rezerváciu",
+        "percent": "% z ceny prenájmu"
+      },
+      "maxQty": "Maximálny počet",
+      "active": "Aktívne",
+      "includedExtras": "Zahrnuté doplnky (počet)",
+      "noCatalog": "Zatiaľ žiadne doplnky. Pridajte ich v Nastaveniach spoločnosti → Doplnky.",
+      "perVehicle": "Pre jednotlivé vozidlá",
+      "standardAmount": "Štandardná cena",
+      "errors": {
+        "nameRequired": "Zadajte názov v jazyku {lang}.",
+        "amount": "Zadajte cenu 0 alebo viac.",
+        "percent": "Percento nemôže byť vyššie ako 100.",
+        "maxQty": "Maximálny počet musí byť aspoň 1."
+      },
+      "fees": {
+        "title": "Poplatky",
+        "helper": "Automaticky sa pridajú ku každej rezervácii, napríklad servisný alebo upratovací poplatok.",
+        "empty": "Zatiaľ žiadne poplatky.",
+        "add": "Pridať poplatok"
+      },
+      "extras": {
+        "title": "Doplnky",
+        "helper": "Vaše doplnky z Nastavení spoločnosti. Označte tie, ktoré si hostia môžu rezervovať online, a nastavte ich cenu."
+      },
+      "packages": {
+        "title": "Balíky",
+        "helper": "Balíky, ktoré si hostia môžu vybrať, napríklad VIP. Zahrnuté doplnky nič navyše nestoja; ďalšie kusy sa účtujú za bežnú cenu.",
+        "empty": "Zatiaľ žiadne balíky.",
+        "add": "Pridať balík"
+      }
     }
   }
 }
