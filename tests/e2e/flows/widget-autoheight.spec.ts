@@ -28,7 +28,15 @@ test.afterAll(async () => {
 
 test('the embedded widget grows and shrinks its iframe', async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin;
-  await page.setContent(`<!doctype html><html><body style="margin:0">${widgetEmbedSnippet(origin, LOCALE, DEMO_COMPANY_ID)}</body></html>`);
+  // The stand-in website is served at a made-up path on the preview origin: Vercel preview
+  // protection only lets the iframe in with the CI login cookie, which a different site would not
+  // send. Live company websites embed the public site, where this does not apply.
+  const hostUrl = `${origin}/__e2e-widget-host`;
+  await page.route(hostUrl, (route) => route.fulfill({
+    contentType: "text/html",
+    body: `<!doctype html><html><body style="margin:0">${widgetEmbedSnippet(origin, LOCALE, DEMO_COMPANY_ID)}</body></html>`,
+  }));
+  await page.goto(hostUrl);
 
   const iframe = page.locator('iframe[data-camperflow-widget]');
   const height = async () => iframe.evaluate((f: HTMLIFrameElement) => parseInt(f.style.height || '0', 10));
