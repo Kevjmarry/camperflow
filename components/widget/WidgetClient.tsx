@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import WidgetTimeline, { type WidgetVehicle, type WidgetBookingSlot, type WidgetBlockSlot } from './WidgetTimeline'
 import WidgetCalendar from './WidgetCalendar'
 import WidgetEnquirySection from './WidgetEnquirySection'
+import type { PricingData } from '@/lib/booking/pricing'
 
 export interface DayPrefill {
   vehicleId: string
@@ -27,11 +28,12 @@ interface Props {
   companyId: string
   formVehicles: FormVehicle[]
   primaryColor: string
+  pricing?: PricingData | null
 }
 
 export default function WidgetClient({
   tlVehicles, tlBookings, tlBlocks, companyTimezone,
-  companyId, formVehicles, primaryColor,
+  companyId, formVehicles, primaryColor, pricing = null,
 }: Props) {
   const t = useTranslations('widget')
   const [prefill, setPrefill] = useState<DayPrefill | null>(null)
@@ -112,6 +114,7 @@ export default function WidgetClient({
         vehicles={formVehicles}
         primaryColor={primaryColor}
         prefill={prefill}
+        pricing={pricing}
       />
     </>
   )

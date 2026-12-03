@@ -2652,6 +2652,14 @@
       "errorVehicle": "Please select a vehicle.",
       "errorGeneric": "Something went wrong. Please try again.",
       "errorNetwork": "Network error. Please try again."
+    },
+    "quote": {
+      "title": "Estimated price",
+      "rentalNights": "{count, plural, one {# night} other {# nights}}",
+      "rentalDays": "{count, plural, one {# day} other {# days}}",
+      "total": "Total incl. VAT",
+      "note": "Estimate only. The final price is confirmed with your booking.",
+      "minStay": "Minimum stay for these dates: {n, plural, one {# night} other {# nights}}."
     }
   },
   "staffPricing": {
@@ -2671,7 +2679,9 @@
       "perNight": "Per night",
       "perDay": "Per day",
       "currency": "Currency",
-      "vatNote": "All prices include VAT."
+      "vatNote": "All prices include VAT.",
+      "showPrices": "Show prices in the booking widget",
+      "showPricesHelper": "Guests see an estimated price for the chosen vehicle and dates. Off by default."
     },
     "seasons": {
       "title": "Seasons",

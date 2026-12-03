@@ -2652,6 +2652,14 @@
       "errorVehicle": "Vyberte prosím vozidlo.",
       "errorGeneric": "Něco se pokazilo. Zkuste to prosím znovu.",
       "errorNetwork": "Chyba sítě. Zkuste to prosím znovu."
+    },
+    "quote": {
+      "title": "Odhadovaná cena",
+      "rentalNights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
+      "rentalDays": "{count, plural, one {# den} few {# dny} other {# dní}}",
+      "total": "Celkem vč. DPH",
+      "note": "Pouze odhad. Konečná cena bude potvrzena s vaší rezervací.",
+      "minStay": "Minimální pobyt pro tento termín: {n, plural, one {# noc} few {# noci} other {# nocí}}."
     }
   },
   "staffPricing": {
@@ -2671,7 +2679,9 @@
       "perNight": "Za noc",
       "perDay": "Za den",
       "currency": "Měna",
-      "vatNote": "Všechny ceny jsou včetně DPH."
+      "vatNote": "Všechny ceny jsou včetně DPH.",
+      "showPrices": "Zobrazit ceny v rezervačním widgetu",
+      "showPricesHelper": "Hosté uvidí odhadovanou cenu pro zvolené vozidlo a termín. Ve výchozím stavu vypnuto."
     },
     "seasons": {
       "title": "Sezóny",

@@ -44,6 +44,7 @@ export default function PricingPage() {
 
   const [priceUnit, setPriceUnit] = useState<"night" | "day">("night");
   const [currency, setCurrency] = useState("EUR");
+  const [showPrices, setShowPrices] = useState(false);
   const [generalMsg, setGeneralMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -86,18 +87,19 @@ export default function PricingPage() {
   const load = async () => {
     if (!company?.id) return;
     const [settingsRes, vehiclesRes, seasonsRes, ratesRes] = await Promise.all([
-      supabase.from("company_settings").select("booking_price_unit, booking_currency, extras_catalog, default_guest_language").eq("id", company.id).maybeSingle(),
+      supabase.from("company_settings").select("booking_price_unit, booking_currency, extras_catalog, default_guest_language, widget_show_prices").eq("id", company.id).maybeSingle(),
       supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id).order("name"),
       supabase.from("rate_seasons").select("id, name, start_date, end_date, min_nights").eq("company_id", company.id).order("start_date"),
       supabase.from("vehicle_rates").select("id, vehicle_id, season_id, price, min_nights").eq("company_id", company.id),
     ]);
     const settings = settingsRes.data as {
-      booking_price_unit?: "night" | "day"; booking_currency?: string;
+      booking_price_unit?: "night" | "day"; booking_currency?: string; widget_show_prices?: boolean;
       extras_catalog?: ExtraCatalogItem[] | null; default_guest_language?: string | null;
     } | null;
     if (settings) {
       setPriceUnit(settings.booking_price_unit ?? "night");
       setCurrency(settings.booking_currency ?? "EUR");
+      setShowPrices(settings.widget_show_prices === true);
       setCatalog(settings.extras_catalog ?? []);
       const lang = (settings.default_guest_language ?? "").toLowerCase();
       setDefaultLang((locales as readonly string[]).includes(lang) ? (lang as Locale) : "en");
@@ -130,7 +132,7 @@ export default function PricingPage() {
     setBusy(true); setGeneralMsg(null);
     const { error } = await supabase
       .from("company_settings")
-      .update({ booking_price_unit: priceUnit, booking_currency: currency })
+      .update({ booking_price_unit: priceUnit, booking_currency: currency, widget_show_prices: showPrices })
       .eq("id", company.id);
     setGeneralMsg(error ? { ok: false, text: errorText(error) } : { ok: true, text: t("saved") });
     setBusy(false);
@@ -266,6 +268,14 @@ export default function PricingPage() {
                     {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                   <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("general.vatNote")}</p>
+                </div>
+                <div>
+                  <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px", fontWeight: 500 }}>
+                    <input type="checkbox" checked={showPrices} disabled={disabled} data-testid="show-prices"
+                      onChange={(e) => setShowPrices(e.target.checked)} />
+                    {t("general.showPrices")}
+                  </label>
+                  <p className="helper-text" style={{ marginTop: "var(--space-1)", marginLeft: "calc(16px + var(--space-2))" }}>{t("general.showPricesHelper")}</p>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", flexWrap: "wrap" }}>
                   <button type="submit" className="btn btn-primary" disabled={disabled} data-testid="save-general">{t("save")}</button>

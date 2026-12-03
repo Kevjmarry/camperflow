@@ -1,0 +1,61 @@
+'use client'
+
+import { useLocale, useTranslations } from 'next-intl'
+import { quote, formatMoney, localName, type PricingData } from '@/lib/booking/pricing'
+
+// Booking system PR 3: estimated price under the enquiry form, once a vehicle and both
+// dates are chosen. Shows nothing when the company hasn't turned prices on, the vehicle has
+// no price, or the dates aren't complete — the form then works exactly as before.
+
+interface Props {
+  pricing: PricingData | null
+  vehicleId: string
+  pickupDate: string
+  returnDate: string
+}
+
+export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate }: Props) {
+  const t = useTranslations('widget.quote')
+  const locale = useLocale()
+  if (!pricing || !vehicleId || !pickupDate || !returnDate) return null
+
+  const q = quote(pricing, { vehicleId, pickupDate, returnDate })
+  if (!q.ok && q.reason !== 'min_stay') return null
+
+  const box: React.CSSProperties = {
+    border: '1px solid #e5e5e5', borderRadius: 8, padding: '12px 14px', background: '#fafafa',
+    fontSize: 14, color: '#282828', display: 'flex', flexDirection: 'column', gap: 6,
+  }
+
+  if (!q.ok) {
+    return (
+      <div data-testid="widget-quote" data-state="min-stay" role="status" style={box}>
+        {t('minStay', { n: q.minNights ?? 1 })}
+      </div>
+    )
+  }
+
+  const money = (n: number) => formatMoney(n, q.currency, locale)
+  const row: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', gap: 12 }
+
+  return (
+    <div data-testid="widget-quote" data-state="ok" data-total={q.total.toFixed(2)} role="status" style={box}>
+      <div style={{ fontWeight: 600 }}>{t('title')}</div>
+      {q.lines.map((l, i) => (
+        <div key={i} style={row} data-testid={`quote-line-${l.kind}`}>
+          <span>
+            {l.kind === 'rental'
+              ? (q.unit === 'day' ? t('rentalDays', { count: q.units }) : t('rentalNights', { count: q.units }))
+              : localName(l.name, locale)}
+          </span>
+          <span>{money(l.amount)}</span>
+        </div>
+      ))}
+      <div style={{ ...row, borderTop: '1px solid #e5e5e5', paddingTop: 6, fontWeight: 700 }}>
+        <span>{t('total')}</span>
+        <span data-testid="quote-total">{money(q.total)}</span>
+      </div>
+      <div style={{ fontSize: 12, color: '#888' }}>{t('note')}</div>
+    </div>
+  )
+}

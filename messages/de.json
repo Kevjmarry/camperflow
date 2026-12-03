@@ -2652,6 +2652,14 @@
       "errorVehicle": "Bitte ein Fahrzeug auswählen.",
       "errorGeneric": "Etwas ist schief gelaufen. Bitte versuche es erneut.",
       "errorNetwork": "Netzwerkfehler. Bitte versuche es erneut."
+    },
+    "quote": {
+      "title": "Geschätzter Preis",
+      "rentalNights": "{count, plural, one {# Nacht} other {# Nächte}}",
+      "rentalDays": "{count, plural, one {# Tag} other {# Tage}}",
+      "total": "Gesamt inkl. MwSt.",
+      "note": "Nur eine Schätzung. Der endgültige Preis wird mit Ihrer Buchung bestätigt.",
+      "minStay": "Mindestaufenthalt für diese Daten: {n, plural, one {# Nacht} other {# Nächte}}."
     }
   },
   "staffPricing": {
@@ -2671,7 +2679,9 @@
       "perNight": "Pro Nacht",
       "perDay": "Pro Tag",
       "currency": "Währung",
-      "vatNote": "Alle Preise inkl. MwSt."
+      "vatNote": "Alle Preise inkl. MwSt.",
+      "showPrices": "Preise im Buchungs-Widget anzeigen",
+      "showPricesHelper": "Gäste sehen einen geschätzten Preis für das gewählte Fahrzeug und die Daten. Standardmäßig aus."
     },
     "seasons": {
       "title": "Saisons",
