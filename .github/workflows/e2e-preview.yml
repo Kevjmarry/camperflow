@@ -56,24 +56,56 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.deployment.sha }}
+          fetch-depth: 0
+
+      # Docs-only change (every changed file is .md, compared with master): the check
+      # passes without running the suite. Any other file runs everything.
+      - name: Docs-only change?
+        id: scope
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          base=$(git merge-base HEAD origin/master)
+          changed=$(git diff --name-only "$base" HEAD)
+          echo "Changed files:"; echo "$changed"
+          if [ -n "$changed" ] && ! echo "$changed" | grep -qvE '\.md$'; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Only documentation (.md) changed: e2e suite skipped"
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/setup-node@v4
+        if: steps.scope.outputs.docs_only != 'true'
         with:
           node-version: 24
           cache: npm
 
       - name: Install dependencies
+        if: steps.scope.outputs.docs_only != 'true'
         run: npm ci
 
       - name: Run mobile e2e suite
+        if: steps.scope.outputs.docs_only != 'true'
         run: npx playwright test --project=checklist-mobile-chromium --project=checklist-mobile-webkit
 
+      # Desktop key screens. Trial: does not fail the check yet; a follow-up PR makes it
+      # blocking once it has passed in CI.
+      - name: Run desktop e2e (key screens)
+        if: steps.scope.outputs.docs_only != 'true'
+        continue-on-error: true
+        env:
+          # Separate report/results folders so the mobile report is not overwritten.
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-desktop
+        run: npx playwright test --project=desktop-chromium --output=test-results-desktop
+
       - name: Upload Playwright report
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.scope.outputs.docs_only != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-${{ github.event.deployment.sha }}
           path: |
             playwright-report/
             test-results/
+            playwright-report-desktop/
+            test-results-desktop/
           retention-days: 14
