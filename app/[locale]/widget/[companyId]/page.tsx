@@ -4,6 +4,7 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { getTranslations } from "next-intl/server";
 import WidgetClient from "@/components/widget/WidgetClient";
 import type { PricingData } from "@/lib/booking/pricing";
+import type { RequestOptions } from "@/lib/booking/requestOptions";
 import type { WidgetVehicle, WidgetBookingSlot, WidgetBlockSlot } from "@/components/widget/WidgetTimeline";
 
 interface PageProps {
@@ -83,7 +84,7 @@ export default async function WidgetPage({ params }: PageProps) {
   const [{ data: rawSettings }, { data: rawCompany }] = await Promise.all([
     supabase
       .from("company_settings")
-      .select("company_timezone, widget_public_enabled, widget_vehicle_ids, widget_show_header, widget_header_title, widget_header_subtitle")
+      .select("company_timezone, widget_public_enabled, widget_vehicle_ids, widget_show_header, widget_header_title, widget_header_subtitle, booking_requests_enabled")
       .eq("id", companyId)
       .maybeSingle(),
     supabase
@@ -100,6 +101,7 @@ export default async function WidgetPage({ params }: PageProps) {
     widget_show_header: boolean | null;
     widget_header_title: string | null;
     widget_header_subtitle: string | null;
+    booking_requests_enabled: boolean | null;
   } | null;
 
   const companyRow = rawCompany as {
@@ -157,6 +159,14 @@ export default async function WidgetPage({ params }: PageProps) {
   const { data: pricingRaw } = await publicClient.rpc("get_widget_pricing", { p_company_id: companyId });
   const pricing = (pricingRaw ?? null) as PricingData | null;
 
+  // Booking requests (booking PR 5): extras, packages and held dates through the narrow public
+  // function from migration 098. NULL = the company doesn't take requests (enquiry form).
+  let requestOptions: RequestOptions | null = null;
+  if (settings.booking_requests_enabled) {
+    const { data: optionsRaw } = await publicClient.rpc("get_widget_request_options", { p_company_id: companyId });
+    requestOptions = (optionsRaw ?? null) as RequestOptions | null;
+  }
+
   const tlVehicles: WidgetVehicle[] = vehicles.map(v => ({ id: v.id, name: v.name }));
 
   const tlBookings: WidgetBookingSlot[] = (bookingRows ?? []).map((b) => ({
@@ -164,6 +174,11 @@ export default async function WidgetPage({ params }: PageProps) {
     pickupAt:  (b as BookingRow).pickup_at,
     returnAt:  (b as BookingRow).return_at,
   }));
+
+  // Dates held by booking requests show as booked (midday, like a handover).
+  for (const h of requestOptions?.held ?? []) {
+    tlBookings.push({ vehicleId: h.vehicle_id, pickupAt: `${h.pickup_date}T12:00:00Z`, returnAt: `${h.return_date}T12:00:00Z` });
+  }
 
   const tlBlocks: WidgetBlockSlot[] = (blockRows ?? []).map((bl) => ({
     vehicleId: (bl as BlockRow).vehicle_id,
@@ -221,6 +236,7 @@ export default async function WidgetPage({ params }: PageProps) {
           formVehicles={formVehicles}
           primaryColor={primary}
           pricing={pricing}
+          requestOptions={requestOptions}
         />
 
         {/* Footer */}

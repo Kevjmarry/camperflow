@@ -6,20 +6,25 @@ import { quote, formatMoney, localName, type PricingData } from '@/lib/booking/p
 // Booking system PR 3: estimated price under the enquiry form, once a vehicle and both
 // dates are chosen. Shows nothing when the company hasn't turned prices on, the vehicle has
 // no price, or the dates aren't complete — the form then works exactly as before.
+// PR 5: also prices the extras and package picked in the request form.
 
 interface Props {
   pricing: PricingData | null
   vehicleId: string
   pickupDate: string
   returnDate: string
+  extras?: Record<string, number>
+  packageId?: string | null
+  /** Extra names by catalog id, in the guest's language (extras have no name of their own). */
+  extraNames?: Record<string, string>
 }
 
-export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate }: Props) {
+export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate, extras, packageId, extraNames }: Props) {
   const t = useTranslations('widget.quote')
   const locale = useLocale()
   if (!pricing || !vehicleId || !pickupDate || !returnDate) return null
 
-  const q = quote(pricing, { vehicleId, pickupDate, returnDate })
+  const q = quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId })
   if (!q.ok && q.reason !== 'min_stay') return null
 
   const box: React.CSSProperties = {
@@ -46,7 +51,9 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
           <span>
             {l.kind === 'rental'
               ? (q.unit === 'day' ? t('rentalDays', { count: q.units }) : t('rentalNights', { count: q.units }))
-              : localName(l.name, locale)}
+              : l.kind === 'extra'
+                ? `${extraNames?.[l.catalogExtraId ?? ''] ?? ''} × ${l.quantity + (l.included ?? 0)}`
+                : localName(l.name, locale)}
           </span>
           <span>{money(l.amount)}</span>
         </div>

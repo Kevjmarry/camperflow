@@ -35,6 +35,7 @@ export default function AddonsPage() {
 
   // Availability Widget fields
   const [widgetPublicEnabled, setWidgetPublicEnabled] = useState(false);
+  const [bookingRequestsEnabled, setBookingRequestsEnabled] = useState(false);
   const [widgetVehicleIds, setWidgetVehicleIds] = useState<string[]>([]);
   const [widgetRequestEmail, setWidgetRequestEmail] = useState('');
   const [widgetShowHeader, setWidgetShowHeader] = useState(true);
@@ -71,7 +72,7 @@ export default function AddonsPage() {
       const [{ data: settings }, { data: addons }, { data: vehicleRows }] = await Promise.all([
         supabase
           .from("company_settings")
-          .select("review_request_reminders_enabled, review_request_whatsapp_template, google_review_url, widget_public_enabled, widget_vehicle_ids, widget_request_email, widget_show_header, widget_header_title, widget_header_subtitle")
+          .select("review_request_reminders_enabled, review_request_whatsapp_template, google_review_url, widget_public_enabled, widget_vehicle_ids, widget_request_email, widget_show_header, widget_header_title, widget_header_subtitle, booking_requests_enabled")
           .eq("id", company.id)
           .maybeSingle(),
         supabase
@@ -89,6 +90,7 @@ export default function AddonsPage() {
         setReviewRequestTemplate((settings as any).review_request_whatsapp_template ?? '');
         setGoogleReviewUrl((settings as any).google_review_url ?? '');
         setWidgetPublicEnabled((settings as any).widget_public_enabled ?? false);
+        setBookingRequestsEnabled((settings as any).booking_requests_enabled ?? false);
         setWidgetVehicleIds((settings as any).widget_vehicle_ids ?? []);
         setWidgetRequestEmail((settings as any).widget_request_email ?? '');
         setWidgetShowHeader((settings as any).widget_show_header ?? true);
@@ -146,6 +148,7 @@ export default function AddonsPage() {
         .from("company_settings")
         .update({
           widget_public_enabled:    widgetPublicEnabled,
+          booking_requests_enabled: bookingRequestsEnabled,
           widget_vehicle_ids:       widgetVehicleIds.length > 0 ? widgetVehicleIds : null,
           widget_request_email:     widgetRequestEmail.trim() || null,
           widget_show_header:       widgetShowHeader,
@@ -463,6 +466,25 @@ export default function AddonsPage() {
                     </label>
                     <p className="helper-text" style={{ marginTop: "var(--space-1)", marginLeft: "calc(16px + var(--space-3))" }}>
                       When enabled, the embed link below will serve a live availability calendar to your website visitors.
+                    </p>
+                  </div>
+
+                  {/* Booking requests toggle (booking system PR 5) */}
+                  <div>
+                    <label style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", cursor: (isAdmin && availabilityWidgetEnabled) ? "pointer" : "default" }}>
+                      <input
+                        type="checkbox"
+                        data-testid="booking-requests-enabled"
+                        checked={bookingRequestsEnabled}
+                        onChange={(e) => setBookingRequestsEnabled(e.target.checked)}
+                        disabled={!isAdmin || !availabilityWidgetEnabled}
+                      />
+                      <span style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))" }}>
+                        Accept booking requests
+                      </span>
+                    </label>
+                    <p className="helper-text" style={{ marginTop: "var(--space-1)", marginLeft: "calc(16px + var(--space-3))" }}>
+                      Guests send a booking request with extras instead of an enquiry. The dates are held for 48 hours until you confirm or decline. When off, the widget shows the enquiry form.
                     </p>
                   </div>
 

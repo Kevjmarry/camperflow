@@ -2660,6 +2660,27 @@
       "total": "Spolu vrátane DPH",
       "note": "Iba odhad. Konečná cena sa potvrdí s vašou rezerváciou.",
       "minStay": "Minimálny pobyt pre tieto dátumy: {n, plural, one {# noc} few {# noci} other {# nocí}}."
+    },
+    "request": {
+      "ctaButton": "Požiadať o rezerváciu",
+      "formTitle": "Žiadosť o rezerváciu",
+      "formSubtitle": "Vyberte si dátumy a doplnky. Teraz sa nič neúčtuje – rezerváciu potvrdíme e-mailom.",
+      "packageTitle": "Balík",
+      "packageNone": "Bez balíka",
+      "packageIncludes": "Obsahuje: {items}",
+      "extrasTitle": "Doplnky",
+      "submit": "Odoslať žiadosť o rezerváciu",
+      "submitting": "Odosiela sa…",
+      "successTitle": "Žiadosť odoslaná",
+      "successMessage": "Vaše dátumy sú držané 48 hodín, kým posúdime vašu žiadosť. Potvrdenie sme vám poslali e-mailom.",
+      "errors": {
+        "dates_taken": "Tieto dátumy už pre toto vozidlo nie sú voľné. Vyberte si prosím iné dátumy.",
+        "too_many": "U nás už máte 2 otvorené žiadosti. Počkajte prosím na našu odpoveď.",
+        "rate_limited": "Práve dostávame veľa žiadostí. Skúste to prosím neskôr.",
+        "disabled": "Žiadosti o rezerváciu momentálne nie sú dostupné.",
+        "invalid_dates": "Skontrolujte prosím dátumy.",
+        "minStay": "Minimálny pobyt pre tieto dátumy je {n, plural, one {# noc} few {# noci} other {# nocí}}."
+      }
     }
   },
   "staffPricing": {

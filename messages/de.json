@@ -2660,6 +2660,27 @@
       "total": "Gesamt inkl. MwSt.",
       "note": "Nur eine Schätzung. Der endgültige Preis wird mit Ihrer Buchung bestätigt.",
       "minStay": "Mindestaufenthalt für diese Daten: {n, plural, one {# Nacht} other {# Nächte}}."
+    },
+    "request": {
+      "ctaButton": "Buchung anfragen",
+      "formTitle": "Buchung anfragen",
+      "formSubtitle": "Wählen Sie Ihre Daten und Extras. Jetzt wird nichts berechnet – wir bestätigen Ihre Buchung per E-Mail.",
+      "packageTitle": "Paket",
+      "packageNone": "Kein Paket",
+      "packageIncludes": "Enthält: {items}",
+      "extrasTitle": "Extras",
+      "submit": "Buchungsanfrage senden",
+      "submitting": "Wird gesendet…",
+      "successTitle": "Anfrage gesendet",
+      "successMessage": "Ihre Daten werden 48 Stunden lang reserviert, während wir Ihre Anfrage prüfen. Wir haben Ihnen eine Bestätigung per E-Mail gesendet.",
+      "errors": {
+        "dates_taken": "Diese Daten sind für dieses Fahrzeug leider nicht mehr frei. Bitte wählen Sie andere Daten.",
+        "too_many": "Sie haben bereits 2 offene Anfragen bei uns. Bitte warten Sie auf unsere Antwort.",
+        "rate_limited": "Wir erhalten gerade sehr viele Anfragen. Bitte versuchen Sie es später erneut.",
+        "disabled": "Buchungsanfragen sind derzeit nicht möglich.",
+        "invalid_dates": "Bitte prüfen Sie Ihre Daten.",
+        "minStay": "Der Mindestaufenthalt für diese Daten beträgt {n, plural, one {# Nacht} other {# Nächte}}."
+      }
     }
   },
   "staffPricing": {
