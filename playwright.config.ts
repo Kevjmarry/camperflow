@@ -83,6 +83,20 @@ export default defineConfig({
       },
     },
 
+    // Key screens on a desktop browser (office use): Operations, Company settings, guest
+    // pages and a full handover. Not every spec — keeps CI minutes down (private repo).
+    {
+      name: 'desktop-chromium',
+      testMatch: ['**/flows/handover-stage.spec.ts', '**/flows/ops-tenant-isolation.spec.ts', '**/flows/companies-isolation.spec.ts', '**/flows/guest-access-token.spec.ts', '**/flows/guest-code-email-entry.spec.ts'],
+      dependencies: ['staff-setup'],
+      timeout: 120_000,
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: 'tests/e2e/.auth/staff.json',
+        serviceWorkers: 'block',
+      },
+    },
+
     // Staff smoke tests — still skipped inside the spec until enabled.
     // {
     //   name: 'staff',
