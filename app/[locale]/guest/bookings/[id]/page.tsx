@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import Script from "next/script";
 import { EvidenceDownloadButton } from "./EvidenceDownloadButton";
+import { isHandoverStage } from "@/lib/checklists/handoverStage";
 
 interface PageProps {
   params: Promise<{ locale: string; id: string }>;
@@ -197,9 +198,13 @@ export default async function GuestBookingPage({ params }: PageProps) {
   // checklist_completion_activity, migration 080/081) — merged into the same
   // handover/return × general/damage groups as the original evidence photos.
   const supplementaryPhotos = booking.supplementary_evidence_photos ?? [];
-  const supplementaryUrls = (checklistType: string, photoGroup: "general" | "damage") =>
+  const supplementaryUrls = (stage: "handover" | "return", photoGroup: "general" | "damage") =>
     supplementaryPhotos
-      .filter((p) => p.checklist_type === checklistType && p.photo_group === photoGroup)
+      .filter(
+        (p) =>
+          (stage === "handover" ? isHandoverStage(p.checklist_type) : p.checklist_type === "return") &&
+          p.photo_group === photoGroup
+      )
       .map((p) => toPublicUrl(p.photo_path));
 
   type EvidenceGroup = { labelA: string; labelB: string; urls: string[] };

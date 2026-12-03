@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createClient as createServiceClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
+import { HANDOVER_STAGE_TYPES } from '@/lib/checklists/handoverStage';
 
 export async function POST(
   request: NextRequest,
@@ -96,7 +97,7 @@ export async function POST(
       .from('checklist_instances')
       .select('id, status, started_at, started_by, completed_at, completed_by')
       .eq('booking_id', bookingId)
-      .in('checklist_type', ['handover', 'return', 'cleaning', 'mechanical']);
+      .in('checklist_type', [...HANDOVER_STAGE_TYPES, 'return', 'cleaning', 'mechanical']);
 
     if (instanceFetchError) {
       console.error('[revert booking] failed to fetch checklist instances', instanceFetchError);

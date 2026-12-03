@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { getDemoToday } from '@/lib/helpers/demoDate'
+import { HANDOVER_STAGE_TYPES } from '@/lib/checklists/handoverStage'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 function isUUID(v: unknown): v is string { return typeof v === 'string' && UUID_RE.test(v) }
@@ -62,8 +63,8 @@ export async function getOpsPickupsToday(): Promise<OpsPickup[]> {
         .from('checklist_instances')
         .select('id, booking_id, status, checklist_type')
         .in('booking_id', bookingIds)
-        // 'handover' is the checklist type for vehicle transfer to the guest — the staff-side action that happens during the guest's pickup.
-        .eq('checklist_type', 'handover')
+        // Handover stage (vehicle transfer to the guest) — stored as 'handover' or 'pickup'.
+        .in('checklist_type', [...HANDOVER_STAGE_TYPES])
     : { data: [], error: null }
 
   if (ciError) throw ciError

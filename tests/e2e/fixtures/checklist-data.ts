@@ -12,6 +12,8 @@ export type TestBooking = {
   bookingId: string;
   bookingNumber: string;
   handoverId: string;
+  /** 'pickup' or 'handover' — the same stage under either type (lib/checklists/handoverStage.ts). */
+  handoverType: string;
   returnId: string;
   /** Extras recorded as handed over, so the return checklist shows "Extras returned". */
   extrasIds: string[];
@@ -67,13 +69,14 @@ export async function createTestBooking(client: SupabaseClient): Promise<TestBoo
   if (instancesError) throw new Error(`Could not load test checklists: ${instancesError.message}`);
   // The handover-stage checklist is provisioned as 'pickup' on the live DB (older
   // template) and 'handover' per migration 077 — the screen treats both the same.
-  const handoverId = instances?.find((i) => i.checklist_type === 'handover' || i.checklist_type === 'pickup')?.id;
+  const handover = instances?.find((i) => i.checklist_type === 'handover' || i.checklist_type === 'pickup');
+  const handoverId = handover?.id;
   const returnId = instances?.find((i) => i.checklist_type === 'return')?.id;
   if (!handoverId || !returnId) {
     throw new Error(`Test booking has no handover/return checklist (got: ${JSON.stringify(instances)})`);
   }
 
-  return { bookingId: booking.id, bookingNumber, handoverId, returnId, extrasIds };
+  return { bookingId: booking.id, bookingNumber, handoverId, handoverType: handover!.checklist_type, returnId, extrasIds };
 }
 
 /** Puts the test return checklist in a state that passes completion validation. */
@@ -109,4 +112,64 @@ export async function prepareReturnForCompletion(client: SupabaseClient, tb: Tes
     .eq('id', tb.bookingId)
     .eq('company_id', DEMO_COMPANY_ID);
   if (r3.error) throw new Error(`prep return extras: ${r3.error.message}`);
+}
+
+/**
+ * Puts the test handover-stage checklist one click away from completion: every
+ * audit row ticked, office/handover confirmations set, vehicle data and one
+ * evidence photo recorded. The photo path is a placeholder (completion only checks
+ * that a photo is recorded); no file is uploaded.
+ */
+export async function prepareHandoverForCompletion(client: SupabaseClient, tb: TestBooking) {
+  const now = new Date().toISOString();
+  const { data: items, error: itemsError } = await client
+    .from('checklist_instance_items')
+    .select('id, template:checklist_template_items!template_item_id(ui_section)')
+    .eq('instance_id', tb.handoverId);
+  if (itemsError) throw new Error(`load handover items: ${itemsError.message}`);
+  const auditIds = (items ?? [])
+    .filter((i) => (i.template as unknown as { ui_section: string } | null)?.ui_section === 'checklist_actions')
+    .map((i) => i.id);
+  if (auditIds.length === 0) throw new Error('handover checklist has no audit rows');
+  const h1 = await client
+    .from('checklist_instance_items')
+    .update({ checked: true, checked_at: now })
+    .in('id', auditIds);
+  if (h1.error) throw new Error(`prep handover items: ${h1.error.message}`);
+
+  const h2 = await client
+    .from('checklist_instances')
+    .update({
+      office_contract_signed: true,
+      office_id_verified: true,
+      office_deposit_collected: true,
+      handover_documents_given: true,
+      handover_keys_given: true,
+    })
+    .eq('id', tb.handoverId)
+    .eq('company_id', DEMO_COMPANY_ID);
+  if (h2.error) throw new Error(`prep handover instance: ${h2.error.message}`);
+
+  const { data: b } = await client
+    .from('bookings')
+    .select('staff_metadata')
+    .eq('id', tb.bookingId)
+    .eq('company_id', DEMO_COMPANY_ID)
+    .single();
+  const h3 = await client
+    .from('bookings')
+    .update({
+      staff_metadata: {
+        ...(b?.staff_metadata ?? {}),
+        handover_vehicle_data: { km: '12345', fuel: 'Full', adblue: 'Full' },
+        handover_evidence_photos: {
+          general: [{ path: `e2e/${tb.bookingNumber}/placeholder.jpg`, rotation: 0 }],
+          damage: [],
+          id: [],
+        },
+      },
+    })
+    .eq('id', tb.bookingId)
+    .eq('company_id', DEMO_COMPANY_ID);
+  if (h3.error) throw new Error(`prep handover metadata: ${h3.error.message}`);
 }

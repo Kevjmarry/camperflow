@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ChecklistItem, IssueItem, ChecklistLabels } from './checklistListTypes';
+import { isHandoverStage } from '@/lib/checklists/handoverStage';
 import {
   TABLE_STYLE, TH, TD, TD_MUTED, SECTION_HEADING, CARD_CONTAINER,
   getStatusChipStyle, getSeverityChipStyle,
@@ -196,10 +197,9 @@ export function IssueMobileCard({
 
 // ─── Year grouping helpers ────────────────────────────────────────────────────
 
-const PICKUP_TYPES = new Set(['pickup', 'handover']);
 
 function getItemYear(item: ChecklistItem): number {
-  const isPickup = PICKUP_TYPES.has(item.type);
+  const isPickup = isHandoverStage(item.type);
   const dateStr = isPickup
     ? (item.pickup_at ?? item.return_at ?? item.created_at)
     : (item.return_at ?? item.pickup_at ?? item.created_at);
@@ -477,8 +477,8 @@ interface BookingGroup {
 }
 
 function bgLockState(cls: ChecklistItem[]) {
-  const prep = cls.filter(c => !PICKUP_TYPES.has(c.type) && c.type !== 'return');
-  const ph   = cls.filter(c => PICKUP_TYPES.has(c.type));
+  const prep = cls.filter(c => !isHandoverStage(c.type) && c.type !== 'return');
+  const ph   = cls.filter(c => isHandoverStage(c.type));
   return {
     phLocked:   prep.length > 0 && !prep.every(c => c.status === 'completed'),
     retBlocked: ph.length   > 0 && !ph.some(c => c.status === 'completed'),
@@ -486,12 +486,12 @@ function bgLockState(cls: ChecklistItem[]) {
 }
 
 function bgIsLocked(c: ChecklistItem, phLocked: boolean, retBlocked: boolean): boolean {
-  return (PICKUP_TYPES.has(c.type) && phLocked) || (c.type === 'return' && retBlocked);
+  return (isHandoverStage(c.type) && phLocked) || (c.type === 'return' && retBlocked);
 }
 
 function bgWorkflowOrder(c: ChecklistItem, phLocked: boolean, retBlocked: boolean): number {
   if (c.status === 'completed') return 5;
-  const isPH  = PICKUP_TYPES.has(c.type);
+  const isPH  = isHandoverStage(c.type);
   const isRet = c.type === 'return';
   if (!isPH && !isRet)           return 0; // prep: always first
   if (isPH  && !phLocked)        return 1; // pickup/handover: unlocked

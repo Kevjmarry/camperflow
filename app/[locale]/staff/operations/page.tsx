@@ -277,7 +277,7 @@ export default async function OperationsPage({
     hasAirportPickup: false,
     hasExtraDriver: false,
     handoverDone: p.handoverStatus === 'completed',
-    prepDone: false,
+    prepDone: p.vehicleStatus === 'ready',
     expiredComplianceName: p.expiredComplianceName,
     openVehicleIssueTitle: p.openVehicleIssueTitle,
     openVehicleIssueIsChecklistFlag: p.openVehicleIssueIsChecklistFlag,

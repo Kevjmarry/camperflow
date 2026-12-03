@@ -5,6 +5,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 import type { ChecklistInstanceType, ChecklistItemType, SyncError } from './types';
 import { parseSyncError, isLockError, getPickupAuditDisplayLabel } from './helpers';
+import { isHandoverStage } from '@/lib/checklists/handoverStage';
 
 interface UseHandoverCompletionProps {
   supabase: SupabaseClient<any>;
@@ -105,7 +106,7 @@ export function useHandoverCompletion({
     // rejection can never block the on_rent transition itself.
     // The DB trigger on bookings (migration 011) will recompute vehicle readiness.
     // Guarded by .eq('status', 'confirmed') so we never downgrade an already-on-rent booking.
-    if (instance.checklist_type === 'handover' && instance.booking_id) {
+    if (isHandoverStage(instance.checklist_type) && instance.booking_id) {
       const handedOverIds = Object.entries(pickupExtrasCheckedRef.current)
         .filter(([, v]) => v)
         .map(([k]) => k);

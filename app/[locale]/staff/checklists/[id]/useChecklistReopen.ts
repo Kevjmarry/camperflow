@@ -5,6 +5,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 import type { ChecklistInstanceType, ChecklistItemType, ReopenHistoryEntry, SyncError } from './types';
 import { parseSyncError } from './helpers';
+import { isHandoverOrReturn } from '@/lib/checklists/handoverStage';
 
 interface UseChecklistReopenProps {
   supabase: SupabaseClient<any>;
@@ -41,7 +42,7 @@ export function useChecklistReopen({
   const [expandedHistoryIds, setExpandedHistoryIds] = useState<Record<string, boolean>>({});
 
   const fetchReopenHistory = useCallback(async () => {
-    if (instance.checklist_type !== 'handover' && instance.checklist_type !== 'return') return;
+    if (!isHandoverOrReturn(instance.checklist_type)) return;
     const { data } = await supabase
       .from('checklist_reopen_history')
       .select('id, reopened_at, reason, snapshot')
