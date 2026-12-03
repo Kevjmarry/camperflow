@@ -17,6 +17,8 @@ test.describe.configure({ mode: 'serial' });
 
 let db: SupabaseClient;
 let tb: TestBooking;
+/** On rent but handover never completed (state left by data from before migration 082). */
+let onRent: TestBooking;
 
 test.beforeAll(async () => {
   ({ client: db } = await demoStaffClient()); // aborts unless the user is in the demo company
@@ -28,25 +30,33 @@ test.beforeAll(async () => {
     pickupAt: new Date(companyNow.getTime() - 30 * 3_600_000),
     returnAt: new Date(companyNow.getTime() + 3 * 86_400_000),
   });
-  console.log(`[e2e] missed-handover booking ${tb.bookingNumber} (${tb.bookingId}) in demo company ${DEMO_COMPANY_ID}`);
+  onRent = await createTestBooking(
+    db,
+    {
+      pickupAt: new Date(companyNow.getTime() - 54 * 3_600_000),
+      returnAt: new Date(companyNow.getTime() + 4 * 86_400_000),
+    },
+    'on_rent',
+  );
+  console.log(`[e2e] missed-handover bookings ${tb.bookingNumber}, ${onRent.bookingNumber} (on_rent) in demo company ${DEMO_COMPANY_ID}`);
 });
 
-async function handoverStatus(): Promise<string> {
+async function handoverStatus(b: TestBooking = tb): Promise<string> {
   const { data, error } = await db
     .from('checklist_instances')
     .select('status')
-    .eq('id', tb.handoverId)
+    .eq('id', b.handoverId)
     .eq('company_id', DEMO_COMPANY_ID)
     .single();
   if (error) throw error;
   return data.status;
 }
 
-async function booking() {
+async function booking(b: TestBooking = tb) {
   const { data, error } = await db
     .from('bookings')
     .select('status, staff_metadata')
-    .eq('id', tb.bookingId)
+    .eq('id', b.bookingId)
     .eq('company_id', DEMO_COMPANY_ID)
     .single();
   if (error) throw error;
@@ -91,4 +101,21 @@ test('caught-up booking leaves the Missed handovers list', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/operations`);
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId(`missed-handover-${tb.bookingId}`)).toHaveCount(0);
+});
+
+test('on-rent booking without a completed handover is listed and can be caught up', async ({ page }) => {
+  await prepareHandoverForCompletion(db, onRent);
+
+  await page.goto(`/${LOCALE}/staff/operations`);
+  await expect(page.getByTestId(`missed-handover-${onRent.bookingId}`)).toBeVisible({ timeout: 60_000 });
+  await page.getByTestId(`missed-handover-catch-up-${onRent.bookingId}`).click();
+  await expect(page.getByTestId('late-handover-banner')).toBeVisible({ timeout: 60_000 });
+  await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
+
+  await page.getByTestId('late-handover-reason').fill(REASON);
+  await page.getByTestId('handover-complete-button').click();
+  await expect.poll(() => handoverStatus(onRent), { timeout: 30_000 }).toBe('completed');
+  const b = await booking(onRent);
+  expect(b.status).toBe('on_rent');
+  expect(b.staff_metadata?.handover_catch_up?.reason).toBe(REASON);
 });
