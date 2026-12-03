@@ -39,14 +39,18 @@ export default defineConfig({
     // demo company (see tests/e2e/fixtures/demo-guard.ts). After every dependent
     // project finishes, 'demo-reset' restores the demo company from its snapshot
     // (opt out with E2E_SKIP_DEMO_RESET=1).
+    // Setup/teardown handle credentials, so they never record traces or screenshots
+    // (those are uploaded as CI artifacts, which GitHub does not mask).
     {
       name: 'staff-setup',
       testMatch: '**/fixtures/auth.setup.ts',
       teardown: 'demo-reset',
+      use: { trace: 'off', screenshot: 'off' },
     },
     {
       name: 'demo-reset',
       testMatch: '**/fixtures/demo-reset.teardown.ts',
+      use: { trace: 'off', screenshot: 'off' },
     },
 
     // PR #1 checklist save reliability on mobile: Android/Chromium and iPhone/WebKit.

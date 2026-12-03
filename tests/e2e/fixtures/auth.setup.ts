@@ -1,17 +1,63 @@
 import { test as setup, expect } from '@playwright/test';
+import { createServerClient } from '@supabase/ssr';
 import { demoStaffClient, requireEnv, STAFF_SESSION_FILE } from './demo-guard';
 
-// Staff session setup: logs in through the real login form and saves the session.
-// Before touching the browser it verifies (via demo-guard) that the e2e user belongs
-// to the demo company — the run aborts for any other company.
+// Staff session setup. Signs in from Node (never by typing into the browser, so the
+// password can't end up in traces/reports uploaded as CI artifacts), then hands the
+// browser only the resulting session cookies, in the exact format the app's
+// @supabase/ssr client reads. Aborts unless the e2e user is in the demo company.
 
-setup('authenticate as demo-company staff', async ({ page }) => {
+setup('authenticate as demo-company staff', async ({ page, baseURL }) => {
   await demoStaffClient(); // throws unless the user is in the demo company
 
-  await page.goto('/en/staff/login');
-  await page.locator('#email').fill(requireEnv('E2E_STAFF_EMAIL'));
-  await page.locator('#password').fill(requireEnv('E2E_STAFF_PASSWORD'));
-  await page.locator('form button[type="submit"]').click();
+  // Vercel Deployment Protection on preview URLs: send the automation-bypass secret
+  // once as a HEADER (never in a URL — URLs end up in traces/error files). Vercel
+  // answers with a bypass cookie that is saved with the session below.
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  if (bypass) {
+    const res = await page.context().request.get('/', {
+      headers: { 'x-vercel-protection-bypass': bypass, 'x-vercel-set-bypass-cookie': 'true' },
+      maxRedirects: 0,
+    });
+    expect(res.status(), 'Vercel protection bypass rejected — check VERCEL_AUTOMATION_BYPASS_SECRET').toBeLessThan(400);
+  }
+
+  // Sign in with the same cookie-based client the app uses, capturing the cookies it sets.
+  const jar = new Map<string, string>();
+  const supabase = createServerClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), {
+    cookies: {
+      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
+      setAll: (cookies) => {
+        for (const { name, value } of cookies) {
+          if (value) jar.set(name, value);
+          else jar.delete(name);
+        }
+      },
+    },
+  });
+  const { error } = await supabase.auth.signInWithPassword({
+    email: requireEnv('E2E_STAFF_EMAIL'),
+    password: requireEnv('E2E_STAFF_PASSWORD'),
+  });
+  if (error) throw new Error(`E2E staff sign-in failed: ${error.message}`);
+  expect(jar.size, 'sign-in produced no session cookies').toBeGreaterThan(0);
+
+  const origin = new URL(baseURL!);
+  await page.context().addCookies(
+    [...jar].map(([name, value]) => ({
+      name,
+      value,
+      domain: origin.hostname,
+      path: '/',
+      sameSite: 'Lax' as const,
+      secure: origin.protocol === 'https:',
+      httpOnly: false,
+      expires: Math.floor(Date.now() / 1000) + 3600,
+    })),
+  );
+
+  // Prove the session works in the app before saving it.
+  await page.goto('/en/staff/checklists');
   await expect(page).not.toHaveURL(/\/staff\/login/, { timeout: 60_000 });
 
   await page.context().storageState({ path: STAFF_SESSION_FILE });
