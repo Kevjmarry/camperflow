@@ -327,6 +327,18 @@
       "never": "Nie",
       "lastSyncResult": "Letztes Sync-Ergebnis",
       "staleWarning": "Letzte Synchronisierung vor mehr als 26 Stunden — möglicherweise nicht aktuell"
+    },
+    "icalExport": {
+      "title": "Kalender exportieren (iCal)",
+      "helper": "Fügen Sie diesen Link in Bookingmood, Airbnb, Google Kalender oder eine andere Kalender-App ein, damit sie weiß, wann dieses Fahrzeug belegt ist. Er enthält nur Daten, keine Gästedaten. Aus anderen Kalendern importierte Termine werden ausgelassen, damit nichts zurückgespiegelt wird.",
+      "copy": "Kopieren",
+      "copied": "Link kopiert.",
+      "create": "Export-Link erstellen",
+      "replace": "Neuen Link erstellen",
+      "confirmReplace": "Neuen Link erstellen? Der aktuelle Link funktioniert dann nicht mehr; Sie müssen den neuen überall dort einfügen, wo Sie ihn verwendet haben.",
+      "replaced": "Neuer Link erstellt. Ersetzen Sie den alten Link überall, wo Sie ihn verwendet haben.",
+      "none": "Noch kein Export-Link. Ein Admin kann einen erstellen.",
+      "error": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut."
     }
   },
   "bookings": {

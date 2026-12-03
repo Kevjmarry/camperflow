@@ -327,6 +327,18 @@
       "never": "Nigdy",
       "lastSyncResult": "Ostatni wynik synchronizacji",
       "staleWarning": "Ostatnia synchronizacja odbyła się ponad 26 godzin temu — dane mogą być nieaktualne"
+    },
+    "icalExport": {
+      "title": "Eksport kalendarza (iCal)",
+      "helper": "Wklej ten link do Bookingmood, Airbnb, Kalendarza Google lub innej aplikacji kalendarza, aby wiedziała, kiedy ten pojazd jest zajęty. Zawiera tylko daty, bez danych gości. Wydarzenia zaimportowane z innych kalendarzy są pomijane, więc nic nie wraca z powrotem.",
+      "copy": "Kopiuj",
+      "copied": "Link skopiowany.",
+      "create": "Utwórz link eksportu",
+      "replace": "Utwórz nowy link",
+      "confirmReplace": "Utworzyć nowy link? Obecny link przestanie działać, więc nowy trzeba wkleić wszędzie tam, gdzie był używany.",
+      "replaced": "Utworzono nowy link. Zastąp stary wszędzie, gdzie był używany.",
+      "none": "Brak linku eksportu. Administrator może go utworzyć.",
+      "error": "Nie udało się zapisać. Spróbuj ponownie."
     }
   },
   "bookings": {

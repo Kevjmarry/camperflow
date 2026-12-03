@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, FormEvent } from "react";
+import { widgetEmbedSnippet } from "@/lib/widget/embedSnippet";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
@@ -195,8 +196,8 @@ export default function AddonsPage() {
   const availabilityWidgetEnabled = addonStates['availability_widget'] === true;
 
   // Embed snippet shown to staff
-  const embedSnippet = company?.id
-    ? `<iframe\n  src="${typeof window !== 'undefined' ? window.location.origin : ''}/${locale}/widget/${company.id}"\n  width="100%"\n  height="600"\n  frameborder="0"\n  style="border:none;border-radius:8px;"\n></iframe>`
+  const embedSnippet = company?.id && typeof window !== 'undefined'
+    ? widgetEmbedSnippet(window.location.origin, locale, company.id)
     : '';
 
   // ──────────────────────────────────────────────────────────────────────────

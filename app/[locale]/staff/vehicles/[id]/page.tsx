@@ -5,6 +5,7 @@ import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import VehicleIcalExport from "@/components/staff/VehicleIcalExport";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import BackLink from "@/components/staff/BackLink";
@@ -1320,6 +1321,9 @@ export default function VehicleDetailPage({
                 )}
               </div>
             </div>
+
+            {/* iCal export (booking system PR 7) */}
+            <VehicleIcalExport vehicleId={id} companyId={companyId} canManage={canManage} />
 
           </div>
           </div>
