@@ -13,6 +13,7 @@ Standing rules for all work in this repo. They apply to every task unless Kevin 
 7. **Test data: Alpine demo company only** (`aa8c5a35-8c06-4dee-8c13-7b3523f549d2`). Never touch real companies' data. The e2e setup aborts for any other company (`tests/e2e/fixtures/demo-guard.ts`).
 8. **One manual task for Kevin at a time.** Explain any step he has to do (dashboard settings, secrets, SQL to run) in plain language: where to click, what to paste, what to expect.
 9. **No local dev server or Playwright.** Don't run `npm run dev` or Playwright on Kevin's PC unless he asks; it overloads the machine. Commit and push instead, and let GitHub CI (`.github/workflows/e2e-preview.yml`) run the e2e suite on the Vercel preview. Make sure every new spec is in the `testMatch` of both mobile projects in `playwright.config.ts`.
+10. **Short task reports.** After finishing any task, report in max 5 lines: what was done (1–2 lines), anything that needs Kevin's attention, then "Next:" with 2–3 numbered options, recommended one first. No long explanations unless he asks.
 
 ## Roadmap
 
