@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 
 // Paths that are "owned" by the More sheet
-const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons']
+const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing']
 
 // Auth/unauthenticated pages where the nav should not appear
 const AUTH_PATH_FRAGMENTS = ['/staff/login', '/staff/reset', '/staff/invite']
@@ -106,6 +106,7 @@ export default function MobileBottomNav() {
     ...(coreAccess ? [
       { key: 'team',      href: `/${locale}/staff/team`            },
       { key: 'customers', href: `/${locale}/staff/customers`        },
+      { key: 'pricing',   href: `/${locale}/staff/pricing`          },
       { key: 'billing',   href: `/${locale}/staff/settings/billing` },
     ] : []),
     ...(reviewFunnelAccess ? [

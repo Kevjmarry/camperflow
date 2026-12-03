@@ -1,0 +1,395 @@
+"use client";
+
+import { useState, useEffect, FormEvent } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import PageContainer from "@/components/PageContainer";
+import BackLink from "@/components/staff/BackLink";
+import { createClient } from "@/lib/supabase/client";
+import { useTheme } from "@/contexts/ThemeContext";
+
+// Booking system PR 1: rental prices per vehicle, with seasons (migration 093).
+
+type Vehicle = { id: string; name: string; registration: string };
+type Season = { id: string; name: string; start_date: string; end_date: string; min_nights: number | null };
+type Rate = { id: string; vehicle_id: string; season_id: string | null; price: number; min_nights: number | null };
+/** Editable cell values, keyed by `${vehicleId}:${seasonId ?? "base"}`. */
+type Cell = { price: string; minNights: string };
+
+const CURRENCIES = ["EUR", "CHF", "GBP", "CZK", "PLN", "HUF", "SEK", "NOK", "DKK", "USD"];
+const emptySeasonForm = { id: "", name: "", start: "", end: "", minNights: "" };
+
+const cellKey = (vehicleId: string, seasonId: string | null) => `${vehicleId}:${seasonId ?? "base"}`;
+
+function Message({ msg, testId }: { msg: { ok: boolean; text: string } | null; testId: string }) {
+  if (!msg) return null;
+  return (
+    <p data-testid={testId} role="status" style={{ margin: 0, fontSize: "14px", color: msg.ok ? "rgb(var(--success))" : "rgb(var(--danger))" }}>
+      {msg.text}
+    </p>
+  );
+}
+
+export default function PricingPage() {
+  const { locale } = useParams<{ locale: string }>();
+  const router = useRouter();
+  const supabase = createClient();
+  const { company, loading: themeLoading } = useTheme();
+  const t = useTranslations("staffPricing");
+
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  const [priceUnit, setPriceUnit] = useState<"night" | "day">("night");
+  const [currency, setCurrency] = useState("EUR");
+  const [generalMsg, setGeneralMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [seasons, setSeasons] = useState<Season[]>([]);
+  const [rates, setRates] = useState<Rate[]>([]);
+  const [cells, setCells] = useState<Record<string, Cell>>({});
+
+  const [seasonForm, setSeasonForm] = useState(emptySeasonForm);
+  const [seasonMsg, setSeasonMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pricesMsg, setPricesMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const errorText = (err: { code?: string; message?: string } | null) => {
+    if (err?.code === "23P01") return t("errors.overlap");
+    if (err?.code === "23514") return t("errors.invalid");
+    if (err?.code === "42501") return t("errors.noPermission");
+    return err?.message || t("errors.saveFailed");
+  };
+
+  // ── Auth / role ────────────────────────────────────────────────────────────
+
+  useEffect(() => {
+    const init = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { router.replace(`/${locale}/staff/login`); return; }
+      const { data: profile } = await supabase
+        .from("staff_profiles")
+        .select("role, can_manage")
+        .eq("auth_user_id", user.id)
+        .maybeSingle();
+      if (profile) setIsAdmin(profile.role === "admin" || profile.can_manage === true);
+    };
+    init();
+  }, [supabase, locale, router]);
+
+  // ── Load ───────────────────────────────────────────────────────────────────
+
+  const load = async () => {
+    if (!company?.id) return;
+    const [settingsRes, vehiclesRes, seasonsRes, ratesRes] = await Promise.all([
+      supabase.from("company_settings").select("booking_price_unit, booking_currency").eq("id", company.id).maybeSingle(),
+      supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id).order("name"),
+      supabase.from("rate_seasons").select("id, name, start_date, end_date, min_nights").eq("company_id", company.id).order("start_date"),
+      supabase.from("vehicle_rates").select("id, vehicle_id, season_id, price, min_nights").eq("company_id", company.id),
+    ]);
+    const settings = settingsRes.data as { booking_price_unit?: "night" | "day"; booking_currency?: string } | null;
+    if (settings) {
+      setPriceUnit(settings.booking_price_unit ?? "night");
+      setCurrency(settings.booking_currency ?? "EUR");
+    }
+    const rateRows = (ratesRes.data ?? []) as Rate[];
+    setVehicles((vehiclesRes.data ?? []) as Vehicle[]);
+    setSeasons((seasonsRes.data ?? []) as Season[]);
+    setRates(rateRows);
+    const nextCells: Record<string, Cell> = {};
+    for (const r of rateRows) {
+      nextCells[cellKey(r.vehicle_id, r.season_id)] = {
+        price: String(r.price),
+        minNights: r.min_nights == null ? "" : String(r.min_nights),
+      };
+    }
+    setCells(nextCells);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    if (company?.id) load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the company changes
+  }, [company?.id]);
+
+  // ── General settings ───────────────────────────────────────────────────────
+
+  const saveGeneral = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!company?.id) return;
+    setBusy(true); setGeneralMsg(null);
+    const { error } = await supabase
+      .from("company_settings")
+      .update({ booking_price_unit: priceUnit, booking_currency: currency })
+      .eq("id", company.id);
+    setGeneralMsg(error ? { ok: false, text: errorText(error) } : { ok: true, text: t("saved") });
+    setBusy(false);
+  };
+
+  // ── Seasons ────────────────────────────────────────────────────────────────
+
+  const saveSeason = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!company?.id) return;
+    const f = seasonForm;
+    if (!f.name.trim() || !f.start || !f.end) { setSeasonMsg({ ok: false, text: t("errors.seasonRequired") }); return; }
+    if (f.end < f.start) { setSeasonMsg({ ok: false, text: t("errors.endBeforeStart") }); return; }
+    setBusy(true); setSeasonMsg(null);
+    const row = {
+      name: f.name.trim(),
+      start_date: f.start,
+      end_date: f.end,
+      min_nights: f.minNights ? Number(f.minNights) : null,
+    };
+    const { error } = f.id
+      ? await supabase.from("rate_seasons").update(row).eq("id", f.id).eq("company_id", company.id)
+      : await supabase.from("rate_seasons").insert({ ...row, company_id: company.id });
+    if (error) {
+      setSeasonMsg({ ok: false, text: errorText(error) });
+    } else {
+      setSeasonMsg({ ok: true, text: t("saved") });
+      setSeasonForm(emptySeasonForm);
+      await load();
+    }
+    setBusy(false);
+  };
+
+  const deleteSeason = async (s: Season) => {
+    if (!company?.id || !window.confirm(t("seasons.confirmDelete", { name: s.name }))) return;
+    setBusy(true); setSeasonMsg(null);
+    const { error } = await supabase.from("rate_seasons").delete().eq("id", s.id).eq("company_id", company.id);
+    setSeasonMsg(error ? { ok: false, text: errorText(error) } : { ok: true, text: t("seasons.deleted") });
+    if (!error) await load();
+    setBusy(false);
+  };
+
+  // ── Vehicle prices ─────────────────────────────────────────────────────────
+
+  const setCell = (key: string, patch: Partial<Cell>) =>
+    setCells((prev) => ({ ...prev, [key]: { ...(prev[key] ?? { price: "", minNights: "" }), ...patch } }));
+
+  const savePrices = async () => {
+    if (!company?.id) return;
+    setBusy(true); setPricesMsg(null);
+    const existing = new Map(rates.map((r) => [cellKey(r.vehicle_id, r.season_id), r]));
+    const ops: PromiseLike<{ error: { code?: string; message?: string } | null }>[] = [];
+
+    for (const v of vehicles) {
+      for (const seasonId of [null, ...seasons.map((s) => s.id)]) {
+        const key = cellKey(v.id, seasonId);
+        const cell = cells[key];
+        const old = existing.get(key);
+        const priceStr = cell?.price.trim() ?? "";
+        const minStr = seasonId === null ? (cell?.minNights.trim() ?? "") : "";
+        if (!priceStr) {
+          if (old) ops.push(supabase.from("vehicle_rates").delete().eq("id", old.id).eq("company_id", company.id));
+          continue;
+        }
+        const price = Number(priceStr);
+        const minNights = minStr ? Number(minStr) : null;
+        if (old && Number(old.price) === price && (old.min_nights ?? null) === minNights) continue;
+        if (old) {
+          ops.push(supabase.from("vehicle_rates").update({ price, min_nights: minNights }).eq("id", old.id).eq("company_id", company.id));
+        } else {
+          ops.push(supabase.from("vehicle_rates").insert({
+            company_id: company.id, vehicle_id: v.id, season_id: seasonId, price, min_nights: minNights,
+          }));
+        }
+      }
+    }
+
+    const results = await Promise.all(ops);
+    const failed = results.find((r) => r.error);
+    setPricesMsg(failed ? { ok: false, text: errorText(failed.error) } : { ok: true, text: t("saved") });
+    await load();
+    setBusy(false);
+  };
+
+  // ── Render ─────────────────────────────────────────────────────────────────
+
+  const unitLabel = priceUnit === "day" ? t("general.perDay") : t("general.perNight");
+  const disabled = !isAdmin || busy;
+
+  const card: React.CSSProperties = { border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)" };
+  const cardHead: React.CSSProperties = { padding: "var(--space-5) var(--space-6)", borderBottom: "1px solid rgb(var(--border))" };
+  const cardBody: React.CSSProperties = { padding: "var(--space-6)", display: "flex", flexDirection: "column", gap: "var(--space-5)" };
+  const h2: React.CSSProperties = { fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", margin: 0 };
+  const helper: React.CSSProperties = { fontSize: "14px", color: "rgb(var(--muted))", margin: "var(--space-2) 0 0", lineHeight: 1.5 };
+
+  if (loading && (themeLoading || company?.id)) {
+    return <PageContainer maxWidth="1000px"><p style={{ color: "rgb(var(--muted))" }}>{t("loading")}</p></PageContainer>;
+  }
+
+  return (
+    <PageContainer maxWidth="1000px">
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+        <div><BackLink href={`/${locale}/staff`}>{t("back")}</BackLink></div>
+        <div className="surface page-surface">
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
+
+            <div>
+              <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
+              <p style={helper}>{t("subtitle")}</p>
+              {!isAdmin && <p data-testid="pricing-readonly" style={{ ...helper, fontStyle: "italic" }}>{t("readOnly")}</p>}
+            </div>
+
+            {/* ── General ─────────────────────────────────────────────── */}
+            <section style={card}>
+              <div style={cardHead}>
+                <h2 style={h2}>{t("general.title")}</h2>
+                <p style={helper}>{t("general.helper")}</p>
+              </div>
+              <form onSubmit={saveGeneral} style={cardBody}>
+                <fieldset style={{ border: 0, padding: 0, margin: 0, display: "flex", gap: "var(--space-5)", flexWrap: "wrap" }}>
+                  {(["night", "day"] as const).map((u) => (
+                    <label key={u} style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}>
+                      <input type="radio" name="price_unit" value={u} checked={priceUnit === u}
+                        onChange={() => setPriceUnit(u)} disabled={disabled} data-testid={`price-unit-${u}`} />
+                      {u === "night" ? t("general.perNight") : t("general.perDay")}
+                    </label>
+                  ))}
+                </fieldset>
+                <div>
+                  <label htmlFor="booking_currency" className="label">{t("general.currency")}</label>
+                  <select id="booking_currency" className="input" value={currency} disabled={disabled}
+                    onChange={(e) => setCurrency(e.target.value)} style={{ maxWidth: "200px" }}>
+                    {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                  <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("general.vatNote")}</p>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", flexWrap: "wrap" }}>
+                  <button type="submit" className="btn btn-primary" disabled={disabled} data-testid="save-general">{t("save")}</button>
+                  <Message msg={generalMsg} testId="general-msg" />
+                </div>
+              </form>
+            </section>
+
+            {/* ── Seasons ─────────────────────────────────────────────── */}
+            <section style={card}>
+              <div style={cardHead}>
+                <h2 style={h2}>{t("seasons.title")}</h2>
+                <p style={helper}>{t("seasons.helper")}</p>
+              </div>
+              <div style={cardBody}>
+                {seasons.length === 0 ? (
+                  <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("seasons.empty")}</p>
+                ) : (
+                  <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                    {seasons.map((s) => (
+                      <li key={s.id} data-testid={`season-row-${s.id}`} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap", padding: "var(--space-3)", border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)" }}>
+                        <div style={{ fontSize: "14px" }}>
+                          <strong>{s.name}</strong>
+                          <div style={{ color: "rgb(var(--muted))" }}>
+                            {s.start_date} → {s.end_date}
+                            {s.min_nights ? ` · ${t("seasons.minNightsShort", { n: s.min_nights })}` : ""}
+                          </div>
+                        </div>
+                        {isAdmin && (
+                          <div style={{ display: "flex", gap: "var(--space-2)" }}>
+                            <button type="button" className="btn btn-secondary" disabled={busy}
+                              onClick={() => setSeasonForm({ id: s.id, name: s.name, start: s.start_date, end: s.end_date, minNights: s.min_nights ? String(s.min_nights) : "" })}>
+                              {t("edit")}
+                            </button>
+                            <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => deleteSeason(s)}>{t("delete")}</button>
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {isAdmin && (
+                  <form onSubmit={saveSeason} data-testid="season-form" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "var(--space-3)", alignItems: "end" }}>
+                    <div>
+                      <label htmlFor="season_name" className="label">{t("seasons.name")}</label>
+                      <input id="season_name" className="input" value={seasonForm.name} placeholder={t("seasons.namePlaceholder")}
+                        onChange={(e) => setSeasonForm({ ...seasonForm, name: e.target.value })} />
+                    </div>
+                    <div>
+                      <label htmlFor="season_start" className="label">{t("seasons.start")}</label>
+                      <input id="season_start" type="date" className="input" value={seasonForm.start}
+                        onChange={(e) => setSeasonForm({ ...seasonForm, start: e.target.value })} />
+                    </div>
+                    <div>
+                      <label htmlFor="season_end" className="label">{t("seasons.end")}</label>
+                      <input id="season_end" type="date" className="input" value={seasonForm.end}
+                        onChange={(e) => setSeasonForm({ ...seasonForm, end: e.target.value })} />
+                    </div>
+                    <div>
+                      <label htmlFor="season_min" className="label">{t("seasons.minNights")}</label>
+                      <input id="season_min" type="number" min={1} step={1} inputMode="numeric" className="input" value={seasonForm.minNights}
+                        onChange={(e) => setSeasonForm({ ...seasonForm, minNights: e.target.value })} />
+                    </div>
+                    <div style={{ display: "flex", gap: "var(--space-2)" }}>
+                      <button type="submit" className="btn btn-primary" disabled={busy} data-testid="save-season">
+                        {seasonForm.id ? t("seasons.update") : t("seasons.add")}
+                      </button>
+                      {seasonForm.id && (
+                        <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => setSeasonForm(emptySeasonForm)}>{t("cancel")}</button>
+                      )}
+                    </div>
+                  </form>
+                )}
+                <Message msg={seasonMsg} testId="season-msg" />
+              </div>
+            </section>
+
+            {/* ── Vehicle prices ──────────────────────────────────────── */}
+            <section style={card}>
+              <div style={cardHead}>
+                <h2 style={h2}>{t("prices.title")}</h2>
+                <p style={helper}>{t("prices.helper", { unit: unitLabel, currency })}</p>
+              </div>
+              <div style={cardBody}>
+                {vehicles.length === 0 && <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("prices.noVehicles")}</p>}
+                {vehicles.map((v) => {
+                  const baseKey = cellKey(v.id, null);
+                  return (
+                    <div key={v.id} data-testid={`vehicle-prices-${v.id}`} style={{ border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+                      <div style={{ fontSize: "14px" }}>
+                        <strong>{v.name}</strong> <span style={{ color: "rgb(var(--muted))" }}>{v.registration}</span>
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "var(--space-3)" }}>
+                        <div>
+                          <label className="label" htmlFor={`base-${v.id}`}>{t("prices.base", { unit: unitLabel })}</label>
+                          <input id={`base-${v.id}`} data-testid={`base-price-${v.id}`} type="number" min={0} step="0.01" inputMode="decimal" className="input"
+                            value={cells[baseKey]?.price ?? ""} disabled={disabled}
+                            onChange={(e) => setCell(baseKey, { price: e.target.value })} />
+                        </div>
+                        <div>
+                          <label className="label" htmlFor={`min-${v.id}`}>{t("prices.minNights")}</label>
+                          <input id={`min-${v.id}`} data-testid={`base-min-${v.id}`} type="number" min={1} step={1} inputMode="numeric" className="input"
+                            value={cells[baseKey]?.minNights ?? ""} disabled={disabled}
+                            onChange={(e) => setCell(baseKey, { minNights: e.target.value })} />
+                        </div>
+                        {seasons.map((s) => {
+                          const key = cellKey(v.id, s.id);
+                          return (
+                            <div key={s.id}>
+                              <label className="label" htmlFor={`price-${key}`}>{s.name}</label>
+                              <input id={`price-${key}`} data-testid={`season-price-${v.id}-${s.id}`} type="number" min={0} step="0.01" inputMode="decimal" className="input"
+                                placeholder={t("prices.useBase")}
+                                value={cells[key]?.price ?? ""} disabled={disabled}
+                                onChange={(e) => setCell(key, { price: e.target.value })} />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+                {isAdmin && vehicles.length > 0 && (
+                  <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", flexWrap: "wrap" }}>
+                    <button type="button" className="btn btn-primary" disabled={busy} onClick={savePrices} data-testid="save-prices">{t("prices.save")}</button>
+                    <Message msg={pricesMsg} testId="prices-msg" />
+                  </div>
+                )}
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+    </PageContainer>
+  );
+}

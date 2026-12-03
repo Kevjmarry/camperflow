@@ -28,6 +28,7 @@ export default function StaffNav() {
       { key: 'guestContent', href: `/${locale}/staff/guest-content` },
       { key: 'team',        href: `/${locale}/staff/team` },
       { key: 'customers',   href: `/${locale}/staff/customers` },
+      { key: 'pricing',     href: `/${locale}/staff/pricing` },
       { key: 'billing',     href: `/${locale}/staff/settings/billing` },
     ] : []),
     ...(reviewFunnelAccess ? [

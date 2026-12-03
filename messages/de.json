@@ -542,6 +542,7 @@
       "guestContent": "Gastinhalt",
       "team": "Mitarbeiterteam",
       "customers": "Kunden",
+      "pricing": "Preise",
       "company": "Firmeneinstellungen",
       "addons": "Add-ons",
       "billing": "Abrechnung",
@@ -2651,6 +2652,58 @@
       "errorVehicle": "Bitte ein Fahrzeug auswählen.",
       "errorGeneric": "Etwas ist schief gelaufen. Bitte versuche es erneut.",
       "errorNetwork": "Netzwerkfehler. Bitte versuche es erneut."
+    }
+  },
+  "staffPricing": {
+    "title": "Preise",
+    "subtitle": "Legen Sie Ihre Mietpreise pro Fahrzeug fest, mit Saisons. Gäste sehen diese Preise im Buchungs-Widget.",
+    "back": "Zurück zum Dashboard",
+    "loading": "Wird geladen…",
+    "readOnly": "Nur Administratoren können Preise ändern.",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "cancel": "Abbrechen",
+    "general": {
+      "title": "Allgemein",
+      "helper": "Wie Sie eine Miete berechnen.",
+      "perNight": "Pro Nacht",
+      "perDay": "Pro Tag",
+      "currency": "Währung",
+      "vatNote": "Alle Preise inkl. MwSt."
+    },
+    "seasons": {
+      "title": "Saisons",
+      "helper": "Zeiträume mit eigenen Preisen, zum Beispiel Hochsaison. Saisons dürfen sich nicht überschneiden.",
+      "empty": "Noch keine Saisons. Ohne Saisons gilt immer der Grundpreis.",
+      "name": "Name",
+      "namePlaceholder": "Sommer 2027",
+      "start": "Erster Tag",
+      "end": "Letzter Tag",
+      "minNights": "Mindestnächte (optional)",
+      "minNightsShort": "mind. {n} Nächte",
+      "add": "Saison hinzufügen",
+      "update": "Saison aktualisieren",
+      "deleted": "Saison gelöscht",
+      "confirmDelete": "Die Saison \"{name}\" und ihre Preise löschen?"
+    },
+    "prices": {
+      "title": "Fahrzeugpreise",
+      "helper": "Preise {unit} in {currency}. Lassen Sie eine Saison leer, um den Grundpreis zu verwenden.",
+      "base": "Grundpreis ({unit})",
+      "minNights": "Mindestnächte",
+      "useBase": "Grundpreis",
+      "save": "Preise speichern",
+      "noVehicles": "Fügen Sie zuerst Fahrzeuge hinzu, um Preise festzulegen."
+    },
+    "errors": {
+      "overlap": "Diese Saison überschneidet sich mit einer anderen Saison.",
+      "invalid": "Bitte prüfen Sie die Werte: Preise dürfen nicht negativ sein und Mindestnächte müssen mindestens 1 sein.",
+      "noPermission": "Nur Administratoren können Preise ändern.",
+      "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "seasonRequired": "Geben Sie einen Namen, einen ersten und einen letzten Tag ein.",
+      "endBeforeStart": "Der letzte Tag muss am oder nach dem ersten Tag liegen."
     }
   }
 }

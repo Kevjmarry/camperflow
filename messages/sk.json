@@ -542,6 +542,7 @@
       "guestContent": "Obsah pre hostí",
       "team": "Tím personálu",
       "customers": "Zákazníci",
+      "pricing": "Ceny",
       "company": "Nastavenia spoločnosti",
       "addons": "Doplnky",
       "billing": "Fakturácia",
@@ -2651,6 +2652,58 @@
       "errorVehicle": "Prosím vyberte vozidlo.",
       "errorGeneric": "Niečo sa pokazilo. Skúste to prosím znovu.",
       "errorNetwork": "Chyba siete. Skúste to prosím znovu."
+    }
+  },
+  "staffPricing": {
+    "title": "Ceny",
+    "subtitle": "Nastavte ceny prenájmu pre každé vozidlo vrátane sezón. Hostia uvidia tieto ceny v rezervačnom widgete.",
+    "back": "Späť na prehľad",
+    "loading": "Načítava sa…",
+    "readOnly": "Ceny môžu meniť iba administrátori.",
+    "save": "Uložiť",
+    "saved": "Uložené",
+    "edit": "Upraviť",
+    "delete": "Odstrániť",
+    "cancel": "Zrušiť",
+    "general": {
+      "title": "Všeobecné",
+      "helper": "Ako účtujete prenájom.",
+      "perNight": "Za noc",
+      "perDay": "Za deň",
+      "currency": "Mena",
+      "vatNote": "Všetky ceny sú vrátane DPH."
+    },
+    "seasons": {
+      "title": "Sezóny",
+      "helper": "Obdobia s vlastnými cenami, napríklad hlavná sezóna. Sezóny sa nesmú prekrývať.",
+      "empty": "Zatiaľ žiadne sezóny. Bez sezón vždy platí základná cena.",
+      "name": "Názov",
+      "namePlaceholder": "Leto 2027",
+      "start": "Prvý deň",
+      "end": "Posledný deň",
+      "minNights": "Minimálny počet nocí (voliteľné)",
+      "minNightsShort": "min. {n} nocí",
+      "add": "Pridať sezónu",
+      "update": "Aktualizovať sezónu",
+      "deleted": "Sezóna odstránená",
+      "confirmDelete": "Odstrániť sezónu \"{name}\" a jej ceny?"
+    },
+    "prices": {
+      "title": "Ceny vozidiel",
+      "helper": "Ceny {unit} v {currency}. Ak sezónu necháte prázdnu, použije sa základná cena.",
+      "base": "Základná cena ({unit})",
+      "minNights": "Minimálny počet nocí",
+      "useBase": "Základná cena",
+      "save": "Uložiť ceny",
+      "noVehicles": "Najprv pridajte vozidlá, aby ste im mohli nastaviť ceny."
+    },
+    "errors": {
+      "overlap": "Táto sezóna sa prekrýva s inou sezónou.",
+      "invalid": "Skontrolujte hodnoty: ceny nesmú byť záporné a minimálny počet nocí musí byť aspoň 1.",
+      "noPermission": "Ceny môžu meniť iba administrátori.",
+      "saveFailed": "Uloženie zlyhalo. Skúste to znova.",
+      "seasonRequired": "Zadajte názov, prvý a posledný deň.",
+      "endBeforeStart": "Posledný deň musí byť rovnaký alebo neskorší ako prvý deň."
     }
   }
 }
