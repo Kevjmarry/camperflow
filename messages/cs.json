@@ -770,6 +770,13 @@
       },
       "demoMode": {
         "banner": "Demo režim — pouze ukázková data"
+      },
+      "missedHandovers": {
+        "title": "Zmeškaná předání ({count})",
+        "subtitle": "Den vyzvednutí skončil, ale předání nebylo dokončeno. Vrácení nelze dokončit, dokud se předání nedoplní.",
+        "pickupWas": "Vyzvednutí bylo {date}",
+        "catchUp": "Doplnit",
+        "openBooking": "Otevřít rezervaci"
       }
     },
     "checklistsPage": {
@@ -2359,7 +2366,12 @@
     "pickupWarningFieldKm": "KM",
     "pickupWarningFieldFuel": "Palivo",
     "pickupWarningFieldAdblue": "AdBlue",
-    "pickupWarningFieldPhotos": "Fotografie"
+    "pickupWarningFieldPhotos": "Fotografie",
+    "lateHandoverTitle": "Opožděné předání",
+    "lateHandoverBody": "Den vyzvednutí skončil a toto předání nebylo dokončeno. Zadejte km, palivo a fotky tak, jak byly při vyzvednutí, a uveďte, proč je předání opožděné.",
+    "lateHandoverReasonLabel": "Důvod opožděného předání",
+    "lateHandoverReasonPlaceholder": "např. zákazník si vůz vyzvedl dříve, předání nebylo dokončeno na tabletu",
+    "lateHandoverReasonRequired": "Před dokončením zadejte důvod opožděného předání."
   },
   "bookingsImport": {
     "backToBookings": "Zpět na rezervace",

@@ -770,6 +770,13 @@
       },
       "demoMode": {
         "banner": "Demo mód – iba vzorové dáta"
+      },
+      "missedHandovers": {
+        "title": "Zmeškané odovzdania ({count})",
+        "subtitle": "Deň vyzdvihnutia skončil, ale odovzdanie nebolo dokončené. Vrátenie nie je možné dokončiť, kým sa odovzdanie nedoplní.",
+        "pickupWas": "Vyzdvihnutie bolo {date}",
+        "catchUp": "Doplniť",
+        "openBooking": "Otvoriť rezerváciu"
       }
     },
     "checklistsPage": {
@@ -2359,7 +2366,12 @@
     "pickupWarningFieldKm": "KM",
     "pickupWarningFieldFuel": "Palivo",
     "pickupWarningFieldAdblue": "AdBlue",
-    "pickupWarningFieldPhotos": "Fotografie"
+    "pickupWarningFieldPhotos": "Fotografie",
+    "lateHandoverTitle": "Oneskorené odovzdanie",
+    "lateHandoverBody": "Deň vyzdvihnutia skončil a toto odovzdanie nebolo dokončené. Zadajte km, palivo a fotky tak, ako boli pri vyzdvihnutí, a uveďte, prečo je odovzdanie oneskorené.",
+    "lateHandoverReasonLabel": "Dôvod oneskoreného odovzdania",
+    "lateHandoverReasonPlaceholder": "napr. zákazník si vozidlo vyzdvihol skôr, odovzdanie nebolo dokončené na tablete",
+    "lateHandoverReasonRequired": "Pred dokončením zadajte dôvod oneskoreného odovzdania."
   },
   "bookingsImport": {
     "backToBookings": "Späť na rezervácie",

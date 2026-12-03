@@ -770,6 +770,13 @@
       },
       "demoMode": {
         "banner": "Tryb demo — tylko przykładowe dane"
+      },
+      "missedHandovers": {
+        "title": "Pominięte wydania ({count})",
+        "subtitle": "Dzień odbioru minął, ale wydanie nie zostało ukończone. Zwrotu nie można ukończyć, dopóki wydanie nie zostanie uzupełnione.",
+        "pickupWas": "Odbiór był {date}",
+        "catchUp": "Uzupełnij",
+        "openBooking": "Otwórz rezerwację"
       }
     },
     "checklistsPage": {
@@ -2359,7 +2366,12 @@
     "pickupWarningFieldKm": "KM",
     "pickupWarningFieldFuel": "Paliwo",
     "pickupWarningFieldAdblue": "AdBlue",
-    "pickupWarningFieldPhotos": "Zdjęcia"
+    "pickupWarningFieldPhotos": "Zdjęcia",
+    "lateHandoverTitle": "Spóźnione wydanie",
+    "lateHandoverBody": "Dzień odbioru minął, a to wydanie nie zostało ukończone. Wpisz km, paliwo i zdjęcia ze stanu przy odbiorze oraz podaj powód opóźnienia.",
+    "lateHandoverReasonLabel": "Powód spóźnionego wydania",
+    "lateHandoverReasonPlaceholder": "np. klient odebrał wcześniej, nie ukończono na tablecie",
+    "lateHandoverReasonRequired": "Przed ukończeniem podaj powód spóźnionego wydania."
   },
   "bookingsImport": {
     "backToBookings": "Powrót do rezerwacji",

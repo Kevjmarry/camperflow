@@ -529,6 +529,7 @@ export async function GET(
     const returnPhotos    = (staffMeta.return_evidence_photos   ?? {}) as PhotoPaths;
     const handoverVD      = (staffMeta.handover_vehicle_data    ?? {}) as Record<string, string>;
     const returnVD        = (staffMeta.return_vehicle_data      ?? {}) as Record<string, string>;
+    const catchUp         = (staffMeta.handover_catch_up ?? null) as { reason?: string; recorded_at?: string; recorded_by?: string | null } | null;
 
     const vehicle = booking.vehicles as unknown as { name: string; registration_plate: string } | null;
 
@@ -625,6 +626,19 @@ export async function GET(
           ? (staffEmails[handoverInstance.completed_by] ?? handoverInstance.completed_by)
           : null;
         if (staffName) ctx = drawKeyValue(ctx, 'Completed by', staffName);
+        // Missed handover completed late (staff_metadata.handover_catch_up).
+        if (catchUp?.reason) {
+          ctx = drawKeyValue(ctx, 'Late handover', 'completed after the pickup day');
+          const reasonText = `Reason: ${catchUp.reason}`;
+          const lineH = 13;
+          const lines = countLines(ctx.fontRegular, reasonText, 10, CONTENT_W);
+          ctx = ensureSpace(ctx, lines * lineH + 4);
+          ctx.page.drawText(reasonText, {
+            x: MARGIN, y: ctx.y - 10, size: 10, font: ctx.fontRegular, color: COLOR_TEXT,
+            maxWidth: CONTENT_W, lineHeight: lineH,
+          });
+          ctx = { ...ctx, y: ctx.y - lines * lineH - 4 };
+        }
       }
 
       if (returnInstance?.completed_at) {

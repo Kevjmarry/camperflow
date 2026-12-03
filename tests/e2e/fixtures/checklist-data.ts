@@ -19,7 +19,11 @@ export type TestBooking = {
   extrasIds: string[];
 };
 
-export async function createTestBooking(client: SupabaseClient): Promise<TestBooking> {
+export async function createTestBooking(
+  client: SupabaseClient,
+  /** Override the default far-future dates, e.g. a past pickup for missed-handover tests. */
+  dates?: { pickupAt: Date; returnAt: Date },
+): Promise<TestBooking> {
   const { data: vehicle, error: vehicleError } = await client
     .from('vehicles')
     .select('id, company_id')
@@ -38,8 +42,8 @@ export async function createTestBooking(client: SupabaseClient): Promise<TestBoo
 
   // Far-future dates, shifted per run, so the booking never collides with real demo bookings.
   const stamp = Date.now();
-  const pickup = new Date(Date.UTC(2031, 0, 1) + (stamp % 300) * 86_400_000);
-  const ret = new Date(pickup.getTime() + 7 * 86_400_000);
+  const pickup = dates?.pickupAt ?? new Date(Date.UTC(2031, 0, 1) + (stamp % 300) * 86_400_000);
+  const ret = dates?.returnAt ?? new Date(pickup.getTime() + 7 * 86_400_000);
   const bookingNumber = `${E2E_BOOKING_PREFIX}${stamp}`;
 
   const { data: booking, error: bookingError } = await client
