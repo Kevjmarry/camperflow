@@ -3,11 +3,14 @@
     "appName": "CamperFlow",
     "guest": {
       "title": "Dostęp dla gości",
-      "description": "Wprowadź kod rezerwacji, aby wyświetlić szczegóły kampera",
+      "description": "Wprowadź kod rezerwacji i e-mail, aby wyświetlić szczegóły kampera",
       "bookingCodeLabel": "Kod rezerwacji",
-      "bookingCodePlaceholder": "np. CF-2024-1234",
-      "bookingCodeHelp": "Znajdziesz go w e-mailu potwierdzającym",
-      "continue": "Kontynuuj"
+      "bookingCodePlaceholder": "np. BK-20260531-ABCD",
+      "bookingCodeHelp": "Albo otwórz link / kod QR z e-maila z rezerwacją",
+      "continue": "Kontynuuj",
+      "emailLabel": "E-mail podany przy rezerwacji",
+      "emailPlaceholder": "np. imie@example.com",
+      "notFound": "Nie znaleźliśmy rezerwacji o tych danych. Sprawdź kod rezerwacji i e-mail albo użyj linku z e-maila z rezerwacją."
     },
     "divider": {
       "or": "lub"
