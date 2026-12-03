@@ -88,11 +88,10 @@ jobs:
         if: steps.scope.outputs.docs_only != 'true'
         run: npx playwright test --project=checklist-mobile-chromium --project=checklist-mobile-webkit
 
-      # Desktop key screens. Trial: does not fail the check yet; a follow-up PR makes it
-      # blocking once it has passed in CI.
+      # Desktop key screens (Desktop Chrome): Operations, Company settings, guest pages,
+      # handover. A failure here fails the check.
       - name: Run desktop e2e (key screens)
         if: steps.scope.outputs.docs_only != 'true'
-        continue-on-error: true
         env:
           # Separate report/results folders so the mobile report is not overwritten.
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-desktop
