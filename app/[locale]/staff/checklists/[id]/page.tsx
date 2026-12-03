@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase/server';
 import { notFound, redirect } from 'next/navigation';
 import ChecklistDetailClient from './ChecklistDetailClient';
-import { isHandoverOrReturn } from '@/lib/checklists/handoverStage';
+import { isHandoverOrReturn, isHandoverStage } from '@/lib/checklists/handoverStage';
+import { getCompanyClock, isPickupDayOver } from '@/lib/checklists/missedHandover';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,6 +53,7 @@ export default async function ChecklistDetailPage({
         customer_name,
         status,
         company_id,
+        pickup_at,
         staff_metadata,
         vehicle_id,
         vehicle:vehicles (
@@ -120,6 +122,15 @@ export default async function ChecklistDetailPage({
     extrasCatalog = (cs as any)?.extras_catalog ?? null;
   }
 
+  // Missed handover being caught up: pickup day over (company time zone, DB clock)
+  // and the handover-stage checklist not completed yet.
+  let lateHandover = false;
+  const pickupAt: string | null = (bk as any)?.pickup_at ?? null;
+  if (isHandoverStage(instance.checklist_type) && instance.status !== 'completed' && companyId && pickupAt) {
+    const clock = await getCompanyClock(supabase, companyId);
+    lateHandover = isPickupDayOver(pickupAt, clock.now, clock.timeZone);
+  }
+
   // Normalize vehicle: prefer instance.vehicle_id join, fall back to booking's vehicle
   const veh = Array.isArray((instance as any).vehicle) ? (instance as any).vehicle[0] : (instance as any).vehicle;
   const bkVehRaw = Array.isArray((bk as any)?.vehicle) ? (bk as any)?.vehicle[0] : (bk as any)?.vehicle;
@@ -169,6 +180,7 @@ export default async function ChecklistDetailPage({
       instance={normalizedInstance}
       items={normalizedItems}
       locale={locale}
+      lateHandover={lateHandover}
     />
   );
 }

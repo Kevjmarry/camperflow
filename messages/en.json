@@ -546,6 +546,13 @@
       "more": "More"
     },
     "operations": {
+      "missedHandovers": {
+        "title": "Missed handovers ({count})",
+        "subtitle": "Pickup day is over but the handover was never completed. The return can't be completed until it is caught up.",
+        "pickupWas": "Pickup was {date}",
+        "catchUp": "Catch up",
+        "openBooking": "Open booking"
+      },
       "showMore": "Show {count} more",
       "showLess": "Show less",
       "quietDay": {
@@ -2143,6 +2150,11 @@
     "dragToReorderSectionAria": "Drag to reorder section"
   },
   "checklistDetail": {
+    "lateHandoverTitle": "Late handover",
+    "lateHandoverBody": "The pickup day is over and this handover was never completed. Enter km, fuel and photos as they were at pickup, and say why it is late.",
+    "lateHandoverReasonLabel": "Reason for late handover",
+    "lateHandoverReasonPlaceholder": "e.g. customer collected early, staff forgot to complete on the tablet",
+    "lateHandoverReasonRequired": "Enter a reason for the late handover before completing.",
     "backToBooking": "Back to booking",
     "backToVehicle": "Back to vehicle",
     "backToChecklists": "Back to checklists",

@@ -770,6 +770,13 @@
       },
       "demoMode": {
         "banner": "Demo-Modus – nur Beispieldaten"
+      },
+      "missedHandovers": {
+        "title": "Verpasste Übergaben ({count})",
+        "subtitle": "Der Abholtag ist vorbei, aber die Übergabe wurde nie abgeschlossen. Die Rückgabe kann erst abgeschlossen werden, wenn sie nachgeholt ist.",
+        "pickupWas": "Abholung war {date}",
+        "catchUp": "Nachholen",
+        "openBooking": "Buchung öffnen"
       }
     },
     "checklistsPage": {
@@ -2359,7 +2366,12 @@
     "pickupWarningFieldKm": "KM",
     "pickupWarningFieldFuel": "Kraftstoff",
     "pickupWarningFieldAdblue": "AdBlue",
-    "pickupWarningFieldPhotos": "Fotos"
+    "pickupWarningFieldPhotos": "Fotos",
+    "lateHandoverTitle": "Verspätete Übergabe",
+    "lateHandoverBody": "Der Abholtag ist vorbei und diese Übergabe wurde nie abgeschlossen. Erfasse km, Tankstand und Fotos wie bei der Abholung und gib an, warum sie verspätet ist.",
+    "lateHandoverReasonLabel": "Grund für die verspätete Übergabe",
+    "lateHandoverReasonPlaceholder": "z. B. Kunde hat früher abgeholt, Abschluss auf dem Tablet vergessen",
+    "lateHandoverReasonRequired": "Gib vor dem Abschließen einen Grund für die verspätete Übergabe an."
   },
   "bookingsImport": {
     "backToBookings": "Zurück zu Buchungen",

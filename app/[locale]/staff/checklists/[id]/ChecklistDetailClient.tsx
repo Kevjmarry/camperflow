@@ -23,6 +23,8 @@ import PostCompletionActivityLog from './PostCompletionActivityLog';
 import AuditChecklistBlock from './AuditChecklistBlock';
 import OfficeSectionCard from './OfficeSectionCard';
 import HandoverFooter from './HandoverFooter';
+import LateHandoverBanner from './LateHandoverBanner';
+import type { HandoverCatchUp } from '@/lib/checklists/missedHandover';
 import StandardChecklistSections from './StandardChecklistSections';
 import ReopenHistorySection from './ReopenHistorySection';
 import ReturnOfficeSectionCard from './ReturnOfficeSectionCard';
@@ -97,10 +99,13 @@ export default function ChecklistDetailClient({
   instance,
   items: initialItems,
   locale,
+  lateHandover = false,
 }: {
   instance: ChecklistInstanceType;
   items: ChecklistItemType[];
   locale: string;
+  /** Missed handover being caught up (pickup day over): a reason is required to complete. */
+  lateHandover?: boolean;
 }) {
   const t = useTranslations('checklistDetail');
   const router = useRouter();
@@ -172,6 +177,10 @@ export default function ChecklistDetailClient({
 
   // ── Handover validation UI state ─────────────────────────────────────────────
   const [handoverValidating, setHandoverValidating] = useState(false);
+  const [lateReason, setLateReason] = useState<string>(
+    () => ((instance.bookings as any)?.staff_metadata?.handover_catch_up as HandoverCatchUp | undefined)?.reason ?? ''
+  );
+  const [lateReasonMissing, setLateReasonMissing] = useState(false);
   const [validationHighlights, setValidationHighlights] = useState({
     missingAudit: false,
     missingVehicleData: false,
@@ -639,14 +648,39 @@ export default function ChecklistDetailClient({
     const missingHandover =
       !localInstance.handover_documents_given || !localInstance.handover_keys_given;
 
+    const missingLateReason = lateHandover && lateReason.trim() === '';
+    setLateReasonMissing(missingLateReason);
+
     if (missingAudit || missingVehicleData || missingPhotos || missingOffice || missingHandover) {
       setValidationHighlights({ missingAudit, missingVehicleData, missingPhotos, missingOffice, missingHandover });
       setTimeout(() => setHandoverValidating(false), 400);
       setHandoverBlockedError(t('handoverErrorAllRequired'));
       return;
     }
+    if (missingLateReason) {
+      setTimeout(() => setHandoverValidating(false), 400);
+      setHandoverBlockedError(t('lateHandoverReasonRequired'));
+      return;
+    }
 
     setValidationHighlights({ missingAudit: false, missingVehicleData: false, missingPhotos: false, missingOffice: false, missingHandover: false });
+
+    // Missed handover: record why and by whom before completing (shown in history and the evidence PDF).
+    if (lateHandover) {
+      const catchUp: HandoverCatchUp = {
+        reason: lateReason.trim(),
+        recorded_at: new Date().toISOString(),
+        recorded_by: userId ?? null,
+        pickup_at: (instance.bookings as any)?.pickup_at ?? null,
+      };
+      const { error: catchUpError } = await patchStaffMeta('handover_catch_up', catchUp);
+      if (catchUpError) {
+        setHandoverValidating(false);
+        setSyncError(parseSyncError(catchUpError, 'status_sync_failed'));
+        return;
+      }
+    }
+
     setHandoverValidating(false);
     await handleHandoverCompleteButton();
   };
@@ -1490,6 +1524,7 @@ export default function ChecklistDetailClient({
       case 'handover_vehicle_data': return t('auditVehicleDataTitle');
       case 'return_evidence_photos': return t('returnEvidenceTitle');
       case 'handover_evidence_photos': return t('auditEvidenceTitle');
+      case 'handover_catch_up': return t('lateHandoverTitle');
       default: return key;
     }
   };
@@ -1725,6 +1760,17 @@ export default function ChecklistDetailClient({
 
       {isPickupOrHandover ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {lateHandover && (
+            <LateHandoverBanner
+              reason={lateReason}
+              onReasonChange={(v) => {
+                setLateReason(v);
+                if (v.trim()) setLateReasonMissing(false);
+              }}
+              readOnly={isReadOnly}
+              highlight={lateReasonMissing}
+            />
+          )}
           <PhaseSummaryStrip />
 
           {/* Phase 1: Hospitality Tour */}

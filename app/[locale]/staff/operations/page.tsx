@@ -4,6 +4,8 @@ import PageContainer from '@/components/PageContainer'
 import OperationsInvoiceReminders from '@/components/staff/operations/OperationsInvoiceReminders'
 import OperationsNextUp from '@/components/staff/operations/OperationsNextUp'
 import OperationsOnRentNow from '@/components/staff/operations/OperationsOnRentNow'
+import OperationsMissedHandovers from '@/components/staff/operations/OperationsMissedHandovers'
+import { getOpsMissedHandovers } from '@/lib/staff/operations/getOpsMissedHandovers'
 import { getOpsPickupsToday } from '@/lib/staff/operations/getOpsPickupsToday'
 import { getOpsUpcomingPickups } from '@/lib/staff/operations/getOpsUpcomingPickups'
 import type { OpsUpcomingPickup } from '@/lib/staff/operations/getOpsUpcomingPickups'
@@ -81,6 +83,7 @@ export default async function OperationsPage({
     { name: 'getOpsBlockedVehicles',   fn: getOpsBlockedVehicles },
     { name: 'getOpsOnRentNow',         fn: getOpsOnRentNow },
     { name: 'getOpsBookingTimeline',   fn: getOpsBookingTimeline },
+    { name: 'getOpsMissedHandovers',   fn: getOpsMissedHandovers },
   ] as const
   const [settled, whatsappTemplates] = await Promise.all([
     Promise.allSettled(loaders.map((l) => l.fn())),
@@ -98,6 +101,7 @@ export default async function OperationsPage({
     blockedVehicles,
     onRentNow,
     timelineData,
+    missedHandovers,
   ] = settled.map((r) => (r as PromiseFulfilledResult<unknown>).value) as [
     Awaited<ReturnType<typeof getOpsPickupsToday>>,
     Awaited<ReturnType<typeof getOpsUpcomingPickups>>,
@@ -106,6 +110,7 @@ export default async function OperationsPage({
     Awaited<ReturnType<typeof getOpsBlockedVehicles>>,
     Awaited<ReturnType<typeof getOpsOnRentNow>>,
     Awaited<ReturnType<typeof getOpsBookingTimeline>>,
+    Awaited<ReturnType<typeof getOpsMissedHandovers>>,
   ]
   const upcomingReturns: OpsUpcomingReturn[] = upcomingReturnsResult.rows
   const returnsTimezone: string = upcomingReturnsResult.companyTimezone
@@ -383,6 +388,11 @@ export default async function OperationsPage({
             {/* Mobile: this div IS the card. Desktop: transparent passthrough. */}
             <div className="surface page-surface ops-inner-card">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+                {missedHandovers.length > 0 && (
+                  <div id="ops-section-missed-handovers">
+                    <OperationsMissedHandovers rows={missedHandovers} companyTimezone={timelineData.companyTimezone} />
+                  </div>
+                )}
                 <div id="ops-section-on-rent">
                   <OperationsOnRentNow rows={onRentNow} companyTimezone={timelineData.companyTimezone} />
                 </div>
