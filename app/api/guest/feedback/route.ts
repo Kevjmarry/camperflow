@@ -1,13 +1,16 @@
 import { createServiceClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
+import { readGuestToken, guestBookingArgs } from '@/lib/guest/guestAccess';
 
 export async function POST(req: NextRequest) {
   let code: string | undefined;
+  let token: string | null = null;
   let message: string | undefined;
 
   try {
     const body = await req.json();
     code = typeof body.code === 'string' ? body.code.trim() : undefined;
+    token = readGuestToken(typeof body.token === 'string' ? body.token : undefined);
     message = typeof body.message === 'string' ? body.message.trim() : undefined;
   } catch {
     return NextResponse.json({ error: 'invalid_body' }, { status: 400 });
@@ -23,9 +26,9 @@ export async function POST(req: NextRequest) {
 
   const supabase = createServiceClient();
 
-  // Verify booking exists and get company_id + fields needed for the email
+  // Verify booking exists (number + the link's token) and get company_id + fields needed for the email
   const { data: booking, error: bookingErr } = await supabase
-    .rpc('get_guest_booking_by_code', { p_code: code })
+    .rpc('get_guest_booking', guestBookingArgs(code, token))
     .maybeSingle<{ company_id: string | null; customer_name: string | null; vehicle_id: string | null }>();
 
   if (bookingErr || !booking) {

@@ -1507,7 +1507,7 @@
     "notFoundTitle": "Buchung nicht gefunden",
     "notFoundMessage": "Der Buchungscode",
     "notFoundMessageEnd": "existiert nicht.",
-    "notFoundHint": "Gültige Codes sehen so aus: BK-20260327-BHUG – bitte nur Großbuchstaben verwenden.",
+    "notFoundHint": "Bitte öffne den Link oder QR-Code, den du von deinem Vermieter erhalten hast. Die Buchungsnummer allein reicht nicht aus.",
     "back": "Zurück",
     "cards": {
       "bookingDetails": "Buchungsdetails",

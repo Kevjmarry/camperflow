@@ -1,10 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
+import { readGuestToken, guestBookingArgs, guestQuery } from "@/lib/guest/guestAccess";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ code?: string }>;
+  searchParams: Promise<{ code?: string; token?: string }>;
 }
 
 interface GuestBooking {
@@ -22,7 +23,8 @@ interface CompanyFaqInfo {
 
 export default async function GuestFaqPage({ params, searchParams }: PageProps) {
   const { locale } = await params;
-  const { code: codeRaw } = await searchParams;
+  const { code: codeRaw, token: tokenRaw } = await searchParams;
+  const token = readGuestToken(tokenRaw);
   const code = decodeURIComponent(codeRaw || "").trim();
   const supabase = await createClient();
   const tBooking = await getTranslations({ locale, namespace: "guestBooking" });
@@ -38,7 +40,7 @@ export default async function GuestFaqPage({ params, searchParams }: PageProps) 
   }
 
   const { data: booking, error: bookingError } = await supabase
-    .rpc("get_guest_booking_by_code", { p_code: code })
+    .rpc("get_guest_booking", guestBookingArgs(code, token))
     .maybeSingle<GuestBooking>();
 
   if (bookingError || !booking) {
@@ -77,7 +79,7 @@ export default async function GuestFaqPage({ params, searchParams }: PageProps) 
       {/* Back link */}
       <div>
         <Link
-          href={`/${locale}/guest?code=${encodeURIComponent(code)}`}
+          href={`/${locale}/guest?${guestQuery(code, token)}`}
           style={{
             display: "inline-flex",
             alignItems: "center",

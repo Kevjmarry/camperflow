@@ -56,7 +56,7 @@ export default defineConfig({
     // Checklist flows on mobile (save reliability, handover stage): Android/Chromium and iPhone/WebKit.
     {
       name: 'checklist-mobile-chromium',
-      testMatch: ['**/flows/checklist-save-reliability.spec.ts', '**/flows/handover-stage.spec.ts', '**/flows/ops-tenant-isolation.spec.ts', '**/flows/missed-handover.spec.ts', '**/flows/express-handover.spec.ts', '**/flows/companies-isolation.spec.ts'],
+      testMatch: ['**/flows/checklist-save-reliability.spec.ts', '**/flows/handover-stage.spec.ts', '**/flows/ops-tenant-isolation.spec.ts', '**/flows/missed-handover.spec.ts', '**/flows/express-handover.spec.ts', '**/flows/companies-isolation.spec.ts', '**/flows/guest-access-token.spec.ts'],
       dependencies: ['staff-setup'],
       timeout: 120_000,
       use: {
@@ -70,7 +70,7 @@ export default defineConfig({
     },
     {
       name: 'checklist-mobile-webkit',
-      testMatch: ['**/flows/checklist-save-reliability.spec.ts', '**/flows/handover-stage.spec.ts', '**/flows/ops-tenant-isolation.spec.ts', '**/flows/missed-handover.spec.ts', '**/flows/express-handover.spec.ts', '**/flows/companies-isolation.spec.ts'],
+      testMatch: ['**/flows/checklist-save-reliability.spec.ts', '**/flows/handover-stage.spec.ts', '**/flows/ops-tenant-isolation.spec.ts', '**/flows/missed-handover.spec.ts', '**/flows/express-handover.spec.ts', '**/flows/companies-isolation.spec.ts', '**/flows/guest-access-token.spec.ts'],
       dependencies: ['staff-setup'],
       timeout: 120_000,
       use: {

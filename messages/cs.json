@@ -1507,7 +1507,7 @@
     "notFoundTitle": "Rezervace nenalezena",
     "notFoundMessage": "Kód rezervace",
     "notFoundMessageEnd": "neexistuje.",
-    "notFoundHint": "Platné kódy vypadají jako BK-20260327-BHUG — používejte pouze velká písmena.",
+    "notFoundHint": "Otevřete prosím odkaz nebo QR kód, který jste dostali od půjčovny. Samotné číslo rezervace nestačí.",
     "back": "Zpět",
     "cards": {
       "bookingDetails": "Detaily rezervace",
