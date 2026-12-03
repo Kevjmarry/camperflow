@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { readGuestToken, guestBookingArgs, guestQuery } from "@/lib/guest/guestAccess";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -6,7 +7,7 @@ import GuestSignOutButton from "@/components/guest/GuestSignOutButton";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ code?: string }>;
+  searchParams: Promise<{ code?: string; token?: string }>;
 }
 
 interface GuestBooking {
@@ -152,7 +153,8 @@ function SectionCard({
 
 export default async function EmergencyPage({ params, searchParams }: PageProps) {
   const { locale } = await params;
-  const { code: codeRaw } = await searchParams;
+  const { code: codeRaw, token: tokenRaw } = await searchParams;
+  const token = readGuestToken(tokenRaw);
   const code = decodeURIComponent(codeRaw || "").trim();
 
   const t = await getTranslations({ locale, namespace: "guestEmergency" });
@@ -179,7 +181,7 @@ export default async function EmergencyPage({ params, searchParams }: PageProps)
   };
 
   const { data: booking } = await supabase
-    .rpc("get_guest_booking_by_code", { p_code: code })
+    .rpc("get_guest_booking", guestBookingArgs(code, token))
     .maybeSingle<GuestBooking>();
 
   if (booking?.company_id) {
@@ -225,7 +227,7 @@ export default async function EmergencyPage({ params, searchParams }: PageProps)
       {/* Top bar: back link + sign out */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "var(--space-4)" }}>
         <Link
-          href={`/${locale}/guest?code=${code}`}
+          href={`/${locale}/guest?${guestQuery(code, token)}`}
           style={{
             display: "inline-flex",
             alignItems: "center",

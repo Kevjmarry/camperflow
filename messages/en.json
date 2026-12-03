@@ -1507,7 +1507,7 @@
     "notFoundTitle": "Booking Not Found",
     "notFoundMessage": "The booking code",
     "notFoundMessageEnd": "does not exist.",
-    "notFoundHint": "Valid codes look like BK-20260327-BHUG — make sure to use uppercase letters only.",
+    "notFoundHint": "Please open the link or QR code you received from your rental company. The booking number alone is not enough.",
     "back": "Back",
     "cards": {
       "bookingDetails": "Booking details",

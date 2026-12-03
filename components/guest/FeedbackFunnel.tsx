@@ -24,6 +24,8 @@ export interface FeedbackMessages {
 
 interface Props {
   bookingCode: string;
+  /** Secret token from the guest link; the feedback API requires it. */
+  bookingToken: string | null;
   googleReviewUrl: string | null;
   messages: FeedbackMessages;
   isPreview?: boolean;
@@ -32,7 +34,7 @@ interface Props {
 type Step = 'choice' | 'positive' | 'negative' | 'done';
 
 
-export default function FeedbackFunnel({ bookingCode, googleReviewUrl, messages: m, isPreview = false }: Props) {
+export default function FeedbackFunnel({ bookingCode, bookingToken, googleReviewUrl, messages: m, isPreview = false }: Props) {
   const [step, setStep] = useState<Step>('choice');
   const [feedback, setFeedback] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -47,7 +49,7 @@ export default function FeedbackFunnel({ bookingCode, googleReviewUrl, messages:
       const res = await fetch('/api/guest/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: bookingCode, message: feedback.trim() }),
+        body: JSON.stringify({ code: bookingCode, token: bookingToken, message: feedback.trim() }),
       });
       if (!res.ok) throw new Error('failed');
       setStep('done');

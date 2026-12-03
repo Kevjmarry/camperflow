@@ -1,4 +1,5 @@
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { readGuestToken, guestBookingArgs, guestQuery } from "@/lib/guest/guestAccess";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import Script from "next/script";
@@ -7,6 +8,7 @@ import { isHandoverStage } from "@/lib/checklists/handoverStage";
 
 interface PageProps {
   params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<{ token?: string }>;
 }
 
 type BookingStatus = "pending" | "confirmed" | "cancelled" | "completed" | string;
@@ -110,8 +112,9 @@ function adjustBrightness(hex: string, amount: number): string {
     .padStart(2, "0")}`;
 }
 
-export default async function GuestBookingPage({ params }: PageProps) {
+export default async function GuestBookingPage({ params, searchParams }: PageProps) {
   const { locale, id: codeRaw } = await params;
+  const token = readGuestToken((await searchParams).token);
   const code = decodeURIComponent(codeRaw || "").trim();
   const supabase = await createClient();
   const t = await getTranslations({ locale, namespace: "guestBooking" });
@@ -120,7 +123,7 @@ export default async function GuestBookingPage({ params }: PageProps) {
   const dateLocale = locale === "de" ? "de-DE" : locale === "sk" ? "sk-SK" : locale === "pl" ? "pl-PL" : locale === "cs" ? "cs-CZ" : "en-GB";
 
   const { data: booking, error: bookingError } = await supabase
-    .rpc("get_guest_booking_by_code", { p_code: code })
+    .rpc("get_guest_booking", guestBookingArgs(code, token))
     .maybeSingle<GuestBooking>();
 
   if (bookingError) {
@@ -381,7 +384,7 @@ try{
 
       <div style={{ marginBottom: "var(--space-4)" }}>
         <Link
-          href={`/${locale}/guest?code=${encodeURIComponent(code)}`}
+          href={`/${locale}/guest?${guestQuery(code, token)}`}
           style={{
             display: "inline-flex",
             alignItems: "center",

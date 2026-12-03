@@ -1507,7 +1507,7 @@
     "notFoundTitle": "Nie znaleziono rezerwacji",
     "notFoundMessage": "Kod rezerwacji",
     "notFoundMessageEnd": "nie istnieje.",
-    "notFoundHint": "Prawidłowe kody wyglądają jak BK-20260327-BHUG — używaj wyłącznie wielkich liter.",
+    "notFoundHint": "Otwórz link lub kod QR otrzymany od wypożyczalni. Sam numer rezerwacji nie wystarczy.",
     "back": "Powrót",
     "cards": {
       "bookingDetails": "Szczegóły rezerwacji",

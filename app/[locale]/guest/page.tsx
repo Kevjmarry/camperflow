@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
+import { readGuestToken, guestBookingArgs, guestQuery, guestTokenQuery } from "@/lib/guest/guestAccess";
 import type { ReactNode } from "react";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ code?: string }>;
+  searchParams: Promise<{ code?: string; token?: string }>;
 }
 
 interface GuestBooking {
@@ -98,7 +99,8 @@ const icons: Record<string, ReactNode> = {
 
 export default async function GuestPage({ params, searchParams }: PageProps) {
   const { locale } = await params;
-  const { code: codeRaw } = await searchParams;
+  const { code: codeRaw, token: tokenRaw } = await searchParams;
+  const token = readGuestToken(tokenRaw);
   const code = decodeURIComponent(codeRaw || "").trim();
   const t = await getTranslations({ locale, namespace: "guestDashboard" });
 
@@ -116,7 +118,7 @@ export default async function GuestPage({ params, searchParams }: PageProps) {
 
   const supabase = await createClient();
   const { data: booking } = await supabase
-    .rpc("get_guest_booking_by_code", { p_code: code })
+    .rpc("get_guest_booking", guestBookingArgs(code, token))
     .maybeSingle<GuestBooking>();
 
   // TEMP DEBUG — remove once logo issue is confirmed fixed
@@ -210,12 +212,12 @@ try{
     : "";
 
   const cards: { key: string; functional: boolean; href: string }[] = [
-    { key: "bookingDetails", functional: true, href: `/${locale}/guest/bookings/${code}` },
-    { key: "pickupInfo",     functional: true, href: `/${locale}/guest/pickup?code=${code}` },
-    { key: "returnInfo",     functional: true, href: `/${locale}/guest/return?code=${code}` },
-    { key: "faq",            functional: true, href: `/${locale}/guest/faq?code=${code}` },
-    { key: "help",           functional: true, href: `/${locale}/guest/help?code=${code}` },
-    { key: "emergency",      functional: true, href: `/${locale}/guest/emergency?code=${code}` },
+    { key: "bookingDetails", functional: true, href: `/${locale}/guest/bookings/${code}${guestTokenQuery(token)}` },
+    { key: "pickupInfo",     functional: true, href: `/${locale}/guest/pickup?${guestQuery(code, token)}` },
+    { key: "returnInfo",     functional: true, href: `/${locale}/guest/return?${guestQuery(code, token)}` },
+    { key: "faq",            functional: true, href: `/${locale}/guest/faq?${guestQuery(code, token)}` },
+    { key: "help",           functional: true, href: `/${locale}/guest/help?${guestQuery(code, token)}` },
+    { key: "emergency",      functional: true, href: `/${locale}/guest/emergency?${guestQuery(code, token)}` },
   ];
 
   return (

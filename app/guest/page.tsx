@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { readGuestToken, guestBookingArgs, guestQuery } from '@/lib/guest/guestAccess';
 import { locales, type Locale } from '@/i18n';
 
 type GuestLocale = Locale;
@@ -12,9 +13,10 @@ interface BookingCompany {
 export default async function GuestRedirectPage({
   searchParams,
 }: {
-  searchParams: Promise<{ code?: string }>;
+  searchParams: Promise<{ code?: string; token?: string }>;
 }) {
-  const { code: codeRaw } = await searchParams;
+  const { code: codeRaw, token: tokenRaw } = await searchParams;
+  const token = readGuestToken(tokenRaw);
   const code = decodeURIComponent(codeRaw || '').trim();
 
   let locale: GuestLocale = GUEST_FALLBACK_LOCALE;
@@ -24,7 +26,7 @@ export default async function GuestRedirectPage({
       const supabase = await createClient();
 
       const { data: booking } = await supabase
-        .rpc('get_guest_booking_by_code', { p_code: code })
+        .rpc('get_guest_booking', guestBookingArgs(code, token))
         .maybeSingle<BookingCompany>();
 
       if (booking?.company_id) {
@@ -44,5 +46,5 @@ export default async function GuestRedirectPage({
     }
   }
 
-  redirect(code ? `/${locale}/guest?code=${code}` : `/${locale}/guest`);
+  redirect(code ? `/${locale}/guest?${guestQuery(code, token)}` : `/${locale}/guest`);
 }

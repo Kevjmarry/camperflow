@@ -1507,7 +1507,7 @@
     "notFoundTitle": "Rezervácia nenájdená",
     "notFoundMessage": "Kód rezervácie",
     "notFoundMessageEnd": "neexistuje.",
-    "notFoundHint": "Platné kódy vyzerajú napríklad takto: BK-20260327-BHUG – používajte len veľké písmená.",
+    "notFoundHint": "Otvorte, prosím, odkaz alebo QR kód, ktorý ste dostali od požičovne. Samotné číslo rezervácie nestačí.",
     "back": "Späť",
     "cards": {
       "bookingDetails": "Detaily rezervácie",
