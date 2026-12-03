@@ -560,7 +560,8 @@
       "billing": "Billing",
       "language": "Language",
       "more": "More",
-      "requests": "Requests"
+      "requests": "Requests",
+      "notifications": "Notifications"
     },
     "operations": {
       "missedHandovers": {
@@ -2878,5 +2879,66 @@
       "generic": "Something went wrong. Please try again."
     },
     "addonOff": "The Online booking add-on is not active for your company, so the widget does not take booking requests. Contact CamperFlow to activate it."
+  },
+  "staffNotifications": {
+    "back": "Back",
+    "title": "Notifications",
+    "subtitle": "Push notifications on your phone or computer, and who in the company gets which ones.",
+    "save": "Save",
+    "saved": "Saved",
+    "device": {
+      "title": "This device",
+      "on": "Notifications are on for this device.",
+      "off": "Notifications are off for this device.",
+      "unsupported": "This browser does not support push notifications.",
+      "ios-needs-home-screen": "On iPhone and iPad: tap Share → \"Add to Home Screen\", open CamperFlow from there and turn notifications on.",
+      "not-configured": "Push notifications are not set up yet.",
+      "turnOn": "Turn on notifications",
+      "turnOff": "Turn off on this device",
+      "test": "Send test notification",
+      "enabled": "Notifications are on.",
+      "disabled": "Notifications are off for this device.",
+      "denied": "Notifications are blocked in the browser settings. Allow them for CamperFlow and try again.",
+      "error": "Could not turn on notifications. Please try again.",
+      "testSent": "Test notification sent.",
+      "testFailed": "The test notification could not be sent.",
+      "noDevices": "Turn on notifications on this device first."
+    },
+    "prefs": {
+      "title": "My notifications",
+      "quiet": "Quiet hours (no pushes during this time)",
+      "from": "From",
+      "to": "To",
+      "quietHelp": "Pushes that fall into your quiet hours arrive when they end. Times are in the company time zone."
+    },
+    "company": {
+      "title": "Company settings",
+      "help": "Switch each notification on or off for the whole company and choose who gets it.",
+      "readOnly": "Only admins and managers can change these.",
+      "audience": "Who gets it:"
+    },
+    "audiences": {
+      "admins": "Admins",
+      "managers": "Managers",
+      "cleaning": "Cleaning",
+      "mechanical": "Mechanical",
+      "everyone": "Everyone"
+    },
+    "types": {
+      "missed_handover": {
+        "name": "Missed handover",
+        "description": "The morning after a pickup day ends without a completed handover."
+      }
+    }
+  },
+  "push": {
+    "missedHandover": {
+      "title": "Missed handover",
+      "body": "{booking} · {vehicle} · {customer}: the handover was not completed. Tap to catch up."
+    },
+    "test": {
+      "title": "CamperFlow",
+      "body": "Notifications work on this device."
+    }
   }
 }

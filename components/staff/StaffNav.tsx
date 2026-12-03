@@ -40,6 +40,7 @@ export default function StaffNav() {
     ...(coreAccess ? [
       { key: 'company',     href: `/${locale}/staff/company` },
     ] : []),
+    { key: 'notifications', href: `/${locale}/staff/settings/notifications` },
   ]
 
   function updateFades() {

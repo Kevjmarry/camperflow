@@ -560,7 +560,8 @@
       "billing": "Abrechnung",
       "language": "Sprache",
       "more": "Mehr",
-      "requests": "Anfragen"
+      "requests": "Anfragen",
+      "notifications": "Benachrichtigungen"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -2878,5 +2879,66 @@
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
     },
     "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher nimmt das Widget keine Buchungsanfragen an. Wenden Sie sich zur Aktivierung an CamperFlow."
+  },
+  "staffNotifications": {
+    "back": "Zurück",
+    "title": "Benachrichtigungen",
+    "subtitle": "Push-Benachrichtigungen auf Handy oder Computer, und wer im Betrieb welche bekommt.",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "device": {
+      "title": "Dieses Gerät",
+      "on": "Benachrichtigungen sind auf diesem Gerät an.",
+      "off": "Benachrichtigungen sind auf diesem Gerät aus.",
+      "unsupported": "Dieser Browser unterstützt keine Push-Benachrichtigungen.",
+      "ios-needs-home-screen": "Auf iPhone und iPad: Teilen → „Zum Home-Bildschirm“ tippen, CamperFlow von dort öffnen und Benachrichtigungen einschalten.",
+      "not-configured": "Push-Benachrichtigungen sind noch nicht eingerichtet.",
+      "turnOn": "Benachrichtigungen einschalten",
+      "turnOff": "Auf diesem Gerät ausschalten",
+      "test": "Testbenachrichtigung senden",
+      "enabled": "Benachrichtigungen sind an.",
+      "disabled": "Benachrichtigungen sind auf diesem Gerät aus.",
+      "denied": "Benachrichtigungen sind in den Browser-Einstellungen blockiert. Für CamperFlow erlauben und erneut versuchen.",
+      "error": "Benachrichtigungen konnten nicht eingeschaltet werden. Bitte erneut versuchen.",
+      "testSent": "Testbenachrichtigung gesendet.",
+      "testFailed": "Die Testbenachrichtigung konnte nicht gesendet werden.",
+      "noDevices": "Bitte zuerst Benachrichtigungen auf diesem Gerät einschalten."
+    },
+    "prefs": {
+      "title": "Meine Benachrichtigungen",
+      "quiet": "Ruhezeiten (keine Pushs in dieser Zeit)",
+      "from": "Von",
+      "to": "Bis",
+      "quietHelp": "Pushs während der Ruhezeit kommen, wenn sie endet. Zeiten in der Zeitzone des Betriebs."
+    },
+    "company": {
+      "title": "Betriebseinstellungen",
+      "help": "Jede Benachrichtigung für den ganzen Betrieb ein- oder ausschalten und festlegen, wer sie bekommt.",
+      "readOnly": "Nur Admins und Manager können das ändern.",
+      "audience": "Wer bekommt sie:"
+    },
+    "audiences": {
+      "admins": "Admins",
+      "managers": "Manager",
+      "cleaning": "Reinigung",
+      "mechanical": "Technik",
+      "everyone": "Alle"
+    },
+    "types": {
+      "missed_handover": {
+        "name": "Verpasste Übergabe",
+        "description": "Am Morgen nach einem Abholtag ohne abgeschlossene Übergabe."
+      }
+    }
+  },
+  "push": {
+    "missedHandover": {
+      "title": "Verpasste Übergabe",
+      "body": "{booking} · {vehicle} · {customer}: Die Übergabe wurde nicht abgeschlossen. Zum Nachholen tippen."
+    },
+    "test": {
+      "title": "CamperFlow",
+      "body": "Benachrichtigungen funktionieren auf diesem Gerät."
+    }
   }
 }

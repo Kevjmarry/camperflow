@@ -118,6 +118,7 @@ export default function MobileBottomNav() {
     ...(coreAccess ? [
       { key: 'company',   href: `/${locale}/staff/company`          },
     ] : []),
+    { key: 'notifications', href: `/${locale}/staff/settings/notifications` },
   ]
 
   const handleSignOut = async () => {
