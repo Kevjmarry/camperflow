@@ -3,11 +3,14 @@
     "appName": "CamperFlow",
     "guest": {
       "title": "Guest Access",
-      "description": "Enter your booking code to view your camper details",
+      "description": "Enter your booking code and email to view your camper details",
       "bookingCodeLabel": "Booking code",
-      "bookingCodePlaceholder": "e.g. CF-2024-1234",
-      "bookingCodeHelp": "You'll find this in your confirmation email",
-      "continue": "Continue"
+      "bookingCodePlaceholder": "e.g. BK-20260531-ABCD",
+      "bookingCodeHelp": "Or open the link / QR code from your booking email",
+      "continue": "Continue",
+      "emailLabel": "Email used for the booking",
+      "emailPlaceholder": "e.g. name@example.com",
+      "notFound": "We couldn't find a booking with those details. Check the booking code and email, or use the link from your booking email."
     },
     "divider": {
       "or": "or"
@@ -1507,7 +1510,7 @@
     "notFoundTitle": "Booking Not Found",
     "notFoundMessage": "The booking code",
     "notFoundMessageEnd": "does not exist.",
-    "notFoundHint": "Valid codes look like BK-20260327-BHUG — make sure to use uppercase letters only.",
+    "notFoundHint": "Please open the link or QR code you received from your rental company. The booking number alone is not enough.",
     "back": "Back",
     "cards": {
       "bookingDetails": "Booking details",

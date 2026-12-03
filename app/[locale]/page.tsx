@@ -6,12 +6,16 @@ import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { InstallBanner } from "@/components/InstallBanner";
 import { locales, type Locale, defaultLocale } from "@/i18n";
+import { guestQuery } from "@/lib/guest/guestAccess";
 
 export default function AppEntryPage({ params }: { params: Promise<{ locale: string }> }) {
   const router = useRouter();
   const { locale: rawLocale } = use(params);
   const locale: Locale = locales.includes(rawLocale as Locale) ? (rawLocale as Locale) : defaultLocale;
   const [bookingCode, setBookingCode] = useState("");
+  const [guestEmail, setGuestEmail] = useState("");
+  const [guestLookupFailed, setGuestLookupFailed] = useState(false);
+  const [guestLookupBusy, setGuestLookupBusy] = useState(false);
   const [staffOffline, setStaffOffline] = useState(false);
   const t = useTranslations("entry");
 
@@ -35,12 +39,22 @@ export default function AppEntryPage({ params }: { params: Promise<{ locale: str
     }
   }, [locale, router, supabase]);
 
-  const handleGuestSubmit = (e: FormEvent) => {
+  // A guest booking opens only with its secret token (migration 086). Without the link,
+  // booking number + the booking's email look the token up (migration 088).
+  const handleGuestSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const code = bookingCode.trim();
-    if (code) {
-      router.replace(`/${locale}/guest?code=${encodeURIComponent(code)}`);
+    const email = guestEmail.trim();
+    if (!code || !email || guestLookupBusy) return;
+    setGuestLookupBusy(true);
+    setGuestLookupFailed(false);
+    const { data, error } = await supabase.rpc("get_guest_access_token", { p_code: code, p_email: email });
+    setGuestLookupBusy(false);
+    if (error || typeof data !== "string" || !data) {
+      setGuestLookupFailed(true);
+      return;
     }
+    router.replace(`/${locale}/guest?${guestQuery(code, data)}`);
   };
 
   const handleStaffLogin = () => {
@@ -149,9 +163,32 @@ export default function AppEntryPage({ params }: { params: Promise<{ locale: str
                     </p>
                   </div>
 
+                  <div style={{ width: "100%" }}>
+                    <label htmlFor="guestEmail" className="label" style={{ textAlign: "center" }}>
+                      {t("guest.emailLabel")}
+                    </label>
+                    <input
+                      id="guestEmail"
+                      type="email"
+                      className="input"
+                      placeholder={t("guest.emailPlaceholder")}
+                      value={guestEmail}
+                      onChange={(e) => setGuestEmail(e.target.value)}
+                      autoComplete="email"
+                      style={{ width: "100%" }}
+                    />
+                  </div>
+
+                  {guestLookupFailed && (
+                    <p role="alert" className="helper-text" style={{ textAlign: "center", color: "rgb(var(--danger))" }}>
+                      {t("guest.notFound")}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
                     className="btn btn-primary"
+                    disabled={guestLookupBusy}
                     style={{ width: "100%", maxWidth: "100%", boxSizing: "border-box" }}
                   >
                     {t("guest.continue")}

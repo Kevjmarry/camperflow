@@ -1,17 +1,20 @@
 import { createClient } from "@/lib/supabase/server";
+import { readGuestToken, guestBookingArgs, guestTokenQuery } from "@/lib/guest/guestAccess";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 interface PageProps {
   params: Promise<{ locale: string; id: string; templateId: string }>;
+  searchParams: Promise<{ token?: string }>;
 }
 
 interface GuestBooking {
   company_id: string | null;
 }
 
-export default async function GuestChecklistPage({ params }: PageProps) {
+export default async function GuestChecklistPage({ params, searchParams }: PageProps) {
   const { locale, id: codeRaw, templateId } = await params;
+  const token = readGuestToken((await searchParams).token);
   const code = decodeURIComponent(codeRaw || "").trim();
   const supabase = await createClient();
   const t = await getTranslations({ locale, namespace: "guestBooking" });
@@ -48,7 +51,7 @@ export default async function GuestChecklistPage({ params }: PageProps) {
   }
 
   const { data: booking, error: bookingError } = await supabase
-    .rpc("get_guest_booking_by_code", { p_code: code })
+    .rpc("get_guest_booking", guestBookingArgs(code, token))
     .maybeSingle<GuestBooking>();
 
   if (bookingError || !booking) {
@@ -56,7 +59,7 @@ export default async function GuestChecklistPage({ params }: PageProps) {
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
         <div>
           <Link
-            href={`/${locale}/guest/bookings/${encodeURIComponent(code)}`}
+            href={`/${locale}/guest/bookings/${encodeURIComponent(code)}${guestTokenQuery(token)}`}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -86,7 +89,7 @@ export default async function GuestChecklistPage({ params }: PageProps) {
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
         <div>
           <Link
-            href={`/${locale}/guest/bookings/${encodeURIComponent(code)}`}
+            href={`/${locale}/guest/bookings/${encodeURIComponent(code)}${guestTokenQuery(token)}`}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -123,7 +126,7 @@ export default async function GuestChecklistPage({ params }: PageProps) {
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
         <div>
           <Link
-            href={`/${locale}/guest/bookings/${encodeURIComponent(code)}`}
+            href={`/${locale}/guest/bookings/${encodeURIComponent(code)}${guestTokenQuery(token)}`}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -179,7 +182,7 @@ export default async function GuestChecklistPage({ params }: PageProps) {
       {/* Back link */}
       <div>
         <Link
-          href={`/${locale}/guest/bookings/${encodeURIComponent(code)}`}
+          href={`/${locale}/guest/bookings/${encodeURIComponent(code)}${guestTokenQuery(token)}`}
           style={{
             display: "inline-flex",
             alignItems: "center",

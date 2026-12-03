@@ -115,6 +115,8 @@ test('note typed, then another item ticked straight away → note survives reloa
   await expect(page.locator(`#check-${tickId}`)).toBeChecked();
   await expect(input).toHaveValue(text);
   await expect.poll(async () => (await dbItems([noteId])).get(noteId)?.notes, { timeout: 15_000 }).toBe(text);
+  // Wait for the tick to be saved too, so the reload can't cut off its request.
+  await expect.poll(async () => (await dbItems([tickId])).get(tickId)?.checked, { timeout: 15_000, message: 'tick not saved' }).toBe(true);
 
   await page.reload();
   await openChecklist(page, tb.handoverId);

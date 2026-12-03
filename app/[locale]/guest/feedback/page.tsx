@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { readGuestToken, guestBookingArgs, guestQuery } from "@/lib/guest/guestAccess";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import FeedbackFunnel from "@/components/guest/FeedbackFunnel";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ code?: string; preview?: string }>;
+  searchParams: Promise<{ code?: string; token?: string; preview?: string }>;
 }
 
 interface GuestBooking {
@@ -15,7 +16,8 @@ interface GuestBooking {
 
 export default async function GuestFeedbackPage({ params, searchParams }: PageProps) {
   const { locale } = await params;
-  const { code: codeRaw, preview } = await searchParams;
+  const { code: codeRaw, token: tokenRaw, preview } = await searchParams;
+  const token = readGuestToken(tokenRaw);
   const isPreview = preview === "1";
   const code = decodeURIComponent(codeRaw || "").trim();
   const supabase = await createClient();
@@ -54,7 +56,7 @@ export default async function GuestFeedbackPage({ params, searchParams }: PagePr
 
   if (!isPreview) {
     const { data: booking } = await supabase
-      .rpc("get_guest_booking_by_code", { p_code: code })
+      .rpc("get_guest_booking", guestBookingArgs(code, token))
       .maybeSingle<GuestBooking>();
 
     if (!booking) {
@@ -105,7 +107,7 @@ export default async function GuestFeedbackPage({ params, searchParams }: PagePr
       {!isPreview && (
         <div>
           <Link
-            href={`/${locale}/guest?code=${encodeURIComponent(code)}`}
+            href={`/${locale}/guest?${guestQuery(code, token)}`}
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -132,6 +134,7 @@ export default async function GuestFeedbackPage({ params, searchParams }: PagePr
         <div className="surface gfeedback-sp">
           <FeedbackFunnel
             bookingCode={code}
+            bookingToken={token}
             googleReviewUrl={googleReviewUrl}
             messages={messages}
             isPreview={isPreview}
