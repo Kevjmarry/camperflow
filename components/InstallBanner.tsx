@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { usePathname } from "next/navigation";
 import { useInstallPrompt } from "@/hooks/useInstallPrompt";
 
 /**
@@ -18,7 +19,10 @@ export function InstallBanner() {
   const t = useTranslations("installBanner");
   const { ready, canPrompt, isIOS, isInstalled, dismissed, promptInstall, dismiss } =
     useInstallPrompt();
+  const pathname = usePathname();
 
+  // Never on the public booking widget: it is embedded in companies' own websites.
+  if ((pathname ?? "").split("/")[2] === "widget") return null;
   if (!ready || isInstalled || dismissed) return null;
 
   return (

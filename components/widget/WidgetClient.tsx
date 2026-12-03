@@ -6,6 +6,7 @@ import WidgetTimeline, { type WidgetVehicle, type WidgetBookingSlot, type Widget
 import WidgetCalendar from './WidgetCalendar'
 import WidgetEnquirySection from './WidgetEnquirySection'
 import type { PricingData } from '@/lib/booking/pricing'
+import type { RequestOptions } from '@/lib/booking/requestOptions'
 
 export interface DayPrefill {
   vehicleId: string
@@ -29,11 +30,12 @@ interface Props {
   formVehicles: FormVehicle[]
   primaryColor: string
   pricing?: PricingData | null
+  requestOptions?: RequestOptions | null
 }
 
 export default function WidgetClient({
   tlVehicles, tlBookings, tlBlocks, companyTimezone,
-  companyId, formVehicles, primaryColor, pricing = null,
+  companyId, formVehicles, primaryColor, pricing = null, requestOptions = null,
 }: Props) {
   const t = useTranslations('widget')
   const [prefill, setPrefill] = useState<DayPrefill | null>(null)
@@ -115,6 +117,7 @@ export default function WidgetClient({
         primaryColor={primaryColor}
         prefill={prefill}
         pricing={pricing}
+        requestOptions={requestOptions}
       />
     </>
   )

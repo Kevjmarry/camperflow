@@ -2660,6 +2660,27 @@
       "total": "Total incl. VAT",
       "note": "Estimate only. The final price is confirmed with your booking.",
       "minStay": "Minimum stay for these dates: {n, plural, one {# night} other {# nights}}."
+    },
+    "request": {
+      "ctaButton": "Request booking",
+      "formTitle": "Request a booking",
+      "formSubtitle": "Choose your dates and extras. Nothing is charged now – we confirm your booking by email.",
+      "packageTitle": "Package",
+      "packageNone": "No package",
+      "packageIncludes": "Includes: {items}",
+      "extrasTitle": "Extras",
+      "submit": "Send booking request",
+      "submitting": "Sending…",
+      "successTitle": "Request sent",
+      "successMessage": "Your dates are held for 48 hours while we review your request. We have sent you a confirmation by email.",
+      "errors": {
+        "dates_taken": "Sorry, these dates are no longer available for this vehicle. Please choose other dates.",
+        "too_many": "You already have 2 open requests with us. Please wait for our answer.",
+        "rate_limited": "We are receiving a lot of requests right now. Please try again later.",
+        "disabled": "Booking requests are not available at the moment.",
+        "invalid_dates": "Please check your dates.",
+        "minStay": "The minimum stay for these dates is {n, plural, one {# night} other {# nights}}."
+      }
     }
   },
   "staffPricing": {

@@ -2660,6 +2660,27 @@
       "total": "Razem z VAT",
       "note": "To tylko szacunek. Ostateczna cena zostanie potwierdzona przy rezerwacji.",
       "minStay": "Minimalny pobyt w tych dniach: {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}."
+    },
+    "request": {
+      "ctaButton": "Poproś o rezerwację",
+      "formTitle": "Prośba o rezerwację",
+      "formSubtitle": "Wybierz terminy i dodatki. Teraz nic nie pobieramy – rezerwację potwierdzimy e-mailem.",
+      "packageTitle": "Pakiet",
+      "packageNone": "Bez pakietu",
+      "packageIncludes": "Zawiera: {items}",
+      "extrasTitle": "Dodatki",
+      "submit": "Wyślij prośbę o rezerwację",
+      "submitting": "Wysyłanie…",
+      "successTitle": "Prośba wysłana",
+      "successMessage": "Twoje terminy są zarezerwowane przez 48 godzin, gdy rozpatrujemy prośbę. Wysłaliśmy potwierdzenie e-mailem.",
+      "errors": {
+        "dates_taken": "Te terminy nie są już dostępne dla tego pojazdu. Wybierz inne terminy.",
+        "too_many": "Masz już u nas 2 otwarte prośby. Poczekaj na naszą odpowiedź.",
+        "rate_limited": "Otrzymujemy teraz dużo próśb. Spróbuj ponownie później.",
+        "disabled": "Prośby o rezerwację są obecnie niedostępne.",
+        "invalid_dates": "Sprawdź terminy.",
+        "minStay": "Minimalny pobyt w tych dniach to {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}."
+      }
     }
   },
   "staffPricing": {

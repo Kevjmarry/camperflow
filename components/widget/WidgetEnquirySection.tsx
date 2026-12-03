@@ -3,6 +3,8 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 import WidgetEnquiryForm from './WidgetEnquiryForm'
+import WidgetRequestForm from './WidgetRequestForm'
+import type { RequestOptions } from '@/lib/booking/requestOptions'
 import type { PricingData } from '@/lib/booking/pricing'
 
 interface FormVehicle {
@@ -24,6 +26,8 @@ interface Props {
   primaryColor: string
   prefill?: DayPrefill | null
   pricing?: PricingData | null
+  /** Booking PR 5: set when the company takes booking requests; shows the request form. */
+  requestOptions?: RequestOptions | null
 }
 
 function hexToRgb(hex: string): string {
@@ -32,7 +36,7 @@ function hexToRgb(hex: string): string {
   return `${parseInt(m[1], 16)} ${parseInt(m[2], 16)} ${parseInt(m[3], 16)}`
 }
 
-export default function WidgetEnquirySection({ companyId, vehicles, primaryColor, prefill, pricing = null }: Props) {
+export default function WidgetEnquirySection({ companyId, vehicles, primaryColor, prefill, pricing = null, requestOptions = null }: Props) {
   const t = useTranslations('widget')
   const [open, setOpen] = useState(false)
   const formRef = useRef<HTMLDivElement>(null)
@@ -77,24 +81,35 @@ export default function WidgetEnquirySection({ companyId, vehicles, primaryColor
           transition: 'opacity 0.15s',
         }}
       >
-        {t('enquiry.ctaButton')}
+        {requestOptions ? t('request.ctaButton') : t('enquiry.ctaButton')}
       </button>
 
       {/* Form — always mounted so vehicle selection is preserved; shown via CSS only */}
       <div ref={formRef} style={{ display: open ? 'block' : 'none' }}>
         <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 4px', color: '#282828' }}>
-          {t('enquiry.formTitle')}
+          {requestOptions ? t('request.formTitle') : t('enquiry.formTitle')}
         </h2>
         <p style={{ fontSize: 13, color: '#888', margin: '0 0 20px' }}>
-          {t('enquiry.formSubtitle')}
+          {requestOptions ? t('request.formSubtitle') : t('enquiry.formSubtitle')}
         </p>
-        <WidgetEnquiryForm
-          companyId={companyId}
-          vehicles={vehicles}
-          primaryColor={primaryColor}
-          prefill={prefill}
-          pricing={pricing}
-        />
+        {requestOptions ? (
+          <WidgetRequestForm
+            companyId={companyId}
+            vehicles={vehicles}
+            primaryColor={primaryColor}
+            prefill={prefill}
+            pricing={pricing}
+            options={requestOptions}
+          />
+        ) : (
+          <WidgetEnquiryForm
+            companyId={companyId}
+            vehicles={vehicles}
+            primaryColor={primaryColor}
+            prefill={prefill}
+            pricing={pricing}
+          />
+        )}
       </div>
     </div>
   )
