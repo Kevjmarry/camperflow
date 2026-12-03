@@ -327,6 +327,18 @@
       "never": "Never",
       "lastSyncResult": "Last sync result",
       "staleWarning": "Last sync is older than 26 hours — may be out of date"
+    },
+    "icalExport": {
+      "title": "Export calendar (iCal)",
+      "helper": "Paste this link into Bookingmood, Airbnb, Google Calendar or another calendar app so it knows when this vehicle is busy. It contains dates only, no guest details. Events imported from other calendars are left out, so nothing echoes back.",
+      "copy": "Copy",
+      "copied": "Link copied.",
+      "create": "Create export link",
+      "replace": "Create new link",
+      "confirmReplace": "Create a new link? The current link stops working, so you will need to paste the new one wherever you used it.",
+      "replaced": "New link created. Update it wherever you used the old one.",
+      "none": "No export link yet. An admin can create one.",
+      "error": "Could not save. Please try again."
     }
   },
   "bookings": {

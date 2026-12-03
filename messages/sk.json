@@ -327,6 +327,18 @@
       "never": "Nikdy",
       "lastSyncResult": "Výsledok poslednej synchronizácie",
       "staleWarning": "Posledná synchronizácia je staršia ako 26 hodín — môže byť zastaraná"
+    },
+    "icalExport": {
+      "title": "Export kalendára (iCal)",
+      "helper": "Vložte tento odkaz do Bookingmood, Airbnb, Google Kalendára alebo inej kalendárovej aplikácie, aby vedela, kedy je toto vozidlo obsadené. Obsahuje iba dátumy, žiadne údaje o hosťoch. Udalosti importované z iných kalendárov sa vynechávajú, aby sa nič nevracalo späť.",
+      "copy": "Kopírovať",
+      "copied": "Odkaz skopírovaný.",
+      "create": "Vytvoriť odkaz na export",
+      "replace": "Vytvoriť nový odkaz",
+      "confirmReplace": "Vytvoriť nový odkaz? Súčasný odkaz prestane fungovať, takže nový musíte vložiť všade, kde ste ho použili.",
+      "replaced": "Nový odkaz vytvorený. Nahraďte starý všade, kde ste ho použili.",
+      "none": "Zatiaľ žiadny odkaz na export. Admin ho môže vytvoriť.",
+      "error": "Uloženie zlyhalo. Skúste to znova."
     }
   },
   "bookings": {

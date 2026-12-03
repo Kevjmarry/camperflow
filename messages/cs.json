@@ -327,6 +327,18 @@
       "never": "Nikdy",
       "lastSyncResult": "Výsledek poslední synchronizace",
       "staleWarning": "Poslední synchronizace je starší než 26 hodin — může být neaktuální"
+    },
+    "icalExport": {
+      "title": "Export kalendáře (iCal)",
+      "helper": "Vložte tento odkaz do Bookingmood, Airbnb, Google Kalendáře nebo jiné kalendářové aplikace, aby věděla, kdy je toto vozidlo obsazené. Obsahuje pouze data, žádné údaje o hostech. Události importované z jiných kalendářů se vynechávají, aby se nic nevracelo zpět.",
+      "copy": "Kopírovat",
+      "copied": "Odkaz zkopírován.",
+      "create": "Vytvořit odkaz pro export",
+      "replace": "Vytvořit nový odkaz",
+      "confirmReplace": "Vytvořit nový odkaz? Současný odkaz přestane fungovat, takže nový musíte vložit všude, kde jste ho použili.",
+      "replaced": "Nový odkaz vytvořen. Nahraďte starý všude, kde jste ho použili.",
+      "none": "Zatím žádný odkaz pro export. Admin ho může vytvořit.",
+      "error": "Uložení se nezdařilo. Zkuste to znovu."
     }
   },
   "bookings": {

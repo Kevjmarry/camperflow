@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { getTranslations } from "next-intl/server";
 import WidgetClient from "@/components/widget/WidgetClient";
+import WidgetAutoHeight from "@/components/widget/WidgetAutoHeight";
 import type { PricingData } from "@/lib/booking/pricing";
 import type { RequestOptions } from "@/lib/booking/requestOptions";
 import type { WidgetVehicle, WidgetBookingSlot, WidgetBlockSlot } from "@/components/widget/WidgetTimeline";
@@ -197,7 +198,7 @@ export default async function WidgetPage({ params }: PageProps) {
   const formVehicles = vehicles.map(v => ({ id: v.id, name: v.name, registration: v.registration }));
 
   return (
-    <>
+    <WidgetAutoHeight>
       <style dangerouslySetInnerHTML={{ __html: buildThemeCss(primary, secondary) }} />
       <div style={{
         fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
@@ -251,6 +252,6 @@ export default async function WidgetPage({ params }: PageProps) {
           {t("poweredBy")}
         </div>
       </div>
-    </>
+    </WidgetAutoHeight>
   );
 }
