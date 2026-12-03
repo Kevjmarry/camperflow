@@ -2704,6 +2704,54 @@
       "saveFailed": "Saving failed. Please try again.",
       "seasonRequired": "Enter a name, a first day and a last day.",
       "endBeforeStart": "The last day must be on or after the first day."
+    },
+    "charges": {
+      "save": "Save",
+      "saved": "Saved",
+      "delete": "Delete",
+      "confirmDelete": "Delete this? Its per-vehicle settings are deleted too.",
+      "offerOnline": "offer online",
+      "name": "Name",
+      "feePlaceholder": "Service fee",
+      "packagePlaceholder": "VIP package",
+      "perks": "What's included",
+      "perksPlaceholder": "Priority handover, full tank, welcome pack",
+      "otherLanguages": "Other languages (optional, empty = default language)",
+      "percentLabel": "Percentage of the rental price",
+      "amountLabel": "Price ({currency})",
+      "calcLabel": "Charged",
+      "calc": {
+        "perBooking": "Per booking",
+        "percent": "% of the rental price"
+      },
+      "maxQty": "Maximum quantity",
+      "active": "Active",
+      "includedExtras": "Included extras (quantity)",
+      "noCatalog": "No extras yet. Add them under Company Settings → Extras.",
+      "perVehicle": "Per vehicle",
+      "standardAmount": "Standard price",
+      "errors": {
+        "nameRequired": "Enter a name in {lang}.",
+        "amount": "Enter a price of 0 or more.",
+        "percent": "A percentage can't be more than 100.",
+        "maxQty": "Maximum quantity must be at least 1."
+      },
+      "fees": {
+        "title": "Fees",
+        "helper": "Added to every booking automatically, for example a service or cleaning fee.",
+        "empty": "No fees yet.",
+        "add": "Add fee"
+      },
+      "extras": {
+        "title": "Extras",
+        "helper": "Your extras from Company Settings. Tick the ones guests can book online and set their price."
+      },
+      "packages": {
+        "title": "Packages",
+        "helper": "Bundles guests can pick, for example VIP. Included extras cost nothing extra; more of the same extra is charged at the normal price.",
+        "empty": "No packages yet.",
+        "add": "Add package"
+      }
     }
   }
 }

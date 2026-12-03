@@ -6,7 +6,9 @@ import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
 import BackLink from "@/components/staff/BackLink";
 import { createClient } from "@/lib/supabase/client";
-import { useTheme } from "@/contexts/ThemeContext";
+import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
+import { locales, type Locale } from "@/i18n";
+import ChargesSection from "./ChargesSection";
 
 // Booking system PR 1: rental prices per vehicle, with seasons (migration 093).
 
@@ -48,6 +50,8 @@ export default function PricingPage() {
   const [seasons, setSeasons] = useState<Season[]>([]);
   const [rates, setRates] = useState<Rate[]>([]);
   const [cells, setCells] = useState<Record<string, Cell>>({});
+  const [catalog, setCatalog] = useState<ExtraCatalogItem[]>([]);
+  const [defaultLang, setDefaultLang] = useState<Locale>("en");
 
   const [seasonForm, setSeasonForm] = useState(emptySeasonForm);
   const [seasonMsg, setSeasonMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -82,15 +86,21 @@ export default function PricingPage() {
   const load = async () => {
     if (!company?.id) return;
     const [settingsRes, vehiclesRes, seasonsRes, ratesRes] = await Promise.all([
-      supabase.from("company_settings").select("booking_price_unit, booking_currency").eq("id", company.id).maybeSingle(),
+      supabase.from("company_settings").select("booking_price_unit, booking_currency, extras_catalog, default_guest_language").eq("id", company.id).maybeSingle(),
       supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id).order("name"),
       supabase.from("rate_seasons").select("id, name, start_date, end_date, min_nights").eq("company_id", company.id).order("start_date"),
       supabase.from("vehicle_rates").select("id, vehicle_id, season_id, price, min_nights").eq("company_id", company.id),
     ]);
-    const settings = settingsRes.data as { booking_price_unit?: "night" | "day"; booking_currency?: string } | null;
+    const settings = settingsRes.data as {
+      booking_price_unit?: "night" | "day"; booking_currency?: string;
+      extras_catalog?: ExtraCatalogItem[] | null; default_guest_language?: string | null;
+    } | null;
     if (settings) {
       setPriceUnit(settings.booking_price_unit ?? "night");
       setCurrency(settings.booking_currency ?? "EUR");
+      setCatalog(settings.extras_catalog ?? []);
+      const lang = (settings.default_guest_language ?? "").toLowerCase();
+      setDefaultLang((locales as readonly string[]).includes(lang) ? (lang as Locale) : "en");
     }
     const rateRows = (ratesRes.data ?? []) as Rate[];
     setVehicles((vehiclesRes.data ?? []) as Vehicle[]);
@@ -386,6 +396,26 @@ export default function PricingPage() {
                 )}
               </div>
             </section>
+
+            {/* ── Fees, extras, packages (PR 2) ───────────────────────── */}
+            {company?.id && (
+              <ChargesSection
+                companyId={company.id}
+                isAdmin={isAdmin}
+                vehicles={vehicles}
+                catalog={catalog}
+                defaultLang={defaultLang}
+                uiLang={(locales as readonly string[]).includes(locale) ? (locale as Locale) : "en"}
+                unitLabel={unitLabel}
+                currency={currency}
+                errorText={errorText}
+                card={card}
+                cardHead={cardHead}
+                cardBody={cardBody}
+                h2={h2}
+                helper={helper}
+              />
+            )}
 
           </div>
         </div>

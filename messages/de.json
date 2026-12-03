@@ -2704,6 +2704,54 @@
       "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "seasonRequired": "Geben Sie einen Namen, einen ersten und einen letzten Tag ein.",
       "endBeforeStart": "Der letzte Tag muss am oder nach dem ersten Tag liegen."
+    },
+    "charges": {
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "delete": "Löschen",
+      "confirmDelete": "Wirklich löschen? Die Einstellungen pro Fahrzeug werden ebenfalls gelöscht.",
+      "offerOnline": "online anbieten",
+      "name": "Name",
+      "feePlaceholder": "Servicegebühr",
+      "packagePlaceholder": "VIP-Paket",
+      "perks": "Inklusive",
+      "perksPlaceholder": "Bevorzugte Übergabe, voller Tank, Willkommenspaket",
+      "otherLanguages": "Weitere Sprachen (optional, leer = Standardsprache)",
+      "percentLabel": "Prozent des Mietpreises",
+      "amountLabel": "Preis ({currency})",
+      "calcLabel": "Berechnung",
+      "calc": {
+        "perBooking": "Pro Buchung",
+        "percent": "% des Mietpreises"
+      },
+      "maxQty": "Maximale Anzahl",
+      "active": "Aktiv",
+      "includedExtras": "Enthaltene Extras (Anzahl)",
+      "noCatalog": "Noch keine Extras. Fügen Sie sie unter Unternehmenseinstellungen → Extras hinzu.",
+      "perVehicle": "Pro Fahrzeug",
+      "standardAmount": "Standardpreis",
+      "errors": {
+        "nameRequired": "Geben Sie einen Namen auf {lang} ein.",
+        "amount": "Geben Sie einen Preis von 0 oder mehr ein.",
+        "percent": "Ein Prozentsatz darf nicht über 100 liegen.",
+        "maxQty": "Die maximale Anzahl muss mindestens 1 sein."
+      },
+      "fees": {
+        "title": "Gebühren",
+        "helper": "Werden jeder Buchung automatisch hinzugefügt, zum Beispiel eine Service- oder Reinigungsgebühr.",
+        "empty": "Noch keine Gebühren.",
+        "add": "Gebühr hinzufügen"
+      },
+      "extras": {
+        "title": "Extras",
+        "helper": "Ihre Extras aus den Unternehmenseinstellungen. Markieren Sie die online buchbaren und legen Sie den Preis fest."
+      },
+      "packages": {
+        "title": "Pakete",
+        "helper": "Pakete, die Gäste wählen können, zum Beispiel VIP. Enthaltene Extras kosten nichts extra; weitere Stück werden zum normalen Preis berechnet.",
+        "empty": "Noch keine Pakete.",
+        "add": "Paket hinzufügen"
+      }
     }
   }
 }
