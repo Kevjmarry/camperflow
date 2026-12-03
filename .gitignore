@@ -47,3 +47,6 @@ next-env.d.ts
 
 # Live DB definitions dump (local reference for migrations; never commit)
 live-definitions.csv
+
+# Claude Code personal settings (per machine, not shared)
+.claude/settings.local.json
