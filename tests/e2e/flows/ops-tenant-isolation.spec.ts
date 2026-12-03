@@ -50,6 +50,24 @@ test('demo staff still sees their own booking in ops_bookings', async () => {
   expect(data?.booking_number).toBe(tb.bookingNumber);
 });
 
+// Migration 084: same rules for v_vehicle_open_issues.
+test('anon cannot read v_vehicle_open_issues', async () => {
+  const anon = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await anon.from('v_vehicle_open_issues').select('id').limit(1);
+  expect(data ?? []).toHaveLength(0);
+  expect(error, 'anon SELECT on v_vehicle_open_issues should be refused').not.toBeNull();
+});
+
+test('demo staff sees only demo-company vehicle issues', async () => {
+  // Deliberately NOT filtered by company_id: RLS alone must scope the view.
+  const { data, error } = await db.from('v_vehicle_open_issues').select('company_id').limit(1000);
+  expect(error).toBeNull();
+  const foreign = (data ?? []).filter((r) => r.company_id !== DEMO_COMPANY_ID);
+  expect(foreign, 'rows from other companies leaked through v_vehicle_open_issues').toHaveLength(0);
+});
+
 test('Operations page still loads', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/operations`);
   await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 60_000 });
