@@ -2798,7 +2798,8 @@
         "empty": "No packages yet.",
         "add": "Add package"
       }
-    }
+    },
+    "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it."
   },
   "bookingRequestEmail": {
     "subject": "Your booking request – {company}",
@@ -2875,6 +2876,7 @@
       "dates_taken": "These dates are now taken by another booking.",
       "invalid_price": "Please enter a valid price.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "addonOff": "The Online booking add-on is not active for your company, so the widget does not take booking requests. Contact CamperFlow to activate it."
   }
 }

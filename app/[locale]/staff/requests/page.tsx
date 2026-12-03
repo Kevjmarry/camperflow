@@ -10,6 +10,7 @@ import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { loadPricingData } from "@/lib/booking/loadPricing";
 import type { PricingData } from "@/lib/booking/pricing";
 import RequestCard, { type RequestRow } from "./RequestCard";
+import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 
 // Booking system PR 6: the staff inbox for booking requests from the widget.
 // Everyone in the company can see requests; admins (or can_manage) confirm or decline them.
@@ -24,6 +25,7 @@ export default function RequestsPage() {
   const router = useRouter();
   const supabase = createClient();
   const { company, loading: themeLoading } = useTheme();
+  const onlineBooking = useCompanyAddon("online_booking");
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -99,6 +101,9 @@ export default function RequestsPage() {
             <div>
               <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
               <p style={helper}>{t("subtitle")}</p>
+              {onlineBooking === false && (
+                <p data-testid="requests-addon-off" role="note" style={{ ...helper, color: "rgb(var(--warning))" }}>{t("addonOff")}</p>
+              )}
               {!isAdmin && <p data-testid="requests-readonly" style={{ ...helper, fontStyle: "italic" }}>{t("readOnly")}</p>}
             </div>
 
