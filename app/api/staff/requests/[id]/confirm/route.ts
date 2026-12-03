@@ -1,0 +1,46 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+import { sendAnswerEmail } from '@/lib/booking/answerEmail'
+
+// Booking system PR 6: staff confirm a booking request. Runs as the logged-in staff user;
+// confirm_booking_request() (migration 099, SECURITY INVOKER) checks permission and creates the
+// booking under RLS. Then the guest gets a confirmation email.
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const STATUS: Record<string, number> = {
+  no_permission: 403, not_found: 404, not_pending: 409, expired: 409, dates_taken: 409, invalid_price: 400, invalid_input: 400,
+}
+
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  if (!UUID_RE.test(id)) return NextResponse.json({ error: 'not_found' }, { status: 404 })
+
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
+
+  const body = (await request.json().catch(() => ({}))) as { price?: unknown; note?: unknown }
+  const price = body.price === null || body.price === undefined || body.price === '' ? null : Number(body.price)
+  if (price !== null && (!Number.isFinite(price) || price < 0)) {
+    return NextResponse.json({ error: 'invalid_price' }, { status: 400 })
+  }
+  const note = typeof body.note === 'string' ? body.note.trim().slice(0, 2000) : ''
+
+  const { data, error } = await supabase.rpc('confirm_booking_request', {
+    p_request_id: id,
+    p_price: price,
+    p_note: note || null,
+  })
+  if (error) {
+    console.error('[requests/confirm] failed', error)
+    return NextResponse.json({ error: 'server_error' }, { status: 500 })
+  }
+  const res = data as { ok: boolean; error?: string; booking_id?: string; booking_number?: string }
+  if (!res.ok) {
+    const code = res.error ?? 'server_error'
+    return NextResponse.json({ error: code }, { status: STATUS[code] ?? 400 })
+  }
+
+  const emailed = await sendAnswerEmail(supabase, id, 'confirmed', res.booking_number)
+  return NextResponse.json({ ok: true, bookingId: res.booking_id, bookingNumber: res.booking_number, emailed })
+}

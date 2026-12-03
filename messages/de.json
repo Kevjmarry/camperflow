@@ -547,7 +547,8 @@
       "addons": "Add-ons",
       "billing": "Abrechnung",
       "language": "Sprache",
-      "more": "Mehr"
+      "more": "Mehr",
+      "requests": "Anfragen"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -1828,7 +1829,8 @@
       "addButton": "Extra hinzufügen",
       "empty": "Keine Extras konfiguriert.",
       "copyFromSk": "Von Originalsprache kopieren (SK)",
-      "copyFromSkWarning": "Aus dem Slowakischen kopiert. Bitte vor dem Speichern übersetzen."
+      "copyFromSkWarning": "Aus dem Slowakischen kopiert. Bitte vor dem Speichern übersetzen.",
+      "pricingLink": "Preise auf der Seite Preise festlegen →"
     },
     "guestInfo": {
       "title": "Gastinformationen",
@@ -2775,7 +2777,8 @@
       },
       "extras": {
         "title": "Extras",
-        "helper": "Ihre Extras aus den Unternehmenseinstellungen. Markieren Sie die online buchbaren und legen Sie den Preis fest."
+        "helper": "Ihre Extras aus den Unternehmenseinstellungen. Markieren Sie die online buchbaren und legen Sie den Preis fest.",
+        "catalogLink": "Extras-Liste in den Firmeneinstellungen bearbeiten →"
       },
       "packages": {
         "title": "Pakete",
@@ -2794,6 +2797,72 @@
     "return": "Rückgabe",
     "estimate": "Geschätzter Preis (inkl. MwSt.)",
     "pending": "Ihre Daten werden 48 Stunden lang reserviert, während {company} Ihre Anfrage prüft. Sie erhalten eine Antwort per E-Mail.",
-    "notConfirmed": "Dies ist noch keine bestätigte Buchung."
+    "notConfirmed": "Dies ist noch keine bestätigte Buchung.",
+    "bookingNumber": "Buchungsnummer",
+    "price": "Preis (inkl. MwSt.)",
+    "confirmedSubject": "Ihre Buchung ist bestätigt – {company}",
+    "confirmedIntro": "Gute Nachricht: {company} hat Ihre Buchung bestätigt.",
+    "confirmedOutro": "Wir freuen uns auf Sie. Antworten Sie einfach auf diese E-Mail, wenn Sie Fragen haben.",
+    "declinedSubject": "Ihre Buchungsanfrage – {company}",
+    "declinedIntro": "Leider kann {company} Ihre Anfrage für {vehicle} vom {pickup} bis {return} nicht annehmen.",
+    "declinedOutro": "Die Daten sind nicht mehr für Sie reserviert. Gerne können Sie eine neue Anfrage für andere Daten senden."
+  },
+  "staffRequests": {
+    "back": "Zurück zum Dashboard",
+    "loading": "Wird geladen…",
+    "title": "Buchungsanfragen",
+    "subtitle": "Anfragen aus Ihrem Buchungs-Widget. Die Daten sind 48 Stunden reserviert; bestätigen Sie, um die Buchung anzulegen, oder lehnen Sie ab, um die Daten freizugeben.",
+    "readOnly": "Nur Admins können Anfragen bestätigen oder ablehnen.",
+    "tabs": {
+      "pending": "Offen",
+      "confirmed": "Bestätigt",
+      "declined": "Abgelehnt",
+      "expired": "Abgelaufen"
+    },
+    "empty": {
+      "pending": "Keine offenen Anfragen.",
+      "confirmed": "Noch keine bestätigten Anfragen.",
+      "declined": "Keine abgelehnten Anfragen.",
+      "expired": "Keine abgelaufenen Anfragen."
+    },
+    "status": {
+      "pending": "Offen",
+      "confirmed": "Bestätigt",
+      "declined": "Abgelehnt",
+      "expired": "Abgelaufen",
+      "cancelled": "Storniert"
+    },
+    "hoursLeft": "noch {n} Std.",
+    "vehicle": "Fahrzeug",
+    "dates": "Daten",
+    "nights": "{count, plural, one {# Nacht} other {# Nächte}}",
+    "package": "Paket",
+    "extras": "Extras",
+    "estimate": "Schätzung des Gastes",
+    "currentPrice": "Preis heute",
+    "finalPrice": "Bestätigter Preis",
+    "noteSent": "An den Gast gesendet",
+    "openBooking": "Buchung öffnen →",
+    "confirm": {
+      "price": "Endpreis ({currency})",
+      "note": "Nachricht an den Gast (optional)",
+      "button": "Bestätigen und Buchung anlegen",
+      "done": "Bestätigt – Buchung {number} angelegt und der Gast benachrichtigt."
+    },
+    "decline": {
+      "reason": "Grund (optional, wird an den Gast gesendet)",
+      "button": "Ablehnen",
+      "confirmPrompt": "Anfrage von {name} ablehnen? Der Gast erhält eine E-Mail.",
+      "done": "Abgelehnt – die Daten sind wieder frei und der Gast wurde benachrichtigt."
+    },
+    "emailFailed": "Die E-Mail an den Gast konnte nicht gesendet werden, bitte kontaktieren Sie ihn direkt.",
+    "errors": {
+      "no_permission": "Nur Admins können das tun.",
+      "not_pending": "Diese Anfrage wurde bereits beantwortet.",
+      "expired": "Diese Anfrage ist abgelaufen.",
+      "dates_taken": "Diese Daten sind inzwischen durch eine andere Buchung belegt.",
+      "invalid_price": "Bitte geben Sie einen gültigen Preis ein.",
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+    }
   }
 }

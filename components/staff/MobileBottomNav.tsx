@@ -6,9 +6,10 @@ import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
+import { usePendingRequestCount } from './usePendingRequestCount'
 
 // Paths that are "owned" by the More sheet
-const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing']
+const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests']
 
 // Auth/unauthenticated pages where the nav should not appear
 const AUTH_PATH_FRAGMENTS = ['/staff/login', '/staff/reset', '/staff/invite']
@@ -83,6 +84,7 @@ export default function MobileBottomNav() {
   const t = useTranslations('staff.nav')
   const tPC = useTranslations('pageContainer')
   const { company } = useTheme()
+  const pendingRequests = usePendingRequestCount()
   const [moreOpen, setMoreOpen] = useState(false)
 
   // Hide on auth/non-authenticated pages
@@ -104,6 +106,7 @@ export default function MobileBottomNav() {
 
   const moreLinks = [
     ...(coreAccess ? [
+      { key: 'requests',  href: `/${locale}/staff/requests`        },
       { key: 'team',      href: `/${locale}/staff/team`            },
       { key: 'customers', href: `/${locale}/staff/customers`        },
       { key: 'pricing',   href: `/${locale}/staff/pricing`          },
@@ -234,6 +237,9 @@ export default function MobileBottomNav() {
                 }}
               >
                 {t(key)}
+                {key === 'requests' && pendingRequests > 0 && (
+                  <span data-testid="nav-requests-count" style={{ marginLeft: 8, padding: '0 7px', borderRadius: 999, fontSize: '12px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingRequests}</span>
+                )}
               </Link>
             )
           })}
@@ -334,7 +340,7 @@ export default function MobileBottomNav() {
           data-expanded={moreOpen ? 'true' : undefined}
         >
           <MoreIcon active={isMoreActive || moreOpen} />
-          {t('more')}
+          {t('more')}{pendingRequests > 0 ? ` (${pendingRequests})` : ''}
         </button>
       </nav>
     </>

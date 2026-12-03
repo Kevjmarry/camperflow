@@ -6,12 +6,14 @@ import { useTranslations } from 'next-intl'
 import { useRef, useEffect, useState } from 'react'
 import LocaleSwitcher from '@/components/LocaleSwitcher'
 import { useTheme } from '@/contexts/ThemeContext'
+import { usePendingRequestCount } from './usePendingRequestCount'
 
 export default function StaffNav() {
   const { locale } = useParams<{ locale: string }>()
   const pathname = usePathname()
   const t = useTranslations('staff.nav')
   const { company } = useTheme()
+  const pendingRequests = usePendingRequestCount()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [showLeft, setShowLeft] = useState(false)
   const [showRight, setShowRight] = useState(false)
@@ -23,6 +25,7 @@ export default function StaffNav() {
     ...(coreAccess ? [
       { key: 'operations',  href: `/${locale}/staff/operations` },
       { key: 'bookings',    href: `/${locale}/staff/bookings` },
+      { key: 'requests',    href: `/${locale}/staff/requests` },
       { key: 'vehicles',    href: `/${locale}/staff/vehicles` },
       { key: 'checklists',  href: `/${locale}/staff/checklists` },
       { key: 'guestContent', href: `/${locale}/staff/guest-content` },
@@ -206,6 +209,9 @@ export default function StaffNav() {
                 }}
               >
                 {t(key)}
+                {key === 'requests' && pendingRequests > 0 && (
+                  <span data-testid="nav-requests-count" style={{ marginLeft: 6, padding: '0 6px', borderRadius: 999, fontSize: '11px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingRequests}</span>
+                )}
               </Link>
             )
           })}

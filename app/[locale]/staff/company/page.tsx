@@ -811,7 +811,8 @@ export default function CompanySettingsPage() {
                 {t("extrasCatalog.title")}
               </h2>
               <p className="helper-text" style={{ marginBottom: "var(--space-4)" }}>
-                {t("extrasCatalog.subtitle")}
+                {t("extrasCatalog.subtitle")}{" "}
+                <Link href={`/${locale}/staff/pricing`} data-testid="extras-pricing-link">{t("extrasCatalog.pricingLink")}</Link>
               </p>
               <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)", marginBottom: "var(--space-2)" }}>
                 <div style={{ borderBottom: "1px solid rgb(var(--border))" }}>

@@ -127,6 +127,7 @@ export async function POST(request: NextRequest) {
         currency: q?.ok ? q.currency : null,
         locale,
         source,
+        inboxUrl: `${request.nextUrl.origin}/en/staff/requests`,
       }
       const resend = new Resend(process.env.RESEND_API_KEY)
       const from = process.env.EMAIL_FROM ?? 'noreply@camperflow.io'

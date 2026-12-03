@@ -547,7 +547,8 @@
       "addons": "Dodatki",
       "billing": "Płatności",
       "language": "Język",
-      "more": "Więcej"
+      "more": "Więcej",
+      "requests": "Prośby"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -1828,7 +1829,8 @@
       "addButton": "Dodaj dodatek",
       "empty": "Nie skonfigurowano żadnych dodatków.",
       "copyFromSk": "Kopiuj z języka oryginalnego (SK)",
-      "copyFromSkWarning": "Skopiowano ze słowackiego. Przetłumacz przed zapisaniem."
+      "copyFromSkWarning": "Skopiowano ze słowackiego. Przetłumacz przed zapisaniem.",
+      "pricingLink": "Ustaw ceny na stronie Cennik →"
     },
     "guestInfo": {
       "title": "Informacje dla gości",
@@ -2775,7 +2777,8 @@
       },
       "extras": {
         "title": "Dodatki",
-        "helper": "Twoje dodatki z Ustawień firmy. Zaznacz te, które goście mogą zarezerwować online, i ustal ich cenę."
+        "helper": "Twoje dodatki z Ustawień firmy. Zaznacz te, które goście mogą zarezerwować online, i ustal ich cenę.",
+        "catalogLink": "Edytuj listę dodatków w ustawieniach firmy →"
       },
       "packages": {
         "title": "Pakiety",
@@ -2794,6 +2797,72 @@
     "return": "Zwrot",
     "estimate": "Szacunkowa cena (z VAT)",
     "pending": "Twoje terminy są zarezerwowane przez 48 godzin, gdy {company} rozpatruje prośbę. Odpowiedź otrzymasz e-mailem.",
-    "notConfirmed": "To nie jest jeszcze potwierdzona rezerwacja."
+    "notConfirmed": "To nie jest jeszcze potwierdzona rezerwacja.",
+    "bookingNumber": "Numer rezerwacji",
+    "price": "Cena (z VAT)",
+    "confirmedSubject": "Twoja rezerwacja jest potwierdzona – {company}",
+    "confirmedIntro": "Dobra wiadomość: {company} potwierdziła Twoją rezerwację.",
+    "confirmedOutro": "Cieszymy się na Twój przyjazd. Jeśli masz pytania, odpowiedz na tę wiadomość.",
+    "declinedSubject": "Twoja prośba o rezerwację – {company}",
+    "declinedIntro": "Niestety {company} nie może przyjąć Twojej prośby o {vehicle} od {pickup} do {return}.",
+    "declinedOutro": "Terminy nie są już dla Ciebie zarezerwowane. Zapraszamy do wysłania nowej prośby na inne terminy."
+  },
+  "staffRequests": {
+    "back": "Powrót do panelu",
+    "loading": "Ładowanie…",
+    "title": "Prośby o rezerwację",
+    "subtitle": "Prośby z Twojego widżetu rezerwacji. Terminy są zarezerwowane przez 48 godzin; potwierdź, aby utworzyć rezerwację, lub odrzuć, aby zwolnić terminy.",
+    "readOnly": "Tylko administratorzy mogą potwierdzać lub odrzucać prośby.",
+    "tabs": {
+      "pending": "Oczekujące",
+      "confirmed": "Potwierdzone",
+      "declined": "Odrzucone",
+      "expired": "Wygasłe"
+    },
+    "empty": {
+      "pending": "Brak próśb oczekujących na odpowiedź.",
+      "confirmed": "Brak potwierdzonych próśb.",
+      "declined": "Brak odrzuconych próśb.",
+      "expired": "Brak wygasłych próśb."
+    },
+    "status": {
+      "pending": "Oczekuje",
+      "confirmed": "Potwierdzona",
+      "declined": "Odrzucona",
+      "expired": "Wygasła",
+      "cancelled": "Anulowana"
+    },
+    "hoursLeft": "zostało {n} godz.",
+    "vehicle": "Pojazd",
+    "dates": "Terminy",
+    "nights": "{count, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}",
+    "package": "Pakiet",
+    "extras": "Dodatki",
+    "estimate": "Szacunek gościa",
+    "currentPrice": "Cena dziś",
+    "finalPrice": "Potwierdzona cena",
+    "noteSent": "Wysłano do gościa",
+    "openBooking": "Otwórz rezerwację →",
+    "confirm": {
+      "price": "Cena końcowa ({currency})",
+      "note": "Wiadomość do gościa (opcjonalnie)",
+      "button": "Potwierdź i utwórz rezerwację",
+      "done": "Potwierdzono – utworzono rezerwację {number} i powiadomiono gościa."
+    },
+    "decline": {
+      "reason": "Powód (opcjonalnie, wysłany do gościa)",
+      "button": "Odrzuć",
+      "confirmPrompt": "Odrzucić prośbę od {name}? Gość otrzyma e-mail.",
+      "done": "Odrzucono – terminy są znów wolne, a gość został powiadomiony."
+    },
+    "emailFailed": "Nie udało się wysłać e-maila do gościa, skontaktuj się z nim bezpośrednio.",
+    "errors": {
+      "no_permission": "Tylko administratorzy mogą to zrobić.",
+      "not_pending": "Na tę prośbę już odpowiedziano.",
+      "expired": "Ta prośba wygasła.",
+      "dates_taken": "Te terminy są już zajęte przez inną rezerwację.",
+      "invalid_price": "Podaj prawidłową cenę.",
+      "generic": "Coś poszło nie tak. Spróbuj ponownie."
+    }
   }
 }

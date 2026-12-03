@@ -1,0 +1,29 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { PricingData, PriceUnit } from '@/lib/booking/pricing'
+
+// Booking system PR 6: the company's full price list for staff (the Requests page), read
+// under the staff user's RLS. Same shape as get_widget_pricing() so the shared calculator
+// gives staff the same numbers guests see — but it works whether or not the widget shows prices.
+
+export async function loadPricingData(supabase: SupabaseClient, companyId: string): Promise<PricingData | null> {
+  const [settings, seasons, rates, charges, overrides, items] = await Promise.all([
+    supabase.from('company_settings').select('booking_price_unit, booking_currency').eq('id', companyId).maybeSingle(),
+    supabase.from('rate_seasons').select('id, start_date, end_date, min_nights').eq('company_id', companyId),
+    supabase.from('vehicle_rates').select('vehicle_id, season_id, price, min_nights').eq('company_id', companyId),
+    supabase.from('booking_charges')
+      .select('id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active')
+      .eq('company_id', companyId).eq('active', true).order('sort_order'),
+    supabase.from('booking_charge_overrides').select('charge_id, vehicle_id, disabled, amount').eq('company_id', companyId),
+    supabase.from('booking_package_items').select('package_id, catalog_extra_id, quantity').eq('company_id', companyId),
+  ])
+  if (settings.error || !settings.data) return null
+  return {
+    unit: (settings.data.booking_price_unit ?? 'night') as PriceUnit,
+    currency: settings.data.booking_currency ?? 'EUR',
+    seasons: seasons.data ?? [],
+    rates: (rates.data ?? []).map((r) => ({ ...r, price: Number(r.price) })),
+    charges: (charges.data ?? []).map((c) => ({ ...c, amount: Number(c.amount) })),
+    overrides: (overrides.data ?? []).map((o) => ({ ...o, amount: o.amount == null ? null : Number(o.amount) })),
+    package_items: items.data ?? [],
+  } as PricingData
+}

@@ -18,6 +18,8 @@ export interface RequestEmailInput {
   currency?: string | null
   locale: string
   source: string
+  /** Link to the staff Requests page (PR 6). */
+  inboxUrl?: string | null
 }
 
 export function companyRequestEmail(i: RequestEmailInput): { subject: string; text: string } {
@@ -26,6 +28,7 @@ export function companyRequestEmail(i: RequestEmailInput): { subject: string; te
     `New booking request via the ${i.companyName} booking widget`,
     '',
     'The dates are held for 48 hours. Please confirm or decline the request in CamperFlow.',
+    i.inboxUrl ? `Open in CamperFlow: ${i.inboxUrl}` : null,
     '',
     '── Guest ─────────────────────────────────────',
     `Name:     ${i.guestName}`,
@@ -65,4 +68,57 @@ export async function guestRequestEmail(i: RequestEmailInput): Promise<{ subject
     i.companyName,
   ].filter((l): l is string => l !== null)
   return { subject: t('subject', { company: i.companyName }), text: lines.join('\n') }
+}
+
+// ── PR 6: staff answered the request ─────────────────────────────────────────
+
+export interface RequestAnswerInput {
+  companyName: string
+  vehicleName: string
+  pickupDate: string
+  returnDate: string
+  guestName: string
+  locale: string
+  note?: string | null
+  /** Confirm only. */
+  finalPrice?: number | null
+  currency?: string | null
+  bookingNumber?: string | null
+}
+
+export async function guestConfirmedEmail(i: RequestAnswerInput): Promise<{ subject: string; text: string }> {
+  const t = await getTranslations({ locale: i.locale, namespace: 'bookingRequestEmail' })
+  const price = i.finalPrice != null && i.currency ? formatMoney(i.finalPrice, i.currency, i.locale) : null
+  const lines = [
+    t('greeting', { name: i.guestName }),
+    '',
+    t('confirmedIntro', { company: i.companyName }),
+    '',
+    i.bookingNumber ? `${t('bookingNumber')}: ${i.bookingNumber}` : null,
+    `${t('vehicle')}: ${i.vehicleName}`,
+    `${t('pickup')}: ${i.pickupDate}`,
+    `${t('return')}: ${i.returnDate}`,
+    price ? `${t('price')}: ${price}` : null,
+    i.note ? `\n${i.note}` : null,
+    '',
+    t('confirmedOutro', { company: i.companyName }),
+    '',
+    i.companyName,
+  ].filter((l): l is string => l !== null)
+  return { subject: t('confirmedSubject', { company: i.companyName }), text: lines.join('\n') }
+}
+
+export async function guestDeclinedEmail(i: RequestAnswerInput): Promise<{ subject: string; text: string }> {
+  const t = await getTranslations({ locale: i.locale, namespace: 'bookingRequestEmail' })
+  const lines = [
+    t('greeting', { name: i.guestName }),
+    '',
+    t('declinedIntro', { company: i.companyName, vehicle: i.vehicleName, pickup: i.pickupDate, return: i.returnDate }),
+    i.note ? `\n${i.note}` : null,
+    '',
+    t('declinedOutro'),
+    '',
+    i.companyName,
+  ].filter((l): l is string => l !== null)
+  return { subject: t('declinedSubject', { company: i.companyName }), text: lines.join('\n') }
 }

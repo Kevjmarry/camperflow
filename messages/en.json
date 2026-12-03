@@ -547,7 +547,8 @@
       "addons": "Add-ons",
       "billing": "Billing",
       "language": "Language",
-      "more": "More"
+      "more": "More",
+      "requests": "Requests"
     },
     "operations": {
       "missedHandovers": {
@@ -1828,7 +1829,8 @@
       "addButton": "Add extra",
       "empty": "No extras configured.",
       "copyFromSk": "Copy from original language (SK)",
-      "copyFromSkWarning": "Copied from Slovak. Please translate before saving."
+      "copyFromSkWarning": "Copied from Slovak. Please translate before saving.",
+      "pricingLink": "Set their prices on the Pricing page →"
     },
     "guestInfo": {
       "title": "Guest Information",
@@ -2775,7 +2777,8 @@
       },
       "extras": {
         "title": "Extras",
-        "helper": "Your extras from Company Settings. Tick the ones guests can book online and set their price."
+        "helper": "Your extras from Company Settings. Tick the ones guests can book online and set their price.",
+        "catalogLink": "Edit the extras list in Company Settings →"
       },
       "packages": {
         "title": "Packages",
@@ -2794,6 +2797,72 @@
     "return": "Return",
     "estimate": "Estimated price (incl. VAT)",
     "pending": "Your dates are held for 48 hours while {company} reviews your request. You will get an answer by email.",
-    "notConfirmed": "This is not a confirmed booking yet."
+    "notConfirmed": "This is not a confirmed booking yet.",
+    "bookingNumber": "Booking number",
+    "price": "Price (incl. VAT)",
+    "confirmedSubject": "Your booking is confirmed – {company}",
+    "confirmedIntro": "Good news: {company} has confirmed your booking.",
+    "confirmedOutro": "We look forward to welcoming you. Reply to this email if you have any questions.",
+    "declinedSubject": "Your booking request – {company}",
+    "declinedIntro": "Unfortunately {company} cannot accept your request for {vehicle} from {pickup} to {return}.",
+    "declinedOutro": "The dates are no longer held for you. You are welcome to send a new request for other dates."
+  },
+  "staffRequests": {
+    "back": "Back to dashboard",
+    "loading": "Loading…",
+    "title": "Booking requests",
+    "subtitle": "Requests from your booking widget. The dates are held for 48 hours; confirm to create the booking, or decline to free the dates.",
+    "readOnly": "Only admins can confirm or decline requests.",
+    "tabs": {
+      "pending": "Waiting",
+      "confirmed": "Confirmed",
+      "declined": "Declined",
+      "expired": "Expired"
+    },
+    "empty": {
+      "pending": "No requests waiting for an answer.",
+      "confirmed": "No confirmed requests yet.",
+      "declined": "No declined requests.",
+      "expired": "No expired requests."
+    },
+    "status": {
+      "pending": "Waiting",
+      "confirmed": "Confirmed",
+      "declined": "Declined",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "hoursLeft": "{n} h left",
+    "vehicle": "Vehicle",
+    "dates": "Dates",
+    "nights": "{count, plural, one {# night} other {# nights}}",
+    "package": "Package",
+    "extras": "Extras",
+    "estimate": "Guest's estimate",
+    "currentPrice": "Price today",
+    "finalPrice": "Confirmed price",
+    "noteSent": "Sent to guest",
+    "openBooking": "Open booking →",
+    "confirm": {
+      "price": "Final price ({currency})",
+      "note": "Note to the guest (optional)",
+      "button": "Confirm and create booking",
+      "done": "Confirmed – booking {number} created and the guest emailed."
+    },
+    "decline": {
+      "reason": "Reason (optional, sent to the guest)",
+      "button": "Decline",
+      "confirmPrompt": "Decline the request from {name}? The guest will be emailed.",
+      "done": "Declined – the dates are free again and the guest emailed."
+    },
+    "emailFailed": "The email to the guest could not be sent, please contact them directly.",
+    "errors": {
+      "no_permission": "Only admins can do this.",
+      "not_pending": "This request has already been answered.",
+      "expired": "This request has expired.",
+      "dates_taken": "These dates are now taken by another booking.",
+      "invalid_price": "Please enter a valid price.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

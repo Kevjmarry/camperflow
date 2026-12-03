@@ -547,7 +547,8 @@
       "addons": "Doplňky",
       "billing": "Fakturace",
       "language": "Jazyk",
-      "more": "Více"
+      "more": "Více",
+      "requests": "Žádosti"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -1828,7 +1829,8 @@
       "addButton": "Přidat doplněk",
       "empty": "Žádné doplňky nakonfigurovány.",
       "copyFromSk": "Kopírovat z původního jazyka (SK)",
-      "copyFromSkWarning": "Zkopírováno ze slovenštiny. Přeložte prosím před uložením."
+      "copyFromSkWarning": "Zkopírováno ze slovenštiny. Přeložte prosím před uložením.",
+      "pricingLink": "Ceny nastavíte na stránce Ceny →"
     },
     "guestInfo": {
       "title": "Informace pro hosty",
@@ -2775,7 +2777,8 @@
       },
       "extras": {
         "title": "Doplňky",
-        "helper": "Vaše doplňky z Nastavení společnosti. Označte ty, které si hosté mohou rezervovat online, a nastavte jejich cenu."
+        "helper": "Vaše doplňky z Nastavení společnosti. Označte ty, které si hosté mohou rezervovat online, a nastavte jejich cenu.",
+        "catalogLink": "Upravit seznam doplňků v nastavení firmy →"
       },
       "packages": {
         "title": "Balíčky",
@@ -2794,6 +2797,72 @@
     "return": "Vrácení",
     "estimate": "Odhadovaná cena (vč. DPH)",
     "pending": "Vaše termíny jsou drženy 48 hodin, než {company} posoudí vaši žádost. Odpověď dostanete e-mailem.",
-    "notConfirmed": "Toto ještě není potvrzená rezervace."
+    "notConfirmed": "Toto ještě není potvrzená rezervace.",
+    "bookingNumber": "Číslo rezervace",
+    "price": "Cena (vč. DPH)",
+    "confirmedSubject": "Vaše rezervace je potvrzena – {company}",
+    "confirmedIntro": "Dobrá zpráva: {company} potvrdila vaši rezervaci.",
+    "confirmedOutro": "Těšíme se na vás. Pokud máte dotazy, odpovězte na tento e-mail.",
+    "declinedSubject": "Vaše žádost o rezervaci – {company}",
+    "declinedIntro": "Bohužel {company} nemůže přijmout vaši žádost o {vehicle} od {pickup} do {return}.",
+    "declinedOutro": "Termín už pro vás není držen. Klidně pošlete novou žádost na jiný termín."
+  },
+  "staffRequests": {
+    "back": "Zpět na přehled",
+    "loading": "Načítání…",
+    "title": "Žádosti o rezervaci",
+    "subtitle": "Žádosti z vašeho rezervačního widgetu. Termíny jsou drženy 48 hodin; potvrďte a vytvoří se rezervace, nebo zamítněte a termíny se uvolní.",
+    "readOnly": "Žádosti mohou potvrdit nebo zamítnout pouze admini.",
+    "tabs": {
+      "pending": "Čekající",
+      "confirmed": "Potvrzené",
+      "declined": "Zamítnuté",
+      "expired": "Vypršelé"
+    },
+    "empty": {
+      "pending": "Žádné žádosti nečekají na odpověď.",
+      "confirmed": "Zatím žádné potvrzené žádosti.",
+      "declined": "Žádné zamítnuté žádosti.",
+      "expired": "Žádné vypršelé žádosti."
+    },
+    "status": {
+      "pending": "Čeká",
+      "confirmed": "Potvrzena",
+      "declined": "Zamítnuta",
+      "expired": "Vypršela",
+      "cancelled": "Zrušena"
+    },
+    "hoursLeft": "zbývá {n} h",
+    "vehicle": "Vozidlo",
+    "dates": "Termín",
+    "nights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
+    "package": "Balíček",
+    "extras": "Doplňky",
+    "estimate": "Odhad hosta",
+    "currentPrice": "Cena dnes",
+    "finalPrice": "Potvrzená cena",
+    "noteSent": "Odesláno hostovi",
+    "openBooking": "Otevřít rezervaci →",
+    "confirm": {
+      "price": "Konečná cena ({currency})",
+      "note": "Zpráva pro hosta (nepovinné)",
+      "button": "Potvrdit a vytvořit rezervaci",
+      "done": "Potvrzeno – rezervace {number} vytvořena a host informován."
+    },
+    "decline": {
+      "reason": "Důvod (nepovinné, pošle se hostovi)",
+      "button": "Zamítnout",
+      "confirmPrompt": "Zamítnout žádost od {name}? Host dostane e-mail.",
+      "done": "Zamítnuto – termíny jsou opět volné a host informován."
+    },
+    "emailFailed": "E-mail hostovi se nepodařilo odeslat, kontaktujte ho prosím přímo.",
+    "errors": {
+      "no_permission": "Toto mohou udělat pouze admini.",
+      "not_pending": "Na tuto žádost už bylo odpovězeno.",
+      "expired": "Tato žádost vypršela.",
+      "dates_taken": "Tento termín je už obsazen jinou rezervací.",
+      "invalid_price": "Zadejte platnou cenu.",
+      "generic": "Něco se pokazilo. Zkuste to znovu."
+    }
   }
 }
