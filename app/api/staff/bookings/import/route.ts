@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ImportPreviewRow, NormalizedImportBooking } from '@/lib/bookings/import/types';
 import { provisionBookingChecklists } from '@/lib/checklists/provisionBookingChecklists';
+import { HANDOVER_STAGE_TYPES } from '@/lib/checklists/handoverStage';
 
 // ── internal helpers ──────────────────────────────────────────────────────────
 
@@ -457,7 +458,7 @@ async function postImportNormalize(allIds: string[], nowIso: string): Promise<vo
       .from('checklist_instances')
       .select('id')
       .in('booking_id', activeIds)
-      .eq('checklist_type', 'handover')
+      .in('checklist_type', [...HANDOVER_STAGE_TYPES])
       .eq('status', 'pending');
     if (handoverInstances?.length) {
       await svc

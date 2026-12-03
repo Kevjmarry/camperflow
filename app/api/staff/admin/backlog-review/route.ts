@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
+import { HANDOVER_STAGE_TYPES } from '@/lib/checklists/handoverStage';
 
 // ─── Shared auth + company scope helper ──────────────────────────────────────
 
@@ -208,7 +209,7 @@ export async function POST(request: NextRequest) {
     }
 
     // ── 4. Force-complete checklist instances in safe order ───────────────────
-    // handover FIRST — trg_prevent_return_before_handover blocks return completion
+    // handover stage ('handover' / 'pickup') FIRST — trg_prevent_return_before_handover blocks return completion
     // if any handover instance for the same booking is still not completed.
     const instanceUpdate = {
       status: 'completed',
@@ -216,7 +217,7 @@ export async function POST(request: NextRequest) {
       completed_by: user.id,
     };
 
-    const typeOrder = ['handover', 'return', 'cleaning', 'mechanical'] as const;
+    const typeOrder = [...HANDOVER_STAGE_TYPES, 'return', 'cleaning', 'mechanical'] as const;
     let instancesClosed = 0;
 
     for (const checklistType of typeOrder) {

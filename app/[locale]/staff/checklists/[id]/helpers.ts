@@ -4,6 +4,7 @@
  */
 
 import type { ChecklistItemType, SyncError, IssueSeverity, DbIssueSeverity } from './types';
+import { isHandoverOrReturn } from '@/lib/checklists/handoverStage';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -13,7 +14,7 @@ export type InstanceStatusSnapshot = {
   started_by: string | null;
   completed_at: string | null;
   completed_by: string | null;
-  /** When present, guards pickup ('handover') and return checklists from item-sync auto-completion. */
+  /** When present, guards handover-stage and return checklists from item-sync auto-completion. */
   checklist_type?: string | null;
 };
 
@@ -41,12 +42,12 @@ export function uiToDbSeverity(ui: IssueSeverity): DbIssueSeverity {
  * Computes the next instance status from checked-item counts.
  * Works for all checklist types: cleaning, mechanical, pickup, handover, return, etc.
  *
- * Return checklists are a special case: they contain phantom item rows for
- * vehicle_data, return_close_out, and deposit_status sections whose .checked
- * field is never written by the UI (those sections are backed by
- * checklist_instances columns and bookings.staff_metadata instead).
- * Only checklist_actions items count toward return progress, and completion
- * is always triggered by the explicit button — never by item-toggle auto-complete.
+ * Handover-stage ('handover' / 'pickup') and return checklists are a special case:
+ * they contain phantom item rows (vehicle_data, office, return_close_out,
+ * deposit_status…) whose .checked field is never written by the UI (those
+ * sections are backed by checklist_instances columns and bookings.staff_metadata).
+ * Only checklist_actions items count toward their progress, and completion is
+ * always triggered by the explicit button — never by item-toggle auto-complete.
  */
 export function computeInstanceUpdate(
   items: ChecklistItemType[],
@@ -54,11 +55,10 @@ export function computeInstanceUpdate(
   userId: string,
   now: string
 ): InstanceUpdate {
-  const isReturn = snapshot.checklist_type === 'return';
+  const buttonCompleted = isHandoverOrReturn(snapshot.checklist_type);
 
-  // For return checklists only count the audit (checklist_actions) items.
-  // Phantom items (vehicle_data / return_close_out / deposit_status) are excluded.
-  const countableItems = isReturn
+  // Only count the audit (checklist_actions) items; phantom section rows are excluded.
+  const countableItems = buttonCompleted
     ? items.filter((it) => it.template.ui_section === 'checklist_actions')
     : items;
 
@@ -67,9 +67,9 @@ export function computeInstanceUpdate(
   const noneChecked = checkedCount === 0;
   const isPending = snapshot.status === 'pending' || snapshot.status === 'not_started';
 
-  // Return checklists are completed only via the explicit button (handleReturnCompleteButton)
-  // which runs its own close-out + extras validation. Never auto-complete here.
-  const allChecked = !isReturn && checkedCount === totalCount;
+  // Handover-stage and return checklists are completed only via their explicit buttons,
+  // which run their own validation. Never auto-complete here.
+  const allChecked = !buttonCompleted && checkedCount === totalCount;
 
   if (allChecked && totalCount > 0) {
     return {

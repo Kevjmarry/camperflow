@@ -37,6 +37,7 @@ import { useHandoverCompletion } from './useHandoverCompletion';
 import { useReturnCompletion } from './useReturnCompletion';
 import { isLockError, parseSyncError, getPickupAuditDisplayLabel, getReturnAuditDisplayLabel } from './helpers';
 import { saveChecklistSnapshot, loadChecklistSnapshot } from '@/lib/offline/checklist-cache';
+import { isHandoverStage, isHandoverOrReturn } from '@/lib/checklists/handoverStage';
 
 import type {
   ActivityLogEntry,
@@ -124,7 +125,7 @@ export default function ChecklistDetailClient({
       const rvd = (instance.bookings as any)?.staff_metadata?.return_vehicle_data;
       return { km: rvd?.km ?? '', fuel: rvd?.fuel ?? '', adblue: rvd?.adblue ?? '' };
     }
-    if (instance.checklist_type === 'handover' || instance.checklist_type === 'pickup') {
+    if (isHandoverStage(instance.checklist_type)) {
       const hvd = (instance.bookings as any)?.staff_metadata?.handover_vehicle_data;
       return { km: hvd?.km ?? '', fuel: hvd?.fuel ?? '', adblue: hvd?.adblue ?? '' };
     }
@@ -137,7 +138,7 @@ export default function ChecklistDetailClient({
     return Object.fromEntries(returnedIds.map((id) => [id, true]));
   });
   const [pickupExtrasChecked, setPickupExtrasChecked] = useState<Record<string, boolean>>(() => {
-    if (instance.checklist_type !== 'pickup' && instance.checklist_type !== 'handover') return {};
+    if (!isHandoverStage(instance.checklist_type)) return {};
     const bk = instance.bookings as (typeof instance.bookings & { staff_metadata?: { handed_over_extras?: string[] } }) | null;
     const handedOverIds: string[] = bk?.staff_metadata?.handed_over_extras ?? [];
     return Object.fromEntries(handedOverIds.map((id) => [id, true]));
@@ -199,8 +200,8 @@ export default function ChecklistDetailClient({
   // Used as the merge base when writing return_vehicle_data or extras_returned so
   // neither writer clobbers the other's changes.
   const staffMetaRef = useRef<Record<string, unknown>>(
-    (instance.checklist_type === 'return' || instance.checklist_type === 'handover' || instance.checklist_type === 'pickup')
-      ? ((instance.bookings as any)?.staff_metadata ?? {})
+    isHandoverOrReturn(instance.checklist_type)
+      ?((instance.bookings as any)?.staff_metadata ?? {})
       : {}
   );
 
@@ -493,7 +494,7 @@ export default function ChecklistDetailClient({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusItemId, localItems]);
   useEffect(() => {
-    if (instance.checklist_type !== 'return' && instance.checklist_type !== 'handover' && instance.checklist_type !== 'pickup') return;
+    if (!isHandoverOrReturn(instance.checklist_type)) return;
     // Server meta, overlaid with keys whose local edits the server hasn't confirmed yet.
     // A dirty key is released (when no write is queued) once the server value matches, or
     // once our confirmed save is older than CONFIRMED_DIRTY_RELEASE_MS.
@@ -523,7 +524,7 @@ export default function ChecklistDetailClient({
       return { kind: 'stored', path: p, url: data.publicUrl, rotation };
     };
 
-    if (instance.checklist_type === 'pickup') {
+    if (isHandoverStage(instance.checklist_type)) {
       const handedOverIds: string[] = meta?.handed_over_extras ?? [];
       setPickupExtrasChecked(Object.fromEntries(handedOverIds.map((id: string) => [id, true])));
       const hvd = meta?.handover_vehicle_data;
@@ -550,25 +551,12 @@ export default function ChecklistDetailClient({
         id: [],
       });
     }
-
-    if (instance.checklist_type === 'handover') {
-      const handedOverIds: string[] = meta?.handed_over_extras ?? [];
-      setPickupExtrasChecked(Object.fromEntries(handedOverIds.map((id: string) => [id, true])));
-      const hvd = meta?.handover_vehicle_data;
-      setVehicleData({ km: hvd?.km ?? '', fuel: hvd?.fuel ?? '', adblue: hvd?.adblue ?? '' });
-      const hep = meta?.handover_evidence_photos as { general?: EvidenceEntry[]; damage?: EvidenceEntry[]; id?: EvidenceEntry[] } | undefined;
-      setEvidencePhotos({
-        general: (hep?.general ?? []).map(pathToStored),
-        damage: (hep?.damage ?? []).map(pathToStored),
-        id: (hep?.id ?? []).map(pathToStored),
-      });
-    }
   }, [instance]);
 
   // ── Derived flags ────────────────────────────────────────────────────────────
   const isChecklistLocked =
     !!instance.booking_id &&
-    (instance.checklist_type === 'handover' || instance.checklist_type === 'return') &&
+    isHandoverOrReturn(instance.checklist_type) &&
     instance.bookings?.status === 'completed';
   const isReadOnly = isChecklistLocked || localInstance.status === 'completed' || isOffline;
 
@@ -577,8 +565,7 @@ export default function ChecklistDetailClient({
   // everything else, since we can't safely queue an audited addition without connectivity.
   const canAddSupplementaryEvidence = localInstance.status === 'completed' && !isChecklistLocked && !isOffline;
 
-  const isPickupOrHandover =
-    instance.checklist_type === 'pickup' || instance.checklist_type === 'handover';
+  const isPickupOrHandover = isHandoverStage(instance.checklist_type);
 
   // ── Navigation ───────────────────────────────────────────────────────────────
 
@@ -806,11 +793,12 @@ export default function ChecklistDetailClient({
   });
 
   // ── Page-load safety: sync instance status if items are already all-checked but status isn't completed (or vice versa) ──
-  // Handover checklists are completed via an explicit button, not by all items being checked.
-  // vehicle_data and office items always have checked=false, so allChecked is permanently false
-  // for a completed handover — running this sync would downgrade status back to in_progress.
+  // Handover-stage checklists ('handover' / 'pickup') are completed via an explicit button, not
+  // by all items being checked. vehicle_data and office items always have checked=false, so
+  // allChecked is permanently false for a completed handover — running this sync would
+  // downgrade status back to in_progress.
   useEffect(() => {
-    if (instance.checklist_type === 'handover') return;
+    if (isHandoverStage(instance.checklist_type)) return;
     if (isReadOnly) return;
     if (initialItems.length === 0) return;
     const allChecked = initialItems.every((it) => it.checked);
@@ -1088,7 +1076,7 @@ export default function ChecklistDetailClient({
 
   // ── Handover: save vehicle data into bookings.staff_metadata.handover_vehicle_data ──
   const saveHandoverVehicleField = async (field: 'km' | 'fuel' | 'adblue', value: string) => {
-    if (instance.checklist_type !== 'handover' && instance.checklist_type !== 'pickup') return;
+    if (!isHandoverStage(instance.checklist_type)) return;
     if (!instance.booking_id) return;
     const currentHvd = (staffMetaRef.current as any)?.handover_vehicle_data ?? {};
     const newHvd = { ...currentHvd, [field]: value || null };
@@ -1234,7 +1222,7 @@ export default function ChecklistDetailClient({
             : p
         ),
       }));
-      if (instance.checklist_type === 'handover') {
+      if (isHandoverStage(instance.checklist_type)) {
         const norm = normalizeHep((staffMetaRef.current as any)?.handover_evidence_photos);
         const newRep = { ...norm, [group]: [...norm[group as keyof typeof norm], { path: result.path, rotation: 0 }] };
         await saveHandoverEvidencePhotos(newRep);
@@ -1303,52 +1291,8 @@ export default function ChecklistDetailClient({
         : it
     );
 
-    // Auto-complete only for pickup type — handover uses the explicit button
-    const wouldComplete = instance.checklist_type === 'pickup' && nextItems.every((it) => it.checked);
-    if (wouldComplete) {
-      // The tick is shown optimistically but not written until a modal path proceeds;
-      // any cancel on the way (unsaved / missing data / safety) undoes it.
-      pendingToggleRevertRef.current = () => revertChecked([itemId], prevItems);
-      const proceedToggle = async () => {
-        const urgentItems = prevItems.filter((it) => it.issue_blocking === true);
-        if (urgentItems.length > 0) {
-          pendingToggleRevertRef.current = null;
-          const urgentIds = urgentItems.map((it) => it.id);
-          const nextWithUrgentsUnchecked = nextItems.map((it) =>
-            urgentIds.includes(it.id) ? { ...it, checked: false, checked_at: null, checked_by: null } : it
-          );
-          setLocalItems(nextWithUrgentsUnchecked);
-          await Promise.all([
-            supabase.from('checklist_instance_items')
-              .update({ checked: true, checked_at: now, checked_by: user.id }).eq('id', itemId),
-            supabase.from('checklist_instance_items')
-              .update({ checked: false, checked_at: null, checked_by: null }).in('id', urgentIds),
-          ]);
-          setHandoverSafetyModal({ flaggedItems: urgentItems, triggerCheckedIds: [], triggerCheckedAt: '', triggerCheckedBy: '' });
-          return;
-        }
-        const flagged = prevItems.filter((it) => !!it.issue_flag);
-        if (flagged.length > 0) {
-          showHandoverSafetyModal(flagged, async () => {
-            await doToggleWrites(itemId, newChecked, now, user.id, nextItems, prevItems, prevInstance, currentChecked);
-          }, [itemId], now, user.id);
-          return;
-        }
-        await doToggleWrites(itemId, newChecked, now, user.id, nextItems, prevItems, prevInstance, currentChecked);
-      };
-
-      // Flush autosaves first — once pickup completes, the 080 lock rejects them.
-      await withSavesFlushed(async () => {
-        const missing = getMissingPickupData();
-        if (missing.length > 0) {
-          setPickupDataWarningModal({ missing, onConfirm: proceedToggle });
-          return;
-        }
-        await proceedToggle();
-      });
-      return;
-    }
-
+    // No auto-complete from ticking: handover-stage ('handover' / 'pickup') and return
+    // checklists complete only via their explicit buttons (computeInstanceUpdate enforces it).
     await doToggleWrites(itemId, newChecked, now, user.id, nextItems, prevItems, prevInstance, currentChecked);
   };
 
@@ -1402,11 +1346,6 @@ export default function ChecklistDetailClient({
           .eq('id', itemId);
         return;
       }
-      if (instance.checklist_type === 'pickup' && latestItems.every((it) => it.checked) && instance.booking_id) {
-        const handedOverIds = Object.entries(pickupExtrasCheckedRef.current).filter(([, v]) => v).map(([k]) => k);
-        await patchStaffMeta('handed_over_extras', handedOverIds);
-      }
-      if (instance.checklist_type === 'pickup' && latestItems.every((it) => it.checked)) await logUnsavedCompletionIfNeeded();
       router.refresh();
     } catch {
       // Roll back only what this action changed — initialItems may be older than other local edits.
@@ -1437,54 +1376,7 @@ export default function ChecklistDetailClient({
       uncheckedIds.includes(it.id) ? { ...it, checked: true, checked_at: now, checked_by: user.id } : it
     );
 
-    // Auto-complete only for pickup type — handover uses the explicit button
-    const wouldComplete = instance.checklist_type === 'pickup' && nextItems.every((it) => it.checked);
-    if (wouldComplete) {
-      const proceedCompleteSection = async () => {
-        const urgentItems = localItems.filter((it) => it.issue_blocking === true);
-        if (urgentItems.length > 0) {
-          const urgentIds = urgentItems.map((it) => it.id);
-          const toCheckIds = uncheckedIds.filter((id) => !urgentIds.includes(id));
-          const nextWithUrgentsUnchecked = nextItems.map((it) =>
-            urgentIds.includes(it.id) ? { ...it, checked: false, checked_at: null, checked_by: null } : it
-          );
-          setLocalItems(nextWithUrgentsUnchecked);
-          const writes: PromiseLike<unknown>[] = [
-            supabase.from('checklist_instance_items')
-              .update({ checked: false, checked_at: null, checked_by: null }).in('id', urgentIds),
-          ];
-          if (toCheckIds.length > 0) {
-            writes.push(
-              supabase.from('checklist_instance_items')
-                .update({ checked: true, checked_at: now, checked_by: user.id }).in('id', toCheckIds)
-            );
-          }
-          await Promise.all(writes);
-          setHandoverSafetyModal({ flaggedItems: urgentItems, triggerCheckedIds: [], triggerCheckedAt: '', triggerCheckedBy: '' });
-          return;
-        }
-        const flagged = localItems.filter((it) => !!it.issue_flag);
-        if (flagged.length > 0) {
-          showHandoverSafetyModal(flagged, async () => {
-            await doCompleteSectionWrites(user.id, now, uncheckedIds, nextItems, prevItems, prevInstance);
-          }, uncheckedIds, now, user.id);
-          return;
-        }
-        await doCompleteSectionWrites(user.id, now, uncheckedIds, nextItems, prevItems, prevInstance);
-      };
-
-      // Flush autosaves first — once pickup completes, the 080 lock rejects them.
-      await withSavesFlushed(async () => {
-        const missing = getMissingPickupData();
-        if (missing.length > 0) {
-          setPickupDataWarningModal({ missing, onConfirm: proceedCompleteSection });
-          return;
-        }
-        await proceedCompleteSection();
-      });
-      return;
-    }
-
+    // No auto-complete here either — see handleToggle.
     await doCompleteSectionWrites(user.id, now, uncheckedIds, nextItems, prevItems, prevInstance);
   };
 
@@ -1535,11 +1427,6 @@ export default function ChecklistDetailClient({
         );
         return;
       }
-      if (instance.checklist_type === 'pickup' && latestItems.every((it) => it.checked) && instance.booking_id) {
-        const handedOverIds = Object.entries(pickupExtrasCheckedRef.current).filter(([, v]) => v).map(([k]) => k);
-        await patchStaffMeta('handed_over_extras', handedOverIds);
-      }
-      if (instance.checklist_type === 'pickup' && latestItems.every((it) => it.checked)) await logUnsavedCompletionIfNeeded();
       router.refresh();
     } catch {
       revertChecked(uncheckedIds, prevItems);
@@ -1813,7 +1700,7 @@ export default function ChecklistDetailClient({
         onDismissSyncError={() => setSyncError(null)}
         isCompleted={localInstance.status === 'completed'}
         canReopen={
-          ((instance.checklist_type === 'handover' && instance.bookings?.status === 'confirmed') ||
+          ((isHandoverStage(instance.checklist_type) && instance.bookings?.status === 'confirmed') ||
             (instance.checklist_type === 'return' && instance.bookings?.status === 'on_rent')) &&
           !isChecklistLocked
         }
@@ -2045,7 +1932,7 @@ export default function ChecklistDetailClient({
           </PhaseCard>
 
           {/* Handover complete button — handover and pickup types */}
-          {(instance.checklist_type === 'handover' || instance.checklist_type === 'pickup') &&
+          {isHandoverStage(instance.checklist_type) &&
             !isReadOnly && (
               <HandoverFooter
                 completing={handoverCompleting || handoverValidating}
@@ -2347,7 +2234,7 @@ export default function ChecklistDetailClient({
       )}
 
       {/* Reopen/revert history — handover and return only (the only types with a reopen UI) */}
-      {(instance.checklist_type === 'handover' || instance.checklist_type === 'return') && (
+      {isHandoverOrReturn(instance.checklist_type) && (
         <ReopenHistorySection
           reopenHistory={reopenHistory}
           expandedHistoryIds={expandedHistoryIds}

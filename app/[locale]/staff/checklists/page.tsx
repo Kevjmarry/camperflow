@@ -10,6 +10,7 @@ import PageContainer from '@/components/PageContainer';
 import type { ChecklistScope, ChecklistStatus, ChecklistItem, IssueItem, ChecklistLabels } from '@/components/checklists/checklistListTypes';
 import { BookingGroupSection, OpenIssuesSection } from '@/components/checklists/ChecklistListComponents';
 import BackLink from '@/components/staff/BackLink';
+import { isHandoverStage } from '@/lib/checklists/handoverStage';
 
 // ─── URL param helpers ────────────────────────────────────────────────────────
 
@@ -171,10 +172,9 @@ export default function ChecklistsPage() {
           //   pickup / handover → pickup_at ASC
           //   all others (return, cleaning, mechanical, guest_prereturn) → return_at ASC
           // Fall back to the other date, then created_at when both are absent.
-          const PICKUP_TYPES = new Set(['pickup', 'handover']);
           formatted.sort((a, b) => {
-            const pickA = PICKUP_TYPES.has(a.type);
-            const pickB = PICKUP_TYPES.has(b.type);
+            const pickA = isHandoverStage(a.type);
+            const pickB = isHandoverStage(b.type);
             const dateA = pickA
               ? (a.pickup_at ?? a.return_at ?? a.created_at)
               : (a.return_at ?? a.pickup_at ?? a.created_at);

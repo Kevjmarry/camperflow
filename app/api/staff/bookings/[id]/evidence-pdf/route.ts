@@ -2,6 +2,7 @@ import fontkit from '@pdf-lib/fontkit';
 import { readFile } from 'fs/promises';
 import path from 'path';
 import { createClient } from '@/lib/supabase/server';
+import { HANDOVER_STAGE_TYPES, isHandoverStage } from '@/lib/checklists/handoverStage';
 import { NextRequest, NextResponse } from 'next/server';
 import { PDFDocument, PDFFont, rgb, degrees } from 'pdf-lib';
 
@@ -494,12 +495,12 @@ export async function GET(
       return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
     }
 
-    // Fetch checklist instances for this booking (handover + return)
+    // Fetch checklist instances for this booking (handover stage + return)
     const { data: checklistInstances } = await supabase
       .from('checklist_instances')
       .select('checklist_type, completed_at, completed_by, started_at, started_by')
       .eq('booking_id', bookingId)
-      .in('checklist_type', ['handover', 'return']);
+      .in('checklist_type', [...HANDOVER_STAGE_TYPES, 'return']);
 
     // Resolve unique completed_by UIDs and look up staff emails
     const completedByUids = [
@@ -520,7 +521,7 @@ export async function GET(
       }
     }
 
-    const handoverInstance = checklistInstances?.find((i) => i.checklist_type === 'handover');
+    const handoverInstance = checklistInstances?.find((i) => isHandoverStage(i.checklist_type));
     const returnInstance   = checklistInstances?.find((i) => i.checklist_type === 'return');
 
     const staffMeta       = (booking.staff_metadata ?? {}) as Record<string, unknown>;

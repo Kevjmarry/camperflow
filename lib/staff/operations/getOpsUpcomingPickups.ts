@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { getDemoToday } from '@/lib/helpers/demoDate'
+import { isHandoverStage } from '@/lib/checklists/handoverStage'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 function isUUID(v: unknown): v is string { return typeof v === 'string' && UUID_RE.test(v) }
@@ -177,15 +178,10 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
   )
   const bookingsWithUrgentIssue = bookingsWithBlockingIssue
 
-  // 'handover' = vehicle transfer to guest (staff action at guest pickup); 'pickup' = vehicle preparation before guest arrival.
+  // Handover stage = vehicle transfer to the guest; stored as 'handover' or 'pickup' (same stage).
   const handoverDoneSet = new Set(
     (instances ?? [])
-      .filter((ci) => ci.checklist_type === 'handover' && ci.status === 'completed')
-      .map((ci) => ci.booking_id)
-  )
-  const prepDoneSet = new Set(
-    (instances ?? [])
-      .filter((ci) => ci.checklist_type === 'pickup' && ci.status === 'completed')
+      .filter((ci) => isHandoverStage(ci.checklist_type) && ci.status === 'completed')
       .map((ci) => ci.booking_id)
   )
 
@@ -291,6 +287,7 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
   const now = new Date(today)
 
   return (data ?? []).map((b) => {
+    const vehicleStatus = b.vehicle_id ? (vehicleStatusMap.get(b.vehicle_id) ?? null) : null
     const pickupDate = new Date(b.pickup_at)
     pickupDate.setHours(0, 0, 0, 0)
     const daysUntil = Math.round(
@@ -326,11 +323,13 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
       hasExpiredCompliance: b.vehicle_id ? vehiclesWithExpiredCompliance.has(b.vehicle_id) : false,
       hasOpenVehicleIssue: b.vehicle_id ? vehiclesWithOpenIssues.has(b.vehicle_id) : false,
       openVehicleIssueIsChecklistFlag: b.vehicle_id ? vehiclesWithChecklistFlaggedIssue.has(b.vehicle_id) : false,
-      vehicleStatus: b.vehicle_id ? (vehicleStatusMap.get(b.vehicle_id) ?? null) : null,
+      vehicleStatus,
       vehicleId: b.vehicle_id ?? null,
       openVehicleIssueChecklistInstanceId: b.vehicle_id ? (vehicleIssueChecklistMap.get(b.vehicle_id) ?? null) : null,
       handoverDone: handoverDoneSet.has(b.id),
-      prepDone: prepDoneSet.has(b.id),
+      // "Ready for pickup": the vehicle itself is ready (vehicles.status, maintained by
+      // recompute_vehicle_readiness), not a checklist type.
+      prepDone: vehicleStatus === 'ready',
       expiredComplianceName: b.vehicle_id ? (vehicleFirstExpiredComplianceName.get(b.vehicle_id) ?? null) : null,
       openVehicleIssueTitle: b.vehicle_id ? (vehicleFirstIssueTitleMap.get(b.vehicle_id) ?? null) : null,
       ...extras,

@@ -53,10 +53,10 @@ export default defineConfig({
       use: { trace: 'off', screenshot: 'off' },
     },
 
-    // PR #1 checklist save reliability on mobile: Android/Chromium and iPhone/WebKit.
+    // Checklist flows on mobile (save reliability, handover stage): Android/Chromium and iPhone/WebKit.
     {
       name: 'checklist-mobile-chromium',
-      testMatch: '**/flows/checklist-save-reliability.spec.ts',
+      testMatch: ['**/flows/checklist-save-reliability.spec.ts', '**/flows/handover-stage.spec.ts'],
       dependencies: ['staff-setup'],
       timeout: 120_000,
       use: {
@@ -70,7 +70,7 @@ export default defineConfig({
     },
     {
       name: 'checklist-mobile-webkit',
-      testMatch: '**/flows/checklist-save-reliability.spec.ts',
+      testMatch: ['**/flows/checklist-save-reliability.spec.ts', '**/flows/handover-stage.spec.ts'],
       dependencies: ['staff-setup'],
       timeout: 120_000,
       use: {

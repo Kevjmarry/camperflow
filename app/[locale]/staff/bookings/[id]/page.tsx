@@ -14,6 +14,7 @@ import { BookingChecklistsSection, ChecklistInstance } from "@/components/bookin
 import { BookingSummaryCard } from "@/components/bookings/BookingSummaryCard";
 import type { BookingFormData } from "@/components/bookings/BookingEditForm";
 import { locales, type Locale } from "@/i18n";
+import { isHandoverStage } from "@/lib/checklists/handoverStage";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -1135,7 +1136,7 @@ export default function BookingDetailPage() {
   // ── Checklist gating ──────────────────────────────────────────────────────
 
   const handoverCompleted = checklistInstances.some(
-    (i) => (i.checklist_type === 'handover' || i.checklist_type === 'pickup') && i.status === 'completed'
+    (i) => isHandoverStage(i.checklist_type) && i.status === 'completed'
   );
 
   // ── Early returns ─────────────────────────────────────────────────────────
