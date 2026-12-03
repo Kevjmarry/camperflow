@@ -126,7 +126,12 @@ export async function prepareReturnForCompletion(client: SupabaseClient, tb: Tes
  * evidence photo recorded. The photo path is a placeholder (completion only checks
  * that a photo is recorded); no file is uploaded.
  */
-export async function prepareHandoverForCompletion(client: SupabaseClient, tb: TestBooking) {
+export async function prepareHandoverForCompletion(
+  client: SupabaseClient,
+  tb: TestBooking,
+  /** Leave the inspection (audit) rows unticked, e.g. for express handover tests. */
+  opts: { skipAudit?: boolean } = {},
+) {
   const now = new Date().toISOString();
   const { data: items, error: itemsError } = await client
     .from('checklist_instance_items')
@@ -137,11 +142,13 @@ export async function prepareHandoverForCompletion(client: SupabaseClient, tb: T
     .filter((i) => (i.template as unknown as { ui_section: string } | null)?.ui_section === 'checklist_actions')
     .map((i) => i.id);
   if (auditIds.length === 0) throw new Error('handover checklist has no audit rows');
-  const h1 = await client
-    .from('checklist_instance_items')
-    .update({ checked: true, checked_at: now })
-    .in('id', auditIds);
-  if (h1.error) throw new Error(`prep handover items: ${h1.error.message}`);
+  if (!opts.skipAudit) {
+    const h1 = await client
+      .from('checklist_instance_items')
+      .update({ checked: true, checked_at: now })
+      .in('id', auditIds);
+    if (h1.error) throw new Error(`prep handover items: ${h1.error.message}`);
+  }
 
   const h2 = await client
     .from('checklist_instances')
