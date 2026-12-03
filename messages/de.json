@@ -3,11 +3,14 @@
     "appName": "CamperFlow",
     "guest": {
       "title": "Gastzugang",
-      "description": "Geben Sie Ihren Buchungscode ein, um Ihre Camper-Details anzuzeigen",
+      "description": "Geben Sie Buchungscode und E-Mail ein, um Ihre Camper-Details anzuzeigen",
       "bookingCodeLabel": "Buchungscode",
-      "bookingCodePlaceholder": "z. B. CF-2024-1234",
-      "bookingCodeHelp": "Sie finden diesen in Ihrer Bestätigungs-E-Mail",
-      "continue": "Weiter"
+      "bookingCodePlaceholder": "z. B. BK-20260531-ABCD",
+      "bookingCodeHelp": "Oder öffnen Sie den Link / QR-Code aus Ihrer Buchungs-E-Mail",
+      "continue": "Weiter",
+      "emailLabel": "E-Mail-Adresse der Buchung",
+      "emailPlaceholder": "z. B. name@example.com",
+      "notFound": "Wir haben keine Buchung mit diesen Angaben gefunden. Prüfen Sie Buchungscode und E-Mail oder nutzen Sie den Link aus Ihrer Buchungs-E-Mail."
     },
     "divider": {
       "or": "oder"

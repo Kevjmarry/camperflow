@@ -3,11 +3,14 @@
     "appName": "CamperFlow",
     "guest": {
       "title": "Přístup pro hosty",
-      "description": "Zadejte kód rezervace pro zobrazení detailů vašeho karavanu",
+      "description": "Zadejte kód rezervace a e-mail pro zobrazení detailů vašeho karavanu",
       "bookingCodeLabel": "Kód rezervace",
-      "bookingCodePlaceholder": "e.g. CF-2024-1234",
-      "bookingCodeHelp": "Najdete ho v potvrzovacím e-mailu",
-      "continue": "Pokračovat"
+      "bookingCodePlaceholder": "e.g. BK-20260531-ABCD",
+      "bookingCodeHelp": "Nebo otevřete odkaz / QR kód z e-mailu s rezervací",
+      "continue": "Pokračovat",
+      "emailLabel": "E-mail použitý při rezervaci",
+      "emailPlaceholder": "např. jmeno@example.com",
+      "notFound": "Rezervaci s těmito údaji jsme nenašli. Zkontrolujte kód rezervace a e-mail, nebo použijte odkaz z e-mailu s rezervací."
     },
     "divider": {
       "or": "nebo"
