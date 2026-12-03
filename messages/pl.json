@@ -2763,5 +2763,16 @@
         "add": "Dodaj pakiet"
       }
     }
+  },
+  "bookingRequestEmail": {
+    "subject": "Twoja prośba o rezerwację – {company}",
+    "greeting": "Dzień dobry {name},",
+    "intro": "Dziękujemy za prośbę o rezerwację w {company}. Otrzymaliśmy ją.",
+    "vehicle": "Pojazd",
+    "pickup": "Odbiór",
+    "return": "Zwrot",
+    "estimate": "Szacunkowa cena (z VAT)",
+    "pending": "Twoje terminy są zarezerwowane przez 48 godzin, gdy {company} rozpatruje prośbę. Odpowiedź otrzymasz e-mailem.",
+    "notConfirmed": "To nie jest jeszcze potwierdzona rezerwacja."
   }
 }

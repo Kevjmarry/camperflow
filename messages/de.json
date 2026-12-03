@@ -2763,5 +2763,16 @@
         "add": "Paket hinzufügen"
       }
     }
+  },
+  "bookingRequestEmail": {
+    "subject": "Ihre Buchungsanfrage – {company}",
+    "greeting": "Hallo {name},",
+    "intro": "Vielen Dank für Ihre Buchungsanfrage bei {company}. Wir haben sie erhalten.",
+    "vehicle": "Fahrzeug",
+    "pickup": "Abholung",
+    "return": "Rückgabe",
+    "estimate": "Geschätzter Preis (inkl. MwSt.)",
+    "pending": "Ihre Daten werden 48 Stunden lang reserviert, während {company} Ihre Anfrage prüft. Sie erhalten eine Antwort per E-Mail.",
+    "notConfirmed": "Dies ist noch keine bestätigte Buchung."
   }
 }
