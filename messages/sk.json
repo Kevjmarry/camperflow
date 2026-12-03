@@ -2798,7 +2798,8 @@
         "empty": "Zatiaľ žiadne balíky.",
         "add": "Pridať balík"
       }
-    }
+    },
+    "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže hostia tieto ceny zatiaľ nevidia. Môžete si ich nastaviť už teraz; pre aktiváciu kontaktujte CamperFlow."
   },
   "bookingRequestEmail": {
     "subject": "Vaša žiadosť o rezerváciu – {company}",
@@ -2875,6 +2876,7 @@
       "dates_taken": "Tieto dátumy sú už obsadené inou rezerváciou.",
       "invalid_price": "Zadajte platnú cenu.",
       "generic": "Niečo sa pokazilo. Skúste to znova."
-    }
+    },
+    "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže widget neprijíma žiadosti o rezerváciu. Pre aktiváciu kontaktujte CamperFlow."
   }
 }

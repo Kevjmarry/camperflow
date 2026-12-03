@@ -26,5 +26,5 @@ Standing rules for all work in this repo. They apply to every task unless Kevin 
    - anon gets only the columns guest pages need (see 085 `companies`, 091 `company_settings`).
    - Accepted (low risk): anon can read guest checklist templates of every company.
 4. **Make the repo private** (on hold). Tried 2026-12-03 and reverted: on the free plan a private repo loses the "Protect master" ruleset (auto-merge then merges without CI) and gets only 2,000 Actions minutes a month. Needs GitHub Pro ($4/month).
-5. **Finish the booking system.**
+5. ✅ **Booking system** (done 2026-12-03: PRs #24–#30, migrations 093–100; add-on split in migration 101). Request-to-book in the widget, pricing (`lib/booking/pricing.ts` is the one calculator for widget and staff), Requests inbox, iCal export. Booking features belong to the `online_booking` add-on and are enforced in the DB functions (`company_has_addon`).
 6. **Push notifications**, built together with the booking system. The first one is a missed-handover reminder.

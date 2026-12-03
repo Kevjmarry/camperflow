@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, FormEvent } from "react";
+import Link from "next/link";
 import { widgetEmbedSnippet } from "@/lib/widget/embedSnippet";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -194,6 +195,7 @@ export default function AddonsPage() {
 
   const reviewFunnelEnabled = addonStates['review_funnel'] === true;
   const availabilityWidgetEnabled = addonStates['availability_widget'] === true;
+  const onlineBookingEnabled = addonStates['online_booking'] === true;
 
   // Embed snippet shown to staff
   const embedSnippet = company?.id && typeof window !== 'undefined'
@@ -478,7 +480,7 @@ export default function AddonsPage() {
                         data-testid="booking-requests-enabled"
                         checked={bookingRequestsEnabled}
                         onChange={(e) => setBookingRequestsEnabled(e.target.checked)}
-                        disabled={!isAdmin || !availabilityWidgetEnabled}
+                        disabled={!isAdmin || !availabilityWidgetEnabled || !onlineBookingEnabled}
                       />
                       <span style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))" }}>
                         Accept booking requests
@@ -486,6 +488,7 @@ export default function AddonsPage() {
                     </label>
                     <p className="helper-text" style={{ marginTop: "var(--space-1)", marginLeft: "calc(16px + var(--space-3))" }}>
                       Guests send a booking request with extras instead of an enquiry. The dates are held for 48 hours until you confirm or decline. When off, the widget shows the enquiry form.
+                      {!onlineBookingEnabled && " Part of the Online booking add-on, which is not enabled for this company."}
                     </p>
                   </div>
 
@@ -698,6 +701,61 @@ export default function AddonsPage() {
                     </div>
                   )}
                 </form>
+              </div>
+
+              {/* ── Online booking (add-on, migration 101) ─────────────────────── */}
+              <div data-testid="addon-online-booking" data-enabled={onlineBookingEnabled ? "true" : "false"} style={{
+                border: "1px solid rgb(var(--border))",
+                borderRadius: "var(--radius)",
+                opacity: onlineBookingEnabled ? 1 : 0.6,
+              }}>
+                <div style={{
+                  padding: "var(--space-5) var(--space-6)",
+                  display: "flex",
+                  alignItems: "flex-start",
+                  justifyContent: "space-between",
+                  gap: "var(--space-4)",
+                  flexWrap: "wrap",
+                  borderBottom: "1px solid rgb(var(--border))",
+                }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                    <span style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))" }}>
+                      Online booking
+                    </span>
+                    <p style={{ fontSize: "14px", color: "rgb(var(--muted))", margin: 0, lineHeight: 1.5, maxWidth: "480px" }}>
+                      Turn the availability widget into request-to-book: prices, extras and packages in the widget, a Requests inbox to confirm or decline, and an iCal export per vehicle. Needs the Availability Widget add-on.
+                    </p>
+                  </div>
+                  <span style={{
+                    flexShrink: 0,
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    padding: "3px 10px",
+                    borderRadius: "9999px",
+                    background: onlineBookingEnabled ? "rgb(var(--success) / 0.12)" : "rgb(var(--muted) / 0.12)",
+                    color: onlineBookingEnabled ? "rgb(var(--success))" : "rgb(var(--muted))",
+                    whiteSpace: "nowrap",
+                  }}>
+                    {onlineBookingEnabled ? "Enabled" : "Disabled"}
+                  </span>
+                </div>
+                <div style={{ padding: "var(--space-6)", display: "flex", flexDirection: "column", gap: "var(--space-3)", fontSize: "14px" }}>
+                  {onlineBookingEnabled ? (
+                    <>
+                      <p style={{ margin: 0, color: "rgb(var(--text))" }}>
+                        Switch on <strong>Accept booking requests</strong> in the Availability Widget above, then set your prices.
+                      </p>
+                      <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
+                        <Link href={`/${locale}/staff/pricing`} className="btn btn-secondary">Pricing</Link>
+                        <Link href={`/${locale}/staff/requests`} className="btn btn-secondary">Requests</Link>
+                      </div>
+                    </>
+                  ) : (
+                    <p style={{ margin: 0, color: "rgb(var(--muted))", fontStyle: "italic" }}>
+                      This add-on is not enabled for this company. Contact CamperFlow to activate it.
+                    </p>
+                  )}
+                </div>
               </div>
 
             </div>

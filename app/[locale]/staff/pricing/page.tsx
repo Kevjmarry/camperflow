@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
 import ChargesSection from "./ChargesSection";
+import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 
 // Booking system PR 1: rental prices per vehicle, with seasons (migration 093).
 
@@ -37,6 +38,7 @@ export default function PricingPage() {
   const router = useRouter();
   const supabase = createClient();
   const { company, loading: themeLoading } = useTheme();
+  const onlineBooking = useCompanyAddon("online_booking");
   const t = useTranslations("staffPricing");
 
   const [isAdmin, setIsAdmin] = useState(false);
@@ -242,6 +244,9 @@ export default function PricingPage() {
             <div>
               <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
               <p style={helper}>{t("subtitle")}</p>
+              {onlineBooking === false && (
+                <p data-testid="pricing-addon-off" role="note" style={{ ...helper, color: "rgb(var(--warning))" }}>{t("addonOff")}</p>
+              )}
               {!isAdmin && <p data-testid="pricing-readonly" style={{ ...helper, fontStyle: "italic" }}>{t("readOnly")}</p>}
             </div>
 

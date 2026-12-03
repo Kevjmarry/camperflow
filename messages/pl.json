@@ -2798,7 +2798,8 @@
         "empty": "Brak pakietów.",
         "add": "Dodaj pakiet"
       }
-    }
+    },
+    "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow."
   },
   "bookingRequestEmail": {
     "subject": "Twoja prośba o rezerwację – {company}",
@@ -2875,6 +2876,7 @@
       "dates_taken": "Te terminy są już zajęte przez inną rezerwację.",
       "invalid_price": "Podaj prawidłową cenę.",
       "generic": "Coś poszło nie tak. Spróbuj ponownie."
-    }
+    },
+    "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc widżet nie przyjmuje próśb o rezerwację. Aby go aktywować, skontaktuj się z CamperFlow."
   }
 }

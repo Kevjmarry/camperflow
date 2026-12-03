@@ -2798,7 +2798,8 @@
         "empty": "Noch keine Pakete.",
         "add": "Paket hinzufügen"
       }
-    }
+    },
+    "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher sehen Gäste diese Preise noch nicht. Sie können sie schon jetzt einrichten; wenden Sie sich zur Aktivierung an CamperFlow."
   },
   "bookingRequestEmail": {
     "subject": "Ihre Buchungsanfrage – {company}",
@@ -2875,6 +2876,7 @@
       "dates_taken": "Diese Daten sind inzwischen durch eine andere Buchung belegt.",
       "invalid_price": "Bitte geben Sie einen gültigen Preis ein.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
-    }
+    },
+    "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher nimmt das Widget keine Buchungsanfragen an. Wenden Sie sich zur Aktivierung an CamperFlow."
   }
 }
