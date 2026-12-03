@@ -2763,5 +2763,16 @@
         "add": "Add package"
       }
     }
+  },
+  "bookingRequestEmail": {
+    "subject": "Your booking request – {company}",
+    "greeting": "Hi {name},",
+    "intro": "Thank you for your booking request with {company}. We have received it.",
+    "vehicle": "Vehicle",
+    "pickup": "Pickup",
+    "return": "Return",
+    "estimate": "Estimated price (incl. VAT)",
+    "pending": "Your dates are held for 48 hours while {company} reviews your request. You will get an answer by email.",
+    "notConfirmed": "This is not a confirmed booking yet."
   }
 }

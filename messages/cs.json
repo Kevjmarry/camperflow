@@ -2763,5 +2763,16 @@
         "add": "Přidat balíček"
       }
     }
+  },
+  "bookingRequestEmail": {
+    "subject": "Vaše žádost o rezervaci – {company}",
+    "greeting": "Dobrý den, {name},",
+    "intro": "Děkujeme za vaši žádost o rezervaci u {company}. Přijali jsme ji.",
+    "vehicle": "Vozidlo",
+    "pickup": "Vyzvednutí",
+    "return": "Vrácení",
+    "estimate": "Odhadovaná cena (vč. DPH)",
+    "pending": "Vaše termíny jsou drženy 48 hodin, než {company} posoudí vaši žádost. Odpověď dostanete e-mailem.",
+    "notConfirmed": "Toto ještě není potvrzená rezervace."
   }
 }
