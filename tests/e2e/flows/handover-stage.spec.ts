@@ -79,3 +79,58 @@ test('pickup: Complete button completes it and the booking goes on_rent', async 
   await expect.poll(() => instanceStatus(tb.handoverId), { timeout: 30_000 }).toBe('completed');
   await expect.poll(bookingStatus, { timeout: 30_000 }).toBe('on_rent');
 });
+
+// DB side (migration 082), on the pickup checklist completed above.
+
+test('pickup: ops_bookings shows the handover as done', async () => {
+  const { data, error } = await db
+    .from('ops_bookings')
+    .select('handover_checklist_done, operational_status')
+    .eq('id', tb.bookingId)
+    .eq('company_id', DEMO_COMPANY_ID)
+    .single();
+  expect(error).toBeNull();
+  expect(data!.handover_checklist_done).toBe(true);
+  expect(data!.operational_status).toBe('on_rent');
+});
+
+async function staffMetadata(): Promise<Record<string, any>> {
+  const { data, error } = await db
+    .from('bookings')
+    .select('staff_metadata')
+    .eq('id', tb.bookingId)
+    .eq('company_id', DEMO_COMPANY_ID)
+    .single();
+  if (error) throw error;
+  return (data.staff_metadata ?? {}) as Record<string, any>;
+}
+
+async function writeHandoverPhotos(meta: Record<string, any>, general: unknown[]) {
+  return db
+    .from('bookings')
+    .update({
+      staff_metadata: {
+        ...meta,
+        handover_evidence_photos: { ...(meta.handover_evidence_photos ?? {}), general },
+      },
+    })
+    .eq('id', tb.bookingId)
+    .eq('company_id', DEMO_COMPANY_ID);
+}
+
+test('pickup: completed handover evidence photos are append-only', async () => {
+  const meta = await staffMetadata();
+  const general = (meta.handover_evidence_photos?.general ?? []) as unknown[];
+  expect(general.length, 'placeholder photo from prepareHandoverForCompletion').toBeGreaterThan(0);
+
+  // Removing a photo is refused by enforce_evidence_photos_append_only.
+  const removed = await writeHandoverPhotos(meta, []);
+  expect(removed.error, 'removing a handover photo from a completed pickup must be refused').not.toBeNull();
+  expect(((await staffMetadata()).handover_evidence_photos?.general ?? []).length).toBe(general.length);
+
+  // Adding one is still allowed.
+  const extra = { path: `e2e/${tb.bookingNumber}/placeholder-2.jpg`, rotation: 0 };
+  const added = await writeHandoverPhotos(meta, [...general, extra]);
+  expect(added.error).toBeNull();
+  expect(((await staffMetadata()).handover_evidence_photos?.general ?? []).length).toBe(general.length + 1);
+});
