@@ -575,6 +575,7 @@ export default function BookingDetailPage() {
           .from('ops_bookings')
           .select('operational_status')
           .eq('id', data.id)
+          .eq('company_id', data.company_id)
           .maybeSingle();
         setOperationalStatus((opsRow as any)?.operational_status ?? null);
       }
