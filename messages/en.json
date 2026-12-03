@@ -542,6 +542,7 @@
       "guestContent": "Guest Content",
       "team": "Staff Team",
       "customers": "Customers",
+      "pricing": "Pricing",
       "company": "Company Settings",
       "addons": "Add-ons",
       "billing": "Billing",
@@ -2651,6 +2652,58 @@
       "errorVehicle": "Please select a vehicle.",
       "errorGeneric": "Something went wrong. Please try again.",
       "errorNetwork": "Network error. Please try again."
+    }
+  },
+  "staffPricing": {
+    "title": "Pricing",
+    "subtitle": "Set your rental prices per vehicle, with seasons. Guests will see these prices in the booking widget.",
+    "back": "Back to dashboard",
+    "loading": "Loading…",
+    "readOnly": "Only admins can change prices.",
+    "save": "Save",
+    "saved": "Saved",
+    "edit": "Edit",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "general": {
+      "title": "General",
+      "helper": "How you charge for a rental.",
+      "perNight": "Per night",
+      "perDay": "Per day",
+      "currency": "Currency",
+      "vatNote": "All prices include VAT."
+    },
+    "seasons": {
+      "title": "Seasons",
+      "helper": "Date ranges with their own prices, for example high season. Seasons can't overlap.",
+      "empty": "No seasons yet. Without seasons the base price always applies.",
+      "name": "Name",
+      "namePlaceholder": "Summer 2027",
+      "start": "First day",
+      "end": "Last day",
+      "minNights": "Minimum nights (optional)",
+      "minNightsShort": "min {n} nights",
+      "add": "Add season",
+      "update": "Update season",
+      "deleted": "Season deleted",
+      "confirmDelete": "Delete the season \"{name}\" and its prices?"
+    },
+    "prices": {
+      "title": "Vehicle prices",
+      "helper": "Prices {unit} in {currency}. Leave a season empty to use the base price.",
+      "base": "Base price ({unit})",
+      "minNights": "Minimum nights",
+      "useBase": "Base price",
+      "save": "Save prices",
+      "noVehicles": "Add vehicles first to set their prices."
+    },
+    "errors": {
+      "overlap": "This season overlaps another season.",
+      "invalid": "Please check the values: prices can't be negative and minimum nights must be at least 1.",
+      "noPermission": "Only admins can change prices.",
+      "saveFailed": "Saving failed. Please try again.",
+      "seasonRequired": "Enter a name, a first day and a last day.",
+      "endBeforeStart": "The last day must be on or after the first day."
     }
   }
 }

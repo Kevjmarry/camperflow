@@ -542,6 +542,7 @@
       "guestContent": "Treści dla gości",
       "team": "Zespół",
       "customers": "Klienci",
+      "pricing": "Cennik",
       "company": "Ustawienia firmy",
       "addons": "Dodatki",
       "billing": "Płatności",
@@ -2651,6 +2652,58 @@
       "errorVehicle": "Proszę wybrać pojazd.",
       "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie.",
       "errorNetwork": "Błąd sieci. Spróbuj ponownie."
+    }
+  },
+  "staffPricing": {
+    "title": "Cennik",
+    "subtitle": "Ustal ceny wynajmu dla każdego pojazdu, z sezonami. Goście zobaczą te ceny w widżecie rezerwacji.",
+    "back": "Powrót do pulpitu",
+    "loading": "Ładowanie…",
+    "readOnly": "Tylko administratorzy mogą zmieniać ceny.",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "edit": "Edytuj",
+    "delete": "Usuń",
+    "cancel": "Anuluj",
+    "general": {
+      "title": "Ogólne",
+      "helper": "Jak naliczasz opłatę za wynajem.",
+      "perNight": "Za noc",
+      "perDay": "Za dzień",
+      "currency": "Waluta",
+      "vatNote": "Wszystkie ceny zawierają VAT."
+    },
+    "seasons": {
+      "title": "Sezony",
+      "helper": "Okresy z własnymi cenami, na przykład sezon wysoki. Sezony nie mogą się nakładać.",
+      "empty": "Brak sezonów. Bez sezonów zawsze obowiązuje cena podstawowa.",
+      "name": "Nazwa",
+      "namePlaceholder": "Lato 2027",
+      "start": "Pierwszy dzień",
+      "end": "Ostatni dzień",
+      "minNights": "Minimalna liczba nocy (opcjonalnie)",
+      "minNightsShort": "min. {n} nocy",
+      "add": "Dodaj sezon",
+      "update": "Zaktualizuj sezon",
+      "deleted": "Sezon usunięty",
+      "confirmDelete": "Usunąć sezon \"{name}\" i jego ceny?"
+    },
+    "prices": {
+      "title": "Ceny pojazdów",
+      "helper": "Ceny {unit} w {currency}. Zostaw sezon pusty, aby użyć ceny podstawowej.",
+      "base": "Cena podstawowa ({unit})",
+      "minNights": "Minimalna liczba nocy",
+      "useBase": "Cena podstawowa",
+      "save": "Zapisz ceny",
+      "noVehicles": "Najpierw dodaj pojazdy, aby ustalić ich ceny."
+    },
+    "errors": {
+      "overlap": "Ten sezon nakłada się na inny sezon.",
+      "invalid": "Sprawdź wartości: ceny nie mogą być ujemne, a minimalna liczba nocy musi wynosić co najmniej 1.",
+      "noPermission": "Tylko administratorzy mogą zmieniać ceny.",
+      "saveFailed": "Zapisywanie nie powiodło się. Spróbuj ponownie.",
+      "seasonRequired": "Podaj nazwę, pierwszy i ostatni dzień.",
+      "endBeforeStart": "Ostatni dzień musi być taki sam lub późniejszy niż pierwszy dzień."
     }
   }
 }
