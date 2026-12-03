@@ -1,8 +1,9 @@
 export const dynamic = "force-dynamic";
 
-import { createServiceClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { getTranslations } from "next-intl/server";
 import WidgetClient from "@/components/widget/WidgetClient";
+import type { PricingData } from "@/lib/booking/pricing";
 import type { WidgetVehicle, WidgetBookingSlot, WidgetBlockSlot } from "@/components/widget/WidgetTimeline";
 
 interface PageProps {
@@ -150,6 +151,12 @@ export default async function WidgetPage({ params }: PageProps) {
       ])
     : [{ data: [] as BookingRow[] }, { data: [] as BlockRow[] }];
 
+  // Prices (booking PR 3): read through the narrow public function from migration 096, not the
+  // service-role client. Returns null unless the company switched widget prices on.
+  const publicClient = await createClient();
+  const { data: pricingRaw } = await publicClient.rpc("get_widget_pricing", { p_company_id: companyId });
+  const pricing = (pricingRaw ?? null) as PricingData | null;
+
   const tlVehicles: WidgetVehicle[] = vehicles.map(v => ({ id: v.id, name: v.name }));
 
   const tlBookings: WidgetBookingSlot[] = (bookingRows ?? []).map((b) => ({
@@ -213,6 +220,7 @@ export default async function WidgetPage({ params }: PageProps) {
           companyId={companyId}
           formVehicles={formVehicles}
           primaryColor={primary}
+          pricing={pricing}
         />
 
         {/* Footer */}

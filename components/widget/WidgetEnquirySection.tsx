@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 import WidgetEnquiryForm from './WidgetEnquiryForm'
+import type { PricingData } from '@/lib/booking/pricing'
 
 interface FormVehicle {
   id: string
@@ -22,6 +23,7 @@ interface Props {
   vehicles: FormVehicle[]
   primaryColor: string
   prefill?: DayPrefill | null
+  pricing?: PricingData | null
 }
 
 function hexToRgb(hex: string): string {
@@ -30,7 +32,7 @@ function hexToRgb(hex: string): string {
   return `${parseInt(m[1], 16)} ${parseInt(m[2], 16)} ${parseInt(m[3], 16)}`
 }
 
-export default function WidgetEnquirySection({ companyId, vehicles, primaryColor, prefill }: Props) {
+export default function WidgetEnquirySection({ companyId, vehicles, primaryColor, prefill, pricing = null }: Props) {
   const t = useTranslations('widget')
   const [open, setOpen] = useState(false)
   const formRef = useRef<HTMLDivElement>(null)
@@ -91,6 +93,7 @@ export default function WidgetEnquirySection({ companyId, vehicles, primaryColor
           vehicles={vehicles}
           primaryColor={primaryColor}
           prefill={prefill}
+          pricing={pricing}
         />
       </div>
     </div>

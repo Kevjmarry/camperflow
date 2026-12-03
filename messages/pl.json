@@ -2652,6 +2652,14 @@
       "errorVehicle": "Proszę wybrać pojazd.",
       "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie.",
       "errorNetwork": "Błąd sieci. Spróbuj ponownie."
+    },
+    "quote": {
+      "title": "Szacunkowa cena",
+      "rentalNights": "{count, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}",
+      "rentalDays": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}",
+      "total": "Razem z VAT",
+      "note": "To tylko szacunek. Ostateczna cena zostanie potwierdzona przy rezerwacji.",
+      "minStay": "Minimalny pobyt w tych dniach: {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}."
     }
   },
   "staffPricing": {
@@ -2671,7 +2679,9 @@
       "perNight": "Za noc",
       "perDay": "Za dzień",
       "currency": "Waluta",
-      "vatNote": "Wszystkie ceny zawierają VAT."
+      "vatNote": "Wszystkie ceny zawierają VAT.",
+      "showPrices": "Pokazuj ceny w widżecie rezerwacji",
+      "showPricesHelper": "Goście widzą szacunkową cenę dla wybranego pojazdu i dat. Domyślnie wyłączone."
     },
     "seasons": {
       "title": "Sezony",

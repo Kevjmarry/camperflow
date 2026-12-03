@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
+import type { PricingData } from '@/lib/booking/pricing'
+import WidgetQuote from './WidgetQuote'
 
 interface FormVehicle {
   id: string
@@ -15,6 +17,7 @@ interface Props {
   vehicles: FormVehicle[]
   primaryColor: string
   prefill?: DayPrefill | null
+  pricing?: PricingData | null
 }
 
 function hexToRgb(hex: string): string {
@@ -44,7 +47,7 @@ const LABEL_STYLE: React.CSSProperties = {
   marginBottom: 4,
 }
 
-export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, prefill }: Props) {
+export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, prefill, pricing = null }: Props) {
   const t = useTranslations('widget')
   const brandRgb = hexToRgb(primaryColor)
 
@@ -204,6 +207,9 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
           />
         </div>
       </div>
+
+      {/* Estimated price (booking PR 3) */}
+      <WidgetQuote pricing={pricing} vehicleId={vehicleId} pickupDate={pickupDate} returnDate={returnDate} />
 
       {/* Name */}
       <div>
