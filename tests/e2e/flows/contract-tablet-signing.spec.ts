@@ -60,6 +60,8 @@ async function draw(page: Page, testId: string) {
 test('staff and renter sign the contract on the tablet, step by step', async ({ page }) => {
   const booking = await setup(page);
   await page.goto(`/${LOCALE}/staff/bookings/${booking.bookingId}`);
+  // Vercel's preview toolbar (preview deployments only) covers the bottom corner where Next sits.
+  await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });
   const card = page.getByTestId('contract-card');
   await expect(card).toHaveAttribute('data-status', 'none', { timeout: 20_000 });
   await expect(card).toHaveAttribute('data-mode', 'tablet');
