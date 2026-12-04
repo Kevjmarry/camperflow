@@ -165,7 +165,8 @@ self.addEventListener('push', (event) => {
       body: data.body || '',
       tag: data.tag || undefined,
       icon: '/icons/icon-192.png',
-      badge: '/icons/icon-192.png',
+      // Android status bar: white-on-transparent silhouette (a full-colour icon shows as a white square).
+      badge: '/icons/badge-96.png',
       data: { url },
     })
   );
