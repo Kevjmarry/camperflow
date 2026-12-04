@@ -82,7 +82,7 @@ export default function PageContainer({
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
               {rightActions}
               {showSignOut && (
-                <button onClick={handleSignOut} className="btn btn-secondary">
+                <button onClick={handleSignOut} className="btn btn-secondary page-signout">
                   {t('signOut')}
                 </button>
               )}

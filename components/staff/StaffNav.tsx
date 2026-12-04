@@ -1,17 +1,25 @@
 'use client'
 
 import Link from 'next/link'
-import { useParams, usePathname } from 'next/navigation'
+import { useParams, usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useRef, useEffect, useState } from 'react'
 import LocaleSwitcher from '@/components/LocaleSwitcher'
 import { useTheme } from '@/contexts/ThemeContext'
 import { usePendingRequestCount } from './usePendingRequestCount'
+import { createClient } from '@/lib/supabase/client'
+
+type NavLink = { key: string; href: string }
+type MenuKey = 'setup' | 'account'
 
 export default function StaffNav() {
   const { locale } = useParams<{ locale: string }>()
   const pathname = usePathname()
   const t = useTranslations('staff.nav')
+  const tPC = useTranslations('pageContainer')
+  const router = useRouter()
+  const [openMenu, setOpenMenu] = useState<MenuKey | null>(null)
+  const menusRef = useRef<HTMLDivElement>(null)
   const { company } = useTheme()
   const pendingRequests = usePendingRequestCount()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -21,28 +29,52 @@ export default function StaffNav() {
   const coreAccess = company?.core_operations_access ?? true
   const reviewFunnelAccess = company?.review_funnel_access ?? true
 
-  const links = [
+  // Everyday pages sit in the bar; set-up pages and company/account pages sit in two menus.
+  const links: NavLink[] = coreAccess ? [
+    { key: 'operations',  href: `/${locale}/staff/operations` },
+    { key: 'bookings',    href: `/${locale}/staff/bookings` },
+    { key: 'requests',    href: `/${locale}/staff/requests` },
+    { key: 'vehicles',    href: `/${locale}/staff/vehicles` },
+    { key: 'customers',   href: `/${locale}/staff/customers` },
+  ] : []
+  const setupLinks: NavLink[] = coreAccess ? [
+    { key: 'checklists',   href: `/${locale}/staff/checklists` },
+    { key: 'guestContent', href: `/${locale}/staff/guest-content` },
+    { key: 'pricing',      href: `/${locale}/staff/pricing` },
+    { key: 'terms',        href: `/${locale}/staff/settings/terms` },
+  ] : []
+  const accountLinks: NavLink[] = [
     ...(coreAccess ? [
-      { key: 'operations',  href: `/${locale}/staff/operations` },
-      { key: 'bookings',    href: `/${locale}/staff/bookings` },
-      { key: 'requests',    href: `/${locale}/staff/requests` },
-      { key: 'vehicles',    href: `/${locale}/staff/vehicles` },
-      { key: 'checklists',  href: `/${locale}/staff/checklists` },
-      { key: 'guestContent', href: `/${locale}/staff/guest-content` },
-      { key: 'team',        href: `/${locale}/staff/team` },
-      { key: 'customers',   href: `/${locale}/staff/customers` },
-      { key: 'pricing',     href: `/${locale}/staff/pricing` },
-      { key: 'terms',       href: `/${locale}/staff/settings/terms` },
-      { key: 'billing',     href: `/${locale}/staff/settings/billing` },
-    ] : []),
-    ...(reviewFunnelAccess ? [
-      { key: 'addons', href: `/${locale}/staff/addons` },
-    ] : []),
-    ...(coreAccess ? [
-      { key: 'company',     href: `/${locale}/staff/company` },
+      { key: 'company', href: `/${locale}/staff/company` },
+      { key: 'team',    href: `/${locale}/staff/team` },
     ] : []),
     { key: 'notifications', href: `/${locale}/staff/settings/notifications` },
+    ...(reviewFunnelAccess ? [{ key: 'addons', href: `/${locale}/staff/addons` }] : []),
+    ...(coreAccess ? [{ key: 'billing', href: `/${locale}/staff/settings/billing` }] : []),
   ]
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/')
+
+  // Close menus on outside click and Escape (menu links close them on click).
+  useEffect(() => {
+    if (!openMenu) return
+    const onDown = (e: MouseEvent) => {
+      if (menusRef.current && !menusRef.current.contains(e.target as Node)) setOpenMenu(null)
+    }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpenMenu(null) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [openMenu])
+
+  const handleSignOut = async () => {
+    setOpenMenu(null)
+    await createClient().auth.signOut()
+    router.push(`/${locale}`)
+  }
 
   function updateFades() {
     const el = scrollRef.current
@@ -141,6 +173,36 @@ export default function StaffNav() {
         .staff-nav-link[data-active="true"]:hover {
           background: rgb(var(--brand) / 0.07);
         }
+        .staff-nav-menu {
+          position: absolute;
+          top: calc(100% + 1px);
+          min-width: 220px;
+          z-index: 50;
+          padding: var(--space-1) 0;
+          background: rgb(var(--surface));
+          border: 1px solid rgb(var(--border));
+          border-radius: var(--radius-sm);
+          box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+        }
+        .staff-nav-menu-item {
+          display: block;
+          width: 100%;
+          text-align: left;
+          padding: 10px var(--space-4);
+          font-size: 14px;
+          color: rgb(var(--text));
+          text-decoration: none;
+          background: none;
+          border: none;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+        .staff-nav-menu-item:hover { background: rgb(var(--brand) / 0.06); }
+        .staff-nav-menu-item[data-active="true"] { color: rgb(var(--brand)); font-weight: 600; }
+        /* The page's own Sign out button: on desktop it lives in the company menu instead. */
+        @media (min-width: 768px) {
+          .page-signout { display: none !important; }
+        }
       `}</style>
 
       {/* Scrollable links + fade indicators */}
@@ -187,12 +249,13 @@ export default function StaffNav() {
           }}
         >
           {links.map(({ key, href }) => {
-            const isActive = pathname === href || pathname.startsWith(href + '/')
+            const active = isActive(href)
             return (
               <Link
                 key={key}
                 href={href}
-                data-active={isActive ? 'true' : undefined}
+                data-active={active ? 'true' : undefined}
+                data-testid={`nav-link-${key}`}
                 className="staff-nav-link"
                 style={{
                   display: 'flex',
@@ -200,10 +263,10 @@ export default function StaffNav() {
                   padding: 'var(--space-3) var(--space-4)',
                   minHeight: '44px',
                   fontSize: '14px',
-                  fontWeight: isActive ? 600 : 400,
-                  color: isActive ? 'rgb(var(--brand))' : 'rgb(var(--muted))',
+                  fontWeight: active ? 600 : 400,
+                  color: active ? 'rgb(var(--brand))' : 'rgb(var(--muted))',
                   textDecoration: 'none',
-                  borderBottom: isActive
+                  borderBottom: active
                     ? '2px solid rgb(var(--brand))'
                     : '2px solid transparent',
                   whiteSpace: 'nowrap',
@@ -220,28 +283,100 @@ export default function StaffNav() {
         </div>
       </div>
 
-      {/* Company identity — pinned right, desktop only */}
-      {company && (
-        <div
-          style={{
-            flexShrink: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'flex-end',
-            justifyContent: 'center',
-            padding: '0 var(--space-3)',
-            borderLeft: '1px solid rgb(var(--border))',
-            gap: '1px',
-          }}
-        >
-          <span style={{ fontSize: '12px', fontWeight: 600, color: 'rgb(var(--foreground))', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
-            {company.name}
-          </span>
-          <span style={{ fontSize: '10px', color: 'rgb(var(--muted))', lineHeight: 1.2, fontFamily: 'monospace', letterSpacing: '0.04em' }}>
-            {company.id.slice(0, 6)}
-          </span>
-        </div>
-      )}
+      <div ref={menusRef} style={{ display: 'flex', alignItems: 'stretch', flexShrink: 0 }}>
+        {/* Setup menu */}
+        {setupLinks.length > 0 && (() => {
+          const active = setupLinks.some((l) => isActive(l.href))
+          return (
+            <div style={{ position: 'relative', display: 'flex' }}>
+              <button
+                type="button"
+                data-testid="nav-setup"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'setup'}
+                data-active={active ? 'true' : undefined}
+                className="staff-nav-link"
+                onClick={() => setOpenMenu(openMenu === 'setup' ? null : 'setup')}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 4,
+                  padding: 'var(--space-3) var(--space-4)', minHeight: '44px', fontSize: '14px',
+                  fontWeight: active ? 600 : 400,
+                  color: active ? 'rgb(var(--brand))' : 'rgb(var(--muted))',
+                  background: 'none', border: 'none', cursor: 'pointer',
+                  borderBottom: active ? '2px solid rgb(var(--brand))' : '2px solid transparent',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {t('setup')}
+                <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </button>
+              {openMenu === 'setup' && (
+                <div className="staff-nav-menu" role="menu" data-testid="nav-setup-menu" style={{ left: 0 }}>
+                  {setupLinks.map(({ key, href }) => (
+                    <Link key={key} href={href} role="menuitem" className="staff-nav-menu-item"
+                      data-testid={`nav-link-${key}`} data-active={isActive(href) ? 'true' : undefined}
+                      onClick={() => setOpenMenu(null)}>
+                      {t(key)}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          )
+        })()}
+
+        {/* Company / account menu — pinned right */}
+        {(() => {
+          const active = accountLinks.some((l) => isActive(l.href))
+          return (
+            <div style={{ position: 'relative', display: 'flex', borderLeft: '1px solid rgb(var(--border))' }}>
+              <button
+                type="button"
+                data-testid="nav-account"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === 'account'}
+                onClick={() => setOpenMenu(openMenu === 'account' ? null : 'account')}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 'var(--space-2)',
+                  padding: '0 var(--space-3)', background: active ? 'rgb(var(--brand) / 0.06)' : 'none',
+                  border: 'none', cursor: 'pointer',
+                }}
+              >
+                <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1px' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 600, color: active ? 'rgb(var(--brand))' : 'rgb(var(--foreground))', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+                    {company?.name ?? t('account')}
+                  </span>
+                  {company && (
+                    <span style={{ fontSize: '10px', color: 'rgb(var(--muted))', lineHeight: 1.2, fontFamily: 'monospace', letterSpacing: '0.04em' }}>
+                      {company.id.slice(0, 6)}
+                    </span>
+                  )}
+                </span>
+                <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true" style={{ color: 'rgb(var(--muted))' }}>
+                  <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </button>
+              {openMenu === 'account' && (
+                <div className="staff-nav-menu" role="menu" data-testid="nav-account-menu" style={{ right: 0 }}>
+                  {accountLinks.map(({ key, href }) => (
+                    <Link key={key} href={href} role="menuitem" className="staff-nav-menu-item"
+                      data-testid={`nav-link-${key}`} data-active={isActive(href) ? 'true' : undefined}
+                      onClick={() => setOpenMenu(null)}>
+                      {t(key)}
+                    </Link>
+                  ))}
+                  <div style={{ borderTop: '1px solid rgb(var(--border))', margin: 'var(--space-1) 0' }} />
+                  <button type="button" role="menuitem" className="staff-nav-menu-item" data-testid="nav-signout" onClick={handleSignOut}>
+                    {tPC('signOut')}
+                  </button>
+                </div>
+              )}
+            </div>
+          )
+        })()}
+      </div>
 
       {/* Locale switcher — pinned right, desktop only */}
       <div

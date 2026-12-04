@@ -562,7 +562,9 @@
       "more": "Více",
       "requests": "Žádosti",
       "notifications": "Oznámení",
-      "terms": "Podmínky a smlouvy"
+      "terms": "Podmínky a smlouvy",
+      "setup": "Nastavení",
+      "account": "Účet"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
