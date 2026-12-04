@@ -210,3 +210,11 @@ test('the Notifications screen saves personal and company settings', async ({ pa
   expect(company!.enabled).toBe(true);
   expect([...company!.audience].sort()).toEqual(['admins', 'cleaning', 'managers']);
 });
+
+test('the status-bar icon for pushes is served as a transparent PNG', async ({ request }) => {
+  const res = await request.get('/icons/badge-96.png');
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toContain('image/png');
+  const sw = await (await request.get('/sw.js')).text();
+  expect(sw).toContain("badge: '/icons/badge-96.png'");
+});
