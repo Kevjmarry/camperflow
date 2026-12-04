@@ -562,7 +562,9 @@
       "more": "Więcej",
       "requests": "Prośby",
       "notifications": "Powiadomienia",
-      "terms": "Regulamin i umowy"
+      "terms": "Regulamin i umowy",
+      "setup": "Konfiguracja",
+      "account": "Konto"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",

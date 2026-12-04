@@ -562,7 +562,9 @@
       "more": "More",
       "requests": "Requests",
       "notifications": "Notifications",
-      "terms": "Terms & contracts"
+      "terms": "Terms & contracts",
+      "setup": "Setup",
+      "account": "Account"
     },
     "operations": {
       "missedHandovers": {

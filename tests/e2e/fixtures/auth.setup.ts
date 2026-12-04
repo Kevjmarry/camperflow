@@ -6,6 +6,7 @@ import { demoStaffClient, requireEnv, STAFF_SESSION_FILE } from './demo-guard';
 // password can't end up in traces/reports uploaded as CI artifacts), then hands the
 // browser only the resulting session cookies, in the exact format the app's
 // @supabase/ssr client reads. Aborts unless the e2e user is in the demo company.
+// Then resets the demo company to its snapshot (leftovers of cancelled runs).
 
 setup('authenticate as demo-company staff', async ({ page, baseURL }) => {
   await demoStaffClient(); // throws unless the user is in the demo company
@@ -61,4 +62,11 @@ setup('authenticate as demo-company staff', async ({ page, baseURL }) => {
   await expect(page).not.toHaveURL(/\/staff\/login/, { timeout: 60_000 });
 
   await page.context().storageState({ path: STAFF_SESSION_FILE });
+
+  // Also reset the demo company BEFORE the run: a cancelled run never reaches the teardown, and its
+  // E2E-… bookings would otherwise stay on the demo Operations screen. Same opt-out as the teardown.
+  if (process.env.E2E_SKIP_DEMO_RESET !== '1') {
+    const res = await page.context().request.post('/api/staff/demo/reset', { data: { confirmRestore: true }, timeout: 120_000 });
+    expect(res.ok(), `demo reset before the run failed: ${res.status()}`).toBe(true);
+  }
 });
