@@ -30,6 +30,7 @@ import type { HandoverCatchUp, HandoverExpress } from '@/lib/checklists/missedHa
 import StandardChecklistSections from './StandardChecklistSections';
 import ReopenHistorySection from './ReopenHistorySection';
 import ReturnOfficeSectionCard from './ReturnOfficeSectionCard';
+import ContractCard from '@/components/staff/contracts/ContractCard';
 import SaveErrorNotice from './SaveErrorNotice';
 import UnsavedChangesModal from './UnsavedChangesModal';
 
@@ -2022,6 +2023,7 @@ export default function ChecklistDetailClient({
               onToggleField={handleOfficeFieldToggle}
               highlight={validationHighlights.missingOffice || validationHighlights.missingHandover}
             />
+            {instance.booking_id && <ContractCard bookingId={instance.booking_id} />}
           </PhaseCard>
 
           {/* Handover complete button — handover and pickup types */}

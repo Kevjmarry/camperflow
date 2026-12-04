@@ -3140,7 +3140,14 @@
       "pickupTime": "Pickup time",
       "returnTime": "Return time",
       "save": "Save defaults",
-      "saved": "Saved."
+      "saved": "Saved.",
+      "signingHelp": "How contracts are signed at handover, separately for private and company renters. Choose Paper if your rental terms require a handwritten signature (e.g. for companies).",
+      "signing": {
+        "individual": "Private renters sign",
+        "company": "Company renters sign",
+        "tablet": "On the tablet",
+        "paper": "On paper"
+      }
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -3186,6 +3193,77 @@
       "not_pdf": "The file is not a PDF.",
       "forbidden": "Only managers can publish terms.",
       "generic": "Publishing failed. Please try again."
+    }
+  },
+  "contractSigning": {
+    "loading": "Loading…",
+    "stepOf": "Step {n} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "finish": "Finish and sign",
+    "signing": "Signing…",
+    "steps": {
+      "check": "Check the contract details",
+      "id": "Check the renter's ID",
+      "staff": "Staff signature"
+    },
+    "check": {
+      "help": "Check the prices and answer the questions before handing the tablet to the renter. Changes apply to this contract only.",
+      "questions": "Questions",
+      "prices": "Prices",
+      "showAll": "Show all fields",
+      "hideAll": "Hide other fields"
+    },
+    "id": {
+      "help": "Compare the renter with their ID document. Only the type and the last 4 characters of the number are recorded.",
+      "type": "Document",
+      "last4": "Last 4 characters of the document number",
+      "last4Help": "Letters and digits only.",
+      "types": {
+        "id_card": "ID card",
+        "passport": "Passport",
+        "driving_licence": "Driving licence",
+        "other": "Other document"
+      }
+    },
+    "staff": {
+      "help": "Hand-over staff sign last. The signed contract is then saved and e-mailed to the renter.",
+      "name": "Your name",
+      "signHere": "Sign here",
+      "clear": "Clear"
+    },
+    "done": {
+      "title": "Contract signed",
+      "emailed": "The signed contract was e-mailed to {email}.",
+      "notEmailed": "Signed. No e-mail was sent – open the signed PDF from the contract card and give it to the renter."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "document_changed": "The contract changed after the renter read it. Let the renter read it again, then sign.",
+      "paper_mode": "This company signs this type of contract on paper.",
+      "not_draft": "This contract is already signed or cancelled.",
+      "no_template": "There is no contract template for this renter type yet.",
+      "disabled": "Digital contracts are not switched on for this company.",
+      "cancelled": "The booking is cancelled.",
+      "id": "Choose the document and enter the last 4 characters of its number.",
+      "consent": "The renter must tick the agreement first.",
+      "name": "Enter the name.",
+      "signature": "A signature is needed."
+    },
+    "card": {
+      "title": "Rental contract",
+      "none": "Not signed yet",
+      "draft": "Started – not signed yet",
+      "signed": "Signed {at}",
+      "sign": "Sign on the tablet",
+      "continue": "Continue signing",
+      "openPdf": "Open signed PDF",
+      "paper": "This contract is signed on paper (Setup → Terms). Print it and sign it with the renter.",
+      "noTemplate": "No contract template for this renter type yet. A manager can add one under Setup → Terms.",
+      "language": "Contract language",
+      "languageAuto": "Automatic"
     }
   }
 }

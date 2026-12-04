@@ -3140,7 +3140,14 @@
       "pickupTime": "Abholzeit",
       "returnTime": "Rückgabezeit",
       "save": "Speichern",
-      "saved": "Gespeichert."
+      "saved": "Gespeichert.",
+      "signingHelp": "Wie Verträge bei der Übergabe unterschrieben werden, getrennt für Privat- und Firmenkunden. Wählen Sie Auf Papier, wenn Ihre Mietbedingungen eine handschriftliche Unterschrift verlangen (z. B. bei Firmen).",
+      "signing": {
+        "individual": "Privatmieter unterschreiben",
+        "company": "Firmenmieter unterschreiben",
+        "tablet": "Auf dem Tablet",
+        "paper": "Auf Papier"
+      }
     },
     "errors": {
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
@@ -3186,6 +3193,77 @@
       "not_pdf": "Die Datei ist kein PDF.",
       "forbidden": "Nur Manager können AGB veröffentlichen.",
       "generic": "Veröffentlichen fehlgeschlagen. Bitte erneut versuchen."
+    }
+  },
+  "contractSigning": {
+    "loading": "Wird geladen…",
+    "stepOf": "Schritt {n} von {total}",
+    "next": "Weiter",
+    "back": "Zurück",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "finish": "Abschließen und unterschreiben",
+    "signing": "Wird unterschrieben…",
+    "steps": {
+      "check": "Vertragsdaten prüfen",
+      "id": "Ausweis des Mieters prüfen",
+      "staff": "Unterschrift des Mitarbeiters"
+    },
+    "check": {
+      "help": "Prüfen Sie die Preise und beantworten Sie die Fragen, bevor Sie das Tablet dem Mieter geben. Änderungen gelten nur für diesen Vertrag.",
+      "questions": "Fragen",
+      "prices": "Preise",
+      "showAll": "Alle Felder anzeigen",
+      "hideAll": "Andere Felder ausblenden"
+    },
+    "id": {
+      "help": "Vergleichen Sie den Mieter mit seinem Ausweis. Gespeichert werden nur die Art und die letzten 4 Zeichen der Nummer.",
+      "type": "Dokument",
+      "last4": "Letzte 4 Zeichen der Dokumentnummer",
+      "last4Help": "Nur Buchstaben und Ziffern.",
+      "types": {
+        "id_card": "Personalausweis",
+        "passport": "Reisepass",
+        "driving_licence": "Führerschein",
+        "other": "Anderes Dokument"
+      }
+    },
+    "staff": {
+      "help": "Der Mitarbeiter unterschreibt zuletzt. Der unterschriebene Vertrag wird dann gespeichert und dem Mieter per E-Mail geschickt.",
+      "name": "Ihr Name",
+      "signHere": "Hier unterschreiben",
+      "clear": "Löschen"
+    },
+    "done": {
+      "title": "Vertrag unterschrieben",
+      "emailed": "Der unterschriebene Vertrag wurde an {email} geschickt.",
+      "notEmailed": "Unterschrieben. Es wurde keine E-Mail gesendet – öffnen Sie das unterschriebene PDF in der Vertragskarte und geben Sie es dem Mieter."
+    },
+    "errors": {
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "document_changed": "Der Vertrag hat sich geändert, nachdem der Mieter ihn gelesen hat. Lassen Sie ihn erneut lesen und dann unterschreiben.",
+      "paper_mode": "Diese Firma unterschreibt diese Vertragsart auf Papier.",
+      "not_draft": "Dieser Vertrag ist bereits unterschrieben oder storniert.",
+      "no_template": "Für diese Mieterart gibt es noch keine Vertragsvorlage.",
+      "disabled": "Digitale Verträge sind für diese Firma nicht aktiviert.",
+      "cancelled": "Die Buchung ist storniert.",
+      "id": "Wählen Sie das Dokument und geben Sie die letzten 4 Zeichen seiner Nummer ein.",
+      "consent": "Der Mieter muss zuerst die Zustimmung ankreuzen.",
+      "name": "Geben Sie den Namen ein.",
+      "signature": "Eine Unterschrift fehlt."
+    },
+    "card": {
+      "title": "Mietvertrag",
+      "none": "Noch nicht unterschrieben",
+      "draft": "Begonnen – noch nicht unterschrieben",
+      "signed": "Unterschrieben {at}",
+      "sign": "Auf dem Tablet unterschreiben",
+      "continue": "Unterschrift fortsetzen",
+      "openPdf": "Unterschriebenes PDF öffnen",
+      "paper": "Dieser Vertrag wird auf Papier unterschrieben (Einstellungen → Bedingungen). Drucken Sie ihn aus und unterschreiben Sie ihn mit dem Mieter.",
+      "noTemplate": "Für diese Mieterart gibt es noch keine Vertragsvorlage. Ein Manager kann sie unter Einstellungen → Bedingungen anlegen.",
+      "language": "Vertragssprache",
+      "languageAuto": "Automatisch"
     }
   }
 }

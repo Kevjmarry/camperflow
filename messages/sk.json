@@ -3140,7 +3140,14 @@
       "pickupTime": "Čas prevzatia",
       "returnTime": "Čas vrátenia",
       "save": "Uložiť",
-      "saved": "Uložené."
+      "saved": "Uložené.",
+      "signingHelp": "Ako sa zmluvy podpisujú pri odovzdaní, zvlášť pre súkromných a firemných nájomcov. Zvoľte Na papieri, ak vaše podmienky vyžadujú vlastnoručný podpis (napr. pri firmách).",
+      "signing": {
+        "individual": "Súkromní nájomcovia podpisujú",
+        "company": "Firemní nájomcovia podpisujú",
+        "tablet": "Na tablete",
+        "paper": "Na papieri"
+      }
     },
     "errors": {
       "generic": "Niečo sa pokazilo. Skúste to znova.",
@@ -3186,6 +3193,77 @@
       "not_pdf": "Súbor nie je PDF.",
       "forbidden": "Podmienky môžu zverejňovať len manažéri.",
       "generic": "Zverejnenie zlyhalo. Skúste to znova."
+    }
+  },
+  "contractSigning": {
+    "loading": "Načítava sa…",
+    "stepOf": "Krok {n} z {total}",
+    "next": "Ďalej",
+    "back": "Späť",
+    "cancel": "Zrušiť",
+    "close": "Zavrieť",
+    "finish": "Dokončiť a podpísať",
+    "signing": "Podpisuje sa…",
+    "steps": {
+      "check": "Skontrolujte údaje zmluvy",
+      "id": "Skontrolujte doklad nájomcu",
+      "staff": "Podpis pracovníka"
+    },
+    "check": {
+      "help": "Pred podaním tabletu nájomcovi skontrolujte ceny a odpovedzte na otázky. Zmeny platia len pre túto zmluvu.",
+      "questions": "Otázky",
+      "prices": "Ceny",
+      "showAll": "Zobraziť všetky polia",
+      "hideAll": "Skryť ostatné polia"
+    },
+    "id": {
+      "help": "Porovnajte nájomcu s jeho dokladom. Zaznamená sa len typ dokladu a posledné 4 znaky čísla.",
+      "type": "Doklad",
+      "last4": "Posledné 4 znaky čísla dokladu",
+      "last4Help": "Len písmená a číslice.",
+      "types": {
+        "id_card": "Občiansky preukaz",
+        "passport": "Pas",
+        "driving_licence": "Vodičský preukaz",
+        "other": "Iný doklad"
+      }
+    },
+    "staff": {
+      "help": "Pracovník podpisuje ako posledný. Podpísaná zmluva sa potom uloží a pošle nájomcovi e-mailom.",
+      "name": "Vaše meno",
+      "signHere": "Podpíšte sa sem",
+      "clear": "Vymazať"
+    },
+    "done": {
+      "title": "Zmluva je podpísaná",
+      "emailed": "Podpísaná zmluva bola odoslaná na {email}.",
+      "notEmailed": "Podpísané. E-mail sa neodoslal – otvorte podpísané PDF na karte zmluvy a odovzdajte ho nájomcovi."
+    },
+    "errors": {
+      "generic": "Niečo sa pokazilo. Skúste to znova.",
+      "document_changed": "Zmluva sa zmenila po tom, čo si ju nájomca prečítal. Nechajte ho prečítať si ju znova a potom podpíšte.",
+      "paper_mode": "Táto firma podpisuje tento typ zmluvy na papieri.",
+      "not_draft": "Táto zmluva je už podpísaná alebo zrušená.",
+      "no_template": "Pre tento typ nájomcu zatiaľ nie je šablóna zmluvy.",
+      "disabled": "Digitálne zmluvy nie sú pre túto firmu zapnuté.",
+      "cancelled": "Rezervácia je zrušená.",
+      "id": "Vyberte doklad a zadajte posledné 4 znaky jeho čísla.",
+      "consent": "Nájomca musí najprv zaškrtnúť súhlas.",
+      "name": "Zadajte meno.",
+      "signature": "Chýba podpis."
+    },
+    "card": {
+      "title": "Nájomná zmluva",
+      "none": "Zatiaľ nepodpísaná",
+      "draft": "Začatá – zatiaľ nepodpísaná",
+      "signed": "Podpísaná {at}",
+      "sign": "Podpísať na tablete",
+      "continue": "Pokračovať v podpise",
+      "openPdf": "Otvoriť podpísané PDF",
+      "paper": "Táto zmluva sa podpisuje na papieri (Nastavenia → Podmienky). Vytlačte ju a podpíšte s nájomcom.",
+      "noTemplate": "Pre tento typ nájomcu zatiaľ nie je šablóna zmluvy. Manažér ju môže pridať v Nastavenia → Podmienky.",
+      "language": "Jazyk zmluvy",
+      "languageAuto": "Automaticky"
     }
   }
 }

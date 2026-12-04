@@ -44,7 +44,7 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
   const [msg, setMsg] = useState('')
   const [error, setError] = useState('')
   const [problems, setProblems] = useState<TemplateProblem[]>([])
-  const [defaults, setDefaults] = useState({ place: '', pickup: '', ret: '' })
+  const [defaults, setDefaults] = useState({ place: '', pickup: '', ret: '', mode: 'tablet', modeCompany: 'tablet' })
   const [codes, setCodes] = useState<string[]>([])
   const [defaultsMsg, setDefaultsMsg] = useState('')
 
@@ -54,12 +54,14 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
     setCodes((ch ?? []).map((c) => c.contract_code as string))
     const { data: cs } = await supabase
       .from('company_settings')
-      .select('contract_pickup_place, contract_pickup_time, contract_return_time')
+      .select('contract_pickup_place, contract_pickup_time, contract_return_time, contract_signing_mode, contract_signing_mode_company')
       .eq('id', companyId).maybeSingle()
     if (cs) setDefaults({
       place: cs.contract_pickup_place ?? '',
       pickup: (cs.contract_pickup_time ?? '').slice(0, 5),
       ret: (cs.contract_return_time ?? '').slice(0, 5),
+      mode: cs.contract_signing_mode === 'paper' ? 'paper' : 'tablet',
+      modeCompany: cs.contract_signing_mode_company === 'paper' ? 'paper' : 'tablet',
     })
     const { data, error: e } = await supabase
       .from('legal_documents')
@@ -159,6 +161,8 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
         contract_pickup_place: defaults.place.trim() || null,
         contract_pickup_time: defaults.pickup || null,
         contract_return_time: defaults.ret || null,
+        contract_signing_mode: defaults.mode,
+        contract_signing_mode_company: defaults.modeCompany,
       })
       .eq('id', companyId)
       .select('id')
@@ -290,6 +294,19 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
               <input className="input" type="time" data-testid="contract-default-return" value={defaults.ret}
                 onChange={(e) => setDefaults({ ...defaults, ret: e.target.value })} />
             </label>
+          </div>
+          <p style={helper}>{t('defaults.signingHelp')}</p>
+          <div style={row}>
+            {([['mode', 'individual'], ['modeCompany', 'company']] as const).map(([key, variant]) => (
+              <label key={key} style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '1 1 220px' }}>
+                {t(`defaults.signing.${variant}`)}
+                <select className="input" data-testid={`contract-signing-mode-${variant}`} value={defaults[key]}
+                  onChange={(e) => setDefaults({ ...defaults, [key]: e.target.value })}>
+                  <option value="tablet">{t('defaults.signing.tablet')}</option>
+                  <option value="paper">{t('defaults.signing.paper')}</option>
+                </select>
+              </label>
+            ))}
           </div>
           <div style={row}>
             <button type="button" className="btn btn-secondary" data-testid="contract-defaults-save" onClick={saveDefaults}>{t('defaults.save')}</button>
