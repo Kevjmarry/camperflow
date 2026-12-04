@@ -28,11 +28,35 @@ export function requireEnv(name: string): string {
   return v;
 }
 
+type DemoStaff = { client: SupabaseClient; userId: string };
+
+// One sign-in per test worker, shared by every spec file (workers: 1, so usually one per
+// run). Each password sign-in writes auth session rows in the hosted DB; re-signing in
+// for every spec used up the project's disk IO budget.
+let cached: { promise: Promise<DemoStaff>; expiresAt: number } | null = null;
+const REFRESH_MARGIN_MS = 5 * 60_000; // sign in again when < 5 min of the token is left
+
 /**
  * Signs in as the e2e staff user and verifies they belong to the demo company.
- * Throws (aborting the run) for any other company.
+ * Throws (aborting the run) for any other company. The verified login is reused
+ * until its access token is close to expiring.
  */
-export async function demoStaffClient(): Promise<{ client: SupabaseClient; userId: string }> {
+export async function demoStaffClient(): Promise<DemoStaff> {
+  if (cached && cached.expiresAt - Date.now() > REFRESH_MARGIN_MS) return cached.promise;
+  const entry = { promise: signInDemoStaff(), expiresAt: Infinity };
+  cached = entry;
+  try {
+    const staff = await entry.promise;
+    const { data } = await staff.client.auth.getSession();
+    entry.expiresAt = (data.session?.expires_at ?? 0) * 1000;
+    return staff;
+  } catch (e) {
+    if (cached === entry) cached = null; // don't keep a failed sign-in
+    throw e;
+  }
+}
+
+async function signInDemoStaff(): Promise<DemoStaff> {
   const client = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), {
     auth: { persistSession: false, autoRefreshToken: false },
   });

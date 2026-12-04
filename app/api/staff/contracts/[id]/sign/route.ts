@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { Resend } from 'resend'
+import { emailClient } from '@/lib/email/send'
 import { createClient } from '@/lib/supabase/server'
 import { renderContractPdf } from '@/lib/contracts/renderPdf'
 import { auditPage, ID_DOCUMENT_TYPES, signedContractEmail, type IdDocumentType } from '@/lib/contracts/audit'
@@ -147,7 +147,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const companyName = settings?.name?.trim() || company?.name || ''
     const replyTo = settings?.widget_request_email?.trim() || company?.email || null
     const mail = signedContractEmail(contract.locale, { name: guestName, booking: contract.bookingNumber, company: companyName })
-    const result = await new Resend(process.env.RESEND_API_KEY).emails.send({
+    const result = await emailClient().emails.send({
       from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io',
       to,
       ...(replyTo ? { replyTo } : {}),
