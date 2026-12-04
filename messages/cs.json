@@ -562,7 +562,9 @@
       "more": "Více",
       "requests": "Žádosti",
       "notifications": "Oznámení",
-      "terms": "Obchodní podmínky"
+      "terms": "Obchodní podmínky",
+      "setup": "Nastavení",
+      "account": "Účet"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",

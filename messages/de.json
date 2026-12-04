@@ -562,7 +562,9 @@
       "more": "Mehr",
       "requests": "Anfragen",
       "notifications": "Benachrichtigungen",
-      "terms": "AGB"
+      "terms": "AGB",
+      "setup": "Einrichtung",
+      "account": "Konto"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
