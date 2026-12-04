@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { TEMPLATE_MAX } from '@/lib/contracts/template'
-import { buildContractValues, sampleContractSource } from '@/lib/contracts/fields'
+import { buildContractValues, sampleContractSource, SAMPLE_HANDOVER_ENTRIES } from '@/lib/contracts/fields'
 import { renderContractPdf } from '@/lib/contracts/renderPdf'
 import { isTermsLocale } from '@/lib/legal/terms'
 
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   if (settings?.contract_return_time) src.defaults.returnTime = settings.contract_return_time
 
   try {
-    const pdf = await renderContractPdf({ body, values: buildContractValues(src), footer: 'PREVIEW · sample booking' })
+    const pdf = await renderContractPdf({ body, values: { ...buildContractValues(src), ...SAMPLE_HANDOVER_ENTRIES }, footer: 'PREVIEW · sample booking' })
     return new NextResponse(Buffer.from(pdf), {
       headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="contract-preview.pdf"', 'Cache-Control': 'no-store' },
     })

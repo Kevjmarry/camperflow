@@ -57,6 +57,9 @@ export interface ContractSource {
   defaults: { pickupPlace: string | null; pickupTime: string | null; returnTime: string | null } // times HH:MM[:SS]
   prices: { rental: number | null; preparation: number | null; extras: number | null; vip: number | null; total: number | null }
   extrasByRole: { vip: boolean; projector: boolean; starlink: boolean }
+  /** Price per night beyond 10 nights for each device chosen with the VIP package (the amount of the
+   *  extra marked "projector" / "starlink" on the Pricing page), e.g. 5. */
+  surchargePerNight: { projector: number | null; starlink: number | null }
   terms: { title: string; publishedAt: string } | null
   staffName: string | null
   today: Date
@@ -103,8 +106,15 @@ export function buildContractValues(src: ContractSource): ContractValues {
   const [d1, d2] = src.drivers
   const address = [s(r?.street), [s(r?.postal_code), s(r?.city)].filter(Boolean).join(' '), s(r?.country)].filter(Boolean).join(', ')
   const n = nights(src.pickupAt, src.returnAt, timeZone)
-  const devices = (src.extrasByRole.projector ? 1 : 0) + (src.extrasByRole.starlink ? 1 : 0)
-  const over10 = n !== null && devices > 0 ? Math.max(n - 10, 0) : null
+  // Projector and Starlink come with the VIP package; beyond 10 nights each chosen one costs a
+  // surcharge per extra night (Epic VZP 3.12).
+  const roles = src.extrasByRole
+  // Lines that don't apply (no VIP package, no second driver) show a dash instead of a blank.
+  const NA = '—'
+  const devices = (['projector', 'starlink'] as const).filter((d) => roles.vip && roles[d])
+  const over10 = roles.vip && n !== null ? Math.max(n - 10, 0) : null
+  const rates = devices.map((d) => src.surchargePerNight[d])
+  const surcharge = over10 !== null && rates.every((r) => r !== null) ? over10 * rates.reduce<number>((a, r) => a + (r ?? 0), 0) : null
   const hhmm = (t: string | null) => (t ? t.slice(0, 5) : '')
   const makeModel = [s(v?.make), s(v?.model)].filter(Boolean).join(' ') || s(v?.name)
 
@@ -124,8 +134,8 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'renter.signer_name_function': s(r?.represented_by),
     'driver1.name': s(d1?.full_name),
     'driver1.licence': s(d1?.licence_number),
-    'driver2.name': s(d2?.full_name),
-    'driver2.licence': s(d2?.licence_number),
+    'driver2.name': d2 ? s(d2.full_name) : NA,
+    'driver2.licence': d2 ? s(d2.licence_number) : NA,
     'vehicle.make_model': makeModel,
     'vehicle.year': s(v?.year),
     'vehicle.plate': s(v?.plate),
@@ -145,10 +155,10 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'price.preparation': money(src.prices.preparation, locale),
     'price.extras': money(src.prices.extras, locale),
     'price.total': money(src.prices.total, locale),
-    'vip.price': src.extrasByRole.vip ? money(src.prices.vip, locale) : '',
-    'surcharge.nights_over_10': over10 === null ? '' : String(over10),
-    'surcharge.total': '',
-    'starlink.data_limit': src.extrasByRole.starlink ? s(v?.starlink_data_limit) : '',
+    'vip.price': roles.vip ? money(src.prices.vip, locale) : NA,
+    'surcharge.nights_over_10': !roles.vip ? NA : over10 === null ? '' : String(over10),
+    'surcharge.total': !roles.vip ? NA : surcharge === null ? '' : money(surcharge, locale),
+    'starlink.data_limit': !roles.vip ? NA : roles.starlink ? s(v?.starlink_data_limit) : NA,
     'terms.version': s(src.terms?.title),
     'terms.effective_date': src.terms ? date(src.terms.publishedAt, locale, timeZone) : '',
     'sign.place': s(src.defaults.pickupPlace),
@@ -160,8 +170,8 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'travel.slovakia_only': false,
     'vip.yes': src.extrasByRole.vip,
     'vip.no': !src.extrasByRole.vip,
-    'surcharge.projector': src.extrasByRole.projector,
-    'surcharge.starlink': src.extrasByRole.starlink,
+    'surcharge.projector': roles.vip && roles.projector,
+    'surcharge.starlink': roles.vip && roles.starlink,
     'price.paid': false,
     'price.unpaid': false,
     'deposit.received': false,
@@ -172,10 +182,22 @@ export function buildContractValues(src: ContractSource): ContractValues {
   return out
 }
 
-/** Made-up booking for the template preview. */
-export function sampleContractSource(locale: string, timeZone: string, today = new Date()): ContractSource {
-  const pickup = new Date(today.getTime() + 14 * 86_400_000)
+export interface SampleOptions {
+  vip?: boolean
+  secondDriver?: boolean
+  /** Pickup day (handover and signing happen that day); default: two weeks from today. */
+  pickup?: Date
+}
+
+/** Made-up booking for the template preview: 12 nights, by default with the VIP package,
+ *  Starlink beyond 10 nights and two drivers. Prices add up: rental 1 440 + preparation 50 +
+ *  extras 60 (+ VIP 150 + Starlink 2 nights × 5) = 1 550 (1 710 with VIP). */
+export function sampleContractSource(locale: string, timeZone: string, opts: SampleOptions = {}): ContractSource {
+  const vip = opts.vip ?? true
+  const pickup = opts.pickup ?? new Date(Date.now() + 14 * 86_400_000)
   const ret = new Date(pickup.getTime() + 12 * 86_400_000)
+  const drivers = [{ full_name: 'Ján Vzorový', licence_number: 'SK123456' }]
+  if (opts.secondDriver ?? true) drivers.push({ full_name: 'Jana Vzorová', licence_number: 'SK654321' })
   return {
     locale, timeZone,
     bookingNumber: 'BK-20270101-AB12',
@@ -188,13 +210,23 @@ export function sampleContractSource(locale: string, timeZone: string, today = n
       email: 'jan.vzorovy@example.com', company_name: 'Vzorová firma s.r.o.', company_ico: '12 345 678',
       company_dic: '2020000000', company_ic_dph: 'SK2020000000', represented_by: 'Ján Vzorový, konateľ',
     },
-    drivers: [{ full_name: 'Ján Vzorový', licence_number: 'SK123456' }, { full_name: 'Jana Vzorová', licence_number: 'SK654321' }],
-    vehicle: { make: 'Fiat', model: 'Ducato', year: 2024, plate: 'PU000XX', vin: 'ZFA25000000000000', max_weight_kg: 3500, seats: 4, berths: 4, has_gps: true, starlink_data_limit: '50 GB' },
+    drivers,
+    vehicle: { make: 'Fiat', model: 'Ducato', year: 2024, plate: 'PU000XX', vin: 'ZFA25000000000000', max_weight_kg: 3500, seats: 4, berths: 4, has_gps: true, starlink_data_limit: '50 GB (vzor)' },
     defaults: { pickupPlace: 'Lednické Rovne', pickupTime: '12:00', returnTime: '12:00' },
-    prices: { rental: 1440, preparation: 50, extras: 60, vip: 150, total: 1700 },
-    extrasByRole: { vip: true, projector: false, starlink: true },
-    terms: { title: 'VZP 2026-12-04.1', publishedAt: today.toISOString() },
+    prices: { rental: 1440, preparation: 50, extras: 60, vip: vip ? 150 : null, total: vip ? 1710 : 1550 },
+    extrasByRole: { vip, projector: false, starlink: vip },
+    surchargePerNight: { projector: 5, starlink: 5 },
+    terms: { title: '2026-12-04.1', publishedAt: '2026-12-04T12:00:00Z' },
     staffName: 'Peter Vzorový, technik',
-    today,
+    today: pickup,
   }
+}
+
+/** What staff fill in at a completed handover (for the preview): destination, travel decision,
+ *  payment and deposit. */
+export const SAMPLE_HANDOVER_ENTRIES: ContractValues = {
+  'travel.countries': 'Rakúsko, Maďarsko',
+  'travel.allowed': true,
+  'price.paid': true,
+  'deposit.received': true,
 }

@@ -34,7 +34,7 @@ export interface RenderInput {
 
 type Piece =
   | { kind: 'word'; text: string; bold: boolean }
-  | { kind: 'space' }
+  | { kind: 'space'; n: number }
   | { kind: 'box'; checked: boolean }
   | { kind: 'sig'; who: 'renter' | 'staff' }
 
@@ -55,7 +55,7 @@ function pieces(tokens: Token[], values: ContractValues, boldText: boolean): Pie
   const words = (text: string, bold: boolean) => {
     text.split(/(\s+)/).forEach((part) => {
       if (part === '') return
-      if (/^\s+$/.test(part)) out.push({ kind: 'space' })
+      if (/^\s+$/.test(part)) out.push({ kind: 'space', n: part.length >= 3 ? part.length : 1 }) // wide gaps stay wide
       else out.push({ kind: 'word', text: part, bold })
     })
   }
@@ -74,7 +74,7 @@ function pieces(tokens: Token[], values: ContractValues, boldText: boolean): Pie
 
 function width(p: Piece, ctx: Ctx, size: number): number {
   if (p.kind === 'word') return (p.bold ? ctx.bold : ctx.regular).widthOfTextAtSize(p.text, size)
-  if (p.kind === 'space') return ctx.regular.widthOfTextAtSize(' ', size)
+  if (p.kind === 'space') return ctx.regular.widthOfTextAtSize(' ', size) * p.n
   if (p.kind === 'box') return BOX + 2
   return 150
 }
@@ -173,14 +173,27 @@ function drawFlow(ctx: Ctx, list: Piece[], opts: { size: number; lineH: number; 
   ctx.y -= opts.after ?? 0
 }
 
-function drawTable(ctx: Ctx, rows: Token[][][], values: ContractValues) {
+type TableRow = { laid: Line[][]; spans: number[]; h: number }
+
+function measureTable(ctx: Ctx, rows: Token[][][], values: ContractValues): { rows: TableRow[]; colW: number; h: number } {
   const cols = Math.max(...rows.map((r) => r.length))
   const colW = CONTENT_W / cols
-  ctx.y -= 2
-  rows.forEach((cells, ri) => {
+  const out = rows.map((cells, ri) => {
     const spans = cells.map((_, i) => (i === cells.length - 1 ? cols - i : 1))
     const laid = cells.map((cell, i) => layout(pieces(cell, values, ri === 0 && rows.length > 1 && isHeaderRow(rows[0])), ctx, colW * spans[i] - CELL_PAD * 2, SIZE, LINE))
     const h = Math.max(...laid.map((ls) => ls.reduce((a, l) => a + l.height, 0))) + CELL_PAD * 2
+    return { laid, spans, h }
+  })
+  return { rows: out, colW, h: out.reduce((a, r) => a + r.h, 0) + 6 }
+}
+
+function drawTable(ctx: Ctx, rows: Token[][][], values: ContractValues) {
+  const t = measureTable(ctx, rows, values)
+  // Keep a table on one page when it fits on one.
+  if (t.h <= PAGE_H - MARGIN * 2 - FOOTER) ensure(ctx, t.h)
+  const colW = t.colW
+  ctx.y -= 2
+  t.rows.forEach(({ laid, spans, h }) => {
     ensure(ctx, h)
     let x = MARGIN
     laid.forEach((lines, i) => {
@@ -196,6 +209,14 @@ function drawTable(ctx: Ctx, rows: Token[][][], values: ContractValues) {
     ctx.y -= h
   })
   ctx.y -= 4
+}
+
+/** A one-line numbered sub-heading ("5.5 Najvyššia povolená rýchlosť") or a line ending in ":"
+ *  introduces what follows, so it is kept on the same page as it. */
+function isLeadIn(tokens: Token[], lines: number): boolean {
+  if (lines !== 1) return false
+  const text = tokens.map((t) => (t.kind === 'text' ? t.text : 'x')).join('').trim()
+  return text.endsWith(':') || (/^\d+(\.\d+)+\s+\S/.test(text) && !/[.!?]$/.test(text))
 }
 
 /** A first row written in capitals (e.g. "| PRENAJÍMATEĽ | NÁJOMCA |") is drawn bold. */
@@ -223,21 +244,43 @@ export async function renderContractPdf(input: RenderInput): Promise<Uint8Array>
   if (input.signatures?.renter) ctx.sigs.renter = await doc.embedPng(input.signatures.renter)
   if (input.signatures?.staff) ctx.sigs.staff = await doc.embedPng(input.signatures.staff)
 
+  const blocks = parseTemplate(input.body)
+  const pageRoom = PAGE_H - MARGIN * 2 - FOOTER
+  // Height of what must stay with a heading or lead-in line: a whole table (when it fits on a
+  // page) or the first two lines of a paragraph.
+  const nextNeed = (i: number): number => {
+    let j = i + 1
+    while (blocks[j]?.kind === 'gap') j++
+    const b = blocks[j]
+    if (!b) return 0
+    if (b.kind === 'table') {
+      const h = measureTable(ctx, b.rows, input.values).h
+      return h <= pageRoom * 0.6 ? h : LINE * 3
+    }
+    if (b.kind === 'paragraph') {
+      const n = layout(pieces(b.tokens, input.values, false), ctx, CONTENT_W, SIZE, LINE).length
+      // A lead-in line brings what it introduces along (heading → "3.1 …" → table).
+      return isLeadIn(b.tokens, n) ? LINE + nextNeed(j) : Math.min(n, 2) * LINE
+    }
+    return LINE * 2
+  }
+
   let first = true
-  for (const block of parseTemplate(input.body)) {
-    if (block.kind === 'gap') { ctx.y -= LINE / 2; continue }
-    if (block.kind === 'table') { drawTable(ctx, block.rows, input.values); continue }
+  blocks.forEach((block, i) => {
+    if (block.kind === 'gap') { ctx.y -= LINE / 2; return }
+    if (block.kind === 'table') { drawTable(ctx, block.rows, input.values); return }
     if (block.kind === 'title') {
       drawFlow(ctx, pieces(block.tokens, input.values, true), { size: 14, lineH: 18, center: true, after: first ? 2 : 0 })
     } else if (block.kind === 'heading') {
-      // Keep a heading with at least two lines of what follows.
-      ensure(ctx, LINE * 3 + 6)
+      ensure(ctx, 6 + 14 + 2 + nextNeed(i))
       drawFlow(ctx, pieces(block.tokens, input.values, true), { size: 10.5, lineH: 14, before: 6, after: 2 })
     } else {
-      drawFlow(ctx, pieces(block.tokens, input.values, false), { size: SIZE, lineH: LINE })
+      const list = pieces(block.tokens, input.values, false)
+      if (isLeadIn(block.tokens, layout(list, ctx, CONTENT_W, SIZE, LINE).length)) ensure(ctx, LINE + nextNeed(i))
+      drawFlow(ctx, list, { size: SIZE, lineH: LINE })
     }
     first = false
-  }
+  })
 
   const pages = doc.getPages()
   pages.forEach((page, i) => {
