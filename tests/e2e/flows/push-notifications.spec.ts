@@ -125,16 +125,20 @@ test('the queue and delivery functions are locked down', async () => {
 });
 
 test('a missed handover queues exactly one push; muting the type stops it', async () => {
-  // Make sure this person is in the audience, whatever their role.
+  // Make sure this person is in the audience, whatever their role. All-day quiet hours keep
+  // the live delivery job from sending (and changing the status of) these test pushes.
   const set = await db.from('company_notification_settings').upsert(
     { company_id: DEMO_COMPANY_ID, notification_type: TYPE, enabled: true, audience: ['everyone'] },
     { onConflict: 'company_id,notification_type' },
   );
   expect(set.error).toBeNull();
   await db.from('staff_notification_prefs').upsert(
-    { profile_id: profileId, company_id: DEMO_COMPANY_ID, muted_types: [], quiet_start: null, quiet_end: null },
+    { profile_id: profileId, company_id: DEMO_COMPANY_ID, muted_types: [], quiet_start: '00:00:00', quiet_end: '23:59:59' },
     { onConflict: 'profile_id' },
   );
+  await db.rpc('register_push_subscription', {
+    p_endpoint: endpoint, p_p256dh: 'BE2E' + 'A'.repeat(83), p_auth: 'e2eAuthSecret00', p_locale: 'en', p_user_agent: 'Playwright e2e',
+  });
 
   const b1 = await missedBooking();
   const q1 = await db.rpc('queue_missed_handover_pushes', { p_company_id: DEMO_COMPANY_ID });

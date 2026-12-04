@@ -96,7 +96,8 @@ test.beforeAll(async () => {
   vehicleId = (await vq).data![0].id;
   expect((await db.from('company_settings').update({ widget_public_enabled: true, booking_requests_enabled: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
 
-  // A device, everyone in the audience, nothing muted.
+  // A device, everyone in the audience, nothing muted. All-day quiet hours keep the live
+  // delivery job from sending (and changing the status of) this person's test pushes.
   expect((await db.rpc('register_push_subscription', {
     p_endpoint: endpoint, p_p256dh: 'BE2E' + 'B'.repeat(83), p_auth: 'e2eAuthSecret00', p_locale: 'en', p_user_agent: 'Playwright e2e',
   })).error).toBeNull();
@@ -105,7 +106,7 @@ test.beforeAll(async () => {
     { onConflict: 'company_id,notification_type' },
   )).error).toBeNull();
   expect((await db.from('staff_notification_prefs').upsert(
-    { profile_id: profileId, company_id: DEMO_COMPANY_ID, muted_types: [], quiet_start: null, quiet_end: null },
+    { profile_id: profileId, company_id: DEMO_COMPANY_ID, muted_types: [], quiet_start: '00:00:00', quiet_end: '23:59:59' },
     { onConflict: 'profile_id' },
   )).error).toBeNull();
 });
@@ -124,6 +125,10 @@ test.afterAll(async () => {
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('camperflow:install-dismissed', '1'));
+  // The fake device is removed again if a push service rejects it: register it every time.
+  await db.rpc('register_push_subscription', {
+    p_endpoint: endpoint, p_p256dh: 'BE2E' + 'B'.repeat(83), p_auth: 'e2eAuthSecret00', p_locale: 'en', p_user_agent: 'Playwright e2e',
+  });
 });
 
 test('the new functions are not open to anonymous visitors or other companies', async () => {
