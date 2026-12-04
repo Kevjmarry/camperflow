@@ -561,7 +561,8 @@
       "language": "Jazyk",
       "more": "Viac",
       "requests": "Žiadosti",
-      "notifications": "Upozornenia"
+      "notifications": "Upozornenia",
+      "terms": "Obchodné podmienky"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -2697,7 +2698,13 @@
         "rate_limited": "Práve dostávame veľa žiadostí. Skúste to prosím neskôr.",
         "disabled": "Žiadosti o rezerváciu momentálne nie sú dostupné.",
         "invalid_dates": "Skontrolujte prosím dátumy.",
-        "minStay": "Minimálny pobyt pre tieto dátumy je {n, plural, one {# noc} few {# noci} other {# nocí}}."
+        "minStay": "Minimálny pobyt pre tieto dátumy je {n, plural, one {# noc} few {# noci} other {# nocí}}.",
+        "terms_required": "Pre odoslanie žiadosti prosím potvrďte súhlas s obchodnými podmienkami.",
+        "terms_outdated": "Obchodné podmienky boli práve aktualizované. Obnovte prosím stránku a potvrďte novú verziu."
+      },
+      "terms": {
+        "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
+        "required": "Pre odoslanie žiadosti prosím potvrďte súhlas s obchodnými podmienkami."
       }
     }
   },
@@ -2823,7 +2830,8 @@
     "declinedSubject": "Vaša žiadosť o rezerváciu – {company}",
     "declinedIntro": "Žiaľ, {company} nemôže prijať vašu žiadosť o {vehicle} od {pickup} do {return}.",
     "declinedOutro": "Dátumy už pre vás nie sú držané. Pokojne pošlite novú žiadosť na iné dátumy.",
-    "checkinCta": "Ušetrite čas pri prevzatí – vyplňte svoje údaje online:"
+    "checkinCta": "Ušetrite čas pri prevzatí – vyplňte svoje údaje online:",
+    "termsAttached": "V prílohe: {title} (verzia {version}), s ktorými ste pri tejto žiadosti súhlasili."
   },
   "staffRequests": {
     "back": "Späť na prehľad",
@@ -2882,7 +2890,12 @@
       "invalid_price": "Zadajte platnú cenu.",
       "generic": "Niečo sa pokazilo. Skúste to znova."
     },
-    "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže widget neprijíma žiadosti o rezerváciu. Pre aktiváciu kontaktujte CamperFlow."
+    "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže widget neprijíma žiadosti o rezerváciu. Pre aktiváciu kontaktujte CamperFlow.",
+    "terms": {
+      "label": "Podmienky",
+      "accepted": "Verzia {version} ({language}) prijatá {at}",
+      "emailed": "PDF odoslané hosťovi"
+    }
   },
   "staffNotifications": {
     "back": "Späť",
@@ -3076,5 +3089,45 @@
     "pickup": "Prevzatie: {date}",
     "cta": "Ušetrite čas pri prevzatí a vyplňte svoje údaje online:",
     "outro": "Pri prevzatí skontrolujeme už len váš doklad totožnosti a vodičský preukaz a podpíšete nájomnú zmluvu."
+  },
+  "staffTerms": {
+    "back": "Späť na nastavenia firmy",
+    "title": "Obchodné podmienky",
+    "subtitle": "Hostia tieto podmienky prijímajú pri odoslaní žiadosti o rezerváciu. Nahrajte jedno PDF pre každý jazyk; hostia bez svojho jazyka dostanú váš predvolený jazyk.",
+    "upload": {
+      "title": "Zverejniť novú verziu",
+      "help": "Nová verzia platí len pre nové žiadosti. Už odoslané žiadosti si ponechajú verziu, ktorú hosť prijal.",
+      "language": "Jazyk",
+      "docTitle": "Názov",
+      "docTitlePlaceholder": "napr. Všeobecné zmluvné podmienky 2026",
+      "file": "PDF súbor (max. 4 MB)",
+      "warning": "Zverejnenú verziu nemožno zmeniť ani vymazať. Pred zverejnením súbor skontrolujte.",
+      "publish": "Zverejniť",
+      "publishing": "Zverejňuje sa…"
+    },
+    "published": "Zverejnené ako verzia {version}.",
+    "unchanged": "Tento súbor je už aktuálnou verziou ({version}).",
+    "versions": {
+      "title": "Verzie",
+      "none": "Zatiaľ nie sú zverejnené žiadne podmienky. Žiadosti o rezerváciu fungujú bez zaškrtávacieho políčka, kým nejaké nezverejníte.",
+      "version": "Verzia {version}",
+      "current": "Aktuálna od {from}",
+      "retired": "Platila {from} – {to}",
+      "view": "Zobraziť PDF"
+    },
+    "languages": {
+      "sk": "Slovenčina",
+      "en": "Angličtina",
+      "de": "Nemčina",
+      "pl": "Poľština",
+      "cs": "Čeština"
+    },
+    "errors": {
+      "required": "Vyberte PDF súbor a zadajte názov.",
+      "too_large": "Súbor je väčší ako 4 MB.",
+      "not_pdf": "Súbor nie je PDF.",
+      "forbidden": "Podmienky môžu zverejňovať len manažéri.",
+      "generic": "Zverejnenie zlyhalo. Skúste to znova."
+    }
   }
 }

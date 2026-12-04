@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID, E2E_BOOKING_PREFIX } from '../fixtures/demo-guard';
+import { demoTermsId } from '../fixtures/terms';
 
 // Booking system PR 4 — migration 097: booking requests.
 // Alpine demo company only. Requests go in through submit_booking_request() as anon, so no
@@ -21,6 +22,7 @@ let db: SupabaseClient;
 let anon: SupabaseClient;
 let vehicleId: string;
 let bookingId: string | null = null;
+let termsId: string;
 let original: { widget_public_enabled: boolean; booking_requests_enabled: boolean } | null = null;
 
 async function cleanup() {
@@ -49,6 +51,7 @@ test.beforeAll(async () => {
   expect(vehicles?.length, 'demo widget needs at least one vehicle').toBe(1);
   vehicleId = vehicles![0].id;
 
+  termsId = await demoTermsId(db); // the demo company has published T&C (migration 105)
   await cleanup();
   const on = await db
     .from('company_settings')
@@ -74,6 +77,7 @@ async function submit(pickup: string, ret: string, email: string, extra: Record<
     p_guest_name: GUEST,
     p_guest_email: email,
     p_locale: 'en',
+    p_terms_document_id: termsId,
     ...extra,
   });
   expect(error).toBeNull();

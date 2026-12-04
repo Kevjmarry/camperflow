@@ -51,7 +51,7 @@ export default function RequestsPage() {
   const load = async () => {
     if (!company?.id) return;
     const [reqRes, vehRes, setRes, pricingData] = await Promise.all([
-      supabase.from("booking_requests").select("*").eq("company_id", company.id).order("created_at", { ascending: false }).limit(300),
+      supabase.from("booking_requests").select("*, terms_acceptances(accepted_at, emailed_at, legal_documents(version, locale, title))").eq("company_id", company.id).order("created_at", { ascending: false }).limit(300),
       supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id),
       supabase.from("company_settings").select("extras_catalog, booking_currency").eq("id", company.id).maybeSingle(),
       loadPricingData(supabase, company.id),

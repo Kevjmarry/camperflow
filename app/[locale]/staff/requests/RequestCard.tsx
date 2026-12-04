@@ -28,6 +28,12 @@ export interface RequestRow {
   decided_at: string | null;
   booking_id: string | null;
   created_at: string;
+  /** T&C the guest accepted (migration 105), embedded by the Requests page. */
+  terms_acceptances?: {
+    accepted_at: string;
+    emailed_at: string | null;
+    legal_documents: { version: number; locale: string; title: string } | null;
+  }[];
 }
 
 interface Props {
@@ -99,6 +105,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   const muted: React.CSSProperties = { color: "rgb(var(--muted))" };
   const badgeColor: Record<string, string> = { pending: "var(--warning)", confirmed: "var(--success)", declined: "var(--danger)", expired: "var(--muted)", cancelled: "var(--muted)" };
   const nights = nightsBetween(req.pickup_date, req.return_date);
+  const terms = req.terms_acceptances?.[0];
 
   return (
     <article data-testid={`request-card-${req.id}`} data-status={status}
@@ -129,6 +136,19 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         <div style={row}><span style={muted}>{t("currentPrice")}</span><span>{money(currentTotal)}</span></div>
       )}
       {req.final_price != null && <div style={row}><span style={muted}>{t("finalPrice")}</span><span>{money(req.final_price)}</span></div>}
+      {terms?.legal_documents && (
+        <div style={row}>
+          <span style={muted}>{t("terms.label")}</span>
+          <span data-testid="request-terms">
+            {t("terms.accepted", {
+              version: terms.legal_documents.version,
+              language: terms.legal_documents.locale.toUpperCase(),
+              at: new Date(terms.accepted_at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }),
+            })}
+            {terms.emailed_at ? ` · ${t("terms.emailed")}` : ""}
+          </span>
+        </div>
+      )}
       {req.message && <p style={{ margin: 0, fontSize: "14px", whiteSpace: "pre-wrap", ...muted }}>“{req.message}”</p>}
       {req.staff_note && <p style={{ margin: 0, fontSize: "13px", ...muted }}>{t("noteSent")}: {req.staff_note}</p>}
       {req.booking_id && (
