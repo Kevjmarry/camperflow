@@ -377,13 +377,6 @@ export default async function OperationsPage({
 
           {/* Sections */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-            <OperationsTimelineClient
-              vehicles={timelineData.vehicles}
-              bookings={timelineData.bookings}
-              vehicleBlocks={timelineData.vehicleBlocks}
-              companyTimezone={timelineData.companyTimezone}
-              today={timelineData.today}
-            />
 
             {/* Mobile: this div IS the card. Desktop: transparent passthrough. */}
             <div className="surface page-surface ops-inner-card">
@@ -393,9 +386,6 @@ export default async function OperationsPage({
                     <OperationsMissedHandovers rows={missedHandovers} companyTimezone={timelineData.companyTimezone} />
                   </div>
                 )}
-                <div id="ops-section-on-rent">
-                  <OperationsOnRentNow rows={onRentNow} companyTimezone={timelineData.companyTimezone} />
-                </div>
                 <div id="ops-section-next-up">
                   <OperationsNextUp
                     pickups={nextPickups}
@@ -406,6 +396,10 @@ export default async function OperationsPage({
                     whatsappTemplates={whatsappTemplates}
                     today={getDemoToday(timelineData.companyId).toISOString()}
                   />
+                </div>
+
+                <div id="ops-section-reminders">
+                  <OperationsInvoiceReminders reminders={invoiceReminders} whatsappTemplates={whatsappTemplates} />
                 </div>
 
                 {/* Attention needed strip */}
@@ -455,10 +449,21 @@ export default async function OperationsPage({
                   </div>
                 )}
 
-                <div id="ops-section-reminders">
-                  <OperationsInvoiceReminders reminders={invoiceReminders} whatsappTemplates={whatsappTemplates} />
+
+                <div id="ops-section-on-rent">
+                  <OperationsOnRentNow rows={onRentNow} companyTimezone={timelineData.companyTimezone} />
                 </div>
               </div>
+            </div>
+
+            <div id="ops-section-timeline">
+              <OperationsTimelineClient
+                vehicles={timelineData.vehicles}
+                bookings={timelineData.bookings}
+                vehicleBlocks={timelineData.vehicleBlocks}
+                companyTimezone={timelineData.companyTimezone}
+                today={timelineData.today}
+              />
             </div>
 
           </div>
