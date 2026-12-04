@@ -351,7 +351,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
           }
         }
       `}</style>
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }} data-testid="next-up-view-switch">
         <div style={{ display: 'inline-flex', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
           {(['card', 'list'] as const).map((mode) => (
             <button
