@@ -45,6 +45,17 @@ function safeLocale(l: string): string {
   return LOCALES.includes(l) ? l : 'en'
 }
 
+// Notification type → key in the 'push' messages namespace.
+const MESSAGE_KEYS: Record<string, string> = {
+  missed_handover: 'missedHandover',
+  new_booking_request: 'newBookingRequest',
+  request_expiring: 'requestExpiring',
+  handover_tomorrow: 'handoverTomorrow',
+  return_today: 'returnToday',
+  overdue_return: 'overdueReturn',
+  booking_cancelled: 'bookingCancelled',
+}
+
 /** Text of a queued push in the device's language. */
 export async function buildMessage(type: string, payload: Record<string, unknown>, locale: string, dedupeTag: string): Promise<PushMessage> {
   const loc = safeLocale(locale)
@@ -52,10 +63,17 @@ export async function buildMessage(type: string, payload: Record<string, unknown
   const path = typeof payload.path === 'string' && payload.path.startsWith('/staff/') ? payload.path : '/staff/operations'
   const str = (k: string) => (typeof payload[k] === 'string' ? (payload[k] as string) : '')
 
-  if (type === 'missed_handover') {
+  const key = MESSAGE_KEYS[type]
+  if (key) {
+    const dates = [str('pickup_date'), str('return_date')].filter(Boolean)
+      .map((d) => new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`)))
+      .join(' – ')
     return {
-      title: t('missedHandover.title'),
-      body: t('missedHandover.body', { booking: str('booking_number'), vehicle: str('vehicle_name'), customer: str('customer_name') }),
+      title: t(`${key}.title`),
+      body: t(`${key}.body`, {
+        booking: str('booking_number'), vehicle: str('vehicle_name'), customer: str('customer_name'),
+        guest: str('guest_name'), dates,
+      }),
       url: `/${loc}${path}`,
       tag: dedupeTag,
     }
