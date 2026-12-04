@@ -101,6 +101,6 @@ COMMIT;
 -- First create the user in Supabase → Authentication → Users → Add user (email + password,
 -- "Auto Confirm User" ticked). Then run this with that email in place of E2E_B_EMAIL:
 --
--- INSERT INTO public.staff_profiles (auth_user_id, company_id, name, email, role, can_manage, can_clean, can_mechanical, active)
--- SELECT u.id, 'e2eb0000-0000-4000-8000-00000000000b', 'E2E Staff B', u.email, 'admin', true, true, true, true
+-- INSERT INTO public.staff_profiles (auth_user_id, company_id, first_name, last_name, name, email, role, can_manage, can_clean, can_mechanical, active)
+-- SELECT u.id, 'e2eb0000-0000-4000-8000-00000000000b', 'E2E', 'Staff B', 'E2E Staff B', u.email, 'admin', true, true, true, true
 --   FROM auth.users u WHERE u.email = 'E2E_B_EMAIL';
