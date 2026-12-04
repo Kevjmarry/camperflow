@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 
 // Phase 0 (migration 104): evidence storage.
-//   - Staff may write only into their own company's folder (no more trust in user_metadata).
+//   - Staff may write only into their own company's folder (already true live; kept as a guard).
 //   - ID document photos live in the private bucket: not readable by link or by anon, only
 //     by staff of the company (directly or through /api/staff/evidence-file).
 // Uses small test files under the demo company's folder and removes them afterwards.
