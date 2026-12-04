@@ -57,6 +57,10 @@ function SeverityChip({
 
 // ─────────────────────────────────────────────────────────────────────────────
 
+const ON_RENT_LIMIT = 5
+// Beyond this many days a "(in Nd)" suffix is noise: the date (with its year) says enough.
+const RELATIVE_MAX_DAYS = 30
+
 export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
   const { locale } = useParams<{ locale: string }>()
   const t = useTranslations('staff.operations.onRentNow')
@@ -66,6 +70,9 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
   // identical output (absolute date only). Populated together after mount.
   const [mounted, setMounted] = useState(false)
   const [relSuffixes, setRelSuffixes] = useState<Record<string, string>>({})
+  // Long lists show the next few returns first.
+  const [showAll, setShowAll] = useState(false)
+  const visibleRows = showAll ? rows : rows.slice(0, ON_RENT_LIMIT)
 
   function formatDateShort(iso: string) {
     const d = new Date(iso)
@@ -73,6 +80,7 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
       const now = new Date()
       if (d.toDateString() === now.toDateString()) return tOps('countdown.today')
       if (d.toDateString() === new Date(now.getTime() + 86_400_000).toDateString()) return tOps('countdown.tomorrow')
+      if (d.getFullYear() !== now.getFullYear()) return d.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })
     }
     return d.toLocaleDateString(locale, { month: 'short', day: 'numeric' })
   }
@@ -96,6 +104,7 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
       const absDiffMs = Math.abs(diffMs)
       const absDiffH = Math.round(absDiffMs / (1000 * 60 * 60))
       const absDiffD = Math.round(absDiffMs / (1000 * 60 * 60 * 24))
+      if (!r.isOverdue && absDiffD > RELATIVE_MAX_DAYS) return
       suffixes[String(r.id)] = r.isOverdue
         ? (absDiffH < 24 ? t('overdueHours', { count: absDiffH }) : t('overdueDays', { count: absDiffD }))
         : (absDiffH < 24 ? t('inHours', { count: absDiffH }) : t('inDaysShort', { count: absDiffD }))
@@ -237,10 +246,10 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
         <p style={{ fontSize: '14px', color: 'rgb(var(--muted))' }}>{t('empty')}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-          {rows.map((r) => {
+          {visibleRows.map((r) => {
             const label = returnLabel(r)
             return (
-              <div key={r.id} className="on-rent-row">
+              <div key={r.id} className="on-rent-row" data-testid={`on-rent-row-${r.id}`}>
 
                 {/* ── Vehicle col (desktop) / Vehicle + View header (mobile) ── */}
                 <div className="on-rent-col-vehicle" style={{ minWidth: 0 }}>
@@ -402,6 +411,16 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
               </div>
             )
           })}
+          {rows.length > ON_RENT_LIMIT && (
+            <button
+              type="button"
+              data-testid="on-rent-show-all"
+              onClick={() => setShowAll((v) => !v)}
+              style={{ alignSelf: 'center', marginTop: 'var(--space-2)', padding: '6px 14px', fontSize: '13px', fontWeight: 500, color: 'rgb(var(--brand))', background: 'none', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', cursor: 'pointer' }}
+            >
+              {showAll ? t('showFewer') : t('showAll', { count: rows.length })}
+            </button>
+          )}
         </div>
       )}
     </div>
