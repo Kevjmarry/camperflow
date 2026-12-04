@@ -2928,6 +2928,30 @@
       "missed_handover": {
         "name": "Missed handover",
         "description": "The morning after a pickup day ends without a completed handover."
+      },
+      "new_booking_request": {
+        "name": "New booking request",
+        "description": "As soon as a guest sends a booking request."
+      },
+      "request_expiring": {
+        "name": "Request expires soon",
+        "description": "12 hours before an unanswered request expires."
+      },
+      "handover_tomorrow": {
+        "name": "Handover tomorrow",
+        "description": "From 15:00 the day before a pickup, to get the vehicle ready."
+      },
+      "return_today": {
+        "name": "Return today",
+        "description": "In the morning of a return day."
+      },
+      "overdue_return": {
+        "name": "Overdue return",
+        "description": "One hour after the return time, if the return is not done."
+      },
+      "booking_cancelled": {
+        "name": "Booking cancelled",
+        "description": "When someone else cancels a booking."
       }
     }
   },
@@ -2939,6 +2963,30 @@
     "test": {
       "title": "CamperFlow",
       "body": "Notifications work on this device."
+    },
+    "newBookingRequest": {
+      "title": "New booking request",
+      "body": "{guest} · {vehicle} · {dates}. Tap to answer."
+    },
+    "requestExpiring": {
+      "title": "Request expires soon",
+      "body": "{guest} · {vehicle}: still no answer. It expires in less than 12 hours."
+    },
+    "handoverTomorrow": {
+      "title": "Handover tomorrow",
+      "body": "{booking} · {vehicle} · {customer}. Get the vehicle ready."
+    },
+    "returnToday": {
+      "title": "Return today",
+      "body": "{booking} · {vehicle} · {customer} comes back today."
+    },
+    "overdueReturn": {
+      "title": "Overdue return",
+      "body": "{booking} · {vehicle} · {customer}: the return time has passed."
+    },
+    "bookingCancelled": {
+      "title": "Booking cancelled",
+      "body": "{booking} · {vehicle} · {customer} was cancelled."
     }
   }
 }

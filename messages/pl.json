@@ -2928,6 +2928,30 @@
       "missed_handover": {
         "name": "Pominięte wydanie",
         "description": "Rano po dniu odbioru bez ukończonego wydania pojazdu."
+      },
+      "new_booking_request": {
+        "name": "Nowa prośba o rezerwację",
+        "description": "Gdy tylko gość wyśle prośbę o rezerwację."
+      },
+      "request_expiring": {
+        "name": "Prośba wkrótce wygaśnie",
+        "description": "12 godzin przed wygaśnięciem prośby bez odpowiedzi."
+      },
+      "handover_tomorrow": {
+        "name": "Wydanie jutro",
+        "description": "Od 15:00 dzień przed odbiorem, aby przygotować pojazd."
+      },
+      "return_today": {
+        "name": "Zwrot dzisiaj",
+        "description": "Rano w dniu zwrotu."
+      },
+      "overdue_return": {
+        "name": "Opóźniony zwrot",
+        "description": "Godzinę po czasie zwrotu, jeśli zwrot nie jest ukończony."
+      },
+      "booking_cancelled": {
+        "name": "Rezerwacja anulowana",
+        "description": "Gdy ktoś inny anuluje rezerwację."
       }
     }
   },
@@ -2939,6 +2963,30 @@
     "test": {
       "title": "CamperFlow",
       "body": "Powiadomienia działają na tym urządzeniu."
+    },
+    "newBookingRequest": {
+      "title": "Nowa prośba o rezerwację",
+      "body": "{guest} · {vehicle} · {dates}. Stuknij, aby odpowiedzieć."
+    },
+    "requestExpiring": {
+      "title": "Prośba wkrótce wygaśnie",
+      "body": "{guest} · {vehicle}: nadal bez odpowiedzi. Wygaśnie za mniej niż 12 godzin."
+    },
+    "handoverTomorrow": {
+      "title": "Wydanie jutro",
+      "body": "{booking} · {vehicle} · {customer}. Przygotuj pojazd."
+    },
+    "returnToday": {
+      "title": "Zwrot dzisiaj",
+      "body": "{booking} · {vehicle} · {customer} wraca dzisiaj."
+    },
+    "overdueReturn": {
+      "title": "Opóźniony zwrot",
+      "body": "{booking} · {vehicle} · {customer}: czas zwrotu minął."
+    },
+    "bookingCancelled": {
+      "title": "Rezerwacja anulowana",
+      "body": "{booking} · {vehicle} · {customer} została anulowana."
     }
   }
 }

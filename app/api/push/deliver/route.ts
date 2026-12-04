@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       let ok = false
       const errors: string[] = []
       for (const device of item.devices) {
-        const msg = await buildMessage(item.type, item.payload, device.locale, `${item.type}:${String(item.payload.booking_id ?? item.id)}`)
+        const msg = await buildMessage(item.type, item.payload, device.locale, `${item.type}:${String(item.payload.booking_id ?? item.payload.request_id ?? item.id)}`)
         const res = await sendToDevice(device, msg)
         if (res.result === 'sent') ok = true
         else if (res.result === 'gone') gone.push(device.id)

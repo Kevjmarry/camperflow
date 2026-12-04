@@ -2,7 +2,15 @@
 // The database keeps the same list with its defaults (public.notification_types, migration 102);
 // this file only holds what the screens need. Later PRs add more types here and in the DB.
 
-export const NOTIFICATION_TYPES = ['missed_handover'] as const
+export const NOTIFICATION_TYPES = [
+  'new_booking_request',
+  'request_expiring',
+  'handover_tomorrow',
+  'missed_handover',
+  'return_today',
+  'overdue_return',
+  'booking_cancelled',
+] as const
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
 export const AUDIENCES = ['admins', 'managers', 'cleaning', 'mechanical', 'everyone'] as const
@@ -10,6 +18,12 @@ export type Audience = (typeof AUDIENCES)[number]
 
 export const DEFAULT_AUDIENCE: Record<NotificationType, Audience[]> = {
   missed_handover: ['admins', 'managers'],
+  new_booking_request: ['admins', 'managers'],
+  request_expiring: ['admins', 'managers'],
+  handover_tomorrow: ['cleaning', 'managers'],
+  return_today: ['cleaning', 'mechanical'],
+  overdue_return: ['admins', 'managers'],
+  booking_cancelled: ['admins', 'managers', 'cleaning'],
 }
 
 /** A queued push as handed out by claim_push_batch(). */

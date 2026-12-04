@@ -2928,6 +2928,30 @@
       "missed_handover": {
         "name": "Verpasste Übergabe",
         "description": "Am Morgen nach einem Abholtag ohne abgeschlossene Übergabe."
+      },
+      "new_booking_request": {
+        "name": "Neue Buchungsanfrage",
+        "description": "Sobald ein Gast eine Buchungsanfrage sendet."
+      },
+      "request_expiring": {
+        "name": "Anfrage läuft bald ab",
+        "description": "12 Stunden bevor eine unbeantwortete Anfrage abläuft."
+      },
+      "handover_tomorrow": {
+        "name": "Übergabe morgen",
+        "description": "Ab 15:00 am Tag vor der Abholung, um das Fahrzeug vorzubereiten."
+      },
+      "return_today": {
+        "name": "Rückgabe heute",
+        "description": "Am Morgen des Rückgabetags."
+      },
+      "overdue_return": {
+        "name": "Überfällige Rückgabe",
+        "description": "Eine Stunde nach der Rückgabezeit, wenn die Rückgabe nicht erledigt ist."
+      },
+      "booking_cancelled": {
+        "name": "Buchung storniert",
+        "description": "Wenn jemand anderes eine Buchung storniert."
       }
     }
   },
@@ -2939,6 +2963,30 @@
     "test": {
       "title": "CamperFlow",
       "body": "Benachrichtigungen funktionieren auf diesem Gerät."
+    },
+    "newBookingRequest": {
+      "title": "Neue Buchungsanfrage",
+      "body": "{guest} · {vehicle} · {dates}. Zum Beantworten tippen."
+    },
+    "requestExpiring": {
+      "title": "Anfrage läuft bald ab",
+      "body": "{guest} · {vehicle}: noch keine Antwort. Läuft in weniger als 12 Stunden ab."
+    },
+    "handoverTomorrow": {
+      "title": "Übergabe morgen",
+      "body": "{booking} · {vehicle} · {customer}. Fahrzeug vorbereiten."
+    },
+    "returnToday": {
+      "title": "Rückgabe heute",
+      "body": "{booking} · {vehicle} · {customer} kommt heute zurück."
+    },
+    "overdueReturn": {
+      "title": "Überfällige Rückgabe",
+      "body": "{booking} · {vehicle} · {customer}: Die Rückgabezeit ist vorbei."
+    },
+    "bookingCancelled": {
+      "title": "Buchung storniert",
+      "body": "{booking} · {vehicle} · {customer} wurde storniert."
     }
   }
 }
