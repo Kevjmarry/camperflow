@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { Resend } from 'resend'
+import { emailClient } from '@/lib/email/send'
 import { createClient } from '@/lib/supabase/server'
 import { checkinUrl, guestLocale } from '@/lib/guest/checkin'
 import { checkinLinkEmail } from '@/lib/guest/checkinEmail'
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     pickupDate,
     url: checkinUrl(request.nextUrl.origin, locale, booking.booking_number, booking.guest_access_token),
   })
-  const resend = new Resend(process.env.RESEND_API_KEY)
+  const resend = emailClient()
   const result = await resend.emails.send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io',
     to: booking.customer_email,
