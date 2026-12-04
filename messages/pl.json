@@ -3142,7 +3142,14 @@
       "pickupTime": "Godzina odbioru",
       "returnTime": "Godzina zwrotu",
       "save": "Zapisz",
-      "saved": "Zapisano."
+      "saved": "Zapisano.",
+      "signingHelp": "Jak podpisywane są umowy przy wydaniu, osobno dla najemców prywatnych i firm. Wybierz Na papierze, jeśli Twoje warunki wymagają podpisu własnoręcznego (np. dla firm).",
+      "signing": {
+        "individual": "Najemcy prywatni podpisują",
+        "company": "Najemcy firmowi podpisują",
+        "tablet": "Na tablecie",
+        "paper": "Na papierze"
+      }
     },
     "errors": {
       "generic": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -3188,6 +3195,77 @@
       "not_pdf": "Plik nie jest plikiem PDF.",
       "forbidden": "Tylko menedżerowie mogą publikować regulamin.",
       "generic": "Publikacja nie powiodła się. Spróbuj ponownie."
+    }
+  },
+  "contractSigning": {
+    "loading": "Ładowanie…",
+    "stepOf": "Krok {n} z {total}",
+    "next": "Dalej",
+    "back": "Wstecz",
+    "cancel": "Anuluj",
+    "close": "Zamknij",
+    "finish": "Zakończ i podpisz",
+    "signing": "Podpisywanie…",
+    "steps": {
+      "check": "Sprawdź dane umowy",
+      "id": "Sprawdź dokument najemcy",
+      "staff": "Podpis pracownika"
+    },
+    "check": {
+      "help": "Przed przekazaniem tabletu najemcy sprawdź ceny i odpowiedz na pytania. Zmiany dotyczą tylko tej umowy.",
+      "questions": "Pytania",
+      "prices": "Ceny",
+      "showAll": "Pokaż wszystkie pola",
+      "hideAll": "Ukryj pozostałe pola"
+    },
+    "id": {
+      "help": "Porównaj najemcę z jego dokumentem. Zapisywany jest tylko rodzaj dokumentu i 4 ostatnie znaki numeru.",
+      "type": "Dokument",
+      "last4": "4 ostatnie znaki numeru dokumentu",
+      "last4Help": "Tylko litery i cyfry.",
+      "types": {
+        "id_card": "Dowód osobisty",
+        "passport": "Paszport",
+        "driving_licence": "Prawo jazdy",
+        "other": "Inny dokument"
+      }
+    },
+    "staff": {
+      "help": "Pracownik podpisuje jako ostatni. Podpisana umowa zostanie zapisana i wysłana najemcy e-mailem.",
+      "name": "Imię i nazwisko",
+      "signHere": "Podpisz tutaj",
+      "clear": "Wyczyść"
+    },
+    "done": {
+      "title": "Umowa podpisana",
+      "emailed": "Podpisana umowa została wysłana na {email}.",
+      "notEmailed": "Podpisano. E-mail nie został wysłany – otwórz podpisany PDF na karcie umowy i przekaż go najemcy."
+    },
+    "errors": {
+      "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+      "document_changed": "Umowa zmieniła się po tym, jak najemca ją przeczytał. Poproś o ponowne przeczytanie, a potem podpiszcie.",
+      "paper_mode": "Ta firma podpisuje ten rodzaj umowy na papierze.",
+      "not_draft": "Ta umowa jest już podpisana lub anulowana.",
+      "no_template": "Dla tego rodzaju najemcy nie ma jeszcze wzoru umowy.",
+      "disabled": "Umowy cyfrowe nie są włączone dla tej firmy.",
+      "cancelled": "Rezerwacja jest anulowana.",
+      "id": "Wybierz dokument i wpisz 4 ostatnie znaki jego numeru.",
+      "consent": "Najemca musi najpierw zaznaczyć zgodę.",
+      "name": "Wpisz imię i nazwisko.",
+      "signature": "Brak podpisu."
+    },
+    "card": {
+      "title": "Umowa najmu",
+      "none": "Jeszcze niepodpisana",
+      "draft": "Rozpoczęta – jeszcze niepodpisana",
+      "signed": "Podpisana {at}",
+      "sign": "Podpisz na tablecie",
+      "continue": "Kontynuuj podpisywanie",
+      "openPdf": "Otwórz podpisany PDF",
+      "paper": "Ta umowa jest podpisywana na papierze (Ustawienia → Warunki). Wydrukuj ją i podpisz z najemcą.",
+      "noTemplate": "Dla tego rodzaju najemcy nie ma jeszcze wzoru umowy. Menedżer może go dodać w Ustawienia → Warunki.",
+      "language": "Język umowy",
+      "languageAuto": "Automatycznie"
     }
   }
 }

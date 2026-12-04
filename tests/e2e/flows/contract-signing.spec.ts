@@ -103,7 +103,12 @@ test('the contract shown before signing has a repeatable fingerprint and is logg
   expect((events ?? []).filter((e) => e.event === 'viewed').length).toBeGreaterThanOrEqual(2);
 
   expect((await page.request.post(`/api/staff/contracts/${id}/document`, { data: { values: [1, 2] } })).status()).toBe(400);
-  const ctx = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+  // Signed out, but still past Vercel's preview protection (so the answer comes from our route).
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  const ctx = await playwright.request.newContext({
+    baseURL, storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: bypass ? { 'x-vercel-protection-bypass': bypass } : {},
+  });
   expect((await ctx.post(`/api/staff/contracts/${id}/document`, { data: { values: VALUES } })).status()).toBe(401);
   expect((await ctx.post(`/api/staff/contracts/${id}/sign`, { data: signBody(hash) })).status()).toBe(401);
   await ctx.dispose();

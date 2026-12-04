@@ -3142,7 +3142,14 @@
       "pickupTime": "Čas převzetí",
       "returnTime": "Čas vrácení",
       "save": "Uložit",
-      "saved": "Uloženo."
+      "saved": "Uloženo.",
+      "signingHelp": "Jak se smlouvy podepisují při předání, zvlášť pro soukromé a firemní nájemce. Zvolte Na papíře, pokud vaše podmínky vyžadují vlastnoruční podpis (např. u firem).",
+      "signing": {
+        "individual": "Soukromí nájemci podepisují",
+        "company": "Firemní nájemci podepisují",
+        "tablet": "Na tabletu",
+        "paper": "Na papíře"
+      }
     },
     "errors": {
       "generic": "Něco se pokazilo. Zkuste to znovu.",
@@ -3188,6 +3195,77 @@
       "not_pdf": "Soubor není PDF.",
       "forbidden": "Podmínky mohou zveřejňovat jen manažeři.",
       "generic": "Zveřejnění selhalo. Zkuste to znovu."
+    }
+  },
+  "contractSigning": {
+    "loading": "Načítá se…",
+    "stepOf": "Krok {n} z {total}",
+    "next": "Další",
+    "back": "Zpět",
+    "cancel": "Zrušit",
+    "close": "Zavřít",
+    "finish": "Dokončit a podepsat",
+    "signing": "Podepisuje se…",
+    "steps": {
+      "check": "Zkontrolujte údaje smlouvy",
+      "id": "Zkontrolujte doklad nájemce",
+      "staff": "Podpis pracovníka"
+    },
+    "check": {
+      "help": "Před předáním tabletu nájemci zkontrolujte ceny a odpovězte na otázky. Změny platí jen pro tuto smlouvu.",
+      "questions": "Otázky",
+      "prices": "Ceny",
+      "showAll": "Zobrazit všechna pole",
+      "hideAll": "Skrýt ostatní pole"
+    },
+    "id": {
+      "help": "Porovnejte nájemce s jeho dokladem. Zaznamená se jen typ dokladu a poslední 4 znaky čísla.",
+      "type": "Doklad",
+      "last4": "Poslední 4 znaky čísla dokladu",
+      "last4Help": "Jen písmena a číslice.",
+      "types": {
+        "id_card": "Občanský průkaz",
+        "passport": "Pas",
+        "driving_licence": "Řidičský průkaz",
+        "other": "Jiný doklad"
+      }
+    },
+    "staff": {
+      "help": "Pracovník podepisuje jako poslední. Podepsaná smlouva se pak uloží a pošle nájemci e-mailem.",
+      "name": "Vaše jméno",
+      "signHere": "Podepište se sem",
+      "clear": "Smazat"
+    },
+    "done": {
+      "title": "Smlouva je podepsaná",
+      "emailed": "Podepsaná smlouva byla odeslána na {email}.",
+      "notEmailed": "Podepsáno. E-mail nebyl odeslán – otevřete podepsané PDF na kartě smlouvy a předejte ho nájemci."
+    },
+    "errors": {
+      "generic": "Něco se pokazilo. Zkuste to znovu.",
+      "document_changed": "Smlouva se změnila poté, co si ji nájemce přečetl. Nechte ho přečíst si ji znovu a pak podepište.",
+      "paper_mode": "Tato firma podepisuje tento typ smlouvy na papíře.",
+      "not_draft": "Tato smlouva je již podepsaná nebo zrušená.",
+      "no_template": "Pro tento typ nájemce zatím není šablona smlouvy.",
+      "disabled": "Digitální smlouvy nejsou pro tuto firmu zapnuté.",
+      "cancelled": "Rezervace je zrušená.",
+      "id": "Vyberte doklad a zadejte poslední 4 znaky jeho čísla.",
+      "consent": "Nájemce musí nejdřív zaškrtnout souhlas.",
+      "name": "Zadejte jméno.",
+      "signature": "Chybí podpis."
+    },
+    "card": {
+      "title": "Nájemní smlouva",
+      "none": "Zatím nepodepsaná",
+      "draft": "Zahájená – zatím nepodepsaná",
+      "signed": "Podepsaná {at}",
+      "sign": "Podepsat na tabletu",
+      "continue": "Pokračovat v podpisu",
+      "openPdf": "Otevřít podepsané PDF",
+      "paper": "Tato smlouva se podepisuje na papíře (Nastavení → Podmínky). Vytiskněte ji a podepište s nájemcem.",
+      "noTemplate": "Pro tento typ nájemce zatím není šablona smlouvy. Manažer ji může přidat v Nastavení → Podmínky.",
+      "language": "Jazyk smlouvy",
+      "languageAuto": "Automaticky"
     }
   }
 }
