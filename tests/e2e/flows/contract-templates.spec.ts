@@ -186,6 +186,7 @@ test('contracts: one open per booking, drafts editable, signing needs the files,
   const sign = (paths: [string, string, string]) => db.rpc('sign_contract', {
     p_contract_id: id, p_values: {}, p_guest_name: 'E2E Guest', p_staff_name: 'E2E Staff',
     p_guest_signature_path: paths[0], p_staff_signature_path: paths[1], p_pdf_path: paths[2], p_pdf_sha256: 'b'.repeat(64),
+    p_consent_text: 'E2E consent', p_presign_sha256: 'c'.repeat(64), p_id_document_type: 'id_card', p_id_document_last4: '1234',
   });
   expect((await sign([`${prefix}g.png`, `${prefix}s.png`, `${prefix}c.pdf`])).data).toMatchObject({ ok: false, error: 'file_missing' });
   expect((await sign(['other/g.png', `${prefix}s.png`, `${prefix}c.pdf`])).data).toMatchObject({ ok: false, error: 'invalid_input' });
