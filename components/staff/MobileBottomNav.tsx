@@ -110,6 +110,7 @@ export default function MobileBottomNav() {
       { key: 'team',      href: `/${locale}/staff/team`            },
       { key: 'customers', href: `/${locale}/staff/customers`        },
       { key: 'pricing',   href: `/${locale}/staff/pricing`          },
+      { key: 'terms',     href: `/${locale}/staff/settings/terms`    },
       { key: 'billing',   href: `/${locale}/staff/settings/billing` },
     ] : []),
     ...(reviewFunnelAccess ? [

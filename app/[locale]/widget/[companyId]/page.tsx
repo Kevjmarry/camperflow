@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 import WidgetClient from "@/components/widget/WidgetClient";
 import WidgetAutoHeight from "@/components/widget/WidgetAutoHeight";
 import type { PricingData } from "@/lib/booking/pricing";
-import type { RequestOptions } from "@/lib/booking/requestOptions";
+import type { RequestOptions, RequestTerms } from "@/lib/booking/requestOptions";
 import type { WidgetVehicle, WidgetBookingSlot, WidgetBlockSlot } from "@/components/widget/WidgetTimeline";
 
 interface PageProps {
@@ -166,6 +166,11 @@ export default async function WidgetPage({ params }: PageProps) {
   if (settings.booking_requests_enabled) {
     const { data: optionsRaw } = await publicClient.rpc("get_widget_request_options", { p_company_id: companyId });
     requestOptions = (optionsRaw ?? null) as RequestOptions | null;
+    // T&C (migration 105): the current version in the guest's language, or the company default.
+    if (requestOptions) {
+      const { data: termsRaw } = await publicClient.rpc("get_widget_terms", { p_company_id: companyId, p_locale: locale });
+      requestOptions = { ...requestOptions, terms: (termsRaw ?? null) as RequestTerms | null };
+    }
   }
 
   const tlVehicles: WidgetVehicle[] = vehicles.map(v => ({ id: v.id, name: v.name }));

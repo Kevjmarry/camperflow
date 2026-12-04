@@ -561,7 +561,8 @@
       "language": "Language",
       "more": "More",
       "requests": "Requests",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "terms": "Terms & conditions"
     },
     "operations": {
       "missedHandovers": {
@@ -2694,7 +2695,13 @@
         "rate_limited": "We are receiving a lot of requests right now. Please try again later.",
         "disabled": "Booking requests are not available at the moment.",
         "invalid_dates": "Please check your dates.",
-        "minStay": "The minimum stay for these dates is {n, plural, one {# night} other {# nights}}."
+        "minStay": "The minimum stay for these dates is {n, plural, one {# night} other {# nights}}.",
+        "terms_required": "Please accept the terms & conditions to send your request.",
+        "terms_outdated": "The terms & conditions were just updated. Please reload the page and accept the new version."
+      },
+      "terms": {
+        "accept": "I have read and accept the <link>terms & conditions</link>.",
+        "required": "Please accept the terms & conditions to send your request."
       }
     }
   },
@@ -2812,6 +2819,7 @@
     "estimate": "Estimated price (incl. VAT)",
     "pending": "Your dates are held for 48 hours while {company} reviews your request. You will get an answer by email.",
     "notConfirmed": "This is not a confirmed booking yet.",
+    "termsAttached": "Attached: {title} (version {version}), which you accepted with this request.",
     "bookingNumber": "Booking number",
     "price": "Price (incl. VAT)",
     "confirmedSubject": "Your booking is confirmed – {company}",
@@ -2857,6 +2865,11 @@
     "finalPrice": "Confirmed price",
     "noteSent": "Sent to guest",
     "openBooking": "Open booking →",
+    "terms": {
+      "label": "Terms",
+      "accepted": "Version {version} ({language}) accepted {at}",
+      "emailed": "PDF emailed to the guest"
+    },
     "confirm": {
       "price": "Final price ({currency})",
       "note": "Note to the guest (optional)",
@@ -2987,6 +3000,46 @@
     "bookingCancelled": {
       "title": "Booking cancelled",
       "body": "{booking} · {vehicle} · {customer} was cancelled."
+    }
+  },
+  "staffTerms": {
+    "back": "Back to company settings",
+    "title": "Terms & conditions",
+    "subtitle": "Guests accept these terms when they send a booking request. Upload one PDF per language; guests without their language get your default language.",
+    "upload": {
+      "title": "Publish a new version",
+      "help": "The new version applies to new requests only. Requests already sent keep the version the guest accepted.",
+      "language": "Language",
+      "docTitle": "Title",
+      "docTitlePlaceholder": "e.g. General terms and conditions 2026",
+      "file": "PDF file (max 4 MB)",
+      "warning": "A published version can't be changed or deleted. Check the file before publishing.",
+      "publish": "Publish",
+      "publishing": "Publishing…"
+    },
+    "published": "Published as version {version}.",
+    "unchanged": "This file is already the current version ({version}).",
+    "versions": {
+      "title": "Versions",
+      "none": "No terms published yet. Booking requests work without a terms checkbox until you publish one.",
+      "version": "Version {version}",
+      "current": "Current, since {from}",
+      "retired": "Used {from} – {to}",
+      "view": "View PDF"
+    },
+    "languages": {
+      "sk": "Slovak",
+      "en": "English",
+      "de": "German",
+      "pl": "Polish",
+      "cs": "Czech"
+    },
+    "errors": {
+      "required": "Choose a PDF file and enter a title.",
+      "too_large": "The file is larger than 4 MB.",
+      "not_pdf": "The file is not a PDF.",
+      "forbidden": "Only managers can publish terms.",
+      "generic": "Publishing failed. Please try again."
     }
   }
 }

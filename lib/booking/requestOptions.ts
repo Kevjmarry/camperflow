@@ -25,8 +25,19 @@ export interface RequestHeldDates {
   return_date: string
 }
 
+/** The company's current T&C for the guest's language (migration 105, get_widget_terms). */
+export interface RequestTerms {
+  id: string
+  version: number
+  locale: string
+  title: string
+  storage_path: string
+}
+
 export interface RequestOptions {
   extras: RequestOptionExtra[]
   packages: RequestOptionPackage[]
   held: RequestHeldDates[]
+  /** Added by the widget page; null/absent = no terms published, no checkbox. */
+  terms?: RequestTerms | null
 }
