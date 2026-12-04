@@ -1372,6 +1372,9 @@
     "lengthLabel": "Length (m)",
     "widthLabel": "Width (m)",
     "heightLabel": "Height (m)",
+    "maxWeightLabel": "Max. weight (kg)",
+    "seatsLabel": "Seats",
+    "berthsLabel": "Berths",
     "notesLabel": "Notes",
     "notesPlaceholder": "Additional notes...",
     "statusLabel": "Status",
@@ -2827,6 +2830,7 @@
     "estimate": "Estimated price (incl. VAT)",
     "pending": "Your dates are held for 48 hours while {company} reviews your request. You will get an answer by email.",
     "notConfirmed": "This is not a confirmed booking yet.",
+    "checkinCta": "Save time at pickup – fill in your details online:",
     "termsAttached": "Attached: {title} (version {version}), which you accepted with this request.",
     "bookingNumber": "Booking number",
     "price": "Price (incl. VAT)",
@@ -3009,6 +3013,90 @@
       "title": "Booking cancelled",
       "body": "{booking} · {vehicle} · {customer} was cancelled."
     }
+  },
+  "guestCheckin": {
+    "back": "Back to my booking",
+    "title": "Online check-in",
+    "intro": "Fill in your details before you arrive. This saves time at pickup: we only check your ID and driving licence and you sign the rental contract.",
+    "cardTitle": "Online check-in",
+    "cardTodo": "Save time at pickup: fill in your details now.",
+    "cardDone": "Your details are saved. You can still change them until pickup.",
+    "cardVerified": "Your details have been checked by our staff.",
+    "cardStart": "Start check-in",
+    "cardView": "View my details",
+    "renterTitle": "Renter",
+    "types": {
+      "individual": "Private person",
+      "company": "Company"
+    },
+    "fields": {
+      "renter_type": "Renter",
+      "full_name": "Full name",
+      "street": "Street and number",
+      "postal_code": "Postal code",
+      "city": "City",
+      "country": "Country",
+      "date_of_birth": "Date of birth",
+      "id_document_number": "ID card / passport number",
+      "phone": "Phone",
+      "email": "Email",
+      "company_name": "Company name",
+      "company_ico": "Company ID (IČO)",
+      "company_dic": "Tax ID (DIČ)",
+      "company_ic_dph": "VAT ID (IČ DPH)",
+      "represented_by": "Represented by",
+      "driver_name": "Driver {n}: full name",
+      "licence_number": "Driving licence number"
+    },
+    "driversTitle": "Drivers",
+    "driversHelp": "Everyone who will drive the vehicle (up to 2). Bring the driving licences to pickup.",
+    "addDriver": "Add a second driver",
+    "removeDriver": "Remove",
+    "privacy": "We use these details only for your rental contract. Please bring your ID and driving licence to pickup so we can check them.",
+    "locked": "Our staff have already checked your details, so they can no longer be changed here. Please contact us if something is wrong.",
+    "save": "Save my details",
+    "saving": "Saving…",
+    "saved": "Saved. Thank you!",
+    "errors": {
+      "required": "Please fill in all fields marked with *.",
+      "locked": "Your details have already been checked and can no longer be changed.",
+      "dateOfBirth": "Please check the date of birth (the renter must be at least 18).",
+      "email": "Please check the email address.",
+      "generic": "Saving failed. Please try again."
+    }
+  },
+  "bookingRenter": {
+    "title": "Renter & drivers",
+    "statusVerified": "Verified {at}",
+    "statusSubmitted": "Filled in by the guest {at} – not verified yet",
+    "statusEmpty": "Not filled in yet",
+    "types": {
+      "individual": "Private person",
+      "company": "Company"
+    },
+    "drivers": "Drivers",
+    "addDriver": "Add driver",
+    "verifyHelp": "At handover, compare the details with the ID and driving licence, then tap \"Verified\". After that the guest can no longer change them.",
+    "save": "Save",
+    "verify": "Verified",
+    "verifyAgain": "Save and verify again",
+    "sendLink": "Send check-in link",
+    "savedMsg": "Saved.",
+    "verifiedMsg": "Saved and marked as verified.",
+    "linkSent": "Check-in link sent to the guest.",
+    "errors": {
+      "save": "Saving failed. Please try again.",
+      "send": "The email could not be sent.",
+      "noEmail": "This booking has no guest email address."
+    }
+  },
+  "checkinEmail": {
+    "subject": "Your online check-in – {company}",
+    "greeting": "Hello {name},",
+    "intro": "Thank you for booking with {company} (booking {booking}).",
+    "pickup": "Pickup: {date}",
+    "cta": "Save time at pickup and fill in your details online:",
+    "outro": "At pickup we will only check your ID and driving licence, and you will sign the rental contract."
   },
   "staffContracts": {
     "title": "Rental contract templates",

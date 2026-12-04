@@ -19,6 +19,10 @@ export interface VehicleFormData {
   length_m: string;
   width_m: string;
   height_m: string;
+  /** For the rental contract (migration 106). */
+  max_weight_kg: string;
+  seats: string;
+  berths: string;
   notes: string;
   photo_url: string;
   operational_hold: boolean;
@@ -350,6 +354,34 @@ export default function VehicleEditForm({
             id="height_m" name="height_m" type="number" step="0.01" min="0"
             value={formData.height_m} onChange={onChange}
             placeholder={t("heightPlaceholder")} style={inputStyle}
+          />
+        </div>
+      </div>
+
+      {/* For the rental contract (migration 106) */}
+      <div
+        className="grid-two-col"
+        style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "var(--space-4)" }}
+      >
+        <div>
+          <label htmlFor="max_weight_kg" style={labelStyle}>{t("maxWeightLabel")}</label>
+          <input
+            id="max_weight_kg" name="max_weight_kg" type="number" step="1" min="1" max="20000"
+            value={formData.max_weight_kg} onChange={onChange} style={inputStyle}
+          />
+        </div>
+        <div>
+          <label htmlFor="seats" style={labelStyle}>{t("seatsLabel")}</label>
+          <input
+            id="seats" name="seats" type="number" step="1" min="1" max="20"
+            value={formData.seats} onChange={onChange} style={inputStyle}
+          />
+        </div>
+        <div>
+          <label htmlFor="berths" style={labelStyle}>{t("berthsLabel")}</label>
+          <input
+            id="berths" name="berths" type="number" step="1" min="0" max="20"
+            value={formData.berths} onChange={onChange} style={inputStyle}
           />
         </div>
       </div>

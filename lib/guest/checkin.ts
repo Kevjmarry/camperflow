@@ -1,0 +1,46 @@
+// Online check-in (migration 106): the guest fills in renter and driver details from home,
+// through their booking link. Staff check them at handover; the contract is filled from them.
+
+export interface CheckinRenter {
+  renter_type: 'individual' | 'company'
+  full_name: string | null
+  street?: string | null
+  postal_code?: string | null
+  city?: string | null
+  country?: string | null
+  date_of_birth?: string | null
+  id_document_number?: string | null
+  phone: string | null
+  email: string | null
+  company_name?: string | null
+  company_ico?: string | null
+  company_dic?: string | null
+  company_ic_dph?: string | null
+  represented_by?: string | null
+}
+
+export interface CheckinDriver {
+  position?: number
+  full_name: string
+  licence_number: string | null
+}
+
+/** What guest_get_checkin returns (null = wrong booking number or token). */
+export interface CheckinData {
+  enabled: boolean
+  locked: boolean
+  submitted_at: string | null
+  renter: CheckinRenter
+  drivers: CheckinDriver[]
+}
+
+/** Path of the guest check-in page (the token is the booking's secret guest access token). */
+export const checkinPath = (locale: string, bookingNumber: string, token: string) =>
+  `/${locale}/guest/bookings/${encodeURIComponent(bookingNumber)}/checkin?token=${encodeURIComponent(token)}`
+
+export const checkinUrl = (origin: string, locale: string, bookingNumber: string, token: string) =>
+  `${origin.replace(/\/$/, '')}${checkinPath(locale, bookingNumber, token)}`
+
+export const GUEST_LOCALES = ['en', 'de', 'sk', 'pl', 'cs'] as const
+export const guestLocale = (v: unknown): string =>
+  typeof v === 'string' && (GUEST_LOCALES as readonly string[]).includes(v.toLowerCase()) ? v.toLowerCase() : 'en'

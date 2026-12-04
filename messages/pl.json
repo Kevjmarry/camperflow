@@ -1409,7 +1409,10 @@
     "vehicleCategoryLabel": "Kategoria pojazdu",
     "vehicleCategoryMotorhome": "Kamper",
     "vehicleCategoryCampervan": "Kampervan",
-    "vehicleCategoryCaravan": "Przyczepa kempingowa"
+    "vehicleCategoryCaravan": "Przyczepa kempingowa",
+    "maxWeightLabel": "Dopuszczalna masa całkowita (kg)",
+    "seatsLabel": "Miejsca siedzące",
+    "berthsLabel": "Miejsca do spania"
   },
   "staffTeamNew": {
     "checkingPermissions": "Sprawdzanie uprawnień…",
@@ -2835,6 +2838,7 @@
     "declinedSubject": "Twoja prośba o rezerwację – {company}",
     "declinedIntro": "Niestety {company} nie może przyjąć Twojej prośby o {vehicle} od {pickup} do {return}.",
     "declinedOutro": "Terminy nie są już dla Ciebie zarezerwowane. Zapraszamy do wysłania nowej prośby na inne terminy.",
+    "checkinCta": "Oszczędź czas przy odbiorze – uzupełnij dane online:",
     "termsAttached": "W załączniku: {title} (wersja {version}), zaakceptowany przy tej prośbie."
   },
   "staffRequests": {
@@ -3009,6 +3013,90 @@
       "title": "Rezerwacja anulowana",
       "body": "{booking} · {vehicle} · {customer} została anulowana."
     }
+  },
+  "guestCheckin": {
+    "back": "Powrót do mojej rezerwacji",
+    "title": "Odprawa online",
+    "intro": "Uzupełnij swoje dane przed przyjazdem. Oszczędzi to czas przy odbiorze: sprawdzimy tylko dowód osobisty i prawo jazdy, a Ty podpiszesz umowę najmu.",
+    "cardTitle": "Odprawa online",
+    "cardTodo": "Oszczędź czas przy odbiorze: uzupełnij dane już teraz.",
+    "cardDone": "Twoje dane są zapisane. Do odbioru możesz je jeszcze zmienić.",
+    "cardVerified": "Twoje dane zostały sprawdzone przez nasz zespół.",
+    "cardStart": "Rozpocznij odprawę",
+    "cardView": "Zobacz moje dane",
+    "renterTitle": "Najemca",
+    "types": {
+      "individual": "Osoba prywatna",
+      "company": "Firma"
+    },
+    "fields": {
+      "renter_type": "Najemca",
+      "full_name": "Imię i nazwisko",
+      "street": "Ulica i numer",
+      "postal_code": "Kod pocztowy",
+      "city": "Miasto",
+      "country": "Kraj",
+      "date_of_birth": "Data urodzenia",
+      "id_document_number": "Numer dowodu / paszportu",
+      "phone": "Telefon",
+      "email": "E-mail",
+      "company_name": "Nazwa firmy",
+      "company_ico": "Numer firmy (IČO)",
+      "company_dic": "NIP (DIČ)",
+      "company_ic_dph": "NIP UE (IČ DPH)",
+      "represented_by": "Reprezentowana przez",
+      "driver_name": "Kierowca {n}: imię i nazwisko",
+      "licence_number": "Numer prawa jazdy"
+    },
+    "driversTitle": "Kierowcy",
+    "driversHelp": "Wszyscy, którzy będą prowadzić pojazd (maks. 2). Prosimy zabrać prawa jazdy na odbiór.",
+    "addDriver": "Dodaj drugiego kierowcę",
+    "removeDriver": "Usuń",
+    "privacy": "Używamy tych danych tylko do umowy najmu. Prosimy zabrać dowód osobisty i prawo jazdy na odbiór, abyśmy mogli je sprawdzić.",
+    "locked": "Nasz zespół już sprawdził Twoje dane, więc nie można ich tu zmienić. Skontaktuj się z nami, jeśli coś się nie zgadza.",
+    "save": "Zapisz moje dane",
+    "saving": "Zapisywanie…",
+    "saved": "Zapisano. Dziękujemy!",
+    "errors": {
+      "required": "Uzupełnij wszystkie pola oznaczone *.",
+      "locked": "Twoje dane zostały już sprawdzone i nie można ich zmienić.",
+      "dateOfBirth": "Sprawdź datę urodzenia (najemca musi mieć co najmniej 18 lat).",
+      "email": "Sprawdź adres e-mail.",
+      "generic": "Zapis nie powiódł się. Spróbuj ponownie."
+    }
+  },
+  "bookingRenter": {
+    "title": "Najemca i kierowcy",
+    "statusVerified": "Sprawdzono {at}",
+    "statusSubmitted": "Uzupełnione przez gościa {at} – jeszcze nie sprawdzone",
+    "statusEmpty": "Jeszcze nie uzupełnione",
+    "types": {
+      "individual": "Osoba prywatna",
+      "company": "Firma"
+    },
+    "drivers": "Kierowcy",
+    "addDriver": "Dodaj kierowcę",
+    "verifyHelp": "Przy wydaniu porównaj dane z dowodem i prawem jazdy, a następnie stuknij „Sprawdzono”. Potem gość nie może ich już zmienić.",
+    "save": "Zapisz",
+    "verify": "Sprawdzono",
+    "verifyAgain": "Zapisz i sprawdź ponownie",
+    "sendLink": "Wyślij link do odprawy",
+    "savedMsg": "Zapisano.",
+    "verifiedMsg": "Zapisano i oznaczono jako sprawdzone.",
+    "linkSent": "Link do odprawy wysłany do gościa.",
+    "errors": {
+      "save": "Zapis nie powiódł się. Spróbuj ponownie.",
+      "send": "Nie udało się wysłać e-maila.",
+      "noEmail": "Ta rezerwacja nie ma adresu e-mail gościa."
+    }
+  },
+  "checkinEmail": {
+    "subject": "Twoja odprawa online – {company}",
+    "greeting": "Dzień dobry {name},",
+    "intro": "Dziękujemy za rezerwację w {company} (rezerwacja {booking}).",
+    "pickup": "Odbiór: {date}",
+    "cta": "Oszczędź czas przy odbiorze i uzupełnij dane online:",
+    "outro": "Przy odbiorze sprawdzimy tylko dowód osobisty i prawo jazdy, a Ty podpiszesz umowę najmu."
   },
   "staffContracts": {
     "title": "Szablony umowy najmu",

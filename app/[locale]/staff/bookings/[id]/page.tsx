@@ -15,6 +15,7 @@ import { BookingSummaryCard } from "@/components/bookings/BookingSummaryCard";
 import type { BookingFormData } from "@/components/bookings/BookingEditForm";
 import { locales, type Locale } from "@/i18n";
 import { isHandoverStage } from "@/lib/checklists/handoverStage";
+import BookingRenterDetails from "@/components/staff/BookingRenterDetails";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -1332,6 +1333,9 @@ export default function BookingDetailPage() {
             guestLocale={guestLocale}
             t={t as (key: string) => string}
           />
+
+          {/* ── Renter & drivers / online check-in (migration 106) ───────── */}
+          <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
 
           {/* ── Linked Customer ─────────────────────────────────────────── */}
           <div className="surface" style={{ padding: 'var(--space-5)', background: 'rgb(var(--border) / 0.15)' }}>

@@ -1,5 +1,6 @@
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { readGuestToken, guestBookingArgs, guestQuery } from "@/lib/guest/guestAccess";
+import { checkinPath, type CheckinData } from "@/lib/guest/checkin";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import Script from "next/script";
@@ -125,6 +126,13 @@ export default async function GuestBookingPage({ params, searchParams }: PagePro
   const { data: booking, error: bookingError } = await supabase
     .rpc("get_guest_booking", guestBookingArgs(code, token))
     .maybeSingle<GuestBooking>();
+
+  // Online check-in (migration 106): shown when the company has Digital contracts.
+  const { data: checkinRaw } = token
+    ? await supabase.rpc("guest_get_checkin", { p_code: code, p_token: token })
+    : { data: null };
+  const checkin = (checkinRaw ?? null) as CheckinData | null;
+  const tCheckin = await getTranslations({ locale, namespace: "guestCheckin" });
 
   if (bookingError) {
     return (
@@ -443,6 +451,22 @@ try{
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
+
+        {/* Online check-in (migration 106) */}
+        {checkin?.enabled && token && (
+          <div className="surface gbooking-sp" data-testid="guest-checkin-card"
+            style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-4)", flexWrap: "wrap" }}>
+            <div>
+              <h2 style={{ margin: 0 }}>{tCheckin("cardTitle")}</h2>
+              <p data-testid="guest-checkin-status" style={{ margin: "var(--space-2) 0 0", color: "rgb(var(--text-secondary))" }}>
+                {checkin.locked ? tCheckin("cardVerified") : checkin.submitted_at ? tCheckin("cardDone") : tCheckin("cardTodo")}
+              </p>
+            </div>
+            <Link href={checkinPath(locale, code, token)} className="btn btn-primary" data-testid="guest-checkin-link">
+              {checkin.submitted_at || checkin.locked ? tCheckin("cardView") : tCheckin("cardStart")}
+            </Link>
+          </div>
+        )}
 
         {/* Customer */}
         {(booking.customer_name || booking.customer_email || booking.customer_phone) && (
