@@ -62,3 +62,11 @@ To keep the data for inspection, set `E2E_SKIP_DEMO_RESET=1`:
 ```
 E2E_SKIP_DEMO_RESET=1 npx playwright test --project=checklist-mobile-chromium --project=checklist-mobile-webkit
 ```
+
+## E-mail on previews (dry run)
+
+Vercel **Preview** deployments set `EMAIL_DRY_RUN=1`: routes that send e-mail (check-in link,
+signed contract, widget enquiry/request, request answers) go through `lib/email/send.ts`, which then
+logs the e-mail and answers like a successful send (id `dry-run-…`) instead of calling Resend. The
+tests still check that the e-mail was attempted and recorded, without using up the Resend quota.
+Production has no `EMAIL_DRY_RUN` and sends for real.

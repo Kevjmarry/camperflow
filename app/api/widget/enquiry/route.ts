@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { Resend } from 'resend'
+import { emailClient } from '@/lib/email/send'
 import { createServiceClient } from '@/lib/supabase/server'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
   ].filter(l => l !== undefined)
 
   try {
-    const resend = new Resend(process.env.RESEND_API_KEY)
+    const resend = emailClient()
     const senderEmail = process.env.EMAIL_FROM ?? 'noreply@camperflow.io'
     const resendResult = await resend.emails.send({
       from: senderEmail,

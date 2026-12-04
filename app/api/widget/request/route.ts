@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { Resend } from 'resend'
+import { emailClient } from '@/lib/email/send'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { quote, type PricingData } from '@/lib/booking/pricing'
 import { companyRequestEmail, guestRequestEmail } from '@/lib/booking/requestEmails'
@@ -147,7 +147,7 @@ export async function POST(request: NextRequest) {
         termsTitle: res.terms?.title ?? null,
         termsVersion: res.terms?.version ?? null,
       }
-      const resend = new Resend(process.env.RESEND_API_KEY)
+      const resend = emailClient()
       const from = process.env.EMAIL_FROM ?? 'noreply@camperflow.io'
       const sends: Promise<unknown>[] = []
       if (ctx.notify_email) {

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { Resend } from 'resend'
+import { emailClient } from '@/lib/email/send'
 import { guestConfirmedEmail, guestDeclinedEmail } from '@/lib/booking/requestEmails'
 import { checkinUrl } from '@/lib/guest/checkin'
 
@@ -56,7 +56,7 @@ export async function sendAnswerEmail(
     }
     const mail = kind === 'confirmed' ? await guestConfirmedEmail(input) : await guestDeclinedEmail(input)
 
-    const resend = new Resend(process.env.RESEND_API_KEY)
+    const resend = emailClient()
     const result = await resend.emails.send({
       from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io',
       to: req.guest_email,
