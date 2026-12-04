@@ -13,10 +13,14 @@ type Kind = "fee" | "extra" | "package";
 type Calc = "per_booking" | "per_unit" | "percent";
 type I18n = Partial<Record<Locale, string>>;
 type DbError = { code?: string; message?: string } | null;
+// Digital contracts (migration 107): which tick box on the rental contract this extra/package fills.
+type ContractRole = "" | "vip" | "projector" | "starlink";
+const CONTRACT_ROLES: ContractRole[] = ["", "vip", "projector", "starlink"];
 
 type ChargeRow = {
   id: string; kind: Kind; catalog_extra_id: string | null; name_i18n: I18n | null; description_i18n: I18n | null;
   calc: Calc; amount: number; max_quantity: number; active: boolean; sort_order: number;
+  contract_role: ContractRole | null;
 };
 type ItemRow = { package_id: string; catalog_extra_id: string; quantity: number };
 type OverrideRow = { charge_id: string; vehicle_id: string; disabled: boolean; amount: number | null };
@@ -32,6 +36,7 @@ type Draft = {
   amount: string;
   maxQty: string;
   active: boolean;
+  contractRole: ContractRole;
   items: Record<string, string>;                               // catalog id → quantity
   overrides: Record<string, { off: boolean; amount: string }>; // vehicle id → override
 };
@@ -64,6 +69,7 @@ function toDraft(row: ChargeRow | null, kind: Kind, items: ItemRow[], overrides:
     amount: row ? String(row.amount) : "",
     maxQty: row ? String(row.max_quantity) : "1",
     active: row ? row.active : kind !== "extra",
+    contractRole: row?.contract_role ?? "",
     items: Object.fromEntries(items.filter(own).map((i) => [i.catalog_extra_id, String(i.quantity)])),
     overrides: Object.fromEntries(overrides.filter(own).map((o) => [o.vehicle_id, { off: o.disabled, amount: o.amount == null ? "" : String(o.amount) }])),
   };
@@ -108,6 +114,7 @@ function ChargeCard({ initial, title, shared, onChanged }: {
       amount,
       max_quantity: d.kind === "extra" ? Number(d.maxQty) : 1,
       active: d.active,
+      contract_role: d.kind === "fee" ? null : d.contractRole || null,
     };
     let id = d.id;
     let err: DbError = null;
@@ -221,6 +228,15 @@ function ChargeCard({ initial, title, shared, onChanged }: {
               disabled={disabled} onChange={(e) => set({ maxQty: e.target.value })} />
           </div>
         )}
+        {d.kind !== "fee" && (
+          <div>
+            <label className="label">{t("contractRole.label")}</label>
+            <select className="input" data-testid="charge-contract-role" value={d.contractRole} disabled={disabled}
+              onChange={(e) => set({ contractRole: e.target.value as ContractRole })}>
+              {CONTRACT_ROLES.map((r) => <option key={r || "none"} value={r}>{t(`contractRole.${r || "none"}`)}</option>)}
+            </select>
+          </div>
+        )}
         {d.kind !== "extra" && (
           <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px", alignSelf: "end", paddingBottom: "var(--space-2)" }}>
             <input type="checkbox" checked={d.active} disabled={disabled} onChange={(e) => set({ active: e.target.checked })} />
@@ -304,7 +320,7 @@ export default function ChargesSection(props: Shared & { card: React.CSSProperti
     let cancelled = false;
     (async () => {
       const [c, i, o] = await Promise.all([
-        supabase.from("booking_charges").select("id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, sort_order").eq("company_id", companyId).order("sort_order").order("created_at"),
+        supabase.from("booking_charges").select("id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, sort_order, contract_role").eq("company_id", companyId).order("sort_order").order("created_at"),
         supabase.from("booking_package_items").select("package_id, catalog_extra_id, quantity").eq("company_id", companyId),
         supabase.from("booking_charge_overrides").select("charge_id, vehicle_id, disabled, amount").eq("company_id", companyId),
       ]);

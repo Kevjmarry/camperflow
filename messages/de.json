@@ -562,7 +562,7 @@
       "more": "Mehr",
       "requests": "Anfragen",
       "notifications": "Benachrichtigungen",
-      "terms": "AGB"
+      "terms": "AGB & Verträge"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -2759,6 +2759,13 @@
       "endBeforeStart": "Der letzte Tag muss am oder nach dem ersten Tag liegen."
     },
     "charges": {
+      "contractRole": {
+        "label": "Feld im Mietvertrag",
+        "none": "Keins",
+        "vip": "VIP-Paket",
+        "projector": "Projektor",
+        "starlink": "Starlink"
+      },
       "save": "Speichern",
       "saved": "Gespeichert",
       "delete": "Löschen",
@@ -3002,9 +3009,55 @@
       "body": "{booking} · {vehicle} · {customer} wurde storniert."
     }
   },
+  "staffContracts": {
+    "title": "Mietvertragsvorlagen",
+    "subtitle": "Der Vertrag, den Gäste bei der Übergabe unterschreiben. Eine Vorlage pro Art (Privatperson / Unternehmen) und Sprache; Felder in '{{doppelten Klammern}}' werden aus der Buchung gefüllt und vom Personal vor der Unterschrift geprüft.",
+    "variant": "Art",
+    "variants": {
+      "individual": "Privatperson",
+      "company": "Unternehmen"
+    },
+    "docTitle": "Titel",
+    "docTitlePlaceholder": "z. B. Mietvertrag 2026",
+    "body": "Vertragstext",
+    "help": {
+      "title": "So schreiben Sie die Vorlage",
+      "format": "Ein Block pro Zeile. „# “ = Titel, „## “ = Überschrift, „| a | b |“ = Tabellenzeile, leere Zeile = Abstand. Felder: '{{feld}}'; Ankreuzfelder: '{{box:feld}}'; Unterschriften: '{{signature:staff}}' und '{{signature:renter}}' (beide erforderlich).",
+      "insert": "Klicken Sie auf ein Feld, um es an der Cursorposition einzufügen:"
+    },
+    "problems": {
+      "length": "Der Text muss 100 bis 200.000 Zeichen lang sein.",
+      "missing_signature": "Fügen Sie das Unterschriftsfeld {key} hinzu.",
+      "unknown_field": "Unbekanntes Feld {key}.",
+      "unknown_box": "Unbekanntes Ankreuzfeld {key}."
+    },
+    "warning": "Eine veröffentlichte Version kann nicht geändert werden. Bereits unterschriebene Verträge behalten ihre Version.",
+    "preview": "PDF-Vorschau",
+    "publish": "Veröffentlichen",
+    "publishing": "Wird veröffentlicht…",
+    "published": "Als Version {version} veröffentlicht.",
+    "unchanged": "Keine Änderungen: Version {version} ist bereits aktuell.",
+    "versions": "Veröffentlichte Vorlagen",
+    "none": "Noch keine Vertragsvorlagen.",
+    "open": "Im Editor öffnen",
+    "defaults": {
+      "title": "Standardwerte im Vertrag",
+      "help": "Werden in jeden neuen Vertrag eingesetzt; das Personal kann sie pro Buchung ändern. Ohne Uhrzeiten gelten die Zeiten der Buchung.",
+      "place": "Abhol- und Rückgabeort",
+      "pickupTime": "Abholzeit",
+      "returnTime": "Rückgabezeit",
+      "save": "Speichern",
+      "saved": "Gespeichert."
+    },
+    "errors": {
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "preview": "Die Vorschau konnte nicht erstellt werden.",
+      "title": "Geben Sie einen Titel ein."
+    }
+  },
   "staffTerms": {
     "back": "Zurück zu den Firmeneinstellungen",
-    "title": "Allgemeine Geschäftsbedingungen",
+    "title": "AGB & Mietverträge",
     "subtitle": "Gäste akzeptieren diese Bedingungen, wenn sie eine Buchungsanfrage senden. Laden Sie pro Sprache ein PDF hoch; Gäste ohne ihre Sprache erhalten Ihre Standardsprache.",
     "upload": {
       "title": "Neue Version veröffentlichen",

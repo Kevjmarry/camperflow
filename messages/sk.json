@@ -562,7 +562,7 @@
       "more": "Viac",
       "requests": "Žiadosti",
       "notifications": "Upozornenia",
-      "terms": "Obchodné podmienky"
+      "terms": "Podmienky a zmluvy"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -2759,6 +2759,13 @@
       "endBeforeStart": "Posledný deň musí byť rovnaký alebo neskorší ako prvý deň."
     },
     "charges": {
+      "contractRole": {
+        "label": "Políčko v nájomnej zmluve",
+        "none": "Žiadne",
+        "vip": "VIP balík",
+        "projector": "Projektor",
+        "starlink": "Starlink"
+      },
       "save": "Uložiť",
       "saved": "Uložené",
       "delete": "Odstrániť",
@@ -3002,9 +3009,55 @@
       "body": "{booking} · {vehicle} · {customer} bola zrušená."
     }
   },
+  "staffContracts": {
+    "title": "Šablóny nájomnej zmluvy",
+    "subtitle": "Zmluva, ktorú hosť podpíše pri odovzdaní vozidla. Jedna šablóna pre každý typ (fyzická osoba / firma) a jazyk; polia v '{{dvojitých zátvorkách}}' sa vyplnia z rezervácie a personál ich pred podpisom skontroluje.",
+    "variant": "Typ",
+    "variants": {
+      "individual": "Fyzická osoba",
+      "company": "Firma"
+    },
+    "docTitle": "Názov",
+    "docTitlePlaceholder": "napr. Nájomná zmluva 2026",
+    "body": "Text zmluvy",
+    "help": {
+      "title": "Ako písať šablónu",
+      "format": "Jeden blok na riadok. „# “ = nadpis, „## “ = podnadpis, „| a | b |“ = riadok tabuľky, prázdny riadok = medzera. Polia: '{{pole}}'; políčka na zaškrtnutie: '{{box:pole}}'; podpisy: '{{signature:staff}}' a '{{signature:renter}}' (oba povinné).",
+      "insert": "Kliknutím vložíte pole na miesto kurzora:"
+    },
+    "problems": {
+      "length": "Text musí mať 100 až 200 000 znakov.",
+      "missing_signature": "Doplňte miesto na podpis {key}.",
+      "unknown_field": "Neznáme pole {key}.",
+      "unknown_box": "Neznáme políčko {key}."
+    },
+    "warning": "Zverejnenú verziu nemožno zmeniť. Už podpísané zmluvy si ponechajú verziu, s ktorou boli podpísané.",
+    "preview": "Ukážka PDF",
+    "publish": "Zverejniť",
+    "publishing": "Zverejňujem…",
+    "published": "Zverejnené ako verzia {version}.",
+    "unchanged": "Bez zmien: verzia {version} je už aktuálna.",
+    "versions": "Zverejnené šablóny",
+    "none": "Zatiaľ žiadne šablóny zmlúv.",
+    "open": "Otvoriť v editore",
+    "defaults": {
+      "title": "Predvolené údaje v zmluve",
+      "help": "Vyplnia sa do každej novej zmluvy; personál ich môže pri rezervácii zmeniť. Ak časy necháte prázdne, použijú sa časy z rezervácie.",
+      "place": "Miesto prevzatia a vrátenia",
+      "pickupTime": "Čas prevzatia",
+      "returnTime": "Čas vrátenia",
+      "save": "Uložiť",
+      "saved": "Uložené."
+    },
+    "errors": {
+      "generic": "Niečo sa pokazilo. Skúste to znova.",
+      "preview": "Ukážku sa nepodarilo vytvoriť.",
+      "title": "Zadajte názov."
+    }
+  },
   "staffTerms": {
     "back": "Späť na nastavenia firmy",
-    "title": "Obchodné podmienky",
+    "title": "Obchodné podmienky a zmluvy",
     "subtitle": "Hostia tieto podmienky prijímajú pri odoslaní žiadosti o rezerváciu. Nahrajte jedno PDF pre každý jazyk; hostia bez svojho jazyka dostanú váš predvolený jazyk.",
     "upload": {
       "title": "Zverejniť novú verziu",

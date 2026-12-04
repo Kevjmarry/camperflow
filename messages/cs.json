@@ -562,7 +562,7 @@
       "more": "Více",
       "requests": "Žádosti",
       "notifications": "Oznámení",
-      "terms": "Obchodní podmínky"
+      "terms": "Podmínky a smlouvy"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -2759,6 +2759,13 @@
       "endBeforeStart": "Poslední den musí být stejný nebo pozdější než první den."
     },
     "charges": {
+      "contractRole": {
+        "label": "Políčko v nájemní smlouvě",
+        "none": "Žádné",
+        "vip": "VIP balíček",
+        "projector": "Projektor",
+        "starlink": "Starlink"
+      },
       "save": "Uložit",
       "saved": "Uloženo",
       "delete": "Smazat",
@@ -3002,9 +3009,55 @@
       "body": "{booking} · {vehicle} · {customer} byla zrušena."
     }
   },
+  "staffContracts": {
+    "title": "Šablony nájemní smlouvy",
+    "subtitle": "Smlouva, kterou host podepíše při předání vozidla. Jedna šablona pro každý typ (fyzická osoba / firma) a jazyk; pole ve '{{dvojitých závorkách}}' se vyplní z rezervace a personál je před podpisem zkontroluje.",
+    "variant": "Typ",
+    "variants": {
+      "individual": "Fyzická osoba",
+      "company": "Firma"
+    },
+    "docTitle": "Název",
+    "docTitlePlaceholder": "např. Nájemní smlouva 2026",
+    "body": "Text smlouvy",
+    "help": {
+      "title": "Jak psát šablonu",
+      "format": "Jeden blok na řádek. „# “ = nadpis, „## “ = podnadpis, „| a | b |“ = řádek tabulky, prázdný řádek = mezera. Pole: '{{pole}}'; zaškrtávací políčka: '{{box:pole}}'; podpisy: '{{signature:staff}}' a '{{signature:renter}}' (oba povinné).",
+      "insert": "Kliknutím vložíte pole na místo kurzoru:"
+    },
+    "problems": {
+      "length": "Text musí mít 100 až 200 000 znaků.",
+      "missing_signature": "Doplňte místo pro podpis {key}.",
+      "unknown_field": "Neznámé pole {key}.",
+      "unknown_box": "Neznámé políčko {key}."
+    },
+    "warning": "Zveřejněnou verzi nelze změnit. Již podepsané smlouvy si ponechají verzi, se kterou byly podepsány.",
+    "preview": "Náhled PDF",
+    "publish": "Zveřejnit",
+    "publishing": "Zveřejňuji…",
+    "published": "Zveřejněno jako verze {version}.",
+    "unchanged": "Beze změn: verze {version} je již aktuální.",
+    "versions": "Zveřejněné šablony",
+    "none": "Zatím žádné šablony smluv.",
+    "open": "Otevřít v editoru",
+    "defaults": {
+      "title": "Výchozí údaje ve smlouvě",
+      "help": "Vyplní se do každé nové smlouvy; personál je může u rezervace změnit. Prázdné časy = časy z rezervace.",
+      "place": "Místo převzetí a vrácení",
+      "pickupTime": "Čas převzetí",
+      "returnTime": "Čas vrácení",
+      "save": "Uložit",
+      "saved": "Uloženo."
+    },
+    "errors": {
+      "generic": "Něco se pokazilo. Zkuste to znovu.",
+      "preview": "Náhled se nepodařilo vytvořit.",
+      "title": "Zadejte název."
+    }
+  },
   "staffTerms": {
     "back": "Zpět na nastavení firmy",
-    "title": "Obchodní podmínky",
+    "title": "Obchodní podmínky a smlouvy",
     "subtitle": "Hosté tyto podmínky přijímají při odeslání žádosti o rezervaci. Nahrajte jedno PDF pro každý jazyk; hosté bez svého jazyka dostanou váš výchozí jazyk.",
     "upload": {
       "title": "Zveřejnit novou verzi",
