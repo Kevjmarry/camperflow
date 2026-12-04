@@ -560,7 +560,8 @@
       "billing": "Fakturácia",
       "language": "Jazyk",
       "more": "Viac",
-      "requests": "Žiadosti"
+      "requests": "Žiadosti",
+      "notifications": "Upozornenia"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -2878,5 +2879,66 @@
       "generic": "Niečo sa pokazilo. Skúste to znova."
     },
     "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže widget neprijíma žiadosti o rezerváciu. Pre aktiváciu kontaktujte CamperFlow."
+  },
+  "staffNotifications": {
+    "back": "Späť",
+    "title": "Upozornenia",
+    "subtitle": "Push upozornenia na telefóne alebo počítači a kto vo firme dostáva ktoré.",
+    "save": "Uložiť",
+    "saved": "Uložené",
+    "device": {
+      "title": "Toto zariadenie",
+      "on": "Upozornenia sú na tomto zariadení zapnuté.",
+      "off": "Upozornenia sú na tomto zariadení vypnuté.",
+      "unsupported": "Tento prehliadač nepodporuje push upozornenia.",
+      "ios-needs-home-screen": "Na iPhone a iPad: ťuknite na Zdieľať → „Pridať na plochu“, otvorte CamperFlow odtiaľ a zapnite upozornenia.",
+      "not-configured": "Push upozornenia ešte nie sú nastavené.",
+      "turnOn": "Zapnúť upozornenia",
+      "turnOff": "Vypnúť na tomto zariadení",
+      "test": "Poslať testovacie upozornenie",
+      "enabled": "Upozornenia sú zapnuté.",
+      "disabled": "Upozornenia sú na tomto zariadení vypnuté.",
+      "denied": "Upozornenia sú zablokované v nastaveniach prehliadača. Povoľte ich pre CamperFlow a skúste znova.",
+      "error": "Upozornenia sa nepodarilo zapnúť. Skúste to znova.",
+      "testSent": "Testovacie upozornenie odoslané.",
+      "testFailed": "Testovacie upozornenie sa nepodarilo odoslať.",
+      "noDevices": "Najprv zapnite upozornenia na tomto zariadení."
+    },
+    "prefs": {
+      "title": "Moje upozornenia",
+      "quiet": "Tichý režim (v tomto čase žiadne pushe)",
+      "from": "Od",
+      "to": "Do",
+      "quietHelp": "Pushe v tichom režime prídu po jeho skončení. Časy sú v časovom pásme firmy."
+    },
+    "company": {
+      "title": "Nastavenia firmy",
+      "help": "Zapnite alebo vypnite každé upozornenie pre celú firmu a vyberte, kto ho dostane.",
+      "readOnly": "Meniť to môžu len administrátori a manažéri.",
+      "audience": "Kto ho dostane:"
+    },
+    "audiences": {
+      "admins": "Administrátori",
+      "managers": "Manažéri",
+      "cleaning": "Upratovanie",
+      "mechanical": "Technika",
+      "everyone": "Všetci"
+    },
+    "types": {
+      "missed_handover": {
+        "name": "Zmeškané odovzdanie",
+        "description": "Ráno po dni vyzdvihnutia bez dokončeného odovzdania."
+      }
+    }
+  },
+  "push": {
+    "missedHandover": {
+      "title": "Zmeškané odovzdanie",
+      "body": "{booking} · {vehicle} · {customer}: odovzdanie nebolo dokončené. Ťuknite a dokončite ho."
+    },
+    "test": {
+      "title": "CamperFlow",
+      "body": "Upozornenia na tomto zariadení fungujú."
+    }
   }
 }

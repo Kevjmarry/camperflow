@@ -560,7 +560,8 @@
       "billing": "Płatności",
       "language": "Język",
       "more": "Więcej",
-      "requests": "Prośby"
+      "requests": "Prośby",
+      "notifications": "Powiadomienia"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -2878,5 +2879,66 @@
       "generic": "Coś poszło nie tak. Spróbuj ponownie."
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc widżet nie przyjmuje próśb o rezerwację. Aby go aktywować, skontaktuj się z CamperFlow."
+  },
+  "staffNotifications": {
+    "back": "Wstecz",
+    "title": "Powiadomienia",
+    "subtitle": "Powiadomienia push na telefonie lub komputerze oraz kto w firmie dostaje które.",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "device": {
+      "title": "To urządzenie",
+      "on": "Powiadomienia są włączone na tym urządzeniu.",
+      "off": "Powiadomienia są wyłączone na tym urządzeniu.",
+      "unsupported": "Ta przeglądarka nie obsługuje powiadomień push.",
+      "ios-needs-home-screen": "Na iPhonie i iPadzie: stuknij Udostępnij → „Do ekranu początkowego”, otwórz stamtąd CamperFlow i włącz powiadomienia.",
+      "not-configured": "Powiadomienia push nie są jeszcze skonfigurowane.",
+      "turnOn": "Włącz powiadomienia",
+      "turnOff": "Wyłącz na tym urządzeniu",
+      "test": "Wyślij powiadomienie testowe",
+      "enabled": "Powiadomienia są włączone.",
+      "disabled": "Powiadomienia są wyłączone na tym urządzeniu.",
+      "denied": "Powiadomienia są zablokowane w ustawieniach przeglądarki. Zezwól na nie dla CamperFlow i spróbuj ponownie.",
+      "error": "Nie udało się włączyć powiadomień. Spróbuj ponownie.",
+      "testSent": "Wysłano powiadomienie testowe.",
+      "testFailed": "Nie udało się wysłać powiadomienia testowego.",
+      "noDevices": "Najpierw włącz powiadomienia na tym urządzeniu."
+    },
+    "prefs": {
+      "title": "Moje powiadomienia",
+      "quiet": "Godziny ciszy (bez powiadomień w tym czasie)",
+      "from": "Od",
+      "to": "Do",
+      "quietHelp": "Powiadomienia w godzinach ciszy przyjdą po ich zakończeniu. Godziny w strefie czasowej firmy."
+    },
+    "company": {
+      "title": "Ustawienia firmy",
+      "help": "Włącz lub wyłącz każde powiadomienie dla całej firmy i wybierz, kto je dostaje.",
+      "readOnly": "Zmieniać to mogą tylko administratorzy i menedżerowie.",
+      "audience": "Kto je dostaje:"
+    },
+    "audiences": {
+      "admins": "Administratorzy",
+      "managers": "Menedżerowie",
+      "cleaning": "Sprzątanie",
+      "mechanical": "Mechanika",
+      "everyone": "Wszyscy"
+    },
+    "types": {
+      "missed_handover": {
+        "name": "Pominięte wydanie",
+        "description": "Rano po dniu odbioru bez ukończonego wydania pojazdu."
+      }
+    }
+  },
+  "push": {
+    "missedHandover": {
+      "title": "Pominięte wydanie",
+      "body": "{booking} · {vehicle} · {customer}: wydanie nie zostało ukończone. Stuknij, aby uzupełnić."
+    },
+    "test": {
+      "title": "CamperFlow",
+      "body": "Powiadomienia działają na tym urządzeniu."
+    }
   }
 }

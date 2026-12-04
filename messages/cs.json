@@ -560,7 +560,8 @@
       "billing": "Fakturace",
       "language": "Jazyk",
       "more": "Více",
-      "requests": "Žádosti"
+      "requests": "Žádosti",
+      "notifications": "Oznámení"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -2878,5 +2879,66 @@
       "generic": "Něco se pokazilo. Zkuste to znovu."
     },
     "addonOff": "Doplněk Online rezervace není pro vaši firmu aktivní, takže widget nepřijímá žádosti o rezervaci. Pro aktivaci kontaktujte CamperFlow."
+  },
+  "staffNotifications": {
+    "back": "Zpět",
+    "title": "Oznámení",
+    "subtitle": "Push oznámení na telefonu nebo počítači a kdo ve firmě dostává která.",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "device": {
+      "title": "Toto zařízení",
+      "on": "Oznámení jsou na tomto zařízení zapnutá.",
+      "off": "Oznámení jsou na tomto zařízení vypnutá.",
+      "unsupported": "Tento prohlížeč nepodporuje push oznámení.",
+      "ios-needs-home-screen": "Na iPhonu a iPadu: klepněte na Sdílet → „Přidat na plochu“, otevřete CamperFlow odtud a zapněte oznámení.",
+      "not-configured": "Push oznámení ještě nejsou nastavena.",
+      "turnOn": "Zapnout oznámení",
+      "turnOff": "Vypnout na tomto zařízení",
+      "test": "Poslat testovací oznámení",
+      "enabled": "Oznámení jsou zapnutá.",
+      "disabled": "Oznámení jsou na tomto zařízení vypnutá.",
+      "denied": "Oznámení jsou zablokovaná v nastavení prohlížeče. Povolte je pro CamperFlow a zkuste to znovu.",
+      "error": "Oznámení se nepodařilo zapnout. Zkuste to znovu.",
+      "testSent": "Testovací oznámení odesláno.",
+      "testFailed": "Testovací oznámení se nepodařilo odeslat.",
+      "noDevices": "Nejprve zapněte oznámení na tomto zařízení."
+    },
+    "prefs": {
+      "title": "Moje oznámení",
+      "quiet": "Tichý režim (v této době žádná oznámení)",
+      "from": "Od",
+      "to": "Do",
+      "quietHelp": "Oznámení v tichém režimu přijdou po jeho skončení. Časy jsou v časovém pásmu firmy."
+    },
+    "company": {
+      "title": "Nastavení firmy",
+      "help": "Zapněte nebo vypněte každé oznámení pro celou firmu a vyberte, kdo ho dostane.",
+      "readOnly": "Měnit to mohou jen administrátoři a manažeři.",
+      "audience": "Kdo ho dostane:"
+    },
+    "audiences": {
+      "admins": "Administrátoři",
+      "managers": "Manažeři",
+      "cleaning": "Úklid",
+      "mechanical": "Technika",
+      "everyone": "Všichni"
+    },
+    "types": {
+      "missed_handover": {
+        "name": "Zmeškané předání",
+        "description": "Ráno po dni vyzvednutí bez dokončeného předání."
+      }
+    }
+  },
+  "push": {
+    "missedHandover": {
+      "title": "Zmeškané předání",
+      "body": "{booking} · {vehicle} · {customer}: předání nebylo dokončeno. Klepnutím ho dokončíte."
+    },
+    "test": {
+      "title": "CamperFlow",
+      "body": "Oznámení na tomto zařízení fungují."
+    }
   }
 }
