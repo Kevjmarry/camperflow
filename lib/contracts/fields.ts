@@ -1,38 +1,41 @@
-// Digital contracts (migration 107): the values a contract template can use, and how they are
-// filled from a booking. Staff check (and may change) every value before signing; the values are
-// then frozen with the signed PDF (contracts.field_values).
+// Digital contracts (migrations 107/108): the values a contract template can use, and how they are
+// filled from a booking. Company-neutral: standard fields every rental contract has, the company's
+// own extras by code (Pricing page), and ask.* questions staff answer at handover. Staff check
+// (and may change) every value before signing; the values are then frozen with the signed PDF.
+
+import { EXTRAS_TABLE } from './template'
 
 export const CONTRACT_FIELDS = [
   'booking.number',
   'renter.full_name', 'renter.address', 'renter.date_of_birth', 'renter.id_document_number',
   'renter.phone', 'renter.email',
   'renter.company_name', 'renter.company_ico', 'renter.company_dic', 'renter.company_ic_dph',
-  'renter.represented_by', 'renter.signer_name_function',
+  'renter.represented_by', 'renter.signer',
   'driver1.name', 'driver1.licence', 'driver2.name', 'driver2.licence',
   'vehicle.make_model', 'vehicle.year', 'vehicle.plate', 'vehicle.vin',
   'vehicle.max_weight_kg', 'vehicle.seats', 'vehicle.berths',
   'rental.start_date', 'rental.end_date', 'rental.pickup_time', 'rental.return_time',
   'rental.pickup_place', 'rental.return_place', 'rental.days',
-  'travel.countries',
-  'price.rental', 'price.preparation', 'price.extras', 'price.total', 'vip.price',
-  'surcharge.nights_over_10', 'surcharge.total', 'starlink.data_limit',
+  'price.rental', 'price.fees', 'price.extras', 'price.packages', 'price.total',
   'terms.version', 'terms.effective_date',
-  'sign.place', 'sign.date', 'staff.name_function',
+  'sign.place', 'sign.date', 'staff.name',
 ] as const
 
-export const CONTRACT_BOXES = [
-  'travel.allowed', 'travel.refused', 'travel.slovakia_only',
-  'vip.yes', 'vip.no', 'surcharge.projector', 'surcharge.starlink',
-  'price.paid', 'price.unpaid', 'deposit.received', 'deposit.not_received',
-  'gps.yes', 'gps.no',
-] as const
+export const CONTRACT_BOXES = ['vehicle.gps', 'renter.is_company'] as const
 
-export type ContractField = (typeof CONTRACT_FIELDS)[number]
-export type ContractBox = (typeof CONTRACT_BOXES)[number]
 export type ContractValues = Record<string, string | boolean>
 
 /** Groups for the template editor's field list (first part of the key). */
-export const FIELD_GROUPS = ['booking', 'renter', 'driver1', 'driver2', 'vehicle', 'rental', 'travel', 'price', 'vip', 'surcharge', 'starlink', 'deposit', 'gps', 'terms', 'sign', 'staff'] as const
+export const FIELD_GROUPS = ['booking', 'renter', 'driver1', 'driver2', 'vehicle', 'rental', 'price', 'terms', 'sign', 'staff'] as const
+
+/** One priced line of the booking (rental, fee, extra or package). */
+export interface ContractLine {
+  kind: 'rental' | 'fee' | 'extra' | 'package'
+  code: string | null // the company's contract code for this charge, if any
+  name: string
+  qty: number
+  amount: number
+}
 
 export interface ContractSource {
   locale: string
@@ -51,19 +54,22 @@ export interface ContractSource {
   drivers: { full_name: string; licence_number: string | null }[]
   vehicle: {
     name?: string | null; make?: string | null; model?: string | null; year?: number | null; plate?: string | null; vin?: string | null
-    max_weight_kg?: number | null; seats?: number | null; berths?: number | null
-    has_gps?: boolean | null; starlink_data_limit?: string | null
+    max_weight_kg?: number | null; seats?: number | null; berths?: number | null; has_gps?: boolean | null
   } | null
   defaults: { pickupPlace: string | null; pickupTime: string | null; returnTime: string | null } // times HH:MM[:SS]
-  prices: { rental: number | null; preparation: number | null; extras: number | null; vip: number | null; total: number | null }
-  extrasByRole: { vip: boolean; projector: boolean; starlink: boolean }
-  /** Price per night beyond 10 nights for each device chosen with the VIP package (the amount of the
-   *  extra marked "projector" / "starlink" on the Pricing page), e.g. 5. */
-  surchargePerNight: { projector: number | null; starlink: number | null }
+  /** What was booked, priced. Empty when the booking has no price breakdown. */
+  lines: ContractLine[]
+  /** The agreed total (e.g. the confirmed price); the sum of the lines when null. */
+  total: number | null
+  /** All contract codes the company uses, so codes that weren't booked show as "no". */
+  companyCodes: string[]
   terms: { title: string; publishedAt: string } | null
   staffName: string | null
   today: Date
 }
+
+/** Shown for lines that don't apply (e.g. an extra that wasn't booked, no second driver). */
+export const NOT_APPLICABLE = '—'
 
 const s = (v: unknown) => (v === null || v === undefined ? '' : String(v).trim())
 
@@ -85,7 +91,7 @@ function time(iso: string | null, locale: string, timeZone: string): string {
   }
 }
 
-function money(n: number | null, locale: string): string {
+export function money(n: number | null, locale: string): string {
   if (n === null || !Number.isFinite(n)) return ''
   return n.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
@@ -98,7 +104,8 @@ function nights(pickupAt: string | null, returnAt: string | null, timeZone: stri
   return Number.isFinite(n) ? Math.max(n, 0) : null
 }
 
-/** Fills every known field and box from the booking. Anything unknown stays empty for staff. */
+/** Fills the standard fields and the company's extras from the booking. ask.* values are left to
+ *  staff (and the template's defaults). */
 export function buildContractValues(src: ContractSource): ContractValues {
   const { locale, timeZone } = src
   const r = src.renter
@@ -106,17 +113,13 @@ export function buildContractValues(src: ContractSource): ContractValues {
   const [d1, d2] = src.drivers
   const address = [s(r?.street), [s(r?.postal_code), s(r?.city)].filter(Boolean).join(' '), s(r?.country)].filter(Boolean).join(', ')
   const n = nights(src.pickupAt, src.returnAt, timeZone)
-  // Projector and Starlink come with the VIP package; beyond 10 nights each chosen one costs a
-  // surcharge per extra night (Epic VZP 3.12).
-  const roles = src.extrasByRole
-  // Lines that don't apply (no VIP package, no second driver) show a dash instead of a blank.
-  const NA = '—'
-  const devices = (['projector', 'starlink'] as const).filter((d) => roles.vip && roles[d])
-  const over10 = roles.vip && n !== null ? Math.max(n - 10, 0) : null
-  const rates = devices.map((d) => src.surchargePerNight[d])
-  const surcharge = over10 !== null && rates.every((r) => r !== null) ? over10 * rates.reduce<number>((a, r) => a + (r ?? 0), 0) : null
   const hhmm = (t: string | null) => (t ? t.slice(0, 5) : '')
   const makeModel = [s(v?.make), s(v?.model)].filter(Boolean).join(' ') || s(v?.name)
+  const sum = (kind: ContractLine['kind']) => {
+    const ls = src.lines.filter((l) => l.kind === kind)
+    return ls.length ? ls.reduce((a, l) => a + l.amount, 0) : null
+  }
+  const linesTotal = src.lines.length ? src.lines.reduce((a, l) => a + l.amount, 0) : null
 
   const out: ContractValues = {
     'booking.number': s(src.bookingNumber),
@@ -131,11 +134,12 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'renter.company_dic': s(r?.company_dic),
     'renter.company_ic_dph': s(r?.company_ic_dph),
     'renter.represented_by': s(r?.represented_by),
-    'renter.signer_name_function': s(r?.represented_by),
+    'renter.signer': s(r?.represented_by) || s(r?.full_name) || s(src.customer.name),
+    'renter.is_company': r?.renter_type === 'company',
     'driver1.name': s(d1?.full_name),
     'driver1.licence': s(d1?.licence_number),
-    'driver2.name': d2 ? s(d2.full_name) : NA,
-    'driver2.licence': d2 ? s(d2.licence_number) : NA,
+    'driver2.name': d2 ? s(d2.full_name) : NOT_APPLICABLE,
+    'driver2.licence': d2 ? s(d2.licence_number) : NOT_APPLICABLE,
     'vehicle.make_model': makeModel,
     'vehicle.year': s(v?.year),
     'vehicle.plate': s(v?.plate),
@@ -150,54 +154,69 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'rental.pickup_place': s(src.defaults.pickupPlace),
     'rental.return_place': s(src.defaults.pickupPlace),
     'rental.days': n === null ? '' : String(n),
-    'travel.countries': '',
-    'price.rental': money(src.prices.rental, locale),
-    'price.preparation': money(src.prices.preparation, locale),
-    'price.extras': money(src.prices.extras, locale),
-    'price.total': money(src.prices.total, locale),
-    'vip.price': roles.vip ? money(src.prices.vip, locale) : NA,
-    'surcharge.nights_over_10': !roles.vip ? NA : over10 === null ? '' : String(over10),
-    'surcharge.total': !roles.vip ? NA : surcharge === null ? '' : money(surcharge, locale),
-    'starlink.data_limit': !roles.vip ? NA : roles.starlink ? s(v?.starlink_data_limit) : NA,
+    'price.rental': money(sum('rental'), locale),
+    'price.fees': money(sum('fee'), locale),
+    'price.extras': money(sum('extra'), locale),
+    'price.packages': money(sum('package'), locale),
+    'price.total': money(src.total ?? linesTotal, locale),
     'terms.version': s(src.terms?.title),
     'terms.effective_date': src.terms ? date(src.terms.publishedAt, locale, timeZone) : '',
     'sign.place': s(src.defaults.pickupPlace),
     'sign.date': date(src.today, locale, timeZone),
-    'staff.name_function': s(src.staffName),
-    // Boxes: ticked only when the booking says so; staff tick the rest at handover.
-    'travel.allowed': false,
-    'travel.refused': false,
-    'travel.slovakia_only': false,
-    'vip.yes': src.extrasByRole.vip,
-    'vip.no': !src.extrasByRole.vip,
-    'surcharge.projector': roles.vip && roles.projector,
-    'surcharge.starlink': roles.vip && roles.starlink,
-    'price.paid': false,
-    'price.unpaid': false,
-    'deposit.received': false,
-    'deposit.not_received': false,
-    'gps.yes': v?.has_gps === true,
-    'gps.no': v?.has_gps === false,
+    'staff.name': s(src.staffName),
+    [EXTRAS_TABLE]: src.lines.filter((l) => l.kind !== 'rental')
+      .map((l) => [l.name, String(l.qty), money(l.amount, locale)].join('\t')).join('\n'),
+  }
+  if (typeof v?.has_gps === 'boolean') out['vehicle.gps'] = v.has_gps
+
+  // The company's extras by code: booked → yes with price and quantity; not booked → no and "—".
+  const booked = new Map<string, { qty: number; amount: number; name: string }>()
+  for (const l of src.lines) {
+    if (!l.code) continue
+    const b = booked.get(l.code) ?? { qty: 0, amount: 0, name: l.name }
+    booked.set(l.code, { qty: b.qty + l.qty, amount: b.amount + l.amount, name: b.name })
+  }
+  for (const code of new Set([...src.companyCodes, ...booked.keys()])) {
+    const b = booked.get(code)
+    out[`extra.${code}`] = !!b
+    out[`extra.${code}.price`] = b ? money(b.amount, locale) : NOT_APPLICABLE
+    out[`extra.${code}.qty`] = b ? String(b.qty) : NOT_APPLICABLE
+    out[`extra.${code}.name`] = b ? b.name : NOT_APPLICABLE
   }
   return out
 }
 
 export interface SampleOptions {
-  vip?: boolean
+  /** Book the sample's package (code "vip") with a device extra (code "starlink"). */
+  package?: boolean
   secondDriver?: boolean
   /** Pickup day (handover and signing happen that day); default: two weeks from today. */
   pickup?: Date
+  /** The company's own coded charges: when given, the sample books each of them at its price. */
+  charges?: { code: string; kind: 'fee' | 'extra' | 'package'; name: string; amount: number }[]
 }
 
-/** Made-up booking for the template preview: 12 nights, by default with the VIP package,
- *  Starlink beyond 10 nights and two drivers. Prices add up: rental 1 440 + preparation 50 +
- *  extras 60 (+ VIP 150 + Starlink 2 nights × 5) = 1 550 (1 710 with VIP). */
+/** Made-up booking for the template preview: 12 nights, a fee, an extra and (by default) a
+ *  package with a device that comes with it. Lines: 1 440 + 50 + 60 (+ 150) = 1 550 (1 700); with
+ *  the package the agreed total is 1 710, i.e. it includes a 10 surcharge agreed on top. */
 export function sampleContractSource(locale: string, timeZone: string, opts: SampleOptions = {}): ContractSource {
-  const vip = opts.vip ?? true
+  const withPackage = opts.package ?? true
+  const own = opts.charges?.length ? opts.charges : null
   const pickup = opts.pickup ?? new Date(Date.now() + 14 * 86_400_000)
   const ret = new Date(pickup.getTime() + 12 * 86_400_000)
   const drivers = [{ full_name: 'Ján Vzorový', licence_number: 'SK123456' }]
   if (opts.secondDriver ?? true) drivers.push({ full_name: 'Jana Vzorová', licence_number: 'SK654321' })
+  const lines: ContractLine[] = [{ kind: 'rental', code: null, name: 'Rental', qty: 12, amount: 1440 }]
+  if (own) {
+    for (const c of own) lines.push({ kind: c.kind, code: c.code, name: c.name, qty: 1, amount: c.amount })
+  } else {
+    lines.push({ kind: 'fee', code: 'preparation', name: 'Preparation fee', qty: 1, amount: 50 })
+    lines.push({ kind: 'extra', code: null, name: 'Bike rack', qty: 1, amount: 60 })
+    if (withPackage) {
+      lines.push({ kind: 'package', code: 'vip', name: 'VIP package', qty: 1, amount: 150 })
+      lines.push({ kind: 'extra', code: 'starlink', name: 'Starlink', qty: 1, amount: 0 })
+    }
+  }
   return {
     locale, timeZone,
     bookingNumber: 'BK-20270101-AB12',
@@ -211,22 +230,13 @@ export function sampleContractSource(locale: string, timeZone: string, opts: Sam
       company_dic: '2020000000', company_ic_dph: 'SK2020000000', represented_by: 'Ján Vzorový, konateľ',
     },
     drivers,
-    vehicle: { make: 'Fiat', model: 'Ducato', year: 2024, plate: 'PU000XX', vin: 'ZFA25000000000000', max_weight_kg: 3500, seats: 4, berths: 4, has_gps: true, starlink_data_limit: '50 GB (vzor)' },
+    vehicle: { make: 'Fiat', model: 'Ducato', year: 2024, plate: 'PU000XX', vin: 'ZFA25000000000000', max_weight_kg: 3500, seats: 4, berths: 4, has_gps: true },
     defaults: { pickupPlace: 'Lednické Rovne', pickupTime: '12:00', returnTime: '12:00' },
-    prices: { rental: 1440, preparation: 50, extras: 60, vip: vip ? 150 : null, total: vip ? 1710 : 1550 },
-    extrasByRole: { vip, projector: false, starlink: vip },
-    surchargePerNight: { projector: 5, starlink: 5 },
+    lines,
+    total: !own && withPackage ? 1710 : null,
+    companyCodes: own ? own.map((c) => c.code) : ['vip', 'starlink', 'preparation', 'projector'],
     terms: { title: '2026-12-04.1', publishedAt: '2026-12-04T12:00:00Z' },
-    staffName: 'Peter Vzorový, technik',
+    staffName: 'Peter Vzorový',
     today: pickup,
   }
-}
-
-/** What staff fill in at a completed handover (for the preview): destination, travel decision,
- *  payment and deposit. */
-export const SAMPLE_HANDOVER_ENTRIES: ContractValues = {
-  'travel.countries': 'Rakúsko, Maďarsko',
-  'travel.allowed': true,
-  'price.paid': true,
-  'deposit.received': true,
 }

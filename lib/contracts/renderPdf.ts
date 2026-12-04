@@ -2,10 +2,10 @@ import fontkit from '@pdf-lib/fontkit'
 import { readFile } from 'fs/promises'
 import path from 'path'
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib'
-import { parseTemplate, type Token } from './template'
-import type { ContractValues } from './fields'
+import { EXTRAS_TABLE, parseTemplate, type Block, type Token } from './template'
+import { NOT_APPLICABLE, type ContractValues } from './fields'
 
-// Digital contracts (migration 107): renders a contract template with its values into an A4 PDF.
+// Digital contracts (migrations 107/108): renders a contract template with its values into an A4 PDF.
 // Server only (reads the Noto Sans fonts from public/fonts, like the evidence PDF).
 
 const PAGE_W = 595
@@ -61,11 +61,12 @@ function pieces(tokens: Token[], values: ContractValues, boldText: boolean): Pie
   }
   for (const t of tokens) {
     if (t.kind === 'text') words(t.text, boldText)
-    else if (t.kind === 'box') out.push({ kind: 'box', checked: values[t.key] === true })
+    else if (t.kind === 'box') out.push({ kind: 'box', checked: t.negate ? values[t.key] === false : values[t.key] === true })
     else if (t.kind === 'signature') out.push({ kind: 'sig', who: t.who })
     else {
       const v = values[t.key]
-      const text = typeof v === 'string' ? v.trim() : ''
+      // No value yet: the template's default ({{ask.x|default}}), else a dotted blank.
+      const text = typeof v === 'string' ? v.trim() : v === undefined ? (t.def ?? '') : ''
       words(text || BLANK, text !== '')
     }
   }
@@ -244,7 +245,13 @@ export async function renderContractPdf(input: RenderInput): Promise<Uint8Array>
   if (input.signatures?.renter) ctx.sigs.renter = await doc.embedPng(input.signatures.renter)
   if (input.signatures?.staff) ctx.sigs.staff = await doc.embedPng(input.signatures.staff)
 
-  const blocks = parseTemplate(input.body)
+  // {{extras.table}} alone on a line becomes a table of everything booked (name · qty · amount).
+  const blocks: Block[] = parseTemplate(input.body).map((b) => {
+    if (b.kind !== 'paragraph' || b.tokens.length !== 1 || b.tokens[0].kind !== 'field' || b.tokens[0].key !== EXTRAS_TABLE) return b
+    const raw = input.values[EXTRAS_TABLE]
+    const lines = typeof raw === 'string' && raw.trim() ? raw.split('\n') : [NOT_APPLICABLE]
+    return { kind: 'table', rows: lines.map((l) => l.split('\t').map((c) => [{ kind: 'text', text: c } as Token])) }
+  })
   const pageRoom = PAGE_H - MARGIN * 2 - FOOTER
   // Height of what must stay with a heading or lead-in line: a whole table (when it fits on a
   // page) or the first two lines of a paragraph.

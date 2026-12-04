@@ -4,9 +4,10 @@ import { checkTemplate } from '@/lib/contracts/template'
 import { CONTRACT_BOXES, CONTRACT_FIELDS } from '@/lib/contracts/fields'
 import { isTermsLocale } from '@/lib/legal/terms'
 
-// Digital contracts (migration 107): a manager publishes a new contract template version.
+// Digital contracts (migrations 107/108): a manager publishes a new contract template version.
 // Runs with the manager's own session; publish_contract_template() checks company and role again.
-// Templates with unknown fields or without both signature spots are refused before publishing.
+// Templates with unknown fields, extra codes the company doesn't have, or without both signature
+// spots are refused before publishing.
 
 export const runtime = 'nodejs'
 
@@ -31,7 +32,11 @@ export async function POST(request: Request) {
   if ((variant !== 'individual' && variant !== 'company') || !isTermsLocale(input?.locale) || title.length < 1 || title.length > 200) {
     return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
   }
-  const problems = checkTemplate(body, { fields: CONTRACT_FIELDS, boxes: CONTRACT_BOXES })
+  // Extras the template names must exist as contract codes on the Pricing page.
+  const { data: charges } = await supabase
+    .from('booking_charges').select('contract_code').eq('company_id', profile.company_id).not('contract_code', 'is', null)
+  const codes = (charges ?? []).map((c) => c.contract_code as string)
+  const problems = checkTemplate(body, { fields: CONTRACT_FIELDS, boxes: CONTRACT_BOXES, codes })
   if (problems.length) return NextResponse.json({ error: 'template_problems', problems }, { status: 400 })
 
   const { data, error } = await supabase.rpc('publish_contract_template', {

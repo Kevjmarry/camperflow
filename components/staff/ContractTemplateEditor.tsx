@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { TERMS_LOCALES, type TermsLocale } from '@/lib/legal/terms'
 import { CONTRACT_BOXES, CONTRACT_FIELDS, FIELD_GROUPS } from '@/lib/contracts/fields'
-import { checkTemplate, type TemplateProblem } from '@/lib/contracts/template'
+import { checkTemplate, EXTRAS_TABLE, type TemplateProblem } from '@/lib/contracts/template'
 
-// Digital contracts (migration 107): managers write the contract template per type (individual /
+// Digital contracts (migrations 107/108): managers write the contract template per type (individual /
 // company) and language, preview it as a PDF with a made-up booking, and publish it as a new
 // version. Published versions never change; older ones stay listed.
 
@@ -45,9 +45,13 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
   const [error, setError] = useState('')
   const [problems, setProblems] = useState<TemplateProblem[]>([])
   const [defaults, setDefaults] = useState({ place: '', pickup: '', ret: '' })
+  const [codes, setCodes] = useState<string[]>([])
   const [defaultsMsg, setDefaultsMsg] = useState('')
 
   const load = useCallback(async () => {
+    const { data: ch } = await supabase
+      .from('booking_charges').select('contract_code').eq('company_id', companyId).not('contract_code', 'is', null).order('contract_code')
+    setCodes((ch ?? []).map((c) => c.contract_code as string))
     const { data: cs } = await supabase
       .from('company_settings')
       .select('contract_pickup_place, contract_pickup_time, contract_return_time')
@@ -121,7 +125,7 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
   async function publish() {
     setError('')
     setMsg('')
-    const found = checkTemplate(body, { fields: CONTRACT_FIELDS, boxes: CONTRACT_BOXES })
+    const found = checkTemplate(body, { fields: CONTRACT_FIELDS, boxes: CONTRACT_BOXES, codes })
     setProblems(found)
     if (!title.trim()) { setError(t('errors.title')); return }
     if (found.length) return
@@ -166,7 +170,8 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
     p.code === 'length' ? t('problems.length')
       : p.code === 'missing_signature' ? t('problems.missing_signature', { key: `{{signature:${p.key}}}` })
         : p.code === 'unknown_field' ? t('problems.unknown_field', { key: `{{${p.key}}}` })
-          : t('problems.unknown_box', { key: `{{box:${p.key}}}` })
+          : p.code === 'unknown_extra' ? t('problems.unknown_extra', { key: p.key })
+            : t('problems.unknown_box', { key: `{{box:${p.key}}}` })
 
   const fmt = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
   const groups = (['individual', 'company'] as Variant[]).flatMap((v) => TERMS_LOCALES.map((l) => ({
@@ -225,6 +230,22 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
                   </div>
                 )
               })}
+              <p style={helper}>{t('help.extras')}</p>
+              <div style={row} data-testid="contract-codes">
+                {codes.length === 0 && <span style={helper}>{t('help.noCodes')}</span>}
+                {codes.map((c) => (
+                  <span key={c} style={row}>
+                    <button type="button" style={chip} onClick={() => insert(`{{box:extra.${c}}}`)}>{`{{box:extra.${c}}}`}</button>
+                    <button type="button" style={chip} onClick={() => insert(`{{extra.${c}.price}}`)}>{`{{extra.${c}.price}}`}</button>
+                  </span>
+                ))}
+                <button type="button" style={chip} onClick={() => insert(`{{${EXTRAS_TABLE}}}`)}>{`{{${EXTRAS_TABLE}}}`}</button>
+              </div>
+              <p style={helper}>{t('help.ask')}</p>
+              <div style={row}>
+                <button type="button" style={chip} onClick={() => insert('{{ask.name}}')}>{'{{ask.name}}'}</button>
+                <button type="button" style={chip} onClick={() => insert('{{box:ask.name}}')}>{'{{box:ask.name}}'}</button>
+              </div>
               <div style={row}>
                 <button type="button" style={chip} onClick={() => insert('{{signature:staff}}')}>{'{{signature:staff}}'}</button>
                 <button type="button" style={chip} onClick={() => insert('{{signature:renter}}')}>{'{{signature:renter}}'}</button>

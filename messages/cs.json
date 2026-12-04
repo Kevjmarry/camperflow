@@ -2759,13 +2759,6 @@
       "endBeforeStart": "Poslední den musí být stejný nebo pozdější než první den."
     },
     "charges": {
-      "contractRole": {
-        "label": "Políčko v nájemní smlouvě",
-        "none": "Žádné",
-        "vip": "VIP balíček",
-        "projector": "Projektor",
-        "starlink": "Starlink"
-      },
       "save": "Uložit",
       "saved": "Uloženo",
       "delete": "Smazat",
@@ -2812,6 +2805,12 @@
         "helper": "Balíčky, které si hosté mohou vybrat, například VIP. Zahrnuté doplňky nic navíc nestojí; další kusy se účtují za běžnou cenu.",
         "empty": "Zatím žádné balíčky.",
         "add": "Přidat balíček"
+      },
+      "contractCode": {
+        "label": "Kód pro smlouvu",
+        "placeholder": "např. vip",
+        "help": "Nepovinné. Šablony smluv pak mohou použít tuto položku, např. '{{box:extra.vip}}'. Malá písmena, číslice a _.",
+        "invalid": "Kód pro smlouvu: začněte písmenem a použijte jen malá písmena, číslice a _ (max. 30)."
       }
     },
     "addonOff": "Doplněk Online rezervace není pro vaši firmu aktivní, takže hosté tyto ceny zatím nevidí. Můžete si je nastavit už teď; pro aktivaci kontaktujte CamperFlow."
@@ -3022,14 +3021,18 @@
     "body": "Text smlouvy",
     "help": {
       "title": "Jak psát šablonu",
-      "format": "Jeden blok na řádek. „# “ = nadpis, „## “ = podnadpis, „| a | b |“ = řádek tabulky, prázdný řádek = mezera. Pole: '{{pole}}'; zaškrtávací políčka: '{{box:pole}}'; podpisy: '{{signature:staff}}' a '{{signature:renter}}' (oba povinné).",
-      "insert": "Kliknutím vložíte pole na místo kurzoru:"
+      "format": "Jeden blok na řádek. \"# \" = nadpis, \"## \" = podnadpis, \"| a | b |\" = řádek tabulky, prázdný řádek = mezera. Pole: '{{pole}}'; zaškrtávací políčka: '{{box:pole}}', nebo '{{box:!pole}}' pro zaškrtnutí při odpovědi ne; podpisy: '{{signature:staff}}' a '{{signature:renter}}' (oba povinné).",
+      "insert": "Kliknutím vložíte pole na místo kurzoru:",
+      "extras": "Vaše doplňky, balíčky a poplatky podle kódu pro smlouvu z Ceníku: '{{box:extra.KÓD}}' se zaškrtne, pokud je objednán; '{{extra.KÓD.price}}' (také .qty a .name). '{{extras.table}}' na samostatném řádku vypíše vše objednané.",
+      "noCodes": "Zatím žádné kódy pro smlouvu: přidejte je v Ceníku.",
+      "ask": "Otázky, které personál vyplní při předání: '{{ask.nazev}}' pro text, '{{box:ask.nazev}}' pro políčko, '{{ask.nazev|výchozí}}' předvyplní odpověď."
     },
     "problems": {
       "length": "Text musí mít 100 až 200 000 znaků.",
       "missing_signature": "Doplňte místo pro podpis {key}.",
       "unknown_field": "Neznámé pole {key}.",
-      "unknown_box": "Neznámé políčko {key}."
+      "unknown_box": "Neznámé políčko {key}.",
+      "unknown_extra": "Žádná položka v Ceníku nemá kód pro smlouvu „{key}“."
     },
     "warning": "Zveřejněnou verzi nelze změnit. Již podepsané smlouvy si ponechají verzi, se kterou byly podepsány.",
     "preview": "Náhled PDF",

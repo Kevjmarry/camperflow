@@ -3,8 +3,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 
-// Digital contracts, Phase 2 PR B (migration 107): contract templates, their PDF preview, contract
-// defaults, the "box on the contract" for extras/packages, and the contract functions.
+// Digital contracts, Phase 2 PR B (migrations 107/108): contract templates, their PDF preview, contract
+// defaults, the company's own contract codes for extras/packages/fees, and the contract functions.
 // Alpine demo company only. The test template is Czech + company with a fixed text, so after the
 // first run publishing it again is "unchanged" and no new versions pile up. One throwaway booking
 // (deleted afterwards, its contracts go with it); contract defaults are put back afterwards.
@@ -16,7 +16,9 @@ const BODY = [
   '| PRONAJÍMATEL | NÁJEMCE |',
   '| Alpine demo | {{renter.company_name}} |',
   'Rezervace {{booking.number}}, vozidlo {{vehicle.make_model}} ({{vehicle.plate}}).',
-  'GPS: {{box:gps.yes}} Ano {{box:gps.no}} Ne',
+  'GPS: {{box:vehicle.gps}} Ano {{box:!vehicle.gps}} Ne',
+  'Stav km: {{ask.km_start|0}}, zaplaceno: {{box:ask.paid}}',
+  '{{extras.table}}',
   '| Podpis: {{signature:staff}} | Podpis: {{signature:renter}} |',
 ].join('\n');
 
@@ -73,6 +75,14 @@ test('templates with unknown fields or without both signatures are refused', asy
     { code: 'missing_signature', key: 'renter' },
     { code: 'unknown_field', key: 'nope.field' },
   ]));
+
+  // Extras must use a contract code the company set on the Pricing page.
+  const noCode = await page.request.post('/api/staff/legal/contracts', {
+    data: { variant: 'company', locale: 'cs', title: 'E2E', body: `${BODY}
+VIP: {{box:extra.zz_no_such_code}} {{extra.zz_no_such_code.price}}` },
+  });
+  expect(noCode.status()).toBe(400);
+  expect((await noCode.json()).problems).toEqual([{ code: 'unknown_extra', key: 'zz_no_such_code' }]);
 
   // The database refuses it too, even when called directly.
   const direct = await db.rpc('publish_contract_template', { p_variant: 'company', p_locale: 'cs', p_title: 'E2E', p_body: BODY.replace('{{signature:staff}}', '') });
@@ -199,25 +209,46 @@ test('contracts: one open per booking, drafts editable, signing needs the files,
   expect((events ?? []).map((e) => e.event)).toEqual(['created', 'voided']);
 });
 
-test('an extra or package can tick a box on the contract (one per box)', async ({ page }) => {
+test('extras, packages and fees get a contract code (unique per company, lowercase slug)', async ({ page }) => {
   const RUN = Date.now().toString(36);
+  const code = `e2e_${RUN}`;
   const a = await db.from('booking_charges').insert({
-    company_id: DEMO_COMPANY_ID, kind: 'package', name_i18n: { en: `E2E-VIP-${RUN}` }, calc: 'per_booking', amount: 1, active: false, contract_role: 'projector',
+    company_id: DEMO_COMPANY_ID, kind: 'package', name_i18n: { en: `E2E-VIP-${RUN}` }, calc: 'per_booking', amount: 1, active: false, contract_code: code,
   }).select('id').single();
   expect(a.error).toBeNull();
   createdCharges.push(a.data!.id);
+  // The same code twice in one company is refused…
   const b = await db.from('booking_charges').insert({
-    company_id: DEMO_COMPANY_ID, kind: 'package', name_i18n: { en: `E2E-VIP2-${RUN}` }, calc: 'per_booking', amount: 1, active: false, contract_role: 'projector',
+    company_id: DEMO_COMPANY_ID, kind: 'fee', name_i18n: { en: `E2E-FEE-${RUN}` }, calc: 'per_booking', amount: 1, active: false, contract_code: code,
   }).select('id').single();
   if (b.data) createdCharges.push(b.data.id);
   expect(b.error).not.toBeNull();
+  // …and so is a code that is not a lowercase slug.
+  const c = await db.from('booking_charges').insert({
+    company_id: DEMO_COMPANY_ID, kind: 'fee', name_i18n: { en: `E2E-X-${RUN}` }, calc: 'per_booking', amount: 1, active: false, contract_code: 'VIP!',
+  }).select('id').single();
+  if (c.data) createdCharges.push(c.data.id);
+  expect(c.error).not.toBeNull();
 
   await page.goto(`/${LOCALE}/staff/pricing`);
   const card = page.getByTestId(`charge-card-${a.data!.id}`);
-  await expect(card.getByTestId('charge-contract-role')).toHaveValue('projector', { timeout: 60_000 });
-  await card.getByTestId('charge-contract-role').selectOption('');
+  const input = card.getByTestId('charge-contract-code');
+  await expect(input).toHaveValue(code, { timeout: 60_000 });
+  await input.fill(`${code}_x`);
   await card.getByTestId('charge-save').click();
   await expect(card.getByTestId('charge-msg')).toHaveText('Saved');
-  const { data } = await db.from('booking_charges').select('contract_role').eq('id', a.data!.id).single();
-  expect(data!.contract_role).toBeNull();
+  const { data } = await db.from('booking_charges').select('contract_code').eq('id', a.data!.id).single();
+  expect(data!.contract_code).toBe(`${code}_x`);
+
+  // The template editor offers the company's codes as chips.
+  await page.goto(`/${LOCALE}/staff/settings/terms`);
+  await expect(page.getByTestId('contract-codes')).toContainText(`{{box:extra.${code}_x}}`, { timeout: 60_000 });
+
+  await page.goto(`/${LOCALE}/staff/pricing`);
+  const card2 = page.getByTestId(`charge-card-${a.data!.id}`);
+  await card2.getByTestId('charge-contract-code').fill('');
+  await card2.getByTestId('charge-save').click();
+  await expect(card2.getByTestId('charge-msg')).toHaveText('Saved');
+  const { data: cleared } = await db.from('booking_charges').select('contract_code').eq('id', a.data!.id).single();
+  expect(cleared!.contract_code).toBeNull();
 });
