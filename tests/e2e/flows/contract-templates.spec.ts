@@ -212,20 +212,22 @@ test('contracts: one open per booking, drafts editable, signing needs the files,
 test('extras, packages and fees get a contract code (unique per company, lowercase slug)', async ({ page }) => {
   const RUN = Date.now().toString(36);
   const code = `e2e_${RUN}`;
+  // The Pricing page wants a name in each of the company's languages.
+  const names = (n: string) => ({ en: n, sk: n, cs: n, de: n, pl: n });
   const a = await db.from('booking_charges').insert({
-    company_id: DEMO_COMPANY_ID, kind: 'package', name_i18n: { en: `E2E-VIP-${RUN}` }, calc: 'per_booking', amount: 1, active: false, contract_code: code,
+    company_id: DEMO_COMPANY_ID, kind: 'package', name_i18n: names(`E2E-VIP-${RUN}`), calc: 'per_booking', amount: 1, active: false, contract_code: code,
   }).select('id').single();
   expect(a.error).toBeNull();
   createdCharges.push(a.data!.id);
   // The same code twice in one company is refused…
   const b = await db.from('booking_charges').insert({
-    company_id: DEMO_COMPANY_ID, kind: 'fee', name_i18n: { en: `E2E-FEE-${RUN}` }, calc: 'per_booking', amount: 1, active: false, contract_code: code,
+    company_id: DEMO_COMPANY_ID, kind: 'fee', name_i18n: names(`E2E-FEE-${RUN}`), calc: 'per_booking', amount: 1, active: false, contract_code: code,
   }).select('id').single();
   if (b.data) createdCharges.push(b.data.id);
   expect(b.error).not.toBeNull();
   // …and so is a code that is not a lowercase slug.
   const c = await db.from('booking_charges').insert({
-    company_id: DEMO_COMPANY_ID, kind: 'fee', name_i18n: { en: `E2E-X-${RUN}` }, calc: 'per_booking', amount: 1, active: false, contract_code: 'VIP!',
+    company_id: DEMO_COMPANY_ID, kind: 'fee', name_i18n: names(`E2E-X-${RUN}`), calc: 'per_booking', amount: 1, active: false, contract_code: 'VIP!',
   }).select('id').single();
   if (c.data) createdCharges.push(c.data.id);
   expect(c.error).not.toBeNull();
