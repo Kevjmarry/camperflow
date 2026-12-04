@@ -561,7 +561,8 @@
       "language": "Language",
       "more": "More",
       "requests": "Requests",
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "terms": "Terms & conditions"
     },
     "operations": {
       "missedHandovers": {
@@ -2987,6 +2988,46 @@
     "bookingCancelled": {
       "title": "Booking cancelled",
       "body": "{booking} · {vehicle} · {customer} was cancelled."
+    }
+  },
+  "staffTerms": {
+    "back": "Back to company settings",
+    "title": "Terms & conditions",
+    "subtitle": "Guests accept these terms when they send a booking request. Upload one PDF per language; guests without their language get your default language.",
+    "upload": {
+      "title": "Publish a new version",
+      "help": "The new version applies to new requests only. Requests already sent keep the version the guest accepted.",
+      "language": "Language",
+      "docTitle": "Title",
+      "docTitlePlaceholder": "e.g. General terms and conditions 2026",
+      "file": "PDF file (max 4 MB)",
+      "warning": "A published version can't be changed or deleted. Check the file before publishing.",
+      "publish": "Publish",
+      "publishing": "Publishing…"
+    },
+    "published": "Published as version {version}.",
+    "unchanged": "This file is already the current version ({version}).",
+    "versions": {
+      "title": "Versions",
+      "none": "No terms published yet. Booking requests work without a terms checkbox until you publish one.",
+      "version": "Version {version}",
+      "current": "Current, since {from}",
+      "retired": "Used {from} – {to}",
+      "view": "View PDF"
+    },
+    "languages": {
+      "sk": "Slovak",
+      "en": "English",
+      "de": "German",
+      "pl": "Polish",
+      "cs": "Czech"
+    },
+    "errors": {
+      "required": "Choose a PDF file and enter a title.",
+      "too_large": "The file is larger than 4 MB.",
+      "not_pdf": "The file is not a PDF.",
+      "forbidden": "Only managers can publish terms.",
+      "generic": "Publishing failed. Please try again."
     }
   }
 }

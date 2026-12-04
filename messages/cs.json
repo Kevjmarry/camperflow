@@ -561,7 +561,8 @@
       "language": "Jazyk",
       "more": "Více",
       "requests": "Žádosti",
-      "notifications": "Oznámení"
+      "notifications": "Oznámení",
+      "terms": "Obchodní podmínky"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -2987,6 +2988,46 @@
     "bookingCancelled": {
       "title": "Rezervace zrušena",
       "body": "{booking} · {vehicle} · {customer} byla zrušena."
+    }
+  },
+  "staffTerms": {
+    "back": "Zpět na nastavení firmy",
+    "title": "Obchodní podmínky",
+    "subtitle": "Hosté tyto podmínky přijímají při odeslání žádosti o rezervaci. Nahrajte jedno PDF pro každý jazyk; hosté bez svého jazyka dostanou váš výchozí jazyk.",
+    "upload": {
+      "title": "Zveřejnit novou verzi",
+      "help": "Nová verze platí jen pro nové žádosti. Již odeslané žádosti si ponechají verzi, kterou host přijal.",
+      "language": "Jazyk",
+      "docTitle": "Název",
+      "docTitlePlaceholder": "např. Všeobecné obchodní podmínky 2026",
+      "file": "PDF soubor (max. 4 MB)",
+      "warning": "Zveřejněnou verzi nelze změnit ani smazat. Před zveřejněním soubor zkontrolujte.",
+      "publish": "Zveřejnit",
+      "publishing": "Zveřejňuje se…"
+    },
+    "published": "Zveřejněno jako verze {version}.",
+    "unchanged": "Tento soubor je již aktuální verzí ({version}).",
+    "versions": {
+      "title": "Verze",
+      "none": "Zatím nejsou zveřejněny žádné podmínky. Žádosti o rezervaci fungují bez zaškrtávacího políčka, dokud nějaké nezveřejníte.",
+      "version": "Verze {version}",
+      "current": "Aktuální od {from}",
+      "retired": "Platila {from} – {to}",
+      "view": "Zobrazit PDF"
+    },
+    "languages": {
+      "sk": "Slovenština",
+      "en": "Angličtina",
+      "de": "Němčina",
+      "pl": "Polština",
+      "cs": "Čeština"
+    },
+    "errors": {
+      "required": "Vyberte PDF soubor a zadejte název.",
+      "too_large": "Soubor je větší než 4 MB.",
+      "not_pdf": "Soubor není PDF.",
+      "forbidden": "Podmínky mohou zveřejňovat jen manažeři.",
+      "generic": "Zveřejnění selhalo. Zkuste to znovu."
     }
   }
 }

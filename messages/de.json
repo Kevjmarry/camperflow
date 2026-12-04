@@ -561,7 +561,8 @@
       "language": "Sprache",
       "more": "Mehr",
       "requests": "Anfragen",
-      "notifications": "Benachrichtigungen"
+      "notifications": "Benachrichtigungen",
+      "terms": "AGB"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -2987,6 +2988,46 @@
     "bookingCancelled": {
       "title": "Buchung storniert",
       "body": "{booking} · {vehicle} · {customer} wurde storniert."
+    }
+  },
+  "staffTerms": {
+    "back": "Zurück zu den Firmeneinstellungen",
+    "title": "Allgemeine Geschäftsbedingungen",
+    "subtitle": "Gäste akzeptieren diese Bedingungen, wenn sie eine Buchungsanfrage senden. Laden Sie pro Sprache ein PDF hoch; Gäste ohne ihre Sprache erhalten Ihre Standardsprache.",
+    "upload": {
+      "title": "Neue Version veröffentlichen",
+      "help": "Die neue Version gilt nur für neue Anfragen. Bereits gesendete Anfragen behalten die Version, die der Gast akzeptiert hat.",
+      "language": "Sprache",
+      "docTitle": "Titel",
+      "docTitlePlaceholder": "z. B. Allgemeine Geschäftsbedingungen 2026",
+      "file": "PDF-Datei (max. 4 MB)",
+      "warning": "Eine veröffentlichte Version kann nicht geändert oder gelöscht werden. Prüfen Sie die Datei vor dem Veröffentlichen.",
+      "publish": "Veröffentlichen",
+      "publishing": "Wird veröffentlicht…"
+    },
+    "published": "Als Version {version} veröffentlicht.",
+    "unchanged": "Diese Datei ist bereits die aktuelle Version ({version}).",
+    "versions": {
+      "title": "Versionen",
+      "none": "Noch keine AGB veröffentlicht. Buchungsanfragen funktionieren ohne AGB-Kästchen, bis Sie welche veröffentlichen.",
+      "version": "Version {version}",
+      "current": "Aktuell seit {from}",
+      "retired": "Gültig {from} – {to}",
+      "view": "PDF ansehen"
+    },
+    "languages": {
+      "sk": "Slowakisch",
+      "en": "Englisch",
+      "de": "Deutsch",
+      "pl": "Polnisch",
+      "cs": "Tschechisch"
+    },
+    "errors": {
+      "required": "Wählen Sie eine PDF-Datei und geben Sie einen Titel ein.",
+      "too_large": "Die Datei ist größer als 4 MB.",
+      "not_pdf": "Die Datei ist kein PDF.",
+      "forbidden": "Nur Manager können AGB veröffentlichen.",
+      "generic": "Veröffentlichen fehlgeschlagen. Bitte erneut versuchen."
     }
   }
 }

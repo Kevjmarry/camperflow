@@ -561,7 +561,8 @@
       "language": "Język",
       "more": "Więcej",
       "requests": "Prośby",
-      "notifications": "Powiadomienia"
+      "notifications": "Powiadomienia",
+      "terms": "Regulamin"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -2987,6 +2988,46 @@
     "bookingCancelled": {
       "title": "Rezerwacja anulowana",
       "body": "{booking} · {vehicle} · {customer} została anulowana."
+    }
+  },
+  "staffTerms": {
+    "back": "Powrót do ustawień firmy",
+    "title": "Regulamin",
+    "subtitle": "Goście akceptują ten regulamin, wysyłając prośbę o rezerwację. Prześlij jeden plik PDF na język; goście bez swojego języka otrzymają Twój język domyślny.",
+    "upload": {
+      "title": "Opublikuj nową wersję",
+      "help": "Nowa wersja dotyczy tylko nowych próśb. Wysłane już prośby zachowują wersję zaakceptowaną przez gościa.",
+      "language": "Język",
+      "docTitle": "Tytuł",
+      "docTitlePlaceholder": "np. Ogólne warunki 2026",
+      "file": "Plik PDF (maks. 4 MB)",
+      "warning": "Opublikowanej wersji nie można zmienić ani usunąć. Sprawdź plik przed publikacją.",
+      "publish": "Opublikuj",
+      "publishing": "Publikowanie…"
+    },
+    "published": "Opublikowano jako wersję {version}.",
+    "unchanged": "Ten plik jest już aktualną wersją ({version}).",
+    "versions": {
+      "title": "Wersje",
+      "none": "Nie opublikowano jeszcze regulaminu. Prośby o rezerwację działają bez pola wyboru, dopóki go nie opublikujesz.",
+      "version": "Wersja {version}",
+      "current": "Aktualna od {from}",
+      "retired": "Obowiązywała {from} – {to}",
+      "view": "Zobacz PDF"
+    },
+    "languages": {
+      "sk": "Słowacki",
+      "en": "Angielski",
+      "de": "Niemiecki",
+      "pl": "Polski",
+      "cs": "Czeski"
+    },
+    "errors": {
+      "required": "Wybierz plik PDF i wpisz tytuł.",
+      "too_large": "Plik jest większy niż 4 MB.",
+      "not_pdf": "Plik nie jest plikiem PDF.",
+      "forbidden": "Tylko menedżerowie mogą publikować regulamin.",
+      "generic": "Publikacja nie powiodła się. Spróbuj ponownie."
     }
   }
 }
