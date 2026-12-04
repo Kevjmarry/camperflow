@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Resend } from 'resend'
 import { guestConfirmedEmail, guestDeclinedEmail } from '@/lib/booking/requestEmails'
+import { checkinUrl } from '@/lib/guest/checkin'
 
 // Booking system PR 6: email the guest that staff confirmed or declined their request.
 // Reads under the logged-in staff user's RLS (own company only). Returns whether it was sent;
@@ -11,6 +12,8 @@ export async function sendAnswerEmail(
   requestId: string,
   kind: 'confirmed' | 'declined',
   bookingNumber?: string | null,
+  /** Confirm only: adds the online check-in link (migration 106) when the add-on is on. */
+  checkin?: { origin: string; bookingId: string } | null,
 ): Promise<boolean> {
   try {
     const { data: req } = await supabase
@@ -25,6 +28,16 @@ export async function sendAnswerEmail(
       supabase.from('company_settings').select('name, widget_request_email, booking_currency').eq('id', req.company_id).maybeSingle(),
       supabase.from('companies').select('name, email').eq('id', req.company_id).maybeSingle(),
     ])
+    let checkinLink: string | null = null
+    if (kind === 'confirmed' && checkin) {
+      const [{ data: addon }, { data: booking }] = await Promise.all([
+        supabase.from('company_addons').select('enabled').eq('company_id', req.company_id).eq('addon_key', 'digital_contracts').maybeSingle(),
+        supabase.from('bookings').select('booking_number, guest_access_token').eq('id', checkin.bookingId).eq('company_id', req.company_id).maybeSingle(),
+      ])
+      if (addon?.enabled && booking?.guest_access_token) {
+        checkinLink = checkinUrl(checkin.origin, req.locale, booking.booking_number, booking.guest_access_token)
+      }
+    }
     const companyName = settings?.name?.trim() || company?.name || ''
     const replyTo = settings?.widget_request_email?.trim() || company?.email || null
 
@@ -39,6 +52,7 @@ export async function sendAnswerEmail(
       finalPrice: req.final_price == null ? null : Number(req.final_price),
       currency: req.currency ?? settings?.booking_currency ?? null,
       bookingNumber: bookingNumber ?? null,
+      checkinUrl: checkinLink,
     }
     const mail = kind === 'confirmed' ? await guestConfirmedEmail(input) : await guestDeclinedEmail(input)
 

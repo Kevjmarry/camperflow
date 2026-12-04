@@ -1407,7 +1407,10 @@
     "vehicleCategoryLabel": "Fahrzeugkategorie",
     "vehicleCategoryMotorhome": "Wohnmobil",
     "vehicleCategoryCampervan": "Campervan",
-    "vehicleCategoryCaravan": "Wohnwagen"
+    "vehicleCategoryCaravan": "Wohnwagen",
+    "maxWeightLabel": "Zul. Gesamtgewicht (kg)",
+    "seatsLabel": "Sitzplätze",
+    "berthsLabel": "Schlafplätze"
   },
   "staffTeamNew": {
     "checkingPermissions": "Berechtigungen werden geprüft…",
@@ -2833,6 +2836,7 @@
     "declinedSubject": "Ihre Buchungsanfrage – {company}",
     "declinedIntro": "Leider kann {company} Ihre Anfrage für {vehicle} vom {pickup} bis {return} nicht annehmen.",
     "declinedOutro": "Die Daten sind nicht mehr für Sie reserviert. Gerne können Sie eine neue Anfrage für andere Daten senden.",
+    "checkinCta": "Sparen Sie Zeit bei der Übergabe – füllen Sie Ihre Angaben online aus:",
     "termsAttached": "Im Anhang: {title} (Version {version}), die Sie mit dieser Anfrage akzeptiert haben."
   },
   "staffRequests": {
@@ -3007,6 +3011,90 @@
       "title": "Buchung storniert",
       "body": "{booking} · {vehicle} · {customer} wurde storniert."
     }
+  },
+  "guestCheckin": {
+    "back": "Zurück zu meiner Buchung",
+    "title": "Online-Check-in",
+    "intro": "Füllen Sie Ihre Angaben vor der Ankunft aus. Das spart Zeit bei der Übergabe: Wir prüfen nur noch Ausweis und Führerschein, und Sie unterschreiben den Mietvertrag.",
+    "cardTitle": "Online-Check-in",
+    "cardTodo": "Sparen Sie Zeit bei der Übergabe: Füllen Sie Ihre Angaben jetzt aus.",
+    "cardDone": "Ihre Angaben sind gespeichert. Bis zur Übergabe können Sie sie noch ändern.",
+    "cardVerified": "Ihre Angaben wurden von unserem Team geprüft.",
+    "cardStart": "Check-in starten",
+    "cardView": "Meine Angaben ansehen",
+    "renterTitle": "Mieter",
+    "types": {
+      "individual": "Privatperson",
+      "company": "Firma"
+    },
+    "fields": {
+      "renter_type": "Mieter",
+      "full_name": "Vor- und Nachname",
+      "street": "Straße und Hausnummer",
+      "postal_code": "PLZ",
+      "city": "Ort",
+      "country": "Land",
+      "date_of_birth": "Geburtsdatum",
+      "id_document_number": "Ausweis- / Passnummer",
+      "phone": "Telefon",
+      "email": "E-Mail",
+      "company_name": "Firmenname",
+      "company_ico": "Firmennummer (IČO)",
+      "company_dic": "Steuernummer (DIČ)",
+      "company_ic_dph": "USt-IdNr. (IČ DPH)",
+      "represented_by": "Vertreten durch",
+      "driver_name": "Fahrer {n}: Vor- und Nachname",
+      "licence_number": "Führerscheinnummer"
+    },
+    "driversTitle": "Fahrer",
+    "driversHelp": "Alle, die das Fahrzeug fahren werden (höchstens 2). Bitte bringen Sie die Führerscheine zur Übergabe mit.",
+    "addDriver": "Zweiten Fahrer hinzufügen",
+    "removeDriver": "Entfernen",
+    "privacy": "Wir verwenden diese Angaben nur für Ihren Mietvertrag. Bitte bringen Sie Ausweis und Führerschein zur Übergabe mit, damit wir sie prüfen können.",
+    "locked": "Unser Team hat Ihre Angaben bereits geprüft, daher können sie hier nicht mehr geändert werden. Bitte kontaktieren Sie uns, falls etwas nicht stimmt.",
+    "save": "Meine Angaben speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert. Vielen Dank!",
+    "errors": {
+      "required": "Bitte füllen Sie alle mit * markierten Felder aus.",
+      "locked": "Ihre Angaben wurden bereits geprüft und können nicht mehr geändert werden.",
+      "dateOfBirth": "Bitte prüfen Sie das Geburtsdatum (der Mieter muss mindestens 18 sein).",
+      "email": "Bitte prüfen Sie die E-Mail-Adresse.",
+      "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    }
+  },
+  "bookingRenter": {
+    "title": "Mieter & Fahrer",
+    "statusVerified": "Geprüft {at}",
+    "statusSubmitted": "Vom Gast ausgefüllt {at} – noch nicht geprüft",
+    "statusEmpty": "Noch nicht ausgefüllt",
+    "types": {
+      "individual": "Privatperson",
+      "company": "Firma"
+    },
+    "drivers": "Fahrer",
+    "addDriver": "Fahrer hinzufügen",
+    "verifyHelp": "Vergleichen Sie bei der Übergabe die Angaben mit Ausweis und Führerschein und tippen Sie dann auf „Geprüft“. Danach kann der Gast sie nicht mehr ändern.",
+    "save": "Speichern",
+    "verify": "Geprüft",
+    "verifyAgain": "Speichern und erneut prüfen",
+    "sendLink": "Check-in-Link senden",
+    "savedMsg": "Gespeichert.",
+    "verifiedMsg": "Gespeichert und als geprüft markiert.",
+    "linkSent": "Check-in-Link an den Gast gesendet.",
+    "errors": {
+      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "send": "Die E-Mail konnte nicht gesendet werden.",
+      "noEmail": "Diese Buchung hat keine E-Mail-Adresse des Gastes."
+    }
+  },
+  "checkinEmail": {
+    "subject": "Ihr Online-Check-in – {company}",
+    "greeting": "Hallo {name},",
+    "intro": "Vielen Dank für Ihre Buchung bei {company} (Buchung {booking}).",
+    "pickup": "Übergabe: {date}",
+    "cta": "Sparen Sie Zeit bei der Übergabe und füllen Sie Ihre Angaben online aus:",
+    "outro": "Bei der Übergabe prüfen wir nur noch Ausweis und Führerschein, und Sie unterschreiben den Mietvertrag."
   },
   "staffContracts": {
     "title": "Mietvertragsvorlagen",

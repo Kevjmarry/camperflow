@@ -1407,7 +1407,10 @@
     "vehicleCategoryLabel": "Kategorie vozidla",
     "vehicleCategoryMotorhome": "Obytný automobil",
     "vehicleCategoryCampervan": "Campervan",
-    "vehicleCategoryCaravan": "Karavan"
+    "vehicleCategoryCaravan": "Karavan",
+    "maxWeightLabel": "Největší přípustná hmotnost (kg)",
+    "seatsLabel": "Místa k sezení",
+    "berthsLabel": "Místa na spaní"
   },
   "staffTeamNew": {
     "checkingPermissions": "Kontrola oprávnění…",
@@ -2833,6 +2836,7 @@
     "declinedSubject": "Vaše žádost o rezervaci – {company}",
     "declinedIntro": "Bohužel {company} nemůže přijmout vaši žádost o {vehicle} od {pickup} do {return}.",
     "declinedOutro": "Termín už pro vás není držen. Klidně pošlete novou žádost na jiný termín.",
+    "checkinCta": "Ušetřete čas při převzetí – vyplňte své údaje online:",
     "termsAttached": "V příloze: {title} (verze {version}), se kterými jste při této žádosti souhlasili."
   },
   "staffRequests": {
@@ -3007,6 +3011,90 @@
       "title": "Rezervace zrušena",
       "body": "{booking} · {vehicle} · {customer} byla zrušena."
     }
+  },
+  "guestCheckin": {
+    "back": "Zpět na moji rezervaci",
+    "title": "Online check-in",
+    "intro": "Vyplňte své údaje ještě před příjezdem. Při převzetí tak ušetříte čas: zkontrolujeme už jen váš doklad totožnosti a řidičský průkaz a podepíšete nájemní smlouvu.",
+    "cardTitle": "Online check-in",
+    "cardTodo": "Ušetřete čas při převzetí: vyplňte své údaje už teď.",
+    "cardDone": "Vaše údaje jsou uložené. Až do převzetí je můžete změnit.",
+    "cardVerified": "Vaše údaje zkontroloval náš personál.",
+    "cardStart": "Zahájit check-in",
+    "cardView": "Zobrazit moje údaje",
+    "renterTitle": "Nájemce",
+    "types": {
+      "individual": "Fyzická osoba",
+      "company": "Firma"
+    },
+    "fields": {
+      "renter_type": "Nájemce",
+      "full_name": "Jméno a příjmení",
+      "street": "Ulice a číslo",
+      "postal_code": "PSČ",
+      "city": "Město",
+      "country": "Země",
+      "date_of_birth": "Datum narození",
+      "id_document_number": "Číslo OP / pasu",
+      "phone": "Telefon",
+      "email": "E-mail",
+      "company_name": "Obchodní jméno",
+      "company_ico": "IČO",
+      "company_dic": "DIČ",
+      "company_ic_dph": "IČ DPH",
+      "represented_by": "Zastoupená",
+      "driver_name": "Řidič {n}: jméno a příjmení",
+      "licence_number": "Číslo řidičského průkazu"
+    },
+    "driversTitle": "Řidiči",
+    "driversHelp": "Všichni, kdo budou vozidlo řídit (nejvýše 2). Řidičské průkazy přineste při převzetí.",
+    "addDriver": "Přidat druhého řidiče",
+    "removeDriver": "Odebrat",
+    "privacy": "Tyto údaje použijeme jen pro vaši nájemní smlouvu. Při převzetí prosím přineste doklad totožnosti a řidičský průkaz ke kontrole.",
+    "locked": "Náš personál už vaše údaje zkontroloval, proto je zde nelze měnit. Pokud něco nesedí, kontaktujte nás.",
+    "save": "Uložit moje údaje",
+    "saving": "Ukládá se…",
+    "saved": "Uloženo. Děkujeme!",
+    "errors": {
+      "required": "Vyplňte prosím všechna pole označená *.",
+      "locked": "Vaše údaje již byly zkontrolovány a nelze je měnit.",
+      "dateOfBirth": "Zkontrolujte prosím datum narození (nájemce musí mít alespoň 18 let).",
+      "email": "Zkontrolujte prosím e-mailovou adresu.",
+      "generic": "Uložení selhalo. Zkuste to znovu."
+    }
+  },
+  "bookingRenter": {
+    "title": "Nájemce a řidiči",
+    "statusVerified": "Ověřeno {at}",
+    "statusSubmitted": "Vyplnil host {at} – zatím neověřeno",
+    "statusEmpty": "Zatím nevyplněno",
+    "types": {
+      "individual": "Fyzická osoba",
+      "company": "Firma"
+    },
+    "drivers": "Řidiči",
+    "addDriver": "Přidat řidiče",
+    "verifyHelp": "Při předání porovnejte údaje s dokladem totožnosti a řidičským průkazem a klepněte na „Ověřeno“. Poté je host už nemůže měnit.",
+    "save": "Uložit",
+    "verify": "Ověřeno",
+    "verifyAgain": "Uložit a znovu ověřit",
+    "sendLink": "Poslat odkaz na check-in",
+    "savedMsg": "Uloženo.",
+    "verifiedMsg": "Uloženo a označeno jako ověřené.",
+    "linkSent": "Odkaz na check-in byl odeslán hostovi.",
+    "errors": {
+      "save": "Uložení selhalo. Zkuste to znovu.",
+      "send": "E-mail se nepodařilo odeslat.",
+      "noEmail": "Tato rezervace nemá e-mail hosta."
+    }
+  },
+  "checkinEmail": {
+    "subject": "Váš online check-in – {company}",
+    "greeting": "Dobrý den {name},",
+    "intro": "Děkujeme za rezervaci u {company} (rezervace {booking}).",
+    "pickup": "Převzetí: {date}",
+    "cta": "Ušetřete čas při převzetí a vyplňte své údaje online:",
+    "outro": "Při převzetí zkontrolujeme už jen váš doklad totožnosti a řidičský průkaz a podepíšete nájemní smlouvu."
   },
   "staffContracts": {
     "title": "Šablony nájemní smlouvy",
