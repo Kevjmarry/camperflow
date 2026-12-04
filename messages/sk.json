@@ -2695,7 +2695,13 @@
         "rate_limited": "Práve dostávame veľa žiadostí. Skúste to prosím neskôr.",
         "disabled": "Žiadosti o rezerváciu momentálne nie sú dostupné.",
         "invalid_dates": "Skontrolujte prosím dátumy.",
-        "minStay": "Minimálny pobyt pre tieto dátumy je {n, plural, one {# noc} few {# noci} other {# nocí}}."
+        "minStay": "Minimálny pobyt pre tieto dátumy je {n, plural, one {# noc} few {# noci} other {# nocí}}.",
+        "terms_required": "Pre odoslanie žiadosti prosím potvrďte súhlas s obchodnými podmienkami.",
+        "terms_outdated": "Obchodné podmienky boli práve aktualizované. Obnovte prosím stránku a potvrďte novú verziu."
+      },
+      "terms": {
+        "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
+        "required": "Pre odoslanie žiadosti prosím potvrďte súhlas s obchodnými podmienkami."
       }
     }
   },
@@ -2820,7 +2826,8 @@
     "confirmedOutro": "Tešíme sa na vás. Ak máte otázky, odpovedzte na tento e-mail.",
     "declinedSubject": "Vaša žiadosť o rezerváciu – {company}",
     "declinedIntro": "Žiaľ, {company} nemôže prijať vašu žiadosť o {vehicle} od {pickup} do {return}.",
-    "declinedOutro": "Dátumy už pre vás nie sú držané. Pokojne pošlite novú žiadosť na iné dátumy."
+    "declinedOutro": "Dátumy už pre vás nie sú držané. Pokojne pošlite novú žiadosť na iné dátumy.",
+    "termsAttached": "V prílohe: {title} (verzia {version}), s ktorými ste pri tejto žiadosti súhlasili."
   },
   "staffRequests": {
     "back": "Späť na prehľad",
@@ -2879,7 +2886,12 @@
       "invalid_price": "Zadajte platnú cenu.",
       "generic": "Niečo sa pokazilo. Skúste to znova."
     },
-    "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže widget neprijíma žiadosti o rezerváciu. Pre aktiváciu kontaktujte CamperFlow."
+    "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže widget neprijíma žiadosti o rezerváciu. Pre aktiváciu kontaktujte CamperFlow.",
+    "terms": {
+      "label": "Podmienky",
+      "accepted": "Verzia {version} ({language}) prijatá {at}",
+      "emailed": "PDF odoslané hosťovi"
+    }
   },
   "staffNotifications": {
     "back": "Späť",

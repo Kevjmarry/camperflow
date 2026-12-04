@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { randomUUID } from 'crypto';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoTermsId } from '../fixtures/terms';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 
 // Push notifications PR 2 (migration 103): booking and handover pushes for staff.
@@ -21,6 +22,7 @@ let db: SupabaseClient;
 let anon: SupabaseClient;
 let profileId: string;
 let vehicleId: string;
+let termsId: string;
 const endpoint = `https://fcm.googleapis.com/fcm/send/e2e-${randomUUID()}`;
 const bookings: TestBooking[] = [];
 let originalPrefs: Record<string, unknown> | null = null;
@@ -63,6 +65,7 @@ async function submitRequest(pickup: string, ret: string): Promise<string> {
     p_guest_name: GUEST,
     p_guest_email: `e2e+${RUN}-${randomUUID().slice(0, 8)}@example.com`,
     p_locale: 'en',
+    p_terms_document_id: termsId,
   });
   expect(error).toBeNull();
   const res = data as { ok: boolean; id?: string; error?: string };
@@ -94,6 +97,7 @@ test.beforeAll(async () => {
   let vq = db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name').limit(1);
   if (listed.length) vq = vq.in('id', listed);
   vehicleId = (await vq).data![0].id;
+  termsId = await demoTermsId(db); // the demo company has published T&C (migration 105)
   expect((await db.from('company_settings').update({ widget_public_enabled: true, booking_requests_enabled: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
 
   // A device, everyone in the audience, nothing muted. All-day quiet hours keep the live

@@ -20,6 +20,9 @@ export interface RequestEmailInput {
   source: string
   /** Link to the staff Requests page (PR 6). */
   inboxUrl?: string | null
+  /** T&C the guest accepted (migration 105); the PDF is attached to the guest email. */
+  termsTitle?: string | null
+  termsVersion?: number | null
 }
 
 export function companyRequestEmail(i: RequestEmailInput): { subject: string; text: string } {
@@ -64,6 +67,8 @@ export async function guestRequestEmail(i: RequestEmailInput): Promise<{ subject
     '',
     t('pending', { company: i.companyName }),
     t('notConfirmed'),
+    i.termsTitle ? `
+${t('termsAttached', { title: i.termsTitle, version: i.termsVersion ?? 1 })}` : null,
     '',
     i.companyName,
   ].filter((l): l is string => l !== null)

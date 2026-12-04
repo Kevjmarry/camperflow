@@ -2695,7 +2695,13 @@
         "rate_limited": "We are receiving a lot of requests right now. Please try again later.",
         "disabled": "Booking requests are not available at the moment.",
         "invalid_dates": "Please check your dates.",
-        "minStay": "The minimum stay for these dates is {n, plural, one {# night} other {# nights}}."
+        "minStay": "The minimum stay for these dates is {n, plural, one {# night} other {# nights}}.",
+        "terms_required": "Please accept the terms & conditions to send your request.",
+        "terms_outdated": "The terms & conditions were just updated. Please reload the page and accept the new version."
+      },
+      "terms": {
+        "accept": "I have read and accept the <link>terms & conditions</link>.",
+        "required": "Please accept the terms & conditions to send your request."
       }
     }
   },
@@ -2813,6 +2819,7 @@
     "estimate": "Estimated price (incl. VAT)",
     "pending": "Your dates are held for 48 hours while {company} reviews your request. You will get an answer by email.",
     "notConfirmed": "This is not a confirmed booking yet.",
+    "termsAttached": "Attached: {title} (version {version}), which you accepted with this request.",
     "bookingNumber": "Booking number",
     "price": "Price (incl. VAT)",
     "confirmedSubject": "Your booking is confirmed – {company}",
@@ -2858,6 +2865,11 @@
     "finalPrice": "Confirmed price",
     "noteSent": "Sent to guest",
     "openBooking": "Open booking →",
+    "terms": {
+      "label": "Terms",
+      "accepted": "Version {version} ({language}) accepted {at}",
+      "emailed": "PDF emailed to the guest"
+    },
     "confirm": {
       "price": "Final price ({currency})",
       "note": "Note to the guest (optional)",
