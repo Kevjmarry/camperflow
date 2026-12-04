@@ -36,6 +36,7 @@ interface I18nFields {
   before_return_info: string;
   return_info: string;
   included_items: string;
+  bring_items?: string; // guest portal PR 1: "bring yourself" packing list
   rules_and_tips: string;
   help_intro: string;
   help_quick_fixes: string;
@@ -68,6 +69,7 @@ const EMPTY_I18N: I18nFields = {
   before_return_info: "",
   return_info: "",
   included_items: "",
+  bring_items: "",
   rules_and_tips: "",
   help_intro: "",
   help_quick_fixes: "",
@@ -157,6 +159,7 @@ export default function GuestContentPage() {
   const t = useTranslations("staffGuestContent");
 
   const [sharedData, setSharedData] = useState<SharedFields>(EMPTY_SHARED);
+  const [park4night, setPark4night] = useState(false);
   // In-memory editing state, one slot per language
   const [i18nByLang, setI18nByLang] = useState<Record<Lang, I18nFields>>(makeEmptyI18nRecord());
   // Raw JSONB as last saved — used to merge only the active lang on each save
@@ -273,7 +276,7 @@ export default function GuestContentPage() {
       const [{ data: settings }, { data: companyRow }] = await Promise.all([
         supabase
           .from("company_settings")
-          .select("name, contact_phone, contact_whatsapp, pickup_info, important_before_pickup, return_info, rules_and_tips, before_arrival_info, before_return_info, included_items, faq_items, return_nearby_places, help_intro, help_quick_fixes, help_videos, guest_content_i18n, default_guest_language, guest_languages_order")
+          .select("name, contact_phone, contact_whatsapp, pickup_info, important_before_pickup, return_info, rules_and_tips, before_arrival_info, before_return_info, included_items, faq_items, return_nearby_places, help_intro, help_quick_fixes, help_videos, guest_content_i18n, default_guest_language, guest_languages_order, guest_park4night_enabled")
           .eq("id", companyId)
           .maybeSingle(),
         supabase
@@ -341,6 +344,7 @@ export default function GuestContentPage() {
           before_return_info:      stored?.before_return_info      ?? fb.before_return_info,
           return_info:             stored?.return_info             ?? fb.return_info,
           included_items:          stored?.included_items          ?? fb.included_items,
+          bring_items:             stored?.bring_items             ?? "",
           rules_and_tips:          stored?.rules_and_tips          ?? fb.rules_and_tips,
           help_intro:              stored?.help_intro              ?? fb.help_intro,
           help_quick_fixes:        stored?.help_quick_fixes        ?? fb.help_quick_fixes,
@@ -350,6 +354,7 @@ export default function GuestContentPage() {
       }
       setI18nByLang(byLang);
 
+      setPark4night((settings as { guest_park4night_enabled?: boolean } | null)?.guest_park4night_enabled === true);
       setSharedData({
         contact_phone:                       (settings as any)?.contact_phone                         ?? "",
         contact_whatsapp:                    (settings as any)?.contact_whatsapp                      ?? "",
@@ -425,6 +430,7 @@ export default function GuestContentPage() {
           before_return_info:      i18n.before_return_info.trim()      || null,
           return_info:             i18n.return_info.trim()             || null,
           included_items:          i18n.included_items.trim()          || null,
+          bring_items:             (i18n.bring_items ?? "").trim()    || null,
           rules_and_tips:          i18n.rules_and_tips.trim()          || null,
           help_intro:              i18n.help_intro.trim()              || null,
           help_quick_fixes:        i18n.help_quick_fixes.trim()        || null,
@@ -446,6 +452,7 @@ export default function GuestContentPage() {
             return_nearby_places:    returnNearbyPlaces.length > 0 ? returnNearbyPlaces : null,
             guest_content_i18n:      updatedJson,
             guest_languages_order:   enabledOrdered.length > 0 ? enabledOrdered : null,
+            guest_park4night_enabled: park4night,
           })
           .eq("id", companyId)
           .select("id"),
@@ -514,12 +521,13 @@ export default function GuestContentPage() {
   const handleApplyAndSave = async () => {
     const applied = translationPreview ?? generationPreview;
     if (!applied) return;
-    setI18nByLang(prev => ({ ...prev, [activeLang]: applied }));
+    const merged = { ...i18nByLang[activeLang], ...applied }; // keeps fields the AI doesn't return
+    setI18nByLang(prev => ({ ...prev, [activeLang]: merged }));
     setTranslationPreview(null);
     setGenerationPreview(null);
     setTranslationError("");
     setGenerationError("");
-    await doSave(applied);
+    await doSave(merged);
   };
 
   const handleLangToggle = (locale: string) => {
@@ -853,6 +861,26 @@ export default function GuestContentPage() {
                         <NeedsTranslationHint label={t("hints.needsTranslation")} value={currentI18n.included_items} />
                         <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("helpers.textareaHelper")}</p>
                       </div>
+                      <div>
+                        <label htmlFor="bring_items" className="label">{t("labels.bringItems")}</label>
+                        <textarea
+                          id="bring_items" name="bring_items" className="input" data-testid="guest-content-bring-items"
+                          placeholder={t("placeholders.bringItems")}
+                          value={currentI18n.bring_items ?? ""} onChange={handleI18nChange}
+                          disabled={!isAdmin}
+                          rows={countLines(currentI18n.bring_items ?? "")}
+                          style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }}
+                        />
+                        <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("helpers.bringItems")}</p>
+                      </div>
+                      <label style={{ display: "flex", gap: "var(--space-2)", alignItems: "flex-start" }}>
+                        <input type="checkbox" data-testid="guest-content-park4night" checked={park4night} disabled={!isAdmin}
+                          onChange={(e) => setPark4night(e.target.checked)} style={{ marginTop: 4 }} />
+                        <span>
+                          <span className="label" style={{ display: "block" }}>{t("labels.park4night")}</span>
+                          <span className="helper-text">{t("helpers.park4night")}</span>
+                        </span>
+                      </label>
                     </div>
                   </details>
                 </div>

@@ -3,6 +3,12 @@ import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { readGuestToken, guestBookingArgs, guestQuery, guestTokenQuery } from "@/lib/guest/guestAccess";
 import type { ReactNode } from "react";
+import TripTimeline, { type TripStatus } from "@/components/guest/TripTimeline";
+import { packingLists } from "@/lib/guest/packing";
+
+// Guest portal PR 1: Park4night store pages (shown only when the company switches it on).
+const PARK4NIGHT_IOS = "https://apps.apple.com/app/id430946556";
+const PARK4NIGHT_ANDROID = "https://play.google.com/store/apps/details?id=fr.tramb.park4night";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -71,6 +77,13 @@ const icons: Record<string, ReactNode> = {
     <div style={iconWrap}>
       <svg width="24" height="24" stroke="currentColor" fill="none">
         <path strokeWidth="2" d="M9 14l-4-4 4-4M5 10h11a4 4 0 010 8h-1" />
+      </svg>
+    </div>
+  ),
+  packing: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M6 7h12l-1 13H7L6 7zm3 0V5a3 3 0 016 0v2" />
       </svg>
     </div>
   ),
@@ -211,10 +224,23 @@ try{
 `
     : "";
 
+  // Guest portal PR 1: trip timeline (token-checked, migration 110) and the packing list.
+  const tp = await getTranslations({ locale, namespace: "guestPortal" });
+  const [{ data: tripRaw }, { data: contentRaw }] = await Promise.all([
+    supabase.rpc("get_guest_trip_status", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
+    booking.company_id
+      ? supabase.from("company_settings").select("included_items, guest_content_i18n").eq("id", booking.company_id).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+  const trip = tripRaw as (TripStatus & { park4night: boolean }) | null;
+  const packing = packingLists(contentRaw, locale);
+  const hasPacking = packing.inVan.length > 0 || packing.bring.length > 0;
+
   const cards: { key: string; functional: boolean; href: string }[] = [
     { key: "bookingDetails", functional: true, href: `/${locale}/guest/bookings/${code}${guestTokenQuery(token)}` },
     { key: "pickupInfo",     functional: true, href: `/${locale}/guest/pickup?${guestQuery(code, token)}` },
     { key: "returnInfo",     functional: true, href: `/${locale}/guest/return?${guestQuery(code, token)}` },
+    ...(hasPacking ? [{ key: "packing", functional: true, href: `/${locale}/guest/packing?${guestQuery(code, token)}` }] : []),
     { key: "faq",            functional: true, href: `/${locale}/guest/faq?${guestQuery(code, token)}` },
     { key: "help",           functional: true, href: `/${locale}/guest/help?${guestQuery(code, token)}` },
     { key: "emergency",      functional: true, href: `/${locale}/guest/emergency?${guestQuery(code, token)}` },
@@ -289,7 +315,33 @@ try{
         >
           {t("guestAccess")}
         </span>
+        <a
+          href={`/api/guest/calendar?${guestQuery(code, token)}&lang=${locale}`}
+          data-testid="guest-add-calendar"
+          className="btn btn-secondary"
+          style={{ marginLeft: "auto" }}
+        >
+          {tp("calendar.button")}
+        </a>
       </div>
+
+      {trip && (
+        <TripTimeline
+          status={trip}
+          labels={{
+            title: tp("timeline.title"),
+            next: tp("timeline.next"),
+            invoiceSent: tp("timeline.invoiceSent"),
+            steps: {
+              booked: tp("timeline.steps.booked"),
+              checkedIn: tp("timeline.steps.checkedIn"),
+              contractSigned: tp("timeline.steps.contractSigned"),
+              pickedUp: tp("timeline.steps.pickedUp"),
+              returned: tp("timeline.steps.returned"),
+            },
+          }}
+        />
+      )}
 
       {/* Card grid */}
       <div className="gp-grid">
@@ -356,6 +408,17 @@ try{
           );
         })}
       </div>
+
+      {trip?.park4night && (
+        <section className="surface" data-testid="guest-park4night" style={{ padding: "var(--space-4)", marginTop: "var(--space-5)" }}>
+          <h3 style={{ fontSize: "18px", marginBottom: "var(--space-1)" }}>{tp("park4night.title")}</h3>
+          <p style={{ color: "rgb(var(--muted))", fontSize: "14px", marginBottom: "var(--space-3)" }}>{tp("park4night.text")}</p>
+          <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
+            <a className="btn btn-secondary" href={PARK4NIGHT_IOS} target="_blank" rel="noopener noreferrer" data-testid="park4night-ios">App Store</a>
+            <a className="btn btn-secondary" href={PARK4NIGHT_ANDROID} target="_blank" rel="noopener noreferrer" data-testid="park4night-android">Google Play</a>
+          </div>
+        </section>
+      )}
 
       </div>
     </div>

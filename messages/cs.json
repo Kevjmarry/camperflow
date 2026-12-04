@@ -1536,6 +1536,7 @@
     "notFoundHint": "Otevřete prosím odkaz nebo QR kód, který jste dostali od půjčovny. Samotné číslo rezervace nestačí.",
     "back": "Zpět",
     "cards": {
+      "packing": "Seznam na balení",
       "bookingDetails": "Detaily rezervace",
       "pickupInfo": "Informace o vyzvednutí",
       "returnInfo": "Informace o vrácení",
@@ -1582,6 +1583,8 @@
       "guestLanguages": "Jazyky hostů"
     },
     "labels": {
+      "bringItems": "Přineste si (seznam na balení)",
+      "park4night": "Doporučit aplikaci Park4night",
       "contactPhone": "Kontaktní telefon",
       "whatsappNumber": "Číslo WhatsApp",
       "accidentNumbers": "Nehoda",
@@ -1604,6 +1607,8 @@
       "howToVideos": "Instruktážní videa"
     },
     "helpers": {
+      "bringItems": "Co si mají hosté zabalit sami, jedna položka na řádek. Zobrazí se spolu s „V ceně“ v seznamu na balení.",
+      "park4night": "Hostům se zobrazí karta s odkazy na App Store a Google Play na aplikaci Park4night pro hledání míst k přenocování.",
       "emergencyPhoneUsage": "Tato čísla jsou hostům zobrazena na stránce Nouzové situace. Nechte prázdné pro zobrazení zástupného textu.",
       "textareaHelper": "Každý bod udržujte krátký a čitelný pro hosty.",
       "linesEndingHeadings": "Řádky končící : = nadpisy.",
@@ -1615,6 +1620,7 @@
       "howToVideosHint": "Řádky končící : = název skupiny. YouTube/video odkazy níže = vložení přehrávače."
     },
     "placeholders": {
+      "bringItems": "Ložní prádlo\nRučníky\nKempinkové židle",
       "contactPhone": "+420 123 456 789",
       "whatsappNumber": "+420 123 456 789",
       "phonePlaceholder": "+420 123 456 789",
@@ -3188,6 +3194,36 @@
       "not_pdf": "Soubor není PDF.",
       "forbidden": "Podmínky mohou zveřejňovat jen manažeři.",
       "generic": "Zveřejnění selhalo. Zkuste to znovu."
+    }
+  },
+  "guestPortal": {
+    "calendar": {
+      "button": "Přidat do kalendáře",
+      "pickup": "Převzetí obytného auta – {company}",
+      "return": "Vrácení obytného auta – {company}",
+      "description": "Rezervace {booking}. Podrobnosti o vaší cestě: {link}"
+    },
+    "timeline": {
+      "title": "Vaše cesta",
+      "next": "další krok",
+      "invoiceSent": "Faktura na doplatek byla odeslána – zkontrolujte prosím e-mail.",
+      "steps": {
+        "booked": "Rezervováno",
+        "checkedIn": "Online check-in hotový",
+        "contractSigned": "Smlouva podepsána",
+        "pickedUp": "Auto převzato",
+        "returned": "Auto vráceno"
+      }
+    },
+    "park4night": {
+      "title": "Kde přenocovat",
+      "text": "Doporučujeme aplikaci Park4night – kempy, parkoviště a servisní místa."
+    },
+    "packing": {
+      "title": "Seznam na balení",
+      "inVan": "Už je v autě",
+      "bring": "Přineste si",
+      "empty": "Seznam na balení zatím není."
     }
   }
 }
