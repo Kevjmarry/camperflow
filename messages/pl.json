@@ -648,6 +648,8 @@
         "overdueDays": "{count}d temu",
         "inHours": "za {count}g",
         "inDaysShort": "za {count}d",
+        "showAll": "Pokaż wszystkie ({count})",
+        "showFewer": "Pokaż mniej",
         "nextPickupLabel": "Następny odbiór"
       },
       "summary": {

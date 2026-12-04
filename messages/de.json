@@ -648,6 +648,8 @@
         "overdueDays": "{count, plural, one {vor 1 Tag} other {vor # Tagen}}",
         "inHours": "in {count}h",
         "inDaysShort": "{count, plural, one {in 1 Tag} other {in # Tagen}}",
+        "showAll": "Alle anzeigen ({count})",
+        "showFewer": "Weniger anzeigen",
         "nextPickupLabel": "Nächste Abholung"
       },
       "summary": {

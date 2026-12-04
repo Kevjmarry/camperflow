@@ -648,6 +648,8 @@
         "overdueDays": "pred {count}d",
         "inHours": "za {count}h",
         "inDaysShort": "za {count}d",
+        "showAll": "Zobraziť všetky ({count})",
+        "showFewer": "Zobraziť menej",
         "nextPickupLabel": "Nadchádzajúci výber"
       },
       "summary": {
