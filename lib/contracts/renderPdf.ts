@@ -30,6 +30,11 @@ export interface RenderInput {
   footer: string
   /** PNG bytes of the drawn signatures, when signed. */
   signatures?: { renter?: Uint8Array; staff?: Uint8Array }
+  /** A final page with the signing evidence (migration 109): label → value rows. */
+  audit?: { title: string; rows: [string, string][] }
+  /** Makes the output byte-for-byte repeatable (dates set to this, fixed font names), so the
+   *  server can re-create the exact PDF the renter was shown and compare its SHA-256. */
+  fixedDate?: Date
 }
 
 type Piece =
@@ -238,8 +243,9 @@ export async function renderContractPdf(input: RenderInput): Promise<Uint8Array>
     doc,
     page: doc.addPage([PAGE_W, PAGE_H]),
     y: PAGE_H - MARGIN,
-    regular: await doc.embedFont(regularBytes, { subset: true }),
-    bold: await doc.embedFont(boldBytes, { subset: true }),
+    // Fixed names: pdf-lib otherwise adds a random suffix, and the bytes would differ per render.
+    regular: await doc.embedFont(regularBytes, { subset: true, customName: 'NotoSans-Regular' }),
+    bold: await doc.embedFont(boldBytes, { subset: true, customName: 'NotoSans-Bold' }),
     sigs: {},
   }
   if (input.signatures?.renter) ctx.sigs.renter = await doc.embedPng(input.signatures.renter)
@@ -289,6 +295,12 @@ export async function renderContractPdf(input: RenderInput): Promise<Uint8Array>
     first = false
   })
 
+  if (input.audit) {
+    newPage(ctx)
+    drawFlow(ctx, [{ kind: 'word', text: input.audit.title, bold: true }], { size: 12, lineH: 16, after: 4 })
+    drawTable(ctx, input.audit.rows.map(([k, v]) => [[{ kind: 'text', text: k }], [{ kind: 'text', text: v }]]), input.values)
+  }
+
   const pages = doc.getPages()
   pages.forEach((page, i) => {
     const text = `${input.footer} · ${i + 1} / ${pages.length}`
@@ -296,5 +308,9 @@ export async function renderContractPdf(input: RenderInput): Promise<Uint8Array>
   })
   doc.setCreator('CamperFlow')
   doc.setProducer('CamperFlow')
+  if (input.fixedDate) {
+    doc.setCreationDate(input.fixedDate)
+    doc.setModificationDate(input.fixedDate)
+  }
   return doc.save()
 }
