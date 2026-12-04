@@ -2928,6 +2928,30 @@
       "missed_handover": {
         "name": "Zmeškané předání",
         "description": "Ráno po dni vyzvednutí bez dokončeného předání."
+      },
+      "new_booking_request": {
+        "name": "Nová žádost o rezervaci",
+        "description": "Hned jak host pošle žádost o rezervaci."
+      },
+      "request_expiring": {
+        "name": "Žádost brzy vyprší",
+        "description": "12 hodin před vypršením nezodpovězené žádosti."
+      },
+      "handover_tomorrow": {
+        "name": "Předání zítra",
+        "description": "Od 15:00 den před vyzvednutím, aby bylo vozidlo připravené."
+      },
+      "return_today": {
+        "name": "Vrácení dnes",
+        "description": "Ráno v den vrácení."
+      },
+      "overdue_return": {
+        "name": "Opožděné vrácení",
+        "description": "Hodinu po čase vrácení, pokud vrácení není dokončeno."
+      },
+      "booking_cancelled": {
+        "name": "Rezervace zrušena",
+        "description": "Když rezervaci zruší někdo jiný."
       }
     }
   },
@@ -2939,6 +2963,30 @@
     "test": {
       "title": "CamperFlow",
       "body": "Oznámení na tomto zařízení fungují."
+    },
+    "newBookingRequest": {
+      "title": "Nová žádost o rezervaci",
+      "body": "{guest} · {vehicle} · {dates}. Klepnutím odpovíte."
+    },
+    "requestExpiring": {
+      "title": "Žádost brzy vyprší",
+      "body": "{guest} · {vehicle}: stále bez odpovědi. Vyprší za méně než 12 hodin."
+    },
+    "handoverTomorrow": {
+      "title": "Předání zítra",
+      "body": "{booking} · {vehicle} · {customer}. Připravte vozidlo."
+    },
+    "returnToday": {
+      "title": "Vrácení dnes",
+      "body": "{booking} · {vehicle} · {customer} se vrací dnes."
+    },
+    "overdueReturn": {
+      "title": "Opožděné vrácení",
+      "body": "{booking} · {vehicle} · {customer}: čas vrácení uplynul."
+    },
+    "bookingCancelled": {
+      "title": "Rezervace zrušena",
+      "body": "{booking} · {vehicle} · {customer} byla zrušena."
     }
   }
 }

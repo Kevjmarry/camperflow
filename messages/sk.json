@@ -2928,6 +2928,30 @@
       "missed_handover": {
         "name": "Zmeškané odovzdanie",
         "description": "Ráno po dni vyzdvihnutia bez dokončeného odovzdania."
+      },
+      "new_booking_request": {
+        "name": "Nová žiadosť o rezerváciu",
+        "description": "Hneď ako hosť pošle žiadosť o rezerváciu."
+      },
+      "request_expiring": {
+        "name": "Žiadosť čoskoro vyprší",
+        "description": "12 hodín pred vypršaním nezodpovedanej žiadosti."
+      },
+      "handover_tomorrow": {
+        "name": "Odovzdanie zajtra",
+        "description": "Od 15:00 deň pred vyzdvihnutím, aby bolo vozidlo pripravené."
+      },
+      "return_today": {
+        "name": "Vrátenie dnes",
+        "description": "Ráno v deň vrátenia."
+      },
+      "overdue_return": {
+        "name": "Oneskorené vrátenie",
+        "description": "Hodinu po čase vrátenia, ak vrátenie nie je dokončené."
+      },
+      "booking_cancelled": {
+        "name": "Rezervácia zrušená",
+        "description": "Keď rezerváciu zruší niekto iný."
       }
     }
   },
@@ -2939,6 +2963,30 @@
     "test": {
       "title": "CamperFlow",
       "body": "Upozornenia na tomto zariadení fungujú."
+    },
+    "newBookingRequest": {
+      "title": "Nová žiadosť o rezerváciu",
+      "body": "{guest} · {vehicle} · {dates}. Ťuknite a odpovedzte."
+    },
+    "requestExpiring": {
+      "title": "Žiadosť čoskoro vyprší",
+      "body": "{guest} · {vehicle}: stále bez odpovede. Vyprší o menej ako 12 hodín."
+    },
+    "handoverTomorrow": {
+      "title": "Odovzdanie zajtra",
+      "body": "{booking} · {vehicle} · {customer}. Pripravte vozidlo."
+    },
+    "returnToday": {
+      "title": "Vrátenie dnes",
+      "body": "{booking} · {vehicle} · {customer} sa vracia dnes."
+    },
+    "overdueReturn": {
+      "title": "Oneskorené vrátenie",
+      "body": "{booking} · {vehicle} · {customer}: čas vrátenia uplynul."
+    },
+    "bookingCancelled": {
+      "title": "Rezervácia zrušená",
+      "body": "{booking} · {vehicle} · {customer} bola zrušená."
     }
   }
 }
