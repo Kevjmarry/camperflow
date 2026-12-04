@@ -13,7 +13,13 @@ export const STAFF_SESSION_FILE = path.join(__dirname, '..', '.auth', 'staff.jso
 // No service-role key is used anywhere in the e2e suite.
 
 /** Alpine Campers demo company — same constant as lib/demo/alpine-snapshot.ts. */
-export const DEMO_COMPANY_ID = 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2';
+export const ALPINE_DEMO_ID = 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2';
+/** "Alpine Demo B (e2e)": a test-only copy of Alpine's setup (supabase/scripts/demo_b_setup.sql),
+ *  so CI can run the WebKit tests at the same time as the Chromium ones. */
+export const ALPINE_B_DEMO_ID = 'e2eb0000-0000-4000-8000-00000000000b';
+
+/** The demo company this run uses: E2E_DEMO_COMPANY=b → Alpine B, otherwise Alpine. Never any other. */
+export const DEMO_COMPANY_ID = process.env.E2E_DEMO_COMPANY === 'b' ? ALPINE_B_DEMO_ID : ALPINE_DEMO_ID;
 
 /** Prefix for every booking the suite creates, so leftovers are easy to recognise. */
 export const E2E_BOOKING_PREFIX = 'E2E-';
