@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { bucketForGroup, bucketForPath, evidenceUrl } from '@/lib/storage/evidence';
 import type { ComponentProps } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -534,8 +535,7 @@ export default function ChecklistDetailClient({
     const pathToStored = (entry: EvidenceEntry): EvidencePhoto => {
       const p = typeof entry === 'string' ? entry : entry.path;
       const rotation = typeof entry === 'string' ? 0 : (entry.rotation ?? 0);
-      const { data } = supabase.storage.from('checklist-evidence').getPublicUrl(p);
-      return { kind: 'stored', path: p, url: data.publicUrl, rotation };
+      return { kind: 'stored', path: p, url: evidenceUrl(supabase, p), rotation };
     };
 
     if (isHandoverStage(instance.checklist_type)) {
@@ -1253,16 +1253,16 @@ export default function ChecklistDetailClient({
       : '';
     const unique = `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
     const path = `${companyId}/${bookingId}_${customerSurname}/${instance.checklist_type}/${group}/${unique}.jpg`;
+    // ID document photos go to the private bucket (migration 104).
     const { error } = await supabase.storage
-      .from('checklist-evidence')
+      .from(bucketForGroup(group))
       .upload(path, compressed, { contentType: 'image/jpeg', upsert: false });
     if (error) {
       console.error('uploadEvidencePhoto: storage upload failed', { group, error: { message: error?.message } });
       setSyncError(parseSyncError(error, 'item_update_failed'));
       throw error;
     }
-    const { data } = supabase.storage.from('checklist-evidence').getPublicUrl(path);
-    return { path, url: data.publicUrl };
+    return { path, url: evidenceUrl(supabase, path) };
   };
 
   // ── Retry a single failed evidence photo upload ───────────────────────────────
@@ -1899,7 +1899,7 @@ export default function ChecklistDetailClient({
                     const norm = normalizeHep((staffMetaRef.current as any)?.handover_evidence_photos);
                     const newRep = { ...norm, [group]: norm[group as keyof typeof norm].filter((e) => e.path !== photo.path) };
                     await saveHandoverEvidencePhotos(newRep);
-                    supabase.storage.from('checklist-evidence').remove([photo.path]).catch(() => {});
+                    supabase.storage.from(bucketForPath(photo.path)).remove([photo.path]).catch(() => {});
                   }
                 }}
                 onRotate={async (group, index, rotation) => {
@@ -2156,7 +2156,7 @@ export default function ChecklistDetailClient({
                     const norm = normalizeRep((staffMetaRef.current as any)?.return_evidence_photos);
                     const newRep = { ...norm, [group]: norm[group as keyof typeof norm].filter((e) => e.path !== photo.path) };
                     await saveReturnEvidencePhotos(newRep);
-                    supabase.storage.from('checklist-evidence').remove([photo.path]).catch(() => {});
+                    supabase.storage.from(bucketForPath(photo.path)).remove([photo.path]).catch(() => {});
                   }
                 }}
                 onRotate={async (group, index, rotation) => {

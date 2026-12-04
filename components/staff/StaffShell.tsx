@@ -6,6 +6,7 @@ import StaffNav from "@/components/staff/StaffNav";
 import StaffMobileHeader from "@/components/staff/StaffMobileHeader";
 import MobileBottomNav from "@/components/staff/MobileBottomNav";
 import { useTheme } from "@/contexts/ThemeContext";
+import SecureIdPhotos from "@/components/staff/SecureIdPhotos";
 
 const AUTH_PATHS = ["/staff/login", "/staff/reset", "/staff/invite/accept"];
 
@@ -37,6 +38,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
     <div data-zone="staff" style={{ display: "contents" }}>
       {!isAuthPage && <StaffMobileHeader />}
       {!isAuthPage && <StaffNav />}
+      {!isAuthPage && <SecureIdPhotos />}
       {children}
       {!isAuthPage && <MobileBottomNav />}
     </div>

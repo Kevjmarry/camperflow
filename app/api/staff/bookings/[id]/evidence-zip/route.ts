@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { downloadEvidence, isIdDocumentPath } from '@/lib/storage/evidence';
 import { NextRequest, NextResponse } from 'next/server';
 import { zipSync, strToU8 } from 'fflate';
 
@@ -103,7 +104,7 @@ export async function GET(
     const zipRoot = `booking-evidence-${bookingId}`;
 
     // Collect all fetch tasks: { zipPath, url }
-    const tasks: { zipPath: string; url: string; filename: string }[] = [];
+    const tasks: { zipPath: string; url: string; filename: string; storagePath: string }[] = [];
 
     const sections: Array<{ prefix: string; photos: PhotoPaths }> = [
       { prefix: 'handover', photos: handoverPhotos },
@@ -120,7 +121,7 @@ export async function GET(
           const filename    = storagePath.split('/').pop() ?? storagePath;
           const zipPath     = `${zipRoot}/${prefix}/${group}/${filename}`;
           const url         = `${publicBaseUrl}/${storagePath}`;
-          tasks.push({ zipPath, url, filename });
+          tasks.push({ zipPath, url, filename, storagePath });
         }
       }
     }
@@ -128,7 +129,10 @@ export async function GET(
     // Fetch all images in parallel, skip failures
     const results = await Promise.all(
       tasks.map(async (task) => {
-        const bytes = await fetchImageBytes(task.url);
+        // ID document photos are private (migration 104): read with the staff session.
+        const bytes = isIdDocumentPath(task.storagePath)
+          ? await downloadEvidence(supabase, task.storagePath)
+          : await fetchImageBytes(task.url);
         return { zipPath: task.zipPath, bytes };
       }),
     );
