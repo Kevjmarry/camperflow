@@ -20,6 +20,7 @@ type CompanyRow = { enabled: boolean; audience: Audience[] }
 const helper: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: '14px' }
 const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', border: '1px solid rgb(var(--border))', borderRadius: '12px' }
 const row: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }
+const checkRow: React.CSSProperties = { display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)' }
 
 export default function NotificationSettingsPage() {
   const t = useTranslations('staffNotifications')
@@ -46,6 +47,7 @@ export default function NotificationSettingsPage() {
   const [companyRows, setCompanyRows] = useState<Record<string, CompanyRow>>({})
   const [companyMsg, setCompanyMsg] = useState('')
   const [error, setError] = useState('')
+  const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     Promise.resolve()
@@ -84,6 +86,7 @@ export default function NotificationSettingsPage() {
       rows[type] = r ? { enabled: r.enabled, audience: r.audience as Audience[] } : { enabled: true, audience: [...DEFAULT_AUDIENCE[type]] }
     }
     setCompanyRows(rows)
+    setLoaded(true)
   }, [supabase, router, locale, companyId])
 
   useEffect(() => { void Promise.resolve().then(load) }, [load])
@@ -184,10 +187,11 @@ export default function NotificationSettingsPage() {
             </section>
 
             {/* Me */}
-            <section style={card} data-testid="push-prefs">
+            <section style={card} data-testid="push-prefs" data-loaded={loaded ? 'true' : 'false'}>
               <h2 style={{ margin: 0, fontSize: '18px' }}>{t('prefs.title')}</h2>
+              {!loaded ? <p style={helper}>…</p> : (<>
               {NOTIFICATION_TYPES.map((type) => (
-                <label key={type} style={row}>
+                <label key={type} style={checkRow}>
                   <input type="checkbox" data-testid={`pref-type-${type}`} checked={!muted.includes(type)} onChange={(e) => toggleMuted(type, e.target.checked)} />
                   <span>
                     <strong>{t(`types.${type}.name`)}</strong>
@@ -195,7 +199,7 @@ export default function NotificationSettingsPage() {
                   </span>
                 </label>
               ))}
-              <label style={row}>
+              <label style={checkRow}>
                 <input type="checkbox" data-testid="pref-quiet" checked={quietOn} onChange={(e) => setQuietOn(e.target.checked)} />
                 <span>{t('prefs.quiet')}</span>
               </label>
@@ -214,13 +218,14 @@ export default function NotificationSettingsPage() {
                 <button type="button" className="btn btn-primary" data-testid="prefs-save" onClick={savePrefs}>{t('save')}</button>
                 {prefsMsg && <span role="status" data-testid="prefs-saved" style={{ color: 'rgb(var(--success))' }}>{prefsMsg}</span>}
               </div>
+              </>)}
             </section>
 
             {/* Company */}
-            <section style={card} data-testid="push-company">
+            <section style={card} data-testid="push-company" data-loaded={loaded ? 'true' : 'false'}>
               <h2 style={{ margin: 0, fontSize: '18px' }}>{t('company.title')}</h2>
               <p style={helper}>{isAdmin ? t('company.help') : t('company.readOnly')}</p>
-              {NOTIFICATION_TYPES.map((type) => {
+              {loaded && NOTIFICATION_TYPES.map((type) => {
                 const r = companyRows[type]
                 return (
                   <div key={type} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
@@ -242,7 +247,7 @@ export default function NotificationSettingsPage() {
                   </div>
                 )
               })}
-              {isAdmin && (
+              {loaded && isAdmin && (
                 <div style={row}>
                   <button type="button" className="btn btn-primary" data-testid="company-save" onClick={saveCompany}>{t('save')}</button>
                   {companyMsg && <span role="status" data-testid="company-saved" style={{ color: 'rgb(var(--success))' }}>{companyMsg}</span>}

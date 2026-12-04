@@ -182,6 +182,8 @@ test('the Notifications screen saves personal and company settings', async ({ pa
 
   await page.goto(`/${LOCALE}/staff/settings/notifications`);
   await expect(page.getByTestId('push-device-status')).toBeVisible({ timeout: 30_000 });
+  // Wait until the saved settings are loaded before changing anything.
+  await expect(page.getByTestId('push-prefs')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   await expect(page.getByTestId(`pref-type-${TYPE}`)).toBeChecked({ timeout: 15_000 });
 
   // Personal: mute the type and set quiet hours.
