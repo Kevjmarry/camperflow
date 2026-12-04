@@ -562,7 +562,7 @@
       "more": "Mehr",
       "requests": "Anfragen",
       "notifications": "Benachrichtigungen",
-      "terms": "AGB"
+      "terms": "AGB & Verträge"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -2805,6 +2805,12 @@
         "helper": "Pakete, die Gäste wählen können, zum Beispiel VIP. Enthaltene Extras kosten nichts extra; weitere Stück werden zum normalen Preis berechnet.",
         "empty": "Noch keine Pakete.",
         "add": "Paket hinzufügen"
+      },
+      "contractCode": {
+        "label": "Vertragscode",
+        "placeholder": "z. B. vip",
+        "help": "Optional. Damit können Vertragsvorlagen diese Position verwenden, z. B. '{{box:extra.vip}}'. Kleinbuchstaben, Ziffern und _.",
+        "invalid": "Vertragscode: mit einem Buchstaben beginnen, nur Kleinbuchstaben, Ziffern und _ (max. 30)."
       }
     },
     "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher sehen Gäste diese Preise noch nicht. Sie können sie schon jetzt einrichten; wenden Sie sich zur Aktivierung an CamperFlow."
@@ -3002,9 +3008,59 @@
       "body": "{booking} · {vehicle} · {customer} wurde storniert."
     }
   },
+  "staffContracts": {
+    "title": "Mietvertragsvorlagen",
+    "subtitle": "Der Vertrag, den Gäste bei der Übergabe unterschreiben. Eine Vorlage pro Art (Privatperson / Unternehmen) und Sprache; Felder in '{{doppelten Klammern}}' werden aus der Buchung gefüllt und vom Personal vor der Unterschrift geprüft.",
+    "variant": "Art",
+    "variants": {
+      "individual": "Privatperson",
+      "company": "Unternehmen"
+    },
+    "docTitle": "Titel",
+    "docTitlePlaceholder": "z. B. Mietvertrag 2026",
+    "body": "Vertragstext",
+    "help": {
+      "title": "So schreiben Sie die Vorlage",
+      "format": "Ein Block pro Zeile. \"# \" = Titel, \"## \" = Überschrift, \"| a | b |\" = Tabellenzeile, Leerzeile = Abstand. Felder: '{{feld}}'; Ankreuzfelder: '{{box:feld}}', oder '{{box:!feld}}' zum Ankreuzen bei Antwort nein; Unterschriften: '{{signature:staff}}' und '{{signature:renter}}' (beide erforderlich).",
+      "insert": "Klicken Sie auf ein Feld, um es an der Cursorposition einzufügen:",
+      "extras": "Ihre Extras, Pakete und Gebühren über den Vertragscode aus der Preisseite: '{{box:extra.CODE}}' wird angekreuzt, wenn gebucht; '{{extra.CODE.price}}' (auch .qty und .name). '{{extras.table}}' in eigener Zeile listet alles Gebuchte auf.",
+      "noCodes": "Noch keine Vertragscodes: legen Sie sie auf der Preisseite an.",
+      "ask": "Fragen, die das Personal bei der Übergabe beantwortet: '{{ask.name}}' für Text, '{{box:ask.name}}' für ein Ankreuzfeld, '{{ask.name|Vorgabe}}' füllt eine Antwort vor."
+    },
+    "problems": {
+      "length": "Der Text muss 100 bis 200.000 Zeichen lang sein.",
+      "missing_signature": "Fügen Sie das Unterschriftsfeld {key} hinzu.",
+      "unknown_field": "Unbekanntes Feld {key}.",
+      "unknown_box": "Unbekanntes Ankreuzfeld {key}.",
+      "unknown_extra": "Keine Position auf der Preisseite hat den Vertragscode „{key}“."
+    },
+    "warning": "Eine veröffentlichte Version kann nicht geändert werden. Bereits unterschriebene Verträge behalten ihre Version.",
+    "preview": "PDF-Vorschau",
+    "publish": "Veröffentlichen",
+    "publishing": "Wird veröffentlicht…",
+    "published": "Als Version {version} veröffentlicht.",
+    "unchanged": "Keine Änderungen: Version {version} ist bereits aktuell.",
+    "versions": "Veröffentlichte Vorlagen",
+    "none": "Noch keine Vertragsvorlagen.",
+    "open": "Im Editor öffnen",
+    "defaults": {
+      "title": "Standardwerte im Vertrag",
+      "help": "Werden in jeden neuen Vertrag eingesetzt; das Personal kann sie pro Buchung ändern. Ohne Uhrzeiten gelten die Zeiten der Buchung.",
+      "place": "Abhol- und Rückgabeort",
+      "pickupTime": "Abholzeit",
+      "returnTime": "Rückgabezeit",
+      "save": "Speichern",
+      "saved": "Gespeichert."
+    },
+    "errors": {
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "preview": "Die Vorschau konnte nicht erstellt werden.",
+      "title": "Geben Sie einen Titel ein."
+    }
+  },
   "staffTerms": {
     "back": "Zurück zu den Firmeneinstellungen",
-    "title": "Allgemeine Geschäftsbedingungen",
+    "title": "AGB & Mietverträge",
     "subtitle": "Gäste akzeptieren diese Bedingungen, wenn sie eine Buchungsanfrage senden. Laden Sie pro Sprache ein PDF hoch; Gäste ohne ihre Sprache erhalten Ihre Standardsprache.",
     "upload": {
       "title": "Neue Version veröffentlichen",

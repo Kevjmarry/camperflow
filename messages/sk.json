@@ -562,7 +562,7 @@
       "more": "Viac",
       "requests": "Žiadosti",
       "notifications": "Upozornenia",
-      "terms": "Obchodné podmienky"
+      "terms": "Podmienky a zmluvy"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -2805,6 +2805,12 @@
         "helper": "Balíky, ktoré si hostia môžu vybrať, napríklad VIP. Zahrnuté doplnky nič navyše nestoja; ďalšie kusy sa účtujú za bežnú cenu.",
         "empty": "Zatiaľ žiadne balíky.",
         "add": "Pridať balík"
+      },
+      "contractCode": {
+        "label": "Kód pre zmluvu",
+        "placeholder": "napr. vip",
+        "help": "Nepovinné. Šablóny zmlúv potom môžu použiť túto položku, napr. '{{box:extra.vip}}'. Malé písmená, číslice a _.",
+        "invalid": "Kód pre zmluvu: začnite písmenom a použite len malé písmená, číslice a _ (max. 30)."
       }
     },
     "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže hostia tieto ceny zatiaľ nevidia. Môžete si ich nastaviť už teraz; pre aktiváciu kontaktujte CamperFlow."
@@ -3002,9 +3008,59 @@
       "body": "{booking} · {vehicle} · {customer} bola zrušená."
     }
   },
+  "staffContracts": {
+    "title": "Šablóny nájomnej zmluvy",
+    "subtitle": "Zmluva, ktorú hosť podpíše pri odovzdaní vozidla. Jedna šablóna pre každý typ (fyzická osoba / firma) a jazyk; polia v '{{dvojitých zátvorkách}}' sa vyplnia z rezervácie a personál ich pred podpisom skontroluje.",
+    "variant": "Typ",
+    "variants": {
+      "individual": "Fyzická osoba",
+      "company": "Firma"
+    },
+    "docTitle": "Názov",
+    "docTitlePlaceholder": "napr. Nájomná zmluva 2026",
+    "body": "Text zmluvy",
+    "help": {
+      "title": "Ako písať šablónu",
+      "format": "Jeden blok na riadok. \"# \" = nadpis, \"## \" = podnadpis, \"| a | b |\" = riadok tabuľky, prázdny riadok = medzera. Polia: '{{pole}}'; zaškrtávacie políčka: '{{box:pole}}', alebo '{{box:!pole}}' ak sa má zaškrtnúť pri odpovedi nie; podpisy: '{{signature:staff}}' a '{{signature:renter}}' (oba povinné).",
+      "insert": "Kliknutím vložíte pole na miesto kurzora:",
+      "extras": "Vaše doplnky, balíky a poplatky podľa kódu pre zmluvu z Cenníka: '{{box:extra.KÓD}}' sa zaškrtne, ak je objednaný; '{{extra.KÓD.price}}' (aj .qty a .name). '{{extras.table}}' na samostatnom riadku vypíše všetko objednané.",
+      "noCodes": "Zatiaľ žiadne kódy pre zmluvu: pridajte ich v Cenníku.",
+      "ask": "Otázky, ktoré personál vyplní pri odovzdaní: '{{ask.nazov}}' pre text, '{{box:ask.nazov}}' pre políčko, '{{ask.nazov|predvolené}}' predvyplní odpoveď."
+    },
+    "problems": {
+      "length": "Text musí mať 100 až 200 000 znakov.",
+      "missing_signature": "Doplňte miesto na podpis {key}.",
+      "unknown_field": "Neznáme pole {key}.",
+      "unknown_box": "Neznáme políčko {key}.",
+      "unknown_extra": "Žiadna položka v Cenníku nemá kód pre zmluvu „{key}“."
+    },
+    "warning": "Zverejnenú verziu nemožno zmeniť. Už podpísané zmluvy si ponechajú verziu, s ktorou boli podpísané.",
+    "preview": "Ukážka PDF",
+    "publish": "Zverejniť",
+    "publishing": "Zverejňujem…",
+    "published": "Zverejnené ako verzia {version}.",
+    "unchanged": "Bez zmien: verzia {version} je už aktuálna.",
+    "versions": "Zverejnené šablóny",
+    "none": "Zatiaľ žiadne šablóny zmlúv.",
+    "open": "Otvoriť v editore",
+    "defaults": {
+      "title": "Predvolené údaje v zmluve",
+      "help": "Vyplnia sa do každej novej zmluvy; personál ich môže pri rezervácii zmeniť. Ak časy necháte prázdne, použijú sa časy z rezervácie.",
+      "place": "Miesto prevzatia a vrátenia",
+      "pickupTime": "Čas prevzatia",
+      "returnTime": "Čas vrátenia",
+      "save": "Uložiť",
+      "saved": "Uložené."
+    },
+    "errors": {
+      "generic": "Niečo sa pokazilo. Skúste to znova.",
+      "preview": "Ukážku sa nepodarilo vytvoriť.",
+      "title": "Zadajte názov."
+    }
+  },
   "staffTerms": {
     "back": "Späť na nastavenia firmy",
-    "title": "Obchodné podmienky",
+    "title": "Obchodné podmienky a zmluvy",
     "subtitle": "Hostia tieto podmienky prijímajú pri odoslaní žiadosti o rezerváciu. Nahrajte jedno PDF pre každý jazyk; hostia bez svojho jazyka dostanú váš predvolený jazyk.",
     "upload": {
       "title": "Zverejniť novú verziu",

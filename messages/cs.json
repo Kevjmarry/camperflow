@@ -562,7 +562,7 @@
       "more": "Více",
       "requests": "Žádosti",
       "notifications": "Oznámení",
-      "terms": "Obchodní podmínky"
+      "terms": "Podmínky a smlouvy"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -2805,6 +2805,12 @@
         "helper": "Balíčky, které si hosté mohou vybrat, například VIP. Zahrnuté doplňky nic navíc nestojí; další kusy se účtují za běžnou cenu.",
         "empty": "Zatím žádné balíčky.",
         "add": "Přidat balíček"
+      },
+      "contractCode": {
+        "label": "Kód pro smlouvu",
+        "placeholder": "např. vip",
+        "help": "Nepovinné. Šablony smluv pak mohou použít tuto položku, např. '{{box:extra.vip}}'. Malá písmena, číslice a _.",
+        "invalid": "Kód pro smlouvu: začněte písmenem a použijte jen malá písmena, číslice a _ (max. 30)."
       }
     },
     "addonOff": "Doplněk Online rezervace není pro vaši firmu aktivní, takže hosté tyto ceny zatím nevidí. Můžete si je nastavit už teď; pro aktivaci kontaktujte CamperFlow."
@@ -3002,9 +3008,59 @@
       "body": "{booking} · {vehicle} · {customer} byla zrušena."
     }
   },
+  "staffContracts": {
+    "title": "Šablony nájemní smlouvy",
+    "subtitle": "Smlouva, kterou host podepíše při předání vozidla. Jedna šablona pro každý typ (fyzická osoba / firma) a jazyk; pole ve '{{dvojitých závorkách}}' se vyplní z rezervace a personál je před podpisem zkontroluje.",
+    "variant": "Typ",
+    "variants": {
+      "individual": "Fyzická osoba",
+      "company": "Firma"
+    },
+    "docTitle": "Název",
+    "docTitlePlaceholder": "např. Nájemní smlouva 2026",
+    "body": "Text smlouvy",
+    "help": {
+      "title": "Jak psát šablonu",
+      "format": "Jeden blok na řádek. \"# \" = nadpis, \"## \" = podnadpis, \"| a | b |\" = řádek tabulky, prázdný řádek = mezera. Pole: '{{pole}}'; zaškrtávací políčka: '{{box:pole}}', nebo '{{box:!pole}}' pro zaškrtnutí při odpovědi ne; podpisy: '{{signature:staff}}' a '{{signature:renter}}' (oba povinné).",
+      "insert": "Kliknutím vložíte pole na místo kurzoru:",
+      "extras": "Vaše doplňky, balíčky a poplatky podle kódu pro smlouvu z Ceníku: '{{box:extra.KÓD}}' se zaškrtne, pokud je objednán; '{{extra.KÓD.price}}' (také .qty a .name). '{{extras.table}}' na samostatném řádku vypíše vše objednané.",
+      "noCodes": "Zatím žádné kódy pro smlouvu: přidejte je v Ceníku.",
+      "ask": "Otázky, které personál vyplní při předání: '{{ask.nazev}}' pro text, '{{box:ask.nazev}}' pro políčko, '{{ask.nazev|výchozí}}' předvyplní odpověď."
+    },
+    "problems": {
+      "length": "Text musí mít 100 až 200 000 znaků.",
+      "missing_signature": "Doplňte místo pro podpis {key}.",
+      "unknown_field": "Neznámé pole {key}.",
+      "unknown_box": "Neznámé políčko {key}.",
+      "unknown_extra": "Žádná položka v Ceníku nemá kód pro smlouvu „{key}“."
+    },
+    "warning": "Zveřejněnou verzi nelze změnit. Již podepsané smlouvy si ponechají verzi, se kterou byly podepsány.",
+    "preview": "Náhled PDF",
+    "publish": "Zveřejnit",
+    "publishing": "Zveřejňuji…",
+    "published": "Zveřejněno jako verze {version}.",
+    "unchanged": "Beze změn: verze {version} je již aktuální.",
+    "versions": "Zveřejněné šablony",
+    "none": "Zatím žádné šablony smluv.",
+    "open": "Otevřít v editoru",
+    "defaults": {
+      "title": "Výchozí údaje ve smlouvě",
+      "help": "Vyplní se do každé nové smlouvy; personál je může u rezervace změnit. Prázdné časy = časy z rezervace.",
+      "place": "Místo převzetí a vrácení",
+      "pickupTime": "Čas převzetí",
+      "returnTime": "Čas vrácení",
+      "save": "Uložit",
+      "saved": "Uloženo."
+    },
+    "errors": {
+      "generic": "Něco se pokazilo. Zkuste to znovu.",
+      "preview": "Náhled se nepodařilo vytvořit.",
+      "title": "Zadejte název."
+    }
+  },
   "staffTerms": {
     "back": "Zpět na nastavení firmy",
-    "title": "Obchodní podmínky",
+    "title": "Obchodní podmínky a smlouvy",
     "subtitle": "Hosté tyto podmínky přijímají při odeslání žádosti o rezervaci. Nahrajte jedno PDF pro každý jazyk; hosté bez svého jazyka dostanou váš výchozí jazyk.",
     "upload": {
       "title": "Zveřejnit novou verzi",
