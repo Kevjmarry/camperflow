@@ -6,6 +6,7 @@ import type { DayPrefill } from './WidgetEnquirySection'
 import { quote, localName, type PricingData } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import WidgetQuote from './WidgetQuote'
+import { termsPublicUrl } from '@/lib/legal/terms'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
@@ -41,7 +42,7 @@ const LABEL_STYLE: React.CSSProperties = {
   display: 'block', fontSize: 13, fontWeight: 500, color: '#374151', marginBottom: 4,
 }
 
-const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates'] as const
+const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated'] as const
 
 export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options }: Props) {
   const t = useTranslations('widget')
@@ -58,6 +59,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
   const [website, setWebsite] = useState('') // honeypot: people never see or fill this
+  const [termsAccepted, setTermsAccepted] = useState(false) // T&C (migration 105): never pre-ticked
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
@@ -96,6 +98,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (vehicles.length > 1 && !vehicleId) { setError(t('enquiry.errorVehicle')); return }
     if (!name.trim() || !email.trim() || !pickupDate || !returnDate) { setError(t('enquiry.errorRequired')); return }
     if (returnDate <= pickupDate) { setError(t('enquiry.errorReturnDate')); return }
+    if (options.terms && !termsAccepted) { setError(t('request.terms.required')); return }
     if (pricing) {
       const q = quote(pricing, { vehicleId, pickupDate, returnDate })
       if (!q.ok && q.reason === 'min_stay') { setError(t('request.errors.minStay', { n: q.minNights ?? 1 })); return }
@@ -111,6 +114,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           name: name.trim(), email: email.trim(), phone: phone.trim(), message: message.trim(),
           locale, extras: chosenExtras, packageId: chosenPackage || null,
           website, startedAt: startedAt.current,
+          termsDocumentId: options.terms && termsAccepted ? options.terms.id : null,
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -258,6 +262,22 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         <label htmlFor="wf-website">Website</label>
         <input id="wf-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} />
       </div>
+
+      {options.terms && (
+        <label htmlFor="wf-terms" data-testid="terms-label" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#374151', cursor: 'pointer' }}>
+          <input id="wf-terms" type="checkbox" data-testid="terms-accept" checked={termsAccepted}
+            onChange={e => setTermsAccepted(e.target.checked)} style={{ marginTop: 2 }} />
+          <span>
+            {t.rich('request.terms.accept', {
+              link: (chunks) => (
+                <a href={termsPublicUrl(options.terms!.storage_path)} target="_blank" rel="noopener noreferrer"
+                  data-testid="terms-link" style={{ color: `rgb(${brandRgb})`, textDecoration: 'underline' }}>{chunks}</a>
+              ),
+            })}
+            {' '}<span style={{ color: '#ef4444' }}>*</span>
+          </span>
+        </label>
+      )}
 
       {error && (
         <div role="alert" data-testid="request-error" style={{

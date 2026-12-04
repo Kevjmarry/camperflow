@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoTermsId } from '../fixtures/terms';
 
 // Booking system PR 5 — migration 098: the booking-request form in the widget.
 // Alpine demo company only. For the run, the widget and booking requests are switched on and
@@ -55,6 +56,7 @@ test.beforeAll(async () => {
   const { data: vehicles } = await vQuery;
   expect(vehicles?.length, 'demo widget needs at least one vehicle').toBe(1);
   vehicleId = vehicles![0].id;
+  await demoTermsId(db); // the demo company has published T&C (migration 105): the form shows the checkbox
 
   // An extra the guest can pick: price a demo catalog extra that has no price yet, or use an
   // existing one that this vehicle hasn't switched off.
@@ -109,6 +111,7 @@ async function openRequestForm(page: Page) {
 async function fillGuest(page: Page, email: string) {
   await page.locator('#wf-name').fill(GUEST);
   await page.locator('#wf-email').fill(email);
+  await page.getByTestId('terms-accept').check();
   // The API ignores forms sent within 3 seconds of opening (bot check).
   await page.waitForTimeout(3500);
 }

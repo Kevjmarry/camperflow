@@ -3,11 +3,15 @@ import { Resend } from 'resend'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { quote, type PricingData } from '@/lib/booking/pricing'
 import { companyRequestEmail, guestRequestEmail } from '@/lib/booking/requestEmails'
+import { termsPublicUrl } from '@/lib/legal/terms'
 
 // Booking system PR 4: a guest submits a booking request from the widget.
 // Runs as anon: the only write is submit_booking_request() (migration 097), which does all the
 // checks (switch on, vehicle, free dates, spam limits). This route adds the bot checks, the
 // price estimate and the two emails. No service-role key.
+// T&C (migration 105): passes the accepted version, IP and browser to the function (which
+// refuses requests without a current version once the company has published terms), attaches
+// the accepted PDF to the guest email and records that it was sent.
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -22,6 +26,8 @@ const STATUS: Record<string, number> = {
   dates_taken: 409,
   too_many: 429,
   rate_limited: 429,
+  terms_required: 400,
+  terms_outdated: 409,
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
@@ -51,6 +57,7 @@ export async function POST(request: NextRequest) {
   const message = str(body.message)
   const locale = LOCALES.includes(str(body.locale)) ? str(body.locale) : 'en'
   const packageId = str(body.packageId) || null
+  const termsDocumentId = str(body.termsDocumentId) || null
   const extras: Record<string, number> = {}
   if (body.extras && typeof body.extras === 'object' && !Array.isArray(body.extras)) {
     for (const [k, v] of Object.entries(body.extras as Record<string, unknown>)) {
@@ -59,7 +66,8 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  if (!UUID_RE.test(companyId) || !UUID_RE.test(vehicleId) || (packageId && !UUID_RE.test(packageId))) {
+  if (!UUID_RE.test(companyId) || !UUID_RE.test(vehicleId) || (packageId && !UUID_RE.test(packageId))
+      || (termsDocumentId && !UUID_RE.test(termsDocumentId))) {
     return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
   }
   if (!DATE_RE.test(pickupDate) || !DATE_RE.test(returnDate) || returnDate <= pickupDate) {
@@ -80,6 +88,8 @@ export async function POST(request: NextRequest) {
   const estimatedTotal = q?.ok ? q.total : null
 
   const source = (request.headers.get('origin') || request.headers.get('referer') || 'direct').slice(0, 500)
+  const ip = (request.headers.get('x-forwarded-for')?.split(',')[0] || request.headers.get('x-real-ip') || '').trim().slice(0, 100) || null
+  const userAgent = (request.headers.get('user-agent') || '').slice(0, 500) || null
 
   const { data: result, error } = await supabase.rpc('submit_booking_request', {
     p_company_id: companyId,
@@ -95,12 +105,18 @@ export async function POST(request: NextRequest) {
     p_package_id: packageId,
     p_estimated_total: estimatedTotal,
     p_source: source,
+    p_terms_document_id: termsDocumentId,
+    p_ip: ip,
+    p_user_agent: userAgent,
   })
   if (error) {
     console.error('[widget/request] submit failed', error)
     return NextResponse.json({ error: 'server_error' }, { status: 500 })
   }
-  const res = result as { ok: boolean; id?: string; token?: string; error?: string }
+  const res = result as {
+    ok: boolean; id?: string; token?: string; error?: string
+    terms?: { id: string; version: number; locale: string; title: string; storage_path: string }
+  }
   if (!res.ok) {
     const code = res.error ?? 'invalid_input'
     return NextResponse.json({ error: code }, { status: STATUS[code] ?? 400 })
@@ -128,6 +144,8 @@ export async function POST(request: NextRequest) {
         locale,
         source,
         inboxUrl: `${request.nextUrl.origin}/en/staff/requests`,
+        termsTitle: res.terms?.title ?? null,
+        termsVersion: res.terms?.version ?? null,
       }
       const resend = new Resend(process.env.RESEND_API_KEY)
       const from = process.env.EMAIL_FROM ?? 'noreply@camperflow.io'
@@ -136,13 +154,32 @@ export async function POST(request: NextRequest) {
         const m = companyRequestEmail(input)
         sends.push(resend.emails.send({ from, to: ctx.notify_email, replyTo: email, subject: m.subject, text: m.text }))
       }
+      // Durable medium: the exact T&C PDF the guest accepted goes with their email.
+      let attachments: { filename: string; content: Buffer }[] | undefined
+      if (res.terms) {
+        const pdf = await fetch(termsPublicUrl(res.terms.storage_path)).catch(() => null)
+        if (pdf?.ok) {
+          attachments = [{ filename: `${res.terms.title.replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'terms'} v${res.terms.version}.pdf`, content: Buffer.from(await pdf.arrayBuffer()) }]
+        } else {
+          console.error('[widget/request] terms PDF not loaded', { status: pdf?.status })
+        }
+      }
       const g = await guestRequestEmail(input)
-      sends.push(resend.emails.send({ from, to: email, ...(ctx.notify_email ? { replyTo: ctx.notify_email } : {}), subject: g.subject, text: g.text }))
+      const guestSend = resend.emails.send({ from, to: email, ...(ctx.notify_email ? { replyTo: ctx.notify_email } : {}), subject: g.subject, text: g.text, ...(attachments ? { attachments } : {}) })
+      sends.push(guestSend)
       const results = await Promise.allSettled(sends)
       results.forEach((r) => {
         if (r.status === 'rejected') console.error('[widget/request] email failed', r.reason)
         else if ((r.value as { error?: unknown })?.error) console.error('[widget/request] email failed', (r.value as { error: unknown }).error)
       })
+      // Record that the guest got the T&C PDF (the guest email is the last one sent).
+      const guestResult = results[results.length - 1]
+      const messageId = guestResult.status === 'fulfilled'
+        ? (guestResult.value as { data?: { id?: string } | null })?.data?.id
+        : undefined
+      if (attachments && messageId) {
+        await supabase.rpc('mark_terms_emailed', { p_request_id: res.id, p_token: res.token, p_message_id: messageId })
+      }
     }
   } catch (err) {
     console.error('[widget/request] email step failed', err)
