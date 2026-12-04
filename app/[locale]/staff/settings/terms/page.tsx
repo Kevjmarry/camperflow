@@ -8,10 +8,12 @@ import BackLink from '@/components/staff/BackLink'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { TERMS_LOCALES, MAX_TERMS_PDF_BYTES, termsPublicUrl, type LegalDocument, type TermsLocale } from '@/lib/legal/terms'
+import ContractTemplateEditor from '@/components/staff/ContractTemplateEditor'
 
 // Digital booking flow, Phase 1 (migration 105): "Terms & conditions".
 // Managers upload the T&C PDF per language and publish it as a new version; older versions
 // stay listed and viewable. Other staff see the list read-only.
+// Contract templates (migration 107) are edited below, in ContractTemplateEditor.
 
 const helper: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: '14px' }
 const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', border: '1px solid rgb(var(--border))', borderRadius: '12px' }
@@ -161,6 +163,8 @@ export default function TermsSettingsPage() {
                 </div>
               ))}
             </section>
+
+            {loaded && companyId && <ContractTemplateEditor companyId={companyId} canManage={canManage} locale={locale} />}
           </div>
         </div>
       </div>

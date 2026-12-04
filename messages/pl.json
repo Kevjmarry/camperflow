@@ -562,7 +562,7 @@
       "more": "Więcej",
       "requests": "Prośby",
       "notifications": "Powiadomienia",
-      "terms": "Regulamin",
+      "terms": "Regulamin i umowy",
       "setup": "Konfiguracja",
       "account": "Konto"
     },
@@ -2807,6 +2807,12 @@
         "helper": "Pakiety do wyboru dla gości, na przykład VIP. Zawarte dodatki nic nie kosztują; kolejne sztuki są liczone po normalnej cenie.",
         "empty": "Brak pakietów.",
         "add": "Dodaj pakiet"
+      },
+      "contractCode": {
+        "label": "Kod umowy",
+        "placeholder": "np. vip",
+        "help": "Opcjonalnie. Szablony umów mogą wtedy użyć tej pozycji, np. '{{box:extra.vip}}'. Małe litery, cyfry i _.",
+        "invalid": "Kod umowy: zacznij od litery i używaj tylko małych liter, cyfr i _ (maks. 30)."
       }
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow."
@@ -3004,9 +3010,59 @@
       "body": "{booking} · {vehicle} · {customer} została anulowana."
     }
   },
+  "staffContracts": {
+    "title": "Szablony umowy najmu",
+    "subtitle": "Umowa, którą gość podpisuje przy wydaniu pojazdu. Jeden szablon na rodzaj (osoba fizyczna / firma) i język; pola w '{{podwójnych nawiasach}}' wypełniają się z rezerwacji, a personel sprawdza je przed podpisaniem.",
+    "variant": "Rodzaj",
+    "variants": {
+      "individual": "Osoba fizyczna",
+      "company": "Firma"
+    },
+    "docTitle": "Tytuł",
+    "docTitlePlaceholder": "np. Umowa najmu 2026",
+    "body": "Treść umowy",
+    "help": {
+      "title": "Jak pisać szablon",
+      "format": "Jeden blok w wierszu. \"# \" = tytuł, \"## \" = nagłówek, \"| a | b |\" = wiersz tabeli, pusty wiersz = odstęp. Pola: '{{pole}}'; pola wyboru: '{{box:pole}}' lub '{{box:!pole}}', aby zaznaczyć przy odpowiedzi nie; podpisy: '{{signature:staff}}' i '{{signature:renter}}' (oba wymagane).",
+      "insert": "Kliknij pole, aby wstawić je w miejscu kursora:",
+      "extras": "Twoje dodatki, pakiety i opłaty według kodu umowy ze strony Cennik: '{{box:extra.KOD}}' zaznacza się, jeśli zarezerwowano; '{{extra.KOD.price}}' (także .qty i .name). '{{extras.table}}' w osobnym wierszu wypisuje wszystko zarezerwowane.",
+      "noCodes": "Brak kodów umowy: dodaj je na stronie Cennik.",
+      "ask": "Pytania, na które personel odpowiada przy wydaniu: '{{ask.nazwa}}' dla tekstu, '{{box:ask.nazwa}}' dla pola wyboru, '{{ask.nazwa|domyślna}}' wstępnie wypełnia odpowiedź."
+    },
+    "problems": {
+      "length": "Tekst musi mieć od 100 do 200 000 znaków.",
+      "missing_signature": "Dodaj miejsce na podpis {key}.",
+      "unknown_field": "Nieznane pole {key}.",
+      "unknown_box": "Nieznane pole wyboru {key}.",
+      "unknown_extra": "Żadna pozycja w Cenniku nie ma kodu umowy „{key}”."
+    },
+    "warning": "Opublikowanej wersji nie można zmienić. Podpisane już umowy zachowują wersję, z którą je podpisano.",
+    "preview": "Podgląd PDF",
+    "publish": "Opublikuj",
+    "publishing": "Publikowanie…",
+    "published": "Opublikowano jako wersję {version}.",
+    "unchanged": "Bez zmian: wersja {version} jest już aktualna.",
+    "versions": "Opublikowane szablony",
+    "none": "Brak szablonów umów.",
+    "open": "Otwórz w edytorze",
+    "defaults": {
+      "title": "Domyślne dane w umowie",
+      "help": "Wpisywane do każdej nowej umowy; personel może je zmienić dla rezerwacji. Puste godziny = godziny z rezerwacji.",
+      "place": "Miejsce odbioru i zwrotu",
+      "pickupTime": "Godzina odbioru",
+      "returnTime": "Godzina zwrotu",
+      "save": "Zapisz",
+      "saved": "Zapisano."
+    },
+    "errors": {
+      "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+      "preview": "Nie udało się utworzyć podglądu.",
+      "title": "Wpisz tytuł."
+    }
+  },
   "staffTerms": {
     "back": "Powrót do ustawień firmy",
-    "title": "Regulamin",
+    "title": "Regulamin i umowy najmu",
     "subtitle": "Goście akceptują ten regulamin, wysyłając prośbę o rezerwację. Prześlij jeden plik PDF na język; goście bez swojego języka otrzymają Twój język domyślny.",
     "upload": {
       "title": "Opublikuj nową wersję",

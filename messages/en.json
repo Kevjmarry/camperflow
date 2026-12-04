@@ -562,7 +562,7 @@
       "more": "More",
       "requests": "Requests",
       "notifications": "Notifications",
-      "terms": "Terms & conditions",
+      "terms": "Terms & contracts",
       "setup": "Setup",
       "account": "Account"
     },
@@ -2807,6 +2807,12 @@
         "helper": "Bundles guests can pick, for example VIP. Included extras cost nothing extra; more of the same extra is charged at the normal price.",
         "empty": "No packages yet.",
         "add": "Add package"
+      },
+      "contractCode": {
+        "label": "Contract code",
+        "placeholder": "e.g. vip",
+        "help": "Optional. Lets contract templates use this charge, e.g. '{{box:extra.vip}}'. Lowercase letters, digits and _.",
+        "invalid": "Contract code: start with a letter and use only lowercase letters, digits and _ (max 30)."
       }
     },
     "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it."
@@ -3004,9 +3010,59 @@
       "body": "{booking} · {vehicle} · {customer} was cancelled."
     }
   },
+  "staffContracts": {
+    "title": "Rental contract templates",
+    "subtitle": "The contract guests sign at handover. One template per type (individual / company) and language; fields in '{{double braces}}' are filled from the booking, and staff check them before signing.",
+    "variant": "Type",
+    "variants": {
+      "individual": "Individual",
+      "company": "Company"
+    },
+    "docTitle": "Title",
+    "docTitlePlaceholder": "e.g. Rental contract 2026",
+    "body": "Contract text",
+    "help": {
+      "title": "How to write the template",
+      "format": "One block per line. \"# \" = title, \"## \" = heading, \"| a | b |\" = table row, empty line = gap. Fields: '{{field}}'; tick boxes: '{{box:field}}', or '{{box:!field}}' to tick when the answer is no; signatures: '{{signature:staff}}' and '{{signature:renter}}' (both required).",
+      "insert": "Click a field to insert it at the cursor:",
+      "extras": "Your extras, packages and fees, by the contract code set on the Pricing page: '{{box:extra.CODE}}' is ticked if booked; '{{extra.CODE.price}}' (also .qty and .name). '{{extras.table}}' on its own line lists everything booked.",
+      "noCodes": "No contract codes yet: add them on the Pricing page.",
+      "ask": "Questions staff answer at handover: '{{ask.name}}' for text, '{{box:ask.name}}' for a tick box, '{{ask.name|default}}' to pre-fill an answer."
+    },
+    "problems": {
+      "length": "The text must be between 100 and 200,000 characters.",
+      "missing_signature": "Add the signature spot {key}.",
+      "unknown_field": "Unknown field {key}.",
+      "unknown_box": "Unknown tick box {key}.",
+      "unknown_extra": "No charge on the Pricing page has the contract code \"{key}\"."
+    },
+    "warning": "A published version can't be changed. Contracts already signed keep the version they were signed with.",
+    "preview": "Preview PDF",
+    "publish": "Publish",
+    "publishing": "Publishing…",
+    "published": "Published as version {version}.",
+    "unchanged": "No changes: version {version} is already current.",
+    "versions": "Published templates",
+    "none": "No contract templates yet.",
+    "open": "Open in editor",
+    "defaults": {
+      "title": "Defaults on the contract",
+      "help": "Filled into every new contract; staff can change them per booking. Leave the times empty to use the booking's own times.",
+      "place": "Pickup and return place",
+      "pickupTime": "Pickup time",
+      "returnTime": "Return time",
+      "save": "Save defaults",
+      "saved": "Saved."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "preview": "The preview could not be created.",
+      "title": "Enter a title."
+    }
+  },
   "staffTerms": {
     "back": "Back to company settings",
-    "title": "Terms & conditions",
+    "title": "Terms & contracts",
     "subtitle": "Guests accept these terms when they send a booking request. Upload one PDF per language; guests without their language get your default language.",
     "upload": {
       "title": "Publish a new version",
