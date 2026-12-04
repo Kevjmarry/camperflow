@@ -1,0 +1,178 @@
+'use client'
+
+import { useMemo, useState, type FormEvent } from 'react'
+import { useTranslations } from 'next-intl'
+import { createClient } from '@/lib/supabase/client'
+import type { CheckinData, CheckinDriver, CheckinRenter } from '@/lib/guest/checkin'
+
+// Online check-in (migration 106). Saves through guest_save_checkin(code, token, …), which checks
+// the booking's secret token and refuses changes once staff have verified the details.
+
+const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }
+const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-4)' }
+const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', padding: 'var(--space-5)', border: '1px solid rgb(var(--border-light))', borderRadius: 'var(--radius)' }
+
+type Renter = Required<{ [K in keyof CheckinRenter]: string }>
+
+const RENTER_FIELDS: (keyof Renter)[] = [
+  'renter_type', 'full_name', 'street', 'postal_code', 'city', 'country', 'date_of_birth', 'id_document_number',
+  'phone', 'email', 'company_name', 'company_ico', 'company_dic', 'company_ic_dph', 'represented_by',
+]
+
+function toForm(r: CheckinRenter): Renter {
+  const out = {} as Renter
+  for (const k of RENTER_FIELDS) out[k] = String((r as unknown as Record<string, unknown>)[k] ?? '')
+  if (out.renter_type !== 'company') out.renter_type = 'individual'
+  return out
+}
+
+export default function CheckinForm({ code, token, initial }: { code: string; token: string; initial: CheckinData }) {
+  const t = useTranslations('guestCheckin')
+  const supabase = useMemo(() => createClient(), [])
+  const [renter, setRenter] = useState<Renter>(() => toForm(initial.renter))
+  const [drivers, setDrivers] = useState<CheckinDriver[]>(() =>
+    initial.drivers.length ? initial.drivers.map((d) => ({ full_name: d.full_name, licence_number: d.licence_number ?? '' }))
+      : [{ full_name: initial.renter.renter_type === 'company' ? '' : initial.renter.full_name ?? '', licence_number: '' }])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [saved, setSaved] = useState(!!initial.submitted_at)
+  const locked = initial.locked
+  const isCompany = renter.renter_type === 'company'
+
+  const set = (k: keyof Renter) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setRenter((r) => ({ ...r, [k]: e.target.value }))
+    setSaved(false)
+  }
+  const setDriver = (i: number, k: 'full_name' | 'licence_number', v: string) => {
+    setDrivers((ds) => ds.map((d, j) => (j === i ? { ...d, [k]: v } : d)))
+    setSaved(false)
+  }
+
+  const field = (k: keyof Renter, opts: { type?: string; required?: boolean; autoComplete?: string } = {}) => (
+    <label style={label}>
+      <span>{t(`fields.${k}`)}{opts.required && <span style={{ color: 'rgb(var(--danger))' }}> *</span>}</span>
+      <input className="input" data-testid={`checkin-${k}`} type={opts.type ?? 'text'} value={renter[k]} onChange={set(k)}
+        disabled={locked || busy} autoComplete={opts.autoComplete} />
+    </label>
+  )
+
+  async function save(e: FormEvent) {
+    e.preventDefault()
+    setError('')
+    const need: (keyof Renter)[] = isCompany
+      ? ['company_name', 'company_ico', 'represented_by', 'street', 'postal_code', 'city', 'country', 'phone', 'email']
+      : ['full_name', 'date_of_birth', 'id_document_number', 'street', 'postal_code', 'city', 'country', 'phone', 'email']
+    if (need.some((k) => !renter[k].trim()) || drivers.some((d) => !d.full_name.trim() || !(d.licence_number ?? '').trim())) {
+      setError(t('errors.required'))
+      return
+    }
+    setBusy(true)
+    try {
+      const payload: Record<string, string | null> = {}
+      for (const k of RENTER_FIELDS) payload[k] = renter[k].trim() || null
+      const { data, error: rpcError } = await supabase.rpc('guest_save_checkin', {
+        p_code: code, p_token: token, p_renter: payload,
+        p_drivers: drivers.map((d) => ({ full_name: d.full_name.trim(), licence_number: (d.licence_number ?? '').trim() || null })),
+      })
+      const res = data as { ok: boolean; error?: string; field?: string } | null
+      if (rpcError || !res) { setError(t('errors.generic')); return }
+      if (!res.ok) {
+        setError(res.error === 'locked' ? t('errors.locked')
+          : res.field === 'date_of_birth' ? t('errors.dateOfBirth')
+          : res.field === 'email' ? t('errors.email')
+          : t('errors.generic'))
+        return
+      }
+      setSaved(true)
+    } catch {
+      setError(t('errors.generic'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form onSubmit={save} data-testid="checkin-form" data-locked={locked ? 'true' : 'false'} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
+      {locked && <p role="status" data-testid="checkin-locked" style={{ margin: 0 }}>{t('locked')}</p>}
+
+      <section style={card}>
+        <h2 style={{ margin: 0, fontSize: 18 }}>{t('renterTitle')}</h2>
+        <div style={{ display: 'flex', gap: 'var(--space-5)', flexWrap: 'wrap' }}>
+          {(['individual', 'company'] as const).map((type) => (
+            <label key={type} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <input type="radio" name="renter_type" value={type} data-testid={`checkin-type-${type}`}
+                checked={renter.renter_type === type} disabled={locked || busy}
+                onChange={() => { setRenter((r) => ({ ...r, renter_type: type })); setSaved(false) }} />
+              {t(`types.${type}`)}
+            </label>
+          ))}
+        </div>
+        {isCompany ? (
+          <div style={grid}>
+            {field('company_name', { required: true, autoComplete: 'organization' })}
+            {field('company_ico', { required: true })}
+            {field('company_dic')}
+            {field('company_ic_dph')}
+            {field('represented_by', { required: true })}
+          </div>
+        ) : (
+          <div style={grid}>
+            {field('full_name', { required: true, autoComplete: 'name' })}
+            {field('date_of_birth', { type: 'date', required: true, autoComplete: 'bday' })}
+            {field('id_document_number', { required: true })}
+          </div>
+        )}
+        <div style={grid}>
+          {field('street', { required: true, autoComplete: 'street-address' })}
+          {field('postal_code', { required: true, autoComplete: 'postal-code' })}
+          {field('city', { required: true, autoComplete: 'address-level2' })}
+          {field('country', { required: true, autoComplete: 'country-name' })}
+          {field('phone', { type: 'tel', required: true, autoComplete: 'tel' })}
+          {field('email', { type: 'email', required: true, autoComplete: 'email' })}
+        </div>
+      </section>
+
+      <section style={card}>
+        <h2 style={{ margin: 0, fontSize: 18 }}>{t('driversTitle')}</h2>
+        <p style={{ margin: 0, color: 'rgb(var(--text-secondary))', fontSize: 14 }}>{t('driversHelp')}</p>
+        {drivers.map((d, i) => (
+          <div key={i} style={grid} data-testid={`checkin-driver-${i + 1}`}>
+            <label style={label}>
+              <span>{t('fields.driver_name', { n: i + 1 })}<span style={{ color: 'rgb(var(--danger))' }}> *</span></span>
+              <input className="input" data-testid={`checkin-driver-${i + 1}-name`} value={d.full_name} disabled={locked || busy}
+                onChange={(e) => setDriver(i, 'full_name', e.target.value)} />
+            </label>
+            <label style={label}>
+              <span>{t('fields.licence_number')}<span style={{ color: 'rgb(var(--danger))' }}> *</span></span>
+              <input className="input" data-testid={`checkin-driver-${i + 1}-licence`} value={d.licence_number ?? ''} disabled={locked || busy}
+                onChange={(e) => setDriver(i, 'licence_number', e.target.value)} />
+            </label>
+            {i === 1 && !locked && (
+              <div style={{ alignSelf: 'end' }}>
+                <button type="button" className="btn btn-secondary" data-testid="checkin-remove-driver"
+                  onClick={() => { setDrivers((ds) => ds.slice(0, 1)); setSaved(false) }}>{t('removeDriver')}</button>
+              </div>
+            )}
+          </div>
+        ))}
+        {drivers.length < 2 && !locked && (
+          <div>
+            <button type="button" className="btn btn-secondary" data-testid="checkin-add-driver"
+              onClick={() => { setDrivers((ds) => [...ds, { full_name: '', licence_number: '' }]); setSaved(false) }}>{t('addDriver')}</button>
+          </div>
+        )}
+      </section>
+
+      <p style={{ margin: 0, color: 'rgb(var(--text-secondary))', fontSize: 13 }}>{t('privacy')}</p>
+      {error && <p role="alert" data-testid="checkin-error" style={{ margin: 0, color: 'rgb(var(--danger))' }}>{error}</p>}
+      {!locked && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+          <button type="submit" className="btn btn-primary" data-testid="checkin-save" disabled={busy}>
+            {busy ? t('saving') : t('save')}
+          </button>
+          {saved && <span role="status" data-testid="checkin-saved" style={{ color: 'rgb(var(--success))' }}>{t('saved')}</span>}
+        </div>
+      )}
+    </form>
+  )
+}

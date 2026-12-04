@@ -84,6 +84,8 @@ export interface RequestAnswerInput {
   finalPrice?: number | null
   currency?: string | null
   bookingNumber?: string | null
+  /** Online check-in link (migration 106), when the company has Digital contracts. */
+  checkinUrl?: string | null
 }
 
 export async function guestConfirmedEmail(i: RequestAnswerInput): Promise<{ subject: string; text: string }> {
@@ -100,6 +102,7 @@ export async function guestConfirmedEmail(i: RequestAnswerInput): Promise<{ subj
     `${t('return')}: ${i.returnDate}`,
     price ? `${t('price')}: ${price}` : null,
     i.note ? `\n${i.note}` : null,
+    i.checkinUrl ? `\n${t('checkinCta')}\n${i.checkinUrl}` : null,
     '',
     t('confirmedOutro', { company: i.companyName }),
     '',

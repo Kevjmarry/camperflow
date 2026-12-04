@@ -41,6 +41,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: code }, { status: STATUS[code] ?? 400 })
   }
 
-  const emailed = await sendAnswerEmail(supabase, id, 'confirmed', res.booking_number)
+  const emailed = await sendAnswerEmail(supabase, id, 'confirmed', res.booking_number,
+    res.booking_id ? { origin: request.nextUrl.origin, bookingId: res.booking_id } : null)
   return NextResponse.json({ ok: true, bookingId: res.booking_id, bookingNumber: res.booking_number, emailed })
 }

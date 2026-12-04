@@ -30,6 +30,9 @@ interface Vehicle {
   length_m: number | null;
   width_m: number | null;
   height_m: number | null;
+  max_weight_kg: number | null;
+  seats: number | null;
+  berths: number | null;
   notes: string | null;
   status: "ready" | "preparing" | "on_rent";
   photo_url: string | null;
@@ -91,6 +94,9 @@ export default function EditVehiclePage({
     length_m: "",
     width_m: "",
     height_m: "",
+    max_weight_kg: "",
+    seats: "",
+    berths: "",
     notes: "",
     photo_url: "",
     operational_hold: false,
@@ -179,6 +185,9 @@ export default function EditVehiclePage({
           length_m: vehicleData.length_m?.toString() || "",
           width_m: vehicleData.width_m?.toString() || "",
           height_m: vehicleData.height_m?.toString() || "",
+          max_weight_kg: vehicleData.max_weight_kg?.toString() || "",
+          seats: vehicleData.seats?.toString() || "",
+          berths: vehicleData.berths?.toString() || "",
           notes: vehicleData.notes || "",
           photo_url: vehicleData.photo_url || "",
           operational_hold: vehicleData.operational_hold ?? false,
@@ -471,6 +480,9 @@ export default function EditVehiclePage({
           length_m: formData.length_m ? parseFloat(formData.length_m) : null,
           width_m: formData.width_m ? parseFloat(formData.width_m) : null,
           height_m: formData.height_m ? parseFloat(formData.height_m) : null,
+          max_weight_kg: formData.max_weight_kg ? parseInt(formData.max_weight_kg) : null,
+          seats: formData.seats ? parseInt(formData.seats) : null,
+          berths: formData.berths !== "" ? parseInt(formData.berths) : null,
           notes: formData.notes || null,
           photo_url: formData.photo_url || null,
           operational_hold: formData.operational_hold,
