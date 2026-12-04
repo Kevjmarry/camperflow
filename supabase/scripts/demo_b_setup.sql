@@ -72,14 +72,14 @@ BEGIN
 
   -- The company and its settings keep their fixed id.
   INSERT INTO public.companies
-  SELECT * FROM jsonb_populate_record(NULL::public.companies,
+  SELECT (jsonb_populate_record(NULL::public.companies,
     to_jsonb(c) || jsonb_build_object('id', b, 'name', 'Alpine Demo B (e2e)',
-                                      'stripe_customer_id', NULL, 'stripe_subscription_id', NULL))
+                                      'stripe_customer_id', NULL, 'stripe_subscription_id', NULL))).*
   FROM public.companies c WHERE c.id = a;
 
   INSERT INTO public.company_settings
-  SELECT * FROM jsonb_populate_record(NULL::public.company_settings,
-    to_jsonb(s) || jsonb_build_object('id', b, 'widget_vehicle_ids', NULL))
+  SELECT (jsonb_populate_record(NULL::public.company_settings,
+    to_jsonb(s) || jsonb_build_object('id', b, 'widget_vehicle_ids', NULL))).*
   FROM public.company_settings s WHERE s.id = a;
 
   RAISE NOTICE 'company_addons: %',           pg_temp.demo_b_copy('company_addons', af);
