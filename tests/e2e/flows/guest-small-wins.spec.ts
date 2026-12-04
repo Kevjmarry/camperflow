@@ -69,7 +69,8 @@ test('the trip status needs the token and follows the booking', async () => {
 });
 
 test('the guest dashboard shows the timeline, the calendar download and only the cards with content', async ({ page }) => {
-  await page.context().clearCookies(); // as the guest, not as staff
+  // As the guest, not as staff: drop the Supabase session but keep Vercel's preview pass.
+  await page.context().clearCookies({ name: /^sb-/ });
   await db.from('company_settings').update({
     guest_park4night_enabled: false,
     guest_content_i18n: { ...(saved?.guest_content_i18n ?? {}), EN: { ...(saved?.guest_content_i18n?.EN ?? {}), included_items: null, bring_items: null } },
@@ -105,7 +106,7 @@ test('the guest dashboard shows the timeline, the calendar download and only the
 });
 
 test('Park4night and the packing list appear once the company adds them', async ({ page }) => {
-  await page.context().clearCookies();
+  await page.context().clearCookies({ name: /^sb-/ });
   await db.from('company_settings').update({
     guest_park4night_enabled: true,
     guest_content_i18n: { ...(saved?.guest_content_i18n ?? {}), EN: { ...(saved?.guest_content_i18n?.EN ?? {}), included_items: 'Gas bottle\nKitchen set', bring_items: 'Bed linen\n- Towels' } },
