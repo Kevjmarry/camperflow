@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslations } from 'next-intl'
 import ContractText from './ContractText'
 import SignaturePad from './SignaturePad'
@@ -196,9 +197,11 @@ export default function ContractSigningFlow({ bookingId, locale, onClose }: {
     )
   }
 
-  return (
+  // Rendered on <body>, above everything (incl. the iOS "install app" bar), so nothing covers the
+  // signing buttons.
+  return createPortal(
     <div role="dialog" aria-modal="true" data-testid="contract-signing" data-step={step}
-      style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgb(var(--app-bg))', overflowY: 'auto' }}>
+      style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgb(var(--app-bg))', overflowY: 'auto' }}>
       <div style={{ maxWidth: 820, margin: '0 auto', padding: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-3)' }}>
           <strong style={{ fontSize: 18 }}>
@@ -307,6 +310,7 @@ export default function ContractSigningFlow({ bookingId, locale, onClose }: {
           </>)}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

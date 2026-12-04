@@ -142,7 +142,12 @@ test('the contract route fills values from the booking and is limited to signed-
   expect(status).toMatchObject({ status: 'draft', contractId: out.contractId });
 
   expect((await page.request.get('/api/staff/bookings/00000000-0000-4000-8000-000000000000/contract')).status()).toBe(404);
-  const ctx = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+  // Signed out, but still past Vercel's preview protection (so the answer comes from our route).
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  const ctx = await playwright.request.newContext({
+    baseURL, storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: bypass ? { 'x-vercel-protection-bypass': bypass } : {},
+  });
   expect((await ctx.get(`/api/staff/bookings/${booking.bookingId}/contract`)).status()).toBe(401);
   expect((await ctx.post(`/api/staff/bookings/${booking.bookingId}/contract`, { data: {} })).status()).toBe(401);
   await ctx.dispose();
