@@ -1851,7 +1851,8 @@
       "empty": "Žádné doplňky nakonfigurovány.",
       "copyFromSk": "Kopírovat z původního jazyka (SK)",
       "copyFromSkWarning": "Zkopírováno ze slovenštiny. Přeložte prosím před uložením.",
-      "pricingLink": "Ceny nastavíte na stránce Ceny →"
+      "pricingLink": "Otevřít katalog doplňků →",
+      "movedToPricing": "Doplňky, jejich kategorie a ceny se nyní spravují na stránce Ceny."
     },
     "guestInfo": {
       "title": "Informace pro hosty",
@@ -2682,7 +2683,9 @@
       "rentalDays": "{count, plural, one {# den} few {# dny} other {# dní}}",
       "total": "Celkem vč. DPH",
       "note": "Pouze odhad. Konečná cena bude potvrzena s vaší rezervací.",
-      "minStay": "Minimální pobyt pro tento termín: {n, plural, one {# noc} few {# noci} other {# nocí}}."
+      "minStay": "Minimální pobyt pro tento termín: {n, plural, one {# noc} few {# noci} other {# nocí}}.",
+      "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noci} other {# nocí}} víc",
+      "extensionDays": "{name} × {pieces}: o {count, plural, one {# den} few {# dny} other {# dní}} víc"
     },
     "request": {
       "ctaButton": "Požádat o rezervaci",
@@ -2704,12 +2707,23 @@
         "invalid_dates": "Zkontrolujte prosím termín.",
         "minStay": "Minimální pobyt pro tento termín je {n, plural, one {# noc} few {# noci} other {# nocí}}.",
         "terms_required": "Pro odeslání žádosti prosím potvrďte souhlas s obchodními podmínkami.",
-        "terms_outdated": "Obchodní podmínky byly právě aktualizovány. Obnovte prosím stránku a potvrďte novou verzi."
+        "terms_outdated": "Obchodní podmínky byly právě aktualizovány. Obnovte prosím stránku a potvrďte novou verzi.",
+        "adults": "Zadejte počet dospělých (alespoň 1).",
+        "seats": "Toto vozidlo má {n, plural, one {# místo} few {# místa} other {# míst}} k sezení. Zkontrolujte počet cestujících.",
+        "too_many_guests": "Pro toto vozidlo je příliš mnoho cestujících. Zkontrolujte počet dospělých a dětí."
       },
       "terms": {
         "accept": "Přečetl(a) jsem si a souhlasím s <link>obchodními podmínkami</link>.",
         "required": "Pro odeslání žádosti prosím potvrďte souhlas s obchodními podmínkami."
-      }
+      },
+      "guestsTitle": "Cestující",
+      "adults": "Dospělí",
+      "children": "Děti",
+      "seatsNote": "Toto vozidlo má {n, plural, one {# místo} few {# místa} other {# míst}} k sezení.",
+      "perGuest": "na osobu",
+      "otherExtras": "Další doplňky",
+      "packageChoices": "Vyberte, co si vezmete s balíčkem:",
+      "extendNote": "V ceně na {included, plural, one {# noc} few {# noci} other {# nocí}}; vaše cesta má o {extra, plural, one {# noc} few {# noci} other {# nocí}} víc"
     }
   },
   "staffPricing": {
@@ -2782,19 +2796,23 @@
       "calcLabel": "Účtování",
       "calc": {
         "perBooking": "Za rezervaci",
-        "percent": "% z ceny pronájmu"
+        "percent": "% z ceny pronájmu",
+        "free": "Zdarma"
       },
       "maxQty": "Maximální počet",
       "active": "Aktivní",
       "includedExtras": "Zahrnuté doplňky (počet)",
-      "noCatalog": "Zatím žádné doplňky. Přidejte je v Nastavení společnosti → Doplňky.",
+      "noCatalog": "Zatím žádné doplňky. Přidejte je v katalogu doplňků výše.",
       "perVehicle": "Pro jednotlivá vozidla",
       "standardAmount": "Standardní cena",
       "errors": {
         "nameRequired": "Zadejte název v jazyce {lang}.",
         "amount": "Zadejte cenu 0 nebo vyšší.",
         "percent": "Procento nemůže být vyšší než 100.",
-        "maxQty": "Maximální počet musí být alespoň 1."
+        "maxQty": "Maximální počet musí být alespoň 1.",
+        "vat": "Sazba DPH musí být mezi 0 a 100.",
+        "minMax": "Minimum a maximum musí být 0 nebo více a minimum nesmí být vyšší než maximum.",
+        "partOptions": "Zahrnuté noci/dny musí být celé číslo od 1 a cena poté 0 nebo více."
       },
       "fees": {
         "title": "Poplatky",
@@ -2804,8 +2822,8 @@
       },
       "extras": {
         "title": "Doplňky",
-        "helper": "Vaše doplňky z Nastavení společnosti. Označte ty, které si hosté mohou rezervovat online, a nastavte jejich cenu.",
-        "catalogLink": "Upravit seznam doplňků v nastavení firmy →"
+        "helper": "Vaše doplňky z katalogu výše. Zaškrtněte ty, které si hosté mohou rezervovat online, a nastavte cenu.",
+        "catalogLink": "Upravit katalog ↑"
       },
       "packages": {
         "title": "Balíčky",
@@ -2818,9 +2836,67 @@
         "placeholder": "např. vip",
         "help": "Nepovinné. Šablony smluv pak mohou použít tuto položku, např. '{{box:extra.vip}}'. Malá písmena, číslice a _.",
         "invalid": "Kód pro smlouvu: začněte písmenem a použijte jen malá písmena, číslice a _ (max. 30)."
+      },
+      "more": {
+        "title": "Další možnosti: na osobu, DPH, min./max.",
+        "perPerson": "Na osobu (× dospělí + děti)",
+        "vatRate": "Sazba DPH % (prázdné = výchozí)",
+        "minAmount": "Minimum za rezervaci ({currency})",
+        "maxAmount": "Maximum za rezervaci ({currency})"
+      },
+      "part": {
+        "included": "Zahrnuté noci/dny (prázdné = celý pronájem)",
+        "wholeRental": "celý pronájem",
+        "extension": "Cena poté ({currency}) · {unit}",
+        "perPerson": "Na osobu",
+        "optional": "Host ho může vynechat"
       }
     },
-    "addonOff": "Doplněk Online rezervace není pro vaši firmu aktivní, takže hosté tyto ceny zatím nevidí. Můžete si je nastavit už teď; pro aktivaci kontaktujte CamperFlow."
+    "addonOff": "Doplněk Online rezervace není pro vaši firmu aktivní, takže hosté tyto ceny zatím nevidí. Můžete si je nastavit už teď; pro aktivaci kontaktujte CamperFlow.",
+    "catalog": {
+      "title": "Katalog doplňků",
+      "helper": "Vše, co k rezervaci půjčujete nebo nabízíte: vybavení, služby a vylepšení. Ceny nastavíte níže v části Doplňky.",
+      "categories": "Kategorie",
+      "categoryName": "Název nové kategorie",
+      "addCategory": "Přidat kategorii",
+      "confirmDeleteCategory": "Smazat tuto kategorii? Doplňky zůstanou, bez kategorie.",
+      "empty": "Zatím žádné doplňky.",
+      "addExtra": "Přidat doplněk",
+      "newExtra": "Nový doplněk",
+      "inactive": "neaktivní",
+      "name": "Název",
+      "nameRequired": "Zadejte název v jazyce {lang}.",
+      "category": "Kategorie",
+      "noCategory": "Bez kategorie",
+      "type": "Typ",
+      "types": {
+        "counted": "Počítané (např. židle)",
+        "tracked": "Sledované zařízení (např. Starlink)",
+        "consumable": "Spotřební (např. plyn)",
+        "service": "Služba (např. úklid)",
+        "upgrade": "Vylepšení (např. přednostní předání)"
+      },
+      "selectableBy": "Kdo si ho může vybrat",
+      "selectable": {
+        "both": "Hosté i personál",
+        "guest": "Jen hosté",
+        "staff": "Jen personál"
+      },
+      "description": "Popis",
+      "components": "Součásti (jedna na řádek)",
+      "componentsPlaceholder": "Anténa\nRouter\nKabel",
+      "componentsHelp": "Nepovinné. Při předání a vrácení se kontrolují jednotlivě.",
+      "required": "Povinný",
+      "defaultSelected": "Výchozí výběr",
+      "onChecklist": "Na kontrolních seznamech",
+      "active": "Aktivní",
+      "otherLanguages": "Další jazyky (nepovinné, prázdné = výchozí jazyk)",
+      "save": "Uložit",
+      "saved": "Uloženo",
+      "delete": "Smazat",
+      "confirmDelete": "Smazat tento doplněk? Nastavení ceny zůstane, ale už se nebude nabízet.",
+      "pricesBelow": "Ceny, balíčky a online rezervace nastavíte v částech níže."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Vaše žádost o rezervaci – {company}",
@@ -2905,7 +2981,11 @@
       "label": "Podmínky",
       "accepted": "Verze {version} ({language}) přijata {at}",
       "emailed": "PDF odesláno hostovi"
-    }
+    },
+    "guests": "Cestující",
+    "guestsValue": "Dospělí: {adults}, děti: {children}",
+    "packageSkipped": "Vynecháno z balíčku",
+    "extensions": "Prodloužené položky"
   },
   "staffNotifications": {
     "back": "Zpět",

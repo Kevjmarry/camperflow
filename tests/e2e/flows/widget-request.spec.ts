@@ -106,6 +106,7 @@ async function openRequestForm(page: Page) {
   if (await select.count()) await select.selectOption(vehicleId);
   await page.locator('#wf-pickup').fill(PICKUP);
   await page.locator('#wf-return').fill(RETURN);
+  await page.getByTestId('request-adults').fill('2'); // required since migration 112
 }
 
 async function fillGuest(page: Page, email: string) {
@@ -135,12 +136,12 @@ test('a guest sends a booking request from the widget, with an extra', async ({ 
 
   const { data: rows, error } = await db
     .from('booking_requests')
-    .select('status, vehicle_id, pickup_date, return_date, extras, locale')
+    .select('status, vehicle_id, pickup_date, return_date, extras, locale, adults, children')
     .eq('company_id', DEMO_COMPANY_ID)
     .eq('guest_name', GUEST);
   expect(error).toBeNull();
   expect(rows).toHaveLength(1);
-  expect(rows![0]).toMatchObject({ status: 'pending', vehicle_id: vehicleId, pickup_date: PICKUP, return_date: RETURN, locale: LOCALE });
+  expect(rows![0]).toMatchObject({ status: 'pending', vehicle_id: vehicleId, pickup_date: PICKUP, return_date: RETURN, locale: LOCALE, adults: 2, children: 0 });
   if (extraId) expect(rows![0].extras).toEqual({ [extraId]: 2 });
 
   // The dates now show as taken in the widget.

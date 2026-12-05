@@ -1851,7 +1851,8 @@
       "empty": "Nie skonfigurowano żadnych dodatków.",
       "copyFromSk": "Kopiuj z języka oryginalnego (SK)",
       "copyFromSkWarning": "Skopiowano ze słowackiego. Przetłumacz przed zapisaniem.",
-      "pricingLink": "Ustaw ceny na stronie Cennik →"
+      "pricingLink": "Otwórz katalog dodatków →",
+      "movedToPricing": "Dodatki, ich kategorie i ceny są teraz zarządzane na stronie Cennik."
     },
     "guestInfo": {
       "title": "Informacje dla gości",
@@ -2682,7 +2683,9 @@
       "rentalDays": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}",
       "total": "Razem z VAT",
       "note": "To tylko szacunek. Ostateczna cena zostanie potwierdzona przy rezerwacji.",
-      "minStay": "Minimalny pobyt w tych dniach: {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}."
+      "minStay": "Minimalny pobyt w tych dniach: {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}.",
+      "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej",
+      "extensionDays": "{name} × {pieces}: o {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} więcej"
     },
     "request": {
       "ctaButton": "Poproś o rezerwację",
@@ -2704,12 +2707,23 @@
         "invalid_dates": "Sprawdź terminy.",
         "minStay": "Minimalny pobyt w tych dniach to {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}.",
         "terms_required": "Zaakceptuj regulamin, aby wysłać prośbę.",
-        "terms_outdated": "Regulamin został właśnie zaktualizowany. Odśwież stronę i zaakceptuj nową wersję."
+        "terms_outdated": "Regulamin został właśnie zaktualizowany. Odśwież stronę i zaakceptuj nową wersję.",
+        "adults": "Podaj liczbę dorosłych (co najmniej 1).",
+        "seats": "Ten pojazd ma {n, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} siedzące. Sprawdź liczbę podróżnych.",
+        "too_many_guests": "Za dużo podróżnych dla tego pojazdu. Sprawdź liczbę dorosłych i dzieci."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
         "required": "Zaakceptuj regulamin, aby wysłać prośbę."
-      }
+      },
+      "guestsTitle": "Podróżni",
+      "adults": "Dorośli",
+      "children": "Dzieci",
+      "seatsNote": "Ten pojazd ma {n, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} siedzące.",
+      "perGuest": "na osobę",
+      "otherExtras": "Inne dodatki",
+      "packageChoices": "Wybierz, co bierzesz z pakietem:",
+      "extendNote": "W cenie na {included, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}; Twoja podróż ma o {extra, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej"
     }
   },
   "staffPricing": {
@@ -2782,19 +2796,23 @@
       "calcLabel": "Naliczanie",
       "calc": {
         "perBooking": "Za rezerwację",
-        "percent": "% ceny wynajmu"
+        "percent": "% ceny wynajmu",
+        "free": "Bezpłatnie"
       },
       "maxQty": "Maksymalna liczba",
       "active": "Aktywne",
       "includedExtras": "Zawarte dodatki (liczba)",
-      "noCatalog": "Brak dodatków. Dodaj je w Ustawieniach firmy → Dodatki.",
+      "noCatalog": "Brak dodatków. Dodaj je w katalogu dodatków powyżej.",
       "perVehicle": "Dla poszczególnych pojazdów",
       "standardAmount": "Cena standardowa",
       "errors": {
         "nameRequired": "Podaj nazwę w języku {lang}.",
         "amount": "Podaj cenę 0 lub wyższą.",
         "percent": "Procent nie może przekraczać 100.",
-        "maxQty": "Maksymalna liczba musi wynosić co najmniej 1."
+        "maxQty": "Maksymalna liczba musi wynosić co najmniej 1.",
+        "vat": "Stawka VAT musi wynosić od 0 do 100.",
+        "minMax": "Minimum i maksimum muszą wynosić 0 lub więcej, a minimum nie może być wyższe od maksimum.",
+        "partOptions": "Wliczone noce/dni muszą być liczbą całkowitą od 1, a cena potem 0 lub więcej."
       },
       "fees": {
         "title": "Opłaty",
@@ -2804,8 +2822,8 @@
       },
       "extras": {
         "title": "Dodatki",
-        "helper": "Twoje dodatki z Ustawień firmy. Zaznacz te, które goście mogą zarezerwować online, i ustal ich cenę.",
-        "catalogLink": "Edytuj listę dodatków w ustawieniach firmy →"
+        "helper": "Twoje dodatki z katalogu powyżej. Zaznacz te, które goście mogą rezerwować online, i ustaw cenę.",
+        "catalogLink": "Edytuj katalog ↑"
       },
       "packages": {
         "title": "Pakiety",
@@ -2818,9 +2836,67 @@
         "placeholder": "np. vip",
         "help": "Opcjonalnie. Szablony umów mogą wtedy użyć tej pozycji, np. '{{box:extra.vip}}'. Małe litery, cyfry i _.",
         "invalid": "Kod umowy: zacznij od litery i używaj tylko małych liter, cyfr i _ (maks. 30)."
+      },
+      "more": {
+        "title": "Więcej opcji: na osobę, VAT, min./maks.",
+        "perPerson": "Na osobę (× dorośli + dzieci)",
+        "vatRate": "Stawka VAT % (puste = domyślna)",
+        "minAmount": "Minimum za rezerwację ({currency})",
+        "maxAmount": "Maksimum za rezerwację ({currency})"
+      },
+      "part": {
+        "included": "Wliczone noce/dni (puste = cały najem)",
+        "wholeRental": "cały najem",
+        "extension": "Cena potem ({currency}) · {unit}",
+        "perPerson": "Na osobę",
+        "optional": "Gość może zrezygnować"
       }
     },
-    "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow."
+    "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow.",
+    "catalog": {
+      "title": "Katalog dodatków",
+      "helper": "Wszystko, co wypożyczasz lub oferujesz do rezerwacji: wyposażenie, usługi i ulepszenia. Ceny ustawisz poniżej w sekcji Dodatki.",
+      "categories": "Kategorie",
+      "categoryName": "Nazwa nowej kategorii",
+      "addCategory": "Dodaj kategorię",
+      "confirmDeleteCategory": "Usunąć tę kategorię? Dodatki zostaną, bez kategorii.",
+      "empty": "Brak dodatków.",
+      "addExtra": "Dodaj dodatek",
+      "newExtra": "Nowy dodatek",
+      "inactive": "nieaktywny",
+      "name": "Nazwa",
+      "nameRequired": "Wpisz nazwę w języku {lang}.",
+      "category": "Kategoria",
+      "noCategory": "Bez kategorii",
+      "type": "Typ",
+      "types": {
+        "counted": "Liczone (np. krzesła)",
+        "tracked": "Śledzone urządzenie (np. Starlink)",
+        "consumable": "Eksploatacyjny (np. gaz)",
+        "service": "Usługa (np. sprzątanie)",
+        "upgrade": "Ulepszenie (np. priorytetowe wydanie)"
+      },
+      "selectableBy": "Kto może wybrać",
+      "selectable": {
+        "both": "Goście i personel",
+        "guest": "Tylko goście",
+        "staff": "Tylko personel"
+      },
+      "description": "Opis",
+      "components": "Elementy (jeden w wierszu)",
+      "componentsPlaceholder": "Antena\nRouter\nKabel",
+      "componentsHelp": "Opcjonalne. Sprawdzane pojedynczo przy wydaniu i zwrocie.",
+      "required": "Obowiązkowy",
+      "defaultSelected": "Domyślnie zaznaczony",
+      "onChecklist": "Na listach kontrolnych",
+      "active": "Aktywny",
+      "otherLanguages": "Inne języki (opcjonalnie, puste = język domyślny)",
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "delete": "Usuń",
+      "confirmDelete": "Usunąć ten dodatek? Ustawienia ceny zostaną, ale nie będzie już oferowany.",
+      "pricesBelow": "Ceny, pakiety i rezerwacje online ustawisz w sekcjach poniżej."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Twoja prośba o rezerwację – {company}",
@@ -2905,7 +2981,11 @@
       "label": "Regulamin",
       "accepted": "Wersja {version} ({language}) zaakceptowana {at}",
       "emailed": "PDF wysłany do gościa"
-    }
+    },
+    "guests": "Podróżni",
+    "guestsValue": "Dorośli: {adults}, dzieci: {children}",
+    "packageSkipped": "Pominięte w pakiecie",
+    "extensions": "Przedłużone pozycje"
   },
   "staffNotifications": {
     "back": "Wstecz",

@@ -20,6 +20,10 @@ export interface RequestRow {
   locale: string;
   extras: Record<string, number>;
   package_id: string | null;
+  /** Migration 112: travellers and package parts left out. */
+  adults?: number | null;
+  children?: number | null;
+  package_skip?: string[];
   estimated_total: number | null;
   currency: string | null;
   final_price: number | null;
@@ -54,8 +58,12 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
 
   // Today's price for the same request, with the shared calculator.
   const q = pricing
-    ? quote(pricing, { vehicleId: req.vehicle_id, pickupDate: req.pickup_date, returnDate: req.return_date, extras: req.extras, packageId: req.package_id })
+    ? quote(pricing, {
+        vehicleId: req.vehicle_id, pickupDate: req.pickup_date, returnDate: req.return_date, extras: req.extras, packageId: req.package_id,
+        adults: req.adults ?? null, children: req.children ?? null, packageSkip: req.package_skip ?? [],
+      })
     : null;
+  const extensions = q?.ok ? q.lines.filter((l) => l.kind === "extension") : [];
   const currentTotal = q?.ok ? q.total : null;
   const suggested = currentTotal ?? (req.estimated_total != null ? Number(req.estimated_total) : null);
 
@@ -127,7 +135,22 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         <span style={muted}>{t("dates")}</span>
         <span>{req.pickup_date} → {req.return_date} ({t("nights", { count: nights })})</span>
       </div>
+      {req.adults != null && (
+        <div style={row} data-testid="request-guests">
+          <span style={muted}>{t("guests")}</span>
+          <span>{t("guestsValue", { adults: req.adults, children: req.children ?? 0 })}</span>
+        </div>
+      )}
       {packageName && <div style={row}><span style={muted}>{t("package")}</span><span>{packageName}</span></div>}
+      {(req.package_skip ?? []).length > 0 && (
+        <div style={row}><span style={muted}>{t("packageSkipped")}</span><span>{(req.package_skip ?? []).map((id) => extraName(id)).join(", ")}</span></div>
+      )}
+      {extensions.length > 0 && (
+        <div style={row} data-testid="request-extensions">
+          <span style={muted}>{t("extensions")}</span>
+          <span>{extensions.map((l) => `${extraName(l.catalogExtraId ?? "")} +${l.extraUnits} (${money(l.amount)})`).join(", ")}</span>
+        </div>
+      )}
       {extras.length > 0 && (
         <div style={row}><span style={muted}>{t("extras")}</span><span>{extras.map(([id, n]) => `${extraName(id)} × ${n}`).join(", ")}</span></div>
       )}
