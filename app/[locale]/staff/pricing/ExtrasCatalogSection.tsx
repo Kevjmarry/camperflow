@@ -1,0 +1,298 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
+import { createClient } from "@/lib/supabase/client";
+import type { ExtraCatalogItem } from "@/contexts/ThemeContext";
+import { locales, type Locale } from "@/i18n";
+import ExtraStockEditor from "@/components/staff/ExtraStockEditor";
+
+// Extras system phase 1 (migration 112): the company's extras catalogue and its categories.
+// Replaces the JSON list on the Company page; prices stay in the Extras section below (ChargesSection).
+// Staff read, managers write (RLS); every query is also scoped by company_id.
+
+type I18n = Partial<Record<Locale, string>>;
+type DbError = { code?: string; message?: string } | null;
+type ItemType = "tracked" | "counted" | "consumable" | "service" | "upgrade";
+type SelectableBy = "both" | "guest" | "staff";
+
+const ITEM_TYPES: ItemType[] = ["counted", "tracked", "consumable", "service", "upgrade"];
+const SELECTABLE: SelectableBy[] = ["both", "guest", "staff"];
+
+type Category = { id: string; name_i18n: I18n; sort_order: number };
+type ExtraRow = {
+  id: string; category_id: string | null; name: string; name_i18n: I18n; description_i18n: I18n | null;
+  item_type: ItemType; components: I18n[]; selectable_by: SelectableBy; required: boolean;
+  default_selected: boolean; on_checklist: boolean; active: boolean; sort_order: number;
+};
+
+type Props = {
+  companyId: string;
+  isAdmin: boolean;
+  defaultLang: Locale;
+  uiLang: Locale;
+  errorText: (err: DbError) => string;
+  onCatalogChanged: (catalog: ExtraCatalogItem[]) => void;
+  card: React.CSSProperties; cardHead: React.CSSProperties; cardBody: React.CSSProperties;
+  h2: React.CSSProperties; helper: React.CSSProperties;
+};
+
+const trimI18n = (v: I18n): I18n => {
+  const out: I18n = {};
+  for (const l of locales) if (v[l]?.trim()) out[l] = v[l]!.trim();
+  return out;
+};
+const nameOf = (v: I18n | null | undefined, lang: Locale, fallback = "") => v?.[lang]?.trim() || v?.en?.trim() || fallback;
+
+const box: React.CSSProperties = { border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-3)" };
+const grid: React.CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "var(--space-3)" };
+const summary: React.CSSProperties = { cursor: "pointer", fontSize: "14px", color: "rgb(var(--muted))" };
+const check: React.CSSProperties = { display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" };
+
+// ── One extra ────────────────────────────────────────────────────────────────
+
+function ExtraCard({ initial, categories, props, onChanged }: {
+  initial: ExtraRow | null; categories: Category[]; props: Props; onChanged: () => void;
+}) {
+  const t = useTranslations("staffPricing.catalog");
+  const supabase = createClient();
+  const { companyId, isAdmin, defaultLang, uiLang, errorText } = props;
+  const [d, setD] = useState<ExtraRow>(initial ?? {
+    id: "", category_id: null, name: "", name_i18n: {}, description_i18n: {}, item_type: "counted", components: [],
+    selectable_by: "both", required: false, default_selected: false, on_checklist: true, active: true, sort_order: 0,
+  });
+  const [componentsText, setComponentsText] = useState((initial?.components ?? []).map((c) => nameOf(c, defaultLang)).filter(Boolean).join("\n"));
+  const [open, setOpen] = useState(!initial);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const disabled = !isAdmin || busy;
+  const set = (patch: Partial<ExtraRow>) => setD((prev) => ({ ...prev, ...patch }));
+  const otherLangs = locales.filter((l) => l !== defaultLang);
+
+  const save = async () => {
+    setMsg(null);
+    if (!d.name_i18n[defaultLang]?.trim()) { setMsg({ ok: false, text: t("nameRequired", { lang: defaultLang.toUpperCase() }) }); return; }
+    setBusy(true);
+    // Parts: one per line in the default language; translations of existing parts are kept by position.
+    const lines = componentsText.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 30);
+    const components = lines.map((line, i) => ({ ...(d.components[i] ?? {}), [defaultLang]: line }));
+    const row = {
+      category_id: d.category_id || null,
+      name_i18n: trimI18n(d.name_i18n),
+      description_i18n: Object.keys(trimI18n(d.description_i18n ?? {})).length ? trimI18n(d.description_i18n ?? {}) : null,
+      item_type: d.item_type,
+      components,
+      selectable_by: d.selectable_by,
+      required: d.required,
+      default_selected: d.default_selected,
+      on_checklist: d.on_checklist,
+      active: d.active,
+    };
+    const { error } = initial
+      ? await supabase.from("extras").update(row).eq("company_id", companyId).eq("id", initial.id)
+      : await supabase.from("extras").insert({ ...row, company_id: companyId, sort_order: d.sort_order });
+    setBusy(false);
+    if (error) { setMsg({ ok: false, text: errorText(error) }); return; }
+    setMsg({ ok: true, text: t("saved") });
+    onChanged();
+  };
+
+  const remove = async () => {
+    if (!initial) { onChanged(); return; }
+    if (!window.confirm(t("confirmDelete"))) return;
+    setBusy(true);
+    const { error } = await supabase.from("extras").delete().eq("company_id", companyId).eq("id", initial.id);
+    setBusy(false);
+    if (error) { setMsg({ ok: false, text: errorText(error) }); return; }
+    onChanged();
+  };
+
+  const title = nameOf(d.name_i18n, uiLang, d.name) || t("newExtra");
+  return (
+    <div style={box} data-testid={`catalog-extra-${initial?.id ?? "new"}`} data-extra-id={initial?.id}>
+      <button type="button" onClick={() => setOpen(!open)} data-testid="catalog-extra-toggle"
+        style={{ all: "unset", cursor: "pointer", display: "flex", justifyContent: "space-between", gap: "var(--space-3)", fontSize: "14px", fontWeight: 600 }}>
+        <span>{title}{!d.active && <span style={{ fontWeight: 400, color: "rgb(var(--muted))" }}> · {t("inactive")}</span>}</span>
+        <span style={{ fontWeight: 400, color: "rgb(var(--muted))" }}>{t(`types.${d.item_type}`)}</span>
+      </button>
+      {open && (
+        <>
+          <div style={grid}>
+            <div>
+              <label className="label">{t("name")} ({defaultLang.toUpperCase()})</label>
+              <input className="input" data-testid="catalog-name" value={d.name_i18n[defaultLang] ?? ""} disabled={disabled}
+                onChange={(e) => set({ name_i18n: { ...d.name_i18n, [defaultLang]: e.target.value } })} />
+            </div>
+            <div>
+              <label className="label">{t("category")}</label>
+              <select className="input" data-testid="catalog-category" value={d.category_id ?? ""} disabled={disabled}
+                onChange={(e) => set({ category_id: e.target.value || null })}>
+                <option value="">{t("noCategory")}</option>
+                {categories.map((c) => <option key={c.id} value={c.id}>{nameOf(c.name_i18n, uiLang)}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="label">{t("type")}</label>
+              <select className="input" data-testid="catalog-type" value={d.item_type} disabled={disabled}
+                onChange={(e) => set({ item_type: e.target.value as ItemType })}>
+                {ITEM_TYPES.map((x) => <option key={x} value={x}>{t(`types.${x}`)}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="label">{t("selectableBy")}</label>
+              <select className="input" data-testid="catalog-selectable" value={d.selectable_by} disabled={disabled}
+                onChange={(e) => set({ selectable_by: e.target.value as SelectableBy })}>
+                {SELECTABLE.map((x) => <option key={x} value={x}>{t(`selectable.${x}`)}</option>)}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label className="label">{t("description")} ({defaultLang.toUpperCase()})</label>
+            <textarea className="input" rows={2} data-testid="catalog-description" value={d.description_i18n?.[defaultLang] ?? ""} disabled={disabled}
+              style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }}
+              onChange={(e) => set({ description_i18n: { ...(d.description_i18n ?? {}), [defaultLang]: e.target.value } })} />
+          </div>
+          <div>
+            <label className="label">{t("components")}</label>
+            <textarea className="input" rows={3} data-testid="catalog-components" value={componentsText} disabled={disabled}
+              placeholder={t("componentsPlaceholder")} style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }}
+              onChange={(e) => setComponentsText(e.target.value)} />
+            <p className="helper-text" style={{ margin: 0 }}>{t("componentsHelp")}</p>
+          </div>
+          <div style={{ display: "flex", gap: "var(--space-4)", flexWrap: "wrap" }}>
+            <label style={check}><input type="checkbox" data-testid="catalog-required" checked={d.required} disabled={disabled} onChange={(e) => set({ required: e.target.checked })} />{t("required")}</label>
+            <label style={check}><input type="checkbox" data-testid="catalog-default" checked={d.default_selected} disabled={disabled} onChange={(e) => set({ default_selected: e.target.checked })} />{t("defaultSelected")}</label>
+            <label style={check}><input type="checkbox" data-testid="catalog-checklist" checked={d.on_checklist} disabled={disabled} onChange={(e) => set({ on_checklist: e.target.checked })} />{t("onChecklist")}</label>
+            <label style={check}><input type="checkbox" data-testid="catalog-active" checked={d.active} disabled={disabled} onChange={(e) => set({ active: e.target.checked })} />{t("active")}</label>
+          </div>
+          <details>
+            <summary style={summary}>{t("otherLanguages")}</summary>
+            <div style={{ ...grid, marginTop: "var(--space-2)" }}>
+              {otherLangs.map((l) => (
+                <div key={l}>
+                  <label className="label">{t("name")} ({l.toUpperCase()})</label>
+                  <input className="input" value={d.name_i18n[l] ?? ""} disabled={disabled} placeholder={d.name_i18n[defaultLang] ?? ""}
+                    onChange={(e) => set({ name_i18n: { ...d.name_i18n, [l]: e.target.value } })} />
+                  <textarea className="input" rows={2} value={d.description_i18n?.[l] ?? ""} disabled={disabled} placeholder={t("description")}
+                    style={{ width: "100%", marginTop: "var(--space-1)", resize: "vertical", fontFamily: "inherit" }}
+                    onChange={(e) => set({ description_i18n: { ...(d.description_i18n ?? {}), [l]: e.target.value } })} />
+                </div>
+              ))}
+            </div>
+          </details>
+          {isAdmin && (
+            <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={save} data-testid="catalog-save">{t("save")}</button>
+              <button type="button" className="btn btn-secondary" disabled={busy} onClick={remove} data-testid="catalog-delete">{t("delete")}</button>
+              {msg && <span data-testid="catalog-msg" role="status" style={{ fontSize: "14px", color: msg.ok ? "rgb(var(--success))" : "rgb(var(--danger))" }}>{msg.text}</span>}
+            </div>
+          )}
+          {initial && (initial.item_type === "tracked" || initial.item_type === "counted") && (
+            <ExtraStockEditor companyId={companyId} extraId={initial.id} itemType={initial.item_type} isAdmin={isAdmin} />
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+// ── Categories and extras ────────────────────────────────────────────────────
+
+export default function ExtrasCatalogSection(props: Props) {
+  const { companyId, isAdmin, uiLang, defaultLang, errorText, onCatalogChanged, card, cardHead, cardBody, h2, helper } = props;
+  const t = useTranslations("staffPricing.catalog");
+  const supabase = createClient();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [extras, setExtras] = useState<ExtraRow[]>([]);
+  const [adding, setAdding] = useState(0);
+  const [version, setVersion] = useState(0);
+  const [newCategory, setNewCategory] = useState("");
+  const [catMsg, setCatMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const [c, x] = await Promise.all([
+        supabase.from("extra_categories").select("id, name_i18n, sort_order").eq("company_id", companyId).order("sort_order").order("created_at"),
+        supabase.from("extras").select("id, category_id, name, name_i18n, description_i18n, item_type, components, selectable_by, required, default_selected, on_checklist, active, sort_order")
+          .eq("company_id", companyId).order("sort_order").order("created_at"),
+      ]);
+      if (cancelled) return;
+      const rows = (x.data ?? []) as ExtraRow[];
+      setCategories((c.data ?? []) as Category[]);
+      setExtras(rows);
+      onCatalogChanged(rows.map((r) => ({ id: r.id, name: r.name, name_i18n: { en: "", de: "", sk: "", pl: "", cs: "", ...r.name_i18n }, active: r.active })));
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload on company change or after a save/delete
+  }, [companyId, version]);
+
+  const reload = () => { setAdding(0); setVersion((v) => v + 1); };
+
+  const addCategory = async () => {
+    setCatMsg(null);
+    const name = newCategory.trim();
+    if (!name) return;
+    const { error } = await supabase.from("extra_categories")
+      .insert({ company_id: companyId, name_i18n: { [defaultLang]: name }, sort_order: categories.length });
+    if (error) { setCatMsg(errorText(error)); return; }
+    setNewCategory("");
+    reload();
+  };
+  const renameCategory = async (c: Category, name: string) => {
+    if (!name.trim() || name.trim() === nameOf(c.name_i18n, defaultLang)) return;
+    const { error } = await supabase.from("extra_categories")
+      .update({ name_i18n: { ...c.name_i18n, [defaultLang]: name.trim() } }).eq("company_id", companyId).eq("id", c.id);
+    if (error) { setCatMsg(errorText(error)); return; }
+    reload();
+  };
+  const deleteCategory = async (c: Category) => {
+    if (!window.confirm(t("confirmDeleteCategory"))) return;
+    const { error } = await supabase.from("extra_categories").delete().eq("company_id", companyId).eq("id", c.id);
+    if (error) { setCatMsg(errorText(error)); return; }
+    reload();
+  };
+
+  return (
+    <section style={card} id="extras-catalog" data-testid="extras-catalog">
+      <div style={cardHead}>
+        <h2 style={h2}>{t("title")}</h2>
+        <p style={helper}>{t("helper")}</p>
+      </div>
+      <div style={cardBody}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }} data-testid="catalog-categories">
+          <p className="label" style={{ margin: 0 }}>{t("categories")}</p>
+          {categories.map((c) => (
+            <div key={c.id} style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }} data-testid={`catalog-category-${c.id}`}>
+              <input className="input" defaultValue={nameOf(c.name_i18n, defaultLang)} disabled={!isAdmin} style={{ maxWidth: "280px" }}
+                onBlur={(e) => renameCategory(c, e.target.value)} />
+              {isAdmin && <button type="button" className="btn btn-secondary" onClick={() => deleteCategory(c)}>{t("delete")}</button>}
+            </div>
+          ))}
+          {isAdmin && (
+            <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
+              <input className="input" data-testid="catalog-new-category" value={newCategory} placeholder={t("categoryName")}
+                onChange={(e) => setNewCategory(e.target.value)} style={{ maxWidth: "280px" }} />
+              <button type="button" className="btn btn-secondary" onClick={addCategory} data-testid="catalog-add-category">{t("addCategory")}</button>
+            </div>
+          )}
+          {catMsg && <span role="status" style={{ fontSize: "14px", color: "rgb(var(--danger))" }}>{catMsg}</span>}
+        </div>
+
+        {extras.length === 0 && adding === 0 && <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("empty")}</p>}
+        {extras.map((x) => (
+          <ExtraCard key={`${x.id}-${version}`} initial={x} categories={categories} props={props} onChanged={reload} />
+        ))}
+        {adding > 0 && (
+          <ExtraCard key={`new-${adding}`} initial={null} categories={categories} props={{ ...props }} onChanged={reload} />
+        )}
+        {isAdmin && adding === 0 && (
+          <div>
+            <button type="button" className="btn btn-secondary" onClick={() => setAdding(Date.now())} data-testid="catalog-add-extra">{t("addExtra")}</button>
+          </div>
+        )}
+        <p className="helper-text" style={{ margin: 0 }}>{t("pricesBelow", { lang: uiLang.toUpperCase() })}</p>
+      </div>
+    </section>
+  );
+}

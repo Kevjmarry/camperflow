@@ -11,10 +11,10 @@ export async function loadPricingData(supabase: SupabaseClient, companyId: strin
     supabase.from('rate_seasons').select('id, start_date, end_date, min_nights').eq('company_id', companyId),
     supabase.from('vehicle_rates').select('vehicle_id, season_id, price, min_nights').eq('company_id', companyId),
     supabase.from('booking_charges')
-      .select('id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active')
+      .select('id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, per_person, vat_rate, min_amount, max_amount')
       .eq('company_id', companyId).eq('active', true).order('sort_order'),
     supabase.from('booking_charge_overrides').select('charge_id, vehicle_id, disabled, amount').eq('company_id', companyId),
-    supabase.from('booking_package_items').select('package_id, catalog_extra_id, quantity').eq('company_id', companyId),
+    supabase.from('booking_package_items').select('package_id, catalog_extra_id, quantity, included_units, extension_amount, per_person, optional').eq('company_id', companyId),
   ])
   if (settings.error || !settings.data) return null
   return {
@@ -22,8 +22,12 @@ export async function loadPricingData(supabase: SupabaseClient, companyId: strin
     currency: settings.data.booking_currency ?? 'EUR',
     seasons: seasons.data ?? [],
     rates: (rates.data ?? []).map((r) => ({ ...r, price: Number(r.price) })),
-    charges: (charges.data ?? []).map((c) => ({ ...c, amount: Number(c.amount) })),
+    charges: (charges.data ?? []).map((c) => ({
+      ...c, amount: Number(c.amount),
+      min_amount: c.min_amount == null ? null : Number(c.min_amount),
+      max_amount: c.max_amount == null ? null : Number(c.max_amount),
+    })),
     overrides: (overrides.data ?? []).map((o) => ({ ...o, amount: o.amount == null ? null : Number(o.amount) })),
-    package_items: items.data ?? [],
+    package_items: (items.data ?? []).map((i) => ({ ...i, extension_amount: i.extension_amount == null ? null : Number(i.extension_amount) })),
   } as PricingData
 }

@@ -1284,7 +1284,8 @@
       "chooseFile": "Wybierz plik",
       "photoUrl": "URL zdjęcia",
       "notes": "Notatki",
-      "active": "Aktywny"
+      "active": "Aktywny",
+      "canOverridePrices": "Może zmieniać ceny w rezerwacjach"
     },
     "errors": {
       "profileNotFound": "Nie znaleziono profilu użytkownika",
@@ -1866,7 +1867,8 @@
       "empty": "Nie skonfigurowano żadnych dodatków.",
       "copyFromSk": "Kopiuj z języka oryginalnego (SK)",
       "copyFromSkWarning": "Skopiowano ze słowackiego. Przetłumacz przed zapisaniem.",
-      "pricingLink": "Ustaw ceny na stronie Cennik →"
+      "pricingLink": "Otwórz katalog dodatków →",
+      "movedToPricing": "Dodatki, ich kategorie i ceny są teraz zarządzane na stronie Cennik."
     },
     "guestInfo": {
       "title": "Informacje dla gości",
@@ -2421,7 +2423,34 @@
     "lateHandoverReasonLabel": "Powód spóźnionego wydania",
     "lateHandoverReasonPlaceholder": "np. klient odebrał wcześniej, nie ukończono na tablecie",
     "lateHandoverReasonRequired": "Przed ukończeniem podaj powód spóźnionego wydania.",
-    "handoverDriversBlocked": "Kierowca nie spełnia wymagań. Kierownik musi go zatwierdzić w sekcji umowy, zanim wydanie zostanie zakończone."
+    "handoverDriversBlocked": "Kierowca nie spełnia wymagań. Kierownik musi go zatwierdzić w sekcji umowy, zanim wydanie zostanie zakończone.",
+    "equipment": {
+      "handoverTitle": "Wydane wyposażenie",
+      "returnTitle": "Zwrócone wyposażenie",
+      "serial": "Nr seryjny {serial}",
+      "parts": "Zawiera: {parts}",
+      "inPackage": "Część pakietu",
+      "status": {
+        "ok": "OK",
+        "damaged": "Uszkodzone",
+        "missing": "Brak"
+      },
+      "notePlaceholder": "Co się stało? (co najmniej 3 znaki)",
+      "missingQty": "Ilu brakuje",
+      "save": "Zapisz",
+      "cancel": "Anuluj",
+      "missingCount": "brak {count}",
+      "unitBlocked": "egzemplarz zablokowany do zwolnienia przez kierownika",
+      "depositNote": "Uszkodzone lub brakujące wyposażenie: w razie potrzeby rozlicz z kaucji.",
+      "remaining": "{count, plural, one {Pozostała # pozycja do oznaczenia} few {Pozostały # pozycje do oznaczenia} other {Pozostało # pozycji do oznaczenia}}",
+      "errors": {
+        "generic": "Zapis nie powiódł się. Spróbuj ponownie.",
+        "locked": "Ta lista jest zakończona. Otwórz ją ponownie, aby wprowadzić zmiany.",
+        "note_required": "Wpisz notatkę (co najmniej 3 znaki).",
+        "invalid_item": "Tej pozycji nie ma już w rezerwacji. Odśwież stronę.",
+        "incomplete": "Oznacz każde wyposażenie jako OK, uszkodzone lub brak."
+      }
+    }
   },
   "bookingsImport": {
     "backToBookings": "Powrót do rezerwacji",
@@ -2699,6 +2728,8 @@
       "total": "Razem z VAT",
       "note": "To tylko szacunek. Ostateczna cena zostanie potwierdzona przy rezerwacji.",
       "minStay": "Minimalny pobyt w tych dniach: {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}.",
+      "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej",
+      "extensionDays": "{name} × {pieces}: o {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} więcej",
       "rebookDiscount": "Powracający gość −{percent}%"
     },
     "request": {
@@ -2721,12 +2752,25 @@
         "invalid_dates": "Sprawdź terminy.",
         "minStay": "Minimalny pobyt w tych dniach to {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}.",
         "terms_required": "Zaakceptuj regulamin, aby wysłać prośbę.",
-        "terms_outdated": "Regulamin został właśnie zaktualizowany. Odśwież stronę i zaakceptuj nową wersję."
+        "terms_outdated": "Regulamin został właśnie zaktualizowany. Odśwież stronę i zaakceptuj nową wersję.",
+        "adults": "Podaj liczbę dorosłych (co najmniej 1).",
+        "seats": "Ten pojazd ma {n, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} siedzące. Sprawdź liczbę podróżnych.",
+        "too_many_guests": "Za dużo podróżnych dla tego pojazdu. Sprawdź liczbę dorosłych i dzieci.",
+        "equipment_unavailable": "Niestety niektóre z wybranych opcji są niedostępne w wybranych datach."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
         "required": "Zaakceptuj regulamin, aby wysłać prośbę."
-      }
+      },
+      "guestsTitle": "Podróżni",
+      "adults": "Dorośli",
+      "children": "Dzieci",
+      "seatsNote": "Ten pojazd ma {n, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} siedzące.",
+      "perGuest": "na osobę",
+      "otherExtras": "Inne dodatki",
+      "packageChoices": "Wybierz, co bierzesz z pakietem:",
+      "extendNote": "W cenie na {included, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}; Twoja podróż ma o {extra, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej",
+      "unavailable": "Niestety niedostępne w wybranych datach"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu."
   },
@@ -2800,19 +2844,23 @@
       "calcLabel": "Naliczanie",
       "calc": {
         "perBooking": "Za rezerwację",
-        "percent": "% ceny wynajmu"
+        "percent": "% ceny wynajmu",
+        "free": "Bezpłatnie"
       },
       "maxQty": "Maksymalna liczba",
       "active": "Aktywne",
       "includedExtras": "Zawarte dodatki (liczba)",
-      "noCatalog": "Brak dodatków. Dodaj je w Ustawieniach firmy → Dodatki.",
+      "noCatalog": "Brak dodatków. Dodaj je w katalogu dodatków powyżej.",
       "perVehicle": "Dla poszczególnych pojazdów",
       "standardAmount": "Cena standardowa",
       "errors": {
         "nameRequired": "Podaj nazwę w języku {lang}.",
         "amount": "Podaj cenę 0 lub wyższą.",
         "percent": "Procent nie może przekraczać 100.",
-        "maxQty": "Maksymalna liczba musi wynosić co najmniej 1."
+        "maxQty": "Maksymalna liczba musi wynosić co najmniej 1.",
+        "vat": "Stawka VAT musi wynosić od 0 do 100.",
+        "minMax": "Minimum i maksimum muszą wynosić 0 lub więcej, a minimum nie może być wyższe od maksimum.",
+        "partOptions": "Wliczone noce/dni muszą być liczbą całkowitą od 1, a cena potem 0 lub więcej."
       },
       "fees": {
         "title": "Opłaty",
@@ -2822,8 +2870,8 @@
       },
       "extras": {
         "title": "Dodatki",
-        "helper": "Twoje dodatki z Ustawień firmy. Zaznacz te, które goście mogą zarezerwować online, i ustal ich cenę.",
-        "catalogLink": "Edytuj listę dodatków w ustawieniach firmy →"
+        "helper": "Twoje dodatki z katalogu powyżej. Zaznacz te, które goście mogą rezerwować online, i ustaw cenę.",
+        "catalogLink": "Edytuj katalog ↑"
       },
       "packages": {
         "title": "Pakiety",
@@ -2836,9 +2884,102 @@
         "placeholder": "np. vip",
         "help": "Opcjonalnie. Szablony umów mogą wtedy użyć tej pozycji, np. '{{box:extra.vip}}'. Małe litery, cyfry i _.",
         "invalid": "Kod umowy: zacznij od litery i używaj tylko małych liter, cyfr i _ (maks. 30)."
+      },
+      "more": {
+        "title": "Więcej opcji: na osobę, VAT, min./maks.",
+        "perPerson": "Na osobę (× dorośli + dzieci)",
+        "vatRate": "Stawka VAT % (puste = domyślna)",
+        "minAmount": "Minimum za rezerwację ({currency})",
+        "maxAmount": "Maksimum za rezerwację ({currency})"
+      },
+      "part": {
+        "included": "Wliczone noce/dni (puste = cały najem)",
+        "wholeRental": "cały najem",
+        "extension": "Cena potem ({currency}) · {unit}",
+        "perPerson": "Na osobę",
+        "optional": "Gość może zrezygnować"
       }
     },
-    "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow."
+    "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow.",
+    "catalog": {
+      "title": "Katalog dodatków",
+      "helper": "Wszystko, co wypożyczasz lub oferujesz do rezerwacji: wyposażenie, usługi i ulepszenia. Ceny ustawisz poniżej w sekcji Dodatki.",
+      "categories": "Kategorie",
+      "categoryName": "Nazwa nowej kategorii",
+      "addCategory": "Dodaj kategorię",
+      "confirmDeleteCategory": "Usunąć tę kategorię? Dodatki zostaną, bez kategorii.",
+      "empty": "Brak dodatków.",
+      "addExtra": "Dodaj dodatek",
+      "newExtra": "Nowy dodatek",
+      "inactive": "nieaktywny",
+      "name": "Nazwa",
+      "nameRequired": "Wpisz nazwę w języku {lang}.",
+      "category": "Kategoria",
+      "noCategory": "Bez kategorii",
+      "type": "Typ",
+      "types": {
+        "counted": "Liczone (np. krzesła)",
+        "tracked": "Śledzone urządzenie (np. Starlink)",
+        "consumable": "Eksploatacyjny (np. gaz)",
+        "service": "Usługa (np. sprzątanie)",
+        "upgrade": "Ulepszenie (np. priorytetowe wydanie)"
+      },
+      "selectableBy": "Kto może wybrać",
+      "selectable": {
+        "both": "Goście i personel",
+        "guest": "Tylko goście",
+        "staff": "Tylko personel"
+      },
+      "description": "Opis",
+      "components": "Elementy (jeden w wierszu)",
+      "componentsPlaceholder": "Antena\nRouter\nKabel",
+      "componentsHelp": "Opcjonalne. Sprawdzane pojedynczo przy wydaniu i zwrocie.",
+      "required": "Obowiązkowy",
+      "defaultSelected": "Domyślnie zaznaczony",
+      "onChecklist": "Na listach kontrolnych",
+      "active": "Aktywny",
+      "otherLanguages": "Inne języki (opcjonalnie, puste = język domyślny)",
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "delete": "Usuń",
+      "confirmDelete": "Usunąć ten dodatek? Ustawienia ceny zostaną, ale nie będzie już oferowany.",
+      "pricesBelow": "Ceny, pakiety i rezerwacje online ustawisz w sekcjach poniżej."
+    },
+    "stock": {
+      "title": "Stan i dostępność",
+      "helpTracked": "Każdy egzemplarz jest rezerwowany osobno i nie może być w dwóch rezerwacjach naraz. Brak egzemplarzy = bez limitu.",
+      "helpCounted": "Ile sztuk masz. Puste = bez limitu.",
+      "noUnits": "Brak egzemplarzy: bez limitu.",
+      "addCount": "Ile",
+      "addUnits": "Dodaj egzemplarze",
+      "unitsAdded": "{count, plural, one {Dodano # egzemplarz.} few {Dodano # egzemplarze.} other {Dodano # egzemplarzy.}}",
+      "block": "Zablokuj",
+      "blockReason": "Powód (uszkodzony, brak, serwis…)",
+      "blockSave": "Zablokuj egzemplarz",
+      "blocked": "Egzemplarz zablokowany.",
+      "unblock": "Odblokuj",
+      "unblocked": "Egzemplarz znów dostępny.",
+      "blockedWith": "Zablokowany: {reason}",
+      "deleteUnit": "Usuń",
+      "unitDeleted": "Egzemplarz usunięty.",
+      "stock": "Stan",
+      "unlimited": "Bez limitu",
+      "turnaround": "Przygotowanie po zwrocie (godziny)",
+      "reserved": "Zarezerwowane dla pakietów",
+      "standaloneWindow": "Do rezerwacji osobno (dni przed odbiorem)",
+      "packageWindow": "Do rezerwacji w pakietach (dni przed odbiorem)",
+      "noLimit": "Bez limitu",
+      "save": "Zapisz ustawienia stanu",
+      "saved": "Zapisano.",
+      "errors": {
+        "save": "Zapis nie powiódł się. Spróbuj ponownie.",
+        "values": "Wpisz liczby całkowite od 0 (przygotowanie maks. 720 godzin).",
+        "count": "Dodaj od 1 do 50 egzemplarzy.",
+        "blockReason": "Wpisz powód (co najmniej 3 znaki).",
+        "inUse": "Ten egzemplarz ma rezerwacje. Zablokuj go zamiast tego."
+      },
+      "serial": "Numer seryjny"
+    }
   },
   "bookingRequestEmail": {
     "subject": "Twoja prośba o rezerwację – {company}",
@@ -2924,6 +3065,10 @@
       "accepted": "Wersja {version} ({language}) zaakceptowana {at}",
       "emailed": "PDF wysłany do gościa"
     },
+    "guests": "Podróżni",
+    "guestsValue": "Dorośli: {adults}, dzieci: {children}",
+    "packageSkipped": "Pominięte w pakiecie",
+    "extensions": "Przedłużone pozycje",
     "rebook": {
       "label": "Powracający gość",
       "value": "−{percent}% od wynajmu (wcześniejsza rezerwacja {number})"
@@ -3550,14 +3695,17 @@
     "steps": {
       "check": "Sprawdź dane umowy",
       "id": "Sprawdź dokument najemcy",
-      "staff": "Podpis pracownika"
+      "staff": "Podpis pracownika",
+      "print": "Wydrukuj umowę",
+      "upload": "Prześlij podpisane strony"
     },
     "check": {
       "help": "Przed przekazaniem tabletu najemcy sprawdź ceny i odpowiedz na pytania. Zmiany dotyczą tylko tej umowy.",
       "questions": "Pytania",
       "prices": "Ceny",
       "showAll": "Pokaż wszystkie pola",
-      "hideAll": "Ukryj pozostałe pola"
+      "hideAll": "Ukryj pozostałe pola",
+      "paperHelp": "Sprawdź ceny i odpowiedz na pytania. Zostaną wydrukowane dokładnie tak, jak widać, i zapisane z tą umową."
     },
     "id": {
       "help": "Porównaj najemcę z jego dokumentem. Zapisywany jest tylko rodzaj dokumentu i 4 ostatnie znaki numeru.",
@@ -3580,7 +3728,8 @@
     "done": {
       "title": "Umowa podpisana",
       "emailed": "Podpisana umowa została wysłana na {email}.",
-      "notEmailed": "Podpisano. E-mail nie został wysłany – otwórz podpisany PDF na karcie umowy i przekaż go najemcy."
+      "notEmailed": "Podpisano. E-mail nie został wysłany – otwórz podpisany PDF na karcie umowy i przekaż go najemcy.",
+      "paperNotEmailed": "Podpisano na papierze. Nie wysłano e-maila – najemca zachowuje swój podpisany egzemplarz."
     },
     "errors": {
       "generic": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -3593,7 +3742,13 @@
       "id": "Wybierz dokument i wpisz 4 ostatnie znaki jego numeru.",
       "consent": "Najemca musi najpierw zaznaczyć zgodę.",
       "name": "Wpisz imię i nazwisko.",
-      "signature": "Brak podpisu."
+      "signature": "Brak podpisu.",
+      "paper_changed": "Umowa zmieniła się po wydrukowaniu. Wydrukuj ją ponownie i daj do podpisu nowy egzemplarz.",
+      "not_printed": "Najpierw wydrukuj umowę.",
+      "file_missing": "Brakuje przesłanej strony. Prześlij strony ponownie.",
+      "files": "Dodaj zdjęcie każdej podpisanej strony.",
+      "file_type": "Nie można użyć pliku {name}. Prześlij zdjęcia (JPEG, PNG) lub PDF do 10 MB.",
+      "upload_failed": "Nie udało się przesłać stron. Sprawdź połączenie i spróbuj ponownie."
     },
     "card": {
       "title": "Umowa najmu",
@@ -3603,10 +3758,34 @@
       "sign": "Podpisz na tablecie",
       "continue": "Kontynuuj podpisywanie",
       "openPdf": "Otwórz podpisany PDF",
-      "paper": "Ta umowa jest podpisywana na papierze (Ustawienia → Warunki). Wydrukuj ją i podpisz z najemcą.",
+      "paper": "Ta umowa jest podpisywana na papierze (Ustawienia → Warunki). Wydrukuj ją, podpisz z najemcą i prześlij zdjęcia podpisanych stron.",
       "noTemplate": "Dla tego rodzaju najemcy nie ma jeszcze wzoru umowy. Menedżer może go dodać w Ustawienia → Warunki.",
       "language": "Język umowy",
-      "languageAuto": "Automatycznie"
+      "languageAuto": "Automatycznie",
+      "signedPaper": "Podpisano na papierze {at}",
+      "signedPage": "Podpisana strona {n}",
+      "sendAgain": "Wyślij najemcy e-mailem",
+      "emailed": "Wysłano na {email}.",
+      "noEmail": "Rezerwacja nie ma e-maila najemcy.",
+      "emailFailed": "Nie udało się wysłać e-maila.",
+      "void": "Unieważnij umowę",
+      "voidHelp": "Unieważniona umowa pozostaje w rejestrze i możesz podpisać nową. Podaj powód.",
+      "voidReason": "Powód (np. błędne daty)",
+      "voidConfirm": "Unieważnij",
+      "print": "Wydrukuj umowę",
+      "printFallback": "Wydrukuj do podpisu na papierze",
+      "upload": "Prześlij podpisane strony"
+    },
+    "paper": {
+      "printHelp": "Otwórz PDF i wydrukuj go. To ta sama umowa co na tablecie, z pustymi miejscami na podpis. Najemca i Ty podpisujecie każdy egzemplarz odręcznie.",
+      "openPrint": "Otwórz PDF do druku",
+      "print": "Wydrukuj umowę",
+      "uploadHelp": "Sfotografuj lub zeskanuj każdą podpisaną stronę i prześlij je. Zostaną zapisane poufnie z tą umową.",
+      "renterName": "Imię i nazwisko najemcy (jak w podpisie)",
+      "pages": "Podpisane strony",
+      "pagesHelp": "Zdjęcia lub PDF, maksymalnie {max} plików.",
+      "chosen": "{count, plural, one {Wybrano # plik} few {Wybrano # pliki} other {Wybrano # plików}}",
+      "finish": "Zapisz jako podpisaną"
     }
   },
   "driverEligibility": {
@@ -3659,6 +3838,89 @@
       "range": "Wiek 16–120 i lata z prawem jazdy 0–80, liczby całkowite.",
       "minMax": "Minimalny wiek nie może być wyższy od maksymalnego.",
       "save": "Zapis nie powiódł się. Spróbuj ponownie."
+    }
+  },
+  "bookingExtras": {
+    "title": "Dodatki i pakiet",
+    "loading": "Wczytywanie…",
+    "helper": "Co gość zarezerwował, z cenami zapisanymi w chwili rezerwacji. Późniejsze zmiany cennika nie zmieniają tych pozycji.",
+    "total": "Dodatki razem: {amount}",
+    "empty": "Ta rezerwacja nie ma jeszcze zapisanych dodatków, pakietu ani opłat.",
+    "unnamed": "(bez nazwy)",
+    "cancel": "Anuluj",
+    "includedInPackage": "({count} w pakiecie)",
+    "extraUnits": "(+{count} poza pakietem)",
+    "edit": "Zmień podróżnych, pakiet lub dodatki",
+    "adults": "Dorośli",
+    "children": "Dzieci",
+    "seats": "Miejsc w pojeździe: {count}",
+    "noOptions": "W cenniku nie ma dodatków ani pakietów. Dodaj je w sekcji Cennik.",
+    "package": "Pakiet",
+    "noPackage": "Bez pakietu",
+    "skipLegend": "Pomiń w pakiecie",
+    "extras": "Dodatki (ilość)",
+    "save": "Przelicz i zapisz",
+    "saved": "Zapisano. Nowe ceny dostały tylko zmienione pozycje.",
+    "kind": {
+      "package": "Pakiet",
+      "extension": "Przedłużenie pakietu",
+      "extra": "Dodatek",
+      "fee": "Opłata"
+    },
+    "override": {
+      "open": "Zmień cenę",
+      "remove": "Usuń zmianę ceny",
+      "amount": "Nowa cena",
+      "reason": "Powód (wymagany)",
+      "save": "Zapisz cenę",
+      "saved": "Cena zmieniona.",
+      "removed": "Zmiana ceny usunięta.",
+      "reasonShown": "Cena zmieniona: {reason}"
+    },
+    "history": {
+      "title": "Historia ({count})",
+      "add": "Dodano: {name}",
+      "change": "Zmieniono: {name}",
+      "remove": "Usunięto: {name}",
+      "override": "Cena zmieniona: {name}",
+      "override_removed": "Zmiana ceny usunięta: {name}"
+    },
+    "errors": {
+      "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+      "not_found": "Nie znaleziono rezerwacji.",
+      "no_vehicle": "Najpierw ustaw pojazd i daty rezerwacji.",
+      "invalid_dates": "Dla dat rezerwacji nie można obliczyć ceny.",
+      "no_prices": "Nie znaleziono cennika.",
+      "too_many_guests": "Więcej podróżnych niż miejsc w pojeździe.",
+      "invalid_input": "Sprawdź wartości.",
+      "save_failed": "Zapis nie powiódł się. Spróbuj ponownie.",
+      "not_allowed": "Nie masz uprawnień do zmiany cen.",
+      "reason_required": "Podaj powód (co najmniej 5 znaków).",
+      "equipment_unavailable": "Część wyposażenia nie jest wolna w te daty.",
+      "invalid_unit": "Tego egzemplarza nie można użyć.",
+      "unit_taken": "Ten egzemplarz jest już zarezerwowany na te daty."
+    },
+    "equipment": {
+      "title": "Wyposażenie",
+      "source": {
+        "package": "Pakiet",
+        "standalone": "Osobno"
+      },
+      "swapped": "Egzemplarz zmieniony.",
+      "overridden": "Zapisano z wyjątkiem: {reason}",
+      "overrideReason": "Powód wyjątku",
+      "saveAnyway": "Zapisz mimo to",
+      "reason": {
+        "no_stock": "brak wolnych na te daty",
+        "reserved_for_packages": "zarezerwowane dla pakietów",
+        "window": "poza okresem rezerwacji"
+      },
+      "handedOver": "Wydane",
+      "returned": {
+        "ok": "Zwrócone OK",
+        "damaged": "Zwrócone uszkodzone",
+        "missing": "Brak przy zwrocie"
+      }
     }
   },
   "widgetEmbed": {

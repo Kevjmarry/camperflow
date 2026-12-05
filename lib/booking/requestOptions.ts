@@ -9,6 +9,27 @@ export interface RequestOptionExtra {
   name_i18n: I18n | null
   max_quantity: number
   disabled_for: string[]
+  // Migration 112 (absent before it is applied):
+  description_i18n?: I18n | null
+  category_id?: string | null
+  item_type?: string
+  required?: boolean
+  default_selected?: boolean
+  per_person?: boolean
+}
+
+export interface RequestOptionCategory {
+  id: string
+  name_i18n: I18n | null
+}
+
+export interface RequestOptionPackageItem {
+  catalog_extra_id: string
+  quantity: number
+  included_units?: number | null
+  extension_amount?: number | null
+  per_person?: boolean
+  optional?: boolean
 }
 
 export interface RequestOptionPackage {
@@ -16,7 +37,7 @@ export interface RequestOptionPackage {
   name_i18n: I18n | null
   description_i18n: I18n | null
   disabled_for: string[]
-  items: { catalog_extra_id: string; quantity: number }[]
+  items: RequestOptionPackageItem[]
 }
 
 export interface RequestHeldDates {
@@ -38,6 +59,9 @@ export interface RequestOptions {
   extras: RequestOptionExtra[]
   packages: RequestOptionPackage[]
   held: RequestHeldDates[]
+  /** Migration 112: the company's extra categories, and seats per vehicle id (where known). */
+  categories?: RequestOptionCategory[]
+  seats?: Record<string, number>
   /** Added by the widget page; null/absent = no terms published, no checkbox. */
   terms?: RequestTerms | null
   /** Added by the widget page: a valid returning-guest offer (migration 125), sent with the request. */

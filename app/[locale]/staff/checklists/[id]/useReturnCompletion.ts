@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 import type { ChecklistInstanceType, ChecklistItemType, SyncError } from './types';
+import type { EquipmentState } from './EquipmentChecklistSection';
 import { parseSyncError, isLockError, getReturnAuditDisplayLabel } from './helpers';
 
 interface UseReturnCompletionProps {
@@ -20,6 +21,8 @@ interface UseReturnCompletionProps {
   navigateAfterCompletion: () => void;
   returnExtrasIds: string[];
   extrasChecked: Record<string, boolean>;
+  /** Extras phase 5: the booking's equipment list (when it has saved extras); every item must be marked. */
+  equipment?: EquipmentState;
   /** Serialized single-key write to bookings.staff_metadata — used to flush extras_returned before completion. */
   patchStaffMeta: (key: string, value: unknown) => Promise<{ error: PostgrestError | null }>;
   t: (key: string, ...args: any[]) => string;
@@ -39,6 +42,7 @@ export function useReturnCompletion({
   navigateAfterCompletion,
   returnExtrasIds,
   extrasChecked,
+  equipment,
   patchStaffMeta,
   t,
 }: UseReturnCompletionProps) {
@@ -122,8 +126,14 @@ export function useReturnCompletion({
       return;
     }
 
-    // 2. All handed-over extras must be marked as returned (blocking)
-    if (returnExtrasIds.some((id) => !extrasChecked[id])) {
+    // 2. Equipment (extras phase 5): every item marked ok / damaged / missing (blocking).
+    if (equipment?.mode === 'loading') return;
+    if (equipment?.mode === 'new' && equipment.incomplete > 0) {
+      setReturnBlockedError(t('equipment.errors.incomplete'));
+      return;
+    }
+    // 2b. Old list: all handed-over extras must be marked as returned (blocking)
+    if (equipment?.mode !== 'new' && returnExtrasIds.some((id) => !extrasChecked[id])) {
       setReturnBlockedError(t('returnErrorExtrasIncomplete'));
       return;
     }
