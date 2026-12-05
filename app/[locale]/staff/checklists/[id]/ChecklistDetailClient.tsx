@@ -123,6 +123,8 @@ export default function ChecklistDetailClient({
   // ── Core state ───────────────────────────────────────────────────────────────
   const [localItems, setLocalItems] = useState(initialItems);
   const [localInstance, setLocalInstance] = useState(instance);
+  // Driver eligibility (113): a failed driver without a manager's override blocks the handover.
+  const [driversBlocked, setDriversBlocked] = useState(false);
   const [openNotesById, setOpenNotesById] = useState<Record<string, boolean>>({});
   const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
   const [isOffline, setIsOffline] = useState(false);
@@ -673,6 +675,11 @@ export default function ChecklistDetailClient({
     if (missingExpressReason) {
       setTimeout(() => setHandoverValidating(false), 400);
       setHandoverBlockedError(t('expressHandoverReasonRequired'));
+      return;
+    }
+    if (driversBlocked) {
+      setTimeout(() => setHandoverValidating(false), 400);
+      setHandoverBlockedError(t('handoverDriversBlocked'));
       return;
     }
 
@@ -2023,7 +2030,7 @@ export default function ChecklistDetailClient({
               onToggleField={handleOfficeFieldToggle}
               highlight={validationHighlights.missingOffice || validationHighlights.missingHandover}
             />
-            {instance.booking_id && <ContractCard bookingId={instance.booking_id} />}
+            {instance.booking_id && <ContractCard bookingId={instance.booking_id} onDriversBlocked={setDriversBlocked} />}
           </PhaseCard>
 
           {/* Handover complete button — handover and pickup types */}

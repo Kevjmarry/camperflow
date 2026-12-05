@@ -8,6 +8,7 @@ import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
 import BackLink from "@/components/staff/BackLink";
+import DriverRequirementsSection from "@/components/staff/DriverRequirementsSection";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -597,6 +598,9 @@ export default function CompanySettingsPage() {
                 </div>
               </div>
             </div>
+
+            {/* Driver requirements (migration 113): saves on its own */}
+            {company?.id && <DriverRequirementsSection companyId={company.id} isAdmin={isAdmin} />}
 
             {/* Reminders */}
             <div>
