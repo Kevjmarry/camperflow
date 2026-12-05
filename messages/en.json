@@ -1544,7 +1544,8 @@
       "faq": "FAQ",
       "help": "Help & How-to",
       "emergency": "Emergency & assistance",
-      "feedback": "Trip feedback"
+      "feedback": "Trip feedback",
+      "addons": "Add extras"
     }
   },
   "staffGuestContent": {
@@ -1605,7 +1606,8 @@
       "returnNotesDesc": "optional, shown in a collapsible card",
       "helpIntro": "Help intro",
       "quickFixes": "Quick fixes",
-      "howToVideos": "How-to videos"
+      "howToVideos": "How-to videos",
+      "guestAddons": "Let guests ask for extras before pickup"
     },
     "helpers": {
       "bringItems": "What guests should pack themselves, one item per line. Shown with “Included items” on the guest packing list.",
@@ -1618,7 +1620,8 @@
       "nearbyPlacesEmpty": "No nearby places configured.",
       "helpIntroHint": "Shown as intro text in the contact card.",
       "quickFixesHint": "Lines ending : = accordion title. Following lines = numbered steps.",
-      "howToVideosHint": "Lines ending : = group title. YouTube/video links below = embedded players."
+      "howToVideosHint": "Lines ending : = group title. YouTube/video links below = embedded players.",
+      "guestAddons": "Guests choose extras and packages on their trip page; a manager approves before anything changes. Needs the Online booking add-on."
     },
     "placeholders": {
       "bringItems": "Bed linen\nTowels\nCamping chairs",
@@ -3409,6 +3412,46 @@
       "inVan": "Already in the camper",
       "bring": "Bring yourself",
       "empty": "No packing list yet."
+    },
+    "addons": {
+      "back": "Back",
+      "title": "Add extras",
+      "intro": "Forgot something? Choose extras to add to your trip. We'll confirm before anything changes.",
+      "booked": "Already booked",
+      "packages": "Package",
+      "noPackage": "No package",
+      "extras": "Extras",
+      "noExtras": "No extras available.",
+      "inPackage": "Included in the package",
+      "notWith": "Can't be combined with {name}",
+      "less": "Fewer",
+      "more": "More",
+      "needs": "{a} needs {b}.",
+      "conflicts": "{a} can't be combined with {b}.",
+      "note": "Note (optional)",
+      "estimate": "Estimated extra cost: {amount}",
+      "estimateNote": "Final price confirmed by the rental company.",
+      "pickSomething": "Choose what you'd like to add.",
+      "send": "Send request",
+      "update": "Update request",
+      "cancel": "Withdraw request",
+      "sent": "Request sent – we'll get back to you.",
+      "cancelled": "Request withdrawn.",
+      "locked": "Extras can no longer be added online. Please call us.",
+      "status": {
+        "pending": "Your request is waiting for confirmation.",
+        "approved": "Your request was approved – the extras are on your booking.",
+        "declined": "Your request was declined."
+      },
+      "errors": {
+        "locked": "Extras can no longer be added online.",
+        "disabled": "This is not available.",
+        "not_available": "One of the extras is not available for your camper.",
+        "no_change": "Choose at least one thing to add.",
+        "extras_rules": "Some of the chosen extras can't be combined.",
+        "invalid_input": "Please check your choice and try again.",
+        "generic": "Something went wrong. Please try again."
+      }
     }
   },
   "contractSigning": {
@@ -3726,5 +3769,36 @@
     },
     "iframeTitle": "Without a script (iframe only)",
     "iframeHelp": "For sites that don't allow scripts. The height then stays fixed."
+  },
+  "addonRequests": {
+    "title": "Guest add-on requests",
+    "package": "Package",
+    "addPackage": "Add package: {name}",
+    "wantQty": "{name}: {qty}",
+    "estimate": "Guest's estimate: {amount}",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "declined": "Declined",
+      "cancelled": "Withdrawn"
+    },
+    "approve": "Approve",
+    "decline": "Decline",
+    "reason": "Reason (the guest sees it)",
+    "back": "Back",
+    "approved": "Approved – the extras are on the booking.",
+    "declined": "Declined.",
+    "managersOnly": "A manager decides.",
+    "errors": {
+      "not_allowed": "Only managers can decide.",
+      "not_found": "This request was already decided or withdrawn.",
+      "reason_required": "Please give a reason (at least 3 characters).",
+      "equipment_unavailable": "Some equipment isn't free for these dates",
+      "no_prices": "No price list set up.",
+      "too_many_guests": "Too many passengers for the vehicle.",
+      "invalid_dates": "The booking dates can't be priced.",
+      "no_vehicle": "The booking has no vehicle or dates.",
+      "generic": "Could not save. Please try again."
+    }
   }
 }

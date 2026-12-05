@@ -1544,7 +1544,8 @@
       "faq": "Nejčastější dotazy",
       "help": "Pomoc a návody",
       "emergency": "Nouzové situace a asistence",
-      "feedback": "Zpětná vazba k výletu"
+      "feedback": "Zpětná vazba k výletu",
+      "addons": "Přidat doplňky"
     }
   },
   "staffGuestContent": {
@@ -1605,7 +1606,8 @@
       "returnNotesDesc": "volitelné, zobrazeno ve sbírném panelu",
       "helpIntro": "Úvod k nápovědě",
       "quickFixes": "Rychlá řešení",
-      "howToVideos": "Instruktážní videa"
+      "howToVideos": "Instruktážní videa",
+      "guestAddons": "Hosté mohou před převzetím požádat o doplňky"
     },
     "helpers": {
       "bringItems": "Co si mají hosté zabalit sami, jedna položka na řádek. Zobrazí se spolu s „V ceně“ v seznamu na balení.",
@@ -1618,7 +1620,8 @@
       "nearbyPlacesEmpty": "Žádná místa v okolí nejsou nakonfigurována.",
       "helpIntroHint": "Zobrazeno jako úvodní text v kontaktním panelu.",
       "quickFixesHint": "Řádky končící : = název akordeonu. Následující řádky = číslované kroky.",
-      "howToVideosHint": "Řádky končící : = název skupiny. YouTube/video odkazy níže = vložení přehrávače."
+      "howToVideosHint": "Řádky končící : = název skupiny. YouTube/video odkazy níže = vložení přehrávače.",
+      "guestAddons": "Hosté si vyberou doplňky a balíčky na stránce cesty; manažer schválí, než se něco změní. Vyžaduje doplněk Online rezervace."
     },
     "placeholders": {
       "bringItems": "Ložní prádlo\nRučníky\nKempinkové židle",
@@ -3409,6 +3412,46 @@
       "inVan": "Už je v autě",
       "bring": "Přineste si",
       "empty": "Seznam na balení zatím není."
+    },
+    "addons": {
+      "back": "Zpět",
+      "title": "Přidat doplňky",
+      "intro": "Zapomněli jste na něco? Vyberte si doplňky ke své cestě. Před změnou vám to potvrdíme.",
+      "booked": "Již rezervováno",
+      "packages": "Balíček",
+      "noPackage": "Bez balíčku",
+      "extras": "Doplňky",
+      "noExtras": "Žádné dostupné doplňky.",
+      "inPackage": "Součást balíčku",
+      "notWith": "Nelze kombinovat s {name}",
+      "less": "Méně",
+      "more": "Více",
+      "needs": "{a} potřebuje {b}.",
+      "conflicts": "{a} nelze kombinovat s {b}.",
+      "note": "Poznámka (nepovinné)",
+      "estimate": "Odhadovaný příplatek: {amount}",
+      "estimateNote": "Konečnou cenu potvrdí půjčovna.",
+      "pickSomething": "Vyberte, co chcete přidat.",
+      "send": "Odeslat žádost",
+      "update": "Upravit žádost",
+      "cancel": "Stáhnout žádost",
+      "sent": "Žádost odeslána – ozveme se vám.",
+      "cancelled": "Žádost stažena.",
+      "locked": "Doplňky už nelze přidat online. Zavolejte nám, prosím.",
+      "status": {
+        "pending": "Vaše žádost čeká na potvrzení.",
+        "approved": "Vaše žádost byla schválena – doplňky jsou na rezervaci.",
+        "declined": "Vaše žádost byla zamítnuta."
+      },
+      "errors": {
+        "locked": "Doplňky už nelze přidat online.",
+        "disabled": "Není dostupné.",
+        "not_available": "Jeden z doplňků není pro vaše vozidlo dostupný.",
+        "no_change": "Vyberte alespoň jednu věc.",
+        "extras_rules": "Některé vybrané doplňky nelze kombinovat.",
+        "invalid_input": "Zkontrolujte výběr a zkuste to znovu.",
+        "generic": "Něco se pokazilo. Zkuste to znovu."
+      }
     }
   },
   "contractSigning": {
@@ -3726,5 +3769,36 @@
     },
     "iframeTitle": "Bez skriptu (jen iframe)",
     "iframeHelp": "Pro weby, které nepovolují skripty. Výška pak zůstane pevná."
+  },
+  "addonRequests": {
+    "title": "Žádosti hostů o doplňky",
+    "package": "Balíček",
+    "addPackage": "Přidat balíček: {name}",
+    "wantQty": "{name}: {qty}",
+    "estimate": "Odhad hosta: {amount}",
+    "status": {
+      "pending": "Čeká",
+      "approved": "Schváleno",
+      "declined": "Zamítnuto",
+      "cancelled": "Staženo"
+    },
+    "approve": "Schválit",
+    "decline": "Zamítnout",
+    "reason": "Důvod (host ho uvidí)",
+    "back": "Zpět",
+    "approved": "Schváleno – doplňky jsou na rezervaci.",
+    "declined": "Zamítnuto.",
+    "managersOnly": "Rozhoduje manažer.",
+    "errors": {
+      "not_allowed": "Rozhodovat mohou jen manažeři.",
+      "not_found": "Tato žádost už byla vyřízena nebo stažena.",
+      "reason_required": "Uveďte důvod (alespoň 3 znaky).",
+      "equipment_unavailable": "Část vybavení není v tomto termínu volná",
+      "no_prices": "Ceník není nastaven.",
+      "too_many_guests": "Příliš mnoho osob pro vozidlo.",
+      "invalid_dates": "Termín rezervace nemá cenu.",
+      "no_vehicle": "Rezervace nemá vozidlo nebo termín.",
+      "generic": "Uložení se nezdařilo. Zkuste to znovu."
+    }
   }
 }

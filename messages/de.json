@@ -1544,7 +1544,8 @@
       "faq": "FAQ",
       "help": "Hilfe & Anleitungen",
       "emergency": "Notfall & Pannenhilfe",
-      "feedback": "Reise-Feedback"
+      "feedback": "Reise-Feedback",
+      "addons": "Extras hinzufügen"
     }
   },
   "staffGuestContent": {
@@ -1605,7 +1606,8 @@
       "returnNotesDesc": "optional, in einer klappbaren Karte angezeigt",
       "helpIntro": "Hilfe-Intro",
       "quickFixes": "Schnelle Lösungen",
-      "howToVideos": "Anleitungsvideos"
+      "howToVideos": "Anleitungsvideos",
+      "guestAddons": "Gäste können vor der Abholung Extras anfragen"
     },
     "helpers": {
       "bringItems": "Was Gäste selbst einpacken sollen, ein Eintrag pro Zeile. Erscheint zusammen mit „Inklusive“ auf der Packliste der Gäste.",
@@ -1618,7 +1620,8 @@
       "nearbyPlacesEmpty": "Keine nahe gelegenen Orte konfiguriert.",
       "helpIntroHint": "Als Einführungstext in der Kontaktkarte angezeigt.",
       "quickFixesHint": "Zeilen mit : = Akkordeon-Titel. Folgende Zeilen = nummerierte Schritte.",
-      "howToVideosHint": "Zeilen mit : = Gruppentitel. YouTube-/Video-Links darunter = eingebettete Player."
+      "howToVideosHint": "Zeilen mit : = Gruppentitel. YouTube-/Video-Links darunter = eingebettete Player.",
+      "guestAddons": "Gäste wählen Extras und Pakete auf ihrer Reiseseite; ein Manager bestätigt, bevor sich etwas ändert. Erfordert das Add-on Online-Buchung."
     },
     "placeholders": {
       "bringItems": "Bettwäsche\nHandtücher\nCampingstühle",
@@ -3409,6 +3412,46 @@
       "inVan": "Schon im Wohnmobil",
       "bring": "Selbst mitbringen",
       "empty": "Noch keine Packliste."
+    },
+    "addons": {
+      "back": "Zurück",
+      "title": "Extras hinzufügen",
+      "intro": "Etwas vergessen? Wählen Sie Extras für Ihre Reise. Wir bestätigen, bevor sich etwas ändert.",
+      "booked": "Bereits gebucht",
+      "packages": "Paket",
+      "noPackage": "Kein Paket",
+      "extras": "Extras",
+      "noExtras": "Keine Extras verfügbar.",
+      "inPackage": "Im Paket enthalten",
+      "notWith": "Nicht kombinierbar mit {name}",
+      "less": "Weniger",
+      "more": "Mehr",
+      "needs": "{a} benötigt {b}.",
+      "conflicts": "{a} ist nicht mit {b} kombinierbar.",
+      "note": "Hinweis (optional)",
+      "estimate": "Geschätzte Mehrkosten: {amount}",
+      "estimateNote": "Der endgültige Preis wird vom Vermieter bestätigt.",
+      "pickSomething": "Wählen Sie, was Sie hinzufügen möchten.",
+      "send": "Anfrage senden",
+      "update": "Anfrage ändern",
+      "cancel": "Anfrage zurückziehen",
+      "sent": "Anfrage gesendet – wir melden uns.",
+      "cancelled": "Anfrage zurückgezogen.",
+      "locked": "Extras können nicht mehr online hinzugefügt werden. Bitte rufen Sie uns an.",
+      "status": {
+        "pending": "Ihre Anfrage wartet auf Bestätigung.",
+        "approved": "Ihre Anfrage wurde bestätigt – die Extras sind gebucht.",
+        "declined": "Ihre Anfrage wurde abgelehnt."
+      },
+      "errors": {
+        "locked": "Extras können nicht mehr online hinzugefügt werden.",
+        "disabled": "Nicht verfügbar.",
+        "not_available": "Eines der Extras ist für Ihr Fahrzeug nicht verfügbar.",
+        "no_change": "Wählen Sie mindestens eine Sache aus.",
+        "extras_rules": "Einige der gewählten Extras sind nicht kombinierbar.",
+        "invalid_input": "Bitte prüfen Sie Ihre Auswahl.",
+        "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+      }
     }
   },
   "contractSigning": {
@@ -3726,5 +3769,36 @@
     },
     "iframeTitle": "Ohne Skript (nur iframe)",
     "iframeHelp": "Für Websites, die keine Skripte erlauben. Die Höhe bleibt dann fest."
+  },
+  "addonRequests": {
+    "title": "Extra-Anfragen von Gästen",
+    "package": "Paket",
+    "addPackage": "Paket hinzufügen: {name}",
+    "wantQty": "{name}: {qty}",
+    "estimate": "Schätzung des Gastes: {amount}",
+    "status": {
+      "pending": "Wartet",
+      "approved": "Bestätigt",
+      "declined": "Abgelehnt",
+      "cancelled": "Zurückgezogen"
+    },
+    "approve": "Bestätigen",
+    "decline": "Ablehnen",
+    "reason": "Grund (der Gast sieht ihn)",
+    "back": "Zurück",
+    "approved": "Bestätigt – die Extras sind auf der Buchung.",
+    "declined": "Abgelehnt.",
+    "managersOnly": "Ein Manager entscheidet.",
+    "errors": {
+      "not_allowed": "Nur Manager können entscheiden.",
+      "not_found": "Diese Anfrage wurde bereits entschieden oder zurückgezogen.",
+      "reason_required": "Bitte geben Sie einen Grund an (mindestens 3 Zeichen).",
+      "equipment_unavailable": "Einige Ausrüstung ist für diese Termine nicht frei",
+      "no_prices": "Keine Preisliste eingerichtet.",
+      "too_many_guests": "Zu viele Personen für das Fahrzeug.",
+      "invalid_dates": "Für die Buchungsdaten gibt es keinen Preis.",
+      "no_vehicle": "Die Buchung hat kein Fahrzeug oder keine Daten.",
+      "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    }
   }
 }

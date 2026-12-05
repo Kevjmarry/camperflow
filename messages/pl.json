@@ -1544,7 +1544,8 @@
       "faq": "FAQ",
       "help": "Pomoc i poradniki",
       "emergency": "Awarie i pomoc",
-      "feedback": "Opinia o podróży"
+      "feedback": "Opinia o podróży",
+      "addons": "Dodaj dodatki"
     }
   },
   "staffGuestContent": {
@@ -1605,7 +1606,8 @@
       "returnNotesDesc": "opcjonalne, wyświetlane w składanej karcie",
       "helpIntro": "Wprowadzenie do pomocy",
       "quickFixes": "Szybkie rozwiązania",
-      "howToVideos": "Filmy instruktażowe"
+      "howToVideos": "Filmy instruktażowe",
+      "guestAddons": "Goście mogą prosić o dodatki przed odbiorem"
     },
     "helpers": {
       "bringItems": "Co goście mają spakować sami, jedna pozycja w wierszu. Pokazywane razem z „W cenie” na liście do spakowania.",
@@ -1618,7 +1620,8 @@
       "nearbyPlacesEmpty": "Nie skonfigurowano żadnych pobliskich miejsc.",
       "helpIntroHint": "Wyświetlane jako tekst wprowadzający w karcie kontaktowej.",
       "quickFixesHint": "Linie kończące się : = tytuł akordeonu. Następne linie = kroki numerowane.",
-      "howToVideosHint": "Linie kończące się : = tytuł grupy. Linki YouTube/wideo poniżej = wbudowane odtwarzacze."
+      "howToVideosHint": "Linie kończące się : = tytuł grupy. Linki YouTube/wideo poniżej = wbudowane odtwarzacze.",
+      "guestAddons": "Goście wybierają dodatki i pakiety na stronie podróży; menedżer zatwierdza, zanim cokolwiek się zmieni. Wymaga dodatku Rezerwacje online."
     },
     "placeholders": {
       "bringItems": "Pościel\nRęczniki\nKrzesła kempingowe",
@@ -3409,6 +3412,46 @@
       "inVan": "Już w kamperze",
       "bring": "Zabierz ze sobą",
       "empty": "Brak listy do spakowania."
+    },
+    "addons": {
+      "back": "Wstecz",
+      "title": "Dodaj dodatki",
+      "intro": "Zapomniałeś o czymś? Wybierz dodatki do swojej podróży. Potwierdzimy, zanim cokolwiek się zmieni.",
+      "booked": "Już zarezerwowane",
+      "packages": "Pakiet",
+      "noPackage": "Bez pakietu",
+      "extras": "Dodatki",
+      "noExtras": "Brak dostępnych dodatków.",
+      "inPackage": "W pakiecie",
+      "notWith": "Nie można łączyć z {name}",
+      "less": "Mniej",
+      "more": "Więcej",
+      "needs": "{a} wymaga {b}.",
+      "conflicts": "{a} nie można łączyć z {b}.",
+      "note": "Uwagi (opcjonalnie)",
+      "estimate": "Szacowany dodatkowy koszt: {amount}",
+      "estimateNote": "Ostateczną cenę potwierdzi wypożyczalnia.",
+      "pickSomething": "Wybierz, co chcesz dodać.",
+      "send": "Wyślij prośbę",
+      "update": "Zmień prośbę",
+      "cancel": "Wycofaj prośbę",
+      "sent": "Prośba wysłana – odezwiemy się.",
+      "cancelled": "Prośba wycofana.",
+      "locked": "Dodatków nie można już dodać online. Prosimy o telefon.",
+      "status": {
+        "pending": "Twoja prośba czeka na potwierdzenie.",
+        "approved": "Twoja prośba została zatwierdzona – dodatki są w rezerwacji.",
+        "declined": "Twoja prośba została odrzucona."
+      },
+      "errors": {
+        "locked": "Dodatków nie można już dodać online.",
+        "disabled": "Niedostępne.",
+        "not_available": "Jeden z dodatków jest niedostępny dla Twojego pojazdu.",
+        "no_change": "Wybierz przynajmniej jedną rzecz.",
+        "extras_rules": "Niektórych wybranych dodatków nie można łączyć.",
+        "invalid_input": "Sprawdź wybór i spróbuj ponownie.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      }
     }
   },
   "contractSigning": {
@@ -3726,5 +3769,36 @@
     },
     "iframeTitle": "Bez skryptu (tylko iframe)",
     "iframeHelp": "Dla stron, które nie pozwalają na skrypty. Wysokość pozostaje wtedy stała."
+  },
+  "addonRequests": {
+    "title": "Prośby gości o dodatki",
+    "package": "Pakiet",
+    "addPackage": "Dodaj pakiet: {name}",
+    "wantQty": "{name}: {qty}",
+    "estimate": "Szacunek gościa: {amount}",
+    "status": {
+      "pending": "Oczekuje",
+      "approved": "Zatwierdzone",
+      "declined": "Odrzucone",
+      "cancelled": "Wycofane"
+    },
+    "approve": "Zatwierdź",
+    "decline": "Odrzuć",
+    "reason": "Powód (gość go zobaczy)",
+    "back": "Wstecz",
+    "approved": "Zatwierdzono – dodatki są w rezerwacji.",
+    "declined": "Odrzucono.",
+    "managersOnly": "Decyduje menedżer.",
+    "errors": {
+      "not_allowed": "Decydować mogą tylko menedżerowie.",
+      "not_found": "Ta prośba została już rozpatrzona lub wycofana.",
+      "reason_required": "Podaj powód (co najmniej 3 znaki).",
+      "equipment_unavailable": "Część wyposażenia nie jest wolna w tym terminie",
+      "no_prices": "Brak cennika.",
+      "too_many_guests": "Za dużo osób dla pojazdu.",
+      "invalid_dates": "Dla terminu rezerwacji nie ma ceny.",
+      "no_vehicle": "Rezerwacja nie ma pojazdu lub terminu.",
+      "generic": "Nie udało się zapisać. Spróbuj ponownie."
+    }
   }
 }

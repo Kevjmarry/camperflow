@@ -10,6 +10,7 @@ import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { loadPricingData } from "@/lib/booking/loadPricing";
 import type { PricingData } from "@/lib/booking/pricing";
 import RequestCard, { type RequestRow } from "./RequestCard";
+import AddonRequestsList from "@/components/staff/AddonRequestsList";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 
 // Booking system PR 6: the staff inbox for booking requests from the widget.
@@ -115,6 +116,9 @@ export default function RequestsPage() {
                 </button>
               ))}
             </div>
+
+            {/* Guest portal PR 3: guests' add-on requests (shown only when there are waiting ones). */}
+            {company?.id && <AddonRequestsList companyId={company.id} canDecide={isAdmin} />}
 
             {flash && <p role="status" data-testid="requests-flash" style={{ margin: 0, color: "rgb(var(--success))" }}>{flash}</p>}
             {error && <p role="alert" style={{ margin: 0, color: "rgb(var(--danger))" }}>{error}</p>}

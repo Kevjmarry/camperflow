@@ -160,6 +160,7 @@ export default function GuestContentPage() {
 
   const [sharedData, setSharedData] = useState<SharedFields>(EMPTY_SHARED);
   const [park4night, setPark4night] = useState(false);
+  const [guestAddons, setGuestAddons] = useState(false); // guest portal PR 3
   // In-memory editing state, one slot per language
   const [i18nByLang, setI18nByLang] = useState<Record<Lang, I18nFields>>(makeEmptyI18nRecord());
   // Raw JSONB as last saved — used to merge only the active lang on each save
@@ -276,7 +277,7 @@ export default function GuestContentPage() {
       const [{ data: settings }, { data: companyRow }] = await Promise.all([
         supabase
           .from("company_settings")
-          .select("name, contact_phone, contact_whatsapp, pickup_info, important_before_pickup, return_info, rules_and_tips, before_arrival_info, before_return_info, included_items, faq_items, return_nearby_places, help_intro, help_quick_fixes, help_videos, guest_content_i18n, default_guest_language, guest_languages_order, guest_park4night_enabled")
+          .select("name, contact_phone, contact_whatsapp, pickup_info, important_before_pickup, return_info, rules_and_tips, before_arrival_info, before_return_info, included_items, faq_items, return_nearby_places, help_intro, help_quick_fixes, help_videos, guest_content_i18n, default_guest_language, guest_languages_order, guest_park4night_enabled, guest_addons_enabled")
           .eq("id", companyId)
           .maybeSingle(),
         supabase
@@ -355,6 +356,7 @@ export default function GuestContentPage() {
       setI18nByLang(byLang);
 
       setPark4night((settings as { guest_park4night_enabled?: boolean } | null)?.guest_park4night_enabled === true);
+      setGuestAddons((settings as { guest_addons_enabled?: boolean } | null)?.guest_addons_enabled === true);
       setSharedData({
         contact_phone:                       (settings as any)?.contact_phone                         ?? "",
         contact_whatsapp:                    (settings as any)?.contact_whatsapp                      ?? "",
@@ -453,6 +455,7 @@ export default function GuestContentPage() {
             guest_content_i18n:      updatedJson,
             guest_languages_order:   enabledOrdered.length > 0 ? enabledOrdered : null,
             guest_park4night_enabled: park4night,
+            guest_addons_enabled: guestAddons,
           })
           .eq("id", companyId)
           .select("id"),
@@ -879,6 +882,14 @@ export default function GuestContentPage() {
                         <span>
                           <span className="label" style={{ display: "block" }}>{t("labels.park4night")}</span>
                           <span className="helper-text">{t("helpers.park4night")}</span>
+                        </span>
+                      </label>
+                      <label style={{ display: "flex", gap: "var(--space-2)", alignItems: "flex-start" }}>
+                        <input type="checkbox" data-testid="guest-content-addons" checked={guestAddons} disabled={!isAdmin}
+                          onChange={(e) => setGuestAddons(e.target.checked)} style={{ marginTop: 4 }} />
+                        <span>
+                          <span className="label" style={{ display: "block" }}>{t("labels.guestAddons")}</span>
+                          <span className="helper-text">{t("helpers.guestAddons")}</span>
                         </span>
                       </label>
                     </div>

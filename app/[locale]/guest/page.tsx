@@ -101,6 +101,13 @@ const icons: Record<string, ReactNode> = {
       </svg>
     </div>
   ),
+  addons: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M12 5v14M5 12h14" />
+      </svg>
+    </div>
+  ),
   feedback: (
     <div style={iconWrap}>
       <svg width="24" height="24" stroke="currentColor" fill="none">
@@ -226,12 +233,15 @@ try{
 
   // Guest portal PR 1: trip timeline (token-checked, migration 110) and the packing list.
   const tp = await getTranslations({ locale, namespace: "guestPortal" });
-  const [{ data: tripRaw }, { data: contentRaw }] = await Promise.all([
+  // Guest portal PR 3 (migration 121): the "Add extras" card when the company offers it.
+  const [{ data: tripRaw }, { data: contentRaw }, { data: addonsRaw }] = await Promise.all([
     supabase.rpc("get_guest_trip_status", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
     booking.company_id
       ? supabase.from("company_settings").select("included_items, guest_content_i18n").eq("id", booking.company_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    token ? supabase.rpc("get_guest_addon_options", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
   ]);
+  const addonsEnabled = (addonsRaw as { enabled?: boolean } | null)?.enabled === true;
   const trip = tripRaw as (TripStatus & { park4night: boolean }) | null;
   const packing = packingLists(contentRaw, locale);
   const hasPacking = packing.inVan.length > 0 || packing.bring.length > 0;
@@ -240,6 +250,7 @@ try{
     { key: "bookingDetails", functional: true, href: `/${locale}/guest/bookings/${code}${guestTokenQuery(token)}` },
     { key: "pickupInfo",     functional: true, href: `/${locale}/guest/pickup?${guestQuery(code, token)}` },
     { key: "returnInfo",     functional: true, href: `/${locale}/guest/return?${guestQuery(code, token)}` },
+    ...(addonsEnabled ? [{ key: "addons", functional: true, href: `/${locale}/guest/addons?${guestQuery(code, token)}` }] : []),
     ...(hasPacking ? [{ key: "packing", functional: true, href: `/${locale}/guest/packing?${guestQuery(code, token)}` }] : []),
     { key: "faq",            functional: true, href: `/${locale}/guest/faq?${guestQuery(code, token)}` },
     { key: "help",           functional: true, href: `/${locale}/guest/help?${guestQuery(code, token)}` },
@@ -351,6 +362,7 @@ try{
               <Link
                 key={key}
                 href={href}
+                data-testid={`guest-card-${key}`}
                 className="surface gp-card"
                 style={{
                   display: "flex",

@@ -18,6 +18,7 @@ import { isHandoverStage } from "@/lib/checklists/handoverStage";
 import BookingRenterDetails from "@/components/staff/BookingRenterDetails";
 import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
+import AddonRequestsList from "@/components/staff/AddonRequestsList";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -322,6 +323,7 @@ export default function BookingDetailPage() {
   const supabase = createClient();
 
   const [canManage, setCanManage] = useState<boolean | null>(null);
+  const [extrasKey, setExtrasKey] = useState(0); // guest portal PR 3: reload the extras card after an approved add-on request
   const [booking, setBooking] = useState<Booking | null>(null);
   const [linkedCustomer, setLinkedCustomer] = useState<LinkedCustomer | null>(null);
   const [redactedBooking, setRedactedBooking] = useState<RedactedBooking | null>(null);
@@ -1339,7 +1341,8 @@ export default function BookingDetailPage() {
           {/* ── Renter & drivers / online check-in (migration 106) ───────── */}
           <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
           {/* ── Booked package, extras and fees (migration 114) ─────────── */}
-          <BookingExtrasCard bookingId={booking.id} />
+          <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
+          <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
           <ContractCard bookingId={booking.id} />
 
           {/* ── Linked Customer ─────────────────────────────────────────── */}
