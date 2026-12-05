@@ -43,6 +43,8 @@ export default function EquipmentChecklistSection({ bookingId, stage, readOnly, 
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, { status: 'damaged' | 'missing'; note: string; qty: string }>>({});
+  // Handover ticks show at once; the saved state replaces them when it comes back.
+  const [ticking, setTicking] = useState<Record<string, boolean>>({});
   const onStateRef = useRef(onState);
   useEffect(() => { onStateRef.current = onState; }, [onState]);
 
@@ -74,13 +76,16 @@ export default function EquipmentChecklistSection({ bookingId, stage, readOnly, 
     });
     setBusy(null);
     const r = res as { ok?: boolean; error?: string } | null;
+    const settle = () => setTicking((x) => { const next = { ...x }; delete next[item.key]; return next; });
     if (err || !r?.ok) {
+      settle();
       const code = r?.error ?? 'generic';
       setError(t.has(`errors.${code}`) ? t(`errors.${code}`) : t('errors.generic'));
       return;
     }
     setDraft((d) => { const next = { ...d }; delete next[item.key]; return next; });
     await load();
+    settle();
   };
 
   return (
@@ -96,8 +101,8 @@ export default function EquipmentChecklistSection({ bookingId, stage, readOnly, 
           <div key={item.key} style={box} data-testid="eq-item" data-key={item.key} data-status={c?.status ?? ''} data-extra={item.extra_id}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
               {stage === 'handover' && (
-                <input type="checkbox" data-testid="eq-tick" checked={!!c} disabled={disabled} style={{ width: 20, height: 20, marginTop: 2, flexShrink: 0 }}
-                  onChange={() => save(item, c ? null : 'ok')} />
+                <input type="checkbox" data-testid="eq-tick" checked={ticking[item.key] ?? !!c} disabled={readOnly} style={{ width: 20, height: 20, marginTop: 2, flexShrink: 0 }}
+                  onChange={() => { if (busy === item.key) return; setTicking((x) => ({ ...x, [item.key]: !c })); save(item, c ? null : 'ok'); }} />
               )}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 <span style={{ fontWeight: 500 }}>

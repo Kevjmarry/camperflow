@@ -132,7 +132,7 @@ test('tracked units: no double booking, turnaround, swaps, holds follow the date
   const units = await db.from('extra_units').insert([
     { company_id: DEMO_COMPANY_ID, extra_id: extraT, label: '#1', sort_order: 0 },
     { company_id: DEMO_COMPANY_ID, extra_id: extraT, label: '#2', sort_order: 1 },
-  ]).select('id, label').order('sort_order');
+  ]).select('id, label, sort_order').order('sort_order');
   expect(units.error).toBeNull();
   unit1 = units.data!.find((u) => u.label === '#1')!.id;
   unit2 = units.data!.find((u) => u.label === '#2')!.id;
