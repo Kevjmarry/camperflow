@@ -139,7 +139,9 @@ test('a document due in 10 days queues one push; renewing it drops the push', as
   const rows = await outbox(`compliance_due_soon:${doc.id}:${expiry}`);
   expect(rows).toHaveLength(1);
   expect(rows[0].status).toBe('queued');
-  expect(rows[0].payload).toMatchObject({ type_slug: 'general-service', blocks: false, path: `/staff/vehicles/${doc.vehicleId}` });
+  // 'blocks' mirrors the system type's blocks_readiness flag (general-service blocks in the live data).
+  const { data: gs } = await db.from('compliance_types').select('blocks_readiness').eq('slug', 'general-service').eq('is_system', true).single();
+  expect(rows[0].payload).toMatchObject({ type_slug: 'general-service', blocks: gs!.blocks_readiness, path: `/staff/vehicles/${doc.vehicleId}` });
 
   const renewed = await companyToday(400);
   expect((await db.from('vehicle_compliance').update({ expiry_date: renewed }).eq('id', doc.id)).error).toBeNull();

@@ -31,7 +31,8 @@ export default function GuestReportForm({ code, token, kind }: { code: string; t
 
   const addFiles = (list: FileList | null) => {
     if (!list) return
-    setFiles((f) => [...f, ...Array.from(list)].slice(0, max))
+    const picked = Array.from(list) // copy now: the input is cleared right after, which empties the live FileList
+    setFiles((f) => [...f, ...picked].slice(0, max))
     setMsg(null)
   }
 
