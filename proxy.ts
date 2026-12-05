@@ -92,6 +92,8 @@ export async function proxy(request: NextRequest) {
   (basePath === "/staff" || basePath.startsWith("/staff/")) &&
   basePath !== "/staff/login" &&
   basePath !== "/staff/reset" &&
+  // The invite link is opened before the invitee has a session (the page signs them in).
+  basePath !== "/staff/invite/accept" &&
   basePath !== "/staff/signup";
   if (isStaffRoute) {
     if (!user || !isStaff) {
