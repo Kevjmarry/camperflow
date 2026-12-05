@@ -19,7 +19,7 @@ let db: SupabaseClient;
 let anon: SupabaseClient;
 let vehicleId: string;
 let seasonId: string;
-let original: { widget_public_enabled: boolean; widget_show_prices: boolean } | null = null;
+let original: { widget_public_enabled: boolean; widget_show_prices: boolean; booking_requests_enabled: boolean | null } | null = null;
 
 test.beforeAll(async () => {
   const staff = await demoStaffClient(); // aborts unless the user is in the demo company
@@ -30,11 +30,11 @@ test.beforeAll(async () => {
 
   const { data: settings, error: sErr } = await db
     .from('company_settings')
-    .select('widget_public_enabled, widget_show_prices, widget_vehicle_ids')
+    .select('widget_public_enabled, widget_show_prices, widget_vehicle_ids, booking_requests_enabled')
     .eq('id', DEMO_COMPANY_ID)
     .single();
   expect(sErr).toBeNull();
-  original = { widget_public_enabled: settings!.widget_public_enabled, widget_show_prices: settings!.widget_show_prices };
+  original = { widget_public_enabled: settings!.widget_public_enabled, widget_show_prices: settings!.widget_show_prices, booking_requests_enabled: settings!.booking_requests_enabled };
 
   // A vehicle the widget actually shows.
   const listed = (settings!.widget_vehicle_ids ?? []) as string[];
@@ -63,7 +63,8 @@ test.beforeAll(async () => {
 
   const on = await db
     .from('company_settings')
-    .update({ widget_public_enabled: true, widget_show_prices: true })
+    // The enquiry form (requests off): a run cancelled mid-way can leave requests switched on.
+    .update({ widget_public_enabled: true, widget_show_prices: true, booking_requests_enabled: false })
     .eq('id', DEMO_COMPANY_ID);
   expect(on.error).toBeNull();
 });
