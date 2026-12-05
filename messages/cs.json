@@ -800,6 +800,50 @@
         "pickupWas": "Vyzvednutí bylo {date}",
         "catchUp": "Doplnit",
         "openBooking": "Otevřít rezervaci"
+      },
+      "setup": {
+        "title": "Začínáme",
+        "progress": "Hotovo {done} z {total}. Potřeba jsou jen tyto kroky; vše ostatní už má rozumné výchozí nastavení.",
+        "hide": "Skrýt",
+        "go": "Nastavit",
+        "change": "Změnit",
+        "steps": {
+          "company": {
+            "title": "Údaje o firmě",
+            "help": "Název, adresa a e-mail. Zobrazují se na smlouvách a v e-mailech hostům."
+          },
+          "vehicles": {
+            "title": "Přidejte vozidla",
+            "help": "Alespoň jedno vozidlo, které pronajímáte."
+          },
+          "prices": {
+            "title": "Základní cena za vozidlo",
+            "help": "Jedna cena za noc nebo den pro každé vozidlo. Sezóny a doplňky jsou volitelné."
+          },
+          "terms": {
+            "title": "Podmínky pronájmu",
+            "help": "Nahrajte podmínky jako PDF. Nájemci je přijmou při podpisu."
+          },
+          "team": {
+            "title": "Pozvěte tým",
+            "help": "Přidejte lidi, kteří dělají předání a vrácení."
+          }
+        },
+        "optionalTitle": "Volitelná nastavení (už nastavená)",
+        "optionalHelp": "Můžete je nechat tak a kdykoli změnit.",
+        "defaults": {
+          "signing": "Smlouvy: soukromí nájemci podepisují {individual}, firmy {company}.",
+          "mode": {
+            "tablet": "na tabletu",
+            "paper": "na papíře"
+          },
+          "driverNone": "Žádná omezení věku ani řidičského průkazu.",
+          "driverSet": "Omezení věku a řidičského průkazu jsou nastavená.",
+          "widgetHidden": "Ceny jsou v rezervačním widgetu skryté.",
+          "widgetShown": "Ceny se v rezervačním widgetu zobrazují.",
+          "seasonsNone": "Žádné sezóny: vždy platí základní cena.",
+          "seasons": "{count, plural, one {# sezóna} few {# sezóny} other {# sezón}} s vlastními cenami."
+        }
       }
     },
     "checklistsPage": {
@@ -2969,7 +3013,8 @@
         "inUse": "Tento kus má rezervace. Místo toho jej zablokujte."
       },
       "serial": "Výrobní číslo"
-    }
+    },
+    "requiredHint": "Povinná je jen základní cena za vozidlo. Vše ostatní na této stránce je volitelné."
   },
   "bookingRequestEmail": {
     "subject": "Vaše žádost o rezervaci – {company}",

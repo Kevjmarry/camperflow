@@ -800,6 +800,50 @@
         "pickupWas": "Abholung war {date}",
         "catchUp": "Nachholen",
         "openBooking": "Buchung öffnen"
+      },
+      "setup": {
+        "title": "Erste Schritte",
+        "progress": "{done} von {total} erledigt. Nur diese Schritte sind nötig; alles andere hat bereits eine sinnvolle Voreinstellung.",
+        "hide": "Ausblenden",
+        "go": "Einrichten",
+        "change": "Ändern",
+        "steps": {
+          "company": {
+            "title": "Firmendaten",
+            "help": "Name, Adresse und E-Mail. Sie erscheinen auf Verträgen und Gast-E-Mails."
+          },
+          "vehicles": {
+            "title": "Fahrzeuge hinzufügen",
+            "help": "Mindestens ein Fahrzeug, das Sie vermieten."
+          },
+          "prices": {
+            "title": "Grundpreis pro Fahrzeug",
+            "help": "Ein Preis pro Nacht oder Tag für jedes Fahrzeug. Saisons und Extras sind optional."
+          },
+          "terms": {
+            "title": "Mietbedingungen",
+            "help": "Laden Sie Ihre Bedingungen als PDF hoch. Mieter akzeptieren sie beim Unterschreiben."
+          },
+          "team": {
+            "title": "Team einladen",
+            "help": "Fügen Sie die Personen hinzu, die Übergaben und Rücknahmen machen."
+          }
+        },
+        "optionalTitle": "Optionale Einstellungen (bereits gesetzt)",
+        "optionalHelp": "Sie können diese so lassen und jederzeit ändern.",
+        "defaults": {
+          "signing": "Verträge: Privatmieter unterschreiben {individual}, Firmen {company}.",
+          "mode": {
+            "tablet": "auf dem Tablet",
+            "paper": "auf Papier"
+          },
+          "driverNone": "Keine Alters- oder Führerscheingrenzen für Fahrer.",
+          "driverSet": "Alters- und Führerscheingrenzen für Fahrer sind gesetzt.",
+          "widgetHidden": "Preise sind im Buchungs-Widget ausgeblendet.",
+          "widgetShown": "Preise werden im Buchungs-Widget angezeigt.",
+          "seasonsNone": "Keine Saisons: Es gilt immer der Grundpreis.",
+          "seasons": "{count, plural, one {# Saison} other {# Saisons}} mit eigenen Preisen."
+        }
       }
     },
     "checklistsPage": {
@@ -2969,7 +3013,8 @@
         "inUse": "Diese Einheit hat Buchungen. Sperren Sie sie stattdessen."
       },
       "serial": "Seriennummer"
-    }
+    },
+    "requiredHint": "Nur der Grundpreis pro Fahrzeug ist nötig. Alles andere auf dieser Seite ist optional."
   },
   "bookingRequestEmail": {
     "subject": "Ihre Buchungsanfrage – {company}",
