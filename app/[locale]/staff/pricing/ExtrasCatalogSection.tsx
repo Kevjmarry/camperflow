@@ -6,10 +6,12 @@ import { createClient } from "@/lib/supabase/client";
 import type { ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
 import ExtraStockEditor from "@/components/staff/ExtraStockEditor";
+import ExtraPhotoEditor from "@/components/staff/ExtraPhotoEditor";
 
 // Extras system phase 1 (migration 112): the company's extras catalogue and its categories.
 // Replaces the JSON list on the Company page; prices stay in the Extras section below (ChargesSection).
 // Staff read, managers write (RLS); every query is also scoped by company_id.
+// Phase 6 (migration 119): a photo per extra, "needs" / "not with" rules, "needs approval".
 
 type I18n = Partial<Record<Locale, string>>;
 type DbError = { code?: string; message?: string } | null;
@@ -24,6 +26,7 @@ type ExtraRow = {
   id: string; category_id: string | null; name: string; name_i18n: I18n; description_i18n: I18n | null;
   item_type: ItemType; components: I18n[]; selectable_by: SelectableBy; required: boolean;
   default_selected: boolean; on_checklist: boolean; active: boolean; sort_order: number;
+  photo_path: string | null; requires: string[]; excludes: string[]; needs_approval: boolean;
 };
 
 type Props = {
@@ -51,8 +54,8 @@ const check: React.CSSProperties = { display: "flex", alignItems: "center", gap:
 
 // ── One extra ────────────────────────────────────────────────────────────────
 
-function ExtraCard({ initial, categories, props, onChanged }: {
-  initial: ExtraRow | null; categories: Category[]; props: Props; onChanged: () => void;
+function ExtraCard({ initial, categories, others, props, onChanged }: {
+  initial: ExtraRow | null; categories: Category[]; others: ExtraRow[]; props: Props; onChanged: () => void;
 }) {
   const t = useTranslations("staffPricing.catalog");
   const supabase = createClient();
@@ -60,6 +63,7 @@ function ExtraCard({ initial, categories, props, onChanged }: {
   const [d, setD] = useState<ExtraRow>(initial ?? {
     id: "", category_id: null, name: "", name_i18n: {}, description_i18n: {}, item_type: "counted", components: [],
     selectable_by: "both", required: false, default_selected: false, on_checklist: true, active: true, sort_order: 0,
+    photo_path: null, requires: [], excludes: [], needs_approval: false,
   });
   const [componentsText, setComponentsText] = useState((initial?.components ?? []).map((c) => nameOf(c, defaultLang)).filter(Boolean).join("\n"));
   const [open, setOpen] = useState(!initial);
@@ -87,6 +91,9 @@ function ExtraCard({ initial, categories, props, onChanged }: {
       default_selected: d.default_selected,
       on_checklist: d.on_checklist,
       active: d.active,
+      requires: d.requires,
+      excludes: d.excludes,
+      needs_approval: d.needs_approval,
     };
     const { error } = initial
       ? await supabase.from("extras").update(row).eq("company_id", companyId).eq("id", initial.id)
@@ -164,7 +171,36 @@ function ExtraCard({ initial, categories, props, onChanged }: {
             <label style={check}><input type="checkbox" data-testid="catalog-default" checked={d.default_selected} disabled={disabled} onChange={(e) => set({ default_selected: e.target.checked })} />{t("defaultSelected")}</label>
             <label style={check}><input type="checkbox" data-testid="catalog-checklist" checked={d.on_checklist} disabled={disabled} onChange={(e) => set({ on_checklist: e.target.checked })} />{t("onChecklist")}</label>
             <label style={check}><input type="checkbox" data-testid="catalog-active" checked={d.active} disabled={disabled} onChange={(e) => set({ active: e.target.checked })} />{t("active")}</label>
+            <label style={check}><input type="checkbox" data-testid="catalog-needs-approval" checked={d.needs_approval} disabled={disabled} onChange={(e) => set({ needs_approval: e.target.checked })} />{t("needsApproval")}</label>
           </div>
+          {others.length > 0 && (
+            <details data-testid="catalog-rules" open={d.requires.length + d.excludes.length > 0}>
+              <summary style={summary}>{t("rules.title")}{d.requires.length + d.excludes.length > 0 ? ` (${d.requires.length + d.excludes.length})` : ""}</summary>
+              <p className="helper-text" style={{ margin: "var(--space-2) 0" }}>{t("rules.help")}</p>
+              <div style={grid}>
+                {(["requires", "excludes"] as const).map((list) => (
+                  <div key={list} data-testid={`catalog-${list}`} style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
+                    <span className="label">{t(`rules.${list}`)}</span>
+                    {others.map((o) => {
+                      const other = list === "requires" ? "excludes" : "requires";
+                      return (
+                        <label key={o.id} style={check}>
+                          <input type="checkbox" data-testid={`catalog-${list}-${o.id}`} checked={d[list].includes(o.id)}
+                            disabled={disabled || d[other].includes(o.id)}
+                            onChange={(e) => set({ [list]: e.target.checked ? [...d[list], o.id] : d[list].filter((x) => x !== o.id) } as Partial<ExtraRow>)} />
+                          {nameOf(o.name_i18n, uiLang, o.name)}
+                        </label>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
+          {initial && (
+            <ExtraPhotoEditor companyId={companyId} extraId={initial.id} photoPath={d.photo_path} isAdmin={isAdmin}
+              onChanged={(path) => set({ photo_path: path })} />
+          )}
           <details>
             <summary style={summary}>{t("otherLanguages")}</summary>
             <div style={{ ...grid, marginTop: "var(--space-2)" }}>
@@ -214,7 +250,7 @@ export default function ExtrasCatalogSection(props: Props) {
     (async () => {
       const [c, x] = await Promise.all([
         supabase.from("extra_categories").select("id, name_i18n, sort_order").eq("company_id", companyId).order("sort_order").order("created_at"),
-        supabase.from("extras").select("id, category_id, name, name_i18n, description_i18n, item_type, components, selectable_by, required, default_selected, on_checklist, active, sort_order")
+        supabase.from("extras").select("id, category_id, name, name_i18n, description_i18n, item_type, components, selectable_by, required, default_selected, on_checklist, active, sort_order, photo_path, requires, excludes, needs_approval")
           .eq("company_id", companyId).order("sort_order").order("created_at"),
       ]);
       if (cancelled) return;
@@ -281,10 +317,10 @@ export default function ExtrasCatalogSection(props: Props) {
 
         {extras.length === 0 && adding === 0 && <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("empty")}</p>}
         {extras.map((x) => (
-          <ExtraCard key={`${x.id}-${version}`} initial={x} categories={categories} props={props} onChanged={reload} />
+          <ExtraCard key={`${x.id}-${version}`} initial={x} categories={categories} others={extras.filter((o) => o.id !== x.id)} props={props} onChanged={reload} />
         ))}
         {adding > 0 && (
-          <ExtraCard key={`new-${adding}`} initial={null} categories={categories} props={{ ...props }} onChanged={reload} />
+          <ExtraCard key={`new-${adding}`} initial={null} categories={categories} others={extras} props={{ ...props }} onChanged={reload} />
         )}
         {isAdmin && adding === 0 && (
           <div>

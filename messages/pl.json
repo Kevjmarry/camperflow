@@ -2746,7 +2746,8 @@
         "adults": "Podaj liczbę dorosłych (co najmniej 1).",
         "seats": "Ten pojazd ma {n, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} siedzące. Sprawdź liczbę podróżnych.",
         "too_many_guests": "Za dużo podróżnych dla tego pojazdu. Sprawdź liczbę dorosłych i dzieci.",
-        "equipment_unavailable": "Niestety niektóre z wybranych opcji są niedostępne w wybranych datach."
+        "equipment_unavailable": "Niestety niektóre z wybranych opcji są niedostępne w wybranych datach.",
+        "extras_rules": "Niektórych wybranych dodatków nie można zarezerwować razem. Sprawdź wybór."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
@@ -2760,7 +2761,12 @@
       "otherExtras": "Inne dodatki",
       "packageChoices": "Wybierz, co bierzesz z pakietem:",
       "extendNote": "W cenie na {included, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}; Twoja podróż ma o {extra, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej",
-      "unavailable": "Niestety niedostępne w wybranych datach"
+      "unavailable": "Niestety niedostępne w wybranych datach",
+      "rules": {
+        "notWith": "Nie można zarezerwować razem z {name}",
+        "needsAsk": "Wymaga {name} – zapytaj nas",
+        "onRequest": "Na życzenie – wypożyczalnia to potwierdzi"
+      }
     }
   },
   "staffPricing": {
@@ -2932,7 +2938,24 @@
       "saved": "Zapisano",
       "delete": "Usuń",
       "confirmDelete": "Usunąć ten dodatek? Ustawienia ceny zostaną, ale nie będzie już oferowany.",
-      "pricesBelow": "Ceny, pakiety i rezerwacje online ustawisz w sekcjach poniżej."
+      "pricesBelow": "Ceny, pakiety i rezerwacje online ustawisz w sekcjach poniżej.",
+      "needsApproval": "Wymaga zatwierdzenia",
+      "rules": {
+        "title": "Wymaga / nie z",
+        "help": "„Wymaga”: rezerwacja doda też te dodatki. „Nie z”: nie można ich zarezerwować razem. Zawartość pakietu liczy się jako zarezerwowana.",
+        "requires": "Wymaga",
+        "excludes": "Nie z"
+      },
+      "photo": {
+        "none": "Brak zdjęcia",
+        "add": "Dodaj zdjęcie",
+        "replace": "Zmień zdjęcie",
+        "remove": "Usuń zdjęcie",
+        "saved": "Zdjęcie zapisane",
+        "removed": "Zdjęcie usunięte",
+        "invalid": "Użyj obrazu JPEG, PNG lub WebP.",
+        "failed": "Nie udało się zapisać zdjęcia."
+      }
     },
     "stock": {
       "title": "Stan i dostępność",
@@ -3626,6 +3649,24 @@
         "damaged": "Zwrócone uszkodzone",
         "missing": "Brak przy zwrocie"
       }
+    },
+    "rules": {
+      "needs": "{extra} wymaga {other}",
+      "conflicts": "{extra} nie można zarezerwować z {other}"
+    },
+    "approvals": {
+      "title": "Wymaga zatwierdzenia",
+      "status": {
+        "pending": "Oczekuje",
+        "approved": "Zatwierdzone",
+        "declined": "Odrzucone"
+      },
+      "approve": "Zatwierdź",
+      "decline": "Odrzuć",
+      "reason": "Powód (widoczny dla personelu)",
+      "cancel": "Anuluj",
+      "error": "Nie udało się zapisać decyzji.",
+      "declinedHint": "Jeśli odrzucony dodatek był płatny, usuń go w „Zmień dodatki”."
     }
   },
   "widgetEmbed": {
