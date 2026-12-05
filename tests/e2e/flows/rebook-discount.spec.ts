@@ -144,6 +144,7 @@ test('the widget shows the offer and the request is sent with the discount', asy
   await expect(page.getByTestId('widget-rebook')).toHaveAttribute('data-percent', '15');
   await page.locator('#wf-name').fill(GUEST);
   await page.locator('#wf-email').fill(TEST_INBOX);
+  await page.getByTestId('request-adults').fill('2'); // required since migration 112
   await page.getByTestId('terms-accept').check();
   await page.waitForTimeout(3500); // the API ignores forms sent within 3 seconds (bot check)
   await page.getByTestId('request-submit').click();

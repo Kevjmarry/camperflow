@@ -58,7 +58,7 @@ export default function TripPhotosForm({ code, token, locale, companyName, open,
       {open && remaining > 0 && (
         <div data-testid="photos-form" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <input type="file" accept="image/*" multiple disabled={busy}
-            onChange={(e) => { const l = e.target.files; if (l) setFiles((f) => [...f, ...Array.from(l)].slice(0, remaining)); e.target.value = ''; setMsg(null) }}
+            onChange={(e) => { const picked = Array.from(e.target.files ?? []); if (picked.length) setFiles((f) => [...f, ...picked].slice(0, remaining)); e.target.value = ''; setMsg(null) }}
             data-testid="photos-input" />
           {files.length > 0 && (
             <span style={{ fontSize: 13 }} data-testid="photos-selected" data-count={files.length}>{t('selected', { count: files.length, max: remaining })}</span>
