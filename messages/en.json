@@ -1543,7 +1543,9 @@
       "faq": "FAQ",
       "help": "Help & How-to",
       "emergency": "Emergency & assistance",
-      "feedback": "Trip feedback"
+      "feedback": "Trip feedback",
+      "arrival": "Arrival details",
+      "insurance": "Insurance"
     }
   },
   "staffGuestContent": {
@@ -1604,7 +1606,9 @@
       "returnNotesDesc": "optional, shown in a collapsible card",
       "helpIntro": "Help intro",
       "quickFixes": "Quick fixes",
-      "howToVideos": "How-to videos"
+      "howToVideos": "How-to videos",
+      "arrivalForm": "Ask guests for their arrival details",
+      "insuranceSummary": "Insurance summary"
     },
     "helpers": {
       "bringItems": "What guests should pack themselves, one item per line. Shown with “Included items” on the guest packing list.",
@@ -1617,7 +1621,9 @@
       "nearbyPlacesEmpty": "No nearby places configured.",
       "helpIntroHint": "Shown as intro text in the contact card.",
       "quickFixesHint": "Lines ending : = accordion title. Following lines = numbered steps.",
-      "howToVideosHint": "Lines ending : = group title. YouTube/video links below = embedded players."
+      "howToVideosHint": "Lines ending : = group title. YouTube/video links below = embedded players.",
+      "arrivalForm": "Guests tell you their arrival time, how they arrive and whether they need parking. You see it on the booking.",
+      "insuranceSummary": "What the insurance covers, the excess and what to do after an accident. Shown on the guest's emergency page. Leave empty to hide."
     },
     "placeholders": {
       "bringItems": "Bed linen\nTowels\nCamping chairs",
@@ -2827,7 +2833,19 @@
         "invalid": "Contract code: start with a letter and use only lowercase letters, digits and _ (max 30)."
       }
     },
-    "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it."
+    "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it.",
+    "mileage": {
+      "title": "Mileage",
+      "helper": "Shown to guests on their trip page. Leave empty to hide.",
+      "kmPerDay": "Km included per day",
+      "extraPrice": "Price per extra km ({currency})",
+      "unlimited": "Unlimited",
+      "notShown": "Not shown",
+      "save": "Save",
+      "saved": "Saved",
+      "saveFailed": "Could not save.",
+      "invalid": "Km per day must be a whole number from 1 to 5000; the price from 0 to 1000."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Your booking request – {company}",
@@ -3241,6 +3259,63 @@
       "inVan": "Already in the camper",
       "bring": "Bring yourself",
       "empty": "No packing list yet."
+    },
+    "arrival": {
+      "back": "Back",
+      "title": "Arrival details",
+      "intro": "Tell us how and when you arrive, so we can have everything ready.",
+      "time": "Expected arrival time",
+      "transport": "How are you arriving?",
+      "transportChoose": "Choose…",
+      "transports": {
+        "car": "By car",
+        "taxi": "Taxi",
+        "train": "Train",
+        "plane": "Plane",
+        "other": "Other"
+      },
+      "flightNumber": "Flight number",
+      "trainNumber": "Train number",
+      "parking": "I need a parking space for my car",
+      "note": "Anything else we should know?",
+      "notePlaceholder": "E.g. travelling with a dog, arriving with small children…",
+      "save": "Save",
+      "saved": "Saved – thank you!",
+      "locked": "Arrival details can no longer be changed. Please call us if something has changed.",
+      "errors": {
+        "locked": "Arrival details can no longer be changed.",
+        "invalid_input": "Please check the details and try again.",
+        "disabled": "This form is not available.",
+        "generic": "Could not save. Please try again."
+      }
+    },
+    "groupLink": {
+      "title": "Share with co-drivers",
+      "text": "A separate link for your fellow travellers. They see the trip details, but not your contact details or check-in, and they can't change anything.",
+      "create": "Create link",
+      "copy": "Copy link",
+      "share": "Share",
+      "reset": "Reset link",
+      "resetConfirm": "Reset the link? The old link stops working straight away.",
+      "created": "Link created.",
+      "resetDone": "New link created – the old one no longer works.",
+      "copied": "Link copied.",
+      "copyFailed": "Could not copy – select the link and copy it yourself.",
+      "error": "Something went wrong. Please try again.",
+      "badge": "Co-driver access"
+    },
+    "mileage": {
+      "title": "Mileage",
+      "included": "Included",
+      "includedTotal": "{total} ({perDay} per day)",
+      "perDay": "{perDay} per day",
+      "unlimited": "Unlimited",
+      "extra": "Each extra km",
+      "perKm": "{price} per km",
+      "handover": "Odometer at pickup"
+    },
+    "insurance": {
+      "title": "Insurance"
     }
   },
   "contractSigning": {
@@ -3423,5 +3498,15 @@
     },
     "iframeTitle": "Without a script (iframe only)",
     "iframeHelp": "For sites that don't allow scripts. The height then stays fixed."
+  },
+  "bookingArrival": {
+    "title": "Arrival details (from the guest)",
+    "time": "Arrival time",
+    "transport": "Arriving by",
+    "parking": "Needs parking",
+    "note": "Note",
+    "yes": "Yes",
+    "no": "No",
+    "updated": "Updated {when}"
   }
 }

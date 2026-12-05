@@ -1543,7 +1543,9 @@
       "faq": "FAQ",
       "help": "Pomoc i poradniki",
       "emergency": "Awarie i pomoc",
-      "feedback": "Opinia o podróży"
+      "feedback": "Opinia o podróży",
+      "arrival": "Szczegóły przyjazdu",
+      "insurance": "Ubezpieczenie"
     }
   },
   "staffGuestContent": {
@@ -1604,7 +1606,9 @@
       "returnNotesDesc": "opcjonalne, wyświetlane w składanej karcie",
       "helpIntro": "Wprowadzenie do pomocy",
       "quickFixes": "Szybkie rozwiązania",
-      "howToVideos": "Filmy instruktażowe"
+      "howToVideos": "Filmy instruktażowe",
+      "arrivalForm": "Pytaj gości o szczegóły przyjazdu",
+      "insuranceSummary": "Podsumowanie ubezpieczenia"
     },
     "helpers": {
       "bringItems": "Co goście mają spakować sami, jedna pozycja w wierszu. Pokazywane razem z „W cenie” na liście do spakowania.",
@@ -1617,7 +1621,9 @@
       "nearbyPlacesEmpty": "Nie skonfigurowano żadnych pobliskich miejsc.",
       "helpIntroHint": "Wyświetlane jako tekst wprowadzający w karcie kontaktowej.",
       "quickFixesHint": "Linie kończące się : = tytuł akordeonu. Następne linie = kroki numerowane.",
-      "howToVideosHint": "Linie kończące się : = tytuł grupy. Linki YouTube/wideo poniżej = wbudowane odtwarzacze."
+      "howToVideosHint": "Linie kończące się : = tytuł grupy. Linki YouTube/wideo poniżej = wbudowane odtwarzacze.",
+      "arrivalForm": "Goście podają godzinę przyjazdu, sposób dojazdu i czy potrzebują parkingu. Zobaczysz to przy rezerwacji.",
+      "insuranceSummary": "Co obejmuje ubezpieczenie, udział własny i co zrobić po wypadku. Wyświetlane na stronie alarmowej gościa. Zostaw puste, aby ukryć."
     },
     "placeholders": {
       "bringItems": "Pościel\nRęczniki\nKrzesła kempingowe",
@@ -2827,7 +2833,19 @@
         "invalid": "Kod umowy: zacznij od litery i używaj tylko małych liter, cyfr i _ (maks. 30)."
       }
     },
-    "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow."
+    "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow.",
+    "mileage": {
+      "title": "Kilometry",
+      "helper": "Wyświetlane gościom na stronie podróży. Zostaw puste, aby ukryć.",
+      "kmPerDay": "Km w cenie na dzień",
+      "extraPrice": "Cena za dodatkowy km ({currency})",
+      "unlimited": "Bez limitu",
+      "notShown": "Nie wyświetlane",
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "saveFailed": "Nie udało się zapisać.",
+      "invalid": "Km na dzień: liczba całkowita od 1 do 5000; cena od 0 do 1000."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Twoja prośba o rezerwację – {company}",
@@ -3241,6 +3259,63 @@
       "inVan": "Już w kamperze",
       "bring": "Zabierz ze sobą",
       "empty": "Brak listy do spakowania."
+    },
+    "arrival": {
+      "back": "Wstecz",
+      "title": "Szczegóły przyjazdu",
+      "intro": "Daj nam znać, kiedy i jak przyjedziesz, abyśmy mogli wszystko przygotować.",
+      "time": "Przewidywana godzina przyjazdu",
+      "transport": "Jak przyjedziesz?",
+      "transportChoose": "Wybierz…",
+      "transports": {
+        "car": "Samochodem",
+        "taxi": "Taksówką",
+        "train": "Pociągiem",
+        "plane": "Samolotem",
+        "other": "Inaczej"
+      },
+      "flightNumber": "Numer lotu",
+      "trainNumber": "Numer pociągu",
+      "parking": "Potrzebuję miejsca parkingowego dla mojego samochodu",
+      "note": "Czy jest coś jeszcze, co powinniśmy wiedzieć?",
+      "notePlaceholder": "Np. podróżujemy z psem, przyjeżdżamy z małymi dziećmi…",
+      "save": "Zapisz",
+      "saved": "Zapisano – dziękujemy!",
+      "locked": "Szczegółów przyjazdu nie można już zmienić. Jeśli coś się zmieniło, zadzwoń do nas.",
+      "errors": {
+        "locked": "Szczegółów przyjazdu nie można już zmienić.",
+        "invalid_input": "Sprawdź dane i spróbuj ponownie.",
+        "disabled": "Ten formularz jest niedostępny.",
+        "generic": "Nie udało się zapisać. Spróbuj ponownie."
+      }
+    },
+    "groupLink": {
+      "title": "Udostępnij współkierowcom",
+      "text": "Osobny link dla współpodróżnych. Zobaczą szczegóły podróży, ale nie Twoje dane kontaktowe ani odprawę, i nie mogą niczego zmieniać.",
+      "create": "Utwórz link",
+      "copy": "Kopiuj link",
+      "share": "Udostępnij",
+      "reset": "Zresetuj link",
+      "resetConfirm": "Zresetować link? Stary link natychmiast przestanie działać.",
+      "created": "Link utworzony.",
+      "resetDone": "Utworzono nowy link – stary już nie działa.",
+      "copied": "Link skopiowany.",
+      "copyFailed": "Nie udało się skopiować – zaznacz link i skopiuj go samodzielnie.",
+      "error": "Coś poszło nie tak. Spróbuj ponownie.",
+      "badge": "Dostęp współkierowcy"
+    },
+    "mileage": {
+      "title": "Kilometry",
+      "included": "W cenie",
+      "includedTotal": "{total} ({perDay} dziennie)",
+      "perDay": "{perDay} dziennie",
+      "unlimited": "Bez limitu",
+      "extra": "Każdy dodatkowy km",
+      "perKm": "{price} za km",
+      "handover": "Stan licznika przy odbiorze"
+    },
+    "insurance": {
+      "title": "Ubezpieczenie"
     }
   },
   "contractSigning": {
@@ -3423,5 +3498,15 @@
     },
     "iframeTitle": "Bez skryptu (tylko iframe)",
     "iframeHelp": "Dla stron, które nie pozwalają na skrypty. Wysokość pozostaje wtedy stała."
+  },
+  "bookingArrival": {
+    "title": "Szczegóły przyjazdu (od gościa)",
+    "time": "Godzina przyjazdu",
+    "transport": "Przyjazd",
+    "parking": "Potrzebuje parkingu",
+    "note": "Uwagi",
+    "yes": "Tak",
+    "no": "Nie",
+    "updated": "Zaktualizowano {when}"
   }
 }

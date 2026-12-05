@@ -1543,7 +1543,9 @@
       "faq": "FAQ",
       "help": "Pomoc a návody",
       "emergency": "Núdzové situácie a pomoc",
-      "feedback": "Spätná väzba k ceste"
+      "feedback": "Spätná väzba k ceste",
+      "arrival": "Údaje o príchode",
+      "insurance": "Poistenie"
     }
   },
   "staffGuestContent": {
@@ -1604,7 +1606,9 @@
       "returnNotesDesc": "volitelné, zobrazené v sklopnej karte",
       "helpIntro": "Úvod pomoci",
       "quickFixes": "Rýchle opravy",
-      "howToVideos": "Návody (videá)"
+      "howToVideos": "Návody (videá)",
+      "arrivalForm": "Pýtať sa hostí na údaje o príchode",
+      "insuranceSummary": "Zhrnutie poistenia"
     },
     "helpers": {
       "bringItems": "Čo si majú hostia zbaliť sami, jedna položka na riadok. Zobrazí sa spolu s „V cene“ v zozname na balenie.",
@@ -1617,7 +1621,9 @@
       "nearbyPlacesEmpty": "Žiadne okolité miesta nie sú nakonfigurované.",
       "helpIntroHint": "Zobrazené ako úvodný text v kontaktnej karte.",
       "quickFixesHint": "Riadky s : = názov akordeónu. Nasledujúce riadky = číslové kroky.",
-      "howToVideosHint": "Riadky s : = názov skupiny. YouTube/video odkazy nižšie = vložené prehrávače."
+      "howToVideosHint": "Riadky s : = názov skupiny. YouTube/video odkazy nižšie = vložené prehrávače.",
+      "arrivalForm": "Hostia zadajú čas príchodu, spôsob dopravy a či potrebujú parkovanie. Uvidíte to pri rezervácii.",
+      "insuranceSummary": "Čo poistenie kryje, spoluúčasť a čo robiť po nehode. Zobrazuje sa na núdzovej stránke hosťa. Nechajte prázdne, ak to nechcete zobraziť."
     },
     "placeholders": {
       "bringItems": "Posteľná bielizeň\nUteráky\nKempingové stoličky",
@@ -2827,7 +2833,19 @@
         "invalid": "Kód pre zmluvu: začnite písmenom a použite len malé písmená, číslice a _ (max. 30)."
       }
     },
-    "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže hostia tieto ceny zatiaľ nevidia. Môžete si ich nastaviť už teraz; pre aktiváciu kontaktujte CamperFlow."
+    "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže hostia tieto ceny zatiaľ nevidia. Môžete si ich nastaviť už teraz; pre aktiváciu kontaktujte CamperFlow.",
+    "mileage": {
+      "title": "Kilometre",
+      "helper": "Zobrazuje sa hosťom na stránke ich cesty. Nechajte prázdne, ak to nechcete zobraziť.",
+      "kmPerDay": "Km v cene za deň",
+      "extraPrice": "Cena za km navyše ({currency})",
+      "unlimited": "Neobmedzene",
+      "notShown": "Nezobrazuje sa",
+      "save": "Uložiť",
+      "saved": "Uložené",
+      "saveFailed": "Uloženie sa nepodarilo.",
+      "invalid": "Km za deň: celé číslo od 1 do 5000; cena od 0 do 1000."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Vaša žiadosť o rezerváciu – {company}",
@@ -3241,6 +3259,63 @@
       "inVan": "Už je v aute",
       "bring": "Prineste si",
       "empty": "Zoznam na balenie zatiaľ nie je."
+    },
+    "arrival": {
+      "back": "Späť",
+      "title": "Údaje o príchode",
+      "intro": "Dajte nám vedieť, kedy a ako prídete, aby sme mali všetko pripravené.",
+      "time": "Predpokladaný čas príchodu",
+      "transport": "Ako prídete?",
+      "transportChoose": "Vyberte…",
+      "transports": {
+        "car": "Autom",
+        "taxi": "Taxíkom",
+        "train": "Vlakom",
+        "plane": "Lietadlom",
+        "other": "Inak"
+      },
+      "flightNumber": "Číslo letu",
+      "trainNumber": "Číslo vlaku",
+      "parking": "Potrebujem parkovacie miesto pre svoje auto",
+      "note": "Chcete nám ešte niečo povedať?",
+      "notePlaceholder": "Napr. cestujeme so psom, prídeme s malými deťmi…",
+      "save": "Uložiť",
+      "saved": "Uložené – ďakujeme!",
+      "locked": "Údaje o príchode sa už nedajú zmeniť. Ak sa niečo zmenilo, zavolajte nám.",
+      "errors": {
+        "locked": "Údaje o príchode sa už nedajú zmeniť.",
+        "invalid_input": "Skontrolujte údaje a skúste to znova.",
+        "disabled": "Tento formulár nie je dostupný.",
+        "generic": "Uloženie sa nepodarilo. Skúste to znova."
+      }
+    },
+    "groupLink": {
+      "title": "Zdieľať so spolujazdcami",
+      "text": "Samostatný odkaz pre vašich spolucestujúcich. Uvidia podrobnosti cesty, ale nie vaše kontaktné údaje ani check-in, a nemôžu nič meniť.",
+      "create": "Vytvoriť odkaz",
+      "copy": "Kopírovať odkaz",
+      "share": "Zdieľať",
+      "reset": "Obnoviť odkaz",
+      "resetConfirm": "Obnoviť odkaz? Starý odkaz okamžite prestane fungovať.",
+      "created": "Odkaz vytvorený.",
+      "resetDone": "Nový odkaz vytvorený – starý už nefunguje.",
+      "copied": "Odkaz skopírovaný.",
+      "copyFailed": "Kopírovanie zlyhalo – označte odkaz a skopírujte ho sami.",
+      "error": "Niečo sa pokazilo. Skúste to znova.",
+      "badge": "Prístup spolujazdca"
+    },
+    "mileage": {
+      "title": "Kilometre",
+      "included": "V cene",
+      "includedTotal": "{total} ({perDay} za deň)",
+      "perDay": "{perDay} za deň",
+      "unlimited": "Neobmedzene",
+      "extra": "Každý km navyše",
+      "perKm": "{price} za km",
+      "handover": "Stav tachometra pri prevzatí"
+    },
+    "insurance": {
+      "title": "Poistenie"
     }
   },
   "contractSigning": {
@@ -3423,5 +3498,15 @@
     },
     "iframeTitle": "Bez skriptu (len iframe)",
     "iframeHelp": "Pre weby, ktoré nepovoľujú skripty. Výška potom zostane pevná."
+  },
+  "bookingArrival": {
+    "title": "Údaje o príchode (od hosťa)",
+    "time": "Čas príchodu",
+    "transport": "Príchod",
+    "parking": "Potrebuje parkovanie",
+    "note": "Poznámka",
+    "yes": "Áno",
+    "no": "Nie",
+    "updated": "Aktualizované {when}"
   }
 }
