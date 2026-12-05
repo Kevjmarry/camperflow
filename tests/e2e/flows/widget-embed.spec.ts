@@ -12,21 +12,21 @@ const LOCALE = 'en';
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
 
 let db: SupabaseClient;
-let original: { widget_public_enabled: boolean } | null = null;
+let original: { widget_public_enabled: boolean; widget_show_header: boolean | null } | null = null;
 let vehicles: { id: string; name: string }[] = [];
 
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in a demo company
-  const { data } = await db.from('company_settings').select('widget_public_enabled, widget_vehicle_ids').eq('id', DEMO_COMPANY_ID).single();
-  original = { widget_public_enabled: data!.widget_public_enabled };
+  const { data } = await db.from('company_settings').select('widget_public_enabled, widget_show_header, widget_vehicle_ids').eq('id', DEMO_COMPANY_ID).single();
+  original = { widget_public_enabled: data!.widget_public_enabled, widget_show_header: data!.widget_show_header };
   const listed = (data!.widget_vehicle_ids ?? []) as string[];
   let q = db.from('vehicles').select('id, name').eq('company_id', DEMO_COMPANY_ID).order('name');
   if (listed.length) q = q.in('id', listed);
   vehicles = ((await q).data ?? []) as { id: string; name: string }[];
   expect(vehicles.length, 'the demo widget needs at least one vehicle').toBeGreaterThan(0);
-  expect((await db.from('company_settings').update({ widget_public_enabled: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  expect((await db.from('company_settings').update({ widget_public_enabled: true, widget_show_header: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
 });
 
 test.afterAll(async () => {
