@@ -1284,7 +1284,8 @@
       "chooseFile": "Datei auswählen",
       "photoUrl": "Foto-URL",
       "notes": "Notizen",
-      "active": "Aktiv"
+      "active": "Aktiv",
+      "canOverridePrices": "Darf Preise in Buchungen ändern"
     },
     "errors": {
       "profileNotFound": "Benutzerprofil nicht gefunden",
@@ -3382,6 +3383,64 @@
       "noTemplate": "Für diese Mieterart gibt es noch keine Vertragsvorlage. Ein Manager kann sie unter Einstellungen → Bedingungen anlegen.",
       "language": "Vertragssprache",
       "languageAuto": "Automatisch"
+    }
+  },
+  "bookingExtras": {
+    "title": "Extras & Paket",
+    "loading": "Wird geladen…",
+    "helper": "Was der Gast gebucht hat, mit den bei der Buchung gespeicherten Preisen. Spätere Preisänderungen ändern diese Positionen nicht.",
+    "total": "Extras gesamt: {amount}",
+    "empty": "Für diese Buchung sind noch keine Extras, kein Paket und keine Gebühren gespeichert.",
+    "unnamed": "(ohne Namen)",
+    "cancel": "Abbrechen",
+    "includedInPackage": "({count} im Paket)",
+    "extraUnits": "(+{count} über das Paket hinaus)",
+    "edit": "Reisende, Paket oder Extras ändern",
+    "adults": "Erwachsene",
+    "children": "Kinder",
+    "seats": "Sitzplätze im Fahrzeug: {count}",
+    "noOptions": "Keine Extras oder Pakete in der Preisliste. Fügen Sie sie unter Preise hinzu.",
+    "package": "Paket",
+    "noPackage": "Kein Paket",
+    "skipLegend": "Aus dem Paket weglassen",
+    "extras": "Extras (Anzahl)",
+    "save": "Neu berechnen und speichern",
+    "saved": "Gespeichert. Nur geänderte Positionen wurden neu berechnet.",
+    "kind": {
+      "package": "Paket",
+      "extension": "Paketverlängerung",
+      "extra": "Extra",
+      "fee": "Gebühr"
+    },
+    "override": {
+      "open": "Preis ändern",
+      "remove": "Preisänderung entfernen",
+      "amount": "Neuer Preis",
+      "reason": "Grund (Pflicht)",
+      "save": "Preis speichern",
+      "saved": "Preis geändert.",
+      "removed": "Preisänderung entfernt.",
+      "reasonShown": "Preis geändert: {reason}"
+    },
+    "history": {
+      "title": "Verlauf ({count})",
+      "add": "Hinzugefügt: {name}",
+      "change": "Geändert: {name}",
+      "remove": "Entfernt: {name}",
+      "override": "Preis geändert: {name}",
+      "override_removed": "Preisänderung entfernt: {name}"
+    },
+    "errors": {
+      "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+      "not_found": "Buchung nicht gefunden.",
+      "no_vehicle": "Legen Sie zuerst Fahrzeug und Daten der Buchung fest.",
+      "invalid_dates": "Für die Buchungsdaten kann kein Preis berechnet werden.",
+      "no_prices": "Keine Preisliste gefunden.",
+      "too_many_guests": "Mehr Reisende als Sitzplätze im Fahrzeug.",
+      "invalid_input": "Bitte prüfen Sie die Werte.",
+      "save_failed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "not_allowed": "Sie dürfen keine Preise ändern.",
+      "reason_required": "Geben Sie einen Grund mit mindestens 5 Zeichen ein."
     }
   }
 }

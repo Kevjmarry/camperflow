@@ -6,6 +6,7 @@ import { templateQuestions } from '@/lib/contracts/template'
 import { isUuid } from '@/lib/contracts/signing'
 import { loadPricingData } from '@/lib/booking/loadPricing'
 import { localName, quote } from '@/lib/booking/pricing'
+import { loadLines } from '@/lib/booking/bookingExtras'
 
 // Digital contracts, tablet signing (PR C2): the booking's contract for the handover screen.
 // GET  → status only (for the contract card): none / draft / signed, signing mode, signed PDF link.
@@ -157,7 +158,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
   let timeZone = (settings?.company_timezone as string) || 'UTC'
   try { new Intl.DateTimeFormat('en', { timeZone }) } catch { timeZone = 'UTC' }
 
-  const [{ data: drivers }, { data: vehicle }, { data: coded }, pricing] = await Promise.all([
+  const [{ data: drivers }, { data: vehicle }, { data: coded }, saved] = await Promise.all([
     supabase.from('booking_drivers').select('position, full_name, licence_number')
       .eq('booking_id', booking.id).eq('company_id', companyId).order('position'),
     booking.vehicle_id
@@ -165,18 +166,20 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
       : Promise.resolve({ data: null }),
     supabase.from('booking_charges').select('id, contract_code')
       .eq('company_id', companyId).not('contract_code', 'is', null),
-    req ? loadPricingData(supabase, companyId) : Promise.resolve(null),
+    loadLines(supabase, companyId, booking.id),
   ])
+  // Booked extras saved on the booking (migration 114) replace the request's extras.
+  const pricing = req || saved.length ? await loadPricingData(supabase, companyId) : null
   const codeOf = new Map((coded ?? []).map((c) => [c.id as string, c.contract_code as string]))
 
   // What was booked: the request's extras and package, priced with the shared calculator.
   const lines: ContractLine[] = []
   let total: number | null = null
-  if (req && pricing && booking.vehicle_id && booking.pickup_at && booking.return_at) {
+  if ((req || saved.length) && pricing && booking.vehicle_id && booking.pickup_at && booking.return_at) {
     const day = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone })
     // Guests and package choices (migration 112) live on the request itself.
     const [{ data: guests }, { data: extraRows }] = await Promise.all([
-      typeof req.request_id === 'string'
+      typeof req?.request_id === 'string'
         ? supabase.from('booking_requests').select('adults, children, package_skip')
             .eq('id', req.request_id).eq('company_id', companyId).maybeSingle()
         : Promise.resolve({ data: null }),
@@ -190,14 +193,15 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
       vehicleId: booking.vehicle_id,
       pickupDate: day(booking.pickup_at),
       returnDate: day(booking.return_at),
-      extras: (req.extras ?? {}) as Record<string, number>,
-      packageId: (req.package_id as string | null) ?? null,
+      extras: saved.length ? {} : (req?.extras ?? {}) as Record<string, number>,
+      packageId: saved.length ? null : (req?.package_id as string | null) ?? null,
       adults: guests?.adults ?? null,
       children: guests?.children ?? null,
       packageSkip: (guests?.package_skip ?? []) as string[],
     })
     if (q.ok) {
       for (const l of q.lines) {
+        if (saved.length && l.kind !== 'rental') continue
         const charge = l.chargeId ? pricing.charges.find((c) => c.id === l.chargeId) : undefined
         // A package part's extension (e.g. Starlink after the included nights) belongs to the package.
         if (l.kind === 'extension') {
@@ -213,7 +217,26 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
         })
       }
     }
-    const agreed = req.final_price ?? req.estimated_total
+    for (const l of saved) {
+      const name = localName(l.name_i18n, locale) || l.catalog_extra_id || ''
+      if (l.kind === 'extension') {
+        lines.push({ kind: 'package', code: null, name: `${name} +${l.extra_units ?? 0}`, qty: l.quantity, amount: l.amount })
+        continue
+      }
+      lines.push({
+        kind: l.kind,
+        code: l.charge_id ? codeOf.get(l.charge_id) ?? null : null,
+        name,
+        qty: l.kind === 'extra' ? l.quantity + l.included_quantity : l.quantity,
+        amount: l.amount,
+      })
+    }
+    // The total: a price agreed when the request was confirmed; with saved lines and no agreed
+    // price, the rental plus the saved lines; otherwise the request's estimate.
+    const rental = q.ok ? q.lines.find((l) => l.kind === 'rental') : undefined
+    const agreed = saved.length
+      ? req?.final_price ?? (rental ? Math.round((rental.amount + saved.reduce((a, l) => a + l.amount, 0)) * 100) / 100 : req?.estimated_total)
+      : req?.final_price ?? req?.estimated_total
     total = agreed != null && Number.isFinite(Number(agreed)) ? Number(agreed) : null
   }
 

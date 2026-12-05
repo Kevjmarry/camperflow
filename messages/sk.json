@@ -1284,7 +1284,8 @@
       "chooseFile": "Vybrať súbor",
       "photoUrl": "URL fotografie",
       "notes": "Poznámky",
-      "active": "Aktívny"
+      "active": "Aktívny",
+      "canOverridePrices": "Môže meniť ceny na rezerváciách"
     },
     "errors": {
       "profileNotFound": "Profil používateľa sa nenašiel",
@@ -3382,6 +3383,64 @@
       "noTemplate": "Pre tento typ nájomcu zatiaľ nie je šablóna zmluvy. Manažér ju môže pridať v Nastavenia → Podmienky.",
       "language": "Jazyk zmluvy",
       "languageAuto": "Automaticky"
+    }
+  },
+  "bookingExtras": {
+    "title": "Doplnky a balík",
+    "loading": "Načítava sa…",
+    "helper": "Čo si hosť rezervoval, s cenami uloženými pri rezervácii. Neskoršie zmeny cenníka tieto položky nemenia.",
+    "total": "Doplnky spolu: {amount}",
+    "empty": "Na tejto rezervácii zatiaľ nie sú uložené doplnky, balík ani poplatky.",
+    "unnamed": "(bez názvu)",
+    "cancel": "Zrušiť",
+    "includedInPackage": "({count} v balíku)",
+    "extraUnits": "(+{count} nad rámec balíka)",
+    "edit": "Zmeniť cestujúcich, balík alebo doplnky",
+    "adults": "Dospelí",
+    "children": "Deti",
+    "seats": "Miest vo vozidle: {count}",
+    "noOptions": "V cenníku nie sú doplnky ani balíky. Pridajte ich v sekcii Cenník.",
+    "package": "Balík",
+    "noPackage": "Bez balíka",
+    "skipLegend": "Vynechať z balíka",
+    "extras": "Doplnky (počet)",
+    "save": "Prepočítať a uložiť",
+    "saved": "Uložené. Nové ceny dostali len zmenené položky.",
+    "kind": {
+      "package": "Balík",
+      "extension": "Predĺženie balíka",
+      "extra": "Doplnok",
+      "fee": "Poplatok"
+    },
+    "override": {
+      "open": "Zmeniť cenu",
+      "remove": "Zrušiť zmenu ceny",
+      "amount": "Nová cena",
+      "reason": "Dôvod (povinný)",
+      "save": "Uložiť cenu",
+      "saved": "Cena zmenená.",
+      "removed": "Zmena ceny zrušená.",
+      "reasonShown": "Cena zmenená: {reason}"
+    },
+    "history": {
+      "title": "História ({count})",
+      "add": "Pridané: {name}",
+      "change": "Zmenené: {name}",
+      "remove": "Odstránené: {name}",
+      "override": "Cena zmenená: {name}",
+      "override_removed": "Zmena ceny zrušená: {name}"
+    },
+    "errors": {
+      "generic": "Niečo sa pokazilo. Skúste to znova.",
+      "not_found": "Rezervácia sa nenašla.",
+      "no_vehicle": "Najprv nastavte na rezervácii vozidlo a dátumy.",
+      "invalid_dates": "Pre dátumy rezervácie sa nedá vypočítať cena.",
+      "no_prices": "Cenník sa nenašiel.",
+      "too_many_guests": "Viac cestujúcich, ako je miest vo vozidle.",
+      "invalid_input": "Skontrolujte hodnoty.",
+      "save_failed": "Uloženie zlyhalo. Skúste to znova.",
+      "not_allowed": "Nemáte oprávnenie meniť ceny.",
+      "reason_required": "Zadajte dôvod (aspoň 5 znakov)."
     }
   }
 }

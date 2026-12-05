@@ -1284,7 +1284,8 @@
       "chooseFile": "Choose file",
       "photoUrl": "Photo URL",
       "notes": "Notes",
-      "active": "Active"
+      "active": "Active",
+      "canOverridePrices": "Can change prices on bookings"
     },
     "errors": {
       "profileNotFound": "User profile not found",
@@ -3382,6 +3383,64 @@
       "noTemplate": "No contract template for this renter type yet. A manager can add one under Setup → Terms.",
       "language": "Contract language",
       "languageAuto": "Automatic"
+    }
+  },
+  "bookingExtras": {
+    "title": "Extras & package",
+    "loading": "Loading…",
+    "helper": "What the guest booked, with the prices saved at booking time. Later price-list changes don't change these lines.",
+    "total": "Extras total: {amount}",
+    "empty": "No extras, package or fees saved on this booking yet.",
+    "unnamed": "(no name)",
+    "cancel": "Cancel",
+    "includedInPackage": "({count} in package)",
+    "extraUnits": "(+{count} beyond package)",
+    "edit": "Change passengers, package or extras",
+    "adults": "Adults",
+    "children": "Children",
+    "seats": "Seats in vehicle: {count}",
+    "noOptions": "No extras or packages in the price list. Add them under Pricing.",
+    "package": "Package",
+    "noPackage": "No package",
+    "skipLegend": "Leave out of the package",
+    "extras": "Extras (quantity)",
+    "save": "Recalculate and save",
+    "saved": "Saved. Only changed lines got new prices.",
+    "kind": {
+      "package": "Package",
+      "extension": "Package extension",
+      "extra": "Extra",
+      "fee": "Fee"
+    },
+    "override": {
+      "open": "Change price",
+      "remove": "Remove price change",
+      "amount": "New price",
+      "reason": "Reason (required)",
+      "save": "Save price",
+      "saved": "Price changed.",
+      "removed": "Price change removed.",
+      "reasonShown": "Price changed: {reason}"
+    },
+    "history": {
+      "title": "History ({count})",
+      "add": "Added: {name}",
+      "change": "Changed: {name}",
+      "remove": "Removed: {name}",
+      "override": "Price changed: {name}",
+      "override_removed": "Price change removed: {name}"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "not_found": "Booking not found.",
+      "no_vehicle": "Set a vehicle and dates on the booking first.",
+      "invalid_dates": "The booking dates can't be priced.",
+      "no_prices": "No price list found.",
+      "too_many_guests": "More passengers than seats in the vehicle.",
+      "invalid_input": "Please check the values.",
+      "save_failed": "Saving failed. Please try again.",
+      "not_allowed": "You don't have permission to change prices.",
+      "reason_required": "Enter a reason of at least 5 characters."
     }
   }
 }

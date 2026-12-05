@@ -11,6 +11,7 @@ interface StaffFormData {
   can_manage: boolean;
   can_clean: boolean;
   can_mechanical: boolean;
+  can_override_prices: boolean;
   photo_url: string;
   phone: string;
   email: string;
@@ -29,6 +30,7 @@ interface StaffMemberEditFormProps {
   onCancel: () => void;
   onRoleChange: (newRole: string) => void;
   onFileUpload: (e: ChangeEvent<HTMLInputElement>) => void;
+  canEditPricePermission?: boolean;
 }
 
 export default function StaffMemberEditForm({
@@ -42,6 +44,7 @@ export default function StaffMemberEditForm({
   onCancel,
   onRoleChange,
   onFileUpload,
+  canEditPricePermission = false,
 }: StaffMemberEditFormProps) {
   const t = useTranslations("staffTeamMember");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -155,6 +158,19 @@ export default function StaffMemberEditForm({
           />
           {t("fields.canMechanical")}
         </label>
+        {canEditPricePermission && (
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "14px", cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              data-testid="staff-can-override-prices"
+              checked={formData.role === "admin" || formData.can_override_prices}
+              disabled={formData.role === "admin"}
+              onChange={(e) => setFormData({ ...formData, can_override_prices: e.target.checked })}
+              style={{ cursor: "pointer" }}
+            />
+            {t("fields.canOverridePrices")}
+          </label>
+        )}
       </div>
 
       <div>

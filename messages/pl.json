@@ -1284,7 +1284,8 @@
       "chooseFile": "Wybierz plik",
       "photoUrl": "URL zdjęcia",
       "notes": "Notatki",
-      "active": "Aktywny"
+      "active": "Aktywny",
+      "canOverridePrices": "Może zmieniać ceny w rezerwacjach"
     },
     "errors": {
       "profileNotFound": "Nie znaleziono profilu użytkownika",
@@ -3382,6 +3383,64 @@
       "noTemplate": "Dla tego rodzaju najemcy nie ma jeszcze wzoru umowy. Menedżer może go dodać w Ustawienia → Warunki.",
       "language": "Język umowy",
       "languageAuto": "Automatycznie"
+    }
+  },
+  "bookingExtras": {
+    "title": "Dodatki i pakiet",
+    "loading": "Wczytywanie…",
+    "helper": "Co gość zarezerwował, z cenami zapisanymi w chwili rezerwacji. Późniejsze zmiany cennika nie zmieniają tych pozycji.",
+    "total": "Dodatki razem: {amount}",
+    "empty": "Ta rezerwacja nie ma jeszcze zapisanych dodatków, pakietu ani opłat.",
+    "unnamed": "(bez nazwy)",
+    "cancel": "Anuluj",
+    "includedInPackage": "({count} w pakiecie)",
+    "extraUnits": "(+{count} poza pakietem)",
+    "edit": "Zmień podróżnych, pakiet lub dodatki",
+    "adults": "Dorośli",
+    "children": "Dzieci",
+    "seats": "Miejsc w pojeździe: {count}",
+    "noOptions": "W cenniku nie ma dodatków ani pakietów. Dodaj je w sekcji Cennik.",
+    "package": "Pakiet",
+    "noPackage": "Bez pakietu",
+    "skipLegend": "Pomiń w pakiecie",
+    "extras": "Dodatki (ilość)",
+    "save": "Przelicz i zapisz",
+    "saved": "Zapisano. Nowe ceny dostały tylko zmienione pozycje.",
+    "kind": {
+      "package": "Pakiet",
+      "extension": "Przedłużenie pakietu",
+      "extra": "Dodatek",
+      "fee": "Opłata"
+    },
+    "override": {
+      "open": "Zmień cenę",
+      "remove": "Usuń zmianę ceny",
+      "amount": "Nowa cena",
+      "reason": "Powód (wymagany)",
+      "save": "Zapisz cenę",
+      "saved": "Cena zmieniona.",
+      "removed": "Zmiana ceny usunięta.",
+      "reasonShown": "Cena zmieniona: {reason}"
+    },
+    "history": {
+      "title": "Historia ({count})",
+      "add": "Dodano: {name}",
+      "change": "Zmieniono: {name}",
+      "remove": "Usunięto: {name}",
+      "override": "Cena zmieniona: {name}",
+      "override_removed": "Zmiana ceny usunięta: {name}"
+    },
+    "errors": {
+      "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+      "not_found": "Nie znaleziono rezerwacji.",
+      "no_vehicle": "Najpierw ustaw pojazd i daty rezerwacji.",
+      "invalid_dates": "Dla dat rezerwacji nie można obliczyć ceny.",
+      "no_prices": "Nie znaleziono cennika.",
+      "too_many_guests": "Więcej podróżnych niż miejsc w pojeździe.",
+      "invalid_input": "Sprawdź wartości.",
+      "save_failed": "Zapis nie powiódł się. Spróbuj ponownie.",
+      "not_allowed": "Nie masz uprawnień do zmiany cen.",
+      "reason_required": "Podaj powód (co najmniej 5 znaków)."
     }
   }
 }
