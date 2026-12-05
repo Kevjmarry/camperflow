@@ -1205,7 +1205,7 @@
       "cancelBooking": "Zrušit rezervaci",
       "delete": "Smazat",
       "downloadEvidenceReport": "Stáhnout protokol o kontrole",
-      "downloadEvidencePhotos": "Stáhnout fotografie z kontroly (ZIP)"
+      "downloadEvidencePhotos": "Stáhnout balíček důkazů (ZIP)"
     },
     "error": {
       "notAuthenticated": "Nejste přihlášeni",

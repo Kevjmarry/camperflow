@@ -1205,7 +1205,7 @@
       "cancelBooking": "Buchung stornieren",
       "delete": "Löschen",
       "downloadEvidenceReport": "Beweisbericht herunterladen",
-      "downloadEvidencePhotos": "Beweisfotos herunterladen (ZIP)"
+      "downloadEvidencePhotos": "Beweispaket herunterladen (ZIP)"
     },
     "error": {
       "notAuthenticated": "Nicht authentifiziert",

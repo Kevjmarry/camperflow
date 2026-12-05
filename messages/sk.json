@@ -1205,7 +1205,7 @@
       "cancelBooking": "Zrušiť rezerváciu",
       "delete": "Vymazať",
       "downloadEvidenceReport": "Stiahnuť správu o dôkazoch",
-      "downloadEvidencePhotos": "Stiahnuť fotografie dôkazov (ZIP)"
+      "downloadEvidencePhotos": "Stiahnuť balík dôkazov (ZIP)"
     },
     "error": {
       "notAuthenticated": "Neoverený",
