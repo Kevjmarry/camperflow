@@ -1161,7 +1161,7 @@
       "cancelBooking": "Cancel Booking",
       "delete": "Delete",
       "downloadEvidenceReport": "Download evidence report",
-      "downloadEvidencePhotos": "Download evidence photos (ZIP)"
+      "downloadEvidencePhotos": "Download evidence package (ZIP)"
     },
     "error": {
       "notAuthenticated": "Not authenticated",

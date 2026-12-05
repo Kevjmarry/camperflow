@@ -1161,7 +1161,7 @@
       "cancelBooking": "Anuluj rezerwację",
       "delete": "Usuń",
       "downloadEvidenceReport": "Pobierz raport dowodowy",
-      "downloadEvidencePhotos": "Pobierz zdjęcia dowodowe (ZIP)"
+      "downloadEvidencePhotos": "Pobierz pakiet dowodów (ZIP)"
     },
     "error": {
       "notAuthenticated": "Brak uwierzytelnienia",
