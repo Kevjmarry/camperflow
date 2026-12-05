@@ -241,7 +241,10 @@ test.describe('database', () => {
 
     await section.getByTestId('catalog-new-category').fill(`E2E-UICat-${RUN}`);
     await section.getByTestId('catalog-add-category').click();
-    await expect(section.locator('input[value^="E2E-UICat-"]')).toHaveCount(1, { timeout: 15_000 });
+    // Wait for the saved row (not the typing box, which has the same value) and the cleared box:
+    // adding an extra before the save finishes would lose the new card when the list reloads.
+    await expect(section.locator('[data-testid^="catalog-category-"] input[value^="E2E-UICat-"]')).toHaveCount(1, { timeout: 15_000 });
+    await expect(section.getByTestId('catalog-new-category')).toHaveValue('');
 
     await section.getByTestId('catalog-add-extra').click();
     const card = section.getByTestId('catalog-extra-new');
