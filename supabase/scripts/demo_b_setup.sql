@@ -82,6 +82,8 @@ BEGIN
     to_jsonb(s) || jsonb_build_object('id', b, 'widget_vehicle_ids', NULL))).*
   FROM public.company_settings s WHERE s.id = a;
 
+  -- Migration 111's trigger gives every new company default add-ons; use Alpine's instead.
+  DELETE FROM public.company_addons WHERE company_id = b;
   RAISE NOTICE 'company_addons: %',           pg_temp.demo_b_copy('company_addons', af);
   RAISE NOTICE 'vehicles: %',                 pg_temp.demo_b_copy('vehicles', af);
   RAISE NOTICE 'rate_seasons: %',             pg_temp.demo_b_copy('rate_seasons', af);

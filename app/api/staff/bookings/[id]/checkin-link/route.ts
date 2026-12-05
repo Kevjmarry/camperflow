@@ -32,11 +32,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!booking.customer_email) return NextResponse.json({ error: 'no_email' }, { status: 400 })
 
   const [{ data: addon }, { data: settings }, { data: company }] = await Promise.all([
-    supabase.from('company_addons').select('enabled').eq('company_id', booking.company_id).eq('addon_key', 'digital_contracts').maybeSingle(),
+    supabase.rpc('company_has_addon', { p_company_id: booking.company_id, p_addon_key: 'digital_contracts' }),
     supabase.from('company_settings').select('name, widget_request_email, company_timezone').eq('id', booking.company_id).maybeSingle(),
     supabase.from('companies').select('name, email').eq('id', booking.company_id).maybeSingle(),
   ])
-  if (!addon?.enabled) return NextResponse.json({ error: 'disabled' }, { status: 403 })
+  if (addon !== true) return NextResponse.json({ error: 'disabled' }, { status: 403 })
 
   const companyName = settings?.name?.trim() || company?.name || ''
   const replyTo = settings?.widget_request_email?.trim() || company?.email || null
