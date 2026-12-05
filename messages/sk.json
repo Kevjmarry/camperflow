@@ -1536,6 +1536,7 @@
     "notFoundHint": "Otvorte, prosím, odkaz alebo QR kód, ktorý ste dostali od požičovne. Samotné číslo rezervácie nestačí.",
     "back": "Späť",
     "cards": {
+      "packing": "Zoznam na balenie",
       "bookingDetails": "Detaily rezervácie",
       "pickupInfo": "Informácie o prevzatí",
       "returnInfo": "Informácie o vrátení",
@@ -1582,6 +1583,8 @@
       "guestLanguages": "Jazyky hostí"
     },
     "labels": {
+      "bringItems": "Prineste si (zoznam na balenie)",
+      "park4night": "Odporučiť aplikáciu Park4night",
       "contactPhone": "Kontaktný telefón",
       "whatsappNumber": "WhatsApp číslo",
       "accidentNumbers": "Nehoda",
@@ -1604,6 +1607,8 @@
       "howToVideos": "Návody (videá)"
     },
     "helpers": {
+      "bringItems": "Čo si majú hostia zbaliť sami, jedna položka na riadok. Zobrazí sa spolu s „V cene“ v zozname na balenie.",
+      "park4night": "Hosťom sa zobrazí karta s odkazmi na App Store a Google Play na aplikáciu Park4night na hľadanie miest na prenocovanie.",
       "emergencyPhoneUsage": "Tieto čísla sú zobrazené hosťom na stránke Núdzové situácie. Nechajte prázdne pre zobrazenie zástupného textu.",
       "textareaHelper": "Udržujte každý bod krátky a čitateľný pre hostí.",
       "linesEndingHeadings": "Riadky končiace na : = nadpisy.",
@@ -1615,6 +1620,7 @@
       "howToVideosHint": "Riadky s : = názov skupiny. YouTube/video odkazy nižšie = vložené prehrávače."
     },
     "placeholders": {
+      "bringItems": "Posteľná bielizeň\nUteráky\nKempingové stoličky",
       "contactPhone": "+49 30 12345678",
       "whatsappNumber": "+49 30 12345678",
       "phonePlaceholder": "+49 30 12345678",
@@ -3195,6 +3201,36 @@
       "not_pdf": "Súbor nie je PDF.",
       "forbidden": "Podmienky môžu zverejňovať len manažéri.",
       "generic": "Zverejnenie zlyhalo. Skúste to znova."
+    }
+  },
+  "guestPortal": {
+    "calendar": {
+      "button": "Pridať do kalendára",
+      "pickup": "Prevzatie obytného auta – {company}",
+      "return": "Vrátenie obytného auta – {company}",
+      "description": "Rezervácia {booking}. Podrobnosti o vašej ceste: {link}"
+    },
+    "timeline": {
+      "title": "Vaša cesta",
+      "next": "ďalší krok",
+      "invoiceSent": "Faktúra na doplatok bola odoslaná – skontrolujte, prosím, e-mail.",
+      "steps": {
+        "booked": "Rezervované",
+        "checkedIn": "Online check-in hotový",
+        "contractSigned": "Zmluva podpísaná",
+        "pickedUp": "Auto prevzaté",
+        "returned": "Auto vrátené"
+      }
+    },
+    "park4night": {
+      "title": "Kde prenocovať",
+      "text": "Odporúčame aplikáciu Park4night – kempy, parkoviská a servisné miesta."
+    },
+    "packing": {
+      "title": "Zoznam na balenie",
+      "inVan": "Už je v aute",
+      "bring": "Prineste si",
+      "empty": "Zoznam na balenie zatiaľ nie je."
     }
   },
   "contractSigning": {
