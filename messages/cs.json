@@ -1261,7 +1261,8 @@
       "share": "Sdílet",
       "shareTitle": "Přístup k rezervaci pro hosty",
       "printHint": "Exportuje 400×400 px — ideální pro štítky 50×50 mm"
-    }
+    },
+    "idPhotosDeleted": "Fotky dokladů byly automaticky smazány {date} (nastavení ochrany údajů na stránce Firma)."
   },
   "staffTeamMember": {
     "backToTeam": "Zpět na tým",
@@ -3791,5 +3792,14 @@
     "auto": "automaticky",
     "again": "Přeložit znovu",
     "confirmAgain": "Nahradit všechny ostatní jazyky novým překladem z {lang}? Vaše úpravy v těchto jazycích se ztratí."
+  },
+  "idPhotoRetention": {
+    "title": "Fotky dokladů: automatické mazání",
+    "helper": "Fotky občanských a řidičských průkazů z předání se automaticky smažou tolik dní po skončení cesty. Smlouvy a údaje nájemce zůstávají.",
+    "days": "Dnů po vrácení",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "errorRange": "Zadejte celé číslo od {min} do {max}.",
+    "errorSave": "Nepodařilo se uložit. Zkuste to znovu."
   }
 }

@@ -1261,7 +1261,8 @@
       "share": "Teilen",
       "shareTitle": "Gast-Buchungszugang",
       "printHint": "Export 400×400 px – ideal für 50×50-mm-Etiketten"
-    }
+    },
+    "idPhotosDeleted": "Ausweisfotos wurden am {date} automatisch gelöscht (Datenschutz-Einstellung auf der Firmenseite)."
   },
   "staffTeamMember": {
     "backToTeam": "Zurück zum Team",
@@ -3791,5 +3792,14 @@
     "auto": "automatisch",
     "again": "Neu übersetzen",
     "confirmAgain": "Alle anderen Sprachen durch eine neue Übersetzung aus {lang} ersetzen? Ihre Änderungen in diesen Sprachen gehen verloren."
+  },
+  "idPhotoRetention": {
+    "title": "Ausweisfotos: automatisches Löschen",
+    "helper": "Fotos von Ausweisen und Führerscheinen aus der Übergabe werden so viele Tage nach Reiseende automatisch gelöscht. Verträge und Mieterdaten bleiben erhalten.",
+    "days": "Tage nach der Rückgabe",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "errorRange": "Geben Sie eine ganze Zahl von {min} bis {max} ein.",
+    "errorSave": "Speichern fehlgeschlagen. Bitte erneut versuchen."
   }
 }
