@@ -14,6 +14,16 @@
 //   - Package: its price, and the extras it includes are free up to the included quantity;
 //     more of the same extra is charged at the normal price.
 //   - Amounts are rounded to cents; all prices include VAT.
+//
+// Extras system (migration 112):
+//   - calc 'free' costs nothing (the item is still selected, e.g. for preparation).
+//   - per_person charges are multiplied by the guests (adults + children; 1 when not given).
+//   - min_amount / max_amount clamp a charge's line.
+//   - Package parts: quantity × guests when per_person; parts the guest skipped (optional
+//     ones, or ones with an included period they chose not to extend) are not included.
+//     A part with included_units below the rental's units costs extension_amount per piece for
+//     every unit after the included ones ("extension" line), e.g. VIP: Starlink free for 10
+//     nights, then 5 per night.
 
 export type PriceUnit = "night" | "day";
 export type I18n = Partial<Record<string, string>>;
@@ -23,11 +33,15 @@ export interface PricingRate { vehicle_id: string; season_id: string | null; pri
 export interface PricingCharge {
   id: string; kind: "fee" | "extra" | "package"; catalog_extra_id: string | null;
   name_i18n: I18n | null; description_i18n: I18n | null;
-  calc: "per_booking" | "per_unit" | "percent"; amount: number; max_quantity: number;
+  calc: "per_booking" | "per_unit" | "percent" | "free"; amount: number; max_quantity: number;
   active?: boolean;
+  per_person?: boolean; vat_rate?: number | null; min_amount?: number | null; max_amount?: number | null;
 }
 export interface PricingOverride { charge_id: string; vehicle_id: string; disabled: boolean; amount: number | null }
-export interface PricingPackageItem { package_id: string; catalog_extra_id: string; quantity: number }
+export interface PricingPackageItem {
+  package_id: string; catalog_extra_id: string; quantity: number;
+  included_units?: number | null; extension_amount?: number | null; per_person?: boolean; optional?: boolean;
+}
 
 /** The company's price list, as returned by get_widget_pricing() (migration 096). */
 export interface PricingData {
@@ -46,15 +60,20 @@ export interface QuoteInput {
   returnDate: string;   // YYYY-MM-DD
   extras?: Record<string, number>; // catalog extra id → quantity
   packageId?: string | null;
+  adults?: number | null;
+  children?: number | null;
+  /** Package parts (catalog ids) the guest left out or did not extend. */
+  packageSkip?: string[];
 }
 
 export interface QuoteLine {
-  kind: "rental" | "fee" | "package" | "extra";
+  kind: "rental" | "fee" | "package" | "extra" | "extension";
   chargeId?: string;
   catalogExtraId?: string;
   name?: I18n | null;
-  quantity: number;     // units for rental; chargeable quantity for extras; 1 otherwise
+  quantity: number;     // units for rental; chargeable quantity for extras; pieces for extensions; 1 otherwise
   included?: number;    // extras: how many the package covers
+  extraUnits?: number;  // extensions: nights/days after the included ones
   amount: number;
 }
 
@@ -116,26 +135,51 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
     if (o?.disabled) return null;
     return o?.amount != null ? Number(o.amount) : Number(c.amount);
   };
-  const price = (c: PricingCharge, amount: number) =>
-    c.calc === "per_unit" ? amount * units : c.calc === "percent" ? (rental * amount) / 100 : amount;
+  const adults = input.adults != null && input.adults > 0 ? Math.floor(input.adults) : 0;
+  const children = input.children != null && input.children > 0 ? Math.floor(input.children) : 0;
+  const guests = Math.max(1, adults + children);
+  const clamp = (c: PricingCharge, x: number) => {
+    let v = x;
+    if (c.min_amount != null) v = Math.max(v, Number(c.min_amount));
+    if (c.max_amount != null) v = Math.min(v, Number(c.max_amount));
+    return v;
+  };
+  // One piece of a charge (extras multiply by quantity afterwards).
+  const price = (c: PricingCharge, amount: number) => {
+    if (c.calc === "free") return 0;
+    const base = c.calc === "per_unit" ? amount * units : c.calc === "percent" ? (rental * amount) / 100 : amount;
+    return c.per_person ? base * guests : base;
+  };
 
   const lines: QuoteLine[] = [{ kind: "rental", quantity: units, amount: rental }];
 
   for (const c of data.charges.filter((x) => x.kind === "fee")) {
     const amount = available(c);
     if (amount === null) continue;
-    lines.push({ kind: "fee", chargeId: c.id, name: c.name_i18n, quantity: 1, amount: round2(price(c, amount)) });
+    lines.push({ kind: "fee", chargeId: c.id, name: c.name_i18n, quantity: 1, amount: round2(clamp(c, price(c, amount))) });
   }
 
   const included: Record<string, number> = {};
+  const extensions: QuoteLine[] = [];
   if (input.packageId) {
     const pkg = data.charges.find((x) => x.id === input.packageId && x.kind === "package");
     const amount = pkg ? available(pkg) : null;
     if (pkg && amount !== null) {
-      lines.push({ kind: "package", chargeId: pkg.id, name: pkg.name_i18n, quantity: 1, amount: round2(price(pkg, amount)) });
+      lines.push({ kind: "package", chargeId: pkg.id, name: pkg.name_i18n, quantity: 1, amount: round2(clamp(pkg, price(pkg, amount))) });
+      const skip = new Set(input.packageSkip ?? []);
       for (const item of data.package_items.filter((i) => i.package_id === pkg.id)) {
-        included[item.catalog_extra_id] = (included[item.catalog_extra_id] ?? 0) + item.quantity;
+        if (skip.has(item.catalog_extra_id) && isSkippable(item, units)) continue;
+        const pieces = item.quantity * (item.per_person ? guests : 1);
+        included[item.catalog_extra_id] = (included[item.catalog_extra_id] ?? 0) + pieces;
+        const extraUnits = item.included_units != null ? Math.max(0, units - item.included_units) : 0;
+        if (extraUnits > 0 && item.extension_amount != null) {
+          extensions.push({
+            kind: "extension", chargeId: pkg.id, catalogExtraId: item.catalog_extra_id, quantity: pieces, extraUnits,
+            amount: round2(Number(item.extension_amount) * extraUnits * pieces),
+          });
+        }
       }
+      lines.push(...extensions);
     }
   }
 
@@ -148,12 +192,18 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
     const chargeable = qty - free;
     lines.push({
       kind: "extra", chargeId: c.id, catalogExtraId: catalogId, quantity: chargeable, included: free,
-      amount: round2(price(c, amount) * chargeable),
+      amount: chargeable > 0 ? round2(clamp(c, price(c, amount) * chargeable)) : 0,
     });
   }
 
   const total = round2(lines.reduce((sum, l) => sum + l.amount, 0));
   return { ok: true, unit: data.unit, currency: data.currency, nights, units, rental, lines, total };
+}
+
+/** A package part the guest may leave out: an optional one, or one whose included period is
+ *  shorter than the rental (not extending it means it is not supplied). */
+export function isSkippable(item: Pick<PricingPackageItem, "optional" | "included_units">, units: number): boolean {
+  return item.optional === true || (item.included_units != null && item.included_units < units);
 }
 
 /** Name in the guest's language, falling back to English, then any filled-in language. */

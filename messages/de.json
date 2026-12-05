@@ -1284,7 +1284,8 @@
       "chooseFile": "Datei auswählen",
       "photoUrl": "Foto-URL",
       "notes": "Notizen",
-      "active": "Aktiv"
+      "active": "Aktiv",
+      "canOverridePrices": "Darf Preise in Buchungen ändern"
     },
     "errors": {
       "profileNotFound": "Benutzerprofil nicht gefunden",
@@ -1858,7 +1859,8 @@
       "empty": "Keine Extras konfiguriert.",
       "copyFromSk": "Von Originalsprache kopieren (SK)",
       "copyFromSkWarning": "Aus dem Slowakischen kopiert. Bitte vor dem Speichern übersetzen.",
-      "pricingLink": "Preise auf der Seite Preise festlegen →"
+      "pricingLink": "Extras-Katalog öffnen →",
+      "movedToPricing": "Extras, ihre Kategorien und Preise verwalten Sie jetzt auf der Seite Preise."
     },
     "guestInfo": {
       "title": "Gastinformationen",
@@ -2413,7 +2415,34 @@
     "lateHandoverReasonLabel": "Grund für die verspätete Übergabe",
     "lateHandoverReasonPlaceholder": "z. B. Kunde hat früher abgeholt, Abschluss auf dem Tablet vergessen",
     "lateHandoverReasonRequired": "Gib vor dem Abschließen einen Grund für die verspätete Übergabe an.",
-    "handoverDriversBlocked": "Ein Fahrer erfüllt die Fahreranforderungen nicht. Eine Führungskraft muss ihn im Vertragsbereich genehmigen, bevor die Übergabe abgeschlossen werden kann."
+    "handoverDriversBlocked": "Ein Fahrer erfüllt die Fahreranforderungen nicht. Eine Führungskraft muss ihn im Vertragsbereich genehmigen, bevor die Übergabe abgeschlossen werden kann.",
+    "equipment": {
+      "handoverTitle": "Übergebene Ausrüstung",
+      "returnTitle": "Zurückgegebene Ausrüstung",
+      "serial": "Seriennr. {serial}",
+      "parts": "Enthält: {parts}",
+      "inPackage": "Teil des Pakets",
+      "status": {
+        "ok": "OK",
+        "damaged": "Beschädigt",
+        "missing": "Fehlt"
+      },
+      "notePlaceholder": "Was ist passiert? (mindestens 3 Zeichen)",
+      "missingQty": "Wie viele fehlen",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "missingCount": "{count} fehlen",
+      "unitBlocked": "Einheit gesperrt, bis ein Manager sie freigibt",
+      "depositNote": "Beschädigte oder fehlende Ausrüstung: bei Bedarf mit der Kaution verrechnen.",
+      "remaining": "{count, plural, one {Noch # Teil zu prüfen} other {Noch # Teile zu prüfen}}",
+      "errors": {
+        "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+        "locked": "Diese Checkliste ist abgeschlossen. Öffnen Sie sie erneut, um etwas zu ändern.",
+        "note_required": "Geben Sie eine Notiz mit mindestens 3 Zeichen ein.",
+        "invalid_item": "Dieses Teil gehört nicht mehr zur Buchung. Laden Sie die Seite neu.",
+        "incomplete": "Markieren Sie jedes Ausrüstungsteil als OK, beschädigt oder fehlend."
+      }
+    }
   },
   "bookingsImport": {
     "backToBookings": "Zurück zu Buchungen",
@@ -2690,7 +2719,9 @@
       "rentalDays": "{count, plural, one {# Tag} other {# Tage}}",
       "total": "Gesamt inkl. MwSt.",
       "note": "Nur eine Schätzung. Der endgültige Preis wird mit Ihrer Buchung bestätigt.",
-      "minStay": "Mindestaufenthalt für diese Daten: {n, plural, one {# Nacht} other {# Nächte}}."
+      "minStay": "Mindestaufenthalt für diese Daten: {n, plural, one {# Nacht} other {# Nächte}}.",
+      "extensionNights": "{name} × {pieces}: {count, plural, one {# weitere Nacht} other {# weitere Nächte}}",
+      "extensionDays": "{name} × {pieces}: {count, plural, one {# weiterer Tag} other {# weitere Tage}}"
     },
     "request": {
       "ctaButton": "Buchung anfragen",
@@ -2712,12 +2743,25 @@
         "invalid_dates": "Bitte prüfen Sie Ihre Daten.",
         "minStay": "Der Mindestaufenthalt für diese Daten beträgt {n, plural, one {# Nacht} other {# Nächte}}.",
         "terms_required": "Bitte akzeptieren Sie die AGB, um Ihre Anfrage zu senden.",
-        "terms_outdated": "Die AGB wurden gerade aktualisiert. Bitte laden Sie die Seite neu und akzeptieren Sie die neue Version."
+        "terms_outdated": "Die AGB wurden gerade aktualisiert. Bitte laden Sie die Seite neu und akzeptieren Sie die neue Version.",
+        "adults": "Bitte geben Sie die Anzahl der Erwachsenen an (mindestens 1).",
+        "seats": "Dieses Fahrzeug hat {n, plural, one {# Sitzplatz} other {# Sitzplätze}}. Bitte prüfen Sie die Anzahl der Reisenden.",
+        "too_many_guests": "Zu viele Reisende für dieses Fahrzeug. Bitte prüfen Sie die Anzahl der Erwachsenen und Kinder.",
+        "equipment_unavailable": "Leider sind einige Ihrer Auswahlen für die gewählten Daten nicht verfügbar."
       },
       "terms": {
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",
         "required": "Bitte akzeptieren Sie die AGB, um Ihre Anfrage zu senden."
-      }
+      },
+      "guestsTitle": "Reisende",
+      "adults": "Erwachsene",
+      "children": "Kinder",
+      "seatsNote": "Dieses Fahrzeug hat {n, plural, one {# Sitzplatz} other {# Sitzplätze}}.",
+      "perGuest": "pro Person",
+      "otherExtras": "Weitere Extras",
+      "packageChoices": "Wählen Sie, was Sie mit Ihrem Paket mitnehmen:",
+      "extendNote": "Inklusive für {included, plural, one {# Nacht} other {# Nächte}}; {extra, plural, one {# weitere Nacht} other {# weitere Nächte}} für Ihre Reise",
+      "unavailable": "Leider für die gewählten Daten nicht verfügbar"
     }
   },
   "staffPricing": {
@@ -2790,19 +2834,23 @@
       "calcLabel": "Berechnung",
       "calc": {
         "perBooking": "Pro Buchung",
-        "percent": "% des Mietpreises"
+        "percent": "% des Mietpreises",
+        "free": "Kostenlos"
       },
       "maxQty": "Maximale Anzahl",
       "active": "Aktiv",
       "includedExtras": "Enthaltene Extras (Anzahl)",
-      "noCatalog": "Noch keine Extras. Fügen Sie sie unter Unternehmenseinstellungen → Extras hinzu.",
+      "noCatalog": "Noch keine Extras. Fügen Sie sie oben im Extras-Katalog hinzu.",
       "perVehicle": "Pro Fahrzeug",
       "standardAmount": "Standardpreis",
       "errors": {
         "nameRequired": "Geben Sie einen Namen auf {lang} ein.",
         "amount": "Geben Sie einen Preis von 0 oder mehr ein.",
         "percent": "Ein Prozentsatz darf nicht über 100 liegen.",
-        "maxQty": "Die maximale Anzahl muss mindestens 1 sein."
+        "maxQty": "Die maximale Anzahl muss mindestens 1 sein.",
+        "vat": "Der MwSt.-Satz muss zwischen 0 und 100 liegen.",
+        "minMax": "Minimum und Maximum müssen 0 oder mehr sein, und das Minimum darf nicht über dem Maximum liegen.",
+        "partOptions": "Inklusive Nächte/Tage müssen eine ganze Zahl ab 1 sein, der Preis danach 0 oder mehr."
       },
       "fees": {
         "title": "Gebühren",
@@ -2812,8 +2860,8 @@
       },
       "extras": {
         "title": "Extras",
-        "helper": "Ihre Extras aus den Unternehmenseinstellungen. Markieren Sie die online buchbaren und legen Sie den Preis fest.",
-        "catalogLink": "Extras-Liste in den Firmeneinstellungen bearbeiten →"
+        "helper": "Ihre Extras aus dem Katalog oben. Haken Sie an, was Gäste online buchen können, und legen Sie den Preis fest.",
+        "catalogLink": "Katalog bearbeiten ↑"
       },
       "packages": {
         "title": "Pakete",
@@ -2826,9 +2874,102 @@
         "placeholder": "z. B. vip",
         "help": "Optional. Damit können Vertragsvorlagen diese Position verwenden, z. B. '{{box:extra.vip}}'. Kleinbuchstaben, Ziffern und _.",
         "invalid": "Vertragscode: mit einem Buchstaben beginnen, nur Kleinbuchstaben, Ziffern und _ (max. 30)."
+      },
+      "more": {
+        "title": "Weitere Optionen: pro Person, MwSt., Min./Max.",
+        "perPerson": "Pro Person (× Erwachsene + Kinder)",
+        "vatRate": "MwSt.-Satz % (leer = Firmenstandard)",
+        "minAmount": "Mindestens pro Buchung ({currency})",
+        "maxAmount": "Höchstens pro Buchung ({currency})"
+      },
+      "part": {
+        "included": "Inklusive Nächte/Tage (leer = ganze Miete)",
+        "wholeRental": "ganze Miete",
+        "extension": "Preis danach ({currency}) · {unit}",
+        "perPerson": "Pro Person",
+        "optional": "Gast kann es weglassen"
       }
     },
-    "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher sehen Gäste diese Preise noch nicht. Sie können sie schon jetzt einrichten; wenden Sie sich zur Aktivierung an CamperFlow."
+    "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher sehen Gäste diese Preise noch nicht. Sie können sie schon jetzt einrichten; wenden Sie sich zur Aktivierung an CamperFlow.",
+    "catalog": {
+      "title": "Extras-Katalog",
+      "helper": "Alles, was Sie zu einer Buchung vermieten oder anbieten: Ausrüstung, Leistungen und Upgrades. Die Preise legen Sie unten im Bereich Extras fest.",
+      "categories": "Kategorien",
+      "categoryName": "Name der neuen Kategorie",
+      "addCategory": "Kategorie hinzufügen",
+      "confirmDeleteCategory": "Diese Kategorie löschen? Die Extras bleiben, ohne Kategorie.",
+      "empty": "Noch keine Extras.",
+      "addExtra": "Extra hinzufügen",
+      "newExtra": "Neues Extra",
+      "inactive": "inaktiv",
+      "name": "Name",
+      "nameRequired": "Geben Sie einen Namen in {lang} ein.",
+      "category": "Kategorie",
+      "noCategory": "Keine Kategorie",
+      "type": "Art",
+      "types": {
+        "counted": "Gezählt (z. B. Stühle)",
+        "tracked": "Einzelgerät (z. B. Starlink)",
+        "consumable": "Verbrauchsartikel (z. B. Gas)",
+        "service": "Leistung (z. B. Reinigung)",
+        "upgrade": "Upgrade (z. B. bevorzugte Übergabe)"
+      },
+      "selectableBy": "Wer kann es wählen",
+      "selectable": {
+        "both": "Gäste und Team",
+        "guest": "Nur Gäste",
+        "staff": "Nur Team"
+      },
+      "description": "Beschreibung",
+      "components": "Bestandteile (eine pro Zeile)",
+      "componentsPlaceholder": "Schüssel\nRouter\nKabel",
+      "componentsHelp": "Optional. Werden bei Übergabe und Rückgabe einzeln geprüft.",
+      "required": "Pflicht",
+      "defaultSelected": "Standardmäßig ausgewählt",
+      "onChecklist": "Auf Checklisten",
+      "active": "Aktiv",
+      "otherLanguages": "Weitere Sprachen (optional, leer = Standardsprache)",
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "delete": "Löschen",
+      "confirmDelete": "Dieses Extra löschen? Die Preiseinstellungen bleiben, es wird aber nicht mehr angeboten.",
+      "pricesBelow": "Preise, Pakete und Online-Buchung legen Sie in den Bereichen unten fest."
+    },
+    "stock": {
+      "title": "Bestand und Verfügbarkeit",
+      "helpTracked": "Jede Einheit wird einzeln gebucht und kann nicht in zwei Buchungen gleichzeitig sein. Keine Einheiten = unbegrenzt.",
+      "helpCounted": "Wie viele Sie haben. Leer = unbegrenzt.",
+      "noUnits": "Noch keine Einheiten: unbegrenzt.",
+      "addCount": "Anzahl",
+      "addUnits": "Einheiten hinzufügen",
+      "unitsAdded": "{count, plural, one {# Einheit hinzugefügt.} other {# Einheiten hinzugefügt.}}",
+      "block": "Sperren",
+      "blockReason": "Grund (beschädigt, fehlt, Wartung…)",
+      "blockSave": "Einheit sperren",
+      "blocked": "Einheit gesperrt.",
+      "unblock": "Entsperren",
+      "unblocked": "Einheit wieder verfügbar.",
+      "blockedWith": "Gesperrt: {reason}",
+      "deleteUnit": "Löschen",
+      "unitDeleted": "Einheit gelöscht.",
+      "stock": "Bestand",
+      "unlimited": "Unbegrenzt",
+      "turnaround": "Vorbereitung nach Rückgabe (Stunden)",
+      "reserved": "Für Pakete reserviert",
+      "standaloneWindow": "Einzeln buchbar (Tage vor Abholung)",
+      "packageWindow": "In Paketen buchbar (Tage vor Abholung)",
+      "noLimit": "Keine Grenze",
+      "save": "Bestand speichern",
+      "saved": "Gespeichert.",
+      "errors": {
+        "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+        "values": "Bitte ganze Zahlen ab 0 eingeben (Vorbereitung höchstens 720 Stunden).",
+        "count": "Zwischen 1 und 50 Einheiten hinzufügen.",
+        "blockReason": "Geben Sie einen Grund mit mindestens 3 Zeichen ein.",
+        "inUse": "Diese Einheit hat Buchungen. Sperren Sie sie stattdessen."
+      },
+      "serial": "Seriennummer"
+    }
   },
   "bookingRequestEmail": {
     "subject": "Ihre Buchungsanfrage – {company}",
@@ -2913,7 +3054,11 @@
       "label": "AGB",
       "accepted": "Version {version} ({language}) akzeptiert am {at}",
       "emailed": "PDF an den Gast gesendet"
-    }
+    },
+    "guests": "Reisende",
+    "guestsValue": "{adults} Erwachsene, {children} Kinder",
+    "packageSkipped": "Nicht aus dem Paket",
+    "extensions": "Verlängerte Artikel"
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -3281,14 +3426,17 @@
     "steps": {
       "check": "Vertragsdaten prüfen",
       "id": "Ausweis des Mieters prüfen",
-      "staff": "Unterschrift des Mitarbeiters"
+      "staff": "Unterschrift des Mitarbeiters",
+      "print": "Vertrag drucken",
+      "upload": "Unterschriebene Seiten hochladen"
     },
     "check": {
       "help": "Prüfen Sie die Preise und beantworten Sie die Fragen, bevor Sie das Tablet dem Mieter geben. Änderungen gelten nur für diesen Vertrag.",
       "questions": "Fragen",
       "prices": "Preise",
       "showAll": "Alle Felder anzeigen",
-      "hideAll": "Andere Felder ausblenden"
+      "hideAll": "Andere Felder ausblenden",
+      "paperHelp": "Prüfen Sie die Preise und beantworten Sie die Fragen. Sie werden genau so gedruckt und mit diesem Vertrag gespeichert."
     },
     "id": {
       "help": "Vergleichen Sie den Mieter mit seinem Ausweis. Gespeichert werden nur die Art und die letzten 4 Zeichen der Nummer.",
@@ -3311,7 +3459,8 @@
     "done": {
       "title": "Vertrag unterschrieben",
       "emailed": "Der unterschriebene Vertrag wurde an {email} geschickt.",
-      "notEmailed": "Unterschrieben. Es wurde keine E-Mail gesendet – öffnen Sie das unterschriebene PDF in der Vertragskarte und geben Sie es dem Mieter."
+      "notEmailed": "Unterschrieben. Es wurde keine E-Mail gesendet – öffnen Sie das unterschriebene PDF in der Vertragskarte und geben Sie es dem Mieter.",
+      "paperNotEmailed": "Auf Papier unterschrieben. Es wurde keine E-Mail gesendet – der Mieter behält sein unterschriebenes Exemplar."
     },
     "errors": {
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
@@ -3324,7 +3473,13 @@
       "id": "Wählen Sie das Dokument und geben Sie die letzten 4 Zeichen seiner Nummer ein.",
       "consent": "Der Mieter muss zuerst die Zustimmung ankreuzen.",
       "name": "Geben Sie den Namen ein.",
-      "signature": "Eine Unterschrift fehlt."
+      "signature": "Eine Unterschrift fehlt.",
+      "paper_changed": "Der Vertrag wurde nach dem Drucken geändert. Drucken Sie ihn erneut und lassen Sie das neue Exemplar unterschreiben.",
+      "not_printed": "Drucken Sie den Vertrag zuerst.",
+      "file_missing": "Eine hochgeladene Seite fehlt. Bitte laden Sie die Seiten erneut hoch.",
+      "files": "Fügen Sie ein Foto jeder unterschriebenen Seite hinzu.",
+      "file_type": "{name} kann nicht verwendet werden. Laden Sie Fotos (JPEG, PNG) oder ein PDF bis 10 MB hoch.",
+      "upload_failed": "Die Seiten konnten nicht hochgeladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut."
     },
     "card": {
       "title": "Mietvertrag",
@@ -3334,10 +3489,34 @@
       "sign": "Auf dem Tablet unterschreiben",
       "continue": "Unterschrift fortsetzen",
       "openPdf": "Unterschriebenes PDF öffnen",
-      "paper": "Dieser Vertrag wird auf Papier unterschrieben (Einstellungen → Bedingungen). Drucken Sie ihn aus und unterschreiben Sie ihn mit dem Mieter.",
+      "paper": "Dieser Vertrag wird auf Papier unterschrieben (Einstellungen → Bedingungen). Drucken Sie ihn, unterschreiben Sie ihn mit dem Mieter und laden Sie Fotos der unterschriebenen Seiten hoch.",
       "noTemplate": "Für diese Mieterart gibt es noch keine Vertragsvorlage. Ein Manager kann sie unter Einstellungen → Bedingungen anlegen.",
       "language": "Vertragssprache",
-      "languageAuto": "Automatisch"
+      "languageAuto": "Automatisch",
+      "signedPaper": "Auf Papier unterschrieben {at}",
+      "signedPage": "Unterschriebene Seite {n}",
+      "sendAgain": "An Mieter mailen",
+      "emailed": "Gesendet an {email}.",
+      "noEmail": "Die Buchung hat keine E-Mail des Mieters.",
+      "emailFailed": "Die E-Mail konnte nicht gesendet werden.",
+      "void": "Vertrag stornieren",
+      "voidHelp": "Der stornierte Vertrag bleibt gespeichert und Sie können einen neuen unterschreiben. Geben Sie den Grund an.",
+      "voidReason": "Grund (z. B. falsche Daten)",
+      "voidConfirm": "Stornieren",
+      "print": "Vertrag drucken",
+      "printFallback": "Zum Unterschreiben auf Papier drucken",
+      "upload": "Unterschriebene Seiten hochladen"
+    },
+    "paper": {
+      "printHelp": "Öffnen Sie das PDF und drucken Sie es. Es ist derselbe Vertrag wie auf dem Tablet, mit leeren Unterschriftszeilen. Mieter und Sie unterschreiben jedes Exemplar von Hand.",
+      "openPrint": "PDF zum Drucken öffnen",
+      "print": "Vertrag drucken",
+      "uploadHelp": "Fotografieren oder scannen Sie jede unterschriebene Seite und laden Sie sie hoch. Sie werden vertraulich mit diesem Vertrag gespeichert.",
+      "renterName": "Name des Mieters (wie unterschrieben)",
+      "pages": "Unterschriebene Seiten",
+      "pagesHelp": "Fotos oder ein PDF, bis zu {max} Dateien.",
+      "chosen": "{count, plural, one {# Datei ausgewählt} other {# Dateien ausgewählt}}",
+      "finish": "Als unterschrieben speichern"
     }
   },
   "driverEligibility": {
@@ -3390,6 +3569,89 @@
       "range": "Alter 16–120 und Führerscheinjahre 0–80, in ganzen Zahlen.",
       "minMax": "Das Mindestalter darf nicht über dem Höchstalter liegen.",
       "save": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    }
+  },
+  "bookingExtras": {
+    "title": "Extras & Paket",
+    "loading": "Wird geladen…",
+    "helper": "Was der Gast gebucht hat, mit den bei der Buchung gespeicherten Preisen. Spätere Preisänderungen ändern diese Positionen nicht.",
+    "total": "Extras gesamt: {amount}",
+    "empty": "Für diese Buchung sind noch keine Extras, kein Paket und keine Gebühren gespeichert.",
+    "unnamed": "(ohne Namen)",
+    "cancel": "Abbrechen",
+    "includedInPackage": "({count} im Paket)",
+    "extraUnits": "(+{count} über das Paket hinaus)",
+    "edit": "Reisende, Paket oder Extras ändern",
+    "adults": "Erwachsene",
+    "children": "Kinder",
+    "seats": "Sitzplätze im Fahrzeug: {count}",
+    "noOptions": "Keine Extras oder Pakete in der Preisliste. Fügen Sie sie unter Preise hinzu.",
+    "package": "Paket",
+    "noPackage": "Kein Paket",
+    "skipLegend": "Aus dem Paket weglassen",
+    "extras": "Extras (Anzahl)",
+    "save": "Neu berechnen und speichern",
+    "saved": "Gespeichert. Nur geänderte Positionen wurden neu berechnet.",
+    "kind": {
+      "package": "Paket",
+      "extension": "Paketverlängerung",
+      "extra": "Extra",
+      "fee": "Gebühr"
+    },
+    "override": {
+      "open": "Preis ändern",
+      "remove": "Preisänderung entfernen",
+      "amount": "Neuer Preis",
+      "reason": "Grund (Pflicht)",
+      "save": "Preis speichern",
+      "saved": "Preis geändert.",
+      "removed": "Preisänderung entfernt.",
+      "reasonShown": "Preis geändert: {reason}"
+    },
+    "history": {
+      "title": "Verlauf ({count})",
+      "add": "Hinzugefügt: {name}",
+      "change": "Geändert: {name}",
+      "remove": "Entfernt: {name}",
+      "override": "Preis geändert: {name}",
+      "override_removed": "Preisänderung entfernt: {name}"
+    },
+    "errors": {
+      "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+      "not_found": "Buchung nicht gefunden.",
+      "no_vehicle": "Legen Sie zuerst Fahrzeug und Daten der Buchung fest.",
+      "invalid_dates": "Für die Buchungsdaten kann kein Preis berechnet werden.",
+      "no_prices": "Keine Preisliste gefunden.",
+      "too_many_guests": "Mehr Reisende als Sitzplätze im Fahrzeug.",
+      "invalid_input": "Bitte prüfen Sie die Werte.",
+      "save_failed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "not_allowed": "Sie dürfen keine Preise ändern.",
+      "reason_required": "Geben Sie einen Grund mit mindestens 5 Zeichen ein.",
+      "equipment_unavailable": "Ein Teil der Ausrüstung ist für diese Daten nicht frei.",
+      "invalid_unit": "Diese Einheit kann nicht verwendet werden.",
+      "unit_taken": "Diese Einheit ist für diese Daten bereits gebucht."
+    },
+    "equipment": {
+      "title": "Ausrüstung",
+      "source": {
+        "package": "Paket",
+        "standalone": "Einzeln"
+      },
+      "swapped": "Einheit geändert.",
+      "overridden": "Mit Ausnahme gespeichert: {reason}",
+      "overrideReason": "Grund für die Ausnahme",
+      "saveAnyway": "Trotzdem speichern",
+      "reason": {
+        "no_stock": "für diese Daten nichts frei",
+        "reserved_for_packages": "für Pakete reserviert",
+        "window": "außerhalb des Buchungszeitraums"
+      },
+      "handedOver": "Übergeben",
+      "returned": {
+        "ok": "OK zurück",
+        "damaged": "Beschädigt zurück",
+        "missing": "Bei Rückgabe fehlend"
+      }
     }
   },
   "widgetEmbed": {

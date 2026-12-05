@@ -3,10 +3,11 @@
 import { useState, useEffect, useRef, FormEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
-import { quote, localName, type PricingData } from '@/lib/booking/pricing'
+import { quote, localName, formatMoney, isSkippable, type PricingData } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import WidgetQuote from './WidgetQuote'
 import { termsPublicUrl } from '@/lib/legal/terms'
+import { createClient } from '@/lib/supabase/client'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
@@ -42,7 +43,8 @@ const LABEL_STYLE: React.CSSProperties = {
   display: 'block', fontSize: 13, fontWeight: 500, color: '#374151', marginBottom: 4,
 }
 
-const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated'] as const
+const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable'] as const
+const DAY_MS = 86_400_000
 
 export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options }: Props) {
   const t = useTranslations('widget')
@@ -52,8 +54,13 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [vehicleId, setVehicleId] = useState(vehicles.length === 1 ? vehicles[0].id : '')
   const [pickupDate, setPickupDate] = useState('')
   const [returnDate, setReturnDate] = useState('')
-  const [extras, setExtras] = useState<Record<string, number>>({})
+  // Preselected extras (migration 112) start ticked; required ones can't be removed.
+  const [extras, setExtras] = useState<Record<string, number>>(() =>
+    Object.fromEntries(options.extras.filter((x) => x.default_selected || x.required).map((x) => [x.catalog_extra_id, 1])))
   const [packageId, setPackageId] = useState<string>('')
+  const [packageSkip, setPackageSkip] = useState<string[]>([])
+  const [adults, setAdults] = useState('')
+  const [children, setChildren] = useState('0')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -87,10 +94,60 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // Only what the chosen vehicle offers.
   const visibleExtras = options.extras.filter((e) => !vehicleId || !e.disabled_for.includes(vehicleId))
   const visiblePackages = options.packages.filter((p) => !vehicleId || !p.disabled_for.includes(vehicleId))
+  // Guests (migration 112): required, at most the vehicle's seats when known.
+  const nAdults = Math.floor(Number(adults) || 0)
+  const nChildren = Math.max(0, Math.floor(Number(children) || 0))
+  const guests = nAdults + nChildren
+  const seats = vehicleId ? options.seats?.[vehicleId] : undefined
+  // Per-person extras are ticked, and come in one piece per guest.
   const chosenExtras = Object.fromEntries(
-    Object.entries(extras).filter(([id, n]) => n > 0 && visibleExtras.some((e) => e.catalog_extra_id === id)),
+    visibleExtras
+      .map((e) => {
+        const n = e.required ? Math.max(1, extras[e.catalog_extra_id] ?? 1) : (extras[e.catalog_extra_id] ?? 0)
+        return [e.catalog_extra_id, n > 0 && e.per_person ? Math.max(1, guests) : n] as const
+      })
+      .filter(([, n]) => n > 0),
   )
   const chosenPackage = visiblePackages.some((p) => p.id === packageId) ? packageId : ''
+  const chosenPackageRow = visiblePackages.find((p) => p.id === chosenPackage)
+  const nights = pickupDate && returnDate && returnDate > pickupDate
+    ? Math.round((Date.parse(returnDate) - Date.parse(pickupDate)) / DAY_MS) : 0
+  const units = pricing?.unit === 'day' && nights > 0 ? nights + 1 : nights
+  // Package parts the guest can leave out for these dates (optional, or included for fewer units).
+  const skippable = chosenPackageRow && units > 0 ? chosenPackageRow.items.filter((i) => isSkippable(i, units)) : []
+  const chosenSkip = packageSkip.filter((id) => skippable.some((i) => i.catalog_extra_id === id))
+  const money = (n: number) => (pricing ? formatMoney(n, pricing.currency, locale) : '')
+  // Extras grouped by the company's categories (in their order), uncategorised last.
+  const categories = options.categories ?? []
+  const extraGroups = [
+    ...categories.map((c) => ({ id: c.id as string | null, name: localName(c.name_i18n, locale), items: visibleExtras.filter((x) => x.category_id === c.id) })),
+    { id: null, name: categories.length ? t('request.otherExtras') : '', items: visibleExtras.filter((x) => !x.category_id || !categories.some((c) => c.id === x.category_id)) },
+  ].filter((g) => g.items.length > 0)
+
+  // Equipment availability (migration 116), checked straight against the database as anon:
+  // yes/no answers only (no stock numbers). Re-checked shortly after dates, guests or choices change.
+  const [eq, setEq] = useState<{ unavailable: string[]; full: string[]; packages: string[] }>({ unavailable: [], full: [], packages: [] })
+  const eqKey = pickupDate && returnDate && returnDate > pickupDate
+    ? JSON.stringify([pickupDate, returnDate, chosenExtras, chosenPackage, chosenSkip, nAdults, nChildren]) : ''
+  useEffect(() => {
+    if (!eqKey) return
+    let stale = false
+    const timer = setTimeout(async () => {
+      const [p, r, x, pkg, skip, a, c] = JSON.parse(eqKey)
+      const { data } = await createClient().rpc('check_widget_equipment', {
+        p_company_id: companyId, p_pickup_date: p, p_return_date: r, p_extras: x,
+        p_package_id: pkg || null, p_package_skip: pkg ? skip : [], p_adults: a || null, p_children: c,
+      })
+      const d = data as { ok?: boolean; unavailable?: string[]; extras_full?: string[]; packages_unavailable?: string[] } | null
+      if (!stale && d?.ok) setEq({ unavailable: d.unavailable ?? [], full: d.extras_full ?? [], packages: d.packages_unavailable ?? [] })
+    }, 400)
+    return () => { stale = true; clearTimeout(timer) }
+  }, [eqKey, companyId])
+  const eqNow = eqKey ? eq : { unavailable: [], full: [], packages: [] }
+  const extraOut = (id: string) => eqNow.unavailable.includes(id)
+  const extraFull = (id: string) => eqNow.full.includes(id)
+  const packageOut = (id: string) => eqNow.packages.includes(id)
+  const unavailableNote = <span data-testid="unavailable-note" style={{ display: 'block', fontSize: 12, color: '#b91c1c' }}>{t('request.unavailable')}</span>
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -98,6 +155,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (vehicles.length > 1 && !vehicleId) { setError(t('enquiry.errorVehicle')); return }
     if (!name.trim() || !email.trim() || !pickupDate || !returnDate) { setError(t('enquiry.errorRequired')); return }
     if (returnDate <= pickupDate) { setError(t('enquiry.errorReturnDate')); return }
+    if (nAdults < 1) { setError(t('request.errors.adults')); return }
+    if ((chosenPackage && packageOut(chosenPackage)) || Object.keys(chosenExtras).some(extraOut)) { setError(t('request.errors.equipment_unavailable')); return }
+    if (seats != null && guests > seats) { setError(t('request.errors.seats', { n: seats })); return }
     if (options.terms && !termsAccepted) { setError(t('request.terms.required')); return }
     if (pricing) {
       const q = quote(pricing, { vehicleId, pickupDate, returnDate })
@@ -113,6 +173,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           companyId, vehicleId, pickupDate, returnDate,
           name: name.trim(), email: email.trim(), phone: phone.trim(), message: message.trim(),
           locale, extras: chosenExtras, packageId: chosenPackage || null,
+          adults: nAdults, children: nChildren, packageSkip: chosenPackage ? chosenSkip : [],
           website, startedAt: startedAt.current,
           termsDocumentId: options.terms && termsAccepted ? options.terms.id : null,
         }),
@@ -177,6 +238,23 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </div>
       </div>
 
+      <fieldset style={{ border: 'none', padding: 0, margin: 0 }} data-testid="request-guests">
+        <legend style={sectionTitle}>{t('request.guestsTitle')}</legend>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <div style={{ flex: '1 1 120px' }}>
+            <label htmlFor="wf-adults" style={LABEL_STYLE}>{t('request.adults')} <span style={{ color: '#ef4444' }}>*</span></label>
+            <input id="wf-adults" data-testid="request-adults" type="number" inputMode="numeric" min={1} max={seats ?? 99}
+              value={adults} onChange={e => setAdults(e.target.value)} style={INPUT_STYLE} required />
+          </div>
+          <div style={{ flex: '1 1 120px' }}>
+            <label htmlFor="wf-children" style={LABEL_STYLE}>{t('request.children')}</label>
+            <input id="wf-children" data-testid="request-children" type="number" inputMode="numeric" min={0} max={seats ?? 99}
+              value={children} onChange={e => setChildren(e.target.value)} style={INPUT_STYLE} />
+          </div>
+        </div>
+        {seats != null && <p style={{ margin: '4px 0 0', fontSize: 12, color: '#888' }}>{t('request.seatsNote', { n: seats })}</p>}
+      </fieldset>
+
       {visiblePackages.length > 0 && (
         <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
           <legend style={sectionTitle}>{t('request.packageTitle')}</legend>
@@ -189,8 +267,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
               const perks = localName(p.description_i18n, locale)
               const items = p.items.map(i => `${extraName(i.catalog_extra_id)}${i.quantity > 1 ? ` × ${i.quantity}` : ''}`).filter(Boolean)
               return (
-                <label key={p.id} style={{ display: 'flex', gap: 8, fontSize: 14, cursor: 'pointer', alignItems: 'flex-start' }}>
+                <label key={p.id} data-unavailable={packageOut(p.id) ? 'true' : 'false'}
+                  style={{ display: 'flex', gap: 8, fontSize: 14, cursor: packageOut(p.id) && chosenPackage !== p.id ? 'not-allowed' : 'pointer', alignItems: 'flex-start', opacity: packageOut(p.id) ? 0.6 : 1 }}>
                   <input type="radio" name="wf-package" id={`wf-package-${p.id}`} data-testid={`package-${p.id}`}
+                    disabled={packageOut(p.id) && chosenPackage !== p.id}
                     checked={chosenPackage === p.id} onChange={() => setPackageId(p.id)} style={{ marginTop: 3 }} />
                   <span>
                     <span style={{ fontWeight: 500 }}>{localName(p.name_i18n, locale)}</span>
@@ -198,11 +278,37 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                     {items.length > 0 && (
                       <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{t('request.packageIncludes', { items: items.join(', ') })}</span>
                     )}
+                    {packageOut(p.id) && unavailableNote}
                   </span>
                 </label>
               )
             })}
           </div>
+          {skippable.length > 0 && (
+            <div data-testid="package-choices" style={{ marginTop: 10, padding: '10px 12px', border: '1px solid #e5e5e5', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span style={{ fontSize: 13, color: '#374151' }}>{t('request.packageChoices')}</span>
+              {skippable.map(i => {
+                const extraUnits = i.included_units != null ? Math.max(0, units - i.included_units) : 0
+                const pieces = i.quantity * (i.per_person ? Math.max(1, guests) : 1)
+                const cost = extraUnits > 0 && i.extension_amount != null ? Number(i.extension_amount) * extraUnits * pieces : 0
+                return (
+                  <label key={i.catalog_extra_id} style={{ display: 'flex', gap: 8, fontSize: 14, cursor: 'pointer', alignItems: 'flex-start' }}>
+                    <input type="checkbox" data-testid={`package-take-${i.catalog_extra_id}`} checked={!chosenSkip.includes(i.catalog_extra_id)}
+                      onChange={e => setPackageSkip(prev => e.target.checked ? prev.filter(x => x !== i.catalog_extra_id) : [...prev, i.catalog_extra_id])}
+                      style={{ marginTop: 3 }} />
+                    <span>
+                      {extraName(i.catalog_extra_id)}
+                      {extraUnits > 0 && i.included_units != null && (
+                        <span style={{ display: 'block', fontSize: 12, color: '#888' }}>
+                          {t('request.extendNote', { included: i.included_units, extra: extraUnits })}{cost > 0 && pricing ? ` · +${money(cost)}` : ''}
+                        </span>
+                      )}
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          )}
         </fieldset>
       )}
 
@@ -210,20 +316,49 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
           <legend style={sectionTitle}>{t('request.extrasTitle')}</legend>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {visibleExtras.map(x => (
-              <div key={x.catalog_extra_id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14 }}>{extraNames[x.catalog_extra_id]}</label>
-                <input
-                  id={`wf-extra-${x.catalog_extra_id}`}
-                  data-testid={`extra-qty-${x.catalog_extra_id}`}
-                  type="number" inputMode="numeric" min={0} max={x.max_quantity}
-                  value={extras[x.catalog_extra_id] ?? 0}
-                  onChange={e => {
-                    const n = Math.max(0, Math.min(x.max_quantity, Math.floor(Number(e.target.value) || 0)))
-                    setExtras(prev => ({ ...prev, [x.catalog_extra_id]: n }))
-                  }}
-                  style={{ ...INPUT_STYLE, width: 72, textAlign: 'center' }}
-                />
+            {extraGroups.map(g => (
+              <div key={g.id ?? 'none'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }} data-testid={`extra-group-${g.id ?? 'none'}`}>
+                {g.name && <span style={{ fontSize: 12, fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: 0.4 }}>{g.name}</span>}
+                {g.items.map(x => {
+                  const desc = localName(x.description_i18n ?? null, locale)
+                  const tick = x.per_person || x.required || x.max_quantity <= 1
+                  return (
+                    <div key={x.catalog_extra_id} data-testid={`extra-row-${x.catalog_extra_id}`}
+                      data-unavailable={extraOut(x.catalog_extra_id) ? 'true' : 'false'} data-full={extraFull(x.catalog_extra_id) ? 'true' : 'false'}
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                      <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14 }}>
+                        {extraNames[x.catalog_extra_id]}
+                        {x.per_person && <span style={{ fontSize: 12, color: '#888' }}> · {t('request.perGuest')}</span>}
+                        {desc && <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{desc}</span>}
+                        {(extraOut(x.catalog_extra_id) || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))) && unavailableNote}
+                      </label>
+                      {tick ? (
+                        <input
+                          id={`wf-extra-${x.catalog_extra_id}`}
+                          data-testid={`extra-qty-${x.catalog_extra_id}`}
+                          type="checkbox" disabled={x.required || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))}
+                          checked={x.required || (extras[x.catalog_extra_id] ?? 0) > 0}
+                          onChange={e => setExtras(prev => ({ ...prev, [x.catalog_extra_id]: e.target.checked ? 1 : 0 }))}
+                          style={{ width: 18, height: 18 }}
+                        />
+                      ) : (
+                        <input
+                          id={`wf-extra-${x.catalog_extra_id}`}
+                          data-testid={`extra-qty-${x.catalog_extra_id}`}
+                          type="number" inputMode="numeric" min={0}
+                          max={extraFull(x.catalog_extra_id) ? (extras[x.catalog_extra_id] ?? 0) : x.max_quantity}
+                          value={extras[x.catalog_extra_id] ?? 0}
+                          onChange={e => {
+                            const cap = extraFull(x.catalog_extra_id) ? (extras[x.catalog_extra_id] ?? 0) : x.max_quantity
+                            const n = Math.max(0, Math.min(cap, Math.floor(Number(e.target.value) || 0)))
+                            setExtras(prev => ({ ...prev, [x.catalog_extra_id]: n }))
+                          }}
+                          style={{ ...INPUT_STYLE, width: 72, textAlign: 'center' }}
+                        />
+                      )}
+                    </div>
+                  )
+                })}
               </div>
             ))}
           </div>
@@ -231,7 +366,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       )}
 
       <WidgetQuote pricing={pricing} vehicleId={vehicleId} pickupDate={pickupDate} returnDate={returnDate}
-        extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames} />
+        extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames}
+        adults={nAdults || null} childCount={nChildren} packageSkip={chosenSkip} />
 
       <div>
         <label htmlFor="wf-name" style={LABEL_STYLE}>{t('enquiry.nameLabel')} <span style={{ color: '#ef4444' }}>*</span></label>
