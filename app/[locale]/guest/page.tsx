@@ -5,6 +5,7 @@ import { readGuestToken, guestBookingArgs, guestQuery, guestTokenQuery } from "@
 import type { ReactNode } from "react";
 import TripTimeline, { type TripStatus } from "@/components/guest/TripTimeline";
 import { packingLists } from "@/lib/guest/packing";
+import { tripPack, hasPackContent, PACK_SELECT } from "@/lib/guest/tripPack";
 
 // Guest portal PR 1: Park4night store pages (shown only when the company switches it on).
 const PARK4NIGHT_IOS = "https://apps.apple.com/app/id430946556";
@@ -119,6 +120,20 @@ const icons: Record<string, ReactNode> = {
     <div style={iconWrap}>
       <svg width="24" height="24" stroke="currentColor" fill="none">
         <path strokeWidth="2" d="M15 7a2 2 0 110 4 2 2 0 010-4zm-2 3L4 19v2h3v-2h2v-2h2l2.5-2.5" />
+      </svg>
+    </div>
+  ),
+  pack: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z" />
+      </svg>
+    </div>
+  ),
+  photos: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm9 9a4 4 0 100-8 4 4 0 000 8z" />
       </svg>
     </div>
   ),
@@ -249,19 +264,24 @@ try{
   const tp = await getTranslations({ locale, namespace: "guestPortal" });
   // Guest portal PR 4 (migration 122): the "Pickup and return time" card when the company has slots.
   // Guest portal PR 5 (migration 123): problem / out-of-hours return / lost & found, when open.
-  const [{ data: tripRaw }, { data: contentRaw }, { data: slotsRaw }, { data: reportsRaw }] = await Promise.all([
+  // Guest portal PR 6a: trip pack (company content) and trip photos (migration 124) cards.
+  const [{ data: tripRaw }, { data: contentRaw }, { data: slotsRaw }, { data: reportsRaw }, { data: photosRaw }] = await Promise.all([
     supabase.rpc("get_guest_trip_status", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
     booking.company_id
-      ? supabase.from("company_settings").select("included_items, guest_content_i18n").eq("id", booking.company_id).maybeSingle()
+      ? supabase.from("company_settings").select(PACK_SELECT).eq("id", booking.company_id).maybeSingle()
       : Promise.resolve({ data: null }),
     token ? supabase.rpc("get_guest_slots", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
     token ? supabase.rpc("get_guest_reports", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
+    token ? supabase.rpc("get_guest_trip_photos", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
   ]);
+  const photos = photosRaw as { enabled?: boolean; open?: boolean; photos?: unknown[] } | null;
+  const showPhotos = !!photos && ((photos.enabled && photos.open) || (photos.photos?.length ?? 0) > 0);
+  const hasPack = hasPackContent(tripPack(contentRaw as Record<string, unknown> | null, locale));
   const reports = reportsRaw as { problem_open?: boolean; lost_open?: boolean; self_return_open?: boolean; reports?: unknown[] } | null;
   const showReport = !!reports && (reports.problem_open || reports.lost_open || (reports.reports?.length ?? 0) > 0);
   const slotsEnabled = (slotsRaw as { enabled?: boolean } | null)?.enabled === true;
   const trip = tripRaw as (TripStatus & { park4night: boolean }) | null;
-  const packing = packingLists(contentRaw, locale);
+  const packing = packingLists(contentRaw as Parameters<typeof packingLists>[0], locale);
   const hasPacking = packing.inVan.length > 0 || packing.bring.length > 0;
 
   const cards: { key: string; functional: boolean; href: string }[] = [
@@ -273,6 +293,8 @@ try{
     { key: "returnInfo",     functional: true, href: `/${locale}/guest/return?${guestQuery(code, token)}` },
     ...(hasPacking ? [{ key: "packing", functional: true, href: `/${locale}/guest/packing?${guestQuery(code, token)}` }] : []),
     { key: "faq",            functional: true, href: `/${locale}/guest/faq?${guestQuery(code, token)}` },
+    ...(hasPack ? [{ key: "pack", functional: true, href: `/${locale}/guest/pack?${guestQuery(code, token)}` }] : []),
+    ...(showPhotos ? [{ key: "photos", functional: true, href: `/${locale}/guest/photos?${guestQuery(code, token)}` }] : []),
     { key: "help",           functional: true, href: `/${locale}/guest/help?${guestQuery(code, token)}` },
     { key: "emergency",      functional: true, href: `/${locale}/guest/emergency?${guestQuery(code, token)}` },
   ];

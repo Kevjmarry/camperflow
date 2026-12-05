@@ -1546,7 +1546,9 @@
       "feedback": "Opinia o podróży",
       "slots": "Godzina odbioru i zwrotu",
       "report": "Zgłoś problem / zgubę",
-      "selfReturn": "Zwrot poza godzinami otwarcia"
+      "selfReturn": "Zwrot poza godzinami otwarcia",
+      "pack": "Pakiet podróży (druk / PDF)",
+      "photos": "Udostępnij zdjęcia z podróży"
     }
   },
   "staffGuestContent": {
@@ -1608,7 +1610,8 @@
       "helpIntro": "Wprowadzenie do pomocy",
       "quickFixes": "Szybkie rozwiązania",
       "howToVideos": "Filmy instruktażowe",
-      "selfReturnSection": "Zwrot poza godzinami otwarcia"
+      "selfReturnSection": "Zwrot poza godzinami otwarcia",
+      "tripPhotosSection": "Zdjęcia gości z podróży"
     },
     "helpers": {
       "bringItems": "Co goście mają spakować sami, jedna pozycja w wierszu. Pokazywane razem z „W cenie” na liście do spakowania.",
@@ -3344,6 +3347,62 @@
         "not_found": "Nie znaleziono rezerwacji.",
         "generic": "Coś poszło nie tak. Spróbuj ponownie lub zadzwoń."
       }
+    },
+    "pack": {
+      "back": "Powrót do podróży",
+      "print": "Zapisz jako PDF / drukuj",
+      "hint": "Przed wyjazdem zapisz tę stronę w telefonie jako PDF, będziesz mieć wszystko nawet bez zasięgu.",
+      "title": "Pakiet podróży · {company}",
+      "dates": "Twoja rezerwacja",
+      "pickup": "Odbiór",
+      "return": "Zwrot",
+      "phone": "Telefon",
+      "emergency": "Numery alarmowe",
+      "accident": "Wypadek",
+      "breakdown": "Awaria",
+      "keyBox": "Zwrot poza godzinami: skrytka na klucze",
+      "packing": "Lista rzeczy",
+      "inVan": "Już w kamperze",
+      "bring": "Zabierz ze sobą",
+      "faq": "Pytania i odpowiedzi",
+      "sections": {
+        "before_arrival_info": "Przed przyjazdem",
+        "important_before_pickup": "Ważne przed odbiorem",
+        "pickup_info": "Odbiór",
+        "rules_and_tips": "Zasady i wskazówki",
+        "before_return_info": "Przed zwrotem",
+        "return_info": "Zwrot"
+      }
+    },
+    "photos": {
+      "back": "Powrót do podróży",
+      "title": "Udostępnij zdjęcia z podróży",
+      "intro": "Udana podróż? Podziel się kilkoma zdjęciami, chętnie pokażemy je przyszłym gościom.",
+      "closed": "Dla tej rezerwacji nie można już udostępniać zdjęć.",
+      "consent": "Zgadzam się, aby {company} wykorzystywała te zdjęcia na swojej stronie i w mediach społecznościowych, bez mojego nazwiska. Mogę to w każdej chwili wycofać na tej stronie.",
+      "theCompany": "wypożyczalnia",
+      "selected": "Wybrano {count} z {max} zdjęć",
+      "share": "Udostępnij zdjęcia",
+      "sending": "Przesyłanie…",
+      "shared": "Dziękujemy! Zdjęcia zostały wysłane.",
+      "sharedCount": "{count, plural, one {Udostępniono # zdjęcie.} few {Udostępniono # zdjęcia.} other {Udostępniono # zdjęć.}}",
+      "allWithdrawn": "Wycofałeś zgodę. Wypożyczalnia nie użyje Twoich zdjęć.",
+      "full": "Udostępniono maksymalną liczbę zdjęć.",
+      "withdraw": "Wycofaj zgodę",
+      "withdrawConfirm": "Wycofać zgodę dla wszystkich udostępnionych zdjęć? Wypożyczalnia ich nie użyje.",
+      "withdrawn": "Zgoda wycofana.",
+      "errors": {
+        "consent": "Najpierw zaznacz zgodę.",
+        "noPhotos": "Wybierz co najmniej jedno zdjęcie.",
+        "closed": "Dla tej rezerwacji nie można już udostępniać zdjęć.",
+        "disabled": "Wypożyczalnia obecnie nie zbiera zdjęć.",
+        "too_many": "Za dużo zdjęć. Wybierz mniej.",
+        "photos": "Zdjęcia się nie przesłały. Spróbuj ponownie.",
+        "upload": "Nie udało się przesłać zdjęcia. Sprawdź połączenie i spróbuj ponownie.",
+        "invalid_input": "Sprawdź zdjęcia i spróbuj ponownie.",
+        "not_found": "Nie znaleziono rezerwacji.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      }
     }
   },
   "contractSigning": {
@@ -3596,6 +3655,18 @@
     "instructionsHelper": "Widoczne tylko dla gościa z głównym linkiem rezerwacji, w dniu zwrotu.",
     "needInstructions": "Najpierw dodaj instrukcję skrytki.",
     "save": "Zapisz",
+    "saved": "Zapisano",
+    "saveFailed": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić."
+  },
+  "guestTripPhotos": {
+    "title": "Zdjęcia gościa z podróży (marketing)",
+    "consentGiven": "Zgoda udzielona {when} ({lang}):",
+    "withdrawn": "Zgoda wycofana {when}. Nie używać.",
+    "download": "Pobierz"
+  },
+  "tripPhotosSettings": {
+    "label": "Proś gości o zdjęcia z podróży",
+    "helper": "Po odbiorze goście mogą udostępnić do 10 zdjęć ze zgodą na Twoją stronę i media społecznościowe. Mogą ją w każdej chwili wycofać; wycofane zdjęcia w rezerwacji są oznaczone „nie używać”.",
     "saved": "Zapisano",
     "saveFailed": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić."
   }

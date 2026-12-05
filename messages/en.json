@@ -1546,7 +1546,9 @@
       "feedback": "Trip feedback",
       "slots": "Pickup and return time",
       "report": "Report a problem / lost item",
-      "selfReturn": "Return out of hours"
+      "selfReturn": "Return out of hours",
+      "pack": "Trip pack (print / PDF)",
+      "photos": "Share your trip photos"
     }
   },
   "staffGuestContent": {
@@ -1608,7 +1610,8 @@
       "helpIntro": "Help intro",
       "quickFixes": "Quick fixes",
       "howToVideos": "How-to videos",
-      "selfReturnSection": "Out-of-hours return"
+      "selfReturnSection": "Out-of-hours return",
+      "tripPhotosSection": "Guest trip photos"
     },
     "helpers": {
       "bringItems": "What guests should pack themselves, one item per line. Shown with “Included items” on the guest packing list.",
@@ -3344,6 +3347,62 @@
         "not_found": "Booking not found.",
         "generic": "Something went wrong. Please try again or call us."
       }
+    },
+    "pack": {
+      "back": "Back to your trip",
+      "print": "Save as PDF / print",
+      "hint": "Save this page as a PDF on your phone before you leave, so you have everything without signal.",
+      "title": "Trip pack · {company}",
+      "dates": "Your booking",
+      "pickup": "Pickup",
+      "return": "Return",
+      "phone": "Phone",
+      "emergency": "Emergency numbers",
+      "accident": "Accident",
+      "breakdown": "Breakdown",
+      "keyBox": "Out-of-hours return: key box",
+      "packing": "Packing list",
+      "inVan": "Already in the camper",
+      "bring": "Bring yourself",
+      "faq": "Questions and answers",
+      "sections": {
+        "before_arrival_info": "Before you arrive",
+        "important_before_pickup": "Important before pickup",
+        "pickup_info": "Pickup",
+        "rules_and_tips": "Rules and tips",
+        "before_return_info": "Before you return",
+        "return_info": "Return"
+      }
+    },
+    "photos": {
+      "back": "Back to your trip",
+      "title": "Share your trip photos",
+      "intro": "Had a great trip? Share a few photos with us. We'd love to show them to future guests.",
+      "closed": "Sharing photos is no longer possible for this booking.",
+      "consent": "I agree that {company} may use these photos on its website and social media, without my name. I can withdraw this at any time on this page.",
+      "theCompany": "the rental company",
+      "selected": "{count} of {max} photos selected",
+      "share": "Share photos",
+      "sending": "Uploading…",
+      "shared": "Thank you! Your photos were sent.",
+      "sharedCount": "{count, plural, one {You've shared # photo.} other {You've shared # photos.}}",
+      "allWithdrawn": "You've withdrawn your consent. The company won't use your photos.",
+      "full": "You've shared the maximum number of photos.",
+      "withdraw": "Withdraw my consent",
+      "withdrawConfirm": "Withdraw your consent for all photos you shared? The company won't use them.",
+      "withdrawn": "Consent withdrawn.",
+      "errors": {
+        "consent": "Please tick the consent box first.",
+        "noPhotos": "Please choose at least one photo.",
+        "closed": "Sharing photos is no longer possible for this booking.",
+        "disabled": "The company doesn't collect photos at the moment.",
+        "too_many": "Too many photos. Please choose fewer.",
+        "photos": "The photos didn't upload. Please try again.",
+        "upload": "A photo couldn't be uploaded. Check your connection and try again.",
+        "invalid_input": "Please check your photos and try again.",
+        "not_found": "Booking not found.",
+        "generic": "Something went wrong. Please try again."
+      }
     }
   },
   "contractSigning": {
@@ -3596,6 +3655,18 @@
     "instructionsHelper": "Shown only to the guest with the main booking link, on return day.",
     "needInstructions": "Add the key-box instructions first.",
     "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save. Only managers can change this."
+  },
+  "guestTripPhotos": {
+    "title": "Guest trip photos (marketing)",
+    "consentGiven": "Consent given {when} ({lang}):",
+    "withdrawn": "Consent withdrawn {when}. Don't use.",
+    "download": "Download"
+  },
+  "tripPhotosSettings": {
+    "label": "Ask guests for trip photos",
+    "helper": "After pickup, guests can share up to 10 photos with consent for your website and social media. They can withdraw it at any time; withdrawn photos show as \"don't use\" on the booking.",
     "saved": "Saved",
     "saveFailed": "Couldn't save. Only managers can change this."
   }

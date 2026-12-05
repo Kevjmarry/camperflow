@@ -8,6 +8,7 @@ import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import BackLink from "@/components/staff/BackLink";
 import SelfReturnSettings from "@/components/staff/SelfReturnSettings";
+import TripPhotosSettings from "@/components/staff/TripPhotosSettings";
 import { localeNames, type Locale } from "@/i18n";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -894,6 +895,18 @@ export default function GuestContentPage() {
                         {t("labels.selfReturnSection")}
                       </summary>
                       <SelfReturnSettings companyId={companyId} isAdmin={isAdmin} />
+                    </details>
+                  </div>
+                )}
+
+                {/* Guest trip photos with marketing consent (migration 124): saves on its own */}
+                {companyId && (
+                  <div>
+                    <details>
+                      <summary data-testid="guest-content-trip-photos" style={{ cursor: "pointer", fontSize: "20px", color: "rgb(var(--text))", marginBottom: "var(--space-4)", userSelect: "none" }}>
+                        {t("labels.tripPhotosSection")}
+                      </summary>
+                      <TripPhotosSettings companyId={companyId} isAdmin={isAdmin} />
                     </details>
                   </div>
                 )}

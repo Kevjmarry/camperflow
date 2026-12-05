@@ -1546,7 +1546,9 @@
       "feedback": "Zpětná vazba k výletu",
       "slots": "Čas převzetí a vrácení",
       "report": "Nahlásit problém / ztracenou věc",
-      "selfReturn": "Vrácení mimo otevírací dobu"
+      "selfReturn": "Vrácení mimo otevírací dobu",
+      "pack": "Cestovní balíček (tisk / PDF)",
+      "photos": "Sdílet fotky z cesty"
     }
   },
   "staffGuestContent": {
@@ -1608,7 +1610,8 @@
       "helpIntro": "Úvod k nápovědě",
       "quickFixes": "Rychlá řešení",
       "howToVideos": "Instruktážní videa",
-      "selfReturnSection": "Vrácení mimo otevírací dobu"
+      "selfReturnSection": "Vrácení mimo otevírací dobu",
+      "tripPhotosSection": "Fotky hostů z cesty"
     },
     "helpers": {
       "bringItems": "Co si mají hosté zabalit sami, jedna položka na řádek. Zobrazí se spolu s „V ceně“ v seznamu na balení.",
@@ -3344,6 +3347,62 @@
         "not_found": "Rezervace nenalezena.",
         "generic": "Něco se pokazilo. Zkuste znovu nebo nám zavolejte."
       }
+    },
+    "pack": {
+      "back": "Zpět na cestu",
+      "print": "Uložit jako PDF / tisknout",
+      "hint": "Před odjezdem si tuto stránku uložte do telefonu jako PDF, budete mít vše i bez signálu.",
+      "title": "Cestovní balíček · {company}",
+      "dates": "Vaše rezervace",
+      "pickup": "Vyzvednutí",
+      "return": "Vrácení",
+      "phone": "Telefon",
+      "emergency": "Nouzová čísla",
+      "accident": "Nehoda",
+      "breakdown": "Porucha",
+      "keyBox": "Vrácení mimo otevírací dobu: schránka na klíče",
+      "packing": "Seznam věcí",
+      "inVan": "Už v karavanu",
+      "bring": "Vezměte si s sebou",
+      "faq": "Otázky a odpovědi",
+      "sections": {
+        "before_arrival_info": "Před příjezdem",
+        "important_before_pickup": "Důležité před vyzvednutím",
+        "pickup_info": "Vyzvednutí",
+        "rules_and_tips": "Pravidla a tipy",
+        "before_return_info": "Před vrácením",
+        "return_info": "Vrácení"
+      }
+    },
+    "photos": {
+      "back": "Zpět na cestu",
+      "title": "Sdílejte fotky z cesty",
+      "intro": "Měli jste skvělou cestu? Pošlete nám pár fotek, rádi je ukážeme budoucím hostům.",
+      "closed": "Pro tuto rezervaci už nelze sdílet fotky.",
+      "consent": "Souhlasím, že {company} může tyto fotky použít na svém webu a sociálních sítích bez mého jména. Souhlas mohu kdykoli odvolat na této stránce.",
+      "theCompany": "půjčovna",
+      "selected": "Vybrané fotky: {count} z {max}",
+      "share": "Sdílet fotky",
+      "sending": "Nahrává se…",
+      "shared": "Děkujeme! Fotky byly odeslány.",
+      "sharedCount": "{count, plural, one {Sdíleli jste # fotku.} few {Sdíleli jste # fotky.} other {Sdíleli jste # fotek.}}",
+      "allWithdrawn": "Souhlas jste odvolali. Půjčovna vaše fotky nepoužije.",
+      "full": "Sdíleli jste maximální počet fotek.",
+      "withdraw": "Odvolat souhlas",
+      "withdrawConfirm": "Odvolat souhlas pro všechny sdílené fotky? Půjčovna je nepoužije.",
+      "withdrawn": "Souhlas odvolán.",
+      "errors": {
+        "consent": "Nejprve zaškrtněte souhlas.",
+        "noPhotos": "Vyberte alespoň jednu fotku.",
+        "closed": "Pro tuto rezervaci už nelze sdílet fotky.",
+        "disabled": "Půjčovna momentálně fotky nesbírá.",
+        "too_many": "Příliš mnoho fotek. Vyberte méně.",
+        "photos": "Fotky se nenahrály. Zkuste to znovu.",
+        "upload": "Fotku se nepodařilo nahrát. Zkontrolujte připojení a zkuste znovu.",
+        "invalid_input": "Zkontrolujte fotky a zkuste znovu.",
+        "not_found": "Rezervace nenalezena.",
+        "generic": "Něco se pokazilo. Zkuste znovu."
+      }
     }
   },
   "contractSigning": {
@@ -3596,6 +3655,18 @@
     "instructionsHelper": "Zobrazí se pouze hostovi s hlavním odkazem rezervace, v den vrácení.",
     "needInstructions": "Nejprve doplňte pokyny ke schránce.",
     "save": "Uložit",
+    "saved": "Uloženo",
+    "saveFailed": "Nepodařilo se uložit. Měnit to mohou pouze manažeři."
+  },
+  "guestTripPhotos": {
+    "title": "Fotky hosta z cesty (marketing)",
+    "consentGiven": "Souhlas udělen {when} ({lang}):",
+    "withdrawn": "Souhlas odvolán {when}. Nepoužívat.",
+    "download": "Stáhnout"
+  },
+  "tripPhotosSettings": {
+    "label": "Požádat hosty o fotky z cesty",
+    "helper": "Po vyzvednutí mohou hosté sdílet až 10 fotek se souhlasem pro váš web a sociální sítě. Souhlas mohou kdykoli odvolat; odvolané fotky se u rezervace zobrazí jako „nepoužívat“.",
     "saved": "Uloženo",
     "saveFailed": "Nepodařilo se uložit. Měnit to mohou pouze manažeři."
   }

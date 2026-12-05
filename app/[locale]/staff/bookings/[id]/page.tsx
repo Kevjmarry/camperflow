@@ -19,6 +19,7 @@ import BookingRenterDetails from "@/components/staff/BookingRenterDetails";
 import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingSlotNote from "@/components/staff/BookingSlotNote";
 import GuestReportsPanel from "@/components/staff/GuestReportsPanel";
+import GuestTripPhotos from "@/components/staff/GuestTripPhotos";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -1344,6 +1345,8 @@ export default function BookingDetailPage() {
             returnChosenAt={(booking as { return_slot_chosen_at?: string | null }).return_slot_chosen_at ?? null} />
           {/* What the guest reported from the trip page (migration 123) */}
           <GuestReportsPanel bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
+          {/* Trip photos the guest shared with marketing consent (migration 124) */}
+          <GuestTripPhotos bookingId={booking.id} companyId={booking.company_id} />
           <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
           <ContractCard bookingId={booking.id} />
 

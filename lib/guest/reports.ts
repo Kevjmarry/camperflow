@@ -51,7 +51,7 @@ export async function shrinkPhoto(file: File, maxSide = 1600): Promise<Blob> {
  * file to its ticketed path. Returns the paths to send with the report, or an error code.
  */
 export async function uploadGuestPhotos(
-  supabase: SupabaseClient, code: string, token: string, kind: ReportKind, files: File[],
+  supabase: SupabaseClient, code: string, token: string, kind: ReportKind | 'trip_photo', files: File[],
 ): Promise<{ paths: string[] } | { error: string }> {
   if (files.length === 0) return { paths: [] }
   const { data, error } = await supabase.rpc('guest_photo_ticket', { p_code: code, p_token: token, p_kind: kind, p_count: files.length })

@@ -1546,7 +1546,9 @@
       "feedback": "Reise-Feedback",
       "slots": "Abhol- und Rückgabezeit",
       "report": "Problem / Fundsache melden",
-      "selfReturn": "Rückgabe außerhalb der Öffnungszeiten"
+      "selfReturn": "Rückgabe außerhalb der Öffnungszeiten",
+      "pack": "Reisemappe (Drucken / PDF)",
+      "photos": "Reisefotos teilen"
     }
   },
   "staffGuestContent": {
@@ -1608,7 +1610,8 @@
       "helpIntro": "Hilfe-Intro",
       "quickFixes": "Schnelle Lösungen",
       "howToVideos": "Anleitungsvideos",
-      "selfReturnSection": "Rückgabe außerhalb der Öffnungszeiten"
+      "selfReturnSection": "Rückgabe außerhalb der Öffnungszeiten",
+      "tripPhotosSection": "Reisefotos der Gäste"
     },
     "helpers": {
       "bringItems": "Was Gäste selbst einpacken sollen, ein Eintrag pro Zeile. Erscheint zusammen mit „Inklusive“ auf der Packliste der Gäste.",
@@ -3344,6 +3347,62 @@
         "not_found": "Buchung nicht gefunden.",
         "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen oder anrufen."
       }
+    },
+    "pack": {
+      "back": "Zurück zu Ihrer Reise",
+      "print": "Als PDF speichern / drucken",
+      "hint": "Speichern Sie diese Seite vor der Abfahrt als PDF auf dem Handy, dann haben Sie alles auch ohne Empfang.",
+      "title": "Reisemappe · {company}",
+      "dates": "Ihre Buchung",
+      "pickup": "Abholung",
+      "return": "Rückgabe",
+      "phone": "Telefon",
+      "emergency": "Notfallnummern",
+      "accident": "Unfall",
+      "breakdown": "Panne",
+      "keyBox": "Rückgabe außerhalb der Öffnungszeiten: Schlüsselkasten",
+      "packing": "Packliste",
+      "inVan": "Schon im Camper",
+      "bring": "Selbst mitbringen",
+      "faq": "Fragen und Antworten",
+      "sections": {
+        "before_arrival_info": "Vor Ihrer Ankunft",
+        "important_before_pickup": "Wichtig vor der Abholung",
+        "pickup_info": "Abholung",
+        "rules_and_tips": "Regeln und Tipps",
+        "before_return_info": "Vor der Rückgabe",
+        "return_info": "Rückgabe"
+      }
+    },
+    "photos": {
+      "back": "Zurück zu Ihrer Reise",
+      "title": "Teilen Sie Ihre Reisefotos",
+      "intro": "Schöne Reise gehabt? Teilen Sie ein paar Fotos mit uns – wir zeigen sie gern künftigen Gästen.",
+      "closed": "Für diese Buchung können keine Fotos mehr geteilt werden.",
+      "consent": "Ich bin einverstanden, dass {company} diese Fotos auf seiner Website und in sozialen Medien ohne meinen Namen verwendet. Ich kann das jederzeit auf dieser Seite widerrufen.",
+      "theCompany": "der Vermieter",
+      "selected": "{count} von {max} Fotos ausgewählt",
+      "share": "Fotos teilen",
+      "sending": "Wird hochgeladen…",
+      "shared": "Danke! Ihre Fotos wurden gesendet.",
+      "sharedCount": "{count, plural, one {Sie haben # Foto geteilt.} other {Sie haben # Fotos geteilt.}}",
+      "allWithdrawn": "Sie haben Ihre Einwilligung widerrufen. Der Vermieter verwendet Ihre Fotos nicht.",
+      "full": "Sie haben die maximale Anzahl an Fotos geteilt.",
+      "withdraw": "Einwilligung widerrufen",
+      "withdrawConfirm": "Einwilligung für alle geteilten Fotos widerrufen? Der Vermieter verwendet sie dann nicht.",
+      "withdrawn": "Einwilligung widerrufen.",
+      "errors": {
+        "consent": "Bitte zuerst die Einwilligung ankreuzen.",
+        "noPhotos": "Bitte wählen Sie mindestens ein Foto.",
+        "closed": "Für diese Buchung können keine Fotos mehr geteilt werden.",
+        "disabled": "Der Vermieter sammelt derzeit keine Fotos.",
+        "too_many": "Zu viele Fotos. Bitte wählen Sie weniger.",
+        "photos": "Die Fotos wurden nicht hochgeladen. Bitte erneut versuchen.",
+        "upload": "Ein Foto konnte nicht hochgeladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+        "invalid_input": "Bitte prüfen Sie Ihre Fotos und versuchen Sie es erneut.",
+        "not_found": "Buchung nicht gefunden.",
+        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+      }
     }
   },
   "contractSigning": {
@@ -3596,6 +3655,18 @@
     "instructionsHelper": "Nur dem Gast mit dem Haupt-Buchungslink angezeigt, am Rückgabetag.",
     "needInstructions": "Bitte zuerst die Schlüsselkasten-Anleitung eintragen.",
     "save": "Speichern",
+    "saved": "Gespeichert",
+    "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern."
+  },
+  "guestTripPhotos": {
+    "title": "Reisefotos des Gastes (Marketing)",
+    "consentGiven": "Einwilligung erteilt {when} ({lang}):",
+    "withdrawn": "Einwilligung widerrufen {when}. Nicht verwenden.",
+    "download": "Herunterladen"
+  },
+  "tripPhotosSettings": {
+    "label": "Gäste um Reisefotos bitten",
+    "helper": "Nach der Abholung können Gäste bis zu 10 Fotos mit Einwilligung für Ihre Website und sozialen Medien teilen. Sie können jederzeit widerrufen; widerrufene Fotos stehen in der Buchung als „nicht verwenden“.",
     "saved": "Gespeichert",
     "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern."
   }
