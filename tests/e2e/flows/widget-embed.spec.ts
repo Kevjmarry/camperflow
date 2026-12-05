@@ -53,12 +53,14 @@ test('the code and link carry only valid settings', () => {
 test('?vehicles narrows the widget to those vehicles; unknown ids are ignored', async ({ page }) => {
   const one = vehicles[0];
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${one.id}`);
-  await expect(page.getByText(one.name).first()).toBeVisible({ timeout: 30_000 });
+  // One vehicle: the widget shows that vehicle's calendar (no vehicle names, no vehicle picker).
+  await expect(page.getByTestId('widget-header')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('#wf-vehicle')).toHaveCount(0);
   for (const other of vehicles.slice(1)) await expect(page.getByText(other.name, { exact: true })).toHaveCount(0);
 
   // Only unknown ids (e.g. another company's vehicle): the company's normal list is shown.
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${UNKNOWN_ID}`);
-  for (const v of vehicles.slice(0, 3)) await expect(page.getByText(v.name).first()).toBeVisible({ timeout: 30_000 });
+  if (vehicles.length > 1) for (const v of vehicles.slice(0, 3)) await expect(page.getByText(v.name).first()).toBeVisible({ timeout: 30_000 });
 });
 
 test('?color sets the accent colour only for a valid hex; ?header=0 hides the header', async ({ page }) => {
