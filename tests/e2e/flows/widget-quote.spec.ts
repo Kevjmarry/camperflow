@@ -45,6 +45,9 @@ test.beforeAll(async () => {
   expect(vehicles?.length, 'demo widget needs at least one vehicle').toBe(1);
   vehicleId = vehicles![0].id;
 
+  // A run that crashed can leave its E2E season behind; it would overlap this one.
+  await db.from('rate_seasons').delete().eq('company_id', DEMO_COMPANY_ID).like('name', 'E2E-%')
+    .lte('start_date', '2098-07-31').gte('end_date', '2098-07-01');
   const season = await db
     .from('rate_seasons')
     .insert({ company_id: DEMO_COMPANY_ID, name: `E2E-Widget-${RUN}`, start_date: '2098-07-01', end_date: '2098-07-31', min_nights: 1 })
