@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
 import BackLink from "@/components/staff/BackLink";
 import DriverRequirementsSection from "@/components/staff/DriverRequirementsSection";
+import BookingSlotsSection from "@/components/staff/BookingSlotsSection";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -601,6 +602,9 @@ export default function CompanySettingsPage() {
 
             {/* Driver requirements (migration 113): saves on its own */}
             {company?.id && <DriverRequirementsSection companyId={company.id} isAdmin={isAdmin} />}
+
+            {/* Pickup and return slots for guests (migration 122): saves on its own */}
+            {company?.id && <BookingSlotsSection companyId={company.id} isAdmin={isAdmin} />}
 
             {/* Reminders */}
             <div>

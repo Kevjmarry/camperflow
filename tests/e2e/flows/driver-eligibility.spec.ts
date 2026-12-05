@@ -100,6 +100,7 @@ test.describe('with a booking', () => {
     await page.goto(`/${LOCALE}/staff/company`);
     const section = page.getByTestId('driver-requirements');
     await expect(section).toBeVisible({ timeout: 60_000 });
+    await expect(section).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
     await section.getByTestId('driver-req-driver_min_age').fill('23');
     await expect(section.getByTestId('driver-req-hint')).toHaveAttribute('data-hint', 'company_only');
     await section.getByTestId('driver-req-insurer_min_age').fill('21');
