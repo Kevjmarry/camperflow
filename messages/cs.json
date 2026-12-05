@@ -1543,7 +1543,8 @@
       "faq": "Nejčastější dotazy",
       "help": "Pomoc a návody",
       "emergency": "Nouzové situace a asistence",
-      "feedback": "Zpětná vazba k výletu"
+      "feedback": "Zpětná vazba k výletu",
+      "slots": "Čas převzetí a vrácení"
     }
   },
   "staffGuestContent": {
@@ -3241,6 +3242,31 @@
       "inVan": "Už je v autě",
       "bring": "Přineste si",
       "empty": "Seznam na balení zatím není."
+    },
+    "slots": {
+      "back": "Zpět",
+      "title": "Čas převzetí a vrácení",
+      "intro": "Vyberte si čas, který vám vyhovuje. Změnit ho můžete nejpozději {hours} hodin předem.",
+      "pickupTitle": "Převzetí",
+      "returnTitle": "Vrácení",
+      "chosen": "vybrali jste vy",
+      "locked": "Tento čas už nelze změnit online.",
+      "noSlots": "V tento den nejsou časy na výběr.",
+      "otherTime": "Nevyhovuje vám žádný čas? Zavolejte nám.",
+      "call": "Zavolat {phone}",
+      "yours": "váš čas",
+      "full": "obsazeno",
+      "tooLate": "pozdě",
+      "free": "{count, plural, one {# místo} few {# místa} other {# míst}} volné",
+      "saved": "Hotovo – váš čas je nyní {time}.",
+      "errors": {
+        "locked": "Tento čas už nelze změnit online. Zavolejte nám.",
+        "full": "Tento čas právě obsadil někdo jiný. Vyberte jiný.",
+        "no_slot": "Tento čas se nenabízí. Vyberte jiný.",
+        "conflict": "Vozidlo v tu dobu není volné. Zavolejte nám.",
+        "invalid_input": "Tento čas nelze vybrat.",
+        "generic": "Něco se pokazilo. Zkuste to znovu."
+      }
     }
   },
   "contractSigning": {
@@ -3423,5 +3449,33 @@
     },
     "iframeTitle": "Bez skriptu (jen iframe)",
     "iframeHelp": "Pro weby, které nepovolují skripty. Výška pak zůstane pevná."
+  },
+  "bookingSlots": {
+    "title": "Časy převzetí a vrácení pro hosty",
+    "helper": "Hosté si na stránce cesty vyberou čas převzetí a vrácení z těchto termínů; čas rezervace se podle toho změní. Bez termínů to hosté nevidí.",
+    "pickup": "Převzetí",
+    "return": "Vrácení",
+    "none": "Žádné termíny.",
+    "places": "{count, plural, one {# místo} few {# místa} other {# míst}}",
+    "pause": "pozastavit",
+    "resume": "obnovit",
+    "remove": "Odstranit",
+    "addTitle": "Přidat termíny",
+    "kind": "Typ",
+    "time": "Čas začátku",
+    "capacity": "Rezervací na termín",
+    "add": "Přidat",
+    "deadline": "Hosté mohou měnit do (hodin předem)",
+    "save": "Uložit",
+    "added": "Přidané termíny: {count}.",
+    "removed": "Termín odstraněn.",
+    "saved": "Uloženo.",
+    "chosenPickup": "Převzetí {time} – vybral host ({when}).",
+    "chosenReturn": "Vrácení {time} – vybral host ({when}).",
+    "errors": {
+      "values": "Zkontrolujte čas, počet rezervací (1–50), dny a hodiny (0–336).",
+      "duplicate": "Tyto termíny už existují.",
+      "save": "Uložení se nezdařilo."
+    }
   }
 }

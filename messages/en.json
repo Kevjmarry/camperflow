@@ -1543,7 +1543,8 @@
       "faq": "FAQ",
       "help": "Help & How-to",
       "emergency": "Emergency & assistance",
-      "feedback": "Trip feedback"
+      "feedback": "Trip feedback",
+      "slots": "Pickup and return time"
     }
   },
   "staffGuestContent": {
@@ -3241,6 +3242,31 @@
       "inVan": "Already in the camper",
       "bring": "Bring yourself",
       "empty": "No packing list yet."
+    },
+    "slots": {
+      "back": "Back",
+      "title": "Pickup and return time",
+      "intro": "Choose a time that suits you. You can change it up to {hours} hours before.",
+      "pickupTitle": "Pickup",
+      "returnTitle": "Return",
+      "chosen": "chosen by you",
+      "locked": "This time can no longer be changed online.",
+      "noSlots": "No times to choose from on this day.",
+      "otherTime": "None of these times work? Please call us.",
+      "call": "Call {phone}",
+      "yours": "your time",
+      "full": "full",
+      "tooLate": "too late",
+      "free": "{count, plural, one {# place} other {# places}} left",
+      "saved": "Done – your time is now {time}.",
+      "errors": {
+        "locked": "This time can no longer be changed online. Please call us.",
+        "full": "Sorry, this time was just taken. Please choose another.",
+        "no_slot": "This time isn't offered. Please choose another.",
+        "conflict": "The camper isn't free at that time. Please call us.",
+        "invalid_input": "This time can't be chosen.",
+        "generic": "Something went wrong. Please try again."
+      }
     }
   },
   "contractSigning": {
@@ -3423,5 +3449,33 @@
     },
     "iframeTitle": "Without a script (iframe only)",
     "iframeHelp": "For sites that don't allow scripts. The height then stays fixed."
+  },
+  "bookingSlots": {
+    "title": "Pickup and return times for guests",
+    "helper": "Guests choose their pickup and return time from these slots on their trip page; the booking's time changes to match. Without slots guests don't see this.",
+    "pickup": "Pickup",
+    "return": "Return",
+    "none": "No slots.",
+    "places": "{count, plural, one {# place} other {# places}}",
+    "pause": "pause",
+    "resume": "resume",
+    "remove": "Remove",
+    "addTitle": "Add slots",
+    "kind": "Type",
+    "time": "Start time",
+    "capacity": "Bookings per slot",
+    "add": "Add",
+    "deadline": "Guests can change up to (hours before)",
+    "save": "Save",
+    "added": "{count, plural, one {# slot} other {# slots}} added.",
+    "removed": "Slot removed.",
+    "saved": "Saved.",
+    "chosenPickup": "Pickup {time} – chosen by the guest ({when}).",
+    "chosenReturn": "Return {time} – chosen by the guest ({when}).",
+    "errors": {
+      "values": "Check the time, the number of bookings (1–50), the days and the hours (0–336).",
+      "duplicate": "These slots already exist.",
+      "save": "Could not save."
+    }
   }
 }
