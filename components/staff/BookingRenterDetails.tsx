@@ -4,14 +4,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
+import { DRIVER_DETAILS_SAVED_EVENT } from '@/components/staff/DriverEligibilityPanel'
 
 // Digital contracts, Phase 2 PR A (migration 106): renter and driver details on the booking.
 // The guest may have filled them in online (check-in link); staff complete them, compare them
 // with the ID and driving licence and mark them verified (after that the guest can't change them).
 // Everything runs under the staff member's own session (RLS: own company only).
+// Driver eligibility (113): drivers also have a date of birth and licence date; they are saved in
+// place by position so a manager's override stays while the details are unchanged.
 
 type Renter = Record<string, string>
-type Driver = { full_name: string; licence_number: string }
+type Driver = { full_name: string; licence_number: string; date_of_birth: string; licence_issued_on: string }
 
 const FIELDS = ['full_name', 'date_of_birth', 'id_document_number', 'company_name', 'company_ico', 'company_dic',
   'company_ic_dph', 'represented_by', 'street', 'postal_code', 'city', 'country', 'phone', 'email'] as const
@@ -38,13 +41,14 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
   const load = useCallback(async () => {
     const [r, d] = await Promise.all([
       supabase.from('booking_renters').select('*').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
-      supabase.from('booking_drivers').select('position, full_name, licence_number').eq('booking_id', bookingId).eq('company_id', companyId).order('position'),
+      supabase.from('booking_drivers').select('position, full_name, licence_number, date_of_birth, licence_issued_on').eq('booking_id', bookingId).eq('company_id', companyId).order('position'),
     ])
     const row = (r.data ?? null) as Record<string, unknown> | null
     const next: Renter = { renter_type: (row?.renter_type as string) || 'individual' }
     for (const f of FIELDS) next[f] = row?.[f] == null ? '' : String(row[f])
     setRenter(next)
-    setDrivers(((d.data ?? []) as { full_name: string; licence_number: string | null }[]).map((x) => ({ full_name: x.full_name, licence_number: x.licence_number ?? '' })))
+    setDrivers(((d.data ?? []) as { full_name: string; licence_number: string | null; date_of_birth: string | null; licence_issued_on: string | null }[])
+      .map((x) => ({ full_name: x.full_name, licence_number: x.licence_number ?? '', date_of_birth: x.date_of_birth ?? '', licence_issued_on: x.licence_issued_on ?? '' })))
     setMeta({ submitted_at: (row?.submitted_at as string) ?? null, verified_at: (row?.verified_at as string) ?? null, exists: !!row })
     setLoaded(true)
   }, [supabase, bookingId, companyId])
@@ -73,15 +77,17 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
       }
       const up = await supabase.from('booking_renters').upsert(row, { onConflict: 'booking_id' })
       if (up.error) throw up.error
-      const del = await supabase.from('booking_drivers').delete().eq('booking_id', bookingId).eq('company_id', companyId)
-      if (del.error) throw del.error
       const list = drivers.filter((d) => d.full_name.trim())
       if (list.length) {
-        const ins = await supabase.from('booking_drivers').insert(list.map((d, i) => ({
+        const ins = await supabase.from('booking_drivers').upsert(list.map((d, i) => ({
           booking_id: bookingId, company_id: companyId, position: i + 1, full_name: d.full_name.trim(), licence_number: d.licence_number.trim() || null,
-        })))
+          date_of_birth: d.date_of_birth || null, licence_issued_on: d.licence_issued_on || null, updated_at: new Date().toISOString(),
+        })), { onConflict: 'booking_id,position' })
         if (ins.error) throw ins.error
       }
+      const del = await supabase.from('booking_drivers').delete().eq('booking_id', bookingId).eq('company_id', companyId).gt('position', list.length)
+      if (del.error) throw del.error
+      window.dispatchEvent(new Event(DRIVER_DETAILS_SAVED_EVENT))
       setMsg({ ok: true, text: markVerified ? t('verifiedMsg') : t('savedMsg') })
       await load()
     } catch {
@@ -151,11 +157,19 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
                 <input className="input" data-testid={`renter-driver-${i + 1}-licence`} value={d.licence_number} disabled={busy}
                   onChange={(e) => setDrivers((ds) => ds.map((x, j) => (j === i ? { ...x, licence_number: e.target.value } : x)))} />
               </label>
+              <label style={lbl}>{tf('driver_date_of_birth')}
+                <input className="input" type="date" data-testid={`renter-driver-${i + 1}-dob`} value={d.date_of_birth} disabled={busy}
+                  onChange={(e) => setDrivers((ds) => ds.map((x, j) => (j === i ? { ...x, date_of_birth: e.target.value } : x)))} />
+              </label>
+              <label style={lbl}>{tf('licence_issued_on')}
+                <input className="input" type="date" data-testid={`renter-driver-${i + 1}-licence-date`} value={d.licence_issued_on} disabled={busy}
+                  onChange={(e) => setDrivers((ds) => ds.map((x, j) => (j === i ? { ...x, licence_issued_on: e.target.value } : x)))} />
+              </label>
             </div>
           ))}
           {drivers.length < 2 && (
             <div><button type="button" className="btn btn-secondary" data-testid="renter-add-driver" disabled={busy}
-              onClick={() => setDrivers((ds) => [...ds, { full_name: '', licence_number: '' }])}>{t('addDriver')}</button></div>
+              onClick={() => setDrivers((ds) => [...ds, { full_name: '', licence_number: '', date_of_birth: '', licence_issued_on: '' }])}>{t('addDriver')}</button></div>
           )}
         </div>
 

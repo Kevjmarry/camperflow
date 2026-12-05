@@ -6,6 +6,7 @@ import { templateQuestions } from '@/lib/contracts/template'
 import { isUuid } from '@/lib/contracts/signing'
 import { loadPricingData } from '@/lib/booking/loadPricing'
 import { localName, quote } from '@/lib/booking/pricing'
+import { DRIVER_RULE_COLUMNS, blocksHandover, checkDriver, effectiveRules, hasRules, pickupDate } from '@/lib/booking/driverEligibility'
 
 // Digital contracts, tablet signing (PR C2): the booking's contract for the handover screen.
 // GET  → status only (for the contract card): none / draft / signed, signing mode, signed PDF link.
@@ -70,6 +71,20 @@ async function context(id: string): Promise<Ctx | NextResponse> {
   }
 }
 
+/** Driver eligibility (113): true when a driver fails the company's limits without a manager's override. */
+async function driversBlocked(ctx: Ctx): Promise<boolean> {
+  const [{ data: s }, { data: drivers }] = await Promise.all([
+    ctx.supabase.from('company_settings').select(`company_timezone, ${DRIVER_RULE_COLUMNS.join(', ')}`).eq('id', ctx.companyId).maybeSingle(),
+    ctx.supabase.from('booking_drivers').select('date_of_birth, licence_issued_on, override_reason')
+      .eq('booking_id', ctx.booking.id).eq('company_id', ctx.companyId),
+  ])
+  const settings = (s ?? {}) as Record<string, unknown>
+  const rules = effectiveRules(settings)
+  const onDate = pickupDate(ctx.booking.pickup_at, settings.company_timezone as string | null)
+  if (!hasRules(rules) || !onDate) return false
+  return (drivers ?? []).some((d) => blocksHandover(checkDriver(rules, d, onDate), d.override_reason as string | null))
+}
+
 /** The booking's open (draft or signed) contract, if any. */
 async function openContract(ctx: Ctx) {
   const { data } = await ctx.supabase
@@ -103,6 +118,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const ctx = await context((await params).id)
   if (ctx instanceof NextResponse) return ctx
   const input = (await request.json().catch(() => null)) as { locale?: unknown } | null
+  if (await driversBlocked(ctx)) return NextResponse.json({ error: 'driver_not_eligible' }, { status: 409 })
   const meta = (ctx.booking.staff_metadata ?? {}) as { booking_request?: Record<string, unknown> }
   const req = meta.booking_request ?? null
 
