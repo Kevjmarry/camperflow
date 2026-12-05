@@ -31,10 +31,10 @@ export async function sendAnswerEmail(
     let checkinLink: string | null = null
     if (kind === 'confirmed' && checkin) {
       const [{ data: addon }, { data: booking }] = await Promise.all([
-        supabase.from('company_addons').select('enabled').eq('company_id', req.company_id).eq('addon_key', 'digital_contracts').maybeSingle(),
+        supabase.rpc('company_has_addon', { p_company_id: req.company_id, p_addon_key: 'digital_contracts' }),
         supabase.from('bookings').select('booking_number, guest_access_token').eq('id', checkin.bookingId).eq('company_id', req.company_id).maybeSingle(),
       ])
-      if (addon?.enabled && booking?.guest_access_token) {
+      if (addon === true && booking?.guest_access_token) {
         checkinLink = checkinUrl(checkin.origin, req.locale, booking.booking_number, booking.guest_access_token)
       }
     }
