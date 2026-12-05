@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import TripTimeline, { type TripStatus } from "@/components/guest/TripTimeline";
 import { packingLists } from "@/lib/guest/packing";
 import { tripPack, hasPackContent, PACK_SELECT } from "@/lib/guest/tripPack";
+import GuestPushCard from "@/components/guest/GuestPushCard";
 
 // Guest portal PR 1: Park4night store pages (shown only when the company switches it on).
 const PARK4NIGHT_IOS = "https://apps.apple.com/app/id430946556";
@@ -398,6 +399,9 @@ try{
           }}
         />
       )}
+
+      {/* Push notifications PR 4: trip reminders on this device (main guest link only). */}
+      {token && <GuestPushCard code={code} token={token} locale={locale} />}
 
       {/* Card grid */}
       <div className="gp-grid">

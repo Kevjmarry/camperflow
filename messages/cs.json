@@ -3016,6 +3016,28 @@
         "name": "Hlášení od hosta",
         "description": "Když host nahlásí problém, vrácení mimo otevírací dobu nebo ztracenou věc."
       }
+    },
+    "guest": {
+      "title": "Upozornění pro hosty",
+      "help": "Hosté si mohou na stránce své cesty zapnout připomínky na vlastním telefonu. Vyberte, které vaše firma posílá. E-maily se nemění."
+    },
+    "guestTypes": {
+      "guest_checkin_reminder": {
+        "name": "Připomínka online check-inu",
+        "description": "Do 3 dnů před převzetím v 10:00, pokud online check-in není hotový."
+      },
+      "guest_pickup_tomorrow": {
+        "name": "Cesta začíná zítra",
+        "description": "V 18:00 den před převzetím, s časem převzetí."
+      },
+      "guest_return_tomorrow": {
+        "name": "Vrácení zítra",
+        "description": "V 18:00 den před vrácením, s časem vrácení."
+      },
+      "guest_staff_reply": {
+        "name": "Odpověď na hlášení hosta",
+        "description": "Hned, když váš tým odpoví na problém nebo ztracenou věc, kterou host nahlásil."
+      }
     }
   },
   "push": {
@@ -3086,6 +3108,21 @@
     "guestReportLost": {
       "title": "Nahlášená ztracená věc",
       "body": "{booking} · {vehicle} · {customer} hledá věc, kterou zapomněl ve vozidle."
+    },
+    "guestCheckinReminder": {
+      "body": "Vaše cesta začíná {date}. Udělejte si teď online check-in a ušetřete čas při převzetí."
+    },
+    "guestPickupTomorrow": {
+      "body": "Vaše cesta začíná zítra v {time}. {vehicle} pro vás připravujeme. Klepněte pro informace o převzetí."
+    },
+    "guestReturnTomorrow": {
+      "body": "Vrácení zítra v {time}. Klepněte pro informace o vrácení."
+    },
+    "guestReturnTomorrowSelf": {
+      "body": "Vrácení zítra v {time}. Přijedete mimo otevírací dobu? Vozidlo můžete vrátit sami: klepněte pro pokyny."
+    },
+    "guestStaffReply": {
+      "body": "Odpověděli jsme na vaše hlášení. Klepněte a přečtěte si ho."
     }
   },
   "guestCheckin": {
@@ -3467,6 +3504,18 @@
       "text": "Jako vracející se host dostanete slevu z ceny pronájmu na další cestu. Platí do {date}.",
       "used": "Tuto slevu jste využili u nové žádosti o rezervaci. Děkujeme!",
       "button": "Vybrat termín"
+    },
+    "push": {
+      "title": "Připomínky cesty v tomto telefonu",
+      "text": "Dostanete připomínku před převzetím a vrácením a zprávu, když vám odpovíme.",
+      "on": "Připomínky jsou v tomto telefonu zapnuté. Po cestě se automaticky vypnou.",
+      "turnOn": "Zapnout připomínky",
+      "turnOff": "Vypnout připomínky",
+      "enabled": "Hotovo. Připomínky dostanete v tomto telefonu.",
+      "disabled": "Připomínky jsou v tomto telefonu vypnuté.",
+      "denied": "Upozornění jsou v nastavení prohlížeče zablokovaná. Povolte je pro tuto stránku a zkuste to znovu.",
+      "tooMany": "Pro tuto rezervaci jsou připomínky už zapnuté na 5 zařízeních.",
+      "error": "Něco se pokazilo. Zkuste to znovu."
     }
   },
   "contractSigning": {

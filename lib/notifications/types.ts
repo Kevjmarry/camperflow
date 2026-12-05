@@ -34,6 +34,27 @@ export const DEFAULT_AUDIENCE: Record<NotificationType, Audience[]> = {
   guest_report: ['admins', 'managers'],
 }
 
+// Push notifications PR 4: guest pushes (migration 127). Guests opt in per device on their trip
+// page; the company switches each type on or off (no audience).
+export const GUEST_NOTIFICATION_TYPES = [
+  'guest_checkin_reminder',
+  'guest_pickup_tomorrow',
+  'guest_return_tomorrow',
+  'guest_staff_reply',
+] as const
+export type GuestNotificationType = (typeof GUEST_NOTIFICATION_TYPES)[number]
+
+/** A queued guest push as handed out by claim_guest_push_batch(). */
+export interface ClaimedGuestPush {
+  id: string
+  type: string
+  payload: Record<string, unknown>
+  code: string
+  token: string
+  company_name: string
+  devices: { id: string; endpoint: string; p256dh: string; auth: string; locale: string }[]
+}
+
 /** A queued push as handed out by claim_push_batch(). */
 export interface ClaimedPush {
   id: string

@@ -3016,6 +3016,28 @@
         "name": "Guest report",
         "description": "When a guest reports a problem, an out-of-hours return or a lost item."
       }
+    },
+    "guest": {
+      "title": "Guest notifications",
+      "help": "Guests can turn on trip reminders on their own phone from their trip page. Choose which ones your company sends. Emails are not affected."
+    },
+    "guestTypes": {
+      "guest_checkin_reminder": {
+        "name": "Check-in reminder",
+        "description": "Up to 3 days before pickup, at 10:00, if online check-in isn't done."
+      },
+      "guest_pickup_tomorrow": {
+        "name": "Trip starts tomorrow",
+        "description": "At 18:00 the day before pickup, with the pickup time."
+      },
+      "guest_return_tomorrow": {
+        "name": "Return tomorrow",
+        "description": "At 18:00 the day before return, with the return time."
+      },
+      "guest_staff_reply": {
+        "name": "Reply to a guest report",
+        "description": "Straight away when your team replies to a problem or lost item the guest reported."
+      }
     }
   },
   "push": {
@@ -3086,6 +3108,21 @@
     "guestReportLost": {
       "title": "Lost item reported",
       "body": "{booking} · {vehicle} · {customer} is looking for something they left behind."
+    },
+    "guestCheckinReminder": {
+      "body": "Your trip starts on {date}. Do your online check-in now and save time at pickup."
+    },
+    "guestPickupTomorrow": {
+      "body": "Your trip starts tomorrow at {time}. {vehicle} is getting ready for you. Tap for pickup details."
+    },
+    "guestReturnTomorrow": {
+      "body": "Return tomorrow at {time}. Tap for the return details."
+    },
+    "guestReturnTomorrowSelf": {
+      "body": "Return tomorrow at {time}. Arriving outside opening hours? You can return the vehicle yourself: tap for the instructions."
+    },
+    "guestStaffReply": {
+      "body": "We replied to your report. Tap to read it."
     }
   },
   "guestCheckin": {
@@ -3467,6 +3504,18 @@
       "text": "As a returning guest you get the discount on the rental price for your next trip. Valid until {date}.",
       "used": "You've used this discount for a new booking request. Thank you!",
       "button": "Choose dates"
+    },
+    "push": {
+      "title": "Trip reminders on this phone",
+      "text": "Get a reminder before pickup and return, and a message when we reply to you.",
+      "on": "Reminders are on for this phone. They stop automatically after your trip.",
+      "turnOn": "Turn on reminders",
+      "turnOff": "Turn off reminders",
+      "enabled": "Done. You'll get reminders on this phone.",
+      "disabled": "Reminders are off for this phone.",
+      "denied": "Notifications are blocked in your browser settings. Allow them for this site and try again.",
+      "tooMany": "Reminders are already on for 5 devices on this booking.",
+      "error": "Something went wrong. Please try again."
     }
   },
   "contractSigning": {

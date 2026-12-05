@@ -3016,6 +3016,28 @@
         "name": "Meldung vom Gast",
         "description": "Wenn ein Gast ein Problem, eine Rückgabe außerhalb der Öffnungszeiten oder einen verlorenen Gegenstand meldet."
       }
+    },
+    "guest": {
+      "title": "Benachrichtigungen für Gäste",
+      "help": "Gäste können auf ihrer Reiseseite Erinnerungen auf dem eigenen Handy einschalten. Wählen Sie, welche Ihr Unternehmen sendet. E-Mails bleiben unverändert."
+    },
+    "guestTypes": {
+      "guest_checkin_reminder": {
+        "name": "Erinnerung an den Online-Check-in",
+        "description": "Bis zu 3 Tage vor der Abholung um 10:00, wenn der Online-Check-in fehlt."
+      },
+      "guest_pickup_tomorrow": {
+        "name": "Reise beginnt morgen",
+        "description": "Um 18:00 am Tag vor der Abholung, mit der Abholzeit."
+      },
+      "guest_return_tomorrow": {
+        "name": "Rückgabe morgen",
+        "description": "Um 18:00 am Tag vor der Rückgabe, mit der Rückgabezeit."
+      },
+      "guest_staff_reply": {
+        "name": "Antwort auf eine Gastmeldung",
+        "description": "Sofort, wenn Ihr Team auf ein gemeldetes Problem oder einen verlorenen Gegenstand antwortet."
+      }
     }
   },
   "push": {
@@ -3086,6 +3108,21 @@
     "guestReportLost": {
       "title": "Verlorener Gegenstand gemeldet",
       "body": "{booking} · {vehicle} · {customer} sucht etwas, das im Fahrzeug geblieben ist."
+    },
+    "guestCheckinReminder": {
+      "body": "Ihre Reise beginnt am {date}. Erledigen Sie jetzt den Online-Check-in und sparen Sie Zeit bei der Abholung."
+    },
+    "guestPickupTomorrow": {
+      "body": "Ihre Reise beginnt morgen um {time}. {vehicle} wird für Sie vorbereitet. Tippen für Abholinfos."
+    },
+    "guestReturnTomorrow": {
+      "body": "Rückgabe morgen um {time}. Tippen für die Rückgabeinfos."
+    },
+    "guestReturnTomorrowSelf": {
+      "body": "Rückgabe morgen um {time}. Ankunft außerhalb der Öffnungszeiten? Sie können das Fahrzeug selbst zurückgeben: Tippen für die Anleitung."
+    },
+    "guestStaffReply": {
+      "body": "Wir haben auf Ihre Meldung geantwortet. Tippen zum Lesen."
     }
   },
   "guestCheckin": {
@@ -3467,6 +3504,18 @@
       "text": "Als wiederkehrender Gast erhalten Sie den Rabatt auf den Mietpreis Ihrer nächsten Reise. Gültig bis {date}.",
       "used": "Sie haben diesen Rabatt für eine neue Buchungsanfrage genutzt. Danke!",
       "button": "Termin wählen"
+    },
+    "push": {
+      "title": "Reiseerinnerungen auf diesem Handy",
+      "text": "Erhalten Sie eine Erinnerung vor Abholung und Rückgabe und eine Nachricht, wenn wir Ihnen antworten.",
+      "on": "Erinnerungen sind auf diesem Handy aktiv. Sie enden automatisch nach Ihrer Reise.",
+      "turnOn": "Erinnerungen einschalten",
+      "turnOff": "Erinnerungen ausschalten",
+      "enabled": "Erledigt. Sie erhalten Erinnerungen auf diesem Handy.",
+      "disabled": "Erinnerungen sind auf diesem Handy aus.",
+      "denied": "Benachrichtigungen sind in den Browsereinstellungen blockiert. Erlauben Sie sie für diese Seite und versuchen Sie es erneut.",
+      "tooMany": "Für diese Buchung sind Erinnerungen bereits auf 5 Geräten aktiv.",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
     }
   },
   "contractSigning": {

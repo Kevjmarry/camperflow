@@ -3016,6 +3016,28 @@
         "name": "Zgłoszenie od gościa",
         "description": "Gdy gość zgłosi problem, zwrot poza godzinami pracy lub zgubioną rzecz."
       }
+    },
+    "guest": {
+      "title": "Powiadomienia dla gości",
+      "help": "Goście mogą włączyć przypomnienia o podróży na własnym telefonie na stronie podróży. Wybierz, które wysyła Twoja firma. E-maile się nie zmieniają."
+    },
+    "guestTypes": {
+      "guest_checkin_reminder": {
+        "name": "Przypomnienie o odprawie online",
+        "description": "Do 3 dni przed odbiorem o 10:00, jeśli odprawa online nie jest zrobiona."
+      },
+      "guest_pickup_tomorrow": {
+        "name": "Podróż zaczyna się jutro",
+        "description": "O 18:00 dzień przed odbiorem, z godziną odbioru."
+      },
+      "guest_return_tomorrow": {
+        "name": "Zwrot jutro",
+        "description": "O 18:00 dzień przed zwrotem, z godziną zwrotu."
+      },
+      "guest_staff_reply": {
+        "name": "Odpowiedź na zgłoszenie gościa",
+        "description": "Od razu, gdy Twój zespół odpowie na problem lub zgubioną rzecz zgłoszoną przez gościa."
+      }
     }
   },
   "push": {
@@ -3086,6 +3108,21 @@
     "guestReportLost": {
       "title": "Zgłoszono zgubioną rzecz",
       "body": "{booking} · {vehicle} · {customer} szuka rzeczy zostawionej w pojeździe."
+    },
+    "guestCheckinReminder": {
+      "body": "Twoja podróż zaczyna się {date}. Zrób teraz odprawę online i zaoszczędź czas przy odbiorze."
+    },
+    "guestPickupTomorrow": {
+      "body": "Twoja podróż zaczyna się jutro o {time}. {vehicle} jest dla Ciebie przygotowywany. Dotknij, aby zobaczyć informacje o odbiorze."
+    },
+    "guestReturnTomorrow": {
+      "body": "Zwrot jutro o {time}. Dotknij, aby zobaczyć informacje o zwrocie."
+    },
+    "guestReturnTomorrowSelf": {
+      "body": "Zwrot jutro o {time}. Przyjeżdżasz poza godzinami pracy? Możesz zwrócić pojazd samodzielnie: dotknij, aby zobaczyć instrukcje."
+    },
+    "guestStaffReply": {
+      "body": "Odpowiedzieliśmy na Twoje zgłoszenie. Dotknij, aby przeczytać."
     }
   },
   "guestCheckin": {
@@ -3467,6 +3504,18 @@
       "text": "Jako powracający gość otrzymujesz rabat na cenę wynajmu przy kolejnej podróży. Ważny do {date}.",
       "used": "Ten rabat został wykorzystany w nowej prośbie o rezerwację. Dziękujemy!",
       "button": "Wybierz termin"
+    },
+    "push": {
+      "title": "Przypomnienia o podróży na tym telefonie",
+      "text": "Otrzymasz przypomnienie przed odbiorem i zwrotem oraz wiadomość, gdy odpowiemy.",
+      "on": "Przypomnienia są włączone na tym telefonie. Wyłączą się automatycznie po podróży.",
+      "turnOn": "Włącz przypomnienia",
+      "turnOff": "Wyłącz przypomnienia",
+      "enabled": "Gotowe. Przypomnienia będą przychodzić na ten telefon.",
+      "disabled": "Przypomnienia na tym telefonie są wyłączone.",
+      "denied": "Powiadomienia są zablokowane w ustawieniach przeglądarki. Zezwól na nie dla tej strony i spróbuj ponownie.",
+      "tooMany": "Dla tej rezerwacji przypomnienia są już włączone na 5 urządzeniach.",
+      "error": "Coś poszło nie tak. Spróbuj ponownie."
     }
   },
   "contractSigning": {
