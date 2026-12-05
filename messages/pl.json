@@ -2999,6 +2999,22 @@
       "booking_cancelled": {
         "name": "Rezerwacja anulowana",
         "description": "Gdy ktoś inny anuluje rezerwację."
+      },
+      "compliance_due_soon": {
+        "name": "Dokument pojazdu wkrótce wygasa",
+        "description": "O 08:00, gdy dokument (przegląd, ubezpieczenie, serwis…) wchodzi w okres ostrzeżenia."
+      },
+      "compliance_expired": {
+        "name": "Dokument pojazdu wygasł",
+        "description": "Rano w dniu wygaśnięcia dokumentu oraz czy pojazd jest teraz zablokowany."
+      },
+      "vehicle_issue_reported": {
+        "name": "Zgłoszono usterkę pojazdu",
+        "description": "Gdy ktoś inny zgłosi usterkę na liście kontrolnej."
+      },
+      "guest_report": {
+        "name": "Zgłoszenie od gościa",
+        "description": "Gdy gość zgłosi problem, zwrot poza godzinami pracy lub zgubioną rzecz."
       }
     }
   },
@@ -3034,6 +3050,42 @@
     "bookingCancelled": {
       "title": "Rezerwacja anulowana",
       "body": "{booking} · {vehicle} · {customer} została anulowana."
+    },
+    "complianceDueSoon": {
+      "title": "Dokument wkrótce wygasa",
+      "body": "{vehicle} · {doc}: wygasa {date}."
+    },
+    "complianceExpired": {
+      "title": "Dokument wygasł",
+      "body": "{vehicle} · {doc} wygasł {date}. Odnów go."
+    },
+    "complianceExpiredBlocking": {
+      "title": "Dokument wygasł: pojazd zablokowany",
+      "body": "{vehicle} · {doc} wygasł {date}. Pojazdu nie można wynająć, dopóki go nie odnowisz."
+    },
+    "vehicleIssueReported": {
+      "title": "Zgłoszono usterkę",
+      "body": "{vehicle} · {item}. Dotknij, aby zobaczyć szczegóły."
+    },
+    "vehicleIssueReportedPlain": {
+      "title": "Zgłoszono usterkę",
+      "body": "{vehicle}: zgłoszono nową usterkę. Dotknij, aby zobaczyć szczegóły."
+    },
+    "guestReport": {
+      "title": "Gość zgłosił problem",
+      "body": "{booking} · {vehicle} · {customer}. Może dalej jechać."
+    },
+    "guestReportUrgent": {
+      "title": "Gość potrzebuje pomocy",
+      "body": "{booking} · {vehicle} · {customer} zgłosił problem i potrzebuje pomocy. Dotknij, aby zobaczyć."
+    },
+    "guestReportSelfReturn": {
+      "title": "Zwrot poza godzinami pracy",
+      "body": "{booking} · {vehicle} · {customer}: pojazd został zwrócony, klucze są w skrzynce."
+    },
+    "guestReportLost": {
+      "title": "Zgłoszono zgubioną rzecz",
+      "body": "{booking} · {vehicle} · {customer} szuka rzeczy zostawionej w pojeździe."
     }
   },
   "guestCheckin": {

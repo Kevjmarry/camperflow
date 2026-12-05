@@ -2999,6 +2999,22 @@
       "booking_cancelled": {
         "name": "Buchung storniert",
         "description": "Wenn jemand anderes eine Buchung storniert."
+      },
+      "compliance_due_soon": {
+        "name": "Fahrzeugdokument läuft bald ab",
+        "description": "Um 08:00, wenn ein Dokument (Prüfung, Versicherung, Service…) in seine Warnfrist kommt."
+      },
+      "compliance_expired": {
+        "name": "Fahrzeugdokument abgelaufen",
+        "description": "Am Morgen, an dem ein Dokument abläuft, und ob das Fahrzeug jetzt gesperrt ist."
+      },
+      "vehicle_issue_reported": {
+        "name": "Fahrzeugproblem gemeldet",
+        "description": "Wenn jemand anderes in einer Checkliste ein Problem meldet."
+      },
+      "guest_report": {
+        "name": "Meldung vom Gast",
+        "description": "Wenn ein Gast ein Problem, eine Rückgabe außerhalb der Öffnungszeiten oder einen verlorenen Gegenstand meldet."
       }
     }
   },
@@ -3034,6 +3050,42 @@
     "bookingCancelled": {
       "title": "Buchung storniert",
       "body": "{booking} · {vehicle} · {customer} wurde storniert."
+    },
+    "complianceDueSoon": {
+      "title": "Dokument läuft bald ab",
+      "body": "{vehicle} · {doc}: läuft am {date} ab."
+    },
+    "complianceExpired": {
+      "title": "Dokument abgelaufen",
+      "body": "{vehicle} · {doc} ist am {date} abgelaufen. Bitte erneuern."
+    },
+    "complianceExpiredBlocking": {
+      "title": "Dokument abgelaufen: Fahrzeug gesperrt",
+      "body": "{vehicle} · {doc} ist am {date} abgelaufen. Das Fahrzeug kann bis zur Erneuerung nicht vermietet werden."
+    },
+    "vehicleIssueReported": {
+      "title": "Problem gemeldet",
+      "body": "{vehicle} · {item}. Tippen für Details."
+    },
+    "vehicleIssueReportedPlain": {
+      "title": "Problem gemeldet",
+      "body": "{vehicle}: ein neues Problem wurde gemeldet. Tippen für Details."
+    },
+    "guestReport": {
+      "title": "Gast meldet ein Problem",
+      "body": "{booking} · {vehicle} · {customer}. Die Weiterfahrt ist möglich."
+    },
+    "guestReportUrgent": {
+      "title": "Gast braucht Hilfe",
+      "body": "{booking} · {vehicle} · {customer} hat ein Problem gemeldet und braucht Hilfe. Tippen zum Ansehen."
+    },
+    "guestReportSelfReturn": {
+      "title": "Rückgabe außerhalb der Öffnungszeiten",
+      "body": "{booking} · {vehicle} · {customer}: das Fahrzeug wurde zurückgegeben, die Schlüssel sind in der Box."
+    },
+    "guestReportLost": {
+      "title": "Verlorener Gegenstand gemeldet",
+      "body": "{booking} · {vehicle} · {customer} sucht etwas, das im Fahrzeug geblieben ist."
     }
   },
   "guestCheckin": {

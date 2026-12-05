@@ -2999,6 +2999,22 @@
       "booking_cancelled": {
         "name": "Rezervace zrušena",
         "description": "Když rezervaci zruší někdo jiný."
+      },
+      "compliance_due_soon": {
+        "name": "Dokument vozidla brzy vyprší",
+        "description": "V 08:00, když dokument (kontrola, pojištění, servis…) vstoupí do období upozornění."
+      },
+      "compliance_expired": {
+        "name": "Dokument vozidla vypršel",
+        "description": "Ráno v den, kdy dokument vyprší, a zda je vozidlo nyní zablokované."
+      },
+      "vehicle_issue_reported": {
+        "name": "Nahlášená závada vozidla",
+        "description": "Když někdo jiný nahlásí problém v kontrolním seznamu."
+      },
+      "guest_report": {
+        "name": "Hlášení od hosta",
+        "description": "Když host nahlásí problém, vrácení mimo otevírací dobu nebo ztracenou věc."
       }
     }
   },
@@ -3034,6 +3050,42 @@
     "bookingCancelled": {
       "title": "Rezervace zrušena",
       "body": "{booking} · {vehicle} · {customer} byla zrušena."
+    },
+    "complianceDueSoon": {
+      "title": "Dokument brzy vyprší",
+      "body": "{vehicle} · {doc}: vyprší {date}."
+    },
+    "complianceExpired": {
+      "title": "Dokument vypršel",
+      "body": "{vehicle} · {doc} vypršel {date}. Obnovte ho, prosím."
+    },
+    "complianceExpiredBlocking": {
+      "title": "Dokument vypršel: vozidlo zablokované",
+      "body": "{vehicle} · {doc} vypršel {date}. Vozidlo nelze pronajmout, dokud ho neobnovíte."
+    },
+    "vehicleIssueReported": {
+      "title": "Nahlášený problém",
+      "body": "{vehicle} · {item}. Klepněte pro podrobnosti."
+    },
+    "vehicleIssueReportedPlain": {
+      "title": "Nahlášený problém",
+      "body": "{vehicle}: byl nahlášen nový problém. Klepněte pro podrobnosti."
+    },
+    "guestReport": {
+      "title": "Host nahlásil problém",
+      "body": "{booking} · {vehicle} · {customer}. Může pokračovat v jízdě."
+    },
+    "guestReportUrgent": {
+      "title": "Host potřebuje pomoc",
+      "body": "{booking} · {vehicle} · {customer} nahlásil problém a potřebuje pomoc. Klepněte pro zobrazení."
+    },
+    "guestReportSelfReturn": {
+      "title": "Vrácení mimo otevírací dobu",
+      "body": "{booking} · {vehicle} · {customer}: vozidlo bylo vráceno a klíče jsou ve schránce."
+    },
+    "guestReportLost": {
+      "title": "Nahlášená ztracená věc",
+      "body": "{booking} · {vehicle} · {customer} hledá věc, kterou zapomněl ve vozidle."
     }
   },
   "guestCheckin": {

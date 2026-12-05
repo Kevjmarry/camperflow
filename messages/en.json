@@ -2999,6 +2999,22 @@
       "booking_cancelled": {
         "name": "Booking cancelled",
         "description": "When someone else cancels a booking."
+      },
+      "compliance_due_soon": {
+        "name": "Vehicle document due soon",
+        "description": "At 08:00 when a document (inspection, insurance, service…) enters its warning period."
+      },
+      "compliance_expired": {
+        "name": "Vehicle document expired",
+        "description": "On the morning a document expires, and whether the vehicle is now blocked."
+      },
+      "vehicle_issue_reported": {
+        "name": "Vehicle issue flagged",
+        "description": "When someone else flags an issue in a checklist."
+      },
+      "guest_report": {
+        "name": "Guest report",
+        "description": "When a guest reports a problem, an out-of-hours return or a lost item."
       }
     }
   },
@@ -3034,6 +3050,42 @@
     "bookingCancelled": {
       "title": "Booking cancelled",
       "body": "{booking} · {vehicle} · {customer} was cancelled."
+    },
+    "complianceDueSoon": {
+      "title": "Document due soon",
+      "body": "{vehicle} · {doc}: expires on {date}."
+    },
+    "complianceExpired": {
+      "title": "Document expired",
+      "body": "{vehicle} · {doc} expired on {date}. Please renew it."
+    },
+    "complianceExpiredBlocking": {
+      "title": "Document expired: vehicle blocked",
+      "body": "{vehicle} · {doc} expired on {date}. The vehicle can't be rented until it's renewed."
+    },
+    "vehicleIssueReported": {
+      "title": "Issue flagged",
+      "body": "{vehicle} · {item}. Tap to see the details."
+    },
+    "vehicleIssueReportedPlain": {
+      "title": "Issue flagged",
+      "body": "{vehicle}: a new issue was flagged. Tap to see the details."
+    },
+    "guestReport": {
+      "title": "Guest reported a problem",
+      "body": "{booking} · {vehicle} · {customer}. They can still drive."
+    },
+    "guestReportUrgent": {
+      "title": "Guest needs help",
+      "body": "{booking} · {vehicle} · {customer} reported a problem and needs help. Tap to see it."
+    },
+    "guestReportSelfReturn": {
+      "title": "Out-of-hours return",
+      "body": "{booking} · {vehicle} · {customer}: the vehicle was returned and the keys are in the box."
+    },
+    "guestReportLost": {
+      "title": "Lost item reported",
+      "body": "{booking} · {vehicle} · {customer} is looking for something they left behind."
     }
   },
   "guestCheckin": {

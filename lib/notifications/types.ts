@@ -10,6 +10,10 @@ export const NOTIFICATION_TYPES = [
   'return_today',
   'overdue_return',
   'booking_cancelled',
+  'compliance_due_soon',
+  'compliance_expired',
+  'vehicle_issue_reported',
+  'guest_report',
 ] as const
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
@@ -24,6 +28,10 @@ export const DEFAULT_AUDIENCE: Record<NotificationType, Audience[]> = {
   return_today: ['cleaning', 'mechanical'],
   overdue_return: ['admins', 'managers'],
   booking_cancelled: ['admins', 'managers', 'cleaning'],
+  compliance_due_soon: ['admins', 'managers', 'mechanical'],
+  compliance_expired: ['admins', 'managers'],
+  vehicle_issue_reported: ['managers', 'mechanical'],
+  guest_report: ['admins', 'managers'],
 }
 
 /** A queued push as handed out by claim_push_batch(). */
