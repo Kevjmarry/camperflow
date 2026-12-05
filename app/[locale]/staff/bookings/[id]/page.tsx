@@ -1343,6 +1343,11 @@ export default function BookingDetailPage() {
             pickupChosenAt={(booking as { pickup_slot_chosen_at?: string | null }).pickup_slot_chosen_at ?? null}
             returnChosenAt={(booking as { return_slot_chosen_at?: string | null }).return_slot_chosen_at ?? null} />
           <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
+          {(booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at && (
+            <p data-testid="id-photos-deleted" className="helper-text" style={{ margin: 0 }}>
+              {t("idPhotosDeleted", { date: new Date((booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at!).toLocaleDateString(locale) })}
+            </p>
+          )}
           {/* ── Booked package, extras and fees (migration 114) ─────────── */}
           <BookingExtrasCard bookingId={booking.id} />
           <ContractCard bookingId={booking.id} />
