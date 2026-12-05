@@ -1544,7 +1544,9 @@
       "help": "Help & How-to",
       "emergency": "Emergency & assistance",
       "feedback": "Trip feedback",
-      "slots": "Pickup and return time"
+      "slots": "Pickup and return time",
+      "report": "Report a problem / lost item",
+      "selfReturn": "Return out of hours"
     }
   },
   "staffGuestContent": {
@@ -1605,7 +1607,8 @@
       "returnNotesDesc": "optional, shown in a collapsible card",
       "helpIntro": "Help intro",
       "quickFixes": "Quick fixes",
-      "howToVideos": "How-to videos"
+      "howToVideos": "How-to videos",
+      "selfReturnSection": "Out-of-hours return"
     },
     "helpers": {
       "bringItems": "What guests should pack themselves, one item per line. Shown with “Included items” on the guest packing list.",
@@ -3267,6 +3270,80 @@
         "invalid_input": "This time can't be chosen.",
         "generic": "Something went wrong. Please try again."
       }
+    },
+    "reports": {
+      "back": "Back to your trip",
+      "title": "Report to the rental company",
+      "urgentCall": "Urgent, or unsafe to drive? Call us:",
+      "selfReturnTitle": "Out-of-hours return",
+      "problemTitle": "Report a problem",
+      "problemIntro": "Something broken or not working? Tell us what happened and add photos if you can.",
+      "lostTitle": "Lost something?",
+      "lostIntro": "Tell us what you left in the camper. We'll look for it and reply here.",
+      "nothingNow": "Nothing to report right now. Problem reports open the day before pickup; lost and found opens on return day.",
+      "sentTitle": "What you sent",
+      "photoCount": "{count, plural, one {# photo} other {# photos}}",
+      "reply": "Reply",
+      "sending": "Sending…",
+      "kinds": {
+        "problem": "Problem",
+        "self_return": "Out-of-hours return",
+        "lost_item": "Lost item"
+      },
+      "statuses": {
+        "open": "Received",
+        "handled": "Handled",
+        "found": "Found",
+        "not_found": "Not found"
+      },
+      "urgency": {
+        "can_drive": "I can keep driving",
+        "need_help": "I need help now"
+      },
+      "fields": {
+        "problem": "What's wrong?",
+        "lostWhat": "What did you lose?",
+        "lostWhere": "Where in the camper? (optional)",
+        "km": "Km on the dashboard",
+        "fuel": "Fuel level",
+        "note": "Anything we should know? (optional)",
+        "keys": "The keys are in the key box"
+      },
+      "fuel": {
+        "empty": "Empty",
+        "quarter": "1/4",
+        "half": "1/2",
+        "three_quarters": "3/4",
+        "full": "Full"
+      },
+      "photos": {
+        "optional": "Photos (optional, up to {max})",
+        "selfReturn": "Photos: at least {min}, up to {max}. All four sides of the camper and the dashboard (km and fuel).",
+        "remove": "remove"
+      },
+      "submit": {
+        "problem": "Send report",
+        "self_return": "Confirm return",
+        "lost_item": "Send"
+      },
+      "sent": {
+        "problem": "Thanks, we got your report. We'll get back to you.",
+        "self_return": "Thanks, your return is recorded. Have a good trip home!",
+        "lost_item": "Thanks, we'll look for it and reply here."
+      },
+      "errors": {
+        "minPhotos": "Please add at least {count} photos.",
+        "description": "Please describe it in a few words.",
+        "selfReturn": "Please enter the km, the fuel level and tick that the keys are in the box.",
+        "closed": "This isn't possible any more for this booking. Please call us.",
+        "invalid_input": "Please check what you entered.",
+        "too_many": "Too many reports for this booking. Please call us.",
+        "already_sent": "You've already confirmed the return.",
+        "photos": "The photos didn't upload. Please try again.",
+        "upload": "A photo couldn't be uploaded. Check your connection and try again.",
+        "not_found": "Booking not found.",
+        "generic": "Something went wrong. Please try again or call us."
+      }
     }
   },
   "contractSigning": {
@@ -3477,5 +3554,49 @@
       "duplicate": "These slots already exist.",
       "save": "Could not save."
     }
+  },
+  "guestReports": {
+    "title": "Guest reports",
+    "inboxTitle": "Open guest reports ({count})",
+    "kinds": {
+      "problem": "Problem during the trip",
+      "self_return": "Out-of-hours return",
+      "lost_item": "Lost item"
+    },
+    "needHelp": "needs help now",
+    "sentAt": "sent {when}",
+    "where": "Where",
+    "km": "Km",
+    "fuel": "Fuel",
+    "keysInBox": "keys in the box",
+    "fuelLevels": {
+      "empty": "empty",
+      "quarter": "1/4",
+      "half": "1/2",
+      "three_quarters": "3/4",
+      "full": "full"
+    },
+    "statuses": {
+      "open": "Open",
+      "handled": "Handled",
+      "found": "Found",
+      "not_found": "Not found"
+    },
+    "replyPlaceholder": "Reply to the guest (they see it)",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save. Please try again.",
+    "managersOnly": "Only managers can change this."
+  },
+  "selfReturnSettings": {
+    "label": "Offer out-of-hours return",
+    "helper": "On return day guests see your key-box instructions and send photos, km and fuel. You still do the return checklist afterwards.",
+    "instructions": "Key-box instructions",
+    "placeholder": "e.g. Park in bay 3. The key box is left of the office door, code 1234.",
+    "instructionsHelper": "Shown only to the guest with the main booking link, on return day.",
+    "needInstructions": "Add the key-box instructions first.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save. Only managers can change this."
   }
 }

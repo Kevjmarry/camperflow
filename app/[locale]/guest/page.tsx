@@ -108,6 +108,20 @@ const icons: Record<string, ReactNode> = {
       </svg>
     </div>
   ),
+  report: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M4 21V4m0 0h11l-1.5 4L15 12H4" />
+      </svg>
+    </div>
+  ),
+  selfReturn: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M15 7a2 2 0 110 4 2 2 0 010-4zm-2 3L4 19v2h3v-2h2v-2h2l2.5-2.5" />
+      </svg>
+    </div>
+  ),
   feedback: (
     <div style={iconWrap}>
       <svg width="24" height="24" stroke="currentColor" fill="none">
@@ -234,13 +248,17 @@ try{
   // Guest portal PR 1: trip timeline (token-checked, migration 110) and the packing list.
   const tp = await getTranslations({ locale, namespace: "guestPortal" });
   // Guest portal PR 4 (migration 122): the "Pickup and return time" card when the company has slots.
-  const [{ data: tripRaw }, { data: contentRaw }, { data: slotsRaw }] = await Promise.all([
+  // Guest portal PR 5 (migration 123): problem / out-of-hours return / lost & found, when open.
+  const [{ data: tripRaw }, { data: contentRaw }, { data: slotsRaw }, { data: reportsRaw }] = await Promise.all([
     supabase.rpc("get_guest_trip_status", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
     booking.company_id
       ? supabase.from("company_settings").select("included_items, guest_content_i18n").eq("id", booking.company_id).maybeSingle()
       : Promise.resolve({ data: null }),
     token ? supabase.rpc("get_guest_slots", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
+    token ? supabase.rpc("get_guest_reports", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
   ]);
+  const reports = reportsRaw as { problem_open?: boolean; lost_open?: boolean; self_return_open?: boolean; reports?: unknown[] } | null;
+  const showReport = !!reports && (reports.problem_open || reports.lost_open || (reports.reports?.length ?? 0) > 0);
   const slotsEnabled = (slotsRaw as { enabled?: boolean } | null)?.enabled === true;
   const trip = tripRaw as (TripStatus & { park4night: boolean }) | null;
   const packing = packingLists(contentRaw, locale);
@@ -249,6 +267,8 @@ try{
   const cards: { key: string; functional: boolean; href: string }[] = [
     { key: "bookingDetails", functional: true, href: `/${locale}/guest/bookings/${code}${guestTokenQuery(token)}` },
     ...(slotsEnabled ? [{ key: "slots", functional: true, href: `/${locale}/guest/slots?${guestQuery(code, token)}` }] : []),
+    ...(reports?.self_return_open ? [{ key: "selfReturn", functional: true, href: `/${locale}/guest/report?${guestQuery(code, token)}#self-return` }] : []),
+    ...(showReport ? [{ key: "report", functional: true, href: `/${locale}/guest/report?${guestQuery(code, token)}` }] : []),
     { key: "pickupInfo",     functional: true, href: `/${locale}/guest/pickup?${guestQuery(code, token)}` },
     { key: "returnInfo",     functional: true, href: `/${locale}/guest/return?${guestQuery(code, token)}` },
     ...(hasPacking ? [{ key: "packing", functional: true, href: `/${locale}/guest/packing?${guestQuery(code, token)}` }] : []),

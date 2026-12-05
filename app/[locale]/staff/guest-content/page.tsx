@@ -7,6 +7,7 @@ import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import BackLink from "@/components/staff/BackLink";
+import SelfReturnSettings from "@/components/staff/SelfReturnSettings";
 import { localeNames, type Locale } from "@/i18n";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -884,6 +885,18 @@ export default function GuestContentPage() {
                     </div>
                   </details>
                 </div>
+
+                {/* Out-of-hours return (migration 123): saves on its own */}
+                {companyId && (
+                  <div>
+                    <details>
+                      <summary data-testid="guest-content-self-return" style={{ cursor: "pointer", fontSize: "20px", color: "rgb(var(--text))", marginBottom: "var(--space-4)", userSelect: "none" }}>
+                        {t("labels.selfReturnSection")}
+                      </summary>
+                      <SelfReturnSettings companyId={companyId} isAdmin={isAdmin} />
+                    </details>
+                  </div>
+                )}
 
                 {/* Pickup — per language */}
                 <div>

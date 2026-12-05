@@ -11,6 +11,7 @@ import { loadPricingData } from "@/lib/booking/loadPricing";
 import type { PricingData } from "@/lib/booking/pricing";
 import RequestCard, { type RequestRow } from "./RequestCard";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
+import GuestReportsInbox from "@/components/staff/GuestReportsInbox";
 
 // Booking system PR 6: the staff inbox for booking requests from the widget.
 // Everyone in the company can see requests; admins (or can_manage) confirm or decline them.
@@ -106,6 +107,8 @@ export default function RequestsPage() {
               )}
               {!isAdmin && <p data-testid="requests-readonly" style={{ ...helper, fontStyle: "italic" }}>{t("readOnly")}</p>}
             </div>
+
+            {company?.id && <GuestReportsInbox companyId={company.id} locale={locale} />}
 
             <div role="tablist" style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
               {TABS.map((tb) => (

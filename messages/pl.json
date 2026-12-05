@@ -1544,7 +1544,9 @@
       "help": "Pomoc i poradniki",
       "emergency": "Awarie i pomoc",
       "feedback": "Opinia o podróży",
-      "slots": "Godzina odbioru i zwrotu"
+      "slots": "Godzina odbioru i zwrotu",
+      "report": "Zgłoś problem / zgubę",
+      "selfReturn": "Zwrot poza godzinami otwarcia"
     }
   },
   "staffGuestContent": {
@@ -1605,7 +1607,8 @@
       "returnNotesDesc": "opcjonalne, wyświetlane w składanej karcie",
       "helpIntro": "Wprowadzenie do pomocy",
       "quickFixes": "Szybkie rozwiązania",
-      "howToVideos": "Filmy instruktażowe"
+      "howToVideos": "Filmy instruktażowe",
+      "selfReturnSection": "Zwrot poza godzinami otwarcia"
     },
     "helpers": {
       "bringItems": "Co goście mają spakować sami, jedna pozycja w wierszu. Pokazywane razem z „W cenie” na liście do spakowania.",
@@ -3267,6 +3270,80 @@
         "invalid_input": "Tej godziny nie można wybrać.",
         "generic": "Coś poszło nie tak. Spróbuj ponownie."
       }
+    },
+    "reports": {
+      "back": "Powrót do podróży",
+      "title": "Zgłoś wypożyczalni",
+      "urgentCall": "Pilne lub nie da się bezpiecznie jechać? Zadzwoń do nas:",
+      "selfReturnTitle": "Zwrot poza godzinami otwarcia",
+      "problemTitle": "Zgłoś problem",
+      "problemIntro": "Coś się zepsuło lub nie działa? Opisz, co się stało, i dodaj zdjęcia, jeśli możesz.",
+      "lostTitle": "Zgubiłeś coś?",
+      "lostIntro": "Napisz, co zostawiłeś w kamperze. Poszukamy i odpowiemy tutaj.",
+      "nothingNow": "Na razie nie ma czego zgłaszać. Problemy można zgłaszać od dnia przed odbiorem, zguby od dnia zwrotu.",
+      "sentTitle": "Twoje zgłoszenia",
+      "photoCount": "{count, plural, one {# zdjęcie} few {# zdjęcia} other {# zdjęć}}",
+      "reply": "Odpowiedź",
+      "sending": "Wysyłanie…",
+      "kinds": {
+        "problem": "Problem",
+        "self_return": "Zwrot poza godzinami",
+        "lost_item": "Zguba"
+      },
+      "statuses": {
+        "open": "Otrzymane",
+        "handled": "Załatwione",
+        "found": "Znalezione",
+        "not_found": "Nie znaleziono"
+      },
+      "urgency": {
+        "can_drive": "Mogę jechać dalej",
+        "need_help": "Potrzebuję pomocy teraz"
+      },
+      "fields": {
+        "problem": "Co się stało?",
+        "lostWhat": "Co zgubiłeś?",
+        "lostWhere": "Gdzie w kamperze? (opcjonalnie)",
+        "km": "Stan licznika (km)",
+        "fuel": "Poziom paliwa",
+        "note": "Coś, o czym powinniśmy wiedzieć? (opcjonalnie)",
+        "keys": "Kluczyki są w skrytce na klucze"
+      },
+      "fuel": {
+        "empty": "Pusty",
+        "quarter": "1/4",
+        "half": "1/2",
+        "three_quarters": "3/4",
+        "full": "Pełny"
+      },
+      "photos": {
+        "optional": "Zdjęcia (opcjonalnie, do {max})",
+        "selfReturn": "Zdjęcia: co najmniej {min}, do {max}. Wszystkie cztery strony kampera i deska rozdzielcza (km i paliwo).",
+        "remove": "usuń"
+      },
+      "submit": {
+        "problem": "Wyślij zgłoszenie",
+        "self_return": "Potwierdź zwrot",
+        "lost_item": "Wyślij"
+      },
+      "sent": {
+        "problem": "Dziękujemy, otrzymaliśmy zgłoszenie. Odezwiemy się.",
+        "self_return": "Dziękujemy, zwrot został zapisany. Szczęśliwej drogi do domu!",
+        "lost_item": "Dziękujemy, poszukamy i odpowiemy tutaj."
+      },
+      "errors": {
+        "minPhotos": "Dodaj co najmniej {count} zdjęcia.",
+        "description": "Opisz to w kilku słowach.",
+        "selfReturn": "Podaj km, poziom paliwa i potwierdź, że kluczyki są w skrytce.",
+        "closed": "Dla tej rezerwacji nie jest to już możliwe. Zadzwoń do nas.",
+        "invalid_input": "Sprawdź wprowadzone dane.",
+        "too_many": "Za dużo zgłoszeń dla tej rezerwacji. Zadzwoń do nas.",
+        "already_sent": "Zwrot został już potwierdzony.",
+        "photos": "Zdjęcia się nie przesłały. Spróbuj ponownie.",
+        "upload": "Nie udało się przesłać zdjęcia. Sprawdź połączenie i spróbuj ponownie.",
+        "not_found": "Nie znaleziono rezerwacji.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie lub zadzwoń."
+      }
     }
   },
   "contractSigning": {
@@ -3477,5 +3554,49 @@
       "duplicate": "Te terminy już istnieją.",
       "save": "Nie udało się zapisać."
     }
+  },
+  "guestReports": {
+    "title": "Zgłoszenia gości",
+    "inboxTitle": "Otwarte zgłoszenia gości ({count})",
+    "kinds": {
+      "problem": "Problem w trakcie podróży",
+      "self_return": "Zwrot poza godzinami",
+      "lost_item": "Zguba"
+    },
+    "needHelp": "potrzebuje pomocy teraz",
+    "sentAt": "wysłano {when}",
+    "where": "Gdzie",
+    "km": "Km",
+    "fuel": "Paliwo",
+    "keysInBox": "kluczyki w skrytce",
+    "fuelLevels": {
+      "empty": "pusty",
+      "quarter": "1/4",
+      "half": "1/2",
+      "three_quarters": "3/4",
+      "full": "pełny"
+    },
+    "statuses": {
+      "open": "Otwarte",
+      "handled": "Załatwione",
+      "found": "Znalezione",
+      "not_found": "Nie znaleziono"
+    },
+    "replyPlaceholder": "Odpowiedź dla gościa (widzi ją)",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "managersOnly": "Tylko menedżerowie mogą to zmienić."
+  },
+  "selfReturnSettings": {
+    "label": "Oferuj zwrot poza godzinami otwarcia",
+    "helper": "W dniu zwrotu goście widzą instrukcję skrytki na klucze i wysyłają zdjęcia, km i poziom paliwa. Listę kontrolną zwrotu robisz potem jak zwykle.",
+    "instructions": "Instrukcja skrytki na klucze",
+    "placeholder": "np. Zaparkuj na miejscu 3. Skrytka jest po lewej od drzwi biura, kod 1234.",
+    "instructionsHelper": "Widoczne tylko dla gościa z głównym linkiem rezerwacji, w dniu zwrotu.",
+    "needInstructions": "Najpierw dodaj instrukcję skrytki.",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "saveFailed": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić."
   }
 }

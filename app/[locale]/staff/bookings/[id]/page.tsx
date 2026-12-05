@@ -18,6 +18,7 @@ import { isHandoverStage } from "@/lib/checklists/handoverStage";
 import BookingRenterDetails from "@/components/staff/BookingRenterDetails";
 import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingSlotNote from "@/components/staff/BookingSlotNote";
+import GuestReportsPanel from "@/components/staff/GuestReportsPanel";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -1341,6 +1342,8 @@ export default function BookingDetailPage() {
           <BookingSlotNote pickupAt={booking.pickup_at} returnAt={booking.return_at}
             pickupChosenAt={(booking as { pickup_slot_chosen_at?: string | null }).pickup_slot_chosen_at ?? null}
             returnChosenAt={(booking as { return_slot_chosen_at?: string | null }).return_slot_chosen_at ?? null} />
+          {/* What the guest reported from the trip page (migration 123) */}
+          <GuestReportsPanel bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
           <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
           <ContractCard bookingId={booking.id} />
 

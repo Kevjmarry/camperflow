@@ -1544,7 +1544,9 @@
       "help": "Hilfe & Anleitungen",
       "emergency": "Notfall & Pannenhilfe",
       "feedback": "Reise-Feedback",
-      "slots": "Abhol- und Rückgabezeit"
+      "slots": "Abhol- und Rückgabezeit",
+      "report": "Problem / Fundsache melden",
+      "selfReturn": "Rückgabe außerhalb der Öffnungszeiten"
     }
   },
   "staffGuestContent": {
@@ -1605,7 +1607,8 @@
       "returnNotesDesc": "optional, in einer klappbaren Karte angezeigt",
       "helpIntro": "Hilfe-Intro",
       "quickFixes": "Schnelle Lösungen",
-      "howToVideos": "Anleitungsvideos"
+      "howToVideos": "Anleitungsvideos",
+      "selfReturnSection": "Rückgabe außerhalb der Öffnungszeiten"
     },
     "helpers": {
       "bringItems": "Was Gäste selbst einpacken sollen, ein Eintrag pro Zeile. Erscheint zusammen mit „Inklusive“ auf der Packliste der Gäste.",
@@ -3267,6 +3270,80 @@
         "invalid_input": "Diese Zeit kann nicht gewählt werden.",
         "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
       }
+    },
+    "reports": {
+      "back": "Zurück zu Ihrer Reise",
+      "title": "An den Vermieter melden",
+      "urgentCall": "Dringend oder nicht fahrbereit? Rufen Sie uns an:",
+      "selfReturnTitle": "Rückgabe außerhalb der Öffnungszeiten",
+      "problemTitle": "Problem melden",
+      "problemIntro": "Etwas kaputt oder funktioniert nicht? Beschreiben Sie, was passiert ist, und fügen Sie wenn möglich Fotos hinzu.",
+      "lostTitle": "Etwas vergessen?",
+      "lostIntro": "Sagen Sie uns, was Sie im Camper vergessen haben. Wir suchen danach und antworten hier.",
+      "nothingNow": "Derzeit nichts zu melden. Problemmeldungen sind ab dem Tag vor der Abholung möglich, Fundsachen ab dem Rückgabetag.",
+      "sentTitle": "Ihre Meldungen",
+      "photoCount": "{count, plural, one {# Foto} other {# Fotos}}",
+      "reply": "Antwort",
+      "sending": "Wird gesendet…",
+      "kinds": {
+        "problem": "Problem",
+        "self_return": "Rückgabe außerhalb der Öffnungszeiten",
+        "lost_item": "Fundsache"
+      },
+      "statuses": {
+        "open": "Eingegangen",
+        "handled": "Erledigt",
+        "found": "Gefunden",
+        "not_found": "Nicht gefunden"
+      },
+      "urgency": {
+        "can_drive": "Ich kann weiterfahren",
+        "need_help": "Ich brauche jetzt Hilfe"
+      },
+      "fields": {
+        "problem": "Was ist los?",
+        "lostWhat": "Was haben Sie verloren?",
+        "lostWhere": "Wo im Camper? (optional)",
+        "km": "Km-Stand",
+        "fuel": "Tankfüllung",
+        "note": "Etwas, das wir wissen sollten? (optional)",
+        "keys": "Die Schlüssel sind im Schlüsselkasten"
+      },
+      "fuel": {
+        "empty": "Leer",
+        "quarter": "1/4",
+        "half": "1/2",
+        "three_quarters": "3/4",
+        "full": "Voll"
+      },
+      "photos": {
+        "optional": "Fotos (optional, bis zu {max})",
+        "selfReturn": "Fotos: mindestens {min}, bis zu {max}. Alle vier Seiten des Campers und das Armaturenbrett (km und Tank).",
+        "remove": "entfernen"
+      },
+      "submit": {
+        "problem": "Meldung senden",
+        "self_return": "Rückgabe bestätigen",
+        "lost_item": "Senden"
+      },
+      "sent": {
+        "problem": "Danke, Ihre Meldung ist eingegangen. Wir melden uns.",
+        "self_return": "Danke, Ihre Rückgabe ist erfasst. Gute Heimreise!",
+        "lost_item": "Danke, wir suchen danach und antworten hier."
+      },
+      "errors": {
+        "minPhotos": "Bitte fügen Sie mindestens {count} Fotos hinzu.",
+        "description": "Bitte beschreiben Sie es in ein paar Worten.",
+        "selfReturn": "Bitte km-Stand und Tankfüllung angeben und bestätigen, dass die Schlüssel im Kasten sind.",
+        "closed": "Das ist für diese Buchung nicht mehr möglich. Bitte rufen Sie uns an.",
+        "invalid_input": "Bitte prüfen Sie Ihre Angaben.",
+        "too_many": "Zu viele Meldungen für diese Buchung. Bitte rufen Sie uns an.",
+        "already_sent": "Sie haben die Rückgabe bereits bestätigt.",
+        "photos": "Die Fotos wurden nicht hochgeladen. Bitte erneut versuchen.",
+        "upload": "Ein Foto konnte nicht hochgeladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+        "not_found": "Buchung nicht gefunden.",
+        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen oder anrufen."
+      }
     }
   },
   "contractSigning": {
@@ -3477,5 +3554,49 @@
       "duplicate": "Diese Zeitfenster gibt es schon.",
       "save": "Speichern fehlgeschlagen."
     }
+  },
+  "guestReports": {
+    "title": "Gastmeldungen",
+    "inboxTitle": "Offene Gastmeldungen ({count})",
+    "kinds": {
+      "problem": "Problem während der Reise",
+      "self_return": "Rückgabe außerhalb der Öffnungszeiten",
+      "lost_item": "Fundsache"
+    },
+    "needHelp": "braucht sofort Hilfe",
+    "sentAt": "gesendet {when}",
+    "where": "Wo",
+    "km": "Km",
+    "fuel": "Tank",
+    "keysInBox": "Schlüssel im Kasten",
+    "fuelLevels": {
+      "empty": "leer",
+      "quarter": "1/4",
+      "half": "1/2",
+      "three_quarters": "3/4",
+      "full": "voll"
+    },
+    "statuses": {
+      "open": "Offen",
+      "handled": "Erledigt",
+      "found": "Gefunden",
+      "not_found": "Nicht gefunden"
+    },
+    "replyPlaceholder": "Antwort an den Gast (sichtbar für ihn)",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+    "managersOnly": "Nur Manager können das ändern."
+  },
+  "selfReturnSettings": {
+    "label": "Rückgabe außerhalb der Öffnungszeiten anbieten",
+    "helper": "Am Rückgabetag sehen Gäste Ihre Schlüsselkasten-Anleitung und senden Fotos, km-Stand und Tankfüllung. Die Rückgabe-Checkliste machen Sie danach wie gewohnt.",
+    "instructions": "Anleitung Schlüsselkasten",
+    "placeholder": "z. B. Auf Platz 3 parken. Der Schlüsselkasten ist links neben der Bürotür, Code 1234.",
+    "instructionsHelper": "Nur dem Gast mit dem Haupt-Buchungslink angezeigt, am Rückgabetag.",
+    "needInstructions": "Bitte zuerst die Schlüsselkasten-Anleitung eintragen.",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern."
   }
 }

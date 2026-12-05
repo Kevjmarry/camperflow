@@ -1544,7 +1544,9 @@
       "help": "Pomoc a návody",
       "emergency": "Núdzové situácie a pomoc",
       "feedback": "Spätná väzba k ceste",
-      "slots": "Čas prevzatia a vrátenia"
+      "slots": "Čas prevzatia a vrátenia",
+      "report": "Nahlásiť problém / stratenú vec",
+      "selfReturn": "Vrátenie mimo otváracích hodín"
     }
   },
   "staffGuestContent": {
@@ -1605,7 +1607,8 @@
       "returnNotesDesc": "volitelné, zobrazené v sklopnej karte",
       "helpIntro": "Úvod pomoci",
       "quickFixes": "Rýchle opravy",
-      "howToVideos": "Návody (videá)"
+      "howToVideos": "Návody (videá)",
+      "selfReturnSection": "Vrátenie mimo otváracích hodín"
     },
     "helpers": {
       "bringItems": "Čo si majú hostia zbaliť sami, jedna položka na riadok. Zobrazí sa spolu s „V cene“ v zozname na balenie.",
@@ -3267,6 +3270,80 @@
         "invalid_input": "Tento čas sa nedá vybrať.",
         "generic": "Niečo sa pokazilo. Skúste to znova."
       }
+    },
+    "reports": {
+      "back": "Späť na cestu",
+      "title": "Nahlásiť požičovni",
+      "urgentCall": "Naliehavé alebo sa nedá bezpečne jazdiť? Zavolajte nám:",
+      "selfReturnTitle": "Vrátenie mimo otváracích hodín",
+      "problemTitle": "Nahlásiť problém",
+      "problemIntro": "Niečo je pokazené alebo nefunguje? Napíšte, čo sa stalo, a ak môžete, pridajte fotky.",
+      "lostTitle": "Niečo ste zabudli?",
+      "lostIntro": "Napíšte nám, čo ste nechali v karavane. Pozrieme sa a odpovieme tu.",
+      "nothingNow": "Momentálne nie je čo nahlásiť. Problémy sa dajú nahlásiť od dňa pred vyzdvihnutím, stratené veci od dňa vrátenia.",
+      "sentTitle": "Vaše hlásenia",
+      "photoCount": "{count, plural, one {# fotka} few {# fotky} other {# fotiek}}",
+      "reply": "Odpoveď",
+      "sending": "Odosiela sa…",
+      "kinds": {
+        "problem": "Problém",
+        "self_return": "Vrátenie mimo otváracích hodín",
+        "lost_item": "Stratená vec"
+      },
+      "statuses": {
+        "open": "Prijaté",
+        "handled": "Vybavené",
+        "found": "Nájdené",
+        "not_found": "Nenájdené"
+      },
+      "urgency": {
+        "can_drive": "Môžem pokračovať v jazde",
+        "need_help": "Potrebujem pomoc hneď"
+      },
+      "fields": {
+        "problem": "Čo sa stalo?",
+        "lostWhat": "Čo ste stratili?",
+        "lostWhere": "Kde v karavane? (nepovinné)",
+        "km": "Stav km",
+        "fuel": "Stav paliva",
+        "note": "Niečo, čo by sme mali vedieť? (nepovinné)",
+        "keys": "Kľúče sú v schránke na kľúče"
+      },
+      "fuel": {
+        "empty": "Prázdna",
+        "quarter": "1/4",
+        "half": "1/2",
+        "three_quarters": "3/4",
+        "full": "Plná"
+      },
+      "photos": {
+        "optional": "Fotky (nepovinné, najviac {max})",
+        "selfReturn": "Fotky: aspoň {min}, najviac {max}. Všetky štyri strany karavanu a palubná doska (km a palivo).",
+        "remove": "odstrániť"
+      },
+      "submit": {
+        "problem": "Odoslať hlásenie",
+        "self_return": "Potvrdiť vrátenie",
+        "lost_item": "Odoslať"
+      },
+      "sent": {
+        "problem": "Ďakujeme, hlásenie sme dostali. Ozveme sa.",
+        "self_return": "Ďakujeme, vrátenie je zaznamenané. Šťastnú cestu domov!",
+        "lost_item": "Ďakujeme, pozrieme sa a odpovieme tu."
+      },
+      "errors": {
+        "minPhotos": "Pridajte aspoň {count} fotky.",
+        "description": "Opíšte to prosím pár slovami.",
+        "selfReturn": "Zadajte km, stav paliva a potvrďte, že kľúče sú v schránke.",
+        "closed": "Pre túto rezerváciu to už nie je možné. Zavolajte nám.",
+        "invalid_input": "Skontrolujte zadané údaje.",
+        "too_many": "Príliš veľa hlásení k tejto rezervácii. Zavolajte nám.",
+        "already_sent": "Vrátenie ste už potvrdili.",
+        "photos": "Fotky sa nenahrali. Skúste to znova.",
+        "upload": "Fotku sa nepodarilo nahrať. Skontrolujte pripojenie a skúste znova.",
+        "not_found": "Rezervácia sa nenašla.",
+        "generic": "Niečo sa pokazilo. Skúste znova alebo nám zavolajte."
+      }
     }
   },
   "contractSigning": {
@@ -3477,5 +3554,49 @@
       "duplicate": "Tieto termíny už existujú.",
       "save": "Uloženie sa nepodarilo."
     }
+  },
+  "guestReports": {
+    "title": "Hlásenia hostí",
+    "inboxTitle": "Otvorené hlásenia hostí ({count})",
+    "kinds": {
+      "problem": "Problém počas cesty",
+      "self_return": "Vrátenie mimo otváracích hodín",
+      "lost_item": "Stratená vec"
+    },
+    "needHelp": "potrebuje pomoc hneď",
+    "sentAt": "odoslané {when}",
+    "where": "Kde",
+    "km": "Km",
+    "fuel": "Palivo",
+    "keysInBox": "kľúče v schránke",
+    "fuelLevels": {
+      "empty": "prázdna",
+      "quarter": "1/4",
+      "half": "1/2",
+      "three_quarters": "3/4",
+      "full": "plná"
+    },
+    "statuses": {
+      "open": "Otvorené",
+      "handled": "Vybavené",
+      "found": "Nájdené",
+      "not_found": "Nenájdené"
+    },
+    "replyPlaceholder": "Odpoveď hosťovi (uvidí ju)",
+    "save": "Uložiť",
+    "saved": "Uložené",
+    "saveFailed": "Nepodarilo sa uložiť. Skúste znova.",
+    "managersOnly": "Toto môžu meniť iba manažéri."
+  },
+  "selfReturnSettings": {
+    "label": "Ponúknuť vrátenie mimo otváracích hodín",
+    "helper": "V deň vrátenia hostia uvidia pokyny k schránke na kľúče a pošlú fotky, km a stav paliva. Kontrolný zoznam vrátenia urobíte potom ako zvyčajne.",
+    "instructions": "Pokyny k schránke na kľúče",
+    "placeholder": "napr. Zaparkujte na mieste 3. Schránka je vľavo od dverí kancelárie, kód 1234.",
+    "instructionsHelper": "Zobrazí sa iba hosťovi s hlavným odkazom rezervácie, v deň vrátenia.",
+    "needInstructions": "Najprv doplňte pokyny k schránke.",
+    "save": "Uložiť",
+    "saved": "Uložené",
+    "saveFailed": "Nepodarilo sa uložiť. Meniť to môžu iba manažéri."
   }
 }
