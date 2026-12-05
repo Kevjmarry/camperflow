@@ -190,20 +190,40 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
   let total: number | null = null
   if (req && pricing && booking.vehicle_id && booking.pickup_at && booking.return_at) {
     const day = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone })
+    // Guests and package choices (migration 112) live on the request itself.
+    const [{ data: guests }, { data: extraRows }] = await Promise.all([
+      typeof req.request_id === 'string'
+        ? supabase.from('booking_requests').select('adults, children, package_skip')
+            .eq('id', req.request_id).eq('company_id', companyId).maybeSingle()
+        : Promise.resolve({ data: null }),
+      supabase.from('extras').select('id, name, name_i18n').eq('company_id', companyId),
+    ])
+    const extraName = (id: string | undefined) => {
+      const x = (extraRows ?? []).find((e) => e.id === id)
+      return (x && (localName(x.name_i18n, locale) || x.name)) || id || ''
+    }
     const q = quote(pricing, {
       vehicleId: booking.vehicle_id,
       pickupDate: day(booking.pickup_at),
       returnDate: day(booking.return_at),
       extras: (req.extras ?? {}) as Record<string, number>,
       packageId: (req.package_id as string | null) ?? null,
+      adults: guests?.adults ?? null,
+      children: guests?.children ?? null,
+      packageSkip: (guests?.package_skip ?? []) as string[],
     })
     if (q.ok) {
       for (const l of q.lines) {
         const charge = l.chargeId ? pricing.charges.find((c) => c.id === l.chargeId) : undefined
+        // A package part's extension (e.g. Starlink after the included nights) belongs to the package.
+        if (l.kind === 'extension') {
+          lines.push({ kind: 'package', code: null, name: `${extraName(l.catalogExtraId)} +${l.extraUnits ?? 0}`, qty: l.quantity, amount: l.amount })
+          continue
+        }
         lines.push({
           kind: l.kind,
           code: l.chargeId ? codeOf.get(l.chargeId) ?? null : null,
-          name: l.kind === 'rental' ? '' : localName(charge?.name_i18n ?? l.name, locale) || charge?.catalog_extra_id || '',
+          name: l.kind === 'rental' ? '' : l.kind === 'extra' ? extraName(l.catalogExtraId) : localName(charge?.name_i18n ?? l.name, locale) || charge?.catalog_extra_id || '',
           qty: l.kind === 'extra' ? l.quantity + (l.included ?? 0) : l.quantity,
           amount: l.amount,
         })
