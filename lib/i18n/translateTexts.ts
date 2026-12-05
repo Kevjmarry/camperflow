@@ -30,7 +30,7 @@ export async function translateTexts(
   if (texts.length === 0 || wanted.length === 0) return {};
 
   if (translateDryRun()) {
-    return Object.fromEntries(wanted.map((l) => [l, texts.map((s) => `[${l}] ${s}`)]));
+    return Object.fromEntries(wanted.map((l) => [l, texts.map((s) => (s.trim() === '' ? '' : `[${l}] ${s}`))]));
   }
 
   const apiKey = process.env.OPENAI_API_KEY;
