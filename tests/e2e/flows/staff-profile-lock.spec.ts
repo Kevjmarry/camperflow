@@ -52,7 +52,7 @@ test('a manager can change a colleague\'s permissions in their own company', asy
   expect(back.error).toBeNull();
 });
 
-// Needs a non-manager demo staff login (E2E_NONMANAGER_EMAIL / E2E_NONMANAGER_PASSWORD, Alpine only).
+// Needs a non-manager demo staff login (E2E_NONMANAGER_EMAIL / E2E_NONMANAGER_PASSWORD, Alpine Demo B only).
 test('a non-manager cannot promote themselves or change their own permissions', async () => {
   const email = process.env.E2E_NONMANAGER_EMAIL;
   const password = process.env.E2E_NONMANAGER_PASSWORD;
