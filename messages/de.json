@@ -1536,6 +1536,7 @@
     "notFoundHint": "Bitte öffne den Link oder QR-Code, den du von deinem Vermieter erhalten hast. Die Buchungsnummer allein reicht nicht aus.",
     "back": "Zurück",
     "cards": {
+      "packing": "Packliste",
       "bookingDetails": "Buchungsdetails",
       "pickupInfo": "Abholinformationen",
       "returnInfo": "Rückgabeinformationen",
@@ -1582,6 +1583,8 @@
       "guestLanguages": "Gastsprachen"
     },
     "labels": {
+      "bringItems": "Selbst mitbringen (Packliste)",
+      "park4night": "Park4night-App empfehlen",
       "contactPhone": "Kontakttelefon",
       "whatsappNumber": "WhatsApp-Nummer",
       "accidentNumbers": "Unfall",
@@ -1604,6 +1607,8 @@
       "howToVideos": "Anleitungsvideos"
     },
     "helpers": {
+      "bringItems": "Was Gäste selbst einpacken sollen, ein Eintrag pro Zeile. Erscheint zusammen mit „Inklusive“ auf der Packliste der Gäste.",
+      "park4night": "Zeigt Gästen eine Karte mit App-Store- und Google-Play-Links zu Park4night, um Übernachtungsplätze zu finden.",
       "emergencyPhoneUsage": "Diese Nummern werden Gästen auf der Notfallseite angezeigt. Leer lassen, um einen Platzhalter anzuzeigen.",
       "textareaHelper": "Halte jeden Punkt kurz und gut lesbar für Gäste.",
       "linesEndingHeadings": "Zeilen mit : am Ende = Überschriften.",
@@ -1615,6 +1620,7 @@
       "howToVideosHint": "Zeilen mit : = Gruppentitel. YouTube-/Video-Links darunter = eingebettete Player."
     },
     "placeholders": {
+      "bringItems": "Bettwäsche\nHandtücher\nCampingstühle",
       "contactPhone": "+49 30 12345678",
       "whatsappNumber": "+49 30 12345678",
       "phonePlaceholder": "+43 123 456 789",
@@ -3275,6 +3281,36 @@
       "not_pdf": "Die Datei ist kein PDF.",
       "forbidden": "Nur Manager können AGB veröffentlichen.",
       "generic": "Veröffentlichen fehlgeschlagen. Bitte erneut versuchen."
+    }
+  },
+  "guestPortal": {
+    "calendar": {
+      "button": "Zum Kalender hinzufügen",
+      "pickup": "Abholung des Wohnmobils – {company}",
+      "return": "Rückgabe des Wohnmobils – {company}",
+      "description": "Buchung {booking}. Ihre Reisedetails: {link}"
+    },
+    "timeline": {
+      "title": "Ihre Reise",
+      "next": "nächster Schritt",
+      "invoiceSent": "Restzahlungsrechnung verschickt – bitte prüfen Sie Ihre E-Mails.",
+      "steps": {
+        "booked": "Gebucht",
+        "checkedIn": "Online-Check-in erledigt",
+        "contractSigned": "Vertrag unterschrieben",
+        "pickedUp": "Wohnmobil abgeholt",
+        "returned": "Wohnmobil zurückgegeben"
+      }
+    },
+    "park4night": {
+      "title": "Übernachtungsplätze finden",
+      "text": "Wir empfehlen die App Park4night für Campingplätze, Stellplätze und Ver- und Entsorgungsstationen."
+    },
+    "packing": {
+      "title": "Packliste",
+      "inVan": "Schon im Wohnmobil",
+      "bring": "Selbst mitbringen",
+      "empty": "Noch keine Packliste."
     }
   },
   "contractSigning": {

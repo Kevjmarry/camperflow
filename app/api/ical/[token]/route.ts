@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { icalBody, icalEscape as esc, icalUtc } from '@/lib/ical/format'
 
 // Booking system PR 7: iCal export for one vehicle — /api/ical/<secret code>.ics
 // For Bookingmood, Airbnb, Google Calendar etc. to block the dates CamperFlow knows about.
@@ -10,11 +11,6 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const SUMMARY: Record<string, string> = { booked: 'Booked', reserved: 'Reserved', unavailable: 'Unavailable' }
 
 interface IcalEvent { uid: string; start_date: string; end_date: string; kind: string }
-
-/** RFC 5545 TEXT escaping. */
-function esc(s: string): string {
-  return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
-}
 
 const icalDate = (d: string) => d.replace(/-/g, '')
 
@@ -34,7 +30,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   if (!data) return new NextResponse('Not found', { status: 404 })
 
   const { vehicle_name, events } = data as { vehicle_name: string; events: IcalEvent[] }
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+  const stamp = icalUtc(new Date())
 
   const lines = [
     'BEGIN:VCALENDAR',
@@ -56,7 +52,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     'END:VCALENDAR',
   ]
 
-  return new NextResponse(lines.join('\r\n') + '\r\n', {
+  return new NextResponse(icalBody(lines), {
     status: 200,
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
