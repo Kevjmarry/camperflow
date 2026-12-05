@@ -2829,7 +2829,7 @@
       "packagePlaceholder": "Pakiet VIP",
       "perks": "Co zawiera",
       "perksPlaceholder": "Priorytetowe wydanie, pełny bak, pakiet powitalny",
-      "otherLanguages": "Inne języki (opcjonalnie, puste = język domyślny)",
+      "otherLanguages": "Inne języki (puste zostaną przetłumaczone automatycznie przy zapisie)",
       "percentLabel": "Procent ceny wynajmu",
       "amountLabel": "Cena ({currency})",
       "calcLabel": "Naliczanie",
@@ -2929,7 +2929,7 @@
       "defaultSelected": "Domyślnie zaznaczony",
       "onChecklist": "Na listach kontrolnych",
       "active": "Aktywny",
-      "otherLanguages": "Inne języki (opcjonalnie, puste = język domyślny)",
+      "otherLanguages": "Inne języki (puste zostaną przetłumaczone automatycznie przy zapisie)",
       "save": "Zapisz",
       "saved": "Zapisano",
       "delete": "Usuń",
@@ -3740,6 +3740,13 @@
       "duplicate": "Te terminy już istnieją.",
       "save": "Nie udało się zapisać."
     }
+  },
+  "autoTranslate": {
+    "note": "Przetłumaczono automatycznie na {langs}. Możesz je sprawdzić i poprawić.",
+    "failed": "Zapisano, ale automatyczne tłumaczenie nie zadziałało. Spróbuj „Przetłumacz ponownie” lub wpisz pozostałe języki samodzielnie.",
+    "auto": "automatycznie",
+    "again": "Przetłumacz ponownie",
+    "confirmAgain": "Zastąpić wszystkie pozostałe języki nowym tłumaczeniem z {lang}? Twoje zmiany w tych językach zostaną utracone."
   },
   "idPhotoRetention": {
     "title": "Zdjęcia dokumentów: automatyczne usuwanie",

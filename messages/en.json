@@ -2829,7 +2829,7 @@
       "packagePlaceholder": "VIP package",
       "perks": "What's included",
       "perksPlaceholder": "Priority handover, full tank, welcome pack",
-      "otherLanguages": "Other languages (optional, empty = default language)",
+      "otherLanguages": "Other languages (empty ones are translated automatically when you save)",
       "percentLabel": "Percentage of the rental price",
       "amountLabel": "Price ({currency})",
       "calcLabel": "Charged",
@@ -2929,7 +2929,7 @@
       "defaultSelected": "Selected by default",
       "onChecklist": "On checklists",
       "active": "Active",
-      "otherLanguages": "Other languages (optional, empty = default language)",
+      "otherLanguages": "Other languages (empty ones are translated automatically when you save)",
       "save": "Save",
       "saved": "Saved",
       "delete": "Delete",
@@ -3740,6 +3740,13 @@
       "duplicate": "These slots already exist.",
       "save": "Could not save."
     }
+  },
+  "autoTranslate": {
+    "note": "Translated automatically into {langs}. You can check and edit them.",
+    "failed": "Saved, but the automatic translation didn't work. Try \"Translate again\" or enter the other languages yourself.",
+    "auto": "auto",
+    "again": "Translate again",
+    "confirmAgain": "Replace all other languages with a new translation from {lang}? Your edits in those languages will be lost."
   },
   "idPhotoRetention": {
     "title": "ID photos: automatic deletion",
