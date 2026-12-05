@@ -29,6 +29,8 @@ export default function AddonsPage() {
   const [widgetSuccess, setWidgetSuccess] = useState(false);
 
   const [addonStates, setAddonStates] = useState<Record<string, boolean>>({});
+  // Trial end per add-on (migration 111); an ended trial counts as off.
+  const [addonTrials, setAddonTrials] = useState<Record<string, string>>({});
 
   // Review Funnel fields
   const [reviewRequestRemindersEnabled, setReviewRequestRemindersEnabled] = useState(true);
@@ -79,7 +81,7 @@ export default function AddonsPage() {
           .maybeSingle(),
         supabase
           .from("company_addons")
-          .select("addon_key, enabled")
+          .select("addon_key, enabled, trial_ends_at")
           .eq("company_id", company.id),
         supabase
           .from("vehicles")
@@ -101,10 +103,14 @@ export default function AddonsPage() {
       }
       if (addons) {
         const states: Record<string, boolean> = {};
-        for (const row of addons) {
-          states[(row as any).addon_key] = (row as any).enabled;
+        const trials: Record<string, string> = {};
+        for (const row of addons as { addon_key: string; enabled: boolean; trial_ends_at: string | null }[]) {
+          const trialOver = row.trial_ends_at !== null && new Date(row.trial_ends_at).getTime() <= Date.now();
+          states[row.addon_key] = row.enabled && !trialOver;
+          if (row.trial_ends_at && !trialOver) trials[row.addon_key] = row.trial_ends_at;
         }
         setAddonStates(states);
+        setAddonTrials(trials);
       }
       if (vehicleRows) {
         setVehicles(vehicleRows as Vehicle[]);
@@ -704,7 +710,7 @@ export default function AddonsPage() {
               </div>
 
               {/* ── Online booking (add-on, migration 101) ─────────────────────── */}
-              <div data-testid="addon-online-booking" data-enabled={onlineBookingEnabled ? "true" : "false"} style={{
+              <div data-testid="addon-online-booking" data-enabled={onlineBookingEnabled ? "true" : "false"} data-trial={addonTrials['online_booking'] ? "true" : "false"} style={{
                 border: "1px solid rgb(var(--border))",
                 borderRadius: "var(--radius)",
                 opacity: onlineBookingEnabled ? 1 : 0.6,
@@ -736,7 +742,11 @@ export default function AddonsPage() {
                     color: onlineBookingEnabled ? "rgb(var(--success))" : "rgb(var(--muted))",
                     whiteSpace: "nowrap",
                   }}>
-                    {onlineBookingEnabled ? "Enabled" : "Disabled"}
+                    {onlineBookingEnabled
+                      ? addonTrials['online_booking']
+                        ? `Trial until ${new Date(addonTrials['online_booking']).toLocaleDateString(locale)}`
+                        : "Enabled"
+                      : "Disabled"}
                   </span>
                 </div>
                 <div style={{ padding: "var(--space-6)", display: "flex", flexDirection: "column", gap: "var(--space-3)", fontSize: "14px" }}>
