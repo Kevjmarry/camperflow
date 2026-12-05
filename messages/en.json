@@ -2792,7 +2792,8 @@
         "adults": "Please enter the number of adults (at least 1).",
         "seats": "This vehicle has {n, plural, one {# seat} other {# seats}}. Please check the number of travellers.",
         "too_many_guests": "Too many travellers for this vehicle. Please check the number of adults and children.",
-        "equipment_unavailable": "Sorry, some of your choices are unavailable for your selected dates."
+        "equipment_unavailable": "Sorry, some of your choices are unavailable for your selected dates.",
+        "extras_rules": "Some of the chosen extras can't be booked together. Please check your selection."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",
@@ -2806,7 +2807,12 @@
       "otherExtras": "More extras",
       "packageChoices": "Choose what to take with your package:",
       "extendNote": "Included for {included, plural, one {# night} other {# nights}}; {extra, plural, one {# more night} other {# more nights}} for your trip",
-      "unavailable": "Sorry, unavailable for your selected dates"
+      "unavailable": "Sorry, unavailable for your selected dates",
+      "rules": {
+        "notWith": "Can't be booked with {name}",
+        "needsAsk": "Needs {name} – please ask us",
+        "onRequest": "On request – the rental company confirms it"
+      }
     }
   },
   "staffPricing": {
@@ -2978,7 +2984,24 @@
       "saved": "Saved",
       "delete": "Delete",
       "confirmDelete": "Delete this extra? Its price settings stay but it is no longer offered.",
-      "pricesBelow": "Prices, packages and online booking are set in the sections below."
+      "pricesBelow": "Prices, packages and online booking are set in the sections below.",
+      "needsApproval": "Needs approval",
+      "rules": {
+        "title": "Needs / not with",
+        "help": "“Needs”: booking this adds those extras too. “Not with”: these can't be booked together. Package contents count as booked.",
+        "requires": "Needs",
+        "excludes": "Not with"
+      },
+      "photo": {
+        "none": "No photo",
+        "add": "Add photo",
+        "replace": "Replace photo",
+        "remove": "Remove photo",
+        "saved": "Photo saved",
+        "removed": "Photo removed",
+        "invalid": "Use a JPEG, PNG or WebP picture.",
+        "failed": "The photo could not be saved."
+      }
     },
     "stock": {
       "title": "Stock and availability",
@@ -3698,6 +3721,24 @@
         "damaged": "Returned damaged",
         "missing": "Missing at return"
       }
+    },
+    "rules": {
+      "needs": "{extra} needs {other}",
+      "conflicts": "{extra} can't be booked with {other}"
+    },
+    "approvals": {
+      "title": "Needs approval",
+      "status": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "declined": "Declined"
+      },
+      "approve": "Approve",
+      "decline": "Decline",
+      "reason": "Reason (shown to staff)",
+      "cancel": "Cancel",
+      "error": "The decision could not be saved.",
+      "declinedHint": "If a declined extra was paid for, remove it under “Change extras”."
     }
   },
   "widgetEmbed": {

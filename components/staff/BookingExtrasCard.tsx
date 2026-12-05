@@ -3,11 +3,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { formatMoney, localName, type I18n } from '@/lib/booking/pricing'
+import { ruleProblems } from '@/lib/booking/extraRules'
+import ExtraApprovals from './ExtraApprovals'
 
 // Extras phase 3 (migration 114): the booking's booked package, extras and fees, saved as a price
 // snapshot. Staff change passengers, package and extra quantities; only changed lines are priced
 // again. Staff with the "can override prices" permission can set a line's price with a reason.
 // Every change is recorded in the change log (shown under "History").
+// Extras phase 6 (migration 119): a warning when the selection breaks the needs / not-with rules
+// (staff may save anyway), and the approvals for extras that need one.
 
 interface Line {
   id: string
@@ -49,6 +53,7 @@ interface Payload {
   equipment: { id: string; extra_id: string; unit_id: string | null; quantity: number; source: 'package' | 'standalone'; override_reason: string | null; unit_label: string | null; name_i18n: I18n | null }[]
   units: { id: string; extra_id: string; label: string }[]
   checks?: { stage: 'handover' | 'return'; item_key: string; status: 'ok' | 'damaged' | 'missing' }[]
+  rules?: { id: string; active: boolean; requires: string[]; excludes: string[]; name_i18n: I18n | null }[]
 }
 interface Unavailable { extra_id: string; reason: 'no_stock' | 'reserved_for_packages' | 'window' }
 
@@ -144,6 +149,15 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
   const money = (n: number) => formatMoney(n, data?.currency ?? 'EUR', lang)
   const total = (data?.lines ?? []).reduce((s, l) => s + Number(l.amount), 0)
   const nameOf = (n: I18n | null) => localName(n, lang) || t('unnamed')
+  const problems = useMemo(() => {
+    if (!data?.rules?.length) return []
+    const booked = [
+      ...Object.entries(qty).filter(([, v]) => Number(v) > 0).map(([k]) => k),
+      ...(pkg?.items ?? []).map((i) => i.catalog_extra_id).filter((id) => !skip.includes(id)),
+    ]
+    return ruleProblems(data.rules, booked, new Set(data.rules.filter((r) => r.active).map((r) => r.id)))
+  }, [data, qty, pkg, skip])
+  const ruleName = (id: string) => nameOf(data?.rules?.find((r) => r.id === id)?.name_i18n ?? null)
 
   if (!data) {
     return (
@@ -163,6 +177,8 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
         <span data-testid="bx-total" data-amount={total.toFixed(2)} style={{ fontSize: 14 }}>{t('total', { amount: money(total) })}</span>
       </div>
       <p style={muted}>{t('helper')}</p>
+
+      <ExtraApprovals bookingId={bookingId} />
 
       {/* Booked lines (the saved snapshot) */}
       {data.lines.length === 0 ? (
@@ -275,6 +291,17 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
             </div>
           )}
 
+          {problems.length > 0 && (
+            <ul data-testid="bx-rules-warning" style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: 'rgb(var(--warning))' }}>
+              {problems.map((p) => (
+                <li key={`${p.extra}-${'needs' in p ? p.needs : p.conflicts}`}>
+                  {'needs' in p
+                    ? t('rules.needs', { extra: ruleName(p.extra), other: ruleName(p.needs) })
+                    : t('rules.conflicts', { extra: ruleName(p.extra), other: ruleName(p.conflicts) })}
+                </li>
+              ))}
+            </ul>
+          )}
           <div>
             <button type="button" className="btn btn-primary" data-testid="bx-save" disabled={busy} onClick={() => save()}>{t('save')}</button>
           </div>
