@@ -48,6 +48,7 @@ interface Payload {
   log: LogEntry[]
   equipment: { id: string; extra_id: string; unit_id: string | null; quantity: number; source: 'package' | 'standalone'; override_reason: string | null; unit_label: string | null; name_i18n: I18n | null }[]
   units: { id: string; extra_id: string; label: string }[]
+  checks?: { stage: 'handover' | 'return'; item_key: string; status: 'ok' | 'damaged' | 'missing' }[]
 }
 interface Unavailable { extra_id: string; reason: 'no_stock' | 'reserved_for_packages' | 'window' }
 
@@ -320,6 +321,16 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
                     </select>
                   )}
                   {h.override_reason && <span style={muted}>{t('equipment.overridden', { reason: h.override_reason })}</span>}
+                  {(() => {
+                    const given = data.checks?.find((c) => c.stage === 'handover' && c.item_key === `hold:${h.id}`)
+                    const back = data.checks?.find((c) => c.stage === 'return' && c.item_key === `hold:${h.id}`)
+                    if (!given && !back) return null
+                    return (
+                      <span data-testid="bx-hold-check" data-return={back?.status ?? ''} style={{ ...muted, color: back && back.status !== 'ok' ? 'rgb(var(--danger))' : undefined }}>
+                        {back ? t(`equipment.returned.${back.status}`) : t('equipment.handedOver')}
+                      </span>
+                    )
+                  })()}
                 </li>
               )
             })}

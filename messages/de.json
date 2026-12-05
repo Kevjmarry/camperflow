@@ -2414,7 +2414,34 @@
     "lateHandoverReasonLabel": "Grund für die verspätete Übergabe",
     "lateHandoverReasonPlaceholder": "z. B. Kunde hat früher abgeholt, Abschluss auf dem Tablet vergessen",
     "lateHandoverReasonRequired": "Gib vor dem Abschließen einen Grund für die verspätete Übergabe an.",
-    "handoverDriversBlocked": "Ein Fahrer erfüllt die Fahreranforderungen nicht. Eine Führungskraft muss ihn im Vertragsbereich genehmigen, bevor die Übergabe abgeschlossen werden kann."
+    "handoverDriversBlocked": "Ein Fahrer erfüllt die Fahreranforderungen nicht. Eine Führungskraft muss ihn im Vertragsbereich genehmigen, bevor die Übergabe abgeschlossen werden kann.",
+    "equipment": {
+      "handoverTitle": "Übergebene Ausrüstung",
+      "returnTitle": "Zurückgegebene Ausrüstung",
+      "serial": "Seriennr. {serial}",
+      "parts": "Enthält: {parts}",
+      "inPackage": "Teil des Pakets",
+      "status": {
+        "ok": "OK",
+        "damaged": "Beschädigt",
+        "missing": "Fehlt"
+      },
+      "notePlaceholder": "Was ist passiert? (mindestens 3 Zeichen)",
+      "missingQty": "Wie viele fehlen",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "missingCount": "{count} fehlen",
+      "unitBlocked": "Einheit gesperrt, bis ein Manager sie freigibt",
+      "depositNote": "Beschädigte oder fehlende Ausrüstung: bei Bedarf mit der Kaution verrechnen.",
+      "remaining": "{count, plural, one {Noch # Teil zu prüfen} other {Noch # Teile zu prüfen}}",
+      "errors": {
+        "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+        "locked": "Diese Checkliste ist abgeschlossen. Öffnen Sie sie erneut, um etwas zu ändern.",
+        "note_required": "Geben Sie eine Notiz mit mindestens 3 Zeichen ein.",
+        "invalid_item": "Dieses Teil gehört nicht mehr zur Buchung. Laden Sie die Seite neu.",
+        "incomplete": "Markieren Sie jedes Ausrüstungsteil als OK, beschädigt oder fehlend."
+      }
+    }
   },
   "bookingsImport": {
     "backToBookings": "Zurück zu Buchungen",
@@ -2939,7 +2966,8 @@
         "count": "Zwischen 1 und 50 Einheiten hinzufügen.",
         "blockReason": "Geben Sie einen Grund mit mindestens 3 Zeichen ein.",
         "inUse": "Diese Einheit hat Buchungen. Sperren Sie sie stattdessen."
-      }
+      },
+      "serial": "Seriennummer"
     }
   },
   "bookingRequestEmail": {
@@ -3557,6 +3585,12 @@
         "no_stock": "für diese Daten nichts frei",
         "reserved_for_packages": "für Pakete reserviert",
         "window": "außerhalb des Buchungszeitraums"
+      },
+      "handedOver": "Übergeben",
+      "returned": {
+        "ok": "OK zurück",
+        "damaged": "Beschädigt zurück",
+        "missing": "Bei Rückgabe fehlend"
       }
     }
   }

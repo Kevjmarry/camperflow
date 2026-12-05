@@ -38,7 +38,7 @@ async function ctx(id: string) {
 
 async function payload(c: Exclude<Awaited<ReturnType<typeof ctx>>, { error: NextResponse }>) {
   const { supabase, companyId, booking } = c
-  const [lines, log, pricing, catalog, canOverride, vehicle, settings, holds, units] = await Promise.all([
+  const [lines, log, pricing, catalog, canOverride, vehicle, settings, holds, units, checks] = await Promise.all([
     loadLines(supabase, companyId, booking.id),
     supabase.from('booking_extras_log').select('id, action, kind, catalog_extra_id, name_i18n, old_values, new_values, reason, staff_id, created_at')
       .eq('booking_id', booking.id).eq('company_id', companyId).order('created_at', { ascending: false }).limit(50),
@@ -50,6 +50,8 @@ async function payload(c: Exclude<Awaited<ReturnType<typeof ctx>>, { error: Next
     supabase.from('equipment_holds').select('id, extra_id, unit_id, quantity, source, override_reason')
       .eq('booking_id', booking.id).eq('company_id', companyId).order('extra_id').order('created_at'),
     supabase.from('extra_units').select('id, extra_id, label, status').eq('company_id', companyId).order('sort_order').order('label'),
+    // Handover ticks and return results per item (extras phase 5, migration 117).
+    supabase.from('booking_equipment_checks').select('stage, item_key, status').eq('booking_id', booking.id).eq('company_id', companyId),
   ])
   const staffIds = [...new Set((log.data ?? []).map((l) => l.staff_id).filter(Boolean))] as string[]
   const { data: staff } = staffIds.length
@@ -80,6 +82,7 @@ async function payload(c: Exclude<Awaited<ReturnType<typeof ctx>>, { error: Next
     equipment: ((holds.data ?? []) as { id: string; extra_id: string; unit_id: string | null; quantity: number; source: string; override_reason: string | null }[])
       .map((h) => ({ ...h, unit_label: unitRows.find((u) => u.id === h.unit_id)?.label ?? null, name_i18n: nameOf.get(h.extra_id) ?? null })),
     units: unitRows.filter((u) => u.status === 'available').map(({ id, extra_id, label }) => ({ id, extra_id, label })),
+    checks: (checks.data ?? []) as { stage: string; item_key: string; status: string }[],
   }
 }
 

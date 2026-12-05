@@ -2414,7 +2414,34 @@
     "lateHandoverReasonLabel": "Dôvod oneskoreného odovzdania",
     "lateHandoverReasonPlaceholder": "napr. zákazník si vozidlo vyzdvihol skôr, odovzdanie nebolo dokončené na tablete",
     "lateHandoverReasonRequired": "Pred dokončením zadajte dôvod oneskoreného odovzdania.",
-    "handoverDriversBlocked": "Vodič nespĺňa požiadavky. Pred dokončením odovzdania ho musí manažér schváliť v časti zmluvy."
+    "handoverDriversBlocked": "Vodič nespĺňa požiadavky. Pred dokončením odovzdania ho musí manažér schváliť v časti zmluvy.",
+    "equipment": {
+      "handoverTitle": "Odovzdané vybavenie",
+      "returnTitle": "Vrátené vybavenie",
+      "serial": "Výr. č. {serial}",
+      "parts": "Obsahuje: {parts}",
+      "inPackage": "Súčasť balíka",
+      "status": {
+        "ok": "OK",
+        "damaged": "Poškodené",
+        "missing": "Chýba"
+      },
+      "notePlaceholder": "Čo sa stalo? (aspoň 3 znaky)",
+      "missingQty": "Koľko chýba",
+      "save": "Uložiť",
+      "cancel": "Zrušiť",
+      "missingCount": "chýba {count}",
+      "unitBlocked": "kus zablokovaný, kým ho manažér neuvoľní",
+      "depositNote": "Poškodené alebo chýbajúce vybavenie: v prípade potreby vyúčtujte z depozitu.",
+      "remaining": "{count, plural, one {Zostáva označiť # položku} few {Zostáva označiť # položky} other {Zostáva označiť # položiek}}",
+      "errors": {
+        "generic": "Uloženie zlyhalo. Skúste to znova.",
+        "locked": "Checklist je dokončený. Na zmeny ho znova otvorte.",
+        "note_required": "Zadajte poznámku s aspoň 3 znakmi.",
+        "invalid_item": "Táto položka už nie je v rezervácii. Obnovte stránku.",
+        "incomplete": "Označte každé vybavenie ako OK, poškodené alebo chýbajúce."
+      }
+    }
   },
   "bookingsImport": {
     "backToBookings": "Späť na rezervácie",
@@ -2939,7 +2966,8 @@
         "count": "Pridajte 1 až 50 kusov.",
         "blockReason": "Zadajte dôvod s aspoň 3 znakmi.",
         "inUse": "Tento kus má rezervácie. Namiesto toho ho zablokujte."
-      }
+      },
+      "serial": "Výrobné číslo"
     }
   },
   "bookingRequestEmail": {
@@ -3557,6 +3585,12 @@
         "no_stock": "na tieto dátumy nič voľné",
         "reserved_for_packages": "vyhradené pre balíky",
         "window": "mimo obdobia rezervácie"
+      },
+      "handedOver": "Odovzdané",
+      "returned": {
+        "ok": "Vrátené OK",
+        "damaged": "Vrátené poškodené",
+        "missing": "Pri vrátení chýba"
       }
     }
   }

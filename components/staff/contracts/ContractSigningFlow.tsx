@@ -95,7 +95,7 @@ export default function ContractSigningFlow({ bookingId, locale, onClose }: {
     if (!data) return { prices: [] as string[], other: [] as string[] }
     const keys: string[] = []
     for (const tok of tokenize(data.body)) {
-      if ((tok.kind === 'field' || tok.kind === 'box') && !keys.includes(tok.key) && !tok.key.startsWith('ask.') && tok.key !== 'extras.table') keys.push(tok.key)
+      if ((tok.kind === 'field' || tok.kind === 'box') && !keys.includes(tok.key) && !tok.key.startsWith('ask.') && tok.key !== 'extras.table' && tok.key !== 'equipment.table') keys.push(tok.key)
     }
     const isPrice = (k: string) => k.startsWith('price.') || /^extra\.[^.]+\.price$/.test(k)
     return { prices: keys.filter(isPrice), other: keys.filter((k) => !isPrice(k)) }

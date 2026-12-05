@@ -2414,7 +2414,34 @@
     "pickupWarningFieldFuel": "Fuel",
     "pickupWarningFieldAdblue": "AdBlue",
     "pickupWarningFieldPhotos": "Photos",
-    "handoverDriversBlocked": "A driver doesn't meet the driver requirements. A manager must approve them in the contract section before the handover can be completed."
+    "handoverDriversBlocked": "A driver doesn't meet the driver requirements. A manager must approve them in the contract section before the handover can be completed.",
+    "equipment": {
+      "handoverTitle": "Equipment handed over",
+      "returnTitle": "Equipment returned",
+      "serial": "Serial {serial}",
+      "parts": "Includes: {parts}",
+      "inPackage": "Part of the package",
+      "status": {
+        "ok": "OK",
+        "damaged": "Damaged",
+        "missing": "Missing"
+      },
+      "notePlaceholder": "What happened? (at least 3 characters)",
+      "missingQty": "How many are missing",
+      "save": "Save",
+      "cancel": "Cancel",
+      "missingCount": "{count} missing",
+      "unitBlocked": "unit blocked until a manager releases it",
+      "depositNote": "Damaged or missing equipment: settle it with the deposit if needed.",
+      "remaining": "{count, plural, one {# item still to mark} other {# items still to mark}}",
+      "errors": {
+        "generic": "Saving failed. Please try again.",
+        "locked": "This checklist is completed. Reopen it to make changes.",
+        "note_required": "Enter a note of at least 3 characters.",
+        "invalid_item": "This item is no longer on the booking. Reload the page.",
+        "incomplete": "Mark every piece of equipment as OK, damaged or missing."
+      }
+    }
   },
   "bookingsImport": {
     "backToBookings": "Back to bookings",
@@ -2939,7 +2966,8 @@
         "count": "Add between 1 and 50 units.",
         "blockReason": "Enter a reason of at least 3 characters.",
         "inUse": "This unit has bookings. Block it instead."
-      }
+      },
+      "serial": "Serial number"
     }
   },
   "bookingRequestEmail": {
@@ -3557,6 +3585,12 @@
         "no_stock": "nothing free for these dates",
         "reserved_for_packages": "kept for packages",
         "window": "outside the booking window"
+      },
+      "handedOver": "Handed over",
+      "returned": {
+        "ok": "Returned OK",
+        "damaged": "Returned damaged",
+        "missing": "Missing at return"
       }
     }
   }

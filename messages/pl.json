@@ -2414,7 +2414,34 @@
     "lateHandoverReasonLabel": "Powód spóźnionego wydania",
     "lateHandoverReasonPlaceholder": "np. klient odebrał wcześniej, nie ukończono na tablecie",
     "lateHandoverReasonRequired": "Przed ukończeniem podaj powód spóźnionego wydania.",
-    "handoverDriversBlocked": "Kierowca nie spełnia wymagań. Kierownik musi go zatwierdzić w sekcji umowy, zanim wydanie zostanie zakończone."
+    "handoverDriversBlocked": "Kierowca nie spełnia wymagań. Kierownik musi go zatwierdzić w sekcji umowy, zanim wydanie zostanie zakończone.",
+    "equipment": {
+      "handoverTitle": "Wydane wyposażenie",
+      "returnTitle": "Zwrócone wyposażenie",
+      "serial": "Nr seryjny {serial}",
+      "parts": "Zawiera: {parts}",
+      "inPackage": "Część pakietu",
+      "status": {
+        "ok": "OK",
+        "damaged": "Uszkodzone",
+        "missing": "Brak"
+      },
+      "notePlaceholder": "Co się stało? (co najmniej 3 znaki)",
+      "missingQty": "Ilu brakuje",
+      "save": "Zapisz",
+      "cancel": "Anuluj",
+      "missingCount": "brak {count}",
+      "unitBlocked": "egzemplarz zablokowany do zwolnienia przez kierownika",
+      "depositNote": "Uszkodzone lub brakujące wyposażenie: w razie potrzeby rozlicz z kaucji.",
+      "remaining": "{count, plural, one {Pozostała # pozycja do oznaczenia} few {Pozostały # pozycje do oznaczenia} other {Pozostało # pozycji do oznaczenia}}",
+      "errors": {
+        "generic": "Zapis nie powiódł się. Spróbuj ponownie.",
+        "locked": "Ta lista jest zakończona. Otwórz ją ponownie, aby wprowadzić zmiany.",
+        "note_required": "Wpisz notatkę (co najmniej 3 znaki).",
+        "invalid_item": "Tej pozycji nie ma już w rezerwacji. Odśwież stronę.",
+        "incomplete": "Oznacz każde wyposażenie jako OK, uszkodzone lub brak."
+      }
+    }
   },
   "bookingsImport": {
     "backToBookings": "Powrót do rezerwacji",
@@ -2939,7 +2966,8 @@
         "count": "Dodaj od 1 do 50 egzemplarzy.",
         "blockReason": "Wpisz powód (co najmniej 3 znaki).",
         "inUse": "Ten egzemplarz ma rezerwacje. Zablokuj go zamiast tego."
-      }
+      },
+      "serial": "Numer seryjny"
     }
   },
   "bookingRequestEmail": {
@@ -3557,6 +3585,12 @@
         "no_stock": "brak wolnych na te daty",
         "reserved_for_packages": "zarezerwowane dla pakietów",
         "window": "poza okresem rezerwacji"
+      },
+      "handedOver": "Wydane",
+      "returned": {
+        "ok": "Zwrócone OK",
+        "damaged": "Zwrócone uszkodzone",
+        "missing": "Brak przy zwrocie"
       }
     }
   }

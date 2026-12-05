@@ -96,6 +96,12 @@ export default function ExtraStockEditor({ companyId, extraId, itemType, isAdmin
     run(() => supabase.from('extra_units').update({ label: v.slice(0, 100) }).eq('company_id', companyId).eq('id', u.id), t('saved'))
   }
 
+  const setSerial = (u: Unit, serial: string) => {
+    const v = serial.trim().slice(0, 100)
+    if (v === (u.serial ?? '')) return
+    run(() => supabase.from('extra_units').update({ serial: v || null }).eq('company_id', companyId).eq('id', u.id), t('saved'))
+  }
+
   const block = (u: Unit) => {
     if (blockReason.trim().length < 3) { setMsg({ ok: false, text: t('errors.blockReason') }); return }
     run(() => supabase.from('extra_units').update({ status: 'blocked', block_reason: blockReason.trim().slice(0, 500) })
@@ -137,6 +143,8 @@ export default function ExtraStockEditor({ companyId, extraId, itemType, isAdmin
             <div key={u.id} data-testid="stock-unit" data-status={u.status} style={{ ...row, alignItems: 'center' }}>
               <input className="input" defaultValue={u.label} disabled={disabled} data-testid="stock-unit-label" style={{ width: 160 }}
                 onBlur={(e) => rename(u, e.target.value)} />
+              <input className="input" defaultValue={u.serial ?? ''} disabled={disabled} data-testid="stock-unit-serial" style={{ width: 160 }}
+                placeholder={t('serial')} onBlur={(e) => setSerial(u, e.target.value)} />
               {u.status === 'blocked' && <span style={{ fontSize: 13, color: 'rgb(var(--warning))' }} data-testid="stock-unit-blocked">{t('blockedWith', { reason: u.block_reason ?? '' })}</span>}
               {isAdmin && u.status === 'available' && blocking !== u.id && (
                 <button type="button" className="btn btn-secondary" disabled={disabled} data-testid="stock-unit-block" onClick={() => { setBlocking(u.id); setBlockReason('') }}>{t('block')}</button>

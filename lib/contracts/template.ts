@@ -12,6 +12,7 @@
 //   {{extra.CODE.price}}   an extra / package / fee by the code the company gave it on the
 //                          Pricing page (also .qty and .name); {{box:extra.CODE}} = ticked if booked
 //   {{extras.table}}       on its own line: a table of everything booked
+//   {{equipment.table}}    on its own line: the equipment handed over (name · unit / serial · parts)
 //   {{ask.NAME}}           a question staff answer at handover; {{ask.NAME|default}} pre-fills it
 //   {{box:KEY}}            tick box, ticked when KEY is yes; {{box:!KEY}} ticked when KEY is no
 //   {{signature:renter}} / {{signature:staff}}   signature areas (both required)
@@ -33,6 +34,9 @@ export const TEMPLATE_MIN = 100
 export const TEMPLATE_MAX = 200_000
 export const SIGNATURES = ['renter', 'staff'] as const
 export const EXTRAS_TABLE = 'extras.table'
+export const EQUIPMENT_TABLE = 'equipment.table'
+/** Keys that, alone on a line, become a table. */
+export const TABLE_KEYS: readonly string[] = [EXTRAS_TABLE, EQUIPMENT_TABLE]
 
 /** A company's own code for an extra / package / fee, and the name of an ask.* question. */
 export const CODE_RE = /^[a-z][a-z0-9_]{0,29}$/
@@ -90,7 +94,7 @@ export type KeyKind =
 
 export function classifyKey(key: string, standard: readonly string[]): KeyKind {
   if (standard.includes(key)) return { kind: 'standard' }
-  if (key === EXTRAS_TABLE) return { kind: 'extras_table' }
+  if (TABLE_KEYS.includes(key)) return { kind: 'extras_table' }
   const ex = /^extra\.([^.]+)(?:\.(price|qty|name))?$/.exec(key)
   if (ex && CODE_RE.test(ex[1])) return { kind: 'extra', code: ex[1], part: (ex[2] as 'price' | 'qty' | 'name') ?? 'booked' }
   const ask = /^ask\.([^.]+)$/.exec(key)

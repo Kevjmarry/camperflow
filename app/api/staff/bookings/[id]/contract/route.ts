@@ -174,7 +174,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
   let timeZone = (settings?.company_timezone as string) || 'UTC'
   try { new Intl.DateTimeFormat('en', { timeZone }) } catch { timeZone = 'UTC' }
 
-  const [{ data: drivers }, { data: vehicle }, { data: coded }, saved] = await Promise.all([
+  const [{ data: drivers }, { data: vehicle }, { data: coded }, saved, { data: eq }] = await Promise.all([
     supabase.from('booking_drivers').select('position, full_name, licence_number')
       .eq('booking_id', booking.id).eq('company_id', companyId).order('position'),
     booking.vehicle_id
@@ -183,6 +183,8 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     supabase.from('booking_charges').select('id, contract_code')
       .eq('company_id', companyId).not('contract_code', 'is', null),
     loadLines(supabase, companyId, booking.id),
+    // Equipment going with the booking (extras phase 5, migration 117): units, serials, parts.
+    supabase.rpc('booking_equipment_items', { p_booking_id: booking.id }),
   ])
   // Booked extras saved on the booking (migration 114) replace the request's extras.
   const pricing = req || saved.length ? await loadPricingData(supabase, companyId) : null
@@ -301,6 +303,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
       returnTime: (settings?.contract_return_time as string) ?? null,
     },
     lines,
+    equipment: equipmentRows(eq, locale),
     total,
     companyCodes: [...new Set(codeOf.values())],
     terms,
@@ -308,4 +311,19 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     today: new Date(),
   }
   return buildContractValues(src)
+}
+
+type EqI18n = Record<string, string | undefined> | null
+/** The booking's equipment list (booking_equipment_items) as contract rows, names in the contract's language. */
+function equipmentRows(raw: unknown, locale: string) {
+  const r = raw as { ok?: boolean; items?: { name: string; name_i18n: EqI18n; components: EqI18n[] | null; quantity: number; unit_label: string | null; serial: string | null }[] } | null
+  if (!r?.ok) return []
+  const pick = (v: EqI18n) => v?.[locale]?.trim() || v?.en?.trim() || Object.values(v ?? {}).find((x) => x?.trim()) || ''
+  return (r.items ?? []).map((i) => ({
+    name: pick(i.name_i18n) || i.name,
+    qty: i.quantity,
+    unit: i.unit_label,
+    serial: i.serial,
+    parts: (i.components ?? []).map(pick).filter(Boolean),
+  }))
 }
