@@ -3365,5 +3365,63 @@
       "minMax": "Minimalny wiek nie może być wyższy od maksymalnego.",
       "save": "Zapis nie powiódł się. Spróbuj ponownie."
     }
+  },
+  "widgetEmbed": {
+    "modeLabel": "Jak wygląda na Twojej stronie",
+    "modes": {
+      "inline": "Na stronie",
+      "popup": "Przycisk z okienkiem",
+      "tab": "Boczna zakładka",
+      "floating": "Pływający przycisk"
+    },
+    "modeHelp": {
+      "inline": "Kalendarz pojawi się tam, gdzie wkleisz kod, i dopasuje wysokość.",
+      "popup": "Przycisk w miejscu kodu; otwiera kalendarz w okienku.",
+      "tab": "Zakładka na krawędzi każdej strony z kodem; otwiera kalendarz w okienku.",
+      "floating": "Okrągły przycisk w rogu każdej strony z kodem; otwiera kalendarz w okienku."
+    },
+    "language": "Język",
+    "buttonText": "Tekst przycisku",
+    "buttonTextPlaceholder": "Zarezerwuj",
+    "position": "Pozycja",
+    "positions": {
+      "right": "Po prawej",
+      "left": "Po lewej"
+    },
+    "customColor": "Własny kolor dla tego osadzenia",
+    "hideHeader": "Ukryj tytuł widżetu",
+    "vehicles": "Pojazdy",
+    "vehiclesHelp": "Zaznacz pojazdy, które mają być pokazane na tej stronie (np. jeden van na stronę). Żaden = wszystkie pojazdy widżetu.",
+    "codeLabel": "Kod na Twoją stronę",
+    "codeHelp": "Wklej go tam, gdzie ma być widżet lub przycisk. Na stronie i przycisk: w treści strony. Boczna zakładka i pływający przycisk: raz, gdziekolwiek na stronie (np. w stopce).",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "open": "Otwórz",
+    "emailDeveloper": "Wyślij ten kod mojemu webdeveloperowi",
+    "emailSubject": "Kod widżetu rezerwacji na naszą stronę",
+    "emailBody": "Dzień dobry,\n\nproszę dodać nasz widżet rezerwacji na stronę, wklejając ten kod w miejscu, gdzie ma się pojawić:\n\n{code}\n\nDziękuję!",
+    "linkLabel": "Bezpośredni link",
+    "linkHelp": "Otwiera ten sam kalendarz jako stronę: do e-maili, mediów społecznościowych lub linku na stronie.",
+    "guidesTitle": "Jak dodać go w WordPressie, Wixie, Squarespace lub w HTML",
+    "guides": {
+      "wordpress": {
+        "title": "WordPress",
+        "steps": "1. Edytuj stronę i dodaj blok „Własny HTML” w miejscu widżetu.\n2. Wklej kod do bloku.\n3. Zaktualizuj stronę i otwórz ją, aby sprawdzić."
+      },
+      "wix": {
+        "title": "Wix",
+        "steps": "1. W edytorze kliknij Dodaj (+) → Osadź kod → Osadź HTML.\n2. Wybierz „Kod”, wklej kod i kliknij Aktualizuj.\n3. Rozciągnij ramkę (dla widoku na stronie wysoko), potem opublikuj."
+      },
+      "squarespace": {
+        "title": "Squarespace",
+        "steps": "1. Edytuj stronę i dodaj blok „Code”.\n2. Wklej kod (opcja „Display source” wyłączona).\n3. Zapisz i sprawdź opublikowaną stronę (w podglądzie edytora kod się nie uruchamia)."
+      },
+      "html": {
+        "title": "Czysty HTML / inne kreatory",
+        "steps": "Wklej kod do HTML strony w miejscu widżetu (boczna zakładka i pływający przycisk: gdziekolwiek, np. na końcu strony)."
+      }
+    },
+    "iframeTitle": "Bez skryptu (tylko iframe)",
+    "iframeHelp": "Dla stron, które nie pozwalają na skrypty. Wysokość pozostaje wtedy stała."
   }
 }

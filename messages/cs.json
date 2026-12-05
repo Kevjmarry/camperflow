@@ -3365,5 +3365,63 @@
       "minMax": "Minimální věk nesmí být vyšší než maximální.",
       "save": "Uložení selhalo. Zkuste to znovu."
     }
+  },
+  "widgetEmbed": {
+    "modeLabel": "Jak se zobrazí na vašem webu",
+    "modes": {
+      "inline": "Přímo na stránce",
+      "popup": "Tlačítko s oknem",
+      "tab": "Boční záložka",
+      "floating": "Plovoucí tlačítko"
+    },
+    "modeHelp": {
+      "inline": "Kalendář se zobrazí tam, kam vložíte kód, a přizpůsobí si výšku.",
+      "popup": "Tlačítko v místě kódu; otevře kalendář v okně.",
+      "tab": "Záložka na okraji každé stránky s kódem; otevře kalendář v okně.",
+      "floating": "Kulaté tlačítko v rohu každé stránky s kódem; otevře kalendář v okně."
+    },
+    "language": "Jazyk",
+    "buttonText": "Text tlačítka",
+    "buttonTextPlaceholder": "Rezervovat",
+    "position": "Pozice",
+    "positions": {
+      "right": "Vpravo",
+      "left": "Vlevo"
+    },
+    "customColor": "Vlastní barva pro toto vložení",
+    "hideHeader": "Skrýt nadpis widgetu",
+    "vehicles": "Vozidla",
+    "vehiclesHelp": "Zaškrtněte vozidla, která se mají na této stránce zobrazit (např. jedna dodávka na stránku). Žádné = všechna vozidla widgetu.",
+    "codeLabel": "Kód pro váš web",
+    "codeHelp": "Vložte ho tam, kde má být widget nebo tlačítko. Na stránce a tlačítko: do obsahu stránky. Boční záložka a plovoucí tlačítko: jednou, kdekoli na stránce (např. do patičky).",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "open": "Otevřít",
+    "emailDeveloper": "Poslat tento kód mému webovému vývojáři",
+    "emailSubject": "Kód rezervačního widgetu pro náš web",
+    "emailBody": "Dobrý den,\n\nprosím, přidejte na web náš rezervační widget vložením tohoto kódu tam, kde se má zobrazit:\n\n{code}\n\nDěkuji!",
+    "linkLabel": "Přímý odkaz",
+    "linkHelp": "Otevře stejný kalendář jako stránku: pro e-maily, sociální sítě nebo odkaz na webu.",
+    "guidesTitle": "Jak ho přidat ve WordPressu, Wixu, Squarespace nebo v HTML",
+    "guides": {
+      "wordpress": {
+        "title": "WordPress",
+        "steps": "1. Upravte stránku a přidejte blok „Vlastní HTML“ tam, kde má být widget.\n2. Vložte do něj kód.\n3. Aktualizujte stránku a otevřete ji pro kontrolu."
+      },
+      "wix": {
+        "title": "Wix",
+        "steps": "1. V editoru klikněte Přidat (+) → Vložit kód → Vložit HTML.\n2. Zvolte „Kód“, vložte kód a klikněte Aktualizovat.\n3. Roztáhněte rámeček (pro zobrazení na stránce na výšku) a publikujte."
+      },
+      "squarespace": {
+        "title": "Squarespace",
+        "steps": "1. Upravte stránku a přidejte blok „Code“.\n2. Vložte kód („Display source“ nechte vypnuté).\n3. Uložte a zkontrolujte živou stránku (v náhledu editoru se kód nespouští)."
+      },
+      "html": {
+        "title": "Čisté HTML / jiné nástroje",
+        "steps": "Vložte kód do HTML stránky tam, kde má být widget (boční záložka a plovoucí tlačítko: kdekoli, např. na konec stránky)."
+      }
+    },
+    "iframeTitle": "Bez skriptu (jen iframe)",
+    "iframeHelp": "Pro weby, které nepovolují skripty. Výška pak zůstane pevná."
   }
 }
