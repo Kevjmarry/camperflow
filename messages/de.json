@@ -2411,7 +2411,8 @@
     "lateHandoverBody": "Der Abholtag ist vorbei und diese Übergabe wurde nie abgeschlossen. Erfasse km, Tankstand und Fotos wie bei der Abholung und gib an, warum sie verspätet ist.",
     "lateHandoverReasonLabel": "Grund für die verspätete Übergabe",
     "lateHandoverReasonPlaceholder": "z. B. Kunde hat früher abgeholt, Abschluss auf dem Tablet vergessen",
-    "lateHandoverReasonRequired": "Gib vor dem Abschließen einen Grund für die verspätete Übergabe an."
+    "lateHandoverReasonRequired": "Gib vor dem Abschließen einen Grund für die verspätete Übergabe an.",
+    "handoverDriversBlocked": "Ein Fahrer erfüllt die Fahreranforderungen nicht. Eine Führungskraft muss ihn im Vertragsbereich genehmigen, bevor die Übergabe abgeschlossen werden kann."
   },
   "bookingsImport": {
     "backToBookings": "Zurück zu Buchungen",
@@ -3054,7 +3055,9 @@
       "company_ic_dph": "USt-IdNr. (IČ DPH)",
       "represented_by": "Vertreten durch",
       "driver_name": "Fahrer {n}: Vor- und Nachname",
-      "licence_number": "Führerscheinnummer"
+      "licence_number": "Führerscheinnummer",
+      "driver_date_of_birth": "Geburtsdatum",
+      "licence_issued_on": "Führerschein ausgestellt am"
     },
     "driversTitle": "Fahrer",
     "driversHelp": "Alle, die das Fahrzeug fahren werden (höchstens 2). Bitte bringen Sie die Führerscheine zur Übergabe mit.",
@@ -3070,7 +3073,14 @@
       "locked": "Ihre Angaben wurden bereits geprüft und können nicht mehr geändert werden.",
       "dateOfBirth": "Bitte prüfen Sie das Geburtsdatum (der Mieter muss mindestens 18 sein).",
       "email": "Bitte prüfen Sie die E-Mail-Adresse.",
-      "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+      "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "driverDates": "Bitte prüfen Sie die Daten der Fahrer (Geburtsdatum und Führerscheindatum)."
+    },
+    "eligibility": {
+      "tooYoung": "Fahrer müssen am Abholtag mindestens {min} Jahre alt sein.",
+      "tooOld": "Fahrer dürfen am Abholtag höchstens {max} Jahre alt sein.",
+      "licenceTooNew": "Fahrer müssen ihren Führerschein seit mindestens {years} Jahren besitzen.",
+      "contactUs": "Bitte kontaktieren Sie uns vor der Abholung."
     }
   },
   "bookingRenter": {
@@ -3302,6 +3312,58 @@
       "noTemplate": "Für diese Mieterart gibt es noch keine Vertragsvorlage. Ein Manager kann sie unter Einstellungen → Bedingungen anlegen.",
       "language": "Vertragssprache",
       "languageAuto": "Automatisch"
+    }
+  },
+  "driverEligibility": {
+    "title": "Fahreranforderungen",
+    "ok": "erfüllt die Anforderungen",
+    "overridden": "erfüllt die Anforderungen nicht – von einer Führungskraft genehmigt",
+    "tooYoung": "ist {age}, das Minimum ist {min}.",
+    "tooOld": "ist {age}, das Maximum ist {max}.",
+    "licenceTooNew": "hat den Führerschein seit {years} Jahren, das Minimum ist {min}.",
+    "missingDob": "– Geburtsdatum fehlt, nicht geprüft.",
+    "missingLicenceDate": "– Führerscheindatum fehlt, nicht geprüft.",
+    "overrideNote": "Grund: {reason} ({at})",
+    "removeOverride": "Genehmigung entfernen",
+    "reasonPlaceholder": "Grund für die Genehmigung (mind. 5 Zeichen)",
+    "override": "Trotzdem genehmigen",
+    "askManager": "Bitten Sie eine Führungskraft, diesen Fahrer zu genehmigen.",
+    "blocked": "Vertrag und Übergabe können erst fortgesetzt werden, wenn alle Fahrer die Anforderungen erfüllen oder eine Führungskraft sie genehmigt.",
+    "reasonTooShort": "Geben Sie einen Grund mit mindestens 5 Zeichen ein.",
+    "managersOnly": "Nur eine Führungskraft kann einen Fahrer genehmigen.",
+    "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+    "overrideSaved": "Genehmigt.",
+    "overrideRemoved": "Genehmigung entfernt.",
+    "ruleMinAge": "Mindestalter {n}",
+    "ruleMaxAge": "Höchstalter {n}",
+    "ruleLicence": "Führerschein {n}+ Jahre"
+  },
+  "driverRequirements": {
+    "title": "Fahreranforderungen",
+    "helper": "Wird für jeden Fahrer beim Online-Check-in, bei der Vertragsvorbereitung und bei der Übergabe geprüft. Feld leer lassen = keine Grenze. Es gilt die strengere Grenze von Ihnen oder Ihrer Versicherung.",
+    "company": "Ihre Firmenrichtlinie",
+    "insurer": "Anforderungen Ihrer Versicherung",
+    "fields": {
+      "min_age": "Mindestalter",
+      "max_age": "Höchstalter",
+      "min_licence_years": "Mindestjahre mit Führerschein"
+    },
+    "noLimit": "Keine Grenze",
+    "hintCompanyOnly": "Ihre Versicherung hat möglicherweise andere Grenzen. Prüfen Sie Ihre Police und tragen Sie sie ebenfalls ein.",
+    "hintInsurerOnly": "Sie können bei Bedarf eigene, strengere Grenzen festlegen.",
+    "effective": {
+      "label": "Es gilt: {rules}",
+      "none": "Keine Grenzen festgelegt: Fahrer werden nicht geprüft.",
+      "minAge": "Mindestalter {n}",
+      "maxAge": "Höchstalter {n}",
+      "licence": "Führerschein {n}+ Jahre"
+    },
+    "save": "Fahreranforderungen speichern",
+    "saved": "Gespeichert",
+    "errors": {
+      "range": "Alter 16–120 und Führerscheinjahre 0–80, in ganzen Zahlen.",
+      "minMax": "Das Mindestalter darf nicht über dem Höchstalter liegen.",
+      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen."
     }
   }
 }

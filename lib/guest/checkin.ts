@@ -23,6 +23,8 @@ export interface CheckinDriver {
   position?: number
   full_name: string
   licence_number: string | null
+  date_of_birth?: string | null      // 113
+  licence_issued_on?: string | null  // 113
 }
 
 /** What guest_get_checkin returns (null = wrong booking number or token). */
@@ -32,6 +34,10 @@ export interface CheckinData {
   submitted_at: string | null
   renter: CheckinRenter
   drivers: CheckinDriver[]
+  /** Driver eligibility (113): pickup time, company time zone and the limits that apply. */
+  pickup_at?: string | null
+  timezone?: string | null
+  driver_rules?: { min_age: number | null; max_age: number | null; min_licence_years: number | null } | null
 }
 
 /** Path of the guest check-in page (the token is the booking's secret guest access token). */

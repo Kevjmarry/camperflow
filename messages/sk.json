@@ -2411,7 +2411,8 @@
     "lateHandoverBody": "Deň vyzdvihnutia skončil a toto odovzdanie nebolo dokončené. Zadajte km, palivo a fotky tak, ako boli pri vyzdvihnutí, a uveďte, prečo je odovzdanie oneskorené.",
     "lateHandoverReasonLabel": "Dôvod oneskoreného odovzdania",
     "lateHandoverReasonPlaceholder": "napr. zákazník si vozidlo vyzdvihol skôr, odovzdanie nebolo dokončené na tablete",
-    "lateHandoverReasonRequired": "Pred dokončením zadajte dôvod oneskoreného odovzdania."
+    "lateHandoverReasonRequired": "Pred dokončením zadajte dôvod oneskoreného odovzdania.",
+    "handoverDriversBlocked": "Vodič nespĺňa požiadavky. Pred dokončením odovzdania ho musí manažér schváliť v časti zmluvy."
   },
   "bookingsImport": {
     "backToBookings": "Späť na rezervácie",
@@ -3054,7 +3055,9 @@
       "company_ic_dph": "IČ DPH",
       "represented_by": "Zastúpená",
       "driver_name": "Vodič {n}: meno a priezvisko",
-      "licence_number": "Číslo vodičského preukazu"
+      "licence_number": "Číslo vodičského preukazu",
+      "driver_date_of_birth": "Dátum narodenia",
+      "licence_issued_on": "Vodičský preukaz vydaný dňa"
     },
     "driversTitle": "Vodiči",
     "driversHelp": "Všetci, ktorí budú vozidlo viesť (najviac 2). Vodičské preukazy prineste pri prevzatí.",
@@ -3070,7 +3073,14 @@
       "locked": "Vaše údaje už boli skontrolované a nemožno ich meniť.",
       "dateOfBirth": "Skontrolujte prosím dátum narodenia (nájomca musí mať aspoň 18 rokov).",
       "email": "Skontrolujte prosím e-mailovú adresu.",
-      "generic": "Uloženie zlyhalo. Skúste to znova."
+      "generic": "Uloženie zlyhalo. Skúste to znova.",
+      "driverDates": "Skontrolujte dátumy vodičov (dátum narodenia a dátum vydania preukazu)."
+    },
+    "eligibility": {
+      "tooYoung": "Vodiči musia mať v deň prevzatia aspoň {min} rokov.",
+      "tooOld": "Vodiči môžu mať v deň prevzatia najviac {max} rokov.",
+      "licenceTooNew": "Vodiči musia vlastniť vodičský preukaz aspoň {years} rokov.",
+      "contactUs": "Pred prevzatím nás prosím kontaktujte."
     }
   },
   "bookingRenter": {
@@ -3302,6 +3312,58 @@
       "noTemplate": "Pre tento typ nájomcu zatiaľ nie je šablóna zmluvy. Manažér ju môže pridať v Nastavenia → Podmienky.",
       "language": "Jazyk zmluvy",
       "languageAuto": "Automaticky"
+    }
+  },
+  "driverEligibility": {
+    "title": "Požiadavky na vodičov",
+    "ok": "spĺňa požiadavky",
+    "overridden": "nespĺňa požiadavky – schválené manažérom",
+    "tooYoung": "má {age} rokov, minimum je {min}.",
+    "tooOld": "má {age} rokov, maximum je {max}.",
+    "licenceTooNew": "má vodičský preukaz {years} rokov, minimum je {min}.",
+    "missingDob": "– chýba dátum narodenia, nekontrolované.",
+    "missingLicenceDate": "– chýba dátum vydania preukazu, nekontrolované.",
+    "overrideNote": "Dôvod: {reason} ({at})",
+    "removeOverride": "Zrušiť schválenie",
+    "reasonPlaceholder": "Dôvod schválenia (min. 5 znakov)",
+    "override": "Napriek tomu schváliť",
+    "askManager": "Požiadajte manažéra o schválenie tohto vodiča.",
+    "blocked": "Zmluva a odovzdanie nemôžu pokračovať, kým všetci vodiči nespĺňajú požiadavky alebo ich neschváli manažér.",
+    "reasonTooShort": "Zadajte dôvod s aspoň 5 znakmi.",
+    "managersOnly": "Vodiča môže schváliť len manažér.",
+    "saveFailed": "Uloženie zlyhalo. Skúste to znova.",
+    "overrideSaved": "Schválené.",
+    "overrideRemoved": "Schválenie zrušené.",
+    "ruleMinAge": "min. vek {n}",
+    "ruleMaxAge": "max. vek {n}",
+    "ruleLicence": "preukaz {n}+ rokov"
+  },
+  "driverRequirements": {
+    "title": "Požiadavky na vodičov",
+    "helper": "Kontroluje sa pri každom vodičovi pri online check-ine, príprave zmluvy a odovzdaní. Prázdne pole = bez limitu. Platí prísnejší z vašich limitov a limitov poisťovne.",
+    "company": "Pravidlá vašej firmy",
+    "insurer": "Požiadavky vašej poisťovne",
+    "fields": {
+      "min_age": "Minimálny vek",
+      "max_age": "Maximálny vek",
+      "min_licence_years": "Minimálny počet rokov s preukazom"
+    },
+    "noLimit": "Bez limitu",
+    "hintCompanyOnly": "Vaša poisťovňa môže mať iné limity. Skontrolujte poistnú zmluvu a doplňte ich.",
+    "hintInsurerOnly": "Ak chcete, môžete si nastaviť vlastné prísnejšie limity.",
+    "effective": {
+      "label": "Platí: {rules}",
+      "none": "Žiadne limity: vodiči sa nekontrolujú.",
+      "minAge": "min. vek {n}",
+      "maxAge": "max. vek {n}",
+      "licence": "preukaz {n}+ rokov"
+    },
+    "save": "Uložiť požiadavky na vodičov",
+    "saved": "Uložené",
+    "errors": {
+      "range": "Vek 16–120 a roky s preukazom 0–80, celé čísla.",
+      "minMax": "Minimálny vek nesmie byť vyšší ako maximálny.",
+      "save": "Uloženie zlyhalo. Skúste to znova."
     }
   }
 }

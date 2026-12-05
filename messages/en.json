@@ -2411,7 +2411,8 @@
     "pickupWarningFieldKm": "KM",
     "pickupWarningFieldFuel": "Fuel",
     "pickupWarningFieldAdblue": "AdBlue",
-    "pickupWarningFieldPhotos": "Photos"
+    "pickupWarningFieldPhotos": "Photos",
+    "handoverDriversBlocked": "A driver doesn't meet the driver requirements. A manager must approve them in the contract section before the handover can be completed."
   },
   "bookingsImport": {
     "backToBookings": "Back to bookings",
@@ -3054,7 +3055,9 @@
       "company_ic_dph": "VAT ID (IČ DPH)",
       "represented_by": "Represented by",
       "driver_name": "Driver {n}: full name",
-      "licence_number": "Driving licence number"
+      "licence_number": "Driving licence number",
+      "driver_date_of_birth": "Date of birth",
+      "licence_issued_on": "Driving licence issued on"
     },
     "driversTitle": "Drivers",
     "driversHelp": "Everyone who will drive the vehicle (up to 2). Bring the driving licences to pickup.",
@@ -3070,7 +3073,14 @@
       "locked": "Your details have already been checked and can no longer be changed.",
       "dateOfBirth": "Please check the date of birth (the renter must be at least 18).",
       "email": "Please check the email address.",
-      "generic": "Saving failed. Please try again."
+      "generic": "Saving failed. Please try again.",
+      "driverDates": "Please check the drivers' dates (date of birth and licence date)."
+    },
+    "eligibility": {
+      "tooYoung": "Drivers must be at least {min} years old on the pickup date.",
+      "tooOld": "Drivers can be at most {max} years old on the pickup date.",
+      "licenceTooNew": "Drivers must have held their licence for at least {years} years.",
+      "contactUs": "Please contact us before pickup."
     }
   },
   "bookingRenter": {
@@ -3302,6 +3312,58 @@
       "noTemplate": "No contract template for this renter type yet. A manager can add one under Setup → Terms.",
       "language": "Contract language",
       "languageAuto": "Automatic"
+    }
+  },
+  "driverEligibility": {
+    "title": "Driver requirements",
+    "ok": "meets the requirements",
+    "overridden": "does not meet the requirements – approved by a manager",
+    "tooYoung": "is {age}, the minimum is {min}.",
+    "tooOld": "is {age}, the maximum is {max}.",
+    "licenceTooNew": "has held a licence for {years} years, the minimum is {min}.",
+    "missingDob": "– date of birth missing, not checked.",
+    "missingLicenceDate": "– licence date missing, not checked.",
+    "overrideNote": "Reason: {reason} ({at})",
+    "removeOverride": "Remove approval",
+    "reasonPlaceholder": "Reason for approving anyway (min. 5 characters)",
+    "override": "Approve anyway",
+    "askManager": "Ask a manager to approve this driver.",
+    "blocked": "The contract and handover can't continue until every driver meets the requirements or a manager approves them.",
+    "reasonTooShort": "Enter a reason of at least 5 characters.",
+    "managersOnly": "Only a manager can approve a driver.",
+    "saveFailed": "Saving failed. Please try again.",
+    "overrideSaved": "Approved.",
+    "overrideRemoved": "Approval removed.",
+    "ruleMinAge": "min. age {n}",
+    "ruleMaxAge": "max. age {n}",
+    "ruleLicence": "licence {n}+ years"
+  },
+  "driverRequirements": {
+    "title": "Driver requirements",
+    "helper": "Checked for every driver at online check-in, contract preparation and handover. Leave a field empty for no limit. The stricter of your own and your insurer's limits applies.",
+    "company": "Your company's policy",
+    "insurer": "Your insurer's requirements",
+    "fields": {
+      "min_age": "Minimum age",
+      "max_age": "Maximum age",
+      "min_licence_years": "Minimum years with licence"
+    },
+    "noLimit": "No limit",
+    "hintCompanyOnly": "Your insurer may have different limits. Check your policy and add them too.",
+    "hintInsurerOnly": "You can set stricter limits of your own if you want.",
+    "effective": {
+      "label": "Applies: {rules}",
+      "none": "No limits set: drivers are not checked.",
+      "minAge": "min. age {n}",
+      "maxAge": "max. age {n}",
+      "licence": "licence {n}+ years"
+    },
+    "save": "Save driver requirements",
+    "saved": "Saved",
+    "errors": {
+      "range": "Ages must be 16–120 and licence years 0–80, in whole numbers.",
+      "minMax": "The minimum age can't be above the maximum age.",
+      "save": "Saving failed. Please try again."
     }
   }
 }

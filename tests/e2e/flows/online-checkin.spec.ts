@@ -84,9 +84,13 @@ test('the guest fills in the check-in from the booking page', async ({ page }) =
   for (const [k, v] of Object.entries(renter)) if (k !== 'renter_type') await page.getByTestId(`checkin-${k}`).fill(v);
   await page.getByTestId('checkin-driver-1-name').fill('E2E Renter');
   await page.getByTestId('checkin-driver-1-licence').fill('SK-DL-111');
+  await page.getByTestId('checkin-driver-1-dob').fill('1990-05-01');         // required since migration 113
+  await page.getByTestId('checkin-driver-1-licence-date').fill('2010-01-01');
   await page.getByTestId('checkin-add-driver').click();
   await page.getByTestId('checkin-driver-2-name').fill('E2E Second Driver');
   await page.getByTestId('checkin-driver-2-licence').fill('SK-DL-222');
+  await page.getByTestId('checkin-driver-2-dob').fill('1985-03-02');
+  await page.getByTestId('checkin-driver-2-licence-date').fill('2005-01-01');
   await page.getByTestId('checkin-save').click();
   await expect(page.getByTestId('checkin-saved')).toBeVisible({ timeout: 15_000 });
 
