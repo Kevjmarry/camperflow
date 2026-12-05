@@ -10,6 +10,21 @@ import type { WidgetVehicle, WidgetBookingSlot, WidgetBlockSlot } from "@/compon
 
 interface PageProps {
   params: Promise<{ locale: string; companyId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+// ── Per-embed settings (widget embed options) ─────────────────────────────────
+// ?vehicles=<id>,<id>  only these of the company's widget vehicles (never adds others)
+// ?color=<hex>         accent colour for this embed (6-digit hex, with or without #)
+// ?header=0|1          hide or show the header for this embed
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+
+function embedOptions(sp: Record<string, string | string[] | undefined>) {
+  const vehicles = first(sp.vehicles).split(",").map((x) => x.trim()).filter((x) => UUID_RE.test(x)).slice(0, 50);
+  const color = /^#?[0-9a-f]{6}$/i.test(first(sp.color)) ? `#${first(sp.color).replace(/^#/, "")}` : null;
+  const header = first(sp.header) === "0" ? false : first(sp.header) === "1" ? true : null;
+  return { vehicles, color, header };
 }
 
 interface VehicleRow { id: string; name: string; registration: string; }
@@ -70,8 +85,9 @@ function Unavailable({ name, message }: { name?: string | null; message: string 
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-export default async function WidgetPage({ params }: PageProps) {
+export default async function WidgetPage({ params, searchParams }: PageProps) {
   const { companyId, locale } = await params;
+  const embed = embedOptions(await searchParams);
   const t = await getTranslations({ locale, namespace: "widget" });
 
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(companyId)) {
@@ -127,7 +143,11 @@ export default async function WidgetPage({ params }: PageProps) {
   }
 
   const { data: vehicleRows } = await vQuery;
-  const vehicles: VehicleRow[] = (vehicleRows ?? []) as VehicleRow[];
+  const allVehicles: VehicleRow[] = (vehicleRows ?? []) as VehicleRow[];
+  // Per-embed choice: narrows the company's widget vehicles; unknown ids are ignored, and if none
+  // of them match, the company's normal list is shown.
+  const picked = embed.vehicles.length ? allVehicles.filter((v) => embed.vehicles.includes(v.id)) : [];
+  const vehicles: VehicleRow[] = picked.length ? picked : allVehicles;
   const vehicleIds = vehicles.map(v => v.id);
 
   // Date window (90 days forward from today)
@@ -193,10 +213,10 @@ export default async function WidgetPage({ params }: PageProps) {
   }));
 
   // Brand colours from `companies`; timezone and widget config from `company_settings`.
-  const primary    = companyRow?.primary_color   ?? "#368F8B";
+  const primary    = embed.color ?? companyRow?.primary_color ?? "#368F8B";
   const secondary  = companyRow?.secondary_color ?? "#BC8235";
   const timezone   = settings.company_timezone   ?? "UTC";
-  const showHeader = settings.widget_show_header ?? true;
+  const showHeader = embed.header ?? settings.widget_show_header ?? true;
   const headerTitle    = settings.widget_header_title    ?? t("defaultTitle");
   const headerSubtitle = settings.widget_header_subtitle ?? t("defaultSubtitle");
 
@@ -216,7 +236,7 @@ export default async function WidgetPage({ params }: PageProps) {
 
         {/* Header — conditionally shown */}
         {showHeader && (
-          <div style={{
+          <div data-testid="widget-header" style={{
             marginBottom: 24,
             paddingLeft: 14,
             borderLeft: `3px solid rgb(var(--wt-brand))`,

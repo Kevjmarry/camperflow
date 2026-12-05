@@ -3365,5 +3365,63 @@
       "minMax": "Das Mindestalter darf nicht über dem Höchstalter liegen.",
       "save": "Speichern fehlgeschlagen. Bitte erneut versuchen."
     }
+  },
+  "widgetEmbed": {
+    "modeLabel": "Wie es auf Ihrer Website erscheint",
+    "modes": {
+      "inline": "In der Seite",
+      "popup": "Button mit Popup",
+      "tab": "Seitenreiter",
+      "floating": "Schwebender Button"
+    },
+    "modeHelp": {
+      "inline": "Der Kalender erscheint dort, wo Sie den Code einfügen, und passt seine Höhe an.",
+      "popup": "Ein Button an der Stelle des Codes; er öffnet den Kalender in einem Fenster.",
+      "tab": "Ein Reiter am Bildschirmrand jeder Seite mit dem Code; er öffnet den Kalender in einem Fenster.",
+      "floating": "Ein runder Button in der Ecke jeder Seite mit dem Code; er öffnet den Kalender in einem Fenster."
+    },
+    "language": "Sprache",
+    "buttonText": "Button-Text",
+    "buttonTextPlaceholder": "Jetzt buchen",
+    "position": "Position",
+    "positions": {
+      "right": "Rechts",
+      "left": "Links"
+    },
+    "customColor": "Eigene Farbe für diese Einbettung",
+    "hideHeader": "Widget-Titel ausblenden",
+    "vehicles": "Fahrzeuge",
+    "vehiclesHelp": "Haken Sie Fahrzeuge an, um nur diese auf dieser Seite zu zeigen (z. B. ein Van pro Seite). Keines = alle Widget-Fahrzeuge.",
+    "codeLabel": "Code für Ihre Website",
+    "codeHelp": "Fügen Sie ihn dort ein, wo das Widget oder der Button erscheinen soll. In der Seite und Button: im Seiteninhalt. Seitenreiter und schwebender Button: einmal, irgendwo auf der Seite (z. B. im Footer).",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "open": "Öffnen",
+    "emailDeveloper": "Diesen Code an meinen Webentwickler senden",
+    "emailSubject": "Code für das Buchungs-Widget auf unserer Website",
+    "emailBody": "Hallo,\n\nbitte fügen Sie unser Buchungs-Widget auf der Website ein, indem Sie diesen Code an der gewünschten Stelle einfügen:\n\n{code}\n\nDanke!",
+    "linkLabel": "Direkter Link",
+    "linkHelp": "Öffnet denselben Kalender als Seite: für E-Mails, soziale Medien oder einen Link auf Ihrer Website.",
+    "guidesTitle": "So fügen Sie es bei WordPress, Wix, Squarespace oder in HTML ein",
+    "guides": {
+      "wordpress": {
+        "title": "WordPress",
+        "steps": "1. Seite bearbeiten und einen Block „Individuelles HTML“ an der gewünschten Stelle einfügen.\n2. Den Code in den Block einfügen.\n3. Seite aktualisieren und zur Kontrolle öffnen."
+      },
+      "wix": {
+        "title": "Wix",
+        "steps": "1. Im Editor auf Hinzufügen (+) → Code einbetten → HTML einbetten klicken.\n2. „Code“ wählen, den Code einfügen und auf Aktualisieren klicken.\n3. Die Box auf Größe ziehen (für In der Seite hoch), dann veröffentlichen."
+      },
+      "squarespace": {
+        "title": "Squarespace",
+        "steps": "1. Seite bearbeiten und einen „Code“-Block hinzufügen.\n2. Den Code einfügen („Quelle anzeigen“ aus lassen).\n3. Speichern und die Live-Seite prüfen (Code-Blöcke laufen nicht in der Editor-Vorschau)."
+      },
+      "html": {
+        "title": "Reines HTML / andere Baukästen",
+        "steps": "Fügen Sie den Code an der gewünschten Stelle in das HTML der Seite ein (Seitenreiter und schwebender Button: irgendwo, z. B. am Seitenende)."
+      }
+    },
+    "iframeTitle": "Ohne Skript (nur iframe)",
+    "iframeHelp": "Für Websites, die keine Skripte erlauben. Die Höhe bleibt dann fest."
   }
 }
