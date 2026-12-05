@@ -58,6 +58,9 @@ jobs:
       E2E_DEMO_COMPANY: ${{ matrix.company }}
       E2E_STAFF_EMAIL: ${{ matrix.company == 'b' && secrets.E2E_STAFF_EMAIL_B || secrets.E2E_STAFF_EMAIL }}
       E2E_STAFF_PASSWORD: ${{ matrix.company == 'b' && secrets.E2E_STAFF_PASSWORD_B || secrets.E2E_STAFF_PASSWORD }}
+      # Optional non-manager demo login (Alpine only) for the staff-profile-lock test (skipped when unset).
+      E2E_NONMANAGER_EMAIL: ${{ matrix.company == 'b' && secrets.E2E_NONMANAGER_EMAIL || '' }}
+      E2E_NONMANAGER_PASSWORD: ${{ matrix.company == 'b' && secrets.E2E_NONMANAGER_PASSWORD || '' }}
       # Optional: only needed if Vercel Deployment Protection is on for previews.
       VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
     steps:

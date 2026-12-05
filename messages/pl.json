@@ -1544,7 +1544,8 @@
       "faq": "FAQ",
       "help": "Pomoc i poradniki",
       "emergency": "Awarie i pomoc",
-      "feedback": "Opinia o podróży"
+      "feedback": "Opinia o podróży",
+      "slots": "Godzina odbioru i zwrotu"
     }
   },
   "staffGuestContent": {
@@ -3386,6 +3387,31 @@
       "inVan": "Już w kamperze",
       "bring": "Zabierz ze sobą",
       "empty": "Brak listy do spakowania."
+    },
+    "slots": {
+      "back": "Wstecz",
+      "title": "Godzina odbioru i zwrotu",
+      "intro": "Wybierz pasującą godzinę. Możesz ją zmienić najpóźniej {hours} godzin wcześniej.",
+      "pickupTitle": "Odbiór",
+      "returnTitle": "Zwrot",
+      "chosen": "wybrane przez Ciebie",
+      "locked": "Tej godziny nie można już zmienić online.",
+      "noSlots": "Tego dnia nie ma godzin do wyboru.",
+      "otherTime": "Żadna godzina nie pasuje? Zadzwoń do nas.",
+      "call": "Zadzwoń {phone}",
+      "yours": "Twoja godzina",
+      "full": "brak miejsc",
+      "tooLate": "za późno",
+      "free": "{count, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} wolne",
+      "saved": "Gotowe – Twoja godzina to teraz {time}.",
+      "errors": {
+        "locked": "Tej godziny nie można już zmienić online. Zadzwoń do nas.",
+        "full": "Ta godzina właśnie została zajęta. Wybierz inną.",
+        "no_slot": "Ta godzina nie jest dostępna. Wybierz inną.",
+        "conflict": "Pojazd nie jest wtedy wolny. Zadzwoń do nas.",
+        "invalid_input": "Tej godziny nie można wybrać.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      }
     }
   },
   "contractSigning": {
@@ -3685,5 +3711,33 @@
     },
     "iframeTitle": "Bez skryptu (tylko iframe)",
     "iframeHelp": "Dla stron, które nie pozwalają na skrypty. Wysokość pozostaje wtedy stała."
+  },
+  "bookingSlots": {
+    "title": "Godziny odbioru i zwrotu dla gości",
+    "helper": "Goście wybierają godzinę odbioru i zwrotu z tych terminów na stronie podróży; godzina rezerwacji zmienia się odpowiednio. Bez terminów goście tego nie widzą.",
+    "pickup": "Odbiór",
+    "return": "Zwrot",
+    "none": "Brak terminów.",
+    "places": "{count, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}}",
+    "pause": "wstrzymaj",
+    "resume": "wznów",
+    "remove": "Usuń",
+    "addTitle": "Dodaj terminy",
+    "kind": "Rodzaj",
+    "time": "Godzina rozpoczęcia",
+    "capacity": "Rezerwacji na termin",
+    "add": "Dodaj",
+    "deadline": "Goście mogą zmieniać do (godzin wcześniej)",
+    "save": "Zapisz",
+    "added": "Dodano terminy: {count}.",
+    "removed": "Termin usunięty.",
+    "saved": "Zapisano.",
+    "chosenPickup": "Odbiór {time} – wybrany przez gościa ({when}).",
+    "chosenReturn": "Zwrot {time} – wybrany przez gościa ({when}).",
+    "errors": {
+      "values": "Sprawdź godzinę, liczbę rezerwacji (1–50), dni i godziny (0–336).",
+      "duplicate": "Te terminy już istnieją.",
+      "save": "Nie udało się zapisać."
+    }
   }
 }

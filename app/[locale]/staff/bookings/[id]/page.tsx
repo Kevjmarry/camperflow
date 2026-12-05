@@ -18,6 +18,7 @@ import { isHandoverStage } from "@/lib/checklists/handoverStage";
 import BookingRenterDetails from "@/components/staff/BookingRenterDetails";
 import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
+import BookingSlotNote from "@/components/staff/BookingSlotNote";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -1337,6 +1338,10 @@ export default function BookingDetailPage() {
           />
 
           {/* ── Renter & drivers / online check-in (migration 106) ───────── */}
+          {/* Times the guest chose from the company's slots (migration 122) */}
+          <BookingSlotNote pickupAt={booking.pickup_at} returnAt={booking.return_at}
+            pickupChosenAt={(booking as { pickup_slot_chosen_at?: string | null }).pickup_slot_chosen_at ?? null}
+            returnChosenAt={(booking as { return_slot_chosen_at?: string | null }).return_slot_chosen_at ?? null} />
           <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
           {/* ── Booked package, extras and fees (migration 114) ─────────── */}
           <BookingExtrasCard bookingId={booking.id} />
