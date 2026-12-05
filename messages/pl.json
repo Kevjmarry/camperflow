@@ -1536,6 +1536,7 @@
     "notFoundHint": "Otwórz link lub kod QR otrzymany od wypożyczalni. Sam numer rezerwacji nie wystarczy.",
     "back": "Powrót",
     "cards": {
+      "packing": "Lista rzeczy do spakowania",
       "bookingDetails": "Szczegóły rezerwacji",
       "pickupInfo": "Informacje o odbiorze",
       "returnInfo": "Informacje o zwrocie",
@@ -1582,6 +1583,8 @@
       "guestLanguages": "Języki gości"
     },
     "labels": {
+      "bringItems": "Zabierz ze sobą (lista do spakowania)",
+      "park4night": "Polecaj aplikację Park4night",
       "contactPhone": "Telefon kontaktowy",
       "whatsappNumber": "Numer WhatsApp",
       "accidentNumbers": "Wypadek",
@@ -1604,6 +1607,8 @@
       "howToVideos": "Filmy instruktażowe"
     },
     "helpers": {
+      "bringItems": "Co goście mają spakować sami, jedna pozycja w wierszu. Pokazywane razem z „W cenie” na liście do spakowania.",
+      "park4night": "Pokazuje gościom kartę z linkami do App Store i Google Play do aplikacji Park4night do szukania miejsc na nocleg.",
       "emergencyPhoneUsage": "Te numery są wyświetlane gościom na stronie Awarie. Pozostaw puste, aby wyświetlić placeholder.",
       "textareaHelper": "Zachowaj zwięzłość każdego punktu — dla czytelności dla gości.",
       "linesEndingHeadings": "Linie kończące się : = nagłówki.",
@@ -1615,6 +1620,7 @@
       "howToVideosHint": "Linie kończące się : = tytuł grupy. Linki YouTube/wideo poniżej = wbudowane odtwarzacze."
     },
     "placeholders": {
+      "bringItems": "Pościel\nRęczniki\nKrzesła kempingowe",
       "contactPhone": "+48 123 456 789",
       "whatsappNumber": "+48 123 456 789",
       "phonePlaceholder": "+48 123 456 789",
@@ -3205,6 +3211,36 @@
       "not_pdf": "Plik nie jest plikiem PDF.",
       "forbidden": "Tylko menedżerowie mogą publikować regulamin.",
       "generic": "Publikacja nie powiodła się. Spróbuj ponownie."
+    }
+  },
+  "guestPortal": {
+    "calendar": {
+      "button": "Dodaj do kalendarza",
+      "pickup": "Odbiór kampera – {company}",
+      "return": "Zwrot kampera – {company}",
+      "description": "Rezerwacja {booking}. Szczegóły podróży: {link}"
+    },
+    "timeline": {
+      "title": "Twoja podróż",
+      "next": "następny krok",
+      "invoiceSent": "Faktura na dopłatę została wysłana – sprawdź e-mail.",
+      "steps": {
+        "booked": "Zarezerwowano",
+        "checkedIn": "Odprawa online wykonana",
+        "contractSigned": "Umowa podpisana",
+        "pickedUp": "Kamper odebrany",
+        "returned": "Kamper zwrócony"
+      }
+    },
+    "park4night": {
+      "title": "Gdzie przenocować",
+      "text": "Polecamy aplikację Park4night – kempingi, parkingi i punkty serwisowe."
+    },
+    "packing": {
+      "title": "Lista rzeczy do spakowania",
+      "inVan": "Już w kamperze",
+      "bring": "Zabierz ze sobą",
+      "empty": "Brak listy do spakowania."
     }
   },
   "contractSigning": {

@@ -1536,6 +1536,7 @@
     "notFoundHint": "Please open the link or QR code you received from your rental company. The booking number alone is not enough.",
     "back": "Back",
     "cards": {
+      "packing": "Packing list",
       "bookingDetails": "Booking details",
       "pickupInfo": "Pickup info",
       "returnInfo": "Return info",
@@ -1582,6 +1583,8 @@
       "guestLanguages": "Guest Languages"
     },
     "labels": {
+      "bringItems": "Bring yourself (packing list)",
+      "park4night": "Recommend the Park4night app",
       "contactPhone": "Contact phone",
       "whatsappNumber": "WhatsApp number",
       "accidentNumbers": "Accident",
@@ -1604,6 +1607,8 @@
       "howToVideos": "How-to videos"
     },
     "helpers": {
+      "bringItems": "What guests should pack themselves, one item per line. Shown with “Included items” on the guest packing list.",
+      "park4night": "Shows guests a card with App Store and Google Play links to Park4night for finding places to stay overnight.",
       "emergencyPhoneUsage": "These numbers are shown to guests on the Emergency page. Leave blank to show a placeholder.",
       "textareaHelper": "Keep each point short and readable for guests.",
       "linesEndingHeadings": "Lines ending : = headings.",
@@ -1615,6 +1620,7 @@
       "howToVideosHint": "Lines ending : = group title. YouTube/video links below = embedded players."
     },
     "placeholders": {
+      "bringItems": "Bed linen\nTowels\nCamping chairs",
       "contactPhone": "+49 30 12345678",
       "whatsappNumber": "+49 30 12345678",
       "phonePlaceholder": "+49 30 12345678",
@@ -3205,6 +3211,36 @@
       "not_pdf": "The file is not a PDF.",
       "forbidden": "Only managers can publish terms.",
       "generic": "Publishing failed. Please try again."
+    }
+  },
+  "guestPortal": {
+    "calendar": {
+      "button": "Add to calendar",
+      "pickup": "Camper pickup – {company}",
+      "return": "Camper return – {company}",
+      "description": "Booking {booking}. Your trip details: {link}"
+    },
+    "timeline": {
+      "title": "Your trip",
+      "next": "next step",
+      "invoiceSent": "Balance invoice sent – please check your email.",
+      "steps": {
+        "booked": "Booked",
+        "checkedIn": "Online check-in done",
+        "contractSigned": "Contract signed",
+        "pickedUp": "Camper picked up",
+        "returned": "Camper returned"
+      }
+    },
+    "park4night": {
+      "title": "Find places to stay overnight",
+      "text": "We recommend the Park4night app for campsites, parking spots and service points."
+    },
+    "packing": {
+      "title": "Packing list",
+      "inVan": "Already in the camper",
+      "bring": "Bring yourself",
+      "empty": "No packing list yet."
     }
   },
   "contractSigning": {
