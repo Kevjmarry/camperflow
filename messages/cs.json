@@ -2405,7 +2405,8 @@
     "lateHandoverBody": "Den vyzvednutí skončil a toto předání nebylo dokončeno. Zadejte km, palivo a fotky tak, jak byly při vyzvednutí, a uveďte, proč je předání opožděné.",
     "lateHandoverReasonLabel": "Důvod opožděného předání",
     "lateHandoverReasonPlaceholder": "např. zákazník si vůz vyzvedl dříve, předání nebylo dokončeno na tabletu",
-    "lateHandoverReasonRequired": "Před dokončením zadejte důvod opožděného předání."
+    "lateHandoverReasonRequired": "Před dokončením zadejte důvod opožděného předání.",
+    "handoverDriversBlocked": "Řidič nesplňuje požadavky. Před dokončením předání ho musí manažer schválit v části smlouvy."
   },
   "bookingsImport": {
     "backToBookings": "Zpět na rezervace",
@@ -3048,7 +3049,9 @@
       "company_ic_dph": "IČ DPH",
       "represented_by": "Zastoupená",
       "driver_name": "Řidič {n}: jméno a příjmení",
-      "licence_number": "Číslo řidičského průkazu"
+      "licence_number": "Číslo řidičského průkazu",
+      "driver_date_of_birth": "Datum narození",
+      "licence_issued_on": "Řidičský průkaz vydán dne"
     },
     "driversTitle": "Řidiči",
     "driversHelp": "Všichni, kdo budou vozidlo řídit (nejvýše 2). Řidičské průkazy přineste při převzetí.",
@@ -3064,7 +3067,14 @@
       "locked": "Vaše údaje již byly zkontrolovány a nelze je měnit.",
       "dateOfBirth": "Zkontrolujte prosím datum narození (nájemce musí mít alespoň 18 let).",
       "email": "Zkontrolujte prosím e-mailovou adresu.",
-      "generic": "Uložení selhalo. Zkuste to znovu."
+      "generic": "Uložení selhalo. Zkuste to znovu.",
+      "driverDates": "Zkontrolujte data řidičů (datum narození a datum vydání průkazu)."
+    },
+    "eligibility": {
+      "tooYoung": "Řidiči musí mít v den převzetí alespoň {min} let.",
+      "tooOld": "Řidiči mohou mít v den převzetí nejvýše {max} let.",
+      "licenceTooNew": "Řidiči musí vlastnit řidičský průkaz alespoň {years} let.",
+      "contactUs": "Před převzetím nás prosím kontaktujte."
     }
   },
   "bookingRenter": {
@@ -3266,6 +3276,58 @@
       "noTemplate": "Pro tento typ nájemce zatím není šablona smlouvy. Manažer ji může přidat v Nastavení → Podmínky.",
       "language": "Jazyk smlouvy",
       "languageAuto": "Automaticky"
+    }
+  },
+  "driverEligibility": {
+    "title": "Požadavky na řidiče",
+    "ok": "splňuje požadavky",
+    "overridden": "nesplňuje požadavky – schváleno manažerem",
+    "tooYoung": "má {age} let, minimum je {min}.",
+    "tooOld": "má {age} let, maximum je {max}.",
+    "licenceTooNew": "má řidičský průkaz {years} let, minimum je {min}.",
+    "missingDob": "– chybí datum narození, nezkontrolováno.",
+    "missingLicenceDate": "– chybí datum vydání průkazu, nezkontrolováno.",
+    "overrideNote": "Důvod: {reason} ({at})",
+    "removeOverride": "Zrušit schválení",
+    "reasonPlaceholder": "Důvod schválení (min. 5 znaků)",
+    "override": "Přesto schválit",
+    "askManager": "Požádejte manažera o schválení tohoto řidiče.",
+    "blocked": "Smlouva a předání nemohou pokračovat, dokud všichni řidiči nesplní požadavky nebo je neschválí manažer.",
+    "reasonTooShort": "Zadejte důvod s alespoň 5 znaky.",
+    "managersOnly": "Řidiče může schválit jen manažer.",
+    "saveFailed": "Uložení selhalo. Zkuste to znovu.",
+    "overrideSaved": "Schváleno.",
+    "overrideRemoved": "Schválení zrušeno.",
+    "ruleMinAge": "min. věk {n}",
+    "ruleMaxAge": "max. věk {n}",
+    "ruleLicence": "průkaz {n}+ let"
+  },
+  "driverRequirements": {
+    "title": "Požadavky na řidiče",
+    "helper": "Kontroluje se u každého řidiče při online check-inu, přípravě smlouvy a předání. Prázdné pole = bez limitu. Platí přísnější z vašich limitů a limitů pojišťovny.",
+    "company": "Pravidla vaší firmy",
+    "insurer": "Požadavky vaší pojišťovny",
+    "fields": {
+      "min_age": "Minimální věk",
+      "max_age": "Maximální věk",
+      "min_licence_years": "Minimální počet let s průkazem"
+    },
+    "noLimit": "Bez limitu",
+    "hintCompanyOnly": "Vaše pojišťovna může mít jiné limity. Zkontrolujte pojistnou smlouvu a doplňte je.",
+    "hintInsurerOnly": "Pokud chcete, můžete si nastavit vlastní přísnější limity.",
+    "effective": {
+      "label": "Platí: {rules}",
+      "none": "Žádné limity: řidiči se nekontrolují.",
+      "minAge": "min. věk {n}",
+      "maxAge": "max. věk {n}",
+      "licence": "průkaz {n}+ let"
+    },
+    "save": "Uložit požadavky na řidiče",
+    "saved": "Uloženo",
+    "errors": {
+      "range": "Věk 16–120 a roky s průkazem 0–80, celá čísla.",
+      "minMax": "Minimální věk nesmí být vyšší než maximální.",
+      "save": "Uložení selhalo. Zkuste to znovu."
     }
   }
 }

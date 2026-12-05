@@ -2405,7 +2405,8 @@
     "lateHandoverBody": "Dzień odbioru minął, a to wydanie nie zostało ukończone. Wpisz km, paliwo i zdjęcia ze stanu przy odbiorze oraz podaj powód opóźnienia.",
     "lateHandoverReasonLabel": "Powód spóźnionego wydania",
     "lateHandoverReasonPlaceholder": "np. klient odebrał wcześniej, nie ukończono na tablecie",
-    "lateHandoverReasonRequired": "Przed ukończeniem podaj powód spóźnionego wydania."
+    "lateHandoverReasonRequired": "Przed ukończeniem podaj powód spóźnionego wydania.",
+    "handoverDriversBlocked": "Kierowca nie spełnia wymagań. Kierownik musi go zatwierdzić w sekcji umowy, zanim wydanie zostanie zakończone."
   },
   "bookingsImport": {
     "backToBookings": "Powrót do rezerwacji",
@@ -3048,7 +3049,9 @@
       "company_ic_dph": "NIP UE (IČ DPH)",
       "represented_by": "Reprezentowana przez",
       "driver_name": "Kierowca {n}: imię i nazwisko",
-      "licence_number": "Numer prawa jazdy"
+      "licence_number": "Numer prawa jazdy",
+      "driver_date_of_birth": "Data urodzenia",
+      "licence_issued_on": "Prawo jazdy wydane dnia"
     },
     "driversTitle": "Kierowcy",
     "driversHelp": "Wszyscy, którzy będą prowadzić pojazd (maks. 2). Prosimy zabrać prawa jazdy na odbiór.",
@@ -3064,7 +3067,14 @@
       "locked": "Twoje dane zostały już sprawdzone i nie można ich zmienić.",
       "dateOfBirth": "Sprawdź datę urodzenia (najemca musi mieć co najmniej 18 lat).",
       "email": "Sprawdź adres e-mail.",
-      "generic": "Zapis nie powiódł się. Spróbuj ponownie."
+      "generic": "Zapis nie powiódł się. Spróbuj ponownie.",
+      "driverDates": "Sprawdź daty kierowców (data urodzenia i data wydania prawa jazdy)."
+    },
+    "eligibility": {
+      "tooYoung": "Kierowcy muszą mieć w dniu odbioru co najmniej {min} lat.",
+      "tooOld": "Kierowcy mogą mieć w dniu odbioru najwyżej {max} lat.",
+      "licenceTooNew": "Kierowcy muszą mieć prawo jazdy od co najmniej {years} lat.",
+      "contactUs": "Skontaktuj się z nami przed odbiorem."
     }
   },
   "bookingRenter": {
@@ -3266,6 +3276,58 @@
       "noTemplate": "Dla tego rodzaju najemcy nie ma jeszcze wzoru umowy. Menedżer może go dodać w Ustawienia → Warunki.",
       "language": "Język umowy",
       "languageAuto": "Automatycznie"
+    }
+  },
+  "driverEligibility": {
+    "title": "Wymagania dla kierowców",
+    "ok": "spełnia wymagania",
+    "overridden": "nie spełnia wymagań – zatwierdzone przez kierownika",
+    "tooYoung": "ma {age} lat, minimum to {min}.",
+    "tooOld": "ma {age} lat, maksimum to {max}.",
+    "licenceTooNew": "ma prawo jazdy od {years} lat, minimum to {min}.",
+    "missingDob": "– brak daty urodzenia, nie sprawdzono.",
+    "missingLicenceDate": "– brak daty wydania prawa jazdy, nie sprawdzono.",
+    "overrideNote": "Powód: {reason} ({at})",
+    "removeOverride": "Usuń zatwierdzenie",
+    "reasonPlaceholder": "Powód zatwierdzenia (min. 5 znaków)",
+    "override": "Zatwierdź mimo to",
+    "askManager": "Poproś kierownika o zatwierdzenie tego kierowcy.",
+    "blocked": "Umowa i wydanie nie mogą być kontynuowane, dopóki wszyscy kierowcy nie spełnią wymagań lub kierownik ich nie zatwierdzi.",
+    "reasonTooShort": "Wpisz powód o długości co najmniej 5 znaków.",
+    "managersOnly": "Tylko kierownik może zatwierdzić kierowcę.",
+    "saveFailed": "Zapis nie powiódł się. Spróbuj ponownie.",
+    "overrideSaved": "Zatwierdzono.",
+    "overrideRemoved": "Zatwierdzenie usunięte.",
+    "ruleMinAge": "min. wiek {n}",
+    "ruleMaxAge": "maks. wiek {n}",
+    "ruleLicence": "prawo jazdy {n}+ lat"
+  },
+  "driverRequirements": {
+    "title": "Wymagania dla kierowców",
+    "helper": "Sprawdzane dla każdego kierowcy przy odprawie online, przygotowaniu umowy i wydaniu. Puste pole = bez limitu. Obowiązuje surowszy z Twoich limitów i limitów ubezpieczyciela.",
+    "company": "Zasady Twojej firmy",
+    "insurer": "Wymagania Twojego ubezpieczyciela",
+    "fields": {
+      "min_age": "Minimalny wiek",
+      "max_age": "Maksymalny wiek",
+      "min_licence_years": "Minimalna liczba lat z prawem jazdy"
+    },
+    "noLimit": "Bez limitu",
+    "hintCompanyOnly": "Twój ubezpieczyciel może mieć inne limity. Sprawdź polisę i dodaj je również.",
+    "hintInsurerOnly": "Jeśli chcesz, możesz ustawić własne, surowsze limity.",
+    "effective": {
+      "label": "Obowiązuje: {rules}",
+      "none": "Brak limitów: kierowcy nie są sprawdzani.",
+      "minAge": "min. wiek {n}",
+      "maxAge": "maks. wiek {n}",
+      "licence": "prawo jazdy {n}+ lat"
+    },
+    "save": "Zapisz wymagania dla kierowców",
+    "saved": "Zapisano",
+    "errors": {
+      "range": "Wiek 16–120 i lata z prawem jazdy 0–80, liczby całkowite.",
+      "minMax": "Minimalny wiek nie może być wyższy od maksymalnego.",
+      "save": "Zapis nie powiódł się. Spróbuj ponownie."
     }
   }
 }
