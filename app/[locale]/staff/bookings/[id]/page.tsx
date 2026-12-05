@@ -17,6 +17,7 @@ import { locales, type Locale } from "@/i18n";
 import { isHandoverStage } from "@/lib/checklists/handoverStage";
 import BookingRenterDetails from "@/components/staff/BookingRenterDetails";
 import ContractCard from "@/components/staff/contracts/ContractCard";
+import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import BookingSlotNote from "@/components/staff/BookingSlotNote";
 import GuestReportsPanel from "@/components/staff/GuestReportsPanel";
 import GuestTripPhotos from "@/components/staff/GuestTripPhotos";
@@ -1348,6 +1349,8 @@ export default function BookingDetailPage() {
           {/* Trip photos the guest shared with marketing consent (migration 124) */}
           <GuestTripPhotos bookingId={booking.id} companyId={booking.company_id} />
           <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
+          {/* ── Booked package, extras and fees (migration 114) ─────────── */}
+          <BookingExtrasCard bookingId={booking.id} />
           <ContractCard bookingId={booking.id} />
 
           {/* ── Linked Customer ─────────────────────────────────────────── */}

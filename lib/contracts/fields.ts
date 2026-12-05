@@ -3,7 +3,7 @@
 // own extras by code (Pricing page), and ask.* questions staff answer at handover. Staff check
 // (and may change) every value before signing; the values are then frozen with the signed PDF.
 
-import { EXTRAS_TABLE } from './template'
+import { EXTRAS_TABLE, EQUIPMENT_TABLE } from './template'
 
 export const CONTRACT_FIELDS = [
   'booking.number',
@@ -59,6 +59,8 @@ export interface ContractSource {
   defaults: { pickupPlace: string | null; pickupTime: string | null; returnTime: string | null } // times HH:MM[:SS]
   /** What was booked, priced. Empty when the booking has no price breakdown. */
   lines: ContractLine[]
+  /** Equipment going with the booking (extras phase 5): name, reserved unit and serial, parts. */
+  equipment?: { name: string; qty: number; unit: string | null; serial: string | null; parts: string[] }[]
   /** The agreed total (e.g. the confirmed price); the sum of the lines when null. */
   total: number | null
   /** All contract codes the company uses, so codes that weren't booked show as "no". */
@@ -166,6 +168,12 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'staff.name': s(src.staffName),
     [EXTRAS_TABLE]: src.lines.filter((l) => l.kind !== 'rental')
       .map((l) => [l.name, String(l.qty), money(l.amount, locale)].join('\t')).join('\n'),
+    [EQUIPMENT_TABLE]: (src.equipment ?? [])
+      .map((e) => [
+        e.qty > 1 ? `${e.name} × ${e.qty}` : e.name,
+        [e.unit, e.serial].filter(Boolean).join(' · ') || NOT_APPLICABLE,
+        e.parts.join(', ') || NOT_APPLICABLE,
+      ].join('\t')).join('\n'),
   }
   if (typeof v?.has_gps === 'boolean') out['vehicle.gps'] = v.has_gps
 
@@ -233,6 +241,7 @@ export function sampleContractSource(locale: string, timeZone: string, opts: Sam
     vehicle: { make: 'Fiat', model: 'Ducato', year: 2024, plate: 'PU000XX', vin: 'ZFA25000000000000', max_weight_kg: 3500, seats: 4, berths: 4, has_gps: true },
     defaults: { pickupPlace: 'Lednické Rovne', pickupTime: '12:00', returnTime: '12:00' },
     lines,
+    equipment: withPackage ? [{ name: 'Starlink Mini', qty: 1, unit: '#1', serial: 'SN 0000-0001', parts: ['Dish', 'Router', 'Cable'] }] : [],
     total: !own && withPackage ? 1710 : null,
     companyCodes: own ? own.map((c) => c.code) : ['vip', 'starlink', 'preparation', 'projector'],
     terms: { title: '2026-12-04.1', publishedAt: '2026-12-04T12:00:00Z' },

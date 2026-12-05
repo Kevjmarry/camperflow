@@ -5,11 +5,15 @@ import { useTranslations } from 'next-intl'
 import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import ContractSigningFlow from './ContractSigningFlow'
 import DriverEligibilityPanel from '@/components/staff/DriverEligibilityPanel'
+import { createClient } from '@/lib/supabase/client'
 
 // Digital contracts, tablet signing (PR C2): the booking's rental contract at handover and on the
 // booking page. Shows whether it is signed, starts the tablet signing, and opens the signed PDF.
-// Companies that sign on paper (per renter type, Setup → Terms) see a note instead (PR C3 adds
-// recording the paper signing).
+// Paper signing (PR C3, migration 118): the same contract printed, signed by hand, the signed pages
+// photographed and uploaded. Companies that sign on paper (per renter type, Setup → Terms) get it as
+// the main action; tablet companies can still print when the tablet can't be used.
+// A signed contract (tablet or paper) can be opened, printed and e-mailed again; managers can void
+// it with a reason, after which a new one can be signed.
 // Driver eligibility (113): the drivers' check sits on top; a failed driver without a manager's
 // override blocks signing (and, through onDriversBlocked, the handover).
 
@@ -20,6 +24,11 @@ interface Status {
   locales: string[]
   signedAt: string | null
   pdfUrl: string | null
+  contractId: string | null
+  method: 'tablet' | 'paper' | null
+  scanUrls: string[]
+  printed: boolean
+  canManage: boolean
 }
 
 const LOCALE_NAMES: Record<string, string> = { sk: 'Slovenčina', cs: 'Čeština', en: 'English', de: 'Deutsch', pl: 'Polski' }
@@ -29,7 +38,11 @@ export default function ContractCard({ bookingId, onDriversBlocked }: { bookingI
   const enabled = useCompanyAddon('digital_contracts')
   const [s, setS] = useState<Status | null>(null)
   const [failed, setFailed] = useState(false)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState<null | 'tablet' | 'paper' | 'upload'>(null)
+  const [mail, setMail] = useState<{ ok: boolean; text: string } | null>(null)
+  const [voiding, setVoiding] = useState(false)
+  const [voidReason, setVoidReason] = useState('')
+  const [busy, setBusy] = useState(false)
   const [locale, setLocale] = useState<string>('')
   const [driversBlocked, setDriversBlocked] = useState(false)
 
@@ -52,14 +65,39 @@ export default function ContractCard({ bookingId, onDriversBlocked }: { bookingI
 
   if (!enabled) return null
 
+  async function sendAgain() {
+    if (!s?.contractId) return
+    setBusy(true); setMail(null)
+    try {
+      const res = await fetch(`/api/staff/contracts/${s.contractId}/email`, { method: 'POST' })
+      const body = await res.json().catch(() => ({}))
+      setMail(res.ok && body.emailed ? { ok: true, text: t('card.emailed', { email: body.to }) }
+        : { ok: false, text: body.error === 'no_email' ? t('card.noEmail') : t('card.emailFailed') })
+    } catch {
+      setMail({ ok: false, text: t('card.emailFailed') })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function voidContract() {
+    if (!s?.contractId || voidReason.trim().length < 3) return
+    setBusy(true); setMail(null)
+    const { data } = await createClient().rpc('void_contract', { p_contract_id: s.contractId, p_reason: voidReason.trim() })
+    setBusy(false)
+    if (!(data as { ok?: boolean } | null)?.ok) { setMail({ ok: false, text: t('errors.generic') }); return }
+    setVoiding(false); setVoidReason('')
+    await load()
+  }
+
   const fmt = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
   const statusText = !s ? (failed ? t('errors.generic') : t('loading'))
-    : s.status === 'signed' ? t('card.signed', { at: s.signedAt ? fmt(s.signedAt) : '' })
+    : s.status === 'signed' ? t(s.method === 'paper' ? 'card.signedPaper' : 'card.signed', { at: s.signedAt ? fmt(s.signedAt) : '' })
     : s.status === 'draft' ? t('card.draft')
     : t('card.none')
 
   return (
-    <div className="surface" data-testid="contract-card" data-status={s?.status ?? 'loading'} data-mode={s?.mode ?? ''}
+    <div className="surface" data-testid="contract-card" data-status={s?.status ?? 'loading'} data-mode={s?.mode ?? ''} data-method={s?.method ?? ''}
       style={{ padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'baseline' }}>
         <strong>{t('card.title')}</strong>
@@ -70,11 +108,31 @@ export default function ContractCard({ bookingId, onDriversBlocked }: { bookingI
 
       {s && s.status !== 'signed' && <DriverEligibilityPanel bookingId={bookingId} onBlockedChange={onBlocked} />}
 
-      {s && s.status === 'signed' && s.pdfUrl && (
-        <div>
-          <a className="btn btn-secondary" href={s.pdfUrl} target="_blank" rel="noopener" data-testid="contract-card-pdf">{t('card.openPdf')}</a>
+      {s && s.status === 'signed' && (
+        <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>
+          {s.pdfUrl && <a className="btn btn-secondary" href={s.pdfUrl} target="_blank" rel="noopener" data-testid="contract-card-pdf">{t('card.openPdf')}</a>}
+          {s.scanUrls.map((u, i) => (
+            <a key={u} className="btn btn-secondary" href={u} target="_blank" rel="noopener" data-testid="contract-card-scan">{t('card.signedPage', { n: i + 1 })}</a>
+          ))}
+          <button type="button" className="btn btn-secondary" data-testid="contract-card-email" disabled={busy} onClick={sendAgain}>{t('card.sendAgain')}</button>
+          {s.canManage && !voiding && (
+            <button type="button" className="btn btn-secondary" data-testid="contract-card-void" disabled={busy} onClick={() => { setVoiding(true); setMail(null) }}>{t('card.void')}</button>
+          )}
         </div>
       )}
+      {s && s.status === 'signed' && voiding && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+          <p style={{ margin: 0, fontSize: 14, color: 'rgb(var(--muted))' }}>{t('card.voidHelp')}</p>
+          <input className="input" data-testid="contract-card-void-reason" value={voidReason} maxLength={500} placeholder={t('card.voidReason')}
+            onChange={(e) => setVoidReason(e.target.value)} />
+          <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
+            <button type="button" className="btn btn-primary" data-testid="contract-card-void-confirm" disabled={busy || voidReason.trim().length < 3} onClick={voidContract}>{t('card.voidConfirm')}</button>
+            <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => { setVoiding(false); setVoidReason('') }}>{t('cancel')}</button>
+          </div>
+        </div>
+      )}
+      {mail && <p data-testid="contract-card-msg" data-ok={mail.ok ? 'true' : 'false'} role="status"
+        style={{ margin: 0, fontSize: 14, color: mail.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{mail.text}</p>}
 
       {s && s.status !== 'signed' && s.locales.length === 0 && (
         <p data-testid="contract-card-no-template" style={{ margin: 0, fontSize: 14, color: 'rgb(var(--muted))' }}>{t('card.noTemplate')}</p>
@@ -84,7 +142,7 @@ export default function ContractCard({ bookingId, onDriversBlocked }: { bookingI
         <p data-testid="contract-card-paper" style={{ margin: 0, fontSize: 14, color: 'rgb(var(--muted))' }}>{t('card.paper')}</p>
       )}
 
-      {s && s.status !== 'signed' && s.locales.length > 0 && s.mode === 'tablet' && (
+      {s && s.status !== 'signed' && s.locales.length > 0 && (
         <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'flex-end' }}>
           {s.locales.length > 1 && (
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
@@ -95,15 +153,26 @@ export default function ContractCard({ bookingId, onDriversBlocked }: { bookingI
               </select>
             </label>
           )}
-          <button type="button" className="btn btn-primary" data-testid="contract-card-sign" disabled={driversBlocked} onClick={() => setOpen(true)}>
-            {s.status === 'draft' ? t('card.continue') : t('card.sign')}
+          {s.mode === 'tablet' && (
+            <button type="button" className="btn btn-primary" data-testid="contract-card-sign" disabled={driversBlocked} onClick={() => setOpen('tablet')}>
+              {s.status === 'draft' ? t('card.continue') : t('card.sign')}
+            </button>
+          )}
+          <button type="button" className={s.mode === 'paper' ? 'btn btn-primary' : 'btn btn-secondary'} data-testid="contract-card-print"
+            disabled={driversBlocked} onClick={() => setOpen('paper')}>
+            {s.mode === 'paper' ? t('card.print') : t('card.printFallback')}
           </button>
+          {s.status === 'draft' && s.printed && (
+            <button type="button" className="btn btn-secondary" data-testid="contract-card-upload" disabled={driversBlocked} onClick={() => setOpen('upload')}>
+              {t('card.upload')}
+            </button>
+          )}
         </div>
       )}
 
       {open && (
-        <ContractSigningFlow bookingId={bookingId} locale={locale || null}
-          onClose={() => { setOpen(false); void load() }} />
+        <ContractSigningFlow bookingId={bookingId} locale={locale || null} paper={open !== 'tablet'} startAt={open === 'upload' ? 'upload' : undefined}
+          onClose={() => { setOpen(null); void load() }} />
       )}
     </div>
   )

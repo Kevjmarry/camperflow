@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { TERMS_LOCALES, type TermsLocale } from '@/lib/legal/terms'
 import { CONTRACT_BOXES, CONTRACT_FIELDS, FIELD_GROUPS } from '@/lib/contracts/fields'
-import { checkTemplate, EXTRAS_TABLE, type TemplateProblem } from '@/lib/contracts/template'
+import { checkTemplate, EXTRAS_TABLE, EQUIPMENT_TABLE, type TemplateProblem } from '@/lib/contracts/template'
 
 // Digital contracts (migrations 107/108): managers write the contract template per type (individual /
 // company) and language, preview it as a PDF with a made-up booking, and publish it as a new
@@ -244,6 +244,7 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
                   </span>
                 ))}
                 <button type="button" style={chip} onClick={() => insert(`{{${EXTRAS_TABLE}}}`)}>{`{{${EXTRAS_TABLE}}}`}</button>
+                <button type="button" style={chip} onClick={() => insert(`{{${EQUIPMENT_TABLE}}}`)}>{`{{${EQUIPMENT_TABLE}}}`}</button>
               </div>
               <p style={helper}>{t('help.ask')}</p>
               <div style={row}>

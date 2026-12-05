@@ -145,6 +145,7 @@ async function openForm(page: Page, pickup: string, ret: string, email: string) 
   if (await select.count()) await select.selectOption(vehicleId);
   await page.locator('#wf-pickup').fill(pickup);
   await page.locator('#wf-return').fill(ret);
+  await page.getByTestId('request-adults').fill('2'); // required since migration 112
   await page.locator('#wf-name').fill(GUEST);
   await page.locator('#wf-email').fill(email);
   await page.waitForTimeout(3500); // the API ignores forms sent within 3 seconds (bot check)

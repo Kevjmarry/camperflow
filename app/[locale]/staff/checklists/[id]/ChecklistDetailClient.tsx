@@ -22,6 +22,7 @@ import VehicleDataBlock from './VehicleDataBlock';
 import EvidenceBlock from './EvidenceBlock';
 import PostCompletionActivityLog from './PostCompletionActivityLog';
 import AuditChecklistBlock from './AuditChecklistBlock';
+import EquipmentChecklistSection, { type EquipmentState } from './EquipmentChecklistSection';
 import OfficeSectionCard from './OfficeSectionCard';
 import HandoverFooter from './HandoverFooter';
 import LateHandoverBanner from './LateHandoverBanner';
@@ -154,6 +155,10 @@ export default function ChecklistDetailClient({
     const handedOverIds: string[] = bk?.staff_metadata?.handed_over_extras ?? [];
     return Object.fromEntries(handedOverIds.map((id) => [id, true]));
   });
+  // Extras phase 5 (migration 117): the booking's equipment list, when it has saved extras.
+  const [returnEquipment, setReturnEquipment] = useState<EquipmentState>(() => ({
+    mode: instance.booking_id && instance.checklist_type === 'return' ? 'loading' : 'legacy', incomplete: 0,
+  }));
   const pickupExtrasCheckedRef = useRef(pickupExtrasChecked);
   pickupExtrasCheckedRef.current = pickupExtrasChecked;
   const extrasCheckedRef = useRef(extrasChecked);
@@ -858,6 +863,7 @@ export default function ChecklistDetailClient({
       ? (((instance.bookings as any)?.staff_metadata?.handed_over_extras ?? []) as string[])
       : [],
     extrasChecked,
+    equipment: returnEquipment,
     patchStaffMeta,
     t,
   });
@@ -1632,6 +1638,21 @@ export default function ChecklistDetailClient({
       .filter((e): e is { id: string; name: string; name_i18n?: { en: string; de: string; sk: string; pl: string; cs: string } } => e !== undefined);
   })();
 
+  // Extras phase 5: bookings with saved extras show their equipment list instead of the old one.
+  const withEquipment = (stage: 'handover' | 'return', legacy: React.ReactNode) => {
+    if (!instance.booking_id || (stage === 'handover' ? !isPickupOrHandover : instance.checklist_type !== 'return')) return legacy;
+    return (
+      <EquipmentChecklistSection
+        bookingId={instance.booking_id}
+        stage={stage}
+        readOnly={isReadOnly}
+        fallback={legacy ?? null}
+        onState={stage === 'return' ? setReturnEquipment : undefined}
+        onActivity={stage === 'return' ? () => { void promoteReturnToInProgress(); } : undefined}
+      />
+    );
+  };
+
   // ── Pickup extras — full catalog ───────────────────────────────────────────────
   const pickupExtras = (() => {
     if (!isPickupOrHandover) return [];
@@ -1938,7 +1959,7 @@ export default function ChecklistDetailClient({
                 getDisplayLabel={getPickupAuditDisplayLabel}
                 highlight={validationHighlights.missingAudit}
                 skippedNote={expressMode ? t('expressHandoverInspectionSkipped') : undefined}
-                footerContent={isPickupOrHandover && pickupExtras.length > 0 ? (
+                footerContent={withEquipment('handover', isPickupOrHandover && pickupExtras.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <span style={{ fontWeight: 600, fontSize: '13px', color: 'rgb(var(--text))' }}>
                       {t('extrasHandedOverTitle')}
@@ -2018,7 +2039,7 @@ export default function ChecklistDetailClient({
                       </div>
                     ))}
                   </div>
-                ) : undefined}
+                ) : undefined)}
               />
             </div>
           </PhaseCard>
@@ -2201,7 +2222,7 @@ export default function ChecklistDetailClient({
                 renderItemProps={renderItemProps}
                 getDisplayLabel={getReturnAuditDisplayLabel}
                 highlight={false}
-                footerContent={returnExtras.length > 0 ? (
+                footerContent={withEquipment('return', returnExtras.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <span style={{ fontWeight: 600, fontSize: '13px', color: 'rgb(var(--text))' }}>
                       {t('extrasReturnedTitle')}
@@ -2282,7 +2303,7 @@ export default function ChecklistDetailClient({
                       </div>
                     ))}
                   </div>
-                ) : undefined}
+                ) : undefined)}
               />
             </div>
           </PhaseCard>
@@ -2301,7 +2322,7 @@ export default function ChecklistDetailClient({
           {!isReadOnly && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               {returnBlockedError && (
-                <p style={{ color: 'rgb(239,68,68)', fontSize: '13px', margin: 0, textAlign: 'center' }}>
+                <p data-testid="return-blocked-error" style={{ color: 'rgb(239,68,68)', fontSize: '13px', margin: 0, textAlign: 'center' }}>
                   {returnBlockedError}
                 </p>
               )}

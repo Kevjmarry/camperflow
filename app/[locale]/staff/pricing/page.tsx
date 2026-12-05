@@ -10,6 +10,7 @@ import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
 import ChargesSection from "./ChargesSection";
 import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
+import ExtrasCatalogSection from "./ExtrasCatalogSection";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 
 // Booking system PR 1: rental prices per vehicle, with seasons (migration 093).
@@ -415,6 +416,23 @@ export default function PricingPage() {
                 )}
               </div>
             </section>
+
+            {/* ── Extras catalogue (extras system phase 1, migration 112) ── */}
+            {company?.id && (
+              <ExtrasCatalogSection
+                companyId={company.id}
+                isAdmin={isAdmin}
+                defaultLang={defaultLang}
+                uiLang={(locales as readonly string[]).includes(locale) ? (locale as Locale) : "en"}
+                errorText={errorText}
+                onCatalogChanged={setCatalog}
+                card={card}
+                cardHead={cardHead}
+                cardBody={cardBody}
+                h2={h2}
+                helper={helper}
+              />
+            )}
 
             {/* ── Fees, extras, packages (PR 2) ───────────────────────── */}
             {company?.id && (

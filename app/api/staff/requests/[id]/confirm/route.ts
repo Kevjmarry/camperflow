@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { sendAnswerEmail } from '@/lib/booking/answerEmail'
+import { applySelection } from '@/lib/booking/bookingExtras'
 
 // Booking system PR 6: staff confirm a booking request. Runs as the logged-in staff user;
 // confirm_booking_request() (migration 099, SECURITY INVOKER) checks permission and creates the
@@ -41,7 +42,24 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: code }, { status: STATUS[code] ?? 400 })
   }
 
+  // Extras phase 3 (migration 114): save the requested package / extras / fees on the booking as
+  // a price snapshot. The booking already exists, so a failure here is reported, not fatal.
+  let extrasSaved = false
+  if (res.booking_id) {
+    const { data: req } = await supabase.from('booking_requests')
+      .select('company_id, extras, package_id, adults, children, package_skip').eq('id', id).maybeSingle()
+    if (req?.company_id) {
+      const snap = await applySelection(supabase, req.company_id as string, res.booking_id, {
+        extras: (req.extras ?? {}) as Record<string, number>, packageId: (req.package_id as string | null) ?? null,
+        adults: (req.adults as number | null) ?? null, children: (req.children as number | null) ?? null,
+        packageSkip: Array.isArray(req.package_skip) ? (req.package_skip as string[]) : [],
+      })
+      extrasSaved = snap.ok
+      if (!snap.ok) console.error('[requests/confirm] extras snapshot failed', snap.error)
+    }
+  }
+
   const emailed = await sendAnswerEmail(supabase, id, 'confirmed', res.booking_number,
     res.booking_id ? { origin: request.nextUrl.origin, bookingId: res.booking_id } : null)
-  return NextResponse.json({ ok: true, bookingId: res.booking_id, bookingNumber: res.booking_number, emailed })
+  return NextResponse.json({ ok: true, bookingId: res.booking_id, bookingNumber: res.booking_number, emailed, extrasSaved })
 }

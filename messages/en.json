@@ -1284,7 +1284,8 @@
       "chooseFile": "Choose file",
       "photoUrl": "Photo URL",
       "notes": "Notes",
-      "active": "Active"
+      "active": "Active",
+      "canOverridePrices": "Can change prices on bookings"
     },
     "errors": {
       "profileNotFound": "User profile not found",
@@ -1864,7 +1865,8 @@
       "empty": "No extras configured.",
       "copyFromSk": "Copy from original language (SK)",
       "copyFromSkWarning": "Copied from Slovak. Please translate before saving.",
-      "pricingLink": "Set their prices on the Pricing page →"
+      "pricingLink": "Open the extras catalogue →",
+      "movedToPricing": "Extras, their categories and prices are now managed on the Pricing page."
     },
     "guestInfo": {
       "title": "Guest Information",
@@ -2419,7 +2421,34 @@
     "pickupWarningFieldFuel": "Fuel",
     "pickupWarningFieldAdblue": "AdBlue",
     "pickupWarningFieldPhotos": "Photos",
-    "handoverDriversBlocked": "A driver doesn't meet the driver requirements. A manager must approve them in the contract section before the handover can be completed."
+    "handoverDriversBlocked": "A driver doesn't meet the driver requirements. A manager must approve them in the contract section before the handover can be completed.",
+    "equipment": {
+      "handoverTitle": "Equipment handed over",
+      "returnTitle": "Equipment returned",
+      "serial": "Serial {serial}",
+      "parts": "Includes: {parts}",
+      "inPackage": "Part of the package",
+      "status": {
+        "ok": "OK",
+        "damaged": "Damaged",
+        "missing": "Missing"
+      },
+      "notePlaceholder": "What happened? (at least 3 characters)",
+      "missingQty": "How many are missing",
+      "save": "Save",
+      "cancel": "Cancel",
+      "missingCount": "{count} missing",
+      "unitBlocked": "unit blocked until a manager releases it",
+      "depositNote": "Damaged or missing equipment: settle it with the deposit if needed.",
+      "remaining": "{count, plural, one {# item still to mark} other {# items still to mark}}",
+      "errors": {
+        "generic": "Saving failed. Please try again.",
+        "locked": "This checklist is completed. Reopen it to make changes.",
+        "note_required": "Enter a note of at least 3 characters.",
+        "invalid_item": "This item is no longer on the booking. Reload the page.",
+        "incomplete": "Mark every piece of equipment as OK, damaged or missing."
+      }
+    }
   },
   "bookingsImport": {
     "backToBookings": "Back to bookings",
@@ -2697,6 +2726,8 @@
       "total": "Total incl. VAT",
       "note": "Estimate only. The final price is confirmed with your booking.",
       "minStay": "Minimum stay for these dates: {n, plural, one {# night} other {# nights}}.",
+      "extensionNights": "{name} × {pieces}: {count, plural, one {# more night} other {# more nights}}",
+      "extensionDays": "{name} × {pieces}: {count, plural, one {# more day} other {# more days}}",
       "rebookDiscount": "Returning guest −{percent}%"
     },
     "request": {
@@ -2719,12 +2750,25 @@
         "invalid_dates": "Please check your dates.",
         "minStay": "The minimum stay for these dates is {n, plural, one {# night} other {# nights}}.",
         "terms_required": "Please accept the terms & conditions to send your request.",
-        "terms_outdated": "The terms & conditions were just updated. Please reload the page and accept the new version."
+        "terms_outdated": "The terms & conditions were just updated. Please reload the page and accept the new version.",
+        "adults": "Please enter the number of adults (at least 1).",
+        "seats": "This vehicle has {n, plural, one {# seat} other {# seats}}. Please check the number of travellers.",
+        "too_many_guests": "Too many travellers for this vehicle. Please check the number of adults and children.",
+        "equipment_unavailable": "Sorry, some of your choices are unavailable for your selected dates."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",
         "required": "Please accept the terms & conditions to send your request."
-      }
+      },
+      "guestsTitle": "Travellers",
+      "adults": "Adults",
+      "children": "Children",
+      "seatsNote": "This vehicle has {n, plural, one {# seat} other {# seats}}.",
+      "perGuest": "per traveller",
+      "otherExtras": "More extras",
+      "packageChoices": "Choose what to take with your package:",
+      "extendNote": "Included for {included, plural, one {# night} other {# nights}}; {extra, plural, one {# more night} other {# more nights}} for your trip",
+      "unavailable": "Sorry, unavailable for your selected dates"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price."
   },
@@ -2798,19 +2842,23 @@
       "calcLabel": "Charged",
       "calc": {
         "perBooking": "Per booking",
-        "percent": "% of the rental price"
+        "percent": "% of the rental price",
+        "free": "Free"
       },
       "maxQty": "Maximum quantity",
       "active": "Active",
       "includedExtras": "Included extras (quantity)",
-      "noCatalog": "No extras yet. Add them under Company Settings → Extras.",
+      "noCatalog": "No extras yet. Add them in the Extras catalogue above.",
       "perVehicle": "Per vehicle",
       "standardAmount": "Standard price",
       "errors": {
         "nameRequired": "Enter a name in {lang}.",
         "amount": "Enter a price of 0 or more.",
         "percent": "A percentage can't be more than 100.",
-        "maxQty": "Maximum quantity must be at least 1."
+        "maxQty": "Maximum quantity must be at least 1.",
+        "vat": "VAT rate must be between 0 and 100.",
+        "minMax": "Minimum and maximum must be 0 or more, and the minimum can't be above the maximum.",
+        "partOptions": "Included nights/days must be a whole number of 1 or more, and the price after that 0 or more."
       },
       "fees": {
         "title": "Fees",
@@ -2820,8 +2868,8 @@
       },
       "extras": {
         "title": "Extras",
-        "helper": "Your extras from Company Settings. Tick the ones guests can book online and set their price.",
-        "catalogLink": "Edit the extras list in Company Settings →"
+        "helper": "Your extras from the catalogue above. Tick the ones guests can book online and set their price.",
+        "catalogLink": "Edit the catalogue ↑"
       },
       "packages": {
         "title": "Packages",
@@ -2834,9 +2882,102 @@
         "placeholder": "e.g. vip",
         "help": "Optional. Lets contract templates use this charge, e.g. '{{box:extra.vip}}'. Lowercase letters, digits and _.",
         "invalid": "Contract code: start with a letter and use only lowercase letters, digits and _ (max 30)."
+      },
+      "more": {
+        "title": "More options: per passenger, VAT, min/max",
+        "perPerson": "Per passenger (× adults + children)",
+        "vatRate": "VAT rate % (empty = company default)",
+        "minAmount": "Minimum per booking ({currency})",
+        "maxAmount": "Maximum per booking ({currency})"
+      },
+      "part": {
+        "included": "Nights/days included (empty = whole rental)",
+        "wholeRental": "whole rental",
+        "extension": "Price after that ({currency}) · {unit}",
+        "perPerson": "Per passenger",
+        "optional": "Guest may leave it out"
       }
     },
-    "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it."
+    "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it.",
+    "catalog": {
+      "title": "Extras catalogue",
+      "helper": "Everything you rent out or offer with a booking: equipment, services and upgrades. Set the prices in the Extras section below.",
+      "categories": "Categories",
+      "categoryName": "New category name",
+      "addCategory": "Add category",
+      "confirmDeleteCategory": "Delete this category? Its extras stay, without a category.",
+      "empty": "No extras yet.",
+      "addExtra": "Add extra",
+      "newExtra": "New extra",
+      "inactive": "inactive",
+      "name": "Name",
+      "nameRequired": "Enter a name in {lang}.",
+      "category": "Category",
+      "noCategory": "No category",
+      "type": "Type",
+      "types": {
+        "counted": "Counted (e.g. chairs)",
+        "tracked": "Tracked device (e.g. Starlink)",
+        "consumable": "Consumable (e.g. gas)",
+        "service": "Service (e.g. cleaning)",
+        "upgrade": "Upgrade (e.g. priority handover)"
+      },
+      "selectableBy": "Who can choose it",
+      "selectable": {
+        "both": "Guests and staff",
+        "guest": "Guests only",
+        "staff": "Staff only"
+      },
+      "description": "Description",
+      "components": "Parts (one per line)",
+      "componentsPlaceholder": "Dish\nRouter\nCable",
+      "componentsHelp": "Optional. Checked one by one at handover and return.",
+      "required": "Required",
+      "defaultSelected": "Selected by default",
+      "onChecklist": "On checklists",
+      "active": "Active",
+      "otherLanguages": "Other languages (optional, empty = default language)",
+      "save": "Save",
+      "saved": "Saved",
+      "delete": "Delete",
+      "confirmDelete": "Delete this extra? Its price settings stay but it is no longer offered.",
+      "pricesBelow": "Prices, packages and online booking are set in the sections below."
+    },
+    "stock": {
+      "title": "Stock and availability",
+      "helpTracked": "Each unit is booked on its own and can't be in two bookings at once. No units = unlimited.",
+      "helpCounted": "How many you have. Empty = unlimited.",
+      "noUnits": "No units yet: unlimited.",
+      "addCount": "How many",
+      "addUnits": "Add units",
+      "unitsAdded": "{count, plural, one {# unit added.} other {# units added.}}",
+      "block": "Block",
+      "blockReason": "Reason (damaged, missing, maintenance…)",
+      "blockSave": "Block unit",
+      "blocked": "Unit blocked.",
+      "unblock": "Unblock",
+      "unblocked": "Unit available again.",
+      "blockedWith": "Blocked: {reason}",
+      "deleteUnit": "Delete",
+      "unitDeleted": "Unit deleted.",
+      "stock": "Stock",
+      "unlimited": "Unlimited",
+      "turnaround": "Turnaround after return (hours)",
+      "reserved": "Kept for packages",
+      "standaloneWindow": "Bookable on its own (days before pickup)",
+      "packageWindow": "Bookable in packages (days before pickup)",
+      "noLimit": "No limit",
+      "save": "Save stock settings",
+      "saved": "Saved.",
+      "errors": {
+        "save": "Saving failed. Please try again.",
+        "values": "Please enter whole numbers of 0 or more (turnaround at most 720 hours).",
+        "count": "Add between 1 and 50 units.",
+        "blockReason": "Enter a reason of at least 3 characters.",
+        "inUse": "This unit has bookings. Block it instead."
+      },
+      "serial": "Serial number"
+    }
   },
   "bookingRequestEmail": {
     "subject": "Your booking request – {company}",
@@ -2922,6 +3063,10 @@
       "generic": "Something went wrong. Please try again."
     },
     "addonOff": "The Online booking add-on is not active for your company, so the widget does not take booking requests. Contact CamperFlow to activate it.",
+    "guests": "Travellers",
+    "guestsValue": "{adults} adults, {children} children",
+    "packageSkipped": "Left out of package",
+    "extensions": "Extended items",
     "rebook": {
       "label": "Returning guest",
       "value": "−{percent}% on the rental (earlier booking {number})"
@@ -3530,14 +3675,17 @@
     "steps": {
       "check": "Check the contract details",
       "id": "Check the renter's ID",
-      "staff": "Staff signature"
+      "staff": "Staff signature",
+      "print": "Print the contract",
+      "upload": "Upload the signed pages"
     },
     "check": {
       "help": "Check the prices and answer the questions before handing the tablet to the renter. Changes apply to this contract only.",
       "questions": "Questions",
       "prices": "Prices",
       "showAll": "Show all fields",
-      "hideAll": "Hide other fields"
+      "hideAll": "Hide other fields",
+      "paperHelp": "Check the prices and answer the questions. They are printed exactly as shown and saved with this contract."
     },
     "id": {
       "help": "Compare the renter with their ID document. Only the type and the last 4 characters of the number are recorded.",
@@ -3560,7 +3708,8 @@
     "done": {
       "title": "Contract signed",
       "emailed": "The signed contract was e-mailed to {email}.",
-      "notEmailed": "Signed. No e-mail was sent – open the signed PDF from the contract card and give it to the renter."
+      "notEmailed": "Signed. No e-mail was sent – open the signed PDF from the contract card and give it to the renter.",
+      "paperNotEmailed": "Signed on paper. No e-mail was sent – the renter keeps their signed copy."
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -3573,7 +3722,13 @@
       "id": "Choose the document and enter the last 4 characters of its number.",
       "consent": "The renter must tick the agreement first.",
       "name": "Enter the name.",
-      "signature": "A signature is needed."
+      "signature": "A signature is needed.",
+      "paper_changed": "The contract changed after it was printed. Print it again and have the new copy signed.",
+      "not_printed": "Print the contract first.",
+      "file_missing": "An uploaded page is missing. Please upload the pages again.",
+      "files": "Add a photo of each signed page.",
+      "file_type": "{name} can't be used. Upload photos (JPEG, PNG) or a PDF of up to 10 MB.",
+      "upload_failed": "The pages could not be uploaded. Check the connection and try again."
     },
     "card": {
       "title": "Rental contract",
@@ -3583,10 +3738,34 @@
       "sign": "Sign on the tablet",
       "continue": "Continue signing",
       "openPdf": "Open signed PDF",
-      "paper": "This contract is signed on paper (Setup → Terms). Print it and sign it with the renter.",
+      "paper": "This contract is signed on paper (Setup → Terms). Print it, sign it with the renter, then upload photos of the signed pages.",
       "noTemplate": "No contract template for this renter type yet. A manager can add one under Setup → Terms.",
       "language": "Contract language",
-      "languageAuto": "Automatic"
+      "languageAuto": "Automatic",
+      "signedPaper": "Signed on paper {at}",
+      "signedPage": "Signed page {n}",
+      "sendAgain": "E-mail to renter",
+      "emailed": "Sent to {email}.",
+      "noEmail": "The booking has no renter e-mail.",
+      "emailFailed": "The e-mail could not be sent.",
+      "void": "Void contract",
+      "voidHelp": "Voiding keeps the signed contract on record and lets you sign a new one. Give the reason.",
+      "voidReason": "Reason (e.g. wrong dates)",
+      "voidConfirm": "Void",
+      "print": "Print contract",
+      "printFallback": "Print for paper signing",
+      "upload": "Upload signed pages"
+    },
+    "paper": {
+      "printHelp": "Open the PDF and print it. It is the same contract as on the tablet, with empty signature lines. The renter and you sign every copy by hand.",
+      "openPrint": "Open PDF to print",
+      "print": "Print the contract",
+      "uploadHelp": "Photograph or scan every signed page and upload them. They are stored privately with this contract.",
+      "renterName": "Renter's name (as signed)",
+      "pages": "Signed pages",
+      "pagesHelp": "Photos or a PDF, up to {max} files.",
+      "chosen": "{count, plural, one {# file chosen} other {# files chosen}}",
+      "finish": "Save as signed"
     }
   },
   "driverEligibility": {
@@ -3639,6 +3818,89 @@
       "range": "Ages must be 16–120 and licence years 0–80, in whole numbers.",
       "minMax": "The minimum age can't be above the maximum age.",
       "save": "Saving failed. Please try again."
+    }
+  },
+  "bookingExtras": {
+    "title": "Extras & package",
+    "loading": "Loading…",
+    "helper": "What the guest booked, with the prices saved at booking time. Later price-list changes don't change these lines.",
+    "total": "Extras total: {amount}",
+    "empty": "No extras, package or fees saved on this booking yet.",
+    "unnamed": "(no name)",
+    "cancel": "Cancel",
+    "includedInPackage": "({count} in package)",
+    "extraUnits": "(+{count} beyond package)",
+    "edit": "Change passengers, package or extras",
+    "adults": "Adults",
+    "children": "Children",
+    "seats": "Seats in vehicle: {count}",
+    "noOptions": "No extras or packages in the price list. Add them under Pricing.",
+    "package": "Package",
+    "noPackage": "No package",
+    "skipLegend": "Leave out of the package",
+    "extras": "Extras (quantity)",
+    "save": "Recalculate and save",
+    "saved": "Saved. Only changed lines got new prices.",
+    "kind": {
+      "package": "Package",
+      "extension": "Package extension",
+      "extra": "Extra",
+      "fee": "Fee"
+    },
+    "override": {
+      "open": "Change price",
+      "remove": "Remove price change",
+      "amount": "New price",
+      "reason": "Reason (required)",
+      "save": "Save price",
+      "saved": "Price changed.",
+      "removed": "Price change removed.",
+      "reasonShown": "Price changed: {reason}"
+    },
+    "history": {
+      "title": "History ({count})",
+      "add": "Added: {name}",
+      "change": "Changed: {name}",
+      "remove": "Removed: {name}",
+      "override": "Price changed: {name}",
+      "override_removed": "Price change removed: {name}"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "not_found": "Booking not found.",
+      "no_vehicle": "Set a vehicle and dates on the booking first.",
+      "invalid_dates": "The booking dates can't be priced.",
+      "no_prices": "No price list found.",
+      "too_many_guests": "More passengers than seats in the vehicle.",
+      "invalid_input": "Please check the values.",
+      "save_failed": "Saving failed. Please try again.",
+      "not_allowed": "You don't have permission to change prices.",
+      "reason_required": "Enter a reason of at least 5 characters.",
+      "equipment_unavailable": "Some equipment isn't free for these dates.",
+      "invalid_unit": "That unit can't be used.",
+      "unit_taken": "That unit is already booked for these dates."
+    },
+    "equipment": {
+      "title": "Equipment",
+      "source": {
+        "package": "Package",
+        "standalone": "Standalone"
+      },
+      "swapped": "Unit changed.",
+      "overridden": "Saved with override: {reason}",
+      "overrideReason": "Reason for override",
+      "saveAnyway": "Save anyway",
+      "reason": {
+        "no_stock": "nothing free for these dates",
+        "reserved_for_packages": "kept for packages",
+        "window": "outside the booking window"
+      },
+      "handedOver": "Handed over",
+      "returned": {
+        "ok": "Returned OK",
+        "damaged": "Returned damaged",
+        "missing": "Missing at return"
+      }
     }
   },
   "widgetEmbed": {

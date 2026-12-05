@@ -6,10 +6,13 @@ import { templateQuestions } from '@/lib/contracts/template'
 import { isUuid } from '@/lib/contracts/signing'
 import { loadPricingData } from '@/lib/booking/loadPricing'
 import { localName, quote } from '@/lib/booking/pricing'
+import { loadLines } from '@/lib/booking/bookingExtras'
 import { DRIVER_RULE_COLUMNS, blocksHandover, checkDriver, effectiveRules, hasRules, pickupDate } from '@/lib/booking/driverEligibility'
 
 // Digital contracts, tablet signing (PR C2): the booking's contract for the handover screen.
-// GET  → status only (for the contract card): none / draft / signed, signing mode, signed PDF link.
+// GET  → status only (for the contract card): none / draft / signed, signing mode, signed PDF link;
+//        for paper signing (PR C3, migration 118) also whether the draft was printed, how a signed
+//        contract was signed and links to its signed pages, and whether the user may void it.
 // POST → starts or opens the draft (start_contract) and returns the template text, the values
 //        filled in from the booking (renter, drivers, vehicle, booked extras with prices, terms)
 //        and the questions staff answer. Staff check and correct them on the tablet before signing.
@@ -25,6 +28,7 @@ interface Ctx {
   supabase: SupabaseClient
   companyId: string
   staffName: string | null
+  canManage: boolean
   booking: {
     id: string; booking_number: string; status: string; pickup_at: string | null; return_at: string | null
     vehicle_id: string | null; customer_name: string | null; customer_email: string | null; customer_phone: string | null
@@ -43,7 +47,7 @@ async function context(id: string): Promise<Ctx | NextResponse> {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   const { data: profile } = await supabase
-    .from('staff_profiles').select('company_id, name').eq('auth_user_id', user.id).maybeSingle()
+    .from('staff_profiles').select('company_id, name, role, can_manage').eq('auth_user_id', user.id).maybeSingle()
   if (!profile?.company_id) return NextResponse.json({ error: 'forbidden' }, { status: 403 })
   const companyId = profile.company_id as string
 
@@ -66,7 +70,8 @@ async function context(id: string): Promise<Ctx | NextResponse> {
   const locales = LOCALES.filter((l) => (templates ?? []).some((t) => t.locale === l))
 
   return {
-    supabase, companyId, staffName: (profile.name as string | null) ?? null, booking, variant,
+    supabase, companyId, staffName: (profile.name as string | null) ?? null,
+    canManage: profile.role === 'admin' || profile.can_manage === true, booking, variant,
     renter: renter ?? null, settings: settings ?? null, mode, locales,
   }
 }
@@ -98,9 +103,25 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (ctx instanceof NextResponse) return ctx
   const c = await openContract(ctx)
   let pdfUrl: string | null = null
+  let method: 'tablet' | 'paper' | null = null
+  let scanUrls: string[] = []
+  let printed = false
+  const bucket = ctx.supabase.storage.from('booking-documents')
   if (c?.status === 'signed' && c.pdf_path) {
-    const { data } = await ctx.supabase.storage.from('booking-documents').createSignedUrl(c.pdf_path, 600)
+    const [{ data }, { data: scans }] = await Promise.all([
+      bucket.createSignedUrl(c.pdf_path, 600),
+      ctx.supabase.from('contract_paper_scans').select('path').eq('contract_id', c.id).eq('company_id', ctx.companyId).order('page_no'),
+    ])
     pdfUrl = data?.signedUrl ?? null
+    method = scans?.length ? 'paper' : 'tablet'
+    if (scans?.length) {
+      const { data: urls } = await bucket.createSignedUrls(scans.map((s) => s.path as string), 600)
+      scanUrls = (urls ?? []).map((u) => u.signedUrl).filter((u): u is string => !!u)
+    }
+  } else if (c?.status === 'draft') {
+    const { count } = await ctx.supabase.from('contract_events').select('id', { count: 'exact', head: true })
+      .eq('contract_id', c.id).eq('company_id', ctx.companyId).eq('event', 'printed')
+    printed = (count ?? 0) > 0
   }
   return NextResponse.json({
     status: c?.status ?? 'none',
@@ -111,6 +132,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     signedAt: c?.signed_at ?? null,
     pdfSha256: c?.status === 'signed' ? c.pdf_sha256 : null,
     pdfUrl,
+    method,
+    scanUrls,
+    printed,
+    canManage: ctx.canManage,
   }, { headers: { 'Cache-Control': 'no-store' } })
 }
 
@@ -152,6 +177,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   return NextResponse.json({
     contractId: contract.id,
+    companyId: ctx.companyId,
     locale: contract.locale,
     locales: ctx.locales,
     mode: ctx.mode,
@@ -173,7 +199,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
   let timeZone = (settings?.company_timezone as string) || 'UTC'
   try { new Intl.DateTimeFormat('en', { timeZone }) } catch { timeZone = 'UTC' }
 
-  const [{ data: drivers }, { data: vehicle }, { data: coded }, pricing] = await Promise.all([
+  const [{ data: drivers }, { data: vehicle }, { data: coded }, saved, { data: eq }] = await Promise.all([
     supabase.from('booking_drivers').select('position, full_name, licence_number')
       .eq('booking_id', booking.id).eq('company_id', companyId).order('position'),
     booking.vehicle_id
@@ -181,36 +207,80 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
       : Promise.resolve({ data: null }),
     supabase.from('booking_charges').select('id, contract_code')
       .eq('company_id', companyId).not('contract_code', 'is', null),
-    req ? loadPricingData(supabase, companyId) : Promise.resolve(null),
+    loadLines(supabase, companyId, booking.id),
+    // Equipment going with the booking (extras phase 5, migration 117): units, serials, parts.
+    supabase.rpc('booking_equipment_items', { p_booking_id: booking.id }),
   ])
+  // Booked extras saved on the booking (migration 114) replace the request's extras.
+  const pricing = req || saved.length ? await loadPricingData(supabase, companyId) : null
   const codeOf = new Map((coded ?? []).map((c) => [c.id as string, c.contract_code as string]))
 
   // What was booked: the request's extras and package, priced with the shared calculator.
   const lines: ContractLine[] = []
   let total: number | null = null
-  if (req && pricing && booking.vehicle_id && booking.pickup_at && booking.return_at) {
+  if ((req || saved.length) && pricing && booking.vehicle_id && booking.pickup_at && booking.return_at) {
     const day = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone })
+    // Guests and package choices (migration 112) live on the request itself.
+    const [{ data: guests }, { data: extraRows }] = await Promise.all([
+      typeof req?.request_id === 'string'
+        ? supabase.from('booking_requests').select('adults, children, package_skip')
+            .eq('id', req.request_id).eq('company_id', companyId).maybeSingle()
+        : Promise.resolve({ data: null }),
+      supabase.from('extras').select('id, name, name_i18n').eq('company_id', companyId),
+    ])
+    const extraName = (id: string | undefined) => {
+      const x = (extraRows ?? []).find((e) => e.id === id)
+      return (x && (localName(x.name_i18n, locale) || x.name)) || id || ''
+    }
     const q = quote(pricing, {
       vehicleId: booking.vehicle_id,
       pickupDate: day(booking.pickup_at),
       returnDate: day(booking.return_at),
-      extras: (req.extras ?? {}) as Record<string, number>,
-      packageId: (req.package_id as string | null) ?? null,
+      extras: saved.length ? {} : (req?.extras ?? {}) as Record<string, number>,
+      packageId: saved.length ? null : (req?.package_id as string | null) ?? null,
+      adults: guests?.adults ?? null,
+      children: guests?.children ?? null,
+      packageSkip: (guests?.package_skip ?? []) as string[],
     })
     if (q.ok) {
       for (const l of q.lines) {
         if (l.kind === 'discount') continue // not requested here (no discountPercent); the agreed total below is what counts
+        if (saved.length && l.kind !== 'rental') continue
         const charge = l.chargeId ? pricing.charges.find((c) => c.id === l.chargeId) : undefined
+        // A package part's extension (e.g. Starlink after the included nights) belongs to the package.
+        if (l.kind === 'extension') {
+          lines.push({ kind: 'package', code: null, name: `${extraName(l.catalogExtraId)} +${l.extraUnits ?? 0}`, qty: l.quantity, amount: l.amount })
+          continue
+        }
         lines.push({
           kind: l.kind,
           code: l.chargeId ? codeOf.get(l.chargeId) ?? null : null,
-          name: l.kind === 'rental' ? '' : localName(charge?.name_i18n ?? l.name, locale) || charge?.catalog_extra_id || '',
+          name: l.kind === 'rental' ? '' : l.kind === 'extra' ? extraName(l.catalogExtraId) : localName(charge?.name_i18n ?? l.name, locale) || charge?.catalog_extra_id || '',
           qty: l.kind === 'extra' ? l.quantity + (l.included ?? 0) : l.quantity,
           amount: l.amount,
         })
       }
     }
-    const agreed = req.final_price ?? req.estimated_total
+    for (const l of saved) {
+      const name = localName(l.name_i18n, locale) || l.catalog_extra_id || ''
+      if (l.kind === 'extension') {
+        lines.push({ kind: 'package', code: null, name: `${name} +${l.extra_units ?? 0}`, qty: l.quantity, amount: l.amount })
+        continue
+      }
+      lines.push({
+        kind: l.kind,
+        code: l.charge_id ? codeOf.get(l.charge_id) ?? null : null,
+        name,
+        qty: l.kind === 'extra' ? l.quantity + l.included_quantity : l.quantity,
+        amount: l.amount,
+      })
+    }
+    // The total: a price agreed when the request was confirmed; with saved lines and no agreed
+    // price, the rental plus the saved lines; otherwise the request's estimate.
+    const rental = q.ok ? q.lines.find((l) => l.kind === 'rental') : undefined
+    const agreed = saved.length
+      ? req?.final_price ?? (rental ? Math.round((rental.amount + saved.reduce((a, l) => a + l.amount, 0)) * 100) / 100 : req?.estimated_total)
+      : req?.final_price ?? req?.estimated_total
     total = agreed != null && Number.isFinite(Number(agreed)) ? Number(agreed) : null
   }
 
@@ -259,6 +329,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
       returnTime: (settings?.contract_return_time as string) ?? null,
     },
     lines,
+    equipment: equipmentRows(eq, locale),
     total,
     companyCodes: [...new Set(codeOf.values())],
     terms,
@@ -266,4 +337,19 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     today: new Date(),
   }
   return buildContractValues(src)
+}
+
+type EqI18n = Record<string, string | undefined> | null
+/** The booking's equipment list (booking_equipment_items) as contract rows, names in the contract's language. */
+function equipmentRows(raw: unknown, locale: string) {
+  const r = raw as { ok?: boolean; items?: { name: string; name_i18n: EqI18n; components: EqI18n[] | null; quantity: number; unit_label: string | null; serial: string | null }[] } | null
+  if (!r?.ok) return []
+  const pick = (v: EqI18n) => v?.[locale]?.trim() || v?.en?.trim() || Object.values(v ?? {}).find((x) => x?.trim()) || ''
+  return (r.items ?? []).map((i) => ({
+    name: pick(i.name_i18n) || i.name,
+    qty: i.quantity,
+    unit: i.unit_label,
+    serial: i.serial,
+    parts: (i.components ?? []).map(pick).filter(Boolean),
+  }))
 }
