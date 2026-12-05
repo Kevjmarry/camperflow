@@ -51,6 +51,12 @@ async function setMuted(types: string[]) {
 }
 
 // A demo vehicle with no newer row of this document type than `expiry` (older rows are history).
+async function blocksOf(slug: string): Promise<boolean> {
+  const { data, error } = await db.from('compliance_types').select('blocks_readiness').eq('slug', slug).eq('is_system', true).single();
+  if (error) throw error;
+  return data.blocks_readiness as boolean;
+}
+
 async function addDocument(slug: string, expiry: string): Promise<{ id: string; vehicleId: string }> {
   const { data: type, error: typeError } = await db
     .from('compliance_types').select('id').eq('slug', slug).eq('is_system', true).single();
@@ -63,6 +69,7 @@ async function addDocument(slug: string, expiry: string): Promise<{ id: string; 
     const { data, error } = await db.from('vehicle_compliance')
       .insert({ vehicle_id: v.id, compliance_type_id: type.id, expiry_date: expiry, notes: 'E2E push test' })
       .select('id').single();
+    if (error?.code === 'P0001') continue; // the live DB allows only one record of some types per vehicle
     if (error) throw error;
     complianceIds.push(data.id);
     return { id: data.id, vehicleId: v.id };
@@ -139,9 +146,8 @@ test('a document due in 10 days queues one push; renewing it drops the push', as
   const rows = await outbox(`compliance_due_soon:${doc.id}:${expiry}`);
   expect(rows).toHaveLength(1);
   expect(rows[0].status).toBe('queued');
-  // 'blocks' mirrors the system type's blocks_readiness flag (general-service blocks in the live data).
-  const { data: gs } = await db.from('compliance_types').select('blocks_readiness').eq('slug', 'general-service').eq('is_system', true).single();
-  expect(rows[0].payload).toMatchObject({ type_slug: 'general-service', blocks: gs!.blocks_readiness, path: `/staff/vehicles/${doc.vehicleId}` });
+  // 'blocks' mirrors the system type's blocks_readiness flag (set in the live data).
+  expect(rows[0].payload).toMatchObject({ type_slug: 'general-service', blocks: await blocksOf('general-service'), path: `/staff/vehicles/${doc.vehicleId}` });
 
   const renewed = await companyToday(400);
   expect((await db.from('vehicle_compliance').update({ expiry_date: renewed }).eq('id', doc.id)).error).toBeNull();
@@ -157,7 +163,7 @@ test('a document expiring today queues "expired"; a muted type queues nothing', 
   expect((await queueDocs()).error).toBeNull();
   const rows = await outbox(`compliance_expired:${doc.id}:${today}`);
   expect(rows).toHaveLength(1);
-  expect(rows[0].payload.blocks).toBe(false);
+  expect(rows[0].payload.blocks).toBe(await blocksOf('habitation-service'));
   expect(await outbox(`compliance_due_soon:${doc.id}:${today}`)).toHaveLength(0);
 
   await setMuted(['compliance_due_soon']);

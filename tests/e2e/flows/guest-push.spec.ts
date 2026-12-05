@@ -96,11 +96,6 @@ test('guest devices need the trip token, are capped at 5 and can be removed', as
   const endpoints: string[] = [];
   for (let i = 0; i < 5; i++) {
     const r = await register(b.bookingNumber, b.token);
-    if (!r.res.ok) { // diagnostics: what the lookup sees for this booking
-      const row = (await db.from('bookings').select('status, return_at, booking_number, guest_access_token').eq('id', b.bookingId).single()).data;
-      const look = await db.rpc('guest_push_booking', { p_code: b.bookingNumber, p_token: b.token });
-      console.log('guest-push diag', JSON.stringify({ code: b.bookingNumber, token: b.token, row, look: look.data, lookErr: look.error?.message }));
-    }
     expect(r.res, `device ${i + 1}: ${r.res.error}`).toMatchObject({ ok: true });
     endpoints.push(r.endpoint);
   }
