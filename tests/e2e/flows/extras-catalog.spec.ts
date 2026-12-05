@@ -261,7 +261,11 @@ test.describe('database', () => {
     const saved = rows!.find((x) => Object.values(x.name_i18n ?? {}).includes(`E2E-UIExtra-${RUN}`))!;
     createdExtras.push(saved.id);
     expect(saved.item_type).toBe('tracked');
-    expect((saved.components as Record<string, string>[]).map((c) => Object.values(c)[0])).toEqual(['Dish', 'Router']);
+    // jsonb sorts keys (cs before en), and other languages are auto-translated: find the typed text in any language.
+    const parts = saved.components as Record<string, string>[];
+    expect(parts).toHaveLength(2);
+    expect(Object.values(parts[0])).toContain('Dish');
+    expect(Object.values(parts[1])).toContain('Router');
 
     // It shows up in the Extras price section below, ready to be priced.
     await expect(page.locator(`[data-catalog-id="${saved.id}"]`)).toBeVisible({ timeout: 15_000 });

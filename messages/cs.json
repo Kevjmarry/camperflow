@@ -2872,7 +2872,7 @@
       "packagePlaceholder": "VIP balíček",
       "perks": "Co je zahrnuto",
       "perksPlaceholder": "Přednostní předání, plná nádrž, uvítací balíček",
-      "otherLanguages": "Další jazyky (volitelné, prázdné = výchozí jazyk)",
+      "otherLanguages": "Další jazyky (prázdné se při uložení přeloží automaticky)",
       "percentLabel": "Procento z ceny pronájmu",
       "amountLabel": "Cena ({currency})",
       "calcLabel": "Účtování",
@@ -2972,7 +2972,7 @@
       "defaultSelected": "Výchozí výběr",
       "onChecklist": "Na kontrolních seznamech",
       "active": "Aktivní",
-      "otherLanguages": "Další jazyky (nepovinné, prázdné = výchozí jazyk)",
+      "otherLanguages": "Další jazyky (prázdné se při uložení přeloží automaticky)",
       "save": "Uložit",
       "saved": "Uloženo",
       "delete": "Smazat",
@@ -3784,5 +3784,12 @@
       "duplicate": "Tyto termíny už existují.",
       "save": "Uložení se nezdařilo."
     }
+  },
+  "autoTranslate": {
+    "note": "Automaticky přeloženo do {langs}. Texty můžete zkontrolovat a upravit.",
+    "failed": "Uloženo, ale automatický překlad nefungoval. Zkuste „Přeložit znovu“ nebo zadejte ostatní jazyky sami.",
+    "auto": "automaticky",
+    "again": "Přeložit znovu",
+    "confirmAgain": "Nahradit všechny ostatní jazyky novým překladem z {lang}? Vaše úpravy v těchto jazycích se ztratí."
   }
 }
