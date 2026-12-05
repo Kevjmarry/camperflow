@@ -17,14 +17,18 @@ interface Props {
   packageId?: string | null
   /** Extra names by catalog id, in the guest's language (extras have no name of their own). */
   extraNames?: Record<string, string>
+  /** Migration 112: guests and package parts left out. */
+  adults?: number | null
+  childCount?: number | null
+  packageSkip?: string[]
 }
 
-export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate, extras, packageId, extraNames }: Props) {
+export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate, extras, packageId, extraNames, adults, childCount, packageSkip }: Props) {
   const t = useTranslations('widget.quote')
   const locale = useLocale()
   if (!pricing || !vehicleId || !pickupDate || !returnDate) return null
 
-  const q = quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId })
+  const q = quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId, adults, children: childCount, packageSkip })
   if (!q.ok && q.reason !== 'min_stay') return null
 
   const box: React.CSSProperties = {
@@ -53,7 +57,10 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
               ? (q.unit === 'day' ? t('rentalDays', { count: q.units }) : t('rentalNights', { count: q.units }))
               : l.kind === 'extra'
                 ? `${extraNames?.[l.catalogExtraId ?? ''] ?? ''} × ${l.quantity + (l.included ?? 0)}`
-                : localName(l.name, locale)}
+                : l.kind === 'extension'
+                  ? t(q.unit === 'day' ? 'extensionDays' : 'extensionNights', {
+                      name: extraNames?.[l.catalogExtraId ?? ''] ?? '', count: l.extraUnits ?? 0, pieces: l.quantity })
+                  : localName(l.name, locale)}
           </span>
           <span>{money(l.amount)}</span>
         </div>

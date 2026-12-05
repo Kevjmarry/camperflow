@@ -1284,7 +1284,8 @@
       "chooseFile": "Vybrať súbor",
       "photoUrl": "URL fotografie",
       "notes": "Poznámky",
-      "active": "Aktívny"
+      "active": "Aktívny",
+      "canOverridePrices": "Môže meniť ceny na rezerváciách"
     },
     "errors": {
       "profileNotFound": "Profil používateľa sa nenašiel",
@@ -1543,7 +1544,8 @@
       "faq": "FAQ",
       "help": "Pomoc a návody",
       "emergency": "Núdzové situácie a pomoc",
-      "feedback": "Spätná väzba k ceste"
+      "feedback": "Spätná väzba k ceste",
+      "slots": "Čas prevzatia a vrátenia"
     }
   },
   "staffGuestContent": {
@@ -1857,7 +1859,8 @@
       "empty": "Žiadne doplnky nie sú nakonfigurované.",
       "copyFromSk": "Kopírovať z pôvodného jazyka (SK)",
       "copyFromSkWarning": "Skopírované zo slovenčiny. Prosím preložte pred uložením.",
-      "pricingLink": "Ceny nastavíte na stránke Ceny →"
+      "pricingLink": "Otvoriť katalóg doplnkov →",
+      "movedToPricing": "Doplnky, ich kategórie a ceny sa teraz spravujú na stránke Ceny."
     },
     "guestInfo": {
       "title": "Informácie pre hostí",
@@ -2412,7 +2415,34 @@
     "lateHandoverReasonLabel": "Dôvod oneskoreného odovzdania",
     "lateHandoverReasonPlaceholder": "napr. zákazník si vozidlo vyzdvihol skôr, odovzdanie nebolo dokončené na tablete",
     "lateHandoverReasonRequired": "Pred dokončením zadajte dôvod oneskoreného odovzdania.",
-    "handoverDriversBlocked": "Vodič nespĺňa požiadavky. Pred dokončením odovzdania ho musí manažér schváliť v časti zmluvy."
+    "handoverDriversBlocked": "Vodič nespĺňa požiadavky. Pred dokončením odovzdania ho musí manažér schváliť v časti zmluvy.",
+    "equipment": {
+      "handoverTitle": "Odovzdané vybavenie",
+      "returnTitle": "Vrátené vybavenie",
+      "serial": "Výr. č. {serial}",
+      "parts": "Obsahuje: {parts}",
+      "inPackage": "Súčasť balíka",
+      "status": {
+        "ok": "OK",
+        "damaged": "Poškodené",
+        "missing": "Chýba"
+      },
+      "notePlaceholder": "Čo sa stalo? (aspoň 3 znaky)",
+      "missingQty": "Koľko chýba",
+      "save": "Uložiť",
+      "cancel": "Zrušiť",
+      "missingCount": "chýba {count}",
+      "unitBlocked": "kus zablokovaný, kým ho manažér neuvoľní",
+      "depositNote": "Poškodené alebo chýbajúce vybavenie: v prípade potreby vyúčtujte z depozitu.",
+      "remaining": "{count, plural, one {Zostáva označiť # položku} few {Zostáva označiť # položky} other {Zostáva označiť # položiek}}",
+      "errors": {
+        "generic": "Uloženie zlyhalo. Skúste to znova.",
+        "locked": "Checklist je dokončený. Na zmeny ho znova otvorte.",
+        "note_required": "Zadajte poznámku s aspoň 3 znakmi.",
+        "invalid_item": "Táto položka už nie je v rezervácii. Obnovte stránku.",
+        "incomplete": "Označte každé vybavenie ako OK, poškodené alebo chýbajúce."
+      }
+    }
   },
   "bookingsImport": {
     "backToBookings": "Späť na rezervácie",
@@ -2689,7 +2719,9 @@
       "rentalDays": "{count, plural, one {# deň} few {# dni} other {# dní}}",
       "total": "Spolu vrátane DPH",
       "note": "Iba odhad. Konečná cena sa potvrdí s vašou rezerváciou.",
-      "minStay": "Minimálny pobyt pre tieto dátumy: {n, plural, one {# noc} few {# noci} other {# nocí}}."
+      "minStay": "Minimálny pobyt pre tieto dátumy: {n, plural, one {# noc} few {# noci} other {# nocí}}.",
+      "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noci} other {# nocí}} viac",
+      "extensionDays": "{name} × {pieces}: o {count, plural, one {# deň} few {# dni} other {# dní}} viac"
     },
     "request": {
       "ctaButton": "Požiadať o rezerváciu",
@@ -2711,12 +2743,25 @@
         "invalid_dates": "Skontrolujte prosím dátumy.",
         "minStay": "Minimálny pobyt pre tieto dátumy je {n, plural, one {# noc} few {# noci} other {# nocí}}.",
         "terms_required": "Pre odoslanie žiadosti prosím potvrďte súhlas s obchodnými podmienkami.",
-        "terms_outdated": "Obchodné podmienky boli práve aktualizované. Obnovte prosím stránku a potvrďte novú verziu."
+        "terms_outdated": "Obchodné podmienky boli práve aktualizované. Obnovte prosím stránku a potvrďte novú verziu.",
+        "adults": "Zadajte počet dospelých (aspoň 1).",
+        "seats": "Toto vozidlo má {n, plural, one {# miesto} few {# miesta} other {# miest}} na sedenie. Skontrolujte počet cestujúcich.",
+        "too_many_guests": "Pre toto vozidlo je príliš veľa cestujúcich. Skontrolujte počet dospelých a detí.",
+        "equipment_unavailable": "Ľutujeme, niektoré z vašich výberov nie sú na vybrané dátumy k dispozícii."
       },
       "terms": {
         "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
         "required": "Pre odoslanie žiadosti prosím potvrďte súhlas s obchodnými podmienkami."
-      }
+      },
+      "guestsTitle": "Cestujúci",
+      "adults": "Dospelí",
+      "children": "Deti",
+      "seatsNote": "Toto vozidlo má {n, plural, one {# miesto} few {# miesta} other {# miest}} na sedenie.",
+      "perGuest": "na osobu",
+      "otherExtras": "Ďalšie doplnky",
+      "packageChoices": "Vyberte, čo si zoberiete s balíkom:",
+      "extendNote": "V cene na {included, plural, one {# noc} few {# noci} other {# nocí}}; vaša cesta má o {extra, plural, one {# noc} few {# noci} other {# nocí}} viac",
+      "unavailable": "Ľutujeme, na vybrané dátumy nie je k dispozícii"
     }
   },
   "staffPricing": {
@@ -2789,19 +2834,23 @@
       "calcLabel": "Účtovanie",
       "calc": {
         "perBooking": "Za rezerváciu",
-        "percent": "% z ceny prenájmu"
+        "percent": "% z ceny prenájmu",
+        "free": "Zadarmo"
       },
       "maxQty": "Maximálny počet",
       "active": "Aktívne",
       "includedExtras": "Zahrnuté doplnky (počet)",
-      "noCatalog": "Zatiaľ žiadne doplnky. Pridajte ich v Nastaveniach spoločnosti → Doplnky.",
+      "noCatalog": "Zatiaľ žiadne doplnky. Pridajte ich v katalógu doplnkov vyššie.",
       "perVehicle": "Pre jednotlivé vozidlá",
       "standardAmount": "Štandardná cena",
       "errors": {
         "nameRequired": "Zadajte názov v jazyku {lang}.",
         "amount": "Zadajte cenu 0 alebo viac.",
         "percent": "Percento nemôže byť vyššie ako 100.",
-        "maxQty": "Maximálny počet musí byť aspoň 1."
+        "maxQty": "Maximálny počet musí byť aspoň 1.",
+        "vat": "Sadzba DPH musí byť medzi 0 a 100.",
+        "minMax": "Minimum a maximum musia byť 0 alebo viac a minimum nesmie byť vyššie ako maximum.",
+        "partOptions": "Zahrnuté noci/dni musia byť celé číslo od 1 a cena potom 0 alebo viac."
       },
       "fees": {
         "title": "Poplatky",
@@ -2811,8 +2860,8 @@
       },
       "extras": {
         "title": "Doplnky",
-        "helper": "Vaše doplnky z Nastavení spoločnosti. Označte tie, ktoré si hostia môžu rezervovať online, a nastavte ich cenu.",
-        "catalogLink": "Upraviť zoznam doplnkov v nastaveniach firmy →"
+        "helper": "Vaše doplnky z katalógu vyššie. Zaškrtnite tie, ktoré si hostia môžu rezervovať online, a nastavte cenu.",
+        "catalogLink": "Upraviť katalóg ↑"
       },
       "packages": {
         "title": "Balíky",
@@ -2825,9 +2874,102 @@
         "placeholder": "napr. vip",
         "help": "Nepovinné. Šablóny zmlúv potom môžu použiť túto položku, napr. '{{box:extra.vip}}'. Malé písmená, číslice a _.",
         "invalid": "Kód pre zmluvu: začnite písmenom a použite len malé písmená, číslice a _ (max. 30)."
+      },
+      "more": {
+        "title": "Ďalšie možnosti: na osobu, DPH, min./max.",
+        "perPerson": "Na osobu (× dospelí + deti)",
+        "vatRate": "Sadzba DPH % (prázdne = predvolená)",
+        "minAmount": "Minimum za rezerváciu ({currency})",
+        "maxAmount": "Maximum za rezerváciu ({currency})"
+      },
+      "part": {
+        "included": "Zahrnuté noci/dni (prázdne = celý prenájom)",
+        "wholeRental": "celý prenájom",
+        "extension": "Cena potom ({currency}) · {unit}",
+        "perPerson": "Na osobu",
+        "optional": "Hosť ho môže vynechať"
       }
     },
-    "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže hostia tieto ceny zatiaľ nevidia. Môžete si ich nastaviť už teraz; pre aktiváciu kontaktujte CamperFlow."
+    "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže hostia tieto ceny zatiaľ nevidia. Môžete si ich nastaviť už teraz; pre aktiváciu kontaktujte CamperFlow.",
+    "catalog": {
+      "title": "Katalóg doplnkov",
+      "helper": "Všetko, čo k rezervácii požičiavate alebo ponúkate: vybavenie, služby a vylepšenia. Ceny nastavíte nižšie v časti Doplnky.",
+      "categories": "Kategórie",
+      "categoryName": "Názov novej kategórie",
+      "addCategory": "Pridať kategóriu",
+      "confirmDeleteCategory": "Vymazať túto kategóriu? Doplnky zostanú, bez kategórie.",
+      "empty": "Zatiaľ žiadne doplnky.",
+      "addExtra": "Pridať doplnok",
+      "newExtra": "Nový doplnok",
+      "inactive": "neaktívny",
+      "name": "Názov",
+      "nameRequired": "Zadajte názov v jazyku {lang}.",
+      "category": "Kategória",
+      "noCategory": "Bez kategórie",
+      "type": "Typ",
+      "types": {
+        "counted": "Počítané (napr. stoličky)",
+        "tracked": "Sledované zariadenie (napr. Starlink)",
+        "consumable": "Spotrebný (napr. plyn)",
+        "service": "Služba (napr. upratovanie)",
+        "upgrade": "Vylepšenie (napr. prednostné odovzdanie)"
+      },
+      "selectableBy": "Kto si ho môže vybrať",
+      "selectable": {
+        "both": "Hostia aj personál",
+        "guest": "Len hostia",
+        "staff": "Len personál"
+      },
+      "description": "Popis",
+      "components": "Súčasti (jedna na riadok)",
+      "componentsPlaceholder": "Anténa\nRouter\nKábel",
+      "componentsHelp": "Nepovinné. Pri odovzdaní a vrátení sa kontrolujú jednotlivo.",
+      "required": "Povinný",
+      "defaultSelected": "Predvolene vybraný",
+      "onChecklist": "Na kontrolných zoznamoch",
+      "active": "Aktívny",
+      "otherLanguages": "Ďalšie jazyky (nepovinné, prázdne = predvolený jazyk)",
+      "save": "Uložiť",
+      "saved": "Uložené",
+      "delete": "Vymazať",
+      "confirmDelete": "Vymazať tento doplnok? Nastavenia ceny zostanú, ale už sa nebude ponúkať.",
+      "pricesBelow": "Ceny, balíky a online rezervácie nastavíte v častiach nižšie."
+    },
+    "stock": {
+      "title": "Sklad a dostupnosť",
+      "helpTracked": "Každý kus sa rezervuje samostatne a nemôže byť v dvoch rezerváciách naraz. Žiadne kusy = neobmedzene.",
+      "helpCounted": "Koľko ich máte. Prázdne = neobmedzene.",
+      "noUnits": "Zatiaľ žiadne kusy: neobmedzene.",
+      "addCount": "Počet",
+      "addUnits": "Pridať kusy",
+      "unitsAdded": "{count, plural, one {Pridaný # kus.} few {Pridané # kusy.} other {Pridaných # kusov.}}",
+      "block": "Zablokovať",
+      "blockReason": "Dôvod (poškodené, chýba, údržba…)",
+      "blockSave": "Zablokovať kus",
+      "blocked": "Kus zablokovaný.",
+      "unblock": "Odblokovať",
+      "unblocked": "Kus je opäť k dispozícii.",
+      "blockedWith": "Zablokované: {reason}",
+      "deleteUnit": "Vymazať",
+      "unitDeleted": "Kus vymazaný.",
+      "stock": "Sklad",
+      "unlimited": "Neobmedzene",
+      "turnaround": "Príprava po vrátení (hodiny)",
+      "reserved": "Vyhradené pre balíky",
+      "standaloneWindow": "Samostatne rezervovateľné (dni pred prevzatím)",
+      "packageWindow": "V balíkoch rezervovateľné (dni pred prevzatím)",
+      "noLimit": "Bez limitu",
+      "save": "Uložiť nastavenia skladu",
+      "saved": "Uložené.",
+      "errors": {
+        "save": "Uloženie zlyhalo. Skúste to znova.",
+        "values": "Zadajte celé čísla 0 alebo viac (príprava najviac 720 hodín).",
+        "count": "Pridajte 1 až 50 kusov.",
+        "blockReason": "Zadajte dôvod s aspoň 3 znakmi.",
+        "inUse": "Tento kus má rezervácie. Namiesto toho ho zablokujte."
+      },
+      "serial": "Výrobné číslo"
+    }
   },
   "bookingRequestEmail": {
     "subject": "Vaša žiadosť o rezerváciu – {company}",
@@ -2912,7 +3054,11 @@
       "label": "Podmienky",
       "accepted": "Verzia {version} ({language}) prijatá {at}",
       "emailed": "PDF odoslané hosťovi"
-    }
+    },
+    "guests": "Cestujúci",
+    "guestsValue": "Dospelí: {adults}, deti: {children}",
+    "packageSkipped": "Vynechané z balíka",
+    "extensions": "Predĺžené položky"
   },
   "staffNotifications": {
     "back": "Späť",
@@ -3241,6 +3387,31 @@
       "inVan": "Už je v aute",
       "bring": "Prineste si",
       "empty": "Zoznam na balenie zatiaľ nie je."
+    },
+    "slots": {
+      "back": "Späť",
+      "title": "Čas prevzatia a vrátenia",
+      "intro": "Vyberte si čas, ktorý vám vyhovuje. Zmeniť ho môžete najneskôr {hours} hodín vopred.",
+      "pickupTitle": "Prevzatie",
+      "returnTitle": "Vrátenie",
+      "chosen": "vybrali ste vy",
+      "locked": "Tento čas sa už nedá zmeniť online.",
+      "noSlots": "V tento deň nie sú časy na výber.",
+      "otherTime": "Nevyhovuje vám žiadny čas? Zavolajte nám.",
+      "call": "Zavolať {phone}",
+      "yours": "váš čas",
+      "full": "obsadené",
+      "tooLate": "neskoro",
+      "free": "{count, plural, one {# miesto} few {# miesta} other {# miest}} voľné",
+      "saved": "Hotovo – váš čas je teraz {time}.",
+      "errors": {
+        "locked": "Tento čas sa už nedá zmeniť online. Zavolajte nám.",
+        "full": "Tento čas práve obsadil niekto iný. Vyberte iný.",
+        "no_slot": "Tento čas sa neponúka. Vyberte iný.",
+        "conflict": "Vozidlo v tom čase nie je voľné. Zavolajte nám.",
+        "invalid_input": "Tento čas sa nedá vybrať.",
+        "generic": "Niečo sa pokazilo. Skúste to znova."
+      }
     }
   },
   "contractSigning": {
@@ -3255,14 +3426,17 @@
     "steps": {
       "check": "Skontrolujte údaje zmluvy",
       "id": "Skontrolujte doklad nájomcu",
-      "staff": "Podpis pracovníka"
+      "staff": "Podpis pracovníka",
+      "print": "Vytlačte zmluvu",
+      "upload": "Nahrajte podpísané strany"
     },
     "check": {
       "help": "Pred podaním tabletu nájomcovi skontrolujte ceny a odpovedzte na otázky. Zmeny platia len pre túto zmluvu.",
       "questions": "Otázky",
       "prices": "Ceny",
       "showAll": "Zobraziť všetky polia",
-      "hideAll": "Skryť ostatné polia"
+      "hideAll": "Skryť ostatné polia",
+      "paperHelp": "Skontrolujte ceny a odpovedzte na otázky. Vytlačia sa presne tak, ako sú zobrazené, a uložia sa k tejto zmluve."
     },
     "id": {
       "help": "Porovnajte nájomcu s jeho dokladom. Zaznamená sa len typ dokladu a posledné 4 znaky čísla.",
@@ -3285,7 +3459,8 @@
     "done": {
       "title": "Zmluva je podpísaná",
       "emailed": "Podpísaná zmluva bola odoslaná na {email}.",
-      "notEmailed": "Podpísané. E-mail sa neodoslal – otvorte podpísané PDF na karte zmluvy a odovzdajte ho nájomcovi."
+      "notEmailed": "Podpísané. E-mail sa neodoslal – otvorte podpísané PDF na karte zmluvy a odovzdajte ho nájomcovi.",
+      "paperNotEmailed": "Podpísané na papieri. E-mail nebol odoslaný – nájomca si ponechá svoju podpísanú kópiu."
     },
     "errors": {
       "generic": "Niečo sa pokazilo. Skúste to znova.",
@@ -3298,7 +3473,13 @@
       "id": "Vyberte doklad a zadajte posledné 4 znaky jeho čísla.",
       "consent": "Nájomca musí najprv zaškrtnúť súhlas.",
       "name": "Zadajte meno.",
-      "signature": "Chýba podpis."
+      "signature": "Chýba podpis.",
+      "paper_changed": "Zmluva sa po vytlačení zmenila. Vytlačte ju znova a dajte podpísať novú kópiu.",
+      "not_printed": "Najprv zmluvu vytlačte.",
+      "file_missing": "Niektorá nahraná strana chýba. Nahrajte strany znova.",
+      "files": "Pridajte fotku každej podpísanej strany.",
+      "file_type": "Súbor {name} nie je možné použiť. Nahrajte fotky (JPEG, PNG) alebo PDF do 10 MB.",
+      "upload_failed": "Strany sa nepodarilo nahrať. Skontrolujte pripojenie a skúste znova."
     },
     "card": {
       "title": "Nájomná zmluva",
@@ -3308,10 +3489,34 @@
       "sign": "Podpísať na tablete",
       "continue": "Pokračovať v podpise",
       "openPdf": "Otvoriť podpísané PDF",
-      "paper": "Táto zmluva sa podpisuje na papieri (Nastavenia → Podmienky). Vytlačte ju a podpíšte s nájomcom.",
+      "paper": "Táto zmluva sa podpisuje na papieri (Nastavenia → Podmienky). Vytlačte ju, podpíšte s nájomcom a nahrajte fotky podpísaných strán.",
       "noTemplate": "Pre tento typ nájomcu zatiaľ nie je šablóna zmluvy. Manažér ju môže pridať v Nastavenia → Podmienky.",
       "language": "Jazyk zmluvy",
-      "languageAuto": "Automaticky"
+      "languageAuto": "Automaticky",
+      "signedPaper": "Podpísané na papieri {at}",
+      "signedPage": "Podpísaná strana {n}",
+      "sendAgain": "Poslať nájomcovi e-mailom",
+      "emailed": "Odoslané na {email}.",
+      "noEmail": "Rezervácia nemá e-mail nájomcu.",
+      "emailFailed": "E-mail sa nepodarilo odoslať.",
+      "void": "Zrušiť zmluvu",
+      "voidHelp": "Zrušená zmluva zostane v záznamoch a môžete podpísať novú. Uveďte dôvod.",
+      "voidReason": "Dôvod (napr. nesprávne dátumy)",
+      "voidConfirm": "Zrušiť",
+      "print": "Vytlačiť zmluvu",
+      "printFallback": "Vytlačiť na podpis na papieri",
+      "upload": "Nahrať podpísané strany"
+    },
+    "paper": {
+      "printHelp": "Otvorte PDF a vytlačte ho. Je to tá istá zmluva ako na tablete, s prázdnymi riadkami na podpis. Nájomca aj vy podpíšete každú kópiu ručne.",
+      "openPrint": "Otvoriť PDF na tlač",
+      "print": "Vytlačiť zmluvu",
+      "uploadHelp": "Odfoťte alebo naskenujte každú podpísanú stranu a nahrajte ich. Uložia sa súkromne k tejto zmluve.",
+      "renterName": "Meno nájomcu (ako je podpísané)",
+      "pages": "Podpísané strany",
+      "pagesHelp": "Fotky alebo PDF, najviac {max} súborov.",
+      "chosen": "{count, plural, one {Vybraný # súbor} few {Vybrané # súbory} other {Vybraných # súborov}}",
+      "finish": "Uložiť ako podpísané"
     }
   },
   "driverEligibility": {
@@ -3364,6 +3569,89 @@
       "range": "Vek 16–120 a roky s preukazom 0–80, celé čísla.",
       "minMax": "Minimálny vek nesmie byť vyšší ako maximálny.",
       "save": "Uloženie zlyhalo. Skúste to znova."
+    }
+  },
+  "bookingExtras": {
+    "title": "Doplnky a balík",
+    "loading": "Načítava sa…",
+    "helper": "Čo si hosť rezervoval, s cenami uloženými pri rezervácii. Neskoršie zmeny cenníka tieto položky nemenia.",
+    "total": "Doplnky spolu: {amount}",
+    "empty": "Na tejto rezervácii zatiaľ nie sú uložené doplnky, balík ani poplatky.",
+    "unnamed": "(bez názvu)",
+    "cancel": "Zrušiť",
+    "includedInPackage": "({count} v balíku)",
+    "extraUnits": "(+{count} nad rámec balíka)",
+    "edit": "Zmeniť cestujúcich, balík alebo doplnky",
+    "adults": "Dospelí",
+    "children": "Deti",
+    "seats": "Miest vo vozidle: {count}",
+    "noOptions": "V cenníku nie sú doplnky ani balíky. Pridajte ich v sekcii Cenník.",
+    "package": "Balík",
+    "noPackage": "Bez balíka",
+    "skipLegend": "Vynechať z balíka",
+    "extras": "Doplnky (počet)",
+    "save": "Prepočítať a uložiť",
+    "saved": "Uložené. Nové ceny dostali len zmenené položky.",
+    "kind": {
+      "package": "Balík",
+      "extension": "Predĺženie balíka",
+      "extra": "Doplnok",
+      "fee": "Poplatok"
+    },
+    "override": {
+      "open": "Zmeniť cenu",
+      "remove": "Zrušiť zmenu ceny",
+      "amount": "Nová cena",
+      "reason": "Dôvod (povinný)",
+      "save": "Uložiť cenu",
+      "saved": "Cena zmenená.",
+      "removed": "Zmena ceny zrušená.",
+      "reasonShown": "Cena zmenená: {reason}"
+    },
+    "history": {
+      "title": "História ({count})",
+      "add": "Pridané: {name}",
+      "change": "Zmenené: {name}",
+      "remove": "Odstránené: {name}",
+      "override": "Cena zmenená: {name}",
+      "override_removed": "Zmena ceny zrušená: {name}"
+    },
+    "errors": {
+      "generic": "Niečo sa pokazilo. Skúste to znova.",
+      "not_found": "Rezervácia sa nenašla.",
+      "no_vehicle": "Najprv nastavte na rezervácii vozidlo a dátumy.",
+      "invalid_dates": "Pre dátumy rezervácie sa nedá vypočítať cena.",
+      "no_prices": "Cenník sa nenašiel.",
+      "too_many_guests": "Viac cestujúcich, ako je miest vo vozidle.",
+      "invalid_input": "Skontrolujte hodnoty.",
+      "save_failed": "Uloženie zlyhalo. Skúste to znova.",
+      "not_allowed": "Nemáte oprávnenie meniť ceny.",
+      "reason_required": "Zadajte dôvod (aspoň 5 znakov).",
+      "equipment_unavailable": "Časť vybavenia nie je na tieto dátumy voľná.",
+      "invalid_unit": "Tento kus sa nedá použiť.",
+      "unit_taken": "Tento kus je na tieto dátumy už rezervovaný."
+    },
+    "equipment": {
+      "title": "Vybavenie",
+      "source": {
+        "package": "Balík",
+        "standalone": "Samostatne"
+      },
+      "swapped": "Kus zmenený.",
+      "overridden": "Uložené s výnimkou: {reason}",
+      "overrideReason": "Dôvod výnimky",
+      "saveAnyway": "Uložiť aj tak",
+      "reason": {
+        "no_stock": "na tieto dátumy nič voľné",
+        "reserved_for_packages": "vyhradené pre balíky",
+        "window": "mimo obdobia rezervácie"
+      },
+      "handedOver": "Odovzdané",
+      "returned": {
+        "ok": "Vrátené OK",
+        "damaged": "Vrátené poškodené",
+        "missing": "Pri vrátení chýba"
+      }
     }
   },
   "widgetEmbed": {
@@ -3423,5 +3711,33 @@
     },
     "iframeTitle": "Bez skriptu (len iframe)",
     "iframeHelp": "Pre weby, ktoré nepovoľujú skripty. Výška potom zostane pevná."
+  },
+  "bookingSlots": {
+    "title": "Časy prevzatia a vrátenia pre hostí",
+    "helper": "Hostia si na stránke cesty vyberú čas prevzatia a vrátenia z týchto termínov; čas rezervácie sa podľa toho zmení. Bez termínov to hostia nevidia.",
+    "pickup": "Prevzatie",
+    "return": "Vrátenie",
+    "none": "Žiadne termíny.",
+    "places": "{count, plural, one {# miesto} few {# miesta} other {# miest}}",
+    "pause": "pozastaviť",
+    "resume": "obnoviť",
+    "remove": "Odstrániť",
+    "addTitle": "Pridať termíny",
+    "kind": "Typ",
+    "time": "Čas začiatku",
+    "capacity": "Rezervácií na termín",
+    "add": "Pridať",
+    "deadline": "Hostia môžu meniť do (hodín vopred)",
+    "save": "Uložiť",
+    "added": "Pridané termíny: {count}.",
+    "removed": "Termín odstránený.",
+    "saved": "Uložené.",
+    "chosenPickup": "Prevzatie {time} – vybral hosť ({when}).",
+    "chosenReturn": "Vrátenie {time} – vybral hosť ({when}).",
+    "errors": {
+      "values": "Skontrolujte čas, počet rezervácií (1–50), dni a hodiny (0–336).",
+      "duplicate": "Tieto termíny už existujú.",
+      "save": "Uloženie sa nepodarilo."
+    }
   }
 }

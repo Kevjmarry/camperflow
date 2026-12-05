@@ -8,6 +8,8 @@ import SignaturePad from './SignaturePad'
 import { guestText } from '@/lib/contracts/tabletText'
 import { tokenize, type AskQuestion } from '@/lib/contracts/template'
 import type { ContractValues } from '@/lib/contracts/fields'
+import { prepareScan } from '@/lib/contracts/scanImage'
+import { createClient } from '@/lib/supabase/client'
 
 // Digital contracts, tablet signing (PR C2): the full-screen signing flow at handover.
 //   1. staff check the values (prices, questions, any field)   2. ID check (type + last 4 characters)
@@ -15,9 +17,14 @@ import type { ContractValues } from '@/lib/contracts/fields'
 //   5. staff name and signature → /sign
 // Step 3 fetches the PDF to be signed and its SHA-256 from /document; /sign re-creates it from the
 // same values and refuses if it differs, so the renter signs exactly what was shown.
+// Paper signing (PR C3, migration 118, `paper`): 1. check the values  2. print the same PDF (empty
+// signature lines; /print saves the values and logs the PDF's hash)  3. after both sign by hand,
+// photograph the signed pages: they go straight to private storage, then /paper records the
+// signing. `startAt="upload"` resumes at step 3 for a contract printed earlier.
 
 interface Loaded {
   contractId: string
+  companyId: string
   locale: string
   title: string
   version: number
@@ -30,18 +37,23 @@ interface Loaded {
 }
 
 const STEPS = ['check', 'id', 'read', 'guest', 'staff'] as const
-type Step = (typeof STEPS)[number] | 'done'
+const PAPER_STEPS = ['check', 'print', 'upload'] as const
+type Step = (typeof STEPS)[number] | (typeof PAPER_STEPS)[number] | 'done'
+const MAX_PAGES = 10
 const ID_TYPES = ['id_card', 'passport', 'driving_licence', 'other'] as const
 
 const lbl: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }
 const muted: React.CSSProperties = { color: 'rgb(var(--muted))', fontSize: 14, margin: 0 }
 
-export default function ContractSigningFlow({ bookingId, locale, onClose }: {
+export default function ContractSigningFlow({ bookingId, locale, onClose, paper = false, startAt }: {
   bookingId: string
   locale?: string | null
   onClose: (changed: boolean) => void
+  paper?: boolean
+  startAt?: 'upload'
 }) {
   const t = useTranslations('contractSigning')
+  const steps: readonly Step[] = paper ? PAPER_STEPS : STEPS
   const [data, setData] = useState<Loaded | null>(null)
   const [values, setValues] = useState<ContractValues>({})
   const [step, setStep] = useState<Step>('check')
@@ -57,9 +69,12 @@ export default function ContractSigningFlow({ bookingId, locale, onClose }: {
   const [staffName, setStaffName] = useState('')
   const [staffSig, setStaffSig] = useState<string | null>(null)
   const [emailed, setEmailed] = useState<{ ok: boolean; to: string } | null>(null)
+  const [printed, setPrinted] = useState<{ sha: string; url: string } | null>(null)
+  const [files, setFiles] = useState<File[]>([])
 
   const errorText = (code: string | undefined) => {
-    const known = ['document_changed', 'paper_mode', 'not_draft', 'no_template', 'disabled', 'cancelled'] as const
+    if (paper && code === 'document_changed') return t('errors.paper_changed')
+    const known = ['document_changed', 'paper_mode', 'not_draft', 'no_template', 'disabled', 'cancelled', 'not_printed', 'file_missing'] as const
     return known.includes(code as (typeof known)[number]) ? t(`errors.${code as (typeof known)[number]}`) : t('errors.generic')
   }
 
@@ -84,6 +99,7 @@ export default function ContractSigningFlow({ bookingId, locale, onClose }: {
         setValues(v)
         setGuestName(d.renterName)
         setStaffName(d.staffName)
+        if (startAt === 'upload') setStep('upload')
       })
       .catch(() => live && setError(t('errors.generic')))
     return () => { live = false }
@@ -95,17 +111,74 @@ export default function ContractSigningFlow({ bookingId, locale, onClose }: {
     if (!data) return { prices: [] as string[], other: [] as string[] }
     const keys: string[] = []
     for (const tok of tokenize(data.body)) {
-      if ((tok.kind === 'field' || tok.kind === 'box') && !keys.includes(tok.key) && !tok.key.startsWith('ask.') && tok.key !== 'extras.table') keys.push(tok.key)
+      if ((tok.kind === 'field' || tok.kind === 'box') && !keys.includes(tok.key) && !tok.key.startsWith('ask.') && tok.key !== 'extras.table' && tok.key !== 'equipment.table') keys.push(tok.key)
     }
     const isPrice = (k: string) => k.startsWith('price.') || /^extra\.[^.]+\.price$/.test(k)
     return { prices: keys.filter(isPrice), other: keys.filter((k) => !isPrice(k)) }
   }, [data])
 
   useEffect(() => () => { if (presign) URL.revokeObjectURL(presign.url) }, [presign])
+  useEffect(() => () => { if (printed) URL.revokeObjectURL(printed.url) }, [printed])
 
   const g = guestText(data?.locale ?? 'en')
   const consentText = data ? g.consent({ title: data.title, version: data.version, booking: String(values['booking.number'] ?? '') }) : ''
-  const setValue = (k: string, v: string | boolean) => { setValues((x) => ({ ...x, [k]: v })); setPresign(null) }
+  const setValue = (k: string, v: string | boolean) => { setValues((x) => ({ ...x, [k]: v })); setPresign(null); setPrinted(null) }
+
+  /** Paper: saves the values and gets the PDF to print (same as the tablet's, empty signature lines). */
+  async function printDocument(): Promise<boolean> {
+    if (!data) return false
+    setBusy(true)
+    setError('')
+    try {
+      const res = await fetch(`/api/staff/contracts/${data.contractId}/print`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ values }),
+      })
+      if (!res.ok) { setError(errorText((await res.json().catch(() => ({}))).error)); return false }
+      const sha = res.headers.get('X-Document-Sha256') ?? ''
+      setPrinted({ sha, url: URL.createObjectURL(await res.blob()) })
+      return true
+    } catch {
+      setError(t('errors.generic'))
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** Paper: uploads the photographed signed pages to private storage, then records the signing. */
+  async function signPaper() {
+    if (!data) return
+    if (!guestName.trim() || !staffName.trim()) { setError(t('errors.name')); return }
+    if (files.length === 0) { setError(t('errors.files')); return }
+    setBusy(true)
+    try {
+      const bucket = createClient().storage.from('booking-documents')
+      const prefix = `${data.companyId}/${bookingId}/contracts/${data.contractId}/`
+      const stamp = Date.now()
+      const scanPaths: string[] = []
+      for (const [i, f] of files.entries()) {
+        const scan = await prepareScan(f)
+        if (!scan) { setError(t('errors.file_type', { name: f.name })); return }
+        const path = `${prefix}paper-page-${stamp}-${i + 1}.${scan.ext}`
+        const up = await bucket.upload(path, scan.blob, { contentType: scan.type, upsert: false })
+        if (up.error) { setError(t('errors.upload_failed')); return }
+        scanPaths.push(path)
+      }
+      const res = await fetch(`/api/staff/contracts/${data.contractId}/paper`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guestName: guestName.trim(), staffName: staffName.trim(), scanPaths }),
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok) { setError(errorText(body.error)); return }
+      setEmailed({ ok: body.emailed === true, to: String(body.to ?? '') })
+      setStep('done')
+    } catch {
+      setError(t('errors.generic'))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   async function loadDocument(): Promise<boolean> {
     if (!data) return false
@@ -130,6 +203,12 @@ export default function ContractSigningFlow({ bookingId, locale, onClose }: {
 
   async function next() {
     setError('')
+    if (paper) {
+      if (step === 'check') { if (printed || (await printDocument())) setStep('print') }
+      else if (step === 'print') setStep('upload')
+      else if (step === 'upload') await signPaper()
+      return
+    }
     if (step === 'check') setStep('id')
     else if (step === 'id') {
       if (!idType || !/^[A-Za-z0-9]{1,4}$/.test(idLast4)) { setError(t('errors.id')); return }
@@ -145,8 +224,8 @@ export default function ContractSigningFlow({ bookingId, locale, onClose }: {
 
   function back() {
     setError('')
-    const i = STEPS.indexOf(step as (typeof STEPS)[number])
-    if (i > 0) setStep(STEPS[i - 1])
+    const i = steps.indexOf(step)
+    if (i > 0) setStep(steps[i - 1])
   }
 
   async function sign() {
@@ -178,7 +257,7 @@ export default function ContractSigningFlow({ bookingId, locale, onClose }: {
     }
   }
 
-  const stepNo = STEPS.indexOf(step as (typeof STEPS)[number]) + 1
+  const stepNo = steps.indexOf(step) + 1
   const field = (k: string) => {
     const v = values[k]
     if (typeof v === 'boolean') {
@@ -207,13 +286,13 @@ export default function ContractSigningFlow({ bookingId, locale, onClose }: {
           <strong style={{ fontSize: 18 }}>
             {step === 'done' ? t('done.title') : step === 'read' || step === 'guest' ? (step === 'read' ? g.readTitle : g.signTitle) : t(`steps.${step}`)}
           </strong>
-          {step !== 'done' && <span style={muted}>{t('stepOf', { n: stepNo, total: STEPS.length })}</span>}
+          {step !== 'done' && <span style={muted}>{t('stepOf', { n: stepNo, total: steps.length })}</span>}
         </div>
 
         {!data && !error && <p style={muted}>{t('loading')}</p>}
 
         {data && step === 'check' && (<>
-          <p style={muted}>{t('check.help')}</p>
+          <p style={muted}>{paper ? t('check.paperHelp') : t('check.help')}</p>
           {data.questions.length > 0 && (
             <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }} data-testid="contract-questions">
               <strong>{t('check.questions')}</strong>
@@ -286,9 +365,43 @@ export default function ContractSigningFlow({ bookingId, locale, onClose }: {
           <SignaturePad label={t('staff.signHere')} clearLabel={t('staff.clear')} onChange={setStaffSig} testId="contract-staff-signature" disabled={busy} />
         </>)}
 
+        {data && step === 'print' && (<>
+          <p style={muted}>{t('paper.printHelp')}</p>
+          <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+            {printed ? (
+              <a className="btn btn-primary" href={printed.url} target="_blank" rel="noopener" data-testid="contract-print-open">{t('paper.openPrint')}</a>
+            ) : (
+              <button type="button" className="btn btn-primary" data-testid="contract-print-again" disabled={busy} onClick={() => void printDocument()}>{t('paper.print')}</button>
+            )}
+          </div>
+          <div className="surface" style={{ padding: 'var(--space-4)' }}>
+            <ContractText body={data.body} values={values} />
+          </div>
+        </>)}
+
+        {data && step === 'upload' && (<>
+          <p style={muted}>{t('paper.uploadHelp')}</p>
+          <label style={lbl}>
+            {t('paper.renterName')}
+            <input className="input" data-testid="contract-guest-name" value={guestName} maxLength={200} onChange={(e) => setGuestName(e.target.value)} />
+          </label>
+          <label style={lbl}>
+            {t('staff.name')}
+            <input className="input" data-testid="contract-staff-name" value={staffName} maxLength={200} onChange={(e) => setStaffName(e.target.value)} />
+          </label>
+          <label style={lbl}>
+            {t('paper.pages')}
+            <input type="file" className="input" data-testid="contract-paper-files" multiple accept="image/*,application/pdf" disabled={busy}
+              onChange={(e) => { setFiles(Array.from(e.target.files ?? []).slice(0, MAX_PAGES)); setError('') }} />
+            <span style={{ ...muted, fontSize: 13 }} data-testid="contract-paper-count">
+              {files.length ? t('paper.chosen', { count: files.length }) : t('paper.pagesHelp', { max: MAX_PAGES })}
+            </span>
+          </label>
+        </>)}
+
         {step === 'done' && (
           <p data-testid="contract-signed" data-emailed={emailed?.ok ? 'true' : 'false'} style={{ margin: 0, fontSize: 15 }}>
-            {emailed?.ok ? t('done.emailed', { email: emailed.to }) : t('done.notEmailed')}
+            {emailed?.ok ? t('done.emailed', { email: emailed.to }) : paper ? t('done.paperNotEmailed') : t('done.notEmailed')}
           </p>
         )}
 
@@ -304,7 +417,7 @@ export default function ContractSigningFlow({ bookingId, locale, onClose }: {
             </div>
             {data && (
               <button type="button" className="btn btn-primary" data-testid="contract-signing-next" disabled={busy} onClick={next}>
-                {step === 'staff' ? (busy ? t('signing') : t('finish')) : busy ? t('loading') : t('next')}
+                {step === 'staff' || step === 'upload' ? (busy ? t('signing') : step === 'upload' ? t('paper.finish') : t('finish')) : busy ? t('loading') : t('next')}
               </button>
             )}
           </>)}

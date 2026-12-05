@@ -28,6 +28,8 @@ const STATUS: Record<string, number> = {
   rate_limited: 429,
   terms_required: 400,
   terms_outdated: 409,
+  too_many_guests: 400,
+  equipment_unavailable: 409,
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
@@ -66,6 +68,18 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // Guests and package choices (migration 112); the database function checks them against the vehicle.
+  const int = (v: unknown) => (v === undefined || v === null || v === '' ? null : Number(v))
+  const adults = int(body.adults)
+  const children = int(body.children)
+  const packageSkip = Array.isArray(body.packageSkip)
+    ? (body.packageSkip as unknown[]).filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 100).slice(0, 30)
+    : []
+  if ((adults !== null && (!Number.isInteger(adults) || adults < 1 || adults > 99))
+      || (children !== null && (!Number.isInteger(children) || children < 0 || children > 99))) {
+    return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
+  }
+
   if (!UUID_RE.test(companyId) || !UUID_RE.test(vehicleId) || (packageId && !UUID_RE.test(packageId))
       || (termsDocumentId && !UUID_RE.test(termsDocumentId))) {
     return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
@@ -84,7 +98,9 @@ export async function POST(request: NextRequest) {
   // Estimate with the shared calculator, when the company shows prices.
   const { data: pricingRaw } = await supabase.rpc('get_widget_pricing', { p_company_id: companyId })
   const pricing = (pricingRaw ?? null) as PricingData | null
-  const q = pricing ? quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId }) : null
+  const q = pricing
+    ? quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId, adults, children, packageSkip: packageId ? packageSkip : [] })
+    : null
   const estimatedTotal = q?.ok ? q.total : null
 
   const source = (request.headers.get('origin') || request.headers.get('referer') || 'direct').slice(0, 500)
@@ -108,6 +124,9 @@ export async function POST(request: NextRequest) {
     p_terms_document_id: termsDocumentId,
     p_ip: ip,
     p_user_agent: userAgent,
+    p_adults: adults,
+    p_children: adults === null ? null : children ?? 0,
+    p_package_skip: packageId ? packageSkip : [],
   })
   if (error) {
     console.error('[widget/request] submit failed', error)
