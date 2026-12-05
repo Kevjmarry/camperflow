@@ -10,6 +10,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import BackLink from "@/components/staff/BackLink";
 import DriverRequirementsSection from "@/components/staff/DriverRequirementsSection";
 import BookingSlotsSection from "@/components/staff/BookingSlotsSection";
+import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -605,6 +606,9 @@ export default function CompanySettingsPage() {
 
             {/* Pickup and return slots for guests (migration 122): saves on its own */}
             {company?.id && <BookingSlotsSection companyId={company.id} isAdmin={isAdmin} />}
+
+            {/* ID photo retention (migration 129): saves on its own */}
+            {company?.id && <IdPhotoRetentionSection companyId={company.id} isAdmin={isAdmin} />}
 
             {/* Reminders */}
             <div>

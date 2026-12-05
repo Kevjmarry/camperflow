@@ -1349,6 +1349,11 @@ export default function BookingDetailPage() {
           {/* Trip photos the guest shared with marketing consent (migration 124) */}
           <GuestTripPhotos bookingId={booking.id} companyId={booking.company_id} />
           <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
+          {(booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at && (
+            <p data-testid="id-photos-deleted" className="helper-text" style={{ margin: 0 }}>
+              {t("idPhotosDeleted", { date: new Date((booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at!).toLocaleDateString(locale) })}
+            </p>
+          )}
           {/* ── Booked package, extras and fees (migration 114) ─────────── */}
           <BookingExtrasCard bookingId={booking.id} />
           <ContractCard bookingId={booking.id} />
