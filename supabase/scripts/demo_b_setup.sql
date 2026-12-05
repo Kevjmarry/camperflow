@@ -104,3 +104,18 @@ COMMIT;
 -- INSERT INTO public.staff_profiles (auth_user_id, company_id, first_name, last_name, name, email, role, can_manage, can_clean, can_mechanical, active)
 -- SELECT u.id, 'e2eb0000-0000-4000-8000-00000000000b', 'E2E', 'Staff B', 'E2E Staff B', u.email, 'admin', true, true, true, true
 --   FROM auth.users u WHERE u.email = 'E2E_B_EMAIL';
+--
+-- Then stamp the login with its company (storage policies read app_metadata.company_id;
+-- signup and invite set it, a user made in the dashboard has none):
+--
+-- UPDATE auth.users
+--    SET raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || jsonb_build_object('company_id', 'e2eb0000-0000-4000-8000-00000000000b')
+--  WHERE email = 'E2E_B_EMAIL';
+--
+-- Check that Alpine B has the same add-ons as Alpine (online_booking, digital_contracts, ...):
+--
+-- INSERT INTO public.company_addons (company_id, addon_key, enabled, included_in_plan, activated_at)
+-- SELECT 'e2eb0000-0000-4000-8000-00000000000b', addon_key, enabled, included_in_plan, activated_at
+--   FROM public.company_addons WHERE company_id = 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2'
+-- ON CONFLICT (company_id, addon_key) DO UPDATE
+--    SET enabled = EXCLUDED.enabled, included_in_plan = EXCLUDED.included_in_plan;
