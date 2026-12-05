@@ -3400,14 +3400,17 @@
     "steps": {
       "check": "Zkontrolujte údaje smlouvy",
       "id": "Zkontrolujte doklad nájemce",
-      "staff": "Podpis pracovníka"
+      "staff": "Podpis pracovníka",
+      "print": "Vytiskněte smlouvu",
+      "upload": "Nahrajte podepsané strany"
     },
     "check": {
       "help": "Před předáním tabletu nájemci zkontrolujte ceny a odpovězte na otázky. Změny platí jen pro tuto smlouvu.",
       "questions": "Otázky",
       "prices": "Ceny",
       "showAll": "Zobrazit všechna pole",
-      "hideAll": "Skrýt ostatní pole"
+      "hideAll": "Skrýt ostatní pole",
+      "paperHelp": "Zkontrolujte ceny a odpovězte na otázky. Vytisknou se přesně tak, jak jsou zobrazeny, a uloží se k této smlouvě."
     },
     "id": {
       "help": "Porovnejte nájemce s jeho dokladem. Zaznamená se jen typ dokladu a poslední 4 znaky čísla.",
@@ -3430,7 +3433,8 @@
     "done": {
       "title": "Smlouva je podepsaná",
       "emailed": "Podepsaná smlouva byla odeslána na {email}.",
-      "notEmailed": "Podepsáno. E-mail nebyl odeslán – otevřete podepsané PDF na kartě smlouvy a předejte ho nájemci."
+      "notEmailed": "Podepsáno. E-mail nebyl odeslán – otevřete podepsané PDF na kartě smlouvy a předejte ho nájemci.",
+      "paperNotEmailed": "Podepsáno na papíře. E-mail nebyl odeslán – nájemce si ponechá svou podepsanou kopii."
     },
     "errors": {
       "generic": "Něco se pokazilo. Zkuste to znovu.",
@@ -3443,7 +3447,13 @@
       "id": "Vyberte doklad a zadejte poslední 4 znaky jeho čísla.",
       "consent": "Nájemce musí nejdřív zaškrtnout souhlas.",
       "name": "Zadejte jméno.",
-      "signature": "Chybí podpis."
+      "signature": "Chybí podpis.",
+      "paper_changed": "Smlouva se po vytištění změnila. Vytiskněte ji znovu a nechte podepsat novou kopii.",
+      "not_printed": "Nejdřív smlouvu vytiskněte.",
+      "file_missing": "Některá nahraná strana chybí. Nahrajte strany znovu.",
+      "files": "Přidejte fotku každé podepsané strany.",
+      "file_type": "Soubor {name} nelze použít. Nahrajte fotky (JPEG, PNG) nebo PDF do 10 MB.",
+      "upload_failed": "Strany se nepodařilo nahrát. Zkontrolujte připojení a zkuste to znovu."
     },
     "card": {
       "title": "Nájemní smlouva",
@@ -3453,10 +3463,34 @@
       "sign": "Podepsat na tabletu",
       "continue": "Pokračovat v podpisu",
       "openPdf": "Otevřít podepsané PDF",
-      "paper": "Tato smlouva se podepisuje na papíře (Nastavení → Podmínky). Vytiskněte ji a podepište s nájemcem.",
+      "paper": "Tato smlouva se podepisuje na papíře (Nastavení → Podmínky). Vytiskněte ji, podepište s nájemcem a nahrajte fotky podepsaných stran.",
       "noTemplate": "Pro tento typ nájemce zatím není šablona smlouvy. Manažer ji může přidat v Nastavení → Podmínky.",
       "language": "Jazyk smlouvy",
-      "languageAuto": "Automaticky"
+      "languageAuto": "Automaticky",
+      "signedPaper": "Podepsáno na papíře {at}",
+      "signedPage": "Podepsaná strana {n}",
+      "sendAgain": "Poslat nájemci e-mailem",
+      "emailed": "Odesláno na {email}.",
+      "noEmail": "Rezervace nemá e-mail nájemce.",
+      "emailFailed": "E-mail se nepodařilo odeslat.",
+      "void": "Zrušit smlouvu",
+      "voidHelp": "Zrušená smlouva zůstane v záznamech a můžete podepsat novou. Uveďte důvod.",
+      "voidReason": "Důvod (např. špatná data)",
+      "voidConfirm": "Zrušit",
+      "print": "Vytisknout smlouvu",
+      "printFallback": "Vytisknout k podpisu na papíře",
+      "upload": "Nahrát podepsané strany"
+    },
+    "paper": {
+      "printHelp": "Otevřete PDF a vytiskněte ho. Je to stejná smlouva jako na tabletu, s prázdnými řádky pro podpis. Nájemce i vy podepíšete každou kopii ručně.",
+      "openPrint": "Otevřít PDF k tisku",
+      "print": "Vytisknout smlouvu",
+      "uploadHelp": "Vyfoťte nebo naskenujte každou podepsanou stranu a nahrajte je. Uloží se soukromě k této smlouvě.",
+      "renterName": "Jméno nájemce (jak je podepsáno)",
+      "pages": "Podepsané strany",
+      "pagesHelp": "Fotky nebo PDF, nejvýše {max} souborů.",
+      "chosen": "{count, plural, one {Vybrán # soubor} few {Vybrány # soubory} other {Vybráno # souborů}}",
+      "finish": "Uložit jako podepsané"
     }
   },
   "driverEligibility": {

@@ -10,7 +10,9 @@ import { loadLines } from '@/lib/booking/bookingExtras'
 import { DRIVER_RULE_COLUMNS, blocksHandover, checkDriver, effectiveRules, hasRules, pickupDate } from '@/lib/booking/driverEligibility'
 
 // Digital contracts, tablet signing (PR C2): the booking's contract for the handover screen.
-// GET  → status only (for the contract card): none / draft / signed, signing mode, signed PDF link.
+// GET  → status only (for the contract card): none / draft / signed, signing mode, signed PDF link;
+//        for paper signing (PR C3, migration 118) also whether the draft was printed, how a signed
+//        contract was signed and links to its signed pages, and whether the user may void it.
 // POST → starts or opens the draft (start_contract) and returns the template text, the values
 //        filled in from the booking (renter, drivers, vehicle, booked extras with prices, terms)
 //        and the questions staff answer. Staff check and correct them on the tablet before signing.
@@ -26,6 +28,7 @@ interface Ctx {
   supabase: SupabaseClient
   companyId: string
   staffName: string | null
+  canManage: boolean
   booking: {
     id: string; booking_number: string; status: string; pickup_at: string | null; return_at: string | null
     vehicle_id: string | null; customer_name: string | null; customer_email: string | null; customer_phone: string | null
@@ -44,7 +47,7 @@ async function context(id: string): Promise<Ctx | NextResponse> {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   const { data: profile } = await supabase
-    .from('staff_profiles').select('company_id, name').eq('auth_user_id', user.id).maybeSingle()
+    .from('staff_profiles').select('company_id, name, role, can_manage').eq('auth_user_id', user.id).maybeSingle()
   if (!profile?.company_id) return NextResponse.json({ error: 'forbidden' }, { status: 403 })
   const companyId = profile.company_id as string
 
@@ -67,7 +70,8 @@ async function context(id: string): Promise<Ctx | NextResponse> {
   const locales = LOCALES.filter((l) => (templates ?? []).some((t) => t.locale === l))
 
   return {
-    supabase, companyId, staffName: (profile.name as string | null) ?? null, booking, variant,
+    supabase, companyId, staffName: (profile.name as string | null) ?? null,
+    canManage: profile.role === 'admin' || profile.can_manage === true, booking, variant,
     renter: renter ?? null, settings: settings ?? null, mode, locales,
   }
 }
@@ -99,9 +103,25 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (ctx instanceof NextResponse) return ctx
   const c = await openContract(ctx)
   let pdfUrl: string | null = null
+  let method: 'tablet' | 'paper' | null = null
+  let scanUrls: string[] = []
+  let printed = false
+  const bucket = ctx.supabase.storage.from('booking-documents')
   if (c?.status === 'signed' && c.pdf_path) {
-    const { data } = await ctx.supabase.storage.from('booking-documents').createSignedUrl(c.pdf_path, 600)
+    const [{ data }, { data: scans }] = await Promise.all([
+      bucket.createSignedUrl(c.pdf_path, 600),
+      ctx.supabase.from('contract_paper_scans').select('path').eq('contract_id', c.id).eq('company_id', ctx.companyId).order('page_no'),
+    ])
     pdfUrl = data?.signedUrl ?? null
+    method = scans?.length ? 'paper' : 'tablet'
+    if (scans?.length) {
+      const { data: urls } = await bucket.createSignedUrls(scans.map((s) => s.path as string), 600)
+      scanUrls = (urls ?? []).map((u) => u.signedUrl).filter((u): u is string => !!u)
+    }
+  } else if (c?.status === 'draft') {
+    const { count } = await ctx.supabase.from('contract_events').select('id', { count: 'exact', head: true })
+      .eq('contract_id', c.id).eq('company_id', ctx.companyId).eq('event', 'printed')
+    printed = (count ?? 0) > 0
   }
   return NextResponse.json({
     status: c?.status ?? 'none',
@@ -112,6 +132,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     signedAt: c?.signed_at ?? null,
     pdfSha256: c?.status === 'signed' ? c.pdf_sha256 : null,
     pdfUrl,
+    method,
+    scanUrls,
+    printed,
+    canManage: ctx.canManage,
   }, { headers: { 'Cache-Control': 'no-store' } })
 }
 
@@ -153,6 +177,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   return NextResponse.json({
     contractId: contract.id,
+    companyId: ctx.companyId,
     locale: contract.locale,
     locales: ctx.locales,
     mode: ctx.mode,

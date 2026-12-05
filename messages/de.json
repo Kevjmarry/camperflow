@@ -3400,14 +3400,17 @@
     "steps": {
       "check": "Vertragsdaten prüfen",
       "id": "Ausweis des Mieters prüfen",
-      "staff": "Unterschrift des Mitarbeiters"
+      "staff": "Unterschrift des Mitarbeiters",
+      "print": "Vertrag drucken",
+      "upload": "Unterschriebene Seiten hochladen"
     },
     "check": {
       "help": "Prüfen Sie die Preise und beantworten Sie die Fragen, bevor Sie das Tablet dem Mieter geben. Änderungen gelten nur für diesen Vertrag.",
       "questions": "Fragen",
       "prices": "Preise",
       "showAll": "Alle Felder anzeigen",
-      "hideAll": "Andere Felder ausblenden"
+      "hideAll": "Andere Felder ausblenden",
+      "paperHelp": "Prüfen Sie die Preise und beantworten Sie die Fragen. Sie werden genau so gedruckt und mit diesem Vertrag gespeichert."
     },
     "id": {
       "help": "Vergleichen Sie den Mieter mit seinem Ausweis. Gespeichert werden nur die Art und die letzten 4 Zeichen der Nummer.",
@@ -3430,7 +3433,8 @@
     "done": {
       "title": "Vertrag unterschrieben",
       "emailed": "Der unterschriebene Vertrag wurde an {email} geschickt.",
-      "notEmailed": "Unterschrieben. Es wurde keine E-Mail gesendet – öffnen Sie das unterschriebene PDF in der Vertragskarte und geben Sie es dem Mieter."
+      "notEmailed": "Unterschrieben. Es wurde keine E-Mail gesendet – öffnen Sie das unterschriebene PDF in der Vertragskarte und geben Sie es dem Mieter.",
+      "paperNotEmailed": "Auf Papier unterschrieben. Es wurde keine E-Mail gesendet – der Mieter behält sein unterschriebenes Exemplar."
     },
     "errors": {
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
@@ -3443,7 +3447,13 @@
       "id": "Wählen Sie das Dokument und geben Sie die letzten 4 Zeichen seiner Nummer ein.",
       "consent": "Der Mieter muss zuerst die Zustimmung ankreuzen.",
       "name": "Geben Sie den Namen ein.",
-      "signature": "Eine Unterschrift fehlt."
+      "signature": "Eine Unterschrift fehlt.",
+      "paper_changed": "Der Vertrag wurde nach dem Drucken geändert. Drucken Sie ihn erneut und lassen Sie das neue Exemplar unterschreiben.",
+      "not_printed": "Drucken Sie den Vertrag zuerst.",
+      "file_missing": "Eine hochgeladene Seite fehlt. Bitte laden Sie die Seiten erneut hoch.",
+      "files": "Fügen Sie ein Foto jeder unterschriebenen Seite hinzu.",
+      "file_type": "{name} kann nicht verwendet werden. Laden Sie Fotos (JPEG, PNG) oder ein PDF bis 10 MB hoch.",
+      "upload_failed": "Die Seiten konnten nicht hochgeladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut."
     },
     "card": {
       "title": "Mietvertrag",
@@ -3453,10 +3463,34 @@
       "sign": "Auf dem Tablet unterschreiben",
       "continue": "Unterschrift fortsetzen",
       "openPdf": "Unterschriebenes PDF öffnen",
-      "paper": "Dieser Vertrag wird auf Papier unterschrieben (Einstellungen → Bedingungen). Drucken Sie ihn aus und unterschreiben Sie ihn mit dem Mieter.",
+      "paper": "Dieser Vertrag wird auf Papier unterschrieben (Einstellungen → Bedingungen). Drucken Sie ihn, unterschreiben Sie ihn mit dem Mieter und laden Sie Fotos der unterschriebenen Seiten hoch.",
       "noTemplate": "Für diese Mieterart gibt es noch keine Vertragsvorlage. Ein Manager kann sie unter Einstellungen → Bedingungen anlegen.",
       "language": "Vertragssprache",
-      "languageAuto": "Automatisch"
+      "languageAuto": "Automatisch",
+      "signedPaper": "Auf Papier unterschrieben {at}",
+      "signedPage": "Unterschriebene Seite {n}",
+      "sendAgain": "An Mieter mailen",
+      "emailed": "Gesendet an {email}.",
+      "noEmail": "Die Buchung hat keine E-Mail des Mieters.",
+      "emailFailed": "Die E-Mail konnte nicht gesendet werden.",
+      "void": "Vertrag stornieren",
+      "voidHelp": "Der stornierte Vertrag bleibt gespeichert und Sie können einen neuen unterschreiben. Geben Sie den Grund an.",
+      "voidReason": "Grund (z. B. falsche Daten)",
+      "voidConfirm": "Stornieren",
+      "print": "Vertrag drucken",
+      "printFallback": "Zum Unterschreiben auf Papier drucken",
+      "upload": "Unterschriebene Seiten hochladen"
+    },
+    "paper": {
+      "printHelp": "Öffnen Sie das PDF und drucken Sie es. Es ist derselbe Vertrag wie auf dem Tablet, mit leeren Unterschriftszeilen. Mieter und Sie unterschreiben jedes Exemplar von Hand.",
+      "openPrint": "PDF zum Drucken öffnen",
+      "print": "Vertrag drucken",
+      "uploadHelp": "Fotografieren oder scannen Sie jede unterschriebene Seite und laden Sie sie hoch. Sie werden vertraulich mit diesem Vertrag gespeichert.",
+      "renterName": "Name des Mieters (wie unterschrieben)",
+      "pages": "Unterschriebene Seiten",
+      "pagesHelp": "Fotos oder ein PDF, bis zu {max} Dateien.",
+      "chosen": "{count, plural, one {# Datei ausgewählt} other {# Dateien ausgewählt}}",
+      "finish": "Als unterschrieben speichern"
     }
   },
   "driverEligibility": {

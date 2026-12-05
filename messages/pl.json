@@ -3400,14 +3400,17 @@
     "steps": {
       "check": "Sprawdź dane umowy",
       "id": "Sprawdź dokument najemcy",
-      "staff": "Podpis pracownika"
+      "staff": "Podpis pracownika",
+      "print": "Wydrukuj umowę",
+      "upload": "Prześlij podpisane strony"
     },
     "check": {
       "help": "Przed przekazaniem tabletu najemcy sprawdź ceny i odpowiedz na pytania. Zmiany dotyczą tylko tej umowy.",
       "questions": "Pytania",
       "prices": "Ceny",
       "showAll": "Pokaż wszystkie pola",
-      "hideAll": "Ukryj pozostałe pola"
+      "hideAll": "Ukryj pozostałe pola",
+      "paperHelp": "Sprawdź ceny i odpowiedz na pytania. Zostaną wydrukowane dokładnie tak, jak widać, i zapisane z tą umową."
     },
     "id": {
       "help": "Porównaj najemcę z jego dokumentem. Zapisywany jest tylko rodzaj dokumentu i 4 ostatnie znaki numeru.",
@@ -3430,7 +3433,8 @@
     "done": {
       "title": "Umowa podpisana",
       "emailed": "Podpisana umowa została wysłana na {email}.",
-      "notEmailed": "Podpisano. E-mail nie został wysłany – otwórz podpisany PDF na karcie umowy i przekaż go najemcy."
+      "notEmailed": "Podpisano. E-mail nie został wysłany – otwórz podpisany PDF na karcie umowy i przekaż go najemcy.",
+      "paperNotEmailed": "Podpisano na papierze. Nie wysłano e-maila – najemca zachowuje swój podpisany egzemplarz."
     },
     "errors": {
       "generic": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -3443,7 +3447,13 @@
       "id": "Wybierz dokument i wpisz 4 ostatnie znaki jego numeru.",
       "consent": "Najemca musi najpierw zaznaczyć zgodę.",
       "name": "Wpisz imię i nazwisko.",
-      "signature": "Brak podpisu."
+      "signature": "Brak podpisu.",
+      "paper_changed": "Umowa zmieniła się po wydrukowaniu. Wydrukuj ją ponownie i daj do podpisu nowy egzemplarz.",
+      "not_printed": "Najpierw wydrukuj umowę.",
+      "file_missing": "Brakuje przesłanej strony. Prześlij strony ponownie.",
+      "files": "Dodaj zdjęcie każdej podpisanej strony.",
+      "file_type": "Nie można użyć pliku {name}. Prześlij zdjęcia (JPEG, PNG) lub PDF do 10 MB.",
+      "upload_failed": "Nie udało się przesłać stron. Sprawdź połączenie i spróbuj ponownie."
     },
     "card": {
       "title": "Umowa najmu",
@@ -3453,10 +3463,34 @@
       "sign": "Podpisz na tablecie",
       "continue": "Kontynuuj podpisywanie",
       "openPdf": "Otwórz podpisany PDF",
-      "paper": "Ta umowa jest podpisywana na papierze (Ustawienia → Warunki). Wydrukuj ją i podpisz z najemcą.",
+      "paper": "Ta umowa jest podpisywana na papierze (Ustawienia → Warunki). Wydrukuj ją, podpisz z najemcą i prześlij zdjęcia podpisanych stron.",
       "noTemplate": "Dla tego rodzaju najemcy nie ma jeszcze wzoru umowy. Menedżer może go dodać w Ustawienia → Warunki.",
       "language": "Język umowy",
-      "languageAuto": "Automatycznie"
+      "languageAuto": "Automatycznie",
+      "signedPaper": "Podpisano na papierze {at}",
+      "signedPage": "Podpisana strona {n}",
+      "sendAgain": "Wyślij najemcy e-mailem",
+      "emailed": "Wysłano na {email}.",
+      "noEmail": "Rezerwacja nie ma e-maila najemcy.",
+      "emailFailed": "Nie udało się wysłać e-maila.",
+      "void": "Unieważnij umowę",
+      "voidHelp": "Unieważniona umowa pozostaje w rejestrze i możesz podpisać nową. Podaj powód.",
+      "voidReason": "Powód (np. błędne daty)",
+      "voidConfirm": "Unieważnij",
+      "print": "Wydrukuj umowę",
+      "printFallback": "Wydrukuj do podpisu na papierze",
+      "upload": "Prześlij podpisane strony"
+    },
+    "paper": {
+      "printHelp": "Otwórz PDF i wydrukuj go. To ta sama umowa co na tablecie, z pustymi miejscami na podpis. Najemca i Ty podpisujecie każdy egzemplarz odręcznie.",
+      "openPrint": "Otwórz PDF do druku",
+      "print": "Wydrukuj umowę",
+      "uploadHelp": "Sfotografuj lub zeskanuj każdą podpisaną stronę i prześlij je. Zostaną zapisane poufnie z tą umową.",
+      "renterName": "Imię i nazwisko najemcy (jak w podpisie)",
+      "pages": "Podpisane strony",
+      "pagesHelp": "Zdjęcia lub PDF, maksymalnie {max} plików.",
+      "chosen": "{count, plural, one {Wybrano # plik} few {Wybrano # pliki} other {Wybrano # plików}}",
+      "finish": "Zapisz jako podpisaną"
     }
   },
   "driverEligibility": {
