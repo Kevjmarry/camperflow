@@ -7,6 +7,7 @@ import { quote, localName, formatMoney, isSkippable, type PricingData } from '@/
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import WidgetQuote from './WidgetQuote'
 import { termsPublicUrl } from '@/lib/legal/terms'
+import { createClient } from '@/lib/supabase/client'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
@@ -42,7 +43,7 @@ const LABEL_STYLE: React.CSSProperties = {
   display: 'block', fontSize: 13, fontWeight: 500, color: '#374151', marginBottom: 4,
 }
 
-const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests'] as const
+const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable'] as const
 const DAY_MS = 86_400_000
 
 export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options }: Props) {
@@ -123,6 +124,31 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     { id: null, name: categories.length ? t('request.otherExtras') : '', items: visibleExtras.filter((x) => !x.category_id || !categories.some((c) => c.id === x.category_id)) },
   ].filter((g) => g.items.length > 0)
 
+  // Equipment availability (migration 116), checked straight against the database as anon:
+  // yes/no answers only (no stock numbers). Re-checked shortly after dates, guests or choices change.
+  const [eq, setEq] = useState<{ unavailable: string[]; full: string[]; packages: string[] }>({ unavailable: [], full: [], packages: [] })
+  const eqKey = pickupDate && returnDate && returnDate > pickupDate
+    ? JSON.stringify([pickupDate, returnDate, chosenExtras, chosenPackage, chosenSkip, nAdults, nChildren]) : ''
+  useEffect(() => {
+    if (!eqKey) return
+    let stale = false
+    const timer = setTimeout(async () => {
+      const [p, r, x, pkg, skip, a, c] = JSON.parse(eqKey)
+      const { data } = await createClient().rpc('check_widget_equipment', {
+        p_company_id: companyId, p_pickup_date: p, p_return_date: r, p_extras: x,
+        p_package_id: pkg || null, p_package_skip: pkg ? skip : [], p_adults: a || null, p_children: c,
+      })
+      const d = data as { ok?: boolean; unavailable?: string[]; extras_full?: string[]; packages_unavailable?: string[] } | null
+      if (!stale && d?.ok) setEq({ unavailable: d.unavailable ?? [], full: d.extras_full ?? [], packages: d.packages_unavailable ?? [] })
+    }, 400)
+    return () => { stale = true; clearTimeout(timer) }
+  }, [eqKey, companyId])
+  const eqNow = eqKey ? eq : { unavailable: [], full: [], packages: [] }
+  const extraOut = (id: string) => eqNow.unavailable.includes(id)
+  const extraFull = (id: string) => eqNow.full.includes(id)
+  const packageOut = (id: string) => eqNow.packages.includes(id)
+  const unavailableNote = <span data-testid="unavailable-note" style={{ display: 'block', fontSize: 12, color: '#b91c1c' }}>{t('request.unavailable')}</span>
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
@@ -130,6 +156,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (!name.trim() || !email.trim() || !pickupDate || !returnDate) { setError(t('enquiry.errorRequired')); return }
     if (returnDate <= pickupDate) { setError(t('enquiry.errorReturnDate')); return }
     if (nAdults < 1) { setError(t('request.errors.adults')); return }
+    if ((chosenPackage && packageOut(chosenPackage)) || Object.keys(chosenExtras).some(extraOut)) { setError(t('request.errors.equipment_unavailable')); return }
     if (seats != null && guests > seats) { setError(t('request.errors.seats', { n: seats })); return }
     if (options.terms && !termsAccepted) { setError(t('request.terms.required')); return }
     if (pricing) {
@@ -240,8 +267,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
               const perks = localName(p.description_i18n, locale)
               const items = p.items.map(i => `${extraName(i.catalog_extra_id)}${i.quantity > 1 ? ` × ${i.quantity}` : ''}`).filter(Boolean)
               return (
-                <label key={p.id} style={{ display: 'flex', gap: 8, fontSize: 14, cursor: 'pointer', alignItems: 'flex-start' }}>
+                <label key={p.id} data-unavailable={packageOut(p.id) ? 'true' : 'false'}
+                  style={{ display: 'flex', gap: 8, fontSize: 14, cursor: packageOut(p.id) && chosenPackage !== p.id ? 'not-allowed' : 'pointer', alignItems: 'flex-start', opacity: packageOut(p.id) ? 0.6 : 1 }}>
                   <input type="radio" name="wf-package" id={`wf-package-${p.id}`} data-testid={`package-${p.id}`}
+                    disabled={packageOut(p.id) && chosenPackage !== p.id}
                     checked={chosenPackage === p.id} onChange={() => setPackageId(p.id)} style={{ marginTop: 3 }} />
                   <span>
                     <span style={{ fontWeight: 500 }}>{localName(p.name_i18n, locale)}</span>
@@ -249,6 +278,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                     {items.length > 0 && (
                       <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{t('request.packageIncludes', { items: items.join(', ') })}</span>
                     )}
+                    {packageOut(p.id) && unavailableNote}
                   </span>
                 </label>
               )
@@ -293,17 +323,20 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                   const desc = localName(x.description_i18n ?? null, locale)
                   const tick = x.per_person || x.required || x.max_quantity <= 1
                   return (
-                    <div key={x.catalog_extra_id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                    <div key={x.catalog_extra_id} data-testid={`extra-row-${x.catalog_extra_id}`}
+                      data-unavailable={extraOut(x.catalog_extra_id) ? 'true' : 'false'} data-full={extraFull(x.catalog_extra_id) ? 'true' : 'false'}
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                       <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14 }}>
                         {extraNames[x.catalog_extra_id]}
                         {x.per_person && <span style={{ fontSize: 12, color: '#888' }}> · {t('request.perGuest')}</span>}
                         {desc && <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{desc}</span>}
+                        {(extraOut(x.catalog_extra_id) || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))) && unavailableNote}
                       </label>
                       {tick ? (
                         <input
                           id={`wf-extra-${x.catalog_extra_id}`}
                           data-testid={`extra-qty-${x.catalog_extra_id}`}
-                          type="checkbox" disabled={x.required}
+                          type="checkbox" disabled={x.required || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))}
                           checked={x.required || (extras[x.catalog_extra_id] ?? 0) > 0}
                           onChange={e => setExtras(prev => ({ ...prev, [x.catalog_extra_id]: e.target.checked ? 1 : 0 }))}
                           style={{ width: 18, height: 18 }}
@@ -312,10 +345,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                         <input
                           id={`wf-extra-${x.catalog_extra_id}`}
                           data-testid={`extra-qty-${x.catalog_extra_id}`}
-                          type="number" inputMode="numeric" min={0} max={x.max_quantity}
+                          type="number" inputMode="numeric" min={0}
+                          max={extraFull(x.catalog_extra_id) ? (extras[x.catalog_extra_id] ?? 0) : x.max_quantity}
                           value={extras[x.catalog_extra_id] ?? 0}
                           onChange={e => {
-                            const n = Math.max(0, Math.min(x.max_quantity, Math.floor(Number(e.target.value) || 0)))
+                            const cap = extraFull(x.catalog_extra_id) ? (extras[x.catalog_extra_id] ?? 0) : x.max_quantity
+                            const n = Math.max(0, Math.min(cap, Math.floor(Number(e.target.value) || 0)))
                             setExtras(prev => ({ ...prev, [x.catalog_extra_id]: n }))
                           }}
                           style={{ ...INPUT_STYLE, width: 72, textAlign: 'center' }}

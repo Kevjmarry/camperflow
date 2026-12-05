@@ -10,13 +10,16 @@ import { loadPricingData } from '@/lib/booking/loadPricing'
 //      selection and saves only what changed (untouched lines keep their saved price).
 // POST { action: 'override', lineId, amount | null, reason } → price override (the database
 //      checks the permission, requires a reason and stamps who and when).
+// POST { action: 'swap', holdId, unitId } → another unit of the same extra (migration 116).
+// 'apply' also reserves the equipment (migration 116); when some isn't free nothing is saved and the
+// answer lists it; overrideReason (managers / price permission) overrides quota and counted stock.
 // Runs under the staff member's session (RLS) and every query is scoped to their company.
 
 export const runtime = 'nodejs'
 
 const STATUS: Record<string, number> = {
   not_found: 404, no_vehicle: 409, invalid_dates: 409, no_prices: 409, too_many_guests: 400, invalid_input: 400,
-  save_failed: 500, not_allowed: 403, reason_required: 400,
+  save_failed: 500, not_allowed: 403, reason_required: 400, equipment_unavailable: 409, invalid_unit: 400, unit_taken: 409,
 }
 
 async function ctx(id: string) {
@@ -35,7 +38,7 @@ async function ctx(id: string) {
 
 async function payload(c: Exclude<Awaited<ReturnType<typeof ctx>>, { error: NextResponse }>) {
   const { supabase, companyId, booking } = c
-  const [lines, log, pricing, catalog, canOverride, vehicle, settings] = await Promise.all([
+  const [lines, log, pricing, catalog, canOverride, vehicle, settings, holds, units] = await Promise.all([
     loadLines(supabase, companyId, booking.id),
     supabase.from('booking_extras_log').select('id, action, kind, catalog_extra_id, name_i18n, old_values, new_values, reason, staff_id, created_at')
       .eq('booking_id', booking.id).eq('company_id', companyId).order('created_at', { ascending: false }).limit(50),
@@ -44,11 +47,15 @@ async function payload(c: Exclude<Awaited<ReturnType<typeof ctx>>, { error: Next
     supabase.rpc('current_staff_can_override_prices'),
     booking.vehicle_id ? supabase.from('vehicles').select('seats').eq('id', booking.vehicle_id).eq('company_id', companyId).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from('company_settings').select('booking_currency').eq('id', companyId).maybeSingle(),
+    supabase.from('equipment_holds').select('id, extra_id, unit_id, quantity, source, override_reason')
+      .eq('booking_id', booking.id).eq('company_id', companyId).order('extra_id').order('created_at'),
+    supabase.from('extra_units').select('id, extra_id, label, status').eq('company_id', companyId).order('sort_order').order('label'),
   ])
   const staffIds = [...new Set((log.data ?? []).map((l) => l.staff_id).filter(Boolean))] as string[]
   const { data: staff } = staffIds.length
     ? await supabase.from('staff_profiles').select('profile_id, name').in('profile_id', staffIds).eq('company_id', companyId)
     : { data: [] }
+  const unitRows = (units.data ?? []) as { id: string; extra_id: string; label: string; status: string }[]
   const nameOf = new Map((catalog.data ?? []).map((x) => [x.id as string, (x.name_i18n ?? null) as Record<string, string> | null ?? { en: x.name as string }]))
   const off = new Set((pricing?.overrides ?? []).filter((o) => o.disabled && o.vehicle_id === booking.vehicle_id).map((o) => o.charge_id))
   return {
@@ -69,6 +76,10 @@ async function payload(c: Exclude<Awaited<ReturnType<typeof ctx>>, { error: Next
         })),
     },
     log: (log.data ?? []).map((l) => ({ ...l, staff_name: (staff ?? []).find((s) => s.profile_id === l.staff_id)?.name ?? null })),
+    // Reserved equipment (migration 116) and, for tracked items, the units staff can swap to.
+    equipment: ((holds.data ?? []) as { id: string; extra_id: string; unit_id: string | null; quantity: number; source: string; override_reason: string | null }[])
+      .map((h) => ({ ...h, unit_label: unitRows.find((u) => u.id === h.unit_id)?.label ?? null, name_i18n: nameOf.get(h.extra_id) ?? null })),
+    units: unitRows.filter((u) => u.status === 'available').map(({ id, extra_id, label }) => ({ id, extra_id, label })),
   }
 }
 
@@ -91,8 +102,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const res = await applySelection(c.supabase, c.companyId, c.booking.id, {
       adults: toNum(body.adults), children: toNum(body.children), packageId, extras,
       packageSkip: Array.isArray(body.packageSkip) ? body.packageSkip.filter((x): x is string => typeof x === 'string') : [],
+      overrideReason: typeof body.overrideReason === 'string' ? body.overrideReason.slice(0, 500) : null,
     })
-    if (!res.ok) return NextResponse.json({ error: res.error }, { status: STATUS[res.error] ?? 400 })
+    if (!res.ok) {
+      return NextResponse.json({ error: res.error, unavailable: 'unavailable' in res ? res.unavailable : undefined }, { status: STATUS[res.error] ?? 400 })
+    }
   } else if (body.action === 'override') {
     if (typeof body.lineId !== 'string' || !isUuid(body.lineId)) return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
     const amount = body.amount === null || body.amount === undefined || body.amount === '' ? null : Number(body.amount)
@@ -104,6 +118,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       .eq('id', body.lineId).eq('booking_id', c.booking.id).eq('company_id', c.companyId).select('id')
     if (error) return NextResponse.json({ error: error.code === '42501' ? 'not_allowed' : error.code === '23514' ? 'reason_required' : 'save_failed' }, { status: error.code === '42501' ? 403 : error.code === '23514' ? 400 : 500 })
     if (!data?.length) return NextResponse.json({ error: 'not_found' }, { status: 404 })
+  } else if (body.action === 'swap') {
+    if (typeof body.holdId !== 'string' || !isUuid(body.holdId) || typeof body.unitId !== 'string' || !isUuid(body.unitId)) {
+      return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
+    }
+    // The hold must belong to this booking (the function checks the company and the unit).
+    const { data: own } = await c.supabase.from('equipment_holds').select('id').eq('id', body.holdId)
+      .eq('booking_id', c.booking.id).eq('company_id', c.companyId).maybeSingle()
+    if (!own) return NextResponse.json({ error: 'not_found' }, { status: 404 })
+    const { data, error } = await c.supabase.rpc('swap_equipment_unit', { p_hold_id: body.holdId, p_unit_id: body.unitId })
+    if (error) return NextResponse.json({ error: 'save_failed' }, { status: 500 })
+    const r = data as { ok: boolean; error?: string }
+    if (!r.ok) return NextResponse.json({ error: r.error ?? 'save_failed' }, { status: STATUS[r.error ?? 'save_failed'] ?? 400 })
   } else {
     return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
   }

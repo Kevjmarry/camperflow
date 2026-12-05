@@ -46,7 +46,10 @@ interface Payload {
     packages: { id: string; name_i18n: I18n | null; items: { catalog_extra_id: string; name_i18n: I18n | null; optional: boolean; included_units: number | null }[] }[]
   }
   log: LogEntry[]
+  equipment: { id: string; extra_id: string; unit_id: string | null; quantity: number; source: 'package' | 'standalone'; override_reason: string | null; unit_label: string | null; name_i18n: I18n | null }[]
+  units: { id: string; extra_id: string; label: string }[]
 }
+interface Unavailable { extra_id: string; reason: 'no_stock' | 'reserved_for_packages' | 'window' }
 
 const box: React.CSSProperties = { padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }
 const row: React.CSSProperties = { display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'flex-end' }
@@ -68,6 +71,9 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
   const [ovLine, setOvLine] = useState<string | null>(null)
   const [ovAmount, setOvAmount] = useState('')
   const [ovReason, setOvReason] = useState('')
+  // Equipment that isn't free (migration 116) and the reason for saving anyway.
+  const [short, setShort] = useState<Unavailable[] | null>(null)
+  const [eqReason, setEqReason] = useState('')
 
   const fill = useCallback((p: Payload) => {
     setData(p)
@@ -100,9 +106,12 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
       const json = await res.json().catch(() => ({}))
       if (!res.ok) {
         const code = typeof json.error === 'string' ? json.error : 'generic'
+        if (code === 'equipment_unavailable') setShort(Array.isArray(json.unavailable) ? json.unavailable as Unavailable[] : [])
         setMsg({ kind: 'error', text: t.has(`errors.${code}`) ? t(`errors.${code}`) : t('errors.generic') })
         return false
       }
+      setShort(null)
+      setEqReason('')
       fill(json as Payload)
       setMsg({ kind: 'ok', text: okText })
       return true
@@ -114,8 +123,9 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
     }
   }
 
-  const save = () => post({
+  const save = (overrideReason?: string) => post({
     action: 'apply',
+    overrideReason: overrideReason ?? null,
     adults: adults === '' ? null : Number(adults),
     children: children === '' ? null : Number(children),
     packageId: packageId || null,
@@ -265,10 +275,57 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
           )}
 
           <div>
-            <button type="button" className="btn btn-primary" data-testid="bx-save" disabled={busy} onClick={save}>{t('save')}</button>
+            <button type="button" className="btn btn-primary" data-testid="bx-save" disabled={busy} onClick={() => save()}>{t('save')}</button>
           </div>
         </div>
       </details>
+
+      {short && short.length > 0 && (
+        <div data-testid="bx-short" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14 }}>
+            {short.map((u) => (
+              <li key={u.extra_id} data-testid="bx-short-item" data-extra={u.extra_id} data-reason={u.reason}>
+                {nameOf(data.options.extras.find((x) => x.catalog_extra_id === u.extra_id)?.name_i18n
+                  ?? data.equipment.find((h) => h.extra_id === u.extra_id)?.name_i18n ?? null)}: {t(`equipment.reason.${u.reason}`)}
+              </li>
+            ))}
+          </ul>
+          {data.canOverride && (
+            <div style={row}>
+              <label style={{ ...label, flex: '1 1 220px' }}>{t('equipment.overrideReason')}
+                <input type="text" maxLength={500} className="input" data-testid="bx-eq-reason" value={eqReason} onChange={(e) => setEqReason(e.target.value)} />
+              </label>
+              <button type="button" className="btn btn-secondary" data-testid="bx-eq-override" disabled={busy || eqReason.trim().length < 5}
+                onClick={() => save(eqReason)}>{t('equipment.saveAnyway')}</button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {data.equipment.length > 0 && (
+        <div data-testid="bx-equipment" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+          <strong style={{ fontSize: 14 }}>{t('equipment.title')}</strong>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {data.equipment.map((h) => {
+              const swaps = data.units.filter((u) => u.extra_id === h.extra_id)
+              return (
+                <li key={h.id} data-testid="bx-hold" data-extra={h.extra_id} data-unit={h.unit_id ?? ''} data-source={h.source}
+                  style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap', fontSize: 14 }}>
+                  <span>{nameOf(h.name_i18n)}{h.unit_id ? '' : ` × ${h.quantity}`} · {t(`equipment.source.${h.source}`)}</span>
+                  {h.unit_id && (
+                    <select className="input" data-testid="bx-hold-unit" value={h.unit_id} disabled={busy} style={{ width: 'auto' }}
+                      onChange={(e) => post({ action: 'swap', holdId: h.id, unitId: e.target.value }, t('equipment.swapped'))}>
+                      {!swaps.some((u) => u.id === h.unit_id) && <option value={h.unit_id}>{h.unit_label ?? '—'}</option>}
+                      {swaps.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}
+                    </select>
+                  )}
+                  {h.override_reason && <span style={muted}>{t('equipment.overridden', { reason: h.override_reason })}</span>}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      )}
 
       {msg && <p data-testid="bx-msg" data-kind={msg.kind} role={msg.kind === 'error' ? 'alert' : 'status'}
         style={{ margin: 0, fontSize: 14, color: msg.kind === 'error' ? 'rgb(var(--danger))' : 'rgb(var(--success))' }}>{msg.text}</p>}

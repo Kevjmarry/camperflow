@@ -2718,7 +2718,8 @@
         "terms_outdated": "Regulamin został właśnie zaktualizowany. Odśwież stronę i zaakceptuj nową wersję.",
         "adults": "Podaj liczbę dorosłych (co najmniej 1).",
         "seats": "Ten pojazd ma {n, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} siedzące. Sprawdź liczbę podróżnych.",
-        "too_many_guests": "Za dużo podróżnych dla tego pojazdu. Sprawdź liczbę dorosłych i dzieci."
+        "too_many_guests": "Za dużo podróżnych dla tego pojazdu. Sprawdź liczbę dorosłych i dzieci.",
+        "equipment_unavailable": "Niestety niektóre z wybranych opcji są niedostępne w wybranych datach."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
@@ -2731,7 +2732,8 @@
       "perGuest": "na osobę",
       "otherExtras": "Inne dodatki",
       "packageChoices": "Wybierz, co bierzesz z pakietem:",
-      "extendNote": "W cenie na {included, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}; Twoja podróż ma o {extra, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej"
+      "extendNote": "W cenie na {included, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}; Twoja podróż ma o {extra, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej",
+      "unavailable": "Niestety niedostępne w wybranych datach"
     }
   },
   "staffPricing": {
@@ -2904,6 +2906,40 @@
       "delete": "Usuń",
       "confirmDelete": "Usunąć ten dodatek? Ustawienia ceny zostaną, ale nie będzie już oferowany.",
       "pricesBelow": "Ceny, pakiety i rezerwacje online ustawisz w sekcjach poniżej."
+    },
+    "stock": {
+      "title": "Stan i dostępność",
+      "helpTracked": "Każdy egzemplarz jest rezerwowany osobno i nie może być w dwóch rezerwacjach naraz. Brak egzemplarzy = bez limitu.",
+      "helpCounted": "Ile sztuk masz. Puste = bez limitu.",
+      "noUnits": "Brak egzemplarzy: bez limitu.",
+      "addCount": "Ile",
+      "addUnits": "Dodaj egzemplarze",
+      "unitsAdded": "{count, plural, one {Dodano # egzemplarz.} few {Dodano # egzemplarze.} other {Dodano # egzemplarzy.}}",
+      "block": "Zablokuj",
+      "blockReason": "Powód (uszkodzony, brak, serwis…)",
+      "blockSave": "Zablokuj egzemplarz",
+      "blocked": "Egzemplarz zablokowany.",
+      "unblock": "Odblokuj",
+      "unblocked": "Egzemplarz znów dostępny.",
+      "blockedWith": "Zablokowany: {reason}",
+      "deleteUnit": "Usuń",
+      "unitDeleted": "Egzemplarz usunięty.",
+      "stock": "Stan",
+      "unlimited": "Bez limitu",
+      "turnaround": "Przygotowanie po zwrocie (godziny)",
+      "reserved": "Zarezerwowane dla pakietów",
+      "standaloneWindow": "Do rezerwacji osobno (dni przed odbiorem)",
+      "packageWindow": "Do rezerwacji w pakietach (dni przed odbiorem)",
+      "noLimit": "Bez limitu",
+      "save": "Zapisz ustawienia stanu",
+      "saved": "Zapisano.",
+      "errors": {
+        "save": "Zapis nie powiódł się. Spróbuj ponownie.",
+        "values": "Wpisz liczby całkowite od 0 (przygotowanie maks. 720 godzin).",
+        "count": "Dodaj od 1 do 50 egzemplarzy.",
+        "blockReason": "Wpisz powód (co najmniej 3 znaki).",
+        "inUse": "Ten egzemplarz ma rezerwacje. Zablokuj go zamiast tego."
+      }
     }
   },
   "bookingRequestEmail": {
@@ -3502,7 +3538,26 @@
       "invalid_input": "Sprawdź wartości.",
       "save_failed": "Zapis nie powiódł się. Spróbuj ponownie.",
       "not_allowed": "Nie masz uprawnień do zmiany cen.",
-      "reason_required": "Podaj powód (co najmniej 5 znaków)."
+      "reason_required": "Podaj powód (co najmniej 5 znaków).",
+      "equipment_unavailable": "Część wyposażenia nie jest wolna w te daty.",
+      "invalid_unit": "Tego egzemplarza nie można użyć.",
+      "unit_taken": "Ten egzemplarz jest już zarezerwowany na te daty."
+    },
+    "equipment": {
+      "title": "Wyposażenie",
+      "source": {
+        "package": "Pakiet",
+        "standalone": "Osobno"
+      },
+      "swapped": "Egzemplarz zmieniony.",
+      "overridden": "Zapisano z wyjątkiem: {reason}",
+      "overrideReason": "Powód wyjątku",
+      "saveAnyway": "Zapisz mimo to",
+      "reason": {
+        "no_stock": "brak wolnych na te daty",
+        "reserved_for_packages": "zarezerwowane dla pakietów",
+        "window": "poza okresem rezerwacji"
+      }
     }
   }
 }

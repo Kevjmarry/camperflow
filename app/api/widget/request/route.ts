@@ -29,6 +29,7 @@ const STATUS: Record<string, number> = {
   terms_required: 400,
   terms_outdated: 409,
   too_many_guests: 400,
+  equipment_unavailable: 409,
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')

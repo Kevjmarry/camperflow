@@ -139,12 +139,18 @@ export async function loadLines(supabase: SupabaseClient, companyId: string, boo
   }))
 }
 
-export type ApplyResult = { ok: true } | { ok: false; error: 'not_found' | 'no_vehicle' | 'invalid_dates' | 'no_prices' | 'too_many_guests' | 'invalid_input' | 'save_failed' }
+/** Why an extra's equipment couldn't be reserved (migration 116). */
+export interface Unavailable { extra_id: string; reason: 'no_stock' | 'reserved_for_packages' | 'window' }
+
+export type ApplyResult =
+  | { ok: true }
+  | { ok: false; error: 'not_found' | 'no_vehicle' | 'invalid_dates' | 'no_prices' | 'too_many_guests' | 'invalid_input' | 'save_failed' | 'not_allowed' | 'reason_required' }
+  | { ok: false; error: 'equipment_unavailable'; unavailable: Unavailable[] }
 
 /** Prices a selection and saves the differences against the booking's current lines. */
 export async function applySelection(
   supabase: SupabaseClient, companyId: string, bookingId: string,
-  input: Omit<Selection, 'vehicleId' | 'pickupDate' | 'returnDate'>,
+  input: Omit<Selection, 'vehicleId' | 'pickupDate' | 'returnDate'> & { overrideReason?: string | null },
 ): Promise<ApplyResult> {
   const adults = input.adults == null ? null : Math.floor(input.adults)
   const children = input.children == null ? null : Math.floor(input.children)
@@ -190,6 +196,20 @@ export async function applySelection(
     names[x.id as string] = Object.keys(n).length ? n : (x.name ? { en: x.name as string } : null)
   }
   const next = linesFromQuote(q, pricing, names, sel)
+
+  // Equipment first (migration 116): if any of it isn't free, nothing is saved. Managers or staff
+  // with the price permission may override the package quota and counted stock with a reason.
+  const eq = await supabase.rpc('reserve_booking_equipment', {
+    p_booking_id: bookingId, p_extras: sel.extras, p_package_id: sel.packageId, p_package_skip: sel.packageSkip,
+    p_adults: sel.adults, p_children: sel.children, p_override_reason: input.overrideReason?.trim() || null,
+  })
+  if (eq.error) return { ok: false, error: 'save_failed' }
+  const er = eq.data as { ok: boolean; error?: string; unavailable?: Unavailable[] }
+  if (!er.ok) {
+    if (er.error === 'not_allowed' || er.error === 'reason_required' || er.error === 'invalid_input' || er.error === 'not_found') return { ok: false, error: er.error }
+    if (er.error === 'invalid_dates') return { ok: false, error: 'invalid_dates' }
+    return { ok: false, error: 'equipment_unavailable', unavailable: er.unavailable ?? [] }
+  }
 
   const upd = await supabase.from('bookings')
     .update({ adults: sel.adults, children: sel.children, package_skip: sel.packageSkip })

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
+import ExtraStockEditor from "@/components/staff/ExtraStockEditor";
 
 // Extras system phase 1 (migration 112): the company's extras catalogue and its categories.
 // Replaces the JSON list on the Company page; prices stay in the Extras section below (ChargesSection).
@@ -185,6 +186,9 @@ function ExtraCard({ initial, categories, props, onChanged }: {
               <button type="button" className="btn btn-secondary" disabled={busy} onClick={remove} data-testid="catalog-delete">{t("delete")}</button>
               {msg && <span data-testid="catalog-msg" role="status" style={{ fontSize: "14px", color: msg.ok ? "rgb(var(--success))" : "rgb(var(--danger))" }}>{msg.text}</span>}
             </div>
+          )}
+          {initial && (initial.item_type === "tracked" || initial.item_type === "counted") && (
+            <ExtraStockEditor companyId={companyId} extraId={initial.id} itemType={initial.item_type} isAdmin={isAdmin} />
           )}
         </>
       )}

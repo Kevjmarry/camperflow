@@ -2718,7 +2718,8 @@
         "terms_outdated": "Obchodní podmínky byly právě aktualizovány. Obnovte prosím stránku a potvrďte novou verzi.",
         "adults": "Zadejte počet dospělých (alespoň 1).",
         "seats": "Toto vozidlo má {n, plural, one {# místo} few {# místa} other {# míst}} k sezení. Zkontrolujte počet cestujících.",
-        "too_many_guests": "Pro toto vozidlo je příliš mnoho cestujících. Zkontrolujte počet dospělých a dětí."
+        "too_many_guests": "Pro toto vozidlo je příliš mnoho cestujících. Zkontrolujte počet dospělých a dětí.",
+        "equipment_unavailable": "Omlouváme se, některé vaše volby nejsou na vybrané termíny k dispozici."
       },
       "terms": {
         "accept": "Přečetl(a) jsem si a souhlasím s <link>obchodními podmínkami</link>.",
@@ -2731,7 +2732,8 @@
       "perGuest": "na osobu",
       "otherExtras": "Další doplňky",
       "packageChoices": "Vyberte, co si vezmete s balíčkem:",
-      "extendNote": "V ceně na {included, plural, one {# noc} few {# noci} other {# nocí}}; vaše cesta má o {extra, plural, one {# noc} few {# noci} other {# nocí}} víc"
+      "extendNote": "V ceně na {included, plural, one {# noc} few {# noci} other {# nocí}}; vaše cesta má o {extra, plural, one {# noc} few {# noci} other {# nocí}} víc",
+      "unavailable": "Omlouváme se, na vybrané termíny není k dispozici"
     }
   },
   "staffPricing": {
@@ -2904,6 +2906,40 @@
       "delete": "Smazat",
       "confirmDelete": "Smazat tento doplněk? Nastavení ceny zůstane, ale už se nebude nabízet.",
       "pricesBelow": "Ceny, balíčky a online rezervace nastavíte v částech níže."
+    },
+    "stock": {
+      "title": "Sklad a dostupnost",
+      "helpTracked": "Každý kus se rezervuje samostatně a nemůže být ve dvou rezervacích zároveň. Žádné kusy = neomezeně.",
+      "helpCounted": "Kolik jich máte. Prázdné = neomezeně.",
+      "noUnits": "Zatím žádné kusy: neomezeně.",
+      "addCount": "Počet",
+      "addUnits": "Přidat kusy",
+      "unitsAdded": "{count, plural, one {Přidán # kus.} few {Přidány # kusy.} other {Přidáno # kusů.}}",
+      "block": "Zablokovat",
+      "blockReason": "Důvod (poškozeno, chybí, údržba…)",
+      "blockSave": "Zablokovat kus",
+      "blocked": "Kus zablokován.",
+      "unblock": "Odblokovat",
+      "unblocked": "Kus je opět k dispozici.",
+      "blockedWith": "Zablokováno: {reason}",
+      "deleteUnit": "Smazat",
+      "unitDeleted": "Kus smazán.",
+      "stock": "Sklad",
+      "unlimited": "Neomezeně",
+      "turnaround": "Příprava po vrácení (hodiny)",
+      "reserved": "Vyhrazeno pro balíčky",
+      "standaloneWindow": "Samostatně rezervovatelné (dny před převzetím)",
+      "packageWindow": "V balíčcích rezervovatelné (dny před převzetím)",
+      "noLimit": "Bez limitu",
+      "save": "Uložit nastavení skladu",
+      "saved": "Uloženo.",
+      "errors": {
+        "save": "Uložení selhalo. Zkuste to znovu.",
+        "values": "Zadejte celá čísla 0 nebo více (příprava nejvýše 720 hodin).",
+        "count": "Přidejte 1 až 50 kusů.",
+        "blockReason": "Zadejte důvod s alespoň 3 znaky.",
+        "inUse": "Tento kus má rezervace. Místo toho jej zablokujte."
+      }
     }
   },
   "bookingRequestEmail": {
@@ -3502,7 +3538,26 @@
       "invalid_input": "Zkontrolujte hodnoty.",
       "save_failed": "Uložení selhalo. Zkuste to znovu.",
       "not_allowed": "Nemáte oprávnění měnit ceny.",
-      "reason_required": "Zadejte důvod (alespoň 5 znaků)."
+      "reason_required": "Zadejte důvod (alespoň 5 znaků).",
+      "equipment_unavailable": "Část vybavení není na tyto termíny volná.",
+      "invalid_unit": "Tento kus nelze použít.",
+      "unit_taken": "Tento kus je na tyto termíny již rezervován."
+    },
+    "equipment": {
+      "title": "Vybavení",
+      "source": {
+        "package": "Balíček",
+        "standalone": "Samostatně"
+      },
+      "swapped": "Kus změněn.",
+      "overridden": "Uloženo s výjimkou: {reason}",
+      "overrideReason": "Důvod výjimky",
+      "saveAnyway": "Přesto uložit",
+      "reason": {
+        "no_stock": "na tyto termíny nic volného",
+        "reserved_for_packages": "vyhrazeno pro balíčky",
+        "window": "mimo období rezervace"
+      }
     }
   }
 }

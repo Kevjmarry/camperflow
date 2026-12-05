@@ -2718,7 +2718,8 @@
         "terms_outdated": "The terms & conditions were just updated. Please reload the page and accept the new version.",
         "adults": "Please enter the number of adults (at least 1).",
         "seats": "This vehicle has {n, plural, one {# seat} other {# seats}}. Please check the number of travellers.",
-        "too_many_guests": "Too many travellers for this vehicle. Please check the number of adults and children."
+        "too_many_guests": "Too many travellers for this vehicle. Please check the number of adults and children.",
+        "equipment_unavailable": "Sorry, some of your choices are unavailable for your selected dates."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",
@@ -2731,7 +2732,8 @@
       "perGuest": "per traveller",
       "otherExtras": "More extras",
       "packageChoices": "Choose what to take with your package:",
-      "extendNote": "Included for {included, plural, one {# night} other {# nights}}; {extra, plural, one {# more night} other {# more nights}} for your trip"
+      "extendNote": "Included for {included, plural, one {# night} other {# nights}}; {extra, plural, one {# more night} other {# more nights}} for your trip",
+      "unavailable": "Sorry, unavailable for your selected dates"
     }
   },
   "staffPricing": {
@@ -2904,6 +2906,40 @@
       "delete": "Delete",
       "confirmDelete": "Delete this extra? Its price settings stay but it is no longer offered.",
       "pricesBelow": "Prices, packages and online booking are set in the sections below."
+    },
+    "stock": {
+      "title": "Stock and availability",
+      "helpTracked": "Each unit is booked on its own and can't be in two bookings at once. No units = unlimited.",
+      "helpCounted": "How many you have. Empty = unlimited.",
+      "noUnits": "No units yet: unlimited.",
+      "addCount": "How many",
+      "addUnits": "Add units",
+      "unitsAdded": "{count, plural, one {# unit added.} other {# units added.}}",
+      "block": "Block",
+      "blockReason": "Reason (damaged, missing, maintenance…)",
+      "blockSave": "Block unit",
+      "blocked": "Unit blocked.",
+      "unblock": "Unblock",
+      "unblocked": "Unit available again.",
+      "blockedWith": "Blocked: {reason}",
+      "deleteUnit": "Delete",
+      "unitDeleted": "Unit deleted.",
+      "stock": "Stock",
+      "unlimited": "Unlimited",
+      "turnaround": "Turnaround after return (hours)",
+      "reserved": "Kept for packages",
+      "standaloneWindow": "Bookable on its own (days before pickup)",
+      "packageWindow": "Bookable in packages (days before pickup)",
+      "noLimit": "No limit",
+      "save": "Save stock settings",
+      "saved": "Saved.",
+      "errors": {
+        "save": "Saving failed. Please try again.",
+        "values": "Please enter whole numbers of 0 or more (turnaround at most 720 hours).",
+        "count": "Add between 1 and 50 units.",
+        "blockReason": "Enter a reason of at least 3 characters.",
+        "inUse": "This unit has bookings. Block it instead."
+      }
     }
   },
   "bookingRequestEmail": {
@@ -3502,7 +3538,26 @@
       "invalid_input": "Please check the values.",
       "save_failed": "Saving failed. Please try again.",
       "not_allowed": "You don't have permission to change prices.",
-      "reason_required": "Enter a reason of at least 5 characters."
+      "reason_required": "Enter a reason of at least 5 characters.",
+      "equipment_unavailable": "Some equipment isn't free for these dates.",
+      "invalid_unit": "That unit can't be used.",
+      "unit_taken": "That unit is already booked for these dates."
+    },
+    "equipment": {
+      "title": "Equipment",
+      "source": {
+        "package": "Package",
+        "standalone": "Standalone"
+      },
+      "swapped": "Unit changed.",
+      "overridden": "Saved with override: {reason}",
+      "overrideReason": "Reason for override",
+      "saveAnyway": "Save anyway",
+      "reason": {
+        "no_stock": "nothing free for these dates",
+        "reserved_for_packages": "kept for packages",
+        "window": "outside the booking window"
+      }
     }
   }
 }
