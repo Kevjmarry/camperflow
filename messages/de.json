@@ -1543,7 +1543,8 @@
       "faq": "FAQ",
       "help": "Hilfe & Anleitungen",
       "emergency": "Notfall & Pannenhilfe",
-      "feedback": "Reise-Feedback"
+      "feedback": "Reise-Feedback",
+      "slots": "Abhol- und Rückgabezeit"
     }
   },
   "staffGuestContent": {
@@ -3241,6 +3242,31 @@
       "inVan": "Schon im Wohnmobil",
       "bring": "Selbst mitbringen",
       "empty": "Noch keine Packliste."
+    },
+    "slots": {
+      "back": "Zurück",
+      "title": "Abhol- und Rückgabezeit",
+      "intro": "Wählen Sie eine passende Zeit. Sie können sie bis {hours} Stunden vorher ändern.",
+      "pickupTitle": "Abholung",
+      "returnTitle": "Rückgabe",
+      "chosen": "von Ihnen gewählt",
+      "locked": "Diese Zeit kann online nicht mehr geändert werden.",
+      "noSlots": "An diesem Tag gibt es keine wählbaren Zeiten.",
+      "otherTime": "Keine Zeit passt? Bitte rufen Sie uns an.",
+      "call": "{phone} anrufen",
+      "yours": "Ihre Zeit",
+      "full": "voll",
+      "tooLate": "zu spät",
+      "free": "{count, plural, one {# Platz} other {# Plätze}} frei",
+      "saved": "Erledigt – Ihre Zeit ist jetzt {time}.",
+      "errors": {
+        "locked": "Diese Zeit kann online nicht mehr geändert werden. Bitte rufen Sie uns an.",
+        "full": "Diese Zeit wurde gerade vergeben. Bitte wählen Sie eine andere.",
+        "no_slot": "Diese Zeit wird nicht angeboten. Bitte wählen Sie eine andere.",
+        "conflict": "Das Fahrzeug ist zu dieser Zeit nicht frei. Bitte rufen Sie uns an.",
+        "invalid_input": "Diese Zeit kann nicht gewählt werden.",
+        "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+      }
     }
   },
   "contractSigning": {
@@ -3423,5 +3449,33 @@
     },
     "iframeTitle": "Ohne Skript (nur iframe)",
     "iframeHelp": "Für Websites, die keine Skripte erlauben. Die Höhe bleibt dann fest."
+  },
+  "bookingSlots": {
+    "title": "Abhol- und Rückgabezeiten für Gäste",
+    "helper": "Gäste wählen ihre Abhol- und Rückgabezeit aus diesen Zeitfenstern auf ihrer Reiseseite; die Buchungszeit wird angepasst. Ohne Zeitfenster sehen Gäste das nicht.",
+    "pickup": "Abholung",
+    "return": "Rückgabe",
+    "none": "Keine Zeitfenster.",
+    "places": "{count, plural, one {# Platz} other {# Plätze}}",
+    "pause": "pausieren",
+    "resume": "fortsetzen",
+    "remove": "Entfernen",
+    "addTitle": "Zeitfenster hinzufügen",
+    "kind": "Art",
+    "time": "Startzeit",
+    "capacity": "Buchungen pro Zeitfenster",
+    "add": "Hinzufügen",
+    "deadline": "Gäste können ändern bis (Stunden vorher)",
+    "save": "Speichern",
+    "added": "{count, plural, one {# Zeitfenster} other {# Zeitfenster}} hinzugefügt.",
+    "removed": "Zeitfenster entfernt.",
+    "saved": "Gespeichert.",
+    "chosenPickup": "Abholung {time} – vom Gast gewählt ({when}).",
+    "chosenReturn": "Rückgabe {time} – vom Gast gewählt ({when}).",
+    "errors": {
+      "values": "Prüfen Sie Zeit, Anzahl Buchungen (1–50), Tage und Stunden (0–336).",
+      "duplicate": "Diese Zeitfenster gibt es schon.",
+      "save": "Speichern fehlgeschlagen."
+    }
   }
 }
