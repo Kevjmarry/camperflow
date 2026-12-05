@@ -2,7 +2,7 @@
 
 import { useState, useEffect, FormEvent } from "react";
 import Link from "next/link";
-import { widgetEmbedSnippet } from "@/lib/widget/embedSnippet";
+import WidgetEmbedBuilder from "@/components/staff/WidgetEmbedBuilder";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
@@ -202,11 +202,6 @@ export default function AddonsPage() {
   const reviewFunnelEnabled = addonStates['review_funnel'] === true;
   const availabilityWidgetEnabled = addonStates['availability_widget'] === true;
   const onlineBookingEnabled = addonStates['online_booking'] === true;
-
-  // Embed snippet shown to staff
-  const embedSnippet = company?.id && typeof window !== 'undefined'
-    ? widgetEmbedSnippet(window.location.origin, locale, company.id)
-    : '';
 
   // ──────────────────────────────────────────────────────────────────────────
 
@@ -611,44 +606,18 @@ export default function AddonsPage() {
                     )}
                   </div>
 
-                  {/* Embed code preview */}
+                  {/* Embed options: mode, vehicles, language, colour → code, direct link, guides */}
                   <div style={{ marginLeft: "calc(16px + var(--space-3))" }}>
-                    <span className="label" style={{ display: "block", marginBottom: "var(--space-2)" }}>
-                      Embed code
-                    </span>
-                    <p className="helper-text" style={{ marginTop: 0, marginBottom: "var(--space-3)" }}>
-                      Paste this snippet into your website where you want the availability calendar to appear.
-                    </p>
-                    <pre style={{
-                      margin: 0,
-                      padding: "var(--space-4)",
-                      background: "rgb(var(--surface-alt, var(--surface)))",
-                      border: "1px solid rgb(var(--border))",
-                      borderRadius: "var(--radius)",
-                      fontSize: "12px",
-                      fontFamily: "monospace",
-                      color: "rgb(var(--text))",
-                      whiteSpace: "pre-wrap",
-                      wordBreak: "break-all",
-                      lineHeight: 1.6,
-                      opacity: availabilityWidgetEnabled ? 1 : 0.5,
-                    }}>
-                      {embedSnippet || '<iframe\n  src="/widget/[company-id]"\n  ...\n></iframe>'}
-                    </pre>
-                    {availabilityWidgetEnabled && embedSnippet && (
-                      <button
-                        type="button"
-                        className="btn"
-                        style={{
-                          marginTop: "var(--space-2)",
-                          fontSize: "12px",
-                          padding: "var(--space-1) var(--space-3)",
-                        }}
-                        onClick={() => navigator.clipboard?.writeText(embedSnippet)}
-                      >
-                        Copy
-                      </button>
-                    )}
+                    {company?.id && typeof window !== 'undefined' ? (
+                      <WidgetEmbedBuilder
+                        origin={window.location.origin}
+                        companyId={company.id}
+                        uiLocale={locale}
+                        vehicles={(allVehiclesSelected ? vehicles : vehicles.filter((v) => widgetVehicleIds.includes(v.id))).map((v) => ({ id: v.id, name: v.name }))}
+                        brandColor={company.primary_color ?? null}
+                        enabled={availabilityWidgetEnabled}
+                      />
+                    ) : null}
                   </div>
 
                   {/* Preview button */}

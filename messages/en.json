@@ -3627,5 +3627,63 @@
         "missing": "Missing at return"
       }
     }
+  },
+  "widgetEmbed": {
+    "modeLabel": "How it appears on your website",
+    "modes": {
+      "inline": "In the page",
+      "popup": "Button with popup",
+      "tab": "Side tab",
+      "floating": "Floating button"
+    },
+    "modeHelp": {
+      "inline": "The calendar shows where you paste the code and grows to fit.",
+      "popup": "A button where you paste the code; it opens the calendar in a window.",
+      "tab": "A tab on the edge of every page that has the code; it opens the calendar in a window.",
+      "floating": "A round button in the corner of every page that has the code; it opens the calendar in a window."
+    },
+    "language": "Language",
+    "buttonText": "Button text",
+    "buttonTextPlaceholder": "Book now",
+    "position": "Position",
+    "positions": {
+      "right": "Right",
+      "left": "Left"
+    },
+    "customColor": "Own colour for this embed",
+    "hideHeader": "Hide the widget title",
+    "vehicles": "Vehicles",
+    "vehiclesHelp": "Tick vehicles to show only those on this page (e.g. one van per page). None ticked = all your widget vehicles.",
+    "codeLabel": "Code for your website",
+    "codeHelp": "Paste it where the widget or button should go. Inline and button: in the page content. Side tab and floating button: once, anywhere on the page (e.g. the footer).",
+    "copy": "Copy",
+    "copied": "Copied",
+    "open": "Open",
+    "emailDeveloper": "Email this code to my web developer",
+    "emailSubject": "Booking widget code for our website",
+    "emailBody": "Hi,\n\nplease add our booking widget to the website by pasting this code where it should appear:\n\n{code}\n\nThanks!",
+    "linkLabel": "Direct link",
+    "linkHelp": "Opens the same calendar as a page: for emails, social media or a link on your website.",
+    "guidesTitle": "How to add it on WordPress, Wix, Squarespace or plain HTML",
+    "guides": {
+      "wordpress": {
+        "title": "WordPress",
+        "steps": "1. Edit the page and add a \"Custom HTML\" block where the widget should go.\n2. Paste the code into the block.\n3. Update the page and open it to check."
+      },
+      "wix": {
+        "title": "Wix",
+        "steps": "1. In the editor click Add (+) → Embed code → Embed HTML.\n2. Choose \"Code\", paste the code and click Update.\n3. Drag the box to size (for inline, make it tall), then publish."
+      },
+      "squarespace": {
+        "title": "Squarespace",
+        "steps": "1. Edit the page and add a \"Code\" block.\n2. Paste the code (leave \"Display source\" off).\n3. Save and check the live page (code blocks don't run in the editor preview)."
+      },
+      "html": {
+        "title": "Plain HTML / other builders",
+        "steps": "Paste the code into the page's HTML where the widget should go (side tab and floating button: anywhere, e.g. at the end of the page)."
+      }
+    },
+    "iframeTitle": "Without a script (iframe only)",
+    "iframeHelp": "For sites that don't allow scripts. The height then stays fixed."
   }
 }
