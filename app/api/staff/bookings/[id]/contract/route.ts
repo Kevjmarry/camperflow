@@ -199,6 +199,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     })
     if (q.ok) {
       for (const l of q.lines) {
+        if (l.kind === 'discount') continue // not requested here (no discountPercent); the agreed total below is what counts
         const charge = l.chargeId ? pricing.charges.find((c) => c.id === l.chargeId) : undefined
         lines.push({
           kind: l.kind,

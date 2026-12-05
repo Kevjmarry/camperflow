@@ -24,7 +24,8 @@ function embedOptions(sp: Record<string, string | string[] | undefined>) {
   const vehicles = first(sp.vehicles).split(",").map((x) => x.trim()).filter((x) => UUID_RE.test(x)).slice(0, 50);
   const color = /^#?[0-9a-f]{6}$/i.test(first(sp.color)) ? `#${first(sp.color).replace(/^#/, "")}` : null;
   const header = first(sp.header) === "0" ? false : first(sp.header) === "1" ? true : null;
-  return { vehicles, color, header };
+  const rebook = first(sp.rebook).trim(); // returning-guest offer code (checked in the database)
+  return { vehicles, color, header, rebook };
 }
 
 interface VehicleRow { id: string; name: string; registration: string; }
@@ -178,7 +179,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   // service-role client. Returns null unless the company switched widget prices on.
   const publicClient = await createClient();
   const { data: pricingRaw } = await publicClient.rpc("get_widget_pricing", { p_company_id: companyId });
-  const pricing = (pricingRaw ?? null) as PricingData | null;
+  let pricing = (pricingRaw ?? null) as PricingData | null;
 
   // Booking requests (booking PR 5): extras, packages and held dates through the narrow public
   // function from migration 098. NULL = the company doesn't take requests (enquiry form).
@@ -190,6 +191,20 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     if (requestOptions) {
       const { data: termsRaw } = await publicClient.rpc("get_widget_terms", { p_company_id: companyId, p_locale: locale });
       requestOptions = { ...requestOptions, terms: (termsRaw ?? null) as RequestTerms | null };
+    }
+  }
+
+  // Returning-guest discount (migration 125): ?rebook=<code> from the guest's trip page. Checked by
+  // get_rebook_offer (company, finished trip, still valid, not used); invalid codes are ignored.
+  let rebookPercent: number | null = null;
+  if (requestOptions && UUID_RE.test(embed.rebook)) {
+    const { data: offerRaw } = await publicClient.rpc("get_rebook_offer", { p_company_id: companyId, p_rebook_code: embed.rebook });
+    const offer = offerRaw as { percent?: number } | null;
+    if (offer?.percent) {
+      rebookPercent = Number(offer.percent);
+      const rebook = { code: embed.rebook, percent: rebookPercent };
+      requestOptions = { ...requestOptions, rebook };
+      if (pricing) pricing = { ...pricing, rebook };
     }
   }
 
@@ -249,6 +264,15 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
                 {headerSubtitle}
               </div>
             )}
+          </div>
+        )}
+
+        {rebookPercent != null && (
+          <div data-testid="widget-rebook" data-percent={rebookPercent} role="status" style={{
+            marginBottom: 16, padding: "10px 14px", borderRadius: 8, fontSize: 14,
+            background: "rgb(var(--wt-brand) / 0.1)", color: "rgb(var(--wt-text))",
+          }}>
+            {t("rebookBanner", { percent: rebookPercent })}
           </div>
         )}
 

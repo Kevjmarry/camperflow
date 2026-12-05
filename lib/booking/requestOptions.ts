@@ -40,4 +40,6 @@ export interface RequestOptions {
   held: RequestHeldDates[]
   /** Added by the widget page; null/absent = no terms published, no checkbox. */
   terms?: RequestTerms | null
+  /** Added by the widget page: a valid returning-guest offer (migration 125), sent with the request. */
+  rebook?: { code: string; percent: number } | null
 }

@@ -24,7 +24,8 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
   const locale = useLocale()
   if (!pricing || !vehicleId || !pickupDate || !returnDate) return null
 
-  const q = quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId })
+  // Returning-guest discount (migration 125): only when the page came with a valid offer.
+  const q = quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId, discountPercent: pricing.rebook?.percent ?? null })
   if (!q.ok && q.reason !== 'min_stay') return null
 
   const box: React.CSSProperties = {
@@ -53,7 +54,9 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
               ? (q.unit === 'day' ? t('rentalDays', { count: q.units }) : t('rentalNights', { count: q.units }))
               : l.kind === 'extra'
                 ? `${extraNames?.[l.catalogExtraId ?? ''] ?? ''} × ${l.quantity + (l.included ?? 0)}`
-                : localName(l.name, locale)}
+                : l.kind === 'discount'
+                  ? t('rebookDiscount', { percent: pricing.rebook?.percent ?? 0 })
+                  : localName(l.name, locale)}
           </span>
           <span>{money(l.amount)}</span>
         </div>

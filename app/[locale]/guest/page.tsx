@@ -265,7 +265,8 @@ try{
   // Guest portal PR 4 (migration 122): the "Pickup and return time" card when the company has slots.
   // Guest portal PR 5 (migration 123): problem / out-of-hours return / lost & found, when open.
   // Guest portal PR 6a: trip pack (company content) and trip photos (migration 124) cards.
-  const [{ data: tripRaw }, { data: contentRaw }, { data: slotsRaw }, { data: reportsRaw }, { data: photosRaw }] = await Promise.all([
+  // Guest portal PR 6b (migration 125): "book again" offer after a finished trip.
+  const [{ data: tripRaw }, { data: contentRaw }, { data: slotsRaw }, { data: reportsRaw }, { data: photosRaw }, { data: rebookRaw }] = await Promise.all([
     supabase.rpc("get_guest_trip_status", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
     booking.company_id
       ? supabase.from("company_settings").select(PACK_SELECT).eq("id", booking.company_id).maybeSingle()
@@ -273,7 +274,9 @@ try{
     token ? supabase.rpc("get_guest_slots", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
     token ? supabase.rpc("get_guest_reports", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
     token ? supabase.rpc("get_guest_trip_photos", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
+    token ? supabase.rpc("get_guest_rebook", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
   ]);
+  const rebook = rebookRaw as { available?: boolean; company_id?: string; percent?: number; valid_until?: string; used?: boolean; rebook_code?: string } | null;
   const photos = photosRaw as { enabled?: boolean; open?: boolean; photos?: unknown[] } | null;
   const showPhotos = !!photos && ((photos.enabled && photos.open) || (photos.photos?.length ?? 0) > 0);
   const hasPack = hasPackContent(tripPack(contentRaw as Record<string, unknown> | null, locale));
@@ -462,6 +465,23 @@ try{
           );
         })}
       </div>
+
+      {rebook?.available && (
+        <section className="surface" data-testid="guest-rebook" data-used={rebook.used ? "true" : "false"} style={{ padding: "var(--space-4)", marginTop: "var(--space-5)" }}>
+          <h3 style={{ fontSize: "18px", marginBottom: "var(--space-1)" }}>{tp("rebook.title", { percent: Number(rebook.percent) })}</h3>
+          <p style={{ color: "rgb(var(--muted))", fontSize: "14px", marginBottom: "var(--space-3)" }}>
+            {rebook.used
+              ? tp("rebook.used")
+              : tp("rebook.text", { date: new Date(rebook.valid_until ?? "").toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) })}
+          </p>
+          {!rebook.used && (
+            <a className="btn btn-primary" data-testid="guest-rebook-link"
+              href={`/${locale}/widget/${rebook.company_id}?rebook=${rebook.rebook_code}`} target="_blank" rel="noopener noreferrer">
+              {tp("rebook.button")}
+            </a>
+          )}
+        </section>
+      )}
 
       {trip?.park4night && (
         <section className="surface" data-testid="guest-park4night" style={{ padding: "var(--space-4)", marginTop: "var(--space-5)" }}>

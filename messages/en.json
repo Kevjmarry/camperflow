@@ -2696,7 +2696,8 @@
       "rentalDays": "{count, plural, one {# day} other {# days}}",
       "total": "Total incl. VAT",
       "note": "Estimate only. The final price is confirmed with your booking.",
-      "minStay": "Minimum stay for these dates: {n, plural, one {# night} other {# nights}}."
+      "minStay": "Minimum stay for these dates: {n, plural, one {# night} other {# nights}}.",
+      "rebookDiscount": "Returning guest −{percent}%"
     },
     "request": {
       "ctaButton": "Request booking",
@@ -2724,7 +2725,8 @@
         "accept": "I have read and accept the <link>terms & conditions</link>.",
         "required": "Please accept the terms & conditions to send your request."
       }
-    }
+    },
+    "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price."
   },
   "staffPricing": {
     "title": "Pricing",
@@ -2919,7 +2921,11 @@
       "invalid_price": "Please enter a valid price.",
       "generic": "Something went wrong. Please try again."
     },
-    "addonOff": "The Online booking add-on is not active for your company, so the widget does not take booking requests. Contact CamperFlow to activate it."
+    "addonOff": "The Online booking add-on is not active for your company, so the widget does not take booking requests. Contact CamperFlow to activate it.",
+    "rebook": {
+      "label": "Returning guest",
+      "value": "−{percent}% on the rental (earlier booking {number})"
+    }
   },
   "staffNotifications": {
     "back": "Back",
@@ -3403,6 +3409,12 @@
         "not_found": "Booking not found.",
         "generic": "Something went wrong. Please try again."
       }
+    },
+    "rebook": {
+      "title": "Book again with {percent}% off",
+      "text": "As a returning guest you get the discount on the rental price for your next trip. Valid until {date}.",
+      "used": "You've used this discount for a new booking request. Thank you!",
+      "button": "Choose dates"
     }
   },
   "contractSigning": {
@@ -3669,5 +3681,19 @@
     "helper": "After pickup, guests can share up to 10 photos with consent for your website and social media. They can withdraw it at any time; withdrawn photos show as \"don't use\" on the booking.",
     "saved": "Saved",
     "saveFailed": "Couldn't save. Only managers can change this."
+  },
+  "rebookSettings": {
+    "title": "Returning-guest discount",
+    "helper": "Optional. After a finished trip, guests see a \"Book again\" offer on their trip page. The discount is taken off the rental price only (not fees or extras), once per finished trip.",
+    "enabled": "Offer a returning-guest discount",
+    "percent": "Discount (%)",
+    "months": "Valid for (months after the trip)",
+    "note": "Needs booking requests in the widget. Changes apply to new requests; you can still change the final price when confirming.",
+    "save": "Save",
+    "saved": "Saved",
+    "errors": {
+      "values": "Discount must be 1–50 % and validity 1–60 months.",
+      "save": "Couldn't save. Only managers can change this."
+    }
   }
 }

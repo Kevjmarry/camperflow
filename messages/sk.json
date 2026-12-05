@@ -2696,7 +2696,8 @@
       "rentalDays": "{count, plural, one {# deň} few {# dni} other {# dní}}",
       "total": "Spolu vrátane DPH",
       "note": "Iba odhad. Konečná cena sa potvrdí s vašou rezerváciou.",
-      "minStay": "Minimálny pobyt pre tieto dátumy: {n, plural, one {# noc} few {# noci} other {# nocí}}."
+      "minStay": "Minimálny pobyt pre tieto dátumy: {n, plural, one {# noc} few {# noci} other {# nocí}}.",
+      "rebookDiscount": "Vracajúci sa hosť −{percent} %"
     },
     "request": {
       "ctaButton": "Požiadať o rezerváciu",
@@ -2724,7 +2725,8 @@
         "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
         "required": "Pre odoslanie žiadosti prosím potvrďte súhlas s obchodnými podmienkami."
       }
-    }
+    },
+    "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu."
   },
   "staffPricing": {
     "title": "Ceny",
@@ -2919,6 +2921,10 @@
       "label": "Podmienky",
       "accepted": "Verzia {version} ({language}) prijatá {at}",
       "emailed": "PDF odoslané hosťovi"
+    },
+    "rebook": {
+      "label": "Vracajúci sa hosť",
+      "value": "−{percent} % z prenájmu (predchádzajúca rezervácia {number})"
     }
   },
   "staffNotifications": {
@@ -3403,6 +3409,12 @@
         "not_found": "Rezervácia sa nenašla.",
         "generic": "Niečo sa pokazilo. Skúste znova."
       }
+    },
+    "rebook": {
+      "title": "Rezervujte znova so zľavou {percent} %",
+      "text": "Ako vracajúci sa hosť dostanete zľavu z ceny prenájmu na ďalšiu cestu. Platí do {date}.",
+      "used": "Túto zľavu ste využili pri novej žiadosti o rezerváciu. Ďakujeme!",
+      "button": "Vybrať termín"
     }
   },
   "contractSigning": {
@@ -3669,5 +3681,19 @@
     "helper": "Po vyzdvihnutí môžu hostia zdieľať až 10 fotiek so súhlasom pre váš web a sociálne siete. Súhlas môžu kedykoľvek odvolať; odvolané fotky sa pri rezervácii zobrazia ako „nepoužívať“.",
     "saved": "Uložené",
     "saveFailed": "Nepodarilo sa uložiť. Meniť to môžu iba manažéri."
+  },
+  "rebookSettings": {
+    "title": "Zľava pre vracajúcich sa hostí",
+    "helper": "Voliteľné. Po skončenej ceste hostia uvidia na stránke cesty ponuku „Rezervovať znova“. Zľava sa odpočíta iba z ceny prenájmu (nie z poplatkov ani doplnkov), raz za každú skončenú cestu.",
+    "enabled": "Ponúknuť zľavu vracajúcim sa hosťom",
+    "percent": "Zľava (%)",
+    "months": "Platnosť (mesiace po ceste)",
+    "note": "Vyžaduje žiadosti o rezerváciu vo widgete. Zmeny platia pre nové žiadosti; konečnú cenu môžete pri potvrdení stále upraviť.",
+    "save": "Uložiť",
+    "saved": "Uložené",
+    "errors": {
+      "values": "Zľava musí byť 1–50 % a platnosť 1–60 mesiacov.",
+      "save": "Nepodarilo sa uložiť. Meniť to môžu iba manažéri."
+    }
   }
 }

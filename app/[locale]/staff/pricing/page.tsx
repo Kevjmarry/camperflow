@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
 import ChargesSection from "./ChargesSection";
+import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 
 // Booking system PR 1: rental prices per vehicle, with seasons (migration 093).
@@ -288,6 +289,9 @@ export default function PricingPage() {
                 </div>
               </form>
             </section>
+
+            {/* ── Returning-guest discount (migration 125), saves on its own ── */}
+            {company?.id && <RebookDiscountSettings companyId={company.id} isAdmin={isAdmin} />}
 
             {/* ── Seasons ─────────────────────────────────────────────── */}
             <section style={card}>

@@ -38,6 +38,8 @@ export interface PricingData {
   charges: PricingCharge[];
   overrides: PricingOverride[];
   package_items: PricingPackageItem[];
+  /** Widget only: a valid returning-guest offer from the page URL (get_rebook_offer, migration 125). */
+  rebook?: { code: string; percent: number } | null;
 }
 
 export interface QuoteInput {
@@ -46,10 +48,12 @@ export interface QuoteInput {
   returnDate: string;   // YYYY-MM-DD
   extras?: Record<string, number>; // catalog extra id → quantity
   packageId?: string | null;
+  /** Returning-guest discount (migration 125): % off the rental price only, as a negative line. */
+  discountPercent?: number | null;
 }
 
 export interface QuoteLine {
-  kind: "rental" | "fee" | "package" | "extra";
+  kind: "rental" | "fee" | "package" | "extra" | "discount";
   chargeId?: string;
   catalogExtraId?: string;
   name?: I18n | null;
@@ -150,6 +154,11 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
       kind: "extra", chargeId: c.id, catalogExtraId: catalogId, quantity: chargeable, included: free,
       amount: round2(price(c, amount) * chargeable),
     });
+  }
+
+  const pct = Number(input.discountPercent);
+  if (pct > 0 && pct <= 50 && rental > 0) {
+    lines.push({ kind: "discount", quantity: 1, amount: -round2((rental * pct) / 100) });
   }
 
   const total = round2(lines.reduce((sum, l) => sum + l.amount, 0));

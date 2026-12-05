@@ -115,6 +115,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           locale, extras: chosenExtras, packageId: chosenPackage || null,
           website, startedAt: startedAt.current,
           termsDocumentId: options.terms && termsAccepted ? options.terms.id : null,
+          rebookCode: options.rebook?.code ?? null, // returning-guest discount (migration 125)
         }),
       })
       const data = await res.json().catch(() => ({}))

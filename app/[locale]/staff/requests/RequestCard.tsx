@@ -28,6 +28,10 @@ export interface RequestRow {
   decided_at: string | null;
   booking_id: string | null;
   created_at: string;
+  /** Returning-guest discount the request was sent with (migration 125). */
+  discount_percent?: number | null;
+  discount_amount?: number | null;
+  rebook_booking?: { booking_number: string | null } | null;
   /** T&C the guest accepted (migration 105), embedded by the Requests page. */
   terms_acceptances?: {
     accepted_at: string;
@@ -54,7 +58,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
 
   // Today's price for the same request, with the shared calculator.
   const q = pricing
-    ? quote(pricing, { vehicleId: req.vehicle_id, pickupDate: req.pickup_date, returnDate: req.return_date, extras: req.extras, packageId: req.package_id })
+    ? quote(pricing, { vehicleId: req.vehicle_id, pickupDate: req.pickup_date, returnDate: req.return_date, extras: req.extras, packageId: req.package_id, discountPercent: req.discount_percent ?? null })
     : null;
   const currentTotal = q?.ok ? q.total : null;
   const suggested = currentTotal ?? (req.estimated_total != null ? Number(req.estimated_total) : null);
@@ -130,6 +134,12 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
       {packageName && <div style={row}><span style={muted}>{t("package")}</span><span>{packageName}</span></div>}
       {extras.length > 0 && (
         <div style={row}><span style={muted}>{t("extras")}</span><span>{extras.map(([id, n]) => `${extraName(id)} × ${n}`).join(", ")}</span></div>
+      )}
+      {req.discount_percent != null && (
+        <div style={row} data-testid="request-rebook" data-percent={Number(req.discount_percent)}>
+          <span style={muted}>{t("rebook.label")}</span>
+          <span>{t("rebook.value", { percent: Number(req.discount_percent), number: req.rebook_booking?.booking_number ?? "–" })}</span>
+        </div>
       )}
       <div style={row}><span style={muted}>{t("estimate")}</span><span data-testid="request-estimate">{money(req.estimated_total)}</span></div>
       {req.status === "pending" && currentTotal != null && (

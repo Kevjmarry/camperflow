@@ -2696,7 +2696,8 @@
       "rentalDays": "{count, plural, one {# den} few {# dny} other {# dní}}",
       "total": "Celkem vč. DPH",
       "note": "Pouze odhad. Konečná cena bude potvrzena s vaší rezervací.",
-      "minStay": "Minimální pobyt pro tento termín: {n, plural, one {# noc} few {# noci} other {# nocí}}."
+      "minStay": "Minimální pobyt pro tento termín: {n, plural, one {# noc} few {# noci} other {# nocí}}.",
+      "rebookDiscount": "Vracející se host −{percent} %"
     },
     "request": {
       "ctaButton": "Požádat o rezervaci",
@@ -2724,7 +2725,8 @@
         "accept": "Přečetl(a) jsem si a souhlasím s <link>obchodními podmínkami</link>.",
         "required": "Pro odeslání žádosti prosím potvrďte souhlas s obchodními podmínkami."
       }
-    }
+    },
+    "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu."
   },
   "staffPricing": {
     "title": "Ceník",
@@ -2919,6 +2921,10 @@
       "label": "Podmínky",
       "accepted": "Verze {version} ({language}) přijata {at}",
       "emailed": "PDF odesláno hostovi"
+    },
+    "rebook": {
+      "label": "Vracející se host",
+      "value": "−{percent} % z pronájmu (předchozí rezervace {number})"
     }
   },
   "staffNotifications": {
@@ -3403,6 +3409,12 @@
         "not_found": "Rezervace nenalezena.",
         "generic": "Něco se pokazilo. Zkuste znovu."
       }
+    },
+    "rebook": {
+      "title": "Rezervujte znovu se slevou {percent} %",
+      "text": "Jako vracející se host dostanete slevu z ceny pronájmu na další cestu. Platí do {date}.",
+      "used": "Tuto slevu jste využili u nové žádosti o rezervaci. Děkujeme!",
+      "button": "Vybrat termín"
     }
   },
   "contractSigning": {
@@ -3669,5 +3681,19 @@
     "helper": "Po vyzvednutí mohou hosté sdílet až 10 fotek se souhlasem pro váš web a sociální sítě. Souhlas mohou kdykoli odvolat; odvolané fotky se u rezervace zobrazí jako „nepoužívat“.",
     "saved": "Uloženo",
     "saveFailed": "Nepodařilo se uložit. Měnit to mohou pouze manažeři."
+  },
+  "rebookSettings": {
+    "title": "Sleva pro vracející se hosty",
+    "helper": "Volitelné. Po skončené cestě hosté uvidí na stránce cesty nabídku „Rezervovat znovu“. Sleva se odečte pouze z ceny pronájmu (ne z poplatků ani doplňků), jednou za každou skončenou cestu.",
+    "enabled": "Nabídnout slevu vracejícím se hostům",
+    "percent": "Sleva (%)",
+    "months": "Platnost (měsíce po cestě)",
+    "note": "Vyžaduje žádosti o rezervaci ve widgetu. Změny platí pro nové žádosti; konečnou cenu můžete při potvrzení stále upravit.",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "errors": {
+      "values": "Sleva musí být 1–50 % a platnost 1–60 měsíců.",
+      "save": "Nepodařilo se uložit. Měnit to mohou pouze manažeři."
+    }
   }
 }

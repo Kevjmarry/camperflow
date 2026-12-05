@@ -2696,7 +2696,8 @@
       "rentalDays": "{count, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}",
       "total": "Razem z VAT",
       "note": "To tylko szacunek. Ostateczna cena zostanie potwierdzona przy rezerwacji.",
-      "minStay": "Minimalny pobyt w tych dniach: {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}."
+      "minStay": "Minimalny pobyt w tych dniach: {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}.",
+      "rebookDiscount": "Powracający gość −{percent}%"
     },
     "request": {
       "ctaButton": "Poproś o rezerwację",
@@ -2724,7 +2725,8 @@
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
         "required": "Zaakceptuj regulamin, aby wysłać prośbę."
       }
-    }
+    },
+    "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu."
   },
   "staffPricing": {
     "title": "Cennik",
@@ -2919,6 +2921,10 @@
       "label": "Regulamin",
       "accepted": "Wersja {version} ({language}) zaakceptowana {at}",
       "emailed": "PDF wysłany do gościa"
+    },
+    "rebook": {
+      "label": "Powracający gość",
+      "value": "−{percent}% od wynajmu (wcześniejsza rezerwacja {number})"
     }
   },
   "staffNotifications": {
@@ -3403,6 +3409,12 @@
         "not_found": "Nie znaleziono rezerwacji.",
         "generic": "Coś poszło nie tak. Spróbuj ponownie."
       }
+    },
+    "rebook": {
+      "title": "Zarezerwuj ponownie z rabatem {percent}%",
+      "text": "Jako powracający gość otrzymujesz rabat na cenę wynajmu przy kolejnej podróży. Ważny do {date}.",
+      "used": "Ten rabat został wykorzystany w nowej prośbie o rezerwację. Dziękujemy!",
+      "button": "Wybierz termin"
     }
   },
   "contractSigning": {
@@ -3669,5 +3681,19 @@
     "helper": "Po odbiorze goście mogą udostępnić do 10 zdjęć ze zgodą na Twoją stronę i media społecznościowe. Mogą ją w każdej chwili wycofać; wycofane zdjęcia w rezerwacji są oznaczone „nie używać”.",
     "saved": "Zapisano",
     "saveFailed": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić."
+  },
+  "rebookSettings": {
+    "title": "Rabat dla powracających gości",
+    "helper": "Opcjonalne. Po zakończonej podróży goście widzą na stronie podróży ofertę „Zarezerwuj ponownie”. Rabat dotyczy tylko ceny wynajmu (nie opłat ani dodatków), raz za każdą zakończoną podróż.",
+    "enabled": "Oferuj rabat powracającym gościom",
+    "percent": "Rabat (%)",
+    "months": "Ważny (miesiące po podróży)",
+    "note": "Wymaga próśb o rezerwację w widżecie. Zmiany dotyczą nowych próśb; cenę końcową nadal możesz zmienić przy potwierdzaniu.",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "errors": {
+      "values": "Rabat musi wynosić 1–50%, a ważność 1–60 miesięcy.",
+      "save": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić."
+    }
   }
 }

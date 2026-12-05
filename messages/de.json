@@ -2696,7 +2696,8 @@
       "rentalDays": "{count, plural, one {# Tag} other {# Tage}}",
       "total": "Gesamt inkl. MwSt.",
       "note": "Nur eine Schätzung. Der endgültige Preis wird mit Ihrer Buchung bestätigt.",
-      "minStay": "Mindestaufenthalt für diese Daten: {n, plural, one {# Nacht} other {# Nächte}}."
+      "minStay": "Mindestaufenthalt für diese Daten: {n, plural, one {# Nacht} other {# Nächte}}.",
+      "rebookDiscount": "Stammgast −{percent} %"
     },
     "request": {
       "ctaButton": "Buchung anfragen",
@@ -2724,7 +2725,8 @@
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",
         "required": "Bitte akzeptieren Sie die AGB, um Ihre Anfrage zu senden."
       }
-    }
+    },
+    "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis."
   },
   "staffPricing": {
     "title": "Preise",
@@ -2919,6 +2921,10 @@
       "label": "AGB",
       "accepted": "Version {version} ({language}) akzeptiert am {at}",
       "emailed": "PDF an den Gast gesendet"
+    },
+    "rebook": {
+      "label": "Wiederkehrender Gast",
+      "value": "−{percent} % auf die Miete (frühere Buchung {number})"
     }
   },
   "staffNotifications": {
@@ -3403,6 +3409,12 @@
         "not_found": "Buchung nicht gefunden.",
         "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
       }
+    },
+    "rebook": {
+      "title": "Erneut buchen mit {percent} % Rabatt",
+      "text": "Als wiederkehrender Gast erhalten Sie den Rabatt auf den Mietpreis Ihrer nächsten Reise. Gültig bis {date}.",
+      "used": "Sie haben diesen Rabatt für eine neue Buchungsanfrage genutzt. Danke!",
+      "button": "Termin wählen"
     }
   },
   "contractSigning": {
@@ -3669,5 +3681,19 @@
     "helper": "Nach der Abholung können Gäste bis zu 10 Fotos mit Einwilligung für Ihre Website und sozialen Medien teilen. Sie können jederzeit widerrufen; widerrufene Fotos stehen in der Buchung als „nicht verwenden“.",
     "saved": "Gespeichert",
     "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern."
+  },
+  "rebookSettings": {
+    "title": "Rabatt für wiederkehrende Gäste",
+    "helper": "Optional. Nach einer abgeschlossenen Reise sehen Gäste auf ihrer Reiseseite ein Angebot „Erneut buchen“. Der Rabatt gilt nur für den Mietpreis (nicht für Gebühren oder Extras), einmal pro abgeschlossener Reise.",
+    "enabled": "Rabatt für wiederkehrende Gäste anbieten",
+    "percent": "Rabatt (%)",
+    "months": "Gültig (Monate nach der Reise)",
+    "note": "Erfordert Buchungsanfragen im Widget. Änderungen gelten für neue Anfragen; den Endpreis können Sie beim Bestätigen weiterhin ändern.",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "errors": {
+      "values": "Rabatt muss 1–50 % und Gültigkeit 1–60 Monate sein.",
+      "save": "Speichern fehlgeschlagen. Nur Manager können das ändern."
+    }
   }
 }
