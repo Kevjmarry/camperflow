@@ -214,7 +214,12 @@ test('anonymous visitors and other companies get nothing', async ({ playwright, 
   const otherRows = await db.from('booking_extras').select('id').eq('company_id', OTHER_DEMO_ID);
   expect(otherRows.data ?? []).toEqual([]);
 
-  const ctx = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+  // Signed out, but still past Vercel's preview protection (so the answer comes from our route).
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  const ctx = await playwright.request.newContext({
+    baseURL, storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: bypass ? { 'x-vercel-protection-bypass': bypass } : {},
+  });
   expect((await ctx.get(`/api/staff/bookings/${bookingId}/extras`)).status()).toBe(401);
   expect((await ctx.post(`/api/staff/bookings/${bookingId}/extras`, { data: { action: 'apply', extras: {} } })).status()).toBe(401);
   await ctx.dispose();
