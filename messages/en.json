@@ -1217,7 +1217,8 @@
       "share": "Share",
       "shareTitle": "Guest booking access",
       "printHint": "Exports 400×400 px — ideal for 50×50 mm labels"
-    }
+    },
+    "idPhotosDeleted": "ID photos were deleted automatically on {date} (privacy setting on the Company page)."
   },
   "staffTeamMember": {
     "backToTeam": "Back to team",
@@ -3739,5 +3740,14 @@
       "duplicate": "These slots already exist.",
       "save": "Could not save."
     }
+  },
+  "idPhotoRetention": {
+    "title": "ID photos: automatic deletion",
+    "helper": "Photos of ID cards and driving licences taken at handover are deleted automatically this many days after the trip ends. Contracts and renter details are kept.",
+    "days": "Days after the return",
+    "save": "Save",
+    "saved": "Saved",
+    "errorRange": "Enter a whole number from {min} to {max}.",
+    "errorSave": "Could not save. Please try again."
   }
 }

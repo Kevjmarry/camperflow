@@ -1217,7 +1217,8 @@
       "share": "Udostępnij",
       "shareTitle": "Dostęp do rezerwacji gościa",
       "printHint": "Eksportuje 400×400 px — idealne dla etykiet 50×50 mm"
-    }
+    },
+    "idPhotosDeleted": "Zdjęcia dokumentów zostały automatycznie usunięte {date} (ustawienie prywatności na stronie Firma)."
   },
   "staffTeamMember": {
     "backToTeam": "Powrót do zespołu",
@@ -3739,5 +3740,14 @@
       "duplicate": "Te terminy już istnieją.",
       "save": "Nie udało się zapisać."
     }
+  },
+  "idPhotoRetention": {
+    "title": "Zdjęcia dokumentów: automatyczne usuwanie",
+    "helper": "Zdjęcia dowodów i praw jazdy z wydania są automatycznie usuwane tyle dni po zakończeniu podróży. Umowy i dane najemcy pozostają.",
+    "days": "Dni po zwrocie",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "errorRange": "Wpisz liczbę całkowitą od {min} do {max}.",
+    "errorSave": "Nie udało się zapisać. Spróbuj ponownie."
   }
 }
