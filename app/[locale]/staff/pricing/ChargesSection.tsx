@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
+import { fillTranslations, hasOtherLanguages, pickSource } from "@/lib/i18n/autoTranslate";
+import TranslationStatus from "@/components/staff/TranslationStatus";
 
 // Booking system PR 2: fees, priced extras and packages (migration 094).
 // Extras system phase 2 (migration 112): free, per passenger, VAT rate, min/max per line;
@@ -115,14 +117,30 @@ function ChargeCard({ initial, title, shared, onChanged }: {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const { companyId, isAdmin, vehicles, catalog, defaultLang, uiLang, unitLabel, currency, errorText } = shared;
   const disabled = !isAdmin || busy;
-  const otherLangs = locales.filter((l) => l !== defaultLang);
+  // Names are typed in the staff member's working language; the others are translated on save.
+  const mainLang = uiLang;
+  const otherLangs = locales.filter((l) => l !== mainLang);
+  const [autoLangs, setAutoLangs] = useState<Locale[]>([]);
+  const [trFailed, setTrFailed] = useState(false);
+  const tAuto = useTranslations("autoTranslate");
   const set = (patch: Partial<Draft>) => setD((prev) => ({ ...prev, ...patch }));
+
+  const translateAgain = async () => {
+    const src = pickSource(mainLang, defaultLang, d.names);
+    if (hasOtherLanguages([d.names, d.descs], src) && !window.confirm(tAuto("confirmAgain", { lang: src.toUpperCase() }))) return;
+    setBusy(true);
+    const tr = await fillTranslations([d.names, d.descs], src, true);
+    setBusy(false);
+    setTrFailed(!!tr.error);
+    setAutoLangs(tr.filled);
+    if (!tr.error) set({ names: tr.fields[0], descs: tr.fields[1] });
+  };
 
   const save = async () => {
     setMsg(null);
     const amount = d.calc === "free" ? 0 : Number(d.amount);
     const vat = numOrNull(d.vatRate), min = numOrNull(d.minAmount), max = numOrNull(d.maxAmount);
-    if (d.kind !== "extra" && !d.names[defaultLang]?.trim()) { setMsg({ ok: false, text: t("errors.nameRequired", { lang: defaultLang.toUpperCase() }) }); return; }
+    if (d.kind !== "extra" && !locales.some((l) => d.names[l]?.trim())) { setMsg({ ok: false, text: t("errors.nameRequired", { lang: mainLang.toUpperCase() }) }); return; }
     if (d.calc !== "free" && (d.amount.trim() === "" || !Number.isFinite(amount) || amount < 0)) { setMsg({ ok: false, text: t("errors.amount") }); return; }
     if (vat != null && !(vat >= 0 && vat <= 100)) { setMsg({ ok: false, text: t("errors.vat") }); return; }
     if ((min != null && !(min >= 0)) || (max != null && !(max >= 0)) || (min != null && max != null && min > max)) { setMsg({ ok: false, text: t("errors.minMax") }); return; }
@@ -136,11 +154,19 @@ function ChargeCard({ initial, title, shared, onChanged }: {
     if (d.contractCode.trim() && !CONTRACT_CODE_RE.test(d.contractCode.trim())) { setMsg({ ok: false, text: t("contractCode.invalid") }); return; }
 
     setBusy(true);
+    // Empty languages are translated automatically from the working language (or the default one).
+    let names = d.names, descs = d.descs;
+    setTrFailed(false); setAutoLangs([]);
+    if (d.kind !== "extra" && isAdmin) {
+      const tr = await fillTranslations([d.names, d.descs], pickSource(mainLang, defaultLang, d.names));
+      if (tr.error) setTrFailed(true);
+      else if (tr.filled.length) { names = tr.fields[0]; descs = tr.fields[1]; setAutoLangs(tr.filled); set({ names, descs }); }
+    }
     const row = {
       kind: d.kind,
       catalog_extra_id: d.kind === "extra" ? d.catalogExtraId : null,
-      name_i18n: d.kind === "extra" ? null : trimI18n(d.names),
-      description_i18n: d.kind === "package" ? trimI18n(d.descs) : null,
+      name_i18n: d.kind === "extra" ? null : trimI18n(names),
+      description_i18n: d.kind === "package" ? trimI18n(descs) : null,
       calc: d.calc,
       amount,
       max_quantity: d.kind === "extra" ? Number(d.maxQty) : 1,
@@ -218,17 +244,17 @@ function ChargeCard({ initial, title, shared, onChanged }: {
       ) : (
         <>
           <div>
-            <label className="label">{t("name")} ({defaultLang.toUpperCase()})</label>
-            <input className="input" data-testid="charge-name" value={d.names[defaultLang] ?? ""} disabled={disabled}
-              placeholder={d.kind === "fee" ? t("feePlaceholder") : t("packagePlaceholder")}
-              onChange={(e) => set({ names: { ...d.names, [defaultLang]: e.target.value } })} />
+            <label className="label">{t("name")} ({mainLang.toUpperCase()})</label>
+            <input className="input" data-testid="charge-name" value={d.names[mainLang] ?? ""} disabled={disabled}
+              placeholder={d.names[defaultLang] || (d.kind === "fee" ? t("feePlaceholder") : t("packagePlaceholder"))}
+              onChange={(e) => set({ names: { ...d.names, [mainLang]: e.target.value } })} />
           </div>
           {d.kind === "package" && (
             <div>
-              <label className="label">{t("perks")} ({defaultLang.toUpperCase()})</label>
-              <textarea className="input" rows={2} data-testid="charge-perks" value={d.descs[defaultLang] ?? ""} disabled={disabled}
-                placeholder={t("perksPlaceholder")} style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }}
-                onChange={(e) => set({ descs: { ...d.descs, [defaultLang]: e.target.value } })} />
+              <label className="label">{t("perks")} ({mainLang.toUpperCase()})</label>
+              <textarea className="input" rows={2} data-testid="charge-perks" value={d.descs[mainLang] ?? ""} disabled={disabled}
+                placeholder={d.descs[defaultLang] || t("perksPlaceholder")} style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }}
+                onChange={(e) => set({ descs: { ...d.descs, [mainLang]: e.target.value } })} />
             </div>
           )}
           <details>
@@ -236,8 +262,8 @@ function ChargeCard({ initial, title, shared, onChanged }: {
             <div style={{ ...grid, marginTop: "var(--space-2)" }}>
               {otherLangs.map((l) => (
                 <div key={l}>
-                  <label className="label">{t("name")} ({l.toUpperCase()})</label>
-                  <input className="input" value={d.names[l] ?? ""} disabled={disabled} placeholder={d.names[defaultLang] ?? ""}
+                  <label className="label">{t("name")} ({l.toUpperCase()}){autoLangs.includes(l) ? ` · ${tAuto("auto")}` : ""}</label>
+                  <input className="input" data-testid={`charge-name-${l}`} value={d.names[l] ?? ""} disabled={disabled} placeholder={d.names[mainLang] ?? ""}
                     onChange={(e) => set({ names: { ...d.names, [l]: e.target.value } })} />
                   {d.kind === "package" && (
                     <textarea className="input" rows={2} value={d.descs[l] ?? ""} disabled={disabled} placeholder={t("perks")}
@@ -247,6 +273,10 @@ function ChargeCard({ initial, title, shared, onChanged }: {
                 </div>
               ))}
             </div>
+            {isAdmin && (
+              <button type="button" className="btn btn-secondary" style={{ marginTop: "var(--space-2)" }} disabled={busy}
+                onClick={translateAgain} data-testid="charge-translate-again">{tAuto("again")}</button>
+            )}
           </details>
         </>
       )}
@@ -407,6 +437,7 @@ function ChargeCard({ initial, title, shared, onChanged }: {
           )}
         </div>
       )}
+      {d.kind !== "extra" && <TranslationStatus testId="charge-translated" filled={autoLangs} failed={trFailed} />}
     </div>
   );
 }

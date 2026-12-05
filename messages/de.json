@@ -2828,7 +2828,7 @@
       "packagePlaceholder": "VIP-Paket",
       "perks": "Inklusive",
       "perksPlaceholder": "Bevorzugte Übergabe, voller Tank, Willkommenspaket",
-      "otherLanguages": "Weitere Sprachen (optional, leer = Standardsprache)",
+      "otherLanguages": "Weitere Sprachen (leere werden beim Speichern automatisch übersetzt)",
       "percentLabel": "Prozent des Mietpreises",
       "amountLabel": "Preis ({currency})",
       "calcLabel": "Berechnung",
@@ -2928,7 +2928,7 @@
       "defaultSelected": "Standardmäßig ausgewählt",
       "onChecklist": "Auf Checklisten",
       "active": "Aktiv",
-      "otherLanguages": "Weitere Sprachen (optional, leer = Standardsprache)",
+      "otherLanguages": "Weitere Sprachen (leere werden beim Speichern automatisch übersetzt)",
       "save": "Speichern",
       "saved": "Gespeichert",
       "delete": "Löschen",
@@ -3739,5 +3739,12 @@
       "duplicate": "Diese Zeitfenster gibt es schon.",
       "save": "Speichern fehlgeschlagen."
     }
+  },
+  "autoTranslate": {
+    "note": "Automatisch übersetzt in {langs}. Sie können die Texte prüfen und ändern.",
+    "failed": "Gespeichert, aber die automatische Übersetzung hat nicht funktioniert. Versuchen Sie „Neu übersetzen“ oder geben Sie die anderen Sprachen selbst ein.",
+    "auto": "automatisch",
+    "again": "Neu übersetzen",
+    "confirmAgain": "Alle anderen Sprachen durch eine neue Übersetzung aus {lang} ersetzen? Ihre Änderungen in diesen Sprachen gehen verloren."
   }
 }
