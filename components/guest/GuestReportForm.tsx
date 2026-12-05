@@ -4,13 +4,13 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import { FUEL_LEVELS, MAX_PHOTOS, MIN_PHOTOS, uploadGuestPhotos, type ReportKind } from '@/lib/guest/reports'
+import { FUEL_LEVELS, MAX_PHOTOS, MIN_PHOTOS, isVehiclePhotos, uploadGuestPhotos, type ReportKind } from '@/lib/guest/reports'
 
 // Guest portal PR 5 (migration 123): one form per kind (problem, out-of-hours return, lost item).
 // Photos go up through single-use tickets (no guest account); the report is checked again in
 // guest_submit_report(). Once sent it can't be changed.
 
-const ERRORS = ['closed', 'invalid_input', 'too_many', 'already_sent', 'photos', 'upload', 'not_found']
+const ERRORS = ['closed', 'invalid_input', 'too_many', 'already_sent', 'photos', 'upload', 'not_found', 'disabled']
 
 export default function GuestReportForm({ code, token, kind }: { code: string; token: string; kind: ReportKind }) {
   const t = useTranslations('guestPortal.reports')
@@ -55,6 +55,7 @@ export default function GuestReportForm({ code, token, kind }: { code: string; t
     }
     const details = kind === 'problem' ? { urgency, description: description.trim() }
       : kind === 'lost_item' ? { description: description.trim(), where: where.trim() }
+      : isVehiclePhotos(kind) ? { note: note.trim() }
       : { km: km.trim(), fuel, keys_in_box: true, note: note.trim() }
     const { data, error } = await supabase.rpc('guest_submit_report', {
       p_code: code, p_token: token, p_kind: kind, p_details: details, p_photos: up.paths,
@@ -117,9 +118,15 @@ export default function GuestReportForm({ code, token, kind }: { code: string; t
         </>
       )}
 
+      {isVehiclePhotos(kind) && (
+        <label style={label}>{t('fields.vehicleNote')}
+          <textarea className="input" rows={2} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} data-testid={`${p}-note`} />
+        </label>
+      )}
+
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span style={{ fontSize: 14 }}>
-          {kind === 'self_return' ? t('photos.selfReturn', { min, max }) : t('photos.optional', { max })}
+          {kind === 'self_return' || isVehiclePhotos(kind) ? t('photos.selfReturn', { min, max }) : t('photos.optional', { max })}
         </span>
         <input type="file" accept="image/*" multiple disabled={busy || files.length >= max}
           onChange={(e) => { addFiles(e.target.files); e.target.value = '' }} data-testid={`${p}-photos`} />

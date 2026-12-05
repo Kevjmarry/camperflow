@@ -117,6 +117,14 @@ const icons: Record<string, ReactNode> = {
       </svg>
     </div>
   ),
+  vehiclePhotos: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M3 8h3l2-3h8l2 3h3v11H3z" />
+        <circle cx="12" cy="13" r="3.5" strokeWidth="2" />
+      </svg>
+    </div>
+  ),
   selfReturn: (
     <div style={iconWrap}>
       <svg width="24" height="24" stroke="currentColor" fill="none">
@@ -281,7 +289,7 @@ try{
   const photos = photosRaw as { enabled?: boolean; open?: boolean; photos?: unknown[] } | null;
   const showPhotos = !!photos && ((photos.enabled && photos.open) || (photos.photos?.length ?? 0) > 0);
   const hasPack = hasPackContent(tripPack(contentRaw as Record<string, unknown> | null, locale));
-  const reports = reportsRaw as { problem_open?: boolean; lost_open?: boolean; self_return_open?: boolean; reports?: unknown[] } | null;
+  const reports = reportsRaw as { problem_open?: boolean; lost_open?: boolean; self_return_open?: boolean; pickup_photos_open?: boolean; return_photos_open?: boolean; reports?: unknown[] } | null;
   const showReport = !!reports && (reports.problem_open || reports.lost_open || (reports.reports?.length ?? 0) > 0);
   const slotsEnabled = (slotsRaw as { enabled?: boolean } | null)?.enabled === true;
   const trip = tripRaw as (TripStatus & { park4night: boolean }) | null;
@@ -291,6 +299,7 @@ try{
   const cards: { key: string; functional: boolean; href: string }[] = [
     { key: "bookingDetails", functional: true, href: `/${locale}/guest/bookings/${code}${guestTokenQuery(token)}` },
     ...(slotsEnabled ? [{ key: "slots", functional: true, href: `/${locale}/guest/slots?${guestQuery(code, token)}` }] : []),
+    ...(reports?.pickup_photos_open || reports?.return_photos_open ? [{ key: "vehiclePhotos", functional: true, href: `/${locale}/guest/report?${guestQuery(code, token)}#vehicle-photos` }] : []),
     ...(reports?.self_return_open ? [{ key: "selfReturn", functional: true, href: `/${locale}/guest/report?${guestQuery(code, token)}#self-return` }] : []),
     ...(showReport ? [{ key: "report", functional: true, href: `/${locale}/guest/report?${guestQuery(code, token)}` }] : []),
     { key: "pickupInfo",     functional: true, href: `/${locale}/guest/pickup?${guestQuery(code, token)}` },

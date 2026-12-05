@@ -1548,7 +1548,8 @@
       "report": "Report a problem / lost item",
       "selfReturn": "Return out of hours",
       "pack": "Trip pack (print / PDF)",
-      "photos": "Share your trip photos"
+      "photos": "Share your trip photos",
+      "vehiclePhotos": "Photos of the vehicle"
     }
   },
   "staffGuestContent": {
@@ -1611,7 +1612,8 @@
       "quickFixes": "Quick fixes",
       "howToVideos": "How-to videos",
       "selfReturnSection": "Out-of-hours return",
-      "tripPhotosSection": "Guest trip photos"
+      "tripPhotosSection": "Guest trip photos",
+      "vehiclePhotosSection": "Guests' vehicle photos"
     },
     "helpers": {
       "bringItems": "What guests should pack themselves, one item per line. Shown with “Included items” on the guest packing list.",
@@ -3386,7 +3388,9 @@
       "kinds": {
         "problem": "Problem",
         "self_return": "Out-of-hours return",
-        "lost_item": "Lost item"
+        "lost_item": "Lost item",
+        "pickup_photos": "Photos at pickup",
+        "return_photos": "Photos at return"
       },
       "statuses": {
         "open": "Received",
@@ -3405,7 +3409,8 @@
         "km": "Km on the dashboard",
         "fuel": "Fuel level",
         "note": "Anything we should know? (optional)",
-        "keys": "The keys are in the key box"
+        "keys": "The keys are in the key box",
+        "vehicleNote": "Anything to point out? (optional)"
       },
       "fuel": {
         "empty": "Empty",
@@ -3422,12 +3427,16 @@
       "submit": {
         "problem": "Send report",
         "self_return": "Confirm return",
-        "lost_item": "Send"
+        "lost_item": "Send",
+        "pickup_photos": "Save photos",
+        "return_photos": "Save photos"
       },
       "sent": {
         "problem": "Thanks, we got your report. We'll get back to you.",
         "self_return": "Thanks, your return is recorded. Have a good trip home!",
-        "lost_item": "Thanks, we'll look for it and reply here."
+        "lost_item": "Thanks, we'll look for it and reply here.",
+        "pickup_photos": "Thanks, your photos are saved with your booking.",
+        "return_photos": "Thanks, your photos are saved with your booking."
       },
       "errors": {
         "minPhotos": "Please add at least {count} photos.",
@@ -3440,7 +3449,18 @@
         "photos": "The photos didn't upload. Please try again.",
         "upload": "A photo couldn't be uploaded. Check your connection and try again.",
         "not_found": "Booking not found.",
-        "generic": "Something went wrong. Please try again or call us."
+        "generic": "Something went wrong. Please try again or call us.",
+        "disabled": "This isn't available for your booking."
+      },
+      "vehiclePhotos": {
+        "pickup_photos": {
+          "title": "Your photos at pickup",
+          "intro": "Take a few photos of the vehicle as you get it: outside from all sides, and any scratch or dent you notice. They are saved with your booking."
+        },
+        "return_photos": {
+          "title": "Your photos at return",
+          "intro": "Take a few photos of the vehicle as you leave it: outside from all sides, the inside and the dashboard. They are saved with your booking."
+        }
       }
     },
     "pack": {
@@ -3733,7 +3753,9 @@
     "kinds": {
       "problem": "Problem during the trip",
       "self_return": "Out-of-hours return",
-      "lost_item": "Lost item"
+      "lost_item": "Lost item",
+      "pickup_photos": "Guest's photos at pickup",
+      "return_photos": "Guest's photos at return"
     },
     "needHelp": "needs help now",
     "sentAt": "sent {when}",
@@ -3796,5 +3818,12 @@
       "values": "Discount must be 1–50 % and validity 1–60 months.",
       "save": "Couldn't save. Only managers can change this."
     }
+  },
+  "vehiclePhotosSettings": {
+    "label": "Ask guests for their own vehicle photos at pickup and return",
+    "helper": "On the pickup day and the return day, the trip page asks for 2 to 8 photos. They show on the booking and go into the evidence package. Guests can't change them afterwards.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Could not save. Please try again."
   }
 }

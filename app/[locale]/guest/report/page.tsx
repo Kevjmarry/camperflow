@@ -37,7 +37,7 @@ export default async function GuestReportPage({ params, searchParams }: PageProp
 
   const section: React.CSSProperties = { padding: "var(--space-5)", display: "flex", flexDirection: "column", gap: "var(--space-3)" };
   const date = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
-  const nothing = !r.problem_open && !r.lost_open && !r.self_return_open;
+  const nothing = !r.problem_open && !r.lost_open && !r.self_return_open && !r.pickup_photos_open && !r.return_photos_open;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)", maxWidth: "700px", margin: "0 auto" }}>
@@ -61,6 +61,14 @@ export default async function GuestReportPage({ params, searchParams }: PageProp
           </p>
         )}
       </div>
+
+      {(["pickup_photos", "return_photos"] as const).filter((k) => r[`${k}_open`]).map((k) => (
+        <section key={k} id="vehicle-photos" className="surface" data-testid={`report-${k}`} style={section}>
+          <h2 style={{ fontSize: 18, margin: 0 }}>{t(`vehiclePhotos.${k}.title`)}</h2>
+          <p style={{ margin: 0, fontSize: 14, color: "rgb(var(--muted))" }}>{t(`vehiclePhotos.${k}.intro`)}</p>
+          <GuestReportForm code={code} token={token} kind={k} />
+        </section>
+      ))}
 
       {r.self_return_open && (
         <section id="self-return" className="surface" data-testid="report-self-return" style={section}>

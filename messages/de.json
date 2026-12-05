@@ -1548,7 +1548,8 @@
       "report": "Problem / Fundsache melden",
       "selfReturn": "Rückgabe außerhalb der Öffnungszeiten",
       "pack": "Reisemappe (Drucken / PDF)",
-      "photos": "Reisefotos teilen"
+      "photos": "Reisefotos teilen",
+      "vehiclePhotos": "Fotos vom Fahrzeug"
     }
   },
   "staffGuestContent": {
@@ -1611,7 +1612,8 @@
       "quickFixes": "Schnelle Lösungen",
       "howToVideos": "Anleitungsvideos",
       "selfReturnSection": "Rückgabe außerhalb der Öffnungszeiten",
-      "tripPhotosSection": "Reisefotos der Gäste"
+      "tripPhotosSection": "Reisefotos der Gäste",
+      "vehiclePhotosSection": "Fahrzeugfotos der Gäste"
     },
     "helpers": {
       "bringItems": "Was Gäste selbst einpacken sollen, ein Eintrag pro Zeile. Erscheint zusammen mit „Inklusive“ auf der Packliste der Gäste.",
@@ -3386,7 +3388,9 @@
       "kinds": {
         "problem": "Problem",
         "self_return": "Rückgabe außerhalb der Öffnungszeiten",
-        "lost_item": "Fundsache"
+        "lost_item": "Fundsache",
+        "pickup_photos": "Fotos bei der Abholung",
+        "return_photos": "Fotos bei der Rückgabe"
       },
       "statuses": {
         "open": "Eingegangen",
@@ -3405,7 +3409,8 @@
         "km": "Km-Stand",
         "fuel": "Tankfüllung",
         "note": "Etwas, das wir wissen sollten? (optional)",
-        "keys": "Die Schlüssel sind im Schlüsselkasten"
+        "keys": "Die Schlüssel sind im Schlüsselkasten",
+        "vehicleNote": "Etwas zu beachten? (optional)"
       },
       "fuel": {
         "empty": "Leer",
@@ -3422,12 +3427,16 @@
       "submit": {
         "problem": "Meldung senden",
         "self_return": "Rückgabe bestätigen",
-        "lost_item": "Senden"
+        "lost_item": "Senden",
+        "pickup_photos": "Fotos speichern",
+        "return_photos": "Fotos speichern"
       },
       "sent": {
         "problem": "Danke, Ihre Meldung ist eingegangen. Wir melden uns.",
         "self_return": "Danke, Ihre Rückgabe ist erfasst. Gute Heimreise!",
-        "lost_item": "Danke, wir suchen danach und antworten hier."
+        "lost_item": "Danke, wir suchen danach und antworten hier.",
+        "pickup_photos": "Danke, Ihre Fotos sind bei Ihrer Buchung gespeichert.",
+        "return_photos": "Danke, Ihre Fotos sind bei Ihrer Buchung gespeichert."
       },
       "errors": {
         "minPhotos": "Bitte fügen Sie mindestens {count} Fotos hinzu.",
@@ -3440,7 +3449,18 @@
         "photos": "Die Fotos wurden nicht hochgeladen. Bitte erneut versuchen.",
         "upload": "Ein Foto konnte nicht hochgeladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
         "not_found": "Buchung nicht gefunden.",
-        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen oder anrufen."
+        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen oder anrufen.",
+        "disabled": "Für Ihre Buchung nicht verfügbar."
+      },
+      "vehiclePhotos": {
+        "pickup_photos": {
+          "title": "Ihre Fotos bei der Abholung",
+          "intro": "Machen Sie ein paar Fotos vom Fahrzeug bei der Übernahme: außen von allen Seiten und jeden Kratzer oder jede Delle. Sie werden mit Ihrer Buchung gespeichert."
+        },
+        "return_photos": {
+          "title": "Ihre Fotos bei der Rückgabe",
+          "intro": "Machen Sie ein paar Fotos vom Fahrzeug bei der Rückgabe: außen von allen Seiten, innen und das Armaturenbrett. Sie werden mit Ihrer Buchung gespeichert."
+        }
       }
     },
     "pack": {
@@ -3733,7 +3753,9 @@
     "kinds": {
       "problem": "Problem während der Reise",
       "self_return": "Rückgabe außerhalb der Öffnungszeiten",
-      "lost_item": "Fundsache"
+      "lost_item": "Fundsache",
+      "pickup_photos": "Fotos des Gastes bei der Abholung",
+      "return_photos": "Fotos des Gastes bei der Rückgabe"
     },
     "needHelp": "braucht sofort Hilfe",
     "sentAt": "gesendet {when}",
@@ -3796,5 +3818,12 @@
       "values": "Rabatt muss 1–50 % und Gültigkeit 1–60 Monate sein.",
       "save": "Speichern fehlgeschlagen. Nur Manager können das ändern."
     }
+  },
+  "vehiclePhotosSettings": {
+    "label": "Gäste bei Abholung und Rückgabe um eigene Fahrzeugfotos bitten",
+    "helper": "Am Abhol- und am Rückgabetag fragt die Reiseseite nach 2 bis 8 Fotos. Sie erscheinen bei der Buchung und im Beweispaket. Gäste können sie danach nicht ändern.",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
   }
 }

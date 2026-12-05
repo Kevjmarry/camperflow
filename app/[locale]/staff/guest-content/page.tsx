@@ -8,6 +8,7 @@ import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import BackLink from "@/components/staff/BackLink";
 import SelfReturnSettings from "@/components/staff/SelfReturnSettings";
+import VehiclePhotosSettings from "@/components/staff/VehiclePhotosSettings";
 import TripPhotosSettings from "@/components/staff/TripPhotosSettings";
 import { localeNames, type Locale } from "@/i18n";
 
@@ -895,6 +896,18 @@ export default function GuestContentPage() {
                         {t("labels.selfReturnSection")}
                       </summary>
                       <SelfReturnSettings companyId={companyId} isAdmin={isAdmin} />
+                    </details>
+                  </div>
+                )}
+
+                {/* Guests' own vehicle photos at pickup and return (migration 130): saves on its own */}
+                {companyId && (
+                  <div>
+                    <details>
+                      <summary data-testid="guest-content-vehicle-photos" style={{ cursor: "pointer", fontSize: "20px", color: "rgb(var(--text))", marginBottom: "var(--space-4)", userSelect: "none" }}>
+                        {t("labels.vehiclePhotosSection")}
+                      </summary>
+                      <VehiclePhotosSettings companyId={companyId} isAdmin={isAdmin} />
                     </details>
                   </div>
                 )}

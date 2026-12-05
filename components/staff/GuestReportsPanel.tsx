@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import { GUEST_REPORT_BUCKET, type ReportKind, type ReportStatus } from '@/lib/guest/reports'
+import { GUEST_REPORT_BUCKET, isVehiclePhotos, type ReportKind, type ReportStatus } from '@/lib/guest/reports'
 
 // Guest portal PR 5 (migration 123): what the guest sent from the trip page (problems, out-of-hours
 // return, lost items), on the staff booking page and the return checklist. Read-only evidence: the
@@ -78,6 +78,7 @@ export default function GuestReportsPanel({ bookingId, companyId, canManage = tr
                 {typeof d.note === 'string' && d.note ? ` · ${d.note}` : ''}
               </span>
             )}
+            {isVehiclePhotos(r.kind) && typeof d.note === 'string' && d.note && <span data-testid="guest-report-note">{d.note}</span>}
             {r.photos.length > 0 && (
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }} data-testid="guest-report-photos" data-count={r.photos.length}>
                 {r.photos.map((p) => urls[p] ? (

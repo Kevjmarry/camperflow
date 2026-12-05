@@ -1548,7 +1548,8 @@
       "report": "Zgłoś problem / zgubę",
       "selfReturn": "Zwrot poza godzinami otwarcia",
       "pack": "Pakiet podróży (druk / PDF)",
-      "photos": "Udostępnij zdjęcia z podróży"
+      "photos": "Udostępnij zdjęcia z podróży",
+      "vehiclePhotos": "Zdjęcia pojazdu"
     }
   },
   "staffGuestContent": {
@@ -1611,7 +1612,8 @@
       "quickFixes": "Szybkie rozwiązania",
       "howToVideos": "Filmy instruktażowe",
       "selfReturnSection": "Zwrot poza godzinami otwarcia",
-      "tripPhotosSection": "Zdjęcia gości z podróży"
+      "tripPhotosSection": "Zdjęcia gości z podróży",
+      "vehiclePhotosSection": "Zdjęcia pojazdu od gości"
     },
     "helpers": {
       "bringItems": "Co goście mają spakować sami, jedna pozycja w wierszu. Pokazywane razem z „W cenie” na liście do spakowania.",
@@ -3386,7 +3388,9 @@
       "kinds": {
         "problem": "Problem",
         "self_return": "Zwrot poza godzinami",
-        "lost_item": "Zguba"
+        "lost_item": "Zguba",
+        "pickup_photos": "Zdjęcia przy odbiorze",
+        "return_photos": "Zdjęcia przy zwrocie"
       },
       "statuses": {
         "open": "Otrzymane",
@@ -3405,7 +3409,8 @@
         "km": "Stan licznika (km)",
         "fuel": "Poziom paliwa",
         "note": "Coś, o czym powinniśmy wiedzieć? (opcjonalnie)",
-        "keys": "Kluczyki są w skrytce na klucze"
+        "keys": "Kluczyki są w skrytce na klucze",
+        "vehicleNote": "Coś do zgłoszenia? (opcjonalnie)"
       },
       "fuel": {
         "empty": "Pusty",
@@ -3422,12 +3427,16 @@
       "submit": {
         "problem": "Wyślij zgłoszenie",
         "self_return": "Potwierdź zwrot",
-        "lost_item": "Wyślij"
+        "lost_item": "Wyślij",
+        "pickup_photos": "Zapisz zdjęcia",
+        "return_photos": "Zapisz zdjęcia"
       },
       "sent": {
         "problem": "Dziękujemy, otrzymaliśmy zgłoszenie. Odezwiemy się.",
         "self_return": "Dziękujemy, zwrot został zapisany. Szczęśliwej drogi do domu!",
-        "lost_item": "Dziękujemy, poszukamy i odpowiemy tutaj."
+        "lost_item": "Dziękujemy, poszukamy i odpowiemy tutaj.",
+        "pickup_photos": "Dziękujemy, zdjęcia zostały zapisane przy rezerwacji.",
+        "return_photos": "Dziękujemy, zdjęcia zostały zapisane przy rezerwacji."
       },
       "errors": {
         "minPhotos": "Dodaj co najmniej {count} zdjęcia.",
@@ -3440,7 +3449,18 @@
         "photos": "Zdjęcia się nie przesłały. Spróbuj ponownie.",
         "upload": "Nie udało się przesłać zdjęcia. Sprawdź połączenie i spróbuj ponownie.",
         "not_found": "Nie znaleziono rezerwacji.",
-        "generic": "Coś poszło nie tak. Spróbuj ponownie lub zadzwoń."
+        "generic": "Coś poszło nie tak. Spróbuj ponownie lub zadzwoń.",
+        "disabled": "Niedostępne dla Twojej rezerwacji."
+      },
+      "vehiclePhotos": {
+        "pickup_photos": {
+          "title": "Twoje zdjęcia przy odbiorze",
+          "intro": "Zrób kilka zdjęć pojazdu przy odbiorze: z zewnątrz ze wszystkich stron i każdą rysę lub wgniecenie. Zostaną zapisane przy rezerwacji."
+        },
+        "return_photos": {
+          "title": "Twoje zdjęcia przy zwrocie",
+          "intro": "Zrób kilka zdjęć pojazdu przy zwrocie: z zewnątrz ze wszystkich stron, wnętrze i deskę rozdzielczą. Zostaną zapisane przy rezerwacji."
+        }
       }
     },
     "pack": {
@@ -3733,7 +3753,9 @@
     "kinds": {
       "problem": "Problem w trakcie podróży",
       "self_return": "Zwrot poza godzinami",
-      "lost_item": "Zguba"
+      "lost_item": "Zguba",
+      "pickup_photos": "Zdjęcia gościa przy odbiorze",
+      "return_photos": "Zdjęcia gościa przy zwrocie"
     },
     "needHelp": "potrzebuje pomocy teraz",
     "sentAt": "wysłano {when}",
@@ -3796,5 +3818,12 @@
       "values": "Rabat musi wynosić 1–50%, a ważność 1–60 miesięcy.",
       "save": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić."
     }
+  },
+  "vehiclePhotosSettings": {
+    "label": "Proś gości o własne zdjęcia pojazdu przy odbiorze i zwrocie",
+    "helper": "W dniu odbioru i zwrotu strona podróży prosi o 2 do 8 zdjęć. Widać je przy rezerwacji i trafiają do pakietu dowodów. Goście nie mogą ich potem zmienić.",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "saveFailed": "Nie udało się zapisać. Spróbuj ponownie."
   }
 }

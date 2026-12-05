@@ -2,11 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 // Guest portal PR 5 (migration 123): problem reports, out-of-hours return and lost & found.
 
-export type ReportKind = 'problem' | 'self_return' | 'lost_item'
+export type ReportKind = 'problem' | 'self_return' | 'lost_item' | 'pickup_photos' | 'return_photos'
 export type ReportStatus = 'open' | 'handled' | 'found' | 'not_found'
 export const GUEST_REPORT_BUCKET = 'guest-report-photos'
-export const MAX_PHOTOS: Record<ReportKind, number> = { problem: 6, self_return: 8, lost_item: 2 }
-export const MIN_PHOTOS: Record<ReportKind, number> = { problem: 0, self_return: 4, lost_item: 0 }
+export const MAX_PHOTOS: Record<ReportKind, number> = { problem: 6, self_return: 8, lost_item: 2, pickup_photos: 8, return_photos: 8 }
+export const MIN_PHOTOS: Record<ReportKind, number> = { problem: 0, self_return: 4, lost_item: 0, pickup_photos: 2, return_photos: 2 }
+export const isVehiclePhotos = (k: ReportKind) => k === 'pickup_photos' || k === 'return_photos'
 export const FUEL_LEVELS = ['empty', 'quarter', 'half', 'three_quarters', 'full'] as const
 
 export interface GuestReport {
@@ -25,6 +26,8 @@ export interface GuestReportsResult {
   problem_open: boolean
   lost_open: boolean
   self_return_open: boolean
+  pickup_photos_open?: boolean
+  return_photos_open?: boolean
   self_return_instructions: string | null
   reports: GuestReport[]
 }

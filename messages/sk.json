@@ -1548,7 +1548,8 @@
       "report": "Nahlásiť problém / stratenú vec",
       "selfReturn": "Vrátenie mimo otváracích hodín",
       "pack": "Cestovný balík (tlač / PDF)",
-      "photos": "Zdieľať fotky z cesty"
+      "photos": "Zdieľať fotky z cesty",
+      "vehiclePhotos": "Fotky vozidla"
     }
   },
   "staffGuestContent": {
@@ -1611,7 +1612,8 @@
       "quickFixes": "Rýchle opravy",
       "howToVideos": "Návody (videá)",
       "selfReturnSection": "Vrátenie mimo otváracích hodín",
-      "tripPhotosSection": "Fotky hostí z cesty"
+      "tripPhotosSection": "Fotky hostí z cesty",
+      "vehiclePhotosSection": "Fotky vozidla od hostí"
     },
     "helpers": {
       "bringItems": "Čo si majú hostia zbaliť sami, jedna položka na riadok. Zobrazí sa spolu s „V cene“ v zozname na balenie.",
@@ -3386,7 +3388,9 @@
       "kinds": {
         "problem": "Problém",
         "self_return": "Vrátenie mimo otváracích hodín",
-        "lost_item": "Stratená vec"
+        "lost_item": "Stratená vec",
+        "pickup_photos": "Fotky pri prevzatí",
+        "return_photos": "Fotky pri vrátení"
       },
       "statuses": {
         "open": "Prijaté",
@@ -3405,7 +3409,8 @@
         "km": "Stav km",
         "fuel": "Stav paliva",
         "note": "Niečo, čo by sme mali vedieť? (nepovinné)",
-        "keys": "Kľúče sú v schránke na kľúče"
+        "keys": "Kľúče sú v schránke na kľúče",
+        "vehicleNote": "Chcete na niečo upozorniť? (voliteľné)"
       },
       "fuel": {
         "empty": "Prázdna",
@@ -3422,12 +3427,16 @@
       "submit": {
         "problem": "Odoslať hlásenie",
         "self_return": "Potvrdiť vrátenie",
-        "lost_item": "Odoslať"
+        "lost_item": "Odoslať",
+        "pickup_photos": "Uložiť fotky",
+        "return_photos": "Uložiť fotky"
       },
       "sent": {
         "problem": "Ďakujeme, hlásenie sme dostali. Ozveme sa.",
         "self_return": "Ďakujeme, vrátenie je zaznamenané. Šťastnú cestu domov!",
-        "lost_item": "Ďakujeme, pozrieme sa a odpovieme tu."
+        "lost_item": "Ďakujeme, pozrieme sa a odpovieme tu.",
+        "pickup_photos": "Ďakujeme, fotky sú uložené k vašej rezervácii.",
+        "return_photos": "Ďakujeme, fotky sú uložené k vašej rezervácii."
       },
       "errors": {
         "minPhotos": "Pridajte aspoň {count} fotky.",
@@ -3440,7 +3449,18 @@
         "photos": "Fotky sa nenahrali. Skúste to znova.",
         "upload": "Fotku sa nepodarilo nahrať. Skontrolujte pripojenie a skúste znova.",
         "not_found": "Rezervácia sa nenašla.",
-        "generic": "Niečo sa pokazilo. Skúste znova alebo nám zavolajte."
+        "generic": "Niečo sa pokazilo. Skúste znova alebo nám zavolajte.",
+        "disabled": "Pre vašu rezerváciu to nie je dostupné."
+      },
+      "vehiclePhotos": {
+        "pickup_photos": {
+          "title": "Vaše fotky pri prevzatí",
+          "intro": "Odfoťte vozidlo pri prevzatí: zvonku zo všetkých strán a každý škrabanec či preliačinu, ktorú uvidíte. Uložia sa k vašej rezervácii."
+        },
+        "return_photos": {
+          "title": "Vaše fotky pri vrátení",
+          "intro": "Odfoťte vozidlo pri vrátení: zvonku zo všetkých strán, interiér a prístrojovú dosku. Uložia sa k vašej rezervácii."
+        }
       }
     },
     "pack": {
@@ -3733,7 +3753,9 @@
     "kinds": {
       "problem": "Problém počas cesty",
       "self_return": "Vrátenie mimo otváracích hodín",
-      "lost_item": "Stratená vec"
+      "lost_item": "Stratená vec",
+      "pickup_photos": "Fotky hosťa pri prevzatí",
+      "return_photos": "Fotky hosťa pri vrátení"
     },
     "needHelp": "potrebuje pomoc hneď",
     "sentAt": "odoslané {when}",
@@ -3796,5 +3818,12 @@
       "values": "Zľava musí byť 1–50 % a platnosť 1–60 mesiacov.",
       "save": "Nepodarilo sa uložiť. Meniť to môžu iba manažéri."
     }
+  },
+  "vehiclePhotosSettings": {
+    "label": "Požiadať hostí o vlastné fotky vozidla pri prevzatí a vrátení",
+    "helper": "V deň prevzatia a vrátenia stránka cesty požiada o 2 až 8 fotiek. Zobrazia sa pri rezervácii a idú do balíka dôkazov. Hostia ich potom nemôžu zmeniť.",
+    "save": "Uložiť",
+    "saved": "Uložené",
+    "saveFailed": "Nepodarilo sa uložiť. Skúste to znova."
   }
 }

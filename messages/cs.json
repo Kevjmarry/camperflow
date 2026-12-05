@@ -1548,7 +1548,8 @@
       "report": "Nahlásit problém / ztracenou věc",
       "selfReturn": "Vrácení mimo otevírací dobu",
       "pack": "Cestovní balíček (tisk / PDF)",
-      "photos": "Sdílet fotky z cesty"
+      "photos": "Sdílet fotky z cesty",
+      "vehiclePhotos": "Fotky vozidla"
     }
   },
   "staffGuestContent": {
@@ -1611,7 +1612,8 @@
       "quickFixes": "Rychlá řešení",
       "howToVideos": "Instruktážní videa",
       "selfReturnSection": "Vrácení mimo otevírací dobu",
-      "tripPhotosSection": "Fotky hostů z cesty"
+      "tripPhotosSection": "Fotky hostů z cesty",
+      "vehiclePhotosSection": "Fotky vozidla od hostů"
     },
     "helpers": {
       "bringItems": "Co si mají hosté zabalit sami, jedna položka na řádek. Zobrazí se spolu s „V ceně“ v seznamu na balení.",
@@ -3386,7 +3388,9 @@
       "kinds": {
         "problem": "Problém",
         "self_return": "Vrácení mimo otevírací dobu",
-        "lost_item": "Ztracená věc"
+        "lost_item": "Ztracená věc",
+        "pickup_photos": "Fotky při převzetí",
+        "return_photos": "Fotky při vrácení"
       },
       "statuses": {
         "open": "Přijato",
@@ -3405,7 +3409,8 @@
         "km": "Stav km",
         "fuel": "Stav paliva",
         "note": "Něco, co bychom měli vědět? (nepovinné)",
-        "keys": "Klíče jsou ve schránce na klíče"
+        "keys": "Klíče jsou ve schránce na klíče",
+        "vehicleNote": "Chcete na něco upozornit? (volitelné)"
       },
       "fuel": {
         "empty": "Prázdná",
@@ -3422,12 +3427,16 @@
       "submit": {
         "problem": "Odeslat hlášení",
         "self_return": "Potvrdit vrácení",
-        "lost_item": "Odeslat"
+        "lost_item": "Odeslat",
+        "pickup_photos": "Uložit fotky",
+        "return_photos": "Uložit fotky"
       },
       "sent": {
         "problem": "Děkujeme, hlášení jsme dostali. Ozveme se.",
         "self_return": "Děkujeme, vrácení je zaznamenáno. Šťastnou cestu domů!",
-        "lost_item": "Děkujeme, podíváme se a odpovíme tady."
+        "lost_item": "Děkujeme, podíváme se a odpovíme tady.",
+        "pickup_photos": "Děkujeme, fotky jsou uložené k vaší rezervaci.",
+        "return_photos": "Děkujeme, fotky jsou uložené k vaší rezervaci."
       },
       "errors": {
         "minPhotos": "Přidejte alespoň {count} fotky.",
@@ -3440,7 +3449,18 @@
         "photos": "Fotky se nenahrály. Zkuste to znovu.",
         "upload": "Fotku se nepodařilo nahrát. Zkontrolujte připojení a zkuste znovu.",
         "not_found": "Rezervace nenalezena.",
-        "generic": "Něco se pokazilo. Zkuste znovu nebo nám zavolejte."
+        "generic": "Něco se pokazilo. Zkuste znovu nebo nám zavolejte.",
+        "disabled": "Pro vaši rezervaci to není dostupné."
+      },
+      "vehiclePhotos": {
+        "pickup_photos": {
+          "title": "Vaše fotky při převzetí",
+          "intro": "Vyfoťte vozidlo při převzetí: zvenku ze všech stran a každý škrábanec či promáčklinu, kterou uvidíte. Uloží se k vaší rezervaci."
+        },
+        "return_photos": {
+          "title": "Vaše fotky při vrácení",
+          "intro": "Vyfoťte vozidlo při vrácení: zvenku ze všech stran, interiér a palubní desku. Uloží se k vaší rezervaci."
+        }
       }
     },
     "pack": {
@@ -3733,7 +3753,9 @@
     "kinds": {
       "problem": "Problém během cesty",
       "self_return": "Vrácení mimo otevírací dobu",
-      "lost_item": "Ztracená věc"
+      "lost_item": "Ztracená věc",
+      "pickup_photos": "Fotky hosta při převzetí",
+      "return_photos": "Fotky hosta při vrácení"
     },
     "needHelp": "potřebuje pomoc hned",
     "sentAt": "odesláno {when}",
@@ -3796,5 +3818,12 @@
       "values": "Sleva musí být 1–50 % a platnost 1–60 měsíců.",
       "save": "Nepodařilo se uložit. Měnit to mohou pouze manažeři."
     }
+  },
+  "vehiclePhotosSettings": {
+    "label": "Požádat hosty o vlastní fotky vozidla při převzetí a vrácení",
+    "helper": "V den převzetí a vrácení stránka cesty požádá o 2 až 8 fotek. Zobrazí se u rezervace a jdou do balíčku důkazů. Hosté je pak nemohou změnit.",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
   }
 }
