@@ -1,16 +1,17 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
 
 // Booking system PR 2: fees, priced extras and packages (migration 094).
+// Extras system phase 2 (migration 112): free, per passenger, VAT rate, min/max per line;
+// package parts with included nights/days, extension price, per passenger and optional.
 
 type Kind = "fee" | "extra" | "package";
-type Calc = "per_booking" | "per_unit" | "percent";
+type Calc = "per_booking" | "per_unit" | "percent" | "free";
 type I18n = Partial<Record<Locale, string>>;
 type DbError = { code?: string; message?: string } | null;
 // Digital contracts (migration 108): the company's own short code for a charge, used by contract
@@ -21,8 +22,15 @@ type ChargeRow = {
   id: string; kind: Kind; catalog_extra_id: string | null; name_i18n: I18n | null; description_i18n: I18n | null;
   calc: Calc; amount: number; max_quantity: number; active: boolean; sort_order: number;
   contract_code: string | null;
+  per_person: boolean; vat_rate: number | null; min_amount: number | null; max_amount: number | null;
 };
-type ItemRow = { package_id: string; catalog_extra_id: string; quantity: number };
+type ItemRow = {
+  package_id: string; catalog_extra_id: string; quantity: number;
+  included_units: number | null; extension_amount: number | null; per_person: boolean; optional: boolean;
+};
+type ItemOpts = { included: string; ext: string; perPerson: boolean; optional: boolean };
+const NO_OPTS: ItemOpts = { included: "", ext: "", perPerson: false, optional: false };
+const numOrNull = (v: string) => (v.trim() === "" ? null : Number(v));
 type OverrideRow = { charge_id: string; vehicle_id: string; disabled: boolean; amount: number | null };
 type Vehicle = { id: string; name: string; registration: string };
 
@@ -37,7 +45,12 @@ type Draft = {
   maxQty: string;
   active: boolean;
   contractCode: string;
+  perPerson: boolean;
+  vatRate: string;
+  minAmount: string;
+  maxAmount: string;
   items: Record<string, string>;                               // catalog id → quantity
+  itemOpts: Record<string, ItemOpts>;                          // catalog id → part options
   overrides: Record<string, { off: boolean; amount: string }>; // vehicle id → override
 };
 
@@ -70,7 +83,16 @@ function toDraft(row: ChargeRow | null, kind: Kind, items: ItemRow[], overrides:
     maxQty: row ? String(row.max_quantity) : "1",
     active: row ? row.active : kind !== "extra",
     contractCode: row?.contract_code ?? "",
+    perPerson: row?.per_person ?? false,
+    vatRate: row?.vat_rate == null ? "" : String(row.vat_rate),
+    minAmount: row?.min_amount == null ? "" : String(row.min_amount),
+    maxAmount: row?.max_amount == null ? "" : String(row.max_amount),
     items: Object.fromEntries(items.filter(own).map((i) => [i.catalog_extra_id, String(i.quantity)])),
+    itemOpts: Object.fromEntries(items.filter(own).map((i) => [i.catalog_extra_id, {
+      included: i.included_units == null ? "" : String(i.included_units),
+      ext: i.extension_amount == null ? "" : String(i.extension_amount),
+      perPerson: i.per_person, optional: i.optional,
+    }])),
     overrides: Object.fromEntries(overrides.filter(own).map((o) => [o.vehicle_id, { off: o.disabled, amount: o.amount == null ? "" : String(o.amount) }])),
   };
 }
@@ -98,9 +120,17 @@ function ChargeCard({ initial, title, shared, onChanged }: {
 
   const save = async () => {
     setMsg(null);
-    const amount = Number(d.amount);
+    const amount = d.calc === "free" ? 0 : Number(d.amount);
+    const vat = numOrNull(d.vatRate), min = numOrNull(d.minAmount), max = numOrNull(d.maxAmount);
     if (d.kind !== "extra" && !d.names[defaultLang]?.trim()) { setMsg({ ok: false, text: t("errors.nameRequired", { lang: defaultLang.toUpperCase() }) }); return; }
-    if (d.amount.trim() === "" || !Number.isFinite(amount) || amount < 0) { setMsg({ ok: false, text: t("errors.amount") }); return; }
+    if (d.calc !== "free" && (d.amount.trim() === "" || !Number.isFinite(amount) || amount < 0)) { setMsg({ ok: false, text: t("errors.amount") }); return; }
+    if (vat != null && !(vat >= 0 && vat <= 100)) { setMsg({ ok: false, text: t("errors.vat") }); return; }
+    if ((min != null && !(min >= 0)) || (max != null && !(max >= 0)) || (min != null && max != null && min > max)) { setMsg({ ok: false, text: t("errors.minMax") }); return; }
+    for (const [cid, o] of Object.entries(d.itemOpts)) {
+      if (!(Number(d.items[cid]) >= 1)) continue;
+      const inc = numOrNull(o.included), ext = numOrNull(o.ext);
+      if ((inc != null && !(Number.isInteger(inc) && inc >= 1)) || (ext != null && !(ext >= 0))) { setMsg({ ok: false, text: t("errors.partOptions") }); return; }
+    }
     if (d.calc === "percent" && amount > 100) { setMsg({ ok: false, text: t("errors.percent") }); return; }
     if (d.kind === "extra" && !(Number(d.maxQty) >= 1)) { setMsg({ ok: false, text: t("errors.maxQty") }); return; }
     if (d.contractCode.trim() && !CONTRACT_CODE_RE.test(d.contractCode.trim())) { setMsg({ ok: false, text: t("contractCode.invalid") }); return; }
@@ -116,6 +146,10 @@ function ChargeCard({ initial, title, shared, onChanged }: {
       max_quantity: d.kind === "extra" ? Number(d.maxQty) : 1,
       active: d.active,
       contract_code: d.contractCode.trim() || null,
+      per_person: d.calc !== "percent" && d.calc !== "free" && d.perPerson,
+      vat_rate: vat,
+      min_amount: d.calc === "free" ? null : min,
+      max_amount: d.calc === "free" ? null : max,
     };
     let id = d.id;
     let err: DbError = null;
@@ -129,7 +163,14 @@ function ChargeCard({ initial, title, shared, onChanged }: {
     if (!err && id && d.kind === "package") {
       ({ error: err } = await supabase.from("booking_package_items").delete().eq("package_id", id).eq("company_id", companyId));
       const items = Object.entries(d.items).filter(([, q]) => Number(q) >= 1)
-        .map(([catalog_extra_id, q]) => ({ company_id: companyId, package_id: id!, catalog_extra_id, quantity: Number(q) }));
+        .map(([catalog_extra_id, q]) => {
+          const o = d.itemOpts[catalog_extra_id] ?? NO_OPTS;
+          const inc = numOrNull(o.included);
+          return {
+            company_id: companyId, package_id: id!, catalog_extra_id, quantity: Number(q),
+            included_units: inc, extension_amount: inc == null ? null : numOrNull(o.ext), per_person: o.perPerson, optional: o.optional,
+          };
+        });
       if (!err && items.length) ({ error: err } = await supabase.from("booking_package_items").insert(items));
     }
 
@@ -160,8 +201,8 @@ function ChargeCard({ initial, title, shared, onChanged }: {
     onChanged();
   };
 
-  const calcOptions: Calc[] = d.kind === "fee" ? ["per_booking", "per_unit", "percent"] : ["per_booking", "per_unit"];
-  const calcLabel = (c: Calc) => c === "per_booking" ? t("calc.perBooking") : c === "per_unit" ? unitLabel : t("calc.percent");
+  const calcOptions: Calc[] = d.kind === "fee" ? ["per_booking", "per_unit", "percent", "free"] : ["per_booking", "per_unit", "free"];
+  const calcLabel = (c: Calc) => c === "per_booking" ? t("calc.perBooking") : c === "per_unit" ? unitLabel : c === "free" ? t("calc.free") : t("calc.percent");
   const changedVehicles = Object.values(d.overrides).filter((o) => o.off || o.amount.trim() !== "").length;
   const box: React.CSSProperties = { border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-3)" };
   const grid: React.CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "var(--space-3)" };
@@ -211,11 +252,13 @@ function ChargeCard({ initial, title, shared, onChanged }: {
       )}
 
       <div style={grid}>
-        <div>
-          <label className="label">{d.calc === "percent" ? t("percentLabel") : t("amountLabel", { currency })}</label>
-          <input className="input" type="number" min={0} step="0.01" inputMode="decimal" data-testid="charge-amount" value={d.amount}
-            disabled={disabled} onChange={(e) => set({ amount: e.target.value })} />
-        </div>
+        {d.calc !== "free" && (
+          <div>
+            <label className="label">{d.calc === "percent" ? t("percentLabel") : t("amountLabel", { currency })}</label>
+            <input className="input" type="number" min={0} step="0.01" inputMode="decimal" data-testid="charge-amount" value={d.amount}
+              disabled={disabled} onChange={(e) => set({ amount: e.target.value })} />
+          </div>
+        )}
         <div>
           <label className="label">{t("calcLabel")}</label>
           <select className="input" data-testid="charge-calc" value={d.calc} disabled={disabled} onChange={(e) => set({ calc: e.target.value as Calc })}>
@@ -244,6 +287,37 @@ function ChargeCard({ initial, title, shared, onChanged }: {
         )}
       </div>
 
+      <details data-testid="charge-more">
+        <summary style={summary}>{t("more.title")}</summary>
+        <div style={{ ...grid, marginTop: "var(--space-2)" }}>
+          {d.calc !== "percent" && d.calc !== "free" && (
+            <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}>
+              <input type="checkbox" checked={d.perPerson} disabled={disabled} data-testid="charge-per-person" onChange={(e) => set({ perPerson: e.target.checked })} />
+              {t("more.perPerson")}
+            </label>
+          )}
+          <div>
+            <label className="label">{t("more.vatRate")}</label>
+            <input className="input" type="number" min={0} max={100} step="0.01" inputMode="decimal" data-testid="charge-vat" value={d.vatRate}
+              placeholder="—" disabled={disabled} onChange={(e) => set({ vatRate: e.target.value })} />
+          </div>
+          {d.calc !== "free" && (
+            <>
+              <div>
+                <label className="label">{t("more.minAmount", { currency })}</label>
+                <input className="input" type="number" min={0} step="0.01" inputMode="decimal" data-testid="charge-min" value={d.minAmount}
+                  placeholder="—" disabled={disabled} onChange={(e) => set({ minAmount: e.target.value })} />
+              </div>
+              <div>
+                <label className="label">{t("more.maxAmount", { currency })}</label>
+                <input className="input" type="number" min={0} step="0.01" inputMode="decimal" data-testid="charge-max" value={d.maxAmount}
+                  placeholder="—" disabled={disabled} onChange={(e) => set({ maxAmount: e.target.value })} />
+              </div>
+            </>
+          )}
+        </div>
+      </details>
+
       {d.kind === "package" && (
         <div>
           <p className="label" style={{ margin: 0 }}>{t("includedExtras")}</p>
@@ -251,14 +325,49 @@ function ChargeCard({ initial, title, shared, onChanged }: {
             <p className="helper-text">{t("noCatalog")}</p>
           ) : (
             <div style={{ ...grid, marginTop: "var(--space-2)" }}>
-              {catalog.map((item) => (
-                <label key={item.id} style={{ fontSize: "14px" }}>
-                  {catalogName(item, uiLang)}
-                  <input className="input" type="number" min={0} step={1} inputMode="numeric" placeholder="0"
-                    data-testid={`package-item-${item.id}`} value={d.items[item.id] ?? ""} disabled={disabled}
-                    onChange={(e) => set({ items: { ...d.items, [item.id]: e.target.value } })} />
-                </label>
-              ))}
+              {catalog.map((item) => {
+                const o = d.itemOpts[item.id] ?? NO_OPTS;
+                const setOpt = (patch: Partial<ItemOpts>) => set({ itemOpts: { ...d.itemOpts, [item.id]: { ...o, ...patch } } });
+                const inPackage = Number(d.items[item.id]) >= 1;
+                return (
+                  <div key={item.id} style={{ fontSize: "14px", display: "flex", flexDirection: "column", gap: "var(--space-1)" }} data-testid={`package-part-${item.id}`}>
+                    <label>
+                      {catalogName(item, uiLang)}
+                      <input className="input" type="number" min={0} step={1} inputMode="numeric" placeholder="0"
+                        data-testid={`package-item-${item.id}`} value={d.items[item.id] ?? ""} disabled={disabled}
+                        onChange={(e) => set({ items: { ...d.items, [item.id]: e.target.value } })} />
+                    </label>
+                    {inPackage && (
+                      <>
+                        <label>
+                          {t("part.included")}
+                          <input className="input" type="number" min={1} step={1} inputMode="numeric" placeholder={t("part.wholeRental")}
+                            data-testid={`package-included-${item.id}`} value={o.included} disabled={disabled}
+                            onChange={(e) => setOpt({ included: e.target.value })} />
+                        </label>
+                        {o.included.trim() !== "" && (
+                          <label>
+                            {t("part.extension", { currency, unit: unitLabel })}
+                            <input className="input" type="number" min={0} step="0.01" inputMode="decimal" placeholder="0"
+                              data-testid={`package-extension-${item.id}`} value={o.ext} disabled={disabled}
+                              onChange={(e) => setOpt({ ext: e.target.value })} />
+                          </label>
+                        )}
+                        <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                          <input type="checkbox" checked={o.perPerson} disabled={disabled} data-testid={`package-per-person-${item.id}`}
+                            onChange={(e) => setOpt({ perPerson: e.target.checked })} />
+                          {t("part.perPerson")}
+                        </label>
+                        <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                          <input type="checkbox" checked={o.optional} disabled={disabled} data-testid={`package-optional-${item.id}`}
+                            onChange={(e) => setOpt({ optional: e.target.checked })} />
+                          {t("part.optional")}
+                        </label>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
@@ -319,8 +428,8 @@ export default function ChargesSection(props: Shared & { card: React.CSSProperti
     let cancelled = false;
     (async () => {
       const [c, i, o] = await Promise.all([
-        supabase.from("booking_charges").select("id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, sort_order, contract_code").eq("company_id", companyId).order("sort_order").order("created_at"),
-        supabase.from("booking_package_items").select("package_id, catalog_extra_id, quantity").eq("company_id", companyId),
+        supabase.from("booking_charges").select("id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, sort_order, contract_code, per_person, vat_rate, min_amount, max_amount").eq("company_id", companyId).order("sort_order").order("created_at"),
+        supabase.from("booking_package_items").select("package_id, catalog_extra_id, quantity, included_units, extension_amount, per_person, optional").eq("company_id", companyId),
         supabase.from("booking_charge_overrides").select("charge_id, vehicle_id, disabled, amount").eq("company_id", companyId),
       ]);
       if (cancelled) return;
@@ -379,7 +488,7 @@ export default function ChargesSection(props: Shared & { card: React.CSSProperti
           <h2 style={h2}>{t("extras.title")}</h2>
           <p style={helper}>
             {t("extras.helper")}{" "}
-            <Link href={`/${uiLang}/staff/company`} data-testid="extras-catalog-link">{t("extras.catalogLink")}</Link>
+            <a href="#extras-catalog" data-testid="extras-catalog-link">{t("extras.catalogLink")}</a>
           </p>
         </div>
         <div style={cardBody}>

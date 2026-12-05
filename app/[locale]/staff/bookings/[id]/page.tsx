@@ -17,6 +17,7 @@ import { locales, type Locale } from "@/i18n";
 import { isHandoverStage } from "@/lib/checklists/handoverStage";
 import BookingRenterDetails from "@/components/staff/BookingRenterDetails";
 import ContractCard from "@/components/staff/contracts/ContractCard";
+import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -1337,6 +1338,8 @@ export default function BookingDetailPage() {
 
           {/* ── Renter & drivers / online check-in (migration 106) ───────── */}
           <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
+          {/* ── Booked package, extras and fees (migration 114) ─────────── */}
+          <BookingExtrasCard bookingId={booking.id} />
           <ContractCard bookingId={booking.id} />
 
           {/* ── Linked Customer ─────────────────────────────────────────── */}

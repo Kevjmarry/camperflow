@@ -160,7 +160,7 @@ test('anonymous visitors cannot confirm requests', async () => {
 
 test('extras pages link to each other', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/company`);
-  await expect(page.getByTestId('extras-pricing-link')).toHaveAttribute('href', `/${LOCALE}/staff/pricing`, { timeout: 15_000 });
+  await expect(page.getByTestId('extras-pricing-link')).toHaveAttribute('href', `/${LOCALE}/staff/pricing#extras-catalog`, { timeout: 15_000 });
   await page.goto(`/${LOCALE}/staff/pricing`);
-  await expect(page.getByTestId('extras-catalog-link')).toHaveAttribute('href', `/${LOCALE}/staff/company`, { timeout: 15_000 });
+  await expect(page.getByTestId('extras-catalog-link')).toHaveAttribute('href', '#extras-catalog', { timeout: 15_000 });
 });

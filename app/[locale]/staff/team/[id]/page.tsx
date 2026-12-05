@@ -20,6 +20,7 @@ interface StaffProfile {
   can_manage: boolean;
   can_clean: boolean;
   can_mechanical: boolean;
+  can_override_prices: boolean;
   photo_url: string | null;
   phone: string | null;
   email: string | null;
@@ -35,6 +36,7 @@ interface StaffFormData {
   can_manage: boolean;
   can_clean: boolean;
   can_mechanical: boolean;
+  can_override_prices: boolean;
   photo_url: string;
   phone: string;
   email: string;
@@ -75,6 +77,7 @@ export default function StaffMemberPage() {
     can_manage: false,
     can_clean: false,
     can_mechanical: false,
+    can_override_prices: false,
     photo_url: "",
     phone: "",
     email: "",
@@ -118,7 +121,7 @@ export default function StaffMemberPage() {
 
         const { data, error } = await supabase
           .from("staff_profiles")
-          .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, photo_url, phone, email, notes, active")
+          .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, photo_url, phone, email, notes, active")
           .eq("profile_id", staffId)
           .eq("company_id", currentUserProfile.company_id)
           .single();
@@ -139,6 +142,7 @@ export default function StaffMemberPage() {
           can_manage: data.can_manage || false,
           can_clean: data.can_clean || false,
           can_mechanical: data.can_mechanical || false,
+          can_override_prices: data.can_override_prices || false,
           photo_url: data.photo_url || "",
           phone: data.phone || "",
           email: data.email || "",
@@ -160,7 +164,7 @@ export default function StaffMemberPage() {
     const supabase = createClient();
     const { data } = await supabase
       .from("staff_profiles")
-      .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, photo_url, phone, email, notes, active")
+      .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, photo_url, phone, email, notes, active")
       .eq("profile_id", staffId)
       .eq("company_id", companyId)
       .single();
@@ -275,6 +279,7 @@ export default function StaffMemberPage() {
         can_manage: member.can_manage || false,
         can_clean: member.can_clean || false,
         can_mechanical: member.can_mechanical || false,
+        can_override_prices: member.can_override_prices || false,
         photo_url: member.photo_url || "",
         phone: member.phone || "",
         email: member.email || "",
@@ -337,6 +342,8 @@ export default function StaffMemberPage() {
           can_manage: canManageValue,
           can_clean: formData.can_clean,
           can_mechanical: formData.can_mechanical,
+          // Price overrides (migration 114): only managers may change it (the database checks too).
+          ...(isAdmin ? { can_override_prices: formData.can_override_prices } : {}),
           photo_url: formData.photo_url || null,
           phone: formData.phone || null,
           email: formData.email || null,
@@ -388,7 +395,7 @@ export default function StaffMemberPage() {
 
       const { data } = await supabase
         .from("staff_profiles")
-        .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, photo_url, phone, email, notes, active")
+        .select("profile_id, auth_user_id, company_id, first_name, last_name, name, role, can_manage, can_clean, can_mechanical, can_override_prices, photo_url, phone, email, notes, active")
         .eq("profile_id", staffId)
         .eq("company_id", companyId)
         .single();
@@ -842,6 +849,7 @@ export default function StaffMemberPage() {
                 onCancel={handleCancel}
                 onRoleChange={handleRoleChange}
                 onFileUpload={handleFileUpload}
+                canEditPricePermission={isAdmin}
               />
             )}
           </div>

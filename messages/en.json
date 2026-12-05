@@ -1284,7 +1284,8 @@
       "chooseFile": "Choose file",
       "photoUrl": "Photo URL",
       "notes": "Notes",
-      "active": "Active"
+      "active": "Active",
+      "canOverridePrices": "Can change prices on bookings"
     },
     "errors": {
       "profileNotFound": "User profile not found",
@@ -1687,19 +1688,19 @@
       "moveDown": "Move down"
     },
     "aiGenerate": {
-    "button": "Generate AI Draft",
-    "generating": "Generating…",
-    "loadingTitle": "Generating guest content draft…",
-    "loadingSubtitle": "This takes up to 30 seconds.",
-    "previewTitle": "AI Draft Preview — {lang}",
-    "previewSubtitle": "Review the generated draft before saving. You can edit any field after applying.",
-    "applyAndSave": "Apply draft and save",
-    "cancel": "Cancel",
-    "errorFailed": "Generation failed. Please try again.",
-    "companyInfoBanner": "For best AI results, complete your",
-    "companyInfoLink": "Company Info"
-  },
-  "aiTranslate": {
+      "button": "Generate AI Draft",
+      "generating": "Generating…",
+      "loadingTitle": "Generating guest content draft…",
+      "loadingSubtitle": "This takes up to 30 seconds.",
+      "previewTitle": "AI Draft Preview — {lang}",
+      "previewSubtitle": "Review the generated draft before saving. You can edit any field after applying.",
+      "applyAndSave": "Apply draft and save",
+      "cancel": "Cancel",
+      "errorFailed": "Generation failed. Please try again.",
+      "companyInfoBanner": "For best AI results, complete your",
+      "companyInfoLink": "Company Info"
+    },
+    "aiTranslate": {
       "button": "AI Translate from {lang}",
       "translating": "Translating…",
       "loadingTitle": "Translating guest content…",
@@ -1857,7 +1858,8 @@
       "empty": "No extras configured.",
       "copyFromSk": "Copy from original language (SK)",
       "copyFromSkWarning": "Copied from Slovak. Please translate before saving.",
-      "pricingLink": "Set their prices on the Pricing page →"
+      "pricingLink": "Open the extras catalogue →",
+      "movedToPricing": "Extras, their categories and prices are now managed on the Pricing page."
     },
     "guestInfo": {
       "title": "Guest Information",
@@ -2689,7 +2691,9 @@
       "rentalDays": "{count, plural, one {# day} other {# days}}",
       "total": "Total incl. VAT",
       "note": "Estimate only. The final price is confirmed with your booking.",
-      "minStay": "Minimum stay for these dates: {n, plural, one {# night} other {# nights}}."
+      "minStay": "Minimum stay for these dates: {n, plural, one {# night} other {# nights}}.",
+      "extensionNights": "{name} × {pieces}: {count, plural, one {# more night} other {# more nights}}",
+      "extensionDays": "{name} × {pieces}: {count, plural, one {# more day} other {# more days}}"
     },
     "request": {
       "ctaButton": "Request booking",
@@ -2711,12 +2715,23 @@
         "invalid_dates": "Please check your dates.",
         "minStay": "The minimum stay for these dates is {n, plural, one {# night} other {# nights}}.",
         "terms_required": "Please accept the terms & conditions to send your request.",
-        "terms_outdated": "The terms & conditions were just updated. Please reload the page and accept the new version."
+        "terms_outdated": "The terms & conditions were just updated. Please reload the page and accept the new version.",
+        "adults": "Please enter the number of adults (at least 1).",
+        "seats": "This vehicle has {n, plural, one {# seat} other {# seats}}. Please check the number of travellers.",
+        "too_many_guests": "Too many travellers for this vehicle. Please check the number of adults and children."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",
         "required": "Please accept the terms & conditions to send your request."
-      }
+      },
+      "guestsTitle": "Travellers",
+      "adults": "Adults",
+      "children": "Children",
+      "seatsNote": "This vehicle has {n, plural, one {# seat} other {# seats}}.",
+      "perGuest": "per traveller",
+      "otherExtras": "More extras",
+      "packageChoices": "Choose what to take with your package:",
+      "extendNote": "Included for {included, plural, one {# night} other {# nights}}; {extra, plural, one {# more night} other {# more nights}} for your trip"
     }
   },
   "staffPricing": {
@@ -2789,19 +2804,23 @@
       "calcLabel": "Charged",
       "calc": {
         "perBooking": "Per booking",
-        "percent": "% of the rental price"
+        "percent": "% of the rental price",
+        "free": "Free"
       },
       "maxQty": "Maximum quantity",
       "active": "Active",
       "includedExtras": "Included extras (quantity)",
-      "noCatalog": "No extras yet. Add them under Company Settings → Extras.",
+      "noCatalog": "No extras yet. Add them in the Extras catalogue above.",
       "perVehicle": "Per vehicle",
       "standardAmount": "Standard price",
       "errors": {
         "nameRequired": "Enter a name in {lang}.",
         "amount": "Enter a price of 0 or more.",
         "percent": "A percentage can't be more than 100.",
-        "maxQty": "Maximum quantity must be at least 1."
+        "maxQty": "Maximum quantity must be at least 1.",
+        "vat": "VAT rate must be between 0 and 100.",
+        "minMax": "Minimum and maximum must be 0 or more, and the minimum can't be above the maximum.",
+        "partOptions": "Included nights/days must be a whole number of 1 or more, and the price after that 0 or more."
       },
       "fees": {
         "title": "Fees",
@@ -2811,8 +2830,8 @@
       },
       "extras": {
         "title": "Extras",
-        "helper": "Your extras from Company Settings. Tick the ones guests can book online and set their price.",
-        "catalogLink": "Edit the extras list in Company Settings →"
+        "helper": "Your extras from the catalogue above. Tick the ones guests can book online and set their price.",
+        "catalogLink": "Edit the catalogue ↑"
       },
       "packages": {
         "title": "Packages",
@@ -2825,9 +2844,67 @@
         "placeholder": "e.g. vip",
         "help": "Optional. Lets contract templates use this charge, e.g. '{{box:extra.vip}}'. Lowercase letters, digits and _.",
         "invalid": "Contract code: start with a letter and use only lowercase letters, digits and _ (max 30)."
+      },
+      "more": {
+        "title": "More options: per passenger, VAT, min/max",
+        "perPerson": "Per passenger (× adults + children)",
+        "vatRate": "VAT rate % (empty = company default)",
+        "minAmount": "Minimum per booking ({currency})",
+        "maxAmount": "Maximum per booking ({currency})"
+      },
+      "part": {
+        "included": "Nights/days included (empty = whole rental)",
+        "wholeRental": "whole rental",
+        "extension": "Price after that ({currency}) · {unit}",
+        "perPerson": "Per passenger",
+        "optional": "Guest may leave it out"
       }
     },
-    "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it."
+    "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it.",
+    "catalog": {
+      "title": "Extras catalogue",
+      "helper": "Everything you rent out or offer with a booking: equipment, services and upgrades. Set the prices in the Extras section below.",
+      "categories": "Categories",
+      "categoryName": "New category name",
+      "addCategory": "Add category",
+      "confirmDeleteCategory": "Delete this category? Its extras stay, without a category.",
+      "empty": "No extras yet.",
+      "addExtra": "Add extra",
+      "newExtra": "New extra",
+      "inactive": "inactive",
+      "name": "Name",
+      "nameRequired": "Enter a name in {lang}.",
+      "category": "Category",
+      "noCategory": "No category",
+      "type": "Type",
+      "types": {
+        "counted": "Counted (e.g. chairs)",
+        "tracked": "Tracked device (e.g. Starlink)",
+        "consumable": "Consumable (e.g. gas)",
+        "service": "Service (e.g. cleaning)",
+        "upgrade": "Upgrade (e.g. priority handover)"
+      },
+      "selectableBy": "Who can choose it",
+      "selectable": {
+        "both": "Guests and staff",
+        "guest": "Guests only",
+        "staff": "Staff only"
+      },
+      "description": "Description",
+      "components": "Parts (one per line)",
+      "componentsPlaceholder": "Dish\nRouter\nCable",
+      "componentsHelp": "Optional. Checked one by one at handover and return.",
+      "required": "Required",
+      "defaultSelected": "Selected by default",
+      "onChecklist": "On checklists",
+      "active": "Active",
+      "otherLanguages": "Other languages (optional, empty = default language)",
+      "save": "Save",
+      "saved": "Saved",
+      "delete": "Delete",
+      "confirmDelete": "Delete this extra? Its price settings stay but it is no longer offered.",
+      "pricesBelow": "Prices, packages and online booking are set in the sections below."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Your booking request – {company}",
@@ -2912,7 +2989,11 @@
       "invalid_price": "Please enter a valid price.",
       "generic": "Something went wrong. Please try again."
     },
-    "addonOff": "The Online booking add-on is not active for your company, so the widget does not take booking requests. Contact CamperFlow to activate it."
+    "addonOff": "The Online booking add-on is not active for your company, so the widget does not take booking requests. Contact CamperFlow to activate it.",
+    "guests": "Travellers",
+    "guestsValue": "{adults} adults, {children} children",
+    "packageSkipped": "Left out of package",
+    "extensions": "Extended items"
   },
   "staffNotifications": {
     "back": "Back",
@@ -3364,6 +3445,64 @@
       "range": "Ages must be 16–120 and licence years 0–80, in whole numbers.",
       "minMax": "The minimum age can't be above the maximum age.",
       "save": "Saving failed. Please try again."
+    }
+  },
+  "bookingExtras": {
+    "title": "Extras & package",
+    "loading": "Loading…",
+    "helper": "What the guest booked, with the prices saved at booking time. Later price-list changes don't change these lines.",
+    "total": "Extras total: {amount}",
+    "empty": "No extras, package or fees saved on this booking yet.",
+    "unnamed": "(no name)",
+    "cancel": "Cancel",
+    "includedInPackage": "({count} in package)",
+    "extraUnits": "(+{count} beyond package)",
+    "edit": "Change passengers, package or extras",
+    "adults": "Adults",
+    "children": "Children",
+    "seats": "Seats in vehicle: {count}",
+    "noOptions": "No extras or packages in the price list. Add them under Pricing.",
+    "package": "Package",
+    "noPackage": "No package",
+    "skipLegend": "Leave out of the package",
+    "extras": "Extras (quantity)",
+    "save": "Recalculate and save",
+    "saved": "Saved. Only changed lines got new prices.",
+    "kind": {
+      "package": "Package",
+      "extension": "Package extension",
+      "extra": "Extra",
+      "fee": "Fee"
+    },
+    "override": {
+      "open": "Change price",
+      "remove": "Remove price change",
+      "amount": "New price",
+      "reason": "Reason (required)",
+      "save": "Save price",
+      "saved": "Price changed.",
+      "removed": "Price change removed.",
+      "reasonShown": "Price changed: {reason}"
+    },
+    "history": {
+      "title": "History ({count})",
+      "add": "Added: {name}",
+      "change": "Changed: {name}",
+      "remove": "Removed: {name}",
+      "override": "Price changed: {name}",
+      "override_removed": "Price change removed: {name}"
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "not_found": "Booking not found.",
+      "no_vehicle": "Set a vehicle and dates on the booking first.",
+      "invalid_dates": "The booking dates can't be priced.",
+      "no_prices": "No price list found.",
+      "too_many_guests": "More passengers than seats in the vehicle.",
+      "invalid_input": "Please check the values.",
+      "save_failed": "Saving failed. Please try again.",
+      "not_allowed": "You don't have permission to change prices.",
+      "reason_required": "Enter a reason of at least 5 characters."
     }
   }
 }

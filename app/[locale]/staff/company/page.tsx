@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, FormEvent, ChangeEvent } from "react";
+import { useState, useEffect, FormEvent, ChangeEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -9,8 +9,6 @@ import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
 import BackLink from "@/components/staff/BackLink";
 import DriverRequirementsSection from "@/components/staff/DriverRequirementsSection";
-import type { ExtraCatalogItem } from "@/contexts/ThemeContext";
-import { locales, type Locale } from "@/i18n";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -55,10 +53,6 @@ export default function CompanySettingsPage() {
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
-  const [extrasCatalog, setExtrasCatalog] = useState<ExtraCatalogItem[]>([]);
-  const [activeExtrasLang, setActiveExtrasLang] = useState<Locale>(locale as Locale);
-  const [extrasLangCopyWarning, setExtrasLangCopyWarning] = useState(false);
-  const [extrasConfiguredOriginalLang, setExtrasConfiguredOriginalLang] = useState<Locale | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   // isRealAdmin: role === 'admin' only — used for the System Recovery section.
   // isAdmin (above) also includes can_manage and gates the regular form fields.
@@ -87,16 +81,6 @@ export default function CompanySettingsPage() {
     completed: number; cancelled: number; skipped: number; instances: number;
   } | null>(null);
 
-  // Prefers company's configured guest language if that lang has extras content; falls back across all locales.
-  const extrasOriginalLang = useMemo<Locale | null>(() => {
-    const hasContent = (lang: Locale) =>
-      extrasCatalog.some((x) => (x.name_i18n?.[lang] ?? "").trim().length > 0);
-    if (extrasConfiguredOriginalLang && hasContent(extrasConfiguredOriginalLang)) return extrasConfiguredOriginalLang;
-    for (const lang of locales) {
-      if (hasContent(lang)) return lang;
-    }
-    return null;
-  }, [extrasCatalog, extrasConfiguredOriginalLang]);
 
   // ── Auth / profile load ────────────────────────────────────────────────────
 
@@ -149,7 +133,7 @@ export default function CompanySettingsPage() {
       const [{ data }, { data: companyRow }] = await Promise.all([
         supabase
           .from("company_settings")
-          .select("pickup_time, dropoff_time, final_payment_due_days, final_payment_urgent_days, custom_payment_reminder_days, final_payment_reminders_enabled, pre_arrival_reminders_enabled, return_prep_reminders_enabled, extras_catalog, company_timezone, pre_arrival_whatsapp_template, return_prep_whatsapp_template, map_link, pre_arrival_days_before_pickup, return_prep_days_before_return, default_guest_language")
+          .select("pickup_time, dropoff_time, final_payment_due_days, final_payment_urgent_days, custom_payment_reminder_days, final_payment_reminders_enabled, pre_arrival_reminders_enabled, return_prep_reminders_enabled, company_timezone, pre_arrival_whatsapp_template, return_prep_whatsapp_template, map_link, pre_arrival_days_before_pickup, return_prep_days_before_return, default_guest_language")
           .eq("id", company.id)
           .maybeSingle(),
         supabase
@@ -192,11 +176,8 @@ export default function CompanySettingsPage() {
         setFinalPaymentRemindersEnabled(!!(data as any).final_payment_reminders_enabled);
         setPreArrivalRemindersEnabled((data as any).pre_arrival_reminders_enabled ?? true);
         setReturnPrepRemindersEnabled((data as any).return_prep_reminders_enabled ?? true);
-        setExtrasCatalog((data as any).extras_catalog ?? []);
         setPreArrivalTemplate((data as any).pre_arrival_whatsapp_template ?? '');
         setReturnPrepTemplate((data as any).return_prep_whatsapp_template ?? '');
-        const rawLang = ((data as any).default_guest_language ?? "").toLowerCase();
-        setExtrasConfiguredOriginalLang((locales as readonly string[]).includes(rawLang) ? rawLang as Locale : null);
       }
     };
     load();
@@ -295,7 +276,6 @@ export default function CompanySettingsPage() {
           final_payment_reminders_enabled: finalPaymentRemindersEnabled,
           pre_arrival_reminders_enabled:    preArrivalRemindersEnabled,
           return_prep_reminders_enabled:    returnPrepRemindersEnabled,
-          extras_catalog:                   extrasCatalog.length > 0 ? extrasCatalog : null,
           company_timezone:                 formData.company_timezone,
           pre_arrival_whatsapp_template:    preArrivalTemplate.trim() || null,
           return_prep_whatsapp_template:    returnPrepTemplate.trim() || null,
@@ -809,134 +789,15 @@ export default function CompanySettingsPage() {
               </div>
             </div>
 
-            {/* Extras Catalog */}
+            {/* Extras catalogue: edited on the Pricing page since migration 112 */}
             <div>
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
                 {t("extrasCatalog.title")}
               </h2>
               <p className="helper-text" style={{ marginBottom: "var(--space-4)" }}>
-                {t("extrasCatalog.subtitle")}{" "}
-                <Link href={`/${locale}/staff/pricing`} data-testid="extras-pricing-link">{t("extrasCatalog.pricingLink")}</Link>
+                {t("extrasCatalog.movedToPricing")}{" "}
+                <Link href={`/${locale}/staff/pricing#extras-catalog`} data-testid="extras-pricing-link">{t("extrasCatalog.pricingLink")}</Link>
               </p>
-              <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)", marginBottom: "var(--space-2)" }}>
-                <div style={{ borderBottom: "1px solid rgb(var(--border))" }}>
-                  {locales.map((lang) => (
-                    <button
-                      key={lang}
-                      type="button"
-                      onClick={() => { setActiveExtrasLang(lang); setExtrasLangCopyWarning(false); }}
-                      style={{
-                        padding: "var(--space-2) var(--space-5)",
-                        fontSize: "14px",
-                        fontWeight: activeExtrasLang === lang ? 600 : 400,
-                        color: activeExtrasLang === lang ? "rgb(var(--brand))" : "rgb(var(--muted))",
-                        background: "none",
-                        border: "none",
-                        borderBottom: activeExtrasLang === lang ? "2px solid rgb(var(--brand))" : "2px solid transparent",
-                        cursor: "pointer",
-                        marginBottom: "-1px",
-                      }}
-                    >
-                      {lang.toUpperCase()}
-                    </button>
-                  ))}
-                </div>
-                {isAdmin && extrasOriginalLang !== null && extrasOriginalLang !== activeExtrasLang && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const src = extrasOriginalLang;
-                      setExtrasCatalog(extrasCatalog.map((x) => ({
-                        ...x,
-                        name_i18n: { ...x.name_i18n, [activeExtrasLang]: x.name_i18n?.[src] ?? "" },
-                      })));
-                      setExtrasLangCopyWarning(true);
-                    }}
-                    style={{
-                      fontSize: "12px",
-                      padding: "3px 10px",
-                      borderRadius: "var(--radius)",
-                      border: "1px solid rgb(var(--border))",
-                      background: "none",
-                      cursor: "pointer",
-                      color: "rgb(var(--muted))",
-                      lineHeight: "1.4",
-                    }}
-                  >
-                    {t("extrasCatalog.copyFromSk").replace("SK", extrasOriginalLang.toUpperCase())}
-                  </button>
-                )}
-              </div>
-              {extrasLangCopyWarning && (
-                <p style={{ fontSize: "12px", color: "#b45309", fontWeight: 500, marginBottom: "var(--space-2)", marginTop: 0 }}>
-                  {t("extrasCatalog.copyFromSkWarning")}
-                </p>
-              )}
-              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-                {extrasCatalog.map((item) => (
-                  <div
-                    key={item.id}
-                    style={{
-                      display: "flex", alignItems: "center", gap: "var(--space-3)",
-                      border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)",
-                      padding: "var(--space-3) var(--space-4)",
-                    }}
-                  >
-                    <input
-                      type="text"
-                      className="input"
-                      placeholder={activeExtrasLang.toUpperCase()}
-                      value={item.name_i18n?.[activeExtrasLang] ?? ""}
-                      disabled={!isAdmin}
-                      onChange={(e) =>
-                        setExtrasCatalog(extrasCatalog.map((x) =>
-                          x.id === item.id
-                            ? { ...x, name_i18n: { ...x.name_i18n, [activeExtrasLang]: e.target.value } }
-                            : x
-                        ))
-                      }
-                      style={{ flex: 1, minWidth: 0 }}
-                    />
-                    <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", cursor: isAdmin ? "pointer" : "default", flexShrink: 0 }}>
-                      <input
-                        type="checkbox"
-                        checked={item.active}
-                        disabled={!isAdmin}
-                        onChange={(e) =>
-                          setExtrasCatalog(extrasCatalog.map((x) =>
-                            x.id === item.id ? { ...x, active: e.target.checked } : x
-                          ))
-                        }
-                      />
-                      <span style={{ fontSize: "13px", color: "rgb(var(--muted))", whiteSpace: "nowrap" }}>{t("extrasCatalog.activeLabel")}</span>
-                    </label>
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => setExtrasCatalog(extrasCatalog.filter((x) => x.id !== item.id))}
-                        style={{ fontSize: "12px", color: "rgb(var(--error))", background: "none", border: "none", cursor: "pointer", padding: 0, flexShrink: 0 }}
-                      >
-                        {t("extrasCatalog.removeButton")}
-                      </button>
-                    )}
-                  </div>
-                ))}
-                {isAdmin && (
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() =>
-                      setExtrasCatalog([...extrasCatalog, { id: crypto.randomUUID(), name: "", name_i18n: { en: "", de: "", sk: "", pl: "", cs: "" }, active: true }])
-                    }
-                    style={{ alignSelf: "flex-start", fontSize: "14px", marginTop: "var(--space-1)" }}
-                  >
-                    {t("extrasCatalog.addButton")}
-                  </button>
-                )}
-                {extrasCatalog.length === 0 && !isAdmin && (
-                  <p style={{ fontSize: "14px", color: "rgb(var(--muted))" }}>{t("extrasCatalog.empty")}</p>
-                )}
-              </div>
             </div>
 
             {/* Form feedback */}

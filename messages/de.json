@@ -1284,7 +1284,8 @@
       "chooseFile": "Datei auswählen",
       "photoUrl": "Foto-URL",
       "notes": "Notizen",
-      "active": "Aktiv"
+      "active": "Aktiv",
+      "canOverridePrices": "Darf Preise in Buchungen ändern"
     },
     "errors": {
       "profileNotFound": "Benutzerprofil nicht gefunden",
@@ -1857,7 +1858,8 @@
       "empty": "Keine Extras konfiguriert.",
       "copyFromSk": "Von Originalsprache kopieren (SK)",
       "copyFromSkWarning": "Aus dem Slowakischen kopiert. Bitte vor dem Speichern übersetzen.",
-      "pricingLink": "Preise auf der Seite Preise festlegen →"
+      "pricingLink": "Extras-Katalog öffnen →",
+      "movedToPricing": "Extras, ihre Kategorien und Preise verwalten Sie jetzt auf der Seite Preise."
     },
     "guestInfo": {
       "title": "Gastinformationen",
@@ -2689,7 +2691,9 @@
       "rentalDays": "{count, plural, one {# Tag} other {# Tage}}",
       "total": "Gesamt inkl. MwSt.",
       "note": "Nur eine Schätzung. Der endgültige Preis wird mit Ihrer Buchung bestätigt.",
-      "minStay": "Mindestaufenthalt für diese Daten: {n, plural, one {# Nacht} other {# Nächte}}."
+      "minStay": "Mindestaufenthalt für diese Daten: {n, plural, one {# Nacht} other {# Nächte}}.",
+      "extensionNights": "{name} × {pieces}: {count, plural, one {# weitere Nacht} other {# weitere Nächte}}",
+      "extensionDays": "{name} × {pieces}: {count, plural, one {# weiterer Tag} other {# weitere Tage}}"
     },
     "request": {
       "ctaButton": "Buchung anfragen",
@@ -2711,12 +2715,23 @@
         "invalid_dates": "Bitte prüfen Sie Ihre Daten.",
         "minStay": "Der Mindestaufenthalt für diese Daten beträgt {n, plural, one {# Nacht} other {# Nächte}}.",
         "terms_required": "Bitte akzeptieren Sie die AGB, um Ihre Anfrage zu senden.",
-        "terms_outdated": "Die AGB wurden gerade aktualisiert. Bitte laden Sie die Seite neu und akzeptieren Sie die neue Version."
+        "terms_outdated": "Die AGB wurden gerade aktualisiert. Bitte laden Sie die Seite neu und akzeptieren Sie die neue Version.",
+        "adults": "Bitte geben Sie die Anzahl der Erwachsenen an (mindestens 1).",
+        "seats": "Dieses Fahrzeug hat {n, plural, one {# Sitzplatz} other {# Sitzplätze}}. Bitte prüfen Sie die Anzahl der Reisenden.",
+        "too_many_guests": "Zu viele Reisende für dieses Fahrzeug. Bitte prüfen Sie die Anzahl der Erwachsenen und Kinder."
       },
       "terms": {
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",
         "required": "Bitte akzeptieren Sie die AGB, um Ihre Anfrage zu senden."
-      }
+      },
+      "guestsTitle": "Reisende",
+      "adults": "Erwachsene",
+      "children": "Kinder",
+      "seatsNote": "Dieses Fahrzeug hat {n, plural, one {# Sitzplatz} other {# Sitzplätze}}.",
+      "perGuest": "pro Person",
+      "otherExtras": "Weitere Extras",
+      "packageChoices": "Wählen Sie, was Sie mit Ihrem Paket mitnehmen:",
+      "extendNote": "Inklusive für {included, plural, one {# Nacht} other {# Nächte}}; {extra, plural, one {# weitere Nacht} other {# weitere Nächte}} für Ihre Reise"
     }
   },
   "staffPricing": {
@@ -2789,19 +2804,23 @@
       "calcLabel": "Berechnung",
       "calc": {
         "perBooking": "Pro Buchung",
-        "percent": "% des Mietpreises"
+        "percent": "% des Mietpreises",
+        "free": "Kostenlos"
       },
       "maxQty": "Maximale Anzahl",
       "active": "Aktiv",
       "includedExtras": "Enthaltene Extras (Anzahl)",
-      "noCatalog": "Noch keine Extras. Fügen Sie sie unter Unternehmenseinstellungen → Extras hinzu.",
+      "noCatalog": "Noch keine Extras. Fügen Sie sie oben im Extras-Katalog hinzu.",
       "perVehicle": "Pro Fahrzeug",
       "standardAmount": "Standardpreis",
       "errors": {
         "nameRequired": "Geben Sie einen Namen auf {lang} ein.",
         "amount": "Geben Sie einen Preis von 0 oder mehr ein.",
         "percent": "Ein Prozentsatz darf nicht über 100 liegen.",
-        "maxQty": "Die maximale Anzahl muss mindestens 1 sein."
+        "maxQty": "Die maximale Anzahl muss mindestens 1 sein.",
+        "vat": "Der MwSt.-Satz muss zwischen 0 und 100 liegen.",
+        "minMax": "Minimum und Maximum müssen 0 oder mehr sein, und das Minimum darf nicht über dem Maximum liegen.",
+        "partOptions": "Inklusive Nächte/Tage müssen eine ganze Zahl ab 1 sein, der Preis danach 0 oder mehr."
       },
       "fees": {
         "title": "Gebühren",
@@ -2811,8 +2830,8 @@
       },
       "extras": {
         "title": "Extras",
-        "helper": "Ihre Extras aus den Unternehmenseinstellungen. Markieren Sie die online buchbaren und legen Sie den Preis fest.",
-        "catalogLink": "Extras-Liste in den Firmeneinstellungen bearbeiten →"
+        "helper": "Ihre Extras aus dem Katalog oben. Haken Sie an, was Gäste online buchen können, und legen Sie den Preis fest.",
+        "catalogLink": "Katalog bearbeiten ↑"
       },
       "packages": {
         "title": "Pakete",
@@ -2825,9 +2844,67 @@
         "placeholder": "z. B. vip",
         "help": "Optional. Damit können Vertragsvorlagen diese Position verwenden, z. B. '{{box:extra.vip}}'. Kleinbuchstaben, Ziffern und _.",
         "invalid": "Vertragscode: mit einem Buchstaben beginnen, nur Kleinbuchstaben, Ziffern und _ (max. 30)."
+      },
+      "more": {
+        "title": "Weitere Optionen: pro Person, MwSt., Min./Max.",
+        "perPerson": "Pro Person (× Erwachsene + Kinder)",
+        "vatRate": "MwSt.-Satz % (leer = Firmenstandard)",
+        "minAmount": "Mindestens pro Buchung ({currency})",
+        "maxAmount": "Höchstens pro Buchung ({currency})"
+      },
+      "part": {
+        "included": "Inklusive Nächte/Tage (leer = ganze Miete)",
+        "wholeRental": "ganze Miete",
+        "extension": "Preis danach ({currency}) · {unit}",
+        "perPerson": "Pro Person",
+        "optional": "Gast kann es weglassen"
       }
     },
-    "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher sehen Gäste diese Preise noch nicht. Sie können sie schon jetzt einrichten; wenden Sie sich zur Aktivierung an CamperFlow."
+    "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher sehen Gäste diese Preise noch nicht. Sie können sie schon jetzt einrichten; wenden Sie sich zur Aktivierung an CamperFlow.",
+    "catalog": {
+      "title": "Extras-Katalog",
+      "helper": "Alles, was Sie zu einer Buchung vermieten oder anbieten: Ausrüstung, Leistungen und Upgrades. Die Preise legen Sie unten im Bereich Extras fest.",
+      "categories": "Kategorien",
+      "categoryName": "Name der neuen Kategorie",
+      "addCategory": "Kategorie hinzufügen",
+      "confirmDeleteCategory": "Diese Kategorie löschen? Die Extras bleiben, ohne Kategorie.",
+      "empty": "Noch keine Extras.",
+      "addExtra": "Extra hinzufügen",
+      "newExtra": "Neues Extra",
+      "inactive": "inaktiv",
+      "name": "Name",
+      "nameRequired": "Geben Sie einen Namen in {lang} ein.",
+      "category": "Kategorie",
+      "noCategory": "Keine Kategorie",
+      "type": "Art",
+      "types": {
+        "counted": "Gezählt (z. B. Stühle)",
+        "tracked": "Einzelgerät (z. B. Starlink)",
+        "consumable": "Verbrauchsartikel (z. B. Gas)",
+        "service": "Leistung (z. B. Reinigung)",
+        "upgrade": "Upgrade (z. B. bevorzugte Übergabe)"
+      },
+      "selectableBy": "Wer kann es wählen",
+      "selectable": {
+        "both": "Gäste und Team",
+        "guest": "Nur Gäste",
+        "staff": "Nur Team"
+      },
+      "description": "Beschreibung",
+      "components": "Bestandteile (eine pro Zeile)",
+      "componentsPlaceholder": "Schüssel\nRouter\nKabel",
+      "componentsHelp": "Optional. Werden bei Übergabe und Rückgabe einzeln geprüft.",
+      "required": "Pflicht",
+      "defaultSelected": "Standardmäßig ausgewählt",
+      "onChecklist": "Auf Checklisten",
+      "active": "Aktiv",
+      "otherLanguages": "Weitere Sprachen (optional, leer = Standardsprache)",
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "delete": "Löschen",
+      "confirmDelete": "Dieses Extra löschen? Die Preiseinstellungen bleiben, es wird aber nicht mehr angeboten.",
+      "pricesBelow": "Preise, Pakete und Online-Buchung legen Sie in den Bereichen unten fest."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Ihre Buchungsanfrage – {company}",
@@ -2912,7 +2989,11 @@
       "label": "AGB",
       "accepted": "Version {version} ({language}) akzeptiert am {at}",
       "emailed": "PDF an den Gast gesendet"
-    }
+    },
+    "guests": "Reisende",
+    "guestsValue": "{adults} Erwachsene, {children} Kinder",
+    "packageSkipped": "Nicht aus dem Paket",
+    "extensions": "Verlängerte Artikel"
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -3364,6 +3445,64 @@
       "range": "Alter 16–120 und Führerscheinjahre 0–80, in ganzen Zahlen.",
       "minMax": "Das Mindestalter darf nicht über dem Höchstalter liegen.",
       "save": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    }
+  },
+  "bookingExtras": {
+    "title": "Extras & Paket",
+    "loading": "Wird geladen…",
+    "helper": "Was der Gast gebucht hat, mit den bei der Buchung gespeicherten Preisen. Spätere Preisänderungen ändern diese Positionen nicht.",
+    "total": "Extras gesamt: {amount}",
+    "empty": "Für diese Buchung sind noch keine Extras, kein Paket und keine Gebühren gespeichert.",
+    "unnamed": "(ohne Namen)",
+    "cancel": "Abbrechen",
+    "includedInPackage": "({count} im Paket)",
+    "extraUnits": "(+{count} über das Paket hinaus)",
+    "edit": "Reisende, Paket oder Extras ändern",
+    "adults": "Erwachsene",
+    "children": "Kinder",
+    "seats": "Sitzplätze im Fahrzeug: {count}",
+    "noOptions": "Keine Extras oder Pakete in der Preisliste. Fügen Sie sie unter Preise hinzu.",
+    "package": "Paket",
+    "noPackage": "Kein Paket",
+    "skipLegend": "Aus dem Paket weglassen",
+    "extras": "Extras (Anzahl)",
+    "save": "Neu berechnen und speichern",
+    "saved": "Gespeichert. Nur geänderte Positionen wurden neu berechnet.",
+    "kind": {
+      "package": "Paket",
+      "extension": "Paketverlängerung",
+      "extra": "Extra",
+      "fee": "Gebühr"
+    },
+    "override": {
+      "open": "Preis ändern",
+      "remove": "Preisänderung entfernen",
+      "amount": "Neuer Preis",
+      "reason": "Grund (Pflicht)",
+      "save": "Preis speichern",
+      "saved": "Preis geändert.",
+      "removed": "Preisänderung entfernt.",
+      "reasonShown": "Preis geändert: {reason}"
+    },
+    "history": {
+      "title": "Verlauf ({count})",
+      "add": "Hinzugefügt: {name}",
+      "change": "Geändert: {name}",
+      "remove": "Entfernt: {name}",
+      "override": "Preis geändert: {name}",
+      "override_removed": "Preisänderung entfernt: {name}"
+    },
+    "errors": {
+      "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+      "not_found": "Buchung nicht gefunden.",
+      "no_vehicle": "Legen Sie zuerst Fahrzeug und Daten der Buchung fest.",
+      "invalid_dates": "Für die Buchungsdaten kann kein Preis berechnet werden.",
+      "no_prices": "Keine Preisliste gefunden.",
+      "too_many_guests": "Mehr Reisende als Sitzplätze im Fahrzeug.",
+      "invalid_input": "Bitte prüfen Sie die Werte.",
+      "save_failed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "not_allowed": "Sie dürfen keine Preise ändern.",
+      "reason_required": "Geben Sie einen Grund mit mindestens 5 Zeichen ein."
     }
   }
 }
