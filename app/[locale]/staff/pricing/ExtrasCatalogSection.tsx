@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
+import { fillTranslations, hasOtherLanguages, pickSource, type I18nText } from "@/lib/i18n/autoTranslate";
+import TranslationStatus from "@/components/staff/TranslationStatus";
 import ExtraStockEditor from "@/components/staff/ExtraStockEditor";
 
 // Extras system phase 1 (migration 112): the company's extras catalogue and its categories.
@@ -52,7 +54,8 @@ const check: React.CSSProperties = { display: "flex", alignItems: "center", gap:
 // ── One extra ────────────────────────────────────────────────────────────────
 
 function ExtraCard({ initial, categories, props, onChanged }: {
-  initial: ExtraRow | null; categories: Category[]; props: Props; onChanged: () => void;
+  initial: ExtraRow | null; categories: Category[]; props: Props;
+  onChanged: (translated?: { filled: Locale[]; failed: boolean }) => void;
 }) {
   const t = useTranslations("staffPricing.catalog");
   const supabase = createClient();
@@ -67,19 +70,48 @@ function ExtraCard({ initial, categories, props, onChanged }: {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const disabled = !isAdmin || busy;
   const set = (patch: Partial<ExtraRow>) => setD((prev) => ({ ...prev, ...patch }));
-  const otherLangs = locales.filter((l) => l !== defaultLang);
+  // Name and description are typed in the staff member's working language; the other
+  // languages (and the parts list, typed in the default language) are translated on save.
+  const mainLang = uiLang;
+  const otherLangs = locales.filter((l) => l !== mainLang);
+  const tAuto = useTranslations("autoTranslate");
+  const [autoLangs, setAutoLangs] = useState<Locale[]>([]);
+  const [trFailed, setTrFailed] = useState(false);
+
+  const translateAgain = async () => {
+    const src = pickSource(mainLang, defaultLang, d.name_i18n);
+    const fields: I18nText[] = [d.name_i18n, d.description_i18n ?? {}];
+    if (hasOtherLanguages(fields, src) && !window.confirm(tAuto("confirmAgain", { lang: src.toUpperCase() }))) return;
+    setBusy(true);
+    const tr = await fillTranslations(fields, src, true);
+    setBusy(false);
+    setTrFailed(!!tr.error);
+    setAutoLangs(tr.filled);
+    if (!tr.error) set({ name_i18n: tr.fields[0], description_i18n: tr.fields[1] });
+  };
 
   const save = async () => {
     setMsg(null);
-    if (!d.name_i18n[defaultLang]?.trim()) { setMsg({ ok: false, text: t("nameRequired", { lang: defaultLang.toUpperCase() }) }); return; }
+    if (!locales.some((l) => d.name_i18n[l]?.trim())) { setMsg({ ok: false, text: t("nameRequired", { lang: mainLang.toUpperCase() }) }); return; }
     setBusy(true);
     // Parts: one per line in the default language; translations of existing parts are kept by position.
     const lines = componentsText.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 30);
-    const components = lines.map((line, i) => ({ ...(d.components[i] ?? {}), [defaultLang]: line }));
+    let components: I18nText[] = lines.map((line, i) => ({ ...(d.components[i] ?? {}), [defaultLang]: line }));
+    let nameI18n: I18nText = d.name_i18n, descI18n: I18nText = d.description_i18n ?? {};
+    const filled = new Set<Locale>();
+    let failed = false;
+    if (isAdmin) {
+      const tr = await fillTranslations([nameI18n, descI18n], pickSource(mainLang, defaultLang, nameI18n));
+      if (tr.error) failed = true; else { [nameI18n, descI18n] = tr.fields; tr.filled.forEach((l) => filled.add(l)); }
+      if (!failed && components.length) {
+        const trc = await fillTranslations(components, defaultLang);
+        if (trc.error) failed = true; else { components = trc.fields; trc.filled.forEach((l) => filled.add(l)); }
+      }
+    }
     const row = {
       category_id: d.category_id || null,
-      name_i18n: trimI18n(d.name_i18n),
-      description_i18n: Object.keys(trimI18n(d.description_i18n ?? {})).length ? trimI18n(d.description_i18n ?? {}) : null,
+      name_i18n: trimI18n(nameI18n),
+      description_i18n: Object.keys(trimI18n(descI18n)).length ? trimI18n(descI18n) : null,
       item_type: d.item_type,
       components,
       selectable_by: d.selectable_by,
@@ -94,7 +126,7 @@ function ExtraCard({ initial, categories, props, onChanged }: {
     setBusy(false);
     if (error) { setMsg({ ok: false, text: errorText(error) }); return; }
     setMsg({ ok: true, text: t("saved") });
-    onChanged();
+    onChanged({ filled: locales.filter((l) => filled.has(l)), failed });
   };
 
   const remove = async () => {
@@ -119,9 +151,10 @@ function ExtraCard({ initial, categories, props, onChanged }: {
         <>
           <div style={grid}>
             <div>
-              <label className="label">{t("name")} ({defaultLang.toUpperCase()})</label>
-              <input className="input" data-testid="catalog-name" value={d.name_i18n[defaultLang] ?? ""} disabled={disabled}
-                onChange={(e) => set({ name_i18n: { ...d.name_i18n, [defaultLang]: e.target.value } })} />
+              <label className="label">{t("name")} ({mainLang.toUpperCase()})</label>
+              <input className="input" data-testid="catalog-name" value={d.name_i18n[mainLang] ?? ""} disabled={disabled}
+                placeholder={d.name_i18n[defaultLang] ?? ""}
+                onChange={(e) => set({ name_i18n: { ...d.name_i18n, [mainLang]: e.target.value } })} />
             </div>
             <div>
               <label className="label">{t("category")}</label>
@@ -147,10 +180,11 @@ function ExtraCard({ initial, categories, props, onChanged }: {
             </div>
           </div>
           <div>
-            <label className="label">{t("description")} ({defaultLang.toUpperCase()})</label>
-            <textarea className="input" rows={2} data-testid="catalog-description" value={d.description_i18n?.[defaultLang] ?? ""} disabled={disabled}
+            <label className="label">{t("description")} ({mainLang.toUpperCase()})</label>
+            <textarea className="input" rows={2} data-testid="catalog-description" value={d.description_i18n?.[mainLang] ?? ""} disabled={disabled}
+              placeholder={d.description_i18n?.[defaultLang] ?? ""}
               style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }}
-              onChange={(e) => set({ description_i18n: { ...(d.description_i18n ?? {}), [defaultLang]: e.target.value } })} />
+              onChange={(e) => set({ description_i18n: { ...(d.description_i18n ?? {}), [mainLang]: e.target.value } })} />
           </div>
           <div>
             <label className="label">{t("components")}</label>
@@ -170,8 +204,8 @@ function ExtraCard({ initial, categories, props, onChanged }: {
             <div style={{ ...grid, marginTop: "var(--space-2)" }}>
               {otherLangs.map((l) => (
                 <div key={l}>
-                  <label className="label">{t("name")} ({l.toUpperCase()})</label>
-                  <input className="input" value={d.name_i18n[l] ?? ""} disabled={disabled} placeholder={d.name_i18n[defaultLang] ?? ""}
+                  <label className="label">{t("name")} ({l.toUpperCase()}){autoLangs.includes(l) ? ` · ${tAuto("auto")}` : ""}</label>
+                  <input className="input" data-testid={`catalog-name-${l}`} value={d.name_i18n[l] ?? ""} disabled={disabled} placeholder={d.name_i18n[mainLang] ?? ""}
                     onChange={(e) => set({ name_i18n: { ...d.name_i18n, [l]: e.target.value } })} />
                   <textarea className="input" rows={2} value={d.description_i18n?.[l] ?? ""} disabled={disabled} placeholder={t("description")}
                     style={{ width: "100%", marginTop: "var(--space-1)", resize: "vertical", fontFamily: "inherit" }}
@@ -179,7 +213,12 @@ function ExtraCard({ initial, categories, props, onChanged }: {
                 </div>
               ))}
             </div>
+            {isAdmin && (
+              <button type="button" className="btn btn-secondary" style={{ marginTop: "var(--space-2)" }} disabled={busy}
+                onClick={translateAgain} data-testid="catalog-translate-again">{tAuto("again")}</button>
+            )}
           </details>
+          <TranslationStatus testId="catalog-extra-translated" filled={autoLangs} failed={trFailed} />
           {isAdmin && (
             <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
               <button type="button" className="btn btn-primary" disabled={busy} onClick={save} data-testid="catalog-save">{t("save")}</button>
@@ -208,6 +247,7 @@ export default function ExtrasCatalogSection(props: Props) {
   const [version, setVersion] = useState(0);
   const [newCategory, setNewCategory] = useState("");
   const [catMsg, setCatMsg] = useState<string | null>(null);
+  const [translated, setTranslated] = useState<{ filled: Locale[]; failed: boolean }>({ filled: [], failed: false });
 
   useEffect(() => {
     let cancelled = false;
@@ -227,24 +267,36 @@ export default function ExtrasCatalogSection(props: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload on company change or after a save/delete
   }, [companyId, version]);
 
-  const reload = () => { setAdding(0); setVersion((v) => v + 1); };
+  const reload = (tr?: { filled: Locale[]; failed: boolean }) => {
+    setTranslated(tr ?? { filled: [], failed: false });
+    setAdding(0); setVersion((v) => v + 1);
+  };
+
+  // Category names: typed in the working language, the other languages translated automatically.
+  const translatedName = async (base: I18nText, overwrite: boolean) => {
+    const tr = await fillTranslations([base], uiLang, overwrite);
+    return { name: tr.error ? base : tr.fields[0], tr: { filled: tr.filled, failed: !!tr.error } };
+  };
 
   const addCategory = async () => {
     setCatMsg(null);
     const name = newCategory.trim();
     if (!name) return;
+    const { name: nameI18n, tr } = await translatedName({ [uiLang]: name }, false);
     const { error } = await supabase.from("extra_categories")
-      .insert({ company_id: companyId, name_i18n: { [defaultLang]: name }, sort_order: categories.length });
+      .insert({ company_id: companyId, name_i18n: trimI18n(nameI18n), sort_order: categories.length });
     if (error) { setCatMsg(errorText(error)); return; }
     setNewCategory("");
-    reload();
+    reload(tr);
   };
   const renameCategory = async (c: Category, name: string) => {
-    if (!name.trim() || name.trim() === nameOf(c.name_i18n, defaultLang)) return;
+    if (!name.trim() || name.trim() === (nameOf(c.name_i18n, uiLang) || nameOf(c.name_i18n, defaultLang))) return;
+    // A new name replaces the old translations too.
+    const { name: nameI18n, tr } = await translatedName({ ...c.name_i18n, [uiLang]: name.trim() }, true);
     const { error } = await supabase.from("extra_categories")
-      .update({ name_i18n: { ...c.name_i18n, [defaultLang]: name.trim() } }).eq("company_id", companyId).eq("id", c.id);
+      .update({ name_i18n: trimI18n(nameI18n) }).eq("company_id", companyId).eq("id", c.id);
     if (error) { setCatMsg(errorText(error)); return; }
-    reload();
+    reload(tr);
   };
   const deleteCategory = async (c: Category) => {
     if (!window.confirm(t("confirmDeleteCategory"))) return;
@@ -264,7 +316,7 @@ export default function ExtrasCatalogSection(props: Props) {
           <p className="label" style={{ margin: 0 }}>{t("categories")}</p>
           {categories.map((c) => (
             <div key={c.id} style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }} data-testid={`catalog-category-${c.id}`}>
-              <input className="input" defaultValue={nameOf(c.name_i18n, defaultLang)} disabled={!isAdmin} style={{ maxWidth: "280px" }}
+              <input className="input" defaultValue={nameOf(c.name_i18n, uiLang) || nameOf(c.name_i18n, defaultLang)} disabled={!isAdmin} style={{ maxWidth: "280px" }}
                 onBlur={(e) => renameCategory(c, e.target.value)} />
               {isAdmin && <button type="button" className="btn btn-secondary" onClick={() => deleteCategory(c)}>{t("delete")}</button>}
             </div>
@@ -278,6 +330,7 @@ export default function ExtrasCatalogSection(props: Props) {
           )}
           {catMsg && <span role="status" style={{ fontSize: "14px", color: "rgb(var(--danger))" }}>{catMsg}</span>}
         </div>
+        <TranslationStatus testId="catalog-translated" filled={translated.filled} failed={translated.failed} />
 
         {extras.length === 0 && adding === 0 && <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("empty")}</p>}
         {extras.map((x) => (

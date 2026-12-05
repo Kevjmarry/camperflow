@@ -2836,7 +2836,7 @@
       "packagePlaceholder": "VIP balík",
       "perks": "Čo je zahrnuté",
       "perksPlaceholder": "Prednostné odovzdanie, plná nádrž, uvítací balíček",
-      "otherLanguages": "Ďalšie jazyky (voliteľné, prázdne = predvolený jazyk)",
+      "otherLanguages": "Ďalšie jazyky (prázdne sa pri uložení preložia automaticky)",
       "percentLabel": "Percento z ceny prenájmu",
       "amountLabel": "Cena ({currency})",
       "calcLabel": "Účtovanie",
@@ -2936,7 +2936,7 @@
       "defaultSelected": "Predvolene vybraný",
       "onChecklist": "Na kontrolných zoznamoch",
       "active": "Aktívny",
-      "otherLanguages": "Ďalšie jazyky (nepovinné, prázdne = predvolený jazyk)",
+      "otherLanguages": "Ďalšie jazyky (prázdne sa pri uložení preložia automaticky)",
       "save": "Uložiť",
       "saved": "Uložené",
       "delete": "Vymazať",
@@ -3988,6 +3988,13 @@
       "duplicate": "Tieto termíny už existujú.",
       "save": "Uloženie sa nepodarilo."
     }
+  },
+  "autoTranslate": {
+    "note": "Automaticky preložené do {langs}. Texty môžete skontrolovať a upraviť.",
+    "failed": "Uložené, ale automatický preklad nefungoval. Skúste „Preložiť znova“ alebo zadajte ostatné jazyky sami.",
+    "auto": "automaticky",
+    "again": "Preložiť znova",
+    "confirmAgain": "Nahradiť všetky ostatné jazyky novým prekladom z {lang}? Vaše úpravy v týchto jazykoch sa stratia."
   },
   "guestReports": {
     "title": "Hlásenia hostí",
