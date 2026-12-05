@@ -1,0 +1,103 @@
+'use client'
+
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { createClient } from '@/lib/supabase/client'
+import { DRIVER_RULE_COLUMNS, effectiveRules, rulesHint, type DriverRuleSettings } from '@/lib/booking/driverEligibility'
+
+// Driver eligibility (migration 113): the company's own driver limits and its insurer's, on the
+// Company settings page. Both are optional; the stricter of the two applies. Saves on its own
+// (only these columns, scoped to the company; RLS lets managers write company_settings).
+
+type Key = (typeof DRIVER_RULE_COLUMNS)[number]
+type Form = Record<Key, string>
+
+const EMPTY: Form = {
+  driver_min_age: '', driver_max_age: '', driver_min_licence_years: '',
+  insurer_min_age: '', insurer_max_age: '', insurer_min_licence_years: '',
+}
+const LIMITS: Record<Key, [number, number]> = {
+  driver_min_age: [16, 99], driver_max_age: [16, 120], driver_min_licence_years: [0, 80],
+  insurer_min_age: [16, 99], insurer_max_age: [16, 120], insurer_min_licence_years: [0, 80],
+}
+
+export default function DriverRequirementsSection({ companyId, isAdmin }: { companyId: string; isAdmin: boolean }) {
+  const t = useTranslations('driverRequirements')
+  const supabase = useMemo(() => createClient(), [])
+  const [form, setForm] = useState<Form>(EMPTY)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    supabase.from('company_settings').select(DRIVER_RULE_COLUMNS.join(', ')).eq('id', companyId).maybeSingle()
+      .then(({ data }) => {
+        if (cancelled || !data) return
+        const row = data as unknown as Record<Key, number | null>
+        const next = { ...EMPTY }
+        for (const k of DRIVER_RULE_COLUMNS) next[k] = row[k] == null ? '' : String(row[k])
+        setForm(next)
+      })
+    return () => { cancelled = true }
+  }, [supabase, companyId])
+
+  const values = Object.fromEntries(DRIVER_RULE_COLUMNS.map((k) => [k, form[k].trim() === "" ? null : Number(form[k])])) as unknown as DriverRuleSettings
+  const hint = rulesHint(values)
+  const eff = effectiveRules(values)
+
+  async function save() {
+    setMsg(null)
+    for (const k of DRIVER_RULE_COLUMNS) {
+      const v = values[k]
+      if (v != null && !(Number.isInteger(v) && v >= LIMITS[k][0] && v <= LIMITS[k][1])) { setMsg({ ok: false, text: t('errors.range') }); return }
+    }
+    if ((values.driver_min_age != null && values.driver_max_age != null && values.driver_min_age > values.driver_max_age)
+      || (values.insurer_min_age != null && values.insurer_max_age != null && values.insurer_min_age > values.insurer_max_age)) {
+      setMsg({ ok: false, text: t('errors.minMax') }); return
+    }
+    setBusy(true)
+    const { error } = await supabase.from('company_settings').update(values).eq('id', companyId)
+    setBusy(false)
+    setMsg(error ? { ok: false, text: t('errors.save') } : { ok: true, text: t('saved') })
+  }
+
+  const input = (k: Key) => (
+    <div key={k}>
+      <label htmlFor={`dr-${k}`} className="label">{t(`fields.${k.replace(/^(driver|insurer)_/, '')}`)}</label>
+      <input id={`dr-${k}`} data-testid={`driver-req-${k}`} type="number" inputMode="numeric" className="input" min={LIMITS[k][0]} max={LIMITS[k][1]}
+        step={1} value={form[k]} placeholder={t('noLimit')} disabled={!isAdmin || busy} style={{ width: '100%' }}
+        onChange={(e) => { setForm((f) => ({ ...f, [k]: e.target.value })); setMsg(null) }} />
+    </div>
+  )
+  const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'var(--space-4)' }
+  const effParts = [
+    eff.min_age != null ? t('effective.minAge', { n: eff.min_age }) : null,
+    eff.max_age != null ? t('effective.maxAge', { n: eff.max_age }) : null,
+    eff.min_licence_years != null ? t('effective.licence', { n: eff.min_licence_years }) : null,
+  ].filter(Boolean)
+
+  return (
+    <div data-testid="driver-requirements">
+      <h2 style={{ fontSize: '20px', marginBottom: 'var(--space-2)', color: 'rgb(var(--text))' }}>{t('title')}</h2>
+      <p className="helper-text" style={{ marginBottom: 'var(--space-4)' }}>{t('helper')}</p>
+      <p className="label" style={{ margin: '0 0 var(--space-2)' }}>{t('company')}</p>
+      <div style={grid}>{(['driver_min_age', 'driver_max_age', 'driver_min_licence_years'] as Key[]).map(input)}</div>
+      <p className="label" style={{ margin: 'var(--space-4) 0 var(--space-2)' }}>{t('insurer')}</p>
+      <div style={grid}>{(['insurer_min_age', 'insurer_max_age', 'insurer_min_licence_years'] as Key[]).map(input)}</div>
+      {hint && (
+        <p data-testid="driver-req-hint" data-hint={hint} style={{ margin: 'var(--space-3) 0 0', fontSize: 14, color: 'rgb(var(--warning))' }}>
+          {t(hint === 'company_only' ? 'hintCompanyOnly' : 'hintInsurerOnly')}
+        </p>
+      )}
+      <p data-testid="driver-req-effective" className="helper-text" style={{ margin: 'var(--space-3) 0 0' }}>
+        {effParts.length ? t('effective.label', { rules: effParts.join(' · ') }) : t('effective.none')}
+      </p>
+      {isAdmin && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginTop: 'var(--space-3)', flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-secondary" data-testid="driver-req-save" disabled={busy} onClick={save}>{t('save')}</button>
+          {msg && <span role="status" data-testid="driver-req-msg" style={{ fontSize: 14, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</span>}
+        </div>
+      )}
+    </div>
+  )
+}

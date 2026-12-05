@@ -4,11 +4,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import ContractSigningFlow from './ContractSigningFlow'
+import DriverEligibilityPanel from '@/components/staff/DriverEligibilityPanel'
 
 // Digital contracts, tablet signing (PR C2): the booking's rental contract at handover and on the
 // booking page. Shows whether it is signed, starts the tablet signing, and opens the signed PDF.
 // Companies that sign on paper (per renter type, Setup → Terms) see a note instead (PR C3 adds
 // recording the paper signing).
+// Driver eligibility (113): the drivers' check sits on top; a failed driver without a manager's
+// override blocks signing (and, through onDriversBlocked, the handover).
 
 interface Status {
   status: 'none' | 'draft' | 'signed'
@@ -21,13 +24,14 @@ interface Status {
 
 const LOCALE_NAMES: Record<string, string> = { sk: 'Slovenčina', cs: 'Čeština', en: 'English', de: 'Deutsch', pl: 'Polski' }
 
-export default function ContractCard({ bookingId }: { bookingId: string }) {
+export default function ContractCard({ bookingId, onDriversBlocked }: { bookingId: string; onDriversBlocked?: (blocked: boolean) => void }) {
   const t = useTranslations('contractSigning')
   const enabled = useCompanyAddon('digital_contracts')
   const [s, setS] = useState<Status | null>(null)
   const [failed, setFailed] = useState(false)
   const [open, setOpen] = useState(false)
   const [locale, setLocale] = useState<string>('')
+  const [driversBlocked, setDriversBlocked] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -43,6 +47,8 @@ export default function ContractCard({ bookingId }: { bookingId: string }) {
   useEffect(() => {
     if (enabled) Promise.resolve().then(load)
   }, [enabled, load])
+
+  const onBlocked = useCallback((b: boolean) => { setDriversBlocked(b); onDriversBlocked?.(b) }, [onDriversBlocked])
 
   if (!enabled) return null
 
@@ -61,6 +67,8 @@ export default function ContractCard({ bookingId }: { bookingId: string }) {
           {statusText}
         </span>
       </div>
+
+      {s && s.status !== 'signed' && <DriverEligibilityPanel bookingId={bookingId} onBlockedChange={onBlocked} />}
 
       {s && s.status === 'signed' && s.pdfUrl && (
         <div>
@@ -87,7 +95,7 @@ export default function ContractCard({ bookingId }: { bookingId: string }) {
               </select>
             </label>
           )}
-          <button type="button" className="btn btn-primary" data-testid="contract-card-sign" onClick={() => setOpen(true)}>
+          <button type="button" className="btn btn-primary" data-testid="contract-card-sign" disabled={driversBlocked} onClick={() => setOpen(true)}>
             {s.status === 'draft' ? t('card.continue') : t('card.sign')}
           </button>
         </div>

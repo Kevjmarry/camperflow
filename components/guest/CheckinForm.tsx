@@ -4,9 +4,12 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import type { CheckinData, CheckinDriver, CheckinRenter } from '@/lib/guest/checkin'
+import { checkDriver, pickupDate, type DriverRules } from '@/lib/booking/driverEligibility'
 
 // Online check-in (migration 106). Saves through guest_save_checkin(code, token, …), which checks
 // the booking's secret token and refuses changes once staff have verified the details.
+// Driver eligibility (113): each driver's date of birth and licence date; a driver who doesn't meet
+// the company's limits gets a warning (the form can still be sent; staff decide at handover).
 
 const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }
 const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-4)' }
@@ -31,8 +34,16 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
   const supabase = useMemo(() => createClient(), [])
   const [renter, setRenter] = useState<Renter>(() => toForm(initial.renter))
   const [drivers, setDrivers] = useState<CheckinDriver[]>(() =>
-    initial.drivers.length ? initial.drivers.map((d) => ({ full_name: d.full_name, licence_number: d.licence_number ?? '' }))
-      : [{ full_name: initial.renter.renter_type === 'company' ? '' : initial.renter.full_name ?? '', licence_number: '' }])
+    initial.drivers.length ? initial.drivers.map((d) => ({
+      full_name: d.full_name, licence_number: d.licence_number ?? '',
+      date_of_birth: d.date_of_birth ?? '', licence_issued_on: d.licence_issued_on ?? '',
+    }))
+      : [{
+        full_name: initial.renter.renter_type === 'company' ? '' : initial.renter.full_name ?? '', licence_number: '',
+        date_of_birth: initial.renter.renter_type === 'company' ? '' : initial.renter.date_of_birth ?? '', licence_issued_on: '',
+      }])
+  const rules: DriverRules = initial.driver_rules ?? { min_age: null, max_age: null, min_licence_years: null }
+  const onDate = pickupDate(initial.pickup_at, initial.timezone)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(!!initial.submitted_at)
@@ -43,7 +54,7 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
     setRenter((r) => ({ ...r, [k]: e.target.value }))
     setSaved(false)
   }
-  const setDriver = (i: number, k: 'full_name' | 'licence_number', v: string) => {
+  const setDriver = (i: number, k: 'full_name' | 'licence_number' | 'date_of_birth' | 'licence_issued_on', v: string) => {
     setDrivers((ds) => ds.map((d, j) => (j === i ? { ...d, [k]: v } : d)))
     setSaved(false)
   }
@@ -62,7 +73,7 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
     const need: (keyof Renter)[] = isCompany
       ? ['company_name', 'company_ico', 'represented_by', 'street', 'postal_code', 'city', 'country', 'phone', 'email']
       : ['full_name', 'date_of_birth', 'id_document_number', 'street', 'postal_code', 'city', 'country', 'phone', 'email']
-    if (need.some((k) => !renter[k].trim()) || drivers.some((d) => !d.full_name.trim() || !(d.licence_number ?? '').trim())) {
+    if (need.some((k) => !renter[k].trim()) || drivers.some((d) => !d.full_name.trim() || !(d.licence_number ?? '').trim() || !d.date_of_birth || !d.licence_issued_on)) {
       setError(t('errors.required'))
       return
     }
@@ -72,7 +83,10 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
       for (const k of RENTER_FIELDS) payload[k] = renter[k].trim() || null
       const { data, error: rpcError } = await supabase.rpc('guest_save_checkin', {
         p_code: code, p_token: token, p_renter: payload,
-        p_drivers: drivers.map((d) => ({ full_name: d.full_name.trim(), licence_number: (d.licence_number ?? '').trim() || null })),
+        p_drivers: drivers.map((d) => ({
+          full_name: d.full_name.trim(), licence_number: (d.licence_number ?? '').trim() || null,
+          date_of_birth: d.date_of_birth || null, licence_issued_on: d.licence_issued_on || null,
+        })),
       })
       const res = data as { ok: boolean; error?: string; field?: string } | null
       if (rpcError || !res) { setError(t('errors.generic')); return }
@@ -80,6 +94,7 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
         setError(res.error === 'locked' ? t('errors.locked')
           : res.field === 'date_of_birth' ? t('errors.dateOfBirth')
           : res.field === 'email' ? t('errors.email')
+          : res.field === 'driver_dates' ? t('errors.driverDates')
           : t('errors.generic'))
         return
       }
@@ -147,6 +162,28 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
               <input className="input" data-testid={`checkin-driver-${i + 1}-licence`} value={d.licence_number ?? ''} disabled={locked || busy}
                 onChange={(e) => setDriver(i, 'licence_number', e.target.value)} />
             </label>
+            <label style={label}>
+              <span>{t('fields.driver_date_of_birth')}<span style={{ color: 'rgb(var(--danger))' }}> *</span></span>
+              <input className="input" type="date" data-testid={`checkin-driver-${i + 1}-dob`} value={d.date_of_birth ?? ''} disabled={locked || busy}
+                onChange={(e) => setDriver(i, 'date_of_birth', e.target.value)} />
+            </label>
+            <label style={label}>
+              <span>{t('fields.licence_issued_on')}<span style={{ color: 'rgb(var(--danger))' }}> *</span></span>
+              <input className="input" type="date" data-testid={`checkin-driver-${i + 1}-licence-date`} value={d.licence_issued_on ?? ''} disabled={locked || busy}
+                onChange={(e) => setDriver(i, 'licence_issued_on', e.target.value)} />
+            </label>
+            {onDate && (() => {
+              const c = checkDriver(rules, { date_of_birth: d.date_of_birth || null, licence_issued_on: d.licence_issued_on || null }, onDate)
+              if (c.status !== 'fail') return null
+              return (
+                <p role="alert" data-testid={`checkin-driver-${i + 1}-warning`} style={{ gridColumn: '1 / -1', margin: 0, padding: '8px 12px', borderRadius: 'var(--radius)', background: 'rgb(var(--warning) / 0.12)', color: 'rgb(var(--text))', fontSize: 14 }}>
+                  {c.reasons.map((r) => r === 'too_young' ? t('eligibility.tooYoung', { min: rules.min_age ?? 0 })
+                    : r === 'too_old' ? t('eligibility.tooOld', { max: rules.max_age ?? 0 })
+                    : t('eligibility.licenceTooNew', { years: rules.min_licence_years ?? 0 })).join(' ')}{' '}
+                  {t('eligibility.contactUs')}
+                </p>
+              )
+            })()}
             {i === 1 && !locked && (
               <div style={{ alignSelf: 'end' }}>
                 <button type="button" className="btn btn-secondary" data-testid="checkin-remove-driver"
@@ -158,7 +195,7 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
         {drivers.length < 2 && !locked && (
           <div>
             <button type="button" className="btn btn-secondary" data-testid="checkin-add-driver"
-              onClick={() => { setDrivers((ds) => [...ds, { full_name: '', licence_number: '' }]); setSaved(false) }}>{t('addDriver')}</button>
+              onClick={() => { setDrivers((ds) => [...ds, { full_name: '', licence_number: '', date_of_birth: '', licence_issued_on: '' }]); setSaved(false) }}>{t('addDriver')}</button>
           </div>
         )}
       </section>
