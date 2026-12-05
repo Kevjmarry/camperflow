@@ -35,7 +35,12 @@ Uses a running dev server on :3000 or starts `npm run dev`.
 
 `.github/workflows/e2e-preview.yml` runs both mobile projects against every successful
 Vercel **preview** deployment (`deployment_status` event), so results appear as a check
-on the PR. Runs are serialized repo-wide because they share the demo company.
+on the PR. Two runs go side by side, each on its own demo company: Chromium (+ desktop) on
+Alpine, WebKit on "Alpine Demo B (e2e)" (`E2E_DEMO_COMPANY=b`, secrets `E2E_STAFF_EMAIL_B` /
+`E2E_STAFF_PASSWORD_B`; created once with `supabase/scripts/demo_b_setup.sql`). Runs on the same
+company are queued, never overlapped. The required check `e2e-mobile` passes when both pass.
+Alpine B is cleaned (its test data deleted) before and after its run instead of the Alpine
+snapshot reset.
 
 Repository secrets (Settings → Secrets and variables → Actions → New repository secret):
 

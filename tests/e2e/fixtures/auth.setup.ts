@@ -1,6 +1,7 @@
 import { test as setup, expect } from '@playwright/test';
 import { createServerClient } from '@supabase/ssr';
-import { demoStaffClient, requireEnv, STAFF_SESSION_FILE } from './demo-guard';
+import { ALPINE_DEMO_ID, DEMO_COMPANY_ID, demoStaffClient, requireEnv, STAFF_SESSION_FILE } from './demo-guard';
+import { resetDemoB } from './demo-b-reset';
 
 // Staff session setup. Signs in from Node (never by typing into the browser, so the
 // password can't end up in traces/reports uploaded as CI artifacts), then hands the
@@ -9,7 +10,7 @@ import { demoStaffClient, requireEnv, STAFF_SESSION_FILE } from './demo-guard';
 // Then resets the demo company to its snapshot (leftovers of cancelled runs).
 
 setup('authenticate as demo-company staff', async ({ page, baseURL }) => {
-  await demoStaffClient(); // throws unless the user is in the demo company
+  const { client, userId } = await demoStaffClient(); // throws unless the user is in the demo company
 
   // Vercel Deployment Protection on preview URLs: send the automation-bypass secret
   // once as a HEADER (never in a URL — URLs end up in traces/error files). Vercel
@@ -65,7 +66,9 @@ setup('authenticate as demo-company staff', async ({ page, baseURL }) => {
 
   // Also reset the demo company BEFORE the run: a cancelled run never reaches the teardown, and its
   // E2E-… bookings would otherwise stay on the demo Operations screen. Same opt-out as the teardown.
-  if (process.env.E2E_SKIP_DEMO_RESET !== '1') {
+  if (process.env.E2E_SKIP_DEMO_RESET !== '1' && DEMO_COMPANY_ID !== ALPINE_DEMO_ID) {
+    console.log(`[e2e] Alpine B cleaned before the run: ${await resetDemoB(client, userId)}`);
+  } else if (process.env.E2E_SKIP_DEMO_RESET !== '1') {
     const res = await page.context().request.post('/api/staff/demo/reset', { data: { confirmRestore: true }, timeout: 120_000 });
     expect(res.ok(), `demo reset before the run failed: ${res.status()}`).toBe(true);
   }
