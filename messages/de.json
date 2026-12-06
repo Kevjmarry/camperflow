@@ -2755,7 +2755,8 @@
         "adults": "Bitte geben Sie die Anzahl der Erwachsenen an (mindestens 1).",
         "seats": "Dieses Fahrzeug hat {n, plural, one {# Sitzplatz} other {# Sitzplätze}}. Bitte prüfen Sie die Anzahl der Reisenden.",
         "too_many_guests": "Zu viele Reisende für dieses Fahrzeug. Bitte prüfen Sie die Anzahl der Erwachsenen und Kinder.",
-        "equipment_unavailable": "Leider sind einige Ihrer Auswahlen für die gewählten Daten nicht verfügbar."
+        "equipment_unavailable": "Leider sind einige Ihrer Auswahlen für die gewählten Daten nicht verfügbar.",
+        "extras_rules": "Einige gewählte Extras können nicht zusammen gebucht werden. Bitte prüfen Sie Ihre Auswahl."
       },
       "terms": {
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",
@@ -2769,7 +2770,12 @@
       "otherExtras": "Weitere Extras",
       "packageChoices": "Wählen Sie, was Sie mit Ihrem Paket mitnehmen:",
       "extendNote": "Inklusive für {included, plural, one {# Nacht} other {# Nächte}}; {extra, plural, one {# weitere Nacht} other {# weitere Nächte}} für Ihre Reise",
-      "unavailable": "Leider für die gewählten Daten nicht verfügbar"
+      "unavailable": "Leider für die gewählten Daten nicht verfügbar",
+      "rules": {
+        "notWith": "Nicht zusammen mit {name} buchbar",
+        "needsAsk": "Benötigt {name} – bitte fragen Sie uns",
+        "onRequest": "Auf Anfrage – der Vermieter bestätigt es"
+      }
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis."
   },
@@ -2942,7 +2948,24 @@
       "saved": "Gespeichert",
       "delete": "Löschen",
       "confirmDelete": "Dieses Extra löschen? Die Preiseinstellungen bleiben, es wird aber nicht mehr angeboten.",
-      "pricesBelow": "Preise, Pakete und Online-Buchung legen Sie in den Bereichen unten fest."
+      "pricesBelow": "Preise, Pakete und Online-Buchung legen Sie in den Bereichen unten fest.",
+      "needsApproval": "Genehmigung nötig",
+      "rules": {
+        "title": "Benötigt / nicht mit",
+        "help": "„Benötigt“: Die Buchung fügt diese Extras hinzu. „Nicht mit“: nicht zusammen buchbar. Paketinhalte zählen als gebucht.",
+        "requires": "Benötigt",
+        "excludes": "Nicht mit"
+      },
+      "photo": {
+        "none": "Kein Foto",
+        "add": "Foto hinzufügen",
+        "replace": "Foto ersetzen",
+        "remove": "Foto entfernen",
+        "saved": "Foto gespeichert",
+        "removed": "Foto entfernt",
+        "invalid": "Verwenden Sie ein JPEG-, PNG- oder WebP-Bild.",
+        "failed": "Das Foto konnte nicht gespeichert werden."
+      }
     },
     "stock": {
       "title": "Bestand und Verfügbarkeit",
@@ -3902,6 +3925,24 @@
         "damaged": "Beschädigt zurück",
         "missing": "Bei Rückgabe fehlend"
       }
+    },
+    "rules": {
+      "needs": "{extra} benötigt {other}",
+      "conflicts": "{extra} ist nicht mit {other} buchbar"
+    },
+    "approvals": {
+      "title": "Genehmigung nötig",
+      "status": {
+        "pending": "Offen",
+        "approved": "Genehmigt",
+        "declined": "Abgelehnt"
+      },
+      "approve": "Genehmigen",
+      "decline": "Ablehnen",
+      "reason": "Grund (für Mitarbeiter sichtbar)",
+      "cancel": "Abbrechen",
+      "error": "Die Entscheidung konnte nicht gespeichert werden.",
+      "declinedHint": "Wurde ein abgelehntes Extra bezahlt, entfernen Sie es unter „Extras ändern“."
     }
   },
   "widgetEmbed": {

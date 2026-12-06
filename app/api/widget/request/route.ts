@@ -30,6 +30,7 @@ const STATUS: Record<string, number> = {
   terms_outdated: 409,
   too_many_guests: 400,
   equipment_unavailable: 409,
+  extras_rules: 409,
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
@@ -136,6 +137,8 @@ export async function POST(request: NextRequest) {
     p_children: adults === null ? null : children ?? 0,
     p_package_skip: packageId ? packageSkip : [],
   })
+  // Extras phase 6 (migration 119): a trigger refuses extras that break the needs / not-with rules.
+  if (error?.message === 'extras_rules') return NextResponse.json({ error: 'extras_rules' }, { status: 409 })
   if (error) {
     console.error('[widget/request] submit failed', error)
     return NextResponse.json({ error: 'server_error' }, { status: 500 })

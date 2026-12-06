@@ -43,7 +43,7 @@ async function payload(c: Exclude<Awaited<ReturnType<typeof ctx>>, { error: Next
     supabase.from('booking_extras_log').select('id, action, kind, catalog_extra_id, name_i18n, old_values, new_values, reason, staff_id, created_at')
       .eq('booking_id', booking.id).eq('company_id', companyId).order('created_at', { ascending: false }).limit(50),
     loadPricingData(supabase, companyId),
-    supabase.from('extras').select('id, name, name_i18n').eq('company_id', companyId).order('sort_order'),
+    supabase.from('extras').select('id, name, name_i18n, active, requires, excludes').eq('company_id', companyId).order('sort_order'),
     supabase.rpc('current_staff_can_override_prices'),
     booking.vehicle_id ? supabase.from('vehicles').select('seats').eq('id', booking.vehicle_id).eq('company_id', companyId).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from('company_settings').select('booking_currency').eq('id', companyId).maybeSingle(),
@@ -83,6 +83,9 @@ async function payload(c: Exclude<Awaited<ReturnType<typeof ctx>>, { error: Next
       .map((h) => ({ ...h, unit_label: unitRows.find((u) => u.id === h.unit_id)?.label ?? null, name_i18n: nameOf.get(h.extra_id) ?? null })),
     units: unitRows.filter((u) => u.status === 'available').map(({ id, extra_id, label }) => ({ id, extra_id, label })),
     checks: (checks.data ?? []) as { stage: string; item_key: string; status: string }[],
+    // Needs / not-with rules (migration 119), for the editor's warning.
+    rules: ((catalog.data ?? []) as { id: string; active: boolean; requires: string[] | null; excludes: string[] | null }[])
+      .map((x) => ({ id: x.id, active: x.active, requires: x.requires ?? [], excludes: x.excludes ?? [], name_i18n: nameOf.get(x.id) ?? null })),
   }
 }
 

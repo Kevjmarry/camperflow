@@ -8,6 +8,7 @@ import type { RequestOptions } from '@/lib/booking/requestOptions'
 import WidgetQuote from './WidgetQuote'
 import { termsPublicUrl } from '@/lib/legal/terms'
 import { createClient } from '@/lib/supabase/client'
+import { conflictWith, ruleProblems, type ExtraRule } from '@/lib/booking/extraRules'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
@@ -43,7 +44,7 @@ const LABEL_STYLE: React.CSSProperties = {
   display: 'block', fontSize: 13, fontWeight: 500, color: '#374151', marginBottom: 4,
 }
 
-const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable'] as const
+const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules'] as const
 const DAY_MS = 86_400_000
 
 export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options }: Props) {
@@ -86,7 +87,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   }, [prefill])
 
   const extraName = (id: string) => {
-    const e = options.extras.find((x) => x.catalog_extra_id === id)
+    const e = options.extras.find((x) => x.catalog_extra_id === id) ?? options.rule_names?.[id]
     return (e && (localName(e.name_i18n, locale) || e.name)) || ''
   }
   const extraNames = Object.fromEntries(options.extras.map((e) => [e.catalog_extra_id, extraName(e.catalog_extra_id)]))
@@ -117,6 +118,56 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const skippable = chosenPackageRow && units > 0 ? chosenPackageRow.items.filter((i) => isSkippable(i, units)) : []
   const chosenSkip = packageSkip.filter((id) => skippable.some((i) => i.catalog_extra_id === id))
   const money = (n: number) => (pricing ? formatMoney(n, pricing.currency, locale) : '')
+
+  // Extras phase 6 (migration 119): "needs" / "not with" rules over everything booked (standalone
+  // extras and the package's parts). Picking an extra adds what it needs; anything that can't go
+  // with what's booked is greyed out. The database checks the same rules on submit.
+  const rules: ExtraRule[] = options.extras.map((x) => ({ id: x.catalog_extra_id, requires: x.requires ?? [], excludes: x.excludes ?? [] }))
+  const ruleActive = new Set([...options.extras.map((x) => x.catalog_extra_id), ...Object.keys(options.rule_names ?? {})])
+  const partsOf = (pkgId: string) => (visiblePackages.find((p) => p.id === pkgId)?.items ?? [])
+    .map((i) => i.catalog_extra_id).filter((id) => pkgId !== chosenPackage || !chosenSkip.includes(id))
+  const packageParts = partsOf(chosenPackage)
+  const booked = new Set([...Object.keys(chosenExtras), ...packageParts])
+  const offered = (id: string) => visibleExtras.some((x) => x.catalog_extra_id === id)
+  const blockedNote = (x: { catalog_extra_id: string; requires?: string[] }): string | null => {
+    if (chosenExtras[x.catalog_extra_id] > 0) return null
+    const c = conflictWith(rules, x.catalog_extra_id, booked)
+    if (c) return t('request.rules.notWith', { name: extraName(c) })
+    const missing = (x.requires ?? []).find((r) => ruleActive.has(r) && !booked.has(r) && !offered(r))
+    return missing ? t('request.rules.needsAsk', { name: extraName(missing) }) : null
+  }
+  /** Sets an extra's quantity: picking it adds what it needs; removing one drops what needed it. */
+  const setExtra = (id: string, n: number) => setExtras((prev) => {
+    const next = { ...prev, [id]: n }
+    const parts = new Set(packageParts)
+    if (n > 0) {
+      const queue = [id]
+      while (queue.length) {
+        const cur = queue.shift()!
+        for (const r of rules.find((x) => x.id === cur)?.requires ?? []) {
+          if (!parts.has(r) && offered(r) && !((next[r] ?? 0) > 0)) { next[r] = 1; queue.push(r) }
+        }
+      }
+    } else {
+      let changed = true
+      while (changed) {
+        changed = false
+        for (const r of rules) {
+          if ((next[r.id] ?? 0) > 0 && r.requires.some((q) => ruleActive.has(q) && !parts.has(q) && !((next[q] ?? 0) > 0))) {
+            next[r.id] = 0; changed = true
+          }
+        }
+      }
+    }
+    return next
+  })
+  /** Chooses a package; standalone extras that can't go with its parts are dropped. */
+  const choosePackage = (pkgId: string) => {
+    setPackageId(pkgId)
+    const parts = new Set(partsOf(pkgId))
+    setExtras((prev) => Object.fromEntries(Object.entries(prev).map(([id, q]) => [id, q > 0 && conflictWith(rules, id, parts) ? 0 : q])))
+  }
+  const photoUrl = (path: string) => createClient().storage.from('extra-photos').getPublicUrl(path).data.publicUrl
   // Extras grouped by the company's categories (in their order), uncategorised last.
   const categories = options.categories ?? []
   const extraGroups = [
@@ -157,6 +208,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (returnDate <= pickupDate) { setError(t('enquiry.errorReturnDate')); return }
     if (nAdults < 1) { setError(t('request.errors.adults')); return }
     if ((chosenPackage && packageOut(chosenPackage)) || Object.keys(chosenExtras).some(extraOut)) { setError(t('request.errors.equipment_unavailable')); return }
+    if (ruleProblems(rules, booked, ruleActive).length > 0) { setError(t('request.errors.extras_rules')); return }
     if (seats != null && guests > seats) { setError(t('request.errors.seats', { n: seats })); return }
     if (options.terms && !termsAccepted) { setError(t('request.terms.required')); return }
     if (pricing) {
@@ -261,7 +313,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           <legend style={sectionTitle}>{t('request.packageTitle')}</legend>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <label style={{ display: 'flex', gap: 8, fontSize: 14, cursor: 'pointer' }}>
-              <input type="radio" name="wf-package" id="wf-package-none" checked={chosenPackage === ''} onChange={() => setPackageId('')} />
+              <input type="radio" name="wf-package" id="wf-package-none" checked={chosenPackage === ''} onChange={() => choosePackage('')} />
               {t('request.packageNone')}
             </label>
             {visiblePackages.map(p => {
@@ -272,7 +324,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                   style={{ display: 'flex', gap: 8, fontSize: 14, cursor: packageOut(p.id) && chosenPackage !== p.id ? 'not-allowed' : 'pointer', alignItems: 'flex-start', opacity: packageOut(p.id) ? 0.6 : 1 }}>
                   <input type="radio" name="wf-package" id={`wf-package-${p.id}`} data-testid={`package-${p.id}`}
                     disabled={packageOut(p.id) && chosenPackage !== p.id}
-                    checked={chosenPackage === p.id} onChange={() => setPackageId(p.id)} style={{ marginTop: 3 }} />
+                    checked={chosenPackage === p.id} onChange={() => choosePackage(p.id)} style={{ marginTop: 3 }} />
                   <span>
                     <span style={{ fontWeight: 500 }}>{localName(p.name_i18n, locale)}</span>
                     {perks && <span style={{ display: 'block', fontSize: 13, color: '#666' }}>{perks}</span>}
@@ -323,36 +375,45 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 {g.items.map(x => {
                   const desc = localName(x.description_i18n ?? null, locale)
                   const tick = x.per_person || x.required || x.max_quantity <= 1
+                  const blocked = blockedNote(x)
                   return (
                     <div key={x.catalog_extra_id} data-testid={`extra-row-${x.catalog_extra_id}`}
                       data-unavailable={extraOut(x.catalog_extra_id) ? 'true' : 'false'} data-full={extraFull(x.catalog_extra_id) ? 'true' : 'false'}
-                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                      <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14 }}>
+                      data-blocked={blocked ? 'true' : 'false'}
+                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, opacity: blocked ? 0.6 : 1 }}>
+                      {x.photo_path && (
+                        // eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size
+                        <img src={photoUrl(x.photo_path)} alt="" data-testid={`extra-photo-${x.catalog_extra_id}`} loading="lazy"
+                          style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 6, flex: '0 0 auto' }} />
+                      )}
+                      <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14, flex: 1 }}>
                         {extraNames[x.catalog_extra_id]}
                         {x.per_person && <span style={{ fontSize: 12, color: '#888' }}> · {t('request.perGuest')}</span>}
                         {desc && <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{desc}</span>}
+                        {x.needs_approval && <span data-testid="extra-on-request" style={{ display: 'block', fontSize: 12, color: '#888' }}>{t('request.rules.onRequest')}</span>}
+                        {blocked && <span data-testid="extra-blocked-note" style={{ display: 'block', fontSize: 12, color: '#b45309' }}>{blocked}</span>}
                         {(extraOut(x.catalog_extra_id) || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))) && unavailableNote}
                       </label>
                       {tick ? (
                         <input
                           id={`wf-extra-${x.catalog_extra_id}`}
                           data-testid={`extra-qty-${x.catalog_extra_id}`}
-                          type="checkbox" disabled={x.required || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))}
+                          type="checkbox" disabled={x.required || !!blocked || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))}
                           checked={x.required || (extras[x.catalog_extra_id] ?? 0) > 0}
-                          onChange={e => setExtras(prev => ({ ...prev, [x.catalog_extra_id]: e.target.checked ? 1 : 0 }))}
+                          onChange={e => setExtra(x.catalog_extra_id, e.target.checked ? 1 : 0)}
                           style={{ width: 18, height: 18 }}
                         />
                       ) : (
                         <input
                           id={`wf-extra-${x.catalog_extra_id}`}
                           data-testid={`extra-qty-${x.catalog_extra_id}`}
-                          type="number" inputMode="numeric" min={0}
+                          type="number" inputMode="numeric" min={0} disabled={!!blocked}
                           max={extraFull(x.catalog_extra_id) ? (extras[x.catalog_extra_id] ?? 0) : x.max_quantity}
                           value={extras[x.catalog_extra_id] ?? 0}
                           onChange={e => {
                             const cap = extraFull(x.catalog_extra_id) ? (extras[x.catalog_extra_id] ?? 0) : x.max_quantity
                             const n = Math.max(0, Math.min(cap, Math.floor(Number(e.target.value) || 0)))
-                            setExtras(prev => ({ ...prev, [x.catalog_extra_id]: n }))
+                            setExtra(x.catalog_extra_id, n)
                           }}
                           style={{ ...INPUT_STYLE, width: 72, textAlign: 'center' }}
                         />
