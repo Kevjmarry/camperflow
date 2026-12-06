@@ -26,17 +26,22 @@ export default function DriverRequirementsSection({ companyId, isAdmin }: { comp
   const supabase = useMemo(() => createClient(), [])
   const [form, setForm] = useState<Form>(EMPTY)
   const [busy, setBusy] = useState(false)
+  // Fields stay disabled until the saved limits are loaded, so typing is never overwritten by the load.
+  const [loaded, setLoaded] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
     let cancelled = false
     supabase.from('company_settings').select(DRIVER_RULE_COLUMNS.join(', ')).eq('id', companyId).maybeSingle()
       .then(({ data }) => {
-        if (cancelled || !data) return
-        const row = data as unknown as Record<Key, number | null>
-        const next = { ...EMPTY }
-        for (const k of DRIVER_RULE_COLUMNS) next[k] = row[k] == null ? '' : String(row[k])
-        setForm(next)
+        if (cancelled) return
+        if (data) {
+          const row = data as unknown as Record<Key, number | null>
+          const next = { ...EMPTY }
+          for (const k of DRIVER_RULE_COLUMNS) next[k] = row[k] == null ? '' : String(row[k])
+          setForm(next)
+        }
+        setLoaded(true)
       })
     return () => { cancelled = true }
   }, [supabase, companyId])
@@ -65,7 +70,7 @@ export default function DriverRequirementsSection({ companyId, isAdmin }: { comp
     <div key={k}>
       <label htmlFor={`dr-${k}`} className="label">{t(`fields.${k.replace(/^(driver|insurer)_/, '')}`)}</label>
       <input id={`dr-${k}`} data-testid={`driver-req-${k}`} type="number" inputMode="numeric" className="input" min={LIMITS[k][0]} max={LIMITS[k][1]}
-        step={1} value={form[k]} placeholder={t('noLimit')} disabled={!isAdmin || busy} style={{ width: '100%' }}
+        step={1} value={form[k]} placeholder={t('noLimit')} disabled={!isAdmin || busy || !loaded} style={{ width: '100%' }}
         onChange={(e) => { setForm((f) => ({ ...f, [k]: e.target.value })); setMsg(null) }} />
     </div>
   )
@@ -77,7 +82,7 @@ export default function DriverRequirementsSection({ companyId, isAdmin }: { comp
   ].filter(Boolean)
 
   return (
-    <div data-testid="driver-requirements">
+    <div data-testid="driver-requirements" data-loaded={loaded ? 'true' : 'false'}>
       <h2 style={{ fontSize: '20px', marginBottom: 'var(--space-2)', color: 'rgb(var(--text))' }}>{t('title')}</h2>
       <p className="helper-text" style={{ marginBottom: 'var(--space-4)' }}>{t('helper')}</p>
       <p className="label" style={{ margin: '0 0 var(--space-2)' }}>{t('company')}</p>
@@ -94,7 +99,7 @@ export default function DriverRequirementsSection({ companyId, isAdmin }: { comp
       </p>
       {isAdmin && (
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginTop: 'var(--space-3)', flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn-secondary" data-testid="driver-req-save" disabled={busy} onClick={save}>{t('save')}</button>
+          <button type="button" className="btn btn-secondary" data-testid="driver-req-save" disabled={busy || !loaded} onClick={save}>{t('save')}</button>
           {msg && <span role="status" data-testid="driver-req-msg" style={{ fontSize: 14, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</span>}
         </div>
       )}

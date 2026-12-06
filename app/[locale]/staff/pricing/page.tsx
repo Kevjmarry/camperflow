@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
 import ChargesSection from "./ChargesSection";
+import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
 import ExtrasCatalogSection from "./ExtrasCatalogSection";
 import MileageSettings from "@/components/staff/MileageSettings";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
@@ -246,6 +247,7 @@ export default function PricingPage() {
             <div>
               <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
               <p style={helper}>{t("subtitle")}</p>
+              <p data-testid="pricing-required-hint" style={helper}>{t("requiredHint")}</p>
               {onlineBooking === false && (
                 <p data-testid="pricing-addon-off" role="note" style={{ ...helper, color: "rgb(var(--warning))" }}>{t("addonOff")}</p>
               )}
@@ -292,6 +294,8 @@ export default function PricingPage() {
             </section>
 
             {company?.id && <MileageSettings companyId={company.id} currency={currency} isAdmin={isAdmin} />}
+            {/* ── Returning-guest discount (migration 125), saves on its own ── */}
+            {company?.id && <RebookDiscountSettings companyId={company.id} isAdmin={isAdmin} />}
 
             {/* ── Seasons ─────────────────────────────────────────────── */}
             <section style={card}>
@@ -364,7 +368,7 @@ export default function PricingPage() {
             </section>
 
             {/* ── Vehicle prices ──────────────────────────────────────── */}
-            <section style={card}>
+            <section id="vehicle-prices" style={card}>
               <div style={cardHead}>
                 <h2 style={h2}>{t("prices.title")}</h2>
                 <p style={helper}>{t("prices.helper", { unit: unitLabel, currency })}</p>

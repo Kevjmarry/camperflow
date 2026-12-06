@@ -9,6 +9,9 @@ import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
 import BackLink from "@/components/staff/BackLink";
 import DriverRequirementsSection from "@/components/staff/DriverRequirementsSection";
+import BookingSlotsSection from "@/components/staff/BookingSlotsSection";
+import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection";
+import DocumentImport from "@/components/staff/DocumentImport";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -388,6 +391,11 @@ export default function CompanySettingsPage() {
             </p>
           </div>
 
+          {/* Speed up setup: suggestions from the company's own T&Cs / contract (managers) */}
+          {company?.id && isAdmin && (
+            <DocumentImport companyId={company.id} onSaved={() => setTimeout(() => window.location.reload(), 1500)} />
+          )}
+
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
 
             {/* Company Information */}
@@ -601,6 +609,12 @@ export default function CompanySettingsPage() {
 
             {/* Driver requirements (migration 113): saves on its own */}
             {company?.id && <DriverRequirementsSection companyId={company.id} isAdmin={isAdmin} />}
+
+            {/* Pickup and return slots for guests (migration 122): saves on its own */}
+            {company?.id && <BookingSlotsSection companyId={company.id} isAdmin={isAdmin} />}
+
+            {/* ID photo retention (migration 129): saves on its own */}
+            {company?.id && <IdPhotoRetentionSection companyId={company.id} isAdmin={isAdmin} />}
 
             {/* Reminders */}
             <div>

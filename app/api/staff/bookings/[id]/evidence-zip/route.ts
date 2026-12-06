@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { downloadEvidence, isIdDocumentPath } from '@/lib/storage/evidence';
 import { NextRequest, NextResponse } from 'next/server';
 import { zipSync, strToU8 } from 'fflate';
+import { addContractRecords, addGuestReports, buildManifest } from '@/lib/contracts/evidencePackage';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -71,7 +72,7 @@ export async function GET(
     // Staff profile + company scope
     const { data: profile, error: profileError } = await supabase
       .from('staff_profiles')
-      .select('company_id')
+      .select('company_id, name')
       .eq('auth_user_id', user.id)
       .single();
 
@@ -82,7 +83,7 @@ export async function GET(
     // Fetch booking (company-scoped)
     const { data: booking, error: bookingError } = await supabase
       .from('bookings')
-      .select('id, staff_metadata')
+      .select('id, staff_metadata, booking_number')
       .eq('id', bookingId)
       .eq('company_id', profile.company_id)
       .single();
@@ -146,10 +147,25 @@ export async function GET(
       }
     }
 
-    // If no photos at all, include a placeholder so the ZIP isn't empty
+    // Contract, signatures, paper scans, terms and check-in details (Phase 4 D2).
+    const checks = await addContractRecords(supabase, profile.company_id, bookingId, zipRoot, fileMap);
+    // What the guest sent from the trip page, with their photos.
+    await addGuestReports(supabase, profile.company_id, bookingId, zipRoot, fileMap);
+
+    // If nothing at all, include a placeholder so the ZIP isn't empty
     if (Object.keys(fileMap).length === 0) {
       fileMap[`${zipRoot}/no-photos.txt`] = strToU8('No evidence photos found for this booking.');
     }
+
+    // Fingerprint list of every file, written last so it covers everything above.
+    const { data: company } = await supabase.from('companies').select('name').eq('id', profile.company_id).maybeSingle();
+    fileMap[`${zipRoot}/MANIFEST-sha256.txt`] = buildManifest(fileMap, zipRoot, {
+      bookingNumber: booking.booking_number ?? bookingId,
+      companyName: company?.name ?? '',
+      generatedBy: profile.name ?? 'staff',
+      generatedAt: new Date(),
+      checks,
+    });
 
     const zipBytes = Buffer.from(zipSync(fileMap, { level: 0 })); // level 0 = store (images already compressed)
 

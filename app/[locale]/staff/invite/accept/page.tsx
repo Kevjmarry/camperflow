@@ -22,33 +22,60 @@ export default function StaffInviteAcceptPage() {
   const [sessionChecking, setSessionChecking] = useState(true);
 
   useEffect(() => {
+    // Signs in from the invite link itself, never with a session that was already in this
+    // browser: otherwise "Set password" would change the password of whoever was logged in.
+    // Supabase invite links carry tokens in the URL hash (or a ?code / ?token_hash). The form is
+    // shown only when the signed-in user is the one linked to the invited staff profile.
     const initSession = async () => {
       try {
         const params = new URLSearchParams(window.location.search);
+        const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
         const code = params.get("code");
+        const tokenHash = params.get("token_hash");
+        const accessToken = hash.get("access_token");
+        const refreshToken = hash.get("refresh_token");
         const pid = params.get("profile_id");
         setProfileId(pid);
 
-        if (code) {
-          // Invite link: discard any existing session before exchanging so the resulting
-          // session always belongs to the invitee, never to a previously logged-in user.
-          await supabase.auth.signOut();
-          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
-          if (exchangeError) {
-            setError(exchangeError.message);
+        const linkError = hash.get("error_description") || params.get("error_description");
+        if (linkError) {
+          setError(linkError);
+          return;
+        }
+
+        if ((accessToken && refreshToken) || tokenHash || code) {
+          // Only this browser's session is dropped (not the user's sessions elsewhere).
+          await supabase.auth.signOut({ scope: "local" });
+          const { error: signInError } = accessToken && refreshToken
+            ? await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
+            : tokenHash
+              ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "invite" })
+              : await supabase.auth.exchangeCodeForSession(code!);
+          if (signInError) {
+            setError(signInError.message);
             return;
           }
-          setSessionReady(true);
-        } else {
-          // No code in URL — page was reloaded after a successful exchange.
-          // The invitee's session is already stored in cookies; use it.
-          const { data: existing } = await supabase.auth.getSession();
-          if (existing?.session) {
-            setSessionReady(true);
-          } else {
-            setError(t("invite.invalidLink"));
-          }
+          // Keep the tokens out of the address bar and history.
+          window.history.replaceState(null, "", `${window.location.pathname}${pid ? `?profile_id=${encodeURIComponent(pid)}` : ""}`);
         }
+
+        // No tokens: the page was reloaded after signing in, so the session is in cookies.
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user || !pid) {
+          setError(t("invite.invalidLink"));
+          return;
+        }
+        const { data: own } = await supabase
+          .from("staff_profiles")
+          .select("profile_id")
+          .eq("profile_id", pid)
+          .eq("auth_user_id", user.id)
+          .maybeSingle();
+        if (!own) {
+          setError(t("invite.invalidLink"));
+          return;
+        }
+        setSessionReady(true);
       } catch {
         setError(t("invite.unexpected"));
       } finally {
@@ -138,6 +165,7 @@ export default function StaffInviteAcceptPage() {
 
           {!sessionChecking && error && (
             <div
+              data-testid="invite-error"
               style={{
                 padding: "var(--space-3) var(--space-4)",
                 background: "rgb(var(--error) / 0.1)",
@@ -153,6 +181,7 @@ export default function StaffInviteAcceptPage() {
 
           {!sessionChecking && sessionReady && (
             <form
+              data-testid="invite-form"
               onSubmit={handleSetPassword}
               style={{
                 display: "flex",

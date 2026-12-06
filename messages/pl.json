@@ -800,6 +800,51 @@
         "pickupWas": "Odbiór był {date}",
         "catchUp": "Uzupełnij",
         "openBooking": "Otwórz rezerwację"
+      },
+      "setup": {
+        "title": "Pierwsze kroki",
+        "progress": "Zrobiono {done} z {total}. Potrzebne są tylko te kroki; wszystko inne ma już rozsądne ustawienia domyślne.",
+        "hide": "Ukryj",
+        "go": "Ustaw",
+        "change": "Zmień",
+        "steps": {
+          "company": {
+            "title": "Dane firmy",
+            "help": "Nazwa, adres i e-mail. Pojawiają się na umowach i w e-mailach do gości."
+          },
+          "vehicles": {
+            "title": "Dodaj pojazdy",
+            "help": "Co najmniej jeden pojazd, który wynajmujesz."
+          },
+          "prices": {
+            "title": "Cena bazowa za pojazd",
+            "help": "Jedna cena za noc lub dzień dla każdego pojazdu. Sezony i dodatki są opcjonalne."
+          },
+          "terms": {
+            "title": "Warunki najmu",
+            "help": "Prześlij warunki jako PDF. Najemcy akceptują je przy podpisie."
+          },
+          "team": {
+            "title": "Zaproś zespół",
+            "help": "Dodaj osoby, które wydają i odbierają pojazdy."
+          }
+        },
+        "optionalTitle": "Ustawienia opcjonalne (już ustawione)",
+        "optionalHelp": "Możesz je zostawić i zmienić w dowolnym momencie.",
+        "defaults": {
+          "signing": "Umowy: osoby prywatne podpisują {individual}, firmy {company}.",
+          "mode": {
+            "tablet": "na tablecie",
+            "paper": "na papierze"
+          },
+          "driverNone": "Brak limitów wieku i stażu prawa jazdy.",
+          "driverSet": "Limity wieku i stażu prawa jazdy są ustawione.",
+          "widgetHidden": "Ceny są ukryte w widżecie rezerwacji.",
+          "widgetShown": "Ceny są widoczne w widżecie rezerwacji.",
+          "seasonsNone": "Brak sezonów: zawsze obowiązuje cena bazowa.",
+          "seasons": "{count, plural, one {# sezon} few {# sezony} other {# sezonów}} z własnymi cenami."
+        },
+        "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę"
       }
     },
     "checklistsPage": {
@@ -1161,7 +1206,7 @@
       "cancelBooking": "Anuluj rezerwację",
       "delete": "Usuń",
       "downloadEvidenceReport": "Pobierz raport dowodowy",
-      "downloadEvidencePhotos": "Pobierz zdjęcia dowodowe (ZIP)"
+      "downloadEvidencePhotos": "Pobierz pakiet dowodów (ZIP)"
     },
     "error": {
       "notAuthenticated": "Brak uwierzytelnienia",
@@ -1217,7 +1262,8 @@
       "share": "Udostępnij",
       "shareTitle": "Dostęp do rezerwacji gościa",
       "printHint": "Eksportuje 400×400 px — idealne dla etykiet 50×50 mm"
-    }
+    },
+    "idPhotosDeleted": "Zdjęcia dokumentów zostały automatycznie usunięte {date} (ustawienie prywatności na stronie Firma)."
   },
   "staffTeamMember": {
     "backToTeam": "Powrót do zespołu",
@@ -1545,6 +1591,12 @@
       "help": "Pomoc i poradniki",
       "emergency": "Awarie i pomoc",
       "feedback": "Opinia o podróży",
+      "slots": "Godzina odbioru i zwrotu",
+      "report": "Zgłoś problem / zgubę",
+      "selfReturn": "Zwrot poza godzinami otwarcia",
+      "pack": "Pakiet podróży (druk / PDF)",
+      "photos": "Udostępnij zdjęcia z podróży",
+      "vehiclePhotos": "Zdjęcia pojazdu",
       "arrival": "Szczegóły przyjazdu",
       "insurance": "Ubezpieczenie",
       "addons": "Dodaj dodatki"
@@ -1609,6 +1661,9 @@
       "helpIntro": "Wprowadzenie do pomocy",
       "quickFixes": "Szybkie rozwiązania",
       "howToVideos": "Filmy instruktażowe",
+      "selfReturnSection": "Zwrot poza godzinami otwarcia",
+      "tripPhotosSection": "Zdjęcia gości z podróży",
+      "vehiclePhotosSection": "Zdjęcia pojazdu od gości",
       "arrivalForm": "Pytaj gości o szczegóły przyjazdu",
       "insuranceSummary": "Podsumowanie ubezpieczenia",
       "guestAddons": "Goście mogą prosić o dodatki przed odbiorem"
@@ -2729,7 +2784,8 @@
       "note": "To tylko szacunek. Ostateczna cena zostanie potwierdzona przy rezerwacji.",
       "minStay": "Minimalny pobyt w tych dniach: {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}.",
       "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej",
-      "extensionDays": "{name} × {pieces}: o {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} więcej"
+      "extensionDays": "{name} × {pieces}: o {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} więcej",
+      "rebookDiscount": "Powracający gość −{percent}%"
     },
     "request": {
       "ctaButton": "Poproś o rezerwację",
@@ -2776,7 +2832,8 @@
         "needsAsk": "Wymaga {name} – zapytaj nas",
         "onRequest": "Na życzenie – wypożyczalnia to potwierdzi"
       }
-    }
+    },
+    "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu."
   },
   "staffPricing": {
     "title": "Cennik",
@@ -2842,7 +2899,7 @@
       "packagePlaceholder": "Pakiet VIP",
       "perks": "Co zawiera",
       "perksPlaceholder": "Priorytetowe wydanie, pełny bak, pakiet powitalny",
-      "otherLanguages": "Inne języki (opcjonalnie, puste = język domyślny)",
+      "otherLanguages": "Inne języki (puste zostaną przetłumaczone automatycznie przy zapisie)",
       "percentLabel": "Procent ceny wynajmu",
       "amountLabel": "Cena ({currency})",
       "calcLabel": "Naliczanie",
@@ -2905,18 +2962,6 @@
       }
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow.",
-    "mileage": {
-      "title": "Kilometry",
-      "helper": "Wyświetlane gościom na stronie podróży. Zostaw puste, aby ukryć.",
-      "kmPerDay": "Km w cenie na dzień",
-      "extraPrice": "Cena za dodatkowy km ({currency})",
-      "unlimited": "Bez limitu",
-      "notShown": "Nie wyświetlane",
-      "save": "Zapisz",
-      "saved": "Zapisano",
-      "saveFailed": "Nie udało się zapisać.",
-      "invalid": "Km na dzień: liczba całkowita od 1 do 5000; cena od 0 do 1000."
-    },
     "catalog": {
       "title": "Katalog dodatków",
       "helper": "Wszystko, co wypożyczasz lub oferujesz do rezerwacji: wyposażenie, usługi i ulepszenia. Ceny ustawisz poniżej w sekcji Dodatki.",
@@ -2954,7 +2999,7 @@
       "defaultSelected": "Domyślnie zaznaczony",
       "onChecklist": "Na listach kontrolnych",
       "active": "Aktywny",
-      "otherLanguages": "Inne języki (opcjonalnie, puste = język domyślny)",
+      "otherLanguages": "Inne języki (puste zostaną przetłumaczone automatycznie przy zapisie)",
       "save": "Zapisz",
       "saved": "Zapisano",
       "delete": "Usuń",
@@ -3012,6 +3057,19 @@
         "inUse": "Ten egzemplarz ma rezerwacje. Zablokuj go zamiast tego."
       },
       "serial": "Numer seryjny"
+    },
+    "requiredHint": "Wymagana jest tylko cena bazowa za pojazd. Wszystko inne na tej stronie jest opcjonalne.",
+    "mileage": {
+      "title": "Kilometry",
+      "helper": "Wyświetlane gościom na stronie podróży. Zostaw puste, aby ukryć.",
+      "kmPerDay": "Km w cenie na dzień",
+      "extraPrice": "Cena za dodatkowy km ({currency})",
+      "unlimited": "Bez limitu",
+      "notShown": "Nie wyświetlane",
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "saveFailed": "Nie udało się zapisać.",
+      "invalid": "Km na dzień: liczba całkowita od 1 do 5000; cena od 0 do 1000."
     }
   },
   "bookingRequestEmail": {
@@ -3101,7 +3159,11 @@
     "guests": "Podróżni",
     "guestsValue": "Dorośli: {adults}, dzieci: {children}",
     "packageSkipped": "Pominięte w pakiecie",
-    "extensions": "Przedłużone pozycje"
+    "extensions": "Przedłużone pozycje",
+    "rebook": {
+      "label": "Powracający gość",
+      "value": "−{percent}% od wynajmu (wcześniejsza rezerwacja {number})"
+    }
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -3175,6 +3237,44 @@
       "booking_cancelled": {
         "name": "Rezerwacja anulowana",
         "description": "Gdy ktoś inny anuluje rezerwację."
+      },
+      "compliance_due_soon": {
+        "name": "Dokument pojazdu wkrótce wygasa",
+        "description": "O 08:00, gdy dokument (przegląd, ubezpieczenie, serwis…) wchodzi w okres ostrzeżenia."
+      },
+      "compliance_expired": {
+        "name": "Dokument pojazdu wygasł",
+        "description": "Rano w dniu wygaśnięcia dokumentu oraz czy pojazd jest teraz zablokowany."
+      },
+      "vehicle_issue_reported": {
+        "name": "Zgłoszono usterkę pojazdu",
+        "description": "Gdy ktoś inny zgłosi usterkę na liście kontrolnej."
+      },
+      "guest_report": {
+        "name": "Zgłoszenie od gościa",
+        "description": "Gdy gość zgłosi problem, zwrot poza godzinami pracy lub zgubioną rzecz."
+      }
+    },
+    "guest": {
+      "title": "Powiadomienia dla gości",
+      "help": "Goście mogą włączyć przypomnienia o podróży na własnym telefonie na stronie podróży. Wybierz, które wysyła Twoja firma. E-maile się nie zmieniają."
+    },
+    "guestTypes": {
+      "guest_checkin_reminder": {
+        "name": "Przypomnienie o odprawie online",
+        "description": "Do 3 dni przed odbiorem o 10:00, jeśli odprawa online nie jest zrobiona."
+      },
+      "guest_pickup_tomorrow": {
+        "name": "Podróż zaczyna się jutro",
+        "description": "O 18:00 dzień przed odbiorem, z godziną odbioru."
+      },
+      "guest_return_tomorrow": {
+        "name": "Zwrot jutro",
+        "description": "O 18:00 dzień przed zwrotem, z godziną zwrotu."
+      },
+      "guest_staff_reply": {
+        "name": "Odpowiedź na zgłoszenie gościa",
+        "description": "Od razu, gdy Twój zespół odpowie na problem lub zgubioną rzecz zgłoszoną przez gościa."
       }
     }
   },
@@ -3210,6 +3310,57 @@
     "bookingCancelled": {
       "title": "Rezerwacja anulowana",
       "body": "{booking} · {vehicle} · {customer} została anulowana."
+    },
+    "complianceDueSoon": {
+      "title": "Dokument wkrótce wygasa",
+      "body": "{vehicle} · {doc}: wygasa {date}."
+    },
+    "complianceExpired": {
+      "title": "Dokument wygasł",
+      "body": "{vehicle} · {doc} wygasł {date}. Odnów go."
+    },
+    "complianceExpiredBlocking": {
+      "title": "Dokument wygasł: pojazd zablokowany",
+      "body": "{vehicle} · {doc} wygasł {date}. Pojazdu nie można wynająć, dopóki go nie odnowisz."
+    },
+    "vehicleIssueReported": {
+      "title": "Zgłoszono usterkę",
+      "body": "{vehicle} · {item}. Dotknij, aby zobaczyć szczegóły."
+    },
+    "vehicleIssueReportedPlain": {
+      "title": "Zgłoszono usterkę",
+      "body": "{vehicle}: zgłoszono nową usterkę. Dotknij, aby zobaczyć szczegóły."
+    },
+    "guestReport": {
+      "title": "Gość zgłosił problem",
+      "body": "{booking} · {vehicle} · {customer}. Może dalej jechać."
+    },
+    "guestReportUrgent": {
+      "title": "Gość potrzebuje pomocy",
+      "body": "{booking} · {vehicle} · {customer} zgłosił problem i potrzebuje pomocy. Dotknij, aby zobaczyć."
+    },
+    "guestReportSelfReturn": {
+      "title": "Zwrot poza godzinami pracy",
+      "body": "{booking} · {vehicle} · {customer}: pojazd został zwrócony, klucze są w skrzynce."
+    },
+    "guestReportLost": {
+      "title": "Zgłoszono zgubioną rzecz",
+      "body": "{booking} · {vehicle} · {customer} szuka rzeczy zostawionej w pojeździe."
+    },
+    "guestCheckinReminder": {
+      "body": "Twoja podróż zaczyna się {date}. Zrób teraz odprawę online i zaoszczędź czas przy odbiorze."
+    },
+    "guestPickupTomorrow": {
+      "body": "Twoja podróż zaczyna się jutro o {time}. {vehicle} jest dla Ciebie przygotowywany. Dotknij, aby zobaczyć informacje o odbiorze."
+    },
+    "guestReturnTomorrow": {
+      "body": "Zwrot jutro o {time}. Dotknij, aby zobaczyć informacje o zwrocie."
+    },
+    "guestReturnTomorrowSelf": {
+      "body": "Zwrot jutro o {time}. Przyjeżdżasz poza godzinami pracy? Możesz zwrócić pojazd samodzielnie: dotknij, aby zobaczyć instrukcje."
+    },
+    "guestStaffReply": {
+      "body": "Odpowiedzieliśmy na Twoje zgłoszenie. Dotknij, aby przeczytać."
     }
   },
   "guestCheckin": {
@@ -3430,6 +3581,197 @@
       "inVan": "Już w kamperze",
       "bring": "Zabierz ze sobą",
       "empty": "Brak listy do spakowania."
+    },
+    "slots": {
+      "back": "Wstecz",
+      "title": "Godzina odbioru i zwrotu",
+      "intro": "Wybierz pasującą godzinę. Możesz ją zmienić najpóźniej {hours} godzin wcześniej.",
+      "pickupTitle": "Odbiór",
+      "returnTitle": "Zwrot",
+      "chosen": "wybrane przez Ciebie",
+      "locked": "Tej godziny nie można już zmienić online.",
+      "noSlots": "Tego dnia nie ma godzin do wyboru.",
+      "otherTime": "Żadna godzina nie pasuje? Zadzwoń do nas.",
+      "call": "Zadzwoń {phone}",
+      "yours": "Twoja godzina",
+      "full": "brak miejsc",
+      "tooLate": "za późno",
+      "free": "{count, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} wolne",
+      "saved": "Gotowe – Twoja godzina to teraz {time}.",
+      "errors": {
+        "locked": "Tej godziny nie można już zmienić online. Zadzwoń do nas.",
+        "full": "Ta godzina właśnie została zajęta. Wybierz inną.",
+        "no_slot": "Ta godzina nie jest dostępna. Wybierz inną.",
+        "conflict": "Pojazd nie jest wtedy wolny. Zadzwoń do nas.",
+        "invalid_input": "Tej godziny nie można wybrać.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      }
+    },
+    "reports": {
+      "back": "Powrót do podróży",
+      "title": "Zgłoś wypożyczalni",
+      "urgentCall": "Pilne lub nie da się bezpiecznie jechać? Zadzwoń do nas:",
+      "selfReturnTitle": "Zwrot poza godzinami otwarcia",
+      "problemTitle": "Zgłoś problem",
+      "problemIntro": "Coś się zepsuło lub nie działa? Opisz, co się stało, i dodaj zdjęcia, jeśli możesz.",
+      "lostTitle": "Zgubiłeś coś?",
+      "lostIntro": "Napisz, co zostawiłeś w kamperze. Poszukamy i odpowiemy tutaj.",
+      "nothingNow": "Na razie nie ma czego zgłaszać. Problemy można zgłaszać od dnia przed odbiorem, zguby od dnia zwrotu.",
+      "sentTitle": "Twoje zgłoszenia",
+      "photoCount": "{count, plural, one {# zdjęcie} few {# zdjęcia} other {# zdjęć}}",
+      "reply": "Odpowiedź",
+      "sending": "Wysyłanie…",
+      "kinds": {
+        "problem": "Problem",
+        "self_return": "Zwrot poza godzinami",
+        "lost_item": "Zguba",
+        "pickup_photos": "Zdjęcia przy odbiorze",
+        "return_photos": "Zdjęcia przy zwrocie"
+      },
+      "statuses": {
+        "open": "Otrzymane",
+        "handled": "Załatwione",
+        "found": "Znalezione",
+        "not_found": "Nie znaleziono"
+      },
+      "urgency": {
+        "can_drive": "Mogę jechać dalej",
+        "need_help": "Potrzebuję pomocy teraz"
+      },
+      "fields": {
+        "problem": "Co się stało?",
+        "lostWhat": "Co zgubiłeś?",
+        "lostWhere": "Gdzie w kamperze? (opcjonalnie)",
+        "km": "Stan licznika (km)",
+        "fuel": "Poziom paliwa",
+        "note": "Coś, o czym powinniśmy wiedzieć? (opcjonalnie)",
+        "keys": "Kluczyki są w skrytce na klucze",
+        "vehicleNote": "Coś do zgłoszenia? (opcjonalnie)"
+      },
+      "fuel": {
+        "empty": "Pusty",
+        "quarter": "1/4",
+        "half": "1/2",
+        "three_quarters": "3/4",
+        "full": "Pełny"
+      },
+      "photos": {
+        "optional": "Zdjęcia (opcjonalnie, do {max})",
+        "selfReturn": "Zdjęcia: co najmniej {min}, do {max}. Wszystkie cztery strony kampera i deska rozdzielcza (km i paliwo).",
+        "remove": "usuń"
+      },
+      "submit": {
+        "problem": "Wyślij zgłoszenie",
+        "self_return": "Potwierdź zwrot",
+        "lost_item": "Wyślij",
+        "pickup_photos": "Zapisz zdjęcia",
+        "return_photos": "Zapisz zdjęcia"
+      },
+      "sent": {
+        "problem": "Dziękujemy, otrzymaliśmy zgłoszenie. Odezwiemy się.",
+        "self_return": "Dziękujemy, zwrot został zapisany. Szczęśliwej drogi do domu!",
+        "lost_item": "Dziękujemy, poszukamy i odpowiemy tutaj.",
+        "pickup_photos": "Dziękujemy, zdjęcia zostały zapisane przy rezerwacji.",
+        "return_photos": "Dziękujemy, zdjęcia zostały zapisane przy rezerwacji."
+      },
+      "errors": {
+        "minPhotos": "Dodaj co najmniej {count} zdjęcia.",
+        "description": "Opisz to w kilku słowach.",
+        "selfReturn": "Podaj km, poziom paliwa i potwierdź, że kluczyki są w skrytce.",
+        "closed": "Dla tej rezerwacji nie jest to już możliwe. Zadzwoń do nas.",
+        "invalid_input": "Sprawdź wprowadzone dane.",
+        "too_many": "Za dużo zgłoszeń dla tej rezerwacji. Zadzwoń do nas.",
+        "already_sent": "Zwrot został już potwierdzony.",
+        "photos": "Zdjęcia się nie przesłały. Spróbuj ponownie.",
+        "upload": "Nie udało się przesłać zdjęcia. Sprawdź połączenie i spróbuj ponownie.",
+        "not_found": "Nie znaleziono rezerwacji.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie lub zadzwoń.",
+        "disabled": "Niedostępne dla Twojej rezerwacji."
+      },
+      "vehiclePhotos": {
+        "pickup_photos": {
+          "title": "Twoje zdjęcia przy odbiorze",
+          "intro": "Zrób kilka zdjęć pojazdu przy odbiorze: z zewnątrz ze wszystkich stron i każdą rysę lub wgniecenie. Zostaną zapisane przy rezerwacji."
+        },
+        "return_photos": {
+          "title": "Twoje zdjęcia przy zwrocie",
+          "intro": "Zrób kilka zdjęć pojazdu przy zwrocie: z zewnątrz ze wszystkich stron, wnętrze i deskę rozdzielczą. Zostaną zapisane przy rezerwacji."
+        }
+      }
+    },
+    "pack": {
+      "back": "Powrót do podróży",
+      "print": "Zapisz jako PDF / drukuj",
+      "hint": "Przed wyjazdem zapisz tę stronę w telefonie jako PDF, będziesz mieć wszystko nawet bez zasięgu.",
+      "title": "Pakiet podróży · {company}",
+      "dates": "Twoja rezerwacja",
+      "pickup": "Odbiór",
+      "return": "Zwrot",
+      "phone": "Telefon",
+      "emergency": "Numery alarmowe",
+      "accident": "Wypadek",
+      "breakdown": "Awaria",
+      "keyBox": "Zwrot poza godzinami: skrytka na klucze",
+      "packing": "Lista rzeczy",
+      "inVan": "Już w kamperze",
+      "bring": "Zabierz ze sobą",
+      "faq": "Pytania i odpowiedzi",
+      "sections": {
+        "before_arrival_info": "Przed przyjazdem",
+        "important_before_pickup": "Ważne przed odbiorem",
+        "pickup_info": "Odbiór",
+        "rules_and_tips": "Zasady i wskazówki",
+        "before_return_info": "Przed zwrotem",
+        "return_info": "Zwrot"
+      }
+    },
+    "photos": {
+      "back": "Powrót do podróży",
+      "title": "Udostępnij zdjęcia z podróży",
+      "intro": "Udana podróż? Podziel się kilkoma zdjęciami, chętnie pokażemy je przyszłym gościom.",
+      "closed": "Dla tej rezerwacji nie można już udostępniać zdjęć.",
+      "consent": "Zgadzam się, aby {company} wykorzystywała te zdjęcia na swojej stronie i w mediach społecznościowych, bez mojego nazwiska. Mogę to w każdej chwili wycofać na tej stronie.",
+      "theCompany": "wypożyczalnia",
+      "selected": "Wybrano {count} z {max} zdjęć",
+      "share": "Udostępnij zdjęcia",
+      "sending": "Przesyłanie…",
+      "shared": "Dziękujemy! Zdjęcia zostały wysłane.",
+      "sharedCount": "{count, plural, one {Udostępniono # zdjęcie.} few {Udostępniono # zdjęcia.} other {Udostępniono # zdjęć.}}",
+      "allWithdrawn": "Wycofałeś zgodę. Wypożyczalnia nie użyje Twoich zdjęć.",
+      "full": "Udostępniono maksymalną liczbę zdjęć.",
+      "withdraw": "Wycofaj zgodę",
+      "withdrawConfirm": "Wycofać zgodę dla wszystkich udostępnionych zdjęć? Wypożyczalnia ich nie użyje.",
+      "withdrawn": "Zgoda wycofana.",
+      "errors": {
+        "consent": "Najpierw zaznacz zgodę.",
+        "noPhotos": "Wybierz co najmniej jedno zdjęcie.",
+        "closed": "Dla tej rezerwacji nie można już udostępniać zdjęć.",
+        "disabled": "Wypożyczalnia obecnie nie zbiera zdjęć.",
+        "too_many": "Za dużo zdjęć. Wybierz mniej.",
+        "photos": "Zdjęcia się nie przesłały. Spróbuj ponownie.",
+        "upload": "Nie udało się przesłać zdjęcia. Sprawdź połączenie i spróbuj ponownie.",
+        "invalid_input": "Sprawdź zdjęcia i spróbuj ponownie.",
+        "not_found": "Nie znaleziono rezerwacji.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      }
+    },
+    "rebook": {
+      "title": "Zarezerwuj ponownie z rabatem {percent}%",
+      "text": "Jako powracający gość otrzymujesz rabat na cenę wynajmu przy kolejnej podróży. Ważny do {date}.",
+      "used": "Ten rabat został wykorzystany w nowej prośbie o rezerwację. Dziękujemy!",
+      "button": "Wybierz termin"
+    },
+    "push": {
+      "title": "Przypomnienia o podróży na tym telefonie",
+      "text": "Otrzymasz przypomnienie przed odbiorem i zwrotem oraz wiadomość, gdy odpowiemy.",
+      "on": "Przypomnienia są włączone na tym telefonie. Wyłączą się automatycznie po podróży.",
+      "turnOn": "Włącz przypomnienia",
+      "turnOff": "Wyłącz przypomnienia",
+      "enabled": "Gotowe. Przypomnienia będą przychodzić na ten telefon.",
+      "disabled": "Przypomnienia na tym telefonie są wyłączone.",
+      "denied": "Powiadomienia są zablokowane w ustawieniach przeglądarki. Zezwól na nie dla tej strony i spróbuj ponownie.",
+      "tooMany": "Dla tej rezerwacji przypomnienia są już włączone na 5 urządzeniach.",
+      "error": "Coś poszło nie tak. Spróbuj ponownie."
     },
     "arrival": {
       "back": "Wstecz",
@@ -3686,74 +4028,6 @@
       "save": "Zapis nie powiódł się. Spróbuj ponownie."
     }
   },
-  "widgetEmbed": {
-    "modeLabel": "Jak wygląda na Twojej stronie",
-    "modes": {
-      "inline": "Na stronie",
-      "popup": "Przycisk z okienkiem",
-      "tab": "Boczna zakładka",
-      "floating": "Pływający przycisk"
-    },
-    "modeHelp": {
-      "inline": "Kalendarz pojawi się tam, gdzie wkleisz kod, i dopasuje wysokość.",
-      "popup": "Przycisk w miejscu kodu; otwiera kalendarz w okienku.",
-      "tab": "Zakładka na krawędzi każdej strony z kodem; otwiera kalendarz w okienku.",
-      "floating": "Okrągły przycisk w rogu każdej strony z kodem; otwiera kalendarz w okienku."
-    },
-    "language": "Język",
-    "buttonText": "Tekst przycisku",
-    "buttonTextPlaceholder": "Zarezerwuj",
-    "position": "Pozycja",
-    "positions": {
-      "right": "Po prawej",
-      "left": "Po lewej"
-    },
-    "customColor": "Własny kolor dla tego osadzenia",
-    "hideHeader": "Ukryj tytuł widżetu",
-    "vehicles": "Pojazdy",
-    "vehiclesHelp": "Zaznacz pojazdy, które mają być pokazane na tej stronie (np. jeden van na stronę). Żaden = wszystkie pojazdy widżetu.",
-    "codeLabel": "Kod na Twoją stronę",
-    "codeHelp": "Wklej go tam, gdzie ma być widżet lub przycisk. Na stronie i przycisk: w treści strony. Boczna zakładka i pływający przycisk: raz, gdziekolwiek na stronie (np. w stopce).",
-    "copy": "Kopiuj",
-    "copied": "Skopiowano",
-    "open": "Otwórz",
-    "emailDeveloper": "Wyślij ten kod mojemu webdeveloperowi",
-    "emailSubject": "Kod widżetu rezerwacji na naszą stronę",
-    "emailBody": "Dzień dobry,\n\nproszę dodać nasz widżet rezerwacji na stronę, wklejając ten kod w miejscu, gdzie ma się pojawić:\n\n{code}\n\nDziękuję!",
-    "linkLabel": "Bezpośredni link",
-    "linkHelp": "Otwiera ten sam kalendarz jako stronę: do e-maili, mediów społecznościowych lub linku na stronie.",
-    "guidesTitle": "Jak dodać go w WordPressie, Wixie, Squarespace lub w HTML",
-    "guides": {
-      "wordpress": {
-        "title": "WordPress",
-        "steps": "1. Edytuj stronę i dodaj blok „Własny HTML” w miejscu widżetu.\n2. Wklej kod do bloku.\n3. Zaktualizuj stronę i otwórz ją, aby sprawdzić."
-      },
-      "wix": {
-        "title": "Wix",
-        "steps": "1. W edytorze kliknij Dodaj (+) → Osadź kod → Osadź HTML.\n2. Wybierz „Kod”, wklej kod i kliknij Aktualizuj.\n3. Rozciągnij ramkę (dla widoku na stronie wysoko), potem opublikuj."
-      },
-      "squarespace": {
-        "title": "Squarespace",
-        "steps": "1. Edytuj stronę i dodaj blok „Code”.\n2. Wklej kod (opcja „Display source” wyłączona).\n3. Zapisz i sprawdź opublikowaną stronę (w podglądzie edytora kod się nie uruchamia)."
-      },
-      "html": {
-        "title": "Czysty HTML / inne kreatory",
-        "steps": "Wklej kod do HTML strony w miejscu widżetu (boczna zakładka i pływający przycisk: gdziekolwiek, np. na końcu strony)."
-      }
-    },
-    "iframeTitle": "Bez skryptu (tylko iframe)",
-    "iframeHelp": "Dla stron, które nie pozwalają na skrypty. Wysokość pozostaje wtedy stała."
-  },
-  "bookingArrival": {
-    "title": "Szczegóły przyjazdu (od gościa)",
-    "time": "Godzina przyjazdu",
-    "transport": "Przyjazd",
-    "parking": "Potrzebuje parkingu",
-    "note": "Uwagi",
-    "yes": "Tak",
-    "no": "Nie",
-    "updated": "Zaktualizowano {when}"
-  },
   "bookingExtras": {
     "title": "Dodatki i pakiet",
     "loading": "Wczytywanie…",
@@ -3854,6 +4128,240 @@
       "error": "Nie udało się zapisać decyzji.",
       "declinedHint": "Jeśli odrzucony dodatek był płatny, usuń go w „Zmień dodatki”."
     }
+  },
+  "widgetEmbed": {
+    "modeLabel": "Jak wygląda na Twojej stronie",
+    "modes": {
+      "inline": "Na stronie",
+      "popup": "Przycisk z okienkiem",
+      "tab": "Boczna zakładka",
+      "floating": "Pływający przycisk"
+    },
+    "modeHelp": {
+      "inline": "Kalendarz pojawi się tam, gdzie wkleisz kod, i dopasuje wysokość.",
+      "popup": "Przycisk w miejscu kodu; otwiera kalendarz w okienku.",
+      "tab": "Zakładka na krawędzi każdej strony z kodem; otwiera kalendarz w okienku.",
+      "floating": "Okrągły przycisk w rogu każdej strony z kodem; otwiera kalendarz w okienku."
+    },
+    "language": "Język",
+    "buttonText": "Tekst przycisku",
+    "buttonTextPlaceholder": "Zarezerwuj",
+    "position": "Pozycja",
+    "positions": {
+      "right": "Po prawej",
+      "left": "Po lewej"
+    },
+    "customColor": "Własny kolor dla tego osadzenia",
+    "hideHeader": "Ukryj tytuł widżetu",
+    "vehicles": "Pojazdy",
+    "vehiclesHelp": "Zaznacz pojazdy, które mają być pokazane na tej stronie (np. jeden van na stronę). Żaden = wszystkie pojazdy widżetu.",
+    "codeLabel": "Kod na Twoją stronę",
+    "codeHelp": "Wklej go tam, gdzie ma być widżet lub przycisk. Na stronie i przycisk: w treści strony. Boczna zakładka i pływający przycisk: raz, gdziekolwiek na stronie (np. w stopce).",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "open": "Otwórz",
+    "emailDeveloper": "Wyślij ten kod mojemu webdeveloperowi",
+    "emailSubject": "Kod widżetu rezerwacji na naszą stronę",
+    "emailBody": "Dzień dobry,\n\nproszę dodać nasz widżet rezerwacji na stronę, wklejając ten kod w miejscu, gdzie ma się pojawić:\n\n{code}\n\nDziękuję!",
+    "linkLabel": "Bezpośredni link",
+    "linkHelp": "Otwiera ten sam kalendarz jako stronę: do e-maili, mediów społecznościowych lub linku na stronie.",
+    "guidesTitle": "Jak dodać go w WordPressie, Wixie, Squarespace lub w HTML",
+    "guides": {
+      "wordpress": {
+        "title": "WordPress",
+        "steps": "1. Edytuj stronę i dodaj blok „Własny HTML” w miejscu widżetu.\n2. Wklej kod do bloku.\n3. Zaktualizuj stronę i otwórz ją, aby sprawdzić."
+      },
+      "wix": {
+        "title": "Wix",
+        "steps": "1. W edytorze kliknij Dodaj (+) → Osadź kod → Osadź HTML.\n2. Wybierz „Kod”, wklej kod i kliknij Aktualizuj.\n3. Rozciągnij ramkę (dla widoku na stronie wysoko), potem opublikuj."
+      },
+      "squarespace": {
+        "title": "Squarespace",
+        "steps": "1. Edytuj stronę i dodaj blok „Code”.\n2. Wklej kod (opcja „Display source” wyłączona).\n3. Zapisz i sprawdź opublikowaną stronę (w podglądzie edytora kod się nie uruchamia)."
+      },
+      "html": {
+        "title": "Czysty HTML / inne kreatory",
+        "steps": "Wklej kod do HTML strony w miejscu widżetu (boczna zakładka i pływający przycisk: gdziekolwiek, np. na końcu strony)."
+      }
+    },
+    "iframeTitle": "Bez skryptu (tylko iframe)",
+    "iframeHelp": "Dla stron, które nie pozwalają na skrypty. Wysokość pozostaje wtedy stała."
+  },
+  "bookingSlots": {
+    "title": "Godziny odbioru i zwrotu dla gości",
+    "helper": "Goście wybierają godzinę odbioru i zwrotu z tych terminów na stronie podróży; godzina rezerwacji zmienia się odpowiednio. Bez terminów goście tego nie widzą.",
+    "pickup": "Odbiór",
+    "return": "Zwrot",
+    "none": "Brak terminów.",
+    "places": "{count, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}}",
+    "pause": "wstrzymaj",
+    "resume": "wznów",
+    "remove": "Usuń",
+    "addTitle": "Dodaj terminy",
+    "kind": "Rodzaj",
+    "time": "Godzina rozpoczęcia",
+    "capacity": "Rezerwacji na termin",
+    "add": "Dodaj",
+    "deadline": "Goście mogą zmieniać do (godzin wcześniej)",
+    "save": "Zapisz",
+    "added": "Dodano terminy: {count}.",
+    "removed": "Termin usunięty.",
+    "saved": "Zapisano.",
+    "chosenPickup": "Odbiór {time} – wybrany przez gościa ({when}).",
+    "chosenReturn": "Zwrot {time} – wybrany przez gościa ({when}).",
+    "errors": {
+      "values": "Sprawdź godzinę, liczbę rezerwacji (1–50), dni i godziny (0–336).",
+      "duplicate": "Te terminy już istnieją.",
+      "save": "Nie udało się zapisać."
+    }
+  },
+  "autoTranslate": {
+    "note": "Przetłumaczono automatycznie na {langs}. Możesz je sprawdzić i poprawić.",
+    "failed": "Zapisano, ale automatyczne tłumaczenie nie zadziałało. Spróbuj „Przetłumacz ponownie” lub wpisz pozostałe języki samodzielnie.",
+    "auto": "automatycznie",
+    "again": "Przetłumacz ponownie",
+    "confirmAgain": "Zastąpić wszystkie pozostałe języki nowym tłumaczeniem z {lang}? Twoje zmiany w tych językach zostaną utracone."
+  },
+  "idPhotoRetention": {
+    "title": "Zdjęcia dokumentów: automatyczne usuwanie",
+    "helper": "Zdjęcia dowodów i praw jazdy z wydania są automatycznie usuwane tyle dni po zakończeniu podróży. Umowy i dane najemcy pozostają.",
+    "days": "Dni po zwrocie",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "errorRange": "Wpisz liczbę całkowitą od {min} do {max}.",
+    "errorSave": "Nie udało się zapisać. Spróbuj ponownie."
+  },
+  "documentImport": {
+    "title": "Przyspiesz konfigurację na podstawie dokumentów",
+    "help": "Prześlij regulamin lub umowę najmu (PDF, Word lub tekst, do 3 plików). Zaproponujemy na ich podstawie ustawienia; sprawdzasz każde i zapisujesz tylko zaznaczone.",
+    "read": "Czytaj dokumenty",
+    "reading": "Czytanie… (do minuty)",
+    "privacy": "Pliki są czytane raz i nie są przechowywane. Do OpenAI wysyłany jest tylko ich tekst, aby znaleźć ustawienia.",
+    "foundTitle": "Oto co znaleźliśmy: zaznacz poprawne",
+    "notesTitle": "Także w Twoich dokumentach (do wglądu, nie jest zapisywane)",
+    "noneFound": "Nie znaleziono nic wystarczająco jasnego. Ustawienia poniżej możesz wypełnić ręcznie.",
+    "now": "Teraz: {value}",
+    "empty": "puste",
+    "save": "Zapisz zaznaczone",
+    "saved": "Zapisano. Strona przeładuje się z nowymi wartościami.",
+    "errors": {
+      "invalid": "Wybierz od 1 do 3 plików, każdy do 5 MB.",
+      "failed": "Nie udało się teraz odczytać dokumentów. Spróbuj później.",
+      "value": "Sprawdź wartość „{field}”.",
+      "nothing": "Zaznacz co najmniej jedną wartość do zapisania.",
+      "save": "Nie udało się zapisać. Sprawdź wartości i spróbuj ponownie."
+    },
+    "fileError": {
+      "unsupported": "{name}: ten typ pliku nie jest obsługiwany (użyj PDF, Word .docx lub .txt).",
+      "unreadable": "{name}: nie znaleziono tekstu (zeskanowanego PDF nie da się odczytać)."
+    },
+    "fields": {
+      "company_name": "Nazwa firmy",
+      "address": "Adres",
+      "email": "E-mail",
+      "registration_id": "Numer rejestrowy (KRS/REGON)",
+      "vat_id": "NIP",
+      "pickup_time": "Godzina odbioru",
+      "dropoff_time": "Godzina zwrotu",
+      "final_payment_due_days": "Dopłata płatna (dni przed odbiorem)",
+      "driver_min_age": "Minimalny wiek kierowcy",
+      "driver_max_age": "Maksymalny wiek kierowcy",
+      "driver_min_licence_years": "Minimalny staż prawa jazdy (lata)",
+      "note_deposit": "Kaucja",
+      "note_mileage": "Kilometry",
+      "note_fuel": "Paliwo",
+      "note_cancellation": "Rezygnacja",
+      "note_pets_smoking": "Zwierzęta i palenie"
+    }
+  },
+  "guestReports": {
+    "title": "Zgłoszenia gości",
+    "inboxTitle": "Otwarte zgłoszenia gości ({count})",
+    "kinds": {
+      "problem": "Problem w trakcie podróży",
+      "self_return": "Zwrot poza godzinami",
+      "lost_item": "Zguba",
+      "pickup_photos": "Zdjęcia gościa przy odbiorze",
+      "return_photos": "Zdjęcia gościa przy zwrocie"
+    },
+    "needHelp": "potrzebuje pomocy teraz",
+    "sentAt": "wysłano {when}",
+    "where": "Gdzie",
+    "km": "Km",
+    "fuel": "Paliwo",
+    "keysInBox": "kluczyki w skrytce",
+    "fuelLevels": {
+      "empty": "pusty",
+      "quarter": "1/4",
+      "half": "1/2",
+      "three_quarters": "3/4",
+      "full": "pełny"
+    },
+    "statuses": {
+      "open": "Otwarte",
+      "handled": "Załatwione",
+      "found": "Znalezione",
+      "not_found": "Nie znaleziono"
+    },
+    "replyPlaceholder": "Odpowiedź dla gościa (widzi ją)",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "managersOnly": "Tylko menedżerowie mogą to zmienić."
+  },
+  "selfReturnSettings": {
+    "label": "Oferuj zwrot poza godzinami otwarcia",
+    "helper": "W dniu zwrotu goście widzą instrukcję skrytki na klucze i wysyłają zdjęcia, km i poziom paliwa. Listę kontrolną zwrotu robisz potem jak zwykle.",
+    "instructions": "Instrukcja skrytki na klucze",
+    "placeholder": "np. Zaparkuj na miejscu 3. Skrytka jest po lewej od drzwi biura, kod 1234.",
+    "instructionsHelper": "Widoczne tylko dla gościa z głównym linkiem rezerwacji, w dniu zwrotu.",
+    "needInstructions": "Najpierw dodaj instrukcję skrytki.",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "saveFailed": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić."
+  },
+  "guestTripPhotos": {
+    "title": "Zdjęcia gościa z podróży (marketing)",
+    "consentGiven": "Zgoda udzielona {when} ({lang}):",
+    "withdrawn": "Zgoda wycofana {when}. Nie używać.",
+    "download": "Pobierz"
+  },
+  "tripPhotosSettings": {
+    "label": "Proś gości o zdjęcia z podróży",
+    "helper": "Po odbiorze goście mogą udostępnić do 10 zdjęć ze zgodą na Twoją stronę i media społecznościowe. Mogą ją w każdej chwili wycofać; wycofane zdjęcia w rezerwacji są oznaczone „nie używać”.",
+    "saved": "Zapisano",
+    "saveFailed": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić."
+  },
+  "rebookSettings": {
+    "title": "Rabat dla powracających gości",
+    "helper": "Opcjonalne. Po zakończonej podróży goście widzą na stronie podróży ofertę „Zarezerwuj ponownie”. Rabat dotyczy tylko ceny wynajmu (nie opłat ani dodatków), raz za każdą zakończoną podróż.",
+    "enabled": "Oferuj rabat powracającym gościom",
+    "percent": "Rabat (%)",
+    "months": "Ważny (miesiące po podróży)",
+    "note": "Wymaga próśb o rezerwację w widżecie. Zmiany dotyczą nowych próśb; cenę końcową nadal możesz zmienić przy potwierdzaniu.",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "errors": {
+      "values": "Rabat musi wynosić 1–50%, a ważność 1–60 miesięcy.",
+      "save": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić."
+    }
+  },
+  "vehiclePhotosSettings": {
+    "label": "Proś gości o własne zdjęcia pojazdu przy odbiorze i zwrocie",
+    "helper": "W dniu odbioru i zwrotu strona podróży prosi o 2 do 8 zdjęć. Widać je przy rezerwacji i trafiają do pakietu dowodów. Goście nie mogą ich potem zmienić.",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "saveFailed": "Nie udało się zapisać. Spróbuj ponownie."
+  },
+  "bookingArrival": {
+    "title": "Szczegóły przyjazdu (od gościa)",
+    "time": "Godzina przyjazdu",
+    "transport": "Przyjazd",
+    "parking": "Potrzebuje parkingu",
+    "note": "Uwagi",
+    "yes": "Tak",
+    "no": "Nie",
+    "updated": "Zaktualizowano {when}"
   },
   "addonRequests": {
     "title": "Prośby gości o dodatki",

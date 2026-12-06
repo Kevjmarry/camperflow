@@ -800,6 +800,51 @@
       },
       "demoMode": {
         "banner": "Demo mode — sample data only"
+      },
+      "setup": {
+        "title": "Getting started",
+        "progress": "{done} of {total} done. Only these steps are needed; everything else already has a sensible default.",
+        "hide": "Hide",
+        "go": "Set up",
+        "change": "Change",
+        "steps": {
+          "company": {
+            "title": "Company details",
+            "help": "Name, address and e-mail. They appear on contracts and guest e-mails."
+          },
+          "vehicles": {
+            "title": "Add your vehicles",
+            "help": "At least one vehicle you rent out."
+          },
+          "prices": {
+            "title": "Base price per vehicle",
+            "help": "One price per night or day for every vehicle. Seasons and extras are optional."
+          },
+          "terms": {
+            "title": "Rental terms",
+            "help": "Upload your terms as a PDF. Renters accept them when they sign."
+          },
+          "team": {
+            "title": "Invite your team",
+            "help": "Add the people who do handovers and returns."
+          }
+        },
+        "optionalTitle": "Optional settings (already set)",
+        "optionalHelp": "You can leave these as they are and change them any time.",
+        "defaults": {
+          "signing": "Contracts: private renters sign {individual}, companies {company}.",
+          "mode": {
+            "tablet": "on the tablet",
+            "paper": "on paper"
+          },
+          "driverNone": "No driver age or licence limits.",
+          "driverSet": "Driver age and licence limits are set.",
+          "widgetHidden": "Prices are hidden in the booking widget.",
+          "widgetShown": "Prices are shown in the booking widget.",
+          "seasonsNone": "No seasons: the base price always applies.",
+          "seasons": "{count, plural, one {# season} other {# seasons}} with their own prices."
+        },
+        "importLink": "Speed up setup: upload your T&Cs or contract"
       }
     },
     "checklistsPage": {
@@ -1161,7 +1206,7 @@
       "cancelBooking": "Cancel Booking",
       "delete": "Delete",
       "downloadEvidenceReport": "Download evidence report",
-      "downloadEvidencePhotos": "Download evidence photos (ZIP)"
+      "downloadEvidencePhotos": "Download evidence package (ZIP)"
     },
     "error": {
       "notAuthenticated": "Not authenticated",
@@ -1217,7 +1262,8 @@
       "share": "Share",
       "shareTitle": "Guest booking access",
       "printHint": "Exports 400×400 px — ideal for 50×50 mm labels"
-    }
+    },
+    "idPhotosDeleted": "ID photos were deleted automatically on {date} (privacy setting on the Company page)."
   },
   "staffTeamMember": {
     "backToTeam": "Back to team",
@@ -1545,6 +1591,12 @@
       "help": "Help & How-to",
       "emergency": "Emergency & assistance",
       "feedback": "Trip feedback",
+      "slots": "Pickup and return time",
+      "report": "Report a problem / lost item",
+      "selfReturn": "Return out of hours",
+      "pack": "Trip pack (print / PDF)",
+      "photos": "Share your trip photos",
+      "vehiclePhotos": "Photos of the vehicle",
       "arrival": "Arrival details",
       "insurance": "Insurance",
       "addons": "Add extras"
@@ -1609,6 +1661,9 @@
       "helpIntro": "Help intro",
       "quickFixes": "Quick fixes",
       "howToVideos": "How-to videos",
+      "selfReturnSection": "Out-of-hours return",
+      "tripPhotosSection": "Guest trip photos",
+      "vehiclePhotosSection": "Guests' vehicle photos",
       "arrivalForm": "Ask guests for their arrival details",
       "insuranceSummary": "Insurance summary",
       "guestAddons": "Let guests ask for extras before pickup"
@@ -2729,7 +2784,8 @@
       "note": "Estimate only. The final price is confirmed with your booking.",
       "minStay": "Minimum stay for these dates: {n, plural, one {# night} other {# nights}}.",
       "extensionNights": "{name} × {pieces}: {count, plural, one {# more night} other {# more nights}}",
-      "extensionDays": "{name} × {pieces}: {count, plural, one {# more day} other {# more days}}"
+      "extensionDays": "{name} × {pieces}: {count, plural, one {# more day} other {# more days}}",
+      "rebookDiscount": "Returning guest −{percent}%"
     },
     "request": {
       "ctaButton": "Request booking",
@@ -2776,7 +2832,8 @@
         "needsAsk": "Needs {name} – please ask us",
         "onRequest": "On request – the rental company confirms it"
       }
-    }
+    },
+    "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price."
   },
   "staffPricing": {
     "title": "Pricing",
@@ -2842,7 +2899,7 @@
       "packagePlaceholder": "VIP package",
       "perks": "What's included",
       "perksPlaceholder": "Priority handover, full tank, welcome pack",
-      "otherLanguages": "Other languages (optional, empty = default language)",
+      "otherLanguages": "Other languages (empty ones are translated automatically when you save)",
       "percentLabel": "Percentage of the rental price",
       "amountLabel": "Price ({currency})",
       "calcLabel": "Charged",
@@ -2905,18 +2962,6 @@
       }
     },
     "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it.",
-    "mileage": {
-      "title": "Mileage",
-      "helper": "Shown to guests on their trip page. Leave empty to hide.",
-      "kmPerDay": "Km included per day",
-      "extraPrice": "Price per extra km ({currency})",
-      "unlimited": "Unlimited",
-      "notShown": "Not shown",
-      "save": "Save",
-      "saved": "Saved",
-      "saveFailed": "Could not save.",
-      "invalid": "Km per day must be a whole number from 1 to 5000; the price from 0 to 1000."
-    },
     "catalog": {
       "title": "Extras catalogue",
       "helper": "Everything you rent out or offer with a booking: equipment, services and upgrades. Set the prices in the Extras section below.",
@@ -2954,7 +2999,7 @@
       "defaultSelected": "Selected by default",
       "onChecklist": "On checklists",
       "active": "Active",
-      "otherLanguages": "Other languages (optional, empty = default language)",
+      "otherLanguages": "Other languages (empty ones are translated automatically when you save)",
       "save": "Save",
       "saved": "Saved",
       "delete": "Delete",
@@ -3012,6 +3057,19 @@
         "inUse": "This unit has bookings. Block it instead."
       },
       "serial": "Serial number"
+    },
+    "requiredHint": "Only the base price per vehicle is required. Everything else on this page is optional.",
+    "mileage": {
+      "title": "Mileage",
+      "helper": "Shown to guests on their trip page. Leave empty to hide.",
+      "kmPerDay": "Km included per day",
+      "extraPrice": "Price per extra km ({currency})",
+      "unlimited": "Unlimited",
+      "notShown": "Not shown",
+      "save": "Save",
+      "saved": "Saved",
+      "saveFailed": "Could not save.",
+      "invalid": "Km per day must be a whole number from 1 to 5000; the price from 0 to 1000."
     }
   },
   "bookingRequestEmail": {
@@ -3101,7 +3159,11 @@
     "guests": "Travellers",
     "guestsValue": "{adults} adults, {children} children",
     "packageSkipped": "Left out of package",
-    "extensions": "Extended items"
+    "extensions": "Extended items",
+    "rebook": {
+      "label": "Returning guest",
+      "value": "−{percent}% on the rental (earlier booking {number})"
+    }
   },
   "staffNotifications": {
     "back": "Back",
@@ -3175,6 +3237,44 @@
       "booking_cancelled": {
         "name": "Booking cancelled",
         "description": "When someone else cancels a booking."
+      },
+      "compliance_due_soon": {
+        "name": "Vehicle document due soon",
+        "description": "At 08:00 when a document (inspection, insurance, service…) enters its warning period."
+      },
+      "compliance_expired": {
+        "name": "Vehicle document expired",
+        "description": "On the morning a document expires, and whether the vehicle is now blocked."
+      },
+      "vehicle_issue_reported": {
+        "name": "Vehicle issue flagged",
+        "description": "When someone else flags an issue in a checklist."
+      },
+      "guest_report": {
+        "name": "Guest report",
+        "description": "When a guest reports a problem, an out-of-hours return or a lost item."
+      }
+    },
+    "guest": {
+      "title": "Guest notifications",
+      "help": "Guests can turn on trip reminders on their own phone from their trip page. Choose which ones your company sends. Emails are not affected."
+    },
+    "guestTypes": {
+      "guest_checkin_reminder": {
+        "name": "Check-in reminder",
+        "description": "Up to 3 days before pickup, at 10:00, if online check-in isn't done."
+      },
+      "guest_pickup_tomorrow": {
+        "name": "Trip starts tomorrow",
+        "description": "At 18:00 the day before pickup, with the pickup time."
+      },
+      "guest_return_tomorrow": {
+        "name": "Return tomorrow",
+        "description": "At 18:00 the day before return, with the return time."
+      },
+      "guest_staff_reply": {
+        "name": "Reply to a guest report",
+        "description": "Straight away when your team replies to a problem or lost item the guest reported."
       }
     }
   },
@@ -3210,6 +3310,57 @@
     "bookingCancelled": {
       "title": "Booking cancelled",
       "body": "{booking} · {vehicle} · {customer} was cancelled."
+    },
+    "complianceDueSoon": {
+      "title": "Document due soon",
+      "body": "{vehicle} · {doc}: expires on {date}."
+    },
+    "complianceExpired": {
+      "title": "Document expired",
+      "body": "{vehicle} · {doc} expired on {date}. Please renew it."
+    },
+    "complianceExpiredBlocking": {
+      "title": "Document expired: vehicle blocked",
+      "body": "{vehicle} · {doc} expired on {date}. The vehicle can't be rented until it's renewed."
+    },
+    "vehicleIssueReported": {
+      "title": "Issue flagged",
+      "body": "{vehicle} · {item}. Tap to see the details."
+    },
+    "vehicleIssueReportedPlain": {
+      "title": "Issue flagged",
+      "body": "{vehicle}: a new issue was flagged. Tap to see the details."
+    },
+    "guestReport": {
+      "title": "Guest reported a problem",
+      "body": "{booking} · {vehicle} · {customer}. They can still drive."
+    },
+    "guestReportUrgent": {
+      "title": "Guest needs help",
+      "body": "{booking} · {vehicle} · {customer} reported a problem and needs help. Tap to see it."
+    },
+    "guestReportSelfReturn": {
+      "title": "Out-of-hours return",
+      "body": "{booking} · {vehicle} · {customer}: the vehicle was returned and the keys are in the box."
+    },
+    "guestReportLost": {
+      "title": "Lost item reported",
+      "body": "{booking} · {vehicle} · {customer} is looking for something they left behind."
+    },
+    "guestCheckinReminder": {
+      "body": "Your trip starts on {date}. Do your online check-in now and save time at pickup."
+    },
+    "guestPickupTomorrow": {
+      "body": "Your trip starts tomorrow at {time}. {vehicle} is getting ready for you. Tap for pickup details."
+    },
+    "guestReturnTomorrow": {
+      "body": "Return tomorrow at {time}. Tap for the return details."
+    },
+    "guestReturnTomorrowSelf": {
+      "body": "Return tomorrow at {time}. Arriving outside opening hours? You can return the vehicle yourself: tap for the instructions."
+    },
+    "guestStaffReply": {
+      "body": "We replied to your report. Tap to read it."
     }
   },
   "guestCheckin": {
@@ -3430,6 +3581,197 @@
       "inVan": "Already in the camper",
       "bring": "Bring yourself",
       "empty": "No packing list yet."
+    },
+    "slots": {
+      "back": "Back",
+      "title": "Pickup and return time",
+      "intro": "Choose a time that suits you. You can change it up to {hours} hours before.",
+      "pickupTitle": "Pickup",
+      "returnTitle": "Return",
+      "chosen": "chosen by you",
+      "locked": "This time can no longer be changed online.",
+      "noSlots": "No times to choose from on this day.",
+      "otherTime": "None of these times work? Please call us.",
+      "call": "Call {phone}",
+      "yours": "your time",
+      "full": "full",
+      "tooLate": "too late",
+      "free": "{count, plural, one {# place} other {# places}} left",
+      "saved": "Done – your time is now {time}.",
+      "errors": {
+        "locked": "This time can no longer be changed online. Please call us.",
+        "full": "Sorry, this time was just taken. Please choose another.",
+        "no_slot": "This time isn't offered. Please choose another.",
+        "conflict": "The camper isn't free at that time. Please call us.",
+        "invalid_input": "This time can't be chosen.",
+        "generic": "Something went wrong. Please try again."
+      }
+    },
+    "reports": {
+      "back": "Back to your trip",
+      "title": "Report to the rental company",
+      "urgentCall": "Urgent, or unsafe to drive? Call us:",
+      "selfReturnTitle": "Out-of-hours return",
+      "problemTitle": "Report a problem",
+      "problemIntro": "Something broken or not working? Tell us what happened and add photos if you can.",
+      "lostTitle": "Lost something?",
+      "lostIntro": "Tell us what you left in the camper. We'll look for it and reply here.",
+      "nothingNow": "Nothing to report right now. Problem reports open the day before pickup; lost and found opens on return day.",
+      "sentTitle": "What you sent",
+      "photoCount": "{count, plural, one {# photo} other {# photos}}",
+      "reply": "Reply",
+      "sending": "Sending…",
+      "kinds": {
+        "problem": "Problem",
+        "self_return": "Out-of-hours return",
+        "lost_item": "Lost item",
+        "pickup_photos": "Photos at pickup",
+        "return_photos": "Photos at return"
+      },
+      "statuses": {
+        "open": "Received",
+        "handled": "Handled",
+        "found": "Found",
+        "not_found": "Not found"
+      },
+      "urgency": {
+        "can_drive": "I can keep driving",
+        "need_help": "I need help now"
+      },
+      "fields": {
+        "problem": "What's wrong?",
+        "lostWhat": "What did you lose?",
+        "lostWhere": "Where in the camper? (optional)",
+        "km": "Km on the dashboard",
+        "fuel": "Fuel level",
+        "note": "Anything we should know? (optional)",
+        "keys": "The keys are in the key box",
+        "vehicleNote": "Anything to point out? (optional)"
+      },
+      "fuel": {
+        "empty": "Empty",
+        "quarter": "1/4",
+        "half": "1/2",
+        "three_quarters": "3/4",
+        "full": "Full"
+      },
+      "photos": {
+        "optional": "Photos (optional, up to {max})",
+        "selfReturn": "Photos: at least {min}, up to {max}. All four sides of the camper and the dashboard (km and fuel).",
+        "remove": "remove"
+      },
+      "submit": {
+        "problem": "Send report",
+        "self_return": "Confirm return",
+        "lost_item": "Send",
+        "pickup_photos": "Save photos",
+        "return_photos": "Save photos"
+      },
+      "sent": {
+        "problem": "Thanks, we got your report. We'll get back to you.",
+        "self_return": "Thanks, your return is recorded. Have a good trip home!",
+        "lost_item": "Thanks, we'll look for it and reply here.",
+        "pickup_photos": "Thanks, your photos are saved with your booking.",
+        "return_photos": "Thanks, your photos are saved with your booking."
+      },
+      "errors": {
+        "minPhotos": "Please add at least {count} photos.",
+        "description": "Please describe it in a few words.",
+        "selfReturn": "Please enter the km, the fuel level and tick that the keys are in the box.",
+        "closed": "This isn't possible any more for this booking. Please call us.",
+        "invalid_input": "Please check what you entered.",
+        "too_many": "Too many reports for this booking. Please call us.",
+        "already_sent": "You've already confirmed the return.",
+        "photos": "The photos didn't upload. Please try again.",
+        "upload": "A photo couldn't be uploaded. Check your connection and try again.",
+        "not_found": "Booking not found.",
+        "generic": "Something went wrong. Please try again or call us.",
+        "disabled": "This isn't available for your booking."
+      },
+      "vehiclePhotos": {
+        "pickup_photos": {
+          "title": "Your photos at pickup",
+          "intro": "Take a few photos of the vehicle as you get it: outside from all sides, and any scratch or dent you notice. They are saved with your booking."
+        },
+        "return_photos": {
+          "title": "Your photos at return",
+          "intro": "Take a few photos of the vehicle as you leave it: outside from all sides, the inside and the dashboard. They are saved with your booking."
+        }
+      }
+    },
+    "pack": {
+      "back": "Back to your trip",
+      "print": "Save as PDF / print",
+      "hint": "Save this page as a PDF on your phone before you leave, so you have everything without signal.",
+      "title": "Trip pack · {company}",
+      "dates": "Your booking",
+      "pickup": "Pickup",
+      "return": "Return",
+      "phone": "Phone",
+      "emergency": "Emergency numbers",
+      "accident": "Accident",
+      "breakdown": "Breakdown",
+      "keyBox": "Out-of-hours return: key box",
+      "packing": "Packing list",
+      "inVan": "Already in the camper",
+      "bring": "Bring yourself",
+      "faq": "Questions and answers",
+      "sections": {
+        "before_arrival_info": "Before you arrive",
+        "important_before_pickup": "Important before pickup",
+        "pickup_info": "Pickup",
+        "rules_and_tips": "Rules and tips",
+        "before_return_info": "Before you return",
+        "return_info": "Return"
+      }
+    },
+    "photos": {
+      "back": "Back to your trip",
+      "title": "Share your trip photos",
+      "intro": "Had a great trip? Share a few photos with us. We'd love to show them to future guests.",
+      "closed": "Sharing photos is no longer possible for this booking.",
+      "consent": "I agree that {company} may use these photos on its website and social media, without my name. I can withdraw this at any time on this page.",
+      "theCompany": "the rental company",
+      "selected": "{count} of {max} photos selected",
+      "share": "Share photos",
+      "sending": "Uploading…",
+      "shared": "Thank you! Your photos were sent.",
+      "sharedCount": "{count, plural, one {You've shared # photo.} other {You've shared # photos.}}",
+      "allWithdrawn": "You've withdrawn your consent. The company won't use your photos.",
+      "full": "You've shared the maximum number of photos.",
+      "withdraw": "Withdraw my consent",
+      "withdrawConfirm": "Withdraw your consent for all photos you shared? The company won't use them.",
+      "withdrawn": "Consent withdrawn.",
+      "errors": {
+        "consent": "Please tick the consent box first.",
+        "noPhotos": "Please choose at least one photo.",
+        "closed": "Sharing photos is no longer possible for this booking.",
+        "disabled": "The company doesn't collect photos at the moment.",
+        "too_many": "Too many photos. Please choose fewer.",
+        "photos": "The photos didn't upload. Please try again.",
+        "upload": "A photo couldn't be uploaded. Check your connection and try again.",
+        "invalid_input": "Please check your photos and try again.",
+        "not_found": "Booking not found.",
+        "generic": "Something went wrong. Please try again."
+      }
+    },
+    "rebook": {
+      "title": "Book again with {percent}% off",
+      "text": "As a returning guest you get the discount on the rental price for your next trip. Valid until {date}.",
+      "used": "You've used this discount for a new booking request. Thank you!",
+      "button": "Choose dates"
+    },
+    "push": {
+      "title": "Trip reminders on this phone",
+      "text": "Get a reminder before pickup and return, and a message when we reply to you.",
+      "on": "Reminders are on for this phone. They stop automatically after your trip.",
+      "turnOn": "Turn on reminders",
+      "turnOff": "Turn off reminders",
+      "enabled": "Done. You'll get reminders on this phone.",
+      "disabled": "Reminders are off for this phone.",
+      "denied": "Notifications are blocked in your browser settings. Allow them for this site and try again.",
+      "tooMany": "Reminders are already on for 5 devices on this booking.",
+      "error": "Something went wrong. Please try again."
     },
     "arrival": {
       "back": "Back",
@@ -3686,74 +4028,6 @@
       "save": "Saving failed. Please try again."
     }
   },
-  "widgetEmbed": {
-    "modeLabel": "How it appears on your website",
-    "modes": {
-      "inline": "In the page",
-      "popup": "Button with popup",
-      "tab": "Side tab",
-      "floating": "Floating button"
-    },
-    "modeHelp": {
-      "inline": "The calendar shows where you paste the code and grows to fit.",
-      "popup": "A button where you paste the code; it opens the calendar in a window.",
-      "tab": "A tab on the edge of every page that has the code; it opens the calendar in a window.",
-      "floating": "A round button in the corner of every page that has the code; it opens the calendar in a window."
-    },
-    "language": "Language",
-    "buttonText": "Button text",
-    "buttonTextPlaceholder": "Book now",
-    "position": "Position",
-    "positions": {
-      "right": "Right",
-      "left": "Left"
-    },
-    "customColor": "Own colour for this embed",
-    "hideHeader": "Hide the widget title",
-    "vehicles": "Vehicles",
-    "vehiclesHelp": "Tick vehicles to show only those on this page (e.g. one van per page). None ticked = all your widget vehicles.",
-    "codeLabel": "Code for your website",
-    "codeHelp": "Paste it where the widget or button should go. Inline and button: in the page content. Side tab and floating button: once, anywhere on the page (e.g. the footer).",
-    "copy": "Copy",
-    "copied": "Copied",
-    "open": "Open",
-    "emailDeveloper": "Email this code to my web developer",
-    "emailSubject": "Booking widget code for our website",
-    "emailBody": "Hi,\n\nplease add our booking widget to the website by pasting this code where it should appear:\n\n{code}\n\nThanks!",
-    "linkLabel": "Direct link",
-    "linkHelp": "Opens the same calendar as a page: for emails, social media or a link on your website.",
-    "guidesTitle": "How to add it on WordPress, Wix, Squarespace or plain HTML",
-    "guides": {
-      "wordpress": {
-        "title": "WordPress",
-        "steps": "1. Edit the page and add a \"Custom HTML\" block where the widget should go.\n2. Paste the code into the block.\n3. Update the page and open it to check."
-      },
-      "wix": {
-        "title": "Wix",
-        "steps": "1. In the editor click Add (+) → Embed code → Embed HTML.\n2. Choose \"Code\", paste the code and click Update.\n3. Drag the box to size (for inline, make it tall), then publish."
-      },
-      "squarespace": {
-        "title": "Squarespace",
-        "steps": "1. Edit the page and add a \"Code\" block.\n2. Paste the code (leave \"Display source\" off).\n3. Save and check the live page (code blocks don't run in the editor preview)."
-      },
-      "html": {
-        "title": "Plain HTML / other builders",
-        "steps": "Paste the code into the page's HTML where the widget should go (side tab and floating button: anywhere, e.g. at the end of the page)."
-      }
-    },
-    "iframeTitle": "Without a script (iframe only)",
-    "iframeHelp": "For sites that don't allow scripts. The height then stays fixed."
-  },
-  "bookingArrival": {
-    "title": "Arrival details (from the guest)",
-    "time": "Arrival time",
-    "transport": "Arriving by",
-    "parking": "Needs parking",
-    "note": "Note",
-    "yes": "Yes",
-    "no": "No",
-    "updated": "Updated {when}"
-  },
   "bookingExtras": {
     "title": "Extras & package",
     "loading": "Loading…",
@@ -3854,6 +4128,240 @@
       "error": "The decision could not be saved.",
       "declinedHint": "If a declined extra was paid for, remove it under “Change extras”."
     }
+  },
+  "widgetEmbed": {
+    "modeLabel": "How it appears on your website",
+    "modes": {
+      "inline": "In the page",
+      "popup": "Button with popup",
+      "tab": "Side tab",
+      "floating": "Floating button"
+    },
+    "modeHelp": {
+      "inline": "The calendar shows where you paste the code and grows to fit.",
+      "popup": "A button where you paste the code; it opens the calendar in a window.",
+      "tab": "A tab on the edge of every page that has the code; it opens the calendar in a window.",
+      "floating": "A round button in the corner of every page that has the code; it opens the calendar in a window."
+    },
+    "language": "Language",
+    "buttonText": "Button text",
+    "buttonTextPlaceholder": "Book now",
+    "position": "Position",
+    "positions": {
+      "right": "Right",
+      "left": "Left"
+    },
+    "customColor": "Own colour for this embed",
+    "hideHeader": "Hide the widget title",
+    "vehicles": "Vehicles",
+    "vehiclesHelp": "Tick vehicles to show only those on this page (e.g. one van per page). None ticked = all your widget vehicles.",
+    "codeLabel": "Code for your website",
+    "codeHelp": "Paste it where the widget or button should go. Inline and button: in the page content. Side tab and floating button: once, anywhere on the page (e.g. the footer).",
+    "copy": "Copy",
+    "copied": "Copied",
+    "open": "Open",
+    "emailDeveloper": "Email this code to my web developer",
+    "emailSubject": "Booking widget code for our website",
+    "emailBody": "Hi,\n\nplease add our booking widget to the website by pasting this code where it should appear:\n\n{code}\n\nThanks!",
+    "linkLabel": "Direct link",
+    "linkHelp": "Opens the same calendar as a page: for emails, social media or a link on your website.",
+    "guidesTitle": "How to add it on WordPress, Wix, Squarespace or plain HTML",
+    "guides": {
+      "wordpress": {
+        "title": "WordPress",
+        "steps": "1. Edit the page and add a \"Custom HTML\" block where the widget should go.\n2. Paste the code into the block.\n3. Update the page and open it to check."
+      },
+      "wix": {
+        "title": "Wix",
+        "steps": "1. In the editor click Add (+) → Embed code → Embed HTML.\n2. Choose \"Code\", paste the code and click Update.\n3. Drag the box to size (for inline, make it tall), then publish."
+      },
+      "squarespace": {
+        "title": "Squarespace",
+        "steps": "1. Edit the page and add a \"Code\" block.\n2. Paste the code (leave \"Display source\" off).\n3. Save and check the live page (code blocks don't run in the editor preview)."
+      },
+      "html": {
+        "title": "Plain HTML / other builders",
+        "steps": "Paste the code into the page's HTML where the widget should go (side tab and floating button: anywhere, e.g. at the end of the page)."
+      }
+    },
+    "iframeTitle": "Without a script (iframe only)",
+    "iframeHelp": "For sites that don't allow scripts. The height then stays fixed."
+  },
+  "bookingSlots": {
+    "title": "Pickup and return times for guests",
+    "helper": "Guests choose their pickup and return time from these slots on their trip page; the booking's time changes to match. Without slots guests don't see this.",
+    "pickup": "Pickup",
+    "return": "Return",
+    "none": "No slots.",
+    "places": "{count, plural, one {# place} other {# places}}",
+    "pause": "pause",
+    "resume": "resume",
+    "remove": "Remove",
+    "addTitle": "Add slots",
+    "kind": "Type",
+    "time": "Start time",
+    "capacity": "Bookings per slot",
+    "add": "Add",
+    "deadline": "Guests can change up to (hours before)",
+    "save": "Save",
+    "added": "{count, plural, one {# slot} other {# slots}} added.",
+    "removed": "Slot removed.",
+    "saved": "Saved.",
+    "chosenPickup": "Pickup {time} – chosen by the guest ({when}).",
+    "chosenReturn": "Return {time} – chosen by the guest ({when}).",
+    "errors": {
+      "values": "Check the time, the number of bookings (1–50), the days and the hours (0–336).",
+      "duplicate": "These slots already exist.",
+      "save": "Could not save."
+    }
+  },
+  "autoTranslate": {
+    "note": "Translated automatically into {langs}. You can check and edit them.",
+    "failed": "Saved, but the automatic translation didn't work. Try \"Translate again\" or enter the other languages yourself.",
+    "auto": "auto",
+    "again": "Translate again",
+    "confirmAgain": "Replace all other languages with a new translation from {lang}? Your edits in those languages will be lost."
+  },
+  "idPhotoRetention": {
+    "title": "ID photos: automatic deletion",
+    "helper": "Photos of ID cards and driving licences taken at handover are deleted automatically this many days after the trip ends. Contracts and renter details are kept.",
+    "days": "Days after the return",
+    "save": "Save",
+    "saved": "Saved",
+    "errorRange": "Enter a whole number from {min} to {max}.",
+    "errorSave": "Could not save. Please try again."
+  },
+  "documentImport": {
+    "title": "Speed up setup from your documents",
+    "help": "Upload your terms and conditions or rental contract (PDF, Word or text, up to 3 files). We suggest settings from them; you check each one and save only what you tick.",
+    "read": "Read documents",
+    "reading": "Reading… (up to a minute)",
+    "privacy": "Files are read once and not stored. Only their text is sent to OpenAI to find the settings.",
+    "foundTitle": "We found these: tick the ones that are right",
+    "notesTitle": "Also in your documents (for your reference, not saved)",
+    "noneFound": "Nothing clear enough was found. You can fill in the settings below by hand.",
+    "now": "Now: {value}",
+    "empty": "empty",
+    "save": "Save selected",
+    "saved": "Saved. The page reloads to show the new values.",
+    "errors": {
+      "invalid": "Choose 1 to 3 files, up to 5 MB each.",
+      "failed": "The documents couldn't be read right now. Try again later.",
+      "value": "Check the value for \"{field}\".",
+      "nothing": "Tick at least one value to save.",
+      "save": "Couldn't save. Check the values and try again."
+    },
+    "fileError": {
+      "unsupported": "{name}: this file type isn't supported (use PDF, Word .docx or .txt).",
+      "unreadable": "{name}: no text found (a scanned PDF can't be read)."
+    },
+    "fields": {
+      "company_name": "Company name",
+      "address": "Address",
+      "email": "Email",
+      "registration_id": "Registration ID",
+      "vat_id": "VAT ID",
+      "pickup_time": "Pickup time",
+      "dropoff_time": "Return time",
+      "final_payment_due_days": "Final payment due (days before pickup)",
+      "driver_min_age": "Minimum driver age",
+      "driver_max_age": "Maximum driver age",
+      "driver_min_licence_years": "Minimum years with a licence",
+      "note_deposit": "Deposit",
+      "note_mileage": "Mileage",
+      "note_fuel": "Fuel",
+      "note_cancellation": "Cancellation",
+      "note_pets_smoking": "Pets and smoking"
+    }
+  },
+  "guestReports": {
+    "title": "Guest reports",
+    "inboxTitle": "Open guest reports ({count})",
+    "kinds": {
+      "problem": "Problem during the trip",
+      "self_return": "Out-of-hours return",
+      "lost_item": "Lost item",
+      "pickup_photos": "Guest's photos at pickup",
+      "return_photos": "Guest's photos at return"
+    },
+    "needHelp": "needs help now",
+    "sentAt": "sent {when}",
+    "where": "Where",
+    "km": "Km",
+    "fuel": "Fuel",
+    "keysInBox": "keys in the box",
+    "fuelLevels": {
+      "empty": "empty",
+      "quarter": "1/4",
+      "half": "1/2",
+      "three_quarters": "3/4",
+      "full": "full"
+    },
+    "statuses": {
+      "open": "Open",
+      "handled": "Handled",
+      "found": "Found",
+      "not_found": "Not found"
+    },
+    "replyPlaceholder": "Reply to the guest (they see it)",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save. Please try again.",
+    "managersOnly": "Only managers can change this."
+  },
+  "selfReturnSettings": {
+    "label": "Offer out-of-hours return",
+    "helper": "On return day guests see your key-box instructions and send photos, km and fuel. You still do the return checklist afterwards.",
+    "instructions": "Key-box instructions",
+    "placeholder": "e.g. Park in bay 3. The key box is left of the office door, code 1234.",
+    "instructionsHelper": "Shown only to the guest with the main booking link, on return day.",
+    "needInstructions": "Add the key-box instructions first.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save. Only managers can change this."
+  },
+  "guestTripPhotos": {
+    "title": "Guest trip photos (marketing)",
+    "consentGiven": "Consent given {when} ({lang}):",
+    "withdrawn": "Consent withdrawn {when}. Don't use.",
+    "download": "Download"
+  },
+  "tripPhotosSettings": {
+    "label": "Ask guests for trip photos",
+    "helper": "After pickup, guests can share up to 10 photos with consent for your website and social media. They can withdraw it at any time; withdrawn photos show as \"don't use\" on the booking.",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save. Only managers can change this."
+  },
+  "rebookSettings": {
+    "title": "Returning-guest discount",
+    "helper": "Optional. After a finished trip, guests see a \"Book again\" offer on their trip page. The discount is taken off the rental price only (not fees or extras), once per finished trip.",
+    "enabled": "Offer a returning-guest discount",
+    "percent": "Discount (%)",
+    "months": "Valid for (months after the trip)",
+    "note": "Needs booking requests in the widget. Changes apply to new requests; you can still change the final price when confirming.",
+    "save": "Save",
+    "saved": "Saved",
+    "errors": {
+      "values": "Discount must be 1–50 % and validity 1–60 months.",
+      "save": "Couldn't save. Only managers can change this."
+    }
+  },
+  "vehiclePhotosSettings": {
+    "label": "Ask guests for their own vehicle photos at pickup and return",
+    "helper": "On the pickup day and the return day, the trip page asks for 2 to 8 photos. They show on the booking and go into the evidence package. Guests can't change them afterwards.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Could not save. Please try again."
+  },
+  "bookingArrival": {
+    "title": "Arrival details (from the guest)",
+    "time": "Arrival time",
+    "transport": "Arriving by",
+    "parking": "Needs parking",
+    "note": "Note",
+    "yes": "Yes",
+    "no": "No",
+    "updated": "Updated {when}"
   },
   "addonRequests": {
     "title": "Guest add-on requests",

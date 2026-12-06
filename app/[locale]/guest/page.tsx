@@ -8,6 +8,8 @@ import { packingLists } from "@/lib/guest/packing";
 import { hasMileage, insuranceSummary, type TripInfo } from "@/lib/guest/tripInfo";
 import MileageCard from "@/components/guest/MileageCard";
 import GroupLinkCard from "@/components/guest/GroupLinkCard";
+import { tripPack, hasPackContent, PACK_SELECT } from "@/lib/guest/tripPack";
+import GuestPushCard from "@/components/guest/GuestPushCard";
 
 // Guest portal PR 1: Park4night store pages (shown only when the company switches it on).
 const PARK4NIGHT_IOS = "https://apps.apple.com/app/id430946556";
@@ -104,6 +106,13 @@ const icons: Record<string, ReactNode> = {
       </svg>
     </div>
   ),
+  slots: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    </div>
+  ),
   arrival: (
     <div style={iconWrap}>
       <svg width="24" height="24" stroke="currentColor" fill="none">
@@ -122,6 +131,42 @@ const icons: Record<string, ReactNode> = {
     <div style={iconWrap}>
       <svg width="24" height="24" stroke="currentColor" fill="none">
         <path strokeWidth="2" d="M12 5v14M5 12h14" />
+      </svg>
+    </div>
+  ),
+  report: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M4 21V4m0 0h11l-1.5 4L15 12H4" />
+      </svg>
+    </div>
+  ),
+  vehiclePhotos: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M3 8h3l2-3h8l2 3h3v11H3z" />
+        <circle cx="12" cy="13" r="3.5" strokeWidth="2" />
+      </svg>
+    </div>
+  ),
+  selfReturn: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M15 7a2 2 0 110 4 2 2 0 010-4zm-2 3L4 19v2h3v-2h2v-2h2l2.5-2.5" />
+      </svg>
+    </div>
+  ),
+  pack: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M6 9V3h12v6M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v7H6z" />
+      </svg>
+    </div>
+  ),
+  photos: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm9 9a4 4 0 100-8 4 4 0 000 8z" />
       </svg>
     </div>
   ),
@@ -250,31 +295,52 @@ try{
 
   // Guest portal PR 1: trip timeline (token-checked, migration 110) and the packing list.
   const tp = await getTranslations({ locale, namespace: "guestPortal" });
+  // Guest portal PR 4 (migration 122): the "Pickup and return time" card when the company has slots.
+  // Guest portal PR 5 (migration 123): problem / out-of-hours return / lost & found, when open.
+  // Guest portal PR 6a: trip pack (company content) and trip photos (migration 124) cards.
+  // Guest portal PR 6b (migration 125): "book again" offer after a finished trip.
   // Guest portal PRs 2 and 3 (migrations 120, 121): trip info, and the "Add extras" card when offered.
-  const [{ data: tripRaw }, { data: contentRaw }, { data: addonsRaw }, { data: infoRaw }] = await Promise.all([
+  const [{ data: tripRaw }, { data: contentRaw }, { data: slotsRaw }, { data: reportsRaw }, { data: photosRaw }, { data: rebookRaw }, { data: addonsRaw }, { data: infoRaw }] = await Promise.all([
     supabase.rpc("get_guest_trip_status", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
     booking.company_id
-      ? supabase.from("company_settings").select("included_items, guest_content_i18n").eq("id", booking.company_id).maybeSingle()
+      ? supabase.from("company_settings").select(PACK_SELECT).eq("id", booking.company_id).maybeSingle()
       : Promise.resolve({ data: null }),
+    token ? supabase.rpc("get_guest_slots", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
+    token ? supabase.rpc("get_guest_reports", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
+    token ? supabase.rpc("get_guest_trip_photos", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
+    token ? supabase.rpc("get_guest_rebook", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
     token ? supabase.rpc("get_guest_addon_options", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
     supabase.rpc("get_guest_trip_info", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
   ]);
+  const rebook = rebookRaw as { available?: boolean; company_id?: string; percent?: number; valid_until?: string; used?: boolean; rebook_code?: string } | null;
+  const photos = photosRaw as { enabled?: boolean; open?: boolean; photos?: unknown[] } | null;
+  const showPhotos = !!photos && ((photos.enabled && photos.open) || (photos.photos?.length ?? 0) > 0);
+  const hasPack = hasPackContent(tripPack(contentRaw as Record<string, unknown> | null, locale));
+  const reports = reportsRaw as { problem_open?: boolean; lost_open?: boolean; self_return_open?: boolean; pickup_photos_open?: boolean; return_photos_open?: boolean; reports?: unknown[] } | null;
+  const showReport = !!reports && (reports.problem_open || reports.lost_open || (reports.reports?.length ?? 0) > 0);
+  const slotsEnabled = (slotsRaw as { enabled?: boolean } | null)?.enabled === true;
   const addonsEnabled = (addonsRaw as { enabled?: boolean } | null)?.enabled === true;
   const info = (infoRaw ?? null) as TripInfo | null;
   const isOwner = info?.access === "owner";
-  const hasInsurance = insuranceSummary(contentRaw, locale).length > 0;
+  const hasInsurance = insuranceSummary(contentRaw as Parameters<typeof insuranceSummary>[0], locale).length > 0;
   const trip = tripRaw as (TripStatus & { park4night: boolean }) | null;
-  const packing = packingLists(contentRaw, locale);
+  const packing = packingLists(contentRaw as Parameters<typeof packingLists>[0], locale);
   const hasPacking = packing.inVan.length > 0 || packing.bring.length > 0;
 
   const cards: { key: string; functional: boolean; href: string }[] = [
     { key: "bookingDetails", functional: true, href: `/${locale}/guest/bookings/${code}${guestTokenQuery(token)}` },
+    ...(slotsEnabled ? [{ key: "slots", functional: true, href: `/${locale}/guest/slots?${guestQuery(code, token)}` }] : []),
+    ...(reports?.pickup_photos_open || reports?.return_photos_open ? [{ key: "vehiclePhotos", functional: true, href: `/${locale}/guest/report?${guestQuery(code, token)}#vehicle-photos` }] : []),
+    ...(reports?.self_return_open ? [{ key: "selfReturn", functional: true, href: `/${locale}/guest/report?${guestQuery(code, token)}#self-return` }] : []),
+    ...(showReport ? [{ key: "report", functional: true, href: `/${locale}/guest/report?${guestQuery(code, token)}` }] : []),
     { key: "pickupInfo",     functional: true, href: `/${locale}/guest/pickup?${guestQuery(code, token)}` },
     { key: "returnInfo",     functional: true, href: `/${locale}/guest/return?${guestQuery(code, token)}` },
     ...(addonsEnabled ? [{ key: "addons", functional: true, href: `/${locale}/guest/addons?${guestQuery(code, token)}` }] : []),
     ...(isOwner && info?.arrival_enabled ? [{ key: "arrival", functional: true, href: `/${locale}/guest/arrival?${guestQuery(code, token)}` }] : []),
     ...(hasPacking ? [{ key: "packing", functional: true, href: `/${locale}/guest/packing?${guestQuery(code, token)}` }] : []),
     { key: "faq",            functional: true, href: `/${locale}/guest/faq?${guestQuery(code, token)}` },
+    ...(hasPack ? [{ key: "pack", functional: true, href: `/${locale}/guest/pack?${guestQuery(code, token)}` }] : []),
+    ...(showPhotos ? [{ key: "photos", functional: true, href: `/${locale}/guest/photos?${guestQuery(code, token)}` }] : []),
     { key: "help",           functional: true, href: `/${locale}/guest/help?${guestQuery(code, token)}` },
     { key: "emergency",      functional: true, href: `/${locale}/guest/emergency?${guestQuery(code, token)}` },
     ...(hasInsurance ? [{ key: "insurance", functional: true, href: `/${locale}/guest/emergency?${guestQuery(code, token)}#insurance` }] : []),
@@ -377,6 +443,9 @@ try{
         />
       )}
 
+      {/* Push notifications PR 4: trip reminders on this device (main guest link only). */}
+      {token && <GuestPushCard code={code} token={token} locale={locale} />}
+
       {/* Card grid */}
       <div className="gp-grid">
         {cards.map(({ key, functional, href }) => {
@@ -443,6 +512,23 @@ try{
           );
         })}
       </div>
+
+      {rebook?.available && (
+        <section className="surface" data-testid="guest-rebook" data-used={rebook.used ? "true" : "false"} style={{ padding: "var(--space-4)", marginTop: "var(--space-5)" }}>
+          <h3 style={{ fontSize: "18px", marginBottom: "var(--space-1)" }}>{tp("rebook.title", { percent: Number(rebook.percent) })}</h3>
+          <p style={{ color: "rgb(var(--muted))", fontSize: "14px", marginBottom: "var(--space-3)" }}>
+            {rebook.used
+              ? tp("rebook.used")
+              : tp("rebook.text", { date: new Date(rebook.valid_until ?? "").toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) })}
+          </p>
+          {!rebook.used && (
+            <a className="btn btn-primary" data-testid="guest-rebook-link"
+              href={`/${locale}/widget/${rebook.company_id}?rebook=${rebook.rebook_code}`} target="_blank" rel="noopener noreferrer">
+              {tp("rebook.button")}
+            </a>
+          )}
+        </section>
+      )}
 
       {trip?.park4night && (
         <section className="surface" data-testid="guest-park4night" style={{ padding: "var(--space-4)", marginTop: "var(--space-5)" }}>

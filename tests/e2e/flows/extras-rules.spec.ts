@@ -183,13 +183,15 @@ test('managers set rules, approval and a photo on the Pricing page', async ({ pa
   await expect(card.getByTestId(`catalog-requires-${ids.X}`)).toBeDisabled();
   await card.getByTestId('catalog-needs-approval').check();
   await card.getByTestId('catalog-save').click();
-  await expect(card.getByTestId('catalog-msg')).toBeVisible();
+  // Saving reloads the list, so the card remounts and its 'saved' note goes with it: check the database instead.
   await expect.poll(async () => (await db.from('extras').select('excludes, needs_approval').eq('id', ids.B).single()).data)
     .toEqual({ excludes: [ids.X], needs_approval: true });
   expect((await db.from('extras').update({ excludes: [], needs_approval: false }).eq('id', ids.B).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
 
   // Photo: added, shown, removed.
   const fresh = page.getByTestId(`catalog-extra-${ids.B}`);
+  await expect(fresh.getByTestId('catalog-rules')).toHaveCount(0); // remounted, collapsed
+  await fresh.getByTestId('catalog-extra-toggle').click();
   const photo = fresh.getByTestId('catalog-photo');
   await expect(photo).toHaveAttribute('data-has-photo', 'false');
   await photo.getByTestId('catalog-photo-file').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: png() });

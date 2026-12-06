@@ -26,22 +26,24 @@ export default function StaffResetPage() {
       setSessionChecking(true);
 
       try {
-        // First, check if a session already exists
-        const { data: existingSession } = await supabase.auth.getSession();
-
-        if (existingSession?.session) {
-          setSessionReady(true);
-          setSessionChecking(false);
-          return;
-        }
-
-        // No session – try to extract tokens from the URL hash
+        // The link's own tokens win over a session already in this browser, so a reset link
+        // never changes the password of whoever happened to be logged in.
         const hash = window.location.hash;
         const params = new URLSearchParams(hash.startsWith("#") ? hash.slice(1) : hash);
         const accessToken = params.get("access_token");
         const refreshToken = params.get("refresh_token");
 
+        if (!accessToken || !refreshToken) {
+          const { data: existingSession } = await supabase.auth.getSession();
+          if (existingSession?.session) {
+            setSessionReady(true);
+            setSessionChecking(false);
+            return;
+          }
+        }
+
         if (accessToken && refreshToken) {
+          await supabase.auth.signOut({ scope: "local" });
           const { error: setSessionError } = await supabase.auth.setSession({
             access_token: accessToken,
             refresh_token: refreshToken,
@@ -150,6 +152,7 @@ export default function StaffResetPage() {
           {/* Error (session missing or form errors) */}
           {!sessionChecking && error && (
             <div
+              data-testid="reset-error"
               style={{
                 padding: "var(--space-3) var(--space-4)",
                 background: "rgb(var(--error) / 0.1)",
@@ -166,6 +169,7 @@ export default function StaffResetPage() {
           {/* Form – only rendered once session is confirmed */}
           {!sessionChecking && sessionReady && (
             <form
+              data-testid="reset-form"
               onSubmit={handleReset}
               style={{
                 display: "flex",

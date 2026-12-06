@@ -244,6 +244,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     })
     if (q.ok) {
       for (const l of q.lines) {
+        if (l.kind === 'discount') continue // not requested here (no discountPercent); the agreed total below is what counts
         if (saved.length && l.kind !== 'rental') continue
         const charge = l.chargeId ? pricing.charges.find((c) => c.id === l.chargeId) : undefined
         // A package part's extension (e.g. Starlink after the included nights) belongs to the package.

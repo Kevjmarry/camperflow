@@ -20,6 +20,9 @@ import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import AddonRequestsList from "@/components/staff/AddonRequestsList";
 import BookingArrivalCard from "@/components/staff/BookingArrivalCard";
+import BookingSlotNote from "@/components/staff/BookingSlotNote";
+import GuestReportsPanel from "@/components/staff/GuestReportsPanel";
+import GuestTripPhotos from "@/components/staff/GuestTripPhotos";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -1340,8 +1343,21 @@ export default function BookingDetailPage() {
           />
 
           {/* ── Renter & drivers / online check-in (migration 106) ───────── */}
+          {/* Times the guest chose from the company's slots (migration 122) */}
+          <BookingSlotNote pickupAt={booking.pickup_at} returnAt={booking.return_at}
+            pickupChosenAt={(booking as { pickup_slot_chosen_at?: string | null }).pickup_slot_chosen_at ?? null}
+            returnChosenAt={(booking as { return_slot_chosen_at?: string | null }).return_slot_chosen_at ?? null} />
+          {/* What the guest reported from the trip page (migration 123) */}
+          <GuestReportsPanel bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
+          {/* Trip photos the guest shared with marketing consent (migration 124) */}
+          <GuestTripPhotos bookingId={booking.id} companyId={booking.company_id} />
           <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
           <BookingArrivalCard bookingId={booking.id} companyId={booking.company_id} />
+          {(booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at && (
+            <p data-testid="id-photos-deleted" className="helper-text" style={{ margin: 0 }}>
+              {t("idPhotosDeleted", { date: new Date((booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at!).toLocaleDateString(locale) })}
+            </p>
+          )}
           {/* ── Booked package, extras and fees (migration 114) ─────────── */}
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
@@ -2001,6 +2017,7 @@ export default function BookingDetailPage() {
 
               <a
                 href={`/api/staff/bookings/${id}/evidence-zip`}
+                data-testid="download-evidence-zip"
                 className="btn btn-secondary"
                 style={{ minWidth: '120px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
               >
