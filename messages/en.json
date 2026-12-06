@@ -800,6 +800,50 @@
       },
       "demoMode": {
         "banner": "Demo mode — sample data only"
+      },
+      "setup": {
+        "title": "Getting started",
+        "progress": "{done} of {total} done. Only these steps are needed; everything else already has a sensible default.",
+        "hide": "Hide",
+        "go": "Set up",
+        "change": "Change",
+        "steps": {
+          "company": {
+            "title": "Company details",
+            "help": "Name, address and e-mail. They appear on contracts and guest e-mails."
+          },
+          "vehicles": {
+            "title": "Add your vehicles",
+            "help": "At least one vehicle you rent out."
+          },
+          "prices": {
+            "title": "Base price per vehicle",
+            "help": "One price per night or day for every vehicle. Seasons and extras are optional."
+          },
+          "terms": {
+            "title": "Rental terms",
+            "help": "Upload your terms as a PDF. Renters accept them when they sign."
+          },
+          "team": {
+            "title": "Invite your team",
+            "help": "Add the people who do handovers and returns."
+          }
+        },
+        "optionalTitle": "Optional settings (already set)",
+        "optionalHelp": "You can leave these as they are and change them any time.",
+        "defaults": {
+          "signing": "Contracts: private renters sign {individual}, companies {company}.",
+          "mode": {
+            "tablet": "on the tablet",
+            "paper": "on paper"
+          },
+          "driverNone": "No driver age or licence limits.",
+          "driverSet": "Driver age and licence limits are set.",
+          "widgetHidden": "Prices are hidden in the booking widget.",
+          "widgetShown": "Prices are shown in the booking widget.",
+          "seasonsNone": "No seasons: the base price always applies.",
+          "seasons": "{count, plural, one {# season} other {# seasons}} with their own prices."
+        }
       }
     },
     "checklistsPage": {
@@ -1161,7 +1205,7 @@
       "cancelBooking": "Cancel Booking",
       "delete": "Delete",
       "downloadEvidenceReport": "Download evidence report",
-      "downloadEvidencePhotos": "Download evidence photos (ZIP)"
+      "downloadEvidencePhotos": "Download evidence package (ZIP)"
     },
     "error": {
       "notAuthenticated": "Not authenticated",
@@ -2993,7 +3037,8 @@
         "inUse": "This unit has bookings. Block it instead."
       },
       "serial": "Serial number"
-    }
+    },
+    "requiredHint": "Only the base price per vehicle is required. Everything else on this page is optional."
   },
   "bookingRequestEmail": {
     "subject": "Your booking request – {company}",

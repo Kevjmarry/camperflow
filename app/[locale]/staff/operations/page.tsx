@@ -19,6 +19,8 @@ import { getOpsWhatsAppTemplates } from '@/lib/staff/operations/getOpsWhatsAppTe
 import type { OpsWhatsAppTemplates } from '@/lib/staff/operations/getOpsWhatsAppTemplates'
 import OperationsDemoControls from '@/components/staff/operations/OperationsDemoControls'
 import { getDemoToday } from '@/lib/helpers/demoDate'
+import SetupChecklist from '@/components/staff/operations/SetupChecklist'
+import { getSetupProgress, type SetupProgress } from '@/lib/staff/getSetupProgress'
 
 export const dynamic = 'force-dynamic'
 
@@ -85,9 +87,10 @@ export default async function OperationsPage({
     { name: 'getOpsBookingTimeline',   fn: getOpsBookingTimeline },
     { name: 'getOpsMissedHandovers',   fn: getOpsMissedHandovers },
   ] as const
-  const [settled, whatsappTemplates] = await Promise.all([
+  const [settled, whatsappTemplates, setupProgress] = await Promise.all([
     Promise.allSettled(loaders.map((l) => l.fn())),
     getOpsWhatsAppTemplates().catch((): OpsWhatsAppTemplates => ({ pre_arrival: null, return_prep: null, review_request: null, company_phone: '', map_link: '', google_review_url: null })),
+    getSetupProgress(locale).catch((): SetupProgress | null => null),
   ])
   // Re-throw if any loader failed so the page still errors visibly
   const firstFailure = settled.find((r) => r.status === 'rejected')
@@ -374,6 +377,8 @@ export default async function OperationsPage({
               {t('pageSubtitle')}
             </p>
           </div>
+
+          {setupProgress && <SetupChecklist progress={setupProgress} />}
 
           {/* Sections */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>

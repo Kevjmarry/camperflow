@@ -800,6 +800,50 @@
         "pickupWas": "Odbiór był {date}",
         "catchUp": "Uzupełnij",
         "openBooking": "Otwórz rezerwację"
+      },
+      "setup": {
+        "title": "Pierwsze kroki",
+        "progress": "Zrobiono {done} z {total}. Potrzebne są tylko te kroki; wszystko inne ma już rozsądne ustawienia domyślne.",
+        "hide": "Ukryj",
+        "go": "Ustaw",
+        "change": "Zmień",
+        "steps": {
+          "company": {
+            "title": "Dane firmy",
+            "help": "Nazwa, adres i e-mail. Pojawiają się na umowach i w e-mailach do gości."
+          },
+          "vehicles": {
+            "title": "Dodaj pojazdy",
+            "help": "Co najmniej jeden pojazd, który wynajmujesz."
+          },
+          "prices": {
+            "title": "Cena bazowa za pojazd",
+            "help": "Jedna cena za noc lub dzień dla każdego pojazdu. Sezony i dodatki są opcjonalne."
+          },
+          "terms": {
+            "title": "Warunki najmu",
+            "help": "Prześlij warunki jako PDF. Najemcy akceptują je przy podpisie."
+          },
+          "team": {
+            "title": "Zaproś zespół",
+            "help": "Dodaj osoby, które wydają i odbierają pojazdy."
+          }
+        },
+        "optionalTitle": "Ustawienia opcjonalne (już ustawione)",
+        "optionalHelp": "Możesz je zostawić i zmienić w dowolnym momencie.",
+        "defaults": {
+          "signing": "Umowy: osoby prywatne podpisują {individual}, firmy {company}.",
+          "mode": {
+            "tablet": "na tablecie",
+            "paper": "na papierze"
+          },
+          "driverNone": "Brak limitów wieku i stażu prawa jazdy.",
+          "driverSet": "Limity wieku i stażu prawa jazdy są ustawione.",
+          "widgetHidden": "Ceny są ukryte w widżecie rezerwacji.",
+          "widgetShown": "Ceny są widoczne w widżecie rezerwacji.",
+          "seasonsNone": "Brak sezonów: zawsze obowiązuje cena bazowa.",
+          "seasons": "{count, plural, one {# sezon} few {# sezony} other {# sezonów}} z własnymi cenami."
+        }
       }
     },
     "checklistsPage": {
@@ -1161,7 +1205,7 @@
       "cancelBooking": "Anuluj rezerwację",
       "delete": "Usuń",
       "downloadEvidenceReport": "Pobierz raport dowodowy",
-      "downloadEvidencePhotos": "Pobierz zdjęcia dowodowe (ZIP)"
+      "downloadEvidencePhotos": "Pobierz pakiet dowodów (ZIP)"
     },
     "error": {
       "notAuthenticated": "Brak uwierzytelnienia",
@@ -2993,7 +3037,8 @@
         "inUse": "Ten egzemplarz ma rezerwacje. Zablokuj go zamiast tego."
       },
       "serial": "Numer seryjny"
-    }
+    },
+    "requiredHint": "Wymagana jest tylko cena bazowa za pojazd. Wszystko inne na tej stronie jest opcjonalne."
   },
   "bookingRequestEmail": {
     "subject": "Twoja prośba o rezerwację – {company}",

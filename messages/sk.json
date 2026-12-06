@@ -800,6 +800,50 @@
         "pickupWas": "Vyzdvihnutie bolo {date}",
         "catchUp": "Doplniť",
         "openBooking": "Otvoriť rezerváciu"
+      },
+      "setup": {
+        "title": "Začíname",
+        "progress": "Hotovo {done} z {total}. Potrebné sú len tieto kroky; všetko ostatné už má rozumné predvolené nastavenie.",
+        "hide": "Skryť",
+        "go": "Nastaviť",
+        "change": "Zmeniť",
+        "steps": {
+          "company": {
+            "title": "Údaje o firme",
+            "help": "Názov, adresa a e-mail. Zobrazujú sa na zmluvách a v e-mailoch hosťom."
+          },
+          "vehicles": {
+            "title": "Pridajte vozidlá",
+            "help": "Aspoň jedno vozidlo, ktoré prenajímate."
+          },
+          "prices": {
+            "title": "Základná cena za vozidlo",
+            "help": "Jedna cena za noc alebo deň pre každé vozidlo. Sezóny a doplnky sú voliteľné."
+          },
+          "terms": {
+            "title": "Podmienky prenájmu",
+            "help": "Nahrajte podmienky ako PDF. Nájomcovia ich prijmú pri podpise."
+          },
+          "team": {
+            "title": "Pozvite tím",
+            "help": "Pridajte ľudí, ktorí robia odovzdania a vrátenia."
+          }
+        },
+        "optionalTitle": "Voliteľné nastavenia (už nastavené)",
+        "optionalHelp": "Môžete ich nechať tak a kedykoľvek zmeniť.",
+        "defaults": {
+          "signing": "Zmluvy: súkromní nájomcovia podpisujú {individual}, firmy {company}.",
+          "mode": {
+            "tablet": "na tablete",
+            "paper": "na papieri"
+          },
+          "driverNone": "Žiadne obmedzenia veku ani vodičského preukazu.",
+          "driverSet": "Obmedzenia veku a vodičského preukazu sú nastavené.",
+          "widgetHidden": "Ceny sú v rezervačnom widgete skryté.",
+          "widgetShown": "Ceny sa v rezervačnom widgete zobrazujú.",
+          "seasonsNone": "Žiadne sezóny: vždy platí základná cena.",
+          "seasons": "{count, plural, one {# sezóna} few {# sezóny} other {# sezón}} s vlastnými cenami."
+        }
       }
     },
     "checklistsPage": {
@@ -1161,7 +1205,7 @@
       "cancelBooking": "Zrušiť rezerváciu",
       "delete": "Vymazať",
       "downloadEvidenceReport": "Stiahnuť správu o dôkazoch",
-      "downloadEvidencePhotos": "Stiahnuť fotografie dôkazov (ZIP)"
+      "downloadEvidencePhotos": "Stiahnuť balík dôkazov (ZIP)"
     },
     "error": {
       "notAuthenticated": "Neoverený",
@@ -2993,7 +3037,8 @@
         "inUse": "Tento kus má rezervácie. Namiesto toho ho zablokujte."
       },
       "serial": "Výrobné číslo"
-    }
+    },
+    "requiredHint": "Povinná je len základná cena za vozidlo. Všetko ostatné na tejto stránke je voliteľné."
   },
   "bookingRequestEmail": {
     "subject": "Vaša žiadosť o rezerváciu – {company}",

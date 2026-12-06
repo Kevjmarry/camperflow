@@ -245,6 +245,7 @@ export default function PricingPage() {
             <div>
               <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
               <p style={helper}>{t("subtitle")}</p>
+              <p data-testid="pricing-required-hint" style={helper}>{t("requiredHint")}</p>
               {onlineBooking === false && (
                 <p data-testid="pricing-addon-off" role="note" style={{ ...helper, color: "rgb(var(--warning))" }}>{t("addonOff")}</p>
               )}
@@ -361,7 +362,7 @@ export default function PricingPage() {
             </section>
 
             {/* ── Vehicle prices ──────────────────────────────────────── */}
-            <section style={card}>
+            <section id="vehicle-prices" style={card}>
               <div style={cardHead}>
                 <h2 style={h2}>{t("prices.title")}</h2>
                 <p style={helper}>{t("prices.helper", { unit: unitLabel, currency })}</p>
