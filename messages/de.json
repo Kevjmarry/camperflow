@@ -827,6 +827,10 @@
           "team": {
             "title": "Team einladen",
             "help": "Fügen Sie die Personen hinzu, die Übergaben und Rücknahmen machen."
+          },
+          "guest": {
+            "title": "Gästeinformationen",
+            "help": "Eine Kontaktnummer, Notrufnummern und Abholhinweise. Gäste sehen diese zuerst."
           }
         },
         "optionalTitle": "Optionale Einstellungen (bereits gesetzt)",
@@ -1675,16 +1679,17 @@
       "park4night": "Zeigt Gästen eine Karte mit App-Store- und Google-Play-Links zu Park4night, um Übernachtungsplätze zu finden.",
       "emergencyPhoneUsage": "Diese Nummern werden Gästen auf der Notfallseite angezeigt. Leer lassen, um einen Platzhalter anzuzeigen.",
       "textareaHelper": "Halte jeden Punkt kurz und gut lesbar für Gäste.",
-      "linesEndingHeadings": "Zeilen mit : am Ende = Überschriften.",
-      "mapsLinkNavigate": "Maps-Link = Navigations-Karte.",
+      "linesEndingHeadings": "Für eine Überschrift beenden Sie eine Zeile mit einem Doppelpunkt, z. B. „Gas:“. Die Zeilen darunter erscheinen unter dieser Überschrift.",
+      "mapsLinkNavigate": "Fügen Sie einen Google-Maps-Link in eine eigene Zeile ein, dann bekommen Gäste eine Schaltfläche „Navigieren“.",
       "importantBeforePickupHint": "In der Karte „Wichtig vor der Abholung“ angezeigt.",
       "nearbyPlacesEmpty": "Keine nahe gelegenen Orte konfiguriert.",
       "helpIntroHint": "Als Einführungstext in der Kontaktkarte angezeigt.",
-      "quickFixesHint": "Zeilen mit : = Akkordeon-Titel. Folgende Zeilen = nummerierte Schritte.",
-      "howToVideosHint": "Zeilen mit : = Gruppentitel. YouTube-/Video-Links darunter = eingebettete Player.",
+      "quickFixesHint": "Schreiben Sie ein Problem mit Doppelpunkt am Ende, z. B. „Kühlschrank kühlt nicht:“, dann einen Schritt pro Zeile. Gäste tippen auf das Problem und sehen die nummerierten Schritte.",
+      "howToVideosHint": "Schreiben Sie einen Gruppennamen mit Doppelpunkt am Ende, z. B. „Heizung:“, und fügen Sie darunter YouTube- oder andere Video-Links ein. Gäste sehen sie direkt auf der Seite.",
       "arrivalForm": "Gäste geben Ankunftszeit, Anreiseart und Parkplatzbedarf an. Sie sehen es bei der Buchung.",
       "insuranceSummary": "Was die Versicherung abdeckt, die Selbstbeteiligung und was nach einem Unfall zu tun ist. Wird auf der Notfallseite des Gastes angezeigt. Leer lassen zum Ausblenden.",
-      "guestAddons": "Gäste wählen Extras und Pakete auf ihrer Reiseseite; ein Manager bestätigt, bevor sich etwas ändert. Erfordert das Add-on Online-Buchung."
+      "guestAddons": "Gäste wählen Extras und Pakete auf ihrer Reiseseite; ein Manager bestätigt, bevor sich etwas ändert. Erfordert das Add-on Online-Buchung.",
+      "beforeReturnChecklist": "Ein Punkt pro Zeile; Gäste haken sie auf der Rückgabeseite ab. Für eine Überschrift beenden Sie eine Zeile mit einem Doppelpunkt, z. B. „Innen:“."
     },
     "placeholders": {
       "bringItems": "Bettwäsche\nHandtücher\nCampingstühle",
@@ -1781,6 +1786,13 @@
       "errorNotConfigured": "KI-Übersetzung ist nicht konfiguriert. OPENAI_API_KEY fehlt.",
       "errorNotEnabled": "Zielsprache ist in den Gastsprachen nicht aktiviert.",
       "previewEmpty": "(leer)"
+    },
+    "tabs": {
+      "contacts": "Kontakte & Notfall",
+      "trip": "Buchung, Abholung & Rückgabe",
+      "guide": "Anleitung & FAQ",
+      "features": "Gäste-Funktionen",
+      "languages": "Sprachen"
     }
   },
   "staffCompany": {
@@ -1873,17 +1885,17 @@
     },
     "reminders": {
       "title": "Erinnerungen",
-      "subtitle": "Steuert, welche Erinnerungen für Mitarbeiter im Betriebsdashboard erscheinen.",
+      "subtitle": "Wählen Sie, welche Aufgaben das Personal im Betrieb-Bildschirm sieht und wann.",
       "balanceInvoice": {
-        "label": "Restzahlungs-Erinnerungen aktivieren",
-        "helper": "<strong>Geteilte Zahlungen</strong> nutzen das Haupt-Erinnerungsfenster; <strong>benutzerdefinierte Zahlungen</strong> nutzen das eigene Erinnerungsfenster unten. Buchungen mit <strong>100 % im Voraus</strong> oder ohne ausstehende Zahlung sind immer ausgeschlossen.",
+        "label": "Personal an die Restzahlungsrechnung erinnern",
+        "helper": "Für Buchungen, die in zwei Teilen bezahlt werden (erst Anzahlung, Rest später), und Buchungen mit eigener Zahlungsvereinbarung. Voll bezahlte Buchungen oder Buchungen ohne Zahlung bekommen diese Erinnerung nie.",
         "windowLabel": "Restzahlung fällig: Tage vor Abholung",
-        "windowHelper": "Bei geteilten Zahlungen: Der Rest ist so viele Tage vor der Abholung fällig, und ab diesem Tag erscheint die Erinnerung an die Restzahlung.",
-        "cutoffLabel": "100%-Vorauszahlung-Grenzwert (Tage vor Abholung)",
-        "cutoffHelper": "Buchungen mit so kurz bevorstehender Abholung werden als <strong>100 % im Voraus</strong> behandelt — keine Restzahlungs-Erinnerung wird angezeigt.",
-        "exampleHint": "Bsp.: 35 & 30 → geteilte Zahlungs-Erinnerungen erscheinen 31–35 Tage vor Abholung.",
-        "customWindowLabel": "Eigenes Zahlungs-Erinnerungsfenster (Tage vor Abholung)",
-        "customWindowHelper": "Gilt nur für benutzerdefinierte Zahlungen (z. B. Zahlung bei Abholung, Tausch, manuelle Vereinbarung)."
+        "windowHelper": "Die Erinnerung erscheint ab diesem Tag, bis die Rechnung als gesendet markiert ist. Beispiel: 30 → Abholung am 1. Juli, Erinnerung ab 1. Juni.",
+        "cutoffLabel": "Kurzfristige Buchungen zahlen alles: Tage vor Abholung",
+        "cutoffHelper": "Ihre Regel für kurzfristige Buchungen: Wer so kurz vor der Abholung bucht, zahlt alles auf einmal, es gibt also keinen Restbetrag.",
+        "exampleHint": "Beispiel: Restzahlung 30, kurzfristige Buchungen 14. Abholung am 1. Juli → Erinnerung ab 1. Juni. Gebucht am 20. Juni → voll bezahlt, keine Erinnerung.",
+        "customWindowLabel": "Eigene Vereinbarungen: Tage vor Abholung",
+        "customWindowHelper": "Für Buchungen mit eigener Vereinbarung, z. B. Zahlung bei Abholung. Wird auf der Buchungsseite angezeigt."
       },
       "preArrival": {
         "label": "Vorankunfts-Nachrichten-Erinnerungen aktivieren",

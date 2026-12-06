@@ -15,16 +15,24 @@ let expected: Record<string, boolean> = {};
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
 
-  const [company, vehicles, rates, terms, staff, booking, contracts] = await Promise.all([
-    db.from('companies').select('name, address, email').eq('id', DEMO_COMPANY_ID).single(),
+  const [company, vehicles, rates, terms, staff, booking, contracts, settings] = await Promise.all([
+    db.from('companies').select('name, address, email, emergency_accident_phone_primary, emergency_breakdown_phone_primary').eq('id', DEMO_COMPANY_ID).single(),
     db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID),
     db.from('vehicle_rates').select('vehicle_id').eq('company_id', DEMO_COMPANY_ID).is('season_id', null),
     db.from('legal_documents').select('id', { count: 'exact', head: true }).eq('company_id', DEMO_COMPANY_ID).eq('kind', 'terms').is('retired_at', null),
     db.from('staff_profiles').select('profile_id', { count: 'exact', head: true }).eq('company_id', DEMO_COMPANY_ID),
     db.rpc('company_has_addon', { p_company_id: DEMO_COMPANY_ID, p_addon_key: 'online_booking' }),
     db.rpc('company_has_addon', { p_company_id: DEMO_COMPANY_ID, p_addon_key: 'digital_contracts' }),
+    db.from('company_settings').select('contact_phone, contact_whatsapp, pickup_info, guest_content_i18n').eq('id', DEMO_COMPANY_ID).single(),
   ]);
-  const c = company.data as { name: string | null; address: string | null; email: string | null };
+  const c = company.data as { name: string | null; address: string | null; email: string | null;
+    emergency_accident_phone_primary: string | null; emergency_breakdown_phone_primary: string | null };
+  const s = settings.data as { contact_phone: string | null; contact_whatsapp: string | null; pickup_info: string | null;
+    guest_content_i18n: Record<string, { pickup_info?: string | null }> | null };
+  const filled = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
+  const guest = (filled(s.contact_phone) || filled(s.contact_whatsapp))
+    && (filled(c.emergency_accident_phone_primary) || filled(c.emergency_breakdown_phone_primary))
+    && (Object.values(s.guest_content_i18n ?? {}).some((v) => filled(v?.pickup_info)) || filled(s.pickup_info));
   const ids = (vehicles.data ?? []).map((v) => v.id as string);
   const priced = new Set((rates.data ?? []).map((r) => r.vehicle_id as string));
 
@@ -33,6 +41,7 @@ test.beforeAll(async () => {
     vehicles: ids.length > 0,
     ...(booking.data === true ? { prices: ids.length > 0 && ids.every((id) => priced.has(id)) } : {}),
     ...(contracts.data === true ? { terms: (terms.count ?? 0) > 0 } : {}),
+    guest,
     team: (staff.count ?? 0) > 1,
   };
 });
@@ -58,7 +67,7 @@ test('managers see the getting-started card with ticks that match the company da
 
   const links: Record<string, RegExp> = {
     company: /\/staff\/company#company-info$/, vehicles: /\/staff\/vehicles$/, prices: /\/staff\/pricing#vehicle-prices$/,
-    terms: /\/staff\/settings\/terms$/, team: /\/staff\/team$/,
+    terms: /\/staff\/settings\/terms$/, guest: /\/staff\/guest-content#contacts$/, team: /\/staff\/team$/,
   };
   for (const k of keys) {
     const step = card.getByTestId(`setup-step-${k}`);
