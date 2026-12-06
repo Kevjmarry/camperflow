@@ -47,6 +47,7 @@ const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 
 let db: SupabaseClient;
 let booking: TestBooking | null = null;
+let guestBooking: TestBooking | null = null;
 let contractId = '';
 let pdfSha = '';
 let savedMode: { contract_signing_mode: string } | null = null;
@@ -61,6 +62,7 @@ test.afterAll(async () => {
   if (!db) return;
   if (savedMode) await db.from('company_settings').update(savedMode).eq('id', DEMO_COMPANY_ID);
   if (booking) await db.from('bookings').delete().eq('id', booking.bookingId).eq('company_id', DEMO_COMPANY_ID);
+  if (guestBooking) await db.from('bookings').delete().eq('id', guestBooking.bookingId).eq('company_id', DEMO_COMPANY_ID);
 });
 
 test('a booking with a contract signed on the tablet', async ({ page }) => {
@@ -128,4 +130,27 @@ test('signed-out callers and other bookings get nothing', async ({ page, playwri
   expect((await ctx.get(`/api/staff/bookings/${booking!.bookingId}/evidence-zip`)).status()).toBe(401);
   await ctx.dispose();
   expect((await page.request.get('/api/staff/bookings/00000000-0000-4000-8000-000000000000/evidence-zip')).status()).toBe(404);
+});
+
+test('what the guest reported from the trip page goes into the ZIP, with a fingerprint', async ({ page }) => {
+  // On the real clock: guests can report a problem only during the trip.
+  const now = Date.now();
+  guestBooking = await createTestBooking(db, { pickupAt: new Date(now - 86_400_000), returnAt: new Date(now + 86_400_000) }, 'on_rent');
+  const { data: b } = await db.from('bookings').select('guest_access_token').eq('id', guestBooking.bookingId).eq('company_id', DEMO_COMPANY_ID).single();
+  const anon = (await import('@supabase/supabase-js')).createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  const sent = (await anon.rpc('guest_submit_report', {
+    p_code: guestBooking.bookingNumber, p_token: b!.guest_access_token, p_kind: 'problem',
+    p_details: { urgency: 'can_drive', description: 'E2E: the awning is torn.' }, p_photos: [],
+  })).data as { ok: boolean; error?: string };
+  expect(sent.ok, sent.error).toBe(true);
+
+  const res = await page.request.get(`/api/staff/bookings/${guestBooking.bookingId}/evidence-zip`);
+  expect(res.status()).toBe(200);
+  const files = unzipSync(new Uint8Array(await res.body()));
+  const root = `booking-evidence-${guestBooking.bookingId}`;
+  const report = JSON.parse(strFromU8(files[`${root}/guest/1-problem/report.json`]));
+  expect(report).toMatchObject({ kind: 'problem', details: { description: 'E2E: the awning is torn.' }, photo_files: [] });
+  const manifest = strFromU8(files[`${root}/MANIFEST-sha256.txt`]);
+  expect(manifest).toContain(`${sha(files[`${root}/guest/1-problem/report.json`])}  guest/1-problem/report.json`);
 });
