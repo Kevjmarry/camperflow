@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { TERMS_LOCALES, isTermsLocale, type TermsLocale } from '@/lib/legal/terms'
@@ -76,10 +76,13 @@ export default function LawyerReviewPack({ companyId, locale }: { companyId: str
   }
   const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { dateStyle: 'long' })
 
-  // Start in the company's main guest language.
+  // Start in the company's main guest language, unless a language was already picked meanwhile.
+  const langPicked = useRef(false)
   useEffect(() => {
     supabase.from('company_settings').select('default_guest_language').eq('id', companyId).maybeSingle()
-      .then(({ data }) => { if (isTermsLocale(data?.default_guest_language)) setLang(data!.default_guest_language as TermsLocale) })
+      .then(({ data }) => {
+        if (!langPicked.current && isTermsLocale(data?.default_guest_language)) setLang(data!.default_guest_language as TermsLocale)
+      })
   }, [supabase, companyId])
 
   useEffect(() => {
@@ -137,7 +140,7 @@ export default function LawyerReviewPack({ companyId, locale }: { companyId: str
       <div style={row}>
         <label style={{ fontSize: '14px', display: 'flex', gap: 6, alignItems: 'center' }}>
           {t('language')}
-          <select value={lang} onChange={(e) => setLang(e.target.value as TermsLocale)} data-testid="lawyer-pack-lang" disabled={busy}>
+          <select value={lang} onChange={(e) => { langPicked.current = true; setLang(e.target.value as TermsLocale) }} data-testid="lawyer-pack-lang" disabled={busy}>
             {TERMS_LOCALES.map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}
           </select>
         </label>
