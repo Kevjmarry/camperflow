@@ -353,7 +353,7 @@ export default async function GuestBookingPage({ params, searchParams }: PagePro
   const themeScript = themeObj
     ? `
 try{
-  localStorage.setItem(${JSON.stringify(STORAGE_KEY)}, ${JSON.stringify(JSON.stringify(themeObj))});
+  localStorage.setItem(${JSON.stringify(STORAGE_KEY)}, ${JSON.stringify(JSON.stringify(themeObj)).replace(/</g, '\\u003c')});
 }catch(e){}
 `
     : "";
