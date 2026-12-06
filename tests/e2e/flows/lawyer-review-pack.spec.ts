@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createServerClient } from '@supabase/ssr';
 import { unzipSync, strFromU8 } from 'fflate';
-import { demoStaffClient, DEMO_COMPANY_ID, ALPINE_DEMO_ID, requireEnv } from '../fixtures/demo-guard';
+import { createClient } from '@supabase/supabase-js';
+import { demoStaffClient, DEMO_COMPANY_ID, ALPINE_DEMO_ID, ALPINE_B_DEMO_ID, requireEnv } from '../fixtures/demo-guard';
 
 // "Get your documents checked by a lawyer" on Terms & contracts: a manager downloads one ZIP with
 // the company's own published documents, samples, settings and texts for the lawyer, and copies
@@ -10,6 +11,7 @@ import { demoStaffClient, DEMO_COMPANY_ID, ALPINE_DEMO_ID, requireEnv } from '..
 
 const LOCALE = 'en';
 let db: SupabaseClient;
+let userId = '';
 let companyName = '';
 let ownTerms = 0;
 let ownContracts = 0;
@@ -17,7 +19,9 @@ let ownContracts = 0;
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
-  db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
+  const staff = await demoStaffClient(); // aborts unless the user is in the demo company
+  db = staff.client;
+  userId = staff.userId;
   companyName = ((await db.from('companies').select('name').eq('id', DEMO_COMPANY_ID).single()).data!.name as string);
   const { data } = await db.from('legal_documents').select('kind, storage_path, template_body')
     .eq('company_id', DEMO_COMPANY_ID).is('retired_at', null);
@@ -111,5 +115,91 @@ test('staff who are not managers cannot download the pack', async ({ playwright,
   } finally {
     await ctx.dispose();
     await supabase.auth.signOut({ scope: 'local' });
+  }
+});
+
+// "My lawyer has checked these documents" (migration 132). Records are append-only, so each run
+// adds one row to the demo company's history (demo data only).
+test('a manager records the lawyer check; the card shows it, and the record names the current documents', async ({ page }) => {
+  test.skip(ownTerms + ownContracts === 0, 'demo company has no published documents');
+  await page.goto(`/${LOCALE}/staff/settings/terms#lawyer`);
+  const box = page.getByTestId('lawyer-check');
+  await expect(box).toBeVisible({ timeout: 60_000 });
+  const firm = `E2E Law ${Date.now()}`;
+  await box.getByTestId('lawyer-check-tick').check();
+  await box.getByTestId('lawyer-check-reviewer').fill(firm);
+  await box.getByTestId('lawyer-check-date').fill('2026-11-30');
+  await box.getByTestId('lawyer-check-save').click();
+  await expect(box.getByTestId('lawyer-check-msg')).toHaveAttribute('data-ok', 'true', { timeout: 20_000 });
+  await expect(box).toHaveAttribute('data-recorded', 'true');
+  await expect(box).toHaveAttribute('data-changed', 'false');
+  await expect(box.getByTestId('lawyer-check-current')).toContainText(firm);
+
+  const { data } = await db.from('legal_reviews').select('reviewed_on, reviewer, documents, confirmed_by')
+    .eq('company_id', DEMO_COMPANY_ID).eq('reviewer', firm).single();
+  expect(data!.reviewed_on).toBe('2026-11-30');
+  expect(data!.confirmed_by).toBe(userId);
+  const { data: docs } = await db.from('legal_documents').select('id').eq('company_id', DEMO_COMPANY_ID).is('retired_at', null);
+  expect((data!.documents as { id: string }[]).map((d) => d.id).sort()).toEqual((docs ?? []).map((d) => d.id as string).sort());
+});
+
+test('the server fills in who, when and which documents; rows cannot be changed or deleted', async () => {
+  test.skip(ownTerms + ownContracts === 0, 'demo company has no published documents');
+  // Client-sent documents and confirmed_by are ignored.
+  const { data: row, error } = await db.from('legal_reviews').insert({
+    company_id: DEMO_COMPANY_ID, reviewed_on: '2026-11-29', reviewer: 'E2E trigger check',
+    documents: [{ id: '00000000-0000-0000-0000-000000000000' }], confirmed_by: '00000000-0000-0000-0000-000000000000',
+  }).select('id, documents, confirmed_by').single();
+  expect(error).toBeNull();
+  expect(row!.confirmed_by).toBe(userId);
+  expect((row!.documents as { id: string }[]).some((d) => d.id === '00000000-0000-0000-0000-000000000000')).toBe(false);
+  expect((row!.documents as unknown[]).length).toBe(ownTerms + ownContracts);
+
+  // No updates or deletes, not even by a manager of the same company.
+  const upd = await db.from('legal_reviews').update({ reviewer: 'changed' }).eq('id', row!.id).select('id');
+  expect(upd.error !== null || (upd.data ?? []).length === 0).toBe(true);
+  const del = await db.from('legal_reviews').delete().eq('id', row!.id).select('id');
+  expect(del.error !== null || (del.data ?? []).length === 0).toBe(true);
+  const still = await db.from('legal_reviews').select('reviewer').eq('id', row!.id).single();
+  expect(still.data!.reviewer).toBe('E2E trigger check');
+
+  // A date in the future is refused.
+  const future = await db.from('legal_reviews').insert({ company_id: DEMO_COMPANY_ID, reviewed_on: '2099-01-01' });
+  expect(future.error).not.toBeNull();
+});
+
+test('no access to another company’s records, and none for signed-out visitors', async () => {
+  const other = DEMO_COMPANY_ID === ALPINE_DEMO_ID ? ALPINE_B_DEMO_ID : ALPINE_DEMO_ID; // the other demo company
+  const ins = await db.from('legal_reviews').insert({ company_id: other, reviewed_on: '2026-11-30', reviewer: 'E2E cross-company' });
+  expect(ins.error).not.toBeNull();
+  const read = await db.from('legal_reviews').select('id').eq('company_id', other);
+  expect(read.data ?? []).toHaveLength(0);
+
+  const anon = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), { auth: { persistSession: false } });
+  const anonRead = await anon.from('legal_reviews').select('id').limit(1);
+  expect(anonRead.error !== null || (anonRead.data ?? []).length === 0).toBe(true);
+  const anonIns = await anon.from('legal_reviews').insert({ company_id: DEMO_COMPANY_ID, reviewed_on: '2026-11-30' });
+  expect(anonIns.error).not.toBeNull();
+});
+
+// Needs the non-manager demo login (Alpine Demo B only).
+test('staff who are not managers can see the record but not add one', async () => {
+  const email = process.env.E2E_NONMANAGER_EMAIL;
+  const password = process.env.E2E_NONMANAGER_PASSWORD;
+  test.skip(!email || !password, 'no non-manager e2e login configured');
+  const client = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: auth, error } = await client.auth.signInWithPassword({ email: email!, password: password! });
+  expect(error).toBeNull();
+  try {
+    const { data: p } = await client.from('staff_profiles').select('company_id, role, can_manage').eq('auth_user_id', auth.user!.id).single();
+    expect([ALPINE_DEMO_ID, ALPINE_B_DEMO_ID]).toContain(p!.company_id);
+    expect(p!.role === 'admin' || p!.can_manage).toBe(false);
+    const ins = await client.from('legal_reviews').insert({ company_id: p!.company_id, reviewed_on: '2026-11-30', reviewer: 'E2E staff' });
+    expect(ins.error).not.toBeNull();
+    expect((await client.from('legal_reviews').select('id').eq('company_id', p!.company_id)).error).toBeNull();
+  } finally {
+    await client.auth.signOut({ scope: 'local' });
   }
 });
