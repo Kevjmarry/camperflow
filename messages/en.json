@@ -4422,5 +4422,36 @@
       "no_vehicle": "The booking has no vehicle or dates.",
       "generic": "Could not save. Please try again."
     }
+  },
+  "lawyerPack": {
+    "title": "Get your documents checked by a lawyer",
+    "help": "Download everything a lawyer needs in one ZIP and send it with the email below, from your own email address. CamperFlow sends nothing.",
+    "disclaimer": "CamperFlow does not give legal advice. Your terms and contracts are your own, and you are responsible for them.",
+    "language": "Language of the pack and email",
+    "download": "Download review pack (ZIP)",
+    "downloading": "Preparing…",
+    "downloaded": "Downloaded. Attach the ZIP to the email below.",
+    "emailTitle": "Email to your lawyer",
+    "subjectLabel": "Subject",
+    "copy": "Copy email",
+    "copied": "Copied. Paste it into your email and attach the ZIP.",
+    "notPublished": "not published yet",
+    "errors": {
+      "failed": "The pack couldn't be prepared. Try again.",
+      "noDocuments": "Publish your T&Cs or a contract first."
+    },
+    "email": {
+      "subject": "Review of our rental terms and contract – {company}",
+      "body": "Dear Sir or Madam,\n\nWe use CamperFlow to run our camper rentals, including signing rental contracts on a tablet at handover. Before we rely on it, we would like you to check our documents.\n\nAttached is a review pack with:\n- our terms and conditions ({terms})\n- our rental contract templates and a sample filled-in contract ({contracts})\n- the rules set in our booking system\n- a short description of how contracts are signed and stored\n- a list of questions\n\nCould you let us know whether the documents are legally sound for our customers, what you would change, and what the review would cost?\n\nKind regards,\n{company}"
+    },
+    "pack": {
+      "readme": "Review pack for {company}\nPrepared on {date} with CamperFlow, the booking and handover system {company} uses.\n\nContents\n1-terms: the published terms and conditions (PDF), in every language they are published in.\n2-contracts: the rental contract templates as text (fields in double curly brackets are filled in from the booking), and a sample contract filled in with a made-up booking (PDF).\n3-settings.txt: the rules set in CamperFlow (driver age, times, payment). The documents should not contradict them.\n4-how-signing-works.txt: how contracts are signed and stored.\n5-questions.txt: questions for your review.\n\nCamperFlow does not write or check legal texts. The documents are {company}’s own.",
+      "settingsTitle": "Settings in CamperFlow for {company}",
+      "notSet": "not set",
+      "retention": "Photos of ID documents deleted after (days)",
+      "guestLanguage": "Main guest language",
+      "summary": "How CamperFlow signs and stores rental contracts\n\nContract text\n- The contract is {company}’s own text. CamperFlow only fills in the booking details (renter, drivers, vehicle, dates, prices).\n- Every published version is kept. A signed contract always records which contract version and which T&Cs version it used.\n\nSigning on the tablet\n- At handover, staff check the renter’s ID document and record which document was checked.\n- The renter reads the filled-in contract on the company’s tablet or phone, confirms they agree, and signs by hand on the touch screen. A staff member signs for the company.\n- Before signing, a SHA-256 fingerprint of the exact contract shown is stored, and the viewing is logged.\n- The signed PDF gets a signing record page: server time of signing, device, IP address, the fingerprint, the T&Cs version and who checked the ID.\n- The signed PDF is emailed to the renter.\n\nSigning on paper\n- The same contract can be printed and signed on paper instead. Staff photograph the signed pages and upload them to the booking, and the renter receives them by email.\n\nEvidence and storage\n- For a dispute, the company can download an evidence package for each booking: the signed contract, the signing record, handover and return photos and checklists, guest reports, and a list of SHA-256 fingerprints of every file.\n- Photos of ID documents are deleted automatically {days} days after the rental ends (the company’s setting). Contracts and signing records are kept.\n- Data is stored with CamperFlow’s hosting providers (Supabase for the database and files, Vercel for the app). Only the company’s own staff can access it.",
+      "questions": "Questions for your review\n\n1. Is a handwritten signature on a touch screen (an electronic signature) valid for a rental contract like this in our country? Are there cases where we need a paper signature?\n2. Do the terms and conditions comply with consumer law: cancellation fees, deposit, liability for damage, payment deadlines?\n3. Do the contract and the T&Cs agree with each other and with the settings in 3-settings.txt?\n4. Is the information about personal data (photos of ID documents and driving licences, deleted after {days} days) enough under the GDPR? Does our privacy notice need anything?\n5. Is anything the law requires missing from the contract or the T&Cs?\n6. Is there anything else you would change?"
+    }
   }
 }

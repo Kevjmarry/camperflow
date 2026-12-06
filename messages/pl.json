@@ -4422,5 +4422,36 @@
       "no_vehicle": "Rezerwacja nie ma pojazdu lub terminu.",
       "generic": "Nie udało się zapisać. Spróbuj ponownie."
     }
+  },
+  "lawyerPack": {
+    "title": "Zleć prawnikowi sprawdzenie dokumentów",
+    "help": "Pobierz wszystko, czego potrzebuje prawnik, w jednym pliku ZIP i wyślij go z poniższym e-mailem z własnego adresu. CamperFlow niczego nie wysyła.",
+    "disclaimer": "CamperFlow nie udziela porad prawnych. Regulamin i umowy są Twoje i to Ty za nie odpowiadasz.",
+    "language": "Język pakietu i e-maila",
+    "download": "Pobierz pakiet do sprawdzenia (ZIP)",
+    "downloading": "Przygotowywanie…",
+    "downloaded": "Pobrano. Dołącz plik ZIP do poniższego e-maila.",
+    "emailTitle": "E-mail do prawnika",
+    "subjectLabel": "Temat",
+    "copy": "Kopiuj e-mail",
+    "copied": "Skopiowano. Wklej go do swojego e-maila i dołącz plik ZIP.",
+    "notPublished": "jeszcze nieopublikowane",
+    "errors": {
+      "failed": "Nie udało się przygotować pakietu. Spróbuj ponownie.",
+      "noDocuments": "Najpierw opublikuj regulamin lub umowę."
+    },
+    "email": {
+      "subject": "Sprawdzenie naszego regulaminu najmu i umowy – {company}",
+      "body": "Szanowni Państwo,\n\ndo wynajmu kamperów używamy systemu CamperFlow, także do podpisywania umów najmu na tablecie przy wydaniu pojazdu. Zanim zaczniemy na nim polegać, chcielibyśmy poprosić o sprawdzenie naszych dokumentów.\n\nW załączniku przesyłamy pakiet zawierający:\n- nasz regulamin ({terms})\n- wzory umowy najmu i przykładową wypełnioną umowę ({contracts})\n- zasady ustawione w naszym systemie rezerwacji\n- krótki opis, jak umowy są podpisywane i przechowywane\n- listę pytań\n\nCzy mogliby Państwo dać nam znać, czy dokumenty są prawidłowe wobec naszych klientów, co należałoby zmienić i ile kosztowałoby sprawdzenie?\n\nZ poważaniem\n{company}"
+    },
+    "pack": {
+      "readme": "Pakiet do sprawdzenia dla {company}\nPrzygotowano {date} w systemie CamperFlow, którego {company} używa do rezerwacji i wydawania pojazdów.\n\nZawartość\n1-terms: opublikowany regulamin (PDF) we wszystkich językach, w których jest opublikowany.\n2-contracts: wzory umowy najmu jako tekst (pola w podwójnych nawiasach klamrowych są wypełniane z rezerwacji) oraz przykładowa umowa wypełniona fikcyjną rezerwacją (PDF).\n3-settings.txt: zasady ustawione w CamperFlow (wiek kierowcy, godziny, płatności). Dokumenty nie powinny być z nimi sprzeczne.\n4-how-signing-works.txt: jak umowy są podpisywane i przechowywane.\n5-questions.txt: pytania do sprawdzenia.\n\nCamperFlow nie pisze ani nie sprawdza tekstów prawnych. Dokumenty są własnymi dokumentami {company}.",
+      "settingsTitle": "Ustawienia w CamperFlow dla {company}",
+      "notSet": "nie ustawiono",
+      "retention": "Zdjęcia dokumentów tożsamości usuwane po (dniach)",
+      "guestLanguage": "Główny język dla gości",
+      "summary": "Jak CamperFlow podpisuje i przechowuje umowy najmu\n\nTreść umowy\n- Umowa jest własnym tekstem {company}. CamperFlow uzupełnia w niej tylko dane z rezerwacji (najemca, kierowcy, pojazd, daty, ceny).\n- Każda opublikowana wersja jest przechowywana. Przy podpisanej umowie zawsze zapisane jest, której wersji umowy i regulaminu użyto.\n\nPodpis na tablecie\n- Przy wydaniu pojazdu pracownik sprawdza dokument tożsamości najemcy i zapisuje, który dokument sprawdził.\n- Najemca czyta wypełnioną umowę na tablecie lub telefonie wynajmującego, potwierdza zgodę i podpisuje się odręcznie na ekranie dotykowym. W imieniu wynajmującego podpisuje pracownik.\n- Przed podpisem zapisywany jest odcisk SHA-256 dokładnie tej umowy, która została wyświetlona, a wyświetlenie jest rejestrowane.\n- Podpisany PDF otrzymuje stronę z zapisem podpisu: czas podpisu według serwera, urządzenie, adres IP, odcisk, wersja regulaminu i kto sprawdził tożsamość.\n- Podpisany PDF jest wysyłany najemcy e-mailem.\n\nPodpis na papierze\n- Tę samą umowę można zamiast tego wydrukować i podpisać na papierze. Pracownik fotografuje podpisane strony i dodaje je do rezerwacji, a najemca otrzymuje je e-mailem.\n\nDowody i przechowywanie\n- Na wypadek sporu wynajmujący może pobrać dla każdej rezerwacji pakiet dowodowy: podpisaną umowę, zapis podpisu, zdjęcia i listy kontrolne z wydania i zwrotu, zgłoszenia gości oraz listę odcisków SHA-256 wszystkich plików.\n- Zdjęcia dokumentów tożsamości są automatycznie usuwane {days} dni po zakończeniu najmu (ustawienie wynajmującego). Umowy i zapisy podpisów są przechowywane.\n- Dane są przechowywane u dostawców hostingu CamperFlow (Supabase dla bazy danych i plików, Vercel dla aplikacji). Dostęp do nich mają tylko pracownicy wynajmującego.",
+      "questions": "Pytania do sprawdzenia\n\n1. Czy odręczny podpis na ekranie dotykowym (podpis elektroniczny) jest w naszym kraju ważny dla takiej umowy najmu? Czy są przypadki, w których potrzebny jest podpis na papierze?\n2. Czy regulamin jest zgodny z prawem konsumenckim: opłaty za anulowanie, kaucja, odpowiedzialność za szkody, terminy płatności?\n3. Czy umowa i regulamin są zgodne ze sobą oraz z ustawieniami w pliku 3-settings.txt?\n4. Czy informacje o danych osobowych (zdjęcia dokumentów tożsamości i praw jazdy, usuwane po {days} dniach) są wystarczające zgodnie z RODO? Czy nasza informacja o ochronie danych wymaga uzupełnienia?\n5. Czy w umowie lub regulaminie brakuje czegoś, czego wymaga prawo?\n6. Czy zmieniliby Państwo coś jeszcze?"
+    }
   }
 }

@@ -4422,5 +4422,36 @@
       "no_vehicle": "Rezervácia nemá vozidlo alebo termín.",
       "generic": "Uloženie sa nepodarilo. Skúste to znova."
     }
+  },
+  "lawyerPack": {
+    "title": "Dajte si dokumenty skontrolovať právnikovi",
+    "help": "Stiahnite si všetko, čo právnik potrebuje, v jednom ZIP súbore a pošlite ho s e-mailom nižšie zo svojej vlastnej adresy. CamperFlow nič neposiela.",
+    "disclaimer": "CamperFlow neposkytuje právne poradenstvo. Obchodné podmienky a zmluvy sú vaše vlastné a zodpovedáte za ne vy.",
+    "language": "Jazyk balíka a e-mailu",
+    "download": "Stiahnuť balík na kontrolu (ZIP)",
+    "downloading": "Pripravuje sa…",
+    "downloaded": "Stiahnuté. Priložte ZIP k e-mailu nižšie.",
+    "emailTitle": "E-mail pre vášho právnika",
+    "subjectLabel": "Predmet",
+    "copy": "Kopírovať e-mail",
+    "copied": "Skopírované. Vložte ho do svojho e-mailu a priložte ZIP.",
+    "notPublished": "zatiaľ nezverejnené",
+    "errors": {
+      "failed": "Balík sa nepodarilo pripraviť. Skúste to znova.",
+      "noDocuments": "Najprv zverejnite VOP alebo zmluvu."
+    },
+    "email": {
+      "subject": "Kontrola našich nájomných podmienok a zmluvy – {company}",
+      "body": "Dobrý deň,\n\nna prenájom obytných áut používame systém CamperFlow, vrátane podpisovania nájomných zmlúv na tablete pri odovzdaní vozidla. Predtým, než sa naň spoľahneme, by sme vás chceli požiadať o kontrolu našich dokumentov.\n\nV prílohe posielame balík, ktorý obsahuje:\n- naše všeobecné obchodné podmienky ({terms})\n- šablóny nájomnej zmluvy a vzorovo vyplnenú zmluvu ({contracts})\n- pravidlá nastavené v našom rezervačnom systéme\n- krátky popis, ako sa zmluvy podpisujú a uchovávajú\n- zoznam otázok\n\nMohli by ste nám dať vedieť, či sú dokumenty voči našim zákazníkom právne v poriadku, čo by ste zmenili a koľko by kontrola stála?\n\nS pozdravom\n{company}"
+    },
+    "pack": {
+      "readme": "Balík na kontrolu pre {company}\nPripravené {date} v systéme CamperFlow, ktorý {company} používa na rezervácie a odovzdávanie vozidiel.\n\nObsah\n1-terms: zverejnené všeobecné obchodné podmienky (PDF) vo všetkých jazykoch, v ktorých sú zverejnené.\n2-contracts: šablóny nájomnej zmluvy ako text (polia v dvojitých zložených zátvorkách sa vypĺňajú z rezervácie) a vzorová zmluva vyplnená vymyslenou rezerváciou (PDF).\n3-settings.txt: pravidlá nastavené v CamperFlow (vek vodiča, časy, platby). Dokumenty by im nemali odporovať.\n4-how-signing-works.txt: ako sa zmluvy podpisujú a uchovávajú.\n5-questions.txt: otázky na kontrolu.\n\nCamperFlow nepíše ani nekontroluje právne texty. Dokumenty sú vlastné dokumenty spoločnosti {company}.",
+      "settingsTitle": "Nastavenia v CamperFlow pre {company}",
+      "notSet": "nenastavené",
+      "retention": "Fotografie dokladov totožnosti sa vymažú po (dňoch)",
+      "guestLanguage": "Hlavný jazyk pre hostí",
+      "summary": "Ako CamperFlow podpisuje a uchováva nájomné zmluvy\n\nText zmluvy\n- Zmluva je vlastný text spoločnosti {company}. CamperFlow do nej iba dopĺňa údaje z rezervácie (nájomca, vodiči, vozidlo, dátumy, ceny).\n- Každá zverejnená verzia sa uchováva. Pri podpísanej zmluve je vždy zaznamenané, ktorú verziu zmluvy a VOP použila.\n\nPodpis na tablete\n- Pri odovzdaní vozidla zamestnanec overí doklad totožnosti nájomcu a zaznamená, ktorý doklad overil.\n- Nájomca si prečíta vyplnenú zmluvu na tablete alebo telefóne prenajímateľa, potvrdí súhlas a podpíše sa rukou na dotykovej obrazovke. Za prenajímateľa podpisuje zamestnanec.\n- Pred podpisom sa uloží odtlačok SHA-256 presne tej zmluvy, ktorá bola zobrazená, a zobrazenie sa zaznamená.\n- Podpísané PDF dostane stranu so záznamom o podpise: čas podpisu podľa servera, zariadenie, IP adresa, odtlačok, verzia VOP a kto overil totožnosť.\n- Podpísané PDF sa pošle nájomcovi e-mailom.\n\nPodpis na papieri\n- Tú istú zmluvu je možné vytlačiť a podpísať na papieri. Zamestnanec odfotí podpísané strany a nahrá ich k rezervácii, nájomca ich dostane e-mailom.\n\nDôkazy a uchovávanie\n- Pre prípad sporu si prenajímateľ môže ku každej rezervácii stiahnuť dôkazný balík: podpísanú zmluvu, záznam o podpise, fotografie a kontrolné zoznamy z odovzdania a vrátenia, hlásenia hostí a zoznam odtlačkov SHA-256 všetkých súborov.\n- Fotografie dokladov totožnosti sa automaticky vymažú {days} dní po skončení prenájmu (nastavenie prenajímateľa). Zmluvy a záznamy o podpise sa uchovávajú.\n- Údaje sú uložené u poskytovateľov hostingu CamperFlow (Supabase pre databázu a súbory, Vercel pre aplikáciu). Prístup k nim majú iba zamestnanci prenajímateľa.",
+      "questions": "Otázky na kontrolu\n\n1. Je vlastnoručný podpis na dotykovej obrazovke (elektronický podpis) pri takejto nájomnej zmluve v našej krajine platný? Sú prípady, keď potrebujeme podpis na papieri?\n2. Sú obchodné podmienky v súlade so spotrebiteľským právom: storno poplatky, kaucia, zodpovednosť za škody, termíny platieb?\n3. Sú zmluva a VOP v súlade navzájom aj s nastaveniami v súbore 3-settings.txt?\n4. Sú informácie o osobných údajoch (fotografie dokladov totožnosti a vodičských preukazov, vymazané po {days} dňoch) podľa GDPR dostatočné? Treba niečo doplniť do informácií o ochrane osobných údajov?\n5. Chýba v zmluve alebo vo VOP niečo, čo vyžaduje zákon?\n6. Zmenili by ste ešte niečo?"
+    }
   }
 }
