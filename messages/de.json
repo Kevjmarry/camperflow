@@ -842,7 +842,9 @@
           "widgetHidden": "Preise sind im Buchungs-Widget ausgeblendet.",
           "widgetShown": "Preise werden im Buchungs-Widget angezeigt.",
           "seasonsNone": "Keine Saisons: Es gilt immer der Grundpreis.",
-          "seasons": "{count, plural, one {# Saison} other {# Saisons}} mit eigenen Preisen."
+          "seasons": "{count, plural, one {# Saison} other {# Saisons}} mit eigenen Preisen.",
+          "lawyerChecked": "Anwaltliche Prüfung Ihrer Dokumente: festgehalten.",
+          "lawyerNone": "Anwaltliche Prüfung Ihrer Dokumente: noch nicht festgehalten."
         },
         "importLink": "Einrichtung beschleunigen: AGB oder Mietvertrag hochladen"
       }
@@ -4457,6 +4459,19 @@
       "guestLanguage": "Hauptsprache für Gäste",
       "summary": "Wie CamperFlow Mietverträge unterzeichnet und aufbewahrt\n\nVertragstext\n- Der Vertrag ist der eigene Text von {company}. CamperFlow füllt nur die Buchungsdaten ein (Mieter, Fahrer, Fahrzeug, Daten, Preise).\n- Jede veröffentlichte Version wird aufbewahrt. Bei einem unterzeichneten Vertrag ist immer festgehalten, welche Vertragsversion und welche AGB-Version verwendet wurde.\n\nUnterschrift auf dem Tablet\n- Bei der Übergabe prüft ein Mitarbeiter das Ausweisdokument des Mieters und hält fest, welches Dokument geprüft wurde.\n- Der Mieter liest den ausgefüllten Vertrag auf dem Tablet oder Telefon des Vermieters, bestätigt sein Einverständnis und unterschreibt von Hand auf dem Touchscreen. Für den Vermieter unterschreibt ein Mitarbeiter.\n- Vor der Unterschrift wird ein SHA-256-Fingerabdruck genau des angezeigten Vertrags gespeichert und die Anzeige protokolliert.\n- Das unterzeichnete PDF erhält eine Seite mit dem Unterschriftsprotokoll: Serverzeit der Unterschrift, Gerät, IP-Adresse, Fingerabdruck, AGB-Version und wer den Ausweis geprüft hat.\n- Das unterzeichnete PDF wird dem Mieter per E-Mail zugesandt.\n\nUnterschrift auf Papier\n- Derselbe Vertrag kann stattdessen ausgedruckt und auf Papier unterschrieben werden. Ein Mitarbeiter fotografiert die unterschriebenen Seiten und lädt sie zur Buchung hoch, der Mieter erhält sie per E-Mail.\n\nNachweise und Aufbewahrung\n- Für einen Streitfall kann der Vermieter zu jeder Buchung ein Nachweispaket herunterladen: den unterzeichneten Vertrag, das Unterschriftsprotokoll, Fotos und Checklisten von Übergabe und Rückgabe, Meldungen der Gäste und eine Liste der SHA-256-Fingerabdrücke aller Dateien.\n- Fotos von Ausweisdokumenten werden {days} Tage nach Mietende automatisch gelöscht (Einstellung des Vermieters). Verträge und Unterschriftsprotokolle werden aufbewahrt.\n- Die Daten werden bei den Hosting-Anbietern von CamperFlow gespeichert (Supabase für Datenbank und Dateien, Vercel für die App). Zugriff haben nur die eigenen Mitarbeiter des Vermieters.",
       "questions": "Fragen für Ihre Prüfung\n\n1. Ist eine handschriftliche Unterschrift auf einem Touchscreen (elektronische Signatur) für einen solchen Mietvertrag in unserem Land wirksam? Gibt es Fälle, in denen wir eine Unterschrift auf Papier brauchen?\n2. Entsprechen die AGB dem Verbraucherrecht: Stornogebühren, Kaution, Haftung für Schäden, Zahlungsfristen?\n3. Stimmen Vertrag und AGB miteinander und mit den Einstellungen in 3-settings.txt überein?\n4. Reichen die Informationen zu personenbezogenen Daten (Fotos von Ausweisen und Führerscheinen, gelöscht nach {days} Tagen) nach der DSGVO aus? Muss unsere Datenschutzerklärung ergänzt werden?\n5. Fehlt im Vertrag oder in den AGB etwas, das gesetzlich vorgeschrieben ist?\n6. Würden Sie sonst noch etwas ändern?"
+    },
+    "record": {
+      "title": "Prüfung durch Ihren Anwalt festhalten",
+      "tick": "Mein Anwalt hat diese Dokumente geprüft",
+      "reviewer": "Anwalt oder Kanzlei (optional)",
+      "date": "Datum der Prüfung",
+      "save": "Speichern",
+      "saved": "Gespeichert.",
+      "current": "Geprüft am {date}.",
+      "currentBy": "Geprüft am {date} von {reviewer}.",
+      "none": "Noch keine Prüfung festgehalten.",
+      "changed": "Seit der Prüfung durch Ihren Anwalt geändert: {list}. Bitten Sie ihn, die neue Version anzusehen.",
+      "error": "Speichern fehlgeschlagen. Prüfen Sie das Datum und versuchen Sie es erneut."
     }
   }
 }

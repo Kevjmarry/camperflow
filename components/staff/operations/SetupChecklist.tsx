@@ -44,6 +44,10 @@ export default function SetupChecklist({ progress }: { progress: SetupProgress }
       key: 'signing',
       text: t('defaults.signing', { individual: t(`defaults.mode.${d.signingIndividual}`), company: t(`defaults.mode.${d.signingCompany}`) }),
       href: `${base}/settings/terms`,
+    }, {
+      key: 'lawyer',
+      text: d.lawyerCheck ? t('defaults.lawyerChecked') : t('defaults.lawyerNone'),
+      href: `${base}/settings/terms#lawyer`,
     }] : []),
     { key: 'driver', text: d.driverLimits ? t('defaults.driverSet') : t('defaults.driverNone'), href: `${base}/company` },
     ...(hasPrices ? [

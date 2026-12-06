@@ -12,6 +12,7 @@ export interface SetupDefaults {
   driverLimits: boolean
   widgetPrices: boolean
   seasons: number
+  lawyerCheck: boolean
 }
 export interface SetupProgress { companyId: string; steps: SetupStep[]; defaults: SetupDefaults }
 
@@ -30,7 +31,7 @@ export async function getSetupProgress(locale: string): Promise<SetupProgress | 
   const companyId = profile?.company_id
   if (!isUUID(companyId) || profile?.active === false || (profile?.role !== 'admin' && !profile?.can_manage)) return null
 
-  const [company, settings, vehicles, rates, seasons, terms, staff, booking, contracts] = await Promise.all([
+  const [company, settings, vehicles, rates, seasons, terms, staff, booking, contracts, reviews] = await Promise.all([
     supabase.from('companies').select('name, address, email').eq('id', companyId).maybeSingle(),
     supabase.from('company_settings')
       .select('contract_signing_mode, contract_signing_mode_company, driver_min_age, driver_max_age, driver_min_licence_years, widget_show_prices')
@@ -43,6 +44,7 @@ export async function getSetupProgress(locale: string): Promise<SetupProgress | 
     supabase.from('staff_profiles').select('profile_id', { count: 'exact', head: true }).eq('company_id', companyId),
     supabase.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'online_booking' }),
     supabase.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'digital_contracts' }),
+    supabase.from('legal_reviews').select('id', { count: 'exact', head: true }).eq('company_id', companyId),
   ])
 
   const c = company.data
@@ -72,6 +74,7 @@ export async function getSetupProgress(locale: string): Promise<SetupProgress | 
       driverLimits: s?.driver_min_age != null || s?.driver_max_age != null || s?.driver_min_licence_years != null,
       widgetPrices: s?.widget_show_prices === true,
       seasons: seasons.count ?? 0,
+      lawyerCheck: (reviews.count ?? 0) > 0,
     },
   }
 }
