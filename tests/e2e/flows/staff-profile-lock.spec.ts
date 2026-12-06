@@ -79,6 +79,6 @@ test('a non-manager cannot promote themselves or change their own permissions', 
     const { data: after } = await client.from('staff_profiles').select('role, can_manage, company_id').eq('profile_id', p!.profile_id).single();
     expect(after).toEqual({ role: p!.role, can_manage: p!.can_manage, company_id: DEMO_COMPANY_ID });
   } finally {
-    await client.auth.signOut();
+    await client.auth.signOut({ scope: 'local' }); // keep other tests' sessions of this login
   }
 });

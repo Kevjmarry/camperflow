@@ -78,7 +78,7 @@ export default function StaffNav() {
 
   const handleSignOut = async () => {
     setOpenMenu(null)
-    await createClient().auth.signOut()
+    await createClient().auth.signOut({ scope: 'local' }) // this device only
     router.push(`/${locale}`)
   }
 

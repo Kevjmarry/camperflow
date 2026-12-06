@@ -137,7 +137,7 @@ export default function OperationsDemoControls() {
           Exit screenshot mode
         </button>
       ) : (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
 
           {/* Demo shortcuts dropdown */}
           <div ref={shortcutsRef} style={{ position: 'relative' }}>
