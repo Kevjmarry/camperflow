@@ -183,7 +183,7 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
   }))).filter((g) => g.versions.length > 0)
 
   return (
-    <section style={card} data-testid="contracts-section" data-loaded={loaded ? 'true' : 'false'}>
+    <section id="contracts" style={card} data-testid="contracts-section" data-loaded={loaded ? 'true' : 'false'}>
       <div>
         <h2 style={{ margin: 0, fontSize: '18px' }}>{t('title')}</h2>
         <p style={helper}>{t('subtitle')}</p>

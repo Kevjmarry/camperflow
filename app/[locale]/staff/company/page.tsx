@@ -402,7 +402,7 @@ export default function CompanySettingsPage() {
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
 
             {/* Company Information */}
-            <div>
+            <div id="company-info">
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-4)", color: "rgb(var(--text))" }}>
                 {t("sections.information")}
               </h2>
@@ -806,17 +806,6 @@ export default function CompanySettingsPage() {
               </div>
             </div>
 
-            {/* Extras catalogue: edited on the Pricing page since migration 112 */}
-            <div>
-              <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
-                {t("extrasCatalog.title")}
-              </h2>
-              <p className="helper-text" style={{ marginBottom: "var(--space-4)" }}>
-                {t("extrasCatalog.movedToPricing")}{" "}
-                <Link href={`/${locale}/staff/pricing#extras-catalog`} data-testid="extras-pricing-link">{t("extrasCatalog.pricingLink")}</Link>
-              </p>
-            </div>
-
             {/* Form feedback */}
             {error && (
               <div style={{ padding: "var(--space-3) var(--space-4)", background: "rgb(var(--error) / 0.1)", border: "1px solid rgb(var(--error) / 0.3)", borderRadius: "var(--radius)", color: "rgb(var(--error))", fontSize: "14px" }}>
@@ -839,25 +828,6 @@ export default function CompanySettingsPage() {
               </div>
             )}
           </form>
-
-          {/* Billing & invoices */}
-          {isAdmin && (
-            <div style={{ borderTop: "1px solid rgb(var(--border))", paddingTop: "var(--space-6)" }}>
-              <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
-                {t("billing.title")}
-              </h2>
-              <p className="helper-text" style={{ marginBottom: "var(--space-4)" }}>
-                {t("billing.description")}
-              </p>
-              <a
-                href="/api/billing/portal"
-                className="btn btn-secondary"
-                style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}
-              >
-                {t("billing.openPortal")}
-              </a>
-            </div>
-          )}
 
           {/* System Recovery — real admin only (role === 'admin'), outside the settings form */}
           {isRealAdmin && (

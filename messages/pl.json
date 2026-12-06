@@ -1872,8 +1872,8 @@
       "balanceInvoice": {
         "label": "Włącz przypomnienia o fakturze za pozostałe saldo",
         "helper": "<strong>Płatności podzielone</strong> używają głównego okna przypomnień; <strong>płatności niestandardowe</strong> używają okna niestandardowego poniżej. <strong>100% z góry</strong> i rezerwacje bez płatności są zawsze wykluczone.",
-        "windowLabel": "Okno przypomnień zaczyna się (dni przed odbiorem)",
-        "windowHelper": "Dotyczy tylko płatności podzielonych.",
+        "windowLabel": "Dopłata płatna: dni przed odbiorem",
+        "windowHelper": "Przy płatnościach podzielonych: reszta jest płatna tyle dni przed odbiorem, a od tego dnia pojawia się przypomnienie o dopłacie.",
         "cutoffLabel": "Granica 100% z góry (dni przed odbiorem)",
         "cutoffHelper": "Rezerwacje z odbiorem w tak krótkim czasie traktowane są jako <strong>100% z góry</strong> — bez przypomnienia o saldzie.",
         "exampleHint": "Np. 35 i 30 → przypomnienia o płatności podzielonej pojawiają się 31–35 dni przed odbiorem.",
@@ -2848,7 +2848,7 @@
     "cancel": "Anuluj",
     "general": {
       "title": "Ogólne",
-      "helper": "Jak naliczasz opłatę za wynajem.",
+      "helper": "Za noc lub za dzień, waluta i czy goście widzą ceny w widżecie rezerwacji.",
       "perNight": "Za noc",
       "perDay": "Za dzień",
       "currency": "Waluta",

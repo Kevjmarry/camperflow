@@ -52,7 +52,7 @@ export async function getSetupProgress(locale: string): Promise<SetupProgress | 
   const base = `/${locale}/staff`
 
   const steps: SetupStep[] = [
-    { key: 'company', done: !!(c?.name?.trim() && c?.address?.trim() && c?.email?.trim()), href: `${base}/company` },
+    { key: 'company', done: !!(c?.name?.trim() && c?.address?.trim() && c?.email?.trim()), href: `${base}/company#company-info` },
     { key: 'vehicles', done: vehicleIds.length > 0, href: `${base}/vehicles` },
   ]
   if (booking.data === true) {

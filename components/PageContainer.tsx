@@ -1,5 +1,6 @@
 'use client'
 
+import ScrollToHash from '@/components/ScrollToHash'
 import React from "react";
 import { useRouter, useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -52,6 +53,7 @@ export default function PageContainer({
             : 'calc(60px + env(safe-area-inset-bottom))',
         } as React.CSSProperties}
       >
+        <ScrollToHash />
         {topBanner}
         {(title || showSignOut || rightActions) && (
           <div

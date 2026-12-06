@@ -1872,8 +1872,8 @@
       "balanceInvoice": {
         "label": "Restzahlungs-Erinnerungen aktivieren",
         "helper": "<strong>Geteilte Zahlungen</strong> nutzen das Haupt-Erinnerungsfenster; <strong>benutzerdefinierte Zahlungen</strong> nutzen das eigene Erinnerungsfenster unten. Buchungen mit <strong>100 % im Voraus</strong> oder ohne ausstehende Zahlung sind immer ausgeschlossen.",
-        "windowLabel": "Erinnerungsfenster beginnt (Tage vor Abholung)",
-        "windowHelper": "Gilt nur für geteilte Zahlungen.",
+        "windowLabel": "Restzahlung fällig: Tage vor Abholung",
+        "windowHelper": "Bei geteilten Zahlungen: Der Rest ist so viele Tage vor der Abholung fällig, und ab diesem Tag erscheint die Erinnerung an die Restzahlung.",
         "cutoffLabel": "100%-Vorauszahlung-Grenzwert (Tage vor Abholung)",
         "cutoffHelper": "Buchungen mit so kurz bevorstehender Abholung werden als <strong>100 % im Voraus</strong> behandelt — keine Restzahlungs-Erinnerung wird angezeigt.",
         "exampleHint": "Bsp.: 35 & 30 → geteilte Zahlungs-Erinnerungen erscheinen 31–35 Tage vor Abholung.",
@@ -2848,7 +2848,7 @@
     "cancel": "Abbrechen",
     "general": {
       "title": "Allgemein",
-      "helper": "Wie Sie eine Miete berechnen.",
+      "helper": "Pro Nacht oder pro Tag, Ihre Währung und ob Gäste im Buchungs-Widget Preise sehen.",
       "perNight": "Pro Nacht",
       "perDay": "Pro Tag",
       "currency": "Währung",

@@ -1872,8 +1872,8 @@
       "balanceInvoice": {
         "label": "Povolit připomínky doplatku faktury",
         "helper": "<strong>Rozdělené platby</strong> používají hlavní okno připomínek; <strong>vlastní platby</strong> používají vlastní okno níže. <strong>100 % předem</strong> a rezervace bez platby jsou vždy vyloučeny.",
-        "windowLabel": "Okno připomínek začíná (dní před vyzvednutím)",
-        "windowHelper": "Platí pouze pro rozdělené platby.",
+        "windowLabel": "Doplatek splatný: dní před vyzvednutím",
+        "windowHelper": "U rozdělených plateb: zbytek je splatný tolik dní před vyzvednutím a od toho dne se zobrazí připomínka doplatku.",
         "cutoffLabel": "Hranice 100 % předem (dní před vyzvednutím)",
         "cutoffHelper": "Rezervace s tímto blízkým vyzvednutím jsou považovány za <strong>100 % předem</strong> — nezobrazuje se žádná připomínka doplatku.",
         "exampleHint": "Např. 35 a 30 → připomínky rozdělených plateb se zobrazují 31–35 dní před vyzvednutím.",
@@ -2848,7 +2848,7 @@
     "cancel": "Zrušit",
     "general": {
       "title": "Obecné",
-      "helper": "Jak účtujete pronájem.",
+      "helper": "Za noc nebo za den, měna a zda hosté vidí ceny v rezervačním widgetu.",
       "perNight": "Za noc",
       "perDay": "Za den",
       "currency": "Měna",
