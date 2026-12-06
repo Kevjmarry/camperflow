@@ -14,6 +14,11 @@ let tb: TestBooking | null = null;
 
 test.describe.configure({ mode: 'serial' });
 
+// The iPhone install banner sits over the bottom of the screen, where the Save bar is; keep it closed.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } });
+});
+
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
   const { data, error } = await db.from('company_settings')
