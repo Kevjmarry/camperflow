@@ -175,7 +175,8 @@ test('one discount per finished trip: used while a request has it, free again on
 
   // Past the validity period: no offer.
   await db.from('company_settings').update({ rebook_discount_months: 1 }).eq('id', DEMO_COMPANY_ID);
-  await db.from('bookings').update({ return_at: new Date(Date.now() - 60 * 86_400_000).toISOString(), pickup_at: new Date(Date.now() - 65 * 86_400_000).toISOString() })
+  // No vehicle: moved dates could clash with other bookings of that vehicle (migration 134).
+  await db.from('bookings').update({ return_at: new Date(Date.now() - 60 * 86_400_000).toISOString(), pickup_at: new Date(Date.now() - 65 * 86_400_000).toISOString(), vehicle_id: null })
     .eq('id', done.bookingId).eq('company_id', DEMO_COMPANY_ID);
   expect(await rebookOf(done, token)).toMatchObject({ available: false });
   await db.from('company_settings').update({ rebook_discount_months: 12 }).eq('id', DEMO_COMPANY_ID);

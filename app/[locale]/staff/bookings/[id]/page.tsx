@@ -913,6 +913,13 @@ export default function BookingDetailPage() {
         .select('id')
         .single();
 
+      if (updateError && (updateError.code === '23P01' || String(updateError.message ?? '').includes('booking_overlap'))) {
+        // Migration 134: the database refuses a change that overlaps another booking on this vehicle.
+        const num = /\(booking ([^)]+)\)/.exec(String(updateError.message ?? ''))?.[1] ?? '?';
+        setError(t("error.overlap", { bookingNumber: num }));
+        setSaving(false);
+        return;
+      }
       if (updateError) {
         console.error('Update booking error:', 'message:', updateError.message, 'code:', updateError.code, 'details:', updateError.details, 'hint:', updateError.hint);
         const detail = [

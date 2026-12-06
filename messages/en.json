@@ -1230,7 +1230,8 @@
       "pickupChecklistRequired": "The pickup checklist must be completed before marking this booking as on rent.",
       "returnChecklistRequired": "The return checklist must be completed before marking this booking as completed.",
       "customerLoadFailed": "Failed to load customer record",
-      "reminderMarkFailed": "Failed to mark reminder"
+      "reminderMarkFailed": "Failed to mark reminder",
+      "overlap": "The vehicle is already booked at this time (booking {bookingNumber}). Choose other dates or another vehicle."
     },
     "warning": {
       "vehicleConflict": "Warning: Vehicle is already booked during this period (Booking {bookingNumber}). Please choose a different vehicle or dates.",
@@ -3190,7 +3191,8 @@
     "rebook": {
       "label": "Returning guest",
       "value": "−{percent}% on the rental (earlier booking {number})"
-    }
+    },
+    "estimateDiffers": "The estimate sent with this request is different from today's price. Check the price before confirming."
   },
   "staffNotifications": {
     "back": "Back",

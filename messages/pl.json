@@ -1230,7 +1230,8 @@
       "pickupChecklistRequired": "Lista kontrolna odbioru musi zostać ukończona przed oznaczeniem rezerwacji jako W wynajmie.",
       "returnChecklistRequired": "Lista kontrolna zwrotu musi zostać ukończona przed oznaczeniem rezerwacji jako Zakończona.",
       "customerLoadFailed": "Nie udało się wczytać danych klienta",
-      "reminderMarkFailed": "Nie udało się oznaczyć przypomnienia"
+      "reminderMarkFailed": "Nie udało się oznaczyć przypomnienia",
+      "overlap": "Pojazd jest już zarezerwowany w tym czasie (rezerwacja {bookingNumber}). Wybierz inne daty lub inny pojazd."
     },
     "warning": {
       "vehicleConflict": "Uwaga: pojazd jest już zarezerwowany w tym okresie (rezerwacja {bookingNumber}). Wybierz inny pojazd lub termin.",
@@ -3190,7 +3191,8 @@
     "rebook": {
       "label": "Powracający gość",
       "value": "−{percent}% od wynajmu (wcześniejsza rezerwacja {number})"
-    }
+    },
+    "estimateDiffers": "Szacunek przesłany z tą prośbą różni się od dzisiejszej ceny. Sprawdź cenę przed potwierdzeniem."
   },
   "staffNotifications": {
     "back": "Wstecz",

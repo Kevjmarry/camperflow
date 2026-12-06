@@ -1230,7 +1230,8 @@
       "pickupChecklistRequired": "Die Abhol-Checkliste muss abgeschlossen sein, bevor die Buchung als aktiv markiert werden kann.",
       "returnChecklistRequired": "Die Rückgabe-Checkliste muss abgeschlossen sein, bevor die Buchung als abgeschlossen markiert werden kann.",
       "customerLoadFailed": "Kundendatensatz konnte nicht geladen werden",
-      "reminderMarkFailed": "Erinnerung konnte nicht markiert werden"
+      "reminderMarkFailed": "Erinnerung konnte nicht markiert werden",
+      "overlap": "Das Fahrzeug ist zu dieser Zeit bereits gebucht (Buchung {bookingNumber}). Wählen Sie andere Daten oder ein anderes Fahrzeug."
     },
     "warning": {
       "vehicleConflict": "Warnung: Fahrzeug ist bereits für diesen Zeitraum gebucht (Buchung {bookingNumber}). Bitte wählen Sie ein anderes Fahrzeug oder andere Termine.",
@@ -3190,7 +3191,8 @@
     "rebook": {
       "label": "Wiederkehrender Gast",
       "value": "−{percent} % auf die Miete (frühere Buchung {number})"
-    }
+    },
+    "estimateDiffers": "Die mit dieser Anfrage gesendete Schätzung weicht vom heutigen Preis ab. Prüfen Sie den Preis vor dem Bestätigen."
   },
   "staffNotifications": {
     "back": "Zurück",

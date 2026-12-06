@@ -1230,7 +1230,8 @@
       "pickupChecklistRequired": "Kontrolní seznam vyzvednutí musí být dokončen před označením rezervace jako pronajato.",
       "returnChecklistRequired": "Kontrolní seznam vrácení musí být dokončen před označením rezervace jako dokončeno.",
       "customerLoadFailed": "Nepodařilo se načíst záznam zákazníka",
-      "reminderMarkFailed": "Nepodařilo se označit připomínku"
+      "reminderMarkFailed": "Nepodařilo se označit připomínku",
+      "overlap": "Vozidlo je v tuto dobu už rezervované (rezervace {bookingNumber}). Vyberte jiné termíny nebo jiné vozidlo."
     },
     "warning": {
       "vehicleConflict": "Upozornění: Vozidlo je již rezervováno v tomto období (Rezervace {bookingNumber}). Vyberte prosím jiné vozidlo nebo data.",
@@ -3190,7 +3191,8 @@
     "rebook": {
       "label": "Vracející se host",
       "value": "−{percent} % z pronájmu (předchozí rezervace {number})"
-    }
+    },
+    "estimateDiffers": "Odhad poslaný s touto žádostí se liší od dnešní ceny. Před potvrzením zkontrolujte cenu."
   },
   "staffNotifications": {
     "back": "Zpět",

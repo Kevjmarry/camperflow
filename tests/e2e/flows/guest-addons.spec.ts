@@ -172,7 +172,8 @@ test('a declined request shows the reason to the guest; it closes at pickup', as
   await expect(page.getByTestId('addons-booked')).toContainText(`E2E-ADDON-A-${RUN}`);
 
   // After pickup: read-only.
-  await db.from('bookings').update({ pickup_at: new Date(Date.now() - 3_600_000).toISOString() }).eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
+  // No vehicle: a pickup moved to now would clash with other bookings of that vehicle (migration 134).
+  await db.from('bookings').update({ pickup_at: new Date(Date.now() - 3_600_000).toISOString(), vehicle_id: null }).eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
   expect((await ask(token, { [ids.B]: 1 })).error).toBe('locked');
   await page.reload();
   await expect(page.getByTestId('addons-locked')).toBeVisible({ timeout: 20_000 });

@@ -26,13 +26,6 @@ export async function createTestBooking(
   /** Booking status at insert (checklists are provisioned for confirmed and on_rent). */
   status: 'confirmed' | 'on_rent' = 'confirmed',
 ): Promise<TestBooking> {
-  const { data: vehicle, error: vehicleError } = await client
-    .from('vehicles')
-    .select('id, company_id')
-    .eq('company_id', DEMO_COMPANY_ID)
-    .limit(1)
-    .single();
-  if (vehicleError || !vehicle) throw new Error(`No demo vehicle found: ${vehicleError?.message ?? ''}`);
 
   const { data: settings } = await client
     .from('company_settings')
@@ -47,6 +40,26 @@ export async function createTestBooking(
   const pickup = dates?.pickupAt ?? new Date(Date.UTC(2031, 0, 1) + (stamp % 300) * 86_400_000);
   const ret = dates?.returnAt ?? new Date(pickup.getTime() + 7 * 86_400_000);
   const bookingNumber = `${E2E_BOOKING_PREFIX}${stamp}`;
+
+  // A demo vehicle that is free at these times: the database refuses double bookings
+  // (migration 134), and other tests' bookings or the demo's own may hold the first vehicle.
+  const { data: vehicles, error: vehicleError } = await client
+    .from('vehicles')
+    .select('id')
+    .eq('company_id', DEMO_COMPANY_ID)
+    .order('name');
+  if (vehicleError || !vehicles?.length) throw new Error(`No demo vehicle found: ${vehicleError?.message ?? ''}`);
+  const { data: busy, error: busyError } = await client
+    .from('bookings')
+    .select('vehicle_id')
+    .eq('company_id', DEMO_COMPANY_ID)
+    .not('status', 'in', '(draft,cancelled)')
+    .lt('pickup_at', ret.toISOString())
+    .gt('return_at', pickup.toISOString());
+  if (busyError) throw new Error(`Could not check vehicle availability: ${busyError.message}`);
+  const taken = new Set((busy ?? []).map((b) => b.vehicle_id as string | null));
+  const vehicle = vehicles.find((v) => !taken.has(v.id as string));
+  if (!vehicle) throw new Error('Every demo vehicle is booked at the test booking times; pass other dates');
 
   const { data: booking, error: bookingError } = await client
     .from('bookings')
