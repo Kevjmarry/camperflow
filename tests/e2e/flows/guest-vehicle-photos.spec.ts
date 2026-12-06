@@ -119,6 +119,8 @@ test('guests send return photos from the trip page; staff see them on the bookin
   await section.getByTestId('report-return_photos-submit').click();
   await expect(page.getByTestId('report-return_photos-msg')).toHaveAttribute('data-ok', 'true', { timeout: 30_000 });
 
+  // The page refreshes itself after sending; let that finish so it doesn't cancel the next navigation.
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
   await page.goto(`/${LOCALE}/staff/bookings/${out.bookingId}`);
   const report = page.locator('[data-testid="guest-report"][data-kind="return_photos"]');
   await expect(report).toBeVisible({ timeout: 60_000 });
