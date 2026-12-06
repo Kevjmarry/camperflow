@@ -13,7 +13,12 @@ const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', ga
 const row: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }
 
 type DocRef = { id: string; kind: string; variant: string | null; locale: string; version: number; title: string }
-type Review = { reviewed_on: string; reviewer: string | null; documents: DocRef[]; created_at: string }
+type Review = { reviewed_on: string; reviewer: string | null; documents: DocRef[]; created_at: string; settings?: Record<string, unknown> | null }
+// Settings recorded with a lawyer check (migration 133), compared with the current values.
+const COMPANY_KEYS = ['name', 'address', 'email', 'registration_id', 'vat_id'] as const
+const SETTING_KEYS = ['pickup_time', 'dropoff_time', 'contract_pickup_place', 'final_payment_due_days', 'driver_min_age',
+  'driver_max_age', 'driver_min_licence_years', 'id_photo_retention_days', 'contract_signing_mode', 'contract_signing_mode_company'] as const
+const norm = (v: unknown) => (v === null || v === undefined ? '' : String(v).trim())
 const docLabel = (d: DocRef) => `${d.title} v${d.version} (${d.locale.toUpperCase()})`
 const today = () => new Date().toLocaleDateString('sv-SE') // YYYY-MM-DD in local time
 
@@ -27,25 +32,35 @@ export default function LawyerReviewPack({ companyId, locale }: { companyId: str
   // "My lawyer has checked these documents" (migration 132): latest record and the current documents.
   const [review, setReview] = useState<Review | null>(null)
   const [current, setCurrent] = useState<DocRef[]>([])
+  const [nowSettings, setNowSettings] = useState<Record<string, unknown> | null>(null)
   const [tick, setTick] = useState(false)
   const [reviewer, setReviewer] = useState('')
   const [reviewedOn, setReviewedOn] = useState(today)
   const [recMsg, setRecMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   const loadRecord = useCallback(async () => {
-    const [docs, last] = await Promise.all([
+    const [docs, last, co, cs] = await Promise.all([
       supabase.from('legal_documents').select('id, kind, variant, locale, version, title').eq('company_id', companyId).is('retired_at', null),
-      supabase.from('legal_reviews').select('reviewed_on, reviewer, documents, created_at').eq('company_id', companyId)
+      // '*': works before and after migration 133 adds the settings column.
+      supabase.from('legal_reviews').select('*').eq('company_id', companyId)
         .order('created_at', { ascending: false }).limit(1).maybeSingle(),
+      supabase.from('companies').select(COMPANY_KEYS.join(', ')).eq('id', companyId).maybeSingle(),
+      supabase.from('company_settings').select(SETTING_KEYS.join(', ')).eq('id', companyId).maybeSingle(),
     ])
     setCurrent((docs.data ?? []) as DocRef[])
     setReview((last.data as Review | null) ?? null)
+    setNowSettings(co.data && cs.data ? { ...(co.data as object), ...(cs.data as object) } : null)
   }, [supabase, companyId])
   useEffect(() => { void loadRecord() }, [loadRecord])
 
   // Documents published or replaced after the recorded check.
   const checkedIds = new Set((review?.documents ?? []).map((d) => d.id))
   const changed = review ? current.filter((d) => !checkedIds.has(d.id)) : []
+  // Settings changed after the recorded check (only for checks recorded with settings).
+  const snap = review?.settings
+  const changedSettings = snap && nowSettings
+    ? [...COMPANY_KEYS, ...SETTING_KEYS].filter((k) => k in snap && norm(snap[k]) !== norm(nowSettings[k]))
+    : []
 
   const saveRecord = async () => {
     setRecMsg(null)
@@ -142,7 +157,8 @@ export default function LawyerReviewPack({ companyId, locale }: { companyId: str
       )}
 
       <div style={{ borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}
-        data-testid="lawyer-check" data-recorded={review ? 'true' : 'false'} data-changed={changed.length > 0 ? 'true' : 'false'}>
+        data-testid="lawyer-check" data-recorded={review ? 'true' : 'false'} data-changed={changed.length > 0 ? 'true' : 'false'}
+        data-settings-changed={changedSettings.length > 0 ? 'true' : 'false'}>
         <strong style={{ fontSize: '15px' }}>{t('record.title')}</strong>
         <span style={{ fontSize: '14px' }} data-testid="lawyer-check-current">
           {review
@@ -152,6 +168,11 @@ export default function LawyerReviewPack({ companyId, locale }: { companyId: str
         {changed.length > 0 && (
           <span style={{ fontSize: '14px', color: 'rgb(var(--danger))' }} data-testid="lawyer-check-changed">
             {t('record.changed', { list: changed.map(docLabel).join(', ') })}
+          </span>
+        )}
+        {changedSettings.length > 0 && (
+          <span style={{ fontSize: '14px', color: 'rgb(var(--danger))' }} data-testid="lawyer-check-settings-changed">
+            {t('record.settingsChanged', { list: changedSettings.map((k) => t(`record.setting.${k}`)).join(', ') })}
           </span>
         )}
         <label style={{ fontSize: '14px', display: 'flex', gap: 8, alignItems: 'center' }}>
