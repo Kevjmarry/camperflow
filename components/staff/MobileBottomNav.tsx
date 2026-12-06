@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { usePendingRequestCount } from './usePendingRequestCount'
+import { useCanManage } from './useCanManage'
 
 // Paths that are "owned" by the More sheet
 const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests']
@@ -86,6 +87,8 @@ export default function MobileBottomNav() {
   const { company } = useTheme()
   const pendingRequests = usePendingRequestCount()
   const [moreOpen, setMoreOpen] = useState(false)
+  const canManage = useCanManage()
+  const manager = canManage === true
 
   // Hide on auth/non-authenticated pages
   if (AUTH_PATH_FRAGMENTS.some(f => pathname.includes(f))) return null
@@ -107,16 +110,19 @@ export default function MobileBottomNav() {
   const moreLinks = [
     ...(coreAccess ? [
       { key: 'requests',  href: `/${locale}/staff/requests`        },
-      { key: 'team',      href: `/${locale}/staff/team`            },
+      ...(manager ? [{ key: 'team', href: `/${locale}/staff/team` }] : []),
       { key: 'customers', href: `/${locale}/staff/customers`        },
-      { key: 'pricing',   href: `/${locale}/staff/pricing`          },
-      { key: 'terms',     href: `/${locale}/staff/settings/terms`    },
-      { key: 'billing',   href: `/${locale}/staff/settings/billing` },
+      // Set-up and company pages are for managers only.
+      ...(manager ? [
+        { key: 'pricing',   href: `/${locale}/staff/pricing`          },
+        { key: 'terms',     href: `/${locale}/staff/settings/terms`    },
+        { key: 'billing',   href: `/${locale}/staff/settings/billing` },
+      ] : []),
     ] : []),
-    ...(reviewFunnelAccess ? [
+    ...(reviewFunnelAccess && manager ? [
       { key: 'addons', href: `/${locale}/staff/addons` },
     ] : []),
-    ...(coreAccess ? [
+    ...(coreAccess && manager ? [
       { key: 'company',   href: `/${locale}/staff/company`          },
     ] : []),
     { key: 'notifications', href: `/${locale}/staff/settings/notifications` },
@@ -223,6 +229,7 @@ export default function MobileBottomNav() {
                 key={key}
                 href={href}
                 onClick={() => setMoreOpen(false)}
+                data-testid={`more-link-${key}`}
                 data-active={isActive ? 'true' : undefined}
                 className="more-sheet-link"
                 style={{
@@ -273,6 +280,7 @@ export default function MobileBottomNav() {
       {/* Bottom nav bar */}
       <nav
         className="mobile-bottom-nav"
+        data-manager={canManage === null ? 'loading' : String(canManage)}
         style={{
           position: 'fixed',
           bottom: 0,
@@ -321,6 +329,7 @@ export default function MobileBottomNav() {
         <button
           type="button"
           onClick={() => setMoreOpen(v => !v)}
+          data-testid="nav-more"
           className="mobile-more-btn"
           style={{
             flex: 1,

@@ -7,6 +7,7 @@ import { useRef, useEffect, useState } from 'react'
 import LocaleSwitcher from '@/components/LocaleSwitcher'
 import { useTheme } from '@/contexts/ThemeContext'
 import { usePendingRequestCount } from './usePendingRequestCount'
+import { useCanManage } from './useCanManage'
 import { createClient } from '@/lib/supabase/client'
 
 type NavLink = { key: string; href: string }
@@ -22,6 +23,8 @@ export default function StaffNav() {
   const menusRef = useRef<HTMLDivElement>(null)
   const { company } = useTheme()
   const pendingRequests = usePendingRequestCount()
+  const canManage = useCanManage()
+  const manager = canManage === true
   const scrollRef = useRef<HTMLDivElement>(null)
   const [showLeft, setShowLeft] = useState(false)
   const [showRight, setShowRight] = useState(false)
@@ -37,20 +40,23 @@ export default function StaffNav() {
     { key: 'vehicles',    href: `/${locale}/staff/vehicles` },
     { key: 'customers',   href: `/${locale}/staff/customers` },
   ] : []
+  // Set-up and company pages are for managers; other staff keep Checklists and Notifications.
   const setupLinks: NavLink[] = coreAccess ? [
     { key: 'checklists',   href: `/${locale}/staff/checklists` },
-    { key: 'guestContent', href: `/${locale}/staff/guest-content` },
-    { key: 'pricing',      href: `/${locale}/staff/pricing` },
-    { key: 'terms',        href: `/${locale}/staff/settings/terms` },
+    ...(manager ? [
+      { key: 'guestContent', href: `/${locale}/staff/guest-content` },
+      { key: 'pricing',      href: `/${locale}/staff/pricing` },
+      { key: 'terms',        href: `/${locale}/staff/settings/terms` },
+    ] : []),
   ] : []
   const accountLinks: NavLink[] = [
-    ...(coreAccess ? [
+    ...(coreAccess && manager ? [
       { key: 'company', href: `/${locale}/staff/company` },
       { key: 'team',    href: `/${locale}/staff/team` },
     ] : []),
     { key: 'notifications', href: `/${locale}/staff/settings/notifications` },
-    ...(reviewFunnelAccess ? [{ key: 'addons', href: `/${locale}/staff/addons` }] : []),
-    ...(coreAccess ? [{ key: 'billing', href: `/${locale}/staff/settings/billing` }] : []),
+    ...(reviewFunnelAccess && manager ? [{ key: 'addons', href: `/${locale}/staff/addons` }] : []),
+    ...(coreAccess && manager ? [{ key: 'billing', href: `/${locale}/staff/settings/billing` }] : []),
   ]
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/')
@@ -112,6 +118,7 @@ export default function StaffNav() {
   return (
     <nav
       className="staff-top-nav"
+      data-manager={canManage === null ? 'loading' : String(canManage)}
       style={{
         width: '100%',
         background: 'rgb(var(--surface))',
