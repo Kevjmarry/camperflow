@@ -1545,6 +1545,8 @@
       "help": "Pomoc a návody",
       "emergency": "Nouzové situace a asistence",
       "feedback": "Zpětná vazba k výletu",
+      "arrival": "Údaje o příjezdu",
+      "insurance": "Pojištění",
       "addons": "Přidat doplňky"
     }
   },
@@ -1607,6 +1609,8 @@
       "helpIntro": "Úvod k nápovědě",
       "quickFixes": "Rychlá řešení",
       "howToVideos": "Instruktážní videa",
+      "arrivalForm": "Ptát se hostů na údaje o příjezdu",
+      "insuranceSummary": "Shrnutí pojištění",
       "guestAddons": "Hosté mohou před převzetím požádat o doplňky"
     },
     "helpers": {
@@ -1621,6 +1625,8 @@
       "helpIntroHint": "Zobrazeno jako úvodní text v kontaktním panelu.",
       "quickFixesHint": "Řádky končící : = název akordeonu. Následující řádky = číslované kroky.",
       "howToVideosHint": "Řádky končící : = název skupiny. YouTube/video odkazy níže = vložení přehrávače.",
+      "arrivalForm": "Hosté zadají čas příjezdu, způsob dopravy a zda potřebují parkování. Uvidíte to u rezervace.",
+      "insuranceSummary": "Co pojištění kryje, spoluúčast a co dělat po nehodě. Zobrazuje se na nouzové stránce hosta. Nechte prázdné pro skrytí.",
       "guestAddons": "Hosté si vyberou doplňky a balíčky na stránce cesty; manažer schválí, než se něco změní. Vyžaduje doplněk Online rezervace."
     },
     "placeholders": {
@@ -2899,6 +2905,18 @@
       }
     },
     "addonOff": "Doplněk Online rezervace není pro vaši firmu aktivní, takže hosté tyto ceny zatím nevidí. Můžete si je nastavit už teď; pro aktivaci kontaktujte CamperFlow.",
+    "mileage": {
+      "title": "Kilometry",
+      "helper": "Zobrazuje se hostům na stránce jejich cesty. Nechte prázdné pro skrytí.",
+      "kmPerDay": "Km v ceně za den",
+      "extraPrice": "Cena za km navíc ({currency})",
+      "unlimited": "Neomezeně",
+      "notShown": "Nezobrazuje se",
+      "save": "Uložit",
+      "saved": "Uloženo",
+      "saveFailed": "Uložení se nezdařilo.",
+      "invalid": "Km za den: celé číslo od 1 do 5000; cena od 0 do 1000."
+    },
     "catalog": {
       "title": "Katalog doplňků",
       "helper": "Vše, co k rezervaci půjčujete nebo nabízíte: vybavení, služby a vylepšení. Ceny nastavíte níže v části Doplňky.",
@@ -3413,6 +3431,63 @@
       "bring": "Přineste si",
       "empty": "Seznam na balení zatím není."
     },
+    "arrival": {
+      "back": "Zpět",
+      "title": "Údaje o příjezdu",
+      "intro": "Dejte nám vědět, kdy a jak přijedete, abychom měli vše připravené.",
+      "time": "Předpokládaný čas příjezdu",
+      "transport": "Jak přijedete?",
+      "transportChoose": "Vyberte…",
+      "transports": {
+        "car": "Autem",
+        "taxi": "Taxíkem",
+        "train": "Vlakem",
+        "plane": "Letadlem",
+        "other": "Jinak"
+      },
+      "flightNumber": "Číslo letu",
+      "trainNumber": "Číslo vlaku",
+      "parking": "Potřebuji parkovací místo pro své auto",
+      "note": "Chcete nám ještě něco sdělit?",
+      "notePlaceholder": "Např. cestujeme se psem, přijedeme s malými dětmi…",
+      "save": "Uložit",
+      "saved": "Uloženo – děkujeme!",
+      "locked": "Údaje o příjezdu už nelze změnit. Pokud se něco změnilo, zavolejte nám.",
+      "errors": {
+        "locked": "Údaje o příjezdu už nelze změnit.",
+        "invalid_input": "Zkontrolujte údaje a zkuste to znovu.",
+        "disabled": "Tento formulář není dostupný.",
+        "generic": "Uložení se nezdařilo. Zkuste to znovu."
+      }
+    },
+    "groupLink": {
+      "title": "Sdílet se spolujezdci",
+      "text": "Samostatný odkaz pro vaše spolucestující. Uvidí podrobnosti cesty, ale ne vaše kontaktní údaje ani check-in, a nemohou nic měnit.",
+      "create": "Vytvořit odkaz",
+      "copy": "Kopírovat odkaz",
+      "share": "Sdílet",
+      "reset": "Obnovit odkaz",
+      "resetConfirm": "Obnovit odkaz? Starý odkaz okamžitě přestane fungovat.",
+      "created": "Odkaz vytvořen.",
+      "resetDone": "Nový odkaz vytvořen – starý už nefunguje.",
+      "copied": "Odkaz zkopírován.",
+      "copyFailed": "Kopírování selhalo – označte odkaz a zkopírujte ho sami.",
+      "error": "Něco se pokazilo. Zkuste to znovu.",
+      "badge": "Přístup spolujezdce"
+    },
+    "mileage": {
+      "title": "Kilometry",
+      "included": "V ceně",
+      "includedTotal": "{total} ({perDay} za den)",
+      "perDay": "{perDay} za den",
+      "unlimited": "Neomezeně",
+      "extra": "Každý km navíc",
+      "perKm": "{price} za km",
+      "handover": "Stav tachometru při převzetí"
+    },
+    "insurance": {
+      "title": "Pojištění"
+    },
     "addons": {
       "back": "Zpět",
       "title": "Přidat doplňky",
@@ -3611,6 +3686,74 @@
       "save": "Uložení selhalo. Zkuste to znovu."
     }
   },
+  "widgetEmbed": {
+    "modeLabel": "Jak se zobrazí na vašem webu",
+    "modes": {
+      "inline": "Přímo na stránce",
+      "popup": "Tlačítko s oknem",
+      "tab": "Boční záložka",
+      "floating": "Plovoucí tlačítko"
+    },
+    "modeHelp": {
+      "inline": "Kalendář se zobrazí tam, kam vložíte kód, a přizpůsobí si výšku.",
+      "popup": "Tlačítko v místě kódu; otevře kalendář v okně.",
+      "tab": "Záložka na okraji každé stránky s kódem; otevře kalendář v okně.",
+      "floating": "Kulaté tlačítko v rohu každé stránky s kódem; otevře kalendář v okně."
+    },
+    "language": "Jazyk",
+    "buttonText": "Text tlačítka",
+    "buttonTextPlaceholder": "Rezervovat",
+    "position": "Pozice",
+    "positions": {
+      "right": "Vpravo",
+      "left": "Vlevo"
+    },
+    "customColor": "Vlastní barva pro toto vložení",
+    "hideHeader": "Skrýt nadpis widgetu",
+    "vehicles": "Vozidla",
+    "vehiclesHelp": "Zaškrtněte vozidla, která se mají na této stránce zobrazit (např. jedna dodávka na stránku). Žádné = všechna vozidla widgetu.",
+    "codeLabel": "Kód pro váš web",
+    "codeHelp": "Vložte ho tam, kde má být widget nebo tlačítko. Na stránce a tlačítko: do obsahu stránky. Boční záložka a plovoucí tlačítko: jednou, kdekoli na stránce (např. do patičky).",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "open": "Otevřít",
+    "emailDeveloper": "Poslat tento kód mému webovému vývojáři",
+    "emailSubject": "Kód rezervačního widgetu pro náš web",
+    "emailBody": "Dobrý den,\n\nprosím, přidejte na web náš rezervační widget vložením tohoto kódu tam, kde se má zobrazit:\n\n{code}\n\nDěkuji!",
+    "linkLabel": "Přímý odkaz",
+    "linkHelp": "Otevře stejný kalendář jako stránku: pro e-maily, sociální sítě nebo odkaz na webu.",
+    "guidesTitle": "Jak ho přidat ve WordPressu, Wixu, Squarespace nebo v HTML",
+    "guides": {
+      "wordpress": {
+        "title": "WordPress",
+        "steps": "1. Upravte stránku a přidejte blok „Vlastní HTML“ tam, kde má být widget.\n2. Vložte do něj kód.\n3. Aktualizujte stránku a otevřete ji pro kontrolu."
+      },
+      "wix": {
+        "title": "Wix",
+        "steps": "1. V editoru klikněte Přidat (+) → Vložit kód → Vložit HTML.\n2. Zvolte „Kód“, vložte kód a klikněte Aktualizovat.\n3. Roztáhněte rámeček (pro zobrazení na stránce na výšku) a publikujte."
+      },
+      "squarespace": {
+        "title": "Squarespace",
+        "steps": "1. Upravte stránku a přidejte blok „Code“.\n2. Vložte kód („Display source“ nechte vypnuté).\n3. Uložte a zkontrolujte živou stránku (v náhledu editoru se kód nespouští)."
+      },
+      "html": {
+        "title": "Čisté HTML / jiné nástroje",
+        "steps": "Vložte kód do HTML stránky tam, kde má být widget (boční záložka a plovoucí tlačítko: kdekoli, např. na konec stránky)."
+      }
+    },
+    "iframeTitle": "Bez skriptu (jen iframe)",
+    "iframeHelp": "Pro weby, které nepovolují skripty. Výška pak zůstane pevná."
+  },
+  "bookingArrival": {
+    "title": "Údaje o příjezdu (od hosta)",
+    "time": "Čas příjezdu",
+    "transport": "Příjezd",
+    "parking": "Potřebuje parkování",
+    "note": "Poznámka",
+    "yes": "Ano",
+    "no": "Ne",
+    "updated": "Aktualizováno {when}"
+  },
   "bookingExtras": {
     "title": "Doplňky a balíček",
     "loading": "Načítá se…",
@@ -3711,64 +3854,6 @@
       "error": "Rozhodnutí se nepodařilo uložit.",
       "declinedHint": "Pokud byl zamítnutý doplněk placený, odstraňte ho v části „Upravit doplňky“."
     }
-  },
-  "widgetEmbed": {
-    "modeLabel": "Jak se zobrazí na vašem webu",
-    "modes": {
-      "inline": "Přímo na stránce",
-      "popup": "Tlačítko s oknem",
-      "tab": "Boční záložka",
-      "floating": "Plovoucí tlačítko"
-    },
-    "modeHelp": {
-      "inline": "Kalendář se zobrazí tam, kam vložíte kód, a přizpůsobí si výšku.",
-      "popup": "Tlačítko v místě kódu; otevře kalendář v okně.",
-      "tab": "Záložka na okraji každé stránky s kódem; otevře kalendář v okně.",
-      "floating": "Kulaté tlačítko v rohu každé stránky s kódem; otevře kalendář v okně."
-    },
-    "language": "Jazyk",
-    "buttonText": "Text tlačítka",
-    "buttonTextPlaceholder": "Rezervovat",
-    "position": "Pozice",
-    "positions": {
-      "right": "Vpravo",
-      "left": "Vlevo"
-    },
-    "customColor": "Vlastní barva pro toto vložení",
-    "hideHeader": "Skrýt nadpis widgetu",
-    "vehicles": "Vozidla",
-    "vehiclesHelp": "Zaškrtněte vozidla, která se mají na této stránce zobrazit (např. jedna dodávka na stránku). Žádné = všechna vozidla widgetu.",
-    "codeLabel": "Kód pro váš web",
-    "codeHelp": "Vložte ho tam, kde má být widget nebo tlačítko. Na stránce a tlačítko: do obsahu stránky. Boční záložka a plovoucí tlačítko: jednou, kdekoli na stránce (např. do patičky).",
-    "copy": "Kopírovat",
-    "copied": "Zkopírováno",
-    "open": "Otevřít",
-    "emailDeveloper": "Poslat tento kód mému webovému vývojáři",
-    "emailSubject": "Kód rezervačního widgetu pro náš web",
-    "emailBody": "Dobrý den,\n\nprosím, přidejte na web náš rezervační widget vložením tohoto kódu tam, kde se má zobrazit:\n\n{code}\n\nDěkuji!",
-    "linkLabel": "Přímý odkaz",
-    "linkHelp": "Otevře stejný kalendář jako stránku: pro e-maily, sociální sítě nebo odkaz na webu.",
-    "guidesTitle": "Jak ho přidat ve WordPressu, Wixu, Squarespace nebo v HTML",
-    "guides": {
-      "wordpress": {
-        "title": "WordPress",
-        "steps": "1. Upravte stránku a přidejte blok „Vlastní HTML“ tam, kde má být widget.\n2. Vložte do něj kód.\n3. Aktualizujte stránku a otevřete ji pro kontrolu."
-      },
-      "wix": {
-        "title": "Wix",
-        "steps": "1. V editoru klikněte Přidat (+) → Vložit kód → Vložit HTML.\n2. Zvolte „Kód“, vložte kód a klikněte Aktualizovat.\n3. Roztáhněte rámeček (pro zobrazení na stránce na výšku) a publikujte."
-      },
-      "squarespace": {
-        "title": "Squarespace",
-        "steps": "1. Upravte stránku a přidejte blok „Code“.\n2. Vložte kód („Display source“ nechte vypnuté).\n3. Uložte a zkontrolujte živou stránku (v náhledu editoru se kód nespouští)."
-      },
-      "html": {
-        "title": "Čisté HTML / jiné nástroje",
-        "steps": "Vložte kód do HTML stránky tam, kde má být widget (boční záložka a plovoucí tlačítko: kdekoli, např. na konec stránky)."
-      }
-    },
-    "iframeTitle": "Bez skriptu (jen iframe)",
-    "iframeHelp": "Pro weby, které nepovolují skripty. Výška pak zůstane pevná."
   },
   "addonRequests": {
     "title": "Žádosti hostů o doplňky",

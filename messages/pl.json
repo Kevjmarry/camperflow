@@ -1545,6 +1545,8 @@
       "help": "Pomoc i poradniki",
       "emergency": "Awarie i pomoc",
       "feedback": "Opinia o podróży",
+      "arrival": "Szczegóły przyjazdu",
+      "insurance": "Ubezpieczenie",
       "addons": "Dodaj dodatki"
     }
   },
@@ -1607,6 +1609,8 @@
       "helpIntro": "Wprowadzenie do pomocy",
       "quickFixes": "Szybkie rozwiązania",
       "howToVideos": "Filmy instruktażowe",
+      "arrivalForm": "Pytaj gości o szczegóły przyjazdu",
+      "insuranceSummary": "Podsumowanie ubezpieczenia",
       "guestAddons": "Goście mogą prosić o dodatki przed odbiorem"
     },
     "helpers": {
@@ -1621,6 +1625,8 @@
       "helpIntroHint": "Wyświetlane jako tekst wprowadzający w karcie kontaktowej.",
       "quickFixesHint": "Linie kończące się : = tytuł akordeonu. Następne linie = kroki numerowane.",
       "howToVideosHint": "Linie kończące się : = tytuł grupy. Linki YouTube/wideo poniżej = wbudowane odtwarzacze.",
+      "arrivalForm": "Goście podają godzinę przyjazdu, sposób dojazdu i czy potrzebują parkingu. Zobaczysz to przy rezerwacji.",
+      "insuranceSummary": "Co obejmuje ubezpieczenie, udział własny i co zrobić po wypadku. Wyświetlane na stronie alarmowej gościa. Zostaw puste, aby ukryć.",
       "guestAddons": "Goście wybierają dodatki i pakiety na stronie podróży; menedżer zatwierdza, zanim cokolwiek się zmieni. Wymaga dodatku Rezerwacje online."
     },
     "placeholders": {
@@ -2899,6 +2905,18 @@
       }
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow.",
+    "mileage": {
+      "title": "Kilometry",
+      "helper": "Wyświetlane gościom na stronie podróży. Zostaw puste, aby ukryć.",
+      "kmPerDay": "Km w cenie na dzień",
+      "extraPrice": "Cena za dodatkowy km ({currency})",
+      "unlimited": "Bez limitu",
+      "notShown": "Nie wyświetlane",
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "saveFailed": "Nie udało się zapisać.",
+      "invalid": "Km na dzień: liczba całkowita od 1 do 5000; cena od 0 do 1000."
+    },
     "catalog": {
       "title": "Katalog dodatków",
       "helper": "Wszystko, co wypożyczasz lub oferujesz do rezerwacji: wyposażenie, usługi i ulepszenia. Ceny ustawisz poniżej w sekcji Dodatki.",
@@ -3413,6 +3431,63 @@
       "bring": "Zabierz ze sobą",
       "empty": "Brak listy do spakowania."
     },
+    "arrival": {
+      "back": "Wstecz",
+      "title": "Szczegóły przyjazdu",
+      "intro": "Daj nam znać, kiedy i jak przyjedziesz, abyśmy mogli wszystko przygotować.",
+      "time": "Przewidywana godzina przyjazdu",
+      "transport": "Jak przyjedziesz?",
+      "transportChoose": "Wybierz…",
+      "transports": {
+        "car": "Samochodem",
+        "taxi": "Taksówką",
+        "train": "Pociągiem",
+        "plane": "Samolotem",
+        "other": "Inaczej"
+      },
+      "flightNumber": "Numer lotu",
+      "trainNumber": "Numer pociągu",
+      "parking": "Potrzebuję miejsca parkingowego dla mojego samochodu",
+      "note": "Czy jest coś jeszcze, co powinniśmy wiedzieć?",
+      "notePlaceholder": "Np. podróżujemy z psem, przyjeżdżamy z małymi dziećmi…",
+      "save": "Zapisz",
+      "saved": "Zapisano – dziękujemy!",
+      "locked": "Szczegółów przyjazdu nie można już zmienić. Jeśli coś się zmieniło, zadzwoń do nas.",
+      "errors": {
+        "locked": "Szczegółów przyjazdu nie można już zmienić.",
+        "invalid_input": "Sprawdź dane i spróbuj ponownie.",
+        "disabled": "Ten formularz jest niedostępny.",
+        "generic": "Nie udało się zapisać. Spróbuj ponownie."
+      }
+    },
+    "groupLink": {
+      "title": "Udostępnij współkierowcom",
+      "text": "Osobny link dla współpodróżnych. Zobaczą szczegóły podróży, ale nie Twoje dane kontaktowe ani odprawę, i nie mogą niczego zmieniać.",
+      "create": "Utwórz link",
+      "copy": "Kopiuj link",
+      "share": "Udostępnij",
+      "reset": "Zresetuj link",
+      "resetConfirm": "Zresetować link? Stary link natychmiast przestanie działać.",
+      "created": "Link utworzony.",
+      "resetDone": "Utworzono nowy link – stary już nie działa.",
+      "copied": "Link skopiowany.",
+      "copyFailed": "Nie udało się skopiować – zaznacz link i skopiuj go samodzielnie.",
+      "error": "Coś poszło nie tak. Spróbuj ponownie.",
+      "badge": "Dostęp współkierowcy"
+    },
+    "mileage": {
+      "title": "Kilometry",
+      "included": "W cenie",
+      "includedTotal": "{total} ({perDay} dziennie)",
+      "perDay": "{perDay} dziennie",
+      "unlimited": "Bez limitu",
+      "extra": "Każdy dodatkowy km",
+      "perKm": "{price} za km",
+      "handover": "Stan licznika przy odbiorze"
+    },
+    "insurance": {
+      "title": "Ubezpieczenie"
+    },
     "addons": {
       "back": "Wstecz",
       "title": "Dodaj dodatki",
@@ -3611,6 +3686,74 @@
       "save": "Zapis nie powiódł się. Spróbuj ponownie."
     }
   },
+  "widgetEmbed": {
+    "modeLabel": "Jak wygląda na Twojej stronie",
+    "modes": {
+      "inline": "Na stronie",
+      "popup": "Przycisk z okienkiem",
+      "tab": "Boczna zakładka",
+      "floating": "Pływający przycisk"
+    },
+    "modeHelp": {
+      "inline": "Kalendarz pojawi się tam, gdzie wkleisz kod, i dopasuje wysokość.",
+      "popup": "Przycisk w miejscu kodu; otwiera kalendarz w okienku.",
+      "tab": "Zakładka na krawędzi każdej strony z kodem; otwiera kalendarz w okienku.",
+      "floating": "Okrągły przycisk w rogu każdej strony z kodem; otwiera kalendarz w okienku."
+    },
+    "language": "Język",
+    "buttonText": "Tekst przycisku",
+    "buttonTextPlaceholder": "Zarezerwuj",
+    "position": "Pozycja",
+    "positions": {
+      "right": "Po prawej",
+      "left": "Po lewej"
+    },
+    "customColor": "Własny kolor dla tego osadzenia",
+    "hideHeader": "Ukryj tytuł widżetu",
+    "vehicles": "Pojazdy",
+    "vehiclesHelp": "Zaznacz pojazdy, które mają być pokazane na tej stronie (np. jeden van na stronę). Żaden = wszystkie pojazdy widżetu.",
+    "codeLabel": "Kod na Twoją stronę",
+    "codeHelp": "Wklej go tam, gdzie ma być widżet lub przycisk. Na stronie i przycisk: w treści strony. Boczna zakładka i pływający przycisk: raz, gdziekolwiek na stronie (np. w stopce).",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "open": "Otwórz",
+    "emailDeveloper": "Wyślij ten kod mojemu webdeveloperowi",
+    "emailSubject": "Kod widżetu rezerwacji na naszą stronę",
+    "emailBody": "Dzień dobry,\n\nproszę dodać nasz widżet rezerwacji na stronę, wklejając ten kod w miejscu, gdzie ma się pojawić:\n\n{code}\n\nDziękuję!",
+    "linkLabel": "Bezpośredni link",
+    "linkHelp": "Otwiera ten sam kalendarz jako stronę: do e-maili, mediów społecznościowych lub linku na stronie.",
+    "guidesTitle": "Jak dodać go w WordPressie, Wixie, Squarespace lub w HTML",
+    "guides": {
+      "wordpress": {
+        "title": "WordPress",
+        "steps": "1. Edytuj stronę i dodaj blok „Własny HTML” w miejscu widżetu.\n2. Wklej kod do bloku.\n3. Zaktualizuj stronę i otwórz ją, aby sprawdzić."
+      },
+      "wix": {
+        "title": "Wix",
+        "steps": "1. W edytorze kliknij Dodaj (+) → Osadź kod → Osadź HTML.\n2. Wybierz „Kod”, wklej kod i kliknij Aktualizuj.\n3. Rozciągnij ramkę (dla widoku na stronie wysoko), potem opublikuj."
+      },
+      "squarespace": {
+        "title": "Squarespace",
+        "steps": "1. Edytuj stronę i dodaj blok „Code”.\n2. Wklej kod (opcja „Display source” wyłączona).\n3. Zapisz i sprawdź opublikowaną stronę (w podglądzie edytora kod się nie uruchamia)."
+      },
+      "html": {
+        "title": "Czysty HTML / inne kreatory",
+        "steps": "Wklej kod do HTML strony w miejscu widżetu (boczna zakładka i pływający przycisk: gdziekolwiek, np. na końcu strony)."
+      }
+    },
+    "iframeTitle": "Bez skryptu (tylko iframe)",
+    "iframeHelp": "Dla stron, które nie pozwalają na skrypty. Wysokość pozostaje wtedy stała."
+  },
+  "bookingArrival": {
+    "title": "Szczegóły przyjazdu (od gościa)",
+    "time": "Godzina przyjazdu",
+    "transport": "Przyjazd",
+    "parking": "Potrzebuje parkingu",
+    "note": "Uwagi",
+    "yes": "Tak",
+    "no": "Nie",
+    "updated": "Zaktualizowano {when}"
+  },
   "bookingExtras": {
     "title": "Dodatki i pakiet",
     "loading": "Wczytywanie…",
@@ -3711,64 +3854,6 @@
       "error": "Nie udało się zapisać decyzji.",
       "declinedHint": "Jeśli odrzucony dodatek był płatny, usuń go w „Zmień dodatki”."
     }
-  },
-  "widgetEmbed": {
-    "modeLabel": "Jak wygląda na Twojej stronie",
-    "modes": {
-      "inline": "Na stronie",
-      "popup": "Przycisk z okienkiem",
-      "tab": "Boczna zakładka",
-      "floating": "Pływający przycisk"
-    },
-    "modeHelp": {
-      "inline": "Kalendarz pojawi się tam, gdzie wkleisz kod, i dopasuje wysokość.",
-      "popup": "Przycisk w miejscu kodu; otwiera kalendarz w okienku.",
-      "tab": "Zakładka na krawędzi każdej strony z kodem; otwiera kalendarz w okienku.",
-      "floating": "Okrągły przycisk w rogu każdej strony z kodem; otwiera kalendarz w okienku."
-    },
-    "language": "Język",
-    "buttonText": "Tekst przycisku",
-    "buttonTextPlaceholder": "Zarezerwuj",
-    "position": "Pozycja",
-    "positions": {
-      "right": "Po prawej",
-      "left": "Po lewej"
-    },
-    "customColor": "Własny kolor dla tego osadzenia",
-    "hideHeader": "Ukryj tytuł widżetu",
-    "vehicles": "Pojazdy",
-    "vehiclesHelp": "Zaznacz pojazdy, które mają być pokazane na tej stronie (np. jeden van na stronę). Żaden = wszystkie pojazdy widżetu.",
-    "codeLabel": "Kod na Twoją stronę",
-    "codeHelp": "Wklej go tam, gdzie ma być widżet lub przycisk. Na stronie i przycisk: w treści strony. Boczna zakładka i pływający przycisk: raz, gdziekolwiek na stronie (np. w stopce).",
-    "copy": "Kopiuj",
-    "copied": "Skopiowano",
-    "open": "Otwórz",
-    "emailDeveloper": "Wyślij ten kod mojemu webdeveloperowi",
-    "emailSubject": "Kod widżetu rezerwacji na naszą stronę",
-    "emailBody": "Dzień dobry,\n\nproszę dodać nasz widżet rezerwacji na stronę, wklejając ten kod w miejscu, gdzie ma się pojawić:\n\n{code}\n\nDziękuję!",
-    "linkLabel": "Bezpośredni link",
-    "linkHelp": "Otwiera ten sam kalendarz jako stronę: do e-maili, mediów społecznościowych lub linku na stronie.",
-    "guidesTitle": "Jak dodać go w WordPressie, Wixie, Squarespace lub w HTML",
-    "guides": {
-      "wordpress": {
-        "title": "WordPress",
-        "steps": "1. Edytuj stronę i dodaj blok „Własny HTML” w miejscu widżetu.\n2. Wklej kod do bloku.\n3. Zaktualizuj stronę i otwórz ją, aby sprawdzić."
-      },
-      "wix": {
-        "title": "Wix",
-        "steps": "1. W edytorze kliknij Dodaj (+) → Osadź kod → Osadź HTML.\n2. Wybierz „Kod”, wklej kod i kliknij Aktualizuj.\n3. Rozciągnij ramkę (dla widoku na stronie wysoko), potem opublikuj."
-      },
-      "squarespace": {
-        "title": "Squarespace",
-        "steps": "1. Edytuj stronę i dodaj blok „Code”.\n2. Wklej kod (opcja „Display source” wyłączona).\n3. Zapisz i sprawdź opublikowaną stronę (w podglądzie edytora kod się nie uruchamia)."
-      },
-      "html": {
-        "title": "Czysty HTML / inne kreatory",
-        "steps": "Wklej kod do HTML strony w miejscu widżetu (boczna zakładka i pływający przycisk: gdziekolwiek, np. na końcu strony)."
-      }
-    },
-    "iframeTitle": "Bez skryptu (tylko iframe)",
-    "iframeHelp": "Dla stron, które nie pozwalają na skrypty. Wysokość pozostaje wtedy stała."
   },
   "addonRequests": {
     "title": "Prośby gości o dodatki",

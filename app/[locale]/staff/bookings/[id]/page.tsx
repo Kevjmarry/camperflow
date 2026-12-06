@@ -19,6 +19,7 @@ import BookingRenterDetails from "@/components/staff/BookingRenterDetails";
 import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import AddonRequestsList from "@/components/staff/AddonRequestsList";
+import BookingArrivalCard from "@/components/staff/BookingArrivalCard";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -1340,6 +1341,7 @@ export default function BookingDetailPage() {
 
           {/* ── Renter & drivers / online check-in (migration 106) ───────── */}
           <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
+          <BookingArrivalCard bookingId={booking.id} companyId={booking.company_id} />
           {/* ── Booked package, extras and fees (migration 114) ─────────── */}
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />

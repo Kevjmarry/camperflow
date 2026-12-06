@@ -37,6 +37,7 @@ interface I18nFields {
   return_info: string;
   included_items: string;
   bring_items?: string; // guest portal PR 1: "bring yourself" packing list
+  insurance_summary?: string; // guest portal PR 2: shown on the emergency page
   rules_and_tips: string;
   help_intro: string;
   help_quick_fixes: string;
@@ -70,6 +71,7 @@ const EMPTY_I18N: I18nFields = {
   return_info: "",
   included_items: "",
   bring_items: "",
+  insurance_summary: "",
   rules_and_tips: "",
   help_intro: "",
   help_quick_fixes: "",
@@ -161,6 +163,7 @@ export default function GuestContentPage() {
   const [sharedData, setSharedData] = useState<SharedFields>(EMPTY_SHARED);
   const [park4night, setPark4night] = useState(false);
   const [guestAddons, setGuestAddons] = useState(false); // guest portal PR 3
+  const [arrivalForm, setArrivalForm] = useState(false); // guest portal PR 2
   // In-memory editing state, one slot per language
   const [i18nByLang, setI18nByLang] = useState<Record<Lang, I18nFields>>(makeEmptyI18nRecord());
   // Raw JSONB as last saved — used to merge only the active lang on each save
@@ -277,7 +280,7 @@ export default function GuestContentPage() {
       const [{ data: settings }, { data: companyRow }] = await Promise.all([
         supabase
           .from("company_settings")
-          .select("name, contact_phone, contact_whatsapp, pickup_info, important_before_pickup, return_info, rules_and_tips, before_arrival_info, before_return_info, included_items, faq_items, return_nearby_places, help_intro, help_quick_fixes, help_videos, guest_content_i18n, default_guest_language, guest_languages_order, guest_park4night_enabled, guest_addons_enabled")
+          .select("name, contact_phone, contact_whatsapp, pickup_info, important_before_pickup, return_info, rules_and_tips, before_arrival_info, before_return_info, included_items, faq_items, return_nearby_places, help_intro, help_quick_fixes, help_videos, guest_content_i18n, default_guest_language, guest_languages_order, guest_park4night_enabled, guest_addons_enabled, guest_arrival_form_enabled")
           .eq("id", companyId)
           .maybeSingle(),
         supabase
@@ -346,6 +349,7 @@ export default function GuestContentPage() {
           return_info:             stored?.return_info             ?? fb.return_info,
           included_items:          stored?.included_items          ?? fb.included_items,
           bring_items:             stored?.bring_items             ?? "",
+          insurance_summary:       stored?.insurance_summary       ?? "",
           rules_and_tips:          stored?.rules_and_tips          ?? fb.rules_and_tips,
           help_intro:              stored?.help_intro              ?? fb.help_intro,
           help_quick_fixes:        stored?.help_quick_fixes        ?? fb.help_quick_fixes,
@@ -357,6 +361,7 @@ export default function GuestContentPage() {
 
       setPark4night((settings as { guest_park4night_enabled?: boolean } | null)?.guest_park4night_enabled === true);
       setGuestAddons((settings as { guest_addons_enabled?: boolean } | null)?.guest_addons_enabled === true);
+      setArrivalForm((settings as { guest_arrival_form_enabled?: boolean } | null)?.guest_arrival_form_enabled === true);
       setSharedData({
         contact_phone:                       (settings as any)?.contact_phone                         ?? "",
         contact_whatsapp:                    (settings as any)?.contact_whatsapp                      ?? "",
@@ -433,6 +438,7 @@ export default function GuestContentPage() {
           return_info:             i18n.return_info.trim()             || null,
           included_items:          i18n.included_items.trim()          || null,
           bring_items:             (i18n.bring_items ?? "").trim()    || null,
+          insurance_summary:       (i18n.insurance_summary ?? "").trim() || null,
           rules_and_tips:          i18n.rules_and_tips.trim()          || null,
           help_intro:              i18n.help_intro.trim()              || null,
           help_quick_fixes:        i18n.help_quick_fixes.trim()        || null,
@@ -456,6 +462,7 @@ export default function GuestContentPage() {
             guest_languages_order:   enabledOrdered.length > 0 ? enabledOrdered : null,
             guest_park4night_enabled: park4night,
             guest_addons_enabled: guestAddons,
+            guest_arrival_form_enabled: arrivalForm,
           })
           .eq("id", companyId)
           .select("id"),
@@ -892,6 +899,25 @@ export default function GuestContentPage() {
                           <span className="helper-text">{t("helpers.guestAddons")}</span>
                         </span>
                       </label>
+                      <label style={{ display: "flex", gap: "var(--space-2)", alignItems: "flex-start" }}>
+                        <input type="checkbox" data-testid="guest-content-arrival-form" checked={arrivalForm} disabled={!isAdmin}
+                          onChange={(e) => setArrivalForm(e.target.checked)} style={{ marginTop: 4 }} />
+                        <span>
+                          <span className="label" style={{ display: "block" }}>{t("labels.arrivalForm")}</span>
+                          <span className="helper-text">{t("helpers.arrivalForm")}</span>
+                        </span>
+                      </label>
+                      <div>
+                        <label htmlFor="insurance_summary" className="label">{t("labels.insuranceSummary")}</label>
+                        <textarea
+                          id="insurance_summary" name="insurance_summary" className="input" data-testid="guest-content-insurance"
+                          value={currentI18n.insurance_summary ?? ""} onChange={handleI18nChange}
+                          disabled={!isAdmin}
+                          rows={Math.max(3, countLines(currentI18n.insurance_summary ?? ""))}
+                          style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }}
+                        />
+                        <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("helpers.insuranceSummary")}</p>
+                      </div>
                     </div>
                   </details>
                 </div>
