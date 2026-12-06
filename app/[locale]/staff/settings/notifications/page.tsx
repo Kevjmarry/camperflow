@@ -244,6 +244,8 @@ export default function NotificationSettingsPage() {
               </>)}
             </section>
 
+            {/* Company and guest notification settings: managers only (staff can't change them). */}
+            {loaded && isAdmin && (<>
             {/* Company */}
             <section style={card} data-testid="push-company" data-loaded={loaded ? 'true' : 'false'}>
               <h2 style={{ margin: 0, fontSize: '18px' }}>{t('company.title')}</h2>
@@ -299,6 +301,7 @@ export default function NotificationSettingsPage() {
                 </div>
               )}
             </section>
+            </>)}
           </div>
         </div>
       </div>

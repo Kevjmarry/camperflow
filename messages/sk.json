@@ -1877,8 +1877,8 @@
       "balanceInvoice": {
         "label": "Zapnúť pripomienky faktúry za zostatok",
         "helper": "<strong>Rozdelené platby</strong> používajú hlavné okno pripomienky; <strong>vlastné platby</strong> používajú okno vlastnej pripomienky nižšie. Rezervácie s <strong>100 % vopred</strong> alebo bez splatnej platby sú vždy vylúčené.",
-        "windowLabel": "Začiatok okna pripomienky (dní pred prevzatím)",
-        "windowHelper": "Platí len pre rozdelené platby.",
+        "windowLabel": "Doplatok splatný: dní pred prevzatím",
+        "windowHelper": "Pri rozdelených platbách: zvyšok je splatný toľko dní pred prevzatím a od toho dňa sa zobrazí pripomienka doplatku.",
         "cutoffLabel": "Hranica 100 % vopred (dní pred prevzatím)",
         "cutoffHelper": "Rezervácie s prevzatím v takom krátkom čase sú považované za <strong>100 % vopred</strong> — žiadna pripomienka zostatku sa nezobrazí.",
         "exampleHint": "Napr.: 35 & 30 → pripomienky pre rozdelené platby sa zobrazujú 31–35 dní pred prevzatím.",
@@ -2853,7 +2853,7 @@
     "cancel": "Zrušiť",
     "general": {
       "title": "Všeobecné",
-      "helper": "Ako účtujete prenájom.",
+      "helper": "Za noc alebo za deň, mena a či hostia vidia ceny v rezervačnom widgete.",
       "perNight": "Za noc",
       "perDay": "Za deň",
       "currency": "Mena",

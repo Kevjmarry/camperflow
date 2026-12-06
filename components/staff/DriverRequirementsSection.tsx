@@ -82,7 +82,7 @@ export default function DriverRequirementsSection({ companyId, isAdmin }: { comp
   ].filter(Boolean)
 
   return (
-    <div data-testid="driver-requirements" data-loaded={loaded ? 'true' : 'false'}>
+    <div id="driver-requirements" data-testid="driver-requirements" data-loaded={loaded ? 'true' : 'false'}>
       <h2 style={{ fontSize: '20px', marginBottom: 'var(--space-2)', color: 'rgb(var(--text))' }}>{t('title')}</h2>
       <p className="helper-text" style={{ marginBottom: 'var(--space-4)' }}>{t('helper')}</p>
       <p className="label" style={{ margin: '0 0 var(--space-2)' }}>{t('company')}</p>
