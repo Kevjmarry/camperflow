@@ -192,7 +192,7 @@ test('a document expiring today queues "expired"; a muted type queues nothing', 
 test('a flagged vehicle issue is not pushed to the person who flagged it', async () => {
   const { data: vehicle } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name').limit(1).single();
   const { data: issue, error } = await db.from('vehicle_issues')
-    .insert({ company_id: DEMO_COMPANY_ID, vehicle_id: vehicle!.id, resolved: false, blocking: false })
+    .insert({ company_id: DEMO_COMPANY_ID, vehicle_id: vehicle!.id, title: 'E2E push test issue', resolved: false, blocking: false })
     .select('id').single();
   expect(error).toBeNull(); // the push trigger never blocks saving the issue
   issueIds.push(issue!.id);
