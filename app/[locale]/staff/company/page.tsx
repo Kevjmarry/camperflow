@@ -12,6 +12,7 @@ import DriverRequirementsSection from "@/components/staff/DriverRequirementsSect
 import BookingSlotsSection from "@/components/staff/BookingSlotsSection";
 import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection";
 import DocumentImport from "@/components/staff/DocumentImport";
+import DocumentCheck from "@/components/staff/DocumentCheck";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -395,6 +396,8 @@ export default function CompanySettingsPage() {
           {company?.id && isAdmin && (
             <DocumentImport companyId={company.id} onSaved={() => setTimeout(() => window.location.reload(), 1500)} />
           )}
+          {/* Do the published T&Cs / contract agree with these settings? (managers) */}
+          {company?.id && isAdmin && <DocumentCheck companyId={company.id} />}
 
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
 

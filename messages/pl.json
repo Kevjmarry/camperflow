@@ -4353,6 +4353,35 @@
     "saved": "Zapisano",
     "saveFailed": "Nie udało się zapisać. Spróbuj ponownie."
   },
+  "documentCheck": {
+    "title": "Sprawdź dokumenty względem ustawień",
+    "help": "Porównuje treść opublikowanego regulaminu i umowy (wiek kierowcy, staż prawa jazdy, godziny odbioru i zwrotu, termin płatności, dane firmy) z ustawieniami CamperFlow, aby się nie wykluczały. Możesz też sprawdzić pliki przed publikacją.",
+    "check": "Sprawdź dokumenty",
+    "checking": "Sprawdzanie… (do minuty)",
+    "filesLabel": "Lub najpierw sprawdź te pliki:",
+    "checked": "Sprawdzono: {list}",
+    "allGood": "Twoje dokumenty i ustawienia są zgodne we wszystkim, co oba podają.",
+    "problemsTitle": "{count, plural, one {# rzecz do sprawdzenia} few {# rzeczy do sprawdzenia} other {# rzeczy do sprawdzenia}}",
+    "setting": "Ustawienie CamperFlow: {value}",
+    "source": {
+      "terms": "Regulamin podaje: {value}",
+      "contract": "Umowa podaje: {value}",
+      "upload": "Plik podaje: {value}"
+    },
+    "use": "Użyj {value}",
+    "docsDisagree": "Twoje dokumenty podają tu różne wartości. Popraw jeden z dokumentów.",
+    "orUpdate": "Lub zostaw ustawienie i zaktualizuj dokument.",
+    "matchesTitle": "{count, plural, one {# zgodne} other {# zgodnych}}",
+    "notMentioned": "Nie wspomniano w dokumentach: {list}",
+    "notSet": "nie ustawiono",
+    "saved": "Zaktualizowano: {field}.",
+    "errors": {
+      "noDocuments": "Nie znaleziono opublikowanego regulaminu ani umowy. Najpierw je opublikuj lub wybierz pliki do sprawdzenia.",
+      "invalid": "Wybierz do 3 plików, każdy do 5 MB.",
+      "failed": "Nie udało się teraz sprawdzić dokumentów. Spróbuj później.",
+      "save": "Nie udało się zapisać. Spróbuj ponownie."
+    }
+  },
   "bookingArrival": {
     "title": "Szczegóły przyjazdu (od gościa)",
     "time": "Godzina przyjazdu",

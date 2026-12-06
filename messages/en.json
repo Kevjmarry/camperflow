@@ -4353,6 +4353,35 @@
     "saved": "Saved",
     "saveFailed": "Could not save. Please try again."
   },
+  "documentCheck": {
+    "title": "Check my documents against my settings",
+    "help": "Compares what your published T&Cs and contract say (driver age, licence years, pickup and return times, payment due, company details) with your CamperFlow settings, so they don't contradict each other. You can also pick files to check before you publish them.",
+    "check": "Check my documents",
+    "checking": "Checking… (up to a minute)",
+    "filesLabel": "Or check these files first:",
+    "checked": "Checked: {list}",
+    "allGood": "Your documents and settings agree on everything they both mention.",
+    "problemsTitle": "{count, plural, one {# thing to look at} other {# things to look at}}",
+    "setting": "CamperFlow setting: {value}",
+    "source": {
+      "terms": "Your T&Cs say: {value}",
+      "contract": "Your contract says: {value}",
+      "upload": "The file says: {value}"
+    },
+    "use": "Use {value}",
+    "docsDisagree": "Your documents give different values for this. Fix one of the documents.",
+    "orUpdate": "Or keep the setting and update the document.",
+    "matchesTitle": "{count, plural, one {# matches} other {# match}}",
+    "notMentioned": "Not mentioned in your documents: {list}",
+    "notSet": "not set",
+    "saved": "{field} updated.",
+    "errors": {
+      "noDocuments": "No published T&Cs or contract found. Publish them first, or pick files to check.",
+      "invalid": "Choose up to 3 files, up to 5 MB each.",
+      "failed": "The documents couldn't be checked right now. Try again later.",
+      "save": "Couldn't save. Try again."
+    }
+  },
   "bookingArrival": {
     "title": "Arrival details (from the guest)",
     "time": "Arrival time",

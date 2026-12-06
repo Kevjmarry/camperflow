@@ -4353,6 +4353,35 @@
     "saved": "Gespeichert",
     "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
   },
+  "documentCheck": {
+    "title": "Dokumente mit Einstellungen abgleichen",
+    "help": "Vergleicht, was Ihre veröffentlichten AGB und Ihr Vertrag sagen (Fahreralter, Führerscheinjahre, Abhol- und Rückgabezeiten, Zahlungsfrist, Firmendaten), mit Ihren CamperFlow-Einstellungen, damit sie sich nicht widersprechen. Sie können auch Dateien vor dem Veröffentlichen prüfen.",
+    "check": "Dokumente prüfen",
+    "checking": "Wird geprüft… (bis zu einer Minute)",
+    "filesLabel": "Oder zuerst diese Dateien prüfen:",
+    "checked": "Geprüft: {list}",
+    "allGood": "Ihre Dokumente und Einstellungen stimmen überall überein, wo beide etwas angeben.",
+    "problemsTitle": "{count, plural, one {# Punkt zu prüfen} other {# Punkte zu prüfen}}",
+    "setting": "CamperFlow-Einstellung: {value}",
+    "source": {
+      "terms": "Ihre AGB: {value}",
+      "contract": "Ihr Vertrag: {value}",
+      "upload": "Die Datei: {value}"
+    },
+    "use": "{value} übernehmen",
+    "docsDisagree": "Ihre Dokumente nennen hier unterschiedliche Werte. Korrigieren Sie eines der Dokumente.",
+    "orUpdate": "Oder behalten Sie die Einstellung und passen Sie das Dokument an.",
+    "matchesTitle": "{count, plural, one {# stimmt überein} other {# stimmen überein}}",
+    "notMentioned": "In Ihren Dokumenten nicht erwähnt: {list}",
+    "notSet": "nicht gesetzt",
+    "saved": "{field} aktualisiert.",
+    "errors": {
+      "noDocuments": "Keine veröffentlichten AGB oder Verträge gefunden. Veröffentlichen Sie sie zuerst oder wählen Sie Dateien zum Prüfen.",
+      "invalid": "Wählen Sie bis zu 3 Dateien mit je bis zu 5 MB.",
+      "failed": "Die Dokumente konnten gerade nicht geprüft werden. Bitte später erneut versuchen.",
+      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    }
+  },
   "bookingArrival": {
     "title": "Anreisedetails (vom Gast)",
     "time": "Ankunftszeit",

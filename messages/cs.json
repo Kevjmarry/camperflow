@@ -4353,6 +4353,35 @@
     "saved": "Uloženo",
     "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
   },
+  "documentCheck": {
+    "title": "Zkontrolovat dokumenty vůči nastavení",
+    "help": "Porovná, co uvádějí vaše zveřejněné VOP a smlouva (věk řidiče, roky řidičského průkazu, časy vyzvednutí a vrácení, splatnost platby, údaje firmy), s nastavením v CamperFlow, aby si neodporovaly. Můžete zkontrolovat i soubory před zveřejněním.",
+    "check": "Zkontrolovat dokumenty",
+    "checking": "Kontroluje se… (do minuty)",
+    "filesLabel": "Nebo nejprve zkontrolovat tyto soubory:",
+    "checked": "Zkontrolováno: {list}",
+    "allGood": "Vaše dokumenty a nastavení se shodují ve všem, co obojí uvádí.",
+    "problemsTitle": "{count, plural, one {# věc ke kontrole} few {# věci ke kontrole} other {# věcí ke kontrole}}",
+    "setting": "Nastavení v CamperFlow: {value}",
+    "source": {
+      "terms": "Vaše VOP uvádějí: {value}",
+      "contract": "Vaše smlouva uvádí: {value}",
+      "upload": "Soubor uvádí: {value}"
+    },
+    "use": "Použít {value}",
+    "docsDisagree": "Vaše dokumenty zde uvádějí různé hodnoty. Opravte jeden z dokumentů.",
+    "orUpdate": "Nebo ponechte nastavení a upravte dokument.",
+    "matchesTitle": "{count, plural, one {# se shoduje} few {# se shodují} other {# se shoduje}}",
+    "notMentioned": "Ve vašich dokumentech se nezmiňuje: {list}",
+    "notSet": "nenastaveno",
+    "saved": "{field} aktualizováno.",
+    "errors": {
+      "noDocuments": "Nenalezeny zveřejněné VOP ani smlouva. Nejprve je zveřejněte nebo vyberte soubory ke kontrole.",
+      "invalid": "Vyberte nejvýše 3 soubory, každý do 5 MB.",
+      "failed": "Dokumenty se teď nepodařilo zkontrolovat. Zkuste to později.",
+      "save": "Uložení selhalo. Zkuste znovu."
+    }
+  },
   "bookingArrival": {
     "title": "Údaje o příjezdu (od hosta)",
     "time": "Čas příjezdu",
