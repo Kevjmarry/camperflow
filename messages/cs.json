@@ -842,7 +842,9 @@
           "widgetHidden": "Ceny jsou v rezervačním widgetu skryté.",
           "widgetShown": "Ceny se v rezervačním widgetu zobrazují.",
           "seasonsNone": "Žádné sezóny: vždy platí základní cena.",
-          "seasons": "{count, plural, one {# sezóna} few {# sezóny} other {# sezón}} s vlastními cenami."
+          "seasons": "{count, plural, one {# sezóna} few {# sezóny} other {# sezón}} s vlastními cenami.",
+          "lawyerChecked": "Kontrola dokumentů právníkem: zaznamenána.",
+          "lawyerNone": "Kontrola dokumentů právníkem: zatím nezaznamenána."
         },
         "importLink": "Zrychlete nastavení: nahrajte VOP nebo smlouvu"
       }
@@ -1858,13 +1860,16 @@
     },
     "loading": "Načítání nastavení společnosti…",
     "bookingDefaults": {
-      "title": "Výchozí nastavení rezervací",
+      "title": "Vyzvednutí a vrácení",
       "pickupTimeLabel": "Výchozí čas vyzvednutí",
-      "pickupTimeHelper": "Používáno jako výchozí čas vyzvednutí pro nové rezervace.",
+      "pickupTimeHelper": "Pro nové rezervace a potvrzené žádosti z widgetu.",
       "dropoffTimeLabel": "Výchozí čas vrácení",
-      "dropoffTimeHelper": "Používáno jako výchozí čas vrácení pro nové rezervace.",
+      "dropoffTimeHelper": "Pro nové rezervace a potvrzené žádosti z widgetu.",
       "timezoneLabel": "Časové pásmo společnosti",
-      "timezoneHelper": "Používáno pro import rezervací a zobrazení dat."
+      "timezoneHelper": "Používáno pro import rezervací a zobrazení dat.",
+      "help": "Jediné místo pro vyzvednutí a vrácení. Nové rezervace a potvrzené žádosti z widgetu dostanou tyto časy; každá rezervace pak může mít vlastní čas a její smlouva uvádí tento čas. Chcete-li, aby si hosté vybrali čas, přidejte níže časové sloty.",
+      "placeLabel": "Místo vyzvednutí a vrácení",
+      "placeHelper": "Uvádí se ve smlouvách. Nechte prázdné, pokud se mění."
     },
     "reminders": {
       "title": "Připomínky",
@@ -1872,8 +1877,8 @@
       "balanceInvoice": {
         "label": "Povolit připomínky doplatku faktury",
         "helper": "<strong>Rozdělené platby</strong> používají hlavní okno připomínek; <strong>vlastní platby</strong> používají vlastní okno níže. <strong>100 % předem</strong> a rezervace bez platby jsou vždy vyloučeny.",
-        "windowLabel": "Okno připomínek začíná (dní před vyzvednutím)",
-        "windowHelper": "Platí pouze pro rozdělené platby.",
+        "windowLabel": "Doplatek splatný: dní před vyzvednutím",
+        "windowHelper": "U rozdělených plateb: zbytek je splatný tolik dní před vyzvednutím a od toho dne se zobrazí připomínka doplatku.",
         "cutoffLabel": "Hranice 100 % předem (dní před vyzvednutím)",
         "cutoffHelper": "Rezervace s tímto blízkým vyzvednutím jsou považovány za <strong>100 % předem</strong> — nezobrazuje se žádná připomínka doplatku.",
         "exampleHint": "Např. 35 a 30 → připomínky rozdělených plateb se zobrazují 31–35 dní před vyzvednutím.",
@@ -1989,7 +1994,17 @@
           "success": "Hotovo: {completed} dokončeno, {cancelled} zrušeno, {skipped} přeskočeno. {instances} instance(í) kontrolního seznamu uzavřeno."
         }
       }
-    }
+    },
+    "tabs": {
+      "company": "Společnost",
+      "rules": "Pravidla pronájmu",
+      "reminders": "Připomínky a zprávy",
+      "documents": "Z vašich dokumentů",
+      "advanced": "Rozšířené"
+    },
+    "unsaved": "Neuložené změny",
+    "discard": "Zahodit",
+    "sectionsSaveOwn": "Sekce s vlastním tlačítkem Uložit se ukládají samostatně."
   },
   "guestEmergency": {
     "noCodeTitle": "Žádný kód rezervace",
@@ -2848,7 +2863,7 @@
     "cancel": "Zrušit",
     "general": {
       "title": "Obecné",
-      "helper": "Jak účtujete pronájem.",
+      "helper": "Za noc nebo za den, měna a zda hosté vidí ceny v rezervačním widgetu.",
       "perNight": "Za noc",
       "perDay": "Za den",
       "currency": "Měna",
@@ -3492,8 +3507,8 @@
     "none": "Zatím žádné šablony smluv.",
     "open": "Otevřít v editoru",
     "defaults": {
-      "title": "Výchozí údaje ve smlouvě",
-      "help": "Vyplní se do každé nové smlouvy; personál je může u rezervace změnit. Prázdné časy = časy z rezervace.",
+      "title": "Podepisování smluv",
+      "help": "Každá smlouva uvádí vlastní časy vyzvednutí a vrácení své rezervace.",
       "place": "Místo převzetí a vrácení",
       "pickupTime": "Čas převzetí",
       "returnTime": "Čas vrácení",
@@ -3505,7 +3520,9 @@
         "company": "Firemní nájemci podepisují",
         "tablet": "Na tabletu",
         "paper": "Na papíře"
-      }
+      },
+      "fromCompany": "Místo vyzvednutí a výchozí časy nastavíte v",
+      "fromCompanyLink": "Společnost → Vyzvednutí a vrácení"
     },
     "errors": {
       "generic": "Něco se pokazilo. Zkuste to znovu.",
@@ -4452,6 +4469,19 @@
       "guestLanguage": "Hlavní jazyk pro hosty",
       "summary": "Jak CamperFlow podepisuje a uchovává nájemní smlouvy\n\nText smlouvy\n- Smlouva je vlastní text společnosti {company}. CamperFlow do ní pouze doplňuje údaje z rezervace (nájemce, řidiči, vozidlo, data, ceny).\n- Každá zveřejněná verze se uchovává. U podepsané smlouvy je vždy zaznamenáno, kterou verzi smlouvy a VOP použila.\n\nPodpis na tabletu\n- Při předání vozidla zaměstnanec ověří doklad totožnosti nájemce a zaznamená, který doklad ověřil.\n- Nájemce si přečte vyplněnou smlouvu na tabletu nebo telefonu pronajímatele, potvrdí souhlas a podepíše se rukou na dotykové obrazovce. Za pronajímatele podepisuje zaměstnanec.\n- Před podpisem se uloží otisk SHA-256 přesně té smlouvy, která byla zobrazena, a zobrazení se zaznamená.\n- Podepsané PDF dostane stranu se záznamem o podpisu: čas podpisu podle serveru, zařízení, IP adresa, otisk, verze VOP a kdo ověřil totožnost.\n- Podepsané PDF se pošle nájemci e-mailem.\n\nPodpis na papíře\n- Tutéž smlouvu lze vytisknout a podepsat na papíře. Zaměstnanec vyfotí podepsané strany a nahraje je k rezervaci, nájemce je dostane e-mailem.\n\nDůkazy a uchovávání\n- Pro případ sporu si pronajímatel může ke každé rezervaci stáhnout důkazní balíček: podepsanou smlouvu, záznam o podpisu, fotografie a kontrolní seznamy z předání a vrácení, hlášení hostů a seznam otisků SHA-256 všech souborů.\n- Fotografie dokladů totožnosti se automaticky smažou {days} dní po skončení pronájmu (nastavení pronajímatele). Smlouvy a záznamy o podpisu se uchovávají.\n- Údaje jsou uloženy u poskytovatelů hostingu CamperFlow (Supabase pro databázi a soubory, Vercel pro aplikaci). Přístup k nim mají pouze zaměstnanci pronajímatele.",
       "questions": "Otázky ke kontrole\n\n1. Je vlastnoruční podpis na dotykové obrazovce (elektronický podpis) u takové nájemní smlouvy v naší zemi platný? Jsou případy, kdy potřebujeme podpis na papíře?\n2. Jsou obchodní podmínky v souladu se spotřebitelským právem: storno poplatky, kauce, odpovědnost za škody, termíny plateb?\n3. Jsou smlouva a VOP v souladu navzájem i s nastavením v souboru 3-settings.txt?\n4. Jsou informace o osobních údajích (fotografie dokladů totožnosti a řidičských průkazů, smazané po {days} dnech) podle GDPR dostatečné? Je potřeba něco doplnit do informací o ochraně osobních údajů?\n5. Chybí ve smlouvě nebo ve VOP něco, co vyžaduje zákon?\n6. Změnili byste ještě něco?"
+    },
+    "record": {
+      "title": "Zaznamenejte kontrolu právníkem",
+      "tick": "Můj právník tyto dokumenty zkontroloval",
+      "reviewer": "Právník nebo advokátní kancelář (nepovinné)",
+      "date": "Datum kontroly",
+      "save": "Uložit",
+      "saved": "Uloženo.",
+      "current": "Zkontrolováno {date}.",
+      "currentBy": "Zkontrolováno {date}, zkontroloval(a) {reviewer}.",
+      "none": "Kontrola zatím není zaznamenána.",
+      "changed": "Změněno od kontroly právníkem: {list}. Požádejte ho, aby se podíval na novou verzi.",
+      "error": "Nepodařilo se uložit. Zkontrolujte datum a zkuste to znovu."
     }
   }
 }

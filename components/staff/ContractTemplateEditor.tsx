@@ -44,7 +44,7 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
   const [msg, setMsg] = useState('')
   const [error, setError] = useState('')
   const [problems, setProblems] = useState<TemplateProblem[]>([])
-  const [defaults, setDefaults] = useState({ place: '', pickup: '', ret: '', mode: 'tablet', modeCompany: 'tablet' })
+  const [defaults, setDefaults] = useState({ mode: 'tablet', modeCompany: 'tablet' })
   const [codes, setCodes] = useState<string[]>([])
   const [defaultsMsg, setDefaultsMsg] = useState('')
 
@@ -54,12 +54,9 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
     setCodes((ch ?? []).map((c) => c.contract_code as string))
     const { data: cs } = await supabase
       .from('company_settings')
-      .select('contract_pickup_place, contract_pickup_time, contract_return_time, contract_signing_mode, contract_signing_mode_company')
+      .select('contract_signing_mode, contract_signing_mode_company')
       .eq('id', companyId).maybeSingle()
     if (cs) setDefaults({
-      place: cs.contract_pickup_place ?? '',
-      pickup: (cs.contract_pickup_time ?? '').slice(0, 5),
-      ret: (cs.contract_return_time ?? '').slice(0, 5),
       mode: cs.contract_signing_mode === 'paper' ? 'paper' : 'tablet',
       modeCompany: cs.contract_signing_mode_company === 'paper' ? 'paper' : 'tablet',
     })
@@ -158,9 +155,6 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
     const { data, error: e } = await supabase
       .from('company_settings')
       .update({
-        contract_pickup_place: defaults.place.trim() || null,
-        contract_pickup_time: defaults.pickup || null,
-        contract_return_time: defaults.ret || null,
         contract_signing_mode: defaults.mode,
         contract_signing_mode_company: defaults.modeCompany,
       })
@@ -183,7 +177,7 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
   }))).filter((g) => g.versions.length > 0)
 
   return (
-    <section style={card} data-testid="contracts-section" data-loaded={loaded ? 'true' : 'false'}>
+    <section id="contracts" style={card} data-testid="contracts-section" data-loaded={loaded ? 'true' : 'false'}>
       <div>
         <h2 style={{ margin: 0, fontSize: '18px' }}>{t('title')}</h2>
         <p style={helper}>{t('subtitle')}</p>
@@ -279,23 +273,10 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }} data-testid="contract-defaults">
           <strong>{t('defaults.title')}</strong>
           <p style={helper}>{t('defaults.help')}</p>
-          <div style={row}>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: '1 1 220px' }}>
-              {t('defaults.place')}
-              <input className="input" data-testid="contract-default-place" value={defaults.place} maxLength={200}
-                onChange={(e) => setDefaults({ ...defaults, place: e.target.value })} />
-            </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {t('defaults.pickupTime')}
-              <input className="input" type="time" data-testid="contract-default-pickup" value={defaults.pickup}
-                onChange={(e) => setDefaults({ ...defaults, pickup: e.target.value })} />
-            </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {t('defaults.returnTime')}
-              <input className="input" type="time" data-testid="contract-default-return" value={defaults.ret}
-                onChange={(e) => setDefaults({ ...defaults, ret: e.target.value })} />
-            </label>
-          </div>
+          <p style={helper} data-testid="contract-defaults-from-company">
+            {t('defaults.fromCompany')}{' '}
+            <a href={`/${locale}/staff/company#pickup-return`} data-testid="contract-defaults-company-link">{t('defaults.fromCompanyLink')}</a>
+          </p>
           <p style={helper}>{t('defaults.signingHelp')}</p>
           <div style={row}>
             {([['mode', 'individual'], ['modeCompany', 'company']] as const).map(([key, variant]) => (

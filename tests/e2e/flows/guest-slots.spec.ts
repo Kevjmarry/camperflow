@@ -133,7 +133,7 @@ test('a locked time shows "call us" on the guest page; a wrong token shows nothi
 });
 
 test('staff see the slots in Company settings and "chosen by the guest" on the booking', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/company`);
+  await page.goto(`/${LOCALE}/staff/company#guest-slots`); // opens the Rental rules tab
   const settings = page.getByTestId('slots-settings');
   await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 20_000 });
   await expect(page.getByTestId('slots-list-pickup')).toContainText('06:45');

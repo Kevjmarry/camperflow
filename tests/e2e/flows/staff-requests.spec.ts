@@ -158,9 +158,10 @@ test('anonymous visitors cannot confirm requests', async () => {
   expect(req!.status).toBe('pending');
 });
 
-test('extras pages link to each other', async ({ page }) => {
+test('the extras catalogue lives on Pricing only (no old pointer on the Company page)', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/company`);
-  await expect(page.getByTestId('extras-pricing-link')).toHaveAttribute('href', `/${LOCALE}/staff/pricing#extras-catalog`, { timeout: 15_000 });
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('extras-pricing-link')).toHaveCount(0);
   await page.goto(`/${LOCALE}/staff/pricing`);
   await expect(page.getByTestId('extras-catalog-link')).toHaveAttribute('href', '#extras-catalog', { timeout: 15_000 });
 });

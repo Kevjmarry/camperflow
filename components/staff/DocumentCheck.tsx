@@ -65,7 +65,7 @@ export default function DocumentCheck({ companyId }: { companyId: string }) {
   const silent = (rows ?? []).filter((r) => r.status === 'not_mentioned')
 
   return (
-    <details className="surface" data-testid="doc-check" style={{ padding: 'var(--space-6)' }}>
+    <details id="check" className="surface" data-testid="doc-check" style={{ padding: 'var(--space-6)' }}>
       <summary style={{ cursor: 'pointer', fontSize: '18px', fontWeight: 600, color: 'rgb(var(--text))' }}>{t('title')}</summary>
       <p style={{ margin: 'var(--space-2) 0 var(--space-4)', fontSize: '14px', color: 'rgb(var(--muted))' }}>{t('help')}</p>
 

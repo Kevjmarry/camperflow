@@ -842,7 +842,9 @@
           "widgetHidden": "Prices are hidden in the booking widget.",
           "widgetShown": "Prices are shown in the booking widget.",
           "seasonsNone": "No seasons: the base price always applies.",
-          "seasons": "{count, plural, one {# season} other {# seasons}} with their own prices."
+          "seasons": "{count, plural, one {# season} other {# seasons}} with their own prices.",
+          "lawyerChecked": "Lawyer check of your documents: recorded.",
+          "lawyerNone": "Lawyer check of your documents: not recorded yet."
         },
         "importLink": "Speed up setup: upload your T&Cs or contract"
       }
@@ -1858,13 +1860,16 @@
     },
     "loading": "Loading company settings...",
     "bookingDefaults": {
-      "title": "Booking defaults",
-      "pickupTimeLabel": "Default pick-up time",
-      "pickupTimeHelper": "Applied to new bookings as the default pick-up time.",
+      "title": "Pickup & return",
+      "pickupTimeLabel": "Default pickup time",
+      "pickupTimeHelper": "For new bookings and confirmed widget requests.",
       "dropoffTimeLabel": "Default return time",
-      "dropoffTimeHelper": "Applied to new bookings as the default return time.",
+      "dropoffTimeHelper": "For new bookings and confirmed widget requests.",
       "timezoneLabel": "Company timezone",
-      "timezoneHelper": "Used for booking imports and date display."
+      "timezoneHelper": "Used for booking imports and date display.",
+      "help": "The one place for pickup and return. New bookings and confirmed widget requests get these times; each booking can then have its own time, and its contract shows that time. To let guests choose a time, add slots below.",
+      "placeLabel": "Pickup and return place",
+      "placeHelper": "Printed on contracts. Leave empty if it varies."
     },
     "reminders": {
       "title": "Reminders",
@@ -1872,8 +1877,8 @@
       "balanceInvoice": {
         "label": "Enable balance invoice reminders",
         "helper": "<strong>Split payments</strong> use the main reminder window; <strong>custom payments</strong> use the custom window below. <strong>100% upfront</strong> and no-payment bookings are always excluded.",
-        "windowLabel": "Reminder window starts (days before pickup)",
-        "windowHelper": "Applies to split payments only.",
+        "windowLabel": "Balance due: days before pickup",
+        "windowHelper": "For split payments: the rest is due this many days before pickup, and the balance reminder shows from that day.",
         "cutoffLabel": "100% upfront cutoff (days before pickup)",
         "cutoffHelper": "Bookings with pickup this soon are treated as <strong>100% upfront</strong> — no balance reminder shown.",
         "exampleHint": "E.g. 35 & 30 → split payment reminders appear 31–35 days before pickup.",
@@ -1989,7 +1994,17 @@
           "success": "Done: {completed} completed, {cancelled} cancelled, {skipped} skipped. {instances} checklist instance(s) closed."
         }
       }
-    }
+    },
+    "tabs": {
+      "company": "Company",
+      "rules": "Rental rules",
+      "reminders": "Reminders & messages",
+      "documents": "From your documents",
+      "advanced": "Advanced"
+    },
+    "unsaved": "Unsaved changes",
+    "discard": "Discard",
+    "sectionsSaveOwn": "Sections with their own Save button save separately."
   },
   "guestEmergency": {
     "noCodeTitle": "No Booking Code",
@@ -2848,7 +2863,7 @@
     "cancel": "Cancel",
     "general": {
       "title": "General",
-      "helper": "How you charge for a rental.",
+      "helper": "Per night or per day, your currency, and whether guests see prices in the booking widget.",
       "perNight": "Per night",
       "perDay": "Per day",
       "currency": "Currency",
@@ -3492,8 +3507,8 @@
     "none": "No contract templates yet.",
     "open": "Open in editor",
     "defaults": {
-      "title": "Defaults on the contract",
-      "help": "Filled into every new contract; staff can change them per booking. Leave the times empty to use the booking's own times.",
+      "title": "Contract signing",
+      "help": "Each contract shows its booking's own pickup and return times.",
       "place": "Pickup and return place",
       "pickupTime": "Pickup time",
       "returnTime": "Return time",
@@ -3505,7 +3520,9 @@
         "company": "Company renters sign",
         "tablet": "On the tablet",
         "paper": "On paper"
-      }
+      },
+      "fromCompany": "The pickup place and default times are set in",
+      "fromCompanyLink": "Company → Pickup & return"
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -4452,6 +4469,19 @@
       "guestLanguage": "Main guest language",
       "summary": "How CamperFlow signs and stores rental contracts\n\nContract text\n- The contract is {company}’s own text. CamperFlow only fills in the booking details (renter, drivers, vehicle, dates, prices).\n- Every published version is kept. A signed contract always records which contract version and which T&Cs version it used.\n\nSigning on the tablet\n- At handover, staff check the renter’s ID document and record which document was checked.\n- The renter reads the filled-in contract on the company’s tablet or phone, confirms they agree, and signs by hand on the touch screen. A staff member signs for the company.\n- Before signing, a SHA-256 fingerprint of the exact contract shown is stored, and the viewing is logged.\n- The signed PDF gets a signing record page: server time of signing, device, IP address, the fingerprint, the T&Cs version and who checked the ID.\n- The signed PDF is emailed to the renter.\n\nSigning on paper\n- The same contract can be printed and signed on paper instead. Staff photograph the signed pages and upload them to the booking, and the renter receives them by email.\n\nEvidence and storage\n- For a dispute, the company can download an evidence package for each booking: the signed contract, the signing record, handover and return photos and checklists, guest reports, and a list of SHA-256 fingerprints of every file.\n- Photos of ID documents are deleted automatically {days} days after the rental ends (the company’s setting). Contracts and signing records are kept.\n- Data is stored with CamperFlow’s hosting providers (Supabase for the database and files, Vercel for the app). Only the company’s own staff can access it.",
       "questions": "Questions for your review\n\n1. Is a handwritten signature on a touch screen (an electronic signature) valid for a rental contract like this in our country? Are there cases where we need a paper signature?\n2. Do the terms and conditions comply with consumer law: cancellation fees, deposit, liability for damage, payment deadlines?\n3. Do the contract and the T&Cs agree with each other and with the settings in 3-settings.txt?\n4. Is the information about personal data (photos of ID documents and driving licences, deleted after {days} days) enough under the GDPR? Does our privacy notice need anything?\n5. Is anything the law requires missing from the contract or the T&Cs?\n6. Is there anything else you would change?"
+    },
+    "record": {
+      "title": "Record your lawyer's check",
+      "tick": "My lawyer has checked these documents",
+      "reviewer": "Lawyer or law firm (optional)",
+      "date": "Date checked",
+      "save": "Save",
+      "saved": "Saved.",
+      "current": "Checked on {date}.",
+      "currentBy": "Checked on {date} by {reviewer}.",
+      "none": "No check recorded yet.",
+      "changed": "Changed since your lawyer checked it: {list}. Ask them to look at the new version.",
+      "error": "Couldn't save. Check the date and try again."
     }
   }
 }

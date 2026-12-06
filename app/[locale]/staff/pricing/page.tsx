@@ -255,7 +255,7 @@ export default function PricingPage() {
             </div>
 
             {/* ── General ─────────────────────────────────────────────── */}
-            <section style={card}>
+            <section id="pricing-general" style={card}>
               <div style={cardHead}>
                 <h2 style={h2}>{t("general.title")}</h2>
                 <p style={helper}>{t("general.helper")}</p>
@@ -298,7 +298,7 @@ export default function PricingPage() {
             {company?.id && <RebookDiscountSettings companyId={company.id} isAdmin={isAdmin} />}
 
             {/* ── Seasons ─────────────────────────────────────────────── */}
-            <section style={card}>
+            <section id="seasons" style={card}>
               <div style={cardHead}>
                 <h2 style={h2}>{t("seasons.title")}</h2>
                 <p style={helper}>{t("seasons.helper")}</p>

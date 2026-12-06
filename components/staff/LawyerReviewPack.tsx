@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { TERMS_LOCALES, isTermsLocale, type TermsLocale } from '@/lib/legal/terms'
@@ -12,6 +12,11 @@ import { TERMS_LOCALES, isTermsLocale, type TermsLocale } from '@/lib/legal/term
 const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', border: '1px solid rgb(var(--border))', borderRadius: '12px' }
 const row: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }
 
+type DocRef = { id: string; kind: string; variant: string | null; locale: string; version: number; title: string }
+type Review = { reviewed_on: string; reviewer: string | null; documents: DocRef[]; created_at: string }
+const docLabel = (d: DocRef) => `${d.title} v${d.version} (${d.locale.toUpperCase()})`
+const today = () => new Date().toLocaleDateString('sv-SE') // YYYY-MM-DD in local time
+
 export default function LawyerReviewPack({ companyId, locale }: { companyId: string; locale: string }) {
   const t = useTranslations('lawyerPack')
   const supabase = useMemo(() => createClient(), [])
@@ -19,11 +24,50 @@ export default function LawyerReviewPack({ companyId, locale }: { companyId: str
   const [email, setEmail] = useState<{ subject: string; body: string } | null>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  // "My lawyer has checked these documents" (migration 132): latest record and the current documents.
+  const [review, setReview] = useState<Review | null>(null)
+  const [current, setCurrent] = useState<DocRef[]>([])
+  const [tick, setTick] = useState(false)
+  const [reviewer, setReviewer] = useState('')
+  const [reviewedOn, setReviewedOn] = useState(today)
+  const [recMsg, setRecMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
-  // Start in the company's main guest language.
+  const loadRecord = useCallback(async () => {
+    const [docs, last] = await Promise.all([
+      supabase.from('legal_documents').select('id, kind, variant, locale, version, title').eq('company_id', companyId).is('retired_at', null),
+      supabase.from('legal_reviews').select('reviewed_on, reviewer, documents, created_at').eq('company_id', companyId)
+        .order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    ])
+    setCurrent((docs.data ?? []) as DocRef[])
+    setReview((last.data as Review | null) ?? null)
+  }, [supabase, companyId])
+  useEffect(() => { void loadRecord() }, [loadRecord])
+
+  // Documents published or replaced after the recorded check.
+  const checkedIds = new Set((review?.documents ?? []).map((d) => d.id))
+  const changed = review ? current.filter((d) => !checkedIds.has(d.id)) : []
+
+  const saveRecord = async () => {
+    setRecMsg(null)
+    if (!tick || !/^\d{4}-\d{2}-\d{2}$/.test(reviewedOn)) { setRecMsg({ ok: false, text: t('record.error') }); return }
+    setBusy(true)
+    const { error } = await supabase.from('legal_reviews')
+      .insert({ company_id: companyId, reviewed_on: reviewedOn, reviewer: reviewer.trim().slice(0, 200) || null })
+    setBusy(false)
+    if (error) { setRecMsg({ ok: false, text: t('record.error') }); return }
+    setTick(false); setReviewer('')
+    setRecMsg({ ok: true, text: t('record.saved') })
+    await loadRecord()
+  }
+  const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(locale, { dateStyle: 'long' })
+
+  // Start in the company's main guest language, unless a language was already picked meanwhile.
+  const langPicked = useRef(false)
   useEffect(() => {
     supabase.from('company_settings').select('default_guest_language').eq('id', companyId).maybeSingle()
-      .then(({ data }) => { if (isTermsLocale(data?.default_guest_language)) setLang(data!.default_guest_language as TermsLocale) })
+      .then(({ data }) => {
+        if (!langPicked.current && isTermsLocale(data?.default_guest_language)) setLang(data!.default_guest_language as TermsLocale)
+      })
   }, [supabase, companyId])
 
   useEffect(() => {
@@ -71,7 +115,7 @@ export default function LawyerReviewPack({ companyId, locale }: { companyId: str
   }
 
   return (
-    <section style={card} data-testid="lawyer-pack" data-lang={lang}>
+    <section style={card} id="lawyer" data-testid="lawyer-pack" data-lang={lang}>
       <div>
         <h2 style={{ margin: 0, fontSize: '18px' }}>{t('title')}</h2>
         <p style={{ margin: '4px 0 0', fontSize: '14px', color: 'rgb(var(--muted))' }}>{t('help')}</p>
@@ -81,7 +125,7 @@ export default function LawyerReviewPack({ companyId, locale }: { companyId: str
       <div style={row}>
         <label style={{ fontSize: '14px', display: 'flex', gap: 6, alignItems: 'center' }}>
           {t('language')}
-          <select value={lang} onChange={(e) => setLang(e.target.value as TermsLocale)} data-testid="lawyer-pack-lang" disabled={busy}>
+          <select value={lang} onChange={(e) => { langPicked.current = true; setLang(e.target.value as TermsLocale) }} data-testid="lawyer-pack-lang" disabled={busy}>
             {TERMS_LOCALES.map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}
           </select>
         </label>
@@ -99,6 +143,42 @@ export default function LawyerReviewPack({ companyId, locale }: { companyId: str
           <div><button type="button" className="btn btn-secondary" onClick={copy} data-testid="lawyer-pack-copy">{t('copy')}</button></div>
         </div>
       )}
+
+      <div style={{ borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}
+        data-testid="lawyer-check" data-recorded={review ? 'true' : 'false'} data-changed={changed.length > 0 ? 'true' : 'false'}>
+        <strong style={{ fontSize: '15px' }}>{t('record.title')}</strong>
+        <span style={{ fontSize: '14px' }} data-testid="lawyer-check-current">
+          {review
+            ? (review.reviewer ? t('record.currentBy', { date: fmtDate(review.reviewed_on), reviewer: review.reviewer }) : t('record.current', { date: fmtDate(review.reviewed_on) }))
+            : t('record.none')}
+        </span>
+        {changed.length > 0 && (
+          <span style={{ fontSize: '14px', color: 'rgb(var(--danger))' }} data-testid="lawyer-check-changed">
+            {t('record.changed', { list: changed.map(docLabel).join(', ') })}
+          </span>
+        )}
+        <label style={{ fontSize: '14px', display: 'flex', gap: 8, alignItems: 'center' }}>
+          <input type="checkbox" checked={tick} onChange={(e) => setTick(e.target.checked)} data-testid="lawyer-check-tick" disabled={busy} />
+          {t('record.tick')}
+        </label>
+        {tick && (
+          <div style={row}>
+            <label style={{ fontSize: '13px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {t('record.reviewer')}
+              <input type="text" value={reviewer} maxLength={200} onChange={(e) => setReviewer(e.target.value)} data-testid="lawyer-check-reviewer" className="input" />
+            </label>
+            <label style={{ fontSize: '13px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {t('record.date')}
+              <input type="date" value={reviewedOn} max={today()} onChange={(e) => setReviewedOn(e.target.value)} data-testid="lawyer-check-date" className="input" />
+            </label>
+            <button type="button" className="btn btn-primary" onClick={saveRecord} disabled={busy} data-testid="lawyer-check-save" style={{ alignSelf: 'flex-end' }}>
+              {t('record.save')}
+            </button>
+          </div>
+        )}
+        {recMsg && <p role="status" data-testid="lawyer-check-msg" data-ok={recMsg.ok ? 'true' : 'false'}
+          style={{ margin: 0, fontSize: '14px', color: recMsg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{recMsg.text}</p>}
+      </div>
 
       {msg && <p role="status" data-testid="lawyer-pack-msg" data-ok={msg.ok ? 'true' : 'false'}
         style={{ margin: 0, fontSize: '14px', color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</p>}

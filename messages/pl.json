@@ -842,7 +842,9 @@
           "widgetHidden": "Ceny są ukryte w widżecie rezerwacji.",
           "widgetShown": "Ceny są widoczne w widżecie rezerwacji.",
           "seasonsNone": "Brak sezonów: zawsze obowiązuje cena bazowa.",
-          "seasons": "{count, plural, one {# sezon} few {# sezony} other {# sezonów}} z własnymi cenami."
+          "seasons": "{count, plural, one {# sezon} few {# sezony} other {# sezonów}} z własnymi cenami.",
+          "lawyerChecked": "Sprawdzenie dokumentów przez prawnika: zapisane.",
+          "lawyerNone": "Sprawdzenie dokumentów przez prawnika: jeszcze niezapisane."
         },
         "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę"
       }
@@ -1858,13 +1860,16 @@
     },
     "loading": "Ładowanie ustawień firmy...",
     "bookingDefaults": {
-      "title": "Domyślne ustawienia rezerwacji",
+      "title": "Odbiór i zwrot",
       "pickupTimeLabel": "Domyślna godzina odbioru",
-      "pickupTimeHelper": "Stosowana w nowych rezerwacjach jako domyślna godzina odbioru.",
+      "pickupTimeHelper": "Dla nowych rezerwacji i potwierdzonych zapytań z widżetu.",
       "dropoffTimeLabel": "Domyślna godzina zwrotu",
-      "dropoffTimeHelper": "Stosowana w nowych rezerwacjach jako domyślna godzina zwrotu.",
+      "dropoffTimeHelper": "Dla nowych rezerwacji i potwierdzonych zapytań z widżetu.",
       "timezoneLabel": "Strefa czasowa firmy",
-      "timezoneHelper": "Używana przy importach rezerwacji i wyświetlaniu dat."
+      "timezoneHelper": "Używana przy importach rezerwacji i wyświetlaniu dat.",
+      "help": "Jedno miejsce dla odbioru i zwrotu. Nowe rezerwacje i potwierdzone zapytania z widżetu otrzymują te godziny; potem każda rezerwacja może mieć własną godzinę, a jej umowa pokazuje tę godzinę. Aby goście mogli wybrać godzinę, dodaj poniżej przedziały czasowe.",
+      "placeLabel": "Miejsce odbioru i zwrotu",
+      "placeHelper": "Drukowane w umowach. Zostaw puste, jeśli się zmienia."
     },
     "reminders": {
       "title": "Przypomnienia",
@@ -1872,8 +1877,8 @@
       "balanceInvoice": {
         "label": "Włącz przypomnienia o fakturze za pozostałe saldo",
         "helper": "<strong>Płatności podzielone</strong> używają głównego okna przypomnień; <strong>płatności niestandardowe</strong> używają okna niestandardowego poniżej. <strong>100% z góry</strong> i rezerwacje bez płatności są zawsze wykluczone.",
-        "windowLabel": "Okno przypomnień zaczyna się (dni przed odbiorem)",
-        "windowHelper": "Dotyczy tylko płatności podzielonych.",
+        "windowLabel": "Dopłata płatna: dni przed odbiorem",
+        "windowHelper": "Przy płatnościach podzielonych: reszta jest płatna tyle dni przed odbiorem, a od tego dnia pojawia się przypomnienie o dopłacie.",
         "cutoffLabel": "Granica 100% z góry (dni przed odbiorem)",
         "cutoffHelper": "Rezerwacje z odbiorem w tak krótkim czasie traktowane są jako <strong>100% z góry</strong> — bez przypomnienia o saldzie.",
         "exampleHint": "Np. 35 i 30 → przypomnienia o płatności podzielonej pojawiają się 31–35 dni przed odbiorem.",
@@ -1989,7 +1994,17 @@
           "success": "Gotowe: {completed} zakończono, {cancelled} anulowano, {skipped} pominięto. {instances} instancja(-e) listy kontrolnej zamknięta(-e)."
         }
       }
-    }
+    },
+    "tabs": {
+      "company": "Firma",
+      "rules": "Zasady wynajmu",
+      "reminders": "Przypomnienia i wiadomości",
+      "documents": "Z Twoich dokumentów",
+      "advanced": "Zaawansowane"
+    },
+    "unsaved": "Niezapisane zmiany",
+    "discard": "Odrzuć",
+    "sectionsSaveOwn": "Sekcje z własnym przyciskiem Zapisz zapisują się osobno."
   },
   "guestEmergency": {
     "noCodeTitle": "Brak kodu rezerwacji",
@@ -2848,7 +2863,7 @@
     "cancel": "Anuluj",
     "general": {
       "title": "Ogólne",
-      "helper": "Jak naliczasz opłatę za wynajem.",
+      "helper": "Za noc lub za dzień, waluta i czy goście widzą ceny w widżecie rezerwacji.",
       "perNight": "Za noc",
       "perDay": "Za dzień",
       "currency": "Waluta",
@@ -3492,8 +3507,8 @@
     "none": "Brak szablonów umów.",
     "open": "Otwórz w edytorze",
     "defaults": {
-      "title": "Domyślne dane w umowie",
-      "help": "Wpisywane do każdej nowej umowy; personel może je zmienić dla rezerwacji. Puste godziny = godziny z rezerwacji.",
+      "title": "Podpisywanie umów",
+      "help": "Każda umowa pokazuje własne godziny odbioru i zwrotu swojej rezerwacji.",
       "place": "Miejsce odbioru i zwrotu",
       "pickupTime": "Godzina odbioru",
       "returnTime": "Godzina zwrotu",
@@ -3505,7 +3520,9 @@
         "company": "Najemcy firmowi podpisują",
         "tablet": "Na tablecie",
         "paper": "Na papierze"
-      }
+      },
+      "fromCompany": "Miejsce odbioru i domyślne godziny ustawisz w",
+      "fromCompanyLink": "Firma → Odbiór i zwrot"
     },
     "errors": {
       "generic": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -4452,6 +4469,19 @@
       "guestLanguage": "Główny język dla gości",
       "summary": "Jak CamperFlow podpisuje i przechowuje umowy najmu\n\nTreść umowy\n- Umowa jest własnym tekstem {company}. CamperFlow uzupełnia w niej tylko dane z rezerwacji (najemca, kierowcy, pojazd, daty, ceny).\n- Każda opublikowana wersja jest przechowywana. Przy podpisanej umowie zawsze zapisane jest, której wersji umowy i regulaminu użyto.\n\nPodpis na tablecie\n- Przy wydaniu pojazdu pracownik sprawdza dokument tożsamości najemcy i zapisuje, który dokument sprawdził.\n- Najemca czyta wypełnioną umowę na tablecie lub telefonie wynajmującego, potwierdza zgodę i podpisuje się odręcznie na ekranie dotykowym. W imieniu wynajmującego podpisuje pracownik.\n- Przed podpisem zapisywany jest odcisk SHA-256 dokładnie tej umowy, która została wyświetlona, a wyświetlenie jest rejestrowane.\n- Podpisany PDF otrzymuje stronę z zapisem podpisu: czas podpisu według serwera, urządzenie, adres IP, odcisk, wersja regulaminu i kto sprawdził tożsamość.\n- Podpisany PDF jest wysyłany najemcy e-mailem.\n\nPodpis na papierze\n- Tę samą umowę można zamiast tego wydrukować i podpisać na papierze. Pracownik fotografuje podpisane strony i dodaje je do rezerwacji, a najemca otrzymuje je e-mailem.\n\nDowody i przechowywanie\n- Na wypadek sporu wynajmujący może pobrać dla każdej rezerwacji pakiet dowodowy: podpisaną umowę, zapis podpisu, zdjęcia i listy kontrolne z wydania i zwrotu, zgłoszenia gości oraz listę odcisków SHA-256 wszystkich plików.\n- Zdjęcia dokumentów tożsamości są automatycznie usuwane {days} dni po zakończeniu najmu (ustawienie wynajmującego). Umowy i zapisy podpisów są przechowywane.\n- Dane są przechowywane u dostawców hostingu CamperFlow (Supabase dla bazy danych i plików, Vercel dla aplikacji). Dostęp do nich mają tylko pracownicy wynajmującego.",
       "questions": "Pytania do sprawdzenia\n\n1. Czy odręczny podpis na ekranie dotykowym (podpis elektroniczny) jest w naszym kraju ważny dla takiej umowy najmu? Czy są przypadki, w których potrzebny jest podpis na papierze?\n2. Czy regulamin jest zgodny z prawem konsumenckim: opłaty za anulowanie, kaucja, odpowiedzialność za szkody, terminy płatności?\n3. Czy umowa i regulamin są zgodne ze sobą oraz z ustawieniami w pliku 3-settings.txt?\n4. Czy informacje o danych osobowych (zdjęcia dokumentów tożsamości i praw jazdy, usuwane po {days} dniach) są wystarczające zgodnie z RODO? Czy nasza informacja o ochronie danych wymaga uzupełnienia?\n5. Czy w umowie lub regulaminie brakuje czegoś, czego wymaga prawo?\n6. Czy zmieniliby Państwo coś jeszcze?"
+    },
+    "record": {
+      "title": "Zapisz sprawdzenie przez prawnika",
+      "tick": "Mój prawnik sprawdził te dokumenty",
+      "reviewer": "Prawnik lub kancelaria (opcjonalnie)",
+      "date": "Data sprawdzenia",
+      "save": "Zapisz",
+      "saved": "Zapisano.",
+      "current": "Sprawdzono {date}.",
+      "currentBy": "Sprawdzono {date}, sprawdził(a): {reviewer}.",
+      "none": "Sprawdzenie nie zostało jeszcze zapisane.",
+      "changed": "Zmienione od sprawdzenia przez prawnika: {list}. Poproś o sprawdzenie nowej wersji.",
+      "error": "Nie udało się zapisać. Sprawdź datę i spróbuj ponownie."
     }
   }
 }

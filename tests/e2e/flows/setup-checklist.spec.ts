@@ -57,7 +57,7 @@ test('managers see the getting-started card with ticks that match the company da
   await expect(card.locator('[data-testid^="setup-step-"]')).toHaveCount(keys.length);
 
   const links: Record<string, RegExp> = {
-    company: /\/staff\/company$/, vehicles: /\/staff\/vehicles$/, prices: /\/staff\/pricing#vehicle-prices$/,
+    company: /\/staff\/company#company-info$/, vehicles: /\/staff\/vehicles$/, prices: /\/staff\/pricing#vehicle-prices$/,
     terms: /\/staff\/settings\/terms$/, team: /\/staff\/team$/,
   };
   for (const k of keys) {
@@ -70,7 +70,7 @@ test('managers see the getting-started card with ticks that match the company da
   // Optional settings: listed with their current value and a link to change them.
   await card.getByTestId('setup-optional').locator('summary').click();
   await expect(card.getByTestId('setup-default-driver')).toBeVisible();
-  await expect(card.getByTestId('setup-default-driver').getByRole('link')).toHaveAttribute('href', /\/staff\/company$/);
+  await expect(card.getByTestId('setup-default-driver').getByRole('link')).toHaveAttribute('href', /\/staff\/company#driver-requirements$/);
 });
 
 test('"Hide" removes the card and it stays hidden after a reload', async ({ page }) => {

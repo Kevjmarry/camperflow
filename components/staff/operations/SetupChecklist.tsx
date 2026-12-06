@@ -43,12 +43,16 @@ export default function SetupChecklist({ progress }: { progress: SetupProgress }
     ...(hasTerms ? [{
       key: 'signing',
       text: t('defaults.signing', { individual: t(`defaults.mode.${d.signingIndividual}`), company: t(`defaults.mode.${d.signingCompany}`) }),
-      href: `${base}/settings/terms`,
+      href: `${base}/settings/terms#contracts`,
+    }, {
+      key: 'lawyer',
+      text: d.lawyerCheck ? t('defaults.lawyerChecked') : t('defaults.lawyerNone'),
+      href: `${base}/settings/terms#lawyer`,
     }] : []),
-    { key: 'driver', text: d.driverLimits ? t('defaults.driverSet') : t('defaults.driverNone'), href: `${base}/company` },
+    { key: 'driver', text: d.driverLimits ? t('defaults.driverSet') : t('defaults.driverNone'), href: `${base}/company#driver-requirements` },
     ...(hasPrices ? [
-      { key: 'widget', text: d.widgetPrices ? t('defaults.widgetShown') : t('defaults.widgetHidden'), href: `${base}/pricing` },
-      { key: 'seasons', text: d.seasons > 0 ? t('defaults.seasons', { count: d.seasons }) : t('defaults.seasonsNone'), href: `${base}/pricing` },
+      { key: 'widget', text: d.widgetPrices ? t('defaults.widgetShown') : t('defaults.widgetHidden'), href: `${base}/pricing#pricing-general` },
+      { key: 'seasons', text: d.seasons > 0 ? t('defaults.seasons', { count: d.seasons }) : t('defaults.seasonsNone'), href: `${base}/pricing#seasons` },
     ] : []),
   ]
 
