@@ -117,7 +117,8 @@ test('guests send return photos from the trip page; staff see them on the bookin
   ]);
   await expect(section.getByTestId('report-return_photos-photo-list')).toHaveAttribute('data-count', '2');
   await section.getByTestId('report-return_photos-submit').click();
-  await expect(page.getByTestId('report-return_photos-msg')).toHaveAttribute('data-ok', 'true', { timeout: 30_000 });
+  // The page refreshes right after sending (the form closes), so check the saved report, not the note.
+  await expect.poll(async () => (await reportsOf(out))?.return_photos_open, { timeout: 30_000 }).toBe(false);
 
   // The page refreshes itself after sending; let that finish so it doesn't cancel the next navigation.
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
