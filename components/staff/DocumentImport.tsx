@@ -151,7 +151,7 @@ export default function DocumentImport({ companyId, startOpen = false, onSaved }
                 <span style={{ color: 'rgb(var(--muted))' }}>{t('now', { value: shown(current[COMPANY_FIELDS[s.field] ?? SETTINGS_FIELDS[s.field]!]) })}</span>
               </div>
               <blockquote style={{ margin: 0, fontSize: '12px', color: 'rgb(var(--muted))', borderLeft: '3px solid rgb(var(--border))', paddingLeft: 8 }}>
-                ì{s.quote}î <span>({s.file})</span>
+                ‚Äú{s.quote}‚Äù <span>({s.file})</span>
               </blockquote>
             </div>
           ))}
