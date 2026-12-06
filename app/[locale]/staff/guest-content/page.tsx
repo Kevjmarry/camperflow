@@ -154,6 +154,11 @@ function NeedsTranslationHint({ value, label }: { value: string; label: string }
   );
 }
 
+// ─── Tabs ─────────────────────────────────────────────────────────────────────
+
+const GC_TABS = ["contacts", "trip", "guide", "features", "languages"] as const;
+type GcTab = typeof GC_TABS[number];
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function GuestContentPage() {
@@ -161,6 +166,21 @@ export default function GuestContentPage() {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [companyId, setCompanyId] = useState<string | null>(null);
+  const [tab, setTab] = useState<GcTab>("contacts");
+  const tabStyle = (key: GcTab) => ({ display: tab === key ? "flex" : "none", flexDirection: "column" as const, gap: "var(--space-8)" });
+  // A link such as /staff/guest-content#features opens that tab (also for a section inside it).
+  useEffect(() => {
+    const pick = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (!id) return;
+      if ((GC_TABS as readonly string[]).includes(id)) { setTab(id as GcTab); return; }
+      const owner = document.getElementById(id)?.closest("[data-tab]")?.getAttribute("data-tab");
+      if (owner && (GC_TABS as readonly string[]).includes(owner)) setTab(owner as GcTab);
+    };
+    pick();
+    window.addEventListener("hashchange", pick);
+    return () => window.removeEventListener("hashchange", pick);
+  }, []);
   const t = useTranslations("staffGuestContent");
 
   const [sharedData, setSharedData] = useState<SharedFields>(EMPTY_SHARED);
@@ -620,76 +640,6 @@ export default function GuestContentPage() {
           <div>
               <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
 
-                {/* Guest Language Settings */}
-                <div>
-                  <SectionHeading
-                    title={t("sections.guestLanguages")}
-                    subtitle={t("languageSettings.description")}
-                  />
-                  <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)", maxWidth: "360px" }}>
-                    {langOrder.map((locale, idx) => {
-                      const isDefault = locale === configuredOriginalLang?.toLowerCase();
-                      const enabled = langEnabled.has(locale);
-                      return (
-                        <div
-                          key={locale}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "var(--space-3)",
-                            padding: "var(--space-2) var(--space-3)",
-                            borderRadius: "var(--radius)",
-                            border: "1px solid rgb(var(--border))",
-                            background: enabled ? "rgb(var(--brand) / 0.04)" : "transparent",
-                            opacity: !enabled ? 0.65 : 1,
-                          }}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={enabled}
-                            disabled={!isAdmin || isDefault}
-                            onChange={() => handleLangToggle(locale)}
-                            style={{ cursor: isDefault || !isAdmin ? "default" : "pointer", flexShrink: 0 }}
-                          />
-                          <span style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgb(var(--muted))", minWidth: "22px" }}>
-                            {locale}
-                          </span>
-                          <span style={{ fontSize: "14px", flex: 1 }}>
-                            {localeNames[locale as Locale]}
-                          </span>
-                          {isDefault && (
-                            <span style={{ fontSize: "11px", color: "rgb(var(--muted))", fontStyle: "italic", flexShrink: 0 }}>
-                              {t("languageSettings.alwaysEnabled")}
-                            </span>
-                          )}
-                          {isAdmin && enabled && (
-                            <div style={{ display: "flex", gap: "2px", flexShrink: 0 }}>
-                              <button
-                                type="button"
-                                onClick={() => handleLangMoveUp(locale)}
-                                disabled={idx === 0}
-                                aria-label={t("languageSettings.moveUp")}
-                                style={{ padding: "2px 5px", fontSize: "12px", border: "1px solid rgb(var(--border))", borderRadius: "var(--radius-sm)", background: "none", cursor: idx === 0 ? "default" : "pointer", opacity: idx === 0 ? 0.3 : 1, lineHeight: 1 }}
-                              >
-                                ↑
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleLangMoveDown(locale)}
-                                disabled={idx === langOrder.length - 1}
-                                aria-label={t("languageSettings.moveDown")}
-                                style={{ padding: "2px 5px", fontSize: "12px", border: "1px solid rgb(var(--border))", borderRadius: "var(--radius-sm)", background: "none", cursor: idx === langOrder.length - 1 ? "default" : "pointer", opacity: idx === langOrder.length - 1 ? 0.3 : 1, lineHeight: 1 }}
-                              >
-                                ↓
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
                 {/* Language tabs + copy-from */}
                 <div>
                   <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)" }}>
@@ -783,6 +733,19 @@ export default function GuestContentPage() {
                   </p>
                 </div>
 
+                {/* Tabs: contacts, trip info, guide, guest features, languages */}
+                <div role="tablist" data-testid="guest-content-tabs" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", borderBottom: "1px solid rgb(var(--border))", paddingBottom: "var(--space-2)" }}>
+                  {GC_TABS.map((k) => (
+                    <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`guest-content-tab-${k}`}
+                      onClick={() => setTab(k)}
+                      className={tab === k ? "btn btn-primary" : "btn btn-secondary"}
+                      style={{ fontSize: "13px", padding: "6px 12px" }}>
+                      {t(`tabs.${k}`)}
+                    </button>
+                  ))}
+                </div>
+
+                <div id="contacts" data-tab="contacts" style={tabStyle("contacts")}>
                 {/* Contact Numbers — shared across all languages */}
                 <div>
                   <SectionHeading title={t("sections.contact")} />
@@ -853,7 +816,9 @@ export default function GuestContentPage() {
                     </div>
                   </div>
                 </div>
+                </div>
 
+                <div id="trip" data-tab="trip" style={tabStyle("trip")}>
                 {/* Booking Details — per language */}
                 <div>
                   <details>
@@ -924,42 +889,6 @@ export default function GuestContentPage() {
                     </div>
                   </details>
                 </div>
-
-                {/* Out-of-hours return (migration 123): saves on its own */}
-                {companyId && (
-                  <div>
-                    <details>
-                      <summary data-testid="guest-content-self-return" style={{ cursor: "pointer", fontSize: "20px", color: "rgb(var(--text))", marginBottom: "var(--space-4)", userSelect: "none" }}>
-                        {t("labels.selfReturnSection")}
-                      </summary>
-                      <SelfReturnSettings companyId={companyId} isAdmin={isAdmin} />
-                    </details>
-                  </div>
-                )}
-
-                {/* Guests' own vehicle photos at pickup and return (migration 130): saves on its own */}
-                {companyId && (
-                  <div>
-                    <details>
-                      <summary data-testid="guest-content-vehicle-photos" style={{ cursor: "pointer", fontSize: "20px", color: "rgb(var(--text))", marginBottom: "var(--space-4)", userSelect: "none" }}>
-                        {t("labels.vehiclePhotosSection")}
-                      </summary>
-                      <VehiclePhotosSettings companyId={companyId} isAdmin={isAdmin} />
-                    </details>
-                  </div>
-                )}
-
-                {/* Guest trip photos with marketing consent (migration 124): saves on its own */}
-                {companyId && (
-                  <div>
-                    <details>
-                      <summary data-testid="guest-content-trip-photos" style={{ cursor: "pointer", fontSize: "20px", color: "rgb(var(--text))", marginBottom: "var(--space-4)", userSelect: "none" }}>
-                        {t("labels.tripPhotosSection")}
-                      </summary>
-                      <TripPhotosSettings companyId={companyId} isAdmin={isAdmin} />
-                    </details>
-                  </div>
-                )}
 
                 {/* Pickup — per language */}
                 <div>
@@ -1033,7 +962,7 @@ export default function GuestContentPage() {
                           style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }}
                         />
                         <NeedsTranslationHint label={t("hints.needsTranslation")} value={currentI18n.before_return_info} />
-                        <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("helpers.textareaHelper")} Lines ending : = headings. Shown as checklist on guest return page.</p>
+                        <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("helpers.beforeReturnChecklist")}</p>
                       </div>
 
                       {/* Nearby places — shared (URLs don't translate) */}
@@ -1105,7 +1034,9 @@ export default function GuestContentPage() {
                     </div>
                   </details>
                 </div>
+                </div>
 
+                <div id="guide" data-tab="guide" style={tabStyle("guide")}>
                 {/* FAQ — per language */}
                 <div>
                   <details>
@@ -1233,6 +1164,117 @@ export default function GuestContentPage() {
                     </div>
                   </details>
                 </div>
+                </div>
+
+                <div id="features" data-tab="features" style={tabStyle("features")}>
+                {/* Out-of-hours return (migration 123): saves on its own */}
+                {companyId && (
+                  <div>
+                    <details>
+                      <summary data-testid="guest-content-self-return" style={{ cursor: "pointer", fontSize: "20px", color: "rgb(var(--text))", marginBottom: "var(--space-4)", userSelect: "none" }}>
+                        {t("labels.selfReturnSection")}
+                      </summary>
+                      <SelfReturnSettings companyId={companyId} isAdmin={isAdmin} />
+                    </details>
+                  </div>
+                )}
+
+                {/* Guests' own vehicle photos at pickup and return (migration 130): saves on its own */}
+                {companyId && (
+                  <div>
+                    <details>
+                      <summary data-testid="guest-content-vehicle-photos" style={{ cursor: "pointer", fontSize: "20px", color: "rgb(var(--text))", marginBottom: "var(--space-4)", userSelect: "none" }}>
+                        {t("labels.vehiclePhotosSection")}
+                      </summary>
+                      <VehiclePhotosSettings companyId={companyId} isAdmin={isAdmin} />
+                    </details>
+                  </div>
+                )}
+
+                {/* Guest trip photos with marketing consent (migration 124): saves on its own */}
+                {companyId && (
+                  <div>
+                    <details>
+                      <summary data-testid="guest-content-trip-photos" style={{ cursor: "pointer", fontSize: "20px", color: "rgb(var(--text))", marginBottom: "var(--space-4)", userSelect: "none" }}>
+                        {t("labels.tripPhotosSection")}
+                      </summary>
+                      <TripPhotosSettings companyId={companyId} isAdmin={isAdmin} />
+                    </details>
+                  </div>
+                )}
+                </div>
+
+                <div id="languages" data-tab="languages" style={tabStyle("languages")}>
+                {/* Guest Language Settings */}
+                <div>
+                  <SectionHeading
+                    title={t("sections.guestLanguages")}
+                    subtitle={t("languageSettings.description")}
+                  />
+                  <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)", maxWidth: "360px" }}>
+                    {langOrder.map((locale, idx) => {
+                      const isDefault = locale === configuredOriginalLang?.toLowerCase();
+                      const enabled = langEnabled.has(locale);
+                      return (
+                        <div
+                          key={locale}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "var(--space-3)",
+                            padding: "var(--space-2) var(--space-3)",
+                            borderRadius: "var(--radius)",
+                            border: "1px solid rgb(var(--border))",
+                            background: enabled ? "rgb(var(--brand) / 0.04)" : "transparent",
+                            opacity: !enabled ? 0.65 : 1,
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={enabled}
+                            disabled={!isAdmin || isDefault}
+                            onChange={() => handleLangToggle(locale)}
+                            style={{ cursor: isDefault || !isAdmin ? "default" : "pointer", flexShrink: 0 }}
+                          />
+                          <span style={{ fontSize: "12px", fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: "rgb(var(--muted))", minWidth: "22px" }}>
+                            {locale}
+                          </span>
+                          <span style={{ fontSize: "14px", flex: 1 }}>
+                            {localeNames[locale as Locale]}
+                          </span>
+                          {isDefault && (
+                            <span style={{ fontSize: "11px", color: "rgb(var(--muted))", fontStyle: "italic", flexShrink: 0 }}>
+                              {t("languageSettings.alwaysEnabled")}
+                            </span>
+                          )}
+                          {isAdmin && enabled && (
+                            <div style={{ display: "flex", gap: "2px", flexShrink: 0 }}>
+                              <button
+                                type="button"
+                                onClick={() => handleLangMoveUp(locale)}
+                                disabled={idx === 0}
+                                aria-label={t("languageSettings.moveUp")}
+                                style={{ padding: "2px 5px", fontSize: "12px", border: "1px solid rgb(var(--border))", borderRadius: "var(--radius-sm)", background: "none", cursor: idx === 0 ? "default" : "pointer", opacity: idx === 0 ? 0.3 : 1, lineHeight: 1 }}
+                              >
+                                ↑
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleLangMoveDown(locale)}
+                                disabled={idx === langOrder.length - 1}
+                                aria-label={t("languageSettings.moveDown")}
+                                style={{ padding: "2px 5px", fontSize: "12px", border: "1px solid rgb(var(--border))", borderRadius: "var(--radius-sm)", background: "none", cursor: idx === langOrder.length - 1 ? "default" : "pointer", opacity: idx === langOrder.length - 1 ? 0.3 : 1, lineHeight: 1 }}
+                              >
+                                ↓
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                </div>
 
                 {/* Feedback */}
                 {error && (
@@ -1246,7 +1288,7 @@ export default function GuestContentPage() {
                   </div>
                 )}
 
-{isAdmin && (
+{isAdmin && tab !== "features" && (
                   <div style={{ display: "flex", gap: "var(--space-3)", paddingTop: "var(--space-2)" }}>
                     <button
                       type="submit"

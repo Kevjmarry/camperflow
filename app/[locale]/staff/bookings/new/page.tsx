@@ -300,6 +300,13 @@ export default function NewBookingPage() {
 
       if (insertError) {
         const e: any = insertError;
+        // Migration 134: the database refuses a booking that overlaps another on this vehicle.
+        if (e?.code === "23P01" || String(e?.message ?? "").includes("booking_overlap")) {
+          const num = /\(booking ([^)]+)\)/.exec(String(e?.message ?? ""))?.[1] ?? "?";
+          setError(t("conflictWarning", { bookingNumber: num }));
+          setLoading(false);
+          return;
+        }
         const msg =
           e?.message ||
           e?.error ||

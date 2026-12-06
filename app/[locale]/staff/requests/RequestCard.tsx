@@ -169,6 +169,10 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
       {req.status === "pending" && currentTotal != null && (
         <div style={row}><span style={muted}>{t("currentPrice")}</span><span>{money(currentTotal)}</span></div>
       )}
+      {req.status === "pending" && currentTotal != null && req.estimated_total != null
+        && Math.abs(Number(req.estimated_total) - currentTotal) > 0.01 && (
+        <p data-testid="request-estimate-differs" style={{ margin: 0, fontSize: "13px", color: "#b45309" }}>{t("estimateDiffers")}</p>
+      )}
       {req.final_price != null && <div style={row}><span style={muted}>{t("finalPrice")}</span><span>{money(req.final_price)}</span></div>}
       {terms?.legal_documents && (
         <div style={row}>

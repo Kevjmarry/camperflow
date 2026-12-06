@@ -96,11 +96,20 @@ export function useReturnCompletion({
     }
 
     if (instance.checklist_type === 'return' && instance.booking_id) {
-      await supabase
+      // The booking leaves "on rent". Retried once; if it still fails, stay on the page and say so
+      // (the checklist itself is already completed), instead of leaving the booking on rent unseen.
+      const closeBooking = () => supabase
         .from('bookings')
         .update({ status: 'completed' })
-        .eq('id', instance.booking_id)
+        .eq('id', instance.booking_id!)
         .eq('status', 'on_rent');
+      let { error: bookingError } = await closeBooking();
+      if (bookingError) ({ error: bookingError } = await closeBooking());
+      if (bookingError) {
+        setReturnCompleting(false);
+        setSyncError(parseSyncError(bookingError, 'status_sync_failed'));
+        return;
+      }
     }
 
     navigateAfterCompletion();

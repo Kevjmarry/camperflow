@@ -135,7 +135,7 @@ test('staff see the photos on the booking as "don\'t use" after withdrawal, and 
   await expect(gallery.locator('[data-testid="guest-trip-photo"][data-withdrawn="true"]')).toHaveCount(2);
   await expect(gallery.getByTestId('guest-trip-photo-download')).toHaveCount(0);
 
-  await page.goto(`/${LOCALE}/staff/guest-content`);
+  await page.goto(`/${LOCALE}/staff/guest-content#features`); // opens that tab
   await page.getByTestId('guest-content-trip-photos').click({ timeout: 30_000 });
   await expect(page.getByTestId('trip-photos-settings')).toHaveAttribute('data-loaded', 'true', { timeout: 20_000 });
   await expect(page.getByTestId('trip-photos-enabled')).toBeChecked();

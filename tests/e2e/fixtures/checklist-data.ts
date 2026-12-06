@@ -26,13 +26,6 @@ export async function createTestBooking(
   /** Booking status at insert (checklists are provisioned for confirmed and on_rent). */
   status: 'confirmed' | 'on_rent' = 'confirmed',
 ): Promise<TestBooking> {
-  const { data: vehicle, error: vehicleError } = await client
-    .from('vehicles')
-    .select('id, company_id')
-    .eq('company_id', DEMO_COMPANY_ID)
-    .limit(1)
-    .single();
-  if (vehicleError || !vehicle) throw new Error(`No demo vehicle found: ${vehicleError?.message ?? ''}`);
 
   const { data: settings } = await client
     .from('company_settings')
@@ -48,6 +41,26 @@ export async function createTestBooking(
   const ret = dates?.returnAt ?? new Date(pickup.getTime() + 7 * 86_400_000);
   const bookingNumber = `${E2E_BOOKING_PREFIX}${stamp}`;
 
+  // A demo vehicle that is free at these times: the database refuses double bookings
+  // (migration 134), and other tests' bookings or the demo's own may hold the first vehicle.
+  const { data: vehicles, error: vehicleError } = await client
+    .from('vehicles')
+    .select('id')
+    .eq('company_id', DEMO_COMPANY_ID)
+    .order('name');
+  if (vehicleError || !vehicles?.length) throw new Error(`No demo vehicle found: ${vehicleError?.message ?? ''}`);
+  const { data: busy, error: busyError } = await client
+    .from('bookings')
+    .select('vehicle_id')
+    .eq('company_id', DEMO_COMPANY_ID)
+    .not('status', 'in', '(draft,cancelled)')
+    .lt('pickup_at', ret.toISOString())
+    .gt('return_at', pickup.toISOString());
+  if (busyError) throw new Error(`Could not check vehicle availability: ${busyError.message}`);
+  const taken = new Set((busy ?? []).map((b) => b.vehicle_id as string | null));
+  // All busy (e.g. the demo fleet is out today): no vehicle. Checklists don't need one.
+  const vehicle = vehicles.find((v) => !taken.has(v.id as string)) ?? null;
+
   const { data: booking, error: bookingError } = await client
     .from('bookings')
     .insert({
@@ -56,7 +69,7 @@ export async function createTestBooking(
       status,
       pickup_at: pickup.toISOString(),
       return_at: ret.toISOString(),
-      vehicle_id: vehicle.id,
+      vehicle_id: vehicle?.id ?? null,
       customer_name: 'E2E Test Customer',
       customer_phone: '+000000000',
       internal_notes: 'Created by the Playwright e2e suite (checklist-save-reliability). Safe to delete.',
@@ -186,3 +199,15 @@ export async function prepareHandoverForCompletion(
     .eq('company_id', DEMO_COMPANY_ID);
   if (h3.error) throw new Error(`prep handover metadata: ${h3.error.message}`);
 }
+
+/** A demo vehicle with no booking between these times (drafts and cancelled don't count), or null. */
+export async function freeDemoVehicle(client: SupabaseClient, from: Date, to: Date): Promise<string | null> {
+  const [{ data: vehicles }, { data: busy }] = await Promise.all([
+    client.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name'),
+    client.from('bookings').select('vehicle_id').eq('company_id', DEMO_COMPANY_ID)
+      .not('status', 'in', '(draft,cancelled)').lt('pickup_at', to.toISOString()).gt('return_at', from.toISOString()),
+  ]);
+  const taken = new Set((busy ?? []).map((b) => b.vehicle_id as string | null));
+  return ((vehicles ?? []).find((v) => !taken.has(v.id as string))?.id as string | undefined) ?? null;
+}
+

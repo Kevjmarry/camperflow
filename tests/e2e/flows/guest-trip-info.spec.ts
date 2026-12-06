@@ -121,7 +121,7 @@ test('staff see the mileage and arrival settings and the guest\'s arrival detail
   await expect(page.getByTestId('mileage-settings')).toHaveAttribute('data-loaded', 'true', { timeout: 20_000 });
   await expect(page.getByTestId('mileage-km-per-day')).toBeVisible();
 
-  await page.goto(`/${LOCALE}/staff/guest-content`);
+  await page.goto(`/${LOCALE}/staff/guest-content#trip`); // opens that tab
   const sw = page.getByTestId('guest-content-arrival-form');
   await page.locator('details', { has: sw }).locator('summary').click();
   await expect(sw).toBeVisible({ timeout: 20_000 });

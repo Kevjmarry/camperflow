@@ -173,6 +173,39 @@ test('the server fills in who, when and which documents; rows cannot be changed 
   expect(future.error).not.toBeNull();
 });
 
+// Migration 133: each check also records the settings the lawyer saw (never taken from the client),
+// and the card names a setting changed after the check. Changes the demo company's VAT ID for a
+// moment and puts it back.
+test('the record keeps the current settings; a setting changed later is named on the card', async ({ page }) => {
+  test.skip(ownTerms + ownContracts === 0, 'demo company has no published documents');
+  const { data: co } = await db.from('companies').select('vat_id').eq('id', DEMO_COMPANY_ID).single();
+  const { data: cs } = await db.from('company_settings').select('driver_max_age').eq('id', DEMO_COMPANY_ID).single();
+  const { data: row, error } = await db.from('legal_reviews').insert({
+    company_id: DEMO_COMPANY_ID, reviewed_on: '2026-11-30', reviewer: 'E2E settings check',
+    settings: { driver_max_age: 999 },
+  }).select('settings').single();
+  expect(error).toBeNull();
+  const snap = row!.settings as Record<string, unknown>;
+  expect(snap.vat_id ?? null).toBe(co!.vat_id ?? null);
+  expect(snap.driver_max_age ?? null).toBe(cs!.driver_max_age ?? null);
+
+  await page.goto(`/${LOCALE}/staff/settings/terms#lawyer`);
+  const box = page.getByTestId('lawyer-check');
+  await expect(box).toHaveAttribute('data-recorded', 'true', { timeout: 60_000 });
+  await expect(box).toHaveAttribute('data-settings-changed', 'false');
+
+  const original = co!.vat_id as string | null;
+  try {
+    const upd = await db.from('companies').update({ vat_id: `E2E${Date.now()}` }).eq('id', DEMO_COMPANY_ID).select('id');
+    expect((upd.data ?? []).length).toBe(1);
+    await page.reload();
+    await expect(box).toHaveAttribute('data-settings-changed', 'true', { timeout: 60_000 });
+    await expect(box.getByTestId('lawyer-check-settings-changed')).toContainText('VAT ID');
+  } finally {
+    await db.from('companies').update({ vat_id: original }).eq('id', DEMO_COMPANY_ID);
+  }
+});
+
 test('no access to another company’s records, and none for signed-out visitors', async () => {
   const other = DEMO_COMPANY_ID === ALPINE_DEMO_ID ? ALPINE_B_DEMO_ID : ALPINE_DEMO_ID; // the other demo company
   const ins = await db.from('legal_reviews').insert({ company_id: other, reviewed_on: '2026-11-30', reviewer: 'E2E cross-company' });

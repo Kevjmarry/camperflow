@@ -276,11 +276,13 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
       })
     }
     // The total: a price agreed when the request was confirmed; with saved lines and no agreed
-    // price, the rental plus the saved lines; otherwise the request's estimate.
+    // price, the rental plus the saved lines; otherwise today's price from the calculator. Never
+    // the request's own estimate: a caller can send any number there.
     const rental = q.ok ? q.lines.find((l) => l.kind === 'rental') : undefined
+    const calculated = q.ok ? q.total : null
     const agreed = saved.length
-      ? req?.final_price ?? (rental ? Math.round((rental.amount + saved.reduce((a, l) => a + l.amount, 0)) * 100) / 100 : req?.estimated_total)
-      : req?.final_price ?? req?.estimated_total
+      ? req?.final_price ?? (rental ? Math.round((rental.amount + saved.reduce((a, l) => a + l.amount, 0)) * 100) / 100 : calculated)
+      : req?.final_price ?? calculated
     total = agreed != null && Number.isFinite(Number(agreed)) ? Number(agreed) : null
   }
 

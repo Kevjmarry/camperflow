@@ -827,6 +827,10 @@
           "team": {
             "title": "Pozvite tím",
             "help": "Pridajte ľudí, ktorí robia odovzdania a vrátenia."
+          },
+          "guest": {
+            "title": "Informácie pre hostí",
+            "help": "Kontaktné číslo, núdzové čísla a pokyny k prevzatiu. Hostia ich vidia ako prvé."
           }
         },
         "optionalTitle": "Voliteľné nastavenia (už nastavené)",
@@ -1226,7 +1230,8 @@
       "pickupChecklistRequired": "Kontrolný zoznam prevzatia musí byť dokončený pred označením rezervácie ako prenajatej.",
       "returnChecklistRequired": "Kontrolný zoznam vrátenia musí byť dokončený pred označením rezervácie ako dokončenej.",
       "customerLoadFailed": "Načítanie záznamu zákazníka zlyhalo",
-      "reminderMarkFailed": "Označenie pripomienky zlyhalo"
+      "reminderMarkFailed": "Označenie pripomienky zlyhalo",
+      "overlap": "Vozidlo je v tomto čase už rezervované (rezervácia {bookingNumber}). Vyberte iné dátumy alebo iné vozidlo."
     },
     "warning": {
       "vehicleConflict": "Upozornenie: Vozidlo je už rezervované v tomto období (Rezervácia {bookingNumber}). Vyberte prosím iné vozidlo alebo dátumy.",
@@ -1675,16 +1680,17 @@
       "park4night": "Hosťom sa zobrazí karta s odkazmi na App Store a Google Play na aplikáciu Park4night na hľadanie miest na prenocovanie.",
       "emergencyPhoneUsage": "Tieto čísla sú zobrazené hosťom na stránke Núdzové situácie. Nechajte prázdne pre zobrazenie zástupného textu.",
       "textareaHelper": "Udržujte každý bod krátky a čitateľný pre hostí.",
-      "linesEndingHeadings": "Riadky končiace na : = nadpisy.",
-      "mapsLinkNavigate": "Maps odkaz = navigáčná karta.",
+      "linesEndingHeadings": "Nadpis pridáte tak, že riadok ukončíte dvojbodkou, napr. „Plyn:“. Riadky pod ním sa zobrazia pod týmto nadpisom.",
+      "mapsLinkNavigate": "Vložte odkaz na Google Maps na samostatný riadok a hostia dostanú tlačidlo „Navigovať“.",
       "importantBeforePickupHint": "Zobrazené v karte „Dôležité pred prevzatím“.",
       "nearbyPlacesEmpty": "Žiadne okolité miesta nie sú nakonfigurované.",
       "helpIntroHint": "Zobrazené ako úvodný text v kontaktnej karte.",
-      "quickFixesHint": "Riadky s : = názov akordeónu. Nasledujúce riadky = číslové kroky.",
-      "howToVideosHint": "Riadky s : = názov skupiny. YouTube/video odkazy nižšie = vložené prehrávače.",
+      "quickFixesHint": "Napíšte problém ukončený dvojbodkou, napr. „Chladnička nechladí:“, potom jeden krok na riadok. Hostia ťuknú na problém a uvidia očíslované kroky.",
+      "howToVideosHint": "Napíšte názov skupiny ukončený dvojbodkou, napr. „Kúrenie:“, a pod neho vložte odkazy na YouTube alebo iné videá. Hostia si ich pozrú priamo na stránke.",
       "arrivalForm": "Hostia zadajú čas príchodu, spôsob dopravy a či potrebujú parkovanie. Uvidíte to pri rezervácii.",
       "insuranceSummary": "Čo poistenie kryje, spoluúčasť a čo robiť po nehode. Zobrazuje sa na núdzovej stránke hosťa. Nechajte prázdne, ak to nechcete zobraziť.",
-      "guestAddons": "Hostia si vyberú doplnky a balíky na stránke cesty; manažér schváli, kým sa niečo zmení. Vyžaduje doplnok Online rezervácie."
+      "guestAddons": "Hostia si vyberú doplnky a balíky na stránke cesty; manažér schváli, kým sa niečo zmení. Vyžaduje doplnok Online rezervácie.",
+      "beforeReturnChecklist": "Jedna položka na riadok; hostia si ich odškrtnú na stránke vrátenia. Nadpis pridáte tak, že riadok ukončíte dvojbodkou, napr. „Vnútri:“."
     },
     "placeholders": {
       "bringItems": "Posteľná bielizeň\nUteráky\nKempingové stoličky",
@@ -1781,6 +1787,13 @@
       "errorNotConfigured": "AI preklad nie je nakonfigurovaný. Chýba OPENAI_API_KEY.",
       "errorNotEnabled": "Cieľový jazyk nie je povolený v jazykoch hostí.",
       "previewEmpty": "(prázdne)"
+    },
+    "tabs": {
+      "contacts": "Kontakty a núdzové čísla",
+      "trip": "Rezervácia, prevzatie a vrátenie",
+      "guide": "Návod a otázky",
+      "features": "Funkcie pre hostí",
+      "languages": "Jazyky"
     }
   },
   "staffCompany": {
@@ -1873,17 +1886,17 @@
     },
     "reminders": {
       "title": "Pripomienky",
-      "subtitle": "Určuje, ktoré pripomienky sa zobrazujú personálu v dashboarde Operácií.",
+      "subtitle": "Vyberte, ktoré úlohy vidí personál na obrazovke Prevádzka a kedy.",
       "balanceInvoice": {
-        "label": "Zapnúť pripomienky faktúry za zostatok",
-        "helper": "<strong>Rozdelené platby</strong> používajú hlavné okno pripomienky; <strong>vlastné platby</strong> používajú okno vlastnej pripomienky nižšie. Rezervácie s <strong>100 % vopred</strong> alebo bez splatnej platby sú vždy vylúčené.",
+        "label": "Pripomenúť personálu poslať faktúru na doplatok",
+        "helper": "Pre rezervácie platené na dve časti (najprv záloha, zvyšok neskôr) a rezervácie s vlastnou dohodou o platbe. Rezervácie zaplatené naraz alebo bez platby túto pripomienku nikdy nedostanú.",
         "windowLabel": "Doplatok splatný: dní pred prevzatím",
-        "windowHelper": "Pri rozdelených platbách: zvyšok je splatný toľko dní pred prevzatím a od toho dňa sa zobrazí pripomienka doplatku.",
-        "cutoffLabel": "Hranica 100 % vopred (dní pred prevzatím)",
-        "cutoffHelper": "Rezervácie s prevzatím v takom krátkom čase sú považované za <strong>100 % vopred</strong> — žiadna pripomienka zostatku sa nezobrazí.",
-        "exampleHint": "Napr.: 35 & 30 → pripomienky pre rozdelené platby sa zobrazujú 31–35 dní pred prevzatím.",
-        "customWindowLabel": "Okno pripomienky pre vlastnú platbu (dní pred prevzatím)",
-        "customWindowHelper": "Platí len pre vlastné platby (napr. platba pri prevzatí, barter, manuálna dohoda)."
+        "windowHelper": "Pripomienka sa zobrazuje od tohto dňa, kým faktúru neoznačíte ako odoslanú. Príklad: 30 → prevzatie 1. júla, pripomienka od 1. júna.",
+        "cutoffLabel": "Neskoré rezervácie platia celú sumu: dní pred prevzatím",
+        "cutoffHelper": "Vaše pravidlo pre neskoré rezervácie: hosť, ktorý rezervuje takto blízko k prevzatiu, zaplatí všetko naraz, takže nie je čo doplácať.",
+        "exampleHint": "Príklad: doplatok 30, neskoré rezervácie 14. Prevzatie 1. júla → pripomienka doplatku od 1. júna. Rezervované 20. júna → zaplatené naraz, bez pripomienky.",
+        "customWindowLabel": "Vlastné dohody: dní pred prevzatím",
+        "customWindowHelper": "Pre rezervácie s vlastnou dohodou, napríklad platba pri prevzatí. Zobrazuje sa na stránke rezervácie."
       },
       "preArrival": {
         "label": "Zapnúť správové pripomienky pred príchodom",
@@ -3178,7 +3191,8 @@
     "rebook": {
       "label": "Vracajúci sa hosť",
       "value": "−{percent} % z prenájmu (predchádzajúca rezervácia {number})"
-    }
+    },
+    "estimateDiffers": "Odhad poslaný s touto žiadosťou sa líši od dnešnej ceny. Pred potvrdením skontrolujte cenu."
   },
   "staffNotifications": {
     "back": "Späť",
@@ -4266,7 +4280,8 @@
       "failed": "Dokumenty sa teraz nepodarilo prečítať. Skúste to neskôr.",
       "value": "Skontrolujte hodnotu „{field}“.",
       "nothing": "Zaškrtnite aspoň jednu hodnotu na uloženie.",
-      "save": "Uloženie zlyhalo. Skontrolujte hodnoty a skúste znova."
+      "save": "Uloženie zlyhalo. Skontrolujte hodnoty a skúste znova.",
+      "notConfigured": "Čítanie dokumentov zatiaľ nie je zapnuté. Kontaktujte podporu CamperFlow."
     },
     "fileError": {
       "unsupported": "{name}: tento typ súboru nie je podporovaný (použite PDF, Word .docx alebo .txt).",
@@ -4396,7 +4411,8 @@
       "noDocuments": "Nenašli sa zverejnené VOP ani zmluva. Najprv ich zverejnite alebo vyberte súbory na kontrolu.",
       "invalid": "Vyberte najviac 3 súbory, každý do 5 MB.",
       "failed": "Dokumenty sa teraz nepodarilo skontrolovať. Skúste to neskôr.",
-      "save": "Uloženie zlyhalo. Skúste znova."
+      "save": "Uloženie zlyhalo. Skúste znova.",
+      "notConfigured": "Kontrola dokumentov zatiaľ nie je zapnutá. Kontaktujte podporu CamperFlow."
     }
   },
   "bookingArrival": {
@@ -4481,7 +4497,25 @@
       "currentBy": "Skontrolované {date}, skontroloval(a) {reviewer}.",
       "none": "Kontrola zatiaľ nie je zaznamenaná.",
       "changed": "Zmenené od kontroly právnikom: {list}. Požiadajte ho, aby si pozrel novú verziu.",
-      "error": "Nepodarilo sa uložiť. Skontrolujte dátum a skúste to znova."
+      "error": "Nepodarilo sa uložiť. Skontrolujte dátum a skúste to znova.",
+      "settingsChanged": "Odvtedy sa zmenili nastavenia: {list}. Opýtajte sa právnika, či dokumenty stále sedia.",
+      "setting": {
+        "name": "názov firmy",
+        "address": "adresa",
+        "email": "e-mail",
+        "registration_id": "IČO",
+        "vat_id": "IČ DPH",
+        "pickup_time": "čas prevzatia",
+        "dropoff_time": "čas vrátenia",
+        "contract_pickup_place": "miesto prevzatia",
+        "final_payment_due_days": "dni do doplatku",
+        "driver_min_age": "minimálny vek vodiča",
+        "driver_max_age": "maximálny vek vodiča",
+        "driver_min_licence_years": "roky s vodičským preukazom",
+        "id_photo_retention_days": "doba uchovania fotiek dokladov",
+        "contract_signing_mode": "ako podpisujú súkromné osoby",
+        "contract_signing_mode_company": "ako podpisujú firmy"
+      }
     }
   }
 }

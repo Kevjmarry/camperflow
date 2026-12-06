@@ -71,7 +71,7 @@ test('off by default: nothing offered, no tickets', async () => {
 });
 
 test('managers switch it on from the Guest content page', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/guest-content`);
+  await page.goto(`/${LOCALE}/staff/guest-content#features`); // opens that tab
   await page.getByTestId('guest-content-vehicle-photos').click({ timeout: 60_000 });
   const box = page.getByTestId('vehicle-photos-settings');
   await expect(box).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
