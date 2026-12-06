@@ -130,15 +130,18 @@ jobs:
           retention-days: 14
 
   # The check the "Protect master" ruleset requires: green only when both runs are green.
+  # It also runs (and fails) when the Preview deployment itself failed: a skipped
+  # required check counts as passed, which once let an unbuilt PR auto-merge (#74).
   e2e-mobile:
     needs: e2e-suite
     if: >-
       always() &&
-      github.event.deployment_status.state == 'success' &&
+      contains(fromJSON('["success", "failure", "error"]'), github.event.deployment_status.state) &&
       startsWith(github.event.deployment_status.environment, 'Preview')
     runs-on: ubuntu-24.04
     steps:
       - name: Both runs passed?
         run: |
+          echo "preview deployment: ${{ github.event.deployment_status.state }}"
           echo "e2e-suite: ${{ needs.e2e-suite.result }}"
           [ "${{ needs.e2e-suite.result }}" = "success" ]
