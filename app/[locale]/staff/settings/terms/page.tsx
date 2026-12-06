@@ -9,6 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { TERMS_LOCALES, MAX_TERMS_PDF_BYTES, termsPublicUrl, type LegalDocument, type TermsLocale } from '@/lib/legal/terms'
 import ContractTemplateEditor from '@/components/staff/ContractTemplateEditor'
+import LawyerReviewPack from '@/components/staff/LawyerReviewPack'
 
 // Digital booking flow, Phase 1 (migration 105): "Terms & conditions".
 // Managers upload the T&C PDF per language and publish it as a new version; older versions
@@ -165,6 +166,8 @@ export default function TermsSettingsPage() {
             </section>
 
             {loaded && companyId && <ContractTemplateEditor companyId={companyId} canManage={canManage} locale={locale} />}
+
+            {loaded && companyId && canManage && <LawyerReviewPack companyId={companyId} locale={locale} />}
           </div>
         </div>
       </div>
