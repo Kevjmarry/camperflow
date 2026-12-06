@@ -843,7 +843,8 @@
           "widgetShown": "Ceny są widoczne w widżecie rezerwacji.",
           "seasonsNone": "Brak sezonów: zawsze obowiązuje cena bazowa.",
           "seasons": "{count, plural, one {# sezon} few {# sezony} other {# sezonów}} z własnymi cenami."
-        }
+        },
+        "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę"
       }
     },
     "checklistsPage": {
@@ -3842,5 +3843,48 @@
     "saved": "Zapisano",
     "errorRange": "Wpisz liczbę całkowitą od {min} do {max}.",
     "errorSave": "Nie udało się zapisać. Spróbuj ponownie."
+  },
+  "documentImport": {
+    "title": "Przyspiesz konfigurację na podstawie dokumentów",
+    "help": "Prześlij regulamin lub umowę najmu (PDF, Word lub tekst, do 3 plików). Zaproponujemy na ich podstawie ustawienia; sprawdzasz każde i zapisujesz tylko zaznaczone.",
+    "read": "Czytaj dokumenty",
+    "reading": "Czytanie… (do minuty)",
+    "privacy": "Pliki są czytane raz i nie są przechowywane. Do OpenAI wysyłany jest tylko ich tekst, aby znaleźć ustawienia.",
+    "foundTitle": "Oto co znaleźliśmy: zaznacz poprawne",
+    "notesTitle": "Także w Twoich dokumentach (do wglądu, nie jest zapisywane)",
+    "noneFound": "Nie znaleziono nic wystarczająco jasnego. Ustawienia poniżej możesz wypełnić ręcznie.",
+    "now": "Teraz: {value}",
+    "empty": "puste",
+    "save": "Zapisz zaznaczone",
+    "saved": "Zapisano. Strona przeładuje się z nowymi wartościami.",
+    "errors": {
+      "invalid": "Wybierz od 1 do 3 plików, każdy do 5 MB.",
+      "failed": "Nie udało się teraz odczytać dokumentów. Spróbuj później.",
+      "value": "Sprawdź wartość „{field}”.",
+      "nothing": "Zaznacz co najmniej jedną wartość do zapisania.",
+      "save": "Nie udało się zapisać. Sprawdź wartości i spróbuj ponownie."
+    },
+    "fileError": {
+      "unsupported": "{name}: ten typ pliku nie jest obsługiwany (użyj PDF, Word .docx lub .txt).",
+      "unreadable": "{name}: nie znaleziono tekstu (zeskanowanego PDF nie da się odczytać)."
+    },
+    "fields": {
+      "company_name": "Nazwa firmy",
+      "address": "Adres",
+      "email": "E-mail",
+      "registration_id": "Numer rejestrowy (KRS/REGON)",
+      "vat_id": "NIP",
+      "pickup_time": "Godzina odbioru",
+      "dropoff_time": "Godzina zwrotu",
+      "final_payment_due_days": "Dopłata płatna (dni przed odbiorem)",
+      "driver_min_age": "Minimalny wiek kierowcy",
+      "driver_max_age": "Maksymalny wiek kierowcy",
+      "driver_min_licence_years": "Minimalny staż prawa jazdy (lata)",
+      "note_deposit": "Kaucja",
+      "note_mileage": "Kilometry",
+      "note_fuel": "Paliwo",
+      "note_cancellation": "Rezygnacja",
+      "note_pets_smoking": "Zwierzęta i palenie"
+    }
   }
 }

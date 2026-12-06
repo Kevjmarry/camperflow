@@ -11,6 +11,7 @@ import BackLink from "@/components/staff/BackLink";
 import DriverRequirementsSection from "@/components/staff/DriverRequirementsSection";
 import BookingSlotsSection from "@/components/staff/BookingSlotsSection";
 import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection";
+import DocumentImport from "@/components/staff/DocumentImport";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -389,6 +390,11 @@ export default function CompanySettingsPage() {
               {isAdmin ? t("description.admin") : t("description.viewer")}
             </p>
           </div>
+
+          {/* Speed up setup: suggestions from the company's own T&Cs / contract (managers) */}
+          {company?.id && isAdmin && (
+            <DocumentImport companyId={company.id} onSaved={() => setTimeout(() => window.location.reload(), 1500)} />
+          )}
 
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
 
