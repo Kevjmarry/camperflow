@@ -1858,13 +1858,16 @@
     },
     "loading": "Načítání nastavení společnosti…",
     "bookingDefaults": {
-      "title": "Výchozí nastavení rezervací",
+      "title": "Vyzvednutí a vrácení",
       "pickupTimeLabel": "Výchozí čas vyzvednutí",
-      "pickupTimeHelper": "Používáno jako výchozí čas vyzvednutí pro nové rezervace.",
+      "pickupTimeHelper": "Pro nové rezervace a potvrzené žádosti z widgetu.",
       "dropoffTimeLabel": "Výchozí čas vrácení",
-      "dropoffTimeHelper": "Používáno jako výchozí čas vrácení pro nové rezervace.",
+      "dropoffTimeHelper": "Pro nové rezervace a potvrzené žádosti z widgetu.",
       "timezoneLabel": "Časové pásmo společnosti",
-      "timezoneHelper": "Používáno pro import rezervací a zobrazení dat."
+      "timezoneHelper": "Používáno pro import rezervací a zobrazení dat.",
+      "help": "Jediné místo pro vyzvednutí a vrácení. Nové rezervace a potvrzené žádosti z widgetu dostanou tyto časy; každá rezervace pak může mít vlastní čas a její smlouva uvádí tento čas. Chcete-li, aby si hosté vybrali čas, přidejte níže časové sloty.",
+      "placeLabel": "Místo vyzvednutí a vrácení",
+      "placeHelper": "Uvádí se ve smlouvách. Nechte prázdné, pokud se mění."
     },
     "reminders": {
       "title": "Připomínky",
@@ -3492,8 +3495,8 @@
     "none": "Zatím žádné šablony smluv.",
     "open": "Otevřít v editoru",
     "defaults": {
-      "title": "Výchozí údaje ve smlouvě",
-      "help": "Vyplní se do každé nové smlouvy; personál je může u rezervace změnit. Prázdné časy = časy z rezervace.",
+      "title": "Podepisování smluv",
+      "help": "Každá smlouva uvádí vlastní časy vyzvednutí a vrácení své rezervace.",
       "place": "Místo převzetí a vrácení",
       "pickupTime": "Čas převzetí",
       "returnTime": "Čas vrácení",
@@ -3505,7 +3508,9 @@
         "company": "Firemní nájemci podepisují",
         "tablet": "Na tabletu",
         "paper": "Na papíře"
-      }
+      },
+      "fromCompany": "Místo vyzvednutí a výchozí časy nastavíte v",
+      "fromCompanyLink": "Společnost → Vyzvednutí a vrácení"
     },
     "errors": {
       "generic": "Něco se pokazilo. Zkuste to znovu.",

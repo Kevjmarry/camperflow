@@ -325,8 +325,8 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     } : null,
     defaults: {
       pickupPlace: (settings?.contract_pickup_place as string) ?? null,
-      pickupTime: (settings?.contract_pickup_time as string) ?? null,
-      returnTime: (settings?.contract_return_time as string) ?? null,
+      pickupTime: null, // the booking's own times are printed (fields.ts falls back to them)
+      returnTime: null,
     },
     lines,
     equipment: equipmentRows(eq, locale),

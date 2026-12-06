@@ -1858,13 +1858,16 @@
     },
     "loading": "Ładowanie ustawień firmy...",
     "bookingDefaults": {
-      "title": "Domyślne ustawienia rezerwacji",
+      "title": "Odbiór i zwrot",
       "pickupTimeLabel": "Domyślna godzina odbioru",
-      "pickupTimeHelper": "Stosowana w nowych rezerwacjach jako domyślna godzina odbioru.",
+      "pickupTimeHelper": "Dla nowych rezerwacji i potwierdzonych zapytań z widżetu.",
       "dropoffTimeLabel": "Domyślna godzina zwrotu",
-      "dropoffTimeHelper": "Stosowana w nowych rezerwacjach jako domyślna godzina zwrotu.",
+      "dropoffTimeHelper": "Dla nowych rezerwacji i potwierdzonych zapytań z widżetu.",
       "timezoneLabel": "Strefa czasowa firmy",
-      "timezoneHelper": "Używana przy importach rezerwacji i wyświetlaniu dat."
+      "timezoneHelper": "Używana przy importach rezerwacji i wyświetlaniu dat.",
+      "help": "Jedno miejsce dla odbioru i zwrotu. Nowe rezerwacje i potwierdzone zapytania z widżetu otrzymują te godziny; potem każda rezerwacja może mieć własną godzinę, a jej umowa pokazuje tę godzinę. Aby goście mogli wybrać godzinę, dodaj poniżej przedziały czasowe.",
+      "placeLabel": "Miejsce odbioru i zwrotu",
+      "placeHelper": "Drukowane w umowach. Zostaw puste, jeśli się zmienia."
     },
     "reminders": {
       "title": "Przypomnienia",
@@ -3492,8 +3495,8 @@
     "none": "Brak szablonów umów.",
     "open": "Otwórz w edytorze",
     "defaults": {
-      "title": "Domyślne dane w umowie",
-      "help": "Wpisywane do każdej nowej umowy; personel może je zmienić dla rezerwacji. Puste godziny = godziny z rezerwacji.",
+      "title": "Podpisywanie umów",
+      "help": "Każda umowa pokazuje własne godziny odbioru i zwrotu swojej rezerwacji.",
       "place": "Miejsce odbioru i zwrotu",
       "pickupTime": "Godzina odbioru",
       "returnTime": "Godzina zwrotu",
@@ -3505,7 +3508,9 @@
         "company": "Najemcy firmowi podpisują",
         "tablet": "Na tablecie",
         "paper": "Na papierze"
-      }
+      },
+      "fromCompany": "Miejsce odbioru i domyślne godziny ustawisz w",
+      "fromCompanyLink": "Firma → Odbiór i zwrot"
     },
     "errors": {
       "generic": "Coś poszło nie tak. Spróbuj ponownie.",

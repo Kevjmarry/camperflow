@@ -1858,13 +1858,16 @@
     },
     "loading": "Unternehmenseinstellungen werden geladen...",
     "bookingDefaults": {
-      "title": "Buchungsstandards",
+      "title": "Abholung & Rückgabe",
       "pickupTimeLabel": "Standard-Abholzeit",
-      "pickupTimeHelper": "Wird neuen Buchungen als Standard-Abholzeit zugewiesen.",
+      "pickupTimeHelper": "Für neue Buchungen und bestätigte Widget-Anfragen.",
       "dropoffTimeLabel": "Standard-Rückgabezeit",
-      "dropoffTimeHelper": "Wird neuen Buchungen als Standard-Rückgabezeit zugewiesen.",
+      "dropoffTimeHelper": "Für neue Buchungen und bestätigte Widget-Anfragen.",
       "timezoneLabel": "Zeitzone des Unternehmens",
-      "timezoneHelper": "Wird für Buchungsimporte und Datumsanzeigen verwendet."
+      "timezoneHelper": "Wird für Buchungsimporte und Datumsanzeigen verwendet.",
+      "help": "Die eine Stelle für Abholung und Rückgabe. Neue Buchungen und bestätigte Widget-Anfragen erhalten diese Zeiten; danach kann jede Buchung ihre eigene Zeit haben, und ihr Vertrag zeigt diese Zeit. Damit Gäste eine Zeit wählen können, fügen Sie unten Zeitfenster hinzu.",
+      "placeLabel": "Ort der Abholung und Rückgabe",
+      "placeHelper": "Steht in den Verträgen. Leer lassen, wenn er wechselt."
     },
     "reminders": {
       "title": "Erinnerungen",
@@ -3492,8 +3495,8 @@
     "none": "Noch keine Vertragsvorlagen.",
     "open": "Im Editor öffnen",
     "defaults": {
-      "title": "Standardwerte im Vertrag",
-      "help": "Werden in jeden neuen Vertrag eingesetzt; das Personal kann sie pro Buchung ändern. Ohne Uhrzeiten gelten die Zeiten der Buchung.",
+      "title": "Vertragsunterzeichnung",
+      "help": "Jeder Vertrag zeigt die eigenen Abhol- und Rückgabezeiten seiner Buchung.",
       "place": "Abhol- und Rückgabeort",
       "pickupTime": "Abholzeit",
       "returnTime": "Rückgabezeit",
@@ -3505,7 +3508,9 @@
         "company": "Firmenmieter unterschreiben",
         "tablet": "Auf dem Tablet",
         "paper": "Auf Papier"
-      }
+      },
+      "fromCompany": "Abholort und Standardzeiten stellen Sie ein unter",
+      "fromCompanyLink": "Firma → Abholung & Rückgabe"
     },
     "errors": {
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",

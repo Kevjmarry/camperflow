@@ -42,6 +42,7 @@ export default function CompanySettingsPage() {
     registration_id: "",
     vat_id: "",
     map_link: "",
+    contract_pickup_place: "",
     pre_arrival_days_before_pickup: "3",
     return_prep_days_before_return: "3",
   });
@@ -137,7 +138,7 @@ export default function CompanySettingsPage() {
       const [{ data }, { data: companyRow }] = await Promise.all([
         supabase
           .from("company_settings")
-          .select("pickup_time, dropoff_time, final_payment_due_days, final_payment_urgent_days, custom_payment_reminder_days, final_payment_reminders_enabled, pre_arrival_reminders_enabled, return_prep_reminders_enabled, company_timezone, pre_arrival_whatsapp_template, return_prep_whatsapp_template, map_link, pre_arrival_days_before_pickup, return_prep_days_before_return, default_guest_language")
+          .select("pickup_time, dropoff_time, contract_pickup_place, final_payment_due_days, final_payment_urgent_days, custom_payment_reminder_days, final_payment_reminders_enabled, pre_arrival_reminders_enabled, return_prep_reminders_enabled, company_timezone, pre_arrival_whatsapp_template, return_prep_whatsapp_template, map_link, pre_arrival_days_before_pickup, return_prep_days_before_return, default_guest_language")
           .eq("id", company.id)
           .maybeSingle(),
         supabase
@@ -162,6 +163,7 @@ export default function CompanySettingsPage() {
                                     : "1",
           company_timezone: (data as any).company_timezone ?? "Europe/Bratislava",
           map_link: (data as any).map_link ?? "",
+          contract_pickup_place: (data as any).contract_pickup_place ?? "",
           pre_arrival_days_before_pickup: (data as any).pre_arrival_days_before_pickup != null
                                     ? String((data as any).pre_arrival_days_before_pickup)
                                     : "3",
@@ -284,6 +286,7 @@ export default function CompanySettingsPage() {
           pre_arrival_whatsapp_template:    preArrivalTemplate.trim() || null,
           return_prep_whatsapp_template:    returnPrepTemplate.trim() || null,
           map_link:                         formData.map_link.trim() || null,
+          contract_pickup_place:            formData.contract_pickup_place.trim().slice(0, 200) || null,
           pre_arrival_days_before_pickup:   parsedPreArrivalDays,
           return_prep_days_before_return:   parsedReturnPrepDays,
         })
@@ -550,12 +553,22 @@ export default function CompanySettingsPage() {
               </div>
             </div>
 
-            {/* Booking Defaults */}
-            <div>
-              <h2 style={{ fontSize: "20px", marginBottom: "var(--space-4)", color: "rgb(var(--text))" }}>
+            {/* Pickup & return: the one place for times and place (bookings, widget requests, contracts) */}
+            <div id="pickup-return" data-testid="pickup-return">
+              <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
                 {t("bookingDefaults.title")}
               </h2>
+              <p className="helper-text" style={{ marginBottom: "var(--space-4)" }}>{t("bookingDefaults.help")}</p>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "var(--space-4)" }}>
+                <div style={{ gridColumn: "1 / -1" }}>
+                  <label htmlFor="contract_pickup_place" className="label">{t("bookingDefaults.placeLabel")}</label>
+                  <input
+                    id="contract_pickup_place" name="contract_pickup_place" type="text" className="input" maxLength={200}
+                    value={formData.contract_pickup_place} onChange={handleChange} data-testid="pickup-place"
+                    disabled={!isAdmin} style={{ width: "100%" }}
+                  />
+                  <p className="helper-text">{t("bookingDefaults.placeHelper")}</p>
+                </div>
                 <div>
                   <label htmlFor="pickup_time" className="label">{t("bookingDefaults.pickupTimeLabel")}</label>
                   <input
@@ -610,11 +623,11 @@ export default function CompanySettingsPage() {
               </div>
             </div>
 
-            {/* Driver requirements (migration 113): saves on its own */}
-            {company?.id && <DriverRequirementsSection companyId={company.id} isAdmin={isAdmin} />}
-
             {/* Pickup and return slots for guests (migration 122): saves on its own */}
             {company?.id && <BookingSlotsSection companyId={company.id} isAdmin={isAdmin} />}
+
+            {/* Driver requirements (migration 113): saves on its own */}
+            {company?.id && <DriverRequirementsSection companyId={company.id} isAdmin={isAdmin} />}
 
             {/* ID photo retention (migration 129): saves on its own */}
             {company?.id && <IdPhotoRetentionSection companyId={company.id} isAdmin={isAdmin} />}

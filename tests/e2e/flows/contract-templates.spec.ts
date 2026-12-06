@@ -155,14 +155,10 @@ test('the editor shows problems, previews, and saves the contract defaults', asy
   expect(preview.status()).toBe(200);
   await expect(page.getByTestId('contract-error')).toHaveCount(0);
 
-  // Contract defaults
-  await page.getByTestId('contract-default-place').fill('E2E Depot');
-  await page.getByTestId('contract-default-pickup').fill('12:00');
-  await page.getByTestId('contract-default-return').fill('11:30');
+  // Contract defaults: only the signing mode here; place and times live on Company → Pickup & return.
+  await expect(page.getByTestId('contract-defaults-company-link')).toHaveAttribute('href', `/${LOCALE}/staff/company#pickup-return`);
   await page.getByTestId('contract-defaults-save').click();
   await expect(page.getByTestId('contract-defaults-msg')).toBeVisible({ timeout: 15_000 });
-  const { data } = await db.from('company_settings').select('contract_pickup_place, contract_pickup_time, contract_return_time').eq('id', DEMO_COMPANY_ID).single();
-  expect(data).toMatchObject({ contract_pickup_place: 'E2E Depot', contract_pickup_time: '12:00:00', contract_return_time: '11:30:00' });
 });
 
 test('contracts: one open per booking, drafts editable, signing needs the files, managers void', async () => {

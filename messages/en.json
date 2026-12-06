@@ -1858,13 +1858,16 @@
     },
     "loading": "Loading company settings...",
     "bookingDefaults": {
-      "title": "Booking defaults",
-      "pickupTimeLabel": "Default pick-up time",
-      "pickupTimeHelper": "Applied to new bookings as the default pick-up time.",
+      "title": "Pickup & return",
+      "pickupTimeLabel": "Default pickup time",
+      "pickupTimeHelper": "For new bookings and confirmed widget requests.",
       "dropoffTimeLabel": "Default return time",
-      "dropoffTimeHelper": "Applied to new bookings as the default return time.",
+      "dropoffTimeHelper": "For new bookings and confirmed widget requests.",
       "timezoneLabel": "Company timezone",
-      "timezoneHelper": "Used for booking imports and date display."
+      "timezoneHelper": "Used for booking imports and date display.",
+      "help": "The one place for pickup and return. New bookings and confirmed widget requests get these times; each booking can then have its own time, and its contract shows that time. To let guests choose a time, add slots below.",
+      "placeLabel": "Pickup and return place",
+      "placeHelper": "Printed on contracts. Leave empty if it varies."
     },
     "reminders": {
       "title": "Reminders",
@@ -3492,8 +3495,8 @@
     "none": "No contract templates yet.",
     "open": "Open in editor",
     "defaults": {
-      "title": "Defaults on the contract",
-      "help": "Filled into every new contract; staff can change them per booking. Leave the times empty to use the booking's own times.",
+      "title": "Contract signing",
+      "help": "Each contract shows its booking's own pickup and return times.",
       "place": "Pickup and return place",
       "pickupTime": "Pickup time",
       "returnTime": "Return time",
@@ -3505,7 +3508,9 @@
         "company": "Company renters sign",
         "tablet": "On the tablet",
         "paper": "On paper"
-      }
+      },
+      "fromCompany": "The pickup place and default times are set in",
+      "fromCompanyLink": "Company → Pickup & return"
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",

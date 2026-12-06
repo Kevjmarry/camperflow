@@ -1858,13 +1858,16 @@
     },
     "loading": "Načítavanie nastavení spoločnosti...",
     "bookingDefaults": {
-      "title": "Predvolené nastavenia rezervácií",
+      "title": "Prevzatie a vrátenie",
       "pickupTimeLabel": "Predvolený čas prevzatia",
-      "pickupTimeHelper": "Aplikuje sa na nové rezervácie ako predvolený čas prevzatia.",
+      "pickupTimeHelper": "Pre nové rezervácie a potvrdené žiadosti z widgetu.",
       "dropoffTimeLabel": "Predvolený čas odovzdania",
-      "dropoffTimeHelper": "Aplikuje sa na nové rezervácie ako predvolený čas odovzdania.",
+      "dropoffTimeHelper": "Pre nové rezervácie a potvrdené žiadosti z widgetu.",
       "timezoneLabel": "Časové pásmo spoločnosti",
-      "timezoneHelper": "Používa sa pri importe rezervácií a zobrazovaní dátumov."
+      "timezoneHelper": "Používa sa pri importe rezervácií a zobrazovaní dátumov.",
+      "help": "Jediné miesto pre prevzatie a vrátenie. Nové rezervácie a potvrdené žiadosti z widgetu dostanú tieto časy; každá rezervácia potom môže mať vlastný čas a jej zmluva uvádza tento čas. Ak chcete, aby si hostia vybrali čas, pridajte nižšie časové sloty.",
+      "placeLabel": "Miesto prevzatia a vrátenia",
+      "placeHelper": "Uvádza sa v zmluvách. Nechajte prázdne, ak sa mení."
     },
     "reminders": {
       "title": "Pripomienky",
@@ -3492,8 +3495,8 @@
     "none": "Zatiaľ žiadne šablóny zmlúv.",
     "open": "Otvoriť v editore",
     "defaults": {
-      "title": "Predvolené údaje v zmluve",
-      "help": "Vyplnia sa do každej novej zmluvy; personál ich môže pri rezervácii zmeniť. Ak časy necháte prázdne, použijú sa časy z rezervácie.",
+      "title": "Podpisovanie zmlúv",
+      "help": "Každá zmluva uvádza vlastné časy prevzatia a vrátenia svojej rezervácie.",
       "place": "Miesto prevzatia a vrátenia",
       "pickupTime": "Čas prevzatia",
       "returnTime": "Čas vrátenia",
@@ -3505,7 +3508,9 @@
         "company": "Firemní nájomcovia podpisujú",
         "tablet": "Na tablete",
         "paper": "Na papieri"
-      }
+      },
+      "fromCompany": "Miesto prevzatia a predvolené časy nastavíte v",
+      "fromCompanyLink": "Spoločnosť → Prevzatie a vrátenie"
     },
     "errors": {
       "generic": "Niečo sa pokazilo. Skúste to znova.",
