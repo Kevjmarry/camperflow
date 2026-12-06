@@ -250,7 +250,8 @@ try{
 
   // Guest portal PR 1: trip timeline (token-checked, migration 110) and the packing list.
   const tp = await getTranslations({ locale, namespace: "guestPortal" });
-  // Guest portal PR 3 (migration 121): the "Add extras" card when the company offers it.
+  // Guest portal PRs 2 and 3 (migrations 120, 121): trip info, and the "Add extras" card when offered.
+  const [{ data: tripRaw }, { data: contentRaw }, { data: addonsRaw }, { data: infoRaw }] = await Promise.all([
     supabase.rpc("get_guest_trip_status", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
     booking.company_id
       ? supabase.from("company_settings").select("included_items, guest_content_i18n").eq("id", booking.company_id).maybeSingle()
