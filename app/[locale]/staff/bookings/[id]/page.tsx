@@ -2012,6 +2012,7 @@ export default function BookingDetailPage() {
 
               <a
                 href={`/api/staff/bookings/${id}/evidence-zip`}
+                data-testid="download-evidence-zip"
                 className="btn btn-secondary"
                 style={{ minWidth: '120px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
               >
