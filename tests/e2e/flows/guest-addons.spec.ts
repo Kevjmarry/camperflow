@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
-import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { createTestBooking, freeDemoVehicle, type TestBooking } from '../fixtures/checklist-data';
 
 // Guest portal PR 3 (migration 121): guests ask for extras before pickup; managers approve or decline.
 // - Only with the main guest link, only when the company switched it on, only before pickup.
@@ -172,8 +172,13 @@ test('a declined request shows the reason to the guest; it closes at pickup', as
   await expect(page.getByTestId('addons-booked')).toContainText(`E2E-ADDON-A-${RUN}`);
 
   // After pickup: read-only.
-  // No vehicle: a pickup moved to now would clash with other bookings of that vehicle (migration 134).
-  await db.from('bookings').update({ pickup_at: new Date(Date.now() - 3_600_000).toISOString(), vehicle_id: null }).eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
+  // Pickup moved to an hour ago, on a vehicle that is free around now (migration 134 refuses
+  // double bookings; add-ons need a vehicle, so it can't simply be removed).
+  const from = new Date(Date.now() - 3_600_000), to = new Date(Date.now() + 3_600_000);
+  const free = await freeDemoVehicle(db, from, to);
+  test.skip(!free, 'every demo vehicle is booked right now, so the booking cannot be moved to today');
+  expect((await db.from('bookings').update({ pickup_at: from.toISOString(), return_at: to.toISOString(), vehicle_id: free })
+    .eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
   expect((await ask(token, { [ids.B]: 1 })).error).toBe('locked');
   await page.reload();
   await expect(page.getByTestId('addons-locked')).toBeVisible({ timeout: 20_000 });

@@ -58,8 +58,8 @@ export async function createTestBooking(
     .gt('return_at', pickup.toISOString());
   if (busyError) throw new Error(`Could not check vehicle availability: ${busyError.message}`);
   const taken = new Set((busy ?? []).map((b) => b.vehicle_id as string | null));
-  const vehicle = vehicles.find((v) => !taken.has(v.id as string));
-  if (!vehicle) throw new Error('Every demo vehicle is booked at the test booking times; pass other dates');
+  // All busy (e.g. the demo fleet is out today): no vehicle. Checklists don't need one.
+  const vehicle = vehicles.find((v) => !taken.has(v.id as string)) ?? null;
 
   const { data: booking, error: bookingError } = await client
     .from('bookings')
@@ -69,7 +69,7 @@ export async function createTestBooking(
       status,
       pickup_at: pickup.toISOString(),
       return_at: ret.toISOString(),
-      vehicle_id: vehicle.id,
+      vehicle_id: vehicle?.id ?? null,
       customer_name: 'E2E Test Customer',
       customer_phone: '+000000000',
       internal_notes: 'Created by the Playwright e2e suite (checklist-save-reliability). Safe to delete.',
@@ -199,3 +199,15 @@ export async function prepareHandoverForCompletion(
     .eq('company_id', DEMO_COMPANY_ID);
   if (h3.error) throw new Error(`prep handover metadata: ${h3.error.message}`);
 }
+
+/** A demo vehicle with no booking between these times (drafts and cancelled don't count), or null. */
+export async function freeDemoVehicle(client: SupabaseClient, from: Date, to: Date): Promise<string | null> {
+  const [{ data: vehicles }, { data: busy }] = await Promise.all([
+    client.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name'),
+    client.from('bookings').select('vehicle_id').eq('company_id', DEMO_COMPANY_ID)
+      .not('status', 'in', '(draft,cancelled)').lt('pickup_at', to.toISOString()).gt('return_at', from.toISOString()),
+  ]);
+  const taken = new Set((busy ?? []).map((b) => b.vehicle_id as string | null));
+  return ((vehicles ?? []).find((v) => !taken.has(v.id as string))?.id as string | undefined) ?? null;
+}
+

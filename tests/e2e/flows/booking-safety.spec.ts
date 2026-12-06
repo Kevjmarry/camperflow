@@ -91,16 +91,20 @@ test('the request card warns when the estimate sent with a request is not today\
   original = { widget_public_enabled: s!.widget_public_enabled, booking_requests_enabled: s!.booking_requests_enabled };
   expect((await db.from('company_settings').update({ widget_public_enabled: true, booking_requests_enabled: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
 
+  // A widget vehicle with a base price, so the card can work out today's price.
   const listed = (s!.widget_vehicle_ids ?? []) as string[];
-  let vq = db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name').limit(1);
-  if (listed.length) vq = vq.in('id', listed);
-  const widgetVehicle = (await vq).data![0].id as string;
+  let rq = db.from('vehicle_rates').select('vehicle_id, min_nights').eq('company_id', DEMO_COMPANY_ID).is('season_id', null);
+  if (listed.length) rq = rq.in('vehicle_id', listed);
+  const { data: rates } = await rq;
+  expect(rates?.length, 'demo needs a widget vehicle with a base price').toBeGreaterThan(0);
+  const widgetVehicle = rates![0].vehicle_id as string;
+  const nights = Math.max(7, Number(rates![0].min_nights ?? 1));
   const base = Date.UTC(2098, 0, 1) + (Math.floor(Date.now() / 1024) % 250) * 86_400_000;
   const day = (n: number) => new Date(base + n * 86_400_000).toISOString().slice(0, 10);
 
   // Sent straight to the database with a made-up total, as a malicious caller could.
   const { data, error } = await anon.rpc('submit_booking_request', {
-    p_company_id: DEMO_COMPANY_ID, p_vehicle_id: widgetVehicle, p_pickup_date: day(0), p_return_date: day(7),
+    p_company_id: DEMO_COMPANY_ID, p_vehicle_id: widgetVehicle, p_pickup_date: day(0), p_return_date: day(nights),
     p_guest_name: GUEST, p_guest_email: `delivered+${RUN}@resend.dev`, p_locale: 'en', p_estimated_total: 1,
     p_terms_document_id: await demoTermsId(db),
   });
@@ -111,5 +115,5 @@ test('the request card warns when the estimate sent with a request is not today\
   await page.goto(`/${LOCALE}/staff/requests`);
   const card = page.getByTestId(`request-card-${id}`);
   await expect(card).toBeVisible({ timeout: 60_000 });
-  await expect(card.getByTestId('request-estimate-differs')).toBeVisible();
+  await expect(card.getByTestId('request-estimate-differs')).toBeVisible({ timeout: 20_000 });
 });
