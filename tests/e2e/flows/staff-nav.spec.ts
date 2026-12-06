@@ -72,9 +72,12 @@ test('phones: no top bar, and the page keeps its own Sign out button', async ({ 
 // Manager-only pages (set-up and company pages) are left out of the menus for other staff.
 const MANAGER_ONLY_DESKTOP = ['guestContent', 'pricing', 'terms', 'company', 'team', 'addons', 'billing'];
 const MANAGER_ONLY_PHONE = ['team', 'pricing', 'terms', 'billing', 'addons', 'company'];
+// The "install the app" banner sits over the bottom bar on phones; dismiss it as a user would have.
+const NO_INSTALL_BANNER = () => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } };
 
 test('phones: the More sheet lists the manager pages for a manager', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 768, 'Phone layout only');
+  await page.addInitScript(NO_INSTALL_BANNER);
   await page.goto(`/${LOCALE}/staff/operations`);
   const nav = page.locator('nav.mobile-bottom-nav');
   await expect(nav).toHaveAttribute('data-manager', 'true', { timeout: 60_000 }); // the e2e user is a manager
@@ -110,6 +113,7 @@ async function nonManagerPage(browser: Browser, baseURL: string, viewport: { wid
     name, value, domain: origin.hostname, path: '/', sameSite: 'Lax' as const,
     secure: origin.protocol === 'https:', httpOnly: false, expires: Math.floor(Date.now() / 1000) + 3600,
   })));
+  await ctx.addInitScript(NO_INSTALL_BANNER);
   return { ctx, page: await ctx.newPage() };
 }
 
