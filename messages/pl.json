@@ -4278,7 +4278,8 @@
       "failed": "Nie udało się teraz odczytać dokumentów. Spróbuj później.",
       "value": "Sprawdź wartość „{field}”.",
       "nothing": "Zaznacz co najmniej jedną wartość do zapisania.",
-      "save": "Nie udało się zapisać. Sprawdź wartości i spróbuj ponownie."
+      "save": "Nie udało się zapisać. Sprawdź wartości i spróbuj ponownie.",
+      "notConfigured": "Odczyt dokumentów nie jest jeszcze włączony. Skontaktuj się z pomocą CamperFlow."
     },
     "fileError": {
       "unsupported": "{name}: ten typ pliku nie jest obsługiwany (użyj PDF, Word .docx lub .txt).",
@@ -4408,7 +4409,8 @@
       "noDocuments": "Nie znaleziono opublikowanego regulaminu ani umowy. Najpierw je opublikuj lub wybierz pliki do sprawdzenia.",
       "invalid": "Wybierz do 3 plików, każdy do 5 MB.",
       "failed": "Nie udało się teraz sprawdzić dokumentów. Spróbuj później.",
-      "save": "Nie udało się zapisać. Spróbuj ponownie."
+      "save": "Nie udało się zapisać. Spróbuj ponownie.",
+      "notConfigured": "Sprawdzanie dokumentów nie jest jeszcze włączone. Skontaktuj się z pomocą CamperFlow."
     }
   },
   "bookingArrival": {

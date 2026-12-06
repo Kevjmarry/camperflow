@@ -4278,7 +4278,8 @@
       "failed": "Dokumenty sa teraz nepodarilo prečítať. Skúste to neskôr.",
       "value": "Skontrolujte hodnotu „{field}“.",
       "nothing": "Zaškrtnite aspoň jednu hodnotu na uloženie.",
-      "save": "Uloženie zlyhalo. Skontrolujte hodnoty a skúste znova."
+      "save": "Uloženie zlyhalo. Skontrolujte hodnoty a skúste znova.",
+      "notConfigured": "Čítanie dokumentov zatiaľ nie je zapnuté. Kontaktujte podporu CamperFlow."
     },
     "fileError": {
       "unsupported": "{name}: tento typ súboru nie je podporovaný (použite PDF, Word .docx alebo .txt).",
@@ -4408,7 +4409,8 @@
       "noDocuments": "Nenašli sa zverejnené VOP ani zmluva. Najprv ich zverejnite alebo vyberte súbory na kontrolu.",
       "invalid": "Vyberte najviac 3 súbory, každý do 5 MB.",
       "failed": "Dokumenty sa teraz nepodarilo skontrolovať. Skúste to neskôr.",
-      "save": "Uloženie zlyhalo. Skúste znova."
+      "save": "Uloženie zlyhalo. Skúste znova.",
+      "notConfigured": "Kontrola dokumentov zatiaľ nie je zapnutá. Kontaktujte podporu CamperFlow."
     }
   },
   "bookingArrival": {

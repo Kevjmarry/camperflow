@@ -4278,7 +4278,8 @@
       "failed": "The documents couldn't be read right now. Try again later.",
       "value": "Check the value for \"{field}\".",
       "nothing": "Tick at least one value to save.",
-      "save": "Couldn't save. Check the values and try again."
+      "save": "Couldn't save. Check the values and try again.",
+      "notConfigured": "Reading documents isn't switched on yet. Please contact CamperFlow support."
     },
     "fileError": {
       "unsupported": "{name}: this file type isn't supported (use PDF, Word .docx or .txt).",
@@ -4408,7 +4409,8 @@
       "noDocuments": "No published T&Cs or contract found. Publish them first, or pick files to check.",
       "invalid": "Choose up to 3 files, up to 5 MB each.",
       "failed": "The documents couldn't be checked right now. Try again later.",
-      "save": "Couldn't save. Try again."
+      "save": "Couldn't save. Try again.",
+      "notConfigured": "Checking documents isn't switched on yet. Please contact CamperFlow support."
     }
   },
   "bookingArrival": {

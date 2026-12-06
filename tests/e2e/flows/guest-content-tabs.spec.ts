@@ -56,3 +56,23 @@ test('Company reminders use plain wording with an example', async ({ page }) => 
   await expect(page.getByText('100% upfront cutoff')).toHaveCount(0);
   await expect(page.getByText(/split payments/i)).toHaveCount(0);
 });
+
+// Document reading without an AI key on the server: the API answers 503 not_configured. The
+// browser fakes that answer here, so nothing is read or saved.
+test('document import and check say "not switched on yet" when reading is not set up', async ({ page }) => {
+  const notConfigured = { status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'not_configured' }) };
+  await page.route('**/api/staff/onboarding/extract', (r) => r.fulfill(notConfigured));
+  await page.route('**/api/staff/onboarding/check', (r) => r.fulfill(notConfigured));
+
+  await page.goto(`/${LOCALE}/staff/company#import`);
+  const imp = page.getByTestId('doc-import');
+  await expect(imp).toHaveAttribute('open', '', { timeout: 60_000 });
+  await imp.getByTestId('doc-import-files').setInputFiles({ name: 'terms.txt', mimeType: 'text/plain', buffer: Buffer.from('E2E terms.') });
+  await imp.getByTestId('doc-import-run').click();
+  await expect(imp.getByTestId('doc-import-msg')).toContainText('switched on yet', { timeout: 20_000 });
+
+  const check = page.getByTestId('doc-check');
+  await check.locator('summary').click();
+  await check.getByTestId('doc-check-run').click();
+  await expect(check.getByTestId('doc-check-msg')).toContainText('switched on yet', { timeout: 20_000 });
+});

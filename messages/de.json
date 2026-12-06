@@ -4278,7 +4278,8 @@
       "failed": "Die Dokumente konnten gerade nicht gelesen werden. Bitte später erneut versuchen.",
       "value": "Prüfen Sie den Wert für „{field}“.",
       "nothing": "Kreuzen Sie mindestens einen Wert zum Speichern an.",
-      "save": "Speichern fehlgeschlagen. Prüfen Sie die Werte und versuchen Sie es erneut."
+      "save": "Speichern fehlgeschlagen. Prüfen Sie die Werte und versuchen Sie es erneut.",
+      "notConfigured": "Das Einlesen von Dokumenten ist noch nicht eingeschaltet. Bitte wenden Sie sich an den CamperFlow-Support."
     },
     "fileError": {
       "unsupported": "{name}: Dateityp nicht unterstützt (PDF, Word .docx oder .txt verwenden).",
@@ -4408,7 +4409,8 @@
       "noDocuments": "Keine veröffentlichten AGB oder Verträge gefunden. Veröffentlichen Sie sie zuerst oder wählen Sie Dateien zum Prüfen.",
       "invalid": "Wählen Sie bis zu 3 Dateien mit je bis zu 5 MB.",
       "failed": "Die Dokumente konnten gerade nicht geprüft werden. Bitte später erneut versuchen.",
-      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "notConfigured": "Die Dokumentenprüfung ist noch nicht eingeschaltet. Bitte wenden Sie sich an den CamperFlow-Support."
     }
   },
   "bookingArrival": {

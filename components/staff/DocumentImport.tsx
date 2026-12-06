@@ -63,7 +63,7 @@ export default function DocumentImport({ companyId, startOpen = false, onSaved }
       const res = await fetch('/api/staff/onboarding/extract', { method: 'POST', body })
       const data = await res.json().catch(() => ({}))
       setStatus(data.files ?? [])
-      if (!res.ok) { setMsg({ ok: false, text: t(res.status === 400 ? 'errors.invalid' : 'errors.failed') }); return }
+      if (!res.ok) { setMsg({ ok: false, text: t(res.status === 400 ? 'errors.invalid' : res.status === 503 ? 'errors.notConfigured' : 'errors.failed') }); return }
       const list = (data.suggestions ?? []) as Suggestion[]
       setFound(list)
       setPicked({})
