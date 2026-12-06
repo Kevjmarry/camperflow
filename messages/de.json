@@ -4497,7 +4497,25 @@
       "currentBy": "Geprüft am {date} von {reviewer}.",
       "none": "Noch keine Prüfung festgehalten.",
       "changed": "Seit der Prüfung durch Ihren Anwalt geändert: {list}. Bitten Sie ihn, die neue Version anzusehen.",
-      "error": "Speichern fehlgeschlagen. Prüfen Sie das Datum und versuchen Sie es erneut."
+      "error": "Speichern fehlgeschlagen. Prüfen Sie das Datum und versuchen Sie es erneut.",
+      "settingsChanged": "Seitdem geänderte Einstellungen: {list}. Fragen Sie Ihren Anwalt, ob die Dokumente noch passen.",
+      "setting": {
+        "name": "Firmenname",
+        "address": "Adresse",
+        "email": "E-Mail",
+        "registration_id": "Handelsregisternummer",
+        "vat_id": "USt-IdNr.",
+        "pickup_time": "Abholzeit",
+        "dropoff_time": "Rückgabezeit",
+        "contract_pickup_place": "Abholort",
+        "final_payment_due_days": "Tage bis zur Restzahlung",
+        "driver_min_age": "Mindestalter Fahrer",
+        "driver_max_age": "Höchstalter Fahrer",
+        "driver_min_licence_years": "Jahre mit Führerschein",
+        "id_photo_retention_days": "Aufbewahrung der Ausweisfotos",
+        "contract_signing_mode": "wie Privatkunden unterschreiben",
+        "contract_signing_mode_company": "wie Firmen unterschreiben"
+      }
     }
   }
 }

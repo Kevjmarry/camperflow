@@ -4497,7 +4497,25 @@
       "currentBy": "Skontrolované {date}, skontroloval(a) {reviewer}.",
       "none": "Kontrola zatiaľ nie je zaznamenaná.",
       "changed": "Zmenené od kontroly právnikom: {list}. Požiadajte ho, aby si pozrel novú verziu.",
-      "error": "Nepodarilo sa uložiť. Skontrolujte dátum a skúste to znova."
+      "error": "Nepodarilo sa uložiť. Skontrolujte dátum a skúste to znova.",
+      "settingsChanged": "Odvtedy sa zmenili nastavenia: {list}. Opýtajte sa právnika, či dokumenty stále sedia.",
+      "setting": {
+        "name": "názov firmy",
+        "address": "adresa",
+        "email": "e-mail",
+        "registration_id": "IČO",
+        "vat_id": "IČ DPH",
+        "pickup_time": "čas prevzatia",
+        "dropoff_time": "čas vrátenia",
+        "contract_pickup_place": "miesto prevzatia",
+        "final_payment_due_days": "dni do doplatku",
+        "driver_min_age": "minimálny vek vodiča",
+        "driver_max_age": "maximálny vek vodiča",
+        "driver_min_licence_years": "roky s vodičským preukazom",
+        "id_photo_retention_days": "doba uchovania fotiek dokladov",
+        "contract_signing_mode": "ako podpisujú súkromné osoby",
+        "contract_signing_mode_company": "ako podpisujú firmy"
+      }
     }
   }
 }

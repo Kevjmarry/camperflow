@@ -4497,7 +4497,25 @@
       "currentBy": "Checked on {date} by {reviewer}.",
       "none": "No check recorded yet.",
       "changed": "Changed since your lawyer checked it: {list}. Ask them to look at the new version.",
-      "error": "Couldn't save. Check the date and try again."
+      "error": "Couldn't save. Check the date and try again.",
+      "settingsChanged": "Settings changed since then: {list}. Ask your lawyer whether the documents still fit.",
+      "setting": {
+        "name": "company name",
+        "address": "address",
+        "email": "e-mail",
+        "registration_id": "company ID",
+        "vat_id": "VAT ID",
+        "pickup_time": "pickup time",
+        "dropoff_time": "return time",
+        "contract_pickup_place": "pickup place",
+        "final_payment_due_days": "balance due days",
+        "driver_min_age": "driver minimum age",
+        "driver_max_age": "driver maximum age",
+        "driver_min_licence_years": "years with a licence",
+        "id_photo_retention_days": "ID photo keeping time",
+        "contract_signing_mode": "how private renters sign",
+        "contract_signing_mode_company": "how companies sign"
+      }
     }
   }
 }

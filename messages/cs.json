@@ -4497,7 +4497,25 @@
       "currentBy": "Zkontrolováno {date}, zkontroloval(a) {reviewer}.",
       "none": "Kontrola zatím není zaznamenána.",
       "changed": "Změněno od kontroly právníkem: {list}. Požádejte ho, aby se podíval na novou verzi.",
-      "error": "Nepodařilo se uložit. Zkontrolujte datum a zkuste to znovu."
+      "error": "Nepodařilo se uložit. Zkontrolujte datum a zkuste to znovu.",
+      "settingsChanged": "Od té doby se změnila nastavení: {list}. Zeptejte se právníka, zda dokumenty stále sedí.",
+      "setting": {
+        "name": "název firmy",
+        "address": "adresa",
+        "email": "e-mail",
+        "registration_id": "IČO",
+        "vat_id": "DIČ",
+        "pickup_time": "čas převzetí",
+        "dropoff_time": "čas vrácení",
+        "contract_pickup_place": "místo převzetí",
+        "final_payment_due_days": "dny do doplatku",
+        "driver_min_age": "minimální věk řidiče",
+        "driver_max_age": "maximální věk řidiče",
+        "driver_min_licence_years": "roky s řidičským průkazem",
+        "id_photo_retention_days": "doba uchování fotek dokladů",
+        "contract_signing_mode": "jak podepisují soukromé osoby",
+        "contract_signing_mode_company": "jak podepisují firmy"
+      }
     }
   }
 }
