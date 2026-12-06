@@ -117,7 +117,8 @@ export default function VehiclesPage() {
         return;
       }
 
-      const today = new Date().toISOString().split('T')[0];
+      // Local date, not UTC: a document expiring today is still valid until local midnight.
+      const today = new Date().toLocaleDateString('en-CA');
 
       // ── Enrichment queries ─────────────────────────────────────────────────
       // Run across all preparing+ready vehicles.

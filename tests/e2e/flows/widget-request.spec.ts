@@ -117,6 +117,22 @@ async function fillGuest(page: Page, email: string) {
   await page.waitForTimeout(3500);
 }
 
+test("the date pickers start at the visitor's local date, not the UTC date", async ({ browser, baseURL }) => {
+  // UTC+14: for most of the day the local date there is already "tomorrow" in UTC terms.
+  const timezoneId = 'Pacific/Kiritimati';
+  const ctx = await browser.newContext({ timezoneId, baseURL });
+  try {
+    const page = await ctx.newPage();
+    await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
+    await page.getByRole('button', { name: 'Request booking' }).first().click();
+    await expect(page.getByTestId('request-form')).toBeVisible({ timeout: 30_000 });
+    const localToday = new Date().toLocaleDateString('en-CA', { timeZone: timezoneId });
+    await expect(page.locator('#wf-pickup')).toHaveAttribute('min', localToday);
+  } finally {
+    await ctx.close();
+  }
+});
+
 test('anonymous visitors get the request options once requests are switched on', async () => {
   const o = await options();
   expect(o).not.toBeNull();
