@@ -191,8 +191,13 @@ test('a document expiring today queues "expired"; a muted type queues nothing', 
 
 test('a flagged vehicle issue is not pushed to the person who flagged it', async () => {
   const { data: vehicle } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name').limit(1).single();
+  // The live table has more required columns than the migrations show: start from an existing demo
+  // issue's plain fields (never its people, sources or ids), then set our own.
+  const { data: sample } = await db.from('vehicle_issues').select('*').eq('company_id', DEMO_COMPANY_ID).limit(1).maybeSingle();
+  const base = Object.fromEntries(Object.entries(sample ?? {})
+    .filter(([k]) => !/^(id|created_at|updated_at)$|^resolved|^source_|_by$|^reported|_id$/.test(k)));
   const { data: issue, error } = await db.from('vehicle_issues')
-    .insert({ company_id: DEMO_COMPANY_ID, vehicle_id: vehicle!.id, title: 'E2E push test issue', resolved: false, blocking: false })
+    .insert({ ...base, company_id: DEMO_COMPANY_ID, vehicle_id: vehicle!.id, title: 'E2E push test issue', severity: 'low', resolved: false, blocking: false })
     .select('id').single();
   expect(error).toBeNull(); // the push trigger never blocks saving the issue
   issueIds.push(issue!.id);
