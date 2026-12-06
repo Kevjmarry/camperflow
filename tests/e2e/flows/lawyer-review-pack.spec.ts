@@ -18,6 +18,11 @@ let ownContracts = 0;
 
 test.describe.configure({ mode: 'serial' });
 
+// The app's install banner can cover buttons near the bottom of the screen; keep it closed.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } });
+});
+
 test.beforeAll(async () => {
   const staff = await demoStaffClient(); // aborts unless the user is in the demo company
   db = staff.client;
