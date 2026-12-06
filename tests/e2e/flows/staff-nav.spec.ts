@@ -1,4 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Browser } from '@playwright/test';
+import { createServerClient } from '@supabase/ssr';
+import { ALPINE_DEMO_ID, DEMO_COMPANY_ID, requireEnv } from '../fixtures/demo-guard';
 
 // Staff top bar (desktop): everyday pages in the bar, set-up pages under "Setup", company and
 // account pages (plus Sign out) under the company name. Phones keep the bottom bar; there the
@@ -65,4 +67,78 @@ test('phones: no top bar, and the page keeps its own Sign out button', async ({ 
   await expect(page.locator('h1').first()).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('nav.staff-top-nav')).toBeHidden();
   await expect(page.locator('.page-signout').first()).toBeVisible();
+});
+
+// Manager-only pages (set-up and company pages) are left out of the menus for other staff.
+const MANAGER_ONLY_DESKTOP = ['guestContent', 'pricing', 'terms', 'company', 'team', 'addons', 'billing'];
+const MANAGER_ONLY_PHONE = ['team', 'pricing', 'terms', 'billing', 'addons', 'company'];
+
+test('phones: the More sheet lists the manager pages for a manager', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 768, 'Phone layout only');
+  await page.goto(`/${LOCALE}/staff/operations`);
+  const nav = page.locator('nav.mobile-bottom-nav');
+  await expect(nav).toHaveAttribute('data-manager', 'true', { timeout: 60_000 }); // the e2e user is a manager
+  await nav.getByTestId('nav-more').click();
+  for (const key of ['requests', 'customers', 'notifications', ...MANAGER_ONLY_PHONE.filter((k) => k !== 'addons')]) {
+    await expect(page.getByTestId(`more-link-${key}`)).toBeVisible();
+  }
+});
+
+// Signs in the non-manager demo login (Alpine Demo B only) from Node, like auth.setup does, and
+// hands the browser only the session cookies.
+async function nonManagerPage(browser: Browser, baseURL: string, viewport: { width: number; height: number } | null) {
+  const jar = new Map<string, string>();
+  const supabase = createServerClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), {
+    cookies: {
+      getAll: () => [...jar].map(([name, value]) => ({ name, value })),
+      setAll: (cookies) => { for (const { name, value } of cookies) { if (value) jar.set(name, value); else jar.delete(name); } },
+    },
+  });
+  const { data, error } = await supabase.auth.signInWithPassword({ email: process.env.E2E_NONMANAGER_EMAIL!, password: process.env.E2E_NONMANAGER_PASSWORD! });
+  expect(error).toBeNull();
+  const { data: p } = await supabase.from('staff_profiles').select('company_id, role, can_manage').eq('auth_user_id', data.user!.id).single();
+  expect([ALPINE_DEMO_ID, DEMO_COMPANY_ID], 'the non-manager login must be in a demo company').toContain(p!.company_id);
+  expect(p!.role === 'admin' || p!.can_manage, 'the login must not be a manager').toBe(false);
+
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  const ctx = await browser.newContext({ baseURL, viewport, storageState: { cookies: [], origins: [] } });
+  if (bypass) {
+    await ctx.request.get('/', { headers: { 'x-vercel-protection-bypass': bypass, 'x-vercel-set-bypass-cookie': 'true' }, maxRedirects: 0 });
+  }
+  const origin = new URL(baseURL);
+  await ctx.addCookies([...jar].map(([name, value]) => ({
+    name, value, domain: origin.hostname, path: '/', sameSite: 'Lax' as const,
+    secure: origin.protocol === 'https:', httpOnly: false, expires: Math.floor(Date.now() / 1000) + 3600,
+  })));
+  return { ctx, page: await ctx.newPage() };
+}
+
+test('staff who are not managers only see their everyday pages in the menus', async ({ browser, baseURL, page: own }) => {
+  test.skip(!process.env.E2E_NONMANAGER_EMAIL || !process.env.E2E_NONMANAGER_PASSWORD, 'no non-manager e2e login configured');
+  const viewport = own.viewportSize();
+  const { ctx, page } = await nonManagerPage(browser, baseURL!, viewport);
+  try {
+    await page.goto(`/${LOCALE}/staff/operations`);
+    if ((viewport?.width ?? 0) >= 768) {
+      const nav = page.locator('nav.staff-top-nav');
+      await expect(nav).toHaveAttribute('data-manager', 'false', { timeout: 60_000 });
+      for (const key of BAR) await expect(nav.getByTestId(`nav-link-${key}`)).toBeVisible();
+      await nav.getByTestId('nav-setup').click();
+      await expect(nav.getByTestId('nav-setup-menu').getByTestId('nav-link-checklists')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await nav.getByTestId('nav-account').click();
+      const account = nav.getByTestId('nav-account-menu');
+      await expect(account.getByTestId('nav-link-notifications')).toBeVisible();
+      await expect(account.getByTestId('nav-signout')).toBeVisible();
+      for (const key of MANAGER_ONLY_DESKTOP) await expect(nav.getByTestId(`nav-link-${key}`)).toHaveCount(0);
+    } else {
+      const nav = page.locator('nav.mobile-bottom-nav');
+      await expect(nav).toHaveAttribute('data-manager', 'false', { timeout: 60_000 });
+      await nav.getByTestId('nav-more').click();
+      for (const key of ['requests', 'customers', 'notifications']) await expect(page.getByTestId(`more-link-${key}`)).toBeVisible();
+      for (const key of MANAGER_ONLY_PHONE) await expect(page.getByTestId(`more-link-${key}`)).toHaveCount(0);
+    }
+  } finally {
+    await ctx.close();
+  }
 });
