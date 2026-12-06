@@ -1596,7 +1596,10 @@
       "selfReturn": "Return out of hours",
       "pack": "Trip pack (print / PDF)",
       "photos": "Share your trip photos",
-      "vehiclePhotos": "Photos of the vehicle"
+      "vehiclePhotos": "Photos of the vehicle",
+      "arrival": "Arrival details",
+      "insurance": "Insurance",
+      "addons": "Add extras"
     }
   },
   "staffGuestContent": {
@@ -1660,7 +1663,10 @@
       "howToVideos": "How-to videos",
       "selfReturnSection": "Out-of-hours return",
       "tripPhotosSection": "Guest trip photos",
-      "vehiclePhotosSection": "Guests' vehicle photos"
+      "vehiclePhotosSection": "Guests' vehicle photos",
+      "arrivalForm": "Ask guests for their arrival details",
+      "insuranceSummary": "Insurance summary",
+      "guestAddons": "Let guests ask for extras before pickup"
     },
     "helpers": {
       "bringItems": "What guests should pack themselves, one item per line. Shown with “Included items” on the guest packing list.",
@@ -1673,7 +1679,10 @@
       "nearbyPlacesEmpty": "No nearby places configured.",
       "helpIntroHint": "Shown as intro text in the contact card.",
       "quickFixesHint": "Lines ending : = accordion title. Following lines = numbered steps.",
-      "howToVideosHint": "Lines ending : = group title. YouTube/video links below = embedded players."
+      "howToVideosHint": "Lines ending : = group title. YouTube/video links below = embedded players.",
+      "arrivalForm": "Guests tell you their arrival time, how they arrive and whether they need parking. You see it on the booking.",
+      "insuranceSummary": "What the insurance covers, the excess and what to do after an accident. Shown on the guest's emergency page. Leave empty to hide.",
+      "guestAddons": "Guests choose extras and packages on their trip page; a manager approves before anything changes. Needs the Online booking add-on."
     },
     "placeholders": {
       "bringItems": "Bed linen\nTowels\nCamping chairs",
@@ -3049,7 +3058,19 @@
       },
       "serial": "Serial number"
     },
-    "requiredHint": "Only the base price per vehicle is required. Everything else on this page is optional."
+    "requiredHint": "Only the base price per vehicle is required. Everything else on this page is optional.",
+    "mileage": {
+      "title": "Mileage",
+      "helper": "Shown to guests on their trip page. Leave empty to hide.",
+      "kmPerDay": "Km included per day",
+      "extraPrice": "Price per extra km ({currency})",
+      "unlimited": "Unlimited",
+      "notShown": "Not shown",
+      "save": "Save",
+      "saved": "Saved",
+      "saveFailed": "Could not save.",
+      "invalid": "Km per day must be a whole number from 1 to 5000; the price from 0 to 1000."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Your booking request – {company}",
@@ -3751,6 +3772,103 @@
       "denied": "Notifications are blocked in your browser settings. Allow them for this site and try again.",
       "tooMany": "Reminders are already on for 5 devices on this booking.",
       "error": "Something went wrong. Please try again."
+    },
+    "arrival": {
+      "back": "Back",
+      "title": "Arrival details",
+      "intro": "Tell us how and when you arrive, so we can have everything ready.",
+      "time": "Expected arrival time",
+      "transport": "How are you arriving?",
+      "transportChoose": "Choose…",
+      "transports": {
+        "car": "By car",
+        "taxi": "Taxi",
+        "train": "Train",
+        "plane": "Plane",
+        "other": "Other"
+      },
+      "flightNumber": "Flight number",
+      "trainNumber": "Train number",
+      "parking": "I need a parking space for my car",
+      "note": "Anything else we should know?",
+      "notePlaceholder": "E.g. travelling with a dog, arriving with small children…",
+      "save": "Save",
+      "saved": "Saved – thank you!",
+      "locked": "Arrival details can no longer be changed. Please call us if something has changed.",
+      "errors": {
+        "locked": "Arrival details can no longer be changed.",
+        "invalid_input": "Please check the details and try again.",
+        "disabled": "This form is not available.",
+        "generic": "Could not save. Please try again."
+      }
+    },
+    "groupLink": {
+      "title": "Share with co-drivers",
+      "text": "A separate link for your fellow travellers. They see the trip details, but not your contact details or check-in, and they can't change anything.",
+      "create": "Create link",
+      "copy": "Copy link",
+      "share": "Share",
+      "reset": "Reset link",
+      "resetConfirm": "Reset the link? The old link stops working straight away.",
+      "created": "Link created.",
+      "resetDone": "New link created – the old one no longer works.",
+      "copied": "Link copied.",
+      "copyFailed": "Could not copy – select the link and copy it yourself.",
+      "error": "Something went wrong. Please try again.",
+      "badge": "Co-driver access"
+    },
+    "mileage": {
+      "title": "Mileage",
+      "included": "Included",
+      "includedTotal": "{total} ({perDay} per day)",
+      "perDay": "{perDay} per day",
+      "unlimited": "Unlimited",
+      "extra": "Each extra km",
+      "perKm": "{price} per km",
+      "handover": "Odometer at pickup"
+    },
+    "insurance": {
+      "title": "Insurance"
+    },
+    "addons": {
+      "back": "Back",
+      "title": "Add extras",
+      "intro": "Forgot something? Choose extras to add to your trip. We'll confirm before anything changes.",
+      "booked": "Already booked",
+      "packages": "Package",
+      "noPackage": "No package",
+      "extras": "Extras",
+      "noExtras": "No extras available.",
+      "inPackage": "Included in the package",
+      "notWith": "Can't be combined with {name}",
+      "less": "Fewer",
+      "more": "More",
+      "needs": "{a} needs {b}.",
+      "conflicts": "{a} can't be combined with {b}.",
+      "note": "Note (optional)",
+      "estimate": "Estimated extra cost: {amount}",
+      "estimateNote": "Final price confirmed by the rental company.",
+      "pickSomething": "Choose what you'd like to add.",
+      "send": "Send request",
+      "update": "Update request",
+      "cancel": "Withdraw request",
+      "sent": "Request sent – we'll get back to you.",
+      "cancelled": "Request withdrawn.",
+      "locked": "Extras can no longer be added online. Please call us.",
+      "status": {
+        "pending": "Your request is waiting for confirmation.",
+        "approved": "Your request was approved – the extras are on your booking.",
+        "declined": "Your request was declined."
+      },
+      "errors": {
+        "locked": "Extras can no longer be added online.",
+        "disabled": "This is not available.",
+        "not_available": "One of the extras is not available for your camper.",
+        "no_change": "Choose at least one thing to add.",
+        "extras_rules": "Some of the chosen extras can't be combined.",
+        "invalid_input": "Please check your choice and try again.",
+        "generic": "Something went wrong. Please try again."
+      }
     }
   },
   "contractSigning": {
@@ -4262,6 +4380,47 @@
       "invalid": "Choose up to 3 files, up to 5 MB each.",
       "failed": "The documents couldn't be checked right now. Try again later.",
       "save": "Couldn't save. Try again."
+    }
+  },
+  "bookingArrival": {
+    "title": "Arrival details (from the guest)",
+    "time": "Arrival time",
+    "transport": "Arriving by",
+    "parking": "Needs parking",
+    "note": "Note",
+    "yes": "Yes",
+    "no": "No",
+    "updated": "Updated {when}"
+  },
+  "addonRequests": {
+    "title": "Guest add-on requests",
+    "package": "Package",
+    "addPackage": "Add package: {name}",
+    "wantQty": "{name}: {qty}",
+    "estimate": "Guest's estimate: {amount}",
+    "status": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "declined": "Declined",
+      "cancelled": "Withdrawn"
+    },
+    "approve": "Approve",
+    "decline": "Decline",
+    "reason": "Reason (the guest sees it)",
+    "back": "Back",
+    "approved": "Approved – the extras are on the booking.",
+    "declined": "Declined.",
+    "managersOnly": "A manager decides.",
+    "errors": {
+      "not_allowed": "Only managers can decide.",
+      "not_found": "This request was already decided or withdrawn.",
+      "reason_required": "Please give a reason (at least 3 characters).",
+      "equipment_unavailable": "Some equipment isn't free for these dates",
+      "no_prices": "No price list set up.",
+      "too_many_guests": "Too many passengers for the vehicle.",
+      "invalid_dates": "The booking dates can't be priced.",
+      "no_vehicle": "The booking has no vehicle or dates.",
+      "generic": "Could not save. Please try again."
     }
   }
 }

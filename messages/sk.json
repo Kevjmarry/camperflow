@@ -1596,7 +1596,10 @@
       "selfReturn": "Vrátenie mimo otváracích hodín",
       "pack": "Cestovný balík (tlač / PDF)",
       "photos": "Zdieľať fotky z cesty",
-      "vehiclePhotos": "Fotky vozidla"
+      "vehiclePhotos": "Fotky vozidla",
+      "arrival": "Údaje o príchode",
+      "insurance": "Poistenie",
+      "addons": "Pridať doplnky"
     }
   },
   "staffGuestContent": {
@@ -1660,7 +1663,10 @@
       "howToVideos": "Návody (videá)",
       "selfReturnSection": "Vrátenie mimo otváracích hodín",
       "tripPhotosSection": "Fotky hostí z cesty",
-      "vehiclePhotosSection": "Fotky vozidla od hostí"
+      "vehiclePhotosSection": "Fotky vozidla od hostí",
+      "arrivalForm": "Pýtať sa hostí na údaje o príchode",
+      "insuranceSummary": "Zhrnutie poistenia",
+      "guestAddons": "Hostia môžu pred prevzatím požiadať o doplnky"
     },
     "helpers": {
       "bringItems": "Čo si majú hostia zbaliť sami, jedna položka na riadok. Zobrazí sa spolu s „V cene“ v zozname na balenie.",
@@ -1673,7 +1679,10 @@
       "nearbyPlacesEmpty": "Žiadne okolité miesta nie sú nakonfigurované.",
       "helpIntroHint": "Zobrazené ako úvodný text v kontaktnej karte.",
       "quickFixesHint": "Riadky s : = názov akordeónu. Nasledujúce riadky = číslové kroky.",
-      "howToVideosHint": "Riadky s : = názov skupiny. YouTube/video odkazy nižšie = vložené prehrávače."
+      "howToVideosHint": "Riadky s : = názov skupiny. YouTube/video odkazy nižšie = vložené prehrávače.",
+      "arrivalForm": "Hostia zadajú čas príchodu, spôsob dopravy a či potrebujú parkovanie. Uvidíte to pri rezervácii.",
+      "insuranceSummary": "Čo poistenie kryje, spoluúčasť a čo robiť po nehode. Zobrazuje sa na núdzovej stránke hosťa. Nechajte prázdne, ak to nechcete zobraziť.",
+      "guestAddons": "Hostia si vyberú doplnky a balíky na stránke cesty; manažér schváli, kým sa niečo zmení. Vyžaduje doplnok Online rezervácie."
     },
     "placeholders": {
       "bringItems": "Posteľná bielizeň\nUteráky\nKempingové stoličky",
@@ -3049,7 +3058,19 @@
       },
       "serial": "Výrobné číslo"
     },
-    "requiredHint": "Povinná je len základná cena za vozidlo. Všetko ostatné na tejto stránke je voliteľné."
+    "requiredHint": "Povinná je len základná cena za vozidlo. Všetko ostatné na tejto stránke je voliteľné.",
+    "mileage": {
+      "title": "Kilometre",
+      "helper": "Zobrazuje sa hosťom na stránke ich cesty. Nechajte prázdne, ak to nechcete zobraziť.",
+      "kmPerDay": "Km v cene za deň",
+      "extraPrice": "Cena za km navyše ({currency})",
+      "unlimited": "Neobmedzene",
+      "notShown": "Nezobrazuje sa",
+      "save": "Uložiť",
+      "saved": "Uložené",
+      "saveFailed": "Uloženie sa nepodarilo.",
+      "invalid": "Km za deň: celé číslo od 1 do 5000; cena od 0 do 1000."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Vaša žiadosť o rezerváciu – {company}",
@@ -3751,6 +3772,103 @@
       "denied": "Upozornenia sú v nastaveniach prehliadača zablokované. Povoľte ich pre túto stránku a skúste znova.",
       "tooMany": "Pre túto rezerváciu sú pripomienky už zapnuté na 5 zariadeniach.",
       "error": "Niečo sa pokazilo. Skúste to znova."
+    },
+    "arrival": {
+      "back": "Späť",
+      "title": "Údaje o príchode",
+      "intro": "Dajte nám vedieť, kedy a ako prídete, aby sme mali všetko pripravené.",
+      "time": "Predpokladaný čas príchodu",
+      "transport": "Ako prídete?",
+      "transportChoose": "Vyberte…",
+      "transports": {
+        "car": "Autom",
+        "taxi": "Taxíkom",
+        "train": "Vlakom",
+        "plane": "Lietadlom",
+        "other": "Inak"
+      },
+      "flightNumber": "Číslo letu",
+      "trainNumber": "Číslo vlaku",
+      "parking": "Potrebujem parkovacie miesto pre svoje auto",
+      "note": "Chcete nám ešte niečo povedať?",
+      "notePlaceholder": "Napr. cestujeme so psom, prídeme s malými deťmi…",
+      "save": "Uložiť",
+      "saved": "Uložené – ďakujeme!",
+      "locked": "Údaje o príchode sa už nedajú zmeniť. Ak sa niečo zmenilo, zavolajte nám.",
+      "errors": {
+        "locked": "Údaje o príchode sa už nedajú zmeniť.",
+        "invalid_input": "Skontrolujte údaje a skúste to znova.",
+        "disabled": "Tento formulár nie je dostupný.",
+        "generic": "Uloženie sa nepodarilo. Skúste to znova."
+      }
+    },
+    "groupLink": {
+      "title": "Zdieľať so spolujazdcami",
+      "text": "Samostatný odkaz pre vašich spolucestujúcich. Uvidia podrobnosti cesty, ale nie vaše kontaktné údaje ani check-in, a nemôžu nič meniť.",
+      "create": "Vytvoriť odkaz",
+      "copy": "Kopírovať odkaz",
+      "share": "Zdieľať",
+      "reset": "Obnoviť odkaz",
+      "resetConfirm": "Obnoviť odkaz? Starý odkaz okamžite prestane fungovať.",
+      "created": "Odkaz vytvorený.",
+      "resetDone": "Nový odkaz vytvorený – starý už nefunguje.",
+      "copied": "Odkaz skopírovaný.",
+      "copyFailed": "Kopírovanie zlyhalo – označte odkaz a skopírujte ho sami.",
+      "error": "Niečo sa pokazilo. Skúste to znova.",
+      "badge": "Prístup spolujazdca"
+    },
+    "mileage": {
+      "title": "Kilometre",
+      "included": "V cene",
+      "includedTotal": "{total} ({perDay} za deň)",
+      "perDay": "{perDay} za deň",
+      "unlimited": "Neobmedzene",
+      "extra": "Každý km navyše",
+      "perKm": "{price} za km",
+      "handover": "Stav tachometra pri prevzatí"
+    },
+    "insurance": {
+      "title": "Poistenie"
+    },
+    "addons": {
+      "back": "Späť",
+      "title": "Pridať doplnky",
+      "intro": "Zabudli ste na niečo? Vyberte si doplnky k svojej ceste. Pred zmenou vám to potvrdíme.",
+      "booked": "Už rezervované",
+      "packages": "Balík",
+      "noPackage": "Bez balíka",
+      "extras": "Doplnky",
+      "noExtras": "Žiadne dostupné doplnky.",
+      "inPackage": "Súčasť balíka",
+      "notWith": "Nedá sa kombinovať s {name}",
+      "less": "Menej",
+      "more": "Viac",
+      "needs": "{a} potrebuje {b}.",
+      "conflicts": "{a} sa nedá kombinovať s {b}.",
+      "note": "Poznámka (nepovinné)",
+      "estimate": "Odhadovaný príplatok: {amount}",
+      "estimateNote": "Konečnú cenu potvrdí požičovňa.",
+      "pickSomething": "Vyberte, čo chcete pridať.",
+      "send": "Odoslať žiadosť",
+      "update": "Upraviť žiadosť",
+      "cancel": "Stiahnuť žiadosť",
+      "sent": "Žiadosť odoslaná – ozveme sa vám.",
+      "cancelled": "Žiadosť stiahnutá.",
+      "locked": "Doplnky sa už nedajú pridať online. Zavolajte nám, prosím.",
+      "status": {
+        "pending": "Vaša žiadosť čaká na potvrdenie.",
+        "approved": "Vaša žiadosť bola schválená – doplnky sú na rezervácii.",
+        "declined": "Vaša žiadosť bola zamietnutá."
+      },
+      "errors": {
+        "locked": "Doplnky sa už nedajú pridať online.",
+        "disabled": "Nie je dostupné.",
+        "not_available": "Jeden z doplnkov nie je pre vaše vozidlo dostupný.",
+        "no_change": "Vyberte aspoň jednu vec.",
+        "extras_rules": "Niektoré vybrané doplnky sa nedajú kombinovať.",
+        "invalid_input": "Skontrolujte výber a skúste to znova.",
+        "generic": "Niečo sa pokazilo. Skúste to znova."
+      }
     }
   },
   "contractSigning": {
@@ -4262,6 +4380,47 @@
       "invalid": "Vyberte najviac 3 súbory, každý do 5 MB.",
       "failed": "Dokumenty sa teraz nepodarilo skontrolovať. Skúste to neskôr.",
       "save": "Uloženie zlyhalo. Skúste znova."
+    }
+  },
+  "bookingArrival": {
+    "title": "Údaje o príchode (od hosťa)",
+    "time": "Čas príchodu",
+    "transport": "Príchod",
+    "parking": "Potrebuje parkovanie",
+    "note": "Poznámka",
+    "yes": "Áno",
+    "no": "Nie",
+    "updated": "Aktualizované {when}"
+  },
+  "addonRequests": {
+    "title": "Žiadosti hostí o doplnky",
+    "package": "Balík",
+    "addPackage": "Pridať balík: {name}",
+    "wantQty": "{name}: {qty}",
+    "estimate": "Odhad hosťa: {amount}",
+    "status": {
+      "pending": "Čaká",
+      "approved": "Schválené",
+      "declined": "Zamietnuté",
+      "cancelled": "Stiahnuté"
+    },
+    "approve": "Schváliť",
+    "decline": "Zamietnuť",
+    "reason": "Dôvod (host ho uvidí)",
+    "back": "Späť",
+    "approved": "Schválené – doplnky sú na rezervácii.",
+    "declined": "Zamietnuté.",
+    "managersOnly": "Rozhoduje manažér.",
+    "errors": {
+      "not_allowed": "Rozhodovať môžu len manažéri.",
+      "not_found": "Táto žiadosť už bola vybavená alebo stiahnutá.",
+      "reason_required": "Uveďte dôvod (aspoň 3 znaky).",
+      "equipment_unavailable": "Niektoré vybavenie nie je v tomto termíne voľné",
+      "no_prices": "Cenník nie je nastavený.",
+      "too_many_guests": "Príliš veľa osôb pre vozidlo.",
+      "invalid_dates": "Termín rezervácie nemá cenu.",
+      "no_vehicle": "Rezervácia nemá vozidlo alebo termín.",
+      "generic": "Uloženie sa nepodarilo. Skúste to znova."
     }
   }
 }

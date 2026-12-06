@@ -11,6 +11,7 @@ import { locales, type Locale } from "@/i18n";
 import ChargesSection from "./ChargesSection";
 import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
 import ExtrasCatalogSection from "./ExtrasCatalogSection";
+import MileageSettings from "@/components/staff/MileageSettings";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 
 // Booking system PR 1: rental prices per vehicle, with seasons (migration 093).
@@ -292,6 +293,7 @@ export default function PricingPage() {
               </form>
             </section>
 
+            {company?.id && <MileageSettings companyId={company.id} currency={currency} isAdmin={isAdmin} />}
             {/* ── Returning-guest discount (migration 125), saves on its own ── */}
             {company?.id && <RebookDiscountSettings companyId={company.id} isAdmin={isAdmin} />}
 

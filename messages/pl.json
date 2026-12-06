@@ -1596,7 +1596,10 @@
       "selfReturn": "Zwrot poza godzinami otwarcia",
       "pack": "Pakiet podróży (druk / PDF)",
       "photos": "Udostępnij zdjęcia z podróży",
-      "vehiclePhotos": "Zdjęcia pojazdu"
+      "vehiclePhotos": "Zdjęcia pojazdu",
+      "arrival": "Szczegóły przyjazdu",
+      "insurance": "Ubezpieczenie",
+      "addons": "Dodaj dodatki"
     }
   },
   "staffGuestContent": {
@@ -1660,7 +1663,10 @@
       "howToVideos": "Filmy instruktażowe",
       "selfReturnSection": "Zwrot poza godzinami otwarcia",
       "tripPhotosSection": "Zdjęcia gości z podróży",
-      "vehiclePhotosSection": "Zdjęcia pojazdu od gości"
+      "vehiclePhotosSection": "Zdjęcia pojazdu od gości",
+      "arrivalForm": "Pytaj gości o szczegóły przyjazdu",
+      "insuranceSummary": "Podsumowanie ubezpieczenia",
+      "guestAddons": "Goście mogą prosić o dodatki przed odbiorem"
     },
     "helpers": {
       "bringItems": "Co goście mają spakować sami, jedna pozycja w wierszu. Pokazywane razem z „W cenie” na liście do spakowania.",
@@ -1673,7 +1679,10 @@
       "nearbyPlacesEmpty": "Nie skonfigurowano żadnych pobliskich miejsc.",
       "helpIntroHint": "Wyświetlane jako tekst wprowadzający w karcie kontaktowej.",
       "quickFixesHint": "Linie kończące się : = tytuł akordeonu. Następne linie = kroki numerowane.",
-      "howToVideosHint": "Linie kończące się : = tytuł grupy. Linki YouTube/wideo poniżej = wbudowane odtwarzacze."
+      "howToVideosHint": "Linie kończące się : = tytuł grupy. Linki YouTube/wideo poniżej = wbudowane odtwarzacze.",
+      "arrivalForm": "Goście podają godzinę przyjazdu, sposób dojazdu i czy potrzebują parkingu. Zobaczysz to przy rezerwacji.",
+      "insuranceSummary": "Co obejmuje ubezpieczenie, udział własny i co zrobić po wypadku. Wyświetlane na stronie alarmowej gościa. Zostaw puste, aby ukryć.",
+      "guestAddons": "Goście wybierają dodatki i pakiety na stronie podróży; menedżer zatwierdza, zanim cokolwiek się zmieni. Wymaga dodatku Rezerwacje online."
     },
     "placeholders": {
       "bringItems": "Pościel\nRęczniki\nKrzesła kempingowe",
@@ -3049,7 +3058,19 @@
       },
       "serial": "Numer seryjny"
     },
-    "requiredHint": "Wymagana jest tylko cena bazowa za pojazd. Wszystko inne na tej stronie jest opcjonalne."
+    "requiredHint": "Wymagana jest tylko cena bazowa za pojazd. Wszystko inne na tej stronie jest opcjonalne.",
+    "mileage": {
+      "title": "Kilometry",
+      "helper": "Wyświetlane gościom na stronie podróży. Zostaw puste, aby ukryć.",
+      "kmPerDay": "Km w cenie na dzień",
+      "extraPrice": "Cena za dodatkowy km ({currency})",
+      "unlimited": "Bez limitu",
+      "notShown": "Nie wyświetlane",
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "saveFailed": "Nie udało się zapisać.",
+      "invalid": "Km na dzień: liczba całkowita od 1 do 5000; cena od 0 do 1000."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Twoja prośba o rezerwację – {company}",
@@ -3751,6 +3772,103 @@
       "denied": "Powiadomienia są zablokowane w ustawieniach przeglądarki. Zezwól na nie dla tej strony i spróbuj ponownie.",
       "tooMany": "Dla tej rezerwacji przypomnienia są już włączone na 5 urządzeniach.",
       "error": "Coś poszło nie tak. Spróbuj ponownie."
+    },
+    "arrival": {
+      "back": "Wstecz",
+      "title": "Szczegóły przyjazdu",
+      "intro": "Daj nam znać, kiedy i jak przyjedziesz, abyśmy mogli wszystko przygotować.",
+      "time": "Przewidywana godzina przyjazdu",
+      "transport": "Jak przyjedziesz?",
+      "transportChoose": "Wybierz…",
+      "transports": {
+        "car": "Samochodem",
+        "taxi": "Taksówką",
+        "train": "Pociągiem",
+        "plane": "Samolotem",
+        "other": "Inaczej"
+      },
+      "flightNumber": "Numer lotu",
+      "trainNumber": "Numer pociągu",
+      "parking": "Potrzebuję miejsca parkingowego dla mojego samochodu",
+      "note": "Czy jest coś jeszcze, co powinniśmy wiedzieć?",
+      "notePlaceholder": "Np. podróżujemy z psem, przyjeżdżamy z małymi dziećmi…",
+      "save": "Zapisz",
+      "saved": "Zapisano – dziękujemy!",
+      "locked": "Szczegółów przyjazdu nie można już zmienić. Jeśli coś się zmieniło, zadzwoń do nas.",
+      "errors": {
+        "locked": "Szczegółów przyjazdu nie można już zmienić.",
+        "invalid_input": "Sprawdź dane i spróbuj ponownie.",
+        "disabled": "Ten formularz jest niedostępny.",
+        "generic": "Nie udało się zapisać. Spróbuj ponownie."
+      }
+    },
+    "groupLink": {
+      "title": "Udostępnij współkierowcom",
+      "text": "Osobny link dla współpodróżnych. Zobaczą szczegóły podróży, ale nie Twoje dane kontaktowe ani odprawę, i nie mogą niczego zmieniać.",
+      "create": "Utwórz link",
+      "copy": "Kopiuj link",
+      "share": "Udostępnij",
+      "reset": "Zresetuj link",
+      "resetConfirm": "Zresetować link? Stary link natychmiast przestanie działać.",
+      "created": "Link utworzony.",
+      "resetDone": "Utworzono nowy link – stary już nie działa.",
+      "copied": "Link skopiowany.",
+      "copyFailed": "Nie udało się skopiować – zaznacz link i skopiuj go samodzielnie.",
+      "error": "Coś poszło nie tak. Spróbuj ponownie.",
+      "badge": "Dostęp współkierowcy"
+    },
+    "mileage": {
+      "title": "Kilometry",
+      "included": "W cenie",
+      "includedTotal": "{total} ({perDay} dziennie)",
+      "perDay": "{perDay} dziennie",
+      "unlimited": "Bez limitu",
+      "extra": "Każdy dodatkowy km",
+      "perKm": "{price} za km",
+      "handover": "Stan licznika przy odbiorze"
+    },
+    "insurance": {
+      "title": "Ubezpieczenie"
+    },
+    "addons": {
+      "back": "Wstecz",
+      "title": "Dodaj dodatki",
+      "intro": "Zapomniałeś o czymś? Wybierz dodatki do swojej podróży. Potwierdzimy, zanim cokolwiek się zmieni.",
+      "booked": "Już zarezerwowane",
+      "packages": "Pakiet",
+      "noPackage": "Bez pakietu",
+      "extras": "Dodatki",
+      "noExtras": "Brak dostępnych dodatków.",
+      "inPackage": "W pakiecie",
+      "notWith": "Nie można łączyć z {name}",
+      "less": "Mniej",
+      "more": "Więcej",
+      "needs": "{a} wymaga {b}.",
+      "conflicts": "{a} nie można łączyć z {b}.",
+      "note": "Uwagi (opcjonalnie)",
+      "estimate": "Szacowany dodatkowy koszt: {amount}",
+      "estimateNote": "Ostateczną cenę potwierdzi wypożyczalnia.",
+      "pickSomething": "Wybierz, co chcesz dodać.",
+      "send": "Wyślij prośbę",
+      "update": "Zmień prośbę",
+      "cancel": "Wycofaj prośbę",
+      "sent": "Prośba wysłana – odezwiemy się.",
+      "cancelled": "Prośba wycofana.",
+      "locked": "Dodatków nie można już dodać online. Prosimy o telefon.",
+      "status": {
+        "pending": "Twoja prośba czeka na potwierdzenie.",
+        "approved": "Twoja prośba została zatwierdzona – dodatki są w rezerwacji.",
+        "declined": "Twoja prośba została odrzucona."
+      },
+      "errors": {
+        "locked": "Dodatków nie można już dodać online.",
+        "disabled": "Niedostępne.",
+        "not_available": "Jeden z dodatków jest niedostępny dla Twojego pojazdu.",
+        "no_change": "Wybierz przynajmniej jedną rzecz.",
+        "extras_rules": "Niektórych wybranych dodatków nie można łączyć.",
+        "invalid_input": "Sprawdź wybór i spróbuj ponownie.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      }
     }
   },
   "contractSigning": {
@@ -4262,6 +4380,47 @@
       "invalid": "Wybierz do 3 plików, każdy do 5 MB.",
       "failed": "Nie udało się teraz sprawdzić dokumentów. Spróbuj później.",
       "save": "Nie udało się zapisać. Spróbuj ponownie."
+    }
+  },
+  "bookingArrival": {
+    "title": "Szczegóły przyjazdu (od gościa)",
+    "time": "Godzina przyjazdu",
+    "transport": "Przyjazd",
+    "parking": "Potrzebuje parkingu",
+    "note": "Uwagi",
+    "yes": "Tak",
+    "no": "Nie",
+    "updated": "Zaktualizowano {when}"
+  },
+  "addonRequests": {
+    "title": "Prośby gości o dodatki",
+    "package": "Pakiet",
+    "addPackage": "Dodaj pakiet: {name}",
+    "wantQty": "{name}: {qty}",
+    "estimate": "Szacunek gościa: {amount}",
+    "status": {
+      "pending": "Oczekuje",
+      "approved": "Zatwierdzone",
+      "declined": "Odrzucone",
+      "cancelled": "Wycofane"
+    },
+    "approve": "Zatwierdź",
+    "decline": "Odrzuć",
+    "reason": "Powód (gość go zobaczy)",
+    "back": "Wstecz",
+    "approved": "Zatwierdzono – dodatki są w rezerwacji.",
+    "declined": "Odrzucono.",
+    "managersOnly": "Decyduje menedżer.",
+    "errors": {
+      "not_allowed": "Decydować mogą tylko menedżerowie.",
+      "not_found": "Ta prośba została już rozpatrzona lub wycofana.",
+      "reason_required": "Podaj powód (co najmniej 3 znaki).",
+      "equipment_unavailable": "Część wyposażenia nie jest wolna w tym terminie",
+      "no_prices": "Brak cennika.",
+      "too_many_guests": "Za dużo osób dla pojazdu.",
+      "invalid_dates": "Dla terminu rezerwacji nie ma ceny.",
+      "no_vehicle": "Rezerwacja nie ma pojazdu lub terminu.",
+      "generic": "Nie udało się zapisać. Spróbuj ponownie."
     }
   }
 }

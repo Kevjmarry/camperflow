@@ -1596,7 +1596,10 @@
       "selfReturn": "Rückgabe außerhalb der Öffnungszeiten",
       "pack": "Reisemappe (Drucken / PDF)",
       "photos": "Reisefotos teilen",
-      "vehiclePhotos": "Fotos vom Fahrzeug"
+      "vehiclePhotos": "Fotos vom Fahrzeug",
+      "arrival": "Anreisedetails",
+      "insurance": "Versicherung",
+      "addons": "Extras hinzufügen"
     }
   },
   "staffGuestContent": {
@@ -1660,7 +1663,10 @@
       "howToVideos": "Anleitungsvideos",
       "selfReturnSection": "Rückgabe außerhalb der Öffnungszeiten",
       "tripPhotosSection": "Reisefotos der Gäste",
-      "vehiclePhotosSection": "Fahrzeugfotos der Gäste"
+      "vehiclePhotosSection": "Fahrzeugfotos der Gäste",
+      "arrivalForm": "Gäste nach ihren Anreisedetails fragen",
+      "insuranceSummary": "Versicherung – Zusammenfassung",
+      "guestAddons": "Gäste können vor der Abholung Extras anfragen"
     },
     "helpers": {
       "bringItems": "Was Gäste selbst einpacken sollen, ein Eintrag pro Zeile. Erscheint zusammen mit „Inklusive“ auf der Packliste der Gäste.",
@@ -1673,7 +1679,10 @@
       "nearbyPlacesEmpty": "Keine nahe gelegenen Orte konfiguriert.",
       "helpIntroHint": "Als Einführungstext in der Kontaktkarte angezeigt.",
       "quickFixesHint": "Zeilen mit : = Akkordeon-Titel. Folgende Zeilen = nummerierte Schritte.",
-      "howToVideosHint": "Zeilen mit : = Gruppentitel. YouTube-/Video-Links darunter = eingebettete Player."
+      "howToVideosHint": "Zeilen mit : = Gruppentitel. YouTube-/Video-Links darunter = eingebettete Player.",
+      "arrivalForm": "Gäste geben Ankunftszeit, Anreiseart und Parkplatzbedarf an. Sie sehen es bei der Buchung.",
+      "insuranceSummary": "Was die Versicherung abdeckt, die Selbstbeteiligung und was nach einem Unfall zu tun ist. Wird auf der Notfallseite des Gastes angezeigt. Leer lassen zum Ausblenden.",
+      "guestAddons": "Gäste wählen Extras und Pakete auf ihrer Reiseseite; ein Manager bestätigt, bevor sich etwas ändert. Erfordert das Add-on Online-Buchung."
     },
     "placeholders": {
       "bringItems": "Bettwäsche\nHandtücher\nCampingstühle",
@@ -3049,7 +3058,19 @@
       },
       "serial": "Seriennummer"
     },
-    "requiredHint": "Nur der Grundpreis pro Fahrzeug ist nötig. Alles andere auf dieser Seite ist optional."
+    "requiredHint": "Nur der Grundpreis pro Fahrzeug ist nötig. Alles andere auf dieser Seite ist optional.",
+    "mileage": {
+      "title": "Kilometer",
+      "helper": "Wird Gästen auf ihrer Reiseseite angezeigt. Leer lassen zum Ausblenden.",
+      "kmPerDay": "Inklusive km pro Tag",
+      "extraPrice": "Preis pro Mehrkilometer ({currency})",
+      "unlimited": "Unbegrenzt",
+      "notShown": "Nicht angezeigt",
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "saveFailed": "Speichern fehlgeschlagen.",
+      "invalid": "Km pro Tag: ganze Zahl von 1 bis 5000; Preis von 0 bis 1000."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Ihre Buchungsanfrage – {company}",
@@ -3751,6 +3772,103 @@
       "denied": "Benachrichtigungen sind in den Browsereinstellungen blockiert. Erlauben Sie sie für diese Seite und versuchen Sie es erneut.",
       "tooMany": "Für diese Buchung sind Erinnerungen bereits auf 5 Geräten aktiv.",
       "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+    },
+    "arrival": {
+      "back": "Zurück",
+      "title": "Anreisedetails",
+      "intro": "Sagen Sie uns, wie und wann Sie ankommen, damit wir alles vorbereiten können.",
+      "time": "Voraussichtliche Ankunftszeit",
+      "transport": "Wie reisen Sie an?",
+      "transportChoose": "Bitte wählen…",
+      "transports": {
+        "car": "Mit dem Auto",
+        "taxi": "Taxi",
+        "train": "Zug",
+        "plane": "Flugzeug",
+        "other": "Sonstiges"
+      },
+      "flightNumber": "Flugnummer",
+      "trainNumber": "Zugnummer",
+      "parking": "Ich brauche einen Parkplatz für mein Auto",
+      "note": "Sonst noch etwas, das wir wissen sollten?",
+      "notePlaceholder": "Z. B. Reise mit Hund, Ankunft mit kleinen Kindern…",
+      "save": "Speichern",
+      "saved": "Gespeichert – danke!",
+      "locked": "Die Anreisedetails können nicht mehr geändert werden. Bitte rufen Sie uns an, wenn sich etwas geändert hat.",
+      "errors": {
+        "locked": "Die Anreisedetails können nicht mehr geändert werden.",
+        "invalid_input": "Bitte prüfen Sie die Angaben und versuchen Sie es erneut.",
+        "disabled": "Dieses Formular ist nicht verfügbar.",
+        "generic": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut."
+      }
+    },
+    "groupLink": {
+      "title": "Mit Mitfahrern teilen",
+      "text": "Ein eigener Link für Ihre Mitreisenden. Sie sehen die Reisedetails, aber nicht Ihre Kontaktdaten oder den Check-in, und können nichts ändern.",
+      "create": "Link erstellen",
+      "copy": "Link kopieren",
+      "share": "Teilen",
+      "reset": "Link zurücksetzen",
+      "resetConfirm": "Link zurücksetzen? Der alte Link funktioniert sofort nicht mehr.",
+      "created": "Link erstellt.",
+      "resetDone": "Neuer Link erstellt – der alte funktioniert nicht mehr.",
+      "copied": "Link kopiert.",
+      "copyFailed": "Kopieren nicht möglich – bitte markieren und selbst kopieren.",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "badge": "Zugang für Mitfahrer"
+    },
+    "mileage": {
+      "title": "Kilometer",
+      "included": "Inklusive",
+      "includedTotal": "{total} ({perDay} pro Tag)",
+      "perDay": "{perDay} pro Tag",
+      "unlimited": "Unbegrenzt",
+      "extra": "Jeder Mehrkilometer",
+      "perKm": "{price} pro km",
+      "handover": "Kilometerstand bei Übergabe"
+    },
+    "insurance": {
+      "title": "Versicherung"
+    },
+    "addons": {
+      "back": "Zurück",
+      "title": "Extras hinzufügen",
+      "intro": "Etwas vergessen? Wählen Sie Extras für Ihre Reise. Wir bestätigen, bevor sich etwas ändert.",
+      "booked": "Bereits gebucht",
+      "packages": "Paket",
+      "noPackage": "Kein Paket",
+      "extras": "Extras",
+      "noExtras": "Keine Extras verfügbar.",
+      "inPackage": "Im Paket enthalten",
+      "notWith": "Nicht kombinierbar mit {name}",
+      "less": "Weniger",
+      "more": "Mehr",
+      "needs": "{a} benötigt {b}.",
+      "conflicts": "{a} ist nicht mit {b} kombinierbar.",
+      "note": "Hinweis (optional)",
+      "estimate": "Geschätzte Mehrkosten: {amount}",
+      "estimateNote": "Der endgültige Preis wird vom Vermieter bestätigt.",
+      "pickSomething": "Wählen Sie, was Sie hinzufügen möchten.",
+      "send": "Anfrage senden",
+      "update": "Anfrage ändern",
+      "cancel": "Anfrage zurückziehen",
+      "sent": "Anfrage gesendet – wir melden uns.",
+      "cancelled": "Anfrage zurückgezogen.",
+      "locked": "Extras können nicht mehr online hinzugefügt werden. Bitte rufen Sie uns an.",
+      "status": {
+        "pending": "Ihre Anfrage wartet auf Bestätigung.",
+        "approved": "Ihre Anfrage wurde bestätigt – die Extras sind gebucht.",
+        "declined": "Ihre Anfrage wurde abgelehnt."
+      },
+      "errors": {
+        "locked": "Extras können nicht mehr online hinzugefügt werden.",
+        "disabled": "Nicht verfügbar.",
+        "not_available": "Eines der Extras ist für Ihr Fahrzeug nicht verfügbar.",
+        "no_change": "Wählen Sie mindestens eine Sache aus.",
+        "extras_rules": "Einige der gewählten Extras sind nicht kombinierbar.",
+        "invalid_input": "Bitte prüfen Sie Ihre Auswahl.",
+        "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+      }
     }
   },
   "contractSigning": {
@@ -4262,6 +4380,47 @@
       "invalid": "Wählen Sie bis zu 3 Dateien mit je bis zu 5 MB.",
       "failed": "Die Dokumente konnten gerade nicht geprüft werden. Bitte später erneut versuchen.",
       "save": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    }
+  },
+  "bookingArrival": {
+    "title": "Anreisedetails (vom Gast)",
+    "time": "Ankunftszeit",
+    "transport": "Anreise mit",
+    "parking": "Braucht Parkplatz",
+    "note": "Hinweis",
+    "yes": "Ja",
+    "no": "Nein",
+    "updated": "Aktualisiert {when}"
+  },
+  "addonRequests": {
+    "title": "Extra-Anfragen von Gästen",
+    "package": "Paket",
+    "addPackage": "Paket hinzufügen: {name}",
+    "wantQty": "{name}: {qty}",
+    "estimate": "Schätzung des Gastes: {amount}",
+    "status": {
+      "pending": "Wartet",
+      "approved": "Bestätigt",
+      "declined": "Abgelehnt",
+      "cancelled": "Zurückgezogen"
+    },
+    "approve": "Bestätigen",
+    "decline": "Ablehnen",
+    "reason": "Grund (der Gast sieht ihn)",
+    "back": "Zurück",
+    "approved": "Bestätigt – die Extras sind auf der Buchung.",
+    "declined": "Abgelehnt.",
+    "managersOnly": "Ein Manager entscheidet.",
+    "errors": {
+      "not_allowed": "Nur Manager können entscheiden.",
+      "not_found": "Diese Anfrage wurde bereits entschieden oder zurückgezogen.",
+      "reason_required": "Bitte geben Sie einen Grund an (mindestens 3 Zeichen).",
+      "equipment_unavailable": "Einige Ausrüstung ist für diese Termine nicht frei",
+      "no_prices": "Keine Preisliste eingerichtet.",
+      "too_many_guests": "Zu viele Personen für das Fahrzeug.",
+      "invalid_dates": "Für die Buchungsdaten gibt es keinen Preis.",
+      "no_vehicle": "Die Buchung hat kein Fahrzeug oder keine Daten.",
+      "generic": "Speichern fehlgeschlagen. Bitte erneut versuchen."
     }
   }
 }

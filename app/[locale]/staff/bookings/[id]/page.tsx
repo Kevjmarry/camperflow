@@ -18,6 +18,8 @@ import { isHandoverStage } from "@/lib/checklists/handoverStage";
 import BookingRenterDetails from "@/components/staff/BookingRenterDetails";
 import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
+import AddonRequestsList from "@/components/staff/AddonRequestsList";
+import BookingArrivalCard from "@/components/staff/BookingArrivalCard";
 import BookingSlotNote from "@/components/staff/BookingSlotNote";
 import GuestReportsPanel from "@/components/staff/GuestReportsPanel";
 import GuestTripPhotos from "@/components/staff/GuestTripPhotos";
@@ -325,6 +327,7 @@ export default function BookingDetailPage() {
   const supabase = createClient();
 
   const [canManage, setCanManage] = useState<boolean | null>(null);
+  const [extrasKey, setExtrasKey] = useState(0); // guest portal PR 3: reload the extras card after an approved add-on request
   const [booking, setBooking] = useState<Booking | null>(null);
   const [linkedCustomer, setLinkedCustomer] = useState<LinkedCustomer | null>(null);
   const [redactedBooking, setRedactedBooking] = useState<RedactedBooking | null>(null);
@@ -1349,13 +1352,15 @@ export default function BookingDetailPage() {
           {/* Trip photos the guest shared with marketing consent (migration 124) */}
           <GuestTripPhotos bookingId={booking.id} companyId={booking.company_id} />
           <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
+          <BookingArrivalCard bookingId={booking.id} companyId={booking.company_id} />
           {(booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at && (
             <p data-testid="id-photos-deleted" className="helper-text" style={{ margin: 0 }}>
               {t("idPhotosDeleted", { date: new Date((booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at!).toLocaleDateString(locale) })}
             </p>
           )}
           {/* ── Booked package, extras and fees (migration 114) ─────────── */}
-          <BookingExtrasCard bookingId={booking.id} />
+          <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
+          <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
           <ContractCard bookingId={booking.id} />
 
           {/* ── Linked Customer ─────────────────────────────────────────── */}

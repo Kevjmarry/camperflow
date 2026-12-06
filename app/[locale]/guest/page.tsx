@@ -5,6 +5,9 @@ import { readGuestToken, guestBookingArgs, guestQuery, guestTokenQuery } from "@
 import type { ReactNode } from "react";
 import TripTimeline, { type TripStatus } from "@/components/guest/TripTimeline";
 import { packingLists } from "@/lib/guest/packing";
+import { hasMileage, insuranceSummary, type TripInfo } from "@/lib/guest/tripInfo";
+import MileageCard from "@/components/guest/MileageCard";
+import GroupLinkCard from "@/components/guest/GroupLinkCard";
 import { tripPack, hasPackContent, PACK_SELECT } from "@/lib/guest/tripPack";
 import GuestPushCard from "@/components/guest/GuestPushCard";
 
@@ -107,6 +110,27 @@ const icons: Record<string, ReactNode> = {
     <div style={iconWrap}>
       <svg width="24" height="24" stroke="currentColor" fill="none">
         <path strokeWidth="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    </div>
+  ),
+  arrival: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    </div>
+  ),
+  insurance: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" />
+      </svg>
+    </div>
+  ),
+  addons: (
+    <div style={iconWrap}>
+      <svg width="24" height="24" stroke="currentColor" fill="none">
+        <path strokeWidth="2" d="M12 5v14M5 12h14" />
       </svg>
     </div>
   ),
@@ -275,7 +299,8 @@ try{
   // Guest portal PR 5 (migration 123): problem / out-of-hours return / lost & found, when open.
   // Guest portal PR 6a: trip pack (company content) and trip photos (migration 124) cards.
   // Guest portal PR 6b (migration 125): "book again" offer after a finished trip.
-  const [{ data: tripRaw }, { data: contentRaw }, { data: slotsRaw }, { data: reportsRaw }, { data: photosRaw }, { data: rebookRaw }] = await Promise.all([
+  // Guest portal PRs 2 and 3 (migrations 120, 121): trip info, and the "Add extras" card when offered.
+  const [{ data: tripRaw }, { data: contentRaw }, { data: slotsRaw }, { data: reportsRaw }, { data: photosRaw }, { data: rebookRaw }, { data: addonsRaw }, { data: infoRaw }] = await Promise.all([
     supabase.rpc("get_guest_trip_status", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
     booking.company_id
       ? supabase.from("company_settings").select(PACK_SELECT).eq("id", booking.company_id).maybeSingle()
@@ -284,6 +309,8 @@ try{
     token ? supabase.rpc("get_guest_reports", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
     token ? supabase.rpc("get_guest_trip_photos", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
     token ? supabase.rpc("get_guest_rebook", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
+    token ? supabase.rpc("get_guest_addon_options", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
+    supabase.rpc("get_guest_trip_info", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
   ]);
   const rebook = rebookRaw as { available?: boolean; company_id?: string; percent?: number; valid_until?: string; used?: boolean; rebook_code?: string } | null;
   const photos = photosRaw as { enabled?: boolean; open?: boolean; photos?: unknown[] } | null;
@@ -292,6 +319,10 @@ try{
   const reports = reportsRaw as { problem_open?: boolean; lost_open?: boolean; self_return_open?: boolean; pickup_photos_open?: boolean; return_photos_open?: boolean; reports?: unknown[] } | null;
   const showReport = !!reports && (reports.problem_open || reports.lost_open || (reports.reports?.length ?? 0) > 0);
   const slotsEnabled = (slotsRaw as { enabled?: boolean } | null)?.enabled === true;
+  const addonsEnabled = (addonsRaw as { enabled?: boolean } | null)?.enabled === true;
+  const info = (infoRaw ?? null) as TripInfo | null;
+  const isOwner = info?.access === "owner";
+  const hasInsurance = insuranceSummary(contentRaw as Parameters<typeof insuranceSummary>[0], locale).length > 0;
   const trip = tripRaw as (TripStatus & { park4night: boolean }) | null;
   const packing = packingLists(contentRaw as Parameters<typeof packingLists>[0], locale);
   const hasPacking = packing.inVan.length > 0 || packing.bring.length > 0;
@@ -304,16 +335,19 @@ try{
     ...(showReport ? [{ key: "report", functional: true, href: `/${locale}/guest/report?${guestQuery(code, token)}` }] : []),
     { key: "pickupInfo",     functional: true, href: `/${locale}/guest/pickup?${guestQuery(code, token)}` },
     { key: "returnInfo",     functional: true, href: `/${locale}/guest/return?${guestQuery(code, token)}` },
+    ...(addonsEnabled ? [{ key: "addons", functional: true, href: `/${locale}/guest/addons?${guestQuery(code, token)}` }] : []),
+    ...(isOwner && info?.arrival_enabled ? [{ key: "arrival", functional: true, href: `/${locale}/guest/arrival?${guestQuery(code, token)}` }] : []),
     ...(hasPacking ? [{ key: "packing", functional: true, href: `/${locale}/guest/packing?${guestQuery(code, token)}` }] : []),
     { key: "faq",            functional: true, href: `/${locale}/guest/faq?${guestQuery(code, token)}` },
     ...(hasPack ? [{ key: "pack", functional: true, href: `/${locale}/guest/pack?${guestQuery(code, token)}` }] : []),
     ...(showPhotos ? [{ key: "photos", functional: true, href: `/${locale}/guest/photos?${guestQuery(code, token)}` }] : []),
     { key: "help",           functional: true, href: `/${locale}/guest/help?${guestQuery(code, token)}` },
     { key: "emergency",      functional: true, href: `/${locale}/guest/emergency?${guestQuery(code, token)}` },
+    ...(hasInsurance ? [{ key: "insurance", functional: true, href: `/${locale}/guest/emergency?${guestQuery(code, token)}#insurance` }] : []),
   ];
 
   return (
-    <div className="gp-wrap">
+    <div className="gp-wrap" data-testid="guest-dashboard" data-access={info?.access ?? ""}>
       <style>{`
         .gp-wrap { max-width: 900px; margin: 0 auto; }
         .gp-strip { padding: var(--space-3) var(--space-4); margin-bottom: var(--space-5); gap: var(--space-3); }
@@ -379,7 +413,7 @@ try{
             fontWeight: "500",
           }}
         >
-          {t("guestAccess")}
+          {info?.access === "group" ? tp("groupLink.badge") : t("guestAccess")}
         </span>
         <a
           href={`/api/guest/calendar?${guestQuery(code, token)}&lang=${locale}`}
@@ -506,6 +540,10 @@ try{
           </div>
         </section>
       )}
+
+      {info && hasMileage(info.mileage) && <MileageCard mileage={info.mileage} locale={locale} />}
+
+      {isOwner && token && <GroupLinkCard code={code} token={token} locale={locale} initialToken={info?.group_token ?? null} />}
 
       </div>
     </div>

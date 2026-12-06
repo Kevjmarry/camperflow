@@ -4,6 +4,8 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import GuestSignOutButton from "@/components/guest/GuestSignOutButton";
+import { MarkdownContent } from "@/components/guest/MarkdownContent";
+import { insuranceSummary } from "@/lib/guest/tripInfo";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -195,6 +197,14 @@ export default async function EmergencyPage({ params, searchParams }: PageProps)
     if (data) emergency = data;
   }
 
+  // Guest portal PR 2: the company's insurance summary (Guest content page), hidden when empty.
+  let insurance = "";
+  if (booking?.company_id) {
+    const { data } = await supabase.from("company_settings").select("guest_content_i18n").eq("id", booking.company_id).maybeSingle();
+    insurance = insuranceSummary(data, locale);
+  }
+  const tp = await getTranslations({ locale, namespace: "guestPortal.insurance" });
+
   const notConfigured = t("notConfigured");
 
   const iconWrapError = {
@@ -305,6 +315,13 @@ export default async function EmergencyPage({ params, searchParams }: PageProps)
         phone2={emergency.emergency_breakdown_phone_secondary}
         notConfigured={notConfigured}
       />
+
+      {insurance && (
+        <section id="insurance" className="surface gemergency-sp" data-testid="guest-insurance" style={{ marginTop: "var(--space-4)" }}>
+          <h2 style={{ fontSize: "18px", marginBottom: "var(--space-3)" }}>{tp("title")}</h2>
+          <MarkdownContent content={insurance} />
+        </section>
+      )}
 
       </div>
 
