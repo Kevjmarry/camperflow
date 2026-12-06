@@ -61,3 +61,42 @@ export async function disablePush(supabase: SupabaseClient, companyId: string): 
   await supabase.from('push_subscriptions').delete().eq('company_id', companyId).eq('endpoint', sub.endpoint)
   await sub.unsubscribe()
 }
+
+// Push notifications PR 4: trip reminders for guests (no login: booking number + guest token).
+
+/** Asks permission, subscribes this device and stores it for the guest's booking. */
+export async function enableGuestPush(
+  supabase: SupabaseClient, code: string, token: string, locale: string,
+): Promise<'ok' | 'denied' | 'too_many' | 'error'> {
+  if (pushSupport() !== 'supported') return 'error'
+  const permission = await Notification.requestPermission()
+  if (permission !== 'granted') return 'denied'
+  const reg = await navigator.serviceWorker.ready
+  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: keyToBytes(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!),
+  }))
+  const json = sub.toJSON()
+  const { data, error } = await supabase.rpc('register_guest_push', {
+    p_code: code,
+    p_token: token,
+    p_endpoint: sub.endpoint,
+    p_p256dh: json.keys?.p256dh ?? '',
+    p_auth: json.keys?.auth ?? '',
+    p_locale: locale,
+  })
+  const res = data as { ok?: boolean; error?: string } | null
+  if (error || !res?.ok) return res?.error === 'too_many' ? 'too_many' : 'error'
+  return 'ok'
+}
+
+/**
+ * Removes this device from the guest's booking. The browser subscription itself is kept,
+ * because staff on the same device may use it for their own notifications.
+ */
+export async function disableGuestPush(supabase: SupabaseClient, code: string, token: string): Promise<boolean> {
+  const sub = await currentSubscription()
+  if (!sub) return true
+  const { data, error } = await supabase.rpc('unregister_guest_push', { p_code: code, p_token: token, p_endpoint: sub.endpoint })
+  return !error && (data as { ok?: boolean } | null)?.ok === true
+}

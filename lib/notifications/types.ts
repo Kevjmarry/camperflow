@@ -10,6 +10,10 @@ export const NOTIFICATION_TYPES = [
   'return_today',
   'overdue_return',
   'booking_cancelled',
+  'compliance_due_soon',
+  'compliance_expired',
+  'vehicle_issue_reported',
+  'guest_report',
 ] as const
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
@@ -24,6 +28,31 @@ export const DEFAULT_AUDIENCE: Record<NotificationType, Audience[]> = {
   return_today: ['cleaning', 'mechanical'],
   overdue_return: ['admins', 'managers'],
   booking_cancelled: ['admins', 'managers', 'cleaning'],
+  compliance_due_soon: ['admins', 'managers', 'mechanical'],
+  compliance_expired: ['admins', 'managers'],
+  vehicle_issue_reported: ['managers', 'mechanical'],
+  guest_report: ['admins', 'managers'],
+}
+
+// Push notifications PR 4: guest pushes (migration 127). Guests opt in per device on their trip
+// page; the company switches each type on or off (no audience).
+export const GUEST_NOTIFICATION_TYPES = [
+  'guest_checkin_reminder',
+  'guest_pickup_tomorrow',
+  'guest_return_tomorrow',
+  'guest_staff_reply',
+] as const
+export type GuestNotificationType = (typeof GUEST_NOTIFICATION_TYPES)[number]
+
+/** A queued guest push as handed out by claim_guest_push_batch(). */
+export interface ClaimedGuestPush {
+  id: string
+  type: string
+  payload: Record<string, unknown>
+  code: string
+  token: string
+  company_name: string
+  devices: { id: string; endpoint: string; p256dh: string; auth: string; locale: string }[]
 }
 
 /** A queued push as handed out by claim_push_batch(). */

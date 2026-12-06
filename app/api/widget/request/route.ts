@@ -61,6 +61,7 @@ export async function POST(request: NextRequest) {
   const locale = LOCALES.includes(str(body.locale)) ? str(body.locale) : 'en'
   const packageId = str(body.packageId) || null
   const termsDocumentId = str(body.termsDocumentId) || null
+  const rebookCode = UUID_RE.test(str(body.rebookCode)) ? str(body.rebookCode) : null
   const extras: Record<string, number> = {}
   if (body.extras && typeof body.extras === 'object' && !Array.isArray(body.extras)) {
     for (const [k, v] of Object.entries(body.extras as Record<string, unknown>)) {
@@ -99,10 +100,17 @@ export async function POST(request: NextRequest) {
   // Estimate with the shared calculator, when the company shows prices.
   const { data: pricingRaw } = await supabase.rpc('get_widget_pricing', { p_company_id: companyId })
   const pricing = (pricingRaw ?? null) as PricingData | null
+  // Returning-guest discount (migration 125): checked in the database, priced by the same calculator.
+  let rebookPercent: number | null = null
+  if (rebookCode) {
+    const { data: offer } = await supabase.rpc('get_rebook_offer', { p_company_id: companyId, p_rebook_code: rebookCode })
+    rebookPercent = (offer as { percent?: number } | null)?.percent ? Number((offer as { percent: number }).percent) : null
+  }
   const q = pricing
-    ? quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId, adults, children, packageSkip: packageId ? packageSkip : [] })
+    ? quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId, adults, children, packageSkip: packageId ? packageSkip : [], discountPercent: rebookPercent })
     : null
   const estimatedTotal = q?.ok ? q.total : null
+  const discountAmount = q?.ok ? -(q.lines.find((l) => l.kind === 'discount')?.amount ?? 0) : 0
 
   const source = (request.headers.get('origin') || request.headers.get('referer') || 'direct').slice(0, 500)
   const ip = (request.headers.get('x-forwarded-for')?.split(',')[0] || request.headers.get('x-real-ip') || '').trim().slice(0, 100) || null
@@ -142,6 +150,16 @@ export async function POST(request: NextRequest) {
   if (!res.ok) {
     const code = res.error ?? 'invalid_input'
     return NextResponse.json({ error: code }, { status: STATUS[code] ?? 400 })
+  }
+
+  // Attach the discount to the request (one per finished trip; the function checks again).
+  if (rebookCode && rebookPercent) {
+    const { data: applied, error: applyError } = await supabase.rpc('apply_rebook_discount', {
+      p_request_id: res.id, p_token: res.token, p_rebook_code: rebookCode, p_amount: discountAmount,
+    })
+    if (applyError || !(applied as { ok?: boolean } | null)?.ok) {
+      console.error('[widget/request] rebook discount not applied', applyError ?? applied)
+    }
   }
 
   // Emails. The request is stored either way, so a mail problem doesn't fail the request.

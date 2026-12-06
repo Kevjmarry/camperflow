@@ -1591,7 +1591,12 @@
       "help": "Help & How-to",
       "emergency": "Emergency & assistance",
       "feedback": "Trip feedback",
-      "slots": "Pickup and return time"
+      "slots": "Pickup and return time",
+      "report": "Report a problem / lost item",
+      "selfReturn": "Return out of hours",
+      "pack": "Trip pack (print / PDF)",
+      "photos": "Share your trip photos",
+      "vehiclePhotos": "Photos of the vehicle"
     }
   },
   "staffGuestContent": {
@@ -1652,7 +1657,10 @@
       "returnNotesDesc": "optional, shown in a collapsible card",
       "helpIntro": "Help intro",
       "quickFixes": "Quick fixes",
-      "howToVideos": "How-to videos"
+      "howToVideos": "How-to videos",
+      "selfReturnSection": "Out-of-hours return",
+      "tripPhotosSection": "Guest trip photos",
+      "vehiclePhotosSection": "Guests' vehicle photos"
     },
     "helpers": {
       "bringItems": "What guests should pack themselves, one item per line. Shown with “Included items” on the guest packing list.",
@@ -2767,7 +2775,8 @@
       "note": "Estimate only. The final price is confirmed with your booking.",
       "minStay": "Minimum stay for these dates: {n, plural, one {# night} other {# nights}}.",
       "extensionNights": "{name} × {pieces}: {count, plural, one {# more night} other {# more nights}}",
-      "extensionDays": "{name} × {pieces}: {count, plural, one {# more day} other {# more days}}"
+      "extensionDays": "{name} × {pieces}: {count, plural, one {# more day} other {# more days}}",
+      "rebookDiscount": "Returning guest −{percent}%"
     },
     "request": {
       "ctaButton": "Request booking",
@@ -2814,7 +2823,8 @@
         "needsAsk": "Needs {name} – please ask us",
         "onRequest": "On request – the rental company confirms it"
       }
-    }
+    },
+    "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price."
   },
   "staffPricing": {
     "title": "Pricing",
@@ -3128,7 +3138,11 @@
     "guests": "Travellers",
     "guestsValue": "{adults} adults, {children} children",
     "packageSkipped": "Left out of package",
-    "extensions": "Extended items"
+    "extensions": "Extended items",
+    "rebook": {
+      "label": "Returning guest",
+      "value": "−{percent}% on the rental (earlier booking {number})"
+    }
   },
   "staffNotifications": {
     "back": "Back",
@@ -3202,6 +3216,44 @@
       "booking_cancelled": {
         "name": "Booking cancelled",
         "description": "When someone else cancels a booking."
+      },
+      "compliance_due_soon": {
+        "name": "Vehicle document due soon",
+        "description": "At 08:00 when a document (inspection, insurance, service…) enters its warning period."
+      },
+      "compliance_expired": {
+        "name": "Vehicle document expired",
+        "description": "On the morning a document expires, and whether the vehicle is now blocked."
+      },
+      "vehicle_issue_reported": {
+        "name": "Vehicle issue flagged",
+        "description": "When someone else flags an issue in a checklist."
+      },
+      "guest_report": {
+        "name": "Guest report",
+        "description": "When a guest reports a problem, an out-of-hours return or a lost item."
+      }
+    },
+    "guest": {
+      "title": "Guest notifications",
+      "help": "Guests can turn on trip reminders on their own phone from their trip page. Choose which ones your company sends. Emails are not affected."
+    },
+    "guestTypes": {
+      "guest_checkin_reminder": {
+        "name": "Check-in reminder",
+        "description": "Up to 3 days before pickup, at 10:00, if online check-in isn't done."
+      },
+      "guest_pickup_tomorrow": {
+        "name": "Trip starts tomorrow",
+        "description": "At 18:00 the day before pickup, with the pickup time."
+      },
+      "guest_return_tomorrow": {
+        "name": "Return tomorrow",
+        "description": "At 18:00 the day before return, with the return time."
+      },
+      "guest_staff_reply": {
+        "name": "Reply to a guest report",
+        "description": "Straight away when your team replies to a problem or lost item the guest reported."
       }
     }
   },
@@ -3237,6 +3289,57 @@
     "bookingCancelled": {
       "title": "Booking cancelled",
       "body": "{booking} · {vehicle} · {customer} was cancelled."
+    },
+    "complianceDueSoon": {
+      "title": "Document due soon",
+      "body": "{vehicle} · {doc}: expires on {date}."
+    },
+    "complianceExpired": {
+      "title": "Document expired",
+      "body": "{vehicle} · {doc} expired on {date}. Please renew it."
+    },
+    "complianceExpiredBlocking": {
+      "title": "Document expired: vehicle blocked",
+      "body": "{vehicle} · {doc} expired on {date}. The vehicle can't be rented until it's renewed."
+    },
+    "vehicleIssueReported": {
+      "title": "Issue flagged",
+      "body": "{vehicle} · {item}. Tap to see the details."
+    },
+    "vehicleIssueReportedPlain": {
+      "title": "Issue flagged",
+      "body": "{vehicle}: a new issue was flagged. Tap to see the details."
+    },
+    "guestReport": {
+      "title": "Guest reported a problem",
+      "body": "{booking} · {vehicle} · {customer}. They can still drive."
+    },
+    "guestReportUrgent": {
+      "title": "Guest needs help",
+      "body": "{booking} · {vehicle} · {customer} reported a problem and needs help. Tap to see it."
+    },
+    "guestReportSelfReturn": {
+      "title": "Out-of-hours return",
+      "body": "{booking} · {vehicle} · {customer}: the vehicle was returned and the keys are in the box."
+    },
+    "guestReportLost": {
+      "title": "Lost item reported",
+      "body": "{booking} · {vehicle} · {customer} is looking for something they left behind."
+    },
+    "guestCheckinReminder": {
+      "body": "Your trip starts on {date}. Do your online check-in now and save time at pickup."
+    },
+    "guestPickupTomorrow": {
+      "body": "Your trip starts tomorrow at {time}. {vehicle} is getting ready for you. Tap for pickup details."
+    },
+    "guestReturnTomorrow": {
+      "body": "Return tomorrow at {time}. Tap for the return details."
+    },
+    "guestReturnTomorrowSelf": {
+      "body": "Return tomorrow at {time}. Arriving outside opening hours? You can return the vehicle yourself: tap for the instructions."
+    },
+    "guestStaffReply": {
+      "body": "We replied to your report. Tap to read it."
     }
   },
   "guestCheckin": {
@@ -3482,6 +3585,172 @@
         "invalid_input": "This time can't be chosen.",
         "generic": "Something went wrong. Please try again."
       }
+    },
+    "reports": {
+      "back": "Back to your trip",
+      "title": "Report to the rental company",
+      "urgentCall": "Urgent, or unsafe to drive? Call us:",
+      "selfReturnTitle": "Out-of-hours return",
+      "problemTitle": "Report a problem",
+      "problemIntro": "Something broken or not working? Tell us what happened and add photos if you can.",
+      "lostTitle": "Lost something?",
+      "lostIntro": "Tell us what you left in the camper. We'll look for it and reply here.",
+      "nothingNow": "Nothing to report right now. Problem reports open the day before pickup; lost and found opens on return day.",
+      "sentTitle": "What you sent",
+      "photoCount": "{count, plural, one {# photo} other {# photos}}",
+      "reply": "Reply",
+      "sending": "Sending…",
+      "kinds": {
+        "problem": "Problem",
+        "self_return": "Out-of-hours return",
+        "lost_item": "Lost item",
+        "pickup_photos": "Photos at pickup",
+        "return_photos": "Photos at return"
+      },
+      "statuses": {
+        "open": "Received",
+        "handled": "Handled",
+        "found": "Found",
+        "not_found": "Not found"
+      },
+      "urgency": {
+        "can_drive": "I can keep driving",
+        "need_help": "I need help now"
+      },
+      "fields": {
+        "problem": "What's wrong?",
+        "lostWhat": "What did you lose?",
+        "lostWhere": "Where in the camper? (optional)",
+        "km": "Km on the dashboard",
+        "fuel": "Fuel level",
+        "note": "Anything we should know? (optional)",
+        "keys": "The keys are in the key box",
+        "vehicleNote": "Anything to point out? (optional)"
+      },
+      "fuel": {
+        "empty": "Empty",
+        "quarter": "1/4",
+        "half": "1/2",
+        "three_quarters": "3/4",
+        "full": "Full"
+      },
+      "photos": {
+        "optional": "Photos (optional, up to {max})",
+        "selfReturn": "Photos: at least {min}, up to {max}. All four sides of the camper and the dashboard (km and fuel).",
+        "remove": "remove"
+      },
+      "submit": {
+        "problem": "Send report",
+        "self_return": "Confirm return",
+        "lost_item": "Send",
+        "pickup_photos": "Save photos",
+        "return_photos": "Save photos"
+      },
+      "sent": {
+        "problem": "Thanks, we got your report. We'll get back to you.",
+        "self_return": "Thanks, your return is recorded. Have a good trip home!",
+        "lost_item": "Thanks, we'll look for it and reply here.",
+        "pickup_photos": "Thanks, your photos are saved with your booking.",
+        "return_photos": "Thanks, your photos are saved with your booking."
+      },
+      "errors": {
+        "minPhotos": "Please add at least {count} photos.",
+        "description": "Please describe it in a few words.",
+        "selfReturn": "Please enter the km, the fuel level and tick that the keys are in the box.",
+        "closed": "This isn't possible any more for this booking. Please call us.",
+        "invalid_input": "Please check what you entered.",
+        "too_many": "Too many reports for this booking. Please call us.",
+        "already_sent": "You've already confirmed the return.",
+        "photos": "The photos didn't upload. Please try again.",
+        "upload": "A photo couldn't be uploaded. Check your connection and try again.",
+        "not_found": "Booking not found.",
+        "generic": "Something went wrong. Please try again or call us.",
+        "disabled": "This isn't available for your booking."
+      },
+      "vehiclePhotos": {
+        "pickup_photos": {
+          "title": "Your photos at pickup",
+          "intro": "Take a few photos of the vehicle as you get it: outside from all sides, and any scratch or dent you notice. They are saved with your booking."
+        },
+        "return_photos": {
+          "title": "Your photos at return",
+          "intro": "Take a few photos of the vehicle as you leave it: outside from all sides, the inside and the dashboard. They are saved with your booking."
+        }
+      }
+    },
+    "pack": {
+      "back": "Back to your trip",
+      "print": "Save as PDF / print",
+      "hint": "Save this page as a PDF on your phone before you leave, so you have everything without signal.",
+      "title": "Trip pack · {company}",
+      "dates": "Your booking",
+      "pickup": "Pickup",
+      "return": "Return",
+      "phone": "Phone",
+      "emergency": "Emergency numbers",
+      "accident": "Accident",
+      "breakdown": "Breakdown",
+      "keyBox": "Out-of-hours return: key box",
+      "packing": "Packing list",
+      "inVan": "Already in the camper",
+      "bring": "Bring yourself",
+      "faq": "Questions and answers",
+      "sections": {
+        "before_arrival_info": "Before you arrive",
+        "important_before_pickup": "Important before pickup",
+        "pickup_info": "Pickup",
+        "rules_and_tips": "Rules and tips",
+        "before_return_info": "Before you return",
+        "return_info": "Return"
+      }
+    },
+    "photos": {
+      "back": "Back to your trip",
+      "title": "Share your trip photos",
+      "intro": "Had a great trip? Share a few photos with us. We'd love to show them to future guests.",
+      "closed": "Sharing photos is no longer possible for this booking.",
+      "consent": "I agree that {company} may use these photos on its website and social media, without my name. I can withdraw this at any time on this page.",
+      "theCompany": "the rental company",
+      "selected": "{count} of {max} photos selected",
+      "share": "Share photos",
+      "sending": "Uploading…",
+      "shared": "Thank you! Your photos were sent.",
+      "sharedCount": "{count, plural, one {You've shared # photo.} other {You've shared # photos.}}",
+      "allWithdrawn": "You've withdrawn your consent. The company won't use your photos.",
+      "full": "You've shared the maximum number of photos.",
+      "withdraw": "Withdraw my consent",
+      "withdrawConfirm": "Withdraw your consent for all photos you shared? The company won't use them.",
+      "withdrawn": "Consent withdrawn.",
+      "errors": {
+        "consent": "Please tick the consent box first.",
+        "noPhotos": "Please choose at least one photo.",
+        "closed": "Sharing photos is no longer possible for this booking.",
+        "disabled": "The company doesn't collect photos at the moment.",
+        "too_many": "Too many photos. Please choose fewer.",
+        "photos": "The photos didn't upload. Please try again.",
+        "upload": "A photo couldn't be uploaded. Check your connection and try again.",
+        "invalid_input": "Please check your photos and try again.",
+        "not_found": "Booking not found.",
+        "generic": "Something went wrong. Please try again."
+      }
+    },
+    "rebook": {
+      "title": "Book again with {percent}% off",
+      "text": "As a returning guest you get the discount on the rental price for your next trip. Valid until {date}.",
+      "used": "You've used this discount for a new booking request. Thank you!",
+      "button": "Choose dates"
+    },
+    "push": {
+      "title": "Trip reminders on this phone",
+      "text": "Get a reminder before pickup and return, and a message when we reply to you.",
+      "on": "Reminders are on for this phone. They stop automatically after your trip.",
+      "turnOn": "Turn on reminders",
+      "turnOff": "Turn off reminders",
+      "enabled": "Done. You'll get reminders on this phone.",
+      "disabled": "Reminders are off for this phone.",
+      "denied": "Notifications are blocked in your browser settings. Allow them for this site and try again.",
+      "tooMany": "Reminders are already on for 5 devices on this booking.",
+      "error": "Something went wrong. Please try again."
     }
   },
   "contractSigning": {
@@ -3886,5 +4155,84 @@
       "note_cancellation": "Cancellation",
       "note_pets_smoking": "Pets and smoking"
     }
+  },
+  "guestReports": {
+    "title": "Guest reports",
+    "inboxTitle": "Open guest reports ({count})",
+    "kinds": {
+      "problem": "Problem during the trip",
+      "self_return": "Out-of-hours return",
+      "lost_item": "Lost item",
+      "pickup_photos": "Guest's photos at pickup",
+      "return_photos": "Guest's photos at return"
+    },
+    "needHelp": "needs help now",
+    "sentAt": "sent {when}",
+    "where": "Where",
+    "km": "Km",
+    "fuel": "Fuel",
+    "keysInBox": "keys in the box",
+    "fuelLevels": {
+      "empty": "empty",
+      "quarter": "1/4",
+      "half": "1/2",
+      "three_quarters": "3/4",
+      "full": "full"
+    },
+    "statuses": {
+      "open": "Open",
+      "handled": "Handled",
+      "found": "Found",
+      "not_found": "Not found"
+    },
+    "replyPlaceholder": "Reply to the guest (they see it)",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save. Please try again.",
+    "managersOnly": "Only managers can change this."
+  },
+  "selfReturnSettings": {
+    "label": "Offer out-of-hours return",
+    "helper": "On return day guests see your key-box instructions and send photos, km and fuel. You still do the return checklist afterwards.",
+    "instructions": "Key-box instructions",
+    "placeholder": "e.g. Park in bay 3. The key box is left of the office door, code 1234.",
+    "instructionsHelper": "Shown only to the guest with the main booking link, on return day.",
+    "needInstructions": "Add the key-box instructions first.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save. Only managers can change this."
+  },
+  "guestTripPhotos": {
+    "title": "Guest trip photos (marketing)",
+    "consentGiven": "Consent given {when} ({lang}):",
+    "withdrawn": "Consent withdrawn {when}. Don't use.",
+    "download": "Download"
+  },
+  "tripPhotosSettings": {
+    "label": "Ask guests for trip photos",
+    "helper": "After pickup, guests can share up to 10 photos with consent for your website and social media. They can withdraw it at any time; withdrawn photos show as \"don't use\" on the booking.",
+    "saved": "Saved",
+    "saveFailed": "Couldn't save. Only managers can change this."
+  },
+  "rebookSettings": {
+    "title": "Returning-guest discount",
+    "helper": "Optional. After a finished trip, guests see a \"Book again\" offer on their trip page. The discount is taken off the rental price only (not fees or extras), once per finished trip.",
+    "enabled": "Offer a returning-guest discount",
+    "percent": "Discount (%)",
+    "months": "Valid for (months after the trip)",
+    "note": "Needs booking requests in the widget. Changes apply to new requests; you can still change the final price when confirming.",
+    "save": "Save",
+    "saved": "Saved",
+    "errors": {
+      "values": "Discount must be 1–50 % and validity 1–60 months.",
+      "save": "Couldn't save. Only managers can change this."
+    }
+  },
+  "vehiclePhotosSettings": {
+    "label": "Ask guests for their own vehicle photos at pickup and return",
+    "helper": "On the pickup day and the return day, the trip page asks for 2 to 8 photos. They show on the booking and go into the evidence package. Guests can't change them afterwards.",
+    "save": "Save",
+    "saved": "Saved",
+    "saveFailed": "Could not save. Please try again."
   }
 }

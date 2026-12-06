@@ -7,13 +7,14 @@ import PageContainer from '@/components/PageContainer'
 import BackLink from '@/components/staff/BackLink'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
-import { AUDIENCES, DEFAULT_AUDIENCE, NOTIFICATION_TYPES, type Audience, type NotificationType } from '@/lib/notifications/types'
+import { AUDIENCES, DEFAULT_AUDIENCE, GUEST_NOTIFICATION_TYPES, NOTIFICATION_TYPES, type Audience, type NotificationType } from '@/lib/notifications/types'
 import { currentSubscription, disablePush, enablePush, pushSupport, type PushSupport } from '@/lib/notifications/pushClient'
 
 // Push notifications PR 1: "My notifications".
 //   This device:  turn push on/off for this browser or phone, send a test.
 //   Me:           mute single types, quiet hours (company time zone).
 //   Company:      admins/managers switch each type on/off and choose who gets it.
+//   Guests (PR 4): admins/managers switch each guest push on/off (guests opt in per device).
 
 type CompanyRow = { enabled: boolean; audience: Audience[] }
 
@@ -46,6 +47,8 @@ export default function NotificationSettingsPage() {
 
   const [companyRows, setCompanyRows] = useState<Record<string, CompanyRow>>({})
   const [companyMsg, setCompanyMsg] = useState('')
+  const [guestOn, setGuestOn] = useState<Record<string, boolean>>({})
+  const [guestMsg, setGuestMsg] = useState('')
   const [error, setError] = useState('')
   const [loaded, setLoaded] = useState(false)
 
@@ -86,6 +89,12 @@ export default function NotificationSettingsPage() {
       rows[type] = r ? { enabled: r.enabled, audience: r.audience as Audience[] } : { enabled: true, audience: [...DEFAULT_AUDIENCE[type]] }
     }
     setCompanyRows(rows)
+    const guest: Record<string, boolean> = {}
+    for (const type of GUEST_NOTIFICATION_TYPES) {
+      const r = (companyRes.data ?? []).find((x) => x.notification_type === type)
+      guest[type] = r ? r.enabled : true
+    }
+    setGuestOn(guest)
     setLoaded(true)
   }, [supabase, router, locale, companyId])
 
@@ -140,6 +149,20 @@ export default function NotificationSettingsPage() {
     }))
     const { error: e } = await supabase.from('company_notification_settings').upsert(rows, { onConflict: 'company_id,notification_type' })
     if (e) setError(e.message); else setCompanyMsg(t('saved'))
+  }
+
+  async function saveGuest() {
+    if (!company?.id) return
+    setGuestMsg(''); setError('')
+    const rows = GUEST_NOTIFICATION_TYPES.map((type) => ({
+      company_id: company.id,
+      notification_type: type,
+      enabled: guestOn[type] ?? true,
+      audience: [] as string[],
+      updated_at: new Date().toISOString(),
+    }))
+    const { error: e } = await supabase.from('company_notification_settings').upsert(rows, { onConflict: 'company_id,notification_type' })
+    if (e) setError(e.message); else setGuestMsg(t('saved'))
   }
 
   const toggleMuted = (type: NotificationType, on: boolean) =>
@@ -251,6 +274,28 @@ export default function NotificationSettingsPage() {
                 <div style={row}>
                   <button type="button" className="btn btn-primary" data-testid="company-save" onClick={saveCompany}>{t('save')}</button>
                   {companyMsg && <span role="status" data-testid="company-saved" style={{ color: 'rgb(var(--success))' }}>{companyMsg}</span>}
+                </div>
+              )}
+            </section>
+
+            {/* Guests */}
+            <section style={card} data-testid="push-guest" data-loaded={loaded ? 'true' : 'false'}>
+              <h2 style={{ margin: 0, fontSize: '18px' }}>{t('guest.title')}</h2>
+              <p style={helper}>{isAdmin ? t('guest.help') : t('company.readOnly')}</p>
+              {loaded && GUEST_NOTIFICATION_TYPES.map((type) => (
+                <label key={type} style={checkRow}>
+                  <input type="checkbox" data-testid={`guest-type-${type}`} disabled={!isAdmin} checked={guestOn[type] ?? true}
+                    onChange={(e) => setGuestOn((g) => ({ ...g, [type]: e.target.checked }))} />
+                  <span>
+                    <strong>{t(`guestTypes.${type}.name`)}</strong>
+                    <span style={{ ...helper, display: 'block' }}>{t(`guestTypes.${type}.description`)}</span>
+                  </span>
+                </label>
+              ))}
+              {loaded && isAdmin && (
+                <div style={row}>
+                  <button type="button" className="btn btn-primary" data-testid="guest-save" onClick={saveGuest}>{t('save')}</button>
+                  {guestMsg && <span role="status" data-testid="guest-saved" style={{ color: 'rgb(var(--success))' }}>{guestMsg}</span>}
                 </div>
               )}
             </section>

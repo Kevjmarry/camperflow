@@ -1591,7 +1591,12 @@
       "help": "Hilfe & Anleitungen",
       "emergency": "Notfall & Pannenhilfe",
       "feedback": "Reise-Feedback",
-      "slots": "Abhol- und Rückgabezeit"
+      "slots": "Abhol- und Rückgabezeit",
+      "report": "Problem / Fundsache melden",
+      "selfReturn": "Rückgabe außerhalb der Öffnungszeiten",
+      "pack": "Reisemappe (Drucken / PDF)",
+      "photos": "Reisefotos teilen",
+      "vehiclePhotos": "Fotos vom Fahrzeug"
     }
   },
   "staffGuestContent": {
@@ -1652,7 +1657,10 @@
       "returnNotesDesc": "optional, in einer klappbaren Karte angezeigt",
       "helpIntro": "Hilfe-Intro",
       "quickFixes": "Schnelle Lösungen",
-      "howToVideos": "Anleitungsvideos"
+      "howToVideos": "Anleitungsvideos",
+      "selfReturnSection": "Rückgabe außerhalb der Öffnungszeiten",
+      "tripPhotosSection": "Reisefotos der Gäste",
+      "vehiclePhotosSection": "Fahrzeugfotos der Gäste"
     },
     "helpers": {
       "bringItems": "Was Gäste selbst einpacken sollen, ein Eintrag pro Zeile. Erscheint zusammen mit „Inklusive“ auf der Packliste der Gäste.",
@@ -2767,7 +2775,8 @@
       "note": "Nur eine Schätzung. Der endgültige Preis wird mit Ihrer Buchung bestätigt.",
       "minStay": "Mindestaufenthalt für diese Daten: {n, plural, one {# Nacht} other {# Nächte}}.",
       "extensionNights": "{name} × {pieces}: {count, plural, one {# weitere Nacht} other {# weitere Nächte}}",
-      "extensionDays": "{name} × {pieces}: {count, plural, one {# weiterer Tag} other {# weitere Tage}}"
+      "extensionDays": "{name} × {pieces}: {count, plural, one {# weiterer Tag} other {# weitere Tage}}",
+      "rebookDiscount": "Stammgast −{percent} %"
     },
     "request": {
       "ctaButton": "Buchung anfragen",
@@ -2814,7 +2823,8 @@
         "needsAsk": "Benötigt {name} – bitte fragen Sie uns",
         "onRequest": "Auf Anfrage – der Vermieter bestätigt es"
       }
-    }
+    },
+    "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis."
   },
   "staffPricing": {
     "title": "Preise",
@@ -3128,7 +3138,11 @@
     "guests": "Reisende",
     "guestsValue": "{adults} Erwachsene, {children} Kinder",
     "packageSkipped": "Nicht aus dem Paket",
-    "extensions": "Verlängerte Artikel"
+    "extensions": "Verlängerte Artikel",
+    "rebook": {
+      "label": "Wiederkehrender Gast",
+      "value": "−{percent} % auf die Miete (frühere Buchung {number})"
+    }
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -3202,6 +3216,44 @@
       "booking_cancelled": {
         "name": "Buchung storniert",
         "description": "Wenn jemand anderes eine Buchung storniert."
+      },
+      "compliance_due_soon": {
+        "name": "Fahrzeugdokument läuft bald ab",
+        "description": "Um 08:00, wenn ein Dokument (Prüfung, Versicherung, Service…) in seine Warnfrist kommt."
+      },
+      "compliance_expired": {
+        "name": "Fahrzeugdokument abgelaufen",
+        "description": "Am Morgen, an dem ein Dokument abläuft, und ob das Fahrzeug jetzt gesperrt ist."
+      },
+      "vehicle_issue_reported": {
+        "name": "Fahrzeugproblem gemeldet",
+        "description": "Wenn jemand anderes in einer Checkliste ein Problem meldet."
+      },
+      "guest_report": {
+        "name": "Meldung vom Gast",
+        "description": "Wenn ein Gast ein Problem, eine Rückgabe außerhalb der Öffnungszeiten oder einen verlorenen Gegenstand meldet."
+      }
+    },
+    "guest": {
+      "title": "Benachrichtigungen für Gäste",
+      "help": "Gäste können auf ihrer Reiseseite Erinnerungen auf dem eigenen Handy einschalten. Wählen Sie, welche Ihr Unternehmen sendet. E-Mails bleiben unverändert."
+    },
+    "guestTypes": {
+      "guest_checkin_reminder": {
+        "name": "Erinnerung an den Online-Check-in",
+        "description": "Bis zu 3 Tage vor der Abholung um 10:00, wenn der Online-Check-in fehlt."
+      },
+      "guest_pickup_tomorrow": {
+        "name": "Reise beginnt morgen",
+        "description": "Um 18:00 am Tag vor der Abholung, mit der Abholzeit."
+      },
+      "guest_return_tomorrow": {
+        "name": "Rückgabe morgen",
+        "description": "Um 18:00 am Tag vor der Rückgabe, mit der Rückgabezeit."
+      },
+      "guest_staff_reply": {
+        "name": "Antwort auf eine Gastmeldung",
+        "description": "Sofort, wenn Ihr Team auf ein gemeldetes Problem oder einen verlorenen Gegenstand antwortet."
       }
     }
   },
@@ -3237,6 +3289,57 @@
     "bookingCancelled": {
       "title": "Buchung storniert",
       "body": "{booking} · {vehicle} · {customer} wurde storniert."
+    },
+    "complianceDueSoon": {
+      "title": "Dokument läuft bald ab",
+      "body": "{vehicle} · {doc}: läuft am {date} ab."
+    },
+    "complianceExpired": {
+      "title": "Dokument abgelaufen",
+      "body": "{vehicle} · {doc} ist am {date} abgelaufen. Bitte erneuern."
+    },
+    "complianceExpiredBlocking": {
+      "title": "Dokument abgelaufen: Fahrzeug gesperrt",
+      "body": "{vehicle} · {doc} ist am {date} abgelaufen. Das Fahrzeug kann bis zur Erneuerung nicht vermietet werden."
+    },
+    "vehicleIssueReported": {
+      "title": "Problem gemeldet",
+      "body": "{vehicle} · {item}. Tippen für Details."
+    },
+    "vehicleIssueReportedPlain": {
+      "title": "Problem gemeldet",
+      "body": "{vehicle}: ein neues Problem wurde gemeldet. Tippen für Details."
+    },
+    "guestReport": {
+      "title": "Gast meldet ein Problem",
+      "body": "{booking} · {vehicle} · {customer}. Die Weiterfahrt ist möglich."
+    },
+    "guestReportUrgent": {
+      "title": "Gast braucht Hilfe",
+      "body": "{booking} · {vehicle} · {customer} hat ein Problem gemeldet und braucht Hilfe. Tippen zum Ansehen."
+    },
+    "guestReportSelfReturn": {
+      "title": "Rückgabe außerhalb der Öffnungszeiten",
+      "body": "{booking} · {vehicle} · {customer}: das Fahrzeug wurde zurückgegeben, die Schlüssel sind in der Box."
+    },
+    "guestReportLost": {
+      "title": "Verlorener Gegenstand gemeldet",
+      "body": "{booking} · {vehicle} · {customer} sucht etwas, das im Fahrzeug geblieben ist."
+    },
+    "guestCheckinReminder": {
+      "body": "Ihre Reise beginnt am {date}. Erledigen Sie jetzt den Online-Check-in und sparen Sie Zeit bei der Abholung."
+    },
+    "guestPickupTomorrow": {
+      "body": "Ihre Reise beginnt morgen um {time}. {vehicle} wird für Sie vorbereitet. Tippen für Abholinfos."
+    },
+    "guestReturnTomorrow": {
+      "body": "Rückgabe morgen um {time}. Tippen für die Rückgabeinfos."
+    },
+    "guestReturnTomorrowSelf": {
+      "body": "Rückgabe morgen um {time}. Ankunft außerhalb der Öffnungszeiten? Sie können das Fahrzeug selbst zurückgeben: Tippen für die Anleitung."
+    },
+    "guestStaffReply": {
+      "body": "Wir haben auf Ihre Meldung geantwortet. Tippen zum Lesen."
     }
   },
   "guestCheckin": {
@@ -3482,6 +3585,172 @@
         "invalid_input": "Diese Zeit kann nicht gewählt werden.",
         "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
       }
+    },
+    "reports": {
+      "back": "Zurück zu Ihrer Reise",
+      "title": "An den Vermieter melden",
+      "urgentCall": "Dringend oder nicht fahrbereit? Rufen Sie uns an:",
+      "selfReturnTitle": "Rückgabe außerhalb der Öffnungszeiten",
+      "problemTitle": "Problem melden",
+      "problemIntro": "Etwas kaputt oder funktioniert nicht? Beschreiben Sie, was passiert ist, und fügen Sie wenn möglich Fotos hinzu.",
+      "lostTitle": "Etwas vergessen?",
+      "lostIntro": "Sagen Sie uns, was Sie im Camper vergessen haben. Wir suchen danach und antworten hier.",
+      "nothingNow": "Derzeit nichts zu melden. Problemmeldungen sind ab dem Tag vor der Abholung möglich, Fundsachen ab dem Rückgabetag.",
+      "sentTitle": "Ihre Meldungen",
+      "photoCount": "{count, plural, one {# Foto} other {# Fotos}}",
+      "reply": "Antwort",
+      "sending": "Wird gesendet…",
+      "kinds": {
+        "problem": "Problem",
+        "self_return": "Rückgabe außerhalb der Öffnungszeiten",
+        "lost_item": "Fundsache",
+        "pickup_photos": "Fotos bei der Abholung",
+        "return_photos": "Fotos bei der Rückgabe"
+      },
+      "statuses": {
+        "open": "Eingegangen",
+        "handled": "Erledigt",
+        "found": "Gefunden",
+        "not_found": "Nicht gefunden"
+      },
+      "urgency": {
+        "can_drive": "Ich kann weiterfahren",
+        "need_help": "Ich brauche jetzt Hilfe"
+      },
+      "fields": {
+        "problem": "Was ist los?",
+        "lostWhat": "Was haben Sie verloren?",
+        "lostWhere": "Wo im Camper? (optional)",
+        "km": "Km-Stand",
+        "fuel": "Tankfüllung",
+        "note": "Etwas, das wir wissen sollten? (optional)",
+        "keys": "Die Schlüssel sind im Schlüsselkasten",
+        "vehicleNote": "Etwas zu beachten? (optional)"
+      },
+      "fuel": {
+        "empty": "Leer",
+        "quarter": "1/4",
+        "half": "1/2",
+        "three_quarters": "3/4",
+        "full": "Voll"
+      },
+      "photos": {
+        "optional": "Fotos (optional, bis zu {max})",
+        "selfReturn": "Fotos: mindestens {min}, bis zu {max}. Alle vier Seiten des Campers und das Armaturenbrett (km und Tank).",
+        "remove": "entfernen"
+      },
+      "submit": {
+        "problem": "Meldung senden",
+        "self_return": "Rückgabe bestätigen",
+        "lost_item": "Senden",
+        "pickup_photos": "Fotos speichern",
+        "return_photos": "Fotos speichern"
+      },
+      "sent": {
+        "problem": "Danke, Ihre Meldung ist eingegangen. Wir melden uns.",
+        "self_return": "Danke, Ihre Rückgabe ist erfasst. Gute Heimreise!",
+        "lost_item": "Danke, wir suchen danach und antworten hier.",
+        "pickup_photos": "Danke, Ihre Fotos sind bei Ihrer Buchung gespeichert.",
+        "return_photos": "Danke, Ihre Fotos sind bei Ihrer Buchung gespeichert."
+      },
+      "errors": {
+        "minPhotos": "Bitte fügen Sie mindestens {count} Fotos hinzu.",
+        "description": "Bitte beschreiben Sie es in ein paar Worten.",
+        "selfReturn": "Bitte km-Stand und Tankfüllung angeben und bestätigen, dass die Schlüssel im Kasten sind.",
+        "closed": "Das ist für diese Buchung nicht mehr möglich. Bitte rufen Sie uns an.",
+        "invalid_input": "Bitte prüfen Sie Ihre Angaben.",
+        "too_many": "Zu viele Meldungen für diese Buchung. Bitte rufen Sie uns an.",
+        "already_sent": "Sie haben die Rückgabe bereits bestätigt.",
+        "photos": "Die Fotos wurden nicht hochgeladen. Bitte erneut versuchen.",
+        "upload": "Ein Foto konnte nicht hochgeladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+        "not_found": "Buchung nicht gefunden.",
+        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen oder anrufen.",
+        "disabled": "Für Ihre Buchung nicht verfügbar."
+      },
+      "vehiclePhotos": {
+        "pickup_photos": {
+          "title": "Ihre Fotos bei der Abholung",
+          "intro": "Machen Sie ein paar Fotos vom Fahrzeug bei der Übernahme: außen von allen Seiten und jeden Kratzer oder jede Delle. Sie werden mit Ihrer Buchung gespeichert."
+        },
+        "return_photos": {
+          "title": "Ihre Fotos bei der Rückgabe",
+          "intro": "Machen Sie ein paar Fotos vom Fahrzeug bei der Rückgabe: außen von allen Seiten, innen und das Armaturenbrett. Sie werden mit Ihrer Buchung gespeichert."
+        }
+      }
+    },
+    "pack": {
+      "back": "Zurück zu Ihrer Reise",
+      "print": "Als PDF speichern / drucken",
+      "hint": "Speichern Sie diese Seite vor der Abfahrt als PDF auf dem Handy, dann haben Sie alles auch ohne Empfang.",
+      "title": "Reisemappe · {company}",
+      "dates": "Ihre Buchung",
+      "pickup": "Abholung",
+      "return": "Rückgabe",
+      "phone": "Telefon",
+      "emergency": "Notfallnummern",
+      "accident": "Unfall",
+      "breakdown": "Panne",
+      "keyBox": "Rückgabe außerhalb der Öffnungszeiten: Schlüsselkasten",
+      "packing": "Packliste",
+      "inVan": "Schon im Camper",
+      "bring": "Selbst mitbringen",
+      "faq": "Fragen und Antworten",
+      "sections": {
+        "before_arrival_info": "Vor Ihrer Ankunft",
+        "important_before_pickup": "Wichtig vor der Abholung",
+        "pickup_info": "Abholung",
+        "rules_and_tips": "Regeln und Tipps",
+        "before_return_info": "Vor der Rückgabe",
+        "return_info": "Rückgabe"
+      }
+    },
+    "photos": {
+      "back": "Zurück zu Ihrer Reise",
+      "title": "Teilen Sie Ihre Reisefotos",
+      "intro": "Schöne Reise gehabt? Teilen Sie ein paar Fotos mit uns – wir zeigen sie gern künftigen Gästen.",
+      "closed": "Für diese Buchung können keine Fotos mehr geteilt werden.",
+      "consent": "Ich bin einverstanden, dass {company} diese Fotos auf seiner Website und in sozialen Medien ohne meinen Namen verwendet. Ich kann das jederzeit auf dieser Seite widerrufen.",
+      "theCompany": "der Vermieter",
+      "selected": "{count} von {max} Fotos ausgewählt",
+      "share": "Fotos teilen",
+      "sending": "Wird hochgeladen…",
+      "shared": "Danke! Ihre Fotos wurden gesendet.",
+      "sharedCount": "{count, plural, one {Sie haben # Foto geteilt.} other {Sie haben # Fotos geteilt.}}",
+      "allWithdrawn": "Sie haben Ihre Einwilligung widerrufen. Der Vermieter verwendet Ihre Fotos nicht.",
+      "full": "Sie haben die maximale Anzahl an Fotos geteilt.",
+      "withdraw": "Einwilligung widerrufen",
+      "withdrawConfirm": "Einwilligung für alle geteilten Fotos widerrufen? Der Vermieter verwendet sie dann nicht.",
+      "withdrawn": "Einwilligung widerrufen.",
+      "errors": {
+        "consent": "Bitte zuerst die Einwilligung ankreuzen.",
+        "noPhotos": "Bitte wählen Sie mindestens ein Foto.",
+        "closed": "Für diese Buchung können keine Fotos mehr geteilt werden.",
+        "disabled": "Der Vermieter sammelt derzeit keine Fotos.",
+        "too_many": "Zu viele Fotos. Bitte wählen Sie weniger.",
+        "photos": "Die Fotos wurden nicht hochgeladen. Bitte erneut versuchen.",
+        "upload": "Ein Foto konnte nicht hochgeladen werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+        "invalid_input": "Bitte prüfen Sie Ihre Fotos und versuchen Sie es erneut.",
+        "not_found": "Buchung nicht gefunden.",
+        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+      }
+    },
+    "rebook": {
+      "title": "Erneut buchen mit {percent} % Rabatt",
+      "text": "Als wiederkehrender Gast erhalten Sie den Rabatt auf den Mietpreis Ihrer nächsten Reise. Gültig bis {date}.",
+      "used": "Sie haben diesen Rabatt für eine neue Buchungsanfrage genutzt. Danke!",
+      "button": "Termin wählen"
+    },
+    "push": {
+      "title": "Reiseerinnerungen auf diesem Handy",
+      "text": "Erhalten Sie eine Erinnerung vor Abholung und Rückgabe und eine Nachricht, wenn wir Ihnen antworten.",
+      "on": "Erinnerungen sind auf diesem Handy aktiv. Sie enden automatisch nach Ihrer Reise.",
+      "turnOn": "Erinnerungen einschalten",
+      "turnOff": "Erinnerungen ausschalten",
+      "enabled": "Erledigt. Sie erhalten Erinnerungen auf diesem Handy.",
+      "disabled": "Erinnerungen sind auf diesem Handy aus.",
+      "denied": "Benachrichtigungen sind in den Browsereinstellungen blockiert. Erlauben Sie sie für diese Seite und versuchen Sie es erneut.",
+      "tooMany": "Für diese Buchung sind Erinnerungen bereits auf 5 Geräten aktiv.",
+      "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
     }
   },
   "contractSigning": {
@@ -3886,5 +4155,84 @@
       "note_cancellation": "Stornierung",
       "note_pets_smoking": "Haustiere und Rauchen"
     }
+  },
+  "guestReports": {
+    "title": "Gastmeldungen",
+    "inboxTitle": "Offene Gastmeldungen ({count})",
+    "kinds": {
+      "problem": "Problem während der Reise",
+      "self_return": "Rückgabe außerhalb der Öffnungszeiten",
+      "lost_item": "Fundsache",
+      "pickup_photos": "Fotos des Gastes bei der Abholung",
+      "return_photos": "Fotos des Gastes bei der Rückgabe"
+    },
+    "needHelp": "braucht sofort Hilfe",
+    "sentAt": "gesendet {when}",
+    "where": "Wo",
+    "km": "Km",
+    "fuel": "Tank",
+    "keysInBox": "Schlüssel im Kasten",
+    "fuelLevels": {
+      "empty": "leer",
+      "quarter": "1/4",
+      "half": "1/2",
+      "three_quarters": "3/4",
+      "full": "voll"
+    },
+    "statuses": {
+      "open": "Offen",
+      "handled": "Erledigt",
+      "found": "Gefunden",
+      "not_found": "Nicht gefunden"
+    },
+    "replyPlaceholder": "Antwort an den Gast (sichtbar für ihn)",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+    "managersOnly": "Nur Manager können das ändern."
+  },
+  "selfReturnSettings": {
+    "label": "Rückgabe außerhalb der Öffnungszeiten anbieten",
+    "helper": "Am Rückgabetag sehen Gäste Ihre Schlüsselkasten-Anleitung und senden Fotos, km-Stand und Tankfüllung. Die Rückgabe-Checkliste machen Sie danach wie gewohnt.",
+    "instructions": "Anleitung Schlüsselkasten",
+    "placeholder": "z. B. Auf Platz 3 parken. Der Schlüsselkasten ist links neben der Bürotür, Code 1234.",
+    "instructionsHelper": "Nur dem Gast mit dem Haupt-Buchungslink angezeigt, am Rückgabetag.",
+    "needInstructions": "Bitte zuerst die Schlüsselkasten-Anleitung eintragen.",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern."
+  },
+  "guestTripPhotos": {
+    "title": "Reisefotos des Gastes (Marketing)",
+    "consentGiven": "Einwilligung erteilt {when} ({lang}):",
+    "withdrawn": "Einwilligung widerrufen {when}. Nicht verwenden.",
+    "download": "Herunterladen"
+  },
+  "tripPhotosSettings": {
+    "label": "Gäste um Reisefotos bitten",
+    "helper": "Nach der Abholung können Gäste bis zu 10 Fotos mit Einwilligung für Ihre Website und sozialen Medien teilen. Sie können jederzeit widerrufen; widerrufene Fotos stehen in der Buchung als „nicht verwenden“.",
+    "saved": "Gespeichert",
+    "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern."
+  },
+  "rebookSettings": {
+    "title": "Rabatt für wiederkehrende Gäste",
+    "helper": "Optional. Nach einer abgeschlossenen Reise sehen Gäste auf ihrer Reiseseite ein Angebot „Erneut buchen“. Der Rabatt gilt nur für den Mietpreis (nicht für Gebühren oder Extras), einmal pro abgeschlossener Reise.",
+    "enabled": "Rabatt für wiederkehrende Gäste anbieten",
+    "percent": "Rabatt (%)",
+    "months": "Gültig (Monate nach der Reise)",
+    "note": "Erfordert Buchungsanfragen im Widget. Änderungen gelten für neue Anfragen; den Endpreis können Sie beim Bestätigen weiterhin ändern.",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "errors": {
+      "values": "Rabatt muss 1–50 % und Gültigkeit 1–60 Monate sein.",
+      "save": "Speichern fehlgeschlagen. Nur Manager können das ändern."
+    }
+  },
+  "vehiclePhotosSettings": {
+    "label": "Gäste bei Abholung und Rückgabe um eigene Fahrzeugfotos bitten",
+    "helper": "Am Abhol- und am Rückgabetag fragt die Reiseseite nach 2 bis 8 Fotos. Sie erscheinen bei der Buchung und im Beweispaket. Gäste können sie danach nicht ändern.",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
   }
 }

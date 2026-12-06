@@ -19,6 +19,8 @@ import BookingRenterDetails from "@/components/staff/BookingRenterDetails";
 import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import BookingSlotNote from "@/components/staff/BookingSlotNote";
+import GuestReportsPanel from "@/components/staff/GuestReportsPanel";
+import GuestTripPhotos from "@/components/staff/GuestTripPhotos";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -1342,6 +1344,10 @@ export default function BookingDetailPage() {
           <BookingSlotNote pickupAt={booking.pickup_at} returnAt={booking.return_at}
             pickupChosenAt={(booking as { pickup_slot_chosen_at?: string | null }).pickup_slot_chosen_at ?? null}
             returnChosenAt={(booking as { return_slot_chosen_at?: string | null }).return_slot_chosen_at ?? null} />
+          {/* What the guest reported from the trip page (migration 123) */}
+          <GuestReportsPanel bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
+          {/* Trip photos the guest shared with marketing consent (migration 124) */}
+          <GuestTripPhotos bookingId={booking.id} companyId={booking.company_id} />
           <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
           {(booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at && (
             <p data-testid="id-photos-deleted" className="helper-text" style={{ margin: 0 }}>

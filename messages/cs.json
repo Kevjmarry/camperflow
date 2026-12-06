@@ -1591,7 +1591,12 @@
       "help": "Pomoc a návody",
       "emergency": "Nouzové situace a asistence",
       "feedback": "Zpětná vazba k výletu",
-      "slots": "Čas převzetí a vrácení"
+      "slots": "Čas převzetí a vrácení",
+      "report": "Nahlásit problém / ztracenou věc",
+      "selfReturn": "Vrácení mimo otevírací dobu",
+      "pack": "Cestovní balíček (tisk / PDF)",
+      "photos": "Sdílet fotky z cesty",
+      "vehiclePhotos": "Fotky vozidla"
     }
   },
   "staffGuestContent": {
@@ -1652,7 +1657,10 @@
       "returnNotesDesc": "volitelné, zobrazeno ve sbírném panelu",
       "helpIntro": "Úvod k nápovědě",
       "quickFixes": "Rychlá řešení",
-      "howToVideos": "Instruktážní videa"
+      "howToVideos": "Instruktážní videa",
+      "selfReturnSection": "Vrácení mimo otevírací dobu",
+      "tripPhotosSection": "Fotky hostů z cesty",
+      "vehiclePhotosSection": "Fotky vozidla od hostů"
     },
     "helpers": {
       "bringItems": "Co si mají hosté zabalit sami, jedna položka na řádek. Zobrazí se spolu s „V ceně“ v seznamu na balení.",
@@ -2767,7 +2775,8 @@
       "note": "Pouze odhad. Konečná cena bude potvrzena s vaší rezervací.",
       "minStay": "Minimální pobyt pro tento termín: {n, plural, one {# noc} few {# noci} other {# nocí}}.",
       "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noci} other {# nocí}} víc",
-      "extensionDays": "{name} × {pieces}: o {count, plural, one {# den} few {# dny} other {# dní}} víc"
+      "extensionDays": "{name} × {pieces}: o {count, plural, one {# den} few {# dny} other {# dní}} víc",
+      "rebookDiscount": "Vracející se host −{percent} %"
     },
     "request": {
       "ctaButton": "Požádat o rezervaci",
@@ -2814,7 +2823,8 @@
         "needsAsk": "Vyžaduje {name} – zeptejte se nás",
         "onRequest": "Na vyžádání – půjčovna to potvrdí"
       }
-    }
+    },
+    "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu."
   },
   "staffPricing": {
     "title": "Ceník",
@@ -3128,7 +3138,11 @@
     "guests": "Cestující",
     "guestsValue": "Dospělí: {adults}, děti: {children}",
     "packageSkipped": "Vynecháno z balíčku",
-    "extensions": "Prodloužené položky"
+    "extensions": "Prodloužené položky",
+    "rebook": {
+      "label": "Vracející se host",
+      "value": "−{percent} % z pronájmu (předchozí rezervace {number})"
+    }
   },
   "staffNotifications": {
     "back": "Zpět",
@@ -3202,6 +3216,44 @@
       "booking_cancelled": {
         "name": "Rezervace zrušena",
         "description": "Když rezervaci zruší někdo jiný."
+      },
+      "compliance_due_soon": {
+        "name": "Dokument vozidla brzy vyprší",
+        "description": "V 08:00, když dokument (kontrola, pojištění, servis…) vstoupí do období upozornění."
+      },
+      "compliance_expired": {
+        "name": "Dokument vozidla vypršel",
+        "description": "Ráno v den, kdy dokument vyprší, a zda je vozidlo nyní zablokované."
+      },
+      "vehicle_issue_reported": {
+        "name": "Nahlášená závada vozidla",
+        "description": "Když někdo jiný nahlásí problém v kontrolním seznamu."
+      },
+      "guest_report": {
+        "name": "Hlášení od hosta",
+        "description": "Když host nahlásí problém, vrácení mimo otevírací dobu nebo ztracenou věc."
+      }
+    },
+    "guest": {
+      "title": "Upozornění pro hosty",
+      "help": "Hosté si mohou na stránce své cesty zapnout připomínky na vlastním telefonu. Vyberte, které vaše firma posílá. E-maily se nemění."
+    },
+    "guestTypes": {
+      "guest_checkin_reminder": {
+        "name": "Připomínka online check-inu",
+        "description": "Do 3 dnů před převzetím v 10:00, pokud online check-in není hotový."
+      },
+      "guest_pickup_tomorrow": {
+        "name": "Cesta začíná zítra",
+        "description": "V 18:00 den před převzetím, s časem převzetí."
+      },
+      "guest_return_tomorrow": {
+        "name": "Vrácení zítra",
+        "description": "V 18:00 den před vrácením, s časem vrácení."
+      },
+      "guest_staff_reply": {
+        "name": "Odpověď na hlášení hosta",
+        "description": "Hned, když váš tým odpoví na problém nebo ztracenou věc, kterou host nahlásil."
       }
     }
   },
@@ -3237,6 +3289,57 @@
     "bookingCancelled": {
       "title": "Rezervace zrušena",
       "body": "{booking} · {vehicle} · {customer} byla zrušena."
+    },
+    "complianceDueSoon": {
+      "title": "Dokument brzy vyprší",
+      "body": "{vehicle} · {doc}: vyprší {date}."
+    },
+    "complianceExpired": {
+      "title": "Dokument vypršel",
+      "body": "{vehicle} · {doc} vypršel {date}. Obnovte ho, prosím."
+    },
+    "complianceExpiredBlocking": {
+      "title": "Dokument vypršel: vozidlo zablokované",
+      "body": "{vehicle} · {doc} vypršel {date}. Vozidlo nelze pronajmout, dokud ho neobnovíte."
+    },
+    "vehicleIssueReported": {
+      "title": "Nahlášený problém",
+      "body": "{vehicle} · {item}. Klepněte pro podrobnosti."
+    },
+    "vehicleIssueReportedPlain": {
+      "title": "Nahlášený problém",
+      "body": "{vehicle}: byl nahlášen nový problém. Klepněte pro podrobnosti."
+    },
+    "guestReport": {
+      "title": "Host nahlásil problém",
+      "body": "{booking} · {vehicle} · {customer}. Může pokračovat v jízdě."
+    },
+    "guestReportUrgent": {
+      "title": "Host potřebuje pomoc",
+      "body": "{booking} · {vehicle} · {customer} nahlásil problém a potřebuje pomoc. Klepněte pro zobrazení."
+    },
+    "guestReportSelfReturn": {
+      "title": "Vrácení mimo otevírací dobu",
+      "body": "{booking} · {vehicle} · {customer}: vozidlo bylo vráceno a klíče jsou ve schránce."
+    },
+    "guestReportLost": {
+      "title": "Nahlášená ztracená věc",
+      "body": "{booking} · {vehicle} · {customer} hledá věc, kterou zapomněl ve vozidle."
+    },
+    "guestCheckinReminder": {
+      "body": "Vaše cesta začíná {date}. Udělejte si teď online check-in a ušetřete čas při převzetí."
+    },
+    "guestPickupTomorrow": {
+      "body": "Vaše cesta začíná zítra v {time}. {vehicle} pro vás připravujeme. Klepněte pro informace o převzetí."
+    },
+    "guestReturnTomorrow": {
+      "body": "Vrácení zítra v {time}. Klepněte pro informace o vrácení."
+    },
+    "guestReturnTomorrowSelf": {
+      "body": "Vrácení zítra v {time}. Přijedete mimo otevírací dobu? Vozidlo můžete vrátit sami: klepněte pro pokyny."
+    },
+    "guestStaffReply": {
+      "body": "Odpověděli jsme na vaše hlášení. Klepněte a přečtěte si ho."
     }
   },
   "guestCheckin": {
@@ -3482,6 +3585,172 @@
         "invalid_input": "Tento čas nelze vybrat.",
         "generic": "Něco se pokazilo. Zkuste to znovu."
       }
+    },
+    "reports": {
+      "back": "Zpět na cestu",
+      "title": "Nahlásit půjčovně",
+      "urgentCall": "Naléhavé nebo nelze bezpečně jet? Zavolejte nám:",
+      "selfReturnTitle": "Vrácení mimo otevírací dobu",
+      "problemTitle": "Nahlásit problém",
+      "problemIntro": "Něco je rozbité nebo nefunguje? Napište, co se stalo, a pokud můžete, přidejte fotky.",
+      "lostTitle": "Něco jste zapomněli?",
+      "lostIntro": "Napište nám, co jste nechali v karavanu. Podíváme se a odpovíme tady.",
+      "nothingNow": "Momentálně není co nahlásit. Problémy lze hlásit ode dne před vyzvednutím, ztracené věci ode dne vrácení.",
+      "sentTitle": "Vaše hlášení",
+      "photoCount": "{count, plural, one {# fotka} few {# fotky} other {# fotek}}",
+      "reply": "Odpověď",
+      "sending": "Odesílá se…",
+      "kinds": {
+        "problem": "Problém",
+        "self_return": "Vrácení mimo otevírací dobu",
+        "lost_item": "Ztracená věc",
+        "pickup_photos": "Fotky při převzetí",
+        "return_photos": "Fotky při vrácení"
+      },
+      "statuses": {
+        "open": "Přijato",
+        "handled": "Vyřízeno",
+        "found": "Nalezeno",
+        "not_found": "Nenalezeno"
+      },
+      "urgency": {
+        "can_drive": "Mohu pokračovat v jízdě",
+        "need_help": "Potřebuji pomoc hned"
+      },
+      "fields": {
+        "problem": "Co se stalo?",
+        "lostWhat": "Co jste ztratili?",
+        "lostWhere": "Kde v karavanu? (nepovinné)",
+        "km": "Stav km",
+        "fuel": "Stav paliva",
+        "note": "Něco, co bychom měli vědět? (nepovinné)",
+        "keys": "Klíče jsou ve schránce na klíče",
+        "vehicleNote": "Chcete na něco upozornit? (volitelné)"
+      },
+      "fuel": {
+        "empty": "Prázdná",
+        "quarter": "1/4",
+        "half": "1/2",
+        "three_quarters": "3/4",
+        "full": "Plná"
+      },
+      "photos": {
+        "optional": "Fotky (nepovinné, nejvýše {max})",
+        "selfReturn": "Fotky: alespoň {min}, nejvýše {max}. Všechny čtyři strany karavanu a palubní deska (km a palivo).",
+        "remove": "odebrat"
+      },
+      "submit": {
+        "problem": "Odeslat hlášení",
+        "self_return": "Potvrdit vrácení",
+        "lost_item": "Odeslat",
+        "pickup_photos": "Uložit fotky",
+        "return_photos": "Uložit fotky"
+      },
+      "sent": {
+        "problem": "Děkujeme, hlášení jsme dostali. Ozveme se.",
+        "self_return": "Děkujeme, vrácení je zaznamenáno. Šťastnou cestu domů!",
+        "lost_item": "Děkujeme, podíváme se a odpovíme tady.",
+        "pickup_photos": "Děkujeme, fotky jsou uložené k vaší rezervaci.",
+        "return_photos": "Děkujeme, fotky jsou uložené k vaší rezervaci."
+      },
+      "errors": {
+        "minPhotos": "Přidejte alespoň {count} fotky.",
+        "description": "Popište to prosím pár slovy.",
+        "selfReturn": "Zadejte km, stav paliva a potvrďte, že klíče jsou ve schránce.",
+        "closed": "Pro tuto rezervaci to už není možné. Zavolejte nám.",
+        "invalid_input": "Zkontrolujte zadané údaje.",
+        "too_many": "Příliš mnoho hlášení k této rezervaci. Zavolejte nám.",
+        "already_sent": "Vrácení jste už potvrdili.",
+        "photos": "Fotky se nenahrály. Zkuste to znovu.",
+        "upload": "Fotku se nepodařilo nahrát. Zkontrolujte připojení a zkuste znovu.",
+        "not_found": "Rezervace nenalezena.",
+        "generic": "Něco se pokazilo. Zkuste znovu nebo nám zavolejte.",
+        "disabled": "Pro vaši rezervaci to není dostupné."
+      },
+      "vehiclePhotos": {
+        "pickup_photos": {
+          "title": "Vaše fotky při převzetí",
+          "intro": "Vyfoťte vozidlo při převzetí: zvenku ze všech stran a každý škrábanec či promáčklinu, kterou uvidíte. Uloží se k vaší rezervaci."
+        },
+        "return_photos": {
+          "title": "Vaše fotky při vrácení",
+          "intro": "Vyfoťte vozidlo při vrácení: zvenku ze všech stran, interiér a palubní desku. Uloží se k vaší rezervaci."
+        }
+      }
+    },
+    "pack": {
+      "back": "Zpět na cestu",
+      "print": "Uložit jako PDF / tisknout",
+      "hint": "Před odjezdem si tuto stránku uložte do telefonu jako PDF, budete mít vše i bez signálu.",
+      "title": "Cestovní balíček · {company}",
+      "dates": "Vaše rezervace",
+      "pickup": "Vyzvednutí",
+      "return": "Vrácení",
+      "phone": "Telefon",
+      "emergency": "Nouzová čísla",
+      "accident": "Nehoda",
+      "breakdown": "Porucha",
+      "keyBox": "Vrácení mimo otevírací dobu: schránka na klíče",
+      "packing": "Seznam věcí",
+      "inVan": "Už v karavanu",
+      "bring": "Vezměte si s sebou",
+      "faq": "Otázky a odpovědi",
+      "sections": {
+        "before_arrival_info": "Před příjezdem",
+        "important_before_pickup": "Důležité před vyzvednutím",
+        "pickup_info": "Vyzvednutí",
+        "rules_and_tips": "Pravidla a tipy",
+        "before_return_info": "Před vrácením",
+        "return_info": "Vrácení"
+      }
+    },
+    "photos": {
+      "back": "Zpět na cestu",
+      "title": "Sdílejte fotky z cesty",
+      "intro": "Měli jste skvělou cestu? Pošlete nám pár fotek, rádi je ukážeme budoucím hostům.",
+      "closed": "Pro tuto rezervaci už nelze sdílet fotky.",
+      "consent": "Souhlasím, že {company} může tyto fotky použít na svém webu a sociálních sítích bez mého jména. Souhlas mohu kdykoli odvolat na této stránce.",
+      "theCompany": "půjčovna",
+      "selected": "Vybrané fotky: {count} z {max}",
+      "share": "Sdílet fotky",
+      "sending": "Nahrává se…",
+      "shared": "Děkujeme! Fotky byly odeslány.",
+      "sharedCount": "{count, plural, one {Sdíleli jste # fotku.} few {Sdíleli jste # fotky.} other {Sdíleli jste # fotek.}}",
+      "allWithdrawn": "Souhlas jste odvolali. Půjčovna vaše fotky nepoužije.",
+      "full": "Sdíleli jste maximální počet fotek.",
+      "withdraw": "Odvolat souhlas",
+      "withdrawConfirm": "Odvolat souhlas pro všechny sdílené fotky? Půjčovna je nepoužije.",
+      "withdrawn": "Souhlas odvolán.",
+      "errors": {
+        "consent": "Nejprve zaškrtněte souhlas.",
+        "noPhotos": "Vyberte alespoň jednu fotku.",
+        "closed": "Pro tuto rezervaci už nelze sdílet fotky.",
+        "disabled": "Půjčovna momentálně fotky nesbírá.",
+        "too_many": "Příliš mnoho fotek. Vyberte méně.",
+        "photos": "Fotky se nenahrály. Zkuste to znovu.",
+        "upload": "Fotku se nepodařilo nahrát. Zkontrolujte připojení a zkuste znovu.",
+        "invalid_input": "Zkontrolujte fotky a zkuste znovu.",
+        "not_found": "Rezervace nenalezena.",
+        "generic": "Něco se pokazilo. Zkuste znovu."
+      }
+    },
+    "rebook": {
+      "title": "Rezervujte znovu se slevou {percent} %",
+      "text": "Jako vracející se host dostanete slevu z ceny pronájmu na další cestu. Platí do {date}.",
+      "used": "Tuto slevu jste využili u nové žádosti o rezervaci. Děkujeme!",
+      "button": "Vybrat termín"
+    },
+    "push": {
+      "title": "Připomínky cesty v tomto telefonu",
+      "text": "Dostanete připomínku před převzetím a vrácením a zprávu, když vám odpovíme.",
+      "on": "Připomínky jsou v tomto telefonu zapnuté. Po cestě se automaticky vypnou.",
+      "turnOn": "Zapnout připomínky",
+      "turnOff": "Vypnout připomínky",
+      "enabled": "Hotovo. Připomínky dostanete v tomto telefonu.",
+      "disabled": "Připomínky jsou v tomto telefonu vypnuté.",
+      "denied": "Upozornění jsou v nastavení prohlížeče zablokovaná. Povolte je pro tuto stránku a zkuste to znovu.",
+      "tooMany": "Pro tuto rezervaci jsou připomínky už zapnuté na 5 zařízeních.",
+      "error": "Něco se pokazilo. Zkuste to znovu."
     }
   },
   "contractSigning": {
@@ -3886,5 +4155,84 @@
       "note_cancellation": "Storno",
       "note_pets_smoking": "Zvířata a kouření"
     }
+  },
+  "guestReports": {
+    "title": "Hlášení hostů",
+    "inboxTitle": "Otevřená hlášení hostů ({count})",
+    "kinds": {
+      "problem": "Problém během cesty",
+      "self_return": "Vrácení mimo otevírací dobu",
+      "lost_item": "Ztracená věc",
+      "pickup_photos": "Fotky hosta při převzetí",
+      "return_photos": "Fotky hosta při vrácení"
+    },
+    "needHelp": "potřebuje pomoc hned",
+    "sentAt": "odesláno {when}",
+    "where": "Kde",
+    "km": "Km",
+    "fuel": "Palivo",
+    "keysInBox": "klíče ve schránce",
+    "fuelLevels": {
+      "empty": "prázdná",
+      "quarter": "1/4",
+      "half": "1/2",
+      "three_quarters": "3/4",
+      "full": "plná"
+    },
+    "statuses": {
+      "open": "Otevřené",
+      "handled": "Vyřízeno",
+      "found": "Nalezeno",
+      "not_found": "Nenalezeno"
+    },
+    "replyPlaceholder": "Odpověď hostovi (uvidí ji)",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveFailed": "Nepodařilo se uložit. Zkuste znovu.",
+    "managersOnly": "Toto mohou měnit pouze manažeři."
+  },
+  "selfReturnSettings": {
+    "label": "Nabídnout vrácení mimo otevírací dobu",
+    "helper": "V den vrácení hosté uvidí pokyny ke schránce na klíče a pošlou fotky, km a stav paliva. Kontrolní seznam vrácení uděláte potom jako obvykle.",
+    "instructions": "Pokyny ke schránce na klíče",
+    "placeholder": "např. Zaparkujte na místě 3. Schránka je vlevo od dveří kanceláře, kód 1234.",
+    "instructionsHelper": "Zobrazí se pouze hostovi s hlavním odkazem rezervace, v den vrácení.",
+    "needInstructions": "Nejprve doplňte pokyny ke schránce.",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveFailed": "Nepodařilo se uložit. Měnit to mohou pouze manažeři."
+  },
+  "guestTripPhotos": {
+    "title": "Fotky hosta z cesty (marketing)",
+    "consentGiven": "Souhlas udělen {when} ({lang}):",
+    "withdrawn": "Souhlas odvolán {when}. Nepoužívat.",
+    "download": "Stáhnout"
+  },
+  "tripPhotosSettings": {
+    "label": "Požádat hosty o fotky z cesty",
+    "helper": "Po vyzvednutí mohou hosté sdílet až 10 fotek se souhlasem pro váš web a sociální sítě. Souhlas mohou kdykoli odvolat; odvolané fotky se u rezervace zobrazí jako „nepoužívat“.",
+    "saved": "Uloženo",
+    "saveFailed": "Nepodařilo se uložit. Měnit to mohou pouze manažeři."
+  },
+  "rebookSettings": {
+    "title": "Sleva pro vracející se hosty",
+    "helper": "Volitelné. Po skončené cestě hosté uvidí na stránce cesty nabídku „Rezervovat znovu“. Sleva se odečte pouze z ceny pronájmu (ne z poplatků ani doplňků), jednou za každou skončenou cestu.",
+    "enabled": "Nabídnout slevu vracejícím se hostům",
+    "percent": "Sleva (%)",
+    "months": "Platnost (měsíce po cestě)",
+    "note": "Vyžaduje žádosti o rezervaci ve widgetu. Změny platí pro nové žádosti; konečnou cenu můžete při potvrzení stále upravit.",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "errors": {
+      "values": "Sleva musí být 1–50 % a platnost 1–60 měsíců.",
+      "save": "Nepodařilo se uložit. Měnit to mohou pouze manažeři."
+    }
+  },
+  "vehiclePhotosSettings": {
+    "label": "Požádat hosty o vlastní fotky vozidla při převzetí a vrácení",
+    "helper": "V den převzetí a vrácení stránka cesty požádá o 2 až 8 fotek. Zobrazí se u rezervace a jdou do balíčku důkazů. Hosté je pak nemohou změnit.",
+    "save": "Uložit",
+    "saved": "Uloženo",
+    "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
   }
 }

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { strToU8 } from 'fflate'
 import { LEGAL_BUCKET } from '@/lib/legal/terms'
+import { GUEST_REPORT_BUCKET } from '@/lib/guest/reports'
 
 // Evidence package (digital booking flow, Phase 4 D2): the contract records added to the booking's
 // evidence ZIP, next to the handover/return photos, plus a fingerprint list (SHA-256) of every
@@ -100,6 +101,25 @@ export async function addContractRecords(
     files[`${root}/checkin/renter-and-drivers.json`] = json({ renter: renter.data ?? null, drivers: drivers.data ?? [] })
   }
   return checks
+}
+
+/** Adds what the guest sent from the trip page (problems, out-of-hours return, lost items and their
+ *  own pickup/return vehicle photos): one folder per report with its photos and a report.json. */
+export async function addGuestReports(
+  supabase: SupabaseClient, companyId: string, bookingId: string, root: string, files: FileMap,
+): Promise<void> {
+  const { data: reports } = await supabase.from('guest_reports')
+    .select('id, kind, status, details, photos, staff_reply, handled_at, created_at')
+    .eq('company_id', companyId).eq('booking_id', bookingId).order('created_at')
+  for (const [i, r] of (reports ?? []).entries()) {
+    const dir = `${root}/guest/${i + 1}-${r.kind}`
+    for (const path of (r.photos ?? []) as string[]) {
+      const img = await download(supabase, GUEST_REPORT_BUCKET, path)
+      if (img) files[`${dir}/${fileName(path)}`] = img
+    }
+    const { photos, ...record } = r
+    files[`${dir}/report.json`] = json({ ...record, photo_files: ((photos ?? []) as string[]).map(fileName) })
+  }
 }
 
 /** The fingerprint list: one "sha256  path" line per file (sha256sum -c format), with a header. */

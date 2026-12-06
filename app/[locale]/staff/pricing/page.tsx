@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
 import ChargesSection from "./ChargesSection";
+import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
 import ExtrasCatalogSection from "./ExtrasCatalogSection";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 
@@ -290,6 +291,9 @@ export default function PricingPage() {
                 </div>
               </form>
             </section>
+
+            {/* ── Returning-guest discount (migration 125), saves on its own ── */}
+            {company?.id && <RebookDiscountSettings companyId={company.id} isAdmin={isAdmin} />}
 
             {/* ── Seasons ─────────────────────────────────────────────── */}
             <section style={card}>

@@ -2,7 +2,7 @@ import { createClient } from '@/lib/supabase/server';
 import { downloadEvidence, isIdDocumentPath } from '@/lib/storage/evidence';
 import { NextRequest, NextResponse } from 'next/server';
 import { zipSync, strToU8 } from 'fflate';
-import { addContractRecords, buildManifest } from '@/lib/contracts/evidencePackage';
+import { addContractRecords, addGuestReports, buildManifest } from '@/lib/contracts/evidencePackage';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -149,6 +149,8 @@ export async function GET(
 
     // Contract, signatures, paper scans, terms and check-in details (Phase 4 D2).
     const checks = await addContractRecords(supabase, profile.company_id, bookingId, zipRoot, fileMap);
+    // What the guest sent from the trip page, with their photos.
+    await addGuestReports(supabase, profile.company_id, bookingId, zipRoot, fileMap);
 
     // If nothing at all, include a placeholder so the ZIP isn't empty
     if (Object.keys(fileMap).length === 0) {

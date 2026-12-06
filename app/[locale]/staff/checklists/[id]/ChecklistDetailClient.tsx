@@ -32,6 +32,7 @@ import StandardChecklistSections from './StandardChecklistSections';
 import ReopenHistorySection from './ReopenHistorySection';
 import ReturnOfficeSectionCard from './ReturnOfficeSectionCard';
 import ContractCard from '@/components/staff/contracts/ContractCard';
+import GuestReportsPanel from '@/components/staff/GuestReportsPanel';
 import SaveErrorNotice from './SaveErrorNotice';
 import UnsavedChangesModal from './UnsavedChangesModal';
 
@@ -2070,6 +2071,11 @@ export default function ChecklistDetailClient({
             introText={t('returnPhaseIntroText')}
             phaseLabels={[t('returnPhaseInspection'), t('returnPhaseCondition'), t('returnPhaseCloseOut')]}
           />
+
+          {/* Guest reports, incl. out-of-hours return photos, as return evidence (migration 123) */}
+          {instance.booking_id && (
+            <GuestReportsPanel bookingId={instance.booking_id} companyId={(instance.bookings as { company_id?: string } | null)?.company_id ?? null} />
+          )}
 
           {/* Phase 1: Inspection */}
           <PhaseCard phase={1} label={t('returnPhase1Label')}>

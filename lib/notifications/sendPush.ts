@@ -54,6 +54,33 @@ const MESSAGE_KEYS: Record<string, string> = {
   return_today: 'returnToday',
   overdue_return: 'overdueReturn',
   booking_cancelled: 'bookingCancelled',
+  compliance_due_soon: 'complianceDueSoon',
+  compliance_expired: 'complianceExpired',
+  vehicle_issue_reported: 'vehicleIssueReported',
+  guest_report: 'guestReport',
+}
+
+// System document types → key in 'vehicleDetail.compliance.systemTypes' (same as the vehicle screens).
+const SYSTEM_DOC_KEYS: Record<string, string> = {
+  'technical-inspection': 'technicalInspection',
+  insurance: 'insurance',
+  'gas-inspection': 'gasInspection',
+  'habitation-service': 'habitationService',
+  'general-service': 'generalService',
+  'engine-service': 'engineService',
+}
+
+// Some types have a text variant chosen by the payload.
+function messageKey(type: string, payload: Record<string, unknown>): string | undefined {
+  const key = MESSAGE_KEYS[type]
+  if (type === 'compliance_expired' && payload.blocks === true) return 'complianceExpiredBlocking'
+  if (type === 'vehicle_issue_reported' && !payload.item_label) return 'vehicleIssueReportedPlain'
+  if (type === 'guest_report') {
+    if (payload.kind === 'self_return') return 'guestReportSelfReturn'
+    if (payload.kind === 'lost_item') return 'guestReportLost'
+    return payload.urgency === 'need_help' ? 'guestReportUrgent' : 'guestReport'
+  }
+  return key
 }
 
 /** Text of a queued push in the device's language. */
@@ -63,16 +90,22 @@ export async function buildMessage(type: string, payload: Record<string, unknown
   const path = typeof payload.path === 'string' && payload.path.startsWith('/staff/') ? payload.path : '/staff/operations'
   const str = (k: string) => (typeof payload[k] === 'string' ? (payload[k] as string) : '')
 
-  const key = MESSAGE_KEYS[type]
+  const key = messageKey(type, payload)
   if (key) {
-    const dates = [str('pickup_date'), str('return_date')].filter(Boolean)
-      .map((d) => new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`)))
-      .join(' – ')
+    const fmtDate = (d: string) => new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${d.slice(0, 10)}T00:00:00Z`))
+    const dates = [str('pickup_date'), str('return_date')].filter(Boolean).map(fmtDate).join(' – ')
+    let doc = str('type_name')
+    const docKey = SYSTEM_DOC_KEYS[str('type_slug')]
+    if (payload.is_system === true && docKey) {
+      const tDoc = await getTranslations({ locale: loc, namespace: 'vehicleDetail.compliance.systemTypes' })
+      doc = tDoc(docKey)
+    }
     return {
       title: t(`${key}.title`),
       body: t(`${key}.body`, {
         booking: str('booking_number'), vehicle: str('vehicle_name'), customer: str('customer_name'),
-        guest: str('guest_name'), dates,
+        guest: str('guest_name'), dates, doc, item: str('item_label'),
+        date: str('expiry_date') ? fmtDate(str('expiry_date')) : '',
       }),
       url: `/${loc}${path}`,
       tag: dedupeTag,
@@ -85,4 +118,48 @@ export async function testMessage(locale: string): Promise<PushMessage> {
   const loc = safeLocale(locale)
   const t = await getTranslations({ locale: loc, namespace: 'push' })
   return { title: t('test.title'), body: t('test.body'), url: `/${loc}/staff/settings/notifications`, tag: 'camperflow-test' }
+}
+
+// Push notifications PR 4: guest pushes. The title is the company's name; the tap link carries
+// the guest's own booking number and token (handed out by claim_guest_push_batch, never stored
+// in the queue).
+const GUEST_MESSAGE_KEYS: Record<string, string> = {
+  guest_checkin_reminder: 'guestCheckinReminder',
+  guest_pickup_tomorrow: 'guestPickupTomorrow',
+  guest_return_tomorrow: 'guestReturnTomorrow',
+  guest_staff_reply: 'guestStaffReply',
+}
+
+export async function buildGuestMessage(
+  type: string, payload: Record<string, unknown>, locale: string,
+  guest: { code: string; token: string; companyName: string }, tag: string,
+): Promise<PushMessage> {
+  const loc = safeLocale(locale)
+  const t = await getTranslations({ locale: loc, namespace: 'push' })
+  const str = (k: string) => (typeof payload[k] === 'string' ? (payload[k] as string) : '')
+  const tz = str('tz') || 'UTC'
+  const when = (iso: string, opts: Intl.DateTimeFormatOptions) => {
+    if (!iso) return ''
+    try { return new Intl.DateTimeFormat(loc, { ...opts, timeZone: tz }).format(new Date(iso)) }
+    catch { return new Intl.DateTimeFormat(loc, { ...opts, timeZone: 'UTC' }).format(new Date(iso)) }
+  }
+  const q = `code=${encodeURIComponent(guest.code)}&token=${encodeURIComponent(guest.token)}`
+  const url = payload.link === 'checkin'
+    ? `/${loc}/guest/bookings/${encodeURIComponent(guest.code)}/checkin?token=${encodeURIComponent(guest.token)}`
+    : payload.link === 'report' ? `/${loc}/guest/report?${q}` : `/${loc}/guest?${q}`
+
+  let key = GUEST_MESSAGE_KEYS[type]
+  if (type === 'guest_return_tomorrow' && payload.self_return === true) key = 'guestReturnTomorrowSelf'
+  const title = guest.companyName || 'CamperFlow'
+  if (!key) return { title, body: '', url, tag }
+  return {
+    title,
+    body: t(`${key}.body`, {
+      vehicle: str('vehicle_name'),
+      date: when(str('pickup_at'), { weekday: 'short', day: 'numeric', month: 'short' }),
+      time: when(str('pickup_at') || str('return_at'), { hour: '2-digit', minute: '2-digit' }),
+    }),
+    url,
+    tag,
+  }
 }
