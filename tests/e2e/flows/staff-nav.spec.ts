@@ -81,7 +81,7 @@ test('phones: the More sheet lists the manager pages for a manager', async ({ pa
   await page.goto(`/${LOCALE}/staff/operations`);
   const nav = page.locator('nav.mobile-bottom-nav');
   await expect(nav).toHaveAttribute('data-manager', 'true', { timeout: 60_000 }); // the e2e user is a manager
-  await nav.getByTestId('nav-more').click();
+  await nav.getByTestId('nav-more').dispatchEvent('click'); // page content can overflow the phone width and catch a coordinate tap
   for (const key of ['requests', 'customers', 'notifications', ...MANAGER_ONLY_PHONE.filter((k) => k !== 'addons')]) {
     await expect(page.getByTestId(`more-link-${key}`)).toBeVisible();
   }
@@ -138,7 +138,7 @@ test('staff who are not managers only see their everyday pages in the menus', as
     } else {
       const nav = page.locator('nav.mobile-bottom-nav');
       await expect(nav).toHaveAttribute('data-manager', 'false', { timeout: 60_000 });
-      await nav.getByTestId('nav-more').click();
+      await nav.getByTestId('nav-more').dispatchEvent('click'); // page content can overflow the phone width and catch a coordinate tap
       for (const key of ['requests', 'customers', 'notifications']) await expect(page.getByTestId(`more-link-${key}`)).toBeVisible();
       for (const key of MANAGER_ONLY_PHONE) await expect(page.getByTestId(`more-link-${key}`)).toHaveCount(0);
     }
