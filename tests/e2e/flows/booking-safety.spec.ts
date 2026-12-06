@@ -23,6 +23,7 @@ let pickupAt: number;
 let returnAt: number;
 const extra: string[] = [];
 let original: { widget_public_enabled: boolean; booking_requests_enabled: boolean } | null = null;
+let addedRateId: string | null = null;
 
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
@@ -41,6 +42,7 @@ test.afterAll(async () => {
     await db.from('bookings').delete().eq('id', id).eq('company_id', DEMO_COMPANY_ID);
   }
   await db.from('booking_requests').delete().eq('company_id', DEMO_COMPANY_ID).eq('guest_name', GUEST);
+  if (addedRateId) await db.from('vehicle_rates').delete().eq('id', addedRateId).eq('company_id', DEMO_COMPANY_ID);
   if (original) await db.from('company_settings').update(original).eq('id', DEMO_COMPANY_ID);
 });
 
@@ -91,14 +93,20 @@ test('the request card warns when the estimate sent with a request is not today\
   original = { widget_public_enabled: s!.widget_public_enabled, booking_requests_enabled: s!.booking_requests_enabled };
   expect((await db.from('company_settings').update({ widget_public_enabled: true, booking_requests_enabled: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
 
-  // A widget vehicle with a base price, so the card can work out today's price.
+  // A widget vehicle with a base price, so the card can work out today's price. The demo
+  // vehicles may have none: then one is added for this test and removed afterwards.
   const listed = (s!.widget_vehicle_ids ?? []) as string[];
-  let rq = db.from('vehicle_rates').select('vehicle_id, min_nights').eq('company_id', DEMO_COMPANY_ID).is('season_id', null);
-  if (listed.length) rq = rq.in('vehicle_id', listed);
-  const { data: rates } = await rq;
-  expect(rates?.length, 'demo needs a widget vehicle with a base price').toBeGreaterThan(0);
-  const widgetVehicle = rates![0].vehicle_id as string;
-  const nights = Math.max(7, Number(rates![0].min_nights ?? 1));
+  let vq = db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name').limit(1);
+  if (listed.length) vq = vq.in('id', listed);
+  const widgetVehicle = (await vq).data![0].id as string;
+  const { data: rate } = await db.from('vehicle_rates').select('id, min_nights')
+    .eq('company_id', DEMO_COMPANY_ID).eq('vehicle_id', widgetVehicle).is('season_id', null).maybeSingle();
+  if (!rate) {
+    const added = await db.from('vehicle_rates').insert({ company_id: DEMO_COMPANY_ID, vehicle_id: widgetVehicle, price: 100 }).select('id').single();
+    expect(added.error).toBeNull();
+    addedRateId = added.data!.id as string;
+  }
+  const nights = Math.max(7, Number(rate?.min_nights ?? 1));
   const base = Date.UTC(2098, 0, 1) + (Math.floor(Date.now() / 1024) % 250) * 86_400_000;
   const day = (n: number) => new Date(base + n * 86_400_000).toISOString().slice(0, 10);
 

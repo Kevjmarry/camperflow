@@ -37,6 +37,8 @@ test('Company → Pickup & return holds the place and default times, and saves t
   await page.goto(`/${LOCALE}/staff/company#pickup-return`);
   const box = page.getByTestId('pickup-return');
   await expect(box).toBeVisible({ timeout: 60_000 });
+  // Wait for the saved settings: typing earlier is overwritten when they arrive.
+  await expect(box).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   await expect(box.locator('#pickup_time')).toBeVisible();
   await expect(box.locator('#dropoff_time')).toBeVisible();
   const place = `E2E Depot ${Date.now()}`;

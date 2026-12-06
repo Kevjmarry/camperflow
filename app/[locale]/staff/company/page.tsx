@@ -607,7 +607,7 @@ export default function CompanySettingsPage() {
 
             <div data-tab="rules" style={tabStyle('rules')}>
             {/* Pickup & return: the one place for times and place (bookings, widget requests, contracts) */}
-            <div id="pickup-return" data-testid="pickup-return">
+            <div id="pickup-return" data-testid="pickup-return" data-loaded={!loading && settingsLoaded ? "true" : "false"}>
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
                 {t("bookingDefaults.title")}
               </h2>
