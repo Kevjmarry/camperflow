@@ -843,7 +843,8 @@
           "widgetShown": "Prices are shown in the booking widget.",
           "seasonsNone": "No seasons: the base price always applies.",
           "seasons": "{count, plural, one {# season} other {# seasons}} with their own prices."
-        }
+        },
+        "importLink": "Speed up setup: upload your T&Cs or contract"
       }
     },
     "checklistsPage": {
@@ -4111,6 +4112,49 @@
     "saved": "Saved",
     "errorRange": "Enter a whole number from {min} to {max}.",
     "errorSave": "Could not save. Please try again."
+  },
+  "documentImport": {
+    "title": "Speed up setup from your documents",
+    "help": "Upload your terms and conditions or rental contract (PDF, Word or text, up to 3 files). We suggest settings from them; you check each one and save only what you tick.",
+    "read": "Read documents",
+    "reading": "Reading… (up to a minute)",
+    "privacy": "Files are read once and not stored. Only their text is sent to OpenAI to find the settings.",
+    "foundTitle": "We found these: tick the ones that are right",
+    "notesTitle": "Also in your documents (for your reference, not saved)",
+    "noneFound": "Nothing clear enough was found. You can fill in the settings below by hand.",
+    "now": "Now: {value}",
+    "empty": "empty",
+    "save": "Save selected",
+    "saved": "Saved. The page reloads to show the new values.",
+    "errors": {
+      "invalid": "Choose 1 to 3 files, up to 5 MB each.",
+      "failed": "The documents couldn't be read right now. Try again later.",
+      "value": "Check the value for \"{field}\".",
+      "nothing": "Tick at least one value to save.",
+      "save": "Couldn't save. Check the values and try again."
+    },
+    "fileError": {
+      "unsupported": "{name}: this file type isn't supported (use PDF, Word .docx or .txt).",
+      "unreadable": "{name}: no text found (a scanned PDF can't be read)."
+    },
+    "fields": {
+      "company_name": "Company name",
+      "address": "Address",
+      "email": "Email",
+      "registration_id": "Registration ID",
+      "vat_id": "VAT ID",
+      "pickup_time": "Pickup time",
+      "dropoff_time": "Return time",
+      "final_payment_due_days": "Final payment due (days before pickup)",
+      "driver_min_age": "Minimum driver age",
+      "driver_max_age": "Maximum driver age",
+      "driver_min_licence_years": "Minimum years with a licence",
+      "note_deposit": "Deposit",
+      "note_mileage": "Mileage",
+      "note_fuel": "Fuel",
+      "note_cancellation": "Cancellation",
+      "note_pets_smoking": "Pets and smoking"
+    }
   },
   "guestReports": {
     "title": "Guest reports",

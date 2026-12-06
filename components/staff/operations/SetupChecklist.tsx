@@ -61,6 +61,8 @@ export default function SetupChecklist({ progress }: { progress: SetupProgress }
           <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'rgb(var(--muted))' }}>
             {t('progress', { done, total: steps.length })}
           </p>
+          <Link href={`${base}/company#import`} data-testid="setup-import"
+            style={{ display: 'inline-block', marginTop: '6px', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t('importLink')}</Link>
         </div>
         <button type="button" className="btn btn-secondary" onClick={hide} data-testid="setup-hide"
           style={{ fontSize: '13px', padding: '4px 10px', flexShrink: 0 }}>{t('hide')}</button>

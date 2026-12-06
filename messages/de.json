@@ -843,7 +843,8 @@
           "widgetShown": "Preise werden im Buchungs-Widget angezeigt.",
           "seasonsNone": "Keine Saisons: Es gilt immer der Grundpreis.",
           "seasons": "{count, plural, one {# Saison} other {# Saisons}} mit eigenen Preisen."
-        }
+        },
+        "importLink": "Einrichtung beschleunigen: AGB oder Mietvertrag hochladen"
       }
     },
     "checklistsPage": {
@@ -4111,6 +4112,49 @@
     "saved": "Gespeichert",
     "errorRange": "Geben Sie eine ganze Zahl von {min} bis {max} ein.",
     "errorSave": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+  },
+  "documentImport": {
+    "title": "Einrichtung aus Ihren Dokumenten beschleunigen",
+    "help": "Laden Sie Ihre AGB oder Ihren Mietvertrag hoch (PDF, Word oder Text, bis zu 3 Dateien). Wir schlagen daraus Einstellungen vor; Sie prüfen jede und speichern nur, was Sie ankreuzen.",
+    "read": "Dokumente lesen",
+    "reading": "Wird gelesen… (bis zu einer Minute)",
+    "privacy": "Dateien werden einmal gelesen und nicht gespeichert. Nur ihr Text wird an OpenAI gesendet, um die Einstellungen zu finden.",
+    "foundTitle": "Das haben wir gefunden: kreuzen Sie an, was stimmt",
+    "notesTitle": "Außerdem in Ihren Dokumenten (zur Info, wird nicht gespeichert)",
+    "noneFound": "Nichts eindeutig genug gefunden. Sie können die Einstellungen unten von Hand ausfüllen.",
+    "now": "Aktuell: {value}",
+    "empty": "leer",
+    "save": "Auswahl speichern",
+    "saved": "Gespeichert. Die Seite lädt neu und zeigt die neuen Werte.",
+    "errors": {
+      "invalid": "Wählen Sie 1 bis 3 Dateien mit je bis zu 5 MB.",
+      "failed": "Die Dokumente konnten gerade nicht gelesen werden. Bitte später erneut versuchen.",
+      "value": "Prüfen Sie den Wert für „{field}“.",
+      "nothing": "Kreuzen Sie mindestens einen Wert zum Speichern an.",
+      "save": "Speichern fehlgeschlagen. Prüfen Sie die Werte und versuchen Sie es erneut."
+    },
+    "fileError": {
+      "unsupported": "{name}: Dateityp nicht unterstützt (PDF, Word .docx oder .txt verwenden).",
+      "unreadable": "{name}: kein Text gefunden (ein gescanntes PDF kann nicht gelesen werden)."
+    },
+    "fields": {
+      "company_name": "Firmenname",
+      "address": "Adresse",
+      "email": "E-Mail",
+      "registration_id": "Handelsregisternummer",
+      "vat_id": "USt-IdNr.",
+      "pickup_time": "Abholzeit",
+      "dropoff_time": "Rückgabezeit",
+      "final_payment_due_days": "Restzahlung fällig (Tage vor Abholung)",
+      "driver_min_age": "Mindestalter Fahrer",
+      "driver_max_age": "Höchstalter Fahrer",
+      "driver_min_licence_years": "Mindestjahre Führerschein",
+      "note_deposit": "Kaution",
+      "note_mileage": "Kilometer",
+      "note_fuel": "Kraftstoff",
+      "note_cancellation": "Stornierung",
+      "note_pets_smoking": "Haustiere und Rauchen"
+    }
   },
   "guestReports": {
     "title": "Gastmeldungen",

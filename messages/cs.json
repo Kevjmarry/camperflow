@@ -843,7 +843,8 @@
           "widgetShown": "Ceny se v rezervačním widgetu zobrazují.",
           "seasonsNone": "Žádné sezóny: vždy platí základní cena.",
           "seasons": "{count, plural, one {# sezóna} few {# sezóny} other {# sezón}} s vlastními cenami."
-        }
+        },
+        "importLink": "Zrychlete nastavení: nahrajte VOP nebo smlouvu"
       }
     },
     "checklistsPage": {
@@ -4111,6 +4112,49 @@
     "saved": "Uloženo",
     "errorRange": "Zadejte celé číslo od {min} do {max}.",
     "errorSave": "Nepodařilo se uložit. Zkuste to znovu."
+  },
+  "documentImport": {
+    "title": "Zrychlete nastavení z vašich dokumentů",
+    "help": "Nahrajte své obchodní podmínky nebo nájemní smlouvu (PDF, Word nebo text, nejvýše 3 soubory). Navrhneme z nich nastavení; každé zkontrolujete a uložíte jen to, co zaškrtnete.",
+    "read": "Přečíst dokumenty",
+    "reading": "Čte se… (do minuty)",
+    "privacy": "Soubory se přečtou jednou a neukládají se. Do OpenAI se posílá jen jejich text, aby se našla nastavení.",
+    "foundTitle": "Toto jsme našli: zaškrtněte, co je správně",
+    "notesTitle": "Dále ve vašich dokumentech (pro informaci, neukládá se)",
+    "noneFound": "Nenašlo se nic dostatečně jasného. Nastavení níže můžete vyplnit ručně.",
+    "now": "Nyní: {value}",
+    "empty": "prázdné",
+    "save": "Uložit vybrané",
+    "saved": "Uloženo. Stránka se znovu načte s novými hodnotami.",
+    "errors": {
+      "invalid": "Vyberte 1 až 3 soubory, každý do 5 MB.",
+      "failed": "Dokumenty se teď nepodařilo přečíst. Zkuste to později.",
+      "value": "Zkontrolujte hodnotu „{field}“.",
+      "nothing": "Zaškrtněte alespoň jednu hodnotu k uložení.",
+      "save": "Uložení selhalo. Zkontrolujte hodnoty a zkuste znovu."
+    },
+    "fileError": {
+      "unsupported": "{name}: tento typ souboru není podporován (použijte PDF, Word .docx nebo .txt).",
+      "unreadable": "{name}: nenalezen text (naskenované PDF nelze přečíst)."
+    },
+    "fields": {
+      "company_name": "Název firmy",
+      "address": "Adresa",
+      "email": "E-mail",
+      "registration_id": "IČO",
+      "vat_id": "DIČ",
+      "pickup_time": "Čas vyzvednutí",
+      "dropoff_time": "Čas vrácení",
+      "final_payment_due_days": "Doplatek splatný (dní před vyzvednutím)",
+      "driver_min_age": "Minimální věk řidiče",
+      "driver_max_age": "Maximální věk řidiče",
+      "driver_min_licence_years": "Minimální roky řidičského průkazu",
+      "note_deposit": "Kauce",
+      "note_mileage": "Kilometry",
+      "note_fuel": "Palivo",
+      "note_cancellation": "Storno",
+      "note_pets_smoking": "Zvířata a kouření"
+    }
   },
   "guestReports": {
     "title": "Hlášení hostů",
