@@ -1,5 +1,6 @@
 import { test, expect, type Browser } from '@playwright/test';
 import { createServerClient } from '@supabase/ssr';
+import { createClient } from '@supabase/supabase-js';
 import { ALPINE_DEMO_ID, DEMO_COMPANY_ID, requireEnv } from '../fixtures/demo-guard';
 
 // Staff top bar (desktop): everyday pages in the bar, set-up pages under "Setup", company and
@@ -143,6 +144,47 @@ test('staff who are not managers only see their everyday pages in the menus', as
       for (const key of MANAGER_ONLY_PHONE) await expect(page.getByTestId(`more-link-${key}`)).toHaveCount(0);
     }
   } finally {
+    await ctx.close();
+  }
+});
+
+test('phones: the Operations page fits the screen width (no sideways scrolling)', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 768, 'Phone layout only');
+  await page.addInitScript(NO_INSTALL_BANNER);
+  await page.goto(`/${LOCALE}/staff/operations`);
+  await expect(page.locator('h1').first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('.page-signout').first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { timeout: 15_000 })
+    .toBeLessThanOrEqual(1);
+});
+
+test('Sign out ends only this device: another session of the same login stays signed in', async ({ browser, baseURL, page: own }) => {
+  test.skip(!process.env.E2E_NONMANAGER_EMAIL || !process.env.E2E_NONMANAGER_PASSWORD, 'no non-manager e2e login configured');
+  // A second, separate session of the same login (like the person's other phone).
+  const other = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  expect((await other.auth.signInWithPassword({ email: process.env.E2E_NONMANAGER_EMAIL!, password: process.env.E2E_NONMANAGER_PASSWORD! })).error).toBeNull();
+
+  const viewport = own.viewportSize();
+  const { ctx, page } = await nonManagerPage(browser, baseURL!, viewport);
+  try {
+    await page.goto(`/${LOCALE}/staff/operations`);
+    if ((viewport?.width ?? 0) >= 768) {
+      const nav = page.locator('nav.staff-top-nav');
+      await expect(nav).toBeVisible({ timeout: 60_000 });
+      await nav.getByTestId('nav-account').click();
+      await nav.getByTestId('nav-account-menu').getByTestId('nav-signout').click();
+    } else {
+      await expect(page.locator('.page-signout').first()).toBeVisible({ timeout: 60_000 });
+      await page.locator('.page-signout').first().dispatchEvent('click');
+    }
+    await expect(page).not.toHaveURL(/\/staff\/operations/, { timeout: 30_000 });
+    // The other session can still refresh its tokens: it was not signed out.
+    const { error } = await other.auth.refreshSession();
+    expect(error).toBeNull();
+  } finally {
+    await other.auth.signOut({ scope: 'local' });
     await ctx.close();
   }
 });

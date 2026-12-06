@@ -28,7 +28,7 @@ export default function PageContainer({
 
   const handleSignOut = async () => {
     const supabase = createClient()
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' }) // this device only
     const locale = params.locale as string
     router.push(`/${locale}`)
   }
@@ -79,7 +79,7 @@ export default function PageContainer({
               <div />
             )}
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
               {rightActions}
               {showSignOut && (
                 <button onClick={handleSignOut} className="btn btn-secondary page-signout">

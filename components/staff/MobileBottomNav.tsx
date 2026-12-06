@@ -131,7 +131,7 @@ export default function MobileBottomNav() {
   const handleSignOut = async () => {
     setMoreOpen(false)
     const supabase = createClient()
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' }) // this device only
     router.push(`/${locale}`)
   }
 
