@@ -199,7 +199,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
   let timeZone = (settings?.company_timezone as string) || 'UTC'
   try { new Intl.DateTimeFormat('en', { timeZone }) } catch { timeZone = 'UTC' }
 
-  const [{ data: drivers }, { data: vehicle }, { data: coded }, saved, { data: eq }] = await Promise.all([
+  const [{ data: drivers }, { data: vehicle }, { data: coded }, saved, { data: eq }, { data: company }] = await Promise.all([
     supabase.from('booking_drivers').select('position, full_name, licence_number')
       .eq('booking_id', booking.id).eq('company_id', companyId).order('position'),
     booking.vehicle_id
@@ -210,6 +210,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     loadLines(supabase, companyId, booking.id),
     // Equipment going with the booking (extras phase 5, migration 117): units, serials, parts.
     supabase.rpc('booking_equipment_items', { p_booking_id: booking.id }),
+    supabase.from('companies').select('name, address, email, registration_id, vat_id').eq('id', companyId).maybeSingle(),
   ])
   // Booked extras saved on the booking (migration 114) replace the request's extras.
   const pricing = req || saved.length ? await loadPricingData(supabase, companyId) : null
@@ -307,6 +308,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
   const v = vehicle as Record<string, unknown> | null
   const src: ContractSource = {
     locale, timeZone,
+    company: company ?? null,
     bookingNumber: booking.booking_number,
     pickupAt: booking.pickup_at,
     returnAt: booking.return_at,
