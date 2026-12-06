@@ -97,7 +97,7 @@ test.describe('with a booking', () => {
       driver_min_age: null, driver_max_age: null, driver_min_licence_years: null,
       insurer_min_age: null, insurer_max_age: null, insurer_min_licence_years: null,
     }).eq('id', DEMO_COMPANY_ID);
-    await page.goto(`/${LOCALE}/staff/company`);
+    await page.goto(`/${LOCALE}/staff/company#driver-requirements`); // opens the Rental rules tab
     const section = page.getByTestId('driver-requirements');
     await expect(section).toBeVisible({ timeout: 60_000 });
     await expect(section).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });

@@ -25,7 +25,7 @@ test.afterAll(async () => {
 });
 
 async function openCheck(page: import('@playwright/test').Page) {
-  await page.goto(`/${LOCALE}/staff/company`);
+  await page.goto(`/${LOCALE}/staff/company#check`); // opens the "From your documents" tab
   const box = page.getByTestId('doc-check');
   await expect(box).toBeVisible({ timeout: 30_000 });
   await box.locator('summary').click();

@@ -11,7 +11,8 @@ export default function ScrollToHash() {
     let tries = 0
     const timer = window.setInterval(() => {
       const el = document.getElementById(id)
-      if (el) { el.scrollIntoView({ block: 'start' }); window.clearInterval(timer) }
+      // Wait until it is shown too (a page may first switch to the tab that holds it).
+      if (el && el.getClientRects().length > 0) { el.scrollIntoView({ block: 'start' }); window.clearInterval(timer) }
       else if (++tries > 40) window.clearInterval(timer) // give up after ~6 s
     }, 150)
     return () => window.clearInterval(timer)

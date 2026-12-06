@@ -1994,7 +1994,17 @@
           "success": "Gotowe: {completed} zakończono, {cancelled} anulowano, {skipped} pominięto. {instances} instancja(-e) listy kontrolnej zamknięta(-e)."
         }
       }
-    }
+    },
+    "tabs": {
+      "company": "Firma",
+      "rules": "Zasady wynajmu",
+      "reminders": "Przypomnienia i wiadomości",
+      "documents": "Z Twoich dokumentów",
+      "advanced": "Zaawansowane"
+    },
+    "unsaved": "Niezapisane zmiany",
+    "discard": "Odrzuć",
+    "sectionsSaveOwn": "Sekcje z własnym przyciskiem Zapisz zapisują się osobno."
   },
   "guestEmergency": {
     "noCodeTitle": "Brak kodu rezerwacji",

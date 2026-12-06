@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect, FormEvent, ChangeEvent } from "react";
+import { useState, useEffect, useRef, FormEvent, ChangeEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -15,6 +14,9 @@ import DocumentImport from "@/components/staff/DocumentImport";
 import DocumentCheck from "@/components/staff/DocumentCheck";
 
 // ─── Component ────────────────────────────────────────────────────────────────
+
+const COMPANY_TABS = ['company', 'rules', 'reminders', 'documents', 'advanced'] as const;
+type CompanyTab = (typeof COMPANY_TABS)[number];
 
 export default function CompanySettingsPage() {
   const { locale } = useParams<{ locale: string }>();
@@ -62,6 +64,11 @@ export default function CompanySettingsPage() {
   // isRealAdmin: role === 'admin' only — used for the System Recovery section.
   // isAdmin (above) also includes can_manage and gates the regular form fields.
   const [isRealAdmin, setIsRealAdmin] = useState(false);
+  // Tabs (onboarding audit A2) and unsaved-changes tracking (A3).
+  const [tab, setTab] = useState<CompanyTab>('company');
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [baseline, setBaseline] = useState<string | null>(null);
+  const skipLeaveWarning = useRef(false);
 
   // ── Backlog review ────────────────────────────────────────────────────────
 
@@ -185,9 +192,38 @@ export default function CompanySettingsPage() {
         setPreArrivalTemplate((data as any).pre_arrival_whatsapp_template ?? '');
         setReturnPrepTemplate((data as any).return_prep_whatsapp_template ?? '');
       }
+      setSettingsLoaded(true);
     };
     load();
   }, [company?.id, supabase]);
+
+  // ── Tabs and unsaved changes ───────────────────────────────────────────────
+
+  const snapshot = JSON.stringify({ formData, finalPaymentRemindersEnabled, preArrivalRemindersEnabled, returnPrepRemindersEnabled, preArrivalTemplate, returnPrepTemplate, logo: !!logoFile });
+  useEffect(() => {
+    if (!loading && settingsLoaded && baseline === null) setBaseline(snapshot);
+  }, [loading, settingsLoaded, baseline, snapshot]);
+  const dirty = baseline !== null && snapshot !== baseline;
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => { if (skipLeaveWarning.current) return; e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  // A link to a section (#driver-requirements, #import, …) opens the tab that holds it.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id || !/^[\w-]{1,60}$/.test(id)) return;
+    let tries = 0;
+    const timer = window.setInterval(() => {
+      const holder = document.getElementById(id)?.closest<HTMLElement>('[data-tab]');
+      if (holder?.dataset.tab) { setTab(holder.dataset.tab as CompanyTab); window.clearInterval(timer); }
+      else if (++tries > 40) window.clearInterval(timer);
+    }, 150);
+    return () => window.clearInterval(timer);
+  }, []);
+  const tabStyle = (key: CompanyTab): React.CSSProperties => ({ display: tab === key ? 'flex' : 'none', flexDirection: 'column', gap: 'var(--space-8)' });
 
   // ── Company form handlers ──────────────────────────────────────────────────
 
@@ -296,6 +332,7 @@ export default function CompanySettingsPage() {
       if (!settingsRows || settingsRows.length === 0) throw new Error("Failed to save company settings row.");
       await refreshCompany();
       setSuccess(true); setLogoFile(null);
+      setBaseline(JSON.stringify({ formData, finalPaymentRemindersEnabled, preArrivalRemindersEnabled, returnPrepRemindersEnabled, preArrivalTemplate, returnPrepTemplate, logo: false }));
       setTimeout(() => setSuccess(false), 3000);
     } catch (err: any) {
       setError(err.message || t("errors.saveSettingsFailed"));
@@ -395,15 +432,28 @@ export default function CompanySettingsPage() {
             </p>
           </div>
 
-          {/* Speed up setup: suggestions from the company's own T&Cs / contract (managers) */}
-          {company?.id && isAdmin && (
-            <DocumentImport companyId={company.id} onSaved={() => setTimeout(() => window.location.reload(), 1500)} />
-          )}
-          {/* Do the published T&Cs / contract agree with these settings? (managers) */}
-          {company?.id && isAdmin && <DocumentCheck companyId={company.id} />}
+          {/* Tabs: company details, rental rules, reminders, setup from documents, advanced */}
+          <div role="tablist" data-testid="company-tabs" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", borderBottom: "1px solid rgb(var(--border))", paddingBottom: "var(--space-2)" }}>
+            {COMPANY_TABS.filter((k) => (k !== 'documents' || isAdmin) && (k !== 'advanced' || isRealAdmin)).map((k) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`company-tab-${k}`}
+                onClick={() => setTab(k)}
+                className={tab === k ? "btn btn-primary" : "btn btn-secondary"} style={{ fontSize: "14px", padding: "6px 14px" }}>
+                {t(`tabs.${k}`)}
+              </button>
+            ))}
+          </div>
+
+          {/* From your documents: suggestions from the company's own T&Cs / contract, and the consistency check (managers) */}
+          <div data-tab="documents" style={tabStyle('documents')}>
+            {company?.id && isAdmin && (
+              <DocumentImport companyId={company.id} onSaved={() => setTimeout(() => window.location.reload(), 1500)} />
+            )}
+            {company?.id && isAdmin && <DocumentCheck companyId={company.id} />}
+          </div>
 
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
 
+            <div data-tab="company" style={tabStyle('company')}>
             {/* Company Information */}
             <div id="company-info">
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-4)", color: "rgb(var(--text))" }}>
@@ -553,6 +603,9 @@ export default function CompanySettingsPage() {
               </div>
             </div>
 
+            </div>
+
+            <div data-tab="rules" style={tabStyle('rules')}>
             {/* Pickup & return: the one place for times and place (bookings, widget requests, contracts) */}
             <div id="pickup-return" data-testid="pickup-return">
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
@@ -632,8 +685,11 @@ export default function CompanySettingsPage() {
             {/* ID photo retention (migration 129): saves on its own */}
             {company?.id && <IdPhotoRetentionSection companyId={company.id} isAdmin={isAdmin} />}
 
+            </div>
+
+            <div data-tab="reminders" style={tabStyle('reminders')}>
             {/* Reminders */}
-            <div>
+            <div id="reminders">
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
                 {t("reminders.title")}
               </h2>
@@ -819,6 +875,8 @@ export default function CompanySettingsPage() {
               </div>
             </div>
 
+            </div>
+
             {/* Form feedback */}
             {error && (
               <div style={{ padding: "var(--space-3) var(--space-4)", background: "rgb(var(--error) / 0.1)", border: "1px solid rgb(var(--error) / 0.3)", borderRadius: "var(--radius)", color: "rgb(var(--error))", fontSize: "14px" }}>
@@ -831,20 +889,30 @@ export default function CompanySettingsPage() {
               </div>
             )}
 
-            {isAdmin && (
-              <div style={{ display: "flex", gap: "var(--space-3)", paddingTop: "var(--space-2)" }}>
+            {isAdmin && (tab === 'company' || tab === 'rules' || tab === 'reminders') && (
+              <div className="company-save-bar" data-testid="company-save-bar" data-dirty={dirty ? 'true' : 'false'}
+                style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-3)", padding: "var(--space-3) 0",
+                  position: "sticky", zIndex: 5, background: "rgb(var(--surface))", borderTop: dirty ? "2px solid rgb(var(--brand))" : "1px solid rgb(var(--border))" }}>
                 <button type="submit" className="btn btn-primary" disabled={saving || uploadingLogo}
                   style={{ opacity: saving || uploadingLogo ? 0.6 : 1, cursor: saving || uploadingLogo ? "not-allowed" : "pointer" }}>
                   {saving ? t("actions.saving") : uploadingLogo ? t("actions.uploadingLogo") : t("actions.saveChanges")}
                 </button>
-                <Link href={`/${locale}/staff`} className="btn btn-secondary">{t("actions.cancel")}</Link>
+                {dirty ? (
+                  <>
+                    <span data-testid="company-unsaved" style={{ fontSize: "14px", fontWeight: 600, color: "rgb(var(--brand))" }}>{t("unsaved")}</span>
+                    <button type="button" className="btn btn-secondary" onClick={() => { skipLeaveWarning.current = true; window.location.reload(); }} data-testid="company-discard">{t("discard")}</button>
+                  </>
+                ) : (
+                  <span style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("sectionsSaveOwn")}</span>
+                )}
+                <style>{`.company-save-bar { bottom: 0; } @media (max-width: 767px) { .company-save-bar { bottom: calc(60px + env(safe-area-inset-bottom)); } }`}</style>
               </div>
             )}
           </form>
 
-          {/* System Recovery — real admin only (role === 'admin'), outside the settings form */}
+          {/* System Recovery — real admin only (role === 'admin'), outside the settings form: Advanced tab */}
           {isRealAdmin && (
-            <div style={{ borderTop: "2px solid rgb(var(--border))", paddingTop: "var(--space-6)" }}>
+            <div id="recovery" data-tab="advanced" style={tabStyle('advanced')}>
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
                 {t("systemRecovery.title")}
               </h2>

@@ -14,6 +14,7 @@ test('Company page: no Billing section or extras pointer, and the balance-due se
   await expect(page.locator('#company-info')).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('a[href="/api/billing/portal"]')).toHaveCount(0);
   await expect(page.getByTestId('extras-pricing-link')).toHaveCount(0);
+  await page.getByTestId('company-tab-reminders').click();
   await expect(page.getByText('Balance due: days before pickup')).toBeVisible();
 });
 
@@ -67,4 +68,26 @@ test('staff who are not managers only see their own notification settings', asyn
   } finally {
     await ctx.close();
   }
+});
+
+test('the Company page is split into tabs; a change shows "Unsaved changes" and Discard throws it away', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/company`);
+  await expect(page.getByTestId('company-tabs')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('#company-info')).toBeVisible();
+  await expect(page.getByTestId('pickup-return')).toBeHidden();
+  await page.getByTestId('company-tab-rules').click();
+  await expect(page.getByTestId('pickup-return')).toBeVisible();
+  await expect(page.locator('#company-info')).toBeHidden();
+  await page.getByTestId('company-tab-reminders').click();
+  await expect(page.locator('#reminders')).toBeVisible();
+
+  await page.getByTestId('company-tab-company').click();
+  const name = page.locator('#name');
+  const original = await name.inputValue();
+  await expect(page.getByTestId('company-save-bar')).toHaveAttribute('data-dirty', 'false', { timeout: 30_000 });
+  await name.fill(`${original} (unsaved e2e)`);
+  await expect(page.getByTestId('company-unsaved')).toBeVisible();
+  await page.getByTestId('company-discard').click();
+  await expect(page.locator('#name')).toHaveValue(original, { timeout: 60_000 });
+  await expect(page.getByTestId('company-unsaved')).toHaveCount(0);
 });

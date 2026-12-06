@@ -77,7 +77,7 @@ test('retention setting: 1 to 365 days, not readable by anonymous visitors', asy
 });
 
 test('Company page: managers change the retention period', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/company`);
+  await page.goto(`/${LOCALE}/staff/company#id-photos`); // opens the Rental rules tab
   const section = page.getByTestId('id-photo-retention');
   await expect(section).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await section.getByTestId('id-photo-retention-days').fill('400');

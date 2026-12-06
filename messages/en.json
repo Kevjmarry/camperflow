@@ -1994,7 +1994,17 @@
           "success": "Done: {completed} completed, {cancelled} cancelled, {skipped} skipped. {instances} checklist instance(s) closed."
         }
       }
-    }
+    },
+    "tabs": {
+      "company": "Company",
+      "rules": "Rental rules",
+      "reminders": "Reminders & messages",
+      "documents": "From your documents",
+      "advanced": "Advanced"
+    },
+    "unsaved": "Unsaved changes",
+    "discard": "Discard",
+    "sectionsSaveOwn": "Sections with their own Save button save separately."
   },
   "guestEmergency": {
     "noCodeTitle": "No Booking Code",

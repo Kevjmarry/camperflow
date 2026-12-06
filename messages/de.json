@@ -1994,7 +1994,17 @@
           "success": "Fertig: {completed} abgeschlossen, {cancelled} storniert, {skipped} übersprungen. {instances} Checklisten-Instanz(en) geschlossen."
         }
       }
-    }
+    },
+    "tabs": {
+      "company": "Firma",
+      "rules": "Mietregeln",
+      "reminders": "Erinnerungen & Nachrichten",
+      "documents": "Aus Ihren Dokumenten",
+      "advanced": "Erweitert"
+    },
+    "unsaved": "Ungespeicherte Änderungen",
+    "discard": "Verwerfen",
+    "sectionsSaveOwn": "Bereiche mit eigenem Speichern-Button werden separat gespeichert."
   },
   "guestEmergency": {
     "noCodeTitle": "Kein Buchungscode",

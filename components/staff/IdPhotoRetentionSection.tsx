@@ -42,7 +42,7 @@ export default function IdPhotoRetentionSection({ companyId, isAdmin }: { compan
   }
 
   return (
-    <div data-testid="id-photo-retention" data-loaded={loaded ? 'true' : 'false'}>
+    <div id="id-photos" data-testid="id-photo-retention" data-loaded={loaded ? 'true' : 'false'}>
       <h2 style={{ fontSize: '20px', marginBottom: 'var(--space-2)', color: 'rgb(var(--text))' }}>{t('title')}</h2>
       <p className="helper-text" style={{ marginBottom: 'var(--space-4)' }}>{t('helper')}</p>
       <div style={{ maxWidth: '220px' }}>

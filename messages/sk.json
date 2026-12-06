@@ -1994,7 +1994,17 @@
           "success": "Hotovo: {completed} dokončených, {cancelled} zrušených, {skipped} preskočených. {instances} inštancií kontrolných zoznamov uzavretých."
         }
       }
-    }
+    },
+    "tabs": {
+      "company": "Spoločnosť",
+      "rules": "Pravidlá prenájmu",
+      "reminders": "Pripomienky a správy",
+      "documents": "Z vašich dokumentov",
+      "advanced": "Rozšírené"
+    },
+    "unsaved": "Neuložené zmeny",
+    "discard": "Zahodiť",
+    "sectionsSaveOwn": "Sekcie s vlastným tlačidlom Uložiť sa ukladajú samostatne."
   },
   "guestEmergency": {
     "noCodeTitle": "Žiadny kód rezervácie",
