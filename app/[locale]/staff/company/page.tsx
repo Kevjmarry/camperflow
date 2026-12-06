@@ -452,6 +452,8 @@ export default function CompanySettingsPage() {
           </div>
 
           <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
+          {/* Locked until the saved settings are in: typing earlier was overwritten when they arrived. */}
+          <fieldset disabled={loading || !settingsLoaded} data-testid="company-form-fields" style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
 
             <div data-tab="company" style={tabStyle('company')}>
             {/* Company Information */}
@@ -908,6 +910,7 @@ export default function CompanySettingsPage() {
                 <style>{`.company-save-bar { bottom: 0; } @media (max-width: 767px) { .company-save-bar { bottom: calc(60px + env(safe-area-inset-bottom)); } }`}</style>
               </div>
             )}
+          </fieldset>
           </form>
 
           {/* System Recovery — real admin only (role === 'admin'), outside the settings form: Advanced tab */}
