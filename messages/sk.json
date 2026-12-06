@@ -2757,7 +2757,8 @@
         "adults": "Zadajte počet dospelých (aspoň 1).",
         "seats": "Toto vozidlo má {n, plural, one {# miesto} few {# miesta} other {# miest}} na sedenie. Skontrolujte počet cestujúcich.",
         "too_many_guests": "Pre toto vozidlo je príliš veľa cestujúcich. Skontrolujte počet dospelých a detí.",
-        "equipment_unavailable": "Ľutujeme, niektoré z vašich výberov nie sú na vybrané dátumy k dispozícii."
+        "equipment_unavailable": "Ľutujeme, niektoré z vašich výberov nie sú na vybrané dátumy k dispozícii.",
+        "extras_rules": "Niektoré zvolené doplnky sa nedajú rezervovať spolu. Skontrolujte výber."
       },
       "terms": {
         "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
@@ -2771,7 +2772,12 @@
       "otherExtras": "Ďalšie doplnky",
       "packageChoices": "Vyberte, čo si zoberiete s balíkom:",
       "extendNote": "V cene na {included, plural, one {# noc} few {# noci} other {# nocí}}; vaša cesta má o {extra, plural, one {# noc} few {# noci} other {# nocí}} viac",
-      "unavailable": "Ľutujeme, na vybrané dátumy nie je k dispozícii"
+      "unavailable": "Ľutujeme, na vybrané dátumy nie je k dispozícii",
+      "rules": {
+        "notWith": "Nedá sa rezervovať spolu s {name}",
+        "needsAsk": "Vyžaduje {name} – opýtajte sa nás",
+        "onRequest": "Na požiadanie – požičovňa to potvrdí"
+      }
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu."
   },
@@ -2944,7 +2950,24 @@
       "saved": "Uložené",
       "delete": "Vymazať",
       "confirmDelete": "Vymazať tento doplnok? Nastavenia ceny zostanú, ale už sa nebude ponúkať.",
-      "pricesBelow": "Ceny, balíky a online rezervácie nastavíte v častiach nižšie."
+      "pricesBelow": "Ceny, balíky a online rezervácie nastavíte v častiach nižšie.",
+      "needsApproval": "Vyžaduje schválenie",
+      "rules": {
+        "title": "Vyžaduje / nie s",
+        "help": "„Vyžaduje“: rezervácia pridá aj tieto doplnky. „Nie s“: nedajú sa rezervovať spolu. Obsah balíka sa počíta ako rezervovaný.",
+        "requires": "Vyžaduje",
+        "excludes": "Nie s"
+      },
+      "photo": {
+        "none": "Bez fotky",
+        "add": "Pridať fotku",
+        "replace": "Vymeniť fotku",
+        "remove": "Odstrániť fotku",
+        "saved": "Fotka uložená",
+        "removed": "Fotka odstránená",
+        "invalid": "Použite obrázok JPEG, PNG alebo WebP.",
+        "failed": "Fotku sa nepodarilo uložiť."
+      }
     },
     "stock": {
       "title": "Sklad a dostupnosť",
@@ -3922,6 +3945,24 @@
         "damaged": "Vrátené poškodené",
         "missing": "Pri vrátení chýba"
       }
+    },
+    "rules": {
+      "needs": "{extra} vyžaduje {other}",
+      "conflicts": "{extra} sa nedá rezervovať s {other}"
+    },
+    "approvals": {
+      "title": "Čaká na schválenie",
+      "status": {
+        "pending": "Čaká",
+        "approved": "Schválené",
+        "declined": "Zamietnuté"
+      },
+      "approve": "Schváliť",
+      "decline": "Zamietnuť",
+      "reason": "Dôvod (vidia ho zamestnanci)",
+      "cancel": "Zrušiť",
+      "error": "Rozhodnutie sa nepodarilo uložiť.",
+      "declinedHint": "Ak bol zamietnutý doplnok platený, odstráňte ho v časti „Upraviť doplnky“."
     }
   },
   "widgetEmbed": {

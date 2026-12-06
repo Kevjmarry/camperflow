@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { quote, formatMoney, localName, type PricingData } from "@/lib/booking/pricing";
+import ExtraApprovals from "@/components/staff/ExtraApprovals";
 
 // Booking system PR 6: one booking request on the staff Requests page.
 
@@ -183,6 +184,8 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         </div>
       )}
       {req.message && <p style={{ margin: 0, fontSize: "14px", whiteSpace: "pre-wrap", ...muted }}>“{req.message}”</p>}
+      {/* Extras phase 6 (migration 119): extras on this request that need approval. */}
+      <ExtraApprovals requestId={req.id} />
       {req.staff_note && <p style={{ margin: 0, fontSize: "13px", ...muted }}>{t("noteSent")}: {req.staff_note}</p>}
       {req.booking_id && (
         <div><Link href={`/${locale}/staff/bookings/${req.booking_id}`} data-testid="request-booking-link">{t("openBooking")}</Link></div>

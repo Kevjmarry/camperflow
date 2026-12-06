@@ -16,6 +16,11 @@ export interface RequestOptionExtra {
   required?: boolean
   default_selected?: boolean
   per_person?: boolean
+  // Migration 119: photo (path in the public extra-photos bucket) and rules.
+  photo_path?: string | null
+  requires?: string[]
+  excludes?: string[]
+  needs_approval?: boolean
 }
 
 export interface RequestOptionCategory {
@@ -62,6 +67,8 @@ export interface RequestOptions {
   /** Migration 112: the company's extra categories, and seats per vehicle id (where known). */
   categories?: RequestOptionCategory[]
   seats?: Record<string, number>
+  /** Migration 119: names of the extras the rules mention (also ones guests can't pick). */
+  rule_names?: Record<string, { name: string | null; name_i18n: I18n | null }>
   /** Added by the widget page; null/absent = no terms published, no checkbox. */
   terms?: RequestTerms | null
   /** Added by the widget page: a valid returning-guest offer (migration 125), sent with the request. */
