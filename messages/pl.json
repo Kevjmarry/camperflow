@@ -827,6 +827,10 @@
           "team": {
             "title": "Zaproś zespół",
             "help": "Dodaj osoby, które wydają i odbierają pojazdy."
+          },
+          "guest": {
+            "title": "Informacje dla gości",
+            "help": "Numer kontaktowy, numery alarmowe i instrukcje odbioru. Goście widzą je jako pierwsze."
           }
         },
         "optionalTitle": "Ustawienia opcjonalne (już ustawione)",
@@ -1675,16 +1679,17 @@
       "park4night": "Pokazuje gościom kartę z linkami do App Store i Google Play do aplikacji Park4night do szukania miejsc na nocleg.",
       "emergencyPhoneUsage": "Te numery są wyświetlane gościom na stronie Awarie. Pozostaw puste, aby wyświetlić placeholder.",
       "textareaHelper": "Zachowaj zwięzłość każdego punktu — dla czytelności dla gości.",
-      "linesEndingHeadings": "Linie kończące się : = nagłówki.",
-      "mapsLinkNavigate": "Link do Map = karta Nawiguj.",
+      "linesEndingHeadings": "Aby dodać nagłówek, zakończ wiersz dwukropkiem, np. „Gaz:”. Wiersze pod nim pojawią się pod tym nagłówkiem.",
+      "mapsLinkNavigate": "Wklej link do Map Google w osobnym wierszu, a goście dostaną przycisk „Nawiguj”.",
       "importantBeforePickupHint": "Wyświetlane w karcie Ważne przed odbiorem.",
       "nearbyPlacesEmpty": "Nie skonfigurowano żadnych pobliskich miejsc.",
       "helpIntroHint": "Wyświetlane jako tekst wprowadzający w karcie kontaktowej.",
-      "quickFixesHint": "Linie kończące się : = tytuł akordeonu. Następne linie = kroki numerowane.",
-      "howToVideosHint": "Linie kończące się : = tytuł grupy. Linki YouTube/wideo poniżej = wbudowane odtwarzacze.",
+      "quickFixesHint": "Napisz problem zakończony dwukropkiem, np. „Lodówka nie chłodzi:”, a potem jeden krok w wierszu. Goście stukają w problem i widzą ponumerowane kroki.",
+      "howToVideosHint": "Napisz nazwę grupy zakończoną dwukropkiem, np. „Ogrzewanie:”, a pod nią wklej linki do YouTube lub innych filmów. Goście obejrzą je od razu na stronie.",
       "arrivalForm": "Goście podają godzinę przyjazdu, sposób dojazdu i czy potrzebują parkingu. Zobaczysz to przy rezerwacji.",
       "insuranceSummary": "Co obejmuje ubezpieczenie, udział własny i co zrobić po wypadku. Wyświetlane na stronie alarmowej gościa. Zostaw puste, aby ukryć.",
-      "guestAddons": "Goście wybierają dodatki i pakiety na stronie podróży; menedżer zatwierdza, zanim cokolwiek się zmieni. Wymaga dodatku Rezerwacje online."
+      "guestAddons": "Goście wybierają dodatki i pakiety na stronie podróży; menedżer zatwierdza, zanim cokolwiek się zmieni. Wymaga dodatku Rezerwacje online.",
+      "beforeReturnChecklist": "Jedna pozycja w wierszu; goście odhaczają je na stronie zwrotu. Aby dodać nagłówek, zakończ wiersz dwukropkiem, np. „Wewnątrz:”."
     },
     "placeholders": {
       "bringItems": "Pościel\nRęczniki\nKrzesła kempingowe",
@@ -1781,6 +1786,13 @@
       "errorNotConfigured": "Tłumaczenie AI nie jest skonfigurowane. Brakuje OPENAI_API_KEY.",
       "errorNotEnabled": "Język docelowy nie jest włączony w językach gości.",
       "previewEmpty": "(puste)"
+    },
+    "tabs": {
+      "contacts": "Kontakty i alarmowe",
+      "trip": "Rezerwacja, odbiór i zwrot",
+      "guide": "Poradnik i FAQ",
+      "features": "Funkcje dla gości",
+      "languages": "Języki"
     }
   },
   "staffCompany": {
@@ -1873,17 +1885,17 @@
     },
     "reminders": {
       "title": "Przypomnienia",
-      "subtitle": "Kontroluje, które przypomnienia są wyświetlane personelowi na pulpicie Operacji.",
+      "subtitle": "Wybierz, które zadania personel widzi na ekranie Operacje i kiedy.",
       "balanceInvoice": {
-        "label": "Włącz przypomnienia o fakturze za pozostałe saldo",
-        "helper": "<strong>Płatności podzielone</strong> używają głównego okna przypomnień; <strong>płatności niestandardowe</strong> używają okna niestandardowego poniżej. <strong>100% z góry</strong> i rezerwacje bez płatności są zawsze wykluczone.",
+        "label": "Przypominaj personelowi o fakturze na dopłatę",
+        "helper": "Dla rezerwacji płaconych w dwóch częściach (najpierw zaliczka, reszta później) i rezerwacji z własnym ustaleniem płatności. Rezerwacje opłacone w całości lub bez płatności nigdy nie dostają tego przypomnienia.",
         "windowLabel": "Dopłata płatna: dni przed odbiorem",
-        "windowHelper": "Przy płatnościach podzielonych: reszta jest płatna tyle dni przed odbiorem, a od tego dnia pojawia się przypomnienie o dopłacie.",
-        "cutoffLabel": "Granica 100% z góry (dni przed odbiorem)",
-        "cutoffHelper": "Rezerwacje z odbiorem w tak krótkim czasie traktowane są jako <strong>100% z góry</strong> — bez przypomnienia o saldzie.",
-        "exampleHint": "Np. 35 i 30 → przypomnienia o płatności podzielonej pojawiają się 31–35 dni przed odbiorem.",
-        "customWindowLabel": "Okno przypomnień dla płatności niestandardowych (dni przed odbiorem)",
-        "customWindowHelper": "Dotyczy tylko płatności niestandardowych (np. płatność przy odbiorze, barter, ręczne rozliczenie)."
+        "windowHelper": "Przypomnienie pojawia się od tego dnia, aż faktura zostanie oznaczona jako wysłana. Przykład: 30 → odbiór 1 lipca, przypomnienie od 1 czerwca.",
+        "cutoffLabel": "Późne rezerwacje płacą całość: dni przed odbiorem",
+        "cutoffHelper": "Twoja zasada dla późnych rezerwacji: gość, który rezerwuje tak blisko odbioru, płaci wszystko od razu, więc nie ma dopłaty.",
+        "exampleHint": "Przykład: dopłata 30, późne rezerwacje 14. Odbiór 1 lipca → przypomnienie od 1 czerwca. Rezerwacja 20 czerwca → opłacone w całości, bez przypomnienia.",
+        "customWindowLabel": "Własne ustalenia: dni przed odbiorem",
+        "customWindowHelper": "Dla rezerwacji z własnym ustaleniem, np. płatność przy odbiorze. Pokazywane na stronie rezerwacji."
       },
       "preArrival": {
         "label": "Włącz przypomnienia o wiadomości przed przyjazdem",
@@ -4266,7 +4278,8 @@
       "failed": "Nie udało się teraz odczytać dokumentów. Spróbuj później.",
       "value": "Sprawdź wartość „{field}”.",
       "nothing": "Zaznacz co najmniej jedną wartość do zapisania.",
-      "save": "Nie udało się zapisać. Sprawdź wartości i spróbuj ponownie."
+      "save": "Nie udało się zapisać. Sprawdź wartości i spróbuj ponownie.",
+      "notConfigured": "Odczyt dokumentów nie jest jeszcze włączony. Skontaktuj się z pomocą CamperFlow."
     },
     "fileError": {
       "unsupported": "{name}: ten typ pliku nie jest obsługiwany (użyj PDF, Word .docx lub .txt).",
@@ -4396,7 +4409,8 @@
       "noDocuments": "Nie znaleziono opublikowanego regulaminu ani umowy. Najpierw je opublikuj lub wybierz pliki do sprawdzenia.",
       "invalid": "Wybierz do 3 plików, każdy do 5 MB.",
       "failed": "Nie udało się teraz sprawdzić dokumentów. Spróbuj później.",
-      "save": "Nie udało się zapisać. Spróbuj ponownie."
+      "save": "Nie udało się zapisać. Spróbuj ponownie.",
+      "notConfigured": "Sprawdzanie dokumentów nie jest jeszcze włączone. Skontaktuj się z pomocą CamperFlow."
     }
   },
   "bookingArrival": {

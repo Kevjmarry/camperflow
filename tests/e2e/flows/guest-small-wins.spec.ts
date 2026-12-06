@@ -41,7 +41,7 @@ test.afterAll(async () => {
 const guestUrl = (tk: string) => `/${LOCALE}/guest?code=${encodeURIComponent(tb.bookingNumber)}&token=${tk}`;
 
 test('staff set the packing list and the Park4night card on the Guest content page', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/guest-content`);
+  await page.goto(`/${LOCALE}/staff/guest-content#trip`); // opens that tab
   const bring = page.getByTestId('guest-content-bring-items');
   await page.locator('details', { has: bring }).locator('summary').click();
   await expect(bring).toBeVisible({ timeout: 20_000 });

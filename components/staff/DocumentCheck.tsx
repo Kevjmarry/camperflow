@@ -32,7 +32,7 @@ export default function DocumentCheck({ companyId }: { companyId: string }) {
       const res = await fetch('/api/staff/onboarding/check', { method: 'POST', body })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setMsg({ ok: false, text: t(res.status === 404 ? 'errors.noDocuments' : res.status === 400 ? 'errors.invalid' : 'errors.failed') })
+        setMsg({ ok: false, text: t(res.status === 404 ? 'errors.noDocuments' : res.status === 400 ? 'errors.invalid' : res.status === 503 ? 'errors.notConfigured' : 'errors.failed') })
         return
       }
       setRows(data.rows ?? [])

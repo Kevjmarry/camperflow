@@ -827,6 +827,10 @@
           "team": {
             "title": "Pozvěte tým",
             "help": "Přidejte lidi, kteří dělají předání a vrácení."
+          },
+          "guest": {
+            "title": "Informace pro hosty",
+            "help": "Kontaktní číslo, nouzová čísla a pokyny k převzetí. Hosté je vidí jako první."
           }
         },
         "optionalTitle": "Volitelná nastavení (už nastavená)",
@@ -1675,16 +1679,17 @@
       "park4night": "Hostům se zobrazí karta s odkazy na App Store a Google Play na aplikaci Park4night pro hledání míst k přenocování.",
       "emergencyPhoneUsage": "Tato čísla jsou hostům zobrazena na stránce Nouzové situace. Nechte prázdné pro zobrazení zástupného textu.",
       "textareaHelper": "Každý bod udržujte krátký a čitelný pro hosty.",
-      "linesEndingHeadings": "Řádky končící : = nadpisy.",
-      "mapsLinkNavigate": "Mapový odkaz = panel Navigovat.",
+      "linesEndingHeadings": "Nadpis přidáte tak, že řádek ukončíte dvojtečkou, např. „Plyn:“. Řádky pod ním se zobrazí pod tímto nadpisem.",
+      "mapsLinkNavigate": "Vložte odkaz na Google Maps na samostatný řádek a hosté dostanou tlačítko „Navigovat“.",
       "importantBeforePickupHint": "Zobrazeno v panelu Důležité před vyzvednutím.",
       "nearbyPlacesEmpty": "Žádná místa v okolí nejsou nakonfigurována.",
       "helpIntroHint": "Zobrazeno jako úvodní text v kontaktním panelu.",
-      "quickFixesHint": "Řádky končící : = název akordeonu. Následující řádky = číslované kroky.",
-      "howToVideosHint": "Řádky končící : = název skupiny. YouTube/video odkazy níže = vložení přehrávače.",
+      "quickFixesHint": "Napište problém ukončený dvojtečkou, např. „Lednice nechladí:“, pak jeden krok na řádek. Hosté klepnou na problém a uvidí očíslované kroky.",
+      "howToVideosHint": "Napište název skupiny ukončený dvojtečkou, např. „Topení:“, a pod něj vložte odkazy na YouTube nebo jiná videa. Hosté si je pustí přímo na stránce.",
       "arrivalForm": "Hosté zadají čas příjezdu, způsob dopravy a zda potřebují parkování. Uvidíte to u rezervace.",
       "insuranceSummary": "Co pojištění kryje, spoluúčast a co dělat po nehodě. Zobrazuje se na nouzové stránce hosta. Nechte prázdné pro skrytí.",
-      "guestAddons": "Hosté si vyberou doplňky a balíčky na stránce cesty; manažer schválí, než se něco změní. Vyžaduje doplněk Online rezervace."
+      "guestAddons": "Hosté si vyberou doplňky a balíčky na stránce cesty; manažer schválí, než se něco změní. Vyžaduje doplněk Online rezervace.",
+      "beforeReturnChecklist": "Jedna položka na řádek; hosté si je odškrtnou na stránce vrácení. Nadpis přidáte tak, že řádek ukončíte dvojtečkou, např. „Uvnitř:“."
     },
     "placeholders": {
       "bringItems": "Ložní prádlo\nRučníky\nKempinkové židle",
@@ -1781,6 +1786,13 @@
       "errorNotConfigured": "AI překlad není nakonfigurován. Chybí OPENAI_API_KEY.",
       "errorNotEnabled": "Cílový jazyk není povolen v jazycích hostů.",
       "previewEmpty": "(prázdné)"
+    },
+    "tabs": {
+      "contacts": "Kontakty a nouzová čísla",
+      "trip": "Rezervace, převzetí a vrácení",
+      "guide": "Návod a otázky",
+      "features": "Funkce pro hosty",
+      "languages": "Jazyky"
     }
   },
   "staffCompany": {
@@ -1873,17 +1885,17 @@
     },
     "reminders": {
       "title": "Připomínky",
-      "subtitle": "Ovládá, které připomínky se zobrazují zaměstnancům na nástěnce Provozu.",
+      "subtitle": "Vyberte, které úkoly vidí personál na obrazovce Provoz a kdy.",
       "balanceInvoice": {
-        "label": "Povolit připomínky doplatku faktury",
-        "helper": "<strong>Rozdělené platby</strong> používají hlavní okno připomínek; <strong>vlastní platby</strong> používají vlastní okno níže. <strong>100 % předem</strong> a rezervace bez platby jsou vždy vyloučeny.",
+        "label": "Připomenout personálu poslat fakturu na doplatek",
+        "helper": "Pro rezervace placené na dvě části (nejdřív záloha, zbytek později) a rezervace s vlastní dohodou o platbě. Rezervace zaplacené najednou nebo bez platby tuto připomínku nikdy nedostanou.",
         "windowLabel": "Doplatek splatný: dní před vyzvednutím",
-        "windowHelper": "U rozdělených plateb: zbytek je splatný tolik dní před vyzvednutím a od toho dne se zobrazí připomínka doplatku.",
-        "cutoffLabel": "Hranice 100 % předem (dní před vyzvednutím)",
-        "cutoffHelper": "Rezervace s tímto blízkým vyzvednutím jsou považovány za <strong>100 % předem</strong> — nezobrazuje se žádná připomínka doplatku.",
-        "exampleHint": "Např. 35 a 30 → připomínky rozdělených plateb se zobrazují 31–35 dní před vyzvednutím.",
-        "customWindowLabel": "Okno připomínek vlastní platby (dní před vyzvednutím)",
-        "customWindowHelper": "Platí pouze pro vlastní platby (např. platba při vyzvednutí, barter, ruční dohoda)."
+        "windowHelper": "Připomínka se zobrazuje od tohoto dne, dokud fakturu neoznačíte jako odeslanou. Příklad: 30 → převzetí 1. července, připomínka od 1. června.",
+        "cutoffLabel": "Pozdní rezervace platí celou částku: dní před převzetím",
+        "cutoffHelper": "Vaše pravidlo pro pozdní rezervace: host, který rezervuje takto blízko k převzetí, zaplatí vše najednou, takže není co doplácet.",
+        "exampleHint": "Příklad: doplatek 30, pozdní rezervace 14. Převzetí 1. července → připomínka doplatku od 1. června. Rezervováno 20. června → zaplaceno najednou, bez připomínky.",
+        "customWindowLabel": "Vlastní dohody: dní před převzetím",
+        "customWindowHelper": "Pro rezervace s vlastní dohodou, například platba při převzetí. Zobrazuje se na stránce rezervace."
       },
       "preArrival": {
         "label": "Povolit připomínky zprávy před příjezdem",
@@ -4266,7 +4278,8 @@
       "failed": "Dokumenty se teď nepodařilo přečíst. Zkuste to později.",
       "value": "Zkontrolujte hodnotu „{field}“.",
       "nothing": "Zaškrtněte alespoň jednu hodnotu k uložení.",
-      "save": "Uložení selhalo. Zkontrolujte hodnoty a zkuste znovu."
+      "save": "Uložení selhalo. Zkontrolujte hodnoty a zkuste znovu.",
+      "notConfigured": "Čtení dokumentů zatím není zapnuté. Kontaktujte podporu CamperFlow."
     },
     "fileError": {
       "unsupported": "{name}: tento typ souboru není podporován (použijte PDF, Word .docx nebo .txt).",
@@ -4396,7 +4409,8 @@
       "noDocuments": "Nenalezeny zveřejněné VOP ani smlouva. Nejprve je zveřejněte nebo vyberte soubory ke kontrole.",
       "invalid": "Vyberte nejvýše 3 soubory, každý do 5 MB.",
       "failed": "Dokumenty se teď nepodařilo zkontrolovat. Zkuste to později.",
-      "save": "Uložení selhalo. Zkuste znovu."
+      "save": "Uložení selhalo. Zkuste znovu.",
+      "notConfigured": "Kontrola dokumentů zatím není zapnutá. Kontaktujte podporu CamperFlow."
     }
   },
   "bookingArrival": {

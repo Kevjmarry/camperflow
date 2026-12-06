@@ -827,6 +827,10 @@
           "team": {
             "title": "Invite your team",
             "help": "Add the people who do handovers and returns."
+          },
+          "guest": {
+            "title": "Guest information",
+            "help": "A contact number, emergency numbers and pickup instructions. Guests see these first."
           }
         },
         "optionalTitle": "Optional settings (already set)",
@@ -1675,16 +1679,17 @@
       "park4night": "Shows guests a card with App Store and Google Play links to Park4night for finding places to stay overnight.",
       "emergencyPhoneUsage": "These numbers are shown to guests on the Emergency page. Leave blank to show a placeholder.",
       "textareaHelper": "Keep each point short and readable for guests.",
-      "linesEndingHeadings": "Lines ending : = headings.",
-      "mapsLinkNavigate": "Maps link = Navigate card.",
+      "linesEndingHeadings": "To add a heading, end a line with a colon, e.g. \"Gas:\". The lines below it appear under that heading.",
+      "mapsLinkNavigate": "Paste a Google Maps link on its own line and guests get a \"Navigate\" button.",
       "importantBeforePickupHint": "Shown in Important before pickup card.",
       "nearbyPlacesEmpty": "No nearby places configured.",
       "helpIntroHint": "Shown as intro text in the contact card.",
-      "quickFixesHint": "Lines ending : = accordion title. Following lines = numbered steps.",
-      "howToVideosHint": "Lines ending : = group title. YouTube/video links below = embedded players.",
+      "quickFixesHint": "Write a problem ending with a colon, e.g. \"Fridge not cooling:\", then one step per line. Guests tap the problem to see the numbered steps.",
+      "howToVideosHint": "Write a group name ending with a colon, e.g. \"Heating:\", then paste YouTube or other video links below it. Guests can watch them right on the page.",
       "arrivalForm": "Guests tell you their arrival time, how they arrive and whether they need parking. You see it on the booking.",
       "insuranceSummary": "What the insurance covers, the excess and what to do after an accident. Shown on the guest's emergency page. Leave empty to hide.",
-      "guestAddons": "Guests choose extras and packages on their trip page; a manager approves before anything changes. Needs the Online booking add-on."
+      "guestAddons": "Guests choose extras and packages on their trip page; a manager approves before anything changes. Needs the Online booking add-on.",
+      "beforeReturnChecklist": "One item per line; guests tick them off on the return page. To add a heading, end a line with a colon, e.g. \"Inside:\"."
     },
     "placeholders": {
       "bringItems": "Bed linen\nTowels\nCamping chairs",
@@ -1781,6 +1786,13 @@
       "errorNotConfigured": "AI translation is not configured. Add OPENAI_API_KEY to the server.",
       "errorNotEnabled": "Target language is not enabled in guest languages.",
       "previewEmpty": "(empty)"
+    },
+    "tabs": {
+      "contacts": "Contacts & emergency",
+      "trip": "Booking, pickup & return",
+      "guide": "Guide & FAQ",
+      "features": "Guest features",
+      "languages": "Languages"
     }
   },
   "staffCompany": {
@@ -1873,17 +1885,17 @@
     },
     "reminders": {
       "title": "Reminders",
-      "subtitle": "Controls which reminders appear for staff in the Operations dashboard.",
+      "subtitle": "Choose which to-dos staff see on the Operations screen, and when.",
       "balanceInvoice": {
-        "label": "Enable balance invoice reminders",
-        "helper": "<strong>Split payments</strong> use the main reminder window; <strong>custom payments</strong> use the custom window below. <strong>100% upfront</strong> and no-payment bookings are always excluded.",
+        "label": "Remind staff to send the balance invoice",
+        "helper": "For bookings paid in two parts (a deposit first, the rest later) and bookings with a custom payment arrangement. Bookings paid in full, or with nothing to pay, never get this reminder.",
         "windowLabel": "Balance due: days before pickup",
-        "windowHelper": "For split payments: the rest is due this many days before pickup, and the balance reminder shows from that day.",
-        "cutoffLabel": "100% upfront cutoff (days before pickup)",
-        "cutoffHelper": "Bookings with pickup this soon are treated as <strong>100% upfront</strong> — no balance reminder shown.",
-        "exampleHint": "E.g. 35 & 30 → split payment reminders appear 31–35 days before pickup.",
-        "customWindowLabel": "Custom payment reminder window (days before pickup)",
-        "customWindowHelper": "Applies to custom payments only (e.g. pay on pickup, barter, manual arrangement)."
+        "windowHelper": "The reminder shows from this day until the invoice is marked as sent. Example: 30 → pickup on 1 July, reminder from 1 June.",
+        "cutoffLabel": "Late bookings pay in full: days before pickup",
+        "cutoffHelper": "Your rule for late bookings: a guest who books this close to pickup pays everything at once, so there is no balance to invoice.",
+        "exampleHint": "Example: balance due 30, late bookings 14. Pickup on 1 July → balance reminder from 1 June. Booked on 20 June → paid in full, no reminder.",
+        "customWindowLabel": "Custom arrangements: days before pickup",
+        "customWindowHelper": "For bookings with their own arrangement, such as paying at pickup. Shown on the booking page."
       },
       "preArrival": {
         "label": "Enable pre-arrival message reminders",
@@ -4266,7 +4278,8 @@
       "failed": "The documents couldn't be read right now. Try again later.",
       "value": "Check the value for \"{field}\".",
       "nothing": "Tick at least one value to save.",
-      "save": "Couldn't save. Check the values and try again."
+      "save": "Couldn't save. Check the values and try again.",
+      "notConfigured": "Reading documents isn't switched on yet. Please contact CamperFlow support."
     },
     "fileError": {
       "unsupported": "{name}: this file type isn't supported (use PDF, Word .docx or .txt).",
@@ -4396,7 +4409,8 @@
       "noDocuments": "No published T&Cs or contract found. Publish them first, or pick files to check.",
       "invalid": "Choose up to 3 files, up to 5 MB each.",
       "failed": "The documents couldn't be checked right now. Try again later.",
-      "save": "Couldn't save. Try again."
+      "save": "Couldn't save. Try again.",
+      "notConfigured": "Checking documents isn't switched on yet. Please contact CamperFlow support."
     }
   },
   "bookingArrival": {
