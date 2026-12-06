@@ -29,8 +29,8 @@ async function companyNow(): Promise<Date> {
   return new Date(data as string);
 }
 
-async function booking(pickupOffsetH: number, returnOffsetH: number, status: 'confirmed' | 'on_rent' = 'confirmed') {
-  const now = await companyNow();
+async function booking(pickupOffsetH: number, returnOffsetH: number, status: 'confirmed' | 'on_rent' = 'confirmed', realClock = false) {
+  const now = realClock ? new Date() : await companyNow();
   const b = await createTestBooking(db, {
     pickupAt: new Date(now.getTime() + pickupOffsetH * 3_600_000),
     returnAt: new Date(now.getTime() + returnOffsetH * 3_600_000),
@@ -165,7 +165,8 @@ test('a guest push switched off by the company is not queued', async () => {
 });
 
 test('a staff reply to a guest report queues a push to the guest straight away', async () => {
-  const b = await booking(-48, 48, 'on_rent');
+  // Real clock: guest report windows follow now(), not the demo company's frozen date.
+  const b = await booking(-48, 48, 'on_rent', true);
   expect((await register(b.bookingNumber, b.token)).res).toMatchObject({ ok: true });
   const sent = (await anon.rpc('guest_submit_report', {
     p_code: b.bookingNumber, p_token: b.token, p_kind: 'problem',

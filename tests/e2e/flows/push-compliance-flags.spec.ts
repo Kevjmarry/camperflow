@@ -20,6 +20,7 @@ let profileId: string;
 let tz = 'UTC';
 const endpoint = `https://fcm.googleapis.com/fcm/send/e2e-${randomUUID()}`;
 const complianceIds: string[] = [];
+const restoreDocs: { id: string; expiry_date: string | null }[] = []; // demo rows borrowed when no vehicle is free
 const issueIds: string[] = [];
 const bookings: TestBooking[] = [];
 let originalPrefs: Record<string, unknown> | null = null;
@@ -74,6 +75,16 @@ async function addDocument(slug: string, expiry: string): Promise<{ id: string; 
     complianceIds.push(data.id);
     return { id: data.id, vehicleId: v.id };
   }
+  // Every vehicle already has its one record of this type: borrow one (restored in afterAll).
+  for (const v of vehicles ?? []) {
+    const { data: rows } = await db.from('vehicle_compliance').select('id, expiry_date')
+      .eq('vehicle_id', v.id).eq('compliance_type_id', type.id);
+    if (!rows || rows.length !== 1) continue;
+    const { error } = await db.from('vehicle_compliance').update({ expiry_date: expiry }).eq('id', rows[0].id);
+    if (error) throw error;
+    restoreDocs.push({ id: rows[0].id, expiry_date: rows[0].expiry_date });
+    return { id: rows[0].id, vehicleId: v.id };
+  }
   throw new Error(`no demo vehicle free for a ${slug} row expiring ${expiry}`);
 }
 
@@ -115,6 +126,7 @@ test.afterAll(async () => {
   if (!db) return;
   await db.from('push_subscriptions').delete().eq('company_id', DEMO_COMPANY_ID).eq('endpoint', endpoint);
   if (complianceIds.length) await db.from('vehicle_compliance').delete().in('id', complianceIds);
+  for (const r of restoreDocs) await db.from('vehicle_compliance').update({ expiry_date: r.expiry_date }).eq('id', r.id);
   if (issueIds.length) await db.from('vehicle_issues').delete().in('id', issueIds);
   for (const b of bookings) await db.from('bookings').delete().eq('id', b.bookingId).eq('company_id', DEMO_COMPANY_ID);
   await db.from('company_notification_settings').delete().eq('company_id', DEMO_COMPANY_ID).in('notification_type', TYPES);
@@ -180,7 +192,7 @@ test('a document expiring today queues "expired"; a muted type queues nothing', 
 test('a flagged vehicle issue is not pushed to the person who flagged it', async () => {
   const { data: vehicle } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name').limit(1).single();
   const { data: issue, error } = await db.from('vehicle_issues')
-    .insert({ vehicle_id: vehicle!.id, resolved: false, blocking: false })
+    .insert({ company_id: DEMO_COMPANY_ID, vehicle_id: vehicle!.id, resolved: false, blocking: false })
     .select('id').single();
   expect(error).toBeNull(); // the push trigger never blocks saving the issue
   issueIds.push(issue!.id);
