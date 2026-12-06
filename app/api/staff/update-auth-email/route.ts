@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
 
     const { data: targetProfile, error: targetError } = await supabase
       .from('staff_profiles')
-      .select('company_id, auth_user_id')
+      .select('company_id, auth_user_id, role')
       .eq('profile_id', profile_id)
       .single()
 
@@ -52,6 +52,12 @@ export async function POST(request: NextRequest) {
         { error: 'Profile belongs to a different company' },
         { status: 403 }
       )
+    }
+
+    // Changing a login email hands over the account (password reset goes to the new address),
+    // so only an admin may change an admin's email. Managers can change other staff's.
+    if (targetProfile.role === 'admin' && callerProfile.role !== 'admin' && targetProfile.auth_user_id !== user.id) {
+      return NextResponse.json({ error: 'admin_only' }, { status: 403 })
     }
 
     if (!targetProfile.auth_user_id) {

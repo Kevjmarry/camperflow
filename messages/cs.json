@@ -1231,7 +1231,8 @@
       "returnChecklistRequired": "Kontrolní seznam vrácení musí být dokončen před označením rezervace jako dokončeno.",
       "customerLoadFailed": "Nepodařilo se načíst záznam zákazníka",
       "reminderMarkFailed": "Nepodařilo se označit připomínku",
-      "overlap": "Vozidlo je v tuto dobu už rezervované (rezervace {bookingNumber}). Vyberte jiné termíny nebo jiné vozidlo."
+      "overlap": "Vozidlo je v tuto dobu už rezervované (rezervace {bookingNumber}). Vyberte jiné termíny nebo jiné vozidlo.",
+      "deleteHasRecords": "Tato rezervace má podepsanou smlouvu nebo dokončený checklist, které se musí uchovat jako záznam. Rezervaci místo smazání zrušte."
     },
     "warning": {
       "vehicleConflict": "Upozornění: Vozidlo je již rezervováno v tomto období (Rezervace {bookingNumber}). Vyberte prosím jiné vozidlo nebo data.",
@@ -1350,7 +1351,8 @@
       "saveFailed": "Nepodařilo se uložit změny",
       "deactivateFailed": "Nepodařilo se deaktivovat zaměstnance",
       "deleteActiveMember": "Smazat lze pouze neaktivní zaměstnance.",
-      "inviteFailed": "Nepodařilo se odeslat pozvánku."
+      "inviteFailed": "Nepodařilo se odeslat pozvánku.",
+      "adminEmailOnly": "Přihlašovací e-mail administrátora může změnit pouze administrátor."
     },
     "passwordRequired": "Zadejte prosím nové heslo a potvrďte ho.",
     "passwordMismatch": "Hesla se neshodují.",
@@ -2274,7 +2276,8 @@
     "removeOptionAria": "Odebrat možnost",
     "addOption": "+ Přidat možnost",
     "dragToReorderAria": "Přetáhněte pro přeuspořádání",
-    "dragToReorderSectionAria": "Přetáhněte sekci pro přeuspořádání"
+    "dragToReorderSectionAria": "Přetáhněte sekci pro přeuspořádání",
+    "errorDeleteHasCompleted": "Tato šablona má dokončené checklisty. Uchovávají se jako záznam, proto šablonu nelze smazat. Nechte ji neaktivní."
   },
   "checklistDetail": {
     "backToBooking": "Zpět na rezervaci",

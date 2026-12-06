@@ -328,7 +328,7 @@ export default function StaffMemberPage() {
         });
         if (!res.ok) {
           const json = await res.json().catch(() => ({}));
-          throw new Error(json?.error || t('errors.saveFailed'));
+          throw new Error(json?.error === 'admin_only' ? t('errors.adminEmailOnly') : (json?.error || t('errors.saveFailed')));
         }
       }
 

@@ -1231,7 +1231,8 @@
       "returnChecklistRequired": "Die Rückgabe-Checkliste muss abgeschlossen sein, bevor die Buchung als abgeschlossen markiert werden kann.",
       "customerLoadFailed": "Kundendatensatz konnte nicht geladen werden",
       "reminderMarkFailed": "Erinnerung konnte nicht markiert werden",
-      "overlap": "Das Fahrzeug ist zu dieser Zeit bereits gebucht (Buchung {bookingNumber}). Wählen Sie andere Daten oder ein anderes Fahrzeug."
+      "overlap": "Das Fahrzeug ist zu dieser Zeit bereits gebucht (Buchung {bookingNumber}). Wählen Sie andere Daten oder ein anderes Fahrzeug.",
+      "deleteHasRecords": "Diese Buchung hat einen unterschriebenen Vertrag oder eine abgeschlossene Checkliste, die als Nachweis aufbewahrt werden müssen. Stornieren Sie die Buchung, statt sie zu löschen."
     },
     "warning": {
       "vehicleConflict": "Warnung: Fahrzeug ist bereits für diesen Zeitraum gebucht (Buchung {bookingNumber}). Bitte wählen Sie ein anderes Fahrzeug oder andere Termine.",
@@ -1350,7 +1351,8 @@
       "saveFailed": "Änderungen konnten nicht gespeichert werden",
       "deactivateFailed": "Mitarbeiter konnte nicht deaktiviert werden",
       "deleteActiveMember": "Sie können nur inaktive Mitarbeiter löschen.",
-      "inviteFailed": "Einladung konnte nicht gesendet werden."
+      "inviteFailed": "Einladung konnte nicht gesendet werden.",
+      "adminEmailOnly": "Nur ein Admin kann die Login-E-Mail eines Admins ändern."
     },
     "passwordRequired": "Bitte neues Passwort eingeben und bestätigen.",
     "passwordMismatch": "Passwörter stimmen nicht überein.",
@@ -2274,7 +2276,8 @@
     "removeOptionAria": "Option entfernen",
     "addOption": "+ Option hinzufügen",
     "dragToReorderAria": "Zum Sortieren ziehen",
-    "dragToReorderSectionAria": "Abschnitt zum Sortieren ziehen"
+    "dragToReorderSectionAria": "Abschnitt zum Sortieren ziehen",
+    "errorDeleteHasCompleted": "Diese Vorlage hat abgeschlossene Checklisten. Sie werden als Nachweis aufbewahrt, daher kann die Vorlage nicht gelöscht werden. Lassen Sie sie stattdessen inaktiv."
   },
   "checklistDetail": {
     "backToBooking": "Zurück zur Buchung",

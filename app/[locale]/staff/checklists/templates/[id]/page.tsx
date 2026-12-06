@@ -327,7 +327,8 @@ export default function ChecklistTemplateDetailPage() {
       let errorMessage = t('errorDeleteFailed');
       try {
         const body = await res.json();
-        if (body?.error) errorMessage = body.error;
+        if (body?.error === 'has_completed_checklists') errorMessage = t('errorDeleteHasCompleted');
+        else if (body?.error) errorMessage = body.error;
       } catch {
         // ignore JSON parse failures
       }

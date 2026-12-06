@@ -3,6 +3,10 @@ import { emailClient } from '@/lib/email/send'
 import { createServiceClient } from '@/lib/supabase/server'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const MIN_FILL_MS = 3000
+// Field limits, so the form can't be used to mail large blocks of text.
+const MAX = { name: 200, email: 254, phone: 50, vehicleName: 200, message: 5000 }
 
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>
@@ -23,11 +27,24 @@ export async function POST(request: NextRequest) {
     message,
   } = body as Record<string, string>
 
+  // Bot checks (same as the booking request): a hidden field people never fill in, and a minimum
+  // time on the form. Bots get a normal-looking success so they don't learn what tripped them.
+  const startedAt = Number(body.startedAt)
+  if ((typeof body.website === 'string' && body.website.trim()) || !Number.isFinite(startedAt) || Date.now() - startedAt < MIN_FILL_MS) {
+    return NextResponse.json({ success: true })
+  }
+
+  const tooLong = (v: unknown, max: number) => v !== undefined && v !== null && (typeof v !== 'string' || v.length > max)
+  if (tooLong(name, MAX.name) || tooLong(email, MAX.email) || tooLong(phone, MAX.phone)
+      || tooLong(vehicleName, MAX.vehicleName) || tooLong(message, MAX.message)) {
+    return NextResponse.json({ error: 'Some fields are too long' }, { status: 400 })
+  }
+
   // Validate required fields
   if (!companyId || !UUID_RE.test(companyId)) {
     return NextResponse.json({ error: 'Invalid company' }, { status: 400 })
   }
-  if (!name?.trim() || !email?.trim() || !pickupDate || !returnDate) {
+  if (!name?.trim() || !email?.trim() || !DATE_RE.test(String(pickupDate ?? '')) || !DATE_RE.test(String(returnDate ?? ''))) {
     return NextResponse.json({ error: 'Name, email, pickup date and return date are required' }, { status: 400 })
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
