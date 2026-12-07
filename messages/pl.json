@@ -2739,7 +2739,8 @@
         "idNumber": "Nr dowodu / paszportu",
         "company": "Firma",
         "driver": "Kierowca {n}"
-      }
+      },
+      "editTitle": "Edytuj kontakt, link do opinii i notatki"
     }
   },
   "guestFeedback": {

@@ -2739,7 +2739,8 @@
         "idNumber": "Č. OP / pasu",
         "company": "Firma",
         "driver": "Vodič {n}"
-      }
+      },
+      "editTitle": "Upraviť kontakt, odkaz na recenziu a poznámky"
     }
   },
   "guestFeedback": {

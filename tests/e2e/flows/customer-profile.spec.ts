@@ -49,15 +49,24 @@ test('profile shows trips, discount, details and feedback sections', async ({ pa
   await expect(page.getByTestId('customer-details')).toHaveAttribute('data-has', 'false');
   await expect(page.getByTestId('customer-feedback')).toHaveAttribute('data-count', '0');
   await expect(page.getByTestId('customer-bookings')).toContainText(tb!.bookingNumber);
+
+  // Phones get a card per booking instead of a sideways-scrolling table.
+  const wide = (page.viewportSize()?.width ?? 0) >= 768;
+  await expect(page.getByTestId(`customer-booking-card-${tb!.bookingId}`)).toBeVisible({ visible: !wide });
+  // The edit form starts folded.
+  await expect(page.getByTestId('customer-edit')).not.toHaveAttribute('open');
+  await expect(page.getByTestId('customer-review-input')).toBeHidden();
 });
 
 test('review link must be https; link and notes are saved', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/customers/${customerId}`);
-  await expect(page.getByTestId('customer-contact')).toBeVisible({ timeout: 60_000 });
+  await page.getByTestId('customer-edit-toggle').click({ timeout: 60_000 });
+  await expect(page.getByTestId('customer-contact')).toBeVisible();
 
   await page.getByTestId('customer-review-input').fill('http://example.com/review');
   await page.getByTestId('customer-save').click();
   await expect(page.getByTestId('customer-save-error')).toContainText('https://', { timeout: 30_000 });
+  await expect(page.getByTestId('customer-edit')).toHaveAttribute('open', ''); // stays open to fix the link
 
   const url = `https://example.com/review/${RUN}`;
   await page.getByTestId('customer-review-input').fill(url);
@@ -68,6 +77,7 @@ test('review link must be https; link and notes are saved', async ({ page }) => 
   await page.reload();
   await expect(page.getByTestId('customer-review-link')).toHaveAttribute('href', url, { timeout: 60_000 });
   await expect(page.getByTestId('customer-notes')).toHaveValue('Prefers early pickup');
+  await expect(page.getByTestId('customer-notes-view')).toContainText('Prefers early pickup');
 
   const row = await db.from('customers').select('google_review_url, staff_notes').eq('id', customerId).eq('company_id', DEMO_COMPANY_ID).single();
   expect(row.data).toEqual({ google_review_url: url, staff_notes: 'Prefers early pickup' });
