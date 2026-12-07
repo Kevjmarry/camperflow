@@ -550,7 +550,7 @@
       "operations": "Operations",
       "bookings": "Bookings",
       "vehicles": "Vehicles",
-      "checklists": "Checklists",
+      "checklists": "Condition",
       "guestContent": "Guest Content",
       "team": "Staff Team",
       "customers": "Customers",
@@ -935,6 +935,21 @@
         "today": "Today",
         "tomorrow": "Tomorrow",
         "days": "{count} days"
+      },
+      "condition": {
+        "title": "Vehicle condition",
+        "summary": "{issues, plural, one {# open problem} other {# open problems}} on {vehicles, plural, one {# vehicle} other {# vehicles}}",
+        "allGood": "No open problems — all vehicles are fine.",
+        "templates": "Checklist templates",
+        "noVehicles": "No vehicles yet.",
+        "noVehicle": "No vehicle set",
+        "problems": "{n, plural, one {# problem} other {# problems}}",
+        "ok": "OK",
+        "openDays": "{n, plural, =0 {opened today} one {open # day} other {open # days}}",
+        "toDo": "Checklists to do",
+        "recentDone": "Last finished checklists ({n})",
+        "nothingYet": "No checklists yet.",
+        "issue": "Problem"
       }
     },
     "bookings": {
