@@ -850,7 +850,9 @@
           "lawyerChecked": "Lawyer check of your documents: recorded.",
           "lawyerNone": "Lawyer check of your documents: not recorded yet."
         },
-        "importLink": "Speed up setup: upload your T&Cs or contract"
+        "importLink": "Speed up setup: upload your T&Cs or contract",
+        "showDone": "Show finished steps ({count})",
+        "hideDone": "Hide finished steps"
       }
     },
     "checklistsPage": {

@@ -850,7 +850,9 @@
           "lawyerChecked": "Kontrola dokumentů právníkem: zaznamenána.",
           "lawyerNone": "Kontrola dokumentů právníkem: zatím nezaznamenána."
         },
-        "importLink": "Zrychlete nastavení: nahrajte VOP nebo smlouvu"
+        "importLink": "Zrychlete nastavení: nahrajte VOP nebo smlouvu",
+        "showDone": "Zobrazit hotové kroky ({count})",
+        "hideDone": "Skrýt hotové kroky"
       }
     },
     "checklistsPage": {

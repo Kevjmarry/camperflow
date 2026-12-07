@@ -850,7 +850,9 @@
           "lawyerChecked": "Sprawdzenie dokumentów przez prawnika: zapisane.",
           "lawyerNone": "Sprawdzenie dokumentów przez prawnika: jeszcze niezapisane."
         },
-        "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę"
+        "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę",
+        "showDone": "Pokaż ukończone kroki ({count})",
+        "hideDone": "Ukryj ukończone kroki"
       }
     },
     "checklistsPage": {

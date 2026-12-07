@@ -333,12 +333,13 @@ export default async function OperationsPage({
       */}
       <style>{`
         @media (min-width: 768px) {
+          /* Density audit: no big card around the section cards on desktop. */
           .ops-outer-card {
-            background: rgb(var(--surface));
-            border: 1px solid rgb(var(--border));
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow);
-            padding: var(--space-8);
+            padding: var(--space-2) 0;
+          }
+          /* The timeline leads on wide screens; on phones it stays last. */
+          .ops-sections > #ops-section-timeline {
+            order: -1;
           }
           .ops-inner-card {
             background: transparent !important;
@@ -381,7 +382,7 @@ export default async function OperationsPage({
           {setupProgress && <SetupChecklist progress={setupProgress} />}
 
           {/* Sections */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+          <div className="ops-sections" style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
 
             {/* Mobile: this div IS the card. Desktop: transparent passthrough. */}
             <div className="surface page-surface ops-inner-card">
@@ -391,22 +392,6 @@ export default async function OperationsPage({
                     <OperationsMissedHandovers rows={missedHandovers} companyTimezone={timelineData.companyTimezone} />
                   </div>
                 )}
-                <div id="ops-section-next-up">
-                  <OperationsNextUp
-                    pickups={nextPickups}
-                    returns={upcomingReturns.slice(0, 3)}
-                    companyTimezone={timelineData.companyTimezone}
-                    preArrivalReminders={invoiceReminders.filter(r => r.type === 'pre_arrival')}
-                    returnPrepReminders={invoiceReminders.filter(r => r.type === 'return_prep')}
-                    whatsappTemplates={whatsappTemplates}
-                    today={getDemoToday(timelineData.companyId).toISOString()}
-                  />
-                </div>
-
-                <div id="ops-section-reminders">
-                  <OperationsInvoiceReminders reminders={invoiceReminders} whatsappTemplates={whatsappTemplates} />
-                </div>
-
                 {/* Attention needed strip */}
                 {urgentItems.length > 0 && (
                   <div id="ops-section-attention" className="ops-section-card">
@@ -453,6 +438,22 @@ export default async function OperationsPage({
                     </div>
                   </div>
                 )}
+                <div id="ops-section-next-up">
+                  <OperationsNextUp
+                    pickups={nextPickups}
+                    returns={upcomingReturns.slice(0, 3)}
+                    companyTimezone={timelineData.companyTimezone}
+                    preArrivalReminders={invoiceReminders.filter(r => r.type === 'pre_arrival')}
+                    returnPrepReminders={invoiceReminders.filter(r => r.type === 'return_prep')}
+                    whatsappTemplates={whatsappTemplates}
+                    today={getDemoToday(timelineData.companyId).toISOString()}
+                  />
+                </div>
+
+                <div id="ops-section-reminders">
+                  <OperationsInvoiceReminders reminders={invoiceReminders} whatsappTemplates={whatsappTemplates} />
+                </div>
+
 
 
                 <div id="ops-section-on-rent">

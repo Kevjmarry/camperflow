@@ -1,6 +1,6 @@
 'use client'
 
-import { useSyncExternalStore } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -26,6 +26,8 @@ export default function SetupChecklist({ progress }: { progress: SetupProgress }
   const storageKey = `cf-setup-hidden-${progress.companyId}`
   // 'unknown' on the server and during hydration, so the card never flashes for hidden users.
   const state = useSyncExternalStore(subscribe, () => readHidden(storageKey), () => 'unknown' as const)
+  // Compact (density audit): finished steps stay in the list but hidden until "Show done".
+  const [showDone, setShowDone] = useState(false)
 
   const { steps, defaults: d } = progress
   const done = steps.filter((s) => s.done).length
@@ -65,6 +67,9 @@ export default function SetupChecklist({ progress }: { progress: SetupProgress }
           <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'rgb(var(--muted))' }}>
             {t('progress', { done, total: steps.length })}
           </p>
+          <div aria-hidden data-testid="setup-progress-bar" style={{ marginTop: '8px', width: '220px', maxWidth: '100%', height: '6px', borderRadius: '3px', background: 'rgb(var(--border))' }}>
+            <div style={{ width: `${Math.round((done / steps.length) * 100)}%`, height: '100%', borderRadius: '3px', background: 'rgb(var(--success))' }} />
+          </div>
           <Link href={`${base}/company#import`} data-testid="setup-import"
             style={{ display: 'inline-block', marginTop: '6px', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t('importLink')}</Link>
         </div>
@@ -75,7 +80,7 @@ export default function SetupChecklist({ progress }: { progress: SetupProgress }
       <ol style={{ listStyle: 'none', padding: 0, margin: 'var(--space-4) 0 0', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
         {steps.map((s) => (
           <li key={s.key} data-testid={`setup-step-${s.key}`} data-done={s.done ? 'true' : 'false'}
-            style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3)',
+            style={{ display: s.done && !showDone ? 'none' : 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3)',
               border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)' }}>
             <span aria-hidden style={{ width: '22px', height: '22px', borderRadius: '50%', flexShrink: 0, display: 'inline-flex',
               alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 700,
@@ -94,6 +99,12 @@ export default function SetupChecklist({ progress }: { progress: SetupProgress }
           </li>
         ))}
       </ol>
+      {done > 0 && (
+        <button type="button" data-testid="setup-show-done" onClick={() => setShowDone((v) => !v)}
+          style={{ marginTop: 'var(--space-2)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: '13px', color: 'rgb(var(--brand))' }}>
+          {showDone ? t('hideDone') : t('showDone', { count: done })}
+        </button>
+      )}
 
       <details style={{ marginTop: 'var(--space-4)' }} data-testid="setup-optional">
         <summary style={{ cursor: 'pointer', fontSize: '14px', fontWeight: 600, color: 'rgb(var(--text))' }}>{t('optionalTitle')}</summary>

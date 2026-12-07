@@ -85,19 +85,19 @@ test('a booking made well ahead keeps the final-payment reminder and gets no hin
 test('Operations leaves late bookings out of the final-payment reminders', async ({ page }) => {
   const tb = await splitBooking(5);
   // Only the final-payment rows: the same booking may also have a pre-arrival reminder.
-  const balanceRows = page.locator('#ops-section-reminders .ops-reminder-row').filter({ hasText: 'Send remaining 50% invoice' });
+  const balanceRows = page.locator('#ops-section-reminders .ops-reminder-row[data-type="balance_invoice"]');
 
   await setRule(null); // rule off: the booking is due a balance reminder
   await page.goto(`/${LOCALE}/staff/operations`);
   await expect(page.locator('#ops-section-reminders')).toBeAttached({ timeout: 60_000 });
-  const shownWithoutRule = await balanceRows.filter({ hasText: tb.bookingNumber }).count();
+  const shownWithoutRule = await balanceRows.and(page.locator(`[data-booking="${tb.bookingNumber}"]`)).count();
   // The demo company's Operations "today" can be frozen (DEMO_FROZEN_DATE); then this booking isn't due yet.
   test.skip(shownWithoutRule === 0, 'booking not in the reminder window on this preview (frozen demo date)');
 
   await setRule(RULE_DAYS);
   await page.reload();
   await expect(page.locator('#ops-section-reminders')).toBeAttached({ timeout: 60_000 });
-  await expect(balanceRows.filter({ hasText: tb.bookingNumber })).toHaveCount(0);
+  await expect(balanceRows.and(page.locator(`[data-booking="${tb.bookingNumber}"]`))).toHaveCount(0);
 });
 
 test('the widget request form says the full price is due for close dates only', async ({ page }) => {

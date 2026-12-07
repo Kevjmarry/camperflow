@@ -850,7 +850,9 @@
           "lawyerChecked": "Anwaltliche Prüfung Ihrer Dokumente: festgehalten.",
           "lawyerNone": "Anwaltliche Prüfung Ihrer Dokumente: noch nicht festgehalten."
         },
-        "importLink": "Einrichtung beschleunigen: AGB oder Mietvertrag hochladen"
+        "importLink": "Einrichtung beschleunigen: AGB oder Mietvertrag hochladen",
+        "showDone": "Erledigte Schritte anzeigen ({count})",
+        "hideDone": "Erledigte Schritte ausblenden"
       }
     },
     "checklistsPage": {
