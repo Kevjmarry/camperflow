@@ -1,507 +1,272 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useParams } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import PageContainer from '@/components/PageContainer';
-import type { ChecklistScope, ChecklistStatus, ChecklistItem, IssueItem, ChecklistLabels } from '@/components/checklists/checklistListTypes';
-import { BookingGroupSection, OpenIssuesSection } from '@/components/checklists/ChecklistListComponents';
 import BackLink from '@/components/staff/BackLink';
 import { isHandoverStage } from '@/lib/checklists/handoverStage';
 
-// ─── URL param helpers ────────────────────────────────────────────────────────
+// Vehicle condition (was "Checklists", Kevin 2026-12-07): one card per vehicle — its open problems
+// first (flagged on checklists), then the checklists still to do, then the last finished ones
+// (folded). Vehicles with high-severity problems come first. Every read is scoped to the company.
 
-function parseScopeParam(value: string | null): ChecklistScope {
-  if (value === 'booking' || value === 'vehicle') return value;
-  return 'all';
+type Severity = 'low' | 'medium' | 'high';
+
+interface Vehicle { id: string; name: string; plate: string | null }
+interface Issue {
+  id: string; checklist_instance_id: string; note: string; severity: Severity | null; created_at: string;
+  vehicle_id: string | null; booking_number: string | null;
+}
+interface Check {
+  id: string; type: string; template_name: string | null; status: 'not_started' | 'in_progress' | 'completed';
+  vehicle_id: string | null; booking_number: string | null; customer_name: string | null;
+  due_at: string | null; created_at: string;
 }
 
-function parseStatusParam(value: string | null): ChecklistStatus {
-  if (value === 'not_started' || value === 'in_progress' || value === 'completed') return value;
-  return 'all';
-}
+const NO_VEHICLE = '__none__';
+const SEV_RANK: Record<string, number> = { high: 3, medium: 2, low: 1 };
+const SEV_COLOR: Record<string, string> = { high: 'var(--error)', medium: 'var(--warning)', low: 'var(--muted)' };
+const RECENT_DONE = 5;
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
-
-export default function ChecklistsPage() {
+export default function VehicleConditionPage() {
   const router = useRouter();
   const params = useParams();
-  const searchParams = useSearchParams();
   const locale = params.locale as string;
-
   const t = useTranslations('staff.checklistsPage');
 
   const [loading, setLoading] = useState(true);
-  const [canManage, setCanManage] = useState<boolean>(false);
-  const [bookingChecklists, setBookingChecklists] = useState<ChecklistItem[]>([]);
-  const [openIssues, setOpenIssues] = useState<IssueItem[]>([]);
-  const [isMobile, setIsMobile] = useState(false);
-
-  const [scopeFilter, setScopeFilter] = useState<ChecklistScope>(() =>
-    parseScopeParam(searchParams.get('scope'))
-  );
-  const [statusFilter, setStatusFilter] = useState<ChecklistStatus>(() =>
-    parseStatusParam(searchParams.get('status'))
-  );
-
-  // Keep filters in sync with URL changes (e.g. browser back/forward).
-  useEffect(() => {
-    setScopeFilter(parseScopeParam(searchParams.get('scope')));
-    setStatusFilter(parseStatusParam(searchParams.get('status')));
-  }, [searchParams]);
-
-  // Responsive breakpoint detection
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 767px)');
-    setIsMobile(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
-  // ─── Data loading ───────────────────────────────────────────────────────────
+  const [canManage, setCanManage] = useState(false);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [issues, setIssues] = useState<Issue[]>([]);
+  const [checks, setChecks] = useState<Check[]>([]);
+  const [now, setNow] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-
-    async function loadData() {
+    async function load() {
       const supabase = createClient();
-
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) { router.push(`/${locale}/staff/login`); return; }
 
-      const { data: profile, error: profileError } = await supabase
+      const { data: profile } = await supabase
         .from('staff_profiles')
         .select('company_id, can_manage, role')
         .eq('auth_user_id', user.id)
         .single();
-
-      if (profileError || !profile?.company_id) {
-        console.error('Error fetching profile:', { code: profileError?.code, message: profileError?.message });
-        router.push(`/${locale}/staff/login`);
-        return;
-      }
-
+      if (!profile?.company_id) { router.push(`/${locale}/staff/login`); return; }
+      const companyId = profile.company_id as string;
       if (cancelled) return;
+      setCanManage(profile.can_manage === true || profile.role === 'admin');
 
-      const userCanManage = profile.can_manage === true || profile.role === 'admin';
-      setCanManage(userCanManage);
-
-      const companyId = profile.company_id;
-
-      // Booking checklists — fetch all statuses; status filter applied client-side
-      // so locking rules have the full sibling set per booking.
-      try {
-        const { data: ciRows, error: ciError } = await supabase
-          .from('checklist_instances')
-          .select(
-            'id, checklist_type, status, created_at, booking_id, template:checklist_templates!checklist_instances_template_id_fkey(name, title)'
-          )
+      const [vRes, ciRes, flagRes] = await Promise.all([
+        supabase.from('vehicles').select('id, name, registration_plate').eq('company_id', companyId).order('name'),
+        supabase.from('checklist_instances')
+          .select('id, checklist_type, status, created_at, booking_id, template:checklist_templates!checklist_instances_template_id_fkey(name, title)')
           .eq('company_id', companyId)
           .in('checklist_type', ['cleaning', 'pickup', 'return', 'guest_prereturn', 'handover', 'mechanical'])
-          .not('booking_id', 'is', null);
+          .not('booking_id', 'is', null),
+        supabase.from('issue_flags')
+          .select('id, note, severity, created_at, checklist_instance_id')
+          .eq('company_id', companyId).eq('status', 'open')
+          .order('created_at', { ascending: false }),
+      ]);
 
-        if (ciError) {
-          console.error('Error fetching booking checklists:', { code: ciError?.code, message: ciError?.message });
-          if (!cancelled) setBookingChecklists([]);
-        } else {
-          const bookingIds = Array.from(
-            new Set((ciRows || []).map((r: any) => r.booking_id).filter(Boolean))
-          );
+      type CiRow = { id: string; checklist_type: string; status: string; created_at: string; booking_id: string;
+        template: { name: string | null; title: string | null } | { name: string | null; title: string | null }[] | null };
+      const ciRows = (ciRes.data ?? []) as CiRow[];
+      const flags = (flagRes.data ?? []) as { id: string; note: string | null; severity: Severity | null; created_at: string; checklist_instance_id: string | null }[];
 
-          const bookingsById = new Map<string, any>();
-          const vehiclesById = new Map<string, any>();
+      // Flags can point at checklists outside the list above (e.g. vehicle-only types): fetch those too.
+      const known = new Set(ciRows.map((c) => c.id));
+      const missing = [...new Set(flags.map((f) => f.checklist_instance_id).filter((id): id is string => !!id && !known.has(id)))];
+      const extra = missing.length
+        ? ((await supabase.from('checklist_instances').select('id, booking_id').eq('company_id', companyId).in('id', missing)).data ?? []) as { id: string; booking_id: string | null }[]
+        : [];
+      const bookingOf = new Map<string, string | null>([...ciRows.map((c) => [c.id, c.booking_id] as const), ...extra.map((c) => [c.id, c.booking_id] as const)]);
 
-          if (bookingIds.length > 0) {
-            const { data: bookingRows, error: bookingError } = await supabase
-              .from('bookings')
-              .select('id, booking_number, customer_name, pickup_at, return_at, vehicle_id')
-              .eq('company_id', companyId)
-              .in('id', bookingIds);
-
-            if (bookingError) {
-              console.error('Error fetching bookings for checklists:', { code: bookingError?.code, message: bookingError?.message });
-            } else {
-              for (const b of bookingRows || []) bookingsById.set(b.id, b);
-
-              const vehicleIds = Array.from(
-                new Set((bookingRows || []).map((b: any) => b.vehicle_id).filter(Boolean))
-              );
-
-              if (vehicleIds.length > 0) {
-                const { data: vehicleRows, error: vehicleError } = await supabase
-                  .from('vehicles')
-                  .select('id, name, registration_plate')
-                  .eq('company_id', companyId)
-                  .in('id', vehicleIds);
-
-                if (vehicleError) {
-                  console.error('Error fetching vehicles for checklists:', { code: vehicleError?.code, message: vehicleError?.message });
-                } else {
-                  for (const v of vehicleRows || []) vehiclesById.set(v.id, v);
-                }
-              }
-            }
-          }
-
-          const formatted: ChecklistItem[] = (ciRows || []).map((item: any) => {
-            const booking = item.booking_id ? bookingsById.get(item.booking_id) : null;
-            const vehicle = booking?.vehicle_id ? vehiclesById.get(booking.vehicle_id) : null;
-            const normalizedStatus = item.status === 'pending' ? 'not_started' : item.status;
-            return {
-              id: item.id,
-              booking_id: item.booking_id as string,
-              name: item.checklist_type,
-              type: item.checklist_type,
-              template_name: item.template?.title ?? item.template?.name ?? undefined,
-              status: normalizedStatus,
-              booking_number: booking?.booking_number || 'N/A',
-              customer_name: booking?.customer_name || 'N/A',
-              vehicle_name: vehicle?.name || 'N/A',
-              vehicle_plate: vehicle?.registration_plate || 'N/A',
-              pickup_at: booking?.pickup_at || undefined,
-              return_at: booking?.return_at || undefined,
-              created_at: item.created_at,
-            };
-          });
-
-          // Sort by operational next-action date:
-          //   pickup / handover → pickup_at ASC
-          //   all others (return, cleaning, mechanical, guest_prereturn) → return_at ASC
-          // Fall back to the other date, then created_at when both are absent.
-          formatted.sort((a, b) => {
-            const pickA = isHandoverStage(a.type);
-            const pickB = isHandoverStage(b.type);
-            const dateA = pickA
-              ? (a.pickup_at ?? a.return_at ?? a.created_at)
-              : (a.return_at ?? a.pickup_at ?? a.created_at);
-            const dateB = pickB
-              ? (b.pickup_at ?? b.return_at ?? b.created_at)
-              : (b.return_at ?? b.pickup_at ?? b.created_at);
-            return dateA < dateB ? -1 : dateA > dateB ? 1 : 0;
-          });
-
-          if (!cancelled) setBookingChecklists(formatted);
-        }
-      } catch (e) {
-        console.error('Unexpected error fetching booking checklists:', e instanceof Error ? e.message : 'unknown error');
-        if (!cancelled) setBookingChecklists([]);
+      const bookingIds = [...new Set([...bookingOf.values()].filter((b): b is string => !!b))];
+      const bookings = new Map<string, { booking_number: string | null; customer_name: string | null; pickup_at: string | null; return_at: string | null; vehicle_id: string | null }>();
+      for (let i = 0; i < bookingIds.length; i += 200) {
+        const { data } = await supabase.from('bookings')
+          .select('id, booking_number, customer_name, pickup_at, return_at, vehicle_id')
+          .eq('company_id', companyId).in('id', bookingIds.slice(i, i + 200));
+        for (const b of data ?? []) bookings.set(b.id as string, b as never);
       }
 
-      // Open issues
-      try {
-        const { data: issueRows, error: issueError } = await supabase
-          .from('issue_flags')
-          .select('id, note, severity, status, created_at, checklist_instance_id')
-          .eq('company_id', companyId)
-          .eq('status', 'open')
-          .order('created_at', { ascending: false });
+      const checkRows: Check[] = ciRows.map((c) => {
+        const b = bookings.get(c.booking_id);
+        const tpl = Array.isArray(c.template) ? c.template[0] : c.template;
+        return {
+          id: c.id,
+          type: c.checklist_type,
+          template_name: tpl?.title ?? tpl?.name ?? null,
+          status: (c.status === 'pending' ? 'not_started' : c.status) as Check['status'],
+          vehicle_id: b?.vehicle_id ?? null,
+          booking_number: b?.booking_number ?? null,
+          customer_name: b?.customer_name ?? null,
+          // Handover is due at pickup; everything else (return, cleaning, …) at return.
+          due_at: isHandoverStage(c.checklist_type) ? (b?.pickup_at ?? b?.return_at ?? null) : (b?.return_at ?? b?.pickup_at ?? null),
+          created_at: c.created_at,
+        };
+      });
+      const issueRows: Issue[] = flags
+        .filter((f) => f.checklist_instance_id && bookingOf.has(f.checklist_instance_id))
+        .map((f) => {
+          const bid = bookingOf.get(f.checklist_instance_id!);
+          const b = bid ? bookings.get(bid) : undefined;
+          return { id: f.id, checklist_instance_id: f.checklist_instance_id!, note: f.note || t('condition.issue'), severity: f.severity,
+            created_at: f.created_at, vehicle_id: b?.vehicle_id ?? null, booking_number: b?.booking_number ?? null };
+        });
 
-        if (issueError) {
-          console.error('Error fetching open issues:', { code: issueError?.code, message: issueError?.message });
-          if (!cancelled) setOpenIssues([]);
-        } else {
-          const issueInstanceIds = Array.from(
-            new Set((issueRows || []).map((r: any) => r.checklist_instance_id).filter(Boolean))
-          );
-
-          const instancesById = new Map<string, any>();
-          const bookingsById = new Map<string, any>();
-          const vehiclesById = new Map<string, any>();
-
-          if (issueInstanceIds.length > 0) {
-            const { data: instanceRows, error: instanceError } = await supabase
-              .from('checklist_instances')
-              .select('id, company_id, booking_id')
-              .eq('company_id', companyId)
-              .in('id', issueInstanceIds);
-
-            if (instanceError) {
-              console.error('Error fetching checklist instances for issues:', { code: instanceError?.code, message: instanceError?.message });
-            } else {
-              for (const ci of instanceRows || []) instancesById.set(ci.id, ci);
-
-              const bookingIds = Array.from(
-                new Set((instanceRows || []).map((ci: any) => ci.booking_id).filter(Boolean))
-              );
-
-              if (bookingIds.length > 0) {
-                const { data: bookingRows, error: bookingError } = await supabase
-                  .from('bookings')
-                  .select('id, booking_number, vehicle_id')
-                  .eq('company_id', companyId)
-                  .in('id', bookingIds);
-
-                if (bookingError) {
-                  console.error('Error fetching bookings for issues:', { code: bookingError?.code, message: bookingError?.message });
-                } else {
-                  for (const b of bookingRows || []) bookingsById.set(b.id, b);
-
-                  const vehicleIds = Array.from(
-                    new Set((bookingRows || []).map((b: any) => b.vehicle_id).filter(Boolean))
-                  );
-
-                  if (vehicleIds.length > 0) {
-                    const { data: vehicleRows, error: vehicleError } = await supabase
-                      .from('vehicles')
-                      .select('id, name, registration_plate')
-                      .eq('company_id', companyId)
-                      .in('id', vehicleIds);
-
-                    if (vehicleError) {
-                      console.error('Error fetching vehicles for issues:', { code: vehicleError?.code, message: vehicleError?.message });
-                    } else {
-                      for (const v of vehicleRows || []) vehiclesById.set(v.id, v);
-                    }
-                  }
-                }
-              }
-            }
-          }
-
-          const scopedIssues = (issueRows || []).filter((it: any) =>
-            it.checklist_instance_id && instancesById.has(it.checklist_instance_id)
-          );
-
-          const formattedIssues: IssueItem[] = scopedIssues.map((item: any) => {
-            const instance = instancesById.get(item.checklist_instance_id);
-            const booking = instance?.booking_id ? bookingsById.get(instance.booking_id) : null;
-            const vehicle = booking?.vehicle_id ? vehiclesById.get(booking.vehicle_id) : null;
-            return {
-              id: item.id,
-              checklist_instance_id: item.checklist_instance_id,
-              name: item.note || 'Issue',
-              severity: item.severity,
-              status: item.status,
-              booking_number: booking?.booking_number || 'N/A',
-              vehicle_name: vehicle?.name || 'N/A',
-              vehicle_plate: vehicle?.registration_plate || 'N/A',
-              created_at: item.created_at,
-            };
-          });
-
-          if (!cancelled) setOpenIssues(formattedIssues);
-        }
-      } catch (e) {
-        console.error('Unexpected error fetching open issues:', e instanceof Error ? e.message : 'unknown error');
-        if (!cancelled) setOpenIssues([]);
-      }
-
-      if (!cancelled) setLoading(false);
+      if (cancelled) return;
+      setVehicles(((vRes.data ?? []) as { id: string; name: string | null; registration_plate: string | null }[])
+        .map((v) => ({ id: v.id, name: v.name ?? '—', plate: v.registration_plate })));
+      setChecks(checkRows);
+      setIssues(issueRows);
+      setNow(Date.now());
+      setLoading(false);
     }
-
-    loadData();
+    load();
     return () => { cancelled = true; };
-  }, [locale, router]);
+  }, [locale, router, t]);
 
-  // ─── Label helpers (i18n, built once per render) ────────────────────────────
+  const cards = useMemo(() => {
+    const ids = [...vehicles.map((v) => v.id)];
+    if (issues.some((i) => !i.vehicle_id) || checks.some((c) => !c.vehicle_id && c.status !== 'completed')) ids.push(NO_VEHICLE);
+    return ids.map((id) => {
+      const vid = id === NO_VEHICLE ? null : id;
+      const vIssues = issues.filter((i) => i.vehicle_id === vid)
+        .sort((a, b) => (SEV_RANK[b.severity ?? ''] ?? 0) - (SEV_RANK[a.severity ?? ''] ?? 0) || a.created_at.localeCompare(b.created_at));
+      const vChecks = checks.filter((c) => c.vehicle_id === vid);
+      const todo = vChecks.filter((c) => c.status !== 'completed').sort((a, b) => (a.due_at ?? a.created_at).localeCompare(b.due_at ?? b.created_at));
+      const done = vChecks.filter((c) => c.status === 'completed').sort((a, b) => (b.due_at ?? b.created_at).localeCompare(a.due_at ?? a.created_at)).slice(0, RECENT_DONE);
+      const worst = Math.max(0, ...vIssues.map((i) => SEV_RANK[i.severity ?? ''] ?? 0));
+      const v = vehicles.find((x) => x.id === id);
+      return { id, name: v?.name ?? t('condition.noVehicle'), plate: v?.plate ?? null, issues: vIssues, todo, done, worst };
+    }).sort((a, b) => b.worst - a.worst || b.issues.length - a.issues.length || b.todo.length - a.todo.length || a.name.localeCompare(b.name));
+  }, [vehicles, issues, checks, t]);
 
-  const labels: ChecklistLabels = {
-    typeLabel: (type: string) => {
-      const map: Record<string, string> = {
-        cleaning:          t('checklistTypes.cleaning'),
-        pickup:            t('checklistTypes.pickup'),
-        handover:          t('checklistTypes.handover'),
-        return:            t('checklistTypes.return'),
-        guest_prereturn:   t('checklistTypes.guest_prereturn'),
-        vehicle_readiness: t('checklistTypes.vehicle_readiness'),
-        maintenance:       t('checklistTypes.maintenance'),
-        mechanical:        t('checklistTypes.mechanical'),
-        pre_season:        t('checklistTypes.pre_season'),
-        post_season:       t('checklistTypes.post_season'),
-      };
-      return map[type] ?? type;
-    },
-    statusLabel: (s: string) => {
-      const map: Record<string, string> = {
-        not_started: t('status.not_started'),
-        pending:     t('status.not_started'),
-        in_progress: t('status.in_progress'),
-        completed:   t('status.completed'),
-      };
-      return map[s] ?? s;
-    },
-    severityLabel: (s: string) => {
-      const map: Record<string, string> = {
-        low:    t('severity.low'),
-        medium: t('severity.medium'),
-        high:   t('severity.high'),
-      };
-      return map[s] ?? s;
-    },
-    fmtDate: (iso: string) =>
-      new Date(iso).toLocaleDateString(params.locale as string, {
-        day: '2-digit', month: 'short', year: 'numeric',
-      }),
-    bookingRef: (num: string) => t('bookingRef', { number: num }),
+  const typeLabel = (c: Check) => {
+    const key = `checklistTypes.${c.type}`;
+    return t.has(key) ? t(key) : (c.template_name ?? c.type);
   };
+  const statusLabel = (s: Check['status']) => t(`status.${s}`);
+  const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString(locale, { day: '2-digit', month: 'short' }) : '—');
+  const daysOpen = (iso: string) => Math.max(0, Math.floor((now - Date.parse(iso)) / 86_400_000));
+  const checkHref = (id: string) => `/${locale}/staff/checklists/${id}?listScope=all&listStatus=all`;
+  const issueHref = (id: string) => `/${locale}/staff/checklists/${id}?from=list&listScope=all&listStatus=all`;
 
-  const checklistHeaders = {
-    type:     t('table.type'),
-    name:     t('table.name'),
-    booking:  t('table.booking'),
-    customer: t('table.customer'),
-    vehicle:  t('table.vehicle'),
-    dates:    t('table.dates'),
-    status:   t('table.status'),
-  };
+  const totalIssues = issues.length;
+  const vehiclesWithIssues = cards.filter((c) => c.issues.length > 0).length;
 
-  const issueHeaders = {
-    issue:    t('table.issue'),
-    booking:  t('table.booking'),
-    vehicle:  t('table.vehicle'),
-    severity: t('table.severity'),
-  };
-
-  // ─── Derived display values ─────────────────────────────────────────────────
-
-  const displayBookingChecklists =
-    scopeFilter === 'vehicle' ? [] : bookingChecklists;
-  const displayOpenIssues = openIssues;
-
-  const handleScopeChange  = (v: ChecklistScope)  => { setScopeFilter(v);  router.push(`/${locale}/staff/checklists?scope=${v}&status=${statusFilter}`); };
-  const handleStatusChange = (v: ChecklistStatus) => { setStatusFilter(v); router.push(`/${locale}/staff/checklists?scope=${scopeFilter}&status=${v}`); };
-
-  // Builds detail URL, forwarding current filter state for back-navigation.
-  const detailHref      = (id: string) => `/${locale}/staff/checklists/${id}?listScope=${scopeFilter}&listStatus=${statusFilter}`;
-  const issueDetailHref = (id: string) => `/${locale}/staff/checklists/${id}?from=list&listScope=${scopeFilter}&listStatus=${statusFilter}`;
-
-  const showBooking = scopeFilter === 'all' || scopeFilter === 'booking';
-  const showVehicle = scopeFilter === 'all' || scopeFilter === 'vehicle';
-  const showIssues  = scopeFilter === 'all' && displayOpenIssues.length > 0;
-
-  // ─── Loading state ──────────────────────────────────────────────────────────
+  const card: React.CSSProperties = { border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' };
+  const small: React.CSSProperties = { fontSize: '13px', color: 'rgb(var(--muted))' };
+  const rowLink: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)', alignItems: 'baseline', flexWrap: 'wrap', padding: 'var(--space-2) 0', borderTop: '1px solid rgb(var(--border))', textDecoration: 'none', color: 'rgb(var(--text))', fontSize: '14px' };
 
   if (loading) {
     return (
       <PageContainer maxWidth="1400px">
         <div className="surface page-surface">
-          <div style={{ textAlign: 'center', padding: 'var(--space-8)', color: 'rgb(var(--muted))' }}>
-            {t('loading')}
-          </div>
+          <div style={{ textAlign: 'center', padding: 'var(--space-8)', color: 'rgb(var(--muted))' }}>{t('loading')}</div>
         </div>
       </PageContainer>
     );
   }
 
-  // ─── Render ─────────────────────────────────────────────────────────────────
-
   return (
     <PageContainer maxWidth="1400px">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-        <div>
-          <BackLink href={`/${locale}/staff`}>{t('backToDashboard')}</BackLink>
-        </div>
-      <div className="surface page-surface">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-
-          {/* ── Page header ── */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
-            <div>
-              <h1 style={{ fontSize: '28px', fontWeight: 600, color: 'rgb(var(--text))', margin: 0 }}>
-                {t('title')}
-              </h1>
-              <p style={{ margin: 'var(--space-2) 0 0 0', color: 'rgb(var(--muted))', fontSize: '14px' }}>
-                {t('subtitle')}
-              </p>
-            </div>
-
-            {canManage && (
-              <Link href={`/${locale}/staff/checklists/templates`} className="btn btn-primary">
-                {t('manageTemplates')}
-              </Link>
-            )}
-          </div>
-
-          {/* ── Filters ── */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-4)', paddingBottom: 'var(--space-4)', borderBottom: '1px solid rgb(var(--border))' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-              <label htmlFor="scope-filter" style={{ fontSize: '14px', color: 'rgb(var(--muted))', whiteSpace: 'nowrap' }}>
-                {t('filters.scope')}
-              </label>
-              <select
-                id="scope-filter"
-                className="input"
-                style={{ minHeight: '36px', padding: 'var(--space-2) var(--space-3)', width: 'auto' }}
-                value={scopeFilter}
-                onChange={(e) => handleScopeChange(e.target.value as ChecklistScope)}
-              >
-                <option value="all">{t('scope.all')}</option>
-                <option value="booking">{t('scope.booking')}</option>
-                <option value="vehicle">{t('scope.vehicle')}</option>
-              </select>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
-              <label htmlFor="status-filter" style={{ fontSize: '14px', color: 'rgb(var(--muted))', whiteSpace: 'nowrap' }}>
-                {t('filters.status')}
-              </label>
-              <select
-                id="status-filter"
-                className="input"
-                style={{ minHeight: '36px', padding: 'var(--space-2) var(--space-3)', width: 'auto' }}
-                value={statusFilter}
-                onChange={(e) => handleStatusChange(e.target.value as ChecklistStatus)}
-              >
-                <option value="all">{t('status.all')}</option>
-                <option value="not_started">{t('status.not_started')}</option>
-                <option value="in_progress">{t('status.in_progress')}</option>
-                <option value="completed">{t('status.completed')}</option>
-              </select>
-            </div>
-          </div>
-
-          {/* ── Booking checklist sections ── */}
-          {showBooking && (
-            displayBookingChecklists.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: 'var(--space-8)', color: 'rgb(var(--muted))', fontSize: '14px' }}>
-                {t('empty.bookingChecklists')}
-              </div>
-            ) : (
-              <BookingGroupSection
-                items={displayBookingChecklists}
-                statusFilter={statusFilter}
-                isMobile={isMobile}
-                headers={checklistHeaders}
-                labels={labels}
-                locale={locale}
-                getHref={detailHref}
-                emptyText={t('empty.bookingChecklists')}
-              />
-            )
-          )}
-
-          {/* ── Vehicle checklists placeholder ── */}
-          {showVehicle && (
-            <div>
-              <h2 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text))', margin: '0 0 var(--space-3) 0' }}>
-                {t('sections.vehicleChecklists')}
-              </h2>
-              <div style={{ padding: 'var(--space-4)', background: 'rgb(var(--background) / 0.5)', border: '1px solid rgb(var(--border))', borderLeft: '3px solid rgb(var(--brand))', borderRadius: 'var(--radius)' }}>
-                <p style={{ margin: 0, color: 'rgb(var(--muted))', fontSize: '14px' }}>
-                  {t('empty.vehicleChecklists')}
+        <div><BackLink href={`/${locale}/staff`}>{t('backToDashboard')}</BackLink></div>
+        <div className="surface page-surface">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
+              <div>
+                <h1 style={{ fontSize: '28px', fontWeight: 600, color: 'rgb(var(--text))', margin: 0 }}>{t('condition.title')}</h1>
+                <p data-testid="condition-summary" data-issues={totalIssues}
+                  style={{ margin: 'var(--space-2) 0 0', fontSize: '14px', color: totalIssues ? 'rgb(var(--error))' : 'rgb(var(--success))' }}>
+                  {totalIssues ? t('condition.summary', { issues: totalIssues, vehicles: vehiclesWithIssues }) : t('condition.allGood')}
                 </p>
               </div>
+              {canManage && (
+                <Link href={`/${locale}/staff/checklists/templates`} className="btn btn-secondary" data-testid="condition-templates">
+                  {t('condition.templates')}
+                </Link>
+              )}
             </div>
-          )}
 
-          {/* ── Open issues ── */}
-          {showIssues && (
-            <OpenIssuesSection
-              title={t('sections.openIssues', { count: displayOpenIssues.length })}
-              issues={displayOpenIssues}
-              isMobile={isMobile}
-              headers={issueHeaders}
-              labels={labels}
-              getHref={issueDetailHref}
-            />
-          )}
+            {cards.length === 0 ? (
+              <p style={{ ...small, textAlign: 'center', padding: 'var(--space-8)' }}>{t('condition.noVehicles')}</p>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 'var(--space-4)', alignItems: 'start' }}>
+                {cards.map((c) => (
+                  <section key={c.id} data-testid={`condition-vehicle-${c.id}`} data-issues={c.issues.length} data-todo={c.todo.length}
+                    style={{ ...card, borderColor: c.worst === 3 ? 'rgb(var(--error) / 0.5)' : 'rgb(var(--border))' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)', alignItems: 'baseline' }}>
+                      <div>
+                        {c.id === NO_VEHICLE ? <strong>{c.name}</strong> : (
+                          <Link href={`/${locale}/staff/vehicles/${c.id}`} style={{ fontWeight: 600, color: 'rgb(var(--text))', textDecoration: 'none' }}>{c.name}</Link>
+                        )}
+                        {c.plate && <span style={{ ...small, marginLeft: 6 }}>{c.plate}</span>}
+                      </div>
+                      <span style={{ fontSize: '12px', fontWeight: 600, whiteSpace: 'nowrap', color: c.issues.length ? 'rgb(var(--error))' : 'rgb(var(--success))' }}>
+                        {c.issues.length ? t('condition.problems', { n: c.issues.length }) : t('condition.ok')}
+                      </span>
+                    </div>
 
+                    {c.issues.length > 0 && (
+                      <div data-testid="condition-issues">
+                        {c.issues.map((i) => (
+                          <Link key={i.id} href={issueHref(i.checklist_instance_id)} style={rowLink} data-testid={`condition-issue-${i.id}`}>
+                            <span style={{ display: 'flex', gap: 6, alignItems: 'baseline', minWidth: 0 }}>
+                              {i.severity && (
+                                <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: `rgb(${SEV_COLOR[i.severity]})` }}>{t(`severity.${i.severity}`)}</span>
+                              )}
+                              <span style={{ overflowWrap: 'anywhere' }}>{i.note}</span>
+                            </span>
+                            <span style={small}>
+                              {t('condition.openDays', { n: daysOpen(i.created_at) })}{i.booking_number ? ` · ${i.booking_number}` : ''}
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+
+                    {c.todo.length > 0 && (
+                      <div data-testid="condition-todo">
+                        <div style={{ ...small, fontWeight: 600, marginBottom: 2 }}>{t('condition.toDo')}</div>
+                        {c.todo.map((k) => (
+                          <Link key={k.id} href={checkHref(k.id)} style={rowLink} data-testid={`condition-check-${k.id}`}>
+                            <span>{typeLabel(k)}{k.booking_number ? <span style={small}> · {k.booking_number}</span> : null}</span>
+                            <span style={small}>{fmt(k.due_at)} · {statusLabel(k.status)}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+
+                    {c.done.length > 0 && (
+                      <details>
+                        <summary style={{ ...small, cursor: 'pointer' }}>{t('condition.recentDone', { n: c.done.length })}</summary>
+                        {c.done.map((k) => (
+                          <Link key={k.id} href={checkHref(k.id)} style={rowLink}>
+                            <span>{typeLabel(k)}{k.booking_number ? <span style={small}> · {k.booking_number}</span> : null}</span>
+                            <span style={small}>{fmt(k.due_at)}</span>
+                          </Link>
+                        ))}
+                      </details>
+                    )}
+
+                    {c.issues.length === 0 && c.todo.length === 0 && c.done.length === 0 && (
+                      <p style={{ ...small, margin: 0 }}>{t('condition.nothingYet')}</p>
+                    )}
+                  </section>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-      </div>
       </div>
     </PageContainer>
   );

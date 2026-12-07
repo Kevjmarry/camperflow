@@ -550,7 +550,7 @@
       "operations": "Prevádzka",
       "bookings": "Rezervácie",
       "vehicles": "Vozidlá",
-      "checklists": "Kontrolné zoznamy",
+      "checklists": "Stav",
       "guestContent": "Obsah pre hostí",
       "team": "Tím personálu",
       "customers": "Zákazníci",
@@ -725,7 +725,9 @@
         "attentionIssue": "Problém vyžadujúci pozornosť",
         "expiredPrefix": "Vypršané:",
         "expiringPrefix": "Čoskoro vyprší:",
-        "checklistFlag": "Príznak checklistu"
+        "checklistFlag": "Príznak checklistu",
+        "expiredCount": "{n, plural, one {# neplatný doklad} few {# neplatné doklady} other {# neplatných dokladov}}",
+        "expiringCount": "{n, plural, one {# doklad čoskoro vyprší} few {# doklady čoskoro vypršia} other {# dokladov čoskoro vyprší}}"
       },
       "reminders": {
         "title": "Pripomienky",
@@ -859,7 +861,7 @@
       "loading": "Načítavanie…",
       "backToDashboard": "Späť na nástennú tabuľu",
       "title": "Kontrolné zoznamy",
-      "subtitle": "Spravujte kontrolné zoznamy prevzatia, vrátenia a čistenia",
+      "subtitle": "Spravujte kontrolné zoznamy odovzdania, vrátenia a čistenia",
       "manageTemplates": "Spravovať predvolené kontrolné zoznamy",
       "filters": {
         "scope": "Rozsah:",
@@ -878,7 +880,7 @@
       },
       "checklistTypes": {
         "cleaning": "Čistenie",
-        "pickup": "Prevzatie",
+        "pickup": "Odovzdanie",
         "return": "Vrátenie",
         "handover": "Odovzdanie",
         "guest_prereturn": "Predbežné vrátenie hosťom",
@@ -933,6 +935,21 @@
         "today": "Dnes",
         "tomorrow": "Zajtra",
         "days": "{count} dní"
+      },
+      "condition": {
+        "title": "Stav vozidiel",
+        "summary": "{issues, plural, one {# otvorený problém} few {# otvorené problémy} other {# otvorených problémov}} na {vehicles, plural, one {# vozidle} other {# vozidlách}}",
+        "allGood": "Žiadne otvorené problémy — všetky vozidlá sú v poriadku.",
+        "templates": "Šablóny kontrolných zoznamov",
+        "noVehicles": "Zatiaľ žiadne vozidlá.",
+        "noVehicle": "Bez vozidla",
+        "problems": "{n, plural, one {# problém} few {# problémy} other {# problémov}}",
+        "ok": "OK",
+        "openDays": "{n, plural, =0 {otvorené dnes} one {otvorené # deň} few {otvorené # dni} other {otvorené # dní}}",
+        "toDo": "Kontroly na vykonanie",
+        "recentDone": "Posledné dokončené kontroly ({n})",
+        "nothingYet": "Zatiaľ žiadne kontroly.",
+        "issue": "Problém"
       }
     },
     "bookings": {
@@ -1207,7 +1224,7 @@
         "return": "Kontrolný zoznam vrátenia",
         "cleaning": "Kontrolný zoznam upratovania",
         "mechanical": "Technický kontrolný zoznam",
-        "pickup": "Kontrolný zoznam prevzatia"
+        "pickup": "Kontrolný zoznam odovzdania"
       }
     },
     "action": {
@@ -1233,7 +1250,7 @@
       "cancelFailed": "Zrušenie rezervácie zlyhalo",
       "deleteFailed": "Vymazanie rezervácie zlyhalo",
       "deletePermissionDenied": "Prístup zamietnutý: Nemáte oprávnenie na vymazanie tejto rezervácie",
-      "pickupChecklistRequired": "Kontrolný zoznam prevzatia musí byť dokončený pred označením rezervácie ako prenajatej.",
+      "pickupChecklistRequired": "Kontrolný zoznam odovzdania musí byť dokončený pred označením rezervácie ako prenajatej.",
       "returnChecklistRequired": "Kontrolný zoznam vrátenia musí byť dokončený pred označením rezervácie ako dokončenej.",
       "customerLoadFailed": "Načítanie záznamu zákazníka zlyhalo",
       "reminderMarkFailed": "Označenie pripomienky zlyhalo",
@@ -1252,7 +1269,7 @@
       "cancelBooking": "Zrušiť túto rezerváciu? Stav sa nastaví na zrušená.",
       "deleteBooking": "Naozaj chcete vymazať túto rezerváciu? Túto akciu nie je možné vrátiť späť."
     },
-    "pickupChecklistReopenHint": "Kontrolný zoznam prevzatia bol predtým dokončený. Môžete ho upraviť a znovu dokončiť.",
+    "pickupChecklistReopenHint": "Kontrolný zoznam odovzdania bol predtým dokončený. Môžete ho upraviť a znovu dokončiť.",
     "revert": {
       "button": "Vrátiť odovzdanie",
       "modalTitle": "Vrátiť odovzdanie",
@@ -2084,7 +2101,7 @@
     "pageSubtitle": "Definujte novú šablónu kontrolného zoznamu pre rezervácie alebo údržbu vozidiel.",
     "sectionTitle": "Detaily šablóny",
     "fieldName": "Názov",
-    "fieldNamePlaceholder": "napr. Štandardný kontrolný zoznam prevzatia",
+    "fieldNamePlaceholder": "napr. Štandardný kontrolný zoznam odovzdania",
     "fieldAppliesTo": "Vzťahuje sa na",
     "scopeBookingLabel": "Rezervácia — sleduje úlohy pre konkrétny prenájom",
     "scopeVehicleLabel": "Vozidlo — sleduje úlohy pre konkrétny van",
@@ -2097,7 +2114,7 @@
     "errorCreateFailed": "Vytvorenie šablóny zlyhalo."
   },
   "checklistTypeLabels": {
-    "pickup": "Prevzatie",
+    "pickup": "Odovzdanie",
     "return": "Vrátenie",
     "handover": "Odovzdanie",
     "cleaning": "Čistenie",
@@ -2183,7 +2200,7 @@
     "lifecycleStages": {
       "bookingCreated": "Rezervácia vytvorená",
       "confirmed": "Potvrdená",
-      "pickup": "Prevzatie",
+      "pickup": "Odovzdanie",
       "return": "Vrátenie",
       "cleaning": "Čistenie",
       "ready": "Pripravená"
@@ -2319,7 +2336,7 @@
     "sectionProgress": "{completed}/{total} dokončených",
     "typeUnknown": "Kontrolný zoznam",
     "type_handover": "Kontrolný zoznam odovzdania",
-    "type_pickup": "Kontrolný zoznam prevzatia",
+    "type_pickup": "Kontrolný zoznam odovzdania",
     "type_return": "Kontrolný zoznam vrátenia",
     "type_cleaning": "Kontrolný zoznam upratovania",
     "type_mechanical": "Technický kontrolný zoznam",
@@ -2401,7 +2418,7 @@
     "historyFlagged": "Označené",
     "historySnapshotStatus": "Predchádzajúci stav",
     "historySnapshotCompletedAt": "Predtým dokončené o",
-    "pickupModeIntro": "Toto prevzatie prebieha v troch fázach: najprv prehliadka vozidla s hosťom, potom evidenčný audit a nakoniec kancelárske papierovanie.",
+    "pickupModeIntro": "Toto odovzdanie prebieha v troch fázach: najprv prehliadka vozidla s hosťom, potom evidenčný audit a nakoniec kancelárske papierovanie.",
     "handoverModeIntro": "Toto odovzdanie prebieha v troch fázach: najprv prehliadka vozidla s hosťom, potom evidenčný audit a nakoniec kancelárske papierovanie.",
     "phase1Label": "Prehliadka vozidla",
     "phase1Desc": "Prejdite s hosťom vozidlo spoločne — ovládanie, funkcie, núdzová sada a všetko, čo potrebuje vedieť. Tu nie sú žiadne položky na zaškrtnutie; toto je váš sprevádzaný, bezpapierový prehľad.",

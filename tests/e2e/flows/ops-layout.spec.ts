@@ -35,3 +35,32 @@ test('the getting-started card hides finished steps until asked', async ({ page 
   await card.getByTestId('setup-show-done').click();
   await expect(done.first()).toBeVisible();
 });
+
+test('attention needed: one row per vehicle, nothing empty, counted documents, nothing spills out', async ({ page }) => {
+  const box = page.locator('#ops-section-attention');
+  test.skip(!(await box.count()), 'the demo company has nothing that needs attention');
+  const rows = box.locator('.ops-attention-row');
+  const n = await rows.count();
+  expect(n).toBeGreaterThan(0);
+  const vehicles: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const row = rows.nth(i);
+    expect(Number(await row.getAttribute('data-chips')), 'no empty rows').toBeGreaterThan(0);
+    const v = await row.getAttribute('data-vehicle');
+    if (v) vehicles.push(v);
+  }
+  expect(new Set(vehicles).size, 'each vehicle once').toBe(vehicles.length);
+
+  // The tags stay inside the box.
+  const overflow = await box.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+
+  // A row with expired documents shows one counted tag; the full list unfolds on tap.
+  const grouped = box.locator('details.ops-attention-details').first();
+  if (await grouped.count()) {
+    await expect(grouped.locator('summary')).toContainText(/document/);
+    await expect(grouped.getByTestId('ops-attention-all')).toBeHidden();
+    await grouped.locator('summary .ops-attention-caret').click();
+    await expect(grouped.getByTestId('ops-attention-all')).toBeVisible();
+  }
+});

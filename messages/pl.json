@@ -550,7 +550,7 @@
       "operations": "Operacje",
       "bookings": "Rezerwacje",
       "vehicles": "Pojazdy",
-      "checklists": "Listy kontrolne",
+      "checklists": "Stan",
       "guestContent": "Treści dla gości",
       "team": "Zespół",
       "customers": "Klienci",
@@ -725,7 +725,9 @@
         "attentionIssue": "Problem wymagający uwagi",
         "expiredPrefix": "Wygasłe",
         "expiringPrefix": "Wygasa wkrótce:",
-        "checklistFlag": "Flaga listy kontrolnej"
+        "checklistFlag": "Flaga listy kontrolnej",
+        "expiredCount": "{n, plural, one {# nieważny dokument} few {# nieważne dokumenty} many {# nieważnych dokumentów} other {# nieważnych dokumentów}}",
+        "expiringCount": "{n, plural, one {# dokument wkrótce wygasa} few {# dokumenty wkrótce wygasają} many {# dokumentów wkrótce wygasa} other {# dokumentów wkrótce wygasa}}"
       },
       "reminders": {
         "title": "Przypomnienia",
@@ -859,7 +861,7 @@
       "loading": "Ładowanie…",
       "backToDashboard": "Powrót do panelu",
       "title": "Listy kontrolne",
-      "subtitle": "Zarządzaj listami kontrolnymi odbioru, zwrotu i sprzątania",
+      "subtitle": "Zarządzaj listami kontrolnymi przekazania, zwrotu i sprzątania",
       "manageTemplates": "Zarządzaj domyślnymi listami kontrolnymi",
       "filters": {
         "scope": "Zakres:",
@@ -878,7 +880,7 @@
       },
       "checklistTypes": {
         "cleaning": "Sprzątanie",
-        "pickup": "Odbiór",
+        "pickup": "Przekazanie",
         "return": "Zwrot",
         "handover": "Przekazanie",
         "guest_prereturn": "Wstępne sprawdzenie przed zwrotem",
@@ -933,6 +935,21 @@
         "today": "Dzisiaj",
         "tomorrow": "Jutro",
         "days": "{count} dni"
+      },
+      "condition": {
+        "title": "Stan pojazdów",
+        "summary": "{issues, plural, one {# otwarty problem} few {# otwarte problemy} other {# otwartych problemów}} w {vehicles, plural, one {# pojeździe} other {# pojazdach}}",
+        "allGood": "Brak otwartych problemów — wszystkie pojazdy są sprawne.",
+        "templates": "Szablony list kontrolnych",
+        "noVehicles": "Brak pojazdów.",
+        "noVehicle": "Bez pojazdu",
+        "problems": "{n, plural, one {# problem} few {# problemy} other {# problemów}}",
+        "ok": "OK",
+        "openDays": "{n, plural, =0 {zgłoszone dziś} one {otwarte # dzień} other {otwarte # dni}}",
+        "toDo": "Listy do wykonania",
+        "recentDone": "Ostatnio ukończone listy ({n})",
+        "nothingYet": "Brak list kontrolnych.",
+        "issue": "Problem"
       }
     },
     "bookings": {
@@ -1207,7 +1224,7 @@
         "return": "Lista kontrolna zwrotu",
         "cleaning": "Lista kontrolna sprzątania",
         "mechanical": "Lista kontrolna mechaniczna",
-        "pickup": "Lista kontrolna przygotowania odbioru"
+        "pickup": "Lista kontrolna przekazania"
       }
     },
     "action": {
@@ -1233,7 +1250,7 @@
       "cancelFailed": "Nie udało się anulować rezerwacji",
       "deleteFailed": "Nie udało się usunąć rezerwacji",
       "deletePermissionDenied": "Odmowa dostępu: brak uprawnień do usunięcia tej rezerwacji",
-      "pickupChecklistRequired": "Lista kontrolna odbioru musi zostać ukończona przed oznaczeniem rezerwacji jako W wynajmie.",
+      "pickupChecklistRequired": "Lista kontrolna przekazania musi zostać ukończona przed oznaczeniem rezerwacji jako W wynajmie.",
       "returnChecklistRequired": "Lista kontrolna zwrotu musi zostać ukończona przed oznaczeniem rezerwacji jako Zakończona.",
       "customerLoadFailed": "Nie udało się wczytać danych klienta",
       "reminderMarkFailed": "Nie udało się oznaczyć przypomnienia",
@@ -1252,7 +1269,7 @@
       "cancelBooking": "Anulować tę rezerwację? Status zostanie zmieniony na Anulowana.",
       "deleteBooking": "Czy na pewno chcesz usunąć tę rezerwację? Tej operacji nie można cofnąć."
     },
-    "pickupChecklistReopenHint": "Lista kontrolna odbioru została poprzednio ukończona. Możesz ją edytować i ponownie ukończyć.",
+    "pickupChecklistReopenHint": "Lista kontrolna przekazania została poprzednio ukończona. Możesz ją edytować i ponownie ukończyć.",
     "revert": {
       "button": "Cofnij przekazanie",
       "modalTitle": "Cofnij przekazanie",
@@ -2084,7 +2101,7 @@
     "pageSubtitle": "Zdefiniuj nowy szablon listy kontrolnej dla rezerwacji lub serwisu pojazdu.",
     "sectionTitle": "Szczegóły szablonu",
     "fieldName": "Nazwa",
-    "fieldNamePlaceholder": "np. Standardowa lista odbioru",
+    "fieldNamePlaceholder": "np. Standardowa lista przekazania",
     "fieldAppliesTo": "Dotyczy",
     "scopeBookingLabel": "Rezerwacja — śledzi zadania dla konkretnego wynajmu",
     "scopeVehicleLabel": "Pojazd — śledzi zadania dla konkretnego kampera",
@@ -2097,7 +2114,7 @@
     "errorCreateFailed": "Nie udało się utworzyć szablonu."
   },
   "checklistTypeLabels": {
-    "pickup": "Odbiór",
+    "pickup": "Przekazanie",
     "return": "Zwrot",
     "handover": "Przekazanie",
     "cleaning": "Sprzątanie",
@@ -2183,7 +2200,7 @@
     "lifecycleStages": {
       "bookingCreated": "Rezerwacja utworzona",
       "confirmed": "Potwierdzona",
-      "pickup": "Odbiór",
+      "pickup": "Przekazanie",
       "return": "Zwrot",
       "cleaning": "Sprzątanie",
       "ready": "Gotowy"
@@ -2319,7 +2336,7 @@
     "sectionProgress": "{completed}/{total} zakończone",
     "typeUnknown": "Lista kontrolna",
     "type_handover": "Lista kontrolna przekazania",
-    "type_pickup": "Lista kontrolna odbioru",
+    "type_pickup": "Lista kontrolna przekazania",
     "type_return": "Lista kontrolna zwrotu",
     "type_cleaning": "Lista kontrolna sprzątania",
     "type_mechanical": "Lista kontrolna mechaniczna",
@@ -2401,7 +2418,7 @@
     "historyFlagged": "Oznaczone",
     "historySnapshotStatus": "Poprzedni status",
     "historySnapshotCompletedAt": "Poprzednio zakończona dnia",
-    "pickupModeIntro": "Ten odbiór przebiega w trzech fazach: najpierw oprowadzenie gościa po pojeździe, następnie audyt dokumentacyjny, a na końcu formalności biurowe.",
+    "pickupModeIntro": "To przekazanie przebiega w trzech fazach: najpierw oprowadzenie gościa po pojeździe, następnie audyt dokumentacyjny, a na końcu formalności biurowe.",
     "handoverModeIntro": "To przekazanie przebiega w trzech fazach: najpierw oprowadzenie gościa po pojeździe, następnie audyt dokumentacyjny, a na końcu formalności biurowe.",
     "phase1Label": "Oprowadzenie",
     "phase1Desc": "Oprowadź gościa po pojeździe — sterowanie, wyposażenie, zestaw awaryjny i wszystko, co powinien wiedzieć. Nie ma tu pozycji do zaznaczenia; to Twoje prowadzone, wolne od formalności oprowadzenie.",
