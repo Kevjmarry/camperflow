@@ -1275,7 +1275,14 @@
       "shareTitle": "Dostęp do rezerwacji gościa",
       "printHint": "Eksportuje 400×400 px — idealne dla etykiet 50×50 mm"
     },
-    "idPhotosDeleted": "Zdjęcia dokumentów zostały automatycznie usunięte {date} (ustawienie prywatności na stronie Firma)."
+    "idPhotosDeleted": "Zdjęcia dokumentów zostały automatycznie usunięte {date} (ustawienie prywatności na stronie Firma).",
+    "layout": {
+      "checklists": "Checklisty",
+      "share": "Udostępnij gościowi",
+      "contract": "Umowa",
+      "edit": "Edytuj rezerwację",
+      "more": "Przypomnienia, płatność i notatki wewnętrzne"
+    }
   },
   "staffTeamMember": {
     "backToTeam": "Powrót do zespołu",
@@ -3499,7 +3506,8 @@
       "save": "Zapis nie powiódł się. Spróbuj ponownie.",
       "send": "Nie udało się wysłać e-maila.",
       "noEmail": "Ta rezerwacja nie ma adresu e-mail gościa."
-    }
+    },
+    "fillIn": "Wypełnij"
   },
   "checkinEmail": {
     "subject": "Twoja odprawa online – {company}",

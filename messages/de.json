@@ -1275,7 +1275,14 @@
       "shareTitle": "Gast-Buchungszugang",
       "printHint": "Export 400×400 px – ideal für 50×50-mm-Etiketten"
     },
-    "idPhotosDeleted": "Ausweisfotos wurden am {date} automatisch gelöscht (Datenschutz-Einstellung auf der Firmenseite)."
+    "idPhotosDeleted": "Ausweisfotos wurden am {date} automatisch gelöscht (Datenschutz-Einstellung auf der Firmenseite).",
+    "layout": {
+      "checklists": "Checklisten",
+      "share": "Mit Gast teilen",
+      "contract": "Vertrag",
+      "edit": "Buchung bearbeiten",
+      "more": "Erinnerungen, Zahlung & interne Notizen"
+    }
   },
   "staffTeamMember": {
     "backToTeam": "Zurück zum Team",
@@ -3499,7 +3506,8 @@
       "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "send": "Die E-Mail konnte nicht gesendet werden.",
       "noEmail": "Diese Buchung hat keine E-Mail-Adresse des Gastes."
-    }
+    },
+    "fillIn": "Ausfüllen"
   },
   "checkinEmail": {
     "subject": "Ihr Online-Check-in – {company}",

@@ -1275,7 +1275,14 @@
       "shareTitle": "Prístup hosťa k rezervácii",
       "printHint": "Exportuje 400×400 px — ideálne pre štítky 50×50 mm"
     },
-    "idPhotosDeleted": "Fotky dokladov boli automaticky vymazané {date} (nastavenie ochrany údajov na stránke Firma)."
+    "idPhotosDeleted": "Fotky dokladov boli automaticky vymazané {date} (nastavenie ochrany údajov na stránke Firma).",
+    "layout": {
+      "checklists": "Checklisty",
+      "share": "Zdieľať s hosťom",
+      "contract": "Zmluva",
+      "edit": "Upraviť rezerváciu",
+      "more": "Pripomienky, platba a interné poznámky"
+    }
   },
   "staffTeamMember": {
     "backToTeam": "Späť na tím",
@@ -3499,7 +3506,8 @@
       "save": "Uloženie zlyhalo. Skúste to znova.",
       "send": "E-mail sa nepodarilo odoslať.",
       "noEmail": "Táto rezervácia nemá e-mail hosťa."
-    }
+    },
+    "fillIn": "Vyplniť"
   },
   "checkinEmail": {
     "subject": "Váš online check-in – {company}",

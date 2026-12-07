@@ -1275,7 +1275,14 @@
       "shareTitle": "Guest booking access",
       "printHint": "Exports 400×400 px — ideal for 50×50 mm labels"
     },
-    "idPhotosDeleted": "ID photos were deleted automatically on {date} (privacy setting on the Company page)."
+    "idPhotosDeleted": "ID photos were deleted automatically on {date} (privacy setting on the Company page).",
+    "layout": {
+      "checklists": "Checklists",
+      "share": "Share with guest",
+      "contract": "Contract",
+      "edit": "Edit booking",
+      "more": "Reminders, payment & internal notes"
+    }
   },
   "staffTeamMember": {
     "backToTeam": "Back to team",
@@ -3499,7 +3506,8 @@
       "save": "Saving failed. Please try again.",
       "send": "The email could not be sent.",
       "noEmail": "This booking has no guest email address."
-    }
+    },
+    "fillIn": "Fill in"
   },
   "checkinEmail": {
     "subject": "Your online check-in – {company}",
