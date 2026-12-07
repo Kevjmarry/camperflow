@@ -77,6 +77,8 @@ export default function CustomersPage() {
   const [bookings, setBookings] = useState<BookingRow[]>([]);
   const [vehicles, setVehicles] = useState<Record<string, string>>({});
   const [now, setNow] = useState(0);
+  // Returning-guest discount % (migration 125) when the company has it switched on; null when off.
+  const [returningPercent, setReturningPercent] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
 
@@ -105,14 +107,17 @@ export default function CustomersPage() {
           }
           return out;
         };
-        const [cs, bs, vs] = await Promise.all([
+        const [cs, bs, vs, st] = await Promise.all([
           all<Customer>((from) => supabase.from("customers").select("id, full_name, email, phone, created_at")
             .eq("company_id", companyId).order("id").range(from, from + 999)),
           all<BookingRow>((from) => supabase.from("bookings").select("customer_id, status, pickup_at, return_at, vehicle_id")
             .eq("company_id", companyId).not("customer_id", "is", null).not("status", "in", "(cancelled,blocked,draft)")
             .order("id").range(from, from + 999)),
           supabase.from("vehicles").select("id, name").eq("company_id", companyId),
+          supabase.from("company_settings").select("rebook_discount_enabled, rebook_discount_percent").eq("id", companyId).maybeSingle(),
         ]);
+        const s = st.data as { rebook_discount_enabled: boolean | null; rebook_discount_percent: number | null } | null;
+        setReturningPercent(s?.rebook_discount_enabled && s.rebook_discount_percent != null ? Number(s.rebook_discount_percent) : null);
         setCustomers(cs);
         setBookings(bs);
         setVehicles(Object.fromEntries(((vs.data ?? []) as { id: string; name: string | null }[]).map((v) => [v.id, v.name ?? ""])));
@@ -124,6 +129,13 @@ export default function CustomersPage() {
   }, [supabase, router, locale]);
 
   const rows = useMemo(() => buildRows(customers, bookings, now), [customers, bookings, now]);
+  // Clients with a finished trip get the returning-guest offer (exact state is on their profile).
+  const returning = useMemo(() => new Set(bookings.filter((b) => b.status === "completed").map((b) => b.customer_id)), [bookings]);
+  const badge = (id: string) => returningPercent != null && returning.has(id) && (
+    <span data-testid={`customer-returning-${id}`} style={{ fontSize: "11px", fontWeight: 600, padding: "1px 6px", borderRadius: 999, background: "rgb(var(--success) / 0.12)", color: "rgb(var(--success))", whiteSpace: "nowrap" }}>
+      {t("list.returning", { percent: returningPercent })}
+    </span>
+  );
 
   const q = search.trim().toLowerCase();
   const filtered = useMemo(() => q
@@ -171,7 +183,10 @@ export default function CustomersPage() {
               <Link href={`/${locale}/staff/customers/${r.customer.id}`} style={{ fontWeight: 600, color: "rgb(var(--accent))", textDecoration: "none", minWidth: 0, overflowWrap: "anywhere" }}>
                 {cleanName(r.customer.full_name) || "—"}
               </Link>
-              <span style={{ fontSize: "12px", color: "rgb(var(--muted))", whiteSpace: "nowrap" }}>{t("list.trips", { n: r.trips })}</span>
+              <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                {badge(r.customer.id)}
+                <span style={{ fontSize: "12px", color: "rgb(var(--muted))", whiteSpace: "nowrap" }}>{t("list.trips", { n: r.trips })}</span>
+              </span>
             </div>
             {focusText(r) && <span style={{ fontSize: "13px", color: "rgb(var(--text))" }}>{focusText(r)}</span>}
             {r.customer.phone && (
@@ -198,7 +213,8 @@ export default function CustomersPage() {
                 <td style={td}>
                   <Link href={`/${locale}/staff/customers/${r.customer.id}`} style={{ color: "rgb(var(--accent))", textDecoration: "none", fontWeight: 500 }}>
                     {cleanName(r.customer.full_name) || "—"}
-                  </Link>
+                  </Link>{" "}
+                  {badge(r.customer.id)}
                 </td>
                 <td style={td}>{focusText(r) || "—"}</td>
                 <td style={{ ...td, whiteSpace: "nowrap" }}>{r.customer.phone ?? "—"}</td>

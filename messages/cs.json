@@ -2687,7 +2687,8 @@
       "lastTrip": "{vehicle} · {date}",
       "never": "Zatím bez rezervací",
       "noVehicle": "Vozidlo nezadáno",
-      "trips": "{n, plural, one {# cesta} few {# cesty} other {# cest}}"
+      "trips": "{n, plural, one {# cesta} few {# cesty} other {# cest}}",
+      "returning": "{percent} % vracející se"
     }
   },
   "staffCustomerDetail": {

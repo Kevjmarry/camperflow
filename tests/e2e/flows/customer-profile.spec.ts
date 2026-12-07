@@ -111,3 +111,19 @@ test('profile lists the vehicles the client rented', async ({ page }) => {
   test.skip(!name, 'the test booking has no named vehicle');
   await expect(page.getByTestId('customer-vehicles')).toContainText(name!);
 });
+
+test('clients with a finished trip carry the returning-guest badge when the discount is on', async ({ page }) => {
+  const st = await db.from('company_settings').select('rebook_discount_enabled, rebook_discount_percent').eq('id', DEMO_COMPANY_ID).single();
+  const on = !!st.data?.rebook_discount_enabled && st.data?.rebook_discount_percent != null;
+  const done = await db.from('bookings').select('customer_id').eq('company_id', DEMO_COMPANY_ID).eq('status', 'completed').not('customer_id', 'is', null).limit(1);
+  const returningId = done.data?.[0]?.customer_id as string | undefined;
+  test.skip(!returningId, 'the demo company has no client with a finished trip');
+
+  await page.goto(`/${LOCALE}/staff/customers`);
+  await expect(page.getByTestId(`customer-trips-${returningId}`)).toBeAttached({ timeout: 60_000 });
+  const badges = page.getByTestId(`customer-returning-${returningId}`);
+  if (on) await expect(badges.first()).toContainText(`${Number(st.data!.rebook_discount_percent)}%`);
+  else await expect(badges).toHaveCount(0);
+  // Our new client has no finished trip, so no badge.
+  await expect(page.getByTestId(`customer-returning-${customerId}`)).toHaveCount(0);
+});

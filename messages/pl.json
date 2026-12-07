@@ -2687,7 +2687,8 @@
       "lastTrip": "{vehicle} · {date}",
       "never": "Brak rezerwacji",
       "noVehicle": "Brak pojazdu",
-      "trips": "{n, plural, one {# podróż} few {# podróże} many {# podróży} other {# podróży}}"
+      "trips": "{n, plural, one {# podróż} few {# podróże} many {# podróży} other {# podróży}}",
+      "returning": "{percent}% powracający"
     }
   },
   "staffCustomerDetail": {
