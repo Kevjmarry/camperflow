@@ -2663,7 +2663,9 @@
       "name": "Imię i nazwisko",
       "email": "E-mail",
       "phone": "Telefon",
-      "created": "Utworzono"
+      "created": "Utworzono",
+      "trips": "Podróże",
+      "lastTrip": "Ostatnia podróż"
     },
     "missingPhone": "Brakujące dane kontaktowe ({count}) *",
     "missingPhoneNote": "* Klienci zaimportowani z systemu rezerwacji mogą nie mieć danych kontaktowych. Otwórz każdy rekord, aby dodać lub zaktualizować dane, tak aby były poprawnie wyświetlane i działały w CamperFlow."
@@ -2697,6 +2699,47 @@
       "on_rent": "W wynajmie",
       "completed": "Zakończony",
       "cancelled": "Anulowany"
+    },
+    "profile": {
+      "contactTitle": "Kontakt i notatki",
+      "reviewLabel": "Link do ich opinii",
+      "reviewHelper": "Wklej link do opinii, którą zostawili (Google, Facebook…). Google nie podaje, kto napisał którą opinię.",
+      "reviewInvalid": "Link do opinii musi zaczynać się od https://",
+      "notesLabel": "Notatki wewnętrzne",
+      "notesPlaceholder": "Widoczne tylko dla personelu, np. „Woli wczesny odbiór”",
+      "reviewTitle": "Opinia i uwagi",
+      "reviewOpen": "Otwórz ich opinię",
+      "reviewNone": "Nie zapisano jeszcze linku do opinii.",
+      "reviewRequests": "Wysłane prośby o opinię: {n}",
+      "feedbackTitle": "Uwagi ze strony gościa",
+      "feedbackNone": "Brak uwag.",
+      "stats": {
+        "trips": "Podróże",
+        "firstTrip": "Pierwsza podróż",
+        "lastTrip": "Ostatnia podróż",
+        "nextTrip": "Następna podróż"
+      },
+      "discount": {
+        "title": "Rabat dla powracających gości",
+        "off": "Rabat dla powracających gości jest wyłączony.",
+        "turnOn": "Ustaw go w Cennik → Zasady",
+        "none": "{percent}% po ich pierwszej zakończonej podróży.",
+        "active": "{percent}% na następną rezerwację, ważny do {date}.",
+        "used": "Ich rabat {percent}% z ostatniej podróży został już wykorzystany.",
+        "expired": "Ich rabat wygasł {date}.",
+        "usedTimes": "Wykorzystany dotąd {n, plural, one {raz} few {# razy} many {# razy} other {# razy}}."
+      },
+      "details": {
+        "title": "Dane z formularza najemcy",
+        "from": "Z rezerwacji",
+        "none": "Formularz najemcy nie jest jeszcze wypełniony. Wypełnia się go przy rezerwacji (odprawa online lub personel).",
+        "empty": "Formularz nie zawiera jeszcze danych.",
+        "address": "Adres",
+        "dateOfBirth": "Data urodzenia",
+        "idNumber": "Nr dowodu / paszportu",
+        "company": "Firma",
+        "driver": "Kierowca {n}"
+      }
     }
   },
   "guestFeedback": {
