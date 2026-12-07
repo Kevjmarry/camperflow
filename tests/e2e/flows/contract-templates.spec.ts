@@ -229,7 +229,7 @@ test('extras, packages and fees get a contract code (unique per company, lowerca
   if (c.data) createdCharges.push(c.data.id);
   expect(c.error).not.toBeNull();
 
-  await page.goto(`/${LOCALE}/staff/pricing`);
+  await page.goto(`/${LOCALE}/staff/pricing#extras`);
   const card = page.getByTestId(`charge-card-${a.data!.id}`);
   const input = card.getByTestId('charge-contract-code');
   await expect(input).toHaveValue(code, { timeout: 60_000 });
@@ -243,7 +243,7 @@ test('extras, packages and fees get a contract code (unique per company, lowerca
   await page.goto(`/${LOCALE}/staff/settings/terms`);
   await expect(page.getByTestId('contract-codes')).toContainText(`{{box:extra.${code}_x}}`, { timeout: 60_000 });
 
-  await page.goto(`/${LOCALE}/staff/pricing`);
+  await page.goto(`/${LOCALE}/staff/pricing#extras`);
   const card2 = page.getByTestId(`charge-card-${a.data!.id}`);
   await card2.getByTestId('charge-contract-code').fill('');
   await card2.getByTestId('charge-save').click();

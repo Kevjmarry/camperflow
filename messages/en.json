@@ -850,7 +850,9 @@
           "lawyerChecked": "Lawyer check of your documents: recorded.",
           "lawyerNone": "Lawyer check of your documents: not recorded yet."
         },
-        "importLink": "Speed up setup: upload your T&Cs or contract"
+        "importLink": "Speed up setup: upload your T&Cs or contract",
+        "showDone": "Show finished steps ({count})",
+        "hideDone": "Hide finished steps"
       }
     },
     "checklistsPage": {
@@ -1275,7 +1277,14 @@
       "shareTitle": "Guest booking access",
       "printHint": "Exports 400×400 px — ideal for 50×50 mm labels"
     },
-    "idPhotosDeleted": "ID photos were deleted automatically on {date} (privacy setting on the Company page)."
+    "idPhotosDeleted": "ID photos were deleted automatically on {date} (privacy setting on the Company page).",
+    "layout": {
+      "checklists": "Checklists",
+      "share": "Share with guest",
+      "contract": "Contract",
+      "edit": "Edit booking",
+      "more": "Reminders, payment & internal notes"
+    }
   },
   "staffTeamMember": {
     "backToTeam": "Back to team",
@@ -1934,7 +1943,10 @@
         "noReviewUrlWarning": "No public review link added yet. Guests who give positive feedback won't see a review button until this is filled in.",
         "previewFeedbackPage": "Preview guest feedback flow",
         "previewFeedbackNoBooking": "No bookings found — add a booking to preview."
-      }
+      },
+      "moreOptions": "More options",
+      "fewerOptions": "Fewer options",
+      "editMessage": "Edit message"
     },
     "extrasCatalog": {
       "title": "Extras catalog",
@@ -2916,7 +2928,8 @@
       "minNights": "Minimum nights",
       "useBase": "Base price",
       "save": "Save prices",
-      "noVehicles": "Add vehicles first to set their prices."
+      "noVehicles": "Add vehicles first to set their prices.",
+      "vehicle": "Vehicle"
     },
     "errors": {
       "overlap": "This season overlaps another season.",
@@ -3122,6 +3135,11 @@
       "year": "Year",
       "prevYear": "Previous year",
       "nextYear": "Next year"
+    },
+    "tabs": {
+      "prices": "Prices",
+      "extras": "Extras & fees",
+      "rules": "Rules"
     }
   },
   "bookingRequestEmail": {
@@ -3499,7 +3517,8 @@
       "save": "Saving failed. Please try again.",
       "send": "The email could not be sent.",
       "noEmail": "This booking has no guest email address."
-    }
+    },
+    "fillIn": "Fill in"
   },
   "checkinEmail": {
     "subject": "Your online check-in – {company}",

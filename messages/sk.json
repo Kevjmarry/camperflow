@@ -850,7 +850,9 @@
           "lawyerChecked": "Kontrola dokumentov právnikom: zaznamenaná.",
           "lawyerNone": "Kontrola dokumentov právnikom: zatiaľ nezaznamenaná."
         },
-        "importLink": "Zrýchlite nastavenie: nahrajte VOP alebo zmluvu"
+        "importLink": "Zrýchlite nastavenie: nahrajte VOP alebo zmluvu",
+        "showDone": "Zobraziť hotové kroky ({count})",
+        "hideDone": "Skryť hotové kroky"
       }
     },
     "checklistsPage": {
@@ -1275,7 +1277,14 @@
       "shareTitle": "Prístup hosťa k rezervácii",
       "printHint": "Exportuje 400×400 px — ideálne pre štítky 50×50 mm"
     },
-    "idPhotosDeleted": "Fotky dokladov boli automaticky vymazané {date} (nastavenie ochrany údajov na stránke Firma)."
+    "idPhotosDeleted": "Fotky dokladov boli automaticky vymazané {date} (nastavenie ochrany údajov na stránke Firma).",
+    "layout": {
+      "checklists": "Checklisty",
+      "share": "Zdieľať s hosťom",
+      "contract": "Zmluva",
+      "edit": "Upraviť rezerváciu",
+      "more": "Pripomienky, platba a interné poznámky"
+    }
   },
   "staffTeamMember": {
     "backToTeam": "Späť na tím",
@@ -1934,7 +1943,10 @@
         "noReviewUrlWarning": "Zatiaľ nebol pridaný žiadny odkaz na verejné hodnotenie. Hostia s pozitívnou spätnou väzbou neuvidia tlačidlo hodnotenia, kým nebude toto pole vyplnené.",
         "previewFeedbackPage": "Náhľad toku spätnej väzby hostí",
         "previewFeedbackNoBooking": "Žiadne rezervácie – pridajte rezerváciu, aby ste mohli zobraziť náhľad."
-      }
+      },
+      "moreOptions": "Ďalšie možnosti",
+      "fewerOptions": "Menej možností",
+      "editMessage": "Upraviť správu"
     },
     "extrasCatalog": {
       "title": "Katalóg doplnkov",
@@ -2916,7 +2928,8 @@
       "minNights": "Minimálny počet nocí",
       "useBase": "Základná cena",
       "save": "Uložiť ceny",
-      "noVehicles": "Najprv pridajte vozidlá, aby ste im mohli nastaviť ceny."
+      "noVehicles": "Najprv pridajte vozidlá, aby ste im mohli nastaviť ceny.",
+      "vehicle": "Vozidlo"
     },
     "errors": {
       "overlap": "Táto sezóna sa prekrýva s inou sezónou.",
@@ -3122,6 +3135,11 @@
       "year": "Rok",
       "prevYear": "Predchádzajúci rok",
       "nextYear": "Nasledujúci rok"
+    },
+    "tabs": {
+      "prices": "Ceny",
+      "extras": "Doplnky a poplatky",
+      "rules": "Pravidlá"
     }
   },
   "bookingRequestEmail": {
@@ -3499,7 +3517,8 @@
       "save": "Uloženie zlyhalo. Skúste to znova.",
       "send": "E-mail sa nepodarilo odoslať.",
       "noEmail": "Táto rezervácia nemá e-mail hosťa."
-    }
+    },
+    "fillIn": "Vyplniť"
   },
   "checkinEmail": {
     "subject": "Váš online check-in – {company}",

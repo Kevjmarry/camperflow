@@ -850,7 +850,9 @@
           "lawyerChecked": "Anwaltliche Prüfung Ihrer Dokumente: festgehalten.",
           "lawyerNone": "Anwaltliche Prüfung Ihrer Dokumente: noch nicht festgehalten."
         },
-        "importLink": "Einrichtung beschleunigen: AGB oder Mietvertrag hochladen"
+        "importLink": "Einrichtung beschleunigen: AGB oder Mietvertrag hochladen",
+        "showDone": "Erledigte Schritte anzeigen ({count})",
+        "hideDone": "Erledigte Schritte ausblenden"
       }
     },
     "checklistsPage": {
@@ -1275,7 +1277,14 @@
       "shareTitle": "Gast-Buchungszugang",
       "printHint": "Export 400×400 px – ideal für 50×50-mm-Etiketten"
     },
-    "idPhotosDeleted": "Ausweisfotos wurden am {date} automatisch gelöscht (Datenschutz-Einstellung auf der Firmenseite)."
+    "idPhotosDeleted": "Ausweisfotos wurden am {date} automatisch gelöscht (Datenschutz-Einstellung auf der Firmenseite).",
+    "layout": {
+      "checklists": "Checklisten",
+      "share": "Mit Gast teilen",
+      "contract": "Vertrag",
+      "edit": "Buchung bearbeiten",
+      "more": "Erinnerungen, Zahlung & interne Notizen"
+    }
   },
   "staffTeamMember": {
     "backToTeam": "Zurück zum Team",
@@ -1934,7 +1943,10 @@
         "noReviewUrlWarning": "Noch kein öffentlicher Bewertungslink hinterlegt. Gäste mit positivem Feedback sehen keinen Bewertungsbutton, bis dieser ausgefüllt ist.",
         "previewFeedbackPage": "Gäste-Feedback-Flow vorschau",
         "previewFeedbackNoBooking": "Keine Buchungen gefunden – fügen Sie eine Buchung hinzu, um eine Vorschau anzuzeigen."
-      }
+      },
+      "moreOptions": "Weitere Optionen",
+      "fewerOptions": "Weniger Optionen",
+      "editMessage": "Nachricht bearbeiten"
     },
     "extrasCatalog": {
       "title": "Extras-Katalog",
@@ -2916,7 +2928,8 @@
       "minNights": "Mindestnächte",
       "useBase": "Grundpreis",
       "save": "Preise speichern",
-      "noVehicles": "Fügen Sie zuerst Fahrzeuge hinzu, um Preise festzulegen."
+      "noVehicles": "Fügen Sie zuerst Fahrzeuge hinzu, um Preise festzulegen.",
+      "vehicle": "Fahrzeug"
     },
     "errors": {
       "overlap": "Diese Saison überschneidet sich mit einer anderen Saison.",
@@ -3122,6 +3135,11 @@
       "year": "Jahr",
       "prevYear": "Vorjahr",
       "nextYear": "Nächstes Jahr"
+    },
+    "tabs": {
+      "prices": "Preise",
+      "extras": "Extras & Gebühren",
+      "rules": "Regeln"
     }
   },
   "bookingRequestEmail": {
@@ -3499,7 +3517,8 @@
       "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "send": "Die E-Mail konnte nicht gesendet werden.",
       "noEmail": "Diese Buchung hat keine E-Mail-Adresse des Gastes."
-    }
+    },
+    "fillIn": "Ausfüllen"
   },
   "checkinEmail": {
     "subject": "Ihr Online-Check-in – {company}",

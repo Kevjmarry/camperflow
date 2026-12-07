@@ -850,7 +850,9 @@
           "lawyerChecked": "Sprawdzenie dokumentów przez prawnika: zapisane.",
           "lawyerNone": "Sprawdzenie dokumentów przez prawnika: jeszcze niezapisane."
         },
-        "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę"
+        "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę",
+        "showDone": "Pokaż ukończone kroki ({count})",
+        "hideDone": "Ukryj ukończone kroki"
       }
     },
     "checklistsPage": {
@@ -1275,7 +1277,14 @@
       "shareTitle": "Dostęp do rezerwacji gościa",
       "printHint": "Eksportuje 400×400 px — idealne dla etykiet 50×50 mm"
     },
-    "idPhotosDeleted": "Zdjęcia dokumentów zostały automatycznie usunięte {date} (ustawienie prywatności na stronie Firma)."
+    "idPhotosDeleted": "Zdjęcia dokumentów zostały automatycznie usunięte {date} (ustawienie prywatności na stronie Firma).",
+    "layout": {
+      "checklists": "Checklisty",
+      "share": "Udostępnij gościowi",
+      "contract": "Umowa",
+      "edit": "Edytuj rezerwację",
+      "more": "Przypomnienia, płatność i notatki wewnętrzne"
+    }
   },
   "staffTeamMember": {
     "backToTeam": "Powrót do zespołu",
@@ -1934,7 +1943,10 @@
         "noReviewUrlWarning": "Nie dodano jeszcze publicznego linku do opinii. Goście, którzy wystawią pozytywną opinię, nie zobaczą przycisku do recenzji dopóki to pole nie zostanie wypełnione.",
         "previewFeedbackPage": "Podgląd procesu opinii gościa",
         "previewFeedbackNoBooking": "Nie znaleziono rezerwacji — dodaj rezerwację, aby wyświetlić podgląd."
-      }
+      },
+      "moreOptions": "Więcej opcji",
+      "fewerOptions": "Mniej opcji",
+      "editMessage": "Edytuj wiadomość"
     },
     "extrasCatalog": {
       "title": "Katalog dodatków",
@@ -2916,7 +2928,8 @@
       "minNights": "Minimalna liczba nocy",
       "useBase": "Cena podstawowa",
       "save": "Zapisz ceny",
-      "noVehicles": "Najpierw dodaj pojazdy, aby ustalić ich ceny."
+      "noVehicles": "Najpierw dodaj pojazdy, aby ustalić ich ceny.",
+      "vehicle": "Pojazd"
     },
     "errors": {
       "overlap": "Ten sezon nakłada się na inny sezon.",
@@ -3122,6 +3135,11 @@
       "year": "Rok",
       "prevYear": "Poprzedni rok",
       "nextYear": "Następny rok"
+    },
+    "tabs": {
+      "prices": "Ceny",
+      "extras": "Dodatki i opłaty",
+      "rules": "Zasady"
     }
   },
   "bookingRequestEmail": {
@@ -3499,7 +3517,8 @@
       "save": "Zapis nie powiódł się. Spróbuj ponownie.",
       "send": "Nie udało się wysłać e-maila.",
       "noEmail": "Ta rezerwacja nie ma adresu e-mail gościa."
-    }
+    },
+    "fillIn": "Wypełnij"
   },
   "checkinEmail": {
     "subject": "Twoja odprawa online – {company}",

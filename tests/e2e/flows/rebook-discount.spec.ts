@@ -188,7 +188,7 @@ test('staff see the discount on the request card and set it on the Pricing page'
   await expect(card).toBeVisible({ timeout: 30_000 });
   await expect(card.getByTestId('request-rebook')).toHaveAttribute('data-percent', '15');
 
-  await page.goto(`/${LOCALE}/staff/pricing`);
+  await page.goto(`/${LOCALE}/staff/pricing#rules`);
   const s = page.getByTestId('rebook-settings');
   await expect(s).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   await expect(page.getByTestId('rebook-enabled')).toBeChecked();

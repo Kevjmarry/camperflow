@@ -359,6 +359,11 @@ export default function BookingDetailPage() {
   const [conflictWarning, setConflictWarning] = useState("");
   const [sameDayConflictWarning, setSameDayConflictWarning] = useState("");
   const [linkCustomerOpen, setLinkCustomerOpen] = useState(false);
+  // Density audit: folded sections of the booking page.
+  const [shareOpen, setShareOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  // Opened from an Operations reminder (…#reminders): start with the reminders open.
+  const [moreOpen, setMoreOpen] = useState(() => typeof window !== 'undefined' && window.location.hash === '#reminders');
   const [allCustomers, setAllCustomers] = useState<{ id: string; full_name: string | null }[]>([]);
   const [linkingCustomer, setLinkingCustomer] = useState(false);
   const [linkCustomerSuccess, setLinkCustomerSuccess] = useState(false);
@@ -1370,13 +1375,55 @@ export default function BookingDetailPage() {
             />
           </div>
 
+          {/* Quick actions: the things staff do most, one tap away (density audit). */}
+          <div data-testid="booking-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+            <a href="#booking-checklists" className="btn btn-secondary" data-testid="booking-action-checklists" style={{ textDecoration: 'none', fontSize: '14px' }}>{t("layout.checklists")}</a>
+            <button type="button" className="btn btn-secondary" data-testid="booking-action-share" aria-expanded={shareOpen}
+              onClick={() => setShareOpen((o) => !o)} style={{ fontSize: '14px' }}>{t("layout.share")}</button>
+            <a href="#booking-contract" className="btn btn-secondary" data-testid="booking-action-contract" style={{ textDecoration: 'none', fontSize: '14px' }}>{t("layout.contract")}</a>
+            <button type="button" className="btn btn-secondary" data-testid="booking-action-edit" aria-expanded={editOpen}
+              onClick={() => { setEditOpen(true); setTimeout(() => document.getElementById('booking-edit')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }}
+              style={{ fontSize: '14px' }}>{t("layout.edit")}</button>
+          </div>
+
+          {/* Checklists first: the main job on handover and return days. */}
+          <div id="booking-checklists" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', scrollMarginTop: 80 }}>
+          {booking.status === 'confirmed' && handoverCompleted && selectedVehicle?.status !== 'preparing' && (
+            <div style={{
+              padding: 'var(--space-3) var(--space-4)',
+              background: 'rgb(var(--warning) / 0.1)',
+              border: '1px solid rgb(var(--warning) / 0.3)',
+              borderRadius: 'var(--radius)',
+              color: 'rgb(var(--warning))',
+              fontSize: '14px',
+            }}>
+              {t("pickupChecklistReopenHint")}
+            </div>
+          )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          <BookingChecklistsSection
+            instances={checklistInstances}
+            locale={locale}
+            t={t as (key: string, values?: Record<string, unknown>) => string}
+          />
+          </div>
+          </div>
+
+          <div id="booking-contract" style={{ scrollMarginTop: 80 }}>
+            <ContractCard bookingId={booking.id} />
+          </div>
+          <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
+          <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
+
           {/* ── Guest Access ─────────────────────────────────────────────── */}
+          {shareOpen && (
           <GuestAccessBlock
             bookingNumber={booking.booking_number}
             guestAccessToken={booking.guest_access_token}
             guestLocale={guestLocale}
             t={t as (key: string) => string}
           />
+          )}
 
           {/* ── Renter & drivers / online check-in (migration 106) ───────── */}
           {/* Times the guest chose from the company's slots (migration 122) */}
@@ -1395,9 +1442,6 @@ export default function BookingDetailPage() {
             </p>
           )}
           {/* ── Booked package, extras and fees (migration 114) ─────────── */}
-          <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
-          <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
-          <ContractCard bookingId={booking.id} />
 
           {/* ── Linked Customer ─────────────────────────────────────────── */}
           <div className="surface" style={{ padding: 'var(--space-5)', background: 'rgb(var(--border) / 0.15)' }}>
@@ -1470,6 +1514,9 @@ export default function BookingDetailPage() {
             onSubmit={handleSubmit}
             style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}
           >
+            {/* Booking, customer and trip fields: shown when "Edit booking" is open. */}
+            {editOpen && (
+            <div id="booking-edit" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
             {/* ── Booking Details ─────────────────────────────────────────── */}
             <div>
               <h2 style={{ fontSize: '18px', marginBottom: 'var(--space-4)', color: 'rgb(var(--text))' }}>
@@ -1702,6 +1749,17 @@ export default function BookingDetailPage() {
               </div>
             </div>
 
+            </div>
+            )}
+
+            {/* Reminders, payment plan and internal notes: folded unless opened (or a late booking needs a decision). */}
+            <div style={{ paddingTop: 'var(--space-2)', borderTop: '1px solid rgb(var(--border) / 0.4)' }}>
+              <button type="button" className="btn btn-secondary" data-testid="booking-more-toggle" aria-expanded={moreOpen}
+                onClick={() => setMoreOpen((o) => !o)} style={{ fontSize: '14px' }}>
+                {moreOpen ? '▾ ' : '▸ '}{t("layout.more")}
+              </button>
+            </div>
+            {moreOpen && (<>
             {/* ── Operations ───────────────────────────────────────────────── */}
             <div id="reminders" style={{
               paddingTop: 'var(--space-2)',
@@ -1978,6 +2036,8 @@ export default function BookingDetailPage() {
               />
             </div>
 
+            </>)}
+
             {/* ── Feedback + actions ───────────────────────────────────────── */}
             {sameDayConflictWarning && !conflictWarning && (
               <div style={{
@@ -2024,6 +2084,7 @@ export default function BookingDetailPage() {
               paddingTop: 'var(--space-2)',
               flexWrap: 'wrap',
             }}>
+              {(editOpen || moreOpen) && (
               <button
                 type="submit"
                 className="btn btn-primary"
@@ -2036,7 +2097,7 @@ export default function BookingDetailPage() {
                 }}
               >
                 {saving ? t("action.saving") : t("action.saveChanges")}
-              </button>
+              </button>)}
 
               <button
                 type="button"
@@ -2086,26 +2147,6 @@ export default function BookingDetailPage() {
             </div>
           </form>
 
-          {/* Checklists sit outside the form — read-only, no submit relation */}
-          {booking.status === 'confirmed' && handoverCompleted && selectedVehicle?.status !== 'preparing' && (
-            <div style={{
-              padding: 'var(--space-3) var(--space-4)',
-              background: 'rgb(var(--warning) / 0.1)',
-              border: '1px solid rgb(var(--warning) / 0.3)',
-              borderRadius: 'var(--radius)',
-              color: 'rgb(var(--warning))',
-              fontSize: '14px',
-            }}>
-              {t("pickupChecklistReopenHint")}
-            </div>
-          )}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-          <BookingChecklistsSection
-            instances={checklistInstances}
-            locale={locale}
-            t={t as (key: string, values?: Record<string, unknown>) => string}
-          />
-          </div>
 
         </div>
         </div>

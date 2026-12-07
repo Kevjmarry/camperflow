@@ -105,10 +105,15 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
           .ops-reminder-row {
             align-items: flex-start !important;
           }
+          /* Density audit: wrap onto ~2 lines instead of stacking 5; the booking code is on the booking page. */
           .ops-reminder-mid {
-            flex-direction: column !important;
-            align-items: flex-start !important;
-            gap: 3px !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            align-items: baseline !important;
+            gap: 2px 8px !important;
+          }
+          .ops-reminder-code {
+            display: none !important;
           }
           /* Hide the standalone end-of-row timing on mobile */
           .ops-reminder-timing-desktop {
@@ -215,7 +220,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                     {r.vehicleName}
                   </span>
                   <span style={{ fontSize: '13px', color: 'rgb(var(--muted))' }}>
-                    {r.customerName} · {r.bookingNumber}
+                    {r.customerName}<span className="ops-reminder-code"> · {r.bookingNumber}</span>
                   </span>
                   {generatedMessage && (
                     <button
@@ -275,7 +280,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
             }
 
             return isCheckable ? (
-              <div key={r.id} className="ops-reminder-row" style={rowStyle}>
+              <div key={r.id} className="ops-reminder-row" data-booking={r.bookingNumber} data-type={r.type} style={rowStyle}>
                 {mainRowContent}
               </div>
             ) : (
@@ -283,6 +288,8 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                 key={r.id}
                 href={bookingHref}
                 className="ops-reminder-row ops-reminder-row-link"
+                data-booking={r.bookingNumber}
+                data-type={r.type}
                 style={rowStyle}
               >
                 {mainRowContent}

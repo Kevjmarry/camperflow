@@ -37,6 +37,8 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  // Nothing filled in yet: show a short summary with "Fill in" instead of a dozen empty fields.
+  const [opened, setOpened] = useState(false)
 
   const load = useCallback(async () => {
     const [r, d] = await Promise.all([
@@ -125,7 +127,17 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
         <span data-testid="renter-status" data-status={verified ? 'verified' : meta.submitted_at ? 'submitted' : 'empty'} style={muted}>{status}</span>
       </div>
 
-      {loaded && (<>
+      {loaded && !opened && !meta.exists && !meta.submitted_at && (
+        <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-secondary" data-testid="renter-open" onClick={() => setOpened(true)}>{t('fillIn')}</button>
+          <button type="button" className="btn btn-secondary" data-testid="renter-send-link" disabled={busy} onClick={sendLink}>{t('sendLink')}</button>
+        </div>
+      )}
+      {loaded && !opened && !meta.exists && !meta.submitted_at && msg && (
+        <p role="status" data-testid="renter-msg" style={{ margin: 0, fontSize: 14, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</p>
+      )}
+
+      {loaded && (opened || meta.exists || !!meta.submitted_at) && (<>
         <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
           {(['individual', 'company'] as const).map((type) => (
             <label key={type} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14 }}>

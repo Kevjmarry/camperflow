@@ -31,6 +31,18 @@ const emptySeasonForm: { id: string; name: string; ranges: RangeForm[]; minNight
 
 const cellKey = (vehicleId: string, seasonId: string | null) => `${vehicleId}:${seasonId ?? "base"}`;
 
+// Density audit: three tabs, chosen by the address hash so links (and the setup checklist) land
+// on the right one. #extras… / #fees / #charges / #packages → extras, #rules / #pricing-general /
+// #mileage / #rebook → rules, anything else → prices & seasons.
+type PricingTab = "prices" | "extras" | "rules";
+const PRICING_TABS: PricingTab[] = ["prices", "extras", "rules"];
+function tabFromHash(hash: string): PricingTab {
+  const h = hash.replace(/^#/, "");
+  if (/^(extras|fees|charges|packages)/.test(h)) return "extras";
+  if (/^(rules|pricing-general|mileage|rebook)/.test(h)) return "rules";
+  return "prices";
+}
+
 function Message({ msg, testId }: { msg: { ok: boolean; text: string } | null; testId: string }) {
   if (!msg) return null;
   return (
@@ -65,6 +77,16 @@ export default function PricingPage() {
 
   const [seasonForm, setSeasonForm] = useState(emptySeasonForm);
   const [seasonMsg, setSeasonMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [tab, setTab] = useState<PricingTab>(() => (typeof window === "undefined" ? "prices" : tabFromHash(window.location.hash)));
+  useEffect(() => {
+    const onHash = () => setTab(tabFromHash(window.location.hash));
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const openTab = (k: PricingTab) => {
+    setTab(k);
+    try { window.history.replaceState(null, "", k === "prices" ? "#prices" : `#${k}`); } catch { /* ignore */ }
+  };
   const [pricesMsg, setPricesMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -262,49 +284,17 @@ export default function PricingPage() {
               {!isAdmin && <p data-testid="pricing-readonly" style={{ ...helper, fontStyle: "italic" }}>{t("readOnly")}</p>}
             </div>
 
-            {/* ── General ─────────────────────────────────────────────── */}
-            <section id="pricing-general" style={card}>
-              <div style={cardHead}>
-                <h2 style={h2}>{t("general.title")}</h2>
-                <p style={helper}>{t("general.helper")}</p>
-              </div>
-              <form onSubmit={saveGeneral} style={cardBody}>
-                <fieldset style={{ border: 0, padding: 0, margin: 0, display: "flex", gap: "var(--space-5)", flexWrap: "wrap" }}>
-                  {(["night", "day"] as const).map((u) => (
-                    <label key={u} style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}>
-                      <input type="radio" name="price_unit" value={u} checked={priceUnit === u}
-                        onChange={() => setPriceUnit(u)} disabled={disabled} data-testid={`price-unit-${u}`} />
-                      {u === "night" ? t("general.perNight") : t("general.perDay")}
-                    </label>
-                  ))}
-                </fieldset>
-                <div>
-                  <label htmlFor="booking_currency" className="label">{t("general.currency")}</label>
-                  <select id="booking_currency" className="input" value={currency} disabled={disabled}
-                    onChange={(e) => setCurrency(e.target.value)} style={{ maxWidth: "200px" }}>
-                    {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                  <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("general.vatNote")}</p>
-                </div>
-                <div>
-                  <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px", fontWeight: 500 }}>
-                    <input type="checkbox" checked={showPrices} disabled={disabled} data-testid="show-prices"
-                      onChange={(e) => setShowPrices(e.target.checked)} />
-                    {t("general.showPrices")}
-                  </label>
-                  <p className="helper-text" style={{ marginTop: "var(--space-1)", marginLeft: "calc(16px + var(--space-2))" }}>{t("general.showPricesHelper")}</p>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", flexWrap: "wrap" }}>
-                  <button type="submit" className="btn btn-primary" disabled={disabled} data-testid="save-general">{t("save")}</button>
-                  <Message msg={generalMsg} testId="general-msg" />
-                </div>
-              </form>
-            </section>
+            <div role="tablist" data-testid="pricing-tabs" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", borderBottom: "1px solid rgb(var(--border))", paddingBottom: "var(--space-3)" }}>
+              {PRICING_TABS.map((k) => (
+                <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`pricing-tab-${k}`}
+                  onClick={() => openTab(k)} className={tab === k ? "btn btn-primary" : "btn btn-secondary"}
+                  style={{ fontSize: "14px", padding: "6px 14px" }}>
+                  {t(`tabs.${k}`)}
+                </button>
+              ))}
+            </div>
 
-            {company?.id && <MileageSettings companyId={company.id} currency={currency} isAdmin={isAdmin} />}
-            {/* ── Returning-guest discount (migration 125), saves on its own ── */}
-            {company?.id && <RebookDiscountSettings companyId={company.id} isAdmin={isAdmin} />}
-
+            {tab === "prices" && (<>
             {/* ── Seasons ─────────────────────────────────────────────── */}
             <section id="seasons" style={card}>
               <div style={cardHead}>
@@ -408,42 +398,57 @@ export default function PricingPage() {
               </div>
               <div style={cardBody}>
                 {vehicles.length === 0 && <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("prices.noVehicles")}</p>}
-                {vehicles.map((v) => {
-                  const baseKey = cellKey(v.id, null);
-                  return (
-                    <div key={v.id} data-testid={`vehicle-prices-${v.id}`} style={{ border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                      <div style={{ fontSize: "14px" }}>
-                        <strong>{v.name}</strong> <span style={{ color: "rgb(var(--muted))" }}>{v.registration}</span>
-                      </div>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "var(--space-3)" }}>
-                        <div>
-                          <label className="label" htmlFor={`base-${v.id}`}>{t("prices.base", { unit: unitLabel })}</label>
-                          <input id={`base-${v.id}`} data-testid={`base-price-${v.id}`} type="number" min={0} step="0.01" inputMode="decimal" className="input"
-                            value={cells[baseKey]?.price ?? ""} disabled={disabled}
-                            onChange={(e) => setCell(baseKey, { price: e.target.value })} />
-                        </div>
-                        <div>
-                          <label className="label" htmlFor={`min-${v.id}`}>{t("prices.minNights")}</label>
-                          <input id={`min-${v.id}`} data-testid={`base-min-${v.id}`} type="number" min={1} step={1} inputMode="numeric" className="input"
-                            value={cells[baseKey]?.minNights ?? ""} disabled={disabled}
-                            onChange={(e) => setCell(baseKey, { minNights: e.target.value })} />
-                        </div>
-                        {seasons.map((s) => {
-                          const key = cellKey(v.id, s.id);
+                {vehicles.length > 0 && (
+                  // Density audit: one row per vehicle, a column per season (was one card per vehicle).
+                  <div style={{ overflowX: "auto" }}>
+                    <table data-testid="vehicle-prices-table" style={{ borderCollapse: "collapse", width: "100%", fontSize: "14px" }}>
+                      <thead>
+                        <tr style={{ textAlign: "left", color: "rgb(var(--muted))", fontSize: "13px" }}>
+                          <th style={{ padding: "6px 8px 6px 0", fontWeight: 500 }}>{t("prices.vehicle")}</th>
+                          <th style={{ padding: "6px 8px", fontWeight: 500, whiteSpace: "nowrap" }}>{t("prices.base", { unit: unitLabel })}</th>
+                          <th style={{ padding: "6px 8px", fontWeight: 500, whiteSpace: "nowrap" }}>{t("prices.minNights")}</th>
+                          {seasons.map((s) => <th key={s.id} style={{ padding: "6px 8px", fontWeight: 500, whiteSpace: "nowrap" }}>{s.name}</th>)}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {vehicles.map((v) => {
+                          const baseKey = cellKey(v.id, null);
                           return (
-                            <div key={s.id}>
-                              <label className="label" htmlFor={`price-${key}`}>{s.name}</label>
-                              <input id={`price-${key}`} data-testid={`season-price-${v.id}-${s.id}`} type="number" min={0} step="0.01" inputMode="decimal" className="input"
-                                placeholder={t("prices.useBase")}
-                                value={cells[key]?.price ?? ""} disabled={disabled}
-                                onChange={(e) => setCell(key, { price: e.target.value })} />
-                            </div>
+                            <tr key={v.id} data-testid={`vehicle-prices-${v.id}`} style={{ borderTop: "1px solid rgb(var(--border))" }}>
+                              <td style={{ padding: "8px 8px 8px 0", minWidth: "140px" }}>
+                                <strong>{v.name}</strong>
+                                {v.registration && <div style={{ color: "rgb(var(--muted))", fontSize: "12px" }}>{v.registration}</div>}
+                              </td>
+                              <td style={{ padding: "8px" }}>
+                                <input id={`base-${v.id}`} data-testid={`base-price-${v.id}`} type="number" min={0} step="0.01" inputMode="decimal" className="input"
+                                  aria-label={`${v.name}: ${t("prices.base", { unit: unitLabel })}`} style={{ minWidth: "90px" }}
+                                  value={cells[baseKey]?.price ?? ""} disabled={disabled}
+                                  onChange={(e) => setCell(baseKey, { price: e.target.value })} />
+                              </td>
+                              <td style={{ padding: "8px" }}>
+                                <input id={`min-${v.id}`} data-testid={`base-min-${v.id}`} type="number" min={1} step={1} inputMode="numeric" className="input"
+                                  aria-label={`${v.name}: ${t("prices.minNights")}`} style={{ minWidth: "70px" }}
+                                  value={cells[baseKey]?.minNights ?? ""} disabled={disabled}
+                                  onChange={(e) => setCell(baseKey, { minNights: e.target.value })} />
+                              </td>
+                              {seasons.map((s) => {
+                                const key = cellKey(v.id, s.id);
+                                return (
+                                  <td key={s.id} style={{ padding: "8px" }}>
+                                    <input id={`price-${key}`} data-testid={`season-price-${v.id}-${s.id}`} type="number" min={0} step="0.01" inputMode="decimal" className="input"
+                                      aria-label={`${v.name}: ${s.name}`} placeholder={t("prices.useBase")} style={{ minWidth: "90px" }}
+                                      value={cells[key]?.price ?? ""} disabled={disabled}
+                                      onChange={(e) => setCell(key, { price: e.target.value })} />
+                                  </td>
+                                );
+                              })}
+                            </tr>
                           );
                         })}
-                      </div>
-                    </div>
-                  );
-                })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
                 {isAdmin && vehicles.length > 0 && (
                   <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", flexWrap: "wrap" }}>
                     <button type="button" className="btn btn-primary" disabled={busy} onClick={savePrices} data-testid="save-prices">{t("prices.save")}</button>
@@ -453,6 +458,9 @@ export default function PricingPage() {
               </div>
             </section>
 
+            </>)}
+
+            {tab === "extras" && (<>
             {/* ── Extras catalogue (extras system phase 1, migration 112) ── */}
             {company?.id && (
               <ExtrasCatalogSection
@@ -489,6 +497,52 @@ export default function PricingPage() {
                 helper={helper}
               />
             )}
+            </>)}
+
+            {tab === "rules" && (<>
+            {/* ── General ─────────────────────────────────────────────── */}
+            <section id="pricing-general" style={card}>
+              <div style={cardHead}>
+                <h2 style={h2}>{t("general.title")}</h2>
+                <p style={helper}>{t("general.helper")}</p>
+              </div>
+              <form onSubmit={saveGeneral} style={cardBody}>
+                <fieldset style={{ border: 0, padding: 0, margin: 0, display: "flex", gap: "var(--space-5)", flexWrap: "wrap" }}>
+                  {(["night", "day"] as const).map((u) => (
+                    <label key={u} style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}>
+                      <input type="radio" name="price_unit" value={u} checked={priceUnit === u}
+                        onChange={() => setPriceUnit(u)} disabled={disabled} data-testid={`price-unit-${u}`} />
+                      {u === "night" ? t("general.perNight") : t("general.perDay")}
+                    </label>
+                  ))}
+                </fieldset>
+                <div>
+                  <label htmlFor="booking_currency" className="label">{t("general.currency")}</label>
+                  <select id="booking_currency" className="input" value={currency} disabled={disabled}
+                    onChange={(e) => setCurrency(e.target.value)} style={{ maxWidth: "200px" }}>
+                    {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                  <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("general.vatNote")}</p>
+                </div>
+                <div>
+                  <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px", fontWeight: 500 }}>
+                    <input type="checkbox" checked={showPrices} disabled={disabled} data-testid="show-prices"
+                      onChange={(e) => setShowPrices(e.target.checked)} />
+                    {t("general.showPrices")}
+                  </label>
+                  <p className="helper-text" style={{ marginTop: "var(--space-1)", marginLeft: "calc(16px + var(--space-2))" }}>{t("general.showPricesHelper")}</p>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", flexWrap: "wrap" }}>
+                  <button type="submit" className="btn btn-primary" disabled={disabled} data-testid="save-general">{t("save")}</button>
+                  <Message msg={generalMsg} testId="general-msg" />
+                </div>
+              </form>
+            </section>
+
+            {company?.id && <MileageSettings companyId={company.id} currency={currency} isAdmin={isAdmin} />}
+            {/* ── Returning-guest discount (migration 125), saves on its own ── */}
+            {company?.id && <RebookDiscountSettings companyId={company.id} isAdmin={isAdmin} />}
+            </>)}
 
           </div>
         </div>
