@@ -2894,7 +2894,7 @@
     },
     "seasons": {
       "title": "Sezony",
-      "helper": "Okresy z własnymi cenami, na przykład sezon wysoki. Sezony nie mogą się nakładać.",
+      "helper": "Okresy z własnymi cenami, na przykład wysoki sezon. Sezon może mieć kilka okresów (np. marzec–kwiecień i październik); okresy nie mogą się nakładać.",
       "empty": "Brak sezonów. Bez sezonów zawsze obowiązuje cena podstawowa.",
       "name": "Nazwa",
       "namePlaceholder": "Lato 2027",
@@ -2905,7 +2905,9 @@
       "add": "Dodaj sezon",
       "update": "Zaktualizuj sezon",
       "deleted": "Sezon usunięty",
-      "confirmDelete": "Usunąć sezon \"{name}\" i jego ceny?"
+      "confirmDelete": "Usunąć sezon \"{name}\" i jego ceny?",
+      "addRange": "+ Dodaj kolejny okres",
+      "removeRange": "Usuń okres"
     },
     "prices": {
       "title": "Ceny pojazdów",
@@ -3106,6 +3108,20 @@
       "saved": "Zapisano",
       "saveFailed": "Nie udało się zapisać.",
       "invalid": "Km na dzień: liczba całkowita od 1 do 5000; cena od 0 do 1000."
+    },
+    "calendar": {
+      "hint": "Wybierz sezon poniżej i przeciągnij po dniach albo kliknij pierwszy, a potem ostatni dzień. Gumką wyczyścisz dni. Na koniec zapisz.",
+      "brush": "Maluj sezonem",
+      "eraser": "Gumka",
+      "save": "Zapisz kalendarz",
+      "reset": "Cofnij zmiany",
+      "unsaved": "{n, plural, one {# sezon zmieniony} few {# sezony zmienione} other {# sezonów zmienionych}}, jeszcze nie zapisano",
+      "saved": "Kalendarz zapisany",
+      "overlap": "Dwa sezony nie mogą mieć tego samego dnia.",
+      "noPermission": "Tylko administratorzy mogą zmieniać sezony.",
+      "year": "Rok",
+      "prevYear": "Poprzedni rok",
+      "nextYear": "Następny rok"
     }
   },
   "bookingRequestEmail": {

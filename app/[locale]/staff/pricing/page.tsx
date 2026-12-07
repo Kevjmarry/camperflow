@@ -11,19 +11,23 @@ import { locales, type Locale } from "@/i18n";
 import ChargesSection from "./ChargesSection";
 import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
 import ExtrasCatalogSection from "./ExtrasCatalogSection";
+import SeasonCalendar from "./SeasonCalendar";
 import MileageSettings from "@/components/staff/MileageSettings";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 
 // Booking system PR 1: rental prices per vehicle, with seasons (migration 093).
 
 type Vehicle = { id: string; name: string; registration: string };
-type Season = { id: string; name: string; start_date: string; end_date: string; min_nights: number | null };
+type SeasonRange = { start_date: string; end_date: string };
+/** Migration 141: a season can have several date ranges (start_date/end_date = their span). */
+type Season = { id: string; name: string; start_date: string; end_date: string; min_nights: number | null; ranges: SeasonRange[] };
 type Rate = { id: string; vehicle_id: string; season_id: string | null; price: number; min_nights: number | null };
 /** Editable cell values, keyed by `${vehicleId}:${seasonId ?? "base"}`. */
 type Cell = { price: string; minNights: string };
 
 const CURRENCIES = ["EUR", "CHF", "GBP", "CZK", "PLN", "HUF", "SEK", "NOK", "DKK", "USD"];
-const emptySeasonForm = { id: "", name: "", start: "", end: "", minNights: "" };
+type RangeForm = { start: string; end: string };
+const emptySeasonForm: { id: string; name: string; ranges: RangeForm[]; minNights: string } = { id: "", name: "", ranges: [{ start: "", end: "" }], minNights: "" };
 
 const cellKey = (vehicleId: string, seasonId: string | null) => `${vehicleId}:${seasonId ?? "base"}`;
 
@@ -91,11 +95,12 @@ export default function PricingPage() {
 
   const load = async () => {
     if (!company?.id) return;
-    const [settingsRes, vehiclesRes, seasonsRes, ratesRes] = await Promise.all([
+    const [settingsRes, vehiclesRes, seasonsRes, ratesRes, rangesRes] = await Promise.all([
       supabase.from("company_settings").select("booking_price_unit, booking_currency, extras_catalog, default_guest_language, widget_show_prices").eq("id", company.id).maybeSingle(),
       supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id).order("name"),
       supabase.from("rate_seasons").select("id, name, start_date, end_date, min_nights").eq("company_id", company.id).order("start_date"),
       supabase.from("vehicle_rates").select("id, vehicle_id, season_id, price, min_nights").eq("company_id", company.id),
+      supabase.from("rate_season_ranges").select("season_id, start_date, end_date").eq("company_id", company.id).order("start_date"),
     ]);
     const settings = settingsRes.data as {
       booking_price_unit?: "night" | "day"; booking_currency?: string; widget_show_prices?: boolean;
@@ -111,7 +116,11 @@ export default function PricingPage() {
     }
     const rateRows = (ratesRes.data ?? []) as Rate[];
     setVehicles((vehiclesRes.data ?? []) as Vehicle[]);
-    setSeasons((seasonsRes.data ?? []) as Season[]);
+    const rangeRows = (rangesRes.data ?? []) as (SeasonRange & { season_id: string })[];
+    setSeasons(((seasonsRes.data ?? []) as Omit<Season, "ranges">[]).map((x) => ({
+      ...x,
+      ranges: rangeRows.filter((r) => r.season_id === x.id).map(({ start_date, end_date }) => ({ start_date, end_date })),
+    })));
     setRates(rateRows);
     const nextCells: Record<string, Cell> = {};
     for (const r of rateRows) {
@@ -149,18 +158,17 @@ export default function PricingPage() {
     e.preventDefault();
     if (!company?.id) return;
     const f = seasonForm;
-    if (!f.name.trim() || !f.start || !f.end) { setSeasonMsg({ ok: false, text: t("errors.seasonRequired") }); return; }
-    if (f.end < f.start) { setSeasonMsg({ ok: false, text: t("errors.endBeforeStart") }); return; }
+    const ranges = f.ranges.filter((r) => r.start || r.end);
+    if (!f.name.trim() || ranges.length === 0 || ranges.some((r) => !r.start || !r.end)) { setSeasonMsg({ ok: false, text: t("errors.seasonRequired") }); return; }
+    if (ranges.some((r) => r.end < r.start)) { setSeasonMsg({ ok: false, text: t("errors.endBeforeStart") }); return; }
     setBusy(true); setSeasonMsg(null);
-    const row = {
-      name: f.name.trim(),
-      start_date: f.start,
-      end_date: f.end,
-      min_nights: f.minNights ? Number(f.minNights) : null,
-    };
-    const { error } = f.id
-      ? await supabase.from("rate_seasons").update(row).eq("id", f.id).eq("company_id", company.id)
-      : await supabase.from("rate_seasons").insert({ ...row, company_id: company.id });
+    // Migration 141: the season and all its date ranges in one call (overlaps are refused).
+    const { error } = await supabase.rpc("save_rate_season", {
+      p_id: f.id || null,
+      p_name: f.name.trim(),
+      p_min_nights: f.minNights ? Number(f.minNights) : null,
+      p_ranges: ranges.map((r) => ({ start_date: r.start, end_date: r.end })),
+    });
     if (error) {
       setSeasonMsg({ ok: false, text: errorText(error) });
     } else {
@@ -304,6 +312,7 @@ export default function PricingPage() {
                 <p style={helper}>{t("seasons.helper")}</p>
               </div>
               <div style={cardBody}>
+                {seasons.length > 0 && <SeasonCalendar seasons={seasons} canEdit={isAdmin} onSaved={load} />}
                 {seasons.length === 0 ? (
                   <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("seasons.empty")}</p>
                 ) : (
@@ -313,14 +322,14 @@ export default function PricingPage() {
                         <div style={{ fontSize: "14px" }}>
                           <strong>{s.name}</strong>
                           <div style={{ color: "rgb(var(--muted))" }}>
-                            {s.start_date} → {s.end_date}
+                            {(s.ranges.length ? s.ranges : [s]).map((r) => `${r.start_date} → ${r.end_date}`).join(", ")}
                             {s.min_nights ? ` · ${t("seasons.minNightsShort", { n: s.min_nights })}` : ""}
                           </div>
                         </div>
                         {isAdmin && (
                           <div style={{ display: "flex", gap: "var(--space-2)" }}>
                             <button type="button" className="btn btn-secondary" disabled={busy}
-                              onClick={() => setSeasonForm({ id: s.id, name: s.name, start: s.start_date, end: s.end_date, minNights: s.min_nights ? String(s.min_nights) : "" })}>
+                              onClick={() => setSeasonForm({ id: s.id, name: s.name, ranges: (s.ranges.length ? s.ranges : [s]).map((r) => ({ start: r.start_date, end: r.end_date })), minNights: s.min_nights ? String(s.min_nights) : "" })}>
                               {t("edit")}
                             </button>
                             <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => deleteSeason(s)}>{t("delete")}</button>
@@ -338,15 +347,39 @@ export default function PricingPage() {
                       <input id="season_name" className="input" value={seasonForm.name} placeholder={t("seasons.namePlaceholder")}
                         onChange={(e) => setSeasonForm({ ...seasonForm, name: e.target.value })} />
                     </div>
-                    <div>
-                      <label htmlFor="season_start" className="label">{t("seasons.start")}</label>
-                      <input id="season_start" type="date" className="input" value={seasonForm.start}
-                        onChange={(e) => setSeasonForm({ ...seasonForm, start: e.target.value })} />
-                    </div>
-                    <div>
-                      <label htmlFor="season_end" className="label">{t("seasons.end")}</label>
-                      <input id="season_end" type="date" className="input" value={seasonForm.end}
-                        onChange={(e) => setSeasonForm({ ...seasonForm, end: e.target.value })} />
+                    {/* Date ranges (migration 141): the first keeps the ids season_start / season_end. */}
+                    {seasonForm.ranges.map((r, i) => {
+                      const sfx = i === 0 ? "" : `_${i}`;
+                      const setRange = (patch: Partial<RangeForm>) =>
+                        setSeasonForm({ ...seasonForm, ranges: seasonForm.ranges.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
+                      return (
+                        <div key={i} data-testid={`season-range-${i}`} style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "var(--space-3)", alignItems: "end" }}>
+                          <div>
+                            <label htmlFor={`season_start${sfx}`} className="label">{t("seasons.start")}</label>
+                            <input id={`season_start${sfx}`} type="date" className="input" value={r.start}
+                              onChange={(e) => setRange({ start: e.target.value })} />
+                          </div>
+                          <div>
+                            <label htmlFor={`season_end${sfx}`} className="label">{t("seasons.end")}</label>
+                            <input id={`season_end${sfx}`} type="date" className="input" value={r.end} min={r.start || undefined}
+                              onChange={(e) => setRange({ end: e.target.value })} />
+                          </div>
+                          {seasonForm.ranges.length > 1 && (
+                            <div>
+                              <button type="button" className="btn btn-secondary" data-testid={`season-range-remove-${i}`}
+                                onClick={() => setSeasonForm({ ...seasonForm, ranges: seasonForm.ranges.filter((_, j) => j !== i) })}>
+                                {t("seasons.removeRange")}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                    <div style={{ gridColumn: "1 / -1" }}>
+                      <button type="button" className="btn btn-secondary" data-testid="season-range-add"
+                        onClick={() => setSeasonForm({ ...seasonForm, ranges: [...seasonForm.ranges, { start: "", end: "" }] })}>
+                        {t("seasons.addRange")}
+                      </button>
                     </div>
                     <div>
                       <label htmlFor="season_min" className="label">{t("seasons.minNights")}</label>

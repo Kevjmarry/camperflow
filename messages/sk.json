@@ -2894,7 +2894,7 @@
     },
     "seasons": {
       "title": "Sezóny",
-      "helper": "Obdobia s vlastnými cenami, napríklad hlavná sezóna. Sezóny sa nesmú prekrývať.",
+      "helper": "Obdobia s vlastnými cenami, napríklad hlavná sezóna. Sezóna môže mať viac období (napr. marec–apríl a október); obdobia sa nemôžu prekrývať.",
       "empty": "Zatiaľ žiadne sezóny. Bez sezón vždy platí základná cena.",
       "name": "Názov",
       "namePlaceholder": "Leto 2027",
@@ -2905,7 +2905,9 @@
       "add": "Pridať sezónu",
       "update": "Aktualizovať sezónu",
       "deleted": "Sezóna odstránená",
-      "confirmDelete": "Odstrániť sezónu \"{name}\" a jej ceny?"
+      "confirmDelete": "Odstrániť sezónu \"{name}\" a jej ceny?",
+      "addRange": "+ Pridať ďalšie obdobie",
+      "removeRange": "Odstrániť obdobie"
     },
     "prices": {
       "title": "Ceny vozidiel",
@@ -3106,6 +3108,20 @@
       "saved": "Uložené",
       "saveFailed": "Uloženie sa nepodarilo.",
       "invalid": "Km za deň: celé číslo od 1 do 5000; cena od 0 do 1000."
+    },
+    "calendar": {
+      "hint": "Vyberte sezónu nižšie a potiahnite cez dni alebo kliknite na prvý a potom na posledný deň. Gumou dni vymažete. Na konci uložte.",
+      "brush": "Kresliť sezónou",
+      "eraser": "Guma",
+      "save": "Uložiť kalendár",
+      "reset": "Vrátiť zmeny",
+      "unsaved": "{n, plural, one {# sezóna zmenená} few {# sezóny zmenené} other {# sezón zmenených}}, zatiaľ neuložené",
+      "saved": "Kalendár uložený",
+      "overlap": "Dve sezóny nemôžu mať ten istý deň.",
+      "noPermission": "Sezóny môžu meniť len administrátori.",
+      "year": "Rok",
+      "prevYear": "Predchádzajúci rok",
+      "nextYear": "Nasledujúci rok"
     }
   },
   "bookingRequestEmail": {

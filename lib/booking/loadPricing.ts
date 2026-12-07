@@ -8,7 +8,8 @@ import type { PricingData, PriceUnit } from '@/lib/booking/pricing'
 export async function loadPricingData(supabase: SupabaseClient, companyId: string): Promise<PricingData | null> {
   const [settings, seasons, rates, charges, overrides, items] = await Promise.all([
     supabase.from('company_settings').select('booking_price_unit, booking_currency').eq('id', companyId).maybeSingle(),
-    supabase.from('rate_seasons').select('id, start_date, end_date, min_nights').eq('company_id', companyId),
+    // Migration 141: one season entry per date range (same season id), as get_widget_pricing sends.
+    supabase.from('rate_season_ranges').select('start_date, end_date, rate_seasons ( id, min_nights )').eq('company_id', companyId),
     supabase.from('vehicle_rates').select('vehicle_id, season_id, price, min_nights').eq('company_id', companyId),
     supabase.from('booking_charges')
       .select('id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, per_person, vat_rate, min_amount, max_amount')
@@ -20,7 +21,10 @@ export async function loadPricingData(supabase: SupabaseClient, companyId: strin
   return {
     unit: (settings.data.booking_price_unit ?? 'night') as PriceUnit,
     currency: settings.data.booking_currency ?? 'EUR',
-    seasons: seasons.data ?? [],
+    seasons: (seasons.data ?? []).flatMap((r) => {
+      const s = (Array.isArray(r.rate_seasons) ? r.rate_seasons[0] : r.rate_seasons) as { id: string; min_nights: number | null } | null
+      return s ? [{ id: s.id, start_date: r.start_date as string, end_date: r.end_date as string, min_nights: s.min_nights }] : []
+    }),
     rates: (rates.data ?? []).map((r) => ({ ...r, price: Number(r.price) })),
     charges: (charges.data ?? []).map((c) => ({
       ...c, amount: Number(c.amount),

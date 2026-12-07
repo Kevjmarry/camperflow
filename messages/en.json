@@ -2894,7 +2894,7 @@
     },
     "seasons": {
       "title": "Seasons",
-      "helper": "Date ranges with their own prices, for example high season. Seasons can't overlap.",
+      "helper": "Date ranges with their own prices, for example high season. A season can have several date ranges (e.g. March–April and October); ranges can't overlap.",
       "empty": "No seasons yet. Without seasons the base price always applies.",
       "name": "Name",
       "namePlaceholder": "Summer 2027",
@@ -2905,7 +2905,9 @@
       "add": "Add season",
       "update": "Update season",
       "deleted": "Season deleted",
-      "confirmDelete": "Delete the season \"{name}\" and its prices?"
+      "confirmDelete": "Delete the season \"{name}\" and its prices?",
+      "addRange": "+ Add another date range",
+      "removeRange": "Remove range"
     },
     "prices": {
       "title": "Vehicle prices",
@@ -3106,6 +3108,20 @@
       "saved": "Saved",
       "saveFailed": "Could not save.",
       "invalid": "Km per day must be a whole number from 1 to 5000; the price from 0 to 1000."
+    },
+    "calendar": {
+      "hint": "Pick a season below, then drag across days, or click the first and then the last day, to paint them. Use the eraser to clear days. Save when done.",
+      "brush": "Paint with",
+      "eraser": "Eraser",
+      "save": "Save calendar",
+      "reset": "Undo changes",
+      "unsaved": "{n, plural, one {# season changed} other {# seasons changed}}, not saved yet",
+      "saved": "Calendar saved",
+      "overlap": "Two seasons can't share a day.",
+      "noPermission": "Only admins can change seasons.",
+      "year": "Year",
+      "prevYear": "Previous year",
+      "nextYear": "Next year"
     }
   },
   "bookingRequestEmail": {
