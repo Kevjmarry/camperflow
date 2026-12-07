@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, FormEvent } from 'react'
+import { useLocalToday } from '@/lib/hooks/useLocalToday'
 import { useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
 import type { PricingData } from '@/lib/booking/pricing'
@@ -69,7 +70,7 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
   const returnInputRef = useRef<HTMLInputElement>(null)
 
   // Local date (YYYY-MM-DD) of the visitor, not UTC: after midnight in Europe UTC is still yesterday.
-  const today = new Date().toLocaleDateString('en-CA')
+  const today = useLocalToday()
 
   // Apply timeline range-click prefill: set vehicle + pickup date + optional return date
   useEffect(() => {
@@ -194,7 +195,7 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
           <input
             id="wf-pickup"
             type="date"
-            min={today}
+            min={today || undefined}
             value={pickupDate}
             onChange={e => {
               setPickupDate(e.target.value)
@@ -212,7 +213,7 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
             id="wf-return"
             ref={returnInputRef}
             type="date"
-            min={pickupDate || today}
+            min={pickupDate || today || undefined}
             value={returnDate}
             onChange={e => setReturnDate(e.target.value)}
             style={INPUT_STYLE}
