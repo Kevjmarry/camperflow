@@ -1159,6 +1159,10 @@
         "reminderDisabled": "Připomínka vypnuta · Zapnout",
         "sentAt": "Odesláno · {date}",
         "clear": "Smazat"
+      },
+      "payInFull": {
+        "hint": "Rezervováno {days} dní před vyzvednutím. Vaše pravidlo: pozdní rezervace platí celou částku, takže není co doplácet.",
+        "setFull": "Nastavit 100 % předem"
       }
     },
     "tripDetails": {
@@ -2862,7 +2866,8 @@
         "notWith": "Nelze rezervovat spolu s {name}",
         "needsAsk": "Vyžaduje {name} – zeptejte se nás",
         "onRequest": "Na vyžádání – půjčovna to potvrdí"
-      }
+      },
+      "payInFull": "Při rezervaci takto krátce před vyzvednutím se platí celá cena při rezervaci."
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu."
   },

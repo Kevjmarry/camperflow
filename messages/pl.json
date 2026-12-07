@@ -1159,6 +1159,10 @@
         "reminderDisabled": "Przypomnienie wyłączone · Włącz",
         "sentAt": "Wysłano · {date}",
         "clear": "Wyczyść"
+      },
+      "payInFull": {
+        "hint": "Zarezerwowano {days} dni przed odbiorem. Twoja zasada: późne rezerwacje płacą całość, więc nie ma dopłaty do zafakturowania.",
+        "setFull": "Ustaw 100% z góry"
       }
     },
     "tripDetails": {
@@ -2862,7 +2866,8 @@
         "notWith": "Nie można zarezerwować razem z {name}",
         "needsAsk": "Wymaga {name} – zapytaj nas",
         "onRequest": "Na życzenie – wypożyczalnia to potwierdzi"
-      }
+      },
+      "payInFull": "Przy rezerwacji tak krótko przed odbiorem cała cena jest płatna przy rezerwacji."
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu."
   },

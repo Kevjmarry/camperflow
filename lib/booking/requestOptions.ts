@@ -73,4 +73,6 @@ export interface RequestOptions {
   terms?: RequestTerms | null
   /** Added by the widget page: a valid returning-guest offer (migration 125), sent with the request. */
   rebook?: { code: string; percent: number } | null
+  /** Added by the widget page: "late bookings pay in full" days (company_settings.final_payment_urgent_days). */
+  pay_in_full_days?: number | null
 }

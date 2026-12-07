@@ -102,7 +102,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   const [{ data: rawSettings }, { data: rawCompany }] = await Promise.all([
     supabase
       .from("company_settings")
-      .select("company_timezone, widget_public_enabled, widget_vehicle_ids, widget_show_header, widget_header_title, widget_header_subtitle, booking_requests_enabled")
+      .select("company_timezone, widget_public_enabled, widget_vehicle_ids, widget_show_header, widget_header_title, widget_header_subtitle, booking_requests_enabled, final_payment_urgent_days")
       .eq("id", companyId)
       .maybeSingle(),
     supabase
@@ -120,6 +120,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     widget_header_title: string | null;
     widget_header_subtitle: string | null;
     booking_requests_enabled: boolean | null;
+    final_payment_urgent_days: number | null;
   } | null;
 
   const companyRow = rawCompany as {
@@ -190,7 +191,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     // T&C (migration 105): the current version in the guest's language, or the company default.
     if (requestOptions) {
       const { data: termsRaw } = await publicClient.rpc("get_widget_terms", { p_company_id: companyId, p_locale: locale });
-      requestOptions = { ...requestOptions, terms: (termsRaw ?? null) as RequestTerms | null };
+      requestOptions = { ...requestOptions, terms: (termsRaw ?? null) as RequestTerms | null, pay_in_full_days: settings.final_payment_urgent_days ?? null };
     }
   }
 
