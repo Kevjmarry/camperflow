@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, FormEvent } from 'react'
+import { useLocalToday } from '@/lib/hooks/useLocalToday'
 import { useLocale, useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
 import { quote, localName, formatMoney, isSkippable, type PricingData } from '@/lib/booking/pricing'
@@ -78,7 +79,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   useEffect(() => { startedAt.current = Date.now() }, [])
 
   // Local date (YYYY-MM-DD) of the visitor, not UTC: after midnight in Europe UTC is still yesterday.
-  const today = new Date().toLocaleDateString('en-CA')
+  const today = useLocalToday()
 
   useEffect(() => {
     if (prefill == null) return
@@ -281,14 +282,14 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           <label htmlFor="wf-pickup" style={LABEL_STYLE}>
             {t('enquiry.pickupLabel')} <span style={{ color: '#ef4444' }}>*</span>
           </label>
-          <input id="wf-pickup" type="date" min={today} value={pickupDate} style={INPUT_STYLE} required
+          <input id="wf-pickup" type="date" min={today || undefined} value={pickupDate} style={INPUT_STYLE} required
             onChange={e => { setPickupDate(e.target.value); if (returnDate && e.target.value >= returnDate) setReturnDate('') }} />
         </div>
         <div style={{ flex: '1 1 160px' }}>
           <label htmlFor="wf-return" style={LABEL_STYLE}>
             {t('enquiry.returnLabel')} <span style={{ color: '#ef4444' }}>*</span>
           </label>
-          <input id="wf-return" ref={returnInputRef} type="date" min={pickupDate || today} value={returnDate}
+          <input id="wf-return" ref={returnInputRef} type="date" min={pickupDate || today || undefined} value={returnDate}
             onChange={e => setReturnDate(e.target.value)} style={INPUT_STYLE} required />
         </div>
       </div>
