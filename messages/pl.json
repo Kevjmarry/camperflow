@@ -1943,7 +1943,10 @@
         "noReviewUrlWarning": "Nie dodano jeszcze publicznego linku do opinii. Goście, którzy wystawią pozytywną opinię, nie zobaczą przycisku do recenzji dopóki to pole nie zostanie wypełnione.",
         "previewFeedbackPage": "Podgląd procesu opinii gościa",
         "previewFeedbackNoBooking": "Nie znaleziono rezerwacji — dodaj rezerwację, aby wyświetlić podgląd."
-      }
+      },
+      "moreOptions": "Więcej opcji",
+      "fewerOptions": "Mniej opcji",
+      "editMessage": "Edytuj wiadomość"
     },
     "extrasCatalog": {
       "title": "Katalog dodatków",

@@ -1943,7 +1943,10 @@
         "noReviewUrlWarning": "Zatiaľ nebol pridaný žiadny odkaz na verejné hodnotenie. Hostia s pozitívnou spätnou väzbou neuvidia tlačidlo hodnotenia, kým nebude toto pole vyplnené.",
         "previewFeedbackPage": "Náhľad toku spätnej väzby hostí",
         "previewFeedbackNoBooking": "Žiadne rezervácie – pridajte rezerváciu, aby ste mohli zobraziť náhľad."
-      }
+      },
+      "moreOptions": "Ďalšie možnosti",
+      "fewerOptions": "Menej možností",
+      "editMessage": "Upraviť správu"
     },
     "extrasCatalog": {
       "title": "Katalóg doplnkov",

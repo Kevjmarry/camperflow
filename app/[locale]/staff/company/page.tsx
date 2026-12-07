@@ -52,6 +52,9 @@ export default function CompanySettingsPage() {
   const [preArrivalRemindersEnabled, setPreArrivalRemindersEnabled] = useState(true);
   const [returnPrepRemindersEnabled, setReturnPrepRemindersEnabled] = useState(true);
   const [preArrivalTemplate, setPreArrivalTemplate] = useState('');
+  // Density audit: message templates and the rarer balance settings fold away until asked for.
+  const [openFold, setOpenFold] = useState<Record<string, boolean>>({});
+  const toggleFold = (k: string) => setOpenFold((o) => ({ ...o, [k]: !o[k] }));
   const [returnPrepTemplate, setReturnPrepTemplate] = useState('');
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
@@ -734,6 +737,11 @@ export default function CompanySettingsPage() {
                             {t("reminders.balanceInvoice.windowHelper")}
                           </p>
                         </div>
+                        <button type="button" className="btn btn-secondary" data-testid="reminder-balance-more" aria-expanded={!!openFold.balance}
+                          onClick={() => toggleFold('balance')} style={{ alignSelf: "flex-start", fontSize: "13px" }}>
+                          {t(openFold.balance ? "reminders.fewerOptions" : "reminders.moreOptions")} {openFold.balance ? "▾" : "▸"}
+                        </button>
+                        {openFold.balance && (<>
                         <div>
                           <label htmlFor="final_payment_urgent_days" className="label">{t("reminders.balanceInvoice.cutoffLabel")}</label>
                           <input
@@ -763,6 +771,7 @@ export default function CompanySettingsPage() {
                             {t("reminders.balanceInvoice.customWindowHelper")}
                           </p>
                         </div>
+                        </>)}
                       </div>
                     </>
                   )}
@@ -800,6 +809,11 @@ export default function CompanySettingsPage() {
                         {t("reminders.preArrival.windowHelper")}
                       </p>
                     </div>
+                    <button type="button" className="btn btn-secondary" data-testid="reminder-edit-pre-arrival" aria-expanded={!!openFold.preArrival}
+                      onClick={() => toggleFold('preArrival')} style={{ alignSelf: "flex-start", fontSize: "13px" }}>
+                      {t("reminders.editMessage")} {openFold.preArrival ? "▾" : "▸"}
+                    </button>
+                    {openFold.preArrival && (
                     <div>
                     <label htmlFor="pre_arrival_template" className="label">
                       {t("reminders.preArrival.templateLabel")}
@@ -818,6 +832,7 @@ export default function CompanySettingsPage() {
                       {t("reminders.preArrival.templateHelper")}
                     </p>
                   </div>
+                    )}
                   </div>
                 </div>
 
@@ -853,6 +868,11 @@ export default function CompanySettingsPage() {
                         {t("reminders.returnPrep.windowHelper")}
                       </p>
                     </div>
+                    <button type="button" className="btn btn-secondary" data-testid="reminder-edit-return-prep" aria-expanded={!!openFold.returnPrep}
+                      onClick={() => toggleFold('returnPrep')} style={{ alignSelf: "flex-start", fontSize: "13px" }}>
+                      {t("reminders.editMessage")} {openFold.returnPrep ? "▾" : "▸"}
+                    </button>
+                    {openFold.returnPrep && (
                     <div>
                     <label htmlFor="return_prep_template" className="label">
                       {t("reminders.returnPrep.templateLabel")}
@@ -871,6 +891,7 @@ export default function CompanySettingsPage() {
                       {t("reminders.returnPrep.templateHelper")}
                     </p>
                   </div>
+                    )}
                   </div>
                 </div>
 

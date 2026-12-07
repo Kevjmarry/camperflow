@@ -1943,7 +1943,10 @@
         "noReviewUrlWarning": "Noch kein öffentlicher Bewertungslink hinterlegt. Gäste mit positivem Feedback sehen keinen Bewertungsbutton, bis dieser ausgefüllt ist.",
         "previewFeedbackPage": "Gäste-Feedback-Flow vorschau",
         "previewFeedbackNoBooking": "Keine Buchungen gefunden – fügen Sie eine Buchung hinzu, um eine Vorschau anzuzeigen."
-      }
+      },
+      "moreOptions": "Weitere Optionen",
+      "fewerOptions": "Weniger Optionen",
+      "editMessage": "Nachricht bearbeiten"
     },
     "extrasCatalog": {
       "title": "Extras-Katalog",

@@ -1943,7 +1943,10 @@
         "noReviewUrlWarning": "No public review link added yet. Guests who give positive feedback won't see a review button until this is filled in.",
         "previewFeedbackPage": "Preview guest feedback flow",
         "previewFeedbackNoBooking": "No bookings found — add a booking to preview."
-      }
+      },
+      "moreOptions": "More options",
+      "fewerOptions": "Fewer options",
+      "editMessage": "Edit message"
     },
     "extrasCatalog": {
       "title": "Extras catalog",

@@ -1943,7 +1943,10 @@
         "noReviewUrlWarning": "Zatím nebyl přidán žádný odkaz na veřejné hodnocení. Hosté, kteří dají kladnou zpětnou vazbu, neuvidí tlačítko recenze, dokud toto pole nevyplníte.",
         "previewFeedbackPage": "Náhled průběhu zpětné vazby hosta",
         "previewFeedbackNoBooking": "Žádné rezervace nenalezeny — přidejte rezervaci pro náhled."
-      }
+      },
+      "moreOptions": "Další možnosti",
+      "fewerOptions": "Méně možností",
+      "editMessage": "Upravit zprávu"
     },
     "extrasCatalog": {
       "title": "Katalog doplňků",
