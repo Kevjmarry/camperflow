@@ -550,7 +550,7 @@
       "operations": "Provoz",
       "bookings": "Rezervace",
       "vehicles": "Vozidla",
-      "checklists": "Kontrolní seznamy",
+      "checklists": "Stav",
       "guestContent": "Obsah pro hosty",
       "team": "Tým zaměstnanců",
       "customers": "Zákazníci",
@@ -933,6 +933,21 @@
         "today": "Dnes",
         "tomorrow": "Zítra",
         "days": "{count} dní"
+      },
+      "condition": {
+        "title": "Stav vozidel",
+        "summary": "{issues, plural, one {# otevřený problém} few {# otevřené problémy} other {# otevřených problémů}} na {vehicles, plural, one {# vozidle} other {# vozidlech}}",
+        "allGood": "Žádné otevřené problémy — všechna vozidla jsou v pořádku.",
+        "templates": "Šablony kontrolních seznamů",
+        "noVehicles": "Zatím žádná vozidla.",
+        "noVehicle": "Bez vozidla",
+        "problems": "{n, plural, one {# problém} few {# problémy} other {# problémů}}",
+        "ok": "OK",
+        "openDays": "{n, plural, =0 {otevřeno dnes} one {otevřeno # den} few {otevřeno # dny} other {otevřeno # dní}}",
+        "toDo": "Kontroly k provedení",
+        "recentDone": "Poslední dokončené kontroly ({n})",
+        "nothingYet": "Zatím žádné kontroly.",
+        "issue": "Problém"
       }
     },
     "bookings": {

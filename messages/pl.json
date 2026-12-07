@@ -550,7 +550,7 @@
       "operations": "Operacje",
       "bookings": "Rezerwacje",
       "vehicles": "Pojazdy",
-      "checklists": "Listy kontrolne",
+      "checklists": "Stan",
       "guestContent": "Treści dla gości",
       "team": "Zespół",
       "customers": "Klienci",
@@ -933,6 +933,21 @@
         "today": "Dzisiaj",
         "tomorrow": "Jutro",
         "days": "{count} dni"
+      },
+      "condition": {
+        "title": "Stan pojazdów",
+        "summary": "{issues, plural, one {# otwarty problem} few {# otwarte problemy} other {# otwartych problemów}} w {vehicles, plural, one {# pojeździe} other {# pojazdach}}",
+        "allGood": "Brak otwartych problemów — wszystkie pojazdy są sprawne.",
+        "templates": "Szablony list kontrolnych",
+        "noVehicles": "Brak pojazdów.",
+        "noVehicle": "Bez pojazdu",
+        "problems": "{n, plural, one {# problem} few {# problemy} other {# problemów}}",
+        "ok": "OK",
+        "openDays": "{n, plural, =0 {zgłoszone dziś} one {otwarte # dzień} other {otwarte # dni}}",
+        "toDo": "Listy do wykonania",
+        "recentDone": "Ostatnio ukończone listy ({n})",
+        "nothingYet": "Brak list kontrolnych.",
+        "issue": "Problem"
       }
     },
     "bookings": {
