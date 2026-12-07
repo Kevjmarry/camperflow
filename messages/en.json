@@ -732,7 +732,9 @@
         "attentionIssue": "Attention issue",
         "expiredPrefix": "Expired",
         "expiringPrefix": "Due soon:",
-        "checklistFlag": "Checklist flag"
+        "checklistFlag": "Checklist flag",
+        "expiredCount": "{n, plural, one {# expired document} other {# expired documents}}",
+        "expiringCount": "{n, plural, one {# document due soon} other {# documents due soon}}"
       },
       "reminders": {
         "title": "Reminders",

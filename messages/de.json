@@ -725,7 +725,9 @@
         "attentionIssue": "Aufmerksamkeit erforderlich",
         "expiredPrefix": "Abgelaufen:",
         "expiringPrefix": "Bald fällig:",
-        "checklistFlag": "Checklisten-Markierung"
+        "checklistFlag": "Checklisten-Markierung",
+        "expiredCount": "{n, plural, one {# abgelaufenes Dokument} other {# abgelaufene Dokumente}}",
+        "expiringCount": "{n, plural, one {# Dokument läuft bald ab} other {# Dokumente laufen bald ab}}"
       },
       "reminders": {
         "title": "Erinnerungen",

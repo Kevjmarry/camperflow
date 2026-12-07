@@ -122,7 +122,8 @@ export default async function OperationsPage({
   const truncate = (s: string, n = 22) => s.length > n ? s.slice(0, n - 1) + '…' : s
 
   // Build compact attention strip — deduped by vehicleId+bookingId, capped at 5
-  type Chip = { label: string; severity: 'critical' | 'warning'; href?: string }
+  // kind: expired / expiring compliance documents are counted into one chip per vehicle (density audit).
+  type Chip = { label: string; severity: 'critical' | 'warning'; href?: string; kind?: 'expired' | 'expiring' }
   type AttentionItem = { key: string; line1: string; vehicleId?: string; chips: Chip[]; severity: 'block' | 'warn' }
   const attentionItems: AttentionItem[] = []
   const seenKeys = new Set<string>()
@@ -152,6 +153,7 @@ export default async function OperationsPage({
     if (p.hasExpiredCompliance && !blockedVehicleByName.has(p.vehicleName)) chips.push({
       label: p.expiredComplianceName ? `${t('attentionChip.expiredPrefix')} ${p.expiredComplianceName}` : t('attentionChip.expiredCompliance'),
       severity: 'critical',
+      kind: 'expired',
       href: p.vehicleId ? `/${locale}/staff/vehicles/${p.vehicleId}#compliance` : undefined,
     })
     if (p.hasOpenVehicleIssue && !blockedVehicleByName.has(p.vehicleName)) chips.push({
@@ -187,6 +189,7 @@ export default async function OperationsPage({
     if (p.hasExpiredCompliance && !blockedVehicleByName.has(p.vehicleName)) chips.push({
       label: p.expiredComplianceName ? `${t('attentionChip.expiredPrefix')} ${p.expiredComplianceName}` : t('attentionChip.expiredCompliance'),
       severity: 'critical',
+      kind: 'expired',
       href: p.vehicleId ? `/${locale}/staff/vehicles/${p.vehicleId}#compliance` : undefined,
     })
     if (p.hasOpenVehicleIssue && !blockedVehicleByName.has(p.vehicleName)) chips.push({
@@ -217,10 +220,10 @@ export default async function OperationsPage({
       : `/${locale}/staff/vehicles/${v.id}#issues`
     const signalChips: Chip[] = []
     for (const name of v.expiredComplianceNames) {
-      signalChips.push({ label: `${t('attentionChip.expiredPrefix')} ${name}`, severity: 'critical', href: complianceHref })
+      signalChips.push({ label: `${t('attentionChip.expiredPrefix')} ${name}`, severity: 'critical', href: complianceHref, kind: 'expired' })
     }
     for (const name of v.warningComplianceNames) {
-      signalChips.push({ label: `${t('attentionChip.expiringPrefix')} ${name}`, severity: 'warning', href: complianceHref })
+      signalChips.push({ label: `${t('attentionChip.expiringPrefix')} ${name}`, severity: 'warning', href: complianceHref, kind: 'expiring' })
     }
     for (const issue of v.openVehicleIssues) {
       signalChips.push({
@@ -253,7 +256,33 @@ export default async function OperationsPage({
     }, `vehicle-${v.id}`)
   }
 
-  const urgentItems = attentionItems.slice(0, 5)
+  // One row per vehicle: a vehicle with several bookings in the window used to get a row per
+  // booking (the later ones empty). Merge them, drop duplicate chips and rows with nothing to say.
+  const mergedItems: AttentionItem[] = []
+  for (const item of attentionItems) {
+    const same = mergedItems.find((m) => (item.vehicleId && m.vehicleId === item.vehicleId) || m.line1 === item.line1)
+    if (!same) { mergedItems.push({ ...item, chips: [...item.chips] }); continue }
+    same.vehicleId = same.vehicleId ?? item.vehicleId
+    if (item.severity === 'block') same.severity = 'block'
+    for (const c of item.chips) if (!same.chips.some((x) => x.label === c.label)) same.chips.push(c)
+  }
+  // Expired / expiring documents: one counted chip each (the full list unfolds below the row).
+  const compact = (item: AttentionItem): Chip[] => {
+    const expired = item.chips.filter((c) => c.kind === 'expired')
+    const expiring = item.chips.filter((c) => c.kind === 'expiring')
+    const docsHref = item.vehicleId ? `/${locale}/staff/vehicles/${item.vehicleId}#compliance` : undefined
+    return [
+      ...item.chips.filter((c) => !c.kind && c.severity === 'critical'),
+      ...(expired.length ? [{ label: t('attentionChip.expiredCount', { n: expired.length }), severity: 'critical' as const, href: docsHref }] : []),
+      ...item.chips.filter((c) => !c.kind && c.severity === 'warning'),
+      ...(expiring.length ? [{ label: t('attentionChip.expiringCount', { n: expiring.length }), severity: 'warning' as const, href: docsHref }] : []),
+    ]
+  }
+  const urgentItems = mergedItems
+    .filter((item) => item.chips.length > 0)
+    .sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'block' ? -1 : 1))
+    .slice(0, 5)
+    .map((item) => ({ ...item, summary: compact(item), grouped: item.chips.some((c) => c.kind) }))
 
   // Build the Next pickup tile feed: today's active pickups first, then upcoming.
   // This ensures pickups that are happening now or are overdue stay visible.
@@ -332,6 +361,8 @@ export default async function OperationsPage({
         ops-inner-card resets to transparent/no-border so all sections sit inside one unified card.
       */}
       <style>{`
+        .ops-attention-details > summary::-webkit-details-marker { display: none; }
+        .ops-attention-details[open] .ops-attention-caret { display: inline-block; transform: rotate(90deg); }
         @media (min-width: 768px) {
           /* Density audit: no big card around the section cards on desktop. */
           .ops-outer-card {
@@ -401,40 +432,49 @@ export default async function OperationsPage({
                       </span>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      {urgentItems.map((item) => (
-                        <div
-                          key={item.key}
-                          className="ops-attention-row"
-                          style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            padding: '6px var(--space-3)',
-                            background: 'rgb(var(--surface))',
-                            border: '1px solid rgb(var(--border))',
-                            borderRadius: 'var(--radius)',
-                            gap: 'var(--space-4)',
-                            flexWrap: 'wrap',
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                            {item.vehicleId ? (
-                              <Link href={`/${locale}/staff/vehicles/${item.vehicleId}`} style={{ fontSize: '13px', fontWeight: 500, color: 'rgb(var(--text))', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textDecoration: 'none' }}>
-                                {item.line1}
-                              </Link>
-                            ) : (
-                              <span style={{ fontSize: '13px', fontWeight: 500, color: 'rgb(var(--text))', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                {item.line1}
-                              </span>
-                            )}
-                          </div>
-                          <div className="ops-attention-chips" style={{ display: 'flex', gap: '4px', flexShrink: 0, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                            {item.chips.map((chip, i) => (
+                      {urgentItems.map((item) => {
+                        const name = item.vehicleId ? (
+                          <Link href={`/${locale}/staff/vehicles/${item.vehicleId}`} style={{ fontSize: '13px', fontWeight: 500, color: 'rgb(var(--text))', textDecoration: 'none', overflowWrap: 'anywhere' }}>
+                            {item.line1}
+                          </Link>
+                        ) : (
+                          <span style={{ fontSize: '13px', fontWeight: 500, color: 'rgb(var(--text))', overflowWrap: 'anywhere' }}>{item.line1}</span>
+                        )
+                        const summary = (
+                          <div className="ops-attention-chips" style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', minWidth: 0 }}>
+                            {item.summary.map((chip, i) => (
                               <StatusChip key={`${chip.label}-${i}`} label={chip.label} severity={chip.severity} href={chip.href} />
                             ))}
                           </div>
-                        </div>
-                      ))}
+                        )
+                        const rowStyle: React.CSSProperties = {
+                          display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2) var(--space-4)', flexWrap: 'wrap',
+                        }
+                        return (
+                          <div key={item.key} className="ops-attention-row" data-vehicle={item.vehicleId ?? ''} data-chips={item.chips.length}
+                            style={{ padding: '6px var(--space-3)', background: 'rgb(var(--surface))', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', minWidth: 0 }}>
+                            {item.grouped ? (
+                              // The full list of documents unfolds under the row.
+                              <details className="ops-attention-details">
+                                <summary style={{ ...rowStyle, cursor: 'pointer', listStyle: 'none' }}>
+                                  {name}
+                                  <span style={{ display: 'flex', gap: '6px', alignItems: 'center', minWidth: 0 }}>
+                                    {summary}
+                                    <span aria-hidden className="ops-attention-caret" style={{ fontSize: '11px', color: 'rgb(var(--muted))' }}>▸</span>
+                                  </span>
+                                </summary>
+                                <div data-testid="ops-attention-all" style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '6px' }}>
+                                  {item.chips.map((chip, i) => (
+                                    <StatusChip key={`${chip.label}-${i}`} label={chip.label} severity={chip.severity} href={chip.href} />
+                                  ))}
+                                </div>
+                              </details>
+                            ) : (
+                              <div style={rowStyle}>{name}{summary}</div>
+                            )}
+                          </div>
+                        )
+                      })}
                     </div>
                   </div>
                 )}

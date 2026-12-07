@@ -725,7 +725,9 @@
         "attentionIssue": "Problém vyžadujúci pozornosť",
         "expiredPrefix": "Vypršané:",
         "expiringPrefix": "Čoskoro vyprší:",
-        "checklistFlag": "Príznak checklistu"
+        "checklistFlag": "Príznak checklistu",
+        "expiredCount": "{n, plural, one {# neplatný doklad} few {# neplatné doklady} other {# neplatných dokladov}}",
+        "expiringCount": "{n, plural, one {# doklad čoskoro vyprší} few {# doklady čoskoro vypršia} other {# dokladov čoskoro vyprší}}"
       },
       "reminders": {
         "title": "Pripomienky",

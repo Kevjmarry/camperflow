@@ -725,7 +725,9 @@
         "attentionIssue": "Problem wymagający uwagi",
         "expiredPrefix": "Wygasłe",
         "expiringPrefix": "Wygasa wkrótce:",
-        "checklistFlag": "Flaga listy kontrolnej"
+        "checklistFlag": "Flaga listy kontrolnej",
+        "expiredCount": "{n, plural, one {# nieważny dokument} few {# nieważne dokumenty} many {# nieważnych dokumentów} other {# nieważnych dokumentów}}",
+        "expiringCount": "{n, plural, one {# dokument wkrótce wygasa} few {# dokumenty wkrótce wygasają} many {# dokumentów wkrótce wygasa} other {# dokumentów wkrótce wygasa}}"
       },
       "reminders": {
         "title": "Przypomnienia",
