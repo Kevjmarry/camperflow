@@ -859,7 +859,7 @@
       "loading": "Loading…",
       "backToDashboard": "Back to dashboard",
       "title": "Checklists",
-      "subtitle": "Manage pickup, return, and cleaning checklists",
+      "subtitle": "Manage handover, return, and cleaning checklists",
       "manageTemplates": "Manage Default Checklists",
       "filters": {
         "scope": "Scope:",
@@ -878,7 +878,7 @@
       },
       "checklistTypes": {
         "cleaning": "Cleaning",
-        "pickup": "Pickup",
+        "pickup": "Handover",
         "return": "Return",
         "handover": "Handover",
         "guest_prereturn": "Guest Pre-Return",
@@ -1207,7 +1207,7 @@
         "return": "Return Checklist",
         "cleaning": "Cleaning Checklist",
         "mechanical": "Mechanical Checklist",
-        "pickup": "Pickup Preparation Checklist"
+        "pickup": "Handover Checklist"
       }
     },
     "action": {
@@ -1233,7 +1233,7 @@
       "cancelFailed": "Failed to cancel booking",
       "deleteFailed": "Failed to delete booking",
       "deletePermissionDenied": "Permission denied: You do not have access to delete this booking",
-      "pickupChecklistRequired": "The pickup checklist must be completed before marking this booking as on rent.",
+      "pickupChecklistRequired": "The handover checklist must be completed before marking this booking as on rent.",
       "returnChecklistRequired": "The return checklist must be completed before marking this booking as completed.",
       "customerLoadFailed": "Failed to load customer record",
       "reminderMarkFailed": "Failed to mark reminder",
@@ -1252,7 +1252,7 @@
       "cancelBooking": "Cancel this booking? This will set status to cancelled.",
       "deleteBooking": "Are you sure you want to delete this booking? This cannot be undone."
     },
-    "pickupChecklistReopenHint": "Pickup checklist was previously completed. You can edit it and complete again.",
+    "pickupChecklistReopenHint": "The handover checklist was previously completed. You can edit it and complete again.",
     "revert": {
       "button": "Revert handover",
       "modalTitle": "Revert handover",
@@ -2084,7 +2084,7 @@
     "pageSubtitle": "Define a new checklist template for bookings or vehicle maintenance.",
     "sectionTitle": "Template Details",
     "fieldName": "Name",
-    "fieldNamePlaceholder": "e.g. Standard Pickup Checklist",
+    "fieldNamePlaceholder": "e.g. Standard Handover Checklist",
     "fieldAppliesTo": "Applies to",
     "scopeBookingLabel": "Booking — tracks tasks for a specific rental",
     "scopeVehicleLabel": "Vehicle — tracks tasks for a specific van",
@@ -2097,7 +2097,7 @@
     "errorCreateFailed": "Failed to create template."
   },
   "checklistTypeLabels": {
-    "pickup": "Pickup",
+    "pickup": "Handover",
     "return": "Return",
     "handover": "Handover",
     "cleaning": "Cleaning",
@@ -2183,7 +2183,7 @@
     "lifecycleStages": {
       "bookingCreated": "Booking Created",
       "confirmed": "Confirmed",
-      "pickup": "Pickup",
+      "pickup": "Handover",
       "return": "Return",
       "cleaning": "Cleaning",
       "ready": "Ready"
@@ -2331,7 +2331,7 @@
     "sectionProgress": "{completed}/{total} completed",
     "typeUnknown": "Checklist",
     "type_handover": "Handover checklist",
-    "type_pickup": "Pickup checklist",
+    "type_pickup": "Handover checklist",
     "type_return": "Return checklist",
     "type_cleaning": "Cleaning checklist",
     "type_mechanical": "Mechanical checklist",
@@ -2413,7 +2413,7 @@
     "historyFlagged": "Flagged",
     "historySnapshotStatus": "Previous status",
     "historySnapshotCompletedAt": "Previously completed at",
-    "pickupModeIntro": "This pickup follows three phases: a host-led hospitality tour first, then an evidence audit, and finally office paperwork to close.",
+    "pickupModeIntro": "This handover follows three phases: a host-led hospitality tour first, then an evidence audit, and finally office paperwork to close.",
     "handoverModeIntro": "This handover follows three phases: a host-led hospitality tour first, then an evidence audit, and finally office paperwork to close.",
     "phase1Label": "Hospitality Tour",
     "phase1Desc": "Walk the guest through the vehicle together — controls, features, emergency kit, and anything they need to know. No items to tick here; this is your guided, hands-free walkthrough.",
