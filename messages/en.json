@@ -2687,7 +2687,8 @@
       "lastTrip": "{vehicle} · {date}",
       "never": "No bookings yet",
       "noVehicle": "Vehicle not set",
-      "trips": "{n, plural, one {# trip} other {# trips}}"
+      "trips": "{n, plural, one {# trip} other {# trips}}",
+      "returning": "{percent}% returning"
     }
   },
   "staffCustomerDetail": {

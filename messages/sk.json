@@ -2687,7 +2687,8 @@
       "lastTrip": "{vehicle} · {date}",
       "never": "Zatiaľ bez rezervácií",
       "noVehicle": "Vozidlo nezadané",
-      "trips": "{n, plural, one {# cesta} few {# cesty} other {# ciest}}"
+      "trips": "{n, plural, one {# cesta} few {# cesty} other {# ciest}}",
+      "returning": "{percent} % vracajúci sa"
     }
   },
   "staffCustomerDetail": {
