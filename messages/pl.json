@@ -1231,7 +1231,8 @@
       "returnChecklistRequired": "Lista kontrolna zwrotu musi zostać ukończona przed oznaczeniem rezerwacji jako Zakończona.",
       "customerLoadFailed": "Nie udało się wczytać danych klienta",
       "reminderMarkFailed": "Nie udało się oznaczyć przypomnienia",
-      "overlap": "Pojazd jest już zarezerwowany w tym czasie (rezerwacja {bookingNumber}). Wybierz inne daty lub inny pojazd."
+      "overlap": "Pojazd jest już zarezerwowany w tym czasie (rezerwacja {bookingNumber}). Wybierz inne daty lub inny pojazd.",
+      "deleteHasRecords": "Ta rezerwacja ma podpisaną umowę lub ukończoną checklistę, które muszą zostać zachowane jako dokumentacja. Zamiast usuwać rezerwację, anuluj ją."
     },
     "warning": {
       "vehicleConflict": "Uwaga: pojazd jest już zarezerwowany w tym okresie (rezerwacja {bookingNumber}). Wybierz inny pojazd lub termin.",
@@ -1350,7 +1351,8 @@
       "saveFailed": "Nie udało się zapisać zmian",
       "deactivateFailed": "Nie udało się dezaktywować pracownika",
       "deleteActiveMember": "Możesz usuwać tylko nieaktywnych pracowników.",
-      "inviteFailed": "Nie udało się wysłać zaproszenia."
+      "inviteFailed": "Nie udało się wysłać zaproszenia.",
+      "adminEmailOnly": "Tylko administrator może zmienić e-mail logowania administratora."
     },
     "passwordRequired": "Wprowadź nowe hasło i potwierdź je.",
     "passwordMismatch": "Hasła nie są zgodne.",
@@ -2274,7 +2276,8 @@
     "removeOptionAria": "Usuń opcję",
     "addOption": "+ Dodaj opcję",
     "dragToReorderAria": "Przeciągnij, aby zmienić kolejność",
-    "dragToReorderSectionAria": "Przeciągnij sekcję, aby zmienić kolejność"
+    "dragToReorderSectionAria": "Przeciągnij sekcję, aby zmienić kolejność",
+    "errorDeleteHasCompleted": "Ten szablon ma ukończone checklisty. Są przechowywane jako dokumentacja, więc szablonu nie można usunąć. Pozostaw go nieaktywnym."
   },
   "checklistDetail": {
     "backToBooking": "Powrót do rezerwacji",

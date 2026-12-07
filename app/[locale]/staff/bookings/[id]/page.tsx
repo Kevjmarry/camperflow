@@ -951,6 +951,24 @@ export default function BookingDetailPage() {
   };
 
   const handleDelete = async () => {
+    // A signed contract or a completed checklist is evidence: deleting the booking would delete it
+    // too (contracts cascade; checklists lose their booking). Cancel the booking instead.
+    if (booking) {
+      const [signed, completed] = await Promise.all([
+        supabase.from('contracts').select('id', { count: 'exact', head: true })
+          .eq('booking_id', id).eq('company_id', booking.company_id).eq('status', 'signed'),
+        supabase.from('checklist_instances').select('id', { count: 'exact', head: true })
+          .eq('booking_id', id).eq('company_id', booking.company_id).eq('status', 'completed'),
+      ]);
+      if (signed.error || completed.error) {
+        setError(t("error.deleteFailed"));
+        return;
+      }
+      if ((signed.count ?? 0) > 0 || (completed.count ?? 0) > 0) {
+        setError(t("error.deleteHasRecords"));
+        return;
+      }
+    }
     if (!confirm(t("confirm.deleteBooking"))) return;
     try {
       setSaving(true);
@@ -1966,7 +1984,7 @@ export default function BookingDetailPage() {
             )}
 
             {error && (
-              <div style={{
+              <div data-testid="booking-detail-error" style={{
                 padding: 'var(--space-3) var(--space-4)',
                 background: 'rgb(var(--error) / 0.1)',
                 border: '1px solid rgb(var(--error) / 0.3)',
@@ -2001,6 +2019,7 @@ export default function BookingDetailPage() {
               <button
                 type="button"
                 onClick={handleDelete}
+                data-testid="booking-delete"
                 className="btn btn-secondary"
                 disabled={saving}
                 style={{

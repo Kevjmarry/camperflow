@@ -1231,7 +1231,8 @@
       "returnChecklistRequired": "The return checklist must be completed before marking this booking as completed.",
       "customerLoadFailed": "Failed to load customer record",
       "reminderMarkFailed": "Failed to mark reminder",
-      "overlap": "The vehicle is already booked at this time (booking {bookingNumber}). Choose other dates or another vehicle."
+      "overlap": "The vehicle is already booked at this time (booking {bookingNumber}). Choose other dates or another vehicle.",
+      "deleteHasRecords": "This booking has a signed contract or a completed checklist, which must be kept as a record. Cancel the booking instead of deleting it."
     },
     "warning": {
       "vehicleConflict": "Warning: Vehicle is already booked during this period (Booking {bookingNumber}). Please choose a different vehicle or dates.",
@@ -1350,7 +1351,8 @@
       "saveFailed": "Failed to save changes",
       "deactivateFailed": "Failed to deactivate staff member",
       "deleteActiveMember": "You can only delete inactive staff members.",
-      "inviteFailed": "Failed to send invite."
+      "inviteFailed": "Failed to send invite.",
+      "adminEmailOnly": "Only an admin can change an admin's login email."
     },
     "passwordRequired": "Please enter a new password and confirm it.",
     "passwordMismatch": "Passwords do not match.",
@@ -2274,7 +2276,8 @@
     "removeOptionAria": "Remove option",
     "addOption": "+ Add option",
     "dragToReorderAria": "Drag to reorder",
-    "dragToReorderSectionAria": "Drag to reorder section"
+    "dragToReorderSectionAria": "Drag to reorder section",
+    "errorDeleteHasCompleted": "This template has completed checklists. They are kept as a record, so the template can't be deleted. Leave it inactive instead."
   },
   "checklistDetail": {
     "expressHandoverTitle": "Express handover",

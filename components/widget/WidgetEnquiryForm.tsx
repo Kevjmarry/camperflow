@@ -61,6 +61,10 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
+  const [website, setWebsite] = useState('') // honeypot: people never see or fill this
+  // Time the form was opened: the server ignores submissions made faster than a person could.
+  const startedAt = useRef(0)
+  useEffect(() => { startedAt.current = Date.now() }, [])
 
   const returnInputRef = useRef<HTMLInputElement>(null)
 
@@ -114,6 +118,8 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
           email: email.trim(),
           phone: phone.trim(),
           message: message.trim(),
+          website,
+          startedAt: startedAt.current,
         }),
       })
       const data = await res.json()
@@ -147,7 +153,13 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 520 }} noValidate>
+    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 520, position: 'relative' }} noValidate>
+
+      {/* Honeypot: hidden from people and screen readers; bots tend to fill it in. */}
+      <div aria-hidden="true" style={{ position: 'absolute', left: -10000, top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
+        <label htmlFor="we-website">Website</label>
+        <input id="we-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} />
+      </div>
 
       {/* Vehicle selector — only shown when multiple vehicles */}
       {vehicles.length > 1 && (

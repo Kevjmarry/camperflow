@@ -53,6 +53,21 @@ export async function DELETE(
     return NextResponse.json({ error: 'Deactivate this template before deleting it.' }, { status: 409 });
   }
 
+  // Completed checklists are evidence (handover/return condition, damage): deleting the template
+  // would delete them too (template_id cascades). Refuse; an inactive template stays out of the way.
+  const { count: completedCount, error: completedError } = await supabase
+    .from('checklist_instances')
+    .select('id', { count: 'exact', head: true })
+    .eq('template_id', templateId)
+    .eq('company_id', profile.company_id)
+    .eq('status', 'completed');
+  if (completedError) {
+    return NextResponse.json({ error: completedError.message }, { status: 500 });
+  }
+  if ((completedCount ?? 0) > 0) {
+    return NextResponse.json({ error: 'has_completed_checklists', count: completedCount }, { status: 409 });
+  }
+
   const serviceClient = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
