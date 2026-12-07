@@ -18,12 +18,17 @@ interface Customer {
 const hasPhone = (c: Customer) =>
   Boolean((c.email && c.email.trim()) || (c.phone && c.phone.trim()));
 
+/** Trips per client (cancelled/blocked bookings left out) and the latest pickup. */
+type TripStats = Record<string, { trips: number; last: string | null }>;
+
 function CustomerRow({
   customer,
   locale,
+  stats,
 }: {
   customer: Customer;
   locale: string;
+  stats?: { trips: number; last: string | null };
 }) {
   return (
     <tr style={{ borderBottom: "1px solid rgb(var(--border))" }}>
@@ -56,6 +61,9 @@ function CustomerRow({
       >
         {customer.phone ?? "—"}
       </td>
+      <td data-testid={`customer-trips-${customer.id}`} style={{ padding: "var(--space-3) var(--space-4)", color: "rgb(var(--text))" }}>
+        {stats?.trips ?? 0}
+      </td>
       <td
         className="customers-col-created"
         style={{
@@ -64,8 +72,8 @@ function CustomerRow({
           whiteSpace: "nowrap",
         }}
       >
-        {customer.created_at
-          ? new Date(customer.created_at).toLocaleDateString(locale, {
+        {stats?.last
+          ? new Date(stats.last).toLocaleDateString(locale, {
               day: "2-digit",
               month: "short",
               year: "numeric",
@@ -85,6 +93,7 @@ export default function CustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [tripStats, setTripStats] = useState<TripStats>({});
 
   useEffect(() => {
     async function load() {
@@ -119,6 +128,27 @@ export default function CustomersPage() {
             .order("created_at", { ascending: false }),
         ]);
         setCustomers([...(withContact ?? []), ...(noContact ?? [])]);
+
+        // Trips per client: read the company's bookings in pages (the API returns at most 1000 rows).
+        const stats: TripStats = {};
+        for (let from = 0; ; from += 1000) {
+          const { data: rows, error } = await supabase
+            .from("bookings")
+            .select("customer_id, pickup_at")
+            .eq("company_id", profile.company_id)
+            .not("customer_id", "is", null)
+            .not("status", "in", "(cancelled,blocked)")
+            .order("id")
+            .range(from, from + 999);
+          if (error || !rows) break;
+          for (const r of rows as { customer_id: string; pickup_at: string | null }[]) {
+            const s = (stats[r.customer_id] ??= { trips: 0, last: null });
+            s.trips += 1;
+            if (r.pickup_at && Date.parse(r.pickup_at) <= Date.now() && (!s.last || r.pickup_at > s.last)) s.last = r.pickup_at;
+          }
+          if (rows.length < 1000) break;
+        }
+        setTripStats(stats);
       }
       setLoading(false);
     }
@@ -161,7 +191,8 @@ export default function CustomersPage() {
         <th style={thStyle}>{t("table.name")}</th>
         <th className="customers-col-email" style={thStyle}>{t("table.email")}</th>
         <th style={thStyle}>{t("table.phone")}</th>
-        <th className="customers-col-created" style={thStyle}>{t("table.created")}</th>
+        <th style={thStyle}>{t("table.trips")}</th>
+        <th className="customers-col-created" style={thStyle}>{t("table.lastTrip")}</th>
       </tr>
     </thead>
   );
@@ -266,7 +297,7 @@ export default function CustomersPage() {
                 {tableHead}
                 <tbody>
                   {filtered.map((customer) => (
-                    <CustomerRow key={customer.id} customer={customer} locale={locale} />
+                    <CustomerRow key={customer.id} customer={customer} locale={locale} stats={tripStats[customer.id]} />
                   ))}
                 </tbody>
               </table>
@@ -280,7 +311,7 @@ export default function CustomersPage() {
                   {tableHead}
                   <tbody>
                     {withPhone.map((customer) => (
-                      <CustomerRow key={customer.id} customer={customer} locale={locale} />
+                      <CustomerRow key={customer.id} customer={customer} locale={locale} stats={tripStats[customer.id]} />
                     ))}
                   </tbody>
                 </table>
@@ -330,7 +361,7 @@ export default function CustomersPage() {
                     {tableHead}
                     <tbody>
                       {withoutPhone.map((customer) => (
-                        <CustomerRow key={customer.id} customer={customer} locale={locale} />
+                        <CustomerRow key={customer.id} customer={customer} locale={locale} stats={tripStats[customer.id]} />
                       ))}
                     </tbody>
                   </table>

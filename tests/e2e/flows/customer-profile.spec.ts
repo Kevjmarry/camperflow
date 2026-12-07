@@ -1,0 +1,80 @@
+import { test, expect } from '@playwright/test';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+
+// Client profile (migration 142): review link + staff notes saved on the client, trips, renter
+// details, guest feedback and the returning-guest discount. Makes one E2E client with one test
+// booking in the demo company and deletes both afterwards. Alpine demo companies only.
+
+const LOCALE = 'en';
+const RUN = `${Date.now()}`;
+const NAME = `E2E-Profile-${RUN}`;
+
+test.describe.configure({ mode: 'serial' });
+
+let db: SupabaseClient;
+let customerId = '';
+let tb: TestBooking | null = null;
+
+test.beforeAll(async () => {
+  db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
+  const c = await db.from('customers').insert({ company_id: DEMO_COMPANY_ID, full_name: NAME, phone: '+000000001' }).select('id').single();
+  expect(c.error).toBeNull();
+  customerId = c.data!.id as string;
+  tb = await createTestBooking(db);
+  const u = await db.from('bookings').update({ customer_id: customerId }).eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
+  expect(u.error).toBeNull();
+});
+
+test.afterAll(async () => {
+  if (tb) await db.from('bookings').delete().eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
+  if (customerId) await db.from('customers').delete().eq('id', customerId).eq('company_id', DEMO_COMPANY_ID);
+});
+
+test('staff read only their own company\'s guest feedback', async () => {
+  const own = await db.from('guest_feedback').select('company_id').limit(200);
+  expect(own.error).toBeNull();
+  for (const r of own.data ?? []) expect(r.company_id).toBe(DEMO_COMPANY_ID);
+  const others = await db.from('guest_feedback').select('id').neq('company_id', DEMO_COMPANY_ID);
+  expect(others.data ?? []).toHaveLength(0);
+});
+
+test('profile shows trips, discount, details and feedback sections', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/customers/${customerId}`);
+  await expect(page.getByTestId('customer-profile')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(NAME);
+  await expect(page.getByTestId('customer-stats')).toHaveAttribute('data-trips', '1');
+  await expect(page.getByTestId('customer-discount')).toHaveAttribute('data-state', /^(off|none)$/); // no finished trip yet
+  await expect(page.getByTestId('customer-details')).toHaveAttribute('data-has', 'false');
+  await expect(page.getByTestId('customer-feedback')).toHaveAttribute('data-count', '0');
+  await expect(page.getByTestId('customer-bookings')).toContainText(tb!.bookingNumber);
+});
+
+test('review link must be https; link and notes are saved', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/customers/${customerId}`);
+  await expect(page.getByTestId('customer-contact')).toBeVisible({ timeout: 60_000 });
+
+  await page.getByTestId('customer-review-input').fill('http://example.com/review');
+  await page.getByTestId('customer-save').click();
+  await expect(page.getByTestId('customer-save-error')).toContainText('https://', { timeout: 30_000 });
+
+  const url = `https://example.com/review/${RUN}`;
+  await page.getByTestId('customer-review-input').fill(url);
+  await page.getByTestId('customer-notes').fill('Prefers early pickup');
+  await page.getByTestId('customer-save').click();
+  await expect(page.getByTestId('customer-saved')).toBeVisible({ timeout: 30_000 });
+
+  await page.reload();
+  await expect(page.getByTestId('customer-review-link')).toHaveAttribute('href', url, { timeout: 60_000 });
+  await expect(page.getByTestId('customer-notes')).toHaveValue('Prefers early pickup');
+
+  const row = await db.from('customers').select('google_review_url, staff_notes').eq('id', customerId).eq('company_id', DEMO_COMPANY_ID).single();
+  expect(row.data).toEqual({ google_review_url: url, staff_notes: 'Prefers early pickup' });
+});
+
+test('clients list shows the number of trips', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/customers`);
+  await page.getByPlaceholder(/search/i).fill(NAME);
+  await expect(page.getByTestId(`customer-trips-${customerId}`)).toHaveText('1', { timeout: 60_000 });
+});

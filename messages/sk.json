@@ -2663,7 +2663,9 @@
       "name": "Meno",
       "email": "E-mail",
       "phone": "Telefón",
-      "created": "Vytvorené"
+      "created": "Vytvorené",
+      "trips": "Cesty",
+      "lastTrip": "Posledná cesta"
     },
     "missingPhone": "Chýbajúce kontaktné údaje ({count}) *",
     "missingPhoneNote": "* Zákazníci importovaní z vášho rezervačného systému môžu mať chýbajúce kontaktné údaje. Otvorte každý záznam a pridajte alebo aktualizujte ich, aby sa správne zobrazovali a fungovali v CamperFlow."
@@ -2697,6 +2699,47 @@
       "on_rent": "Prenajatá",
       "completed": "Dokončená",
       "cancelled": "Zrušená"
+    },
+    "profile": {
+      "contactTitle": "Kontakt a poznámky",
+      "reviewLabel": "Odkaz na ich recenziu",
+      "reviewHelper": "Vložte odkaz na recenziu, ktorú zanechali (Google, Facebook…). Google neuvádza, kto napísal ktorú recenziu.",
+      "reviewInvalid": "Odkaz na recenziu musí začínať https://",
+      "notesLabel": "Interné poznámky",
+      "notesPlaceholder": "Vidia iba zamestnanci, napr. „Preferuje skoré prevzatie“",
+      "reviewTitle": "Recenzia a spätná väzba",
+      "reviewOpen": "Otvoriť ich recenziu",
+      "reviewNone": "Zatiaľ nie je uložený odkaz na recenziu.",
+      "reviewRequests": "Odoslané žiadosti o recenziu: {n}",
+      "feedbackTitle": "Spätná väzba zo stránky hosťa",
+      "feedbackNone": "Zatiaľ žiadna spätná väzba.",
+      "stats": {
+        "trips": "Cesty",
+        "firstTrip": "Prvá cesta",
+        "lastTrip": "Posledná cesta",
+        "nextTrip": "Ďalšia cesta"
+      },
+      "discount": {
+        "title": "Zľava pre vracajúcich sa hostí",
+        "off": "Zľava pre vracajúcich sa hostí je vypnutá.",
+        "turnOn": "Nastavte ju v Cenník → Pravidlá",
+        "none": "{percent} % po ich prvej dokončenej ceste.",
+        "active": "{percent} % z ďalšej rezervácie, platí do {date}.",
+        "used": "Ich {percent} % zľava z poslednej cesty je už využitá.",
+        "expired": "Ich zľava vypršala {date}.",
+        "usedTimes": "Doteraz využitá {n, plural, one {raz} few {# krát} other {# krát}}."
+      },
+      "details": {
+        "title": "Údaje z formulára nájomcu",
+        "from": "Z rezervácie",
+        "none": "Formulár nájomcu ešte nie je vyplnený. Vypĺňa sa pri rezervácii (online check-in alebo personál).",
+        "empty": "Formulár zatiaľ neobsahuje údaje.",
+        "address": "Adresa",
+        "dateOfBirth": "Dátum narodenia",
+        "idNumber": "Č. OP / pasu",
+        "company": "Firma",
+        "driver": "Vodič {n}"
+      }
     }
   },
   "guestFeedback": {

@@ -2663,7 +2663,9 @@
       "name": "Name",
       "email": "Email",
       "phone": "Phone",
-      "created": "Created"
+      "created": "Created",
+      "trips": "Trips",
+      "lastTrip": "Last trip"
     },
     "missingPhone": "Missing contact details ({count}) *",
     "missingPhoneNote": "* Customers imported from your booking system may be missing contact details. Open each record to add or update them so they display and work correctly in CamperFlow."
@@ -2697,6 +2699,47 @@
       "on_rent": "On Rent",
       "completed": "Completed",
       "cancelled": "Cancelled"
+    },
+    "profile": {
+      "contactTitle": "Contact & notes",
+      "reviewLabel": "Link to their review",
+      "reviewHelper": "Paste the link to the review they left (Google, Facebook…). Google doesn't tell us who wrote which review.",
+      "reviewInvalid": "The review link must start with https://",
+      "notesLabel": "Staff notes",
+      "notesPlaceholder": "Only staff see this, e.g. \"Prefers early pickup\"",
+      "reviewTitle": "Review & feedback",
+      "reviewOpen": "Open their review",
+      "reviewNone": "No review link saved yet.",
+      "reviewRequests": "Review requests sent: {n}",
+      "feedbackTitle": "Feedback from the guest page",
+      "feedbackNone": "No feedback yet.",
+      "stats": {
+        "trips": "Trips",
+        "firstTrip": "First trip",
+        "lastTrip": "Last trip",
+        "nextTrip": "Next trip"
+      },
+      "discount": {
+        "title": "Returning-guest discount",
+        "off": "The returning-guest discount is switched off.",
+        "turnOn": "Set it up in Pricing → Rules",
+        "none": "{percent}% after their first finished trip.",
+        "active": "{percent}% off their next booking, valid until {date}.",
+        "used": "Their {percent}% discount from the last trip is already used.",
+        "expired": "Their discount ran out on {date}.",
+        "usedTimes": "Used {n, plural, one {once} other {# times}} so far."
+      },
+      "details": {
+        "title": "Details from their renter form",
+        "from": "From booking",
+        "none": "No renter form filled in yet. It is filled on a booking (online check-in or by staff).",
+        "empty": "The form has no details yet.",
+        "address": "Address",
+        "dateOfBirth": "Date of birth",
+        "idNumber": "ID / passport no.",
+        "company": "Company",
+        "driver": "Driver {n}"
+      }
     }
   },
   "guestFeedback": {

@@ -7,12 +7,18 @@ import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
+// Client profile (migration 142): contact + staff notes + review link, details from the latest
+// renter form, trips, guest feedback and the returning-guest discount. Every read is scoped to
+// the staff member's company on top of RLS.
+
 interface Customer {
   id: string;
   full_name: string | null;
   email: string | null;
   phone: string | null;
   created_at: string | null;
+  google_review_url: string | null;
+  staff_notes: string | null;
 }
 
 interface Booking {
@@ -21,17 +27,50 @@ interface Booking {
   status: string | null;
   pickup_at: string | null;
   return_at: string | null;
+  review_request_whatsapp_sent: boolean | null;
 }
+
+interface Renter {
+  booking_id: string;
+  renter_type: string | null;
+  street: string | null;
+  postal_code: string | null;
+  city: string | null;
+  country: string | null;
+  date_of_birth: string | null;
+  id_document_number: string | null;
+  company_name: string | null;
+  company_ico: string | null;
+  company_dic: string | null;
+}
+
+interface Driver { booking_id: string; position: number; full_name: string; licence_number: string | null }
+interface Feedback { id: string; booking_code: string; message: string; created_at: string }
+interface RebookUse { id: string; rebook_booking_id: string; status: string; expires_at: string | null; created_at: string }
+
+type DiscountState = "off" | "none" | "active" | "used" | "expired";
 
 function formatDate(value: string | null, locale: string): string {
   if (!value) return "—";
-  return new Date(value).toLocaleDateString(locale, {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  return new Date(value).toLocaleDateString(locale, { day: "2-digit", month: "short", year: "numeric" });
 }
 
+// Server-rendered once per request, so reading the clock here is fine.
+const currentTime = () => Date.now();
+
+const addMonths = (iso: string, months: number) => {
+  const d = new Date(iso);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  return d;
+};
+
+const card: React.CSSProperties = {
+  border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-4)",
+  display: "flex", flexDirection: "column", gap: "var(--space-3)",
+};
+const h2: React.CSSProperties = { fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))", margin: 0 };
+const muted: React.CSSProperties = { color: "rgb(var(--muted))", fontSize: "13px" };
+const label: React.CSSProperties = { fontSize: "12px", color: "rgb(var(--muted))", display: "block", marginBottom: "2px" };
 
 export default async function CustomerDetailPage({
   params,
@@ -54,52 +93,35 @@ export default async function CustomerDetailPage({
   };
 
   const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect(`/${locale}/staff/login`);
-  }
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect(`/${locale}/staff/login`);
 
   const { data: profile } = await supabase
     .from("staff_profiles")
     .select("company_id")
     .eq("auth_user_id", user!.id)
     .maybeSingle();
-
-  const companyId = profile?.company_id;
+  const companyId = profile?.company_id as string | undefined;
 
   // Fetch customer — must belong to this company (security)
   let customer: Customer | null = null;
   if (companyId) {
     const { data } = await supabase
       .from("customers")
-      .select("id, full_name, email, phone, created_at")
+      .select("id, full_name, email, phone, created_at, google_review_url, staff_notes")
       .eq("id", id)
       .eq("company_id", companyId)
       .maybeSingle();
-    customer = data ?? null;
+    customer = (data as Customer | null) ?? null;
   }
 
-  if (!customer) {
+  if (!customer || !companyId) {
     return (
       <PageContainer maxWidth="1400px">
         <div className="surface page-surface">
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--space-4)",
-            }}
-          >
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
             <p style={{ color: "rgb(var(--muted))" }}>{t("notFound")}</p>
-            <Link
-              href={`/${locale}/staff/customers`}
-              className="btn btn-secondary"
-              style={{ alignSelf: "flex-start" }}
-            >
+            <Link href={`/${locale}/staff/customers`} className="btn btn-secondary" style={{ alignSelf: "flex-start" }}>
               {t("backToCustomers")}
             </Link>
           </div>
@@ -112,6 +134,13 @@ export default async function CustomerDetailPage({
     "use server";
     const email = (fd.get("email") as string | null)?.trim() || null;
     const phone = (fd.get("phone") as string | null)?.trim() || null;
+    const reviewUrl = (fd.get("google_review_url") as string | null)?.trim() || null;
+    const notes = (fd.get("staff_notes") as string | null)?.trim() || null;
+
+    if (reviewUrl && (!/^https:\/\/\S+$/.test(reviewUrl) || reviewUrl.length > 500)) {
+      redirect(`/${locale}/staff/customers/${id}?error=review`);
+    }
+    if (notes && notes.length > 2000) redirect(`/${locale}/staff/customers/${id}?error=1`);
 
     const supa = await createClient();
     const { data: { user } } = await supa.auth.getUser();
@@ -127,7 +156,7 @@ export default async function CustomerDetailPage({
 
     const { error: custErr } = await supa
       .from("customers")
-      .update({ email, phone })
+      .update({ email, phone, google_review_url: reviewUrl, staff_notes: notes })
       .eq("id", id)
       .eq("company_id", prof.company_id);
 
@@ -137,22 +166,103 @@ export default async function CustomerDetailPage({
       .from("bookings")
       .update({ customer_email: email, customer_phone: phone ?? "" })
       .eq("customer_id", id)
+      .eq("company_id", prof.company_id)
       .neq("status", "completed");
 
     redirect(`/${locale}/staff/customers/${id}?saved=1`);
   }
 
-  // Fetch bookings for this customer, sorted by pickup_at DESC
-  let bookings: Booking[] = [];
+  // ── Everything else about the client, in parallel ─────────────────────────
   const { data: bookingsData } = await supabase
     .from("bookings")
-    .select("id, booking_number, status, pickup_at, return_at")
+    .select("id, booking_number, status, pickup_at, return_at, review_request_whatsapp_sent")
     .eq("customer_id", customer.id)
+    .eq("company_id", companyId)
     .order("pickup_at", { ascending: false });
-  bookings = bookingsData ?? [];
+  const bookings: Booking[] = (bookingsData as Booking[] | null) ?? [];
+  const bookingIds = bookings.map((b) => b.id);
+  const codes = bookings.map((b) => b.booking_number).filter((c): c is string => !!c);
 
-  const totalBookings = bookings.length;
-  const lastBookingDate = bookings.find((b) => b.pickup_at)?.pickup_at ?? null;
+  const none = { data: [] as never[] };
+  const [rentersRes, driversRes, feedbackRes, usesRes, settingsRes] = await Promise.all([
+    bookingIds.length
+      ? supabase.from("booking_renters")
+          .select("booking_id, renter_type, street, postal_code, city, country, date_of_birth, id_document_number, company_name, company_ico, company_dic")
+          .eq("company_id", companyId).in("booking_id", bookingIds)
+      : none,
+    bookingIds.length
+      ? supabase.from("booking_drivers").select("booking_id, position, full_name, licence_number")
+          .eq("company_id", companyId).in("booking_id", bookingIds).order("position")
+      : none,
+    codes.length
+      ? supabase.from("guest_feedback").select("id, booking_code, message, created_at")
+          .eq("company_id", companyId).in("booking_code", codes).order("created_at", { ascending: false })
+      : none,
+    bookingIds.length
+      ? supabase.from("booking_requests").select("id, rebook_booking_id, status, expires_at, created_at")
+          .eq("company_id", companyId).in("rebook_booking_id", bookingIds)
+      : none,
+    supabase.from("company_settings").select("rebook_discount_enabled, rebook_discount_percent, rebook_discount_months")
+      .eq("id", companyId).maybeSingle(),
+  ]);
+
+  const renters = (rentersRes.data as Renter[] | null) ?? [];
+  const drivers = (driversRes.data as Driver[] | null) ?? [];
+  const feedback = (feedbackRes.data as Feedback[] | null) ?? [];
+  const uses = (usesRes.data as RebookUse[] | null) ?? [];
+  const settings = settingsRes.data as { rebook_discount_enabled: boolean | null; rebook_discount_percent: number | null; rebook_discount_months: number | null } | null;
+
+  // Latest booking (by pickup, bookings are sorted newest first) that has a renter form.
+  const renter = bookings.map((b) => renters.find((r) => r.booking_id === b.id)).find(Boolean) ?? null;
+  const renterBooking = renter ? bookings.find((b) => b.id === renter.booking_id) ?? null : null;
+  const renterDrivers = renter ? drivers.filter((d) => d.booking_id === renter.booking_id) : [];
+
+  // Trips
+  const trips = bookings.filter((b) => b.status !== "cancelled" && b.status !== "blocked");
+  const now = currentTime();
+  const pastTrips = trips.filter((b) => b.pickup_at && Date.parse(b.pickup_at) <= now);
+  const nextTrip = [...trips].reverse().find((b) => b.pickup_at && Date.parse(b.pickup_at) > now) ?? null;
+  const firstTrip = pastTrips[pastTrips.length - 1] ?? null;
+  const lastTrip = pastTrips[0] ?? null;
+  const reviewRequests = bookings.filter((b) => b.review_request_whatsapp_sent).length;
+
+  // Returning-guest discount (migration 125): each finished trip gives one offer, valid for N months
+  // after the return, used once (a confirmed request, or a pending one that hasn't expired).
+  const isUse = (u: RebookUse) => u.status === "confirmed" || (u.status === "pending" && !!u.expires_at && Date.parse(u.expires_at) > now);
+  const percent = settings?.rebook_discount_enabled ? settings.rebook_discount_percent : null;
+  const months = settings?.rebook_discount_months ?? 12;
+  const lastFinished = bookings
+    .filter((b) => b.status === "completed" && b.return_at)
+    .sort((a, b) => Date.parse(b.return_at!) - Date.parse(a.return_at!))[0] ?? null;
+  const usedTimes = uses.filter((u) => u.status === "confirmed").length;
+  let discount: DiscountState = "off";
+  let validUntil: Date | null = null;
+  if (percent != null) {
+    if (!lastFinished) discount = "none";
+    else {
+      validUntil = addMonths(lastFinished.return_at!, months);
+      if (uses.some((u) => u.rebook_booking_id === lastFinished.id && isUse(u))) discount = "used";
+      else if (validUntil.getTime() < now) discount = "expired";
+      else discount = "active";
+    }
+  }
+  const discountText: Record<DiscountState, string> = {
+    off: t("profile.discount.off"),
+    none: t("profile.discount.none", { percent: percent ?? 0 }),
+    active: t("profile.discount.active", { percent: percent ?? 0, date: formatDate(validUntil?.toISOString() ?? null, locale) }),
+    used: t("profile.discount.used", { percent: percent ?? 0 }),
+    expired: t("profile.discount.expired", { date: formatDate(validUntil?.toISOString() ?? null, locale) }),
+  };
+
+  const name = (customer.full_name ?? "").replace(/^(\[\?\]|\?)\s*/, "").trim() || t("unnamedCustomer");
+  const address = renter ? [renter.street, [renter.postal_code, renter.city].filter(Boolean).join(" "), renter.country].filter((s) => s && s.trim()).join(", ") : "";
+  const detailRows: [string, string, string][] = renter ? ([
+    ["address", t("profile.details.address"), address],
+    ["dob", t("profile.details.dateOfBirth"), renter.date_of_birth ? formatDate(renter.date_of_birth, locale) : ""],
+    ["id", t("profile.details.idNumber"), renter.id_document_number ?? ""],
+    ["company", t("profile.details.company"), [renter.company_name, renter.company_ico, renter.company_dic].filter(Boolean).join(" · ")],
+    ...renterDrivers.map((d): [string, string, string] => [`driver-${d.position}`, t("profile.details.driver", { n: d.position }), [d.full_name, d.licence_number].filter(Boolean).join(" · ")]),
+  ] as [string, string, string][]).filter(([, , v]) => v) : [];
 
   return (
     <PageContainer maxWidth="1400px">
@@ -160,242 +270,170 @@ export default async function CustomerDetailPage({
         <div>
           <BackLink href={`/${locale}/staff/customers`}>{t("backLink")}</BackLink>
         </div>
-      <div className="surface page-surface">
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "var(--space-6)",
-          }}
-        >
+      <div className="surface page-surface" data-testid="customer-profile">
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
 
           {/* Save feedback */}
           {saved === "1" && (
-            <p style={{ margin: 0, fontSize: "14px", color: "rgb(34 197 94)" }}>{t("savedSuccess")}</p>
+            <p data-testid="customer-saved" role="status" style={{ margin: 0, fontSize: "14px", color: "rgb(34 197 94)" }}>{t("savedSuccess")}</p>
           )}
-          {saveError === "1" && (
-            <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--error))" }}>{t("saveError")}</p>
+          {saveError && (
+            <p data-testid="customer-save-error" role="alert" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--error))" }}>
+              {saveError === "review" ? t("profile.reviewInvalid") : t("saveError")}
+            </p>
           )}
 
-          {/* Header */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--space-2)",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "flex-start",
-                justifyContent: "space-between",
-                gap: "var(--space-4)",
-                flexWrap: "wrap",
-              }}
-            >
-              <h1
-                style={{
-                  fontSize: "28px",
-                  color: "rgb(var(--text))",
-                  margin: 0,
-                }}
-              >
-                {(customer.full_name ?? "").replace(/^(\[\?\]|\?)\s*/, '').trim() || t("unnamedCustomer")}
-              </h1>
-              <Link
-                href={`/${locale}/staff/bookings`}
-                className="btn btn-secondary"
-                style={{ whiteSpace: "nowrap" }}
-              >
+          {/* Header + stats */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "var(--space-4)", flexWrap: "wrap" }}>
+              <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{name}</h1>
+              <Link href={`/${locale}/staff/bookings`} className="btn btn-secondary" style={{ whiteSpace: "nowrap" }}>
                 {t("viewAllBookings")}
               </Link>
             </div>
-            <form
-              action={saveContactInfo}
-              style={{ display: "flex", gap: "var(--space-3)", alignItems: "flex-end", flexWrap: "wrap", marginTop: "var(--space-1)" }}
-            >
-              <div>
-                <label style={{ fontSize: "12px", color: "rgb(var(--muted))", display: "block", marginBottom: "2px" }}>
-                  {t("email")}
-                </label>
-                <input
-                  name="email"
-                  type="email"
-                  defaultValue={customer.email ?? ""}
-                  className="input"
-                  style={{ width: "220px" }}
-                />
-              </div>
-              <div>
-                <label style={{ fontSize: "12px", color: "rgb(var(--muted))", display: "block", marginBottom: "2px" }}>
-                  {t("phone")}
-                </label>
-                <input
-                  name="phone"
-                  type="tel"
-                  defaultValue={customer.phone ?? ""}
-                  className="input"
-                  style={{ width: "180px" }}
-                />
-              </div>
-              <button type="submit" className="btn btn-primary">{t("saveContact")}</button>
-            </form>
-
-            {/* Stats row */}
-            <div
-              style={{
-                display: "flex",
-                gap: "var(--space-6)",
-                flexWrap: "wrap",
-                fontSize: "14px",
-                marginTop: "var(--space-2)",
-              }}
-            >
-              <span style={{ color: "rgb(var(--muted))" }}>
-                {t("totalBookings")}{" "}
-                <strong style={{ color: "rgb(var(--text))" }}>
-                  {totalBookings}
-                </strong>
-              </span>
-              <span style={{ color: "rgb(var(--muted))" }}>
-                {t("lastBooking")}{" "}
-                <strong style={{ color: "rgb(var(--text))" }}>
-                  {formatDate(lastBookingDate, locale)}
-                </strong>
-              </span>
+            <div data-testid="customer-stats" data-trips={trips.length}
+              style={{ display: "flex", gap: "var(--space-5)", flexWrap: "wrap", fontSize: "14px" }}>
+              {([
+                [t("profile.stats.trips"), String(trips.length)],
+                [t("profile.stats.firstTrip"), formatDate(firstTrip?.pickup_at ?? null, locale)],
+                [t("profile.stats.lastTrip"), formatDate(lastTrip?.pickup_at ?? null, locale)],
+                [t("profile.stats.nextTrip"), formatDate(nextTrip?.pickup_at ?? null, locale)],
+              ] as const).map(([k, v]) => (
+                <span key={k} style={{ color: "rgb(var(--muted))" }}>
+                  {k} <strong style={{ color: "rgb(var(--text))" }}>{v}</strong>
+                </span>
+              ))}
             </div>
           </div>
 
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "var(--space-4)", alignItems: "start" }}>
+            {/* Contact, review link, notes */}
+            <form action={saveContactInfo} style={card} data-testid="customer-contact">
+              <h2 style={h2}>{t("profile.contactTitle")}</h2>
+              <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
+                <div style={{ flex: "1 1 200px" }}>
+                  <label htmlFor="customer_email" style={label}>{t("email")}</label>
+                  <input id="customer_email" name="email" type="email" defaultValue={customer.email ?? ""} className="input" style={{ width: "100%" }} />
+                </div>
+                <div style={{ flex: "1 1 160px" }}>
+                  <label htmlFor="customer_phone" style={label}>{t("phone")}</label>
+                  <input id="customer_phone" name="phone" type="tel" defaultValue={customer.phone ?? ""} className="input" style={{ width: "100%" }} />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="google_review_url" style={label}>{t("profile.reviewLabel")}</label>
+                <input id="google_review_url" name="google_review_url" type="url" inputMode="url" maxLength={500}
+                  placeholder="https://" defaultValue={customer.google_review_url ?? ""} className="input"
+                  data-testid="customer-review-input" style={{ width: "100%" }} />
+                <p style={{ ...muted, margin: "4px 0 0" }}>{t("profile.reviewHelper")}</p>
+              </div>
+              <div>
+                <label htmlFor="staff_notes" style={label}>{t("profile.notesLabel")}</label>
+                <textarea id="staff_notes" name="staff_notes" rows={3} maxLength={2000} defaultValue={customer.staff_notes ?? ""}
+                  className="input" data-testid="customer-notes" placeholder={t("profile.notesPlaceholder")}
+                  style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }} />
+              </div>
+              <button type="submit" className="btn btn-primary" data-testid="customer-save" style={{ alignSelf: "flex-start" }}>{t("saveContact")}</button>
+            </form>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+              {/* Returning-guest discount */}
+              <section style={card} data-testid="customer-discount" data-state={discount}>
+                <h2 style={h2}>{t("profile.discount.title")}</h2>
+                <p style={{ margin: 0, fontSize: "14px", color: discount === "active" ? "rgb(var(--success))" : "rgb(var(--text))" }}>{discountText[discount]}</p>
+                {usedTimes > 0 && <p style={{ ...muted, margin: 0 }}>{t("profile.discount.usedTimes", { n: usedTimes })}</p>}
+                {discount === "off" && (
+                  <Link href={`/${locale}/staff/pricing#rebook`} style={{ fontSize: "13px" }}>{t("profile.discount.turnOn")}</Link>
+                )}
+              </section>
+
+              {/* Review + feedback */}
+              <section style={card} data-testid="customer-review">
+                <h2 style={h2}>{t("profile.reviewTitle")}</h2>
+                {customer.google_review_url ? (
+                  <a href={customer.google_review_url} target="_blank" rel="noopener noreferrer nofollow" data-testid="customer-review-link" style={{ fontSize: "14px" }}>
+                    {t("profile.reviewOpen")} ↗
+                  </a>
+                ) : (
+                  <p style={{ ...muted, margin: 0 }}>{t("profile.reviewNone")}</p>
+                )}
+                <p style={{ ...muted, margin: 0 }}>{t("profile.reviewRequests", { n: reviewRequests })}</p>
+                <div data-testid="customer-feedback" data-count={feedback.length} style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                  <strong style={{ fontSize: "14px" }}>{t("profile.feedbackTitle")}</strong>
+                  {feedback.length === 0 ? (
+                    <p style={{ ...muted, margin: 0 }}>{t("profile.feedbackNone")}</p>
+                  ) : feedback.map((f) => (
+                    <blockquote key={f.id} style={{ margin: 0, padding: "var(--space-2) var(--space-3)", borderLeft: "3px solid rgb(var(--border))", fontSize: "14px" }}>
+                      <div style={{ whiteSpace: "pre-wrap" }}>{f.message}</div>
+                      <div style={{ ...muted, marginTop: 4 }}>{f.booking_code} · {formatDate(f.created_at, locale)}</div>
+                    </blockquote>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </div>
+
+          {/* Details from the latest renter form */}
+          <section style={card} data-testid="customer-details" data-has={renter ? "true" : "false"}>
+            <h2 style={h2}>{t("profile.details.title")}</h2>
+            {renter && renterBooking ? (
+              <>
+                <p style={{ ...muted, margin: 0 }}>
+                  {t("profile.details.from")}{" "}
+                  <Link href={`/${locale}/staff/bookings/${renterBooking.id}`}>{renterBooking.booking_number ?? renterBooking.id.slice(0, 8)}</Link>
+                </p>
+                {detailRows.length > 0 ? (
+                  <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "max-content 1fr", gap: "var(--space-1) var(--space-4)", fontSize: "14px" }}>
+                    {detailRows.map(([k, l, v]) => (
+                      <div key={k} style={{ display: "contents" }}>
+                        <dt style={{ color: "rgb(var(--muted))" }}>{l}</dt>
+                        <dd style={{ margin: 0 }} data-testid={`customer-detail-${k}`}>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <p style={{ ...muted, margin: 0 }}>{t("profile.details.empty")}</p>
+                )}
+              </>
+            ) : (
+              <p style={{ ...muted, margin: 0 }}>{t("profile.details.none")}</p>
+            )}
+          </section>
+
           {/* Bookings section */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "var(--space-4)",
-            }}
-          >
-            <h2
-              style={{
-                fontSize: "18px",
-                fontWeight: 600,
-                color: "rgb(var(--text))",
-                margin: 0,
-              }}
-            >
-              {t("bookingsTitle")}
-            </h2>
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+            <h2 style={{ fontSize: "18px", fontWeight: 600, color: "rgb(var(--text))", margin: 0 }}>{t("bookingsTitle")}</h2>
 
             {bookings.length === 0 ? (
-              <div
-                style={{
-                  padding: "var(--space-8)",
-                  textAlign: "center",
-                  color: "rgb(var(--muted))",
-                  border: "1px dashed rgb(var(--border))",
-                  borderRadius: "var(--radius-md)",
-                  fontSize: "14px",
-                }}
-              >
+              <div style={{ padding: "var(--space-8)", textAlign: "center", color: "rgb(var(--muted))", border: "1px dashed rgb(var(--border))", borderRadius: "var(--radius-md)", fontSize: "14px" }}>
                 {t("noBookings")}
               </div>
             ) : (
               <div style={{ overflowX: "auto" }}>
-                <table
-                  style={{
-                    width: "100%",
-                    borderCollapse: "collapse",
-                    fontSize: "14px",
-                  }}
-                >
+                <table data-testid="customer-bookings" style={{ width: "100%", borderCollapse: "collapse", fontSize: "14px" }}>
                   <thead>
-                    <tr
-                      style={{
-                        borderBottom: "1px solid rgb(var(--border))",
-                        color: "rgb(var(--muted))",
-                        textAlign: "left",
-                      }}
-                    >
-                      <th
-                        style={{
-                          padding: "var(--space-3) var(--space-4)",
-                          fontWeight: 500,
-                        }}
-                      >
-                        {t("table.bookingNumber")}
-                      </th>
-                      <th
-                        style={{
-                          padding: "var(--space-3) var(--space-4)",
-                          fontWeight: 500,
-                        }}
-                      >
-                        {t("table.status")}
-                      </th>
-                      <th
-                        style={{
-                          padding: "var(--space-3) var(--space-4)",
-                          fontWeight: 500,
-                        }}
-                      >
-                        {t("table.pickup")}
-                      </th>
-                      <th
-                        style={{
-                          padding: "var(--space-3) var(--space-4)",
-                          fontWeight: 500,
-                        }}
-                      >
-                        {t("table.return")}
-                      </th>
+                    <tr style={{ borderBottom: "1px solid rgb(var(--border))", color: "rgb(var(--muted))", textAlign: "left" }}>
+                      <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("table.bookingNumber")}</th>
+                      <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("table.status")}</th>
+                      <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("table.pickup")}</th>
+                      <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("table.return")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {bookings.map((booking) => (
-                      <tr
-                        key={booking.id}
-                        style={{
-                          borderBottom: "1px solid rgb(var(--border))",
-                        }}
-                      >
+                      <tr key={booking.id} style={{ borderBottom: "1px solid rgb(var(--border))" }}>
                         <td style={{ padding: "var(--space-3) var(--space-4)" }}>
-                          <Link
-                            href={`/${locale}/staff/bookings/${booking.id}`}
-                            style={{
-                              color: "rgb(var(--accent))",
-                              textDecoration: "none",
-                              fontWeight: 500,
-                            }}
-                          >
+                          <Link href={`/${locale}/staff/bookings/${booking.id}`} style={{ color: "rgb(var(--accent))", textDecoration: "none", fontWeight: 500 }}>
                             {booking.booking_number ?? booking.id.slice(0, 8)}
                           </Link>
                         </td>
-                        <td
-                          style={{
-                            padding: "var(--space-3) var(--space-4)",
-                            color: "rgb(var(--text))",
-                          }}
-                        >
-                          {booking.status
-                            ? (statusLabels[booking.status] ?? booking.status)
-                            : "—"}
+                        <td style={{ padding: "var(--space-3) var(--space-4)", color: "rgb(var(--text))" }}>
+                          {booking.status ? (statusLabels[booking.status] ?? booking.status) : "—"}
                         </td>
-                        <td
-                          style={{
-                            padding: "var(--space-3) var(--space-4)",
-                            color: "rgb(var(--text))",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
+                        <td style={{ padding: "var(--space-3) var(--space-4)", color: "rgb(var(--text))", whiteSpace: "nowrap" }}>
                           {formatDate(booking.pickup_at, locale)}
                         </td>
-                        <td
-                          style={{
-                            padding: "var(--space-3) var(--space-4)",
-                            color: "rgb(var(--text))",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
+                        <td style={{ padding: "var(--space-3) var(--space-4)", color: "rgb(var(--text))", whiteSpace: "nowrap" }}>
                           {formatDate(booking.return_at, locale)}
                         </td>
                       </tr>

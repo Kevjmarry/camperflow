@@ -2663,7 +2663,9 @@
       "name": "Name",
       "email": "E-Mail",
       "phone": "Telefon",
-      "created": "Erstellt"
+      "created": "Erstellt",
+      "trips": "Reisen",
+      "lastTrip": "Letzte Reise"
     },
     "missingPhone": "Fehlende Kontaktdaten ({count}) *",
     "missingPhoneNote": "* Kunden, die aus Ihrem Buchungssystem importiert wurden, können fehlende Kontaktdaten haben. Öffnen Sie jeden Datensatz, um diese hinzuzufügen oder zu aktualisieren, damit sie korrekt in CamperFlow angezeigt werden."
@@ -2697,6 +2699,47 @@
       "on_rent": "Vermietet",
       "completed": "Abgeschlossen",
       "cancelled": "Storniert"
+    },
+    "profile": {
+      "contactTitle": "Kontakt & Notizen",
+      "reviewLabel": "Link zu ihrer Bewertung",
+      "reviewHelper": "Fügen Sie den Link zur Bewertung ein (Google, Facebook…). Google verrät nicht, wer welche Bewertung geschrieben hat.",
+      "reviewInvalid": "Der Bewertungslink muss mit https:// beginnen",
+      "notesLabel": "Interne Notizen",
+      "notesPlaceholder": "Nur für Mitarbeiter, z. B. „Bevorzugt frühe Abholung“",
+      "reviewTitle": "Bewertung & Feedback",
+      "reviewOpen": "Bewertung öffnen",
+      "reviewNone": "Noch kein Bewertungslink gespeichert.",
+      "reviewRequests": "Gesendete Bewertungsanfragen: {n}",
+      "feedbackTitle": "Feedback von der Gästeseite",
+      "feedbackNone": "Noch kein Feedback.",
+      "stats": {
+        "trips": "Reisen",
+        "firstTrip": "Erste Reise",
+        "lastTrip": "Letzte Reise",
+        "nextTrip": "Nächste Reise"
+      },
+      "discount": {
+        "title": "Rabatt für Stammgäste",
+        "off": "Der Stammgast-Rabatt ist ausgeschaltet.",
+        "turnOn": "Unter Preise → Regeln einrichten",
+        "none": "{percent} % nach ihrer ersten abgeschlossenen Reise.",
+        "active": "{percent} % auf die nächste Buchung, gültig bis {date}.",
+        "used": "Ihr {percent}-%-Rabatt von der letzten Reise ist bereits eingelöst.",
+        "expired": "Ihr Rabatt ist am {date} abgelaufen.",
+        "usedTimes": "Bisher {n, plural, one {einmal} other {#-mal}} eingelöst."
+      },
+      "details": {
+        "title": "Angaben aus dem Mieterformular",
+        "from": "Aus Buchung",
+        "none": "Noch kein Mieterformular ausgefüllt. Es wird bei einer Buchung ausgefüllt (Online-Check-in oder Mitarbeiter).",
+        "empty": "Das Formular enthält noch keine Angaben.",
+        "address": "Adresse",
+        "dateOfBirth": "Geburtsdatum",
+        "idNumber": "Ausweis-/Passnr.",
+        "company": "Firma",
+        "driver": "Fahrer {n}"
+      }
     }
   },
   "guestFeedback": {

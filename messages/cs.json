@@ -2663,7 +2663,9 @@
       "name": "Jméno",
       "email": "E-mail",
       "phone": "Telefon",
-      "created": "Vytvořeno"
+      "created": "Vytvořeno",
+      "trips": "Cesty",
+      "lastTrip": "Poslední cesta"
     },
     "missingPhone": "Chybí kontaktní údaje ({count}) *",
     "missingPhoneNote": "* Zákazníkům importovaným z vašeho rezervačního systému mohou chybět kontaktní údaje. Otevřete každý záznam a přidejte nebo aktualizujte je, aby se správně zobrazovaly a fungovaly v CamperFlow."
@@ -2697,6 +2699,47 @@
       "on_rent": "Pronajato",
       "completed": "Dokončeno",
       "cancelled": "Zrušeno"
+    },
+    "profile": {
+      "contactTitle": "Kontakt a poznámky",
+      "reviewLabel": "Odkaz na jejich recenzi",
+      "reviewHelper": "Vložte odkaz na recenzi, kterou zanechali (Google, Facebook…). Google neuvádí, kdo napsal kterou recenzi.",
+      "reviewInvalid": "Odkaz na recenzi musí začínat https://",
+      "notesLabel": "Interní poznámky",
+      "notesPlaceholder": "Vidí jen zaměstnanci, např. „Preferuje brzké převzetí“",
+      "reviewTitle": "Recenze a zpětná vazba",
+      "reviewOpen": "Otevřít jejich recenzi",
+      "reviewNone": "Zatím není uložen odkaz na recenzi.",
+      "reviewRequests": "Odeslané žádosti o recenzi: {n}",
+      "feedbackTitle": "Zpětná vazba ze stránky hosta",
+      "feedbackNone": "Zatím žádná zpětná vazba.",
+      "stats": {
+        "trips": "Cesty",
+        "firstTrip": "První cesta",
+        "lastTrip": "Poslední cesta",
+        "nextTrip": "Další cesta"
+      },
+      "discount": {
+        "title": "Sleva pro vracející se hosty",
+        "off": "Sleva pro vracející se hosty je vypnutá.",
+        "turnOn": "Nastavte ji v Ceník → Pravidla",
+        "none": "{percent} % po jejich první dokončené cestě.",
+        "active": "{percent} % z další rezervace, platí do {date}.",
+        "used": "Jejich {percent}% sleva z poslední cesty je už využita.",
+        "expired": "Jejich sleva vypršela {date}.",
+        "usedTimes": "Dosud využita {n, plural, one {jednou} few {# krát} other {# krát}}."
+      },
+      "details": {
+        "title": "Údaje z formuláře nájemce",
+        "from": "Z rezervace",
+        "none": "Formulář nájemce ještě není vyplněn. Vyplňuje se u rezervace (online check-in nebo personál).",
+        "empty": "Formulář zatím neobsahuje údaje.",
+        "address": "Adresa",
+        "dateOfBirth": "Datum narození",
+        "idNumber": "Č. OP / pasu",
+        "company": "Firma",
+        "driver": "Řidič {n}"
+      }
     }
   },
   "guestFeedback": {
