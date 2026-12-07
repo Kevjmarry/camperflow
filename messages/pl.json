@@ -2668,7 +2668,27 @@
       "lastTrip": "Ostatnia podróż"
     },
     "missingPhone": "Brakujące dane kontaktowe ({count}) *",
-    "missingPhoneNote": "* Klienci zaimportowani z systemu rezerwacji mogą nie mieć danych kontaktowych. Otwórz każdy rekord, aby dodać lub zaktualizować dane, tak aby były poprawnie wyświetlane i działały w CamperFlow."
+    "missingPhoneNote": "* Klienci zaimportowani z systemu rezerwacji mogą nie mieć danych kontaktowych. Otwórz każdy rekord, aby dodać lub zaktualizować dane, tak aby były poprawnie wyświetlane i działały w CamperFlow.",
+    "list": {
+      "group": {
+        "onRent": "Teraz w wynajmie",
+        "upcoming": "Wkrótce",
+        "recent": "Ostatni goście",
+        "other": "Pozostali"
+      },
+      "col": {
+        "onRent": "Pojazd · zwrot",
+        "upcoming": "Pojazd · odbiór",
+        "recent": "Ostatnia podróż",
+        "other": "Podróże"
+      },
+      "onRentUntil": "{vehicle} · zwrot {date}",
+      "pickupOn": "{vehicle} · odbiór {date}",
+      "lastTrip": "{vehicle} · {date}",
+      "never": "Brak rezerwacji",
+      "noVehicle": "Brak pojazdu",
+      "trips": "{n, plural, one {# podróż} few {# podróże} many {# podróży} other {# podróży}}"
+    }
   },
   "staffCustomerDetail": {
     "notFound": "Nie znaleziono klienta.",
@@ -2717,7 +2737,9 @@
         "trips": "Podróże",
         "firstTrip": "Pierwsza podróż",
         "lastTrip": "Ostatnia podróż",
-        "nextTrip": "Następna podróż"
+        "nextTrip": "Następna podróż",
+        "vehicles": "Wynajęte pojazdy",
+        "vehicle": "Pojazd"
       },
       "discount": {
         "title": "Rabat dla powracających gości",

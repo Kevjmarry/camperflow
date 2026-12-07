@@ -28,6 +28,7 @@ interface Booking {
   pickup_at: string | null;
   return_at: string | null;
   review_request_whatsapp_sent: boolean | null;
+  vehicle_id: string | null;
 }
 
 interface Renter {
@@ -175,7 +176,7 @@ export default async function CustomerDetailPage({
   // ── Everything else about the client, in parallel ─────────────────────────
   const { data: bookingsData } = await supabase
     .from("bookings")
-    .select("id, booking_number, status, pickup_at, return_at, review_request_whatsapp_sent")
+    .select("id, booking_number, status, pickup_at, return_at, review_request_whatsapp_sent, vehicle_id")
     .eq("customer_id", customer.id)
     .eq("company_id", companyId)
     .order("pickup_at", { ascending: false });
@@ -184,7 +185,8 @@ export default async function CustomerDetailPage({
   const codes = bookings.map((b) => b.booking_number).filter((c): c is string => !!c);
 
   const none = { data: [] as never[] };
-  const [rentersRes, driversRes, feedbackRes, usesRes, settingsRes] = await Promise.all([
+  const vehicleIds = [...new Set(bookings.map((b) => b.vehicle_id).filter((v): v is string => !!v))];
+  const [rentersRes, driversRes, feedbackRes, usesRes, settingsRes, vehiclesRes] = await Promise.all([
     bookingIds.length
       ? supabase.from("booking_renters")
           .select("booking_id, renter_type, street, postal_code, city, country, date_of_birth, id_document_number, company_name, company_ico, company_dic")
@@ -204,7 +206,12 @@ export default async function CustomerDetailPage({
       : none,
     supabase.from("company_settings").select("rebook_discount_enabled, rebook_discount_percent, rebook_discount_months")
       .eq("id", companyId).maybeSingle(),
+    vehicleIds.length
+      ? supabase.from("vehicles").select("id, name").eq("company_id", companyId).in("id", vehicleIds)
+      : none,
   ]);
+  const vehicleName: Record<string, string> = Object.fromEntries(
+    ((vehiclesRes.data as { id: string; name: string | null }[] | null) ?? []).map((v) => [v.id, v.name ?? ""]));
 
   const renters = (rentersRes.data as Renter[] | null) ?? [];
   const drivers = (driversRes.data as Driver[] | null) ?? [];
@@ -225,6 +232,10 @@ export default async function CustomerDetailPage({
   const firstTrip = pastTrips[pastTrips.length - 1] ?? null;
   const lastTrip = pastTrips[0] ?? null;
   const reviewRequests = bookings.filter((b) => b.review_request_whatsapp_sent).length;
+  // "Vehicles rented": each vehicle once, with how many trips, most used first.
+  const vehicleCounts = new Map<string, number>();
+  for (const b of trips) if (b.vehicle_id && vehicleName[b.vehicle_id]) vehicleCounts.set(vehicleName[b.vehicle_id], (vehicleCounts.get(vehicleName[b.vehicle_id]) ?? 0) + 1);
+  const vehiclesRented = [...vehicleCounts.entries()].sort((a, b) => b[1] - a[1]).map(([n, c]) => (c > 1 ? `${n} ×${c}` : n)).join(", ");
 
   // Returning-guest discount (migration 125): each finished trip gives one offer, valid for N months
   // after the return, used once (a confirmed request, or a pending one that hasn't expired).
@@ -299,6 +310,11 @@ export default async function CustomerDetailPage({
                 </span>
               ))}
             </div>
+            {vehiclesRented && (
+              <p data-testid="customer-vehicles" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>
+                {t("profile.stats.vehicles")} <strong style={{ color: "rgb(var(--text))" }}>{vehiclesRented}</strong>
+              </p>
+            )}
           </div>
 
           {customer.staff_notes && (
@@ -429,7 +445,9 @@ export default async function CustomerDetailPage({
                       <strong style={{ color: "rgb(var(--accent))" }}>{b.booking_number ?? b.id.slice(0, 8)}</strong>
                       <span style={{ fontSize: "13px" }}>{b.status ? (statusLabels[b.status] ?? b.status) : "—"}</span>
                     </span>
-                    <span style={{ ...muted }}>{formatDate(b.pickup_at, locale)} → {formatDate(b.return_at, locale)}</span>
+                    <span style={{ ...muted }}>
+                      {b.vehicle_id && vehicleName[b.vehicle_id] ? `${vehicleName[b.vehicle_id]} · ` : ""}{formatDate(b.pickup_at, locale)} → {formatDate(b.return_at, locale)}
+                    </span>
                   </Link>
                 ))}
               </div>
@@ -439,6 +457,7 @@ export default async function CustomerDetailPage({
                     <tr style={{ borderBottom: "1px solid rgb(var(--border))", color: "rgb(var(--muted))", textAlign: "left" }}>
                       <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("table.bookingNumber")}</th>
                       <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("table.status")}</th>
+                      <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("profile.stats.vehicle")}</th>
                       <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("table.pickup")}</th>
                       <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("table.return")}</th>
                     </tr>
@@ -453,6 +472,9 @@ export default async function CustomerDetailPage({
                         </td>
                         <td style={{ padding: "var(--space-3) var(--space-4)", color: "rgb(var(--text))" }}>
                           {booking.status ? (statusLabels[booking.status] ?? booking.status) : "—"}
+                        </td>
+                        <td style={{ padding: "var(--space-3) var(--space-4)", color: "rgb(var(--text))" }}>
+                          {(booking.vehicle_id && vehicleName[booking.vehicle_id]) || "—"}
                         </td>
                         <td style={{ padding: "var(--space-3) var(--space-4)", color: "rgb(var(--text))", whiteSpace: "nowrap" }}>
                           {formatDate(booking.pickup_at, locale)}

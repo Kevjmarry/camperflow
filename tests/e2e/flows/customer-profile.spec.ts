@@ -83,8 +83,31 @@ test('review link must be https; link and notes are saved', async ({ page }) => 
   expect(row.data).toEqual({ google_review_url: url, staff_notes: 'Prefers early pickup' });
 });
 
-test('clients list shows the number of trips', async ({ page }) => {
+test('clients list: grouped (coming up), a card per client on phones, trips counted', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/customers`);
   await page.getByPlaceholder(/search/i).fill(NAME);
-  await expect(page.getByTestId(`customer-trips-${customerId}`)).toHaveText('1', { timeout: 60_000 });
+  // The test booking is confirmed with a future pickup, so the client is in "Coming up".
+  const group = page.getByTestId('customers-group-upcoming');
+  await expect(group).toHaveAttribute('data-count', '1', { timeout: 60_000 });
+  await expect(group.getByTestId(`customer-trips-${customerId}`)).toHaveText('1');
+  const wide = (page.viewportSize()?.width ?? 0) >= 768;
+  const card = group.getByTestId(`customer-card-${customerId}`);
+  await expect(card).toBeVisible({ visible: !wide });
+  if (!wide) {
+    await expect(card).toHaveAttribute('data-trips', '1');
+    // No sideways scrolling on phones.
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  }
+  await expect(page.getByText('+ New Customer')).toHaveCount(0);
+});
+
+test('profile lists the vehicles the client rented', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/customers/${customerId}`);
+  await expect(page.getByTestId('customer-profile')).toBeVisible({ timeout: 60_000 });
+  const v = await db.from('bookings').select('vehicle_id, vehicles ( name )').eq('id', tb!.bookingId).eq('company_id', DEMO_COMPANY_ID).single();
+  const rel = v.data?.vehicles as { name?: string } | { name?: string }[] | null | undefined;
+  const name = (Array.isArray(rel) ? rel[0] : rel)?.name;
+  test.skip(!name, 'the test booking has no named vehicle');
+  await expect(page.getByTestId('customer-vehicles')).toContainText(name!);
 });

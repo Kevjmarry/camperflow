@@ -2668,7 +2668,27 @@
       "lastTrip": "Last trip"
     },
     "missingPhone": "Missing contact details ({count}) *",
-    "missingPhoneNote": "* Customers imported from your booking system may be missing contact details. Open each record to add or update them so they display and work correctly in CamperFlow."
+    "missingPhoneNote": "* Customers imported from your booking system may be missing contact details. Open each record to add or update them so they display and work correctly in CamperFlow.",
+    "list": {
+      "group": {
+        "onRent": "On rent now",
+        "upcoming": "Coming up",
+        "recent": "Recent guests",
+        "other": "Everyone else"
+      },
+      "col": {
+        "onRent": "Vehicle · return",
+        "upcoming": "Vehicle · pickup",
+        "recent": "Last trip",
+        "other": "Trips"
+      },
+      "onRentUntil": "{vehicle} · back {date}",
+      "pickupOn": "{vehicle} · pickup {date}",
+      "lastTrip": "{vehicle} · {date}",
+      "never": "No bookings yet",
+      "noVehicle": "Vehicle not set",
+      "trips": "{n, plural, one {# trip} other {# trips}}"
+    }
   },
   "staffCustomerDetail": {
     "notFound": "Customer not found.",
@@ -2717,7 +2737,9 @@
         "trips": "Trips",
         "firstTrip": "First trip",
         "lastTrip": "Last trip",
-        "nextTrip": "Next trip"
+        "nextTrip": "Next trip",
+        "vehicles": "Vehicles rented",
+        "vehicle": "Vehicle"
       },
       "discount": {
         "title": "Returning-guest discount",
