@@ -68,7 +68,8 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
 
   const returnInputRef = useRef<HTMLInputElement>(null)
 
-  const today = new Date().toISOString().slice(0, 10)
+  // Local date (YYYY-MM-DD) of the visitor, not UTC: after midnight in Europe UTC is still yesterday.
+  const today = new Date().toLocaleDateString('en-CA')
 
   // Apply timeline range-click prefill: set vehicle + pickup date + optional return date
   useEffect(() => {

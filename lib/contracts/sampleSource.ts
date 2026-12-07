@@ -24,6 +24,17 @@ export async function companySampleSource(supabase: SupabaseClient, companyId: s
     amount: c.calc === 'percent' ? 0 : Number(c.amount) * (c.calc === 'per_unit' ? 12 : 1),
   }))
   const src = sampleContractSource(locale, timeZone, { charges: own })
+  // The preview shows the company's own details (Company page) where it has them.
+  const { data: company } = await supabase
+    .from('companies').select('name, address, email, registration_id, vat_id').eq('id', companyId).maybeSingle()
+  if (company) {
+    const keep = (v: string | null | undefined, fallback: string | null | undefined) => (v && v.trim() ? v : fallback ?? null)
+    src.company = {
+      name: keep(company.name, src.company?.name), address: keep(company.address, src.company?.address),
+      email: keep(company.email, src.company?.email), registration_id: keep(company.registration_id, src.company?.registration_id),
+      vat_id: keep(company.vat_id, src.company?.vat_id),
+    }
+  }
   if (settings?.contract_pickup_place) src.defaults.pickupPlace = settings.contract_pickup_place
   // A real contract prints the booking's own times; the sample uses the company's default times.
   if (settings?.pickup_time) src.defaults.pickupTime = settings.pickup_time

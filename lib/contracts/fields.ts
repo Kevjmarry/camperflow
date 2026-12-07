@@ -6,6 +6,7 @@
 import { EXTRAS_TABLE, EQUIPMENT_TABLE } from './template'
 
 export const CONTRACT_FIELDS = [
+  'company.name', 'company.address', 'company.email', 'company.registration_id', 'company.vat_id',
   'booking.number',
   'renter.full_name', 'renter.address', 'renter.date_of_birth', 'renter.id_document_number',
   'renter.phone', 'renter.email',
@@ -26,7 +27,7 @@ export const CONTRACT_BOXES = ['vehicle.gps', 'renter.is_company'] as const
 export type ContractValues = Record<string, string | boolean>
 
 /** Groups for the template editor's field list (first part of the key). */
-export const FIELD_GROUPS = ['booking', 'renter', 'driver1', 'driver2', 'vehicle', 'rental', 'price', 'terms', 'sign', 'staff'] as const
+export const FIELD_GROUPS = ['company', 'booking', 'renter', 'driver1', 'driver2', 'vehicle', 'rental', 'price', 'terms', 'sign', 'staff'] as const
 
 /** One priced line of the booking (rental, fee, extra or package). */
 export interface ContractLine {
@@ -40,6 +41,8 @@ export interface ContractLine {
 export interface ContractSource {
   locale: string
   timeZone: string
+  /** The rental company itself (Company page): name, address, email, registration and VAT ids. */
+  company?: { name?: string | null; address?: string | null; email?: string | null; registration_id?: string | null; vat_id?: string | null } | null
   bookingNumber: string
   pickupAt: string | null // ISO
   returnAt: string | null
@@ -124,6 +127,11 @@ export function buildContractValues(src: ContractSource): ContractValues {
   const linesTotal = src.lines.length ? src.lines.reduce((a, l) => a + l.amount, 0) : null
 
   const out: ContractValues = {
+    'company.name': s(src.company?.name),
+    'company.address': s(src.company?.address),
+    'company.email': s(src.company?.email),
+    'company.registration_id': s(src.company?.registration_id),
+    'company.vat_id': s(src.company?.vat_id),
     'booking.number': s(src.bookingNumber),
     'renter.full_name': s(r?.full_name) || s(src.customer.name),
     'renter.address': address,
@@ -227,6 +235,7 @@ export function sampleContractSource(locale: string, timeZone: string, opts: Sam
   }
   return {
     locale, timeZone,
+    company: { name: 'Vzor Camper s.r.o.', address: 'Hlavná 10, 811 01 Bratislava', email: 'info@example.com', registration_id: '87 654 321', vat_id: 'SK2120000000' },
     bookingNumber: 'BK-20270101-AB12',
     pickupAt: pickup.toISOString(),
     returnAt: ret.toISOString(),

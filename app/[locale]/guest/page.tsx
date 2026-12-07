@@ -281,7 +281,7 @@ export default async function GuestPage({ params, searchParams }: PageProps) {
   const themeScript = themeObj
     ? `
 try{
-  var _t=${JSON.stringify(themeObj)};
+  var _t=${JSON.stringify(themeObj).replace(/</g, '\\u003c')};
   localStorage.setItem(${JSON.stringify(STORAGE_KEY)},JSON.stringify(_t));
   var _r=document.documentElement;
   _r.style.setProperty("--brand","${hexToRgb(themeObj.primary_color)}");

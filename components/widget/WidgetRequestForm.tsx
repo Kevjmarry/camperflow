@@ -76,7 +76,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const startedAt = useRef(0)
   useEffect(() => { startedAt.current = Date.now() }, [])
 
-  const today = new Date().toISOString().slice(0, 10)
+  // Local date (YYYY-MM-DD) of the visitor, not UTC: after midnight in Europe UTC is still yesterday.
+  const today = new Date().toLocaleDateString('en-CA')
 
   useEffect(() => {
     if (prefill == null) return
