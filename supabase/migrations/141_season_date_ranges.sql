@@ -6,8 +6,10 @@
 --    rate_seasons.start_date/end_date stay, as the span of the season's ranges (for sorting).
 -- 2. Writes the old way (a season with one start and end date, straight into rate_seasons) still
 --    work: a trigger keeps that season's single range in step. save_rate_season() switches it off.
--- 3. save_rate_season(id, name, min_nights, ranges): saves a season and all its ranges in one go
---    (SECURITY INVOKER: the caller's RLS applies; only admins/managers can write).
+-- 3. save_rate_season(id, name, min_nights, ranges): saves a season and all its ranges in one go.
+--    save_season_calendar(seasons): replaces the ranges of several seasons at once (the year
+--    calendar), so dates can move between seasons without a half-saved state. Both are
+--    SECURITY INVOKER: the caller's RLS applies; only admins/managers can write.
 -- 4. get_widget_pricing and get_guest_addon_options list one season entry per range (same id,
 --    same shape as before), so the price calculator works unchanged. Both are edited in place
 --    from their live definitions: only the seasons list changes.
@@ -139,6 +141,53 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.save_rate_season(uuid, text, integer, jsonb) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.save_rate_season(uuid, text, integer, jsonb) TO authenticated;
+
+-- Calendar: [{ "season_id": uuid, "ranges": [{ "start_date", "end_date" }, ...] }, ...].
+-- All listed seasons' ranges are removed first, then the new ones added, so swaps work.
+-- A season may end up with no dates (it keeps its prices and its last span).
+CREATE FUNCTION public.save_season_calendar(p_seasons jsonb)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY INVOKER
+SET search_path = public
+AS $$
+DECLARE
+  v_company uuid := public.current_staff_company_id();
+  v_item    jsonb;
+  v_id      uuid;
+BEGIN
+  IF v_company IS NULL OR NOT public.current_staff_can_manage() THEN
+    RAISE EXCEPTION 'not allowed' USING ERRCODE = '42501';
+  END IF;
+  IF jsonb_typeof(p_seasons) <> 'array' THEN
+    RAISE EXCEPTION 'seasons must be a list' USING ERRCODE = '22023';
+  END IF;
+  PERFORM set_config('camperflow.season_ranges_managed', 'on', true);
+
+  FOR v_item IN SELECT * FROM jsonb_array_elements(p_seasons) LOOP
+    v_id := (v_item->>'season_id')::uuid;
+    IF NOT EXISTS (SELECT 1 FROM public.rate_seasons WHERE id = v_id AND company_id = v_company) THEN
+      RAISE EXCEPTION 'season not found' USING ERRCODE = 'P0002';
+    END IF;
+    DELETE FROM public.rate_season_ranges WHERE season_id = v_id AND company_id = v_company;
+  END LOOP;
+
+  FOR v_item IN SELECT * FROM jsonb_array_elements(p_seasons) LOOP
+    v_id := (v_item->>'season_id')::uuid;
+    INSERT INTO public.rate_season_ranges (company_id, season_id, start_date, end_date)
+    SELECT v_company, v_id, (r->>'start_date')::date, (r->>'end_date')::date
+      FROM jsonb_array_elements(coalesce(v_item->'ranges', '[]'::jsonb)) r;
+    UPDATE public.rate_seasons s
+       SET start_date = x.lo, end_date = x.hi
+      FROM (SELECT min(start_date) AS lo, max(end_date) AS hi FROM public.rate_season_ranges WHERE season_id = v_id) x
+     WHERE s.id = v_id AND s.company_id = v_company AND x.lo IS NOT NULL;
+  END LOOP;
+
+  PERFORM set_config('camperflow.season_ranges_managed', '', true);
+END;
+$$;
+REVOKE ALL ON FUNCTION public.save_season_calendar(jsonb) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.save_season_calendar(jsonb) TO authenticated;
 
 -- ── 4. Public price lists: one season entry per range ──────────────────────
 

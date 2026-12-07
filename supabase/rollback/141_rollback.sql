@@ -18,6 +18,7 @@ BEGIN
 END
 $$;
 
+DROP FUNCTION IF EXISTS public.save_season_calendar(jsonb);
 DROP FUNCTION IF EXISTS public.save_rate_season(uuid, text, integer, jsonb);
 DROP TRIGGER IF EXISTS rate_seasons_sync_range ON public.rate_seasons;
 DROP FUNCTION IF EXISTS public.rate_seasons_sync_range();
