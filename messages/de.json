@@ -2894,7 +2894,7 @@
     },
     "seasons": {
       "title": "Saisons",
-      "helper": "Zeiträume mit eigenen Preisen, zum Beispiel Hochsaison. Saisons dürfen sich nicht überschneiden.",
+      "helper": "Zeiträume mit eigenen Preisen, zum Beispiel Hochsaison. Eine Saison kann mehrere Zeiträume haben (z. B. März–April und Oktober); Zeiträume dürfen sich nicht überschneiden.",
       "empty": "Noch keine Saisons. Ohne Saisons gilt immer der Grundpreis.",
       "name": "Name",
       "namePlaceholder": "Sommer 2027",
@@ -2905,7 +2905,9 @@
       "add": "Saison hinzufügen",
       "update": "Saison aktualisieren",
       "deleted": "Saison gelöscht",
-      "confirmDelete": "Die Saison \"{name}\" und ihre Preise löschen?"
+      "confirmDelete": "Die Saison \"{name}\" und ihre Preise löschen?",
+      "addRange": "+ Weiteren Zeitraum hinzufügen",
+      "removeRange": "Zeitraum entfernen"
     },
     "prices": {
       "title": "Fahrzeugpreise",

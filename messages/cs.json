@@ -2894,7 +2894,7 @@
     },
     "seasons": {
       "title": "Sezóny",
-      "helper": "Období s vlastními cenami, například hlavní sezóna. Sezóny se nesmí překrývat.",
+      "helper": "Období s vlastními cenami, například hlavní sezóna. Sezóna může mít více období (např. březen–duben a říjen); období se nesmí překrývat.",
       "empty": "Zatím žádné sezóny. Bez sezón vždy platí základní cena.",
       "name": "Název",
       "namePlaceholder": "Léto 2027",
@@ -2905,7 +2905,9 @@
       "add": "Přidat sezónu",
       "update": "Aktualizovat sezónu",
       "deleted": "Sezóna smazána",
-      "confirmDelete": "Smazat sezónu \"{name}\" a její ceny?"
+      "confirmDelete": "Smazat sezónu \"{name}\" a její ceny?",
+      "addRange": "+ Přidat další období",
+      "removeRange": "Odebrat období"
     },
     "prices": {
       "title": "Ceny vozidel",

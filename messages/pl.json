@@ -2894,7 +2894,7 @@
     },
     "seasons": {
       "title": "Sezony",
-      "helper": "Okresy z własnymi cenami, na przykład sezon wysoki. Sezony nie mogą się nakładać.",
+      "helper": "Okresy z własnymi cenami, na przykład wysoki sezon. Sezon może mieć kilka okresów (np. marzec–kwiecień i październik); okresy nie mogą się nakładać.",
       "empty": "Brak sezonów. Bez sezonów zawsze obowiązuje cena podstawowa.",
       "name": "Nazwa",
       "namePlaceholder": "Lato 2027",
@@ -2905,7 +2905,9 @@
       "add": "Dodaj sezon",
       "update": "Zaktualizuj sezon",
       "deleted": "Sezon usunięty",
-      "confirmDelete": "Usunąć sezon \"{name}\" i jego ceny?"
+      "confirmDelete": "Usunąć sezon \"{name}\" i jego ceny?",
+      "addRange": "+ Dodaj kolejny okres",
+      "removeRange": "Usuń okres"
     },
     "prices": {
       "title": "Ceny pojazdów",
