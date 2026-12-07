@@ -861,7 +861,7 @@
       "loading": "Načítání…",
       "backToDashboard": "Zpět na přehled",
       "title": "Kontrolní seznamy",
-      "subtitle": "Správa kontrolních seznamů při vyzvednutí, vrácení a úklidu",
+      "subtitle": "Správa kontrolních seznamů při předání, vrácení a úklidu",
       "manageTemplates": "Spravovat výchozí kontrolní seznamy",
       "filters": {
         "scope": "Oblast:",
@@ -880,7 +880,7 @@
       },
       "checklistTypes": {
         "cleaning": "Úklid",
-        "pickup": "Výdej",
+        "pickup": "Předání",
         "return": "Příjem",
         "handover": "Předání",
         "guest_prereturn": "Předodevzdání hostem",
@@ -1224,7 +1224,7 @@
         "return": "Kontrolní seznam vrácení",
         "cleaning": "Kontrolní seznam úklidu",
         "mechanical": "Mechanický kontrolní seznam",
-        "pickup": "Kontrolní seznam přípravy vyzvednutí"
+        "pickup": "Kontrolní seznam předání"
       }
     },
     "action": {
@@ -1250,7 +1250,7 @@
       "cancelFailed": "Nepodařilo se zrušit rezervaci",
       "deleteFailed": "Nepodařilo se smazat rezervaci",
       "deletePermissionDenied": "Přístup zamítnut: Nemáte oprávnění ke smazání této rezervace",
-      "pickupChecklistRequired": "Kontrolní seznam vyzvednutí musí být dokončen před označením rezervace jako pronajato.",
+      "pickupChecklistRequired": "Kontrolní seznam předání musí být dokončen před označením rezervace jako pronajato.",
       "returnChecklistRequired": "Kontrolní seznam vrácení musí být dokončen před označením rezervace jako dokončeno.",
       "customerLoadFailed": "Nepodařilo se načíst záznam zákazníka",
       "reminderMarkFailed": "Nepodařilo se označit připomínku",
@@ -1269,7 +1269,7 @@
       "cancelBooking": "Zrušit tuto rezervaci? Stav bude nastaven na zrušeno.",
       "deleteBooking": "Opravdu chcete smazat tuto rezervaci? Tuto akci nelze vrátit zpět."
     },
-    "pickupChecklistReopenHint": "Kontrolní seznam vyzvednutí byl dříve dokončen. Můžete ho upravit a znovu dokončit.",
+    "pickupChecklistReopenHint": "Kontrolní seznam předání byl dříve dokončen. Můžete ho upravit a znovu dokončit.",
     "revert": {
       "button": "Vrátit předání",
       "modalTitle": "Vrátit předání",
@@ -2101,7 +2101,7 @@
     "pageSubtitle": "Definujte novou šablonu kontrolního seznamu pro rezervace nebo údržbu vozidel.",
     "sectionTitle": "Detaily šablony",
     "fieldName": "Název",
-    "fieldNamePlaceholder": "např. Standardní kontrolní seznam vyzvednutí",
+    "fieldNamePlaceholder": "např. Standardní kontrolní seznam předání",
     "fieldAppliesTo": "Platí pro",
     "scopeBookingLabel": "Rezervace — sleduje úkoly pro konkrétní pronájem",
     "scopeVehicleLabel": "Vozidlo — sleduje úkoly pro konkrétní vůz",
@@ -2114,7 +2114,7 @@
     "errorCreateFailed": "Nepodařilo se vytvořit šablonu."
   },
   "checklistTypeLabels": {
-    "pickup": "Výdej",
+    "pickup": "Předání",
     "return": "Příjem",
     "handover": "Předání",
     "cleaning": "Úklid",
@@ -2200,7 +2200,7 @@
     "lifecycleStages": {
       "bookingCreated": "Rezervace vytvořena",
       "confirmed": "Potvrzeno",
-      "pickup": "Vyzvednutí",
+      "pickup": "Předání",
       "return": "Vrácení",
       "cleaning": "Úklid",
       "ready": "Připraveno"
@@ -2336,7 +2336,7 @@
     "sectionProgress": "{completed}/{total} dokončeno",
     "typeUnknown": "Kontrolní seznam",
     "type_handover": "Kontrolní seznam předání",
-    "type_pickup": "Kontrolní seznam vyzvednutí",
+    "type_pickup": "Kontrolní seznam předání",
     "type_return": "Kontrolní seznam vrácení",
     "type_cleaning": "Kontrolní seznam úklidu",
     "type_mechanical": "Mechanický kontrolní seznam",
@@ -2418,7 +2418,7 @@
     "historyFlagged": "Označeno",
     "historySnapshotStatus": "Předchozí stav",
     "historySnapshotCompletedAt": "Dříve dokončen",
-    "pickupModeIntro": "Toto vyzvednutí probíhá ve třech fázích: nejprve prohlídka vedená hostitelem, poté kontrola důkazů a nakonec kancelářské papírování k uzavření.",
+    "pickupModeIntro": "Toto předání probíhá ve třech fázích: nejprve prohlídka vedená hostitelem, poté kontrola důkazů a nakonec kancelářské papírování k uzavření.",
     "handoverModeIntro": "Toto předání probíhá ve třech fázích: nejprve prohlídka vedená hostitelem, poté kontrola důkazů a nakonec kancelářské papírování k uzavření.",
     "phase1Label": "Prohlídka vozidla",
     "phase1Desc": "Proveďte hosta vozidlem — ovládání, funkce, nouzová výbava a vše, co potřebuje vědět. Zde nejsou žádné položky k zaškrtnutí; jde o vaši řízenou prohlídku bez nutnosti psát.",

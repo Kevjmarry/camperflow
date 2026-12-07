@@ -861,7 +861,7 @@
       "loading": "Wird geladen…",
       "backToDashboard": "Zurück zum Dashboard",
       "title": "Checklisten",
-      "subtitle": "Abnahme-, Rückgabe- und Reinigungschecklisten verwalten",
+      "subtitle": "Übergabe-, Rückgabe- und Reinigungschecklisten verwalten",
       "manageTemplates": "Standard-Checklisten verwalten",
       "filters": {
         "scope": "Bereich:",
@@ -880,7 +880,7 @@
       },
       "checklistTypes": {
         "cleaning": "Reinigung",
-        "pickup": "Abnahme",
+        "pickup": "Übergabe",
         "return": "Rückgabe",
         "handover": "Übergabe",
         "guest_prereturn": "Gast-Vorabnahme",
@@ -1224,7 +1224,7 @@
         "return": "Rückgabe-Checkliste",
         "cleaning": "Reinigungs-Checkliste",
         "mechanical": "Technik-Checkliste",
-        "pickup": "Abhol-Checkliste"
+        "pickup": "Übergabe-Checkliste"
       }
     },
     "action": {
@@ -1250,7 +1250,7 @@
       "cancelFailed": "Buchung konnte nicht storniert werden",
       "deleteFailed": "Buchung konnte nicht gelöscht werden",
       "deletePermissionDenied": "Zugriff verweigert: Sie haben keine Berechtigung, diese Buchung zu löschen",
-      "pickupChecklistRequired": "Die Abhol-Checkliste muss abgeschlossen sein, bevor die Buchung als aktiv markiert werden kann.",
+      "pickupChecklistRequired": "Die Übergabe-Checkliste muss abgeschlossen sein, bevor die Buchung als aktiv markiert werden kann.",
       "returnChecklistRequired": "Die Rückgabe-Checkliste muss abgeschlossen sein, bevor die Buchung als abgeschlossen markiert werden kann.",
       "customerLoadFailed": "Kundendatensatz konnte nicht geladen werden",
       "reminderMarkFailed": "Erinnerung konnte nicht markiert werden",
@@ -1269,7 +1269,7 @@
       "cancelBooking": "Diese Buchung stornieren? Dies wird den Status auf storniert setzen.",
       "deleteBooking": "Sind Sie sicher, dass Sie diese Buchung löschen möchten? Dies kann nicht rückgängig gemacht werden."
     },
-    "pickupChecklistReopenHint": "Die Abholcheckliste wurde bereits abgeschlossen. Sie können sie bearbeiten und erneut abschließen.",
+    "pickupChecklistReopenHint": "Die Übergabe-Checkliste wurde bereits abgeschlossen. Sie können sie bearbeiten und erneut abschließen.",
     "revert": {
       "button": "Übergabe rückgängig machen",
       "modalTitle": "Übergabe rückgängig machen",
@@ -2101,7 +2101,7 @@
     "pageSubtitle": "Definieren Sie eine neue Checklistenvorlage für Buchungen oder Fahrzeugwartung.",
     "sectionTitle": "Vorlagendetails",
     "fieldName": "Name",
-    "fieldNamePlaceholder": "z. B. Standard-Abholcheckliste",
+    "fieldNamePlaceholder": "z. B. Standard-Übergabe-Checkliste",
     "fieldAppliesTo": "Gilt für",
     "scopeBookingLabel": "Buchung — verfolgt Aufgaben für eine bestimmte Miete",
     "scopeVehicleLabel": "Fahrzeug — verfolgt Aufgaben für einen bestimmten Campervan",
@@ -2114,7 +2114,7 @@
     "errorCreateFailed": "Vorlage konnte nicht erstellt werden."
   },
   "checklistTypeLabels": {
-    "pickup": "Abholung",
+    "pickup": "Übergabe",
     "return": "Rückgabe",
     "handover": "Übergabe",
     "cleaning": "Reinigung",
@@ -2200,7 +2200,7 @@
     "lifecycleStages": {
       "bookingCreated": "Buchung erstellt",
       "confirmed": "Bestätigt",
-      "pickup": "Abholung",
+      "pickup": "Übergabe",
       "return": "Rückgabe",
       "cleaning": "Reinigung",
       "ready": "Bereit"
@@ -2336,7 +2336,7 @@
     "sectionProgress": "{completed}/{total} abgeschlossen",
     "typeUnknown": "Checkliste",
     "type_handover": "Übergabe-Checkliste",
-    "type_pickup": "Abhol-Checkliste",
+    "type_pickup": "Übergabe-Checkliste",
     "type_return": "Rückgabe-Checkliste",
     "type_cleaning": "Reinigungs-Checkliste",
     "type_mechanical": "Technische Checkliste",
@@ -2418,7 +2418,7 @@
     "historyFlagged": "Markiert",
     "historySnapshotStatus": "Vorheriger Status",
     "historySnapshotCompletedAt": "Zuletzt abgeschlossen am",
-    "pickupModeIntro": "Diese Abholung folgt drei Phasen: zuerst eine gastgebende Hospitality-Tour, dann eine Überprüfung mit Belegen, und zuletzt die Büropapiere zum Abschluss.",
+    "pickupModeIntro": "Diese Übergabe folgt drei Phasen: zuerst eine gastgebende Hospitality-Tour, dann eine Überprüfung mit Belegen, und zuletzt die Büropapiere zum Abschluss.",
     "handoverModeIntro": "Diese Übergabe folgt drei Phasen: zuerst eine gastgebende Hospitality-Tour, dann eine Überprüfung mit Belegen, und zuletzt die Büropapiere zum Abschluss.",
     "phase1Label": "Hospitality-Tour",
     "phase1Desc": "Führe den Gast gemeinsam durchs Fahrzeug — Bedienung, Ausstattung, Notfallausrüstung und alles Wichtige. Hier gibt es nichts abzuhaken; das ist die geführte, freihändige Übergabe.",
