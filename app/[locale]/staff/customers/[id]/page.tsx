@@ -28,6 +28,7 @@ interface Booking {
   pickup_at: string | null;
   return_at: string | null;
   review_request_whatsapp_sent: boolean | null;
+  vehicle_id: string | null;
 }
 
 interface Renter {
@@ -175,7 +176,7 @@ export default async function CustomerDetailPage({
   // ── Everything else about the client, in parallel ─────────────────────────
   const { data: bookingsData } = await supabase
     .from("bookings")
-    .select("id, booking_number, status, pickup_at, return_at, review_request_whatsapp_sent")
+    .select("id, booking_number, status, pickup_at, return_at, review_request_whatsapp_sent, vehicle_id")
     .eq("customer_id", customer.id)
     .eq("company_id", companyId)
     .order("pickup_at", { ascending: false });
@@ -184,7 +185,8 @@ export default async function CustomerDetailPage({
   const codes = bookings.map((b) => b.booking_number).filter((c): c is string => !!c);
 
   const none = { data: [] as never[] };
-  const [rentersRes, driversRes, feedbackRes, usesRes, settingsRes] = await Promise.all([
+  const vehicleIds = [...new Set(bookings.map((b) => b.vehicle_id).filter((v): v is string => !!v))];
+  const [rentersRes, driversRes, feedbackRes, usesRes, settingsRes, vehiclesRes] = await Promise.all([
     bookingIds.length
       ? supabase.from("booking_renters")
           .select("booking_id, renter_type, street, postal_code, city, country, date_of_birth, id_document_number, company_name, company_ico, company_dic")
@@ -204,7 +206,12 @@ export default async function CustomerDetailPage({
       : none,
     supabase.from("company_settings").select("rebook_discount_enabled, rebook_discount_percent, rebook_discount_months")
       .eq("id", companyId).maybeSingle(),
+    vehicleIds.length
+      ? supabase.from("vehicles").select("id, name").eq("company_id", companyId).in("id", vehicleIds)
+      : none,
   ]);
+  const vehicleName: Record<string, string> = Object.fromEntries(
+    ((vehiclesRes.data as { id: string; name: string | null }[] | null) ?? []).map((v) => [v.id, v.name ?? ""]));
 
   const renters = (rentersRes.data as Renter[] | null) ?? [];
   const drivers = (driversRes.data as Driver[] | null) ?? [];
@@ -225,6 +232,10 @@ export default async function CustomerDetailPage({
   const firstTrip = pastTrips[pastTrips.length - 1] ?? null;
   const lastTrip = pastTrips[0] ?? null;
   const reviewRequests = bookings.filter((b) => b.review_request_whatsapp_sent).length;
+  // "Vehicles rented": each vehicle once, with how many trips, most used first.
+  const vehicleCounts = new Map<string, number>();
+  for (const b of trips) if (b.vehicle_id && vehicleName[b.vehicle_id]) vehicleCounts.set(vehicleName[b.vehicle_id], (vehicleCounts.get(vehicleName[b.vehicle_id]) ?? 0) + 1);
+  const vehiclesRented = [...vehicleCounts.entries()].sort((a, b) => b[1] - a[1]).map(([n, c]) => (c > 1 ? `${n} ×${c}` : n)).join(", ");
 
   // Returning-guest discount (migration 125): each finished trip gives one offer, valid for N months
   // after the return, used once (a confirmed request, or a pending one that hasn't expired).
@@ -285,12 +296,7 @@ export default async function CustomerDetailPage({
 
           {/* Header + stats */}
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "var(--space-4)", flexWrap: "wrap" }}>
-              <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{name}</h1>
-              <Link href={`/${locale}/staff/bookings`} className="btn btn-secondary" style={{ whiteSpace: "nowrap" }}>
-                {t("viewAllBookings")}
-              </Link>
-            </div>
+            <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{name}</h1>
             <div data-testid="customer-stats" data-trips={trips.length}
               style={{ display: "flex", gap: "var(--space-5)", flexWrap: "wrap", fontSize: "14px" }}>
               {([
@@ -304,39 +310,21 @@ export default async function CustomerDetailPage({
                 </span>
               ))}
             </div>
+            {vehiclesRented && (
+              <p data-testid="customer-vehicles" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>
+                {t("profile.stats.vehicles")} <strong style={{ color: "rgb(var(--text))" }}>{vehiclesRented}</strong>
+              </p>
+            )}
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "var(--space-4)", alignItems: "start" }}>
-            {/* Contact, review link, notes */}
-            <form action={saveContactInfo} style={card} data-testid="customer-contact">
-              <h2 style={h2}>{t("profile.contactTitle")}</h2>
-              <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
-                <div style={{ flex: "1 1 200px" }}>
-                  <label htmlFor="customer_email" style={label}>{t("email")}</label>
-                  <input id="customer_email" name="email" type="email" defaultValue={customer.email ?? ""} className="input" style={{ width: "100%" }} />
-                </div>
-                <div style={{ flex: "1 1 160px" }}>
-                  <label htmlFor="customer_phone" style={label}>{t("phone")}</label>
-                  <input id="customer_phone" name="phone" type="tel" defaultValue={customer.phone ?? ""} className="input" style={{ width: "100%" }} />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="google_review_url" style={label}>{t("profile.reviewLabel")}</label>
-                <input id="google_review_url" name="google_review_url" type="url" inputMode="url" maxLength={500}
-                  placeholder="https://" defaultValue={customer.google_review_url ?? ""} className="input"
-                  data-testid="customer-review-input" style={{ width: "100%" }} />
-                <p style={{ ...muted, margin: "4px 0 0" }}>{t("profile.reviewHelper")}</p>
-              </div>
-              <div>
-                <label htmlFor="staff_notes" style={label}>{t("profile.notesLabel")}</label>
-                <textarea id="staff_notes" name="staff_notes" rows={3} maxLength={2000} defaultValue={customer.staff_notes ?? ""}
-                  className="input" data-testid="customer-notes" placeholder={t("profile.notesPlaceholder")}
-                  style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }} />
-              </div>
-              <button type="submit" className="btn btn-primary" data-testid="customer-save" style={{ alignSelf: "flex-start" }}>{t("saveContact")}</button>
-            </form>
+          {customer.staff_notes && (
+            <p data-testid="customer-notes-view" style={{ margin: 0, padding: "var(--space-3) var(--space-4)", borderRadius: "var(--radius)", background: "rgb(var(--brand) / 0.08)", fontSize: "14px", whiteSpace: "pre-wrap" }}>
+              <strong>{t("profile.notesLabel")}:</strong> {customer.staff_notes}
+            </p>
+          )}
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "var(--space-4)", alignItems: "start" }}>
+            <div style={{ display: "contents" }}>
               {/* Returning-guest discount */}
               <section style={card} data-testid="customer-discount" data-state={discount}>
                 <h2 style={h2}>{t("profile.discount.title")}</h2>
@@ -400,6 +388,41 @@ export default async function CustomerDetailPage({
             )}
           </section>
 
+          {/* Contact, review link, notes: folded, like the booking page's edit fields (density audit) */}
+          <details open={!!saveError} data-testid="customer-edit" style={card}>
+            <summary data-testid="customer-edit-toggle" style={{ cursor: "pointer", fontWeight: 600, fontSize: "16px" }}>
+              {t("profile.editTitle")}
+            </summary>
+            {/* Contact, review link, notes */}
+            <form action={saveContactInfo} style={{ ...card, border: 0, padding: "var(--space-3) 0 0" }} data-testid="customer-contact">
+              <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
+                <div style={{ flex: "1 1 200px" }}>
+                  <label htmlFor="customer_email" style={label}>{t("email")}</label>
+                  <input id="customer_email" name="email" type="email" defaultValue={customer.email ?? ""} className="input" style={{ width: "100%" }} />
+                </div>
+                <div style={{ flex: "1 1 160px" }}>
+                  <label htmlFor="customer_phone" style={label}>{t("phone")}</label>
+                  <input id="customer_phone" name="phone" type="tel" defaultValue={customer.phone ?? ""} className="input" style={{ width: "100%" }} />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="google_review_url" style={label}>{t("profile.reviewLabel")}</label>
+                <input id="google_review_url" name="google_review_url" type="url" inputMode="url" maxLength={500}
+                  placeholder="https://" defaultValue={customer.google_review_url ?? ""} className="input"
+                  data-testid="customer-review-input" style={{ width: "100%" }} />
+                <p style={{ ...muted, margin: "4px 0 0" }}>{t("profile.reviewHelper")}</p>
+              </div>
+              <div>
+                <label htmlFor="staff_notes" style={label}>{t("profile.notesLabel")}</label>
+                <textarea id="staff_notes" name="staff_notes" rows={3} maxLength={2000} defaultValue={customer.staff_notes ?? ""}
+                  className="input" data-testid="customer-notes" placeholder={t("profile.notesPlaceholder")}
+                  style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }} />
+              </div>
+              <button type="submit" className="btn btn-primary" data-testid="customer-save" style={{ alignSelf: "flex-start" }}>{t("saveContact")}</button>
+            </form>
+
+          </details>
+
           {/* Bookings section */}
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
             <h2 style={{ fontSize: "18px", fontWeight: 600, color: "rgb(var(--text))", margin: 0 }}>{t("bookingsTitle")}</h2>
@@ -409,12 +432,32 @@ export default async function CustomerDetailPage({
                 {t("noBookings")}
               </div>
             ) : (
-              <div style={{ overflowX: "auto" }}>
-                <table data-testid="customer-bookings" style={{ width: "100%", borderCollapse: "collapse", fontSize: "14px" }}>
+              <div data-testid="customer-bookings">
+              <style>{`
+                .customer-booking-cards { display: none; }
+                @media (max-width: 767px) { .customer-booking-table { display: none; } .customer-booking-cards { display: flex; } }
+              `}</style>
+              <div className="customer-booking-cards" style={{ flexDirection: "column", gap: "var(--space-2)" }}>
+                {bookings.map((b) => (
+                  <Link key={b.id} href={`/${locale}/staff/bookings/${b.id}`} data-testid={`customer-booking-card-${b.id}`}
+                    style={{ ...card, gap: 4, padding: "var(--space-3)", textDecoration: "none", color: "rgb(var(--text))" }}>
+                    <span style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-2)", flexWrap: "wrap" }}>
+                      <strong style={{ color: "rgb(var(--accent))" }}>{b.booking_number ?? b.id.slice(0, 8)}</strong>
+                      <span style={{ fontSize: "13px" }}>{b.status ? (statusLabels[b.status] ?? b.status) : "—"}</span>
+                    </span>
+                    <span style={{ ...muted }}>
+                      {b.vehicle_id && vehicleName[b.vehicle_id] ? `${vehicleName[b.vehicle_id]} · ` : ""}{formatDate(b.pickup_at, locale)} → {formatDate(b.return_at, locale)}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+              <div className="customer-booking-table" style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "14px" }}>
                   <thead>
                     <tr style={{ borderBottom: "1px solid rgb(var(--border))", color: "rgb(var(--muted))", textAlign: "left" }}>
                       <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("table.bookingNumber")}</th>
                       <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("table.status")}</th>
+                      <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("profile.stats.vehicle")}</th>
                       <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("table.pickup")}</th>
                       <th style={{ padding: "var(--space-3) var(--space-4)", fontWeight: 500 }}>{t("table.return")}</th>
                     </tr>
@@ -430,6 +473,9 @@ export default async function CustomerDetailPage({
                         <td style={{ padding: "var(--space-3) var(--space-4)", color: "rgb(var(--text))" }}>
                           {booking.status ? (statusLabels[booking.status] ?? booking.status) : "—"}
                         </td>
+                        <td style={{ padding: "var(--space-3) var(--space-4)", color: "rgb(var(--text))" }}>
+                          {(booking.vehicle_id && vehicleName[booking.vehicle_id]) || "—"}
+                        </td>
                         <td style={{ padding: "var(--space-3) var(--space-4)", color: "rgb(var(--text))", whiteSpace: "nowrap" }}>
                           {formatDate(booking.pickup_at, locale)}
                         </td>
@@ -440,6 +486,7 @@ export default async function CustomerDetailPage({
                     ))}
                   </tbody>
                 </table>
+              </div>
               </div>
             )}
           </div>

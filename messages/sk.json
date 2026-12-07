@@ -2668,7 +2668,27 @@
       "lastTrip": "Posledná cesta"
     },
     "missingPhone": "Chýbajúce kontaktné údaje ({count}) *",
-    "missingPhoneNote": "* Zákazníci importovaní z vášho rezervačného systému môžu mať chýbajúce kontaktné údaje. Otvorte každý záznam a pridajte alebo aktualizujte ich, aby sa správne zobrazovali a fungovali v CamperFlow."
+    "missingPhoneNote": "* Zákazníci importovaní z vášho rezervačného systému môžu mať chýbajúce kontaktné údaje. Otvorte každý záznam a pridajte alebo aktualizujte ich, aby sa správne zobrazovali a fungovali v CamperFlow.",
+    "list": {
+      "group": {
+        "onRent": "Práve na prenájme",
+        "upcoming": "Čoskoro",
+        "recent": "Nedávni hostia",
+        "other": "Ostatní"
+      },
+      "col": {
+        "onRent": "Vozidlo · vrátenie",
+        "upcoming": "Vozidlo · prevzatie",
+        "recent": "Posledná cesta",
+        "other": "Cesty"
+      },
+      "onRentUntil": "{vehicle} · späť {date}",
+      "pickupOn": "{vehicle} · prevzatie {date}",
+      "lastTrip": "{vehicle} · {date}",
+      "never": "Zatiaľ bez rezervácií",
+      "noVehicle": "Vozidlo nezadané",
+      "trips": "{n, plural, one {# cesta} few {# cesty} other {# ciest}}"
+    }
   },
   "staffCustomerDetail": {
     "notFound": "Zákazník nenájdený.",
@@ -2717,7 +2737,9 @@
         "trips": "Cesty",
         "firstTrip": "Prvá cesta",
         "lastTrip": "Posledná cesta",
-        "nextTrip": "Ďalšia cesta"
+        "nextTrip": "Ďalšia cesta",
+        "vehicles": "Prenajaté vozidlá",
+        "vehicle": "Vozidlo"
       },
       "discount": {
         "title": "Zľava pre vracajúcich sa hostí",
@@ -2739,7 +2761,8 @@
         "idNumber": "Č. OP / pasu",
         "company": "Firma",
         "driver": "Vodič {n}"
-      }
+      },
+      "editTitle": "Upraviť kontakt, odkaz na recenziu a poznámky"
     }
   },
   "guestFeedback": {

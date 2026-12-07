@@ -2668,7 +2668,27 @@
       "lastTrip": "Letzte Reise"
     },
     "missingPhone": "Fehlende Kontaktdaten ({count}) *",
-    "missingPhoneNote": "* Kunden, die aus Ihrem Buchungssystem importiert wurden, können fehlende Kontaktdaten haben. Öffnen Sie jeden Datensatz, um diese hinzuzufügen oder zu aktualisieren, damit sie korrekt in CamperFlow angezeigt werden."
+    "missingPhoneNote": "* Kunden, die aus Ihrem Buchungssystem importiert wurden, können fehlende Kontaktdaten haben. Öffnen Sie jeden Datensatz, um diese hinzuzufügen oder zu aktualisieren, damit sie korrekt in CamperFlow angezeigt werden.",
+    "list": {
+      "group": {
+        "onRent": "Gerade unterwegs",
+        "upcoming": "Demnächst",
+        "recent": "Letzte Gäste",
+        "other": "Alle anderen"
+      },
+      "col": {
+        "onRent": "Fahrzeug · Rückgabe",
+        "upcoming": "Fahrzeug · Abholung",
+        "recent": "Letzte Reise",
+        "other": "Reisen"
+      },
+      "onRentUntil": "{vehicle} · zurück {date}",
+      "pickupOn": "{vehicle} · Abholung {date}",
+      "lastTrip": "{vehicle} · {date}",
+      "never": "Noch keine Buchungen",
+      "noVehicle": "Kein Fahrzeug",
+      "trips": "{n, plural, one {# Reise} other {# Reisen}}"
+    }
   },
   "staffCustomerDetail": {
     "notFound": "Kunde nicht gefunden.",
@@ -2717,7 +2737,9 @@
         "trips": "Reisen",
         "firstTrip": "Erste Reise",
         "lastTrip": "Letzte Reise",
-        "nextTrip": "Nächste Reise"
+        "nextTrip": "Nächste Reise",
+        "vehicles": "Gemietete Fahrzeuge",
+        "vehicle": "Fahrzeug"
       },
       "discount": {
         "title": "Rabatt für Stammgäste",
@@ -2739,7 +2761,8 @@
         "idNumber": "Ausweis-/Passnr.",
         "company": "Firma",
         "driver": "Fahrer {n}"
-      }
+      },
+      "editTitle": "Kontakt, Bewertungslink & Notizen bearbeiten"
     }
   },
   "guestFeedback": {
