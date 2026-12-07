@@ -2925,7 +2925,8 @@
       "minNights": "Minimalna liczba nocy",
       "useBase": "Cena podstawowa",
       "save": "Zapisz ceny",
-      "noVehicles": "Najpierw dodaj pojazdy, aby ustalić ich ceny."
+      "noVehicles": "Najpierw dodaj pojazdy, aby ustalić ich ceny.",
+      "vehicle": "Pojazd"
     },
     "errors": {
       "overlap": "Ten sezon nakłada się na inny sezon.",
@@ -3131,6 +3132,11 @@
       "year": "Rok",
       "prevYear": "Poprzedni rok",
       "nextYear": "Następny rok"
+    },
+    "tabs": {
+      "prices": "Ceny",
+      "extras": "Dodatki i opłaty",
+      "rules": "Zasady"
     }
   },
   "bookingRequestEmail": {

@@ -172,7 +172,7 @@ test('the widget adds what an extra needs, greys out what it cannot go with, and
 });
 
 test('managers set rules, approval and a photo on the Pricing page', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/pricing`);
+  await page.goto(`/${LOCALE}/staff/pricing#extras`);
   await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });
   const card = page.getByTestId(`catalog-extra-${ids.B}`);
   await expect(card).toBeVisible({ timeout: 30_000 });

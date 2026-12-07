@@ -117,7 +117,7 @@ test('the co-driver link is read-only and can be reset', async () => {
 });
 
 test('staff see the mileage and arrival settings and the guest\'s arrival details', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/pricing`);
+  await page.goto(`/${LOCALE}/staff/pricing#rules`);
   await expect(page.getByTestId('mileage-settings')).toHaveAttribute('data-loaded', 'true', { timeout: 20_000 });
   await expect(page.getByTestId('mileage-km-per-day')).toBeVisible();
 

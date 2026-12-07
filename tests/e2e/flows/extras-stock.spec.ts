@@ -273,7 +273,7 @@ test('other companies get nothing', async () => {
 });
 
 test('managers set up stock on the Pricing page', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/pricing`);
+  await page.goto(`/${LOCALE}/staff/pricing#extras`);
   await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });
   const card = page.getByTestId(`catalog-extra-${extraU}`);
   await expect(card).toBeVisible({ timeout: 30_000 });

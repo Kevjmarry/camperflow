@@ -118,7 +118,7 @@ test('anonymous visitors and other companies have no access', async () => {
 
 test('pricing page: add a fee with a per-vehicle switch-off, and price an extra', async ({ page }) => {
   const name = `E2E-UIFee-${RUN}`;
-  await page.goto(`/${LOCALE}/staff/pricing`);
+  await page.goto(`/${LOCALE}/staff/pricing#extras`);
   await expect(page.getByTestId('add-fee')).toBeVisible({ timeout: 60_000 });
   await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
 

@@ -2925,7 +2925,8 @@
       "minNights": "Minimální počet nocí",
       "useBase": "Základní cena",
       "save": "Uložit ceny",
-      "noVehicles": "Nejprve přidejte vozidla, abyste jim mohli nastavit ceny."
+      "noVehicles": "Nejprve přidejte vozidla, abyste jim mohli nastavit ceny.",
+      "vehicle": "Vozidlo"
     },
     "errors": {
       "overlap": "Tato sezóna se překrývá s jinou sezónou.",
@@ -3131,6 +3132,11 @@
       "year": "Rok",
       "prevYear": "Předchozí rok",
       "nextYear": "Následující rok"
+    },
+    "tabs": {
+      "prices": "Ceny",
+      "extras": "Doplňky a poplatky",
+      "rules": "Pravidla"
     }
   },
   "bookingRequestEmail": {

@@ -162,6 +162,6 @@ test('the extras catalogue lives on Pricing only (no old pointer on the Company 
   await page.goto(`/${LOCALE}/staff/company`);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('extras-pricing-link')).toHaveCount(0);
-  await page.goto(`/${LOCALE}/staff/pricing`);
+  await page.goto(`/${LOCALE}/staff/pricing#extras`);
   await expect(page.getByTestId('extras-catalog-link')).toHaveAttribute('href', '#extras-catalog', { timeout: 15_000 });
 });

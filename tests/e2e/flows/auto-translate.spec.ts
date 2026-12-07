@@ -59,7 +59,7 @@ test('translate API: signed-out callers get 401, bad input gets 400, valid input
 
 test('pricing page: a fee typed in English is translated on save; manual edits are kept; Translate again replaces', async ({ page }) => {
   const name = `E2E-AT-${RUN}`;
-  await page.goto(`/${LOCALE}/staff/pricing`);
+  await page.goto(`/${LOCALE}/staff/pricing#extras`);
   await expect(page.getByTestId('add-fee')).toBeVisible({ timeout: 60_000 });
   await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
 

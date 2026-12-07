@@ -235,7 +235,7 @@ test.describe('database', () => {
   });
 
   test('staff manage categories and extras on the Pricing page', async ({ page }) => {
-    await page.goto(`/${LOCALE}/staff/pricing`);
+    await page.goto(`/${LOCALE}/staff/pricing#extras`);
     const section = page.getByTestId('extras-catalog');
     await expect(section).toBeVisible({ timeout: 30_000 });
 
