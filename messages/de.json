@@ -3108,6 +3108,20 @@
       "saved": "Gespeichert",
       "saveFailed": "Speichern fehlgeschlagen.",
       "invalid": "Km pro Tag: ganze Zahl von 1 bis 5000; Preis von 0 bis 1000."
+    },
+    "calendar": {
+      "hint": "Wählen Sie unten eine Saison und ziehen Sie über die Tage, oder klicken Sie auf den ersten und dann den letzten Tag. Mit dem Radierer löschen Sie Tage. Danach speichern.",
+      "brush": "Malen mit",
+      "eraser": "Radierer",
+      "save": "Kalender speichern",
+      "reset": "Änderungen verwerfen",
+      "unsaved": "{n, plural, one {# Saison geändert} other {# Saisons geändert}}, noch nicht gespeichert",
+      "saved": "Kalender gespeichert",
+      "overlap": "Zwei Saisons können sich keinen Tag teilen.",
+      "noPermission": "Nur Admins können Saisons ändern.",
+      "year": "Jahr",
+      "prevYear": "Vorjahr",
+      "nextYear": "Nächstes Jahr"
     }
   },
   "bookingRequestEmail": {

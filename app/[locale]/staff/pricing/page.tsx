@@ -11,6 +11,7 @@ import { locales, type Locale } from "@/i18n";
 import ChargesSection from "./ChargesSection";
 import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
 import ExtrasCatalogSection from "./ExtrasCatalogSection";
+import SeasonCalendar from "./SeasonCalendar";
 import MileageSettings from "@/components/staff/MileageSettings";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 
@@ -311,6 +312,7 @@ export default function PricingPage() {
                 <p style={helper}>{t("seasons.helper")}</p>
               </div>
               <div style={cardBody}>
+                {seasons.length > 0 && <SeasonCalendar seasons={seasons} canEdit={isAdmin} onSaved={load} />}
                 {seasons.length === 0 ? (
                   <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("seasons.empty")}</p>
                 ) : (

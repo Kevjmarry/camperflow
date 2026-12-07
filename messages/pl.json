@@ -3108,6 +3108,20 @@
       "saved": "Zapisano",
       "saveFailed": "Nie udało się zapisać.",
       "invalid": "Km na dzień: liczba całkowita od 1 do 5000; cena od 0 do 1000."
+    },
+    "calendar": {
+      "hint": "Wybierz sezon poniżej i przeciągnij po dniach albo kliknij pierwszy, a potem ostatni dzień. Gumką wyczyścisz dni. Na koniec zapisz.",
+      "brush": "Maluj sezonem",
+      "eraser": "Gumka",
+      "save": "Zapisz kalendarz",
+      "reset": "Cofnij zmiany",
+      "unsaved": "{n, plural, one {# sezon zmieniony} few {# sezony zmienione} other {# sezonów zmienionych}}, jeszcze nie zapisano",
+      "saved": "Kalendarz zapisany",
+      "overlap": "Dwa sezony nie mogą mieć tego samego dnia.",
+      "noPermission": "Tylko administratorzy mogą zmieniać sezony.",
+      "year": "Rok",
+      "prevYear": "Poprzedni rok",
+      "nextYear": "Następny rok"
     }
   },
   "bookingRequestEmail": {

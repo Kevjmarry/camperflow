@@ -3108,6 +3108,20 @@
       "saved": "Uloženo",
       "saveFailed": "Uložení se nezdařilo.",
       "invalid": "Km za den: celé číslo od 1 do 5000; cena od 0 do 1000."
+    },
+    "calendar": {
+      "hint": "Vyberte sezónu níže a táhněte přes dny, nebo klikněte na první a pak na poslední den. Gumou dny vymažete. Nakonec uložte.",
+      "brush": "Kreslit sezónou",
+      "eraser": "Guma",
+      "save": "Uložit kalendář",
+      "reset": "Vrátit změny",
+      "unsaved": "{n, plural, one {# sezóna změněna} few {# sezóny změněny} other {# sezón změněno}}, zatím neuloženo",
+      "saved": "Kalendář uložen",
+      "overlap": "Dvě sezóny nemohou mít stejný den.",
+      "noPermission": "Sezóny mohou měnit jen administrátoři.",
+      "year": "Rok",
+      "prevYear": "Předchozí rok",
+      "nextYear": "Následující rok"
     }
   },
   "bookingRequestEmail": {
