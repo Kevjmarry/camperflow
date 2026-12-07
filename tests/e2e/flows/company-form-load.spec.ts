@@ -26,12 +26,12 @@ test('settings fields are locked while the saved values load, then show them', a
   await page.goto(`/${LOCALE}/staff/company#pickup-return`);
   const fields = page.getByTestId('company-form-fields');
   await expect(fields).toBeAttached({ timeout: 60_000 });
-  await expect(fields).toBeDisabled();
+  await expect(fields).toHaveAttribute('disabled', ''); // a <fieldset> itself never counts as disabled for toBeDisabled
   await expect(page.locator('#pickup_time')).toBeDisabled();
 
   release();
   await expect(page.getByTestId('pickup-return')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
-  await expect(fields).toBeEnabled();
+  await expect(fields).not.toHaveAttribute('disabled');
   await expect(page.locator('#pickup_time')).toBeEnabled();
   if (saved) await expect(page.locator('#pickup_time')).toHaveValue(new RegExp(`^${saved}`));
 });
