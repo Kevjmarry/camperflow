@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { getDemoToday } from '@/lib/helpers/demoDate'
+import { isPayInFull } from '@/lib/booking/payInFull'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 function isUUID(v: unknown): v is string { return typeof v === 'string' && UUID_RE.test(v) }
@@ -39,7 +40,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
 
   const { data: settings } = await supabase
     .from('company_settings')
-    .select('final_payment_reminders_enabled, pre_arrival_reminders_enabled, return_prep_reminders_enabled, review_request_reminders_enabled, final_payment_due_days, company_timezone, pre_arrival_days_before_pickup, return_prep_days_before_return')
+    .select('final_payment_reminders_enabled, pre_arrival_reminders_enabled, return_prep_reminders_enabled, review_request_reminders_enabled, final_payment_due_days, final_payment_urgent_days, company_timezone, pre_arrival_days_before_pickup, return_prep_days_before_return')
     .eq('id', companyId)
     .maybeSingle()
 
@@ -66,6 +67,8 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         pickup_at,
         return_at,
         status,
+        created_at,
+        source_type,
         payment_type,
         balance_invoice_sent,
         prearrival_whatsapp_sent,
@@ -117,7 +120,9 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
       settings?.final_payment_reminders_enabled &&
       b.balance_invoice_reminder_enabled !== false &&
       (b.payment_type === 'split' || b.payment_type === 'custom') &&
-      b.balance_invoice_sent !== true
+      b.balance_invoice_sent !== true &&
+      // Booked inside the "late bookings pay in full" window: nothing left to invoice.
+      !(b.created_at && isPayInFull(dateFmt.format(new Date(b.created_at)), dateFmt.format(new Date(b.pickup_at)), settings?.final_payment_urgent_days, b.source_type))
     ) {
       results.push({
         type: 'balance_invoice',

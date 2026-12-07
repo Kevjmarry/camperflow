@@ -23,6 +23,7 @@ import BookingArrivalCard from "@/components/staff/BookingArrivalCard";
 import BookingSlotNote from "@/components/staff/BookingSlotNote";
 import GuestReportsPanel from "@/components/staff/GuestReportsPanel";
 import GuestTripPhotos from "@/components/staff/GuestTripPhotos";
+import { isPayInFull, daysBetween, payInFullDays } from "@/lib/booking/payInFull";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -94,6 +95,7 @@ interface Booking {
   return_prep_reminder_enabled: boolean | null;
   review_request_reminder_enabled: boolean | null;
   guest_access_token: string;
+  created_at?: string;
 }
 
 interface LinkedCustomer {
@@ -370,6 +372,7 @@ export default function BookingDetailPage() {
   const [opsEnabled, setOpsEnabled] = useState<{ balance_invoice_reminder_enabled: boolean | null; prearrival_reminder_enabled: boolean | null; return_prep_reminder_enabled: boolean | null; review_request_reminder_enabled: boolean | null }>({ balance_invoice_reminder_enabled: null, prearrival_reminder_enabled: null, return_prep_reminder_enabled: null, review_request_reminder_enabled: null });
   const [finalPaymentDueDays, setFinalPaymentDueDays] = useState<number | null>(null);
   const [customPaymentReminderDays, setCustomPaymentReminderDays] = useState<number>(1);
+  const [payInFullSetting, setPayInFullSetting] = useState<number | null>(null);
   const [operationalStatus, setOperationalStatus] = useState<string | null>(null);
   const [statusSyncFailed, setStatusSyncFailed] = useState(false);
 
@@ -548,7 +551,7 @@ export default function BookingDetailPage() {
 
         let { data: reminderSettings, error: reminderError } = await supabase
           .from('company_settings')
-          .select('final_payment_due_days, custom_payment_reminder_days')
+          .select('final_payment_due_days, custom_payment_reminder_days, final_payment_urgent_days')
           .eq('id', data.company_id)
           .maybeSingle();
         if (reminderError) {
@@ -561,6 +564,7 @@ export default function BookingDetailPage() {
         }
         const rawDueDays = (reminderSettings as any)?.final_payment_due_days;
         setFinalPaymentDueDays(rawDueDays != null ? Number(rawDueDays) : null);
+        setPayInFullSetting(payInFullDays((reminderSettings as { final_payment_urgent_days?: unknown } | null)?.final_payment_urgent_days));
         setCustomPaymentReminderDays(typeof (reminderSettings as any)?.custom_payment_reminder_days === 'number' ? (reminderSettings as any).custom_payment_reminder_days : 1);
 
         if (data.customer_id) {
@@ -1176,6 +1180,13 @@ export default function BookingDetailPage() {
 
   // ── Early returns ─────────────────────────────────────────────────────────
 
+  // "Late bookings pay in full" (Company page): booked this close to pickup = no balance to invoice.
+  const localDay = (iso: string) => new Date(iso).toLocaleDateString('en-CA');
+  const lateBooking = !!booking?.created_at && !!booking?.pickup_at
+    && isPayInFull(localDay(booking.created_at), localDay(booking.pickup_at), payInFullSetting, booking.source_type);
+  const bookedDaysBefore = lateBooking ? daysBetween(localDay(booking!.created_at!), localDay(booking!.pickup_at)) : null;
+  const hasBalanceTask = (staffMeta.payment_plan === 'split' || staffMeta.payment_plan === 'custom') && !lateBooking;
+
   if (notFound) {
     return (
       <PageContainer maxWidth="1400px">
@@ -1719,24 +1730,35 @@ export default function BookingDetailPage() {
                   <p style={{ margin: 'var(--space-2) 0 0', fontSize: '13px', color: 'rgb(var(--muted))' }}>
                     {t("operations.invoiceSetupHint")}
                   </p>
+                  {lateBooking && (
+                    <div data-testid="pay-in-full-hint" style={{ marginTop: 'var(--space-2)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-2)', fontSize: '13px', color: 'rgb(var(--text))' }}>
+                      <span>{t("operations.payInFull.hint", { days: bookedDaysBefore ?? 0 })}</span>
+                      {staffMeta.payment_plan !== 'full' && (
+                        <button type="button" className="btn btn-secondary" data-testid="pay-in-full-set" style={{ fontSize: '13px', padding: '4px 10px' }}
+                          onClick={() => setStaffMeta(prev => ({ ...prev, payment_plan: 'full' }))}>
+                          {t("operations.payInFull.setFull")}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }}>
                   <p style={{ margin: '0 0 var(--space-1)', fontSize: '13px', color: 'rgb(var(--muted))' }}>
                     {t("operations.tasksProgress", {
                       done: [
-                        ...((staffMeta.payment_plan === 'split' || staffMeta.payment_plan === 'custom') ? [opsSent.balance_invoice_sent] : []),
+                        ...(hasBalanceTask ? [opsSent.balance_invoice_sent] : []),
                         opsSent.prearrival_whatsapp_sent,
                         opsSent.return_whatsapp_sent,
                         opsSent.review_request_whatsapp_sent,
                       ].filter(Boolean).length,
-                      total: (staffMeta.payment_plan === 'split' || staffMeta.payment_plan === 'custom') ? 4 : 3,
+                      total: hasBalanceTask ? 4 : 3,
                     })}
                   </p>
                   <p style={{ margin: '0 0 var(--space-2)', fontSize: '12px', color: 'rgb(var(--muted))' }}>
                     {t("operations.tasksHint")}
                   </p>
                   {/* Task: Final payment checked — only for split payment */}
-                  {(staffMeta.payment_plan === 'split' || staffMeta.payment_plan === 'custom') && <div className="reminder-row" style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', padding: 'var(--space-3)', background: 'rgb(var(--surface) / 0.6)', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border) / 0.4)', flexWrap: 'wrap' }}>
+                  {hasBalanceTask && <div className="reminder-row" style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', padding: 'var(--space-3)', background: 'rgb(var(--surface) / 0.6)', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border) / 0.4)', flexWrap: 'wrap' }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)', flex: 1, minWidth: 0 }}>
                       <button
                         type="button"

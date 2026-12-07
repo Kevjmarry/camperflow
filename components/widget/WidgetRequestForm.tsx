@@ -9,6 +9,7 @@ import WidgetQuote from './WidgetQuote'
 import { termsPublicUrl } from '@/lib/legal/terms'
 import { createClient } from '@/lib/supabase/client'
 import { conflictWith, ruleProblems, type ExtraRule } from '@/lib/booking/extraRules'
+import { isPayInFull } from '@/lib/booking/payInFull'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
@@ -431,6 +432,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       <WidgetQuote pricing={pricing} vehicleId={vehicleId} pickupDate={pickupDate} returnDate={returnDate}
         extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames}
         adults={nAdults || null} childCount={nChildren} packageSkip={chosenSkip} />
+
+      {pickupDate && isPayInFull(today, pickupDate, options.pay_in_full_days) && (
+        <p data-testid="wf-pay-in-full" style={{ margin: 0, fontSize: 13, color: '#374151', background: '#f3f4f6', borderRadius: 6, padding: '8px 10px' }}>
+          {t('request.payInFull')}
+        </p>
+      )}
 
       <div>
         <label htmlFor="wf-name" style={LABEL_STYLE}>{t('enquiry.nameLabel')} <span style={{ color: '#ef4444' }}>*</span></label>

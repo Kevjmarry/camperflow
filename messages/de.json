@@ -1159,6 +1159,10 @@
         "reminderDisabled": "Erinnerung aus · Aktivieren",
         "sentAt": "Gesendet · {date}",
         "clear": "Zurücksetzen"
+      },
+      "payInFull": {
+        "hint": "{days} Tage vor der Abholung gebucht. Ihre Regel: Kurzfristige Buchungen zahlen den vollen Betrag, es gibt keinen Restbetrag.",
+        "setFull": "Auf 100 % im Voraus setzen"
       }
     },
     "tripDetails": {
@@ -2862,7 +2866,8 @@
         "notWith": "Nicht zusammen mit {name} buchbar",
         "needsAsk": "Benötigt {name} – bitte fragen Sie uns",
         "onRequest": "Auf Anfrage – der Vermieter bestätigt es"
-      }
+      },
+      "payInFull": "Bei einer so kurzfristigen Buchung ist der volle Preis bei der Buchung fällig."
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis."
   },

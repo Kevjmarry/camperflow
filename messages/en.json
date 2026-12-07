@@ -1159,6 +1159,10 @@
         "reminderDisabled": "Reminder off · Enable",
         "sentAt": "Sent · {date}",
         "clear": "Clear"
+      },
+      "payInFull": {
+        "hint": "Booked {days} days before pickup. Your rule: late bookings pay in full, so there is no balance to invoice.",
+        "setFull": "Set to 100% upfront"
       }
     },
     "tripDetails": {
@@ -2862,7 +2866,8 @@
         "notWith": "Can't be booked with {name}",
         "needsAsk": "Needs {name} – please ask us",
         "onRequest": "On request – the rental company confirms it"
-      }
+      },
+      "payInFull": "Booking this close to pickup: the full price is due at booking."
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price."
   },
