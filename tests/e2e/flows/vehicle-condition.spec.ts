@@ -3,9 +3,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 
-// Vehicle condition page (was "Checklists"): one card per vehicle with its open problems, the
-// checklists still to do and the last finished ones. Makes one test booking (its handover and
-// return checklists show under its vehicle) and deletes it afterwards. Alpine demo companies only.
+// Vehicle condition page (was "Checklists"; Kevin #6 redesign): one card per vehicle with its open
+// problems, only the checklists due now (future empty ones hidden), the latest finished check and
+// the history per booking. Makes a booking picked up today (its handover is due now) and one far in
+// the future (hidden), and deletes both afterwards. Alpine demo companies only.
 
 const LOCALE = 'en';
 
@@ -13,16 +14,22 @@ test.describe.configure({ mode: 'serial' });
 
 let db: SupabaseClient;
 let tb: TestBooking;
+let future: TestBooking | null = null;
 let vehicleId = '';
 
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
-  tb = await createTestBooking(db);
+  const { data: now, error } = await db.rpc('get_company_now', { p_company_id: DEMO_COMPANY_ID });
+  expect(error).toBeNull();
+  const t = new Date(now as string).getTime();
+  tb = await createTestBooking(db, { pickupAt: new Date(t + 2 * 3_600_000), returnAt: new Date(t + 4 * 86_400_000) });
+  future = await createTestBooking(db); // far-future dates: its checklists are not due yet
   const b = await db.from('bookings').select('vehicle_id').eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID).single();
   vehicleId = b.data?.vehicle_id as string;
 });
 
 test.afterAll(async () => {
+  if (future) await db.from('bookings').delete().eq('id', future.bookingId).eq('company_id', DEMO_COMPANY_ID);
   if (tb) await db.from('bookings').delete().eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
 });
 
@@ -47,6 +54,10 @@ test('open problems are counted like the database, and a vehicle card lists its 
   await expect(card).toBeVisible();
   await expect(card.getByTestId(`condition-check-${tb.handoverId}`)).toBeVisible();
   await expect(card.getByTestId(`condition-check-${tb.handoverId}`)).toContainText(tb.bookingNumber);
+  // Future, not-started checklists are not listed (only counted).
+  await expect(page.getByTestId(`condition-check-${future!.handoverId}`)).toHaveCount(0);
+  await expect(page.getByTestId(`condition-check-${future!.returnId}`)).toHaveCount(0);
+  await expect(page.locator('[data-testid="condition-upcoming"]').first()).toBeVisible();
 
   // A checklist opens from the card.
   await card.getByTestId(`condition-check-${tb.handoverId}`).click();
@@ -82,4 +93,21 @@ test('each vehicle card shows its season checklists with the same status as the 
     if (status !== 'completed') todo++;
   }
   if (todo > 0) await expect(page.getByTestId('condition-season-summary')).toBeVisible();
+});
+
+test('finished checklists show as the latest check (with who did it) and older bookings fold into history', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/checklists`);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 60_000 });
+  await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
+  // Every card that has finished checklists shows one "Latest check" block; history stays folded.
+  const latest = page.getByTestId('condition-latest');
+  const n = await latest.count();
+  test.skip(n === 0, 'no finished checklists in this demo company');
+  await expect(latest.first()).toBeVisible();
+  const history = page.getByTestId('condition-history').first();
+  if (await history.count()) {
+    await expect(history).not.toHaveAttribute('open', '');
+    await history.locator('summary').click();
+    await expect(history.locator('[data-testid^="condition-history-"]').first()).toBeVisible();
+  }
 });

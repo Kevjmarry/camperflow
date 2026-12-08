@@ -957,7 +957,13 @@
         "issue": "Problem",
         "season": "Saison-Checklisten",
         "seasonDone": "Erledigt {date}",
-        "seasonSummary": "{n, plural, one {# Saison-Checkliste offen} other {# Saison-Checklisten offen}}"
+        "seasonSummary": "{n, plural, one {# Saison-Checkliste offen} other {# Saison-Checklisten offen}}",
+        "dueNow": "Jetzt fällig",
+        "upcomingHidden": "{n} kommende Checkliste(n) erscheinen erst, wenn sie fällig sind.",
+        "latest": "Letzte Prüfung",
+        "by": "von {name}",
+        "history": "Verlauf ({n} frühere Buchungen)",
+        "historyHint": "Neueste zuerst. Vergleichen Sie Übergabe- und Rückgabefotos, um zu sehen, wann ein Schaden entstand und wer geprüft hat."
       }
     },
     "bookings": {

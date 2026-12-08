@@ -957,7 +957,13 @@
         "issue": "Problem",
         "season": "Season checklists",
         "seasonDone": "Done {date}",
-        "seasonSummary": "{n, plural, one {# season checklist to do} other {# season checklists to do}}"
+        "seasonSummary": "{n, plural, one {# season checklist to do} other {# season checklists to do}}",
+        "dueNow": "Due now",
+        "upcomingHidden": "{n} upcoming checklist(s) not shown until they are due.",
+        "latest": "Latest check",
+        "by": "by {name}",
+        "history": "History ({n} earlier bookings)",
+        "historyHint": "Newest first. Compare handover and return photos to see when damage appeared and who checked."
       }
     },
     "bookings": {

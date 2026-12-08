@@ -957,7 +957,13 @@
         "issue": "Problém",
         "season": "Sezónne checklisty",
         "seasonDone": "Hotovo {date}",
-        "seasonSummary": "{n, plural, one {# sezónny checklist na vybavenie} few {# sezónne checklisty na vybavenie} other {# sezónnych checklistov na vybavenie}}"
+        "seasonSummary": "{n, plural, one {# sezónny checklist na vybavenie} few {# sezónne checklisty na vybavenie} other {# sezónnych checklistov na vybavenie}}",
+        "dueNow": "Teraz na rade",
+        "upcomingHidden": "{n} nadchádzajúci(ch) checklist(ov) sa zobrazí, až keď budú na rade.",
+        "latest": "Posledná kontrola",
+        "by": "vykonal(a) {name}",
+        "history": "História ({n} skorších rezervácií)",
+        "historyHint": "Najnovšie hore. Porovnajte fotky z odovzdania a vrátenia a zistíte, kedy vzniklo poškodenie a kto kontroloval."
       }
     },
     "bookings": {

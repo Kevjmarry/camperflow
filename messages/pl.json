@@ -957,7 +957,13 @@
         "issue": "Problem",
         "season": "Listy sezonowe",
         "seasonDone": "Zrobione {date}",
-        "seasonSummary": "{n, plural, one {# lista sezonowa do zrobienia} few {# listy sezonowe do zrobienia} many {# list sezonowych do zrobienia} other {# list sezonowych do zrobienia}}"
+        "seasonSummary": "{n, plural, one {# lista sezonowa do zrobienia} few {# listy sezonowe do zrobienia} many {# list sezonowych do zrobienia} other {# list sezonowych do zrobienia}}",
+        "dueNow": "Do zrobienia teraz",
+        "upcomingHidden": "{n} nadchodzących list kontrolnych pojawi się, gdy będą wymagane.",
+        "latest": "Ostatnia kontrola",
+        "by": "wykonał(a) {name}",
+        "history": "Historia ({n} wcześniejszych rezerwacji)",
+        "historyHint": "Najnowsze na górze. Porównaj zdjęcia z wydania i zwrotu, aby sprawdzić, kiedy powstała szkoda i kto kontrolował."
       }
     },
     "bookings": {
