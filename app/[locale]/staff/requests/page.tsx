@@ -91,11 +91,11 @@ export default function RequestsPage() {
   const helper: React.CSSProperties = { fontSize: "14px", color: "rgb(var(--muted))", margin: "var(--space-2) 0 0", lineHeight: 1.5 };
 
   if (loading && (themeLoading || company?.id)) {
-    return <PageContainer maxWidth="1000px"><p style={{ color: "rgb(var(--muted))" }}>{t("loading")}</p></PageContainer>;
+    return <PageContainer maxWidth="1400px"><p style={{ color: "rgb(var(--muted))" }}>{t("loading")}</p></PageContainer>;
   }
 
   return (
-    <PageContainer maxWidth="1000px">
+    <PageContainer maxWidth="1400px">
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
         <div><BackLink href={`/${locale}/staff`}>{t("back")}</BackLink></div>
         <div className="surface page-surface">

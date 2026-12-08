@@ -120,6 +120,8 @@ test('pricing page: add a season and a season price, both survive a reload', asy
   expect(season?.min_nights).toBe(3);
   await expect(page.getByTestId(`season-row-${season!.id}`)).toContainText(name);
 
+  // Prices live on their own tab; the new season is a column there.
+  await page.getByTestId('pricing-tab-prices').click();
   const priceInput = page.getByTestId(`season-price-${vehicleId}-${season!.id}`);
   await priceInput.fill('99.5');
   await page.getByTestId('save-prices').click();

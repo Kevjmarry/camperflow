@@ -612,7 +612,8 @@
         "messageCopied": "Copied!",
         "markSent": "Mark sent",
         "cardView": "Card view",
-        "listView": "List view"
+        "listView": "List view",
+        "sendWhatsApp": "WhatsApp"
       },
       "upcomingReturns": {
         "title": "Upcoming returns",
@@ -760,7 +761,8 @@
         },
         "copyWhatsApp": "Copy message",
         "copied": "Copied!",
-        "noReviewLink": "No review link set"
+        "noReviewLink": "No review link set",
+        "sendWhatsApp": "WhatsApp"
       },
       "vehicleStatus": {
         "ready": "Ready",
@@ -3063,7 +3065,11 @@
       "useBase": "Base price",
       "save": "Save prices",
       "noVehicles": "Add vehicles first to set their prices.",
-      "vehicle": "Vehicle"
+      "vehicle": "Vehicle",
+      "noSeasonsYet": "No seasons yet: every vehicle uses its base price.",
+      "seasonColumns": "Each season has its own column; leave a cell empty to use the base price.",
+      "createSeason": "Create a season",
+      "editSeasons": "Edit seasons"
     },
     "errors": {
       "overlap": "This season overlaps another season.",
@@ -3286,7 +3292,8 @@
     "tabs": {
       "prices": "Prices",
       "extras": "Extras & fees",
-      "rules": "Rules"
+      "rules": "Rules",
+      "seasons": "Seasons"
     }
   },
   "bookingRequestEmail": {
@@ -3757,7 +3764,8 @@
       "version": "Version {version}",
       "current": "Current, since {from}",
       "retired": "Used {from} – {to}",
-      "view": "View PDF"
+      "view": "View PDF",
+      "older": "Older versions ({n})"
     },
     "languages": {
       "sk": "Slovak",

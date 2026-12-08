@@ -96,7 +96,7 @@ test('"Hide" removes the card and it stays hidden after a reload', async ({ page
 });
 
 test('pricing page says which setting is required', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/pricing`);
+  await page.goto(`/${LOCALE}/staff/pricing#prices`);
   await expect(page.getByTestId('pricing-required-hint')).toContainText('Only the base price per vehicle is required', { timeout: 60_000 });
   await expect(page.locator('#vehicle-prices')).toBeVisible();
 });

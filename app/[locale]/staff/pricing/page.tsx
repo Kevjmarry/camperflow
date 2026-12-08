@@ -33,14 +33,15 @@ const cellKey = (vehicleId: string, seasonId: string | null) => `${vehicleId}:${
 
 // Density audit: three tabs, chosen by the address hash so links (and the setup checklist) land
 // on the right one. #extras… / #fees / #charges / #packages → extras, #rules / #pricing-general /
-// #mileage / #rebook → rules, anything else → prices & seasons.
-type PricingTab = "prices" | "extras" | "rules";
-const PRICING_TABS: PricingTab[] = ["prices", "extras", "rules"];
+// #mileage / #rebook → rules, #prices / #vehicle-prices → prices, anything else → seasons (first tab).
+type PricingTab = "seasons" | "prices" | "extras" | "rules";
+const PRICING_TABS: PricingTab[] = ["seasons", "prices", "extras", "rules"];
 function tabFromHash(hash: string): PricingTab {
   const h = hash.replace(/^#/, "");
   if (/^(extras|fees|charges|packages)/.test(h)) return "extras";
   if (/^(rules|pricing-general|mileage|rebook)/.test(h)) return "rules";
-  return "prices";
+  if (/^(prices|vehicle-prices)/.test(h)) return "prices";
+  return "seasons";
 }
 
 function Message({ msg, testId }: { msg: { ok: boolean; text: string } | null; testId: string }) {
@@ -77,7 +78,7 @@ export default function PricingPage() {
 
   const [seasonForm, setSeasonForm] = useState(emptySeasonForm);
   const [seasonMsg, setSeasonMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [tab, setTab] = useState<PricingTab>(() => (typeof window === "undefined" ? "prices" : tabFromHash(window.location.hash)));
+  const [tab, setTab] = useState<PricingTab>(() => (typeof window === "undefined" ? "seasons" : tabFromHash(window.location.hash)));
   useEffect(() => {
     const onHash = () => setTab(tabFromHash(window.location.hash));
     window.addEventListener("hashchange", onHash);
@@ -85,7 +86,7 @@ export default function PricingPage() {
   }, []);
   const openTab = (k: PricingTab) => {
     setTab(k);
-    try { window.history.replaceState(null, "", k === "prices" ? "#prices" : `#${k}`); } catch { /* ignore */ }
+    try { window.history.replaceState(null, "", `#${k}`); } catch { /* ignore */ }
   };
   const [pricesMsg, setPricesMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -277,11 +278,11 @@ export default function PricingPage() {
   const helper: React.CSSProperties = { fontSize: "14px", color: "rgb(var(--muted))", margin: "var(--space-2) 0 0", lineHeight: 1.5 };
 
   if (loading && (themeLoading || company?.id)) {
-    return <PageContainer maxWidth="1000px"><p style={{ color: "rgb(var(--muted))" }}>{t("loading")}</p></PageContainer>;
+    return <PageContainer maxWidth="1400px"><p style={{ color: "rgb(var(--muted))" }}>{t("loading")}</p></PageContainer>;
   }
 
   return (
-    <PageContainer maxWidth="1000px">
+    <PageContainer maxWidth="1400px">
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
         <div><BackLink href={`/${locale}/staff`}>{t("back")}</BackLink></div>
         <div className="surface page-surface">
@@ -307,7 +308,7 @@ export default function PricingPage() {
               ))}
             </div>
 
-            {tab === "prices" && (<>
+            {tab === "seasons" && (<>
             {/* ── Seasons ─────────────────────────────────────────────── */}
             <section id="seasons" style={card}>
               <div style={cardHead}>
@@ -405,7 +406,9 @@ export default function PricingPage() {
                 <Message msg={seasonMsg} testId="season-msg" />
               </div>
             </section>
+            </>)}
 
+            {tab === "prices" && (<>
             {/* ── Vehicle prices ──────────────────────────────────────── */}
             <section id="vehicle-prices" style={card}>
               <div style={cardHead}>
@@ -414,6 +417,14 @@ export default function PricingPage() {
               </div>
               <div style={cardBody}>
                 {vehicles.length === 0 && <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("prices.noVehicles")}</p>}
+                {/* Every season is a price column below; point to the Seasons tab while there are none. */}
+                <p data-testid="prices-seasons-hint" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>
+                  {seasons.length === 0 ? t("prices.noSeasonsYet") : t("prices.seasonColumns", { n: seasons.length })}{" "}
+                  <button type="button" data-testid="prices-open-seasons" onClick={() => openTab("seasons")}
+                    style={{ background: "none", border: "none", padding: 0, color: "rgb(var(--primary))", cursor: "pointer", textDecoration: "underline", font: "inherit" }}>
+                    {seasons.length === 0 ? t("prices.createSeason") : t("prices.editSeasons")}
+                  </button>
+                </p>
                 {vehicles.length > 0 && (
                   // Density audit: one row per vehicle, a column per season (was one card per vehicle).
                   <div style={{ overflowX: "auto" }}>

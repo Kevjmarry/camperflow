@@ -605,7 +605,8 @@
         "messageCopied": "Zkopírováno!",
         "markSent": "Označit jako odesláno",
         "cardView": "Zobrazení karet",
-        "listView": "Zobrazení seznamu"
+        "listView": "Zobrazení seznamu",
+        "sendWhatsApp": "WhatsApp"
       },
       "upcomingReturns": {
         "title": "Nadcházející vrácení",
@@ -753,7 +754,8 @@
         },
         "copyWhatsApp": "Kopírovat zprávu",
         "copied": "Zkopírováno!",
-        "noReviewLink": "Odkaz na hodnocení není nastaven"
+        "noReviewLink": "Odkaz na hodnocení není nastaven",
+        "sendWhatsApp": "WhatsApp"
       },
       "vehicleStatus": {
         "ready": "Připraveno",
@@ -3063,7 +3065,11 @@
       "useBase": "Základní cena",
       "save": "Uložit ceny",
       "noVehicles": "Nejprve přidejte vozidla, abyste jim mohli nastavit ceny.",
-      "vehicle": "Vozidlo"
+      "vehicle": "Vozidlo",
+      "noSeasonsYet": "Zatím žádné sezóny: každé vozidlo má základní cenu.",
+      "seasonColumns": "Každá sezóna má vlastní sloupec; prázdné pole = základní cena.",
+      "createSeason": "Vytvořit sezónu",
+      "editSeasons": "Upravit sezóny"
     },
     "errors": {
       "overlap": "Tato sezóna se překrývá s jinou sezónou.",
@@ -3286,7 +3292,8 @@
     "tabs": {
       "prices": "Ceny",
       "extras": "Doplňky a poplatky",
-      "rules": "Pravidla"
+      "rules": "Pravidla",
+      "seasons": "Sezóny"
     }
   },
   "bookingRequestEmail": {
@@ -3757,7 +3764,8 @@
       "version": "Verze {version}",
       "current": "Aktuální od {from}",
       "retired": "Platila {from} – {to}",
-      "view": "Zobrazit PDF"
+      "view": "Zobrazit PDF",
+      "older": "Starší verze ({n})"
     },
     "languages": {
       "sk": "Slovenština",

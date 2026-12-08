@@ -605,7 +605,8 @@
         "messageCopied": "Kopiert!",
         "markSent": "Als gesendet markieren",
         "cardView": "Kartenansicht",
-        "listView": "Listenansicht"
+        "listView": "Listenansicht",
+        "sendWhatsApp": "WhatsApp"
       },
       "upcomingReturns": {
         "title": "Bevorstehende Rückgaben",
@@ -753,7 +754,8 @@
         },
         "copyWhatsApp": "Nachricht kopieren",
         "copied": "Kopiert!",
-        "noReviewLink": "Kein Bewertungslink hinterlegt"
+        "noReviewLink": "Kein Bewertungslink hinterlegt",
+        "sendWhatsApp": "WhatsApp"
       },
       "vehicleStatus": {
         "ready": "Bereit",
@@ -3063,7 +3065,11 @@
       "useBase": "Grundpreis",
       "save": "Preise speichern",
       "noVehicles": "Fügen Sie zuerst Fahrzeuge hinzu, um Preise festzulegen.",
-      "vehicle": "Fahrzeug"
+      "vehicle": "Fahrzeug",
+      "noSeasonsYet": "Noch keine Saisons: Jedes Fahrzeug nutzt seinen Grundpreis.",
+      "seasonColumns": "Jede Saison hat eine eigene Spalte; leer lassen = Grundpreis.",
+      "createSeason": "Saison anlegen",
+      "editSeasons": "Saisons bearbeiten"
     },
     "errors": {
       "overlap": "Diese Saison überschneidet sich mit einer anderen Saison.",
@@ -3286,7 +3292,8 @@
     "tabs": {
       "prices": "Preise",
       "extras": "Extras & Gebühren",
-      "rules": "Regeln"
+      "rules": "Regeln",
+      "seasons": "Saisons"
     }
   },
   "bookingRequestEmail": {
@@ -3757,7 +3764,8 @@
       "version": "Version {version}",
       "current": "Aktuell seit {from}",
       "retired": "Gültig {from} – {to}",
-      "view": "PDF ansehen"
+      "view": "PDF ansehen",
+      "older": "Ältere Versionen ({n})"
     },
     "languages": {
       "sk": "Slowakisch",
