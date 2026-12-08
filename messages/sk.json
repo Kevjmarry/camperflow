@@ -791,7 +791,9 @@
           "deleteConfirm": "Zmazať toto blokované obdobie?",
           "cancel": "Zrušiť"
         },
-        "footerHint": "Zvýraznený stĺpec = dnes · Posúvajte pre navigáciu · Zrušené rezervácie sú skryté"
+        "footerHint": "Zvýraznený stĺpec = dnes · Posúvajte pre navigáciu · Zrušené rezervácie sú skryté",
+        "noneInWindow": "V tomto období nie sú žiadne rezervácie.",
+        "openNearest": "Otvoriť rezerváciu {number} ({date}) →"
       },
       "demoMode": {
         "banner": "Demo mód – iba vzorové dáta"

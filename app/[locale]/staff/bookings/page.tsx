@@ -104,6 +104,8 @@ export default function BookingsPage() {
   const [blockSaving, setBlockSaving] = useState(false);
   const [blockError, setBlockError] = useState('');
   const [cellMenu, setCellMenu] = useState<CellMenu | null>(null);
+  const [companyNow, setCompanyNow] = useState<string | null>(null);
+  const [companyTz, setCompanyTz] = useState<string | null>(null);
 
   // Filter + sort state
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -254,7 +256,9 @@ const [dateFrom, setDateFrom] = useState<string>("");
         return;
       }
       if (!res.ok) throw new Error(t('error.loadFailed'));
-      const { canManage: cm, isAdmin: ia, bookings: data, vehicleBlocks: blocks = [] } = await res.json();
+      const { canManage: cm, isAdmin: ia, bookings: data, vehicleBlocks: blocks = [], companyNow: cNow = null, companyTimezone: cTz = null } = await res.json();
+      setCompanyNow(cNow);
+      setCompanyTz(cTz);
       setCanManage(cm);
       setIsAdmin(ia);
       setBookings(data);
@@ -748,6 +752,8 @@ setDateFrom('');
             vehicles={timelineVehicles}
             bookings={timelineBookings}
             vehicleBlocks={vehicleBlocks}
+            today={companyNow ?? undefined}
+            companyTimezone={companyTz ?? company?.company_timezone ?? 'UTC'}
             onEditBlock={canManage ? handleEditBlock : undefined}
             onDeleteBlock={canManage ? handleBlockDelete : undefined}
             onCellClick={canManage ? handleCellClick : undefined}

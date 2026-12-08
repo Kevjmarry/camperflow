@@ -791,7 +791,9 @@
           "deleteConfirm": "Usunąć ten zablokowany okres?",
           "cancel": "Anuluj"
         },
-        "footerHint": "Podświetlona kolumna = dzisiaj · Przewiń, aby nawigować · Anulowane rezerwacje ukryte"
+        "footerHint": "Podświetlona kolumna = dzisiaj · Przewiń, aby nawigować · Anulowane rezerwacje ukryte",
+        "noneInWindow": "Brak rezerwacji w tym okresie.",
+        "openNearest": "Otwórz rezerwację {number} ({date}) →"
       },
       "demoMode": {
         "banner": "Tryb demo — tylko przykładowe dane"

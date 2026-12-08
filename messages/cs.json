@@ -791,7 +791,9 @@
           "deleteConfirm": "Smazat toto zablokované období?",
           "cancel": "Zrušit"
         },
-        "footerHint": "Zvýrazněný sloupec = dnes · Procházení scrollem · Zrušené rezervace skryty"
+        "footerHint": "Zvýrazněný sloupec = dnes · Procházení scrollem · Zrušené rezervace skryty",
+        "noneInWindow": "V tomto období nejsou žádné rezervace.",
+        "openNearest": "Otevřít rezervaci {number} ({date}) →"
       },
       "demoMode": {
         "banner": "Demo režim — pouze ukázková data"

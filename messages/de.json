@@ -791,7 +791,9 @@
           "deleteConfirm": "Diesen gesperrten Zeitraum löschen?",
           "cancel": "Abbrechen"
         },
-        "footerHint": "Hervorgehobene Spalte = Heute · Scrollen zum Navigieren · Stornierte Buchungen ausgeblendet"
+        "footerHint": "Hervorgehobene Spalte = Heute · Scrollen zum Navigieren · Stornierte Buchungen ausgeblendet",
+        "noneInWindow": "Keine Buchungen in diesem Zeitraum.",
+        "openNearest": "Buchung {number} öffnen ({date}) →"
       },
       "demoMode": {
         "banner": "Demo-Modus – nur Beispieldaten"

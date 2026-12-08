@@ -798,7 +798,9 @@
           "deleteConfirm": "Delete this blocked period?",
           "cancel": "Cancel"
         },
-        "footerHint": "Highlighted column = today · Scroll to navigate · Cancelled bookings hidden"
+        "footerHint": "Highlighted column = today · Scroll to navigate · Cancelled bookings hidden",
+        "noneInWindow": "No bookings in this period.",
+        "openNearest": "Open booking {number} ({date}) →"
       },
       "demoMode": {
         "banner": "Demo mode — sample data only"
