@@ -1168,7 +1168,8 @@
       "linkChangeButton": "Powiąż / zmień klienta",
       "selectPlaceholder": "-- Wybierz klienta --",
       "linkSavesImmediately": "Zmiana powiązanego klienta zapisuje się natychmiast.",
-      "linkedSuccess": "Klient powiązany pomyślnie."
+      "linkedSuccess": "Klient powiązany pomyślnie.",
+      "dncWarning": "Ten klient jest oznaczony „nie wynajmować / nie kontaktować”."
     },
     "extras": {
       "coffeeMachine": "Ekspres do kawy",
@@ -2742,7 +2743,9 @@
       "noVehicle": "Brak pojazdu",
       "trips": "{n, plural, one {# podróż} few {# podróże} many {# podróży} other {# podróży}}",
       "returning": "{percent}% powracający",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "doNotContact": "Nie kontaktować",
+      "noMarketing": "Bez ofert"
     },
     "offer": {
       "start": "Wyślij ofertę",
@@ -2775,7 +2778,8 @@
         "forbidden": "Oferty mogą wysyłać tylko menedżerowie.",
         "invalid": "Uzupełnij temat i wiadomość.",
         "failed": "Coś poszło nie tak. Nic nie wysłano; spróbuj ponownie."
-      }
+      },
+      "cannotPick": "Wypisał(a) się z ofert lub oznaczony(a) „nie kontaktować”"
     }
   },
   "staffCustomerDetail": {
@@ -2859,7 +2863,17 @@
         "greeting": "Dzień dobry {name}, tu {company}.",
         "offer": "Jako powracający gość masz {percent}% zniżki na następną podróż, ważne do {date}."
       },
-      "optedOut": "Wypisany z ofert {date}."
+      "optedOut": "Wypisany z ofert {date}.",
+      "dnc": {
+        "banner": "Nie wynajmować / nie kontaktować (od {date})",
+        "manage": "Oznacz „nie wynajmować / nie kontaktować”…",
+        "manageFlagged": "Usuń oznaczenie „nie kontaktować”…",
+        "clear": "Usuń oznaczenie",
+        "reason": "Powód (tylko dla personelu)",
+        "reasonPlaceholder": "np. nieopłacona szkoda, niegrzeczny",
+        "help": "Klient pozostaje na liście, ale nie można go wybrać do ofert, nie ma linku WhatsApp, a rezerwacje i zapytania od niego pokazują ostrzeżenie.",
+        "set": "Oznacz klienta"
+      }
     }
   },
   "guestFeedback": {
@@ -3415,7 +3429,8 @@
       "label": "Powracający gość",
       "value": "−{percent}% od wynajmu (wcześniejsza rezerwacja {number})"
     },
-    "estimateDiffers": "Szacunek przesłany z tą prośbą różni się od dzisiejszej ceny. Sprawdź cenę przed potwierdzeniem."
+    "estimateDiffers": "Szacunek przesłany z tą prośbą różni się od dzisiejszej ceny. Sprawdź cenę przed potwierdzeniem.",
+    "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”."
   },
   "staffNotifications": {
     "back": "Wstecz",

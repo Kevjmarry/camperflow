@@ -50,13 +50,21 @@ export default function RequestsPage() {
     init();
   }, [supabase, locale, router]);
 
+  const [flagged, setFlagged] = useState<{ email: string | null; phone: string | null; do_not_contact_reason: string | null }[]>([]);
+  const digits = (x: string | null | undefined) => (x ?? "").replace(/\D/g, "");
+  const flagFor = (r: RequestRow) => flagged.find((c) =>
+    (c.email && c.email.trim().toLowerCase() === (r.guest_email ?? "").trim().toLowerCase())
+    || (digits(c.phone).length >= 8 && digits(c.phone) === digits(r.guest_phone))) ?? null;
+
   const load = async () => {
     if (!company?.id) return;
-    const [reqRes, vehRes, setRes, pricingData] = await Promise.all([
+    const [reqRes, vehRes, setRes, pricingData, dncRes] = await Promise.all([
       supabase.from("booking_requests").select("*, terms_acceptances(accepted_at, emailed_at, legal_documents(version, locale, title)), rebook_booking:bookings!rebook_booking_id(booking_number)").eq("company_id", company.id).order("created_at", { ascending: false }).limit(300),
       supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id),
       supabase.from("company_settings").select("extras_catalog, booking_currency").eq("id", company.id).maybeSingle(),
       loadPricingData(supabase, company.id),
+      // Kevin #7: clients a manager flagged "don't rent / don't contact" (migration 145).
+      supabase.from("customers").select("email, phone, do_not_contact_reason").eq("company_id", company.id).not("do_not_contact_at", "is", null),
     ]);
     if (reqRes.error) setError(reqRes.error.message);
     setRequests((reqRes.data ?? []) as RequestRow[]);
@@ -64,6 +72,7 @@ export default function RequestsPage() {
     setCatalog(((setRes.data?.extras_catalog ?? []) as ExtraCatalogItem[]) || []);
     setCurrency(setRes.data?.booking_currency ?? "EUR");
     setPricing(pricingData);
+    setFlagged(((dncRes.data ?? []) as { email: string | null; phone: string | null; do_not_contact_reason: string | null }[]));
     setLoading(false);
   };
 
@@ -129,7 +138,8 @@ export default function RequestsPage() {
 
             {shown.map((r) => (
               <RequestCard key={`${r.id}-${r.status}`} req={r} locale={locale} isAdmin={isAdmin} vehicleName={vehicleName(r.vehicle_id)}
-                extraName={extraName} pricing={pricing} currency={currency} onDone={(text) => { setFlash(text); load(); }} />
+                extraName={extraName} pricing={pricing} currency={currency} onDone={(text) => { setFlash(text); load(); }}
+                flagged={flagFor(r)} />
             ))}
           </div>
         </div>

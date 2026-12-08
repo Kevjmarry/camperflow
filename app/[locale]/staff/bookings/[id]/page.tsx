@@ -105,6 +105,8 @@ interface LinkedCustomer {
   full_name: string | null;
   email: string | null;
   phone: string | null;
+  do_not_contact_at?: string | null;
+  do_not_contact_reason?: string | null;
 }
 
 interface RedactedBooking {
@@ -587,7 +589,7 @@ export default function BookingDetailPage() {
         if (data.customer_id) {
           const { data: custData } = await supabase
             .from('customers')
-            .select('id, full_name, email, phone')
+            .select('id, full_name, email, phone, do_not_contact_at, do_not_contact_reason')
             .eq('id', data.customer_id)
             .eq('company_id', data.company_id)
             .maybeSingle();
@@ -675,7 +677,7 @@ export default function BookingDetailPage() {
     // 1. Fetch the customer record first so we can write snapshot fields in one update
     const { data: custFull, error: custError } = await supabase
       .from('customers')
-      .select('id, full_name, email, phone')
+      .select('id, full_name, email, phone, do_not_contact_at, do_not_contact_reason')
       .eq('id', customerId)
       .single();
 
@@ -1386,6 +1388,15 @@ export default function BookingDetailPage() {
               statusSyncFailed={statusSyncFailed}
             />
           </div>
+
+          {/* Kevin #7: the linked client is flagged "don't rent / don't contact" (migration 145). */}
+          {linkedCustomer?.do_not_contact_at && (
+            <div data-testid="booking-dnc-warning" role="alert"
+              style={{ padding: 'var(--space-3) var(--space-4)', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--danger) / 0.4)', background: 'rgb(var(--danger) / 0.08)', fontSize: '14px' }}>
+              <strong style={{ color: 'rgb(var(--danger))' }}>{t("customer.dncWarning")}</strong>
+              {linkedCustomer.do_not_contact_reason && <span style={{ display: 'block', marginTop: 4, whiteSpace: 'pre-wrap' }}>{linkedCustomer.do_not_contact_reason}</span>}
+            </div>
+          )}
 
           {/* Quick actions: the things staff do most, one tap away (density audit). */}
           <div data-testid="booking-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>

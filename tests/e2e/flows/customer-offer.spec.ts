@@ -116,8 +116,11 @@ test('pick clients, check recipients and send from the Customers page', async ({
   await page.locator('input[type="text"]').first().fill(RUN); // only this run's three clients
   await page.getByTestId('offer-start').click();
   await expect(page.getByTestId('offer-help')).toBeVisible();
-  for (const id of [ids.a, ids.b, ids.c]) await page.locator(`[data-testid="offer-pick-${id}"]:visible`).check();
-  await expect(page.getByTestId('offer-count')).toHaveAttribute('data-count', '3');
+  // Cleo unsubscribed above: listed, but she can't be ticked (Kevin #7).
+  await expect(page.locator(`[data-testid="offer-pick-${ids.c}"]:visible`)).toBeDisabled();
+  await expect(page.locator(`[data-testid="customer-optout-${ids.c}"]:visible`)).toBeVisible();
+  for (const id of [ids.a, ids.b]) await page.locator(`[data-testid="offer-pick-${id}"]:visible`).check();
+  await expect(page.getByTestId('offer-count')).toHaveAttribute('data-count', '2');
 
   await page.getByTestId('offer-write').click();
   await expect(page.getByTestId('offer-composer')).toBeVisible();
@@ -127,7 +130,7 @@ test('pick clients, check recipients and send from the Customers page', async ({
   const check = page.getByTestId('offer-check');
   await expect(check).toHaveAttribute('data-recipients', '1', { timeout: 30_000 });
   await expect(check).toHaveAttribute('data-no-email', '1');
-  await expect(check).toHaveAttribute('data-opted-out', '1');
+  await expect(check).toHaveAttribute('data-opted-out', '0');
 
   await page.getByTestId('offer-send').click();
   await expect(page.getByTestId('offer-result')).toHaveAttribute('data-sent', '1', { timeout: 60_000 });

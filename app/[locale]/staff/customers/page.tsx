@@ -20,6 +20,10 @@ interface Customer {
   email: string | null;
   phone: string | null;
   created_at: string | null;
+  /** Unsubscribed from offers (143). */
+  marketing_opt_out_at: string | null;
+  /** "Don't rent / don't contact" flag set by a manager (145). */
+  do_not_contact_at: string | null;
 }
 
 interface BookingRow {
@@ -115,7 +119,7 @@ export default function CustomersPage() {
           return out;
         };
         const [cs, bs, vs, st, cm] = await Promise.all([
-          all<Customer>((from) => supabase.from("customers").select("id, full_name, email, phone, created_at")
+          all<Customer>((from) => supabase.from("customers").select("id, full_name, email, phone, created_at, marketing_opt_out_at, do_not_contact_at")
             .eq("company_id", companyId).order("id").range(from, from + 999)),
           all<BookingRow>((from) => supabase.from("bookings").select("customer_id, status, pickup_at, return_at, vehicle_id")
             .eq("company_id", companyId).not("customer_id", "is", null).not("status", "in", "(cancelled,blocked,draft)")
@@ -146,7 +150,22 @@ export default function CustomersPage() {
     </span>
   );
 
+  // Kevin #7: flagged clients stay listed but can't be contacted; opted-out ones get no offers.
+  const flagged = (c: Customer) => !!c.do_not_contact_at;
+  const noOffers = (c: Customer) => flagged(c) || !!c.marketing_opt_out_at;
+  const byId = useMemo(() => new Map(customers.map((c) => [c.id, c])), [customers]);
+  const contactBadge = (c: Customer) => flagged(c) ? (
+    <span data-testid={`customer-dnc-${c.id}`} style={{ fontSize: "11px", fontWeight: 600, padding: "1px 6px", borderRadius: 999, background: "rgb(var(--danger) / 0.12)", color: "rgb(var(--danger))", whiteSpace: "nowrap" }}>
+      {t("list.doNotContact")}
+    </span>
+  ) : c.marketing_opt_out_at ? (
+    <span data-testid={`customer-optout-${c.id}`} style={{ fontSize: "11px", fontWeight: 600, padding: "1px 6px", borderRadius: 999, background: "rgb(var(--muted) / 0.15)", color: "rgb(var(--muted))", whiteSpace: "nowrap" }}>
+      {t("list.noMarketing")}
+    </span>
+  ) : null;
+
   const wa = (id: string, phone: string | null) => {
+    if (byId.get(id) && flagged(byId.get(id)!)) return null;
     const href = whatsappLink(phone);
     return href && (
       <a data-testid={`customer-whatsapp-${id}`} href={href} target="_blank" rel="noopener noreferrer"
@@ -161,14 +180,20 @@ export default function CustomersPage() {
     for (const id of ids) { if (on) next.add(id); else next.delete(id); }
     return next;
   });
-  const pick = (id: string, name: string) => selecting && (
-    <input type="checkbox" data-testid={`offer-pick-${id}`} aria-label={t("offer.pick", { name })}
-      checked={selected.has(id)} onChange={(e) => toggle([id], e.target.checked)}
-      style={{ width: 18, height: 18, flexShrink: 0, margin: 0 }} />
-  );
+  const pick = (id: string, name: string) => {
+    if (!selecting) return null;
+    const c = byId.get(id);
+    const blocked = !!c && noOffers(c);
+    return (
+      <input type="checkbox" data-testid={`offer-pick-${id}`} aria-label={t("offer.pick", { name })}
+        checked={!blocked && selected.has(id)} disabled={blocked} title={blocked ? t("offer.cannotPick") : undefined}
+        onChange={(e) => toggle([id], e.target.checked)}
+        style={{ width: 18, height: 18, flexShrink: 0, margin: 0 }} />
+    );
+  };
   const pickAll = (g: Group, list: Row[]) => {
     if (!selecting) return null;
-    const ids = list.map((r) => r.customer.id);
+    const ids = list.filter((r) => !noOffers(r.customer)).map((r) => r.customer.id);
     const all = ids.every((id) => selected.has(id));
     return (
       <button type="button" className="btn btn-secondary" data-testid={`offer-pick-all-${g}`}
@@ -219,14 +244,15 @@ export default function CustomersPage() {
       {/* Phones: one card per client */}
       <div className="customers-cards" style={{ flexDirection: "column", gap: "var(--space-2)" }}>
         {list.map((r) => (
-          <div key={r.customer.id} data-testid={`customer-card-${r.customer.id}`} data-trips={r.trips}
-            style={{ border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-3)", display: "flex", flexDirection: "column", gap: 4 }}>
+          <div key={r.customer.id} data-testid={`customer-card-${r.customer.id}`} data-trips={r.trips} data-flagged={flagged(r.customer) ? "true" : "false"}
+            style={{ opacity: flagged(r.customer) ? 0.6 : 1, border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-3)", display: "flex", flexDirection: "column", gap: 4 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-2)", alignItems: "baseline" }}>
               {pick(r.customer.id, cleanName(r.customer.full_name))}
               <Link href={`/${locale}/staff/customers/${r.customer.id}`} style={{ fontWeight: 600, color: "rgb(var(--accent))", textDecoration: "none", minWidth: 0, overflowWrap: "anywhere" }}>
                 {cleanName(r.customer.full_name) || "—"}
               </Link>
               <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                {contactBadge(r.customer)}
                 {badge(r.customer.id)}
                 <span style={{ fontSize: "12px", color: "rgb(var(--muted))", whiteSpace: "nowrap" }}>{t("list.trips", { n: r.trips })}</span>
               </span>
@@ -255,16 +281,18 @@ export default function CustomersPage() {
           </thead>
           <tbody>
             {list.map((r) => (
-              <tr key={r.customer.id} style={{ borderBottom: "1px solid rgb(var(--border))" }}>
+              <tr key={r.customer.id} data-testid={`customer-row-${r.customer.id}`} data-flagged={flagged(r.customer) ? "true" : "false"}
+                style={{ borderBottom: "1px solid rgb(var(--border))", opacity: flagged(r.customer) ? 0.6 : 1 }}>
                 <td style={td}>
                   {pick(r.customer.id, cleanName(r.customer.full_name))}{selecting && " "}
                   <Link href={`/${locale}/staff/customers/${r.customer.id}`} style={{ color: "rgb(var(--accent))", textDecoration: "none", fontWeight: 500 }}>
                     {cleanName(r.customer.full_name) || "—"}
                   </Link>{" "}
+                  {contactBadge(r.customer)}{" "}
                   {badge(r.customer.id)}
                 </td>
                 <td style={td}>{focusText(r) || "—"}</td>
-                <td style={{ ...td, whiteSpace: "nowrap" }}>{r.customer.phone ?? "—"}{r.customer.phone && whatsappLink(r.customer.phone) && " · "}{wa(r.customer.id, r.customer.phone)}</td>
+                <td style={{ ...td, whiteSpace: "nowrap" }}>{r.customer.phone ?? "—"}{r.customer.phone && !flagged(r.customer) && whatsappLink(r.customer.phone) && " · "}{wa(r.customer.id, r.customer.phone)}</td>
                 <td style={td}>{r.customer.email ?? "—"}</td>
                 <td style={td} data-testid={`customer-trips-${r.customer.id}`}>{r.trips}</td>
               </tr>

@@ -1168,7 +1168,8 @@
       "linkChangeButton": "Kunden verknüpfen / ändern",
       "selectPlaceholder": "-- Kunden auswählen --",
       "linkSavesImmediately": "Das Ändern des verknüpften Kunden wird sofort gespeichert.",
-      "linkedSuccess": "Kunde erfolgreich verknüpft."
+      "linkedSuccess": "Kunde erfolgreich verknüpft.",
+      "dncWarning": "Dieser Kunde ist als „nicht vermieten / nicht kontaktieren“ markiert."
     },
     "extras": {
       "coffeeMachine": "Kaffeemaschine",
@@ -2742,7 +2743,9 @@
       "noVehicle": "Kein Fahrzeug",
       "trips": "{n, plural, one {# Reise} other {# Reisen}}",
       "returning": "{percent} % Stammgast",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "doNotContact": "Nicht kontaktieren",
+      "noMarketing": "Keine Angebote"
     },
     "offer": {
       "start": "Angebot senden",
@@ -2775,7 +2778,8 @@
         "forbidden": "Nur Manager können Angebote senden.",
         "invalid": "Bitte Betreff und Nachricht ausfüllen.",
         "failed": "Etwas ist schiefgelaufen. Es wurde nichts gesendet; bitte erneut versuchen."
-      }
+      },
+      "cannotPick": "Hat Angebote abbestellt oder ist als „nicht kontaktieren“ markiert"
     }
   },
   "staffCustomerDetail": {
@@ -2859,7 +2863,17 @@
         "greeting": "Hallo {name}, hier ist {company}.",
         "offer": "Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf Ihre nächste Reise, gültig bis {date}."
       },
-      "optedOut": "Am {date} von Angeboten abgemeldet."
+      "optedOut": "Am {date} von Angeboten abgemeldet.",
+      "dnc": {
+        "banner": "Nicht vermieten / nicht kontaktieren (seit {date})",
+        "manage": "Als „nicht vermieten / nicht kontaktieren“ markieren…",
+        "manageFlagged": "Markierung „nicht kontaktieren“ entfernen…",
+        "clear": "Markierung entfernen",
+        "reason": "Grund (nur Mitarbeiter)",
+        "reasonPlaceholder": "z. B. Schaden nicht bezahlt, unhöflich",
+        "help": "Der Kunde bleibt in der Liste, kann aber keine Angebote erhalten, hat keinen WhatsApp-Link, und Buchungen und Anfragen zeigen eine Warnung.",
+        "set": "Kunde markieren"
+      }
     }
   },
   "guestFeedback": {
@@ -3415,7 +3429,8 @@
       "label": "Wiederkehrender Gast",
       "value": "−{percent} % auf die Miete (frühere Buchung {number})"
     },
-    "estimateDiffers": "Die mit dieser Anfrage gesendete Schätzung weicht vom heutigen Preis ab. Prüfen Sie den Preis vor dem Bestätigen."
+    "estimateDiffers": "Die mit dieser Anfrage gesendete Schätzung weicht vom heutigen Preis ab. Prüfen Sie den Preis vor dem Bestätigen.",
+    "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert."
   },
   "staffNotifications": {
     "back": "Zurück",

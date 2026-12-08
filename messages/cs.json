@@ -1168,7 +1168,8 @@
       "linkChangeButton": "Propojit / změnit zákazníka",
       "selectPlaceholder": "-- Vybrat zákazníka --",
       "linkSavesImmediately": "Změna propojeného zákazníka se okamžitě uloží.",
-      "linkedSuccess": "Zákazník byl úspěšně propojen."
+      "linkedSuccess": "Zákazník byl úspěšně propojen.",
+      "dncWarning": "Tento klient je označen „nepronajímat / nekontaktovat“."
     },
     "extras": {
       "coffeeMachine": "Kávovar",
@@ -2742,7 +2743,9 @@
       "noVehicle": "Vozidlo nezadáno",
       "trips": "{n, plural, one {# cesta} few {# cesty} other {# cest}}",
       "returning": "{percent} % vracející se",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "doNotContact": "Nekontaktovat",
+      "noMarketing": "Bez nabídek"
     },
     "offer": {
       "start": "Poslat nabídku",
@@ -2775,7 +2778,8 @@
         "forbidden": "Nabídky mohou posílat jen manažeři.",
         "invalid": "Vyplňte předmět a zprávu.",
         "failed": "Něco se pokazilo. Nic nebylo odesláno; zkuste znovu."
-      }
+      },
+      "cannotPick": "Odhlásil(a) se z nabídek nebo je označen(a) „nekontaktovat“"
     }
   },
   "staffCustomerDetail": {
@@ -2859,7 +2863,17 @@
         "greeting": "Dobrý den {name}, tady {company}.",
         "offer": "Jako vracející se host máte slevu {percent} % na další cestu, platí do {date}."
       },
-      "optedOut": "Odhlášen z nabídek {date}."
+      "optedOut": "Odhlášen z nabídek {date}.",
+      "dnc": {
+        "banner": "Nepronajímat / nekontaktovat (od {date})",
+        "manage": "Označit „nepronajímat / nekontaktovat“…",
+        "manageFlagged": "Zrušit označení „nekontaktovat“…",
+        "clear": "Zrušit označení",
+        "reason": "Důvod (jen pro personál)",
+        "reasonPlaceholder": "např. nezaplacená škoda, nevhodné chování",
+        "help": "Klient zůstane v seznamu, ale nelze ho vybrat pro nabídky, nemá odkaz na WhatsApp a rezervace a poptávky od něj zobrazí upozornění.",
+        "set": "Označit klienta"
+      }
     }
   },
   "guestFeedback": {
@@ -3415,7 +3429,8 @@
       "label": "Vracející se host",
       "value": "−{percent} % z pronájmu (předchozí rezervace {number})"
     },
-    "estimateDiffers": "Odhad poslaný s touto žádostí se liší od dnešní ceny. Před potvrzením zkontrolujte cenu."
+    "estimateDiffers": "Odhad poslaný s touto žádostí se liší od dnešní ceny. Před potvrzením zkontrolujte cenu.",
+    "dncWarning": "Klient s tímto e-mailem nebo telefonem je označen „nepronajímat / nekontaktovat“."
   },
   "staffNotifications": {
     "back": "Zpět",

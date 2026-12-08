@@ -1168,7 +1168,8 @@
       "linkChangeButton": "Link / change customer",
       "selectPlaceholder": "-- Select customer --",
       "linkSavesImmediately": "Changing the linked customer saves immediately.",
-      "linkedSuccess": "Customer linked successfully."
+      "linkedSuccess": "Customer linked successfully.",
+      "dncWarning": "This client is flagged \"don't rent / don't contact\"."
     },
     "extras": {
       "coffeeMachine": "Coffee machine",
@@ -2742,7 +2743,9 @@
       "noVehicle": "Vehicle not set",
       "trips": "{n, plural, one {# trip} other {# trips}}",
       "returning": "{percent}% returning",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "doNotContact": "Don't contact",
+      "noMarketing": "No offers"
     },
     "offer": {
       "start": "Send offer",
@@ -2775,7 +2778,8 @@
         "forbidden": "Only managers can send offers.",
         "invalid": "Fill in the subject and the message.",
         "failed": "Something went wrong. Nothing was sent; try again."
-      }
+      },
+      "cannotPick": "Opted out of offers or flagged \"don't contact\""
     }
   },
   "staffCustomerDetail": {
@@ -2859,7 +2863,17 @@
         "greeting": "Hi {name}, this is {company}.",
         "offer": "As a returning guest you get {percent}% off your next trip, valid until {date}."
       },
-      "optedOut": "Unsubscribed from offers on {date}."
+      "optedOut": "Unsubscribed from offers on {date}.",
+      "dnc": {
+        "banner": "Don't rent / don't contact (since {date})",
+        "manage": "Flag as \"don't rent / don't contact\"…",
+        "manageFlagged": "Remove the \"don't contact\" flag…",
+        "clear": "Remove flag",
+        "reason": "Reason (staff only)",
+        "reasonPlaceholder": "e.g. damage not paid, rude to staff",
+        "help": "The client stays in your list, but can't be picked for offers, has no WhatsApp link, and bookings and requests from them show a warning.",
+        "set": "Flag client"
+      }
     }
   },
   "guestFeedback": {
@@ -3415,7 +3429,8 @@
       "label": "Returning guest",
       "value": "−{percent}% on the rental (earlier booking {number})"
     },
-    "estimateDiffers": "The estimate sent with this request is different from today's price. Check the price before confirming."
+    "estimateDiffers": "The estimate sent with this request is different from today's price. Check the price before confirming.",
+    "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\"."
   },
   "staffNotifications": {
     "back": "Back",
