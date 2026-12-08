@@ -43,22 +43,35 @@ test('Requests is as wide as Customers', async ({ page }) => {
 });
 
 test('a reminder links to WhatsApp with the customer and the message', async ({ page }) => {
-  // A booking with pickup tomorrow (company time) gets the pre-arrival reminder.
-  const { data: now, error } = await db.rpc('get_company_now', { p_company_id: DEMO_COMPANY_ID });
-  expect(error).toBeNull();
-  const t = new Date(now as string).getTime();
-  tb = await createTestBooking(db, { pickupAt: new Date(t + 26 * 3_600_000), returnAt: new Date(t + 5 * 86_400_000) });
-  const u = await db.from('bookings').update({ customer_phone: PHONE, prearrival_reminder_enabled: true, prearrival_whatsapp_sent: false })
-    .eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
-  expect(u.error).toBeNull();
+  // Pre-arrival reminders on, with a 3-day window; put back afterwards.
+  const { data: orig, error: se } = await db.from('company_settings')
+    .select('pre_arrival_reminders_enabled, pre_arrival_days_before_pickup').eq('id', DEMO_COMPANY_ID).single();
+  expect(se).toBeNull();
+  const on = await db.from('company_settings')
+    .update({ pre_arrival_reminders_enabled: true, pre_arrival_days_before_pickup: 3 }).eq('id', DEMO_COMPANY_ID);
+  expect(on.error).toBeNull();
+  try {
+    // A booking with pickup in a few hours (company time) is inside the window.
+    const { data: now, error } = await db.rpc('get_company_now', { p_company_id: DEMO_COMPANY_ID });
+    expect(error).toBeNull();
+    const t = new Date(now as string).getTime();
+    tb = await createTestBooking(db, { pickupAt: new Date(t + 3 * 3_600_000), returnAt: new Date(t + 5 * 86_400_000) });
+    const u = await db.from('bookings').update({ customer_phone: PHONE, prearrival_reminder_enabled: true, prearrival_whatsapp_sent: false })
+      .eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
+    expect(u.error).toBeNull();
 
-  await page.goto(`/${LOCALE}/staff/operations`);
-  const wa = page.locator(`[data-testid^="reminder-whatsapp-"][href*="421905000333"], [data-testid^="nextup-whatsapp-"][href*="421905000333"]`).first();
-  await expect(wa).toBeAttached({ timeout: 60_000 });
-  const href = (await wa.getAttribute('href'))!;
-  expect(href).toMatch(/^https:\/\/wa\.me\/421905000333\?text=/);
-  expect(decodeURIComponent(href.split('?text=')[1]).length).toBeGreaterThan(10);
-  await expect(wa).toHaveAttribute('target', '_blank');
+    await page.goto(`/${LOCALE}/staff/operations`);
+    await expect(page.locator('#ops-section-reminders')).toBeAttached({ timeout: 60_000 });
+    const id = `${tb.bookingId}-pre`;
+    const wa = page.locator(`[data-testid="reminder-whatsapp-${id}"], [data-testid="nextup-whatsapp-${id}"]`).first();
+    await expect(wa).toBeAttached({ timeout: 30_000 });
+    const href = (await wa.getAttribute('href'))!;
+    expect(href).toMatch(/^https:\/\/wa\.me\/421905000333\?text=/);
+    expect(decodeURIComponent(href.split('?text=')[1]).length).toBeGreaterThan(10);
+    await expect(wa).toHaveAttribute('target', '_blank');
+  } finally {
+    if (orig) await db.from('company_settings').update(orig).eq('id', DEMO_COMPANY_ID);
+  }
 });
 
 test('terms page shows the current version and folds older ones', async ({ page }) => {

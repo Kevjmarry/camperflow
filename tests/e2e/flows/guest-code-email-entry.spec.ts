@@ -10,6 +10,9 @@ const LOCALE = 'en';
 const NOT_FOUND_TEXT = "We couldn't find a booking with those details";
 
 test.describe.configure({ mode: 'serial' });
+// Guests are not logged in: with the staff session the start page sends the browser to Operations,
+// which raced the form submit on WebKit.
+test.use({ storageState: { cookies: [], origins: [] } });
 
 let db: SupabaseClient;
 let anon: SupabaseClient;
