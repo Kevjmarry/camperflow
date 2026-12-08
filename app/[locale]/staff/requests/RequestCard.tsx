@@ -54,11 +54,13 @@ interface Props {
   pricing: PricingData | null;
   currency: string;
   onDone: (text: string) => void;
+  /** A client with this e-mail or phone is flagged "don't rent / don't contact" (migration 145). */
+  flagged?: { do_not_contact_reason: string | null } | null;
 }
 
 const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
-export default function RequestCard({ req, locale, isAdmin, vehicleName, extraName, pricing, currency, onDone }: Props) {
+export default function RequestCard({ req, locale, isAdmin, vehicleName, extraName, pricing, currency, onDone, flagged }: Props) {
   const t = useTranslations("staffRequests");
 
   // Today's price for the same request, with the shared calculator.
@@ -123,6 +125,13 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   return (
     <article data-testid={`request-card-${req.id}`} data-status={status}
       style={{ border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-5)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+      {flagged && (
+        <div data-testid={`request-dnc-${req.id}`} role="alert"
+          style={{ padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--danger) / 0.4)", background: "rgb(var(--danger) / 0.08)", fontSize: "14px" }}>
+          <strong style={{ color: "rgb(var(--danger))" }}>{t("dncWarning")}</strong>
+          {flagged.do_not_contact_reason && <span style={{ display: "block", marginTop: 2, whiteSpace: "pre-wrap" }}>{flagged.do_not_contact_reason}</span>}
+        </div>
+      )}
       <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "baseline" }}>
         <div>
           <div style={{ fontWeight: 600, fontSize: "16px", color: "rgb(var(--text))" }}>{req.guest_name}</div>

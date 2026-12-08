@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
+import OpsTileOrder from '@/components/staff/operations/OpsTileOrder'
 import PageContainer from '@/components/PageContainer'
 import OperationsInvoiceReminders from '@/components/staff/operations/OperationsInvoiceReminders'
 import OperationsNextUp from '@/components/staff/operations/OperationsNextUp'
@@ -368,8 +369,8 @@ export default async function OperationsPage({
           .ops-outer-card {
             padding: var(--space-2) 0;
           }
-          /* The timeline leads on wide screens; on phones it stays last. */
-          .ops-sections > #ops-section-timeline {
+          /* The timeline leads on wide screens; on phones it stays last (unless the user arranged the tiles). */
+          .ops-tiles > #ops-section-timeline {
             order: -1;
           }
           .ops-inner-card {
@@ -417,7 +418,14 @@ export default async function OperationsPage({
 
             {/* Mobile: this div IS the card. Desktop: transparent passthrough. */}
             <div className="surface page-surface ops-inner-card">
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+              <OpsTileOrder companyId={timelineData.companyId} tiles={[
+                { id: 'ops-section-timeline', label: t('arrange.tiles.timeline') },
+                { id: 'ops-section-missed-handovers', label: t('arrange.tiles.missed') },
+                { id: 'ops-section-attention', label: t('arrange.tiles.attention') },
+                { id: 'ops-section-next-up', label: t('arrange.tiles.nextUp') },
+                { id: 'ops-section-reminders', label: t('arrange.tiles.reminders') },
+                { id: 'ops-section-on-rent', label: t('arrange.tiles.onRent') },
+              ]}>
                 {missedHandovers.length > 0 && (
                   <div id="ops-section-missed-handovers">
                     <OperationsMissedHandovers rows={missedHandovers} companyTimezone={timelineData.companyTimezone} />
@@ -499,17 +507,17 @@ export default async function OperationsPage({
                 <div id="ops-section-on-rent">
                   <OperationsOnRentNow rows={onRentNow} companyTimezone={timelineData.companyTimezone} />
                 </div>
-              </div>
-            </div>
 
-            <div id="ops-section-timeline">
-              <OperationsTimelineClient
-                vehicles={timelineData.vehicles}
-                bookings={timelineData.bookings}
-                vehicleBlocks={timelineData.vehicleBlocks}
-                companyTimezone={timelineData.companyTimezone}
-                today={timelineData.today}
-              />
+                <div id="ops-section-timeline">
+                  <OperationsTimelineClient
+                    vehicles={timelineData.vehicles}
+                    bookings={timelineData.bookings}
+                    vehicleBlocks={timelineData.vehicleBlocks}
+                    companyTimezone={timelineData.companyTimezone}
+                    today={timelineData.today}
+                  />
+                </div>
+              </OpsTileOrder>
             </div>
 
           </div>

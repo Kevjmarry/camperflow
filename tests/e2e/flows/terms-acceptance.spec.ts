@@ -1,11 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
-import { TERMS_FIXTURES, currentDemoTerms, demoTermsId, publishFixture } from '../fixtures/terms';
+import { TERMS_FIXTURES, currentDemoTerms, demoTermsId, latestRetiredDemoTerms, publishFixture } from '../fixtures/terms';
 
 // Digital booking flow, Phase 1 PR 2 (migration 105): guests accept the T&C with their request.
 // Alpine demo company only. It keeps a published English test version (fixtures/terms.ts); this
-// spec publishes the other fixture each run, so the previous version can be checked as outdated.
+// spec publishes the other fixture at most once a day, so the previous version can be checked as
+// outdated without adding a version on every run.
 // The widget and requests are switched on for the run and the company notification address is
 // Resend's test inbox (so is the guest), then everything is put back. "E2E-" requests are deleted.
 
@@ -78,12 +79,22 @@ test.beforeAll(async () => {
     .eq('id', DEMO_COMPANY_ID);
   expect(on.error).toBeNull();
 
-  // Publish the fixture that is not current: the old one becomes "outdated".
-  previousId = await demoTermsId(db);
-  const prev = await currentDemoTerms(db);
-  const next = TERMS_FIXTURES.find((f) => f.sha !== prev!.sha256)!;
-  currentId = await publishFixture(db, next);
-  currentSha = next.sha;
+  // Publish the fixture that is not current (the old one becomes "outdated"), but at most once a
+  // day: otherwise reuse the current version and the latest retired one.
+  const currentBefore = await demoTermsId(db);
+  const prev = (await currentDemoTerms(db))!;
+  const retired = await latestRetiredDemoTerms(db);
+  const fresh = Date.now() - new Date(prev.published_at).getTime() < 24 * 3_600_000;
+  if (fresh && retired) {
+    previousId = retired;
+    currentId = prev.id;
+    currentSha = prev.sha256;
+  } else {
+    previousId = currentBefore;
+    const next = TERMS_FIXTURES.find((f) => f.sha !== prev.sha256)!;
+    currentId = await publishFixture(db, next);
+    currentSha = next.sha;
+  }
 });
 
 test.afterAll(async () => {

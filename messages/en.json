@@ -612,7 +612,8 @@
         "messageCopied": "Copied!",
         "markSent": "Mark sent",
         "cardView": "Card view",
-        "listView": "List view"
+        "listView": "List view",
+        "sendWhatsApp": "WhatsApp"
       },
       "upcomingReturns": {
         "title": "Upcoming returns",
@@ -760,7 +761,8 @@
         },
         "copyWhatsApp": "Copy message",
         "copied": "Copied!",
-        "noReviewLink": "No review link set"
+        "noReviewLink": "No review link set",
+        "sendWhatsApp": "WhatsApp"
       },
       "vehicleStatus": {
         "ready": "Ready",
@@ -858,6 +860,22 @@
         "importLink": "Speed up setup: upload your T&Cs or contract",
         "showDone": "Show finished steps ({count})",
         "hideDone": "Hide finished steps"
+      },
+      "arrange": {
+        "open": "Arrange tiles",
+        "done": "Done",
+        "hint": "Put the tiles in the order you like: ↑ ↓ or drag. Getting started always stays on top. Saved on this device.",
+        "up": "Move {name} up",
+        "down": "Move {name} down",
+        "reset": "Reset order",
+        "tiles": {
+          "timeline": "Vehicle booking timeline",
+          "missed": "Missed handovers",
+          "attention": "Attention needed",
+          "nextUp": "Next pickup & return",
+          "reminders": "Reminders",
+          "onRent": "On rent now"
+        }
       }
     },
     "checklistsPage": {
@@ -955,7 +973,13 @@
         "issue": "Problem",
         "season": "Season checklists",
         "seasonDone": "Done {date}",
-        "seasonSummary": "{n, plural, one {# season checklist to do} other {# season checklists to do}}"
+        "seasonSummary": "{n, plural, one {# season checklist to do} other {# season checklists to do}}",
+        "dueNow": "Due now",
+        "upcomingHidden": "{n} upcoming checklist(s) not shown until they are due.",
+        "latest": "Latest check",
+        "by": "by {name}",
+        "history": "History ({n} earlier bookings)",
+        "historyHint": "Newest first. Compare handover and return photos to see when damage appeared and who checked."
       }
     },
     "bookings": {
@@ -1015,7 +1039,8 @@
           "returnAfterPickup": "Return date must be after pickup date",
           "vehicleUnavailable": "Cannot create booking: Vehicle is not available for the selected dates",
           "createFailed": "Failed to create booking"
-        }
+        },
+        "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\"."
       }
     },
     "vehicles": {
@@ -1144,7 +1169,8 @@
       "linkChangeButton": "Link / change customer",
       "selectPlaceholder": "-- Select customer --",
       "linkSavesImmediately": "Changing the linked customer saves immediately.",
-      "linkedSuccess": "Customer linked successfully."
+      "linkedSuccess": "Customer linked successfully.",
+      "dncWarning": "This client is flagged \"don't rent / don't contact\"."
     },
     "extras": {
       "coffeeMachine": "Coffee machine",
@@ -1199,7 +1225,11 @@
       "staffOverride": "Edited by staff",
       "noImportedValue": "Not provided",
       "maxGuests": "Maximum {max} for this vehicle",
-      "guestExceedsCapacity": "Guest count exceeds this vehicle's capacity (max {max})"
+      "guestExceedsCapacity": "Guest count exceeds this vehicle's capacity (max {max})",
+      "driversOnForm": "On the renter form: {n} driver(s) ({names}).",
+      "noDriversOnForm": "No drivers entered on the renter form yet.",
+      "editDrivers": "Edit drivers",
+      "addDrivers": "Add drivers"
     },
     "summary": {
       "customer": "Customer",
@@ -1307,7 +1337,8 @@
       "contract": "Contract",
       "edit": "Edit booking",
       "more": "Reminders, payment & internal notes",
-      "whatsappGreeting": "Hi {name}, about your booking {number}:"
+      "whatsappGreeting": "Hi {name}, about your booking {number}:",
+      "actionsHint": "↓ jumps to that part of the page · ▾ opens a panel (tap again to close)"
     }
   },
   "staffTeamMember": {
@@ -2713,7 +2744,9 @@
       "noVehicle": "Vehicle not set",
       "trips": "{n, plural, one {# trip} other {# trips}}",
       "returning": "{percent}% returning",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "doNotContact": "Don't contact",
+      "noMarketing": "No offers"
     },
     "offer": {
       "start": "Send offer",
@@ -2746,7 +2779,8 @@
         "forbidden": "Only managers can send offers.",
         "invalid": "Fill in the subject and the message.",
         "failed": "Something went wrong. Nothing was sent; try again."
-      }
+      },
+      "cannotPick": "Opted out of offers or flagged \"don't contact\""
     }
   },
   "staffCustomerDetail": {
@@ -2830,7 +2864,17 @@
         "greeting": "Hi {name}, this is {company}.",
         "offer": "As a returning guest you get {percent}% off your next trip, valid until {date}."
       },
-      "optedOut": "Unsubscribed from offers on {date}."
+      "optedOut": "Unsubscribed from offers on {date}.",
+      "dnc": {
+        "banner": "Don't rent / don't contact (since {date})",
+        "manage": "Flag as \"don't rent / don't contact\"…",
+        "manageFlagged": "Remove the \"don't contact\" flag…",
+        "clear": "Remove flag",
+        "reason": "Reason (staff only)",
+        "reasonPlaceholder": "e.g. damage not paid, rude to staff",
+        "help": "The client stays in your list, but can't be picked for offers, has no WhatsApp link, and bookings and requests from them show a warning.",
+        "set": "Flag client"
+      }
     }
   },
   "guestFeedback": {
@@ -3063,7 +3107,11 @@
       "useBase": "Base price",
       "save": "Save prices",
       "noVehicles": "Add vehicles first to set their prices.",
-      "vehicle": "Vehicle"
+      "vehicle": "Vehicle",
+      "noSeasonsYet": "No seasons yet: every vehicle uses its base price.",
+      "seasonColumns": "Each season has its own column; leave a cell empty to use the base price.",
+      "createSeason": "Create a season",
+      "editSeasons": "Edit seasons"
     },
     "errors": {
       "overlap": "This season overlaps another season.",
@@ -3286,7 +3334,8 @@
     "tabs": {
       "prices": "Prices",
       "extras": "Extras & fees",
-      "rules": "Rules"
+      "rules": "Rules",
+      "seasons": "Seasons"
     }
   },
   "bookingRequestEmail": {
@@ -3381,7 +3430,8 @@
       "label": "Returning guest",
       "value": "−{percent}% on the rental (earlier booking {number})"
     },
-    "estimateDiffers": "The estimate sent with this request is different from today's price. Check the price before confirming."
+    "estimateDiffers": "The estimate sent with this request is different from today's price. Check the price before confirming.",
+    "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\"."
   },
   "staffNotifications": {
     "back": "Back",
@@ -3665,7 +3715,8 @@
       "send": "The email could not be sent.",
       "noEmail": "This booking has no guest email address."
     },
-    "fillIn": "Fill in"
+    "fillIn": "Fill in",
+    "helper": "For the contract: the renter's address and ID, and every driver with their licence. Fill it in yourself or send the guest the check-in link."
   },
   "checkinEmail": {
     "subject": "Your online check-in – {company}",
@@ -3757,7 +3808,8 @@
       "version": "Version {version}",
       "current": "Current, since {from}",
       "retired": "Used {from} – {to}",
-      "view": "View PDF"
+      "view": "View PDF",
+      "older": "Older versions ({n})"
     },
     "languages": {
       "sk": "Slovak",

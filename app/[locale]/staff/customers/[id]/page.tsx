@@ -19,6 +19,8 @@ interface Customer {
   email: string | null;
   phone: string | null;
   marketing_opt_out_at?: string | null;
+  do_not_contact_at?: string | null;
+  do_not_contact_reason?: string | null;
   created_at: string | null;
   google_review_url: string | null;
   staff_notes: string | null;
@@ -112,7 +114,7 @@ export default async function CustomerDetailPage({
   if (companyId) {
     const { data } = await supabase
       .from("customers")
-      .select("id, full_name, email, phone, created_at, google_review_url, staff_notes, marketing_opt_out_at")
+      .select("id, full_name, email, phone, created_at, google_review_url, staff_notes, marketing_opt_out_at, do_not_contact_at, do_not_contact_reason")
       .eq("id", id)
       .eq("company_id", companyId)
       .maybeSingle();
@@ -174,6 +176,23 @@ export default async function CustomerDetailPage({
       .neq("status", "completed");
 
     redirect(`/${locale}/staff/customers/${id}?saved=1`);
+  }
+
+  // Kevin #7 (migration 145): managers flag a client "don't rent / don't contact" with a staff-only
+  // reason, or clear it. The database refuses the change for non-managers.
+  async function setDoNotContact(fd: FormData) {
+    "use server";
+    const clear = fd.get("clear") === "1";
+    const reason = ((fd.get("reason") as string | null) ?? "").trim().slice(0, 500) || null;
+    const supa = await createClient();
+    const { data: { user } } = await supa.auth.getUser();
+    if (!user) redirect(`/${locale}/staff/login`);
+    const { data: prof } = await supa.from("staff_profiles").select("company_id").eq("auth_user_id", user.id).maybeSingle();
+    if (!prof?.company_id) redirect(`/${locale}/staff/customers/${id}?error=1`);
+    const { error: flagErr } = await supa.from("customers")
+      .update(clear ? { do_not_contact_at: null, do_not_contact_reason: null } : { do_not_contact_at: new Date().toISOString(), do_not_contact_reason: reason })
+      .eq("id", id).eq("company_id", prof.company_id);
+    redirect(`/${locale}/staff/customers/${id}${flagErr ? "?error=1" : "?saved=1"}`);
   }
 
   // Managers can delete guest feedback (migration 144: RLS allows it for admin / can_manage only).
@@ -291,7 +310,8 @@ export default async function CustomerDetailPage({
     t("profile.whatsapp.greeting", { name: firstName, company: settings?.name ?? "" }),
     discount === "active" ? t("profile.whatsapp.offer", { percent: percent ?? 0, date: formatDate(validUntil?.toISOString() ?? null, locale) }) : "",
   ].filter(Boolean).join(" ");
-  const waHref = whatsappLink(customer.phone, waText);
+  const flagged = !!customer.do_not_contact_at;
+  const waHref = flagged ? null : whatsappLink(customer.phone, waText);
   const address = renter ? [renter.street, [renter.postal_code, renter.city].filter(Boolean).join(" "), renter.country].filter((s) => s && s.trim()).join(", ") : "";
   const detailRows: [string, string, string][] = renter ? ([
     ["address", t("profile.details.address"), address],
@@ -329,7 +349,7 @@ export default async function CustomerDetailPage({
                   style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, background: "#25D366", color: "#fff", fontSize: "14px", fontWeight: 600, textDecoration: "none" }}>
                   {t("profile.whatsapp.button")}
                 </a>
-              ) : customer.phone ? (
+              ) : customer.phone && !flagged ? (
                 <span data-testid="customer-whatsapp-hint" style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("profile.whatsapp.needsCountryCode")}</span>
               ) : null}
             </div>
@@ -352,6 +372,37 @@ export default async function CustomerDetailPage({
               </p>
             )}
           </div>
+
+          {/* Don't rent / don't contact (migration 145) */}
+          {flagged && (
+            <div data-testid="customer-dnc-banner" role="note"
+              style={{ padding: "var(--space-3) var(--space-4)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--danger) / 0.4)", background: "rgb(var(--danger) / 0.08)", fontSize: "14px", display: "flex", flexDirection: "column", gap: 4 }}>
+              <strong style={{ color: "rgb(var(--danger))" }}>{t("profile.dnc.banner", { date: formatDate(customer.do_not_contact_at ?? null, locale) })}</strong>
+              {customer.do_not_contact_reason && <span data-testid="customer-dnc-reason" style={{ whiteSpace: "pre-wrap" }}>{customer.do_not_contact_reason}</span>}
+            </div>
+          )}
+          {canManage && (
+            <details data-testid="customer-dnc" open={false} style={{ fontSize: "14px" }}>
+              <summary style={{ cursor: "pointer", color: "rgb(var(--muted))" }}>{flagged ? t("profile.dnc.manageFlagged") : t("profile.dnc.manage")}</summary>
+              <form action={setDoNotContact} style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)", marginTop: "var(--space-2)", maxWidth: 560 }}>
+                {flagged ? (
+                  <>
+                    <input type="hidden" name="clear" value="1" />
+                    <button type="submit" className="btn btn-secondary" data-testid="customer-dnc-clear" style={{ alignSelf: "flex-start" }}>{t("profile.dnc.clear")}</button>
+                  </>
+                ) : (
+                  <>
+                    <label htmlFor="dnc_reason" className="label">{t("profile.dnc.reason")}</label>
+                    <textarea id="dnc_reason" name="reason" className="input" maxLength={500} rows={2} data-testid="customer-dnc-reason-input"
+                      placeholder={t("profile.dnc.reasonPlaceholder")} />
+                    <p style={{ margin: 0, fontSize: "12px", color: "rgb(var(--muted))" }}>{t("profile.dnc.help")}</p>
+                    <button type="submit" className="btn btn-secondary" data-testid="customer-dnc-set"
+                      style={{ alignSelf: "flex-start", color: "rgb(var(--danger))", borderColor: "rgb(var(--danger) / 0.5)" }}>{t("profile.dnc.set")}</button>
+                  </>
+                )}
+              </form>
+            </details>
+          )}
 
           {customer.marketing_opt_out_at && (
             <p data-testid="customer-opted-out" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>

@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import type { OpsInvoiceReminder } from '@/lib/staff/operations/getOpsInvoiceReminders'
 import type { OpsWhatsAppTemplates } from '@/lib/staff/operations/getOpsWhatsAppTemplates'
 import { replaceTemplatePlaceholders } from '@/lib/whatsapp/replaceTemplatePlaceholders'
+import { whatsappLink } from '@/lib/customers/whatsapp'
 
 interface Props {
   reminders: OpsInvoiceReminder[]
@@ -243,6 +244,32 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                       {isCopied ? t('copied') : t('copyWhatsApp')}
                     </button>
                   )}
+                  {generatedMessage && (() => {
+                    // Opens WhatsApp with this booking's customer and the message already typed.
+                    const wa = whatsappLink(r.customerPhone, generatedMessage)
+                    return wa ? (
+                      <a
+                        href={wa}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-testid={`reminder-whatsapp-${r.id}`}
+                        style={{
+                          padding: '2px 8px',
+                          fontSize: '11px',
+                          fontWeight: 600,
+                          borderRadius: 'var(--radius)',
+                          border: '1px solid rgb(var(--success) / 0.4)',
+                          background: 'rgb(var(--success) / 0.10)',
+                          color: 'rgb(var(--success))',
+                          textDecoration: 'none',
+                          flexShrink: 0,
+                          lineHeight: '1.4',
+                        }}
+                      >
+                        {t('sendWhatsApp')}
+                      </a>
+                    ) : null
+                  })()}
                   {r.type === 'review_request' && !whatsappTemplates.google_review_url && (
                     <span style={{ fontSize: '11px', color: 'rgb(var(--warning, 161 98 7))', flexShrink: 0 }}>
                       {t('noReviewLink')}

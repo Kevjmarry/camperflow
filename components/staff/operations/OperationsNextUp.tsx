@@ -9,6 +9,7 @@ import type { OpsUpcomingReturn } from '@/lib/staff/operations/getOpsUpcomingRet
 import type { OpsInvoiceReminder } from '@/lib/staff/operations/getOpsInvoiceReminders'
 import type { OpsWhatsAppTemplates } from '@/lib/staff/operations/getOpsWhatsAppTemplates'
 import { replaceTemplatePlaceholders } from '@/lib/whatsapp/replaceTemplatePlaceholders'
+import { whatsappLink } from '@/lib/customers/whatsapp'
 import { getStatusChipStyle } from '@/lib/statusChip'
 
 const FALLBACK_MSG_TEMPLATES = {
@@ -443,6 +444,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                           {copiedId === preArrivalReminder.id ? t('messageCopied') : t('copyMessage')}
                         </button>
                       )}
+                      {preArrivalMsg && <ReminderWhatsApp reminder={preArrivalReminder} message={preArrivalMsg} label={t('sendWhatsApp')} />}
                       <button
                         type="button"
                         disabled={handlingIds.has(preArrivalReminder.id)}
@@ -528,6 +530,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                           {copiedId === returnPrepReminder.id ? t('messageCopied') : t('copyMessage')}
                         </button>
                       )}
+                      {returnPrepMsg && <ReminderWhatsApp reminder={returnPrepReminder} message={returnPrepMsg} label={t('sendWhatsApp')} />}
                       <button
                         type="button"
                         disabled={handlingIds.has(returnPrepReminder.id)}
@@ -629,6 +632,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                                 {copiedId === preArrivalReminder.id ? t('messageCopied') : t('copyMessage')}
                               </button>
                             )}
+                            {preArrivalMsg && <ReminderWhatsApp reminder={preArrivalReminder} message={preArrivalMsg} label={t('sendWhatsApp')} />}
                             <button
                               type="button"
                               disabled={handlingIds.has(preArrivalReminder.id)}
@@ -718,6 +722,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                                 {copiedId === returnPrepReminder.id ? t('messageCopied') : t('copyMessage')}
                               </button>
                             )}
+                            {returnPrepMsg && <ReminderWhatsApp reminder={returnPrepReminder} message={returnPrepMsg} label={t('sendWhatsApp')} />}
                             <button
                               type="button"
                               disabled={handlingIds.has(returnPrepReminder.id)}
@@ -744,5 +749,17 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
         </div>
       )}
     </div>
+  )
+}
+
+/** WhatsApp chat with the booking's customer, message pre-filled; nothing without an international number. */
+function ReminderWhatsApp({ reminder, message, label }: { reminder: OpsInvoiceReminder; message: string; label: string }) {
+  const href = whatsappLink(reminder.customerPhone, message)
+  if (!href) return null
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" data-testid={`nextup-whatsapp-${reminder.id}`}
+      style={{ padding: '2px 8px', fontSize: '11px', fontWeight: 600, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--success) / 0.4)', background: 'rgb(var(--success) / 0.10)', color: 'rgb(var(--success))', textDecoration: 'none', lineHeight: '1.4' }}>
+      {label}
+    </a>
   )
 }

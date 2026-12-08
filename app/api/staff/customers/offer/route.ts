@@ -18,7 +18,7 @@ export const maxDuration = 60
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 type Body = { customerIds?: unknown; subject?: unknown; message?: unknown; locale?: unknown; preview?: unknown }
-type Row = { id: string; full_name: string | null; email: string | null; marketing_opt_out_at: string | null; unsubscribe_token: string }
+type Row = { id: string; full_name: string | null; email: string | null; marketing_opt_out_at: string | null; do_not_contact_at: string | null; unsubscribe_token: string }
 
 export async function POST(request: NextRequest) {
   const supabase = await createClient()
@@ -47,13 +47,15 @@ export async function POST(request: NextRequest) {
 
   const { data: rows, error } = await supabase
     .from('customers')
-    .select('id, full_name, email, marketing_opt_out_at, unsubscribe_token')
+    .select('id, full_name, email, marketing_opt_out_at, do_not_contact_at, unsubscribe_token')
     .eq('company_id', companyId)
     .in('id', ids)
   if (error) return NextResponse.json({ error: 'load_failed' }, { status: 500 })
   const found = (rows ?? []) as Row[]
-  const optedOut = found.filter((c) => c.marketing_opt_out_at).length
-  const recipients = found.filter((c) => !c.marketing_opt_out_at && isEmail(c.email))
+  // Opted out (143) or flagged "don't contact" by a manager (145): never sent an offer.
+  const excluded = (c: Row) => !!c.marketing_opt_out_at || !!c.do_not_contact_at
+  const optedOut = found.filter(excluded).length
+  const recipients = found.filter((c) => !excluded(c) && isEmail(c.email))
   const counts = { recipients: recipients.length, noEmail: found.length - optedOut - recipients.length, optedOut }
 
   if (preview) return NextResponse.json(counts)

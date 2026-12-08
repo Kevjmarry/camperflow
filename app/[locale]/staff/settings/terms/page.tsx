@@ -146,7 +146,8 @@ export default function TermsSettingsPage() {
               ) : byLocale.map((g) => (
                 <div key={g.locale} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
                   <strong>{t(`languages.${g.locale}`)}</strong>
-                  {g.versions.map((d) => (
+                  {/* Only the current version per language; older ones are folded away (they pile up over time). */}
+                  {g.versions.filter((d) => !d.retired_at).map((d) => (
                     <div key={d.id} style={{ ...row, justifyContent: 'space-between' }} data-testid={`terms-row-${d.locale}-${d.version}`}>
                       <span>
                         {t('versions.version', { version: d.version })} · {d.title}
@@ -161,6 +162,30 @@ export default function TermsSettingsPage() {
                       </a>
                     </div>
                   ))}
+                  {g.versions.some((d) => d.retired_at) && (
+                    <details data-testid={`terms-older-${g.locale}`}>
+                      <summary style={{ cursor: 'pointer', fontSize: '14px', color: 'rgb(var(--muted))' }}>
+                        {t('versions.older', { n: g.versions.filter((d) => d.retired_at).length })}
+                      </summary>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', marginTop: 'var(--space-2)' }}>
+                        {g.versions.filter((d) => d.retired_at).map((d) => (
+                        <div key={d.id} style={{ ...row, justifyContent: 'space-between' }} data-testid={`terms-row-${d.locale}-${d.version}`}>
+                          <span>
+                            {t('versions.version', { version: d.version })} · {d.title}
+                            <span style={{ ...helper, display: 'block' }}>
+                              {d.retired_at
+                                ? t('versions.retired', { from: fmt(d.published_at), to: fmt(d.retired_at) })
+                                : t('versions.current', { from: fmt(d.published_at) })}
+                            </span>
+                          </span>
+                          <a href={termsPublicUrl(d.storage_path)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+                            {t('versions.view')}
+                          </a>
+                        </div>
+                        ))}
+                      </div>
+                    </details>
+                  )}
                 </div>
               ))}
             </section>

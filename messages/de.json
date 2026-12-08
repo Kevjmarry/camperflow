@@ -605,7 +605,8 @@
         "messageCopied": "Kopiert!",
         "markSent": "Als gesendet markieren",
         "cardView": "Kartenansicht",
-        "listView": "Listenansicht"
+        "listView": "Listenansicht",
+        "sendWhatsApp": "WhatsApp"
       },
       "upcomingReturns": {
         "title": "Bevorstehende Rückgaben",
@@ -753,7 +754,8 @@
         },
         "copyWhatsApp": "Nachricht kopieren",
         "copied": "Kopiert!",
-        "noReviewLink": "Kein Bewertungslink hinterlegt"
+        "noReviewLink": "Kein Bewertungslink hinterlegt",
+        "sendWhatsApp": "WhatsApp"
       },
       "vehicleStatus": {
         "ready": "Bereit",
@@ -858,6 +860,22 @@
         "importLink": "Einrichtung beschleunigen: AGB oder Mietvertrag hochladen",
         "showDone": "Erledigte Schritte anzeigen ({count})",
         "hideDone": "Erledigte Schritte ausblenden"
+      },
+      "arrange": {
+        "open": "Kacheln anordnen",
+        "done": "Fertig",
+        "hint": "Ordnen Sie die Kacheln wie gewünscht: ↑ ↓ oder ziehen. „Erste Schritte“ bleibt immer oben. Auf diesem Gerät gespeichert.",
+        "up": "{name} nach oben",
+        "down": "{name} nach unten",
+        "reset": "Reihenfolge zurücksetzen",
+        "tiles": {
+          "timeline": "Buchungszeitleiste",
+          "missed": "Verpasste Übergaben",
+          "attention": "Achtung",
+          "nextUp": "Nächste Abholung & Rückgabe",
+          "reminders": "Erinnerungen",
+          "onRent": "Gerade vermietet"
+        }
       }
     },
     "checklistsPage": {
@@ -955,7 +973,13 @@
         "issue": "Problem",
         "season": "Saison-Checklisten",
         "seasonDone": "Erledigt {date}",
-        "seasonSummary": "{n, plural, one {# Saison-Checkliste offen} other {# Saison-Checklisten offen}}"
+        "seasonSummary": "{n, plural, one {# Saison-Checkliste offen} other {# Saison-Checklisten offen}}",
+        "dueNow": "Jetzt fällig",
+        "upcomingHidden": "{n} kommende Checkliste(n) erscheinen erst, wenn sie fällig sind.",
+        "latest": "Letzte Prüfung",
+        "by": "von {name}",
+        "history": "Verlauf ({n} frühere Buchungen)",
+        "historyHint": "Neueste zuerst. Vergleichen Sie Übergabe- und Rückgabefotos, um zu sehen, wann ein Schaden entstand und wer geprüft hat."
       }
     },
     "bookings": {
@@ -1015,7 +1039,8 @@
           "returnAfterPickup": "Das Rückgabedatum muss nach dem Abholdatum liegen",
           "vehicleUnavailable": "Buchung kann nicht erstellt werden: Fahrzeug ist für den ausgewählten Zeitraum nicht verfügbar",
           "createFailed": "Buchung konnte nicht erstellt werden"
-        }
+        },
+        "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert."
       }
     },
     "vehicles": {
@@ -1144,7 +1169,8 @@
       "linkChangeButton": "Kunden verknüpfen / ändern",
       "selectPlaceholder": "-- Kunden auswählen --",
       "linkSavesImmediately": "Das Ändern des verknüpften Kunden wird sofort gespeichert.",
-      "linkedSuccess": "Kunde erfolgreich verknüpft."
+      "linkedSuccess": "Kunde erfolgreich verknüpft.",
+      "dncWarning": "Dieser Kunde ist als „nicht vermieten / nicht kontaktieren“ markiert."
     },
     "extras": {
       "coffeeMachine": "Kaffeemaschine",
@@ -1199,7 +1225,11 @@
       "staffOverride": "Durch Mitarbeiter bearbeitet",
       "noImportedValue": "Nicht angegeben",
       "maxGuests": "Maximal {max} für dieses Fahrzeug",
-      "guestExceedsCapacity": "Gästezahl überschreitet die Fahrzeugkapazität (max. {max})"
+      "guestExceedsCapacity": "Gästezahl überschreitet die Fahrzeugkapazität (max. {max})",
+      "driversOnForm": "Im Mieterformular: {n} Fahrer ({names}).",
+      "noDriversOnForm": "Noch keine Fahrer im Mieterformular.",
+      "editDrivers": "Fahrer bearbeiten",
+      "addDrivers": "Fahrer hinzufügen"
     },
     "summary": {
       "customer": "Kunde",
@@ -1307,7 +1337,8 @@
       "contract": "Vertrag",
       "edit": "Buchung bearbeiten",
       "more": "Erinnerungen, Zahlung & interne Notizen",
-      "whatsappGreeting": "Hallo {name}, zu Ihrer Buchung {number}:"
+      "whatsappGreeting": "Hallo {name}, zu Ihrer Buchung {number}:",
+      "actionsHint": "↓ springt zu diesem Teil der Seite · ▾ öffnet ein Feld (nochmal tippen zum Schließen)"
     }
   },
   "staffTeamMember": {
@@ -2713,7 +2744,9 @@
       "noVehicle": "Kein Fahrzeug",
       "trips": "{n, plural, one {# Reise} other {# Reisen}}",
       "returning": "{percent} % Stammgast",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "doNotContact": "Nicht kontaktieren",
+      "noMarketing": "Keine Angebote"
     },
     "offer": {
       "start": "Angebot senden",
@@ -2746,7 +2779,8 @@
         "forbidden": "Nur Manager können Angebote senden.",
         "invalid": "Bitte Betreff und Nachricht ausfüllen.",
         "failed": "Etwas ist schiefgelaufen. Es wurde nichts gesendet; bitte erneut versuchen."
-      }
+      },
+      "cannotPick": "Hat Angebote abbestellt oder ist als „nicht kontaktieren“ markiert"
     }
   },
   "staffCustomerDetail": {
@@ -2830,7 +2864,17 @@
         "greeting": "Hallo {name}, hier ist {company}.",
         "offer": "Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf Ihre nächste Reise, gültig bis {date}."
       },
-      "optedOut": "Am {date} von Angeboten abgemeldet."
+      "optedOut": "Am {date} von Angeboten abgemeldet.",
+      "dnc": {
+        "banner": "Nicht vermieten / nicht kontaktieren (seit {date})",
+        "manage": "Als „nicht vermieten / nicht kontaktieren“ markieren…",
+        "manageFlagged": "Markierung „nicht kontaktieren“ entfernen…",
+        "clear": "Markierung entfernen",
+        "reason": "Grund (nur Mitarbeiter)",
+        "reasonPlaceholder": "z. B. Schaden nicht bezahlt, unhöflich",
+        "help": "Der Kunde bleibt in der Liste, kann aber keine Angebote erhalten, hat keinen WhatsApp-Link, und Buchungen und Anfragen zeigen eine Warnung.",
+        "set": "Kunde markieren"
+      }
     }
   },
   "guestFeedback": {
@@ -3063,7 +3107,11 @@
       "useBase": "Grundpreis",
       "save": "Preise speichern",
       "noVehicles": "Fügen Sie zuerst Fahrzeuge hinzu, um Preise festzulegen.",
-      "vehicle": "Fahrzeug"
+      "vehicle": "Fahrzeug",
+      "noSeasonsYet": "Noch keine Saisons: Jedes Fahrzeug nutzt seinen Grundpreis.",
+      "seasonColumns": "Jede Saison hat eine eigene Spalte; leer lassen = Grundpreis.",
+      "createSeason": "Saison anlegen",
+      "editSeasons": "Saisons bearbeiten"
     },
     "errors": {
       "overlap": "Diese Saison überschneidet sich mit einer anderen Saison.",
@@ -3286,7 +3334,8 @@
     "tabs": {
       "prices": "Preise",
       "extras": "Extras & Gebühren",
-      "rules": "Regeln"
+      "rules": "Regeln",
+      "seasons": "Saisons"
     }
   },
   "bookingRequestEmail": {
@@ -3381,7 +3430,8 @@
       "label": "Wiederkehrender Gast",
       "value": "−{percent} % auf die Miete (frühere Buchung {number})"
     },
-    "estimateDiffers": "Die mit dieser Anfrage gesendete Schätzung weicht vom heutigen Preis ab. Prüfen Sie den Preis vor dem Bestätigen."
+    "estimateDiffers": "Die mit dieser Anfrage gesendete Schätzung weicht vom heutigen Preis ab. Prüfen Sie den Preis vor dem Bestätigen.",
+    "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert."
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -3665,7 +3715,8 @@
       "send": "Die E-Mail konnte nicht gesendet werden.",
       "noEmail": "Diese Buchung hat keine E-Mail-Adresse des Gastes."
     },
-    "fillIn": "Ausfüllen"
+    "fillIn": "Ausfüllen",
+    "helper": "Für den Vertrag: Adresse und Ausweis des Mieters sowie alle Fahrer mit Führerschein. Selbst ausfüllen oder dem Gast den Check-in-Link senden."
   },
   "checkinEmail": {
     "subject": "Ihr Online-Check-in – {company}",
@@ -3757,7 +3808,8 @@
       "version": "Version {version}",
       "current": "Aktuell seit {from}",
       "retired": "Gültig {from} – {to}",
-      "view": "PDF ansehen"
+      "view": "PDF ansehen",
+      "older": "Ältere Versionen ({n})"
     },
     "languages": {
       "sk": "Slowakisch",

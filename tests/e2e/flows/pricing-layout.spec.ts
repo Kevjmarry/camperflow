@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-// Pricing layout (density audit): three tabs (Prices / Extras & fees / Rules) that follow the
-// address, and one price table with a row per vehicle. Read-only.
+// Pricing layout (density audit): four tabs (Seasons / Prices / Extras & fees / Rules) that follow
+// the address, and one price table with a row per vehicle. Read-only.
 
 const LOCALE = 'en';
 
@@ -9,12 +9,24 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch {} });
 });
 
-test('prices tab by default: seasons and a price table, nothing from the other tabs', async ({ page }) => {
+test('seasons tab first and by default; the prices tab has only the price table', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/pricing`);
   await expect(page.getByTestId('pricing-tabs')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('pricing-tab-prices')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#vehicle-prices')).toBeVisible();
+  await expect(page.getByTestId('pricing-tab-seasons')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('[role="tab"]').first()).toHaveAttribute('data-testid', 'pricing-tab-seasons');
   await expect(page.getByTestId('season-form')).toBeVisible();
+  await expect(page.locator('#vehicle-prices')).toHaveCount(0);
+
+  await page.getByTestId('pricing-tab-prices').click();
+  await expect(page).toHaveURL(/#prices$/);
+  await expect(page.locator('#vehicle-prices')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('season-form')).toHaveCount(0);
+  // The prices tab points to the Seasons tab (create one, or edit them).
+  await expect(page.getByTestId('prices-seasons-hint')).toBeVisible();
+  await page.getByTestId('prices-open-seasons').click();
+  await expect(page.getByTestId('pricing-tab-seasons')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('season-form')).toBeVisible();
+  await page.getByTestId('pricing-tab-prices').click();
   await expect(page.getByTestId('extras-catalog')).toHaveCount(0);
   await expect(page.getByTestId('add-fee')).toHaveCount(0);
   await expect(page.getByTestId('save-general')).toHaveCount(0);

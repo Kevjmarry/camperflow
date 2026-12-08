@@ -13,6 +13,7 @@ import RequestCard, { type RequestRow } from "./RequestCard";
 import AddonRequestsList from "@/components/staff/AddonRequestsList";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 import GuestReportsInbox from "@/components/staff/GuestReportsInbox";
+import { findFlaggedClient, type FlaggedClient } from "@/lib/customers/flagMatch";
 
 // Booking system PR 6: the staff inbox for booking requests from the widget.
 // Everyone in the company can see requests; admins (or can_manage) confirm or decline them.
@@ -50,13 +51,18 @@ export default function RequestsPage() {
     init();
   }, [supabase, locale, router]);
 
+  const [flagged, setFlagged] = useState<FlaggedClient[]>([]);
+  const flagFor = (r: RequestRow) => findFlaggedClient(flagged, r.guest_email, r.guest_phone);
+
   const load = async () => {
     if (!company?.id) return;
-    const [reqRes, vehRes, setRes, pricingData] = await Promise.all([
+    const [reqRes, vehRes, setRes, pricingData, dncRes] = await Promise.all([
       supabase.from("booking_requests").select("*, terms_acceptances(accepted_at, emailed_at, legal_documents(version, locale, title)), rebook_booking:bookings!rebook_booking_id(booking_number)").eq("company_id", company.id).order("created_at", { ascending: false }).limit(300),
       supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id),
       supabase.from("company_settings").select("extras_catalog, booking_currency").eq("id", company.id).maybeSingle(),
       loadPricingData(supabase, company.id),
+      // Kevin #7: clients a manager flagged "don't rent / don't contact" (migration 145).
+      supabase.from("customers").select("email, phone, do_not_contact_reason").eq("company_id", company.id).not("do_not_contact_at", "is", null),
     ]);
     if (reqRes.error) setError(reqRes.error.message);
     setRequests((reqRes.data ?? []) as RequestRow[]);
@@ -64,6 +70,7 @@ export default function RequestsPage() {
     setCatalog(((setRes.data?.extras_catalog ?? []) as ExtraCatalogItem[]) || []);
     setCurrency(setRes.data?.booking_currency ?? "EUR");
     setPricing(pricingData);
+    setFlagged((dncRes.data ?? []) as FlaggedClient[]);
     setLoading(false);
   };
 
@@ -91,11 +98,11 @@ export default function RequestsPage() {
   const helper: React.CSSProperties = { fontSize: "14px", color: "rgb(var(--muted))", margin: "var(--space-2) 0 0", lineHeight: 1.5 };
 
   if (loading && (themeLoading || company?.id)) {
-    return <PageContainer maxWidth="1000px"><p style={{ color: "rgb(var(--muted))" }}>{t("loading")}</p></PageContainer>;
+    return <PageContainer maxWidth="1400px"><p style={{ color: "rgb(var(--muted))" }}>{t("loading")}</p></PageContainer>;
   }
 
   return (
-    <PageContainer maxWidth="1000px">
+    <PageContainer maxWidth="1400px">
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
         <div><BackLink href={`/${locale}/staff`}>{t("back")}</BackLink></div>
         <div className="surface page-surface">
@@ -129,7 +136,8 @@ export default function RequestsPage() {
 
             {shown.map((r) => (
               <RequestCard key={`${r.id}-${r.status}`} req={r} locale={locale} isAdmin={isAdmin} vehicleName={vehicleName(r.vehicle_id)}
-                extraName={extraName} pricing={pricing} currency={currency} onDone={(text) => { setFlash(text); load(); }} />
+                extraName={extraName} pricing={pricing} currency={currency} onDone={(text) => { setFlash(text); load(); }}
+                flagged={flagFor(r)} />
             ))}
           </div>
         </div>

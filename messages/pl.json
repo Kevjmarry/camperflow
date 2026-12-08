@@ -605,7 +605,8 @@
         "messageCopied": "Skopiowano!",
         "markSent": "Oznacz jako wysłane",
         "cardView": "Widok kart",
-        "listView": "Widok listy"
+        "listView": "Widok listy",
+        "sendWhatsApp": "WhatsApp"
       },
       "upcomingReturns": {
         "title": "Nadchodzące zwroty",
@@ -753,7 +754,8 @@
         },
         "copyWhatsApp": "Kopiuj wiadomość",
         "copied": "Skopiowano!",
-        "noReviewLink": "Brak linku do opinii"
+        "noReviewLink": "Brak linku do opinii",
+        "sendWhatsApp": "WhatsApp"
       },
       "vehicleStatus": {
         "ready": "Gotowy",
@@ -858,6 +860,22 @@
         "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę",
         "showDone": "Pokaż ukończone kroki ({count})",
         "hideDone": "Ukryj ukończone kroki"
+      },
+      "arrange": {
+        "open": "Ułóż kafelki",
+        "done": "Gotowe",
+        "hint": "Ułóż kafelki w wybranej kolejności: ↑ ↓ lub przeciągnij. „Pierwsze kroki” zawsze zostaje na górze. Zapisane na tym urządzeniu.",
+        "up": "Przesuń {name} w górę",
+        "down": "Przesuń {name} w dół",
+        "reset": "Przywróć kolejność",
+        "tiles": {
+          "timeline": "Oś czasu rezerwacji",
+          "missed": "Pominięte wydania",
+          "attention": "Wymaga uwagi",
+          "nextUp": "Najbliższe wydanie i zwrot",
+          "reminders": "Przypomnienia",
+          "onRent": "Obecnie wynajęte"
+        }
       }
     },
     "checklistsPage": {
@@ -955,7 +973,13 @@
         "issue": "Problem",
         "season": "Listy sezonowe",
         "seasonDone": "Zrobione {date}",
-        "seasonSummary": "{n, plural, one {# lista sezonowa do zrobienia} few {# listy sezonowe do zrobienia} many {# list sezonowych do zrobienia} other {# list sezonowych do zrobienia}}"
+        "seasonSummary": "{n, plural, one {# lista sezonowa do zrobienia} few {# listy sezonowe do zrobienia} many {# list sezonowych do zrobienia} other {# list sezonowych do zrobienia}}",
+        "dueNow": "Do zrobienia teraz",
+        "upcomingHidden": "{n} nadchodzących list kontrolnych pojawi się, gdy będą wymagane.",
+        "latest": "Ostatnia kontrola",
+        "by": "wykonał(a) {name}",
+        "history": "Historia ({n} wcześniejszych rezerwacji)",
+        "historyHint": "Najnowsze na górze. Porównaj zdjęcia z wydania i zwrotu, aby sprawdzić, kiedy powstała szkoda i kto kontrolował."
       }
     },
     "bookings": {
@@ -1015,7 +1039,8 @@
           "returnAfterPickup": "Data zwrotu musi być późniejsza niż data odbioru",
           "vehicleUnavailable": "Nie można utworzyć rezerwacji: pojazd jest niedostępny w wybranych terminach",
           "createFailed": "Nie udało się utworzyć rezerwacji"
-        }
+        },
+        "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”."
       }
     },
     "vehicles": {
@@ -1144,7 +1169,8 @@
       "linkChangeButton": "Powiąż / zmień klienta",
       "selectPlaceholder": "-- Wybierz klienta --",
       "linkSavesImmediately": "Zmiana powiązanego klienta zapisuje się natychmiast.",
-      "linkedSuccess": "Klient powiązany pomyślnie."
+      "linkedSuccess": "Klient powiązany pomyślnie.",
+      "dncWarning": "Ten klient jest oznaczony „nie wynajmować / nie kontaktować”."
     },
     "extras": {
       "coffeeMachine": "Ekspres do kawy",
@@ -1199,7 +1225,11 @@
       "staffOverride": "Edytowano przez personel",
       "noImportedValue": "Nie podano",
       "maxGuests": "Maksymalnie {max} dla tego pojazdu",
-      "guestExceedsCapacity": "Liczba gości przekracza pojemność pojazdu (maks. {max})"
+      "guestExceedsCapacity": "Liczba gości przekracza pojemność pojazdu (maks. {max})",
+      "driversOnForm": "W formularzu najemcy: {n} kierowca(-ów) ({names}).",
+      "noDriversOnForm": "Brak kierowców w formularzu najemcy.",
+      "editDrivers": "Edytuj kierowców",
+      "addDrivers": "Dodaj kierowców"
     },
     "summary": {
       "customer": "Klient",
@@ -1307,7 +1337,8 @@
       "contract": "Umowa",
       "edit": "Edytuj rezerwację",
       "more": "Przypomnienia, płatność i notatki wewnętrzne",
-      "whatsappGreeting": "Dzień dobry {name}, w sprawie rezerwacji {number}:"
+      "whatsappGreeting": "Dzień dobry {name}, w sprawie rezerwacji {number}:",
+      "actionsHint": "↓ przechodzi do tej części strony · ▾ otwiera panel (stuknij ponownie, aby zamknąć)"
     }
   },
   "staffTeamMember": {
@@ -2713,7 +2744,9 @@
       "noVehicle": "Brak pojazdu",
       "trips": "{n, plural, one {# podróż} few {# podróże} many {# podróży} other {# podróży}}",
       "returning": "{percent}% powracający",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "doNotContact": "Nie kontaktować",
+      "noMarketing": "Bez ofert"
     },
     "offer": {
       "start": "Wyślij ofertę",
@@ -2746,7 +2779,8 @@
         "forbidden": "Oferty mogą wysyłać tylko menedżerowie.",
         "invalid": "Uzupełnij temat i wiadomość.",
         "failed": "Coś poszło nie tak. Nic nie wysłano; spróbuj ponownie."
-      }
+      },
+      "cannotPick": "Wypisał(a) się z ofert lub oznaczony(a) „nie kontaktować”"
     }
   },
   "staffCustomerDetail": {
@@ -2830,7 +2864,17 @@
         "greeting": "Dzień dobry {name}, tu {company}.",
         "offer": "Jako powracający gość masz {percent}% zniżki na następną podróż, ważne do {date}."
       },
-      "optedOut": "Wypisany z ofert {date}."
+      "optedOut": "Wypisany z ofert {date}.",
+      "dnc": {
+        "banner": "Nie wynajmować / nie kontaktować (od {date})",
+        "manage": "Oznacz „nie wynajmować / nie kontaktować”…",
+        "manageFlagged": "Usuń oznaczenie „nie kontaktować”…",
+        "clear": "Usuń oznaczenie",
+        "reason": "Powód (tylko dla personelu)",
+        "reasonPlaceholder": "np. nieopłacona szkoda, niegrzeczny",
+        "help": "Klient pozostaje na liście, ale nie można go wybrać do ofert, nie ma linku WhatsApp, a rezerwacje i zapytania od niego pokazują ostrzeżenie.",
+        "set": "Oznacz klienta"
+      }
     }
   },
   "guestFeedback": {
@@ -3063,7 +3107,11 @@
       "useBase": "Cena podstawowa",
       "save": "Zapisz ceny",
       "noVehicles": "Najpierw dodaj pojazdy, aby ustalić ich ceny.",
-      "vehicle": "Pojazd"
+      "vehicle": "Pojazd",
+      "noSeasonsYet": "Brak sezonów: każdy pojazd ma cenę bazową.",
+      "seasonColumns": "Każdy sezon ma własną kolumnę; puste pole = cena bazowa.",
+      "createSeason": "Utwórz sezon",
+      "editSeasons": "Edytuj sezony"
     },
     "errors": {
       "overlap": "Ten sezon nakłada się na inny sezon.",
@@ -3286,7 +3334,8 @@
     "tabs": {
       "prices": "Ceny",
       "extras": "Dodatki i opłaty",
-      "rules": "Zasady"
+      "rules": "Zasady",
+      "seasons": "Sezony"
     }
   },
   "bookingRequestEmail": {
@@ -3381,7 +3430,8 @@
       "label": "Powracający gość",
       "value": "−{percent}% od wynajmu (wcześniejsza rezerwacja {number})"
     },
-    "estimateDiffers": "Szacunek przesłany z tą prośbą różni się od dzisiejszej ceny. Sprawdź cenę przed potwierdzeniem."
+    "estimateDiffers": "Szacunek przesłany z tą prośbą różni się od dzisiejszej ceny. Sprawdź cenę przed potwierdzeniem.",
+    "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”."
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -3665,7 +3715,8 @@
       "send": "Nie udało się wysłać e-maila.",
       "noEmail": "Ta rezerwacja nie ma adresu e-mail gościa."
     },
-    "fillIn": "Wypełnij"
+    "fillIn": "Wypełnij",
+    "helper": "Do umowy: adres i dokument najemcy oraz wszyscy kierowcy z prawem jazdy. Wypełnij sam lub wyślij gościowi link do odprawy."
   },
   "checkinEmail": {
     "subject": "Twoja odprawa online – {company}",
@@ -3757,7 +3808,8 @@
       "version": "Wersja {version}",
       "current": "Aktualna od {from}",
       "retired": "Obowiązywała {from} – {to}",
-      "view": "Zobacz PDF"
+      "view": "Zobacz PDF",
+      "older": "Starsze wersje ({n})"
     },
     "languages": {
       "sk": "Słowacki",

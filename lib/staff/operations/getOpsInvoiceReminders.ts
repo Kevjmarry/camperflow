@@ -13,6 +13,8 @@ export interface OpsInvoiceReminder {
   bookingNumber: string
   guestAccessToken: string
   customerName: string
+  /** For the WhatsApp link (wa.me); null when the booking has none. */
+  customerPhone: string | null
   vehicleName: string
   pickupAt: string
   daysUntilPickup: number
@@ -64,6 +66,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         booking_number,
         guest_access_token,
         customer_name,
+        customer_phone,
         pickup_at,
         return_at,
         status,
@@ -89,6 +92,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         booking_number,
         guest_access_token,
         customer_name,
+        customer_phone,
         pickup_at,
         return_at,
         review_request_reminder_enabled,
@@ -131,6 +135,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         bookingNumber: b.booking_number ?? '',
         guestAccessToken: b.guest_access_token ?? '',
         customerName: b.customer_name ?? '',
+        customerPhone: b.customer_phone ?? null,
         vehicleName: vehicle?.name ?? '',
         pickupAt: b.pickup_at,
         daysUntilPickup,
@@ -152,6 +157,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         bookingNumber: b.booking_number ?? '',
         guestAccessToken: b.guest_access_token ?? '',
         customerName: b.customer_name ?? '',
+        customerPhone: b.customer_phone ?? null,
         vehicleName: vehicle?.name ?? '',
         pickupAt: b.pickup_at,
         daysUntilPickup,
@@ -173,6 +179,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         bookingNumber: b.booking_number ?? '',
         guestAccessToken: b.guest_access_token ?? '',
         customerName: b.customer_name ?? '',
+        customerPhone: b.customer_phone ?? null,
         vehicleName: vehicle?.name ?? '',
         pickupAt: b.pickup_at,
         daysUntilPickup,
@@ -202,6 +209,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         bookingNumber: b.booking_number ?? '',
         guestAccessToken: b.guest_access_token ?? '',
         customerName: b.customer_name ?? '',
+        customerPhone: b.customer_phone ?? null,
         vehicleName: vehicle?.name ?? '',
         pickupAt: b.pickup_at ?? '',
         daysUntilPickup,

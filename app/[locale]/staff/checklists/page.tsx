@@ -9,9 +9,11 @@ import PageContainer from '@/components/PageContainer';
 import BackLink from '@/components/staff/BackLink';
 import { isHandoverStage } from '@/lib/checklists/handoverStage';
 
-// Vehicle condition (was "Checklists", Kevin 2026-12-07): one card per vehicle — its open problems
-// first (flagged on checklists), then the checklists still to do, then the last finished ones
-// (folded). Vehicles with high-severity problems come first. Every read is scoped to the company.
+// Vehicle condition (was "Checklists", Kevin 2026-12-07; redesign Kevin #6 2026-12-08): one card per
+// vehicle — open problems first, then only the checklists that matter now (started, or due by the
+// end of today; future empty ones are hidden), the latest finished check (per booking, with who did
+// it), the season checks, and the history per booking (folded) to trace when damage appeared and who
+// checked. Vehicles with high-severity problems come first. Every read is scoped to the company.
 
 type Severity = 'low' | 'medium' | 'high';
 
@@ -22,9 +24,12 @@ interface Issue {
 }
 interface Check {
   id: string; type: string; template_name: string | null; status: 'not_started' | 'in_progress' | 'completed';
-  vehicle_id: string | null; booking_number: string | null; customer_name: string | null;
-  due_at: string | null; created_at: string;
+  vehicle_id: string | null; booking_id: string | null; booking_number: string | null; customer_name: string | null;
+  due_at: string | null; created_at: string; completed_at: string | null; completed_by: string | null;
+  return_at: string | null;
 }
+/** Finished checklists of one booking, for "Latest check" and "History". */
+interface BookingGroup { booking_id: string; booking_number: string | null; customer_name: string | null; at: string; checks: Check[] }
 
 // Vehicle checklists (scope 'vehicle', e.g. pre-season / post-season): one per template and vehicle,
 // not tied to a booking. Shown as a "Season" block on each card (Kevin 2026-12-08).
@@ -36,7 +41,7 @@ interface SeasonCheck {
 const NO_VEHICLE = '__none__';
 const SEV_RANK: Record<string, number> = { high: 3, medium: 2, low: 1 };
 const SEV_COLOR: Record<string, string> = { high: 'var(--error)', medium: 'var(--warning)', low: 'var(--muted)' };
-const RECENT_DONE = 5;
+const HISTORY_MAX = 30; // bookings shown in a vehicle's history
 
 export default function VehicleConditionPage() {
   const router = useRouter();
@@ -72,7 +77,7 @@ export default function VehicleConditionPage() {
       const [vRes, ciRes, flagRes, tplRes, vciRes] = await Promise.all([
         supabase.from('vehicles').select('id, name, registration_plate').eq('company_id', companyId).order('name'),
         supabase.from('checklist_instances')
-          .select('id, checklist_type, status, created_at, booking_id, template:checklist_templates!checklist_instances_template_id_fkey(name, title)')
+          .select('id, checklist_type, status, created_at, completed_at, completed_by, booking_id, template:checklist_templates!checklist_instances_template_id_fkey(name, title)')
           .eq('company_id', companyId)
           .in('checklist_type', ['cleaning', 'pickup', 'return', 'guest_prereturn', 'handover', 'mechanical'])
           .not('booking_id', 'is', null),
@@ -87,7 +92,7 @@ export default function VehicleConditionPage() {
           .eq('company_id', companyId).is('booking_id', null).not('vehicle_id', 'is', null),
       ]);
 
-      type CiRow = { id: string; checklist_type: string; status: string; created_at: string; booking_id: string;
+      type CiRow = { id: string; checklist_type: string; status: string; created_at: string; completed_at: string | null; completed_by: string | null; booking_id: string;
         template: { name: string | null; title: string | null } | { name: string | null; title: string | null }[] | null };
       const ciRows = (ciRes.data ?? []) as CiRow[];
       const flags = (flagRes.data ?? []) as { id: string; note: string | null; severity: Severity | null; created_at: string; checklist_instance_id: string | null }[];
@@ -129,8 +134,23 @@ export default function VehicleConditionPage() {
           // Handover is due at pickup; everything else (return, cleaning, …) at return.
           due_at: isHandoverStage(c.checklist_type) ? (b?.pickup_at ?? b?.return_at ?? null) : (b?.return_at ?? b?.pickup_at ?? null),
           created_at: c.created_at,
+          booking_id: c.booking_id,
+          completed_at: c.completed_at,
+          completed_by: c.completed_by,
+          return_at: b?.return_at ?? null,
         };
       });
+      // Who finished each checklist: completed_by is the staff member's login id.
+      const doneBy = [...new Set(checkRows.map((c) => c.completed_by).filter((x): x is string => !!x))];
+      const names = new Map<string, string>();
+      if (doneBy.length) {
+        const { data: staff } = await supabase.from('staff_profiles').select('auth_user_id, name, email')
+          .eq('company_id', companyId).in('auth_user_id', doneBy);
+        for (const p of (staff ?? []) as { auth_user_id: string | null; name: string | null; email: string | null }[]) {
+          if (p.auth_user_id) names.set(p.auth_user_id, p.name || p.email || '');
+        }
+      }
+      for (const c of checkRows) c.completed_by = c.completed_by ? (names.get(c.completed_by) || null) : null;
       const issueRows: Issue[] = flags
         .filter((f) => f.checklist_instance_id && (bookingOf.has(f.checklist_instance_id) || vehicleOf.has(f.checklist_instance_id)))
         .map((f) => {
@@ -162,7 +182,9 @@ export default function VehicleConditionPage() {
         .map((v) => ({ id: v.id, name: v.name ?? '—', plate: v.registration_plate })));
       setChecks(checkRows);
       setIssues(issueRows);
-      setNow(Date.now());
+      // Demo companies run on a frozen date: "due now" follows the company clock.
+      const { data: companyNow } = await supabase.rpc('get_company_now', { p_company_id: companyId });
+      setNow(companyNow ? Date.parse(companyNow as string) : Date.now());
       setLoading(false);
     }
     load();
@@ -170,6 +192,8 @@ export default function VehicleConditionPage() {
   }, [locale, router, t]);
 
   const cards = useMemo(() => {
+    // "Due now": started, or due by the end of the company's today (overdue included).
+    const endOfToday = now ? now + 24 * 3_600_000 : 0;
     const ids = [...vehicles.map((v) => v.id)];
     if (issues.some((i) => !i.vehicle_id) || checks.some((c) => !c.vehicle_id && c.status !== 'completed')) ids.push(NO_VEHICLE);
     return ids.map((id) => {
@@ -177,15 +201,28 @@ export default function VehicleConditionPage() {
       const vIssues = issues.filter((i) => i.vehicle_id === vid)
         .sort((a, b) => (SEV_RANK[b.severity ?? ''] ?? 0) - (SEV_RANK[a.severity ?? ''] ?? 0) || a.created_at.localeCompare(b.created_at));
       const vChecks = checks.filter((c) => c.vehicle_id === vid);
-      const todo = vChecks.filter((c) => c.status !== 'completed').sort((a, b) => (a.due_at ?? a.created_at).localeCompare(b.due_at ?? b.created_at));
-      const done = vChecks.filter((c) => c.status === 'completed').sort((a, b) => (b.due_at ?? b.created_at).localeCompare(a.due_at ?? a.created_at)).slice(0, RECENT_DONE);
+      const open = vChecks.filter((c) => c.status !== 'completed');
+      const todo = open.filter((c) => c.status === 'in_progress' || (Date.parse(c.due_at ?? c.created_at) <= endOfToday))
+        .sort((a, b) => (a.due_at ?? a.created_at).localeCompare(b.due_at ?? b.created_at));
+      const upcoming = open.length - todo.length;
+      // Finished checklists grouped per booking, newest booking (by return) first.
+      const groups = new Map<string, BookingGroup>();
+      for (const c of vChecks.filter((x) => x.status === 'completed' && x.booking_id)) {
+        const g = groups.get(c.booking_id!) ?? { booking_id: c.booking_id!, booking_number: c.booking_number, customer_name: c.customer_name, at: c.return_at ?? c.completed_at ?? c.created_at, checks: [] };
+        g.checks.push(c);
+        groups.set(c.booking_id!, g);
+      }
+      const history = [...groups.values()]
+        .map((g) => ({ ...g, checks: g.checks.sort((a, b) => (a.completed_at ?? '').localeCompare(b.completed_at ?? '')) }))
+        .sort((a, b) => b.at.localeCompare(a.at));
       const worst = Math.max(0, ...vIssues.map((i) => SEV_RANK[i.severity ?? ''] ?? 0));
       const v = vehicles.find((x) => x.id === id);
       const vSeason = season.filter((x) => x.vehicle_id === vid)
         .sort((a, b) => a.type.localeCompare(b.type) || (a.name ?? '').localeCompare(b.name ?? ''));
-      return { id, name: v?.name ?? t('condition.noVehicle'), plate: v?.plate ?? null, issues: vIssues, todo, done, worst, season: vSeason };
+      return { id, name: v?.name ?? t('condition.noVehicle'), plate: v?.plate ?? null, issues: vIssues, todo, upcoming,
+        latest: history[0] ?? null, history: history.slice(1, HISTORY_MAX + 1), historyTotal: Math.max(0, history.length - 1), worst, season: vSeason };
     }).sort((a, b) => b.worst - a.worst || b.issues.length - a.issues.length || b.todo.length - a.todo.length || a.name.localeCompare(b.name));
-  }, [vehicles, issues, checks, season, t]);
+  }, [vehicles, issues, checks, season, now, t]);
 
   const typeLabel = (c: Check) => {
     const key = `checklistTypes.${c.type}`;
@@ -284,7 +321,7 @@ export default function VehicleConditionPage() {
 
                     {c.todo.length > 0 && (
                       <div data-testid="condition-todo">
-                        <div style={{ ...small, fontWeight: 600, marginBottom: 2 }}>{t('condition.toDo')}</div>
+                        <div style={{ ...small, fontWeight: 600, marginBottom: 2 }}>{t('condition.dueNow')}</div>
                         {c.todo.map((k) => (
                           <Link key={k.id} href={checkHref(k.id)} style={rowLink} data-testid={`condition-check-${k.id}`}>
                             <span>{typeLabel(k)}{k.booking_number ? <span style={small}> · {k.booking_number}</span> : null}</span>
@@ -293,17 +330,22 @@ export default function VehicleConditionPage() {
                         ))}
                       </div>
                     )}
+                    {c.upcoming > 0 && (
+                      <p data-testid="condition-upcoming" data-n={c.upcoming} style={{ ...small, margin: 0 }}>{t('condition.upcomingHidden', { n: c.upcoming })}</p>
+                    )}
 
-                    {c.done.length > 0 && (
-                      <details>
-                        <summary style={{ ...small, cursor: 'pointer' }}>{t('condition.recentDone', { n: c.done.length })}</summary>
-                        {c.done.map((k) => (
-                          <Link key={k.id} href={checkHref(k.id)} style={rowLink}>
-                            <span>{typeLabel(k)}{k.booking_number ? <span style={small}> · {k.booking_number}</span> : null}</span>
-                            <span style={small}>{fmt(k.due_at)}</span>
+                    {c.latest && (
+                      <div data-testid="condition-latest">
+                        <div style={{ ...small, fontWeight: 600, marginBottom: 2 }}>
+                          {t('condition.latest')} · {c.latest.booking_number ?? '—'}{c.latest.customer_name ? ` · ${c.latest.customer_name}` : ''}
+                        </div>
+                        {c.latest.checks.map((k) => (
+                          <Link key={k.id} href={checkHref(k.id)} style={rowLink} data-testid={`condition-done-${k.id}`}>
+                            <span>{typeLabel(k)}</span>
+                            <span style={small}>{fmt(k.completed_at)}{k.completed_by ? ` · ${t('condition.by', { name: k.completed_by })}` : ''}</span>
                           </Link>
                         ))}
-                      </details>
+                      </div>
                     )}
 
                     {c.season.length > 0 && (
@@ -321,7 +363,25 @@ export default function VehicleConditionPage() {
                       </div>
                     )}
 
-                    {c.issues.length === 0 && c.todo.length === 0 && c.done.length === 0 && c.season.length === 0 && (
+                    {c.historyTotal > 0 && (
+                      <details data-testid="condition-history">
+                        <summary style={{ ...small, cursor: 'pointer' }}>{t('condition.history', { n: c.historyTotal })}</summary>
+                        <p style={{ ...small, margin: 'var(--space-1) 0' }}>{t('condition.historyHint')}</p>
+                        {c.history.map((g) => (
+                          <div key={g.booking_id} data-testid={`condition-history-${g.booking_id}`} style={{ marginTop: 'var(--space-2)' }}>
+                            <div style={{ ...small, fontWeight: 600 }}>{g.booking_number ?? '—'}{g.customer_name ? ` · ${g.customer_name}` : ''} · {fmt(g.at)}</div>
+                            {g.checks.map((k) => (
+                              <Link key={k.id} href={checkHref(k.id)} style={rowLink}>
+                                <span>{typeLabel(k)}</span>
+                                <span style={small}>{fmt(k.completed_at)}{k.completed_by ? ` · ${t('condition.by', { name: k.completed_by })}` : ''}</span>
+                              </Link>
+                            ))}
+                          </div>
+                        ))}
+                      </details>
+                    )}
+
+                    {c.issues.length === 0 && c.todo.length === 0 && !c.latest && c.season.length === 0 && (
                       <p style={{ ...small, margin: 0 }}>{t('condition.nothingYet')}</p>
                     )}
                   </section>

@@ -605,7 +605,8 @@
         "messageCopied": "Skopírované!",
         "markSent": "Označiť ako odoslané",
         "cardView": "Karta",
-        "listView": "Zoznam"
+        "listView": "Zoznam",
+        "sendWhatsApp": "WhatsApp"
       },
       "upcomingReturns": {
         "title": "Nadchádzajúce vrátenia",
@@ -753,7 +754,8 @@
         },
         "copyWhatsApp": "Kopírovať správu",
         "copied": "Skopírované!",
-        "noReviewLink": "Odkaz na hodnotenie chýba"
+        "noReviewLink": "Odkaz na hodnotenie chýba",
+        "sendWhatsApp": "WhatsApp"
       },
       "vehicleStatus": {
         "ready": "Pripravené",
@@ -858,6 +860,22 @@
         "importLink": "Zrýchlite nastavenie: nahrajte VOP alebo zmluvu",
         "showDone": "Zobraziť hotové kroky ({count})",
         "hideDone": "Skryť hotové kroky"
+      },
+      "arrange": {
+        "open": "Usporiadať dlaždice",
+        "done": "Hotovo",
+        "hint": "Zoraďte dlaždice podľa seba: ↑ ↓ alebo potiahnutím. „Začíname“ zostáva vždy hore. Uložené v tomto zariadení.",
+        "up": "Posunúť {name} vyššie",
+        "down": "Posunúť {name} nižšie",
+        "reset": "Obnoviť poradie",
+        "tiles": {
+          "timeline": "Časová os rezervácií",
+          "missed": "Zmeškané odovzdania",
+          "attention": "Vyžaduje pozornosť",
+          "nextUp": "Najbližšie vyzdvihnutie a vrátenie",
+          "reminders": "Pripomienky",
+          "onRent": "Práve prenajaté"
+        }
       }
     },
     "checklistsPage": {
@@ -955,7 +973,13 @@
         "issue": "Problém",
         "season": "Sezónne checklisty",
         "seasonDone": "Hotovo {date}",
-        "seasonSummary": "{n, plural, one {# sezónny checklist na vybavenie} few {# sezónne checklisty na vybavenie} other {# sezónnych checklistov na vybavenie}}"
+        "seasonSummary": "{n, plural, one {# sezónny checklist na vybavenie} few {# sezónne checklisty na vybavenie} other {# sezónnych checklistov na vybavenie}}",
+        "dueNow": "Teraz na rade",
+        "upcomingHidden": "{n} nadchádzajúci(ch) checklist(ov) sa zobrazí, až keď budú na rade.",
+        "latest": "Posledná kontrola",
+        "by": "vykonal(a) {name}",
+        "history": "História ({n} skorších rezervácií)",
+        "historyHint": "Najnovšie hore. Porovnajte fotky z odovzdania a vrátenia a zistíte, kedy vzniklo poškodenie a kto kontroloval."
       }
     },
     "bookings": {
@@ -1015,7 +1039,8 @@
           "returnAfterPickup": "Dátum vrátenia musí byť po dátume prevzatia",
           "vehicleUnavailable": "Vytvorenie rezervácie zlyhalo: Vozidlo nie je dostupné pre vybrané dátumy",
           "createFailed": "Vytvorenie rezervácie zlyhalo"
-        }
+        },
+        "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“."
       }
     },
     "vehicles": {
@@ -1144,7 +1169,8 @@
       "linkChangeButton": "Priradiť / zmeniť zákazníka",
       "selectPlaceholder": "-- Vybrať zákazníka --",
       "linkSavesImmediately": "Zmena priradeného zákazníka sa uloží okamžite.",
-      "linkedSuccess": "Zákazník úspešne priradený."
+      "linkedSuccess": "Zákazník úspešne priradený.",
+      "dncWarning": "Tento klient je označený „neprenajímať / nekontaktovať“."
     },
     "extras": {
       "coffeeMachine": "Kávovar",
@@ -1199,7 +1225,11 @@
       "staffOverride": "Upravené personálom",
       "noImportedValue": "Neposkytnuté",
       "maxGuests": "Maximum {max} pre toto vozidlo",
-      "guestExceedsCapacity": "Počet hostí presahuje kapacitu vozidla (max {max})"
+      "guestExceedsCapacity": "Počet hostí presahuje kapacitu vozidla (max {max})",
+      "driversOnForm": "Vo formulári nájomcu: {n} vodič(i) ({names}).",
+      "noDriversOnForm": "Vo formulári nájomcu zatiaľ nie sú vodiči.",
+      "editDrivers": "Upraviť vodičov",
+      "addDrivers": "Pridať vodičov"
     },
     "summary": {
       "customer": "Zákazník",
@@ -1307,7 +1337,8 @@
       "contract": "Zmluva",
       "edit": "Upraviť rezerváciu",
       "more": "Pripomienky, platba a interné poznámky",
-      "whatsappGreeting": "Dobrý deň {name}, k vašej rezervácii {number}:"
+      "whatsappGreeting": "Dobrý deň {name}, k vašej rezervácii {number}:",
+      "actionsHint": "↓ skočí na danú časť stránky · ▾ otvorí panel (ďalším ťuknutím sa zavrie)"
     }
   },
   "staffTeamMember": {
@@ -2713,7 +2744,9 @@
       "noVehicle": "Vozidlo nezadané",
       "trips": "{n, plural, one {# cesta} few {# cesty} other {# ciest}}",
       "returning": "{percent} % vracajúci sa",
-      "whatsapp": "WhatsApp"
+      "whatsapp": "WhatsApp",
+      "doNotContact": "Nekontaktovať",
+      "noMarketing": "Bez ponúk"
     },
     "offer": {
       "start": "Poslať ponuku",
@@ -2746,7 +2779,8 @@
         "forbidden": "Ponuky môžu posielať len manažéri.",
         "invalid": "Vyplňte predmet a správu.",
         "failed": "Niečo sa pokazilo. Nič sa neodoslalo; skúste znova."
-      }
+      },
+      "cannotPick": "Odhlásil(a) sa z ponúk alebo je označený(á) „nekontaktovať“"
     }
   },
   "staffCustomerDetail": {
@@ -2830,7 +2864,17 @@
         "greeting": "Dobrý deň {name}, tu je {company}.",
         "offer": "Ako vracajúci sa hosť máte zľavu {percent} % na ďalšiu cestu, platí do {date}."
       },
-      "optedOut": "Odhlásený z ponúk {date}."
+      "optedOut": "Odhlásený z ponúk {date}.",
+      "dnc": {
+        "banner": "Neprenajímať / nekontaktovať (od {date})",
+        "manage": "Označiť „neprenajímať / nekontaktovať“…",
+        "manageFlagged": "Zrušiť označenie „nekontaktovať“…",
+        "clear": "Zrušiť označenie",
+        "reason": "Dôvod (len pre personál)",
+        "reasonPlaceholder": "napr. nezaplatená škoda, nevhodné správanie",
+        "help": "Klient zostane v zozname, ale nedá sa vybrať pre ponuky, nemá odkaz na WhatsApp a rezervácie a dopyty od neho zobrazia upozornenie.",
+        "set": "Označiť klienta"
+      }
     }
   },
   "guestFeedback": {
@@ -3063,7 +3107,11 @@
       "useBase": "Základná cena",
       "save": "Uložiť ceny",
       "noVehicles": "Najprv pridajte vozidlá, aby ste im mohli nastaviť ceny.",
-      "vehicle": "Vozidlo"
+      "vehicle": "Vozidlo",
+      "noSeasonsYet": "Zatiaľ žiadne sezóny: každé vozidlo má základnú cenu.",
+      "seasonColumns": "Každá sezóna má vlastný stĺpec; prázdne políčko = základná cena.",
+      "createSeason": "Vytvoriť sezónu",
+      "editSeasons": "Upraviť sezóny"
     },
     "errors": {
       "overlap": "Táto sezóna sa prekrýva s inou sezónou.",
@@ -3286,7 +3334,8 @@
     "tabs": {
       "prices": "Ceny",
       "extras": "Doplnky a poplatky",
-      "rules": "Pravidlá"
+      "rules": "Pravidlá",
+      "seasons": "Sezóny"
     }
   },
   "bookingRequestEmail": {
@@ -3381,7 +3430,8 @@
       "label": "Vracajúci sa hosť",
       "value": "−{percent} % z prenájmu (predchádzajúca rezervácia {number})"
     },
-    "estimateDiffers": "Odhad poslaný s touto žiadosťou sa líši od dnešnej ceny. Pred potvrdením skontrolujte cenu."
+    "estimateDiffers": "Odhad poslaný s touto žiadosťou sa líši od dnešnej ceny. Pred potvrdením skontrolujte cenu.",
+    "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“."
   },
   "staffNotifications": {
     "back": "Späť",
@@ -3665,7 +3715,8 @@
       "send": "E-mail sa nepodarilo odoslať.",
       "noEmail": "Táto rezervácia nemá e-mail hosťa."
     },
-    "fillIn": "Vyplniť"
+    "fillIn": "Vyplniť",
+    "helper": "Pre zmluvu: adresa a doklad nájomcu a všetci vodiči s vodičským preukazom. Vyplňte sami alebo pošlite hosťovi odkaz na check-in."
   },
   "checkinEmail": {
     "subject": "Váš online check-in – {company}",
@@ -3757,7 +3808,8 @@
       "version": "Verzia {version}",
       "current": "Aktuálna od {from}",
       "retired": "Platila {from} – {to}",
-      "view": "Zobraziť PDF"
+      "view": "Zobraziť PDF",
+      "older": "Staršie verzie ({n})"
     },
     "languages": {
       "sk": "Slovenčina",
