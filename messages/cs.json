@@ -1039,7 +1039,8 @@
           "returnAfterPickup": "Datum vrácení musí být po datu vyzvednutí",
           "vehicleUnavailable": "Nelze vytvořit rezervaci: Vozidlo není dostupné pro vybraná data",
           "createFailed": "Nepodařilo se vytvořit rezervaci"
-        }
+        },
+        "dncWarning": "Klient s tímto e-mailem nebo telefonem je označen „nepronajímat / nekontaktovat“."
       }
     },
     "vehicles": {

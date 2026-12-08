@@ -13,6 +13,7 @@ import RequestCard, { type RequestRow } from "./RequestCard";
 import AddonRequestsList from "@/components/staff/AddonRequestsList";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 import GuestReportsInbox from "@/components/staff/GuestReportsInbox";
+import { findFlaggedClient, type FlaggedClient } from "@/lib/customers/flagMatch";
 
 // Booking system PR 6: the staff inbox for booking requests from the widget.
 // Everyone in the company can see requests; admins (or can_manage) confirm or decline them.
@@ -50,11 +51,8 @@ export default function RequestsPage() {
     init();
   }, [supabase, locale, router]);
 
-  const [flagged, setFlagged] = useState<{ email: string | null; phone: string | null; do_not_contact_reason: string | null }[]>([]);
-  const digits = (x: string | null | undefined) => (x ?? "").replace(/\D/g, "");
-  const flagFor = (r: RequestRow) => flagged.find((c) =>
-    (c.email && c.email.trim().toLowerCase() === (r.guest_email ?? "").trim().toLowerCase())
-    || (digits(c.phone).length >= 8 && digits(c.phone) === digits(r.guest_phone))) ?? null;
+  const [flagged, setFlagged] = useState<FlaggedClient[]>([]);
+  const flagFor = (r: RequestRow) => findFlaggedClient(flagged, r.guest_email, r.guest_phone);
 
   const load = async () => {
     if (!company?.id) return;
@@ -72,7 +70,7 @@ export default function RequestsPage() {
     setCatalog(((setRes.data?.extras_catalog ?? []) as ExtraCatalogItem[]) || []);
     setCurrency(setRes.data?.booking_currency ?? "EUR");
     setPricing(pricingData);
-    setFlagged(((dncRes.data ?? []) as { email: string | null; phone: string | null; do_not_contact_reason: string | null }[]));
+    setFlagged((dncRes.data ?? []) as FlaggedClient[]);
     setLoading(false);
   };
 

@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 import BackLink from "@/components/staff/BackLink";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
+import { findFlaggedClient, type FlaggedClient } from "@/lib/customers/flagMatch";
 
 interface Vehicle {
   id: string;
@@ -63,6 +64,8 @@ export default function NewBookingPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [conflictWarning, setConflictWarning] = useState("");
+  // Kevin #7 (migration 145): clients a manager flagged "don't rent / don't contact".
+  const [flaggedClients, setFlaggedClients] = useState<FlaggedClient[]>([]);
 
   useEffect(() => {
     checkAdminAccess();
@@ -96,6 +99,17 @@ export default function NewBookingPage() {
       }));
     };
     applyDefaults();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId]);
+
+  useEffect(() => {
+    if (!companyId) return;
+    supabase
+      .from("customers")
+      .select("email, phone, do_not_contact_reason")
+      .eq("company_id", companyId)
+      .not("do_not_contact_at", "is", null)
+      .then(({ data }) => setFlaggedClients((data ?? []) as FlaggedClient[]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companyId]);
 
@@ -371,6 +385,7 @@ export default function NewBookingPage() {
   // Derive isBlocked for rendering from the normalized status so the UI
   // always reflects what will actually be sent to the database.
   const isBlocked = normalizeStatus(formData.status) === "blocked";
+  const flaggedMatch = findFlaggedClient(flaggedClients, formData.customer_email, formData.customer_phone);
 
   return (
     <PageContainer maxWidth="1400px">
@@ -549,6 +564,13 @@ export default function NewBookingPage() {
                   />
                 </div>
               </div>
+              {flaggedMatch && (
+                <p data-testid="new-booking-dnc-warning" role="alert"
+                  style={{ margin: "var(--space-3) 0 0", padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--danger) / 0.4)", background: "rgb(var(--danger) / 0.08)", fontSize: "14px" }}>
+                  <strong style={{ color: "rgb(var(--danger))" }}>{t("dncWarning")}</strong>
+                  {flaggedMatch.do_not_contact_reason && <span style={{ display: "block", marginTop: 2, whiteSpace: "pre-wrap" }}>{flaggedMatch.do_not_contact_reason}</span>}
+                </p>
+              )}
             </div>
 
             <div>

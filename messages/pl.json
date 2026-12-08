@@ -1039,7 +1039,8 @@
           "returnAfterPickup": "Data zwrotu musi być późniejsza niż data odbioru",
           "vehicleUnavailable": "Nie można utworzyć rezerwacji: pojazd jest niedostępny w wybranych terminach",
           "createFailed": "Nie udało się utworzyć rezerwacji"
-        }
+        },
+        "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”."
       }
     },
     "vehicles": {

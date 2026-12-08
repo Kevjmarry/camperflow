@@ -1039,7 +1039,8 @@
           "returnAfterPickup": "Return date must be after pickup date",
           "vehicleUnavailable": "Cannot create booking: Vehicle is not available for the selected dates",
           "createFailed": "Failed to create booking"
-        }
+        },
+        "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\"."
       }
     },
     "vehicles": {

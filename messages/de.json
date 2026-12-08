@@ -1039,7 +1039,8 @@
           "returnAfterPickup": "Das Rückgabedatum muss nach dem Abholdatum liegen",
           "vehicleUnavailable": "Buchung kann nicht erstellt werden: Fahrzeug ist für den ausgewählten Zeitraum nicht verfügbar",
           "createFailed": "Buchung konnte nicht erstellt werden"
-        }
+        },
+        "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert."
       }
     },
     "vehicles": {

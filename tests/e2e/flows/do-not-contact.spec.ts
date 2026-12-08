@@ -5,7 +5,7 @@ import { createTestBooking, type TestBooking } from '../fixtures/checklist-data'
 
 // Kevin #7 (migration 145): a manager flags a client "don't rent / don't contact" with a staff-only
 // reason. The client stays listed (greyed, badge) but can't be picked for offers, has no WhatsApp
-// link, and their booking shows a warning. One E2E client + booking, deleted afterwards.
+// link, and their booking, the New booking form and Requests show a warning. One E2E client + booking, deleted afterwards.
 
 const LOCALE = 'en';
 const RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -63,6 +63,20 @@ test('the list keeps the client, greyed with a badge, not pickable and without W
   await expect(page.locator(`[data-testid="customer-whatsapp-${customerId}"]`)).toHaveCount(0);
   await page.getByTestId('offer-start').click();
   await expect(page.locator(`[data-testid="offer-pick-${customerId}"]:visible`)).toBeDisabled();
+});
+
+test('the New booking form warns when the phone or e-mail matches a flagged client', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/bookings/new`);
+  await expect(page.locator('#customer_phone')).toBeVisible({ timeout: 60_000 });
+  // Local format: the last 9 digits match "+421 905 000 444".
+  await page.locator('#customer_phone').fill('0905 000 444');
+  await expect(page.getByTestId('new-booking-dnc-warning')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('new-booking-dnc-warning')).toContainText(REASON);
+  await page.locator('#customer_phone').fill('0905 111 222');
+  await expect(page.getByTestId('new-booking-dnc-warning')).toHaveCount(0);
+  // E-mail match ignores case.
+  await page.locator('#customer_email').fill(`E2E-DNC-${RUN}@Example.com`);
+  await expect(page.getByTestId('new-booking-dnc-warning')).toBeVisible();
 });
 
 test('the booking warns staff, and the flag can be removed again', async ({ page }) => {
