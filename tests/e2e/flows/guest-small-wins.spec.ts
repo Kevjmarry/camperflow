@@ -57,7 +57,8 @@ test('the trip status needs the token and follows the booking', async () => {
   expect((await anon.rpc('get_guest_trip_status', { p_code: 'BK-NOPE', p_token: token })).data).toBeNull();
   // Guests can't read the setting or the underlying tables directly.
   expect((await anon.from('company_settings').select('guest_park4night_enabled').eq('id', DEMO_COMPANY_ID)).error).not.toBeNull();
-  expect((await anon.from('booking_renters').select('id').eq('booking_id', tb.bookingId)).data ?? []).toHaveLength(0);
+  // A real column (booking_renters has no "id"), so an empty answer means access is blocked.
+  expect((await anon.from('booking_renters').select('booking_id').eq('booking_id', tb.bookingId)).data ?? []).toHaveLength(0);
 
   const before = (await anon.rpc('get_guest_trip_status', { p_code: tb.bookingNumber, p_token: token })).data;
   expect(before).toMatchObject({ status: 'confirmed', checked_in: false, contract_signed: false, invoice_sent: false });

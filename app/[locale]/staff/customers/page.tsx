@@ -4,6 +4,8 @@ import { useState, useEffect, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { whatsappLink } from "@/lib/customers/whatsapp";
+import OfferComposer from "@/components/staff/customers/OfferComposer";
 import PageContainer from "@/components/PageContainer";
 import { useTranslations } from "next-intl";
 import BackLink from "@/components/staff/BackLink";
@@ -81,6 +83,11 @@ export default function CustomersPage() {
   const [returningPercent, setReturningPercent] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  // Offer broadcast (migration 143): managers tick clients, then write one offer for all of them.
+  const [canManage, setCanManage] = useState(false);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
+  const [composing, setComposing] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -107,7 +114,7 @@ export default function CustomersPage() {
           }
           return out;
         };
-        const [cs, bs, vs, st] = await Promise.all([
+        const [cs, bs, vs, st, cm] = await Promise.all([
           all<Customer>((from) => supabase.from("customers").select("id, full_name, email, phone, created_at")
             .eq("company_id", companyId).order("id").range(from, from + 999)),
           all<BookingRow>((from) => supabase.from("bookings").select("customer_id, status, pickup_at, return_at, vehicle_id")
@@ -115,7 +122,9 @@ export default function CustomersPage() {
             .order("id").range(from, from + 999)),
           supabase.from("vehicles").select("id, name").eq("company_id", companyId),
           supabase.from("company_settings").select("rebook_discount_enabled, rebook_discount_percent").eq("id", companyId).maybeSingle(),
+          supabase.rpc("current_staff_can_manage"),
         ]);
+        setCanManage(cm.data === true);
         const s = st.data as { rebook_discount_enabled: boolean | null; rebook_discount_percent: number | null } | null;
         setReturningPercent(s?.rebook_discount_enabled && s.rebook_discount_percent != null ? Number(s.rebook_discount_percent) : null);
         setCustomers(cs);
@@ -136,6 +145,39 @@ export default function CustomersPage() {
       {t("list.returning", { percent: returningPercent })}
     </span>
   );
+
+  const wa = (id: string, phone: string | null) => {
+    const href = whatsappLink(phone);
+    return href && (
+      <a data-testid={`customer-whatsapp-${id}`} href={href} target="_blank" rel="noopener noreferrer"
+        style={{ fontSize: "12px", fontWeight: 600, color: "#128C7E", whiteSpace: "nowrap" }}>
+        {t("list.whatsapp")}
+      </a>
+    );
+  };
+
+  const toggle = (ids: string[], on: boolean) => setSelected((prev) => {
+    const next = new Set(prev);
+    for (const id of ids) { if (on) next.add(id); else next.delete(id); }
+    return next;
+  });
+  const pick = (id: string, name: string) => selecting && (
+    <input type="checkbox" data-testid={`offer-pick-${id}`} aria-label={t("offer.pick", { name })}
+      checked={selected.has(id)} onChange={(e) => toggle([id], e.target.checked)}
+      style={{ width: 18, height: 18, flexShrink: 0, margin: 0 }} />
+  );
+  const pickAll = (g: Group, list: Row[]) => {
+    if (!selecting) return null;
+    const ids = list.map((r) => r.customer.id);
+    const all = ids.every((id) => selected.has(id));
+    return (
+      <button type="button" className="btn btn-secondary" data-testid={`offer-pick-all-${g}`}
+        onClick={(e) => { e.preventDefault(); toggle(ids, !all); }}
+        style={{ fontSize: "12px", padding: "2px 10px", marginLeft: "var(--space-2)" }}>
+        {all ? t("offer.unselectAll") : t("offer.selectAll")}
+      </button>
+    );
+  };
 
   const q = search.trim().toLowerCase();
   const filtered = useMemo(() => q
@@ -180,6 +222,7 @@ export default function CustomersPage() {
           <div key={r.customer.id} data-testid={`customer-card-${r.customer.id}`} data-trips={r.trips}
             style={{ border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-3)", display: "flex", flexDirection: "column", gap: 4 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-2)", alignItems: "baseline" }}>
+              {pick(r.customer.id, cleanName(r.customer.full_name))}
               <Link href={`/${locale}/staff/customers/${r.customer.id}`} style={{ fontWeight: 600, color: "rgb(var(--accent))", textDecoration: "none", minWidth: 0, overflowWrap: "anywhere" }}>
                 {cleanName(r.customer.full_name) || "—"}
               </Link>
@@ -190,7 +233,10 @@ export default function CustomersPage() {
             </div>
             {focusText(r) && <span style={{ fontSize: "13px", color: "rgb(var(--text))" }}>{focusText(r)}</span>}
             {r.customer.phone && (
-              <a href={`tel:${r.customer.phone.replace(/\s+/g, "")}`} style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{r.customer.phone}</a>
+              <span style={{ display: "flex", gap: "var(--space-3)", alignItems: "baseline", flexWrap: "wrap" }}>
+                <a href={`tel:${r.customer.phone.replace(/\s+/g, "")}`} style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{r.customer.phone}</a>
+                {wa(r.customer.id, r.customer.phone)}
+              </span>
             )}
           </div>
         ))}
@@ -211,13 +257,14 @@ export default function CustomersPage() {
             {list.map((r) => (
               <tr key={r.customer.id} style={{ borderBottom: "1px solid rgb(var(--border))" }}>
                 <td style={td}>
+                  {pick(r.customer.id, cleanName(r.customer.full_name))}{selecting && " "}
                   <Link href={`/${locale}/staff/customers/${r.customer.id}`} style={{ color: "rgb(var(--accent))", textDecoration: "none", fontWeight: 500 }}>
                     {cleanName(r.customer.full_name) || "—"}
                   </Link>{" "}
                   {badge(r.customer.id)}
                 </td>
                 <td style={td}>{focusText(r) || "—"}</td>
-                <td style={{ ...td, whiteSpace: "nowrap" }}>{r.customer.phone ?? "—"}</td>
+                <td style={{ ...td, whiteSpace: "nowrap" }}>{r.customer.phone ?? "—"}{r.customer.phone && whatsappLink(r.customer.phone) && " · "}{wa(r.customer.id, r.customer.phone)}</td>
                 <td style={td}>{r.customer.email ?? "—"}</td>
                 <td style={td} data-testid={`customer-trips-${r.customer.id}`}>{r.trips}</td>
               </tr>
@@ -232,8 +279,21 @@ export default function CustomersPage() {
 
   return (
     <PageContainer maxWidth="1400px">
+      {selecting && selected.size > 0 && (
+        <div data-testid="offer-bar" className="offer-bar" style={{ position: "fixed", left: 0, right: 0, zIndex: 60, display: "flex", justifyContent: "center", gap: "var(--space-3)", alignItems: "center", padding: "var(--space-3)", background: "rgb(var(--surface))", borderTop: "1px solid rgb(var(--border))", boxShadow: "0 -4px 12px rgb(0 0 0 / 0.08)" }}>
+          <span data-testid="offer-count" data-count={selected.size} style={{ fontSize: "14px" }}>{t("offer.selected", { n: selected.size })}</span>
+          <button type="button" className="btn btn-primary" data-testid="offer-write" onClick={() => setComposing(true)}>{t("offer.write")}</button>
+        </div>
+      )}
+      {composing && (
+        <OfferComposer customerIds={[...selected]} returningPercent={returningPercent}
+          onClose={(sent) => { setComposing(false); if (sent) { setSelecting(false); setSelected(new Set()); } }} />
+      )}
       <style>{`
         .customers-cards { display: none; }
+        /* The offer bar sits above the phone menu bar (60px + safe area, MobileBottomNav). */
+        .offer-bar { bottom: 0; }
+        @media (max-width: 767px) { .offer-bar { bottom: calc(60px + env(safe-area-inset-bottom)); } }
         @media (max-width: 767px) {
           .customers-cards { display: flex; }
           .customers-table { display: none; }
@@ -245,7 +305,18 @@ export default function CustomersPage() {
         </div>
       <div className="surface page-surface">
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
-          <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
+            <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
+            {canManage && customers.length > 0 && (
+              <button type="button" data-testid="offer-start" className={selecting ? "btn btn-secondary" : "btn btn-primary"}
+                onClick={() => { setSelecting(!selecting); setSelected(new Set()); }}>
+                {selecting ? t("offer.cancel") : t("offer.start")}
+              </button>
+            )}
+          </div>
+          {selecting && (
+            <p data-testid="offer-help" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("offer.help")}</p>
+          )}
 
           <input
             type="text"
@@ -268,7 +339,7 @@ export default function CustomersPage() {
             <>
               {(["onRent", "upcoming", "recent"] as const).map((g) => grouped[g].length > 0 && (
                 <section key={g} style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                  <h2 style={h2}>{t(`list.group.${g}`)} <span style={{ color: "rgb(var(--muted))", fontWeight: 400 }}>({grouped[g].length})</span></h2>
+                  <h2 style={h2}>{t(`list.group.${g}`)} <span style={{ color: "rgb(var(--muted))", fontWeight: 400 }}>({grouped[g].length})</span>{pickAll(g, grouped[g])}</h2>
                   {renderGroup(g, grouped[g])}
                 </section>
               ))}
@@ -276,7 +347,7 @@ export default function CustomersPage() {
                 // Search shows everyone; otherwise clients without a current or past trip stay folded.
                 <details open={!!q} data-testid="customers-other">
                   <summary style={{ ...h2, cursor: "pointer" }}>
-                    {t("list.group.other")} <span style={{ color: "rgb(var(--muted))", fontWeight: 400 }}>({grouped.other.length})</span>
+                    {t("list.group.other")} <span style={{ color: "rgb(var(--muted))", fontWeight: 400 }}>({grouped.other.length})</span>{pickAll("other", grouped.other)}
                   </summary>
                   <div style={{ marginTop: "var(--space-3)" }}>{renderGroup("other", grouped.other)}</div>
                 </details>

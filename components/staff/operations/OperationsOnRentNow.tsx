@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { OpsOnRentRow } from '@/lib/staff/operations/getOpsOnRentNow'
+import { whatsappLink } from '@/lib/customers/whatsapp'
 
 interface Props {
   rows: OpsOnRentRow[]
@@ -248,6 +249,15 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
           {visibleRows.map((r) => {
             const label = returnLabel(r)
+            // WhatsApp the renter: opens the staff member's own WhatsApp with a short greeting.
+            const first = r.customerName.replace(/^(\[\?\]|\?)\s*/, '').trim().split(/\s+/)[0] ?? ''
+            const waHref = whatsappLink(r.customerPhone, t('whatsappGreeting', { name: first }))
+            const wa = (where: string) => waHref && (
+              <a href={waHref} target="_blank" rel="noopener noreferrer" data-testid={`on-rent-whatsapp-${where}-${r.id}`}
+                style={{ fontSize: '12px', fontWeight: 600, color: '#128C7E', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+                WhatsApp
+              </a>
+            )
             return (
               <div key={r.id} className="on-rent-row" data-testid={`on-rent-row-${r.id}`}>
 
@@ -283,6 +293,7 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
                       <span style={{ color: 'rgb(var(--muted))', fontWeight: 400 }}> · {r.bookingNumber}</span>
                     ) : null}
                   </div>
+                  {wa('desktop')}
                 </div>
 
                 {/* ── Coming back ── */}
@@ -362,6 +373,7 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
                       {r.bookingNumber ? (
                         <span style={{ color: 'rgb(var(--muted))' }}> · {r.bookingNumber}</span>
                       ) : null}
+                      {waHref && <> · {wa('mobile')}</>}
                     </span>
                   </div>
 

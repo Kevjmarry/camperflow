@@ -11,7 +11,9 @@ import { EVIDENCE_BUCKET, ID_DOCUMENTS_BUCKET, isIdDocumentPath } from '@/lib/st
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
-const BATCH = 100
+const BATCH = 25
+// Stop well before maxDuration: a slow storage call must not cut the run off mid-move.
+const TIME_BUDGET_MS = 40_000
 
 type Entry = string | { path?: string }
 const pathOf = (e: Entry) => (typeof e === 'string' ? e : e?.path ?? '')
@@ -56,10 +58,11 @@ export async function POST() {
   for (const a of activityRes.data ?? []) if (a.photo_path) paths.add(a.photo_path)
   const own = [...paths].filter((p) => p.startsWith(`${companyId}/`) && isIdDocumentPath(p))
 
+  const startedAt = Date.now()
   let moved = 0
   let checked = 0
   for (const path of own) {
-    if (moved >= BATCH) break
+    if (moved >= BATCH || Date.now() - startedAt > TIME_BUDGET_MS) break
     checked++
     const { data: file, error: dlError } = await supabase.storage.from(EVIDENCE_BUCKET).download(path)
     if (dlError || !file) continue // already moved, or the file never existed

@@ -318,7 +318,7 @@ export default function GuestContentPage() {
       try {
         const { data } = await supabase
           .from("checklist_templates")
-          .select("id, name, active, item_count")
+          .select("id, name, active") // no item_count column (it errored in the logs, 2026-12-08)
           .eq("company_id", companyId)
           .eq("type", "return")
           .maybeSingle();

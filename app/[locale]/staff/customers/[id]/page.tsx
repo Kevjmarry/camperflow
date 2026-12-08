@@ -4,6 +4,8 @@ import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
 import BackLink from "@/components/staff/BackLink";
 import { getTranslations } from "next-intl/server";
+import { whatsappLink } from "@/lib/customers/whatsapp";
+import ConfirmSubmitButton from "@/components/staff/customers/ConfirmSubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,7 @@ interface Customer {
   full_name: string | null;
   email: string | null;
   phone: string | null;
+  marketing_opt_out_at?: string | null;
   created_at: string | null;
   google_review_url: string | null;
   staff_notes: string | null;
@@ -109,7 +112,7 @@ export default async function CustomerDetailPage({
   if (companyId) {
     const { data } = await supabase
       .from("customers")
-      .select("id, full_name, email, phone, created_at, google_review_url, staff_notes")
+      .select("id, full_name, email, phone, created_at, google_review_url, staff_notes, marketing_opt_out_at")
       .eq("id", id)
       .eq("company_id", companyId)
       .maybeSingle();
@@ -173,6 +176,19 @@ export default async function CustomerDetailPage({
     redirect(`/${locale}/staff/customers/${id}?saved=1`);
   }
 
+  // Managers can delete guest feedback (migration 144: RLS allows it for admin / can_manage only).
+  async function deleteFeedback(fd: FormData) {
+    "use server";
+    const feedbackId = (fd.get("feedback_id") as string | null) ?? "";
+    const supa = await createClient();
+    const { data: { user } } = await supa.auth.getUser();
+    if (!user) redirect(`/${locale}/staff/login`);
+    const { data: prof } = await supa.from("staff_profiles").select("company_id").eq("auth_user_id", user.id).maybeSingle();
+    if (!prof?.company_id || !/^[0-9a-f-]{36}$/i.test(feedbackId)) redirect(`/${locale}/staff/customers/${id}?error=1`);
+    const { error: delErr } = await supa.from("guest_feedback").delete().eq("id", feedbackId).eq("company_id", prof.company_id);
+    redirect(`/${locale}/staff/customers/${id}${delErr ? "?error=1" : ""}`);
+  }
+
   // ── Everything else about the client, in parallel ─────────────────────────
   const { data: bookingsData } = await supabase
     .from("bookings")
@@ -186,7 +202,7 @@ export default async function CustomerDetailPage({
 
   const none = { data: [] as never[] };
   const vehicleIds = [...new Set(bookings.map((b) => b.vehicle_id).filter((v): v is string => !!v))];
-  const [rentersRes, driversRes, feedbackRes, usesRes, settingsRes, vehiclesRes] = await Promise.all([
+  const [rentersRes, driversRes, feedbackRes, usesRes, settingsRes, vehiclesRes, manageRes] = await Promise.all([
     bookingIds.length
       ? supabase.from("booking_renters")
           .select("booking_id, renter_type, street, postal_code, city, country, date_of_birth, id_document_number, company_name, company_ico, company_dic")
@@ -204,12 +220,14 @@ export default async function CustomerDetailPage({
       ? supabase.from("booking_requests").select("id, rebook_booking_id, status, expires_at, created_at")
           .eq("company_id", companyId).in("rebook_booking_id", bookingIds)
       : none,
-    supabase.from("company_settings").select("rebook_discount_enabled, rebook_discount_percent, rebook_discount_months")
+    supabase.from("company_settings").select("name, rebook_discount_enabled, rebook_discount_percent, rebook_discount_months")
       .eq("id", companyId).maybeSingle(),
     vehicleIds.length
       ? supabase.from("vehicles").select("id, name").eq("company_id", companyId).in("id", vehicleIds)
       : none,
+    supabase.rpc("current_staff_can_manage"),
   ]);
+  const canManage = manageRes.data === true;
   const vehicleName: Record<string, string> = Object.fromEntries(
     ((vehiclesRes.data as { id: string; name: string | null }[] | null) ?? []).map((v) => [v.id, v.name ?? ""]));
 
@@ -217,7 +235,7 @@ export default async function CustomerDetailPage({
   const drivers = (driversRes.data as Driver[] | null) ?? [];
   const feedback = (feedbackRes.data as Feedback[] | null) ?? [];
   const uses = (usesRes.data as RebookUse[] | null) ?? [];
-  const settings = settingsRes.data as { rebook_discount_enabled: boolean | null; rebook_discount_percent: number | null; rebook_discount_months: number | null } | null;
+  const settings = settingsRes.data as { name?: string | null; rebook_discount_enabled: boolean | null; rebook_discount_percent: number | null; rebook_discount_months: number | null } | null;
 
   // Latest booking (by pickup, bookings are sorted newest first) that has a renter form.
   const renter = bookings.map((b) => renters.find((r) => r.booking_id === b.id)).find(Boolean) ?? null;
@@ -266,6 +284,14 @@ export default async function CustomerDetailPage({
   };
 
   const name = (customer.full_name ?? "").replace(/^(\[\?\]|\?)\s*/, "").trim() || t("unnamedCustomer");
+
+  // WhatsApp: opens the chat with a ready greeting (plus the returning-guest offer when it is open).
+  const firstName = (customer.full_name ?? "").replace(/^(\[\?\]|\?)\s*/, "").trim().split(/\s+/)[0] ?? "";
+  const waText = [
+    t("profile.whatsapp.greeting", { name: firstName, company: settings?.name ?? "" }),
+    discount === "active" ? t("profile.whatsapp.offer", { percent: percent ?? 0, date: formatDate(validUntil?.toISOString() ?? null, locale) }) : "",
+  ].filter(Boolean).join(" ");
+  const waHref = whatsappLink(customer.phone, waText);
   const address = renter ? [renter.street, [renter.postal_code, renter.city].filter(Boolean).join(" "), renter.country].filter((s) => s && s.trim()).join(", ") : "";
   const detailRows: [string, string, string][] = renter ? ([
     ["address", t("profile.details.address"), address],
@@ -296,7 +322,17 @@ export default async function CustomerDetailPage({
 
           {/* Header + stats */}
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-            <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{name}</h1>
+            <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
+              <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{name}</h1>
+              {waHref ? (
+                <a data-testid="customer-whatsapp" href={waHref} target="_blank" rel="noopener noreferrer"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, background: "#25D366", color: "#fff", fontSize: "14px", fontWeight: 600, textDecoration: "none" }}>
+                  {t("profile.whatsapp.button")}
+                </a>
+              ) : customer.phone ? (
+                <span data-testid="customer-whatsapp-hint" style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("profile.whatsapp.needsCountryCode")}</span>
+              ) : null}
+            </div>
             <div data-testid="customer-stats" data-trips={trips.length}
               style={{ display: "flex", gap: "var(--space-5)", flexWrap: "wrap", fontSize: "14px" }}>
               {([
@@ -316,6 +352,12 @@ export default async function CustomerDetailPage({
               </p>
             )}
           </div>
+
+          {customer.marketing_opt_out_at && (
+            <p data-testid="customer-opted-out" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>
+              {t("profile.optedOut", { date: formatDate(customer.marketing_opt_out_at, locale) })}
+            </p>
+          )}
 
           {customer.staff_notes && (
             <p data-testid="customer-notes-view" style={{ margin: 0, padding: "var(--space-3) var(--space-4)", borderRadius: "var(--radius)", background: "rgb(var(--brand) / 0.08)", fontSize: "14px", whiteSpace: "pre-wrap" }}>
@@ -353,7 +395,21 @@ export default async function CustomerDetailPage({
                   ) : feedback.map((f) => (
                     <blockquote key={f.id} style={{ margin: 0, padding: "var(--space-2) var(--space-3)", borderLeft: "3px solid rgb(var(--border))", fontSize: "14px" }}>
                       <div style={{ whiteSpace: "pre-wrap" }}>{f.message}</div>
-                      <div style={{ ...muted, marginTop: 4 }}>{f.booking_code} · {formatDate(f.created_at, locale)}</div>
+                      <div style={{ ...muted, marginTop: 4, display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
+                        <span>{f.booking_code} · {formatDate(f.created_at, locale)}</span>
+                        {canManage && (
+                          <form action={deleteFeedback} style={{ margin: 0 }}>
+                            <input type="hidden" name="feedback_id" value={f.id} />
+                            <ConfirmSubmitButton
+                              confirmText={t("profile.feedbackDeleteConfirm")}
+                              testId={`customer-feedback-delete-${f.id}`}
+                              style={{ background: "none", border: "none", padding: 0, color: "rgb(var(--danger))", cursor: "pointer", fontSize: "13px", textDecoration: "underline" }}
+                            >
+                              {t("profile.feedbackDelete")}
+                            </ConfirmSubmitButton>
+                          </form>
+                        )}
+                      </div>
                     </blockquote>
                   ))}
                 </div>

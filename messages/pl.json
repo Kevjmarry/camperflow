@@ -652,7 +652,8 @@
         "inDaysShort": "za {count}d",
         "showAll": "Pokaż wszystkie ({count})",
         "showFewer": "Pokaż mniej",
-        "nextPickupLabel": "Następny odbiór"
+        "nextPickupLabel": "Następny odbiór",
+        "whatsappGreeting": "Dzień dobry {name}, jak mija podróż?"
       },
       "summary": {
         "pickupsToday": "Odbiory dzisiaj",
@@ -791,7 +792,9 @@
           "deleteConfirm": "Usunąć ten zablokowany okres?",
           "cancel": "Anuluj"
         },
-        "footerHint": "Podświetlona kolumna = dzisiaj · Przewiń, aby nawigować · Anulowane rezerwacje ukryte"
+        "footerHint": "Podświetlona kolumna = dzisiaj · Przewiń, aby nawigować · Anulowane rezerwacje ukryte",
+        "noneInWindow": "Brak rezerwacji w tym okresie.",
+        "openNearest": "Otwórz rezerwację {number} ({date}) →"
       },
       "demoMode": {
         "banner": "Tryb demo — tylko przykładowe dane"
@@ -949,7 +952,10 @@
         "toDo": "Listy do wykonania",
         "recentDone": "Ostatnio ukończone listy ({n})",
         "nothingYet": "Brak list kontrolnych.",
-        "issue": "Problem"
+        "issue": "Problem",
+        "season": "Listy sezonowe",
+        "seasonDone": "Zrobione {date}",
+        "seasonSummary": "{n, plural, one {# lista sezonowa do zrobienia} few {# listy sezonowe do zrobienia} many {# list sezonowych do zrobienia} other {# list sezonowych do zrobienia}}"
       }
     },
     "bookings": {
@@ -1300,7 +1306,8 @@
       "share": "Udostępnij gościowi",
       "contract": "Umowa",
       "edit": "Edytuj rezerwację",
-      "more": "Przypomnienia, płatność i notatki wewnętrzne"
+      "more": "Przypomnienia, płatność i notatki wewnętrzne",
+      "whatsappGreeting": "Dzień dobry {name}, w sprawie rezerwacji {number}:"
     }
   },
   "staffTeamMember": {
@@ -2705,7 +2712,41 @@
       "never": "Brak rezerwacji",
       "noVehicle": "Brak pojazdu",
       "trips": "{n, plural, one {# podróż} few {# podróże} many {# podróży} other {# podróży}}",
-      "returning": "{percent}% powracający"
+      "returning": "{percent}% powracający",
+      "whatsapp": "WhatsApp"
+    },
+    "offer": {
+      "start": "Wyślij ofertę",
+      "cancel": "Anuluj",
+      "help": "Zaznacz klientów, którzy mają dostać ofertę, lub użyj Zaznacz wszystkich przy grupie.",
+      "pick": "Zaznacz {name}",
+      "selectAll": "Zaznacz wszystkich",
+      "unselectAll": "Odznacz wszystkich",
+      "selected": "{n, plural, one {# zaznaczony klient} few {# zaznaczonych klientów} many {# zaznaczonych klientów} other {# zaznaczonych klientów}}",
+      "write": "Napisz ofertę",
+      "title": "{n, plural, one {Oferta dla # klienta} other {Oferta dla # klientów}}",
+      "subject": "Temat",
+      "message": "Wiadomość",
+      "defaultSubject": "Specjalna oferta na Twoją następną podróż",
+      "defaultMessage": "Dzień dobry '{name}',\n\ndziękujemy za podróż z nami. Chętnie powitamy Cię ponownie!\n\n",
+      "defaultMessageDiscount": "Dzień dobry '{name}',\n\ndziękujemy za podróż z nami. Jako powracający gość masz {percent}% zniżki na następną podróż. Chętnie powitamy Cię ponownie!\n\n",
+      "nameHint": "'{name}' zostanie zastąpione imieniem klienta. Każdy klient dostaje osobny e-mail.",
+      "footerHint": "Na dole zostanie dodany link do wypisania. Klienci bez e-maila lub wypisani są pomijani.",
+      "checkButton": "Sprawdź odbiorców",
+      "check": "{n, plural, one {Trafi do # klienta.} other {Trafi do # klientów.}}",
+      "skipped": "Pominięci: {noEmail} bez e-maila, {optedOut} wypisanych.",
+      "send": "{n, plural, one {Wyślij do # klienta} other {Wyślij do # klientów}}",
+      "result": "{sent, plural, one {Wysłano do # klienta.} other {Wysłano do # klientów.}}",
+      "resultFailed": "{failed} nie udało się wysłać.",
+      "done": "Gotowe",
+      "error": {
+        "daily_limit": "Twoja firma osiągnęła dzisiejszy limit 500 e-maili z ofertą. Spróbuj jutro.",
+        "too_many": "Najwyżej 200 klientów na ofertę. Odznacz część.",
+        "no_recipients": "Żaden z tych klientów nie może otrzymać oferty (brak e-maila lub wypisany).",
+        "forbidden": "Oferty mogą wysyłać tylko menedżerowie.",
+        "invalid": "Uzupełnij temat i wiadomość.",
+        "failed": "Coś poszło nie tak. Nic nie wysłano; spróbuj ponownie."
+      }
     }
   },
   "staffCustomerDetail": {
@@ -2751,6 +2792,8 @@
       "reviewRequests": "Wysłane prośby o opinię: {n}",
       "feedbackTitle": "Uwagi ze strony gościa",
       "feedbackNone": "Brak uwag.",
+      "feedbackDelete": "Usuń",
+      "feedbackDeleteConfirm": "Usunąć tę uwagę? Tego nie można cofnąć.",
       "stats": {
         "trips": "Podróże",
         "firstTrip": "Pierwsza podróż",
@@ -2780,7 +2823,14 @@
         "company": "Firma",
         "driver": "Kierowca {n}"
       },
-      "editTitle": "Edytuj kontakt, link do opinii i notatki"
+      "editTitle": "Edytuj kontakt, link do opinii i notatki",
+      "whatsapp": {
+        "button": "WhatsApp",
+        "needsCountryCode": "Dodaj numer kierunkowy kraju (+…), aby czatować przez WhatsApp.",
+        "greeting": "Dzień dobry {name}, tu {company}.",
+        "offer": "Jako powracający gość masz {percent}% zniżki na następną podróż, ważne do {date}."
+      },
+      "optedOut": "Wypisany z ofert {date}."
     }
   },
   "guestFeedback": {
@@ -3218,7 +3268,20 @@
       "noPermission": "Tylko administratorzy mogą zmieniać sezony.",
       "year": "Rok",
       "prevYear": "Poprzedni rok",
-      "nextYear": "Następny rok"
+      "nextYear": "Następny rok",
+      "newSeason": "+ Nowy sezon",
+      "emptyHint": "Zaznacz dni w kalendarzu, aby utworzyć pierwszy sezon: stuknij pierwszy dzień, potem ostatni (lub przeciągnij myszą). Następnie nazwij go poniżej i naciśnij Dodaj sezon.",
+      "newHint": "Zaznacz dni nowego sezonu: stuknij pierwszy dzień, potem ostatni (lub przeciągnij). Trafią do formularza poniżej; nazwij sezon i naciśnij Dodaj sezon.",
+      "modeSeasons": "Sezony",
+      "modeClosed": "Dni zamknięte",
+      "closedHint": "Dni, w których pojazd nie jest wynajmowany (np. zima). Wybierz pojazd lub Wszystkie pojazdy, potem stuknij pierwszy i ostatni dzień (lub przeciągnij). Zapisuje się od razu; goście nie mogą rezerwować tych dni.",
+      "closedVehicle": "Pojazd",
+      "allVehicles": "Wszystkie pojazdy",
+      "closeDays": "Zamknij dni",
+      "openDays": "Otwórz ponownie",
+      "closedTitle": "Zamknięte",
+      "closedSaved": "Zapisano dni zamknięte",
+      "closedFailed": "Nie udało się zapisać niektórych dni. Spróbuj ponownie."
     },
     "tabs": {
       "prices": "Ceny",
@@ -4644,5 +4707,18 @@
         "contract_signing_mode_company": "jak podpisują firmy"
       }
     }
+  },
+  "offerEmail": {
+    "footer": "Otrzymujesz ten e-mail, ponieważ wynająłeś kampera w {company}.",
+    "unsubscribe": "Wypisz się z ofert"
+  },
+  "unsubscribe": {
+    "title": "Wypisać się z ofert?",
+    "text": "Nie będziesz już otrzymywać ofert od tej wypożyczalni. E-maile dotyczące Twoich rezerwacji nadal będą przychodzić.",
+    "button": "Wypisz się",
+    "doneTitle": "Wypisano",
+    "doneText": "Nie będziesz już otrzymywać ofert od {company}.",
+    "invalidTitle": "Nieprawidłowy link",
+    "invalidText": "Ten link do wypisania jest nieprawidłowy. Odpowiedz na e-mail i poproś o usunięcie."
   }
 }

@@ -255,6 +255,19 @@ export default function PricingPage() {
   // ── Render ─────────────────────────────────────────────────────────────────
 
   const unitLabel = priceUnit === "day" ? t("general.perDay") : t("general.perNight");
+  // "+ New season" brush on the calendar: the picked days fill the season form (a new range each
+  // time), then staff name the season and press Add season.
+  const pickNewRange = (start: string, end: string) => {
+    setSeasonForm((f) => {
+      if (f.id) return { ...emptySeasonForm, ranges: [{ start, end }] };
+      const kept = f.ranges.filter((r) => r.start || r.end);
+      return { ...f, ranges: [...kept, { start, end }] };
+    });
+    const name = document.getElementById("season_name");
+    name?.scrollIntoView({ block: "center", behavior: "smooth" });
+    (name as HTMLInputElement | null)?.focus({ preventScroll: true });
+  };
+
   const disabled = !isAdmin || busy;
 
   const card: React.CSSProperties = { border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)" };
@@ -302,7 +315,10 @@ export default function PricingPage() {
                 <p style={helper}>{t("seasons.helper")}</p>
               </div>
               <div style={cardBody}>
-                {seasons.length > 0 && <SeasonCalendar seasons={seasons} canEdit={isAdmin} onSaved={load} />}
+                <SeasonCalendar seasons={seasons} canEdit={isAdmin} onSaved={load}
+                  onNewRange={isAdmin ? pickNewRange : undefined}
+                  closed={isAdmin && company?.id && vehicles.length ? { companyId: company.id, vehicles: vehicles.map((v) => ({ id: v.id, name: v.name })) } : undefined}
+                  pending={seasonForm.id ? [] : seasonForm.ranges.map((r) => ({ start_date: r.start, end_date: r.end }))} />
                 {seasons.length === 0 ? (
                   <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("seasons.empty")}</p>
                 ) : (

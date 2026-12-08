@@ -94,8 +94,14 @@ test('the photo route and the move need a signed-in staff member', async ({ play
 });
 
 test('moving old ID photos runs for the demo admin and reports its progress', async ({ page }) => {
-  const res = await page.request.post('/api/staff/storage/secure-id-photos');
+  const startedAt = Date.now();
+  const res = await page.request.post('/api/staff/storage/secure-id-photos', { timeout: 60_000 });
+  // Small batches with a time budget: one call finishes well inside the 60 s function limit.
+  expect(Date.now() - startedAt).toBeLessThan(50_000);
   expect(res.status()).toBe(200);
   const body = await res.json();
   expect(typeof body.done).toBe('boolean');
+  expect(typeof body.moved).toBe('number');
+  expect(body.moved).toBeLessThanOrEqual(25);
+  expect(typeof body.remaining).toBe('number');
 });

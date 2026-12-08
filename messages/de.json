@@ -652,7 +652,8 @@
         "inDaysShort": "{count, plural, one {in 1 Tag} other {in # Tagen}}",
         "showAll": "Alle anzeigen ({count})",
         "showFewer": "Weniger anzeigen",
-        "nextPickupLabel": "Nächste Abholung"
+        "nextPickupLabel": "Nächste Abholung",
+        "whatsappGreeting": "Hallo {name}, wie läuft Ihre Reise?"
       },
       "summary": {
         "pickupsToday": "Abholungen heute",
@@ -791,7 +792,9 @@
           "deleteConfirm": "Diesen gesperrten Zeitraum löschen?",
           "cancel": "Abbrechen"
         },
-        "footerHint": "Hervorgehobene Spalte = Heute · Scrollen zum Navigieren · Stornierte Buchungen ausgeblendet"
+        "footerHint": "Hervorgehobene Spalte = Heute · Scrollen zum Navigieren · Stornierte Buchungen ausgeblendet",
+        "noneInWindow": "Keine Buchungen in diesem Zeitraum.",
+        "openNearest": "Buchung {number} öffnen ({date}) →"
       },
       "demoMode": {
         "banner": "Demo-Modus – nur Beispieldaten"
@@ -949,7 +952,10 @@
         "toDo": "Offene Checklisten",
         "recentDone": "Zuletzt erledigte Checklisten ({n})",
         "nothingYet": "Noch keine Checklisten.",
-        "issue": "Problem"
+        "issue": "Problem",
+        "season": "Saison-Checklisten",
+        "seasonDone": "Erledigt {date}",
+        "seasonSummary": "{n, plural, one {# Saison-Checkliste offen} other {# Saison-Checklisten offen}}"
       }
     },
     "bookings": {
@@ -1300,7 +1306,8 @@
       "share": "Mit Gast teilen",
       "contract": "Vertrag",
       "edit": "Buchung bearbeiten",
-      "more": "Erinnerungen, Zahlung & interne Notizen"
+      "more": "Erinnerungen, Zahlung & interne Notizen",
+      "whatsappGreeting": "Hallo {name}, zu Ihrer Buchung {number}:"
     }
   },
   "staffTeamMember": {
@@ -2705,7 +2712,41 @@
       "never": "Noch keine Buchungen",
       "noVehicle": "Kein Fahrzeug",
       "trips": "{n, plural, one {# Reise} other {# Reisen}}",
-      "returning": "{percent} % Stammgast"
+      "returning": "{percent} % Stammgast",
+      "whatsapp": "WhatsApp"
+    },
+    "offer": {
+      "start": "Angebot senden",
+      "cancel": "Abbrechen",
+      "help": "Kunden ankreuzen, die das Angebot bekommen sollen, oder bei einer Gruppe Alle auswählen.",
+      "pick": "{name} auswählen",
+      "selectAll": "Alle auswählen",
+      "unselectAll": "Auswahl aufheben",
+      "selected": "{n, plural, one {# Kunde ausgewählt} other {# Kunden ausgewählt}}",
+      "write": "Angebot schreiben",
+      "title": "{n, plural, one {Angebot an # Kunden} other {Angebot an # Kunden}}",
+      "subject": "Betreff",
+      "message": "Nachricht",
+      "defaultSubject": "Ein besonderes Angebot für Ihre nächste Reise",
+      "defaultMessage": "Hallo '{name}',\n\nvielen Dank, dass Sie mit uns gereist sind. Wir würden uns freuen, Sie wieder begrüßen zu dürfen!\n\n",
+      "defaultMessageDiscount": "Hallo '{name}',\n\nvielen Dank, dass Sie mit uns gereist sind. Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf Ihre nächste Reise. Wir würden uns freuen, Sie wieder begrüßen zu dürfen!\n\n",
+      "nameHint": "'{name}' wird durch den Vornamen ersetzt. Jeder Kunde erhält eine eigene E-Mail.",
+      "footerHint": "Unten wird ein Abmeldelink angefügt. Kunden ohne E-Mail oder mit Abmeldung werden übersprungen.",
+      "checkButton": "Empfänger prüfen",
+      "check": "{n, plural, one {Geht an # Kunden.} other {Geht an # Kunden.}}",
+      "skipped": "Übersprungen: {noEmail} ohne E-Mail, {optedOut} abgemeldet.",
+      "send": "{n, plural, one {An # Kunden senden} other {An # Kunden senden}}",
+      "result": "{sent, plural, one {An # Kunden gesendet.} other {An # Kunden gesendet.}}",
+      "resultFailed": "{failed} konnten nicht gesendet werden.",
+      "done": "Fertig",
+      "error": {
+        "daily_limit": "Ihr Unternehmen hat das heutige Limit von 500 Angebots-E-Mails erreicht. Bitte morgen erneut versuchen.",
+        "too_many": "Höchstens 200 Kunden pro Angebot. Bitte einige abwählen.",
+        "no_recipients": "Keiner dieser Kunden kann das Angebot erhalten (keine E-Mail oder abgemeldet).",
+        "forbidden": "Nur Manager können Angebote senden.",
+        "invalid": "Bitte Betreff und Nachricht ausfüllen.",
+        "failed": "Etwas ist schiefgelaufen. Es wurde nichts gesendet; bitte erneut versuchen."
+      }
     }
   },
   "staffCustomerDetail": {
@@ -2751,6 +2792,8 @@
       "reviewRequests": "Gesendete Bewertungsanfragen: {n}",
       "feedbackTitle": "Feedback von der Gästeseite",
       "feedbackNone": "Noch kein Feedback.",
+      "feedbackDelete": "Löschen",
+      "feedbackDeleteConfirm": "Dieses Feedback löschen? Das kann nicht rückgängig gemacht werden.",
       "stats": {
         "trips": "Reisen",
         "firstTrip": "Erste Reise",
@@ -2780,7 +2823,14 @@
         "company": "Firma",
         "driver": "Fahrer {n}"
       },
-      "editTitle": "Kontakt, Bewertungslink & Notizen bearbeiten"
+      "editTitle": "Kontakt, Bewertungslink & Notizen bearbeiten",
+      "whatsapp": {
+        "button": "WhatsApp",
+        "needsCountryCode": "Ländervorwahl (+…) zur Telefonnummer hinzufügen, um per WhatsApp zu chatten.",
+        "greeting": "Hallo {name}, hier ist {company}.",
+        "offer": "Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf Ihre nächste Reise, gültig bis {date}."
+      },
+      "optedOut": "Am {date} von Angeboten abgemeldet."
     }
   },
   "guestFeedback": {
@@ -3218,7 +3268,20 @@
       "noPermission": "Nur Admins können Saisons ändern.",
       "year": "Jahr",
       "prevYear": "Vorjahr",
-      "nextYear": "Nächstes Jahr"
+      "nextYear": "Nächstes Jahr",
+      "newSeason": "+ Neue Saison",
+      "emptyHint": "Wählen Sie Tage im Kalender, um Ihre erste Saison anzulegen: ersten Tag antippen, dann den letzten (oder mit der Maus ziehen). Dann unten benennen und auf Saison hinzufügen tippen.",
+      "newHint": "Tage für eine neue Saison wählen: ersten Tag antippen, dann den letzten (oder ziehen). Sie erscheinen im Formular unten; Saison benennen und auf Saison hinzufügen tippen.",
+      "modeSeasons": "Saisons",
+      "modeClosed": "Geschlossene Tage",
+      "closedHint": "Tage, an denen ein Fahrzeug nicht vermietet wird (z. B. Winter). Fahrzeug oder Alle Fahrzeuge wählen, dann ersten und letzten Tag antippen (oder ziehen). Wird sofort gespeichert; Gäste können diese Tage nicht buchen.",
+      "closedVehicle": "Fahrzeug",
+      "allVehicles": "Alle Fahrzeuge",
+      "closeDays": "Tage schließen",
+      "openDays": "Wieder öffnen",
+      "closedTitle": "Geschlossen",
+      "closedSaved": "Geschlossene Tage gespeichert",
+      "closedFailed": "Einige Tage konnten nicht gespeichert werden. Bitte erneut versuchen."
     },
     "tabs": {
       "prices": "Preise",
@@ -4644,5 +4707,18 @@
         "contract_signing_mode_company": "wie Firmen unterschreiben"
       }
     }
+  },
+  "offerEmail": {
+    "footer": "Sie erhalten diese E-Mail, weil Sie bei {company} ein Wohnmobil gemietet haben.",
+    "unsubscribe": "Von Angeboten abmelden"
+  },
+  "unsubscribe": {
+    "title": "Von Angeboten abmelden?",
+    "text": "Sie erhalten dann keine Angebote mehr von diesem Vermieter. E-Mails zu Ihren Buchungen kommen weiterhin.",
+    "button": "Abmelden",
+    "doneTitle": "Sie sind abgemeldet",
+    "doneText": "Sie erhalten keine Angebote mehr von {company}.",
+    "invalidTitle": "Link ungültig",
+    "invalidText": "Dieser Abmeldelink ist ungültig. Bitte antworten Sie auf die E-Mail und bitten Sie um Entfernung."
   }
 }

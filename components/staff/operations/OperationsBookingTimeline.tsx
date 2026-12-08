@@ -165,6 +165,17 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
     blocksByVehicle.get(bl.vehicleId)!.push(bl)
   }
 
+  // When nothing falls inside the window, say so and point to the nearest booking.
+  const windowEndMs = windowStart.getTime() + TOTAL_DAYS * 86_400_000
+  const overlapsWindow = (a: string, b: string) => new Date(b).getTime() > windowStart.getTime() && new Date(a).getTime() < windowEndMs
+  const nothingInWindow = !bookings.some((b) => overlapsWindow(b.pickupAt, b.returnAt))
+    && !vehicleBlocks.some((bl) => overlapsWindow(bl.startAt, bl.endAt))
+  let nearestBooking: OpsTimelineBooking | null = null
+  if (nothingInWindow) {
+    const sorted = [...bookings].sort((a, b) => a.pickupAt.localeCompare(b.pickupAt))
+    nearestBooking = sorted.find((b) => new Date(b.pickupAt).getTime() >= windowEndMs) ?? sorted[sorted.length - 1] ?? null
+  }
+
   if (vehicles.length === 0) {
     return (
       <div className="surface ops-tl-outer" style={{ padding: 'var(--space-6)' }}>
@@ -206,92 +217,103 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
         </div>
       </div>
 
-      {/* Scrollable timeline */}
-      <div ref={scrollRef} style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain' }}>
-        <div style={{ minWidth: `${LEFT_COL_PX + TIMELINE_PX}px` }}>
+      {nothingInWindow && (
+        <p data-testid="timeline-empty-window" style={{ fontSize: '12px', color: 'rgb(var(--muted))', margin: '0 0 var(--space-2)' }}>
+          {t('noneInWindow')}
+          {nearestBooking && (
+            <>
+              {' '}
+              <Link data-testid="timeline-nearest-booking" href={`/${locale}/staff/bookings/${nearestBooking.id}`} style={{ color: 'rgb(var(--brand))' }}>
+                {t('openNearest', {
+                  number: nearestBooking.bookingNumber,
+                  date: new Date(nearestBooking.pickupAt).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: companyTimezone }),
+                })}
+              </Link>
+            </>
+          )}
+        </p>
+      )}
 
-          {/* Month header row */}
-          <div style={{ display: 'flex' }}>
-            <div className="ops-tl-label-col" style={{ width: LEFT_COL_PX, flexShrink: 0, position: 'sticky', left: 0, zIndex: 4, background: 'rgb(var(--surface))' }} />
-            <div style={{ flex: 1, position: 'relative', height: '16px' }}>
-              {monthMarkers.map(({ label, leftPct }) => (
-                <div
-                  key={label}
+      {/* Vehicle names sit outside the scroller so they never scroll away. */}
+      <div style={{ display: 'flex' }}>
+        <div className="ops-tl-label-col" data-testid="timeline-vehicle-names" style={{ width: LEFT_COL_PX, flexShrink: 0 }}>
+          <div style={{ height: '16px' }} />
+          <div className="ops-tl-day-row" style={{ height: '16px', marginBottom: '2px' }} />
+            {vehicles.map((v, i) => (
+              <div
+                key={v.id}
+                style={{
+                  height: ROW_H,
+                  display: 'flex',
+                  alignItems: 'center',
+                  borderTop: '1px solid rgb(var(--border) / 0.7)',
+                  background: i % 2 !== 0 ? 'rgb(var(--muted) / 0.04)' : 'transparent',
+                }}
+              >
+                <span
                   style={{
-                    position: 'absolute',
-                    left: `${leftPct}%`,
-                    fontSize: '10px',
-                    color: 'rgb(var(--muted))',
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    color: 'rgb(var(--text))',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
-                    userSelect: 'none',
+                    paddingRight: '8px',
+                    maxWidth: '100%',
                   }}
                 >
-                  {label}
-                </div>
-              ))}
-            </div>
+                  {v.name}
+                </span>
+              </div>
+            ))}
+            <div style={{ borderTop: '1px solid rgb(var(--border) / 0.7)' }} />
+        </div>
+
+      {/* Scrollable timeline */}
+      <div ref={scrollRef} data-testid="timeline-scroll" style={{ flex: 1, minWidth: 0, overflowX: 'auto', overscrollBehaviorX: 'contain' }}>
+        <div style={{ width: `${TIMELINE_PX}px` }}>
+
+          {/* Month header row */}
+          <div style={{ position: 'relative', height: '16px' }}>
+            {monthMarkers.map(({ label, leftPct }) => (
+              <div
+                key={label}
+                style={{
+                  position: 'absolute',
+                  left: `${leftPct}%`,
+                  fontSize: '10px',
+                  color: 'rgb(var(--muted))',
+                  whiteSpace: 'nowrap',
+                  userSelect: 'none',
+                }}
+              >
+                {label}
+              </div>
+            ))}
           </div>
 
           {/* Day numbers row */}
-          <div className="ops-tl-day-row" style={{ display: 'flex', marginBottom: '2px' }}>
-            <div className="ops-tl-label-col" style={{ width: LEFT_COL_PX, flexShrink: 0, position: 'sticky', left: 0, zIndex: 4, background: 'rgb(var(--surface))' }} />
-            <div style={{ flex: 1, position: 'relative', height: '16px' }}>
-              {dayMarkers.map(({ label, leftPx, isToday }) => (
-                <div
-                  key={leftPx}
-                  style={{
-                    position: 'absolute',
-                    left: `${leftPx}px`,
-                    transform: 'translateX(-50%)',
-                    fontSize: isToday ? '10px' : '9px',
-                    fontWeight: isToday ? 700 : undefined,
-                    color: isToday ? 'rgb(var(--brand))' : 'rgb(var(--muted) / 0.65)',
-                    userSelect: 'none',
-                  }}
-                >
-                  {label}
-                </div>
-              ))}
-            </div>
+          <div className="ops-tl-day-row" style={{ position: 'relative', height: '16px', marginBottom: '2px' }}>
+            {dayMarkers.map(({ label, leftPx, isToday }) => (
+              <div
+                key={leftPx}
+                style={{
+                  position: 'absolute',
+                  left: `${leftPx}px`,
+                  transform: 'translateX(-50%)',
+                  fontSize: isToday ? '10px' : '9px',
+                  fontWeight: isToday ? 700 : undefined,
+                  color: isToday ? 'rgb(var(--brand))' : 'rgb(var(--muted) / 0.65)',
+                  userSelect: 'none',
+                }}
+              >
+                {label}
+              </div>
+            ))}
           </div>
 
-          {/* Rows */}
-          <div style={{ display: 'flex' }}>
-
-            {/* Vehicle name column */}
-            <div className="ops-tl-label-col" style={{ width: LEFT_COL_PX, flexShrink: 0, position: 'sticky', left: 0, zIndex: 3, background: 'rgb(var(--surface))' }}>
-              {vehicles.map((v, i) => (
-                <div
-                  key={v.id}
-                  style={{
-                    height: ROW_H,
-                    display: 'flex',
-                    alignItems: 'center',
-                    borderTop: '1px solid rgb(var(--border) / 0.7)',
-                    background: i % 2 !== 0 ? 'rgb(var(--muted) / 0.04)' : 'transparent',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: '12px',
-                      fontWeight: 500,
-                      color: 'rgb(var(--text))',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                      paddingRight: '8px',
-                      maxWidth: '100%',
-                    }}
-                  >
-                    {v.name}
-                  </span>
-                </div>
-              ))}
-              <div style={{ borderTop: '1px solid rgb(var(--border) / 0.7)' }} />
-            </div>
-
-            {/* Bar area — explicit zIndex:0 creates a stacking context below the sticky left column (z:3) */}
-            <div style={{ flex: 1, position: 'relative', zIndex: 0 }}>
+            {/* Bar area — explicit zIndex:0 keeps bars in their own stacking context */}
+            <div style={{ position: 'relative', zIndex: 0 }}>
 
               {/* Today column highlight — separate overlay so it never breaks row background layers */}
               <div style={{ position: 'absolute', top: 0, bottom: 0, left: TODAY_L, width: PX_PER_DAY, background: 'rgb(var(--brand) / 0.18)', pointerEvents: 'none', zIndex: 0 }} />

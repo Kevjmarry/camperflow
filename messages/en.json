@@ -659,7 +659,8 @@
         "inDaysShort": "in {count}d",
         "showAll": "Show all ({count})",
         "showFewer": "Show fewer",
-        "nextPickupLabel": "Next pickup"
+        "nextPickupLabel": "Next pickup",
+        "whatsappGreeting": "Hi {name}, how is your trip going?"
       },
       "summary": {
         "pickupsToday": "Pickups today",
@@ -798,7 +799,9 @@
           "deleteConfirm": "Delete this blocked period?",
           "cancel": "Cancel"
         },
-        "footerHint": "Highlighted column = today · Scroll to navigate · Cancelled bookings hidden"
+        "footerHint": "Highlighted column = today · Scroll to navigate · Cancelled bookings hidden",
+        "noneInWindow": "No bookings in this period.",
+        "openNearest": "Open booking {number} ({date}) →"
       },
       "demoMode": {
         "banner": "Demo mode — sample data only"
@@ -949,7 +952,10 @@
         "toDo": "Checklists to do",
         "recentDone": "Last finished checklists ({n})",
         "nothingYet": "No checklists yet.",
-        "issue": "Problem"
+        "issue": "Problem",
+        "season": "Season checklists",
+        "seasonDone": "Done {date}",
+        "seasonSummary": "{n, plural, one {# season checklist to do} other {# season checklists to do}}"
       }
     },
     "bookings": {
@@ -1300,7 +1306,8 @@
       "share": "Share with guest",
       "contract": "Contract",
       "edit": "Edit booking",
-      "more": "Reminders, payment & internal notes"
+      "more": "Reminders, payment & internal notes",
+      "whatsappGreeting": "Hi {name}, about your booking {number}:"
     }
   },
   "staffTeamMember": {
@@ -2705,7 +2712,41 @@
       "never": "No bookings yet",
       "noVehicle": "Vehicle not set",
       "trips": "{n, plural, one {# trip} other {# trips}}",
-      "returning": "{percent}% returning"
+      "returning": "{percent}% returning",
+      "whatsapp": "WhatsApp"
+    },
+    "offer": {
+      "start": "Send offer",
+      "cancel": "Cancel",
+      "help": "Tick the clients who should get the offer, or use Select all on a group.",
+      "pick": "Select {name}",
+      "selectAll": "Select all",
+      "unselectAll": "Unselect all",
+      "selected": "{n, plural, one {# client selected} other {# clients selected}}",
+      "write": "Write offer",
+      "title": "{n, plural, one {Offer to # client} other {Offer to # clients}}",
+      "subject": "Subject",
+      "message": "Message",
+      "defaultSubject": "A special offer for your next trip",
+      "defaultMessage": "Hi '{name}',\n\nthank you for travelling with us. We'd love to welcome you back!\n\n",
+      "defaultMessageDiscount": "Hi '{name}',\n\nthank you for travelling with us. As a returning guest you get {percent}% off your next trip. We'd love to welcome you back!\n\n",
+      "nameHint": "'{name}' becomes each client's first name. Each client gets their own email.",
+      "footerHint": "An unsubscribe link is added at the bottom. Clients without an email or who unsubscribed are skipped.",
+      "checkButton": "Check recipients",
+      "check": "{n, plural, one {Goes to # client.} other {Goes to # clients.}}",
+      "skipped": "Skipped: {noEmail} without email, {optedOut} unsubscribed.",
+      "send": "{n, plural, one {Send to # client} other {Send to # clients}}",
+      "result": "{sent, plural, one {Sent to # client.} other {Sent to # clients.}}",
+      "resultFailed": "{failed} could not be sent.",
+      "done": "Done",
+      "error": {
+        "daily_limit": "Your company has reached today's limit of 500 offer emails. Try again tomorrow.",
+        "too_many": "At most 200 clients per offer. Unselect some and try again.",
+        "no_recipients": "None of these clients can get the offer (no email or unsubscribed).",
+        "forbidden": "Only managers can send offers.",
+        "invalid": "Fill in the subject and the message.",
+        "failed": "Something went wrong. Nothing was sent; try again."
+      }
     }
   },
   "staffCustomerDetail": {
@@ -2751,6 +2792,8 @@
       "reviewRequests": "Review requests sent: {n}",
       "feedbackTitle": "Feedback from the guest page",
       "feedbackNone": "No feedback yet.",
+      "feedbackDelete": "Delete",
+      "feedbackDeleteConfirm": "Delete this feedback? This cannot be undone.",
       "stats": {
         "trips": "Trips",
         "firstTrip": "First trip",
@@ -2780,7 +2823,14 @@
         "company": "Company",
         "driver": "Driver {n}"
       },
-      "editTitle": "Edit contact, review link & notes"
+      "editTitle": "Edit contact, review link & notes",
+      "whatsapp": {
+        "button": "WhatsApp",
+        "needsCountryCode": "Add the country code (+…) to the phone number to chat on WhatsApp.",
+        "greeting": "Hi {name}, this is {company}.",
+        "offer": "As a returning guest you get {percent}% off your next trip, valid until {date}."
+      },
+      "optedOut": "Unsubscribed from offers on {date}."
     }
   },
   "guestFeedback": {
@@ -3218,7 +3268,20 @@
       "noPermission": "Only admins can change seasons.",
       "year": "Year",
       "prevYear": "Previous year",
-      "nextYear": "Next year"
+      "nextYear": "Next year",
+      "newSeason": "+ New season",
+      "emptyHint": "Select days on the calendar to create your first season: tap the first day, then the last (or drag with a mouse). Then name it below and press Add season.",
+      "newHint": "Select days for a new season: tap the first day, then the last (or drag). They fill in the form below; name the season and press Add season.",
+      "modeSeasons": "Seasons",
+      "modeClosed": "Closed dates",
+      "closedHint": "Days a vehicle can't be rented (e.g. winter). Pick a vehicle or All vehicles, then tap the first and the last day (or drag). Saved right away; guests can't book these days.",
+      "closedVehicle": "Vehicle",
+      "allVehicles": "All vehicles",
+      "closeDays": "Close days",
+      "openDays": "Open again",
+      "closedTitle": "Closed",
+      "closedSaved": "Closed dates saved",
+      "closedFailed": "Some days could not be saved. Try again."
     },
     "tabs": {
       "prices": "Prices",
@@ -4644,5 +4707,18 @@
         "contract_signing_mode_company": "how companies sign"
       }
     }
+  },
+  "offerEmail": {
+    "footer": "You get this email because you rented a camper from {company}.",
+    "unsubscribe": "Unsubscribe from offers"
+  },
+  "unsubscribe": {
+    "title": "Unsubscribe from offers?",
+    "text": "You will no longer receive offers from this rental company. Emails about your bookings still arrive.",
+    "button": "Unsubscribe",
+    "doneTitle": "You're unsubscribed",
+    "doneText": "You won't receive offers from {company} any more.",
+    "invalidTitle": "Link not valid",
+    "invalidText": "This unsubscribe link is not valid. Please reply to the email and ask to be removed."
   }
 }

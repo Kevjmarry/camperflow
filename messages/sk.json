@@ -652,7 +652,8 @@
         "inDaysShort": "za {count}d",
         "showAll": "Zobraziť všetky ({count})",
         "showFewer": "Zobraziť menej",
-        "nextPickupLabel": "Nadchádzajúci výber"
+        "nextPickupLabel": "Nadchádzajúci výber",
+        "whatsappGreeting": "Dobrý deň {name}, ako sa vám darí na ceste?"
       },
       "summary": {
         "pickupsToday": "Dnešné výbery",
@@ -791,7 +792,9 @@
           "deleteConfirm": "Zmazať toto blokované obdobie?",
           "cancel": "Zrušiť"
         },
-        "footerHint": "Zvýraznený stĺpec = dnes · Posúvajte pre navigáciu · Zrušené rezervácie sú skryté"
+        "footerHint": "Zvýraznený stĺpec = dnes · Posúvajte pre navigáciu · Zrušené rezervácie sú skryté",
+        "noneInWindow": "V tomto období nie sú žiadne rezervácie.",
+        "openNearest": "Otvoriť rezerváciu {number} ({date}) →"
       },
       "demoMode": {
         "banner": "Demo mód – iba vzorové dáta"
@@ -949,7 +952,10 @@
         "toDo": "Kontroly na vykonanie",
         "recentDone": "Posledné dokončené kontroly ({n})",
         "nothingYet": "Zatiaľ žiadne kontroly.",
-        "issue": "Problém"
+        "issue": "Problém",
+        "season": "Sezónne checklisty",
+        "seasonDone": "Hotovo {date}",
+        "seasonSummary": "{n, plural, one {# sezónny checklist na vybavenie} few {# sezónne checklisty na vybavenie} other {# sezónnych checklistov na vybavenie}}"
       }
     },
     "bookings": {
@@ -1300,7 +1306,8 @@
       "share": "Zdieľať s hosťom",
       "contract": "Zmluva",
       "edit": "Upraviť rezerváciu",
-      "more": "Pripomienky, platba a interné poznámky"
+      "more": "Pripomienky, platba a interné poznámky",
+      "whatsappGreeting": "Dobrý deň {name}, k vašej rezervácii {number}:"
     }
   },
   "staffTeamMember": {
@@ -2705,7 +2712,41 @@
       "never": "Zatiaľ bez rezervácií",
       "noVehicle": "Vozidlo nezadané",
       "trips": "{n, plural, one {# cesta} few {# cesty} other {# ciest}}",
-      "returning": "{percent} % vracajúci sa"
+      "returning": "{percent} % vracajúci sa",
+      "whatsapp": "WhatsApp"
+    },
+    "offer": {
+      "start": "Poslať ponuku",
+      "cancel": "Zrušiť",
+      "help": "Zaškrtnite klientov, ktorí majú dostať ponuku, alebo pri skupine použite Vybrať všetkých.",
+      "pick": "Vybrať {name}",
+      "selectAll": "Vybrať všetkých",
+      "unselectAll": "Zrušiť výber",
+      "selected": "{n, plural, one {# vybraný klient} few {# vybraní klienti} other {# vybraných klientov}}",
+      "write": "Napísať ponuku",
+      "title": "{n, plural, one {Ponuka pre # klienta} other {Ponuka pre # klientov}}",
+      "subject": "Predmet",
+      "message": "Správa",
+      "defaultSubject": "Špeciálna ponuka na vašu ďalšiu cestu",
+      "defaultMessage": "Dobrý deň '{name}',\n\nďakujeme, že ste cestovali s nami. Radi vás opäť privítame!\n\n",
+      "defaultMessageDiscount": "Dobrý deň '{name}',\n\nďakujeme, že ste cestovali s nami. Ako vracajúci sa hosť máte zľavu {percent} % na ďalšiu cestu. Radi vás opäť privítame!\n\n",
+      "nameHint": "'{name}' sa nahradí krstným menom klienta. Každý klient dostane vlastný e-mail.",
+      "footerHint": "Na koniec sa pridá odkaz na odhlásenie. Klienti bez e-mailu alebo odhlásení sa preskočia.",
+      "checkButton": "Skontrolovať príjemcov",
+      "check": "{n, plural, one {Pôjde # klientovi.} other {Pôjde # klientom.}}",
+      "skipped": "Preskočení: {noEmail} bez e-mailu, {optedOut} odhlásených.",
+      "send": "{n, plural, one {Poslať # klientovi} other {Poslať # klientom}}",
+      "result": "{sent, plural, one {Odoslané # klientovi.} other {Odoslané # klientom.}}",
+      "resultFailed": "{failed} sa nepodarilo odoslať.",
+      "done": "Hotovo",
+      "error": {
+        "daily_limit": "Vaša firma dnes dosiahla limit 500 e-mailov s ponukou. Skúste to zajtra.",
+        "too_many": "Najviac 200 klientov na jednu ponuku. Niektorých odznačte.",
+        "no_recipients": "Nikto z týchto klientov nemôže dostať ponuku (bez e-mailu alebo odhlásený).",
+        "forbidden": "Ponuky môžu posielať len manažéri.",
+        "invalid": "Vyplňte predmet a správu.",
+        "failed": "Niečo sa pokazilo. Nič sa neodoslalo; skúste znova."
+      }
     }
   },
   "staffCustomerDetail": {
@@ -2751,6 +2792,8 @@
       "reviewRequests": "Odoslané žiadosti o recenziu: {n}",
       "feedbackTitle": "Spätná väzba zo stránky hosťa",
       "feedbackNone": "Zatiaľ žiadna spätná väzba.",
+      "feedbackDelete": "Vymazať",
+      "feedbackDeleteConfirm": "Vymazať túto spätnú väzbu? Nedá sa to vrátiť späť.",
       "stats": {
         "trips": "Cesty",
         "firstTrip": "Prvá cesta",
@@ -2780,7 +2823,14 @@
         "company": "Firma",
         "driver": "Vodič {n}"
       },
-      "editTitle": "Upraviť kontakt, odkaz na recenziu a poznámky"
+      "editTitle": "Upraviť kontakt, odkaz na recenziu a poznámky",
+      "whatsapp": {
+        "button": "WhatsApp",
+        "needsCountryCode": "Pre chat cez WhatsApp doplňte k číslu predvoľbu krajiny (+…).",
+        "greeting": "Dobrý deň {name}, tu je {company}.",
+        "offer": "Ako vracajúci sa hosť máte zľavu {percent} % na ďalšiu cestu, platí do {date}."
+      },
+      "optedOut": "Odhlásený z ponúk {date}."
     }
   },
   "guestFeedback": {
@@ -3218,7 +3268,20 @@
       "noPermission": "Sezóny môžu meniť len administrátori.",
       "year": "Rok",
       "prevYear": "Predchádzajúci rok",
-      "nextYear": "Nasledujúci rok"
+      "nextYear": "Nasledujúci rok",
+      "newSeason": "+ Nová sezóna",
+      "emptyHint": "Vyberte dni v kalendári a vytvorte prvú sezónu: ťuknite na prvý deň, potom na posledný (alebo ťahajte myšou). Potom ju nižšie pomenujte a stlačte Pridať sezónu.",
+      "newHint": "Vyberte dni pre novú sezónu: ťuknite na prvý deň, potom na posledný (alebo ťahajte). Doplnia sa do formulára nižšie; pomenujte sezónu a stlačte Pridať sezónu.",
+      "modeSeasons": "Sezóny",
+      "modeClosed": "Zatvorené dni",
+      "closedHint": "Dni, keď sa vozidlo neprenajíma (napr. zima). Vyberte vozidlo alebo Všetky vozidlá, potom ťuknite na prvý a posledný deň (alebo ťahajte). Uloží sa hneď; hostia tieto dni nemôžu rezervovať.",
+      "closedVehicle": "Vozidlo",
+      "allVehicles": "Všetky vozidlá",
+      "closeDays": "Zatvoriť dni",
+      "openDays": "Znova otvoriť",
+      "closedTitle": "Zatvorené",
+      "closedSaved": "Zatvorené dni uložené",
+      "closedFailed": "Niektoré dni sa nepodarilo uložiť. Skúste znova."
     },
     "tabs": {
       "prices": "Ceny",
@@ -4644,5 +4707,18 @@
         "contract_signing_mode_company": "ako podpisujú firmy"
       }
     }
+  },
+  "offerEmail": {
+    "footer": "Tento e-mail dostávate, pretože ste si prenajali obytné auto od {company}.",
+    "unsubscribe": "Odhlásiť sa z ponúk"
+  },
+  "unsubscribe": {
+    "title": "Odhlásiť sa z ponúk?",
+    "text": "Od tejto požičovne už nebudete dostávať ponuky. E-maily k vašim rezerváciám budú chodiť ďalej.",
+    "button": "Odhlásiť sa",
+    "doneTitle": "Ste odhlásený",
+    "doneText": "Od {company} už nebudete dostávať ponuky.",
+    "invalidTitle": "Neplatný odkaz",
+    "invalidText": "Tento odkaz na odhlásenie nie je platný. Odpovedzte na e-mail a požiadajte o vyradenie."
   }
 }
