@@ -3269,7 +3269,17 @@
       "nextYear": "Nasledujúci rok",
       "newSeason": "+ Nová sezóna",
       "emptyHint": "Vyberte dni v kalendári a vytvorte prvú sezónu: ťuknite na prvý deň, potom na posledný (alebo ťahajte myšou). Potom ju nižšie pomenujte a stlačte Pridať sezónu.",
-      "newHint": "Vyberte dni pre novú sezónu: ťuknite na prvý deň, potom na posledný (alebo ťahajte). Doplnia sa do formulára nižšie; pomenujte sezónu a stlačte Pridať sezónu."
+      "newHint": "Vyberte dni pre novú sezónu: ťuknite na prvý deň, potom na posledný (alebo ťahajte). Doplnia sa do formulára nižšie; pomenujte sezónu a stlačte Pridať sezónu.",
+      "modeSeasons": "Sezóny",
+      "modeClosed": "Zatvorené dni",
+      "closedHint": "Dni, keď sa vozidlo neprenajíma (napr. zima). Vyberte vozidlo alebo Všetky vozidlá, potom ťuknite na prvý a posledný deň (alebo ťahajte). Uloží sa hneď; hostia tieto dni nemôžu rezervovať.",
+      "closedVehicle": "Vozidlo",
+      "allVehicles": "Všetky vozidlá",
+      "closeDays": "Zatvoriť dni",
+      "openDays": "Znova otvoriť",
+      "closedTitle": "Zatvorené",
+      "closedSaved": "Zatvorené dni uložené",
+      "closedFailed": "Niektoré dni sa nepodarilo uložiť. Skúste znova."
     },
     "tabs": {
       "prices": "Ceny",

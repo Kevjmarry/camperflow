@@ -317,6 +317,7 @@ export default function PricingPage() {
               <div style={cardBody}>
                 <SeasonCalendar seasons={seasons} canEdit={isAdmin} onSaved={load}
                   onNewRange={isAdmin ? pickNewRange : undefined}
+                  closed={isAdmin && company?.id && vehicles.length ? { companyId: company.id, vehicles: vehicles.map((v) => ({ id: v.id, name: v.name })) } : undefined}
                   pending={seasonForm.id ? [] : seasonForm.ranges.map((r) => ({ start_date: r.start, end_date: r.end }))} />
                 {seasons.length === 0 ? (
                   <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("seasons.empty")}</p>

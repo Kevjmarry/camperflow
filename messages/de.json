@@ -3269,7 +3269,17 @@
       "nextYear": "Nächstes Jahr",
       "newSeason": "+ Neue Saison",
       "emptyHint": "Wählen Sie Tage im Kalender, um Ihre erste Saison anzulegen: ersten Tag antippen, dann den letzten (oder mit der Maus ziehen). Dann unten benennen und auf Saison hinzufügen tippen.",
-      "newHint": "Tage für eine neue Saison wählen: ersten Tag antippen, dann den letzten (oder ziehen). Sie erscheinen im Formular unten; Saison benennen und auf Saison hinzufügen tippen."
+      "newHint": "Tage für eine neue Saison wählen: ersten Tag antippen, dann den letzten (oder ziehen). Sie erscheinen im Formular unten; Saison benennen und auf Saison hinzufügen tippen.",
+      "modeSeasons": "Saisons",
+      "modeClosed": "Geschlossene Tage",
+      "closedHint": "Tage, an denen ein Fahrzeug nicht vermietet wird (z. B. Winter). Fahrzeug oder Alle Fahrzeuge wählen, dann ersten und letzten Tag antippen (oder ziehen). Wird sofort gespeichert; Gäste können diese Tage nicht buchen.",
+      "closedVehicle": "Fahrzeug",
+      "allVehicles": "Alle Fahrzeuge",
+      "closeDays": "Tage schließen",
+      "openDays": "Wieder öffnen",
+      "closedTitle": "Geschlossen",
+      "closedSaved": "Geschlossene Tage gespeichert",
+      "closedFailed": "Einige Tage konnten nicht gespeichert werden. Bitte erneut versuchen."
     },
     "tabs": {
       "prices": "Preise",

@@ -3269,7 +3269,17 @@
       "nextYear": "Next year",
       "newSeason": "+ New season",
       "emptyHint": "Select days on the calendar to create your first season: tap the first day, then the last (or drag with a mouse). Then name it below and press Add season.",
-      "newHint": "Select days for a new season: tap the first day, then the last (or drag). They fill in the form below; name the season and press Add season."
+      "newHint": "Select days for a new season: tap the first day, then the last (or drag). They fill in the form below; name the season and press Add season.",
+      "modeSeasons": "Seasons",
+      "modeClosed": "Closed dates",
+      "closedHint": "Days a vehicle can't be rented (e.g. winter). Pick a vehicle or All vehicles, then tap the first and the last day (or drag). Saved right away; guests can't book these days.",
+      "closedVehicle": "Vehicle",
+      "allVehicles": "All vehicles",
+      "closeDays": "Close days",
+      "openDays": "Open again",
+      "closedTitle": "Closed",
+      "closedSaved": "Closed dates saved",
+      "closedFailed": "Some days could not be saved. Try again."
     },
     "tabs": {
       "prices": "Prices",

@@ -3269,7 +3269,17 @@
       "nextYear": "Następny rok",
       "newSeason": "+ Nowy sezon",
       "emptyHint": "Zaznacz dni w kalendarzu, aby utworzyć pierwszy sezon: stuknij pierwszy dzień, potem ostatni (lub przeciągnij myszą). Następnie nazwij go poniżej i naciśnij Dodaj sezon.",
-      "newHint": "Zaznacz dni nowego sezonu: stuknij pierwszy dzień, potem ostatni (lub przeciągnij). Trafią do formularza poniżej; nazwij sezon i naciśnij Dodaj sezon."
+      "newHint": "Zaznacz dni nowego sezonu: stuknij pierwszy dzień, potem ostatni (lub przeciągnij). Trafią do formularza poniżej; nazwij sezon i naciśnij Dodaj sezon.",
+      "modeSeasons": "Sezony",
+      "modeClosed": "Dni zamknięte",
+      "closedHint": "Dni, w których pojazd nie jest wynajmowany (np. zima). Wybierz pojazd lub Wszystkie pojazdy, potem stuknij pierwszy i ostatni dzień (lub przeciągnij). Zapisuje się od razu; goście nie mogą rezerwować tych dni.",
+      "closedVehicle": "Pojazd",
+      "allVehicles": "Wszystkie pojazdy",
+      "closeDays": "Zamknij dni",
+      "openDays": "Otwórz ponownie",
+      "closedTitle": "Zamknięte",
+      "closedSaved": "Zapisano dni zamknięte",
+      "closedFailed": "Nie udało się zapisać niektórych dni. Spróbuj ponownie."
     },
     "tabs": {
       "prices": "Ceny",
