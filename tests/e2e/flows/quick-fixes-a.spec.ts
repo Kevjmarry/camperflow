@@ -51,16 +51,19 @@ test('a reminder links to WhatsApp with the customer and the message', async ({ 
     .update({ pre_arrival_reminders_enabled: true, pre_arrival_days_before_pickup: 3 }).eq('id', DEMO_COMPANY_ID);
   expect(on.error).toBeNull();
   try {
-    // A booking with pickup in a few hours (company time) is inside the window.
-    const { data: now, error } = await db.rpc('get_company_now', { p_company_id: DEMO_COMPANY_ID });
-    expect(error).toBeNull();
-    const t = new Date(now as string).getTime();
-    tb = await createTestBooking(db, { pickupAt: new Date(t + 3 * 3_600_000), returnAt: new Date(t + 5 * 86_400_000) });
+    // Operations has its own "today" (demo companies can be frozen, apart from get_company_now):
+    // read it from the ops snapshot and put the pickup a few hours after it.
+    await page.goto(`/${LOCALE}/staff/operations`);
+    const snap = await page.request.get('/api/staff/ops-snapshot');
+    expect(snap.ok()).toBeTruthy();
+    const opsToday = new Date((await snap.json()).timelineData.today as string).getTime();
+    expect(Number.isNaN(opsToday)).toBe(false);
+    tb = await createTestBooking(db, { pickupAt: new Date(opsToday + 3 * 3_600_000), returnAt: new Date(opsToday + 5 * 86_400_000) });
     const u = await db.from('bookings').update({ customer_phone: PHONE, prearrival_reminder_enabled: true, prearrival_whatsapp_sent: false })
       .eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
     expect(u.error).toBeNull();
 
-    await page.goto(`/${LOCALE}/staff/operations`);
+    await page.reload();
     await expect(page.locator('#ops-section-reminders')).toBeAttached({ timeout: 60_000 });
     const id = `${tb.bookingId}-pre`;
     const wa = page.locator(`[data-testid="reminder-whatsapp-${id}"], [data-testid="nextup-whatsapp-${id}"]`).first();

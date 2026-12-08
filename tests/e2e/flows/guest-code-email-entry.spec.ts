@@ -11,8 +11,14 @@ const NOT_FOUND_TEXT = "We couldn't find a booking with those details";
 
 test.describe.configure({ mode: 'serial' });
 // Guests are not logged in: with the staff session the start page sends the browser to Operations,
-// which raced the form submit on WebKit.
-test.use({ storageState: { cookies: [], origins: [] } });
+// which raced the form submit on WebKit. Drop only the Supabase session (cookies + local storage);
+// the Vercel preview bypass cookie stays.
+test.beforeEach(async ({ page }) => {
+  await page.context().clearCookies({ name: /^sb-/ });
+  await page.addInitScript(() => {
+    try { Object.keys(localStorage).filter((k) => k.startsWith('sb-')).forEach((k) => localStorage.removeItem(k)); } catch {}
+  });
+});
 
 let db: SupabaseClient;
 let anon: SupabaseClient;
