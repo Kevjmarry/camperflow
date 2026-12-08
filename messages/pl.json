@@ -952,7 +952,10 @@
         "toDo": "Listy do wykonania",
         "recentDone": "Ostatnio ukończone listy ({n})",
         "nothingYet": "Brak list kontrolnych.",
-        "issue": "Problem"
+        "issue": "Problem",
+        "season": "Listy sezonowe",
+        "seasonDone": "Zrobione {date}",
+        "seasonSummary": "{n, plural, one {# lista sezonowa do zrobienia} few {# listy sezonowe do zrobienia} many {# list sezonowych do zrobienia} other {# list sezonowych do zrobienia}}"
       }
     },
     "bookings": {

@@ -952,7 +952,10 @@
         "toDo": "Offene Checklisten",
         "recentDone": "Zuletzt erledigte Checklisten ({n})",
         "nothingYet": "Noch keine Checklisten.",
-        "issue": "Problem"
+        "issue": "Problem",
+        "season": "Saison-Checklisten",
+        "seasonDone": "Erledigt {date}",
+        "seasonSummary": "{n, plural, one {# Saison-Checkliste offen} other {# Saison-Checklisten offen}}"
       }
     },
     "bookings": {

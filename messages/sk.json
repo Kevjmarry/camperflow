@@ -952,7 +952,10 @@
         "toDo": "Kontroly na vykonanie",
         "recentDone": "Posledné dokončené kontroly ({n})",
         "nothingYet": "Zatiaľ žiadne kontroly.",
-        "issue": "Problém"
+        "issue": "Problém",
+        "season": "Sezónne checklisty",
+        "seasonDone": "Hotovo {date}",
+        "seasonSummary": "{n, plural, one {# sezónny checklist na vybavenie} few {# sezónne checklisty na vybavenie} other {# sezónnych checklistov na vybavenie}}"
       }
     },
     "bookings": {

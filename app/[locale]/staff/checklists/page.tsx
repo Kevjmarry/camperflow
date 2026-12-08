@@ -26,6 +26,13 @@ interface Check {
   due_at: string | null; created_at: string;
 }
 
+// Vehicle checklists (scope 'vehicle', e.g. pre-season / post-season): one per template and vehicle,
+// not tied to a booking. Shown as a "Season" block on each card (Kevin 2026-12-08).
+interface SeasonCheck {
+  key: string; vehicle_id: string; template_id: string; type: string; name: string | null;
+  instance_id: string | null; status: 'not_started' | 'in_progress' | 'completed'; completed_at: string | null;
+}
+
 const NO_VEHICLE = '__none__';
 const SEV_RANK: Record<string, number> = { high: 3, medium: 2, low: 1 };
 const SEV_COLOR: Record<string, string> = { high: 'var(--error)', medium: 'var(--warning)', low: 'var(--muted)' };
@@ -42,6 +49,7 @@ export default function VehicleConditionPage() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [issues, setIssues] = useState<Issue[]>([]);
   const [checks, setChecks] = useState<Check[]>([]);
+  const [season, setSeason] = useState<SeasonCheck[]>([]);
   const [now, setNow] = useState(0);
 
   useEffect(() => {
@@ -61,7 +69,7 @@ export default function VehicleConditionPage() {
       if (cancelled) return;
       setCanManage(profile.can_manage === true || profile.role === 'admin');
 
-      const [vRes, ciRes, flagRes] = await Promise.all([
+      const [vRes, ciRes, flagRes, tplRes, vciRes] = await Promise.all([
         supabase.from('vehicles').select('id, name, registration_plate').eq('company_id', companyId).order('name'),
         supabase.from('checklist_instances')
           .select('id, checklist_type, status, created_at, booking_id, template:checklist_templates!checklist_instances_template_id_fkey(name, title)')
@@ -72,6 +80,11 @@ export default function VehicleConditionPage() {
           .select('id, note, severity, created_at, checklist_instance_id')
           .eq('company_id', companyId).eq('status', 'open')
           .order('created_at', { ascending: false }),
+        supabase.from('checklist_templates').select('id, name, type')
+          .eq('company_id', companyId).eq('scope', 'vehicle').eq('active', true),
+        supabase.from('checklist_instances')
+          .select('id, template_id, checklist_type, status, completed_at, vehicle_id')
+          .eq('company_id', companyId).is('booking_id', null).not('vehicle_id', 'is', null),
       ]);
 
       type CiRow = { id: string; checklist_type: string; status: string; created_at: string; booking_id: string;
@@ -83,8 +96,14 @@ export default function VehicleConditionPage() {
       const known = new Set(ciRows.map((c) => c.id));
       const missing = [...new Set(flags.map((f) => f.checklist_instance_id).filter((id): id is string => !!id && !known.has(id)))];
       const extra = missing.length
-        ? ((await supabase.from('checklist_instances').select('id, booking_id').eq('company_id', companyId).in('id', missing)).data ?? []) as { id: string; booking_id: string | null }[]
+        ? ((await supabase.from('checklist_instances').select('id, booking_id, vehicle_id').eq('company_id', companyId).in('id', missing)).data ?? []) as { id: string; booking_id: string | null; vehicle_id: string | null }[]
         : [];
+      // Flags on vehicle checklists (no booking) belong to that vehicle.
+      const vehicleInstances = (vciRes.data ?? []) as { id: string; template_id: string | null; checklist_type: string; status: string; completed_at: string | null; vehicle_id: string }[];
+      const vehicleOf = new Map<string, string>([
+        ...vehicleInstances.map((c) => [c.id, c.vehicle_id] as const),
+        ...extra.filter((c) => !c.booking_id && c.vehicle_id).map((c) => [c.id, c.vehicle_id!] as const),
+      ]);
       const bookingOf = new Map<string, string | null>([...ciRows.map((c) => [c.id, c.booking_id] as const), ...extra.map((c) => [c.id, c.booking_id] as const)]);
 
       const bookingIds = [...new Set([...bookingOf.values()].filter((b): b is string => !!b))];
@@ -113,15 +132,32 @@ export default function VehicleConditionPage() {
         };
       });
       const issueRows: Issue[] = flags
-        .filter((f) => f.checklist_instance_id && bookingOf.has(f.checklist_instance_id))
+        .filter((f) => f.checklist_instance_id && (bookingOf.has(f.checklist_instance_id) || vehicleOf.has(f.checklist_instance_id)))
         .map((f) => {
           const bid = bookingOf.get(f.checklist_instance_id!);
           const b = bid ? bookings.get(bid) : undefined;
           return { id: f.id, checklist_instance_id: f.checklist_instance_id!, note: f.note || t('condition.issue'), severity: f.severity,
-            created_at: f.created_at, vehicle_id: b?.vehicle_id ?? null, booking_number: b?.booking_number ?? null };
+            created_at: f.created_at, vehicle_id: b?.vehicle_id ?? vehicleOf.get(f.checklist_instance_id!) ?? null, booking_number: b?.booking_number ?? null };
         });
 
+      // Season block: every active vehicle template for every vehicle, with its checklist if started.
+      const templates = (tplRes.data ?? []) as { id: string; name: string | null; type: string }[];
+      const vehicleIds = ((vRes.data ?? []) as { id: string }[]).map((v) => v.id);
+      const seasonRows: SeasonCheck[] = [];
+      for (const vid of vehicleIds) {
+        for (const tpl of templates) {
+          const inst = vehicleInstances.find((c) => c.vehicle_id === vid && c.template_id === tpl.id);
+          seasonRows.push({
+            key: `${vid}:${tpl.id}`, vehicle_id: vid, template_id: tpl.id, type: tpl.type, name: tpl.name,
+            instance_id: inst?.id ?? null,
+            status: !inst || inst.status === 'pending' ? 'not_started' : (inst.status as SeasonCheck['status']),
+            completed_at: inst?.completed_at ?? null,
+          });
+        }
+      }
+
       if (cancelled) return;
+      setSeason(seasonRows);
       setVehicles(((vRes.data ?? []) as { id: string; name: string | null; registration_plate: string | null }[])
         .map((v) => ({ id: v.id, name: v.name ?? '—', plate: v.registration_plate })));
       setChecks(checkRows);
@@ -145,9 +181,11 @@ export default function VehicleConditionPage() {
       const done = vChecks.filter((c) => c.status === 'completed').sort((a, b) => (b.due_at ?? b.created_at).localeCompare(a.due_at ?? a.created_at)).slice(0, RECENT_DONE);
       const worst = Math.max(0, ...vIssues.map((i) => SEV_RANK[i.severity ?? ''] ?? 0));
       const v = vehicles.find((x) => x.id === id);
-      return { id, name: v?.name ?? t('condition.noVehicle'), plate: v?.plate ?? null, issues: vIssues, todo, done, worst };
+      const vSeason = season.filter((x) => x.vehicle_id === vid)
+        .sort((a, b) => a.type.localeCompare(b.type) || (a.name ?? '').localeCompare(b.name ?? ''));
+      return { id, name: v?.name ?? t('condition.noVehicle'), plate: v?.plate ?? null, issues: vIssues, todo, done, worst, season: vSeason };
     }).sort((a, b) => b.worst - a.worst || b.issues.length - a.issues.length || b.todo.length - a.todo.length || a.name.localeCompare(b.name));
-  }, [vehicles, issues, checks, t]);
+  }, [vehicles, issues, checks, season, t]);
 
   const typeLabel = (c: Check) => {
     const key = `checklistTypes.${c.type}`;
@@ -160,6 +198,11 @@ export default function VehicleConditionPage() {
   const issueHref = (id: string) => `/${locale}/staff/checklists/${id}?from=list&listScope=all&listStatus=all`;
 
   const totalIssues = issues.length;
+  const seasonTodo = season.filter((x) => x.status !== 'completed').length;
+  const seasonLabel = (x: SeasonCheck) => {
+    const key = `checklistTypes.${x.type}`;
+    return t.has(key) ? t(key) : (x.name ?? x.type);
+  };
   const vehiclesWithIssues = cards.filter((c) => c.issues.length > 0).length;
 
   const card: React.CSSProperties = { border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' };
@@ -189,6 +232,11 @@ export default function VehicleConditionPage() {
                   style={{ margin: 'var(--space-2) 0 0', fontSize: '14px', color: totalIssues ? 'rgb(var(--error))' : 'rgb(var(--success))' }}>
                   {totalIssues ? t('condition.summary', { issues: totalIssues, vehicles: vehiclesWithIssues }) : t('condition.allGood')}
                 </p>
+                {seasonTodo > 0 && (
+                  <p data-testid="condition-season-summary" data-todo={seasonTodo} style={{ margin: 'var(--space-1) 0 0', fontSize: '14px', color: 'rgb(var(--muted))' }}>
+                    {t('condition.seasonSummary', { n: seasonTodo })}
+                  </p>
+                )}
               </div>
               {canManage && (
                 <Link href={`/${locale}/staff/checklists/templates`} className="btn btn-secondary" data-testid="condition-templates">
@@ -258,7 +306,22 @@ export default function VehicleConditionPage() {
                       </details>
                     )}
 
-                    {c.issues.length === 0 && c.todo.length === 0 && c.done.length === 0 && (
+                    {c.season.length > 0 && (
+                      <div data-testid={`condition-season-${c.id}`}>
+                        <div style={{ ...small, fontWeight: 600, marginBottom: 2 }}>{t('condition.season')}</div>
+                        {c.season.map((x) => (
+                          <Link key={x.key} data-testid={`condition-season-row-${x.key}`} data-status={x.status}
+                            href={x.instance_id ? checkHref(x.instance_id) : `/${locale}/staff/vehicles/${x.vehicle_id}`} style={rowLink}>
+                            <span>{seasonLabel(x)}</span>
+                            <span style={{ ...small, color: x.status === 'completed' ? 'rgb(var(--success))' : 'rgb(var(--muted))' }}>
+                              {x.status === 'completed' ? t('condition.seasonDone', { date: fmt(x.completed_at) }) : statusLabel(x.status)}
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+
+                    {c.issues.length === 0 && c.todo.length === 0 && c.done.length === 0 && c.season.length === 0 && (
                       <p style={{ ...small, margin: 0 }}>{t('condition.nothingYet')}</p>
                     )}
                   </section>
