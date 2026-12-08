@@ -2709,6 +2709,39 @@
       "trips": "{n, plural, one {# cesta} few {# cesty} other {# cest}}",
       "returning": "{percent} % vracející se",
       "whatsapp": "WhatsApp"
+    },
+    "offer": {
+      "start": "Poslat nabídku",
+      "cancel": "Zrušit",
+      "help": "Zaškrtněte klienty, kteří mají dostat nabídku, nebo u skupiny použijte Vybrat všechny.",
+      "pick": "Vybrat {name}",
+      "selectAll": "Vybrat všechny",
+      "unselectAll": "Zrušit výběr",
+      "selected": "{n, plural, one {# vybraný klient} few {# vybraní klienti} other {# vybraných klientů}}",
+      "write": "Napsat nabídku",
+      "title": "{n, plural, one {Nabídka pro # klienta} other {Nabídka pro # klientů}}",
+      "subject": "Předmět",
+      "message": "Zpráva",
+      "defaultSubject": "Speciální nabídka na vaši další cestu",
+      "defaultMessage": "Dobrý den '{name}',\n\nděkujeme, že jste cestovali s námi. Rádi vás opět přivítáme!\n\n",
+      "defaultMessageDiscount": "Dobrý den '{name}',\n\nděkujeme, že jste cestovali s námi. Jako vracející se host máte slevu {percent} % na další cestu. Rádi vás opět přivítáme!\n\n",
+      "nameHint": "'{name}' se nahradí křestním jménem klienta. Každý klient dostane vlastní e-mail.",
+      "footerHint": "Na konec se přidá odkaz pro odhlášení. Klienti bez e-mailu nebo odhlášení se přeskočí.",
+      "checkButton": "Zkontrolovat příjemce",
+      "check": "{n, plural, one {Půjde # klientovi.} other {Půjde # klientům.}}",
+      "skipped": "Přeskočeno: {noEmail} bez e-mailu, {optedOut} odhlášených.",
+      "send": "{n, plural, one {Poslat # klientovi} other {Poslat # klientům}}",
+      "result": "{sent, plural, one {Odesláno # klientovi.} other {Odesláno # klientům.}}",
+      "resultFailed": "{failed} se nepodařilo odeslat.",
+      "done": "Hotovo",
+      "error": {
+        "daily_limit": "Vaše firma dnes dosáhla limitu 500 e-mailů s nabídkou. Zkuste to zítra.",
+        "too_many": "Nejvýše 200 klientů na jednu nabídku. Některé odznačte.",
+        "no_recipients": "Nikdo z těchto klientů nemůže dostat nabídku (bez e-mailu nebo odhlášen).",
+        "forbidden": "Nabídky mohou posílat jen manažeři.",
+        "invalid": "Vyplňte předmět a zprávu.",
+        "failed": "Něco se pokazilo. Nic nebylo odesláno; zkuste znovu."
+      }
     }
   },
   "staffCustomerDetail": {
@@ -2789,7 +2822,8 @@
         "needsCountryCode": "Pro chat přes WhatsApp doplňte k číslu předvolbu země (+…).",
         "greeting": "Dobrý den {name}, tady {company}.",
         "offer": "Jako vracející se host máte slevu {percent} % na další cestu, platí do {date}."
-      }
+      },
+      "optedOut": "Odhlášen z nabídek {date}."
     }
   },
   "guestFeedback": {
@@ -4656,5 +4690,18 @@
         "contract_signing_mode_company": "jak podepisují firmy"
       }
     }
+  },
+  "offerEmail": {
+    "footer": "Tento e-mail dostáváte, protože jste si pronajali obytný vůz od {company}.",
+    "unsubscribe": "Odhlásit se z nabídek"
+  },
+  "unsubscribe": {
+    "title": "Odhlásit se z nabídek?",
+    "text": "Od této půjčovny už nebudete dostávat nabídky. E-maily k vašim rezervacím budou chodit dál.",
+    "button": "Odhlásit se",
+    "doneTitle": "Jste odhlášeni",
+    "doneText": "Od {company} už nebudete dostávat nabídky.",
+    "invalidTitle": "Neplatný odkaz",
+    "invalidText": "Tento odkaz pro odhlášení není platný. Odpovězte na e-mail a požádejte o vyřazení."
   }
 }

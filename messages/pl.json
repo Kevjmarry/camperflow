@@ -2709,6 +2709,39 @@
       "trips": "{n, plural, one {# podróż} few {# podróże} many {# podróży} other {# podróży}}",
       "returning": "{percent}% powracający",
       "whatsapp": "WhatsApp"
+    },
+    "offer": {
+      "start": "Wyślij ofertę",
+      "cancel": "Anuluj",
+      "help": "Zaznacz klientów, którzy mają dostać ofertę, lub użyj Zaznacz wszystkich przy grupie.",
+      "pick": "Zaznacz {name}",
+      "selectAll": "Zaznacz wszystkich",
+      "unselectAll": "Odznacz wszystkich",
+      "selected": "{n, plural, one {# zaznaczony klient} few {# zaznaczonych klientów} many {# zaznaczonych klientów} other {# zaznaczonych klientów}}",
+      "write": "Napisz ofertę",
+      "title": "{n, plural, one {Oferta dla # klienta} other {Oferta dla # klientów}}",
+      "subject": "Temat",
+      "message": "Wiadomość",
+      "defaultSubject": "Specjalna oferta na Twoją następną podróż",
+      "defaultMessage": "Dzień dobry '{name}',\n\ndziękujemy za podróż z nami. Chętnie powitamy Cię ponownie!\n\n",
+      "defaultMessageDiscount": "Dzień dobry '{name}',\n\ndziękujemy za podróż z nami. Jako powracający gość masz {percent}% zniżki na następną podróż. Chętnie powitamy Cię ponownie!\n\n",
+      "nameHint": "'{name}' zostanie zastąpione imieniem klienta. Każdy klient dostaje osobny e-mail.",
+      "footerHint": "Na dole zostanie dodany link do wypisania. Klienci bez e-maila lub wypisani są pomijani.",
+      "checkButton": "Sprawdź odbiorców",
+      "check": "{n, plural, one {Trafi do # klienta.} other {Trafi do # klientów.}}",
+      "skipped": "Pominięci: {noEmail} bez e-maila, {optedOut} wypisanych.",
+      "send": "{n, plural, one {Wyślij do # klienta} other {Wyślij do # klientów}}",
+      "result": "{sent, plural, one {Wysłano do # klienta.} other {Wysłano do # klientów.}}",
+      "resultFailed": "{failed} nie udało się wysłać.",
+      "done": "Gotowe",
+      "error": {
+        "daily_limit": "Twoja firma osiągnęła dzisiejszy limit 500 e-maili z ofertą. Spróbuj jutro.",
+        "too_many": "Najwyżej 200 klientów na ofertę. Odznacz część.",
+        "no_recipients": "Żaden z tych klientów nie może otrzymać oferty (brak e-maila lub wypisany).",
+        "forbidden": "Oferty mogą wysyłać tylko menedżerowie.",
+        "invalid": "Uzupełnij temat i wiadomość.",
+        "failed": "Coś poszło nie tak. Nic nie wysłano; spróbuj ponownie."
+      }
     }
   },
   "staffCustomerDetail": {
@@ -2789,7 +2822,8 @@
         "needsCountryCode": "Dodaj numer kierunkowy kraju (+…), aby czatować przez WhatsApp.",
         "greeting": "Dzień dobry {name}, tu {company}.",
         "offer": "Jako powracający gość masz {percent}% zniżki na następną podróż, ważne do {date}."
-      }
+      },
+      "optedOut": "Wypisany z ofert {date}."
     }
   },
   "guestFeedback": {
@@ -4656,5 +4690,18 @@
         "contract_signing_mode_company": "jak podpisują firmy"
       }
     }
+  },
+  "offerEmail": {
+    "footer": "Otrzymujesz ten e-mail, ponieważ wynająłeś kampera w {company}.",
+    "unsubscribe": "Wypisz się z ofert"
+  },
+  "unsubscribe": {
+    "title": "Wypisać się z ofert?",
+    "text": "Nie będziesz już otrzymywać ofert od tej wypożyczalni. E-maile dotyczące Twoich rezerwacji nadal będą przychodzić.",
+    "button": "Wypisz się",
+    "doneTitle": "Wypisano",
+    "doneText": "Nie będziesz już otrzymywać ofert od {company}.",
+    "invalidTitle": "Nieprawidłowy link",
+    "invalidText": "Ten link do wypisania jest nieprawidłowy. Odpowiedz na e-mail i poproś o usunięcie."
   }
 }

@@ -2709,6 +2709,39 @@
       "trips": "{n, plural, one {# Reise} other {# Reisen}}",
       "returning": "{percent} % Stammgast",
       "whatsapp": "WhatsApp"
+    },
+    "offer": {
+      "start": "Angebot senden",
+      "cancel": "Abbrechen",
+      "help": "Kunden ankreuzen, die das Angebot bekommen sollen, oder bei einer Gruppe Alle auswählen.",
+      "pick": "{name} auswählen",
+      "selectAll": "Alle auswählen",
+      "unselectAll": "Auswahl aufheben",
+      "selected": "{n, plural, one {# Kunde ausgewählt} other {# Kunden ausgewählt}}",
+      "write": "Angebot schreiben",
+      "title": "{n, plural, one {Angebot an # Kunden} other {Angebot an # Kunden}}",
+      "subject": "Betreff",
+      "message": "Nachricht",
+      "defaultSubject": "Ein besonderes Angebot für Ihre nächste Reise",
+      "defaultMessage": "Hallo '{name}',\n\nvielen Dank, dass Sie mit uns gereist sind. Wir würden uns freuen, Sie wieder begrüßen zu dürfen!\n\n",
+      "defaultMessageDiscount": "Hallo '{name}',\n\nvielen Dank, dass Sie mit uns gereist sind. Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf Ihre nächste Reise. Wir würden uns freuen, Sie wieder begrüßen zu dürfen!\n\n",
+      "nameHint": "'{name}' wird durch den Vornamen ersetzt. Jeder Kunde erhält eine eigene E-Mail.",
+      "footerHint": "Unten wird ein Abmeldelink angefügt. Kunden ohne E-Mail oder mit Abmeldung werden übersprungen.",
+      "checkButton": "Empfänger prüfen",
+      "check": "{n, plural, one {Geht an # Kunden.} other {Geht an # Kunden.}}",
+      "skipped": "Übersprungen: {noEmail} ohne E-Mail, {optedOut} abgemeldet.",
+      "send": "{n, plural, one {An # Kunden senden} other {An # Kunden senden}}",
+      "result": "{sent, plural, one {An # Kunden gesendet.} other {An # Kunden gesendet.}}",
+      "resultFailed": "{failed} konnten nicht gesendet werden.",
+      "done": "Fertig",
+      "error": {
+        "daily_limit": "Ihr Unternehmen hat das heutige Limit von 500 Angebots-E-Mails erreicht. Bitte morgen erneut versuchen.",
+        "too_many": "Höchstens 200 Kunden pro Angebot. Bitte einige abwählen.",
+        "no_recipients": "Keiner dieser Kunden kann das Angebot erhalten (keine E-Mail oder abgemeldet).",
+        "forbidden": "Nur Manager können Angebote senden.",
+        "invalid": "Bitte Betreff und Nachricht ausfüllen.",
+        "failed": "Etwas ist schiefgelaufen. Es wurde nichts gesendet; bitte erneut versuchen."
+      }
     }
   },
   "staffCustomerDetail": {
@@ -2789,7 +2822,8 @@
         "needsCountryCode": "Ländervorwahl (+…) zur Telefonnummer hinzufügen, um per WhatsApp zu chatten.",
         "greeting": "Hallo {name}, hier ist {company}.",
         "offer": "Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf Ihre nächste Reise, gültig bis {date}."
-      }
+      },
+      "optedOut": "Am {date} von Angeboten abgemeldet."
     }
   },
   "guestFeedback": {
@@ -4656,5 +4690,18 @@
         "contract_signing_mode_company": "wie Firmen unterschreiben"
       }
     }
+  },
+  "offerEmail": {
+    "footer": "Sie erhalten diese E-Mail, weil Sie bei {company} ein Wohnmobil gemietet haben.",
+    "unsubscribe": "Von Angeboten abmelden"
+  },
+  "unsubscribe": {
+    "title": "Von Angeboten abmelden?",
+    "text": "Sie erhalten dann keine Angebote mehr von diesem Vermieter. E-Mails zu Ihren Buchungen kommen weiterhin.",
+    "button": "Abmelden",
+    "doneTitle": "Sie sind abgemeldet",
+    "doneText": "Sie erhalten keine Angebote mehr von {company}.",
+    "invalidTitle": "Link ungültig",
+    "invalidText": "Dieser Abmeldelink ist ungültig. Bitte antworten Sie auf die E-Mail und bitten Sie um Entfernung."
   }
 }

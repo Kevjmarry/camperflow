@@ -17,6 +17,7 @@ interface Customer {
   full_name: string | null;
   email: string | null;
   phone: string | null;
+  marketing_opt_out_at?: string | null;
   created_at: string | null;
   google_review_url: string | null;
   staff_notes: string | null;
@@ -110,7 +111,7 @@ export default async function CustomerDetailPage({
   if (companyId) {
     const { data } = await supabase
       .from("customers")
-      .select("id, full_name, email, phone, created_at, google_review_url, staff_notes")
+      .select("id, full_name, email, phone, created_at, google_review_url, staff_notes, marketing_opt_out_at")
       .eq("id", id)
       .eq("company_id", companyId)
       .maybeSingle();
@@ -335,6 +336,12 @@ export default async function CustomerDetailPage({
               </p>
             )}
           </div>
+
+          {customer.marketing_opt_out_at && (
+            <p data-testid="customer-opted-out" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>
+              {t("profile.optedOut", { date: formatDate(customer.marketing_opt_out_at, locale) })}
+            </p>
+          )}
 
           {customer.staff_notes && (
             <p data-testid="customer-notes-view" style={{ margin: 0, padding: "var(--space-3) var(--space-4)", borderRadius: "var(--radius)", background: "rgb(var(--brand) / 0.08)", fontSize: "14px", whiteSpace: "pre-wrap" }}>

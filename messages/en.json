@@ -2709,6 +2709,39 @@
       "trips": "{n, plural, one {# trip} other {# trips}}",
       "returning": "{percent}% returning",
       "whatsapp": "WhatsApp"
+    },
+    "offer": {
+      "start": "Send offer",
+      "cancel": "Cancel",
+      "help": "Tick the clients who should get the offer, or use Select all on a group.",
+      "pick": "Select {name}",
+      "selectAll": "Select all",
+      "unselectAll": "Unselect all",
+      "selected": "{n, plural, one {# client selected} other {# clients selected}}",
+      "write": "Write offer",
+      "title": "{n, plural, one {Offer to # client} other {Offer to # clients}}",
+      "subject": "Subject",
+      "message": "Message",
+      "defaultSubject": "A special offer for your next trip",
+      "defaultMessage": "Hi '{name}',\n\nthank you for travelling with us. We'd love to welcome you back!\n\n",
+      "defaultMessageDiscount": "Hi '{name}',\n\nthank you for travelling with us. As a returning guest you get {percent}% off your next trip. We'd love to welcome you back!\n\n",
+      "nameHint": "'{name}' becomes each client's first name. Each client gets their own email.",
+      "footerHint": "An unsubscribe link is added at the bottom. Clients without an email or who unsubscribed are skipped.",
+      "checkButton": "Check recipients",
+      "check": "{n, plural, one {Goes to # client.} other {Goes to # clients.}}",
+      "skipped": "Skipped: {noEmail} without email, {optedOut} unsubscribed.",
+      "send": "{n, plural, one {Send to # client} other {Send to # clients}}",
+      "result": "{sent, plural, one {Sent to # client.} other {Sent to # clients.}}",
+      "resultFailed": "{failed} could not be sent.",
+      "done": "Done",
+      "error": {
+        "daily_limit": "Your company has reached today's limit of 500 offer emails. Try again tomorrow.",
+        "too_many": "At most 200 clients per offer. Unselect some and try again.",
+        "no_recipients": "None of these clients can get the offer (no email or unsubscribed).",
+        "forbidden": "Only managers can send offers.",
+        "invalid": "Fill in the subject and the message.",
+        "failed": "Something went wrong. Nothing was sent; try again."
+      }
     }
   },
   "staffCustomerDetail": {
@@ -2789,7 +2822,8 @@
         "needsCountryCode": "Add the country code (+…) to the phone number to chat on WhatsApp.",
         "greeting": "Hi {name}, this is {company}.",
         "offer": "As a returning guest you get {percent}% off your next trip, valid until {date}."
-      }
+      },
+      "optedOut": "Unsubscribed from offers on {date}."
     }
   },
   "guestFeedback": {
@@ -4656,5 +4690,18 @@
         "contract_signing_mode_company": "how companies sign"
       }
     }
+  },
+  "offerEmail": {
+    "footer": "You get this email because you rented a camper from {company}.",
+    "unsubscribe": "Unsubscribe from offers"
+  },
+  "unsubscribe": {
+    "title": "Unsubscribe from offers?",
+    "text": "You will no longer receive offers from this rental company. Emails about your bookings still arrive.",
+    "button": "Unsubscribe",
+    "doneTitle": "You're unsubscribed",
+    "doneText": "You won't receive offers from {company} any more.",
+    "invalidTitle": "Link not valid",
+    "invalidText": "This unsubscribe link is not valid. Please reply to the email and ask to be removed."
   }
 }
