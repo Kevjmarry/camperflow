@@ -280,7 +280,7 @@ export default function CustomersPage() {
   return (
     <PageContainer maxWidth="1400px">
       {selecting && selected.size > 0 && (
-        <div data-testid="offer-bar" style={{ position: "fixed", left: 0, right: 0, bottom: 0, zIndex: 50, display: "flex", justifyContent: "center", gap: "var(--space-3)", alignItems: "center", padding: "var(--space-3)", background: "rgb(var(--surface))", borderTop: "1px solid rgb(var(--border))", boxShadow: "0 -4px 12px rgb(0 0 0 / 0.08)" }}>
+        <div data-testid="offer-bar" className="offer-bar" style={{ position: "fixed", left: 0, right: 0, zIndex: 60, display: "flex", justifyContent: "center", gap: "var(--space-3)", alignItems: "center", padding: "var(--space-3)", background: "rgb(var(--surface))", borderTop: "1px solid rgb(var(--border))", boxShadow: "0 -4px 12px rgb(0 0 0 / 0.08)" }}>
           <span data-testid="offer-count" data-count={selected.size} style={{ fontSize: "14px" }}>{t("offer.selected", { n: selected.size })}</span>
           <button type="button" className="btn btn-primary" data-testid="offer-write" onClick={() => setComposing(true)}>{t("offer.write")}</button>
         </div>
@@ -291,6 +291,9 @@ export default function CustomersPage() {
       )}
       <style>{`
         .customers-cards { display: none; }
+        /* The offer bar sits above the phone menu bar (60px + safe area, MobileBottomNav). */
+        .offer-bar { bottom: 0; }
+        @media (max-width: 767px) { .offer-bar { bottom: calc(60px + env(safe-area-inset-bottom)); } }
         @media (max-width: 767px) {
           .customers-cards { display: flex; }
           .customers-table { display: none; }

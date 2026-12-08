@@ -19,7 +19,8 @@ test.beforeAll(async () => {
   expect(error).toBeNull();
   const t = new Date(now as string).getTime();
   tb = await createTestBooking(db, { pickupAt: new Date(t - 2 * 86_400_000), returnAt: new Date(t + 3 * 86_400_000) }, 'on_rent');
-  const u = await db.from('bookings').update({ customer_name: 'E2E Wanda Renter', customer_phone: PHONE })
+  // Only the phone: the name stays "E2E Test Customer" from the fixture.
+  const u = await db.from('bookings').update({ customer_phone: PHONE })
     .eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
   expect(u.error).toBeNull();
 });
@@ -38,7 +39,7 @@ test('the booking page offers WhatsApp with the booking number', async ({ page }
   await expect(wa).toBeVisible({ timeout: 60_000 });
   const href = (await wa.getAttribute('href'))!;
   expect(href).toMatch(/^https:\/\/wa\.me\/421905000111\?text=/);
-  expect(decodeURIComponent(href.split('?text=')[1])).toBe(`Hi Wanda, about your booking ${tb!.bookingNumber}:`);
+  expect(decodeURIComponent(href.split('?text=')[1])).toBe(`Hi E2E, about your booking ${tb!.bookingNumber}:`);
   await expect(wa).toHaveAttribute('target', '_blank');
 });
 
@@ -51,5 +52,5 @@ test('Operations "On rent now" rows link to WhatsApp', async ({ page }) => {
   await expect(row).toBeVisible();
   const link = row.locator(`[data-testid^="on-rent-whatsapp-"]:visible`);
   await expect(link).toHaveCount(1);
-  await expect(link).toHaveAttribute('href', /^https:\/\/wa\.me\/421905000111\?text=Hi%20Wanda/);
+  await expect(link).toHaveAttribute('href', /^https:\/\/wa\.me\/421905000111\?text=Hi%20E2E%2C/);
 });
