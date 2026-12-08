@@ -1201,7 +1201,11 @@
       "staffOverride": "Upraveno personálem",
       "noImportedValue": "Nezadáno",
       "maxGuests": "Maximálně {max} pro toto vozidlo",
-      "guestExceedsCapacity": "Počet hostů překračuje kapacitu vozidla (max. {max})"
+      "guestExceedsCapacity": "Počet hostů překračuje kapacitu vozidla (max. {max})",
+      "driversOnForm": "Ve formuláři nájemce: {n} řidič(i) ({names}).",
+      "noDriversOnForm": "Ve formuláři nájemce zatím nejsou řidiči.",
+      "editDrivers": "Upravit řidiče",
+      "addDrivers": "Přidat řidiče"
     },
     "summary": {
       "customer": "Zákazník",
@@ -1309,7 +1313,8 @@
       "contract": "Smlouva",
       "edit": "Upravit rezervaci",
       "more": "Připomínky, platba a interní poznámky",
-      "whatsappGreeting": "Dobrý den {name}, k vaší rezervaci {number}:"
+      "whatsappGreeting": "Dobrý den {name}, k vaší rezervaci {number}:",
+      "actionsHint": "↓ přejde na danou část stránky · ▾ otevře panel (dalším klepnutím se zavře)"
     }
   },
   "staffTeamMember": {
@@ -3672,7 +3677,8 @@
       "send": "E-mail se nepodařilo odeslat.",
       "noEmail": "Tato rezervace nemá e-mail hosta."
     },
-    "fillIn": "Vyplnit"
+    "fillIn": "Vyplnit",
+    "helper": "Pro smlouvu: adresa a doklad nájemce a všichni řidiči s řidičským průkazem. Vyplňte sami nebo pošlete hostovi odkaz na check-in."
   },
   "checkinEmail": {
     "subject": "Váš online check-in – {company}",

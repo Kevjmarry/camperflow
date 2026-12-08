@@ -16,6 +16,7 @@ import type { BookingFormData } from "@/components/bookings/BookingEditForm";
 import { locales, type Locale } from "@/i18n";
 import { isHandoverStage } from "@/lib/checklists/handoverStage";
 import BookingRenterDetails from "@/components/staff/BookingRenterDetails";
+import BookingDriversHint from '@/components/staff/BookingDriversHint';
 import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import AddonRequestsList from "@/components/staff/AddonRequestsList";
@@ -363,6 +364,16 @@ export default function BookingDetailPage() {
   // Density audit: folded sections of the booking page.
   const [shareOpen, setShareOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  // Quick actions (Kevin #3): the section a jump button scrolled to is outlined for a moment.
+  const [flashId, setFlashId] = useState<string | null>(null);
+  const jumpTo = (id: string) => {
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    setFlashId(id);
+    setTimeout(() => setFlashId((f) => (f === id ? null : f)), 1600);
+  };
+  const flashStyle = (id: string): React.CSSProperties => (flashId === id
+    ? { outline: '2px solid rgb(var(--primary))', outlineOffset: 4, borderRadius: 'var(--radius)', transition: 'outline-color 0.3s' }
+    : {});
   // Opened from an Operations reminder (…#reminders): start with the reminders open.
   const [moreOpen, setMoreOpen] = useState(() => typeof window !== 'undefined' && window.location.hash === '#reminders');
   const [allCustomers, setAllCustomers] = useState<{ id: string; full_name: string | null }[]>([]);
@@ -1378,7 +1389,8 @@ export default function BookingDetailPage() {
 
           {/* Quick actions: the things staff do most, one tap away (density audit). */}
           <div data-testid="booking-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-            <a href="#booking-checklists" className="btn btn-secondary" data-testid="booking-action-checklists" style={{ textDecoration: 'none', fontSize: '14px' }}>{t("layout.checklists")}</a>
+            <button type="button" className="btn btn-secondary" data-testid="booking-action-checklists"
+              onClick={() => jumpTo('booking-checklists')} style={{ fontSize: '14px' }}>{t("layout.checklists")} ↓</button>
             {(() => {
               // WhatsApp the renter (needs a country code on the number); opens the staff member's own WhatsApp.
               const first = (booking.customer_name ?? '').replace(/^(\[\?\]|\?)\s*/, '').trim().split(/\s+/)[0] ?? '';
@@ -1388,16 +1400,36 @@ export default function BookingDetailPage() {
                   style={{ textDecoration: 'none', fontSize: '14px', color: '#128C7E', fontWeight: 600 }}>WhatsApp</a>
               );
             })()}
-            <button type="button" className="btn btn-secondary" data-testid="booking-action-share" aria-expanded={shareOpen}
-              onClick={() => setShareOpen((o) => !o)} style={{ fontSize: '14px' }}>{t("layout.share")}</button>
-            <a href="#booking-contract" className="btn btn-secondary" data-testid="booking-action-contract" style={{ textDecoration: 'none', fontSize: '14px' }}>{t("layout.contract")}</a>
-            <button type="button" className="btn btn-secondary" data-testid="booking-action-edit" aria-expanded={editOpen}
-              onClick={() => { setEditOpen(true); setTimeout(() => document.getElementById('booking-edit')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }}
-              style={{ fontSize: '14px' }}>{t("layout.edit")}</button>
+            <button type="button" className="btn btn-secondary" data-testid="booking-action-contract"
+              onClick={() => jumpTo('booking-contract')} style={{ fontSize: '14px' }}>{t("layout.contract")} ↓</button>
+            {/* Share and Edit open a panel: the button stays pressed while it is open. */}
+            <button type="button" className={shareOpen ? 'btn btn-primary' : 'btn btn-secondary'} data-testid="booking-action-share"
+              aria-expanded={shareOpen} aria-pressed={shareOpen}
+              onClick={() => { const open = !shareOpen; setShareOpen(open); if (open) jumpTo('booking-share'); }}
+              style={{ fontSize: '14px' }}>{t("layout.share")} {shareOpen ? '▴' : '▾'}</button>
+            <button type="button" className={editOpen ? 'btn btn-primary' : 'btn btn-secondary'} data-testid="booking-action-edit"
+              aria-expanded={editOpen} aria-pressed={editOpen}
+              onClick={() => { const open = !editOpen; setEditOpen(open); if (open) jumpTo('booking-edit'); }}
+              style={{ fontSize: '14px' }}>{t("layout.edit")} {editOpen ? '▴' : '▾'}</button>
           </div>
+          <p data-testid="booking-actions-hint" style={{ margin: 'calc(-1 * var(--space-4)) 0 0', fontSize: '12px', color: 'rgb(var(--muted))' }}>
+            {t("layout.actionsHint")}
+          </p>
+
+          {/* ── Guest Access: opened by "Share with guest", right under the buttons ── */}
+          {shareOpen && (
+          <div id="booking-share" style={{ scrollMarginTop: 80, ...flashStyle('booking-share') }}>
+          <GuestAccessBlock
+            bookingNumber={booking.booking_number}
+            guestAccessToken={booking.guest_access_token}
+            guestLocale={guestLocale}
+            t={t as (key: string) => string}
+          />
+          </div>
+          )}
 
           {/* Checklists first: the main job on handover and return days. */}
-          <div id="booking-checklists" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', scrollMarginTop: 80 }}>
+          <div id="booking-checklists" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', scrollMarginTop: 80, ...flashStyle('booking-checklists') }}>
           {booking.status === 'confirmed' && handoverCompleted && selectedVehicle?.status !== 'preparing' && (
             <div style={{
               padding: 'var(--space-3) var(--space-4)',
@@ -1419,21 +1451,11 @@ export default function BookingDetailPage() {
           </div>
           </div>
 
-          <div id="booking-contract" style={{ scrollMarginTop: 80 }}>
+          <div id="booking-contract" style={{ scrollMarginTop: 80, ...flashStyle('booking-contract') }}>
             <ContractCard bookingId={booking.id} />
           </div>
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
-
-          {/* ── Guest Access ─────────────────────────────────────────────── */}
-          {shareOpen && (
-          <GuestAccessBlock
-            bookingNumber={booking.booking_number}
-            guestAccessToken={booking.guest_access_token}
-            guestLocale={guestLocale}
-            t={t as (key: string) => string}
-          />
-          )}
 
           {/* ── Renter & drivers / online check-in (migration 106) ───────── */}
           {/* Times the guest chose from the company's slots (migration 122) */}
@@ -1444,7 +1466,6 @@ export default function BookingDetailPage() {
           <GuestReportsPanel bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
           {/* Trip photos the guest shared with marketing consent (migration 124) */}
           <GuestTripPhotos bookingId={booking.id} companyId={booking.company_id} />
-          <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
           <BookingArrivalCard bookingId={booking.id} companyId={booking.company_id} />
           {(booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at && (
             <p data-testid="id-photos-deleted" className="helper-text" style={{ margin: 0 }}>
@@ -1513,6 +1534,11 @@ export default function BookingDetailPage() {
                 {t("customer.linkedSuccess")}
               </p>
             )}
+          </div>
+
+          {/* Renter & drivers sit with the customer they belong to (Kevin #4). */}
+          <div id="booking-renter" style={{ scrollMarginTop: 80, ...flashStyle('booking-renter') }}>
+            <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
           </div>
 
           {/*
@@ -1754,6 +1780,9 @@ export default function BookingDetailPage() {
                       }
                     </select>
                     {renderMetaStatus(staffMeta[key], srcMeta[key])}
+                    {key === 'extra_driver' && (
+                      <BookingDriversHint bookingId={booking.id} companyId={booking.company_id} onEdit={() => jumpTo('booking-renter')} />
+                    )}
                   </div>
                 ))}
               </div>

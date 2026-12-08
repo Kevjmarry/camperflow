@@ -1201,7 +1201,11 @@
       "staffOverride": "Edited by staff",
       "noImportedValue": "Not provided",
       "maxGuests": "Maximum {max} for this vehicle",
-      "guestExceedsCapacity": "Guest count exceeds this vehicle's capacity (max {max})"
+      "guestExceedsCapacity": "Guest count exceeds this vehicle's capacity (max {max})",
+      "driversOnForm": "On the renter form: {n} driver(s) ({names}).",
+      "noDriversOnForm": "No drivers entered on the renter form yet.",
+      "editDrivers": "Edit drivers",
+      "addDrivers": "Add drivers"
     },
     "summary": {
       "customer": "Customer",
@@ -1309,7 +1313,8 @@
       "contract": "Contract",
       "edit": "Edit booking",
       "more": "Reminders, payment & internal notes",
-      "whatsappGreeting": "Hi {name}, about your booking {number}:"
+      "whatsappGreeting": "Hi {name}, about your booking {number}:",
+      "actionsHint": "↓ jumps to that part of the page · ▾ opens a panel (tap again to close)"
     }
   },
   "staffTeamMember": {
@@ -3672,7 +3677,8 @@
       "send": "The email could not be sent.",
       "noEmail": "This booking has no guest email address."
     },
-    "fillIn": "Fill in"
+    "fillIn": "Fill in",
+    "helper": "For the contract: the renter's address and ID, and every driver with their licence. Fill it in yourself or send the guest the check-in link."
   },
   "checkinEmail": {
     "subject": "Your online check-in – {company}",

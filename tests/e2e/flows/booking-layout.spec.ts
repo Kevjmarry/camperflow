@@ -67,3 +67,44 @@ test('a link from an Operations reminder (#reminders) opens the reminders', asyn
   await page.goto(`/${LOCALE}/staff/bookings/${tb!.bookingId}#reminders`);
   await expect(page.locator('#reminders')).toBeVisible({ timeout: 60_000 });
 });
+
+// Kevin #3: clear quick actions. ↓ jumps to a section, ▾ opens a panel that stays pressed.
+test('jump buttons scroll to their section; Share opens right under the buttons and stays pressed', async ({ page }) => {
+  await expect(page.getByTestId('booking-actions-hint')).toBeVisible();
+  await page.getByTestId('booking-action-contract').click();
+  await expect(page.locator('#booking-contract')).toBeInViewport({ timeout: 10_000 });
+
+  const share = page.getByTestId('booking-action-share');
+  await expect(share).toHaveAttribute('aria-pressed', 'false');
+  await share.click();
+  await expect(share).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#booking-share')).toBeInViewport({ timeout: 10_000 });
+  const shareBox = await page.locator('#booking-share').boundingBox();
+  const checklistsBox = await page.locator('#booking-checklists').boundingBox();
+  expect(shareBox && checklistsBox && shareBox.y < checklistsBox.y, 'guest link panel above the checklists').toBe(true);
+  await share.click();
+  await expect(share).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#booking-share')).toHaveCount(0);
+
+  const edit = page.getByTestId('booking-action-edit');
+  await edit.click();
+  await expect(edit).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#customer_name')).toBeVisible();
+  await edit.click();
+  await expect(page.locator('#customer_name')).toHaveCount(0);
+});
+
+// Kevin #4: renter & drivers sit with the customer; "Extra driver" shows the drivers on the form.
+test('renter & drivers explain themselves and the extra-driver field links to them', async ({ page }) => {
+  await expect(page.getByTestId('renter-helper')).toBeVisible({ timeout: 30_000 });
+  const renter = await page.locator('#booking-renter').boundingBox();
+  const contract = await page.locator('#booking-contract').boundingBox();
+  expect(renter && contract && renter.y > contract.y, 'renter section below the contract, next to the customer').toBe(true);
+
+  await page.getByTestId('booking-action-edit').click();
+  const hint = page.getByTestId('trip-drivers-hint');
+  await expect(hint).toBeVisible({ timeout: 30_000 });
+  await expect(hint).toHaveAttribute('data-count', '0');
+  await page.getByTestId('trip-drivers-edit').click();
+  await expect(page.getByTestId('renter-details')).toBeInViewport({ timeout: 10_000 });
+});

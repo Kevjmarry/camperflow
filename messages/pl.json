@@ -1201,7 +1201,11 @@
       "staffOverride": "Edytowano przez personel",
       "noImportedValue": "Nie podano",
       "maxGuests": "Maksymalnie {max} dla tego pojazdu",
-      "guestExceedsCapacity": "Liczba gości przekracza pojemność pojazdu (maks. {max})"
+      "guestExceedsCapacity": "Liczba gości przekracza pojemność pojazdu (maks. {max})",
+      "driversOnForm": "W formularzu najemcy: {n} kierowca(-ów) ({names}).",
+      "noDriversOnForm": "Brak kierowców w formularzu najemcy.",
+      "editDrivers": "Edytuj kierowców",
+      "addDrivers": "Dodaj kierowców"
     },
     "summary": {
       "customer": "Klient",
@@ -1309,7 +1313,8 @@
       "contract": "Umowa",
       "edit": "Edytuj rezerwację",
       "more": "Przypomnienia, płatność i notatki wewnętrzne",
-      "whatsappGreeting": "Dzień dobry {name}, w sprawie rezerwacji {number}:"
+      "whatsappGreeting": "Dzień dobry {name}, w sprawie rezerwacji {number}:",
+      "actionsHint": "↓ przechodzi do tej części strony · ▾ otwiera panel (stuknij ponownie, aby zamknąć)"
     }
   },
   "staffTeamMember": {
@@ -3672,7 +3677,8 @@
       "send": "Nie udało się wysłać e-maila.",
       "noEmail": "Ta rezerwacja nie ma adresu e-mail gościa."
     },
-    "fillIn": "Wypełnij"
+    "fillIn": "Wypełnij",
+    "helper": "Do umowy: adres i dokument najemcy oraz wszyscy kierowcy z prawem jazdy. Wypełnij sam lub wyślij gościowi link do odprawy."
   },
   "checkinEmail": {
     "subject": "Twoja odprawa online – {company}",

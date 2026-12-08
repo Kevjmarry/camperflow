@@ -1201,7 +1201,11 @@
       "staffOverride": "Durch Mitarbeiter bearbeitet",
       "noImportedValue": "Nicht angegeben",
       "maxGuests": "Maximal {max} für dieses Fahrzeug",
-      "guestExceedsCapacity": "Gästezahl überschreitet die Fahrzeugkapazität (max. {max})"
+      "guestExceedsCapacity": "Gästezahl überschreitet die Fahrzeugkapazität (max. {max})",
+      "driversOnForm": "Im Mieterformular: {n} Fahrer ({names}).",
+      "noDriversOnForm": "Noch keine Fahrer im Mieterformular.",
+      "editDrivers": "Fahrer bearbeiten",
+      "addDrivers": "Fahrer hinzufügen"
     },
     "summary": {
       "customer": "Kunde",
@@ -1309,7 +1313,8 @@
       "contract": "Vertrag",
       "edit": "Buchung bearbeiten",
       "more": "Erinnerungen, Zahlung & interne Notizen",
-      "whatsappGreeting": "Hallo {name}, zu Ihrer Buchung {number}:"
+      "whatsappGreeting": "Hallo {name}, zu Ihrer Buchung {number}:",
+      "actionsHint": "↓ springt zu diesem Teil der Seite · ▾ öffnet ein Feld (nochmal tippen zum Schließen)"
     }
   },
   "staffTeamMember": {
@@ -3672,7 +3677,8 @@
       "send": "Die E-Mail konnte nicht gesendet werden.",
       "noEmail": "Diese Buchung hat keine E-Mail-Adresse des Gastes."
     },
-    "fillIn": "Ausfüllen"
+    "fillIn": "Ausfüllen",
+    "helper": "Für den Vertrag: Adresse und Ausweis des Mieters sowie alle Fahrer mit Führerschein. Selbst ausfüllen oder dem Gast den Check-in-Link senden."
   },
   "checkinEmail": {
     "subject": "Ihr Online-Check-in – {company}",

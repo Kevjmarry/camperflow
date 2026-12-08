@@ -126,6 +126,7 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
         <h3 style={{ fontSize: 14, fontWeight: 600, color: 'rgb(var(--muted))', margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('title')}</h3>
         <span data-testid="renter-status" data-status={verified ? 'verified' : meta.submitted_at ? 'submitted' : 'empty'} style={muted}>{status}</span>
       </div>
+      <p data-testid="renter-helper" style={{ ...muted, margin: 0 }}>{t('helper')}</p>
 
       {loaded && !opened && !meta.exists && !meta.submitted_at && (
         <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
