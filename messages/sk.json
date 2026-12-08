@@ -860,6 +860,22 @@
         "importLink": "Zrýchlite nastavenie: nahrajte VOP alebo zmluvu",
         "showDone": "Zobraziť hotové kroky ({count})",
         "hideDone": "Skryť hotové kroky"
+      },
+      "arrange": {
+        "open": "Usporiadať dlaždice",
+        "done": "Hotovo",
+        "hint": "Zoraďte dlaždice podľa seba: ↑ ↓ alebo potiahnutím. „Začíname“ zostáva vždy hore. Uložené v tomto zariadení.",
+        "up": "Posunúť {name} vyššie",
+        "down": "Posunúť {name} nižšie",
+        "reset": "Obnoviť poradie",
+        "tiles": {
+          "timeline": "Časová os rezervácií",
+          "missed": "Zmeškané odovzdania",
+          "attention": "Vyžaduje pozornosť",
+          "nextUp": "Najbližšie vyzdvihnutie a vrátenie",
+          "reminders": "Pripomienky",
+          "onRent": "Práve prenajaté"
+        }
       }
     },
     "checklistsPage": {

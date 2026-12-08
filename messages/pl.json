@@ -860,6 +860,22 @@
         "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę",
         "showDone": "Pokaż ukończone kroki ({count})",
         "hideDone": "Ukryj ukończone kroki"
+      },
+      "arrange": {
+        "open": "Ułóż kafelki",
+        "done": "Gotowe",
+        "hint": "Ułóż kafelki w wybranej kolejności: ↑ ↓ lub przeciągnij. „Pierwsze kroki” zawsze zostaje na górze. Zapisane na tym urządzeniu.",
+        "up": "Przesuń {name} w górę",
+        "down": "Przesuń {name} w dół",
+        "reset": "Przywróć kolejność",
+        "tiles": {
+          "timeline": "Oś czasu rezerwacji",
+          "missed": "Pominięte wydania",
+          "attention": "Wymaga uwagi",
+          "nextUp": "Najbliższe wydanie i zwrot",
+          "reminders": "Przypomnienia",
+          "onRent": "Obecnie wynajęte"
+        }
       }
     },
     "checklistsPage": {

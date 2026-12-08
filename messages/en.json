@@ -860,6 +860,22 @@
         "importLink": "Speed up setup: upload your T&Cs or contract",
         "showDone": "Show finished steps ({count})",
         "hideDone": "Hide finished steps"
+      },
+      "arrange": {
+        "open": "Arrange tiles",
+        "done": "Done",
+        "hint": "Put the tiles in the order you like: ↑ ↓ or drag. Getting started always stays on top. Saved on this device.",
+        "up": "Move {name} up",
+        "down": "Move {name} down",
+        "reset": "Reset order",
+        "tiles": {
+          "timeline": "Vehicle booking timeline",
+          "missed": "Missed handovers",
+          "attention": "Attention needed",
+          "nextUp": "Next pickup & return",
+          "reminders": "Reminders",
+          "onRent": "On rent now"
+        }
       }
     },
     "checklistsPage": {

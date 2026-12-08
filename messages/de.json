@@ -860,6 +860,22 @@
         "importLink": "Einrichtung beschleunigen: AGB oder Mietvertrag hochladen",
         "showDone": "Erledigte Schritte anzeigen ({count})",
         "hideDone": "Erledigte Schritte ausblenden"
+      },
+      "arrange": {
+        "open": "Kacheln anordnen",
+        "done": "Fertig",
+        "hint": "Ordnen Sie die Kacheln wie gewünscht: ↑ ↓ oder ziehen. „Erste Schritte“ bleibt immer oben. Auf diesem Gerät gespeichert.",
+        "up": "{name} nach oben",
+        "down": "{name} nach unten",
+        "reset": "Reihenfolge zurücksetzen",
+        "tiles": {
+          "timeline": "Buchungszeitleiste",
+          "missed": "Verpasste Übergaben",
+          "attention": "Achtung",
+          "nextUp": "Nächste Abholung & Rückgabe",
+          "reminders": "Erinnerungen",
+          "onRent": "Gerade vermietet"
+        }
       }
     },
     "checklistsPage": {
