@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
 
     const { data: profile, error: profileError } = await supabase
       .from('staff_profiles')
-      .select('role, can_manage')
+      .select('company_id, role, can_manage')
       .eq('auth_user_id', user.id)
       .single();
 
@@ -24,8 +24,20 @@ export async function POST(req: NextRequest) {
     }
 
     const { bookingId } = await req.json();
-    if (!bookingId) {
+    if (!bookingId || typeof bookingId !== 'string') {
       return NextResponse.json({ error: 'bookingId required' }, { status: 400 });
+    }
+
+    // provisionBookingChecklists runs with the service role: only for a booking of the caller's
+    // own company, looked up with their own session (RLS + company_id).
+    const { data: booking } = await supabase
+      .from('bookings')
+      .select('id')
+      .eq('id', bookingId)
+      .eq('company_id', profile.company_id)
+      .maybeSingle();
+    if (!booking) {
+      return NextResponse.json({ error: 'not_found' }, { status: 404 });
     }
 
     const result = await provisionBookingChecklists(bookingId);

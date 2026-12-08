@@ -1,6 +1,7 @@
 import { createServiceClient } from '@/lib/supabase/server';
 import { NextRequest, NextResponse } from 'next/server';
 import { readGuestToken, guestBookingArgs } from '@/lib/guest/guestAccess';
+import { emailClient } from '@/lib/email/send';
 
 export async function POST(req: NextRequest) {
   let code: string | undefined;
@@ -47,8 +48,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'db_error' }, { status: 500 });
   }
 
-  // Fire-and-forget — email failure must not affect the guest response
-  sendFeedbackEmail(supabase, booking, code, message).catch((err) => {
+  // Awaited (a serverless function may stop once it has answered), but an e-mail failure must
+  // not affect the guest's response.
+  await sendFeedbackEmail(supabase, booking, code, message).catch((err) => {
     console.error('[feedback] email notification failed', err);
   });
 
@@ -97,17 +99,11 @@ async function sendFeedbackEmail(
     .filter((l) => l !== null)
     .join('\n');
 
-  await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: fromEmail,
-      to: toEmail,
-      subject: 'New guest feedback received',
-      text: lines,
-    }),
+  const result = await emailClient().emails.send({
+    from: fromEmail,
+    to: toEmail,
+    subject: 'New guest feedback received',
+    text: lines,
   });
+  if (result.error) console.error('[feedback] email failed', result.error);
 }
