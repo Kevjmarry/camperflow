@@ -7,6 +7,20 @@ import { isPushServiceEndpoint } from './types'
 
 const LOCALES = ['en', 'de', 'sk', 'pl', 'cs']
 
+// web-push 3.6 calls Node's url.parse() on every send, which prints a DEP0169 deprecation warning
+// that Vercel logs as an error. Drop only that warning; every other warning is printed as before.
+const g = globalThis as { __cfMuteDep0169?: boolean }
+if (!g.__cfMuteDep0169) {
+  g.__cfMuteDep0169 = true
+  const emit = process.emitWarning.bind(process) as (...args: unknown[]) => void
+  process.emitWarning = ((...args: unknown[]) => {
+    const [, opt, code] = args
+    const c = typeof opt === 'object' && opt !== null ? (opt as { code?: string }).code : code
+    if (c === 'DEP0169') return
+    emit(...args)
+  }) as typeof process.emitWarning
+}
+
 let configured = false
 export function pushConfigured(): boolean {
   if (configured) return true

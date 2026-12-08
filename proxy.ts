@@ -79,10 +79,19 @@ export async function proxy(request: NextRequest) {
       (staffProfile.role === "staff" || staffProfile.role === "admin");
   }
 
+  // A redirect must carry the cookies Supabase set or cleared above: when a stale login's refresh
+  // fails, the session cookie is cleared on `response`; without this the browser keeps the dead
+  // cookie and every visit fails (and logs) the same refresh again.
+  const redirectTo = (path: string) => {
+    const r = NextResponse.redirect(new URL(path, request.url));
+    for (const c of response.cookies.getAll()) r.cookies.set(c);
+    return r;
+  };
+
   // Staff login page logic (locale-safe)
   if (basePath === "/staff/login") {
     if (user && isStaff) {
-      return NextResponse.redirect(new URL(`/${activeLocale}/staff`, request.url));
+      return redirectTo(`/${activeLocale}/staff`);
     }
     return response;
   }
@@ -97,7 +106,7 @@ export async function proxy(request: NextRequest) {
   basePath !== "/staff/signup";
   if (isStaffRoute) {
     if (!user || !isStaff) {
-      return NextResponse.redirect(new URL(`/${activeLocale}/`, request.url));
+      return redirectTo(`/${activeLocale}/`);
     }
   }
 
