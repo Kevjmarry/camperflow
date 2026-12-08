@@ -652,7 +652,8 @@
         "inDaysShort": "za {count}d",
         "showAll": "Pokaż wszystkie ({count})",
         "showFewer": "Pokaż mniej",
-        "nextPickupLabel": "Następny odbiór"
+        "nextPickupLabel": "Następny odbiór",
+        "whatsappGreeting": "Dzień dobry {name}, jak mija podróż?"
       },
       "summary": {
         "pickupsToday": "Odbiory dzisiaj",
@@ -1302,7 +1303,8 @@
       "share": "Udostępnij gościowi",
       "contract": "Umowa",
       "edit": "Edytuj rezerwację",
-      "more": "Przypomnienia, płatność i notatki wewnętrzne"
+      "more": "Przypomnienia, płatność i notatki wewnętrzne",
+      "whatsappGreeting": "Dzień dobry {name}, w sprawie rezerwacji {number}:"
     }
   },
   "staffTeamMember": {

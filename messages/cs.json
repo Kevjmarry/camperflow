@@ -652,7 +652,8 @@
         "inDaysShort": "za {count}d",
         "showAll": "Zobrazit vše ({count})",
         "showFewer": "Zobrazit méně",
-        "nextPickupLabel": "Příští vyzvednutí"
+        "nextPickupLabel": "Příští vyzvednutí",
+        "whatsappGreeting": "Dobrý den {name}, jak se vám daří na cestě?"
       },
       "summary": {
         "pickupsToday": "Vyzvednutí dnes",
@@ -1302,7 +1303,8 @@
       "share": "Sdílet s hostem",
       "contract": "Smlouva",
       "edit": "Upravit rezervaci",
-      "more": "Připomínky, platba a interní poznámky"
+      "more": "Připomínky, platba a interní poznámky",
+      "whatsappGreeting": "Dobrý den {name}, k vaší rezervaci {number}:"
     }
   },
   "staffTeamMember": {

@@ -652,7 +652,8 @@
         "inDaysShort": "{count, plural, one {in 1 Tag} other {in # Tagen}}",
         "showAll": "Alle anzeigen ({count})",
         "showFewer": "Weniger anzeigen",
-        "nextPickupLabel": "Nächste Abholung"
+        "nextPickupLabel": "Nächste Abholung",
+        "whatsappGreeting": "Hallo {name}, wie läuft Ihre Reise?"
       },
       "summary": {
         "pickupsToday": "Abholungen heute",
@@ -1302,7 +1303,8 @@
       "share": "Mit Gast teilen",
       "contract": "Vertrag",
       "edit": "Buchung bearbeiten",
-      "more": "Erinnerungen, Zahlung & interne Notizen"
+      "more": "Erinnerungen, Zahlung & interne Notizen",
+      "whatsappGreeting": "Hallo {name}, zu Ihrer Buchung {number}:"
     }
   },
   "staffTeamMember": {

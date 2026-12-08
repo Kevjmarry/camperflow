@@ -659,7 +659,8 @@
         "inDaysShort": "in {count}d",
         "showAll": "Show all ({count})",
         "showFewer": "Show fewer",
-        "nextPickupLabel": "Next pickup"
+        "nextPickupLabel": "Next pickup",
+        "whatsappGreeting": "Hi {name}, how is your trip going?"
       },
       "summary": {
         "pickupsToday": "Pickups today",
@@ -1302,7 +1303,8 @@
       "share": "Share with guest",
       "contract": "Contract",
       "edit": "Edit booking",
-      "more": "Reminders, payment & internal notes"
+      "more": "Reminders, payment & internal notes",
+      "whatsappGreeting": "Hi {name}, about your booking {number}:"
     }
   },
   "staffTeamMember": {

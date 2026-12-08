@@ -8,6 +8,8 @@ export interface OpsOnRentRow {
   id: string
   bookingNumber: string
   customerName: string
+  /** Renter's phone (bookings.customer_phone), for the WhatsApp link; null when unknown. */
+  customerPhone: string | null
   vehicleName: string
   vehicleId: string | null
   returnAt: string
@@ -70,6 +72,14 @@ export async function getOpsOnRentNow(): Promise<OpsOnRentRow[]> {
     upcomingByVehicle.get(u.vehicle_id)!.push({ id: u.id, pickupAt: u.pickup_at })
   }
 
+  // Phones for the WhatsApp link (ops_bookings has none). Scoped by company_id on top of RLS.
+  const { data: phones } = await supabase
+    .from('bookings')
+    .select('id, customer_phone')
+    .eq('company_id', companyId)
+    .in('id', onRent.map((b) => b.id))
+  const phoneById = new Map((phones ?? []).map((p) => [p.id as string, (p.customer_phone as string | null) ?? null]))
+
   const MS_PER_DAY = 1000 * 60 * 60 * 24
 
   return onRent.map((b) => {
@@ -100,6 +110,7 @@ export async function getOpsOnRentNow(): Promise<OpsOnRentRow[]> {
       id: b.id,
       bookingNumber: b.booking_number ?? '',
       customerName: b.customer_name ?? '',
+      customerPhone: phoneById.get(b.id) ?? null,
       vehicleName: b.vehicle_name ?? '',
       vehicleId: b.vehicle_id ?? null,
       returnAt: b.return_at,

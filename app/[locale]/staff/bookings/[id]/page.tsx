@@ -24,6 +24,7 @@ import BookingSlotNote from "@/components/staff/BookingSlotNote";
 import GuestReportsPanel from "@/components/staff/GuestReportsPanel";
 import GuestTripPhotos from "@/components/staff/GuestTripPhotos";
 import { isPayInFull, daysBetween, payInFullDays } from "@/lib/booking/payInFull";
+import { whatsappLink } from "@/lib/customers/whatsapp";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -1378,6 +1379,15 @@ export default function BookingDetailPage() {
           {/* Quick actions: the things staff do most, one tap away (density audit). */}
           <div data-testid="booking-actions" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
             <a href="#booking-checklists" className="btn btn-secondary" data-testid="booking-action-checklists" style={{ textDecoration: 'none', fontSize: '14px' }}>{t("layout.checklists")}</a>
+            {(() => {
+              // WhatsApp the renter (needs a country code on the number); opens the staff member's own WhatsApp.
+              const first = (booking.customer_name ?? '').replace(/^(\[\?\]|\?)\s*/, '').trim().split(/\s+/)[0] ?? '';
+              const href = whatsappLink(booking.customer_phone, t("layout.whatsappGreeting", { name: first, number: booking.booking_number }));
+              return href && (
+                <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-secondary" data-testid="booking-action-whatsapp"
+                  style={{ textDecoration: 'none', fontSize: '14px', color: '#128C7E', fontWeight: 600 }}>WhatsApp</a>
+              );
+            })()}
             <button type="button" className="btn btn-secondary" data-testid="booking-action-share" aria-expanded={shareOpen}
               onClick={() => setShareOpen((o) => !o)} style={{ fontSize: '14px' }}>{t("layout.share")}</button>
             <a href="#booking-contract" className="btn btn-secondary" data-testid="booking-action-contract" style={{ textDecoration: 'none', fontSize: '14px' }}>{t("layout.contract")}</a>
