@@ -2792,6 +2792,8 @@
       "reviewRequests": "Review requests sent: {n}",
       "feedbackTitle": "Feedback from the guest page",
       "feedbackNone": "No feedback yet.",
+      "feedbackDelete": "Delete",
+      "feedbackDeleteConfirm": "Delete this feedback? This cannot be undone.",
       "stats": {
         "trips": "Trips",
         "firstTrip": "First trip",

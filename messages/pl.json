@@ -2792,6 +2792,8 @@
       "reviewRequests": "Wysłane prośby o opinię: {n}",
       "feedbackTitle": "Uwagi ze strony gościa",
       "feedbackNone": "Brak uwag.",
+      "feedbackDelete": "Usuń",
+      "feedbackDeleteConfirm": "Usunąć tę uwagę? Tego nie można cofnąć.",
       "stats": {
         "trips": "Podróże",
         "firstTrip": "Pierwsza podróż",

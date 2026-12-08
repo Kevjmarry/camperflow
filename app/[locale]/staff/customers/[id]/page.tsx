@@ -5,6 +5,7 @@ import PageContainer from "@/components/PageContainer";
 import BackLink from "@/components/staff/BackLink";
 import { getTranslations } from "next-intl/server";
 import { whatsappLink } from "@/lib/customers/whatsapp";
+import ConfirmSubmitButton from "@/components/staff/customers/ConfirmSubmitButton";
 
 export const dynamic = "force-dynamic";
 
@@ -175,6 +176,19 @@ export default async function CustomerDetailPage({
     redirect(`/${locale}/staff/customers/${id}?saved=1`);
   }
 
+  // Managers can delete guest feedback (migration 144: RLS allows it for admin / can_manage only).
+  async function deleteFeedback(fd: FormData) {
+    "use server";
+    const feedbackId = (fd.get("feedback_id") as string | null) ?? "";
+    const supa = await createClient();
+    const { data: { user } } = await supa.auth.getUser();
+    if (!user) redirect(`/${locale}/staff/login`);
+    const { data: prof } = await supa.from("staff_profiles").select("company_id").eq("auth_user_id", user.id).maybeSingle();
+    if (!prof?.company_id || !/^[0-9a-f-]{36}$/i.test(feedbackId)) redirect(`/${locale}/staff/customers/${id}?error=1`);
+    const { error: delErr } = await supa.from("guest_feedback").delete().eq("id", feedbackId).eq("company_id", prof.company_id);
+    redirect(`/${locale}/staff/customers/${id}${delErr ? "?error=1" : ""}`);
+  }
+
   // ── Everything else about the client, in parallel ─────────────────────────
   const { data: bookingsData } = await supabase
     .from("bookings")
@@ -188,7 +202,7 @@ export default async function CustomerDetailPage({
 
   const none = { data: [] as never[] };
   const vehicleIds = [...new Set(bookings.map((b) => b.vehicle_id).filter((v): v is string => !!v))];
-  const [rentersRes, driversRes, feedbackRes, usesRes, settingsRes, vehiclesRes] = await Promise.all([
+  const [rentersRes, driversRes, feedbackRes, usesRes, settingsRes, vehiclesRes, manageRes] = await Promise.all([
     bookingIds.length
       ? supabase.from("booking_renters")
           .select("booking_id, renter_type, street, postal_code, city, country, date_of_birth, id_document_number, company_name, company_ico, company_dic")
@@ -211,7 +225,9 @@ export default async function CustomerDetailPage({
     vehicleIds.length
       ? supabase.from("vehicles").select("id, name").eq("company_id", companyId).in("id", vehicleIds)
       : none,
+    supabase.rpc("current_staff_can_manage"),
   ]);
+  const canManage = manageRes.data === true;
   const vehicleName: Record<string, string> = Object.fromEntries(
     ((vehiclesRes.data as { id: string; name: string | null }[] | null) ?? []).map((v) => [v.id, v.name ?? ""]));
 
@@ -379,7 +395,21 @@ export default async function CustomerDetailPage({
                   ) : feedback.map((f) => (
                     <blockquote key={f.id} style={{ margin: 0, padding: "var(--space-2) var(--space-3)", borderLeft: "3px solid rgb(var(--border))", fontSize: "14px" }}>
                       <div style={{ whiteSpace: "pre-wrap" }}>{f.message}</div>
-                      <div style={{ ...muted, marginTop: 4 }}>{f.booking_code} · {formatDate(f.created_at, locale)}</div>
+                      <div style={{ ...muted, marginTop: 4, display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
+                        <span>{f.booking_code} · {formatDate(f.created_at, locale)}</span>
+                        {canManage && (
+                          <form action={deleteFeedback} style={{ margin: 0 }}>
+                            <input type="hidden" name="feedback_id" value={f.id} />
+                            <ConfirmSubmitButton
+                              confirmText={t("profile.feedbackDeleteConfirm")}
+                              testId={`customer-feedback-delete-${f.id}`}
+                              style={{ background: "none", border: "none", padding: 0, color: "rgb(var(--danger))", cursor: "pointer", fontSize: "13px", textDecoration: "underline" }}
+                            >
+                              {t("profile.feedbackDelete")}
+                            </ConfirmSubmitButton>
+                          </form>
+                        )}
+                      </div>
                     </blockquote>
                   ))}
                 </div>

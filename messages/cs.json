@@ -2792,6 +2792,8 @@
       "reviewRequests": "Odeslané žádosti o recenzi: {n}",
       "feedbackTitle": "Zpětná vazba ze stránky hosta",
       "feedbackNone": "Zatím žádná zpětná vazba.",
+      "feedbackDelete": "Smazat",
+      "feedbackDeleteConfirm": "Smazat tuto zpětnou vazbu? Nelze to vrátit zpět.",
       "stats": {
         "trips": "Cesty",
         "firstTrip": "První cesta",

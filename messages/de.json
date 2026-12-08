@@ -2792,6 +2792,8 @@
       "reviewRequests": "Gesendete Bewertungsanfragen: {n}",
       "feedbackTitle": "Feedback von der Gästeseite",
       "feedbackNone": "Noch kein Feedback.",
+      "feedbackDelete": "Löschen",
+      "feedbackDeleteConfirm": "Dieses Feedback löschen? Das kann nicht rückgängig gemacht werden.",
       "stats": {
         "trips": "Reisen",
         "firstTrip": "Erste Reise",

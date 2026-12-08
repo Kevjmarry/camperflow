@@ -8,9 +8,12 @@ import { createTestBooking, type TestBooking } from '../fixtures/checklist-data'
 //    any other booking id is "not found". The own booking still works.
 // 2. Guest feedback is saved and answered "ok"; the company e-mail is now awaited and goes
 //    through the shared sender (dry-run on previews).
+// 3. Managers delete guest feedback on the client profile (migration 144); the test cleans up its
+//    own feedback that way.
 
 let db: SupabaseClient;
 let tb: TestBooking | null = null;
+let customerId: string | null = null;
 const RUN = Date.now().toString(36);
 
 test.beforeAll(async () => {
@@ -19,6 +22,9 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
+  if (tb) await db.from('guest_feedback').delete().eq('booking_code', tb.bookingNumber).eq('company_id', DEMO_COMPANY_ID);
+  if (tb) await db.from('bookings').update({ customer_id: null }).eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
+  if (customerId) await db.from('customers').delete().eq('id', customerId).eq('company_id', DEMO_COMPANY_ID);
   if (tb) await db.from('bookings').delete().eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
 });
 
@@ -58,4 +64,36 @@ test('guest feedback is saved and answered ok', async ({ page }) => {
     .eq('booking_code', tb!.bookingNumber).eq('company_id', DEMO_COMPANY_ID);
   expect(saved.error).toBeNull();
   expect(saved.data?.map((r) => r.message)).toContain(message);
+});
+
+test('a manager deletes guest feedback on the client profile', async ({ page }) => {
+  const message = `E2E feedback to delete ${RUN}`;
+  const { data } = await db.from('bookings').select('guest_access_token')
+    .eq('id', tb!.bookingId).eq('company_id', DEMO_COMPANY_ID).single();
+  const sent = await page.request.post('/api/guest/feedback', {
+    data: { code: tb!.bookingNumber, token: data!.guest_access_token as string, message },
+  });
+  expect(sent.status()).toBe(200);
+
+  const c = await db.from('customers').insert({ company_id: DEMO_COMPANY_ID, full_name: `Fiona E2E-FB-${RUN}`, phone: '+000000003' })
+    .select('id').single();
+  expect(c.error).toBeNull();
+  customerId = c.data!.id as string;
+  const u = await db.from('bookings').update({ customer_id: customerId }).eq('id', tb!.bookingId).eq('company_id', DEMO_COMPANY_ID);
+  expect(u.error).toBeNull();
+
+  const row = await db.from('guest_feedback').select('id').eq('booking_code', tb!.bookingNumber)
+    .eq('company_id', DEMO_COMPANY_ID).eq('message', message).single();
+  expect(row.error).toBeNull();
+  const feedbackId = row.data!.id as string;
+
+  await page.goto(`/en/staff/customers/${customerId}`);
+  const feedback = page.getByTestId('customer-feedback');
+  await expect(feedback).toContainText(message, { timeout: 60_000 });
+  page.once('dialog', (d) => d.accept());
+  await page.getByTestId(`customer-feedback-delete-${feedbackId}`).click();
+  await expect(feedback).not.toContainText(message, { timeout: 30_000 });
+
+  const gone = await db.from('guest_feedback').select('id').eq('id', feedbackId);
+  expect(gone.data).toEqual([]);
 });
