@@ -3227,7 +3227,10 @@
       "noPermission": "Only admins can change seasons.",
       "year": "Year",
       "prevYear": "Previous year",
-      "nextYear": "Next year"
+      "nextYear": "Next year",
+      "newSeason": "+ New season",
+      "emptyHint": "Select days on the calendar to create your first season: tap the first day, then the last (or drag with a mouse). Then name it below and press Add season.",
+      "newHint": "Select days for a new season: tap the first day, then the last (or drag). They fill in the form below; name the season and press Add season."
     },
     "tabs": {
       "prices": "Prices",

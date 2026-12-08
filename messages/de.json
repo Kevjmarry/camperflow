@@ -3227,7 +3227,10 @@
       "noPermission": "Nur Admins können Saisons ändern.",
       "year": "Jahr",
       "prevYear": "Vorjahr",
-      "nextYear": "Nächstes Jahr"
+      "nextYear": "Nächstes Jahr",
+      "newSeason": "+ Neue Saison",
+      "emptyHint": "Wählen Sie Tage im Kalender, um Ihre erste Saison anzulegen: ersten Tag antippen, dann den letzten (oder mit der Maus ziehen). Dann unten benennen und auf Saison hinzufügen tippen.",
+      "newHint": "Tage für eine neue Saison wählen: ersten Tag antippen, dann den letzten (oder ziehen). Sie erscheinen im Formular unten; Saison benennen und auf Saison hinzufügen tippen."
     },
     "tabs": {
       "prices": "Preise",

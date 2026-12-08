@@ -11,15 +11,21 @@ import { addDays, changedSeasons, paint, seasonOn, type DateRange, type SeasonDa
 // (save_season_calendar), so dates can move between seasons without a half-saved state.
 
 type CalSeason = { id: string; name: string; ranges: DateRange[] };
-type Props = { seasons: CalSeason[]; canEdit: boolean; onSaved: () => Promise<void> | void };
+// onNewRange: the "+ New season" brush — picked days fill the season form instead of painting.
+// pending: the date ranges currently in that form, outlined so staff see what they picked.
+type Props = {
+  seasons: CalSeason[]; canEdit: boolean; onSaved: () => Promise<void> | void;
+  onNewRange?: (start: string, end: string) => void; pending?: DateRange[];
+};
 
 const COLORS = ["#60a5fa", "#f59e0b", "#34d399", "#f472b6", "#a78bfa", "#f87171", "#2dd4bf", "#facc15"];
 const ERASE = "__erase__";
+const NEW = "__new__";
 
 const toDates = (seasons: CalSeason[]): SeasonDates =>
   Object.fromEntries(seasons.map((s) => [s.id, s.ranges.map((r) => ({ start_date: r.start_date, end_date: r.end_date }))]));
 
-export default function SeasonCalendar({ seasons, canEdit, onSaved }: Props) {
+export default function SeasonCalendar({ seasons, canEdit, onSaved, onNewRange, pending = [] }: Props) {
   const t = useTranslations("staffPricing.calendar");
   const locale = useLocale();
   const supabase = useMemo(() => createClient(), []);
@@ -28,7 +34,7 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved }: Props) {
   const [draft, setDraft] = useState<SeasonDates | null>(null); // null = no unsaved changes
   const dates = draft ?? saved;
   const [year, setYear] = useState(() => new Date().getFullYear());
-  const [brush, setBrush] = useState<string>(seasons[0]?.id ?? ERASE);
+  const [brush, setBrush] = useState<string>(seasons[0]?.id ?? (onNewRange ? NEW : ERASE));
   const [anchor, setAnchor] = useState<string | null>(null); // first day of a tap-tap selection
   const [drag, setDrag] = useState<{ from: string; to: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -50,6 +56,10 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved }: Props) {
 
   const apply = (a: string, b: string) => {
     if (!canEdit) return;
+    if (brush === NEW) {
+      if (onNewRange) onNewRange(a <= b ? a : b, a <= b ? b : a);
+      return;
+    }
     setDraft(paint(dates, brush === ERASE ? null : brush, a, b));
     setMsg(null);
   };
@@ -60,6 +70,8 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved }: Props) {
     const [lo, hi] = sel.from <= sel.to ? [sel.from, sel.to] : [sel.to, sel.from];
     return lo <= d && d <= hi;
   };
+
+  const isPending = (d: string) => brush === NEW && pending.some((r) => r.start_date && r.end_date && r.start_date <= d && d <= r.end_date);
 
   const dayAt = (x: number, y: number) =>
     (document.elementFromPoint(x, y) as HTMLElement | null)?.closest<HTMLElement>("[data-date]")?.dataset.date ?? null;
@@ -118,14 +130,20 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved }: Props) {
 
       {canEdit && (
         <>
-          <p style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))" }}>{t("hint")}</p>
+          <p data-testid="cal-hint" style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))" }}>
+            {seasons.length === 0 ? t("emptyHint") : brush === NEW ? t("newHint") : t("hint")}
+          </p>
           <div role="radiogroup" aria-label={t("brush")} style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)" }}>
-            {[...seasons.map((s) => ({ id: s.id, label: s.name, c: color[s.id] })), { id: ERASE, label: t("eraser"), c: "transparent" }].map((b) => (
-              <button key={b.id} type="button" role="radio" aria-checked={brush === b.id} data-testid={`cal-brush-${b.id === ERASE ? "erase" : b.id}`}
+            {[
+              ...(onNewRange ? [{ id: NEW, label: t("newSeason"), c: "transparent" }] : []),
+              ...seasons.map((s) => ({ id: s.id, label: s.name, c: color[s.id] })),
+              ...(seasons.length ? [{ id: ERASE, label: t("eraser"), c: "transparent" }] : []),
+            ].map((b) => (
+              <button key={b.id} type="button" role="radio" aria-checked={brush === b.id} data-testid={`cal-brush-${b.id === ERASE ? "erase" : b.id === NEW ? "new" : b.id}`}
                 onClick={() => { setBrush(b.id); setAnchor(null); }}
                 className="btn btn-secondary"
                 style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "13px", outline: brush === b.id ? "2px solid rgb(var(--brand))" : "none", outlineOffset: 1 }}>
-                <span aria-hidden style={{ width: 12, height: 12, borderRadius: 3, background: b.c, border: b.id === ERASE ? "1px dashed rgb(var(--muted))" : "none" }} />
+                <span aria-hidden style={{ width: 12, height: 12, borderRadius: 3, background: b.c, border: b.id === ERASE || b.id === NEW ? "1px dashed rgb(var(--muted))" : "none", display: b.id === NEW ? "none" : undefined }} />
                 {b.label}
               </button>
             ))}
@@ -149,7 +167,7 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved }: Props) {
                 {Array.from({ length: daysIn }, (_, i) => {
                   const d = addDays(first, i);
                   const sid = seasonOn(dates, d);
-                  const sel = inDrag(d);
+                  const sel = inDrag(d) || isPending(d);
                   return (
                     <button key={d} type="button" data-date={d} data-testid={`cal-day-${d}`} data-season={sid ?? ""}
                       disabled={!canEdit} onClick={() => onDayClick(d)}
@@ -169,7 +187,7 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved }: Props) {
         })}
       </div>
 
-      {canEdit && (
+      {canEdit && seasons.length > 0 && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignItems: "center" }}>
           <button type="button" className="btn btn-primary" data-testid="cal-save" disabled={busy || changed.length === 0} onClick={save}>
             {t("save")}

@@ -3227,7 +3227,10 @@
       "noPermission": "Tylko administratorzy mogą zmieniać sezony.",
       "year": "Rok",
       "prevYear": "Poprzedni rok",
-      "nextYear": "Następny rok"
+      "nextYear": "Następny rok",
+      "newSeason": "+ Nowy sezon",
+      "emptyHint": "Zaznacz dni w kalendarzu, aby utworzyć pierwszy sezon: stuknij pierwszy dzień, potem ostatni (lub przeciągnij myszą). Następnie nazwij go poniżej i naciśnij Dodaj sezon.",
+      "newHint": "Zaznacz dni nowego sezonu: stuknij pierwszy dzień, potem ostatni (lub przeciągnij). Trafią do formularza poniżej; nazwij sezon i naciśnij Dodaj sezon."
     },
     "tabs": {
       "prices": "Ceny",

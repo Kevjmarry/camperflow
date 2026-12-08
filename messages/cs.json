@@ -3227,7 +3227,10 @@
       "noPermission": "Sezóny mohou měnit jen administrátoři.",
       "year": "Rok",
       "prevYear": "Předchozí rok",
-      "nextYear": "Následující rok"
+      "nextYear": "Následující rok",
+      "newSeason": "+ Nová sezóna",
+      "emptyHint": "Vyberte dny v kalendáři a vytvořte první sezónu: klepněte na první den, pak na poslední (nebo táhněte myší). Pak ji níže pojmenujte a stiskněte Přidat sezónu.",
+      "newHint": "Vyberte dny pro novou sezónu: klepněte na první den, pak na poslední (nebo táhněte). Doplní se do formuláře níže; pojmenujte sezónu a stiskněte Přidat sezónu."
     },
     "tabs": {
       "prices": "Ceny",
