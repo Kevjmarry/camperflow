@@ -2707,7 +2707,8 @@
       "never": "Zatím bez rezervací",
       "noVehicle": "Vozidlo nezadáno",
       "trips": "{n, plural, one {# cesta} few {# cesty} other {# cest}}",
-      "returning": "{percent} % vracející se"
+      "returning": "{percent} % vracející se",
+      "whatsapp": "WhatsApp"
     }
   },
   "staffCustomerDetail": {
@@ -2782,7 +2783,13 @@
         "company": "Firma",
         "driver": "Řidič {n}"
       },
-      "editTitle": "Upravit kontakt, odkaz na recenzi a poznámky"
+      "editTitle": "Upravit kontakt, odkaz na recenzi a poznámky",
+      "whatsapp": {
+        "button": "WhatsApp",
+        "needsCountryCode": "Pro chat přes WhatsApp doplňte k číslu předvolbu země (+…).",
+        "greeting": "Dobrý den {name}, tady {company}.",
+        "offer": "Jako vracející se host máte slevu {percent} % na další cestu, platí do {date}."
+      }
     }
   },
   "guestFeedback": {

@@ -2707,7 +2707,8 @@
       "never": "Brak rezerwacji",
       "noVehicle": "Brak pojazdu",
       "trips": "{n, plural, one {# podróż} few {# podróże} many {# podróży} other {# podróży}}",
-      "returning": "{percent}% powracający"
+      "returning": "{percent}% powracający",
+      "whatsapp": "WhatsApp"
     }
   },
   "staffCustomerDetail": {
@@ -2782,7 +2783,13 @@
         "company": "Firma",
         "driver": "Kierowca {n}"
       },
-      "editTitle": "Edytuj kontakt, link do opinii i notatki"
+      "editTitle": "Edytuj kontakt, link do opinii i notatki",
+      "whatsapp": {
+        "button": "WhatsApp",
+        "needsCountryCode": "Dodaj numer kierunkowy kraju (+…), aby czatować przez WhatsApp.",
+        "greeting": "Dzień dobry {name}, tu {company}.",
+        "offer": "Jako powracający gość masz {percent}% zniżki na następną podróż, ważne do {date}."
+      }
     }
   },
   "guestFeedback": {

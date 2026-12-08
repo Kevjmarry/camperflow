@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { whatsappLink } from "@/lib/customers/whatsapp";
 import PageContainer from "@/components/PageContainer";
 import { useTranslations } from "next-intl";
 import BackLink from "@/components/staff/BackLink";
@@ -137,6 +138,16 @@ export default function CustomersPage() {
     </span>
   );
 
+  const wa = (id: string, phone: string | null) => {
+    const href = whatsappLink(phone);
+    return href && (
+      <a data-testid={`customer-whatsapp-${id}`} href={href} target="_blank" rel="noopener noreferrer"
+        style={{ fontSize: "12px", fontWeight: 600, color: "#128C7E", whiteSpace: "nowrap" }}>
+        {t("list.whatsapp")}
+      </a>
+    );
+  };
+
   const q = search.trim().toLowerCase();
   const filtered = useMemo(() => q
     ? rows.filter(({ customer: c }) =>
@@ -190,7 +201,10 @@ export default function CustomersPage() {
             </div>
             {focusText(r) && <span style={{ fontSize: "13px", color: "rgb(var(--text))" }}>{focusText(r)}</span>}
             {r.customer.phone && (
-              <a href={`tel:${r.customer.phone.replace(/\s+/g, "")}`} style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{r.customer.phone}</a>
+              <span style={{ display: "flex", gap: "var(--space-3)", alignItems: "baseline", flexWrap: "wrap" }}>
+                <a href={`tel:${r.customer.phone.replace(/\s+/g, "")}`} style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{r.customer.phone}</a>
+                {wa(r.customer.id, r.customer.phone)}
+              </span>
             )}
           </div>
         ))}
@@ -217,7 +231,7 @@ export default function CustomersPage() {
                   {badge(r.customer.id)}
                 </td>
                 <td style={td}>{focusText(r) || "—"}</td>
-                <td style={{ ...td, whiteSpace: "nowrap" }}>{r.customer.phone ?? "—"}</td>
+                <td style={{ ...td, whiteSpace: "nowrap" }}>{r.customer.phone ?? "—"}{r.customer.phone && whatsappLink(r.customer.phone) && " · "}{wa(r.customer.id, r.customer.phone)}</td>
                 <td style={td}>{r.customer.email ?? "—"}</td>
                 <td style={td} data-testid={`customer-trips-${r.customer.id}`}>{r.trips}</td>
               </tr>

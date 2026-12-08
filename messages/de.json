@@ -2707,7 +2707,8 @@
       "never": "Noch keine Buchungen",
       "noVehicle": "Kein Fahrzeug",
       "trips": "{n, plural, one {# Reise} other {# Reisen}}",
-      "returning": "{percent} % Stammgast"
+      "returning": "{percent} % Stammgast",
+      "whatsapp": "WhatsApp"
     }
   },
   "staffCustomerDetail": {
@@ -2782,7 +2783,13 @@
         "company": "Firma",
         "driver": "Fahrer {n}"
       },
-      "editTitle": "Kontakt, Bewertungslink & Notizen bearbeiten"
+      "editTitle": "Kontakt, Bewertungslink & Notizen bearbeiten",
+      "whatsapp": {
+        "button": "WhatsApp",
+        "needsCountryCode": "Ländervorwahl (+…) zur Telefonnummer hinzufügen, um per WhatsApp zu chatten.",
+        "greeting": "Hallo {name}, hier ist {company}.",
+        "offer": "Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf Ihre nächste Reise, gültig bis {date}."
+      }
     }
   },
   "guestFeedback": {

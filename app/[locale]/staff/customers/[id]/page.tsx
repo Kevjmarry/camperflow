@@ -4,6 +4,7 @@ import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
 import BackLink from "@/components/staff/BackLink";
 import { getTranslations } from "next-intl/server";
+import { whatsappLink } from "@/lib/customers/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -204,7 +205,7 @@ export default async function CustomerDetailPage({
       ? supabase.from("booking_requests").select("id, rebook_booking_id, status, expires_at, created_at")
           .eq("company_id", companyId).in("rebook_booking_id", bookingIds)
       : none,
-    supabase.from("company_settings").select("rebook_discount_enabled, rebook_discount_percent, rebook_discount_months")
+    supabase.from("company_settings").select("name, rebook_discount_enabled, rebook_discount_percent, rebook_discount_months")
       .eq("id", companyId).maybeSingle(),
     vehicleIds.length
       ? supabase.from("vehicles").select("id, name").eq("company_id", companyId).in("id", vehicleIds)
@@ -217,7 +218,7 @@ export default async function CustomerDetailPage({
   const drivers = (driversRes.data as Driver[] | null) ?? [];
   const feedback = (feedbackRes.data as Feedback[] | null) ?? [];
   const uses = (usesRes.data as RebookUse[] | null) ?? [];
-  const settings = settingsRes.data as { rebook_discount_enabled: boolean | null; rebook_discount_percent: number | null; rebook_discount_months: number | null } | null;
+  const settings = settingsRes.data as { name?: string | null; rebook_discount_enabled: boolean | null; rebook_discount_percent: number | null; rebook_discount_months: number | null } | null;
 
   // Latest booking (by pickup, bookings are sorted newest first) that has a renter form.
   const renter = bookings.map((b) => renters.find((r) => r.booking_id === b.id)).find(Boolean) ?? null;
@@ -266,6 +267,14 @@ export default async function CustomerDetailPage({
   };
 
   const name = (customer.full_name ?? "").replace(/^(\[\?\]|\?)\s*/, "").trim() || t("unnamedCustomer");
+
+  // WhatsApp: opens the chat with a ready greeting (plus the returning-guest offer when it is open).
+  const firstName = (customer.full_name ?? "").replace(/^(\[\?\]|\?)\s*/, "").trim().split(/\s+/)[0] ?? "";
+  const waText = [
+    t("profile.whatsapp.greeting", { name: firstName, company: settings?.name ?? "" }),
+    discount === "active" ? t("profile.whatsapp.offer", { percent: percent ?? 0, date: formatDate(validUntil?.toISOString() ?? null, locale) }) : "",
+  ].filter(Boolean).join(" ");
+  const waHref = whatsappLink(customer.phone, waText);
   const address = renter ? [renter.street, [renter.postal_code, renter.city].filter(Boolean).join(" "), renter.country].filter((s) => s && s.trim()).join(", ") : "";
   const detailRows: [string, string, string][] = renter ? ([
     ["address", t("profile.details.address"), address],
@@ -296,7 +305,17 @@ export default async function CustomerDetailPage({
 
           {/* Header + stats */}
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-            <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{name}</h1>
+            <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
+              <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{name}</h1>
+              {waHref ? (
+                <a data-testid="customer-whatsapp" href={waHref} target="_blank" rel="noopener noreferrer"
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, background: "#25D366", color: "#fff", fontSize: "14px", fontWeight: 600, textDecoration: "none" }}>
+                  {t("profile.whatsapp.button")}
+                </a>
+              ) : customer.phone ? (
+                <span data-testid="customer-whatsapp-hint" style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("profile.whatsapp.needsCountryCode")}</span>
+              ) : null}
+            </div>
             <div data-testid="customer-stats" data-trips={trips.length}
               style={{ display: "flex", gap: "var(--space-5)", flexWrap: "wrap", fontSize: "14px" }}>
               {([

@@ -2707,7 +2707,8 @@
       "never": "No bookings yet",
       "noVehicle": "Vehicle not set",
       "trips": "{n, plural, one {# trip} other {# trips}}",
-      "returning": "{percent}% returning"
+      "returning": "{percent}% returning",
+      "whatsapp": "WhatsApp"
     }
   },
   "staffCustomerDetail": {
@@ -2782,7 +2783,13 @@
         "company": "Company",
         "driver": "Driver {n}"
       },
-      "editTitle": "Edit contact, review link & notes"
+      "editTitle": "Edit contact, review link & notes",
+      "whatsapp": {
+        "button": "WhatsApp",
+        "needsCountryCode": "Add the country code (+…) to the phone number to chat on WhatsApp.",
+        "greeting": "Hi {name}, this is {company}.",
+        "offer": "As a returning guest you get {percent}% off your next trip, valid until {date}."
+      }
     }
   },
   "guestFeedback": {
