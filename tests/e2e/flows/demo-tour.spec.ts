@@ -19,12 +19,12 @@ test('"What to try" lists the demo steps and each one opens its screen', async (
   await page.getByTestId('demo-tour-button').click();
   const tour = page.getByTestId('demo-tour');
   await expect(tour).toBeVisible();
-  await expect(tour.locator('li')).toHaveCount(8);
+  await expect(tour.locator('li')).toHaveCount(9);
 
   // Every link step points at a page that loads.
   const links = tour.locator('a[data-testid^="demo-tour-step-"]');
   const hrefs = await links.evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).getAttribute('href')!));
-  expect(hrefs.length).toBe(7);
+  expect(hrefs.length).toBe(8);
   for (const href of hrefs) {
     expect(href.startsWith(`/${LOCALE}/staff/`), href).toBeTruthy();
     const res = await page.request.get(href);

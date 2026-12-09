@@ -99,3 +99,28 @@ test('the Alpine demo shows its sample T&C and contracts, never E2E test documen
   expect(current.filter((d) => /e2e/i.test(d.title) && (d.kind === 'terms' || d.locale === 'en')),
     'no E2E test terms or English E2E contract is current in the Alpine demo').toEqual([]);
 });
+
+test('the demo restores two signed contracts (tablet and paper) whose files are in storage', async () => {
+  test.skip(DEMO_COMPANY_ID !== ALPINE, 'the demo reset is for the Alpine demo company only');
+  const db = (await demoStaffClient()).client;
+  const p = demoSnapshotPayload() as Record<string, Record<string, unknown>[]>;
+  expect(p.contracts.map((c) => c.status)).toEqual(['signed', 'signed']);
+  const methods = new Set(p.contract_signatures.map((s) => s.method));
+  expect([...methods].sort()).toEqual(['paper_scan', 'tablet']);
+  expect(p.contract_paper_scans).toHaveLength(1);
+  // Signed before the demo date (31 May 2026), on each pickup day.
+  for (const c of p.contracts) expect(String(c.signed_at) < '2026-05-31').toBeTruthy();
+
+  // The signed PDFs, signatures and the scan exist (signed links only work for existing files).
+  const files = [
+    ...p.contracts.map((c) => String(c.pdf_path)),
+    ...p.contract_signatures.map((s) => s.image_path).filter(Boolean).map(String),
+    ...p.contract_paper_scans.map((s) => String(s.path)),
+  ];
+  expect(files.length).toBeGreaterThanOrEqual(5);
+  for (const f of files) {
+    const { data, error } = await db.storage.from('booking-documents').createSignedUrl(f, 60);
+    expect(error, f).toBeNull();
+    expect((await fetch(data!.signedUrl, { method: 'HEAD' })).status, f).toBe(200);
+  }
+});

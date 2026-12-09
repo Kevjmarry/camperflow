@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createHash } from 'crypto'
 import { storyBaseExtras, storyCustomers } from './alpine-story-data'
+import { storyContracts, storyContractSignatures, storyContractEvents, storyContractPaperScans } from './alpine-contracts-data'
 
 // The Alpine demo story (approved 2026-12-09): the June snapshot plus what shows every feature
 // at its best. Demo day is Sunday 31 May 2026 (company_settings.demo_frozen_date).
@@ -384,6 +385,11 @@ export function applyStoryPart2(p: Record<string, any[]>): Record<string, any[]>
     guest_feedback,
     booking_requests,
     customer_offer_sends,
+    // Signed contracts (scripts/demo/sign-demo-contracts.ts): Thomas on the tablet, Matteo on paper.
+    contracts: storyContracts,
+    contract_signatures: storyContractSignatures,
+    contract_events: storyContractEvents,
+    contract_paper_scans: storyContractPaperScans,
     company_settings: p.company_settings.map((s: Row) => ({
       ...s, driver_min_age: 23, driver_min_licence_years: 2, rebook_discount_enabled: true, rebook_discount_percent: 15, rebook_discount_months: 12,
     })),
