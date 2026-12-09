@@ -27,7 +27,7 @@ export async function getOpsSummary(): Promise<OpsSummary> {
     }
   }
 
-  const now = getDemoToday(companyId)
+  const now = await getDemoToday(companyId)
   const todayStart = new Date(now)
   todayStart.setHours(0, 0, 0, 0)
   const todayEnd = new Date(now)

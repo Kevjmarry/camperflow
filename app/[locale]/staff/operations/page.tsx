@@ -176,7 +176,7 @@ export default async function OperationsPage({
   }
 
   // Upcoming pickups within 5 calendar days with a blocking risk signal
-  const fiveDaysCutoff = getDemoToday(timelineData.companyId)
+  const fiveDaysCutoff = await getDemoToday(timelineData.companyId)
   fiveDaysCutoff.setDate(fiveDaysCutoff.getDate() + 5)
   fiveDaysCutoff.setHours(23, 59, 59, 999)
   for (const p of upcomingPickups) {
@@ -494,7 +494,7 @@ export default async function OperationsPage({
                     preArrivalReminders={invoiceReminders.filter(r => r.type === 'pre_arrival')}
                     returnPrepReminders={invoiceReminders.filter(r => r.type === 'return_prep')}
                     whatsappTemplates={whatsappTemplates}
-                    today={getDemoToday(timelineData.companyId).toISOString()}
+                    today={timelineData.today}
                   />
                 </div>
 

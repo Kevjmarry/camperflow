@@ -35,7 +35,7 @@ export async function getOpsOnRentNow(): Promise<OpsOnRentRow[]> {
   const companyId = profile?.company_id
   if (!isUUID(companyId)) return []
 
-  const now = getDemoToday(companyId)
+  const now = await getDemoToday(companyId)
 
   const { data: onRent, error: onRentError } = await supabase
     .from('ops_bookings')

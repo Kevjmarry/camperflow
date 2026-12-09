@@ -25,7 +25,7 @@ export async function getOpsVehicleBlocks(): Promise<OpsVehicleBlock[]> {
 
   if (!companyId) return []
 
-  const now = getDemoToday(companyId)
+  const now = await getDemoToday(companyId)
   // Show blocks ending in the future (includes currently active + upcoming)
   // Cap to next 30 days so the list stays actionable
   const windowEnd = new Date(now)

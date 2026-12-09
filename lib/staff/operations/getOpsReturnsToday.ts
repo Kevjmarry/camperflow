@@ -85,7 +85,7 @@ export async function getOpsReturnsToday(): Promise<OpsReturn[]> {
     .maybeSingle()
   const companyTimezone: string = (companySettings as any)?.company_timezone ?? 'UTC'
   const dateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: companyTimezone, year: 'numeric', month: '2-digit', day: '2-digit' })
-  const todayStr = dateFmt.format(getDemoToday(companyId))
+  const todayStr = dateFmt.format(await getDemoToday(companyId))
 
   const { data: expiredCompliance, error: ecError } = vehicleIds.length
     ? await supabase

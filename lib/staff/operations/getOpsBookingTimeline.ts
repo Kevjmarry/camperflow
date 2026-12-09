@@ -60,7 +60,7 @@ export async function getOpsBookingTimeline(): Promise<OpsTimelineData> {
     .maybeSingle()
   const companyTimezone: string = (companySettings as any)?.company_timezone ?? 'UTC'
 
-  const now = getDemoToday(companyId)
+  const now = await getDemoToday(companyId)
   const windowStart = new Date(now)
   windowStart.setDate(windowStart.getDate() - 30)
   const windowEnd = new Date(now)

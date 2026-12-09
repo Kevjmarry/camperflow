@@ -103,7 +103,7 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
 
   if (!isUUID(companyId)) return []
 
-  const today = getDemoToday(companyId)
+  const today = await getDemoToday(companyId)
 
   const { data: companySettings } = await supabase
     .from('company_settings')
