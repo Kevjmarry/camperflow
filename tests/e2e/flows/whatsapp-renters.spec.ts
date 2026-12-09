@@ -73,7 +73,7 @@ test('guest help, pickup and return pages show the same green WhatsApp button', 
   const q = `code=${encodeURIComponent(tb!.bookingNumber)}&token=${b.data!.guest_access_token}`;
   for (const path of ['help', 'pickup', 'return']) {
     await page.goto(`/${LOCALE}/guest/${path}?${q}`);
-    const wa = page.getByTestId('guest-whatsapp');
+    const wa = page.locator('[data-testid="guest-whatsapp"]:visible').first();
     await expect(wa, path).toBeVisible({ timeout: 60_000 });
     await expect(wa).toHaveAttribute('href', /^https:\/\/wa\.me\/\d{8,15}$/);
     await expectWhatsAppGreen(wa);
