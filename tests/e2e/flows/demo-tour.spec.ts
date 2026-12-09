@@ -1,0 +1,64 @@
+import { test, expect } from '@playwright/test';
+import { demoStaffClient, DEMO_COMPANY_ID, ALPINE_DEMO_ID } from '../fixtures/demo-guard';
+import { demoSnapshotPayload } from '../../../lib/demo/snapshotPayload';
+import { bucketForPath } from '../../../lib/storage/evidence';
+
+// Demo refresh PR 3b: the "What to try" list on Operations (Alpine demo only) and the demo's
+// photos: the Laika's photo and every checklist photo the snapshot points to, ID photos included
+// (scripts/demo/upload-sample-photos.mjs; the ID-photo retention job runs on the demo date).
+
+const LOCALE = 'en';
+
+test.beforeEach(async ({ page }) => {
+  test.skip(DEMO_COMPANY_ID !== ALPINE_DEMO_ID, 'the demo controls are shown for the Alpine demo company only');
+  await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch {} });
+});
+
+test('"What to try" lists the demo steps and each one opens its screen', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/operations`);
+  await page.getByTestId('demo-tour-button').click();
+  const tour = page.getByTestId('demo-tour');
+  await expect(tour).toBeVisible();
+  await expect(tour.locator('li')).toHaveCount(9);
+
+  // Every link step points at a page that loads.
+  const links = tour.locator('a[data-testid^="demo-tour-step-"]');
+  const hrefs = await links.evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).getAttribute('href')!));
+  expect(hrefs.length).toBe(8);
+  for (const href of hrefs) {
+    expect(href.startsWith(`/${LOCALE}/staff/`), href).toBeTruthy();
+    const res = await page.request.get(href);
+    expect(res.status(), href).toBe(200);
+  }
+
+  // The "needs attention" step stays on Operations and closes the list.
+  await page.getByTestId('demo-tour-step-5').click();
+  await expect(tour).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`/${LOCALE}/staff/operations`));
+
+  // Step 1 opens today's pickup.
+  await page.getByTestId('demo-tour-button').click();
+  await page.getByTestId('demo-tour-step-1').click();
+  await expect(page).toHaveURL(/\/staff\/bookings\/9a739596-ac2e-4be9-a613-375fef743743/, { timeout: 30_000 });
+  await expect(page.getByText('RIYQ').first()).toBeVisible({ timeout: 30_000 });
+});
+
+test('the demo photos exist: the Laika and the pickup ID photos', async ({ request }) => {
+  const payload = demoSnapshotPayload() as Record<string, Record<string, unknown>[]>;
+  const laika = payload.vehicles.find((v) => v.name === 'Laika Ecovip 690');
+  expect(laika?.photo_url, 'the Laika has a photo').toBeTruthy();
+  expect((await request.get(String(laika!.photo_url))).status()).toBe(200);
+
+  // Every evidence photo the snapshot points to is in storage; ID photos in the private bucket.
+  const db = (await demoStaffClient()).client;
+  const paths = [...new Set([...JSON.stringify(payload).matchAll(/"(aa8c5a35-8c06-4dee-8c13-7b3523f549d2\/[^"]+\.(?:jpe?g|png|webp))"/g)].map((m) => m[1]))]
+    .filter((p) => !p.includes('/contracts/')); // contract files: booking-documents, checked in demo-reset.spec
+  expect(paths.length).toBeGreaterThan(10);
+  const ids = paths.filter((p) => p.includes('/pickup/id/'));
+  expect(ids.length).toBe(4);
+  for (const p of paths) {
+    const { data, error } = await db.storage.from(bucketForPath(p)).createSignedUrl(p, 60);
+    expect(error, p).toBeNull();
+    expect((await request.head(data!.signedUrl)).status(), p).toBe(200);
+  }
+});

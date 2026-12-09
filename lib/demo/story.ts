@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createHash } from 'crypto'
 import { storyBaseExtras, storyCustomers } from './alpine-story-data'
+import { storyContracts, storyContractSignatures, storyContractEvents, storyContractPaperScans } from './alpine-contracts-data'
 
 // The Alpine demo story (approved 2026-12-09): the June snapshot plus what shows every feature
 // at its best. Demo day is Sunday 31 May 2026 (company_settings.demo_frozen_date).
@@ -33,6 +34,9 @@ const KIND_BY_NAME: Record<string, Kind> = {
   'Laika Ecovip 690': 'alcove',
   'Carthago Chic C-Line I 4.9': 'integral',
 }
+// Kevin's Laika photo (number plate blurred), uploaded by scripts/demo/upload-sample-photos.mjs.
+const LAIKA_PHOTO_URL = 'https://wcagbocahogggzxpkhnr.supabase.co/storage/v1/object/public/vehicle-photos/0c8ce1c8-7aa7-4a99-9a3b-bdac7aef8c38/laika-ecovip-690.jpg'
+
 
 // ── Seasons: one rate season each, repeated every year as date ranges (migration 141) ──
 const SEASONS = [
@@ -75,7 +79,7 @@ export function applyStoryPart1(p: Record<string, any[]>): Record<string, any[]>
       Object.assign(v, {
         name: 'Laika Ecovip 690', make: 'Laika', model: 'Ecovip 690', year: 2022, latest_odometer: 61300,
         notes: 'Alcove motorhome, 5 seats / 5 beds. The only van that takes dogs (with approval).',
-        photo_url: null, length_m: 6.99, width_m: 2.35, height_m: 3.15,
+        photo_url: LAIKA_PHOTO_URL, length_m: 6.99, width_m: 2.35, height_m: 3.15,
       })
     }
   }
@@ -381,6 +385,11 @@ export function applyStoryPart2(p: Record<string, any[]>): Record<string, any[]>
     guest_feedback,
     booking_requests,
     customer_offer_sends,
+    // Signed contracts (scripts/demo/sign-demo-contracts.ts): Thomas on the tablet, Matteo on paper.
+    contracts: storyContracts,
+    contract_signatures: storyContractSignatures,
+    contract_events: storyContractEvents,
+    contract_paper_scans: storyContractPaperScans,
     company_settings: p.company_settings.map((s: Row) => ({
       ...s, driver_min_age: 23, driver_min_licence_years: 2, rebook_discount_enabled: true, rebook_discount_percent: 15, rebook_discount_months: 12,
     })),

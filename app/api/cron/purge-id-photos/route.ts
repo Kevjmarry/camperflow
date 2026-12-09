@@ -13,7 +13,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { EVIDENCE_BUCKET, ID_DOCUMENTS_BUCKET } from '@/lib/storage/evidence'
-import { ID_PHOTO_RETENTION, isBookingFolder, isIdPhotosDue } from '@/lib/privacy/idPhotoRetention'
+import { ID_PHOTO_RETENTION, companyNow, isBookingFolder, isIdPhotosDue } from '@/lib/privacy/idPhotoRetention'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
@@ -54,8 +54,10 @@ export async function GET(request: NextRequest) {
   const sb = createServiceClient()
   const now = new Date()
 
-  const { data: settings, error: sErr } = await sb.from('company_settings').select('id, id_photo_retention_days')
+  const { data: settings, error: sErr } = await sb.from('company_settings').select('id, id_photo_retention_days, demo_frozen_date')
   if (sErr) return NextResponse.json({ error: sErr.message }, { status: 500 })
+  // Demo companies run on their frozen demo date, like the rest of the app.
+  const clock = new Map((settings ?? []).map((s) => [s.id as string, companyNow(s.demo_frozen_date as string | null, now)]))
   const retention = new Map((settings ?? []).map((s) => [s.id as string, (s.id_photo_retention_days as number) ?? ID_PHOTO_RETENTION.default]))
 
   // Finished trips that ended at least the shortest possible period ago; filtered per company below.
@@ -72,7 +74,7 @@ export async function GET(request: NextRequest) {
 
   const due = (bookings ?? [])
     .filter((b) => UUID_RE.test(b.id) && UUID_RE.test(b.company_id))
-    .filter((b) => isIdPhotosDue(b, retention.get(b.company_id) ?? ID_PHOTO_RETENTION.default, now))
+    .filter((b) => isIdPhotosDue(b, retention.get(b.company_id) ?? ID_PHOTO_RETENTION.default, clock.get(b.company_id) ?? now))
     .slice(0, MAX_BOOKINGS_PER_RUN)
 
   let cleared = 0, files = 0
