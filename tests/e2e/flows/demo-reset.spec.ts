@@ -78,7 +78,7 @@ test('the demo price list follows the company rules (seasons, prices, fee, VIP, 
   expect(total('Carthago Chic C-Line I 4.9', '2027-07-01', '2027-07-13', { packageId: vip })).toBe(12 * 210 + 50 + 199 + 10);
   // Dogs: only the Laika offers the €30 pet option.
   const pets = String((p.extras.find((e) => (e.name_i18n as Record<string, string>).en === 'Travelling with a dog'))!.id);
-  expect(total('Laika Ecovip 690', '2027-05-10', '2027-05-15', { extras: { [pets]: 1 } })).toBe(5 * 150 + 50 + 30);
+  expect(total('Laika Ecovip 690', '2027-05-10', '2027-05-15', { extras: { [pets]: 1 } })).toBe(5 * 180 + 50 + 30); // Laika: fully integrated, mid season 180
   expect(total('Etrusco CV 600 DB', '2027-05-10', '2027-05-15', { extras: { [pets]: 1 } })).toBe(5 * 110 + 50);
 });
 
@@ -123,4 +123,14 @@ test('the demo restores two signed contracts (tablet and paper) whose files are 
     expect(error, f).toBeNull();
     expect((await fetch(data!.signedUrl, { method: 'HEAD' })).status, f).toBe(200);
   }
+});
+
+test('time slots in a demo snapshot are restored once (migration 148)', async () => {
+  test.skip(DEMO_COMPANY_ID !== ALPINE, 'the demo reset is for the Alpine demo company only');
+  const db = (await demoStaffClient()).client;
+  const slot = { id: 'e2e14800-0000-4000-8000-000000000001', company_id: ALPINE, kind: 'pickup', weekday: 1, start_time: '12:00', capacity: 2, active: true };
+  // Dry run: restored and rolled back. Listed twice, the same row was inserted twice (duplicate key).
+  const { data, error } = await db.rpc('demo_restore', { p_snapshot: { booking_slots: [slot] }, p_dry_run: true });
+  expect(error, error?.message).toBeNull();
+  expect(data.counts.booking_slots).toBe(1);
 });
