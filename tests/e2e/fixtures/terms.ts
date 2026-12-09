@@ -1,6 +1,6 @@
 import { createHash } from 'crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { DEMO_COMPANY_ID } from './demo-guard';
+import { DEMO_COMPANY_ID, ALPINE_B_DEMO_ID } from './demo-guard';
 
 // T&C (migration 105). Once a company has published terms, every booking request must accept
 // the current version. The demo company keeps a published English test version, so specs that
@@ -41,10 +41,15 @@ export async function publishFixture(db: SupabaseClient, fixture = TERMS_FIXTURE
   return (data as { id: string }).id;
 }
 
-/** The id to pass as p_terms_document_id: the current English demo terms, published if missing. */
+/** The id to pass as p_terms_document_id: the current English demo terms. A test fixture is published
+ *  only in Demo B; Alpine keeps its sample terms (scripts/demo/publish-alpine-docs.mjs). */
 export async function demoTermsId(db: SupabaseClient): Promise<string> {
   const current = await currentDemoTerms(db);
-  return current ? current.id : publishFixture(db);
+  if (current) return current.id;
+  if (DEMO_COMPANY_ID !== ALPINE_B_DEMO_ID) {
+    throw new Error('The Alpine demo has no current English terms: run node scripts/demo/publish-alpine-docs.mjs');
+  }
+  return publishFixture(db);
 }
 
 /** The most recently retired English demo terms version, if any. */

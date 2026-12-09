@@ -81,3 +81,21 @@ test('the demo price list follows the company rules (seasons, prices, fee, VIP, 
   expect(total('Laika Ecovip 690', '2027-05-10', '2027-05-15', { extras: { [pets]: 1 } })).toBe(5 * 150 + 50 + 30);
   expect(total('Etrusco CV 600 DB', '2027-05-10', '2027-05-15', { extras: { [pets]: 1 } })).toBe(5 * 110 + 50);
 });
+
+test('the Alpine demo shows its sample T&C and contracts, never E2E test documents', async () => {
+  test.skip(DEMO_COMPANY_ID !== ALPINE, 'the sample documents are for the Alpine demo company only');
+  const db = (await demoStaffClient()).client;
+  const { data, error } = await db.from('legal_documents')
+    .select('kind, variant, locale, title').eq('company_id', ALPINE).is('retired_at', null);
+  expect(error).toBeNull();
+  const current = data ?? [];
+  // Published once by scripts/demo/publish-alpine-docs.mjs; tests that publish run in Demo B only.
+  expect(current).toEqual(expect.arrayContaining([
+    expect.objectContaining({ kind: 'terms', locale: 'en', title: 'General terms and conditions (sample)' }),
+    expect.objectContaining({ kind: 'contract', variant: 'individual', locale: 'en', title: 'Camper van rental contract (sample)' }),
+    expect.objectContaining({ kind: 'contract', variant: 'company', locale: 'en', title: 'Camper van rental contract (sample)' }),
+  ]));
+  // Old Czech E2E contract templates may linger until removed by SQL; the ones guests see must be the samples.
+  expect(current.filter((d) => /e2e/i.test(d.title) && (d.kind === 'terms' || d.locale === 'en')),
+    'no E2E test terms or English E2E contract is current in the Alpine demo').toEqual([]);
+});

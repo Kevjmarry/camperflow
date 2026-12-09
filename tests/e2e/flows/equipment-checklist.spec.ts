@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { demoStaffClient, requireEnv, DEMO_COMPANY_ID, E2E_BOOKING_PREFIX, STAFF_SESSION_FILE } from '../fixtures/demo-guard';
+import { demoStaffClient, requireEnv, DEMO_COMPANY_ID, ALPINE_B_DEMO_ID, E2E_BOOKING_PREFIX, STAFF_SESSION_FILE } from '../fixtures/demo-guard';
 import { createTestBooking, prepareReturnForCompletion, type TestBooking } from '../fixtures/checklist-data';
 import { checkTemplate } from '../../../lib/contracts/template';
 import { CONTRACT_FIELDS, CONTRACT_BOXES } from '../../../lib/contracts/fields';
@@ -211,6 +211,7 @@ test('return: every item must be marked before completing; nothing changes after
 });
 
 test('the contract lists the equipment with units, serials and parts', async ({ page }) => {
+  test.skip(DEMO_COMPANY_ID !== ALPINE_B_DEMO_ID, 'publishes an E2E contract template: Demo B only, so the Alpine demo keeps its sample contract');
   expect(checkTemplate(`${CONTRACT_BODY}\n{{equipment.table}}\n`.padEnd(120, ' '), { fields: CONTRACT_FIELDS, boxes: CONTRACT_BOXES })).toEqual([]);
   await page.goto(`/${LOCALE}/staff/operations`);
   const pub = await page.request.post('/api/staff/legal/contracts', { data: { variant: 'individual', locale: 'cs', title: 'E2E smlouva (FO)', body: CONTRACT_BODY } });
