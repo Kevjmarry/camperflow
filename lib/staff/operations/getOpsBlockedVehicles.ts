@@ -66,7 +66,7 @@ export async function getOpsBlockedVehicles(): Promise<OpsBlockedVehicle[]> {
 
   if (!vehicleIds.length) return []
 
-  const today = getDemoToday(companyId)
+  const today = await getDemoToday(companyId)
 
   const { data: companySettings } = await supabase
     .from('company_settings')

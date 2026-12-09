@@ -1,21 +1,28 @@
-const DEMO_COMPANY_ID = 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2'
+import { cache } from 'react'
+import { createClient } from '@/lib/supabase/server'
 
-// For the demo company only, ops-page "today" is frozen to DEMO_FROZEN_DATE
-// (set as YYYY-MM-DD via the DEMO_FROZEN_DATE env var). This keeps the
-// Operations page visually fresh regardless of wall-clock date — the data
-// never ages overnight. All real companies are unaffected.
+// The company's "now" for Operations, from the database clock (get_company_now, migration 063):
+// company_settings.demo_frozen_date for the demo companies, the real time for everyone else.
+// One clock for the whole app: Bookings, Condition and the database checks use the same one.
+// (Replaces the DEMO_FROZEN_DATE env var, which froze Alpine only and could drift from the DB.)
 //
-// Usage: const today = getDemoToday(companyId)
+// Usage: const today = await getDemoToday(companyId)
 // Then derive todayStr, todayStart, todayEnd etc. from `today` instead of new Date().
-export function getDemoToday(companyId: string): Date {
-  if (companyId !== DEMO_COMPANY_ID) return new Date()
-  const envDate = process.env.DEMO_FROZEN_DATE
-  if (envDate) {
-    // Slice to YYYY-MM-DD so this handles both 'YYYY-MM-DD' and 'YYYY-MM-DDTHH:mm:ssZ'.
-    // Use noon UTC to avoid midnight boundary edge cases when callers
-    // derive todayStart (00:00) and todayEnd (23:59) from this base.
-    const d = new Date(`${envDate.slice(0, 10)}T12:00:00.000Z`)
-    if (!isNaN(d.getTime())) return d
+
+/** Read once per request (React cache). */
+const companyNowIso = cache(async (companyId: string): Promise<string | null> => {
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase.rpc('get_company_now', { p_company_id: companyId })
+    if (error || typeof data !== 'string') return null
+    return Number.isNaN(new Date(data).getTime()) ? null : data
+  } catch {
+    return null
   }
-  return new Date()
+})
+
+/** A fresh Date each call: callers shift it with setHours / setDate. */
+export async function getDemoToday(companyId: string): Promise<Date> {
+  const iso = companyId ? await companyNowIso(companyId) : null
+  return iso ? new Date(iso) : new Date()
 }

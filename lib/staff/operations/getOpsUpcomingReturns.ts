@@ -95,7 +95,7 @@ export async function getOpsUpcomingReturns(): Promise<OpsUpcomingReturnsResult>
 
   if (!isUUID(companyId)) return { rows: [], companyTimezone: 'UTC' }
 
-  const today = getDemoToday(companyId)
+  const today = await getDemoToday(companyId)
 
   const { data: companySettings } = await supabase
     .from('company_settings')

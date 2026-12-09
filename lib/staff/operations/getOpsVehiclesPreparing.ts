@@ -26,7 +26,7 @@ export async function getOpsVehiclesPreparing(): Promise<OpsVehiclePreparing[]> 
     return []
   }
 
-  const now = getDemoToday(companyId)
+  const now = await getDemoToday(companyId)
   const nowStr = now.toISOString()
 
   // Only surface vehicles that have a real confirmed booking within the next

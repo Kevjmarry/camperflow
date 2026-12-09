@@ -49,7 +49,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
   const companyTimezone: string = (settings as any)?.company_timezone ?? 'UTC'
   const dateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: companyTimezone, year: 'numeric', month: '2-digit', day: '2-digit' })
 
-  const nowDate = getDemoToday(companyId)
+  const nowDate = await getDemoToday(companyId)
   const now = nowDate.getTime()
   const todayYMD = dateFmt.format(nowDate)
   const todayMs = Date.parse(todayYMD + 'T00:00:00Z')
