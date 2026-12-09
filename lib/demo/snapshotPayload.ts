@@ -9,13 +9,14 @@ import {
   vehicles,
   companySettings,
 } from './alpine-snapshot'
+import { applyStoryPart1 } from './story'
 
 /**
  * The Alpine demo snapshot as demo_restore (migration 146) takes it: { table: rows }.
  * Only the tables named here are replaced; everything else in the company is left alone.
  */
 export function demoSnapshotPayload(): Record<string, unknown[]> {
-  return {
+  return applyStoryPart1({
     vehicles,
     bookings,
     vehicle_blocks: vehicleBlocks,
@@ -25,5 +26,5 @@ export function demoSnapshotPayload(): Record<string, unknown[]> {
     checklist_instance_items: checklistInstanceItems,
     guest_feedback: guestFeedback,
     company_settings: companySettings,
-  }
+  })
 }
