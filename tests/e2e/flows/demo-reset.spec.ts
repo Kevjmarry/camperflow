@@ -124,3 +124,13 @@ test('the demo restores two signed contracts (tablet and paper) whose files are 
     expect((await fetch(data!.signedUrl, { method: 'HEAD' })).status, f).toBe(200);
   }
 });
+
+test('time slots in a demo snapshot are restored once (migration 148)', async () => {
+  test.skip(DEMO_COMPANY_ID !== ALPINE, 'the demo reset is for the Alpine demo company only');
+  const db = (await demoStaffClient()).client;
+  const slot = { id: 'e2e14800-0000-4000-8000-000000000001', company_id: ALPINE, kind: 'pickup', weekday: 1, start_time: '12:00', capacity: 2, active: true };
+  // Dry run: restored and rolled back. Listed twice, the same row was inserted twice (duplicate key).
+  const { data, error } = await db.rpc('demo_restore', { p_snapshot: { booking_slots: [slot] }, p_dry_run: true });
+  expect(error, error?.message).toBeNull();
+  expect(data.counts.booking_slots).toBe(1);
+});
