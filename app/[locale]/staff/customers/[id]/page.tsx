@@ -6,6 +6,7 @@ import BackLink from "@/components/staff/BackLink";
 import { getTranslations } from "next-intl/server";
 import { whatsappLink } from "@/lib/customers/whatsapp";
 import ConfirmSubmitButton from "@/components/staff/customers/ConfirmSubmitButton";
+import WhatsAppLink from "@/components/WhatsAppLink";
 
 export const dynamic = "force-dynamic";
 
@@ -345,10 +346,7 @@ export default async function CustomerDetailPage({
             <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
               <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{name}</h1>
               {waHref ? (
-                <a data-testid="customer-whatsapp" href={waHref} target="_blank" rel="noopener noreferrer"
-                  style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 12px", borderRadius: 999, background: "#25D366", color: "#fff", fontSize: "14px", fontWeight: 600, textDecoration: "none" }}>
-                  {t("profile.whatsapp.button")}
-                </a>
+                <WhatsAppLink href={waHref} testId="customer-whatsapp">{t("profile.whatsapp.button")}</WhatsAppLink>
               ) : customer.phone && !flagged ? (
                 <span data-testid="customer-whatsapp-hint" style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("profile.whatsapp.needsCountryCode")}</span>
               ) : null}

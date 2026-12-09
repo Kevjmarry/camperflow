@@ -9,6 +9,7 @@ import OfferComposer from "@/components/staff/customers/OfferComposer";
 import PageContainer from "@/components/PageContainer";
 import { useTranslations } from "next-intl";
 import BackLink from "@/components/staff/BackLink";
+import WhatsAppLink from "@/components/WhatsAppLink";
 
 // Clients list (density audit, Kevin 2026-12-07): grouped by what matters today — on rent now,
 // coming up, recent guests, everyone else (folded). Phones get a card per client, wide screens a
@@ -168,10 +169,7 @@ export default function CustomersPage() {
     if (byId.get(id) && flagged(byId.get(id)!)) return null;
     const href = whatsappLink(phone);
     return href && (
-      <a data-testid={`customer-whatsapp-${id}`} href={href} target="_blank" rel="noopener noreferrer"
-        style={{ fontSize: "12px", fontWeight: 600, color: "#128C7E", whiteSpace: "nowrap" }}>
-        {t("list.whatsapp")}
-      </a>
+      <WhatsAppLink href={href} size="sm" testId={`customer-whatsapp-${id}`}>{t("list.whatsapp")}</WhatsAppLink>
     );
   };
 

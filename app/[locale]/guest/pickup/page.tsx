@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { readGuestToken, guestBookingArgs, guestQuery } from "@/lib/guest/guestAccess";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import WhatsAppLink from "@/components/WhatsAppLink";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -275,7 +276,6 @@ export default async function GuestPickupPage({ params, searchParams }: PageProp
         .gpickup-details summary::-webkit-details-marker { display: none; }
         .gpickup-details[open] .gpickup-chevron { transform: rotate(180deg); }
         .gpickup-phone-btn:hover { background: rgb(var(--app-bg)) !important; }
-        .gpickup-wa-btn:hover { opacity: 0.88; }
         .gpickup-nav-btn:hover { opacity: 0.88; }
       `}</style>
 
@@ -400,30 +400,7 @@ export default async function GuestPickupPage({ params, searchParams }: PageProp
                 <span style={{ fontSize: "11px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "0.05em", color: "rgb(var(--text-secondary))" }}>
                   {t("contactWhatsapp")}
                 </span>
-                <a
-                  href={toWaHref(guestInfo.contact_whatsapp)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="gpickup-wa-btn"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "var(--space-2)",
-                    padding: "var(--space-3) var(--space-4)",
-                    background: "#25D366",
-                    borderRadius: "var(--radius)",
-                    fontSize: "14px",
-                    fontWeight: "500",
-                    color: "white",
-                    textDecoration: "none",
-                    transition: "opacity 0.15s",
-                  }}
-                >
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style={{ flexShrink: 0 }}>
-                    <path d="M8 0C3.58 0 0 3.58 0 8c0 1.41.37 2.73 1.01 3.87L0 16l4.25-.98A7.98 7.98 0 0 0 8 16c4.42 0 8-3.58 8-8s-3.58-8-8-8zm3.86 11.07c-.17.47-.98.9-1.35.95-.34.05-.77.07-1.25-.08a9.6 9.6 0 0 1-1.13-.43c-2-.99-3.3-3.04-3.4-3.18-.1-.14-.8-1.07-.8-2.03 0-.96.5-1.43.68-1.63.18-.2.39-.25.52-.25h.37c.12 0 .28-.04.44.34l.62 1.5c.06.14.1.3.02.48-.08.18-.12.3-.24.45l-.36.42c-.12.13-.25.27-.11.53.14.26.63 1.04 1.36 1.68.93.83 1.72 1.09 1.97 1.2.24.12.38.1.52-.06l.7-.83c.14-.19.28-.15.47-.09l1.47.69c.19.09.31.14.36.22.05.09.05.5-.12.97z" />
-                  </svg>
-                  {guestInfo.contact_whatsapp}
-                </a>
+                <WhatsAppLink href={toWaHref(guestInfo.contact_whatsapp)} testId="guest-whatsapp">{guestInfo.contact_whatsapp}</WhatsAppLink>
               </div>
             )}
           </div>

@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { OpsOnRentRow } from '@/lib/staff/operations/getOpsOnRentNow'
 import { whatsappLink } from '@/lib/customers/whatsapp'
+import WhatsAppLink from '@/components/WhatsAppLink'
 
 interface Props {
   rows: OpsOnRentRow[]
@@ -253,10 +254,7 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
             const first = r.customerName.replace(/^(\[\?\]|\?)\s*/, '').trim().split(/\s+/)[0] ?? ''
             const waHref = whatsappLink(r.customerPhone, t('whatsappGreeting', { name: first }))
             const wa = (where: string) => waHref && (
-              <a href={waHref} target="_blank" rel="noopener noreferrer" data-testid={`on-rent-whatsapp-${where}-${r.id}`}
-                style={{ fontSize: '12px', fontWeight: 600, color: '#128C7E', textDecoration: 'none', whiteSpace: 'nowrap' }}>
-                WhatsApp
-              </a>
+              <WhatsAppLink href={waHref} size="sm" testId={`on-rent-whatsapp-${where}-${r.id}`}>WhatsApp</WhatsAppLink>
             )
             return (
               <div key={r.id} className="on-rent-row" data-testid={`on-rent-row-${r.id}`}>
