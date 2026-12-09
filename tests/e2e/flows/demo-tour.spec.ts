@@ -51,7 +51,8 @@ test('the demo photos exist: the Laika and the pickup ID photos', async ({ reque
 
   // Every evidence photo the snapshot points to is in storage; ID photos in the private bucket.
   const db = (await demoStaffClient()).client;
-  const paths = [...new Set([...JSON.stringify(payload).matchAll(/"(aa8c5a35-8c06-4dee-8c13-7b3523f549d2\/[^"]+\.(?:jpe?g|png|webp))"/g)].map((m) => m[1]))];
+  const paths = [...new Set([...JSON.stringify(payload).matchAll(/"(aa8c5a35-8c06-4dee-8c13-7b3523f549d2\/[^"]+\.(?:jpe?g|png|webp))"/g)].map((m) => m[1]))]
+    .filter((p) => !p.includes('/contracts/')); // contract files: booking-documents, checked in demo-reset.spec
   expect(paths.length).toBeGreaterThan(10);
   const ids = paths.filter((p) => p.includes('/pickup/id/'));
   expect(ids.length).toBe(4);
