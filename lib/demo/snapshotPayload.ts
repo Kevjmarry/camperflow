@@ -1,0 +1,29 @@
+import {
+  bookings,
+  checklistInstances,
+  checklistInstanceItems,
+  vehicleBlocks,
+  vehicleCompliance,
+  vehicleIssues,
+  guestFeedback,
+  vehicles,
+  companySettings,
+} from './alpine-snapshot'
+
+/**
+ * The Alpine demo snapshot as demo_restore (migration 146) takes it: { table: rows }.
+ * Only the tables named here are replaced; everything else in the company is left alone.
+ */
+export function demoSnapshotPayload(): Record<string, unknown[]> {
+  return {
+    vehicles,
+    bookings,
+    vehicle_blocks: vehicleBlocks,
+    vehicle_compliance: vehicleCompliance,
+    checklist_instances: checklistInstances,
+    vehicle_issues: vehicleIssues,
+    checklist_instance_items: checklistInstanceItems,
+    guest_feedback: guestFeedback,
+    company_settings: companySettings,
+  }
+}
