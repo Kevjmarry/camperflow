@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createHash } from 'crypto';
 import { deflateSync } from 'zlib';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoStaffClient, requireEnv, DEMO_COMPANY_ID, ALPINE_B_DEMO_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 
 // Digital contracts, PR C1 (migration 109): tablet signing on the server.
@@ -14,6 +14,7 @@ import { createTestBooking, type TestBooking } from '../fixtures/checklist-data'
 // "unchanged"), throwaway bookings that are deleted afterwards, the signing mode put back.
 
 test.describe.configure({ mode: 'serial' });
+test.skip(DEMO_COMPANY_ID !== ALPINE_B_DEMO_ID, 'publishes E2E test documents: Demo B only, so the Alpine demo keeps its sample terms and contract');
 
 const LOCALE = 'en';
 const BODY = [

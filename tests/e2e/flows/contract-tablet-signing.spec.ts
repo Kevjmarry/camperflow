@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoStaffClient, DEMO_COMPANY_ID, ALPINE_B_DEMO_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -12,6 +12,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 // (publishing it again is "unchanged"), throwaway bookings deleted afterwards, settings put back.
 
 test.describe.configure({ mode: 'serial' });
+test.skip(DEMO_COMPANY_ID !== ALPINE_B_DEMO_ID, 'publishes E2E test documents: Demo B only, so the Alpine demo keeps its sample terms and contract');
 
 const LOCALE = 'en';
 const BODY = [

@@ -3,7 +3,7 @@ import { createHash } from 'crypto';
 import { deflateSync } from 'zlib';
 import { unzipSync, strFromU8 } from 'fflate';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoStaffClient, DEMO_COMPANY_ID, ALPINE_B_DEMO_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 
 // Evidence package (contracts Phase 4 D2): the booking's evidence ZIP holds the signed contract,
@@ -12,6 +12,7 @@ import { createTestBooking, type TestBooking } from '../fixtures/checklist-data'
 // "tablet" (same E2E template as contract-signing.spec.ts), deleted afterwards.
 
 test.describe.configure({ mode: 'serial' });
+test.skip(DEMO_COMPANY_ID !== ALPINE_B_DEMO_ID, 'publishes E2E test documents: Demo B only, so the Alpine demo keeps its sample terms and contract');
 
 const BODY = [
   '# E2E NÁJEMNÍ SMLOUVA',
