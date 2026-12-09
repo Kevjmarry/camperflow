@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoStaffClient, requireEnv, DEMO_COMPANY_ID, ALPINE_B_DEMO_ID } from '../fixtures/demo-guard';
 import { TERMS_FIXTURES, currentDemoTerms, demoTermsId, latestRetiredDemoTerms, publishFixture } from '../fixtures/terms';
 
 // Digital booking flow, Phase 1 PR 2 (migration 105): guests accept the T&C with their request.
@@ -19,6 +19,7 @@ const d = (offset: number) => new Date(BASE + offset * 86_400_000).toISOString()
 const mail = (tag: string) => `e2e+${RUN}-${tag}@example.com`;
 
 test.describe.configure({ mode: 'serial' });
+test.skip(DEMO_COMPANY_ID !== ALPINE_B_DEMO_ID, 'publishes E2E test documents: Demo B only, so the Alpine demo keeps its sample terms and contract');
 
 let db: SupabaseClient;
 let anon: SupabaseClient;

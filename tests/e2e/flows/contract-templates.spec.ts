@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoStaffClient, requireEnv, DEMO_COMPANY_ID, ALPINE_B_DEMO_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 
 // Digital contracts, Phase 2 PR B (migrations 107/108): contract templates, their PDF preview, contract
@@ -23,6 +23,7 @@ const BODY = [
 ].join('\n');
 
 test.describe.configure({ mode: 'serial' });
+test.skip(DEMO_COMPANY_ID !== ALPINE_B_DEMO_ID, 'publishes E2E test documents: Demo B only, so the Alpine demo keeps its sample terms and contract');
 
 let db: SupabaseClient;
 let anon: SupabaseClient;

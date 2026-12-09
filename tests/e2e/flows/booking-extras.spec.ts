@@ -135,6 +135,8 @@ test('a price-list change does not change saved lines; the contract uses them', 
   expect(line(r.json, extraA)).toMatchObject({ quantity: 2, amount: 20 });
   expect(line(r.json, extraP)).toMatchObject({ persons: 3, amount: 15 });
 
+  // The contract part publishes an E2E template: Demo B only, so the Alpine demo keeps its sample contract.
+  if (DEMO_COMPANY_ID !== ALPINE_B_DEMO_ID) return;
   const pub = await page.request.post('/api/staff/legal/contracts', { data: { variant: 'individual', locale: 'cs', title: 'E2E smlouva (FO)', body: CONTRACT_BODY } });
   expect(pub.status()).toBe(200);
   const c = await page.request.post(`/api/staff/bookings/${bookingId}/contract`, { data: { locale: 'cs' } });

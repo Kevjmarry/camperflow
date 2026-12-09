@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { createHash } from 'crypto';
 import { deflateSync } from 'zlib';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoStaffClient, requireEnv, DEMO_COMPANY_ID, ALPINE_B_DEMO_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 
 // Digital contracts, PR C3 (migration 118): paper signing.
@@ -15,6 +15,7 @@ import { createTestBooking, type TestBooking } from '../fixtures/checklist-data'
 // (publishing it again is "unchanged"), throwaway bookings deleted afterwards, settings put back.
 
 test.describe.configure({ mode: 'serial' });
+test.skip(DEMO_COMPANY_ID !== ALPINE_B_DEMO_ID, 'publishes E2E test documents: Demo B only, so the Alpine demo keeps its sample terms and contract');
 
 const LOCALE = 'en';
 const BODY = [
