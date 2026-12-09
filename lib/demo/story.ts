@@ -33,6 +33,9 @@ const KIND_BY_NAME: Record<string, Kind> = {
   'Laika Ecovip 690': 'alcove',
   'Carthago Chic C-Line I 4.9': 'integral',
 }
+// Kevin's Laika photo (number plate blurred), uploaded by scripts/demo/upload-sample-photos.mjs.
+const LAIKA_PHOTO_URL = 'https://wcagbocahogggzxpkhnr.supabase.co/storage/v1/object/public/vehicle-photos/0c8ce1c8-7aa7-4a99-9a3b-bdac7aef8c38/laika-ecovip-690.jpg'
+
 
 // ── Seasons: one rate season each, repeated every year as date ranges (migration 141) ──
 const SEASONS = [
@@ -75,7 +78,7 @@ export function applyStoryPart1(p: Record<string, any[]>): Record<string, any[]>
       Object.assign(v, {
         name: 'Laika Ecovip 690', make: 'Laika', model: 'Ecovip 690', year: 2022, latest_odometer: 61300,
         notes: 'Alcove motorhome, 5 seats / 5 beds. The only van that takes dogs (with approval).',
-        photo_url: null, length_m: 6.99, width_m: 2.35, height_m: 3.15,
+        photo_url: LAIKA_PHOTO_URL, length_m: 6.99, width_m: 2.35, height_m: 3.15,
       })
     }
   }

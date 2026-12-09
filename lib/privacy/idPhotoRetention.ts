@@ -27,6 +27,12 @@ export function isIdPhotosDue(b: RetentionBooking, retentionDays: number, now: D
   return !!due && due.getTime() <= now.getTime()
 }
 
+/** The company's "now": its frozen demo date when one is set (migration 063), else the real time. */
+export function companyNow(demoFrozenDate: string | null | undefined, now: Date = new Date()): Date {
+  const t = demoFrozenDate ? new Date(demoFrozenDate).getTime() : NaN
+  return Number.isFinite(t) ? new Date(t) : now
+}
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** True for a booking folder name ("{booking_id}_{surname}") that belongs to this booking. */

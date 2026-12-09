@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
+import { useLocale } from 'next-intl'
 
 type DryRunResult = {
   dryRun: true
@@ -16,7 +18,23 @@ const SHORTCUTS = [
   { label: 'Compliance story', id: 'ops-section-attention' },
 ] as const
 
+// "What to try": one step per feature, each opening the demo record that shows it best
+// (ids from lib/demo/alpine-snapshot.ts and lib/demo/story.ts; "Reset demo data" restores them).
+const TOUR: { title: string; hint: string; href?: string; section?: string }[] = [
+  { title: "Today's pickup: Lukas", hint: 'Online check-in done: renter form, 2 drivers, arrival time, extras.', href: '/staff/bookings/9a739596-ac2e-4be9-a613-375fef743743' },
+  { title: 'Return today: Thomas', hint: 'He reported a stiff awning crank during the trip; staff replied.', href: '/staff/bookings/1fd6155e-f621-4e73-a642-381a2d4da734' },
+  { title: 'Young driver: Petra', hint: 'Her second driver is 21, allowed by a manager with a reason.', href: '/staff/bookings/38851cee-b898-4c02-8cac-8ceed50c0158' },
+  { title: 'Requests inbox', hint: 'A new website request, a returning guest with 15% off, one confirmed.', href: '/staff/requests' },
+  { title: 'What needs attention', hint: 'Expired insurance blocks the Laika; vignette due today; service by km.', section: 'ops-section-attention' },
+  { title: 'Price list', hint: 'Seasons with minimum stays, VIP package, dogs only in the Laika.', href: '/staff/pricing' },
+  { title: 'Client profile: Claudia', hint: 'Flagged do-not-contact: staff are warned on new bookings and requests.', href: '/staff/customers/d724eb98-eba3-4a5b-a29a-ef9a757f8b17' },
+  { title: 'T&C and contracts', hint: 'Sample terms PDF and contract template, signed on the tablet at pickup.', href: '/staff/settings/terms' },
+]
+
 export default function OperationsDemoControls() {
+  const locale = useLocale()
+  const [tourOpen, setTourOpen] = useState(false)
+  const tourRef = useRef<HTMLDivElement>(null)
   const [screenshotMode, setScreenshotMode] = useState(false)
   const [resetting, setResetting] = useState(false)
   const [confirming, setConfirming] = useState(false)
@@ -39,6 +57,15 @@ export default function OperationsDemoControls() {
     document.addEventListener('mousedown', handleClick)
     return () => document.removeEventListener('mousedown', handleClick)
   }, [shortcutsOpen])
+
+  useEffect(() => {
+    if (!tourOpen) return
+    function handleClick(e: MouseEvent) {
+      if (!tourRef.current?.contains(e.target as Node)) setTourOpen(false)
+    }
+    document.addEventListener('mousedown', handleClick)
+    return () => document.removeEventListener('mousedown', handleClick)
+  }, [tourOpen])
 
   function scrollTo(id: string) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -138,6 +165,43 @@ export default function OperationsDemoControls() {
         </button>
       ) : (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+
+          {/* What to try: a short guided list of the demo's best examples */}
+          <div ref={tourRef} style={{ position: 'relative' }}>
+            <button data-testid="demo-tour-button" onClick={() => setTourOpen(v => !v)} style={sharedBtnStyle}>
+              What to try ▾
+            </button>
+            {tourOpen && (
+              <ol data-testid="demo-tour" style={{
+                position: 'absolute', top: 'calc(100% + 4px)', right: 0, zIndex: 50, margin: 0, padding: '6px 0',
+                listStyle: 'none', width: 'min(320px, 90vw)', background: 'rgb(var(--surface))',
+                border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', boxShadow: 'var(--shadow)',
+              }}>
+                {TOUR.map((step, i) => {
+                  const body = (
+                    <>
+                      <span style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text))' }}>{i + 1}. {step.title}</span>
+                      <span style={{ display: 'block', fontSize: '11px', color: 'rgb(var(--muted))', marginTop: '2px', whiteSpace: 'normal' }}>{step.hint}</span>
+                    </>
+                  )
+                  const itemStyle: React.CSSProperties = { display: 'block', width: '100%', textAlign: 'left', padding: '8px 12px', background: 'transparent', border: 'none', cursor: 'pointer', textDecoration: 'none' }
+                  return (
+                    <li key={step.title}>
+                      {step.href ? (
+                        <Link href={`/${locale}${step.href}`} data-testid={`demo-tour-step-${i + 1}`} className="ops-shortcut-item" style={itemStyle} onClick={() => setTourOpen(false)}>
+                          {body}
+                        </Link>
+                      ) : (
+                        <button data-testid={`demo-tour-step-${i + 1}`} className="ops-shortcut-item" style={itemStyle} onClick={() => { scrollTo(step.section!); setTourOpen(false) }}>
+                          {body}
+                        </button>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            )}
+          </div>
 
           {/* Demo shortcuts dropdown */}
           <div ref={shortcutsRef} style={{ position: 'relative' }}>

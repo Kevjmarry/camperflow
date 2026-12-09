@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
-import { idPhotosDueAt, isIdPhotosDue, isBookingFolder } from '../../../lib/privacy/idPhotoRetention';
+import { idPhotosDueAt, isIdPhotosDue, isBookingFolder, companyNow } from '../../../lib/privacy/idPhotoRetention';
 
 // Migration 129: ID document photos are deleted automatically N days after the trip.
 // Alpine demo companies only. The company's retention setting and a booking's
@@ -42,6 +42,14 @@ test('rules: due N days after the return, only for finished trips, only once', (
   expect(isIdPhotosDue({ ...done, status: 'confirmed' }, 30, new Date('2027-01-01'))).toBe(false);
   expect(isIdPhotosDue({ ...done, id_photos_deleted_at: '2026-07-11T00:00:00Z' }, 30, new Date('2027-01-01'))).toBe(false);
   expect(isIdPhotosDue({ ...done, status: 'cancelled', return_at: null }, 1, new Date('2026-06-03T00:00:00Z'))).toBe(true);
+
+  // A demo company runs on its frozen date: a trip that ended just before it is not due yet.
+  const real = new Date('2027-01-01T00:00:00Z');
+  expect(companyNow('2026-07-01T12:00:00Z', real).toISOString()).toBe('2026-07-01T12:00:00.000Z');
+  expect(companyNow(null, real)).toBe(real);
+  expect(companyNow('not a date', real)).toBe(real);
+  expect(isIdPhotosDue(done, 30, companyNow('2026-07-01T12:00:00Z', real))).toBe(false);
+  expect(isIdPhotosDue(done, 30, companyNow(null, real))).toBe(true);
   // Out-of-range settings fall back to 30 days.
   expect(idPhotosDueAt(done, 0)?.toISOString()).toBe('2026-07-10T10:00:00.000Z');
   // Only this booking's folder ("{booking_id}_{surname}") is ever touched.
