@@ -1,0 +1,83 @@
+import { test, expect } from '@playwright/test';
+import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoSnapshotPayload } from '../../../lib/demo/snapshotPayload';
+
+// Migration 146: "Reset demo data" restores the Alpine demo in one transaction (demo_restore),
+// as the signed-in manager, without the service-role key. The dry run restores everything and
+// rolls it back, so it proves the snapshot still fits today's database without changing the demo.
+
+const ALPINE = 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2';
+
+test('the demo snapshot restores cleanly (dry run, rolled back)', async () => {
+  test.skip(DEMO_COMPANY_ID !== ALPINE, 'the demo reset is for the Alpine demo company only');
+  const db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
+  const payload = demoSnapshotPayload();
+  const before = await db.from('bookings').select('id', { count: 'exact', head: true }).eq('company_id', ALPINE);
+
+  const { data, error } = await db.rpc('demo_restore', { p_snapshot: payload, p_dry_run: true });
+  expect(error).toBeNull();
+  expect(data.dry_run).toBe(true);
+  for (const [table, rows] of Object.entries(payload)) {
+    if (table === 'company_settings') continue;
+    expect(data.counts[table], table).toBe(rows.length);
+  }
+  // Rolled back: the demo is as it was.
+  const after = await db.from('bookings').select('id', { count: 'exact', head: true }).eq('company_id', ALPINE);
+  expect(after.count).toBe(before.count);
+});
+
+test('the reset refuses unknown tables and rows of another company', async () => {
+  test.skip(DEMO_COMPANY_ID !== ALPINE, 'the demo reset is for the Alpine demo company only');
+  const db = (await demoStaffClient()).client;
+  const unknown = await db.rpc('demo_restore', { p_snapshot: { staff_profiles: [] }, p_dry_run: true });
+  expect(unknown.error?.message).toContain('unknown table');
+  const other = await db.rpc('demo_restore', {
+    p_snapshot: { vehicle_blocks: [{ id: crypto.randomUUID(), company_id: 'e2eb0000-0000-4000-8000-00000000000b' }] },
+    p_dry_run: true,
+  });
+  expect(other.error?.message).toContain('another company');
+});
+
+test('only the Alpine demo company can run the reset; anonymous callers never', async () => {
+  const db = (await demoStaffClient()).client;
+  if (DEMO_COMPANY_ID !== ALPINE) {
+    const res = await db.rpc('demo_restore', { p_snapshot: {}, p_dry_run: true });
+    expect(res.error?.code).toBe('42501');
+  }
+  const { createClient } = await import('@supabase/supabase-js');
+  const anon = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  const res = await anon.rpc('demo_restore', { p_snapshot: {}, p_dry_run: true });
+  expect(res.error).not.toBeNull();
+});
+
+test('the demo price list follows the company rules (seasons, prices, fee, VIP, dogs)', async () => {
+  const { quote } = await import('../../../lib/booking/pricing');
+  const p = demoSnapshotPayload() as Record<string, Array<Record<string, unknown>>>;
+  const ranges = p.rate_season_ranges.map((r) => ({ id: String(r.season_id), start_date: String(r.start_date), end_date: String(r.end_date),
+    min_nights: (p.rate_seasons.find((s) => s.id === r.season_id)?.min_nights as number) ?? null }));
+  const data = {
+    unit: 'night' as const, currency: 'EUR', seasons: ranges,
+    rates: p.vehicle_rates.map((r) => ({ vehicle_id: String(r.vehicle_id), season_id: (r.season_id as string) ?? null, price: Number(r.price), min_nights: (r.min_nights as number) ?? null })),
+    charges: p.booking_charges as never, overrides: p.booking_charge_overrides as never, package_items: p.booking_package_items as never,
+  };
+  const vid = (name: string) => String(p.vehicles.find((v) => v.name === name)!.id);
+  const total = (vehicle: string, from: string, to: string, more: Record<string, unknown> = {}) => {
+    const q = quote(data, { vehicleId: vid(vehicle), pickupDate: from, returnDate: to, ...more });
+    return q.ok ? q.total : q.reason;
+  };
+  // High season, fully integral: 7 × €210 + €50 preparation fee.
+  expect(total('Carthago Chic C-Line I 4.9', '2027-07-01', '2027-07-08')).toBe(7 * 210 + 50);
+  // Mid season van: 5 × €110 + €50; low season alcove 4 × €130 + €50.
+  expect(total('Etrusco CV 600 DB', '2027-05-10', '2027-05-15')).toBe(5 * 110 + 50);
+  expect(total('Rimor Seal 695', '2027-03-10', '2027-03-14')).toBe(4 * 130 + 50);
+  // Minimum stays: 7 nights in high season, 4 in low season.
+  expect(total('Sunlight T 68', '2027-07-01', '2027-07-05')).toBe('min_stay');
+  expect(total('Rimor Seal 695', '2027-03-10', '2027-03-13')).toBe('min_stay');
+  // VIP: €199 for up to 10 nights, then €5 a night for the devices (12 nights → +€10).
+  const vip = String(p.booking_charges.find((c) => c.kind === 'package')!.id);
+  expect(total('Carthago Chic C-Line I 4.9', '2027-07-01', '2027-07-13', { packageId: vip })).toBe(12 * 210 + 50 + 199 + 10);
+  // Dogs: only the Laika offers the €30 pet option.
+  const pets = String((p.extras.find((e) => (e.name_i18n as Record<string, string>).en === 'Travelling with a dog'))!.id);
+  expect(total('Laika Ecovip 690', '2027-05-10', '2027-05-15', { extras: { [pets]: 1 } })).toBe(5 * 150 + 50 + 30);
+  expect(total('Etrusco CV 600 DB', '2027-05-10', '2027-05-15', { extras: { [pets]: 1 } })).toBe(5 * 110 + 50);
+});
