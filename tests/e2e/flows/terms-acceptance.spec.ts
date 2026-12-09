@@ -163,7 +163,7 @@ async function openForm(page: Page, pickup: string, ret: string, email: string) 
 }
 
 test('the widget asks for the T&C, links the PDF and records the acceptance', async ({ page }) => {
-  await openForm(page, d(20), d(23), TEST_INBOX);
+  await openForm(page, d(20), d(24), TEST_INBOX); // 4 nights: the demo price list has a 4-night minimum
   const box = page.getByTestId('terms-accept');
   await expect(box).toBeVisible();
   await expect(box).not.toBeChecked();
