@@ -30,8 +30,8 @@ const KIND_BY_NAME: Record<string, Kind> = {
   'Giottiline 395': 'van',
   'Sunlight T 68': 'half',
   'Rimor Seal 695': 'alcove',
-  'Hobby Excellent 560': 'alcove',
-  'Laika Ecovip 690': 'alcove',
+  'Hobby Excellent 560': 'integral',
+  'Laika Ecovip 690': 'integral',
   'Carthago Chic C-Line I 4.9': 'integral',
 }
 // Kevin's Laika photo (number plate blurred), uploaded by scripts/demo/upload-sample-photos.mjs.
@@ -78,8 +78,8 @@ export function applyStoryPart1(p: Record<string, any[]>): Record<string, any[]>
     if (v.name === 'Hobby Excellent 560') {
       Object.assign(v, {
         name: 'Laika Ecovip 690', make: 'Laika', model: 'Ecovip 690', year: 2022, latest_odometer: 61300,
-        notes: 'Alcove motorhome, 5 seats / 5 beds. The only van that takes dogs (with approval).',
-        photo_url: LAIKA_PHOTO_URL, length_m: 6.99, width_m: 2.35, height_m: 3.15,
+        notes: 'Fully integrated motorhome, 5 seats / 5 beds. The only van that takes dogs (with approval).',
+        photo_url: LAIKA_PHOTO_URL, length_m: 6.99, width_m: 2.35, height_m: 2.95,
       })
     }
   }

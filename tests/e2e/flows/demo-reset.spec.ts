@@ -78,7 +78,7 @@ test('the demo price list follows the company rules (seasons, prices, fee, VIP, 
   expect(total('Carthago Chic C-Line I 4.9', '2027-07-01', '2027-07-13', { packageId: vip })).toBe(12 * 210 + 50 + 199 + 10);
   // Dogs: only the Laika offers the €30 pet option.
   const pets = String((p.extras.find((e) => (e.name_i18n as Record<string, string>).en === 'Travelling with a dog'))!.id);
-  expect(total('Laika Ecovip 690', '2027-05-10', '2027-05-15', { extras: { [pets]: 1 } })).toBe(5 * 150 + 50 + 30);
+  expect(total('Laika Ecovip 690', '2027-05-10', '2027-05-15', { extras: { [pets]: 1 } })).toBe(5 * 180 + 50 + 30); // Laika: fully integrated, mid season 180
   expect(total('Etrusco CV 600 DB', '2027-05-10', '2027-05-15', { extras: { [pets]: 1 } })).toBe(5 * 110 + 50);
 });
 
