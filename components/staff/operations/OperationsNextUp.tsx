@@ -11,6 +11,7 @@ import type { OpsWhatsAppTemplates } from '@/lib/staff/operations/getOpsWhatsApp
 import { replaceTemplatePlaceholders } from '@/lib/whatsapp/replaceTemplatePlaceholders'
 import { whatsappLink } from '@/lib/customers/whatsapp'
 import { getStatusChipStyle } from '@/lib/statusChip'
+import WhatsAppLink from '@/components/WhatsAppLink'
 
 const FALLBACK_MSG_TEMPLATES = {
   pre_arrival: 'Hello again, just a reminder that your {vehicle_name} pickup is tomorrow. We look forward to seeing you!',
@@ -757,9 +758,6 @@ function ReminderWhatsApp({ reminder, message, label }: { reminder: OpsInvoiceRe
   const href = whatsappLink(reminder.customerPhone, message)
   if (!href) return null
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" data-testid={`nextup-whatsapp-${reminder.id}`}
-      style={{ padding: '2px 8px', fontSize: '11px', fontWeight: 600, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--success) / 0.4)', background: 'rgb(var(--success) / 0.10)', color: 'rgb(var(--success))', textDecoration: 'none', lineHeight: '1.4' }}>
-      {label}
-    </a>
+    <WhatsAppLink href={href} size="sm" testId={`nextup-whatsapp-${reminder.id}`}>{label}</WhatsAppLink>
   )
 }

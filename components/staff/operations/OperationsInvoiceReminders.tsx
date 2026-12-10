@@ -8,6 +8,7 @@ import type { OpsInvoiceReminder } from '@/lib/staff/operations/getOpsInvoiceRem
 import type { OpsWhatsAppTemplates } from '@/lib/staff/operations/getOpsWhatsAppTemplates'
 import { replaceTemplatePlaceholders } from '@/lib/whatsapp/replaceTemplatePlaceholders'
 import { whatsappLink } from '@/lib/customers/whatsapp'
+import WhatsAppLink from '@/components/WhatsAppLink'
 
 interface Props {
   reminders: OpsInvoiceReminder[]
@@ -248,26 +249,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                     // Opens WhatsApp with this booking's customer and the message already typed.
                     const wa = whatsappLink(r.customerPhone, generatedMessage)
                     return wa ? (
-                      <a
-                        href={wa}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-testid={`reminder-whatsapp-${r.id}`}
-                        style={{
-                          padding: '2px 8px',
-                          fontSize: '11px',
-                          fontWeight: 600,
-                          borderRadius: 'var(--radius)',
-                          border: '1px solid rgb(var(--success) / 0.4)',
-                          background: 'rgb(var(--success) / 0.10)',
-                          color: 'rgb(var(--success))',
-                          textDecoration: 'none',
-                          flexShrink: 0,
-                          lineHeight: '1.4',
-                        }}
-                      >
-                        {t('sendWhatsApp')}
-                      </a>
+                      <WhatsAppLink href={wa} size="sm" testId={`reminder-whatsapp-${r.id}`}>{t('sendWhatsApp')}</WhatsAppLink>
                     ) : null
                   })()}
                   {r.type === 'review_request' && !whatsappTemplates.google_review_url && (

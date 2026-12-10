@@ -47,10 +47,13 @@ test('customers list and profile offer WhatsApp with a ready greeting', async ({
   await expect(link).toBeVisible({ timeout: 30_000 });
   await expect(link).toHaveAttribute('href', 'https://wa.me/421905000222');
   await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('data-whatsapp', 'true');
+  await expect(link).toHaveCSS('background-color', 'rgb(37, 211, 102)');
 
   await page.goto(`/${LOCALE}/staff/customers/${customerId}`);
   const button = page.getByTestId('customer-whatsapp');
   await expect(button).toBeVisible({ timeout: 60_000 });
+  await expect(button).toHaveCSS('background-color', 'rgb(37, 211, 102)');
   const href = (await button.getAttribute('href'))!;
   expect(href).toMatch(/^https:\/\/wa\.me\/421905000222\?text=/);
   const text = decodeURIComponent(href.split('?text=')[1]);
