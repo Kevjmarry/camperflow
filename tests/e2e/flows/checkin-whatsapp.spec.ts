@@ -37,7 +37,10 @@ test.beforeAll(async () => {
   const { data: now, error } = await db.rpc('get_company_now', { p_company_id: DEMO_COMPANY_ID });
   if (error) throw error;
   const pickupAt = new Date(new Date(now as string).getTime() + DAY); // pickup tomorrow: a pre-arrival reminder
-  tb = await createTestBooking(db, { pickupAt, returnAt: new Date(pickupAt.getTime() + 4 * DAY) });
+  // Check-in is refused after return in REAL time, and the demo clock can be in the past: the
+  // return date is at least a week ahead of the real clock.
+  const returnAt = new Date(Math.max(pickupAt.getTime() + 4 * DAY, Date.now() + 7 * DAY));
+  tb = await createTestBooking(db, { pickupAt, returnAt });
   const { data } = await db.from('bookings').select('guest_access_token').eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID).single();
   token = data!.guest_access_token as string;
 });
