@@ -4466,7 +4466,17 @@
       }
     },
     "iframeTitle": "Bez skriptu (jen iframe)",
-    "iframeHelp": "Pro weby, které nepovolují skripty. Výška pak zůstane pevná."
+    "iframeHelp": "Pro weby, které nepovolují skripty. Výška pak zůstane pevná.",
+    "datesFrom": "Od",
+    "datesTo": "Do",
+    "datesHelp": "Volitelné: odkaz se otevře s vyplněnými daty, např. pro hosta, kterému posíláte nabídku.",
+    "datesInvalid": "Tato data nejsou v odkazu: první datum nemůže být v minulosti a druhé musí být po něm.",
+    "emailAnalytics": "Volitelné, Google Analytics: vložte toto pod kód widgetu, aby se kroky widgetu (otevření, výběr dat, odeslání žádosti) počítaly jako události GA. Neposílají se žádné osobní údaje hostů.\n\n{snippet}",
+    "devTitle": "Pro vývojáře: data a Google Analytics",
+    "devDatesTitle": "Předvyplněná data",
+    "devDatesHelp": "Přidejte from a to (RRRR-MM-DD) do adresy widgetu. Neplatná nebo minulá data se ignorují.",
+    "devAnalyticsTitle": "Události Google Analytics",
+    "devAnalyticsHelp": "Widget dá stránce, na které je, vědět, když ho host otevře, vybere data a odešle žádost. Vložte tento kód na tu stránku (s nainstalovaným Google Analytics) a kroky se v GA zobrazí jako camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent a camperflow_enquiry_sent.\nNeposílají se žádné osobní údaje hostů."
   },
   "bookingSlots": {
     "title": "Časy převzetí a vrácení pro hosty",

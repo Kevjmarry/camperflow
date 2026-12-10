@@ -4466,7 +4466,17 @@
       }
     },
     "iframeTitle": "Without a script (iframe only)",
-    "iframeHelp": "For sites that don't allow scripts. The height then stays fixed."
+    "iframeHelp": "For sites that don't allow scripts. The height then stays fixed.",
+    "datesFrom": "From",
+    "datesTo": "To",
+    "datesHelp": "Optional: the link opens with these dates already filled in, e.g. for a guest you are sending an offer to.",
+    "datesInvalid": "These dates are left out of the link: the first date can't be in the past, and the second must be after it.",
+    "emailAnalytics": "Optional, Google Analytics: paste this below the widget code to count widget steps (opened, dates picked, request sent) as GA events. No guest personal data is sent.\n\n{snippet}",
+    "devTitle": "For developers: dates and Google Analytics",
+    "devDatesTitle": "Preselect dates",
+    "devDatesHelp": "Add from and to (YYYY-MM-DD) to the widget address. Invalid or past dates are ignored.",
+    "devAnalyticsTitle": "Google Analytics events",
+    "devAnalyticsHelp": "The widget tells the page it sits on when a guest opens it, picks dates and sends a request. Paste this code on that page (with Google Analytics already installed) and the steps show up in GA as camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent and camperflow_enquiry_sent.\nNo guest personal data is sent."
   },
   "bookingSlots": {
     "title": "Pickup and return times for guests",

@@ -47,12 +47,14 @@ const escAttr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').
 const hex = (c: string | null | undefined) => (c && /^#?[0-9a-f]{6}$/i.test(c) ? `#${c.replace(/^#/, '').toLowerCase()}` : null)
 
 /** The widget's own address with the per-embed settings (also what the loader puts in its iframe). */
-export function widgetDirectLink(origin: string, o: Pick<WidgetEmbedOptions, 'companyId' | 'locale' | 'vehicleIds' | 'color' | 'hideHeader'>): string {
+export function widgetDirectLink(origin: string, o: Pick<WidgetEmbedOptions, 'companyId' | 'locale' | 'vehicleIds' | 'color' | 'hideHeader'> & { dates?: { from: string; to: string } | null }): string {
   const params: string[] = []
   if (o.vehicleIds?.length) params.push(`vehicles=${o.vehicleIds.join(',')}`)
   const c = hex(o.color)
   if (c) params.push(`color=${c.slice(1)}`)
   if (o.hideHeader) params.push('header=0')
+  // Preselected dates (checked by the caller with parseDatePreselect, and again by the widget).
+  if (o.dates) params.push(`from=${o.dates.from}`, `to=${o.dates.to}`)
   return `${origin.replace(/\/$/, '')}/${o.locale}/widget/${o.companyId}${params.length ? `?${params.join('&')}` : ''}`
 }
 
@@ -68,4 +70,24 @@ export function widgetLoaderSnippet(origin: string, o: WidgetEmbedOptions): stri
   if (o.mode !== 'inline' && o.label?.trim()) attrs.push(['data-label', o.label.trim().slice(0, 60)])
   if ((o.mode === 'tab' || o.mode === 'floating') && o.position === 'left') attrs.push(['data-position', 'left'])
   return `<script src="${origin.replace(/\/$/, '')}/widget.js" ${attrs.map(([k, v]) => `${k}="${escAttr(v)}"`).join(' ')} async></script>`
+}
+
+/**
+ * Google Analytics forwarding for the widget's booking-step events (lib/widget/events.ts).
+ * Only messages from the CamperFlow origin are used; the events carry no guest personal data.
+ */
+export function widgetAnalyticsSnippet(origin: string): string {
+  const o = origin.replace(/\/$/, '')
+  return [
+    '<script>',
+    'window.addEventListener("message", function (e) {',
+    `  if (e.origin !== "${o}" || !e.data || e.data.type !== "camperflow-widget-event") return;`,
+    '  if (typeof window.gtag !== "function") return;',
+    '  window.gtag("event", "camperflow_" + e.data.event, {',
+    '    vehicle_id: e.data.vehicleId || undefined,',
+    '    nights: e.data.nights || undefined',
+    '  });',
+    '});',
+    '</script>',
+  ].join('\n')
 }
