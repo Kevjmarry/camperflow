@@ -11,3 +11,24 @@ export function whatsappLink(phone: string | null | undefined, text?: string): s
   if (!/^\d{8,15}$/.test(digits)) return null;
   return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
+
+/** 153: what CamperFlow knows about a booking's WhatsApp. Staff's "WhatsApp opt-in" on the booking
+ *  wins; otherwise the guest's online check-in answer; otherwise unknown (null). When the guest
+ *  confirmed WhatsApp in check-in, chats go to the check-in phone number they confirmed. */
+export function bookingWhatsApp(
+  bookingPhone: string | null | undefined,
+  staffMeta: Record<string, unknown> | null | undefined,
+  renter: { phone?: string | null; phone_on_whatsapp?: boolean | null } | null | undefined,
+): { phone: string | null; whatsapp: boolean | null } {
+  const optin = staffMeta?.whatsapp_optin;
+  const whatsapp = typeof optin === "boolean" ? optin : renter?.phone_on_whatsapp ?? null;
+  const phone = renter?.phone_on_whatsapp === true && renter.phone ? renter.phone : bookingPhone ?? null;
+  return { phone, whatsapp };
+}
+
+/** 153: which message buttons a reminder shows. WhatsApp yes → only "Send on WhatsApp";
+ *  no → only "Copy message"; unknown → both. No usable international number → only "Copy". */
+export function reminderButtons(phone: string | null | undefined, whatsapp: boolean | null | undefined): { copy: boolean; whatsapp: boolean } {
+  const wa = whatsapp !== false && whatsappLink(phone) !== null;
+  return { copy: !(wa && whatsapp === true), whatsapp: wa };
+}

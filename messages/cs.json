@@ -1217,6 +1217,7 @@
       }
     },
     "tripDetails": {
+      "fromCheckin": "Z online check-inu: {answer}",
       "noOverride": "Použít importovanou hodnotu",
       "notSet": "Nenastaveno",
       "yes": "Ano",
@@ -3664,6 +3665,11 @@
     }
   },
   "guestCheckin": {
+    "whatsapp": {
+      "question": "Je toto číslo na WhatsAppu?",
+      "yes": "Ano",
+      "no": "Ne"
+    },
     "back": "Zpět na moji rezervaci",
     "title": "Online check-in",
     "intro": "Vyplňte své údaje ještě před příjezdem. Při převzetí tak ušetříte čas: zkontrolujeme už jen váš doklad totožnosti a řidičský průkaz a podepíšete nájemní smlouvu.",

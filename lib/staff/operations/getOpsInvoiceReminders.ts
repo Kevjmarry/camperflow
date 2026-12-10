@@ -1,9 +1,18 @@
 import { createClient } from '@/lib/supabase/server'
 import { getDemoToday } from '@/lib/helpers/demoDate'
 import { isPayInFull } from '@/lib/booking/payInFull'
+import { bookingWhatsApp } from '@/lib/customers/whatsapp'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 function isUUID(v: unknown): v is string { return typeof v === 'string' && UUID_RE.test(v) }
+
+type WaRow = { customer_phone?: string | null; staff_metadata?: unknown; booking_renters?: unknown }
+function waFields(b: WaRow): { customerPhone: string | null; whatsapp: boolean | null } {
+  const r = Array.isArray(b.booking_renters) ? b.booking_renters[0] : b.booking_renters
+  const { phone, whatsapp } = bookingWhatsApp(b.customer_phone, b.staff_metadata as Record<string, unknown> | null,
+    r as { phone?: string | null; phone_on_whatsapp?: boolean | null } | null)
+  return { customerPhone: phone, whatsapp }
+}
 
 export interface OpsInvoiceReminder {
   type: 'balance_invoice' | 'pre_arrival' | 'return_prep' | 'review_request' | 'review_imported'
@@ -13,8 +22,11 @@ export interface OpsInvoiceReminder {
   bookingNumber: string
   guestAccessToken: string
   customerName: string
-  /** For the WhatsApp link (wa.me); null when the booking has none. */
+  /** For the WhatsApp link (wa.me); null when the booking has none. The check-in phone when the
+   *  guest confirmed it is on WhatsApp (153). */
   customerPhone: string | null
+  /** 153: staff opt-in, else the guest's check-in answer, else null (unknown). */
+  whatsapp?: boolean | null
   vehicleName: string
   pickupAt: string
   daysUntilPickup: number
@@ -67,6 +79,8 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         guest_access_token,
         customer_name,
         customer_phone,
+        staff_metadata,
+        booking_renters ( phone, phone_on_whatsapp ),
         pickup_at,
         return_at,
         status,
@@ -93,6 +107,8 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         guest_access_token,
         customer_name,
         customer_phone,
+        staff_metadata,
+        booking_renters ( phone, phone_on_whatsapp ),
         pickup_at,
         return_at,
         review_request_reminder_enabled,
@@ -135,7 +151,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         bookingNumber: b.booking_number ?? '',
         guestAccessToken: b.guest_access_token ?? '',
         customerName: b.customer_name ?? '',
-        customerPhone: b.customer_phone ?? null,
+        ...waFields(b),
         vehicleName: vehicle?.name ?? '',
         pickupAt: b.pickup_at,
         daysUntilPickup,
@@ -157,7 +173,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         bookingNumber: b.booking_number ?? '',
         guestAccessToken: b.guest_access_token ?? '',
         customerName: b.customer_name ?? '',
-        customerPhone: b.customer_phone ?? null,
+        ...waFields(b),
         vehicleName: vehicle?.name ?? '',
         pickupAt: b.pickup_at,
         daysUntilPickup,
@@ -179,7 +195,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         bookingNumber: b.booking_number ?? '',
         guestAccessToken: b.guest_access_token ?? '',
         customerName: b.customer_name ?? '',
-        customerPhone: b.customer_phone ?? null,
+        ...waFields(b),
         vehicleName: vehicle?.name ?? '',
         pickupAt: b.pickup_at,
         daysUntilPickup,
@@ -209,7 +225,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         bookingNumber: b.booking_number ?? '',
         guestAccessToken: b.guest_access_token ?? '',
         customerName: b.customer_name ?? '',
-        customerPhone: b.customer_phone ?? null,
+        ...waFields(b),
         vehicleName: vehicle?.name ?? '',
         pickupAt: b.pickup_at ?? '',
         daysUntilPickup,

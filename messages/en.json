@@ -1217,6 +1217,7 @@
       }
     },
     "tripDetails": {
+      "fromCheckin": "From online check-in: {answer}",
       "noOverride": "Use imported value",
       "notSet": "Not set",
       "yes": "Yes",
@@ -3664,6 +3665,11 @@
     }
   },
   "guestCheckin": {
+    "whatsapp": {
+      "question": "Is this number on WhatsApp?",
+      "yes": "Yes",
+      "no": "No"
+    },
     "back": "Back to my booking",
     "title": "Online check-in",
     "intro": "Fill in your details before you arrive. This saves time at pickup: we only check your ID and driving licence and you sign the rental contract.",

@@ -353,6 +353,8 @@ export default function BookingDetailPage() {
   });
   const [staffMeta, setStaffMeta] = useState<StaffMeta>(EMPTY_STAFF_META);
   const [internalNotes, setInternalNotes] = useState("");
+  // 153: the guest's online check-in answer to "This number is on WhatsApp" (null = not answered).
+  const [checkinWhatsApp, setCheckinWhatsApp] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -496,6 +498,11 @@ export default function BookingDetailPage() {
         .select('*')
         .eq('id', id)
         .single();
+      if (data?.company_id) {
+        const { data: renterRow } = await supabase.from('booking_renters').select('phone_on_whatsapp')
+          .eq('booking_id', id).eq('company_id', data.company_id).maybeSingle();
+        setCheckinWhatsApp(typeof renterRow?.phone_on_whatsapp === 'boolean' ? renterRow.phone_on_whatsapp : null);
+      }
 
       if (error) {
         if (error.code === 'PGRST116') setNotFound(true);
@@ -1781,6 +1788,11 @@ export default function BookingDetailPage() {
                       }
                     </select>
                     {renderMetaStatus(staffMeta[key], srcMeta[key])}
+                    {key === 'whatsapp_optin' && staffMeta.whatsapp_optin === null && checkinWhatsApp !== null && (
+                      <span data-testid="whatsapp-from-checkin" style={{ fontSize: '11px', color: 'rgb(var(--muted))', marginTop: '4px', display: 'block' }}>
+                        {t("tripDetails.fromCheckin", { answer: checkinWhatsApp ? t("tripDetails.yes") : t("tripDetails.no") })}
+                      </span>
+                    )}
                     {key === 'extra_driver' && (
                       <BookingDriversHint bookingId={booking.id} companyId={booking.company_id} onEdit={() => jumpTo('booking-renter')} />
                     )}

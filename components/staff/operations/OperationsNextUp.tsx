@@ -9,7 +9,7 @@ import type { OpsUpcomingReturn } from '@/lib/staff/operations/getOpsUpcomingRet
 import type { OpsInvoiceReminder } from '@/lib/staff/operations/getOpsInvoiceReminders'
 import type { OpsWhatsAppTemplates } from '@/lib/staff/operations/getOpsWhatsAppTemplates'
 import { replaceTemplatePlaceholders } from '@/lib/whatsapp/replaceTemplatePlaceholders'
-import { whatsappLink } from '@/lib/customers/whatsapp'
+import { whatsappLink, reminderButtons } from '@/lib/customers/whatsapp'
 import { getStatusChipStyle } from '@/lib/statusChip'
 import WhatsAppLink from '@/components/WhatsAppLink'
 
@@ -436,7 +436,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                       <span style={{ fontSize: '12px', fontWeight: 500, color: 'rgb(var(--muted))' }}>
                         {t('preArrivalMessage')}
                       </span>
-                      {preArrivalMsg && (
+                      {preArrivalMsg && reminderButtons(preArrivalReminder.customerPhone, preArrivalReminder.whatsapp).copy && (
                         <button
                           type="button"
                           onClick={() => handleCopy(preArrivalReminder.id, preArrivalMsg)}
@@ -522,7 +522,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                       <span style={{ fontSize: '12px', fontWeight: 500, color: 'rgb(var(--muted))' }}>
                         {t('returnPrepMessage')}
                       </span>
-                      {returnPrepMsg && (
+                      {returnPrepMsg && reminderButtons(returnPrepReminder.customerPhone, returnPrepReminder.whatsapp).copy && (
                         <button
                           type="button"
                           onClick={() => handleCopy(returnPrepReminder.id, returnPrepMsg)}
@@ -624,7 +624,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         {preArrivalReminder && (
                           <>
                             <span style={{ fontSize: '11px', fontWeight: 500, color: 'rgb(var(--muted))' }}>{t('preArrivalMessage')}</span>
-                            {preArrivalMsg && (
+                            {preArrivalMsg && reminderButtons(preArrivalReminder.customerPhone, preArrivalReminder.whatsapp).copy && (
                               <button
                                 type="button"
                                 onClick={() => handleCopy(preArrivalReminder.id, preArrivalMsg)}
@@ -714,7 +714,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         {returnPrepReminder && (
                           <>
                             <span style={{ fontSize: '11px', fontWeight: 500, color: 'rgb(var(--muted))' }}>{t('returnPrepMessage')}</span>
-                            {returnPrepMsg && (
+                            {returnPrepMsg && reminderButtons(returnPrepReminder.customerPhone, returnPrepReminder.whatsapp).copy && (
                               <button
                                 type="button"
                                 onClick={() => handleCopy(returnPrepReminder.id, returnPrepMsg)}
@@ -753,10 +753,11 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
   )
 }
 
-/** WhatsApp chat with the booking's customer, message pre-filled; nothing without an international number. */
+/** WhatsApp chat with the booking's customer, message pre-filled; nothing without an international number
+ *  or when the guest has no WhatsApp (153). */
 function ReminderWhatsApp({ reminder, message, label }: { reminder: OpsInvoiceReminder; message: string; label: string }) {
   const href = whatsappLink(reminder.customerPhone, message)
-  if (!href) return null
+  if (!href || !reminderButtons(reminder.customerPhone, reminder.whatsapp).whatsapp) return null
   return (
     <WhatsAppLink href={href} size="sm" testId={`nextup-whatsapp-${reminder.id}`}>{label}</WhatsAppLink>
   )

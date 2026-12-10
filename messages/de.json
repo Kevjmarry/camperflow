@@ -1217,6 +1217,7 @@
       }
     },
     "tripDetails": {
+      "fromCheckin": "Aus dem Online-Check-in: {answer}",
       "noOverride": "Importwert verwenden",
       "notSet": "Nicht gesetzt",
       "yes": "Ja",
@@ -3664,6 +3665,11 @@
     }
   },
   "guestCheckin": {
+    "whatsapp": {
+      "question": "Ist diese Nummer bei WhatsApp?",
+      "yes": "Ja",
+      "no": "Nein"
+    },
     "back": "Zurück zu meiner Buchung",
     "title": "Online-Check-in",
     "intro": "Füllen Sie Ihre Angaben vor der Ankunft aus. Das spart Zeit bei der Übergabe: Wir prüfen nur noch Ausweis und Führerschein, und Sie unterschreiben den Mietvertrag.",

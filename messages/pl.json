@@ -1217,6 +1217,7 @@
       }
     },
     "tripDetails": {
+      "fromCheckin": "Z odprawy online: {answer}",
       "noOverride": "Użyj wartości importowanej",
       "notSet": "Nie ustawiono",
       "yes": "Tak",
@@ -3664,6 +3665,11 @@
     }
   },
   "guestCheckin": {
+    "whatsapp": {
+      "question": "Czy ten numer jest na WhatsAppie?",
+      "yes": "Tak",
+      "no": "Nie"
+    },
     "back": "Powrót do mojej rezerwacji",
     "title": "Odprawa online",
     "intro": "Uzupełnij swoje dane przed przyjazdem. Oszczędzi to czas przy odbiorze: sprawdzimy tylko dowód osobisty i prawo jazdy, a Ty podpiszesz umowę najmu.",
