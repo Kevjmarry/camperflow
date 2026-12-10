@@ -303,10 +303,9 @@ export default function ChecklistDetailClient({
   };
 
   // ── bookings.staff_metadata: serialized, single-key read-then-write ─────────
-  // Writes run one at a time; each re-reads the row and replaces ONLY its own key,
-  // so rapid local edits and other sessions' keys are not clobbered.
-  // Residual risk: two devices writing within the same read→write window can still race
-  // (closing that needs a server-side merge RPC — tracked as a follow-up).
+  // Writes run one at a time; each replaces ONLY its own key in the database
+  // (patch_booking_staff_meta, migration 149), so rapid local edits and other
+  // devices' keys are never clobbered.
   const metaQueueRef = useRef<Promise<unknown>>(Promise.resolve());
   const metaPendingRef = useRef<Record<string, number>>({});
 
@@ -326,21 +325,15 @@ export default function ChecklistDetailClient({
         // Newest local value for this key — coalesces rapid edits.
         const localValue = staffMetaRef.current[key];
         written = localValue;
-        const { data, error: readError } = await supabase
-          .from('bookings')
-          .select('staff_metadata')
-          .eq('id', bookingId)
-          .single();
-        if (readError) return { error: readError };
-        const fresh = ((data as { staff_metadata?: Record<string, unknown> | null } | null)?.staff_metadata ?? {});
-        const newMeta = { ...fresh, [key]: localValue };
-        const { data: updated, error } = await supabase
-          .from('bookings')
-          .update({ staff_metadata: newMeta })
-          .eq('id', bookingId)
-          .select('id');
+        // Migration 149: the database merges this one key, so other keys are never overwritten.
+        const { data: updated, error } = await supabase.rpc('patch_booking_staff_meta', {
+          p_booking_id: bookingId,
+          p_key: key,
+          p_value: localValue === undefined ? null : localValue,
+        });
         if (error) return { error };
-        if (!updated || updated.length === 0) return { error: noRowsError() };
+        if (!updated || typeof updated !== 'object') return { error: noRowsError() };
+        const newMeta = updated as Record<string, unknown>;
         // Adopt other sessions' keys; keep local values for keys with unconfirmed edits.
         const keep = Object.fromEntries(Object.keys(dirtyMetaRef.current).map((k) => [k, staffMetaRef.current[k]]));
         staffMetaRef.current = { ...newMeta, ...keep };

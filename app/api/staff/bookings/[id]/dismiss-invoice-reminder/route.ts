@@ -18,26 +18,15 @@ export async function POST(
     .single()
   if (!profile) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const { data: booking, error: fetchErr } = await supabase
-    .from('bookings')
-    .select('id, staff_metadata')
-    .eq('id', bookingId)
-    .eq('company_id', profile.company_id)
-    .single()
+  // Migration 149: the database sets only this key (and only in the caller's company),
+  // so a checklist saving at the same moment is never overwritten.
+  const { data: updated, error: updateErr } = await supabase.rpc('patch_booking_staff_meta', {
+    p_booking_id: bookingId,
+    p_key: 'invoice_reminder_dismissed_at',
+    p_value: new Date().toISOString(),
+  })
 
-  if (fetchErr || !booking) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-
-  const updatedMeta = {
-    ...((booking.staff_metadata as Record<string, unknown>) ?? {}),
-    invoice_reminder_dismissed_at: new Date().toISOString(),
-  }
-
-  const { error: updateErr } = await supabase
-    .from('bookings')
-    .update({ staff_metadata: updatedMeta })
-    .eq('id', bookingId)
-    .eq('company_id', profile.company_id)
-
+  if (!updateErr && !updated) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   if (updateErr) return NextResponse.json({ error: updateErr.message }, { status: 500 })
 
   return NextResponse.json({ ok: true })
