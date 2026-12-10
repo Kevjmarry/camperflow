@@ -564,7 +564,8 @@
       "notifications": "Benachrichtigungen",
       "terms": "AGB & Verträge",
       "setup": "Einrichtung",
-      "account": "Konto"
+      "account": "Konto",
+      "setupGuide": "Einrichtungsassistent"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -859,7 +860,8 @@
         },
         "importLink": "Einrichtung beschleunigen: AGB oder Mietvertrag hochladen",
         "showDone": "Erledigte Schritte anzeigen ({count})",
-        "hideDone": "Erledigte Schritte ausblenden"
+        "hideDone": "Erledigte Schritte ausblenden",
+        "openGuide": "Einrichtungsassistent öffnen"
       },
       "arrange": {
         "open": "Kacheln anordnen",
@@ -1094,6 +1096,79 @@
           "vehicleLimitReached": "Fahrzeuglimit erreicht.",
           "overLimit": "Ihr Konto überschreitet das Planlimit. Neue Fahrzeuge können erst hinzugefügt werden, wenn Sie upgraden oder überschüssige Ressourcen entfernen.",
           "upgradePlan": "Plan upgraden"
+        }
+      }
+    },
+    "setupGuide": {
+      "title": "Firma einrichten",
+      "intro": "Gehen Sie die Schritte nacheinander durch. Was Sie später erledigen möchten, überspringen Sie. Es wartet am Ende auf Sie.",
+      "progress": "{done} von {total} Pflichtschritten erledigt",
+      "required": "Pflicht",
+      "optional": "Optional",
+      "minutes": "ca. {n} Min.",
+      "open": "Öffnen",
+      "skip": "Überspringen, ich komme darauf zurück",
+      "markDone": "Als erledigt markieren",
+      "backToList": "Zurück in die Liste",
+      "laterTitle": "Darauf zurückkommen",
+      "laterHelp": "Übersprungene Schritte. Sie bleiben hier, bis Sie bereit sind.",
+      "nearlyTitle": "{count, plural, one {Fast geschafft: noch # Schritt} other {Fast geschafft: noch # Schritte}}",
+      "nearlyHelp": "Alles andere ist erledigt. Das haben Sie übersprungen.",
+      "readyTitle": "Alles eingerichtet",
+      "readyHelp": "Alle Schritte sind erledigt. Über das Menü kommen Sie jederzeit hierher zurück.",
+      "next": "Als Nächstes",
+      "doneTitle": "{count, plural, one {# Schritt erledigt} other {# Schritte erledigt}}",
+      "change": "Ändern",
+      "undo": "Rückgängig",
+      "saveError": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "steps": {
+        "company": {
+          "title": "Firmendaten",
+          "help": "Name, Adresse, Kontakt-E-Mail und Logo. Gäste sehen sie auf jeder Seite."
+        },
+        "vehicles": {
+          "title": "Fahrzeuge hinzufügen",
+          "help": "Jedes Wohnmobil mit Namen, Sitzplätzen und Fotos."
+        },
+        "prices": {
+          "title": "Preise festlegen",
+          "help": "Preise pro Nacht oder Tag, Saisons und Mindestaufenthalt."
+        },
+        "extras": {
+          "title": "Extras und Pakete",
+          "help": "Fahrradträger, Bettwäsche, Reinigung und mehr, das Gäste dazubuchen können."
+        },
+        "terms": {
+          "title": "AGB",
+          "help": "Laden Sie Ihre Mietbedingungen hoch oder schreiben Sie sie. Gäste akzeptieren sie bei der Buchung."
+        },
+        "contract": {
+          "title": "Mietvertrag",
+          "help": "Der Vertrag, den Gäste vor der Abholung digital unterschreiben."
+        },
+        "checklists": {
+          "title": "Checklisten prüfen",
+          "help": "Sehen Sie die Übergabe- und Rückgabe-Checklisten durch und passen Sie sie an Ihre Fahrzeuge an."
+        },
+        "guest": {
+          "title": "Gästeinformationen",
+          "help": "Abholadresse, Öffnungszeiten und was Gäste vor der Ankunft wissen sollten."
+        },
+        "team": {
+          "title": "Team einladen",
+          "help": "Fügen Sie die Personen hinzu, die Fahrzeuge übergeben und zurücknehmen."
+        },
+        "notifications": {
+          "title": "Benachrichtigungen einschalten",
+          "help": "Push auf diesem Gerät bei neuen Anfragen und Gästenachrichten."
+        },
+        "widget": {
+          "title": "Buchungs-Widget auf Ihrer Website",
+          "help": "Kopieren Sie den Code auf Ihre Website, damit Gäste buchen können."
+        },
+        "import": {
+          "title": "Buchungen importieren",
+          "help": "Holen Sie bestehende Buchungen herein, damit alles an einem Ort ist."
         }
       }
     }

@@ -564,7 +564,8 @@
       "notifications": "Oznámení",
       "terms": "Podmínky a smlouvy",
       "setup": "Nastavení",
-      "account": "Účet"
+      "account": "Účet",
+      "setupGuide": "Průvodce nastavením"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -859,7 +860,8 @@
         },
         "importLink": "Zrychlete nastavení: nahrajte VOP nebo smlouvu",
         "showDone": "Zobrazit hotové kroky ({count})",
-        "hideDone": "Skrýt hotové kroky"
+        "hideDone": "Skrýt hotové kroky",
+        "openGuide": "Otevřít průvodce nastavením"
       },
       "arrange": {
         "open": "Uspořádat dlaždice",
@@ -1094,6 +1096,79 @@
           "vehicleLimitReached": "Byl dosažen limit vozidel.",
           "overLimit": "Váš účet překračuje limit plánu. Nová vozidla nelze přidávat, dokud neupgradujete nebo neodeberete přebytečné zdroje.",
           "upgradePlan": "Upgradovat plán"
+        }
+      }
+    },
+    "setupGuide": {
+      "title": "Nastavte si firmu",
+      "intro": "Projděte kroky jeden po druhém. Co chcete udělat později, přeskočte, počká na vás na konci.",
+      "progress": "Hotovo {done} z {total} povinných kroků",
+      "required": "Povinné",
+      "optional": "Volitelné",
+      "minutes": "asi {n} min",
+      "open": "Otevřít",
+      "skip": "Přeskočit, vrátím se k tomu",
+      "markDone": "Označit jako hotové",
+      "backToList": "Vrátit do seznamu",
+      "laterTitle": "Vraťte se k těmto",
+      "laterHelp": "Kroky, které jste přeskočili. Jsou tu, až budete připraveni.",
+      "nearlyTitle": "{count, plural, one {Skoro hotovo: zbývá # krok} few {Skoro hotovo: zbývají # kroky} other {Skoro hotovo: zbývá # kroků}}",
+      "nearlyHelp": "Vše ostatní je hotové. Tohle jste přeskočili.",
+      "readyTitle": "Vše je nastaveno",
+      "readyHelp": "Všechny kroky jsou hotové. Sem se můžete kdykoli vrátit z menu.",
+      "next": "Dále",
+      "doneTitle": "{count, plural, one {# krok hotový} few {# kroky hotové} other {# kroků hotových}}",
+      "change": "Změnit",
+      "undo": "Zpět",
+      "saveError": "Uložení se nezdařilo. Zkuste to znovu.",
+      "steps": {
+        "company": {
+          "title": "Údaje o firmě",
+          "help": "Název, adresa, kontaktní e-mail a logo. Hosté je vidí na každé stránce."
+        },
+        "vehicles": {
+          "title": "Přidejte vozidla",
+          "help": "Každý obytňák s názvem, počtem míst a fotkami."
+        },
+        "prices": {
+          "title": "Nastavte ceny",
+          "help": "Ceny za noc nebo den, sezóny a minimální pobyt."
+        },
+        "extras": {
+          "title": "Doplňky a balíčky",
+          "help": "Nosič kol, ložní prádlo, úklid a další, co si hosté mohou přidat."
+        },
+        "terms": {
+          "title": "Obchodní podmínky",
+          "help": "Nahrajte nebo napište podmínky pronájmu. Hosté je přijmou při rezervaci."
+        },
+        "contract": {
+          "title": "Nájemní smlouva",
+          "help": "Smlouva, kterou hosté podepíší digitálně před převzetím."
+        },
+        "checklists": {
+          "title": "Zkontrolujte checklisty",
+          "help": "Projděte checklisty předání a vrácení a přizpůsobte je svým vozidlům."
+        },
+        "guest": {
+          "title": "Informace pro hosty",
+          "help": "Adresa převzetí, otevírací doba a co by hosté měli vědět před příjezdem."
+        },
+        "team": {
+          "title": "Pozvěte tým",
+          "help": "Přidejte lidi, kteří předávají a přebírají vozidla."
+        },
+        "notifications": {
+          "title": "Zapněte upozornění",
+          "help": "Dostávejte push na tomto zařízení při nových žádostech a zprávách od hostů."
+        },
+        "widget": {
+          "title": "Rezervační widget na web",
+          "help": "Zkopírujte kód a vložte ho na svůj web, aby hosté mohli rezervovat."
+        },
+        "import": {
+          "title": "Importujte rezervace",
+          "help": "Přeneste stávající rezervace, ať je vše na jednom místě."
         }
       }
     }

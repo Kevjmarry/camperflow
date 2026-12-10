@@ -44,6 +44,7 @@ export default function StaffNav() {
   const setupLinks: NavLink[] = coreAccess ? [
     { key: 'checklists',   href: `/${locale}/staff/checklists` },
     ...(manager ? [
+      { key: 'setupGuide',   href: `/${locale}/staff/setup` },
       { key: 'guestContent', href: `/${locale}/staff/guest-content` },
       { key: 'pricing',      href: `/${locale}/staff/pricing` },
       { key: 'terms',        href: `/${locale}/staff/settings/terms` },

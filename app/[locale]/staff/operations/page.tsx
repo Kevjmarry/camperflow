@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import OpsTileOrder from '@/components/staff/operations/OpsTileOrder'
 import PageContainer from '@/components/PageContainer'
@@ -93,6 +94,8 @@ export default async function OperationsPage({
     getOpsWhatsAppTemplates().catch((): OpsWhatsAppTemplates => ({ pre_arrival: null, return_prep: null, review_request: null, company_phone: '', map_link: '', google_review_url: null })),
     getSetupProgress(locale).catch((): SetupProgress | null => null),
   ])
+  // Setup guide (154): a new company's managers land on the guide once, the first time they come here.
+  if (setupProgress && !setupProgress.state.seen) redirect(`/${locale}/staff/setup`)
   // Re-throw if any loader failed so the page still errors visibly
   const firstFailure = settled.find((r) => r.status === 'rejected')
   if (firstFailure) throw (firstFailure as PromiseRejectedResult).reason

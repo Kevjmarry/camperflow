@@ -564,7 +564,8 @@
       "notifications": "Powiadomienia",
       "terms": "Regulamin i umowy",
       "setup": "Konfiguracja",
-      "account": "Konto"
+      "account": "Konto",
+      "setupGuide": "Kreator konfiguracji"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -859,7 +860,8 @@
         },
         "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę",
         "showDone": "Pokaż ukończone kroki ({count})",
-        "hideDone": "Ukryj ukończone kroki"
+        "hideDone": "Ukryj ukończone kroki",
+        "openGuide": "Otwórz kreator konfiguracji"
       },
       "arrange": {
         "open": "Ułóż kafelki",
@@ -1094,6 +1096,79 @@
           "vehicleLimitReached": "Osiągnięto limit pojazdów.",
           "overLimit": "Twoje konto przekroczyło limit planu. Nowe pojazdy nie mogą być dodawane dopóki nie ulepszysz planu lub nie usuniesz nadmiarowych zasobów.",
           "upgradePlan": "Ulepsz plan"
+        }
+      }
+    },
+    "setupGuide": {
+      "title": "Skonfiguruj firmę",
+      "intro": "Przejdź przez kroki po kolei. To, co chcesz zrobić później, pomiń. Poczeka na Ciebie na końcu.",
+      "progress": "Wykonano {done} z {total} wymaganych kroków",
+      "required": "Wymagane",
+      "optional": "Opcjonalne",
+      "minutes": "ok. {n} min",
+      "open": "Otwórz",
+      "skip": "Pomiń, wrócę do tego",
+      "markDone": "Oznacz jako zrobione",
+      "backToList": "Przywróć do listy",
+      "laterTitle": "Wróć do tych",
+      "laterHelp": "Pominięte kroki. Czekają tu, gdy będziesz gotowy.",
+      "nearlyTitle": "{count, plural, one {Prawie gotowe: został # krok} few {Prawie gotowe: zostały # kroki} other {Prawie gotowe: zostało # kroków}}",
+      "nearlyHelp": "Wszystko inne jest gotowe. Oto, co pominięto.",
+      "readyTitle": "Wszystko gotowe",
+      "readyHelp": "Wszystkie kroki wykonane. Możesz tu wrócić w każdej chwili z menu.",
+      "next": "Dalej",
+      "doneTitle": "{count, plural, one {# krok wykonany} few {# kroki wykonane} other {# kroków wykonanych}}",
+      "change": "Zmień",
+      "undo": "Cofnij",
+      "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
+      "steps": {
+        "company": {
+          "title": "Dane firmy",
+          "help": "Nazwa, adres, e-mail kontaktowy i logo. Goście widzą je na każdej stronie."
+        },
+        "vehicles": {
+          "title": "Dodaj pojazdy",
+          "help": "Każdy kamper z nazwą, liczbą miejsc i zdjęciami."
+        },
+        "prices": {
+          "title": "Ustal ceny",
+          "help": "Ceny za noc lub dzień, sezony i minimalny pobyt."
+        },
+        "extras": {
+          "title": "Dodatki i pakiety",
+          "help": "Bagażnik na rowery, pościel, sprzątanie i inne, które goście mogą dodać."
+        },
+        "terms": {
+          "title": "Regulamin",
+          "help": "Prześlij lub napisz warunki wynajmu. Goście akceptują je przy rezerwacji."
+        },
+        "contract": {
+          "title": "Umowa najmu",
+          "help": "Umowa, którą goście podpisują cyfrowo przed odbiorem."
+        },
+        "checklists": {
+          "title": "Sprawdź checklisty",
+          "help": "Przejrzyj checklisty wydania i zwrotu i dopasuj je do swoich pojazdów."
+        },
+        "guest": {
+          "title": "Informacje dla gości",
+          "help": "Adres odbioru, godziny otwarcia i co goście powinni wiedzieć przed przyjazdem."
+        },
+        "team": {
+          "title": "Zaproś zespół",
+          "help": "Dodaj osoby, które wydają i odbierają pojazdy."
+        },
+        "notifications": {
+          "title": "Włącz powiadomienia",
+          "help": "Otrzymuj push na tym urządzeniu o nowych zapytaniach i wiadomościach gości."
+        },
+        "widget": {
+          "title": "Widżet rezerwacji na stronie",
+          "help": "Skopiuj kod i wklej go na swoją stronę, aby goście mogli rezerwować."
+        },
+        "import": {
+          "title": "Zaimportuj rezerwacje",
+          "help": "Przenieś istniejące rezerwacje, aby wszystko było w jednym miejscu."
         }
       }
     }

@@ -14,7 +14,15 @@ export interface SetupDefaults {
   seasons: number
   lawyerCheck: boolean
 }
-export interface SetupProgress { companyId: string; steps: SetupStep[]; defaults: SetupDefaults }
+/** 154: the Setup guide's own progress (company_settings.setup_state). */
+export interface SetupState { seen: boolean; skipped: string[]; done: string[] }
+export interface SetupProgress { companyId: string; profileId: string | null; steps: SetupStep[]; defaults: SetupDefaults; state: SetupState }
+
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').slice(0, 30) : [])
+export function parseSetupState(v: unknown): SetupState {
+  const o = v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : {}
+  return { seen: o.seen === true, skipped: strings(o.skipped), done: strings(o.done) }
+}
 
 const isUUID = (v: unknown): v is string =>
   typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
@@ -41,7 +49,7 @@ export async function getSetupProgress(locale: string): Promise<SetupProgress | 
   if (!user?.id) return null
   const { data: profile } = await supabase
     .from('staff_profiles')
-    .select('company_id, role, can_manage, active')
+    .select('profile_id, company_id, role, can_manage, active')
     .eq('auth_user_id', user.id)
     .maybeSingle()
   const companyId = profile?.company_id
@@ -50,7 +58,7 @@ export async function getSetupProgress(locale: string): Promise<SetupProgress | 
   const [company, settings, vehicles, rates, seasons, terms, staff, booking, contracts, reviews] = await Promise.all([
     supabase.from('companies').select('name, address, email, emergency_accident_phone_primary, emergency_breakdown_phone_primary').eq('id', companyId).maybeSingle(),
     supabase.from('company_settings')
-      .select('contract_signing_mode, contract_signing_mode_company, driver_min_age, driver_max_age, driver_min_licence_years, widget_show_prices, contact_phone, contact_whatsapp, pickup_info, guest_content_i18n')
+      .select('contract_signing_mode, contract_signing_mode_company, driver_min_age, driver_max_age, driver_min_licence_years, widget_show_prices, contact_phone, contact_whatsapp, pickup_info, guest_content_i18n, setup_state')
       .eq('id', companyId).maybeSingle(),
     supabase.from('vehicles').select('id').eq('company_id', companyId),
     supabase.from('vehicle_rates').select('vehicle_id').eq('company_id', companyId).is('season_id', null),
@@ -84,7 +92,9 @@ export async function getSetupProgress(locale: string): Promise<SetupProgress | 
 
   return {
     companyId,
+    profileId: (profile?.profile_id as string | undefined) ?? null,
     steps,
+    state: parseSetupState((s as { setup_state?: unknown } | null)?.setup_state),
     defaults: {
       signingIndividual: s?.contract_signing_mode === 'paper' ? 'paper' : 'tablet',
       signingCompany: s?.contract_signing_mode_company === 'paper' ? 'paper' : 'tablet',
@@ -94,4 +104,65 @@ export async function getSetupProgress(locale: string): Promise<SetupProgress | 
       lawyerCheck: (reviews.count ?? 0) > 0,
     },
   }
+}
+
+// ── Setup guide (154) ────────────────────────────────────────────────────────
+// Every step of setting up a company, in order, with what CamperFlow can tick by itself. Steps it
+// can't detect (checklists reviewed, widget on the website) are ticked by hand ("Mark as done").
+
+export type GuideStepKey = SetupStepKey | 'extras' | 'contract' | 'checklists' | 'import' | 'notifications' | 'widget'
+export interface GuideStep {
+  key: GuideStepKey
+  required: boolean
+  minutes: number
+  href: string
+  /** Done from the company's own data, or ticked by hand. */
+  done: boolean
+  /** No automatic tick: the guide offers "Mark as done". */
+  manual: boolean
+}
+export interface SetupGuide { companyId: string; steps: GuideStep[]; state: SetupState }
+
+export async function getSetupGuide(locale: string): Promise<SetupGuide | null> {
+  const progress = await getSetupProgress(locale)
+  if (!progress) return null
+  const supabase = await createClient()
+  const { companyId, state } = progress
+  const [booking, contracts, extras, contract, bookings, push] = await Promise.all([
+    supabase.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'online_booking' }),
+    supabase.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'digital_contracts' }),
+    supabase.from('extras').select('id', { count: 'exact', head: true }).eq('company_id', companyId),
+    supabase.from('legal_documents').select('id', { count: 'exact', head: true })
+      .eq('company_id', companyId).eq('kind', 'contract').is('retired_at', null),
+    supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('company_id', companyId),
+    progress.profileId
+      ? supabase.from('push_subscriptions').select('id', { count: 'exact', head: true })
+          .eq('company_id', companyId).eq('profile_id', progress.profileId)
+      : Promise.resolve({ count: 0 }),
+  ])
+  const base = `/${locale}/staff`
+  const core = new Map(progress.steps.map((s) => [s.key, s]))
+  const manualDone = new Set(state.done)
+  const steps: GuideStep[] = []
+  const add = (key: GuideStepKey, required: boolean, minutes: number, href: string, done: boolean | null) =>
+    steps.push({ key, required, minutes, href, done: done ?? manualDone.has(key), manual: done === null })
+  const coreStep = (key: SetupStepKey, minutes: number) => {
+    const s = core.get(key)
+    if (s) add(key, true, minutes, s.href, s.done)
+  }
+
+  coreStep('company', 5)
+  coreStep('vehicles', 10)
+  coreStep('prices', 10)
+  if (booking.data === true) add('extras', false, 10, `${base}/pricing#extras`, (extras.count ?? 0) > 0)
+  coreStep('terms', 5)
+  if (contracts.data === true) add('contract', false, 10, `${base}/settings/terms#contracts`, (contract.count ?? 0) > 0)
+  add('checklists', false, 5, `${base}/checklists/templates`, null)
+  coreStep('guest', 10)
+  add('import', false, 5, `${base}/bookings/import`, (bookings.count ?? 0) > 0)
+  coreStep('team', 5)
+  add('notifications', false, 2, `${base}/settings/notifications`, (push.count ?? 0) > 0)
+  if (booking.data === true) add('widget', false, 10, `${base}/addons`, null)
+
+  return { companyId, steps, state }
 }

@@ -114,6 +114,7 @@ export default function MobileBottomNav() {
       { key: 'customers', href: `/${locale}/staff/customers`        },
       // Set-up and company pages are for managers only.
       ...(manager ? [
+        { key: 'setupGuide', href: `/${locale}/staff/setup`           },
         { key: 'pricing',   href: `/${locale}/staff/pricing`          },
         { key: 'terms',     href: `/${locale}/staff/settings/terms`    },
         { key: 'billing',   href: `/${locale}/staff/settings/billing` },

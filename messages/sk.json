@@ -564,7 +564,8 @@
       "notifications": "Upozornenia",
       "terms": "Podmienky a zmluvy",
       "setup": "Nastavenie",
-      "account": "Účet"
+      "account": "Účet",
+      "setupGuide": "Sprievodca nastavením"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -859,7 +860,8 @@
         },
         "importLink": "Zrýchlite nastavenie: nahrajte VOP alebo zmluvu",
         "showDone": "Zobraziť hotové kroky ({count})",
-        "hideDone": "Skryť hotové kroky"
+        "hideDone": "Skryť hotové kroky",
+        "openGuide": "Otvoriť sprievodcu nastavením"
       },
       "arrange": {
         "open": "Usporiadať dlaždice",
@@ -1094,6 +1096,79 @@
           "vehicleLimitReached": "Limit vozidiel bol dosiahnutý.",
           "overLimit": "Váš účet prekročil limit plánu. Nové vozidlá nie je možné pridať, kým neupgradujete alebo neodstránite prebytočné zdroje.",
           "upgradePlan": "Aktualizujte váš plán"
+        }
+      }
+    },
+    "setupGuide": {
+      "title": "Nastavte si firmu",
+      "intro": "Prejdite kroky jeden po druhom. Čo chcete urobiť neskôr, preskočte, počká na vás na konci.",
+      "progress": "Hotové {done} z {total} povinných krokov",
+      "required": "Povinné",
+      "optional": "Voliteľné",
+      "minutes": "asi {n} min",
+      "open": "Otvoriť",
+      "skip": "Preskočiť, vrátim sa k tomu",
+      "markDone": "Označiť ako hotové",
+      "backToList": "Vrátiť do zoznamu",
+      "laterTitle": "Vráťte sa k týmto",
+      "laterHelp": "Kroky, ktoré ste preskočili. Sú tu, keď budete pripravení.",
+      "nearlyTitle": "{count, plural, one {Takmer hotovo: zostáva # krok} few {Takmer hotovo: zostávajú # kroky} other {Takmer hotovo: zostáva # krokov}}",
+      "nearlyHelp": "Všetko ostatné je hotové. Toto ste preskočili.",
+      "readyTitle": "Všetko je nastavené",
+      "readyHelp": "Všetky kroky sú hotové. Sem sa môžete kedykoľvek vrátiť z menu.",
+      "next": "Ďalej",
+      "doneTitle": "{count, plural, one {# krok hotový} few {# kroky hotové} other {# krokov hotových}}",
+      "change": "Zmeniť",
+      "undo": "Späť",
+      "saveError": "Nepodarilo sa uložiť. Skúste to znova.",
+      "steps": {
+        "company": {
+          "title": "Údaje o firme",
+          "help": "Názov, adresa, kontaktný e-mail a logo. Hostia ich vidia na každej stránke."
+        },
+        "vehicles": {
+          "title": "Pridajte vozidlá",
+          "help": "Každý obytňák s názvom, počtom miest a fotkami."
+        },
+        "prices": {
+          "title": "Nastavte ceny",
+          "help": "Ceny za noc alebo deň, sezóny a minimálny pobyt."
+        },
+        "extras": {
+          "title": "Doplnky a balíčky",
+          "help": "Nosič bicyklov, posteľná bielizeň, upratovanie a ďalšie, čo si hostia môžu pridať."
+        },
+        "terms": {
+          "title": "Obchodné podmienky",
+          "help": "Nahrajte alebo napíšte podmienky prenájmu. Hostia ich prijmú pri rezervácii."
+        },
+        "contract": {
+          "title": "Nájomná zmluva",
+          "help": "Zmluva, ktorú hostia podpíšu digitálne pred prevzatím."
+        },
+        "checklists": {
+          "title": "Skontrolujte checklisty",
+          "help": "Prejdite checklisty odovzdania a vrátenia a prispôsobte ich svojim vozidlám."
+        },
+        "guest": {
+          "title": "Informácie pre hostí",
+          "help": "Adresa prevzatia, otváracie hodiny a čo by hostia mali vedieť pred príchodom."
+        },
+        "team": {
+          "title": "Pozvite tím",
+          "help": "Pridajte ľudí, ktorí odovzdávajú a preberajú vozidlá."
+        },
+        "notifications": {
+          "title": "Zapnite upozornenia",
+          "help": "Dostávajte push na tomto zariadení pri nových žiadostiach a správach od hostí."
+        },
+        "widget": {
+          "title": "Rezervačný widget na web",
+          "help": "Skopírujte kód a vložte ho na svoj web, aby hostia mohli rezervovať."
+        },
+        "import": {
+          "title": "Importujte rezervácie",
+          "help": "Prineste existujúce rezervácie, aby bolo všetko na jednom mieste."
         }
       }
     }

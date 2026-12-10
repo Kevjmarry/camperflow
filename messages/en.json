@@ -564,7 +564,8 @@
       "notifications": "Notifications",
       "terms": "Terms & contracts",
       "setup": "Setup",
-      "account": "Account"
+      "account": "Account",
+      "setupGuide": "Setup guide"
     },
     "operations": {
       "missedHandovers": {
@@ -859,7 +860,8 @@
         },
         "importLink": "Speed up setup: upload your T&Cs or contract",
         "showDone": "Show finished steps ({count})",
-        "hideDone": "Hide finished steps"
+        "hideDone": "Hide finished steps",
+        "openGuide": "Open the setup guide"
       },
       "arrange": {
         "open": "Arrange tiles",
@@ -1094,6 +1096,79 @@
           "vehicleLimitReached": "Vehicle limit reached.",
           "overLimit": "Your account is over its plan limit. New vehicles cannot be added until you upgrade or remove excess resources.",
           "upgradePlan": "Upgrade your plan"
+        }
+      }
+    },
+    "setupGuide": {
+      "title": "Set up your company",
+      "intro": "Work through these steps one by one. Skip anything you want to do later. It waits for you at the end.",
+      "progress": "{done} of {total} required steps done",
+      "required": "Required",
+      "optional": "Optional",
+      "minutes": "about {n} min",
+      "open": "Open",
+      "skip": "Skip, I'll come back to it",
+      "markDone": "Mark as done",
+      "backToList": "Back to the list",
+      "laterTitle": "Come back to these",
+      "laterHelp": "Steps you skipped. They're still here whenever you're ready.",
+      "nearlyTitle": "{count, plural, one {Nearly there: # step left} other {Nearly there: # steps left}}",
+      "nearlyHelp": "Everything else is done. Here's what you skipped.",
+      "readyTitle": "You're all set",
+      "readyHelp": "Every step is done. You can come back here from the menu anytime.",
+      "next": "Next",
+      "doneTitle": "{count, plural, one {# step done} other {# steps done}}",
+      "change": "Change",
+      "undo": "Undo",
+      "saveError": "Couldn't save. Please try again.",
+      "steps": {
+        "company": {
+          "title": "Company details",
+          "help": "Name, address, contact e-mail and logo. Guests see these on every page."
+        },
+        "vehicles": {
+          "title": "Add your vehicles",
+          "help": "Each camper with its name, seats and photos."
+        },
+        "prices": {
+          "title": "Set your prices",
+          "help": "Prices per night or day, seasons and minimum stay."
+        },
+        "extras": {
+          "title": "Extras and packages",
+          "help": "Bike racks, bedding, cleaning and more that guests can add."
+        },
+        "terms": {
+          "title": "Terms & conditions",
+          "help": "Upload or write your rental terms. Guests accept them when booking."
+        },
+        "contract": {
+          "title": "Rental contract",
+          "help": "The contract guests sign digitally before pickup."
+        },
+        "checklists": {
+          "title": "Check the checklists",
+          "help": "Look through the handover and return checklists and adjust them to your vans."
+        },
+        "guest": {
+          "title": "Guest information",
+          "help": "Pickup address, opening hours and what guests should know before they arrive."
+        },
+        "team": {
+          "title": "Invite your team",
+          "help": "Add the people who hand over and take back the vans."
+        },
+        "notifications": {
+          "title": "Turn on notifications",
+          "help": "Get a push on this device for new requests and guest messages."
+        },
+        "widget": {
+          "title": "Booking widget on your website",
+          "help": "Copy the code and paste it into your website so guests can book."
+        },
+        "import": {
+          "title": "Import your bookings",
+          "help": "Bring in existing bookings so everything is in one place."
         }
       }
     }
