@@ -4,6 +4,7 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { getTranslations } from "next-intl/server";
 import WidgetClient from "@/components/widget/WidgetClient";
 import WidgetAutoHeight from "@/components/widget/WidgetAutoHeight";
+import { parseDatePreselect } from "@/lib/widget/events";
 import type { PricingData } from "@/lib/booking/pricing";
 import type { RequestOptions, RequestTerms } from "@/lib/booking/requestOptions";
 import type { WidgetVehicle, WidgetBookingSlot, WidgetBlockSlot } from "@/components/widget/WidgetTimeline";
@@ -17,6 +18,7 @@ interface PageProps {
 // ?vehicles=<id>,<id>  only these of the company's widget vehicles (never adds others)
 // ?color=<hex>         accent colour for this embed (6-digit hex, with or without #)
 // ?header=0|1          hide or show the header for this embed
+// ?from=YYYY-MM-DD&to=YYYY-MM-DD  preselected dates (ignored unless valid; see parseDatePreselect)
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
@@ -25,7 +27,8 @@ function embedOptions(sp: Record<string, string | string[] | undefined>) {
   const color = /^#?[0-9a-f]{6}$/i.test(first(sp.color)) ? `#${first(sp.color).replace(/^#/, "")}` : null;
   const header = first(sp.header) === "0" ? false : first(sp.header) === "1" ? true : null;
   const rebook = first(sp.rebook).trim(); // returning-guest offer code (checked in the database)
-  return { vehicles, color, header, rebook };
+  const dates = parseDatePreselect(first(sp.from).trim(), first(sp.to).trim());
+  return { vehicles, color, header, rebook, dates };
 }
 
 interface VehicleRow { id: string; name: string; registration: string; }
@@ -288,6 +291,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           primaryColor={primary}
           pricing={pricing}
           requestOptions={requestOptions}
+          initialDates={embed.dates}
         />
 
         {/* Footer */}

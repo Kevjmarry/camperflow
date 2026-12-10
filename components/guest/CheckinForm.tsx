@@ -15,7 +15,7 @@ const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', g
 const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-4)' }
 const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', padding: 'var(--space-5)', border: '1px solid rgb(var(--border-light))', borderRadius: 'var(--radius)' }
 
-type Renter = Required<{ [K in keyof CheckinRenter]: string }>
+type Renter = Required<{ [K in keyof Omit<CheckinRenter, 'phone_on_whatsapp'>]: string }>
 
 const RENTER_FIELDS: (keyof Renter)[] = [
   'renter_type', 'full_name', 'street', 'postal_code', 'city', 'country', 'date_of_birth', 'id_document_number',
@@ -33,6 +33,8 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
   const t = useTranslations('guestCheckin')
   const supabase = useMemo(() => createClient(), [])
   const [renter, setRenter] = useState<Renter>(() => toForm(initial.renter))
+  // 153: is the phone number on WhatsApp? null = not answered (staff then see both message buttons).
+  const [onWhatsApp, setOnWhatsApp] = useState<boolean | null>(initial.renter.phone_on_whatsapp ?? null)
   const [drivers, setDrivers] = useState<CheckinDriver[]>(() =>
     initial.drivers.length ? initial.drivers.map((d) => ({
       full_name: d.full_name, licence_number: d.licence_number ?? '',
@@ -79,8 +81,9 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
     }
     setBusy(true)
     try {
-      const payload: Record<string, string | null> = {}
+      const payload: Record<string, string | boolean | null> = {}
       for (const k of RENTER_FIELDS) payload[k] = renter[k].trim() || null
+      payload.phone_on_whatsapp = onWhatsApp
       const { data, error: rpcError } = await supabase.rpc('guest_save_checkin', {
         p_code: code, p_token: token, p_renter: payload,
         p_drivers: drivers.map((d) => ({
@@ -145,6 +148,19 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
           {field('phone', { type: 'tel', required: true, autoComplete: 'tel' })}
           {field('email', { type: 'email', required: true, autoComplete: 'email' })}
         </div>
+        <fieldset data-testid="checkin-whatsapp" style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <legend style={{ fontSize: 14, fontWeight: 500, padding: 0, marginBottom: 6 }}>{t('whatsapp.question')}</legend>
+          <div style={{ display: 'flex', gap: 'var(--space-5)', flexWrap: 'wrap' }}>
+            {([true, false] as const).map((v) => (
+              <label key={String(v)} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
+                <input type="radio" name="phone_on_whatsapp" data-testid={`checkin-whatsapp-${v ? 'yes' : 'no'}`}
+                  checked={onWhatsApp === v} disabled={locked || busy}
+                  onChange={() => { setOnWhatsApp(v); setSaved(false) }} />
+                {t(v ? 'whatsapp.yes' : 'whatsapp.no')}
+              </label>
+            ))}
+          </div>
+        </fieldset>
       </section>
 
       <section style={card}>

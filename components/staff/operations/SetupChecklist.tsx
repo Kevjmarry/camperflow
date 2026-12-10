@@ -70,6 +70,8 @@ export default function SetupChecklist({ progress }: { progress: SetupProgress }
           <div aria-hidden data-testid="setup-progress-bar" style={{ marginTop: '8px', width: '220px', maxWidth: '100%', height: '6px', borderRadius: '3px', background: 'rgb(var(--border))' }}>
             <div style={{ width: `${Math.round((done / steps.length) * 100)}%`, height: '100%', borderRadius: '3px', background: 'rgb(var(--success))' }} />
           </div>
+          <Link href={`${base}/setup`} data-testid="setup-open-guide"
+            style={{ display: 'inline-block', marginTop: '6px', marginRight: '12px', fontSize: '13px', fontWeight: 600, color: 'rgb(var(--brand))' }}>{t('openGuide')}</Link>
           <Link href={`${base}/company#import`} data-testid="setup-import"
             style={{ display: 'inline-block', marginTop: '6px', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t('importLink')}</Link>
         </div>

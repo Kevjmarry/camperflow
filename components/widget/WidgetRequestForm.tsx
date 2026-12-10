@@ -11,6 +11,7 @@ import { termsPublicUrl } from '@/lib/legal/terms'
 import { createClient } from '@/lib/supabase/client'
 import { conflictWith, ruleProblems, type ExtraRule } from '@/lib/booking/extraRules'
 import { isPayInFull } from '@/lib/booking/payInFull'
+import { postWidgetEvent } from '@/lib/widget/events'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
@@ -80,6 +81,16 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
 
   // Local date (YYYY-MM-DD) of the visitor, not UTC: after midnight in Europe UTC is still yesterday.
   const today = useLocalToday()
+
+  // Booking-step events for the embedding page: once per vehicle + dates combination.
+  const lastDatesEvent = useRef('')
+  useEffect(() => {
+    if (!pickupDate || !returnDate || returnDate <= pickupDate) return
+    const key = `${vehicleId}|${pickupDate}|${returnDate}`
+    if (key === lastDatesEvent.current) return
+    lastDatesEvent.current = key
+    postWidgetEvent('dates_selected', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate })
+  }, [vehicleId, pickupDate, returnDate])
 
   useEffect(() => {
     if (prefill == null) return
@@ -237,6 +248,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       const data = await res.json().catch(() => ({}))
       if (res.ok) {
         setSubmitted(true)
+        postWidgetEvent('request_sent', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate })
       } else {
         const code = (SERVER_ERRORS as readonly string[]).includes(data.error) ? data.error : null
         setError(code ? t(`request.errors.${code}`) : t('enquiry.errorGeneric'))

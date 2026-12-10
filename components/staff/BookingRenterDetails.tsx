@@ -28,6 +28,7 @@ const lbl: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap
 export default function BookingRenterDetails({ bookingId, companyId, guestLocale }: { bookingId: string; companyId: string; guestLocale: string }) {
   const t = useTranslations('bookingRenter')
   const tf = useTranslations('guestCheckin.fields')
+  const tw = useTranslations('guestCheckin.whatsapp')
   const supabase = useMemo(() => createClient(), [])
   const enabled = useCompanyAddon('digital_contracts')
 
@@ -35,6 +36,8 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
   const [drivers, setDrivers] = useState<Driver[]>([])
   const [meta, setMeta] = useState<{ submitted_at: string | null; verified_at: string | null; exists: boolean }>({ submitted_at: null, verified_at: null, exists: false })
   const [loaded, setLoaded] = useState(false)
+  // 153: the guest's online check-in answer to "This number is on WhatsApp" (null = not answered).
+  const [onWhatsApp, setOnWhatsApp] = useState<boolean | null>(null)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   // Nothing filled in yet: show a short summary with "Fill in" instead of a dozen empty fields.
@@ -51,6 +54,7 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
     setRenter(next)
     setDrivers(((d.data ?? []) as { full_name: string; licence_number: string | null; date_of_birth: string | null; licence_issued_on: string | null }[])
       .map((x) => ({ full_name: x.full_name, licence_number: x.licence_number ?? '', date_of_birth: x.date_of_birth ?? '', licence_issued_on: x.licence_issued_on ?? '' })))
+    setOnWhatsApp(typeof row?.phone_on_whatsapp === 'boolean' ? row.phone_on_whatsapp : null)
     setMeta({ submitted_at: (row?.submitted_at as string) ?? null, verified_at: (row?.verified_at as string) ?? null, exists: !!row })
     setLoaded(true)
   }, [supabase, bookingId, companyId])
@@ -157,6 +161,11 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
             </label>
           ))}
         </div>
+        {onWhatsApp !== null && (
+          <span data-testid="renter-whatsapp" data-value={onWhatsApp ? 'yes' : 'no'} style={{ fontSize: 14 }}>
+            {tw('question')} <strong>{tw(onWhatsApp ? 'yes' : 'no')}</strong>
+          </span>
+        )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
           <strong style={{ fontSize: 14 }}>{t('drivers')}</strong>

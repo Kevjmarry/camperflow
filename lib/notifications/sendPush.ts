@@ -73,6 +73,9 @@ const MESSAGE_KEYS: Record<string, string> = {
   vehicle_issue_reported: 'vehicleIssueReported',
   guest_report: 'guestReport',
   guest_message: 'guestMessage',
+  contract_unsigned: 'contractUnsigned',
+  balance_due: 'balanceDue',
+  checkin_done: 'checkinDone',
 }
 
 // System document types → key in 'vehicleDetail.compliance.systemTypes' (same as the vehicle screens).

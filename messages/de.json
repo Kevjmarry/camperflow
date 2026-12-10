@@ -564,7 +564,8 @@
       "notifications": "Benachrichtigungen",
       "terms": "AGB & Verträge",
       "setup": "Einrichtung",
-      "account": "Konto"
+      "account": "Konto",
+      "setupGuide": "Einrichtungsassistent"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -859,7 +860,8 @@
         },
         "importLink": "Einrichtung beschleunigen: AGB oder Mietvertrag hochladen",
         "showDone": "Erledigte Schritte anzeigen ({count})",
-        "hideDone": "Erledigte Schritte ausblenden"
+        "hideDone": "Erledigte Schritte ausblenden",
+        "openGuide": "Einrichtungsassistent öffnen"
       },
       "arrange": {
         "open": "Kacheln anordnen",
@@ -1096,6 +1098,79 @@
           "upgradePlan": "Plan upgraden"
         }
       }
+    },
+    "setupGuide": {
+      "title": "Firma einrichten",
+      "intro": "Gehen Sie die Schritte nacheinander durch. Was Sie später erledigen möchten, überspringen Sie. Es wartet am Ende auf Sie.",
+      "progress": "{done} von {total} Pflichtschritten erledigt",
+      "required": "Pflicht",
+      "optional": "Optional",
+      "minutes": "ca. {n} Min.",
+      "open": "Öffnen",
+      "skip": "Überspringen, ich komme darauf zurück",
+      "markDone": "Als erledigt markieren",
+      "backToList": "Zurück in die Liste",
+      "laterTitle": "Darauf zurückkommen",
+      "laterHelp": "Übersprungene Schritte. Sie bleiben hier, bis Sie bereit sind.",
+      "nearlyTitle": "{count, plural, one {Fast geschafft: noch # Schritt} other {Fast geschafft: noch # Schritte}}",
+      "nearlyHelp": "Alles andere ist erledigt. Das haben Sie übersprungen.",
+      "readyTitle": "Alles eingerichtet",
+      "readyHelp": "Alle Schritte sind erledigt. Über das Menü kommen Sie jederzeit hierher zurück.",
+      "next": "Als Nächstes",
+      "doneTitle": "{count, plural, one {# Schritt erledigt} other {# Schritte erledigt}}",
+      "change": "Ändern",
+      "undo": "Rückgängig",
+      "saveError": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "steps": {
+        "company": {
+          "title": "Firmendaten",
+          "help": "Name, Adresse, Kontakt-E-Mail und Logo. Gäste sehen sie auf jeder Seite."
+        },
+        "vehicles": {
+          "title": "Fahrzeuge hinzufügen",
+          "help": "Jedes Wohnmobil mit Namen, Sitzplätzen und Fotos."
+        },
+        "prices": {
+          "title": "Preise festlegen",
+          "help": "Preise pro Nacht oder Tag, Saisons und Mindestaufenthalt."
+        },
+        "extras": {
+          "title": "Extras und Pakete",
+          "help": "Fahrradträger, Bettwäsche, Reinigung und mehr, das Gäste dazubuchen können."
+        },
+        "terms": {
+          "title": "AGB",
+          "help": "Laden Sie Ihre Mietbedingungen hoch oder schreiben Sie sie. Gäste akzeptieren sie bei der Buchung."
+        },
+        "contract": {
+          "title": "Mietvertrag",
+          "help": "Der Vertrag, den Gäste vor der Abholung digital unterschreiben."
+        },
+        "checklists": {
+          "title": "Checklisten prüfen",
+          "help": "Sehen Sie die Übergabe- und Rückgabe-Checklisten durch und passen Sie sie an Ihre Fahrzeuge an."
+        },
+        "guest": {
+          "title": "Gästeinformationen",
+          "help": "Abholadresse, Öffnungszeiten und was Gäste vor der Ankunft wissen sollten."
+        },
+        "team": {
+          "title": "Team einladen",
+          "help": "Fügen Sie die Personen hinzu, die Fahrzeuge übergeben und zurücknehmen."
+        },
+        "notifications": {
+          "title": "Benachrichtigungen einschalten",
+          "help": "Push auf diesem Gerät bei neuen Anfragen und Gästenachrichten."
+        },
+        "widget": {
+          "title": "Buchungs-Widget auf Ihrer Website",
+          "help": "Kopieren Sie den Code auf Ihre Website, damit Gäste buchen können."
+        },
+        "import": {
+          "title": "Buchungen importieren",
+          "help": "Holen Sie bestehende Buchungen herein, damit alles an einem Ort ist."
+        }
+      }
     }
   },
   "bookingDetail": {
@@ -1217,6 +1292,7 @@
       }
     },
     "tripDetails": {
+      "fromCheckin": "Aus dem Online-Check-in: {answer}",
       "noOverride": "Importwert verwenden",
       "notSet": "Nicht gesetzt",
       "yes": "Ja",
@@ -3525,6 +3601,18 @@
       "guest_message": {
         "name": "Gästenachricht",
         "description": "Wenn ein Gast über seine Reiseseite (Hilfe) eine Nachricht sendet. Der Text selbst wird auf dem Sperrbildschirm nicht angezeigt."
+      },
+      "contract_unsigned": {
+        "name": "Vertrag nicht unterschrieben",
+        "description": "Wenn die Abholung in weniger als 48 Stunden ist und der Vertrag noch nicht unterschrieben ist. Nur wenn Ihre Firma Verträge nutzt."
+      },
+      "balance_due": {
+        "name": "Restzahlungsrechnung fällig",
+        "description": "Am Tag, an dem die Erinnerung zur Restzahlungsrechnung zum ersten Mal unter Betrieb erscheint."
+      },
+      "checkin_done": {
+        "name": "Gast hat online eingecheckt",
+        "description": "Wenn ein Gast seinen Online-Check-in sendet (einmal pro Buchung)."
       }
     },
     "guest": {
@@ -3623,6 +3711,18 @@
       "title": "Gast hat eine Nachricht gesendet",
       "body": "{booking} · {vehicle} · {customer} hat eine Nachricht gesendet. Tippen zum Lesen."
     },
+    "contractUnsigned": {
+      "title": "Vertrag nicht unterschrieben",
+      "body": "{booking} · {vehicle} · {customer}, Abholung {dates}. Der Vertrag ist noch nicht unterschrieben."
+    },
+    "balanceDue": {
+      "title": "Restzahlungsrechnung fällig",
+      "body": "{booking} · {customer}, Abholung {dates}. Zeit, die Restzahlungsrechnung zu senden."
+    },
+    "checkinDone": {
+      "title": "Gast hat online eingecheckt",
+      "body": "{booking} · {vehicle} · {customer} hat den Online-Check-in gesendet. Tippen zum Prüfen."
+    },
     "guestCheckinReminder": {
       "body": "Ihre Reise beginnt am {date}. Erledigen Sie jetzt den Online-Check-in und sparen Sie Zeit bei der Abholung."
     },
@@ -3640,6 +3740,11 @@
     }
   },
   "guestCheckin": {
+    "whatsapp": {
+      "question": "Ist diese Nummer bei WhatsApp?",
+      "yes": "Ja",
+      "no": "Nein"
+    },
     "back": "Zurück zu meiner Buchung",
     "title": "Online-Check-in",
     "intro": "Füllen Sie Ihre Angaben vor der Ankunft aus. Das spart Zeit bei der Übergabe: Wir prüfen nur noch Ausweis und Führerschein, und Sie unterschreiben den Mietvertrag.",
@@ -4466,7 +4571,17 @@
       }
     },
     "iframeTitle": "Ohne Skript (nur iframe)",
-    "iframeHelp": "Für Websites, die keine Skripte erlauben. Die Höhe bleibt dann fest."
+    "iframeHelp": "Für Websites, die keine Skripte erlauben. Die Höhe bleibt dann fest.",
+    "datesFrom": "Von",
+    "datesTo": "Bis",
+    "datesHelp": "Optional: Der Link öffnet sich mit diesen Daten, z. B. für einen Gast, dem Sie ein Angebot schicken.",
+    "datesInvalid": "Diese Daten sind nicht im Link: Das erste Datum darf nicht in der Vergangenheit liegen, das zweite muss danach sein.",
+    "emailAnalytics": "Optional, Google Analytics: Fügen Sie dies unter dem Widget-Code ein, um Widget-Schritte (geöffnet, Daten gewählt, Anfrage gesendet) als GA-Ereignisse zu zählen. Es werden keine personenbezogenen Daten von Gästen gesendet.\n\n{snippet}",
+    "devTitle": "Für Entwickler: Daten und Google Analytics",
+    "devDatesTitle": "Daten vorauswählen",
+    "devDatesHelp": "Hängen Sie from und to (JJJJ-MM-TT) an die Widget-Adresse an. Ungültige oder vergangene Daten werden ignoriert.",
+    "devAnalyticsTitle": "Google-Analytics-Ereignisse",
+    "devAnalyticsHelp": "Das Widget meldet der Seite, auf der es eingebettet ist, wenn ein Gast es öffnet, Daten wählt und eine Anfrage sendet. Fügen Sie diesen Code auf dieser Seite ein (mit installiertem Google Analytics), dann erscheinen die Schritte in GA als camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent und camperflow_enquiry_sent.\nEs werden keine personenbezogenen Daten von Gästen gesendet."
   },
   "bookingSlots": {
     "title": "Abhol- und Rückgabezeiten für Gäste",

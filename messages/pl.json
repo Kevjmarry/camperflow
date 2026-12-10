@@ -564,7 +564,8 @@
       "notifications": "Powiadomienia",
       "terms": "Regulamin i umowy",
       "setup": "Konfiguracja",
-      "account": "Konto"
+      "account": "Konto",
+      "setupGuide": "Kreator konfiguracji"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -859,7 +860,8 @@
         },
         "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę",
         "showDone": "Pokaż ukończone kroki ({count})",
-        "hideDone": "Ukryj ukończone kroki"
+        "hideDone": "Ukryj ukończone kroki",
+        "openGuide": "Otwórz kreator konfiguracji"
       },
       "arrange": {
         "open": "Ułóż kafelki",
@@ -1096,6 +1098,79 @@
           "upgradePlan": "Ulepsz plan"
         }
       }
+    },
+    "setupGuide": {
+      "title": "Skonfiguruj firmę",
+      "intro": "Przejdź przez kroki po kolei. To, co chcesz zrobić później, pomiń. Poczeka na Ciebie na końcu.",
+      "progress": "Wykonano {done} z {total} wymaganych kroków",
+      "required": "Wymagane",
+      "optional": "Opcjonalne",
+      "minutes": "ok. {n} min",
+      "open": "Otwórz",
+      "skip": "Pomiń, wrócę do tego",
+      "markDone": "Oznacz jako zrobione",
+      "backToList": "Przywróć do listy",
+      "laterTitle": "Wróć do tych",
+      "laterHelp": "Pominięte kroki. Czekają tu, gdy będziesz gotowy.",
+      "nearlyTitle": "{count, plural, one {Prawie gotowe: został # krok} few {Prawie gotowe: zostały # kroki} other {Prawie gotowe: zostało # kroków}}",
+      "nearlyHelp": "Wszystko inne jest gotowe. Oto, co pominięto.",
+      "readyTitle": "Wszystko gotowe",
+      "readyHelp": "Wszystkie kroki wykonane. Możesz tu wrócić w każdej chwili z menu.",
+      "next": "Dalej",
+      "doneTitle": "{count, plural, one {# krok wykonany} few {# kroki wykonane} other {# kroków wykonanych}}",
+      "change": "Zmień",
+      "undo": "Cofnij",
+      "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
+      "steps": {
+        "company": {
+          "title": "Dane firmy",
+          "help": "Nazwa, adres, e-mail kontaktowy i logo. Goście widzą je na każdej stronie."
+        },
+        "vehicles": {
+          "title": "Dodaj pojazdy",
+          "help": "Każdy kamper z nazwą, liczbą miejsc i zdjęciami."
+        },
+        "prices": {
+          "title": "Ustal ceny",
+          "help": "Ceny za noc lub dzień, sezony i minimalny pobyt."
+        },
+        "extras": {
+          "title": "Dodatki i pakiety",
+          "help": "Bagażnik na rowery, pościel, sprzątanie i inne, które goście mogą dodać."
+        },
+        "terms": {
+          "title": "Regulamin",
+          "help": "Prześlij lub napisz warunki wynajmu. Goście akceptują je przy rezerwacji."
+        },
+        "contract": {
+          "title": "Umowa najmu",
+          "help": "Umowa, którą goście podpisują cyfrowo przed odbiorem."
+        },
+        "checklists": {
+          "title": "Sprawdź checklisty",
+          "help": "Przejrzyj checklisty wydania i zwrotu i dopasuj je do swoich pojazdów."
+        },
+        "guest": {
+          "title": "Informacje dla gości",
+          "help": "Adres odbioru, godziny otwarcia i co goście powinni wiedzieć przed przyjazdem."
+        },
+        "team": {
+          "title": "Zaproś zespół",
+          "help": "Dodaj osoby, które wydają i odbierają pojazdy."
+        },
+        "notifications": {
+          "title": "Włącz powiadomienia",
+          "help": "Otrzymuj push na tym urządzeniu o nowych zapytaniach i wiadomościach gości."
+        },
+        "widget": {
+          "title": "Widżet rezerwacji na stronie",
+          "help": "Skopiuj kod i wklej go na swoją stronę, aby goście mogli rezerwować."
+        },
+        "import": {
+          "title": "Zaimportuj rezerwacje",
+          "help": "Przenieś istniejące rezerwacje, aby wszystko było w jednym miejscu."
+        }
+      }
     }
   },
   "bookingDetail": {
@@ -1217,6 +1292,7 @@
       }
     },
     "tripDetails": {
+      "fromCheckin": "Z odprawy online: {answer}",
       "noOverride": "Użyj wartości importowanej",
       "notSet": "Nie ustawiono",
       "yes": "Tak",
@@ -3525,6 +3601,18 @@
       "guest_message": {
         "name": "Wiadomość od gościa",
         "description": "Gdy gość wyśle wiadomość ze strony swojej podróży (Pomoc). Sama treść nie jest pokazywana na ekranie blokady."
+      },
+      "contract_unsigned": {
+        "name": "Niepodpisana umowa",
+        "description": "Gdy odbiór jest w ciągu 48 godzin, a umowa nie jest jeszcze podpisana. Tylko jeśli Twoja firma używa umów."
+      },
+      "balance_due": {
+        "name": "Faktura za dopłatę do wysłania",
+        "description": "W dniu, w którym przypomnienie o fakturze za dopłatę po raz pierwszy pojawia się w Operacjach."
+      },
+      "checkin_done": {
+        "name": "Gość odprawił się online",
+        "description": "Gdy gość wyśle swoją odprawę online (raz na rezerwację)."
       }
     },
     "guest": {
@@ -3623,6 +3711,18 @@
       "title": "Gość wysłał wiadomość",
       "body": "{booking} · {vehicle} · {customer} wysłał(a) wiadomość. Dotknij, aby przeczytać."
     },
+    "contractUnsigned": {
+      "title": "Umowa niepodpisana",
+      "body": "{booking} · {vehicle} · {customer}, odbiór {dates}. Umowa nie jest jeszcze podpisana."
+    },
+    "balanceDue": {
+      "title": "Czas wysłać fakturę za dopłatę",
+      "body": "{booking} · {customer}, odbiór {dates}. Czas wysłać fakturę za dopłatę."
+    },
+    "checkinDone": {
+      "title": "Gość wysłał odprawę online",
+      "body": "{booking} · {vehicle} · {customer} wysłał(a) odprawę online. Dotknij, aby sprawdzić."
+    },
     "guestCheckinReminder": {
       "body": "Twoja podróż zaczyna się {date}. Zrób teraz odprawę online i zaoszczędź czas przy odbiorze."
     },
@@ -3640,6 +3740,11 @@
     }
   },
   "guestCheckin": {
+    "whatsapp": {
+      "question": "Czy ten numer jest na WhatsAppie?",
+      "yes": "Tak",
+      "no": "Nie"
+    },
     "back": "Powrót do mojej rezerwacji",
     "title": "Odprawa online",
     "intro": "Uzupełnij swoje dane przed przyjazdem. Oszczędzi to czas przy odbiorze: sprawdzimy tylko dowód osobisty i prawo jazdy, a Ty podpiszesz umowę najmu.",
@@ -4466,7 +4571,17 @@
       }
     },
     "iframeTitle": "Bez skryptu (tylko iframe)",
-    "iframeHelp": "Dla stron, które nie pozwalają na skrypty. Wysokość pozostaje wtedy stała."
+    "iframeHelp": "Dla stron, które nie pozwalają na skrypty. Wysokość pozostaje wtedy stała.",
+    "datesFrom": "Od",
+    "datesTo": "Do",
+    "datesHelp": "Opcjonalnie: link otworzy się z wypełnionymi datami, np. dla gościa, któremu wysyłasz ofertę.",
+    "datesInvalid": "Tych dat nie ma w linku: pierwsza data nie może być w przeszłości, a druga musi być po niej.",
+    "emailAnalytics": "Opcjonalnie, Google Analytics: wklej to pod kodem widżetu, aby kroki widżetu (otwarcie, wybór dat, wysłanie zapytania) liczyły się jako zdarzenia GA. Nie są wysyłane żadne dane osobowe gości.\n\n{snippet}",
+    "devTitle": "Dla programistów: daty i Google Analytics",
+    "devDatesTitle": "Wstępny wybór dat",
+    "devDatesHelp": "Dodaj from i to (RRRR-MM-DD) do adresu widżetu. Nieprawidłowe lub przeszłe daty są ignorowane.",
+    "devAnalyticsTitle": "Zdarzenia Google Analytics",
+    "devAnalyticsHelp": "Widżet informuje stronę, na której się znajduje, gdy gość go otworzy, wybierze daty i wyśle zapytanie. Wklej ten kod na tej stronie (z zainstalowanym Google Analytics), a kroki pojawią się w GA jako camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent i camperflow_enquiry_sent.\nNie są wysyłane żadne dane osobowe gości."
   },
   "bookingSlots": {
     "title": "Godziny odbioru i zwrotu dla gości",

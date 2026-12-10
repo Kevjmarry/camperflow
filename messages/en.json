@@ -564,7 +564,8 @@
       "notifications": "Notifications",
       "terms": "Terms & contracts",
       "setup": "Setup",
-      "account": "Account"
+      "account": "Account",
+      "setupGuide": "Setup guide"
     },
     "operations": {
       "missedHandovers": {
@@ -859,7 +860,8 @@
         },
         "importLink": "Speed up setup: upload your T&Cs or contract",
         "showDone": "Show finished steps ({count})",
-        "hideDone": "Hide finished steps"
+        "hideDone": "Hide finished steps",
+        "openGuide": "Open the setup guide"
       },
       "arrange": {
         "open": "Arrange tiles",
@@ -1096,6 +1098,79 @@
           "upgradePlan": "Upgrade your plan"
         }
       }
+    },
+    "setupGuide": {
+      "title": "Set up your company",
+      "intro": "Work through these steps one by one. Skip anything you want to do later. It waits for you at the end.",
+      "progress": "{done} of {total} required steps done",
+      "required": "Required",
+      "optional": "Optional",
+      "minutes": "about {n} min",
+      "open": "Open",
+      "skip": "Skip, I'll come back to it",
+      "markDone": "Mark as done",
+      "backToList": "Back to the list",
+      "laterTitle": "Come back to these",
+      "laterHelp": "Steps you skipped. They're still here whenever you're ready.",
+      "nearlyTitle": "{count, plural, one {Nearly there: # step left} other {Nearly there: # steps left}}",
+      "nearlyHelp": "Everything else is done. Here's what you skipped.",
+      "readyTitle": "You're all set",
+      "readyHelp": "Every step is done. You can come back here from the menu anytime.",
+      "next": "Next",
+      "doneTitle": "{count, plural, one {# step done} other {# steps done}}",
+      "change": "Change",
+      "undo": "Undo",
+      "saveError": "Couldn't save. Please try again.",
+      "steps": {
+        "company": {
+          "title": "Company details",
+          "help": "Name, address, contact e-mail and logo. Guests see these on every page."
+        },
+        "vehicles": {
+          "title": "Add your vehicles",
+          "help": "Each camper with its name, seats and photos."
+        },
+        "prices": {
+          "title": "Set your prices",
+          "help": "Prices per night or day, seasons and minimum stay."
+        },
+        "extras": {
+          "title": "Extras and packages",
+          "help": "Bike racks, bedding, cleaning and more that guests can add."
+        },
+        "terms": {
+          "title": "Terms & conditions",
+          "help": "Upload or write your rental terms. Guests accept them when booking."
+        },
+        "contract": {
+          "title": "Rental contract",
+          "help": "The contract guests sign digitally before pickup."
+        },
+        "checklists": {
+          "title": "Check the checklists",
+          "help": "Look through the handover and return checklists and adjust them to your vans."
+        },
+        "guest": {
+          "title": "Guest information",
+          "help": "Pickup address, opening hours and what guests should know before they arrive."
+        },
+        "team": {
+          "title": "Invite your team",
+          "help": "Add the people who hand over and take back the vans."
+        },
+        "notifications": {
+          "title": "Turn on notifications",
+          "help": "Get a push on this device for new requests and guest messages."
+        },
+        "widget": {
+          "title": "Booking widget on your website",
+          "help": "Copy the code and paste it into your website so guests can book."
+        },
+        "import": {
+          "title": "Import your bookings",
+          "help": "Bring in existing bookings so everything is in one place."
+        }
+      }
     }
   },
   "bookingDetail": {
@@ -1217,6 +1292,7 @@
       }
     },
     "tripDetails": {
+      "fromCheckin": "From online check-in: {answer}",
       "noOverride": "Use imported value",
       "notSet": "Not set",
       "yes": "Yes",
@@ -3525,6 +3601,18 @@
       "guest_message": {
         "name": "Guest message",
         "description": "When a guest sends a message from their trip page (Help). The message itself is not shown on the lock screen."
+      },
+      "contract_unsigned": {
+        "name": "Contract not signed",
+        "description": "When pickup is within 48 hours and the contract is still unsigned. Only if your company uses contracts."
+      },
+      "balance_due": {
+        "name": "Balance invoice due",
+        "description": "On the day the balance invoice reminder first shows on Operations."
+      },
+      "checkin_done": {
+        "name": "Guest checked in online",
+        "description": "When a guest sends their online check-in (once per booking)."
       }
     },
     "guest": {
@@ -3623,6 +3711,18 @@
       "title": "Guest sent a message",
       "body": "{booking} · {vehicle} · {customer} sent a message. Tap to read it."
     },
+    "contractUnsigned": {
+      "title": "Contract not signed",
+      "body": "{booking} · {vehicle} · {customer}, pickup {dates}. The contract is not signed yet."
+    },
+    "balanceDue": {
+      "title": "Balance invoice due",
+      "body": "{booking} · {customer}, pickup {dates}. Time to send the balance invoice."
+    },
+    "checkinDone": {
+      "title": "Guest checked in online",
+      "body": "{booking} · {vehicle} · {customer} sent their online check-in. Tap to check it."
+    },
     "guestCheckinReminder": {
       "body": "Your trip starts on {date}. Do your online check-in now and save time at pickup."
     },
@@ -3640,6 +3740,11 @@
     }
   },
   "guestCheckin": {
+    "whatsapp": {
+      "question": "Is this number on WhatsApp?",
+      "yes": "Yes",
+      "no": "No"
+    },
     "back": "Back to my booking",
     "title": "Online check-in",
     "intro": "Fill in your details before you arrive. This saves time at pickup: we only check your ID and driving licence and you sign the rental contract.",
@@ -4466,7 +4571,17 @@
       }
     },
     "iframeTitle": "Without a script (iframe only)",
-    "iframeHelp": "For sites that don't allow scripts. The height then stays fixed."
+    "iframeHelp": "For sites that don't allow scripts. The height then stays fixed.",
+    "datesFrom": "From",
+    "datesTo": "To",
+    "datesHelp": "Optional: the link opens with these dates already filled in, e.g. for a guest you are sending an offer to.",
+    "datesInvalid": "These dates are left out of the link: the first date can't be in the past, and the second must be after it.",
+    "emailAnalytics": "Optional, Google Analytics: paste this below the widget code to count widget steps (opened, dates picked, request sent) as GA events. No guest personal data is sent.\n\n{snippet}",
+    "devTitle": "For developers: dates and Google Analytics",
+    "devDatesTitle": "Preselect dates",
+    "devDatesHelp": "Add from and to (YYYY-MM-DD) to the widget address. Invalid or past dates are ignored.",
+    "devAnalyticsTitle": "Google Analytics events",
+    "devAnalyticsHelp": "The widget tells the page it sits on when a guest opens it, picks dates and sends a request. Paste this code on that page (with Google Analytics already installed) and the steps show up in GA as camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent and camperflow_enquiry_sent.\nNo guest personal data is sent."
   },
   "bookingSlots": {
     "title": "Pickup and return times for guests",

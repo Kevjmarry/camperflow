@@ -1,18 +1,21 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import WidgetTimeline, { type WidgetVehicle, type WidgetBookingSlot, type WidgetBlockSlot } from './WidgetTimeline'
 import WidgetCalendar from './WidgetCalendar'
 import WidgetEnquirySection from './WidgetEnquirySection'
 import type { PricingData } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
+import { postWidgetEvent } from '@/lib/widget/events'
 
 export interface DayPrefill {
   vehicleId: string
   pickupDate: string
   returnDate?: string
   seq: number
+  /** Set for the ?from=&to= preselection on load: open the form without scrolling or focusing. */
+  quiet?: boolean
 }
 
 interface FormVehicle {
@@ -31,19 +34,33 @@ interface Props {
   primaryColor: string
   pricing?: PricingData | null
   requestOptions?: RequestOptions | null
+  /** ?from=&to= preselection, already checked on the server. */
+  initialDates?: { from: string; to: string } | null
 }
 
 export default function WidgetClient({
   tlVehicles, tlBookings, tlBlocks, companyTimezone,
-  companyId, formVehicles, primaryColor, pricing = null, requestOptions = null,
+  companyId, formVehicles, primaryColor, pricing = null, requestOptions = null, initialDates = null,
 }: Props) {
   const t = useTranslations('widget')
-  const [prefill, setPrefill] = useState<DayPrefill | null>(null)
+  // One van shown: the preselected dates are that van's range. Several: the guest picks the van.
+  const singleVehicleId = tlVehicles.length === 1 ? tlVehicles[0].id : formVehicles.length === 1 ? formVehicles[0].id : ''
+  const [prefill, setPrefill] = useState<DayPrefill | null>(() => initialDates
+    ? { vehicleId: singleVehicleId, pickupDate: initialDates.from, returnDate: initialDates.to, seq: 1, quiet: true }
+    : null)
   const [rangeSelection, setRangeSelection] = useState<{
     vehicleId: string
     pickupDate: string
     returnDate?: string
-  } | null>(null)
+  } | null>(() => initialDates && singleVehicleId
+    ? { vehicleId: singleVehicleId, pickupDate: initialDates.from, returnDate: initialDates.to }
+    : null)
+
+  // Booking-step event for the embedding page (lib/widget/events.ts).
+  useEffect(() => {
+    postWidgetEvent('widget_opened', initialDates ? { vehicleId: singleVehicleId || undefined, ...initialDates } : {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleDayClick = useCallback((vehicleId: string, dateStr: string) => {
     // Second click: same vehicle, no return date yet, clicked day is strictly later

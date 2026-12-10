@@ -17,6 +17,8 @@ export interface CheckinRenter {
   company_dic?: string | null
   company_ic_dph?: string | null
   represented_by?: string | null
+  /** 153: "This number is on WhatsApp" — true / false / null (not answered). */
+  phone_on_whatsapp?: boolean | null
 }
 
 export interface CheckinDriver {

@@ -564,7 +564,8 @@
       "notifications": "Oznámení",
       "terms": "Podmínky a smlouvy",
       "setup": "Nastavení",
-      "account": "Účet"
+      "account": "Účet",
+      "setupGuide": "Průvodce nastavením"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -859,7 +860,8 @@
         },
         "importLink": "Zrychlete nastavení: nahrajte VOP nebo smlouvu",
         "showDone": "Zobrazit hotové kroky ({count})",
-        "hideDone": "Skrýt hotové kroky"
+        "hideDone": "Skrýt hotové kroky",
+        "openGuide": "Otevřít průvodce nastavením"
       },
       "arrange": {
         "open": "Uspořádat dlaždice",
@@ -1096,6 +1098,79 @@
           "upgradePlan": "Upgradovat plán"
         }
       }
+    },
+    "setupGuide": {
+      "title": "Nastavte si firmu",
+      "intro": "Projděte kroky jeden po druhém. Co chcete udělat později, přeskočte, počká na vás na konci.",
+      "progress": "Hotovo {done} z {total} povinných kroků",
+      "required": "Povinné",
+      "optional": "Volitelné",
+      "minutes": "asi {n} min",
+      "open": "Otevřít",
+      "skip": "Přeskočit, vrátím se k tomu",
+      "markDone": "Označit jako hotové",
+      "backToList": "Vrátit do seznamu",
+      "laterTitle": "Vraťte se k těmto",
+      "laterHelp": "Kroky, které jste přeskočili. Jsou tu, až budete připraveni.",
+      "nearlyTitle": "{count, plural, one {Skoro hotovo: zbývá # krok} few {Skoro hotovo: zbývají # kroky} other {Skoro hotovo: zbývá # kroků}}",
+      "nearlyHelp": "Vše ostatní je hotové. Tohle jste přeskočili.",
+      "readyTitle": "Vše je nastaveno",
+      "readyHelp": "Všechny kroky jsou hotové. Sem se můžete kdykoli vrátit z menu.",
+      "next": "Dále",
+      "doneTitle": "{count, plural, one {# krok hotový} few {# kroky hotové} other {# kroků hotových}}",
+      "change": "Změnit",
+      "undo": "Zpět",
+      "saveError": "Uložení se nezdařilo. Zkuste to znovu.",
+      "steps": {
+        "company": {
+          "title": "Údaje o firmě",
+          "help": "Název, adresa, kontaktní e-mail a logo. Hosté je vidí na každé stránce."
+        },
+        "vehicles": {
+          "title": "Přidejte vozidla",
+          "help": "Každý obytňák s názvem, počtem míst a fotkami."
+        },
+        "prices": {
+          "title": "Nastavte ceny",
+          "help": "Ceny za noc nebo den, sezóny a minimální pobyt."
+        },
+        "extras": {
+          "title": "Doplňky a balíčky",
+          "help": "Nosič kol, ložní prádlo, úklid a další, co si hosté mohou přidat."
+        },
+        "terms": {
+          "title": "Obchodní podmínky",
+          "help": "Nahrajte nebo napište podmínky pronájmu. Hosté je přijmou při rezervaci."
+        },
+        "contract": {
+          "title": "Nájemní smlouva",
+          "help": "Smlouva, kterou hosté podepíší digitálně před převzetím."
+        },
+        "checklists": {
+          "title": "Zkontrolujte checklisty",
+          "help": "Projděte checklisty předání a vrácení a přizpůsobte je svým vozidlům."
+        },
+        "guest": {
+          "title": "Informace pro hosty",
+          "help": "Adresa převzetí, otevírací doba a co by hosté měli vědět před příjezdem."
+        },
+        "team": {
+          "title": "Pozvěte tým",
+          "help": "Přidejte lidi, kteří předávají a přebírají vozidla."
+        },
+        "notifications": {
+          "title": "Zapněte upozornění",
+          "help": "Dostávejte push na tomto zařízení při nových žádostech a zprávách od hostů."
+        },
+        "widget": {
+          "title": "Rezervační widget na web",
+          "help": "Zkopírujte kód a vložte ho na svůj web, aby hosté mohli rezervovat."
+        },
+        "import": {
+          "title": "Importujte rezervace",
+          "help": "Přeneste stávající rezervace, ať je vše na jednom místě."
+        }
+      }
     }
   },
   "bookingDetail": {
@@ -1217,6 +1292,7 @@
       }
     },
     "tripDetails": {
+      "fromCheckin": "Z online check-inu: {answer}",
       "noOverride": "Použít importovanou hodnotu",
       "notSet": "Nenastaveno",
       "yes": "Ano",
@@ -3525,6 +3601,18 @@
       "guest_message": {
         "name": "Zpráva od hosta",
         "description": "Když host pošle zprávu ze své stránky cesty (Pomoc). Samotná zpráva se na zamčené obrazovce nezobrazí."
+      },
+      "contract_unsigned": {
+        "name": "Nepodepsaná smlouva",
+        "description": "Když je převzetí do 48 hodin a smlouva ještě není podepsaná. Jen pokud vaše firma používá smlouvy."
+      },
+      "balance_due": {
+        "name": "Splatná faktura za doplatek",
+        "description": "V den, kdy se připomínka faktury za doplatek poprvé zobrazí v Provozu."
+      },
+      "checkin_done": {
+        "name": "Host se odbavil online",
+        "description": "Když host odešle online check-in (jednou na rezervaci)."
       }
     },
     "guest": {
@@ -3623,6 +3711,18 @@
       "title": "Host poslal zprávu",
       "body": "{booking} · {vehicle} · {customer} poslal(a) zprávu. Klepněte a přečtěte si ji."
     },
+    "contractUnsigned": {
+      "title": "Smlouva není podepsaná",
+      "body": "{booking} · {vehicle} · {customer}, převzetí {dates}. Smlouva ještě není podepsaná."
+    },
+    "balanceDue": {
+      "title": "Čas poslat fakturu za doplatek",
+      "body": "{booking} · {customer}, převzetí {dates}. Je čas poslat fakturu za doplatek."
+    },
+    "checkinDone": {
+      "title": "Host poslal online check-in",
+      "body": "{booking} · {vehicle} · {customer} poslal(a) online check-in. Klepněte a zkontrolujte ho."
+    },
     "guestCheckinReminder": {
       "body": "Vaše cesta začíná {date}. Udělejte si teď online check-in a ušetřete čas při převzetí."
     },
@@ -3640,6 +3740,11 @@
     }
   },
   "guestCheckin": {
+    "whatsapp": {
+      "question": "Je toto číslo na WhatsAppu?",
+      "yes": "Ano",
+      "no": "Ne"
+    },
     "back": "Zpět na moji rezervaci",
     "title": "Online check-in",
     "intro": "Vyplňte své údaje ještě před příjezdem. Při převzetí tak ušetříte čas: zkontrolujeme už jen váš doklad totožnosti a řidičský průkaz a podepíšete nájemní smlouvu.",
@@ -4466,7 +4571,17 @@
       }
     },
     "iframeTitle": "Bez skriptu (jen iframe)",
-    "iframeHelp": "Pro weby, které nepovolují skripty. Výška pak zůstane pevná."
+    "iframeHelp": "Pro weby, které nepovolují skripty. Výška pak zůstane pevná.",
+    "datesFrom": "Od",
+    "datesTo": "Do",
+    "datesHelp": "Volitelné: odkaz se otevře s vyplněnými daty, např. pro hosta, kterému posíláte nabídku.",
+    "datesInvalid": "Tato data nejsou v odkazu: první datum nemůže být v minulosti a druhé musí být po něm.",
+    "emailAnalytics": "Volitelné, Google Analytics: vložte toto pod kód widgetu, aby se kroky widgetu (otevření, výběr dat, odeslání žádosti) počítaly jako události GA. Neposílají se žádné osobní údaje hostů.\n\n{snippet}",
+    "devTitle": "Pro vývojáře: data a Google Analytics",
+    "devDatesTitle": "Předvyplněná data",
+    "devDatesHelp": "Přidejte from a to (RRRR-MM-DD) do adresy widgetu. Neplatná nebo minulá data se ignorují.",
+    "devAnalyticsTitle": "Události Google Analytics",
+    "devAnalyticsHelp": "Widget dá stránce, na které je, vědět, když ho host otevře, vybere data a odešle žádost. Vložte tento kód na tu stránku (s nainstalovaným Google Analytics) a kroky se v GA zobrazí jako camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent a camperflow_enquiry_sent.\nNeposílají se žádné osobní údaje hostů."
   },
   "bookingSlots": {
     "title": "Časy převzetí a vrácení pro hosty",

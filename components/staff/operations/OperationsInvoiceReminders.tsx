@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl'
 import type { OpsInvoiceReminder } from '@/lib/staff/operations/getOpsInvoiceReminders'
 import type { OpsWhatsAppTemplates } from '@/lib/staff/operations/getOpsWhatsAppTemplates'
 import { replaceTemplatePlaceholders } from '@/lib/whatsapp/replaceTemplatePlaceholders'
-import { whatsappLink } from '@/lib/customers/whatsapp'
+import { whatsappLink, reminderButtons } from '@/lib/customers/whatsapp'
 import WhatsAppLink from '@/components/WhatsAppLink'
 
 interface Props {
@@ -224,7 +224,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                   <span style={{ fontSize: '13px', color: 'rgb(var(--muted))' }}>
                     {r.customerName}<span className="ops-reminder-code"> · {r.bookingNumber}</span>
                   </span>
-                  {generatedMessage && (
+                  {generatedMessage && reminderButtons(r.customerPhone, r.whatsapp).copy && (
                     <button
                       type="button"
                       onClick={() => copyMessage(r.id, generatedMessage)}
@@ -248,7 +248,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                   {generatedMessage && (() => {
                     // Opens WhatsApp with this booking's customer and the message already typed.
                     const wa = whatsappLink(r.customerPhone, generatedMessage)
-                    return wa ? (
+                    return wa && reminderButtons(r.customerPhone, r.whatsapp).whatsapp ? (
                       <WhatsAppLink href={wa} size="sm" testId={`reminder-whatsapp-${r.id}`}>{t('sendWhatsApp')}</WhatsAppLink>
                     ) : null
                   })()}

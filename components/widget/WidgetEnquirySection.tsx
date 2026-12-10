@@ -18,6 +18,7 @@ export interface DayPrefill {
   pickupDate: string
   returnDate?: string
   seq: number
+  quiet?: boolean
 }
 
 interface Props {
@@ -38,7 +39,8 @@ function hexToRgb(hex: string): string {
 
 export default function WidgetEnquirySection({ companyId, vehicles, primaryColor, prefill, pricing = null, requestOptions = null }: Props) {
   const t = useTranslations('widget')
-  const [open, setOpen] = useState(false)
+  // URL preselection on load (?from=&to=) starts with the form open, without scrolling the host page.
+  const [open, setOpen] = useState(!!prefill?.quiet)
   const formRef = useRef<HTMLDivElement>(null)
   const brandRgb = hexToRgb(primaryColor)
 
@@ -56,6 +58,7 @@ export default function WidgetEnquirySection({ companyId, vehicles, primaryColor
 
   useEffect(() => {
     if (prefill == null) return
+    if (prefill.quiet) return
     handleOpen()
   }, [prefill, handleOpen])
 
