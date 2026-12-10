@@ -93,7 +93,7 @@ test('staff see the answer on the booking', async ({ page }) => {
 
 test('Operations: a confirmed WhatsApp shows only the WhatsApp button', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/operations`);
-  await expect(page.locator('main')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 60_000 });
   await page.waitForLoadState('networkidle').catch(() => {});
   const row = page.locator(`.ops-reminder-row[data-booking="${tb!.bookingNumber}"][data-type="pre_arrival"]`).filter({ visible: true }).first();
   // Pre-arrival reminders can be switched off (or folded) for the demo company; then there is no row to check.
