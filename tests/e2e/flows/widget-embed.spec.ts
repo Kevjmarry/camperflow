@@ -162,3 +162,43 @@ test('staff build the code and direct link on the Add-ons page', async ({ page, 
   expect(href!.startsWith('mailto:?subject=')).toBe(true);
   expect(decodeURIComponent(href!.split('&body=')[1])).toContain(await code.innerText());
 });
+
+test('direct link with preselected dates; developer section with the Google Analytics code', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL!).origin;
+  await page.goto(`/${LOCALE}/staff/addons`);
+  const builder = page.getByTestId('widget-embed-builder');
+  await expect(builder).toBeVisible({ timeout: 60_000 });
+  const link = builder.getByTestId('embed-link');
+  const base = `${origin}/${LOCALE}/widget/${DEMO_COMPANY_ID}`;
+  const iso = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+  const from = iso(60);
+  const to = iso(67);
+
+  // Valid dates go into the link; the website code (loader and iframe) never carries dates.
+  await builder.getByTestId('embed-from').fill(from);
+  await builder.getByTestId('embed-to').fill(to);
+  await expect(link).toHaveValue(`${base}?from=${from}&to=${to}`);
+  await expect(builder.getByTestId('embed-code')).not.toContainText('from=');
+  await expect(builder.getByTestId('embed-dates-invalid')).toHaveCount(0);
+
+  // A return before the pickup: left out of the link, with a note.
+  await builder.getByTestId('embed-to').fill(iso(50));
+  await expect(link).toHaveValue(base);
+  await expect(builder.getByTestId('embed-dates-invalid')).toBeVisible();
+  await builder.getByTestId('embed-from').fill('');
+  await builder.getByTestId('embed-to').fill('');
+  await expect(link).toHaveValue(base);
+
+  // Developer section: a dates example and the GA code bound to the CamperFlow origin.
+  const dev = builder.getByTestId('embed-developer');
+  await dev.locator('summary').click();
+  await expect(dev.getByTestId('embed-dev-dates-example')).toContainText('from=2027-07-01&to=2027-07-08');
+  const ga = dev.getByTestId('embed-analytics-code');
+  await expect(ga).toContainText(`e.origin !== "${origin}"`);
+  await expect(ga).toContainText('camperflow-widget-event');
+  await expect(ga).toContainText('gtag("event", "camperflow_" + e.data.event');
+
+  // The email draft for the developer includes the GA code too.
+  const href = await builder.getByTestId('embed-email').getAttribute('href');
+  expect(decodeURIComponent(href!.split('&body=')[1])).toContain('camperflow-widget-event');
+});

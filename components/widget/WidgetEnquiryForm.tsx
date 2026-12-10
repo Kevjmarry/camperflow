@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
 import type { PricingData } from '@/lib/booking/pricing'
 import WidgetQuote from './WidgetQuote'
+import { postWidgetEvent } from '@/lib/widget/events'
 
 interface FormVehicle {
   id: string
@@ -72,6 +73,16 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
   // Local date (YYYY-MM-DD) of the visitor, not UTC: after midnight in Europe UTC is still yesterday.
   const today = useLocalToday()
 
+  // Booking-step events for the embedding page: once per vehicle + dates combination.
+  const lastDatesEvent = useRef('')
+  useEffect(() => {
+    if (!pickupDate || !returnDate || returnDate <= pickupDate) return
+    const key = `${vehicleId}|${pickupDate}|${returnDate}`
+    if (key === lastDatesEvent.current) return
+    lastDatesEvent.current = key
+    postWidgetEvent('dates_selected', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate })
+  }, [vehicleId, pickupDate, returnDate])
+
   // Apply timeline range-click prefill: set vehicle + pickup date + optional return date
   useEffect(() => {
     if (prefill == null) return
@@ -129,6 +140,7 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
         setError(data.error ?? t('enquiry.errorGeneric'))
       } else {
         setSubmitted(true)
+        postWidgetEvent('enquiry_sent', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate })
       }
     } catch {
       setError(t('enquiry.errorNetwork'))

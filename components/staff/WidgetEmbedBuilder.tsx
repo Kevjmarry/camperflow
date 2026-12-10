@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { widgetDirectLink, widgetEmbedSnippet, widgetLoaderSnippet, type WidgetMode } from '@/lib/widget/embedSnippet'
+import { widgetAnalyticsSnippet, widgetDirectLink, widgetEmbedSnippet, widgetLoaderSnippet, type WidgetMode } from '@/lib/widget/embedSnippet'
+import { parseDatePreselect } from '@/lib/widget/events'
 
 // Widget embed options: staff choose how the booking widget appears on their website (inline,
 // popup button, side tab, floating button), which vehicles, language, colour and header, and get
@@ -35,6 +36,8 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
   const [label, setLabel] = useState('')
   const [position, setPosition] = useState<'right' | 'left'>('right')
   const [copied, setCopied] = useState<string | null>(null)
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
 
   const opts = {
     companyId, locale: lang, mode, vehicleIds: picked, hideHeader, label, position,
@@ -42,9 +45,14 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
     color: customColor ? color : mode === 'inline' ? null : brandColor,
   }
   const code = widgetLoaderSnippet(origin, opts)
-  const link = widgetDirectLink(origin, { ...opts, color: customColor ? color : null })
-  const iframeCode = widgetEmbedSnippet(origin, lang, companyId).replace(`/${lang}/widget/${companyId}"`, `${link.slice(origin.length)}"`)
-  const mailto = `mailto:?subject=${encodeURIComponent(t('emailSubject'))}&body=${encodeURIComponent(t('emailBody', { code }))}`
+  // Optional dates for the direct link only (e.g. a link sent to a guest); ignored unless valid.
+  const dates = from || to ? parseDatePreselect(from, to) : null
+  const datesInvalid = !!(from && to) && !dates
+  const baseLink = widgetDirectLink(origin, { ...opts, color: customColor ? color : null })
+  const link = widgetDirectLink(origin, { ...opts, color: customColor ? color : null, dates })
+  const iframeCode = widgetEmbedSnippet(origin, lang, companyId).replace(`/${lang}/widget/${companyId}"`, `${baseLink.slice(origin.length)}"`)
+  const analytics = widgetAnalyticsSnippet(origin)
+  const mailto = `mailto:?subject=${encodeURIComponent(t('emailSubject'))}&body=${encodeURIComponent(`${t('emailBody', { code })}\n\n${t('emailAnalytics', { snippet: analytics })}`)}`
 
   const copy = (key: string, text: string) => {
     void navigator.clipboard?.writeText(text)
@@ -140,6 +148,18 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
       <div>
         <span className="label" style={{ display: 'block', marginBottom: 'var(--space-1)' }}>{t('linkLabel')}</span>
         <p className="helper-text" style={{ margin: '0 0 var(--space-2)' }}>{t('linkHelp')}</p>
+        <div style={{ ...row, marginBottom: 'var(--space-2)' }}>
+          <label style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {t('datesFrom')}
+            <input type="date" className="input" value={from} disabled={!enabled} data-testid="embed-from" onChange={(e) => setFrom(e.target.value)} />
+          </label>
+          <label style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            {t('datesTo')}
+            <input type="date" className="input" value={to} min={from || undefined} disabled={!enabled} data-testid="embed-to" onChange={(e) => setTo(e.target.value)} />
+          </label>
+          <span className="helper-text" style={{ flex: '1 1 200px' }}>{t('datesHelp')}</span>
+        </div>
+        {datesInvalid && <p role="alert" data-testid="embed-dates-invalid" style={{ margin: '0 0 var(--space-2)', fontSize: 13, color: 'rgb(var(--danger))' }}>{t('datesInvalid')}</p>}
         <div style={row}>
           <input className="input" readOnly value={link} data-testid="embed-link" style={{ flex: '1 1 320px', fontSize: 12, fontFamily: 'monospace' }}
             onFocus={(e) => e.target.select()} />
@@ -170,6 +190,27 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
               <pre style={pre} data-testid="embed-iframe-code">{iframeCode}</pre>
             </div>
           )}
+        </div>
+      </details>
+
+      <details data-testid="embed-developer">
+        <summary style={{ cursor: 'pointer', fontSize: 14 }}>{t('devTitle')}</summary>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', marginTop: 'var(--space-2)' }}>
+          <div>
+            <strong style={{ fontSize: 14 }}>{t('devDatesTitle')}</strong>
+            <p style={{ margin: '4px 0', fontSize: 13 }}>{t('devDatesHelp')}</p>
+            <pre style={pre} data-testid="embed-dev-dates-example">{`${baseLink}${baseLink.includes('?') ? '&' : '?'}from=2027-07-01&to=2027-07-08`}</pre>
+          </div>
+          <div>
+            <strong style={{ fontSize: 14 }}>{t('devAnalyticsTitle')}</strong>
+            <p style={{ margin: '4px 0', fontSize: 13, whiteSpace: 'pre-line' }}>{t('devAnalyticsHelp')}</p>
+            <pre style={pre} data-testid="embed-analytics-code">{analytics}</pre>
+            {enabled && (
+              <button type="button" className="btn" style={{ ...small, marginTop: 'var(--space-2)' }} data-testid="embed-copy-analytics" onClick={() => copy('analytics', analytics)}>
+                {copied === 'analytics' ? t('copied') : t('copy')}
+              </button>
+            )}
+          </div>
         </div>
       </details>
     </div>

@@ -4571,7 +4571,17 @@
       }
     },
     "iframeTitle": "Ohne Skript (nur iframe)",
-    "iframeHelp": "Für Websites, die keine Skripte erlauben. Die Höhe bleibt dann fest."
+    "iframeHelp": "Für Websites, die keine Skripte erlauben. Die Höhe bleibt dann fest.",
+    "datesFrom": "Von",
+    "datesTo": "Bis",
+    "datesHelp": "Optional: Der Link öffnet sich mit diesen Daten, z. B. für einen Gast, dem Sie ein Angebot schicken.",
+    "datesInvalid": "Diese Daten sind nicht im Link: Das erste Datum darf nicht in der Vergangenheit liegen, das zweite muss danach sein.",
+    "emailAnalytics": "Optional, Google Analytics: Fügen Sie dies unter dem Widget-Code ein, um Widget-Schritte (geöffnet, Daten gewählt, Anfrage gesendet) als GA-Ereignisse zu zählen. Es werden keine personenbezogenen Daten von Gästen gesendet.\n\n{snippet}",
+    "devTitle": "Für Entwickler: Daten und Google Analytics",
+    "devDatesTitle": "Daten vorauswählen",
+    "devDatesHelp": "Hängen Sie from und to (JJJJ-MM-TT) an die Widget-Adresse an. Ungültige oder vergangene Daten werden ignoriert.",
+    "devAnalyticsTitle": "Google-Analytics-Ereignisse",
+    "devAnalyticsHelp": "Das Widget meldet der Seite, auf der es eingebettet ist, wenn ein Gast es öffnet, Daten wählt und eine Anfrage sendet. Fügen Sie diesen Code auf dieser Seite ein (mit installiertem Google Analytics), dann erscheinen die Schritte in GA als camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent und camperflow_enquiry_sent.\nEs werden keine personenbezogenen Daten von Gästen gesendet."
   },
   "bookingSlots": {
     "title": "Abhol- und Rückgabezeiten für Gäste",
