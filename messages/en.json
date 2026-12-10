@@ -3525,6 +3525,18 @@
       "guest_message": {
         "name": "Guest message",
         "description": "When a guest sends a message from their trip page (Help). The message itself is not shown on the lock screen."
+      },
+      "contract_unsigned": {
+        "name": "Contract not signed",
+        "description": "When pickup is within 48 hours and the contract is still unsigned. Only if your company uses contracts."
+      },
+      "balance_due": {
+        "name": "Balance invoice due",
+        "description": "On the day the balance invoice reminder first shows on Operations."
+      },
+      "checkin_done": {
+        "name": "Guest checked in online",
+        "description": "When a guest sends their online check-in (once per booking)."
       }
     },
     "guest": {
@@ -3622,6 +3634,18 @@
     "guestMessage": {
       "title": "Guest sent a message",
       "body": "{booking} · {vehicle} · {customer} sent a message. Tap to read it."
+    },
+    "contractUnsigned": {
+      "title": "Contract not signed",
+      "body": "{booking} · {vehicle} · {customer}, pickup {dates}. The contract is not signed yet."
+    },
+    "balanceDue": {
+      "title": "Balance invoice due",
+      "body": "{booking} · {customer}, pickup {dates}. Time to send the balance invoice."
+    },
+    "checkinDone": {
+      "title": "Guest checked in online",
+      "body": "{booking} · {vehicle} · {customer} sent their online check-in. Tap to check it."
     },
     "guestCheckinReminder": {
       "body": "Your trip starts on {date}. Do your online check-in now and save time at pickup."

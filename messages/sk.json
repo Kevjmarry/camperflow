@@ -3525,6 +3525,18 @@
       "guest_message": {
         "name": "Správa od hosťa",
         "description": "Keď hosť pošle správu zo svojej stránky výletu (Pomoc). Samotná správa sa na zamknutej obrazovke nezobrazí."
+      },
+      "contract_unsigned": {
+        "name": "Nepodpísaná zmluva",
+        "description": "Keď je prevzatie do 48 hodín a zmluva ešte nie je podpísaná. Len ak vaša firma používa zmluvy."
+      },
+      "balance_due": {
+        "name": "Splatná faktúra za doplatok",
+        "description": "V deň, keď sa pripomienka faktúry za doplatok prvýkrát zobrazí v Prevádzke."
+      },
+      "checkin_done": {
+        "name": "Hosť sa prihlásil online",
+        "description": "Keď hosť odošle online check-in (raz na rezerváciu)."
       }
     },
     "guest": {
@@ -3622,6 +3634,18 @@
     "guestMessage": {
       "title": "Hosť poslal správu",
       "body": "{booking} · {vehicle} · {customer} poslal(a) správu. Ťuknite a prečítajte si ju."
+    },
+    "contractUnsigned": {
+      "title": "Zmluva nie je podpísaná",
+      "body": "{booking} · {vehicle} · {customer}, prevzatie {dates}. Zmluva ešte nie je podpísaná."
+    },
+    "balanceDue": {
+      "title": "Čas poslať faktúru za doplatok",
+      "body": "{booking} · {customer}, prevzatie {dates}. Je čas poslať faktúru za doplatok."
+    },
+    "checkinDone": {
+      "title": "Hosť poslal online check-in",
+      "body": "{booking} · {vehicle} · {customer} poslal(a) online check-in. Ťuknite a skontrolujte ho."
     },
     "guestCheckinReminder": {
       "body": "Vaša cesta začína {date}. Urobte si teraz online check-in a ušetrite čas pri prevzatí."

@@ -3525,6 +3525,18 @@
       "guest_message": {
         "name": "Gästenachricht",
         "description": "Wenn ein Gast über seine Reiseseite (Hilfe) eine Nachricht sendet. Der Text selbst wird auf dem Sperrbildschirm nicht angezeigt."
+      },
+      "contract_unsigned": {
+        "name": "Vertrag nicht unterschrieben",
+        "description": "Wenn die Abholung in weniger als 48 Stunden ist und der Vertrag noch nicht unterschrieben ist. Nur wenn Ihre Firma Verträge nutzt."
+      },
+      "balance_due": {
+        "name": "Restzahlungsrechnung fällig",
+        "description": "Am Tag, an dem die Erinnerung zur Restzahlungsrechnung zum ersten Mal unter Betrieb erscheint."
+      },
+      "checkin_done": {
+        "name": "Gast hat online eingecheckt",
+        "description": "Wenn ein Gast seinen Online-Check-in sendet (einmal pro Buchung)."
       }
     },
     "guest": {
@@ -3622,6 +3634,18 @@
     "guestMessage": {
       "title": "Gast hat eine Nachricht gesendet",
       "body": "{booking} · {vehicle} · {customer} hat eine Nachricht gesendet. Tippen zum Lesen."
+    },
+    "contractUnsigned": {
+      "title": "Vertrag nicht unterschrieben",
+      "body": "{booking} · {vehicle} · {customer}, Abholung {dates}. Der Vertrag ist noch nicht unterschrieben."
+    },
+    "balanceDue": {
+      "title": "Restzahlungsrechnung fällig",
+      "body": "{booking} · {customer}, Abholung {dates}. Zeit, die Restzahlungsrechnung zu senden."
+    },
+    "checkinDone": {
+      "title": "Gast hat online eingecheckt",
+      "body": "{booking} · {vehicle} · {customer} hat den Online-Check-in gesendet. Tippen zum Prüfen."
     },
     "guestCheckinReminder": {
       "body": "Ihre Reise beginnt am {date}. Erledigen Sie jetzt den Online-Check-in und sparen Sie Zeit bei der Abholung."

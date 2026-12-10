@@ -3525,6 +3525,18 @@
       "guest_message": {
         "name": "Zpráva od hosta",
         "description": "Když host pošle zprávu ze své stránky cesty (Pomoc). Samotná zpráva se na zamčené obrazovce nezobrazí."
+      },
+      "contract_unsigned": {
+        "name": "Nepodepsaná smlouva",
+        "description": "Když je převzetí do 48 hodin a smlouva ještě není podepsaná. Jen pokud vaše firma používá smlouvy."
+      },
+      "balance_due": {
+        "name": "Splatná faktura za doplatek",
+        "description": "V den, kdy se připomínka faktury za doplatek poprvé zobrazí v Provozu."
+      },
+      "checkin_done": {
+        "name": "Host se odbavil online",
+        "description": "Když host odešle online check-in (jednou na rezervaci)."
       }
     },
     "guest": {
@@ -3622,6 +3634,18 @@
     "guestMessage": {
       "title": "Host poslal zprávu",
       "body": "{booking} · {vehicle} · {customer} poslal(a) zprávu. Klepněte a přečtěte si ji."
+    },
+    "contractUnsigned": {
+      "title": "Smlouva není podepsaná",
+      "body": "{booking} · {vehicle} · {customer}, převzetí {dates}. Smlouva ještě není podepsaná."
+    },
+    "balanceDue": {
+      "title": "Čas poslat fakturu za doplatek",
+      "body": "{booking} · {customer}, převzetí {dates}. Je čas poslat fakturu za doplatek."
+    },
+    "checkinDone": {
+      "title": "Host poslal online check-in",
+      "body": "{booking} · {vehicle} · {customer} poslal(a) online check-in. Klepněte a zkontrolujte ho."
     },
     "guestCheckinReminder": {
       "body": "Vaše cesta začíná {date}. Udělejte si teď online check-in a ušetřete čas při převzetí."

@@ -15,6 +15,9 @@ export const NOTIFICATION_TYPES = [
   'vehicle_issue_reported',
   'guest_report',
   'guest_message',
+  'contract_unsigned',
+  'balance_due',
+  'checkin_done',
 ] as const
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
@@ -34,6 +37,9 @@ export const DEFAULT_AUDIENCE: Record<NotificationType, Audience[]> = {
   vehicle_issue_reported: ['managers', 'mechanical'],
   guest_report: ['admins', 'managers'],
   guest_message: ['admins', 'managers'],
+  contract_unsigned: ['admins', 'managers'],
+  balance_due: ['admins', 'managers'],
+  checkin_done: ['admins', 'managers'],
 }
 
 // Push notifications PR 4: guest pushes (migration 127). Guests opt in per device on their trip

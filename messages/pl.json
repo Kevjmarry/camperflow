@@ -3525,6 +3525,18 @@
       "guest_message": {
         "name": "Wiadomość od gościa",
         "description": "Gdy gość wyśle wiadomość ze strony swojej podróży (Pomoc). Sama treść nie jest pokazywana na ekranie blokady."
+      },
+      "contract_unsigned": {
+        "name": "Niepodpisana umowa",
+        "description": "Gdy odbiór jest w ciągu 48 godzin, a umowa nie jest jeszcze podpisana. Tylko jeśli Twoja firma używa umów."
+      },
+      "balance_due": {
+        "name": "Faktura za dopłatę do wysłania",
+        "description": "W dniu, w którym przypomnienie o fakturze za dopłatę po raz pierwszy pojawia się w Operacjach."
+      },
+      "checkin_done": {
+        "name": "Gość odprawił się online",
+        "description": "Gdy gość wyśle swoją odprawę online (raz na rezerwację)."
       }
     },
     "guest": {
@@ -3622,6 +3634,18 @@
     "guestMessage": {
       "title": "Gość wysłał wiadomość",
       "body": "{booking} · {vehicle} · {customer} wysłał(a) wiadomość. Dotknij, aby przeczytać."
+    },
+    "contractUnsigned": {
+      "title": "Umowa niepodpisana",
+      "body": "{booking} · {vehicle} · {customer}, odbiór {dates}. Umowa nie jest jeszcze podpisana."
+    },
+    "balanceDue": {
+      "title": "Czas wysłać fakturę za dopłatę",
+      "body": "{booking} · {customer}, odbiór {dates}. Czas wysłać fakturę za dopłatę."
+    },
+    "checkinDone": {
+      "title": "Gość wysłał odprawę online",
+      "body": "{booking} · {vehicle} · {customer} wysłał(a) odprawę online. Dotknij, aby sprawdzić."
     },
     "guestCheckinReminder": {
       "body": "Twoja podróż zaczyna się {date}. Zrób teraz odprawę online i zaoszczędź czas przy odbiorze."
