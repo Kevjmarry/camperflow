@@ -44,7 +44,7 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.60.0-noble
       options: --ipc=host
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash

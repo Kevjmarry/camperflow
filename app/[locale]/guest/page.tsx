@@ -27,6 +27,7 @@ interface GuestBooking {
   primary_color: string | null;
   secondary_color: string | null;
   accent_color: string | null;
+  status?: string | null; // returned by get_guest_booking
 }
 
 const STORAGE_KEY = "camperflow:last_company_theme";
@@ -415,14 +416,17 @@ try{
         >
           {info?.access === "group" ? tp("groupLink.badge") : t("guestAccess")}
         </span>
-        <a
-          href={`/api/guest/calendar?${guestQuery(code, token)}&lang=${locale}`}
-          data-testid="guest-add-calendar"
-          className="btn btn-secondary"
-          style={{ marginLeft: "auto" }}
-        >
-          {tp("calendar.button")}
-        </a>
+        {/* No calendar entry for a cancelled booking (the .ics link answers 404 for it). */}
+        {booking.status !== "cancelled" && (
+          <a
+            href={`/api/guest/calendar?${guestQuery(code, token)}&lang=${locale}`}
+            data-testid="guest-add-calendar"
+            className="btn btn-secondary"
+            style={{ marginLeft: "auto" }}
+          >
+            {tp("calendar.button")}
+          </a>
+        )}
       </div>
 
       {trip && (
