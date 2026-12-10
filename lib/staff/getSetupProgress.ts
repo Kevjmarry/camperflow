@@ -94,7 +94,8 @@ export async function getSetupProgress(locale: string): Promise<SetupProgress | 
     companyId,
     profileId: (profile?.profile_id as string | undefined) ?? null,
     steps,
-    state: parseSetupState((s as { setup_state?: unknown } | null)?.setup_state),
+    // No settings row: nothing to save "seen" into, so never redirect.
+    state: s ? parseSetupState((s as { setup_state?: unknown }).setup_state) : { seen: true, skipped: [], done: [] },
     defaults: {
       signingIndividual: s?.contract_signing_mode === 'paper' ? 'paper' : 'tablet',
       signingCompany: s?.contract_signing_mode_company === 'paper' ? 'paper' : 'tablet',
