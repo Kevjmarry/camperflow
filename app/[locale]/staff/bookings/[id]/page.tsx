@@ -352,10 +352,6 @@ export default function BookingDetailPage() {
     notes: "",
   });
   const [staffMeta, setStaffMeta] = useState<StaffMeta>(EMPTY_STAFF_META);
-  // Keys in staff_metadata that this form doesn't own (e.g. handover_vehicle_data,
-  // handover_evidence_photos, return_vehicle_data, return_evidence_photos).
-  // Preserved verbatim on every save to prevent overwrite data loss.
-  const staffMetaPassthroughRef = useRef<Record<string, unknown>>({});
   const [internalNotes, setInternalNotes] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -545,19 +541,6 @@ export default function BookingDetailPage() {
           return_prep_reminder_enabled:      data.return_prep_reminder_enabled === false ? false : true,
           review_request_reminder_enabled:   data.review_request_reminder_enabled === false ? false : true,
         });
-
-        // Capture every key the booking form doesn't manage so we can round-trip
-        // them unchanged on save (prevents overwriting checklist-saved data).
-        const FORM_OWNED_KEYS = new Set([
-          'pets', 'guest_count', 'airport_transfer', 'extra_driver',
-          'whatsapp_optin', 'marketing_optin', 'payment_plan',
-          'invoice_reminder_dismissed_at',
-        ]);
-        const passthrough: Record<string, unknown> = {};
-        for (const [k, v] of Object.entries(sm)) {
-          if (!FORM_OWNED_KEYS.has(k)) passthrough[k] = v;
-        }
-        staffMetaPassthroughRef.current = passthrough;
 
         setInternalNotes(data.internal_notes || "");
 
@@ -904,13 +887,9 @@ export default function BookingDetailPage() {
       }
     }
 
-    // Build staff_metadata: start with passthrough keys (checklist data etc.),
-    // then overlay form-owned keys that have an explicit override (non-null).
-    const staffMetaObj: Record<string, unknown> = { ...staffMetaPassthroughRef.current };
-    for (const [k, v] of Object.entries(staffMeta)) {
-      if (v !== null) staffMetaObj[k] = v;
-    }
-    const staffMetaDb = staffMetaObj;
+    // Only the keys this form owns go to staff_metadata; null removes the key. The database
+    // merges them (migration 150), so checklist data saved meanwhile is never overwritten.
+    const staffMetaPatch: Record<string, unknown> = { ...staffMeta };
 
     try {
       const { data: updateData, error: updateError } = await supabase
@@ -924,7 +903,6 @@ export default function BookingDetailPage() {
           customer_phone: formData.customer_phone.trim() || null,
           customer_email: formData.customer_email.trim() || null,
           notes: formData.notes.trim() || null,
-          staff_metadata: staffMetaDb,
           payment_type: (['split', 'full', 'custom'] as const).includes(staffMeta.payment_plan as never) ? staffMeta.payment_plan : null,
           internal_notes: internalNotes.trim() || null,
           balance_invoice_sent: staffMeta.payment_plan === null ? null : opsSent.balance_invoice_sent,
@@ -959,6 +937,17 @@ export default function BookingDetailPage() {
 
       if (!updateData?.id) {
         setError(t("error.updatePermissionDenied"));
+        setSaving(false);
+        return;
+      }
+
+      const { data: metaData, error: metaError } = await supabase.rpc('patch_booking_staff_meta_keys', {
+        p_booking_id: id,
+        p_patch: staffMetaPatch,
+      });
+      if (metaError || !metaData) {
+        console.error('Update booking staff_metadata error:', metaError?.message, metaError?.code);
+        setError(metaError?.message || t("error.updateFailed"));
         setSaving(false);
         return;
       }
@@ -1732,6 +1721,7 @@ export default function BookingDetailPage() {
                   <label className="label">{t("field.guests")}</label>
                   <input
                     type="number"
+                    data-testid="booking-guest-count"
                     min={0}
                     max={vehicleCapacity ?? undefined}
                     className="input"

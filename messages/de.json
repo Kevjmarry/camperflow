@@ -3521,6 +3521,10 @@
       "guest_report": {
         "name": "Meldung vom Gast",
         "description": "Wenn ein Gast ein Problem, eine Rückgabe außerhalb der Öffnungszeiten oder einen verlorenen Gegenstand meldet."
+      },
+      "guest_message": {
+        "name": "Gästenachricht",
+        "description": "Wenn ein Gast über seine Reiseseite (Hilfe) eine Nachricht sendet. Der Text selbst wird auf dem Sperrbildschirm nicht angezeigt."
       }
     },
     "guest": {
@@ -3614,6 +3618,10 @@
     "guestReportLost": {
       "title": "Verlorener Gegenstand gemeldet",
       "body": "{booking} · {vehicle} · {customer} sucht etwas, das im Fahrzeug geblieben ist."
+    },
+    "guestMessage": {
+      "title": "Gast hat eine Nachricht gesendet",
+      "body": "{booking} · {vehicle} · {customer} hat eine Nachricht gesendet. Tippen zum Lesen."
     },
     "guestCheckinReminder": {
       "body": "Ihre Reise beginnt am {date}. Erledigen Sie jetzt den Online-Check-in und sparen Sie Zeit bei der Abholung."

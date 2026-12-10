@@ -3521,6 +3521,10 @@
       "guest_report": {
         "name": "Zgłoszenie od gościa",
         "description": "Gdy gość zgłosi problem, zwrot poza godzinami pracy lub zgubioną rzecz."
+      },
+      "guest_message": {
+        "name": "Wiadomość od gościa",
+        "description": "Gdy gość wyśle wiadomość ze strony swojej podróży (Pomoc). Sama treść nie jest pokazywana na ekranie blokady."
       }
     },
     "guest": {
@@ -3614,6 +3618,10 @@
     "guestReportLost": {
       "title": "Zgłoszono zgubioną rzecz",
       "body": "{booking} · {vehicle} · {customer} szuka rzeczy zostawionej w pojeździe."
+    },
+    "guestMessage": {
+      "title": "Gość wysłał wiadomość",
+      "body": "{booking} · {vehicle} · {customer} wysłał(a) wiadomość. Dotknij, aby przeczytać."
     },
     "guestCheckinReminder": {
       "body": "Twoja podróż zaczyna się {date}. Zrób teraz odprawę online i zaoszczędź czas przy odbiorze."
