@@ -72,6 +72,7 @@ const MESSAGE_KEYS: Record<string, string> = {
   compliance_expired: 'complianceExpired',
   vehicle_issue_reported: 'vehicleIssueReported',
   guest_report: 'guestReport',
+  guest_message: 'guestMessage',
 }
 
 // System document types → key in 'vehicleDetail.compliance.systemTypes' (same as the vehicle screens).

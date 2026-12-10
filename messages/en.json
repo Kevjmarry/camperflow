@@ -3521,6 +3521,10 @@
       "guest_report": {
         "name": "Guest report",
         "description": "When a guest reports a problem, an out-of-hours return or a lost item."
+      },
+      "guest_message": {
+        "name": "Guest message",
+        "description": "When a guest sends a message from their trip page (Help). The message itself is not shown on the lock screen."
       }
     },
     "guest": {
@@ -3614,6 +3618,10 @@
     "guestReportLost": {
       "title": "Lost item reported",
       "body": "{booking} · {vehicle} · {customer} is looking for something they left behind."
+    },
+    "guestMessage": {
+      "title": "Guest sent a message",
+      "body": "{booking} · {vehicle} · {customer} sent a message. Tap to read it."
     },
     "guestCheckinReminder": {
       "body": "Your trip starts on {date}. Do your online check-in now and save time at pickup."

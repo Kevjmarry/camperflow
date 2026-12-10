@@ -3521,6 +3521,10 @@
       "guest_report": {
         "name": "Hlášení od hosta",
         "description": "Když host nahlásí problém, vrácení mimo otevírací dobu nebo ztracenou věc."
+      },
+      "guest_message": {
+        "name": "Zpráva od hosta",
+        "description": "Když host pošle zprávu ze své stránky cesty (Pomoc). Samotná zpráva se na zamčené obrazovce nezobrazí."
       }
     },
     "guest": {
@@ -3614,6 +3618,10 @@
     "guestReportLost": {
       "title": "Nahlášená ztracená věc",
       "body": "{booking} · {vehicle} · {customer} hledá věc, kterou zapomněl ve vozidle."
+    },
+    "guestMessage": {
+      "title": "Host poslal zprávu",
+      "body": "{booking} · {vehicle} · {customer} poslal(a) zprávu. Klepněte a přečtěte si ji."
     },
     "guestCheckinReminder": {
       "body": "Vaše cesta začíná {date}. Udělejte si teď online check-in a ušetřete čas při převzetí."
