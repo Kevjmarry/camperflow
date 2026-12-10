@@ -144,7 +144,10 @@ test('balance due: the Operations reminder rules queue one push, dropped once th
 });
 
 test('guest online check-in queues one push, not again on a later edit', async () => {
-  const b = await booking(20 * DAY);
+  // Check-in is refused after return in REAL time; the demo clock can be in the past, so this
+  // booking uses the fixture's far-future dates instead of the company clock.
+  const b = await createTestBooking(db);
+  bookings.push(b);
   const { data: tok } = await db.from('bookings').select('guest_access_token').eq('id', b.bookingId).single();
   const renter = {
     renter_type: 'individual', full_name: 'E2E Renter', date_of_birth: '1990-05-01', id_document_number: 'EA123456',
