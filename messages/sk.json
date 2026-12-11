@@ -1171,6 +1171,11 @@
           "help": "Prineste existujúce rezervácie, aby bolo všetko na jednom mieste."
         }
       }
+    },
+    "bookingBlockWarning": {
+      "message": "Toto vozidlo je zatvorené alebo blokované od {from} do {to} ({reason}). Ak to tak chcete, môžete aj tak uložiť.",
+      "bookAnyway": "Aj tak rezervovať",
+      "blocked": "Blokované"
     }
   },
   "bookingDetail": {

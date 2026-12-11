@@ -10,6 +10,9 @@ import BackLink from "@/components/staff/BackLink";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import { findFlaggedClient, type FlaggedClient } from "@/lib/customers/flagMatch";
+import { findBlockOverlap, type BlockOverlap } from "@/lib/booking/vehicleBlockOverlap";
+import BlockOverlapWarning from "@/components/staff/BlockOverlapWarning";
+import { findOrCreateCustomer } from "@/lib/customers/findOrCreateCustomer";
 
 interface Vehicle {
   id: string;
@@ -64,6 +67,9 @@ export default function NewBookingPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [conflictWarning, setConflictWarning] = useState("");
+  // Closed / blocked period of the van on these dates: a warning; saving needs "Book anyway".
+  const [blockOverlap, setBlockOverlap] = useState<BlockOverlap | null>(null);
+  const [bookAnyway, setBookAnyway] = useState(false);
   // Kevin #7 (migration 145): clients a manager flagged "don't rent / don't contact".
   const [flaggedClients, setFlaggedClients] = useState<FlaggedClient[]>([]);
 
@@ -229,6 +235,21 @@ export default function NewBookingPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.vehicle_id, formData.pickup_at, formData.return_at]);
 
+  useEffect(() => {
+    let stale = false;
+    const run = async () => {
+      const b = companyId && formData.vehicle_id && formData.pickup_at && formData.return_at
+        ? await findBlockOverlap(supabase, companyId, formData.vehicle_id, formData.pickup_at, formData.return_at)
+        : null;
+      if (stale) return;
+      setBlockOverlap(b);
+      setBookAnyway(false);
+    };
+    void run();
+    return () => { stale = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId, formData.vehicle_id, formData.pickup_at, formData.return_at]);
+
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
@@ -291,6 +312,8 @@ export default function NewBookingPage() {
 
     try {
       const bookingNumber = generateBookingNumber();
+      // Link the guest's client record (found by e-mail or name + phone, else created).
+      const customerId = await findOrCreateCustomer(supabase, companyId, formData.customer_name, formData.customer_phone, formData.customer_email);
 
       const { data, error: insertError } = await supabase
         .from("bookings")
@@ -307,6 +330,7 @@ export default function NewBookingPage() {
             customer_email: formData.customer_email.trim() || null,
             notes: formData.notes.trim() || null,
             staff_metadata: { extras },
+            customer_id: customerId,
           },
         ])
         .select("id")
@@ -626,6 +650,10 @@ export default function NewBookingPage() {
               </div>
             </div>
 
+            {blockOverlap && !conflictWarning && (
+              <BlockOverlapWarning block={blockOverlap} accepted={bookAnyway} onAccept={setBookAnyway} />
+            )}
+
             {conflictWarning && (
               <div
                 style={{
@@ -666,11 +694,12 @@ export default function NewBookingPage() {
               <button
                 type="submit"
                 className="btn btn-primary"
-                disabled={loading || !!conflictWarning}
+                disabled={loading || !!conflictWarning || (!!blockOverlap && !bookAnyway)}
+                data-testid="booking-new-submit"
                 style={{
                   flex: 1,
-                  opacity: loading || conflictWarning ? 0.6 : 1,
-                  cursor: loading || conflictWarning ? "not-allowed" : "pointer",
+                  opacity: loading || conflictWarning || (blockOverlap && !bookAnyway) ? 0.6 : 1,
+                  cursor: loading || conflictWarning || (blockOverlap && !bookAnyway) ? "not-allowed" : "pointer",
                 }}
               >
                 {loading ? t("creating") : t("create")}

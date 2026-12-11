@@ -58,6 +58,8 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await db.from('booking_requests').delete().eq('company_id', DEMO_COMPANY_ID).like('guest_name', 'E2E-%');
   for (const id of bookingIds) await db.from('bookings').delete().eq('id', id).eq('company_id', DEMO_COMPANY_ID);
+  // Client records created for this run's requests (migration 156).
+  await db.from('customers').delete().eq('company_id', DEMO_COMPANY_ID).like('email', `delivered+${RUN}-%`);
   if (original) await db.from('company_settings').update(original).eq('id', DEMO_COMPANY_ID);
 });
 
@@ -106,7 +108,7 @@ test('confirming creates exactly one booking with the final price', async ({ pag
 
   const { data: booking } = await db
     .from('bookings')
-    .select('id, status, vehicle_id, customer_name, customer_email, pickup_at, return_at, staff_metadata, booking_number')
+    .select('id, status, vehicle_id, customer_name, customer_email, pickup_at, return_at, staff_metadata, booking_number, customer_id')
     .eq('id', req!.booking_id)
     .single();
   expect(booking).toMatchObject({ status: 'confirmed', vehicle_id: vehicleId, customer_name: GUEST, customer_email: inbox('a') });
@@ -114,6 +116,11 @@ test('confirming creates exactly one booking with the final price', async ({ pag
   expect([localDate(booking!.pickup_at), localDate(booking!.return_at)]).toEqual([d(0), d(4)]);
   expect(booking!.staff_metadata?.booking_request).toMatchObject({ request_id: confirmId, final_price: 345.67 });
   expect(booking!.booking_number).toMatch(/^BK-\d{8}-[0-9A-F]{4}$/);
+
+  // Migration 156: the booking is linked to the guest's client record (created from the request).
+  expect(booking!.customer_id).toBeTruthy();
+  const { data: client } = await db.from('customers').select('company_id, full_name, email').eq('id', booking!.customer_id).single();
+  expect(client).toMatchObject({ company_id: DEMO_COMPANY_ID, full_name: GUEST, email: inbox('a') });
 
   // Hand the booking to the demo reset, which removes E2E-… bookings.
   await db.from('bookings').update({ booking_number: `${E2E_BOOKING_PREFIX}REQ-${RUN}` }).eq('id', booking!.id);

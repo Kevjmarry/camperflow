@@ -1171,6 +1171,11 @@
           "help": "Przenieś istniejące rezerwacje, aby wszystko było w jednym miejscu."
         }
       }
+    },
+    "bookingBlockWarning": {
+      "message": "Ten pojazd jest zamknięty lub zablokowany od {from} do {to} ({reason}). Jeśli tak chcesz, możesz mimo to zapisać.",
+      "bookAnyway": "Zarezerwuj mimo to",
+      "blocked": "Zablokowane"
     }
   },
   "bookingDetail": {
