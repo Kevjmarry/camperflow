@@ -39,6 +39,8 @@ export default function StaffNav() {
     { key: 'requests',    href: `/${locale}/staff/requests` },
     { key: 'vehicles',    href: `/${locale}/staff/vehicles` },
     { key: 'customers',   href: `/${locale}/staff/customers` },
+    // Earnings report (157): managers only.
+    ...(manager ? [{ key: 'reports', href: `/${locale}/staff/reports` }] : []),
   ] : []
   // Set-up and company pages are for managers; other staff keep Checklists and Notifications.
   const setupLinks: NavLink[] = coreAccess ? [

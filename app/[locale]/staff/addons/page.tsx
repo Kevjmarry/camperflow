@@ -3,6 +3,7 @@
 import { useState, useEffect, FormEvent } from "react";
 import Link from "next/link";
 import WidgetEmbedBuilder from "@/components/staff/WidgetEmbedBuilder";
+import WebmasterLinkButton from "@/components/staff/WebmasterLinkButton";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
@@ -619,6 +620,13 @@ export default function AddonsPage() {
                       />
                     ) : null}
                   </div>
+
+                  {/* 159: hand the website setup to the company's web person (secret link, 14 days) */}
+                  {isAdmin && onlineBookingEnabled && (
+                    <div id="website-setup" style={{ marginLeft: "calc(16px + var(--space-3))" }}>
+                      <WebmasterLinkButton />
+                    </div>
+                  )}
 
                   {/* Preview button */}
                   <div style={{ marginLeft: "calc(16px + var(--space-3))" }}>

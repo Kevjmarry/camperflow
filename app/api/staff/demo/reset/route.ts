@@ -1,18 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient as createServerClient } from '@/lib/supabase/server'
 import { demoSnapshotPayload } from '@/lib/demo/snapshotPayload'
-import {
-  ALPINE_COMPANY_ID,
-  SNAPSHOT_CAPTURED_AT,
-  bookings as snapshotBookings,
-  checklistInstances as snapshotChecklistInstances,
-  checklistInstanceItems as snapshotChecklistInstanceItems,
-  vehicleBlocks as snapshotVehicleBlocks,
-  vehicleCompliance as snapshotVehicleCompliance,
-  vehicleIssues as snapshotVehicleIssues,
-  guestFeedback as snapshotGuestFeedback,
-  vehicles as snapshotVehicles,
-} from '@/lib/demo/alpine-snapshot'
+import { ALPINE_COMPANY_ID, SNAPSHOT_CAPTURED_AT } from '@/lib/demo/alpine-snapshot'
 
 export async function POST(req: Request) {
   const supabase = await createServerClient()
@@ -77,15 +66,19 @@ export async function POST(req: Request) {
       : Promise.resolve(zero),
   ])
 
+  // Compare with what the restore actually puts back: the snapshot WITH the demo story (closed
+  // winter days, story issues and feedback...), not the bare base snapshot.
+  const restored = demoSnapshotPayload()
+  const n = (table: string) => (restored[table] ?? []).length
   const counts = {
-    bookings:                 { current: bookingsRes.count   ?? 0, snapshot: snapshotBookings.length },
-    checklist_instances:      { current: instanceIds.length,       snapshot: snapshotChecklistInstances.length },
-    checklist_instance_items: { current: itemsRes.count     ?? 0, snapshot: snapshotChecklistInstanceItems.length },
-    vehicle_blocks:           { current: blocksRes.count    ?? 0, snapshot: snapshotVehicleBlocks.length },
-    vehicle_compliance:       { current: complianceRes.count ?? 0, snapshot: snapshotVehicleCompliance.length },
-    vehicle_issues:           { current: issuesRes.count    ?? 0, snapshot: snapshotVehicleIssues.length },
-    guest_feedback:           { current: feedbackRes.count  ?? 0, snapshot: snapshotGuestFeedback.length },
-    vehicles:                 { current: vehicleIds.length,        snapshot: snapshotVehicles.length },
+    bookings:                 { current: bookingsRes.count   ?? 0, snapshot: n('bookings') },
+    checklist_instances:      { current: instanceIds.length,       snapshot: n('checklist_instances') },
+    checklist_instance_items: { current: itemsRes.count     ?? 0, snapshot: n('checklist_instance_items') },
+    vehicle_blocks:           { current: blocksRes.count    ?? 0, snapshot: n('vehicle_blocks') },
+    vehicle_compliance:       { current: complianceRes.count ?? 0, snapshot: n('vehicle_compliance') },
+    vehicle_issues:           { current: issuesRes.count    ?? 0, snapshot: n('vehicle_issues') },
+    guest_feedback:           { current: feedbackRes.count  ?? 0, snapshot: n('guest_feedback') },
+    vehicles:                 { current: vehicleIds.length,        snapshot: n('vehicles') },
   }
 
   const needsConfirmation = Object.values(counts).some(

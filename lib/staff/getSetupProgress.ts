@@ -111,7 +111,7 @@ export async function getSetupProgress(locale: string): Promise<SetupProgress | 
 // Every step of setting up a company, in order, with what CamperFlow can tick by itself. Steps it
 // can't detect (checklists reviewed, widget on the website) are ticked by hand ("Mark as done").
 
-export type GuideStepKey = SetupStepKey | 'extras' | 'contract' | 'checklists' | 'import' | 'notifications' | 'widget'
+export type GuideStepKey = SetupStepKey | 'extras' | 'contract' | 'checklists' | 'import' | 'notifications' | 'widget' | 'website'
 export interface GuideStep {
   key: GuideStepKey
   required: boolean
@@ -129,7 +129,7 @@ export async function getSetupGuide(locale: string): Promise<SetupGuide | null> 
   if (!progress) return null
   const supabase = await createClient()
   const { companyId, state } = progress
-  const [booking, contracts, extras, contract, bookings, push] = await Promise.all([
+  const [booking, contracts, extras, contract, bookings, push, website] = await Promise.all([
     supabase.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'online_booking' }),
     supabase.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'digital_contracts' }),
     supabase.from('extras').select('id', { count: 'exact', head: true }).eq('company_id', companyId),
@@ -140,6 +140,8 @@ export async function getSetupGuide(locale: string): Promise<SetupGuide | null> 
       ? supabase.from('push_subscriptions').select('id', { count: 'exact', head: true })
           .eq('company_id', companyId).eq('profile_id', progress.profileId)
       : Promise.resolve({ count: 0 }),
+    // 159: website, analytics & ads; ticked once source tracking (158) is on.
+    supabase.from('company_settings').select('attribution_enabled').eq('id', companyId).maybeSingle(),
   ])
   const base = `/${locale}/staff`
   const core = new Map(progress.steps.map((s) => [s.key, s]))
@@ -164,6 +166,7 @@ export async function getSetupGuide(locale: string): Promise<SetupGuide | null> 
   coreStep('team', 5)
   add('notifications', false, 2, `${base}/settings/notifications`, (push.count ?? 0) > 0)
   if (booking.data === true) add('widget', false, 10, `${base}/addons`, null)
+  if (booking.data === true) add('website', false, 15, `${base}/addons#website-setup`, website.data?.attribution_enabled === true)
 
   return { companyId, steps, state }
 }

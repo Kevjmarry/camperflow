@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createServerClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/server'
+import { isPlanKey } from '@/lib/billing/catalog'
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
     const { full_name: rawName, company_name: rawCompany, email: rawEmail, password } = body
+    // The plan clicked on the website (160): only remembered, so Your plan starts on it.
+    const intendedPlan = isPlanKey(body?.plan) ? body.plan : null
 
     const full_name = typeof rawName === 'string' ? rawName.trim() : ''
     const company_name = typeof rawCompany === 'string' ? rawCompany.trim() : ''
@@ -53,7 +56,7 @@ export async function POST(request: NextRequest) {
 
     const { error: companyError } = await adminClient
       .from('companies')
-      .insert({ id: company_id, name: company_name })
+      .insert({ id: company_id, name: company_name, subscription_plan: intendedPlan })
 
     if (companyError) {
       await adminClient.auth.admin.deleteUser(user.id).catch(() => {})

@@ -10,7 +10,7 @@ import { usePendingRequestCount } from './usePendingRequestCount'
 import { useCanManage } from './useCanManage'
 
 // Paths that are "owned" by the More sheet
-const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests']
+const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests', '/staff/reports']
 
 // Auth/unauthenticated pages where the nav should not appear
 const AUTH_PATH_FRAGMENTS = ['/staff/login', '/staff/reset', '/staff/invite']
@@ -114,6 +114,7 @@ export default function MobileBottomNav() {
       { key: 'customers', href: `/${locale}/staff/customers`        },
       // Set-up and company pages are for managers only.
       ...(manager ? [
+        { key: 'reports',    href: `/${locale}/staff/reports`         },
         { key: 'setupGuide', href: `/${locale}/staff/setup`           },
         { key: 'pricing',   href: `/${locale}/staff/pricing`          },
         { key: 'terms',     href: `/${locale}/staff/settings/terms`    },

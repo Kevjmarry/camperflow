@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { sourceLabel } from "@/lib/widget/attribution";
 import { quote, formatMoney, localName, type PricingData } from "@/lib/booking/pricing";
 import ExtraApprovals from "@/components/staff/ExtraApprovals";
 
@@ -37,6 +38,8 @@ export interface RequestRow {
   discount_percent?: number | null;
   discount_amount?: number | null;
   rebook_booking?: { booking_number: string | null } | null;
+  /** Where the request came from: ad-click ids and utm values (migration 158). */
+  attribution?: Record<string, string> | null;
   /** T&C the guest accepted (migration 105), embedded by the Requests page. */
   terms_acceptances?: {
     accepted_at: string;
@@ -62,6 +65,7 @@ const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date
 
 export default function RequestCard({ req, locale, isAdmin, vehicleName, extraName, pricing, currency, onDone, flagged }: Props) {
   const t = useTranslations("staffRequests");
+  const src = sourceLabel(req.attribution);
 
   // Today's price for the same request, with the shared calculator.
   const q = pricing
@@ -183,6 +187,12 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         <p data-testid="request-estimate-differs" style={{ margin: 0, fontSize: "13px", color: "#b45309" }}>{t("estimateDiffers")}</p>
       )}
       {req.final_price != null && <div style={row}><span style={muted}>{t("finalPrice")}</span><span>{money(req.final_price)}</span></div>}
+      {src && (
+        <div style={row}>
+          <span style={muted}>{t("source")}</span>
+          <span data-testid="request-source">{[src.channel, src.campaign, src.medium].filter(Boolean).join(" · ")}</span>
+        </div>
+      )}
       {terms?.legal_documents && (
         <div style={row}>
           <span style={muted}>{t("terms.label")}</span>

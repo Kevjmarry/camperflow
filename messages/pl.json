@@ -565,7 +565,8 @@
       "terms": "Regulamin i umowy",
       "setup": "Konfiguracja",
       "account": "Konto",
-      "setupGuide": "Kreator konfiguracji"
+      "setupGuide": "Kreator konfiguracji",
+      "reports": "Raporty"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -1009,7 +1010,9 @@
             "paddleboard": "Deska paddle",
             "electricGrill": "Grill elektryczny",
             "electricPaddleBoardPump": "Elektryczna pompa do deski paddle"
-          }
+          },
+          "agreedPriceOptional": "Uzgodniona cena (opcjonalnie)",
+          "agreedPriceHelp": "Cena uzgodniona z gościem za całą rezerwację. Zostaw puste, aby użyć cennika."
         },
         "vehicle": {
           "unassigned": "Nieprzypisany",
@@ -1040,7 +1043,8 @@
           "datesRequired": "Data odbioru i zwrotu są wymagane",
           "returnAfterPickup": "Data zwrotu musi być późniejsza niż data odbioru",
           "vehicleUnavailable": "Nie można utworzyć rezerwacji: pojazd jest niedostępny w wybranych terminach",
-          "createFailed": "Nie udało się utworzyć rezerwacji"
+          "createFailed": "Nie udało się utworzyć rezerwacji",
+          "agreedPriceInvalid": "Wpisz uzgodnioną cenę jako liczbę, np. 1250 lub 1250,50."
         },
         "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”."
       }
@@ -1169,6 +1173,13 @@
         "import": {
           "title": "Zaimportuj rezerwacje",
           "help": "Przenieś istniejące rezerwacje, aby wszystko było w jednym miejscu."
+        },
+        "website": {
+          "title": "Strona, analityka i reklamy",
+          "help": "Mierz rezerwacje z widżetu w Google Analytics i Google Ads. Nie jesteś techniczny? Wyślij poniższy link osobie, która dba o Twoją stronę; zobaczy tylko tę konfigurację, nic więcej.",
+          "item1": "Wstaw widżet na stronę i wybierz narzędzie analityczne (Tag Manager lub Google Analytics).",
+          "item2": "Włącz „skąd przychodzą zapytania” i dodaj jedną linię do banera cookies.",
+          "item3": "Co tydzień lub dwa: Raporty → Eksport, potem wgraj plik w Google Ads."
         }
       }
     },
@@ -3512,7 +3523,8 @@
       "value": "−{percent}% od wynajmu (wcześniejsza rezerwacja {number})"
     },
     "estimateDiffers": "Szacunek przesłany z tą prośbą różni się od dzisiejszej ceny. Sprawdź cenę przed potwierdzeniem.",
-    "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”."
+    "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”.",
+    "source": "Źródło"
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -3618,6 +3630,10 @@
       "checkin_done": {
         "name": "Gość odprawił się online",
         "description": "Gdy gość wyśle swoją odprawę online (raz na rezerwację)."
+      },
+      "plan_trial": {
+        "name": "Koniec okresu próbnego",
+        "description": "Przypomnienia 7 dni i 1 dzień przed końcem okresu próbnego oraz po jego zakończeniu."
       }
     },
     "guest": {
@@ -3742,6 +3758,18 @@
     },
     "guestStaffReply": {
       "body": "Odpowiedzieliśmy na Twoje zgłoszenie. Dotknij, aby przeczytać."
+    },
+    "planTrial7d": {
+      "title": "Okres próbny kończy się za 7 dni",
+      "body": "Okres próbny CamperFlow kończy się {date}. Wybierz plan, aby wszystko działało dalej."
+    },
+    "planTrial1d": {
+      "title": "Okres próbny kończy się jutro",
+      "body": "Okres próbny CamperFlow kończy się {date}. Dotknij, aby wybrać plan."
+    },
+    "planTrialGrace": {
+      "title": "Okres próbny się skończył",
+      "body": "Wybierz plan w ciągu 7 dni, aby dalej dodawać rezerwacje, pojazdy i pracowników."
     }
   },
   "guestCheckin": {
@@ -4598,7 +4626,12 @@
     "adsConversion": "Konwersja Google Ads (opcjonalnie)",
     "adsInvalid": "To nie wygląda jak konwersja Google Ads. Powinna wyglądać jak AW-123456789/AbC-dEf, więc nie została dodana do kodu.",
     "analyticsConsent": "Śledzenie działa na Twojej stronie pod Twoim własnym banerem cookies; widżet nie ustawia plików cookie.",
-    "analyticsHelpLink": "Jak połączyć Google Analytics, Google Ads, Tag Manager lub Meta"
+    "analyticsHelpLink": "Jak połączyć Google Analytics, Google Ads, Tag Manager lub Meta",
+    "attributionLabel": "Śledź, skąd pochodzą zapytania o rezerwację (kliknięcia reklam i kampanie)",
+    "attributionAddon": "Część dodatku Rezerwacje online.",
+    "attributionGdpr": "Identyfikatory kliknięć reklam (Google Ads, Meta) to dane osobowe: wspomnij o nich w polityce prywatności i warunkach przetwarzania danych. Są odczytywane dopiero po zaakceptowaniu przez odwiedzającego marketingowych plików cookie i usuwane 90 dni po zapytaniu. Nazwy kampanii zostają w raportach.",
+    "attributionFailed": "Nie udało się zapisać ustawienia. Spróbuj ponownie.",
+    "attributionConsentHelp": "Dodaj ten wiersz do banera cookies, w miejscu wykonywanym po zaakceptowaniu marketingowych plików cookie:"
   },
   "widgetAnalyticsHelp": {
     "title": "Połącz Google Analytics, Google Ads, Tag Manager lub Meta",
@@ -4623,7 +4656,10 @@
     "metaTitle": "Meta (Facebook) Pixel",
     "metaSteps": "Najłatwiej przez Tag Manager: do reguły camperflow_request_sent dodaj tag Meta Pixel ze zdarzeniem Lead, wartością camperflow_value i walutą camperflow_currency. Bez Tag Managera użyj kodu poniżej.",
     "ownTitle": "Własny iframe lub własny kod",
-    "ownText": "Jeśli umieścisz adres widżetu we własnym iframe, widżet wysyła te same kroki do Twojej strony jako wiadomości. Nasłuchuj ich tak (przykład: Meta Pixel Lead po wysłaniu zapytania):"
+    "ownText": "Jeśli umieścisz adres widżetu we własnym iframe, widżet wysyła te same kroki do Twojej strony jako wiadomości. Nasłuchuj ich tak (przykład: Meta Pixel Lead po wysłaniu zapytania):",
+    "sourceTitle": "Skąd pochodzą zapytania (kliknięcia reklam i kampanie)",
+    "sourceText": "Włącz w generatorze kodu \"Śledź, skąd pochodzą zapytania o rezerwację\". Gdy odwiedzający przyjdzie z reklamy lub linku kampanii, widżet wyśle z zapytaniem identyfikator kliknięcia (gclid, gbraid, wbraid lub fbclid) i wartości utm z adresu Twojej strony, więc zespół zobaczy źródło przy zapytaniu i rezerwacji. Nic nie jest odczytywane, dopóki baner cookies nie zgłosi zgody marketingowej tym wierszem:",
+    "sourceIframeText": "Jeśli zamiast widget.js używasz własnego iframe, dodaj wartości do adresu widżetu samodzielnie (tylko po zgodzie), z cf_ przed każdą nazwą:"
   },
   "bookingSlots": {
     "title": "Godziny odbioru i zwrotu dla gości",
@@ -4937,5 +4973,229 @@
     "doneText": "Nie będziesz już otrzymywać ofert od {company}.",
     "invalidTitle": "Nieprawidłowy link",
     "invalidText": "Ten link do wypisania jest nieprawidłowy. Odpowiedz na e-mail i poproś o usunięcie."
+  },
+  "bookingAgreedPrice": {
+    "title": "Cena rezerwacji",
+    "fallback": "Bez uzgodnionej ceny: {amount} ({source}).",
+    "noFallback": "Dla tej rezerwacji nie można jeszcze obliczyć ceny.",
+    "label": "Uzgodniona cena ({currency})",
+    "save": "Zapisz cenę",
+    "clear": "Usuń uzgodnioną cenę",
+    "saved": "Uzgodniona cena zapisana.",
+    "cleared": "Uzgodniona cena usunięta.",
+    "saveFailed": "Nie udało się zapisać ceny. Spróbuj ponownie.",
+    "invalid": "Wpisz cenę jako liczbę, np. 1250 lub 1250,50.",
+    "setByManager": "Tę cenę ustalił menedżer.",
+    "help": "Uzgodniona cena jest używana w umowie i w raportach. Zostaw puste, aby liczyć cenę potwierdzoną przy zapytaniu lub cennik.",
+    "sources": {
+      "confirmed": "cena potwierdzona przy zapytaniu",
+      "lines": "wynajem plus zarezerwowane dodatki",
+      "imported": "suma z importu",
+      "calculated": "Twój cennik (szacunek)",
+      "none": "brak ceny",
+      "agreed": "uzgodniona cena"
+    }
+  },
+  "reports": {
+    "title": "Raporty",
+    "subtitle": "Przychody z potwierdzonych, trwających i zakończonych rezerwacji, według daty odbioru. Anulowane rezerwacje nigdy się nie liczą.",
+    "managersOnly": "Raporty są dla menedżerów i administratorów.",
+    "period": "Okres",
+    "custom": "Własne daty",
+    "from": "Od",
+    "to": "Do",
+    "loading": "Ładowanie…",
+    "loadFailed": "Nie udało się wczytać raportu. Odśwież stronę.",
+    "tiles": {
+      "earned": "Zarobione",
+      "upcoming": "Nadchodzące",
+      "bookings": "Rezerwacje",
+      "average": "Średnio na rezerwację"
+    },
+    "estimatedNote": "{n, plural, one {# rezerwacja jest szacowana} few {# rezerwacje są szacowane} many {# rezerwacji jest szacowanych} other {# rezerwacji jest szacowanych}} z cennika: dodaj uzgodnioną cenę w rezerwacji, aby mieć dokładną kwotę.",
+    "unpricedNote": "{n, plural, one {# rezerwacja nie ma ceny i nie jest liczona} few {# rezerwacje nie mają ceny i nie są liczone} many {# rezerwacji nie ma ceny i nie jest liczonych} other {# rezerwacji nie ma ceny i nie jest liczonych}}.",
+    "byMonth": "Według miesiąca",
+    "tapHint": "Dotknij miesiąca, aby zobaczyć jego liczby.",
+    "readout": "{month}: zarobione {earned}, nadchodzące {upcoming} ({n, plural, one {# rezerwacja} few {# rezerwacje} many {# rezerwacji} other {# rezerwacji}})",
+    "showTable": "Pokaż jako tabelę",
+    "hideTable": "Ukryj tabelę",
+    "byVan": "Według pojazdu",
+    "empty": "Brak rezerwacji w tym okresie.",
+    "unknownVan": "Usunięty pojazd",
+    "noVan": "Bez przypisanego pojazdu",
+    "cols": {
+      "month": "Miesiąc",
+      "van": "Pojazd",
+      "bookings": "Rezerwacje",
+      "nights": "Noce",
+      "total": "Razem",
+      "share": "Udział",
+      "perNight": "Za noc"
+    },
+    "export": {
+      "title": "Eksport",
+      "help": "Pobierz potwierdzone rezerwacje z wartością i źródłem. Pliki nigdy nie zawierają imion, e-maili ani numerów telefonów gości.",
+      "conversionName": "Nazwa konwersji Google Ads",
+      "google": "Konwersje Google Ads (CSV)",
+      "bookings": "Potwierdzone rezerwacje (CSV)",
+      "googleHelp": "Plik Google Ads zawiera rezerwacje potwierdzone z zapytań z widżetu z ostatnich 90 dni, które pochodziły z kliknięcia reklamy Google. W Google Ads prześlij go w sekcji Cele → Konwersje → Przesłane pliki. Nazwa konwersji musi dokładnie odpowiadać Twojemu działaniu konwersji. Plik rezerwacji obejmuje okres powyżej.",
+      "done": "{n, plural, =0 {Brak wierszy do eksportu: plik zawiera tylko nagłówki.} one {Wyeksportowano # wiersz.} few {Wyeksportowano # wiersze.} many {Wyeksportowano # wierszy.} other {Wyeksportowano # wierszy.}}",
+      "failed": "Nie udało się utworzyć pliku. Spróbuj ponownie."
+    },
+    "tabs": {
+      "label": "Raport",
+      "earnings": "Przychody",
+      "requests": "Zapytania i źródła"
+    },
+    "requests": {
+      "loading": "Ładowanie zapytań…",
+      "loadFailed": "Nie udało się wczytać zapytań. Spróbuj ponownie.",
+      "tiles": {
+        "requests": "Zapytania",
+        "confirmed": "Potwierdzone",
+        "rate": "Odsetek potwierdzeń",
+        "value": "Wartość potwierdzonych"
+      },
+      "basis": "Zapytania z widżetu liczone według daty wysłania. Wartość = ile są warte potwierdzone rezerwacje (anulowane liczą się jako 0).",
+      "empty": "W tym okresie nie wysłano żadnych zapytań z widżetu.",
+      "bySource": "Według źródła",
+      "byOutcome": "Według wyniku",
+      "byVan": "Według pojazdu",
+      "byMonth": "Według miesiąca (data wysłania)",
+      "barText": "{requests} zap. · {confirmed} potw. · {value}",
+      "direct": "Bezpośrednio / nieznane",
+      "noChannel": "Inne",
+      "sourceHelp": "Źródła są zapisywane tylko przy włączonym śledzeniu źródeł (strona Osadzanie widżetu) i tylko dla odwiedzających, którzy zaakceptowali marketingowe cookies. Pozostałe zapytania liczą się jako bezpośrednio / nieznane.",
+      "unknownVan": "Usunięty pojazd",
+      "noVan": "Bez pojazdu",
+      "cols": {
+        "source": "Źródło",
+        "van": "Pojazd",
+        "month": "Miesiąc",
+        "requests": "Zapytania",
+        "confirmed": "Potwierdzone",
+        "rate": "Odsetek",
+        "value": "Wartość"
+      },
+      "outcomes": {
+        "pending": "Oczekuje",
+        "confirmed": "Potwierdzone",
+        "declined": "Odrzucone",
+        "expired": "Wygasłe",
+        "cancelled": "Anulowane"
+      }
+    }
+  },
+  "webmasterLink": {
+    "button": "Wyślij do mojego webmastera",
+    "help": "Tworzy prywatny link do strony tylko z konfiguracją witryny (kod widżetu, analityka, linia do banera cookies, śledzenie źródeł). Bez logowania, nic więcej nie widać. Działa 14 dni; możesz go w każdej chwili anulować.",
+    "onceOnly": "Wyślij link teraz: pokazuje się tylko raz.",
+    "copy": "Kopiuj link",
+    "copied": "Link skopiowany.",
+    "copyFailed": "Nie udało się skopiować: zaznacz link i skopiuj go.",
+    "email": "Wyślij e-mailem",
+    "whatsapp": "WhatsApp",
+    "subject": "Konfiguracja widżetu rezerwacji na naszej stronie",
+    "message": "Cześć, czy możesz skonfigurować nasz widżet rezerwacji, analitykę i śledzenie reklam na naszej stronie? Wszystko, czego potrzebujesz, jest na tej stronie (działa 14 dni): {url}",
+    "failed": "Nie udało się utworzyć linku. Spróbuj ponownie.",
+    "tooMany": "Masz już 5 aktywnych linków. Najpierw anuluj jeden.",
+    "liveTitle": "Aktywne linki",
+    "liveLine": "Utworzony {created}, działa do {expires}",
+    "opened": "otwarty {date}",
+    "notOpened": "jeszcze nieotwarty",
+    "revoke": "Anuluj link",
+    "audience": "Dla kogo to jest?",
+    "audiences": {
+      "both": "Strona + reklamy (jedna osoba)",
+      "site": "Tylko strona (kto edytuje witrynę)",
+      "ads": "Tylko reklamy i analityka"
+    },
+    "messageSite": "Cześć, czy możesz dodać nasz widżet rezerwacji na stronę (i jedną linię do banera cookies)? Kod i kroki są na tej stronie (działa 14 dni): {url}",
+    "messageAds": "Cześć, czy możesz skonfigurować śledzenie naszego widżetu rezerwacji w Tag Managerze / Google Analytics i konwersję rezerwacji w Google Ads? Nazwy zdarzeń i kroki są na tej stronie (działa 14 dni): {url}"
+  },
+  "webmasterPage": {
+    "title": "Konfiguracja strony dla {company}",
+    "intro": "{company} korzysta z CamperFlow do rezerwacji i prosi o skonfigurowanie widżetu rezerwacji na swojej stronie. Ta strona pokazuje tylko to, czego do tego potrzebujesz.",
+    "step1": "Wybierz wygląd widżetu i narzędzie analityczne strony, potem skopiuj kod na stronę.",
+    "step2": "Jeśli strona prowadzi reklamy: włącz poniżej śledzenie źródeł i dodaj jednolinijkowy kod do banera cookies (po zgodzie marketingowej).",
+    "step3": "Test: otwórz stronę, wyślij testowe zapytanie i sprawdź, czy zdarzenie dociera do Tag Managera / Google Analytics.",
+    "expires": "Ten link działa do {date}.",
+    "widgetOff": "{company} nie włączyła jeszcze widżetu rezerwacji. Poproś o włączenie go w CamperFlow (Dodatki → Widżet rezerwacji); do tego czasu opcje poniżej są zablokowane.",
+    "invalidTitle": "Ten link już nie działa",
+    "invalidText": "Wygasł lub został anulowany. Poproś firmę o nowy link (CamperFlow → Przewodnik konfiguracji → Wyślij do mojego webmastera).",
+    "partSite": "Ta strona pokazuje część dotyczącą witryny: kod widżetu, linię do banera cookies i śledzenie źródeł. Tag Manager / Google Ads konfiguruje osoba od reklam.",
+    "partAds": "Ta strona pokazuje część dotyczącą reklam i analityki: zdarzenia wysyłane przez widżet i jak ich używać. Zmiany na stronie wprowadza osoba, która ją edytuje.",
+    "stepAds1": "W Tag Managerze lub Google Analytics użyj zdarzeń widżetu wymienionych poniżej (camperflow_request_sent to zapytanie o rezerwację). Przekaż osobie od strony, czy używasz Tag Managera czy gtag, oraz identyfikator konwersji Google Ads, jeśli go masz.",
+    "stepAds2": "W Google Ads utwórz konwersję rezerwacji i, jeśli śledzone są kliknięcia reklam, wgraj plik z potwierdzonymi rezerwacjami (patrz niżej).",
+    "exportTitle": "Potwierdzone rezerwacje z powrotem do Google Ads",
+    "exportText": "Rezerwacje są potwierdzane ręcznie w CamperFlow, więc trafiają do Google Ads jako plik:\n1. W Google Ads: Cele → Konwersje → Nowe działanie powodujące konwersję → Import → „Śledź konwersje z kliknięć”. Nazwij je „Confirmed booking” (lub nazwą, której {company} używa w CamperFlow).\n2. Co tydzień lub dwa {company} pobiera plik w CamperFlow (Raporty → Eksport → Konwersje Google Ads), a Ty wgrywasz go w Google Ads → Cele → Przesłane pliki.\nW pliku są tylko rezerwacje z kliknięć reklam (gclid) z ostatnich 90 dni; bez imion i e-maili gości."
+  },
+  "yourPlan": {
+    "title": "Twój plan",
+    "loading": "Ładowanie planu…",
+    "loadFailed": "Nie udało się wczytać planu. Spróbuj ponownie.",
+    "state": {
+      "trial": "Bezpłatny okres próbny: zostało {days} dni (do {date}). Wszystko w cenie.",
+      "grace": "Okres próbny się skończył. Wybierz plan w ciągu {days} dni (do {date}), aby dalej dodawać rezerwacje, pojazdy i pracowników.",
+      "limited": "Okres próbny się skończył. Nadal widzisz wszystko i zakończysz trwające wynajmy, ale dodanie rezerwacji, pojazdów lub pracowników wymaga planu.",
+      "pastDue": "Ostatnia płatność się nie powiodła. Zaktualizuj kartę.",
+      "active": "Plan: {plan}",
+      "exempt": "Ta firma nie jest rozliczana."
+    },
+    "trialHelp": "Wybierz plan poniżej; możesz go zmienić w każdej chwili.",
+    "addonsTitle": "Dodatki",
+    "addons": {
+      "online_booking": "Rezerwacje online",
+      "digital_contracts": "Umowy cyfrowe"
+    },
+    "addonHelp": {
+      "online_booking": "widżet rezerwacji, ceny, zapytania, analityka",
+      "digital_contracts": "umowy, podpis, pakiet dowodów"
+    },
+    "addonKind": {
+      "on": "Włączony",
+      "off": "Wyłączony"
+    },
+    "addonTrial": "Próba: zostało {days} dni",
+    "pickTitle": "Wybierz plan",
+    "plans": {
+      "starter": "Starter",
+      "core": "Core",
+      "growth": "Growth",
+      "pro": "Pro"
+    },
+    "perMonth": "/ miesiąc",
+    "planLimits": "Do {vans} pojazdów · {staff} pracowników",
+    "completeSaving": "Komplet: oszczędzasz {amount}",
+    "total": "Razem: {total} / miesiąc",
+    "vatNote": "Ceny netto (bez VAT). Płatność miesięczna, rezygnacja w każdej chwili.",
+    "choose": "Subskrybuj",
+    "working": "Otwieranie…",
+    "update": "Zaktualizuj plan",
+    "updateNote": "Zmiany obowiązują od razu; Stripe dolicza lub zwraca różnicę za resztę miesiąca.",
+    "keepTrial": "Płacisz kartą na bezpiecznej stronie Stripe. Okres próbny trwa dalej: pierwsza płatność {date}.",
+    "payNow": "Płacisz kartą na bezpiecznej stronie Stripe; pierwszy miesiąc jest pobierany dziś.",
+    "notice": {
+      "activating": "Płatność otrzymana. Aktywujemy Twój plan…",
+      "activated": "Twój plan jest aktywny. Dziękujemy!",
+      "cancelled": "Płatność anulowana; nic nie zostało pobrane.",
+      "updating": "Aktualizujemy Twój plan…",
+      "updated": "Plan zaktualizowany. Wyświetlenie może potrwać kilka sekund."
+    },
+    "errors": {
+      "exempt": "To firma demo; nigdy nie płaci.",
+      "prices_missing": "Płatność online nie jest jeszcze gotowa. Napisz na info@camperflow.io.",
+      "already_subscribed": "Masz już opłacony plan. Odśwież stronę, aby go zmienić.",
+      "no_subscription": "Nie znaleziono aktywnej subskrypcji. Odśwież stronę i zasubskrybuj.",
+      "managers_only": "Plan może zmienić tylko admin lub menedżer.",
+      "failed": "Coś poszło nie tak. Spróbuj ponownie."
+    }
+  },
+  "billingBanner": {
+    "trialEnding": "Okres próbny kończy się za {days} dni. Wybierz plan, aby wszystko działało dalej.",
+    "grace": "Okres próbny się skończył. Wybierz plan w ciągu {days} dni, aby dalej dodawać rezerwacje.",
+    "limited": "Okres próbny się skończył: dodawanie rezerwacji, pojazdów i pracowników jest wstrzymane do wyboru planu.",
+    "pastDue": "Ostatnia płatność się nie powiodła. Zaktualizuj kartę.",
+    "cta": "Twój plan"
   }
 }

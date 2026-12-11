@@ -565,7 +565,8 @@
       "terms": "AGB & Verträge",
       "setup": "Einrichtung",
       "account": "Konto",
-      "setupGuide": "Einrichtungsassistent"
+      "setupGuide": "Einrichtungsassistent",
+      "reports": "Berichte"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -1009,7 +1010,9 @@
             "paddleboard": "Paddleboard",
             "electricGrill": "Elektrogrill",
             "electricPaddleBoardPump": "Elektrische Paddleboard-Pumpe"
-          }
+          },
+          "agreedPriceOptional": "Vereinbarter Preis (optional)",
+          "agreedPriceHelp": "Der mit dem Gast vereinbarte Preis für die ganze Buchung. Leer lassen, um Ihre Preisliste zu verwenden."
         },
         "vehicle": {
           "unassigned": "Nicht zugewiesen",
@@ -1040,7 +1043,8 @@
           "datesRequired": "Abhol- und Rückgabedatum sind erforderlich",
           "returnAfterPickup": "Das Rückgabedatum muss nach dem Abholdatum liegen",
           "vehicleUnavailable": "Buchung kann nicht erstellt werden: Fahrzeug ist für den ausgewählten Zeitraum nicht verfügbar",
-          "createFailed": "Buchung konnte nicht erstellt werden"
+          "createFailed": "Buchung konnte nicht erstellt werden",
+          "agreedPriceInvalid": "Geben Sie den vereinbarten Preis als Zahl ein, z. B. 1250 oder 1250,50."
         },
         "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert."
       }
@@ -1169,6 +1173,13 @@
         "import": {
           "title": "Buchungen importieren",
           "help": "Holen Sie bestehende Buchungen herein, damit alles an einem Ort ist."
+        },
+        "website": {
+          "title": "Website, Analytics & Anzeigen",
+          "help": "Messen Sie Ihre Widget-Buchungen in Google Analytics und Google Ads. Nicht technisch? Senden Sie den Link unten an die Person, die Ihre Website betreut; sie sieht nur diese Einrichtung, sonst nichts.",
+          "item1": "Widget auf der Website einbauen und das Analytics-Tool wählen (Tag Manager oder Google Analytics).",
+          "item2": "„Herkunft der Anfragen erfassen“ einschalten und eine Zeile im Cookie-Banner ergänzen.",
+          "item3": "Alle ein bis zwei Wochen: Berichte → Export, dann die Datei in Google Ads hochladen."
         }
       }
     },
@@ -3512,7 +3523,8 @@
       "value": "−{percent} % auf die Miete (frühere Buchung {number})"
     },
     "estimateDiffers": "Die mit dieser Anfrage gesendete Schätzung weicht vom heutigen Preis ab. Prüfen Sie den Preis vor dem Bestätigen.",
-    "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert."
+    "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert.",
+    "source": "Quelle"
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -3618,6 +3630,10 @@
       "checkin_done": {
         "name": "Gast hat online eingecheckt",
         "description": "Wenn ein Gast seinen Online-Check-in sendet (einmal pro Buchung)."
+      },
+      "plan_trial": {
+        "name": "Testphase endet",
+        "description": "Erinnerungen 7 Tage und 1 Tag vor Ende der Testphase und wenn sie beendet ist."
       }
     },
     "guest": {
@@ -3742,6 +3758,18 @@
     },
     "guestStaffReply": {
       "body": "Wir haben auf Ihre Meldung geantwortet. Tippen zum Lesen."
+    },
+    "planTrial7d": {
+      "title": "Testphase endet in 7 Tagen",
+      "body": "Ihre CamperFlow-Testphase endet am {date}. Wählen Sie einen Tarif, damit alles weiterläuft."
+    },
+    "planTrial1d": {
+      "title": "Testphase endet morgen",
+      "body": "Ihre CamperFlow-Testphase endet am {date}. Tippen, um einen Tarif zu wählen."
+    },
+    "planTrialGrace": {
+      "title": "Testphase ist beendet",
+      "body": "Wählen Sie innerhalb von 7 Tagen einen Tarif, um weiter Buchungen, Fahrzeuge und Mitarbeitende hinzuzufügen."
     }
   },
   "guestCheckin": {
@@ -4598,7 +4626,12 @@
     "adsConversion": "Google-Ads-Conversion (optional)",
     "adsInvalid": "Das sieht nicht wie eine Google-Ads-Conversion aus. Sie sollte wie AW-123456789/AbC-dEf aussehen und wird deshalb nicht in den Code übernommen.",
     "analyticsConsent": "Das Tracking läuft auf Ihrer Website unter Ihrem eigenen Cookie-Banner; das Widget setzt keine Cookies.",
-    "analyticsHelpLink": "So verbinden Sie Google Analytics, Google Ads, Tag Manager oder Meta"
+    "analyticsHelpLink": "So verbinden Sie Google Analytics, Google Ads, Tag Manager oder Meta",
+    "attributionLabel": "Erfassen, woher Buchungsanfragen kommen (Anzeigenklicks und Kampagnen)",
+    "attributionAddon": "Teil des Add-ons Online-Buchung.",
+    "attributionGdpr": "Anzeigen-Klick-IDs (Google Ads, Meta) sind personenbezogene Daten: Erwähnen Sie sie in Ihrer Datenschutzerklärung und Ihren Auftragsverarbeitungsbedingungen. Sie werden erst gelesen, wenn Ihr Besucher Marketing-Cookies akzeptiert, und 90 Tage nach der Anfrage gelöscht. Kampagnennamen bleiben für Ihre Berichte.",
+    "attributionFailed": "Die Einstellung konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "attributionConsentHelp": "Fügen Sie diese Zeile in Ihr Cookie-Banner ein, dort wo sie nach der Zustimmung zu Marketing-Cookies ausgeführt wird:"
   },
   "widgetAnalyticsHelp": {
     "title": "Google Analytics, Google Ads, Tag Manager oder Meta verbinden",
@@ -4623,7 +4656,10 @@
     "metaTitle": "Meta (Facebook) Pixel",
     "metaSteps": "Am einfachsten mit Tag Manager: Fügen Sie beim Trigger camperflow_request_sent ein Meta-Pixel-Tag mit dem Ereignis Lead, Wert camperflow_value und Währung camperflow_currency hinzu. Ohne Tag Manager verwenden Sie den Code unten.",
     "ownTitle": "Eigenes iframe oder eigener Code",
-    "ownText": "Wenn Sie die Widget-Adresse in Ihr eigenes iframe setzen, sendet das Widget dieselben Schritte als Nachrichten an Ihre Seite. So hören Sie darauf (Beispiel: Meta-Pixel-Lead bei gesendeter Anfrage):"
+    "ownText": "Wenn Sie die Widget-Adresse in Ihr eigenes iframe setzen, sendet das Widget dieselben Schritte als Nachrichten an Ihre Seite. So hören Sie darauf (Beispiel: Meta-Pixel-Lead bei gesendeter Anfrage):",
+    "sourceTitle": "Woher Anfragen kommen (Anzeigenklicks und Kampagnen)",
+    "sourceText": "Schalten Sie im Code-Generator \"Erfassen, woher Buchungsanfragen kommen\" ein. Kommt ein Besucher über eine Anzeige oder einen Kampagnenlink, sendet das Widget dann die Anzeigen-Klick-ID (gclid, gbraid, wbraid oder fbclid) und die utm-Werte aus der Adresse Ihrer Seite mit der Buchungsanfrage, sodass Ihr Team die Quelle bei der Anfrage und der Buchung sieht. Nichts wird gelesen, bevor Ihr Cookie-Banner mit dieser Zeile die Marketing-Einwilligung meldet:",
+    "sourceIframeText": "Mit Ihrem eigenen iframe statt widget.js hängen Sie die Werte selbst an die Widget-Adresse an (nur nach Einwilligung), mit cf_ vor jedem Namen:"
   },
   "bookingSlots": {
     "title": "Abhol- und Rückgabezeiten für Gäste",
@@ -4937,5 +4973,229 @@
     "doneText": "Sie erhalten keine Angebote mehr von {company}.",
     "invalidTitle": "Link ungültig",
     "invalidText": "Dieser Abmeldelink ist ungültig. Bitte antworten Sie auf die E-Mail und bitten Sie um Entfernung."
+  },
+  "bookingAgreedPrice": {
+    "title": "Buchungspreis",
+    "fallback": "Ohne vereinbarten Preis: {amount} ({source}).",
+    "noFallback": "Für diese Buchung kann noch kein Preis berechnet werden.",
+    "label": "Vereinbarter Preis ({currency})",
+    "save": "Preis speichern",
+    "clear": "Vereinbarten Preis entfernen",
+    "saved": "Vereinbarter Preis gespeichert.",
+    "cleared": "Vereinbarter Preis entfernt.",
+    "saveFailed": "Der Preis konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "invalid": "Geben Sie den Preis als Zahl ein, z. B. 1250 oder 1250,50.",
+    "setByManager": "Ein Manager hat diesen Preis festgelegt.",
+    "help": "Der vereinbarte Preis wird im Vertrag und in den Berichten verwendet. Leer lassen, um den bei der Anfrage bestätigten Preis oder Ihre Preisliste zu zählen.",
+    "sources": {
+      "confirmed": "bei der Anfrage bestätigter Preis",
+      "lines": "Miete plus gebuchte Extras",
+      "imported": "Summe aus dem Import",
+      "calculated": "Ihre Preisliste (Schätzung)",
+      "none": "kein Preis",
+      "agreed": "vereinbarter Preis"
+    }
+  },
+  "reports": {
+    "title": "Berichte",
+    "subtitle": "Einnahmen aus bestätigten, laufenden und abgeschlossenen Buchungen, nach Abholdatum. Stornierte Buchungen zählen nie.",
+    "managersOnly": "Berichte sind für Manager und Admins.",
+    "period": "Zeitraum",
+    "custom": "Eigene Daten",
+    "from": "Von",
+    "to": "Bis",
+    "loading": "Wird geladen…",
+    "loadFailed": "Der Bericht konnte nicht geladen werden. Bitte Seite neu laden.",
+    "tiles": {
+      "earned": "Verdient",
+      "upcoming": "Bevorstehend",
+      "bookings": "Buchungen",
+      "average": "Durchschnitt pro Buchung"
+    },
+    "estimatedNote": "{n, plural, one {# Buchung ist} other {# Buchungen sind}} aus Ihrer Preisliste geschätzt: Tragen Sie bei der Buchung einen vereinbarten Preis ein, um den genauen Betrag zu erhalten.",
+    "unpricedNote": "{n, plural, one {# Buchung hat} other {# Buchungen haben}} keinen Preis und {n, plural, one {wird} other {werden}} nicht gezählt.",
+    "byMonth": "Nach Monat",
+    "tapHint": "Tippen Sie auf einen Monat, um seine Zahlen zu sehen.",
+    "readout": "{month}: verdient {earned}, bevorstehend {upcoming} ({n, plural, one {# Buchung} other {# Buchungen}})",
+    "showTable": "Als Tabelle zeigen",
+    "hideTable": "Tabelle ausblenden",
+    "byVan": "Nach Fahrzeug",
+    "empty": "Keine Buchungen in diesem Zeitraum.",
+    "unknownVan": "Entferntes Fahrzeug",
+    "noVan": "Kein Fahrzeug zugewiesen",
+    "cols": {
+      "month": "Monat",
+      "van": "Fahrzeug",
+      "bookings": "Buchungen",
+      "nights": "Nächte",
+      "total": "Summe",
+      "share": "Anteil",
+      "perNight": "Pro Nacht"
+    },
+    "export": {
+      "title": "Export",
+      "help": "Bestätigte Buchungen mit Wert und Herkunft herunterladen. Die Dateien enthalten nie Namen, E-Mail-Adressen oder Telefonnummern der Gäste.",
+      "conversionName": "Name der Google-Ads-Conversion",
+      "google": "Google-Ads-Conversions (CSV)",
+      "bookings": "Bestätigte Buchungen (CSV)",
+      "googleHelp": "Die Google-Ads-Datei enthält Buchungen aus Widget-Anfragen der letzten 90 Tage, die über einen Google-Anzeigenklick kamen. Laden Sie sie in Google Ads unter Ziele → Conversions → Uploads hoch. Der Conversion-Name muss genau Ihrer Conversion-Aktion entsprechen. Die Buchungsdatei umfasst den Zeitraum oben.",
+      "done": "{n, plural, =0 {Keine Zeilen zum Exportieren: Die Datei enthält nur die Überschriften.} one {# Zeile exportiert.} other {# Zeilen exportiert.}}",
+      "failed": "Die Datei konnte nicht erstellt werden. Bitte erneut versuchen."
+    },
+    "tabs": {
+      "label": "Bericht",
+      "earnings": "Einnahmen",
+      "requests": "Anfragen & Quellen"
+    },
+    "requests": {
+      "loading": "Anfragen werden geladen…",
+      "loadFailed": "Die Anfragen konnten nicht geladen werden. Bitte erneut versuchen.",
+      "tiles": {
+        "requests": "Anfragen",
+        "confirmed": "Bestätigt",
+        "rate": "Bestätigungsquote",
+        "value": "Wert der bestätigten"
+      },
+      "basis": "Widget-Anfragen nach Sendedatum gezählt. Wert = was die bestätigten Buchungen wert sind (stornierte Buchungen zählen 0).",
+      "empty": "In diesem Zeitraum wurden keine Widget-Anfragen gesendet.",
+      "bySource": "Nach Quelle",
+      "byOutcome": "Nach Ergebnis",
+      "byVan": "Nach Fahrzeug",
+      "byMonth": "Nach Monat (Sendedatum)",
+      "barText": "{requests} Anfr. · {confirmed} bestätigt · {value}",
+      "direct": "Direkt / unbekannt",
+      "noChannel": "Sonstige",
+      "sourceHelp": "Quellen werden nur erfasst, solange die Quellenerfassung an ist (Seite Widget einbetten), und nur für Besucher, die Marketing-Cookies akzeptiert haben. Alle anderen Anfragen zählen als direkt / unbekannt.",
+      "unknownVan": "Gelöschtes Fahrzeug",
+      "noVan": "Kein Fahrzeug",
+      "cols": {
+        "source": "Quelle",
+        "van": "Fahrzeug",
+        "month": "Monat",
+        "requests": "Anfragen",
+        "confirmed": "Bestätigt",
+        "rate": "Quote",
+        "value": "Wert"
+      },
+      "outcomes": {
+        "pending": "Offen",
+        "confirmed": "Bestätigt",
+        "declined": "Abgelehnt",
+        "expired": "Abgelaufen",
+        "cancelled": "Storniert"
+      }
+    }
+  },
+  "webmasterLink": {
+    "button": "An meinen Webmaster senden",
+    "help": "Erstellt einen privaten Link zu einer Seite nur mit der Website-Einrichtung (Widget-Code, Analytics, Cookie-Banner-Zeile, Herkunftserfassung). Ohne Login, sonst nichts sichtbar. Gilt 14 Tage; jederzeit widerrufbar.",
+    "onceOnly": "Senden Sie den Link jetzt: Er wird nur einmal angezeigt.",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert.",
+    "copyFailed": "Kopieren nicht möglich: Link markieren und kopieren.",
+    "email": "Per E-Mail",
+    "whatsapp": "WhatsApp",
+    "subject": "Einrichtung des Buchungs-Widgets auf unserer Website",
+    "message": "Hallo, könntest du unser Buchungs-Widget sowie Analytics- und Anzeigen-Tracking auf unserer Website einrichten? Alles Nötige steht auf dieser Seite (gilt 14 Tage): {url}",
+    "failed": "Der Link konnte nicht erstellt werden. Bitte erneut versuchen.",
+    "tooMany": "Sie haben bereits 5 aktive Links. Widerrufen Sie zuerst einen.",
+    "liveTitle": "Aktive Links",
+    "liveLine": "Erstellt {created}, gültig bis {expires}",
+    "opened": "geöffnet {date}",
+    "notOpened": "noch nicht geöffnet",
+    "revoke": "Link widerrufen",
+    "audience": "Für wen ist das?",
+    "audiences": {
+      "both": "Website + Anzeigen (eine Person)",
+      "site": "Nur Website (wer die Seite bearbeitet)",
+      "ads": "Nur Anzeigen & Analytics"
+    },
+    "messageSite": "Hallo, könntest du unser Buchungs-Widget auf unserer Website einbauen (und eine Zeile im Cookie-Banner ergänzen)? Code und Schritte stehen auf dieser Seite (gilt 14 Tage): {url}",
+    "messageAds": "Hallo, könntest du das Tracking für unser Buchungs-Widget in Tag Manager / Google Analytics und die Buchungs-Conversion in Google Ads einrichten? Ereignisnamen und Schritte stehen auf dieser Seite (gilt 14 Tage): {url}"
+  },
+  "webmasterPage": {
+    "title": "Website-Einrichtung für {company}",
+    "intro": "{company} nutzt CamperFlow für Buchungen und bittet Sie, das Buchungs-Widget auf der Website einzurichten. Diese Seite zeigt nur, was Sie dafür brauchen.",
+    "step1": "Darstellung des Widgets und das Analytics-Tool der Website wählen, dann den Code in die Seite einfügen.",
+    "step2": "Wenn die Website Anzeigen schaltet: unten die Herkunftserfassung einschalten und die eine Codezeile im Cookie-Banner ergänzen (nach Marketing-Einwilligung).",
+    "step3": "Testen: Seite öffnen, eine Testanfrage senden und prüfen, ob das Ereignis in Tag Manager / Google Analytics ankommt.",
+    "expires": "Dieser Link gilt bis {date}.",
+    "widgetOff": "{company} hat das Buchungs-Widget noch nicht eingeschaltet. Bitten Sie darum, es in CamperFlow einzuschalten (Add-ons → Buchungs-Widget); bis dahin sind die Optionen unten gesperrt.",
+    "invalidTitle": "Dieser Link funktioniert nicht mehr",
+    "invalidText": "Er ist abgelaufen oder wurde widerrufen. Bitten Sie das Unternehmen um einen neuen Link (CamperFlow → Einrichtung → An meinen Webmaster senden).",
+    "partSite": "Diese Seite zeigt den Website-Teil: Widget-Code, Cookie-Banner-Zeile und Herkunftserfassung. Tag Manager / Google Ads richtet die Person für Anzeigen ein.",
+    "partAds": "Diese Seite zeigt den Teil für Anzeigen & Analytics: die Ereignisse des Widgets und wie man sie nutzt. Die Website-Änderungen macht, wer die Seite bearbeitet.",
+    "stepAds1": "In Tag Manager oder Google Analytics die unten aufgeführten Widget-Ereignisse nutzen (camperflow_request_sent ist die Buchungsanfrage). Teilen Sie der Website-Person mit, ob Sie Tag Manager oder gtag nutzen, und ggf. Ihre Google-Ads-Conversion-ID.",
+    "stepAds2": "In Google Ads die Buchungs-Conversion anlegen und, wenn Anzeigenklicks erfasst werden, die Datei mit bestätigten Buchungen hochladen (siehe unten).",
+    "exportTitle": "Bestätigte Buchungen zurück an Google Ads",
+    "exportText": "Buchungen werden in CamperFlow von Hand bestätigt und kommen daher als Datei zu Google Ads:\n1. In Google Ads: Zielvorhaben → Conversions → Neue Conversion-Aktion → Import → „Conversions aus Klicks erfassen“. Name „Confirmed booking“ (oder der Name, den {company} in CamperFlow nutzt).\n2. Alle ein bis zwei Wochen lädt {company} die Datei in CamperFlow herunter (Berichte → Export → Google-Ads-Conversions), und Sie laden sie in Google Ads → Zielvorhaben → Uploads hoch.\nNur Buchungen aus Anzeigenklicks (gclid) der letzten 90 Tage; keine Gastnamen oder E-Mails."
+  },
+  "yourPlan": {
+    "title": "Ihr Tarif",
+    "loading": "Tarif wird geladen…",
+    "loadFailed": "Ihr Tarif konnte nicht geladen werden. Bitte erneut versuchen.",
+    "state": {
+      "trial": "Kostenlose Testphase: noch {days} Tage (bis {date}). Alles ist enthalten.",
+      "grace": "Ihre Testphase ist beendet. Wählen Sie innerhalb von {days} Tagen (bis {date}) einen Tarif, um weiter Buchungen, Fahrzeuge und Mitarbeitende hinzuzufügen.",
+      "limited": "Ihre Testphase ist beendet. Sie sehen weiterhin alles und können laufende Fahrten abschließen, aber für neue Buchungen, Fahrzeuge oder Mitarbeitende brauchen Sie einen Tarif.",
+      "pastDue": "Ihre letzte Zahlung ist fehlgeschlagen. Bitte aktualisieren Sie Ihre Karte.",
+      "active": "Tarif: {plan}",
+      "exempt": "Dieses Unternehmen wird nicht abgerechnet."
+    },
+    "trialHelp": "Wählen Sie unten einen Tarif; Sie können ihn jederzeit ändern.",
+    "addonsTitle": "Add-ons",
+    "addons": {
+      "online_booking": "Online-Buchung",
+      "digital_contracts": "Digitale Verträge"
+    },
+    "addonHelp": {
+      "online_booking": "Buchungs-Widget, Preise, Anfragen, Analytics",
+      "digital_contracts": "Verträge, Unterschrift, Beweispaket"
+    },
+    "addonKind": {
+      "on": "An",
+      "off": "Aus"
+    },
+    "addonTrial": "Test: noch {days} Tage",
+    "pickTitle": "Tarif wählen",
+    "plans": {
+      "starter": "Starter",
+      "core": "Core",
+      "growth": "Growth",
+      "pro": "Pro"
+    },
+    "perMonth": "/ Monat",
+    "planLimits": "Bis {vans} Fahrzeuge · {staff} Mitarbeitende",
+    "completeSaving": "Komplett: Sie sparen {amount}",
+    "total": "Gesamt: {total} / Monat",
+    "vatNote": "Preise zzgl. MwSt. Monatliche Abrechnung, jederzeit kündbar.",
+    "choose": "Abonnieren",
+    "working": "Wird geöffnet…",
+    "update": "Tarif aktualisieren",
+    "updateNote": "Änderungen gelten sofort; Stripe berechnet oder erstattet die Differenz für den Rest des Monats.",
+    "keepTrial": "Sie zahlen per Karte auf der sicheren Stripe-Seite. Ihr Test läuft weiter: erste Abbuchung am {date}.",
+    "payNow": "Sie zahlen per Karte auf der sicheren Stripe-Seite; der erste Monat wird heute abgebucht.",
+    "notice": {
+      "activating": "Zahlung erhalten. Ihr Tarif wird aktiviert…",
+      "activated": "Ihr Tarif ist aktiv. Vielen Dank!",
+      "cancelled": "Zahlung abgebrochen; es wurde nichts abgebucht.",
+      "updating": "Tarif wird aktualisiert…",
+      "updated": "Tarif aktualisiert. Die Anzeige kann einige Sekunden dauern."
+    },
+    "errors": {
+      "exempt": "Dies ist eine Demo-Firma; sie zahlt nie.",
+      "prices_missing": "Online-Zahlung ist noch nicht bereit. Bitte schreiben Sie an info@camperflow.io.",
+      "already_subscribed": "Sie zahlen bereits für einen Tarif. Laden Sie die Seite neu, um ihn zu ändern.",
+      "no_subscription": "Kein aktives Abo gefunden. Laden Sie die Seite neu und abonnieren Sie.",
+      "managers_only": "Nur Admins oder Manager können den Tarif ändern.",
+      "failed": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+    }
+  },
+  "billingBanner": {
+    "trialEnding": "Ihre Testphase endet in {days} Tagen. Wählen Sie einen Tarif, damit alles weiterläuft.",
+    "grace": "Ihre Testphase ist beendet. Wählen Sie innerhalb von {days} Tagen einen Tarif, um weiter Buchungen hinzuzufügen.",
+    "limited": "Ihre Testphase ist beendet: Neue Buchungen, Fahrzeuge und Mitarbeitende sind pausiert, bis Sie einen Tarif wählen.",
+    "pastDue": "Ihre letzte Zahlung ist fehlgeschlagen. Bitte aktualisieren Sie Ihre Karte.",
+    "cta": "Ihr Tarif"
   }
 }

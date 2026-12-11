@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import PageContainer from '@/components/PageContainer'
 import BackLink from '@/components/staff/BackLink'
 import { createClient } from '@/lib/supabase/client'
+import YourPlan from '@/components/staff/billing/YourPlan'
 
 interface BillingInfo {
   subscription_status: string
@@ -177,6 +178,9 @@ export default function BillingPage() {
             <div>
               <h1 style={{ fontSize: '28px', color: 'rgb(var(--text))', margin: 0 }}>{t('title')}</h1>
             </div>
+
+            {/* ── Your plan: trial, add-ons, plan picker (160) ─────────── */}
+            <YourPlan />
 
             {/* ── Over-limit warning ───────────────────────────────────── */}
             {info.over_limit && (

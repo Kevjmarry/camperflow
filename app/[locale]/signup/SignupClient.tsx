@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import StaffAuthShell from "@/components/staff/StaffAuthShell";
 
-export default function SignupClient() {
+export default function SignupClient({ plan = null }: { plan?: string | null }) {
   const { locale } = useParams<{ locale: string }>();
   const t = useTranslations("signup");
 
@@ -37,6 +37,7 @@ export default function SignupClient() {
           company_name: companyName.trim(),
           email: email.trim(),
           password,
+          plan,
         }),
       });
 

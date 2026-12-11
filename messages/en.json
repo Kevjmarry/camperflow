@@ -565,7 +565,8 @@
       "terms": "Terms & contracts",
       "setup": "Setup",
       "account": "Account",
-      "setupGuide": "Setup guide"
+      "setupGuide": "Setup guide",
+      "reports": "Reports"
     },
     "operations": {
       "missedHandovers": {
@@ -1009,7 +1010,9 @@
             "paddleboard": "Paddleboard",
             "electricGrill": "Electric grill",
             "electricPaddleBoardPump": "Electric paddle board pump"
-          }
+          },
+          "agreedPriceOptional": "Agreed price (optional)",
+          "agreedPriceHelp": "The price agreed with the guest for the whole booking. Leave empty to use your price list."
         },
         "vehicle": {
           "unassigned": "Unassigned",
@@ -1040,7 +1043,8 @@
           "datesRequired": "Pickup and return dates are required",
           "returnAfterPickup": "Return date must be after pickup date",
           "vehicleUnavailable": "Cannot create booking: Vehicle is not available for the selected dates",
-          "createFailed": "Failed to create booking"
+          "createFailed": "Failed to create booking",
+          "agreedPriceInvalid": "Enter the agreed price as a number, e.g. 1250 or 1250.50."
         },
         "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\"."
       }
@@ -1169,6 +1173,13 @@
         "import": {
           "title": "Import your bookings",
           "help": "Bring in existing bookings so everything is in one place."
+        },
+        "website": {
+          "title": "Website, analytics & ads",
+          "help": "Measure your widget bookings in Google Analytics and Google Ads. Not technical? Send the link below to whoever looks after your website; they get only this setup, nothing else.",
+          "item1": "Put the widget on your website and choose your analytics tool (Tag Manager or Google Analytics).",
+          "item2": "Turn on \"where requests come from\" and add one line to the cookie banner.",
+          "item3": "Every week or two: Reports → Export, then upload the file in Google Ads."
         }
       }
     },
@@ -3512,7 +3523,8 @@
       "value": "−{percent}% on the rental (earlier booking {number})"
     },
     "estimateDiffers": "The estimate sent with this request is different from today's price. Check the price before confirming.",
-    "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\"."
+    "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\".",
+    "source": "Source"
   },
   "staffNotifications": {
     "back": "Back",
@@ -3618,6 +3630,10 @@
       "checkin_done": {
         "name": "Guest checked in online",
         "description": "When a guest sends their online check-in (once per booking)."
+      },
+      "plan_trial": {
+        "name": "Free trial ending",
+        "description": "Reminders 7 days and 1 day before the free trial ends, and when it has ended."
       }
     },
     "guest": {
@@ -3742,6 +3758,18 @@
     },
     "guestStaffReply": {
       "body": "We replied to your report. Tap to read it."
+    },
+    "planTrial7d": {
+      "title": "Free trial ends in 7 days",
+      "body": "Your CamperFlow trial ends on {date}. Choose a plan to keep everything running."
+    },
+    "planTrial1d": {
+      "title": "Free trial ends tomorrow",
+      "body": "Your CamperFlow trial ends on {date}. Tap to choose a plan."
+    },
+    "planTrialGrace": {
+      "title": "Free trial has ended",
+      "body": "Choose a plan within 7 days to keep adding bookings, vans and staff."
     }
   },
   "guestCheckin": {
@@ -4598,7 +4626,12 @@
     "adsConversion": "Google Ads conversion (optional)",
     "adsInvalid": "This doesn't look like a Google Ads conversion. It should look like AW-123456789/AbC-dEf, so it's left out of the code.",
     "analyticsConsent": "Tracking runs on your website under your own cookie banner; the widget adds no cookies.",
-    "analyticsHelpLink": "How to connect Google Analytics, Google Ads, Tag Manager or Meta"
+    "analyticsHelpLink": "How to connect Google Analytics, Google Ads, Tag Manager or Meta",
+    "attributionLabel": "Track where booking requests come from (ad clicks and campaigns)",
+    "attributionAddon": "Part of the Online booking add-on.",
+    "attributionGdpr": "Ad-click ids (Google Ads, Meta) are personal data: mention them in your privacy policy and data processing terms. They are only read after your visitor accepts marketing cookies, and deleted 90 days after the request. Campaign names stay for your reports.",
+    "attributionFailed": "Couldn't save the setting. Please try again.",
+    "attributionConsentHelp": "Add this line to your cookie banner, where it runs after the visitor accepts marketing cookies:"
   },
   "widgetAnalyticsHelp": {
     "title": "Connect Google Analytics, Google Ads, Tag Manager or Meta",
@@ -4623,7 +4656,10 @@
     "metaTitle": "Meta (Facebook) Pixel",
     "metaSteps": "Easiest with Tag Manager: on the camperflow_request_sent trigger, add a Meta Pixel tag with the event Lead, value camperflow_value and currency camperflow_currency. Without Tag Manager, use the code below.",
     "ownTitle": "Your own iframe or your own code",
-    "ownText": "If you put the widget address in your own iframe, the widget sends the same steps to your page as messages. Listen for them like this (example: Meta Pixel Lead on a sent request):"
+    "ownText": "If you put the widget address in your own iframe, the widget sends the same steps to your page as messages. Listen for them like this (example: Meta Pixel Lead on a sent request):",
+    "sourceTitle": "Where requests come from (ad clicks and campaigns)",
+    "sourceText": "Switch on \"Track where booking requests come from\" in the code builder. When a visitor arrives from an ad or a campaign link, the widget then sends the ad-click id (gclid, gbraid, wbraid or fbclid) and the utm values from your page's address with the booking request, so staff see the source on the request and the booking. Nothing is read until your cookie banner reports marketing consent with this line:",
+    "sourceIframeText": "With your own iframe instead of widget.js, add the values to the widget address yourself (only after consent), with cf_ in front of each name:"
   },
   "bookingSlots": {
     "title": "Pickup and return times for guests",
@@ -4937,5 +4973,229 @@
     "doneText": "You won't receive offers from {company} any more.",
     "invalidTitle": "Link not valid",
     "invalidText": "This unsubscribe link is not valid. Please reply to the email and ask to be removed."
+  },
+  "bookingAgreedPrice": {
+    "title": "Booking price",
+    "fallback": "Without an agreed price: {amount} ({source}).",
+    "noFallback": "No price can be calculated for this booking yet.",
+    "label": "Agreed price ({currency})",
+    "save": "Save price",
+    "clear": "Remove agreed price",
+    "saved": "Agreed price saved.",
+    "cleared": "Agreed price removed.",
+    "saveFailed": "Couldn't save the price. Please try again.",
+    "invalid": "Enter the price as a number, e.g. 1250 or 1250.50.",
+    "setByManager": "A manager set this price.",
+    "help": "The agreed price is used in the contract and in Reports. Leave it empty to count the price confirmed on the request or your price list.",
+    "sources": {
+      "confirmed": "price confirmed on the request",
+      "lines": "rental plus booked extras",
+      "imported": "total from the import",
+      "calculated": "your price list (estimate)",
+      "none": "no price",
+      "agreed": "agreed price"
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Earnings from confirmed, on-rent and completed bookings, by pickup date. Cancelled bookings never count.",
+    "managersOnly": "Reports are for managers and admins.",
+    "period": "Period",
+    "custom": "Custom dates",
+    "from": "From",
+    "to": "To",
+    "loading": "Loading…",
+    "loadFailed": "Couldn't load the report. Please reload the page.",
+    "tiles": {
+      "earned": "Earned",
+      "upcoming": "Upcoming",
+      "bookings": "Bookings",
+      "average": "Average per booking"
+    },
+    "estimatedNote": "{n, plural, one {# booking is} other {# bookings are}} estimated from your price list: add an agreed price on the booking for the exact amount.",
+    "unpricedNote": "{n, plural, one {# booking has} other {# bookings have}} no price and {n, plural, one {isn't} other {aren't}} counted.",
+    "byMonth": "By month",
+    "tapHint": "Tap a month to see its numbers.",
+    "readout": "{month}: earned {earned}, upcoming {upcoming} ({n, plural, one {# booking} other {# bookings}})",
+    "showTable": "Show as table",
+    "hideTable": "Hide table",
+    "byVan": "By van",
+    "empty": "No bookings in this period.",
+    "unknownVan": "Removed van",
+    "noVan": "No van assigned",
+    "cols": {
+      "month": "Month",
+      "van": "Van",
+      "bookings": "Bookings",
+      "nights": "Nights",
+      "total": "Total",
+      "share": "Share",
+      "perNight": "Per night"
+    },
+    "export": {
+      "title": "Export",
+      "help": "Download confirmed bookings with their value and where they came from. Files never contain guest names, e-mails or phone numbers.",
+      "conversionName": "Google Ads conversion name",
+      "google": "Google Ads conversions (CSV)",
+      "bookings": "Confirmed bookings (CSV)",
+      "googleHelp": "The Google Ads file lists bookings confirmed from widget requests in the last 90 days that came from a Google ad click. In Google Ads, upload it under Goals → Conversions → Uploads. The conversion name must match your conversion action exactly. The bookings file covers the period above.",
+      "done": "{n, plural, =0 {No rows to export: the file has only the headers.} one {# row exported.} other {# rows exported.}}",
+      "failed": "Couldn't create the file. Please try again."
+    },
+    "tabs": {
+      "label": "Report",
+      "earnings": "Earnings",
+      "requests": "Requests & sources"
+    },
+    "requests": {
+      "loading": "Loading requests…",
+      "loadFailed": "Could not load the requests. Try again.",
+      "tiles": {
+        "requests": "Requests",
+        "confirmed": "Confirmed",
+        "rate": "Confirmed rate",
+        "value": "Value of confirmed"
+      },
+      "basis": "Widget requests counted by the date they were sent. Value = what the confirmed bookings are worth (cancelled bookings count as 0).",
+      "empty": "No widget requests were sent in this period.",
+      "bySource": "By source",
+      "byOutcome": "By outcome",
+      "byVan": "By van",
+      "byMonth": "By month (date sent)",
+      "barText": "{requests} req · {confirmed} confirmed · {value}",
+      "direct": "Direct / unknown",
+      "noChannel": "Other",
+      "sourceHelp": "Sources are recorded only while source tracking is on (Widget embed page) and only for visitors who accepted marketing cookies. All other requests count as direct / unknown.",
+      "unknownVan": "Deleted van",
+      "noVan": "No van",
+      "cols": {
+        "source": "Source",
+        "van": "Van",
+        "month": "Month",
+        "requests": "Requests",
+        "confirmed": "Confirmed",
+        "rate": "Rate",
+        "value": "Value"
+      },
+      "outcomes": {
+        "pending": "Waiting",
+        "confirmed": "Confirmed",
+        "declined": "Declined",
+        "expired": "Expired",
+        "cancelled": "Cancelled"
+      }
+    }
+  },
+  "webmasterLink": {
+    "button": "Send to my webmaster",
+    "help": "Makes a private link to a page with only your website setup (widget code, analytics, cookie-banner line, source tracking). No login, nothing else visible. Works 14 days; cancel it any time.",
+    "onceOnly": "Send this link now: it is shown only once.",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "copyFailed": "Could not copy: select the link and copy it.",
+    "email": "Email it",
+    "whatsapp": "WhatsApp",
+    "subject": "Booking widget setup for our website",
+    "message": "Hi, could you set up our booking widget, analytics and ads tracking on our website? Everything you need is on this page (works for 14 days): {url}",
+    "failed": "Could not make the link. Please try again.",
+    "tooMany": "You already have 5 active links. Cancel one first.",
+    "liveTitle": "Active links",
+    "liveLine": "Made {created}, works until {expires}",
+    "opened": "opened {date}",
+    "notOpened": "not opened yet",
+    "revoke": "Cancel link",
+    "audience": "Who is this for?",
+    "audiences": {
+      "both": "Website + ads (one person)",
+      "site": "Website only (whoever edits the site)",
+      "ads": "Ads & analytics only"
+    },
+    "messageSite": "Hi, could you add our booking widget to our website (and one line to the cookie banner)? The code and steps are on this page (works for 14 days): {url}",
+    "messageAds": "Hi, could you set up tracking for our booking widget in Tag Manager / Google Analytics and the booking conversion in Google Ads? The event names and steps are on this page (works for 14 days): {url}"
+  },
+  "webmasterPage": {
+    "title": "Website setup for {company}",
+    "intro": "{company} uses CamperFlow for bookings and asked you to set up their booking widget on their website. This page shows only what you need for that.",
+    "step1": "Choose how the widget appears and which analytics tool the site uses, then copy the code into the page.",
+    "step2": "If the site runs ads: turn on source tracking below and add the one-line code to the cookie banner (after marketing consent).",
+    "step3": "Test: open the page, make a test request and check the event arrives in Tag Manager / Google Analytics.",
+    "expires": "This link works until {date}.",
+    "widgetOff": "{company} has not switched the booking widget on yet. Ask them to turn it on in CamperFlow (Add-ons → Booking widget); until then the options below are locked.",
+    "invalidTitle": "This link no longer works",
+    "invalidText": "It has expired or was cancelled. Ask the company for a new link (CamperFlow → Setup guide → Send to my webmaster).",
+    "partSite": "This page shows the website part: the widget code, the cookie-banner line and source tracking. The Tag Manager / Google Ads setup is done by their ads person.",
+    "partAds": "This page shows the ads & analytics part: the events the widget sends and how to use them. The website changes are done by whoever edits their site.",
+    "stepAds1": "In Tag Manager or Google Analytics, use the widget events listed below (camperflow_request_sent is the booking request). Tell the website person whether you use Tag Manager or gtag, and your Google Ads conversion ID if you have one.",
+    "stepAds2": "In Google Ads, create the booking conversion and, if they track ad clicks, upload the confirmed-bookings file (see below).",
+    "exportTitle": "Confirmed bookings back to Google Ads",
+    "exportText": "Bookings are confirmed by hand in CamperFlow, so they reach Google Ads as a file:\n1. In Google Ads: Goals → Conversions → New conversion action → Import → \"Track conversions from clicks\". Name it \"Confirmed booking\" (or the name {company} uses in CamperFlow).\n2. Every week or two, {company} downloads the file in CamperFlow (Reports → Export → Google Ads conversions) and you upload it in Google Ads → Goals → Uploads.\nOnly bookings from ad clicks (gclid) of the last 90 days are in the file; no guest names or e-mails."
+  },
+  "yourPlan": {
+    "title": "Your plan",
+    "loading": "Loading your plan…",
+    "loadFailed": "Could not load your plan. Try again.",
+    "state": {
+      "trial": "Free trial: {days} days left (until {date}). Everything is included.",
+      "grace": "Your free trial has ended. Choose a plan within {days} days (by {date}) to keep adding bookings, vans and staff.",
+      "limited": "Your free trial has ended. You can still see everything and finish trips under way, but adding bookings, vans or staff needs a plan.",
+      "pastDue": "Your last payment failed. Please update your card to avoid interruptions.",
+      "active": "Plan: {plan}",
+      "exempt": "This company is not billed."
+    },
+    "trialHelp": "Pick a plan below; you can change it any time.",
+    "addonsTitle": "Add-ons",
+    "addons": {
+      "online_booking": "Online booking",
+      "digital_contracts": "Digital contracts"
+    },
+    "addonHelp": {
+      "online_booking": "booking widget, prices, requests, analytics",
+      "digital_contracts": "contracts, signing, evidence package"
+    },
+    "addonKind": {
+      "on": "On",
+      "off": "Off"
+    },
+    "addonTrial": "Trial: {days} days left",
+    "pickTitle": "Choose your plan",
+    "plans": {
+      "starter": "Starter",
+      "core": "Core",
+      "growth": "Growth",
+      "pro": "Pro"
+    },
+    "perMonth": "/ month",
+    "planLimits": "Up to {vans} vans · {staff} staff",
+    "completeSaving": "Complete: you save {amount}",
+    "total": "Total: {total} / month",
+    "vatNote": "Prices exclude VAT. Monthly billing, cancel any time.",
+    "choose": "Subscribe",
+    "working": "Opening…",
+    "update": "Update my plan",
+    "updateNote": "Changes apply now; Stripe charges or credits the difference for the rest of the month.",
+    "keepTrial": "You pay by card on Stripe’s secure page. Your trial continues: the first charge is on {date}.",
+    "payNow": "You pay by card on Stripe’s secure page; the first month is charged today.",
+    "notice": {
+      "activating": "Payment received. Activating your plan…",
+      "activated": "Your plan is active. Thank you!",
+      "cancelled": "Payment cancelled; nothing was charged.",
+      "updating": "Updating your plan…",
+      "updated": "Plan updated. It can take a few seconds to show here."
+    },
+    "errors": {
+      "exempt": "This is a demo company; it never pays.",
+      "prices_missing": "Online payment is not ready yet. Please write to info@camperflow.io.",
+      "already_subscribed": "You already pay for a plan. Reload the page to change it.",
+      "no_subscription": "No active subscription found. Reload the page and subscribe.",
+      "managers_only": "Only an admin or manager can change the plan.",
+      "failed": "Something went wrong. Please try again."
+    }
+  },
+  "billingBanner": {
+    "trialEnding": "Your free trial ends in {days} days. Choose a plan to keep everything running.",
+    "grace": "Your free trial has ended. Choose a plan within {days} days to keep adding bookings.",
+    "limited": "Your free trial has ended: adding bookings, vans and staff is paused until you choose a plan.",
+    "pastDue": "Your last payment failed. Please update your card.",
+    "cta": "Your plan"
   }
 }

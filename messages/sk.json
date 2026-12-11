@@ -565,7 +565,8 @@
       "terms": "Podmienky a zmluvy",
       "setup": "Nastavenie",
       "account": "Účet",
-      "setupGuide": "Sprievodca nastavením"
+      "setupGuide": "Sprievodca nastavením",
+      "reports": "Prehľady"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -1009,7 +1010,9 @@
             "paddleboard": "Paddleboard",
             "electricGrill": "Elektrický gril",
             "electricPaddleBoardPump": "Elektrická pumpa na paddleboard"
-          }
+          },
+          "agreedPriceOptional": "Dohodnutá cena (voliteľné)",
+          "agreedPriceHelp": "Cena dohodnutá s hosťom za celú rezerváciu. Nechajte prázdne a použije sa váš cenník."
         },
         "vehicle": {
           "unassigned": "Nepriradené",
@@ -1040,7 +1043,8 @@
           "datesRequired": "Dátumy prevzatia a vrátenia sú povinné",
           "returnAfterPickup": "Dátum vrátenia musí byť po dátume prevzatia",
           "vehicleUnavailable": "Vytvorenie rezervácie zlyhalo: Vozidlo nie je dostupné pre vybrané dátumy",
-          "createFailed": "Vytvorenie rezervácie zlyhalo"
+          "createFailed": "Vytvorenie rezervácie zlyhalo",
+          "agreedPriceInvalid": "Zadajte dohodnutú cenu ako číslo, napr. 1250 alebo 1250,50."
         },
         "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“."
       }
@@ -1169,6 +1173,13 @@
         "import": {
           "title": "Importujte rezervácie",
           "help": "Prineste existujúce rezervácie, aby bolo všetko na jednom mieste."
+        },
+        "website": {
+          "title": "Web, analytika a reklamy",
+          "help": "Merajte rezervácie z widgetu v Google Analytics a Google Ads. Nie ste technický typ? Pošlite odkaz nižšie tomu, kto spravuje váš web; uvidí len toto nastavenie, nič iné.",
+          "item1": "Vložte widget na web a vyberte analytický nástroj (Tag Manager alebo Google Analytics).",
+          "item2": "Zapnite „odkiaľ prichádzajú dopyty“ a pridajte jeden riadok do cookie lišty.",
+          "item3": "Raz za týždeň či dva: Prehľady → Export a súbor nahrajte do Google Ads."
         }
       }
     },
@@ -3512,7 +3523,8 @@
       "value": "−{percent} % z prenájmu (predchádzajúca rezervácia {number})"
     },
     "estimateDiffers": "Odhad poslaný s touto žiadosťou sa líši od dnešnej ceny. Pred potvrdením skontrolujte cenu.",
-    "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“."
+    "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“.",
+    "source": "Zdroj"
   },
   "staffNotifications": {
     "back": "Späť",
@@ -3618,6 +3630,10 @@
       "checkin_done": {
         "name": "Hosť sa prihlásil online",
         "description": "Keď hosť odošle online check-in (raz na rezerváciu)."
+      },
+      "plan_trial": {
+        "name": "Koniec skúšobnej doby",
+        "description": "Pripomienky 7 dní a 1 deň pred koncom skúšobnej doby a keď skončí."
       }
     },
     "guest": {
@@ -3742,6 +3758,18 @@
     },
     "guestStaffReply": {
       "body": "Odpovedali sme na vaše hlásenie. Ťuknite a prečítajte si ho."
+    },
+    "planTrial7d": {
+      "title": "Skúšobná doba končí o 7 dní",
+      "body": "Skúšobná doba CamperFlow končí {date}. Vyberte si plán, aby všetko bežalo ďalej."
+    },
+    "planTrial1d": {
+      "title": "Skúšobná doba končí zajtra",
+      "body": "Skúšobná doba CamperFlow končí {date}. Ťuknite a vyberte si plán."
+    },
+    "planTrialGrace": {
+      "title": "Skúšobná doba skončila",
+      "body": "Vyberte si plán do 7 dní, aby ste mohli ďalej pridávať rezervácie, vozidlá a ľudí."
     }
   },
   "guestCheckin": {
@@ -4598,7 +4626,12 @@
     "adsConversion": "Konverzia Google Ads (voliteľné)",
     "adsInvalid": "Toto nevyzerá ako konverzia Google Ads. Mala by vyzerať ako AW-123456789/AbC-dEf, preto nie je v kóde.",
     "analyticsConsent": "Meranie beží na vašom webe pod vaším vlastným cookie bannerom; widget nenastavuje žiadne cookies.",
-    "analyticsHelpLink": "Ako prepojiť Google Analytics, Google Ads, Tag Manager alebo Meta"
+    "analyticsHelpLink": "Ako prepojiť Google Analytics, Google Ads, Tag Manager alebo Meta",
+    "attributionLabel": "Sledovať, odkiaľ prichádzajú žiadosti o rezerváciu (kliknutia na reklamy a kampane)",
+    "attributionAddon": "Súčasť doplnku Online rezervácie.",
+    "attributionGdpr": "ID kliknutí na reklamy (Google Ads, Meta) sú osobné údaje: uveďte ich vo svojich zásadách ochrany súkromia a podmienkach spracúvania údajov. Čítajú sa až potom, čo návštevník prijme marketingové cookies, a mažú sa 90 dní po žiadosti. Názvy kampaní zostávajú pre vaše prehľady.",
+    "attributionFailed": "Nastavenie sa nepodarilo uložiť. Skúste to znova.",
+    "attributionConsentHelp": "Pridajte tento riadok do svojho cookie bannera tam, kde sa spustí po prijatí marketingových cookies:"
   },
   "widgetAnalyticsHelp": {
     "title": "Prepojenie s Google Analytics, Google Ads, Tag Managerom alebo Meta",
@@ -4623,7 +4656,10 @@
     "metaTitle": "Meta (Facebook) Pixel",
     "metaSteps": "Najjednoduchšie cez Tag Manager: na spúšťač camperflow_request_sent pridajte značku Meta Pixel s udalosťou Lead, hodnotou camperflow_value a menou camperflow_currency. Bez Tag Managera použite kód nižšie.",
     "ownTitle": "Vlastný iframe alebo vlastný kód",
-    "ownText": "Ak adresu widgetu vložíte do vlastného iframe, widget posiela tie isté kroky vašej stránke ako správy. Počúvajte ich takto (príklad: Meta Pixel Lead pri odoslanej žiadosti):"
+    "ownText": "Ak adresu widgetu vložíte do vlastného iframe, widget posiela tie isté kroky vašej stránke ako správy. Počúvajte ich takto (príklad: Meta Pixel Lead pri odoslanej žiadosti):",
+    "sourceTitle": "Odkiaľ prichádzajú žiadosti (kliknutia na reklamy a kampane)",
+    "sourceText": "V generátore kódu zapnite \"Sledovať, odkiaľ prichádzajú žiadosti o rezerváciu\". Keď návštevník príde z reklamy alebo odkazu kampane, widget potom pošle so žiadosťou ID kliknutia (gclid, gbraid, wbraid alebo fbclid) a utm hodnoty z adresy vašej stránky, takže tím vidí zdroj pri žiadosti aj rezervácii. Nič sa nečíta, kým váš cookie banner touto riadkou neoznámi marketingový súhlas:",
+    "sourceIframeText": "Ak namiesto widget.js používate vlastný iframe, pridajte hodnoty do adresy widgetu sami (len po súhlase), s cf_ pred každým názvom:"
   },
   "bookingSlots": {
     "title": "Časy prevzatia a vrátenia pre hostí",
@@ -4937,5 +4973,229 @@
     "doneText": "Od {company} už nebudete dostávať ponuky.",
     "invalidTitle": "Neplatný odkaz",
     "invalidText": "Tento odkaz na odhlásenie nie je platný. Odpovedzte na e-mail a požiadajte o vyradenie."
+  },
+  "bookingAgreedPrice": {
+    "title": "Cena rezervácie",
+    "fallback": "Bez dohodnutej ceny: {amount} ({source}).",
+    "noFallback": "Pre túto rezerváciu sa zatiaľ nedá vypočítať cena.",
+    "label": "Dohodnutá cena ({currency})",
+    "save": "Uložiť cenu",
+    "clear": "Odstrániť dohodnutú cenu",
+    "saved": "Dohodnutá cena uložená.",
+    "cleared": "Dohodnutá cena odstránená.",
+    "saveFailed": "Cenu sa nepodarilo uložiť. Skúste to znova.",
+    "invalid": "Zadajte cenu ako číslo, napr. 1250 alebo 1250,50.",
+    "setByManager": "Túto cenu nastavil manažér.",
+    "help": "Dohodnutá cena sa použije v zmluve a v prehľadoch. Nechajte prázdne a počíta sa cena potvrdená pri žiadosti alebo váš cenník.",
+    "sources": {
+      "confirmed": "cena potvrdená pri žiadosti",
+      "lines": "prenájom plus rezervované doplnky",
+      "imported": "suma z importu",
+      "calculated": "váš cenník (odhad)",
+      "none": "bez ceny",
+      "agreed": "dohodnutá cena"
+    }
+  },
+  "reports": {
+    "title": "Prehľady",
+    "subtitle": "Príjmy z potvrdených, prebiehajúcich a dokončených rezervácií podľa dátumu vyzdvihnutia. Zrušené rezervácie sa nikdy nepočítajú.",
+    "managersOnly": "Prehľady sú pre manažérov a administrátorov.",
+    "period": "Obdobie",
+    "custom": "Vlastné dátumy",
+    "from": "Od",
+    "to": "Do",
+    "loading": "Načítava sa…",
+    "loadFailed": "Prehľad sa nepodarilo načítať. Obnovte stránku.",
+    "tiles": {
+      "earned": "Zarobené",
+      "upcoming": "Nadchádzajúce",
+      "bookings": "Rezervácie",
+      "average": "Priemer na rezerváciu"
+    },
+    "estimatedNote": "{n, plural, one {# rezervácia je odhadnutá} few {# rezervácie sú odhadnuté} other {# rezervácií je odhadnutých}} z vášho cenníka: pre presnú sumu zadajte pri rezervácii dohodnutú cenu.",
+    "unpricedNote": "{n, plural, one {# rezervácia nemá cenu a nepočíta sa} few {# rezervácie nemajú cenu a nepočítajú sa} other {# rezervácií nemá cenu a nepočíta sa}}.",
+    "byMonth": "Podľa mesiaca",
+    "tapHint": "Ťuknite na mesiac a uvidíte jeho čísla.",
+    "readout": "{month}: zarobené {earned}, nadchádzajúce {upcoming} ({n, plural, one {# rezervácia} few {# rezervácie} other {# rezervácií}})",
+    "showTable": "Zobraziť ako tabuľku",
+    "hideTable": "Skryť tabuľku",
+    "byVan": "Podľa vozidla",
+    "empty": "V tomto období nie sú žiadne rezervácie.",
+    "unknownVan": "Odstránené vozidlo",
+    "noVan": "Bez priradeného vozidla",
+    "cols": {
+      "month": "Mesiac",
+      "van": "Vozidlo",
+      "bookings": "Rezervácie",
+      "nights": "Noci",
+      "total": "Spolu",
+      "share": "Podiel",
+      "perNight": "Za noc"
+    },
+    "export": {
+      "title": "Export",
+      "help": "Stiahnite potvrdené rezervácie s hodnotou a zdrojom. Súbory nikdy neobsahujú mená, e-maily ani telefónne čísla hostí.",
+      "conversionName": "Názov konverzie Google Ads",
+      "google": "Konverzie Google Ads (CSV)",
+      "bookings": "Potvrdené rezervácie (CSV)",
+      "googleHelp": "Súbor pre Google Ads obsahuje rezervácie potvrdené zo žiadostí z widgetu za posledných 90 dní, ktoré prišli z kliknutia na reklamu Google. V Google Ads ho nahrajte v časti Ciele → Konverzie → Nahrávania. Názov konverzie sa musí presne zhodovať s vašou konverznou akciou. Súbor rezervácií pokrýva obdobie vyššie.",
+      "done": "{n, plural, =0 {Žiadne riadky na export: súbor obsahuje len hlavičky.} one {Exportovaný # riadok.} few {Exportované # riadky.} other {Exportovaných # riadkov.}}",
+      "failed": "Súbor sa nepodarilo vytvoriť. Skúste to znova."
+    },
+    "tabs": {
+      "label": "Prehľad",
+      "earnings": "Príjmy",
+      "requests": "Dopyty a zdroje"
+    },
+    "requests": {
+      "loading": "Načítavajú sa dopyty…",
+      "loadFailed": "Dopyty sa nepodarilo načítať. Skúste to znova.",
+      "tiles": {
+        "requests": "Dopyty",
+        "confirmed": "Potvrdené",
+        "rate": "Miera potvrdenia",
+        "value": "Hodnota potvrdených"
+      },
+      "basis": "Dopyty z widgetu podľa dátumu odoslania. Hodnota = koľko majú potvrdené rezervácie hodnotu (zrušené rezervácie sa rátajú ako 0).",
+      "empty": "V tomto období neprišli žiadne dopyty z widgetu.",
+      "bySource": "Podľa zdroja",
+      "byOutcome": "Podľa výsledku",
+      "byVan": "Podľa vozidla",
+      "byMonth": "Podľa mesiaca (dátum odoslania)",
+      "barText": "{requests} dop. · {confirmed} potvrdené · {value}",
+      "direct": "Priamo / neznáme",
+      "noChannel": "Iné",
+      "sourceHelp": "Zdroje sa zaznamenávajú, len keď je zapnuté sledovanie zdrojov (stránka Vloženie widgetu), a len pri návštevníkoch, ktorí prijali marketingové cookies. Ostatné dopyty sa rátajú ako priamo / neznáme.",
+      "unknownVan": "Zmazané vozidlo",
+      "noVan": "Bez vozidla",
+      "cols": {
+        "source": "Zdroj",
+        "van": "Vozidlo",
+        "month": "Mesiac",
+        "requests": "Dopyty",
+        "confirmed": "Potvrdené",
+        "rate": "Miera",
+        "value": "Hodnota"
+      },
+      "outcomes": {
+        "pending": "Čaká",
+        "confirmed": "Potvrdené",
+        "declined": "Zamietnuté",
+        "expired": "Vypršané",
+        "cancelled": "Zrušené"
+      }
+    }
+  },
+  "webmasterLink": {
+    "button": "Poslať správcovi webu",
+    "help": "Vytvorí súkromný odkaz na stránku len s nastavením webu (kód widgetu, analytika, riadok pre cookie lištu, sledovanie zdrojov). Bez prihlásenia, nič iné nie je vidieť. Platí 14 dní; môžete ho kedykoľvek zrušiť.",
+    "onceOnly": "Odkaz pošlite hneď: zobrazí sa len raz.",
+    "copy": "Kopírovať odkaz",
+    "copied": "Odkaz skopírovaný.",
+    "copyFailed": "Kopírovanie zlyhalo: označte odkaz a skopírujte ho.",
+    "email": "Poslať e-mailom",
+    "whatsapp": "WhatsApp",
+    "subject": "Nastavenie rezervačného widgetu na našom webe",
+    "message": "Ahoj, mohol by si nastaviť náš rezervačný widget, analytiku a sledovanie reklám na našom webe? Všetko potrebné je na tejto stránke (platí 14 dní): {url}",
+    "failed": "Odkaz sa nepodarilo vytvoriť. Skúste to znova.",
+    "tooMany": "Už máte 5 aktívnych odkazov. Najprv jeden zrušte.",
+    "liveTitle": "Aktívne odkazy",
+    "liveLine": "Vytvorený {created}, platí do {expires}",
+    "opened": "otvorený {date}",
+    "notOpened": "zatiaľ neotvorený",
+    "revoke": "Zrušiť odkaz",
+    "audience": "Pre koho to je?",
+    "audiences": {
+      "both": "Web + reklamy (jedna osoba)",
+      "site": "Len web (kto upravuje stránku)",
+      "ads": "Len reklamy a analytika"
+    },
+    "messageSite": "Ahoj, mohol by si pridať náš rezervačný widget na web (a jeden riadok do cookie lišty)? Kód a postup sú na tejto stránke (platí 14 dní): {url}",
+    "messageAds": "Ahoj, mohol by si nastaviť sledovanie nášho rezervačného widgetu v Tag Manageri / Google Analytics a konverziu rezervácie v Google Ads? Názvy udalostí a postup sú na tejto stránke (platí 14 dní): {url}"
+  },
+  "webmasterPage": {
+    "title": "Nastavenie webu pre {company}",
+    "intro": "{company} používa CamperFlow na rezervácie a požiadala vás o nastavenie rezervačného widgetu na svojom webe. Táto stránka ukazuje len to, čo na to potrebujete.",
+    "step1": "Vyberte vzhľad widgetu a analytický nástroj webu, potom skopírujte kód do stránky.",
+    "step2": "Ak web beží s reklamami: nižšie zapnite sledovanie zdrojov a pridajte jednoriadkový kód do cookie lišty (po marketingovom súhlase).",
+    "step3": "Test: otvorte stránku, pošlite testovací dopyt a skontrolujte, či udalosť dorazí do Tag Managera / Google Analytics.",
+    "expires": "Tento odkaz platí do {date}.",
+    "widgetOff": "{company} ešte nezapla rezervačný widget. Požiadajte ich, aby ho zapli v CamperFlow (Doplnky → Rezervačný widget); dovtedy sú možnosti nižšie zamknuté.",
+    "invalidTitle": "Tento odkaz už nefunguje",
+    "invalidText": "Vypršal alebo bol zrušený. Požiadajte firmu o nový odkaz (CamperFlow → Sprievodca nastavením → Poslať správcovi webu).",
+    "partSite": "Táto stránka ukazuje časť pre web: kód widgetu, riadok pre cookie lištu a sledovanie zdrojov. Tag Manager / Google Ads nastaví ich človek na reklamy.",
+    "partAds": "Táto stránka ukazuje časť pre reklamy a analytiku: udalosti, ktoré widget posiela, a ako ich použiť. Zmeny na webe robí ten, kto upravuje ich stránku.",
+    "stepAds1": "V Tag Manageri alebo Google Analytics použite udalosti widgetu uvedené nižšie (camperflow_request_sent je dopyt na rezerváciu). Povedzte človeku pre web, či používate Tag Manager alebo gtag, a prípadne ID konverzie Google Ads.",
+    "stepAds2": "V Google Ads vytvorte konverziu rezervácie a ak sa sledujú kliknutia na reklamy, nahrajte súbor s potvrdenými rezerváciami (pozri nižšie).",
+    "exportTitle": "Potvrdené rezervácie späť do Google Ads",
+    "exportText": "Rezervácie sa v CamperFlow potvrdzujú ručne, preto prídu do Google Ads ako súbor:\n1. V Google Ads: Ciele → Konverzie → Nová konverzná akcia → Import → „Sledovať konverzie z kliknutí“. Pomenujte ju „Confirmed booking“ (alebo názvom, ktorý {company} používa v CamperFlow).\n2. Raz za týždeň či dva {company} stiahne súbor v CamperFlow (Prehľady → Export → Konverzie Google Ads) a vy ho nahráte v Google Ads → Ciele → Nahrávania.\nV súbore sú len rezervácie z kliknutí na reklamy (gclid) za posledných 90 dní; žiadne mená ani e-maily hostí."
+  },
+  "yourPlan": {
+    "title": "Váš plán",
+    "loading": "Načítava sa plán…",
+    "loadFailed": "Plán sa nepodarilo načítať. Skúste to znova.",
+    "state": {
+      "trial": "Bezplatná skúšobná doba: ešte {days} dní (do {date}). Všetko je zahrnuté.",
+      "grace": "Skúšobná doba skončila. Vyberte si plán do {days} dní (do {date}), aby ste mohli ďalej pridávať rezervácie, vozidlá a ľudí.",
+      "limited": "Skúšobná doba skončila. Stále vidíte všetko a dokončíte prebiehajúce výpožičky, ale na pridanie rezervácií, vozidiel či ľudí potrebujete plán.",
+      "pastDue": "Posledná platba zlyhala. Aktualizujte, prosím, kartu.",
+      "active": "Plán: {plan}",
+      "exempt": "Táto firma sa nefakturuje."
+    },
+    "trialHelp": "Vyberte si plán nižšie; kedykoľvek ho môžete zmeniť.",
+    "addonsTitle": "Doplnky",
+    "addons": {
+      "online_booking": "Online rezervácie",
+      "digital_contracts": "Digitálne zmluvy"
+    },
+    "addonHelp": {
+      "online_booking": "rezervačný widget, ceny, dopyty, analytika",
+      "digital_contracts": "zmluvy, podpis, balík dôkazov"
+    },
+    "addonKind": {
+      "on": "Zapnuté",
+      "off": "Vypnuté"
+    },
+    "addonTrial": "Skúšobne: ešte {days} dní",
+    "pickTitle": "Vyberte si plán",
+    "plans": {
+      "starter": "Starter",
+      "core": "Core",
+      "growth": "Growth",
+      "pro": "Pro"
+    },
+    "perMonth": "/ mesiac",
+    "planLimits": "Do {vans} vozidiel · {staff} ľudí",
+    "completeSaving": "Komplet: ušetríte {amount}",
+    "total": "Spolu: {total} / mesiac",
+    "vatNote": "Ceny bez DPH. Mesačná platba, zrušiteľné kedykoľvek.",
+    "choose": "Predplatiť",
+    "working": "Otvára sa…",
+    "update": "Aktualizovať plán",
+    "updateNote": "Zmeny platia hneď; Stripe doúčtuje alebo vráti rozdiel za zvyšok mesiaca.",
+    "keepTrial": "Platíte kartou na zabezpečenej stránke Stripe. Skúšobná doba pokračuje: prvá platba bude {date}.",
+    "payNow": "Platíte kartou na zabezpečenej stránke Stripe; prvý mesiac sa strhne dnes.",
+    "notice": {
+      "activating": "Platba prijatá. Aktivujeme váš plán…",
+      "activated": "Váš plán je aktívny. Ďakujeme!",
+      "cancelled": "Platba zrušená; nič sa nestrhlo.",
+      "updating": "Aktualizujeme váš plán…",
+      "updated": "Plán aktualizovaný. Zobrazenie môže trvať pár sekúnd."
+    },
+    "errors": {
+      "exempt": "Toto je demo firma; nikdy neplatí.",
+      "prices_missing": "Online platba ešte nie je pripravená. Napíšte nám na info@camperflow.io.",
+      "already_subscribed": "Plán už platíte. Obnovte stránku a zmeňte ho.",
+      "no_subscription": "Nenašli sme aktívne predplatné. Obnovte stránku a predplaťte si.",
+      "managers_only": "Plán môže meniť len admin alebo manažér.",
+      "failed": "Niečo sa pokazilo. Skúste to znova."
+    }
+  },
+  "billingBanner": {
+    "trialEnding": "Skúšobná doba končí o {days} dní. Vyberte si plán, aby všetko bežalo ďalej.",
+    "grace": "Skúšobná doba skončila. Vyberte si plán do {days} dní, aby ste mohli ďalej pridávať rezervácie.",
+    "limited": "Skúšobná doba skončila: pridávanie rezervácií, vozidiel a ľudí je pozastavené, kým si nevyberiete plán.",
+    "pastDue": "Posledná platba zlyhala. Aktualizujte, prosím, kartu.",
+    "cta": "Váš plán"
   }
 }

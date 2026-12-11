@@ -134,3 +134,19 @@ test('time slots in a demo snapshot are restored once (migration 148)', async ()
   expect(error, error?.message).toBeNull();
   expect(data.counts.booking_slots).toBe(1);
 });
+
+test('the "Reset demo data" preview compares with what the reset restores (demo story included)', async ({ page }) => {
+  test.skip(DEMO_COMPANY_ID !== ALPINE, 'the demo reset is for the Alpine demo company only');
+  await demoStaffClient(); // aborts unless the user is in the demo company
+  const payload = demoSnapshotPayload();
+  // No confirmRestore: the preview only counts, it changes nothing.
+  const res = await page.request.post('/api/staff/demo/reset', { data: {} });
+  expect(res.ok()).toBe(true);
+  const body = await res.json();
+  expect(body.dryRun).toBe(true);
+  for (const [table, c] of Object.entries(body.counts as Record<string, { snapshot: number }>)) {
+    expect(c.snapshot, table).toBe((payload[table] ?? []).length);
+  }
+  // The story's closed winter days are part of what is restored, so they never show as extra.
+  expect(body.counts.vehicle_blocks.snapshot).toBeGreaterThan(5);
+});

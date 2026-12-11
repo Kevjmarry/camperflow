@@ -7,6 +7,7 @@ import StaffMobileHeader from "@/components/staff/StaffMobileHeader";
 import MobileBottomNav from "@/components/staff/MobileBottomNav";
 import { useTheme } from "@/contexts/ThemeContext";
 import SecureIdPhotos from "@/components/staff/SecureIdPhotos";
+import BillingBanner from "@/components/staff/BillingBanner";
 
 const AUTH_PATHS = ["/staff/login", "/staff/reset", "/staff/invite/accept"];
 
@@ -39,6 +40,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
       {!isAuthPage && <StaffMobileHeader />}
       {!isAuthPage && <StaffNav />}
       {!isAuthPage && <SecureIdPhotos />}
+      {!isAuthPage && <BillingBanner />}
       {children}
       {!isAuthPage && <MobileBottomNav />}
     </div>

@@ -25,6 +25,14 @@
  * data. No tracking script or cookie is added inside the widget: tracking runs on this page, under
  * this page's own consent settings (Consent Mode).
  *
+ * Request source (only after the visitor's marketing consent on this page):
+ *   CamperFlow.consent(true)   call from the cookie banner once marketing consent is given (or set
+ *                              window.camperflowConsent = true before this script loads). The ad-click
+ *                              ids (gclid, gbraid, wbraid, fbclid) and utm_* values in this page's
+ *                              address are then kept for the visit (sessionStorage of this page) and
+ *                              passed to the widget, which sends them with a booking request.
+ *   CamperFlow.consent(false)  forgets them. Without consent nothing is read or kept.
+ *
  * Several widgets on one page work. The script only reacts to messages from the CamperFlow
  * origin and from its own iframes. Plain DOM, no dependencies; it sends nothing anywhere itself.
  */
@@ -63,13 +71,56 @@
   var adsConversion = /^AW-\d{4,20}\/[A-Za-z0-9_-]{1,100}$/.test(attr('ads-conversion')) ? attr('ads-conversion') : '';
   var EVENTS = ['widget_opened', 'dates_selected', 'request_sent', 'enquiry_sent'];
   var myFrames = [];
-  if (analytics || adsConversion) {
-    window.addEventListener('message', function (e) {
+
+  // ── Request source, after consent (one shared API for every widget on the page) ──
+  var ATTR_KEYS = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  var STORE = 'camperflow_attribution';
+  if (window.camperflowConsent === true && window.__camperflowConsent === undefined) window.__camperflowConsent = true;
+  function attribution() {
+    if (window.__camperflowConsent !== true) return null;
+    var out = {}, n = 0, k, v, i;
+    try {
+      var saved = JSON.parse(window.sessionStorage.getItem(STORE) || '{}') || {};
+      for (i = 0; i < ATTR_KEYS.length; i++) { k = ATTR_KEYS[i]; if (typeof saved[k] === 'string' && saved[k].length <= 200) { out[k] = saved[k]; n++; } }
+    } catch (e) { /* storage blocked: use this page's address only */ }
+    try {
+      var p = new URLSearchParams(window.location.search);
+      var landed = false;
+      for (i = 0; i < ATTR_KEYS.length; i++) { if (p.get(ATTR_KEYS[i])) landed = true; }
+      if (landed) { out = {}; n = 0; } // a new ad click or campaign replaces the earlier one
+      for (i = 0; i < ATTR_KEYS.length; i++) { k = ATTR_KEYS[i]; v = p.get(k); if (v && v.length <= 200) { out[k] = v; n++; } }
+    } catch (e) { /* old browser */ }
+    if (!n) return null;
+    try { window.sessionStorage.setItem(STORE, JSON.stringify(out)); } catch (e) { /* storage blocked */ }
+    return out;
+  }
+  window.CamperFlow = window.CamperFlow || {};
+  if (typeof window.CamperFlow.consent !== 'function') {
+    window.CamperFlow.consent = function (granted) {
+      window.__camperflowConsent = granted === true;
+      if (!window.__camperflowConsent) { try { window.sessionStorage.removeItem(STORE); } catch (e) { /* nothing kept */ } return; }
+      var a = attribution();
+      if (!a) return;
+      var frames = document.querySelectorAll('iframe[data-camperflow-widget]');
+      for (var i = 0; i < frames.length; i++) {
+        try { frames[i].contentWindow.postMessage({ type: 'camperflow-attribution', attribution: a }, frames[i].getAttribute('data-cf-origin')); } catch (e) { /* frame gone */ }
+      }
+    };
+  }
+  if (window.__camperflowConsent === true) attribution(); // keep the landing page's values for the visit
+
+  window.addEventListener('message', function (e) {
       var d = e.data;
       if (!d || d.type !== 'camperflow-widget-event' || e.origin !== origin || EVENTS.indexOf(d.event) < 0) return;
       var mine = false;
       for (var i = 0; i < myFrames.length; i++) if (myFrames[i].contentWindow === e.source) mine = true;
       if (!mine) return;
+      // The widget just opened: give it the request source if the visitor consented.
+      if (d.event === 'widget_opened') {
+        var a = attribution();
+        if (a) { try { e.source.postMessage({ type: 'camperflow-attribution', attribution: a }, origin); } catch (err) { /* frame gone */ } }
+      }
+      if (!analytics && !adsConversion) return;
       var str = function (v, re) { return typeof v === 'string' && re.test(v) ? v : undefined; };
       var vehicle = str(d.vehicleId, UUID);
       var from = str(d.from, /^\d{4}-\d{2}-\d{2}$/);
@@ -101,8 +152,7 @@
           gtag('event', 'conversion', c);
         }
       } catch (e) { /* the page's analytics failed: never break the widget */ }
-    });
-  }
+  });
 
   // One height listener for every inline widget on the page.
   if (!window.__camperflowWidgetListener) {

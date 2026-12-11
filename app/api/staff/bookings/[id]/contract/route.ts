@@ -7,6 +7,7 @@ import { isUuid } from '@/lib/contracts/signing'
 import { loadPricingData } from '@/lib/booking/loadPricing'
 import { localName, quote } from '@/lib/booking/pricing'
 import { loadLines } from '@/lib/booking/bookingExtras'
+import { bookingTotal } from '@/lib/finance/bookingTotal'
 import { DRIVER_RULE_COLUMNS, blocksHandover, checkDriver, effectiveRules, hasRules, pickupDate } from '@/lib/booking/driverEligibility'
 
 // Digital contracts, tablet signing (PR C2): the booking's contract for the handover screen.
@@ -33,6 +34,7 @@ interface Ctx {
     id: string; booking_number: string; status: string; pickup_at: string | null; return_at: string | null
     vehicle_id: string | null; customer_name: string | null; customer_email: string | null; customer_phone: string | null
     staff_metadata: Record<string, unknown> | null
+    agreed_price: number | string | null
   }
   variant: 'individual' | 'company'
   renter: Record<string, unknown> | null
@@ -53,7 +55,7 @@ async function context(id: string): Promise<Ctx | NextResponse> {
 
   const [{ data: booking }, { data: renter }, { data: settings }] = await Promise.all([
     supabase.from('bookings')
-      .select('id, booking_number, status, pickup_at, return_at, vehicle_id, customer_name, customer_email, customer_phone, staff_metadata')
+      .select('id, booking_number, status, pickup_at, return_at, vehicle_id, customer_name, customer_email, customer_phone, staff_metadata, agreed_price')
       .eq('id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('booking_renters').select('*').eq('booking_id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('company_settings')
@@ -279,12 +281,17 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     // The total: a price agreed when the request was confirmed; with saved lines and no agreed
     // price, the rental plus the saved lines; otherwise today's price from the calculator. Never
     // the request's own estimate: a caller can send any number there.
+    // One rule with the finance reports (lib/finance/bookingTotal.ts); the agreed price (157) wins.
     const rental = q.ok ? q.lines.find((l) => l.kind === 'rental') : undefined
-    const calculated = q.ok ? q.total : null
-    const agreed = saved.length
-      ? req?.final_price ?? (rental ? Math.round((rental.amount + saved.reduce((a, l) => a + l.amount, 0)) * 100) / 100 : calculated)
-      : req?.final_price ?? calculated
-    total = agreed != null && Number.isFinite(Number(agreed)) ? Number(agreed) : null
+    total = bookingTotal({
+      agreedPrice: booking.agreed_price,
+      confirmedPrice: req?.final_price,
+      savedLinesTotal: saved.length ? saved.reduce((a, l) => a + l.amount, 0) : null,
+      rental: rental?.amount ?? null,
+      calculated: q.ok ? q.total : null,
+    }).amount
+  } else {
+    total = bookingTotal({ agreedPrice: booking.agreed_price }).amount
   }
 
   // Terms: the version the guest accepted with the request, else the current one.

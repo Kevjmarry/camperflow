@@ -145,7 +145,13 @@ test('anonymous visitors get the request options once requests are switched on',
 
 test('a guest sends a booking request from the widget, with an extra', async ({ page }) => {
   await openRequestForm(page);
-  if (extraId) await page.getByTestId(`extra-qty-${extraId}`).fill('2');
+  // A quantity box, or a tick box when the demo's extra allows only one.
+  let extraQty = 0;
+  if (extraId) {
+    const qty = page.getByTestId(`extra-qty-${extraId}`);
+    if (await qty.getAttribute('type') === 'checkbox') { await qty.check(); extraQty = 1; }
+    else { await qty.fill('2'); extraQty = 2; }
+  }
   await fillGuest(page, TEST_INBOX);
   const sent = page.waitForResponse((r) => /\/api\/widget\/request$/.test(r.url()) && r.request().method() === 'POST');
   await page.getByTestId('request-submit').click();
@@ -162,7 +168,7 @@ test('a guest sends a booking request from the widget, with an extra', async ({ 
   expect(error).toBeNull();
   expect(rows).toHaveLength(1);
   expect(rows![0]).toMatchObject({ status: 'pending', vehicle_id: vehicleId, pickup_date: PICKUP, return_date: RETURN, locale: LOCALE, adults: 2, children: 0 });
-  if (extraId) expect(rows![0].extras).toEqual({ [extraId]: 2 });
+  if (extraId) expect(rows![0].extras).toEqual({ [extraId]: extraQty });
   if (rows![0].estimated_total == null) expect(reply).toMatchObject({ estimatedTotal: null, currency: null });
   else {
     expect(Number(reply.estimatedTotal)).toBeCloseTo(Number(rows![0].estimated_total), 2);
