@@ -53,6 +53,8 @@ export interface EarningRow {
   /** What the booking would be worth without an agreed price (shown next to the agreed price field). */
   withoutAgreed: { amount: number | null; source: TotalSource }
   earned: boolean      // trip ended before the company's "now" (demo clock aware)
+  /** The widget request the booking was confirmed from (source, 158; confirmation time). */
+  request: { id: string; attribution: Record<string, string> | null; decidedAt: string | null; createdAt: string } | null
 }
 
 export interface Earnings {
@@ -60,6 +62,8 @@ export interface Earnings {
   rows: EarningRow[]
   vehicles: { id: string; name: string }[]
   today: string        // company date, YYYY-MM-DD
+  timeZone: string     // company time zone (IANA)
+  now: string          // company "now" (demo clock aware), ISO
 }
 
 type BookingRow = {
@@ -74,10 +78,11 @@ const validTz = (tz: unknown) => {
 
 /**
  * Bookings picked up in [fromDate, toDate) with their worth, under the staff user's RLS and
- * scoped to the company. Dates are company-local YYYY-MM-DD. With `bookingId`, only that booking
- * (any status, any date): the booking page's agreed price card.
+ * scoped to the company. Dates are company-local YYYY-MM-DD. With `only` (one id or a list), just
+ * those bookings, any status and date: the booking page's agreed price card, the conversions export.
  */
-export async function loadEarnings(supabase: SupabaseClient, companyId: string, fromDate: string, toDate: string, bookingId?: string): Promise<Earnings> {
+export async function loadEarnings(supabase: SupabaseClient, companyId: string, fromDate: string, toDate: string, only?: string | string[]): Promise<Earnings> {
+  const bookingIds = only === undefined ? null : (Array.isArray(only) ? only : [only]).slice(0, 1000)
   const [{ data: settings }, pricing, { data: vehicles }] = await Promise.all([
     supabase.from('company_settings').select('company_timezone, demo_frozen_date, booking_currency').eq('id', companyId).maybeSingle(),
     loadPricingData(supabase, companyId),
@@ -93,12 +98,12 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
   let query = supabase.from('bookings')
     .select('id, booking_number, vehicle_id, pickup_at, return_at, agreed_price, import_total:source_metadata->raw->>total, request:staff_metadata->booking_request')
     .eq('company_id', companyId)
-  query = bookingId
-    ? query.eq('id', bookingId)
+  query = bookingIds
+    ? query.in('id', bookingIds.length ? bookingIds : ['00000000-0000-0000-0000-000000000000'])
     : query.in('status', EARNING_STATUSES as unknown as string[]).gte('pickup_at', from).lt('pickup_at', to).order('pickup_at')
   const { data: raw } = await query
   const bookings = ((raw ?? []) as unknown as BookingRow[])
-    .filter((b) => b.pickup_at && b.return_at && (bookingId || (day(b.pickup_at) >= fromDate && day(b.pickup_at) < toDate)))
+    .filter((b) => b.pickup_at && b.return_at && (bookingIds || (day(b.pickup_at) >= fromDate && day(b.pickup_at) < toDate)))
 
   // Saved extras lines (migration 114), summed per booking.
   const linesTotal = new Map<string, number>()
@@ -107,6 +112,17 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
     const { data } = await supabase.from('booking_extras').select('booking_id, amount').eq('company_id', companyId).in('booking_id', ids)
     for (const l of (data ?? []) as { booking_id: string; amount: unknown }[]) {
       linesTotal.set(l.booking_id, round2((linesTotal.get(l.booking_id) ?? 0) + Number(l.amount ?? 0)))
+    }
+  }
+
+  // The widget requests these bookings were confirmed from: source (158) and confirmation time.
+  const requests = new Map<string, NonNullable<EarningRow['request']>>()
+  const requestIds = Array.from(new Set(bookings.map((b) => b.request?.request_id).filter((x): x is string => typeof x === 'string')))
+  for (let i = 0; i < requestIds.length; i += 100) {
+    const { data } = await supabase.from('booking_requests').select('id, attribution, decided_at, created_at')
+      .eq('company_id', companyId).in('id', requestIds.slice(i, i + 100))
+    for (const r of (data ?? []) as { id: string; attribution: Record<string, string> | null; decided_at: string | null; created_at: string }[]) {
+      requests.set(r.id, { id: r.id, attribution: r.attribution ?? null, decidedAt: r.decided_at, createdAt: r.created_at })
     }
   }
 
@@ -134,6 +150,7 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
     return {
       id: b.id, bookingNumber: b.booking_number ?? '', vehicleId: b.vehicle_id, pickupDate, returnDate, nights,
       amount: t.amount, source: t.source, withoutAgreed: bookingTotal(parts), earned: new Date(b.return_at!).getTime() <= now.getTime(),
+      request: typeof req?.request_id === 'string' ? requests.get(req.request_id) ?? null : null,
     }
   })
 
@@ -142,5 +159,7 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
     rows,
     vehicles: ((vehicles ?? []) as { id: string; name: string }[]),
     today: day(now.toISOString()),
+    timeZone,
+    now: now.toISOString(),
   }
 }

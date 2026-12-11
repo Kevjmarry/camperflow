@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useCanManage } from '@/components/staff/useCanManage'
 import { loadEarnings, type Earnings, type EarningRow } from '@/lib/finance/bookingTotal'
+import { bookingsCsv, googleAdsCsv, googleAdsRows } from '@/lib/finance/conversionExport'
 
 // Earnings report: earned (trip ended) and upcoming (still to come) for the chosen period, by
 // month and by van, with tiles, a stacked month chart (tap a month to read it) and tables.
@@ -22,6 +23,21 @@ const td: React.CSSProperties = { padding: 'var(--space-2)', fontSize: 14, borde
 const num: React.CSSProperties = { ...td, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }
 
 type Period = { kind: 'year'; year: number } | { kind: 'custom'; from: string; to: string }
+
+const CONV_NAME_KEY = 'camperflow_conversion_name'
+
+/** Saves a CSV in the browser. bom: for Excel (the bookings file); never for Google's file. */
+function downloadCsv(name: string, text: string, bom: boolean) {
+  const blob = new Blob([bom ? '\ufeff' + text : text], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+}
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const addDay = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
@@ -53,6 +69,13 @@ export default function EarningsReport() {
   const [failed, setFailed] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
   const [showMonthTable, setShowMonthTable] = useState(false)
+  // Exports (widget analytics step 3): online_booking add-on; the conversion name is remembered here.
+  const [companyId, setCompanyId] = useState<string | null>(null)
+  const [hasAddon, setHasAddon] = useState(false)
+  const [convName, setConvName] = useState(() =>
+    (typeof window !== 'undefined' && window.localStorage.getItem(CONV_NAME_KEY)) || 'Confirmed booking')
+  const [exporting, setExporting] = useState(false)
+  const [exportMsg, setExportMsg] = useState<string | null>(null)
 
   const range = period.kind === 'year'
     ? { from: `${period.year}-01-01`, to: `${period.year + 1}-01-01` }
@@ -69,8 +92,11 @@ export default function EarningsReport() {
         : { data: null }
       if (!profile?.company_id) { if (alive) setFailed(true); return }
       try {
-        const e = await loadEarnings(supabase, profile.company_id as string, range.from, range.to)
-        if (alive) { setData(e); setPicked(null) }
+        const [e, addon] = await Promise.all([
+          loadEarnings(supabase, profile.company_id as string, range.from, range.to),
+          supabase.rpc('company_has_addon', { p_company_id: profile.company_id, p_addon_key: 'online_booking' }),
+        ])
+        if (alive) { setData(e); setPicked(null); setCompanyId(profile.company_id as string); setHasAddon(addon.data === true) }
       } catch { if (alive) setFailed(true) }
     })()
     return () => { alive = false }
@@ -82,6 +108,30 @@ export default function EarningsReport() {
   }
   const monthLabel = (key: string, style: 'short' | 'long' = 'short') =>
     new Date(`${key}-15T12:00:00Z`).toLocaleDateString(lang, { month: style, ...(style === 'long' ? { year: 'numeric' } : {}), timeZone: 'UTC' })
+
+  // Google Ads: bookings confirmed from widget requests in the last 90 days that carry a Google click id.
+  const exportGoogle = async () => {
+    if (!companyId || !data) return
+    setExporting(true); setExportMsg(null)
+    try {
+      window.localStorage.setItem(CONV_NAME_KEY, convName.trim() || 'Confirmed booking')
+      const since = new Date(Date.parse(data.now) - 90 * 86_400_000).toISOString()
+      const { data: reqs } = await supabase.from('booking_requests').select('booking_id')
+        .eq('company_id', companyId).eq('status', 'confirmed').gte('created_at', since)
+        .not('booking_id', 'is', null).not('attribution', 'is', null).limit(1000)
+      const ids = ((reqs ?? []) as { booking_id: string }[]).map((r) => r.booking_id)
+      const e = ids.length ? await loadEarnings(supabase, companyId, '', '', ids) : { ...data, rows: [] }
+      const n = googleAdsRows(e.rows, data.now).length
+      downloadCsv(`google-ads-conversions-${data.today}.csv`, googleAdsCsv(e.rows, { conversionName: convName, timeZone: data.timeZone, currency: data.currency, now: data.now }), false)
+      setExportMsg(t('export.done', { n }))
+    } catch { setExportMsg(t('export.failed')) }
+    setExporting(false)
+  }
+  const exportBookings = () => {
+    if (!data) return
+    downloadCsv(`confirmed-bookings-${range.from}-${range.to}.csv`, bookingsCsv(data.rows, { vehicles: data.vehicles, currency: data.currency, timeZone: data.timeZone }), true)
+    setExportMsg(t('export.done', { n: data.rows.length }))
+  }
 
   if (canManage === false) {
     return (
@@ -266,6 +316,29 @@ export default function EarningsReport() {
               </div>
             )}
           </section>
+
+          {/* ── Exports (online_booking add-on): Google Ads click conversions, confirmed bookings ── */}
+          {hasAddon && (
+            <section className="surface" style={{ ...tile, gap: 'var(--space-3)' }} data-testid="reports-export">
+              <h2 style={{ margin: 0, fontSize: 17 }}>{t('export.title')}</h2>
+              <p style={muted}>{t('export.help')}</p>
+              <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+                  {t('export.conversionName')}
+                  <input className="input" value={convName} maxLength={100} data-testid="reports-conversion-name"
+                    onChange={(e) => setConvName(e.target.value)} style={{ width: 220 }} />
+                </label>
+                <button type="button" className="btn btn-primary" disabled={exporting} data-testid="reports-export-google" onClick={() => void exportGoogle()}>
+                  {t('export.google')}
+                </button>
+                <button type="button" className="btn" disabled={exporting} data-testid="reports-export-bookings" onClick={exportBookings}>
+                  {t('export.bookings')}
+                </button>
+              </div>
+              <p style={muted}>{t('export.googleHelp')}</p>
+              {exportMsg && <p role="status" style={muted} data-testid="reports-export-msg">{exportMsg}</p>}
+            </section>
+          )}
 
           {/* ── By van: one series, ranked, value at the bar end, full table below ── */}
           <section className="surface" style={{ ...tile, gap: 'var(--space-3)' }} data-testid="reports-vans">

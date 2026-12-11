@@ -5008,6 +5008,16 @@
       "total": "Razem",
       "share": "Udział",
       "perNight": "Za noc"
+    },
+    "export": {
+      "title": "Eksport",
+      "help": "Pobierz potwierdzone rezerwacje z wartością i źródłem. Pliki nigdy nie zawierają imion, e-maili ani numerów telefonów gości.",
+      "conversionName": "Nazwa konwersji Google Ads",
+      "google": "Konwersje Google Ads (CSV)",
+      "bookings": "Potwierdzone rezerwacje (CSV)",
+      "googleHelp": "Plik Google Ads zawiera rezerwacje potwierdzone z zapytań z widżetu z ostatnich 90 dni, które pochodziły z kliknięcia reklamy Google. W Google Ads prześlij go w sekcji Cele → Konwersje → Przesłane pliki. Nazwa konwersji musi dokładnie odpowiadać Twojemu działaniu konwersji. Plik rezerwacji obejmuje okres powyżej.",
+      "done": "{n, plural, =0 {Brak wierszy do eksportu: plik zawiera tylko nagłówki.} one {Wyeksportowano # wiersz.} few {Wyeksportowano # wiersze.} many {Wyeksportowano # wierszy.} other {Wyeksportowano # wierszy.}}",
+      "failed": "Nie udało się utworzyć pliku. Spróbuj ponownie."
     }
   }
 }

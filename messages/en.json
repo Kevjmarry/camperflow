@@ -5008,6 +5008,16 @@
       "total": "Total",
       "share": "Share",
       "perNight": "Per night"
+    },
+    "export": {
+      "title": "Export",
+      "help": "Download confirmed bookings with their value and where they came from. Files never contain guest names, e-mails or phone numbers.",
+      "conversionName": "Google Ads conversion name",
+      "google": "Google Ads conversions (CSV)",
+      "bookings": "Confirmed bookings (CSV)",
+      "googleHelp": "The Google Ads file lists bookings confirmed from widget requests in the last 90 days that came from a Google ad click. In Google Ads, upload it under Goals → Conversions → Uploads. The conversion name must match your conversion action exactly. The bookings file covers the period above.",
+      "done": "{n, plural, =0 {No rows to export: the file has only the headers.} one {# row exported.} other {# rows exported.}}",
+      "failed": "Couldn't create the file. Please try again."
     }
   }
 }

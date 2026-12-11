@@ -5008,6 +5008,16 @@
       "total": "Celkem",
       "share": "Podíl",
       "perNight": "Za noc"
+    },
+    "export": {
+      "title": "Export",
+      "help": "Stáhněte potvrzené rezervace s hodnotou a zdrojem. Soubory nikdy neobsahují jména, e-maily ani telefonní čísla hostů.",
+      "conversionName": "Název konverze Google Ads",
+      "google": "Konverze Google Ads (CSV)",
+      "bookings": "Potvrzené rezervace (CSV)",
+      "googleHelp": "Soubor pro Google Ads obsahuje rezervace potvrzené z žádostí z widgetu za posledních 90 dní, které přišly z kliknutí na reklamu Google. V Google Ads ho nahrajte v části Cíle → Konverze → Nahrávání. Název konverze se musí přesně shodovat s vaší konverzní akcí. Soubor rezervací pokrývá období výše.",
+      "done": "{n, plural, =0 {Žádné řádky k exportu: soubor obsahuje jen záhlaví.} one {Exportován # řádek.} few {Exportovány # řádky.} other {Exportováno # řádků.}}",
+      "failed": "Soubor se nepodařilo vytvořit. Zkuste to znovu."
     }
   }
 }

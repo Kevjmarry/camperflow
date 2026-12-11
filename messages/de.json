@@ -5008,6 +5008,16 @@
       "total": "Summe",
       "share": "Anteil",
       "perNight": "Pro Nacht"
+    },
+    "export": {
+      "title": "Export",
+      "help": "Bestätigte Buchungen mit Wert und Herkunft herunterladen. Die Dateien enthalten nie Namen, E-Mail-Adressen oder Telefonnummern der Gäste.",
+      "conversionName": "Name der Google-Ads-Conversion",
+      "google": "Google-Ads-Conversions (CSV)",
+      "bookings": "Bestätigte Buchungen (CSV)",
+      "googleHelp": "Die Google-Ads-Datei enthält Buchungen aus Widget-Anfragen der letzten 90 Tage, die über einen Google-Anzeigenklick kamen. Laden Sie sie in Google Ads unter Ziele → Conversions → Uploads hoch. Der Conversion-Name muss genau Ihrer Conversion-Aktion entsprechen. Die Buchungsdatei umfasst den Zeitraum oben.",
+      "done": "{n, plural, =0 {Keine Zeilen zum Exportieren: Die Datei enthält nur die Überschriften.} one {# Zeile exportiert.} other {# Zeilen exportiert.}}",
+      "failed": "Die Datei konnte nicht erstellt werden. Bitte erneut versuchen."
     }
   }
 }
