@@ -4590,7 +4590,44 @@
     "devDatesTitle": "Předvyplněná data",
     "devDatesHelp": "Přidejte from a to (RRRR-MM-DD) do adresy widgetu. Neplatná nebo minulá data se ignorují.",
     "devAnalyticsTitle": "Události Google Analytics",
-    "devAnalyticsHelp": "Widget dá stránce, na které je, vědět, když ho host otevře, vybere data a odešle žádost. Vložte tento kód na tu stránku (s nainstalovaným Google Analytics) a kroky se v GA zobrazí jako camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent a camperflow_enquiry_sent.\nNeposílají se žádné osobní údaje hostů."
+    "devAnalyticsHelp": "Widget dá stránce, na které je, vědět, když ho host otevře, vybere data a odešle žádost. Vložte tento kód na tu stránku (s nainstalovaným Google Analytics) a kroky se v GA zobrazí jako camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent a camperflow_enquiry_sent.\nNeposílají se žádné osobní údaje hostů.",
+    "analyticsTitle": "Analytika (volitelné)",
+    "analyticsHelp": "Posílejte kroky rezervace z widgetu (otevření, výběr termínu, odeslaná žádost) do analytických a reklamních nástrojů na vašem webu. Neposílají se žádné osobní údaje hostů.",
+    "analyticsMode": "Posílat události do",
+    "analyticsModes": {
+      "none": "Nikam (vypnuto)",
+      "datalayer": "Google Tag Manager",
+      "gtag": "Google Analytics (gtag)"
+    },
+    "adsConversion": "Konverze Google Ads (volitelné)",
+    "adsInvalid": "Toto nevypadá jako konverze Google Ads. Měla by vypadat jako AW-123456789/AbC-dEf, proto není v kódu.",
+    "analyticsConsent": "Měření běží na vašem webu pod vaším vlastním cookie bannerem; widget nenastavuje žádné cookies.",
+    "analyticsHelpLink": "Jak propojit Google Analytics, Google Ads, Tag Manager nebo Meta"
+  },
+  "widgetAnalyticsHelp": {
+    "title": "Propojení s Google Analytics, Google Ads, Tag Managerem nebo Meta",
+    "intro": "Rezervační widget dá vašemu webu vědět, když ho host otevře, vybere termín a odešle žádost. Váš web může tyto kroky předat do vašich analytických a reklamních nástrojů, takže uvidíte, které reklamy a kampaně přinášejí žádosti o rezervaci.\nZvolte to v generátoru kódu widgetu v části Analytika: kód pak už obsahuje správná nastavení.",
+    "builderLink": "Otevřít generátor kódu widgetu (Doplňky → Rezervační widget)",
+    "privacyTitle": "Soukromí a souhlas",
+    "privacyText": "Události nikdy neobsahují jméno, e-mail ani telefon hosta. Widget nepřidává žádný měřicí skript a nenastavuje cookies. Měření běží na vašem vlastním webu, takže ho váš cookie banner a Google Consent Mode řídí stejně jako zbytek webu.",
+    "eventsTitle": "Události",
+    "events": {
+      "widget_opened": "Widget se zobrazil návštěvníkovi.",
+      "dates_selected": "Host vybral datum vyzvednutí a vrácení.",
+      "request_sent": "Host odeslal žádost o rezervaci. Obsahuje nabídnutou celkovou cenu a měnu.",
+      "enquiry_sent": "Host poslal dotaz (když jsou žádosti o rezervaci vypnuté)."
+    },
+    "valueNote": "Hodnota je jen tehdy, když váš widget zobrazuje ceny. Je to nabídka, kterou host viděl; konečná cena se určí při potvrzení rezervace.",
+    "gtmTitle": "Google Tag Manager",
+    "gtmSteps": "1. V generátoru kódu zvolte \"Posílat události do: Google Tag Manager\" a vložte nový kód na svůj web.\n2. V Tag Manageru vytvořte proměnné vrstvy dat pro camperflow_value, camperflow_currency, camperflow_vehicle a camperflow_nights.\n3. Vytvořte pravidlo: typ Vlastní událost, název události camperflow_request_sent.\n4. Přidejte značky, které se na toto pravidlo spustí: událost GA4, měření konverzí Google Ads (hodnota = camperflow_value, měna = camperflow_currency), Meta Pixel, TikTok a další.\nToto widget pošle, když se odešle žádost:",
+    "ga4Title": "Google Analytics 4 (bez Tag Manageru)",
+    "ga4Steps": "Zvolte \"Posílat události do: Google Analytics (gtag)\". Pokud už máte Google Analytics na webu, kroky se v GA4 zobrazí jako camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent a camperflow_enquiry_sent. camperflow_request_sent obsahuje hodnotu a měnu. V GA4 označte camperflow_request_sent jako klíčovou událost.",
+    "adsTitle": "Google Ads",
+    "adsSteps": "1. V Google Ads vytvořte konverzní akci pro web (nastavení ručně pomocí kódu).\n2. Zkopírujte její hodnotu \"send_to\", která vypadá jako AW-123456789/AbC-dEf, do pole \"Konverze Google Ads\" v generátoru kódu.\n3. Když host odešle žádost, konverze se pošle s nabídnutou celkovou cenou.\nK tomu musí být na webu značka Google (gtag). Pokud používáte Tag Manager, přidejte místo toho značku konverze Google Ads na pravidlo camperflow_request_sent.",
+    "metaTitle": "Meta (Facebook) Pixel",
+    "metaSteps": "Nejjednodušší přes Tag Manager: na pravidlo camperflow_request_sent přidejte značku Meta Pixel s událostí Lead, hodnotou camperflow_value a měnou camperflow_currency. Bez Tag Manageru použijte kód níže.",
+    "ownTitle": "Vlastní iframe nebo vlastní kód",
+    "ownText": "Pokud adresu widgetu vložíte do vlastního iframe, widget posílá stejné kroky vaší stránce jako zprávy. Poslouchejte je takto (příklad: Meta Pixel Lead při odeslané žádosti):"
   },
   "bookingSlots": {
     "title": "Časy převzetí a vrácení pro hosty",

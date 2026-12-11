@@ -13,8 +13,20 @@
  *   data-position  right (default) | left, for tab and floating
  *   data-target    CSS selector of the element to put an inline widget or popup button in
  *
+ * Analytics (opt-in, nothing happens without these):
+ *   data-analytics       datalayer: push each booking step into window.dataLayer (Google Tag Manager),
+ *                          e.g. { event: 'camperflow_request_sent', camperflow_vehicle, camperflow_from,
+ *                          camperflow_to, camperflow_nights, camperflow_value, camperflow_currency }
+ *                        gtag: gtag('event', 'camperflow_request_sent', { vehicle_id, from_date, to_date,
+ *                          nights, value, currency }) when gtag is already on the page
+ *   data-ads-conversion  AW-123456789/AbC-label: on request_sent also send this Google Ads conversion
+ *                        (with value and currency) through the page's gtag
+ * Events: widget_opened, dates_selected, request_sent, enquiry_sent. They never carry guest personal
+ * data. No tracking script or cookie is added inside the widget: tracking runs on this page, under
+ * this page's own consent settings (Consent Mode).
+ *
  * Several widgets on one page work. The script only reacts to messages from the CamperFlow
- * origin and from its own iframes. Plain DOM, no dependencies, nothing sent anywhere.
+ * origin and from its own iframes. Plain DOM, no dependencies; it sends nothing anywhere itself.
  */
 (function () {
   'use strict';
@@ -46,6 +58,52 @@
   if (attr('header') === '0' || attr('header') === '1') params.push('header=' + attr('header'));
   var src = origin + '/' + lang + '/widget/' + company + (params.length ? '?' + params.join('&') : '');
 
+  // ── Analytics forwarding (opt-in per embed) ────────────────────────────────
+  var analytics = ['datalayer', 'gtag'].indexOf(attr('analytics').toLowerCase()) >= 0 ? attr('analytics').toLowerCase() : '';
+  var adsConversion = /^AW-\d{4,20}\/[A-Za-z0-9_-]{1,100}$/.test(attr('ads-conversion')) ? attr('ads-conversion') : '';
+  var EVENTS = ['widget_opened', 'dates_selected', 'request_sent', 'enquiry_sent'];
+  var myFrames = [];
+  if (analytics || adsConversion) {
+    window.addEventListener('message', function (e) {
+      var d = e.data;
+      if (!d || d.type !== 'camperflow-widget-event' || e.origin !== origin || EVENTS.indexOf(d.event) < 0) return;
+      var mine = false;
+      for (var i = 0; i < myFrames.length; i++) if (myFrames[i].contentWindow === e.source) mine = true;
+      if (!mine) return;
+      var str = function (v, re) { return typeof v === 'string' && re.test(v) ? v : undefined; };
+      var vehicle = str(d.vehicleId, UUID);
+      var from = str(d.from, /^\d{4}-\d{2}-\d{2}$/);
+      var to = str(d.to, /^\d{4}-\d{2}-\d{2}$/);
+      var nights = typeof d.nights === 'number' && d.nights > 0 ? d.nights : undefined;
+      var currency = str(d.currency, /^[A-Z]{3}$/);
+      var value = currency && typeof d.value === 'number' && isFinite(d.value) && d.value >= 0 ? d.value : undefined;
+      if (value === undefined) currency = undefined;
+      var name = 'camperflow_' + d.event;
+      var gtag = typeof window.gtag === 'function' ? window.gtag : null;
+      try {
+        if (analytics === 'datalayer') {
+          // Every key is set on every push, so values from an earlier step never linger in Tag Manager.
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ event: name, camperflow_vehicle: vehicle, camperflow_from: from, camperflow_to: to,
+            camperflow_nights: nights, camperflow_value: value, camperflow_currency: currency });
+        } else if (analytics === 'gtag' && gtag) {
+          var p = {};
+          if (vehicle) p.vehicle_id = vehicle;
+          if (from) p.from_date = from;
+          if (to) p.to_date = to;
+          if (nights) p.nights = nights;
+          if (value !== undefined) { p.value = value; p.currency = currency; }
+          gtag('event', name, p);
+        }
+        if (adsConversion && d.event === 'request_sent' && gtag) {
+          var c = { send_to: adsConversion };
+          if (value !== undefined) { c.value = value; c.currency = currency; }
+          gtag('event', 'conversion', c);
+        }
+      } catch (e) { /* the page's analytics failed: never break the widget */ }
+    });
+  }
+
   // One height listener for every inline widget on the page.
   if (!window.__camperflowWidgetListener) {
     window.__camperflowWidgetListener = true;
@@ -68,6 +126,7 @@
     f.title = label;
     f.setAttribute('data-camperflow-widget', kind);
     f.setAttribute('data-cf-origin', origin);
+    myFrames.push(f);
     f.setAttribute('loading', kind === 'inline' ? 'lazy' : 'eager');
     f.style.cssText = 'border:none;width:100%;display:block;' + (kind === 'inline' ? 'height:600px;border-radius:8px;' : 'height:100%;');
     return f;

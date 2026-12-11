@@ -4590,7 +4590,44 @@
     "devDatesTitle": "Daten vorauswählen",
     "devDatesHelp": "Hängen Sie from und to (JJJJ-MM-TT) an die Widget-Adresse an. Ungültige oder vergangene Daten werden ignoriert.",
     "devAnalyticsTitle": "Google-Analytics-Ereignisse",
-    "devAnalyticsHelp": "Das Widget meldet der Seite, auf der es eingebettet ist, wenn ein Gast es öffnet, Daten wählt und eine Anfrage sendet. Fügen Sie diesen Code auf dieser Seite ein (mit installiertem Google Analytics), dann erscheinen die Schritte in GA als camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent und camperflow_enquiry_sent.\nEs werden keine personenbezogenen Daten von Gästen gesendet."
+    "devAnalyticsHelp": "Das Widget meldet der Seite, auf der es eingebettet ist, wenn ein Gast es öffnet, Daten wählt und eine Anfrage sendet. Fügen Sie diesen Code auf dieser Seite ein (mit installiertem Google Analytics), dann erscheinen die Schritte in GA als camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent und camperflow_enquiry_sent.\nEs werden keine personenbezogenen Daten von Gästen gesendet.",
+    "analyticsTitle": "Analyse (optional)",
+    "analyticsHelp": "Die Buchungsschritte des Widgets (geöffnet, Daten gewählt, Anfrage gesendet) an die Analyse- und Werbetools Ihrer Website senden. Es werden keine persönlichen Daten der Gäste gesendet.",
+    "analyticsMode": "Ereignisse senden an",
+    "analyticsModes": {
+      "none": "Nichts (aus)",
+      "datalayer": "Google Tag Manager",
+      "gtag": "Google Analytics (gtag)"
+    },
+    "adsConversion": "Google-Ads-Conversion (optional)",
+    "adsInvalid": "Das sieht nicht wie eine Google-Ads-Conversion aus. Sie sollte wie AW-123456789/AbC-dEf aussehen und wird deshalb nicht in den Code übernommen.",
+    "analyticsConsent": "Das Tracking läuft auf Ihrer Website unter Ihrem eigenen Cookie-Banner; das Widget setzt keine Cookies.",
+    "analyticsHelpLink": "So verbinden Sie Google Analytics, Google Ads, Tag Manager oder Meta"
+  },
+  "widgetAnalyticsHelp": {
+    "title": "Google Analytics, Google Ads, Tag Manager oder Meta verbinden",
+    "intro": "Das Buchungs-Widget meldet Ihrer Website, wenn ein Gast es öffnet, Daten wählt und eine Anfrage sendet. Ihre Website kann diese Schritte an Ihre Analyse- und Werbetools weitergeben, so sehen Sie, welche Anzeigen und Kampagnen Buchungsanfragen bringen.\nWählen Sie das im Widget-Code-Generator unter Analyse: Der Code enthält dann bereits die richtigen Einstellungen.",
+    "builderLink": "Widget-Code-Generator öffnen (Add-ons → Buchungs-Widget)",
+    "privacyTitle": "Datenschutz und Einwilligung",
+    "privacyText": "Ereignisse enthalten nie Name, E-Mail oder Telefon des Gastes. Das Widget fügt kein Tracking-Skript hinzu und setzt keine Cookies. Das Tracking läuft auf Ihrer eigenen Website, Ihr Cookie-Banner und der Google Consent Mode steuern es also wie den Rest Ihrer Seite.",
+    "eventsTitle": "Ereignisse",
+    "events": {
+      "widget_opened": "Das Widget wurde einem Besucher angezeigt.",
+      "dates_selected": "Der Gast hat Abhol- und Rückgabedatum gewählt.",
+      "request_sent": "Der Gast hat eine Buchungsanfrage gesendet. Mit angebotenem Gesamtpreis und Währung.",
+      "enquiry_sent": "Der Gast hat eine Frage gesendet (wenn Buchungsanfragen ausgeschaltet sind)."
+    },
+    "valueNote": "Der Wert ist nur enthalten, wenn Ihr Widget Preise zeigt. Es ist das Angebot, das der Gast gesehen hat; der endgültige Preis wird beim Bestätigen der Buchung festgelegt.",
+    "gtmTitle": "Google Tag Manager",
+    "gtmSteps": "1. Wählen Sie im Code-Generator \"Ereignisse senden an: Google Tag Manager\" und setzen Sie den neuen Code auf Ihre Website.\n2. Legen Sie im Tag Manager Datenschicht-Variablen für camperflow_value, camperflow_currency, camperflow_vehicle und camperflow_nights an.\n3. Legen Sie einen Trigger an: Typ Benutzerdefiniertes Ereignis, Ereignisname camperflow_request_sent.\n4. Fügen Sie Tags hinzu, die bei diesem Trigger auslösen: GA4-Ereignis, Google-Ads-Conversion-Tracking (Wert = camperflow_value, Währung = camperflow_currency), Meta Pixel, TikTok und andere.\nDas sendet das Widget, wenn eine Anfrage gesendet wird:",
+    "ga4Title": "Google Analytics 4 (ohne Tag Manager)",
+    "ga4Steps": "Wählen Sie \"Ereignisse senden an: Google Analytics (gtag)\". Ist Google Analytics bereits auf Ihrer Website, erscheinen die Schritte in GA4 als camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent und camperflow_enquiry_sent. camperflow_request_sent enthält Wert und Währung. Markieren Sie camperflow_request_sent in GA4 als Schlüsselereignis.",
+    "adsTitle": "Google Ads",
+    "adsSteps": "1. Legen Sie in Google Ads eine Website-Conversion-Aktion an (manuell mit Code einrichten).\n2. Kopieren Sie ihren \"send_to\"-Wert, der wie AW-123456789/AbC-dEf aussieht, in \"Google-Ads-Conversion\" im Code-Generator.\n3. Sendet ein Gast eine Anfrage, wird die Conversion mit dem angebotenen Gesamtpreis gesendet.\nDafür muss das Google-Tag (gtag) auf Ihrer Website sein. Mit Tag Manager fügen Sie stattdessen ein Google-Ads-Conversion-Tag beim Trigger camperflow_request_sent hinzu.",
+    "metaTitle": "Meta (Facebook) Pixel",
+    "metaSteps": "Am einfachsten mit Tag Manager: Fügen Sie beim Trigger camperflow_request_sent ein Meta-Pixel-Tag mit dem Ereignis Lead, Wert camperflow_value und Währung camperflow_currency hinzu. Ohne Tag Manager verwenden Sie den Code unten.",
+    "ownTitle": "Eigenes iframe oder eigener Code",
+    "ownText": "Wenn Sie die Widget-Adresse in Ihr eigenes iframe setzen, sendet das Widget dieselben Schritte als Nachrichten an Ihre Seite. So hören Sie darauf (Beispiel: Meta-Pixel-Lead bei gesendeter Anfrage):"
   },
   "bookingSlots": {
     "title": "Abhol- und Rückgabezeiten für Gäste",

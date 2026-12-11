@@ -4590,7 +4590,44 @@
     "devDatesTitle": "Wstępny wybór dat",
     "devDatesHelp": "Dodaj from i to (RRRR-MM-DD) do adresu widżetu. Nieprawidłowe lub przeszłe daty są ignorowane.",
     "devAnalyticsTitle": "Zdarzenia Google Analytics",
-    "devAnalyticsHelp": "Widżet informuje stronę, na której się znajduje, gdy gość go otworzy, wybierze daty i wyśle zapytanie. Wklej ten kod na tej stronie (z zainstalowanym Google Analytics), a kroki pojawią się w GA jako camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent i camperflow_enquiry_sent.\nNie są wysyłane żadne dane osobowe gości."
+    "devAnalyticsHelp": "Widżet informuje stronę, na której się znajduje, gdy gość go otworzy, wybierze daty i wyśle zapytanie. Wklej ten kod na tej stronie (z zainstalowanym Google Analytics), a kroki pojawią się w GA jako camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent i camperflow_enquiry_sent.\nNie są wysyłane żadne dane osobowe gości.",
+    "analyticsTitle": "Analityka (opcjonalnie)",
+    "analyticsHelp": "Wysyłaj kroki rezerwacji z widżetu (otwarcie, wybór dat, wysłane zapytanie) do narzędzi analitycznych i reklamowych na Twojej stronie. Żadne dane osobowe gości nie są wysyłane.",
+    "analyticsMode": "Wysyłaj zdarzenia do",
+    "analyticsModes": {
+      "none": "Nigdzie (wyłączone)",
+      "datalayer": "Google Tag Manager",
+      "gtag": "Google Analytics (gtag)"
+    },
+    "adsConversion": "Konwersja Google Ads (opcjonalnie)",
+    "adsInvalid": "To nie wygląda jak konwersja Google Ads. Powinna wyglądać jak AW-123456789/AbC-dEf, więc nie została dodana do kodu.",
+    "analyticsConsent": "Śledzenie działa na Twojej stronie pod Twoim własnym banerem cookies; widżet nie ustawia plików cookie.",
+    "analyticsHelpLink": "Jak połączyć Google Analytics, Google Ads, Tag Manager lub Meta"
+  },
+  "widgetAnalyticsHelp": {
+    "title": "Połącz Google Analytics, Google Ads, Tag Manager lub Meta",
+    "intro": "Widżet rezerwacji informuje Twoją stronę, gdy gość go otworzy, wybierze daty i wyśle zapytanie. Twoja strona może przekazać te kroki do narzędzi analitycznych i reklamowych, dzięki czemu zobaczysz, które reklamy i kampanie przynoszą zapytania o rezerwację.\nWybierz to w generatorze kodu widżetu w sekcji Analityka: kod zawiera wtedy już właściwe ustawienia.",
+    "builderLink": "Otwórz generator kodu widżetu (Dodatki → Widżet rezerwacji)",
+    "privacyTitle": "Prywatność i zgoda",
+    "privacyText": "Zdarzenia nigdy nie zawierają imienia, e-maila ani telefonu gościa. Widżet nie dodaje skryptu śledzącego i nie ustawia plików cookie. Śledzenie działa na Twojej własnej stronie, więc Twój baner cookies i Google Consent Mode sterują nim tak samo jak resztą strony.",
+    "eventsTitle": "Zdarzenia",
+    "events": {
+      "widget_opened": "Widżet został pokazany odwiedzającemu.",
+      "dates_selected": "Gość wybrał daty odbioru i zwrotu.",
+      "request_sent": "Gość wysłał zapytanie o rezerwację. Zawiera podaną cenę całkowitą i walutę.",
+      "enquiry_sent": "Gość wysłał pytanie (gdy zapytania o rezerwację są wyłączone)."
+    },
+    "valueNote": "Wartość jest dołączana tylko wtedy, gdy widżet pokazuje ceny. To wycena, którą widział gość; ostateczna cena ustalana jest przy potwierdzeniu rezerwacji.",
+    "gtmTitle": "Google Tag Manager",
+    "gtmSteps": "1. W generatorze kodu wybierz \"Wysyłaj zdarzenia do: Google Tag Manager\" i umieść nowy kod na stronie.\n2. W Tag Managerze utwórz zmienne warstwy danych dla camperflow_value, camperflow_currency, camperflow_vehicle i camperflow_nights.\n3. Utwórz regułę: typ Zdarzenie niestandardowe, nazwa zdarzenia camperflow_request_sent.\n4. Dodaj tagi uruchamiane tą regułą: zdarzenie GA4, śledzenie konwersji Google Ads (wartość = camperflow_value, waluta = camperflow_currency), Meta Pixel, TikTok i inne.\nTo wysyła widżet po wysłaniu zapytania:",
+    "ga4Title": "Google Analytics 4 (bez Tag Managera)",
+    "ga4Steps": "Wybierz \"Wysyłaj zdarzenia do: Google Analytics (gtag)\". Jeśli Google Analytics jest już na stronie, kroki pojawią się w GA4 jako camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent i camperflow_enquiry_sent. camperflow_request_sent zawiera wartość i walutę. W GA4 oznacz camperflow_request_sent jako zdarzenie kluczowe.",
+    "adsTitle": "Google Ads",
+    "adsSteps": "1. W Google Ads utwórz działanie konwersji dla witryny (konfiguracja ręczna z kodem).\n2. Skopiuj jego wartość \"send_to\", która wygląda jak AW-123456789/AbC-dEf, do pola \"Konwersja Google Ads\" w generatorze kodu.\n3. Gdy gość wyśle zapytanie, konwersja zostanie wysłana z podaną ceną całkowitą.\nWymaga to tagu Google (gtag) na stronie. Jeśli używasz Tag Managera, dodaj zamiast tego tag konwersji Google Ads do reguły camperflow_request_sent.",
+    "metaTitle": "Meta (Facebook) Pixel",
+    "metaSteps": "Najłatwiej przez Tag Manager: do reguły camperflow_request_sent dodaj tag Meta Pixel ze zdarzeniem Lead, wartością camperflow_value i walutą camperflow_currency. Bez Tag Managera użyj kodu poniżej.",
+    "ownTitle": "Własny iframe lub własny kod",
+    "ownText": "Jeśli umieścisz adres widżetu we własnym iframe, widżet wysyła te same kroki do Twojej strony jako wiadomości. Nasłuchuj ich tak (przykład: Meta Pixel Lead po wysłaniu zapytania):"
   },
   "bookingSlots": {
     "title": "Godziny odbioru i zwrotu dla gości",

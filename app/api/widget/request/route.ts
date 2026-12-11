@@ -225,5 +225,7 @@ export async function POST(request: NextRequest) {
     console.error('[widget/request] email step failed', err)
   }
 
-  return NextResponse.json({ success: true, requestId: res.id })
+  // Quoted total for the widget's request_sent event (ad value / return on ad spend). Null when the
+  // company hides prices. Never any guest personal data.
+  return NextResponse.json({ success: true, requestId: res.id, estimatedTotal, currency: estimatedTotal != null && q?.ok ? q.currency : null })
 }
