@@ -12,6 +12,7 @@ import { createClient } from '@/lib/supabase/client'
 import { conflictWith, ruleProblems, type ExtraRule } from '@/lib/booking/extraRules'
 import { isPayInFull } from '@/lib/booking/payInFull'
 import { postWidgetEvent } from '@/lib/widget/events'
+import { getAttribution } from '@/lib/widget/attribution'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
@@ -243,6 +244,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           website, startedAt: startedAt.current,
           termsDocumentId: options.terms && termsAccepted ? options.terms.id : null,
           rebookCode: options.rebook?.code ?? null, // returning-guest discount (migration 125)
+          attribution: getAttribution(), // where the request came from (158); kept only if the company allows it
         }),
       })
       const data = await res.json().catch(() => ({}))

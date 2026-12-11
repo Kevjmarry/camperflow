@@ -3516,7 +3516,8 @@
       "value": "−{percent}% on the rental (earlier booking {number})"
     },
     "estimateDiffers": "The estimate sent with this request is different from today's price. Check the price before confirming.",
-    "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\"."
+    "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\".",
+    "source": "Source"
   },
   "staffNotifications": {
     "back": "Back",
@@ -4602,7 +4603,12 @@
     "adsConversion": "Google Ads conversion (optional)",
     "adsInvalid": "This doesn't look like a Google Ads conversion. It should look like AW-123456789/AbC-dEf, so it's left out of the code.",
     "analyticsConsent": "Tracking runs on your website under your own cookie banner; the widget adds no cookies.",
-    "analyticsHelpLink": "How to connect Google Analytics, Google Ads, Tag Manager or Meta"
+    "analyticsHelpLink": "How to connect Google Analytics, Google Ads, Tag Manager or Meta",
+    "attributionLabel": "Track where booking requests come from (ad clicks and campaigns)",
+    "attributionAddon": "Part of the Online booking add-on.",
+    "attributionGdpr": "Ad-click ids (Google Ads, Meta) are personal data: mention them in your privacy policy and data processing terms. They are only read after your visitor accepts marketing cookies, and deleted 90 days after the request. Campaign names stay for your reports.",
+    "attributionFailed": "Couldn't save the setting. Please try again.",
+    "attributionConsentHelp": "Add this line to your cookie banner, where it runs after the visitor accepts marketing cookies:"
   },
   "widgetAnalyticsHelp": {
     "title": "Connect Google Analytics, Google Ads, Tag Manager or Meta",
@@ -4627,7 +4633,10 @@
     "metaTitle": "Meta (Facebook) Pixel",
     "metaSteps": "Easiest with Tag Manager: on the camperflow_request_sent trigger, add a Meta Pixel tag with the event Lead, value camperflow_value and currency camperflow_currency. Without Tag Manager, use the code below.",
     "ownTitle": "Your own iframe or your own code",
-    "ownText": "If you put the widget address in your own iframe, the widget sends the same steps to your page as messages. Listen for them like this (example: Meta Pixel Lead on a sent request):"
+    "ownText": "If you put the widget address in your own iframe, the widget sends the same steps to your page as messages. Listen for them like this (example: Meta Pixel Lead on a sent request):",
+    "sourceTitle": "Where requests come from (ad clicks and campaigns)",
+    "sourceText": "Switch on \"Track where booking requests come from\" in the code builder. When a visitor arrives from an ad or a campaign link, the widget then sends the ad-click id (gclid, gbraid, wbraid or fbclid) and the utm values from your page's address with the booking request, so staff see the source on the request and the booking. Nothing is read until your cookie banner reports marketing consent with this line:",
+    "sourceIframeText": "With your own iframe instead of widget.js, add the values to the widget address yourself (only after consent), with cf_ in front of each name:"
   },
   "bookingSlots": {
     "title": "Pickup and return times for guests",

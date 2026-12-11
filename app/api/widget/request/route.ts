@@ -4,6 +4,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { quote, type PricingData } from '@/lib/booking/pricing'
 import { companyRequestEmail, guestRequestEmail } from '@/lib/booking/requestEmails'
 import { termsPublicUrl } from '@/lib/legal/terms'
+import { cleanAttribution } from '@/lib/widget/attribution'
 
 // Booking system PR 4: a guest submits a booking request from the widget.
 // Runs as anon: the only write is submit_booking_request() (migration 097), which does all the
@@ -160,6 +161,16 @@ export async function POST(request: NextRequest) {
     if (applyError || !(applied as { ok?: boolean } | null)?.ok) {
       console.error('[widget/request] rebook discount not applied', applyError ?? applied)
     }
+  }
+
+  // Where the request came from (158): only after the visitor's consent on the company's site;
+  // the database keeps it only when the company switched source tracking on. Never fails the request.
+  const attribution = cleanAttribution(body.attribution)
+  if (Object.keys(attribution).length) {
+    const { error: attrError } = await supabase.rpc('set_request_attribution', {
+      p_request_id: res.id, p_token: res.token, p_attribution: attribution,
+    })
+    if (attrError) console.error('[widget/request] source not stored', attrError.message)
   }
 
   // Emails. The request is stored either way, so a mail problem doesn't fail the request.

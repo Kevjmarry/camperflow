@@ -3516,7 +3516,8 @@
       "value": "−{percent} % auf die Miete (frühere Buchung {number})"
     },
     "estimateDiffers": "Die mit dieser Anfrage gesendete Schätzung weicht vom heutigen Preis ab. Prüfen Sie den Preis vor dem Bestätigen.",
-    "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert."
+    "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert.",
+    "source": "Quelle"
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -4602,7 +4603,12 @@
     "adsConversion": "Google-Ads-Conversion (optional)",
     "adsInvalid": "Das sieht nicht wie eine Google-Ads-Conversion aus. Sie sollte wie AW-123456789/AbC-dEf aussehen und wird deshalb nicht in den Code übernommen.",
     "analyticsConsent": "Das Tracking läuft auf Ihrer Website unter Ihrem eigenen Cookie-Banner; das Widget setzt keine Cookies.",
-    "analyticsHelpLink": "So verbinden Sie Google Analytics, Google Ads, Tag Manager oder Meta"
+    "analyticsHelpLink": "So verbinden Sie Google Analytics, Google Ads, Tag Manager oder Meta",
+    "attributionLabel": "Erfassen, woher Buchungsanfragen kommen (Anzeigenklicks und Kampagnen)",
+    "attributionAddon": "Teil des Add-ons Online-Buchung.",
+    "attributionGdpr": "Anzeigen-Klick-IDs (Google Ads, Meta) sind personenbezogene Daten: Erwähnen Sie sie in Ihrer Datenschutzerklärung und Ihren Auftragsverarbeitungsbedingungen. Sie werden erst gelesen, wenn Ihr Besucher Marketing-Cookies akzeptiert, und 90 Tage nach der Anfrage gelöscht. Kampagnennamen bleiben für Ihre Berichte.",
+    "attributionFailed": "Die Einstellung konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "attributionConsentHelp": "Fügen Sie diese Zeile in Ihr Cookie-Banner ein, dort wo sie nach der Zustimmung zu Marketing-Cookies ausgeführt wird:"
   },
   "widgetAnalyticsHelp": {
     "title": "Google Analytics, Google Ads, Tag Manager oder Meta verbinden",
@@ -4627,7 +4633,10 @@
     "metaTitle": "Meta (Facebook) Pixel",
     "metaSteps": "Am einfachsten mit Tag Manager: Fügen Sie beim Trigger camperflow_request_sent ein Meta-Pixel-Tag mit dem Ereignis Lead, Wert camperflow_value und Währung camperflow_currency hinzu. Ohne Tag Manager verwenden Sie den Code unten.",
     "ownTitle": "Eigenes iframe oder eigener Code",
-    "ownText": "Wenn Sie die Widget-Adresse in Ihr eigenes iframe setzen, sendet das Widget dieselben Schritte als Nachrichten an Ihre Seite. So hören Sie darauf (Beispiel: Meta-Pixel-Lead bei gesendeter Anfrage):"
+    "ownText": "Wenn Sie die Widget-Adresse in Ihr eigenes iframe setzen, sendet das Widget dieselben Schritte als Nachrichten an Ihre Seite. So hören Sie darauf (Beispiel: Meta-Pixel-Lead bei gesendeter Anfrage):",
+    "sourceTitle": "Woher Anfragen kommen (Anzeigenklicks und Kampagnen)",
+    "sourceText": "Schalten Sie im Code-Generator \"Erfassen, woher Buchungsanfragen kommen\" ein. Kommt ein Besucher über eine Anzeige oder einen Kampagnenlink, sendet das Widget dann die Anzeigen-Klick-ID (gclid, gbraid, wbraid oder fbclid) und die utm-Werte aus der Adresse Ihrer Seite mit der Buchungsanfrage, sodass Ihr Team die Quelle bei der Anfrage und der Buchung sieht. Nichts wird gelesen, bevor Ihr Cookie-Banner mit dieser Zeile die Marketing-Einwilligung meldet:",
+    "sourceIframeText": "Mit Ihrem eigenen iframe statt widget.js hängen Sie die Werte selbst an die Widget-Adresse an (nur nach Einwilligung), mit cf_ vor jedem Namen:"
   },
   "bookingSlots": {
     "title": "Abhol- und Rückgabezeiten für Gäste",

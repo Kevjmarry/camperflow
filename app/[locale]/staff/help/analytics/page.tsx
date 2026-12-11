@@ -46,6 +46,14 @@ export default async function WidgetAnalyticsHelpPage({ params }: { params: Prom
     '</script>',
   ].join('\n')
 
+  // Request source (158): the cookie banner tells widget.js once marketing consent is given.
+  const consentCode = [
+    '<script>',
+    '  // In your cookie banner, after the visitor accepts marketing cookies:',
+    '  window.CamperFlow && CamperFlow.consent ? CamperFlow.consent(true) : (window.camperflowConsent = true);',
+    '</script>',
+  ].join('\n')
+
   return (
     <PageContainer maxWidth="900px">
       <div data-testid="analytics-help" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
@@ -102,6 +110,14 @@ export default async function WidgetAnalyticsHelpPage({ params }: { params: Prom
           <h2 style={{ margin: 0, fontSize: 18 }}>{t('ownTitle')}</h2>
           <p style={text}>{t('ownText')}</p>
           <pre style={pre} data-testid="analytics-help-own-code">{ownCode}</pre>
+        </div>
+
+        <div style={section} data-testid="analytics-help-source">
+          <h2 style={{ margin: 0, fontSize: 18 }}>{t('sourceTitle')}</h2>
+          <p style={text}>{t('sourceText')}</p>
+          <pre style={pre} data-testid="analytics-help-consent-code">{consentCode}</pre>
+          <p style={text}>{t('sourceIframeText')}</p>
+          <pre style={pre} data-testid="analytics-help-source-iframe">{`${origin}/${locale}/widget/<company id>?cf_gclid=<gclid>&cf_utm_source=google&cf_utm_campaign=<campaign>`}</pre>
         </div>
       </div>
     </PageContainer>

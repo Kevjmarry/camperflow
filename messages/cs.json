@@ -3516,7 +3516,8 @@
       "value": "−{percent} % z pronájmu (předchozí rezervace {number})"
     },
     "estimateDiffers": "Odhad poslaný s touto žádostí se liší od dnešní ceny. Před potvrzením zkontrolujte cenu.",
-    "dncWarning": "Klient s tímto e-mailem nebo telefonem je označen „nepronajímat / nekontaktovat“."
+    "dncWarning": "Klient s tímto e-mailem nebo telefonem je označen „nepronajímat / nekontaktovat“.",
+    "source": "Zdroj"
   },
   "staffNotifications": {
     "back": "Zpět",
@@ -4602,7 +4603,12 @@
     "adsConversion": "Konverze Google Ads (volitelné)",
     "adsInvalid": "Toto nevypadá jako konverze Google Ads. Měla by vypadat jako AW-123456789/AbC-dEf, proto není v kódu.",
     "analyticsConsent": "Měření běží na vašem webu pod vaším vlastním cookie bannerem; widget nenastavuje žádné cookies.",
-    "analyticsHelpLink": "Jak propojit Google Analytics, Google Ads, Tag Manager nebo Meta"
+    "analyticsHelpLink": "Jak propojit Google Analytics, Google Ads, Tag Manager nebo Meta",
+    "attributionLabel": "Sledovat, odkud přicházejí žádosti o rezervaci (kliknutí na reklamy a kampaně)",
+    "attributionAddon": "Součást doplňku Online rezervace.",
+    "attributionGdpr": "ID kliknutí na reklamy (Google Ads, Meta) jsou osobní údaje: uveďte je v zásadách ochrany soukromí a podmínkách zpracování údajů. Čtou se až poté, co návštěvník přijme marketingové cookies, a mažou se 90 dní po žádosti. Názvy kampaní zůstávají pro vaše přehledy.",
+    "attributionFailed": "Nastavení se nepodařilo uložit. Zkuste to znovu.",
+    "attributionConsentHelp": "Přidejte tento řádek do svého cookie banneru tam, kde se spustí po přijetí marketingových cookies:"
   },
   "widgetAnalyticsHelp": {
     "title": "Propojení s Google Analytics, Google Ads, Tag Managerem nebo Meta",
@@ -4627,7 +4633,10 @@
     "metaTitle": "Meta (Facebook) Pixel",
     "metaSteps": "Nejjednodušší přes Tag Manager: na pravidlo camperflow_request_sent přidejte značku Meta Pixel s událostí Lead, hodnotou camperflow_value a měnou camperflow_currency. Bez Tag Manageru použijte kód níže.",
     "ownTitle": "Vlastní iframe nebo vlastní kód",
-    "ownText": "Pokud adresu widgetu vložíte do vlastního iframe, widget posílá stejné kroky vaší stránce jako zprávy. Poslouchejte je takto (příklad: Meta Pixel Lead při odeslané žádosti):"
+    "ownText": "Pokud adresu widgetu vložíte do vlastního iframe, widget posílá stejné kroky vaší stránce jako zprávy. Poslouchejte je takto (příklad: Meta Pixel Lead při odeslané žádosti):",
+    "sourceTitle": "Odkud přicházejí žádosti (kliknutí na reklamy a kampaně)",
+    "sourceText": "V generátoru kódu zapněte \"Sledovat, odkud přicházejí žádosti o rezervaci\". Když návštěvník přijde z reklamy nebo odkazu kampaně, widget pak pošle s žádostí ID kliknutí (gclid, gbraid, wbraid nebo fbclid) a utm hodnoty z adresy vaší stránky, takže tým vidí zdroj u žádosti i rezervace. Nic se nečte, dokud váš cookie banner tímto řádkem neoznámí marketingový souhlas:",
+    "sourceIframeText": "Pokud místo widget.js používáte vlastní iframe, přidejte hodnoty do adresy widgetu sami (jen po souhlasu), s cf_ před každým názvem:"
   },
   "bookingSlots": {
     "title": "Časy převzetí a vrácení pro hosty",

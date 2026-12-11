@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import WidgetAttributionSetting from './WidgetAttributionSetting'
 import { useTranslations } from 'next-intl'
 import { ADS_CONVERSION_RE, widgetAnalyticsSnippet, widgetDirectLink, widgetEmbedSnippet, widgetLoaderSnippet, type WidgetAnalyticsMode, type WidgetMode } from '@/lib/widget/embedSnippet'
 import { parseDatePreselect } from '@/lib/widget/events'
@@ -159,6 +160,7 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
           {t('analyticsConsent')}{' '}
           <Link href={`/${uiLocale}/staff/help/analytics`} data-testid="embed-analytics-help">{t('analyticsHelpLink')}</Link>
         </p>
+        <WidgetAttributionSetting companyId={companyId} enabled={enabled} />
       </div>
 
       <div>

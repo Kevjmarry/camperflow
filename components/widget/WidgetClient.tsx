@@ -8,6 +8,7 @@ import WidgetEnquirySection from './WidgetEnquirySection'
 import type { PricingData } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import { postWidgetEvent } from '@/lib/widget/events'
+import { ATTRIBUTION_MESSAGE, attributionFromSearch, cleanAttribution, setAttribution } from '@/lib/widget/attribution'
 
 export interface DayPrefill {
   vehicleId: string
@@ -56,9 +57,19 @@ export default function WidgetClient({
     ? { vehicleId: singleVehicleId, pickupDate: initialDates.from, returnDate: initialDates.to }
     : null)
 
-  // Booking-step event for the embedding page (lib/widget/events.ts).
+  // Booking-step event for the embedding page (lib/widget/events.ts). Before it: the request's
+  // source (158) from cf_ parameters, or from the parent page once its visitor consents
+  // (widget.js answers widget_opened with it). Kept in memory only.
   useEffect(() => {
+    setAttribution(attributionFromSearch(window.location.search))
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== window.parent || window.parent === window) return
+      const d = e.data as { type?: unknown; attribution?: unknown } | null
+      if (d && d.type === ATTRIBUTION_MESSAGE) setAttribution(cleanAttribution(d.attribution))
+    }
+    window.addEventListener('message', onMessage)
     postWidgetEvent('widget_opened', initialDates ? { vehicleId: singleVehicleId || undefined, ...initialDates } : {})
+    return () => window.removeEventListener('message', onMessage)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

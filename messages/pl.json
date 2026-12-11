@@ -3516,7 +3516,8 @@
       "value": "−{percent}% od wynajmu (wcześniejsza rezerwacja {number})"
     },
     "estimateDiffers": "Szacunek przesłany z tą prośbą różni się od dzisiejszej ceny. Sprawdź cenę przed potwierdzeniem.",
-    "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”."
+    "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”.",
+    "source": "Źródło"
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -4602,7 +4603,12 @@
     "adsConversion": "Konwersja Google Ads (opcjonalnie)",
     "adsInvalid": "To nie wygląda jak konwersja Google Ads. Powinna wyglądać jak AW-123456789/AbC-dEf, więc nie została dodana do kodu.",
     "analyticsConsent": "Śledzenie działa na Twojej stronie pod Twoim własnym banerem cookies; widżet nie ustawia plików cookie.",
-    "analyticsHelpLink": "Jak połączyć Google Analytics, Google Ads, Tag Manager lub Meta"
+    "analyticsHelpLink": "Jak połączyć Google Analytics, Google Ads, Tag Manager lub Meta",
+    "attributionLabel": "Śledź, skąd pochodzą zapytania o rezerwację (kliknięcia reklam i kampanie)",
+    "attributionAddon": "Część dodatku Rezerwacje online.",
+    "attributionGdpr": "Identyfikatory kliknięć reklam (Google Ads, Meta) to dane osobowe: wspomnij o nich w polityce prywatności i warunkach przetwarzania danych. Są odczytywane dopiero po zaakceptowaniu przez odwiedzającego marketingowych plików cookie i usuwane 90 dni po zapytaniu. Nazwy kampanii zostają w raportach.",
+    "attributionFailed": "Nie udało się zapisać ustawienia. Spróbuj ponownie.",
+    "attributionConsentHelp": "Dodaj ten wiersz do banera cookies, w miejscu wykonywanym po zaakceptowaniu marketingowych plików cookie:"
   },
   "widgetAnalyticsHelp": {
     "title": "Połącz Google Analytics, Google Ads, Tag Manager lub Meta",
@@ -4627,7 +4633,10 @@
     "metaTitle": "Meta (Facebook) Pixel",
     "metaSteps": "Najłatwiej przez Tag Manager: do reguły camperflow_request_sent dodaj tag Meta Pixel ze zdarzeniem Lead, wartością camperflow_value i walutą camperflow_currency. Bez Tag Managera użyj kodu poniżej.",
     "ownTitle": "Własny iframe lub własny kod",
-    "ownText": "Jeśli umieścisz adres widżetu we własnym iframe, widżet wysyła te same kroki do Twojej strony jako wiadomości. Nasłuchuj ich tak (przykład: Meta Pixel Lead po wysłaniu zapytania):"
+    "ownText": "Jeśli umieścisz adres widżetu we własnym iframe, widżet wysyła te same kroki do Twojej strony jako wiadomości. Nasłuchuj ich tak (przykład: Meta Pixel Lead po wysłaniu zapytania):",
+    "sourceTitle": "Skąd pochodzą zapytania (kliknięcia reklam i kampanie)",
+    "sourceText": "Włącz w generatorze kodu \"Śledź, skąd pochodzą zapytania o rezerwację\". Gdy odwiedzający przyjdzie z reklamy lub linku kampanii, widżet wyśle z zapytaniem identyfikator kliknięcia (gclid, gbraid, wbraid lub fbclid) i wartości utm z adresu Twojej strony, więc zespół zobaczy źródło przy zapytaniu i rezerwacji. Nic nie jest odczytywane, dopóki baner cookies nie zgłosi zgody marketingowej tym wierszem:",
+    "sourceIframeText": "Jeśli zamiast widget.js używasz własnego iframe, dodaj wartości do adresu widżetu samodzielnie (tylko po zgodzie), z cf_ przed każdą nazwą:"
   },
   "bookingSlots": {
     "title": "Godziny odbioru i zwrotu dla gości",

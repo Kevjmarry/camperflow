@@ -3516,7 +3516,8 @@
       "value": "−{percent} % z prenájmu (predchádzajúca rezervácia {number})"
     },
     "estimateDiffers": "Odhad poslaný s touto žiadosťou sa líši od dnešnej ceny. Pred potvrdením skontrolujte cenu.",
-    "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“."
+    "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“.",
+    "source": "Zdroj"
   },
   "staffNotifications": {
     "back": "Späť",
@@ -4602,7 +4603,12 @@
     "adsConversion": "Konverzia Google Ads (voliteľné)",
     "adsInvalid": "Toto nevyzerá ako konverzia Google Ads. Mala by vyzerať ako AW-123456789/AbC-dEf, preto nie je v kóde.",
     "analyticsConsent": "Meranie beží na vašom webe pod vaším vlastným cookie bannerom; widget nenastavuje žiadne cookies.",
-    "analyticsHelpLink": "Ako prepojiť Google Analytics, Google Ads, Tag Manager alebo Meta"
+    "analyticsHelpLink": "Ako prepojiť Google Analytics, Google Ads, Tag Manager alebo Meta",
+    "attributionLabel": "Sledovať, odkiaľ prichádzajú žiadosti o rezerváciu (kliknutia na reklamy a kampane)",
+    "attributionAddon": "Súčasť doplnku Online rezervácie.",
+    "attributionGdpr": "ID kliknutí na reklamy (Google Ads, Meta) sú osobné údaje: uveďte ich vo svojich zásadách ochrany súkromia a podmienkach spracúvania údajov. Čítajú sa až potom, čo návštevník prijme marketingové cookies, a mažú sa 90 dní po žiadosti. Názvy kampaní zostávajú pre vaše prehľady.",
+    "attributionFailed": "Nastavenie sa nepodarilo uložiť. Skúste to znova.",
+    "attributionConsentHelp": "Pridajte tento riadok do svojho cookie bannera tam, kde sa spustí po prijatí marketingových cookies:"
   },
   "widgetAnalyticsHelp": {
     "title": "Prepojenie s Google Analytics, Google Ads, Tag Managerom alebo Meta",
@@ -4627,7 +4633,10 @@
     "metaTitle": "Meta (Facebook) Pixel",
     "metaSteps": "Najjednoduchšie cez Tag Manager: na spúšťač camperflow_request_sent pridajte značku Meta Pixel s udalosťou Lead, hodnotou camperflow_value a menou camperflow_currency. Bez Tag Managera použite kód nižšie.",
     "ownTitle": "Vlastný iframe alebo vlastný kód",
-    "ownText": "Ak adresu widgetu vložíte do vlastného iframe, widget posiela tie isté kroky vašej stránke ako správy. Počúvajte ich takto (príklad: Meta Pixel Lead pri odoslanej žiadosti):"
+    "ownText": "Ak adresu widgetu vložíte do vlastného iframe, widget posiela tie isté kroky vašej stránke ako správy. Počúvajte ich takto (príklad: Meta Pixel Lead pri odoslanej žiadosti):",
+    "sourceTitle": "Odkiaľ prichádzajú žiadosti (kliknutia na reklamy a kampane)",
+    "sourceText": "V generátore kódu zapnite \"Sledovať, odkiaľ prichádzajú žiadosti o rezerváciu\". Keď návštevník príde z reklamy alebo odkazu kampane, widget potom pošle so žiadosťou ID kliknutia (gclid, gbraid, wbraid alebo fbclid) a utm hodnoty z adresy vašej stránky, takže tím vidí zdroj pri žiadosti aj rezervácii. Nič sa nečíta, kým váš cookie banner touto riadkou neoznámi marketingový súhlas:",
+    "sourceIframeText": "Ak namiesto widget.js používate vlastný iframe, pridajte hodnoty do adresy widgetu sami (len po súhlase), s cf_ pred každým názvom:"
   },
   "bookingSlots": {
     "title": "Časy prevzatia a vrátenia pre hostí",
