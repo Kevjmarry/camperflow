@@ -147,18 +147,27 @@ test('a guest sends a booking request from the widget, with an extra', async ({ 
   await openRequestForm(page);
   if (extraId) await page.getByTestId(`extra-qty-${extraId}`).fill('2');
   await fillGuest(page, TEST_INBOX);
+  const sent = page.waitForResponse((r) => /\/api\/widget\/request$/.test(r.url()) && r.request().method() === 'POST');
   await page.getByTestId('request-submit').click();
   await expect(page.getByTestId('request-success')).toBeVisible({ timeout: 15_000 });
+  // The reply carries the quoted total + currency for the request_sent analytics event (no guest data).
+  const reply = await (await sent).json() as Record<string, unknown>;
+  expect(Object.keys(reply).sort()).toEqual(['currency', 'estimatedTotal', 'requestId', 'success']);
 
   const { data: rows, error } = await db
     .from('booking_requests')
-    .select('status, vehicle_id, pickup_date, return_date, extras, locale, adults, children')
+    .select('status, vehicle_id, pickup_date, return_date, extras, locale, adults, children, estimated_total')
     .eq('company_id', DEMO_COMPANY_ID)
     .eq('guest_name', GUEST);
   expect(error).toBeNull();
   expect(rows).toHaveLength(1);
   expect(rows![0]).toMatchObject({ status: 'pending', vehicle_id: vehicleId, pickup_date: PICKUP, return_date: RETURN, locale: LOCALE, adults: 2, children: 0 });
   if (extraId) expect(rows![0].extras).toEqual({ [extraId]: 2 });
+  if (rows![0].estimated_total == null) expect(reply).toMatchObject({ estimatedTotal: null, currency: null });
+  else {
+    expect(Number(reply.estimatedTotal)).toBeCloseTo(Number(rows![0].estimated_total), 2);
+    expect(reply.currency).toMatch(/^[A-Z]{3}$/);
+  }
 
   // The dates now show as taken in the widget.
   const o = await options();

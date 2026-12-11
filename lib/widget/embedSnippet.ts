@@ -41,7 +41,14 @@ export interface WidgetEmbedOptions {
   hideHeader?: boolean
   label?: string             // button / tab text (not for inline)
   position?: 'right' | 'left' // tab and floating
+  analytics?: WidgetAnalyticsMode // forward booking steps to the page's Tag Manager / gtag
+  adsConversion?: string      // AW-XXXX/label, sent on request_sent
 }
+
+export type WidgetAnalyticsMode = 'none' | 'datalayer' | 'gtag'
+
+/** Google Ads conversion "send to" value, e.g. AW-123456789/AbC-dEf_1 (same check as widget.js). */
+export const ADS_CONVERSION_RE = /^AW-\d{4,20}\/[A-Za-z0-9_-]{1,100}$/
 
 const escAttr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const hex = (c: string | null | undefined) => (c && /^#?[0-9a-f]{6}$/i.test(c) ? `#${c.replace(/^#/, '').toLowerCase()}` : null)
@@ -69,6 +76,9 @@ export function widgetLoaderSnippet(origin: string, o: WidgetEmbedOptions): stri
   if (o.hideHeader) attrs.push(['data-header', '0'])
   if (o.mode !== 'inline' && o.label?.trim()) attrs.push(['data-label', o.label.trim().slice(0, 60)])
   if ((o.mode === 'tab' || o.mode === 'floating') && o.position === 'left') attrs.push(['data-position', 'left'])
+  if (o.analytics === 'datalayer' || o.analytics === 'gtag') attrs.push(['data-analytics', o.analytics])
+  const ads = o.adsConversion?.trim()
+  if (ads && ADS_CONVERSION_RE.test(ads)) attrs.push(['data-ads-conversion', ads])
   return `<script src="${origin.replace(/\/$/, '')}/widget.js" ${attrs.map(([k, v]) => `${k}="${escAttr(v)}"`).join(' ')} async></script>`
 }
 

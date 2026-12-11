@@ -248,7 +248,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       const data = await res.json().catch(() => ({}))
       if (res.ok) {
         setSubmitted(true)
-        postWidgetEvent('request_sent', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate })
+        postWidgetEvent('request_sent', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate, value: data.estimatedTotal, currency: data.currency })
       } else {
         const code = (SERVER_ERRORS as readonly string[]).includes(data.error) ? data.error : null
         setError(code ? t(`request.errors.${code}`) : t('enquiry.errorGeneric'))
