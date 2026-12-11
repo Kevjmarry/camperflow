@@ -3630,6 +3630,10 @@
       "checkin_done": {
         "name": "Guest checked in online",
         "description": "When a guest sends their online check-in (once per booking)."
+      },
+      "plan_trial": {
+        "name": "Free trial ending",
+        "description": "Reminders 7 days and 1 day before the free trial ends, and when it has ended."
       }
     },
     "guest": {
@@ -3754,6 +3758,18 @@
     },
     "guestStaffReply": {
       "body": "We replied to your report. Tap to read it."
+    },
+    "planTrial7d": {
+      "title": "Free trial ends in 7 days",
+      "body": "Your CamperFlow trial ends on {date}. Choose a plan to keep everything running."
+    },
+    "planTrial1d": {
+      "title": "Free trial ends tomorrow",
+      "body": "Your CamperFlow trial ends on {date}. Tap to choose a plan."
+    },
+    "planTrialGrace": {
+      "title": "Free trial has ended",
+      "body": "Choose a plan within 7 days to keep adding bookings, vans and staff."
     }
   },
   "guestCheckin": {
@@ -5113,5 +5129,56 @@
     "stepAds2": "In Google Ads, create the booking conversion and, if they track ad clicks, upload the confirmed-bookings file (see below).",
     "exportTitle": "Confirmed bookings back to Google Ads",
     "exportText": "Bookings are confirmed by hand in CamperFlow, so they reach Google Ads as a file:\n1. In Google Ads: Goals → Conversions → New conversion action → Import → \"Track conversions from clicks\". Name it \"Confirmed booking\" (or the name {company} uses in CamperFlow).\n2. Every week or two, {company} downloads the file in CamperFlow (Reports → Export → Google Ads conversions) and you upload it in Google Ads → Goals → Uploads.\nOnly bookings from ad clicks (gclid) of the last 90 days are in the file; no guest names or e-mails."
+  },
+  "yourPlan": {
+    "title": "Your plan",
+    "loading": "Loading your plan…",
+    "loadFailed": "Could not load your plan. Try again.",
+    "state": {
+      "trial": "Free trial: {days} days left (until {date}). Everything is included.",
+      "grace": "Your free trial has ended. Choose a plan within {days} days (by {date}) to keep adding bookings, vans and staff.",
+      "limited": "Your free trial has ended. You can still see everything and finish trips under way, but adding bookings, vans or staff needs a plan.",
+      "pastDue": "Your last payment failed. Please update your card to avoid interruptions.",
+      "active": "Plan: {plan}",
+      "exempt": "This company is not billed."
+    },
+    "trialHelp": "Pick a plan below; you can change it any time.",
+    "addonsTitle": "Add-ons",
+    "addons": {
+      "online_booking": "Online booking",
+      "digital_contracts": "Digital contracts"
+    },
+    "addonHelp": {
+      "online_booking": "booking widget, prices, requests, analytics",
+      "digital_contracts": "contracts, signing, evidence package"
+    },
+    "addonKind": {
+      "on": "On",
+      "off": "Off"
+    },
+    "addonTrial": "Trial: {days} days left",
+    "pickTitle": "Choose your plan",
+    "plans": {
+      "starter": "Starter",
+      "core": "Core",
+      "growth": "Growth",
+      "pro": "Pro"
+    },
+    "perMonth": "/ month",
+    "planLimits": "Up to {vans} vans · {staff} staff",
+    "completeSaving": "Complete: you save {amount}",
+    "total": "Total: {total} / month",
+    "vatNote": "Prices exclude VAT. Monthly billing, cancel any time.",
+    "choose": "Choose this plan",
+    "paySoon": "Online payment is coming soon. Until then this sends us your choice by e-mail and we set it up for you.",
+    "mailSubject": "CamperFlow plan",
+    "mailBody": "Hi, we would like this plan:\nPlan: {plan}\nAdd-ons: {addons}\nTotal: {total} / month (excl. VAT)\n"
+  },
+  "billingBanner": {
+    "trialEnding": "Your free trial ends in {days} days. Choose a plan to keep everything running.",
+    "grace": "Your free trial has ended. Choose a plan within {days} days to keep adding bookings.",
+    "limited": "Your free trial has ended: adding bookings, vans and staff is paused until you choose a plan.",
+    "pastDue": "Your last payment failed. Please update your card.",
+    "cta": "Your plan"
   }
 }

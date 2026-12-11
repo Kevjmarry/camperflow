@@ -76,6 +76,7 @@ const MESSAGE_KEYS: Record<string, string> = {
   contract_unsigned: 'contractUnsigned',
   balance_due: 'balanceDue',
   checkin_done: 'checkinDone',
+  plan_trial: 'planTrial7d',
 }
 
 // System document types → key in 'vehicleDetail.compliance.systemTypes' (same as the vehicle screens).
@@ -92,6 +93,7 @@ const SYSTEM_DOC_KEYS: Record<string, string> = {
 function messageKey(type: string, payload: Record<string, unknown>): string | undefined {
   const key = MESSAGE_KEYS[type]
   if (type === 'compliance_expired' && payload.blocks === true) return 'complianceExpiredBlocking'
+  if (type === 'plan_trial') return payload.stage === 'grace' ? 'planTrialGrace' : payload.stage === '1d' ? 'planTrial1d' : 'planTrial7d'
   if (type === 'vehicle_issue_reported' && !payload.item_label) return 'vehicleIssueReportedPlain'
   if (type === 'guest_report') {
     if (payload.kind === 'self_return') return 'guestReportSelfReturn'

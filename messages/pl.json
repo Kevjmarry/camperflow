@@ -3630,6 +3630,10 @@
       "checkin_done": {
         "name": "Gość odprawił się online",
         "description": "Gdy gość wyśle swoją odprawę online (raz na rezerwację)."
+      },
+      "plan_trial": {
+        "name": "Koniec okresu próbnego",
+        "description": "Przypomnienia 7 dni i 1 dzień przed końcem okresu próbnego oraz po jego zakończeniu."
       }
     },
     "guest": {
@@ -3754,6 +3758,18 @@
     },
     "guestStaffReply": {
       "body": "Odpowiedzieliśmy na Twoje zgłoszenie. Dotknij, aby przeczytać."
+    },
+    "planTrial7d": {
+      "title": "Okres próbny kończy się za 7 dni",
+      "body": "Okres próbny CamperFlow kończy się {date}. Wybierz plan, aby wszystko działało dalej."
+    },
+    "planTrial1d": {
+      "title": "Okres próbny kończy się jutro",
+      "body": "Okres próbny CamperFlow kończy się {date}. Dotknij, aby wybrać plan."
+    },
+    "planTrialGrace": {
+      "title": "Okres próbny się skończył",
+      "body": "Wybierz plan w ciągu 7 dni, aby dalej dodawać rezerwacje, pojazdy i pracowników."
     }
   },
   "guestCheckin": {
@@ -5113,5 +5129,56 @@
     "stepAds2": "W Google Ads utwórz konwersję rezerwacji i, jeśli śledzone są kliknięcia reklam, wgraj plik z potwierdzonymi rezerwacjami (patrz niżej).",
     "exportTitle": "Potwierdzone rezerwacje z powrotem do Google Ads",
     "exportText": "Rezerwacje są potwierdzane ręcznie w CamperFlow, więc trafiają do Google Ads jako plik:\n1. W Google Ads: Cele → Konwersje → Nowe działanie powodujące konwersję → Import → „Śledź konwersje z kliknięć”. Nazwij je „Confirmed booking” (lub nazwą, której {company} używa w CamperFlow).\n2. Co tydzień lub dwa {company} pobiera plik w CamperFlow (Raporty → Eksport → Konwersje Google Ads), a Ty wgrywasz go w Google Ads → Cele → Przesłane pliki.\nW pliku są tylko rezerwacje z kliknięć reklam (gclid) z ostatnich 90 dni; bez imion i e-maili gości."
+  },
+  "yourPlan": {
+    "title": "Twój plan",
+    "loading": "Ładowanie planu…",
+    "loadFailed": "Nie udało się wczytać planu. Spróbuj ponownie.",
+    "state": {
+      "trial": "Bezpłatny okres próbny: zostało {days} dni (do {date}). Wszystko w cenie.",
+      "grace": "Okres próbny się skończył. Wybierz plan w ciągu {days} dni (do {date}), aby dalej dodawać rezerwacje, pojazdy i pracowników.",
+      "limited": "Okres próbny się skończył. Nadal widzisz wszystko i zakończysz trwające wynajmy, ale dodanie rezerwacji, pojazdów lub pracowników wymaga planu.",
+      "pastDue": "Ostatnia płatność się nie powiodła. Zaktualizuj kartę.",
+      "active": "Plan: {plan}",
+      "exempt": "Ta firma nie jest rozliczana."
+    },
+    "trialHelp": "Wybierz plan poniżej; możesz go zmienić w każdej chwili.",
+    "addonsTitle": "Dodatki",
+    "addons": {
+      "online_booking": "Rezerwacje online",
+      "digital_contracts": "Umowy cyfrowe"
+    },
+    "addonHelp": {
+      "online_booking": "widżet rezerwacji, ceny, zapytania, analityka",
+      "digital_contracts": "umowy, podpis, pakiet dowodów"
+    },
+    "addonKind": {
+      "on": "Włączony",
+      "off": "Wyłączony"
+    },
+    "addonTrial": "Próba: zostało {days} dni",
+    "pickTitle": "Wybierz plan",
+    "plans": {
+      "starter": "Starter",
+      "core": "Core",
+      "growth": "Growth",
+      "pro": "Pro"
+    },
+    "perMonth": "/ miesiąc",
+    "planLimits": "Do {vans} pojazdów · {staff} pracowników",
+    "completeSaving": "Komplet: oszczędzasz {amount}",
+    "total": "Razem: {total} / miesiąc",
+    "vatNote": "Ceny netto (bez VAT). Płatność miesięczna, rezygnacja w każdej chwili.",
+    "choose": "Wybierz ten plan",
+    "paySoon": "Płatność online już wkrótce. Do tego czasu przycisk wyśle nam Twój wybór e-mailem, a my wszystko ustawimy.",
+    "mailSubject": "Plan CamperFlow",
+    "mailBody": "Dzień dobry, chcemy ten plan:\nPlan: {plan}\nDodatki: {addons}\nRazem: {total} / miesiąc (netto)\n"
+  },
+  "billingBanner": {
+    "trialEnding": "Okres próbny kończy się za {days} dni. Wybierz plan, aby wszystko działało dalej.",
+    "grace": "Okres próbny się skończył. Wybierz plan w ciągu {days} dni, aby dalej dodawać rezerwacje.",
+    "limited": "Okres próbny się skończył: dodawanie rezerwacji, pojazdów i pracowników jest wstrzymane do wyboru planu.",
+    "pastDue": "Ostatnia płatność się nie powiodła. Zaktualizuj kartę.",
+    "cta": "Twój plan"
   }
 }

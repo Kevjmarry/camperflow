@@ -3630,6 +3630,10 @@
       "checkin_done": {
         "name": "Host se odbavil online",
         "description": "Když host odešle online check-in (jednou na rezervaci)."
+      },
+      "plan_trial": {
+        "name": "Konec zkušební doby",
+        "description": "Připomínky 7 dní a 1 den před koncem zkušební doby a když skončí."
       }
     },
     "guest": {
@@ -3754,6 +3758,18 @@
     },
     "guestStaffReply": {
       "body": "Odpověděli jsme na vaše hlášení. Klepněte a přečtěte si ho."
+    },
+    "planTrial7d": {
+      "title": "Zkušební doba končí za 7 dní",
+      "body": "Zkušební doba CamperFlow končí {date}. Vyberte si plán, aby vše běželo dál."
+    },
+    "planTrial1d": {
+      "title": "Zkušební doba končí zítra",
+      "body": "Zkušební doba CamperFlow končí {date}. Klepněte a vyberte si plán."
+    },
+    "planTrialGrace": {
+      "title": "Zkušební doba skončila",
+      "body": "Vyberte si plán do 7 dní, abyste mohli dál přidávat rezervace, vozidla a lidi."
     }
   },
   "guestCheckin": {
@@ -5113,5 +5129,56 @@
     "stepAds2": "V Google Ads vytvořte konverzi rezervace a pokud se sledují kliknutí na reklamy, nahrajte soubor s potvrzenými rezervacemi (viz níže).",
     "exportTitle": "Potvrzené rezervace zpět do Google Ads",
     "exportText": "Rezervace se v CamperFlow potvrzují ručně, proto přijdou do Google Ads jako soubor:\n1. V Google Ads: Cíle → Konverze → Nová konverzní akce → Import → „Sledovat konverze z kliknutí“. Pojmenujte ji „Confirmed booking“ (nebo názvem, který {company} používá v CamperFlow).\n2. Jednou za týden či dva {company} stáhne soubor v CamperFlow (Přehledy → Export → Konverze Google Ads) a vy ho nahrajete v Google Ads → Cíle → Nahrávání.\nV souboru jsou jen rezervace z kliknutí na reklamy (gclid) za posledních 90 dní; žádná jména ani e-maily hostů."
+  },
+  "yourPlan": {
+    "title": "Váš plán",
+    "loading": "Načítá se plán…",
+    "loadFailed": "Plán se nepodařilo načíst. Zkuste to znovu.",
+    "state": {
+      "trial": "Zkušební doba zdarma: ještě {days} dní (do {date}). Vše je zahrnuto.",
+      "grace": "Zkušební doba skončila. Vyberte si plán do {days} dní (do {date}), abyste mohli dál přidávat rezervace, vozidla a lidi.",
+      "limited": "Zkušební doba skončila. Stále vidíte vše a dokončíte probíhající výpůjčky, ale k přidání rezervací, vozidel či lidí potřebujete plán.",
+      "pastDue": "Poslední platba selhala. Aktualizujte prosím kartu.",
+      "active": "Plán: {plan}",
+      "exempt": "Tato firma se nefakturuje."
+    },
+    "trialHelp": "Vyberte si plán níže; kdykoli ho můžete změnit.",
+    "addonsTitle": "Doplňky",
+    "addons": {
+      "online_booking": "Online rezervace",
+      "digital_contracts": "Digitální smlouvy"
+    },
+    "addonHelp": {
+      "online_booking": "rezervační widget, ceny, poptávky, analytika",
+      "digital_contracts": "smlouvy, podpis, balíček důkazů"
+    },
+    "addonKind": {
+      "on": "Zapnuto",
+      "off": "Vypnuto"
+    },
+    "addonTrial": "Zkušebně: ještě {days} dní",
+    "pickTitle": "Vyberte si plán",
+    "plans": {
+      "starter": "Starter",
+      "core": "Core",
+      "growth": "Growth",
+      "pro": "Pro"
+    },
+    "perMonth": "/ měsíc",
+    "planLimits": "Až {vans} vozidel · {staff} lidí",
+    "completeSaving": "Komplet: ušetříte {amount}",
+    "total": "Celkem: {total} / měsíc",
+    "vatNote": "Ceny bez DPH. Měsíční platba, zrušitelné kdykoli.",
+    "choose": "Vybrat tento plán",
+    "paySoon": "Online platba brzy. Do té doby nám tlačítko pošle vaši volbu e-mailem a vše nastavíme.",
+    "mailSubject": "Plán CamperFlow",
+    "mailBody": "Dobrý den, chtěli bychom tento plán:\nPlán: {plan}\nDoplňky: {addons}\nCelkem: {total} / měsíc (bez DPH)\n"
+  },
+  "billingBanner": {
+    "trialEnding": "Zkušební doba končí za {days} dní. Vyberte si plán, aby vše běželo dál.",
+    "grace": "Zkušební doba skončila. Vyberte si plán do {days} dní, abyste mohli dál přidávat rezervace.",
+    "limited": "Zkušební doba skončila: přidávání rezervací, vozidel a lidí je pozastaveno, dokud si nevyberete plán.",
+    "pastDue": "Poslední platba selhala. Aktualizujte prosím kartu.",
+    "cta": "Váš plán"
   }
 }

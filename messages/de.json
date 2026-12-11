@@ -3630,6 +3630,10 @@
       "checkin_done": {
         "name": "Gast hat online eingecheckt",
         "description": "Wenn ein Gast seinen Online-Check-in sendet (einmal pro Buchung)."
+      },
+      "plan_trial": {
+        "name": "Testphase endet",
+        "description": "Erinnerungen 7 Tage und 1 Tag vor Ende der Testphase und wenn sie beendet ist."
       }
     },
     "guest": {
@@ -3754,6 +3758,18 @@
     },
     "guestStaffReply": {
       "body": "Wir haben auf Ihre Meldung geantwortet. Tippen zum Lesen."
+    },
+    "planTrial7d": {
+      "title": "Testphase endet in 7 Tagen",
+      "body": "Ihre CamperFlow-Testphase endet am {date}. Wählen Sie einen Tarif, damit alles weiterläuft."
+    },
+    "planTrial1d": {
+      "title": "Testphase endet morgen",
+      "body": "Ihre CamperFlow-Testphase endet am {date}. Tippen, um einen Tarif zu wählen."
+    },
+    "planTrialGrace": {
+      "title": "Testphase ist beendet",
+      "body": "Wählen Sie innerhalb von 7 Tagen einen Tarif, um weiter Buchungen, Fahrzeuge und Mitarbeitende hinzuzufügen."
     }
   },
   "guestCheckin": {
@@ -5113,5 +5129,56 @@
     "stepAds2": "In Google Ads die Buchungs-Conversion anlegen und, wenn Anzeigenklicks erfasst werden, die Datei mit bestätigten Buchungen hochladen (siehe unten).",
     "exportTitle": "Bestätigte Buchungen zurück an Google Ads",
     "exportText": "Buchungen werden in CamperFlow von Hand bestätigt und kommen daher als Datei zu Google Ads:\n1. In Google Ads: Zielvorhaben → Conversions → Neue Conversion-Aktion → Import → „Conversions aus Klicks erfassen“. Name „Confirmed booking“ (oder der Name, den {company} in CamperFlow nutzt).\n2. Alle ein bis zwei Wochen lädt {company} die Datei in CamperFlow herunter (Berichte → Export → Google-Ads-Conversions), und Sie laden sie in Google Ads → Zielvorhaben → Uploads hoch.\nNur Buchungen aus Anzeigenklicks (gclid) der letzten 90 Tage; keine Gastnamen oder E-Mails."
+  },
+  "yourPlan": {
+    "title": "Ihr Tarif",
+    "loading": "Tarif wird geladen…",
+    "loadFailed": "Ihr Tarif konnte nicht geladen werden. Bitte erneut versuchen.",
+    "state": {
+      "trial": "Kostenlose Testphase: noch {days} Tage (bis {date}). Alles ist enthalten.",
+      "grace": "Ihre Testphase ist beendet. Wählen Sie innerhalb von {days} Tagen (bis {date}) einen Tarif, um weiter Buchungen, Fahrzeuge und Mitarbeitende hinzuzufügen.",
+      "limited": "Ihre Testphase ist beendet. Sie sehen weiterhin alles und können laufende Fahrten abschließen, aber für neue Buchungen, Fahrzeuge oder Mitarbeitende brauchen Sie einen Tarif.",
+      "pastDue": "Ihre letzte Zahlung ist fehlgeschlagen. Bitte aktualisieren Sie Ihre Karte.",
+      "active": "Tarif: {plan}",
+      "exempt": "Dieses Unternehmen wird nicht abgerechnet."
+    },
+    "trialHelp": "Wählen Sie unten einen Tarif; Sie können ihn jederzeit ändern.",
+    "addonsTitle": "Add-ons",
+    "addons": {
+      "online_booking": "Online-Buchung",
+      "digital_contracts": "Digitale Verträge"
+    },
+    "addonHelp": {
+      "online_booking": "Buchungs-Widget, Preise, Anfragen, Analytics",
+      "digital_contracts": "Verträge, Unterschrift, Beweispaket"
+    },
+    "addonKind": {
+      "on": "An",
+      "off": "Aus"
+    },
+    "addonTrial": "Test: noch {days} Tage",
+    "pickTitle": "Tarif wählen",
+    "plans": {
+      "starter": "Starter",
+      "core": "Core",
+      "growth": "Growth",
+      "pro": "Pro"
+    },
+    "perMonth": "/ Monat",
+    "planLimits": "Bis {vans} Fahrzeuge · {staff} Mitarbeitende",
+    "completeSaving": "Komplett: Sie sparen {amount}",
+    "total": "Gesamt: {total} / Monat",
+    "vatNote": "Preise zzgl. MwSt. Monatliche Abrechnung, jederzeit kündbar.",
+    "choose": "Diesen Tarif wählen",
+    "paySoon": "Online-Zahlung kommt bald. Bis dahin sendet dies uns Ihre Wahl per E-Mail und wir richten alles ein.",
+    "mailSubject": "CamperFlow-Tarif",
+    "mailBody": "Hallo, wir möchten diesen Tarif:\nTarif: {plan}\nAdd-ons: {addons}\nGesamt: {total} / Monat (zzgl. MwSt.)\n"
+  },
+  "billingBanner": {
+    "trialEnding": "Ihre Testphase endet in {days} Tagen. Wählen Sie einen Tarif, damit alles weiterläuft.",
+    "grace": "Ihre Testphase ist beendet. Wählen Sie innerhalb von {days} Tagen einen Tarif, um weiter Buchungen hinzuzufügen.",
+    "limited": "Ihre Testphase ist beendet: Neue Buchungen, Fahrzeuge und Mitarbeitende sind pausiert, bis Sie einen Tarif wählen.",
+    "pastDue": "Ihre letzte Zahlung ist fehlgeschlagen. Bitte aktualisieren Sie Ihre Karte.",
+    "cta": "Ihr Tarif"
   }
 }
