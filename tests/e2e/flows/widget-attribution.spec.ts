@@ -151,8 +151,8 @@ test('managers switch source tracking on in the embed builder; the help page exp
   await box.getByTestId('embed-attribution-toggle').check();
   await expect(box).toHaveAttribute('data-on', '1');
   await expect(box.getByTestId('embed-attribution-consent')).toContainText('CamperFlow.consent(true)');
-  const { data } = await db.from('company_settings').select('attribution_enabled').eq('id', DEMO_COMPANY_ID).single();
-  expect(data!.attribution_enabled).toBe(true);
+  // The switch flips at once (optimistic); the save lands a moment later.
+  await expect.poll(async () => (await db.from('company_settings').select('attribution_enabled').eq('id', DEMO_COMPANY_ID).single()).data?.attribution_enabled, { timeout: 15_000 }).toBe(true);
 
   await page.goto(`/${LOCALE}/staff/help/analytics`);
   await expect(page.getByTestId('analytics-help-consent-code')).toContainText('CamperFlow.consent(true)', { timeout: 30_000 });
