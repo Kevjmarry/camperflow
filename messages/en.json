@@ -5169,10 +5169,27 @@
     "completeSaving": "Complete: you save {amount}",
     "total": "Total: {total} / month",
     "vatNote": "Prices exclude VAT. Monthly billing, cancel any time.",
-    "choose": "Choose this plan",
-    "paySoon": "Online payment is coming soon. Until then this sends us your choice by e-mail and we set it up for you.",
-    "mailSubject": "CamperFlow plan",
-    "mailBody": "Hi, we would like this plan:\nPlan: {plan}\nAdd-ons: {addons}\nTotal: {total} / month (excl. VAT)\n"
+    "choose": "Subscribe",
+    "working": "Opening…",
+    "update": "Update my plan",
+    "updateNote": "Changes apply now; Stripe charges or credits the difference for the rest of the month.",
+    "keepTrial": "You pay by card on Stripe’s secure page. Your trial continues: the first charge is on {date}.",
+    "payNow": "You pay by card on Stripe’s secure page; the first month is charged today.",
+    "notice": {
+      "activating": "Payment received. Activating your plan…",
+      "activated": "Your plan is active. Thank you!",
+      "cancelled": "Payment cancelled; nothing was charged.",
+      "updating": "Updating your plan…",
+      "updated": "Plan updated. It can take a few seconds to show here."
+    },
+    "errors": {
+      "exempt": "This is a demo company; it never pays.",
+      "prices_missing": "Online payment is not ready yet. Please write to info@camperflow.io.",
+      "already_subscribed": "You already pay for a plan. Reload the page to change it.",
+      "no_subscription": "No active subscription found. Reload the page and subscribe.",
+      "managers_only": "Only an admin or manager can change the plan.",
+      "failed": "Something went wrong. Please try again."
+    }
   },
   "billingBanner": {
     "trialEnding": "Your free trial ends in {days} days. Choose a plan to keep everything running.",

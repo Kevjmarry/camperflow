@@ -5169,10 +5169,27 @@
     "completeSaving": "Komplett: Sie sparen {amount}",
     "total": "Gesamt: {total} / Monat",
     "vatNote": "Preise zzgl. MwSt. Monatliche Abrechnung, jederzeit kündbar.",
-    "choose": "Diesen Tarif wählen",
-    "paySoon": "Online-Zahlung kommt bald. Bis dahin sendet dies uns Ihre Wahl per E-Mail und wir richten alles ein.",
-    "mailSubject": "CamperFlow-Tarif",
-    "mailBody": "Hallo, wir möchten diesen Tarif:\nTarif: {plan}\nAdd-ons: {addons}\nGesamt: {total} / Monat (zzgl. MwSt.)\n"
+    "choose": "Abonnieren",
+    "working": "Wird geöffnet…",
+    "update": "Tarif aktualisieren",
+    "updateNote": "Änderungen gelten sofort; Stripe berechnet oder erstattet die Differenz für den Rest des Monats.",
+    "keepTrial": "Sie zahlen per Karte auf der sicheren Stripe-Seite. Ihr Test läuft weiter: erste Abbuchung am {date}.",
+    "payNow": "Sie zahlen per Karte auf der sicheren Stripe-Seite; der erste Monat wird heute abgebucht.",
+    "notice": {
+      "activating": "Zahlung erhalten. Ihr Tarif wird aktiviert…",
+      "activated": "Ihr Tarif ist aktiv. Vielen Dank!",
+      "cancelled": "Zahlung abgebrochen; es wurde nichts abgebucht.",
+      "updating": "Tarif wird aktualisiert…",
+      "updated": "Tarif aktualisiert. Die Anzeige kann einige Sekunden dauern."
+    },
+    "errors": {
+      "exempt": "Dies ist eine Demo-Firma; sie zahlt nie.",
+      "prices_missing": "Online-Zahlung ist noch nicht bereit. Bitte schreiben Sie an info@camperflow.io.",
+      "already_subscribed": "Sie zahlen bereits für einen Tarif. Laden Sie die Seite neu, um ihn zu ändern.",
+      "no_subscription": "Kein aktives Abo gefunden. Laden Sie die Seite neu und abonnieren Sie.",
+      "managers_only": "Nur Admins oder Manager können den Tarif ändern.",
+      "failed": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+    }
   },
   "billingBanner": {
     "trialEnding": "Ihre Testphase endet in {days} Tagen. Wählen Sie einen Tarif, damit alles weiterläuft.",

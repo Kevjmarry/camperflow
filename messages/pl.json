@@ -5169,10 +5169,27 @@
     "completeSaving": "Komplet: oszczędzasz {amount}",
     "total": "Razem: {total} / miesiąc",
     "vatNote": "Ceny netto (bez VAT). Płatność miesięczna, rezygnacja w każdej chwili.",
-    "choose": "Wybierz ten plan",
-    "paySoon": "Płatność online już wkrótce. Do tego czasu przycisk wyśle nam Twój wybór e-mailem, a my wszystko ustawimy.",
-    "mailSubject": "Plan CamperFlow",
-    "mailBody": "Dzień dobry, chcemy ten plan:\nPlan: {plan}\nDodatki: {addons}\nRazem: {total} / miesiąc (netto)\n"
+    "choose": "Subskrybuj",
+    "working": "Otwieranie…",
+    "update": "Zaktualizuj plan",
+    "updateNote": "Zmiany obowiązują od razu; Stripe dolicza lub zwraca różnicę za resztę miesiąca.",
+    "keepTrial": "Płacisz kartą na bezpiecznej stronie Stripe. Okres próbny trwa dalej: pierwsza płatność {date}.",
+    "payNow": "Płacisz kartą na bezpiecznej stronie Stripe; pierwszy miesiąc jest pobierany dziś.",
+    "notice": {
+      "activating": "Płatność otrzymana. Aktywujemy Twój plan…",
+      "activated": "Twój plan jest aktywny. Dziękujemy!",
+      "cancelled": "Płatność anulowana; nic nie zostało pobrane.",
+      "updating": "Aktualizujemy Twój plan…",
+      "updated": "Plan zaktualizowany. Wyświetlenie może potrwać kilka sekund."
+    },
+    "errors": {
+      "exempt": "To firma demo; nigdy nie płaci.",
+      "prices_missing": "Płatność online nie jest jeszcze gotowa. Napisz na info@camperflow.io.",
+      "already_subscribed": "Masz już opłacony plan. Odśwież stronę, aby go zmienić.",
+      "no_subscription": "Nie znaleziono aktywnej subskrypcji. Odśwież stronę i zasubskrybuj.",
+      "managers_only": "Plan może zmienić tylko admin lub menedżer.",
+      "failed": "Coś poszło nie tak. Spróbuj ponownie."
+    }
   },
   "billingBanner": {
     "trialEnding": "Okres próbny kończy się za {days} dni. Wybierz plan, aby wszystko działało dalej.",

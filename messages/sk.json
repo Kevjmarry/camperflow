@@ -5169,10 +5169,27 @@
     "completeSaving": "Komplet: ušetríte {amount}",
     "total": "Spolu: {total} / mesiac",
     "vatNote": "Ceny bez DPH. Mesačná platba, zrušiteľné kedykoľvek.",
-    "choose": "Vybrať tento plán",
-    "paySoon": "Online platba čoskoro. Dovtedy nám tlačidlo pošle vašu voľbu e-mailom a všetko nastavíme.",
-    "mailSubject": "Plán CamperFlow",
-    "mailBody": "Dobrý deň, chceli by sme tento plán:\nPlán: {plan}\nDoplnky: {addons}\nSpolu: {total} / mesiac (bez DPH)\n"
+    "choose": "Predplatiť",
+    "working": "Otvára sa…",
+    "update": "Aktualizovať plán",
+    "updateNote": "Zmeny platia hneď; Stripe doúčtuje alebo vráti rozdiel za zvyšok mesiaca.",
+    "keepTrial": "Platíte kartou na zabezpečenej stránke Stripe. Skúšobná doba pokračuje: prvá platba bude {date}.",
+    "payNow": "Platíte kartou na zabezpečenej stránke Stripe; prvý mesiac sa strhne dnes.",
+    "notice": {
+      "activating": "Platba prijatá. Aktivujeme váš plán…",
+      "activated": "Váš plán je aktívny. Ďakujeme!",
+      "cancelled": "Platba zrušená; nič sa nestrhlo.",
+      "updating": "Aktualizujeme váš plán…",
+      "updated": "Plán aktualizovaný. Zobrazenie môže trvať pár sekúnd."
+    },
+    "errors": {
+      "exempt": "Toto je demo firma; nikdy neplatí.",
+      "prices_missing": "Online platba ešte nie je pripravená. Napíšte nám na info@camperflow.io.",
+      "already_subscribed": "Plán už platíte. Obnovte stránku a zmeňte ho.",
+      "no_subscription": "Nenašli sme aktívne predplatné. Obnovte stránku a predplaťte si.",
+      "managers_only": "Plán môže meniť len admin alebo manažér.",
+      "failed": "Niečo sa pokazilo. Skúste to znova."
+    }
   },
   "billingBanner": {
     "trialEnding": "Skúšobná doba končí o {days} dní. Vyberte si plán, aby všetko bežalo ďalej.",

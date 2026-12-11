@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { isPaying } from '@/lib/billing/stripePrices'
 import {
   ADDON_PRICES, PAID_ADDONS, PLAN_CATALOG, PLAN_KEYS, daysLeft, isPlanKey, monthlyTotal, smallestPlanFor,
   type BillingStatus, type PaidAddon, type PlanKey,
@@ -10,8 +11,8 @@ import {
 
 // "Your plan" (plans & add-ons PR A, migration 160): trial / grace / limited state with days
 // left, each paid add-on (on, trial, off) with its price at the chosen plan size, and a plan
-// picker with the monthly total. Paying online comes in PR B; until then the button e-mails
-// CamperFlow with the choice. Managers only (the billing page checks it).
+// picker with the monthly total. PR B: Subscribe opens Stripe Checkout (trial days kept);
+// a paying company updates its plan in place (prorated). Managers only (the billing page checks it).
 
 type AddonRow = { addon_key: string; enabled: boolean; trial_ends_at: string | null }
 
@@ -27,6 +28,10 @@ export default function YourPlan() {
   const [plan, setPlan] = useState<PlanKey>('core')
   const [pick, setPick] = useState<Record<PaidAddon, boolean>>({ online_booking: true, digital_contracts: true })
   const [failed, setFailed] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<'activating' | 'activated' | 'cancelled' | 'updating' | 'updated' | null>(null)
+  const [reload, setReload] = useState(0)
 
   useEffect(() => {
     let alive = true
@@ -45,10 +50,34 @@ export default function YourPlan() {
         companyId ? supabase.from('staff_profiles').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('active', true) : Promise.resolve({ count: 0 }),
       ])
       if (!alive) return
+      const rows = ((a as { data: AddonRow[] | null }).data ?? [])
       setStatus(st)
-      setAddons(((a as { data: AddonRow[] | null }).data ?? []))
+      setAddons(rows)
       setPlan(isPlanKey(st.plan) ? st.plan : smallestPlanFor(v.count ?? 0, p.count ?? 0) ?? 'pro')
+      // Paying: the picker starts at what they pay for now.
+      if (isPaying(st.subscription_status) && !st.exempt) {
+        const paid = (k: PaidAddon) => rows.some((r) => r.addon_key === k && r.enabled && !r.trial_ends_at)
+        setPick({ online_booking: paid('online_booking'), digital_contracts: paid('digital_contracts') })
+      }
     })().catch(() => { if (alive) setFailed(true) })
+    return () => { alive = false }
+  }, [supabase, reload])
+
+  // Back from Stripe Checkout: wait for the webhook to switch the company to paying.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('checkout')
+    if (q === 'cancelled') { setNotice('cancelled'); return }
+    if (q !== 'success') return
+    setNotice('activating')
+    let alive = true
+    let tries = 0
+    const tick = async () => {
+      const { data } = await supabase.rpc('my_billing_status')
+      if (!alive) return
+      if (data && isPaying((data as BillingStatus).subscription_status)) { setNotice('activated'); setReload((n) => n + 1); return }
+      if (++tries < 20) setTimeout(tick, 3000)
+    }
+    void tick()
     return () => { alive = false }
   }, [supabase])
 
@@ -73,13 +102,31 @@ export default function YourPlan() {
       default: return status.exempt ? t('state.exempt') : t('state.active', { plan: status.plan ? t(`plans.${status.plan}`) : '—' })
     }
   })()
-  const mail = `mailto:info@camperflow.io?subject=${encodeURIComponent(t('mailSubject'))}&body=${encodeURIComponent(t('mailBody', {
-    plan: t(`plans.${plan}`), addons: PAID_ADDONS.filter((k) => pick[k]).map((k) => t(`addons.${k}`)).join(', ') || '—', total: money(total.total),
-  }))}`
+  const paying = isPaying(status.subscription_status)
+  const keepsTrial = !paying && status.state === 'trial' && daysLeft(status.trial_ends_at) > 2
+  const submit = async () => {
+    setBusy(true); setError(null)
+    try {
+      const res = await fetch(paying ? '/api/billing/change' : '/api/billing/checkout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan, addons: pick, locale }),
+      })
+      const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
+      if (!res.ok) { setError(json.error ?? 'failed'); setBusy(false); return }
+      if (json.url) { window.location.assign(json.url); return }
+      setNotice('updated'); setBusy(false); setReload((n) => n + 1)
+    } catch { setError('failed'); setBusy(false) }
+  }
+  const errorText = (code: string) => (['exempt', 'prices_missing', 'already_subscribed', 'no_subscription', 'managers_only'].includes(code) ? t(`errors.${code}`) : t('errors.failed'))
 
   return (
     <section data-testid="your-plan" data-state={status.state} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
       <h2 style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>{t('title')}</h2>
+      {notice && (
+        <p role="status" data-testid={`your-plan-notice-${notice}`} style={{ ...card, margin: 0, fontSize: 14, borderColor: notice === 'cancelled' ? 'rgb(var(--border))' : 'rgb(var(--success) / 0.5)' }}>
+          {t(`notice.${notice}`)}
+        </p>
+      )}
 
       <div style={{ ...card, borderColor: status.state === 'limited' || status.state === 'past_due' ? 'rgb(var(--danger) / 0.5)' : 'rgb(var(--border))' }} data-testid="your-plan-state">
         <strong style={{ fontSize: 15 }}>{stateText}</strong>
@@ -126,9 +173,13 @@ export default function YourPlan() {
           </p>
           <p style={muted}>{t('vatNote')}</p>
           <div>
-            <a href={mail} className="btn btn-primary" data-testid="your-plan-choose" style={{ textDecoration: 'none' }}>{t('choose')}</a>
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={submit}
+              data-testid={paying ? 'your-plan-update' : 'your-plan-subscribe'}>
+              {busy ? t('working') : paying ? t('update') : t('choose')}
+            </button>
           </div>
-          <p style={muted}>{t('paySoon')}</p>
+          {error && <p role="alert" data-testid="your-plan-error" data-error={error} style={{ ...muted, color: 'rgb(var(--danger))' }}>{errorText(error)}</p>}
+          <p style={muted} data-testid="your-plan-pay-note">{paying ? t('updateNote') : keepsTrial ? t('keepTrial', { date: date(status.trial_ends_at) }) : t('payNow')}</p>
         </div>
       )}
     </section>

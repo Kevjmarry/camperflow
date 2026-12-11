@@ -1,7 +1,63 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createServiceClient } from '@/lib/supabase/server'
-import { PRICE_PLAN_MAP } from '@/lib/billing/plans'
+import { PLAN_CATALOG, PAID_ADDONS } from '@/lib/billing/catalog'
+import { accessFromItems, isPaying } from '@/lib/billing/stripePrices'
+
+type Service = ReturnType<typeof createServiceClient>
+
+/**
+ * A subscription's state → the company: status, plan and limits, and the paid add-ons
+ * (on while paying and in the subscription; off when removed, cancelled or paused — a running
+ * trial is left alone). Free add-ons and billing-exempt (demo) companies are never touched.
+ */
+async function syncSubscription(supabase: Service, sub: Stripe.Subscription): Promise<string | null> {
+  const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer.id
+  const { data: company } = await supabase.from('companies')
+    .select('id, billing_exempt').eq('stripe_customer_id', customerId).maybeSingle()
+  if (!company) return null // e.g. a website checkout before its company exists (stripe-signup links it)
+
+  const status = sub.pause_collection ? 'paused' : sub.status
+  const access = accessFromItems(sub.items.data.map((it) => ({ lookupKey: it.price?.lookup_key ?? null, priceId: it.price?.id ?? null })))
+  if (access.unknown.length) console.warn('[webhooks/stripe] unknown prices %s for customer %s', access.unknown.join(','), customerId)
+
+  const update: Record<string, unknown> = { subscription_status: status, stripe_subscription_id: sub.id }
+  if (access.plan) {
+    const p = PLAN_CATALOG[access.plan]
+    update.subscription_plan = access.plan
+    update.included_vehicles = p.vehicles
+    update.included_staff = p.staff
+    update.max_extra_vehicles = 0
+    update.max_extra_staff = 0
+    const [vehiclesRes, staffRes] = await Promise.all([
+      supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('company_id', company.id),
+      supabase.from('staff_profiles').select('id', { count: 'exact', head: true }).eq('company_id', company.id).eq('active', true),
+    ])
+    update.over_limit = (vehiclesRes.count ?? 0) > p.vehicles || (staffRes.count ?? 0) > p.staff
+  }
+  const { error } = await supabase.from('companies').update(update).eq('id', company.id)
+  if (error) return error.message
+
+  if (company.billing_exempt) return null
+  const paying = isPaying(status)
+  const { data: rows } = await supabase.from('company_addons')
+    .select('addon_key, enabled, trial_ends_at').eq('company_id', company.id).in('addon_key', PAID_ADDONS as unknown as string[])
+  const now = Date.now()
+  for (const key of PAID_ADDONS) {
+    const row = (rows ?? []).find((r) => r.addon_key === key) as { enabled: boolean; trial_ends_at: string | null } | undefined
+    if (paying && access.addons[key]) {
+      const { error: e } = await supabase.from('company_addons').upsert(
+        { company_id: company.id, addon_key: key, enabled: true, included_in_plan: true, trial_ends_at: null, activated_at: new Date().toISOString() },
+        { onConflict: 'company_id,addon_key' })
+      if (e) return e.message
+    } else if (row?.enabled && !(row.trial_ends_at && Date.parse(row.trial_ends_at) > now)) {
+      const { error: e } = await supabase.from('company_addons')
+        .update({ enabled: false, included_in_plan: false }).eq('company_id', company.id).eq('addon_key', key)
+      if (e) return e.message
+    }
+  }
+  return null
+}
 
 export async function POST(request: NextRequest) {
   const stripeKey = process.env.STRIPE_SECRET_KEY
@@ -28,55 +84,41 @@ export async function POST(request: NextRequest) {
 
   const supabase = createServiceClient()
 
-  if (
+  if (event.type === 'checkout.session.completed') {
+    // In-app checkout (PR B): link the company named in the session to its Stripe customer,
+    // then apply the subscription (its own events may arrive before this link exists).
+    const session = event.data.object as Stripe.Checkout.Session
+    const companyId = session.metadata?.company_id
+    const customerId = typeof session.customer === 'string' ? session.customer : session.customer?.id
+    const subId = typeof session.subscription === 'string' ? session.subscription : session.subscription?.id
+    if (session.mode === 'subscription' && companyId && customerId && subId) {
+      const { data: company } = await supabase.from('companies')
+        .select('id, billing_exempt, stripe_customer_id').eq('id', companyId).maybeSingle()
+      if (company && !company.billing_exempt && (!company.stripe_customer_id || company.stripe_customer_id === customerId)) {
+        const { error } = await supabase.from('companies')
+          .update({ stripe_customer_id: customerId, stripe_subscription_id: subId }).eq('id', company.id)
+        if (error) {
+          console.error('[webhooks/stripe] link failed company=%s error=%s', companyId, error.message)
+          return NextResponse.json({ error: 'DB update failed' }, { status: 500 })
+        }
+        const failed = await syncSubscription(supabase, await stripe.subscriptions.retrieve(subId))
+        if (failed) {
+          console.error('[webhooks/stripe] sync failed event=%s company=%s error=%s', event.type, companyId, failed)
+          return NextResponse.json({ error: 'DB update failed' }, { status: 500 })
+        }
+      } else if (company) {
+        console.warn('[webhooks/stripe] checkout for company %s not linked (exempt or other customer)', companyId)
+      }
+    }
+  } else if (
+    event.type === 'customer.subscription.created' ||
     event.type === 'customer.subscription.updated' ||
     event.type === 'customer.subscription.deleted'
   ) {
     const sub = event.data.object as Stripe.Subscription
-    const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer.id
-    const priceId = sub.items.data[0]?.price?.id ?? null
-    const planConfig = priceId ? (PRICE_PLAN_MAP[priceId] ?? null) : null
-    if (priceId && !planConfig) {
-      console.warn('[webhooks/stripe] unknown price ID %s — plan/limits not updated for customer %s', priceId, customerId)
-    }
-
-    const update: Record<string, unknown> = { subscription_status: sub.status }
-    if (planConfig) {
-      update.subscription_plan    = planConfig.plan
-      update.included_vehicles    = planConfig.included_vehicles
-      update.included_staff       = planConfig.included_staff
-      update.max_extra_vehicles   = planConfig.max_extra_vehicles
-      update.max_extra_staff      = planConfig.max_extra_staff
-    }
-
-    // Compute over_limit against new plan limits (requires over_limit boolean column on companies)
-    if (planConfig) {
-      const { data: company } = await supabase
-        .from('companies')
-        .select('id')
-        .eq('stripe_customer_id', customerId)
-        .maybeSingle()
-
-      if (company) {
-        const [vehiclesRes, staffRes] = await Promise.all([
-          supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('company_id', company.id),
-          supabase.from('staff_profiles').select('id', { count: 'exact', head: true }).eq('company_id', company.id).eq('active', true),
-        ])
-        const vehicleCount = vehiclesRes.count ?? 0
-        const staffCount = staffRes.count ?? 0
-        update.over_limit =
-          vehicleCount > planConfig.included_vehicles ||
-          staffCount > planConfig.included_staff
-      }
-    }
-
-    const { error } = await supabase
-      .from('companies')
-      .update(update)
-      .eq('stripe_customer_id', customerId)
-
-    if (error) {
-      console.error('[webhooks/stripe] update failed event=%s customer=%s error=%s', event.type, customerId, error.message)
+    const failed = await syncSubscription(supabase, sub)
+    if (failed) {
+      console.error('[webhooks/stripe] update failed event=%s subscription=%s error=%s', event.type, sub.id, failed)
       return NextResponse.json({ error: 'DB update failed' }, { status: 500 })
     }
   } else if (event.type === 'invoice.payment_failed') {

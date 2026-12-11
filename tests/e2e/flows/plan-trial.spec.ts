@@ -124,7 +124,7 @@ test('Your plan: the exempt demo has no picker; in a trial the picker adds up pl
   await expect(page.getByTestId('your-plan-complete')).toHaveCount(0);
   await page.getByTestId('your-plan-option-starter').click();
   await expect(page.getByTestId('your-plan-total')).toHaveAttribute('data-total', '44');
-  await expect(page.getByTestId('your-plan-choose')).toHaveAttribute('href', /^mailto:info@camperflow\.io\?subject=/);
+  await expect(page.getByTestId('your-plan-subscribe')).toBeVisible();
 });
 
 test('sign-up remembers the plan from the website link', async ({ page }) => {
