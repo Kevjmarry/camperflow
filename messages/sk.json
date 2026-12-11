@@ -5018,6 +5018,49 @@
       "googleHelp": "Súbor pre Google Ads obsahuje rezervácie potvrdené zo žiadostí z widgetu za posledných 90 dní, ktoré prišli z kliknutia na reklamu Google. V Google Ads ho nahrajte v časti Ciele → Konverzie → Nahrávania. Názov konverzie sa musí presne zhodovať s vašou konverznou akciou. Súbor rezervácií pokrýva obdobie vyššie.",
       "done": "{n, plural, =0 {Žiadne riadky na export: súbor obsahuje len hlavičky.} one {Exportovaný # riadok.} few {Exportované # riadky.} other {Exportovaných # riadkov.}}",
       "failed": "Súbor sa nepodarilo vytvoriť. Skúste to znova."
+    },
+    "tabs": {
+      "label": "Prehľad",
+      "earnings": "Príjmy",
+      "requests": "Dopyty a zdroje"
+    },
+    "requests": {
+      "loading": "Načítavajú sa dopyty…",
+      "loadFailed": "Dopyty sa nepodarilo načítať. Skúste to znova.",
+      "tiles": {
+        "requests": "Dopyty",
+        "confirmed": "Potvrdené",
+        "rate": "Miera potvrdenia",
+        "value": "Hodnota potvrdených"
+      },
+      "basis": "Dopyty z widgetu podľa dátumu odoslania. Hodnota = koľko majú potvrdené rezervácie hodnotu (zrušené rezervácie sa rátajú ako 0).",
+      "empty": "V tomto období neprišli žiadne dopyty z widgetu.",
+      "bySource": "Podľa zdroja",
+      "byOutcome": "Podľa výsledku",
+      "byVan": "Podľa vozidla",
+      "byMonth": "Podľa mesiaca (dátum odoslania)",
+      "barText": "{requests} dop. · {confirmed} potvrdené · {value}",
+      "direct": "Priamo / neznáme",
+      "noChannel": "Iné",
+      "sourceHelp": "Zdroje sa zaznamenávajú, len keď je zapnuté sledovanie zdrojov (stránka Vloženie widgetu), a len pri návštevníkoch, ktorí prijali marketingové cookies. Ostatné dopyty sa rátajú ako priamo / neznáme.",
+      "unknownVan": "Zmazané vozidlo",
+      "noVan": "Bez vozidla",
+      "cols": {
+        "source": "Zdroj",
+        "van": "Vozidlo",
+        "month": "Mesiac",
+        "requests": "Dopyty",
+        "confirmed": "Potvrdené",
+        "rate": "Miera",
+        "value": "Hodnota"
+      },
+      "outcomes": {
+        "pending": "Čaká",
+        "confirmed": "Potvrdené",
+        "declined": "Zamietnuté",
+        "expired": "Vypršané",
+        "cancelled": "Zrušené"
+      }
     }
   }
 }

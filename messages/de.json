@@ -5018,6 +5018,49 @@
       "googleHelp": "Die Google-Ads-Datei enthält Buchungen aus Widget-Anfragen der letzten 90 Tage, die über einen Google-Anzeigenklick kamen. Laden Sie sie in Google Ads unter Ziele → Conversions → Uploads hoch. Der Conversion-Name muss genau Ihrer Conversion-Aktion entsprechen. Die Buchungsdatei umfasst den Zeitraum oben.",
       "done": "{n, plural, =0 {Keine Zeilen zum Exportieren: Die Datei enthält nur die Überschriften.} one {# Zeile exportiert.} other {# Zeilen exportiert.}}",
       "failed": "Die Datei konnte nicht erstellt werden. Bitte erneut versuchen."
+    },
+    "tabs": {
+      "label": "Bericht",
+      "earnings": "Einnahmen",
+      "requests": "Anfragen & Quellen"
+    },
+    "requests": {
+      "loading": "Anfragen werden geladen…",
+      "loadFailed": "Die Anfragen konnten nicht geladen werden. Bitte erneut versuchen.",
+      "tiles": {
+        "requests": "Anfragen",
+        "confirmed": "Bestätigt",
+        "rate": "Bestätigungsquote",
+        "value": "Wert der bestätigten"
+      },
+      "basis": "Widget-Anfragen nach Sendedatum gezählt. Wert = was die bestätigten Buchungen wert sind (stornierte Buchungen zählen 0).",
+      "empty": "In diesem Zeitraum wurden keine Widget-Anfragen gesendet.",
+      "bySource": "Nach Quelle",
+      "byOutcome": "Nach Ergebnis",
+      "byVan": "Nach Fahrzeug",
+      "byMonth": "Nach Monat (Sendedatum)",
+      "barText": "{requests} Anfr. · {confirmed} bestätigt · {value}",
+      "direct": "Direkt / unbekannt",
+      "noChannel": "Sonstige",
+      "sourceHelp": "Quellen werden nur erfasst, solange die Quellenerfassung an ist (Seite Widget einbetten), und nur für Besucher, die Marketing-Cookies akzeptiert haben. Alle anderen Anfragen zählen als direkt / unbekannt.",
+      "unknownVan": "Gelöschtes Fahrzeug",
+      "noVan": "Kein Fahrzeug",
+      "cols": {
+        "source": "Quelle",
+        "van": "Fahrzeug",
+        "month": "Monat",
+        "requests": "Anfragen",
+        "confirmed": "Bestätigt",
+        "rate": "Quote",
+        "value": "Wert"
+      },
+      "outcomes": {
+        "pending": "Offen",
+        "confirmed": "Bestätigt",
+        "declined": "Abgelehnt",
+        "expired": "Abgelaufen",
+        "cancelled": "Storniert"
+      }
     }
   }
 }

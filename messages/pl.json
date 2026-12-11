@@ -5018,6 +5018,49 @@
       "googleHelp": "Plik Google Ads zawiera rezerwacje potwierdzone z zapytań z widżetu z ostatnich 90 dni, które pochodziły z kliknięcia reklamy Google. W Google Ads prześlij go w sekcji Cele → Konwersje → Przesłane pliki. Nazwa konwersji musi dokładnie odpowiadać Twojemu działaniu konwersji. Plik rezerwacji obejmuje okres powyżej.",
       "done": "{n, plural, =0 {Brak wierszy do eksportu: plik zawiera tylko nagłówki.} one {Wyeksportowano # wiersz.} few {Wyeksportowano # wiersze.} many {Wyeksportowano # wierszy.} other {Wyeksportowano # wierszy.}}",
       "failed": "Nie udało się utworzyć pliku. Spróbuj ponownie."
+    },
+    "tabs": {
+      "label": "Raport",
+      "earnings": "Przychody",
+      "requests": "Zapytania i źródła"
+    },
+    "requests": {
+      "loading": "Ładowanie zapytań…",
+      "loadFailed": "Nie udało się wczytać zapytań. Spróbuj ponownie.",
+      "tiles": {
+        "requests": "Zapytania",
+        "confirmed": "Potwierdzone",
+        "rate": "Odsetek potwierdzeń",
+        "value": "Wartość potwierdzonych"
+      },
+      "basis": "Zapytania z widżetu liczone według daty wysłania. Wartość = ile są warte potwierdzone rezerwacje (anulowane liczą się jako 0).",
+      "empty": "W tym okresie nie wysłano żadnych zapytań z widżetu.",
+      "bySource": "Według źródła",
+      "byOutcome": "Według wyniku",
+      "byVan": "Według pojazdu",
+      "byMonth": "Według miesiąca (data wysłania)",
+      "barText": "{requests} zap. · {confirmed} potw. · {value}",
+      "direct": "Bezpośrednio / nieznane",
+      "noChannel": "Inne",
+      "sourceHelp": "Źródła są zapisywane tylko przy włączonym śledzeniu źródeł (strona Osadzanie widżetu) i tylko dla odwiedzających, którzy zaakceptowali marketingowe cookies. Pozostałe zapytania liczą się jako bezpośrednio / nieznane.",
+      "unknownVan": "Usunięty pojazd",
+      "noVan": "Bez pojazdu",
+      "cols": {
+        "source": "Źródło",
+        "van": "Pojazd",
+        "month": "Miesiąc",
+        "requests": "Zapytania",
+        "confirmed": "Potwierdzone",
+        "rate": "Odsetek",
+        "value": "Wartość"
+      },
+      "outcomes": {
+        "pending": "Oczekuje",
+        "confirmed": "Potwierdzone",
+        "declined": "Odrzucone",
+        "expired": "Wygasłe",
+        "cancelled": "Anulowane"
+      }
     }
   }
 }

@@ -5018,6 +5018,49 @@
       "googleHelp": "Soubor pro Google Ads obsahuje rezervace potvrzené z žádostí z widgetu za posledních 90 dní, které přišly z kliknutí na reklamu Google. V Google Ads ho nahrajte v části Cíle → Konverze → Nahrávání. Název konverze se musí přesně shodovat s vaší konverzní akcí. Soubor rezervací pokrývá období výše.",
       "done": "{n, plural, =0 {Žádné řádky k exportu: soubor obsahuje jen záhlaví.} one {Exportován # řádek.} few {Exportovány # řádky.} other {Exportováno # řádků.}}",
       "failed": "Soubor se nepodařilo vytvořit. Zkuste to znovu."
+    },
+    "tabs": {
+      "label": "Přehled",
+      "earnings": "Příjmy",
+      "requests": "Poptávky a zdroje"
+    },
+    "requests": {
+      "loading": "Načítají se poptávky…",
+      "loadFailed": "Poptávky se nepodařilo načíst. Zkuste to znovu.",
+      "tiles": {
+        "requests": "Poptávky",
+        "confirmed": "Potvrzené",
+        "rate": "Míra potvrzení",
+        "value": "Hodnota potvrzených"
+      },
+      "basis": "Poptávky z widgetu podle data odeslání. Hodnota = kolik mají potvrzené rezervace hodnotu (zrušené rezervace se počítají jako 0).",
+      "empty": "V tomto období nepřišly žádné poptávky z widgetu.",
+      "bySource": "Podle zdroje",
+      "byOutcome": "Podle výsledku",
+      "byVan": "Podle vozidla",
+      "byMonth": "Podle měsíce (datum odeslání)",
+      "barText": "{requests} popt. · {confirmed} potvrz. · {value}",
+      "direct": "Přímo / neznámé",
+      "noChannel": "Jiné",
+      "sourceHelp": "Zdroje se zaznamenávají, jen když je zapnuté sledování zdrojů (stránka Vložení widgetu), a jen u návštěvníků, kteří přijali marketingové cookies. Ostatní poptávky se počítají jako přímo / neznámé.",
+      "unknownVan": "Smazané vozidlo",
+      "noVan": "Bez vozidla",
+      "cols": {
+        "source": "Zdroj",
+        "van": "Vozidlo",
+        "month": "Měsíc",
+        "requests": "Poptávky",
+        "confirmed": "Potvrzené",
+        "rate": "Míra",
+        "value": "Hodnota"
+      },
+      "outcomes": {
+        "pending": "Čeká",
+        "confirmed": "Potvrzené",
+        "declined": "Zamítnuté",
+        "expired": "Vypršelé",
+        "cancelled": "Zrušené"
+      }
     }
   }
 }

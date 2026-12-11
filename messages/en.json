@@ -5018,6 +5018,49 @@
       "googleHelp": "The Google Ads file lists bookings confirmed from widget requests in the last 90 days that came from a Google ad click. In Google Ads, upload it under Goals → Conversions → Uploads. The conversion name must match your conversion action exactly. The bookings file covers the period above.",
       "done": "{n, plural, =0 {No rows to export: the file has only the headers.} one {# row exported.} other {# rows exported.}}",
       "failed": "Couldn't create the file. Please try again."
+    },
+    "tabs": {
+      "label": "Report",
+      "earnings": "Earnings",
+      "requests": "Requests & sources"
+    },
+    "requests": {
+      "loading": "Loading requests…",
+      "loadFailed": "Could not load the requests. Try again.",
+      "tiles": {
+        "requests": "Requests",
+        "confirmed": "Confirmed",
+        "rate": "Confirmed rate",
+        "value": "Value of confirmed"
+      },
+      "basis": "Widget requests counted by the date they were sent. Value = what the confirmed bookings are worth (cancelled bookings count as 0).",
+      "empty": "No widget requests were sent in this period.",
+      "bySource": "By source",
+      "byOutcome": "By outcome",
+      "byVan": "By van",
+      "byMonth": "By month (date sent)",
+      "barText": "{requests} req · {confirmed} confirmed · {value}",
+      "direct": "Direct / unknown",
+      "noChannel": "Other",
+      "sourceHelp": "Sources are recorded only while source tracking is on (Widget embed page) and only for visitors who accepted marketing cookies. All other requests count as direct / unknown.",
+      "unknownVan": "Deleted van",
+      "noVan": "No van",
+      "cols": {
+        "source": "Source",
+        "van": "Van",
+        "month": "Month",
+        "requests": "Requests",
+        "confirmed": "Confirmed",
+        "rate": "Rate",
+        "value": "Value"
+      },
+      "outcomes": {
+        "pending": "Waiting",
+        "confirmed": "Confirmed",
+        "declined": "Declined",
+        "expired": "Expired",
+        "cancelled": "Cancelled"
+      }
     }
   }
 }

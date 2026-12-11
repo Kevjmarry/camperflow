@@ -44,6 +44,8 @@ export const EARNING_STATUSES = ['confirmed', 'on_rent', 'completed'] as const
 export interface EarningRow {
   id: string
   bookingNumber: string
+  /** Booking status (draft, confirmed, on_rent, completed, cancelled…). */
+  status?: string
   vehicleId: string | null
   pickupDate: string   // YYYY-MM-DD in the company time zone
   returnDate: string
@@ -67,7 +69,7 @@ export interface Earnings {
 }
 
 type BookingRow = {
-  id: string; booking_number: string | null; vehicle_id: string | null; pickup_at: string | null; return_at: string | null
+  id: string; booking_number: string | null; status?: string | null; vehicle_id: string | null; pickup_at: string | null; return_at: string | null
   agreed_price: unknown; import_total: unknown; request: Record<string, unknown> | null
 }
 
@@ -96,7 +98,7 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
   const from = new Date(Date.parse(`${fromDate}T00:00:00Z`) - 86_400_000).toISOString()
   const to = new Date(Date.parse(`${toDate}T00:00:00Z`) + 86_400_000).toISOString()
   let query = supabase.from('bookings')
-    .select('id, booking_number, vehicle_id, pickup_at, return_at, agreed_price, import_total:source_metadata->raw->>total, request:staff_metadata->booking_request')
+    .select('id, booking_number, status, vehicle_id, pickup_at, return_at, agreed_price, import_total:source_metadata->raw->>total, request:staff_metadata->booking_request')
     .eq('company_id', companyId)
   query = bookingIds
     ? query.in('id', bookingIds.length ? bookingIds : ['00000000-0000-0000-0000-000000000000'])
@@ -148,7 +150,7 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
     const t = bookingTotal({ ...parts, agreedPrice: b.agreed_price })
     const nights = Math.max(0, Math.round((Date.parse(`${returnDate}T00:00:00Z`) - Date.parse(`${pickupDate}T00:00:00Z`)) / 86_400_000))
     return {
-      id: b.id, bookingNumber: b.booking_number ?? '', vehicleId: b.vehicle_id, pickupDate, returnDate, nights,
+      id: b.id, bookingNumber: b.booking_number ?? '', status: b.status ?? undefined, vehicleId: b.vehicle_id, pickupDate, returnDate, nights,
       amount: t.amount, source: t.source, withoutAgreed: bookingTotal(parts), earned: new Date(b.return_at!).getTime() <= now.getTime(),
       request: typeof req?.request_id === 'string' ? requests.get(req.request_id) ?? null : null,
     }

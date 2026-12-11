@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useCanManage } from '@/components/staff/useCanManage'
 import { loadEarnings, type Earnings, type EarningRow } from '@/lib/finance/bookingTotal'
 import { bookingsCsv, googleAdsCsv, googleAdsRows } from '@/lib/finance/conversionExport'
+import RequestsReport from '@/components/staff/reports/RequestsReport'
 
 // Earnings report: earned (trip ended) and upcoming (still to come) for the chosen period, by
 // month and by van, with tiles, a stacked month chart (tap a month to read it) and tables.
@@ -76,6 +77,8 @@ export default function EarningsReport() {
     (typeof window !== 'undefined' && window.localStorage.getItem(CONV_NAME_KEY)) || 'Confirmed booking')
   const [exporting, setExporting] = useState(false)
   const [exportMsg, setExportMsg] = useState<string | null>(null)
+  // Step 4: Requests & sources tab (online_booking add-on), same period as the earnings.
+  const [tab, setTab] = useState<'earnings' | 'requests'>('earnings')
 
   const range = period.kind === 'year'
     ? { from: `${period.year}-01-01`, to: `${period.year + 1}-01-01` }
@@ -120,7 +123,9 @@ export default function EarningsReport() {
         .eq('company_id', companyId).eq('status', 'confirmed').gte('created_at', since)
         .not('booking_id', 'is', null).not('attribution', 'is', null).limit(1000)
       const ids = ((reqs ?? []) as { booking_id: string }[]).map((r) => r.booking_id)
-      const e = ids.length ? await loadEarnings(supabase, companyId, '', '', ids) : { ...data, rows: [] }
+      const loaded = ids.length ? await loadEarnings(supabase, companyId, '', '', ids) : { ...data, rows: [] }
+      // A booking cancelled after it was confirmed is no conversion.
+      const e = { ...loaded, rows: loaded.rows.filter((r) => r.status !== 'cancelled') }
       const n = googleAdsRows(e.rows, data.now).length
       downloadCsv(`google-ads-conversions-${data.today}.csv`, googleAdsCsv(e.rows, { conversionName: convName, timeZone: data.timeZone, currency: data.currency, now: data.now }), false)
       setExportMsg(t('export.done', { n }))
@@ -216,10 +221,23 @@ export default function EarningsReport() {
         </div>
       </div>
 
+      {hasAddon && companyId && (
+        <div role="tablist" aria-label={t('tabs.label')} data-testid="reports-tabs" style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+          {(['earnings', 'requests'] as const).map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`reports-tab-${k}`}
+              className={tab === k ? 'btn btn-primary' : 'btn'} onClick={() => setTab(k)}>
+              {t(`tabs.${k}`)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {tab === 'requests' && hasAddon && companyId && <RequestsReport companyId={companyId} from={range.from} to={range.to} lang={lang} />}
+
       {failed && <p role="alert" style={{ ...muted, color: 'rgb(var(--danger))' }}>{t('loadFailed')}</p>}
       {!data && !failed && <p style={muted}>{t('loading')}</p>}
 
-      {data && (
+      {data && (tab === 'earnings' || !hasAddon) && (
         <>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'var(--space-3)' }}>
             {[
