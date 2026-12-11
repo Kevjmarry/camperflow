@@ -565,7 +565,8 @@
       "terms": "Regulamin i umowy",
       "setup": "Konfiguracja",
       "account": "Konto",
-      "setupGuide": "Kreator konfiguracji"
+      "setupGuide": "Kreator konfiguracji",
+      "reports": "Raporty"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -1009,7 +1010,9 @@
             "paddleboard": "Deska paddle",
             "electricGrill": "Grill elektryczny",
             "electricPaddleBoardPump": "Elektryczna pompa do deski paddle"
-          }
+          },
+          "agreedPriceOptional": "Uzgodniona cena (opcjonalnie)",
+          "agreedPriceHelp": "Cena uzgodniona z gościem za całą rezerwację. Zostaw puste, aby użyć cennika."
         },
         "vehicle": {
           "unassigned": "Nieprzypisany",
@@ -1040,7 +1043,8 @@
           "datesRequired": "Data odbioru i zwrotu są wymagane",
           "returnAfterPickup": "Data zwrotu musi być późniejsza niż data odbioru",
           "vehicleUnavailable": "Nie można utworzyć rezerwacji: pojazd jest niedostępny w wybranych terminach",
-          "createFailed": "Nie udało się utworzyć rezerwacji"
+          "createFailed": "Nie udało się utworzyć rezerwacji",
+          "agreedPriceInvalid": "Wpisz uzgodnioną cenę jako liczbę, np. 1250 lub 1250,50."
         },
         "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”."
       }
@@ -4900,5 +4904,64 @@
     "doneText": "Nie będziesz już otrzymywać ofert od {company}.",
     "invalidTitle": "Nieprawidłowy link",
     "invalidText": "Ten link do wypisania jest nieprawidłowy. Odpowiedz na e-mail i poproś o usunięcie."
+  },
+  "bookingAgreedPrice": {
+    "title": "Cena rezerwacji",
+    "fallback": "Bez uzgodnionej ceny: {amount} ({source}).",
+    "noFallback": "Dla tej rezerwacji nie można jeszcze obliczyć ceny.",
+    "label": "Uzgodniona cena ({currency})",
+    "save": "Zapisz cenę",
+    "clear": "Usuń uzgodnioną cenę",
+    "saved": "Uzgodniona cena zapisana.",
+    "cleared": "Uzgodniona cena usunięta.",
+    "saveFailed": "Nie udało się zapisać ceny. Spróbuj ponownie.",
+    "invalid": "Wpisz cenę jako liczbę, np. 1250 lub 1250,50.",
+    "setByManager": "Tę cenę ustalił menedżer.",
+    "help": "Uzgodniona cena jest używana w umowie i w raportach. Zostaw puste, aby liczyć cenę potwierdzoną przy zapytaniu lub cennik.",
+    "sources": {
+      "confirmed": "cena potwierdzona przy zapytaniu",
+      "lines": "wynajem plus zarezerwowane dodatki",
+      "imported": "suma z importu",
+      "calculated": "Twój cennik (szacunek)",
+      "none": "brak ceny",
+      "agreed": "uzgodniona cena"
+    }
+  },
+  "reports": {
+    "title": "Raporty",
+    "subtitle": "Przychody z potwierdzonych, trwających i zakończonych rezerwacji, według daty odbioru. Anulowane rezerwacje nigdy się nie liczą.",
+    "managersOnly": "Raporty są dla menedżerów i administratorów.",
+    "period": "Okres",
+    "custom": "Własne daty",
+    "from": "Od",
+    "to": "Do",
+    "loading": "Ładowanie…",
+    "loadFailed": "Nie udało się wczytać raportu. Odśwież stronę.",
+    "tiles": {
+      "earned": "Zarobione",
+      "upcoming": "Nadchodzące",
+      "bookings": "Rezerwacje",
+      "average": "Średnio na rezerwację"
+    },
+    "estimatedNote": "{n, plural, one {# rezerwacja jest szacowana} few {# rezerwacje są szacowane} many {# rezerwacji jest szacowanych} other {# rezerwacji jest szacowanych}} z cennika: dodaj uzgodnioną cenę w rezerwacji, aby mieć dokładną kwotę.",
+    "unpricedNote": "{n, plural, one {# rezerwacja nie ma ceny i nie jest liczona} few {# rezerwacje nie mają ceny i nie są liczone} many {# rezerwacji nie ma ceny i nie jest liczonych} other {# rezerwacji nie ma ceny i nie jest liczonych}}.",
+    "byMonth": "Według miesiąca",
+    "tapHint": "Dotknij miesiąca, aby zobaczyć jego liczby.",
+    "readout": "{month}: zarobione {earned}, nadchodzące {upcoming} ({n, plural, one {# rezerwacja} few {# rezerwacje} many {# rezerwacji} other {# rezerwacji}})",
+    "showTable": "Pokaż jako tabelę",
+    "hideTable": "Ukryj tabelę",
+    "byVan": "Według pojazdu",
+    "empty": "Brak rezerwacji w tym okresie.",
+    "unknownVan": "Usunięty pojazd",
+    "noVan": "Bez przypisanego pojazdu",
+    "cols": {
+      "month": "Miesiąc",
+      "van": "Pojazd",
+      "bookings": "Rezerwacje",
+      "nights": "Noce",
+      "total": "Razem",
+      "share": "Udział",
+      "perNight": "Za noc"
+    }
   }
 }

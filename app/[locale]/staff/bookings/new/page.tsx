@@ -62,6 +62,7 @@ export default function NewBookingPage() {
     customer_email: "",
     notes: "",
     status: "confirmed",
+    agreed_price: "", // migration 157: optional price agreed with the guest
   });
   const [extras, setExtras] = useState<ExtrasData>(EMPTY_EXTRAS);
   const [loading, setLoading] = useState(false);
@@ -300,6 +301,13 @@ export default function NewBookingPage() {
       return;
     }
 
+    const agreedRaw = formData.agreed_price.trim().replace(",", ".");
+    const agreedPrice = agreedRaw === "" ? null : Number(agreedRaw);
+    if (agreedPrice !== null && !(Number.isFinite(agreedPrice) && agreedPrice >= 0 && agreedPrice <= 99999999)) {
+      setError(t("errors.agreedPriceInvalid"));
+      return;
+    }
+
     if (formData.vehicle_id) {
       const isAvailable = await checkVehicleAvailability();
       if (!isAvailable) {
@@ -331,6 +339,7 @@ export default function NewBookingPage() {
             notes: formData.notes.trim() || null,
             staff_metadata: { extras },
             customer_id: customerId,
+            agreed_price: agreedPrice === null ? null : Math.round(agreedPrice * 100) / 100,
           },
         ])
         .select("id")
@@ -595,6 +604,23 @@ export default function NewBookingPage() {
                   {flaggedMatch.do_not_contact_reason && <span style={{ display: "block", marginTop: 2, whiteSpace: "pre-wrap" }}>{flaggedMatch.do_not_contact_reason}</span>}
                 </p>
               )}
+            </div>
+
+            <div>
+              <label htmlFor="agreed_price" className="label">
+                {t("fields.agreedPriceOptional")}
+              </label>
+              <input
+                id="agreed_price"
+                name="agreed_price"
+                className="input"
+                inputMode="decimal"
+                data-testid="booking-new-agreed-price"
+                value={formData.agreed_price}
+                onChange={handleChange}
+                style={{ maxWidth: 200 }}
+              />
+              <p className="helper-text" style={{ margin: "var(--space-1) 0 0" }}>{t("fields.agreedPriceHelp")}</p>
             </div>
 
             <div>

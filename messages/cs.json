@@ -565,7 +565,8 @@
       "terms": "Podmínky a smlouvy",
       "setup": "Nastavení",
       "account": "Účet",
-      "setupGuide": "Průvodce nastavením"
+      "setupGuide": "Průvodce nastavením",
+      "reports": "Přehledy"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -1009,7 +1010,9 @@
             "paddleboard": "Paddleboard",
             "electricGrill": "Elektrický gril",
             "electricPaddleBoardPump": "Elektrická pumpa na paddleboard"
-          }
+          },
+          "agreedPriceOptional": "Dohodnutá cena (volitelné)",
+          "agreedPriceHelp": "Cena dohodnutá s hostem za celou rezervaci. Nechte prázdné a použije se váš ceník."
         },
         "vehicle": {
           "unassigned": "Nepřiřazeno",
@@ -1040,7 +1043,8 @@
           "datesRequired": "Datum vyzvednutí a vrácení jsou povinné",
           "returnAfterPickup": "Datum vrácení musí být po datu vyzvednutí",
           "vehicleUnavailable": "Nelze vytvořit rezervaci: Vozidlo není dostupné pro vybraná data",
-          "createFailed": "Nepodařilo se vytvořit rezervaci"
+          "createFailed": "Nepodařilo se vytvořit rezervaci",
+          "agreedPriceInvalid": "Zadejte dohodnutou cenu jako číslo, např. 1250 nebo 1250,50."
         },
         "dncWarning": "Klient s tímto e-mailem nebo telefonem je označen „nepronajímat / nekontaktovat“."
       }
@@ -4900,5 +4904,64 @@
     "doneText": "Od {company} už nebudete dostávat nabídky.",
     "invalidTitle": "Neplatný odkaz",
     "invalidText": "Tento odkaz pro odhlášení není platný. Odpovězte na e-mail a požádejte o vyřazení."
+  },
+  "bookingAgreedPrice": {
+    "title": "Cena rezervace",
+    "fallback": "Bez dohodnuté ceny: {amount} ({source}).",
+    "noFallback": "Pro tuto rezervaci zatím nelze vypočítat cenu.",
+    "label": "Dohodnutá cena ({currency})",
+    "save": "Uložit cenu",
+    "clear": "Odebrat dohodnutou cenu",
+    "saved": "Dohodnutá cena uložena.",
+    "cleared": "Dohodnutá cena odebrána.",
+    "saveFailed": "Cenu se nepodařilo uložit. Zkuste to znovu.",
+    "invalid": "Zadejte cenu jako číslo, např. 1250 nebo 1250,50.",
+    "setByManager": "Tuto cenu nastavil manažer.",
+    "help": "Dohodnutá cena se použije ve smlouvě a v přehledech. Nechte prázdné a počítá se cena potvrzená u žádosti nebo váš ceník.",
+    "sources": {
+      "confirmed": "cena potvrzená u žádosti",
+      "lines": "pronájem plus rezervované doplňky",
+      "imported": "součet z importu",
+      "calculated": "váš ceník (odhad)",
+      "none": "bez ceny",
+      "agreed": "dohodnutá cena"
+    }
+  },
+  "reports": {
+    "title": "Přehledy",
+    "subtitle": "Příjmy z potvrzených, probíhajících a dokončených rezervací podle data vyzvednutí. Zrušené rezervace se nikdy nepočítají.",
+    "managersOnly": "Přehledy jsou pro manažery a administrátory.",
+    "period": "Období",
+    "custom": "Vlastní data",
+    "from": "Od",
+    "to": "Do",
+    "loading": "Načítání…",
+    "loadFailed": "Přehled se nepodařilo načíst. Obnovte stránku.",
+    "tiles": {
+      "earned": "Vyděláno",
+      "upcoming": "Nadcházející",
+      "bookings": "Rezervace",
+      "average": "Průměr na rezervaci"
+    },
+    "estimatedNote": "{n, plural, one {# rezervace je odhadnuta} few {# rezervace jsou odhadnuty} other {# rezervací je odhadnuto}} z vašeho ceníku: pro přesnou částku zadejte u rezervace dohodnutou cenu.",
+    "unpricedNote": "{n, plural, one {# rezervace nemá cenu a nepočítá se} few {# rezervace nemají cenu a nepočítají se} other {# rezervací nemá cenu a nepočítá se}}.",
+    "byMonth": "Podle měsíce",
+    "tapHint": "Klepněte na měsíc a uvidíte jeho čísla.",
+    "readout": "{month}: vyděláno {earned}, nadcházející {upcoming} ({n, plural, one {# rezervace} few {# rezervace} other {# rezervací}})",
+    "showTable": "Zobrazit jako tabulku",
+    "hideTable": "Skrýt tabulku",
+    "byVan": "Podle vozidla",
+    "empty": "V tomto období nejsou žádné rezervace.",
+    "unknownVan": "Odstraněné vozidlo",
+    "noVan": "Bez přiřazeného vozidla",
+    "cols": {
+      "month": "Měsíc",
+      "van": "Vozidlo",
+      "bookings": "Rezervace",
+      "nights": "Noci",
+      "total": "Celkem",
+      "share": "Podíl",
+      "perNight": "Za noc"
+    }
   }
 }

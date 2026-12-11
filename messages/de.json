@@ -565,7 +565,8 @@
       "terms": "AGB & Verträge",
       "setup": "Einrichtung",
       "account": "Konto",
-      "setupGuide": "Einrichtungsassistent"
+      "setupGuide": "Einrichtungsassistent",
+      "reports": "Berichte"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -1009,7 +1010,9 @@
             "paddleboard": "Paddleboard",
             "electricGrill": "Elektrogrill",
             "electricPaddleBoardPump": "Elektrische Paddleboard-Pumpe"
-          }
+          },
+          "agreedPriceOptional": "Vereinbarter Preis (optional)",
+          "agreedPriceHelp": "Der mit dem Gast vereinbarte Preis für die ganze Buchung. Leer lassen, um Ihre Preisliste zu verwenden."
         },
         "vehicle": {
           "unassigned": "Nicht zugewiesen",
@@ -1040,7 +1043,8 @@
           "datesRequired": "Abhol- und Rückgabedatum sind erforderlich",
           "returnAfterPickup": "Das Rückgabedatum muss nach dem Abholdatum liegen",
           "vehicleUnavailable": "Buchung kann nicht erstellt werden: Fahrzeug ist für den ausgewählten Zeitraum nicht verfügbar",
-          "createFailed": "Buchung konnte nicht erstellt werden"
+          "createFailed": "Buchung konnte nicht erstellt werden",
+          "agreedPriceInvalid": "Geben Sie den vereinbarten Preis als Zahl ein, z. B. 1250 oder 1250,50."
         },
         "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert."
       }
@@ -4900,5 +4904,64 @@
     "doneText": "Sie erhalten keine Angebote mehr von {company}.",
     "invalidTitle": "Link ungültig",
     "invalidText": "Dieser Abmeldelink ist ungültig. Bitte antworten Sie auf die E-Mail und bitten Sie um Entfernung."
+  },
+  "bookingAgreedPrice": {
+    "title": "Buchungspreis",
+    "fallback": "Ohne vereinbarten Preis: {amount} ({source}).",
+    "noFallback": "Für diese Buchung kann noch kein Preis berechnet werden.",
+    "label": "Vereinbarter Preis ({currency})",
+    "save": "Preis speichern",
+    "clear": "Vereinbarten Preis entfernen",
+    "saved": "Vereinbarter Preis gespeichert.",
+    "cleared": "Vereinbarter Preis entfernt.",
+    "saveFailed": "Der Preis konnte nicht gespeichert werden. Bitte erneut versuchen.",
+    "invalid": "Geben Sie den Preis als Zahl ein, z. B. 1250 oder 1250,50.",
+    "setByManager": "Ein Manager hat diesen Preis festgelegt.",
+    "help": "Der vereinbarte Preis wird im Vertrag und in den Berichten verwendet. Leer lassen, um den bei der Anfrage bestätigten Preis oder Ihre Preisliste zu zählen.",
+    "sources": {
+      "confirmed": "bei der Anfrage bestätigter Preis",
+      "lines": "Miete plus gebuchte Extras",
+      "imported": "Summe aus dem Import",
+      "calculated": "Ihre Preisliste (Schätzung)",
+      "none": "kein Preis",
+      "agreed": "vereinbarter Preis"
+    }
+  },
+  "reports": {
+    "title": "Berichte",
+    "subtitle": "Einnahmen aus bestätigten, laufenden und abgeschlossenen Buchungen, nach Abholdatum. Stornierte Buchungen zählen nie.",
+    "managersOnly": "Berichte sind für Manager und Admins.",
+    "period": "Zeitraum",
+    "custom": "Eigene Daten",
+    "from": "Von",
+    "to": "Bis",
+    "loading": "Wird geladen…",
+    "loadFailed": "Der Bericht konnte nicht geladen werden. Bitte Seite neu laden.",
+    "tiles": {
+      "earned": "Verdient",
+      "upcoming": "Bevorstehend",
+      "bookings": "Buchungen",
+      "average": "Durchschnitt pro Buchung"
+    },
+    "estimatedNote": "{n, plural, one {# Buchung ist} other {# Buchungen sind}} aus Ihrer Preisliste geschätzt: Tragen Sie bei der Buchung einen vereinbarten Preis ein, um den genauen Betrag zu erhalten.",
+    "unpricedNote": "{n, plural, one {# Buchung hat} other {# Buchungen haben}} keinen Preis und {n, plural, one {wird} other {werden}} nicht gezählt.",
+    "byMonth": "Nach Monat",
+    "tapHint": "Tippen Sie auf einen Monat, um seine Zahlen zu sehen.",
+    "readout": "{month}: verdient {earned}, bevorstehend {upcoming} ({n, plural, one {# Buchung} other {# Buchungen}})",
+    "showTable": "Als Tabelle zeigen",
+    "hideTable": "Tabelle ausblenden",
+    "byVan": "Nach Fahrzeug",
+    "empty": "Keine Buchungen in diesem Zeitraum.",
+    "unknownVan": "Entferntes Fahrzeug",
+    "noVan": "Kein Fahrzeug zugewiesen",
+    "cols": {
+      "month": "Monat",
+      "van": "Fahrzeug",
+      "bookings": "Buchungen",
+      "nights": "Nächte",
+      "total": "Summe",
+      "share": "Anteil",
+      "perNight": "Pro Nacht"
+    }
   }
 }

@@ -19,6 +19,7 @@ import BookingRenterDetails from "@/components/staff/BookingRenterDetails";
 import BookingDriversHint from '@/components/staff/BookingDriversHint';
 import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
+import BookingAgreedPriceCard from "@/components/staff/BookingAgreedPriceCard";
 import AddonRequestsList from "@/components/staff/AddonRequestsList";
 import BookingArrivalCard from "@/components/staff/BookingArrivalCard";
 import BookingSlotNote from "@/components/staff/BookingSlotNote";
@@ -1488,6 +1489,7 @@ export default function BookingDetailPage() {
           </div>
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
+          <BookingAgreedPriceCard key={`price-${extrasKey}`} companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true} />
 
           {/* ── Renter & drivers / online check-in (migration 106) ───────── */}
           {/* Times the guest chose from the company's slots (migration 122) */}

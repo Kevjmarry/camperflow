@@ -565,7 +565,8 @@
       "terms": "Terms & contracts",
       "setup": "Setup",
       "account": "Account",
-      "setupGuide": "Setup guide"
+      "setupGuide": "Setup guide",
+      "reports": "Reports"
     },
     "operations": {
       "missedHandovers": {
@@ -1009,7 +1010,9 @@
             "paddleboard": "Paddleboard",
             "electricGrill": "Electric grill",
             "electricPaddleBoardPump": "Electric paddle board pump"
-          }
+          },
+          "agreedPriceOptional": "Agreed price (optional)",
+          "agreedPriceHelp": "The price agreed with the guest for the whole booking. Leave empty to use your price list."
         },
         "vehicle": {
           "unassigned": "Unassigned",
@@ -1040,7 +1043,8 @@
           "datesRequired": "Pickup and return dates are required",
           "returnAfterPickup": "Return date must be after pickup date",
           "vehicleUnavailable": "Cannot create booking: Vehicle is not available for the selected dates",
-          "createFailed": "Failed to create booking"
+          "createFailed": "Failed to create booking",
+          "agreedPriceInvalid": "Enter the agreed price as a number, e.g. 1250 or 1250.50."
         },
         "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\"."
       }
@@ -4900,5 +4904,64 @@
     "doneText": "You won't receive offers from {company} any more.",
     "invalidTitle": "Link not valid",
     "invalidText": "This unsubscribe link is not valid. Please reply to the email and ask to be removed."
+  },
+  "bookingAgreedPrice": {
+    "title": "Booking price",
+    "fallback": "Without an agreed price: {amount} ({source}).",
+    "noFallback": "No price can be calculated for this booking yet.",
+    "label": "Agreed price ({currency})",
+    "save": "Save price",
+    "clear": "Remove agreed price",
+    "saved": "Agreed price saved.",
+    "cleared": "Agreed price removed.",
+    "saveFailed": "Couldn't save the price. Please try again.",
+    "invalid": "Enter the price as a number, e.g. 1250 or 1250.50.",
+    "setByManager": "A manager set this price.",
+    "help": "The agreed price is used in the contract and in Reports. Leave it empty to count the price confirmed on the request or your price list.",
+    "sources": {
+      "confirmed": "price confirmed on the request",
+      "lines": "rental plus booked extras",
+      "imported": "total from the import",
+      "calculated": "your price list (estimate)",
+      "none": "no price",
+      "agreed": "agreed price"
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Earnings from confirmed, on-rent and completed bookings, by pickup date. Cancelled bookings never count.",
+    "managersOnly": "Reports are for managers and admins.",
+    "period": "Period",
+    "custom": "Custom dates",
+    "from": "From",
+    "to": "To",
+    "loading": "Loading…",
+    "loadFailed": "Couldn't load the report. Please reload the page.",
+    "tiles": {
+      "earned": "Earned",
+      "upcoming": "Upcoming",
+      "bookings": "Bookings",
+      "average": "Average per booking"
+    },
+    "estimatedNote": "{n, plural, one {# booking is} other {# bookings are}} estimated from your price list: add an agreed price on the booking for the exact amount.",
+    "unpricedNote": "{n, plural, one {# booking has} other {# bookings have}} no price and {n, plural, one {isn't} other {aren't}} counted.",
+    "byMonth": "By month",
+    "tapHint": "Tap a month to see its numbers.",
+    "readout": "{month}: earned {earned}, upcoming {upcoming} ({n, plural, one {# booking} other {# bookings}})",
+    "showTable": "Show as table",
+    "hideTable": "Hide table",
+    "byVan": "By van",
+    "empty": "No bookings in this period.",
+    "unknownVan": "Removed van",
+    "noVan": "No van assigned",
+    "cols": {
+      "month": "Month",
+      "van": "Van",
+      "bookings": "Bookings",
+      "nights": "Nights",
+      "total": "Total",
+      "share": "Share",
+      "perNight": "Per night"
+    }
   }
 }
