@@ -5087,7 +5087,15 @@
     "liveLine": "Erstellt {created}, gültig bis {expires}",
     "opened": "geöffnet {date}",
     "notOpened": "noch nicht geöffnet",
-    "revoke": "Link widerrufen"
+    "revoke": "Link widerrufen",
+    "audience": "Für wen ist das?",
+    "audiences": {
+      "both": "Website + Anzeigen (eine Person)",
+      "site": "Nur Website (wer die Seite bearbeitet)",
+      "ads": "Nur Anzeigen & Analytics"
+    },
+    "messageSite": "Hallo, könntest du unser Buchungs-Widget auf unserer Website einbauen (und eine Zeile im Cookie-Banner ergänzen)? Code und Schritte stehen auf dieser Seite (gilt 14 Tage): {url}",
+    "messageAds": "Hallo, könntest du das Tracking für unser Buchungs-Widget in Tag Manager / Google Analytics und die Buchungs-Conversion in Google Ads einrichten? Ereignisnamen und Schritte stehen auf dieser Seite (gilt 14 Tage): {url}"
   },
   "webmasterPage": {
     "title": "Website-Einrichtung für {company}",
@@ -5098,6 +5106,12 @@
     "expires": "Dieser Link gilt bis {date}.",
     "widgetOff": "{company} hat das Buchungs-Widget noch nicht eingeschaltet. Bitten Sie darum, es in CamperFlow einzuschalten (Add-ons → Buchungs-Widget); bis dahin sind die Optionen unten gesperrt.",
     "invalidTitle": "Dieser Link funktioniert nicht mehr",
-    "invalidText": "Er ist abgelaufen oder wurde widerrufen. Bitten Sie das Unternehmen um einen neuen Link (CamperFlow → Einrichtung → An meinen Webmaster senden)."
+    "invalidText": "Er ist abgelaufen oder wurde widerrufen. Bitten Sie das Unternehmen um einen neuen Link (CamperFlow → Einrichtung → An meinen Webmaster senden).",
+    "partSite": "Diese Seite zeigt den Website-Teil: Widget-Code, Cookie-Banner-Zeile und Herkunftserfassung. Tag Manager / Google Ads richtet die Person für Anzeigen ein.",
+    "partAds": "Diese Seite zeigt den Teil für Anzeigen & Analytics: die Ereignisse des Widgets und wie man sie nutzt. Die Website-Änderungen macht, wer die Seite bearbeitet.",
+    "stepAds1": "In Tag Manager oder Google Analytics die unten aufgeführten Widget-Ereignisse nutzen (camperflow_request_sent ist die Buchungsanfrage). Teilen Sie der Website-Person mit, ob Sie Tag Manager oder gtag nutzen, und ggf. Ihre Google-Ads-Conversion-ID.",
+    "stepAds2": "In Google Ads die Buchungs-Conversion anlegen und, wenn Anzeigenklicks erfasst werden, die Datei mit bestätigten Buchungen hochladen (siehe unten).",
+    "exportTitle": "Bestätigte Buchungen zurück an Google Ads",
+    "exportText": "Buchungen werden in CamperFlow von Hand bestätigt und kommen daher als Datei zu Google Ads:\n1. In Google Ads: Zielvorhaben → Conversions → Neue Conversion-Aktion → Import → „Conversions aus Klicks erfassen“. Name „Confirmed booking“ (oder der Name, den {company} in CamperFlow nutzt).\n2. Alle ein bis zwei Wochen lädt {company} die Datei in CamperFlow herunter (Berichte → Export → Google-Ads-Conversions), und Sie laden sie in Google Ads → Zielvorhaben → Uploads hoch.\nNur Buchungen aus Anzeigenklicks (gclid) der letzten 90 Tage; keine Gastnamen oder E-Mails."
   }
 }

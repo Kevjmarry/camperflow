@@ -5087,7 +5087,15 @@
     "liveLine": "Vytvorený {created}, platí do {expires}",
     "opened": "otvorený {date}",
     "notOpened": "zatiaľ neotvorený",
-    "revoke": "Zrušiť odkaz"
+    "revoke": "Zrušiť odkaz",
+    "audience": "Pre koho to je?",
+    "audiences": {
+      "both": "Web + reklamy (jedna osoba)",
+      "site": "Len web (kto upravuje stránku)",
+      "ads": "Len reklamy a analytika"
+    },
+    "messageSite": "Ahoj, mohol by si pridať náš rezervačný widget na web (a jeden riadok do cookie lišty)? Kód a postup sú na tejto stránke (platí 14 dní): {url}",
+    "messageAds": "Ahoj, mohol by si nastaviť sledovanie nášho rezervačného widgetu v Tag Manageri / Google Analytics a konverziu rezervácie v Google Ads? Názvy udalostí a postup sú na tejto stránke (platí 14 dní): {url}"
   },
   "webmasterPage": {
     "title": "Nastavenie webu pre {company}",
@@ -5098,6 +5106,12 @@
     "expires": "Tento odkaz platí do {date}.",
     "widgetOff": "{company} ešte nezapla rezervačný widget. Požiadajte ich, aby ho zapli v CamperFlow (Doplnky → Rezervačný widget); dovtedy sú možnosti nižšie zamknuté.",
     "invalidTitle": "Tento odkaz už nefunguje",
-    "invalidText": "Vypršal alebo bol zrušený. Požiadajte firmu o nový odkaz (CamperFlow → Sprievodca nastavením → Poslať správcovi webu)."
+    "invalidText": "Vypršal alebo bol zrušený. Požiadajte firmu o nový odkaz (CamperFlow → Sprievodca nastavením → Poslať správcovi webu).",
+    "partSite": "Táto stránka ukazuje časť pre web: kód widgetu, riadok pre cookie lištu a sledovanie zdrojov. Tag Manager / Google Ads nastaví ich človek na reklamy.",
+    "partAds": "Táto stránka ukazuje časť pre reklamy a analytiku: udalosti, ktoré widget posiela, a ako ich použiť. Zmeny na webe robí ten, kto upravuje ich stránku.",
+    "stepAds1": "V Tag Manageri alebo Google Analytics použite udalosti widgetu uvedené nižšie (camperflow_request_sent je dopyt na rezerváciu). Povedzte človeku pre web, či používate Tag Manager alebo gtag, a prípadne ID konverzie Google Ads.",
+    "stepAds2": "V Google Ads vytvorte konverziu rezervácie a ak sa sledujú kliknutia na reklamy, nahrajte súbor s potvrdenými rezerváciami (pozri nižšie).",
+    "exportTitle": "Potvrdené rezervácie späť do Google Ads",
+    "exportText": "Rezervácie sa v CamperFlow potvrdzujú ručne, preto prídu do Google Ads ako súbor:\n1. V Google Ads: Ciele → Konverzie → Nová konverzná akcia → Import → „Sledovať konverzie z kliknutí“. Pomenujte ju „Confirmed booking“ (alebo názvom, ktorý {company} používa v CamperFlow).\n2. Raz za týždeň či dva {company} stiahne súbor v CamperFlow (Prehľady → Export → Konverzie Google Ads) a vy ho nahráte v Google Ads → Ciele → Nahrávania.\nV súbore sú len rezervácie z kliknutí na reklamy (gclid) za posledných 90 dní; žiadne mená ani e-maily hostí."
   }
 }

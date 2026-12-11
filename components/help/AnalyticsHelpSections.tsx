@@ -13,9 +13,15 @@ const text: React.CSSProperties = { margin: 0, fontSize: 14, whiteSpace: 'pre-li
 
 const EVENTS = ['widget_opened', 'dates_selected', 'request_sent', 'enquiry_sent'] as const
 
-export default async function AnalyticsHelpSections({ locale, origin, builderHref, companyId }: {
-  locale: string; origin: string; builderHref: string; companyId?: string
+/** part: 'site' = what goes on the website (own code, cookie line, iframe); 'ads' = what is set up
+ *  in Tag Manager / Analytics / Ads (events, steps); 'all' = everything (staff help page). */
+export type HelpPart = 'all' | 'site' | 'ads'
+
+export default async function AnalyticsHelpSections({ locale, origin, builderHref, companyId, part = 'all' }: {
+  locale: string; origin: string; builderHref: string; companyId?: string; part?: HelpPart
 }) {
+  const site = part !== 'ads'
+  const ads = part !== 'site'
   const t = await getTranslations({ locale, namespace: 'widgetAnalyticsHelp' })
   const dataLayerExample = [
     '{',
@@ -49,13 +55,15 @@ export default async function AnalyticsHelpSections({ locale, origin, builderHre
   ].join('\n')
 
   return (
-    <div data-testid="analytics-help" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
+    <div data-testid="analytics-help" data-part={part} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
       <div style={section}>
         <h1 style={{ margin: 0 }}>{t('title')}</h1>
         <p style={text}>{t('intro')}</p>
-        <p style={text}>
-          <Link href={builderHref} data-testid="analytics-help-builder">{t('builderLink')}</Link>
-        </p>
+        {site && (
+          <p style={text}>
+            <Link href={builderHref} data-testid="analytics-help-builder">{t('builderLink')}</Link>
+          </p>
+        )}
       </div>
 
       <div style={section}>
@@ -63,6 +71,7 @@ export default async function AnalyticsHelpSections({ locale, origin, builderHre
         <p style={text}>{t('privacyText')}</p>
       </div>
 
+      {ads && (<>
       <div style={section}>
         <h2 style={{ margin: 0, fontSize: 18 }}>{t('eventsTitle')}</h2>
         <table data-testid="analytics-help-events" style={{ borderCollapse: 'collapse', fontSize: 14 }}>
@@ -98,7 +107,9 @@ export default async function AnalyticsHelpSections({ locale, origin, builderHre
         <h2 style={{ margin: 0, fontSize: 18 }}>{t('metaTitle')}</h2>
         <p style={text}>{t('metaSteps')}</p>
       </div>
+      </>)}
 
+      {site && (<>
       <div style={section}>
         <h2 style={{ margin: 0, fontSize: 18 }}>{t('ownTitle')}</h2>
         <p style={text}>{t('ownText')}</p>
@@ -112,6 +123,7 @@ export default async function AnalyticsHelpSections({ locale, origin, builderHre
         <p style={text}>{t('sourceIframeText')}</p>
         <pre style={pre} data-testid="analytics-help-source-iframe">{`${origin}/${locale}/widget/${companyId ?? '<company id>'}?cf_gclid=<gclid>&cf_utm_source=google&cf_utm_campaign=<campaign>`}</pre>
       </div>
+      </>)}
     </div>
   )
 }

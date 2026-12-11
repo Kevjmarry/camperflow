@@ -75,6 +75,16 @@ test('a manager sends a link; the webmaster sees only the website setup and can 
   await expect(box.getByTestId('webmaster-link-email')).toHaveAttribute('href', /^mailto:\?subject=/);
   await expect(box.getByTestId('webmaster-link-whatsapp')).toHaveAttribute('href', /^https:\/\/wa\.me\/\?text=/);
   await expect(box.getByTestId('webmaster-link-live')).toHaveCount(before + 1);
+  // Who is it for: one link; the tag picks the part (website + ads by default).
+  const audience = box.getByTestId('webmaster-link-audience');
+  await expect(audience).toHaveValue('both');
+  await audience.selectOption('ads');
+  const adsUrl = await box.getByTestId('webmaster-link-url').inputValue();
+  expect(adsUrl).toBe(`${url}?for=ads`);
+  expect(decodeURIComponent((await box.getByTestId('webmaster-link-email').getAttribute('href')) ?? '')).toContain('Google Ads');
+  await audience.selectOption('site');
+  const siteUrl = await box.getByTestId('webmaster-link-url').inputValue();
+  expect(siteUrl).toBe(`${url}?for=site`);
 
   // Signed out: the setup page for this company only, with the embed code and the switch.
   const ctx = await signedOut(browser, info);
@@ -83,12 +93,31 @@ test('a manager sends a link; the webmaster sees only the website setup and can 
   const root = wm.getByTestId('webmaster-page');
   await expect(root).toBeVisible({ timeout: 60_000 });
   await expect(root).toHaveAttribute('data-company', DEMO_COMPANY_ID);
-  await expect(wm.getByTestId('webmaster-steps').locator('li')).toHaveCount(3);
+  await expect(wm.getByTestId('webmaster-steps').locator('li')).toHaveCount(5); // website 2 + ads 2 + test
   await expect(wm.getByTestId('embed-analytics-mode')).toBeEnabled();
   await expect(wm.getByTestId('embed-analytics-help')).toHaveAttribute('href', '#analytics-help');
   await expect(wm.getByTestId('analytics-help-source-iframe')).toContainText(DEMO_COMPANY_ID);
+  await expect(root).toHaveAttribute('data-part', 'all');
+  await expect(wm.getByTestId('webmaster-ads-export')).toBeVisible();
+  await expect(wm.getByTestId('analytics-help-events')).toBeVisible();
   // No staff navigation or booking data on the page.
   await expect(wm.locator('a[href*="/staff"]')).toHaveCount(0);
+
+  // Ads person: events, steps and the Google Ads file; no website code or switch.
+  await wm.goto(new URL(adsUrl).pathname + '?for=ads');
+  await expect(root).toHaveAttribute('data-part', 'ads', { timeout: 60_000 });
+  await expect(wm.getByTestId('analytics-help-events')).toBeVisible();
+  await expect(wm.getByTestId('webmaster-ads-export')).toBeVisible();
+  await expect(wm.getByTestId('embed-analytics-mode')).toHaveCount(0);
+  await expect(wm.getByTestId('embed-attribution-toggle')).toHaveCount(0);
+  await expect(wm.getByTestId('analytics-help-consent-code')).toHaveCount(0);
+  // Website person: code, cookie line and switch; no ads steps.
+  await wm.goto(new URL(siteUrl).pathname + '?for=site');
+  await expect(root).toHaveAttribute('data-part', 'site', { timeout: 60_000 });
+  await expect(wm.getByTestId('embed-analytics-mode')).toBeEnabled();
+  await expect(wm.getByTestId('analytics-help-consent-code')).toBeVisible();
+  await expect(wm.getByTestId('analytics-help-events')).toHaveCount(0);
+  await expect(wm.getByTestId('webmaster-ads-export')).toHaveCount(0);
 
   const toggle = wm.getByTestId('embed-attribution-toggle');
   await expect(toggle).not.toBeChecked();

@@ -5087,7 +5087,15 @@
     "liveLine": "Made {created}, works until {expires}",
     "opened": "opened {date}",
     "notOpened": "not opened yet",
-    "revoke": "Cancel link"
+    "revoke": "Cancel link",
+    "audience": "Who is this for?",
+    "audiences": {
+      "both": "Website + ads (one person)",
+      "site": "Website only (whoever edits the site)",
+      "ads": "Ads & analytics only"
+    },
+    "messageSite": "Hi, could you add our booking widget to our website (and one line to the cookie banner)? The code and steps are on this page (works for 14 days): {url}",
+    "messageAds": "Hi, could you set up tracking for our booking widget in Tag Manager / Google Analytics and the booking conversion in Google Ads? The event names and steps are on this page (works for 14 days): {url}"
   },
   "webmasterPage": {
     "title": "Website setup for {company}",
@@ -5098,6 +5106,12 @@
     "expires": "This link works until {date}.",
     "widgetOff": "{company} has not switched the booking widget on yet. Ask them to turn it on in CamperFlow (Add-ons → Booking widget); until then the options below are locked.",
     "invalidTitle": "This link no longer works",
-    "invalidText": "It has expired or was cancelled. Ask the company for a new link (CamperFlow → Setup guide → Send to my webmaster)."
+    "invalidText": "It has expired or was cancelled. Ask the company for a new link (CamperFlow → Setup guide → Send to my webmaster).",
+    "partSite": "This page shows the website part: the widget code, the cookie-banner line and source tracking. The Tag Manager / Google Ads setup is done by their ads person.",
+    "partAds": "This page shows the ads & analytics part: the events the widget sends and how to use them. The website changes are done by whoever edits their site.",
+    "stepAds1": "In Tag Manager or Google Analytics, use the widget events listed below (camperflow_request_sent is the booking request). Tell the website person whether you use Tag Manager or gtag, and your Google Ads conversion ID if you have one.",
+    "stepAds2": "In Google Ads, create the booking conversion and, if they track ad clicks, upload the confirmed-bookings file (see below).",
+    "exportTitle": "Confirmed bookings back to Google Ads",
+    "exportText": "Bookings are confirmed by hand in CamperFlow, so they reach Google Ads as a file:\n1. In Google Ads: Goals → Conversions → New conversion action → Import → \"Track conversions from clicks\". Name it \"Confirmed booking\" (or the name {company} uses in CamperFlow).\n2. Every week or two, {company} downloads the file in CamperFlow (Reports → Export → Google Ads conversions) and you upload it in Google Ads → Goals → Uploads.\nOnly bookings from ad clicks (gclid) of the last 90 days are in the file; no guest names or e-mails."
   }
 }

@@ -9,6 +9,9 @@ import WhatsAppLink from '@/components/WhatsAppLink'
 // analytics options, cookie-banner line, source-tracking switch). The link is shown once, works
 // 14 days and can be cancelled here. Managers only (the database checks it again).
 
+type Audience = 'both' | 'site' | 'ads'
+const AUDIENCES: Audience[] = ['both', 'site', 'ads']
+
 type LiveLink = { id: string; created_at: string; expires_at: string; last_used_at: string | null }
 
 const small: React.CSSProperties = { fontSize: '13px', padding: '6px 12px' }
@@ -23,6 +26,8 @@ export default function WebmasterLinkButton() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
+  // One link; the tag on the end picks what the person sees (none = website + ads).
+  const [audience, setAudience] = useState<Audience>('both')
 
   useEffect(() => {
     let alive = true
@@ -49,10 +54,11 @@ export default function WebmasterLinkButton() {
 
   const copy = async () => {
     if (!url) return
-    try { await navigator.clipboard.writeText(url); setMsg(t('copied')) } catch { setMsg(t('copyFailed')) }
+    try { await navigator.clipboard.writeText(shareUrl); setMsg(t('copied')) } catch { setMsg(t('copyFailed')) }
   }
 
-  const message = url ? t('message', { url }) : ''
+  const shareUrl = url ? (audience === 'both' ? url : `${url}?for=${audience}`) : ''
+  const message = url ? t(audience === 'site' ? 'messageSite' : audience === 'ads' ? 'messageAds' : 'message', { url: shareUrl }) : ''
   const date = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
 
   return (
@@ -66,7 +72,13 @@ export default function WebmasterLinkButton() {
       {url && (
         <div data-testid="webmaster-link-result" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', padding: 'var(--space-3)', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)' }}>
           <p style={{ ...muted, color: 'rgb(var(--text))' }}>{t('onceOnly')}</p>
-          <input className="input" readOnly value={url} data-testid="webmaster-link-url" onFocus={(e) => e.currentTarget.select()} style={{ fontFamily: 'monospace', fontSize: 12 }} />
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+            {t('audience')}
+            <select className="input" value={audience} data-testid="webmaster-link-audience" onChange={(e) => setAudience(e.target.value as Audience)} style={{ maxWidth: 320 }}>
+              {AUDIENCES.map((a) => <option key={a} value={a}>{t(`audiences.${a}`)}</option>)}
+            </select>
+          </label>
+          <input className="input" readOnly value={shareUrl} data-testid="webmaster-link-url" onFocus={(e) => e.currentTarget.select()} style={{ fontFamily: 'monospace', fontSize: 12 }} />
           <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
             <button type="button" className="btn btn-secondary" data-testid="webmaster-link-copy" onClick={() => void copy()} style={small}>{t('copy')}</button>
             <a className="btn btn-secondary" data-testid="webmaster-link-email" style={{ ...small, textDecoration: 'none' }}

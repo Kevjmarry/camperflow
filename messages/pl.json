@@ -5087,7 +5087,15 @@
     "liveLine": "Utworzony {created}, działa do {expires}",
     "opened": "otwarty {date}",
     "notOpened": "jeszcze nieotwarty",
-    "revoke": "Anuluj link"
+    "revoke": "Anuluj link",
+    "audience": "Dla kogo to jest?",
+    "audiences": {
+      "both": "Strona + reklamy (jedna osoba)",
+      "site": "Tylko strona (kto edytuje witrynę)",
+      "ads": "Tylko reklamy i analityka"
+    },
+    "messageSite": "Cześć, czy możesz dodać nasz widżet rezerwacji na stronę (i jedną linię do banera cookies)? Kod i kroki są na tej stronie (działa 14 dni): {url}",
+    "messageAds": "Cześć, czy możesz skonfigurować śledzenie naszego widżetu rezerwacji w Tag Managerze / Google Analytics i konwersję rezerwacji w Google Ads? Nazwy zdarzeń i kroki są na tej stronie (działa 14 dni): {url}"
   },
   "webmasterPage": {
     "title": "Konfiguracja strony dla {company}",
@@ -5098,6 +5106,12 @@
     "expires": "Ten link działa do {date}.",
     "widgetOff": "{company} nie włączyła jeszcze widżetu rezerwacji. Poproś o włączenie go w CamperFlow (Dodatki → Widżet rezerwacji); do tego czasu opcje poniżej są zablokowane.",
     "invalidTitle": "Ten link już nie działa",
-    "invalidText": "Wygasł lub został anulowany. Poproś firmę o nowy link (CamperFlow → Przewodnik konfiguracji → Wyślij do mojego webmastera)."
+    "invalidText": "Wygasł lub został anulowany. Poproś firmę o nowy link (CamperFlow → Przewodnik konfiguracji → Wyślij do mojego webmastera).",
+    "partSite": "Ta strona pokazuje część dotyczącą witryny: kod widżetu, linię do banera cookies i śledzenie źródeł. Tag Manager / Google Ads konfiguruje osoba od reklam.",
+    "partAds": "Ta strona pokazuje część dotyczącą reklam i analityki: zdarzenia wysyłane przez widżet i jak ich używać. Zmiany na stronie wprowadza osoba, która ją edytuje.",
+    "stepAds1": "W Tag Managerze lub Google Analytics użyj zdarzeń widżetu wymienionych poniżej (camperflow_request_sent to zapytanie o rezerwację). Przekaż osobie od strony, czy używasz Tag Managera czy gtag, oraz identyfikator konwersji Google Ads, jeśli go masz.",
+    "stepAds2": "W Google Ads utwórz konwersję rezerwacji i, jeśli śledzone są kliknięcia reklam, wgraj plik z potwierdzonymi rezerwacjami (patrz niżej).",
+    "exportTitle": "Potwierdzone rezerwacje z powrotem do Google Ads",
+    "exportText": "Rezerwacje są potwierdzane ręcznie w CamperFlow, więc trafiają do Google Ads jako plik:\n1. W Google Ads: Cele → Konwersje → Nowe działanie powodujące konwersję → Import → „Śledź konwersje z kliknięć”. Nazwij je „Confirmed booking” (lub nazwą, której {company} używa w CamperFlow).\n2. Co tydzień lub dwa {company} pobiera plik w CamperFlow (Raporty → Eksport → Konwersje Google Ads), a Ty wgrywasz go w Google Ads → Cele → Przesłane pliki.\nW pliku są tylko rezerwacje z kliknięć reklam (gclid) z ostatnich 90 dni; bez imion i e-maili gości."
   }
 }
