@@ -106,7 +106,7 @@ test('single-van URL with dates opens with the range and form filled in; events 
 
   // No guest personal data in any event: only type, event, vehicle and dates.
   for (const e of await events(page)) {
-    for (const k of Object.keys(e)) expect(['type', 'event', 'vehicleId', 'from', 'to', 'nights']).toContain(k);
+    for (const k of Object.keys(e)) expect(['type', 'event', 'vehicleId', 'from', 'to', 'nights', 'value', 'currency']).toContain(k);
     expect(JSON.stringify(e)).not.toContain('e2e-widget-events');
     expect(JSON.stringify(e)).not.toContain('E2E Widget Events');
   }

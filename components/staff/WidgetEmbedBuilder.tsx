@@ -1,8 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { widgetAnalyticsSnippet, widgetDirectLink, widgetEmbedSnippet, widgetLoaderSnippet, type WidgetMode } from '@/lib/widget/embedSnippet'
+import { ADS_CONVERSION_RE, widgetAnalyticsSnippet, widgetDirectLink, widgetEmbedSnippet, widgetLoaderSnippet, type WidgetAnalyticsMode, type WidgetMode } from '@/lib/widget/embedSnippet'
 import { parseDatePreselect } from '@/lib/widget/events'
 
 // Widget embed options: staff choose how the booking widget appears on their website (inline,
@@ -13,6 +14,7 @@ import { parseDatePreselect } from '@/lib/widget/events'
 const LANGS = ['en', 'de', 'sk', 'pl', 'cs'] as const
 const MODES: WidgetMode[] = ['inline', 'popup', 'tab', 'floating']
 const PLATFORMS = ['wordpress', 'wix', 'squarespace', 'html'] as const
+const ANALYTICS: WidgetAnalyticsMode[] = ['none', 'datalayer', 'gtag']
 
 type Vehicle = { id: string; name: string }
 
@@ -38,9 +40,13 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
   const [copied, setCopied] = useState<string | null>(null)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const [analyticsMode, setAnalyticsMode] = useState<WidgetAnalyticsMode>('none')
+  const [adsConversion, setAdsConversion] = useState('')
+  const adsInvalid = !!adsConversion.trim() && !ADS_CONVERSION_RE.test(adsConversion.trim())
 
   const opts = {
     companyId, locale: lang, mode, vehicleIds: picked, hideHeader, label, position,
+    analytics: analyticsMode, adsConversion,
     // Buttons need a colour in the loader; the widget itself keeps the brand colour unless changed.
     color: customColor ? color : mode === 'inline' ? null : brandColor,
   }
@@ -130,6 +136,30 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
           </div>
         </div>
       )}
+
+      <div data-testid="embed-analytics">
+        <span className="label" style={{ display: 'block', marginBottom: 'var(--space-1)' }}>{t('analyticsTitle')}</span>
+        <p className="helper-text" style={{ margin: '0 0 var(--space-2)' }}>{t('analyticsHelp')}</p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-3)' }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+            {t('analyticsMode')}
+            <select className="input" value={analyticsMode} disabled={!enabled} data-testid="embed-analytics-mode"
+              onChange={(e) => setAnalyticsMode(e.target.value as WidgetAnalyticsMode)}>
+              {ANALYTICS.map((a) => <option key={a} value={a}>{t(`analyticsModes.${a}`)}</option>)}
+            </select>
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+            {t('adsConversion')}
+            <input className="input" value={adsConversion} maxLength={130} disabled={!enabled} placeholder="AW-123456789/AbC-dEf"
+              data-testid="embed-ads-conversion" onChange={(e) => setAdsConversion(e.target.value)} />
+          </label>
+        </div>
+        {adsInvalid && <p role="alert" data-testid="embed-ads-invalid" style={{ margin: 'var(--space-1) 0 0', fontSize: 13, color: 'rgb(var(--danger))' }}>{t('adsInvalid')}</p>}
+        <p className="helper-text" style={{ margin: 'var(--space-1) 0 0' }}>
+          {t('analyticsConsent')}{' '}
+          <Link href={`/${uiLocale}/staff/help/analytics`} data-testid="embed-analytics-help">{t('analyticsHelpLink')}</Link>
+        </p>
+      </div>
 
       <div>
         <span className="label" style={{ display: 'block', marginBottom: 'var(--space-1)' }}>{t('codeLabel')}</span>

@@ -4586,7 +4586,44 @@
     "devDatesTitle": "Preselect dates",
     "devDatesHelp": "Add from and to (YYYY-MM-DD) to the widget address. Invalid or past dates are ignored.",
     "devAnalyticsTitle": "Google Analytics events",
-    "devAnalyticsHelp": "The widget tells the page it sits on when a guest opens it, picks dates and sends a request. Paste this code on that page (with Google Analytics already installed) and the steps show up in GA as camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent and camperflow_enquiry_sent.\nNo guest personal data is sent."
+    "devAnalyticsHelp": "The widget tells the page it sits on when a guest opens it, picks dates and sends a request. Paste this code on that page (with Google Analytics already installed) and the steps show up in GA as camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent and camperflow_enquiry_sent.\nNo guest personal data is sent.",
+    "analyticsTitle": "Analytics (optional)",
+    "analyticsHelp": "Send the widget's booking steps (opened, dates picked, request sent) to the analytics and ad tools on your website. No guest personal data is sent.",
+    "analyticsMode": "Send events to",
+    "analyticsModes": {
+      "none": "Nothing (off)",
+      "datalayer": "Google Tag Manager",
+      "gtag": "Google Analytics (gtag)"
+    },
+    "adsConversion": "Google Ads conversion (optional)",
+    "adsInvalid": "This doesn't look like a Google Ads conversion. It should look like AW-123456789/AbC-dEf, so it's left out of the code.",
+    "analyticsConsent": "Tracking runs on your website under your own cookie banner; the widget adds no cookies.",
+    "analyticsHelpLink": "How to connect Google Analytics, Google Ads, Tag Manager or Meta"
+  },
+  "widgetAnalyticsHelp": {
+    "title": "Connect Google Analytics, Google Ads, Tag Manager or Meta",
+    "intro": "The booking widget tells your website when a guest opens it, picks dates and sends a request. Your website can pass these steps on to your analytics and ad tools, so you can see which ads and campaigns bring in booking requests.\nChoose this in the widget code builder under Analytics: the code then already contains the right settings.",
+    "builderLink": "Open the widget code builder (Add-ons → Booking widget)",
+    "privacyTitle": "Privacy and consent",
+    "privacyText": "Events never contain the guest's name, e-mail or phone. The widget adds no tracking script and sets no cookies. Tracking runs on your own website, so your cookie banner and Google Consent Mode control it the same way as the rest of your site.",
+    "eventsTitle": "Events",
+    "events": {
+      "widget_opened": "The widget was shown to a visitor.",
+      "dates_selected": "The guest picked pickup and return dates.",
+      "request_sent": "The guest sent a booking request. Includes the quoted total and currency.",
+      "enquiry_sent": "The guest sent a question (when booking requests are switched off)."
+    },
+    "valueNote": "The value is only included when your widget shows prices. It is the quote the guest saw; the final price is set when you confirm the booking.",
+    "gtmTitle": "Google Tag Manager",
+    "gtmSteps": "1. In the code builder choose \"Send events to: Google Tag Manager\" and put the new code on your website.\n2. In Tag Manager, create Data Layer Variables for camperflow_value, camperflow_currency, camperflow_vehicle and camperflow_nights.\n3. Create a trigger: type Custom Event, event name camperflow_request_sent.\n4. Add tags that fire on this trigger: GA4 Event, Google Ads Conversion Tracking (value = camperflow_value, currency = camperflow_currency), Meta Pixel, TikTok and others.\nThis is what the widget pushes when a request is sent:",
+    "ga4Title": "Google Analytics 4 (without Tag Manager)",
+    "ga4Steps": "Choose \"Send events to: Google Analytics (gtag)\". With Google Analytics already on your website, the steps appear in GA4 as camperflow_widget_opened, camperflow_dates_selected, camperflow_request_sent and camperflow_enquiry_sent. camperflow_request_sent carries value and currency. In GA4, mark camperflow_request_sent as a key event.",
+    "adsTitle": "Google Ads",
+    "adsSteps": "1. In Google Ads, create a website conversion action (set it up manually with code).\n2. Copy its \"send_to\" value, which looks like AW-123456789/AbC-dEf, into \"Google Ads conversion\" in the code builder.\n3. When a guest sends a request, the conversion is sent with the quoted total.\nThis needs Google's tag (gtag) on your website. If you use Tag Manager, add a Google Ads conversion tag on the camperflow_request_sent trigger instead.",
+    "metaTitle": "Meta (Facebook) Pixel",
+    "metaSteps": "Easiest with Tag Manager: on the camperflow_request_sent trigger, add a Meta Pixel tag with the event Lead, value camperflow_value and currency camperflow_currency. Without Tag Manager, use the code below.",
+    "ownTitle": "Your own iframe or your own code",
+    "ownText": "If you put the widget address in your own iframe, the widget sends the same steps to your page as messages. Listen for them like this (example: Meta Pixel Lead on a sent request):"
   },
   "bookingSlots": {
     "title": "Pickup and return times for guests",

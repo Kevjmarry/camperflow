@@ -1,7 +1,8 @@
 // Booking-step events for the page that embeds the widget (e.g. to forward to Google Analytics).
 // Sent next to the height message, to the parent window only. Never carries guest personal data
 // (no name, e-mail or phone): only the step, the vehicle and the dates.
-//   { type: 'camperflow-widget-event', event, vehicleId?, from?, to?, nights? }
+//   { type: 'camperflow-widget-event', event, vehicleId?, from?, to?, nights?, value?, currency? }
+// value + currency (quoted total) only on request_sent, and only when the company shows prices.
 
 export const WIDGET_EVENT_MESSAGE = 'camperflow-widget-event'
 
@@ -11,6 +12,8 @@ export interface WidgetEventData {
   vehicleId?: string
   from?: string
   to?: string
+  value?: number | null
+  currency?: string | null
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -30,6 +33,10 @@ export function postWidgetEvent(event: WidgetEventName, data: WidgetEventData = 
   if (data.from && data.to) {
     const n = nightsBetween(data.from, data.to)
     if (n) msg.nights = n
+  }
+  if (typeof data.value === 'number' && Number.isFinite(data.value) && data.value >= 0 && data.currency && /^[A-Z]{3}$/.test(data.currency)) {
+    msg.value = Math.round(data.value * 100) / 100
+    msg.currency = data.currency
   }
   try { window.parent.postMessage(msg, '*') } catch { /* parent gone: nothing to tell */ }
 }
