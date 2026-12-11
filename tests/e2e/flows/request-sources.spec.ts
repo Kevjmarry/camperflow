@@ -117,7 +117,7 @@ test('Requests & sources: a confirmed campaign request and a direct one show up 
   expect(requests).toBeGreaterThanOrEqual(2);
 
   // The campaign row: 1 request, 1 confirmed, worth the confirmed price.
-  const row = report.getByTestId(/^requests-source-/).filter({ hasText: SOURCE });
+  const row = report.getByTestId(/^requests-source-\d+$/).filter({ hasText: SOURCE });
   await expect(row).toHaveCount(1);
   await expect(row).toHaveAttribute('data-requests', '1');
   await expect(row).toHaveAttribute('data-confirmed', '1');

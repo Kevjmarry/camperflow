@@ -67,6 +67,8 @@ export default function EarningsReport() {
   const [customFrom, setCustomFrom] = useState(`${thisYear}-01-01`)
   const [customTo, setCustomTo] = useState(`${thisYear}-12-31`)
   const [data, setData] = useState<Earnings | null>(null)
+  // The period the shown data was loaded for: 'ready' only when it matches the period on screen.
+  const [loadedKey, setLoadedKey] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
   const [showMonthTable, setShowMonthTable] = useState(false)
@@ -83,6 +85,7 @@ export default function EarningsReport() {
   const range = period.kind === 'year'
     ? { from: `${period.year}-01-01`, to: `${period.year + 1}-01-01` }
     : { from: period.from, to: addDay(period.to) }
+  const fresh = loadedKey === `${range.from}|${range.to}`
 
   useEffect(() => {
     if (canManage !== true) return
@@ -99,7 +102,7 @@ export default function EarningsReport() {
           loadEarnings(supabase, profile.company_id as string, range.from, range.to),
           supabase.rpc('company_has_addon', { p_company_id: profile.company_id, p_addon_key: 'online_booking' }),
         ])
-        if (alive) { setData(e); setPicked(null); setCompanyId(profile.company_id as string); setHasAddon(addon.data === true) }
+        if (alive) { setData(e); setLoadedKey(`${range.from}|${range.to}`); setPicked(null); setCompanyId(profile.company_id as string); setHasAddon(addon.data === true) }
       } catch { if (alive) setFailed(true) }
     })()
     return () => { alive = false }
@@ -133,7 +136,7 @@ export default function EarningsReport() {
     setExporting(false)
   }
   const exportBookings = () => {
-    if (!data) return
+    if (!data || !fresh) return
     downloadCsv(`confirmed-bookings-${range.from}-${range.to}.csv`, bookingsCsv(data.rows, { vehicles: data.vehicles, currency: data.currency, timeZone: data.timeZone }), true)
     setExportMsg(t('export.done', { n: data.rows.length }))
   }
@@ -184,7 +187,7 @@ export default function EarningsReport() {
   const years = [thisYear + 1, thisYear, thisYear - 1, thisYear - 2, thisYear - 3]
 
   return (
-    <div data-testid="earnings-report" data-state={data ? 'ready' : failed ? 'error' : 'loading'} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
+    <div data-testid="earnings-report" data-state={data && fresh ? 'ready' : failed ? 'error' : 'loading'} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <div>
           <h1 style={{ margin: 0 }}>{t('title')}</h1>
@@ -349,7 +352,7 @@ export default function EarningsReport() {
                 <button type="button" className="btn btn-primary" disabled={exporting} data-testid="reports-export-google" onClick={() => void exportGoogle()}>
                   {t('export.google')}
                 </button>
-                <button type="button" className="btn" disabled={exporting} data-testid="reports-export-bookings" onClick={exportBookings}>
+                <button type="button" className="btn" disabled={exporting || !fresh} data-testid="reports-export-bookings" onClick={exportBookings}>
                   {t('export.bookings')}
                 </button>
               </div>
