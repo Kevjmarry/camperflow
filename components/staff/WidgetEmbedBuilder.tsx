@@ -26,8 +26,10 @@ const pre: React.CSSProperties = {
 const row: React.CSSProperties = { display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }
 const small: React.CSSProperties = { fontSize: 12, padding: 'var(--space-1) var(--space-3)' }
 
-export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicles, brandColor, enabled }: {
+export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicles, brandColor, enabled, webmaster }: {
   origin: string; companyId: string; uiLocale: string; vehicles: Vehicle[]; brandColor: string | null; enabled: boolean
+  /** Webmaster page (159): the help link stays on that page; the source switch uses the link's token. */
+  webmaster?: { token: string; attributionOn: boolean; helpHref: string }
 }) {
   const t = useTranslations('widgetEmbed')
   const [mode, setMode] = useState<WidgetMode>('inline')
@@ -158,9 +160,9 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
         {adsInvalid && <p role="alert" data-testid="embed-ads-invalid" style={{ margin: 'var(--space-1) 0 0', fontSize: 13, color: 'rgb(var(--danger))' }}>{t('adsInvalid')}</p>}
         <p className="helper-text" style={{ margin: 'var(--space-1) 0 0' }}>
           {t('analyticsConsent')}{' '}
-          <Link href={`/${uiLocale}/staff/help/analytics`} data-testid="embed-analytics-help">{t('analyticsHelpLink')}</Link>
+          <Link href={webmaster ? webmaster.helpHref : `/${uiLocale}/staff/help/analytics`} data-testid="embed-analytics-help">{t('analyticsHelpLink')}</Link>
         </p>
-        <WidgetAttributionSetting companyId={companyId} enabled={enabled} />
+        <WidgetAttributionSetting companyId={companyId} enabled={enabled} webmaster={webmaster} />
       </div>
 
       <div>

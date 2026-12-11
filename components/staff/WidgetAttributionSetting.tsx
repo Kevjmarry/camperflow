@@ -13,15 +13,21 @@ const pre: React.CSSProperties = {
   borderRadius: 'var(--radius)', fontSize: 12, fontFamily: 'monospace', whiteSpace: 'pre-wrap', wordBreak: 'break-all',
 }
 
-export default function WidgetAttributionSetting({ companyId, enabled }: { companyId: string; enabled: boolean }) {
+export default function WidgetAttributionSetting({ companyId, enabled, webmaster }: {
+  companyId: string; enabled: boolean
+  /** Webmaster page (159): state comes from the page; saving goes through the link's token. */
+  webmaster?: { token: string; attributionOn: boolean }
+}) {
   const t = useTranslations('widgetEmbed')
   const supabase = useMemo(() => createClient(), [])
-  const [on, setOn] = useState<boolean | null>(null)
-  const [addon, setAddon] = useState<boolean | null>(null)
+  const [on, setOn] = useState<boolean | null>(webmaster ? webmaster.attributionOn : null)
+  // A webmaster link only opens while the company has the add-on.
+  const [addon, setAddon] = useState<boolean | null>(webmaster ? true : null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
+    if (webmaster) return
     let alive = true
     Promise.all([
       supabase.from('company_settings').select('attribution_enabled').eq('id', companyId).maybeSingle(),
@@ -32,13 +38,15 @@ export default function WidgetAttributionSetting({ companyId, enabled }: { compa
       setAddon(a.data === true)
     })
     return () => { alive = false }
-  }, [supabase, companyId])
+  }, [supabase, companyId, webmaster])
 
   const toggle = async (next: boolean) => {
     setBusy(true); setFailed(false)
-    const { error } = await supabase.from('company_settings').update({ attribution_enabled: next }).eq('id', companyId)
+    const { data, error } = webmaster
+      ? await supabase.rpc('set_webmaster_attribution', { p_token: webmaster.token, p_on: next })
+      : await supabase.from('company_settings').update({ attribution_enabled: next }).eq('id', companyId)
     setBusy(false)
-    if (error) { setFailed(true); return }
+    if (error || (webmaster && data !== true)) { setFailed(true); return }
     setOn(next)
   }
 

@@ -1173,6 +1173,13 @@
         "import": {
           "title": "Zaimportuj rezerwacje",
           "help": "Przenieś istniejące rezerwacje, aby wszystko było w jednym miejscu."
+        },
+        "website": {
+          "title": "Strona, analityka i reklamy",
+          "help": "Mierz rezerwacje z widżetu w Google Analytics i Google Ads. Nie jesteś techniczny? Wyślij poniższy link osobie, która dba o Twoją stronę; zobaczy tylko tę konfigurację, nic więcej.",
+          "item1": "Wstaw widżet na stronę i wybierz narzędzie analityczne (Tag Manager lub Google Analytics).",
+          "item2": "Włącz „skąd przychodzą zapytania” i dodaj jedną linię do banera cookies.",
+          "item3": "Co tydzień lub dwa: Raporty → Eksport, potem wgraj plik w Google Ads."
         }
       }
     },
@@ -5062,5 +5069,35 @@
         "cancelled": "Anulowane"
       }
     }
+  },
+  "webmasterLink": {
+    "button": "Wyślij do mojego webmastera",
+    "help": "Tworzy prywatny link do strony tylko z konfiguracją witryny (kod widżetu, analityka, linia do banera cookies, śledzenie źródeł). Bez logowania, nic więcej nie widać. Działa 14 dni; możesz go w każdej chwili anulować.",
+    "onceOnly": "Wyślij link teraz: pokazuje się tylko raz.",
+    "copy": "Kopiuj link",
+    "copied": "Link skopiowany.",
+    "copyFailed": "Nie udało się skopiować: zaznacz link i skopiuj go.",
+    "email": "Wyślij e-mailem",
+    "whatsapp": "WhatsApp",
+    "subject": "Konfiguracja widżetu rezerwacji na naszej stronie",
+    "message": "Cześć, czy możesz skonfigurować nasz widżet rezerwacji, analitykę i śledzenie reklam na naszej stronie? Wszystko, czego potrzebujesz, jest na tej stronie (działa 14 dni): {url}",
+    "failed": "Nie udało się utworzyć linku. Spróbuj ponownie.",
+    "tooMany": "Masz już 5 aktywnych linków. Najpierw anuluj jeden.",
+    "liveTitle": "Aktywne linki",
+    "liveLine": "Utworzony {created}, działa do {expires}",
+    "opened": "otwarty {date}",
+    "notOpened": "jeszcze nieotwarty",
+    "revoke": "Anuluj link"
+  },
+  "webmasterPage": {
+    "title": "Konfiguracja strony dla {company}",
+    "intro": "{company} korzysta z CamperFlow do rezerwacji i prosi o skonfigurowanie widżetu rezerwacji na swojej stronie. Ta strona pokazuje tylko to, czego do tego potrzebujesz.",
+    "step1": "Wybierz wygląd widżetu i narzędzie analityczne strony, potem skopiuj kod na stronę.",
+    "step2": "Jeśli strona prowadzi reklamy: włącz poniżej śledzenie źródeł i dodaj jednolinijkowy kod do banera cookies (po zgodzie marketingowej).",
+    "step3": "Test: otwórz stronę, wyślij testowe zapytanie i sprawdź, czy zdarzenie dociera do Tag Managera / Google Analytics.",
+    "expires": "Ten link działa do {date}.",
+    "widgetOff": "{company} nie włączyła jeszcze widżetu rezerwacji. Poproś o włączenie go w CamperFlow (Dodatki → Widżet rezerwacji); do tego czasu opcje poniżej są zablokowane.",
+    "invalidTitle": "Ten link już nie działa",
+    "invalidText": "Wygasł lub został anulowany. Poproś firmę o nowy link (CamperFlow → Przewodnik konfiguracji → Wyślij do mojego webmastera)."
   }
 }

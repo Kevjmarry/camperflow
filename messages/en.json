@@ -1173,6 +1173,13 @@
         "import": {
           "title": "Import your bookings",
           "help": "Bring in existing bookings so everything is in one place."
+        },
+        "website": {
+          "title": "Website, analytics & ads",
+          "help": "Measure your widget bookings in Google Analytics and Google Ads. Not technical? Send the link below to whoever looks after your website; they get only this setup, nothing else.",
+          "item1": "Put the widget on your website and choose your analytics tool (Tag Manager or Google Analytics).",
+          "item2": "Turn on \"where requests come from\" and add one line to the cookie banner.",
+          "item3": "Every week or two: Reports → Export, then upload the file in Google Ads."
         }
       }
     },
@@ -5062,5 +5069,35 @@
         "cancelled": "Cancelled"
       }
     }
+  },
+  "webmasterLink": {
+    "button": "Send to my webmaster",
+    "help": "Makes a private link to a page with only your website setup (widget code, analytics, cookie-banner line, source tracking). No login, nothing else visible. Works 14 days; cancel it any time.",
+    "onceOnly": "Send this link now: it is shown only once.",
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "copyFailed": "Could not copy: select the link and copy it.",
+    "email": "Email it",
+    "whatsapp": "WhatsApp",
+    "subject": "Booking widget setup for our website",
+    "message": "Hi, could you set up our booking widget, analytics and ads tracking on our website? Everything you need is on this page (works for 14 days): {url}",
+    "failed": "Could not make the link. Please try again.",
+    "tooMany": "You already have 5 active links. Cancel one first.",
+    "liveTitle": "Active links",
+    "liveLine": "Made {created}, works until {expires}",
+    "opened": "opened {date}",
+    "notOpened": "not opened yet",
+    "revoke": "Cancel link"
+  },
+  "webmasterPage": {
+    "title": "Website setup for {company}",
+    "intro": "{company} uses CamperFlow for bookings and asked you to set up their booking widget on their website. This page shows only what you need for that.",
+    "step1": "Choose how the widget appears and which analytics tool the site uses, then copy the code into the page.",
+    "step2": "If the site runs ads: turn on source tracking below and add the one-line code to the cookie banner (after marketing consent).",
+    "step3": "Test: open the page, make a test request and check the event arrives in Tag Manager / Google Analytics.",
+    "expires": "This link works until {date}.",
+    "widgetOff": "{company} has not switched the booking widget on yet. Ask them to turn it on in CamperFlow (Add-ons → Booking widget); until then the options below are locked.",
+    "invalidTitle": "This link no longer works",
+    "invalidText": "It has expired or was cancelled. Ask the company for a new link (CamperFlow → Setup guide → Send to my webmaster)."
   }
 }

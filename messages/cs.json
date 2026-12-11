@@ -1173,6 +1173,13 @@
         "import": {
           "title": "Importujte rezervace",
           "help": "Přeneste stávající rezervace, ať je vše na jednom místě."
+        },
+        "website": {
+          "title": "Web, analytika a reklamy",
+          "help": "Měřte rezervace z widgetu v Google Analytics a Google Ads. Nejste technický typ? Pošlete odkaz níže tomu, kdo spravuje váš web; uvidí jen toto nastavení, nic jiného.",
+          "item1": "Vložte widget na web a vyberte analytický nástroj (Tag Manager nebo Google Analytics).",
+          "item2": "Zapněte „odkud přicházejí poptávky“ a přidejte jeden řádek do cookie lišty.",
+          "item3": "Jednou za týden či dva: Přehledy → Export a soubor nahrajte do Google Ads."
         }
       }
     },
@@ -5062,5 +5069,35 @@
         "cancelled": "Zrušené"
       }
     }
+  },
+  "webmasterLink": {
+    "button": "Poslat správci webu",
+    "help": "Vytvoří soukromý odkaz na stránku jen s nastavením webu (kód widgetu, analytika, řádek pro cookie lištu, sledování zdrojů). Bez přihlášení, nic jiného není vidět. Platí 14 dní; můžete ho kdykoli zrušit.",
+    "onceOnly": "Odkaz pošlete hned: zobrazí se jen jednou.",
+    "copy": "Kopírovat odkaz",
+    "copied": "Odkaz zkopírován.",
+    "copyFailed": "Kopírování selhalo: označte odkaz a zkopírujte ho.",
+    "email": "Poslat e-mailem",
+    "whatsapp": "WhatsApp",
+    "subject": "Nastavení rezervačního widgetu na našem webu",
+    "message": "Ahoj, mohl bys nastavit náš rezervační widget, analytiku a sledování reklam na našem webu? Vše potřebné je na této stránce (platí 14 dní): {url}",
+    "failed": "Odkaz se nepodařilo vytvořit. Zkuste to znovu.",
+    "tooMany": "Už máte 5 aktivních odkazů. Nejprve jeden zrušte.",
+    "liveTitle": "Aktivní odkazy",
+    "liveLine": "Vytvořen {created}, platí do {expires}",
+    "opened": "otevřen {date}",
+    "notOpened": "zatím neotevřen",
+    "revoke": "Zrušit odkaz"
+  },
+  "webmasterPage": {
+    "title": "Nastavení webu pro {company}",
+    "intro": "{company} používá CamperFlow pro rezervace a požádala vás o nastavení rezervačního widgetu na svém webu. Tato stránka ukazuje jen to, co k tomu potřebujete.",
+    "step1": "Vyberte vzhled widgetu a analytický nástroj webu, pak zkopírujte kód do stránky.",
+    "step2": "Pokud web běží s reklamami: níže zapněte sledování zdrojů a přidejte jednořádkový kód do cookie lišty (po marketingovém souhlasu).",
+    "step3": "Test: otevřete stránku, pošlete testovací poptávku a zkontrolujte, zda událost dorazí do Tag Manageru / Google Analytics.",
+    "expires": "Tento odkaz platí do {date}.",
+    "widgetOff": "{company} ještě nezapnula rezervační widget. Požádejte je, aby ho zapnuli v CamperFlow (Doplňky → Rezervační widget); do té doby jsou možnosti níže zamčené.",
+    "invalidTitle": "Tento odkaz už nefunguje",
+    "invalidText": "Vypršel nebo byl zrušen. Požádejte firmu o nový odkaz (CamperFlow → Průvodce nastavením → Poslat správci webu)."
   }
 }

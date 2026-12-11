@@ -1173,6 +1173,13 @@
         "import": {
           "title": "Buchungen importieren",
           "help": "Holen Sie bestehende Buchungen herein, damit alles an einem Ort ist."
+        },
+        "website": {
+          "title": "Website, Analytics & Anzeigen",
+          "help": "Messen Sie Ihre Widget-Buchungen in Google Analytics und Google Ads. Nicht technisch? Senden Sie den Link unten an die Person, die Ihre Website betreut; sie sieht nur diese Einrichtung, sonst nichts.",
+          "item1": "Widget auf der Website einbauen und das Analytics-Tool wählen (Tag Manager oder Google Analytics).",
+          "item2": "„Herkunft der Anfragen erfassen“ einschalten und eine Zeile im Cookie-Banner ergänzen.",
+          "item3": "Alle ein bis zwei Wochen: Berichte → Export, dann die Datei in Google Ads hochladen."
         }
       }
     },
@@ -5062,5 +5069,35 @@
         "cancelled": "Storniert"
       }
     }
+  },
+  "webmasterLink": {
+    "button": "An meinen Webmaster senden",
+    "help": "Erstellt einen privaten Link zu einer Seite nur mit der Website-Einrichtung (Widget-Code, Analytics, Cookie-Banner-Zeile, Herkunftserfassung). Ohne Login, sonst nichts sichtbar. Gilt 14 Tage; jederzeit widerrufbar.",
+    "onceOnly": "Senden Sie den Link jetzt: Er wird nur einmal angezeigt.",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert.",
+    "copyFailed": "Kopieren nicht möglich: Link markieren und kopieren.",
+    "email": "Per E-Mail",
+    "whatsapp": "WhatsApp",
+    "subject": "Einrichtung des Buchungs-Widgets auf unserer Website",
+    "message": "Hallo, könntest du unser Buchungs-Widget sowie Analytics- und Anzeigen-Tracking auf unserer Website einrichten? Alles Nötige steht auf dieser Seite (gilt 14 Tage): {url}",
+    "failed": "Der Link konnte nicht erstellt werden. Bitte erneut versuchen.",
+    "tooMany": "Sie haben bereits 5 aktive Links. Widerrufen Sie zuerst einen.",
+    "liveTitle": "Aktive Links",
+    "liveLine": "Erstellt {created}, gültig bis {expires}",
+    "opened": "geöffnet {date}",
+    "notOpened": "noch nicht geöffnet",
+    "revoke": "Link widerrufen"
+  },
+  "webmasterPage": {
+    "title": "Website-Einrichtung für {company}",
+    "intro": "{company} nutzt CamperFlow für Buchungen und bittet Sie, das Buchungs-Widget auf der Website einzurichten. Diese Seite zeigt nur, was Sie dafür brauchen.",
+    "step1": "Darstellung des Widgets und das Analytics-Tool der Website wählen, dann den Code in die Seite einfügen.",
+    "step2": "Wenn die Website Anzeigen schaltet: unten die Herkunftserfassung einschalten und die eine Codezeile im Cookie-Banner ergänzen (nach Marketing-Einwilligung).",
+    "step3": "Testen: Seite öffnen, eine Testanfrage senden und prüfen, ob das Ereignis in Tag Manager / Google Analytics ankommt.",
+    "expires": "Dieser Link gilt bis {date}.",
+    "widgetOff": "{company} hat das Buchungs-Widget noch nicht eingeschaltet. Bitten Sie darum, es in CamperFlow einzuschalten (Add-ons → Buchungs-Widget); bis dahin sind die Optionen unten gesperrt.",
+    "invalidTitle": "Dieser Link funktioniert nicht mehr",
+    "invalidText": "Er ist abgelaufen oder wurde widerrufen. Bitten Sie das Unternehmen um einen neuen Link (CamperFlow → Einrichtung → An meinen Webmaster senden)."
   }
 }
