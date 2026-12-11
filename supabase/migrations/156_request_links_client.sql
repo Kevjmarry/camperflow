@@ -111,9 +111,13 @@ BEGIN
      ORDER BY c.created_at LIMIT 1;
   END IF;
   IF v_customer IS NULL AND (v_c_email IS NOT NULL OR v_c_phone IS NOT NULL) THEN
-    INSERT INTO public.customers (company_id, full_name, email, phone)
-    VALUES (v_req.company_id, v_c_name, v_c_email, v_c_phone)
-    RETURNING id INTO v_customer;
+    BEGIN
+      INSERT INTO public.customers (company_id, full_name, email, phone)
+      VALUES (v_req.company_id, v_c_name, v_c_email, v_c_phone)
+      RETURNING id INTO v_customer;
+    EXCEPTION WHEN others THEN
+      v_customer := NULL; -- never block confirming a request: the booking is then just not linked
+    END;
   END IF;
 
   INSERT INTO public.bookings (
