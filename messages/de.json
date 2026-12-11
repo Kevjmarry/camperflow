@@ -1171,6 +1171,11 @@
           "help": "Holen Sie bestehende Buchungen herein, damit alles an einem Ort ist."
         }
       }
+    },
+    "bookingBlockWarning": {
+      "message": "Dieses Fahrzeug ist vom {from} bis {to} geschlossen oder gesperrt ({reason}). Sie können trotzdem speichern, wenn Sie das möchten.",
+      "bookAnyway": "Trotzdem buchen",
+      "blocked": "Gesperrt"
     }
   },
   "bookingDetail": {

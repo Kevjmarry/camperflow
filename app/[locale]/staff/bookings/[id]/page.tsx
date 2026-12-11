@@ -27,6 +27,8 @@ import GuestTripPhotos from "@/components/staff/GuestTripPhotos";
 import { isPayInFull, daysBetween, payInFullDays } from "@/lib/booking/payInFull";
 import { whatsappLink } from "@/lib/customers/whatsapp";
 import WhatsAppLink from "@/components/WhatsAppLink";
+import { findBlockOverlap, type BlockOverlap } from "@/lib/booking/vehicleBlockOverlap";
+import BlockOverlapWarning from "@/components/staff/BlockOverlapWarning";
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -360,6 +362,9 @@ export default function BookingDetailPage() {
   const [error, setError] = useState("");
   const [notFound, setNotFound] = useState(false);
   const [conflictWarning, setConflictWarning] = useState("");
+  // Closed / blocked period of the van on NEW dates or a new van: a warning; saving needs "Book anyway".
+  const [blockOverlap, setBlockOverlap] = useState<BlockOverlap | null>(null);
+  const [bookAnyway, setBookAnyway] = useState(false);
   const [sameDayConflictWarning, setSameDayConflictWarning] = useState("");
   const [linkCustomerOpen, setLinkCustomerOpen] = useState(false);
   // Density audit: folded sections of the booking page.
@@ -822,6 +827,26 @@ export default function BookingDetailPage() {
       checkVehicleAvailability();
     }
   }, [formData.vehicle_id, formData.pickup_at, formData.return_at]);
+
+  // Only when the van or dates change: a booking that already sits in a closed period can still be
+  // edited (notes, guests...) without the warning every time.
+  useEffect(() => {
+    let stale = false;
+    const same = (a: string, b: string | null | undefined) => !!b && new Date(a).getTime() === new Date(b).getTime();
+    const changed = !!booking && (formData.vehicle_id !== booking.vehicle_id
+      || !same(formData.pickup_at, booking.pickup_at) || !same(formData.return_at, booking.return_at));
+    const run = async () => {
+      const b = booking && changed && formData.vehicle_id && formData.pickup_at && formData.return_at
+        ? await findBlockOverlap(supabase, booking.company_id, formData.vehicle_id, formData.pickup_at, formData.return_at)
+        : null;
+      if (stale) return;
+      setBlockOverlap(b);
+      setBookAnyway(false);
+    };
+    void run();
+    return () => { stale = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [booking?.id, booking?.vehicle_id, booking?.pickup_at, booking?.return_at, formData.vehicle_id, formData.pickup_at, formData.return_at]);
 
   useEffect(() => {
     if (!loading && window.location.hash === '#reminders') {
@@ -2104,6 +2129,10 @@ export default function BookingDetailPage() {
               </div>
             )}
 
+            {blockOverlap && !conflictWarning && (
+              <BlockOverlapWarning block={blockOverlap} accepted={bookAnyway} onAccept={setBookAnyway} />
+            )}
+
             {conflictWarning && (
               <div style={{
                 padding: 'var(--space-3) var(--space-4)',
@@ -2140,12 +2169,12 @@ export default function BookingDetailPage() {
               <button
                 type="submit"
                 className="btn btn-primary"
-                disabled={saving || !!conflictWarning || guestExceedsCapacity}
+                disabled={saving || !!conflictWarning || guestExceedsCapacity || (!!blockOverlap && !bookAnyway)}
                 style={{
                   flex: 1,
                   minWidth: '120px',
-                  opacity: (saving || conflictWarning || guestExceedsCapacity) ? 0.6 : 1,
-                  cursor: (saving || conflictWarning || guestExceedsCapacity) ? 'not-allowed' : 'pointer',
+                  opacity: (saving || conflictWarning || guestExceedsCapacity || (blockOverlap && !bookAnyway)) ? 0.6 : 1,
+                  cursor: (saving || conflictWarning || guestExceedsCapacity || (blockOverlap && !bookAnyway)) ? 'not-allowed' : 'pointer',
                 }}
               >
                 {saving ? t("action.saving") : t("action.saveChanges")}
