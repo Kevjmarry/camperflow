@@ -41,13 +41,13 @@ export default function WidgetAttributionSetting({ companyId, enabled, webmaster
   }, [supabase, companyId, webmaster])
 
   const toggle = async (next: boolean) => {
-    setBusy(true); setFailed(false)
+    // Shown at once; put back if the save fails.
+    setBusy(true); setFailed(false); setOn(next)
     const { data, error } = webmaster
       ? await supabase.rpc('set_webmaster_attribution', { p_token: webmaster.token, p_on: next })
       : await supabase.from('company_settings').update({ attribution_enabled: next }).eq('id', companyId)
     setBusy(false)
-    if (error || (webmaster && data !== true)) { setFailed(true); return }
-    setOn(next)
+    if (error || (webmaster && data !== true)) { setFailed(true); setOn(!next) }
   }
 
   if (on === null || addon === null) return null

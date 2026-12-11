@@ -296,7 +296,7 @@ export default function EarningsReport() {
                         data-earned={m.earned.toFixed(2)} data-upcoming={m.upcoming.toFixed(2)}
                         aria-label={t('readout', { month: monthLabel(m.key, 'long'), earned: money0(m.earned), upcoming: money0(m.upcoming), n: m.count })}
                         aria-pressed={active}
-                        onClick={() => setPicked(active ? null : m.key)} onMouseEnter={() => setPicked(m.key)}
+                        onClick={() => setPicked(m.key)} onMouseEnter={() => setPicked(m.key)}
                         style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center',
                           padding: 0, border: 'none', cursor: 'pointer', borderRadius: 4, background: active ? 'rgb(var(--border-light))' : 'transparent' }}>
                         <span style={{ width: '62%', maxWidth: 28, display: 'flex', flexDirection: 'column', gap: m.upcoming > 0 && m.earned > 0 ? 2 : 0 }}>

@@ -95,14 +95,14 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
   const now = settings?.demo_frozen_date ? new Date(settings.demo_frozen_date as string) : new Date()
 
   // A day of slack each side for time zones; rows are then cut on the company-local pickup date.
-  const from = new Date(Date.parse(`${fromDate}T00:00:00Z`) - 86_400_000).toISOString()
-  const to = new Date(Date.parse(`${toDate}T00:00:00Z`) + 86_400_000).toISOString()
+  // Only for a period: with `only`, the dates are empty and not used.
+  const slack = (d: string, days: number) => new Date(Date.parse(`${d}T00:00:00Z`) + days * 86_400_000).toISOString()
   let query = supabase.from('bookings')
     .select('id, booking_number, status, vehicle_id, pickup_at, return_at, agreed_price, import_total:source_metadata->raw->>total, request:staff_metadata->booking_request')
     .eq('company_id', companyId)
   query = bookingIds
     ? query.in('id', bookingIds.length ? bookingIds : ['00000000-0000-0000-0000-000000000000'])
-    : query.in('status', EARNING_STATUSES as unknown as string[]).gte('pickup_at', from).lt('pickup_at', to).order('pickup_at')
+    : query.in('status', EARNING_STATUSES as unknown as string[]).gte('pickup_at', slack(fromDate, -1)).lt('pickup_at', slack(toDate, 1)).order('pickup_at')
   const { data: raw } = await query
   const bookings = ((raw ?? []) as unknown as BookingRow[])
     .filter((b) => b.pickup_at && b.return_at && (bookingIds || (day(b.pickup_at) >= fromDate && day(b.pickup_at) < toDate)))
