@@ -1,0 +1,141 @@
+// Guest payments, part 1 (migration 161): each company's payment terms, and which payment
+// request comes next for a booking. Pure: no database, so it can be tested with any dates.
+//
+//   First payment: a % of the total, a fixed amount, or 100% ("full"). Due X days after approval.
+//   Late bookings (pickup within final_payment_urgent_days) pay 100% at once.
+//   Balance: the rest, due final_payment_due_days before pickup.
+//   Deposit (by bank transfer only): due deposit_due_days before pickup; no tax invoice.
+//   A payment is always due before pickup: a due date on or after pickup moves to the day
+//   before (or today, when that has passed too).
+
+export type PaymentKind = 'first' | 'balance' | 'full' | 'deposit' | 'custom'
+export type PaymentMethod = 'transfer' | 'cash' | 'card'
+export type DepositMethod = 'none' | 'handover' | 'transfer'
+
+export interface PaymentTerms {
+  enabled: boolean
+  firstKind: 'percent' | 'fixed' | 'full'
+  firstValue: number
+  firstDueDays: number
+  balanceDueDays: number          // final_payment_due_days (default 30)
+  payInFullDays: number | null    // final_payment_urgent_days; null = off
+  defaultMethod: PaymentMethod
+  ownInvoice: boolean
+  depositMethod: DepositMethod
+  depositAmount: number | null
+  depositDueDays: number
+  autoBalance: boolean            // 162: the nightly job sends the balance request
+}
+
+export const DEFAULT_TERMS: PaymentTerms = {
+  enabled: false, firstKind: 'percent', firstValue: 50, firstDueDays: 3, balanceDueDays: 30, payInFullDays: null,
+  defaultMethod: 'transfer', ownInvoice: false, depositMethod: 'none', depositAmount: null, depositDueDays: 7, autoBalance: true,
+}
+
+/** company_settings row → terms (missing / bad values fall back to the defaults). */
+export function termsFrom(row: Record<string, unknown> | null | undefined): PaymentTerms {
+  const r = row ?? {}
+  const num = (v: unknown, d: number) => { const n = Number(v); return v !== null && v !== '' && Number.isFinite(n) ? n : d }
+  const urgent = num(r.final_payment_urgent_days, 0)
+  return {
+    enabled: r.payments_enabled === true,
+    firstKind: r.payment_first_kind === 'fixed' || r.payment_first_kind === 'full' ? r.payment_first_kind : 'percent',
+    firstValue: num(r.payment_first_value, 50),
+    firstDueDays: num(r.payment_first_due_days, 3),
+    balanceDueDays: num(r.final_payment_due_days, 30),
+    payInFullDays: urgent > 0 ? Math.floor(urgent) : null,
+    defaultMethod: r.payment_default_method === 'cash' ? 'cash' : 'transfer',
+    ownInvoice: r.payment_own_invoice === true,
+    depositMethod: r.deposit_method === 'handover' || r.deposit_method === 'transfer' ? r.deposit_method : 'none',
+    depositAmount: r.deposit_amount == null ? null : num(r.deposit_amount, 0),
+    depositDueDays: num(r.deposit_due_days, 7),
+    autoBalance: r.payment_auto_balance !== false,
+  }
+}
+
+export const TERMS_COLUMNS = 'payments_enabled, payment_first_kind, payment_first_value, payment_first_due_days, final_payment_due_days, final_payment_urgent_days, payment_default_method, payment_own_invoice, deposit_method, deposit_amount, deposit_due_days, payment_auto_balance, payment_iban, payment_bic, payment_account_name, payment_invoice_email, booking_currency, name, widget_request_email'
+
+const DAY = 86_400_000
+const toDate = (d: string) => Date.parse(`${d.slice(0, 10)}T00:00:00Z`)
+export const addDays = (d: string, n: number) => new Date(toDate(d) + n * DAY).toISOString().slice(0, 10)
+export const daysBetween = (from: string, to: string) => Math.round((toDate(to) - toDate(from)) / DAY)
+export const round2 = (n: number) => Math.round(n * 100) / 100
+
+/** Due date that is always before pickup (never earlier than today). */
+export function dueBeforePickup(due: string, today: string, pickup: string): string {
+  if (daysBetween(due, pickup) >= 1) return due
+  const dayBefore = addDays(pickup, -1)
+  return daysBetween(today, dayBefore) >= 0 ? dayBefore : today
+}
+
+export interface ExistingPayment { kind: PaymentKind; amount: number; status: string }
+export interface PlannedPayment { kind: PaymentKind; amount: number; dueDate: string }
+
+/**
+ * The next payment request(s) for a booking: on approval the first (or full) payment, later the
+ * balance; plus the transfer deposit once it is due within its window (or at once for late
+ * bookings). Returns [] when nothing is left to request.
+ */
+export function nextPayments(input: {
+  terms: PaymentTerms
+  total: number | null
+  today: string           // company-local YYYY-MM-DD
+  pickup: string          // YYYY-MM-DD
+  existing: ExistingPayment[]
+  depositAmount?: number | null  // the van's own deposit, else the company default
+  stage: 'approval' | 'balance'
+}): PlannedPayment[] {
+  const { terms, today, pickup, stage } = input
+  const live = input.existing.filter((p) => p.status !== 'cancelled')
+  const out: PlannedPayment[] = []
+  const total = input.total != null && input.total > 0 ? round2(input.total) : null
+  const requested = round2(live.filter((p) => p.kind !== 'deposit').reduce((a, p) => a + p.amount, 0))
+  const lead = daysBetween(today, pickup)
+  const late = terms.payInFullDays != null && lead <= terms.payInFullDays
+
+  if (total != null && requested < total) {
+    const rest = round2(total - requested)
+    if (requested === 0 && (terms.firstKind === 'full' || late || stage === 'balance')) {
+      out.push({ kind: 'full', amount: total, dueDate: dueBeforePickup(addDays(today, terms.firstDueDays), today, pickup) })
+    } else if (requested === 0) {
+      const first = terms.firstKind === 'fixed' ? Math.min(terms.firstValue, total) : round2(total * Math.min(terms.firstValue, 100) / 100)
+      out.push({ kind: first >= total ? 'full' : 'first', amount: round2(first), dueDate: dueBeforePickup(addDays(today, terms.firstDueDays), today, pickup) })
+    } else if (stage === 'balance' || late) {
+      const due = late ? addDays(today, terms.firstDueDays) : addDays(pickup, -terms.balanceDueDays)
+      out.push({ kind: 'balance', amount: rest, dueDate: dueBeforePickup(daysBetween(today, due) < 0 ? today : due, today, pickup) })
+    }
+  }
+
+  const deposit = input.depositAmount ?? terms.depositAmount
+  const hasDeposit = live.some((p) => p.kind === 'deposit')
+  if (terms.depositMethod === 'transfer' && deposit && deposit > 0 && !hasDeposit) {
+    const due = addDays(pickup, -terms.depositDueDays)
+    const sendNow = stage === 'balance' || late || daysBetween(today, due) <= terms.firstDueDays
+    if (sendNow) out.push({ kind: 'deposit', amount: round2(deposit), dueDate: dueBeforePickup(daysBetween(today, due) < 0 ? today : due, today, pickup) })
+  }
+  return out
+}
+
+/** Amount still open on a request. */
+export const openAmount = (p: { amount: number; paid_amount?: number | null }) => round2(Math.max(0, p.amount - Number(p.paid_amount ?? 0)))
+
+/**
+ * Nightly job (part 2): what to do for one booking once its balance window has started.
+ *   'send'   → request the balance (plus a transfer deposit) automatically
+ *   'manager'→ an earlier request is still unpaid: nothing goes out; the manager decides
+ *              (they get the balance_due / payment_overdue pushes and act on the booking)
+ *   'skip'   → not in the window, nothing requested yet, or the balance already exists
+ */
+export function autoBalanceDecision(input: {
+  terms: PaymentTerms; today: string; pickup: string; existing: ExistingPayment[]
+}): 'send' | 'manager' | 'skip' {
+  const { terms, today, pickup } = input
+  if (!terms.enabled || terms.ownInvoice || !terms.autoBalance) return 'skip'
+  const lead = daysBetween(today, pickup)
+  if (lead < 0 || lead > terms.balanceDueDays) return 'skip'
+  const live = input.existing.filter((p) => p.status !== 'cancelled' && p.kind !== 'deposit')
+  if (!live.length) return 'skip' // never requested: the manager starts it from the booking
+  if (live.some((p) => p.kind === 'balance' || p.kind === 'full')) return 'skip'
+  if (live.some((p) => p.status === 'requested' || p.status === 'partly_paid')) return 'manager'
+  return 'send'
+}

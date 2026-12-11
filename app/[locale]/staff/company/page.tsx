@@ -10,6 +10,7 @@ import BackLink from "@/components/staff/BackLink";
 import DriverRequirementsSection from "@/components/staff/DriverRequirementsSection";
 import BookingSlotsSection from "@/components/staff/BookingSlotsSection";
 import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection";
+import PaymentSettings from "@/components/staff/company/PaymentSettings";
 import DocumentImport from "@/components/staff/DocumentImport";
 import DocumentCheck from "@/components/staff/DocumentCheck";
 
@@ -693,6 +694,9 @@ export default function CompanySettingsPage() {
             </div>
 
             <div data-tab="reminders" style={tabStyle('reminders')}>
+            {/* Guest payments (migrations 161/162): saves on its own */}
+            {company?.id && <PaymentSettings companyId={company.id} isAdmin={isAdmin} />}
+
             {/* Reminders */}
             <div id="reminders">
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>

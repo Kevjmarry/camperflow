@@ -5,11 +5,12 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import Script from "next/script";
 import { EvidenceDownloadButton } from "./EvidenceDownloadButton";
+import GuestPayments from "@/components/guest/GuestPayments";
 import { isHandoverStage } from "@/lib/checklists/handoverStage";
 
 interface PageProps {
   params: Promise<{ locale: string; id: string }>;
-  searchParams: Promise<{ token?: string }>;
+  searchParams: Promise<{ token?: string; card?: string }>;
 }
 
 type BookingStatus = "pending" | "confirmed" | "cancelled" | "completed" | string;
@@ -115,7 +116,8 @@ function adjustBrightness(hex: string, amount: number): string {
 
 export default async function GuestBookingPage({ params, searchParams }: PageProps) {
   const { locale, id: codeRaw } = await params;
-  const token = readGuestToken((await searchParams).token);
+  const sp = await searchParams;
+  const token = readGuestToken(sp.token);
   const code = decodeURIComponent(codeRaw || "").trim();
   const supabase = await createClient();
   const t = await getTranslations({ locale, namespace: "guestBooking" });
@@ -467,6 +469,9 @@ try{
             </Link>
           </div>
         )}
+
+        {/* Guest payments (migrations 161/162) */}
+        <GuestPayments locale={locale} code={code} token={token} cardResult={sp.card ?? null} />
 
         {/* Customer */}
         {(booking.customer_name || booking.customer_email || booking.customer_phone) && (

@@ -20,6 +20,7 @@ import BookingDriversHint from '@/components/staff/BookingDriversHint';
 import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import BookingAgreedPriceCard from "@/components/staff/BookingAgreedPriceCard";
+import PaymentsBox from "@/components/staff/booking/PaymentsBox";
 import BookingSourceNote from "@/components/staff/BookingSourceNote";
 import AddonRequestsList from "@/components/staff/AddonRequestsList";
 import BookingArrivalCard from "@/components/staff/BookingArrivalCard";
@@ -1491,6 +1492,7 @@ export default function BookingDetailPage() {
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
           <BookingAgreedPriceCard key={`price-${extrasKey}`} companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true} />
+          <PaymentsBox key={`pay-${extrasKey}`} bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} bookingStatus={booking.status} />
           <BookingSourceNote companyId={booking.company_id} requestId={((booking.staff_metadata as { booking_request?: { request_id?: unknown } } | null)?.booking_request?.request_id as string | undefined) ?? null} />
 
           {/* ── Renter & drivers / online check-in (migration 106) ───────── */}

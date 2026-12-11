@@ -1,0 +1,251 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import QRCode from 'qrcode'
+import { getTranslations } from 'next-intl/server'
+import { emailClient } from '@/lib/email/send'
+import { formatMoney } from '@/lib/booking/pricing'
+import { loadEarnings } from '@/lib/finance/bookingTotal'
+import { TERMS_COLUMNS, nextPayments, openAmount, termsFrom, type PaymentKind, type PaymentTerms } from './terms'
+import { formatIban, paymentQrPayload } from './qr'
+
+// Guest payments part 1 (migration 161): everything the staff payment routes share. Runs with the
+// staff member's session: reads are under RLS (own company), changes go through the 161 functions
+// (create_payment_request / update_payment), which check the caller's company. E-mails never undo
+// a change: a failed send is reported, not fatal.
+
+export interface PaymentRow {
+  id: string; company_id: string; booking_id: string; number: string; kind: PaymentKind; method: 'transfer' | 'cash' | 'card'
+  amount: number; currency: string; due_date: string | null; status: string; paid_amount: number
+  invoice_status: string; invoice_path: string | null; refund_status: string | null; emailed_at: string | null
+}
+
+export interface PaymentContext {
+  companyId: string
+  booking: { id: string; booking_number: string; status: string; pickup_at: string | null; customer_name: string | null; customer_email: string | null; guest_access_token: string | null; vehicle_id: string | null }
+  settings: Record<string, unknown>
+  terms: PaymentTerms
+  total: number | null
+  today: string
+  pickupDate: string | null
+  locale: string
+  companyName: string
+  replyTo: string | null
+  invoiceEmail: string | null
+  vanDeposit: number | null
+  payments: PaymentRow[]
+}
+
+const LOCALES = ['en', 'de', 'sk', 'cs', 'pl']
+const num = (v: unknown) => Number(v ?? 0)
+export const toPayment = (r: Record<string, unknown>): PaymentRow => ({ ...(r as unknown as PaymentRow), amount: num(r.amount), paid_amount: num(r.paid_amount) })
+
+export async function loadPaymentContext(supabase: SupabaseClient, bookingId: string): Promise<PaymentContext | null> {
+  const { data: b } = await supabase.from('bookings')
+    .select('id, company_id, booking_number, status, pickup_at, customer_name, customer_email, guest_access_token, vehicle_id')
+    .eq('id', bookingId).maybeSingle()
+  if (!b) return null
+  const companyId = b.company_id as string
+  const [{ data: settings }, { data: company }, { data: van }, { data: pays }, { data: req }, { data: renter }, earnings] = await Promise.all([
+    supabase.from('company_settings').select(TERMS_COLUMNS).eq('id', companyId).maybeSingle(),
+    supabase.from('companies').select('name, email').eq('id', companyId).maybeSingle(),
+    b.vehicle_id ? supabase.from('vehicles').select('deposit_amount').eq('id', b.vehicle_id).eq('company_id', companyId).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from('booking_payments').select('*').eq('booking_id', bookingId).eq('company_id', companyId).order('created_at'),
+    supabase.from('booking_requests').select('locale').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
+    supabase.from('booking_renters').select('email').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
+    loadEarnings(supabase, companyId, '', '', bookingId).catch(() => null),
+  ])
+  const s = (settings ?? {}) as Record<string, unknown>
+  const row = earnings?.rows.find((r) => r.id === bookingId)
+  const locale = LOCALES.includes(String(req?.locale ?? '')) ? String(req!.locale) : 'en'
+  const companyName = String(s.name ?? '').trim() || String(company?.name ?? '')
+  const replyTo = String(s.widget_request_email ?? '').trim() || (company?.email as string | null) || null
+  return {
+    companyId,
+    booking: { ...(b as PaymentContext['booking']), customer_email: (renter?.email as string | null) || (b.customer_email as string | null) },
+    settings: s,
+    terms: termsFrom(s),
+    total: row?.amount ?? null,
+    today: earnings?.today ?? new Date().toISOString().slice(0, 10),
+    pickupDate: row?.pickupDate ?? (b.pickup_at ? String(b.pickup_at).slice(0, 10) : null),
+    locale,
+    companyName,
+    replyTo,
+    invoiceEmail: String(s.payment_invoice_email ?? '').trim() || replyTo,
+    vanDeposit: van && (van as { deposit_amount?: unknown }).deposit_amount != null ? num((van as { deposit_amount: unknown }).deposit_amount) : null,
+    payments: ((pays ?? []) as Record<string, unknown>[]).map(toPayment),
+  }
+}
+
+/** Create one payment request through the database (numbering, company check). */
+export async function createRequest(supabase: SupabaseClient, bookingId: string, kind: PaymentKind, amount: number, dueDate: string | null, method?: string | null, note?: string | null) {
+  const { data, error } = await supabase.rpc('create_payment_request', {
+    p_booking_id: bookingId, p_kind: kind, p_amount: amount, p_due_date: dueDate, p_method: method ?? null, p_note: note ?? null,
+  })
+  if (error) return { ok: false as const, error: error.message }
+  return { ok: true as const, payment: toPayment(data as Record<string, unknown>) }
+}
+
+/**
+ * The next request(s) by the company's terms (approval: first / full + an early deposit;
+ * balance: the rest + the deposit), created and e-mailed. Nothing when payments are off.
+ */
+export async function requestNext(supabase: SupabaseClient, bookingId: string, stage: 'approval' | 'balance', origin: string) {
+  const ctx = await loadPaymentContext(supabase, bookingId)
+  if (!ctx) return { ok: false as const, error: 'not_found', created: [] as PaymentRow[] }
+  if (!ctx.terms.enabled || ctx.terms.ownInvoice) return { ok: true as const, created: [] as PaymentRow[], skipped: 'off' }
+  if (!ctx.pickupDate) return { ok: false as const, error: 'no_pickup', created: [] as PaymentRow[] }
+  const plan = nextPayments({
+    terms: ctx.terms, total: ctx.total, today: ctx.today, pickup: ctx.pickupDate, stage,
+    existing: ctx.payments.map((p) => ({ kind: p.kind, amount: p.amount, status: p.status })),
+    depositAmount: ctx.vanDeposit,
+  })
+  if (ctx.total == null && !plan.length) return { ok: false as const, error: 'no_price', created: [] as PaymentRow[] }
+  const created: PaymentRow[] = []
+  for (const p of plan) {
+    const res = await createRequest(supabase, bookingId, p.kind, p.amount, p.dueDate)
+    if (!res.ok) return { ok: false as const, error: res.error, created }
+    created.push(res.payment)
+  }
+  // One e-mail: the newest request lists every request still open (one total, one QR code).
+  if (created.length) {
+    const last = created[created.length - 1]
+    const fresh = (await loadPaymentContext(supabase, bookingId)) ?? ctx
+    await emailPaymentRequest(supabase, fresh, fresh.payments.find((x) => x.id === last.id) ?? last, origin)
+  }
+  return { ok: true as const, created }
+}
+
+export const guestPortalUrl = (origin: string, locale: string, code: string, token: string | null) =>
+  `${origin}/${locale}/guest/bookings/${encodeURIComponent(code)}${token ? `?token=${encodeURIComponent(token)}` : ''}`
+
+const send = async (payload: Parameters<ReturnType<typeof emailClient>['emails']['send']>[0]) => {
+  try {
+    const r = await emailClient().emails.send(payload)
+    if (r.error) { console.error('[payments] email failed', r.error); return false }
+    return true
+  } catch (e) { console.error('[payments] email failed', e); return false }
+}
+
+/**
+ * The payment request (pro forma) to the guest, with the payment QR code attached. Every other
+ * request of the booking that is still open (e.g. a late first payment when the balance goes out)
+ * is listed too, with one total, one QR code and one reference naming all of them.
+ * `reminder`: a manager's "send reminder". `system`: sent by the nightly job (service role).
+ */
+export async function emailPaymentRequest(
+  supabase: SupabaseClient, ctx: PaymentContext, p: PaymentRow, origin: string,
+  opts: { reminder?: boolean; system?: boolean } = {},
+): Promise<boolean> {
+  const to = ctx.booking.customer_email
+  if (!to) return false
+  const t = await getTranslations({ locale: ctx.locale, namespace: 'paymentEmail' })
+  const money = (n: number) => formatMoney(n, p.currency, ctx.locale)
+  const iban = String(ctx.settings.payment_iban ?? '')
+  const bic = String(ctx.settings.payment_bic ?? '')
+  const name = String(ctx.settings.payment_account_name ?? '').trim() || ctx.companyName
+  const others = ctx.payments.filter((o) => o.id !== p.id && (o.status === 'requested' || o.status === 'partly_paid')
+    && o.method === p.method && o.currency === p.currency && openAmount(o) > 0)
+  const all = [...others, p]
+  const total = Math.round(all.reduce((a, o) => a + openAmount(o), 0) * 100) / 100
+  const reference = `${ctx.booking.booking_number} ${all.map((o) => o.number).join(' ')}`
+  const qr = p.method === 'transfer' ? paymentQrPayload({ iban, bic, name, amount: total, currency: p.currency, reference }) : null
+  const deposit = ctx.terms.depositMethod === 'handover' ? (ctx.vanDeposit ?? ctx.terms.depositAmount) : null
+  const today = ctx.today
+  const lines = [
+    t('greeting', { name: ctx.booking.customer_name ?? '' }),
+    '',
+    opts.reminder ? t('reminderIntro', { booking: ctx.booking.booking_number }) : t(`intro.${p.kind}`, { company: ctx.companyName, booking: ctx.booking.booking_number }),
+    '',
+    ...all.map((o) => `${o.number} · ${t(`kind.${o.kind}`)} · ${money(openAmount(o))}${o.due_date ? ` · ${t('due')} ${o.due_date}` : ''}${o.due_date && o.due_date < today ? ` (${t('overdue')})` : ''}`),
+    all.length > 1 ? `${t('total')}: ${money(total)}` : null,
+    '',
+    ...(p.method === 'cash'
+      ? [t('cash')]
+      : [
+          t('bankTitle'),
+          `${t('accountName')}: ${name}`,
+          `IBAN: ${formatIban(iban)}`,
+          bic ? `BIC: ${bic}` : null,
+          `${t('amount')}: ${money(total)}`,
+          `${t('reference')}: ${reference}`,
+          qr ? t('qr') : null,
+        ]),
+    '',
+    p.kind === 'deposit' && all.length === 1 ? t('depositNote') : ctx.terms.ownInvoice ? null : t('invoiceFollows'),
+    deposit ? t('depositAtHandover', { amount: money(deposit) }) : null,
+    '',
+    `${t('portal')}: ${guestPortalUrl(origin, ctx.locale, ctx.booking.booking_number, ctx.booking.guest_access_token)}`,
+    '',
+    ctx.companyName,
+  ].filter((l): l is string => l !== null)
+  const attachments = qr ? [{ filename: `payment-${p.number}.png`, content: await QRCode.toBuffer(qr, { margin: 2, width: 360 }) }] : undefined
+  const ok = await send({
+    from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to,
+    ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}),
+    subject: opts.reminder ? t('reminderSubject', { company: ctx.companyName, booking: ctx.booking.booking_number }) : t('subject', { number: p.number, company: ctx.companyName }),
+    text: lines.join('\n'),
+    ...(attachments ? { attachments } : {}),
+  })
+  if (ok) {
+    const action = opts.reminder ? 'reminded' : 'emailed'
+    for (const o of opts.reminder ? all : [p]) {
+      if (opts.system) await supabase.rpc('payment_system_mark', { p_payment_id: o.id, p_action: action })
+      else await supabase.rpc('update_payment', { p_payment_id: o.id, p_action: action })
+    }
+  }
+  return ok
+}
+
+/** After "Received": thank the guest, and tell the company to issue the tax invoice (English, like other company e-mails). */
+export async function emailReceived(ctx: PaymentContext, p: PaymentRow, received: number, origin: string): Promise<{ guest: boolean; company: boolean }> {
+  const t = await getTranslations({ locale: ctx.locale, namespace: 'paymentEmail' })
+  const money = (n: number) => formatMoney(n, p.currency, ctx.locale)
+  const paidInFull = p.status === 'paid'
+  let guest = false
+  if (ctx.booking.customer_email) {
+    guest = await send({
+      from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: ctx.booking.customer_email,
+      ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}),
+      subject: t('receivedSubject', { company: ctx.companyName }),
+      text: [
+        t('greeting', { name: ctx.booking.customer_name ?? '' }), '',
+        t('receivedIntro', { amount: money(received), number: p.number }),
+        paidInFull ? t(p.kind === 'deposit' ? 'receivedDeposit' : 'receivedSecured') : t('receivedPartly', { open: money(openAmount(p)) }),
+        p.kind !== 'deposit' && !ctx.terms.ownInvoice ? t('invoiceFollows') : null,
+        '', ctx.companyName,
+      ].filter((l): l is string => l !== null).join('\n'),
+    })
+  }
+  let company = false
+  if (p.kind !== 'deposit' && !ctx.terms.ownInvoice && ctx.invoiceEmail) {
+    const en = (n: number) => formatMoney(n, p.currency, 'en')
+    company = await send({
+      from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: ctx.invoiceEmail,
+      subject: `Payment received – please issue the tax invoice (${ctx.booking.booking_number}, ${p.number})`,
+      text: [
+        `${en(received)} was marked as received for booking ${ctx.booking.booking_number} (${ctx.booking.customer_name ?? 'guest'}).`,
+        '',
+        `Pro forma:   ${p.number} (${en(p.amount)}${paidInFull ? ', paid in full' : `, ${en(openAmount(p))} still open`})`,
+        `Guest email: ${ctx.booking.customer_email ?? '—'}`,
+        '',
+        'Please issue the tax invoice in your accounting software, referencing the pro forma, then mark it sent',
+        'on the booking in CamperFlow (or upload the PDF there and CamperFlow e-mails it to the guest).',
+        '',
+        `Open the booking: ${origin}/en/staff/bookings/${ctx.booking.id}`,
+      ].join('\n'),
+    })
+  }
+  return { guest, company }
+}
+
+/** The tax invoice PDF the company uploaded, to the guest. */
+export async function emailInvoice(ctx: PaymentContext, p: PaymentRow, pdf: Buffer, filename: string): Promise<boolean> {
+  if (!ctx.booking.customer_email) return false
+  const t = await getTranslations({ locale: ctx.locale, namespace: 'paymentEmail' })
+  return send({
+    from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: ctx.booking.customer_email,
+    ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}),
+    subject: t('invoiceSubject', { company: ctx.companyName, booking: ctx.booking.booking_number }),
+    text: [t('greeting', { name: ctx.booking.customer_name ?? '' }), '', t('invoiceIntro', { number: p.number }), '', ctx.companyName].join('\n'),
+    attachments: [{ filename, content: pdf }],
+  })
+}

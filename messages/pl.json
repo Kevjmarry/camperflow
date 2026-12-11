@@ -3634,6 +3634,14 @@
       "plan_trial": {
         "name": "Koniec okresu próbnego",
         "description": "Przypomnienia 7 dni i 1 dzień przed końcem okresu próbnego oraz po jego zakończeniu."
+      },
+      "payment_received": {
+        "name": "Płatność otrzymana",
+        "description": "Gdy płatność gościa zostanie oznaczona jako otrzymana lub opłacona kartą."
+      },
+      "payment_overdue": {
+        "name": "Płatność po terminie",
+        "description": "Rano po terminie płatności, jeśli wciąż jest nieopłacona."
       }
     },
     "guest": {
@@ -3770,6 +3778,14 @@
     "planTrialGrace": {
       "title": "Okres próbny się skończył",
       "body": "Wybierz plan w ciągu 7 dni, aby dalej dodawać rezerwacje, pojazdy i pracowników."
+    },
+    "paymentReceived": {
+      "title": "Płatność otrzymana",
+      "body": "{booking}: otrzymano {amount} ({number})."
+    },
+    "paymentOverdue": {
+      "title": "Płatność po terminie",
+      "body": "{booking}: {amount} ({number}) jest po terminie. Dotknij, aby zdecydować."
     }
   },
   "guestCheckin": {
@@ -5197,5 +5213,244 @@
     "limited": "Okres próbny się skończył: dodawanie rezerwacji, pojazdów i pracowników jest wstrzymane do wyboru planu.",
     "pastDue": "Ostatnia płatność się nie powiodła. Zaktualizuj kartę.",
     "cta": "Twój plan"
+  },
+  "paymentEmail": {
+    "greeting": "Dzień dobry {name},",
+    "intro": {
+      "first": "Dziękujemy za rezerwację {booking} w {company}. Aby ją potwierdzić, prosimy o wpłatę pierwszej płatności poniżej.",
+      "balance": "Twoja podróż z {company} się zbliża. Przesyłamy wezwanie do zapłaty pozostałej kwoty rezerwacji {booking}.",
+      "full": "Dziękujemy za rezerwację {booking} w {company}. Aby ją potwierdzić, prosimy o wpłatę pełnej kwoty poniżej.",
+      "deposit": "Przesyłamy wezwanie do zapłaty kaucji za rezerwację {booking} w {company}.",
+      "custom": "Przesyłamy wezwanie do zapłaty od {company} za rezerwację {booking}."
+    },
+    "number": "Faktura proforma",
+    "amount": "Kwota",
+    "due": "termin",
+    "overdue": "po terminie",
+    "total": "Razem do zapłaty",
+    "kind": {
+      "first": "Pierwsza płatność",
+      "balance": "Dopłata",
+      "full": "Pełna płatność",
+      "deposit": "Kaucja",
+      "custom": "Płatność"
+    },
+    "cash": "Prosimy zapłacić tę kwotę gotówką przy odbiorze pojazdu.",
+    "bankTitle": "Dane do przelewu:",
+    "accountName": "Właściciel konta",
+    "reference": "Tytuł przelewu",
+    "qr": "Zeskanuj załączony kod QR w aplikacji bankowej, aby wypełnić przelew.",
+    "depositNote": "Kaucja jest zwracana po podróży. Nie wystawia się do niej faktury.",
+    "invoiceFollows": "To jest faktura proforma. Fakturę VAT otrzymasz kilka dni po wpłacie.",
+    "depositAtHandover": "Przy przekazaniu pojazdu pobierana jest kaucja {amount}.",
+    "portal": "Strona Twojej rezerwacji",
+    "subject": "Wezwanie do zapłaty {number} – {company}",
+    "reminderIntro": "Uprzejme przypomnienie: nie otrzymaliśmy jeszcze poniższej płatności za rezerwację {booking}.",
+    "reminderSubject": "Przypomnienie o płatności – {company}, rezerwacja {booking}",
+    "receivedSubject": "Płatność otrzymana – {company}",
+    "receivedIntro": "Dziękujemy, otrzymaliśmy {amount} za {number}.",
+    "receivedDeposit": "Kaucja jest opłacona.",
+    "receivedSecured": "Ta płatność jest kompletna.",
+    "receivedPartly": "Do zapłaty z tego wezwania pozostaje {open}.",
+    "invoiceSubject": "Twoja faktura – {company}, rezerwacja {booking}",
+    "invoiceIntro": "W załączniku znajdziesz fakturę do płatności {number}."
+  },
+  "bookingPayments": {
+    "title": "Płatności",
+    "openTotal": "Do zapłaty: {amount}",
+    "none": "Brak wezwań do zapłaty.",
+    "kind": {
+      "first": "Pierwsza płatność",
+      "balance": "Dopłata",
+      "full": "Pełna płatność",
+      "deposit": "Kaucja",
+      "custom": "Płatność"
+    },
+    "method": {
+      "transfer": "Przelew",
+      "cash": "Gotówka",
+      "card": "Karta"
+    },
+    "status": {
+      "requested": "Jeszcze nieopłacone",
+      "partly_paid": "Częściowo opłacone ({paid})",
+      "paid": "Opłacone",
+      "cancelled": "Anulowane"
+    },
+    "due": "termin {date}",
+    "reminded": "{count, plural, one {przypomniano raz} few {przypomniano # razy} many {przypomniano # razy} other {przypomniano # razy}}",
+    "invoiceToSend": "wystawić fakturę",
+    "invoiceSent": "faktura wysłana",
+    "refundDue": "zwrócić kaucję",
+    "refunded": "kaucja zwrócona",
+    "overdueHelp": "Po terminie. Ty decydujesz: wyślij przypomnienie, daj więcej czasu lub anuluj.",
+    "amount": "Kwota ({currency})",
+    "amountPlain": "Kwota",
+    "methodLabel": "Metoda",
+    "dueLabel": "Termin",
+    "kindLabel": "Rodzaj",
+    "confirmReceived": "Oznacz jako otrzymane",
+    "save": "Zapisz",
+    "close": "Zamknij",
+    "received": "Otrzymano",
+    "receivedCash": "Otrzymano (gotówka)",
+    "remind": "Wyślij przypomnienie",
+    "edit": "Edytuj",
+    "moreTime": "Daj więcej czasu",
+    "cancelRequest": "Anuluj wezwanie",
+    "cancelConfirm": "Anulować wezwanie do zapłaty {number}? Gość nie dostanie e-maila.",
+    "uploadInvoice": "Prześlij fakturę (PDF)",
+    "markInvoiceSent": "Faktura wysłana",
+    "markRefundDue": "Zwrócić kaucję",
+    "markRefunded": "Kaucja zwrócona",
+    "requestFirst": "Wyślij wezwanie do zapłaty",
+    "requestBalance": "Poproś o dopłatę",
+    "customRequest": "Inna kwota…",
+    "sendRequest": "Wyślij wezwanie",
+    "requestSent": "Wezwanie do zapłaty wysłane do gościa.",
+    "nothingNew": "Według Twoich warunków nie ma nic nowego do wezwania.",
+    "saved": "Zapisano.",
+    "receivedOk": "Oznaczono jako otrzymane. Gość dostał podziękowanie.",
+    "reminderSent": "Przypomnienie wysłane.",
+    "cancelled": "Wezwanie anulowane.",
+    "invoiceEmailed": "Faktura wysłana do gościa e-mailem.",
+    "errors": {
+      "failed": "Nie udało się. Spróbuj ponownie.",
+      "no_permission": "Tylko menedżerowie mogą to zrobić.",
+      "not_found": "Nie znaleziono płatności.",
+      "already_paid": "Już (częściowo) opłacone: nie można zmienić.",
+      "cancelled": "To wezwanie jest anulowane.",
+      "bad_amount": "Podaj prawidłową kwotę.",
+      "not_open": "To wezwanie nie jest otwarte.",
+      "no_price": "Rezerwacja nie ma jeszcze ceny. Najpierw ustaw uzgodnioną cenę.",
+      "no_pickup": "Rezerwacja nie ma daty odbioru.",
+      "booking_cancelled": "Rezerwacja jest anulowana.",
+      "not_pdf": "Wybierz plik PDF.",
+      "too_big": "Plik jest za duży (maks. 10 MB).",
+      "no_file": "Wybierz plik.",
+      "upload_failed": "Przesyłanie nie powiodło się. Spróbuj ponownie."
+    }
+  },
+  "paymentSettings": {
+    "title": "Płatności gości",
+    "helper": "Po zatwierdzeniu rezerwacji CamperFlow wysyła gościowi wezwanie do zapłaty (fakturę proforma) z Twoimi danymi bankowymi i kodem QR. Oznaczasz płatności jako otrzymane; CamperFlow przypomina Ci wtedy o wystawieniu faktury.",
+    "enabled": "Wysyłaj gościom wezwania do zapłaty",
+    "enabledHelp": "Wyłączone: nic nie jest wysyłane; płatności obsługujesz jak dotąd.",
+    "bankTitle": "Twoje konto bankowe",
+    "iban": "IBAN",
+    "bic": "BIC / SWIFT (opcjonalnie)",
+    "accountName": "Właściciel konta (domyślnie: nazwa firmy)",
+    "termsTitle": "Warunki płatności",
+    "firstKind": "Pierwsza płatność po zatwierdzeniu",
+    "firstKinds": {
+      "percent": "Procent całości",
+      "fixed": "Stała kwota",
+      "full": "Pełna kwota od razu"
+    },
+    "firstPercent": "Procent (%)",
+    "firstFixed": "Kwota",
+    "firstDueDays": "Dni na zapłatę",
+    "defaultMethod": "Domyślna metoda",
+    "methods": {
+      "transfer": "Przelew",
+      "cash": "Gotówka przy odbiorze"
+    },
+    "balanceNote": "Dopłata jest należna {days} dni przed odbiorem.",
+    "fullNote": "Rezerwacje dokonane {days} dni lub mniej przed odbiorem płacą 100% od razu.",
+    "changeDays": "Zmień w Przypomnieniach",
+    "autoBalance": "Wysyłaj wezwanie do dopłaty automatycznie",
+    "autoBalanceHelp": "W dniu, w którym zaczyna się termin dopłaty. Jeśli pierwsza płatność jest wciąż nieopłacona, nic nie jest wysyłane: dostajesz powiadomienie i decydujesz.",
+    "depositTitle": "Kaucja",
+    "depositMethod": "Jak pobierana jest kaucja",
+    "depositMethods": {
+      "none": "Bez kaucji",
+      "handover": "Przy przekazaniu (gotówka lub karta na miejscu)",
+      "transfer": "Przelewem przed odbiorem"
+    },
+    "depositAmount": "Domyślna kaucja",
+    "depositDueDays": "Dni przed odbiorem",
+    "depositVanNote": "Pojazd może mieć własną kwotę kaucji (ustawienia pojazdu).",
+    "invoiceTitle": "Faktury",
+    "ownInvoice": "Wysyłamy własne faktury",
+    "ownInvoiceHelp": "Włączone: CamperFlow nie wysyła wezwań do zapłaty, tylko zapisuje płatności, które wprowadzisz.",
+    "invoiceEmail": "E-maile „wystaw fakturę” wysyłaj na",
+    "invoiceEmailHelp": "Twoja księgowa lub biuro. Puste: Twój e-mail do zapytań.",
+    "cardTitle": "Płatności kartą (opcjonalnie)",
+    "cardWarning": "Płatności kartą kosztują więcej niż przelew: Stripe pobiera ok. 1,5% + 0,25 € za karty z UE i do 3,25% za karty spoza UE, płacone przez Ciebie z każdej płatności. Przelew pozostaje domyślny; karta tylko dla gości spoza UE utrzymuje niskie koszty.",
+    "cardEnabled": "Pokaż „Zapłać kartą” na stronie rezerwacji gościa",
+    "cardScope": "Kto widzi przycisk karty",
+    "cardScopes": {
+      "non_eu": "Goście spoza UE (zalecane)",
+      "all": "Wszyscy goście"
+    },
+    "connect": {
+      "none": "Połącz własne konto Stripe, aby przyjmować płatności kartą. Pieniądze trafiają bezpośrednio do Ciebie.",
+      "pending": "Konto Stripe połączone, konfiguracja niedokończona.",
+      "active": "Konto Stripe połączone: płatności kartą są włączone.",
+      "start": "Połącz Stripe",
+      "continue": "Dokończ konfigurację Stripe"
+    },
+    "save": "Zapisz ustawienia płatności",
+    "saved": "Zapisano.",
+    "errors": {
+      "iban": "Podaj prawidłowy IBAN.",
+      "first": "Podaj prawidłową pierwszą płatność (procent do 100).",
+      "days": "Dni muszą być liczbami całkowitymi od 0 do 60.",
+      "deposit": "Podaj prawidłową kwotę kaucji.",
+      "email": "Podaj prawidłowy adres e-mail.",
+      "save": "Nie udało się zapisać. Spróbuj ponownie.",
+      "connect": "Nie udało się otworzyć Stripe. Spróbuj ponownie.",
+      "not_configured": "Płatności kartą nie są jeszcze dostępne.",
+      "managers_only": "Tylko menedżerowie mogą połączyć Stripe."
+    }
+  },
+  "guestPayments": {
+    "title": "Płatności",
+    "kind": {
+      "first": "Pierwsza płatność",
+      "balance": "Dopłata",
+      "full": "Pełna płatność",
+      "deposit": "Kaucja",
+      "custom": "Płatność"
+    },
+    "paid": "Opłacone",
+    "partlyPaid": "Częściowo opłacone ({paid})",
+    "open": "Do zapłaty",
+    "due": "termin {date}",
+    "overdue": "termin minął {date}",
+    "cashAtPickup": "płatność gotówką przy odbiorze",
+    "invoiceSent": "faktura wysłana",
+    "refunded": "zwrócono",
+    "payByCard": "Zapłać kartą",
+    "cardNonEu": "Płatność kartą jest dla gości płacących spoza UE. W przeciwnym razie prosimy o przelew.",
+    "cardThanks": "Dziękujemy! Płatność kartą przeszła. Za kilka minut pojawi się tu jako opłacona.",
+    "cardCancelled": "Płatność kartą anulowana. Nic nie zostało pobrane.",
+    "bankTitle": "Przelew",
+    "accountName": "Właściciel konta",
+    "amount": "Kwota",
+    "reference": "Tytuł przelewu",
+    "qr": "Zeskanuj w aplikacji bankowej",
+    "depositHandover": "Przy przekazaniu pojazdu pobierana jest kaucja {amount}.",
+    "depositTransfer": "Kaucja {amount} jest płatna przelewem przed odbiorem.",
+    "invoiceNote": "Wezwania do zapłaty to faktury proforma. Fakturę otrzymasz po zapłacie."
+  },
+  "paymentTools": {
+    "title": "Płatności gości: import z banku i eksport do księgowości",
+    "month": "Miesiąc",
+    "export": "Pobierz płatności (CSV)",
+    "exportHelp": "Wszystkie płatności otrzymane w miesiącu, z proformą i stanem faktury, dla Twojej księgowej.",
+    "exported": "{count, plural, one {Wyeksportowano # płatność.} few {Wyeksportowano # płatności.} many {Wyeksportowano # płatności.} other {Wyeksportowano # płatności.}}",
+    "import": "Importuj wyciąg bankowy",
+    "importHelp": "Prześlij wyciąg z banku (CAMT.053 XML lub CSV). Wpłaty są dopasowywane do otwartych wezwań po numerze proformy lub rezerwacji; sprawdzasz je, zanim cokolwiek zostanie oznaczone.",
+    "tooBig": "Plik jest za duży (maks. 5 MB).",
+    "noCredits": "W tym pliku nie znaleziono wpłat.",
+    "matchedNumber": "Opłaca {list}",
+    "matchedBooking": "Po numerze rezerwacji: {list}",
+    "leftover": "{amount} niedopasowane",
+    "noMatch": "Brak pasującego wezwania",
+    "confirm": "{count, plural, one {Oznacz # płatność jako otrzymaną} few {Oznacz # płatności jako otrzymane} many {Oznacz # płatności jako otrzymane} other {Oznacz # płatności jako otrzymane}}",
+    "marked": "{count, plural, one {# płatność oznaczona jako otrzymana.} few {# płatności oznaczone jako otrzymane.} many {# płatności oznaczonych jako otrzymane.} other {# płatności oznaczonych jako otrzymane.}}",
+    "markedSome": "{ok} oznaczono, {failed} nie powiodło się. Sprawdź je w rezerwacjach.",
+    "failed": "Nie udało się. Spróbuj ponownie."
   }
 }
