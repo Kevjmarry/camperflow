@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import { findFlaggedClient, type FlaggedClient } from "@/lib/customers/flagMatch";
 import { findBlockOverlap, type BlockOverlap } from "@/lib/booking/vehicleBlockOverlap";
 import BlockOverlapWarning from "@/components/staff/BlockOverlapWarning";
+import { findOrCreateCustomer } from "@/lib/customers/findOrCreateCustomer";
 
 interface Vehicle {
   id: string;
@@ -311,6 +312,8 @@ export default function NewBookingPage() {
 
     try {
       const bookingNumber = generateBookingNumber();
+      // Link the guest's client record (found by e-mail or name + phone, else created).
+      const customerId = await findOrCreateCustomer(supabase, companyId, formData.customer_name, formData.customer_phone, formData.customer_email);
 
       const { data, error: insertError } = await supabase
         .from("bookings")
@@ -327,6 +330,7 @@ export default function NewBookingPage() {
             customer_email: formData.customer_email.trim() || null,
             notes: formData.notes.trim() || null,
             staff_metadata: { extras },
+            customer_id: customerId,
           },
         ])
         .select("id")
