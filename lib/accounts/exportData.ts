@@ -77,7 +77,34 @@ export function ownRowsOnly(rows: Row[], companyId: string): { rows: Row[]; drop
   return { rows: own, dropped: rows.length - own.length }
 }
 
-export async function buildCompanyExport(sb: SupabaseClient, companyId: string, onProgress?: (p: ExportProgress) => void): Promise<Blob> {
+const DOWNLOADS_AT_ONCE = 6
+
+/**
+ * The files of one company: everything under its own folder in each bucket, and under its own
+ * vehicles' folders in vehicle-photos. A path outside those folders is refused.
+ */
+export async function listCompanyExportFiles(sb: SupabaseClient, companyId: string, vehicleIds: string[]): Promise<{ files: [string, string][]; notes: string[] }> {
+  const folders: [string, string][] = [
+    ...COMPANY_FOLDER_BUCKETS.map((b) => [b, companyId] as [string, string]),
+    ...vehicleIds.map((v) => [VEHICLE_FOLDER_BUCKET, v] as [string, string]),
+  ]
+  const files: [string, string][] = []
+  const notes: string[] = []
+  for (const [bucket, folder] of folders) {
+    try {
+      for (const path of await listFiles(sb, bucket, folder)) {
+        const top = path.split('/')[0]
+        const own = bucket === VEHICLE_FOLDER_BUCKET ? vehicleIds.includes(top) : top === companyId
+        if (own) files.push([bucket, path])
+        else notes.push(`refused a file outside the company's folders: ${bucket}`)
+      }
+    } catch (e) { notes.push(`files in ${bucket}: not included (${(e as Error).message})`) }
+  }
+  return { files, notes }
+}
+
+/** `includeFiles: false` leaves the files out (records and README only). */
+export async function buildCompanyExport(sb: SupabaseClient, companyId: string, onProgress?: (p: ExportProgress) => void, opts: { includeFiles?: boolean } = {}): Promise<Blob> {
   const chunks: Uint8Array[] = []
   let zipError: Error | null = null
   const zip = new Zip((err, chunk) => { if (err) zipError = err; else chunks.push(chunk) })
@@ -128,35 +155,31 @@ export async function buildCompanyExport(sb: SupabaseClient, companyId: string, 
     tick()
   }
 
-  // Files: only the company's own folders.
-  const folders: [string, string][] = [
-    ...COMPANY_FOLDER_BUCKETS.map((b) => [b, companyId] as [string, string]),
-    ...(ids.vehicles ?? []).map((v) => [VEHICLE_FOLDER_BUCKET, v] as [string, string]),
-  ]
-  const files: [string, string][] = []
-  for (const [bucket, folder] of folders) {
-    try {
-      for (const path of await listFiles(sb, bucket, folder)) files.push([bucket, path])
-    } catch (e) { notes.push(`files in ${bucket}: not included (${(e as Error).message})`) }
-  }
+  // Files: only the company's own folders, downloaded a few at a time.
+  const { files, notes: fileNotes } = await listCompanyExportFiles(sb, companyId, ids.vehicles ?? [])
+  notes.push(...fileNotes)
+  const toDownload = opts.includeFiles === false ? [] : files
   let fileCount = 0
-  for (const [bucket, path] of files) {
-    onProgress?.({ step: 'files', done: fileCount, total: files.length })
-    const ownFolder = bucket === VEHICLE_FOLDER_BUCKET ? (ids.vehicles ?? []).includes(path.split('/')[0]) : path.split('/')[0] === companyId
-    if (!ownFolder) { notes.push(`refused a file outside the company's folders: ${bucket}`); continue }
-    let blob: Blob | null = null
-    const dl = await sb.storage.from(bucket).download(path)
-    if (!dl.error && dl.data) blob = dl.data
-    else {
-      const res = await fetch(sb.storage.from(bucket).getPublicUrl(path).data.publicUrl).catch(() => null)
-      if (res?.ok) blob = await res.blob()
+  let next = 0
+  const download = async () => {
+    while (next < toDownload.length) {
+      const [bucket, path] = toDownload[next++]
+      let blob: Blob | null = null
+      const dl = await sb.storage.from(bucket).download(path)
+      if (!dl.error && dl.data) blob = dl.data
+      else {
+        const res = await fetch(sb.storage.from(bucket).getPublicUrl(path).data.publicUrl).catch(() => null)
+        if (res?.ok) blob = await res.blob()
+      }
+      if (!blob) { notes.push(`file not readable: ${bucket}/${path}`); continue }
+      const bytes = new Uint8Array(await blob.arrayBuffer())
+      const f = new ZipPassThrough(`files/${bucket}/${path}`)
+      zip.add(f)
+      f.push(bytes, true)
+      onProgress?.({ step: 'files', done: ++fileCount, total: toDownload.length })
     }
-    if (!blob) { notes.push(`file not readable: ${bucket}/${path}`); continue }
-    const f = new ZipPassThrough(`files/${bucket}/${path}`)
-    zip.add(f)
-    f.push(new Uint8Array(await blob.arrayBuffer()), true)
-    fileCount++
   }
+  await Promise.all(Array.from({ length: DOWNLOADS_AT_ONCE }, download))
 
   onProgress?.({ step: 'zip', done: 1, total: 1 })
   addText('README.txt', [
@@ -169,7 +192,7 @@ export async function buildCompanyExport(sb: SupabaseClient, companyId: string, 
     '          documents, extra photos, guest report photos, vehicle photos).',
     '',
     `Records: ${Object.entries(counts).filter(([, n]) => n > 0).map(([t, n]) => `${t} ${n}`).join(', ') || 'none'}`,
-    `Files: ${fileCount}`,
+    `Files: ${opts.includeFiles === false ? `left out (${files.length} found)` : fileCount}`,
     '',
     `Not included (no business data): ${INTERNAL_TABLES.join(', ')}.`,
     'Invoices for your CamperFlow subscription are in Stripe and are not part of this export.',

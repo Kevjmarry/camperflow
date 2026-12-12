@@ -3,7 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { unzipSync, strFromU8 } from 'fflate';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { companyStatusFromStripe, lifecycleUpdate, cleanupDecision, addMonths, type CleanupCompany } from '../../../lib/accounts/lifecycle';
-import { buildCompanyExport, ownRowsOnly } from '../../../lib/accounts/exportData';
+import { buildCompanyExport, listCompanyExportFiles, ownRowsOnly } from '../../../lib/accounts/exportData';
 
 // Account data lifecycle (migration 165; Terms "Data processing agreement", "Ending the service").
 // 1. The nightly cleanup rules: who is deleted or warned and when, who is always skipped.
@@ -151,15 +151,17 @@ test('export button: shown to company admins only', async ({ page }) => {
   }
 });
 
-test('export ZIP: only the demo company\'s own rows and files', async ({}, testInfo) => {
-  // Builds the whole ZIP (records + files) once per CI run, not once per project.
+test("export ZIP: only the demo company's own rows and files", async ({}, testInfo) => {
+  // Records in the ZIP plus the list of files it would download (the photos themselves are not
+  // downloaded here: the demo has hundreds). Once per CI run, not once per project.
   test.skip(testInfo.project.name === 'desktop-chromium', 'runs on the mobile projects only');
-  test.setTimeout(300_000);
-  const blob = await buildCompanyExport(db, DEMO_COMPANY_ID);
+  test.setTimeout(240_000);
+  const blob = await buildCompanyExport(db, DEMO_COMPANY_ID, undefined, { includeFiles: false });
   const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
   const names = Object.keys(files);
   expect(names).toContain('README.txt');
   expect(names).toContain('records/companies.json');
+  expect(names.filter((n) => n.startsWith('files/'))).toEqual([]);
 
   const companies = JSON.parse(strFromU8(files['records/companies.json'])) as { id: string }[];
   expect(companies.map((c) => c.id)).toEqual([DEMO_COMPANY_ID]);
@@ -174,14 +176,17 @@ test('export ZIP: only the demo company\'s own rows and files', async ({}, testI
     }
   }
   expect(rows).toBeGreaterThan(0);
+  expect(strFromU8(files['README.txt'])).not.toMatch(/of another company were refused|outside the company's folders/);
 
-  // Files sit under the company's folder, or under one of its own vehicles' folders.
+  // Files: only under the company's folder, or under one of its own vehicles' folders.
   const { data: vehicles } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID);
-  const vehicleIds = new Set((vehicles ?? []).map((v) => v.id as string));
-  for (const name of names.filter((n) => n.startsWith('files/'))) {
-    const [, bucket, folder] = name.split('/');
-    if (bucket === 'vehicle-photos') expect(vehicleIds.has(folder), name).toBe(true);
-    else expect(folder, name).toBe(DEMO_COMPANY_ID);
+  const vehicleIds = (vehicles ?? []).map((v) => v.id as string);
+  const listed = await listCompanyExportFiles(db, DEMO_COMPANY_ID, vehicleIds);
+  expect(listed.files.length).toBeGreaterThan(0);
+  for (const [bucket, path] of listed.files) {
+    const top = path.split('/')[0];
+    if (bucket === 'vehicle-photos') expect(vehicleIds, path).toContain(top);
+    else expect(top, `${bucket}/${path}`).toBe(DEMO_COMPANY_ID);
   }
-  expect(strFromU8(files['README.txt'])).not.toMatch(/row\(s\) of another company were refused/);
+  expect(listed.notes.filter((n) => n.includes('outside'))).toEqual([]);
 });
