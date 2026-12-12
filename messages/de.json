@@ -5147,6 +5147,28 @@
     "exportTitle": "Bestätigte Buchungen zurück an Google Ads",
     "exportText": "Buchungen werden in CamperFlow von Hand bestätigt und kommen daher als Datei zu Google Ads:\n1. In Google Ads: Zielvorhaben → Conversions → Neue Conversion-Aktion → Import → „Conversions aus Klicks erfassen“. Name „Confirmed booking“ (oder der Name, den {company} in CamperFlow nutzt).\n2. Alle ein bis zwei Wochen lädt {company} die Datei in CamperFlow herunter (Berichte → Export → Google-Ads-Conversions), und Sie laden sie in Google Ads → Zielvorhaben → Uploads hoch.\nNur Buchungen aus Anzeigenklicks (gclid) der letzten 90 Tage; keine Gastnamen oder E-Mails."
   },
+  "dataExport": {
+    "title": "Meine Daten exportieren",
+    "helper": "Laden Sie eine ZIP-Datei mit allen Datensätzen Ihres Unternehmens (eine JSON-Datei pro Tabelle) und allen Dateien herunter: Fotos, Ausweisdokumente, Verträge, Logos und Dokumente. Sie wird in diesem Browser erstellt und kann bei einer großen Flotte einige Minuten dauern. Nur für Administratoren.",
+    "button": "Meine Daten exportieren",
+    "working": "Export wird vorbereitet…",
+    "done": "Ihr Export wurde heruntergeladen.",
+    "failed": "Der Export konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
+    "progress": {
+      "records": "Datensätze: {done} von {total} Tabellen",
+      "files": "Dateien: {done} von {total}",
+      "zip": "ZIP wird gepackt…"
+    }
+  },
+  "accountDeletionEmail": {
+    "subject": "Ihr CamperFlow-Konto für {company} wird gelöscht",
+    "greeting": "Hallo,",
+    "intro": "Die kostenlose Testphase von {company} bei CamperFlow ist vor fast einem Jahr abgelaufen, ohne dass ein Paket gewählt wurde. Wie in unseren Nutzungsbedingungen beschrieben, löschen wir das Konto und alle seine Daten am {date}.",
+    "keep": "Um Ihr Konto zu behalten, wählen Sie vorher ein Paket: {url}",
+    "export": "Wenn Sie vorher eine Kopie Ihrer Daten möchten, kann ein Administrator sie unter Firma → Erweitert → Meine Daten exportieren herunterladen.",
+    "final": "Wenn Sie nichts tun, werden das Konto, seine Buchungen, Dateien und Mitarbeiter-Logins an diesem Tag endgültig gelöscht.",
+    "signature": "Ihr CamperFlow-Team"
+  },
   "yourPlan": {
     "title": "Ihr Tarif",
     "loading": "Tarif wird geladen…",

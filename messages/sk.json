@@ -5147,6 +5147,28 @@
     "exportTitle": "Potvrdené rezervácie späť do Google Ads",
     "exportText": "Rezervácie sa v CamperFlow potvrdzujú ručne, preto prídu do Google Ads ako súbor:\n1. V Google Ads: Ciele → Konverzie → Nová konverzná akcia → Import → „Sledovať konverzie z kliknutí“. Pomenujte ju „Confirmed booking“ (alebo názvom, ktorý {company} používa v CamperFlow).\n2. Raz za týždeň či dva {company} stiahne súbor v CamperFlow (Prehľady → Export → Konverzie Google Ads) a vy ho nahráte v Google Ads → Ciele → Nahrávania.\nV súbore sú len rezervácie z kliknutí na reklamy (gclid) za posledných 90 dní; žiadne mená ani e-maily hostí."
   },
+  "dataExport": {
+    "title": "Exportovať moje údaje",
+    "helper": "Stiahnite si ZIP so všetkými záznamami vašej firmy (jeden JSON súbor na tabuľku) a súbormi: fotky, doklady totožnosti, zmluvy, logá a dokumenty. Vytvára sa v tomto prehliadači a pri veľkej flotile môže trvať pár minút. Iba pre administrátorov.",
+    "button": "Exportovať moje údaje",
+    "working": "Pripravujem export…",
+    "done": "Váš export bol stiahnutý.",
+    "failed": "Export sa nepodarilo vytvoriť. Skúste to znova.",
+    "progress": {
+      "records": "Záznamy: {done} z {total} tabuliek",
+      "files": "Súbory: {done} z {total}",
+      "zip": "Balím ZIP…"
+    }
+  },
+  "accountDeletionEmail": {
+    "subject": "Váš účet CamperFlow pre {company} bude vymazaný",
+    "greeting": "Dobrý deň,",
+    "intro": "Bezplatná skúšobná doba firmy {company} v CamperFlow skončila takmer pred rokom bez výberu plánu. Ako uvádzajú naše Obchodné podmienky, účet a všetky jeho údaje vymažeme dňa {date}.",
+    "keep": "Ak si chcete účet ponechať, vyberte si plán ešte predtým: {url}",
+    "export": "Ak chcete najprv kópiu svojich údajov, administrátor si ju môže stiahnuť v časti Spoločnosť → Rozšírené → Exportovať moje údaje.",
+    "final": "Ak nič neurobíte, účet, jeho rezervácie, súbory a prihlásenia zamestnancov sa v ten deň natrvalo vymažú.",
+    "signature": "Tím CamperFlow"
+  },
   "yourPlan": {
     "title": "Váš plán",
     "loading": "Načítava sa plán…",
