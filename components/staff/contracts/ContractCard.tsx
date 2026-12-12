@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import ContractSigningFlow from './ContractSigningFlow'
 import DriverEligibilityPanel from '@/components/staff/DriverEligibilityPanel'
+import AddonLocked from '@/components/staff/billing/AddonLocked'
 import { createClient } from '@/lib/supabase/client'
 
 // Digital contracts, tablet signing (PR C2): the booking's rental contract at handover and on the
@@ -33,7 +34,7 @@ interface Status {
 
 const LOCALE_NAMES: Record<string, string> = { sk: 'Slovenčina', cs: 'Čeština', en: 'English', de: 'Deutsch', pl: 'Polski' }
 
-export default function ContractCard({ bookingId, onDriversBlocked }: { bookingId: string; onDriversBlocked?: (blocked: boolean) => void }) {
+export default function ContractCard({ bookingId, onDriversBlocked, showLocked = false }: { bookingId: string; onDriversBlocked?: (blocked: boolean) => void; /** Booking page: show what the add-on gives when it is off. */ showLocked?: boolean }) {
   const t = useTranslations('contractSigning')
   const enabled = useCompanyAddon('digital_contracts')
   const [s, setS] = useState<Status | null>(null)
@@ -63,6 +64,7 @@ export default function ContractCard({ bookingId, onDriversBlocked }: { bookingI
 
   const onBlocked = useCallback((b: boolean) => { setDriversBlocked(b); onDriversBlocked?.(b) }, [onDriversBlocked])
 
+  if (enabled === false && showLocked) return <AddonLocked addon="digital_contracts" feature="contracts" testId="contract-addon-locked" />
   if (!enabled) return null
 
   async function sendAgain() {

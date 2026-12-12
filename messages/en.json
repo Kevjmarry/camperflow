@@ -5169,7 +5169,35 @@
     "final": "If you do nothing, the account, its bookings, files and staff logins are deleted for good on that date.",
     "signature": "The CamperFlow team"
   },
+  "addonLocked": {
+    "feature": {
+      "contracts": "Digital contracts and online signing",
+      "requests": "Booking requests from your website",
+      "pricing": "Online prices in your booking widget",
+      "reports": "Requests & sources and ad exports",
+      "attribution": "Tracking where bookings come from"
+    },
+    "pitch": {
+      "online_booking": "Take booking requests on your own website with live prices, answer them from one inbox and see which ads bring bookings.",
+      "digital_contracts": "Guests sign the rental contract online or on a tablet, check in online, and you get an evidence package for any dispute."
+    },
+    "partOf": "Part of the {addon} add-on, from {price} a month.",
+    "inline": "{feature} is part of the {addon} add-on.",
+    "cta": "See plans"
+  },
   "yourPlan": {
+    "demo": {
+      "note": "Demo: this is what a new company sees on day 1 of its free trial. No payment is taken.",
+      "switchTitle": "Show the demo as",
+      "switchHelp": "For presenting: switch the plan level to show what each add-on gives. Locked features show an upgrade card. The demo reset switches everything back on.",
+      "levels": {
+        "complete": "Complete",
+        "standard": "Standard only",
+        "online_booking": "+ Online booking",
+        "digital_contracts": "+ Digital contracts"
+      },
+      "noPayment": "Demo: choosing a plan is switched off here."
+    },
     "title": "Your plan",
     "loading": "Loading your plan…",
     "loadFailed": "Could not load your plan. Try again.",
