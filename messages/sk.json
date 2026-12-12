@@ -5384,6 +5384,21 @@
       "non_eu": "Hostia mimo EÚ (odporúčané)",
       "all": "Všetci hostia"
     },
+    "connectGuide": {
+      "summary": "Skôr než začnete: čo budete potrebovať (10–15 minút)",
+      "intro": "Ešte nemáte účet Stripe? Nevadí: tlačidlo vám ho vytvorí. Už ho máte? Stačí sa prihlásiť. Stripe sa pýta na:",
+      "items": [
+        "váš e-mail, telefónne číslo na SMS kód a heslo",
+        "údaje o firme: obchodné meno, IČO, IČ DPH (ak ho máte), sídlo",
+        "vašu webstránku (alebo stránku na Facebooku, ak web nemáte)",
+        "majiteľa alebo konateľa: meno, dátum narodenia, adresu bydliska a fotku pasu alebo občianskeho preukazu",
+        "bankový účet (IBAN), na ktorý sa vyplácajú platby kartou",
+        "názov, ktorý hostia uvidia na výpise z karty, napr. EPIC VANS"
+      ],
+      "after": "Stripe vaše údaje zvyčajne overí za pár minút, najneskôr do 1–2 dní. Táto stránka potom sama ukáže „platby kartou sú zapnuté“. Kedykoľvek môžete prestať a dokončiť to neskôr.",
+      "pending": "Stripe overuje vaše údaje: zvyčajne za pár minút, najneskôr do 1–2 dní. Ak niečo chýba, Stripe vám pošle e-mail. Doplníte to cez „Dokončiť nastavenie Stripe“.",
+      "stuck": "Peniaze idú vždy priamo na váš vlastný účet Stripe; CamperFlow nevidí údaje o kartách ani o účte. Neviete si rady? Napíšte na <mail>info@camperflow.io</mail>."
+    },
     "connect": {
       "none": "Pripojte vlastný účet Stripe na prijímanie platieb kartou. Peniaze idú priamo vám.",
       "pending": "Účet Stripe pripojený, nastavenie nie je dokončené.",
