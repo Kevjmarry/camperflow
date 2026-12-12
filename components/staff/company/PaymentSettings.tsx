@@ -106,7 +106,14 @@ export default function PaymentSettings({ companyId, isAdmin }: { companyId: str
   }
 
   return (
-    <div id="payments" data-testid="payment-settings" data-loaded="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+    <div id="payments" data-testid="payment-settings" data-loaded="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}
+      onKeyDown={(e) => {
+        // These fields sit inside the Company form: Enter saves the payment settings, not the company.
+        if (e.key === 'Enter' && e.target instanceof HTMLInputElement && e.target.type !== 'checkbox') {
+          e.preventDefault()
+          if (isAdmin && !busy) void save()
+        }
+      }}>
       <div>
         <h2 style={{ fontSize: '20px', marginBottom: 'var(--space-2)', color: 'rgb(var(--text))' }}>{t('title')}</h2>
         <p className="helper-text">{t('helper')}</p>

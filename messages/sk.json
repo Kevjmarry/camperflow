@@ -5425,6 +5425,7 @@
     "cardNonEu": "Platba kartou je pre hostí, ktorí platia z krajín mimo EÚ. Inak, prosím, použite bankový prevod.",
     "cardThanks": "Ďakujeme! Platba kartou prebehla. O pár minút sa tu zobrazí ako uhradená.",
     "cardCancelled": "Platba kartou bola zrušená. Nič sa nestrhlo.",
+    "cardUnavailable": "Platba kartou teraz nie je dostupná. Zaplaťte, prosím, bankovým prevodom alebo to skúste neskôr.",
     "bankTitle": "Bankový prevod",
     "accountName": "Majiteľ účtu",
     "amount": "Suma",

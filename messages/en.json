@@ -5425,6 +5425,7 @@
     "cardNonEu": "Card payment is for guests paying from outside the EU. Please use bank transfer otherwise.",
     "cardThanks": "Thank you! Your card payment went through. It shows here as paid within a few minutes.",
     "cardCancelled": "Card payment cancelled. Nothing was charged.",
+    "cardUnavailable": "Card payment is not available right now. Please pay by bank transfer, or try again later.",
     "bankTitle": "Bank transfer",
     "accountName": "Account holder",
     "amount": "Amount",

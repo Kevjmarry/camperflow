@@ -47,15 +47,16 @@ export default async function GuestPayments({ locale, code, token, cardResult }:
 
   return (
     <div className="surface gbooking-sp" data-testid="guest-payments" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-      <h2 style={{ margin: 0 }}>{t('title')}</h2>
+      <h2 style={{ margin: 0, paddingBottom: 'var(--space-4)', borderBottom: '1px solid rgb(var(--border-light))' }}>{t('title')}</h2>
       {cardResult === 'paid' && <p role="status" data-testid="guest-card-paid" style={{ ...muted, color: 'rgb(var(--success))' }}>{t('cardThanks')}</p>}
-      {cardResult === 'cancelled' && <p role="status" style={muted}>{t('cardCancelled')}</p>}
+      {cardResult === 'cancelled' && <p role="status" data-testid="guest-card-cancelled" style={muted}>{t('cardCancelled')}</p>}
+      {cardResult === 'unavailable' && <p role="alert" data-testid="guest-card-unavailable" style={{ ...muted, color: 'rgb(var(--danger))' }}>{t('cardUnavailable')}</p>}
 
-      {pays.map((p) => {
+      {pays.map((p, i) => {
         const isOpen = p.status === 'requested' || p.status === 'partly_paid'
         return (
           <div key={p.id} data-testid="guest-payment-row" data-status={p.status} data-number={p.number}
-            style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', borderTop: '1px solid rgb(var(--border-light))', paddingTop: 'var(--space-3)' }}>
+            style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', ...(i > 0 ? { borderTop: '1px solid rgb(var(--border-light))', paddingTop: 'var(--space-3)' } : {}) }}>
             <div>
               <strong>{t(`kind.${p.kind}`)}</strong> <span style={muted}>· {p.number}</span>
               <p style={muted}>
