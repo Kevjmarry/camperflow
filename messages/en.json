@@ -2053,6 +2053,7 @@
         "label": "Remind staff to send the balance invoice",
         "helper": "For bookings paid in two parts (a deposit first, the rest later) and bookings with a custom payment arrangement. Bookings paid in full, or with nothing to pay, never get this reminder.",
         "windowLabel": "Balance due: days before pickup",
+        "paymentsNote": "Payments use these days too: the balance request goes out this many days before pickup, and late bookings pay in full.",
         "windowHelper": "The reminder shows from this day until the invoice is marked as sent. Example: 30 → pickup on 1 July, reminder from 1 June.",
         "cutoffLabel": "Late bookings pay in full: days before pickup",
         "cutoffHelper": "Your rule for late bookings: a guest who books this close to pickup pays everything at once, so there is no balance to invoice.",

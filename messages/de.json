@@ -2053,6 +2053,7 @@
         "label": "Personal an die Restzahlungsrechnung erinnern",
         "helper": "Für Buchungen, die in zwei Teilen bezahlt werden (erst Anzahlung, Rest später), und Buchungen mit eigener Zahlungsvereinbarung. Voll bezahlte Buchungen oder Buchungen ohne Zahlung bekommen diese Erinnerung nie.",
         "windowLabel": "Restzahlung fällig: Tage vor Abholung",
+        "paymentsNote": "Zahlungen nutzen diese Tage ebenfalls: Die Restzahlung wird so viele Tage vor der Abholung angefordert, und späte Buchungen zahlen sofort alles.",
         "windowHelper": "Die Erinnerung erscheint ab diesem Tag, bis die Rechnung als gesendet markiert ist. Beispiel: 30 → Abholung am 1. Juli, Erinnerung ab 1. Juni.",
         "cutoffLabel": "Kurzfristige Buchungen zahlen alles: Tage vor Abholung",
         "cutoffHelper": "Ihre Regel für kurzfristige Buchungen: Wer so kurz vor der Abholung bucht, zahlt alles auf einmal, es gibt also keinen Restbetrag.",

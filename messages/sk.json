@@ -2053,6 +2053,7 @@
         "label": "Pripomenúť personálu poslať faktúru na doplatok",
         "helper": "Pre rezervácie platené na dve časti (najprv záloha, zvyšok neskôr) a rezervácie s vlastnou dohodou o platbe. Rezervácie zaplatené naraz alebo bez platby túto pripomienku nikdy nedostanú.",
         "windowLabel": "Doplatok splatný: dní pred prevzatím",
+        "paymentsNote": "Tieto dni používajú aj platby: žiadosť o doplatok odíde toľko dní pred vyzdvihnutím a neskoré rezervácie platia celú sumu naraz.",
         "windowHelper": "Pripomienka sa zobrazuje od tohto dňa, kým faktúru neoznačíte ako odoslanú. Príklad: 30 → prevzatie 1. júla, pripomienka od 1. júna.",
         "cutoffLabel": "Neskoré rezervácie platia celú sumu: dní pred prevzatím",
         "cutoffHelper": "Vaše pravidlo pre neskoré rezervácie: hosť, ktorý rezervuje takto blízko k prevzatiu, zaplatí všetko naraz, takže nie je čo doplácať.",

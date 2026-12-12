@@ -50,6 +50,8 @@ export default function CompanySettingsPage() {
     return_prep_days_before_return: "3",
   });
   const [finalPaymentRemindersEnabled, setFinalPaymentRemindersEnabled] = useState(false);
+  // Guest payments (161/162) use the balance days below too: keep them visible while payments are on.
+  const [paymentsOn, setPaymentsOn] = useState(false);
   const [preArrivalRemindersEnabled, setPreArrivalRemindersEnabled] = useState(true);
   const [returnPrepRemindersEnabled, setReturnPrepRemindersEnabled] = useState(true);
   const [preArrivalTemplate, setPreArrivalTemplate] = useState('');
@@ -695,7 +697,9 @@ export default function CompanySettingsPage() {
 
             <div data-tab="reminders" style={tabStyle('reminders')}>
             {/* Guest payments (migrations 161/162): saves on its own */}
-            {company?.id && <PaymentSettings companyId={company.id} isAdmin={isAdmin} />}
+            {company?.id && <PaymentSettings companyId={company.id} isAdmin={isAdmin} onEnabledChange={setPaymentsOn}
+              balanceDays={/^\d+$/.test(formData.final_payment_due_days.trim()) ? parseInt(formData.final_payment_due_days, 10) : null}
+              payInFullDays={/^\d+$/.test(formData.final_payment_urgent_days.trim()) ? parseInt(formData.final_payment_urgent_days, 10) : null} />}
 
             {/* Reminders */}
             <div id="reminders">
@@ -725,9 +729,15 @@ export default function CompanySettingsPage() {
                       {t.rich("reminders.balanceInvoice.helper", { strong: (chunks) => <strong>{chunks}</strong> })}
                     </p>
                   </div>
-                  {finalPaymentRemindersEnabled && (
+                  {(finalPaymentRemindersEnabled || paymentsOn) && (
                     <>
-                      <div style={{ marginLeft: "calc(16px + var(--space-3))", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+                      <div style={{ marginLeft: "calc(16px + var(--space-3))", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}
+                        data-testid="reminder-balance-days">
+                        {paymentsOn && (
+                          <p className="helper-text" data-testid="reminder-balance-payments-note" style={{ margin: 0 }}>
+                            {t("reminders.balanceInvoice.paymentsNote")}
+                          </p>
+                        )}
                         <div>
                           <label htmlFor="final_payment_due_days" className="label">{t("reminders.balanceInvoice.windowLabel")}</label>
                           <input
