@@ -119,8 +119,8 @@ export default function PaymentsTools() {
   }
 
   return (
-    <div className="surface" data-testid="payments-tools" style={{ ...box, marginTop: 'var(--space-6)' }}>
-      <strong>{t('title')}</strong>
+    <section className="surface" data-testid="payments-tools" style={{ ...box, marginTop: 'var(--space-5)' }}>
+      <h2 style={{ margin: 0, fontSize: 17 }}>{t('title')}</h2>
 
       <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
@@ -163,6 +163,6 @@ export default function PaymentsTools() {
       )}
 
       {msg && <p role="status" data-testid="payments-tools-msg" style={{ ...muted, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</p>}
-    </div>
+    </section>
   )
 }

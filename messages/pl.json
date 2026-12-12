@@ -5425,6 +5425,7 @@
     "cardNonEu": "Płatność kartą jest dla gości płacących spoza UE. W przeciwnym razie prosimy o przelew.",
     "cardThanks": "Dziękujemy! Płatność kartą przeszła. Za kilka minut pojawi się tu jako opłacona.",
     "cardCancelled": "Płatność kartą anulowana. Nic nie zostało pobrane.",
+    "cardUnavailable": "Płatność kartą jest teraz niedostępna. Zapłać przelewem bankowym lub spróbuj później.",
     "bankTitle": "Przelew",
     "accountName": "Właściciel konta",
     "amount": "Kwota",

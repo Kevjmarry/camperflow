@@ -5425,6 +5425,7 @@
     "cardNonEu": "Kartenzahlung ist für Gäste, die von außerhalb der EU zahlen. Bitte sonst per Überweisung zahlen.",
     "cardThanks": "Vielen Dank! Ihre Kartenzahlung war erfolgreich. Sie erscheint hier in wenigen Minuten als bezahlt.",
     "cardCancelled": "Kartenzahlung abgebrochen. Es wurde nichts belastet.",
+    "cardUnavailable": "Kartenzahlung ist gerade nicht möglich. Bitte zahlen Sie per Überweisung oder versuchen Sie es später erneut.",
     "bankTitle": "Überweisung",
     "accountName": "Kontoinhaber",
     "amount": "Betrag",
