@@ -5147,6 +5147,28 @@
     "exportTitle": "Confirmed bookings back to Google Ads",
     "exportText": "Bookings are confirmed by hand in CamperFlow, so they reach Google Ads as a file:\n1. In Google Ads: Goals → Conversions → New conversion action → Import → \"Track conversions from clicks\". Name it \"Confirmed booking\" (or the name {company} uses in CamperFlow).\n2. Every week or two, {company} downloads the file in CamperFlow (Reports → Export → Google Ads conversions) and you upload it in Google Ads → Goals → Uploads.\nOnly bookings from ad clicks (gclid) of the last 90 days are in the file; no guest names or e-mails."
   },
+  "dataExport": {
+    "title": "Export my data",
+    "helper": "Download a ZIP with all of your company's records (one JSON file per table) and files: photos, ID documents, contracts, logos and documents. It is put together in this browser and can take a few minutes for a large fleet. Admins only.",
+    "button": "Export my data",
+    "working": "Preparing your export…",
+    "done": "Your export has been downloaded.",
+    "failed": "The export could not be created. Please try again.",
+    "progress": {
+      "records": "Records: {done} of {total} tables",
+      "files": "Files: {done} of {total}",
+      "zip": "Packing the ZIP…"
+    }
+  },
+  "accountDeletionEmail": {
+    "subject": "Your CamperFlow account for {company} will be deleted",
+    "greeting": "Hello,",
+    "intro": "The free trial of {company} on CamperFlow ended almost a year ago without a plan being chosen. As our Terms of Service say, we will delete the account and all of its data on {date}.",
+    "keep": "To keep your account, choose a plan before then: {url}",
+    "export": "If you would like a copy of your data first, an admin can download it under Company → Advanced → Export my data.",
+    "final": "If you do nothing, the account, its bookings, files and staff logins are deleted for good on that date.",
+    "signature": "The CamperFlow team"
+  },
   "yourPlan": {
     "title": "Your plan",
     "loading": "Loading your plan…",

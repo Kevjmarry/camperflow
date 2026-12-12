@@ -5147,6 +5147,28 @@
     "exportTitle": "Potwierdzone rezerwacje z powrotem do Google Ads",
     "exportText": "Rezerwacje są potwierdzane ręcznie w CamperFlow, więc trafiają do Google Ads jako plik:\n1. W Google Ads: Cele → Konwersje → Nowe działanie powodujące konwersję → Import → „Śledź konwersje z kliknięć”. Nazwij je „Confirmed booking” (lub nazwą, której {company} używa w CamperFlow).\n2. Co tydzień lub dwa {company} pobiera plik w CamperFlow (Raporty → Eksport → Konwersje Google Ads), a Ty wgrywasz go w Google Ads → Cele → Przesłane pliki.\nW pliku są tylko rezerwacje z kliknięć reklam (gclid) z ostatnich 90 dni; bez imion i e-maili gości."
   },
+  "dataExport": {
+    "title": "Eksportuj moje dane",
+    "helper": "Pobierz plik ZIP ze wszystkimi rekordami Twojej firmy (jeden plik JSON na tabelę) i plikami: zdjęcia, dokumenty tożsamości, umowy, logo i dokumenty. Powstaje w tej przeglądarce i przy dużej flocie może potrwać kilka minut. Tylko dla administratorów.",
+    "button": "Eksportuj moje dane",
+    "working": "Przygotowuję eksport…",
+    "done": "Eksport został pobrany.",
+    "failed": "Nie udało się utworzyć eksportu. Spróbuj ponownie.",
+    "progress": {
+      "records": "Rekordy: {done} z {total} tabel",
+      "files": "Pliki: {done} z {total}",
+      "zip": "Pakuję ZIP…"
+    }
+  },
+  "accountDeletionEmail": {
+    "subject": "Twoje konto CamperFlow dla {company} zostanie usunięte",
+    "greeting": "Dzień dobry,",
+    "intro": "Darmowy okres próbny firmy {company} w CamperFlow zakończył się prawie rok temu bez wyboru planu. Zgodnie z naszym Regulaminem usuniemy konto i wszystkie jego dane dnia {date}.",
+    "keep": "Aby zachować konto, wybierz plan przed tą datą: {url}",
+    "export": "Jeśli chcesz najpierw kopię swoich danych, administrator może ją pobrać w sekcji Firma → Zaawansowane → Eksportuj moje dane.",
+    "final": "Jeśli nic nie zrobisz, konto, jego rezerwacje, pliki i loginy pracowników zostaną tego dnia trwale usunięte.",
+    "signature": "Zespół CamperFlow"
+  },
   "yourPlan": {
     "title": "Twój plan",
     "loading": "Ładowanie planu…",

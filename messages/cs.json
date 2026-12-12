@@ -5147,6 +5147,28 @@
     "exportTitle": "Potvrzené rezervace zpět do Google Ads",
     "exportText": "Rezervace se v CamperFlow potvrzují ručně, proto přijdou do Google Ads jako soubor:\n1. V Google Ads: Cíle → Konverze → Nová konverzní akce → Import → „Sledovat konverze z kliknutí“. Pojmenujte ji „Confirmed booking“ (nebo názvem, který {company} používá v CamperFlow).\n2. Jednou za týden či dva {company} stáhne soubor v CamperFlow (Přehledy → Export → Konverze Google Ads) a vy ho nahrajete v Google Ads → Cíle → Nahrávání.\nV souboru jsou jen rezervace z kliknutí na reklamy (gclid) za posledních 90 dní; žádná jména ani e-maily hostů."
   },
+  "dataExport": {
+    "title": "Exportovat moje údaje",
+    "helper": "Stáhněte si ZIP se všemi záznamy vaší firmy (jeden JSON soubor na tabulku) a soubory: fotky, doklady totožnosti, smlouvy, loga a dokumenty. Vytváří se v tomto prohlížeči a u velké flotily může trvat pár minut. Pouze pro administrátory.",
+    "button": "Exportovat moje údaje",
+    "working": "Připravuji export…",
+    "done": "Váš export byl stažen.",
+    "failed": "Export se nepodařilo vytvořit. Zkuste to znovu.",
+    "progress": {
+      "records": "Záznamy: {done} z {total} tabulek",
+      "files": "Soubory: {done} z {total}",
+      "zip": "Balím ZIP…"
+    }
+  },
+  "accountDeletionEmail": {
+    "subject": "Váš účet CamperFlow pro {company} bude smazán",
+    "greeting": "Dobrý den,",
+    "intro": "Bezplatná zkušební doba firmy {company} v CamperFlow skončila téměř před rokem bez výběru plánu. Jak uvádějí naše Obchodní podmínky, účet a všechna jeho data smažeme dne {date}.",
+    "keep": "Pokud si chcete účet ponechat, vyberte si plán ještě předtím: {url}",
+    "export": "Pokud chcete nejdříve kopii svých dat, administrátor si ji může stáhnout v části Společnost → Rozšířené → Exportovat moje údaje.",
+    "final": "Pokud nic neuděláte, účet, jeho rezervace, soubory a přihlášení zaměstnanců se ten den natrvalo smažou.",
+    "signature": "Tým CamperFlow"
+  },
   "yourPlan": {
     "title": "Váš plán",
     "loading": "Načítá se plán…",

@@ -11,6 +11,7 @@ import DriverRequirementsSection from "@/components/staff/DriverRequirementsSect
 import BookingSlotsSection from "@/components/staff/BookingSlotsSection";
 import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection";
 import PaymentSettings from "@/components/staff/company/PaymentSettings";
+import DataExportSection from "@/components/staff/company/DataExportSection";
 import DocumentImport from "@/components/staff/DocumentImport";
 import DocumentCheck from "@/components/staff/DocumentCheck";
 
@@ -951,6 +952,8 @@ export default function CompanySettingsPage() {
           {/* System Recovery — real admin only (role === 'admin'), outside the settings form: Advanced tab */}
           {isRealAdmin && (
             <div id="recovery" data-tab="advanced" style={tabStyle('advanced')}>
+              {/* Export my data (165): company admins only; the component checks the role itself */}
+              {company?.id && <DataExportSection companyId={company.id} />}
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
                 {t("systemRecovery.title")}
               </h2>
