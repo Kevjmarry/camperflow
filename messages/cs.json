@@ -2053,6 +2053,7 @@
         "label": "Připomenout personálu poslat fakturu na doplatek",
         "helper": "Pro rezervace placené na dvě části (nejdřív záloha, zbytek později) a rezervace s vlastní dohodou o platbě. Rezervace zaplacené najednou nebo bez platby tuto připomínku nikdy nedostanou.",
         "windowLabel": "Doplatek splatný: dní před vyzvednutím",
+        "paymentsNote": "Tyto dny používají i platby: žádost o doplatek odejde tolik dní před vyzvednutím a pozdní rezervace platí celou částku najednou.",
         "windowHelper": "Připomínka se zobrazuje od tohoto dne, dokud fakturu neoznačíte jako odeslanou. Příklad: 30 → převzetí 1. července, připomínka od 1. června.",
         "cutoffLabel": "Pozdní rezervace platí celou částku: dní před převzetím",
         "cutoffHelper": "Vaše pravidlo pro pozdní rezervace: host, který rezervuje takto blízko k převzetí, zaplatí vše najednou, takže není co doplácet.",

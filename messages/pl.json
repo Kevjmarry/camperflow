@@ -2053,6 +2053,7 @@
         "label": "Przypominaj personelowi o fakturze na dopłatę",
         "helper": "Dla rezerwacji płaconych w dwóch częściach (najpierw zaliczka, reszta później) i rezerwacji z własnym ustaleniem płatności. Rezerwacje opłacone w całości lub bez płatności nigdy nie dostają tego przypomnienia.",
         "windowLabel": "Dopłata płatna: dni przed odbiorem",
+        "paymentsNote": "Płatności też korzystają z tych dni: prośba o dopłatę wychodzi tyle dni przed odbiorem, a późne rezerwacje płacą całość od razu.",
         "windowHelper": "Przypomnienie pojawia się od tego dnia, aż faktura zostanie oznaczona jako wysłana. Przykład: 30 → odbiór 1 lipca, przypomnienie od 1 czerwca.",
         "cutoffLabel": "Późne rezerwacje płacą całość: dni przed odbiorem",
         "cutoffHelper": "Twoja zasada dla późnych rezerwacji: gość, który rezerwuje tak blisko odbioru, płaci wszystko od razu, więc nie ma dopłaty.",

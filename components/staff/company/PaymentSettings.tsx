@@ -25,7 +25,13 @@ const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', g
 const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 'var(--space-3)' }
 const check: React.CSSProperties = { display: 'flex', gap: 'var(--space-2)', alignItems: 'flex-start', fontSize: 14 }
 
-export default function PaymentSettings({ companyId, isAdmin }: { companyId: string; isAdmin: boolean }) {
+export default function PaymentSettings({ companyId, isAdmin, balanceDays, payInFullDays, onEnabledChange }: {
+  companyId: string; isAdmin: boolean
+  /** Live values from the Reminders section of the same page (unsaved edits included). */
+  balanceDays?: number | null; payInFullDays?: number | null
+  /** Tells the page whether payments are switched on, so it keeps the balance days visible. */
+  onEnabledChange?: (on: boolean) => void
+}) {
   const t = useTranslations('paymentSettings')
   const supabase = useMemo(() => createClient(), [])
   const [f, setF] = useState<Form | null>(null)
@@ -65,7 +71,11 @@ export default function PaymentSettings({ companyId, isAdmin }: { companyId: str
     return () => { alive = false }
   }, [supabase, companyId])
 
+  useEffect(() => { if (f) onEnabledChange?.(f.enabled) }, [f, onEnabledChange])
+
   if (!f) return <div id="payments" data-testid="payment-settings" data-loaded="false" />
+  const balance = balanceDays !== undefined ? balanceDays : days.balance
+  const full = payInFullDays !== undefined ? payInFullDays : days.full
   const set = (patch: Partial<Form>) => { setF({ ...f, ...patch }); setMsg(null) }
   const ro = !isAdmin || busy
 
@@ -159,8 +169,8 @@ export default function PaymentSettings({ companyId, isAdmin }: { companyId: str
               </label>
             </div>
             <p className="helper-text" data-testid="pay-balance-note">
-              {t('balanceNote', { days: days.balance ?? '—' })}{' '}
-              {days.full ? t('fullNote', { days: days.full }) : ''}{' '}
+              {t('balanceNote', { days: balance ?? 30 })}{' '}
+              {full ? t('fullNote', { days: full }) : ''}{' '}
               <a href="#reminders">{t('changeDays')}</a>
             </p>
             <label style={check}>
