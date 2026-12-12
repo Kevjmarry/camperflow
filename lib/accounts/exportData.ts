@@ -87,9 +87,14 @@ const DOWNLOADS_AT_ONCE = 6
 export async function listCompanyExportFiles(sb: SupabaseClient, companyId: string, vehicleIds: string[]): Promise<{ files: [string, string][]; notes: string[] }> {
   const files: [string, string][] = []
   const notes: string[] = []
-  const { data, error } = await sb.rpc('export_company_files')
-  if (error) return { files, notes: [`files: not included (${error.message})`] }
-  for (const { bucket, path } of (data ?? []) as { bucket: string; path: string }[]) {
+  const rows: { bucket: string; path: string }[] = []
+  for (let from = 0; ; from += PAGE) { // the API returns at most 1000 rows per request
+    const { data, error } = await sb.rpc('export_company_files').range(from, from + PAGE - 1)
+    if (error) return { files, notes: [`files: not included (${error.message})`] }
+    rows.push(...((data ?? []) as { bucket: string; path: string }[]))
+    if (!data || data.length < PAGE) break
+  }
+  for (const { bucket, path } of rows) {
     const top = path.split('/')[0]
     const own = bucket === VEHICLE_FOLDER_BUCKET
       ? vehicleIds.includes(top)
