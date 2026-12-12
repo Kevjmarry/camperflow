@@ -238,6 +238,26 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
               )}
             </div>
           )}
+          {f.cardEnabled && connect !== 'active' && (
+            <div data-testid="pay-connect-help" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', fontSize: 14 }}>
+              {connect === 'pending'
+                ? <p className="helper-text" data-testid="pay-connect-pending-help" style={{ margin: 0 }}>{t('connectGuide.pending')}</p>
+                : (
+                  <details data-testid="pay-connect-guide" open
+                    style={{ padding: 'var(--space-3)', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))' }}>
+                    <summary style={{ cursor: 'pointer', fontWeight: 600 }}>{t('connectGuide.summary')}</summary>
+                    <p style={{ margin: 'var(--space-2) 0' }}>{t('connectGuide.intro')}</p>
+                    <ol data-testid="pay-connect-guide-items" style={{ margin: 0, paddingLeft: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                      {(t.raw('connectGuide.items') as string[]).map((item) => <li key={item}>{item}</li>)}
+                    </ol>
+                    <p className="helper-text" style={{ margin: 'var(--space-2) 0 0' }}>{t('connectGuide.after')}</p>
+                  </details>
+                )}
+              <p className="helper-text" data-testid="pay-connect-stuck" style={{ margin: 0 }}>
+                {t.rich('connectGuide.stuck', { mail: (chunks) => <a href="mailto:info@camperflow.io">{chunks}</a> })}
+              </p>
+            </div>
+          )}
         </>
       )}
 

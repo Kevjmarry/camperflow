@@ -5384,6 +5384,21 @@
       "non_eu": "Gäste außerhalb der EU (empfohlen)",
       "all": "Alle Gäste"
     },
+    "connectGuide": {
+      "summary": "Bevor Sie starten: was Sie brauchen (10–15 Minuten)",
+      "intro": "Noch kein Stripe-Konto? Kein Problem: Der Button legt eines für Sie an. Schon eines vorhanden? Einfach anmelden. Stripe fragt nach:",
+      "items": [
+        "Ihrer E-Mail-Adresse, einer Telefonnummer für einen SMS-Code und einem Passwort",
+        "Firmendaten: offizieller Name, Registernummer, USt-IdNr. falls vorhanden, Firmensitz",
+        "Ihrer Website (oder Facebook-Seite, falls Sie keine Website haben)",
+        "Inhaber oder Geschäftsführer: Name, Geburtsdatum, Wohnadresse und ein Foto von Reisepass oder Personalausweis",
+        "Dem Bankkonto (IBAN), auf das Kartenzahlungen ausgezahlt werden",
+        "Dem Namen, den Gäste auf ihrer Kartenabrechnung sehen, z. B. EPIC VANS"
+      ],
+      "after": "Stripe prüft Ihre Angaben meist in wenigen Minuten, höchstens 1–2 Tage. Diese Seite zeigt danach von selbst „Kartenzahlungen sind aktiv“. Sie können jederzeit unterbrechen und später weitermachen.",
+      "pending": "Stripe prüft Ihre Angaben: meist in wenigen Minuten, höchstens 1–2 Tage. Fehlt etwas, schickt Stripe Ihnen eine E-Mail. Mit „Stripe-Einrichtung abschließen“ ergänzen Sie es.",
+      "stuck": "Das Geld geht immer direkt auf Ihr eigenes Stripe-Konto; CamperFlow sieht keine Karten- oder Bankdaten. Nicht weitergekommen? Schreiben Sie an <mail>info@camperflow.io</mail>."
+    },
     "connect": {
       "none": "Verbinden Sie Ihr eigenes Stripe-Konto für Kartenzahlungen. Das Geld geht direkt an Sie.",
       "pending": "Stripe-Konto verbunden, Einrichtung nicht abgeschlossen.",
