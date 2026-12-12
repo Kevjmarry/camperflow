@@ -91,8 +91,31 @@ test('every page in all 5 languages: no untranslated key, nothing wider than the
       const text = await page.locator('body').innerText({ timeout: 5_000 }).catch(() => '');
       const raw = (text.match(RAW_KEY) ?? []).filter((k) => !NOT_A_KEY.test(k));
       if (raw.length) problems.push(`untranslated "${raw[0]}" on ${url}`);
-      const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      if (wide > 1) problems.push(`${wide}px wider than the screen on ${url}`);
+      const wide = await page.evaluate(() => {
+        const px = document.documentElement.scrollWidth - window.innerWidth;
+        if (px <= 1) return null;
+        // Name the element that first sticks out (its parent still fits), so the report says what to fix.
+        const W = window.innerWidth + 1;
+        const clipped = (el: Element) => {
+          for (let a = el.parentElement; a; a = a.parentElement) {
+            if (a === document.body || a === document.documentElement) break;
+            if (getComputedStyle(a).overflowX !== 'visible') return true;
+          }
+          return false;
+        };
+        const culprits: string[] = [];
+        for (const el of Array.from(document.body.querySelectorAll('*'))) {
+          const r = el.getBoundingClientRect();
+          const pr = el.parentElement?.getBoundingClientRect();
+          if (r.width === 0 || r.right <= W || (pr && pr.right > W) || clipped(el)) continue;
+          const id = el.getAttribute('data-testid') ? `[data-testid=${el.getAttribute('data-testid')}]` : '';
+          const cls = typeof el.className === 'string' && el.className ? `.${el.className.trim().split(/\s+/).slice(0, 2).join('.')}` : '';
+          culprits.push(`<${el.tagName.toLowerCase()}${id}${cls}> ${Math.round(r.width)}px "${(el.textContent ?? '').trim().slice(0, 40)}"`);
+          if (culprits.length >= 3) break;
+        }
+        return `${px}px (${culprits.join(' | ') || 'element not found'})`;
+      });
+      if (wide) problems.push(`${wide} wider than the screen on ${url}`);
     } catch (e) {
       problems.push(`did not load: ${url} (${String(e).slice(0, 120)})`);
     } finally {

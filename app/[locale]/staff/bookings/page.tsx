@@ -777,7 +777,7 @@ setDateFrom('');
               </p>
             </div>
             {canManage && (
-              <div style={{ display: 'flex', gap: 'var(--space-3)', flexShrink: 0, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', minWidth: 0 }}>
                 <Link
                   href={`/${locale}/staff/bookings/import`}
                   className="btn btn-secondary"
