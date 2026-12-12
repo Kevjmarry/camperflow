@@ -110,6 +110,8 @@ test('only the server can delete a company, set the lifecycle dates or read the 
     const log = await client.from('company_deletion_log').select('id').limit(1);
     expect(log.error, `${who} reads the log`).not.toBeNull();
   }
+  // The export's file list (166): never for anonymous visitors.
+  expect((await anon.rpc('export_company_files')).error, 'anon export_company_files').not.toBeNull();
   for (const col of ['cancelled_at', 'deletion_warning_sent_at']) {
     const res = await db.from('companies').update({ [col]: '2020-01-01T00:00:00Z' }).eq('id', DEMO_COMPANY_ID).select('id');
     expect(res.error, `staff sets ${col}`).not.toBeNull();
@@ -152,10 +154,10 @@ test('export button: shown to company admins only', async ({ page }) => {
 });
 
 test("export ZIP: only the demo company's own rows and files", async ({}, testInfo) => {
-  // Records in the ZIP plus the list of files it would download (the photos themselves are not
-  // downloaded here: the demo has hundreds). Once per CI run, not once per project.
+  // Records in the ZIP plus the list of files it would download (export_company_files, 166; the
+  // photos themselves are not downloaded here: the demo has hundreds). Mobile projects only.
   test.skip(testInfo.project.name === 'desktop-chromium', 'runs on the mobile projects only');
-  test.setTimeout(240_000);
+  test.setTimeout(120_000);
   const blob = await buildCompanyExport(db, DEMO_COMPANY_ID, undefined, { includeFiles: false });
   const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
   const names = Object.keys(files);
@@ -182,6 +184,14 @@ test("export ZIP: only the demo company's own rows and files", async ({}, testIn
   const { data: vehicles } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID);
   const vehicleIds = (vehicles ?? []).map((v) => v.id as string);
   const listed = await listCompanyExportFiles(db, DEMO_COMPANY_ID, vehicleIds);
+  const { data: { user } } = await db.auth.getUser();
+  const { data: me } = await db.from('staff_profiles').select('role').eq('auth_user_id', user!.id).single();
+  if (me?.role !== 'admin') {
+    // Not an admin: no file list at all.
+    expect(listed.files).toEqual([]);
+    expect(listed.notes.join(' ')).toMatch(/forbidden/);
+    return;
+  }
   expect(listed.files.length).toBeGreaterThan(0);
   for (const [bucket, path] of listed.files) {
     const top = path.split('/')[0];

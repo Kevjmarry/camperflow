@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Zip, ZipDeflate, ZipPassThrough, strToU8 } from 'fflate'
-import { COMPANY_FOLDER_BUCKETS, VEHICLE_FOLDER_BUCKET, listFiles } from '@/lib/accounts/companyFiles'
+import { COMPANY_FOLDER_BUCKETS, VEHICLE_FOLDER_BUCKET } from '@/lib/accounts/companyFiles'
 
 // "Export my data" (Company → Advanced, admins only): a ZIP of everything the company has in
 // CamperFlow, built in the admin's browser (a server response is capped at ~4.5 MB on Vercel).
@@ -80,25 +80,22 @@ export function ownRowsOnly(rows: Row[], companyId: string): { rows: Row[]; drop
 const DOWNLOADS_AT_ONCE = 6
 
 /**
- * The files of one company: everything under its own folder in each bucket, and under its own
- * vehicles' folders in vehicle-photos. A path outside those folders is refused.
+ * The files of one company, from export_company_files() (migration 166: one query, the caller's
+ * own company, admins only): everything under its own folder in each bucket, and under its own
+ * vehicles' folders in vehicle-photos. Any other path is refused here as well.
  */
 export async function listCompanyExportFiles(sb: SupabaseClient, companyId: string, vehicleIds: string[]): Promise<{ files: [string, string][]; notes: string[] }> {
-  const folders: [string, string][] = [
-    ...COMPANY_FOLDER_BUCKETS.map((b) => [b, companyId] as [string, string]),
-    ...vehicleIds.map((v) => [VEHICLE_FOLDER_BUCKET, v] as [string, string]),
-  ]
   const files: [string, string][] = []
   const notes: string[] = []
-  for (const [bucket, folder] of folders) {
-    try {
-      for (const path of await listFiles(sb, bucket, folder)) {
-        const top = path.split('/')[0]
-        const own = bucket === VEHICLE_FOLDER_BUCKET ? vehicleIds.includes(top) : top === companyId
-        if (own) files.push([bucket, path])
-        else notes.push(`refused a file outside the company's folders: ${bucket}`)
-      }
-    } catch (e) { notes.push(`files in ${bucket}: not included (${(e as Error).message})`) }
+  const { data, error } = await sb.rpc('export_company_files')
+  if (error) return { files, notes: [`files: not included (${error.message})`] }
+  for (const { bucket, path } of (data ?? []) as { bucket: string; path: string }[]) {
+    const top = path.split('/')[0]
+    const own = bucket === VEHICLE_FOLDER_BUCKET
+      ? vehicleIds.includes(top)
+      : (COMPANY_FOLDER_BUCKETS as readonly string[]).includes(bucket) && top === companyId
+    if (own) files.push([bucket, path])
+    else notes.push(`refused a file outside the company's folders: ${bucket}`)
   }
   return { files, notes }
 }
