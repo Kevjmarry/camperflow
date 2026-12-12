@@ -5147,7 +5147,35 @@
     "exportTitle": "Potwierdzone rezerwacje z powrotem do Google Ads",
     "exportText": "Rezerwacje są potwierdzane ręcznie w CamperFlow, więc trafiają do Google Ads jako plik:\n1. W Google Ads: Cele → Konwersje → Nowe działanie powodujące konwersję → Import → „Śledź konwersje z kliknięć”. Nazwij je „Confirmed booking” (lub nazwą, której {company} używa w CamperFlow).\n2. Co tydzień lub dwa {company} pobiera plik w CamperFlow (Raporty → Eksport → Konwersje Google Ads), a Ty wgrywasz go w Google Ads → Cele → Przesłane pliki.\nW pliku są tylko rezerwacje z kliknięć reklam (gclid) z ostatnich 90 dni; bez imion i e-maili gości."
   },
+  "addonLocked": {
+    "feature": {
+      "contracts": "Umowy cyfrowe i podpis online",
+      "requests": "Prośby o rezerwację z Twojej strony",
+      "pricing": "Ceny online w Twoim widżecie rezerwacji",
+      "reports": "Prośby i źródła oraz eksporty reklam",
+      "attribution": "Śledzenie, skąd przychodzą rezerwacje"
+    },
+    "pitch": {
+      "online_booking": "Przyjmuj prośby o rezerwację na własnej stronie z aktualnymi cenami, odpowiadaj na nie z jednej skrzynki i sprawdzaj, które reklamy przynoszą rezerwacje.",
+      "digital_contracts": "Goście podpisują umowę najmu online lub na tablecie, meldują się online, a Ty masz pakiet dowodów na wypadek sporu."
+    },
+    "partOf": "Część dodatku {addon}, od {price} miesięcznie.",
+    "inline": "{feature} to część dodatku {addon}.",
+    "cta": "Zobacz plany"
+  },
   "yourPlan": {
+    "demo": {
+      "note": "Demo: tak widzi nowa firma pierwszy dzień darmowego okresu próbnego. Nic nie jest pobierane.",
+      "switchTitle": "Pokaż demo jako",
+      "switchHelp": "Do prezentacji: przełącz poziom planu, aby pokazać, co daje każdy dodatek. Zablokowane funkcje pokażą kartę z ulepszeniem. Reset dema włącza wszystko z powrotem.",
+      "levels": {
+        "complete": "Complete",
+        "standard": "Tylko Standard",
+        "online_booking": "+ Rezerwacje online",
+        "digital_contracts": "+ Umowy cyfrowe"
+      },
+      "noPayment": "Demo: wybór planu jest tu wyłączony."
+    },
     "title": "Twój plan",
     "loading": "Ładowanie planu…",
     "loadFailed": "Nie udało się wczytać planu. Spróbuj ponownie.",

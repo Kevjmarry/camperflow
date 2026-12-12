@@ -1487,7 +1487,7 @@ export default function BookingDetailPage() {
           </div>
 
           <div id="booking-contract" style={{ scrollMarginTop: 80, ...flashStyle('booking-contract') }}>
-            <ContractCard bookingId={booking.id} />
+            <ContractCard bookingId={booking.id} showLocked />
           </div>
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />

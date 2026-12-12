@@ -14,6 +14,7 @@ import ExtrasCatalogSection from "./ExtrasCatalogSection";
 import SeasonCalendar from "./SeasonCalendar";
 import MileageSettings from "@/components/staff/MileageSettings";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
+import AddonLocked from "@/components/staff/billing/AddonLocked";
 
 // Booking system PR 1: rental prices per vehicle, with seasons (migration 093).
 
@@ -293,7 +294,7 @@ export default function PricingPage() {
               <p style={helper}>{t("subtitle")}</p>
               <p data-testid="pricing-required-hint" style={helper}>{t("requiredHint")}</p>
               {onlineBooking === false && (
-                <p data-testid="pricing-addon-off" role="note" style={{ ...helper, color: "rgb(var(--warning))" }}>{t("addonOff")}</p>
+                <AddonLocked addon="online_booking" feature="pricing" variant="inline" testId="pricing-addon-off" />
               )}
               {!isAdmin && <p data-testid="pricing-readonly" style={{ ...helper, fontStyle: "italic" }}>{t("readOnly")}</p>}
             </div>
