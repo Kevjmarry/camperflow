@@ -9,7 +9,8 @@ import { cleanupDecision, PAST_DUE_FROM, type CleanupCompany } from '../../../li
 //    still has access in the app (every warn/delete is "limited" in billing_state_for, 160).
 // 2. A late failed payment never turns a cancelled or never-paying company back into past_due.
 // 3. Every staff and guest page in all 5 languages: no untranslated key on screen, and nothing
-//    wider than the phone screen. Runs on the Pixel project only (the same pages for every phone).
+//    wider than the phone screen. Runs on the iPhone project only (the same pages for every phone;
+//    the Pixel run is close to the 1-hour test login, the iPhone run finishes well before it).
 
 const LOCALES = ['en', 'de', 'sk', 'cs', 'pl'] as const;
 const DAY = 86_400_000;
@@ -67,7 +68,7 @@ test('a failed payment only marks a running subscription as past due', () => {
 });
 
 test('every page in all 5 languages: no untranslated key, nothing wider than the phone', async ({ browser, baseURL }, testInfo) => {
-  test.skip(testInfo.project.name !== 'checklist-mobile-chromium', 'same pages on every phone: Pixel only');
+  test.skip(testInfo.project.name !== 'checklist-mobile-webkit', 'same pages on every phone: iPhone only');
   test.setTimeout(20 * 60_000);
   const { data: bookings } = await db.from('bookings').select('id, booking_number, guest_access_token')
     .eq('company_id', DEMO_COMPANY_ID).order('pickup_at');
@@ -86,7 +87,7 @@ test('every page in all 5 languages: no untranslated key, nothing wider than the
     const page = await ctx.newPage();
     try {
       await page.goto(url, { waitUntil: 'load', timeout: 60_000 });
-      await page.waitForLoadState('networkidle', { timeout: 8_000 }).catch(() => {});
+      await page.waitForLoadState('networkidle', { timeout: 4_000 }).catch(() => {});
       const text = await page.locator('body').innerText({ timeout: 5_000 }).catch(() => '');
       const raw = (text.match(RAW_KEY) ?? []).filter((k) => !NOT_A_KEY.test(k));
       if (raw.length) problems.push(`untranslated "${raw[0]}" on ${url}`);
