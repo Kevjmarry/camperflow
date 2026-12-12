@@ -113,6 +113,18 @@ test('every page in all 5 languages: no untranslated key, nothing wider than the
           culprits.push(`<${el.tagName.toLowerCase()}${id}${cls}> ${Math.round(r.width)}px "${(el.textContent ?? '').trim().slice(0, 40)}"`);
           if (culprits.length >= 3) break;
         }
+        if (!culprits.length) {
+          // Text running past its box (a long word) is not an element: check text too.
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n && culprits.length < 3; n = walker.nextNode()) {
+            const parent = n.parentElement;
+            if (!parent || !(n.textContent ?? '').trim() || clipped(n as unknown as Element)) continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            if (range.getBoundingClientRect().right <= W) continue;
+            culprits.push(`text in <${parent.tagName.toLowerCase()}> "${(n.textContent ?? '').trim().slice(0, 50)}"`);
+          }
+        }
         return `${px}px (${culprits.join(' | ') || 'element not found'})`;
       });
       if (wide) problems.push(`${wide} wider than the screen on ${url}`);

@@ -352,8 +352,8 @@ try{
       <style>{`
         .gp-wrap { max-width: 900px; margin: 0 auto; }
         .gp-strip { padding: var(--space-3) var(--space-4); margin-bottom: var(--space-5); gap: var(--space-3); }
-        .gp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
-        .gp-card { padding: var(--space-4); }
+        .gp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+        .gp-card { padding: var(--space-4); min-width: 0; overflow-wrap: break-word; hyphens: auto; }
         @media (min-width: 480px) {
           .gp-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
         }
