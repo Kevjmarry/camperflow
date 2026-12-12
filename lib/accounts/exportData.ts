@@ -23,13 +23,12 @@ export const COMPANY_TABLES = [
   'legal_documents', 'legal_reviews', 'payment_reminders', 'rate_season_ranges', 'rate_seasons', 'rentals',
   'staff_notification_prefs', 'staff_profiles', 'staff_tasks', 'static_pages', 'terms_acceptances',
   'vehicle_blocks', 'vehicle_ical_exports', 'vehicle_import_aliases', 'vehicle_issues', 'vehicle_rates', 'vehicles',
-  'webmaster_links',
 ] as const
 
-/** Left out on purpose: delivery queues, device subscriptions and counters (no business data). */
+/** Left out on purpose: delivery queues, device subscriptions, counters and secret setup links (no business data). */
 export const INTERNAL_TABLES = [
   'guest_photo_tickets', 'guest_push_outbox', 'guest_push_subscriptions', 'payment_number_counters',
-  'push_outbox', 'push_subscriptions',
+  'push_outbox', 'push_subscriptions', 'webmaster_links',
 ] as const
 
 /** Tables without company_id: read through the company's own parent rows. */
@@ -38,7 +37,7 @@ export const CHILD_TABLES: { table: string; column: string; parent: string }[] =
   { table: 'checklist_reopen_history', column: 'checklist_instance_id', parent: 'checklist_instances' },
   { table: 'checklist_template_items', column: 'template_id', parent: 'checklist_templates' },
   { table: 'checklist_template_sections', column: 'template_id', parent: 'checklist_templates' },
-  { table: 'checklist_items', column: 'template_id', parent: 'checklist_templates' },
+  { table: 'checklist_items', column: 'checklist_template_id', parent: 'checklist_templates' },
   { table: 'checklist_completions', column: 'booking_id', parent: 'bookings' },
   { table: 'vehicle_calendar_sources', column: 'vehicle_id', parent: 'vehicles' },
   { table: 'vehicle_compliance', column: 'vehicle_id', parent: 'vehicles' },
@@ -46,7 +45,7 @@ export const CHILD_TABLES: { table: string; column: string; parent: string }[] =
   { table: 'issues', column: 'rental_id', parent: 'rentals' },
   { table: 'photos', column: 'rental_id', parent: 'rentals' },
   { table: 'signatures', column: 'rental_id', parent: 'rentals' },
-  { table: 'checklist_answers', column: 'submission_id', parent: 'checklist_submissions' },
+  { table: 'checklist_answers', column: 'checklist_submission_id', parent: 'checklist_submissions' },
 ]
 
 type Row = Record<string, unknown>
