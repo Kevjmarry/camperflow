@@ -179,6 +179,8 @@ test("export ZIP: only the demo company's own rows and files", async ({}, testIn
   }
   expect(rows).toBeGreaterThan(0);
   expect(strFromU8(files['README.txt'])).not.toMatch(/of another company were refused|outside the company's folders/);
+  // Every table was readable (a wrong link column or a missing grant shows up as "not included").
+  expect(strFromU8(files['README.txt'])).not.toMatch(/: not included/);
 
   // Files: only under the company's folder, or under one of its own vehicles' folders.
   const { data: vehicles } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID);
