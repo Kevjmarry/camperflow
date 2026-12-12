@@ -3634,6 +3634,14 @@
       "plan_trial": {
         "name": "Free trial ending",
         "description": "Reminders 7 days and 1 day before the free trial ends, and when it has ended."
+      },
+      "payment_received": {
+        "name": "Payment received",
+        "description": "When a guest payment is marked received or paid by card."
+      },
+      "payment_overdue": {
+        "name": "Payment overdue",
+        "description": "The morning after a payment request's due date, if it is still unpaid."
       }
     },
     "guest": {
@@ -3770,6 +3778,14 @@
     "planTrialGrace": {
       "title": "Free trial has ended",
       "body": "Choose a plan within 7 days to keep adding bookings, vans and staff."
+    },
+    "paymentReceived": {
+      "title": "Payment received",
+      "body": "{booking}: {amount} received ({number})."
+    },
+    "paymentOverdue": {
+      "title": "Payment overdue",
+      "body": "{booking}: {amount} ({number}) is past its due date. Tap to decide."
     }
   },
   "guestCheckin": {
@@ -5197,5 +5213,244 @@
     "limited": "Your free trial has ended: adding bookings, vans and staff is paused until you choose a plan.",
     "pastDue": "Your last payment failed. Please update your card.",
     "cta": "Your plan"
+  },
+  "paymentEmail": {
+    "greeting": "Hello {name},",
+    "intro": {
+      "first": "Thank you for your booking {booking} with {company}. To secure it, please pay the first payment below.",
+      "balance": "Your trip with {company} is coming up. Here is the payment request for the balance of booking {booking}.",
+      "full": "Thank you for your booking {booking} with {company}. Please pay the full amount below to secure it.",
+      "deposit": "Here is the payment request for the security deposit of booking {booking} with {company}.",
+      "custom": "Here is a payment request from {company} for booking {booking}."
+    },
+    "number": "Pro forma",
+    "amount": "Amount",
+    "due": "due",
+    "overdue": "overdue",
+    "total": "Total to pay",
+    "kind": {
+      "first": "First payment",
+      "balance": "Balance",
+      "full": "Full payment",
+      "deposit": "Security deposit",
+      "custom": "Payment"
+    },
+    "cash": "Please pay this amount in cash when you pick up the vehicle.",
+    "bankTitle": "Bank transfer details:",
+    "accountName": "Account holder",
+    "reference": "Reference",
+    "qr": "Scan the attached QR code in your banking app to fill in the payment.",
+    "depositNote": "The deposit is returned after the trip. No tax invoice is issued for it.",
+    "invoiceFollows": "This is a pro forma. The tax invoice follows within a few days of your payment.",
+    "depositAtHandover": "A security deposit of {amount} is taken at handover.",
+    "portal": "Your booking page",
+    "subject": "Payment request {number} – {company}",
+    "reminderIntro": "Friendly reminder: we have not yet received the payment below for booking {booking}.",
+    "reminderSubject": "Payment reminder – {company}, booking {booking}",
+    "receivedSubject": "Payment received – {company}",
+    "receivedIntro": "Thank you, we received {amount} for {number}.",
+    "receivedDeposit": "Your security deposit is paid.",
+    "receivedSecured": "This payment is complete.",
+    "receivedPartly": "{open} is still open on this request.",
+    "invoiceSubject": "Your tax invoice – {company}, booking {booking}",
+    "invoiceIntro": "Please find attached the tax invoice for your payment {number}."
+  },
+  "bookingPayments": {
+    "title": "Payments",
+    "openTotal": "Open: {amount}",
+    "none": "No payment requests yet.",
+    "kind": {
+      "first": "First payment",
+      "balance": "Balance",
+      "full": "Full payment",
+      "deposit": "Deposit",
+      "custom": "Payment"
+    },
+    "method": {
+      "transfer": "Bank transfer",
+      "cash": "Cash",
+      "card": "Card"
+    },
+    "status": {
+      "requested": "Not paid yet",
+      "partly_paid": "Partly paid ({paid})",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "due": "due {date}",
+    "reminded": "{count, plural, one {reminded once} other {reminded # times}}",
+    "invoiceToSend": "tax invoice to issue",
+    "invoiceSent": "tax invoice sent",
+    "refundDue": "deposit to refund",
+    "refunded": "deposit refunded",
+    "overdueHelp": "Past the due date. You decide: send a reminder, give more time, or cancel.",
+    "amount": "Amount ({currency})",
+    "amountPlain": "Amount",
+    "methodLabel": "Method",
+    "dueLabel": "Due date",
+    "kindLabel": "Type",
+    "confirmReceived": "Mark received",
+    "save": "Save",
+    "close": "Close",
+    "received": "Received",
+    "receivedCash": "Received (cash)",
+    "remind": "Send reminder",
+    "edit": "Edit",
+    "moreTime": "Give more time",
+    "cancelRequest": "Cancel request",
+    "cancelConfirm": "Cancel payment request {number}? The guest is not e-mailed.",
+    "uploadInvoice": "Upload tax invoice (PDF)",
+    "markInvoiceSent": "Tax invoice sent",
+    "markRefundDue": "Deposit to refund",
+    "markRefunded": "Deposit refunded",
+    "requestFirst": "Send payment request",
+    "requestBalance": "Request balance",
+    "customRequest": "Other amount…",
+    "sendRequest": "Send request",
+    "requestSent": "Payment request sent to the guest.",
+    "nothingNew": "Nothing new to request by your terms.",
+    "saved": "Saved.",
+    "receivedOk": "Marked received. The guest was thanked.",
+    "reminderSent": "Reminder sent.",
+    "cancelled": "Request cancelled.",
+    "invoiceEmailed": "Tax invoice e-mailed to the guest.",
+    "errors": {
+      "failed": "That didn't work. Please try again.",
+      "no_permission": "Only managers can do this.",
+      "not_found": "Payment not found.",
+      "already_paid": "Already (partly) paid: it can't be changed.",
+      "cancelled": "This request is cancelled.",
+      "bad_amount": "Enter a valid amount.",
+      "not_open": "This request is not open.",
+      "no_price": "This booking has no price yet. Set the agreed price first.",
+      "no_pickup": "This booking has no pickup date.",
+      "booking_cancelled": "The booking is cancelled.",
+      "not_pdf": "Please choose a PDF file.",
+      "too_big": "The file is too big (max 10 MB).",
+      "no_file": "Please choose a file.",
+      "upload_failed": "Upload failed. Please try again."
+    }
+  },
+  "paymentSettings": {
+    "title": "Guest payments",
+    "helper": "After you approve a booking, CamperFlow e-mails the guest a payment request (pro forma) with your bank details and a QR code. You mark payments received; CamperFlow then reminds you to issue the tax invoice.",
+    "enabled": "Send payment requests to guests",
+    "enabledHelp": "Off: nothing is sent; you handle payments as before.",
+    "bankTitle": "Your bank account",
+    "iban": "IBAN",
+    "bic": "BIC / SWIFT (optional)",
+    "accountName": "Account holder (default: company name)",
+    "termsTitle": "Payment terms",
+    "firstKind": "First payment on approval",
+    "firstKinds": {
+      "percent": "Percentage of the total",
+      "fixed": "Fixed amount",
+      "full": "Full amount at once"
+    },
+    "firstPercent": "Percentage (%)",
+    "firstFixed": "Amount",
+    "firstDueDays": "Days to pay",
+    "defaultMethod": "Default method",
+    "methods": {
+      "transfer": "Bank transfer",
+      "cash": "Cash at pickup"
+    },
+    "balanceNote": "The balance is due {days} days before pickup.",
+    "fullNote": "Bookings made {days} days or less before pickup pay 100% at once.",
+    "changeDays": "Change in Reminders",
+    "autoBalance": "Send the balance request automatically",
+    "autoBalanceHelp": "On the day the balance window starts. If the first payment is still unpaid, nothing is sent: you get a notification and decide.",
+    "depositTitle": "Security deposit",
+    "depositMethod": "How the deposit is taken",
+    "depositMethods": {
+      "none": "No deposit",
+      "handover": "At handover (cash or card on site)",
+      "transfer": "By bank transfer before pickup"
+    },
+    "depositAmount": "Default deposit amount",
+    "depositDueDays": "Days before pickup",
+    "depositVanNote": "A van can have its own deposit amount (vehicle settings).",
+    "invoiceTitle": "Tax invoices",
+    "ownInvoice": "We send our own invoices",
+    "ownInvoiceHelp": "On: CamperFlow sends no payment requests; it only keeps track of payments you record.",
+    "invoiceEmail": "Send \"issue the tax invoice\" e-mails to",
+    "invoiceEmailHelp": "Your accountant or office. Empty: your request e-mail.",
+    "cardTitle": "Card payments (optional)",
+    "cardWarning": "Card payments cost more than bank transfer: Stripe charges about 1.5% + €0.25 for EU cards and up to 3.25% for cards from outside the EU, paid by you from each payment. Bank transfer stays the default; offering card only to guests from outside the EU keeps costs low.",
+    "cardEnabled": "Offer \"Pay by card\" on the guest's booking page",
+    "cardScope": "Who sees the card button",
+    "cardScopes": {
+      "non_eu": "Guests from outside the EU (recommended)",
+      "all": "All guests"
+    },
+    "connect": {
+      "none": "Connect your own Stripe account to take card payments. The money goes straight to you.",
+      "pending": "Stripe account connected, setup not finished.",
+      "active": "Stripe account connected: card payments are on.",
+      "start": "Connect Stripe",
+      "continue": "Finish Stripe setup"
+    },
+    "save": "Save payment settings",
+    "saved": "Saved.",
+    "errors": {
+      "iban": "Please enter a valid IBAN.",
+      "first": "Enter a valid first payment (percentage up to 100).",
+      "days": "Days must be whole numbers from 0 to 60.",
+      "deposit": "Enter a valid deposit amount.",
+      "email": "Enter a valid e-mail address.",
+      "save": "Could not save. Please try again.",
+      "connect": "Could not open Stripe. Please try again.",
+      "not_configured": "Card payments are not available yet.",
+      "managers_only": "Only managers can connect Stripe."
+    }
+  },
+  "guestPayments": {
+    "title": "Payments",
+    "kind": {
+      "first": "First payment",
+      "balance": "Balance",
+      "full": "Full payment",
+      "deposit": "Security deposit",
+      "custom": "Payment"
+    },
+    "paid": "Paid",
+    "partlyPaid": "Partly paid ({paid})",
+    "open": "To pay",
+    "due": "due {date}",
+    "overdue": "was due {date}",
+    "cashAtPickup": "pay in cash at pickup",
+    "invoiceSent": "tax invoice sent",
+    "refunded": "refunded",
+    "payByCard": "Pay by card",
+    "cardNonEu": "Card payment is for guests paying from outside the EU. Please use bank transfer otherwise.",
+    "cardThanks": "Thank you! Your card payment went through. It shows here as paid within a few minutes.",
+    "cardCancelled": "Card payment cancelled. Nothing was charged.",
+    "bankTitle": "Bank transfer",
+    "accountName": "Account holder",
+    "amount": "Amount",
+    "reference": "Reference",
+    "qr": "Scan in your banking app",
+    "depositHandover": "A security deposit of {amount} is taken at handover.",
+    "depositTransfer": "A security deposit of {amount} is paid by bank transfer before pickup.",
+    "invoiceNote": "Payment requests are pro formas. You receive the tax invoice after paying."
+  },
+  "paymentTools": {
+    "title": "Guest payments: bank import and accounting export",
+    "month": "Month",
+    "export": "Download payments (CSV)",
+    "exportHelp": "Every payment received in the month, with its pro forma and tax-invoice state, for your accountant.",
+    "exported": "{count, plural, one {# payment exported.} other {# payments exported.}}",
+    "import": "Import bank statement",
+    "importHelp": "Upload your bank's statement (CAMT.053 XML or CSV). Incoming payments are matched to open requests by pro forma or booking number; you check them before anything is marked.",
+    "tooBig": "The file is too big (max 5 MB).",
+    "noCredits": "No incoming payments found in this file.",
+    "matchedNumber": "Pays {list}",
+    "matchedBooking": "By booking number: {list}",
+    "leftover": "{amount} not matched",
+    "noMatch": "No matching request",
+    "confirm": "{count, plural, one {Mark # payment received} other {Mark # payments received}}",
+    "marked": "{count, plural, one {# payment marked received.} other {# payments marked received.}}",
+    "markedSome": "{ok} marked, {failed} failed. Check them on the bookings.",
+    "failed": "That didn't work. Please try again."
   }
 }

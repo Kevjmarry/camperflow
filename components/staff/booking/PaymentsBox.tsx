@@ -1,0 +1,264 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
+import { createClient } from '@/lib/supabase/client'
+import { formatMoney } from '@/lib/booking/pricing'
+
+// Guest payments (migrations 161/162): the payment requests (pro formas) of one booking.
+// Reads under RLS (own company); every change goes through /api/staff/payments, which calls the
+// database functions (they check company and role). Any staff member can mark money received
+// (e.g. cash at pickup); managers create, edit, cancel, remind and handle invoices and refunds.
+// Late payments: nothing happens on its own; the manager decides (remind, more time, cancel).
+
+interface Pay {
+  id: string; number: string; kind: string; method: string; amount: number; paid_amount: number; currency: string
+  due_date: string | null; status: string; invoice_status: string; invoice_path: string | null
+  refund_status: string | null; emailed_at: string | null; reminded_at: string | null; reminder_count: number
+}
+
+const box: React.CSSProperties = { padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }
+const muted: React.CSSProperties = { fontSize: 13, color: 'rgb(var(--muted))', margin: 0 }
+const row: React.CSSProperties = { display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }
+
+export default function PaymentsBox({ bookingId, companyId, canManage, bookingStatus }: {
+  bookingId: string; companyId: string; canManage: boolean; bookingStatus: string
+}) {
+  const t = useTranslations('bookingPayments')
+  const lang = useLocale()
+  const supabase = useMemo(() => createClient(), [])
+  const [pays, setPays] = useState<Pay[]>([])
+  const [enabled, setEnabled] = useState<boolean | null>(null)
+  const [today, setToday] = useState(new Date().toISOString().slice(0, 10))
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  const [open, setOpen] = useState<{ id: string; mode: 'received' | 'edit' } | null>(null)
+  const [amount, setAmount] = useState('')
+  const [method, setMethod] = useState('transfer')
+  const [due, setDue] = useState('')
+  const [custom, setCustom] = useState(false)
+  const [customKind, setCustomKind] = useState('custom')
+  const [version, setVersion] = useState(0)
+
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      const [{ data: p }, { data: s }] = await Promise.all([
+        supabase.from('booking_payments').select('*').eq('booking_id', bookingId).eq('company_id', companyId).order('created_at'),
+        supabase.from('company_settings').select('payments_enabled, payment_own_invoice').eq('id', companyId).maybeSingle(),
+      ])
+      if (!alive) return
+      setPays(((p ?? []) as Record<string, unknown>[]).map((r) => ({ ...(r as unknown as Pay), amount: Number(r.amount), paid_amount: Number(r.paid_amount) })))
+      setEnabled(Boolean(s?.payments_enabled))
+      setToday(new Date().toISOString().slice(0, 10))
+    })()
+    return () => { alive = false }
+  }, [supabase, bookingId, companyId, version])
+
+  const money = (n: number, cur: string) => formatMoney(n, cur, lang)
+  const errText = (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`) : t('errors.failed'))
+
+  const call = useCallback(async (url: string, body: unknown, okText: string) => {
+    setBusy(true); setMsg(null)
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      const j = (await res.json().catch(() => ({}))) as { error?: string; created?: unknown[]; emailed?: unknown; skipped?: string }
+      if (!res.ok) { setMsg({ kind: 'error', text: errText(j.error ?? 'failed') }); return false }
+      if (Array.isArray(j.created) && j.created.length === 0) setMsg({ kind: 'ok', text: t('nothingNew') })
+      else setMsg({ kind: 'ok', text: okText })
+      setOpen(null); setCustom(false); setVersion((v) => v + 1)
+      return true
+    } finally { setBusy(false) }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t])
+
+  const act = (p: Pay, action: string, extra: Record<string, unknown> = {}, okKey = 'saved') =>
+    call(`/api/staff/payments/${p.id}`, { action, ...extra }, t(okKey))
+
+  const uploadInvoice = async (p: Pay, file: File) => {
+    setBusy(true); setMsg(null)
+    try {
+      const fd = new FormData(); fd.append('file', file)
+      const res = await fetch(`/api/staff/payments/${p.id}/invoice`, { method: 'POST', body: fd })
+      const j = (await res.json().catch(() => ({}))) as { error?: string }
+      if (!res.ok) { setMsg({ kind: 'error', text: errText(j.error ?? 'failed') }); return }
+      setMsg({ kind: 'ok', text: t('invoiceEmailed') }); setVersion((v) => v + 1)
+    } finally { setBusy(false) }
+  }
+
+  if (enabled === null) return null
+  const live = pays.filter((p) => p.status !== 'cancelled')
+  if (!enabled && !live.length) return null
+  const cancelledBooking = bookingStatus === 'cancelled'
+  const openPays = live.filter((p) => p.status === 'requested' || p.status === 'partly_paid')
+  const hasBalance = live.some((p) => p.kind === 'balance' || p.kind === 'full')
+  const anyRequest = live.some((p) => p.kind !== 'deposit')
+
+  const startForm = (p: Pay, mode: 'received' | 'edit') => {
+    setOpen({ id: p.id, mode })
+    setAmount(String(Math.round((mode === 'received' ? p.amount - p.paid_amount : p.amount) * 100) / 100))
+    setMethod(p.method)
+    setDue(p.due_date ?? '')
+  }
+
+  return (
+    <div className="surface" id="booking-payments" data-testid="booking-payments" style={box}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'baseline' }}>
+        <strong>{t('title')}</strong>
+        {openPays.length > 0 && (
+          <span style={{ fontSize: 14 }} data-testid="payments-open-total">
+            {t('openTotal', { amount: money(openPays.reduce((a, p) => a + p.amount - p.paid_amount, 0), openPays[0].currency) })}
+          </span>
+        )}
+      </div>
+
+      {!live.length && <p style={muted}>{t('none')}</p>}
+
+      {live.map((p) => {
+        const overdue = (p.status === 'requested' || p.status === 'partly_paid') && !!p.due_date && p.due_date < today && !cancelledBooking
+        const isOpen = p.status === 'requested' || p.status === 'partly_paid'
+        return (
+          <div key={p.id} data-testid="payment-row" data-number={p.number} data-status={p.status} data-kind={p.kind}
+            data-overdue={overdue ? '1' : '0'}
+            style={{ borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+            <div style={{ ...row, justifyContent: 'space-between' }}>
+              <span><strong>{p.number}</strong> · {t(`kind.${p.kind}`)} · {t(`method.${p.method}`)}</span>
+              <span>{money(p.amount, p.currency)}</span>
+            </div>
+            <p style={muted}>
+              {t(`status.${p.status}`, { paid: money(p.paid_amount, p.currency) })}
+              {p.due_date ? ` · ${t('due', { date: p.due_date })}` : ''}
+              {p.reminder_count > 0 ? ` · ${t('reminded', { count: p.reminder_count })}` : ''}
+              {p.kind !== 'deposit' && p.invoice_status === 'to_send' ? ` · ${t('invoiceToSend')}` : ''}
+              {p.invoice_status === 'sent' ? ` · ${t('invoiceSent')}` : ''}
+              {p.refund_status === 'to_refund' ? ` · ${t('refundDue')}` : ''}
+              {p.refund_status === 'refunded' ? ` · ${t('refunded')}` : ''}
+            </p>
+            {overdue && (
+              <p role="alert" data-testid="payment-overdue" style={{ ...muted, color: 'rgb(var(--danger))' }}>
+                {t('overdueHelp')}
+              </p>
+            )}
+
+            {open?.id === p.id ? (
+              <form style={{ ...row, alignItems: 'flex-end' }} onSubmit={(e) => {
+                e.preventDefault()
+                if (open.mode === 'received') void act(p, 'received', { amount, method }, 'receivedOk')
+                else void act(p, 'edit', { amount, dueDate: due || undefined, method }, 'saved')
+              }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+                  {t('amount', { currency: p.currency })}
+                  <input className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(',', '.'))}
+                    style={{ width: 130 }} data-testid="payment-amount" />
+                </label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+                  {t('methodLabel')}
+                  <select className="input" value={method} onChange={(e) => setMethod(e.target.value)} data-testid="payment-method">
+                    <option value="transfer">{t('method.transfer')}</option>
+                    <option value="cash">{t('method.cash')}</option>
+                  </select>
+                </label>
+                {open.mode === 'edit' && (
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+                    {t('dueLabel')}
+                    <input className="input" type="date" value={due} onChange={(e) => setDue(e.target.value)} data-testid="payment-due" />
+                  </label>
+                )}
+                <button type="submit" className="btn btn-primary" disabled={busy} data-testid="payment-save">
+                  {open.mode === 'received' ? t('confirmReceived') : t('save')}
+                </button>
+                <button type="button" className="btn" onClick={() => setOpen(null)}>{t('close')}</button>
+              </form>
+            ) : (
+              <div style={row}>
+                {isOpen && !cancelledBooking && (
+                  <button type="button" className="btn btn-primary" disabled={busy} onClick={() => startForm(p, 'received')}
+                    data-testid="payment-received">{p.method === 'cash' ? t('receivedCash') : t('received')}</button>
+                )}
+                {canManage && isOpen && !cancelledBooking && p.method !== 'cash' && (
+                  <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'resend', {}, 'reminderSent')}
+                    data-testid="payment-remind">{t('remind')}</button>
+                )}
+                {canManage && p.status === 'requested' && p.paid_amount === 0 && (
+                  <button type="button" className="btn" disabled={busy} onClick={() => startForm(p, 'edit')}
+                    data-testid="payment-edit">{overdue ? t('moreTime') : t('edit')}</button>
+                )}
+                {canManage && p.status === 'requested' && p.paid_amount === 0 && (
+                  <button type="button" className="btn" disabled={busy}
+                    onClick={() => { if (window.confirm(t('cancelConfirm', { number: p.number }))) void act(p, 'cancel', {}, 'cancelled') }}
+                    data-testid="payment-cancel">{t('cancelRequest')}</button>
+                )}
+                {canManage && p.kind !== 'deposit' && p.paid_amount > 0 && p.invoice_status !== 'sent' && (
+                  <>
+                    <label className="btn" style={{ cursor: busy ? 'default' : 'pointer' }} data-testid="payment-invoice-upload">
+                      {t('uploadInvoice')}
+                      <input type="file" accept="application/pdf" hidden disabled={busy}
+                        onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void uploadInvoice(p, f) }} />
+                    </label>
+                    <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'invoice_sent', {}, 'saved')}
+                      data-testid="payment-invoice-sent">{t('markInvoiceSent')}</button>
+                  </>
+                )}
+                {canManage && p.kind === 'deposit' && p.paid_amount > 0 && p.refund_status !== 'refunded' && (
+                  p.refund_status === 'to_refund'
+                    ? <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'refunded', {}, 'saved')}
+                        data-testid="payment-refunded">{t('markRefunded')}</button>
+                    : <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'refund_due', {}, 'saved')}
+                        data-testid="payment-refund-due">{t('markRefundDue')}</button>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      })}
+
+      {canManage && enabled && !cancelledBooking && (
+        <div style={{ ...row, borderTop: live.length ? '1px solid rgb(var(--border))' : undefined, paddingTop: live.length ? 'var(--space-3)' : 0 }}>
+          {!anyRequest && (
+            <button type="button" className="btn btn-primary" disabled={busy} data-testid="payments-request-first"
+              onClick={() => void call('/api/staff/payments', { bookingId, stage: 'approval' }, t('requestSent'))}>{t('requestFirst')}</button>
+          )}
+          {anyRequest && !hasBalance && (
+            <button type="button" className="btn" disabled={busy} data-testid="payments-request-balance"
+              onClick={() => void call('/api/staff/payments', { bookingId, stage: 'balance' }, t('requestSent'))}>{t('requestBalance')}</button>
+          )}
+          <button type="button" className="btn" disabled={busy} data-testid="payments-custom-toggle"
+            onClick={() => { setCustom((c) => !c); setAmount(''); setDue(''); setMethod('transfer'); setCustomKind('custom') }}>{t('customRequest')}</button>
+        </div>
+      )}
+
+      {custom && (
+        <form style={{ ...row, alignItems: 'flex-end' }} data-testid="payments-custom-form" onSubmit={(e) => {
+          e.preventDefault()
+          void call('/api/staff/payments', { bookingId, custom: { amount, dueDate: due || null, method, kind: customKind } }, t('requestSent'))
+        }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+            {t('kindLabel')}
+            <select className="input" value={customKind} onChange={(e) => setCustomKind(e.target.value)} data-testid="custom-kind">
+              {['custom', 'first', 'balance', 'full', 'deposit'].map((k) => <option key={k} value={k}>{t(`kind.${k}`)}</option>)}
+            </select>
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+            {t('amountPlain')}
+            <input className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(',', '.'))}
+              style={{ width: 130 }} data-testid="custom-amount" required />
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+            {t('dueLabel')}
+            <input className="input" type="date" value={due} onChange={(e) => setDue(e.target.value)} data-testid="custom-due" />
+          </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+            {t('methodLabel')}
+            <select className="input" value={method} onChange={(e) => setMethod(e.target.value)} data-testid="custom-method">
+              <option value="transfer">{t('method.transfer')}</option>
+              <option value="cash">{t('method.cash')}</option>
+            </select>
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={busy} data-testid="custom-send">{t('sendRequest')}</button>
+        </form>
+      )}
+
+      {msg && <p role={msg.kind === 'error' ? 'alert' : 'status'} data-testid="payments-msg" style={{ ...muted, color: msg.kind === 'error' ? 'rgb(var(--danger))' : undefined }}>{msg.text}</p>}
+    </div>
+  )
+}

@@ -3634,6 +3634,14 @@
       "plan_trial": {
         "name": "Testphase endet",
         "description": "Erinnerungen 7 Tage und 1 Tag vor Ende der Testphase und wenn sie beendet ist."
+      },
+      "payment_received": {
+        "name": "Zahlung erhalten",
+        "description": "Wenn eine Gastzahlung als erhalten markiert oder per Karte bezahlt wird."
+      },
+      "payment_overdue": {
+        "name": "Zahlung überfällig",
+        "description": "Am Morgen nach dem Fälligkeitsdatum, wenn die Zahlung noch offen ist."
       }
     },
     "guest": {
@@ -3770,6 +3778,14 @@
     "planTrialGrace": {
       "title": "Testphase ist beendet",
       "body": "Wählen Sie innerhalb von 7 Tagen einen Tarif, um weiter Buchungen, Fahrzeuge und Mitarbeitende hinzuzufügen."
+    },
+    "paymentReceived": {
+      "title": "Zahlung erhalten",
+      "body": "{booking}: {amount} erhalten ({number})."
+    },
+    "paymentOverdue": {
+      "title": "Zahlung überfällig",
+      "body": "{booking}: {amount} ({number}) ist überfällig. Tippen, um zu entscheiden."
     }
   },
   "guestCheckin": {
@@ -5197,5 +5213,244 @@
     "limited": "Ihre Testphase ist beendet: Neue Buchungen, Fahrzeuge und Mitarbeitende sind pausiert, bis Sie einen Tarif wählen.",
     "pastDue": "Ihre letzte Zahlung ist fehlgeschlagen. Bitte aktualisieren Sie Ihre Karte.",
     "cta": "Ihr Tarif"
+  },
+  "paymentEmail": {
+    "greeting": "Hallo {name},",
+    "intro": {
+      "first": "Vielen Dank für Ihre Buchung {booking} bei {company}. Um sie zu sichern, zahlen Sie bitte die erste Zahlung unten.",
+      "balance": "Ihre Reise mit {company} rückt näher. Hier ist die Zahlungsaufforderung für die Restzahlung der Buchung {booking}.",
+      "full": "Vielen Dank für Ihre Buchung {booking} bei {company}. Bitte zahlen Sie den vollen Betrag unten, um sie zu sichern.",
+      "deposit": "Hier ist die Zahlungsaufforderung für die Kaution der Buchung {booking} bei {company}.",
+      "custom": "Hier ist eine Zahlungsaufforderung von {company} für die Buchung {booking}."
+    },
+    "number": "Proforma",
+    "amount": "Betrag",
+    "due": "fällig am",
+    "overdue": "überfällig",
+    "total": "Zu zahlen gesamt",
+    "kind": {
+      "first": "Erste Zahlung",
+      "balance": "Restzahlung",
+      "full": "Gesamtzahlung",
+      "deposit": "Kaution",
+      "custom": "Zahlung"
+    },
+    "cash": "Bitte zahlen Sie diesen Betrag bar bei der Fahrzeugübergabe.",
+    "bankTitle": "Bankverbindung für die Überweisung:",
+    "accountName": "Kontoinhaber",
+    "reference": "Verwendungszweck",
+    "qr": "Scannen Sie den angehängten QR-Code in Ihrer Banking-App, um die Zahlung auszufüllen.",
+    "depositNote": "Die Kaution wird nach der Reise zurückgezahlt. Dafür wird keine Rechnung ausgestellt.",
+    "invoiceFollows": "Dies ist eine Proforma-Rechnung. Die Steuerrechnung folgt wenige Tage nach Ihrer Zahlung.",
+    "depositAtHandover": "Bei der Übergabe wird eine Kaution von {amount} hinterlegt.",
+    "portal": "Ihre Buchungsseite",
+    "subject": "Zahlungsaufforderung {number} – {company}",
+    "reminderIntro": "Freundliche Erinnerung: Die folgende Zahlung für die Buchung {booking} ist bei uns noch nicht eingegangen.",
+    "reminderSubject": "Zahlungserinnerung – {company}, Buchung {booking}",
+    "receivedSubject": "Zahlung erhalten – {company}",
+    "receivedIntro": "Vielen Dank, wir haben {amount} für {number} erhalten.",
+    "receivedDeposit": "Ihre Kaution ist bezahlt.",
+    "receivedSecured": "Diese Zahlung ist vollständig.",
+    "receivedPartly": "Auf dieser Aufforderung sind noch {open} offen.",
+    "invoiceSubject": "Ihre Rechnung – {company}, Buchung {booking}",
+    "invoiceIntro": "Im Anhang finden Sie die Rechnung zu Ihrer Zahlung {number}."
+  },
+  "bookingPayments": {
+    "title": "Zahlungen",
+    "openTotal": "Offen: {amount}",
+    "none": "Noch keine Zahlungsaufforderungen.",
+    "kind": {
+      "first": "Erste Zahlung",
+      "balance": "Restzahlung",
+      "full": "Gesamtzahlung",
+      "deposit": "Kaution",
+      "custom": "Zahlung"
+    },
+    "method": {
+      "transfer": "Überweisung",
+      "cash": "Bar",
+      "card": "Karte"
+    },
+    "status": {
+      "requested": "Noch nicht bezahlt",
+      "partly_paid": "Teilweise bezahlt ({paid})",
+      "paid": "Bezahlt",
+      "cancelled": "Storniert"
+    },
+    "due": "fällig {date}",
+    "reminded": "{count, plural, one {einmal erinnert} other {# Mal erinnert}}",
+    "invoiceToSend": "Rechnung ausstellen",
+    "invoiceSent": "Rechnung gesendet",
+    "refundDue": "Kaution zurückzahlen",
+    "refunded": "Kaution zurückgezahlt",
+    "overdueHelp": "Fälligkeit überschritten. Sie entscheiden: erinnern, mehr Zeit geben oder stornieren.",
+    "amount": "Betrag ({currency})",
+    "amountPlain": "Betrag",
+    "methodLabel": "Zahlungsart",
+    "dueLabel": "Fällig am",
+    "kindLabel": "Art",
+    "confirmReceived": "Als erhalten markieren",
+    "save": "Speichern",
+    "close": "Schließen",
+    "received": "Erhalten",
+    "receivedCash": "Erhalten (bar)",
+    "remind": "Erinnerung senden",
+    "edit": "Bearbeiten",
+    "moreTime": "Mehr Zeit geben",
+    "cancelRequest": "Aufforderung stornieren",
+    "cancelConfirm": "Zahlungsaufforderung {number} stornieren? Der Gast erhält keine E-Mail.",
+    "uploadInvoice": "Rechnung hochladen (PDF)",
+    "markInvoiceSent": "Rechnung gesendet",
+    "markRefundDue": "Kaution zurückzahlen",
+    "markRefunded": "Kaution zurückgezahlt",
+    "requestFirst": "Zahlungsaufforderung senden",
+    "requestBalance": "Restzahlung anfordern",
+    "customRequest": "Anderer Betrag…",
+    "sendRequest": "Aufforderung senden",
+    "requestSent": "Zahlungsaufforderung an den Gast gesendet.",
+    "nothingNew": "Nach Ihren Bedingungen ist nichts Neues anzufordern.",
+    "saved": "Gespeichert.",
+    "receivedOk": "Als erhalten markiert. Der Gast hat eine Bestätigung bekommen.",
+    "reminderSent": "Erinnerung gesendet.",
+    "cancelled": "Aufforderung storniert.",
+    "invoiceEmailed": "Rechnung per E-Mail an den Gast gesendet.",
+    "errors": {
+      "failed": "Das hat nicht geklappt. Bitte erneut versuchen.",
+      "no_permission": "Nur Manager können das.",
+      "not_found": "Zahlung nicht gefunden.",
+      "already_paid": "Bereits (teilweise) bezahlt: nicht mehr änderbar.",
+      "cancelled": "Diese Aufforderung ist storniert.",
+      "bad_amount": "Bitte einen gültigen Betrag eingeben.",
+      "not_open": "Diese Aufforderung ist nicht offen.",
+      "no_price": "Die Buchung hat noch keinen Preis. Bitte zuerst den vereinbarten Preis setzen.",
+      "no_pickup": "Die Buchung hat kein Abholdatum.",
+      "booking_cancelled": "Die Buchung ist storniert.",
+      "not_pdf": "Bitte eine PDF-Datei wählen.",
+      "too_big": "Die Datei ist zu groß (max. 10 MB).",
+      "no_file": "Bitte eine Datei wählen.",
+      "upload_failed": "Hochladen fehlgeschlagen. Bitte erneut versuchen."
+    }
+  },
+  "paymentSettings": {
+    "title": "Gastzahlungen",
+    "helper": "Nachdem Sie eine Buchung bestätigt haben, schickt CamperFlow dem Gast eine Zahlungsaufforderung (Proforma) mit Ihrer Bankverbindung und einem QR-Code. Sie markieren Zahlungen als erhalten; CamperFlow erinnert Sie dann, die Rechnung auszustellen.",
+    "enabled": "Zahlungsaufforderungen an Gäste senden",
+    "enabledHelp": "Aus: Es wird nichts gesendet; Sie handhaben Zahlungen wie bisher.",
+    "bankTitle": "Ihr Bankkonto",
+    "iban": "IBAN",
+    "bic": "BIC / SWIFT (optional)",
+    "accountName": "Kontoinhaber (Standard: Firmenname)",
+    "termsTitle": "Zahlungsbedingungen",
+    "firstKind": "Erste Zahlung bei Bestätigung",
+    "firstKinds": {
+      "percent": "Prozent vom Gesamtbetrag",
+      "fixed": "Fester Betrag",
+      "full": "Gesamtbetrag sofort"
+    },
+    "firstPercent": "Prozent (%)",
+    "firstFixed": "Betrag",
+    "firstDueDays": "Tage bis zur Zahlung",
+    "defaultMethod": "Standard-Zahlungsart",
+    "methods": {
+      "transfer": "Überweisung",
+      "cash": "Bar bei Abholung"
+    },
+    "balanceNote": "Die Restzahlung ist {days} Tage vor der Abholung fällig.",
+    "fullNote": "Buchungen {days} Tage oder weniger vor der Abholung zahlen sofort 100 %.",
+    "changeDays": "Unter Erinnerungen ändern",
+    "autoBalance": "Restzahlung automatisch anfordern",
+    "autoBalanceHelp": "Am ersten Tag der Frist. Ist die erste Zahlung noch offen, wird nichts gesendet: Sie bekommen eine Benachrichtigung und entscheiden.",
+    "depositTitle": "Kaution",
+    "depositMethod": "Wie die Kaution genommen wird",
+    "depositMethods": {
+      "none": "Keine Kaution",
+      "handover": "Bei der Übergabe (bar oder Karte vor Ort)",
+      "transfer": "Per Überweisung vor der Abholung"
+    },
+    "depositAmount": "Standard-Kaution",
+    "depositDueDays": "Tage vor der Abholung",
+    "depositVanNote": "Ein Fahrzeug kann eine eigene Kaution haben (Fahrzeugeinstellungen).",
+    "invoiceTitle": "Rechnungen",
+    "ownInvoice": "Wir senden eigene Rechnungen",
+    "ownInvoiceHelp": "An: CamperFlow sendet keine Zahlungsaufforderungen und erfasst nur die Zahlungen, die Sie eintragen.",
+    "invoiceEmail": "E-Mails \"Rechnung ausstellen\" senden an",
+    "invoiceEmailHelp": "Ihr Buchhalter oder Büro. Leer: Ihre Anfrage-E-Mail.",
+    "cardTitle": "Kartenzahlung (optional)",
+    "cardWarning": "Kartenzahlungen kosten mehr als Überweisungen: Stripe berechnet etwa 1,5 % + 0,25 € für EU-Karten und bis zu 3,25 % für Karten außerhalb der EU, die Sie von jeder Zahlung tragen. Überweisung bleibt der Standard; Karte nur für Gäste außerhalb der EU hält die Kosten niedrig.",
+    "cardEnabled": "\"Mit Karte zahlen\" auf der Buchungsseite des Gastes anbieten",
+    "cardScope": "Wer den Karten-Button sieht",
+    "cardScopes": {
+      "non_eu": "Gäste außerhalb der EU (empfohlen)",
+      "all": "Alle Gäste"
+    },
+    "connect": {
+      "none": "Verbinden Sie Ihr eigenes Stripe-Konto für Kartenzahlungen. Das Geld geht direkt an Sie.",
+      "pending": "Stripe-Konto verbunden, Einrichtung nicht abgeschlossen.",
+      "active": "Stripe-Konto verbunden: Kartenzahlung ist aktiv.",
+      "start": "Stripe verbinden",
+      "continue": "Stripe-Einrichtung abschließen"
+    },
+    "save": "Zahlungseinstellungen speichern",
+    "saved": "Gespeichert.",
+    "errors": {
+      "iban": "Bitte eine gültige IBAN eingeben.",
+      "first": "Bitte eine gültige erste Zahlung eingeben (Prozent bis 100).",
+      "days": "Tage müssen ganze Zahlen von 0 bis 60 sein.",
+      "deposit": "Bitte eine gültige Kaution eingeben.",
+      "email": "Bitte eine gültige E-Mail-Adresse eingeben.",
+      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "connect": "Stripe konnte nicht geöffnet werden. Bitte erneut versuchen.",
+      "not_configured": "Kartenzahlung ist noch nicht verfügbar.",
+      "managers_only": "Nur Manager können Stripe verbinden."
+    }
+  },
+  "guestPayments": {
+    "title": "Zahlungen",
+    "kind": {
+      "first": "Erste Zahlung",
+      "balance": "Restzahlung",
+      "full": "Gesamtzahlung",
+      "deposit": "Kaution",
+      "custom": "Zahlung"
+    },
+    "paid": "Bezahlt",
+    "partlyPaid": "Teilweise bezahlt ({paid})",
+    "open": "Zu zahlen",
+    "due": "fällig {date}",
+    "overdue": "war fällig am {date}",
+    "cashAtPickup": "bar bei Abholung zahlen",
+    "invoiceSent": "Rechnung gesendet",
+    "refunded": "zurückgezahlt",
+    "payByCard": "Mit Karte zahlen",
+    "cardNonEu": "Kartenzahlung ist für Gäste, die von außerhalb der EU zahlen. Bitte sonst per Überweisung zahlen.",
+    "cardThanks": "Vielen Dank! Ihre Kartenzahlung war erfolgreich. Sie erscheint hier in wenigen Minuten als bezahlt.",
+    "cardCancelled": "Kartenzahlung abgebrochen. Es wurde nichts belastet.",
+    "bankTitle": "Überweisung",
+    "accountName": "Kontoinhaber",
+    "amount": "Betrag",
+    "reference": "Verwendungszweck",
+    "qr": "In Ihrer Banking-App scannen",
+    "depositHandover": "Bei der Übergabe wird eine Kaution von {amount} hinterlegt.",
+    "depositTransfer": "Eine Kaution von {amount} wird vor der Abholung überwiesen.",
+    "invoiceNote": "Zahlungsaufforderungen sind Proforma-Rechnungen. Die Rechnung erhalten Sie nach der Zahlung."
+  },
+  "paymentTools": {
+    "title": "Gastzahlungen: Bankimport und Buchhaltungsexport",
+    "month": "Monat",
+    "export": "Zahlungen herunterladen (CSV)",
+    "exportHelp": "Alle im Monat erhaltenen Zahlungen mit Proforma und Rechnungsstatus, für Ihren Buchhalter.",
+    "exported": "{count, plural, one {# Zahlung exportiert.} other {# Zahlungen exportiert.}}",
+    "import": "Kontoauszug importieren",
+    "importHelp": "Laden Sie den Kontoauszug Ihrer Bank hoch (CAMT.053 XML oder CSV). Eingänge werden über Proforma- oder Buchungsnummer offenen Aufforderungen zugeordnet; Sie prüfen sie, bevor etwas markiert wird.",
+    "tooBig": "Die Datei ist zu groß (max. 5 MB).",
+    "noCredits": "Keine Zahlungseingänge in dieser Datei gefunden.",
+    "matchedNumber": "Bezahlt {list}",
+    "matchedBooking": "Über Buchungsnummer: {list}",
+    "leftover": "{amount} nicht zugeordnet",
+    "noMatch": "Keine passende Aufforderung",
+    "confirm": "{count, plural, one {# Zahlung als erhalten markieren} other {# Zahlungen als erhalten markieren}}",
+    "marked": "{count, plural, one {# Zahlung als erhalten markiert.} other {# Zahlungen als erhalten markiert.}}",
+    "markedSome": "{ok} markiert, {failed} fehlgeschlagen. Bitte in den Buchungen prüfen.",
+    "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
   }
 }

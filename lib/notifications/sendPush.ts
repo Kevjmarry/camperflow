@@ -77,6 +77,8 @@ const MESSAGE_KEYS: Record<string, string> = {
   balance_due: 'balanceDue',
   checkin_done: 'checkinDone',
   plan_trial: 'planTrial7d',
+  payment_received: 'paymentReceived',
+  payment_overdue: 'paymentOverdue',
 }
 
 // System document types → key in 'vehicleDetail.compliance.systemTypes' (same as the vehicle screens).
@@ -126,6 +128,9 @@ export async function buildMessage(type: string, payload: Record<string, unknown
         booking: str('booking_number'), vehicle: str('vehicle_name'), customer: str('customer_name'),
         guest: str('guest_name'), dates, doc, item: str('item_label'),
         date: str('expiry_date') ? fmtDate(str('expiry_date')) : '',
+        number: str('number'),
+        amount: typeof payload.amount === 'number' || typeof payload.amount === 'string'
+          ? new Intl.NumberFormat(loc, { style: 'currency', currency: str('currency') || 'EUR' }).format(Number(payload.amount)) : '',
       }),
       url: `/${loc}${path}`,
       tag: dedupeTag,

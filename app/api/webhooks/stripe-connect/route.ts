@@ -1,0 +1,85 @@
+import { NextRequest, NextResponse } from 'next/server'
+import Stripe from 'stripe'
+import { createServiceClient } from '@/lib/supabase/server'
+import { emailReceived, loadPaymentContext } from '@/lib/payments/server'
+
+// Guest payments part 3 (migration 162): Stripe Connect events from the companies' own accounts.
+//   checkout.session.completed / .async_payment_succeeded → the payment is received (card)
+//   charge.refunded → a card-paid deposit is marked refunded
+//   account.updated → the company's connect status (active once it can take payments)
+// Uses the service-role key (approved with "Full Stripe now"): Stripe calls without a user. Every
+// write is checked against the company that owns the Stripe account the event came from, and goes
+// through payment_system_mark (service role only). Signed with STRIPE_CONNECT_WEBHOOK_SECRET.
+
+type Service = ReturnType<typeof createServiceClient>
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+async function companyFor(sb: Service, account: string | undefined) {
+  if (!account) return null
+  const { data } = await sb.from('companies').select('id, stripe_connect_status').eq('stripe_connect_account_id', account).maybeSingle()
+  return data as { id: string; stripe_connect_status: string } | null
+}
+
+async function paymentOf(sb: Service, companyId: string, paymentId: string) {
+  if (!UUID_RE.test(paymentId)) return null
+  const { data } = await sb.from('booking_payments').select('id, booking_id, company_id').eq('id', paymentId).eq('company_id', companyId).maybeSingle()
+  return data as { id: string; booking_id: string; company_id: string } | null
+}
+
+export async function POST(request: NextRequest) {
+  const key = process.env.STRIPE_SECRET_KEY
+  const secret = process.env.STRIPE_CONNECT_WEBHOOK_SECRET
+  if (!key || !secret) return NextResponse.json({ error: 'not_configured' }, { status: 503 })
+  const signature = request.headers.get('stripe-signature')
+  if (!signature) return NextResponse.json({ error: 'no_signature' }, { status: 400 })
+  const stripe = new Stripe(key)
+  const body = await request.text()
+  let event: Stripe.Event
+  try { event = stripe.webhooks.constructEvent(body, signature, secret) }
+  catch { return NextResponse.json({ error: 'bad_signature' }, { status: 400 }) }
+
+  const sb = createServiceClient()
+  const company = await companyFor(sb, event.account)
+  if (!company) return NextResponse.json({ received: true, ignored: 'unknown_account' })
+
+  try {
+    if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
+      const s = event.data.object as Stripe.Checkout.Session
+      if (s.payment_status !== 'paid') return NextResponse.json({ received: true, pending: true })
+      const pay = await paymentOf(sb, company.id, String(s.metadata?.camperflow_payment_id ?? ''))
+      if (!pay) return NextResponse.json({ received: true, ignored: 'unknown_payment' })
+      const amount = Math.round(Number(s.amount_total ?? 0)) / 100
+      const ref = typeof s.payment_intent === 'string' ? s.payment_intent : s.payment_intent?.id ?? s.id
+      const { data: before } = await sb.from('booking_payments').select('status, stripe_payment_ref').eq('id', pay.id).maybeSingle()
+      const { data, error } = await sb.rpc('payment_system_mark', { p_payment_id: pay.id, p_action: 'card_paid', p_amount: amount, p_ref: ref })
+      if (error) throw new Error(error.message)
+      const alreadyDone = before?.status === 'paid' || before?.stripe_payment_ref === ref
+      if (!alreadyDone && data) {
+        const ctx = await loadPaymentContext(sb, pay.booking_id)
+        const p = ctx?.payments.find((x) => x.id === pay.id)
+        if (ctx && p) await emailReceived(ctx, p, amount, (process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/+$/, ''))
+      }
+    } else if (event.type === 'charge.refunded') {
+      const ch = event.data.object as Stripe.Charge
+      const ref = typeof ch.payment_intent === 'string' ? ch.payment_intent : ch.payment_intent?.id
+      if (ref) {
+        const { data: p } = await sb.from('booking_payments').select('id').eq('company_id', company.id).eq('stripe_payment_ref', ref).maybeSingle()
+        if (p) {
+          const { error } = await sb.rpc('payment_system_mark', { p_payment_id: p.id, p_action: 'card_refunded' })
+          if (error) throw new Error(error.message)
+        }
+      }
+    } else if (event.type === 'account.updated') {
+      const a = event.data.object as Stripe.Account
+      const status = a.charges_enabled ? 'active' : 'pending'
+      if (status !== company.stripe_connect_status) {
+        const { error } = await sb.from('companies').update({ stripe_connect_status: status }).eq('id', company.id)
+        if (error) throw new Error(error.message)
+      }
+    }
+  } catch (e) {
+    console.error('[webhooks/stripe-connect]', event.type, e instanceof Error ? e.message : e)
+    return NextResponse.json({ error: 'failed' }, { status: 500 })
+  }
+  return NextResponse.json({ received: true })
+}

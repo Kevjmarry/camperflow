@@ -3634,6 +3634,14 @@
       "plan_trial": {
         "name": "Konec zkušební doby",
         "description": "Připomínky 7 dní a 1 den před koncem zkušební doby a když skončí."
+      },
+      "payment_received": {
+        "name": "Platba přijata",
+        "description": "Když je platba hosta označena jako přijatá nebo zaplacena kartou."
+      },
+      "payment_overdue": {
+        "name": "Platba po splatnosti",
+        "description": "Ráno po dni splatnosti, pokud platba stále není uhrazena."
       }
     },
     "guest": {
@@ -3770,6 +3778,14 @@
     "planTrialGrace": {
       "title": "Zkušební doba skončila",
       "body": "Vyberte si plán do 7 dní, abyste mohli dál přidávat rezervace, vozidla a lidi."
+    },
+    "paymentReceived": {
+      "title": "Platba přijata",
+      "body": "{booking}: přijato {amount} ({number})."
+    },
+    "paymentOverdue": {
+      "title": "Platba po splatnosti",
+      "body": "{booking}: {amount} ({number}) je po splatnosti. Klepněte a rozhodněte."
     }
   },
   "guestCheckin": {
@@ -5197,5 +5213,244 @@
     "limited": "Zkušební doba skončila: přidávání rezervací, vozidel a lidí je pozastaveno, dokud si nevyberete plán.",
     "pastDue": "Poslední platba selhala. Aktualizujte prosím kartu.",
     "cta": "Váš plán"
+  },
+  "paymentEmail": {
+    "greeting": "Dobrý den, {name},",
+    "intro": {
+      "first": "Děkujeme za vaši rezervaci {booking} u {company}. Pro její potvrzení prosím uhraďte první platbu níže.",
+      "balance": "Vaše cesta s {company} se blíží. Posíláme výzvu k úhradě doplatku rezervace {booking}.",
+      "full": "Děkujeme za vaši rezervaci {booking} u {company}. Pro její potvrzení prosím uhraďte celou částku níže.",
+      "deposit": "Posíláme výzvu k úhradě kauce k rezervaci {booking} u {company}.",
+      "custom": "Posíláme výzvu k úhradě od {company} k rezervaci {booking}."
+    },
+    "number": "Zálohová faktura",
+    "amount": "Částka",
+    "due": "splatné",
+    "overdue": "po splatnosti",
+    "total": "Celkem k úhradě",
+    "kind": {
+      "first": "První platba",
+      "balance": "Doplatek",
+      "full": "Celá platba",
+      "deposit": "Kauce",
+      "custom": "Platba"
+    },
+    "cash": "Tuto částku prosím zaplaťte v hotovosti při převzetí vozidla.",
+    "bankTitle": "Údaje pro bankovní převod:",
+    "accountName": "Majitel účtu",
+    "reference": "Zpráva pro příjemce",
+    "qr": "Naskenujte přiložený QR kód v bankovní aplikaci a platba se vyplní sama.",
+    "depositNote": "Kauce se vrací po skončení cesty. Faktura se k ní nevystavuje.",
+    "invoiceFollows": "Toto je zálohová faktura. Daňový doklad obdržíte několik dní po úhradě.",
+    "depositAtHandover": "Při předání vozidla se skládá kauce {amount}.",
+    "portal": "Stránka vaší rezervace",
+    "subject": "Výzva k úhradě {number} – {company}",
+    "reminderIntro": "Přátelská připomínka: následující platbu k rezervaci {booking} jsme zatím neobdrželi.",
+    "reminderSubject": "Připomínka platby – {company}, rezervace {booking}",
+    "receivedSubject": "Platba přijata – {company}",
+    "receivedIntro": "Děkujeme, obdrželi jsme {amount} za {number}.",
+    "receivedDeposit": "Vaše kauce je uhrazena.",
+    "receivedSecured": "Tato platba je kompletní.",
+    "receivedPartly": "Z této výzvy zbývá uhradit {open}.",
+    "invoiceSubject": "Váš daňový doklad – {company}, rezervace {booking}",
+    "invoiceIntro": "V příloze najdete daňový doklad k vaší platbě {number}."
+  },
+  "bookingPayments": {
+    "title": "Platby",
+    "openTotal": "Neuhrazeno: {amount}",
+    "none": "Zatím žádné výzvy k úhradě.",
+    "kind": {
+      "first": "První platba",
+      "balance": "Doplatek",
+      "full": "Celá platba",
+      "deposit": "Kauce",
+      "custom": "Platba"
+    },
+    "method": {
+      "transfer": "Bankovní převod",
+      "cash": "Hotovost",
+      "card": "Karta"
+    },
+    "status": {
+      "requested": "Zatím neuhrazeno",
+      "partly_paid": "Částečně uhrazeno ({paid})",
+      "paid": "Uhrazeno",
+      "cancelled": "Zrušeno"
+    },
+    "due": "splatné {date}",
+    "reminded": "{count, plural, one {připomenuto jednou} few {připomenuto # krát} other {připomenuto #krát}}",
+    "invoiceToSend": "vystavit daňový doklad",
+    "invoiceSent": "daňový doklad odeslán",
+    "refundDue": "vrátit kauci",
+    "refunded": "kauce vrácena",
+    "overdueHelp": "Po splatnosti. Rozhodněte vy: poslat připomínku, dát více času, nebo zrušit.",
+    "amount": "Částka ({currency})",
+    "amountPlain": "Částka",
+    "methodLabel": "Způsob",
+    "dueLabel": "Splatnost",
+    "kindLabel": "Typ",
+    "confirmReceived": "Označit jako přijaté",
+    "save": "Uložit",
+    "close": "Zavřít",
+    "received": "Přijato",
+    "receivedCash": "Přijato (hotovost)",
+    "remind": "Poslat připomínku",
+    "edit": "Upravit",
+    "moreTime": "Dát více času",
+    "cancelRequest": "Zrušit výzvu",
+    "cancelConfirm": "Zrušit výzvu k úhradě {number}? Host nedostane e-mail.",
+    "uploadInvoice": "Nahrát daňový doklad (PDF)",
+    "markInvoiceSent": "Daňový doklad odeslán",
+    "markRefundDue": "Vrátit kauci",
+    "markRefunded": "Kauce vrácena",
+    "requestFirst": "Poslat výzvu k úhradě",
+    "requestBalance": "Vyžádat doplatek",
+    "customRequest": "Jiná částka…",
+    "sendRequest": "Poslat výzvu",
+    "requestSent": "Výzva k úhradě byla poslána hostovi.",
+    "nothingNew": "Podle vašich podmínek není co nového vyžádat.",
+    "saved": "Uloženo.",
+    "receivedOk": "Označeno jako přijaté. Host dostal poděkování.",
+    "reminderSent": "Připomínka odeslána.",
+    "cancelled": "Výzva zrušena.",
+    "invoiceEmailed": "Daňový doklad byl poslán hostovi e-mailem.",
+    "errors": {
+      "failed": "Nepodařilo se. Zkuste to znovu.",
+      "no_permission": "Toto mohou dělat jen manažeři.",
+      "not_found": "Platba nenalezena.",
+      "already_paid": "Už (částečně) uhrazeno: nelze změnit.",
+      "cancelled": "Tato výzva je zrušena.",
+      "bad_amount": "Zadejte platnou částku.",
+      "not_open": "Tato výzva není otevřená.",
+      "no_price": "Rezervace ještě nemá cenu. Nejprve nastavte dohodnutou cenu.",
+      "no_pickup": "Rezervace nemá datum převzetí.",
+      "booking_cancelled": "Rezervace je zrušena.",
+      "not_pdf": "Vyberte soubor PDF.",
+      "too_big": "Soubor je příliš velký (max. 10 MB).",
+      "no_file": "Vyberte soubor.",
+      "upload_failed": "Nahrávání selhalo. Zkuste to znovu."
+    }
+  },
+  "paymentSettings": {
+    "title": "Platby hostů",
+    "helper": "Po schválení rezervace CamperFlow pošle hostovi výzvu k úhradě (zálohovou fakturu) s vašimi bankovními údaji a QR kódem. Platby označujete jako přijaté; CamperFlow vám pak připomene vystavit daňový doklad.",
+    "enabled": "Posílat hostům výzvy k úhradě",
+    "enabledHelp": "Vypnuto: nic se neposílá; platby řešíte jako dosud.",
+    "bankTitle": "Váš bankovní účet",
+    "iban": "IBAN",
+    "bic": "BIC / SWIFT (nepovinné)",
+    "accountName": "Majitel účtu (výchozí: název firmy)",
+    "termsTitle": "Platební podmínky",
+    "firstKind": "První platba po schválení",
+    "firstKinds": {
+      "percent": "Procento z celkové částky",
+      "fixed": "Pevná částka",
+      "full": "Celá částka najednou"
+    },
+    "firstPercent": "Procento (%)",
+    "firstFixed": "Částka",
+    "firstDueDays": "Dnů na úhradu",
+    "defaultMethod": "Výchozí způsob",
+    "methods": {
+      "transfer": "Bankovní převod",
+      "cash": "Hotovost při převzetí"
+    },
+    "balanceNote": "Doplatek je splatný {days} dní před převzetím.",
+    "fullNote": "Rezervace provedené {days} dní nebo méně před převzetím platí 100 % najednou.",
+    "changeDays": "Změnit v Připomínkách",
+    "autoBalance": "Posílat výzvu k doplatku automaticky",
+    "autoBalanceHelp": "V den, kdy začíná lhůta doplatku. Pokud první platba ještě není uhrazena, nic se nepošle: dostanete upozornění a rozhodnete vy.",
+    "depositTitle": "Kauce",
+    "depositMethod": "Jak se kauce vybírá",
+    "depositMethods": {
+      "none": "Bez kauce",
+      "handover": "Při předání (hotovost nebo karta na místě)",
+      "transfer": "Bankovním převodem před převzetím"
+    },
+    "depositAmount": "Výchozí kauce",
+    "depositDueDays": "Dnů před převzetím",
+    "depositVanNote": "Vozidlo může mít vlastní výši kauce (nastavení vozidla).",
+    "invoiceTitle": "Daňové doklady",
+    "ownInvoice": "Faktury posíláme sami",
+    "ownInvoiceHelp": "Zapnuto: CamperFlow neposílá výzvy k úhradě, jen eviduje platby, které zadáte.",
+    "invoiceEmail": "E-maily „vystavit daňový doklad“ posílat na",
+    "invoiceEmailHelp": "Vaše účetní nebo kancelář. Prázdné: váš e-mail pro poptávky.",
+    "cardTitle": "Platby kartou (nepovinné)",
+    "cardWarning": "Platby kartou stojí víc než bankovní převod: Stripe si účtuje přibližně 1,5 % + 0,25 € u karet z EU a až 3,25 % u karet mimo EU, které platíte vy z každé platby. Bankovní převod zůstává výchozí; karta jen pro hosty mimo EU udrží náklady nízko.",
+    "cardEnabled": "Nabídnout „Zaplatit kartou“ na stránce rezervace hosta",
+    "cardScope": "Kdo vidí tlačítko karty",
+    "cardScopes": {
+      "non_eu": "Hosté mimo EU (doporučeno)",
+      "all": "Všichni hosté"
+    },
+    "connect": {
+      "none": "Připojte vlastní účet Stripe pro přijímání plateb kartou. Peníze jdou přímo vám.",
+      "pending": "Účet Stripe připojen, nastavení není dokončeno.",
+      "active": "Účet Stripe připojen: platby kartou jsou zapnuté.",
+      "start": "Připojit Stripe",
+      "continue": "Dokončit nastavení Stripe"
+    },
+    "save": "Uložit nastavení plateb",
+    "saved": "Uloženo.",
+    "errors": {
+      "iban": "Zadejte platný IBAN.",
+      "first": "Zadejte platnou první platbu (procento do 100).",
+      "days": "Dny musí být celá čísla od 0 do 60.",
+      "deposit": "Zadejte platnou výši kauce.",
+      "email": "Zadejte platnou e-mailovou adresu.",
+      "save": "Nepodařilo se uložit. Zkuste to znovu.",
+      "connect": "Stripe se nepodařilo otevřít. Zkuste to znovu.",
+      "not_configured": "Platby kartou zatím nejsou dostupné.",
+      "managers_only": "Stripe mohou připojit jen manažeři."
+    }
+  },
+  "guestPayments": {
+    "title": "Platby",
+    "kind": {
+      "first": "První platba",
+      "balance": "Doplatek",
+      "full": "Celá platba",
+      "deposit": "Kauce",
+      "custom": "Platba"
+    },
+    "paid": "Uhrazeno",
+    "partlyPaid": "Částečně uhrazeno ({paid})",
+    "open": "K úhradě",
+    "due": "splatné {date}",
+    "overdue": "bylo splatné {date}",
+    "cashAtPickup": "platba v hotovosti při převzetí",
+    "invoiceSent": "daňový doklad odeslán",
+    "refunded": "vráceno",
+    "payByCard": "Zaplatit kartou",
+    "cardNonEu": "Platba kartou je pro hosty, kteří platí ze zemí mimo EU. Jinak prosím použijte bankovní převod.",
+    "cardThanks": "Děkujeme! Platba kartou proběhla. Za pár minut se zde zobrazí jako uhrazená.",
+    "cardCancelled": "Platba kartou byla zrušena. Nic nebylo strženo.",
+    "bankTitle": "Bankovní převod",
+    "accountName": "Majitel účtu",
+    "amount": "Částka",
+    "reference": "Zpráva pro příjemce",
+    "qr": "Naskenujte v bankovní aplikaci",
+    "depositHandover": "Při předání vozidla se skládá kauce {amount}.",
+    "depositTransfer": "Kauce {amount} se platí bankovním převodem před převzetím.",
+    "invoiceNote": "Výzvy k úhradě jsou zálohové faktury. Daňový doklad obdržíte po úhradě."
+  },
+  "paymentTools": {
+    "title": "Platby hostů: import z banky a export pro účetnictví",
+    "month": "Měsíc",
+    "export": "Stáhnout platby (CSV)",
+    "exportHelp": "Všechny platby přijaté v měsíci se zálohovou fakturou a stavem daňového dokladu, pro vaši účetní.",
+    "exported": "{count, plural, one {Exportována # platba.} few {Exportovány # platby.} other {Exportováno # plateb.}}",
+    "import": "Importovat bankovní výpis",
+    "importHelp": "Nahrajte výpis z banky (CAMT.053 XML nebo CSV). Přijaté platby se přiřadí k otevřeným výzvám podle čísla zálohové faktury nebo rezervace; před označením je zkontrolujete.",
+    "tooBig": "Soubor je příliš velký (max. 5 MB).",
+    "noCredits": "V souboru nebyly nalezeny žádné přijaté platby.",
+    "matchedNumber": "Hradí {list}",
+    "matchedBooking": "Podle čísla rezervace: {list}",
+    "leftover": "{amount} nepřiřazeno",
+    "noMatch": "Žádná odpovídající výzva",
+    "confirm": "{count, plural, one {Označit # platbu jako přijatou} few {Označit # platby jako přijaté} other {Označit # plateb jako přijaté}}",
+    "marked": "{count, plural, one {# platba označena jako přijatá.} few {# platby označeny jako přijaté.} other {# plateb označeno jako přijaté.}}",
+    "markedSome": "{ok} označeno, {failed} selhalo. Zkontrolujte je v rezervacích.",
+    "failed": "Nepodařilo se. Zkuste to znovu."
   }
 }
