@@ -7,6 +7,7 @@ import { useCanManage } from '@/components/staff/useCanManage'
 import { loadEarnings, type Earnings, type EarningRow } from '@/lib/finance/bookingTotal'
 import { bookingsCsv, googleAdsCsv, googleAdsRows } from '@/lib/finance/conversionExport'
 import RequestsReport from '@/components/staff/reports/RequestsReport'
+import AddonLocked from '@/components/staff/billing/AddonLocked'
 
 // Earnings report: earned (trip ended) and upcoming (still to come) for the chosen period, by
 // month and by van, with tiles, a stacked month chart (tap a month to read it) and tables.
@@ -234,6 +235,8 @@ export default function EarningsReport() {
           ))}
         </div>
       )}
+
+      {data && !hasAddon && companyId && <AddonLocked addon="online_booking" feature="reports" variant="inline" testId="reports-addon-locked" />}
 
       {tab === 'requests' && hasAddon && companyId && <RequestsReport companyId={companyId} from={range.from} to={range.to} lang={lang} />}
 

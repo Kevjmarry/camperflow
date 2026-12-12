@@ -5147,7 +5147,35 @@
     "exportTitle": "Bestätigte Buchungen zurück an Google Ads",
     "exportText": "Buchungen werden in CamperFlow von Hand bestätigt und kommen daher als Datei zu Google Ads:\n1. In Google Ads: Zielvorhaben → Conversions → Neue Conversion-Aktion → Import → „Conversions aus Klicks erfassen“. Name „Confirmed booking“ (oder der Name, den {company} in CamperFlow nutzt).\n2. Alle ein bis zwei Wochen lädt {company} die Datei in CamperFlow herunter (Berichte → Export → Google-Ads-Conversions), und Sie laden sie in Google Ads → Zielvorhaben → Uploads hoch.\nNur Buchungen aus Anzeigenklicks (gclid) der letzten 90 Tage; keine Gastnamen oder E-Mails."
   },
+  "addonLocked": {
+    "feature": {
+      "contracts": "Digitale Verträge und Online-Unterschrift",
+      "requests": "Buchungsanfragen von Ihrer Website",
+      "pricing": "Online-Preise in Ihrem Buchungs-Widget",
+      "reports": "Anfragen & Quellen und Werbe-Exporte",
+      "attribution": "Herkunft der Buchungen erfassen"
+    },
+    "pitch": {
+      "online_booking": "Nehmen Sie Buchungsanfragen auf Ihrer eigenen Website mit Live-Preisen an, beantworten Sie sie in einem Posteingang und sehen Sie, welche Anzeigen Buchungen bringen.",
+      "digital_contracts": "Gäste unterschreiben den Mietvertrag online oder am Tablet, checken online ein, und Sie erhalten ein Beweispaket für jeden Streitfall."
+    },
+    "partOf": "Teil des Add-ons {addon}, ab {price} im Monat.",
+    "inline": "{feature} ist Teil des Add-ons {addon}.",
+    "cta": "Pakete ansehen"
+  },
   "yourPlan": {
+    "demo": {
+      "note": "Demo: So sieht ein neues Unternehmen am ersten Tag seiner kostenlosen Testphase aus. Es wird keine Zahlung erhoben.",
+      "switchTitle": "Demo zeigen als",
+      "switchHelp": "Für Präsentationen: Wechseln Sie die Paketstufe, um zu zeigen, was jedes Add-on bietet. Gesperrte Funktionen zeigen eine Upgrade-Karte. Das Demo-Zurücksetzen schaltet alles wieder ein.",
+      "levels": {
+        "complete": "Complete",
+        "standard": "Nur Standard",
+        "online_booking": "+ Online-Buchung",
+        "digital_contracts": "+ Digitale Verträge"
+      },
+      "noPayment": "Demo: Die Paketauswahl ist hier ausgeschaltet."
+    },
     "title": "Ihr Tarif",
     "loading": "Tarif wird geladen…",
     "loadFailed": "Ihr Tarif konnte nicht geladen werden. Bitte erneut versuchen.",

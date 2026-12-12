@@ -103,12 +103,14 @@ test('banner: shown in the last 7 days of the trial, in grace and when limited; 
   await expect(page.getByTestId('billing-banner')).toHaveAttribute('data-state', 'limited', { timeout: 30_000 });
 });
 
-test('Your plan: the exempt demo has no picker; in a trial the picker adds up plan + add-ons', async ({ page }) => {
+test('Your plan: the exempt demo looks like day 1 of a trial (no payment); in a trial the picker adds up plan + add-ons', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/settings/billing`);
   const plan = page.getByTestId('your-plan');
   await expect(plan).toBeVisible({ timeout: 60_000 });
   await expect(plan).toHaveAttribute('data-state', 'active');
-  await expect(page.getByTestId('your-plan-picker')).toHaveCount(0);
+  await expect(page.getByTestId('your-plan-state')).toContainText('30 days');
+  await expect(page.getByTestId('your-plan-demo-note')).toBeVisible();
+  await expect(page.getByTestId('your-plan-subscribe')).toBeDisabled();
   await expect(page.getByTestId('your-plan-addon-online_booking')).toBeVisible();
 
   await fakeStatus(page, { state: 'trial', plan: 'growth', trial_ends_at: new Date(Date.now() + 12 * DAY).toISOString() });
