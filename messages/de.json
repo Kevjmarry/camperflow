@@ -5185,6 +5185,48 @@
     "inline": "{feature} ist Teil des Add-ons {addon}.",
     "cta": "Pakete ansehen"
   },
+  "addonsPage": {
+    "back": "Zurück zum Dashboard",
+    "title": "Add-ons",
+    "intro": "Erweitern Sie CamperFlow mit optionalen Funktionen für Ihr Unternehmen.",
+    "enabled": "Aktiv",
+    "disabled": "Inaktiv",
+    "trialUntil": "Testphase bis {date}",
+    "notEnabled": "Dieses Add-on ist für dieses Unternehmen nicht aktiviert.",
+    "notEnabledContact": "Dieses Add-on ist für dieses Unternehmen nicht aktiviert. Kontaktieren Sie CamperFlow, um es zu aktivieren.",
+    "reviewFunnel": {
+      "title": "Bewertungs-Funnel",
+      "desc": "Senden Sie Gästen nach dem Aufenthalt automatisch WhatsApp-Nachrichten und führen Sie zufriedene Gäste zu einer Google-Bewertung."
+    },
+    "widget": {
+      "title": "Verfügbarkeits-Widget",
+      "desc": "Binden Sie einen Live-Verfügbarkeitskalender auf Ihrer Website ein, damit Gäste vor einer Anfrage die Verfügbarkeit der Fahrzeuge prüfen können.",
+      "enablePublic": "Öffentliches Widget aktivieren",
+      "enableHelper": "Wenn aktiviert, zeigt der Einbettungslink unten Ihren Website-Besuchern einen Live-Verfügbarkeitskalender.",
+      "acceptRequests": "Buchungsanfragen annehmen",
+      "acceptRequestsHelper": "Gäste senden statt einer Anfrage eine Buchungsanfrage mit Extras. Die Daten werden 48 Stunden reserviert, bis Sie bestätigen oder ablehnen. Wenn aus, zeigt das Widget das Anfrageformular.",
+      "vehicles": "Fahrzeuge im Widget",
+      "vehiclesHelper": "Wählen Sie, welche Fahrzeuge Gäste sehen. Lassen Sie alle leer, um alle Fahrzeuge zu zeigen.",
+      "noVehicles": "Für dieses Unternehmen wurden keine Fahrzeuge gefunden.",
+      "allVehicles": "Alle Fahrzeuge werden gezeigt (keine Auswahl = alle).",
+      "requestEmail": "E-Mail für Reservierungsanfragen",
+      "requestEmailHelper": "Über das Widget gesendete Anfragen gehen an diese Adresse. Leer lassen, um die Kontakt-E-Mail Ihres Unternehmens zu verwenden.",
+      "header": "Widget-Kopfzeile",
+      "showHeader": "Kopfzeile im Widget zeigen",
+      "headerTitle": "Titel der Kopfzeile",
+      "headerSubtitle": "Untertitel der Kopfzeile",
+      "headerTitlePlaceholder": "Fahrzeugverfügbarkeit",
+      "headerSubtitlePlaceholder": "Daten wählen, um die Verfügbarkeit anzufragen",
+      "preview": "Widget-Vorschau"
+    },
+    "online": {
+      "title": "Online-Buchung",
+      "desc": "Macht aus dem Verfügbarkeits-Widget eine Buchungsanfrage: Preise, Extras und Pakete im Widget, ein Posteingang für Anfragen zum Bestätigen oder Ablehnen und ein iCal-Export pro Fahrzeug. Benötigt das Add-on Verfügbarkeits-Widget.",
+      "switchOn": "Schalten Sie oben im Verfügbarkeits-Widget <strong>Buchungsanfragen annehmen</strong> ein und legen Sie dann Ihre Preise fest.",
+      "pricing": "Preise",
+      "requests": "Anfragen"
+    }
+  },
   "yourPlan": {
     "demo": {
       "note": "Demo: So sieht ein neues Unternehmen am ersten Tag seiner kostenlosen Testphase aus. Es wird keine Zahlung erhoben.",

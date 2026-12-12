@@ -51,6 +51,10 @@ test('cancelled companies: kept 90 days after cancelled_at, then deleted; no dat
   expect(d89).toMatchObject({ reason: 'cancelled_keep', deleteOn: new Date(now.getTime() + 86_400_000).toISOString() });
   expect(cleanupDecision({ ...c, cancelled_at: daysAgo(90) }, now)).toEqual({ action: 'delete', reason: 'cancelled_90_days' });
   expect(cleanupDecision({ ...c, cancelled_at: daysAgo(200) }, now)).toEqual({ action: 'delete', reason: 'cancelled_90_days' });
+  // Still in its trial or grace week (trial extended after cancelling): never touched.
+  expect(cleanupDecision({ ...c, cancelled_at: daysAgo(200), trial_ends_at: daysAgo(-5) }, now)).toEqual({ action: 'skip', reason: 'in_trial' });
+  expect(cleanupDecision({ ...c, cancelled_at: daysAgo(200), trial_ends_at: daysAgo(6) }, now)).toEqual({ action: 'skip', reason: 'in_trial' });
+  expect(cleanupDecision({ ...c, cancelled_at: daysAgo(200), trial_ends_at: daysAgo(7) }, now)).toEqual({ action: 'delete', reason: 'cancelled_90_days' });
   // A cancelled company is never sent the trial warning, however old its trial is.
   expect(cleanupDecision({ ...c, cancelled_at: daysAgo(10), trial_ends_at: daysAgo(800) }, now).action).toBe('wait');
 });

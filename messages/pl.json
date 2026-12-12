@@ -5185,6 +5185,48 @@
     "inline": "{feature} to część dodatku {addon}.",
     "cta": "Zobacz plany"
   },
+  "addonsPage": {
+    "back": "Wróć do pulpitu",
+    "title": "Dodatki",
+    "intro": "Rozszerz CamperFlow o opcjonalne funkcje dla swojej firmy.",
+    "enabled": "Włączone",
+    "disabled": "Wyłączone",
+    "trialUntil": "Okres próbny do {date}",
+    "notEnabled": "Ten dodatek nie jest włączony dla tej firmy.",
+    "notEnabledContact": "Ten dodatek nie jest włączony dla tej firmy. Skontaktuj się z CamperFlow, aby go aktywować.",
+    "reviewFunnel": {
+      "title": "Zbieranie opinii",
+      "desc": "Po pobycie automatycznie wysyła gościom wiadomości WhatsApp i kieruje zadowolonych gości do wystawienia opinii w Google."
+    },
+    "widget": {
+      "title": "Widżet dostępności",
+      "desc": "Osadź na swojej stronie kalendarz dostępności na żywo, aby goście mogli sprawdzić dostępność pojazdów przed zapytaniem.",
+      "enablePublic": "Włącz publiczny widżet",
+      "enableHelper": "Po włączeniu poniższy link do osadzenia pokaże odwiedzającym Twoją stronę kalendarz dostępności na żywo.",
+      "acceptRequests": "Przyjmuj prośby o rezerwację",
+      "acceptRequestsHelper": "Goście zamiast zapytania wysyłają prośbę o rezerwację z dodatkami. Termin jest blokowany na 48 godzin, aż ją potwierdzisz lub odrzucisz. Po wyłączeniu widżet pokazuje formularz zapytania.",
+      "vehicles": "Pojazdy w widżecie",
+      "vehiclesHelper": "Wybierz, które pojazdy widzą goście. Pozostaw wszystkie niezaznaczone, aby pokazać wszystkie pojazdy.",
+      "noVehicles": "Nie znaleziono pojazdów dla tej firmy.",
+      "allVehicles": "Pokazane zostaną wszystkie pojazdy (brak wyboru = wszystkie).",
+      "requestEmail": "E-mail dla próśb o rezerwację",
+      "requestEmailHelper": "Zapytania wysłane przez widżet trafiają na ten adres. Pozostaw puste, aby użyć e-maila kontaktowego firmy.",
+      "header": "Nagłówek widżetu",
+      "showHeader": "Pokaż nagłówek w widżecie",
+      "headerTitle": "Tytuł nagłówka",
+      "headerSubtitle": "Podtytuł nagłówka",
+      "headerTitlePlaceholder": "Dostępność pojazdów",
+      "headerSubtitlePlaceholder": "Wybierz daty, aby sprawdzić dostępność",
+      "preview": "Podgląd widżetu"
+    },
+    "online": {
+      "title": "Rezerwacje online",
+      "desc": "Zamienia widżet dostępności w prośbę o rezerwację: ceny, dodatki i pakiety w widżecie, skrzynka próśb do potwierdzenia lub odrzucenia oraz eksport iCal dla każdego pojazdu. Wymaga dodatku Widżet dostępności.",
+      "switchOn": "Włącz <strong>Przyjmuj prośby o rezerwację</strong> w Widżecie dostępności powyżej, a następnie ustaw ceny.",
+      "pricing": "Cennik",
+      "requests": "Prośby"
+    }
+  },
   "yourPlan": {
     "demo": {
       "note": "Demo: tak widzi nowa firma pierwszy dzień darmowego okresu próbnego. Nic nie jest pobierane.",

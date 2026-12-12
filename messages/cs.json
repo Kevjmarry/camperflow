@@ -5185,6 +5185,48 @@
     "inline": "{feature} je součástí doplňku {addon}.",
     "cta": "Zobrazit plány"
   },
+  "addonsPage": {
+    "back": "Zpět na přehled",
+    "title": "Doplňky",
+    "intro": "Rozšiřte CamperFlow o volitelné funkce pro vaši firmu.",
+    "enabled": "Zapnuto",
+    "disabled": "Vypnuto",
+    "trialUntil": "Zkušební verze do {date}",
+    "notEnabled": "Tento doplněk není pro tuto společnost zapnutý.",
+    "notEnabledContact": "Tento doplněk není pro tuto společnost zapnutý. Pro aktivaci kontaktujte CamperFlow.",
+    "reviewFunnel": {
+      "title": "Získávání recenzí",
+      "desc": "Po pobytu automaticky pošle hostům zprávy přes WhatsApp a spokojené hosty navede k recenzi na Googlu."
+    },
+    "widget": {
+      "title": "Widget dostupnosti",
+      "desc": "Vložte na svůj web živý kalendář dostupnosti, aby si hosté před poptávkou ověřili dostupnost vozidel.",
+      "enablePublic": "Zapnout veřejný widget",
+      "enableHelper": "Když je zapnutý, odkaz pro vložení níže zobrazí návštěvníkům vašeho webu živý kalendář dostupnosti.",
+      "acceptRequests": "Přijímat žádosti o rezervaci",
+      "acceptRequestsHelper": "Hosté místo poptávky pošlou žádost o rezervaci i s doplňky. Termín je blokován 48 hodin, dokud ji nepotvrdíte nebo neodmítnete. Když je vypnuto, widget zobrazí formulář poptávky.",
+      "vehicles": "Vozidla ve widgetu",
+      "vehiclesHelper": "Vyberte, která vozidla hosté uvidí. Pokud nevyberete žádné, zobrazí se všechna.",
+      "noVehicles": "Pro tuto společnost nebyla nalezena žádná vozidla.",
+      "allVehicles": "Zobrazí se všechna vozidla (bez výběru = všechna).",
+      "requestEmail": "E-mail pro žádosti o rezervaci",
+      "requestEmailHelper": "Poptávky z widgetu přijdou na tuto adresu. Nechte prázdné, chcete-li použít kontaktní e-mail společnosti.",
+      "header": "Záhlaví widgetu",
+      "showHeader": "Zobrazit záhlaví ve widgetu",
+      "headerTitle": "Nadpis záhlaví",
+      "headerSubtitle": "Podnadpis záhlaví",
+      "headerTitlePlaceholder": "Dostupnost vozidel",
+      "headerSubtitlePlaceholder": "Vyberte termín a ověřte dostupnost",
+      "preview": "Náhled widgetu"
+    },
+    "online": {
+      "title": "Online rezervace",
+      "desc": "Z widgetu dostupnosti udělá žádost o rezervaci: ceny, doplňky a balíčky ve widgetu, schránka žádostí k potvrzení nebo odmítnutí a iCal export pro každé vozidlo. Vyžaduje doplněk Widget dostupnosti.",
+      "switchOn": "Ve Widgetu dostupnosti výše zapněte <strong>Přijímat žádosti o rezervaci</strong> a pak nastavte ceny.",
+      "pricing": "Ceny",
+      "requests": "Žádosti"
+    }
+  },
   "yourPlan": {
     "demo": {
       "note": "Demo: takto vidí nová firma první den bezplatné zkušební doby. Neplatí se nic.",
