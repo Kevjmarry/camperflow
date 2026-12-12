@@ -3,6 +3,7 @@ import Stripe from 'stripe'
 import { createServiceClient } from '@/lib/supabase/server'
 import { PLAN_CATALOG, PAID_ADDONS } from '@/lib/billing/catalog'
 import { accessFromItems, isPaying } from '@/lib/billing/stripePrices'
+import { companyStatusFromStripe, lifecycleUpdate } from '@/lib/accounts/lifecycle'
 
 type Service = ReturnType<typeof createServiceClient>
 
@@ -14,14 +15,18 @@ type Service = ReturnType<typeof createServiceClient>
 async function syncSubscription(supabase: Service, sub: Stripe.Subscription): Promise<string | null> {
   const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer.id
   const { data: company } = await supabase.from('companies')
-    .select('id, billing_exempt').eq('stripe_customer_id', customerId).maybeSingle()
+    .select('id, billing_exempt, cancelled_at').eq('stripe_customer_id', customerId).maybeSingle()
   if (!company) return null // e.g. a website checkout before its company exists (stripe-signup links it)
 
-  const status = sub.pause_collection ? 'paused' : sub.status
+  // Stripe's words (canceled, unpaid, incomplete, paused …) → what the database accepts (165).
+  const status = companyStatusFromStripe(sub.status, !!sub.pause_collection)
   const access = accessFromItems(sub.items.data.map((it) => ({ lookupKey: it.price?.lookup_key ?? null, priceId: it.price?.id ?? null })))
   if (access.unknown.length) console.warn('[webhooks/stripe] unknown prices %s for customer %s', access.unknown.join(','), customerId)
 
-  const update: Record<string, unknown> = { subscription_status: status, stripe_subscription_id: sub.id }
+  const update: Record<string, unknown> = {
+    subscription_status: status, stripe_subscription_id: sub.id,
+    ...lifecycleUpdate(status, { cancelled_at: (company.cancelled_at as string | null) ?? null }, new Date()),
+  }
   if (access.plan) {
     const p = PLAN_CATALOG[access.plan]
     update.subscription_plan = access.plan
