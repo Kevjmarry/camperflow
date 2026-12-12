@@ -14,6 +14,7 @@ import AddonRequestsList from "@/components/staff/AddonRequestsList";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 import GuestReportsInbox from "@/components/staff/GuestReportsInbox";
 import { findFlaggedClient, type FlaggedClient } from "@/lib/customers/flagMatch";
+import AddonLocked from "@/components/staff/billing/AddonLocked";
 
 // Booking system PR 6: the staff inbox for booking requests from the widget.
 // Everyone in the company can see requests; admins (or can_manage) confirm or decline them.
@@ -111,7 +112,7 @@ export default function RequestsPage() {
               <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
               <p style={helper}>{t("subtitle")}</p>
               {onlineBooking === false && (
-                <p data-testid="requests-addon-off" role="note" style={{ ...helper, color: "rgb(var(--warning))" }}>{t("addonOff")}</p>
+                <div style={{ marginTop: "var(--space-3)" }}><AddonLocked addon="online_booking" feature="requests" testId="requests-addon-off" /></div>
               )}
               {!isAdmin && <p data-testid="requests-readonly" style={{ ...helper, fontStyle: "italic" }}>{t("readOnly")}</p>}
             </div>

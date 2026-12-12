@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { isPaying } from '@/lib/billing/stripePrices'
+import { isDemoCompany } from '@/lib/demo/companies'
 import {
   ADDON_PRICES, PAID_ADDONS, PLAN_CATALOG, PLAN_KEYS, daysLeft, isPlanKey, monthlyTotal, smallestPlanFor,
   type BillingStatus, type PaidAddon, type PlanKey,
@@ -15,6 +16,13 @@ import {
 // a paying company updates its plan in place (prorated). Managers only (the billing page checks it).
 
 type AddonRow = { addon_key: string; enabled: boolean; trial_ends_at: string | null }
+// Demo companies (billing exempt) are shown as a new company on day 1 of its trial, with a
+// presenter switch for the plan level (migration 164, demo_set_addons) and no payment.
+type DemoLevel = 'complete' | 'standard' | 'online_booking' | 'digital_contracts'
+const DEMO_LEVELS: Record<DemoLevel, { ob: boolean; dc: boolean }> = {
+  complete: { ob: true, dc: true }, standard: { ob: false, dc: false },
+  online_booking: { ob: true, dc: false }, digital_contracts: { ob: false, dc: true },
+}
 
 const card: React.CSSProperties = { padding: 'var(--space-4)', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }
 const muted: React.CSSProperties = { fontSize: 13, color: 'rgb(var(--muted))', margin: 0 }
@@ -32,6 +40,7 @@ export default function YourPlan() {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<'activating' | 'activated' | 'cancelled' | 'updating' | 'updated' | null>(null)
   const [reload, setReload] = useState(0)
+  const [demo, setDemo] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -53,6 +62,7 @@ export default function YourPlan() {
       const rows = ((a as { data: AddonRow[] | null }).data ?? [])
       setStatus(st)
       setAddons(rows)
+      setDemo(st.exempt && isDemoCompany(companyId))
       setPlan(isPlanKey(st.plan) ? st.plan : smallestPlanFor(v.count ?? 0, p.count ?? 0) ?? 'pro')
       // Paying: the picker starts at what they pay for now.
       if (isPaying(st.subscription_status) && !st.exempt) {
@@ -87,13 +97,25 @@ export default function YourPlan() {
   const money = (n: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n)
   const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '—')
   const total = monthlyTotal(plan, pick)
+  const demoTrialEnd = new Date(Date.now() + 30 * 86400000).toISOString()
   const addonState = (key: PaidAddon) => {
     const row = addons.find((r) => r.addon_key === key)
     if (!row || !row.enabled) return { kind: 'off' as const, days: 0 }
+    if (demo) return { kind: 'trial' as const, days: 30 }
     if (row.trial_ends_at) { const days = daysLeft(row.trial_ends_at); return days > 0 ? { kind: 'trial' as const, days } : { kind: 'off' as const, days: 0 } }
     return { kind: 'on' as const, days: 0 }
   }
+  const on = (k: PaidAddon) => addons.some((r) => r.addon_key === k && r.enabled)
+  const demoLevel = (Object.keys(DEMO_LEVELS) as DemoLevel[]).find((l) => DEMO_LEVELS[l].ob === on('online_booking') && DEMO_LEVELS[l].dc === on('digital_contracts')) ?? 'complete'
+  const setDemoLevel = async (l: DemoLevel) => {
+    setBusy(true); setError(null)
+    const { error } = await supabase.rpc('demo_set_addons', { p_online_booking: DEMO_LEVELS[l].ob, p_digital_contracts: DEMO_LEVELS[l].dc })
+    setBusy(false)
+    if (error) { setError('failed'); return }
+    setReload((n) => n + 1)
+  }
   const stateText = (() => {
+    if (demo) return t('state.trial', { days: 30, date: date(demoTrialEnd) })
     switch (status.state) {
       case 'trial': return t('state.trial', { days: daysLeft(status.trial_ends_at), date: date(status.trial_ends_at) })
       case 'grace': return t('state.grace', { days: daysLeft(status.grace_ends_at), date: date(status.grace_ends_at) })
@@ -130,8 +152,25 @@ export default function YourPlan() {
 
       <div style={{ ...card, borderColor: status.state === 'limited' || status.state === 'past_due' ? 'rgb(var(--danger) / 0.5)' : 'rgb(var(--border))' }} data-testid="your-plan-state">
         <strong style={{ fontSize: 15 }}>{stateText}</strong>
-        {(status.state === 'trial' || status.state === 'grace') && <p style={muted}>{t('trialHelp')}</p>}
+        {(demo || status.state === 'trial' || status.state === 'grace') && <p style={muted}>{t('trialHelp')}</p>}
+        {demo && <p style={muted} data-testid="your-plan-demo-note">{t('demo.note')}</p>}
       </div>
+
+      {demo && (
+        <div style={{ ...card, borderStyle: 'dashed' }} data-testid="your-plan-demo-switch" data-level={demoLevel}>
+          <strong style={{ fontSize: 14 }}>{t('demo.switchTitle')}</strong>
+          <p style={muted}>{t('demo.switchHelp')}</p>
+          <div role="radiogroup" aria-label={t('demo.switchTitle')} style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+            {(Object.keys(DEMO_LEVELS) as DemoLevel[]).map((l) => (
+              <button key={l} type="button" role="radio" aria-checked={demoLevel === l} disabled={busy}
+                className={demoLevel === l ? 'btn btn-primary' : 'btn btn-secondary'} data-testid={`your-plan-demo-${l}`}
+                onClick={() => void setDemoLevel(l)}>
+                {t(`demo.levels.${l}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div style={card} data-testid="your-plan-addons">
         <strong style={{ fontSize: 14 }}>{t('addonsTitle')}</strong>
@@ -146,7 +185,7 @@ export default function YourPlan() {
         })}
       </div>
 
-      {!status.exempt && (
+      {(!status.exempt || demo) && (
         <div style={card} data-testid="your-plan-picker">
           <strong style={{ fontSize: 14 }}>{t('pickTitle')}</strong>
           <div role="radiogroup" aria-label={t('pickTitle')} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 'var(--space-2)' }}>
@@ -173,13 +212,13 @@ export default function YourPlan() {
           </p>
           <p style={muted}>{t('vatNote')}</p>
           <div>
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={submit}
+            <button type="button" className="btn btn-primary" disabled={busy || demo} onClick={submit}
               data-testid={paying ? 'your-plan-update' : 'your-plan-subscribe'}>
               {busy ? t('working') : paying ? t('update') : t('choose')}
             </button>
           </div>
           {error && <p role="alert" data-testid="your-plan-error" data-error={error} style={{ ...muted, color: 'rgb(var(--danger))' }}>{errorText(error)}</p>}
-          <p style={muted} data-testid="your-plan-pay-note">{paying ? t('updateNote') : keepsTrial ? t('keepTrial', { date: date(status.trial_ends_at) }) : t('payNow')}</p>
+          <p style={muted} data-testid="your-plan-pay-note">{demo ? t('demo.noPayment') : paying ? t('updateNote') : keepsTrial ? t('keepTrial', { date: date(status.trial_ends_at) }) : t('payNow')}</p>
         </div>
       )}
     </section>

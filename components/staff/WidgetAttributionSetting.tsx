@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import AddonLocked from '@/components/staff/billing/AddonLocked'
 
 // Request source switch (migration 158): store ad-click ids and utm values with widget requests.
 // Off by default, part of the online_booking add-on. Saves company_settings.attribution_enabled
@@ -58,7 +59,7 @@ export default function WidgetAttributionSetting({ companyId, enabled, webmaster
           onChange={(e) => void toggle(e.target.checked)} />
         {t('attributionLabel')}
       </label>
-      {!addon && <p className="helper-text" style={{ margin: 0 }} data-testid="embed-attribution-addon">{t('attributionAddon')}</p>}
+      {!addon && <AddonLocked addon="online_booking" feature="attribution" variant="inline" testId="embed-attribution-addon" />}
       <p className="helper-text" style={{ margin: 0 }}>{t('attributionGdpr')}</p>
       {failed && <p role="alert" style={{ margin: 0, fontSize: 13, color: 'rgb(var(--danger))' }}>{t('attributionFailed')}</p>}
       {on && (

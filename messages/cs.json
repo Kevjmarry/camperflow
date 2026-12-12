@@ -5147,7 +5147,35 @@
     "exportTitle": "Potvrzené rezervace zpět do Google Ads",
     "exportText": "Rezervace se v CamperFlow potvrzují ručně, proto přijdou do Google Ads jako soubor:\n1. V Google Ads: Cíle → Konverze → Nová konverzní akce → Import → „Sledovat konverze z kliknutí“. Pojmenujte ji „Confirmed booking“ (nebo názvem, který {company} používá v CamperFlow).\n2. Jednou za týden či dva {company} stáhne soubor v CamperFlow (Přehledy → Export → Konverze Google Ads) a vy ho nahrajete v Google Ads → Cíle → Nahrávání.\nV souboru jsou jen rezervace z kliknutí na reklamy (gclid) za posledních 90 dní; žádná jména ani e-maily hostů."
   },
+  "addonLocked": {
+    "feature": {
+      "contracts": "Digitální smlouvy a podpis online",
+      "requests": "Žádosti o rezervaci z vašeho webu",
+      "pricing": "Online ceny ve vašem rezervačním widgetu",
+      "reports": "Žádosti a zdroje a exporty pro reklamy",
+      "attribution": "Sledování, odkud přicházejí rezervace"
+    },
+    "pitch": {
+      "online_booking": "Přijímejte žádosti o rezervaci na vlastním webu s aktuálními cenami, vyřizujte je v jedné schránce a sledujte, které reklamy přinášejí rezervace.",
+      "digital_contracts": "Hosté podepíšou nájemní smlouvu online nebo na tabletu, udělají online check-in a vy máte důkazní balíček pro každý spor."
+    },
+    "partOf": "Součást doplňku {addon}, od {price} měsíčně.",
+    "inline": "{feature} je součástí doplňku {addon}.",
+    "cta": "Zobrazit plány"
+  },
   "yourPlan": {
+    "demo": {
+      "note": "Demo: takto vidí nová firma první den bezplatné zkušební doby. Neplatí se nic.",
+      "switchTitle": "Zobrazit demo jako",
+      "switchHelp": "Pro prezentaci: přepněte úroveň plánu a ukažte, co přináší každý doplněk. Zamčené funkce ukážou kartu s upgradem. Reset dema vše znovu zapne.",
+      "levels": {
+        "complete": "Complete",
+        "standard": "Jen Standard",
+        "online_booking": "+ Online rezervace",
+        "digital_contracts": "+ Digitální smlouvy"
+      },
+      "noPayment": "Demo: výběr plánu je zde vypnutý."
+    },
     "title": "Váš plán",
     "loading": "Načítá se plán…",
     "loadFailed": "Plán se nepodařilo načíst. Zkuste to znovu.",

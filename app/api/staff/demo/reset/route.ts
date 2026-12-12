@@ -36,6 +36,9 @@ export async function POST(req: Request) {
     if (error) {
       return NextResponse.json({ error: error.message || 'Restore failed' }, { status: error.code === '42501' ? 403 : 500 })
     }
+    // Demo plan view (migration 164): the reset always ends on Complete (both add-ons on).
+    const { error: planErr } = await supabase.rpc('demo_set_addons', { p_online_booking: true, p_digital_contracts: true })
+    if (planErr) console.error('[demo/reset] could not switch the add-ons back on', planErr.message)
     return NextResponse.json({ restored: true, counts: (data as { counts?: unknown } | null)?.counts ?? null })
   }
 
