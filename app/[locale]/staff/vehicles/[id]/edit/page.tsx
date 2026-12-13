@@ -41,6 +41,9 @@ interface Vehicle {
   hold_reason: string | null;
   youtube_url: string | null;
   latest_odometer: number | null;
+  lifecycle_status?: string | null;
+  retired_at?: string | null;
+  retired_note?: string | null;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -83,6 +86,8 @@ export default function EditVehiclePage({
   const [uploading, setUploading] = useState(false);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Delete refused because the van has bookings: offer "Mark as sold" instead.
+  const [deleteBlocked, setDeleteBlocked] = useState(false);
 
   const [formData, setFormData] = useState<VehicleFormData>({
     name: "",
@@ -104,6 +109,9 @@ export default function EditVehiclePage({
     operational_hold: false,
     hold_reason: "",
     youtube_url: "",
+    lifecycle_status: "active",
+    retired_at: "",
+    retired_note: "",
   });
 
   // ── Calendar sync state ────────────────────────────────────────────────────
@@ -196,6 +204,9 @@ export default function EditVehiclePage({
           operational_hold: vehicleData.operational_hold ?? false,
           hold_reason: vehicleData.hold_reason ?? "",
           youtube_url: vehicleData.youtube_url ?? "",
+          lifecycle_status: vehicleData.lifecycle_status ?? "active",
+          retired_at: vehicleData.retired_at ?? "",
+          retired_note: vehicleData.retired_note ?? "",
         });
       } catch {
         setError(t("loadFailed"));
@@ -494,8 +505,14 @@ export default function EditVehiclePage({
             ? formData.hold_reason.trim()
             : null,
           youtube_url: formData.youtube_url.trim() || null,
+          lifecycle_status: formData.lifecycle_status,
+          retired_at: formData.lifecycle_status !== "active" ? (formData.retired_at || null) : null,
+          retired_note: formData.lifecycle_status !== "active" && formData.retired_note.trim()
+            ? formData.retired_note.trim().slice(0, 500)
+            : null,
         })
-        .eq("id", vehicleId);
+        .eq("id", vehicleId)
+        .eq("company_id", companyId ?? "");
       if (updateError) throw updateError;
       router.push(`/${locale}/staff/vehicles`);
       router.refresh();
@@ -507,21 +524,51 @@ export default function EditVehiclePage({
   };
 
   const handleDelete = async () => {
+    setError(null);
+    setDeleteBlocked(false);
+    // A van with bookings is never deleted (its history would lose the van); offer
+    // "Mark as sold" instead. The database refuses it too (migration 170).
+    const { count } = await supabase
+      .from("bookings")
+      .select("id", { count: "exact", head: true })
+      .eq("vehicle_id", vehicleId)
+      .eq("company_id", companyId ?? "");
+    if ((count ?? 0) > 0) {
+      setDeleteBlocked(true);
+      return;
+    }
     if (!confirm(t("confirmDelete"))) return;
     setDeleting(true);
-    setError(null);
     try {
       const { error: deleteError } = await supabase
         .from("vehicles")
         .delete()
-        .eq("id", vehicleId);
-      if (deleteError) throw deleteError;
+        .eq("id", vehicleId)
+        .eq("company_id", companyId ?? "");
+      if (deleteError) {
+        if (deleteError.message?.includes("vehicle_has_bookings")) {
+          setDeleteBlocked(true);
+          setDeleting(false);
+          return;
+        }
+        throw deleteError;
+      }
       router.push(`/${locale}/staff/vehicles`);
       router.refresh();
     } catch {
       setError(t("deleteFailed"));
       setDeleting(false);
     }
+  };
+
+  const markAsSold = () => {
+    setDeleteBlocked(false);
+    setFormData((prev) => ({
+      ...prev,
+      lifecycle_status: "sold",
+      retired_at: prev.retired_at || new Date().toLocaleDateString("en-CA"),
+    }));
+    setTimeout(() => document.getElementById("vehicle-lifecycle")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
   };
 
   // ── Calendar sync handlers ─────────────────────────────────────────────────
@@ -661,6 +708,20 @@ export default function EditVehiclePage({
           )}
 
           {error && <div style={errorBoxStyle}>{error}</div>}
+          {deleteBlocked && (
+            <div data-testid="vehicle-delete-blocked" style={errorBoxStyle}>
+              <p style={{ margin: 0 }}>{t("lifecycle.deleteBlocked")}</p>
+              <button
+                type="button"
+                data-testid="vehicle-mark-sold"
+                className="btn btn-secondary"
+                onClick={markAsSold}
+                style={{ marginTop: "var(--space-2)", minHeight: "40px" }}
+              >
+                {t("lifecycle.markAsSold")}
+              </button>
+            </div>
+          )}
 
           <VehicleEditForm
             formData={formData}

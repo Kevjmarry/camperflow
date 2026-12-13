@@ -89,6 +89,7 @@ export default function AddonsPage() {
           .from("vehicles")
           .select("id, name, registration")
           .eq("company_id", company.id)
+          .eq("lifecycle_status", "active")
           .order("name"),
       ]);
       if (settings) {

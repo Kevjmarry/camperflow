@@ -63,6 +63,7 @@ export async function getOpsSummary(): Promise<OpsSummary> {
       .from('vehicles')
       .select('id, bookings(pickup_at, status)')
       .eq('company_id', companyId)
+      .eq('lifecycle_status', 'active')
       .eq('status', 'preparing'),
 
     supabase

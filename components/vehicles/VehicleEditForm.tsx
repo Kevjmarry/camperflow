@@ -29,6 +29,10 @@ export interface VehicleFormData {
   operational_hold: boolean;
   hold_reason: string;
   youtube_url: string;
+  /** Migration 170: 'active' | 'sold' | 'archived', with the date and an optional note. */
+  lifecycle_status: string;
+  retired_at: string;
+  retired_note: string;
 }
 
 export interface ComplianceTypeShape {
@@ -525,6 +529,81 @@ export default function VehicleEditForm({
       </div>
       {/* ── End operational hold ─────────────────────────────────────────── */}
 
+      {/* ── Vehicle status (lifecycle): active / sold / archived ─────────── */}
+      <div
+        id="vehicle-lifecycle"
+        style={{
+          borderTop: "1px solid rgb(var(--border))",
+          paddingTop: "var(--space-4)",
+          display: "flex",
+          flexDirection: "column",
+          gap: "var(--space-3)",
+        }}
+      >
+        <div>
+          <label htmlFor="lifecycle_status" style={labelStyle}>{t("lifecycle.label")}</label>
+          <select
+            id="lifecycle_status"
+            name="lifecycle_status"
+            data-testid="vehicle-lifecycle-status"
+            value={formData.lifecycle_status}
+            onChange={(e) => {
+              const value = e.target.value;
+              setFormData((prev) => ({
+                ...prev,
+                lifecycle_status: value,
+                // Default the date to today when a van is first marked sold / archived.
+                retired_at: value !== "active" && !prev.retired_at
+                  ? new Date().toLocaleDateString("en-CA")
+                  : prev.retired_at,
+              }));
+            }}
+            style={inputStyle}
+          >
+            <option value="active">{t("lifecycle.active")}</option>
+            <option value="sold">{t("lifecycle.sold")}</option>
+            <option value="archived">{t("lifecycle.archived")}</option>
+          </select>
+          <p style={{ fontSize: "13px", color: "rgb(var(--muted))", margin: "var(--space-1) 0 0" }}>
+            {formData.lifecycle_status === "active" ? t("lifecycle.activeHint") : t("lifecycle.retiredHint")}
+          </p>
+        </div>
+
+        {formData.lifecycle_status !== "active" && (
+          <>
+            <div>
+              <label htmlFor="retired_at" style={labelStyle}>
+                {formData.lifecycle_status === "sold" ? t("lifecycle.soldOn") : t("lifecycle.archivedOn")}
+              </label>
+              <input
+                type="date"
+                id="retired_at"
+                name="retired_at"
+                data-testid="vehicle-retired-at"
+                value={formData.retired_at}
+                onChange={onChange}
+                style={inputStyle}
+              />
+            </div>
+            <div>
+              <label htmlFor="retired_note" style={labelStyle}>{t("lifecycle.note")}</label>
+              <textarea
+                id="retired_note"
+                name="retired_note"
+                data-testid="vehicle-retired-note"
+                value={formData.retired_note}
+                onChange={onChange}
+                maxLength={500}
+                rows={2}
+                placeholder={t("lifecycle.notePlaceholder")}
+                style={{ ...inputStyle, resize: "vertical" }}
+              />
+            </div>
+          </>
+        )}
+      </div>
+      {/* ── End vehicle status ───────────────────────────────────────────── */}
+
       {/* ── Compliance section ────────────────────────────────────────────── */}
       <VehicleComplianceSection
         compliance={compliance}
@@ -713,6 +792,7 @@ export default function VehicleEditForm({
         </button>
         <button
           type="button"
+          data-testid="vehicle-delete"
           onClick={onDelete}
           disabled={saving || deleting}
           style={{

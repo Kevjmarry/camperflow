@@ -127,7 +127,7 @@ export default function PricingPage() {
     if (!company?.id) return;
     const [settingsRes, vehiclesRes, seasonsRes, ratesRes, rangesRes] = await Promise.all([
       supabase.from("company_settings").select("booking_price_unit, booking_currency, extras_catalog, default_guest_language, widget_show_prices").eq("id", company.id).maybeSingle(),
-      supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id).order("name"),
+      supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id).eq("lifecycle_status", "active").order("name"),
       supabase.from("rate_seasons").select("id, name, start_date, end_date, min_nights").eq("company_id", company.id).order("start_date"),
       supabase.from("vehicle_rates").select("id, vehicle_id, season_id, price, min_nights").eq("company_id", company.id),
       supabase.from("rate_season_ranges").select("season_id, start_date, end_date").eq("company_id", company.id).order("start_date"),

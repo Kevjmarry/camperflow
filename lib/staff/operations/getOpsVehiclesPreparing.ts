@@ -41,6 +41,7 @@ export async function getOpsVehiclesPreparing(): Promise<OpsVehiclePreparing[]> 
     .select('id, name, registration_plate, operational_hold, bookings(booking_number, pickup_at, status)')
     .eq('status', 'preparing')
     .eq('company_id', companyId)
+    .eq('lifecycle_status', 'active')
 
   if (error) throw error
 

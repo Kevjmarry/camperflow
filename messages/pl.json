@@ -174,7 +174,11 @@
     "status": {
       "ready": "Gotowy",
       "preparing": "W przygotowaniu",
-      "onRent": "W wynajmie"
+      "onRent": "W wynajmie",
+      "outOfService": "Wyłączony z użytku",
+      "sold": "Sprzedany",
+      "soldYear": "Sprzedany {year}",
+      "archived": "Zarchiwizowany"
     },
     "field": {
       "registration": "Rejestracja",
@@ -1580,7 +1584,8 @@
       "ready": "Gotowy",
       "preparing": "W przygotowaniu",
       "onRent": "W wynajmie",
-      "liveLabel": "Aktualny status pojazdu"
+      "liveLabel": "Aktualny status pojazdu",
+      "outOfService": "Wyłączony z użytku"
     },
     "buttons": {
       "edit": "Edytuj",
@@ -1599,7 +1604,15 @@
     "overLimitBanner": "Liczba pojazdów przekracza limit planu.",
     "overLimitBannerLink": "Ulepsz plan",
     "overLimitChip": "Powyżej limitu planu",
-    "plateToFollow": "Numer wkrótce"
+    "plateToFollow": "Numer wkrótce",
+    "lifecycle": {
+      "sold": "Sprzedany",
+      "soldYear": "Sprzedany {year}",
+      "archived": "Zarchiwizowany",
+      "tabActive": "Aktywne ({count})",
+      "tabRetired": "Sprzedane i zarchiwizowane ({count})",
+      "noneRetired": "Brak sprzedanych ani zarchiwizowanych pojazdów."
+    }
   },
   "staffVehicleEdit": {
     "title": "Edytuj pojazd",
@@ -1662,7 +1675,21 @@
     "seatsLabel": "Miejsca siedzące",
     "berthsLabel": "Miejsca do spania",
     "childBerthsLabel": "W tym dla dziecka",
-    "plateHelp": "Jeszcze niezarejestrowany? Zostaw puste i dodaj numer później."
+    "plateHelp": "Jeszcze niezarejestrowany? Zostaw puste i dodaj numer później.",
+    "lifecycle": {
+      "label": "Status pojazdu",
+      "active": "Aktywny",
+      "sold": "Sprzedany",
+      "archived": "Zarchiwizowany",
+      "activeHint": "Aktywne pojazdy można rezerwować i liczą się do Twojego planu.",
+      "retiredHint": "Pojazd znika z Operacji, widżetu rezerwacji, nowych rezerwacji, przypomnień i z limitu planu. Dawne rezerwacje, klienci i raporty zostają.",
+      "soldOn": "Sprzedany dnia",
+      "archivedOn": "Zarchiwizowany dnia",
+      "note": "Notatka (opcjonalnie)",
+      "notePlaceholder": "np. sprzedany prywatnemu kupcowi",
+      "deleteBlocked": "Ten pojazd ma rezerwacje, więc nie można go usunąć: historia rezerwacji straciłaby pojazd. Zamiast tego oznacz go jako sprzedany.",
+      "markAsSold": "Oznacz jako sprzedany"
+    }
   },
   "staffTeamNew": {
     "checkingPermissions": "Sprawdzanie uprawnień…",

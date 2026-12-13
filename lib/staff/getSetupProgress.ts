@@ -60,7 +60,7 @@ export async function getSetupProgress(locale: string): Promise<SetupProgress | 
     supabase.from('company_settings')
       .select('contract_signing_mode, contract_signing_mode_company, driver_min_age, driver_max_age, driver_min_licence_years, widget_show_prices, contact_phone, contact_whatsapp, pickup_info, guest_content_i18n, setup_state')
       .eq('id', companyId).maybeSingle(),
-    supabase.from('vehicles').select('id').eq('company_id', companyId),
+    supabase.from('vehicles').select('id').eq('company_id', companyId).eq('lifecycle_status', 'active'),
     supabase.from('vehicle_rates').select('vehicle_id').eq('company_id', companyId).is('season_id', null),
     supabase.from('rate_seasons').select('id', { count: 'exact', head: true }).eq('company_id', companyId),
     supabase.from('legal_documents').select('id', { count: 'exact', head: true })

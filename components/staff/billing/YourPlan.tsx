@@ -55,7 +55,7 @@ export default function YourPlan() {
         : null
       const [a, v, p] = await Promise.all([
         supabase.from('company_addons').select('addon_key, enabled, trial_ends_at').eq('company_id', companyId ?? '').in('addon_key', PAID_ADDONS as unknown as string[]),
-        companyId ? supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('company_id', companyId) : Promise.resolve({ count: 0 }),
+        companyId ? supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('lifecycle_status', 'active') : Promise.resolve({ count: 0 }),
         companyId ? supabase.from('staff_profiles').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('active', true) : Promise.resolve({ count: 0 }),
       ])
       if (!alive) return

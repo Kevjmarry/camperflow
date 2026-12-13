@@ -174,7 +174,11 @@
     "status": {
       "ready": "Ready",
       "preparing": "Preparing",
-      "onRent": "On rent"
+      "onRent": "On rent",
+      "outOfService": "Out of service",
+      "sold": "Sold",
+      "soldYear": "Sold {year}",
+      "archived": "Archived"
     },
     "field": {
       "registration": "Registration",
@@ -1580,7 +1584,8 @@
       "ready": "Ready",
       "preparing": "Preparing",
       "onRent": "On rent",
-      "liveLabel": "Live vehicle status"
+      "liveLabel": "Live vehicle status",
+      "outOfService": "Out of service"
     },
     "buttons": {
       "edit": "Edit",
@@ -1599,7 +1604,15 @@
     "overLimitBanner": "Some vehicles exceed your plan's included limit.",
     "overLimitBannerLink": "Upgrade plan",
     "overLimitChip": "Over plan limit",
-    "plateToFollow": "Plate to follow"
+    "plateToFollow": "Plate to follow",
+    "lifecycle": {
+      "sold": "Sold",
+      "soldYear": "Sold {year}",
+      "archived": "Archived",
+      "tabActive": "Active ({count})",
+      "tabRetired": "Sold & archived ({count})",
+      "noneRetired": "No sold or archived vehicles."
+    }
   },
   "staffVehicleEdit": {
     "title": "Edit vehicle",
@@ -1662,7 +1675,21 @@
     "vehicleCategoryCampervan": "Campervan",
     "vehicleCategoryCaravan": "Caravan",
     "childBerthsLabel": "Of which for a child",
-    "plateHelp": "Not registered yet? Leave it empty and add the plate later."
+    "plateHelp": "Not registered yet? Leave it empty and add the plate later.",
+    "lifecycle": {
+      "label": "Vehicle status",
+      "active": "Active",
+      "sold": "Sold",
+      "archived": "Archived",
+      "activeHint": "Active vehicles can be booked and count towards your plan.",
+      "retiredHint": "This vehicle leaves Operations, the booking widget, new bookings, reminders and your plan count. Its past bookings, clients and reports stay.",
+      "soldOn": "Sold on",
+      "archivedOn": "Archived on",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. sold to a private buyer",
+      "deleteBlocked": "This vehicle has bookings, so it can't be deleted: its booking history would lose the vehicle. Mark it as sold instead.",
+      "markAsSold": "Mark as sold"
+    }
   },
   "staffTeamNew": {
     "checkingPermissions": "Checking permissions…",

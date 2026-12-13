@@ -174,7 +174,11 @@
     "status": {
       "ready": "Bereit",
       "preparing": "In Vorbereitung",
-      "onRent": "Vermietet"
+      "onRent": "Vermietet",
+      "outOfService": "Außer Betrieb",
+      "sold": "Verkauft",
+      "soldYear": "Verkauft {year}",
+      "archived": "Archiviert"
     },
     "field": {
       "registration": "Kennzeichen",
@@ -1580,7 +1584,8 @@
       "ready": "Bereit",
       "preparing": "In Vorbereitung",
       "onRent": "Vermietet",
-      "liveLabel": "Aktueller Fahrzeugstatus"
+      "liveLabel": "Aktueller Fahrzeugstatus",
+      "outOfService": "Außer Betrieb"
     },
     "buttons": {
       "edit": "Bearbeiten",
@@ -1599,7 +1604,15 @@
     "overLimitBanner": "Einige Fahrzeuge überschreiten das im Plan enthaltene Limit.",
     "overLimitBannerLink": "Plan upgraden",
     "overLimitChip": "Über Planlimit",
-    "plateToFollow": "Kennzeichen folgt"
+    "plateToFollow": "Kennzeichen folgt",
+    "lifecycle": {
+      "sold": "Verkauft",
+      "soldYear": "Verkauft {year}",
+      "archived": "Archiviert",
+      "tabActive": "Aktiv ({count})",
+      "tabRetired": "Verkauft & archiviert ({count})",
+      "noneRetired": "Keine verkauften oder archivierten Fahrzeuge."
+    }
   },
   "staffVehicleEdit": {
     "title": "Fahrzeug bearbeiten",
@@ -1662,7 +1675,21 @@
     "seatsLabel": "Sitzplätze",
     "berthsLabel": "Schlafplätze",
     "childBerthsLabel": "Davon für ein Kind",
-    "plateHelp": "Noch nicht zugelassen? Leer lassen und das Kennzeichen später eintragen."
+    "plateHelp": "Noch nicht zugelassen? Leer lassen und das Kennzeichen später eintragen.",
+    "lifecycle": {
+      "label": "Fahrzeugstatus",
+      "active": "Aktiv",
+      "sold": "Verkauft",
+      "archived": "Archiviert",
+      "activeHint": "Aktive Fahrzeuge sind buchbar und zählen für Ihren Tarif.",
+      "retiredHint": "Das Fahrzeug verschwindet aus Betrieb, Buchungs-Widget, neuen Buchungen, Erinnerungen und Ihrer Tarif-Zählung. Vergangene Buchungen, Kunden und Berichte bleiben erhalten.",
+      "soldOn": "Verkauft am",
+      "archivedOn": "Archiviert am",
+      "note": "Notiz (optional)",
+      "notePlaceholder": "z. B. an Privatkäufer verkauft",
+      "deleteBlocked": "Dieses Fahrzeug hat Buchungen und kann nicht gelöscht werden, sonst verliert der Buchungsverlauf das Fahrzeug. Markieren Sie es stattdessen als verkauft.",
+      "markAsSold": "Als verkauft markieren"
+    }
   },
   "staffTeamNew": {
     "checkingPermissions": "Berechtigungen werden geprüft…",

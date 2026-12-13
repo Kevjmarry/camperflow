@@ -41,6 +41,7 @@ interface Vehicle {
   name: string;
   registration_plate: string;
   status: VehicleStatus | null;
+  lifecycle_status?: string | null;
 }
 
 // Staff-owned overrides — separate from source_metadata (import-owned).
@@ -652,7 +653,7 @@ export default function BookingDetailPage() {
     try {
       const { data, error } = await supabase
         .from('vehicles')
-        .select('id, name, registration_plate, status')
+        .select('id, name, registration_plate, status, lifecycle_status')
         .order('name', { ascending: true });
       if (error) throw error;
       setVehicles((data || []) as Vehicle[]);
@@ -1658,7 +1659,9 @@ export default function BookingDetailPage() {
                     style={{ width: '100%' }}
                   >
                     <option value="">{t("vehicle.unassigned")}</option>
-                    {vehicles.map((vehicle) => (
+                    {/* Sold / archived vans can't take a booking; the booking's own van stays listed. */}
+                    {vehicles.filter((vehicle) => (vehicle.lifecycle_status ?? 'active') === 'active'
+                      || vehicle.id === booking?.vehicle_id || vehicle.id === formData.vehicle_id).map((vehicle) => (
                       <option key={vehicle.id} value={vehicle.id}>
                         {vehicle.name}{vehicle.registration_plate ? ` (${vehicle.registration_plate})` : ''}
                       </option>

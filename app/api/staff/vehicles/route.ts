@@ -44,6 +44,7 @@ export async function POST(request: NextRequest) {
         .from('vehicles')
         .select('id', { count: 'exact', head: true })
         .eq('company_id', callerProfile.company_id)
+        .eq('lifecycle_status', 'active')
 
       if ((vehicleCount ?? 0) >= vehicleLimit) {
         return NextResponse.json({ error: 'vehicle_limit_reached' }, { status: 402 })

@@ -143,7 +143,8 @@ export default function NewVehiclePage() {
         const { count: vehicleCount } = await supabase
           .from('vehicles')
           .select('id', { count: 'exact', head: true })
-          .eq('company_id', companyId);
+          .eq('company_id', companyId)
+          .eq('lifecycle_status', 'active');
 
         const vehicleLimit = (limitData.included_vehicles ?? 0) + (limitData.purchased_extra_vehicles ?? 0);
         if (vehicleLimit > 0 && (vehicleCount ?? 0) >= vehicleLimit) {

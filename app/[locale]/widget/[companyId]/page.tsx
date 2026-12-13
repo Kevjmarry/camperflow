@@ -141,6 +141,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     .from("vehicles")
     .select("id, name, registration")
     .eq("company_id", companyId)
+    .eq("lifecycle_status", "active")
     .order("name");
 
   if (settings.widget_vehicle_ids?.length) {

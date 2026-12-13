@@ -35,7 +35,7 @@ async function syncSubscription(supabase: Service, sub: Stripe.Subscription): Pr
     update.max_extra_vehicles = 0
     update.max_extra_staff = 0
     const [vehiclesRes, staffRes] = await Promise.all([
-      supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('company_id', company.id),
+      supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('company_id', company.id).eq('lifecycle_status', 'active'),
       supabase.from('staff_profiles').select('id', { count: 'exact', head: true }).eq('company_id', company.id).eq('active', true),
     ])
     update.over_limit = (vehiclesRes.count ?? 0) > p.vehicles || (staffRes.count ?? 0) > p.staff

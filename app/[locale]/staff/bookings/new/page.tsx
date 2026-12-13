@@ -158,6 +158,7 @@ export default function NewBookingPage() {
       const { data, error } = await supabase
         .from("vehicles")
         .select("*")
+        .eq("lifecycle_status", "active")
         .order("name", { ascending: true });
 
       if (error) throw error;

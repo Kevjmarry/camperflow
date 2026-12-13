@@ -22,6 +22,7 @@ export async function GET() {
     .from('vehicles')
     .select('id, name')
     .eq('company_id', profile.company_id)
+    .eq('lifecycle_status', 'active')
     .order('name')
 
   return NextResponse.json({ vehicles: vehicles ?? [] })

@@ -174,7 +174,11 @@
     "status": {
       "ready": "Připraveno",
       "preparing": "Příprava",
-      "onRent": "Pronajato"
+      "onRent": "Pronajato",
+      "outOfService": "Mimo provoz",
+      "sold": "Prodáno",
+      "soldYear": "Prodáno {year}",
+      "archived": "Archivováno"
     },
     "field": {
       "registration": "Registrace",
@@ -1580,7 +1584,8 @@
       "ready": "Připraveno",
       "preparing": "Příprava",
       "onRent": "Pronajato",
-      "liveLabel": "Aktuální stav vozidla"
+      "liveLabel": "Aktuální stav vozidla",
+      "outOfService": "Mimo provoz"
     },
     "buttons": {
       "edit": "Upravit",
@@ -1599,7 +1604,15 @@
     "overLimitBanner": "Některá vozidla překračují limit vašeho plánu.",
     "overLimitBannerLink": "Upgradovat plán",
     "overLimitChip": "Překročen limit plánu",
-    "plateToFollow": "SPZ bude doplněna"
+    "plateToFollow": "SPZ bude doplněna",
+    "lifecycle": {
+      "sold": "Prodáno",
+      "soldYear": "Prodáno {year}",
+      "archived": "Archivováno",
+      "tabActive": "Aktivní ({count})",
+      "tabRetired": "Prodané a archivované ({count})",
+      "noneRetired": "Žádná prodaná ani archivovaná vozidla."
+    }
   },
   "staffVehicleEdit": {
     "title": "Upravit vozidlo",
@@ -1662,7 +1675,21 @@
     "seatsLabel": "Místa k sezení",
     "berthsLabel": "Místa na spaní",
     "childBerthsLabel": "Z toho pro dítě",
-    "plateHelp": "Ještě není přihlášené? Nechte prázdné a SPZ doplňte později."
+    "plateHelp": "Ještě není přihlášené? Nechte prázdné a SPZ doplňte později.",
+    "lifecycle": {
+      "label": "Stav vozidla",
+      "active": "Aktivní",
+      "sold": "Prodáno",
+      "archived": "Archivováno",
+      "activeHint": "Aktivní vozidla lze rezervovat a počítají se do vašeho tarifu.",
+      "retiredHint": "Vozidlo zmizí z Provozu, rezervačního widgetu, nových rezervací, připomínek a z počtu ve vašem tarifu. Minulé rezervace, klienti a přehledy zůstávají.",
+      "soldOn": "Prodáno dne",
+      "archivedOn": "Archivováno dne",
+      "note": "Poznámka (nepovinné)",
+      "notePlaceholder": "např. prodáno soukromému kupci",
+      "deleteBlocked": "Toto vozidlo má rezervace, a proto ho nelze smazat: historie rezervací by o vozidlo přišla. Označte ho raději jako prodané.",
+      "markAsSold": "Označit jako prodané"
+    }
   },
   "staffTeamNew": {
     "checkingPermissions": "Kontrola oprávnění…",

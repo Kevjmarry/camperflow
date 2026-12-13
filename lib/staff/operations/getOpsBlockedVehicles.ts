@@ -56,6 +56,7 @@ export async function getOpsBlockedVehicles(): Promise<OpsBlockedVehicle[]> {
     .from('vehicles')
     .select('id, name, operational_hold')
     .eq('company_id', companyId as string)
+    .eq('lifecycle_status', 'active')
 
   if (vError) throw vError
 

@@ -174,7 +174,11 @@
     "status": {
       "ready": "Pripravené",
       "preparing": "Pripravuje sa",
-      "onRent": "V prenájme"
+      "onRent": "V prenájme",
+      "outOfService": "Mimo prevádzky",
+      "sold": "Predané",
+      "soldYear": "Predané {year}",
+      "archived": "Archivované"
     },
     "field": {
       "registration": "Evidenčné číslo",
@@ -1580,7 +1584,8 @@
       "ready": "Pripravené",
       "preparing": "Pripravuje sa",
       "onRent": "V prenájme",
-      "liveLabel": "Aktuálny stav vozidla"
+      "liveLabel": "Aktuálny stav vozidla",
+      "outOfService": "Mimo prevádzky"
     },
     "buttons": {
       "edit": "Upraviť",
@@ -1599,7 +1604,15 @@
     "overLimitBanner": "Niektoré vozidlá prekračujú zahrnutý limit plánu.",
     "overLimitBannerLink": "Upgradovať plán",
     "overLimitChip": "Nad limitom plánu",
-    "plateToFollow": "EČV bude doplnené"
+    "plateToFollow": "EČV bude doplnené",
+    "lifecycle": {
+      "sold": "Predané",
+      "soldYear": "Predané {year}",
+      "archived": "Archivované",
+      "tabActive": "Aktívne ({count})",
+      "tabRetired": "Predané a archivované ({count})",
+      "noneRetired": "Žiadne predané ani archivované vozidlá."
+    }
   },
   "staffVehicleEdit": {
     "title": "Upraviť vozidlo",
@@ -1662,7 +1675,21 @@
     "seatsLabel": "Miesta na sedenie",
     "berthsLabel": "Miesta na spanie",
     "childBerthsLabel": "Z toho pre dieťa",
-    "plateHelp": "Ešte nie je prihlásené? Nechajte prázdne a EČV doplňte neskôr."
+    "plateHelp": "Ešte nie je prihlásené? Nechajte prázdne a EČV doplňte neskôr.",
+    "lifecycle": {
+      "label": "Stav vozidla",
+      "active": "Aktívne",
+      "sold": "Predané",
+      "archived": "Archivované",
+      "activeHint": "Aktívne vozidlá sa dajú rezervovať a počítajú sa do vášho plánu.",
+      "retiredHint": "Vozidlo zmizne z Prevádzky, rezervačného widgetu, nových rezervácií, pripomienok a z počtu vo vašom pláne. Minulé rezervácie, klienti a prehľady zostávajú.",
+      "soldOn": "Predané dňa",
+      "archivedOn": "Archivované dňa",
+      "note": "Poznámka (nepovinné)",
+      "notePlaceholder": "napr. predané súkromnému kupcovi",
+      "deleteBlocked": "Toto vozidlo má rezervácie, preto ho nemožno vymazať: história rezervácií by vozidlo stratila. Označte ho radšej ako predané.",
+      "markAsSold": "Označiť ako predané"
+    }
   },
   "staffTeamNew": {
     "checkingPermissions": "Kontrola oprávnení…",
