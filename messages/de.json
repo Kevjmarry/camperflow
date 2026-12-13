@@ -3124,6 +3124,7 @@
       "total": "Gesamt inkl. MwSt.",
       "note": "Nur eine Schätzung. Der endgültige Preis wird mit Ihrer Buchung bestätigt.",
       "minStay": "Mindestaufenthalt für diese Daten: {n, plural, one {# Nacht} other {# Nächte}}.",
+      "minStayDays": "Mindestaufenthalt für diese Daten: {n, plural, one {# Tag} other {# Tage}}.",
       "extensionNights": "{name} × {pieces}: {count, plural, one {# weitere Nacht} other {# weitere Nächte}}",
       "extensionDays": "{name} × {pieces}: {count, plural, one {# weiterer Tag} other {# weitere Tage}}",
       "rebookDiscount": "Stammgast −{percent} %"
@@ -3147,6 +3148,7 @@
         "disabled": "Buchungsanfragen sind derzeit nicht möglich.",
         "invalid_dates": "Bitte prüfen Sie Ihre Daten.",
         "minStay": "Der Mindestaufenthalt für diese Daten beträgt {n, plural, one {# Nacht} other {# Nächte}}.",
+        "minStayDays": "Der Mindestaufenthalt für diese Daten beträgt {n, plural, one {# Tag} other {# Tage}}.",
         "terms_required": "Bitte akzeptieren Sie die AGB, um Ihre Anfrage zu senden.",
         "terms_outdated": "Die AGB wurden gerade aktualisiert. Bitte laden Sie die Seite neu und akzeptieren Sie die neue Version.",
         "adults": "Bitte geben Sie die Anzahl der Erwachsenen an (mindestens 1).",

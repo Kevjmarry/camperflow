@@ -44,6 +44,9 @@ export interface ContractSource {
   /** The rental company itself (Company page): name, address, email, registration and VAT ids. */
   company?: { name?: string | null; address?: string | null; email?: string | null; registration_id?: string | null; vat_id?: string | null } | null
   bookingNumber: string
+  /** The company's price unit (Pricing). 'day': the pickup and return days both count, so
+   *  {{rental.days}} is nights + 1 (Mon to Wed = 3 days). Default 'night'. */
+  priceUnit?: 'night' | 'day'
   pickupAt: string | null // ISO
   returnAt: string | null
   customer: { name: string | null; email: string | null; phone: string | null }
@@ -117,7 +120,8 @@ export function buildContractValues(src: ContractSource): ContractValues {
   const v = src.vehicle
   const [d1, d2] = src.drivers
   const address = [s(r?.street), [s(r?.postal_code), s(r?.city)].filter(Boolean).join(' '), s(r?.country)].filter(Boolean).join(', ')
-  const n = nights(src.pickupAt, src.returnAt, timeZone)
+  const nightCount = nights(src.pickupAt, src.returnAt, timeZone)
+  const n = nightCount !== null && src.priceUnit === 'day' ? nightCount + 1 : nightCount
   const hhmm = (t: string | null) => (t ? t.slice(0, 5) : '')
   const makeModel = [s(v?.make), s(v?.model)].filter(Boolean).join(' ') || s(v?.name)
   const sum = (kind: ContractLine['kind']) => {

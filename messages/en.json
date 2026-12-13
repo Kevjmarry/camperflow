@@ -3124,6 +3124,7 @@
       "total": "Total incl. VAT",
       "note": "Estimate only. The final price is confirmed with your booking.",
       "minStay": "Minimum stay for these dates: {n, plural, one {# night} other {# nights}}.",
+      "minStayDays": "Minimum stay for these dates: {n, plural, one {# day} other {# days}}.",
       "extensionNights": "{name} × {pieces}: {count, plural, one {# more night} other {# more nights}}",
       "extensionDays": "{name} × {pieces}: {count, plural, one {# more day} other {# more days}}",
       "rebookDiscount": "Returning guest −{percent}%"
@@ -3147,6 +3148,7 @@
         "disabled": "Booking requests are not available at the moment.",
         "invalid_dates": "Please check your dates.",
         "minStay": "The minimum stay for these dates is {n, plural, one {# night} other {# nights}}.",
+        "minStayDays": "The minimum stay for these dates is {n, plural, one {# day} other {# days}}.",
         "terms_required": "Please accept the terms & conditions to send your request.",
         "terms_outdated": "The terms & conditions were just updated. Please reload the page and accept the new version.",
         "adults": "Please enter the number of adults (at least 1).",

@@ -3124,6 +3124,7 @@
       "total": "Razem z VAT",
       "note": "To tylko szacunek. Ostateczna cena zostanie potwierdzona przy rezerwacji.",
       "minStay": "Minimalny pobyt w tych dniach: {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}.",
+      "minStayDays": "Minimalny pobyt w tych dniach: {n, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}.",
       "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej",
       "extensionDays": "{name} × {pieces}: o {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} więcej",
       "rebookDiscount": "Powracający gość −{percent}%"
@@ -3147,6 +3148,7 @@
         "disabled": "Prośby o rezerwację są obecnie niedostępne.",
         "invalid_dates": "Sprawdź terminy.",
         "minStay": "Minimalny pobyt w tych dniach to {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}.",
+        "minStayDays": "Minimalny pobyt w tych dniach to {n, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}.",
         "terms_required": "Zaakceptuj regulamin, aby wysłać prośbę.",
         "terms_outdated": "Regulamin został właśnie zaktualizowany. Odśwież stronę i zaakceptuj nową wersję.",
         "adults": "Podaj liczbę dorosłych (co najmniej 1).",

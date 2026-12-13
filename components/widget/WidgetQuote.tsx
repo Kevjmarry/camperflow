@@ -40,7 +40,7 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
   if (!q.ok) {
     return (
       <div data-testid="widget-quote" data-state="min-stay" role="status" style={box}>
-        {t('minStay', { n: q.minNights ?? 1 })}
+        {pricing.unit === 'day' ? t('minStayDays', { n: (q.minNights ?? 1) + 1 }) : t('minStay', { n: q.minNights ?? 1 })}
       </div>
     )
   }

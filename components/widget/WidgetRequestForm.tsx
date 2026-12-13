@@ -228,7 +228,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (options.terms && !termsAccepted) { setError(t('request.terms.required')); return }
     if (pricing) {
       const q = quote(pricing, { vehicleId, pickupDate, returnDate })
-      if (!q.ok && q.reason === 'min_stay') { setError(t('request.errors.minStay', { n: q.minNights ?? 1 })); return }
+      if (!q.ok && q.reason === 'min_stay') {
+        // Per-day companies: the stored minimum is in nights; guests see it as days (nights + 1).
+        setError(pricing.unit === 'day' ? t('request.errors.minStayDays', { n: (q.minNights ?? 1) + 1 }) : t('request.errors.minStay', { n: q.minNights ?? 1 }))
+        return
+      }
     }
 
     setSubmitting(true)
