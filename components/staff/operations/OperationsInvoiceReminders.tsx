@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import type { OpsInvoiceReminder } from '@/lib/staff/operations/getOpsInvoiceReminders'
 import type { OpsWhatsAppTemplates } from '@/lib/staff/operations/getOpsWhatsAppTemplates'
 import { replaceTemplatePlaceholders } from '@/lib/whatsapp/replaceTemplatePlaceholders'
+import { reminderMessage } from '@/lib/whatsapp/reminderDefaults'
 import { whatsappLink, reminderButtons } from '@/lib/customers/whatsapp'
 import WhatsAppLink from '@/components/WhatsAppLink'
 
@@ -70,8 +71,6 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
   }
 
   const FALLBACK_TEMPLATES = {
-    pre_arrival:    'Hello again, just a reminder that your {vehicle_name} pickup is tomorrow. We look forward to seeing you!',
-    return_prep:    'Hello again, just a reminder that your {vehicle_name} return is due tomorrow. Safe travels!',
     review_request: 'Hello again, thank you for renting the {vehicle_name}! We hope you enjoyed your trip. We\'d love if you could share your experience with a quick review.',
   }
 
@@ -81,10 +80,10 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
     if (r.type !== 'pre_arrival' && r.type !== 'return_prep' && r.type !== 'review_request') return null
     const template =
       r.type === 'pre_arrival'
-        ? (whatsappTemplates.pre_arrival ?? FALLBACK_TEMPLATES.pre_arrival)
+        ? reminderMessage(whatsappTemplates.pre_arrival, 'pre_arrival', locale)
         : r.type === 'review_request'
           ? (whatsappTemplates.review_request ?? FALLBACK_TEMPLATES.review_request)
-          : (whatsappTemplates.return_prep ?? FALLBACK_TEMPLATES.return_prep)
+          : reminderMessage(whatsappTemplates.return_prep, 'return_prep', locale)
     return replaceTemplatePlaceholders(template, {
       customer_name: r.customerName,
       vehicle_name: r.vehicleName,

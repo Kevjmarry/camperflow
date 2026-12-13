@@ -335,7 +335,12 @@
       "syncInterval": "Sync interval",
       "never": "Never",
       "lastSyncResult": "Last sync result",
-      "staleWarning": "Last sync is older than 26 hours — may be out of date"
+      "staleWarning": "Last sync is older than 26 hours — may be out of date",
+      "question": "Do you also take bookings for this van somewhere else (Booking.com, Airbnb, another booking system)?",
+      "answerNo": "No, only in CamperFlow",
+      "answerYes": "Yes",
+      "noHelp": "Using CamperFlow bookings only? Nothing to set up here. To show CamperFlow bookings in another calendar, use the export link on the van's page.",
+      "yesHelp": "Paste the van's calendar link (iCal, ends in .ics) from the other system. CamperFlow then blocks those dates so nobody double-books."
     },
     "icalExport": {
       "title": "Export calendar (iCal)",
@@ -348,7 +353,8 @@
       "replaced": "New link created. Update it wherever you used the old one.",
       "none": "No export link yet. An admin can create one.",
       "error": "Could not save. Please try again."
-    }
+    },
+    "plateToFollow": "Plate to follow"
   },
   "bookings": {
     "backToDashboardArrow": "Back to dashboard",
@@ -1068,7 +1074,9 @@
           "label": "Vehicle Photo (optional)",
           "hint": "Upload a photo of the vehicle",
           "selectedPrefix": "Selected: ",
-          "chooseFile": "Choose file"
+          "chooseFile": "Choose file",
+          "remove": "Remove photo",
+          "replace": "Choose another photo"
         },
         "field": {
           "name": "Vehicle Name *",
@@ -1088,7 +1096,9 @@
           "vehicleCategory": "Vehicle category",
           "vehicleCategoryMotorhome": "Motorhome",
           "vehicleCategoryCampervan": "Campervan",
-          "vehicleCategoryCaravan": "Caravan"
+          "vehicleCategoryCaravan": "Caravan",
+          "registrationPlateOptional": "Registration plate",
+          "plateHelp": "Not registered yet? Leave it empty and add the plate later. Bookings still work."
         },
         "status": {
           "ready": "Ready",
@@ -1588,7 +1598,8 @@
     },
     "overLimitBanner": "Some vehicles exceed your plan's included limit.",
     "overLimitBannerLink": "Upgrade plan",
-    "overLimitChip": "Over plan limit"
+    "overLimitChip": "Over plan limit",
+    "plateToFollow": "Plate to follow"
   },
   "staffVehicleEdit": {
     "title": "Edit vehicle",
@@ -1650,7 +1661,8 @@
     "vehicleCategoryMotorhome": "Motorhome",
     "vehicleCategoryCampervan": "Campervan",
     "vehicleCategoryCaravan": "Caravan",
-    "childBerthsLabel": "Of which for a child"
+    "childBerthsLabel": "Of which for a child",
+    "plateHelp": "Not registered yet? Leave it empty and add the plate later."
   },
   "staffTeamNew": {
     "checkingPermissions": "Checking permissions…",
@@ -2091,20 +2103,20 @@
         "customWindowHelper": "For bookings with their own arrangement, such as paying at pickup. Shown on the booking page."
       },
       "preArrival": {
-        "label": "Enable pre-arrival message reminders",
-        "helper": "Sent the day before pickup.",
-        "windowLabel": "Reminder window (days before pickup)",
-        "windowHelper": "Show this booking in the reminders list this many days before pickup.",
-        "templateLabel": "Message template",
+        "label": "Remind me to message the guest before pickup",
+        "helper": "CamperFlow does not send this message itself. The booking shows up in Operations with the message ready, and you send it on WhatsApp with one tap.",
+        "windowLabel": "Remind me this many days before pickup",
+        "windowHelper": "Example: 2 → pickup on Saturday, reminder from Thursday until you send it.",
+        "templateLabel": "Message the guest gets",
         "templateHelper": "Available placeholders: '{customer_name}', '{vehicle_name}', '{booking_code}', '{pickup_date}', '{return_date}', '{guest_link}', '{map_link}'",
         "templatePlaceholder": "Hello again, your '{vehicle_name}' pickup is tomorrow…"
       },
       "returnPrep": {
-        "label": "Enable return-prep message reminders",
-        "helper": "Sent the day before return.",
-        "windowLabel": "Reminder window (days before return)",
-        "windowHelper": "Show this booking in the reminders list this many days before return.",
-        "templateLabel": "Message template",
+        "label": "Remind me to message the guest before return",
+        "helper": "CamperFlow does not send this message itself. The booking shows up in Operations with the message ready, and you send it on WhatsApp with one tap.",
+        "windowLabel": "Remind me this many days before return",
+        "windowHelper": "Example: 1 → return on Sunday, reminder from Saturday until you send it.",
+        "templateLabel": "Message the guest gets",
         "templateHelper": "Available placeholders: '{customer_name}', '{vehicle_name}', '{booking_code}', '{pickup_date}', '{return_date}', '{guest_link}', '{map_link}'",
         "templatePlaceholder": "Hello again, your '{vehicle_name}' return is tomorrow…"
       },
@@ -2123,7 +2135,28 @@
       },
       "moreOptions": "More options",
       "fewerOptions": "Fewer options",
-      "editMessage": "Edit message"
+      "editMessage": "Edit message",
+      "msg": {
+        "ready": "This is the ready-made message. Keep it, or change it as you like.",
+        "insert": "Insert:",
+        "reset": "Use the ready-made message",
+        "preview": "What the guest gets (example):",
+        "ph": {
+          "customer_name": "Guest name",
+          "vehicle_name": "Van",
+          "pickup_date": "Pickup date",
+          "return_date": "Return date",
+          "guest_link": "Trip page link",
+          "booking_code": "Booking number",
+          "map_link": "Map link"
+        },
+        "sample": {
+          "customer_name": "Anna",
+          "vehicle_name": "Camper 1",
+          "pickup_date": "14 June 2027",
+          "return_date": "21 June 2027"
+        }
+      }
     },
     "extrasCatalog": {
       "title": "Extras catalog",
@@ -4762,7 +4795,7 @@
     "pause": "pause",
     "resume": "resume",
     "remove": "Remove",
-    "addTitle": "Add slots",
+    "addTitle": "Add or change single slots",
     "kind": "Type",
     "time": "Start time",
     "capacity": "Bookings per slot",
@@ -4778,6 +4811,18 @@
       "values": "Check the time, the number of bookings (1–50), the days and the hours (0–336).",
       "duplicate": "These slots already exist.",
       "save": "Could not save."
+    },
+    "gen": {
+      "title": "Create your slots",
+      "helper": "Say when you hand vans over and how long one handover takes. CamperFlow makes the slots for the days you tick. You can still pause or remove single slots below.",
+      "pickupFrom": "Pickups from",
+      "pickupTo": "Pickups until",
+      "returnFrom": "Returns from",
+      "returnTo": "Returns until",
+      "minutes": "One handover takes (minutes)",
+      "staff": "Staff for handovers at the same time",
+      "replace": "Replace my current slots",
+      "create": "Create slots"
     }
   },
   "autoTranslate": {

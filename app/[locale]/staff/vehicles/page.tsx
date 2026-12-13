@@ -417,7 +417,7 @@ export default function VehiclesPage() {
                         fontSize: '14px',
                         color: 'rgb(var(--muted))'
                       }}>
-                        {vehicle.registration_plate}
+                        {vehicle.registration_plate || t('plateToFollow')}
                       </p>
                     </div>
                   </div>

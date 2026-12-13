@@ -1326,7 +1326,7 @@ export default function BookingDetailPage() {
                   <div style={{ fontSize: '15px', fontWeight: 500 }}>
                     {vehicleInfo ? (
                       <span style={{ color: 'rgb(var(--text))' }}>
-                        {vehicleInfo.name} ({vehicleInfo.registration_plate})
+                        {vehicleInfo.name}{vehicleInfo.registration_plate ? ` (${vehicleInfo.registration_plate})` : ''}
                       </span>
                     ) : (
                       <span style={{ color: 'rgb(var(--muted))' }}>{t("vehicle.unassigned")}</span>
@@ -1660,7 +1660,7 @@ export default function BookingDetailPage() {
                     <option value="">{t("vehicle.unassigned")}</option>
                     {vehicles.map((vehicle) => (
                       <option key={vehicle.id} value={vehicle.id}>
-                        {vehicle.name} ({vehicle.registration_plate})
+                        {vehicle.name}{vehicle.registration_plate ? ` (${vehicle.registration_plate})` : ''}
                       </option>
                     ))}
                   </select>

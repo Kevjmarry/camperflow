@@ -14,6 +14,7 @@ import PaymentSettings from "@/components/staff/company/PaymentSettings";
 import DataExportSection from "@/components/staff/company/DataExportSection";
 import YourDocuments from "@/components/staff/documents/YourDocuments";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
+import ReminderMessageEditor from "@/components/staff/company/ReminderMessageEditor";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -956,24 +957,8 @@ export default function CompanySettingsPage() {
                       {t("reminders.editMessage")} {openFold.preArrival ? "▾" : "▸"}
                     </button>
                     {openFold.preArrival && (
-                    <div>
-                    <label htmlFor="pre_arrival_template" className="label">
-                      {t("reminders.preArrival.templateLabel")}
-                    </label>
-                    <textarea
-                      id="pre_arrival_template"
-                      className="input"
-                      rows={4}
-                      placeholder={t("reminders.preArrival.templatePlaceholder")}
-                      value={preArrivalTemplate}
-                      onChange={(e) => setPreArrivalTemplate(e.target.value)}
-                      disabled={!isAdmin}
-                      style={{ width: "100%", maxWidth: "560px", resize: "vertical", fontFamily: "inherit" }}
-                    />
-                    <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>
-                      {t("reminders.preArrival.templateHelper")}
-                    </p>
-                  </div>
+                    <ReminderMessageEditor id="pre_arrival_template" kind="pre_arrival" label={t("reminders.preArrival.templateLabel")}
+                      value={preArrivalTemplate} onChange={setPreArrivalTemplate} disabled={!isAdmin} />
                     )}
                   </div>
                 </div>
@@ -1015,24 +1000,8 @@ export default function CompanySettingsPage() {
                       {t("reminders.editMessage")} {openFold.returnPrep ? "▾" : "▸"}
                     </button>
                     {openFold.returnPrep && (
-                    <div>
-                    <label htmlFor="return_prep_template" className="label">
-                      {t("reminders.returnPrep.templateLabel")}
-                    </label>
-                    <textarea
-                      id="return_prep_template"
-                      className="input"
-                      rows={4}
-                      placeholder={t("reminders.returnPrep.templatePlaceholder")}
-                      value={returnPrepTemplate}
-                      onChange={(e) => setReturnPrepTemplate(e.target.value)}
-                      disabled={!isAdmin}
-                      style={{ width: "100%", maxWidth: "560px", resize: "vertical", fontFamily: "inherit" }}
-                    />
-                    <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>
-                      {t("reminders.returnPrep.templateHelper")}
-                    </p>
-                  </div>
+                    <ReminderMessageEditor id="return_prep_template" kind="return_prep" label={t("reminders.returnPrep.templateLabel")}
+                      value={returnPrepTemplate} onChange={setReturnPrepTemplate} disabled={!isAdmin} />
                     )}
                   </div>
                 </div>

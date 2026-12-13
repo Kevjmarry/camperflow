@@ -149,11 +149,6 @@ export default function EditVehiclePage() {
       return;
     }
 
-    if (!formData.registration_plate.trim()) {
-      setError("Registration plate is required");
-      setSaving(false);
-      return;
-    }
 
     if (!id) {
       setError("Invalid vehicle ID");
@@ -164,7 +159,7 @@ export default function EditVehiclePage() {
     try {
       const updateData: any = {
         name: formData.name.trim(),
-        registration_plate: formData.registration_plate.trim().toUpperCase(),
+        registration_plate: formData.registration_plate.trim().toUpperCase() || null,
       };
 
       if (formData.make) updateData.make = formData.make.trim();
@@ -275,10 +270,9 @@ export default function EditVehiclePage() {
                 placeholder="e.g. ABC-123"
                 value={formData.registration_plate}
                 onChange={handleChange}
-                required
                 style={{ width: "100%" }}
               />
-              <p className="helper-text">Vehicle registration number or license plate</p>
+              <p className="helper-text">Vehicle registration number or license plate (leave empty if not registered yet)</p>
             </div>
 
             <div>

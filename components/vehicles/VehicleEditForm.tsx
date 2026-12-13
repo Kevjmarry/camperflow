@@ -192,10 +192,11 @@ export default function VehicleEditForm({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [calendarSyncUrl, setCalendarSyncUrl] = useState(initialCalendarSyncUrl);
+  const [otherCalendar, setOtherCalendar] = useState(!!initialCalendarSyncUrl);
 
   // Sync when the page finishes loading the saved URL asynchronously
   useEffect(() => {
-    if (initialCalendarSyncUrl) setCalendarSyncUrl(initialCalendarSyncUrl);
+    if (initialCalendarSyncUrl) { setCalendarSyncUrl(initialCalendarSyncUrl); setOtherCalendar(true); }
   }, [initialCalendarSyncUrl]);
 
   // ── Style objects ────────────────────────────────────────────────────────
@@ -267,8 +268,9 @@ export default function VehicleEditForm({
         <input
           id="registration_plate" name="registration_plate" type="text"
           value={formData.registration_plate} onChange={onChange}
-          placeholder={t("registrationPlatePlaceholder")} required style={inputStyle}
+          placeholder={t("registrationPlatePlaceholder")} style={inputStyle}
         />
+        <p style={{ fontSize: "13px", color: "rgb(var(--muted))", marginTop: "var(--space-1)" }}>{t("plateHelp")}</p>
       </div>
 
       {/* Vehicle category */}
@@ -559,6 +561,23 @@ export default function VehicleEditForm({
           {tCal("title")}
         </div>
 
+        {/* Item 16: only for vans also booked elsewhere; hidden unless the answer is Yes. */}
+        <div data-testid="vehicle-other-calendar" style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+          <span style={{ fontSize: "14px", color: "rgb(var(--text))" }}>{tCal("question")}</span>
+          <div style={{ display: "flex", gap: "var(--space-4)", flexWrap: "wrap" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}>
+              <input type="radio" name="other_calendar" data-testid="vehicle-other-calendar-no" checked={!otherCalendar} onChange={() => setOtherCalendar(false)} />
+              {tCal("answerNo")}
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}>
+              <input type="radio" name="other_calendar" data-testid="vehicle-other-calendar-yes" checked={otherCalendar} onChange={() => setOtherCalendar(true)} />
+              {tCal("answerYes")}
+            </label>
+          </div>
+          <span style={{ fontSize: "12px", color: "rgb(var(--muted))" }}>{otherCalendar ? tCal("yesHelp") : tCal("noHelp")}</span>
+        </div>
+
+        {otherCalendar && (<>
         {/* URL input + manual import button */}
         <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
           <input
@@ -674,6 +693,7 @@ export default function VehicleEditForm({
             {tCal("noUrlToSync")}
           </div>
         )}
+        </>)}
       </div>
       {/* ── End Calendar Sync ─────────────────────────────────────────────── */}
 

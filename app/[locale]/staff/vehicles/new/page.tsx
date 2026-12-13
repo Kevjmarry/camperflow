@@ -33,6 +33,14 @@ export default function NewVehiclePage() {
   const [overLimit, setOverLimit] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
+  // Item 15: show the chosen photo before saving (object URL, freed when it changes).
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!selectedPhoto) { setPhotoPreview(null); return; }
+    const url = URL.createObjectURL(selectedPhoto);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [selectedPhoto]);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -151,7 +159,7 @@ export default function NewVehiclePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: formData.name,
-          registration_plate: formData.registration_plate,
+          registration_plate: formData.registration_plate.trim() || null,
           vehicle_category: formData.vehicle_category,
           make: formData.make,
           model: formData.model,
@@ -297,6 +305,18 @@ export default function NewVehiclePage() {
             {/* Photo */}
             <div>
               <label htmlFor="photo" style={labelStyle}>{t('photo.label')}</label>
+              {photoPreview && (
+                <div style={{ marginBottom: 'var(--space-3)', display: 'flex', alignItems: 'flex-end', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photoPreview} alt={formData.name || t('photo.label')} data-testid="vehicle-photo-preview"
+                    style={{ width: '100%', maxWidth: 320, height: 'auto', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))' }} />
+                  <button type="button" className="btn btn-secondary" data-testid="vehicle-photo-remove" disabled={submitting}
+                    onClick={() => { setSelectedPhoto(null); if (photoInputRef.current) photoInputRef.current.value = ''; }}
+                    style={{ fontSize: '14px' }}>
+                    {t('photo.remove')}
+                  </button>
+                </div>
+              )}
               <input
                 ref={photoInputRef}
                 type="file" id="photo" accept="image/*"
@@ -311,7 +331,7 @@ export default function NewVehiclePage() {
                 className="btn btn-secondary"
                 style={{ fontSize: '14px', cursor: submitting ? 'not-allowed' : 'pointer' }}
               >
-                {t('photo.chooseFile')}
+                {photoPreview ? t('photo.replace') : t('photo.chooseFile')}
               </button>
               <p style={{ fontSize: '13px', color: 'rgb(var(--muted))', marginTop: 'var(--space-2)' }}>
                 {selectedPhoto ? `${t('photo.selectedPrefix')}${selectedPhoto.name}` : t('photo.hint')}
@@ -330,12 +350,13 @@ export default function NewVehiclePage() {
 
             {/* Registration plate */}
             <div>
-              <label htmlFor="registration_plate" style={labelStyle}>{withRequired(t('field.registrationPlate'))}</label>
+              <label htmlFor="registration_plate" style={labelStyle}>{t('field.registrationPlateOptional')}</label>
               <input
-                type="text" id="registration_plate" value={formData.registration_plate} required disabled={submitting}
+                type="text" id="registration_plate" data-testid="vehicle-plate" value={formData.registration_plate} disabled={submitting}
                 onChange={(e) => setFormData({ ...formData, registration_plate: e.target.value })}
                 style={inputStyle}
               />
+              <p style={{ fontSize: '13px', color: 'rgb(var(--muted))', marginTop: 'var(--space-1)' }}>{t('field.plateHelp')}</p>
             </div>
 
             {/* Make / Model */}

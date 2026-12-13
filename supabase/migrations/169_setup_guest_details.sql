@@ -14,6 +14,9 @@
 --    map_link, driver_min_licence_years, deposit_amount, booking_currency; companies.address.
 --    (The same details are in the guest's booking emails and contract already.)
 --
+-- 5. vehicles.registration_plate becomes optional (item 17: vans ordered but not registered yet).
+--    No-op if it is optional already. Screens show "Plate to follow" when it is empty.
+--
 -- Same rules as before: no new policies (company_settings and vehicles RLS unchanged); anon gets
 -- only the columns guest pages need (column grants as in 091). No functions, no service-role key.
 --
@@ -23,6 +26,9 @@ BEGIN;
 
 ALTER TABLE public.vehicles
   ADD COLUMN child_berths smallint CHECK (child_berths IS NULL OR child_berths BETWEEN 0 AND 10);
+
+ALTER TABLE public.vehicles
+  ALTER COLUMN registration_plate DROP NOT NULL;
 
 ALTER TABLE public.company_settings
   ADD COLUMN deposit_return_days smallint CHECK (deposit_return_days IS NULL OR deposit_return_days BETWEEN 0 AND 90),

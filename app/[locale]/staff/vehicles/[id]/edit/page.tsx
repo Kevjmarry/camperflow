@@ -474,7 +474,7 @@ export default function EditVehiclePage({
         .from("vehicles")
         .update({
           name: formData.name,
-          registration_plate: formData.registration_plate,
+          registration_plate: formData.registration_plate.trim() || null,
           vehicle_category: formData.vehicle_category,
           make: formData.make || null,
           model: formData.model || null,

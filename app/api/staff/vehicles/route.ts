@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
       .insert({
         company_id: callerProfile.company_id,
         name,
-        registration_plate,
+        registration_plate: typeof registration_plate === 'string' && registration_plate.trim() ? registration_plate.trim() : null,
         vehicle_category: vehicle_category ?? 'motorhome',
         make,
         model,

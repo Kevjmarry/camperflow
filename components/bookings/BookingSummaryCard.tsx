@@ -140,7 +140,7 @@ export function BookingSummaryCard({ booking, selectedVehicle, locale, t, operat
           <span>{t("summary.vehicle")}:</span>{' '}
           {selectedVehicle ? (
             <span style={{ color: 'rgb(var(--text))' }}>
-              {selectedVehicle.name} ({selectedVehicle.registration_plate})
+              {selectedVehicle.name}{selectedVehicle.registration_plate ? ` (${selectedVehicle.registration_plate})` : ''}
             </span>
           ) : (
             <span style={{ color: 'rgb(var(--text))' }}>{t("vehicle.unassigned")}</span>

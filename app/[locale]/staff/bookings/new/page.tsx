@@ -503,7 +503,7 @@ export default function NewBookingPage() {
                     <option value="">{t("vehicle.unassigned")}</option>
                     {vehicles.map((vehicle) => (
                       <option key={vehicle.id} value={vehicle.id}>
-                        {vehicle.name} ({vehicle.registration_plate})
+                        {vehicle.name}{vehicle.registration_plate ? ` (${vehicle.registration_plate})` : ''}
                       </option>
                     ))}
                   </select>

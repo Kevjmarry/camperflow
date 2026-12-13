@@ -806,7 +806,7 @@ export default function VehicleDetailPage({
                   </span>
                 </div>
                 <p style={{ marginTop: "var(--space-2)", color: "rgb(var(--muted))" }}>
-                  {vehicle.registration_plate}
+                  {vehicle.registration_plate || t('plateToFollow')}
                 </p>
               </div>
 

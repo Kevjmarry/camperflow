@@ -335,7 +335,12 @@
       "syncInterval": "Sync-Intervall",
       "never": "Nie",
       "lastSyncResult": "Letztes Sync-Ergebnis",
-      "staleWarning": "Letzte Synchronisierung vor mehr als 26 Stunden — möglicherweise nicht aktuell"
+      "staleWarning": "Letzte Synchronisierung vor mehr als 26 Stunden — möglicherweise nicht aktuell",
+      "question": "Nehmen Sie für dieses Fahrzeug auch anderswo Buchungen an (Booking.com, Airbnb, ein anderes Buchungssystem)?",
+      "answerNo": "Nein, nur in CamperFlow",
+      "answerYes": "Ja",
+      "noHelp": "Nur CamperFlow-Buchungen? Hier ist nichts einzurichten. Um CamperFlow-Buchungen in einem anderen Kalender zu zeigen, nutzen Sie den Export-Link auf der Fahrzeugseite.",
+      "yesHelp": "Fügen Sie den Kalender-Link des Fahrzeugs (iCal, endet auf .ics) aus dem anderen System ein. CamperFlow sperrt dann diese Tage, damit nichts doppelt gebucht wird."
     },
     "icalExport": {
       "title": "Kalender exportieren (iCal)",
@@ -348,7 +353,8 @@
       "replaced": "Neuer Link erstellt. Ersetzen Sie den alten Link überall, wo Sie ihn verwendet haben.",
       "none": "Noch kein Export-Link. Ein Admin kann einen erstellen.",
       "error": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut."
-    }
+    },
+    "plateToFollow": "Kennzeichen folgt"
   },
   "bookings": {
     "backToDashboardArrow": "Zurück zum Dashboard",
@@ -1068,7 +1074,9 @@
           "label": "Fahrzeugfoto (optional)",
           "hint": "Laden Sie ein Foto des Fahrzeugs hoch",
           "selectedPrefix": "Ausgewählt: ",
-          "chooseFile": "Datei auswählen"
+          "chooseFile": "Datei auswählen",
+          "remove": "Foto entfernen",
+          "replace": "Anderes Foto wählen"
         },
         "field": {
           "name": "Fahrzeugname *",
@@ -1088,7 +1096,9 @@
           "vehicleCategory": "Fahrzeugkategorie",
           "vehicleCategoryMotorhome": "Wohnmobil",
           "vehicleCategoryCampervan": "Campervan",
-          "vehicleCategoryCaravan": "Wohnwagen"
+          "vehicleCategoryCaravan": "Wohnwagen",
+          "registrationPlateOptional": "Kennzeichen",
+          "plateHelp": "Noch nicht zugelassen? Leer lassen und das Kennzeichen später eintragen. Buchungen funktionieren trotzdem."
         },
         "status": {
           "ready": "Bereit",
@@ -1588,7 +1598,8 @@
     },
     "overLimitBanner": "Einige Fahrzeuge überschreiten das im Plan enthaltene Limit.",
     "overLimitBannerLink": "Plan upgraden",
-    "overLimitChip": "Über Planlimit"
+    "overLimitChip": "Über Planlimit",
+    "plateToFollow": "Kennzeichen folgt"
   },
   "staffVehicleEdit": {
     "title": "Fahrzeug bearbeiten",
@@ -1650,7 +1661,8 @@
     "maxWeightLabel": "Zul. Gesamtgewicht (kg)",
     "seatsLabel": "Sitzplätze",
     "berthsLabel": "Schlafplätze",
-    "childBerthsLabel": "Davon für ein Kind"
+    "childBerthsLabel": "Davon für ein Kind",
+    "plateHelp": "Noch nicht zugelassen? Leer lassen und das Kennzeichen später eintragen."
   },
   "staffTeamNew": {
     "checkingPermissions": "Berechtigungen werden geprüft…",
@@ -2091,20 +2103,20 @@
         "customWindowHelper": "Für Buchungen mit eigener Vereinbarung, z. B. Zahlung bei Abholung. Wird auf der Buchungsseite angezeigt."
       },
       "preArrival": {
-        "label": "Vorankunfts-Nachrichten-Erinnerungen aktivieren",
-        "helper": "Wird am Tag vor der Abholung gesendet.",
-        "windowLabel": "Erinnerungszeitraum (Tage vor Abholung)",
-        "windowHelper": "Diese Buchung so viele Tage vor der Abholung in der Erinnerungsliste anzeigen.",
-        "templateLabel": "Nachrichtenvorlage",
+        "label": "Mich erinnern, dem Gast vor der Abholung zu schreiben",
+        "helper": "CamperFlow verschickt diese Nachricht nicht selbst. Die Buchung erscheint unter Betrieb mit fertiger Nachricht, und Sie senden sie mit einem Tipp über WhatsApp.",
+        "windowLabel": "So viele Tage vor der Abholung erinnern",
+        "windowHelper": "Beispiel: 2 → Abholung am Samstag, Erinnerung ab Donnerstag, bis Sie sie senden.",
+        "templateLabel": "Nachricht an den Gast",
         "templateHelper": "Verfügbare Platzhalter: '{customer_name}', '{vehicle_name}', '{booking_code}', '{pickup_date}', '{return_date}', '{guest_link}', '{map_link}'",
         "templatePlaceholder": "Hallo '{customer_name}', Ihre Abholung für '{vehicle_name}' ist morgen…"
       },
       "returnPrep": {
-        "label": "Rückgabevorbereitung-Nachrichten-Erinnerungen aktivieren",
-        "helper": "Wird am Tag vor der Rückgabe gesendet.",
-        "windowLabel": "Erinnerungszeitraum (Tage vor Rückgabe)",
-        "windowHelper": "Diese Buchung so viele Tage vor der Rückgabe in der Erinnerungsliste anzeigen.",
-        "templateLabel": "Nachrichtenvorlage",
+        "label": "Mich erinnern, dem Gast vor der Rückgabe zu schreiben",
+        "helper": "CamperFlow verschickt diese Nachricht nicht selbst. Die Buchung erscheint unter Betrieb mit fertiger Nachricht, und Sie senden sie mit einem Tipp über WhatsApp.",
+        "windowLabel": "So viele Tage vor der Rückgabe erinnern",
+        "windowHelper": "Beispiel: 1 → Rückgabe am Sonntag, Erinnerung ab Samstag, bis Sie sie senden.",
+        "templateLabel": "Nachricht an den Gast",
         "templateHelper": "Verfügbare Platzhalter: '{customer_name}', '{vehicle_name}', '{booking_code}', '{pickup_date}', '{return_date}', '{guest_link}', '{map_link}'",
         "templatePlaceholder": "Hallo '{customer_name}', Ihre Rückgabe für '{vehicle_name}' ist morgen…"
       },
@@ -2123,7 +2135,28 @@
       },
       "moreOptions": "Weitere Optionen",
       "fewerOptions": "Weniger Optionen",
-      "editMessage": "Nachricht bearbeiten"
+      "editMessage": "Nachricht bearbeiten",
+      "msg": {
+        "ready": "Das ist die fertige Nachricht. Behalten Sie sie oder ändern Sie sie nach Wunsch.",
+        "insert": "Einfügen:",
+        "reset": "Fertige Nachricht verwenden",
+        "preview": "Das bekommt der Gast (Beispiel):",
+        "ph": {
+          "customer_name": "Name des Gastes",
+          "vehicle_name": "Fahrzeug",
+          "pickup_date": "Abholdatum",
+          "return_date": "Rückgabedatum",
+          "guest_link": "Link zur Reiseseite",
+          "booking_code": "Buchungsnummer",
+          "map_link": "Kartenlink"
+        },
+        "sample": {
+          "customer_name": "Anna",
+          "vehicle_name": "Camper 1",
+          "pickup_date": "14. Juni 2027",
+          "return_date": "21. Juni 2027"
+        }
+      }
     },
     "extrasCatalog": {
       "title": "Extras-Katalog",
@@ -4762,7 +4795,7 @@
     "pause": "pausieren",
     "resume": "fortsetzen",
     "remove": "Entfernen",
-    "addTitle": "Zeitfenster hinzufügen",
+    "addTitle": "Einzelne Zeiten hinzufügen oder ändern",
     "kind": "Art",
     "time": "Startzeit",
     "capacity": "Buchungen pro Zeitfenster",
@@ -4778,6 +4811,18 @@
       "values": "Prüfen Sie Zeit, Anzahl Buchungen (1–50), Tage und Stunden (0–336).",
       "duplicate": "Diese Zeitfenster gibt es schon.",
       "save": "Speichern fehlgeschlagen."
+    },
+    "gen": {
+      "title": "Zeiten erstellen",
+      "helper": "Geben Sie an, wann Sie Fahrzeuge übergeben und wie lange eine Übergabe dauert. CamperFlow erstellt die Zeiten für die angekreuzten Tage. Einzelne Zeiten können Sie unten pausieren oder entfernen.",
+      "pickupFrom": "Abholungen ab",
+      "pickupTo": "Abholungen bis",
+      "returnFrom": "Rückgaben ab",
+      "returnTo": "Rückgaben bis",
+      "minutes": "Eine Übergabe dauert (Minuten)",
+      "staff": "Mitarbeiter für gleichzeitige Übergaben",
+      "replace": "Meine bisherigen Zeiten ersetzen",
+      "create": "Zeiten erstellen"
     }
   },
   "autoTranslate": {

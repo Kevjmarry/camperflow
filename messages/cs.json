@@ -335,7 +335,12 @@
       "syncInterval": "Interval synchronizace",
       "never": "Nikdy",
       "lastSyncResult": "Výsledek poslední synchronizace",
-      "staleWarning": "Poslední synchronizace je starší než 26 hodin — může být neaktuální"
+      "staleWarning": "Poslední synchronizace je starší než 26 hodin — může být neaktuální",
+      "question": "Přijímáte rezervace na toto vozidlo i jinde (Booking.com, Airbnb, jiný rezervační systém)?",
+      "answerNo": "Ne, jen v CamperFlow",
+      "answerYes": "Ano",
+      "noHelp": "Používáte jen rezervace v CamperFlow? Tady nic nenastavujte. Chcete-li rezervace z CamperFlow vidět v jiném kalendáři, použijte exportní odkaz na stránce vozidla.",
+      "yesHelp": "Vložte odkaz na kalendář vozidla (iCal, končí na .ics) z druhého systému. CamperFlow pak tyto dny zablokuje, aby nevznikla dvojí rezervace."
     },
     "icalExport": {
       "title": "Export kalendáře (iCal)",
@@ -348,7 +353,8 @@
       "replaced": "Nový odkaz vytvořen. Nahraďte starý všude, kde jste ho použili.",
       "none": "Zatím žádný odkaz pro export. Admin ho může vytvořit.",
       "error": "Uložení se nezdařilo. Zkuste to znovu."
-    }
+    },
+    "plateToFollow": "SPZ bude doplněna"
   },
   "bookings": {
     "backToDashboardArrow": "Zpět na přehled",
@@ -1068,7 +1074,9 @@
           "label": "Fotografie vozidla (volitelné)",
           "hint": "Nahrajte fotografii vozidla",
           "selectedPrefix": "Vybráno: ",
-          "chooseFile": "Vybrat soubor"
+          "chooseFile": "Vybrat soubor",
+          "remove": "Odebrat fotku",
+          "replace": "Vybrat jinou fotku"
         },
         "field": {
           "name": "Název vozidla *",
@@ -1088,7 +1096,9 @@
           "vehicleCategory": "Kategorie vozidla",
           "vehicleCategoryMotorhome": "Obytný automobil",
           "vehicleCategoryCampervan": "Campervan",
-          "vehicleCategoryCaravan": "Karavan"
+          "vehicleCategoryCaravan": "Karavan",
+          "registrationPlateOptional": "SPZ",
+          "plateHelp": "Ještě není přihlášené? Nechte prázdné a SPZ doplňte později. Rezervace fungují i tak."
         },
         "status": {
           "ready": "Připraveno",
@@ -1588,7 +1598,8 @@
     },
     "overLimitBanner": "Některá vozidla překračují limit vašeho plánu.",
     "overLimitBannerLink": "Upgradovat plán",
-    "overLimitChip": "Překročen limit plánu"
+    "overLimitChip": "Překročen limit plánu",
+    "plateToFollow": "SPZ bude doplněna"
   },
   "staffVehicleEdit": {
     "title": "Upravit vozidlo",
@@ -1650,7 +1661,8 @@
     "maxWeightLabel": "Největší přípustná hmotnost (kg)",
     "seatsLabel": "Místa k sezení",
     "berthsLabel": "Místa na spaní",
-    "childBerthsLabel": "Z toho pro dítě"
+    "childBerthsLabel": "Z toho pro dítě",
+    "plateHelp": "Ještě není přihlášené? Nechte prázdné a SPZ doplňte později."
   },
   "staffTeamNew": {
     "checkingPermissions": "Kontrola oprávnění…",
@@ -2091,20 +2103,20 @@
         "customWindowHelper": "Pro rezervace s vlastní dohodou, například platba při převzetí. Zobrazuje se na stránce rezervace."
       },
       "preArrival": {
-        "label": "Povolit připomínky zprávy před příjezdem",
-        "helper": "Odesláno den před vyzvednutím.",
-        "windowLabel": "Okno připomínky (dní před vyzvednutím)",
-        "windowHelper": "Zobrazovat tuto rezervaci v seznamu připomínek tolik dní před vyzvednutím.",
-        "templateLabel": "Šablona zprávy",
+        "label": "Připomenout mi napsat hostovi před převzetím",
+        "helper": "CamperFlow tuto zprávu sám neposílá. Rezervace se zobrazí v Provozu s připravenou zprávou a vy ji jedním klepnutím pošlete přes WhatsApp.",
+        "windowLabel": "Připomenout tolik dní před převzetím",
+        "windowHelper": "Příklad: 2 → převzetí v sobotu, připomínka od čtvrtka, dokud zprávu nepošlete.",
+        "templateLabel": "Zpráva pro hosta",
         "templateHelper": "Dostupné zástupné symboly: '{customer_name}', '{vehicle_name}', '{booking_code}', '{pickup_date}', '{return_date}', '{guest_link}', '{map_link}'",
         "templatePlaceholder": "Dobrý den, vaše vyzvednutí '{vehicle_name}' je zítra…"
       },
       "returnPrep": {
-        "label": "Povolit připomínky zprávy k přípravě vrácení",
-        "helper": "Odesláno den před vrácením.",
-        "windowLabel": "Okno připomínky (dní před vrácením)",
-        "windowHelper": "Zobrazovat tuto rezervaci v seznamu připomínek tolik dní před vrácením.",
-        "templateLabel": "Šablona zprávy",
+        "label": "Připomenout mi napsat hostovi před vrácením",
+        "helper": "CamperFlow tuto zprávu sám neposílá. Rezervace se zobrazí v Provozu s připravenou zprávou a vy ji jedním klepnutím pošlete přes WhatsApp.",
+        "windowLabel": "Připomenout tolik dní před vrácením",
+        "windowHelper": "Příklad: 1 → vrácení v neděli, připomínka od soboty, dokud zprávu nepošlete.",
+        "templateLabel": "Zpráva pro hosta",
         "templateHelper": "Dostupné zástupné symboly: '{customer_name}', '{vehicle_name}', '{booking_code}', '{pickup_date}', '{return_date}', '{guest_link}', '{map_link}'",
         "templatePlaceholder": "Dobrý den, vaše vrácení '{vehicle_name}' je zítra…"
       },
@@ -2123,7 +2135,28 @@
       },
       "moreOptions": "Další možnosti",
       "fewerOptions": "Méně možností",
-      "editMessage": "Upravit zprávu"
+      "editMessage": "Upravit zprávu",
+      "msg": {
+        "ready": "Toto je připravená zpráva. Nechte ji, nebo ji upravte podle sebe.",
+        "insert": "Vložit:",
+        "reset": "Použít připravenou zprávu",
+        "preview": "Tohle dostane host (příklad):",
+        "ph": {
+          "customer_name": "Jméno hosta",
+          "vehicle_name": "Vozidlo",
+          "pickup_date": "Datum převzetí",
+          "return_date": "Datum vrácení",
+          "guest_link": "Odkaz na stránku cesty",
+          "booking_code": "Číslo rezervace",
+          "map_link": "Odkaz na mapu"
+        },
+        "sample": {
+          "customer_name": "Anna",
+          "vehicle_name": "Camper 1",
+          "pickup_date": "14. června 2027",
+          "return_date": "21. června 2027"
+        }
+      }
     },
     "extrasCatalog": {
       "title": "Katalog doplňků",
@@ -4762,7 +4795,7 @@
     "pause": "pozastavit",
     "resume": "obnovit",
     "remove": "Odstranit",
-    "addTitle": "Přidat termíny",
+    "addTitle": "Přidat nebo změnit jednotlivé časy",
     "kind": "Typ",
     "time": "Čas začátku",
     "capacity": "Rezervací na termín",
@@ -4778,6 +4811,18 @@
       "values": "Zkontrolujte čas, počet rezervací (1–50), dny a hodiny (0–336).",
       "duplicate": "Tyto termíny už existují.",
       "save": "Uložení se nezdařilo."
+    },
+    "gen": {
+      "title": "Vytvořte si časy",
+      "helper": "Zadejte, kdy předáváte vozidla a jak dlouho trvá jedno předání. CamperFlow vytvoří časy pro zaškrtnuté dny. Jednotlivé časy můžete níže pozastavit nebo odebrat.",
+      "pickupFrom": "Převzetí od",
+      "pickupTo": "Převzetí do",
+      "returnFrom": "Vrácení od",
+      "returnTo": "Vrácení do",
+      "minutes": "Jedno předání trvá (minuty)",
+      "staff": "Lidé na předání ve stejnou dobu",
+      "replace": "Nahradit moje současné časy",
+      "create": "Vytvořit časy"
     }
   },
   "autoTranslate": {

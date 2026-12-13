@@ -15,4 +15,9 @@ ALTER TABLE public.company_settings
 ALTER TABLE public.vehicles
   DROP COLUMN IF EXISTS child_berths;
 
+-- registration_plate: only if the pre-check showed is_nullable = NO before 169 (vans added
+-- without a plate get an empty plate so the old rule can come back):
+-- UPDATE public.vehicles SET registration_plate = '' WHERE registration_plate IS NULL;
+-- ALTER TABLE public.vehicles ALTER COLUMN registration_plate SET NOT NULL;
+
 COMMIT;
