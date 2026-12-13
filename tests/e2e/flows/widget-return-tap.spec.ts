@@ -35,14 +35,20 @@ test.afterAll(async () => {
   if (original) await db.from('company_settings').update(original).eq('id', DEMO_COMPANY_ID);
 });
 
-/** Two free future days (the calendar shows three months at once). */
+/** Two free future days (three months shown at once; pages forward past closed or booked months). */
 async function freeDays(page: Page): Promise<[string, string]> {
-  const days = await page.getByTestId('widget-day').evaluateAll((els) => {
+  const shown = () => page.getByTestId('widget-day').evaluateAll((els) => {
     const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
     return els.filter((e) => (e as HTMLElement).style.cursor === 'pointer' && (e.getAttribute('data-date') ?? '') > tomorrow)
       .map((e) => e.getAttribute('data-date')!);
   });
-  expect(days.length, 'two free days in the next three months').toBeGreaterThanOrEqual(2);
+  let days = await shown();
+  const next = page.getByTestId('widget-month-next');
+  for (let i = 0; i < 12 && days.length < 2 && (await next.count()) && (await next.isEnabled()); i++) {
+    await next.click();
+    days = await shown();
+  }
+  expect(days.length, 'two free days within the booking window').toBeGreaterThanOrEqual(2);
   return [days[0], days[1]];
 }
 

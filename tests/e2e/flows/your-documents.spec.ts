@@ -63,6 +63,10 @@ test.beforeAll(async () => {
   // Not set yet, so the values read from the file need a decision (put back in afterAll).
   expect((await db.from('company_settings').update({ driver_min_age: null, pickup_time: null }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
   // This spec uses Polish T&Cs for the delete/stop checks; the demo has none. If it has, skip those.
+  // Its own leftovers (a stopped run) are removed first, so they never make it skip for good.
+  const stale = await db.from('legal_documents').select('id', { count: 'exact', head: true })
+    .eq('company_id', DEMO_COMPANY_ID).eq('kind', 'terms').eq('locale', 'pl').neq('title', 'E2E regulamin');
+  if ((stale.count ?? 0) === 0) await removePolishTerms();
   const pl = await db.from('legal_documents').select('id', { count: 'exact', head: true })
     .eq('company_id', DEMO_COMPANY_ID).eq('kind', 'terms').eq('locale', 'pl');
   demoHasPolishTerms = (pl.count ?? 0) > 0;

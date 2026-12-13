@@ -19,9 +19,10 @@ const mail = (n: string) => `e2e-cimp-${RUN}-${n}@example.com`;
 const NO_INSTALL_BANNER = () => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } };
 
 const BM_HEADER = 'id,avatar,email,phone,created_at,updated_at,organization_id,language,creator_id,first_name,last_name,street,street2,zip,city,province,state,country,name,notes,company_name,country_code,e_invoice_scheme,e_invoice_address,sms_opt_in,address,sms_failed_at,sms_failure_reason';
+const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v); // values with a comma are quoted, as in real exports
 const bm = (o: { email?: string; phone?: string; first?: string; last?: string; notes?: string; company?: string; address?: string }) =>
   [randomUUID(), '', o.email ?? '', o.phone ?? '', '2025-03-01T10:00:00+00:00', '', 'org', 'sk-SK', '', o.first ?? '', o.last ?? '',
-    'Street 1', '', '02001', 'Town', '', '', 'Slovensko', '', o.notes ?? '', o.company ?? '', 'SK', '', '', 'true', o.address ?? '', '', ''].join(',');
+    'Street 1', '', '02001', 'Town', '', '', 'Slovensko', '', o.notes ?? '', o.company ?? '', 'SK', '', '', 'true', o.address ?? '', '', ''].map(csvCell).join(',');
 
 let db: SupabaseClient;
 

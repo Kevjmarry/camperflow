@@ -122,9 +122,10 @@ test('Pricing → Discounts: a manager adds, switches off and edits a discount',
   const rowEl = page.getByTestId(`discount-row-${row!.id}`);
   await expect(rowEl).toContainText('−20%');
 
-  await page.getByTestId(`discount-active-${row!.id}`).uncheck();
+  // The switch is controlled: it flips once the save returns, so click and wait instead of uncheck().
+  await page.getByTestId(`discount-active-${row!.id}`).click();
   await expect(rowEl).toHaveAttribute('data-active', 'false', { timeout: 30_000 });
-  await page.getByTestId(`discount-active-${row!.id}`).check();
+  await page.getByTestId(`discount-active-${row!.id}`).click();
   await expect(rowEl).toHaveAttribute('data-active', 'true', { timeout: 30_000 });
 
   // Over 50% is refused in the form.

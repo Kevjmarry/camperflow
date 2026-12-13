@@ -83,7 +83,7 @@ test('a range that overlaps another season is refused', async ({ page }) => {
 
 test('the season price applies in both ranges, in the widget price list', async () => {
   const { data: season } = await db.from('rate_seasons').select('id').eq('company_id', DEMO_COMPANY_ID).eq('name', LOW).single();
-  const ins = await db.from('vehicle_rates').insert({ company_id: DEMO_COMPANY_ID, vehicle_id: vehicleId, season_id: season!.id, price: 123 });
+  const ins = await db.from('vehicle_rates').insert({ company_id: DEMO_COMPANY_ID, vehicle_id: vehicleId, season_id: season!.id, price: 123, min_nights: 1 }); // the van's own minimum would block the 3-night check
   expect(ins.error).toBeNull();
   const on = await db.from('company_settings').update({ widget_public_enabled: true, widget_show_prices: true }).eq('id', DEMO_COMPANY_ID);
   expect(on.error).toBeNull();

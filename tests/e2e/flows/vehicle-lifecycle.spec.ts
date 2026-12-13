@@ -21,7 +21,7 @@ let bookingId = '';
 test.beforeAll(async () => {
   ({ client: db } = await demoStaffClient()); // aborts unless the user is in the demo company
   const v = await db.from('vehicles').insert({
-    company_id: DEMO_COMPANY_ID, name: `E2E lifecycle ${RUN}`, registration_plate: null,
+    company_id: DEMO_COMPANY_ID, name: `E2E lifecycle ${RUN}`, make: 'E2E', model: 'Lifecycle', registration_plate: null,
     vehicle_category: 'motorhome', operational_hold: true, hold_reason: null,
   }).select('id').single();
   if (v.error) throw v.error;
