@@ -179,3 +179,98 @@ test('a switched-off discount is not offered', async () => {
   const pub = await anon.rpc('get_widget_discounts', { p_company_id: DEMO_COMPANY_ID });
   expect(((pub.data as { discounts: { name: string }[] }).discounts).some((d) => d.name === NAME)).toBe(false);
 });
+
+// ── D2 (migration 173): discount codes ─────────────────────────────────────────
+const CODE = `E2E${RUN}`.toUpperCase().slice(0, 30);
+const CODE_NAME = `${NAME} code`;
+let codeId = '';
+
+const sendRequest = async (page: import('@playwright/test').Page, from: number, discountCode: string, tag: string) => {
+  const termsDocumentId = await demoTermsId(db);
+  const res = await page.request.post('/api/widget/request', {
+    data: {
+      companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: iso(from), returnDate: iso(from + 5 * DAY),
+      name: `${GUEST}-${tag}`, email: `delivered+disc-${tag}-${RUN}@resend.dev`, phone: '', message: '', locale: LOCALE,
+      extras: {}, packageId: null, adults: 2, children: 0, packageSkip: [], website: '', startedAt: Date.now() - 10_000,
+      termsDocumentId, rebookCode: null, discountCode, attribution: null,
+    },
+  });
+  expect(res.status(), await res.text()).toBe(200);
+  const { requestId } = (await res.json()) as { requestId: string };
+  const { data: req } = await db.from('booking_requests').select('discount_id, discount_name, discount_percent')
+    .eq('id', requestId).eq('company_id', DEMO_COMPANY_ID).single();
+  return req as { discount_id: string | null; discount_name: string | null; discount_percent: number | null };
+};
+
+test('codes: a manager adds a code with one use; the same code twice is refused', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/pricing#discounts`);
+  await expect(page.getByTestId('discounts-section')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+  await page.getByTestId('discount-add').click();
+  await page.getByTestId('discount-name').fill(CODE_NAME);
+  await page.getByTestId('discount-kind').selectOption('code');
+  await expect(page.getByTestId('discount-min-nights')).toHaveValue('');
+  await page.getByTestId('discount-value').fill('40');
+  await page.getByTestId('discount-code').fill(CODE.toLowerCase());
+  await expect(page.getByTestId('discount-code')).toHaveValue(CODE);
+  await page.getByTestId('discount-max-uses').fill('1');
+  await page.getByTestId(`discount-vehicle-${vehicleId}`).check();
+  await page.getByTestId('discount-save').click();
+  await expect(page.getByTestId('discounts-msg')).toHaveAttribute('data-ok', 'true', { timeout: 30_000 });
+
+  const { data: row } = await db.from('discounts').select('id, kind, code, max_uses, min_nights').eq('company_id', DEMO_COMPANY_ID).eq('name', CODE_NAME).single();
+  expect(row).toMatchObject({ kind: 'code', code: CODE, max_uses: 1, min_nights: null });
+  codeId = row!.id as string;
+  await expect(page.getByTestId(`discount-row-${codeId}`)).toContainText('0 / 1');
+
+  const dup = await db.from('discounts').insert({ company_id: DEMO_COMPANY_ID, name: `${NAME} dup`, kind: 'code', code: CODE, value_type: 'percent', value: 5 });
+  expect(dup.error?.code).toBe('23505');
+  const noCode = await db.from('discounts').insert({ company_id: DEMO_COMPANY_ID, name: `${NAME} nocode`, kind: 'code', value_type: 'percent', value: 5 });
+  expect(noCode.error).not.toBeNull();
+});
+
+test('codes: never listed publicly; checked one at a time, any case', async () => {
+  const pub = await anon.rpc('get_widget_discounts', { p_company_id: DEMO_COMPANY_ID });
+  const d = pub.data as { has_codes: boolean; discounts: { id: string }[] };
+  expect(d.has_codes).toBe(true);
+  expect(d.discounts.some((x) => x.id === codeId)).toBe(false);
+  expect(JSON.stringify(pub.data)).not.toContain(CODE);
+
+  const ok = await anon.rpc('check_discount_code', { p_company_id: DEMO_COMPANY_ID, p_code: ` ${CODE.toLowerCase()} ` });
+  expect(ok.error).toBeNull();
+  expect(ok.data).toMatchObject({ id: codeId, name: CODE_NAME, value_type: 'percent' });
+  expect(JSON.stringify(ok.data)).not.toContain(CODE);
+  const bad = await anon.rpc('check_discount_code', { p_company_id: DEMO_COMPANY_ID, p_code: `${CODE}X` });
+  expect(bad.data).toBeNull();
+});
+
+test('codes: the widget shows the code field and applies a valid code', async ({ page }) => {
+  await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
+  await page.getByRole('button', { name: 'Request booking' }).first().click();
+  await expect(page.getByTestId('request-form')).toBeVisible({ timeout: 60_000 });
+  const box = page.getByTestId('wf-code');
+  await expect(box).toBeVisible({ timeout: 60_000 });
+  await page.getByTestId('wf-code-input').fill('NOPE-NOPE');
+  await page.getByTestId('wf-code-apply').click();
+  await expect(box).toHaveAttribute('data-state', 'invalid', { timeout: 30_000 });
+  await page.getByTestId('wf-code-input').fill(CODE.toLowerCase());
+  await page.getByTestId('wf-code-apply').click();
+  await expect(box).toHaveAttribute('data-state', 'applied', { timeout: 30_000 });
+  await expect(page.getByTestId('wf-code-msg')).toContainText(CODE_NAME);
+  await page.getByTestId('wf-code-remove').click();
+  await expect(box).toHaveAttribute('data-state', 'empty');
+});
+
+test('codes: a request with the code gets it; the use limit stops a second one', async ({ page }) => {
+  // With the code: 40% stored (requests without it never get a code discount: the database needs the code).
+  const first = await sendRequest(page, BASE + 60 * DAY, CODE.toLowerCase(), 'code1');
+  expect(first).toMatchObject({ discount_id: codeId, discount_name: CODE_NAME });
+  expect(Number(first.discount_percent)).toBe(40);
+  // One use only: the code is now used up.
+  const used = await anon.rpc('check_discount_code', { p_company_id: DEMO_COMPANY_ID, p_code: CODE });
+  expect(used.data).toBeNull();
+  const second = await sendRequest(page, BASE + 80 * DAY, CODE, 'code2');
+  expect(second.discount_id).toBeNull();
+
+  await page.goto(`/${LOCALE}/staff/pricing#discounts`);
+  await expect(page.getByTestId(`discount-row-${codeId}`)).toContainText('1 / 1', { timeout: 60_000 });
+});

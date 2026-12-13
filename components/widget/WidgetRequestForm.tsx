@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, FormEvent } from 'react'
 import { useLocalToday } from '@/lib/hooks/useLocalToday'
 import { useLocale, useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
-import { quote, localName, formatMoney, isSkippable, type PricingData } from '@/lib/booking/pricing'
+import { quote, localName, formatMoney, isSkippable, type PricingData, type PricingDiscount } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import WidgetQuote from './WidgetQuote'
 import { termsPublicUrl } from '@/lib/legal/terms'
@@ -75,6 +75,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
+  // Discount code (migration 173): checked in the database; competes with the other discounts (best one wins).
+  const [codeInput, setCodeInput] = useState('')
+  const [codeDiscount, setCodeDiscount] = useState<(PricingDiscount & { code: string }) | null>(null)
+  const [codeState, setCodeState] = useState<'' | 'checking' | 'invalid'>('')
 
   const returnInputRef = useRef<HTMLInputElement>(null)
   const startedAt = useRef(0)
@@ -215,6 +219,24 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const packageOut = (id: string) => eqNow.packages.includes(id)
   const unavailableNote = <span data-testid="unavailable-note" style={{ display: 'block', fontSize: 12, color: '#b91c1c' }}>{t('request.unavailable')}</span>
 
+  // The code's discount joins the company's discounts; the calculator picks the biggest that fits.
+  const quotePricing = pricing && codeDiscount ? { ...pricing, discounts: [...(pricing.discounts ?? []), codeDiscount] } : pricing
+  const codeQuote = quotePricing && codeDiscount && vehicleId && pickupDate && returnDate > pickupDate
+    ? quote(quotePricing, { vehicleId, pickupDate, returnDate, extras: chosenExtras, packageId: chosenPackage || null, adults: nAdults || null, children: nChildren, packageSkip: chosenSkip, discountPercent: pricing?.rebook?.percent ?? null, autoDiscounts: true })
+    : null
+  // Before dates are chosen the code just shows as accepted.
+  const codeWins = !!codeDiscount && (!codeQuote || (codeQuote.ok && codeQuote.lines.some((l) => l.discountId === codeDiscount.id)))
+  const applyCode = async () => {
+    const code = codeInput.trim().toUpperCase()
+    if (!code) return
+    if (!/^[A-Z0-9_-]{3,30}$/.test(code)) { setCodeState('invalid'); return }
+    setCodeState('checking')
+    const { data } = await createClient().rpc('check_discount_code', { p_company_id: companyId, p_code: code })
+    const d = data as PricingDiscount | null
+    if (d?.id) { setCodeDiscount({ ...d, value: Number(d.value), code }); setCodeState('') }
+    else setCodeState('invalid')
+  }
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
@@ -248,6 +270,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           website, startedAt: startedAt.current,
           termsDocumentId: options.terms && termsAccepted ? options.terms.id : null,
           rebookCode: options.rebook?.code ?? null, // returning-guest discount (migration 125)
+          discountCode: codeDiscount?.code ?? null, // discount code (migration 173), checked again by the API
           attribution: getAttribution(), // where the request came from (158); kept only if the company allows it
         }),
       })
@@ -448,7 +471,36 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </fieldset>
       )}
 
-      <WidgetQuote pricing={pricing} vehicleId={vehicleId} pickupDate={pickupDate} returnDate={returnDate}
+      {pricing?.hasCodes && (
+        <div data-testid="wf-code" data-state={codeDiscount ? (codeWins ? 'applied' : 'not_better') : codeState || 'empty'}>
+          <label htmlFor="wf-code-input" style={LABEL_STYLE}>{t('request.code.label')}</label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input id="wf-code-input" data-testid="wf-code-input" type="text" value={codeInput} maxLength={30} autoComplete="off"
+              onChange={(e) => { setCodeInput(e.target.value); if (codeState === 'invalid') setCodeState('') }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyCode() } }}
+              disabled={!!codeDiscount} style={{ ...INPUT_STYLE, textTransform: 'uppercase' }} />
+            {codeDiscount ? (
+              <button type="button" data-testid="wf-code-remove" onClick={() => { setCodeDiscount(null); setCodeInput('') }}
+                style={{ padding: '8px 12px', fontSize: 13, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                {t('request.code.remove')}
+              </button>
+            ) : (
+              <button type="button" data-testid="wf-code-apply" onClick={applyCode} disabled={!codeInput.trim() || codeState === 'checking'}
+                style={{ padding: '8px 12px', fontSize: 13, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                {t('request.code.apply')}
+              </button>
+            )}
+          </div>
+          {codeState === 'invalid' && <p data-testid="wf-code-msg" style={{ margin: '4px 0 0', fontSize: 12, color: '#b91c1c' }}>{t('request.code.invalid')}</p>}
+          {codeDiscount && (
+            <p data-testid="wf-code-msg" style={{ margin: '4px 0 0', fontSize: 12, color: codeWins ? '#15803d' : '#6b7280' }}>
+              {codeWins ? t('request.code.applied', { name: codeDiscount.name }) : t('request.code.notBetter')}
+            </p>
+          )}
+        </div>
+      )}
+
+      <WidgetQuote pricing={quotePricing} vehicleId={vehicleId} pickupDate={pickupDate} returnDate={returnDate}
         extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames}
         adults={nAdults || null} childCount={nChildren} packageSkip={chosenSkip} />
 

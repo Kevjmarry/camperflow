@@ -3273,7 +3273,15 @@
         "needsAsk": "Benötigt {name} – bitte fragen Sie uns",
         "onRequest": "Auf Anfrage – der Vermieter bestätigt es"
       },
-      "payInFull": "Bei einer so kurzfristigen Buchung ist der volle Preis bei der Buchung fällig."
+      "payInFull": "Bei einer so kurzfristigen Buchung ist der volle Preis bei der Buchung fällig.",
+      "code": {
+        "label": "Rabattcode",
+        "apply": "Einlösen",
+        "remove": "Entfernen",
+        "invalid": "Dieser Code ist nicht gültig.",
+        "applied": "Code eingelöst: {name}",
+        "notBetter": "Dieser Code passt nicht zu dieser Reise, oder ein anderer Rabatt ist bereits besser."
+      }
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum."
@@ -5919,7 +5927,8 @@
       "long_stay": "Lange Miete",
       "early_booking": "Frühbuchung",
       "last_minute": "Last Minute",
-      "dates": "Abholtermine"
+      "dates": "Abholtermine",
+      "code": "Rabattcode"
     },
     "valueType": "Rabatt in",
     "percent": "% der Miete",
@@ -5942,7 +5951,8 @@
     "note": "Änderungen gelten nur für neue Anfragen. Ein %-Rabatt beträgt höchstens 50 %; ein fester Betrag ist nie höher als der Mietpreis.",
     "errors": {
       "values": "Prüfen Sie die Werte: ein Name, ein Wert über 0 (höchstens 50 %) und die Bedingung für diese Art.",
-      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "codeTaken": "Sie haben bereits einen Rabatt mit diesem Code."
     },
     "summary": {
       "minNights": "ab {n} Nächten",
@@ -5950,7 +5960,13 @@
       "lastMinute": "Abholung innerhalb {n} Tagen",
       "pickup": "Abholung {from} – {to}",
       "allVans": "alle Fahrzeuge",
-      "valid": "Angebot {from} – {to}"
-    }
+      "valid": "Angebot {from} – {to}",
+      "uses": "{n}× eingelöst",
+      "usesOf": "{n} / {max} eingelöst"
+    },
+    "code": "Code",
+    "maxUses": "Max. Einlösungen (optional)",
+    "minNightsOptional": "Min. Nächte (optional)",
+    "codeHelper": "Gäste geben den Code im Buchungs-Widget ein. Buchstaben, Ziffern, - und _ (3–30). Eine Einlösung zählt, solange eine Anfrage offen oder bestätigt ist. Der Code wird nie öffentlich angezeigt."
   }
 }

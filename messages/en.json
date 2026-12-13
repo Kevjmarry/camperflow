@@ -3273,7 +3273,15 @@
         "needsAsk": "Needs {name} – please ask us",
         "onRequest": "On request – the rental company confirms it"
       },
-      "payInFull": "Booking this close to pickup: the full price is due at booking."
+      "payInFull": "Booking this close to pickup: the full price is due at booking.",
+      "code": {
+        "label": "Discount code",
+        "apply": "Apply",
+        "remove": "Remove",
+        "invalid": "This code isn't valid.",
+        "applied": "Code applied: {name}",
+        "notBetter": "This code doesn't fit this trip, or another discount is already better."
+      }
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date."
@@ -5919,7 +5927,8 @@
       "long_stay": "Long stay",
       "early_booking": "Early booking",
       "last_minute": "Last minute",
-      "dates": "Pickup dates"
+      "dates": "Pickup dates",
+      "code": "Discount code"
     },
     "valueType": "Discount in",
     "percent": "% of the rental",
@@ -5942,7 +5951,8 @@
     "note": "Changes apply to new requests only. A % discount is at most 50%; a fixed amount is never more than the rental price.",
     "errors": {
       "values": "Check the values: a name, a value above 0 (at most 50%), and the condition for this type.",
-      "save": "Could not save. Try again."
+      "save": "Could not save. Try again.",
+      "codeTaken": "You already have a discount with this code."
     },
     "summary": {
       "minNights": "{n}+ nights",
@@ -5950,7 +5960,13 @@
       "lastMinute": "pickup within {n} days",
       "pickup": "pickup {from} – {to}",
       "allVans": "all vans",
-      "valid": "offer {from} – {to}"
-    }
+      "valid": "offer {from} – {to}",
+      "uses": "used {n}×",
+      "usesOf": "used {n} / {max}"
+    },
+    "code": "Code",
+    "maxUses": "Max uses (optional)",
+    "minNightsOptional": "Min nights (optional)",
+    "codeHelper": "Guests type the code in your booking widget. Letters, numbers, - and _ (3–30). A use counts while a request is waiting or confirmed. The code is never shown publicly."
   }
 }

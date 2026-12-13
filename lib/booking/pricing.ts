@@ -65,6 +65,8 @@ export interface PricingData {
   /** Widget only: the company's active discounts and its date (get_widget_discounts, migration 172). */
   discounts?: PricingDiscount[];
   today?: string | null;
+  /** Widget only: the company has active discount codes, so the widget shows a code field (migration 173). */
+  hasCodes?: boolean;
 }
 
 export interface QuoteInput {

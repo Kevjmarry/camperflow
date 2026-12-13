@@ -3273,7 +3273,15 @@
         "needsAsk": "Wymaga {name} – zapytaj nas",
         "onRequest": "Na życzenie – wypożyczalnia to potwierdzi"
       },
-      "payInFull": "Przy rezerwacji tak krótko przed odbiorem cała cena jest płatna przy rezerwacji."
+      "payInFull": "Przy rezerwacji tak krótko przed odbiorem cała cena jest płatna przy rezerwacji.",
+      "code": {
+        "label": "Kod rabatowy",
+        "apply": "Zastosuj",
+        "remove": "Usuń",
+        "invalid": "Ten kod jest nieprawidłowy.",
+        "applied": "Kod zastosowany: {name}",
+        "notBetter": "Ten kod nie pasuje do tej podróży albo inny rabat jest już korzystniejszy."
+      }
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu."
@@ -5919,7 +5927,8 @@
       "long_stay": "Długi wynajem",
       "early_booking": "Wczesna rezerwacja",
       "last_minute": "Last minute",
-      "dates": "Terminy odbioru"
+      "dates": "Terminy odbioru",
+      "code": "Kod rabatowy"
     },
     "valueType": "Rabat w",
     "percent": "% wynajmu",
@@ -5942,7 +5951,8 @@
     "note": "Zmiany dotyczą tylko nowych zapytań. Rabat procentowy to maksymalnie 50%; stała kwota nigdy nie przekracza ceny wynajmu.",
     "errors": {
       "values": "Sprawdź wartości: nazwa, wartość powyżej 0 (maks. 50%) i warunek dla tego rodzaju.",
-      "save": "Nie udało się zapisać. Spróbuj ponownie."
+      "save": "Nie udało się zapisać. Spróbuj ponownie.",
+      "codeTaken": "Masz już rabat z tym kodem."
     },
     "summary": {
       "minNights": "od {n} nocy",
@@ -5950,7 +5960,13 @@
       "lastMinute": "odbiór w ciągu {n} dni",
       "pickup": "odbiór {from} – {to}",
       "allVans": "wszystkie pojazdy",
-      "valid": "oferta {from} – {to}"
-    }
+      "valid": "oferta {from} – {to}",
+      "uses": "użyty {n}×",
+      "usesOf": "użyty {n} / {max}"
+    },
+    "code": "Kod",
+    "maxUses": "Maks. użyć (opcjonalnie)",
+    "minNightsOptional": "Min. nocy (opcjonalnie)",
+    "codeHelper": "Goście wpisują kod w widgecie rezerwacji. Litery, cyfry, - i _ (3–30). Użycie liczy się, gdy prośba czeka lub jest potwierdzona. Kod nigdy nie jest pokazywany publicznie."
   }
 }

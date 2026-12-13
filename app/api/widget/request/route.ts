@@ -16,6 +16,7 @@ import { cleanAttribution } from '@/lib/widget/attribution'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const CODE_RE = /^[A-Z0-9_-]{3,30}$/
 const LOCALES = ['en', 'de', 'sk', 'pl', 'cs']
 const MIN_FILL_MS = 3000
 
@@ -63,6 +64,8 @@ export async function POST(request: NextRequest) {
   const packageId = str(body.packageId) || null
   const termsDocumentId = str(body.termsDocumentId) || null
   const rebookCode = UUID_RE.test(str(body.rebookCode)) ? str(body.rebookCode) : null
+  const discountCodeRaw = str(body.discountCode).toUpperCase()
+  const discountCode = CODE_RE.test(discountCodeRaw) ? discountCodeRaw : null // discount code (migration 173)
   const extras: Record<string, number> = {}
   if (body.extras && typeof body.extras === 'object' && !Array.isArray(body.extras)) {
     for (const [k, v] of Object.entries(body.extras as Record<string, unknown>)) {
@@ -106,6 +109,12 @@ export async function POST(request: NextRequest) {
     const { data: discountsRaw } = await supabase.rpc('get_widget_discounts', { p_company_id: companyId })
     const d = discountsRaw as { today?: string; discounts?: PricingData['discounts'] } | null
     if (d?.today) pricing = { ...pricing, today: d.today, discounts: (d.discounts ?? []).map((x) => ({ ...x, value: Number(x.value) })) }
+    // Discount code (migration 173): checked in the database, then competes with the others (best one wins).
+    if (d?.today && discountCode) {
+      const { data: codeRaw } = await supabase.rpc('check_discount_code', { p_company_id: companyId, p_code: discountCode })
+      const c = codeRaw as NonNullable<PricingData['discounts']>[number] | null
+      if (c?.id) pricing = { ...pricing, discounts: [...(pricing.discounts ?? []), { ...c, value: Number(c.value) }] }
+    }
   }
   // Returning-guest discount (migration 125): checked in the database, priced by the same calculator.
   let rebookPercent: number | null = null
@@ -166,6 +175,7 @@ export async function POST(request: NextRequest) {
   if (companyDiscountId) {
     const { data: applied, error: applyError } = await supabase.rpc('apply_request_discount', {
       p_request_id: res.id, p_token: res.token, p_discount_id: companyDiscountId, p_amount: discountAmount,
+      p_code: discountCode,
     })
     if (applyError || !(applied as { ok?: boolean } | null)?.ok) {
       console.error('[widget/request] discount not applied', applyError ?? applied)

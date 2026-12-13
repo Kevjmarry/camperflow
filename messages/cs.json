@@ -3273,7 +3273,15 @@
         "needsAsk": "Vyžaduje {name} – zeptejte se nás",
         "onRequest": "Na vyžádání – půjčovna to potvrdí"
       },
-      "payInFull": "Při rezervaci takto krátce před vyzvednutím se platí celá cena při rezervaci."
+      "payInFull": "Při rezervaci takto krátce před vyzvednutím se platí celá cena při rezervaci.",
+      "code": {
+        "label": "Slevový kód",
+        "apply": "Použít",
+        "remove": "Odebrat",
+        "invalid": "Tento kód není platný.",
+        "applied": "Kód použit: {name}",
+        "notBetter": "Tento kód se na tuto cestu nehodí, nebo je jiná sleva už výhodnější."
+      }
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
     "pickReturn": "Teď klepněte na datum vrácení."
@@ -5919,7 +5927,8 @@
       "long_stay": "Dlouhý pronájem",
       "early_booking": "Včasná rezervace",
       "last_minute": "Last minute",
-      "dates": "Termíny vyzvednutí"
+      "dates": "Termíny vyzvednutí",
+      "code": "Slevový kód"
     },
     "valueType": "Sleva v",
     "percent": "% z pronájmu",
@@ -5942,7 +5951,8 @@
     "note": "Změny platí jen pro nové žádosti. Procentní sleva je nejvýš 50 %; pevná částka nikdy nepřesáhne cenu pronájmu.",
     "errors": {
       "values": "Zkontrolujte hodnoty: název, hodnota nad 0 (nejvýš 50 %) a podmínka pro tento typ.",
-      "save": "Uložení se nezdařilo. Zkuste to znovu."
+      "save": "Uložení se nezdařilo. Zkuste to znovu.",
+      "codeTaken": "Slevu s tímto kódem už máte."
     },
     "summary": {
       "minNights": "od {n} nocí",
@@ -5950,7 +5960,13 @@
       "lastMinute": "vyzvednutí do {n} dní",
       "pickup": "vyzvednutí {from} – {to}",
       "allVans": "všechna vozidla",
-      "valid": "akce {from} – {to}"
-    }
+      "valid": "akce {from} – {to}",
+      "uses": "použit {n}×",
+      "usesOf": "použit {n} / {max}"
+    },
+    "code": "Kód",
+    "maxUses": "Max. použití (volitelné)",
+    "minNightsOptional": "Min. nocí (volitelné)",
+    "codeHelper": "Hosté zadají kód v rezervačním widgetu. Písmena, číslice, - a _ (3–30). Použití se počítá, dokud je žádost čekající nebo potvrzená. Kód se nikdy veřejně nezobrazuje."
   }
 }

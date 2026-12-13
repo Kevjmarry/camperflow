@@ -189,8 +189,8 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   // biggest that fits. Empty unless prices are shown and the Online booking add-on is on.
   if (pricing) {
     const { data: discountsRaw } = await publicClient.rpc("get_widget_discounts", { p_company_id: companyId });
-    const d = discountsRaw as { today?: string; discounts?: PricingData["discounts"] } | null;
-    if (d?.today) pricing = { ...pricing, today: d.today, discounts: (d.discounts ?? []).map((x) => ({ ...x, value: Number(x.value) })) };
+    const d = discountsRaw as { today?: string; has_codes?: boolean; discounts?: PricingData["discounts"] } | null;
+    if (d?.today) pricing = { ...pricing, today: d.today, hasCodes: !!d.has_codes, discounts: (d.discounts ?? []).map((x) => ({ ...x, value: Number(x.value) })) };
   }
 
   // Booking requests (booking PR 5): extras, packages and held dates through the narrow public

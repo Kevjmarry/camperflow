@@ -9,29 +9,34 @@ import { createClient } from '@/lib/supabase/client'
 // or a pickup-date promo; optionally for some vans only and for a limited time. A discount is a %
 // (max 50) or a fixed amount, off the rental price only; when several fit, the biggest applies.
 // Managers write (RLS); staff see the list. They apply to new widget requests only.
+// D2 (migration 173): a discount code, typed by the guest in the widget; optional use limit
+// (a use = a pending or confirmed request), minimum stay, vans and offer dates.
 
-type Kind = 'long_stay' | 'early_booking' | 'last_minute' | 'dates'
-const KINDS: Kind[] = ['long_stay', 'early_booking', 'last_minute', 'dates']
+type Kind = 'long_stay' | 'early_booking' | 'last_minute' | 'dates' | 'code'
+const KINDS: Kind[] = ['long_stay', 'early_booking', 'last_minute', 'dates', 'code']
+const CODE_RE = /^[A-Z0-9_-]{3,30}$/
 
 interface Discount {
   id: string; name: string; kind: Kind; value_type: 'percent' | 'amount'; value: number
   min_nights: number | null; min_days_ahead: number | null; max_days_ahead: number | null
   pickup_from: string | null; pickup_to: string | null; vehicle_ids: string[] | null
   valid_from: string | null; valid_to: string | null; active: boolean
+  code: string | null; max_uses: number | null
 }
 
 interface Draft {
   id: string | null; name: string; kind: Kind; value_type: 'percent' | 'amount'; value: string
   min_nights: string; min_days_ahead: string; max_days_ahead: string
   pickup_from: string; pickup_to: string; vehicle_ids: string[]; valid_from: string; valid_to: string; active: boolean
+  code: string; max_uses: string
 }
 
 const EMPTY: Draft = {
   id: null, name: '', kind: 'long_stay', value_type: 'percent', value: '10', min_nights: '7', min_days_ahead: '', max_days_ahead: '',
-  pickup_from: '', pickup_to: '', vehicle_ids: [], valid_from: '', valid_to: '', active: true,
+  pickup_from: '', pickup_to: '', vehicle_ids: [], valid_from: '', valid_to: '', active: true, code: '', max_uses: '',
 }
 
-const COLS = 'id, name, kind, value_type, value, min_nights, min_days_ahead, max_days_ahead, pickup_from, pickup_to, vehicle_ids, valid_from, valid_to, active'
+const COLS = 'id, name, kind, value_type, value, min_nights, min_days_ahead, max_days_ahead, pickup_from, pickup_to, vehicle_ids, valid_from, valid_to, active, code, max_uses'
 
 export default function DiscountsSection({ companyId, isAdmin, currency, vehicles, onlineBooking }: {
   companyId: string; isAdmin: boolean; currency: string; vehicles: { id: string; name: string }[]; onlineBooking: boolean
@@ -44,10 +49,24 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
   const [busy, setBusy] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [uses, setUses] = useState<Record<string, number>>({})
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('discounts').select(COLS).eq('company_id', companyId).order('created_at')
-    setList(((data ?? []) as Discount[]).map((d) => ({ ...d, value: Number(d.value) })))
+    const rows = ((data ?? []) as Discount[]).map((d) => ({ ...d, value: Number(d.value) }))
+    setList(rows)
+    // Code uses: requests sent with the code that are pending (not expired) or confirmed, as the database counts them.
+    const codeIds = rows.filter((d) => d.code).map((d) => d.id)
+    if (codeIds.length) {
+      const { data: reqs } = await supabase.from('booking_requests').select('discount_id, status, expires_at')
+        .eq('company_id', companyId).in('discount_id', codeIds).in('status', ['pending', 'confirmed'])
+      const now = Date.now()
+      const counts: Record<string, number> = {}
+      for (const r of (reqs ?? []) as { discount_id: string; status: string; expires_at: string }[]) {
+        if (r.status === 'confirmed' || new Date(r.expires_at).getTime() > now) counts[r.discount_id] = (counts[r.discount_id] ?? 0) + 1
+      }
+      setUses(counts)
+    } else setUses({})
     setLoaded(true)
   }, [supabase, companyId])
   useEffect(() => { load() }, [load])
@@ -62,6 +81,11 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
     if (d.kind === 'early_booking' && d.min_days_ahead != null) parts.push(t('summary.early', { n: d.min_days_ahead }))
     if (d.kind === 'last_minute' && d.max_days_ahead != null) parts.push(t('summary.lastMinute', { n: d.max_days_ahead }))
     if (d.kind === 'dates') parts.push(t('summary.pickup', { from: d.pickup_from ?? '…', to: d.pickup_to ?? '…' }))
+    if (d.kind === 'code') {
+      parts.push(d.code ?? '')
+      if (d.min_nights) parts.push(t('summary.minNights', { n: d.min_nights }))
+      parts.push(d.max_uses ? t('summary.usesOf', { n: uses[d.id] ?? 0, max: d.max_uses }) : t('summary.uses', { n: uses[d.id] ?? 0 }))
+    }
     parts.push(d.vehicle_ids?.length ? d.vehicle_ids.map(vehicleName).join(', ') : t('summary.allVans'))
     if (d.valid_from || d.valid_to) parts.push(t('summary.valid', { from: d.valid_from ?? '…', to: d.valid_to ?? '…' }))
     return parts.join(' · ')
@@ -72,6 +96,7 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
     min_nights: d.min_nights?.toString() ?? '', min_days_ahead: d.min_days_ahead?.toString() ?? '', max_days_ahead: d.max_days_ahead?.toString() ?? '',
     pickup_from: d.pickup_from ?? '', pickup_to: d.pickup_to ?? '', vehicle_ids: d.vehicle_ids ?? [],
     valid_from: d.valid_from ?? '', valid_to: d.valid_to ?? '', active: d.active,
+    code: d.code ?? '', max_uses: d.max_uses?.toString() ?? '',
   })
 
   const int = (s: string) => (s.trim() === '' ? null : Math.floor(Number(s)))
@@ -85,7 +110,7 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
       kind: draft.kind,
       value_type: draft.value_type,
       value: draft.value_type === 'percent' ? Math.round(value * 10) / 10 : Math.round(value * 100) / 100,
-      min_nights: draft.kind === 'long_stay' ? int(draft.min_nights) : null,
+      min_nights: draft.kind === 'long_stay' || draft.kind === 'code' ? int(draft.min_nights) : null,
       min_days_ahead: draft.kind === 'early_booking' ? int(draft.min_days_ahead) : null,
       max_days_ahead: draft.kind === 'last_minute' ? int(draft.max_days_ahead) : null,
       pickup_from: draft.kind === 'dates' ? draft.pickup_from || null : null,
@@ -94,6 +119,8 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
       valid_from: draft.valid_from || null,
       valid_to: draft.valid_to || null,
       active: draft.active,
+      code: draft.kind === 'code' ? draft.code.trim().toUpperCase() : null,
+      max_uses: draft.kind === 'code' ? int(draft.max_uses) : null,
     }
     const bad =
       !row.name || row.name.length > 80 || !(value > 0) ||
@@ -101,6 +128,7 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
       (row.kind === 'long_stay' && !(row.min_nights && row.min_nights >= 1)) ||
       (row.kind === 'early_booking' && !(row.min_days_ahead != null && row.min_days_ahead >= 0)) ||
       (row.kind === 'last_minute' && !(row.max_days_ahead != null && row.max_days_ahead >= 0)) ||
+      (row.kind === 'code' && (!CODE_RE.test(row.code ?? '') || (row.max_uses != null && !(row.max_uses >= 1)) || (row.min_nights != null && !(row.min_nights >= 1)))) ||
       (row.kind === 'dates' && (!row.pickup_from || !row.pickup_to || row.pickup_to < row.pickup_from)) ||
       (!!row.valid_from && !!row.valid_to && row.valid_to < row.valid_from)
     if (bad) { setMsg({ ok: false, text: t('errors.values') }); return }
@@ -109,6 +137,7 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
       ? await supabase.from('discounts').update({ ...row, updated_at: new Date().toISOString() }).eq('id', draft.id).eq('company_id', companyId).select('id')
       : await supabase.from('discounts').insert(row).select('id')
     setBusy(false)
+    if (res.error?.code === '23505') { setMsg({ ok: false, text: t('errors.codeTaken') }); return }
     if (res.error || !res.data?.length) { setMsg({ ok: false, text: t('errors.save') }); return }
     setDraft(null)
     setMsg({ ok: true, text: t('saved') })
@@ -177,7 +206,7 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
             </label>
             <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
               <label style={field}>{t('kindLabel')}
-                <select className="input" value={draft.kind} data-testid="discount-kind" onChange={(e) => set({ kind: e.target.value as Kind })}>
+                <select className="input" value={draft.kind} data-testid="discount-kind" onChange={(e) => { const kind = e.target.value as Kind; set({ kind, ...(kind === 'code' && !draft.id ? { min_nights: '' } : {}) }) }}>
                   {KINDS.map((k) => <option key={k} value={k}>{t(`kind.${k}`)}</option>)}
                 </select>
               </label>
@@ -207,6 +236,23 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
               <label style={field}>{t('maxDaysAhead')}
                 <input className="input" type="number" min={0} value={draft.max_days_ahead} data-testid="discount-max-days" style={{ width: 120 }} onChange={(e) => set({ max_days_ahead: e.target.value })} />
               </label>
+            )}
+            {draft.kind === 'code' && (
+              <>
+                <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
+                  <label style={field}>{t('code')}
+                    <input className="input" value={draft.code} maxLength={30} data-testid="discount-code" placeholder="SUMMER10" autoComplete="off"
+                      style={{ width: 180, textTransform: 'uppercase' }} onChange={(e) => set({ code: e.target.value.toUpperCase().replace(/\s/g, '') })} />
+                  </label>
+                  <label style={field}>{t('maxUses')}
+                    <input className="input" type="number" min={1} value={draft.max_uses} data-testid="discount-max-uses" style={{ width: 120 }} onChange={(e) => set({ max_uses: e.target.value })} />
+                  </label>
+                  <label style={field}>{t('minNightsOptional')}
+                    <input className="input" type="number" min={1} value={draft.min_nights} data-testid="discount-min-nights" style={{ width: 120 }} onChange={(e) => set({ min_nights: e.target.value })} />
+                  </label>
+                </div>
+                <span style={{ fontSize: 13, color: 'rgb(var(--muted))', marginTop: -8 }}>{t('codeHelper')}</span>
+              </>
             )}
             {draft.kind === 'dates' && (
               <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
