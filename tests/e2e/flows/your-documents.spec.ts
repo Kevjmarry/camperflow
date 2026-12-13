@@ -202,15 +202,16 @@ test('a published T&C version nobody accepted can be deleted; the one before is 
 
     page.once('dialog', (d) => d.accept());
     await page.getByTestId('terms-row-pl-2').getByTestId('legal-delete').click();
-    // v2 is gone; v1's text is current again as v3 (published versions are never edited in place).
+    // v2 is gone; v1's text is current again as a new row (published rows are never edited in place).
+    // It takes the next free number, 2 again: nobody accepted the deleted v2, so nothing points to it.
     await expect.poll(polish, { timeout: 20_000 }).toEqual([
       { version: 1, retired_at: expect.any(String) },
-      { version: 3, retired_at: null },
+      { version: 2, retired_at: null },
     ]);
-    await expect(page.getByTestId('terms-row-pl-3')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('terms-row-pl-2')).toBeVisible({ timeout: 20_000 });
 
     page.once('dialog', (d) => d.accept());
-    await page.getByTestId('terms-row-pl-3').getByTestId('legal-stop').click();
+    await page.getByTestId('terms-row-pl-2').getByTestId('legal-stop').click();
     await expect.poll(async () => (await polish()).every((r) => r.retired_at !== null), { timeout: 20_000 }).toBe(true);
   } finally {
     await removePolishTerms();
