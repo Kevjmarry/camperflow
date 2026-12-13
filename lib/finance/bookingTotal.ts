@@ -24,6 +24,18 @@ const money = (v: unknown): number | null => {
   return Number.isFinite(n) && n >= 0 ? round2(n) : null
 }
 
+// Bookingmood exports store money in cents (total 133000 = €1,330.00). The raw import row is kept
+// as it came (source_metadata.raw); the cents are turned into the currency here, where it is read.
+const CENTS_SOURCES = ['bookingmood_csv', 'bookingmood_json']
+
+/** The import file's total in the booking currency; null when there is none. */
+export function importedTotalOf(sourceType: unknown, raw: unknown): number | null {
+  if (raw === null || raw === undefined || raw === '') return null
+  const n = Number(raw)
+  if (!Number.isFinite(n)) return null
+  return typeof sourceType === 'string' && CENTS_SOURCES.includes(sourceType) ? Math.round(n) / 100 : n
+}
+
 export function bookingTotal(p: TotalParts): { amount: number | null; source: TotalSource } {
   const agreed = money(p.agreedPrice)
   if (agreed != null) return { amount: agreed, source: 'agreed' }
@@ -70,7 +82,7 @@ export interface Earnings {
 
 type BookingRow = {
   id: string; booking_number: string | null; status?: string | null; vehicle_id: string | null; pickup_at: string | null; return_at: string | null
-  agreed_price: unknown; import_total: unknown; request: Record<string, unknown> | null
+  agreed_price: unknown; import_total: unknown; source_type?: string | null; request: Record<string, unknown> | null
 }
 
 const validTz = (tz: unknown) => {
@@ -98,7 +110,7 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
   // Only for a period: with `only`, the dates are empty and not used.
   const slack = (d: string, days: number) => new Date(Date.parse(`${d}T00:00:00Z`) + days * 86_400_000).toISOString()
   let query = supabase.from('bookings')
-    .select('id, booking_number, status, vehicle_id, pickup_at, return_at, agreed_price, import_total:source_metadata->raw->>total, request:staff_metadata->booking_request')
+    .select('id, booking_number, status, vehicle_id, pickup_at, return_at, agreed_price, source_type, import_total:source_metadata->raw->>total, request:staff_metadata->booking_request')
     .eq('company_id', companyId)
   query = bookingIds
     ? query.in('id', bookingIds.length ? bookingIds : ['00000000-0000-0000-0000-000000000000'])
@@ -146,7 +158,7 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
         calculated = q.total
       }
     }
-    const parts: TotalParts = { confirmedPrice: req?.final_price, savedLinesTotal: saved, rental, calculated, importedTotal: b.import_total }
+    const parts: TotalParts = { confirmedPrice: req?.final_price, savedLinesTotal: saved, rental, calculated, importedTotal: importedTotalOf(b.source_type, b.import_total) }
     const t = bookingTotal({ ...parts, agreedPrice: b.agreed_price })
     const nights = Math.max(0, Math.round((Date.parse(`${returnDate}T00:00:00Z`) - Date.parse(`${pickupDate}T00:00:00Z`)) / 86_400_000))
     return {

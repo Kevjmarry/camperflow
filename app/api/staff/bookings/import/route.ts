@@ -175,8 +175,8 @@ function validateNormalized(n: NormalizedImportBooking): string | null {
   if (!n.pickupAt) return 'Missing pickupAt';
   if (!n.returnAt) return 'Missing returnAt';
   if (!n.customerName?.trim()) return 'Missing customer_name';
-  // iCal feeds rarely carry a phone number — only enforce for structured CSV/JSON imports
-  if (n.sourceType !== 'ical' && !n.customerPhone?.trim()) return 'Missing customer_phone';
+  // No phone check: imported bookings are history from another system, which often has no phone
+  // (stored as ''). Bookings created in the app still require one (booking form).
   return null;
 }
 
