@@ -91,6 +91,31 @@ test('vehicle photos: only into folders of your own vehicles', async () => {
   if (own.error) expect(own.error.message).toMatch(/exists|duplicate/i);
 });
 
+// Migration 167: logos and vehicle photos can't be listed without a login; staff list only their own.
+test('company logos and vehicle photos: no anonymous listing, staff list their own, public links still work', async ({ request }) => {
+  const { data: v } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name').limit(1).single();
+  const logoName = logoPath!.split('/').pop()!;
+
+  const anonLogos = await anon.storage.from('company-logos').list(DEMO_COMPANY_ID, { limit: 5 });
+  expect(anonLogos.data ?? []).toHaveLength(0);
+  const anonPhotos = await anon.storage.from('vehicle-photos').list(v!.id, { limit: 5 });
+  expect(anonPhotos.data ?? []).toHaveLength(0);
+
+  const staffLogos = await db.storage.from('company-logos').list(DEMO_COMPANY_ID, { search: logoName });
+  expect(staffLogos.error).toBeNull();
+  expect((staffLogos.data ?? []).map((f) => f.name)).toContain(logoName);
+  const staffPhotos = await db.storage.from('vehicle-photos').list(v!.id, { search: 'e2e-policy-check' });
+  expect(staffPhotos.error).toBeNull();
+  expect((staffPhotos.data ?? []).map((f) => f.name)).toContain('e2e-policy-check.jpg');
+  const otherLogos = await db.storage.from('company-logos').list(OTHER_COMPANY_ID, { limit: 5 });
+  expect(otherLogos.data ?? [], 'staff must not list another company\'s logos').toHaveLength(0);
+
+  for (const [bucket, path] of [['company-logos', logoPath!], ['vehicle-photos', `${v!.id}/e2e-policy-check.jpg`]] as const) {
+    const res = await request.get(anon.storage.from(bucket).getPublicUrl(path).data.publicUrl);
+    expect(res.status(), `${bucket} public link`).toBe(200);
+  }
+});
+
 test('staff still read their own checklist templates and items', async () => {
   const { data: templates, error } = await db.from('checklist_templates').select('id').eq('company_id', DEMO_COMPANY_ID).limit(5);
   expect(error).toBeNull();
