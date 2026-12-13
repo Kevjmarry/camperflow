@@ -5737,5 +5737,59 @@
       "termsTooLarge": "Toto PDF má viac ako 4 MB; VOP pre hostí musia byť menšie.",
       "contract": "Z tejto zmluvy sa nepodarilo vytvoriť šablónu. Skúste znova."
     }
+  },
+  "foundLists": {
+    "title": {
+      "faq": "Vyplniť FAQ za vás",
+      "extras": "Doplnky nájdené vo vašich dokumentoch",
+      "prices": "Ceny nájdené vo vašich dokumentoch"
+    },
+    "help": {
+      "faq": "CamperFlow prečíta vaše nahrané dokumenty alebo stránku FAQ na vašom webe a vypíše nájdené otázky. Označte ✓ čo chcete, ✗ čo nie.",
+      "extras": "Prečíta vaše nahrané dokumenty (VOP, cenník) a vypíše doplnky s cenou. Označené sa pridajú k vašim doplnkom.",
+      "prices": "Prečíta vaše nahrané dokumenty (cenník, VOP) a vypíše nájdené ceny. Pri každej skontrolujte vozidlo a sezónu."
+    },
+    "fromDocs": "Hľadať v mojich dokumentoch",
+    "fromUrl": "Importovať z webu",
+    "reading": "Číta sa…",
+    "nothing": "Nič sa nenašlo. Môžete to zadať ručne.",
+    "checked": "Skontrolované: {done} z {total}",
+    "acceptAll": "Prijať všetko",
+    "keep": "Ponechať",
+    "leaveOut": "Vynechať",
+    "added": "Pridané: {count}.",
+    "add": {
+      "faq": "{count, plural, one {Pridať # otázku} few {Pridať # otázky} other {Pridať # otázok}}",
+      "extras": "{count, plural, one {Vytvoriť # doplnok} few {Vytvoriť # doplnky} other {Vytvoriť # doplnkov}}",
+      "prices": "{count, plural, one {Vyplniť # cenu} few {Vyplniť # ceny} other {Vyplniť # cien}}"
+    },
+    "errors": {
+      "bad_url": "Skontrolujte adresu: musí začínať http:// alebo https://.",
+      "blocked_url": "Túto adresu CamperFlow nevie otvoriť. Použite verejnú adresu vášho webu.",
+      "unreachable": "Stránku sa nepodarilo otvoriť. Skontrolujte adresu a skúste znova.",
+      "too_large": "Stránka je na prečítanie príliš veľká.",
+      "not_html": "Na stránke nie je čitateľný text.",
+      "no_documents": "Zatiaľ nie sú nahrané žiadne dokumenty. Nahrajte ich v sprievodcovi nastavením (krok 1: Vaše dokumenty).",
+      "not_configured": "Čítanie teraz nie je dostupné.",
+      "failed": "Čítanie sa nepodarilo. Skúste znova.",
+      "price": "Skontrolujte ceny: každá potrebuje sumu nad 0 (alebo Zadarmo)."
+    },
+    "fields": {
+      "question": "Otázka",
+      "answer": "Odpoveď",
+      "name": "Názov",
+      "per": "Účtuje sa",
+      "price": "Cena",
+      "vehicle": "Vozidlo",
+      "allVans": "Všetky vozidlá",
+      "season": "Sezóna",
+      "minNights": "Minimum nocí"
+    },
+    "per": {
+      "free": "Zadarmo (v cene)",
+      "booking": "Raz za rezerváciu"
+    },
+    "pricesThenSave": "Vyplnené ceny sa zobrazia v kartách nižšie. Uložte ich tlačidlom Uložiť ceny.",
+    "faqThenSave": "Pridané otázky idú do FAQ ({lang}) nižšie. Uložte ich tlačidlom Uložiť zmeny."
   }
 }

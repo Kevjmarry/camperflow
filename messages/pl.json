@@ -5737,5 +5737,59 @@
       "termsTooLarge": "Ten PDF ma ponad 4 MB; regulamin dla gości musi być mniejszy.",
       "contract": "Nie udało się utworzyć szablonu z tej umowy. Spróbuj ponownie."
     }
+  },
+  "foundLists": {
+    "title": {
+      "faq": "Wypełnij FAQ za siebie",
+      "extras": "Dodatki znalezione w Twoich dokumentach",
+      "prices": "Ceny znalezione w Twoich dokumentach"
+    },
+    "help": {
+      "faq": "CamperFlow czyta przesłane dokumenty lub stronę FAQ Twojej witryny i wypisuje znalezione pytania. Zaznacz ✓ to, co chcesz, ✗ to, czego nie.",
+      "extras": "Czyta przesłane dokumenty (regulamin, cennik) i wypisuje dodatki z ceną. Zaznaczone zostaną dodane do Twoich dodatków.",
+      "prices": "Czyta przesłane dokumenty (cennik, regulamin) i wypisuje znalezione ceny. Sprawdź pojazd i sezon przy każdej."
+    },
+    "fromDocs": "Szukaj w moich dokumentach",
+    "fromUrl": "Importuj ze strony",
+    "reading": "Czytanie…",
+    "nothing": "Nic nie znaleziono. Możesz wpisać to ręcznie.",
+    "checked": "Sprawdzono {done} z {total}",
+    "acceptAll": "Akceptuj wszystko",
+    "keep": "Zostaw",
+    "leaveOut": "Pomiń",
+    "added": "Dodano: {count}.",
+    "add": {
+      "faq": "{count, plural, one {Dodaj # pytanie} few {Dodaj # pytania} other {Dodaj # pytań}}",
+      "extras": "{count, plural, one {Utwórz # dodatek} few {Utwórz # dodatki} other {Utwórz # dodatków}}",
+      "prices": "{count, plural, one {Wpisz # cenę} few {Wpisz # ceny} other {Wpisz # cen}}"
+    },
+    "errors": {
+      "bad_url": "Sprawdź adres: musi zaczynać się od http:// lub https://.",
+      "blocked_url": "CamperFlow nie może otworzyć tego adresu. Użyj publicznego adresu swojej strony.",
+      "unreachable": "Nie udało się otworzyć strony. Sprawdź adres i spróbuj ponownie.",
+      "too_large": "Strona jest zbyt duża do przeczytania.",
+      "not_html": "Na tej stronie nie ma czytelnego tekstu.",
+      "no_documents": "Nie przesłano jeszcze dokumentów. Prześlij je w przewodniku (krok 1: Twoje dokumenty).",
+      "not_configured": "Czytanie jest teraz niedostępne.",
+      "failed": "Czytanie się nie udało. Spróbuj ponownie.",
+      "price": "Sprawdź ceny: każda potrzebuje kwoty powyżej 0 (lub Bezpłatnie)."
+    },
+    "fields": {
+      "question": "Pytanie",
+      "answer": "Odpowiedź",
+      "name": "Nazwa",
+      "per": "Naliczanie",
+      "price": "Cena",
+      "vehicle": "Pojazd",
+      "allVans": "Wszystkie pojazdy",
+      "season": "Sezon",
+      "minNights": "Minimum nocy"
+    },
+    "per": {
+      "free": "Bezpłatnie (w cenie)",
+      "booking": "Raz za rezerwację"
+    },
+    "pricesThenSave": "Wpisane ceny pojawią się w kartach poniżej. Zapisz je przyciskiem Zapisz ceny.",
+    "faqThenSave": "Dodane pytania trafią do FAQ ({lang}) poniżej. Zapisz je przyciskiem Zapisz zmiany."
   }
 }

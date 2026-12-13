@@ -11,6 +11,7 @@ import { locales, type Locale } from "@/i18n";
 import ChargesSection, { ExtraPrice, extraPriceGroup, useCharges } from "./ChargesSection";
 import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
 import ExtrasCatalogSection from "./ExtrasCatalogSection";
+import FoundListPanel from "@/components/staff/setup/FoundListPanel";
 import SeasonCalendar from "./SeasonCalendar";
 import MileageSettings from "@/components/staff/MileageSettings";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
@@ -92,6 +93,9 @@ export default function PricingPage() {
   };
   const [pricesMsg, setPricesMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const chargesData = useCharges(company?.id);
+  const tf = useTranslations("foundLists");
+  // Items 20: extras found in the documents are created here; the catalogue then reloads (new key).
+  const [catalogKey, setCatalogKey] = useState(0);
   const [busy, setBusy] = useState(false);
 
   const errorText = (err: { code?: string; message?: string } | null) => {
@@ -507,6 +511,37 @@ export default function PricingPage() {
                 {vehicles.length > 0 && allYearCovered && (
                   <p data-testid="prices-all-year" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("prices.allYear")}</p>
                 )}
+                {/* Item 20: prices found in the company's documents fill the cells below; Save prices keeps them. */}
+                {isAdmin && vehicles.length > 0 && (
+                  <FoundListPanel kind="prices" disabled={disabled}
+                    fields={[
+                      { key: "vehicle_id", label: tf("fields.vehicle"), type: "select", options: [{ value: "*", label: tf("fields.allVans") }, ...vehicles.map((v) => ({ value: v.id, label: v.name }))] },
+                      { key: "season_id", label: tf("fields.season"), type: "select", options: [{ value: "base", label: allYearCovered ? t("prices.allDates") : t("prices.outside") }, ...seasons.map((x) => ({ value: x.id, label: x.name }))] },
+                      { key: "price", label: tf("fields.price"), type: "number" },
+                      { key: "min_stay", label: priceUnit === "day" ? t("prices.minDays") : tf("fields.minNights"), type: "number" },
+                    ]}
+                    prepare={(r) => {
+                      const low = (s: unknown) => String(s ?? "").toLowerCase().trim();
+                      const van = vehicles.find((v) => low(r.vehicle) && (low(v.name).includes(low(r.vehicle)) || low(r.vehicle).includes(low(v.name))));
+                      const season = seasons.find((x) => low(r.season) && (low(x.name).includes(low(r.season)) || low(r.season).includes(low(x.name))));
+                      return { ...r, vehicle_id: van?.id ?? "*", season_id: season?.id ?? "base", season_hint: [r.season, r.dates].filter(Boolean).join(" ") };
+                    }}
+                    onAccept={(rows) => {
+                      for (const r of rows) {
+                        const price = Number(r.price);
+                        if (!(price > 0)) return tf("errors.price");
+                        const seasonId = r.season_id === "base" ? null : String(r.season_id);
+                        if (seasonId === null && allYearCovered) continue; // the default row is automatic then
+                        const targets = r.vehicle_id === "*" ? vehicles.map((v) => v.id) : [String(r.vehicle_id)];
+                        for (const vid of targets) {
+                          setCell(cellKey(vid, seasonId), { price: String(price), ...(r.min_stay == null || r.min_stay === "" ? {} : { minNights: String(r.min_stay) }) });
+                        }
+                      }
+                      return null;
+                    }}
+                    extraHelp={<span className="helper-text" style={{ margin: 0 }}>{tf("pricesThenSave")}</span>}
+                  />
+                )}
                 {/* Item 26 (Kevin 2026-12-13): one card per van, a row per season with price and minimum stay. */}
                 <div data-testid="vehicle-prices-cards" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: "var(--space-4)" }}>
                   {vehicles.map((v) => {
@@ -593,7 +628,37 @@ export default function PricingPage() {
                 <p data-testid="extras-order" style={{ ...helper, margin: 0 }}>{t("extrasOrder")}</p>
                 <ChargesSection {...shared} {...styles} only="fee" step="1." data={chargesData} />
                 <MileageSettings companyId={company.id} currency={currency} isAdmin={isAdmin} />
+                {isAdmin && (
+                  <FoundListPanel kind="extras" disabled={disabled}
+                    fields={[
+                      { key: "name", label: tf("fields.name") },
+                      { key: "per", label: tf("fields.per"), type: "select", options: [
+                        { value: "free", label: tf("per.free") }, { value: "booking", label: tf("per.booking") }, { value: "day", label: unitLabel },
+                      ] },
+                      { key: "price", label: tf("fields.price"), type: "number" },
+                    ]}
+                    onAccept={async (rows) => {
+                      for (const r of rows) {
+                        const name = String(r.name ?? "").trim().slice(0, 120);
+                        const per = r.per === "free" || r.per === "day" ? r.per : "booking";
+                        const amount = per === "free" ? 0 : Number(r.price);
+                        if (!name || !(amount >= 0) || (per !== "free" && !(amount > 0))) return tf("errors.price");
+                        const x = await supabase.from("extras").insert({ company_id: company.id, name, name_i18n: { [defaultLang]: name } }).select("id").single();
+                        if (x.error || !x.data) return errorText(x.error);
+                        const c = await supabase.from("booking_charges").insert({
+                          company_id: company.id, kind: "extra", catalog_extra_id: x.data.id, name_i18n: { [defaultLang]: name },
+                          calc: per === "free" ? "free" : per === "day" ? "per_unit" : "per_booking", amount, active: true,
+                        });
+                        if (c.error) return errorText(c.error);
+                      }
+                      chargesData.reload();
+                      setCatalogKey((k) => k + 1);
+                      return null;
+                    }}
+                  />
+                )}
                 <ExtrasCatalogSection
+                  key={catalogKey}
                   companyId={company.id}
                   isAdmin={isAdmin}
                   defaultLang={defaultLang}

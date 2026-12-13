@@ -1,0 +1,134 @@
+// Epic setup items 20 + 32b: lists found in a company's own documents or FAQ web page — FAQ
+// questions and answers, extras with their price, and rental prices per season. Server-only.
+// Same rules as extractSettings: one OpenAI call (gpt-4o-mini), every row must quote the line it
+// came from, rows whose quote is not in the source or whose values fail the checks are dropped.
+// Nothing is saved here: the manager ticks ✓ or corrects ✗ each row on the client.
+// Preview deployments and IMPORT_DRY_RUN=1 use a small pattern reader instead (no OpenAI cost).
+
+import { importDryRun } from './extractSettings'
+
+export type ListKind = 'faq' | 'extras' | 'prices'
+export const LIST_KINDS: readonly ListKind[] = ['faq', 'extras', 'prices']
+
+export interface FoundFaq { question: string; answer: string; quote: string; file: string }
+export interface FoundExtra { name: string; price: number | null; per: 'booking' | 'day' | 'free'; quote: string; file: string }
+export interface FoundPrice { season: string | null; dates: string | null; vehicle: string | null; price: number; min_stay: number | null; quote: string; file: string }
+export interface FoundLists { faq: FoundFaq[]; extras: FoundExtra[]; prices: FoundPrice[] }
+
+type Doc = { name: string; text: string }
+const MAX_ROWS = 40
+const squash = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim()
+const clip = (v: unknown, max: number): string | null => {
+  const s = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : ''
+  return s && s.length <= max ? s : null
+}
+const money = (v: unknown): number | null => {
+  const n = typeof v === 'number' ? v : Number(String(v ?? '').replace(',', '.').replace(/[^\d.]/g, ''))
+  return Number.isFinite(n) && n >= 0 && n <= 100000 ? Math.round(n * 100) / 100 : null
+}
+
+/** The file the quote comes from, or null when it is not in the source (made up). */
+function fileOf(quote: unknown, docs: Doc[]): { quote: string; file: string } | null {
+  const q = clip(quote, 500)
+  if (!q || q.length < 3) return null
+  const doc = docs.find((d) => squash(d.text).includes(squash(q)))
+  return doc ? { quote: q, file: doc.name } : null
+}
+
+/** Keeps only checked rows of the kinds asked for. */
+export function checkLists(raw: unknown, docs: Doc[], kinds: readonly ListKind[]): FoundLists {
+  const r = (raw ?? {}) as Record<string, unknown>
+  const arr = (k: string) => (Array.isArray(r[k]) ? (r[k] as unknown[]) : []).slice(0, MAX_ROWS * 2)
+  const out: FoundLists = { faq: [], extras: [], prices: [] }
+
+  if (kinds.includes('faq')) {
+    const seen = new Set<string>()
+    for (const it of arr('faq')) {
+      const o = (it ?? {}) as Record<string, unknown>
+      const question = clip(o.question, 300), answer = clip(o.answer, 1500)
+      const src = fileOf(o.question, docs) // the question itself must be in the source
+      if (!question || !answer || !src || seen.has(squash(question))) continue
+      seen.add(squash(question))
+      out.faq.push({ question, answer, quote: src.quote, file: src.file })
+    }
+  }
+  if (kinds.includes('extras')) {
+    for (const it of arr('extras')) {
+      const o = (it ?? {}) as Record<string, unknown>
+      const name = clip(o.name, 120), src = fileOf(o.quote, docs)
+      const per = o.per === 'day' || o.per === 'free' ? o.per : 'booking'
+      const price = per === 'free' ? 0 : money(o.price)
+      if (!name || !src || (per !== 'free' && price === null)) continue
+      out.extras.push({ name, price, per, quote: src.quote, file: src.file })
+    }
+  }
+  if (kinds.includes('prices')) {
+    for (const it of arr('prices')) {
+      const o = (it ?? {}) as Record<string, unknown>
+      const price = money(o.price), src = fileOf(o.quote, docs)
+      const min = Number(o.min_stay)
+      if (price === null || price <= 0 || !src) continue
+      out.prices.push({
+        season: clip(o.season, 80), dates: clip(o.dates, 80), vehicle: clip(o.vehicle, 120), price,
+        min_stay: Number.isInteger(min) && min >= 1 && min <= 365 ? min : null, quote: src.quote, file: src.file,
+      })
+    }
+  }
+  out.faq = out.faq.slice(0, MAX_ROWS); out.extras = out.extras.slice(0, MAX_ROWS); out.prices = out.prices.slice(0, MAX_ROWS)
+  return out
+}
+
+// Dry run: plain patterns, enough for the e2e documents and pages.
+export function dryRunLists(docs: Doc[]): unknown {
+  const faq: unknown[] = [], extras: unknown[] = [], prices: unknown[] = []
+  for (const d of docs) {
+    const lines = d.text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+    lines.forEach((l, i) => {
+      if (l.endsWith('?') && lines[i + 1] && !lines[i + 1].endsWith('?')) faq.push({ question: l, answer: lines[i + 1] })
+      const x = l.match(/^Extra:\s*(.+?)\s*[-–]\s*(free|(\d+(?:[.,]\d+)?)\s*(?:EUR|€)\s*per\s*(day|night|booking|rental))/i)
+      if (x) extras.push({ name: x[1], price: x[3] ?? 0, per: /free/i.test(x[2]) ? 'free' : /day|night/i.test(x[4] ?? '') ? 'day' : 'booking', quote: l })
+      const p = l.match(/^(.+?)\s*\(([^)]+)\)\s*:\s*(\d+(?:[.,]\d+)?)\s*(?:EUR|€)/i)
+      const min = l.match(/minimum\s*(\d+)/i)
+      if (p && !x) prices.push({ season: p[1], dates: p[2], vehicle: null, price: p[3], min_stay: min ? Number(min[1]) : null, quote: l })
+    })
+  }
+  return { faq, extras, prices }
+}
+
+export async function extractLists(docs: Doc[], kinds: readonly ListKind[]): Promise<FoundLists> {
+  const empty: FoundLists = { faq: [], extras: [], prices: [] }
+  if (docs.length === 0 || kinds.length === 0) return empty
+  if (importDryRun()) return checkLists(dryRunLists(docs), docs, kinds)
+
+  const apiKey = process.env.OPENAI_API_KEY
+  if (!apiKey) throw new Error('OPENAI_API_KEY is not configured')
+
+  const want: string[] = []
+  if (kinds.includes('faq')) want.push(`"faq": [{"question": "...", "answer": "..."}] — questions guests ask and the company's answers. "question" copied exactly as written; "answer" the company's answer (copy it; shorten only if longer than 1500 characters).`)
+  if (kinds.includes('extras')) want.push(`"extras": [{"name": "...", "price": 12.5, "per": "booking" | "day" | "free", "quote": "..."}] — optional extras or equipment the guest can add or gets free (bike rack, chairs, bedding, pet fee…). "per": "day" when charged per day or night, "booking" when once per rental, "free" when included at no charge.`)
+  if (kinds.includes('prices')) want.push(`"prices": [{"season": "...", "dates": "...", "vehicle": "...", "price": 150, "min_stay": 5, "quote": "..."}] — rental prices per night or day. "season" its name if given (e.g. "High season"), "dates" the date range as written, "vehicle" the van/model name if the price is for one van (else null), "min_stay" the minimum nights/days if stated (else null).`)
+
+  const prompt = `You read a camper van rental company's own documents or web page to pre-fill its setup. The text can be in any language; keep names and answers in that language.
+
+Return ONLY a JSON object with these keys:
+${want.map((w) => `- ${w}`).join('\n')}
+
+Rules:
+1. Include only what the text states clearly. Never guess or calculate. Leave a list empty if nothing is found.
+2. "quote" is the exact line the row comes from, copied character for character.
+3. Prices as numbers without currency. At most ${MAX_ROWS} rows per list.
+
+Text:
+${docs.map((d) => `=== ${d.name} ===\n${d.text}`).join('\n\n')}`
+
+  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }),
+  })
+  if (!response.ok) throw new Error(`OpenAI ${response.status}`)
+  const data = await response.json()
+  const content = data?.choices?.[0]?.message?.content
+  if (typeof content !== 'string') throw new Error('OpenAI returned no content')
+  return checkLists(JSON.parse(content), docs, kinds)
+}

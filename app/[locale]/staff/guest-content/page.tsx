@@ -2,6 +2,7 @@
 
 import { defaultGuestText, GUEST_TEXT_FIELDS, PLACEHOLDERS } from "@/lib/guest/guestTexts";
 import { localName } from "@/lib/booking/pricing";
+import FoundListPanel from "@/components/staff/setup/FoundListPanel";
 
 import { useState, useEffect, useMemo, FormEvent, ChangeEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -194,6 +195,7 @@ export default function GuestContentPage() {
   const [faqUrl, setFaqUrl] = useState("");
   // Fields still showing the suggested text (item 31): marked until the page is saved.
   const [suggested, setSuggested] = useState<Set<string>>(new Set());
+  const tf = useTranslations("foundLists");
   // Item 29: the company's free extras (Pricing → Extras), offered for "What's included".
   const [freeExtras, setFreeExtras] = useState<{ name: string; name_i18n: Record<string, string> }[]>([]);
   const [guestAddons, setGuestAddons] = useState(false); // guest portal PR 3
@@ -1135,6 +1137,21 @@ export default function GuestContentPage() {
                         value={faqUrl} onChange={(e) => setFaqUrl(e.target.value)} />
                       <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("faqUrl.help")}</p>
                     </div>
+                    {isAdmin && (
+                      <div style={{ marginBottom: "var(--space-4)" }}>
+                        <FoundListPanel kind="faq" urlSource={{ initial: faqUrl }}
+                          fields={[{ key: "question", label: tf("fields.question") }, { key: "answer", label: tf("fields.answer"), type: "textarea" }]}
+                          onAccept={(rows) => {
+                            const added = rows
+                              .map((r) => ({ question: String(r.question ?? "").trim(), answer: String(r.answer ?? "").trim() }))
+                              .filter((f) => f.question && f.answer);
+                            setFaqItems([...faqItems.filter((f) => f.question.trim() || f.answer.trim()), ...added]);
+                            return null;
+                          }}
+                          extraHelp={<span className="helper-text" style={{ margin: 0 }}>{tf("faqThenSave", { lang: activeLang })}</span>}
+                        />
+                      </div>
+                    )}
                     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
                       {faqItems.map((item, i) => (
                         <div

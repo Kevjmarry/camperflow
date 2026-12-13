@@ -5737,5 +5737,59 @@
       "termsTooLarge": "This PDF is larger than 4 MB; guests' T&Cs must be smaller.",
       "contract": "Couldn't make a template from this contract. Try again."
     }
+  },
+  "foundLists": {
+    "title": {
+      "faq": "Fill the FAQ for you",
+      "extras": "Extras found in your documents",
+      "prices": "Prices found in your documents"
+    },
+    "help": {
+      "faq": "CamperFlow reads your uploaded documents or your website's FAQ page and lists the questions it finds. Tick ✓ what you want, ✗ what you don't.",
+      "extras": "Reads your uploaded documents (T&Cs, price list) and lists the extras with their price. Ticked ones are added to your extras.",
+      "prices": "Reads your uploaded documents (price list, T&Cs) and lists the prices it finds. Check the van and season of each one."
+    },
+    "fromDocs": "Look in my documents",
+    "fromUrl": "Import from website",
+    "reading": "Reading…",
+    "nothing": "Nothing found. You can enter it by hand.",
+    "checked": "{done} of {total} checked",
+    "acceptAll": "Accept all",
+    "keep": "Keep",
+    "leaveOut": "Leave out",
+    "added": "{count, plural, one {# added.} other {# added.}}",
+    "add": {
+      "faq": "{count, plural, one {Add # question} other {Add # questions}}",
+      "extras": "{count, plural, one {Create # extra} other {Create # extras}}",
+      "prices": "{count, plural, one {Fill in # price} other {Fill in # prices}}"
+    },
+    "errors": {
+      "bad_url": "Check the address: it must start with http:// or https://.",
+      "blocked_url": "This address can't be opened from CamperFlow. Use your public website address.",
+      "unreachable": "The page could not be opened. Check the address and try again.",
+      "too_large": "The page is too large to read.",
+      "not_html": "No readable text on that page.",
+      "no_documents": "No documents uploaded yet. Upload them in the setup guide (step 1: Your documents).",
+      "not_configured": "Reading is not available right now.",
+      "failed": "Reading didn't work. Try again.",
+      "price": "Check the prices: each needs an amount above 0 (or Free)."
+    },
+    "fields": {
+      "question": "Question",
+      "answer": "Answer",
+      "name": "Name",
+      "per": "Charged",
+      "price": "Price",
+      "vehicle": "Van",
+      "allVans": "All vans",
+      "season": "Season",
+      "minNights": "Minimum nights"
+    },
+    "per": {
+      "free": "Free (included)",
+      "booking": "Once per booking"
+    },
+    "pricesThenSave": "Filled prices appear in the cards below. Press Save prices to keep them.",
+    "faqThenSave": "Added questions go into the {lang} FAQ below. Press Save changes to keep them."
   }
 }
