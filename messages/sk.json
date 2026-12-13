@@ -3280,7 +3280,8 @@
         "remove": "Odstrániť",
         "invalid": "Tento kód nie je platný.",
         "applied": "Kód použitý: {name}",
-        "notBetter": "Tento kód sa nehodí na túto cestu, alebo je iná zľava už výhodnejšia."
+        "notBetter": "Tento kód sa nehodí na túto cestu, alebo je iná zľava už výhodnejšia.",
+        "limited": "Príliš veľa pokusov. Skúste to znova o pár minút."
       }
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",

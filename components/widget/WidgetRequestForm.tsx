@@ -78,7 +78,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // Discount code (migration 173): checked in the database; competes with the other discounts (best one wins).
   const [codeInput, setCodeInput] = useState('')
   const [codeDiscount, setCodeDiscount] = useState<(PricingDiscount & { code: string }) | null>(null)
-  const [codeState, setCodeState] = useState<'' | 'checking' | 'invalid'>('')
+  const [codeState, setCodeState] = useState<'' | 'checking' | 'invalid' | 'limited'>('')
 
   const returnInputRef = useRef<HTMLInputElement>(null)
   const startedAt = useRef(0)
@@ -232,9 +232,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (!/^[A-Z0-9_-]{3,30}$/.test(code)) { setCodeState('invalid'); return }
     setCodeState('checking')
     const { data } = await createClient().rpc('check_discount_code', { p_company_id: companyId, p_code: code })
-    const d = data as PricingDiscount | null
+    const d = data as (PricingDiscount & { error?: string }) | null
     if (d?.id) { setCodeDiscount({ ...d, value: Number(d.value), code }); setCodeState('') }
-    else setCodeState('invalid')
+    else setCodeState(d?.error === 'rate_limited' ? 'limited' : 'invalid') // too many wrong codes (migration 175)
   }
 
   const handleSubmit = async (e: FormEvent) => {
@@ -476,7 +476,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           <label htmlFor="wf-code-input" style={LABEL_STYLE}>{t('request.code.label')}</label>
           <div style={{ display: 'flex', gap: 8 }}>
             <input id="wf-code-input" data-testid="wf-code-input" type="text" value={codeInput} maxLength={30} autoComplete="off"
-              onChange={(e) => { setCodeInput(e.target.value); if (codeState === 'invalid') setCodeState('') }}
+              onChange={(e) => { setCodeInput(e.target.value); if (codeState === 'invalid' || codeState === 'limited') setCodeState('') }}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyCode() } }}
               disabled={!!codeDiscount} style={{ ...INPUT_STYLE, textTransform: 'uppercase' }} />
             {codeDiscount ? (
@@ -491,7 +491,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
               </button>
             )}
           </div>
-          {codeState === 'invalid' && <p data-testid="wf-code-msg" style={{ margin: '4px 0 0', fontSize: 12, color: '#b91c1c' }}>{t('request.code.invalid')}</p>}
+          {(codeState === 'invalid' || codeState === 'limited') && (
+            <p data-testid="wf-code-msg" style={{ margin: '4px 0 0', fontSize: 12, color: '#b91c1c' }}>{t(codeState === 'limited' ? 'request.code.limited' : 'request.code.invalid')}</p>
+          )}
           {codeDiscount && (
             <p data-testid="wf-code-msg" style={{ margin: '4px 0 0', fontSize: 12, color: codeWins ? '#15803d' : '#6b7280' }}>
               {codeWins ? t('request.code.applied', { name: codeDiscount.name }) : t('request.code.notBetter')}

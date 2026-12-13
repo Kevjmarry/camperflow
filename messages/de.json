@@ -3280,7 +3280,8 @@
         "remove": "Entfernen",
         "invalid": "Dieser Code ist nicht gültig.",
         "applied": "Code eingelöst: {name}",
-        "notBetter": "Dieser Code passt nicht zu dieser Reise, oder ein anderer Rabatt ist bereits besser."
+        "notBetter": "Dieser Code passt nicht zu dieser Reise, oder ein anderer Rabatt ist bereits besser.",
+        "limited": "Zu viele Versuche. Bitte in ein paar Minuten erneut versuchen."
       }
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",

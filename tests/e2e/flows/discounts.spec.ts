@@ -274,3 +274,18 @@ test('codes: a request with the code gets it; the use limit stops a second one',
   await page.goto(`/${LOCALE}/staff/pricing#discounts`);
   await expect(page.getByTestId(`discount-row-${codeId}`)).toContainText('1 / 1', { timeout: 60_000 });
 });
+
+test('codes: after 10 wrong codes a visitor is blocked for a while (migration 175)', async () => {
+  // A made-up company id, so the block never touches the demo company's own code checks.
+  const fake = `00000000-0000-4000-8000-${Date.now().toString(16).padStart(12, '0').slice(-12)}`;
+  for (let i = 0; i < 10; i++) {
+    const r = await anon.rpc('check_discount_code', { p_company_id: fake, p_code: `WRONG${i}` });
+    expect(r.error).toBeNull();
+    expect(r.data).toBeNull();
+  }
+  const blocked = await anon.rpc('check_discount_code', { p_company_id: fake, p_code: 'WRONG10' });
+  expect(blocked.data).toEqual({ error: 'rate_limited' });
+  // The log is private.
+  expect((await anon.from('discount_code_failures').select('id').limit(1)).data ?? []).toEqual([]);
+  expect((await db.from('discount_code_failures').select('id').limit(1)).data ?? []).toEqual([]);
+});

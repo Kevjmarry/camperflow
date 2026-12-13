@@ -3280,7 +3280,8 @@
         "remove": "Remove",
         "invalid": "This code isn't valid.",
         "applied": "Code applied: {name}",
-        "notBetter": "This code doesn't fit this trip, or another discount is already better."
+        "notBetter": "This code doesn't fit this trip, or another discount is already better.",
+        "limited": "Too many tries. Try again in a few minutes."
       }
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
