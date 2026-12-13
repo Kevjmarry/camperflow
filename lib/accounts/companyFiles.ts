@@ -6,7 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 export const COMPANY_FOLDER_BUCKETS = [
   'company-logos', 'checklist-evidence', 'checklist-id-documents', 'booking-documents',
-  'legal-documents', 'extra-photos', 'guest-report-photos',
+  'legal-documents', 'extra-photos', 'guest-report-photos', 'company-documents',
 ] as const
 export const VEHICLE_FOLDER_BUCKET = 'vehicle-photos'
 
