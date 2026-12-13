@@ -3152,7 +3152,8 @@
       },
       "payInFull": "Przy rezerwacji tak krótko przed odbiorem cała cena jest płatna przy rezerwacji."
     },
-    "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu."
+    "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
+    "pickReturn": "Teraz stuknij datę zwrotu."
   },
   "staffPricing": {
     "title": "Cennik",

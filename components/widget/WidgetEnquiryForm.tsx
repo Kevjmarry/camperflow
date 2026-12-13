@@ -90,7 +90,7 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
     setPickupDate(prefill.pickupDate)
     setReturnDate(prefill.returnDate ?? '')
     // Only focus the return input when return date is not yet set
-    if (!prefill.returnDate) {
+    if (!prefill.returnDate && !prefill.quiet) {
       setTimeout(() => returnInputRef.current?.focus(), 100)
     }
   }, [prefill])

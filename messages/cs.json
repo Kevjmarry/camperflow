@@ -3152,7 +3152,8 @@
       },
       "payInFull": "Při rezervaci takto krátce před vyzvednutím se platí celá cena při rezervaci."
     },
-    "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu."
+    "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
+    "pickReturn": "Teď klepněte na datum vrácení."
   },
   "staffPricing": {
     "title": "Ceník",

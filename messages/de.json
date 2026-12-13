@@ -3152,7 +3152,8 @@
       },
       "payInFull": "Bei einer so kurzfristigen Buchung ist der volle Preis bei der Buchung fällig."
     },
-    "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis."
+    "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
+    "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum."
   },
   "staffPricing": {
     "title": "Preise",

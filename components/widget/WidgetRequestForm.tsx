@@ -98,7 +98,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     setVehicleId(prefill.vehicleId)
     setPickupDate(prefill.pickupDate)
     setReturnDate(prefill.returnDate ?? '')
-    if (!prefill.returnDate) setTimeout(() => returnInputRef.current?.focus(), 100)
+    if (!prefill.returnDate && !prefill.quiet) setTimeout(() => returnInputRef.current?.focus(), 100)
   }, [prefill])
 
   const extraName = (id: string) => {
