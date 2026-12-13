@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import type { CSSProperties, ChangeEvent, FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import PageContainer from "@/components/PageContainer";
 import BackLink from "@/components/staff/BackLink";
@@ -88,6 +89,8 @@ export default function EditVehiclePage({
   const [error, setError] = useState<string | null>(null);
   // Delete refused because the van has bookings: offer "Mark as sold" instead.
   const [deleteBlocked, setDeleteBlocked] = useState(false);
+  // Marking a van sold / archived is refused while it still has future bookings (Kevin 2026-12-13).
+  const [futureBookings, setFutureBookings] = useState<{ id: string; booking_number: string | null; pickup_at: string | null }[]>([]);
 
   const [formData, setFormData] = useState<VehicleFormData>({
     name: "",
@@ -480,7 +483,26 @@ export default function EditVehiclePage({
     e.preventDefault();
     setSaving(true);
     setError(null);
+    setFutureBookings([]);
     try {
+      if (formData.lifecycle_status !== "active") {
+        const { data: future, error: futureError } = await supabase
+          .from("bookings")
+          .select("id, booking_number, pickup_at")
+          .eq("vehicle_id", vehicleId)
+          .eq("company_id", companyId ?? "")
+          .gte("return_at", new Date().toISOString())
+          .not("status", "in", "(cancelled,blocked)")
+          .order("pickup_at")
+          .limit(20);
+        if (futureError) throw futureError;
+        if (future && future.length > 0) {
+          setFutureBookings(future as { id: string; booking_number: string | null; pickup_at: string | null }[]);
+          setSaving(false);
+          setTimeout(() => document.getElementById("vehicle-future-bookings")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+          return;
+        }
+      }
       const { error: updateError } = await supabase
         .from("vehicles")
         .update({
@@ -708,6 +730,21 @@ export default function EditVehiclePage({
           )}
 
           {error && <div style={errorBoxStyle}>{error}</div>}
+          {futureBookings.length > 0 && (
+            <div id="vehicle-future-bookings" data-testid="vehicle-future-bookings" data-count={futureBookings.length} style={errorBoxStyle}>
+              <p style={{ margin: 0 }}>{t("lifecycle.futureBookings", { n: futureBookings.length })}</p>
+              <ul style={{ margin: "var(--space-2) 0 0", paddingLeft: "var(--space-5)" }}>
+                {futureBookings.map((b) => (
+                  <li key={b.id}>
+                    <Link href={`/${locale}/staff/bookings/${b.id}`} style={{ color: "inherit", textDecoration: "underline" }}>
+                      {b.booking_number ?? b.id.slice(0, 8)}
+                    </Link>
+                    {b.pickup_at ? ` · ${new Date(b.pickup_at).toLocaleDateString(locale)}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {deleteBlocked && (
             <div data-testid="vehicle-delete-blocked" style={errorBoxStyle}>
               <p style={{ margin: 0 }}>{t("lifecycle.deleteBlocked")}</p>

@@ -66,6 +66,31 @@ test('the database refuses to delete a van that has bookings', async () => {
   expect(still.data?.id).toBe(vanId);
 });
 
+test('a van with an upcoming booking cannot be marked sold until the booking is moved', async ({ page }) => {
+  const pickup = new Date(Date.UTC(2031, 6, 10, 10));
+  const ret = new Date(Date.UTC(2031, 6, 14, 10));
+  const fut = await db.from('bookings').insert({
+    company_id: DEMO_COMPANY_ID, booking_number: `${E2E_BOOKING_PREFIX}LIFEF-${RUN}`, status: 'confirmed',
+    vehicle_id: vanId, pickup_at: pickup.toISOString(), return_at: ret.toISOString(),
+    customer_name: 'E2E-LIFECYCLE-FUTURE', customer_phone: '+000000000',
+  }).select('id').single();
+  if (fut.error) throw fut.error;
+  try {
+    await page.goto(`/${LOCALE}/staff/vehicles/${vanId}/edit`);
+    const status = page.getByTestId('vehicle-lifecycle-status');
+    await expect(status).toHaveValue('active', { timeout: 60_000 });
+    await status.selectOption('sold');
+    await page.getByRole('button', { name: 'Save changes' }).click();
+    const box = page.getByTestId('vehicle-future-bookings');
+    await expect(box).toHaveAttribute('data-count', '1', { timeout: 30_000 });
+    await expect(box).toContainText(`${E2E_BOOKING_PREFIX}LIFEF-${RUN}`);
+    const row = await db.from('vehicles').select('lifecycle_status').eq('id', vanId).single();
+    expect(row.data?.lifecycle_status).toBe('active');
+  } finally {
+    await db.from('bookings').delete().eq('id', fut.data.id).eq('company_id', DEMO_COMPANY_ID);
+  }
+});
+
 test('delete is blocked in the app; "Mark as sold" then moves the van to Sold & archived', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/vehicles/${vanId}/edit`);
   const status = page.getByTestId('vehicle-lifecycle-status');

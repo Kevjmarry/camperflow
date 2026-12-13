@@ -1688,7 +1688,8 @@
       "note": "Note (optional)",
       "notePlaceholder": "e.g. sold to a private buyer",
       "deleteBlocked": "This vehicle has bookings, so it can't be deleted: its booking history would lose the vehicle. Mark it as sold instead.",
-      "markAsSold": "Mark as sold"
+      "markAsSold": "Mark as sold",
+      "futureBookings": "This vehicle still has {n} upcoming booking(s). Move them to another vehicle (or cancel them) before marking it sold or archived:"
     }
   },
   "staffTeamNew": {

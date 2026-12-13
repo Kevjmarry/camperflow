@@ -1688,7 +1688,8 @@
       "note": "Poznámka (nepovinné)",
       "notePlaceholder": "napr. predané súkromnému kupcovi",
       "deleteBlocked": "Toto vozidlo má rezervácie, preto ho nemožno vymazať: história rezervácií by vozidlo stratila. Označte ho radšej ako predané.",
-      "markAsSold": "Označiť ako predané"
+      "markAsSold": "Označiť ako predané",
+      "futureBookings": "Toto vozidlo má ešte {n} budúcich rezervácií. Pred označením ako predané alebo archivované ich presuňte na iné vozidlo (alebo zrušte):"
     }
   },
   "staffTeamNew": {

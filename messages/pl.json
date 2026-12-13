@@ -1688,7 +1688,8 @@
       "note": "Notatka (opcjonalnie)",
       "notePlaceholder": "np. sprzedany prywatnemu kupcowi",
       "deleteBlocked": "Ten pojazd ma rezerwacje, więc nie można go usunąć: historia rezerwacji straciłaby pojazd. Zamiast tego oznacz go jako sprzedany.",
-      "markAsSold": "Oznacz jako sprzedany"
+      "markAsSold": "Oznacz jako sprzedany",
+      "futureBookings": "Ten pojazd ma jeszcze {n} nadchodzących rezerwacji. Przed oznaczeniem jako sprzedany lub zarchiwizowany przenieś je na inny pojazd (lub anuluj):"
     }
   },
   "staffTeamNew": {

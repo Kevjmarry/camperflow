@@ -1688,7 +1688,8 @@
       "note": "Notiz (optional)",
       "notePlaceholder": "z. B. an Privatkäufer verkauft",
       "deleteBlocked": "Dieses Fahrzeug hat Buchungen und kann nicht gelöscht werden, sonst verliert der Buchungsverlauf das Fahrzeug. Markieren Sie es stattdessen als verkauft.",
-      "markAsSold": "Als verkauft markieren"
+      "markAsSold": "Als verkauft markieren",
+      "futureBookings": "Dieses Fahrzeug hat noch {n} kommende Buchung(en). Verschieben Sie sie auf ein anderes Fahrzeug (oder stornieren Sie sie), bevor Sie es als verkauft oder archiviert markieren:"
     }
   },
   "staffTeamNew": {
