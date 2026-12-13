@@ -433,7 +433,7 @@ export default function CompanySettingsPage() {
 
           {/* Page header */}
           <div>
-            <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
+            <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0, overflowWrap: "break-word", hyphens: "auto" }}>{t("title")}</h1>
             <p style={{ marginTop: "var(--space-2)", color: "rgb(var(--muted))" }}>
               {isAdmin ? t("description.admin") : t("description.viewer")}
             </p>
