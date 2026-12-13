@@ -101,8 +101,10 @@ export function applyStoryPart1(p: Record<string, any[]>): Record<string, any[]>
   for (const v of vehicles) {
     const [low, mid, high] = PRICES[kindOf(v)]
     vehicle_rates.push({ id: sid(`rate:${v.id}:base`), company_id: ALPINE, vehicle_id: v.id, season_id: null, price: low, min_nights: 4, created_at: CREATED })
+    // Minimum stay lives on each van's season row (item 25); the season's own value is no longer used.
     ;([['low', low], ['mid', mid], ['high', high]] as const).forEach(([k, price]) =>
-      vehicle_rates.push({ id: sid(`rate:${v.id}:${k}`), company_id: ALPINE, vehicle_id: v.id, season_id: sid(`season:${k}`), price, min_nights: null, created_at: CREATED }))
+      vehicle_rates.push({ id: sid(`rate:${v.id}:${k}`), company_id: ALPINE, vehicle_id: v.id, season_id: sid(`season:${k}`), price,
+        min_nights: SEASONS.find((s) => s.key === k)?.min ?? null, created_at: CREATED }))
   }
 
   // Extras: the three existing ones plus bike rack, Starlink and pets (approval, Laika only).

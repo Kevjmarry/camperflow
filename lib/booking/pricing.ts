@@ -126,10 +126,12 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   }
   rental = round2(rental);
 
-  // Minimum stay: season of the pickup date.
+  // Minimum stay (Epic setup item 25, Kevin 2026-12-13): set per van per season only, by the season
+  // of the pickup date; an empty season row follows the van's default row. Seasons themselves
+  // carry no minimum any more (rate_seasons.min_nights is ignored).
   const pickupSeason = seasonFor(input.pickupDate, data.seasons);
   const seasonRate = pickupSeason ? vehicleRates.find((r) => r.season_id === pickupSeason.id) : undefined;
-  const minNights = seasonRate?.min_nights ?? pickupSeason?.min_nights ?? baseRate?.min_nights ?? 1;
+  const minNights = seasonRate?.min_nights ?? baseRate?.min_nights ?? 1;
   if (nights < minNights) return { ok: false, reason: "min_stay", minNights };
 
   // Charges available for this vehicle, with overrides applied.

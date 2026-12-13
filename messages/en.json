@@ -3192,7 +3192,7 @@
     "cancel": "Cancel",
     "general": {
       "title": "General",
-      "helper": "Per night or per day, your currency, and whether guests see prices in the booking widget.",
+      "helper": "Your currency, and whether guests see prices in the booking widget.",
       "perNight": "Per night",
       "perDay": "Per day",
       "currency": "Currency",
@@ -3215,11 +3215,12 @@
       "deleted": "Season deleted",
       "confirmDelete": "Delete the season \"{name}\" and its prices?",
       "addRange": "+ Add another date range",
-      "removeRange": "Remove range"
+      "removeRange": "Remove range",
+      "minMoved": "The minimum stay is set per van for each season, on the Prices tab."
     },
     "prices": {
       "title": "Vehicle prices",
-      "helper": "Prices {unit} in {currency}. Leave a season empty to use the base price.",
+      "helper": "Prices {unit} in {currency}. One card per van: a price and a minimum stay for each season.",
       "base": "Base price ({unit})",
       "minNights": "Minimum nights",
       "useBase": "Base price",
@@ -3229,7 +3230,17 @@
       "noSeasonsYet": "No seasons yet: every vehicle uses its base price.",
       "seasonColumns": "Each season has its own column; leave a cell empty to use the base price.",
       "createSeason": "Create a season",
-      "editSeasons": "Edit seasons"
+      "editSeasons": "Edit seasons",
+      "minDays": "Minimum days",
+      "copied": "Copied the prices of {name} to every van. Press Save prices to keep them.",
+      "copyAll": "Copy to all vans",
+      "when": "When",
+      "price": "Price ({unit})",
+      "sameAsDefault": "Same as default: {price}",
+      "outside": "Dates outside your seasons",
+      "allDates": "All dates",
+      "allYear": "Your seasons cover the whole year, so there is no separate default price.",
+      "seasonRows": "Each season is a row in every van's card; an empty row uses the default."
     },
     "errors": {
       "overlap": "This season overlaps another season.",
@@ -3237,7 +3248,8 @@
       "noPermission": "Only admins can change prices.",
       "saveFailed": "Saving failed. Please try again.",
       "seasonRequired": "Enter a name, a first day and a last day.",
-      "endBeforeStart": "The last day must be on or after the first day."
+      "endBeforeStart": "The last day must be on or after the first day.",
+      "minNeedsPrice": "{vehicle}, {season}: enter a price to set a minimum stay for this season."
     },
     "charges": {
       "save": "Save",
@@ -3454,6 +3466,13 @@
       "extras": "Extras & fees",
       "rules": "Rules",
       "seasons": "Seasons"
+    },
+    "unit": {
+      "title": "How do you charge?",
+      "help": "Answer this first: every price below is per night or per day.",
+      "saved": "Saved",
+      "nightExample": "pickup Mon, return Wed = 2 nights",
+      "dayExample": "pickup Mon, return Wed = 3 days (both days count)"
     }
   },
   "bookingRequestEmail": {

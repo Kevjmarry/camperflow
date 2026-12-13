@@ -3192,7 +3192,7 @@
     "cancel": "Zrušit",
     "general": {
       "title": "Obecné",
-      "helper": "Za noc nebo za den, měna a zda hosté vidí ceny v rezervačním widgetu.",
+      "helper": "Vaše měna a zda hosté vidí ceny v rezervačním widgetu.",
       "perNight": "Za noc",
       "perDay": "Za den",
       "currency": "Měna",
@@ -3215,11 +3215,12 @@
       "deleted": "Sezóna smazána",
       "confirmDelete": "Smazat sezónu \"{name}\" a její ceny?",
       "addRange": "+ Přidat další období",
-      "removeRange": "Odebrat období"
+      "removeRange": "Odebrat období",
+      "minMoved": "Minimální pobyt se nastavuje pro každé vozidlo a sezónu na kartě Ceny."
     },
     "prices": {
       "title": "Ceny vozidel",
-      "helper": "Ceny {unit} v {currency}. Pokud sezónu necháte prázdnou, použije se základní cena.",
+      "helper": "Ceny {unit} v {currency}. Jedna karta na vozidlo: cena a minimální pobyt pro každou sezónu.",
       "base": "Základní cena ({unit})",
       "minNights": "Minimální počet nocí",
       "useBase": "Základní cena",
@@ -3229,7 +3230,17 @@
       "noSeasonsYet": "Zatím žádné sezóny: každé vozidlo má základní cenu.",
       "seasonColumns": "Každá sezóna má vlastní sloupec; prázdné pole = základní cena.",
       "createSeason": "Vytvořit sezónu",
-      "editSeasons": "Upravit sezóny"
+      "editSeasons": "Upravit sezóny",
+      "minDays": "Minimální počet dní",
+      "copied": "Ceny vozidla {name} jsou zkopírovány do všech vozidel. Uložte je tlačítkem Uložit ceny.",
+      "copyAll": "Kopírovat do všech vozidel",
+      "when": "Kdy",
+      "price": "Cena ({unit})",
+      "sameAsDefault": "Jako výchozí: {price}",
+      "outside": "Data mimo sezóny",
+      "allDates": "Všechna data",
+      "allYear": "Vaše sezóny pokrývají celý rok, takže samostatná výchozí cena není potřeba.",
+      "seasonRows": "Každá sezóna je řádek v kartě každého vozidla; prázdný řádek použije výchozí hodnotu."
     },
     "errors": {
       "overlap": "Tato sezóna se překrývá s jinou sezónou.",
@@ -3237,7 +3248,8 @@
       "noPermission": "Ceny mohou měnit pouze administrátoři.",
       "saveFailed": "Uložení se nezdařilo. Zkuste to znovu.",
       "seasonRequired": "Zadejte název, první a poslední den.",
-      "endBeforeStart": "Poslední den musí být stejný nebo pozdější než první den."
+      "endBeforeStart": "Poslední den musí být stejný nebo pozdější než první den.",
+      "minNeedsPrice": "{vehicle}, {season}: zadejte cenu, abyste mohli nastavit minimální pobyt pro tuto sezónu."
     },
     "charges": {
       "save": "Uložit",
@@ -3454,6 +3466,13 @@
       "extras": "Doplňky a poplatky",
       "rules": "Pravidla",
       "seasons": "Sezóny"
+    },
+    "unit": {
+      "title": "Jak účtujete?",
+      "help": "Odpovězte nejdřív: každá cena níže je za noc, nebo za den.",
+      "saved": "Uloženo",
+      "nightExample": "vyzvednutí po, vrácení st = 2 noci",
+      "dayExample": "vyzvednutí po, vrácení st = 3 dny (počítají se oba dny)"
     }
   },
   "bookingRequestEmail": {

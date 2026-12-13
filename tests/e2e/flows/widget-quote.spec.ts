@@ -125,7 +125,8 @@ test('the widget shows the estimated price for the chosen vehicle and dates', as
 });
 
 test('the widget shows the minimum stay when the dates are too short', async ({ page }) => {
-  const upd = await db.from('rate_seasons').update({ min_nights: 7 }).eq('id', seasonId);
+  // Item 25: the minimum stay is set on the van's row for the season.
+  const upd = await db.from('vehicle_rates').update({ min_nights: 7 }).eq('vehicle_id', vehicleId).eq('season_id', seasonId);
   expect(upd.error).toBeNull();
 
   await openFormWithDates(page);

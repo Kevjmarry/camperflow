@@ -14,7 +14,7 @@ function data(patch: Partial<PricingData> = {}): PricingData {
     seasons: [SUMMER],
     rates: [
       { vehicle_id: V, season_id: null, price: 100, min_nights: 2 },
-      { vehicle_id: V, season_id: SUMMER.id, price: 150, min_nights: null },
+      { vehicle_id: V, season_id: SUMMER.id, price: 150, min_nights: 7 },
     ],
     charges: [],
     overrides: [],
@@ -42,13 +42,16 @@ test('a stay across a season edge prices each night by its own season', () => {
   expect(q).toMatchObject({ ok: true, nights: 5, rental: 3 * 100 + 2 * 150 });
 });
 
-test('minimum stay comes from the season of the pickup date', () => {
+test('minimum stay comes from the van row for the season of the pickup date', () => {
   const short = quote(data(), { vehicleId: V, pickupDate: '2027-07-10', returnDate: '2027-07-15' });
   expect(short).toEqual({ ok: false, reason: 'min_stay', minNights: 7 });
   const base = quote(data(), { vehicleId: V, pickupDate: '2027-05-10', returnDate: '2027-05-11' });
   expect(base).toEqual({ ok: false, reason: 'min_stay', minNights: 2 });
   const ok = quote(data(), { vehicleId: V, pickupDate: '2027-07-10', returnDate: '2027-07-17' });
   expect(ok).toMatchObject({ ok: true, rental: 7 * 150 });
+  // Item 25: a season's own minimum is ignored; an empty van-season row follows the van's default (2).
+  const emptyRow = data({ rates: [{ vehicle_id: V, season_id: null, price: 100, min_nights: 2 }, { vehicle_id: V, season_id: SUMMER.id, price: 150, min_nights: null }] });
+  expect(quote(emptyRow, { vehicleId: V, pickupDate: '2027-07-10', returnDate: '2027-07-11' })).toEqual({ ok: false, reason: 'min_stay', minNights: 2 });
 });
 
 test('no price, or bad dates, give no quote', () => {

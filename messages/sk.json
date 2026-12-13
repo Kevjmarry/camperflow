@@ -3192,7 +3192,7 @@
     "cancel": "Zrušiť",
     "general": {
       "title": "Všeobecné",
-      "helper": "Za noc alebo za deň, mena a či hostia vidia ceny v rezervačnom widgete.",
+      "helper": "Vaša mena a či hostia vidia ceny v rezervačnom widgete.",
       "perNight": "Za noc",
       "perDay": "Za deň",
       "currency": "Mena",
@@ -3215,11 +3215,12 @@
       "deleted": "Sezóna odstránená",
       "confirmDelete": "Odstrániť sezónu \"{name}\" a jej ceny?",
       "addRange": "+ Pridať ďalšie obdobie",
-      "removeRange": "Odstrániť obdobie"
+      "removeRange": "Odstrániť obdobie",
+      "minMoved": "Minimálny pobyt sa nastavuje pre každé vozidlo a sezónu na karte Ceny."
     },
     "prices": {
       "title": "Ceny vozidiel",
-      "helper": "Ceny {unit} v {currency}. Ak sezónu necháte prázdnu, použije sa základná cena.",
+      "helper": "Ceny {unit} v {currency}. Jedna karta na vozidlo: cena a minimálny pobyt pre každú sezónu.",
       "base": "Základná cena ({unit})",
       "minNights": "Minimálny počet nocí",
       "useBase": "Základná cena",
@@ -3229,7 +3230,17 @@
       "noSeasonsYet": "Zatiaľ žiadne sezóny: každé vozidlo má základnú cenu.",
       "seasonColumns": "Každá sezóna má vlastný stĺpec; prázdne políčko = základná cena.",
       "createSeason": "Vytvoriť sezónu",
-      "editSeasons": "Upraviť sezóny"
+      "editSeasons": "Upraviť sezóny",
+      "minDays": "Minimálny počet dní",
+      "copied": "Ceny vozidla {name} sú skopírované do všetkých vozidiel. Uložte ich tlačidlom Uložiť ceny.",
+      "copyAll": "Kopírovať do všetkých vozidiel",
+      "when": "Kedy",
+      "price": "Cena ({unit})",
+      "sameAsDefault": "Ako predvolená: {price}",
+      "outside": "Dátumy mimo sezón",
+      "allDates": "Všetky dátumy",
+      "allYear": "Vaše sezóny pokrývajú celý rok, takže samostatná predvolená cena nie je potrebná.",
+      "seasonRows": "Každá sezóna je riadok v karte každého vozidla; prázdny riadok použije predvolenú hodnotu."
     },
     "errors": {
       "overlap": "Táto sezóna sa prekrýva s inou sezónou.",
@@ -3237,7 +3248,8 @@
       "noPermission": "Ceny môžu meniť iba administrátori.",
       "saveFailed": "Uloženie zlyhalo. Skúste to znova.",
       "seasonRequired": "Zadajte názov, prvý a posledný deň.",
-      "endBeforeStart": "Posledný deň musí byť rovnaký alebo neskorší ako prvý deň."
+      "endBeforeStart": "Posledný deň musí byť rovnaký alebo neskorší ako prvý deň.",
+      "minNeedsPrice": "{vehicle}, {season}: zadajte cenu, aby ste mohli nastaviť minimálny pobyt pre túto sezónu."
     },
     "charges": {
       "save": "Uložiť",
@@ -3454,6 +3466,13 @@
       "extras": "Doplnky a poplatky",
       "rules": "Pravidlá",
       "seasons": "Sezóny"
+    },
+    "unit": {
+      "title": "Ako účtujete?",
+      "help": "Odpovedzte najprv: každá cena nižšie je za noc alebo za deň.",
+      "saved": "Uložené",
+      "nightExample": "vyzdvihnutie po, vrátenie st = 2 noci",
+      "dayExample": "vyzdvihnutie po, vrátenie st = 3 dni (rátajú sa oba dni)"
     }
   },
   "bookingRequestEmail": {

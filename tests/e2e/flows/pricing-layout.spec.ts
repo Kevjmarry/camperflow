@@ -31,15 +31,15 @@ test('seasons tab first and by default; the prices tab has only the price table'
   await expect(page.getByTestId('add-fee')).toHaveCount(0);
   await expect(page.getByTestId('save-general')).toHaveCount(0);
 
-  const table = page.getByTestId('vehicle-prices-table');
-  if (await table.count()) {
-    const rows = table.locator('tbody tr[data-testid^="vehicle-prices-"]');
-    expect(await rows.count()).toBeGreaterThan(0);
-    // Every row has the base price and minimum nights inputs, labelled for screen readers.
-    const first = rows.first();
-    await expect(first.locator('input[data-testid^="base-price-"]')).toHaveAttribute('aria-label', /:/);
-    await expect(first.locator('input[data-testid^="base-min-"]')).toHaveCount(1);
+  // Item 26: one card per van; every season row has a price and a minimum stay, labelled for screen readers.
+  const cards = page.getByTestId('vehicle-prices-cards').locator('[data-testid^="vehicle-prices-"]');
+  if (await cards.count()) {
+    const first = cards.first();
+    await expect(first.locator('input[data-testid^="season-price-"], input[data-testid^="base-price-"]').first()).toHaveAttribute('aria-label', /:/);
+    expect(await first.locator('input[data-testid^="season-min-"], input[data-testid^="base-min-"]').count()).toBeGreaterThan(0);
   }
+  // "How do you charge?" is asked above the tabs, not on the Rules tab.
+  await expect(page.getByTestId('price-unit')).toBeVisible();
 });
 
 test('tabs switch the sections and follow the address', async ({ page }) => {

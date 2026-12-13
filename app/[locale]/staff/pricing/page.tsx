@@ -69,6 +69,7 @@ export default function PricingPage() {
   const [currency, setCurrency] = useState("EUR");
   const [showPrices, setShowPrices] = useState(false);
   const [generalMsg, setGeneralMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [unitMsg, setUnitMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [seasons, setSeasons] = useState<Season[]>([]);
@@ -150,7 +151,7 @@ export default function PricingPage() {
     for (const r of rateRows) {
       nextCells[cellKey(r.vehicle_id, r.season_id)] = {
         price: String(r.price),
-        minNights: r.min_nights == null ? "" : String(r.min_nights),
+        minNights: r.min_nights == null ? "" : String((settings?.booking_price_unit ?? "night") === "day" ? r.min_nights + 1 : r.min_nights),
       };
     }
     setCells(nextCells);
@@ -170,7 +171,7 @@ export default function PricingPage() {
     setBusy(true); setGeneralMsg(null);
     const { error } = await supabase
       .from("company_settings")
-      .update({ booking_price_unit: priceUnit, booking_currency: currency, widget_show_prices: showPrices })
+      .update({ booking_currency: currency, widget_show_prices: showPrices })
       .eq("id", company.id);
     setGeneralMsg(error ? { ok: false, text: errorText(error) } : { ok: true, text: t("saved") });
     setBusy(false);
@@ -190,7 +191,7 @@ export default function PricingPage() {
     const { error } = await supabase.rpc("save_rate_season", {
       p_id: f.id || null,
       p_name: f.name.trim(),
-      p_min_nights: f.minNights ? Number(f.minNights) : null,
+      p_min_nights: null, // item 25: the minimum stay is set per van on the Prices tab
       p_ranges: ranges.map((r) => ({ start_date: r.start, end_date: r.end })),
     });
     if (error) {
@@ -217,25 +218,83 @@ export default function PricingPage() {
   const setCell = (key: string, patch: Partial<Cell>) =>
     setCells((prev) => ({ ...prev, [key]: { ...(prev[key] ?? { price: "", minNights: "" }), ...patch } }));
 
+  // Item 25/26 (Kevin 2026-12-13): a minimum stay per van per season; in per-day pricing staff
+  // type days (stored as nights: days − 1, the widget shows nights + 1 again).
+  const minShown = (stored: number | null | undefined) =>
+    stored == null ? "" : String(priceUnit === "day" ? stored + 1 : stored);
+  const minStored = (shown: string): number | null => {
+    if (!shown.trim()) return null;
+    const n = Math.round(Number(shown));
+    return priceUnit === "day" ? Math.max(1, n - 1) : Math.max(1, n);
+  };
+
+  // Seasons that cover every day of the next 12 months leave no "outside seasons" dates: the default
+  // row is hidden and its price is the van's lowest season price (pricing.ts still falls back to it).
+  const allYearCovered = (() => {
+    if (!seasons.length) return false;
+    const ranges = seasons.flatMap((x) => (x.ranges.length ? x.ranges : [x]));
+    const day = new Date(); day.setUTCHours(0, 0, 0, 0);
+    for (let i = 0; i < 366; i++) {
+      const iso = new Date(day.getTime() + i * 86_400_000).toISOString().slice(0, 10);
+      if (!ranges.some((rg) => rg.start_date <= iso && iso <= rg.end_date)) return false;
+    }
+    return true;
+  })();
+  const lowestSeasonPrice = (vehicleId: string) => {
+    const prices = seasons.map((x) => Number(cells[cellKey(vehicleId, x.id)]?.price || NaN)).filter((n) => Number.isFinite(n) && n >= 0);
+    return prices.length ? Math.min(...prices) : null;
+  };
+
+  const copyToAll = (from: Vehicle) => {
+    setCells((prev) => {
+      const next = { ...prev };
+      for (const v of vehicles) {
+        if (v.id === from.id) continue;
+        for (const seasonId of [null, ...seasons.map((x) => x.id)]) {
+          const src = prev[cellKey(from.id, seasonId)];
+          next[cellKey(v.id, seasonId)] = { price: src?.price ?? "", minNights: src?.minNights ?? "" };
+        }
+      }
+      return next;
+    });
+    setPricesMsg({ ok: true, text: t("prices.copied", { name: from.name }) });
+  };
+
   const savePrices = async () => {
     if (!company?.id) return;
-    setBusy(true); setPricesMsg(null);
-    const existing = new Map(rates.map((r) => [cellKey(r.vehicle_id, r.season_id), r]));
+    setPricesMsg(null);
+    // A minimum needs a price row: say so instead of saving it nowhere.
+    for (const v of vehicles) {
+      for (const x of seasons) {
+        const c = cells[cellKey(v.id, x.id)];
+        if (c?.minNights.trim() && !c.price.trim()) {
+          setPricesMsg({ ok: false, text: t("errors.minNeedsPrice", { vehicle: v.name, season: x.name }) });
+          document.getElementById(`price-${cellKey(v.id, x.id)}`)?.focus();
+          return;
+        }
+      }
+    }
+    setBusy(true);
+    const existing = new Map(rates.map((rt) => [cellKey(rt.vehicle_id, rt.season_id), rt]));
     const ops: PromiseLike<{ error: { code?: string; message?: string } | null }>[] = [];
 
     for (const v of vehicles) {
-      for (const seasonId of [null, ...seasons.map((s) => s.id)]) {
+      for (const seasonId of [null, ...seasons.map((x) => x.id)]) {
         const key = cellKey(v.id, seasonId);
         const cell = cells[key];
         const old = existing.get(key);
-        const priceStr = cell?.price.trim() ?? "";
-        const minStr = seasonId === null ? (cell?.minNights.trim() ?? "") : "";
+        let priceStr = cell?.price.trim() ?? "";
+        let minNights = minStored(cell?.minNights ?? "");
+        if (seasonId === null && allYearCovered) {
+          const low = lowestSeasonPrice(v.id);
+          priceStr = low === null ? priceStr : String(low);
+          minNights = null;
+        }
         if (!priceStr) {
           if (old) ops.push(supabase.from("vehicle_rates").delete().eq("id", old.id).eq("company_id", company.id));
           continue;
         }
         const price = Number(priceStr);
-        const minNights = minStr ? Number(minStr) : null;
         if (old && Number(old.price) === price && (old.min_nights ?? null) === minNights) continue;
         if (old) {
           ops.push(supabase.from("vehicle_rates").update({ price, min_nights: minNights }).eq("id", old.id).eq("company_id", company.id));
@@ -248,10 +307,20 @@ export default function PricingPage() {
     }
 
     const results = await Promise.all(ops);
-    const failed = results.find((r) => r.error);
+    const failed = results.find((res) => res.error);
     setPricesMsg(failed ? { ok: false, text: errorText(failed.error) } : { ok: true, text: t("saved") });
     await load();
     setBusy(false);
+  };
+
+  // "How do you charge?" is asked first, above the tabs; it saves at once.
+  const saveUnit = async (u: "night" | "day") => {
+    if (!company?.id || u === priceUnit) return;
+    const before = priceUnit;
+    setPriceUnit(u); setUnitMsg(null);
+    const { error } = await supabase.from("company_settings").update({ booking_price_unit: u }).eq("id", company.id);
+    if (error) { setPriceUnit(before); setUnitMsg({ ok: false, text: errorText(error) }); return; }
+    setUnitMsg({ ok: true, text: t("unit.saved") });
   };
 
   // ── Render ─────────────────────────────────────────────────────────────────
@@ -299,6 +368,21 @@ export default function PricingPage() {
               {!isAdmin && <p data-testid="pricing-readonly" style={{ ...helper, fontStyle: "italic" }}>{t("readOnly")}</p>}
             </div>
 
+            <section data-testid="price-unit" aria-labelledby="price-unit-title" style={{ ...card, padding: "var(--space-4) var(--space-5)" }}>
+              <h2 id="price-unit-title" style={h2}>{t("unit.title")}</h2>
+              <p style={helper}>{t("unit.help")}</p>
+              <div role="radiogroup" aria-labelledby="price-unit-title" style={{ display: "flex", gap: "var(--space-5)", flexWrap: "wrap", marginTop: "var(--space-3)" }}>
+                {(["night", "day"] as const).map((u) => (
+                  <label key={u} style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}>
+                    <input type="radio" name="price_unit" value={u} checked={priceUnit === u}
+                      onChange={() => void saveUnit(u)} disabled={disabled} data-testid={`price-unit-${u}`} />
+                    <span><strong>{u === "night" ? t("general.perNight") : t("general.perDay")}</strong> · {t(`unit.${u}Example`)}</span>
+                  </label>
+                ))}
+              </div>
+              <Message msg={unitMsg} testId="price-unit-msg" />
+            </section>
+
             <div role="tablist" data-testid="pricing-tabs" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", borderBottom: "1px solid rgb(var(--border))", paddingBottom: "var(--space-3)" }}>
               {PRICING_TABS.map((k) => (
                 <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`pricing-tab-${k}`}
@@ -331,7 +415,6 @@ export default function PricingPage() {
                           <strong>{s.name}</strong>
                           <div style={{ color: "rgb(var(--muted))" }}>
                             {(s.ranges.length ? s.ranges : [s]).map((r) => `${r.start_date} → ${r.end_date}`).join(", ")}
-                            {s.min_nights ? ` · ${t("seasons.minNightsShort", { n: s.min_nights })}` : ""}
                           </div>
                         </div>
                         {isAdmin && (
@@ -389,11 +472,7 @@ export default function PricingPage() {
                         {t("seasons.addRange")}
                       </button>
                     </div>
-                    <div>
-                      <label htmlFor="season_min" className="label">{t("seasons.minNights")}</label>
-                      <input id="season_min" type="number" min={1} step={1} inputMode="numeric" className="input" value={seasonForm.minNights}
-                        onChange={(e) => setSeasonForm({ ...seasonForm, minNights: e.target.value })} />
-                    </div>
+                    <p data-testid="season-min-moved" style={{ gridColumn: "1 / -1", margin: 0, fontSize: "13px", color: "rgb(var(--muted))" }}>{t("seasons.minMoved")}</p>
                     <div style={{ display: "flex", gap: "var(--space-2)" }}>
                       <button type="submit" className="btn btn-primary" disabled={busy} data-testid="save-season">
                         {seasonForm.id ? t("seasons.update") : t("seasons.add")}
@@ -420,63 +499,78 @@ export default function PricingPage() {
                 {vehicles.length === 0 && <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("prices.noVehicles")}</p>}
                 {/* Every season is a price column below; point to the Seasons tab while there are none. */}
                 <p data-testid="prices-seasons-hint" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>
-                  {seasons.length === 0 ? t("prices.noSeasonsYet") : t("prices.seasonColumns", { n: seasons.length })}{" "}
+                  {seasons.length === 0 ? t("prices.noSeasonsYet") : t("prices.seasonRows", { n: seasons.length })}{" "}
                   <button type="button" data-testid="prices-open-seasons" onClick={() => openTab("seasons")}
                     style={{ background: "none", border: "none", padding: 0, color: "rgb(var(--primary))", cursor: "pointer", textDecoration: "underline", font: "inherit" }}>
                     {seasons.length === 0 ? t("prices.createSeason") : t("prices.editSeasons")}
                   </button>
                 </p>
-                {vehicles.length > 0 && (
-                  // Density audit: one row per vehicle, a column per season (was one card per vehicle).
-                  <div style={{ overflowX: "auto" }}>
-                    <table data-testid="vehicle-prices-table" style={{ borderCollapse: "collapse", width: "100%", fontSize: "14px" }}>
-                      <thead>
-                        <tr style={{ textAlign: "left", color: "rgb(var(--muted))", fontSize: "13px" }}>
-                          <th style={{ padding: "6px 8px 6px 0", fontWeight: 500 }}>{t("prices.vehicle")}</th>
-                          <th style={{ padding: "6px 8px", fontWeight: 500, whiteSpace: "nowrap" }}>{t("prices.base", { unit: unitLabel })}</th>
-                          <th style={{ padding: "6px 8px", fontWeight: 500, whiteSpace: "nowrap" }}>{t("prices.minNights")}</th>
-                          {seasons.map((s) => <th key={s.id} style={{ padding: "6px 8px", fontWeight: 500, whiteSpace: "nowrap" }}>{s.name}</th>)}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {vehicles.map((v) => {
-                          const baseKey = cellKey(v.id, null);
+                {vehicles.length > 0 && allYearCovered && (
+                  <p data-testid="prices-all-year" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("prices.allYear")}</p>
+                )}
+                {/* Item 26 (Kevin 2026-12-13): one card per van, a row per season with price and minimum stay. */}
+                <div data-testid="vehicle-prices-cards" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: "var(--space-4)" }}>
+                  {vehicles.map((v) => {
+                    const baseKey = cellKey(v.id, null);
+                    const basePrice = cells[baseKey]?.price ?? "";
+                    const priceInput = (key: string, testId: string, label: string, placeholder?: string) => (
+                      <input id={`price-${key}`} data-testid={testId} type="number" min={0} step="0.01" inputMode="decimal" className="input"
+                        aria-label={label} placeholder={placeholder} style={{ width: "100%" }}
+                        value={cells[key]?.price ?? ""} disabled={disabled}
+                        onChange={(e) => setCell(key, { price: e.target.value })} />
+                    );
+                    const minInput = (key: string, testId: string, label: string, placeholder?: string) => (
+                      <input id={`min-${key}`} data-testid={testId} type="number" min={1} step={1} inputMode="numeric" className="input"
+                        aria-label={label} placeholder={placeholder} style={{ width: "100%" }}
+                        value={cells[key]?.minNights ?? ""} disabled={disabled}
+                        onChange={(e) => setCell(key, { minNights: e.target.value })} />
+                    );
+                    const minLabel = priceUnit === "day" ? t("prices.minDays") : t("prices.minNights");
+                    const row: React.CSSProperties = { display: "grid", gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr)", gap: "var(--space-2)", alignItems: "center" };
+                    return (
+                      <div key={v.id} data-testid={`vehicle-prices-${v.id}`} style={{ border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-2)", alignItems: "baseline", flexWrap: "wrap" }}>
+                          <div>
+                            <strong>{v.name}</strong>
+                            {v.registration && <span style={{ color: "rgb(var(--muted))", fontSize: "12px" }}> · {v.registration}</span>}
+                          </div>
+                          {isAdmin && vehicles.length > 1 && (
+                            <button type="button" data-testid={`copy-prices-${v.id}`} onClick={() => copyToAll(v)} disabled={disabled}
+                              style={{ background: "none", border: "none", padding: 0, color: "rgb(var(--brand))", cursor: "pointer", textDecoration: "underline", fontSize: "13px" }}>
+                              {t("prices.copyAll")}
+                            </button>
+                          )}
+                        </div>
+                        <div style={{ ...row, fontSize: "12px", color: "rgb(var(--muted))" }}>
+                          <span>{t("prices.when")}</span><span>{t("prices.price", { unit: unitLabel })}</span><span>{minLabel}</span>
+                        </div>
+                        {seasons.map((s) => {
+                          const key = cellKey(v.id, s.id);
+                          const dates = (s.ranges.length ? s.ranges : [s]).map((rg) => `${rg.start_date.slice(5)}–${rg.end_date.slice(5)}`).join(", ");
                           return (
-                            <tr key={v.id} data-testid={`vehicle-prices-${v.id}`} style={{ borderTop: "1px solid rgb(var(--border))" }}>
-                              <td style={{ padding: "8px 8px 8px 0", minWidth: "140px" }}>
-                                <strong>{v.name}</strong>
-                                {v.registration && <div style={{ color: "rgb(var(--muted))", fontSize: "12px" }}>{v.registration}</div>}
-                              </td>
-                              <td style={{ padding: "8px" }}>
-                                <input id={`base-${v.id}`} data-testid={`base-price-${v.id}`} type="number" min={0} step="0.01" inputMode="decimal" className="input"
-                                  aria-label={`${v.name}: ${t("prices.base", { unit: unitLabel })}`} style={{ minWidth: "90px" }}
-                                  value={cells[baseKey]?.price ?? ""} disabled={disabled}
-                                  onChange={(e) => setCell(baseKey, { price: e.target.value })} />
-                              </td>
-                              <td style={{ padding: "8px" }}>
-                                <input id={`min-${v.id}`} data-testid={`base-min-${v.id}`} type="number" min={1} step={1} inputMode="numeric" className="input"
-                                  aria-label={`${v.name}: ${t("prices.minNights")}`} style={{ minWidth: "70px" }}
-                                  value={cells[baseKey]?.minNights ?? ""} disabled={disabled}
-                                  onChange={(e) => setCell(baseKey, { minNights: e.target.value })} />
-                              </td>
-                              {seasons.map((s) => {
-                                const key = cellKey(v.id, s.id);
-                                return (
-                                  <td key={s.id} style={{ padding: "8px" }}>
-                                    <input id={`price-${key}`} data-testid={`season-price-${v.id}-${s.id}`} type="number" min={0} step="0.01" inputMode="decimal" className="input"
-                                      aria-label={`${v.name}: ${s.name}`} placeholder={t("prices.useBase")} style={{ minWidth: "90px" }}
-                                      value={cells[key]?.price ?? ""} disabled={disabled}
-                                      onChange={(e) => setCell(key, { price: e.target.value })} />
-                                  </td>
-                                );
-                              })}
-                            </tr>
+                            <div key={s.id} style={row} data-testid={`season-row-prices-${v.id}-${s.id}`}>
+                              <div style={{ fontSize: "14px", minWidth: 0 }}>
+                                <div style={{ fontWeight: 600 }}>{s.name}</div>
+                                <div style={{ fontSize: "12px", color: "rgb(var(--muted))", overflowWrap: "anywhere" }}>{dates}</div>
+                              </div>
+                              {priceInput(key, `season-price-${v.id}-${s.id}`, `${v.name}: ${s.name}`,
+                                !allYearCovered && basePrice ? t("prices.sameAsDefault", { price: basePrice }) : undefined)}
+                              {minInput(key, `season-min-${v.id}-${s.id}`, `${v.name}: ${s.name}: ${minLabel}`,
+                                !allYearCovered && cells[baseKey]?.minNights ? cells[baseKey].minNights : undefined)}
+                            </div>
                           );
                         })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                        {!allYearCovered && (
+                          <div style={row}>
+                            <div style={{ fontSize: "14px", fontWeight: 600 }}>{seasons.length ? t("prices.outside") : t("prices.allDates")}</div>
+                            {priceInput(baseKey, `base-price-${v.id}`, `${v.name}: ${t("prices.base", { unit: unitLabel })}`)}
+                            {minInput(baseKey, `base-min-${v.id}`, `${v.name}: ${minLabel}`)}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
                 {isAdmin && vehicles.length > 0 && (
                   <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", flexWrap: "wrap" }}>
                     <button type="button" className="btn btn-primary" disabled={busy} onClick={savePrices} data-testid="save-prices">{t("prices.save")}</button>
@@ -535,15 +629,6 @@ export default function PricingPage() {
                 <p style={helper}>{t("general.helper")}</p>
               </div>
               <form onSubmit={saveGeneral} style={cardBody}>
-                <fieldset style={{ border: 0, padding: 0, margin: 0, display: "flex", gap: "var(--space-5)", flexWrap: "wrap" }}>
-                  {(["night", "day"] as const).map((u) => (
-                    <label key={u} style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}>
-                      <input type="radio" name="price_unit" value={u} checked={priceUnit === u}
-                        onChange={() => setPriceUnit(u)} disabled={disabled} data-testid={`price-unit-${u}`} />
-                      {u === "night" ? t("general.perNight") : t("general.perDay")}
-                    </label>
-                  ))}
-                </fieldset>
                 <div>
                   <label htmlFor="booking_currency" className="label">{t("general.currency")}</label>
                   <select id="booking_currency" className="input" value={currency} disabled={disabled}

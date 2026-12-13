@@ -3192,7 +3192,7 @@
     "cancel": "Abbrechen",
     "general": {
       "title": "Allgemein",
-      "helper": "Pro Nacht oder pro Tag, Ihre Währung und ob Gäste im Buchungs-Widget Preise sehen.",
+      "helper": "Ihre Währung und ob Gäste Preise im Buchungs-Widget sehen.",
       "perNight": "Pro Nacht",
       "perDay": "Pro Tag",
       "currency": "Währung",
@@ -3215,13 +3215,14 @@
       "deleted": "Saison gelöscht",
       "confirmDelete": "Die Saison \"{name}\" und ihre Preise löschen?",
       "addRange": "+ Weiteren Zeitraum hinzufügen",
-      "removeRange": "Zeitraum entfernen"
+      "removeRange": "Zeitraum entfernen",
+      "minMoved": "Der Mindestaufenthalt wird pro Fahrzeug und Saison im Tab Preise festgelegt."
     },
     "prices": {
       "title": "Fahrzeugpreise",
-      "helper": "Preise {unit} in {currency}. Lassen Sie eine Saison leer, um den Grundpreis zu verwenden.",
+      "helper": "Preise {unit} in {currency}. Eine Karte pro Fahrzeug: Preis und Mindestaufenthalt je Saison.",
       "base": "Grundpreis ({unit})",
-      "minNights": "Mindestnächte",
+      "minNights": "Mindestanzahl Nächte",
       "useBase": "Grundpreis",
       "save": "Preise speichern",
       "noVehicles": "Fügen Sie zuerst Fahrzeuge hinzu, um Preise festzulegen.",
@@ -3229,7 +3230,17 @@
       "noSeasonsYet": "Noch keine Saisons: Jedes Fahrzeug nutzt seinen Grundpreis.",
       "seasonColumns": "Jede Saison hat eine eigene Spalte; leer lassen = Grundpreis.",
       "createSeason": "Saison anlegen",
-      "editSeasons": "Saisons bearbeiten"
+      "editSeasons": "Saisons bearbeiten",
+      "minDays": "Mindestanzahl Tage",
+      "copied": "Die Preise von {name} wurden in alle Fahrzeuge kopiert. Mit „Preise speichern“ übernehmen.",
+      "copyAll": "In alle Fahrzeuge kopieren",
+      "when": "Wann",
+      "price": "Preis ({unit})",
+      "sameAsDefault": "Wie Standard: {price}",
+      "outside": "Daten außerhalb Ihrer Saisons",
+      "allDates": "Alle Daten",
+      "allYear": "Ihre Saisons decken das ganze Jahr ab, daher gibt es keinen separaten Standardpreis.",
+      "seasonRows": "Jede Saison ist eine Zeile in der Karte jedes Fahrzeugs; eine leere Zeile nutzt den Standard."
     },
     "errors": {
       "overlap": "Diese Saison überschneidet sich mit einer anderen Saison.",
@@ -3237,7 +3248,8 @@
       "noPermission": "Nur Administratoren können Preise ändern.",
       "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "seasonRequired": "Geben Sie einen Namen, einen ersten und einen letzten Tag ein.",
-      "endBeforeStart": "Der letzte Tag muss am oder nach dem ersten Tag liegen."
+      "endBeforeStart": "Der letzte Tag muss am oder nach dem ersten Tag liegen.",
+      "minNeedsPrice": "{vehicle}, {season}: Geben Sie einen Preis ein, um für diese Saison einen Mindestaufenthalt festzulegen."
     },
     "charges": {
       "save": "Speichern",
@@ -3454,6 +3466,13 @@
       "extras": "Extras & Gebühren",
       "rules": "Regeln",
       "seasons": "Saisons"
+    },
+    "unit": {
+      "title": "Wie rechnen Sie ab?",
+      "help": "Beantworten Sie das zuerst: Jeder Preis unten gilt pro Nacht oder pro Tag.",
+      "saved": "Gespeichert",
+      "nightExample": "Abholung Mo, Rückgabe Mi = 2 Nächte",
+      "dayExample": "Abholung Mo, Rückgabe Mi = 3 Tage (beide Tage zählen)"
     }
   },
   "bookingRequestEmail": {

@@ -3192,7 +3192,7 @@
     "cancel": "Anuluj",
     "general": {
       "title": "Ogólne",
-      "helper": "Za noc lub za dzień, waluta i czy goście widzą ceny w widżecie rezerwacji.",
+      "helper": "Twoja waluta i czy goście widzą ceny w widżecie rezerwacji.",
       "perNight": "Za noc",
       "perDay": "Za dzień",
       "currency": "Waluta",
@@ -3215,11 +3215,12 @@
       "deleted": "Sezon usunięty",
       "confirmDelete": "Usunąć sezon \"{name}\" i jego ceny?",
       "addRange": "+ Dodaj kolejny okres",
-      "removeRange": "Usuń okres"
+      "removeRange": "Usuń okres",
+      "minMoved": "Minimalny pobyt ustawiasz dla każdego pojazdu i sezonu w zakładce Ceny."
     },
     "prices": {
       "title": "Ceny pojazdów",
-      "helper": "Ceny {unit} w {currency}. Zostaw sezon pusty, aby użyć ceny podstawowej.",
+      "helper": "Ceny {unit} w {currency}. Jedna karta na pojazd: cena i minimalny pobyt dla każdego sezonu.",
       "base": "Cena podstawowa ({unit})",
       "minNights": "Minimalna liczba nocy",
       "useBase": "Cena podstawowa",
@@ -3229,7 +3230,17 @@
       "noSeasonsYet": "Brak sezonów: każdy pojazd ma cenę bazową.",
       "seasonColumns": "Każdy sezon ma własną kolumnę; puste pole = cena bazowa.",
       "createSeason": "Utwórz sezon",
-      "editSeasons": "Edytuj sezony"
+      "editSeasons": "Edytuj sezony",
+      "minDays": "Minimalna liczba dni",
+      "copied": "Ceny pojazdu {name} skopiowano do wszystkich pojazdów. Zapisz je przyciskiem Zapisz ceny.",
+      "copyAll": "Kopiuj do wszystkich pojazdów",
+      "when": "Kiedy",
+      "price": "Cena ({unit})",
+      "sameAsDefault": "Jak domyślna: {price}",
+      "outside": "Daty poza sezonami",
+      "allDates": "Wszystkie daty",
+      "allYear": "Twoje sezony obejmują cały rok, więc nie ma osobnej ceny domyślnej.",
+      "seasonRows": "Każdy sezon to wiersz w karcie każdego pojazdu; pusty wiersz używa wartości domyślnej."
     },
     "errors": {
       "overlap": "Ten sezon nakłada się na inny sezon.",
@@ -3237,7 +3248,8 @@
       "noPermission": "Tylko administratorzy mogą zmieniać ceny.",
       "saveFailed": "Zapisywanie nie powiodło się. Spróbuj ponownie.",
       "seasonRequired": "Podaj nazwę, pierwszy i ostatni dzień.",
-      "endBeforeStart": "Ostatni dzień musi być taki sam lub późniejszy niż pierwszy dzień."
+      "endBeforeStart": "Ostatni dzień musi być taki sam lub późniejszy niż pierwszy dzień.",
+      "minNeedsPrice": "{vehicle}, {season}: wpisz cenę, aby ustawić minimalny pobyt dla tego sezonu."
     },
     "charges": {
       "save": "Zapisz",
@@ -3454,6 +3466,13 @@
       "extras": "Dodatki i opłaty",
       "rules": "Zasady",
       "seasons": "Sezony"
+    },
+    "unit": {
+      "title": "Jak naliczasz opłaty?",
+      "help": "Odpowiedz najpierw: każda cena poniżej jest za noc albo za dzień.",
+      "saved": "Zapisano",
+      "nightExample": "odbiór pon, zwrot śr = 2 noce",
+      "dayExample": "odbiór pon, zwrot śr = 3 dni (liczą się oba dni)"
     }
   },
   "bookingRequestEmail": {
