@@ -89,12 +89,19 @@
     "subtitle": "Zacznij zarządzać flotą kamperów w CamperFlow",
     "nameLabel": "Imię i nazwisko",
     "namePlaceholder": "Twoje imię i nazwisko",
+    "nameHelp": "Twoje imię i nazwisko. Widzi je Twój zespół.",
     "companyNameLabel": "Nazwa firmy",
     "companyNamePlaceholder": "Nazwa Twojej firmy wynajmu",
-    "emailLabel": "E-mail",
+    "companyNameHelp": "Nazwa, którą goście widzą w rezerwacjach, e-mailach i umowach.",
+    "emailLabel": "Twój e-mail (do logowania)",
     "emailPlaceholder": "twoj@email.com",
+    "emailHelp": "Twoje osobiste logowanie. Użyj własnego adresu, nie wspólnego, aby później dodać zespół.",
+    "companyEmailLabel": "E-mail firmy (widzą go goście)",
+    "companyEmailPlaceholder": "info@twojafirma.pl",
+    "companyEmailHelp": "Wyświetlany gościom i używany w e-mailach o rezerwacjach. Może być taki sam jak e-mail logowania; zmienisz go później w ustawieniach firmy.",
     "passwordLabel": "Hasło",
     "passwordPlaceholder": "Min. 8 znaków",
+    "passwordHelp": "Co najmniej 8 znaków.",
     "submit": "Utwórz konto",
     "submitting": "Tworzenie…",
     "success": "Konto zostało utworzone! Sprawdź pocztę, aby potwierdzić, a następnie zaloguj się.",
@@ -141,7 +148,9 @@
     "addMember": "Dodaj członka zespołu",
     "overLimitBanner": "Liczba członków zespołu przekracza limit planu.",
     "overLimitBannerLink": "Ulepsz plan",
-    "overLimitChip": "Ponad limit planu"
+    "overLimitChip": "Ponad limit planu",
+    "loginEmailHint": "Zarejestrowano się wspólnym adresem?",
+    "changeLoginEmail": "Zmień mój e-mail logowania"
   },
   "vehicleDetail": {
     "notFound": {
@@ -1126,6 +1135,10 @@
       "undo": "Cofnij",
       "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
       "steps": {
+        "documents": {
+          "title": "Prześlij swoje dokumenty",
+          "help": "Zacznij tutaj: prześlij regulamin najmu, umowę i cennik. CamperFlow je odczyta i uzupełni, co się da, w kolejnych krokach; każdą wartość sprawdzisz."
+        },
         "company": {
           "title": "Dane firmy",
           "help": "Nazwa, adres, e-mail kontaktowy i logo. Goście widzą je na każdej stronie."
@@ -1144,11 +1157,11 @@
         },
         "terms": {
           "title": "Regulamin",
-          "help": "Prześlij lub napisz warunki wynajmu. Goście akceptują je przy rezerwacji."
+          "help": "Zdecydowanie zalecane: prześlij lub napisz regulamin najmu. Goście akceptują go przy rezerwacji."
         },
         "contract": {
           "title": "Umowa najmu",
-          "help": "Umowa, którą goście podpisują cyfrowo przed odbiorem."
+          "help": "Umowa, którą goście podpisują na tablecie przy wydaniu. Potrzebna tylko przy podpisie na tablecie; przy umowach papierowych pomiń ten krok."
         },
         "checklists": {
           "title": "Sprawdź checklisty",
@@ -1160,7 +1173,7 @@
         },
         "team": {
           "title": "Zaproś zespół",
-          "help": "Dodaj osoby, które wydają i odbierają pojazdy."
+          "help": "Dodaj osoby, które wydają i odbierają pojazdy. Pracujesz sam/sama? Stuknij „Na razie tylko ja”."
         },
         "notifications": {
           "title": "Włącz powiadomienia",
@@ -1181,6 +1194,12 @@
           "item2": "Włącz „skąd przychodzą zapytania” i dodaj jedną linię do banera cookies.",
           "item3": "Co tydzień lub dwa: Raporty → Eksport, potem wgraj plik w Google Ads."
         }
+      },
+      "justMe": "Na razie tylko ja",
+      "banner": {
+        "step": "Krok konfiguracji",
+        "stepOf": "Krok konfiguracji {step} z {of}",
+        "back": "Wróć do przewodnika"
       }
     },
     "bookingBlockWarning": {
@@ -3919,7 +3938,7 @@
       "unknown_box": "Nieznane pole wyboru {key}.",
       "unknown_extra": "Żadna pozycja w Cenniku nie ma kodu umowy „{key}”."
     },
-    "warning": "Opublikowanej wersji nie można zmienić. Podpisane już umowy zachowują wersję, z którą je podpisano.",
+    "warning": "Nową wersję możesz opublikować w każdej chwili. Dopóki nie powstanie z nią umowa, możesz ją też usunąć; istniejące umowy zachowują swoją wersję.",
     "preview": "Podgląd PDF",
     "publish": "Opublikuj",
     "publishing": "Publikowanie…",
@@ -3950,7 +3969,8 @@
       "generic": "Coś poszło nie tak. Spróbuj ponownie.",
       "preview": "Nie udało się utworzyć podglądu.",
       "title": "Wpisz tytuł."
-    }
+    },
+    "draftLoaded": "Szkic utworzony z Twojej umowy. Sprawdź go przez „Podgląd PDF”, popraw, co nie pasuje, a potem Opublikuj."
   },
   "staffTerms": {
     "back": "Powrót do ustawień firmy",
@@ -3963,7 +3983,7 @@
       "docTitle": "Tytuł",
       "docTitlePlaceholder": "np. Ogólne warunki 2026",
       "file": "Plik PDF (maks. 4 MB)",
-      "warning": "Opublikowanej wersji nie można zmienić ani usunąć. Sprawdź plik przed publikacją.",
+      "warning": "Nową wersję możesz opublikować w każdej chwili. Dopóki gość jej nie zaakceptuje, możesz ją też usunąć; potem zostaje jako dowód tego, na co się zgodził.",
       "publish": "Opublikuj",
       "publishing": "Publikowanie…"
     },
@@ -3976,7 +3996,16 @@
       "current": "Aktualna od {from}",
       "retired": "Obowiązywała {from} – {to}",
       "view": "Zobacz PDF",
-      "older": "Starsze wersje ({n})"
+      "older": "Starsze wersje ({n})",
+      "delete": "Usuń",
+      "stopUsing": "Przestań używać",
+      "confirmDelete": "Usunąć tę wersję? Działa to tylko wtedy, gdy żaden gość jej nie zaakceptował i żadna umowa jej nie używa.",
+      "confirmStop": "Przestać używać tej wersji? Goście (przy umowach: personel) nie zobaczą żadnej w tym języku, dopóki nie opublikujesz nowej.",
+      "deleted": "Usunięto.",
+      "deletedRestored": "Usunięto. Poprzednia wersja znów obowiązuje (teraz wersja {version}).",
+      "stopped": "Zakończono. Nową wersję możesz opublikować w każdej chwili.",
+      "inUse": "Goście już zaakceptowali lub podpisali tę wersję, więc zostaje jako dowód. Zamiast tego opublikuj nową wersję.",
+      "actionFailed": "Nie udało się. Spróbuj ponownie."
     },
     "languages": {
       "sk": "Słowacki",
@@ -4727,30 +4756,6 @@
     "errorSave": "Nie udało się zapisać. Spróbuj ponownie."
   },
   "documentImport": {
-    "title": "Przyspiesz konfigurację na podstawie dokumentów",
-    "help": "Prześlij regulamin lub umowę najmu (PDF, Word lub tekst, do 3 plików). Zaproponujemy na ich podstawie ustawienia; sprawdzasz każde i zapisujesz tylko zaznaczone.",
-    "read": "Czytaj dokumenty",
-    "reading": "Czytanie… (do minuty)",
-    "privacy": "Pliki są czytane raz i nie są przechowywane. Do OpenAI wysyłany jest tylko ich tekst, aby znaleźć ustawienia.",
-    "foundTitle": "Oto co znaleźliśmy: zaznacz poprawne",
-    "notesTitle": "Także w Twoich dokumentach (do wglądu, nie jest zapisywane)",
-    "noneFound": "Nie znaleziono nic wystarczająco jasnego. Ustawienia poniżej możesz wypełnić ręcznie.",
-    "now": "Teraz: {value}",
-    "empty": "puste",
-    "save": "Zapisz zaznaczone",
-    "saved": "Zapisano. Strona przeładuje się z nowymi wartościami.",
-    "errors": {
-      "invalid": "Wybierz od 1 do 3 plików, każdy do 5 MB.",
-      "failed": "Nie udało się teraz odczytać dokumentów. Spróbuj później.",
-      "value": "Sprawdź wartość „{field}”.",
-      "nothing": "Zaznacz co najmniej jedną wartość do zapisania.",
-      "save": "Nie udało się zapisać. Sprawdź wartości i spróbuj ponownie.",
-      "notConfigured": "Odczyt dokumentów nie jest jeszcze włączony. Skontaktuj się z pomocą CamperFlow."
-    },
-    "fileError": {
-      "unsupported": "{name}: ten typ pliku nie jest obsługiwany (użyj PDF, Word .docx lub .txt).",
-      "unreadable": "{name}: nie znaleziono tekstu (zeskanowanego PDF nie da się odczytać)."
-    },
     "fields": {
       "company_name": "Nazwa firmy",
       "address": "Adres",
@@ -4760,6 +4765,7 @@
       "pickup_time": "Godzina odbioru",
       "dropoff_time": "Godzina zwrotu",
       "final_payment_due_days": "Dopłata płatna (dni przed odbiorem)",
+      "price_unit": "Cena za noc lub za dzień",
       "driver_min_age": "Minimalny wiek kierowcy",
       "driver_max_age": "Maksymalny wiek kierowcy",
       "driver_min_licence_years": "Minimalny staż prawa jazdy (lata)",
@@ -4848,36 +4854,6 @@
     "save": "Zapisz",
     "saved": "Zapisano",
     "saveFailed": "Nie udało się zapisać. Spróbuj ponownie."
-  },
-  "documentCheck": {
-    "title": "Sprawdź dokumenty względem ustawień",
-    "help": "Porównuje treść opublikowanego regulaminu i umowy (wiek kierowcy, staż prawa jazdy, godziny odbioru i zwrotu, termin płatności, dane firmy) z ustawieniami CamperFlow, aby się nie wykluczały. Możesz też sprawdzić pliki przed publikacją.",
-    "check": "Sprawdź dokumenty",
-    "checking": "Sprawdzanie… (do minuty)",
-    "filesLabel": "Lub najpierw sprawdź te pliki:",
-    "checked": "Sprawdzono: {list}",
-    "allGood": "Twoje dokumenty i ustawienia są zgodne we wszystkim, co oba podają.",
-    "problemsTitle": "{count, plural, one {# rzecz do sprawdzenia} few {# rzeczy do sprawdzenia} other {# rzeczy do sprawdzenia}}",
-    "setting": "Ustawienie CamperFlow: {value}",
-    "source": {
-      "terms": "Regulamin podaje: {value}",
-      "contract": "Umowa podaje: {value}",
-      "upload": "Plik podaje: {value}"
-    },
-    "use": "Użyj {value}",
-    "docsDisagree": "Twoje dokumenty podają tu różne wartości. Popraw jeden z dokumentów.",
-    "orUpdate": "Lub zostaw ustawienie i zaktualizuj dokument.",
-    "matchesTitle": "{count, plural, one {# zgodne} other {# zgodnych}}",
-    "notMentioned": "Nie wspomniano w dokumentach: {list}",
-    "notSet": "nie ustawiono",
-    "saved": "Zaktualizowano: {field}.",
-    "errors": {
-      "noDocuments": "Nie znaleziono opublikowanego regulaminu ani umowy. Najpierw je opublikuj lub wybierz pliki do sprawdzenia.",
-      "invalid": "Wybierz do 3 plików, każdy do 5 MB.",
-      "failed": "Nie udało się teraz sprawdzić dokumentów. Spróbuj później.",
-      "save": "Nie udało się zapisać. Spróbuj ponownie.",
-      "notConfigured": "Sprawdzanie dokumentów nie jest jeszcze włączone. Skontaktuj się z pomocą CamperFlow."
-    }
   },
   "bookingArrival": {
     "title": "Szczegóły przyjazdu (od gościa)",
@@ -5565,5 +5541,86 @@
     "marked": "{count, plural, one {# płatność oznaczona jako otrzymana.} few {# płatności oznaczone jako otrzymane.} many {# płatności oznaczonych jako otrzymane.} other {# płatności oznaczonych jako otrzymane.}}",
     "markedSome": "{ok} oznaczono, {failed} nie powiodło się. Sprawdź je w rezerwacjach.",
     "failed": "Nie udało się. Spróbuj ponownie."
+  },
+  "yourDocuments": {
+    "title": "Twoje dokumenty",
+    "help": "Zacznij tutaj: prześlij swój regulamin wynajmu i/lub umowę najmu. CamperFlow przechowa je, odczyta i uzupełni jak najwięcej ustawień. Każdą wartość sprawdzasz: ✓ zostaw, albo ✗ błędna i wpisz poprawną.",
+    "step1": "1. Wybierz pliki",
+    "chooseHelp": "Jeden lub kilka plików naraz (PDF, Word .docx lub .txt, każdy do 10 MB): regulamin i umowa razem dają najwięcej. Wystarczy jeden język; inne języki prześlij tylko, jeśli chcesz je pokazać gościom.",
+    "kindLabel": "Co to jest?",
+    "languageLabel": "Język",
+    "kinds": {
+      "terms": "Regulamin wynajmu",
+      "contract": "Umowa najmu",
+      "price_list": "Cennik",
+      "other": "Inne"
+    },
+    "languages": {
+      "sk": "Słowacki",
+      "en": "Angielski",
+      "de": "Niemiecki",
+      "pl": "Polski",
+      "cs": "Czeski"
+    },
+    "removeFile": "Usuń {name}",
+    "upload": "{count, plural, one {Prześlij # plik} few {Prześlij # pliki} many {Prześlij # plików} other {Prześlij # pliku}}",
+    "uploading": "Przesyłanie…",
+    "startAgain": "Zacznij od nowa",
+    "uploaded": "Przesłano. Teraz wybierz „Odczytaj moje dokumenty”.",
+    "privacy": "Twoje pliki są przechowywane prywatnie dla Twojej firmy (otworzyć je mogą tylko Twoi menedżerowie). Do odczytu ich tekst jest wysyłany do OpenAI; nic innego nie jest udostępniane.",
+    "step2": "2. Twoje zapisane dokumenty",
+    "uploadedOn": "przesłano {date}",
+    "useAsTerms": "Pokaż gościom jako mój regulamin",
+    "termsTitle": "Regulamin wynajmu",
+    "termsPublished": "Opublikowano dla gości jako wersję {version}.",
+    "termsUnchanged": "Goście już widzą ten plik.",
+    "makeContract": "Zrób z tego mój szablon umowy",
+    "remove": "Usuń",
+    "confirmRemove": "Usunąć {name}? Możesz go przesłać ponownie w każdej chwili.",
+    "read": "Odczytaj moje dokumenty",
+    "readAgain": "Odczytaj ponownie",
+    "reading": "Odczytywanie… (do minuty)",
+    "step3": "3. Sprawdź, co znaleźliśmy",
+    "checkHelp": "Przy każdej wartości: ✓ jeśli jest poprawna, ✗ jeśli jest błędna (wtedy wpisz poprawną).",
+    "checkedCount": "Sprawdzono {done} z {total}",
+    "acceptAll": "Wszystko poprawne (✓ wszystko)",
+    "keep": "Poprawne, zostaw",
+    "wrong": "Błędne, wpiszę poprawną wartość",
+    "keepLabel": "{field}: poprawne",
+    "wrongLabel": "{field}: błędne",
+    "typeRight": "Wpisz poprawną wartość",
+    "now": "Teraz w CamperFlow: {value}",
+    "notSet": "nie ustawiono",
+    "matching": "Już takie same w Twoich ustawieniach: {list}",
+    "noneFound": "Nie znaleziono nic wystarczająco jasnego. Ustawienia możesz wypełnić ręcznie.",
+    "notesTitle": "Także w Twoich dokumentach (do wglądu, nie zapisywane)",
+    "save": "Zapisz sprawdzone wartości",
+    "saving": "Zapisywanie…",
+    "saved": "Zapisano: {list}.",
+    "stillToCheck": "Jeszcze do sprawdzenia: {list}.",
+    "choices": {
+      "price_unit": {
+        "night": "Za noc",
+        "day": "Za dzień"
+      }
+    },
+    "fileError": {
+      "unsupported": "{name}: tego typu pliku nie da się odczytać (użyj PDF, Word .docx lub .txt).",
+      "unreadable": "{name}: nie znaleziono tekstu (zeskanowanego PDF nie da się odczytać).",
+      "tooLarge": "{name}: większy niż 10 MB."
+    },
+    "errors": {
+      "upload": "{count, plural, one {Nie udało się przesłać # pliku.} other {Nie udało się przesłać # plików.}} Spróbuj ponownie.",
+      "remove": "Nie udało się usunąć pliku. Spróbuj ponownie.",
+      "read": "Dokumentów nie da się teraz odczytać. Spróbuj później.",
+      "tooMany": "Wybierz naraz najwyżej {max} dokumentów do odczytu.",
+      "notConfigured": "Odczyt dokumentów nie jest jeszcze włączony. Skontaktuj się z pomocą CamperFlow.",
+      "value": "Sprawdź wartość „{field}”.",
+      "nothing": "Oznacz co najmniej jedną wartość ✓, albo ✗ i wpisz poprawną.",
+      "save": "Nie udało się zapisać. Sprawdź wartości i spróbuj ponownie.",
+      "terms": "Nie udało się opublikować pliku dla gości. Spróbuj ponownie.",
+      "termsTooLarge": "Ten PDF ma ponad 4 MB; regulamin dla gości musi być mniejszy.",
+      "contract": "Nie udało się utworzyć szablonu z tej umowy. Spróbuj ponownie."
+    }
   }
 }

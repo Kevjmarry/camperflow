@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import { TERMS_LOCALES, type TermsLocale } from '@/lib/legal/terms'
+import { TERMS_LOCALES, isTermsLocale, type TermsLocale } from '@/lib/legal/terms'
+import LegalVersionActions from '@/components/staff/LegalVersionActions'
 import { CONTRACT_BOXES, CONTRACT_FIELDS, FIELD_GROUPS } from '@/lib/contracts/fields'
 import { checkTemplate, EXTRAS_TABLE, EQUIPMENT_TABLE, type TemplateProblem } from '@/lib/contracts/template'
 
@@ -81,8 +82,22 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
   }, [])
 
   useEffect(() => {
-    Promise.resolve().then(load).then((all) => openCurrent(all, 'individual', 'sk'))
-  }, [load, openCurrent])
+    Promise.resolve().then(load).then((all) => {
+      // "Make my contract template from this" (Your documents): open the draft made from the company's
+      // own contract. Nothing is published until the manager previews it and clicks Publish.
+      let draft: { body?: unknown; locale?: unknown; title?: unknown } | null = null
+      try { draft = JSON.parse(sessionStorage.getItem('cf:contract-draft') ?? 'null'); sessionStorage.removeItem('cf:contract-draft') } catch { draft = null }
+      if (draft && typeof draft.body === 'string' && draft.body) {
+        const l = isTermsLocale(draft.locale) ? draft.locale : 'sk'
+        setVariant('individual'); setDocLocale(l)
+        setTitle(typeof draft.title === 'string' ? draft.title.slice(0, 200) : '')
+        setBody(draft.body); setProblems([]); setMsg(t('draftLoaded'))
+        requestAnimationFrame(() => document.getElementById('contracts')?.scrollIntoView({ block: 'start' }))
+        return
+      }
+      openCurrent(all, 'individual', 'sk')
+    })
+  }, [load, openCurrent, t])
 
   function choose(v: Variant, l: TermsLocale) {
     setVariant(v)
@@ -315,9 +330,12 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
                   </span>
                 </span>
                 {canManage && (
-                  <button type="button" className="btn btn-secondary" onClick={() => {
-                    setVariant(d.variant); setDocLocale(d.locale); setTitle(d.title); setBody(d.template_body); setProblems([]); setMsg('')
-                  }}>{t('open')}</button>
+                  <span style={row}>
+                    <button type="button" className="btn btn-secondary" onClick={() => {
+                      setVariant(d.variant); setDocLocale(d.locale); setTitle(d.title); setBody(d.template_body); setProblems([]); setMsg('')
+                    }}>{t('open')}</button>
+                    <LegalVersionActions id={d.id} current={!d.retired_at} onDone={load} />
+                  </span>
                 )}
               </div>
             ))}

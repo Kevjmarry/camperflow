@@ -192,10 +192,12 @@ export default function StaffMemberEditForm({
       </div>
 
       <div>
-        <label style={{ display: "block", fontSize: "14px", marginBottom: 6 }}>
+        <label htmlFor="staff-email" style={{ display: "block", fontSize: "14px", marginBottom: 6 }}>
           {t("fields.email")}
         </label>
         <input
+          id="staff-email"
+          data-testid="staff-email"
           type="email"
           value={formData.email}
           onChange={(e) => setFormData({ ...formData, email: e.target.value })}

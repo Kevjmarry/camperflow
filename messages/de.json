@@ -89,12 +89,19 @@
     "subtitle": "Verwalte deine Camper-Flotte mit CamperFlow",
     "nameLabel": "Vollständiger Name",
     "namePlaceholder": "Dein vollständiger Name",
+    "nameHelp": "Ihr eigener Name. Ihr Team sieht ihn.",
     "companyNameLabel": "Firmenname",
     "companyNamePlaceholder": "Name deines Vermietungsunternehmens",
-    "emailLabel": "E-Mail",
+    "companyNameHelp": "Der Name, den Gäste in Buchungen, E-Mails und Verträgen sehen.",
+    "emailLabel": "Ihre E-Mail (zum Anmelden)",
     "emailPlaceholder": "deine@email.com",
+    "emailHelp": "Ihre persönliche Anmeldung. Nutzen Sie Ihre eigene Adresse, keine gemeinsame, damit Sie später Ihr Team hinzufügen können.",
+    "companyEmailLabel": "Firmen-E-Mail (Gäste sehen sie)",
+    "companyEmailPlaceholder": "info@ihrefirma.de",
+    "companyEmailHelp": "Wird Gästen angezeigt und für Buchungs-E-Mails genutzt. Kann dieselbe wie Ihre Anmelde-E-Mail sein; später in den Firmeneinstellungen änderbar.",
     "passwordLabel": "Passwort",
     "passwordPlaceholder": "Mind. 8 Zeichen",
+    "passwordHelp": "Mindestens 8 Zeichen.",
     "submit": "Konto erstellen",
     "submitting": "Wird erstellt…",
     "success": "Konto erstellt! Bestätige deine E-Mail und melde dich dann an.",
@@ -141,7 +148,9 @@
     "addMember": "Teammitglied hinzufügen",
     "overLimitBanner": "Einige Teammitglieder überschreiten das im Plan enthaltene Limit.",
     "overLimitBannerLink": "Plan upgraden",
-    "overLimitChip": "Über Planlimit"
+    "overLimitChip": "Über Planlimit",
+    "loginEmailHint": "Mit einer gemeinsamen Adresse registriert?",
+    "changeLoginEmail": "Meine Anmelde-E-Mail ändern"
   },
   "vehicleDetail": {
     "notFound": {
@@ -1126,6 +1135,10 @@
       "undo": "Rückgängig",
       "saveError": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "steps": {
+        "documents": {
+          "title": "Ihre Dokumente hochladen",
+          "help": "Fangen Sie hier an: Laden Sie Mietbedingungen, Vertrag und Preisliste hoch. CamperFlow liest sie und füllt für die nächsten Schritte aus, was es kann; Sie prüfen jeden Wert."
+        },
         "company": {
           "title": "Firmendaten",
           "help": "Name, Adresse, Kontakt-E-Mail und Logo. Gäste sehen sie auf jeder Seite."
@@ -1144,11 +1157,11 @@
         },
         "terms": {
           "title": "AGB",
-          "help": "Laden Sie Ihre Mietbedingungen hoch oder schreiben Sie sie. Gäste akzeptieren sie bei der Buchung."
+          "help": "Dringend empfohlen: Laden Sie Ihre Mietbedingungen hoch oder schreiben Sie sie. Gäste akzeptieren sie bei der Buchung."
         },
         "contract": {
           "title": "Mietvertrag",
-          "help": "Der Vertrag, den Gäste vor der Abholung digital unterschreiben."
+          "help": "Der Vertrag, den Gäste bei der Übergabe auf dem Tablet unterschreiben. Nur nötig, wenn Sie auf dem Tablet unterschreiben lassen; bei Papierverträgen überspringen."
         },
         "checklists": {
           "title": "Checklisten prüfen",
@@ -1160,7 +1173,7 @@
         },
         "team": {
           "title": "Team einladen",
-          "help": "Fügen Sie die Personen hinzu, die Fahrzeuge übergeben und zurücknehmen."
+          "help": "Fügen Sie die Personen hinzu, die Fahrzeuge übergeben und zurücknehmen. Allein? Tippen Sie auf „Vorerst nur ich“."
         },
         "notifications": {
           "title": "Benachrichtigungen einschalten",
@@ -1181,6 +1194,12 @@
           "item2": "„Herkunft der Anfragen erfassen“ einschalten und eine Zeile im Cookie-Banner ergänzen.",
           "item3": "Alle ein bis zwei Wochen: Berichte → Export, dann die Datei in Google Ads hochladen."
         }
+      },
+      "justMe": "Vorerst nur ich",
+      "banner": {
+        "step": "Einrichtungsschritt",
+        "stepOf": "Einrichtungsschritt {step} von {of}",
+        "back": "Zurück zur Einrichtung"
       }
     },
     "bookingBlockWarning": {
@@ -3919,7 +3938,7 @@
       "unknown_box": "Unbekanntes Ankreuzfeld {key}.",
       "unknown_extra": "Keine Position auf der Preisseite hat den Vertragscode „{key}“."
     },
-    "warning": "Eine veröffentlichte Version kann nicht geändert werden. Bereits unterschriebene Verträge behalten ihre Version.",
+    "warning": "Sie können jederzeit eine neue Version veröffentlichen. Bis damit ein Vertrag erstellt wird, können Sie sie auch löschen; bestehende Verträge behalten ihre Version.",
     "preview": "PDF-Vorschau",
     "publish": "Veröffentlichen",
     "publishing": "Wird veröffentlicht…",
@@ -3950,7 +3969,8 @@
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
       "preview": "Die Vorschau konnte nicht erstellt werden.",
       "title": "Geben Sie einen Titel ein."
-    }
+    },
+    "draftLoaded": "Entwurf aus Ihrem Vertrag erstellt. Prüfen Sie ihn mit „PDF-Vorschau“, korrigieren Sie, was nicht passt, dann Veröffentlichen."
   },
   "staffTerms": {
     "back": "Zurück zu den Firmeneinstellungen",
@@ -3963,7 +3983,7 @@
       "docTitle": "Titel",
       "docTitlePlaceholder": "z. B. Allgemeine Geschäftsbedingungen 2026",
       "file": "PDF-Datei (max. 4 MB)",
-      "warning": "Eine veröffentlichte Version kann nicht geändert oder gelöscht werden. Prüfen Sie die Datei vor dem Veröffentlichen.",
+      "warning": "Sie können jederzeit eine neue Version veröffentlichen. Bis ein Gast sie akzeptiert, können Sie sie auch löschen; danach bleibt sie als Nachweis dessen, was er akzeptiert hat.",
       "publish": "Veröffentlichen",
       "publishing": "Wird veröffentlicht…"
     },
@@ -3976,7 +3996,16 @@
       "current": "Aktuell seit {from}",
       "retired": "Gültig {from} – {to}",
       "view": "PDF ansehen",
-      "older": "Ältere Versionen ({n})"
+      "older": "Ältere Versionen ({n})",
+      "delete": "Löschen",
+      "stopUsing": "Nicht mehr verwenden",
+      "confirmDelete": "Diese Version löschen? Das geht nur, wenn kein Gast sie akzeptiert hat und kein Vertrag sie verwendet.",
+      "confirmStop": "Diese Version nicht mehr verwenden? Gäste (bei Verträgen: Mitarbeiter) sehen in dieser Sprache keine, bis Sie eine neue veröffentlichen.",
+      "deleted": "Gelöscht.",
+      "deletedRestored": "Gelöscht. Die vorherige Version gilt wieder (jetzt Version {version}).",
+      "stopped": "Beendet. Sie können jederzeit eine neue Version veröffentlichen.",
+      "inUse": "Gäste haben diese Version bereits akzeptiert oder unterschrieben, daher bleibt sie als Nachweis erhalten. Veröffentlichen Sie stattdessen eine neue Version.",
+      "actionFailed": "Das hat nicht geklappt. Bitte erneut versuchen."
     },
     "languages": {
       "sk": "Slowakisch",
@@ -4727,30 +4756,6 @@
     "errorSave": "Speichern fehlgeschlagen. Bitte erneut versuchen."
   },
   "documentImport": {
-    "title": "Einrichtung aus Ihren Dokumenten beschleunigen",
-    "help": "Laden Sie Ihre AGB oder Ihren Mietvertrag hoch (PDF, Word oder Text, bis zu 3 Dateien). Wir schlagen daraus Einstellungen vor; Sie prüfen jede und speichern nur, was Sie ankreuzen.",
-    "read": "Dokumente lesen",
-    "reading": "Wird gelesen… (bis zu einer Minute)",
-    "privacy": "Dateien werden einmal gelesen und nicht gespeichert. Nur ihr Text wird an OpenAI gesendet, um die Einstellungen zu finden.",
-    "foundTitle": "Das haben wir gefunden: kreuzen Sie an, was stimmt",
-    "notesTitle": "Außerdem in Ihren Dokumenten (zur Info, wird nicht gespeichert)",
-    "noneFound": "Nichts eindeutig genug gefunden. Sie können die Einstellungen unten von Hand ausfüllen.",
-    "now": "Aktuell: {value}",
-    "empty": "leer",
-    "save": "Auswahl speichern",
-    "saved": "Gespeichert. Die Seite lädt neu und zeigt die neuen Werte.",
-    "errors": {
-      "invalid": "Wählen Sie 1 bis 3 Dateien mit je bis zu 5 MB.",
-      "failed": "Die Dokumente konnten gerade nicht gelesen werden. Bitte später erneut versuchen.",
-      "value": "Prüfen Sie den Wert für „{field}“.",
-      "nothing": "Kreuzen Sie mindestens einen Wert zum Speichern an.",
-      "save": "Speichern fehlgeschlagen. Prüfen Sie die Werte und versuchen Sie es erneut.",
-      "notConfigured": "Das Einlesen von Dokumenten ist noch nicht eingeschaltet. Bitte wenden Sie sich an den CamperFlow-Support."
-    },
-    "fileError": {
-      "unsupported": "{name}: Dateityp nicht unterstützt (PDF, Word .docx oder .txt verwenden).",
-      "unreadable": "{name}: kein Text gefunden (ein gescanntes PDF kann nicht gelesen werden)."
-    },
     "fields": {
       "company_name": "Firmenname",
       "address": "Adresse",
@@ -4760,6 +4765,7 @@
       "pickup_time": "Abholzeit",
       "dropoff_time": "Rückgabezeit",
       "final_payment_due_days": "Restzahlung fällig (Tage vor Abholung)",
+      "price_unit": "Preis pro Nacht oder pro Tag",
       "driver_min_age": "Mindestalter Fahrer",
       "driver_max_age": "Höchstalter Fahrer",
       "driver_min_licence_years": "Mindestjahre Führerschein",
@@ -4848,36 +4854,6 @@
     "save": "Speichern",
     "saved": "Gespeichert",
     "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
-  },
-  "documentCheck": {
-    "title": "Dokumente mit Einstellungen abgleichen",
-    "help": "Vergleicht, was Ihre veröffentlichten AGB und Ihr Vertrag sagen (Fahreralter, Führerscheinjahre, Abhol- und Rückgabezeiten, Zahlungsfrist, Firmendaten), mit Ihren CamperFlow-Einstellungen, damit sie sich nicht widersprechen. Sie können auch Dateien vor dem Veröffentlichen prüfen.",
-    "check": "Dokumente prüfen",
-    "checking": "Wird geprüft… (bis zu einer Minute)",
-    "filesLabel": "Oder zuerst diese Dateien prüfen:",
-    "checked": "Geprüft: {list}",
-    "allGood": "Ihre Dokumente und Einstellungen stimmen überall überein, wo beide etwas angeben.",
-    "problemsTitle": "{count, plural, one {# Punkt zu prüfen} other {# Punkte zu prüfen}}",
-    "setting": "CamperFlow-Einstellung: {value}",
-    "source": {
-      "terms": "Ihre AGB: {value}",
-      "contract": "Ihr Vertrag: {value}",
-      "upload": "Die Datei: {value}"
-    },
-    "use": "{value} übernehmen",
-    "docsDisagree": "Ihre Dokumente nennen hier unterschiedliche Werte. Korrigieren Sie eines der Dokumente.",
-    "orUpdate": "Oder behalten Sie die Einstellung und passen Sie das Dokument an.",
-    "matchesTitle": "{count, plural, one {# stimmt überein} other {# stimmen überein}}",
-    "notMentioned": "In Ihren Dokumenten nicht erwähnt: {list}",
-    "notSet": "nicht gesetzt",
-    "saved": "{field} aktualisiert.",
-    "errors": {
-      "noDocuments": "Keine veröffentlichten AGB oder Verträge gefunden. Veröffentlichen Sie sie zuerst oder wählen Sie Dateien zum Prüfen.",
-      "invalid": "Wählen Sie bis zu 3 Dateien mit je bis zu 5 MB.",
-      "failed": "Die Dokumente konnten gerade nicht geprüft werden. Bitte später erneut versuchen.",
-      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
-      "notConfigured": "Die Dokumentenprüfung ist noch nicht eingeschaltet. Bitte wenden Sie sich an den CamperFlow-Support."
-    }
   },
   "bookingArrival": {
     "title": "Anreisedetails (vom Gast)",
@@ -5565,5 +5541,86 @@
     "marked": "{count, plural, one {# Zahlung als erhalten markiert.} other {# Zahlungen als erhalten markiert.}}",
     "markedSome": "{ok} markiert, {failed} fehlgeschlagen. Bitte in den Buchungen prüfen.",
     "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
+  },
+  "yourDocuments": {
+    "title": "Ihre Dokumente",
+    "help": "Beginnen Sie hier: Laden Sie Ihre Mietbedingungen (AGB) und/oder Ihren Mietvertrag hoch. CamperFlow bewahrt sie für Sie auf, liest sie und füllt so viele Einstellungen wie möglich aus. Sie prüfen jeden Wert: ✓ übernehmen oder ✗ falsch und den richtigen eintippen.",
+    "step1": "1. Dateien auswählen",
+    "chooseHelp": "Eine oder mehrere Dateien auf einmal (PDF, Word .docx oder .txt, je bis 10 MB): AGB und Vertrag zusammen ergeben am meisten. Eine Sprache genügt; weitere Sprachen nur, wenn Sie sie den Gästen zeigen möchten.",
+    "kindLabel": "Was ist das?",
+    "languageLabel": "Sprache",
+    "kinds": {
+      "terms": "Mietbedingungen (AGB)",
+      "contract": "Mietvertrag",
+      "price_list": "Preisliste",
+      "other": "Sonstiges"
+    },
+    "languages": {
+      "sk": "Slowakisch",
+      "en": "Englisch",
+      "de": "Deutsch",
+      "pl": "Polnisch",
+      "cs": "Tschechisch"
+    },
+    "removeFile": "{name} entfernen",
+    "upload": "{count, plural, one {# Datei hochladen} other {# Dateien hochladen}}",
+    "uploading": "Wird hochgeladen…",
+    "startAgain": "Neu beginnen",
+    "uploaded": "Hochgeladen. Wählen Sie jetzt „Meine Dokumente lesen“.",
+    "privacy": "Ihre Dateien werden privat für Ihre Firma gespeichert (nur Ihre Manager können sie öffnen). Zum Lesen wird ihr Text an OpenAI gesendet; sonst wird nichts geteilt.",
+    "step2": "2. Ihre gespeicherten Dokumente",
+    "uploadedOn": "hochgeladen am {date}",
+    "useAsTerms": "Gästen als meine AGB zeigen",
+    "termsTitle": "Mietbedingungen",
+    "termsPublished": "Für Gäste als Version {version} veröffentlicht.",
+    "termsUnchanged": "Gäste sehen diese Datei bereits.",
+    "makeContract": "Daraus meine Vertragsvorlage erstellen",
+    "remove": "Entfernen",
+    "confirmRemove": "{name} entfernen? Sie können die Datei jederzeit erneut hochladen.",
+    "read": "Meine Dokumente lesen",
+    "readAgain": "Erneut lesen",
+    "reading": "Wird gelesen… (bis zu einer Minute)",
+    "step3": "3. Gefundenes prüfen",
+    "checkHelp": "Für jeden Wert: ✓ wenn er stimmt, ✗ wenn er falsch ist (dann den richtigen Wert eintippen).",
+    "checkedCount": "{done} von {total} geprüft",
+    "acceptAll": "Alles richtig (✓ alle)",
+    "keep": "Richtig, übernehmen",
+    "wrong": "Falsch, ich tippe den richtigen Wert ein",
+    "keepLabel": "{field}: richtig",
+    "wrongLabel": "{field}: falsch",
+    "typeRight": "Richtigen Wert eintippen",
+    "now": "Jetzt in CamperFlow: {value}",
+    "notSet": "nicht festgelegt",
+    "matching": "Bereits gleich in Ihren Einstellungen: {list}",
+    "noneFound": "Nichts eindeutig genug gefunden. Sie können die Einstellungen von Hand ausfüllen.",
+    "notesTitle": "Außerdem in Ihren Dokumenten (zur Info, nicht gespeichert)",
+    "save": "Geprüfte Werte speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert: {list}.",
+    "stillToCheck": "Noch zu prüfen: {list}.",
+    "choices": {
+      "price_unit": {
+        "night": "Pro Nacht",
+        "day": "Pro Tag"
+      }
+    },
+    "fileError": {
+      "unsupported": "{name}: Dieser Dateityp kann nicht gelesen werden (PDF, Word .docx oder .txt verwenden).",
+      "unreadable": "{name}: Kein Text gefunden (ein gescanntes PDF kann nicht gelesen werden).",
+      "tooLarge": "{name}: größer als 10 MB."
+    },
+    "errors": {
+      "upload": "{count, plural, one {# Datei konnte nicht hochgeladen werden.} other {# Dateien konnten nicht hochgeladen werden.}} Bitte erneut versuchen.",
+      "remove": "Die Datei konnte nicht entfernt werden. Bitte erneut versuchen.",
+      "read": "Die Dokumente können gerade nicht gelesen werden. Bitte später erneut versuchen.",
+      "tooMany": "Wählen Sie höchstens {max} Dokumente auf einmal zum Lesen.",
+      "notConfigured": "Das Lesen von Dokumenten ist noch nicht aktiviert. Bitte wenden Sie sich an den CamperFlow-Support.",
+      "value": "Bitte den Wert für „{field}“ prüfen.",
+      "nothing": "Markieren Sie mindestens einen Wert mit ✓, oder mit ✗ und tippen Sie den richtigen Wert ein.",
+      "save": "Speichern nicht möglich. Bitte Werte prüfen und erneut versuchen.",
+      "terms": "Die Datei konnte nicht für Gäste veröffentlicht werden. Bitte erneut versuchen.",
+      "termsTooLarge": "Dieses PDF ist größer als 4 MB; die AGB für Gäste müssen kleiner sein.",
+      "contract": "Aus diesem Vertrag konnte keine Vorlage erstellt werden. Bitte erneut versuchen."
+    }
   }
 }

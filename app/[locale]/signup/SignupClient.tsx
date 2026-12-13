@@ -13,6 +13,9 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
   const [name, setName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [email, setEmail] = useState("");
+  // Epic setup (item 34): the login email is a person's; guests see the company email. Same until changed.
+  const [companyEmail, setCompanyEmail] = useState("");
+  const [companyEmailEdited, setCompanyEmailEdited] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -36,6 +39,7 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
           full_name: name.trim(),
           company_name: companyName.trim(),
           email: email.trim(),
+          company_email: (companyEmailEdited ? companyEmail : email).trim(),
           password,
           plan,
         }),
@@ -58,6 +62,11 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
       setLoading(false);
     }
   };
+
+  // Epic setup (item 1): one plain line under each field says what it is for.
+  const help = (id: string, text: string) => (
+    <p id={`${id}-help`} data-testid={`signup-help-${id}`} style={{ margin: "4px 0 0", fontSize: "13px", color: "rgb(var(--muted))" }}>{text}</p>
+  );
 
   const backLink = (
     <Link
@@ -127,8 +136,10 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
                   required
                   autoComplete="name"
                   autoFocus
+                  aria-describedby="name-help"
                   style={{ width: "100%" }}
                 />
+                {help("name", t("nameHelp"))}
               </div>
 
               <div>
@@ -145,8 +156,10 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
                   onChange={(e) => setCompanyName(e.target.value)}
                   required
                   autoComplete="organization"
+                  aria-describedby="companyName-help"
                   style={{ width: "100%" }}
                 />
+                {help("companyName", t("companyNameHelp"))}
               </div>
 
               <div>
@@ -163,8 +176,30 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
+                  aria-describedby="email-help"
                   style={{ width: "100%" }}
                 />
+                {help("email", t("emailHelp"))}
+              </div>
+
+              <div>
+                <label htmlFor="companyEmail" className="label">
+                  {t("companyEmailLabel")}
+                </label>
+                <input
+                  id="companyEmail"
+                  name="companyEmail"
+                  type="email"
+                  className="input"
+                  placeholder={t("companyEmailPlaceholder")}
+                  value={companyEmailEdited ? companyEmail : email}
+                  onChange={(e) => { setCompanyEmailEdited(true); setCompanyEmail(e.target.value); }}
+                  required
+                  autoComplete="off"
+                  aria-describedby="companyEmail-help"
+                  style={{ width: "100%" }}
+                />
+                {help("companyEmail", t("companyEmailHelp"))}
               </div>
 
               <div>
@@ -181,8 +216,10 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="new-password"
+                  aria-describedby="password-help"
                   style={{ width: "100%" }}
                 />
+                {help("password", t("passwordHelp"))}
               </div>
 
               {error && (

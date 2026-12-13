@@ -50,7 +50,9 @@ test('the guide lists the steps with required/optional badges and working links'
   const step = page.getByTestId('guide-step-checklists');
   await expect(step).toBeVisible();
   await expect(page.getByTestId('guide-badge-checklists')).toHaveText('Optional');
-  await expect(page.getByTestId('guide-open-checklists')).toHaveAttribute('href', `/${LOCALE}/staff/checklists/templates`);
+  // Links carry the step, so the page opened shows "Setup step X of N" (Epic setup PR 2).
+  await expect(page.getByTestId('guide-open-checklists')).toHaveAttribute('href',
+    new RegExp(`^/${LOCALE}/staff/checklists/templates\\?setup=checklists&step=\\d+&of=${total}$`));
   await expect(page.getByTestId('guide-done-checklists')).toBeVisible();
   await expect(page.getByTestId('guide-skip-checklists')).toBeVisible();
 });
@@ -119,4 +121,81 @@ test('a company that has never seen the guide is sent there once from Operations
   await page.goto(`/${LOCALE}/staff/operations`);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 60_000 });
   await expect(page).toHaveURL(new RegExp(`/${LOCALE}/staff/operations`));
+});
+
+test('documents come first and are optional; T&Cs are optional too', async ({ page }) => {
+  await writeState({ seen: true, skipped: [], done: [] });
+  await page.goto(`/${LOCALE}/staff/setup`);
+  await expect(page.getByTestId('setup-guide')).toBeVisible({ timeout: 60_000 });
+  // "documents" is the first step, open or done.
+  const first = await page.locator('[data-testid^="guide-step-"], [data-testid^="guide-done-item-"]').evaluateAll((els) =>
+    els.map((e) => (e.getAttribute('data-testid') ?? '').replace(/^guide-(step|done-item)-/, '')));
+  expect(first).toContain('documents');
+  const steps = page.locator('[data-testid^="guide-step-"]');
+  if (await page.getByTestId('guide-step-documents').count()) {
+    await expect(steps.first()).toHaveAttribute('data-testid', 'guide-step-documents');
+    await expect(page.getByTestId('guide-badge-documents')).toHaveText('Optional');
+    await expect(page.getByTestId('guide-open-documents')).toHaveAttribute('href', new RegExp(`/staff/company\\?setup=documents&step=1&of=\\d+#tab-documents$`));
+  }
+  if (await page.getByTestId('guide-badge-terms').count()) await expect(page.getByTestId('guide-badge-terms')).toHaveText('Optional');
+});
+
+test('a page opened from the guide says which step it is and links back', async ({ page }) => {
+  await writeState({ seen: true, skipped: [], done: [] });
+  await page.goto(`/${LOCALE}/staff/checklists/templates?setup=checklists&step=7&of=12`);
+  const banner = page.getByTestId('setup-step-banner');
+  await expect(banner).toBeVisible({ timeout: 60_000 });
+  await expect(banner).toContainText('Setup step 7 of 12');
+  await expect(banner).toContainText('Check the checklists');
+  await banner.getByTestId('setup-step-back').click();
+  await expect(page).toHaveURL(new RegExp(`/${LOCALE}/staff/setup$`), { timeout: 60_000 });
+  await expect(page.getByTestId('setup-guide')).toBeVisible();
+
+  // Without the guide's link, or with an unknown step, there is no banner.
+  await page.goto(`/${LOCALE}/staff/checklists/templates?setup=nonsense`);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('setup-step-banner')).toHaveCount(0);
+});
+
+test('a team with a second member is done without a hand tick ("just me" is only for one-person companies)', async ({ page }) => {
+  const { count } = await db.from('staff_profiles').select('profile_id', { count: 'exact', head: true }).eq('company_id', DEMO_COMPANY_ID);
+  test.skip((count ?? 0) < 2, 'demo company has one staff member');
+  await writeState({ seen: true, skipped: [], done: [] });
+  await page.goto(`/${LOCALE}/staff/setup`);
+  await expect(page.getByTestId('setup-guide')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('guide-step-team')).toHaveCount(0);
+  await expect(page.getByTestId('guide-just-me-team')).toHaveCount(0);
+  await page.getByTestId('guide-done-list').locator('summary').click();
+  await expect(page.getByTestId('guide-done-item-team')).toBeVisible();
+  await expect(page.getByTestId('guide-undo-team')).toHaveCount(0);
+});
+
+test('signup explains each field and keeps the login email and the company email apart', async ({ browser, baseURL }) => {
+  // Signed out: a fresh context without the manager session. Nothing is submitted.
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  const ctx = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: bypass ? { 'x-vercel-protection-bypass': bypass } : {} });
+  const page = await ctx.newPage();
+  await page.goto(`/${LOCALE}/signup`);
+  await expect(page.locator('form')).toBeVisible({ timeout: 60_000 });
+  for (const id of ['name', 'companyName', 'email', 'companyEmail', 'password']) {
+    await expect(page.getByTestId(`signup-help-${id}`)).toBeVisible();
+  }
+  await expect(page.getByText('Your email (to log in)')).toBeVisible();
+  await page.locator('#email').fill('owner@example.com');
+  await expect(page.locator('#companyEmail')).toHaveValue('owner@example.com');
+  await page.locator('#companyEmail').fill('info@example.com');
+  await page.locator('#email').fill('owner2@example.com');
+  await expect(page.locator('#companyEmail')).toHaveValue('info@example.com');
+  await ctx.close();
+});
+
+test('Team has "Change my login email", which opens the own profile with the email field ready', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/team`);
+  const link = page.getByTestId('team-change-login-email');
+  await expect(link).toBeVisible({ timeout: 60_000 });
+  await link.click();
+  await expect(page.getByTestId('staff-email')).toBeFocused({ timeout: 60_000 });
+  expect(page.url()).not.toContain('edit=email');
+  // Nothing is saved: leave without saving.
 });

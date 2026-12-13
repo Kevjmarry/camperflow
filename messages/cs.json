@@ -89,12 +89,19 @@
     "subtitle": "Začněte spravovat svoji flotilu karavanů s CamperFlow",
     "nameLabel": "Celé jméno",
     "namePlaceholder": "Vaše celé jméno",
+    "nameHelp": "Vaše jméno. Uvidí ho váš tým.",
     "companyNameLabel": "Název společnosti",
     "companyNamePlaceholder": "Název vaší půjčovny",
-    "emailLabel": "E-mail",
+    "companyNameHelp": "Název, který hosté uvidí v rezervacích, e-mailech a smlouvách.",
+    "emailLabel": "Váš e-mail (pro přihlášení)",
     "emailPlaceholder": "your@email.com",
+    "emailHelp": "Vaše osobní přihlášení. Použijte vlastní adresu, ne sdílenou, abyste později mohli přidat tým.",
+    "companyEmailLabel": "E-mail firmy (vidí ho hosté)",
+    "companyEmailPlaceholder": "info@vasefirma.cz",
+    "companyEmailHelp": "Zobrazuje se hostům a používá se pro e-maily k rezervacím. Může být stejný jako přihlašovací; později ho změníte v nastavení firmy.",
     "passwordLabel": "Heslo",
     "passwordPlaceholder": "Min. 8 znaků",
+    "passwordHelp": "Alespoň 8 znaků.",
     "submit": "Vytvořit účet",
     "submitting": "Vytváření…",
     "success": "Účet byl vytvořen! Zkontrolujte e-mail pro potvrzení a poté se přihlaste.",
@@ -141,7 +148,9 @@
     "addMember": "Přidat člena týmu",
     "overLimitBanner": "Někteří členové týmu překračují limit vašeho plánu.",
     "overLimitBannerLink": "Upgradovat plán",
-    "overLimitChip": "Překročen limit plánu"
+    "overLimitChip": "Překročen limit plánu",
+    "loginEmailHint": "Registrovali jste se se sdílenou adresou?",
+    "changeLoginEmail": "Změnit můj přihlašovací e-mail"
   },
   "vehicleDetail": {
     "notFound": {
@@ -1126,6 +1135,10 @@
       "undo": "Zpět",
       "saveError": "Uložení se nezdařilo. Zkuste to znovu.",
       "steps": {
+        "documents": {
+          "title": "Nahrajte své dokumenty",
+          "help": "Začněte zde: nahrajte nájemní podmínky, smlouvu a ceník. CamperFlow je přečte a vyplní, co dokáže, do dalších kroků; každou hodnotu zkontrolujete."
+        },
         "company": {
           "title": "Údaje o firmě",
           "help": "Název, adresa, kontaktní e-mail a logo. Hosté je vidí na každé stránce."
@@ -1144,11 +1157,11 @@
         },
         "terms": {
           "title": "Obchodní podmínky",
-          "help": "Nahrajte nebo napište podmínky pronájmu. Hosté je přijmou při rezervaci."
+          "help": "Důrazně doporučeno: nahrajte nebo napište nájemní podmínky. Hosté je přijmou při rezervaci."
         },
         "contract": {
           "title": "Nájemní smlouva",
-          "help": "Smlouva, kterou hosté podepíší digitálně před převzetím."
+          "help": "Smlouva, kterou hosté podepíší na tabletu při předání. Potřebná jen při podpisu na tabletu; u papírových smluv tento krok přeskočte."
         },
         "checklists": {
           "title": "Zkontrolujte checklisty",
@@ -1160,7 +1173,7 @@
         },
         "team": {
           "title": "Pozvěte tým",
-          "help": "Přidejte lidi, kteří předávají a přebírají vozidla."
+          "help": "Přidejte lidi, kteří předávají a přebírají vozidla. Pracujete sami? Klepněte na „Zatím jsem na to sám/sama“."
         },
         "notifications": {
           "title": "Zapněte upozornění",
@@ -1181,6 +1194,12 @@
           "item2": "Zapněte „odkud přicházejí poptávky“ a přidejte jeden řádek do cookie lišty.",
           "item3": "Jednou za týden či dva: Přehledy → Export a soubor nahrajte do Google Ads."
         }
+      },
+      "justMe": "Zatím jsem na to sám/sama",
+      "banner": {
+        "step": "Krok nastavení",
+        "stepOf": "Krok nastavení {step} z {of}",
+        "back": "Zpět na průvodce nastavením"
       }
     },
     "bookingBlockWarning": {
@@ -3919,7 +3938,7 @@
       "unknown_box": "Neznámé políčko {key}.",
       "unknown_extra": "Žádná položka v Ceníku nemá kód pro smlouvu „{key}“."
     },
-    "warning": "Zveřejněnou verzi nelze změnit. Již podepsané smlouvy si ponechají verzi, se kterou byly podepsány.",
+    "warning": "Novou verzi můžete zveřejnit kdykoli. Dokud se s ní nevytvoří smlouva, můžete ji i smazat; již vytvořené smlouvy si ponechají svou verzi.",
     "preview": "Náhled PDF",
     "publish": "Zveřejnit",
     "publishing": "Zveřejňuji…",
@@ -3950,7 +3969,8 @@
       "generic": "Něco se pokazilo. Zkuste to znovu.",
       "preview": "Náhled se nepodařilo vytvořit.",
       "title": "Zadejte název."
-    }
+    },
+    "draftLoaded": "Návrh vytvořený z vaší smlouvy. Zkontrolujte ho přes „Náhled PDF“, opravte, co nesedí, a pak Zveřejnit."
   },
   "staffTerms": {
     "back": "Zpět na nastavení firmy",
@@ -3963,7 +3983,7 @@
       "docTitle": "Název",
       "docTitlePlaceholder": "např. Všeobecné obchodní podmínky 2026",
       "file": "PDF soubor (max. 4 MB)",
-      "warning": "Zveřejněnou verzi nelze změnit ani smazat. Před zveřejněním soubor zkontrolujte.",
+      "warning": "Novou verzi můžete zveřejnit kdykoli. Dokud ji host nepřijme, můžete ji i smazat; poté zůstává jako důkaz toho, s čím souhlasil.",
       "publish": "Zveřejnit",
       "publishing": "Zveřejňuje se…"
     },
@@ -3976,7 +3996,16 @@
       "current": "Aktuální od {from}",
       "retired": "Platila {from} – {to}",
       "view": "Zobrazit PDF",
-      "older": "Starší verze ({n})"
+      "older": "Starší verze ({n})",
+      "delete": "Smazat",
+      "stopUsing": "Přestat používat",
+      "confirmDelete": "Smazat tuto verzi? Jde to jen tehdy, když ji žádný host nepřijal a žádná smlouva ji nepoužívá.",
+      "confirmStop": "Přestat používat tuto verzi? Hosté (u smluv personál) v tomto jazyce žádnou neuvidí, dokud nezveřejníte novou.",
+      "deleted": "Smazáno.",
+      "deletedRestored": "Smazáno. Předchozí verze znovu platí (nyní verze {version}).",
+      "stopped": "Ukončeno. Novou verzi můžete zveřejnit kdykoli.",
+      "inUse": "Hosté už tuto verzi přijali nebo podepsali, proto zůstává jako důkaz. Místo toho zveřejněte novou verzi.",
+      "actionFailed": "Nepodařilo se. Zkuste to znovu."
     },
     "languages": {
       "sk": "Slovenština",
@@ -4727,30 +4756,6 @@
     "errorSave": "Nepodařilo se uložit. Zkuste to znovu."
   },
   "documentImport": {
-    "title": "Zrychlete nastavení z vašich dokumentů",
-    "help": "Nahrajte své obchodní podmínky nebo nájemní smlouvu (PDF, Word nebo text, nejvýše 3 soubory). Navrhneme z nich nastavení; každé zkontrolujete a uložíte jen to, co zaškrtnete.",
-    "read": "Přečíst dokumenty",
-    "reading": "Čte se… (do minuty)",
-    "privacy": "Soubory se přečtou jednou a neukládají se. Do OpenAI se posílá jen jejich text, aby se našla nastavení.",
-    "foundTitle": "Toto jsme našli: zaškrtněte, co je správně",
-    "notesTitle": "Dále ve vašich dokumentech (pro informaci, neukládá se)",
-    "noneFound": "Nenašlo se nic dostatečně jasného. Nastavení níže můžete vyplnit ručně.",
-    "now": "Nyní: {value}",
-    "empty": "prázdné",
-    "save": "Uložit vybrané",
-    "saved": "Uloženo. Stránka se znovu načte s novými hodnotami.",
-    "errors": {
-      "invalid": "Vyberte 1 až 3 soubory, každý do 5 MB.",
-      "failed": "Dokumenty se teď nepodařilo přečíst. Zkuste to později.",
-      "value": "Zkontrolujte hodnotu „{field}“.",
-      "nothing": "Zaškrtněte alespoň jednu hodnotu k uložení.",
-      "save": "Uložení selhalo. Zkontrolujte hodnoty a zkuste znovu.",
-      "notConfigured": "Čtení dokumentů zatím není zapnuté. Kontaktujte podporu CamperFlow."
-    },
-    "fileError": {
-      "unsupported": "{name}: tento typ souboru není podporován (použijte PDF, Word .docx nebo .txt).",
-      "unreadable": "{name}: nenalezen text (naskenované PDF nelze přečíst)."
-    },
     "fields": {
       "company_name": "Název firmy",
       "address": "Adresa",
@@ -4760,6 +4765,7 @@
       "pickup_time": "Čas vyzvednutí",
       "dropoff_time": "Čas vrácení",
       "final_payment_due_days": "Doplatek splatný (dní před vyzvednutím)",
+      "price_unit": "Cena za noc nebo za den",
       "driver_min_age": "Minimální věk řidiče",
       "driver_max_age": "Maximální věk řidiče",
       "driver_min_licence_years": "Minimální roky řidičského průkazu",
@@ -4848,36 +4854,6 @@
     "save": "Uložit",
     "saved": "Uloženo",
     "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
-  },
-  "documentCheck": {
-    "title": "Zkontrolovat dokumenty vůči nastavení",
-    "help": "Porovná, co uvádějí vaše zveřejněné VOP a smlouva (věk řidiče, roky řidičského průkazu, časy vyzvednutí a vrácení, splatnost platby, údaje firmy), s nastavením v CamperFlow, aby si neodporovaly. Můžete zkontrolovat i soubory před zveřejněním.",
-    "check": "Zkontrolovat dokumenty",
-    "checking": "Kontroluje se… (do minuty)",
-    "filesLabel": "Nebo nejprve zkontrolovat tyto soubory:",
-    "checked": "Zkontrolováno: {list}",
-    "allGood": "Vaše dokumenty a nastavení se shodují ve všem, co obojí uvádí.",
-    "problemsTitle": "{count, plural, one {# věc ke kontrole} few {# věci ke kontrole} other {# věcí ke kontrole}}",
-    "setting": "Nastavení v CamperFlow: {value}",
-    "source": {
-      "terms": "Vaše VOP uvádějí: {value}",
-      "contract": "Vaše smlouva uvádí: {value}",
-      "upload": "Soubor uvádí: {value}"
-    },
-    "use": "Použít {value}",
-    "docsDisagree": "Vaše dokumenty zde uvádějí různé hodnoty. Opravte jeden z dokumentů.",
-    "orUpdate": "Nebo ponechte nastavení a upravte dokument.",
-    "matchesTitle": "{count, plural, one {# se shoduje} few {# se shodují} other {# se shoduje}}",
-    "notMentioned": "Ve vašich dokumentech se nezmiňuje: {list}",
-    "notSet": "nenastaveno",
-    "saved": "{field} aktualizováno.",
-    "errors": {
-      "noDocuments": "Nenalezeny zveřejněné VOP ani smlouva. Nejprve je zveřejněte nebo vyberte soubory ke kontrole.",
-      "invalid": "Vyberte nejvýše 3 soubory, každý do 5 MB.",
-      "failed": "Dokumenty se teď nepodařilo zkontrolovat. Zkuste to později.",
-      "save": "Uložení selhalo. Zkuste znovu.",
-      "notConfigured": "Kontrola dokumentů zatím není zapnutá. Kontaktujte podporu CamperFlow."
-    }
   },
   "bookingArrival": {
     "title": "Údaje o příjezdu (od hosta)",
@@ -5565,5 +5541,86 @@
     "marked": "{count, plural, one {# platba označena jako přijatá.} few {# platby označeny jako přijaté.} other {# plateb označeno jako přijaté.}}",
     "markedSome": "{ok} označeno, {failed} selhalo. Zkontrolujte je v rezervacích.",
     "failed": "Nepodařilo se. Zkuste to znovu."
+  },
+  "yourDocuments": {
+    "title": "Vaše dokumenty",
+    "help": "Začněte zde: nahrajte své obchodní podmínky (VOP) a/nebo nájemní smlouvu. CamperFlow je pro vás uschová, přečte a vyplní co nejvíce nastavení. Každou hodnotu zkontrolujete: ✓ ponechat, nebo ✗ špatně a napíšete správnou.",
+    "step1": "1. Vyberte soubory",
+    "chooseHelp": "Jeden nebo více souborů najednou (PDF, Word .docx nebo .txt, každý do 10 MB): VOP a smlouva společně najdou nejvíc. Stačí jeden jazyk; další jazyky nahrajte, jen pokud je chcete ukázat hostům.",
+    "kindLabel": "Co to je?",
+    "languageLabel": "Jazyk",
+    "kinds": {
+      "terms": "Obchodní podmínky (VOP)",
+      "contract": "Nájemní smlouva",
+      "price_list": "Ceník",
+      "other": "Jiné"
+    },
+    "languages": {
+      "sk": "Slovenština",
+      "en": "Angličtina",
+      "de": "Němčina",
+      "pl": "Polština",
+      "cs": "Čeština"
+    },
+    "removeFile": "Odebrat {name}",
+    "upload": "{count, plural, one {Nahrát # soubor} few {Nahrát # soubory} other {Nahrát # souborů}}",
+    "uploading": "Nahrává se…",
+    "startAgain": "Začít znovu",
+    "uploaded": "Nahráno. Teď zvolte „Přečíst mé dokumenty“.",
+    "privacy": "Vaše soubory jsou uloženy soukromě pro vaši firmu (otevřít je mohou jen vaši manažeři). Ke čtení se jejich text pošle do OpenAI; nic jiného se nesdílí.",
+    "step2": "2. Vaše uložené dokumenty",
+    "uploadedOn": "nahráno {date}",
+    "useAsTerms": "Ukázat hostům jako mé VOP",
+    "termsTitle": "Všeobecné obchodní podmínky",
+    "termsPublished": "Zveřejněno pro hosty jako verze {version}.",
+    "termsUnchanged": "Hosté už tento soubor vidí.",
+    "makeContract": "Vytvořit z toho šablonu smlouvy",
+    "remove": "Odebrat",
+    "confirmRemove": "Odebrat {name}? Kdykoli ho můžete nahrát znovu.",
+    "read": "Přečíst mé dokumenty",
+    "readAgain": "Přečíst znovu",
+    "reading": "Čte se… (do minuty)",
+    "step3": "3. Zkontrolujte, co jsme našli",
+    "checkHelp": "U každé hodnoty: ✓ pokud je správná, ✗ pokud je špatná (pak napište správnou).",
+    "checkedCount": "{done} z {total} zkontrolováno",
+    "acceptAll": "Vše správně (✓ vše)",
+    "keep": "Správně, ponechat",
+    "wrong": "Špatně, napíšu správnou hodnotu",
+    "keepLabel": "{field}: správně",
+    "wrongLabel": "{field}: špatně",
+    "typeRight": "Napište správnou hodnotu",
+    "now": "Teď v CamperFlow: {value}",
+    "notSet": "nenastaveno",
+    "matching": "Ve vašem nastavení už stejné: {list}",
+    "noneFound": "Nenašlo se nic dost jasného. Nastavení můžete vyplnit ručně.",
+    "notesTitle": "Také ve vašich dokumentech (pro informaci, neukládá se)",
+    "save": "Uložit zkontrolované hodnoty",
+    "saving": "Ukládá se…",
+    "saved": "Uloženo: {list}.",
+    "stillToCheck": "Ještě zkontrolovat: {list}.",
+    "choices": {
+      "price_unit": {
+        "night": "Za noc",
+        "day": "Za den"
+      }
+    },
+    "fileError": {
+      "unsupported": "{name}: tento typ souboru nelze přečíst (použijte PDF, Word .docx nebo .txt).",
+      "unreadable": "{name}: nenalezen žádný text (naskenované PDF nelze přečíst).",
+      "tooLarge": "{name}: větší než 10 MB."
+    },
+    "errors": {
+      "upload": "{count, plural, one {# soubor se nepodařilo nahrát.} few {# soubory se nepodařilo nahrát.} other {# souborů se nepodařilo nahrát.}} Zkuste to znovu.",
+      "remove": "Soubor se nepodařilo odebrat. Zkuste to znovu.",
+      "read": "Dokumenty teď nelze přečíst. Zkuste to později.",
+      "tooMany": "Najednou vyberte ke čtení nejvýše {max} dokumentů.",
+      "notConfigured": "Čtení dokumentů ještě není zapnuté. Kontaktujte podporu CamperFlow.",
+      "value": "Zkontrolujte hodnotu „{field}“.",
+      "nothing": "Označte alespoň jednu hodnotu ✓, nebo ✗ a napište správnou.",
+      "save": "Uložení se nezdařilo. Zkontrolujte hodnoty a zkuste to znovu.",
+      "terms": "Soubor se nepodařilo zveřejnit pro hosty. Zkuste to znovu.",
+      "termsTooLarge": "Toto PDF má více než 4 MB; VOP pro hosty musí být menší.",
+      "contract": "Z této smlouvy se nepodařilo vytvořit šablonu. Zkuste to znovu."
+    }
   }
 }

@@ -12,8 +12,7 @@ import BookingSlotsSection from "@/components/staff/BookingSlotsSection";
 import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection";
 import PaymentSettings from "@/components/staff/company/PaymentSettings";
 import DataExportSection from "@/components/staff/company/DataExportSection";
-import DocumentImport from "@/components/staff/DocumentImport";
-import DocumentCheck from "@/components/staff/DocumentCheck";
+import YourDocuments from "@/components/staff/documents/YourDocuments";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -580,12 +579,9 @@ export default function CompanySettingsPage() {
             ))}
           </div>
 
-          {/* From your documents: suggestions from the company's own T&Cs / contract, and the consistency check (managers) */}
+          {/* Your documents (168): stored T&Cs / contract, read and checked value by value (managers) */}
           <div data-tab="documents" style={tabStyle('documents')}>
-            {company?.id && isAdmin && (
-              <DocumentImport companyId={company.id} onSaved={() => void reloadFromServer()} />
-            )}
-            {company?.id && isAdmin && <DocumentCheck companyId={company.id} onSaved={() => void reloadFromServer()} />}
+            {company?.id && isAdmin && <YourDocuments companyId={company.id} onSaved={() => void reloadFromServer()} />}
           </div>
 
           <SaveRegistryProvider value={registry}>

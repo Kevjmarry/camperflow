@@ -89,12 +89,19 @@
     "subtitle": "Start managing your camper fleet with CamperFlow",
     "nameLabel": "Full name",
     "namePlaceholder": "Your full name",
+    "nameHelp": "Your own name. Your team sees it.",
     "companyNameLabel": "Company name",
     "companyNamePlaceholder": "Your rental company name",
-    "emailLabel": "Email",
+    "companyNameHelp": "The name guests see on bookings, emails and contracts.",
+    "emailLabel": "Your email (to log in)",
     "emailPlaceholder": "your@email.com",
+    "emailHelp": "Your personal login. Use your own address, not a shared one, so you can add your team later.",
+    "companyEmailLabel": "Company email (guests see it)",
+    "companyEmailPlaceholder": "info@yourcompany.com",
+    "companyEmailHelp": "Shown to guests and used for booking emails. Can be the same as your login email; you can change it later in Company settings.",
     "passwordLabel": "Password",
     "passwordPlaceholder": "Min. 8 characters",
+    "passwordHelp": "At least 8 characters.",
     "submit": "Create account",
     "submitting": "Creating…",
     "success": "Account created! Check your email to confirm, then sign in.",
@@ -141,7 +148,9 @@
     "addMember": "Add team member",
     "overLimitBanner": "Some team members exceed your plan's included limit.",
     "overLimitBannerLink": "Upgrade plan",
-    "overLimitChip": "Over plan limit"
+    "overLimitChip": "Over plan limit",
+    "loginEmailHint": "Signed up with a shared address?",
+    "changeLoginEmail": "Change my login email"
   },
   "vehicleDetail": {
     "notFound": {
@@ -1126,6 +1135,10 @@
       "undo": "Undo",
       "saveError": "Couldn't save. Please try again.",
       "steps": {
+        "documents": {
+          "title": "Upload your documents",
+          "help": "Start here: upload your rental terms, contract and price list. CamperFlow reads them and fills in what it can for the next steps; you check each value."
+        },
         "company": {
           "title": "Company details",
           "help": "Name, address, contact e-mail and logo. Guests see these on every page."
@@ -1144,11 +1157,11 @@
         },
         "terms": {
           "title": "Terms & conditions",
-          "help": "Upload or write your rental terms. Guests accept them when booking."
+          "help": "Strongly advised: upload or write your rental terms. Guests accept them when booking."
         },
         "contract": {
           "title": "Rental contract",
-          "help": "The contract guests sign digitally before pickup."
+          "help": "The contract guests sign on the tablet at handover. Only needed if you sign on the tablet; paper contracts can skip this."
         },
         "checklists": {
           "title": "Check the checklists",
@@ -1160,7 +1173,7 @@
         },
         "team": {
           "title": "Invite your team",
-          "help": "Add the people who hand over and take back the vans."
+          "help": "Add the people who hand over and take back the vans. Working alone? Tap “It's just me for now”."
         },
         "notifications": {
           "title": "Turn on notifications",
@@ -1181,6 +1194,12 @@
           "item2": "Turn on \"where requests come from\" and add one line to the cookie banner.",
           "item3": "Every week or two: Reports → Export, then upload the file in Google Ads."
         }
+      },
+      "justMe": "It's just me for now",
+      "banner": {
+        "step": "Setup step",
+        "stepOf": "Setup step {step} of {of}",
+        "back": "Back to setup guide"
       }
     },
     "bookingBlockWarning": {
@@ -3919,7 +3938,7 @@
       "unknown_box": "Unknown tick box {key}.",
       "unknown_extra": "No charge on the Pricing page has the contract code \"{key}\"."
     },
-    "warning": "A published version can't be changed. Contracts already signed keep the version they were signed with.",
+    "warning": "You can publish a new version any time. Until a contract is made with it you can also delete it; contracts already made keep the version they were made with.",
     "preview": "Preview PDF",
     "publish": "Publish",
     "publishing": "Publishing…",
@@ -3950,7 +3969,8 @@
       "generic": "Something went wrong. Please try again.",
       "preview": "The preview could not be created.",
       "title": "Enter a title."
-    }
+    },
+    "draftLoaded": "Draft made from your contract. Check it with “Preview PDF”, fix anything that's off, then Publish."
   },
   "staffTerms": {
     "back": "Back to company settings",
@@ -3963,7 +3983,7 @@
       "docTitle": "Title",
       "docTitlePlaceholder": "e.g. General terms and conditions 2026",
       "file": "PDF file (max 4 MB)",
-      "warning": "A published version can't be changed or deleted. Check the file before publishing.",
+      "warning": "You can publish a new version any time. Until a guest accepts it you can also delete it; after that it is kept as proof of what they agreed to.",
       "publish": "Publish",
       "publishing": "Publishing…"
     },
@@ -3976,7 +3996,16 @@
       "current": "Current, since {from}",
       "retired": "Used {from} – {to}",
       "view": "View PDF",
-      "older": "Older versions ({n})"
+      "older": "Older versions ({n})",
+      "delete": "Delete",
+      "stopUsing": "Stop using",
+      "confirmDelete": "Delete this version? This only works if no guest has accepted it and no contract uses it.",
+      "confirmStop": "Stop using this version? Guests (or staff, for contracts) won't see one in this language until you publish a new one.",
+      "deleted": "Deleted.",
+      "deletedRestored": "Deleted. The previous version is current again (now version {version}).",
+      "stopped": "Stopped. Publish a new version any time.",
+      "inUse": "Guests have already accepted or signed this version, so it is kept as proof. Publish a new version instead.",
+      "actionFailed": "That didn't work. Try again."
     },
     "languages": {
       "sk": "Slovak",
@@ -4727,30 +4756,6 @@
     "errorSave": "Could not save. Please try again."
   },
   "documentImport": {
-    "title": "Speed up setup from your documents",
-    "help": "Upload your terms and conditions or rental contract (PDF, Word or text, up to 3 files). We suggest settings from them; you check each one and save only what you tick.",
-    "read": "Read documents",
-    "reading": "Reading… (up to a minute)",
-    "privacy": "Files are read once and not stored. Only their text is sent to OpenAI to find the settings.",
-    "foundTitle": "We found these: tick the ones that are right",
-    "notesTitle": "Also in your documents (for your reference, not saved)",
-    "noneFound": "Nothing clear enough was found. You can fill in the settings below by hand.",
-    "now": "Now: {value}",
-    "empty": "empty",
-    "save": "Save selected",
-    "saved": "Saved. The page reloads to show the new values.",
-    "errors": {
-      "invalid": "Choose 1 to 3 files, up to 5 MB each.",
-      "failed": "The documents couldn't be read right now. Try again later.",
-      "value": "Check the value for \"{field}\".",
-      "nothing": "Tick at least one value to save.",
-      "save": "Couldn't save. Check the values and try again.",
-      "notConfigured": "Reading documents isn't switched on yet. Please contact CamperFlow support."
-    },
-    "fileError": {
-      "unsupported": "{name}: this file type isn't supported (use PDF, Word .docx or .txt).",
-      "unreadable": "{name}: no text found (a scanned PDF can't be read)."
-    },
     "fields": {
       "company_name": "Company name",
       "address": "Address",
@@ -4760,6 +4765,7 @@
       "pickup_time": "Pickup time",
       "dropoff_time": "Return time",
       "final_payment_due_days": "Final payment due (days before pickup)",
+      "price_unit": "Price per night or per day",
       "driver_min_age": "Minimum driver age",
       "driver_max_age": "Maximum driver age",
       "driver_min_licence_years": "Minimum years with a licence",
@@ -4848,36 +4854,6 @@
     "save": "Save",
     "saved": "Saved",
     "saveFailed": "Could not save. Please try again."
-  },
-  "documentCheck": {
-    "title": "Check my documents against my settings",
-    "help": "Compares what your published T&Cs and contract say (driver age, licence years, pickup and return times, payment due, company details) with your CamperFlow settings, so they don't contradict each other. You can also pick files to check before you publish them.",
-    "check": "Check my documents",
-    "checking": "Checking… (up to a minute)",
-    "filesLabel": "Or check these files first:",
-    "checked": "Checked: {list}",
-    "allGood": "Your documents and settings agree on everything they both mention.",
-    "problemsTitle": "{count, plural, one {# thing to look at} other {# things to look at}}",
-    "setting": "CamperFlow setting: {value}",
-    "source": {
-      "terms": "Your T&Cs say: {value}",
-      "contract": "Your contract says: {value}",
-      "upload": "The file says: {value}"
-    },
-    "use": "Use {value}",
-    "docsDisagree": "Your documents give different values for this. Fix one of the documents.",
-    "orUpdate": "Or keep the setting and update the document.",
-    "matchesTitle": "{count, plural, one {# matches} other {# match}}",
-    "notMentioned": "Not mentioned in your documents: {list}",
-    "notSet": "not set",
-    "saved": "{field} updated.",
-    "errors": {
-      "noDocuments": "No published T&Cs or contract found. Publish them first, or pick files to check.",
-      "invalid": "Choose up to 3 files, up to 5 MB each.",
-      "failed": "The documents couldn't be checked right now. Try again later.",
-      "save": "Couldn't save. Try again.",
-      "notConfigured": "Checking documents isn't switched on yet. Please contact CamperFlow support."
-    }
   },
   "bookingArrival": {
     "title": "Arrival details (from the guest)",
@@ -5565,5 +5541,86 @@
     "marked": "{count, plural, one {# payment marked received.} other {# payments marked received.}}",
     "markedSome": "{ok} marked, {failed} failed. Check them on the bookings.",
     "failed": "That didn't work. Please try again."
+  },
+  "yourDocuments": {
+    "title": "Your documents",
+    "help": "Start here: upload your rental terms (T&Cs) and/or rental contract. CamperFlow keeps them for you, reads them and fills in as many settings as it can. You check each value: ✓ keep it, or ✗ wrong and type the right one.",
+    "step1": "1. Choose your files",
+    "chooseHelp": "One or more files at once (PDF, Word .docx or .txt, up to 10 MB each): T&Cs and contract together find the most. One language is enough; upload other languages only if you want to show them to guests.",
+    "kindLabel": "What is it?",
+    "languageLabel": "Language",
+    "kinds": {
+      "terms": "Rental terms (T&Cs)",
+      "contract": "Rental contract",
+      "price_list": "Price list",
+      "other": "Other"
+    },
+    "languages": {
+      "sk": "Slovak",
+      "en": "English",
+      "de": "German",
+      "pl": "Polish",
+      "cs": "Czech"
+    },
+    "removeFile": "Remove {name}",
+    "upload": "{count, plural, one {Upload # file} other {Upload # files}}",
+    "uploading": "Uploading…",
+    "startAgain": "Start again",
+    "uploaded": "Uploaded. Now choose “Read my documents”.",
+    "privacy": "Your files are stored privately for your company (only your managers can open them). To read them, their text is sent to OpenAI; nothing else is shared.",
+    "step2": "2. Your stored documents",
+    "uploadedOn": "uploaded {date}",
+    "useAsTerms": "Show to guests as my T&Cs",
+    "termsTitle": "Terms and conditions",
+    "termsPublished": "Published for guests as version {version}.",
+    "termsUnchanged": "Guests already see this file.",
+    "makeContract": "Make my contract template from this",
+    "remove": "Remove",
+    "confirmRemove": "Remove {name}? You can upload it again any time.",
+    "read": "Read my documents",
+    "readAgain": "Read again",
+    "reading": "Reading… (up to a minute)",
+    "step3": "3. Check what we found",
+    "checkHelp": "For each value: ✓ if it is right, ✗ if it is wrong (then type the right value).",
+    "checkedCount": "{done} of {total} checked",
+    "acceptAll": "All correct (✓ all)",
+    "keep": "Correct, keep it",
+    "wrong": "Wrong, I'll type the right value",
+    "keepLabel": "{field}: correct",
+    "wrongLabel": "{field}: wrong",
+    "typeRight": "Type the right value",
+    "now": "Now in CamperFlow: {value}",
+    "notSet": "not set",
+    "matching": "Already the same in your settings: {list}",
+    "noneFound": "Nothing clear enough was found. You can fill in the settings by hand.",
+    "notesTitle": "Also in your documents (for reference, not saved)",
+    "save": "Save checked values",
+    "saving": "Saving…",
+    "saved": "Saved: {list}.",
+    "stillToCheck": "Still to check: {list}.",
+    "choices": {
+      "price_unit": {
+        "night": "Per night",
+        "day": "Per day"
+      }
+    },
+    "fileError": {
+      "unsupported": "{name}: this file type can't be read (use PDF, Word .docx or .txt).",
+      "unreadable": "{name}: no text found (a scanned PDF can't be read).",
+      "tooLarge": "{name}: larger than 10 MB."
+    },
+    "errors": {
+      "upload": "{count, plural, one {# file couldn't be uploaded.} other {# files couldn't be uploaded.}} Try again.",
+      "remove": "Couldn't remove the file. Try again.",
+      "read": "The documents couldn't be read right now. Try again later.",
+      "tooMany": "Choose at most {max} documents to read at once.",
+      "notConfigured": "Reading documents isn't switched on yet. Please contact CamperFlow support.",
+      "value": "Check the value for “{field}”.",
+      "nothing": "Mark at least one value with ✓, or ✗ and type the right value.",
+      "save": "Couldn't save. Check the values and try again.",
+      "terms": "Couldn't publish this file for guests. Try again.",
+      "termsTooLarge": "This PDF is larger than 4 MB; guests' T&Cs must be smaller.",
+      "contract": "Couldn't make a template from this contract. Try again."
+    }
   }
 }

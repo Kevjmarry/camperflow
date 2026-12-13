@@ -39,7 +39,16 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const steps = guide.steps.map((s) => ({ ...s, done: s.manual ? state.done.includes(s.key) : s.done }))
+  const steps = guide.steps.map((s) => ({
+    ...s,
+    done: s.manual ? state.done.includes(s.key) : s.canMarkDone ? !!s.autoDone || state.done.includes(s.key) : s.done,
+  }))
+  // Pages opened from here show "Setup step X of N" and "Back to setup guide" (SetupStepBanner).
+  const guideHref = (s: GuideStep) => {
+    const [path, hash] = s.href.split('#')
+    const n = steps.findIndex((x) => x.key === s.key) + 1
+    return `${path}${path.includes('?') ? '&' : '?'}setup=${s.key}&step=${n}&of=${steps.length}${hash ? `#${hash}` : ''}`
+  }
   const skipped = new Set(state.skipped)
   const todo = steps.filter((s) => !s.done && !skipped.has(s.key))
   const later = steps.filter((s) => !s.done && skipped.has(s.key))
@@ -71,7 +80,7 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
             <strong>{t(`steps.${s.key}.title`)}</strong>
             <div>{meta(s)}</div>
           </div>
-          <Link href={s.href} className="btn btn-primary" data-testid={`guide-open-${s.key}`} style={{ ...small, textDecoration: 'none' }}>{t('open')}</Link>
+          <Link href={guideHref(s)} className="btn btn-primary" data-testid={`guide-open-${s.key}`} style={{ ...small, textDecoration: 'none' }}>{t('open')}</Link>
           <button type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-unskip-${s.key}`} onClick={() => unskip(s.key)} style={small}>{t('backToList')}</button>
         </div>
       ))}
@@ -121,9 +130,12 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
                 </>
               )}
               <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-                <Link href={s.href} className="btn btn-primary" data-testid={`guide-open-${s.key}`} style={{ ...small, textDecoration: 'none' }}>{t('open')}</Link>
+                <Link href={guideHref(s)} className="btn btn-primary" data-testid={`guide-open-${s.key}`} style={{ ...small, textDecoration: 'none' }}>{t('open')}</Link>
                 {s.manual && (
                   <button type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-done-${s.key}`} onClick={() => markDone(s.key)} style={small}>{t('markDone')}</button>
+                )}
+                {s.canMarkDone && (
+                  <button type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-just-me-${s.key}`} onClick={() => markDone(s.key)} style={small}>{t('justMe')}</button>
                 )}
                 <button type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-skip-${s.key}`} onClick={() => skip(s.key)} style={small}>{t('skip')}</button>
               </div>
@@ -141,8 +153,8 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
               <li key={s.key} data-testid={`guide-done-item-${s.key}`} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', fontSize: 14, flexWrap: 'wrap' }}>
                 <span aria-hidden style={{ color: 'rgb(var(--success))', fontWeight: 700 }}>✓</span>
                 <span style={{ flex: 1 }}>{t(`steps.${s.key}.title`)}</span>
-                <Link href={s.href} style={{ color: 'rgb(var(--brand))' }}>{t('change')}</Link>
-                {s.manual && (
+                <Link href={guideHref(s)} style={{ color: 'rgb(var(--brand))' }}>{t('change')}</Link>
+                {(s.manual || (s.canMarkDone && !s.autoDone && state.done.includes(s.key))) && (
                   <button type="button" disabled={busy} data-testid={`guide-undo-${s.key}`} onClick={() => undoDone(s.key)}
                     style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'rgb(var(--muted))', fontSize: 13 }}>{t('undo')}</button>
                 )}

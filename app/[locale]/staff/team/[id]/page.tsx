@@ -266,6 +266,16 @@ export default function StaffMemberPage() {
     setInviteError("");
   };
 
+  // Epic setup (item 34): Team → "Change my login email" opens the own profile with the email field ready.
+  useEffect(() => {
+    if (loading || !member || !isAdmin || isEditing) return;
+    if (new URLSearchParams(window.location.search).get("edit") !== "email") return;
+    handleEdit();
+    window.history.replaceState(null, "", window.location.pathname);
+    setTimeout(() => document.getElementById("staff-email")?.focus(), 50);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, member, isAdmin]);
+
   const handleCancel = () => {
     setIsEditing(false);
     setSaveError("");
