@@ -3101,6 +3101,7 @@
       "total": "Celkem vč. DPH",
       "note": "Pouze odhad. Konečná cena bude potvrzena s vaší rezervací.",
       "minStay": "Minimální pobyt pro tento termín: {n, plural, one {# noc} few {# noci} other {# nocí}}.",
+      "minStayDays": "Minimální pobyt pro tento termín: {n, plural, one {# den} few {# dny} other {# dní}}.",
       "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noci} other {# nocí}} víc",
       "extensionDays": "{name} × {pieces}: o {count, plural, one {# den} few {# dny} other {# dní}} víc",
       "rebookDiscount": "Vracející se host −{percent} %"
@@ -3124,6 +3125,7 @@
         "disabled": "Žádosti o rezervaci momentálně nejsou dostupné.",
         "invalid_dates": "Zkontrolujte prosím termín.",
         "minStay": "Minimální pobyt pro tento termín je {n, plural, one {# noc} few {# noci} other {# nocí}}.",
+        "minStayDays": "Minimální pobyt pro tento termín je {n, plural, one {# den} few {# dny} other {# dní}}.",
         "terms_required": "Pro odeslání žádosti prosím potvrďte souhlas s obchodními podmínkami.",
         "terms_outdated": "Obchodní podmínky byly právě aktualizovány. Obnovte prosím stránku a potvrďte novou verzi.",
         "adults": "Zadejte počet dospělých (alespoň 1).",

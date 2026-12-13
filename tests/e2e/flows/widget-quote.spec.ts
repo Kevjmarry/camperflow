@@ -131,5 +131,7 @@ test('the widget shows the minimum stay when the dates are too short', async ({ 
   await openFormWithDates(page);
   const box = page.getByTestId('widget-quote');
   await expect(box).toHaveAttribute('data-state', 'min-stay');
-  await expect(box).toContainText('7 nights');
+  // Per-day companies see the minimum in days: the pickup and return days both count (7 nights = 8 days).
+  const { data: st } = await db.from('company_settings').select('booking_price_unit').eq('id', DEMO_COMPANY_ID).single();
+  await expect(box).toContainText(st?.booking_price_unit === 'day' ? '8 days' : '7 nights');
 });
