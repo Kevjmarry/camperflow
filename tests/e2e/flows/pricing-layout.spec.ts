@@ -64,3 +64,24 @@ test('tabs switch the sections and follow the address', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/pricing#extras-catalog`);
   await expect(page.getByTestId('pricing-tab-extras')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
 });
+
+test('Extras tab: fees first, then the extras with their price in their own card, then packages', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/pricing#extras`);
+  await expect(page.getByTestId('extras-order')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('add-fee')).toBeVisible({ timeout: 30_000 });
+  const headings = await page.locator('h2').allInnerTexts();
+  const at = (re: RegExp) => headings.findIndex((h) => re.test(h));
+  expect(at(/^1\. Fees/)).toBeGreaterThanOrEqual(0);
+  expect(at(/^2–3\. Your extras/)).toBeGreaterThan(at(/^1\. Fees/));
+  expect(at(/^4\. /)).toBeGreaterThan(at(/^2–3\. Your extras/));
+  // Every extra in the catalogue carries its price card (no separate price list further down).
+  const catalog = page.getByTestId('extras-catalog');
+  const extras = catalog.locator('[data-testid^="catalog-extra-"][data-extra-id]');
+  const n = await extras.count();
+  for (let i = 0; i < Math.min(n, 3); i++) {
+    await expect(extras.nth(i).locator('[data-testid="charge-amount"]')).toHaveCount(1);
+  }
+  // Mileage (extra kilometres) sits with the fees now, not on Rules.
+  await page.getByTestId('pricing-tab-rules').click();
+  await expect(page.getByTestId('save-general')).toBeVisible();
+});

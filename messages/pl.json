@@ -3288,7 +3288,7 @@
       },
       "fees": {
         "title": "Opłaty",
-        "helper": "Dodawane automatycznie do każdej rezerwacji, na przykład opłata serwisowa lub za sprzątanie.",
+        "helper": "Dodawane do każdej rezerwacji automatycznie: opłata serwisowa, za sprzątanie itd. Dodatkowe kilometry są tuż niżej.",
         "empty": "Brak opłat.",
         "add": "Dodaj opłatę"
       },
@@ -3326,8 +3326,8 @@
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow.",
     "catalog": {
-      "title": "Katalog dodatków",
-      "helper": "Wszystko, co wypożyczasz lub oferujesz do rezerwacji: wyposażenie, usługi i ulepszenia. Ceny ustawisz poniżej w sekcji Dodatki.",
+      "title": "2–3. Twoje dodatki: najpierw darmowe, potem płatne",
+      "helper": "Dodaj wszystko, co wypożyczasz lub oferujesz: wyposażenie, usługi, ulepszenia. Każdy dodatek ma cenę bezpośrednio w swojej karcie: „Za darmo” dla tego, co w cenie, albo cenę za rezerwację lub za dzień.",
       "categories": "Kategorie",
       "categoryName": "Nazwa nowej kategorii",
       "addCategory": "Dodaj kategorię",
@@ -3384,6 +3384,17 @@
         "removed": "Zdjęcie usunięte",
         "invalid": "Użyj obrazu JPEG, PNG lub WebP.",
         "failed": "Nie udało się zapisać zdjęcia."
+      },
+      "details": "Szczegóły",
+      "hideDetails": "Ukryj szczegóły",
+      "priceAfterName": "Najpierw zapisz nazwę; cena pojawi się właśnie tutaj.",
+      "groups": {
+        "unpriced": "Jeszcze bez ceny",
+        "unpricedHelp": "Goście nie wybiorą ich online, dopóki nie mają ceny (lub „Za darmo”) i zaznaczonego „Oferuj online”.",
+        "free": "W cenie za darmo",
+        "freeHelp": "Przy każdym wynajmie bez dopłaty; goście widzą to jako wliczone.",
+        "paid": "Płatne dodatki",
+        "paidHelp": "Goście wybierają je przy rezerwacji; poniżej możesz łączyć je w pakiety."
       }
     },
     "stock": {
@@ -3473,7 +3484,8 @@
       "saved": "Zapisano",
       "nightExample": "odbiór pon, zwrot śr = 2 noce",
       "dayExample": "odbiór pon, zwrot śr = 3 dni (liczą się oba dni)"
-    }
+    },
+    "extrasOrder": "Ustaw je w tej kolejności: 1. opłaty, które płaci każda rezerwacja, 2. co jest w cenie za darmo, 3. dodatki płatne dla gości, 4. pakiety z płatnych dodatków. Kaucję ustawisz w Ustawieniach firmy → Płatności."
   },
   "bookingRequestEmail": {
     "subject": "Twoja prośba o rezerwację – {company}",

@@ -3288,7 +3288,7 @@
       },
       "fees": {
         "title": "Poplatky",
-        "helper": "Automaticky sa pridajú ku každej rezervácii, napríklad servisný alebo upratovací poplatok.",
+        "helper": "Pridávajú sa ku každej rezervácii automaticky: servisný poplatok, poplatok za upratovanie a pod. Kilometre navyše sú hneď nižšie.",
         "empty": "Zatiaľ žiadne poplatky.",
         "add": "Pridať poplatok"
       },
@@ -3326,8 +3326,8 @@
     },
     "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže hostia tieto ceny zatiaľ nevidia. Môžete si ich nastaviť už teraz; pre aktiváciu kontaktujte CamperFlow.",
     "catalog": {
-      "title": "Katalóg doplnkov",
-      "helper": "Všetko, čo k rezervácii požičiavate alebo ponúkate: vybavenie, služby a vylepšenia. Ceny nastavíte nižšie v časti Doplnky.",
+      "title": "2–3. Vaše doplnky: najprv zadarmo, potom platené",
+      "helper": "Pridajte všetko, čo požičiavate alebo ponúkate: vybavenie, služby, vylepšenia. Každý doplnok má cenu priamo vo svojej karte: „Zadarmo“ pre to, čo je zahrnuté, alebo cenu za rezerváciu či za deň.",
       "categories": "Kategórie",
       "categoryName": "Názov novej kategórie",
       "addCategory": "Pridať kategóriu",
@@ -3384,6 +3384,17 @@
         "removed": "Fotka odstránená",
         "invalid": "Použite obrázok JPEG, PNG alebo WebP.",
         "failed": "Fotku sa nepodarilo uložiť."
+      },
+      "details": "Podrobnosti",
+      "hideDetails": "Skryť podrobnosti",
+      "priceAfterName": "Najprv uložte názov; cena sa zobrazí práve tu.",
+      "groups": {
+        "unpriced": "Zatiaľ bez ceny",
+        "unpricedHelp": "Hostia si ich online nevyberú, kým nemajú cenu (alebo „Zadarmo“) a zaškrtnuté „Ponúkať online“.",
+        "free": "Zahrnuté zadarmo",
+        "freeHelp": "Ku každému prenájmu bez poplatku; hostia to vidia ako zahrnuté.",
+        "paid": "Platené doplnky",
+        "paidHelp": "Hostia si ich vyberú pri rezervácii; nižšie ich môžete spojiť do balíkov."
       }
     },
     "stock": {
@@ -3473,7 +3484,8 @@
       "saved": "Uložené",
       "nightExample": "vyzdvihnutie po, vrátenie st = 2 noci",
       "dayExample": "vyzdvihnutie po, vrátenie st = 3 dni (rátajú sa oba dni)"
-    }
+    },
+    "extrasOrder": "Nastavte ich v tomto poradí: 1. poplatky, ktoré platí každá rezervácia, 2. čo je zahrnuté zadarmo, 3. doplnky, za ktoré hostia platia, 4. balíky z platených doplnkov. Kaucia sa nastavuje v Nastaveniach firmy → Platby."
   },
   "bookingRequestEmail": {
     "subject": "Vaša žiadosť o rezerváciu – {company}",

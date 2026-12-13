@@ -8,7 +8,7 @@ import BackLink from "@/components/staff/BackLink";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
-import ChargesSection from "./ChargesSection";
+import ChargesSection, { ExtraPrice, extraPriceGroup, useCharges } from "./ChargesSection";
 import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
 import ExtrasCatalogSection from "./ExtrasCatalogSection";
 import SeasonCalendar from "./SeasonCalendar";
@@ -91,6 +91,7 @@ export default function PricingPage() {
     try { window.history.replaceState(null, "", `#${k}`); } catch { /* ignore */ }
   };
   const [pricesMsg, setPricesMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const chargesData = useCharges(company?.id);
   const [busy, setBusy] = useState(false);
 
   const errorText = (err: { code?: string; message?: string } | null) => {
@@ -220,8 +221,6 @@ export default function PricingPage() {
 
   // Item 25/26 (Kevin 2026-12-13): a minimum stay per van per season; in per-day pricing staff
   // type days (stored as nights: days − 1, the widget shows nights + 1 again).
-  const minShown = (stored: number | null | undefined) =>
-    stored == null ? "" : String(priceUnit === "day" ? stored + 1 : stored);
   const minStored = (shown: string): number | null => {
     if (!shown.trim()) return null;
     const n = Math.round(Number(shown));
@@ -582,44 +581,32 @@ export default function PricingPage() {
 
             </>)}
 
-            {tab === "extras" && (<>
-            {/* ── Extras catalogue (extras system phase 1, migration 112) ── */}
-            {company?.id && (
-              <ExtrasCatalogSection
-                companyId={company.id}
-                isAdmin={isAdmin}
-                defaultLang={defaultLang}
-                uiLang={(locales as readonly string[]).includes(locale) ? (locale as Locale) : "en"}
-                errorText={errorText}
-                onCatalogChanged={setCatalog}
-                card={card}
-                cardHead={cardHead}
-                cardBody={cardBody}
-                h2={h2}
-                helper={helper}
-              />
-            )}
-
-            {/* ── Fees, extras, packages (PR 2) ───────────────────────── */}
-            {company?.id && (
-              <ChargesSection
-                companyId={company.id}
-                isAdmin={isAdmin}
-                vehicles={vehicles}
-                catalog={catalog}
-                defaultLang={defaultLang}
-                uiLang={(locales as readonly string[]).includes(locale) ? (locale as Locale) : "en"}
-                unitLabel={unitLabel}
-                currency={currency}
-                errorText={errorText}
-                card={card}
-                cardHead={cardHead}
-                cardBody={cardBody}
-                h2={h2}
-                helper={helper}
-              />
-            )}
-            </>)}
+            {tab === "extras" && company?.id && (() => {
+              const shared = {
+                companyId: company.id, isAdmin, vehicles, catalog, defaultLang,
+                uiLang: ((locales as readonly string[]).includes(locale) ? locale : "en") as Locale,
+                unitLabel, currency, errorText,
+              };
+              const styles = { card, cardHead, cardBody, h2, helper };
+              return (<>
+                {/* Epic setup item 27 (Kevin 2026-12-13): fees first, then free extras, paid extras, packages. */}
+                <p data-testid="extras-order" style={{ ...helper, margin: 0 }}>{t("extrasOrder")}</p>
+                <ChargesSection {...shared} {...styles} only="fee" step="1." data={chargesData} />
+                <MileageSettings companyId={company.id} currency={currency} isAdmin={isAdmin} />
+                <ExtrasCatalogSection
+                  companyId={company.id}
+                  isAdmin={isAdmin}
+                  defaultLang={defaultLang}
+                  uiLang={shared.uiLang}
+                  errorText={errorText}
+                  onCatalogChanged={setCatalog}
+                  priceFor={chargesData.loaded ? (id, title) => <ExtraPrice extraId={id} title={title} data={chargesData} shared={shared} /> : undefined}
+                  groupOf={chargesData.loaded ? (id) => extraPriceGroup(chargesData, id) : undefined}
+                  {...styles}
+                />
+                <ChargesSection {...shared} {...styles} only="package" step="4." data={chargesData} />
+              </>);
+            })()}
 
             {tab === "rules" && (<>
             {/* ── General ─────────────────────────────────────────────── */}
@@ -652,7 +639,6 @@ export default function PricingPage() {
               </form>
             </section>
 
-            {company?.id && <MileageSettings companyId={company.id} currency={currency} isAdmin={isAdmin} />}
             {/* ── Returning-guest discount (migration 125), saves on its own ── */}
             {company?.id && <RebookDiscountSettings companyId={company.id} isAdmin={isAdmin} />}
             </>)}

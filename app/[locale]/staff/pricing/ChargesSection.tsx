@@ -442,20 +442,23 @@ function ChargeCard({ initial, title, shared, onChanged }: {
   );
 }
 
-// ── Fees, extras and packages sections ──────────────────────────────────────
+// ── Shared data: fees, extra prices, packages ───────────────────────────────
 
-export default function ChargesSection(props: Shared & { card: React.CSSProperties; cardHead: React.CSSProperties; cardBody: React.CSSProperties; h2: React.CSSProperties; helper: React.CSSProperties }) {
-  const { companyId, isAdmin, catalog, uiLang, card, cardHead, cardBody, h2, helper } = props;
-  const t = useTranslations("staffPricing.charges");
+export type ChargesData = {
+  charges: ChargeRow[]; items: ItemRow[]; overrides: OverrideRow[]; loaded: boolean; reload: () => void;
+};
+
+/** One load for the whole Extras tab: the fees and packages sections and every extra's price card. */
+export function useCharges(companyId: string | undefined): ChargesData {
   const supabase = createClient();
   const [charges, setCharges] = useState<ChargeRow[]>([]);
   const [items, setItems] = useState<ItemRow[]>([]);
   const [overrides, setOverrides] = useState<OverrideRow[]>([]);
-  const [newCards, setNewCards] = useState<{ key: number; kind: Kind }[]>([]);
   const [version, setVersion] = useState(0);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    if (!companyId) return;
     let cancelled = false;
     (async () => {
       const [c, i, o] = await Promise.all([
@@ -472,19 +475,54 @@ export default function ChargesSection(props: Shared & { card: React.CSSProperti
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload on company change or after a save/delete
   }, [companyId, version]);
+  return { charges, items, overrides, loaded, reload: () => setVersion((v) => v + 1) };
+}
+
+/** Free (calc "free"), paid, or not priced yet (no row / not offered online): how an extra is grouped. */
+export function extraPriceGroup(data: ChargesData, extraId: string): "free" | "paid" | "unpriced" {
+  const row = data.charges.find((c) => c.kind === "extra" && c.catalog_extra_id === extraId);
+  if (!row || !row.active) return "unpriced";
+  return row.calc === "free" ? "free" : "paid";
+}
+
+/** The price of one catalogue extra, shown inside its card (Epic setup item 27). */
+export function ExtraPrice({ extraId, title, data, shared }: { extraId: string; title: string; data: ChargesData; shared: Shared }) {
+  const row = data.charges.find((c) => c.kind === "extra" && c.catalog_extra_id === extraId) ?? null;
+  return (
+    <ChargeCard key={`extra-${extraId}`} title={title} shared={shared}
+      initial={toDraft(row, "extra", data.items, data.overrides, extraId)} onChanged={() => data.reload()} />
+  );
+}
+
+// ── Fees, extras and packages sections ──────────────────────────────────────
+
+export default function ChargesSection(props: Shared & {
+  card: React.CSSProperties; cardHead: React.CSSProperties; cardBody: React.CSSProperties; h2: React.CSSProperties; helper: React.CSSProperties;
+  /** Only this part (the Extras tab shows fees first, then the extras, then packages). */
+  only?: "fee" | "package";
+  data: ChargesData;
+  /** Heading prefix, e.g. "1." for the guided order. */
+  step?: string;
+}) {
+  const { isAdmin, catalog, uiLang, card, cardHead, cardBody, h2, helper, only, data, step } = props;
+  const t = useTranslations("staffPricing.charges");
+  const [newCards, setNewCards] = useState<{ key: number; kind: Kind }[]>([]);
+  const { charges, loaded } = data;
 
   if (!loaded) return null;
 
   const reloadAfter = (newKey?: number) => (removedNewKey?: boolean) => {
     if (removedNewKey && newKey !== undefined) setNewCards((prev) => prev.filter((n) => n.key !== newKey));
-    setVersion((v) => v + 1);
+    data.reload();
   };
+  const items = data.items;
+  const overrides = data.overrides;
   const addNew = (kind: Kind) => setNewCards((prev) => [...prev, { key: Date.now(), kind }]);
 
   const section = (kind: "fee" | "package") => (
     <section style={card} key={kind}>
       <div style={cardHead}>
-        <h2 style={h2}>{kind === "fee" ? t("fees.title") : t("packages.title")}</h2>
+        <h2 style={h2}>{step ? `${step} ` : ""}{kind === "fee" ? t("fees.title") : t("packages.title")}</h2>
         <p style={helper}>{kind === "fee" ? t("fees.helper") : t("packages.helper")}</p>
       </div>
       <div style={cardBody}>
@@ -509,6 +547,8 @@ export default function ChargesSection(props: Shared & { card: React.CSSProperti
   );
 
   const activeCatalog = catalog.filter((x) => x.active);
+
+  if (only) return section(only);
 
   return (
     <>

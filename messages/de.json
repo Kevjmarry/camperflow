@@ -3288,7 +3288,7 @@
       },
       "fees": {
         "title": "Gebühren",
-        "helper": "Werden jeder Buchung automatisch hinzugefügt, zum Beispiel eine Service- oder Reinigungsgebühr.",
+        "helper": "Werden jeder Buchung automatisch hinzugefügt: Servicegebühr, Reinigungsgebühr usw. Mehrkilometer gleich darunter.",
         "empty": "Noch keine Gebühren.",
         "add": "Gebühr hinzufügen"
       },
@@ -3326,8 +3326,8 @@
     },
     "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher sehen Gäste diese Preise noch nicht. Sie können sie schon jetzt einrichten; wenden Sie sich zur Aktivierung an CamperFlow.",
     "catalog": {
-      "title": "Extras-Katalog",
-      "helper": "Alles, was Sie zu einer Buchung vermieten oder anbieten: Ausrüstung, Leistungen und Upgrades. Die Preise legen Sie unten im Bereich Extras fest.",
+      "title": "2–3. Ihre Extras: zuerst kostenlos, dann bezahlt",
+      "helper": "Fügen Sie alles hinzu, was Sie vermieten oder anbieten: Ausstattung, Leistungen, Upgrades. Jedes Extra hat seinen Preis direkt in seiner Karte: „Kostenlos“ für Inklusives, oder ein Preis pro Buchung oder pro Tag.",
       "categories": "Kategorien",
       "categoryName": "Name der neuen Kategorie",
       "addCategory": "Kategorie hinzufügen",
@@ -3384,6 +3384,17 @@
         "removed": "Foto entfernt",
         "invalid": "Verwenden Sie ein JPEG-, PNG- oder WebP-Bild.",
         "failed": "Das Foto konnte nicht gespeichert werden."
+      },
+      "details": "Details",
+      "hideDetails": "Details ausblenden",
+      "priceAfterName": "Speichern Sie zuerst den Namen; der Preis erscheint dann hier.",
+      "groups": {
+        "unpriced": "Noch ohne Preis",
+        "unpricedHelp": "Gäste können diese online erst wählen, wenn sie einen Preis (oder „Kostenlos“) haben und „Online anbieten“ angehakt ist.",
+        "free": "Kostenlos inklusive",
+        "freeHelp": "Bei jeder Miete ohne Aufpreis dabei; Gäste sehen es als inklusive.",
+        "paid": "Bezahlte Extras",
+        "paidHelp": "Gäste wählen sie bei der Buchung; unten können Sie sie zu Paketen bündeln."
       }
     },
     "stock": {
@@ -3473,7 +3484,8 @@
       "saved": "Gespeichert",
       "nightExample": "Abholung Mo, Rückgabe Mi = 2 Nächte",
       "dayExample": "Abholung Mo, Rückgabe Mi = 3 Tage (beide Tage zählen)"
-    }
+    },
+    "extrasOrder": "Richten Sie sie in dieser Reihenfolge ein: 1. Gebühren jeder Buchung, 2. was kostenlos inklusive ist, 3. Extras, die Gäste bezahlen, 4. Pakete aus bezahlten Extras. Die Kaution legen Sie unter Firmeneinstellungen → Zahlungen fest."
   },
   "bookingRequestEmail": {
     "subject": "Ihre Buchungsanfrage – {company}",

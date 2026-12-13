@@ -3288,7 +3288,7 @@
       },
       "fees": {
         "title": "Fees",
-        "helper": "Added to every booking automatically, for example a service or cleaning fee.",
+        "helper": "Added to every booking automatically: service fee, cleaning fee, and so on. Extra kilometres are just below.",
         "empty": "No fees yet.",
         "add": "Add fee"
       },
@@ -3326,8 +3326,8 @@
     },
     "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it.",
     "catalog": {
-      "title": "Extras catalogue",
-      "helper": "Everything you rent out or offer with a booking: equipment, services and upgrades. Set the prices in the Extras section below.",
+      "title": "2–3. Your extras: free first, then paid",
+      "helper": "Add everything you rent out or offer: equipment, services, upgrades. Each extra has its price right in its card: choose “Free” for what's included, or a price per booking or per day.",
       "categories": "Categories",
       "categoryName": "New category name",
       "addCategory": "Add category",
@@ -3384,6 +3384,17 @@
         "removed": "Photo removed",
         "invalid": "Use a JPEG, PNG or WebP picture.",
         "failed": "The photo could not be saved."
+      },
+      "details": "Details",
+      "hideDetails": "Hide details",
+      "priceAfterName": "Save the name first; the price appears right here.",
+      "groups": {
+        "unpriced": "Not priced yet",
+        "unpricedHelp": "Guests can't pick these online until they have a price (or “Free”) and “Offer online” is ticked.",
+        "free": "Included free",
+        "freeHelp": "Comes with every rental at no charge; guests see it as included.",
+        "paid": "Paid extras",
+        "paidHelp": "Guests pick these when booking; you can bundle them into packages below."
       }
     },
     "stock": {
@@ -3473,7 +3484,8 @@
       "saved": "Saved",
       "nightExample": "pickup Mon, return Wed = 2 nights",
       "dayExample": "pickup Mon, return Wed = 3 days (both days count)"
-    }
+    },
+    "extrasOrder": "Set these up in order: 1. fees every booking pays, 2. what's included free, 3. extras guests pay for, 4. packages built from paid extras. The deposit is set in Company settings → Payments."
   },
   "bookingRequestEmail": {
     "subject": "Your booking request – {company}",
