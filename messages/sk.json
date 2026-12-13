@@ -5968,5 +5968,20 @@
     "maxUses": "Max. použití (voliteľné)",
     "minNightsOptional": "Min. nocí (voliteľné)",
     "codeHelper": "Hostia zadajú kód v rezervačnom widgete. Písmená, číslice, - a _ (3–30). Použitie sa počíta, kým je žiadosť čakajúca alebo potvrdená. Kód sa nikdy verejne nezobrazuje."
+  },
+  "bookingDiscount": {
+    "title": "Zľava",
+    "type": "Typ",
+    "value": "Zľava",
+    "note": "Poznámka (voliteľné)",
+    "invalid": "Zadajte zľavu nad 0 (najviac 50 %).",
+    "saved": "Zľava uložená.",
+    "cleared": "Zľava odstránená.",
+    "applied": "Zľava {amount} z prenájmu je zahrnutá v celkovej cene.",
+    "notCounted": "Nezapočítané: celková cena nepochádza z cenníka.",
+    "agreedWins": "Platí dohodnutá cena vyššie.",
+    "fromRequest": "Cena tejto rezervácie bola potvrdená pri žiadosti hosťa. Ak ju chcete zmeniť, zadajte vyššie dohodnutú cenu.",
+    "none": "Bez zľavy.",
+    "help": "Len z ceny prenájmu, v celkovej cene, zmluve a v Príjmoch. Dohodnutá cena má prednosť."
   }
 }

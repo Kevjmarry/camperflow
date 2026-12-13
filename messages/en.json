@@ -5968,5 +5968,20 @@
     "maxUses": "Max uses (optional)",
     "minNightsOptional": "Min nights (optional)",
     "codeHelper": "Guests type the code in your booking widget. Letters, numbers, - and _ (3–30). A use counts while a request is waiting or confirmed. The code is never shown publicly."
+  },
+  "bookingDiscount": {
+    "title": "Discount",
+    "type": "Type",
+    "value": "Discount",
+    "note": "Note (optional)",
+    "invalid": "Enter a discount above 0 (at most 50%).",
+    "saved": "Discount saved.",
+    "cleared": "Discount removed.",
+    "applied": "{amount} off the rental is included in the total.",
+    "notCounted": "Not counted: the total doesn't come from the price list.",
+    "agreedWins": "The agreed price above wins.",
+    "fromRequest": "This booking's price was confirmed on the guest's request. To change it, enter an agreed price above.",
+    "none": "No discount.",
+    "help": "Off the rental price only, in the total, the contract and Earnings. An agreed price wins."
   }
 }

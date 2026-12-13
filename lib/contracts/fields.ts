@@ -29,9 +29,9 @@ export type ContractValues = Record<string, string | boolean>
 /** Groups for the template editor's field list (first part of the key). */
 export const FIELD_GROUPS = ['company', 'booking', 'renter', 'driver1', 'driver2', 'vehicle', 'rental', 'price', 'terms', 'sign', 'staff'] as const
 
-/** One priced line of the booking (rental, fee, extra or package). */
+/** One priced line of the booking (rental, fee, extra, package, or the manual discount of migration 174). */
 export interface ContractLine {
-  kind: 'rental' | 'fee' | 'extra' | 'package'
+  kind: 'rental' | 'fee' | 'extra' | 'package' | 'discount'
   code: string | null // the company's contract code for this charge, if any
   name: string
   qty: number

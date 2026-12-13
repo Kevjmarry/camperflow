@@ -9,6 +9,9 @@ import { loadEarnings, type EarningRow } from '@/lib/finance/bookingTotal'
 // Agreed price (migration 157): the price staff agreed with the guest for the whole booking.
 // Shown next to what CamperFlow would otherwise count (the same rule as the contract and the
 // Earnings report). Managers edit it; other staff see it. Company-scoped under RLS.
+// Discount (migration 174, PR D3): a manual % or fixed discount off the rental, counted where
+// CamperFlow works the total out itself; an agreed price wins, and bookings confirmed from a widget
+// request use the agreed price instead (Kevin 2026-12-13).
 
 const box: React.CSSProperties = { padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }
 const muted: React.CSSProperties = { fontSize: 13, color: 'rgb(var(--muted))', margin: 0 }
@@ -24,6 +27,11 @@ export default function BookingAgreedPriceCard({ companyId, bookingId, canEdit }
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
 
   const [version, setVersion] = useState(0)
+  const td = useTranslations('bookingDiscount')
+  const [dType, setDType] = useState<'percent' | 'amount'>('percent')
+  const [dValue, setDValue] = useState('')
+  const [dNote, setDNote] = useState('')
+  const [dMsg, setDMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
 
   useEffect(() => {
     let alive = true
@@ -33,6 +41,9 @@ export default function BookingAgreedPriceCard({ companyId, bookingId, canEdit }
       setCurrency(e.currency)
       setRow(r)
       setValue(r?.source === 'agreed' && r.amount != null ? String(r.amount) : '')
+      setDType(r?.manualDiscount?.type ?? 'percent')
+      setDValue(r?.manualDiscount ? String(r.manualDiscount.value) : '')
+      setDNote(r?.manualDiscount?.note ?? '')
     }).catch(() => { /* card stays hidden */ })
     return () => { alive = false }
   }, [supabase, companyId, bookingId, version])
@@ -51,6 +62,22 @@ export default function BookingAgreedPriceCard({ companyId, bookingId, canEdit }
     setBusy(false)
     if (error) { setMsg({ kind: 'error', text: t('saveFailed') }); return }
     setMsg({ kind: 'ok', text: n === null ? t('cleared') : t('saved') })
+    setVersion((v) => v + 1)
+  }
+
+  const saveDiscount = async (clear: boolean) => {
+    setDMsg(null)
+    const n = Number(dValue.trim().replace(',', '.'))
+    if (!clear && (!(Number.isFinite(n) && n > 0) || (dType === 'percent' && n > 50) || n > 100000)) { setDMsg({ kind: 'error', text: td('invalid') }); return }
+    setBusy(true)
+    const { error } = await supabase.from('bookings')
+      .update(clear
+        ? { discount_type: null, discount_value: null, discount_note: null }
+        : { discount_type: dType, discount_value: dType === 'percent' ? Math.round(n * 10) / 10 : Math.round(n * 100) / 100, discount_note: dNote.trim().slice(0, 200) || null })
+      .eq('id', bookingId).eq('company_id', companyId)
+    setBusy(false)
+    if (error) { setDMsg({ kind: 'error', text: t('saveFailed') }); return }
+    setDMsg({ kind: 'ok', text: clear ? td('cleared') : td('saved') })
     setVersion((v) => v + 1)
   }
 
@@ -83,6 +110,58 @@ export default function BookingAgreedPriceCard({ companyId, bookingId, canEdit }
         </form>
       ) : row.source === 'agreed' ? <p style={muted}>{t('setByManager')}</p> : null}
       <p style={muted}>{t('help')}</p>
+
+      {(() => {
+        const fromRequest = fallback.source === 'confirmed'
+        const md = row.manualDiscount ?? null
+        const applied = fallback.discount ?? 0
+        return (
+          <div data-testid="booking-discount" data-applied={applied} data-set={md ? 'true' : 'false'}
+            style={{ borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+            <strong style={{ fontSize: 14 }}>{td('title')}</strong>
+            {fromRequest ? (
+              <p style={muted} data-testid="booking-discount-from-request">{td('fromRequest')}</p>
+            ) : (
+              <>
+                {md && (
+                  <p style={muted} data-testid="booking-discount-summary">
+                    {applied > 0 ? td('applied', { amount: money(applied) }) : td('notCounted')}
+                    {row.source === 'agreed' ? ` ${td('agreedWins')}` : ''}
+                  </p>
+                )}
+                {canEdit ? (
+                  <form style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'flex-end' }}
+                    onSubmit={(e) => { e.preventDefault(); void saveDiscount(false) }}>
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+                      {td('type')}
+                      <select className="input" value={dType} disabled={busy} data-testid="booking-discount-type" onChange={(e) => setDType(e.target.value as 'percent' | 'amount')}>
+                        <option value="percent">%</option>
+                        <option value="amount">{currency}</option>
+                      </select>
+                    </label>
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+                      {td('value')}
+                      <input className="input" inputMode="decimal" value={dValue} disabled={busy} data-testid="booking-discount-value"
+                        onChange={(e) => setDValue(e.target.value)} style={{ width: 110 }} />
+                    </label>
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13, flex: 1, minWidth: 160 }}>
+                      {td('note')}
+                      <input className="input" value={dNote} maxLength={200} disabled={busy} data-testid="booking-discount-note" onChange={(e) => setDNote(e.target.value)} />
+                    </label>
+                    <button type="submit" className="btn btn-primary" disabled={busy} data-testid="booking-discount-save">{t('save')}</button>
+                    {md && (
+                      <button type="button" className="btn" disabled={busy} data-testid="booking-discount-clear" onClick={() => void saveDiscount(true)}>{t('clear')}</button>
+                    )}
+                  </form>
+                ) : !md ? <p style={muted}>{td('none')}</p> : null}
+                <p style={muted}>{td('help')}</p>
+              </>
+            )}
+            {dMsg && <p role={dMsg.kind === 'error' ? 'alert' : 'status'} data-testid="booking-discount-msg" data-ok={dMsg.kind === 'ok' ? 'true' : 'false'}
+              style={{ ...muted, color: dMsg.kind === 'error' ? 'rgb(var(--danger))' : undefined }}>{dMsg.text}</p>}
+          </div>
+        )
+      })()}
       {msg && <p role={msg.kind === 'error' ? 'alert' : 'status'} data-testid="agreed-price-msg" style={{ ...muted, color: msg.kind === 'error' ? 'rgb(var(--danger))' : undefined }}>{msg.text}</p>}
     </div>
   )

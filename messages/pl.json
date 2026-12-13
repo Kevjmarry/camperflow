@@ -5968,5 +5968,20 @@
     "maxUses": "Maks. użyć (opcjonalnie)",
     "minNightsOptional": "Min. nocy (opcjonalnie)",
     "codeHelper": "Goście wpisują kod w widgecie rezerwacji. Litery, cyfry, - i _ (3–30). Użycie liczy się, gdy prośba czeka lub jest potwierdzona. Kod nigdy nie jest pokazywany publicznie."
+  },
+  "bookingDiscount": {
+    "title": "Rabat",
+    "type": "Rodzaj",
+    "value": "Rabat",
+    "note": "Notatka (opcjonalnie)",
+    "invalid": "Wpisz rabat powyżej 0 (maks. 50%).",
+    "saved": "Rabat zapisany.",
+    "cleared": "Rabat usunięty.",
+    "applied": "Rabat {amount} od wynajmu jest wliczony w sumę.",
+    "notCounted": "Nie wliczony: suma nie pochodzi z cennika.",
+    "agreedWins": "Obowiązuje uzgodniona cena powyżej.",
+    "fromRequest": "Cena tej rezerwacji została potwierdzona przy prośbie gościa. Aby ją zmienić, wpisz powyżej uzgodnioną cenę.",
+    "none": "Brak rabatu.",
+    "help": "Tylko od ceny wynajmu, w sumie, umowie i Przychodach. Uzgodniona cena ma pierwszeństwo."
   }
 }

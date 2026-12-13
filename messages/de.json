@@ -5968,5 +5968,20 @@
     "maxUses": "Max. Einlösungen (optional)",
     "minNightsOptional": "Min. Nächte (optional)",
     "codeHelper": "Gäste geben den Code im Buchungs-Widget ein. Buchstaben, Ziffern, - und _ (3–30). Eine Einlösung zählt, solange eine Anfrage offen oder bestätigt ist. Der Code wird nie öffentlich angezeigt."
+  },
+  "bookingDiscount": {
+    "title": "Rabatt",
+    "type": "Art",
+    "value": "Rabatt",
+    "note": "Notiz (optional)",
+    "invalid": "Geben Sie einen Rabatt über 0 ein (höchstens 50 %).",
+    "saved": "Rabatt gespeichert.",
+    "cleared": "Rabatt entfernt.",
+    "applied": "{amount} Rabatt auf die Miete ist im Gesamtpreis enthalten.",
+    "notCounted": "Nicht berücksichtigt: Der Gesamtpreis stammt nicht aus der Preisliste.",
+    "agreedWins": "Der vereinbarte Preis oben hat Vorrang.",
+    "fromRequest": "Der Preis dieser Buchung wurde bei der Anfrage des Gastes bestätigt. Um ihn zu ändern, geben Sie oben einen vereinbarten Preis ein.",
+    "none": "Kein Rabatt.",
+    "help": "Nur auf den Mietpreis, im Gesamtpreis, im Vertrag und in den Einnahmen. Ein vereinbarter Preis hat Vorrang."
   }
 }

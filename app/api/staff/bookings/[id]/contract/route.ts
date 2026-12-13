@@ -35,6 +35,7 @@ interface Ctx {
     vehicle_id: string | null; customer_name: string | null; customer_email: string | null; customer_phone: string | null
     staff_metadata: Record<string, unknown> | null
     agreed_price: number | string | null
+    discount_type: string | null; discount_value: number | string | null; discount_note: string | null
   }
   variant: 'individual' | 'company'
   renter: Record<string, unknown> | null
@@ -55,7 +56,7 @@ async function context(id: string): Promise<Ctx | NextResponse> {
 
   const [{ data: booking }, { data: renter }, { data: settings }] = await Promise.all([
     supabase.from('bookings')
-      .select('id, booking_number, status, pickup_at, return_at, vehicle_id, customer_name, customer_email, customer_phone, staff_metadata, agreed_price')
+      .select('id, booking_number, status, pickup_at, return_at, vehicle_id, customer_name, customer_email, customer_phone, staff_metadata, agreed_price, discount_type, discount_value, discount_note')
       .eq('id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('booking_renters').select('*').eq('booking_id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('company_settings')
@@ -196,6 +197,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 }
 
 /** Builds the contract source from the booking and fills in the standard values. */
+const DISCOUNT_LABEL: Record<string, string> = { en: 'Discount', de: 'Rabatt', sk: 'Zľava', pl: 'Rabat', cs: 'Sleva' }
+
 async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unknown> | null): Promise<ContractValues> {
   const { supabase, companyId, booking, settings } = ctx
   let timeZone = (settings?.company_timezone as string) || 'UTC'
@@ -283,13 +286,20 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     // the request's own estimate: a caller can send any number there.
     // One rule with the finance reports (lib/finance/bookingTotal.ts); the agreed price (157) wins.
     const rental = q.ok ? q.lines.find((l) => l.kind === 'rental') : undefined
-    total = bookingTotal({
+    const worth = bookingTotal({
       agreedPrice: booking.agreed_price,
       confirmedPrice: req?.final_price,
       savedLinesTotal: saved.length ? saved.reduce((a, l) => a + l.amount, 0) : null,
       rental: rental?.amount ?? null,
       calculated: q.ok ? q.total : null,
-    }).amount
+      manualDiscount: booking.discount_type ? { type: booking.discount_type, value: booking.discount_value } : null,
+    })
+    total = worth.amount
+    // Manual booking discount (174): a line when it counted in the total.
+    if (worth.discount && worth.discount > 0) {
+      const label = DISCOUNT_LABEL[locale] ?? DISCOUNT_LABEL.en
+      lines.push({ kind: 'discount', code: null, name: booking.discount_note ? `${label}: ${booking.discount_note}` : label, qty: 1, amount: -worth.discount })
+    }
   } else {
     total = bookingTotal({ agreedPrice: booking.agreed_price }).amount
   }
