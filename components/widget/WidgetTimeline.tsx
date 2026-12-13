@@ -155,7 +155,9 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   const awaitingReturn = rangeSelection !== undefined && rangeSelection.returnDate === undefined
 
   return (
-    <div style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain' }} ref={scrollRef}>
+    // One white surface for the whole timeline, header included: on a tinted host page the sticky
+    // corner above the van names no longer shows up as a lone white box (Epic, 2026-12-13).
+    <div data-testid="widget-timeline" style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain', background: 'rgb(var(--wt-surface))', borderRadius: 8 }} ref={scrollRef}>
       <div style={{ minWidth: `${LEFT_COL_PX + TIMELINE_PX}px` }}>
 
         {/* Month header row */}

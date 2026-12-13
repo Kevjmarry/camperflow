@@ -87,10 +87,11 @@ export default function WidgetClient({
       return
     }
 
-    // First click, different vehicle, or reset
+    // First click, different vehicle, or reset: fill the pickup date quietly so the guest can tap the
+    // return date next; the form opens and scrolls into view only after the second tap (Epic, 2026-12-13).
     const newRange = { vehicleId, pickupDate: dateStr }
     setRangeSelection(newRange)
-    setPrefill(p => ({ vehicleId, pickupDate: dateStr, returnDate: undefined, seq: (p?.seq ?? 0) + 1 }))
+    setPrefill(p => ({ vehicleId, pickupDate: dateStr, returnDate: undefined, seq: (p?.seq ?? 0) + 1, quiet: true }))
   }, [rangeSelection])
 
   return (
@@ -137,6 +138,14 @@ export default function WidgetClient({
             {t('legend.unavailable')}
           </div>
         </div>
+      )}
+
+      {/* After the first tap: say what to do next instead of scrolling away from the calendar. */}
+      {rangeSelection && !rangeSelection.returnDate && (
+        <p role="status" aria-live="polite" data-testid="widget-pick-return"
+          style={{ margin: '12px 0 0', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-brand))' }}>
+          {t('pickReturn')}
+        </p>
       )}
 
       <WidgetEnquirySection

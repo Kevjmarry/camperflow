@@ -209,6 +209,8 @@ export default function WidgetCalendar({
                       <div
                         key={dateStr}
                         onClick={() => handleClick(dateStr)}
+                        data-testid="widget-day"
+                        data-date={dateStr}
                         title={booked ? t('legend.booked') : blocked ? t('legend.unavailable') : undefined}
                         style={{
                           aspectRatio: '1',

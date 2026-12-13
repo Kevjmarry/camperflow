@@ -3246,7 +3246,8 @@
       },
       "payInFull": "Booking this close to pickup: the full price is due at booking."
     },
-    "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price."
+    "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
+    "pickReturn": "Now tap your return date."
   },
   "staffPricing": {
     "title": "Pricing",
