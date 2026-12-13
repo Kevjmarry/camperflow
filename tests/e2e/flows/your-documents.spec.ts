@@ -60,6 +60,8 @@ test.beforeAll(async () => {
   originalSettings = data;
   originalEmail = ((await db.from('companies').select('email').eq('id', DEMO_COMPANY_ID).single()).data?.email ?? null) as string | null;
   await removeE2EDocs();
+  // Not set yet, so the values read from the file need a decision (put back in afterAll).
+  expect((await db.from('company_settings').update({ driver_min_age: null, pickup_time: null }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
   // This spec uses Polish T&Cs for the delete/stop checks; the demo has none. If it has, skip those.
   const pl = await db.from('legal_documents').select('id', { count: 'exact', head: true })
     .eq('company_id', DEMO_COMPANY_ID).eq('kind', 'terms').eq('locale', 'pl');
@@ -105,13 +107,12 @@ test('upload two documents, read them, ✓ keeps, ✗ clears for the right value
 
   // Make the values differ from the current settings so they need a decision.
   const row = (f: string) => box.getByTestId(`your-docs-row-${f}`);
-  await expect(row('driver_min_age').or(box.getByTestId('your-docs-matching'))).toBeVisible();
-  if (await row('driver_min_age').count()) {
+  {
     await expect(box.getByTestId('your-docs-value-driver_min_age')).toHaveValue('24');
     await box.getByTestId('your-docs-keep-driver_min_age').click();
     await expect(row('driver_min_age')).toHaveAttribute('data-decision', 'keep');
   }
-  if (await row('pickup_time').count()) {
+  {
     await box.getByTestId('your-docs-wrong-pickup_time').click();
     await expect(row('pickup_time')).toHaveAttribute('data-decision', 'fix');
     const input = box.getByTestId('your-docs-value-pickup_time');
@@ -126,7 +127,7 @@ test('upload two documents, read them, ✓ keeps, ✗ clears for the right value
 
   const { data } = await db.from('company_settings').select('pickup_time, driver_min_age').eq('id', DEMO_COMPANY_ID).single();
   expect(data!.driver_min_age).toBe(24);
-  if (originalSettings && !String(originalSettings.pickup_time ?? '').startsWith('15:00')) expect(String(data!.pickup_time).startsWith('15:00')).toBe(true);
+  expect(String(data!.pickup_time).startsWith('15:00')).toBe(true);
   // Left open (no ✓ / ✗): the email stays as it was.
   expect((await db.from('companies').select('email').eq('id', DEMO_COMPANY_ID).single()).data!.email).toBe(originalEmail);
   // Reading marks the files as read.

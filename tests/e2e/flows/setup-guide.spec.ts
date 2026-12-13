@@ -52,7 +52,7 @@ test('the guide lists the steps with required/optional badges and working links'
   await expect(page.getByTestId('guide-badge-checklists')).toHaveText('Optional');
   // Links carry the step, so the page opened shows "Setup step X of N" (Epic setup PR 2).
   await expect(page.getByTestId('guide-open-checklists')).toHaveAttribute('href',
-    new RegExp(`^/${LOCALE}/staff/checklists/templates\\?setup=checklists&step=\\d+&of=${total}$`));
+    new RegExp(`^/${LOCALE}/staff/checklists/templates\\?setup=checklists&step=\\d+&of=\\d+$`)); // of = all steps (data-total counts required ones)
   await expect(page.getByTestId('guide-done-checklists')).toBeVisible();
   await expect(page.getByTestId('guide-skip-checklists')).toBeVisible();
 });
