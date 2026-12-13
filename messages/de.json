@@ -2292,7 +2292,30 @@
     "badgeActive": "Aktiv",
     "badgeInactive": "Inaktiv",
     "badgeSystem": "CF Standard",
-    "actionViewEdit": "Ansehen/Bearbeiten"
+    "actionViewEdit": "Ansehen/Bearbeiten",
+    "walkthrough": {
+      "open": "So funktionieren Checklisten",
+      "title": "Checklisten in 4 Schritten",
+      "close": "Ausblenden",
+      "what": {
+        "title": "Wofür sie da sind.",
+        "text": "Buchungs-Checklisten werden pro Buchung ausgefüllt: Übergabe, wenn der Gast das Fahrzeug abholt, Rückgabe, wenn es zurückkommt. Fahrzeug-Checklisten dienen zum Vorbereiten und Prüfen zwischen den Reisen."
+      },
+      "items": {
+        "title": "Öffnen Sie eine, um die Punkte zu sehen.",
+        "text": "Tippen Sie auf Ansehen/Bearbeiten. Sie können jeden Punkt ändern, verschieben oder entfernen und eigene hinzufügen, z. B. „Gasflasche voll“."
+      },
+      "ready": {
+        "title": "Die fertigen Checklisten (CF Standard)",
+        "text": "behalten Name und Typ, aber die Punkte können Sie ändern. Brauchen Sie eine nicht? Schalten Sie sie aus (Inaktiv)."
+      },
+      "own": {
+        "title": "Etwas anderes gewünscht?",
+        "text": "Erstellen Sie mit „+ Vorlage erstellen“ eine eigene Checkliste und schalten Sie die fertige aus, die sie ersetzt."
+      },
+      "done": "Zufrieden? Gehen Sie zurück und haken Sie diesen Schritt ab.",
+      "back": "Zurück zur Einrichtung"
+    }
   },
   "newChecklistTemplate": {
     "loading": "Wird geladen…",

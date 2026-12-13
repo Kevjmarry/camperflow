@@ -2292,7 +2292,30 @@
     "badgeActive": "Aktivní",
     "badgeInactive": "Neaktivní",
     "badgeSystem": "CF výchozí",
-    "actionViewEdit": "Zobrazit/Upravit"
+    "actionViewEdit": "Zobrazit/Upravit",
+    "walkthrough": {
+      "open": "Jak fungují kontrolní seznamy",
+      "title": "Kontrolní seznamy ve 4 krocích",
+      "close": "Skrýt",
+      "what": {
+        "title": "K čemu slouží.",
+        "text": "Seznamy k rezervaci se vyplňují u každé rezervace: Předání, když si host vozidlo přebírá, Vrácení, když se vrátí. Seznamy k vozidlu slouží k přípravě a kontrole vozidla mezi cestami."
+      },
+      "items": {
+        "title": "Otevřete jeden a podívejte se na položky.",
+        "text": "Klepněte na Zobrazit/Upravit. Každou položku můžete změnit, přesunout nebo odebrat a přidat vlastní, např. „Plná plynová lahev“."
+      },
+      "ready": {
+        "title": "Připravené seznamy (CF výchozí)",
+        "text": "si nechávají název a typ, ale položky můžete měnit. Nepotřebujete některý? Vypněte ho (Neaktivní)."
+      },
+      "own": {
+        "title": "Chcete něco jiného?",
+        "text": "Přes „+ Vytvořit šablonu“ si udělejte vlastní seznam a připravený, který nahrazuje, vypněte."
+      },
+      "done": "Jste spokojeni? Vraťte se a odškrtněte tento krok.",
+      "back": "Zpět na průvodce nastavením"
+    }
   },
   "newChecklistTemplate": {
     "loading": "Načítání…",

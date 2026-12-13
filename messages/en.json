@@ -2292,7 +2292,30 @@
     "badgeActive": "Active",
     "badgeInactive": "Inactive",
     "badgeSystem": "CF Default",
-    "actionViewEdit": "View/Edit"
+    "actionViewEdit": "View/Edit",
+    "walkthrough": {
+      "open": "How checklists work",
+      "title": "Checklists in 4 steps",
+      "close": "Hide",
+      "what": {
+        "title": "What they are for.",
+        "text": "Booking checklists are filled in for each booking: Handover when the guest picks the van up, Return when it comes back. Vehicle checklists are for preparing and checking a van between trips."
+      },
+      "items": {
+        "title": "Open one to see its items.",
+        "text": "Tap View/Edit. You can change, reorder or remove any item and add your own, such as \"Gas bottle full\"."
+      },
+      "ready": {
+        "title": "The ready-made ones (CF Default)",
+        "text": "keep their name and type, but their items are yours to change. Don't need one? Turn it off (Inactive)."
+      },
+      "own": {
+        "title": "Want something different?",
+        "text": "Use \"+ Create Template\" for your own checklist, then turn off the ready-made one it replaces."
+      },
+      "done": "Happy with them? Go back and tick this step.",
+      "back": "Back to setup guide"
+    }
   },
   "newChecklistTemplate": {
     "loading": "Loading…",

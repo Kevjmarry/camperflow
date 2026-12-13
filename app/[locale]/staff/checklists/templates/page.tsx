@@ -7,6 +7,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import PageContainer from '@/components/PageContainer';
 import BackLink from '@/components/staff/BackLink';
+import ChecklistsWalkthrough from '@/components/staff/checklists/ChecklistsWalkthrough';
 import { useTranslations } from 'next-intl';
 
 type TemplateScope = 'booking' | 'vehicle';
@@ -496,6 +497,8 @@ export default function ChecklistTemplatesPage() {
                 {t('createTemplate')}
               </Link>
             </div>
+
+            <ChecklistsWalkthrough locale={locale} />
 
             {/* ── Global error ── */}
             {errorMsg && (

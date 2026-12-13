@@ -141,3 +141,18 @@ test('a van without a plate shows "Plate to follow"; calendar sync waits behind 
   }
   await expect(url).toBeVisible();
 });
+
+test('checklists: walkthrough opens from the setup guide; elsewhere behind one link', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/checklists/templates?setup=checklists&step=5&of=9`);
+  const box = page.getByTestId('checklists-walkthrough');
+  await expect(box).toBeVisible({ timeout: 60_000 });
+  for (const k of ['what', 'items', 'ready', 'own']) await expect(page.getByTestId(`checklists-walkthrough-${k}`)).toBeVisible();
+  await expect(page.getByTestId('checklists-walkthrough-back')).toHaveAttribute('href', `/${LOCALE}/staff/setup#checklists`);
+
+  await page.goto(`/${LOCALE}/staff/checklists/templates`);
+  await expect(page.getByTestId('checklists-walkthrough-open')).toBeVisible({ timeout: 60_000 });
+  await expect(box).toHaveCount(0);
+  await page.getByTestId('checklists-walkthrough-open').click();
+  await expect(box).toBeVisible();
+  await expect(page.getByTestId('checklists-walkthrough-back')).toHaveCount(0);
+});

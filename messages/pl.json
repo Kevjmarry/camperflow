@@ -2292,7 +2292,30 @@
     "badgeActive": "Aktywny",
     "badgeInactive": "Nieaktywny",
     "badgeSystem": "CF Domyślny",
-    "actionViewEdit": "Wyświetl/Edytuj"
+    "actionViewEdit": "Wyświetl/Edytuj",
+    "walkthrough": {
+      "open": "Jak działają listy kontrolne",
+      "title": "Listy kontrolne w 4 krokach",
+      "close": "Ukryj",
+      "what": {
+        "title": "Do czego służą.",
+        "text": "Listy do rezerwacji wypełnia się przy każdej rezerwacji: Wydanie, gdy gość odbiera pojazd, Zwrot, gdy wraca. Listy do pojazdu służą do przygotowania i sprawdzenia pojazdu między wyjazdami."
+      },
+      "items": {
+        "title": "Otwórz jedną, aby zobaczyć punkty.",
+        "text": "Dotknij Wyświetl/Edytuj. Każdy punkt możesz zmienić, przesunąć lub usunąć i dodać własne, np. „Pełna butla gazowa”."
+      },
+      "ready": {
+        "title": "Gotowe listy (CF Domyślny)",
+        "text": "zachowują nazwę i typ, ale punkty możesz zmieniać. Niepotrzebna? Wyłącz ją (Nieaktywny)."
+      },
+      "own": {
+        "title": "Chcesz czegoś innego?",
+        "text": "Utwórz własną listę przez „+ Utwórz szablon”, a gotową, którą zastępuje, wyłącz."
+      },
+      "done": "Wszystko gotowe? Wróć i zaznacz ten krok.",
+      "back": "Wróć do przewodnika"
+    }
   },
   "newChecklistTemplate": {
     "loading": "Ładowanie…",
