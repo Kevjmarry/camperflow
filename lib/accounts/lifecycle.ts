@@ -35,9 +35,17 @@ export function lifecycleUpdate(next: CompanyStatus, current: { cancelled_at: st
   return {}
 }
 
+/**
+ * Statuses a failed invoice may turn into past_due. A cancelled (or never-paying) company
+ * stays as it is: Stripe events can arrive out of order, and past_due is never limited.
+ */
+export const PAST_DUE_FROM = ['active', 'trialing'] as const
+
 export const CANCELLED_KEEP_DAYS = 90
 export const TRIAL_KEEP_MONTHS = 12
 export const WARN_DAYS_BEFORE = 30
+/** Days of grace after the trial (migration 160): the company still has full use. */
+export const GRACE_DAYS = 7
 
 export interface CleanupCompany {
   id: string
@@ -50,7 +58,7 @@ export interface CleanupCompany {
 }
 
 export type CleanupDecision =
-  | { action: 'skip'; reason: 'exempt' | 'demo' | 'paying' | 'cancelled_no_date' | 'no_trial_date' | 'not_due' }
+  | { action: 'skip'; reason: 'exempt' | 'demo' | 'paying' | 'in_trial' | 'cancelled_no_date' | 'no_trial_date' | 'not_due' }
   | { action: 'warn'; reason: 'trial_ended'; deleteOn: string }
   | { action: 'wait'; reason: 'warned_recently' | 'cancelled_keep'; deleteOn: string }
   | { action: 'delete'; reason: 'cancelled_90_days' | 'trial_ended_12_months' }
@@ -70,6 +78,8 @@ export function cleanupDecision(c: CleanupCompany, now: Date): CleanupDecision {
   if (c.subscription_status === 'active' || c.subscription_status === 'trialing' || c.subscription_status === 'past_due') {
     return { action: 'skip', reason: 'paying' }
   }
+  // Still in its trial or grace week (e.g. a trial extended after cancelling): full use, never touched.
+  if (c.trial_ends_at && now.getTime() < Date.parse(c.trial_ends_at) + GRACE_DAYS * DAY) return { action: 'skip', reason: 'in_trial' }
 
   if (c.subscription_status === 'cancelled') {
     if (!c.cancelled_at) return { action: 'skip', reason: 'cancelled_no_date' }

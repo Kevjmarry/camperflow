@@ -5185,6 +5185,48 @@
     "inline": "{feature} is part of the {addon} add-on.",
     "cta": "See plans"
   },
+  "addonsPage": {
+    "back": "Back to dashboard",
+    "title": "Add-ons",
+    "intro": "Extend CamperFlow with optional features for your business.",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "trialUntil": "Trial until {date}",
+    "notEnabled": "This add-on is not enabled for this company.",
+    "notEnabledContact": "This add-on is not enabled for this company. Contact CamperFlow to activate it.",
+    "reviewFunnel": {
+      "title": "Review Funnel",
+      "desc": "Automatically send post-stay WhatsApp messages to guests and guide happy guests to leave a Google Review."
+    },
+    "widget": {
+      "title": "Availability Widget",
+      "desc": "Embed a live availability calendar on your website so guests can check vehicle availability before enquiring.",
+      "enablePublic": "Enable public widget",
+      "enableHelper": "When enabled, the embed link below will serve a live availability calendar to your website visitors.",
+      "acceptRequests": "Accept booking requests",
+      "acceptRequestsHelper": "Guests send a booking request with extras instead of an enquiry. The dates are held for 48 hours until you confirm or decline. When off, the widget shows the enquiry form.",
+      "vehicles": "Vehicles shown in widget",
+      "vehiclesHelper": "Select which vehicles guests can see. Leave all unchecked to show all vehicles.",
+      "noVehicles": "No vehicles found for this company.",
+      "allVehicles": "All vehicles will be shown (none selected = show all).",
+      "requestEmail": "Reservation request email",
+      "requestEmailHelper": "Enquiries submitted via the widget are sent to this address. Leave blank to use your company contact email.",
+      "header": "Widget header",
+      "showHeader": "Show header on widget",
+      "headerTitle": "Header title",
+      "headerSubtitle": "Header subtitle",
+      "headerTitlePlaceholder": "Vehicle Availability",
+      "headerSubtitlePlaceholder": "Select dates to request availability",
+      "preview": "Preview widget"
+    },
+    "online": {
+      "title": "Online booking",
+      "desc": "Turn the availability widget into request-to-book: prices, extras and packages in the widget, a Requests inbox to confirm or decline, and an iCal export per vehicle. Needs the Availability Widget add-on.",
+      "switchOn": "Switch on <strong>Accept booking requests</strong> in the Availability Widget above, then set your prices.",
+      "pricing": "Pricing",
+      "requests": "Requests"
+    }
+  },
   "yourPlan": {
     "demo": {
       "note": "Demo: this is what a new company sees on day 1 of its free trial. No payment is taken.",

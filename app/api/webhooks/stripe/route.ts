@@ -3,7 +3,7 @@ import Stripe from 'stripe'
 import { createServiceClient } from '@/lib/supabase/server'
 import { PLAN_CATALOG, PAID_ADDONS } from '@/lib/billing/catalog'
 import { accessFromItems, isPaying } from '@/lib/billing/stripePrices'
-import { companyStatusFromStripe, lifecycleUpdate } from '@/lib/accounts/lifecycle'
+import { companyStatusFromStripe, lifecycleUpdate, PAST_DUE_FROM } from '@/lib/accounts/lifecycle'
 
 type Service = ReturnType<typeof createServiceClient>
 
@@ -139,6 +139,8 @@ export async function POST(request: NextRequest) {
         .from('companies')
         .update({ subscription_status: 'past_due' })
         .eq('stripe_customer_id', customerId)
+        // Only a running subscription: a late failure for a cancelled one must not restore access.
+        .in('subscription_status', [...PAST_DUE_FROM])
 
       if (error) {
         console.error('[webhooks/stripe] update failed event=invoice.payment_failed customer=%s error=%s', customerId, error.message)

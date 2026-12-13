@@ -19,6 +19,7 @@ export default function AddonsPage() {
   const supabase = createClient();
   const { company, loading: themeLoading } = useTheme();
   const t = useTranslations("staffCompany");
+  const ta = useTranslations("addonsPage");
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -210,16 +211,16 @@ export default function AddonsPage() {
     <PageContainer maxWidth="1400px">
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
         <div>
-          <BackLink href={`/${locale}/staff`}>Back to dashboard</BackLink>
+          <BackLink href={`/${locale}/staff`}>{ta("back")}</BackLink>
         </div>
         <div className="surface page-surface">
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
 
             {/* Page header */}
             <div>
-              <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>Add-ons</h1>
+              <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{ta("title")}</h1>
               <p style={{ marginTop: "var(--space-2)", color: "rgb(var(--muted))" }}>
-                Extend CamperFlow with optional features for your business.
+                {ta("intro")}
               </p>
             </div>
 
@@ -244,10 +245,10 @@ export default function AddonsPage() {
                 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
                     <span style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))" }}>
-                      Review Funnel
+                      {ta("reviewFunnel.title")}
                     </span>
                     <p style={{ fontSize: "14px", color: "rgb(var(--muted))", margin: 0, lineHeight: 1.5, maxWidth: "480px" }}>
-                      Automatically send post-stay WhatsApp messages to guests and guide happy guests to leave a Google Review.
+                      {ta("reviewFunnel.desc")}
                     </p>
                   </div>
                   <span style={{
@@ -264,7 +265,7 @@ export default function AddonsPage() {
                       : "rgb(var(--muted))",
                     whiteSpace: "nowrap",
                   }}>
-                    {reviewFunnelEnabled ? "Enabled" : "Disabled"}
+                    {reviewFunnelEnabled ? ta("enabled") : ta("disabled")}
                   </span>
                 </div>
 
@@ -273,7 +274,7 @@ export default function AddonsPage() {
 
                   {!reviewFunnelEnabled && (
                     <p style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))", fontStyle: "italic" }}>
-                      This add-on is not enabled for this company.
+                      {ta("notEnabled")}
                     </p>
                   )}
 
@@ -423,10 +424,10 @@ export default function AddonsPage() {
                 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
                     <span style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))" }}>
-                      Availability Widget
+                      {ta("widget.title")}
                     </span>
                     <p style={{ fontSize: "14px", color: "rgb(var(--muted))", margin: 0, lineHeight: 1.5, maxWidth: "480px" }}>
-                      Embed a live availability calendar on your website so guests can check vehicle availability before enquiring.
+                      {ta("widget.desc")}
                     </p>
                   </div>
                   <span style={{
@@ -443,7 +444,7 @@ export default function AddonsPage() {
                       : "rgb(var(--muted))",
                     whiteSpace: "nowrap",
                   }}>
-                    {availabilityWidgetEnabled ? "Enabled" : "Disabled"}
+                    {availabilityWidgetEnabled ? ta("enabled") : ta("disabled")}
                   </span>
                 </div>
 
@@ -452,7 +453,7 @@ export default function AddonsPage() {
 
                   {!availabilityWidgetEnabled && (
                     <p style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))", fontStyle: "italic" }}>
-                      This add-on is not enabled for this company.
+                      {ta("notEnabled")}
                     </p>
                   )}
 
@@ -466,11 +467,11 @@ export default function AddonsPage() {
                         disabled={!isAdmin || !availabilityWidgetEnabled}
                       />
                       <span style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))" }}>
-                        Enable public widget
+                        {ta("widget.enablePublic")}
                       </span>
                     </label>
                     <p className="helper-text" style={{ marginTop: "var(--space-1)", marginLeft: "calc(16px + var(--space-3))" }}>
-                      When enabled, the embed link below will serve a live availability calendar to your website visitors.
+                      {ta("widget.enableHelper")}
                     </p>
                   </div>
 
@@ -485,11 +486,11 @@ export default function AddonsPage() {
                         disabled={!isAdmin || !availabilityWidgetEnabled || !onlineBookingEnabled}
                       />
                       <span style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))" }}>
-                        Accept booking requests
+                        {ta("widget.acceptRequests")}
                       </span>
                     </label>
                     <p className="helper-text" style={{ marginTop: "var(--space-1)", marginLeft: "calc(16px + var(--space-3))" }}>
-                      Guests send a booking request with extras instead of an enquiry. The dates are held for 48 hours until you confirm or decline. When off, the widget shows the enquiry form.
+                      {ta("widget.acceptRequestsHelper")}
                       {!onlineBookingEnabled && " Part of the Online booking add-on, which is not enabled for this company."}
                     </p>
                   </div>
@@ -497,14 +498,14 @@ export default function AddonsPage() {
                   {/* Vehicle selection */}
                   <div style={{ marginLeft: "calc(16px + var(--space-3))" }}>
                     <span className="label" style={{ display: "block", marginBottom: "var(--space-2)" }}>
-                      Vehicles shown in widget
+                      {ta("widget.vehicles")}
                     </span>
                     <p className="helper-text" style={{ marginTop: 0, marginBottom: "var(--space-3)" }}>
-                      Select which vehicles guests can see. Leave all unchecked to show all vehicles.
+                      {ta("widget.vehiclesHelper")}
                     </p>
                     {vehicles.length === 0 ? (
                       <p style={{ fontSize: "13px", color: "rgb(var(--muted))", fontStyle: "italic" }}>
-                        No vehicles found for this company.
+                        {ta("widget.noVehicles")}
                       </p>
                     ) : (
                       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
@@ -534,7 +535,7 @@ export default function AddonsPage() {
                         ))}
                         {allVehiclesSelected && vehicles.length > 0 && (
                           <p style={{ margin: "var(--space-1) 0 0", fontSize: "12px", color: "rgb(var(--muted))", fontStyle: "italic" }}>
-                            All vehicles will be shown (none selected = show all).
+                            {ta("widget.allVehicles")}
                           </p>
                         )}
                       </div>
@@ -544,7 +545,7 @@ export default function AddonsPage() {
                   {/* Reservation request email */}
                   <div style={{ marginLeft: "calc(16px + var(--space-3))" }}>
                     <label htmlFor="widget_request_email" className="label">
-                      Reservation request email
+                      {ta("widget.requestEmail")}
                     </label>
                     <input
                       id="widget_request_email"
@@ -557,14 +558,14 @@ export default function AddonsPage() {
                       style={{ width: "100%", maxWidth: "400px" }}
                     />
                     <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>
-                      Enquiries submitted via the widget are sent to this address. Leave blank to use your company contact email.
+                      {ta("widget.requestEmailHelper")}
                     </p>
                   </div>
 
                   {/* Widget header settings */}
                   <div style={{ marginLeft: "calc(16px + var(--space-3))" }}>
                     <span className="label" style={{ display: "block", marginBottom: "var(--space-3)" }}>
-                      Widget header
+                      {ta("widget.header")}
                     </span>
                     <label style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", cursor: (isAdmin && availabilityWidgetEnabled) ? "pointer" : "default", marginBottom: "var(--space-3)" }}>
                       <input
@@ -573,17 +574,17 @@ export default function AddonsPage() {
                         onChange={(e) => setWidgetShowHeader(e.target.checked)}
                         disabled={!isAdmin || !availabilityWidgetEnabled}
                       />
-                      <span style={{ fontSize: "14px", color: "rgb(var(--text))" }}>Show header on widget</span>
+                      <span style={{ fontSize: "14px", color: "rgb(var(--text))" }}>{ta("widget.showHeader")}</span>
                     </label>
                     {widgetShowHeader && (
                       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
                         <div>
-                          <label htmlFor="widget_header_title" className="label">Header title</label>
+                          <label htmlFor="widget_header_title" className="label">{ta("widget.headerTitle")}</label>
                           <input
                             id="widget_header_title"
                             type="text"
                             className="input"
-                            placeholder="Vehicle Availability"
+                            placeholder={ta("widget.headerTitlePlaceholder")}
                             value={widgetHeaderTitle}
                             onChange={(e) => setWidgetHeaderTitle(e.target.value)}
                             disabled={!isAdmin || !availabilityWidgetEnabled}
@@ -591,12 +592,12 @@ export default function AddonsPage() {
                           />
                         </div>
                         <div>
-                          <label htmlFor="widget_header_subtitle" className="label">Header subtitle</label>
+                          <label htmlFor="widget_header_subtitle" className="label">{ta("widget.headerSubtitle")}</label>
                           <input
                             id="widget_header_subtitle"
                             type="text"
                             className="input"
-                            placeholder="Select dates to request availability"
+                            placeholder={ta("widget.headerSubtitlePlaceholder")}
                             value={widgetHeaderSubtitle}
                             onChange={(e) => setWidgetHeaderSubtitle(e.target.value)}
                             disabled={!isAdmin || !availabilityWidgetEnabled}
@@ -656,7 +657,7 @@ export default function AddonsPage() {
                       <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
                         <path d="M5.5 2.5H2a1 1 0 0 0-1 1V12a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1V8.5M8.5 1H13m0 0v4.5M13 1 6.5 7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                       </svg>
-                      Preview widget
+                      {ta("widget.preview")}
                     </a>
                   </div>
 
@@ -703,10 +704,10 @@ export default function AddonsPage() {
                 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
                     <span style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))" }}>
-                      Online booking
+                      {ta("online.title")}
                     </span>
                     <p style={{ fontSize: "14px", color: "rgb(var(--muted))", margin: 0, lineHeight: 1.5, maxWidth: "480px" }}>
-                      Turn the availability widget into request-to-book: prices, extras and packages in the widget, a Requests inbox to confirm or decline, and an iCal export per vehicle. Needs the Availability Widget add-on.
+                      {ta("online.desc")}
                     </p>
                   </div>
                   <span style={{
@@ -721,25 +722,25 @@ export default function AddonsPage() {
                   }}>
                     {onlineBookingEnabled
                       ? addonTrials['online_booking']
-                        ? `Trial until ${new Date(addonTrials['online_booking']).toLocaleDateString(locale)}`
-                        : "Enabled"
-                      : "Disabled"}
+                        ? ta("trialUntil", { date: new Date(addonTrials['online_booking']).toLocaleDateString(locale) })
+                        : ta("enabled")
+                      : ta("disabled")}
                   </span>
                 </div>
                 <div style={{ padding: "var(--space-6)", display: "flex", flexDirection: "column", gap: "var(--space-3)", fontSize: "14px" }}>
                   {onlineBookingEnabled ? (
                     <>
                       <p style={{ margin: 0, color: "rgb(var(--text))" }}>
-                        Switch on <strong>Accept booking requests</strong> in the Availability Widget above, then set your prices.
+                        {ta.rich("online.switchOn", { strong: (c) => <strong>{c}</strong> })}
                       </p>
                       <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
-                        <Link href={`/${locale}/staff/pricing`} className="btn btn-secondary">Pricing</Link>
-                        <Link href={`/${locale}/staff/requests`} className="btn btn-secondary">Requests</Link>
+                        <Link href={`/${locale}/staff/pricing`} className="btn btn-secondary">{ta("online.pricing")}</Link>
+                        <Link href={`/${locale}/staff/requests`} className="btn btn-secondary">{ta("online.requests")}</Link>
                       </div>
                     </>
                   ) : (
                     <p style={{ margin: 0, color: "rgb(var(--muted))", fontStyle: "italic" }}>
-                      This add-on is not enabled for this company. Contact CamperFlow to activate it.
+                      {ta("notEnabledContact")}
                     </p>
                   )}
                 </div>

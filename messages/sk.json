@@ -3036,7 +3036,7 @@
       "vehicles": "Vozidlá",
       "staff": "Personál",
       "used": "{used} / {limit}",
-      "extraPurchased": "{purchased} / {max} extras"
+      "extraPurchased": "{purchased} / {max} doplnkov"
     },
     "actions": {
       "manageBilling": "Spravovať fakturáciu",
@@ -5184,6 +5184,48 @@
     "partOf": "Súčasť doplnku {addon}, od {price} mesačne.",
     "inline": "{feature} je súčasťou doplnku {addon}.",
     "cta": "Pozrieť plány"
+  },
+  "addonsPage": {
+    "back": "Späť na prehľad",
+    "title": "Doplnky",
+    "intro": "Rozšírte CamperFlow o voliteľné funkcie pre vašu firmu.",
+    "enabled": "Zapnuté",
+    "disabled": "Vypnuté",
+    "trialUntil": "Skúšobná verzia do {date}",
+    "notEnabled": "Tento doplnok nie je pre túto spoločnosť zapnutý.",
+    "notEnabledContact": "Tento doplnok nie je pre túto spoločnosť zapnutý. Ak ho chcete aktivovať, kontaktujte CamperFlow.",
+    "reviewFunnel": {
+      "title": "Získavanie recenzií",
+      "desc": "Po pobyte automaticky pošle hosťom správy cez WhatsApp a spokojných hostí navedie k recenzii na Google."
+    },
+    "widget": {
+      "title": "Widget dostupnosti",
+      "desc": "Vložte na svoj web živý kalendár dostupnosti, aby si hostia pred dopytom overili dostupnosť vozidiel.",
+      "enablePublic": "Zapnúť verejný widget",
+      "enableHelper": "Keď je zapnutý, odkaz na vloženie nižšie zobrazí návštevníkom vášho webu živý kalendár dostupnosti.",
+      "acceptRequests": "Prijímať žiadosti o rezerváciu",
+      "acceptRequestsHelper": "Hostia namiesto dopytu pošlú žiadosť o rezerváciu aj s doplnkami. Termín je blokovaný 48 hodín, kým ju potvrdíte alebo odmietnete. Keď je vypnuté, widget zobrazí formulár dopytu.",
+      "vehicles": "Vozidlá vo widgete",
+      "vehiclesHelper": "Vyberte, ktoré vozidlá hostia uvidia. Ak nevyberiete žiadne, zobrazia sa všetky.",
+      "noVehicles": "Pre túto spoločnosť sa nenašli žiadne vozidlá.",
+      "allVehicles": "Zobrazia sa všetky vozidlá (bez výberu = všetky).",
+      "requestEmail": "E-mail pre žiadosti o rezerváciu",
+      "requestEmailHelper": "Dopyty z widgetu prídu na túto adresu. Nechajte prázdne, ak chcete použiť kontaktný e-mail spoločnosti.",
+      "header": "Hlavička widgetu",
+      "showHeader": "Zobraziť hlavičku vo widgete",
+      "headerTitle": "Nadpis hlavičky",
+      "headerSubtitle": "Podnadpis hlavičky",
+      "headerTitlePlaceholder": "Dostupnosť vozidiel",
+      "headerSubtitlePlaceholder": "Vyberte termín a overte dostupnosť",
+      "preview": "Náhľad widgetu"
+    },
+    "online": {
+      "title": "Online rezervácie",
+      "desc": "Z widgetu dostupnosti spraví žiadosť o rezerváciu: ceny, doplnky a balíčky vo widgete, schránka žiadostí na potvrdenie alebo odmietnutie a iCal export pre každé vozidlo. Vyžaduje doplnok Widget dostupnosti.",
+      "switchOn": "Vo Widgete dostupnosti vyššie zapnite <strong>Prijímať žiadosti o rezerváciu</strong> a potom nastavte ceny.",
+      "pricing": "Ceny",
+      "requests": "Žiadosti"
+    }
   },
   "yourPlan": {
     "demo": {
