@@ -3575,7 +3575,8 @@
       "prices": "Preise",
       "extras": "Extras & Gebühren",
       "rules": "Regeln",
-      "seasons": "Saisons"
+      "seasons": "Saisons",
+      "discounts": "Rabatte"
     },
     "unit": {
       "title": "Wie rechnen Sie ab?",
@@ -3680,7 +3681,12 @@
     },
     "estimateDiffers": "Die mit dieser Anfrage gesendete Schätzung weicht vom heutigen Preis ab. Prüfen Sie den Preis vor dem Bestätigen.",
     "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert.",
-    "source": "Quelle"
+    "source": "Quelle",
+    "discount": {
+      "label": "Rabatt",
+      "percent": "{name}: −{percent} % auf die Miete",
+      "amount": "{name}: −{amount} auf die Miete"
+    }
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -5894,6 +5900,57 @@
       "unknownFormat": "Diese Datei wird nicht erkannt. Sie braucht eine Kopfzeile mit Name (oder Vor- und Nachname) und einer E-Mail- oder Telefonspalte.",
       "readFailed": "Die Datei konnte nicht gelesen werden.",
       "applyFailed": "Der Import ist fehlgeschlagen. Nichts oder nur ein Teil wurde gespeichert; öffnen Sie die Datei erneut, um den Rest zu sehen."
+    }
+  },
+  "discounts": {
+    "title": "Rabatte",
+    "helper": "Legen Sie eigene Rabatte für das Buchungs-Widget an: lange Mieten, Frühbuchung, Last Minute oder ein Termin-Angebot. Sie senken nur den Mietpreis (nicht Extras oder Gebühren). Passen mehrere, gilt nur der größte, auch gegenüber dem Stammgast-Rabatt.",
+    "addonNote": "Rabatte erscheinen im Buchungs-Widget, dafür ist das Add-on Online-Buchung nötig.",
+    "empty": "Noch keine Rabatte.",
+    "add": "Rabatt hinzufügen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "confirmDelete": "Endgültig löschen?",
+    "active": "Aktiv",
+    "name": "Name für Gäste",
+    "namePlaceholder": "z. B. Wochenmiete",
+    "kindLabel": "Art",
+    "kind": {
+      "long_stay": "Lange Miete",
+      "early_booking": "Frühbuchung",
+      "last_minute": "Last Minute",
+      "dates": "Abholtermine"
+    },
+    "valueType": "Rabatt in",
+    "percent": "% der Miete",
+    "amount": "Fester Betrag ({currency})",
+    "value": "Wert",
+    "minNights": "Ab wie vielen Nächten",
+    "minDaysAhead": "Mindestens so viele Tage vor Abholung gebucht",
+    "maxDaysAhead": "Abholung innerhalb so vieler Tage nach Buchung",
+    "pickupFrom": "Abholung ab",
+    "pickupTo": "Abholung bis",
+    "vans": "Fahrzeuge",
+    "vansHelper": "Keines angehakt = alle Fahrzeuge.",
+    "validFrom": "Angebot gilt ab",
+    "validTo": "Angebot gilt bis",
+    "validHelper": "Optional: an welchen Tagen Gäste mit diesem Rabatt buchen können. Leer = immer.",
+    "save": "Rabatt speichern",
+    "cancel": "Abbrechen",
+    "saved": "Rabatt gespeichert.",
+    "deleted": "Rabatt gelöscht.",
+    "note": "Änderungen gelten nur für neue Anfragen. Ein %-Rabatt beträgt höchstens 50 %; ein fester Betrag ist nie höher als der Mietpreis.",
+    "errors": {
+      "values": "Prüfen Sie die Werte: ein Name, ein Wert über 0 (höchstens 50 %) und die Bedingung für diese Art.",
+      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    },
+    "summary": {
+      "minNights": "ab {n} Nächten",
+      "early": "{n}+ Tage vorher gebucht",
+      "lastMinute": "Abholung innerhalb {n} Tagen",
+      "pickup": "Abholung {from} – {to}",
+      "allVans": "alle Fahrzeuge",
+      "valid": "Angebot {from} – {to}"
     }
   }
 }

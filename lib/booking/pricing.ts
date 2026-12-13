@@ -43,6 +43,14 @@ export interface PricingPackageItem {
   included_units?: number | null; extension_amount?: number | null; per_person?: boolean; optional?: boolean;
 }
 
+/** A company discount (migration 172): % (max 50) or fixed amount off the rental price, when all set conditions fit. */
+export interface PricingDiscount {
+  id: string; name: string; value_type: "percent" | "amount"; value: number;
+  min_nights?: number | null; min_days_ahead?: number | null; max_days_ahead?: number | null;
+  pickup_from?: string | null; pickup_to?: string | null; vehicle_ids?: string[] | null;
+  valid_from?: string | null; valid_to?: string | null;
+}
+
 /** The company's price list, as returned by get_widget_pricing() (migration 096). */
 export interface PricingData {
   unit: PriceUnit;
@@ -54,6 +62,9 @@ export interface PricingData {
   package_items: PricingPackageItem[];
   /** Widget only: a valid returning-guest offer from the page URL (get_rebook_offer, migration 125). */
   rebook?: { code: string; percent: number } | null;
+  /** Widget only: the company's active discounts and its date (get_widget_discounts, migration 172). */
+  discounts?: PricingDiscount[];
+  today?: string | null;
 }
 
 export interface QuoteInput {
@@ -66,8 +77,12 @@ export interface QuoteInput {
   children?: number | null;
   /** Package parts (catalog ids) the guest left out or did not extend. */
   packageSkip?: string[];
-  /** Returning-guest discount (migration 125): % off the rental price only, as a negative line. */
+  /** Returning-guest discount (migration 125), or a request's saved discount: % off the rental price only. */
   discountPercent?: number | null;
+  /** A request's saved fixed-amount discount (migration 172), capped at the rental price. */
+  discountAmount?: number | null;
+  /** Widget: also try the company's discounts (data.discounts) on data.today; the biggest one wins. */
+  autoDiscounts?: boolean;
 }
 
 export interface QuoteLine {
@@ -79,6 +94,9 @@ export interface QuoteLine {
   included?: number;    // extras: how many the package covers
   extraUnits?: number;  // extensions: nights/days after the included ones
   amount: number;
+  /** discount lines: the company discount that won (none for the returning-guest discount). */
+  discountId?: string;
+  discountName?: string;
 }
 
 export type Quote =
@@ -202,13 +220,57 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
     });
   }
 
-  const pct = Number(input.discountPercent);
-  if (pct > 0 && pct <= 50 && rental > 0) {
-    lines.push({ kind: "discount", quantity: 1, amount: -round2((rental * pct) / 100) });
+  // Discounts lower the rental price only; when several fit, only the biggest applies (Kevin 2026-12-13).
+  const best = bestDiscount(data, input, rental, nights);
+  if (best && best.amount > 0) {
+    lines.push({ kind: "discount", quantity: 1, amount: -best.amount, ...(best.id ? { discountId: best.id, discountName: best.name } : {}) });
   }
 
   const total = round2(lines.reduce((sum, l) => sum + l.amount, 0));
   return { ok: true, unit: data.unit, currency: data.currency, nights, units, rental, lines, total };
+}
+
+const daysBetween = (from: string, to: string): number | null => {
+  const a = parseDate(from); const b = parseDate(to);
+  return a === null || b === null ? null : Math.round((b - a) / DAY_MS);
+};
+
+/** Does a company discount fit this booking, booked on `today`? */
+export function discountFits(d: PricingDiscount, input: { vehicleId: string; pickupDate: string }, nights: number, today: string): boolean {
+  if (d.valid_from && today < d.valid_from) return false;
+  if (d.valid_to && today > d.valid_to) return false;
+  if (d.min_nights != null && nights < d.min_nights) return false;
+  const ahead = daysBetween(today, input.pickupDate);
+  if (ahead === null) return false;
+  if (d.min_days_ahead != null && ahead < d.min_days_ahead) return false;
+  if (d.max_days_ahead != null && ahead > d.max_days_ahead) return false;
+  if (d.pickup_from && input.pickupDate < d.pickup_from) return false;
+  if (d.pickup_to && input.pickupDate > d.pickup_to) return false;
+  if (d.vehicle_ids && d.vehicle_ids.length && !d.vehicle_ids.includes(input.vehicleId)) return false;
+  return true;
+}
+
+/** Money a discount takes off a rental price: % or fixed amount, never more than the rental. */
+export function discountValue(valueType: "percent" | "amount", value: number, rental: number): number {
+  const v = Number(value);
+  if (!(v > 0) || !(rental > 0)) return 0;
+  if (valueType === "percent") return v <= 50 ? round2((rental * v) / 100) : 0;
+  return round2(Math.min(v, rental));
+}
+
+function bestDiscount(data: PricingData, input: QuoteInput, rental: number, nights: number): { amount: number; id?: string; name?: string } | null {
+  const options: { amount: number; id?: string; name?: string }[] = [];
+  const pct = Number(input.discountPercent);
+  if (pct > 0) options.push({ amount: discountValue("percent", pct, rental) });
+  const fixed = Number(input.discountAmount);
+  if (fixed > 0) options.push({ amount: discountValue("amount", fixed, rental) });
+  if (input.autoDiscounts && data.today) {
+    for (const d of data.discounts ?? []) {
+      if (discountFits(d, input, nights, data.today)) options.push({ amount: discountValue(d.value_type, d.value, rental), id: d.id, name: d.name });
+    }
+  }
+  // Biggest wins; on a tie the returning-guest / saved discount (listed first) stays.
+  return options.reduce<{ amount: number; id?: string; name?: string } | null>((b, o) => (!b || o.amount > b.amount ? o : b), null);
 }
 
 /** A package part the guest may leave out: an optional one, or one whose included period is

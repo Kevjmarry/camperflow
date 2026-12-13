@@ -3575,7 +3575,8 @@
       "prices": "Ceny",
       "extras": "Dodatki i opłaty",
       "rules": "Zasady",
-      "seasons": "Sezony"
+      "seasons": "Sezony",
+      "discounts": "Rabaty"
     },
     "unit": {
       "title": "Jak naliczasz opłaty?",
@@ -3680,7 +3681,12 @@
     },
     "estimateDiffers": "Szacunek przesłany z tą prośbą różni się od dzisiejszej ceny. Sprawdź cenę przed potwierdzeniem.",
     "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”.",
-    "source": "Źródło"
+    "source": "Źródło",
+    "discount": {
+      "label": "Rabat",
+      "percent": "{name}: −{percent}% od wynajmu",
+      "amount": "{name}: −{amount} od wynajmu"
+    }
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -5894,6 +5900,57 @@
       "unknownFormat": "Nie rozpoznano pliku. Potrzebny jest wiersz nagłówka z imieniem (lub imieniem i nazwiskiem) oraz kolumną e-mail lub telefon.",
       "readFailed": "Nie udało się odczytać pliku.",
       "applyFailed": "Import się nie powiódł. Nic lub tylko część została zapisana; otwórz plik ponownie, aby zobaczyć resztę."
+    }
+  },
+  "discounts": {
+    "title": "Rabaty",
+    "helper": "Dodaj własne rabaty do widżetu rezerwacji: długi wynajem, wczesna rezerwacja, last minute lub promocja terminowa. Obniżają tylko cenę wynajmu (nie dodatki ani opłaty). Gdy pasuje kilka, obowiązuje tylko największy, także względem rabatu dla powracających gości.",
+    "addonNote": "Rabaty pokazują się w widżecie rezerwacji, który wymaga dodatku Rezerwacje online.",
+    "empty": "Brak rabatów.",
+    "add": "Dodaj rabat",
+    "edit": "Edytuj",
+    "delete": "Usuń",
+    "confirmDelete": "Usunąć na stałe?",
+    "active": "Aktywny",
+    "name": "Nazwa dla gości",
+    "namePlaceholder": "np. Wynajem na tydzień",
+    "kindLabel": "Rodzaj",
+    "kind": {
+      "long_stay": "Długi wynajem",
+      "early_booking": "Wczesna rezerwacja",
+      "last_minute": "Last minute",
+      "dates": "Terminy odbioru"
+    },
+    "valueType": "Rabat w",
+    "percent": "% wynajmu",
+    "amount": "Stała kwota ({currency})",
+    "value": "Wartość",
+    "minNights": "Od ilu nocy",
+    "minDaysAhead": "Zarezerwowano co najmniej tyle dni przed odbiorem",
+    "maxDaysAhead": "Odbiór w ciągu tylu dni od rezerwacji",
+    "pickupFrom": "Odbiór od",
+    "pickupTo": "Odbiór do",
+    "vans": "Pojazdy",
+    "vansHelper": "Nic nie zaznaczone = wszystkie pojazdy.",
+    "validFrom": "Oferta od",
+    "validTo": "Oferta do",
+    "validHelper": "Opcjonalnie: dni, w które można rezerwować z tym rabatem. Puste = zawsze.",
+    "save": "Zapisz rabat",
+    "cancel": "Anuluj",
+    "saved": "Rabat zapisany.",
+    "deleted": "Rabat usunięty.",
+    "note": "Zmiany dotyczą tylko nowych zapytań. Rabat procentowy to maksymalnie 50%; stała kwota nigdy nie przekracza ceny wynajmu.",
+    "errors": {
+      "values": "Sprawdź wartości: nazwa, wartość powyżej 0 (maks. 50%) i warunek dla tego rodzaju.",
+      "save": "Nie udało się zapisać. Spróbuj ponownie."
+    },
+    "summary": {
+      "minNights": "od {n} nocy",
+      "early": "rezerwacja {n}+ dni wcześniej",
+      "lastMinute": "odbiór w ciągu {n} dni",
+      "pickup": "odbiór {from} – {to}",
+      "allVans": "wszystkie pojazdy",
+      "valid": "oferta {from} – {to}"
     }
   }
 }

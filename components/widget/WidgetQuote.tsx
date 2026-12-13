@@ -28,8 +28,9 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
   const locale = useLocale()
   if (!pricing || !vehicleId || !pickupDate || !returnDate) return null
 
-  // Returning-guest discount (migration 125): only when the page came with a valid offer.
-  const q = quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId, adults, children: childCount, packageSkip, discountPercent: pricing.rebook?.percent ?? null })
+  // Returning-guest discount (migration 125) when the page came with a valid offer, and the company's
+  // discounts (migration 172): the biggest one that fits is shown.
+  const q = quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId, adults, children: childCount, packageSkip, discountPercent: pricing.rebook?.percent ?? null, autoDiscounts: true })
   if (!q.ok && q.reason !== 'min_stay') return null
 
   const box: React.CSSProperties = {
@@ -59,7 +60,7 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
               : l.kind === 'extra'
                 ? `${extraNames?.[l.catalogExtraId ?? ''] ?? ''} × ${l.quantity + (l.included ?? 0)}`
                 : l.kind === 'discount'
-                  ? t('rebookDiscount', { percent: pricing.rebook?.percent ?? 0 })
+                  ? (l.discountName ?? t('rebookDiscount', { percent: pricing.rebook?.percent ?? 0 }))
                 : l.kind === 'extension'
                   ? t(q.unit === 'day' ? 'extensionDays' : 'extensionNights', {
                       name: extraNames?.[l.catalogExtraId ?? ''] ?? '', count: l.extraUnits ?? 0, pieces: l.quantity })

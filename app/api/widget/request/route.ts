@@ -100,7 +100,13 @@ export async function POST(request: NextRequest) {
 
   // Estimate with the shared calculator, when the company shows prices.
   const { data: pricingRaw } = await supabase.rpc('get_widget_pricing', { p_company_id: companyId })
-  const pricing = (pricingRaw ?? null) as PricingData | null
+  let pricing = (pricingRaw ?? null) as PricingData | null
+  // Company discounts (migration 172): the same list and date the widget showed the guest.
+  if (pricing) {
+    const { data: discountsRaw } = await supabase.rpc('get_widget_discounts', { p_company_id: companyId })
+    const d = discountsRaw as { today?: string; discounts?: PricingData['discounts'] } | null
+    if (d?.today) pricing = { ...pricing, today: d.today, discounts: (d.discounts ?? []).map((x) => ({ ...x, value: Number(x.value) })) }
+  }
   // Returning-guest discount (migration 125): checked in the database, priced by the same calculator.
   let rebookPercent: number | null = null
   if (rebookCode) {
@@ -108,10 +114,13 @@ export async function POST(request: NextRequest) {
     rebookPercent = (offer as { percent?: number } | null)?.percent ? Number((offer as { percent: number }).percent) : null
   }
   const q = pricing
-    ? quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId, adults, children, packageSkip: packageId ? packageSkip : [], discountPercent: rebookPercent })
+    ? quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId, adults, children, packageSkip: packageId ? packageSkip : [], discountPercent: rebookPercent, autoDiscounts: true })
     : null
   const estimatedTotal = q?.ok ? q.total : null
-  const discountAmount = q?.ok ? -(q.lines.find((l) => l.kind === 'discount')?.amount ?? 0) : 0
+  const discountLine = q?.ok ? q.lines.find((l) => l.kind === 'discount') : undefined
+  const discountAmount = discountLine ? -discountLine.amount : 0
+  // Best one wins (Kevin 2026-12-13): a company discount that beat the returning-guest one.
+  const companyDiscountId = discountLine?.discountId ?? null
 
   const source = (request.headers.get('origin') || request.headers.get('referer') || 'direct').slice(0, 500)
   const ip = (request.headers.get('x-forwarded-for')?.split(',')[0] || request.headers.get('x-real-ip') || '').trim().slice(0, 100) || null
@@ -153,8 +162,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: code }, { status: STATUS[code] ?? 400 })
   }
 
-  // Attach the discount to the request (one per finished trip; the function checks again).
-  if (rebookCode && rebookPercent) {
+  // Attach the discount that won to the request (the functions check everything again).
+  if (companyDiscountId) {
+    const { data: applied, error: applyError } = await supabase.rpc('apply_request_discount', {
+      p_request_id: res.id, p_token: res.token, p_discount_id: companyDiscountId, p_amount: discountAmount,
+    })
+    if (applyError || !(applied as { ok?: boolean } | null)?.ok) {
+      console.error('[widget/request] discount not applied', applyError ?? applied)
+    }
+  } else if (rebookCode && rebookPercent) {
     const { data: applied, error: applyError } = await supabase.rpc('apply_rebook_discount', {
       p_request_id: res.id, p_token: res.token, p_rebook_code: rebookCode, p_amount: discountAmount,
     })

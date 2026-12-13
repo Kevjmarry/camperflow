@@ -3575,7 +3575,8 @@
       "prices": "Prices",
       "extras": "Extras & fees",
       "rules": "Rules",
-      "seasons": "Seasons"
+      "seasons": "Seasons",
+      "discounts": "Discounts"
     },
     "unit": {
       "title": "How do you charge?",
@@ -3680,7 +3681,12 @@
     },
     "estimateDiffers": "The estimate sent with this request is different from today's price. Check the price before confirming.",
     "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\".",
-    "source": "Source"
+    "source": "Source",
+    "discount": {
+      "label": "Discount",
+      "percent": "{name}: −{percent}% on the rental",
+      "amount": "{name}: −{amount} on the rental"
+    }
   },
   "staffNotifications": {
     "back": "Back",
@@ -5894,6 +5900,57 @@
       "unknownFormat": "This file isn't recognised. It needs a header row with a name (or first and last name) and an e-mail or phone column.",
       "readFailed": "The file couldn't be read.",
       "applyFailed": "The import failed. Nothing or only part was saved; open the file again to see what is left."
+    }
+  },
+  "discounts": {
+    "title": "Discounts",
+    "helper": "Add your own discounts for the booking widget: long stays, early bookings, last minute or a date promo. They lower the rental price only (not extras or fees). When several fit a booking, only the biggest one applies, the returning-guest discount included.",
+    "addonNote": "Discounts show in the booking widget, which needs the Online booking add-on.",
+    "empty": "No discounts yet.",
+    "add": "Add discount",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete for good?",
+    "active": "Active",
+    "name": "Name guests see",
+    "namePlaceholder": "e.g. Week-long stay",
+    "kindLabel": "Type",
+    "kind": {
+      "long_stay": "Long stay",
+      "early_booking": "Early booking",
+      "last_minute": "Last minute",
+      "dates": "Pickup dates"
+    },
+    "valueType": "Discount in",
+    "percent": "% of the rental",
+    "amount": "Fixed amount ({currency})",
+    "value": "Value",
+    "minNights": "From how many nights",
+    "minDaysAhead": "Booked at least this many days before pickup",
+    "maxDaysAhead": "Pickup within this many days of booking",
+    "pickupFrom": "Pickup from",
+    "pickupTo": "Pickup until",
+    "vans": "Vans",
+    "vansHelper": "None ticked = all vans.",
+    "validFrom": "Offer runs from",
+    "validTo": "Offer runs until",
+    "validHelper": "Optional: the days guests can book with this discount. Empty = always.",
+    "save": "Save discount",
+    "cancel": "Cancel",
+    "saved": "Discount saved.",
+    "deleted": "Discount deleted.",
+    "note": "Changes apply to new requests only. A % discount is at most 50%; a fixed amount is never more than the rental price.",
+    "errors": {
+      "values": "Check the values: a name, a value above 0 (at most 50%), and the condition for this type.",
+      "save": "Could not save. Try again."
+    },
+    "summary": {
+      "minNights": "{n}+ nights",
+      "early": "booked {n}+ days ahead",
+      "lastMinute": "pickup within {n} days",
+      "pickup": "pickup {from} – {to}",
+      "allVans": "all vans",
+      "valid": "offer {from} – {to}"
     }
   }
 }

@@ -3575,7 +3575,8 @@
       "prices": "Ceny",
       "extras": "Doplňky a poplatky",
       "rules": "Pravidla",
-      "seasons": "Sezóny"
+      "seasons": "Sezóny",
+      "discounts": "Slevy"
     },
     "unit": {
       "title": "Jak účtujete?",
@@ -3680,7 +3681,12 @@
     },
     "estimateDiffers": "Odhad poslaný s touto žádostí se liší od dnešní ceny. Před potvrzením zkontrolujte cenu.",
     "dncWarning": "Klient s tímto e-mailem nebo telefonem je označen „nepronajímat / nekontaktovat“.",
-    "source": "Zdroj"
+    "source": "Zdroj",
+    "discount": {
+      "label": "Sleva",
+      "percent": "{name}: −{percent} % z pronájmu",
+      "amount": "{name}: −{amount} z pronájmu"
+    }
   },
   "staffNotifications": {
     "back": "Zpět",
@@ -5894,6 +5900,57 @@
       "unknownFormat": "Tento soubor není rozpoznán. Potřebuje hlavičku se sloupcem jméno (nebo jméno a příjmení) a e-mail nebo telefon.",
       "readFailed": "Soubor se nepodařilo přečíst.",
       "applyFailed": "Import selhal. Neuložilo se nic nebo jen část; otevřete soubor znovu a uvidíte, co zbývá."
+    }
+  },
+  "discounts": {
+    "title": "Slevy",
+    "helper": "Přidejte vlastní slevy pro rezervační widget: dlouhý pronájem, včasná rezervace, last minute nebo termínová akce. Snižují jen cenu pronájmu (ne doplňky ani poplatky). Hodí-li se víc slev, platí jen ta největší, včetně slevy pro vracející se hosty.",
+    "addonNote": "Slevy se zobrazují v rezervačním widgetu, který potřebuje doplněk Online rezervace.",
+    "empty": "Zatím žádné slevy.",
+    "add": "Přidat slevu",
+    "edit": "Upravit",
+    "delete": "Smazat",
+    "confirmDelete": "Trvale smazat?",
+    "active": "Aktivní",
+    "name": "Název pro hosty",
+    "namePlaceholder": "např. Týdenní pronájem",
+    "kindLabel": "Typ",
+    "kind": {
+      "long_stay": "Dlouhý pronájem",
+      "early_booking": "Včasná rezervace",
+      "last_minute": "Last minute",
+      "dates": "Termíny vyzvednutí"
+    },
+    "valueType": "Sleva v",
+    "percent": "% z pronájmu",
+    "amount": "Pevná částka ({currency})",
+    "value": "Hodnota",
+    "minNights": "Od kolika nocí",
+    "minDaysAhead": "Rezervováno aspoň tolik dní před vyzvednutím",
+    "maxDaysAhead": "Vyzvednutí do tolika dní od rezervace",
+    "pickupFrom": "Vyzvednutí od",
+    "pickupTo": "Vyzvednutí do",
+    "vans": "Vozidla",
+    "vansHelper": "Nic nezaškrtnuto = všechna vozidla.",
+    "validFrom": "Akce platí od",
+    "validTo": "Akce platí do",
+    "validHelper": "Nepovinné: dny, kdy lze s touto slevou rezervovat. Prázdné = vždy.",
+    "save": "Uložit slevu",
+    "cancel": "Zrušit",
+    "saved": "Sleva uložena.",
+    "deleted": "Sleva smazána.",
+    "note": "Změny platí jen pro nové žádosti. Procentní sleva je nejvýš 50 %; pevná částka nikdy nepřesáhne cenu pronájmu.",
+    "errors": {
+      "values": "Zkontrolujte hodnoty: název, hodnota nad 0 (nejvýš 50 %) a podmínka pro tento typ.",
+      "save": "Uložení se nezdařilo. Zkuste to znovu."
+    },
+    "summary": {
+      "minNights": "od {n} nocí",
+      "early": "rezervováno {n}+ dní předem",
+      "lastMinute": "vyzvednutí do {n} dní",
+      "pickup": "vyzvednutí {from} – {to}",
+      "allVans": "všechna vozidla",
+      "valid": "akce {from} – {to}"
     }
   }
 }

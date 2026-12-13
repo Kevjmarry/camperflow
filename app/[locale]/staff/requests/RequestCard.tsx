@@ -37,6 +37,9 @@ export interface RequestRow {
   /** Returning-guest discount the request was sent with (migration 125). */
   discount_percent?: number | null;
   discount_amount?: number | null;
+  /** Company discount the request was sent with (migration 172); null for the returning-guest one. */
+  discount_id?: string | null;
+  discount_name?: string | null;
   rebook_booking?: { booking_number: string | null } | null;
   /** Where the request came from: ad-click ids and utm values (migration 158). */
   attribution?: Record<string, string> | null;
@@ -72,6 +75,8 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
     ? quote(pricing, {
         vehicleId: req.vehicle_id, pickupDate: req.pickup_date, returnDate: req.return_date, extras: req.extras, packageId: req.package_id,
         adults: req.adults ?? null, children: req.children ?? null, packageSkip: req.package_skip ?? [], discountPercent: req.discount_percent ?? null,
+        // A fixed-amount company discount (172) keeps its amount; a % one is in discount_percent.
+        discountAmount: req.discount_id && req.discount_percent == null && req.discount_amount != null ? Number(req.discount_amount) : null,
       })
     : null;
   const extensions = q?.ok ? q.lines.filter((l) => l.kind === "extension") : [];
@@ -172,7 +177,15 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
       {extras.length > 0 && (
         <div style={row}><span style={muted}>{t("extras")}</span><span>{extras.map(([id, n]) => `${extraName(id)} × ${n}`).join(", ")}</span></div>
       )}
-      {req.discount_percent != null && (
+      {req.discount_name && (
+        <div style={row} data-testid="request-discount" data-discount-id={req.discount_id ?? ""}>
+          <span style={muted}>{t("discount.label")}</span>
+          <span>{req.discount_percent != null
+            ? t("discount.percent", { name: req.discount_name, percent: Number(req.discount_percent) })
+            : t("discount.amount", { name: req.discount_name, amount: money(req.discount_amount ?? null) })}</span>
+        </div>
+      )}
+      {req.discount_percent != null && !req.discount_name && (
         <div style={row} data-testid="request-rebook" data-percent={Number(req.discount_percent)}>
           <span style={muted}>{t("rebook.label")}</span>
           <span>{t("rebook.value", { percent: Number(req.discount_percent), number: req.rebook_booking?.booking_number ?? "–" })}</span>
