@@ -67,6 +67,9 @@ export interface PricingData {
   today?: string | null;
   /** Widget only: the company has active discount codes, so the widget shows a code field (migration 173). */
   hasCodes?: boolean;
+  /** Widget only (migration 176): 'pickup' = minimum stay of the pickup day's season (default);
+   *  'longest' = the longest minimum of all seasons the stay touches. */
+  minStayRule?: "pickup" | "longest";
 }
 
 export interface QuoteInput {
@@ -124,6 +127,14 @@ function seasonFor(date: string, seasons: PricingSeason[]): PricingSeason | unde
   return seasons.find((s) => s.start_date <= date && date <= s.end_date);
 }
 
+/** Widget (176): does this van have a price on this date? Dates without one show as unavailable. */
+export function hasPrice(data: PricingData, vehicleId: string, date: string): boolean {
+  const rates = data.rates.filter((r) => r.vehicle_id === vehicleId);
+  if (rates.some((r) => r.season_id === null)) return true;
+  const season = seasonFor(date, data.seasons);
+  return !!season && rates.some((r) => r.season_id === season.id);
+}
+
 export function quote(data: PricingData, input: QuoteInput): Quote {
   const start = parseDate(input.pickupDate);
   const end = parseDate(input.returnDate);
@@ -149,9 +160,16 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   // Minimum stay (Epic setup item 25, Kevin 2026-12-13): set per van per season only, by the season
   // of the pickup date; an empty season row follows the van's default row. Seasons themselves
   // carry no minimum any more (rate_seasons.min_nights is ignored).
-  const pickupSeason = seasonFor(input.pickupDate, data.seasons);
-  const seasonRate = pickupSeason ? vehicleRates.find((r) => r.season_id === pickupSeason.id) : undefined;
-  const minNights = seasonRate?.min_nights ?? baseRate?.min_nights ?? 1;
+  // 176: a company can choose "the longest minimum of all seasons the stay touches" instead.
+  const minFor = (date: string) => {
+    const season = seasonFor(date, data.seasons);
+    const seasonRate = season ? vehicleRates.find((r) => r.season_id === season.id) : undefined;
+    return seasonRate?.min_nights ?? baseRate?.min_nights ?? 1;
+  };
+  let minNights = minFor(input.pickupDate);
+  if (data.minStayRule === "longest") {
+    for (let i = 1; i < units; i++) minNights = Math.max(minNights, minFor(isoDate(start + i * DAY_MS)));
+  }
   if (nights < minNights) return { ok: false, reason: "min_stay", minNights };
 
   // Charges available for this vehicle, with overrides applied.

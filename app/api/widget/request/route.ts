@@ -66,6 +66,7 @@ export async function POST(request: NextRequest) {
   const rebookCode = UUID_RE.test(str(body.rebookCode)) ? str(body.rebookCode) : null
   const discountCodeRaw = str(body.discountCode).toUpperCase()
   const discountCode = CODE_RE.test(discountCodeRaw) ? discountCodeRaw : null // discount code (migration 173)
+  const testToken = UUID_RE.test(str(body.testToken)) ? str(body.testToken) : null // staff test link (176)
   const extras: Record<string, number> = {}
   if (body.extras && typeof body.extras === 'object' && !Array.isArray(body.extras)) {
     for (const [k, v] of Object.entries(body.extras as Record<string, unknown>)) {
@@ -104,6 +105,11 @@ export async function POST(request: NextRequest) {
   // Estimate with the shared calculator, when the company shows prices.
   const { data: pricingRaw } = await supabase.rpc('get_widget_pricing', { p_company_id: companyId })
   let pricing = (pricingRaw ?? null) as PricingData | null
+  // Minimum-stay rule (176): the same rule the widget showed the guest.
+  if (pricing) {
+    const { data: rulesRaw } = await supabase.rpc('get_widget_rules', { p_company_id: companyId })
+    if ((rulesRaw as { min_stay_rule?: string } | null)?.min_stay_rule === 'longest') pricing = { ...pricing, minStayRule: 'longest' }
+  }
   // Company discounts (migration 172): the same list and date the widget showed the guest.
   if (pricing) {
     const { data: discountsRaw } = await supabase.rpc('get_widget_discounts', { p_company_id: companyId })
@@ -125,6 +131,10 @@ export async function POST(request: NextRequest) {
   const q = pricing
     ? quote(pricing, { vehicleId, pickupDate, returnDate, extras, packageId, adults, children, packageSkip: packageId ? packageSkip : [], discountPercent: rebookPercent, autoDiscounts: true })
     : null
+  // 176: with the "longest minimum" rule the stay must meet it here too (the widget checks first).
+  if (pricing?.minStayRule === 'longest' && q && !q.ok && q.reason === 'min_stay') {
+    return NextResponse.json({ error: 'min_stay', minNights: q.minNights ?? null }, { status: 400 })
+  }
   const estimatedTotal = q?.ok ? q.total : null
   const discountLine = q?.ok ? q.lines.find((l) => l.kind === 'discount') : undefined
   const discountAmount = discountLine ? -discountLine.amount : 0
@@ -197,6 +207,14 @@ export async function POST(request: NextRequest) {
       p_request_id: res.id, p_token: res.token, p_attribution: attribution,
     })
     if (attrError) console.error('[widget/request] source not stored', attrError.message)
+  }
+
+  // Test your widget (176): a valid staff test link marks the request TEST; no emails are sent.
+  if (testToken) {
+    const { data: marked } = await supabase.rpc('mark_request_test', { p_request_id: res.id, p_token: res.token, p_test_token: testToken })
+    if ((marked as { ok?: boolean } | null)?.ok) {
+      return NextResponse.json({ success: true, requestId: res.id, test: true, estimatedTotal, currency: estimatedTotal != null && q?.ok ? q.currency : null })
+    }
   }
 
   // Emails. The request is stored either way, so a mail problem doesn't fail the request.

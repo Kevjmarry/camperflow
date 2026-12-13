@@ -31,6 +31,8 @@ interface Props {
   prefill?: DayPrefill | null
   pricing: PricingData | null
   options: RequestOptions
+  /** Staff test link (176): the request is marked TEST and not emailed. */
+  testToken?: string | null
 }
 
 function hexToRgb(hex: string): string {
@@ -51,7 +53,7 @@ const LABEL_STYLE: React.CSSProperties = {
 const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules'] as const
 const DAY_MS = 86_400_000
 
-export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options }: Props) {
+export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
   const brandRgb = hexToRgb(primaryColor)
@@ -75,6 +77,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [termsAccepted, setTermsAccepted] = useState(false) // T&C (migration 105): never pre-ticked
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [submittedTest, setSubmittedTest] = useState(false) // sent through the staff test link (176)
   const [error, setError] = useState('')
   // Discount code (migration 173): checked in the database; competes with the other discounts (best one wins).
   const [codeInput, setCodeInput] = useState('')
@@ -272,12 +275,14 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           termsDocumentId: options.terms && termsAccepted ? options.terms.id : null,
           rebookCode: options.rebook?.code ?? null, // returning-guest discount (migration 125)
           discountCode: codeDiscount?.code ?? null, // discount code (migration 173), checked again by the API
+          testToken, // staff test link (176): checked by the API; the request is marked TEST and not emailed
           attribution: getAttribution(), // where the request came from (158); kept only if the company allows it
         }),
       })
       const data = await res.json().catch(() => ({}))
       if (res.ok) {
         setSubmitted(true)
+        setSubmittedTest(data.test === true)
         postWidgetEvent('request_sent', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate, value: data.estimatedTotal, currency: data.currency })
       } else {
         const code = (SERVER_ERRORS as readonly string[]).includes(data.error) ? data.error : null
@@ -297,7 +302,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         borderRadius: 8, fontSize: 14, color: '#282828', lineHeight: 1.6,
       }}>
         <div style={{ fontWeight: 600, marginBottom: 4, fontSize: 15 }}>{t('request.successTitle')}</div>
-        {t('request.successMessage')}
+        {submittedTest ? <span data-testid="request-success-test">{t('request.testSuccess')}</span> : t('request.successMessage')}
       </div>
     )
   }

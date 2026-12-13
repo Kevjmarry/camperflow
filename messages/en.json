@@ -3212,7 +3212,9 @@
       "unavailable": "Unavailable"
     },
     "calendar": {
-      "pickupSelected": "Pickup selected — now click your return date"
+      "pickupSelected": "Pickup selected — now click your return date",
+      "prev": "Earlier",
+      "next": "Later"
     },
     "enquiry": {
       "ctaButton": "Request availability / Enquire",
@@ -3314,10 +3316,23 @@
         "extras": "Extras",
         "details": "Your details"
       },
-      "addContact": "+ Add a phone number or a message (optional)"
+      "addContact": "+ Add a phone number or a message (optional)",
+      "testSuccess": "Test request saved. It's marked TEST in Requests and no e-mails were sent."
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
-    "pickReturn": "Now tap your return date."
+    "pickReturn": "Now tap your return date.",
+    "testBanner": "Test mode: requests from this page are marked TEST and no e-mails are sent.",
+    "phoneVan": "Choose a vehicle",
+    "search": {
+      "go": "Search",
+      "errorDates": "Choose a pickup date and a later return date.",
+      "errorWindow": "Bookings are open from today up to the last date in the calendar.",
+      "free": "Free for your dates",
+      "freeFor": "Free for your dates · {total}",
+      "minStay": "Minimum stay {n} nights for these dates",
+      "taken": "Not available for these dates",
+      "choose": "Request this vehicle"
+    }
   },
   "staffPricing": {
     "title": "Pricing",
@@ -3727,6 +3742,12 @@
       "label": "Discount",
       "percent": "{name}: −{percent}% on the rental",
       "amount": "{name}: −{amount} on the rental"
+    },
+    "test": {
+      "badge": "TEST request (from the Test your widget link, no e-mails sent)",
+      "delete": "Delete test request",
+      "deleted": "Test request deleted.",
+      "deleteFailed": "Couldn't delete the test request."
     }
   },
   "staffNotifications": {
@@ -6016,5 +6037,21 @@
     "fromRequest": "This booking's price was confirmed on the guest's request. To change it, enter an agreed price above.",
     "none": "No discount.",
     "help": "Off the rental price only, in the total, the contract and Earnings. An agreed price wins."
+  },
+  "widgetRules": {
+    "title": "Booking rules",
+    "months": "Bookable months ahead",
+    "minStay": "Minimum stay when a trip crosses seasons",
+    "rule": {
+      "pickup": "The minimum of the season the pickup day is in",
+      "longest": "The longest minimum of all seasons the trip touches"
+    },
+    "help": "Guests can browse and request dates up to this many months ahead. Days after that, and days a vehicle has no price for, show as unavailable.",
+    "monthsInvalid": "Enter between 1 and 36 months.",
+    "save": "Save booking rules",
+    "saved": "Booking rules saved.",
+    "saveFailed": "Couldn't save. Try again.",
+    "testButton": "Test your widget",
+    "testHelp": "Open this link to try the widget like a guest. It works for 24 hours. Requests sent through it are marked TEST in Requests, no e-mails are sent, and you can delete them with one click. Don't share it."
   }
 }

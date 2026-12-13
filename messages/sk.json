@@ -3212,7 +3212,9 @@
       "unavailable": "Nedostupné"
     },
     "calendar": {
-      "pickupSelected": "Dátum vyzdvihnutia zvolený — teraz kliknite na dátum vrátenia"
+      "pickupSelected": "Dátum vyzdvihnutia zvolený — teraz kliknite na dátum vrátenia",
+      "prev": "Skôr",
+      "next": "Neskôr"
     },
     "enquiry": {
       "ctaButton": "Overiť dostupnosť / Dopyt",
@@ -3314,10 +3316,23 @@
         "extras": "Doplnky",
         "details": "Vaše údaje"
       },
-      "addContact": "+ Pridať telefón alebo správu (voliteľné)"
+      "addContact": "+ Pridať telefón alebo správu (voliteľné)",
+      "testSuccess": "Testovacia žiadosť uložená. V Žiadostiach je označená TEST a neodoslali sa žiadne e-maily."
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",
-    "pickReturn": "Teraz ťuknite na dátum vrátenia."
+    "pickReturn": "Teraz ťuknite na dátum vrátenia.",
+    "testBanner": "Testovací režim: žiadosti z tejto stránky sú označené TEST a neposielajú sa žiadne e-maily.",
+    "phoneVan": "Vyberte vozidlo",
+    "search": {
+      "go": "Hľadať",
+      "errorDates": "Vyberte dátum vyzdvihnutia a neskorší dátum vrátenia.",
+      "errorWindow": "Rezervácie sú možné od dnes po posledný dátum v kalendári.",
+      "free": "Voľné vo vašom termíne",
+      "freeFor": "Voľné vo vašom termíne · {total}",
+      "minStay": "Minimálny pobyt {n} nocí pre tento termín",
+      "taken": "V tomto termíne nedostupné",
+      "choose": "Požiadať o toto vozidlo"
+    }
   },
   "staffPricing": {
     "title": "Ceny",
@@ -3727,6 +3742,12 @@
       "label": "Zľava",
       "percent": "{name}: −{percent} % z prenájmu",
       "amount": "{name}: −{amount} z prenájmu"
+    },
+    "test": {
+      "badge": "TEST žiadosť (cez odkaz Otestovať widget, bez e-mailov)",
+      "delete": "Zmazať testovaciu žiadosť",
+      "deleted": "Testovacia žiadosť zmazaná.",
+      "deleteFailed": "Testovaciu žiadosť sa nepodarilo zmazať."
     }
   },
   "staffNotifications": {
@@ -6016,5 +6037,21 @@
     "fromRequest": "Cena tejto rezervácie bola potvrdená pri žiadosti hosťa. Ak ju chcete zmeniť, zadajte vyššie dohodnutú cenu.",
     "none": "Bez zľavy.",
     "help": "Len z ceny prenájmu, v celkovej cene, zmluve a v Príjmoch. Dohodnutá cena má prednosť."
+  },
+  "widgetRules": {
+    "title": "Pravidlá rezervácií",
+    "months": "Koľko mesiacov dopredu",
+    "minStay": "Minimálny pobyt, keď cesta prechádza sezónami",
+    "rule": {
+      "pickup": "Minimum sezóny, v ktorej je deň vyzdvihnutia",
+      "longest": "Najdlhšie minimum zo všetkých sezón cesty"
+    },
+    "help": "Hostia môžu prezerať a žiadať o termíny až toľko mesiacov dopredu. Neskoršie dni a dni bez ceny pre vozidlo sa zobrazia ako nedostupné.",
+    "monthsInvalid": "Zadajte 1 až 36 mesiacov.",
+    "save": "Uložiť pravidlá",
+    "saved": "Pravidlá uložené.",
+    "saveFailed": "Uloženie zlyhalo. Skúste znova.",
+    "testButton": "Otestovať widget",
+    "testHelp": "Otvorte tento odkaz a vyskúšajte widget ako hosť. Platí 24 hodín. Žiadosti cez neho sú v Žiadostiach označené TEST, neposielajú sa e-maily a zmažete ich jedným klikom. Nezdieľajte ho."
   }
 }

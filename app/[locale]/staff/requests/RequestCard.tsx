@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { sourceLabel } from "@/lib/widget/attribution";
 import { quote, formatMoney, localName, type PricingData } from "@/lib/booking/pricing";
 import ExtraApprovals from "@/components/staff/ExtraApprovals";
+import { createClient } from "@/lib/supabase/client";
 
 // Booking system PR 6: one booking request on the staff Requests page.
 
@@ -40,6 +41,9 @@ export interface RequestRow {
   /** Company discount the request was sent with (migration 172); null for the returning-guest one. */
   discount_id?: string | null;
   discount_name?: string | null;
+  /** Sent through the staff "Test your widget" link (176): not emailed, one-click delete. */
+  is_test?: boolean | null;
+  company_id?: string;
   rebook_booking?: { booking_number: string | null } | null;
   /** Where the request came from: ad-click ids and utm values (migration 158). */
   attribution?: Record<string, string> | null;
@@ -130,10 +134,28 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   const badgeColor: Record<string, string> = { pending: "var(--warning)", confirmed: "var(--success)", declined: "var(--danger)", expired: "var(--muted)", cancelled: "var(--muted)" };
   const nights = nightsBetween(req.pickup_date, req.return_date);
   const terms = req.terms_acceptances?.[0];
+  const [deleting, setDeleting] = useState(false);
+  const deleteTest = async () => {
+    setDeleting(true);
+    const { error } = await createClient().from("booking_requests").delete().eq("id", req.id).eq("company_id", req.company_id ?? "").eq("is_test", true);
+    setDeleting(false);
+    onDone(error ? t("test.deleteFailed") : t("test.deleted"));
+  };
 
   return (
-    <article data-testid={`request-card-${req.id}`} data-status={status}
+    <article data-testid={`request-card-${req.id}`} data-status={status} data-test={req.is_test ? "true" : "false"}
       style={{ border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-5)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+      {req.is_test && (
+        <div data-testid={`request-test-${req.id}`}
+          style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap", padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--warning) / 0.5)", background: "rgb(var(--warning) / 0.1)", fontSize: "14px" }}>
+          <strong style={{ flex: 1 }}>{t("test.badge")}</strong>
+          {isAdmin && (
+            <button type="button" className="btn btn-secondary" disabled={deleting} data-testid={`request-test-delete-${req.id}`} onClick={deleteTest} style={{ minHeight: 36 }}>
+              {t("test.delete")}
+            </button>
+          )}
+        </div>
+      )}
       {flagged && (
         <div data-testid={`request-dnc-${req.id}`} role="alert"
           style={{ padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--danger) / 0.4)", background: "rgb(var(--danger) / 0.08)", fontSize: "14px" }}>

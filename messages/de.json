@@ -3212,7 +3212,9 @@
       "unavailable": "Nicht verfügbar"
     },
     "calendar": {
-      "pickupSelected": "Abholdatum gewählt — jetzt Rückgabedatum auswählen"
+      "pickupSelected": "Abholdatum gewählt — jetzt Rückgabedatum auswählen",
+      "prev": "Früher",
+      "next": "Später"
     },
     "enquiry": {
       "ctaButton": "Verfügbarkeit anfragen / Anfragen",
@@ -3314,10 +3316,23 @@
         "extras": "Extras",
         "details": "Ihre Angaben"
       },
-      "addContact": "+ Telefonnummer oder Nachricht hinzufügen (optional)"
+      "addContact": "+ Telefonnummer oder Nachricht hinzufügen (optional)",
+      "testSuccess": "Testanfrage gespeichert. Sie ist in Anfragen als TEST markiert, es wurden keine E-Mails gesendet."
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
-    "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum."
+    "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",
+    "testBanner": "Testmodus: Anfragen von dieser Seite werden als TEST markiert und es werden keine E-Mails gesendet.",
+    "phoneVan": "Fahrzeug wählen",
+    "search": {
+      "go": "Suchen",
+      "errorDates": "Wählen Sie ein Abholdatum und ein späteres Rückgabedatum.",
+      "errorWindow": "Buchungen sind von heute bis zum letzten Datum im Kalender möglich.",
+      "free": "Frei für Ihre Daten",
+      "freeFor": "Frei für Ihre Daten · {total}",
+      "minStay": "Mindestaufenthalt {n} Nächte für diese Daten",
+      "taken": "Für diese Daten nicht verfügbar",
+      "choose": "Dieses Fahrzeug anfragen"
+    }
   },
   "staffPricing": {
     "title": "Preise",
@@ -3727,6 +3742,12 @@
       "label": "Rabatt",
       "percent": "{name}: −{percent} % auf die Miete",
       "amount": "{name}: −{amount} auf die Miete"
+    },
+    "test": {
+      "badge": "TEST-Anfrage (über den Link „Widget testen“, keine E-Mails gesendet)",
+      "delete": "Testanfrage löschen",
+      "deleted": "Testanfrage gelöscht.",
+      "deleteFailed": "Testanfrage konnte nicht gelöscht werden."
     }
   },
   "staffNotifications": {
@@ -6016,5 +6037,21 @@
     "fromRequest": "Der Preis dieser Buchung wurde bei der Anfrage des Gastes bestätigt. Um ihn zu ändern, geben Sie oben einen vereinbarten Preis ein.",
     "none": "Kein Rabatt.",
     "help": "Nur auf den Mietpreis, im Gesamtpreis, im Vertrag und in den Einnahmen. Ein vereinbarter Preis hat Vorrang."
+  },
+  "widgetRules": {
+    "title": "Buchungsregeln",
+    "months": "Buchbare Monate im Voraus",
+    "minStay": "Mindestaufenthalt, wenn eine Reise Saisons überschneidet",
+    "rule": {
+      "pickup": "Das Minimum der Saison des Abholtags",
+      "longest": "Das längste Minimum aller berührten Saisons"
+    },
+    "help": "Gäste können bis zu so vielen Monaten im Voraus Termine ansehen und anfragen. Spätere Tage und Tage ohne Preis für ein Fahrzeug werden als nicht verfügbar angezeigt.",
+    "monthsInvalid": "Geben Sie 1 bis 36 Monate ein.",
+    "save": "Buchungsregeln speichern",
+    "saved": "Buchungsregeln gespeichert.",
+    "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+    "testButton": "Widget testen",
+    "testHelp": "Öffnen Sie diesen Link, um das Widget wie ein Gast auszuprobieren. Er gilt 24 Stunden. Anfragen darüber sind in Anfragen als TEST markiert, es werden keine E-Mails gesendet, und Sie löschen sie mit einem Klick. Nicht weitergeben."
   }
 }

@@ -1,10 +1,12 @@
 'use client'
 
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 import WidgetTimeline, { type WidgetVehicle, type WidgetBookingSlot, type WidgetBlockSlot } from './WidgetTimeline'
 import WidgetCalendar from './WidgetCalendar'
 import WidgetEnquirySection from './WidgetEnquirySection'
+import WidgetSearch from './WidgetSearch'
+import { lastBookableDate, windowBlocks } from '@/lib/widget/availability'
 import type { PricingData } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import { postWidgetEvent } from '@/lib/widget/events'
@@ -37,13 +39,49 @@ interface Props {
   requestOptions?: RequestOptions | null
   /** ?from=&to= preselection, already checked on the server. */
   initialDates?: { from: string; to: string } | null
+  /** Booking window in months (176, company setting, default 18). */
+  bookingMonths?: number
+  /** ?mode=search: dates first, then the vans free for them (176). */
+  mode?: 'calendar' | 'search'
+  /** Valid staff test link (176): requests are marked TEST and not emailed. */
+  testToken?: string | null
 }
 
 export default function WidgetClient({
   tlVehicles, tlBookings, tlBlocks, companyTimezone,
   companyId, formVehicles, primaryColor, pricing = null, requestOptions = null, initialDates = null,
+  bookingMonths = 18, mode = 'calendar', testToken = null,
 }: Props) {
   const t = useTranslations('widget')
+  // Booking window (176): days after it, and days a van has no price for, show as unavailable.
+  const today = useMemo(() => new Date().toLocaleDateString('en-CA', { timeZone: companyTimezone }), [companyTimezone])
+  const lastDate = useMemo(() => lastBookableDate(today, bookingMonths), [today, bookingMonths])
+  const allBlocks = useMemo(
+    () => [...tlBlocks, ...windowBlocks(tlVehicles.map((v) => v.id), today, lastDate, pricing)],
+    [tlBlocks, tlVehicles, today, lastDate, pricing],
+  )
+  const daysForward = Math.round((Date.parse(`${lastDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000) + 2
+  // Phones: one van at a time in a month calendar instead of the wide timeline.
+  const [phone, setPhone] = useState(false)
+  const [phoneVan, setPhoneVan] = useState(tlVehicles[0]?.id ?? '')
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 640px)')
+    const on = () => setPhone(mq.matches)
+    on()
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  // Timeline: open on the first day any van is free.
+  const firstFreeDay = useMemo(() => {
+    const local = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: companyTimezone })
+    const ranges = [...tlBookings.map((b) => ({ v: b.vehicleId, s: local(b.pickupAt), e: local(b.returnAt) })),
+      ...allBlocks.map((b) => ({ v: b.vehicleId, s: local(b.startAt), e: local(b.endAt) }))]
+    for (let i = 0; i < daysForward; i++) {
+      const d = new Date(Date.parse(`${today}T00:00:00Z`) + i * 86_400_000).toISOString().slice(0, 10)
+      if (tlVehicles.some((v) => !ranges.some((r) => r.v === v.id && d >= r.s && d < r.e))) return d
+    }
+    return today
+  }, [tlBookings, allBlocks, tlVehicles, today, daysForward, companyTimezone])
   // One van shown: the preselected dates are that van's range. Several: the guest picks the van.
   const singleVehicleId = tlVehicles.length === 1 ? tlVehicles[0].id : formVehicles.length === 1 ? formVehicles[0].id : ''
   const [prefill, setPrefill] = useState<DayPrefill | null>(() => initialDates
@@ -98,28 +136,50 @@ export default function WidgetClient({
     <>
       {tlVehicles.length === 0 ? (
         <p style={{ fontSize: 14, color: '#888' }}>{t('noVehicles')}</p>
-      ) : tlVehicles.length === 1 ? (
-        <WidgetCalendar
-          vehicle={tlVehicles[0]}
-          bookings={tlBookings}
-          vehicleBlocks={tlBlocks}
-          companyTimezone={companyTimezone}
-          onDayClick={handleDayClick}
-          rangeSelection={rangeSelection ?? undefined}
-        />
+      ) : mode === 'search' ? (
+        <WidgetSearch vehicles={tlVehicles} bookings={tlBookings} blocks={allBlocks} companyTimezone={companyTimezone}
+          today={today} lastDate={lastDate} pricing={pricing}
+          onChoose={(vehicleId, pickupDate, returnDate) => {
+            setRangeSelection({ vehicleId, pickupDate, returnDate })
+            setPrefill((p) => ({ vehicleId, pickupDate, returnDate, seq: (p?.seq ?? 0) + 1 }))
+          }} />
+      ) : tlVehicles.length === 1 || phone ? (
+        <>
+          {tlVehicles.length > 1 && (
+            <label style={{ display: 'block', marginBottom: 12, fontSize: 13, fontWeight: 500, color: '#374151' }}>
+              {t('phoneVan')}
+              <select data-testid="widget-phone-van" value={phoneVan} onChange={(e) => setPhoneVan(e.target.value)}
+                style={{ display: 'block', width: '100%', marginTop: 4, padding: '8px 10px', fontSize: 14, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', fontFamily: 'inherit' }}>
+                {tlVehicles.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+              </select>
+            </label>
+          )}
+          <WidgetCalendar
+            key={tlVehicles.length === 1 ? tlVehicles[0].id : phoneVan}
+            vehicle={tlVehicles.find((v) => v.id === phoneVan) ?? tlVehicles[0]}
+            bookings={tlBookings}
+            vehicleBlocks={allBlocks}
+            companyTimezone={companyTimezone}
+            onDayClick={handleDayClick}
+            rangeSelection={rangeSelection ?? undefined}
+            bookingMonths={bookingMonths}
+          />
+        </>
       ) : (
         <WidgetTimeline
           vehicles={tlVehicles}
           bookings={tlBookings}
-          vehicleBlocks={tlBlocks}
+          vehicleBlocks={allBlocks}
           companyTimezone={companyTimezone}
           onDayClick={handleDayClick}
           rangeSelection={rangeSelection ?? undefined}
+          daysForward={daysForward}
+          scrollToDate={firstFreeDay}
         />
       )}
 
       {/* Legend — below calendar/timeline, above enquiry button */}
-      {tlVehicles.length > 0 && (
+      {tlVehicles.length > 0 && mode !== 'search' && (
         <div style={{ display: 'flex', gap: 20, marginTop: 16, flexWrap: 'wrap', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#555' }}>
             <div style={{ width: 16, height: 16, borderRadius: 4, border: '1.5px solid #ddd', background: '#fff', flexShrink: 0 }} />
@@ -155,6 +215,7 @@ export default function WidgetClient({
         prefill={prefill}
         pricing={pricing}
         requestOptions={requestOptions}
+        testToken={testToken}
       />
     </>
   )

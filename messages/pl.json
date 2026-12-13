@@ -3212,7 +3212,9 @@
       "unavailable": "Niedostępny"
     },
     "calendar": {
-      "pickupSelected": "Data odbioru wybrana — teraz kliknij datę zwrotu"
+      "pickupSelected": "Data odbioru wybrana — teraz kliknij datę zwrotu",
+      "prev": "Wcześniej",
+      "next": "Później"
     },
     "enquiry": {
       "ctaButton": "Sprawdź dostępność / Zapytaj",
@@ -3314,10 +3316,23 @@
         "extras": "Dodatki",
         "details": "Twoje dane"
       },
-      "addContact": "+ Dodaj telefon lub wiadomość (opcjonalnie)"
+      "addContact": "+ Dodaj telefon lub wiadomość (opcjonalnie)",
+      "testSuccess": "Prośba testowa zapisana. W Prośbach jest oznaczona TEST, nie wysłano e-maili."
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
-    "pickReturn": "Teraz stuknij datę zwrotu."
+    "pickReturn": "Teraz stuknij datę zwrotu.",
+    "testBanner": "Tryb testowy: prośby z tej strony są oznaczane TEST i nie są wysyłane e-maile.",
+    "phoneVan": "Wybierz pojazd",
+    "search": {
+      "go": "Szukaj",
+      "errorDates": "Wybierz datę odbioru i późniejszą datę zwrotu.",
+      "errorWindow": "Rezerwacje są możliwe od dziś do ostatniej daty w kalendarzu.",
+      "free": "Wolny w Twoim terminie",
+      "freeFor": "Wolny w Twoim terminie · {total}",
+      "minStay": "Minimalny pobyt {n} nocy w tym terminie",
+      "taken": "Niedostępny w tym terminie",
+      "choose": "Poproś o ten pojazd"
+    }
   },
   "staffPricing": {
     "title": "Cennik",
@@ -3727,6 +3742,12 @@
       "label": "Rabat",
       "percent": "{name}: −{percent}% od wynajmu",
       "amount": "{name}: −{amount} od wynajmu"
+    },
+    "test": {
+      "badge": "Prośba TEST (z linku Przetestuj widget, bez e-maili)",
+      "delete": "Usuń prośbę testową",
+      "deleted": "Prośba testowa usunięta.",
+      "deleteFailed": "Nie udało się usunąć prośby testowej."
     }
   },
   "staffNotifications": {
@@ -6016,5 +6037,21 @@
     "fromRequest": "Cena tej rezerwacji została potwierdzona przy prośbie gościa. Aby ją zmienić, wpisz powyżej uzgodnioną cenę.",
     "none": "Brak rabatu.",
     "help": "Tylko od ceny wynajmu, w sumie, umowie i Przychodach. Uzgodniona cena ma pierwszeństwo."
+  },
+  "widgetRules": {
+    "title": "Zasady rezerwacji",
+    "months": "Ile miesięcy naprzód",
+    "minStay": "Minimalny pobyt, gdy podróż obejmuje kilka sezonów",
+    "rule": {
+      "pickup": "Minimum sezonu dnia odbioru",
+      "longest": "Najdłuższe minimum ze wszystkich sezonów podróży"
+    },
+    "help": "Goście mogą przeglądać terminy i prosić o nie do tylu miesięcy naprzód. Późniejsze dni i dni bez ceny dla pojazdu są pokazane jako niedostępne.",
+    "monthsInvalid": "Wpisz od 1 do 36 miesięcy.",
+    "save": "Zapisz zasady",
+    "saved": "Zasady zapisane.",
+    "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "testButton": "Przetestuj widget",
+    "testHelp": "Otwórz ten link, aby wypróbować widget jak gość. Działa 24 godziny. Prośby z niego są oznaczone TEST w Prośbach, nie są wysyłane e-maile, a usuniesz je jednym kliknięciem. Nie udostępniaj go."
   }
 }

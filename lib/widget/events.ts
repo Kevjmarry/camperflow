@@ -3,10 +3,11 @@
 // (no name, e-mail or phone): only the step, the vehicle and the dates.
 //   { type: 'camperflow-widget-event', event, vehicleId?, from?, to?, nights?, value?, currency? }
 // value + currency (quoted total) only on request_sent, and only when the company shows prices.
+// search_done (search embed, 176) carries from, to and results (number of free vans).
 
 export const WIDGET_EVENT_MESSAGE = 'camperflow-widget-event'
 
-export type WidgetEventName = 'widget_opened' | 'dates_selected' | 'request_sent' | 'enquiry_sent'
+export type WidgetEventName = 'widget_opened' | 'dates_selected' | 'request_sent' | 'enquiry_sent' | 'search_done'
 
 export interface WidgetEventData {
   vehicleId?: string
@@ -14,6 +15,8 @@ export interface WidgetEventData {
   to?: string
   value?: number | null
   currency?: string | null
+  /** search_done (176): how many vans are free for the searched dates. */
+  results?: number
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -34,6 +37,7 @@ export function postWidgetEvent(event: WidgetEventName, data: WidgetEventData = 
     const n = nightsBetween(data.from, data.to)
     if (n) msg.nights = n
   }
+  if (typeof data.results === 'number' && Number.isInteger(data.results) && data.results >= 0) msg.results = data.results
   if (typeof data.value === 'number' && Number.isFinite(data.value) && data.value >= 0 && data.currency && /^[A-Z]{3}$/.test(data.currency)) {
     msg.value = Math.round(data.value * 100) / 100
     msg.currency = data.currency

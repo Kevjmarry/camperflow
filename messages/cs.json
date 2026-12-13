@@ -3212,7 +3212,9 @@
       "unavailable": "Nedostupné"
     },
     "calendar": {
-      "pickupSelected": "Datum vyzvednutí vybráno — nyní klikněte na datum vrácení"
+      "pickupSelected": "Datum vyzvednutí vybráno — nyní klikněte na datum vrácení",
+      "prev": "Dříve",
+      "next": "Později"
     },
     "enquiry": {
       "ctaButton": "Ověřit dostupnost / Nezávazná poptávka",
@@ -3314,10 +3316,23 @@
         "extras": "Doplňky",
         "details": "Vaše údaje"
       },
-      "addContact": "+ Přidat telefon nebo zprávu (volitelné)"
+      "addContact": "+ Přidat telefon nebo zprávu (volitelné)",
+      "testSuccess": "Testovací žádost uložena. V Žádostech je označena TEST a neodeslaly se žádné e-maily."
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
-    "pickReturn": "Teď klepněte na datum vrácení."
+    "pickReturn": "Teď klepněte na datum vrácení.",
+    "testBanner": "Testovací režim: žádosti z této stránky jsou označeny TEST a neposílají se žádné e-maily.",
+    "phoneVan": "Vyberte vozidlo",
+    "search": {
+      "go": "Hledat",
+      "errorDates": "Vyberte datum vyzvednutí a pozdější datum vrácení.",
+      "errorWindow": "Rezervace jsou možné od dneška do posledního data v kalendáři.",
+      "free": "Volné ve vašem termínu",
+      "freeFor": "Volné ve vašem termínu · {total}",
+      "minStay": "Minimální pobyt {n} nocí pro tento termín",
+      "taken": "V tomto termínu nedostupné",
+      "choose": "Požádat o toto vozidlo"
+    }
   },
   "staffPricing": {
     "title": "Ceník",
@@ -3727,6 +3742,12 @@
       "label": "Sleva",
       "percent": "{name}: −{percent} % z pronájmu",
       "amount": "{name}: −{amount} z pronájmu"
+    },
+    "test": {
+      "badge": "TEST žádost (přes odkaz Otestovat widget, bez e-mailů)",
+      "delete": "Smazat testovací žádost",
+      "deleted": "Testovací žádost smazána.",
+      "deleteFailed": "Testovací žádost se nepodařilo smazat."
     }
   },
   "staffNotifications": {
@@ -6016,5 +6037,21 @@
     "fromRequest": "Cena této rezervace byla potvrzena při žádosti hosta. Chcete-li ji změnit, zadejte výše dohodnutou cenu.",
     "none": "Bez slevy.",
     "help": "Jen z ceny pronájmu, v celkové ceně, smlouvě a v Příjmech. Dohodnutá cena má přednost."
+  },
+  "widgetRules": {
+    "title": "Pravidla rezervací",
+    "months": "Kolik měsíců dopředu",
+    "minStay": "Minimální pobyt, když cesta přechází sezóny",
+    "rule": {
+      "pickup": "Minimum sezóny, ve které je den vyzvednutí",
+      "longest": "Nejdelší minimum ze všech sezón cesty"
+    },
+    "help": "Hosté mohou prohlížet a žádat o termíny až tolik měsíců dopředu. Pozdější dny a dny bez ceny pro vozidlo se zobrazí jako nedostupné.",
+    "monthsInvalid": "Zadejte 1 až 36 měsíců.",
+    "save": "Uložit pravidla",
+    "saved": "Pravidla uložena.",
+    "saveFailed": "Uložení selhalo. Zkuste znovu.",
+    "testButton": "Otestovat widget",
+    "testHelp": "Otevřete tento odkaz a vyzkoušejte widget jako host. Platí 24 hodin. Žádosti přes něj jsou v Žádostech označeny TEST, neposílají se e-maily a smažete je jedním klikem. Nesdílejte ho."
   }
 }
