@@ -2993,7 +2993,8 @@
         "failed": "Něco se pokazilo. Nic nebylo odesláno; zkuste znovu."
       },
       "cannotPick": "Odhlásil(a) se z nabídek nebo je označen(a) „nekontaktovat“"
-    }
+    },
+    "importButton": "Importovat klienty"
   },
   "staffCustomerDetail": {
     "notFound": "Zákazník nenalezen.",
@@ -5818,5 +5819,80 @@
     },
     "pricesThenSave": "Vyplněné ceny se zobrazí v kartách níže. Uložte je tlačítkem Uložit ceny.",
     "faqThenSave": "Přidané otázky jdou do FAQ ({lang}) níže. Uložte je tlačítkem Uložit změny."
+  },
+  "customerImport": {
+    "back": "Zpět na klienty",
+    "title": "Import klientů (CSV)",
+    "intro": "Nahrajte export kontaktů z Bookingmood nebo jakékoli CSV se jménem a e-mailem nebo telefonem. Nic se neuloží, dokud nestisknete Použít. Stávající klienti se hledají podle e-mailu, pak telefonu, nikdy podle jména, a doplní se jen jejich prázdná pole.",
+    "managersOnly": "Klienty mohou importovat jen manažeři.",
+    "choose": "Vybrat CSV soubor",
+    "chooseOther": "Vybrat jiný soubor",
+    "working": "Zpracovává se…",
+    "format": {
+      "bookingmood_contacts": "{file}: kontakty Bookingmood, {lines} řádků",
+      "csv": "{file}: CSV, {lines} řádků"
+    },
+    "smsNote": "Souhlas se SMS v Bookingmood není souhlas s marketingem. Importovaní zájemci nedostanou nabídkové e-maily, pokud soubor nemá sloupec se souhlasem s marketingem.",
+    "chip": {
+      "total": "{n} celkem",
+      "create": "{n} nových",
+      "update": "{n} doplnit",
+      "skip": "{n} přeskočených",
+      "error": "{n} chyb"
+    },
+    "col": {
+      "name": "Jméno",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "company": "Firma",
+      "action": "Akce",
+      "issue": "Poznámka"
+    },
+    "action": {
+      "create": "Nový",
+      "update": "Doplnit",
+      "skip": "Přeskočit",
+      "error": "Chyba"
+    },
+    "reason": {
+      "empty": "Bez jména, e-mailu i telefonu",
+      "test": "Vypadá jako testovací řádek (zaškrtněte, chcete-li ho importovat)",
+      "up_to_date": "Už je klient, nic nového",
+      "email_invalid": "E-mail není platný"
+    },
+    "warning": {
+      "phone_invalid": "Telefon nerozpoznán, ponechán prázdný",
+      "phone_placeholder": "Zástupný telefon, ponechán prázdný",
+      "email_from_company": "E-mail převzat z pole firma",
+      "no_contact": "Bez e-mailu a telefonu"
+    },
+    "merged": "Sloučeno {n} řádků",
+    "fills": "Doplní: {fields}",
+    "optInYes": "Souhlas s marketingem: ano",
+    "optInNo": "Souhlas s marketingem: ne",
+    "field": {
+      "full_name": "jméno",
+      "email": "e-mail",
+      "phone": "telefon",
+      "company_name": "firma",
+      "notes": "poznámky",
+      "address": "adresa",
+      "language": "jazyk",
+      "source_type": "zdroj",
+      "source_contact_id": "ID zdroje",
+      "source_created_at": "původní datum",
+      "marketing_opt_in": "souhlas s marketingem"
+    },
+    "pick": "Importovat {name}",
+    "apply": "Použít {n} změn",
+    "result": "Hotovo: {created} nových, {updated} doplněných, {unchanged} beze změny, {errors} chyb.",
+    "toCustomers": "Přejít na klienty",
+    "errors": {
+      "tooBig": "Soubor je větší než 5 MB.",
+      "tooMany": "Soubor má více než 2 000 klientů. Rozdělte ho a importujte po částech.",
+      "unknownFormat": "Tento soubor není rozpoznán. Potřebuje hlavičku se sloupcem jméno (nebo jméno a příjmení) a e-mail nebo telefon.",
+      "readFailed": "Soubor se nepodařilo přečíst.",
+      "applyFailed": "Import selhal. Neuložilo se nic nebo jen část; otevřete soubor znovu a uvidíte, co zbývá."
+    }
   }
 }

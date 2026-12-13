@@ -10,6 +10,7 @@ import PageContainer from "@/components/PageContainer";
 import { useTranslations } from "next-intl";
 import BackLink from "@/components/staff/BackLink";
 import WhatsAppLink from "@/components/WhatsAppLink";
+import { isPlaceholderName, isPlaceholderPhone } from "@/lib/customers/placeholders";
 
 // Clients list (density audit, Kevin 2026-12-07): grouped by what matters today — on rent now,
 // coming up, recent guests, everyone else (folded). Phones get a card per client, wide screens a
@@ -145,7 +146,12 @@ export default function CustomersPage() {
   const rows = useMemo(() => buildRows(customers, bookings, now), [customers, bookings, now]);
   // Clients with a finished trip get the returning-guest offer (exact state is on their profile).
   const returning = useMemo(() => new Set(bookings.filter((b) => b.status === "completed").map((b) => b.customer_id)), [bookings]);
-  const badge = (id: string) => returningPercent != null && returning.has(id) && (
+  // Never on a placeholder client ("Unknown guest" / filler phone): that's many guests, not one.
+  const realClient = (id: string) => {
+    const c = byId.get(id);
+    return !!c && !isPlaceholderName(c.full_name) && (!!c.email || !isPlaceholderPhone(c.phone));
+  };
+  const badge = (id: string) => returningPercent != null && returning.has(id) && realClient(id) && (
     <span data-testid={`customer-returning-${id}`} style={{ fontSize: "11px", fontWeight: 600, padding: "1px 6px", borderRadius: 999, background: "rgb(var(--success) / 0.12)", color: "rgb(var(--success))", whiteSpace: "nowrap" }}>
       {t("list.returning", { percent: returningPercent })}
     </span>
@@ -333,12 +339,19 @@ export default function CustomersPage() {
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
             <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
+            <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+            {canManage && (
+              <Link href={`/${locale}/staff/customers/import`} data-testid="customers-import" className="btn btn-secondary">
+                {t("importButton")}
+              </Link>
+            )}
             {canManage && customers.length > 0 && (
               <button type="button" data-testid="offer-start" className={selecting ? "btn btn-secondary" : "btn btn-primary"}
                 onClick={() => { setSelecting(!selecting); setSelected(new Set()); }}>
                 {selecting ? t("offer.cancel") : t("offer.start")}
               </button>
             )}
+            </div>
           </div>
           {selecting && (
             <p data-testid="offer-help" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("offer.help")}</p>

@@ -2993,7 +2993,8 @@
         "failed": "Coś poszło nie tak. Nic nie wysłano; spróbuj ponownie."
       },
       "cannotPick": "Wypisał(a) się z ofert lub oznaczony(a) „nie kontaktować”"
-    }
+    },
+    "importButton": "Importuj klientów"
   },
   "staffCustomerDetail": {
     "notFound": "Nie znaleziono klienta.",
@@ -5818,5 +5819,80 @@
     },
     "pricesThenSave": "Wpisane ceny pojawią się w kartach poniżej. Zapisz je przyciskiem Zapisz ceny.",
     "faqThenSave": "Dodane pytania trafią do FAQ ({lang}) poniżej. Zapisz je przyciskiem Zapisz zmiany."
+  },
+  "customerImport": {
+    "back": "Wróć do klientów",
+    "title": "Import klientów (CSV)",
+    "intro": "Wgraj eksport kontaktów z Bookingmood lub dowolny CSV z imieniem i e-mailem lub telefonem. Nic nie zostanie zapisane, dopóki nie klikniesz Zastosuj. Istniejący klienci są rozpoznawani po e-mailu, potem telefonie, nigdy po nazwisku, i uzupełniane są tylko ich puste pola.",
+    "managersOnly": "Tylko menedżerowie mogą importować klientów.",
+    "choose": "Wybierz plik CSV",
+    "chooseOther": "Wybierz inny plik",
+    "working": "Przetwarzanie…",
+    "format": {
+      "bookingmood_contacts": "{file}: kontakty Bookingmood, {lines} wierszy",
+      "csv": "{file}: CSV, {lines} wierszy"
+    },
+    "smsNote": "Zgoda na SMS w Bookingmood nie jest zgodą marketingową. Zaimportowani zainteresowani nie dostaną e-maili z ofertami, chyba że plik ma kolumnę ze zgodą marketingową.",
+    "chip": {
+      "total": "{n} razem",
+      "create": "{n} nowych",
+      "update": "{n} do uzupełnienia",
+      "skip": "{n} pominiętych",
+      "error": "{n} błędów"
+    },
+    "col": {
+      "name": "Imię i nazwisko",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "company": "Firma",
+      "action": "Akcja",
+      "issue": "Uwagi"
+    },
+    "action": {
+      "create": "Nowy",
+      "update": "Uzupełnij",
+      "skip": "Pomiń",
+      "error": "Błąd"
+    },
+    "reason": {
+      "empty": "Brak imienia, e-maila i telefonu",
+      "test": "Wygląda na wiersz testowy (zaznacz, aby mimo to zaimportować)",
+      "up_to_date": "Już jest klientem, nic nowego",
+      "email_invalid": "Nieprawidłowy e-mail"
+    },
+    "warning": {
+      "phone_invalid": "Nierozpoznany telefon, pozostawiono pusty",
+      "phone_placeholder": "Zastępczy telefon, pozostawiono pusty",
+      "email_from_company": "E-mail przeniesiony z pola firma",
+      "no_contact": "Brak e-maila i telefonu"
+    },
+    "merged": "Scalono {n} wierszy",
+    "fills": "Uzupełni: {fields}",
+    "optInYes": "Zgoda marketingowa: tak",
+    "optInNo": "Zgoda marketingowa: nie",
+    "field": {
+      "full_name": "imię i nazwisko",
+      "email": "e-mail",
+      "phone": "telefon",
+      "company_name": "firma",
+      "notes": "notatki",
+      "address": "adres",
+      "language": "język",
+      "source_type": "źródło",
+      "source_contact_id": "ID źródła",
+      "source_created_at": "pierwotna data",
+      "marketing_opt_in": "zgoda marketingowa"
+    },
+    "pick": "Importuj {name}",
+    "apply": "Zastosuj {n} zmian",
+    "result": "Gotowe: {created} nowych, {updated} uzupełnionych, {unchanged} bez zmian, {errors} błędów.",
+    "toCustomers": "Przejdź do klientów",
+    "errors": {
+      "tooBig": "Plik jest większy niż 5 MB.",
+      "tooMany": "Plik ma ponad 2000 klientów. Podziel go i zaimportuj części.",
+      "unknownFormat": "Nie rozpoznano pliku. Potrzebny jest wiersz nagłówka z imieniem (lub imieniem i nazwiskiem) oraz kolumną e-mail lub telefon.",
+      "readFailed": "Nie udało się odczytać pliku.",
+      "applyFailed": "Import się nie powiódł. Nic lub tylko część została zapisana; otwórz plik ponownie, aby zobaczyć resztę."
+    }
   }
 }

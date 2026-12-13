@@ -2993,7 +2993,8 @@
         "failed": "Something went wrong. Nothing was sent; try again."
       },
       "cannotPick": "Opted out of offers or flagged \"don't contact\""
-    }
+    },
+    "importButton": "Import customers"
   },
   "staffCustomerDetail": {
     "notFound": "Customer not found.",
@@ -5818,5 +5819,80 @@
     },
     "pricesThenSave": "Filled prices appear in the cards below. Press Save prices to keep them.",
     "faqThenSave": "Added questions go into the {lang} FAQ below. Press Save changes to keep them."
+  },
+  "customerImport": {
+    "back": "Back to customers",
+    "title": "Import customers (CSV)",
+    "intro": "Upload a Bookingmood contacts export or any CSV with a name and an e-mail or phone. Nothing is saved until you press Apply. Existing clients are matched by e-mail, then phone, never by name, and only their empty fields are filled.",
+    "managersOnly": "Only managers can import customers.",
+    "choose": "Choose CSV file",
+    "chooseOther": "Choose another file",
+    "working": "Working…",
+    "format": {
+      "bookingmood_contacts": "{file}: Bookingmood contacts, {lines} rows",
+      "csv": "{file}: CSV, {lines} rows"
+    },
+    "smsNote": "Bookingmood's SMS opt-in is not consent to marketing. Imported leads get no offer emails unless the file has a marketing opt-in column.",
+    "chip": {
+      "total": "{n} total",
+      "create": "{n} to create",
+      "update": "{n} to update",
+      "skip": "{n} skipped",
+      "error": "{n} errors"
+    },
+    "col": {
+      "name": "Name",
+      "email": "E-mail",
+      "phone": "Phone",
+      "company": "Company",
+      "action": "Action",
+      "issue": "Issue"
+    },
+    "action": {
+      "create": "Create",
+      "update": "Update",
+      "skip": "Skip",
+      "error": "Error"
+    },
+    "reason": {
+      "empty": "No name, e-mail or phone",
+      "test": "Looks like a test row (tick to import it anyway)",
+      "up_to_date": "Already a client, nothing new",
+      "email_invalid": "E-mail is not valid"
+    },
+    "warning": {
+      "phone_invalid": "Phone not recognised, left empty",
+      "phone_placeholder": "Placeholder phone, left empty",
+      "email_from_company": "E-mail taken from the company field",
+      "no_contact": "No e-mail or phone"
+    },
+    "merged": "Merged {n} rows",
+    "fills": "Fills: {fields}",
+    "optInYes": "Marketing opt-in: yes",
+    "optInNo": "Marketing opt-in: no",
+    "field": {
+      "full_name": "name",
+      "email": "e-mail",
+      "phone": "phone",
+      "company_name": "company",
+      "notes": "notes",
+      "address": "address",
+      "language": "language",
+      "source_type": "source",
+      "source_contact_id": "source id",
+      "source_created_at": "original date",
+      "marketing_opt_in": "marketing opt-in"
+    },
+    "pick": "Import {name}",
+    "apply": "Apply {n} changes",
+    "result": "Done: {created} created, {updated} updated, {unchanged} unchanged, {errors} errors.",
+    "toCustomers": "Go to customers",
+    "errors": {
+      "tooBig": "The file is larger than 5 MB.",
+      "tooMany": "The file has more than 2,000 clients. Split it and import the parts.",
+      "unknownFormat": "This file isn't recognised. It needs a header row with a name (or first and last name) and an e-mail or phone column.",
+      "readFailed": "The file couldn't be read.",
+      "applyFailed": "The import failed. Nothing or only part was saved; open the file again to see what is left."
+    }
   }
 }

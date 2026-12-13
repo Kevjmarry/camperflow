@@ -7,6 +7,7 @@ import { getTranslations } from "next-intl/server";
 import { whatsappLink } from "@/lib/customers/whatsapp";
 import ConfirmSubmitButton from "@/components/staff/customers/ConfirmSubmitButton";
 import WhatsAppLink from "@/components/WhatsAppLink";
+import { isPlaceholderName, isPlaceholderPhone } from "@/lib/customers/placeholders";
 
 export const dynamic = "force-dynamic";
 
@@ -287,7 +288,8 @@ export default async function CustomerDetailPage({
   let discount: DiscountState = "off";
   let validUntil: Date | null = null;
   if (percent != null) {
-    if (!lastFinished) discount = "none";
+    // A placeholder client ("Unknown guest" / filler phone) stands for many guests: no offer.
+    if (!lastFinished || isPlaceholderName(customer.full_name) || (!customer.email && isPlaceholderPhone(customer.phone))) discount = "none";
     else {
       validUntil = addMonths(lastFinished.return_at!, months);
       if (uses.some((u) => u.rebook_booking_id === lastFinished.id && isUse(u))) discount = "used";
