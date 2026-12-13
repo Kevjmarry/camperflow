@@ -80,3 +80,11 @@ test('"Request booking" after the first tap opens the form with the pickup date 
   await expect(page.locator('#wf-pickup')).toHaveValue(from);
   await expect(page.locator('#wf-return')).toHaveValue('');
 });
+
+test('the timeline is one white surface, so its top-left corner never stands out on a tinted page', async ({ page }) => {
+  await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
+  const tl = page.getByTestId('widget-timeline');
+  await expect(tl.or(page.getByTestId('widget-day').first())).toBeVisible({ timeout: 60_000 });
+  test.skip((await tl.count()) === 0, 'only one van in the demo widget (month calendar)');
+  await expect(tl).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
