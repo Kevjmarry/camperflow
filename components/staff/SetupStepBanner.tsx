@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl'
 
 // Epic setup (items 19–21): a page opened from the setup guide (?setup=<key>&step=<n>&of=<total>)
 // says which step it is, what this step needs, and links back to the guide.
-const KEYS = ['documents', 'company', 'vehicles', 'prices', 'extras', 'terms', 'contract', 'checklists', 'guest', 'import', 'team', 'notifications', 'widget', 'website']
+const KEYS = ['documents', 'company', 'addons', 'vehicles', 'prices', 'extras', 'terms', 'contract', 'checklists', 'guest', 'import', 'team', 'notifications', 'widget', 'website']
 
 export default function SetupStepBanner() {
   const params = useSearchParams()

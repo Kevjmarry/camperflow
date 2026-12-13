@@ -1207,6 +1207,10 @@
           "item1": "Vložte widget na web a vyberte analytický nástroj (Tag Manager nebo Google Analytics).",
           "item2": "Zapněte „odkud přicházejí poptávky“ a přidejte jeden řádek do cookie lišty.",
           "item3": "Jednou za týden či dva: Přehledy → Export a soubor nahrajte do Google Ads."
+        },
+        "addons": {
+          "title": "Vyberte si doplňky",
+          "help": "Každý tarif obsahuje provoz, checklisty, předávky a stránky pro hosty. Dva doplňky odemknou víc. Během zkušebního období jsou oba zapnuté, takže si můžete vyzkoušet všechno; při předplatném si vyberete, které si necháte."
         }
       },
       "justMe": "Zatím jsem na to sám/sama",
@@ -1214,7 +1218,28 @@
         "step": "Krok nastavení",
         "stepOf": "Krok nastavení {step} z {of}",
         "back": "Zpět na průvodce nastavením"
-      }
+      },
+      "addons": {
+        "online_booking": {
+          "name": "Online rezervace",
+          "unlocks": "Odemkne: rezervační widget na vašem webu, ceny a sezóny, doplňky a balíčky, žádosti o rezervaci, slevové kódy a analytiku.",
+          "forWho": "Pro vás, pokud mají hosté na vašem webu vidět ceny a žádat o termíny."
+        },
+        "digital_contracts": {
+          "name": "Digitální smlouvy",
+          "unlocks": "Odemkne: podmínky, které hosté přijmou při rezervaci, smlouvy podepsané na tabletu při předání a balík důkazů.",
+          "forWho": "Pro vás, pokud už nechcete tisknout smlouvy."
+        },
+        "state": {
+          "on": "Zapnuto",
+          "off": "Vypnuto"
+        },
+        "trial": "Zkušební období: zbývá {days} dní"
+      },
+      "lockedTitle": "Potřebuje doplněk",
+      "lockedHelp": "Tyto kroky se zobrazí, jakmile bude jejich doplněk zapnutý.",
+      "lockedReason": "Součást doplňku {addon}. Zapněte ho ve Vašem tarifu, abyste to mohli nastavit.",
+      "lockedOpen": "Zobrazit Váš tarif"
     },
     "bookingBlockWarning": {
       "message": "Toto vozidlo je zavřené nebo blokované od {from} do {to} ({reason}). Pokud to tak chcete, můžete přesto uložit.",

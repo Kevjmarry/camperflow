@@ -172,7 +172,7 @@ export default function YourPlan() {
         </div>
       )}
 
-      <div style={card} data-testid="your-plan-addons">
+      <div style={card} id="your-plan-addons" data-testid="your-plan-addons">
         <strong style={{ fontSize: 14 }}>{t('addonsTitle')}</strong>
         {PAID_ADDONS.map((k) => {
           const s = addonState(k)

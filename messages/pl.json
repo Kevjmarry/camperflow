@@ -1207,6 +1207,10 @@
           "item1": "Wstaw widżet na stronę i wybierz narzędzie analityczne (Tag Manager lub Google Analytics).",
           "item2": "Włącz „skąd przychodzą zapytania” i dodaj jedną linię do banera cookies.",
           "item3": "Co tydzień lub dwa: Raporty → Eksport, potem wgraj plik w Google Ads."
+        },
+        "addons": {
+          "title": "Wybierz dodatki",
+          "help": "Każdy plan obejmuje operacje, checklisty, przekazania i strony dla gości. Dwa dodatki odblokowują więcej. W bezpłatnym okresie próbnym oba są włączone, więc możesz wypróbować wszystko; przy subskrypcji wybierasz, które zachować."
         }
       },
       "justMe": "Na razie tylko ja",
@@ -1214,7 +1218,28 @@
         "step": "Krok konfiguracji",
         "stepOf": "Krok konfiguracji {step} z {of}",
         "back": "Wróć do przewodnika"
-      }
+      },
+      "addons": {
+        "online_booking": {
+          "name": "Rezerwacje online",
+          "unlocks": "Odblokowuje: widget rezerwacji na Twojej stronie, ceny i sezony, dodatki i pakiety, prośby o rezerwację, kody rabatowe i analitykę.",
+          "forWho": "Dla Ciebie, jeśli goście mają widzieć ceny i prosić o terminy na Twojej stronie."
+        },
+        "digital_contracts": {
+          "name": "Umowy cyfrowe",
+          "unlocks": "Odblokowuje: regulamin akceptowany przy rezerwacji, umowy podpisywane na tablecie przy przekazaniu i pakiet dowodów.",
+          "forWho": "Dla Ciebie, jeśli chcesz przestać drukować umowy."
+        },
+        "state": {
+          "on": "Włączony",
+          "off": "Wyłączony"
+        },
+        "trial": "Okres próbny: zostało {days} dni"
+      },
+      "lockedTitle": "Wymaga dodatku",
+      "lockedHelp": "Te kroki pojawią się, gdy ich dodatek zostanie włączony.",
+      "lockedReason": "Część dodatku {addon}. Włącz go w Twoim planie, aby to skonfigurować.",
+      "lockedOpen": "Zobacz Twój plan"
     },
     "bookingBlockWarning": {
       "message": "Ten pojazd jest zamknięty lub zablokowany od {from} do {to} ({reason}). Jeśli tak chcesz, możesz mimo to zapisać.",

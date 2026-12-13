@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import type { GuideStep, SetupGuide, SetupState } from '@/lib/staff/getSetupProgress'
+import type { GuideStep, GuideAddon, SetupGuide, SetupState } from '@/lib/staff/getSetupProgress'
 import WebmasterLinkButton from '@/components/staff/WebmasterLinkButton'
 
 // Setup guide (154). Progress lives in company_settings.setup_state (own company, manager session):
@@ -17,6 +17,7 @@ const muted: React.CSSProperties = { fontSize: '13px', color: 'rgb(var(--muted))
 
 export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
   const t = useTranslations('staff.setupGuide')
+  const locale = useLocale()
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
   const [state, setState] = useState<SetupState>(guide.state)
@@ -61,6 +62,40 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
   const unskip = (key: string) => save({ ...state, seen: true, skipped: without(state.skipped, key) })
   const markDone = (key: string) => save({ ...state, seen: true, done: [...without(state.done, key), key], skipped: without(state.skipped, key) })
   const undoDone = (key: string) => save({ ...state, seen: true, done: without(state.done, key) })
+
+  // Add-ons step: what each paid add-on unlocks and whether it is on, in trial or off.
+  const addonState = (a: GuideAddon) => a.state === 'trial' ? t('addons.trial', { days: a.days }) : t(`addons.state.${a.state}`)
+  const addonList = (
+    <ul data-testid="guide-addons" style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+      {guide.addons.map((a) => (
+        <li key={a.key} data-testid={`guide-addon-${a.key}`} data-state={a.state}
+          style={{ border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', padding: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+            <strong style={{ fontSize: 14 }}>{t(`addons.${a.key}.name`)}</strong>
+            <span style={{ fontSize: 13, fontWeight: 600, color: a.state === 'off' ? 'rgb(var(--muted))' : 'rgb(var(--success))' }}>{addonState(a)}</span>
+          </div>
+          <span style={{ fontSize: 13 }}>{t(`addons.${a.key}.unlocks`)}</span>
+          <span style={muted}>{t(`addons.${a.key}.forWho`)}</span>
+        </li>
+      ))}
+    </ul>
+  )
+  const lockedList = guide.locked.length > 0 && (
+    <section data-testid="guide-locked" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+      <h2 style={{ fontSize: '18px', margin: 0 }}>{t('lockedTitle')}</h2>
+      <p style={muted}>{t('lockedHelp')}</p>
+      {guide.locked.map((l) => (
+        <div key={l.key} data-testid={`guide-locked-${l.key}`} data-addon={l.addon} style={{ ...card, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', opacity: 0.85 }}>
+          <span aria-hidden style={{ fontSize: 16 }}>🔒</span>
+          <div style={{ flex: 1, minWidth: 180 }}>
+            <strong>{t(`steps.${l.key}.title`)}</strong>
+            <p style={muted}>{t('lockedReason', { addon: t(`addons.${l.addon}.name`) })}</p>
+          </div>
+          <Link href={`/${locale}/staff/settings/billing#your-plan-addons`} className="btn btn-secondary" data-testid={`guide-locked-open-${l.key}`} style={{ ...small, textDecoration: 'none' }}>{t('lockedOpen')}</Link>
+        </div>
+      ))}
+    </section>
+  )
 
   const meta = (s: GuideStep) => (
     <span style={{ fontSize: '12px', color: 'rgb(var(--muted))' }}>
@@ -119,6 +154,7 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
                 {meta(s)}
               </div>
               <p style={{ margin: 0, fontSize: '14px', color: 'rgb(var(--text))' }}>{t(`steps.${s.key}.help`)}</p>
+              {s.key === 'addons' && addonList}
               {s.key === 'website' && (
                 <>
                   <ol data-testid="guide-website-checklist" style={{ margin: 0, paddingLeft: 20, fontSize: 14, lineHeight: 1.7 }}>
@@ -144,6 +180,7 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
         </section>
       )}
       {todo.length > 0 && laterList}
+      {lockedList}
 
       {done.length > 0 && (
         <details data-testid="guide-done-list">

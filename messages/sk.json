@@ -1207,6 +1207,10 @@
           "item1": "Vložte widget na web a vyberte analytický nástroj (Tag Manager alebo Google Analytics).",
           "item2": "Zapnite „odkiaľ prichádzajú dopyty“ a pridajte jeden riadok do cookie lišty.",
           "item3": "Raz za týždeň či dva: Prehľady → Export a súbor nahrajte do Google Ads."
+        },
+        "addons": {
+          "title": "Vyberte si doplnky",
+          "help": "Každý balík obsahuje prevádzku, checklisty, odovzdávky a stránky pre hostí. Dva doplnky odomknú viac. Počas skúšobného obdobia sú oba zapnuté, takže si môžete vyskúšať všetko; pri predplatení si vyberiete, ktoré si necháte."
         }
       },
       "justMe": "Zatiaľ som na to sám/sama",
@@ -1214,7 +1218,28 @@
         "step": "Krok nastavenia",
         "stepOf": "Krok nastavenia {step} z {of}",
         "back": "Späť na sprievodcu nastavením"
-      }
+      },
+      "addons": {
+        "online_booking": {
+          "name": "Online rezervácie",
+          "unlocks": "Odomkne: rezervačný widget na vašom webe, ceny a sezóny, doplnky a balíčky, žiadosti o rezerváciu, zľavové kódy a analytiku.",
+          "forWho": "Pre vás, ak majú hostia na vašom webe vidieť ceny a žiadať o termíny."
+        },
+        "digital_contracts": {
+          "name": "Digitálne zmluvy",
+          "unlocks": "Odomkne: podmienky, ktoré hostia prijmú pri rezervácii, zmluvy podpísané na tablete pri odovzdaní a balík dôkazov.",
+          "forWho": "Pre vás, ak už nechcete tlačiť zmluvy."
+        },
+        "state": {
+          "on": "Zapnuté",
+          "off": "Vypnuté"
+        },
+        "trial": "Skúšobné obdobie: zostáva {days} dní"
+      },
+      "lockedTitle": "Potrebuje doplnok",
+      "lockedHelp": "Tieto kroky sa zobrazia, keď bude ich doplnok zapnutý.",
+      "lockedReason": "Súčasť doplnku {addon}. Zapnite ho vo Vašom balíku, aby ste to mohli nastaviť.",
+      "lockedOpen": "Zobraziť Váš balík"
     },
     "bookingBlockWarning": {
       "message": "Toto vozidlo je zatvorené alebo blokované od {from} do {to} ({reason}). Ak to tak chcete, môžete aj tak uložiť.",

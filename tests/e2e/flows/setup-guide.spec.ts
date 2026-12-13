@@ -199,3 +199,33 @@ test('Team has "Change my login email", which opens the own profile with the ema
   expect(page.url()).not.toContain('edit=email');
   // Nothing is saved: leave without saving.
 });
+
+test('the add-ons step explains each add-on; steps of an add-on that is off show as locked', async ({ page }) => {
+  await writeState({ seen: true, skipped: [], done: [] });
+  await page.goto(`/${LOCALE}/staff/setup`);
+  const step = page.getByTestId('guide-step-addons');
+  await expect(step).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('guide-badge-addons')).toHaveText('Optional');
+  for (const key of ['online_booking', 'digital_contracts']) {
+    const row = step.getByTestId(`guide-addon-${key}`);
+    await expect(row).toBeVisible();
+    const { data: on } = await db.rpc('company_has_addon', { p_company_id: DEMO_COMPANY_ID, p_addon_key: key });
+    if (on === true) await expect(row).not.toHaveAttribute('data-state', 'off');
+    else await expect(row).toHaveAttribute('data-state', 'off');
+    await expect(row).toContainText('Unlocks:');
+  }
+  // Locked steps match the add-ons that are off.
+  const { data: ob } = await db.rpc('company_has_addon', { p_company_id: DEMO_COMPANY_ID, p_addon_key: 'online_booking' });
+  const { data: dc } = await db.rpc('company_has_addon', { p_company_id: DEMO_COMPANY_ID, p_addon_key: 'digital_contracts' });
+  await expect(page.getByTestId('guide-locked-widget')).toHaveCount(ob === true ? 0 : 1);
+  await expect(page.getByTestId('guide-locked-contract')).toHaveCount(dc === true ? 0 : 1);
+  if (ob === true && dc === true) await expect(page.getByTestId('guide-locked')).toHaveCount(0);
+
+  // Opens Your plan with the step banner; "Mark as done" ticks it.
+  await expect(page.getByTestId('guide-open-addons')).toHaveAttribute('href', /\/staff\/settings\/billing\?setup=addons&step=\d+&of=\d+#your-plan-addons$/);
+  await page.getByTestId('guide-done-addons').click();
+  await expect(page.getByTestId('guide-step-addons')).toHaveCount(0, { timeout: 30_000 });
+  await expect.poll(async () => (await readState()).done ?? []).toContain('addons');
+  await page.goto(`/${LOCALE}/staff/settings/billing?setup=addons&step=3&of=14#your-plan-addons`);
+  await expect(page.getByTestId('setup-step-banner')).toContainText('Choose your add-ons', { timeout: 60_000 });
+});

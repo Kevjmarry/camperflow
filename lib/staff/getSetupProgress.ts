@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { PAID_ADDONS, daysLeft, type PaidAddon } from '@/lib/billing/catalog'
 
 // "Getting started" checklist on Operations: the few things a new company must set up, ticked
 // automatically from its own data, plus the optional settings that already have a default.
@@ -114,7 +115,7 @@ export async function getSetupProgress(locale: string): Promise<SetupProgress | 
 // Every step of setting up a company, in order, with what CamperFlow can tick by itself. Steps it
 // can't detect (checklists reviewed, widget on the website) are ticked by hand ("Mark as done").
 
-export type GuideStepKey = SetupStepKey | 'documents' | 'extras' | 'contract' | 'checklists' | 'import' | 'notifications' | 'widget' | 'website'
+export type GuideStepKey = SetupStepKey | 'addons' | 'documents' | 'extras' | 'contract' | 'checklists' | 'import' | 'notifications' | 'widget' | 'website'
 export interface GuideStep {
   key: GuideStepKey
   required: boolean
@@ -129,14 +130,18 @@ export interface GuideStep {
   /** For canMarkDone steps: done without the manual tick (e.g. a second staff member exists). */
   autoDone?: boolean
 }
-export interface SetupGuide { companyId: string; steps: GuideStep[]; state: SetupState }
+/** A paid add-on as the guide explains it: on (paid), in trial (days left) or off. */
+export interface GuideAddon { key: PaidAddon; state: 'on' | 'trial' | 'off'; days: number }
+/** A step hidden because its add-on is off; the guide shows it as locked with the reason. */
+export interface LockedStep { key: GuideStepKey; addon: PaidAddon }
+export interface SetupGuide { companyId: string; steps: GuideStep[]; state: SetupState; addons: GuideAddon[]; locked: LockedStep[] }
 
 export async function getSetupGuide(locale: string): Promise<SetupGuide | null> {
   const progress = await getSetupProgress(locale)
   if (!progress) return null
   const supabase = await createClient()
   const { companyId, state } = progress
-  const [booking, contracts, extras, contract, bookings, push, website, documents] = await Promise.all([
+  const [booking, contracts, extras, contract, bookings, push, website, documents, addonRows] = await Promise.all([
     supabase.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'online_booking' }),
     supabase.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'digital_contracts' }),
     supabase.from('extras').select('id', { count: 'exact', head: true }).eq('company_id', companyId),
@@ -151,6 +156,7 @@ export async function getSetupGuide(locale: string): Promise<SetupGuide | null> 
     supabase.from('company_settings').select('attribution_enabled').eq('id', companyId).maybeSingle(),
     // 168: the company's own documents, stored for the setup reader.
     supabase.from('company_documents').select('id', { count: 'exact', head: true }).eq('company_id', companyId),
+    supabase.from('company_addons').select('addon_key, enabled, trial_ends_at').eq('company_id', companyId).in('addon_key', PAID_ADDONS as unknown as string[]),
   ])
   const base = `/${locale}/staff`
   const core = new Map(progress.steps.map((s) => [s.key, s]))
@@ -166,6 +172,8 @@ export async function getSetupGuide(locale: string): Promise<SetupGuide | null> 
   // Epic setup (items 6, 23): the company's own documents first; what they say fills in later steps.
   add('documents', false, 10, `${base}/company#tab-documents`, (documents.count ?? 0) > 0)
   coreStep('company', 5)
+  // Add-ons (Kevin 2026-12-13): what each paid add-on unlocks, before the steps that depend on them.
+  add('addons', false, 3, `${base}/settings/billing#your-plan-addons`, null)
   coreStep('vehicles', 10)
   coreStep('prices', 10)
   if (booking.data === true) add('extras', false, 10, `${base}/pricing#extras`, (extras.count ?? 0) > 0)
@@ -183,5 +191,19 @@ export async function getSetupGuide(locale: string): Promise<SetupGuide | null> 
   if (booking.data === true) add('widget', false, 10, `${base}/addons`, null)
   if (booking.data === true) add('website', false, 15, `${base}/addons#website-setup`, website.data?.attribution_enabled === true)
 
-  return { companyId, steps, state }
+  // Add-on states for the explanation, and the steps their add-on hides (shown as locked).
+  const rows = (addonRows.data ?? []) as { addon_key: string; enabled: boolean; trial_ends_at: string | null }[]
+  const has = { online_booking: booking.data === true, digital_contracts: contracts.data === true } as Record<PaidAddon, boolean>
+  const addons: GuideAddon[] = PAID_ADDONS.map((key) => {
+    const row = rows.find((r) => r.addon_key === key)
+    if (!has[key]) return { key, state: 'off', days: 0 }
+    if (row?.trial_ends_at) return { key, state: 'trial', days: Math.max(0, daysLeft(row.trial_ends_at)) }
+    return { key, state: 'on', days: 0 }
+  })
+  const locked: LockedStep[] = [
+    ...(has.online_booking ? [] : (['prices', 'extras', 'widget', 'website'] as GuideStepKey[]).map((key) => ({ key, addon: 'online_booking' as PaidAddon }))),
+    ...(has.digital_contracts ? [] : (['terms', 'contract'] as GuideStepKey[]).map((key) => ({ key, addon: 'digital_contracts' as PaidAddon }))),
+  ]
+
+  return { companyId, steps, state, addons, locked }
 }

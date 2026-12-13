@@ -1207,6 +1207,10 @@
           "item1": "Widget auf der Website einbauen und das Analytics-Tool wählen (Tag Manager oder Google Analytics).",
           "item2": "„Herkunft der Anfragen erfassen“ einschalten und eine Zeile im Cookie-Banner ergänzen.",
           "item3": "Alle ein bis zwei Wochen: Berichte → Export, dann die Datei in Google Ads hochladen."
+        },
+        "addons": {
+          "title": "Zusatzmodule wählen",
+          "help": "Jeder Tarif enthält Betrieb, Checklisten, Übergaben und Gästeseiten. Zwei Zusatzmodule schalten mehr frei. In der kostenlosen Testphase sind beide an, damit Sie alles ausprobieren können; beim Abschluss wählen Sie, was Sie behalten."
         }
       },
       "justMe": "Vorerst nur ich",
@@ -1214,7 +1218,28 @@
         "step": "Einrichtungsschritt",
         "stepOf": "Einrichtungsschritt {step} von {of}",
         "back": "Zurück zur Einrichtung"
-      }
+      },
+      "addons": {
+        "online_booking": {
+          "name": "Online-Buchung",
+          "unlocks": "Schaltet frei: Buchungs-Widget auf Ihrer Website, Preise und Saisons, Extras und Pakete, Buchungsanfragen, Rabattcodes und Analyse.",
+          "forWho": "Für Sie, wenn Gäste auf Ihrer Website Preise sehen und Termine anfragen sollen."
+        },
+        "digital_contracts": {
+          "name": "Digitale Verträge",
+          "unlocks": "Schaltet frei: AGB, die Gäste bei der Buchung akzeptieren, Verträge, die bei der Übergabe auf dem Tablet unterschrieben werden, und das Nachweispaket.",
+          "forWho": "Für Sie, wenn Sie keine Verträge mehr drucken möchten."
+        },
+        "state": {
+          "on": "An",
+          "off": "Aus"
+        },
+        "trial": "Kostenlose Testphase: noch {days} Tage"
+      },
+      "lockedTitle": "Braucht ein Zusatzmodul",
+      "lockedHelp": "Diese Schritte erscheinen, sobald ihr Zusatzmodul an ist.",
+      "lockedReason": "Teil von {addon}. Schalten Sie es unter Ihr Tarif ein, um dies einzurichten.",
+      "lockedOpen": "Ihr Tarif ansehen"
     },
     "bookingBlockWarning": {
       "message": "Dieses Fahrzeug ist vom {from} bis {to} geschlossen oder gesperrt ({reason}). Sie können trotzdem speichern, wenn Sie das möchten.",

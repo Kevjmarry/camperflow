@@ -1207,6 +1207,10 @@
           "item1": "Put the widget on your website and choose your analytics tool (Tag Manager or Google Analytics).",
           "item2": "Turn on \"where requests come from\" and add one line to the cookie banner.",
           "item3": "Every week or two: Reports → Export, then upload the file in Google Ads."
+        },
+        "addons": {
+          "title": "Choose your add-ons",
+          "help": "Every plan includes operations, checklists, handovers and guest pages. Two add-ons unlock more. During your free trial both are on, so you can try everything; you choose which to keep when you subscribe."
         }
       },
       "justMe": "It's just me for now",
@@ -1214,7 +1218,28 @@
         "step": "Setup step",
         "stepOf": "Setup step {step} of {of}",
         "back": "Back to setup guide"
-      }
+      },
+      "addons": {
+        "online_booking": {
+          "name": "Online booking",
+          "unlocks": "Unlocks: the booking widget on your website, prices and seasons, extras and packages, booking requests, discount codes and analytics.",
+          "forWho": "For you if guests should see prices and request dates on your website."
+        },
+        "digital_contracts": {
+          "name": "Digital contracts",
+          "unlocks": "Unlocks: terms guests accept when booking, contracts signed on the tablet at handover, and the evidence package.",
+          "forWho": "For you if you want to stop printing contracts."
+        },
+        "state": {
+          "on": "On",
+          "off": "Off"
+        },
+        "trial": "Free trial: {days} days left"
+      },
+      "lockedTitle": "Needs an add-on",
+      "lockedHelp": "These steps appear once their add-on is on.",
+      "lockedReason": "Part of {addon}. Turn it on in Your plan to set this up.",
+      "lockedOpen": "See Your plan"
     },
     "bookingBlockWarning": {
       "message": "This van is closed or blocked from {from} to {to} ({reason}). You can still save if you mean to.",
