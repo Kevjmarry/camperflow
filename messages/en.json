@@ -1649,7 +1649,8 @@
     "vehicleCategoryLabel": "Vehicle category",
     "vehicleCategoryMotorhome": "Motorhome",
     "vehicleCategoryCampervan": "Campervan",
-    "vehicleCategoryCaravan": "Caravan"
+    "vehicleCategoryCaravan": "Caravan",
+    "childBerthsLabel": "Of which for a child"
   },
   "staffTeamNew": {
     "checkingPermissions": "Checking permissions…",
@@ -1746,7 +1747,8 @@
   },
   "guestFaq": {
     "title": "FAQ",
-    "empty": "No frequently asked questions have been added yet."
+    "empty": "No frequently asked questions have been added yet.",
+    "moreQuestions": "More questions? See our FAQ"
   },
   "guestHelp": {
     "title": "Help & How-to",
@@ -1874,19 +1876,16 @@
       "beforeReturnChecklist": "One item per line; guests tick them off on the return page. To add a heading, end a line with a colon, e.g. \"Inside:\"."
     },
     "placeholders": {
-      "bringItems": "Bed linen\nTowels\nCamping chairs",
-      "contactPhone": "+49 30 12345678",
-      "whatsappNumber": "+49 30 12345678",
-      "phonePlaceholder": "+49 30 12345678",
-      "beforeArrival": "What guests should prepare before they arrive…",
-      "pickupInfo": "Where to find keys, access codes, parking…",
-      "beforeReturn": "What guests should do before returning the vehicle…",
-      "returnInfo": "Where to drop keys, cleaning expectations…",
-      "includedItems": "List items included with the rental…",
-      "rulesAndTips": "House rules, tips for the road…",
-      "nearbyPlaceLabel": "Label (e.g. Supermarket)",
-      "returnNotes": "Any additional return instructions…",
-      "helpIntro": "Short intro text shown at the top of the Help & How-to contact card…"
+      "suggested": "Suggested texts are filled in below. Edit them freely; they're saved when you press Save.",
+      "intro": "Words in {curly brackets} are filled in for guests from your settings; a line is left out if the value isn't set yet:",
+      "pickup_time": "pickup time",
+      "return_time": "return time",
+      "address": "your address",
+      "map_link": "your map link",
+      "phone": "your phone number",
+      "licence_years": "years the licence must be held",
+      "deposit": "deposit amount",
+      "deposit_return": "when the deposit is returned"
     },
     "faq": {
       "helper": "Frequently asked questions shown to guests in their rental portal.",
@@ -1975,6 +1974,15 @@
       "guide": "Guide & FAQ",
       "features": "Guest features",
       "languages": "Languages"
+    },
+    "depositReturn": {
+      "label": "Deposit returned within (days)",
+      "working": "Working days",
+      "help": "Used in the return text ({deposit_return}). Leave empty if you don't say."
+    },
+    "faqUrl": {
+      "label": "Your website's FAQ page (optional)",
+      "help": "Guests see “More questions? See our FAQ” with this link."
     }
   },
   "staffCompany": {

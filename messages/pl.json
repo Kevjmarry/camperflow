@@ -1649,7 +1649,8 @@
     "vehicleCategoryCaravan": "Przyczepa kempingowa",
     "maxWeightLabel": "Dopuszczalna masa całkowita (kg)",
     "seatsLabel": "Miejsca siedzące",
-    "berthsLabel": "Miejsca do spania"
+    "berthsLabel": "Miejsca do spania",
+    "childBerthsLabel": "W tym dla dziecka"
   },
   "staffTeamNew": {
     "checkingPermissions": "Sprawdzanie uprawnień…",
@@ -1746,7 +1747,8 @@
   },
   "guestFaq": {
     "title": "FAQ",
-    "empty": "Nie dodano jeszcze żadnych często zadawanych pytań."
+    "empty": "Nie dodano jeszcze żadnych często zadawanych pytań.",
+    "moreQuestions": "Więcej pytań? Zobacz nasze FAQ"
   },
   "guestHelp": {
     "title": "Pomoc i poradniki",
@@ -1874,19 +1876,16 @@
       "beforeReturnChecklist": "Jedna pozycja w wierszu; goście odhaczają je na stronie zwrotu. Aby dodać nagłówek, zakończ wiersz dwukropkiem, np. „Wewnątrz:”."
     },
     "placeholders": {
-      "bringItems": "Pościel\nRęczniki\nKrzesła kempingowe",
-      "contactPhone": "+48 123 456 789",
-      "whatsappNumber": "+48 123 456 789",
-      "phonePlaceholder": "+48 123 456 789",
-      "beforeArrival": "Co goście powinni przygotować przed przyjazdem…",
-      "pickupInfo": "Gdzie znaleźć klucze, kody dostępu, parking…",
-      "beforeReturn": "Co goście powinni zrobić przed zwrotem pojazdu…",
-      "returnInfo": "Gdzie zostawić klucze, oczekiwania dotyczące sprzątania…",
-      "includedItems": "Wymień pozycje dołączone do wynajmu…",
-      "rulesAndTips": "Zasady domu, wskazówki na drogę…",
-      "nearbyPlaceLabel": "Etykieta (np. Supermarket)",
-      "returnNotes": "Dodatkowe instrukcje zwrotu…",
-      "helpIntro": "Krótki tekst wprowadzający wyświetlany na górze karty kontaktowej Pomocy i poradników…"
+      "suggested": "Poniżej wpisano proponowane teksty. Możesz je dowolnie zmienić; zapiszą się po kliknięciu Zapisz.",
+      "intro": "Słowa w {nawiasach klamrowych} są uzupełniane dla gości z Twoich ustawień; wiersz jest pomijany, jeśli wartość nie jest jeszcze ustawiona:",
+      "pickup_time": "godzina odbioru",
+      "return_time": "godzina zwrotu",
+      "address": "Twój adres",
+      "map_link": "link do mapy",
+      "phone": "Twój numer telefonu",
+      "licence_years": "ile lat kierowca musi mieć prawo jazdy",
+      "deposit": "kwota kaucji",
+      "deposit_return": "kiedy kaucja jest zwracana"
     },
     "faq": {
       "helper": "Często zadawane pytania wyświetlane gościom w portalu wynajmu.",
@@ -1975,6 +1974,15 @@
       "guide": "Poradnik i FAQ",
       "features": "Funkcje dla gości",
       "languages": "Języki"
+    },
+    "depositReturn": {
+      "label": "Kaucja zwracana w ciągu (dni)",
+      "working": "Dni robocze",
+      "help": "Używane w tekście o zwrocie ({deposit_return}). Zostaw puste, jeśli tego nie podajesz."
+    },
+    "faqUrl": {
+      "label": "Strona FAQ na Twojej stronie (opcjonalnie)",
+      "help": "Goście zobaczą „Więcej pytań? Zobacz nasze FAQ” z tym linkiem."
     }
   },
   "staffCompany": {

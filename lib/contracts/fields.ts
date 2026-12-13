@@ -60,7 +60,7 @@ export interface ContractSource {
   drivers: { full_name: string; licence_number: string | null }[]
   vehicle: {
     name?: string | null; make?: string | null; model?: string | null; year?: number | null; plate?: string | null; vin?: string | null
-    max_weight_kg?: number | null; seats?: number | null; berths?: number | null; has_gps?: boolean | null
+    max_weight_kg?: number | null; seats?: number | null; berths?: number | null; child_berths?: number | null; has_gps?: boolean | null
   } | null
   defaults: { pickupPlace: string | null; pickupTime: string | null; returnTime: string | null } // times HH:MM[:SS]
   /** What was booked, priced. Empty when the booking has no price breakdown. */
@@ -80,6 +80,8 @@ export interface ContractSource {
 export const NOT_APPLICABLE = '—'
 
 const s = (v: unknown) => (v === null || v === undefined ? '' : String(v).trim())
+
+const CHILD_WORD: Record<string, string> = { en: 'child', sk: 'dieťa', cs: 'dítě', de: 'Kind', pl: 'dziecko' }
 
 function date(iso: string | null | Date, locale: string, timeZone: string): string {
   if (!iso) return ''
@@ -160,7 +162,8 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'vehicle.vin': s(v?.vin),
     'vehicle.max_weight_kg': s(v?.max_weight_kg),
     'vehicle.seats': s(v?.seats),
-    'vehicle.berths': s(v?.berths),
+    // "4 + 1 child" when some berths are for a child (migration 169).
+    'vehicle.berths': v?.berths != null && v?.child_berths ? `${v.berths - v.child_berths} + ${v.child_berths} ${CHILD_WORD[src.locale.slice(0, 2)] ?? 'child'}` : s(v?.berths),
     'rental.start_date': date(src.pickupAt, locale, timeZone),
     'rental.end_date': date(src.returnAt, locale, timeZone),
     'rental.pickup_time': hhmm(src.defaults.pickupTime) || time(src.pickupAt, locale, timeZone),

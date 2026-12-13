@@ -1649,7 +1649,8 @@
     "vehicleCategoryCaravan": "Wohnwagen",
     "maxWeightLabel": "Zul. Gesamtgewicht (kg)",
     "seatsLabel": "Sitzplätze",
-    "berthsLabel": "Schlafplätze"
+    "berthsLabel": "Schlafplätze",
+    "childBerthsLabel": "Davon für ein Kind"
   },
   "staffTeamNew": {
     "checkingPermissions": "Berechtigungen werden geprüft…",
@@ -1746,7 +1747,8 @@
   },
   "guestFaq": {
     "title": "FAQ",
-    "empty": "Es wurden noch keine häufig gestellten Fragen hinzugefügt."
+    "empty": "Es wurden noch keine häufig gestellten Fragen hinzugefügt.",
+    "moreQuestions": "Weitere Fragen? Siehe unsere FAQ"
   },
   "guestHelp": {
     "title": "Hilfe & Anleitungen",
@@ -1874,19 +1876,16 @@
       "beforeReturnChecklist": "Ein Punkt pro Zeile; Gäste haken sie auf der Rückgabeseite ab. Für eine Überschrift beenden Sie eine Zeile mit einem Doppelpunkt, z. B. „Innen:“."
     },
     "placeholders": {
-      "bringItems": "Bettwäsche\nHandtücher\nCampingstühle",
-      "contactPhone": "+49 30 12345678",
-      "whatsappNumber": "+49 30 12345678",
-      "phonePlaceholder": "+43 123 456 789",
-      "beforeArrival": "Was Gäste vor ihrer Ankunft vorbereiten sollten…",
-      "pickupInfo": "Wo Schlüssel zu finden sind, Zugangscodes, Parken…",
-      "beforeReturn": "Was Gäste vor der Rückgabe des Fahrzeugs tun sollten…",
-      "returnInfo": "Wo Schlüssel abzugeben sind, Reinigungserwartungen…",
-      "includedItems": "Im Mietpreis enthaltene Gegenstände auflisten…",
-      "rulesAndTips": "Hausregeln, Reisetipps…",
-      "nearbyPlaceLabel": "Bezeichnung (z.B. Supermarkt)",
-      "returnNotes": "Weitere Rückgabeanweisungen…",
-      "helpIntro": "Kurzer Einführungstext am Anfang der Kontaktkarte „Hilfe & Anleitungen“…"
+      "suggested": "Unten sind Textvorschläge eingetragen. Ändern Sie sie nach Belieben; gespeichert wird mit Speichern.",
+      "intro": "Wörter in {geschweiften Klammern} werden für Gäste aus Ihren Einstellungen ausgefüllt; eine Zeile entfällt, solange der Wert fehlt:",
+      "pickup_time": "Abholzeit",
+      "return_time": "Rückgabezeit",
+      "address": "Ihre Adresse",
+      "map_link": "Ihr Kartenlink",
+      "phone": "Ihre Telefonnummer",
+      "licence_years": "Jahre Führerscheinbesitz",
+      "deposit": "Kautionsbetrag",
+      "deposit_return": "wann die Kaution zurückkommt"
     },
     "faq": {
       "helper": "Häufig gestellte Fragen, die Gästen in ihrem Mietportal angezeigt werden.",
@@ -1975,6 +1974,15 @@
       "guide": "Anleitung & FAQ",
       "features": "Gäste-Funktionen",
       "languages": "Sprachen"
+    },
+    "depositReturn": {
+      "label": "Kaution zurück innerhalb von (Tagen)",
+      "working": "Werktage",
+      "help": "Wird im Rückgabetext verwendet ({deposit_return}). Leer lassen, wenn Sie es nicht angeben."
+    },
+    "faqUrl": {
+      "label": "FAQ-Seite Ihrer Website (optional)",
+      "help": "Gäste sehen „Weitere Fragen? Siehe unsere FAQ“ mit diesem Link."
     }
   },
   "staffCompany": {

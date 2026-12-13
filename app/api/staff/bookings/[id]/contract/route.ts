@@ -333,6 +333,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
       max_weight_kg: (v.max_weight_kg as number) ?? null,
       seats: (v.seats as number) ?? null,
       berths: (v.berths as number) ?? null,
+      child_berths: (v.child_berths as number) ?? null,
       has_gps: typeof v.has_gps === 'boolean' ? v.has_gps : null,
     } : null,
     defaults: {

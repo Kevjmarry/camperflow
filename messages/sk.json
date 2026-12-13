@@ -1649,7 +1649,8 @@
     "vehicleCategoryCaravan": "Karavan",
     "maxWeightLabel": "Najväčšia prípustná hmotnosť (kg)",
     "seatsLabel": "Miesta na sedenie",
-    "berthsLabel": "Miesta na spanie"
+    "berthsLabel": "Miesta na spanie",
+    "childBerthsLabel": "Z toho pre dieťa"
   },
   "staffTeamNew": {
     "checkingPermissions": "Kontrola oprávnení…",
@@ -1746,7 +1747,8 @@
   },
   "guestFaq": {
     "title": "Často kladené otázky",
-    "empty": "Zatiaľ neboli pridané žiadne často kladené otázky."
+    "empty": "Zatiaľ neboli pridané žiadne často kladené otázky.",
+    "moreQuestions": "Ďalšie otázky? Pozrite si naše FAQ"
   },
   "guestHelp": {
     "title": "Pomoc a návody",
@@ -1874,19 +1876,16 @@
       "beforeReturnChecklist": "Jedna položka na riadok; hostia si ich odškrtnú na stránke vrátenia. Nadpis pridáte tak, že riadok ukončíte dvojbodkou, napr. „Vnútri:“."
     },
     "placeholders": {
-      "bringItems": "Posteľná bielizeň\nUteráky\nKempingové stoličky",
-      "contactPhone": "+49 30 12345678",
-      "whatsappNumber": "+49 30 12345678",
-      "phonePlaceholder": "+49 30 12345678",
-      "beforeArrival": "Čo by si mali hostia pripraviť pred príchodom…",
-      "pickupInfo": "Kde nájsť kľúče, prístupové kódy, parkovanie…",
-      "beforeReturn": "Čo by mali hostia urobiť pred vrátením vozidla…",
-      "returnInfo": "Kde odovzdať kľúče, očakávania ohľadom upratovania…",
-      "includedItems": "Zoznam položiek zahrnutých v prenájme…",
-      "rulesAndTips": "Prevádzkové pravidlá, tipy na cestu…",
-      "nearbyPlaceLabel": "Označenie (napr. Supermarket)",
-      "returnNotes": "Ďalšie pokyny k vráteniu…",
-      "helpIntro": "Krátky úvodný text zobrazený na vrchu kontaktnej karty Pomoc & Návody…"
+      "suggested": "Nižšie sú vyplnené navrhované texty. Pokojne ich upravte; uložia sa po stlačení Uložiť.",
+      "intro": "Slová v {zložených zátvorkách} sa hosťom doplnia z vašich nastavení; riadok sa vynechá, ak hodnota ešte nie je nastavená:",
+      "pickup_time": "čas vyzdvihnutia",
+      "return_time": "čas vrátenia",
+      "address": "vaša adresa",
+      "map_link": "odkaz na mapu",
+      "phone": "vaše telefónne číslo",
+      "licence_years": "koľko rokov musí mať vodič preukaz",
+      "deposit": "výška kaucie",
+      "deposit_return": "kedy sa kaucia vráti"
     },
     "faq": {
       "helper": "Často kladené otázky zobrazené hosťom v ich portáli prenájmu.",
@@ -1975,6 +1974,15 @@
       "guide": "Návod a otázky",
       "features": "Funkcie pre hostí",
       "languages": "Jazyky"
+    },
+    "depositReturn": {
+      "label": "Kaucia vrátená do (dní)",
+      "working": "Pracovné dni",
+      "help": "Použije sa v texte k vráteniu ({deposit_return}). Nechajte prázdne, ak to neuvádzate."
+    },
+    "faqUrl": {
+      "label": "Stránka FAQ na vašom webe (nepovinné)",
+      "help": "Hostia uvidia „Ďalšie otázky? Pozrite si naše FAQ“ s týmto odkazom."
     }
   },
   "staffCompany": {

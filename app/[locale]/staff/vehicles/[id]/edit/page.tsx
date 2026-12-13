@@ -33,6 +33,7 @@ interface Vehicle {
   max_weight_kg: number | null;
   seats: number | null;
   berths: number | null;
+  child_berths?: number | null;
   notes: string | null;
   status: "ready" | "preparing" | "on_rent";
   photo_url: string | null;
@@ -97,6 +98,7 @@ export default function EditVehiclePage({
     max_weight_kg: "",
     seats: "",
     berths: "",
+    child_berths: "",
     notes: "",
     photo_url: "",
     operational_hold: false,
@@ -188,6 +190,7 @@ export default function EditVehiclePage({
           max_weight_kg: vehicleData.max_weight_kg?.toString() || "",
           seats: vehicleData.seats?.toString() || "",
           berths: vehicleData.berths?.toString() || "",
+          child_berths: vehicleData.child_berths?.toString() || "",
           notes: vehicleData.notes || "",
           photo_url: vehicleData.photo_url || "",
           operational_hold: vehicleData.operational_hold ?? false,
@@ -483,6 +486,7 @@ export default function EditVehiclePage({
           max_weight_kg: formData.max_weight_kg ? parseInt(formData.max_weight_kg) : null,
           seats: formData.seats ? parseInt(formData.seats) : null,
           berths: formData.berths !== "" ? parseInt(formData.berths) : null,
+          child_berths: formData.child_berths !== "" ? parseInt(formData.child_berths) : null,
           notes: formData.notes || null,
           photo_url: formData.photo_url || null,
           operational_hold: formData.operational_hold,

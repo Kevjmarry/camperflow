@@ -23,6 +23,7 @@ export interface VehicleFormData {
   max_weight_kg: string;
   seats: string;
   berths: string;
+  child_berths: string;
   notes: string;
   photo_url: string;
   operational_hold: boolean;
@@ -382,6 +383,14 @@ export default function VehicleEditForm({
           <input
             id="berths" name="berths" type="number" step="1" min="0" max="20"
             value={formData.berths} onChange={onChange} style={inputStyle}
+          />
+        </div>
+        {/* Migration 169 (Epic "4 + 1 child"): how many of the berths are for a child. */}
+        <div>
+          <label htmlFor="child_berths" style={labelStyle}>{t("childBerthsLabel")}</label>
+          <input
+            id="child_berths" name="child_berths" type="number" step="1" min="0" max="10" data-testid="vehicle-child-berths"
+            value={formData.child_berths} onChange={onChange} style={inputStyle}
           />
         </div>
       </div>

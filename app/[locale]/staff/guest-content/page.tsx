@@ -1,5 +1,7 @@
 "use client";
 
+import { defaultGuestText, GUEST_TEXT_FIELDS, PLACEHOLDERS } from "@/lib/guest/guestTexts";
+
 import { useState, useEffect, useMemo, FormEvent, ChangeEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -185,6 +187,12 @@ export default function GuestContentPage() {
 
   const [sharedData, setSharedData] = useState<SharedFields>(EMPTY_SHARED);
   const [park4night, setPark4night] = useState(false);
+  // Migration 169: deposit returned within N (working) days, and the company's own FAQ page.
+  const [depositDays, setDepositDays] = useState("");
+  const [depositWorking, setDepositWorking] = useState(true);
+  const [faqUrl, setFaqUrl] = useState("");
+  // Fields still showing the suggested text (item 31): marked until the page is saved.
+  const [suggested, setSuggested] = useState<Set<string>>(new Set());
   const [guestAddons, setGuestAddons] = useState(false); // guest portal PR 3
   const [arrivalForm, setArrivalForm] = useState(false); // guest portal PR 2
   // In-memory editing state, one slot per language
@@ -303,7 +311,7 @@ export default function GuestContentPage() {
       const [{ data: settings }, { data: companyRow }] = await Promise.all([
         supabase
           .from("company_settings")
-          .select("name, contact_phone, contact_whatsapp, pickup_info, important_before_pickup, return_info, rules_and_tips, before_arrival_info, before_return_info, included_items, faq_items, return_nearby_places, help_intro, help_quick_fixes, help_videos, guest_content_i18n, default_guest_language, guest_languages_order, guest_park4night_enabled, guest_addons_enabled, guest_arrival_form_enabled")
+          .select("name, contact_phone, contact_whatsapp, pickup_info, important_before_pickup, return_info, rules_and_tips, before_arrival_info, before_return_info, included_items, faq_items, return_nearby_places, help_intro, help_quick_fixes, help_videos, guest_content_i18n, default_guest_language, guest_languages_order, guest_park4night_enabled, guest_addons_enabled, guest_arrival_form_enabled, deposit_return_days, deposit_return_working_days, faq_url")
           .eq("id", companyId)
           .maybeSingle(),
         supabase
@@ -380,7 +388,23 @@ export default function GuestContentPage() {
           faq_items:               stored?.faq_items               ?? fb.faq_items,
         };
       }
+      // Items 30–31: an empty pickup / return / packing text starts with the suggested one (editable).
+      const preloaded = new Set<string>();
+      for (const lang of LANGS) {
+        for (const f of GUEST_TEXT_FIELDS) {
+          const k = f as keyof I18nFields;
+          if (!String(byLang[lang][k] ?? "").trim()) {
+            (byLang[lang] as unknown as Record<string, string>)[k] = defaultGuestText(f, lang);
+            preloaded.add(`${lang}:${f}`);
+          }
+        }
+      }
+      setSuggested(preloaded);
       setI18nByLang(byLang);
+      const s169 = settings as { deposit_return_days?: number | null; deposit_return_working_days?: boolean | null; faq_url?: string | null } | null;
+      setDepositDays(s169?.deposit_return_days == null ? "" : String(s169.deposit_return_days));
+      setDepositWorking(s169?.deposit_return_working_days !== false);
+      setFaqUrl(s169?.faq_url ?? "");
 
       setPark4night((settings as { guest_park4night_enabled?: boolean } | null)?.guest_park4night_enabled === true);
       setGuestAddons((settings as { guest_addons_enabled?: boolean } | null)?.guest_addons_enabled === true);
@@ -486,6 +510,9 @@ export default function GuestContentPage() {
             guest_park4night_enabled: park4night,
             guest_addons_enabled: guestAddons,
             guest_arrival_form_enabled: arrivalForm,
+            deposit_return_days: depositDays.trim() === "" ? null : Math.max(0, Math.min(90, Math.round(Number(depositDays)))),
+            deposit_return_working_days: depositWorking,
+            faq_url: /^https?:\/\/\S+$/i.test(faqUrl.trim()) ? faqUrl.trim().slice(0, 500) : null,
           })
           .eq("id", companyId)
           .select("id"),
@@ -508,6 +535,7 @@ export default function GuestContentPage() {
       setLangOrder([...enabledOrdered, ...disabled]);
       setLangEnabled(new Set(enabledOrdered));
       setSuccess(true);
+      setSuggested(new Set());
       setCopyWarning(false);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err: any) {
@@ -896,6 +924,7 @@ export default function GuestContentPage() {
                     <summary style={{ cursor: "pointer", fontSize: "20px", color: "rgb(var(--text))", marginBottom: "var(--space-4)", userSelect: "none" }}>
                       {t("sections.pickup")}
                     </summary>
+                    <PlaceholderLegend t={t} show={GUEST_TEXT_FIELDS.some((f) => suggested.has(`${activeLang}:${f}`))} />
                     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)", marginTop: "var(--space-4)" }}>
                       <div>
                         <label htmlFor="before_arrival_info" className="label">{t("labels.beforeArrival")}</label>
@@ -1028,6 +1057,18 @@ export default function GuestContentPage() {
                           style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }}
                         />
                         <NeedsTranslationHint label={t("hints.needsTranslation")} value={currentI18n.return_info} />
+                      </div>
+                      <div data-testid="deposit-return">
+                        <label htmlFor="deposit_return_days" className="label">{t("depositReturn.label")}</label>
+                        <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", flexWrap: "wrap" }}>
+                          <input id="deposit_return_days" data-testid="deposit-return-days" type="number" min={0} max={90} step={1} inputMode="numeric" className="input"
+                            value={depositDays} onChange={(e) => setDepositDays(e.target.value)} style={{ maxWidth: 110 }} />
+                          <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}>
+                            <input type="checkbox" data-testid="deposit-return-working" checked={depositWorking} onChange={(e) => setDepositWorking(e.target.checked)} />
+                            {t("depositReturn.working")}
+                          </label>
+                        </div>
+                        <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("depositReturn.help")}</p>
                         <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("helpers.textareaHelper")}</p>
                       </div>
 
@@ -1044,6 +1085,12 @@ export default function GuestContentPage() {
                       {t("sections.faq")}
                     </summary>
                     {t("faq.helper") && <p className="helper-text" style={{ marginBottom: "var(--space-4)" }}>{t("faq.helper")}</p>}
+                    <div data-testid="faq-url" style={{ marginBottom: "var(--space-4)" }}>
+                      <label htmlFor="faq_url" className="label">{t("faqUrl.label")}</label>
+                      <input id="faq_url" data-testid="faq-url-input" type="url" className="input" placeholder="https://"
+                        value={faqUrl} onChange={(e) => setFaqUrl(e.target.value)} />
+                      <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("faqUrl.help")}</p>
+                    </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
                       {faqItems.map((item, i) => (
                         <div
@@ -1498,5 +1545,18 @@ export default function GuestContentPage() {
         </div>
       )}
     </PageContainer>
+  );
+}
+
+// Item 31: what the {placeholders} in the suggested texts become for guests.
+function PlaceholderLegend({ t, show }: { t: (k: string) => string; show: boolean }) {
+  return (
+    <div data-testid="placeholder-legend" style={{ fontSize: "13px", color: "rgb(var(--muted))", background: "rgb(var(--brand) / 0.06)", borderRadius: "var(--radius)", padding: "var(--space-3)", marginBottom: "var(--space-3)" }}>
+      {show && <p data-testid="suggested-note" style={{ margin: "0 0 6px", fontWeight: 600, color: "rgb(var(--text))" }}>{t("placeholders.suggested")}</p>}
+      <p style={{ margin: "0 0 4px" }}>{t("placeholders.intro")}</p>
+      <ul style={{ margin: 0, paddingLeft: 18 }}>
+        {PLACEHOLDERS.map((p) => <li key={p}><code>{`{${p}}`}</code> — {t(`placeholders.${p}`)}</li>)}
+      </ul>
+    </div>
   );
 }
