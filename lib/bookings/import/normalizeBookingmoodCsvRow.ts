@@ -224,7 +224,9 @@ export function normalizeBookingmoodCsvRow(
   }
 
   // ── regular booking ──────────────────────────────────────────────────────
-  const totalPrice = parseFloat(row.total);
+  // Bookingmood stores money in cents (133000 = 1,330.00).
+  const totalCents = parseFloat(row.total);
+  const totalPrice = Math.round(totalCents) / 100;
 
   let customerName: string | undefined;
   let customerEmail: string | undefined;
