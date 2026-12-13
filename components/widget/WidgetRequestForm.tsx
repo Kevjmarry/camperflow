@@ -70,6 +70,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
+  const [showContact, setShowContact] = useState(false) // phone + message folded away (optional)
   const [website, setWebsite] = useState('') // honeypot: people never see or fill this
   const [termsAccepted, setTermsAccepted] = useState(false) // T&C (migration 105): never pre-ticked
   const [submitting, setSubmitting] = useState(false)
@@ -302,10 +303,53 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   }
 
   const sectionTitle: React.CSSProperties = { fontSize: 14, fontWeight: 600, color: '#282828', margin: '0 0 8px' }
+  // Form layout (Kevin 2026-12-13): three numbered steps; on wide screens two columns with the price
+  // summary and the send button kept in view. All fields stay on one page (nothing hidden behind "Next").
+  const hasExtrasStep = visiblePackages.length > 0 || visibleExtras.length > 0
+  const tripDone = !!(vehicleId && pickupDate && returnDate > pickupDate && nAdults >= 1)
+  const detailsDone = !!(name.trim() && email.trim() && (!options.terms || termsAccepted))
+  const stepList = [
+    { key: 'trip', done: tripDone },
+    ...(hasExtrasStep ? [{ key: 'extras', done: tripDone }] : []),
+    { key: 'details', done: detailsDone },
+  ]
+  const stepNo = (key: string) => stepList.findIndex((x) => x.key === key) + 1
+  const stepHead = (key: string) => (
+    <h3 data-testid={`wf-step-${key}`} data-done={stepList.find((x) => x.key === key)?.done ? 'true' : 'false'}
+      style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, color: '#282828', margin: 0 }}>
+      <span aria-hidden style={{ width: 22, height: 22, borderRadius: 11, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12,
+        color: '#fff', background: stepList.find((x) => x.key === key)?.done ? '#15803d' : `rgb(${brandRgb})` }}>
+        {stepList.find((x) => x.key === key)?.done ? '✓' : stepNo(key)}
+      </span>
+      {t(`request.steps.${key}`)}
+    </h3>
+  )
+  const stepBox: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 16, padding: 16, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fff' }
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 520 }} noValidate data-testid="request-form">
+    <form onSubmit={handleSubmit} className="wf-grid" noValidate data-testid="request-form">
+      <style>{`
+        .wf-grid { display: flex; flex-direction: column; gap: 16px; max-width: 520px; }
+        .wf-main, .wf-summary { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        @media (min-width: 760px) {
+          .wf-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 24px; max-width: 920px; }
+          .wf-summary { position: sticky; top: 12px; }
+        }
+      `}</style>
+      <div className="wf-main">
+      <ol data-testid="wf-steps" aria-label={t('request.steps.label')}
+        style={{ display: 'flex', gap: 6, flexWrap: 'wrap', listStyle: 'none', padding: 0, margin: 0, fontSize: 12, color: '#6b7280' }}>
+        {stepList.map((x, i) => (
+          <li key={x.key} data-testid={`wf-steps-${x.key}`} data-done={x.done ? 'true' : 'false'} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {i > 0 && <span aria-hidden>›</span>}
+            <span style={{ fontWeight: 600, color: x.done ? '#15803d' : '#374151' }}>{x.done ? '✓' : i + 1}</span>
+            {t(`request.steps.${x.key}`)}
+          </li>
+        ))}
+      </ol>
 
+      <section style={stepBox} data-testid="wf-section-trip">
+      {stepHead('trip')}
       {vehicles.length > 1 && (
         <div>
           <label htmlFor="wf-vehicle" style={LABEL_STYLE}>
@@ -351,6 +395,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </div>
         {seats != null && <p style={{ margin: '4px 0 0', fontSize: 12, color: '#888' }}>{t('request.seatsNote', { n: seats })}</p>}
       </fieldset>
+      </section>
+
+      {hasExtrasStep && (
+      <section style={stepBox} data-testid="wf-section-extras">
+      {stepHead('extras')}
 
       {visiblePackages.length > 0 && (
         <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
@@ -470,7 +519,69 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           </div>
         </fieldset>
       )}
+      </section>
+      )}
 
+      <section style={stepBox} data-testid="wf-section-details">
+      {stepHead('details')}
+      <div>
+        <label htmlFor="wf-name" style={LABEL_STYLE}>{t('enquiry.nameLabel')} <span style={{ color: '#ef4444' }}>*</span></label>
+        <input id="wf-name" type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('enquiry.namePlaceholder')}
+          style={INPUT_STYLE} required autoComplete="name" />
+      </div>
+
+      <div>
+        <label htmlFor="wf-email" style={LABEL_STYLE}>{t('enquiry.emailLabel')} <span style={{ color: '#ef4444' }}>*</span></label>
+        <input id="wf-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('enquiry.emailPlaceholder')}
+          style={INPUT_STYLE} required autoComplete="email" />
+      </div>
+
+      {showContact || phone || message ? (
+        <>
+          <div>
+            <label htmlFor="wf-phone" style={LABEL_STYLE}>{t('enquiry.phoneLabel')}</label>
+            <input id="wf-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('enquiry.phonePlaceholder')}
+              style={INPUT_STYLE} autoComplete="tel" />
+          </div>
+
+          <div>
+            <label htmlFor="wf-message" style={LABEL_STYLE}>{t('enquiry.messageLabel')}</label>
+            <textarea id="wf-message" value={message} onChange={e => setMessage(e.target.value)} placeholder={t('enquiry.messagePlaceholder')}
+              rows={3} style={{ ...INPUT_STYLE, resize: 'vertical', lineHeight: 1.5 }} />
+          </div>
+        </>
+      ) : (
+        <button type="button" data-testid="wf-add-contact" onClick={() => setShowContact(true)}
+          style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 13, color: `rgb(${brandRgb})`, textDecoration: 'underline', fontFamily: 'inherit' }}>
+          {t('request.addContact')}
+        </button>
+      )}
+
+      {/* Honeypot: hidden from people and screen readers; bots tend to fill it in. */}
+      <div aria-hidden="true" style={{ position: 'absolute', left: -10000, top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
+        <label htmlFor="wf-website">Website</label>
+        <input id="wf-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} />
+      </div>
+
+      {options.terms && (
+        <label htmlFor="wf-terms" data-testid="terms-label" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#374151', cursor: 'pointer' }}>
+          <input id="wf-terms" type="checkbox" data-testid="terms-accept" checked={termsAccepted}
+            onChange={e => setTermsAccepted(e.target.checked)} style={{ marginTop: 2 }} />
+          <span>
+            {t.rich('request.terms.accept', {
+              link: (chunks) => (
+                <a href={termsPublicUrl(options.terms!.storage_path)} target="_blank" rel="noopener noreferrer"
+                  data-testid="terms-link" style={{ color: `rgb(${brandRgb})`, textDecoration: 'underline' }}>{chunks}</a>
+              ),
+            })}
+            {' '}<span style={{ color: '#ef4444' }}>*</span>
+          </span>
+        </label>
+      )}
+      </section>
+      </div>
+
+      <aside className="wf-summary" data-testid="wf-summary">
       {pricing?.hasCodes && (
         <div data-testid="wf-code" data-state={codeDiscount ? (codeWins ? 'applied' : 'not_better') : codeState || 'empty'}>
           <label htmlFor="wf-code-input" style={LABEL_STYLE}>{t('request.code.label')}</label>
@@ -512,52 +623,6 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </p>
       )}
 
-      <div>
-        <label htmlFor="wf-name" style={LABEL_STYLE}>{t('enquiry.nameLabel')} <span style={{ color: '#ef4444' }}>*</span></label>
-        <input id="wf-name" type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('enquiry.namePlaceholder')}
-          style={INPUT_STYLE} required autoComplete="name" />
-      </div>
-
-      <div>
-        <label htmlFor="wf-email" style={LABEL_STYLE}>{t('enquiry.emailLabel')} <span style={{ color: '#ef4444' }}>*</span></label>
-        <input id="wf-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('enquiry.emailPlaceholder')}
-          style={INPUT_STYLE} required autoComplete="email" />
-      </div>
-
-      <div>
-        <label htmlFor="wf-phone" style={LABEL_STYLE}>{t('enquiry.phoneLabel')}</label>
-        <input id="wf-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('enquiry.phonePlaceholder')}
-          style={INPUT_STYLE} autoComplete="tel" />
-      </div>
-
-      <div>
-        <label htmlFor="wf-message" style={LABEL_STYLE}>{t('enquiry.messageLabel')}</label>
-        <textarea id="wf-message" value={message} onChange={e => setMessage(e.target.value)} placeholder={t('enquiry.messagePlaceholder')}
-          rows={3} style={{ ...INPUT_STYLE, resize: 'vertical', lineHeight: 1.5 }} />
-      </div>
-
-      {/* Honeypot: hidden from people and screen readers; bots tend to fill it in. */}
-      <div aria-hidden="true" style={{ position: 'absolute', left: -10000, top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
-        <label htmlFor="wf-website">Website</label>
-        <input id="wf-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} />
-      </div>
-
-      {options.terms && (
-        <label htmlFor="wf-terms" data-testid="terms-label" style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, color: '#374151', cursor: 'pointer' }}>
-          <input id="wf-terms" type="checkbox" data-testid="terms-accept" checked={termsAccepted}
-            onChange={e => setTermsAccepted(e.target.checked)} style={{ marginTop: 2 }} />
-          <span>
-            {t.rich('request.terms.accept', {
-              link: (chunks) => (
-                <a href={termsPublicUrl(options.terms!.storage_path)} target="_blank" rel="noopener noreferrer"
-                  data-testid="terms-link" style={{ color: `rgb(${brandRgb})`, textDecoration: 'underline' }}>{chunks}</a>
-              ),
-            })}
-            {' '}<span style={{ color: '#ef4444' }}>*</span>
-          </span>
-        </label>
-      )}
-
       {error && (
         <div role="alert" data-testid="request-error" style={{
           padding: '8px 12px', background: 'rgb(239 68 68 / 0.08)', border: '1px solid rgb(239 68 68 / 0.35)',
@@ -576,6 +641,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           {submitting ? t('request.submitting') : t('request.submit')}
         </button>
       </div>
+      </aside>
     </form>
   )
 }

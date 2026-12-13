@@ -3307,7 +3307,14 @@
         "applied": "Kód použit: {name}",
         "notBetter": "Tento kód se na tuto cestu nehodí, nebo je jiná sleva už výhodnější.",
         "limited": "Příliš mnoho pokusů. Zkuste to znovu za pár minut."
-      }
+      },
+      "steps": {
+        "label": "Kroky",
+        "trip": "Vaše cesta",
+        "extras": "Doplňky",
+        "details": "Vaše údaje"
+      },
+      "addContact": "+ Přidat telefon nebo zprávu (volitelné)"
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
     "pickReturn": "Teď klepněte na datum vrácení."

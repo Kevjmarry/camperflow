@@ -3307,7 +3307,14 @@
         "applied": "Code applied: {name}",
         "notBetter": "This code doesn't fit this trip, or another discount is already better.",
         "limited": "Too many tries. Try again in a few minutes."
-      }
+      },
+      "steps": {
+        "label": "Steps",
+        "trip": "Your trip",
+        "extras": "Extras",
+        "details": "Your details"
+      },
+      "addContact": "+ Add a phone number or a message (optional)"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date."

@@ -3307,7 +3307,14 @@
         "applied": "Code eingelöst: {name}",
         "notBetter": "Dieser Code passt nicht zu dieser Reise, oder ein anderer Rabatt ist bereits besser.",
         "limited": "Zu viele Versuche. Bitte in ein paar Minuten erneut versuchen."
-      }
+      },
+      "steps": {
+        "label": "Schritte",
+        "trip": "Ihre Reise",
+        "extras": "Extras",
+        "details": "Ihre Angaben"
+      },
+      "addContact": "+ Telefonnummer oder Nachricht hinzufügen (optional)"
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum."
