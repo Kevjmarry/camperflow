@@ -209,13 +209,16 @@ test('payment settings: card cost warning for staff, saved terms', async ({ page
   await expect(s).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   await expect(s.getByTestId('pay-iban')).toHaveValue(IBAN);
   await expect(s.getByTestId('pay-card-warning')).toBeVisible();
-  await s.getByTestId('pay-first-value').fill('30');
-  await s.getByTestId('pay-save').click();
-  await expect(s.getByTestId('pay-msg')).toHaveText(/Saved/, { timeout: 15_000 });
+  // Only a change is saved: go via 29 so 30 is a change even if it was 30 already.
+  for (const v of ['29', '30']) {
+    await s.getByTestId('pay-first-value').fill(v);
+    await page.getByTestId('company-save-bar').locator('button[type="submit"]').click(); // the page's one Save
+    await expect(s.getByTestId('pay-msg')).toHaveText(/Saved/, { timeout: 15_000 });
+  }
   const v = await db.from('company_settings').select('payment_first_value').eq('id', DEMO_COMPANY_ID).single();
   expect(Number(v.data!.payment_first_value)).toBe(30);
   await s.getByTestId('pay-iban').fill('SK00 1234');
-  await s.getByTestId('pay-save').click();
+  await page.getByTestId('company-save-bar').locator('button[type="submit"]').click(); // the page's one Save
   await expect(s.getByTestId('pay-msg')).toHaveText(/valid IBAN/);
 });
 

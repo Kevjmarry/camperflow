@@ -2028,7 +2028,9 @@
       "fileTooLarge": "Logo file must be less than 2MB",
       "loadFailed": "Failed to load company settings. Please refresh the page.",
       "uploadLogoFailed": "Failed to upload logo",
-      "saveSettingsFailed": "Failed to save company settings"
+      "saveSettingsFailed": "Failed to save company settings",
+      "checkField": "Please check “{field}” on the “{tab}” tab.",
+      "sectionNotSaved": "Not saved: {section}. See the message in that section."
     },
     "success": {
       "saved": "Company settings saved successfully!"
@@ -2183,7 +2185,9 @@
     },
     "unsaved": "Unsaved changes",
     "discard": "Discard",
-    "sectionsSaveOwn": "Sections with their own Save button save separately."
+    "saveAllHint": "One Save for every tab on this page.",
+    "leaveConfirm": "You have unsaved changes on this page. Leave without saving?",
+    "tabUnsaved": "unsaved changes"
   },
   "guestEmergency": {
     "noCodeTitle": "No Booking Code",

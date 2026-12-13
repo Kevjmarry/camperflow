@@ -1,13 +1,15 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { WEEKDAYS } from '@/lib/guest/slots'
+import { useSectionSave } from '@/components/staff/company/SaveRegistry'
 
 // Guest portal PR 4 (migration 122): the company's pickup and return slots, on the Company settings
 // page. Guests choose from them on their trip page. Managers edit (RLS); everyone else reads.
-// Scoped to the company. Saves on its own.
+// Scoped to the company. Adding, removing or switching a slot saves at once; the change deadline is
+// saved by the page's one Save button.
 
 interface Slot { id: string; kind: 'pickup' | 'return'; weekday: number; start_time: string; capacity: number; active: boolean }
 
@@ -17,6 +19,8 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
   const supabase = useMemo(() => createClient(), [])
   const [slots, setSlots] = useState<Slot[]>([])
   const [hours, setHours] = useState('24')
+  const [baseHours, setBaseHours] = useState('24')
+  const baseHoursRef = useRef('24')
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -29,7 +33,11 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
       supabase.from('company_settings').select('slot_change_hours').eq('id', companyId).maybeSingle(),
     ])
     setSlots((rows ?? []) as Slot[])
-    setHours(String((s as { slot_change_hours?: number } | null)?.slot_change_hours ?? 24))
+    const h = String((s as { slot_change_hours?: number } | null)?.slot_change_hours ?? 24)
+    const old = baseHoursRef.current
+    setHours((cur) => (cur === old ? h : cur))
+    baseHoursRef.current = h
+    setBaseHours(h)
     setLoaded(true)
   }, [supabase, companyId])
   useEffect(() => { Promise.resolve().then(load) }, [load])
@@ -68,13 +76,19 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
     await done(error, t('saved'))
   }
 
-  const saveHours = async () => {
-    const h = Math.floor(Number(hours))
-    if (!(h >= 0 && h <= 336)) { setMsg({ ok: false, text: t('errors.values') }); return }
+  const saveHours = async (): Promise<boolean> => {
+    const h = Number(hours)
+    if (!(Number.isInteger(h) && h >= 0 && h <= 336)) { setMsg({ ok: false, text: t('errors.values') }); return false }
     setBusy(true); setMsg(null)
-    const { error } = await supabase.from('company_settings').update({ slot_change_hours: h }).eq('id', companyId)
-    await done(error, t('saved'))
+    const { data, error } = await supabase.from('company_settings').update({ slot_change_hours: h }).eq('id', companyId).select('id')
+    if (error || !data?.length) { setBusy(false); setMsg({ ok: false, text: t('errors.save') }); return false }
+    baseHoursRef.current = String(h)
+    setBaseHours(String(h))
+    await done(null, t('saved'))
+    return true
   }
+  const hoursDirty = loaded && hours !== baseHours
+  useSectionSave('guest-slots', isAdmin && hoursDirty, saveHours)
 
   const linkBtn: React.CSSProperties = { background: 'none', border: 0, padding: '0 2px', cursor: 'pointer', color: 'rgb(var(--brand))', fontSize: 12 }
   const box: React.CSSProperties = { border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }
@@ -153,7 +167,6 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
           <input type="number" min={0} max={336} className="input" value={hours} disabled={disabled} data-testid="slot-deadline" style={{ width: 110 }}
             onChange={(e) => setHours(e.target.value)} />
         </label>
-        {isAdmin && <button type="button" className="btn btn-secondary" disabled={disabled} onClick={saveHours} data-testid="slot-deadline-save">{t('save')}</button>}
       </div>
       {msg && <span role="status" data-testid="slots-msg" data-ok={msg.ok ? 'true' : 'false'} style={{ fontSize: 14, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</span>}
     </div>

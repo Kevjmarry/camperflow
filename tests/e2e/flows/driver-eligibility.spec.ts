@@ -107,7 +107,7 @@ test.describe('with a booking', () => {
     await expect(section.getByTestId('driver-req-hint')).toHaveCount(0);
     await section.getByTestId('driver-req-insurer_min_licence_years').fill('3');
     await expect(section.getByTestId('driver-req-effective')).toContainText('min. age 23');
-    await section.getByTestId('driver-req-save').click();
+    await page.getByTestId('company-save-bar').locator('button[type="submit"]').click(); // the page's one Save
     await expect(section.getByTestId('driver-req-msg')).toHaveText('Saved');
 
     const { data } = await db.from('company_settings').select(LIMIT_COLS).eq('id', DEMO_COMPANY_ID).single();

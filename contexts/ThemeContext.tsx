@@ -53,6 +53,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const requestIdRef = useRef(0);
+  // The signed-in user the company was loaded for (undefined = not loaded yet).
+  const loadedUserIdRef = useRef<string | null | undefined>(undefined);
 
   const applyAndCacheTheme = (settings: CompanySettings) => {
     applyTheme(settings);
@@ -100,6 +102,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const {
         data: { user },
       } = await supabase.auth.getUser();
+      loadedUserIdRef.current = user?.id ?? null;
 
       // No authenticated user → cached theme is safe for public/pre-login display
       if (!user) {
@@ -180,7 +183,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(() => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      // Only a different user (sign-in, sign-out, switch) needs the company again. A token refresh or
+      // the SIGNED_IN that fires when the tab becomes visible again is the same user: reloading then
+      // handed pages a new company object and overwrote unsaved typing (Company page name, logo, colours).
+      if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") return;
+      const userId = session?.user?.id ?? null;
+      if (event !== "USER_UPDATED" && loadedUserIdRef.current !== undefined && userId === loadedUserIdRef.current) return;
       refreshCompany();
     });
 

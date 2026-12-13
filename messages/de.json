@@ -2028,7 +2028,9 @@
       "fileTooLarge": "Logo-Datei muss kleiner als 2MB sein",
       "loadFailed": "Unternehmenseinstellungen konnten nicht geladen werden. Bitte aktualisieren Sie die Seite.",
       "uploadLogoFailed": "Logo konnte nicht hochgeladen werden",
-      "saveSettingsFailed": "Unternehmenseinstellungen konnten nicht gespeichert werden"
+      "saveSettingsFailed": "Unternehmenseinstellungen konnten nicht gespeichert werden",
+      "checkField": "Bitte „{field}“ im Tab „{tab}“ prüfen.",
+      "sectionNotSaved": "Nicht gespeichert: {section}. Siehe die Meldung in diesem Abschnitt."
     },
     "success": {
       "saved": "Unternehmenseinstellungen erfolgreich gespeichert!"
@@ -2183,7 +2185,9 @@
     },
     "unsaved": "Ungespeicherte Änderungen",
     "discard": "Verwerfen",
-    "sectionsSaveOwn": "Bereiche mit eigenem Speichern-Button werden separat gespeichert."
+    "saveAllHint": "Ein Speichern für alle Tabs dieser Seite.",
+    "leaveConfirm": "Auf dieser Seite gibt es ungespeicherte Änderungen. Ohne Speichern verlassen?",
+    "tabUnsaved": "ungespeicherte Änderungen"
   },
   "guestEmergency": {
     "noCodeTitle": "Kein Buchungscode",

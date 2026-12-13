@@ -14,7 +14,7 @@ import { CHECK_COLUMNS, type CheckRow, type DocSource } from '@/lib/onboarding/c
 type Sources = { terms: string | null; contract: string[]; upload: string[] }
 const SOURCES: DocSource[] = ['terms', 'contract', 'upload']
 
-export default function DocumentCheck({ companyId }: { companyId: string }) {
+export default function DocumentCheck({ companyId, onSaved }: { companyId: string; onSaved?: () => void }) {
   const t = useTranslations('documentCheck')
   const tf = useTranslations('documentImport.fields')
   const supabase = useMemo(() => createClient(), [])
@@ -57,6 +57,7 @@ export default function DocumentCheck({ companyId }: { companyId: string }) {
       ? { ...r, setting: clean, status: Object.values(r.docs).every((d) => String(d!.value) === String(clean)) ? 'match' : 'mismatch' }
       : r)))
     setMsg({ ok: true, text: t('saved', { field: tf(row.field) }) })
+    onSaved?.()
   }
 
   const shown = (v: unknown) => (v === null || v === undefined || v === '' ? t('notSet') : String(v))

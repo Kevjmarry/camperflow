@@ -2028,7 +2028,9 @@
       "fileTooLarge": "Plik logo nie może przekraczać 2 MB",
       "loadFailed": "Nie udało się załadować ustawień firmy. Odśwież stronę.",
       "uploadLogoFailed": "Nie udało się przesłać logo",
-      "saveSettingsFailed": "Nie udało się zapisać ustawień firmy"
+      "saveSettingsFailed": "Nie udało się zapisać ustawień firmy",
+      "checkField": "Sprawdź „{field}” na karcie „{tab}”.",
+      "sectionNotSaved": "Nie zapisano: {section}. Zobacz komunikat w tej sekcji."
     },
     "success": {
       "saved": "Ustawienia firmy zapisane pomyślnie!"
@@ -2183,7 +2185,9 @@
     },
     "unsaved": "Niezapisane zmiany",
     "discard": "Odrzuć",
-    "sectionsSaveOwn": "Sekcje z własnym przyciskiem Zapisz zapisują się osobno."
+    "saveAllHint": "Jeden przycisk Zapisz dla wszystkich kart tej strony.",
+    "leaveConfirm": "Na tej stronie są niezapisane zmiany. Wyjść bez zapisywania?",
+    "tabUnsaved": "niezapisane zmiany"
   },
   "guestEmergency": {
     "noCodeTitle": "Brak kodu rezerwacji",

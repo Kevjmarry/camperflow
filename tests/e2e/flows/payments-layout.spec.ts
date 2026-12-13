@@ -186,14 +186,17 @@ test('company settings: payments section links, Enter key, card switch and layou
   await expect(s).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   await expect(s.getByTestId('pay-iban')).toHaveValue(IBAN);
 
-  // Heading like the Reminders heading below it; Save like the page's other buttons.
+  // Heading like the Reminders heading below it; no Save of its own: the page's one Save saves it.
   const remindersH2 = page.locator('#reminders h2').first();
   expect(await style(s.locator('h2').first(), 'font-size')).toBe(await style(remindersH2, 'font-size'));
   const saveBar = page.getByTestId('company-save-bar').locator('button[type="submit"]');
   await expect(saveBar).toBeVisible();
-  await sameButtonLook(s.getByTestId('pay-save'), saveBar);
+  await expect(s.getByTestId('pay-save')).toHaveCount(0);
 
-  // Enter in a payment field saves the payment settings (not the company form).
+  // Enter in a payment field saves through the page's one Save; the page stays on this tab.
+  await s.getByTestId('pay-first-due').fill('4');
+  await s.getByTestId('pay-first-due').press('Enter');
+  await expect(s.getByTestId('pay-msg')).toHaveText(/Saved/, { timeout: 15_000 });
   await s.getByTestId('pay-first-due').fill('3');
   await s.getByTestId('pay-first-due').press('Enter');
   await expect(s.getByTestId('pay-msg')).toHaveText(/Saved/, { timeout: 15_000 });

@@ -2028,7 +2028,9 @@
       "fileTooLarge": "Súbor loga musí byť menší ako 2 MB",
       "loadFailed": "Načítanie nastavení spoločnosti zlyhalo. Obnovte prosím stránku.",
       "uploadLogoFailed": "Nahranie loga zlyhalo",
-      "saveSettingsFailed": "Uloženie nastavení spoločnosti zlyhalo"
+      "saveSettingsFailed": "Uloženie nastavení spoločnosti zlyhalo",
+      "checkField": "Skontrolujte „{field}“ na karte „{tab}“.",
+      "sectionNotSaved": "Neuložené: {section}. Pozrite správu v tejto časti."
     },
     "success": {
       "saved": "Nastavenia spoločnosti úspešne uložené!"
@@ -2183,7 +2185,9 @@
     },
     "unsaved": "Neuložené zmeny",
     "discard": "Zahodiť",
-    "sectionsSaveOwn": "Sekcie s vlastným tlačidlom Uložiť sa ukladajú samostatne."
+    "saveAllHint": "Jedno uloženie pre všetky karty tejto stránky.",
+    "leaveConfirm": "Na tejto stránke máte neuložené zmeny. Odísť bez uloženia?",
+    "tabUnsaved": "neuložené zmeny"
   },
   "guestEmergency": {
     "noCodeTitle": "Žiadny kód rezervácie",
