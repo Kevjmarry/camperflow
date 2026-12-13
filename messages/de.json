@@ -1995,6 +1995,11 @@
     "faqUrl": {
       "label": "FAQ-Seite Ihrer Website (optional)",
       "help": "Gäste sehen „Weitere Fragen? Siehe unsere FAQ“ mit diesem Link."
+    },
+    "included": {
+      "fromExtras": "Aus Ihren kostenlosen Extras übernommen (Preise → Extras). Ändern Sie es nach Wunsch; gespeichert wird mit Speichern.",
+      "yourFree": "Ihre kostenlosen Extras: {names}",
+      "add": "{count, plural, one {# fehlendes kostenloses Extra hinzufügen} other {# fehlende kostenlose Extras hinzufügen}}"
     }
   },
   "staffCompany": {

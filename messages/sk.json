@@ -1995,6 +1995,11 @@
     "faqUrl": {
       "label": "Stránka FAQ na vašom webe (nepovinné)",
       "help": "Hostia uvidia „Ďalšie otázky? Pozrite si naše FAQ“ s týmto odkazom."
+    },
+    "included": {
+      "fromExtras": "Doplnené z vašich bezplatných doplnkov (Ceny → Doplnky). Upravte podľa seba; uloží sa tlačidlom Uložiť.",
+      "yourFree": "Vaše bezplatné doplnky: {names}",
+      "add": "{count, plural, one {Pridať # chýbajúci bezplatný doplnok} few {Pridať # chýbajúce bezplatné doplnky} other {Pridať # chýbajúcich bezplatných doplnkov}}"
     }
   },
   "staffCompany": {

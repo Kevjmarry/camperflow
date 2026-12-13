@@ -1,6 +1,7 @@
 "use client";
 
 import { defaultGuestText, GUEST_TEXT_FIELDS, PLACEHOLDERS } from "@/lib/guest/guestTexts";
+import { localName } from "@/lib/booking/pricing";
 
 import { useState, useEffect, useMemo, FormEvent, ChangeEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -193,6 +194,8 @@ export default function GuestContentPage() {
   const [faqUrl, setFaqUrl] = useState("");
   // Fields still showing the suggested text (item 31): marked until the page is saved.
   const [suggested, setSuggested] = useState<Set<string>>(new Set());
+  // Item 29: the company's free extras (Pricing → Extras), offered for "What's included".
+  const [freeExtras, setFreeExtras] = useState<{ name: string; name_i18n: Record<string, string> }[]>([]);
   const [guestAddons, setGuestAddons] = useState(false); // guest portal PR 3
   const [arrivalForm, setArrivalForm] = useState(false); // guest portal PR 2
   // In-memory editing state, one slot per language
@@ -388,8 +391,30 @@ export default function GuestContentPage() {
           faq_items:               stored?.faq_items               ?? fb.faq_items,
         };
       }
+      // Item 29: free extras = what's included at no charge (company-scoped; optional, never blocks).
+      let free: { name: string; name_i18n: Record<string, string> }[] = [];
+      try {
+        const { data: freeRows } = await supabase.from("booking_charges").select("catalog_extra_id")
+          .eq("company_id", companyId).eq("kind", "extra").eq("calc", "free").eq("active", true);
+        const ids = (freeRows ?? []).map((r) => r.catalog_extra_id as string | null).filter((x): x is string => !!x);
+        if (ids.length) {
+          const { data: ex } = await supabase.from("extras").select("id, name, name_i18n, sort_order")
+            .eq("company_id", companyId).eq("active", true).in("id", ids).order("sort_order");
+          free = ((ex ?? []) as { name: string; name_i18n: Record<string, string> | null }[]).map((x) => ({ name: x.name, name_i18n: x.name_i18n ?? {} }));
+        }
+      } catch { /* optional */ }
+      setFreeExtras(free);
+
       // Items 30–31: an empty pickup / return / packing text starts with the suggested one (editable).
       const preloaded = new Set<string>();
+      if (free.length) {
+        for (const lang of LANGS) {
+          if (!String(byLang[lang].included_items ?? "").trim()) {
+            byLang[lang].included_items = free.map((x) => localName(x.name_i18n, lang.toLowerCase()) || x.name).filter(Boolean).join("\n");
+            preloaded.add(`${lang}:included_items`);
+          }
+        }
+      }
       for (const lang of LANGS) {
         for (const f of GUEST_TEXT_FIELDS) {
           const k = f as keyof I18nFields;
@@ -865,6 +890,25 @@ export default function GuestContentPage() {
                           style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }}
                         />
                         <NeedsTranslationHint label={t("hints.needsTranslation")} value={currentI18n.included_items} />
+                        {freeExtras.length > 0 && (() => {
+                          const names = freeExtras.map((x) => localName(x.name_i18n, activeLang.toLowerCase()) || x.name).filter(Boolean);
+                          const have = new Set(currentI18n.included_items.split("\n").map((l) => l.trim().toLowerCase()));
+                          const missing = names.filter((n) => !have.has(n.trim().toLowerCase()));
+                          return (
+                            <div data-testid="included-free-extras" style={{ fontSize: "13px", marginTop: "var(--space-2)", color: "rgb(var(--muted))", display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
+                              <span>{suggested.has(`${activeLang}:included_items`) ? t("included.fromExtras") : t("included.yourFree", { names: names.join(", ") })}</span>
+                              {isAdmin && missing.length > 0 && (
+                                <button type="button" className="btn btn-secondary" data-testid="included-add-free" style={{ fontSize: "12px", padding: "2px 8px", minHeight: 28 }}
+                                  onClick={() => setI18nByLang((prev) => {
+                                    const cur = prev[activeLang].included_items.trim();
+                                    return { ...prev, [activeLang]: { ...prev[activeLang], included_items: [cur, ...missing].filter(Boolean).join("\n") } };
+                                  })}>
+                                  {t("included.add", { count: missing.length })}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()}
                         <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("helpers.textareaHelper")}</p>
                       </div>
                       <div>

@@ -22,6 +22,9 @@ let tb: TestBooking;
 let token: string;
 let saved: Saved | null = null;
 let vehicle: { id: string; child_berths: number | null } | null = null;
+const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+let freeExtraId: string | null = null;
+let freeChargeId: string | null = null;
 
 test.beforeAll(async () => {
   ({ client: db } = await demoStaffClient()); // aborts unless the user is in the demo company
@@ -41,6 +44,8 @@ test.afterAll(async () => {
   if (!db) return;
   if (saved) await db.from('company_settings').update(saved).eq('id', DEMO_COMPANY_ID);
   if (vehicle) await db.from('vehicles').update({ child_berths: vehicle.child_berths }).eq('id', vehicle.id).eq('company_id', DEMO_COMPANY_ID);
+  if (freeChargeId) await db.from('booking_charges').delete().eq('id', freeChargeId).eq('company_id', DEMO_COMPANY_ID);
+  if (freeExtraId) await db.from('extras').delete().eq('id', freeExtraId).eq('company_id', DEMO_COMPANY_ID);
   if (tb) await db.from('bookings').delete().eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
 });
 
@@ -93,6 +98,31 @@ test('empty texts start with the suggestion; deposit days and FAQ link save', as
   expect(data?.deposit_return_working_days).toBe(true);
   expect(data?.faq_url).toBe('https://example.com/faq');
   expect(String((data?.guest_content_i18n as Record<string, Record<string, unknown>>)?.EN?.pickup_info ?? '')).toContain('{');
+});
+
+test("What's included starts from the free extras; missing ones can be added", async ({ page }) => {
+  const name = `E2E-Free-${RUN}`;
+  const x = await db.from('extras').insert({ company_id: DEMO_COMPANY_ID, name_i18n: { en: name } }).select('id').single();
+  expect(x.error).toBeNull();
+  freeExtraId = x.data!.id as string;
+  const c = await db.from('booking_charges').insert({ company_id: DEMO_COMPANY_ID, kind: 'extra', catalog_extra_id: freeExtraId, name_i18n: { en: name }, calc: 'free', amount: 0, active: true }).select('id').single();
+  expect(c.error).toBeNull();
+  freeChargeId = c.data!.id as string;
+
+  const i18n = { ...((saved?.guest_content_i18n as Record<string, Record<string, unknown>>) ?? {}) };
+  i18n.EN = { ...(i18n.EN ?? {}), included_items: '' };
+  expect((await db.from('company_settings').update({ guest_content_i18n: i18n }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  await page.goto(`/${LOCALE}/staff/guest-content#trip`);
+  const box = page.locator('#included_items');
+  await page.locator('details', { has: box }).locator('summary').click();
+  await expect(box).toHaveValue(new RegExp(name), { timeout: 60_000 });
+  await expect(page.getByTestId('included-free-extras')).toBeVisible();
+  await expect(page.getByTestId('included-add-free')).toHaveCount(0);
+
+  await box.fill('Bedding');
+  await page.getByTestId('included-add-free').click();
+  await expect(box).toHaveValue(new RegExp(name));
+  expect((await box.inputValue()).startsWith('Bedding')).toBe(true);
 });
 
 test('a bad FAQ link is refused by the database', async () => {

@@ -1995,6 +1995,11 @@
     "faqUrl": {
       "label": "Strona FAQ na Twojej stronie (opcjonalnie)",
       "help": "Goście zobaczą „Więcej pytań? Zobacz nasze FAQ” z tym linkiem."
+    },
+    "included": {
+      "fromExtras": "Uzupełnione z Twoich bezpłatnych dodatków (Ceny → Dodatki). Zmień według uznania; zapisuje się przyciskiem Zapisz.",
+      "yourFree": "Twoje bezpłatne dodatki: {names}",
+      "add": "{count, plural, one {Dodaj # brakujący bezpłatny dodatek} few {Dodaj # brakujące bezpłatne dodatki} other {Dodaj # brakujących bezpłatnych dodatków}}"
     }
   },
   "staffCompany": {
