@@ -112,7 +112,10 @@ test('the Alpine demo shows its sample T&C and contracts, never E2E test documen
     expect.objectContaining({ kind: 'contract', variant: 'company', locale: 'en', title: 'Camper van rental contract (sample)' }),
   ]));
   // Old Czech E2E contract templates may linger until removed by SQL; the ones guests see must be the samples.
-  expect(current.filter((d) => /e2e/i.test(d.title) && (d.kind === 'terms' || d.locale === 'en')),
+  // Polish "E2E regulamin" is your-documents.spec's own test version (guests here book in English); a stopped
+  // run can leave one that guests accepted, which can then be neither deleted nor retired from a test.
+  const isTestPolish = (d: { locale: string; title: string }) => d.locale === 'pl' && d.title === 'E2E regulamin';
+  expect(current.filter((d) => /e2e/i.test(d.title) && (d.kind === 'terms' || d.locale === 'en') && !isTestPolish(d)),
     'no E2E test terms or English E2E contract is current in the Alpine demo').toEqual([]);
 });
 

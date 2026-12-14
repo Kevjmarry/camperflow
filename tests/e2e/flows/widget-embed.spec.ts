@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page, type FrameLocator } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { widgetDirectLink, widgetLoaderSnippet, type WidgetEmbedOptions } from '../../../lib/widget/embedSnippet';
@@ -9,6 +9,14 @@ import { widgetDirectLink, widgetLoaderSnippet, type WidgetEmbedOptions } from '
 // put back exactly as they were.
 
 const LOCALE = 'en';
+
+/** A van is listed: on a phone in the van picker (widget-phone-van), on wider screens as visible text. */
+async function vanShown(scope: Page | FrameLocator, name: string) {
+  await expect(async () => {
+    if (await scope.getByTestId('widget-phone-van').locator('option', { hasText: name }).count()) return;
+    await expect(scope.getByText(name).first()).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 30_000 });
+}
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000';
 
 let db: SupabaseClient;
@@ -61,18 +69,13 @@ test('?vehicles narrows the widget to those vehicles; unknown ids are ignored', 
   // Only unknown ids (e.g. another company's vehicle): the company's normal list is shown.
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${UNKNOWN_ID}`);
   // On a phone the vans are in a picker (widget-phone-van); on wider screens their names show.
-  if (vehicles.length > 1) for (const v of vehicles.slice(0, 3)) {
-    await expect(async () => {
-      if (await page.getByTestId('widget-phone-van').locator('option', { hasText: v.name }).count()) return;
-      await expect(page.getByText(v.name).first()).toBeVisible({ timeout: 1_000 });
-    }).toPass({ timeout: 30_000 });
-  }
+  if (vehicles.length > 1) for (const v of vehicles.slice(0, 3)) await vanShown(page, v.name);
 });
 
 test('?color sets the accent colour only for a valid hex; ?header=0 hides the header', async ({ page }) => {
   const theme = async (q: string) => {
     await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}${q}`);
-    await expect(page.getByText(vehicles[0].name).first()).toBeVisible({ timeout: 30_000 });
+    await vanShown(page, vehicles[0].name);
     return page.evaluate(() => [...document.querySelectorAll('style')].map((s) => s.textContent ?? '').find((c) => c.includes('--wt-brand:')) ?? '');
   };
   expect(await theme('?color=ff0000')).toContain('--wt-brand: 255 0 0;');
@@ -82,7 +85,7 @@ test('?color sets the accent colour only for a valid hex; ?header=0 hides the he
   expect(bad).not.toContain('--wt-brand: 255 0 0;');
 
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?header=0`);
-  await expect(page.getByText(vehicles[0].name).first()).toBeVisible({ timeout: 30_000 });
+  await vanShown(page, vehicles[0].name);
   await expect(page.getByTestId('widget-header')).toHaveCount(0);
 });
 
@@ -119,7 +122,7 @@ for (const mode of ['popup', 'tab', 'floating'] as const) {
     await expect(overlay).toBeVisible();
     await expect(overlay).toHaveAttribute('role', 'dialog');
     const widget = page.frameLocator('iframe[data-camperflow-widget="popup"]');
-    await expect(widget.getByText(vehicles[0].name).first()).toBeVisible({ timeout: 30_000 });
+    await vanShown(widget, vehicles[0].name);
 
     await page.keyboard.press('Escape');
     await expect(overlay).toBeHidden();
