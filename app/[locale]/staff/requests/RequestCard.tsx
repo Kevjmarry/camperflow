@@ -66,11 +66,13 @@ interface Props {
   onDone: (text: string) => void;
   /** A client with this e-mail or phone is flagged "don't rent / don't contact" (migration 145). */
   flagged?: { do_not_contact_reason: string | null } | null;
+  /** The guest is a friends & family client (migration 179): the booking will be a free stay. */
+  family?: boolean;
 }
 
 const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
-export default function RequestCard({ req, locale, isAdmin, vehicleName, extraName, pricing, currency, onDone, flagged }: Props) {
+export default function RequestCard({ req, locale, isAdmin, vehicleName, extraName, pricing, currency, onDone, flagged, family }: Props) {
   const t = useTranslations("staffRequests");
   const src = sourceLabel(req.attribution);
 
@@ -87,7 +89,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   const currentTotal = q?.ok ? q.total : null;
   const suggested = currentTotal ?? (req.estimated_total != null ? Number(req.estimated_total) : null);
 
-  const [price, setPrice] = useState(suggested != null ? suggested.toFixed(2) : "");
+  const [price, setPrice] = useState(family ? "0" : suggested != null ? suggested.toFixed(2) : "");
   const [note, setNote] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -101,7 +103,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   const extras = Object.entries(req.extras ?? {}).filter(([, n]) => n > 0);
 
   const errorText = (code: string | undefined) => {
-    const known = ["no_permission", "not_pending", "expired", "dates_taken", "invalid_price"];
+    const known = ["no_permission", "not_pending", "expired", "dates_taken", "invalid_price", "blocked_client"];
     return code && known.includes(code) ? t(`errors.${code}`) : t("errors.generic");
   };
 
@@ -161,6 +163,13 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
           style={{ padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--danger) / 0.4)", background: "rgb(var(--danger) / 0.08)", fontSize: "14px" }}>
           <strong style={{ color: "rgb(var(--danger))" }}>{t("dncWarning")}</strong>
           {flagged.do_not_contact_reason && <span style={{ display: "block", marginTop: 2, whiteSpace: "pre-wrap" }}>{flagged.do_not_contact_reason}</span>}
+          {req.status === "pending" && <span data-testid={`request-blocked-${req.id}`} style={{ display: "block", marginTop: 4 }}>{t("blockedNoApprove")}</span>}
+        </div>
+      )}
+      {family && (
+        <div data-testid={`request-family-${req.id}`} role="note"
+          style={{ padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--accent) / 0.4)", background: "rgb(var(--accent) / 0.08)", fontSize: "14px" }}>
+          <strong style={{ color: "rgb(var(--accent))" }}>{t("familyNote")}</strong>
         </div>
       )}
       <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "baseline" }}>
@@ -261,7 +270,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
               <label htmlFor={`note-${req.id}`} className="label">{t("confirm.note")}</label>
               <input id={`note-${req.id}`} data-testid="confirm-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} disabled={busy} />
             </div>
-            <button type="button" className="btn btn-primary" data-testid="confirm-request" disabled={busy} onClick={() => act("confirm")}>
+            <button type="button" className="btn btn-primary" data-testid="confirm-request" disabled={busy || !!flagged} title={flagged ? t("blockedNoApprove") : undefined} onClick={() => act("confirm")}>
               {t("confirm.button")}
             </button>
           </div>

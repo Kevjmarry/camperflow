@@ -8,6 +8,7 @@ import { whatsappLink } from "@/lib/customers/whatsapp";
 import ConfirmSubmitButton from "@/components/staff/customers/ConfirmSubmitButton";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import { isPlaceholderName, isPlaceholderPhone } from "@/lib/customers/placeholders";
+import MergeDeleteClient from "@/components/staff/customers/MergeDeleteClient";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,8 @@ interface Customer {
   marketing_opt_out_at?: string | null;
   do_not_contact_at?: string | null;
   do_not_contact_reason?: string | null;
+  /** Friends & family: their bookings are free stays (179). */
+  friends_family_at?: string | null;
   created_at: string | null;
   google_review_url: string | null;
   staff_notes: string | null;
@@ -85,10 +88,10 @@ export default async function CustomerDetailPage({
   searchParams,
 }: {
   params: Promise<{ locale: string; id: string }>;
-  searchParams: Promise<{ saved?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; error?: string; merged?: string }>;
 }) {
   const { locale, id } = await params;
-  const { saved, error: saveError } = await searchParams;
+  const { saved, error: saveError, merged } = await searchParams;
   const t = await getTranslations({ locale, namespace: "staffCustomerDetail" });
 
   const statusLabels: Record<string, string> = {
@@ -116,7 +119,7 @@ export default async function CustomerDetailPage({
   if (companyId) {
     const { data } = await supabase
       .from("customers")
-      .select("id, full_name, email, phone, created_at, google_review_url, staff_notes, marketing_opt_out_at, do_not_contact_at, do_not_contact_reason")
+      .select("id, full_name, email, phone, created_at, google_review_url, staff_notes, marketing_opt_out_at, do_not_contact_at, do_not_contact_reason, friends_family_at")
       .eq("id", id)
       .eq("company_id", companyId)
       .maybeSingle();
@@ -140,6 +143,7 @@ export default async function CustomerDetailPage({
 
   async function saveContactInfo(fd: FormData) {
     "use server";
+    const fullName = (fd.get("full_name") as string | null)?.trim() || null;
     const email = (fd.get("email") as string | null)?.trim() || null;
     const phone = (fd.get("phone") as string | null)?.trim() || null;
     const reviewUrl = (fd.get("google_review_url") as string | null)?.trim() || null;
@@ -149,6 +153,7 @@ export default async function CustomerDetailPage({
       redirect(`/${locale}/staff/customers/${id}?error=review`);
     }
     if (notes && notes.length > 2000) redirect(`/${locale}/staff/customers/${id}?error=1`);
+    if (fullName && fullName.length > 200) redirect(`/${locale}/staff/customers/${id}?error=1`);
 
     const supa = await createClient();
     const { data: { user } } = await supa.auth.getUser();
@@ -164,7 +169,7 @@ export default async function CustomerDetailPage({
 
     const { error: custErr } = await supa
       .from("customers")
-      .update({ email, phone, google_review_url: reviewUrl, staff_notes: notes })
+      .update({ ...(fullName ? { full_name: fullName } : {}), email, phone, google_review_url: reviewUrl, staff_notes: notes })
       .eq("id", id)
       .eq("company_id", prof.company_id);
 
@@ -172,7 +177,7 @@ export default async function CustomerDetailPage({
 
     await supa
       .from("bookings")
-      .update({ customer_email: email, customer_phone: phone ?? "" })
+      .update({ ...(fullName ? { customer_name: fullName } : {}), customer_email: email, customer_phone: phone ?? "" })
       .eq("customer_id", id)
       .eq("company_id", prof.company_id)
       .neq("status", "completed");
@@ -195,6 +200,28 @@ export default async function CustomerDetailPage({
       .update(clear ? { do_not_contact_at: null, do_not_contact_reason: null } : { do_not_contact_at: new Date().toISOString(), do_not_contact_reason: reason })
       .eq("id", id).eq("company_id", prof.company_id);
     redirect(`/${locale}/staff/customers/${id}${flagErr ? "?error=1" : "?saved=1"}`);
+  }
+
+  // Friends & family (migration 179, managers): their bookings are free stays. Switching it on can
+  // also make their upcoming bookings free; the database refuses the change for non-managers.
+  async function setFamily(fd: FormData) {
+    "use server";
+    const on = fd.get("on") === "1";
+    const applyUpcoming = fd.get("apply_upcoming") === "1";
+    const supa = await createClient();
+    const { data: { user } } = await supa.auth.getUser();
+    if (!user) redirect(`/${locale}/staff/login`);
+    const { data: prof } = await supa.from("staff_profiles").select("company_id").eq("auth_user_id", user.id).maybeSingle();
+    if (!prof?.company_id) redirect(`/${locale}/staff/customers/${id}?error=1`);
+    const { error: famErr } = await supa.from("customers")
+      .update({ friends_family_at: on ? new Date().toISOString() : null })
+      .eq("id", id).eq("company_id", prof.company_id);
+    if (!famErr && on && applyUpcoming) {
+      await supa.from("bookings").update({ free_stay: true })
+        .eq("customer_id", id).eq("company_id", prof.company_id)
+        .in("status", ["pending", "confirmed"]).gte("pickup_at", new Date().toISOString());
+    }
+    redirect(`/${locale}/staff/customers/${id}${famErr ? "?error=1" : "?saved=1"}`);
   }
 
   // Managers can delete guest feedback (migration 144: RLS allows it for admin / can_manage only).
@@ -334,6 +361,9 @@ export default async function CustomerDetailPage({
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
 
           {/* Save feedback */}
+          {merged === "1" && (
+            <p data-testid="customer-merged" role="status" style={{ margin: 0, fontSize: "14px", color: "rgb(34 197 94)" }}>{t("profile.merge.done")}</p>
+          )}
           {saved === "1" && (
             <p data-testid="customer-saved" role="status" style={{ margin: 0, fontSize: "14px", color: "rgb(34 197 94)" }}>{t("savedSuccess")}</p>
           )}
@@ -347,6 +377,11 @@ export default async function CustomerDetailPage({
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
               <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{name}</h1>
+              {customer.friends_family_at && (
+                <span data-testid="customer-family-badge" style={{ fontSize: "12px", fontWeight: 600, padding: "2px 8px", borderRadius: 999, background: "rgb(var(--accent) / 0.12)", color: "rgb(var(--accent))" }}>
+                  {t("profile.family.badge")}
+                </span>
+              )}
               {waHref ? (
                 <WhatsAppLink href={waHref} testId="customer-whatsapp">{t("profile.whatsapp.button")}</WhatsAppLink>
               ) : customer.phone && !flagged ? (
@@ -398,6 +433,31 @@ export default async function CustomerDetailPage({
                     <p style={{ margin: 0, fontSize: "12px", color: "rgb(var(--muted))" }}>{t("profile.dnc.help")}</p>
                     <button type="submit" className="btn btn-secondary" data-testid="customer-dnc-set"
                       style={{ alignSelf: "flex-start", color: "rgb(var(--danger))", borderColor: "rgb(var(--danger) / 0.5)" }}>{t("profile.dnc.set")}</button>
+                  </>
+                )}
+              </form>
+            </details>
+          )}
+
+          {/* Friends & family (migration 179) */}
+          {canManage && (
+            <details data-testid="customer-family" style={{ fontSize: "14px" }}>
+              <summary style={{ cursor: "pointer", color: "rgb(var(--muted))" }}>{customer.friends_family_at ? t("profile.family.manageOn") : t("profile.family.manage")}</summary>
+              <form action={setFamily} style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)", marginTop: "var(--space-2)", maxWidth: 560 }}>
+                <p style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))" }}>{t("profile.family.help")}</p>
+                {customer.friends_family_at ? (
+                  <>
+                    <input type="hidden" name="on" value="0" />
+                    <button type="submit" className="btn btn-secondary" data-testid="customer-family-off" style={{ alignSelf: "flex-start" }}>{t("profile.family.off")}</button>
+                  </>
+                ) : (
+                  <>
+                    <input type="hidden" name="on" value="1" />
+                    <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                      <input type="checkbox" name="apply_upcoming" value="1" defaultChecked data-testid="customer-family-apply" />
+                      {t("profile.family.applyUpcoming")}
+                    </label>
+                    <button type="submit" className="btn btn-secondary" data-testid="customer-family-on" style={{ alignSelf: "flex-start" }}>{t("profile.family.on")}</button>
                   </>
                 )}
               </form>
@@ -502,6 +562,10 @@ export default async function CustomerDetailPage({
             </summary>
             {/* Contact, review link, notes */}
             <form action={saveContactInfo} style={{ ...card, border: 0, padding: "var(--space-3) 0 0" }} data-testid="customer-contact">
+              <div>
+                <label htmlFor="customer_full_name" style={label}>{t("profile.name")}</label>
+                <input id="customer_full_name" name="full_name" maxLength={200} defaultValue={(customer.full_name ?? "").replace(/^(\[\?\]|\?)\s*/, "")} className="input" data-testid="customer-name-input" style={{ width: "100%" }} />
+              </div>
               <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
                 <div style={{ flex: "1 1 200px" }}>
                   <label htmlFor="customer_email" style={label}>{t("email")}</label>
@@ -529,6 +593,14 @@ export default async function CustomerDetailPage({
             </form>
 
           </details>
+
+          {/* Merge a duplicate / delete (migration 179), managers only */}
+          {canManage && (
+            <details data-testid="customer-merge-section" style={card}>
+              <summary data-testid="customer-merge-toggle" style={{ cursor: "pointer", fontWeight: 600, fontSize: "16px" }}>{t("profile.merge.title")}</summary>
+              <MergeDeleteClient locale={locale} companyId={companyId} customerId={customer.id} name={name} bookings={bookings.length} />
+            </details>
+          )}
 
           {/* Bookings section */}
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>

@@ -21,6 +21,7 @@ import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import BookingAgreedPriceCard from "@/components/staff/BookingAgreedPriceCard";
 import PaymentsBox from "@/components/staff/booking/PaymentsBox";
+import FreeStayCard from "@/components/staff/booking/FreeStayCard";
 import BookingSourceNote from "@/components/staff/BookingSourceNote";
 import AddonRequestsList from "@/components/staff/AddonRequestsList";
 import BookingArrivalCard from "@/components/staff/BookingArrivalCard";
@@ -340,6 +341,7 @@ export default function BookingDetailPage() {
   const supabase = createClient();
 
   const [canManage, setCanManage] = useState<boolean | null>(null);
+  const [freeStay, setFreeStay] = useState<boolean | null>(null); // migration 179
   const [extrasKey, setExtrasKey] = useState(0); // guest portal PR 3: reload the extras card after an approved add-on request
   const [booking, setBooking] = useState<Booking | null>(null);
   const [linkedCustomer, setLinkedCustomer] = useState<LinkedCustomer | null>(null);
@@ -1492,7 +1494,9 @@ export default function BookingDetailPage() {
           </div>
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
-          <BookingAgreedPriceCard key={`price-${extrasKey}`} companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true} />
+          <FreeStayCard companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true}
+            onChange={(free) => { if (freeStay !== null && free !== freeStay) setExtrasKey((k) => k + 1); setFreeStay(free); }} />
+          <BookingAgreedPriceCard key={`price-${extrasKey}`} companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true && freeStay !== true} />
           <PaymentsBox key={`pay-${extrasKey}`} bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} bookingStatus={booking.status} />
           <BookingSourceNote companyId={booking.company_id} requestId={((booking.staff_metadata as { booking_request?: { request_id?: unknown } } | null)?.booking_request?.request_id as string | undefined) ?? null} />
 

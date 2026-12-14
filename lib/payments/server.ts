@@ -20,7 +20,7 @@ export interface PaymentRow {
 
 export interface PaymentContext {
   companyId: string
-  booking: { id: string; booking_number: string; status: string; pickup_at: string | null; customer_name: string | null; customer_email: string | null; guest_access_token: string | null; vehicle_id: string | null }
+  booking: { id: string; booking_number: string; status: string; pickup_at: string | null; customer_name: string | null; customer_email: string | null; guest_access_token: string | null; vehicle_id: string | null; free_stay?: boolean; free_stay_deposit?: boolean }
   settings: Record<string, unknown>
   terms: PaymentTerms
   total: number | null
@@ -40,7 +40,7 @@ export const toPayment = (r: Record<string, unknown>): PaymentRow => ({ ...(r as
 
 export async function loadPaymentContext(supabase: SupabaseClient, bookingId: string): Promise<PaymentContext | null> {
   const { data: b } = await supabase.from('bookings')
-    .select('id, company_id, booking_number, status, pickup_at, customer_name, customer_email, guest_access_token, vehicle_id')
+    .select('id, company_id, booking_number, status, pickup_at, customer_name, customer_email, guest_access_token, vehicle_id, free_stay, free_stay_deposit')
     .eq('id', bookingId).maybeSingle()
   if (!b) return null
   const companyId = b.company_id as string
@@ -96,8 +96,10 @@ export async function requestNext(supabase: SupabaseClient, bookingId: string, s
   const plan = nextPayments({
     terms: ctx.terms, total: ctx.total, today: ctx.today, pickup: ctx.pickupDate, stage,
     existing: ctx.payments.map((p) => ({ kind: p.kind, amount: p.amount, status: p.status })),
-    depositAmount: ctx.vanDeposit,
+    // Free stay (migration 179): nothing to pay; the deposit only when asked for on the booking.
+    depositAmount: ctx.booking.free_stay ? (ctx.booking.free_stay_deposit ? ctx.vanDeposit : 0) : ctx.vanDeposit,
   })
+  if (ctx.booking.free_stay && !plan.length) return { ok: true as const, created: [] as PaymentRow[], skipped: 'free_stay' }
   if (ctx.total == null && !plan.length) return { ok: false as const, error: 'no_price', created: [] as PaymentRow[] }
   const created: PaymentRow[] = []
   for (const p of plan) {

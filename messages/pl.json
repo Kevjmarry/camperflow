@@ -2976,7 +2976,8 @@
         "onRent": "Pojazd · zwrot",
         "upcoming": "Pojazd · odbiór",
         "recent": "Ostatnia podróż",
-        "other": "Podróże"
+        "other": "Podróże",
+        "filtered": "Rezerwacje"
       },
       "onRentUntil": "{vehicle} · zwrot {date}",
       "pickupOn": "{vehicle} · odbiór {date}",
@@ -2987,7 +2988,9 @@
       "returning": "{percent}% powracający",
       "whatsapp": "WhatsApp",
       "doNotContact": "Nie kontaktować",
-      "noMarketing": "Bez ofert"
+      "noMarketing": "Bez ofert",
+      "family": "Przyjaciele i rodzina",
+      "noEmail": "Brak e-maila"
     },
     "offer": {
       "start": "Wyślij ofertę",
@@ -3023,7 +3026,39 @@
       },
       "cannotPick": "Wypisał(a) się z ofert lub oznaczony(a) „nie kontaktować”"
     },
-    "importButton": "Importuj klientów"
+    "importButton": "Importuj klientów",
+    "edit": {
+      "open": "Edytuj {name}",
+      "column": "Edytuj",
+      "name": "Imię i nazwisko",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "save": "Zapisz",
+      "cancel": "Anuluj",
+      "errors": {
+        "name_required": "Wpisz imię i nazwisko.",
+        "email_invalid": "Ten e-mail nie wygląda poprawnie.",
+        "too_long": "Któreś pole jest za długie.",
+        "failed": "Nie udało się zapisać. Spróbuj ponownie."
+      }
+    },
+    "filter": {
+      "label": "Pokaż",
+      "all": "Wszyscy",
+      "noEmail": "Brak e-maila",
+      "noPhone": "Brak telefonu",
+      "sharedPhone": "Ten sam numer",
+      "blocked": "Nie kontaktować",
+      "family": "Przyjaciele i rodzina",
+      "empty": "Nikogo. Wszystko w porządku.",
+      "help": {
+        "noEmail": "Klienci bez e-maila, A–Z. Uzupełnij przez ✎.",
+        "noPhone": "Klienci bez numeru telefonu, A–Z. Uzupełnij przez ✎.",
+        "sharedPhone": "Numer zastępczy (+421 000 000 000) lub numer, który ma kilku klientów, obok siebie. Popraw numer przez ✎ albo otwórz duplikat i scal go.",
+        "blocked": "Klienci oznaczeni „nie wynajmować / nie kontaktować”. Ich zapytań nie można potwierdzić.",
+        "family": "Przyjaciele i rodzina: ich rezerwacje są bezpłatne."
+      }
+    }
   },
   "staffCustomerDetail": {
     "notFound": "Nie znaleziono klienta.",
@@ -3116,6 +3151,36 @@
         "reasonPlaceholder": "np. nieopłacona szkoda, niegrzeczny",
         "help": "Klient pozostaje na liście, ale nie można go wybrać do ofert, nie ma linku WhatsApp, a rezerwacje i zapytania od niego pokazują ostrzeżenie.",
         "set": "Oznacz klienta"
+      },
+      "name": "Imię i nazwisko",
+      "family": {
+        "badge": "Przyjaciele i rodzina",
+        "manage": "Przyjaciele i rodzina…",
+        "manageOn": "Przyjaciele i rodzina włączone",
+        "help": "Ich rezerwacje będą bezpłatne: bez ceny, bez wezwań do zapłaty i faktur proforma, bez przypomnień o fakturach i bez kaucji (na rezerwacji można ją i tak zażądać). Aplikację, umowę i odprawę online dostają jak inni.",
+        "on": "Oznacz jako przyjaciele i rodzina",
+        "off": "Wyłącz przyjaciele i rodzina",
+        "applyUpcoming": "Zrób też ich nadchodzące rezerwacje bezpłatnymi"
+      },
+      "merge": {
+        "title": "Scal lub usuń",
+        "help": "To duplikat? Scal go z właściwym klientem: rezerwacje się przeniosą, puste dane zostaną uzupełnione, notatki zostaną, a ten zostanie usunięty.",
+        "search": "Scal z",
+        "searchPlaceholder": "Imię, e-mail lub telefon",
+        "willMerge": "{n, plural, =0 {{from} nie ma rezerwacji.} one {# rezerwacja przejdzie z {from} do {into}.} few {# rezerwacje przejdą z {from} do {into}.} other {# rezerwacji przejdzie z {from} do {into}.}} Potem {from} zostanie usunięty.",
+        "confirm": "Scalić {from} z {into}? {n, plural, =0 {} one {Przejdzie # rezerwacja.} few {Przejdą # rezerwacje.} other {Przejdzie # rezerwacji.}} Tego nie można cofnąć.",
+        "button": "Scal",
+        "done": "Scalono. Rezerwacje i dane duplikatu są teraz u tego klienta.",
+        "delete": "Usuń klienta",
+        "deleteConfirm": "Usunąć {name}? Tego nie można cofnąć.",
+        "deleteHasBookings": "{n, plural, one {Ten klient ma # rezerwację,} few {Ten klient ma # rezerwacje,} other {Ten klient ma # rezerwacji,}} więc nie można go usunąć. Scal go z właściwym klientem lub oznacz „nie wynajmować / nie kontaktować”.",
+        "errors": {
+          "failed": "Nie udało się. Spróbuj ponownie.",
+          "not_allowed": "Tylko menedżerowie mogą to zrobić.",
+          "not_found": "Nie znaleziono klienta. Odśwież stronę.",
+          "invalid_input": "Wybierz innego klienta.",
+          "has_bookings": "Ten klient ma rezerwacje: scal go."
+        }
       }
     }
   },
@@ -3723,7 +3788,8 @@
       "expired": "Ta prośba wygasła.",
       "dates_taken": "Te terminy są już zajęte przez inną rezerwację.",
       "invalid_price": "Podaj prawidłową cenę.",
-      "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+      "blocked_client": "Ten klient jest oznaczony „nie wynajmować / nie kontaktować”. Zapytanie można tylko odrzucić."
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc widżet nie przyjmuje próśb o rezerwację. Aby go aktywować, skontaktuj się z CamperFlow.",
     "terms": {
@@ -3752,7 +3818,9 @@
       "delete": "Usuń prośbę testową",
       "deleted": "Prośba testowa usunięta.",
       "deleteFailed": "Nie udało się usunąć prośby testowej."
-    }
+    },
+    "blockedNoApprove": "Dopóki klient jest oznaczony, zapytania nie można potwierdzić. Odrzuć je albo menedżer usunie oznaczenie w profilu klienta.",
+    "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie bezpłatna (bez wezwań do zapłaty)."
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -5625,7 +5693,8 @@
       "not_pdf": "Wybierz plik PDF.",
       "too_big": "Plik jest za duży (maks. 10 MB).",
       "no_file": "Wybierz plik.",
-      "upload_failed": "Przesyłanie nie powiodło się. Spróbuj ponownie."
+      "upload_failed": "Przesyłanie nie powiodło się. Spróbuj ponownie.",
+      "free_stay": "Pobyt bezpłatny: można zażądać tylko kaucji."
     }
   },
   "paymentSettings": {
@@ -6139,5 +6208,13 @@
         "managers": "Menedżerowie"
       }
     }
+  },
+  "bookingFreeStay": {
+    "title": "Pobyt bezpłatny (przyjaciele i rodzina)",
+    "onHelp": "Nic do zapłaty: żadnych wezwań do zapłaty, faktur proforma, przypomnień o fakturach ani powiadomień o płatnościach. Gość i tak ma aplikację, umowę i odprawę online.",
+    "offHelp": "Zaznacz dla przyjaciół i rodziny: rezerwacja nic nie kosztuje i nie wychodzą wezwania do zapłaty.",
+    "deposit": "Mimo to zażądaj kaucji",
+    "saved": "Zapisano.",
+    "saveFailed": "Nie udało się zapisać. Zmieniać to mogą tylko menedżerowie."
   }
 }

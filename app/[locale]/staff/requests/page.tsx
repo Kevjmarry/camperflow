@@ -54,16 +54,20 @@ export default function RequestsPage() {
 
   const [flagged, setFlagged] = useState<FlaggedClient[]>([]);
   const flagFor = (r: RequestRow) => findFlaggedClient(flagged, r.guest_email, r.guest_phone);
+  // Friends & family clients (migration 179): their booking becomes a free stay.
+  const [family, setFamily] = useState<FlaggedClient[]>([]);
+  const familyFor = (r: RequestRow) => !!findFlaggedClient(family, r.guest_email, r.guest_phone);
 
   const load = async () => {
     if (!company?.id) return;
-    const [reqRes, vehRes, setRes, pricingData, dncRes] = await Promise.all([
+    const [reqRes, vehRes, setRes, pricingData, dncRes, famRes] = await Promise.all([
       supabase.from("booking_requests").select("*, terms_acceptances(accepted_at, emailed_at, legal_documents(version, locale, title)), rebook_booking:bookings!rebook_booking_id(booking_number)").eq("company_id", company.id).order("created_at", { ascending: false }).limit(300),
       supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id),
       supabase.from("company_settings").select("extras_catalog, booking_currency").eq("id", company.id).maybeSingle(),
       loadPricingData(supabase, company.id),
       // Kevin #7: clients a manager flagged "don't rent / don't contact" (migration 145).
       supabase.from("customers").select("email, phone, do_not_contact_reason").eq("company_id", company.id).not("do_not_contact_at", "is", null),
+      supabase.from("customers").select("email, phone, do_not_contact_reason").eq("company_id", company.id).not("friends_family_at", "is", null),
     ]);
     if (reqRes.error) setError(reqRes.error.message);
     setRequests((reqRes.data ?? []) as RequestRow[]);
@@ -72,6 +76,7 @@ export default function RequestsPage() {
     setCurrency(setRes.data?.booking_currency ?? "EUR");
     setPricing(pricingData);
     setFlagged((dncRes.data ?? []) as FlaggedClient[]);
+    setFamily((famRes.data ?? []) as FlaggedClient[]);
     setLoading(false);
   };
 
@@ -138,7 +143,7 @@ export default function RequestsPage() {
             {shown.map((r) => (
               <RequestCard key={`${r.id}-${r.status}`} req={r} locale={locale} isAdmin={isAdmin} vehicleName={vehicleName(r.vehicle_id)}
                 extraName={extraName} pricing={pricing} currency={currency} onDone={(text) => { setFlash(text); load(); }}
-                flagged={flagFor(r)} />
+                flagged={flagFor(r)} family={familyFor(r)} />
             ))}
           </div>
         </div>

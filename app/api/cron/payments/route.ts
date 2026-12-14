@@ -61,6 +61,7 @@ export async function GET(request: NextRequest) {
       try {
         const ctx = await loadPaymentContext(sb, b.id as string)
         if (!ctx || ctx.companyId !== companyId || !ctx.pickupDate) continue
+        if (ctx.booking.free_stay) continue // free stay (migration 179): nothing to request
         const existing = ctx.payments.map((p) => ({ kind: p.kind, amount: p.amount, status: p.status }))
         const decision = autoBalanceDecision({ terms: ctx.terms, today: ctx.today, pickup: ctx.pickupDate, existing })
         if (decision === 'manager') { result.manager++; continue }
