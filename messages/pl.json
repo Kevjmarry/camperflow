@@ -1068,7 +1068,9 @@
           "createFailed": "Nie udało się utworzyć rezerwacji",
           "agreedPriceInvalid": "Wpisz uzgodnioną cenę jako liczbę, np. 1250 lub 1250,50."
         },
-        "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”."
+        "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”.",
+        "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie bezpłatna (bez ceny i wezwań do zapłaty).",
+        "askDeposit": "Zażądaj kaucji"
       }
     },
     "vehicles": {
@@ -3821,7 +3823,8 @@
       "deleteFailed": "Nie udało się usunąć prośby testowej."
     },
     "blockedNoApprove": "Dopóki klient jest oznaczony, zapytania nie można potwierdzić. Odrzuć je albo menedżer usunie oznaczenie w profilu klienta.",
-    "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie bezpłatna (bez wezwań do zapłaty)."
+    "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie bezpłatna (bez wezwań do zapłaty).",
+    "askDeposit": "Zażądaj kaucji"
   },
   "staffNotifications": {
     "back": "Wstecz",

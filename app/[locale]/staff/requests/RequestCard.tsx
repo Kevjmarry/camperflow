@@ -90,6 +90,8 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   const suggested = currentTotal ?? (req.estimated_total != null ? Number(req.estimated_total) : null);
 
   const [price, setPrice] = useState(family ? "0" : suggested != null ? suggested.toFixed(2) : "");
+  // Friends & family (179): ask for the deposit on this free stay? Chosen when approving.
+  const [askDeposit, setAskDeposit] = useState(false);
   const [note, setNote] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -115,7 +117,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
       const res = await fetch(`/api/staff/requests/${req.id}/${kind}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(kind === "confirm" ? { price: price.trim() === "" ? null : Number(price), note } : { reason }),
+        body: JSON.stringify(kind === "confirm" ? { price: price.trim() === "" ? null : Number(price), note, ...(family ? { deposit: askDeposit } : {}) } : { reason }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -270,6 +272,13 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
               <label htmlFor={`note-${req.id}`} className="label">{t("confirm.note")}</label>
               <input id={`note-${req.id}`} data-testid="confirm-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} disabled={busy} />
             </div>
+            {family && (
+              <label data-testid="confirm-deposit-label" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: "14px", minHeight: 36 }}>
+                <input type="checkbox" data-testid="confirm-deposit" checked={askDeposit} disabled={busy}
+                  onChange={(e) => setAskDeposit(e.target.checked)} style={{ width: 18, height: 18 }} />
+                {t("askDeposit")}
+              </label>
+            )}
             <button type="button" className="btn btn-primary" data-testid="confirm-request" disabled={busy || !!flagged} title={flagged ? t("blockedNoApprove") : undefined} onClick={() => act("confirm")}>
               {t("confirm.button")}
             </button>

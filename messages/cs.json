@@ -1068,7 +1068,9 @@
           "createFailed": "Nepodařilo se vytvořit rezervaci",
           "agreedPriceInvalid": "Zadejte dohodnutou cenu jako číslo, např. 1250 nebo 1250,50."
         },
-        "dncWarning": "Klient s tímto e-mailem nebo telefonem je označen „nepronajímat / nekontaktovat“."
+        "dncWarning": "Klient s tímto e-mailem nebo telefonem je označen „nepronajímat / nekontaktovat“.",
+        "familyNote": "Přátelé a rodina: tato rezervace bude zdarma (bez ceny a bez výzev k platbě).",
+        "askDeposit": "Vyžádat kauci"
       }
     },
     "vehicles": {
@@ -3821,7 +3823,8 @@
       "deleteFailed": "Testovací žádost se nepodařilo smazat."
     },
     "blockedNoApprove": "Dokud je klient označen, žádost nelze potvrdit. Zamítněte ji, nebo manažer zruší označení v profilu klienta.",
-    "familyNote": "Přátelé a rodina: tato rezervace bude zdarma (bez výzev k platbě)."
+    "familyNote": "Přátelé a rodina: tato rezervace bude zdarma (bez výzev k platbě).",
+    "askDeposit": "Vyžádat kauci"
   },
   "staffNotifications": {
     "back": "Zpět",

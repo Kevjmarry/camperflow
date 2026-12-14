@@ -1068,7 +1068,9 @@
           "createFailed": "Failed to create booking",
           "agreedPriceInvalid": "Enter the agreed price as a number, e.g. 1250 or 1250.50."
         },
-        "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\"."
+        "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\".",
+        "familyNote": "Friends & family: this booking will be a free stay (no price, no payment requests).",
+        "askDeposit": "Ask for the deposit"
       }
     },
     "vehicles": {
@@ -3821,7 +3823,8 @@
       "deleteFailed": "Couldn't delete the test request."
     },
     "blockedNoApprove": "It can't be approved while the client is marked. Decline it, or a manager clears the mark on the client's profile.",
-    "familyNote": "Friends & family: this booking will be a free stay (no payment requests)."
+    "familyNote": "Friends & family: this booking will be a free stay (no payment requests).",
+    "askDeposit": "Ask for the deposit"
   },
   "staffNotifications": {
     "back": "Back",

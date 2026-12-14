@@ -22,7 +22,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
 
-  const body = (await request.json().catch(() => ({}))) as { price?: unknown; note?: unknown }
+  const body = (await request.json().catch(() => ({}))) as { price?: unknown; note?: unknown; deposit?: unknown }
   const price = body.price === null || body.price === undefined || body.price === '' ? null : Number(body.price)
   if (price !== null && (!Number.isFinite(price) || price < 0)) {
     return NextResponse.json({ error: 'invalid_price' }, { status: 400 })
@@ -67,6 +67,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const emailed = await sendAnswerEmail(supabase, id, 'confirmed', res.booking_number,
     res.booking_id ? { origin: request.nextUrl.origin, bookingId: res.booking_id } : null)
+  // Friends & family (179): the manager chose to ask for the deposit on this free stay. Set before
+  // the payment step below, so the deposit request goes out by the company's deposit rules.
+  if (res.booking_id && body.deposit === true) {
+    const { data: own } = await supabase.from('booking_requests').select('company_id').eq('id', id).maybeSingle()
+    const { error: depErr } = await supabase.from('bookings').update({ free_stay_deposit: true })
+      .eq('id', res.booking_id).eq('company_id', (own?.company_id as string | undefined) ?? '00000000-0000-0000-0000-000000000000').eq('free_stay', true)
+    if (depErr) console.error('[requests/confirm] free stay deposit failed', depErr)
+  }
+
   // Guest payments (migration 161): the first payment request (or 100% for a late booking) by the
   // company's terms, as its own e-mail. Nothing when payments are off; a failure is reported only.
   let paymentRequested = false

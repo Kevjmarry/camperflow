@@ -1068,7 +1068,9 @@
           "createFailed": "Buchung konnte nicht erstellt werden",
           "agreedPriceInvalid": "Geben Sie den vereinbarten Preis als Zahl ein, z. B. 1250 oder 1250,50."
         },
-        "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert."
+        "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert.",
+        "familyNote": "Freunde & Familie: diese Buchung wird ein kostenloser Aufenthalt (kein Preis, keine Zahlungsanforderungen).",
+        "askDeposit": "Kaution anfordern"
       }
     },
     "vehicles": {
@@ -3821,7 +3823,8 @@
       "deleteFailed": "Testanfrage konnte nicht gelöscht werden."
     },
     "blockedNoApprove": "Solange der Kunde markiert ist, kann die Anfrage nicht bestätigt werden. Ablehnen, oder ein Manager entfernt die Markierung im Kundenprofil.",
-    "familyNote": "Freunde & Familie: diese Buchung wird ein kostenloser Aufenthalt (keine Zahlungsanforderungen)."
+    "familyNote": "Freunde & Familie: diese Buchung wird ein kostenloser Aufenthalt (keine Zahlungsanforderungen).",
+    "askDeposit": "Kaution anfordern"
   },
   "staffNotifications": {
     "back": "Zurück",
