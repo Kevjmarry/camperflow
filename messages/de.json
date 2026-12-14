@@ -3704,7 +3704,8 @@
       "extras": "Extras & Gebühren",
       "rules": "Regeln",
       "seasons": "Saisons",
-      "discounts": "Rabatte"
+      "discounts": "Rabatte",
+      "vouchers": "Gutscheine"
     },
     "unit": {
       "title": "Wie rechnen Sie ab?",
@@ -5602,7 +5603,8 @@
       "balance": "Restzahlung",
       "full": "Gesamtzahlung",
       "deposit": "Kaution",
-      "custom": "Zahlung"
+      "custom": "Zahlung",
+      "voucher": "Gutschein"
     },
     "cash": "Bitte zahlen Sie diesen Betrag bar bei der Fahrzeugübergabe.",
     "bankTitle": "Bankverbindung für die Überweisung:",
@@ -5633,12 +5635,14 @@
       "balance": "Restzahlung",
       "full": "Gesamtzahlung",
       "deposit": "Kaution",
-      "custom": "Zahlung"
+      "custom": "Zahlung",
+      "voucher": "Gutschein"
     },
     "method": {
       "transfer": "Überweisung",
       "cash": "Bar",
-      "card": "Karte"
+      "card": "Karte",
+      "voucher": "Gutschein"
     },
     "status": {
       "requested": "Noch nicht bezahlt",
@@ -5698,8 +5702,23 @@
       "too_big": "Die Datei ist zu groß (max. 10 MB).",
       "no_file": "Bitte eine Datei wählen.",
       "upload_failed": "Hochladen fehlgeschlagen. Bitte erneut versuchen.",
-      "free_stay": "Kostenloser Aufenthalt: nur eine Kaution kann angefordert werden."
-    }
+      "free_stay": "Kostenloser Aufenthalt: nur eine Kaution kann angefordert werden.",
+      "voucher_not_found": "Kein Gutschein mit diesem Code.",
+      "voucher_not_active": "Dieser Gutschein ist noch nicht bezahlt oder wurde storniert.",
+      "voucher_expired": "Dieser Gutschein ist abgelaufen (und die Buchung wurde danach gemacht).",
+      "voucher_balance": "So viel ist auf diesem Gutschein nicht mehr übrig.",
+      "currency_mismatch": "Der Gutschein ist in einer anderen Währung.",
+      "over_open": "Auf dieser Buchung sind höchstens {amount} offen. Für mehr zuerst eine unbezahlte Anforderung stornieren.",
+      "invoice_already_sent": "Die Rechnung dafür wurde schon verschickt; zuerst in der Buchhaltung korrigieren."
+    },
+    "useVoucher": "Gutschein einlösen",
+    "voucherCode": "Gutscheincode",
+    "applyVoucher": "Einlösen",
+    "voucherUsed": "Gutschein auf diese Buchung eingelöst.",
+    "voucherHelp": "Ein Gutschein deckt nur den Mietpreis: nicht die Kaution, die Bereitstellungsgebühr oder Extras. Der Rest bleibt auf dem Gutschein.",
+    "releaseVoucher": "Gutschein freigeben",
+    "releaseConfirm": "Gutschein {number} freigeben? Der Betrag geht zurück auf den Gutschein.",
+    "voucherReleased": "Gutschein freigegeben: Der Betrag ist wieder darauf."
   },
   "paymentSettings": {
     "title": "Gastzahlungen",
@@ -5796,7 +5815,8 @@
       "balance": "Restzahlung",
       "full": "Gesamtzahlung",
       "deposit": "Kaution",
-      "custom": "Zahlung"
+      "custom": "Zahlung",
+      "voucher": "Gutschein"
     },
     "paid": "Bezahlt",
     "partlyPaid": "Teilweise bezahlt ({paid})",
@@ -6220,5 +6240,123 @@
     "deposit": "Trotzdem Kaution anfordern",
     "saved": "Gespeichert.",
     "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern."
+  },
+  "vouchers": {
+    "title": "Gutscheine",
+    "helper": "Verkaufen Sie Gutscheine über jeden Betrag ab Ihrem Minimum. Der Käufer zahlt per Überweisung (QR-Code) oder bar; sobald Sie ihn als bezahlt markieren, ist der Gutschein gültig und bei Versand per E-Mail geht das PDF sofort an den Käufer.",
+    "enabled": "Gutscheine verkaufen",
+    "minAmount": "Mindestbetrag ({currency})",
+    "months": "Gültig (Monate)",
+    "vatMode": "MwSt.",
+    "vat": {
+      "multi": "Mehrzweck: Rechnung bei Einlösung",
+      "single": "Einzweck: Rechnung bei Verkauf"
+    },
+    "vatHelp": "Fragen Sie Ihre Steuerberatung, was gilt. Einzweck: Sie stellen die Rechnung aus, wenn der Gutschein bezahlt ist. Mehrzweck: wenn er auf eine Buchung eingelöst wird. CamperFlow erinnert Sie; es stellt nie Rechnungen aus.",
+    "terms": "Bedingungen auf dem Gutschein",
+    "termsPlaceholder": "z. B. Gültig für den Mietpreis jedes unserer Fahrzeuge. Nicht für Kaution, Bereitstellungsgebühr oder Extras. Keine Barauszahlung.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "listTitle": "Verkaufte Gutscheine",
+    "new": "Neuer Gutschein",
+    "offNote": "Einschalten und speichern, um Gutscheine zu verkaufen.",
+    "form": {
+      "amount": "Betrag ({currency}, mindestens {min})",
+      "language": "Sprache",
+      "buyerName": "Name des Käufers",
+      "buyerEmail": "E-Mail des Käufers",
+      "buyerPhone": "Telefon des Käufers",
+      "recipient": "Für (optional)",
+      "message": "Nachricht auf dem Gutschein (optional)",
+      "delivery": "Zustellung",
+      "address": "Postanschrift",
+      "note": "Interne Notiz (optional)",
+      "help": "Der Käufer erhält die Zahlungsdaten per E-Mail. Der Gutschein gilt, sobald Sie ihn als bezahlt markieren.",
+      "create": "Gutschein anlegen",
+      "cancel": "Abbrechen"
+    },
+    "delivery": {
+      "email": "Per E-Mail",
+      "post": "Per Post"
+    },
+    "search": "Nummer, Code oder Name suchen",
+    "empty": "Noch keine Gutscheine.",
+    "state": {
+      "pending_payment": "Wartet auf Zahlung",
+      "active": "Gültig",
+      "used": "Aufgebraucht",
+      "expired": "Abgelaufen",
+      "cancelled": "Storniert"
+    },
+    "left": "{amount} übrig",
+    "forFrom": "Für {to}, von {from}",
+    "expires": "gültig bis {date}",
+    "emailed": "per E-Mail gesendet",
+    "posted": "verschickt",
+    "invoiceToSend": "Rechnung ausstehend",
+    "invoiceSent": "Rechnung gesendet",
+    "payMethod": "Bezahlt per",
+    "method": {
+      "transfer": "Überweisung",
+      "cash": "Bar",
+      "card": "Karte"
+    },
+    "confirmPaid": "Als bezahlt markieren",
+    "markPaid": "Als bezahlt markieren",
+    "pdf": "Gutschein-PDF",
+    "resendVoucher": "Gutschein erneut senden",
+    "resendPayment": "Zahlungsdaten erneut senden",
+    "markPosted": "Als verschickt markieren",
+    "markInvoiceSent": "Rechnung gesendet",
+    "cancel": "Gutschein stornieren",
+    "cancelConfirm": "Gutschein {number} stornieren? Er kann dann nicht mehr eingelöst werden.",
+    "created": "Gutschein angelegt.",
+    "createdEmailed": "Gutschein angelegt; Zahlungsdaten an den Käufer gesendet.",
+    "paid": "Als bezahlt markiert: Der Gutschein ist gültig.",
+    "paidEmailed": "Als bezahlt markiert: Das Gutschein-PDF wurde an den Käufer gesendet.",
+    "resent": "E-Mail gesendet.",
+    "errors": {
+      "values": "Betrag und Monate (1–60) prüfen.",
+      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "failed": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+      "email": "Die E-Mail konnte nicht gesendet werden.",
+      "vouchers_off": "Zuerst Gutscheine einschalten und speichern.",
+      "below_min": "Der Betrag muss mindestens {min} sein.",
+      "bad_amount": "Bitte einen gültigen Betrag eingeben.",
+      "name_required": "Bitte den Namen des Käufers eingeben.",
+      "email_required": "Für den Versand per E-Mail die E-Mail des Käufers eingeben.",
+      "bad_email": "E-Mail-Adresse prüfen.",
+      "address_required": "Bitte die Postanschrift eingeben.",
+      "voucher_used": "Dieser Gutschein wurde schon auf eine Buchung eingelöst; dort zuerst freigeben.",
+      "not_pending": "Dieser Gutschein ist schon bezahlt.",
+      "no_permission": "Nur Manager können das."
+    }
+  },
+  "voucherPdf": {
+    "title": "Gutschein",
+    "for": "Für",
+    "from": "Von",
+    "code": "Gutscheincode",
+    "validUntil": "Gültig bis",
+    "number": "Gutschein-Nr.",
+    "terms": "Bedingungen",
+    "howTo": "So lösen Sie ihn ein",
+    "howToText": "Nennen Sie den Gutscheincode bei Ihrer Buchung bei {company}. Er gilt für den Mietpreis einer Buchung, die vor Ablauf des Gutscheins gemacht wird; die Reise selbst kann später sein. Was nicht verbraucht wird, bleibt auf dem Gutschein."
+  },
+  "voucherEmail": {
+    "greeting": "Hallo {name},",
+    "paySubject": "Gutschein {number} – Zahlungsdaten ({company})",
+    "payIntro": "Vielen Dank für Ihre Gutscheinbestellung bei {company}. So bezahlen Sie {amount} für Gutschein {number}:",
+    "bankTitle": "Bankverbindung:",
+    "accountName": "Kontoinhaber",
+    "amount": "Betrag",
+    "reference": "Verwendungszweck",
+    "qr": "Oder scannen Sie den angehängten QR-Code in Ihrer Banking-App.",
+    "payContact": "Wir melden uns wegen der Zahlung bei Ihnen.",
+    "afterPaidEmail": "Sobald die Zahlung eingegangen ist, senden wir Ihnen den Gutschein per E-Mail.",
+    "afterPaidPost": "Sobald die Zahlung eingegangen ist, schicken wir Ihnen den Gutschein per Post.",
+    "voucherSubject": "Ihr Gutschein von {company}",
+    "voucherIntro": "Vielen Dank für Ihre Zahlung. Ihr Gutschein über {amount} ist angehängt; er gilt bis {date}.",
+    "voucherCode": "Gutscheincode: {code}"
   }
 }

@@ -3704,7 +3704,8 @@
       "extras": "Dodatki i opłaty",
       "rules": "Zasady",
       "seasons": "Sezony",
-      "discounts": "Rabaty"
+      "discounts": "Rabaty",
+      "vouchers": "Bony podarunkowe"
     },
     "unit": {
       "title": "Jak naliczasz opłaty?",
@@ -5602,7 +5603,8 @@
       "balance": "Dopłata",
       "full": "Pełna płatność",
       "deposit": "Kaucja",
-      "custom": "Płatność"
+      "custom": "Płatność",
+      "voucher": "Bon podarunkowy"
     },
     "cash": "Prosimy zapłacić tę kwotę gotówką przy odbiorze pojazdu.",
     "bankTitle": "Dane do przelewu:",
@@ -5633,12 +5635,14 @@
       "balance": "Dopłata",
       "full": "Pełna płatność",
       "deposit": "Kaucja",
-      "custom": "Płatność"
+      "custom": "Płatność",
+      "voucher": "Bon podarunkowy"
     },
     "method": {
       "transfer": "Przelew",
       "cash": "Gotówka",
-      "card": "Karta"
+      "card": "Karta",
+      "voucher": "Bon"
     },
     "status": {
       "requested": "Jeszcze nieopłacone",
@@ -5698,8 +5702,23 @@
       "too_big": "Plik jest za duży (maks. 10 MB).",
       "no_file": "Wybierz plik.",
       "upload_failed": "Przesyłanie nie powiodło się. Spróbuj ponownie.",
-      "free_stay": "Pobyt bezpłatny: można zażądać tylko kaucji."
-    }
+      "free_stay": "Pobyt bezpłatny: można zażądać tylko kaucji.",
+      "voucher_not_found": "Nie ma bonu z tym kodem.",
+      "voucher_not_active": "Ten bon nie jest jeszcze opłacony albo został anulowany.",
+      "voucher_expired": "Ten bon wygasł (a rezerwacja powstała później).",
+      "voucher_balance": "Na tym bonie nie zostało tyle.",
+      "currency_mismatch": "Bon jest w innej walucie.",
+      "over_open": "Do zapłaty w tej rezerwacji zostało najwyżej {amount}. Aby użyć więcej, najpierw anuluj nieopłacone wezwanie.",
+      "invoice_already_sent": "Faktura za to została już wysłana; najpierw popraw to w księgowości."
+    },
+    "useVoucher": "Użyj bonu podarunkowego",
+    "voucherCode": "Kod bonu",
+    "applyVoucher": "Użyj bonu",
+    "voucherUsed": "Bon użyty w tej rezerwacji.",
+    "voucherHelp": "Bon pokrywa tylko cenę wynajmu: nie kaucję, opłatę za przygotowanie ani dodatki. Reszta zostaje na bonie.",
+    "releaseVoucher": "Zwolnij bon",
+    "releaseConfirm": "Zwolnić bon {number}? Kwota wróci na bon.",
+    "voucherReleased": "Bon zwolniony: kwota wróciła na niego."
   },
   "paymentSettings": {
     "title": "Płatności gości",
@@ -5796,7 +5815,8 @@
       "balance": "Dopłata",
       "full": "Pełna płatność",
       "deposit": "Kaucja",
-      "custom": "Płatność"
+      "custom": "Płatność",
+      "voucher": "Bon podarunkowy"
     },
     "paid": "Opłacone",
     "partlyPaid": "Częściowo opłacone ({paid})",
@@ -6220,5 +6240,123 @@
     "deposit": "Mimo to zażądaj kaucji",
     "saved": "Zapisano.",
     "saveFailed": "Nie udało się zapisać. Zmieniać to mogą tylko menedżerowie."
+  },
+  "vouchers": {
+    "title": "Bony podarunkowe",
+    "helper": "Sprzedawaj bony na dowolną kwotę od Twojego minimum. Kupujący płaci przelewem (kod QR) lub gotówką; gdy oznaczysz bon jako opłacony, jest ważny, a przy dostawie e-mailem PDF od razu trafia do kupującego.",
+    "enabled": "Sprzedawaj bony podarunkowe",
+    "minAmount": "Kwota minimalna ({currency})",
+    "months": "Ważny przez (miesiące)",
+    "vatMode": "VAT",
+    "vat": {
+      "multi": "Różnego przeznaczenia: faktura przy użyciu",
+      "single": "Jednego przeznaczenia: faktura przy sprzedaży"
+    },
+    "vatHelp": "Zapytaj księgowego, co Cię dotyczy. Jednego przeznaczenia: fakturę wystawiasz, gdy bon jest opłacony. Różnego przeznaczenia: gdy zostanie użyty w rezerwacji. CamperFlow przypomina; nigdy nie wystawia faktur.",
+    "terms": "Warunki drukowane na bonie",
+    "termsPlaceholder": "np. Ważny na cenę wynajmu dowolnego z naszych pojazdów. Nie na kaucję, opłatę za przygotowanie ani dodatki. Nie podlega wymianie na gotówkę.",
+    "save": "Zapisz",
+    "saved": "Zapisano.",
+    "listTitle": "Sprzedane bony",
+    "new": "Nowy bon",
+    "offNote": "Włącz i zapisz, aby sprzedawać bony.",
+    "form": {
+      "amount": "Kwota ({currency}, co najmniej {min})",
+      "language": "Język",
+      "buyerName": "Imię i nazwisko kupującego",
+      "buyerEmail": "E-mail kupującego",
+      "buyerPhone": "Telefon kupującego",
+      "recipient": "Dla kogo (opcjonalnie)",
+      "message": "Dedykacja na bonie (opcjonalnie)",
+      "delivery": "Dostawa",
+      "address": "Adres pocztowy",
+      "note": "Notatka wewnętrzna (opcjonalnie)",
+      "help": "Kupujący dostanie dane do płatności e-mailem. Bon jest ważny, gdy oznaczysz go jako opłacony.",
+      "create": "Utwórz bon",
+      "cancel": "Anuluj"
+    },
+    "delivery": {
+      "email": "E-mailem",
+      "post": "Pocztą"
+    },
+    "search": "Szukaj numeru, kodu lub nazwiska",
+    "empty": "Brak bonów.",
+    "state": {
+      "pending_payment": "Czeka na płatność",
+      "active": "Ważny",
+      "used": "Wykorzystany",
+      "expired": "Wygasły",
+      "cancelled": "Anulowany"
+    },
+    "left": "zostało {amount}",
+    "forFrom": "Dla {to}, od {from}",
+    "expires": "ważny do {date}",
+    "emailed": "wysłany e-mailem",
+    "posted": "wysłany pocztą",
+    "invoiceToSend": "faktura do wysłania",
+    "invoiceSent": "faktura wysłana",
+    "payMethod": "Zapłacono",
+    "method": {
+      "transfer": "Przelew",
+      "cash": "Gotówka",
+      "card": "Karta"
+    },
+    "confirmPaid": "Oznacz jako opłacony",
+    "markPaid": "Oznacz jako opłacony",
+    "pdf": "PDF bonu",
+    "resendVoucher": "Wyślij bon ponownie",
+    "resendPayment": "Wyślij dane do płatności ponownie",
+    "markPosted": "Oznacz jako wysłany",
+    "markInvoiceSent": "Faktura wysłana",
+    "cancel": "Anuluj bon",
+    "cancelConfirm": "Anulować bon {number}? Nie będzie można go już użyć.",
+    "created": "Bon utworzony.",
+    "createdEmailed": "Bon utworzony; dane do płatności wysłane kupującemu.",
+    "paid": "Oznaczono jako opłacony: bon jest ważny.",
+    "paidEmailed": "Oznaczono jako opłacony: PDF bonu wysłano kupującemu.",
+    "resent": "E-mail wysłany.",
+    "errors": {
+      "values": "Sprawdź kwotę i miesiące (1–60).",
+      "save": "Nie udało się zapisać. Spróbuj ponownie.",
+      "failed": "Coś poszło nie tak. Spróbuj ponownie.",
+      "email": "Nie udało się wysłać e-maila.",
+      "vouchers_off": "Najpierw włącz bony i zapisz.",
+      "below_min": "Kwota musi wynosić co najmniej {min}.",
+      "bad_amount": "Podaj prawidłową kwotę.",
+      "name_required": "Podaj imię i nazwisko kupującego.",
+      "email_required": "Przy dostawie e-mailem podaj e-mail kupującego.",
+      "bad_email": "Sprawdź adres e-mail.",
+      "address_required": "Podaj adres pocztowy.",
+      "voucher_used": "Ten bon został już użyty w rezerwacji; najpierw go tam zwolnij.",
+      "not_pending": "Ten bon jest już opłacony.",
+      "no_permission": "Tylko menedżerowie mogą to zrobić."
+    }
+  },
+  "voucherPdf": {
+    "title": "Bon podarunkowy",
+    "for": "Dla",
+    "from": "Od",
+    "code": "Kod bonu",
+    "validUntil": "Ważny do",
+    "number": "Nr bonu",
+    "terms": "Warunki",
+    "howTo": "Jak go użyć",
+    "howToText": "Podaj kod bonu przy rezerwacji w {company}. Bon pokrywa cenę wynajmu w rezerwacji złożonej przed jego wygaśnięciem; sama podróż może być później. Niewykorzystana kwota zostaje na bonie."
+  },
+  "voucherEmail": {
+    "greeting": "Dzień dobry {name},",
+    "paySubject": "Bon podarunkowy {number} – dane do płatności ({company})",
+    "payIntro": "Dziękujemy za zamówienie bonu podarunkowego w {company}. Aby zapłacić {amount} za bon {number}:",
+    "bankTitle": "Dane do przelewu:",
+    "accountName": "Odbiorca",
+    "amount": "Kwota",
+    "reference": "Tytuł przelewu",
+    "qr": "Albo zeskanuj załączony kod QR w aplikacji bankowej.",
+    "payContact": "Skontaktujemy się z Tobą w sprawie płatności.",
+    "afterPaidEmail": "Gdy tylko otrzymamy płatność, wyślemy Ci bon e-mailem.",
+    "afterPaidPost": "Gdy tylko otrzymamy płatność, wyślemy Ci bon pocztą.",
+    "voucherSubject": "Twój bon podarunkowy od {company}",
+    "voucherIntro": "Dziękujemy za płatność. W załączniku jest Twój bon podarunkowy na {amount}; jest ważny do {date}.",
+    "voucherCode": "Kod bonu: {code}"
   }
 }

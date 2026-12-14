@@ -22,7 +22,7 @@ export const COMPANY_TABLES = [
   'guest_feedback', 'guest_reports', 'guest_trip_photos', 'import_jobs', 'import_rows', 'issue_flags',
   'legal_documents', 'legal_reviews', 'payment_reminders', 'rate_season_ranges', 'rate_seasons', 'rentals',
   'staff_notification_prefs', 'staff_profiles', 'staff_tasks', 'static_pages', 'terms_acceptances',
-  'vehicle_blocks', 'vehicle_ical_exports', 'vehicle_import_aliases', 'vehicle_issues', 'vehicle_rates', 'vehicles',
+  'vehicle_blocks', 'vehicle_ical_exports', 'vehicle_import_aliases', 'vehicle_issues', 'vehicle_rates', 'vehicles', 'vouchers',
 ] as const
 
 /** Left out on purpose: delivery queues, device subscriptions, counters and secret setup links (no business data). */

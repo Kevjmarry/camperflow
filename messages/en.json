@@ -3704,7 +3704,8 @@
       "extras": "Extras & fees",
       "rules": "Rules",
       "seasons": "Seasons",
-      "discounts": "Discounts"
+      "discounts": "Discounts",
+      "vouchers": "Gift vouchers"
     },
     "unit": {
       "title": "How do you charge?",
@@ -5602,7 +5603,8 @@
       "balance": "Balance",
       "full": "Full payment",
       "deposit": "Security deposit",
-      "custom": "Payment"
+      "custom": "Payment",
+      "voucher": "Gift voucher"
     },
     "cash": "Please pay this amount in cash when you pick up the vehicle.",
     "bankTitle": "Bank transfer details:",
@@ -5633,12 +5635,14 @@
       "balance": "Balance",
       "full": "Full payment",
       "deposit": "Deposit",
-      "custom": "Payment"
+      "custom": "Payment",
+      "voucher": "Gift voucher"
     },
     "method": {
       "transfer": "Bank transfer",
       "cash": "Cash",
-      "card": "Card"
+      "card": "Card",
+      "voucher": "Voucher"
     },
     "status": {
       "requested": "Not paid yet",
@@ -5698,8 +5702,23 @@
       "too_big": "The file is too big (max 10 MB).",
       "no_file": "Please choose a file.",
       "upload_failed": "Upload failed. Please try again.",
-      "free_stay": "This is a free stay: only a deposit can be requested."
-    }
+      "free_stay": "This is a free stay: only a deposit can be requested.",
+      "voucher_not_found": "No voucher with this code.",
+      "voucher_not_active": "This voucher is not paid yet or was cancelled.",
+      "voucher_expired": "This voucher has expired (and the booking was made after that).",
+      "voucher_balance": "Not that much left on this voucher.",
+      "currency_mismatch": "The voucher is in another currency.",
+      "over_open": "At most {amount} is left to pay on this booking. To use more, cancel an unpaid request first.",
+      "invoice_already_sent": "The tax invoice for this was already sent; fix it in your accounting first."
+    },
+    "useVoucher": "Use a gift voucher",
+    "voucherCode": "Voucher code",
+    "applyVoucher": "Use voucher",
+    "voucherUsed": "Voucher used on this booking.",
+    "voucherHelp": "A voucher pays the rental price only: not the deposit, the preparation fee or extras. What is left on the voucher stays for later.",
+    "releaseVoucher": "Release voucher",
+    "releaseConfirm": "Release voucher {number}? The amount goes back on the voucher.",
+    "voucherReleased": "Voucher released: the amount is back on it."
   },
   "paymentSettings": {
     "title": "Guest payments",
@@ -5796,7 +5815,8 @@
       "balance": "Balance",
       "full": "Full payment",
       "deposit": "Security deposit",
-      "custom": "Payment"
+      "custom": "Payment",
+      "voucher": "Gift voucher"
     },
     "paid": "Paid",
     "partlyPaid": "Partly paid ({paid})",
@@ -6220,5 +6240,123 @@
     "deposit": "Ask for the deposit anyway",
     "saved": "Saved.",
     "saveFailed": "Couldn't save. Only managers can change this."
+  },
+  "vouchers": {
+    "title": "Gift vouchers",
+    "helper": "Sell vouchers of any amount from your minimum. The buyer pays by bank transfer (QR code) or cash; once you mark it paid, the voucher is valid and, for e-mail delivery, the PDF goes to the buyer at once.",
+    "enabled": "Sell gift vouchers",
+    "minAmount": "Minimum amount ({currency})",
+    "months": "Valid for (months)",
+    "vatMode": "VAT",
+    "vat": {
+      "multi": "Multi-purpose: invoice when used",
+      "single": "Single-purpose: invoice when sold"
+    },
+    "vatHelp": "Ask your accountant which applies. Single-purpose: you issue the tax invoice when the voucher is paid. Multi-purpose: when it is used on a booking. CamperFlow reminds you; it never issues tax invoices.",
+    "terms": "Terms printed on the voucher",
+    "termsPlaceholder": "e.g. Valid for the rental price of any of our vans. Not for the deposit, preparation fee or extras. No cash value.",
+    "save": "Save",
+    "saved": "Saved.",
+    "listTitle": "Vouchers sold",
+    "new": "New voucher",
+    "offNote": "Switch on and save to sell vouchers.",
+    "form": {
+      "amount": "Amount ({currency}, at least {min})",
+      "language": "Language",
+      "buyerName": "Buyer's name",
+      "buyerEmail": "Buyer's e-mail",
+      "buyerPhone": "Buyer's phone",
+      "recipient": "For (optional)",
+      "message": "Message on the voucher (optional)",
+      "delivery": "Delivery",
+      "address": "Postal address",
+      "note": "Internal note (optional)",
+      "help": "The buyer gets the payment details by e-mail. The voucher is valid once you mark it paid.",
+      "create": "Create voucher",
+      "cancel": "Cancel"
+    },
+    "delivery": {
+      "email": "By e-mail",
+      "post": "By post"
+    },
+    "search": "Search number, code or name",
+    "empty": "No vouchers yet.",
+    "state": {
+      "pending_payment": "Waiting for payment",
+      "active": "Valid",
+      "used": "Used up",
+      "expired": "Expired",
+      "cancelled": "Cancelled"
+    },
+    "left": "{amount} left",
+    "forFrom": "For {to}, from {from}",
+    "expires": "valid until {date}",
+    "emailed": "e-mailed",
+    "posted": "posted",
+    "invoiceToSend": "tax invoice to send",
+    "invoiceSent": "tax invoice sent",
+    "payMethod": "Paid by",
+    "method": {
+      "transfer": "Bank transfer",
+      "cash": "Cash",
+      "card": "Card"
+    },
+    "confirmPaid": "Mark paid",
+    "markPaid": "Mark paid",
+    "pdf": "Voucher PDF",
+    "resendVoucher": "E-mail voucher again",
+    "resendPayment": "E-mail payment details again",
+    "markPosted": "Mark posted",
+    "markInvoiceSent": "Tax invoice sent",
+    "cancel": "Cancel voucher",
+    "cancelConfirm": "Cancel voucher {number}? It can no longer be used.",
+    "created": "Voucher created.",
+    "createdEmailed": "Voucher created; payment details e-mailed to the buyer.",
+    "paid": "Marked paid: the voucher is valid.",
+    "paidEmailed": "Marked paid: the voucher PDF was e-mailed to the buyer.",
+    "resent": "E-mail sent.",
+    "errors": {
+      "values": "Check the amount and the months (1–60).",
+      "save": "Could not save. Try again.",
+      "failed": "Something went wrong. Try again.",
+      "email": "The e-mail could not be sent.",
+      "vouchers_off": "Switch vouchers on and save first.",
+      "below_min": "The amount must be at least {min}.",
+      "bad_amount": "Enter a valid amount.",
+      "name_required": "Enter the buyer's name.",
+      "email_required": "Enter the buyer's e-mail for e-mail delivery.",
+      "bad_email": "Check the e-mail address.",
+      "address_required": "Enter the postal address.",
+      "voucher_used": "This voucher was already used on a booking; release it there first.",
+      "not_pending": "This voucher is already paid.",
+      "no_permission": "Only managers can do this."
+    }
+  },
+  "voucherPdf": {
+    "title": "Gift voucher",
+    "for": "For",
+    "from": "From",
+    "code": "Voucher code",
+    "validUntil": "Valid until",
+    "number": "Voucher no.",
+    "terms": "Terms",
+    "howTo": "How to use",
+    "howToText": "Quote the voucher code when you book with {company}. It can be used on the rental price of a booking made before the voucher expires; the trip itself can be later. What is not used stays on the voucher."
+  },
+  "voucherEmail": {
+    "greeting": "Hello {name},",
+    "paySubject": "Gift voucher {number} – payment details ({company})",
+    "payIntro": "Thank you for ordering a gift voucher from {company}. To pay {amount} for voucher {number}:",
+    "bankTitle": "Bank transfer details:",
+    "accountName": "Account name",
+    "amount": "Amount",
+    "reference": "Reference",
+    "qr": "Or scan the attached QR code in your banking app.",
+    "payContact": "We will contact you about the payment.",
+    "afterPaidEmail": "As soon as we receive the payment, we e-mail you the voucher.",
+    "afterPaidPost": "As soon as we receive the payment, we post the voucher to you.",
+    "voucherSubject": "Your gift voucher from {company}",
+    "voucherIntro": "Thank you for your payment. Your gift voucher for {amount} is attached; it is valid until {date}.",
+    "voucherCode": "Voucher code: {code}"
   }
 }

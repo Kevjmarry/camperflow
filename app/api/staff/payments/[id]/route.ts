@@ -6,12 +6,13 @@ import { emailPaymentRequest, emailReceived, loadPaymentContext, toPayment } fro
 //   received { amount, method? } (any staff) → guest "thank you", company "issue the tax invoice"
 //   edit { amount?, dueDate?, method? } / cancel / invoice_sent / refund_due / refunded (managers)
 //   resend → the payment request e-mail again (managers)
+//   release_voucher → undo a voucher payment (managers, migration 181)
 // update_payment() checks the company and role.
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
-const ACTIONS = ['received', 'edit', 'cancel', 'invoice_sent', 'refund_due', 'refunded', 'resend']
-const STATUS: Record<string, number> = { no_permission: 403, not_found: 404, already_paid: 409, cancelled: 409, not_a_paid_deposit: 409, bad_amount: 400, bad_method: 400 }
+const ACTIONS = ['received', 'edit', 'cancel', 'invoice_sent', 'refund_due', 'refunded', 'resend', 'release_voucher']
+const STATUS: Record<string, number> = { invoice_already_sent: 409, no_permission: 403, not_found: 404, already_paid: 409, cancelled: 409, not_a_paid_deposit: 409, bad_amount: 400, bad_method: 400 }
 const codeOf = (msg: string) => Object.keys(STATUS).find((k) => msg.includes(k)) ?? 'failed'
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -28,6 +29,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const { data: current } = await supabase.from('booking_payments').select('*').eq('id', id).maybeSingle()
   if (!current) return NextResponse.json({ error: 'not_found' }, { status: 404 })
+
+  // Gift vouchers (migration 181): undo a voucher payment; the money goes back on the voucher.
+  if (action === 'release_voucher') {
+    const { data, error } = await supabase.rpc('release_voucher_payment', { p_payment_id: id })
+    if (error) { const c = codeOf(error.message); return NextResponse.json({ error: c }, { status: STATUS[c] ?? 500 }) }
+    return NextResponse.json({ ok: true, payment: toPayment(data as Record<string, unknown>) })
+  }
 
   if (action === 'resend') {
     const ctx = await loadPaymentContext(supabase, current.booking_id as string)
