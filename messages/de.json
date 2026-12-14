@@ -150,7 +150,9 @@
     "overLimitBannerLink": "Plan upgraden",
     "overLimitChip": "Über Planlimit",
     "loginEmailHint": "Mit einer gemeinsamen Adresse registriert?",
-    "changeLoginEmail": "Meine Anmelde-E-Mail ändern"
+    "changeLoginEmail": "Meine Anmelde-E-Mail ändern",
+    "availabilityHint": "Freie Zeiten und Verfügbarkeit des Teams:",
+    "availabilityLink": "Verfügbarkeit des Teams"
   },
   "vehicleDetail": {
     "notFound": {
@@ -585,7 +587,8 @@
       "setup": "Einrichtung",
       "account": "Konto",
       "setupGuide": "Einrichtungsassistent",
-      "reports": "Berichte"
+      "reports": "Berichte",
+      "availability": "Verfügbarkeit"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -3866,6 +3869,10 @@
       "payment_overdue": {
         "name": "Zahlung überfällig",
         "description": "Am Morgen nach dem Fälligkeitsdatum, wenn die Zahlung noch offen ist."
+      },
+      "staff_time_off": {
+        "name": "Anfrage für freie Zeit",
+        "description": "Wenn ein Mitarbeiter Zeit blockiert und Ihre Firma eine Freigabe verlangt."
       }
     },
     "guest": {
@@ -4010,6 +4017,10 @@
     "paymentOverdue": {
       "title": "Zahlung überfällig",
       "body": "{booking}: {amount} ({number}) ist überfällig. Tippen, um zu entscheiden."
+    },
+    "staffTimeOff": {
+      "title": "Anfrage für freie Zeit",
+      "body": "{guest} · {dates}. Tippen zum Freigeben oder Ablehnen."
     }
   },
   "guestCheckin": {
@@ -6054,5 +6065,78 @@
     "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
     "testButton": "Widget testen",
     "testHelp": "Öffnen Sie diesen Link, um das Widget wie ein Gast auszuprobieren. Er gilt 24 Stunden. Anfragen darüber sind in Anfragen als TEST markiert, es werden keine E-Mails gesendet, und Sie löschen sie mit einem Klick. Nicht weitergeben."
+  },
+  "staffAvailability": {
+    "title": "Meine Verfügbarkeit",
+    "intro": "Tragen Sie die Tage oder Stunden ein, an denen Sie nicht arbeiten können. Ihr Manager sieht sie im Teamkalender.",
+    "form": {
+      "title": "Zeit blockieren",
+      "from": "Von",
+      "to": "Bis (optional)",
+      "part": "Wann",
+      "fromTime": "Von",
+      "toTime": "Bis",
+      "note": "Notiz (optional)",
+      "notePlaceholder": "z. B. Urlaub, Arzt",
+      "help": "„Bis“ leer lassen für einen einzelnen Tag.",
+      "submit": "Diese Zeit blockieren"
+    },
+    "part": {
+      "full": "Ganzer Tag",
+      "morning": "Vormittag",
+      "afternoon": "Nachmittag",
+      "hours": "Von–bis Uhrzeit"
+    },
+    "sentPending": "Gesendet. Es wartet auf die Freigabe Ihres Managers.",
+    "sentApproved": "Gespeichert. Ihr Manager sieht es.",
+    "errors": {
+      "invalid_dates": "Bitte prüfen Sie die Daten (nicht in der Vergangenheit, höchstens ein Jahr).",
+      "invalid_time": "Bitte prüfen Sie die Uhrzeit: „Bis“ muss nach „Von“ liegen.",
+      "note_too_long": "Die Notiz ist zu lang (höchstens 200 Zeichen).",
+      "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    },
+    "prev": "Vorheriger Monat",
+    "next": "Nächster Monat",
+    "state": {
+      "off": "Frei (ganzer Tag)",
+      "part": "Frei (Teil des Tages)",
+      "pending": "Wartet auf Freigabe"
+    },
+    "mine": {
+      "title": "Meine kommenden Blockierungen",
+      "none": "Nichts blockiert.",
+      "cancel": "Stornieren",
+      "past": "Früher",
+      "reason": "Grund: {reason}"
+    },
+    "confirmCancel": "Diese Blockierung stornieren?",
+    "status": {
+      "pending": "Wartet auf Freigabe",
+      "approved": "Freigegeben",
+      "declined": "Abgelehnt",
+      "cancelled": "Storniert"
+    },
+    "team": {
+      "title": "Verfügbarkeit des Teams",
+      "intro": "Die freien Zeiten aller und die Anfragen, die auf Sie warten.",
+      "approval": "Freie Zeit der Mitarbeiter braucht Freigabe",
+      "approvalHelp": "An: Neue Blockierungen warten, bis ein Manager sie freigibt. Aus: Sie gelten sofort und Sie sehen sie nur.",
+      "saved": "Gespeichert.",
+      "saveFailed": "Speichern fehlgeschlagen. Erneut versuchen.",
+      "pendingTitle": "Wartet auf Freigabe ({n})",
+      "pendingNone": "Nichts wartet.",
+      "approve": "Freigeben",
+      "decline": "Ablehnen",
+      "reasonPlaceholder": "Grund (optional, wird angezeigt)",
+      "job": "Anzeigen",
+      "person": "Person",
+      "nobody": "Niemand anzuzeigen.",
+      "jobs": {
+        "all": "Alle",
+        "cleaning": "Reinigung",
+        "mechanical": "Technik",
+        "managers": "Manager"
+      }
+    }
   }
 }

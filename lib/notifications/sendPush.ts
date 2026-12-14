@@ -79,6 +79,7 @@ const MESSAGE_KEYS: Record<string, string> = {
   plan_trial: 'planTrial7d',
   payment_received: 'paymentReceived',
   payment_overdue: 'paymentOverdue',
+  staff_time_off: 'staffTimeOff',
 }
 
 // System document types → key in 'vehicleDetail.compliance.systemTypes' (same as the vehicle screens).
