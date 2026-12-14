@@ -3412,6 +3412,14 @@
         "label": "Gift voucher code",
         "invalid": "This voucher code isn't valid.",
         "applied": "Voucher accepted: up to {amount} comes off the rental price when the booking is confirmed."
+      },
+      "company": {
+        "tick": "I'm booking for a company",
+        "name": "Company name",
+        "ico": "Company ID",
+        "dic": "Tax ID",
+        "ic_dph": "VAT ID",
+        "nameRequired": "Please enter the company name, or untick \"I'm booking for a company\"."
       }
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
@@ -3943,7 +3951,8 @@
       "value": "{number}, up to {amount}",
       "used": "Voucher {number}: {amount} used.",
       "failed": "Voucher {number} could not be used; use it from the booking's Payments box."
-    }
+    },
+    "company": "For company: {name}"
   },
   "staffNotifications": {
     "back": "Back",

@@ -3412,6 +3412,14 @@
         "label": "Kód darčekového poukazu",
         "invalid": "Tento kód poukazu nie je platný.",
         "applied": "Poukaz prijatý: po potvrdení rezervácie sa z ceny prenájmu odpočíta až {amount}."
+      },
+      "company": {
+        "tick": "Rezervujem pre firmu",
+        "name": "Názov firmy",
+        "ico": "IČO",
+        "dic": "DIČ",
+        "ic_dph": "IČ DPH",
+        "nameRequired": "Zadajte názov firmy alebo zrušte \"Rezervujem pre firmu\"."
       }
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",
@@ -3943,7 +3951,8 @@
       "value": "{number}, až {amount}",
       "used": "Poukaz {number}: uplatnených {amount}.",
       "failed": "Poukaz {number} sa nepodarilo uplatniť; uplatnite ho v časti Platby na rezervácii."
-    }
+    },
+    "company": "Pre firmu: {name}"
   },
   "staffNotifications": {
     "back": "Späť",

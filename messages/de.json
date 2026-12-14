@@ -3412,6 +3412,14 @@
         "label": "Gutscheincode",
         "invalid": "Dieser Gutscheincode ist nicht gültig.",
         "applied": "Gutschein angenommen: bis zu {amount} gehen bei Bestätigung der Buchung vom Mietpreis ab."
+      },
+      "company": {
+        "tick": "Ich buche für ein Unternehmen",
+        "name": "Firmenname",
+        "ico": "Handelsregisternummer",
+        "dic": "Steuernummer",
+        "ic_dph": "USt-IdNr.",
+        "nameRequired": "Bitte geben Sie den Firmennamen ein oder entfernen Sie \"Ich buche für ein Unternehmen\"."
       }
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
@@ -3943,7 +3951,8 @@
       "value": "{number}, bis zu {amount}",
       "used": "Gutschein {number}: {amount} eingelöst.",
       "failed": "Gutschein {number} konnte nicht eingelöst werden; bitte im Zahlungsbereich der Buchung einlösen."
-    }
+    },
+    "company": "Für Firma: {name}"
   },
   "staffNotifications": {
     "back": "Zurück",

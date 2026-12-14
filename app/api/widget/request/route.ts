@@ -69,6 +69,11 @@ export async function POST(request: NextRequest) {
   const testToken = UUID_RE.test(str(body.testToken)) ? str(body.testToken) : null // staff test link (176)
   const voucherCodeRaw = str(body.voucherCode).toUpperCase()
   const voucherCode = /^[0-9A-F]{4}-[0-9A-F]{4}$/.test(voucherCodeRaw) ? voucherCodeRaw : null // gift voucher (migration 182)
+  // Booking for a company (migration 188): name plus optional company ID, tax ID and VAT ID.
+  const companyRaw = body.company && typeof body.company === 'object' && !Array.isArray(body.company) ? body.company as Record<string, unknown> : null
+  const guestCompany = companyRaw && str(companyRaw.name)
+    ? { name: str(companyRaw.name).slice(0, 200), ico: str(companyRaw.ico).slice(0, 20), dic: str(companyRaw.dic).slice(0, 20), ic_dph: str(companyRaw.ic_dph).slice(0, 20) }
+    : null
   const extras: Record<string, number> = {}
   if (body.extras && typeof body.extras === 'object' && !Array.isArray(body.extras)) {
     for (const [k, v] of Object.entries(body.extras as Record<string, unknown>)) {
@@ -214,6 +219,15 @@ export async function POST(request: NextRequest) {
       p_request_id: res.id, p_token: res.token, p_code: voucherCode, p_max: max,
     })
     if (voucherError || !(applied as { ok?: boolean } | null)?.ok) console.error('[widget/request] voucher not kept', voucherError ?? applied)
+  }
+
+  // Booking for a company (188): kept on the request; copied to the renter details on approval.
+  // The database cleans the values again; a failure never fails the request.
+  if (guestCompany) {
+    const { data: kept, error: companyError } = await supabase.rpc('set_request_company', {
+      p_request_id: res.id, p_token: res.token, p_company: guestCompany,
+    })
+    if (companyError || kept !== true) console.error('[widget/request] company not kept', companyError?.message ?? kept)
   }
 
   // Where the request came from (158): only after the visitor's consent on the company's site;

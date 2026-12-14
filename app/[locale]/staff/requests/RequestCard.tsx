@@ -19,6 +19,8 @@ export interface RequestRow {
   guest_name: string;
   guest_email: string;
   guest_phone: string | null;
+  /** Migration 188: booking for a company, typed by the guest in the widget. */
+  guest_company?: { name?: string; ico?: string; dic?: string; ic_dph?: string } | null;
   message: string | null;
   locale: string;
   extras: Record<string, number>;
@@ -187,6 +189,13 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
           <div style={{ ...muted, fontSize: "13px" }}>
             <a href={`mailto:${req.guest_email}`}>{req.guest_email}</a>{req.guest_phone ? ` · ${req.guest_phone}` : ""} · {req.locale.toUpperCase()}
           </div>
+          {req.guest_company?.name && (
+            <div data-testid="request-company" style={{ ...muted, fontSize: "13px" }}>
+              {t("company", { name: req.guest_company.name })}
+              {[req.guest_company.ico, req.guest_company.dic, req.guest_company.ic_dph].filter(Boolean).length > 0
+                ? ` · ${[req.guest_company.ico, req.guest_company.dic, req.guest_company.ic_dph].filter(Boolean).join(" · ")}` : ""}
+            </div>
+          )}
         </div>
         <span style={{ fontSize: "12px", fontWeight: 600, color: `rgb(${badgeColor[status]})` }}>
           {t(`status.${status}`)}{status === "pending" ? ` · ${t("hoursLeft", { n: hoursLeft })}` : ""}

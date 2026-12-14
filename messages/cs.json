@@ -3412,6 +3412,14 @@
         "label": "Kód dárkového poukazu",
         "invalid": "Tento kód poukazu není platný.",
         "applied": "Poukaz přijat: po potvrzení rezervace se z ceny pronájmu odečte až {amount}."
+      },
+      "company": {
+        "tick": "Rezervuji pro firmu",
+        "name": "Název firmy",
+        "ico": "IČO",
+        "dic": "DIČ",
+        "ic_dph": "DIČ pro DPH",
+        "nameRequired": "Zadejte název firmy nebo zrušte \"Rezervuji pro firmu\"."
       }
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
@@ -3943,7 +3951,8 @@
       "value": "{number}, až {amount}",
       "used": "Poukaz {number}: uplatněno {amount}.",
       "failed": "Poukaz {number} se nepodařilo uplatnit; uplatněte ho v části Platby u rezervace."
-    }
+    },
+    "company": "Pro firmu: {name}"
   },
   "staffNotifications": {
     "back": "Zpět",

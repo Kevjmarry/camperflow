@@ -3412,6 +3412,14 @@
         "label": "Kod bonu podarunkowego",
         "invalid": "Ten kod bonu jest nieprawidłowy.",
         "applied": "Bon przyjęty: po potwierdzeniu rezerwacji od ceny wynajmu zostanie odjęte do {amount}."
+      },
+      "company": {
+        "tick": "Rezerwuję dla firmy",
+        "name": "Nazwa firmy",
+        "ico": "REGON / KRS",
+        "dic": "NIP",
+        "ic_dph": "NIP UE (VAT)",
+        "nameRequired": "Podaj nazwę firmy albo odznacz \"Rezerwuję dla firmy\"."
       }
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
@@ -3943,7 +3951,8 @@
       "value": "{number}, do {amount}",
       "used": "Bon {number}: użyto {amount}.",
       "failed": "Nie udało się użyć bonu {number}; użyj go w sekcji Płatności rezerwacji."
-    }
+    },
+    "company": "Dla firmy: {name}"
   },
   "staffNotifications": {
     "back": "Wstecz",
