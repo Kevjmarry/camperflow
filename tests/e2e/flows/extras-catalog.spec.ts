@@ -239,6 +239,8 @@ test.describe('database', () => {
     const section = page.getByTestId('extras-catalog');
     await expect(section).toBeVisible({ timeout: 30_000 });
 
+    // Categories are optional, folded away at the bottom of "Guests can add".
+    await section.getByTestId('catalog-categories-box').locator('summary').click();
     await section.getByTestId('catalog-new-category').fill(`E2E-UICat-${RUN}`);
     await section.getByTestId('catalog-add-category').click();
     // Wait for the saved row (not the typing box, which has the same value) and the cleared box:
@@ -249,6 +251,7 @@ test.describe('database', () => {
     await section.getByTestId('catalog-add-extra').click();
     const card = section.getByTestId('catalog-extra-new');
     await card.getByTestId('catalog-name').fill(`E2E-UIExtra-${RUN}`);
+    await card.getByTestId('catalog-advanced').locator('summary').first().click();
     await card.getByTestId('catalog-type').selectOption('tracked');
     await card.getByTestId('catalog-components').fill('Dish\nRouter');
     await card.getByTestId('catalog-save').click();

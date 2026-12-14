@@ -3526,7 +3526,7 @@
       "saved": "Zapisano",
       "delete": "Usuń",
       "confirmDelete": "Na pewno usunąć? Ustawienia dla poszczególnych pojazdów też zostaną usunięte.",
-      "offerOnline": "oferuj online",
+      "offerOnline": "Oferowane: goście mogą to zarezerwować i jest naliczane",
       "name": "Nazwa",
       "feePlaceholder": "Opłata serwisowa",
       "packagePlaceholder": "Pakiet VIP",
@@ -3557,8 +3557,8 @@
         "partOptions": "Wliczone noce/dni muszą być liczbą całkowitą od 1, a cena potem 0 lub więcej."
       },
       "fees": {
-        "title": "Opłaty",
-        "helper": "Dodawane do każdej rezerwacji automatycznie: opłata serwisowa, za sprzątanie itd. Dodatkowe kilometry są tuż niżej.",
+        "title": "Każda rezerwacja: opłaty",
+        "helper": "Dodawane automatycznie do każdej rezerwacji, np. opłata za przygotowanie lub opłata serwisowa. Kaucja i kilometry to nie opłaty: są w części 5.",
         "empty": "Brak opłat.",
         "add": "Dodaj opłatę"
       },
@@ -3580,11 +3580,11 @@
         "invalid": "Kod umowy: zacznij od litery i używaj tylko małych liter, cyfr i _ (maks. 30)."
       },
       "more": {
-        "title": "Więcej opcji: na osobę, VAT, min./maks.",
+        "title": "Zaawansowane: VAT, minimum, kod umowy, wł./wył., dla pojazdu",
         "perPerson": "Na osobę (× dorośli + dzieci)",
         "vatRate": "Stawka VAT % (puste = domyślna)",
         "minAmount": "Minimum za rezerwację ({currency})",
-        "maxAmount": "Maksimum za rezerwację ({currency})"
+        "maxAmount": "Maks. za rezerwację ({currency})"
       },
       "part": {
         "included": "Wliczone noce/dni (puste = cały najem)",
@@ -3592,6 +3592,25 @@
         "extension": "Cena potem ({currency}) · {unit}",
         "perPerson": "Na osobę",
         "optional": "Gość może zrezygnować"
+      },
+      "edit": "Edytuj",
+      "view": "Zobacz",
+      "close": "Zamknij",
+      "noLimit": "Bez limitu",
+      "summary": {
+        "free": "W cenie za darmo",
+        "perBooking": "{amount} za rezerwację",
+        "perDay": "{amount} za dzień",
+        "perNight": "{amount} za noc",
+        "percent": "{amount}% ceny wynajmu",
+        "perPerson": "za osobę",
+        "min": "min. {amount}",
+        "max": "maks. {amount} za rezerwację",
+        "upTo": "do {n} na rezerwację",
+        "perVehicle": "{n, plural, one {inaczej dla # pojazdu} other {inaczej dla # pojazdów}}",
+        "notOffered": "nieoferowane online",
+        "inactive": "wyłączone",
+        "noPrice": "Jeszcze bez ceny"
       }
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow.",
@@ -3655,17 +3674,36 @@
         "invalid": "Użyj obrazu JPEG, PNG lub WebP.",
         "failed": "Nie udało się zapisać zdjęcia."
       },
-      "details": "Szczegóły",
-      "hideDetails": "Ukryj szczegóły",
+      "details": "Edytuj",
+      "hideDetails": "Zamknij",
       "priceAfterName": "Najpierw zapisz nazwę; cena pojawi się właśnie tutaj.",
       "groups": {
         "unpriced": "Jeszcze bez ceny",
-        "unpricedHelp": "Goście nie wybiorą ich online, dopóki nie mają ceny (lub „Za darmo”) i zaznaczonego „Oferuj online”.",
+        "unpricedHelp": "Goście nie mogą ich wybrać, dopóki nie mają ceny. Kliknij Edytuj, wybierz sposób naliczania i zapisz.",
         "free": "W cenie za darmo",
         "freeHelp": "Przy każdym wynajmie bez dopłaty; goście widzą to jako wliczone.",
         "paid": "Płatne dodatki",
         "paidHelp": "Goście wybierają je przy rezerwacji; poniżej możesz łączyć je w pakiety."
-      }
+      },
+      "view": "Zobacz",
+      "advanced": "Zaawansowane: kto może wybrać, typ, kategoria, opis, części, zasady, zdjęcie, stan, inne języki",
+      "badges": {
+        "guest": "tylko goście",
+        "staff": "tylko personel"
+      },
+      "boxFree": {
+        "title": "2. W cenie za darmo",
+        "helper": "Należy do każdego wynajmu bez dopłaty; goście widzą to jako wliczone (np. bagażnik na rowery, wyposażenie kuchni).",
+        "empty": "Jeszcze nic w cenie.",
+        "add": "Dodaj pozycję w cenie"
+      },
+      "boxPaid": {
+        "title": "3. Goście mogą dodać",
+        "helper": "Dodatki, za które goście płacą przy rezerwacji, np. zwierzę, pościel lub drugi kierowca. Przy cenie dziennej możesz ustawić maksimum za rezerwację (np. 10 € za dzień, maks. 70 €).",
+        "empty": "Jeszcze brak płatnych dodatków."
+      },
+      "categoriesOptional": "Kategorie (opcjonalnie)",
+      "categoriesHelp": "Grupują dodatki w widżecie rezerwacji, np. Komfort lub Na zewnątrz."
     },
     "stock": {
       "title": "Stan i dostępność",
@@ -3705,7 +3743,7 @@
     "requiredHint": "Wymagana jest tylko cena bazowa za pojazd. Wszystko inne na tej stronie jest opcjonalne.",
     "mileage": {
       "title": "Kilometry",
-      "helper": "Wyświetlane gościom na stronie podróży. Zostaw puste, aby ukryć.",
+      "helper": "Pokazywane gościom na stronie ich podróży. Zostaw puste, aby ukryć. Dodatkowe kilometry nie są jeszcze automatycznie doliczane do rachunku.",
       "kmPerDay": "Km w cenie na dzień",
       "extraPrice": "Cena za dodatkowy km ({currency})",
       "unlimited": "Bez limitu",
@@ -3757,7 +3795,17 @@
       "nightExample": "odbiór pon, zwrot śr = 2 noce",
       "dayExample": "odbiór pon, zwrot śr = 3 dni (liczą się oba dni)"
     },
-    "extrasOrder": "Ustaw je w tej kolejności: 1. opłaty, które płaci każda rezerwacja, 2. co jest w cenie za darmo, 3. dodatki płatne dla gości, 4. pakiety z płatnych dodatków. Kaucję ustawisz w Ustawieniach firmy → Płatności."
+    "extrasOrder": "Wszystko, co zmienia cenę, pogrupowane według tego, kiedy jest naliczane: 1. każda rezerwacja, 2. w cenie za darmo, 3. dodatki, które dodają goście, 4. pakiety, 5. kaucja i kilometry. Każda pozycja to jeden wiersz; zmienisz ją przyciskiem Edytuj.",
+    "depositKm": {
+      "title": "5. Kaucja i kilometry",
+      "helper": "To nie są opłaty, więc nie dodawaj ich wyżej: kaucję ustawia się w Ustawieniach firmy → Płatności, a kilometry są pokazywane gościom na stronie ich podróży.",
+      "deposit": "Kaucja",
+      "depositNone": "Kaucja nie jest ustawiona.",
+      "depositTransfer": "{amount}, płatna przelewem przed odbiorem",
+      "depositHandover": "{amount}, pobierana przy wydaniu",
+      "vansOwn": "{n, plural, one {# pojazd ma własną kaucję} few {# pojazdy mają własną kaucję} other {# pojazdów ma własną kaucję}} (ustawioną przy pojeździe).",
+      "change": "Zmień w Ustawieniach firmy → Płatności"
+    }
   },
   "bookingRequestEmail": {
     "subject": "Twoja prośba o rezerwację – {company}",

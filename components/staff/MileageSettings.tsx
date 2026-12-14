@@ -7,7 +7,11 @@ import { createClient } from '@/lib/supabase/client'
 // Guest portal PR 2 (migration 120): km included per rental day and the price per extra km, shown
 // to guests on their trip page. Empty = not shown. Managers edit; scoped to the company.
 
-export default function MileageSettings({ companyId, currency, isAdmin }: { companyId: string; currency: string; isAdmin: boolean }) {
+export default function MileageSettings({ companyId, currency, isAdmin, bare }: {
+  companyId: string; currency: string; isAdmin: boolean
+  /** Inside another box (Pricing → Extras & fees → Deposit and km): no frame, a small heading. */
+  bare?: boolean
+}) {
   const t = useTranslations('staffPricing.mileage')
   const supabase = useMemo(() => createClient(), [])
   const [kmPerDay, setKmPerDay] = useState('')
@@ -47,12 +51,14 @@ export default function MileageSettings({ companyId, currency, isAdmin }: { comp
   const field: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }
 
   return (
-    <section style={{ border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)' }} data-testid="mileage-settings" data-loaded={loaded ? 'true' : 'false'}>
-      <div style={{ padding: 'var(--space-5) var(--space-6)', borderBottom: '1px solid rgb(var(--border))' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text))', margin: 0 }}>{t('title')}</h2>
-        <p style={{ fontSize: '14px', color: 'rgb(var(--muted))', margin: 'var(--space-2) 0 0', lineHeight: 1.5 }}>{t('helper')}</p>
+    <section style={bare ? undefined : { border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)' }} data-testid="mileage-settings" data-loaded={loaded ? 'true' : 'false'}>
+      <div style={bare ? undefined : { padding: 'var(--space-5) var(--space-6)', borderBottom: '1px solid rgb(var(--border))' }}>
+        {bare
+          ? <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'rgb(var(--text))', margin: 0 }}>{t('title')}</h3>
+          : <h2 style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text))', margin: 0 }}>{t('title')}</h2>}
+        <p style={{ fontSize: bare ? '13px' : '14px', color: 'rgb(var(--muted))', margin: 'var(--space-2) 0 0', lineHeight: 1.5 }}>{t('helper')}</p>
       </div>
-      <form onSubmit={save} style={{ padding: 'var(--space-6)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      <form onSubmit={save} style={{ padding: bare ? 'var(--space-3) 0 0' : 'var(--space-6)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div style={{ display: 'flex', gap: 'var(--space-5)', flexWrap: 'wrap' }}>
           <label style={field}>{t('kmPerDay')}
             <input type="number" min={1} max={5000} step={1} inputMode="numeric" className="input" data-testid="mileage-km-per-day"

@@ -140,8 +140,9 @@ test('pricing page: add a fee with a per-vehicle switch-off, and price an extra'
   const card = page.getByTestId(`charge-card-${feeId}`);
   await expect(card.getByTestId('charge-name')).toHaveValue(name);
 
-  // Switch it off for one vehicle
-  await card.locator('summary').filter({ hasText: 'Per vehicle' }).click();
+  // Switch it off for one vehicle (under Advanced)
+  await card.getByTestId('charge-more').locator('summary').first().click();
+  await card.locator('summary').filter({ hasText: /^Per vehicle/ }).click();
   await card.getByTestId(`override-on-${vehicleId}`).uncheck();
   await card.getByTestId('charge-save').click();
   await expect(card.getByTestId('charge-msg')).toHaveText('Saved');
@@ -151,18 +152,26 @@ test('pricing page: add a fee with a per-vehicle switch-off, and price an extra'
   // Price a demo extra that has no price yet
   test.skip(freeExtraIds.length === 0, 'every demo extra already has a price');
   const extraId = freeExtraIds[0];
+  // One form: open the extra, type a price (that offers it online), one Save for name and price.
   const extraCard = page.locator(`[data-catalog-id="${extraId}"]`);
-  await extraCard.getByTestId('charge-offer').check();
+  await extraCard.getByTestId('catalog-extra-toggle').click();
   await extraCard.getByTestId('charge-amount').fill('7');
+  await expect(extraCard.getByTestId('charge-offer')).toBeChecked();
   await extraCard.getByTestId('charge-maxqty').fill('3');
-  await extraCard.getByTestId('charge-save').click();
-  await expect(extraCard.getByTestId('charge-msg')).toHaveText('Saved');
+  await extraCard.getByTestId('catalog-save').click();
 
-  const { data: extra } = await db.from('booking_charges').select('id, amount, max_quantity, active')
-    .eq('company_id', DEMO_COMPANY_ID).eq('catalog_extra_id', extraId).single();
+  let extra: { id: string; amount: number; max_quantity: number; active: boolean } | null = null;
+  await expect.poll(async () => {
+    extra = (await db.from('booking_charges').select('id, amount, max_quantity, active')
+      .eq('company_id', DEMO_COMPANY_ID).eq('catalog_extra_id', extraId).maybeSingle()).data;
+    return extra ? [Number(extra.amount), extra.max_quantity, extra.active] : null;
+  }, { timeout: 15_000 }).toEqual([7, 3, true]);
   created.push(extra!.id);
-  expect([Number(extra!.amount), extra!.max_quantity, extra!.active]).toEqual([7, 3, true]);
 
+  // Closed again after saving: its line shows the price.
   await page.reload();
-  await expect(page.locator(`[data-catalog-id="${extraId}"]`).getByTestId('charge-amount')).toHaveValue('7', { timeout: 60_000 });
+  const again = page.locator(`[data-catalog-id="${extraId}"]`);
+  await expect(again.getByTestId('extra-summary')).toContainText('7', { timeout: 60_000 });
+  await again.getByTestId('catalog-extra-toggle').click();
+  await expect(again.getByTestId('charge-amount')).toHaveValue('7');
 });

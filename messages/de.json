@@ -3526,7 +3526,7 @@
       "saved": "Gespeichert",
       "delete": "Löschen",
       "confirmDelete": "Wirklich löschen? Die Einstellungen pro Fahrzeug werden ebenfalls gelöscht.",
-      "offerOnline": "online anbieten",
+      "offerOnline": "Angeboten: Gäste können es buchen und es wird berechnet",
       "name": "Name",
       "feePlaceholder": "Servicegebühr",
       "packagePlaceholder": "VIP-Paket",
@@ -3557,8 +3557,8 @@
         "partOptions": "Inklusive Nächte/Tage müssen eine ganze Zahl ab 1 sein, der Preis danach 0 oder mehr."
       },
       "fees": {
-        "title": "Gebühren",
-        "helper": "Werden jeder Buchung automatisch hinzugefügt: Servicegebühr, Reinigungsgebühr usw. Mehrkilometer gleich darunter.",
+        "title": "Jede Buchung: Gebühren",
+        "helper": "Werden jeder Buchung automatisch hinzugefügt, z. B. eine Vorbereitungs- oder Servicegebühr. Kaution und Kilometer sind keine Gebühren: Sie finden sie in Bereich 5.",
         "empty": "Noch keine Gebühren.",
         "add": "Gebühr hinzufügen"
       },
@@ -3580,11 +3580,11 @@
         "invalid": "Vertragscode: mit einem Buchstaben beginnen, nur Kleinbuchstaben, Ziffern und _ (max. 30)."
       },
       "more": {
-        "title": "Weitere Optionen: pro Person, MwSt., Min./Max.",
+        "title": "Erweitert: MwSt., Minimum, Vertragscode, ein/aus, pro Fahrzeug",
         "perPerson": "Pro Person (× Erwachsene + Kinder)",
         "vatRate": "MwSt.-Satz % (leer = Firmenstandard)",
         "minAmount": "Mindestens pro Buchung ({currency})",
-        "maxAmount": "Höchstens pro Buchung ({currency})"
+        "maxAmount": "Max. pro Buchung ({currency})"
       },
       "part": {
         "included": "Inklusive Nächte/Tage (leer = ganze Miete)",
@@ -3592,6 +3592,25 @@
         "extension": "Preis danach ({currency}) · {unit}",
         "perPerson": "Pro Person",
         "optional": "Gast kann es weglassen"
+      },
+      "edit": "Bearbeiten",
+      "view": "Ansehen",
+      "close": "Schließen",
+      "noLimit": "Keine Grenze",
+      "summary": {
+        "free": "Kostenlos inklusive",
+        "perBooking": "{amount} pro Buchung",
+        "perDay": "{amount} pro Tag",
+        "perNight": "{amount} pro Nacht",
+        "percent": "{amount} % des Mietpreises",
+        "perPerson": "pro Person",
+        "min": "min. {amount}",
+        "max": "max. {amount} pro Buchung",
+        "upTo": "bis zu {n} pro Buchung",
+        "perVehicle": "{n, plural, one {anders für # Fahrzeug} other {anders für # Fahrzeuge}}",
+        "notOffered": "nicht online angeboten",
+        "inactive": "ausgeschaltet",
+        "noPrice": "Noch kein Preis"
       }
     },
     "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher sehen Gäste diese Preise noch nicht. Sie können sie schon jetzt einrichten; wenden Sie sich zur Aktivierung an CamperFlow.",
@@ -3655,17 +3674,36 @@
         "invalid": "Verwenden Sie ein JPEG-, PNG- oder WebP-Bild.",
         "failed": "Das Foto konnte nicht gespeichert werden."
       },
-      "details": "Details",
-      "hideDetails": "Details ausblenden",
+      "details": "Bearbeiten",
+      "hideDetails": "Schließen",
       "priceAfterName": "Speichern Sie zuerst den Namen; der Preis erscheint dann hier.",
       "groups": {
         "unpriced": "Noch ohne Preis",
-        "unpricedHelp": "Gäste können diese online erst wählen, wenn sie einen Preis (oder „Kostenlos“) haben und „Online anbieten“ angehakt ist.",
+        "unpricedHelp": "Gäste können diese erst wählen, wenn sie einen Preis haben. Klicken Sie auf Bearbeiten, wählen Sie die Berechnung und speichern Sie.",
         "free": "Kostenlos inklusive",
         "freeHelp": "Bei jeder Miete ohne Aufpreis dabei; Gäste sehen es als inklusive.",
         "paid": "Bezahlte Extras",
         "paidHelp": "Gäste wählen sie bei der Buchung; unten können Sie sie zu Paketen bündeln."
-      }
+      },
+      "view": "Ansehen",
+      "advanced": "Erweitert: wer es wählen kann, Art, Kategorie, Beschreibung, Teile, Regeln, Foto, Bestand, weitere Sprachen",
+      "badges": {
+        "guest": "nur Gäste",
+        "staff": "nur Personal"
+      },
+      "boxFree": {
+        "title": "2. Kostenlos inklusive",
+        "helper": "Gehört ohne Aufpreis zu jeder Miete; Gäste sehen es als inklusive (z. B. Fahrradträger, Küchenausstattung).",
+        "empty": "Noch nichts inklusive.",
+        "add": "Inklusive-Leistung hinzufügen"
+      },
+      "boxPaid": {
+        "title": "3. Gäste können hinzufügen",
+        "helper": "Extras, die Gäste bei der Buchung bezahlen, z. B. ein Haustier, Bettwäsche oder ein zweiter Fahrer. Bei einem Tagespreis können Sie ein Maximum pro Buchung festlegen (z. B. 10 € pro Tag, max. 70 €).",
+        "empty": "Noch keine kostenpflichtigen Extras."
+      },
+      "categoriesOptional": "Kategorien (optional)",
+      "categoriesHelp": "Gruppieren die Extras im Buchungs-Widget, z. B. Komfort oder Outdoor."
     },
     "stock": {
       "title": "Bestand und Verfügbarkeit",
@@ -3705,7 +3743,7 @@
     "requiredHint": "Nur der Grundpreis pro Fahrzeug ist nötig. Alles andere auf dieser Seite ist optional.",
     "mileage": {
       "title": "Kilometer",
-      "helper": "Wird Gästen auf ihrer Reiseseite angezeigt. Leer lassen zum Ausblenden.",
+      "helper": "Wird Gästen auf ihrer Reiseseite angezeigt. Leer lassen, um es auszublenden. Mehrkilometer werden noch nicht automatisch berechnet.",
       "kmPerDay": "Inklusive km pro Tag",
       "extraPrice": "Preis pro Mehrkilometer ({currency})",
       "unlimited": "Unbegrenzt",
@@ -3757,7 +3795,17 @@
       "nightExample": "Abholung Mo, Rückgabe Mi = 2 Nächte",
       "dayExample": "Abholung Mo, Rückgabe Mi = 3 Tage (beide Tage zählen)"
     },
-    "extrasOrder": "Richten Sie sie in dieser Reihenfolge ein: 1. Gebühren jeder Buchung, 2. was kostenlos inklusive ist, 3. Extras, die Gäste bezahlen, 4. Pakete aus bezahlten Extras. Die Kaution legen Sie unter Firmeneinstellungen → Zahlungen fest."
+    "extrasOrder": "Alles, was den Preis ändert, geordnet danach, wann es berechnet wird: 1. jede Buchung, 2. kostenlos inklusive, 3. Extras, die Gäste hinzufügen, 4. Pakete, 5. Kaution und Kilometer. Jeder Eintrag ist eine Zeile; mit Bearbeiten ändern Sie ihn.",
+    "depositKm": {
+      "title": "5. Kaution und Kilometer",
+      "helper": "Keine Gebühren, also nicht oben eintragen: Die Kaution wird in den Firmeneinstellungen → Zahlungen festgelegt, und die Kilometer werden Gästen auf ihrer Reiseseite angezeigt.",
+      "deposit": "Kaution",
+      "depositNone": "Keine Kaution festgelegt.",
+      "depositTransfer": "{amount}, per Überweisung vor der Abholung",
+      "depositHandover": "{amount}, bei der Übergabe",
+      "vansOwn": "{n, plural, one {# Fahrzeug hat eine eigene Kaution} other {# Fahrzeuge haben eine eigene Kaution}} (am Fahrzeug festgelegt).",
+      "change": "In den Firmeneinstellungen → Zahlungen ändern"
+    }
   },
   "bookingRequestEmail": {
     "subject": "Ihre Buchungsanfrage – {company}",

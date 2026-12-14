@@ -3526,7 +3526,7 @@
       "saved": "Uložené",
       "delete": "Odstrániť",
       "confirmDelete": "Naozaj odstrániť? Odstránia sa aj nastavenia pre jednotlivé vozidlá.",
-      "offerOnline": "ponúkať online",
+      "offerOnline": "Ponúkané: hostia si to môžu rezervovať a účtuje sa to",
       "name": "Názov",
       "feePlaceholder": "Servisný poplatok",
       "packagePlaceholder": "VIP balík",
@@ -3557,8 +3557,8 @@
         "partOptions": "Zahrnuté noci/dni musia byť celé číslo od 1 a cena potom 0 alebo viac."
       },
       "fees": {
-        "title": "Poplatky",
-        "helper": "Pridávajú sa ku každej rezervácii automaticky: servisný poplatok, poplatok za upratovanie a pod. Kilometre navyše sú hneď nižšie.",
+        "title": "Každá rezervácia: poplatky",
+        "helper": "Pridávajú sa ku každej rezervácii automaticky, napr. poplatok za prípravu alebo servisný poplatok. Záloha a kilometre nie sú poplatky: sú v časti 5.",
         "empty": "Zatiaľ žiadne poplatky.",
         "add": "Pridať poplatok"
       },
@@ -3580,11 +3580,11 @@
         "invalid": "Kód pre zmluvu: začnite písmenom a použite len malé písmená, číslice a _ (max. 30)."
       },
       "more": {
-        "title": "Ďalšie možnosti: na osobu, DPH, min./max.",
+        "title": "Rozšírené: DPH, minimum, kód zmluvy, zapnuté/vypnuté, podľa vozidla",
         "perPerson": "Na osobu (× dospelí + deti)",
         "vatRate": "Sadzba DPH % (prázdne = predvolená)",
         "minAmount": "Minimum za rezerváciu ({currency})",
-        "maxAmount": "Maximum za rezerváciu ({currency})"
+        "maxAmount": "Max. za rezerváciu ({currency})"
       },
       "part": {
         "included": "Zahrnuté noci/dni (prázdne = celý prenájom)",
@@ -3592,6 +3592,25 @@
         "extension": "Cena potom ({currency}) · {unit}",
         "perPerson": "Na osobu",
         "optional": "Hosť ho môže vynechať"
+      },
+      "edit": "Upraviť",
+      "view": "Zobraziť",
+      "close": "Zavrieť",
+      "noLimit": "Bez limitu",
+      "summary": {
+        "free": "V cene zadarmo",
+        "perBooking": "{amount} za rezerváciu",
+        "perDay": "{amount} za deň",
+        "perNight": "{amount} za noc",
+        "percent": "{amount} % z ceny prenájmu",
+        "perPerson": "za osobu",
+        "min": "min. {amount}",
+        "max": "max. {amount} za rezerváciu",
+        "upTo": "najviac {n} na rezerváciu",
+        "perVehicle": "{n, plural, one {inak pre # vozidlo} few {inak pre # vozidlá} other {inak pre # vozidiel}}",
+        "notOffered": "neponúka sa online",
+        "inactive": "vypnuté",
+        "noPrice": "Zatiaľ bez ceny"
       }
     },
     "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže hostia tieto ceny zatiaľ nevidia. Môžete si ich nastaviť už teraz; pre aktiváciu kontaktujte CamperFlow.",
@@ -3655,17 +3674,36 @@
         "invalid": "Použite obrázok JPEG, PNG alebo WebP.",
         "failed": "Fotku sa nepodarilo uložiť."
       },
-      "details": "Podrobnosti",
-      "hideDetails": "Skryť podrobnosti",
+      "details": "Upraviť",
+      "hideDetails": "Zavrieť",
       "priceAfterName": "Najprv uložte názov; cena sa zobrazí práve tu.",
       "groups": {
         "unpriced": "Zatiaľ bez ceny",
-        "unpricedHelp": "Hostia si ich online nevyberú, kým nemajú cenu (alebo „Zadarmo“) a zaškrtnuté „Ponúkať online“.",
+        "unpricedHelp": "Hostia si ich nemôžu vybrať, kým nemajú cenu. Kliknite na Upraviť, zvoľte spôsob účtovania a uložte.",
         "free": "Zahrnuté zadarmo",
         "freeHelp": "Ku každému prenájmu bez poplatku; hostia to vidia ako zahrnuté.",
         "paid": "Platené doplnky",
         "paidHelp": "Hostia si ich vyberú pri rezervácii; nižšie ich môžete spojiť do balíkov."
-      }
+      },
+      "view": "Zobraziť",
+      "advanced": "Rozšírené: kto si to môže vybrať, typ, kategória, popis, časti, pravidlá, fotka, sklad, ďalšie jazyky",
+      "badges": {
+        "guest": "len hostia",
+        "staff": "len personál"
+      },
+      "boxFree": {
+        "title": "2. V cene zadarmo",
+        "helper": "Je súčasťou každého prenájmu bez poplatku; hostia to vidia ako zahrnuté (napr. nosič bicyklov, kuchynská výbava).",
+        "empty": "Zatiaľ nič v cene.",
+        "add": "Pridať položku v cene"
+      },
+      "boxPaid": {
+        "title": "3. Hostia si môžu pridať",
+        "helper": "Doplnky, ktoré hostia platia pri rezervácii, napr. zviera, posteľná bielizeň alebo druhý vodič. Pri dennej cene môžete nastaviť maximum za rezerváciu (napr. 10 € za deň, max. 70 €).",
+        "empty": "Zatiaľ žiadne platené doplnky."
+      },
+      "categoriesOptional": "Kategórie (nepovinné)",
+      "categoriesHelp": "Zoskupujú doplnky v rezervačnom widgete, napr. Pohodlie alebo Vonku."
     },
     "stock": {
       "title": "Sklad a dostupnosť",
@@ -3705,7 +3743,7 @@
     "requiredHint": "Povinná je len základná cena za vozidlo. Všetko ostatné na tejto stránke je voliteľné.",
     "mileage": {
       "title": "Kilometre",
-      "helper": "Zobrazuje sa hosťom na stránke ich cesty. Nechajte prázdne, ak to nechcete zobraziť.",
+      "helper": "Zobrazuje sa hosťom na stránke ich cesty. Nechajte prázdne, ak to nechcete zobraziť. Kilometre navyše sa zatiaľ automaticky nepripočítavajú k účtu.",
       "kmPerDay": "Km v cene za deň",
       "extraPrice": "Cena za km navyše ({currency})",
       "unlimited": "Neobmedzene",
@@ -3757,7 +3795,17 @@
       "nightExample": "vyzdvihnutie po, vrátenie st = 2 noci",
       "dayExample": "vyzdvihnutie po, vrátenie st = 3 dni (rátajú sa oba dni)"
     },
-    "extrasOrder": "Nastavte ich v tomto poradí: 1. poplatky, ktoré platí každá rezervácia, 2. čo je zahrnuté zadarmo, 3. doplnky, za ktoré hostia platia, 4. balíky z platených doplnkov. Kaucia sa nastavuje v Nastaveniach firmy → Platby."
+    "extrasOrder": "Všetko, čo mení cenu, zoradené podľa toho, kedy sa účtuje: 1. každá rezervácia, 2. v cene zadarmo, 3. doplnky, ktoré si hostia pridajú, 4. balíky, 5. záloha a kilometre. Každá položka je jeden riadok; zmeníte ju cez Upraviť.",
+    "depositKm": {
+      "title": "5. Záloha a kilometre",
+      "helper": "Nie sú to poplatky, preto ich nepridávajte vyššie: záloha sa nastavuje v Nastaveniach firmy → Platby a kilometre sa hosťom zobrazujú na stránke ich cesty.",
+      "deposit": "Záloha",
+      "depositNone": "Záloha nie je nastavená.",
+      "depositTransfer": "{amount}, platí sa prevodom pred prevzatím",
+      "depositHandover": "{amount}, berie sa pri odovzdaní",
+      "vansOwn": "{n, plural, one {# vozidlo má vlastnú zálohu} few {# vozidlá majú vlastnú zálohu} other {# vozidiel má vlastnú zálohu}} (nastavená pri vozidle).",
+      "change": "Zmeniť v Nastaveniach firmy → Platby"
+    }
   },
   "bookingRequestEmail": {
     "subject": "Vaša žiadosť o rezerváciu – {company}",

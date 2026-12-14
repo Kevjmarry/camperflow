@@ -3526,7 +3526,7 @@
       "saved": "Saved",
       "delete": "Delete",
       "confirmDelete": "Delete this? Its per-vehicle settings are deleted too.",
-      "offerOnline": "offer online",
+      "offerOnline": "Offered: guests can book it and it is charged",
       "name": "Name",
       "feePlaceholder": "Service fee",
       "packagePlaceholder": "VIP package",
@@ -3557,8 +3557,8 @@
         "partOptions": "Included nights/days must be a whole number of 1 or more, and the price after that 0 or more."
       },
       "fees": {
-        "title": "Fees",
-        "helper": "Added to every booking automatically: service fee, cleaning fee, and so on. Extra kilometres are just below.",
+        "title": "Every booking: fees",
+        "helper": "Added to every booking automatically, e.g. a preparation or service fee. The deposit and kilometres are not fees: they're in box 5.",
         "empty": "No fees yet.",
         "add": "Add fee"
       },
@@ -3580,11 +3580,11 @@
         "invalid": "Contract code: start with a letter and use only lowercase letters, digits and _ (max 30)."
       },
       "more": {
-        "title": "More options: per passenger, VAT, min/max",
+        "title": "Advanced: VAT, minimum, contract code, on/off, per vehicle",
         "perPerson": "Per passenger (× adults + children)",
         "vatRate": "VAT rate % (empty = company default)",
         "minAmount": "Minimum per booking ({currency})",
-        "maxAmount": "Maximum per booking ({currency})"
+        "maxAmount": "Max per booking ({currency})"
       },
       "part": {
         "included": "Nights/days included (empty = whole rental)",
@@ -3592,6 +3592,25 @@
         "extension": "Price after that ({currency}) · {unit}",
         "perPerson": "Per passenger",
         "optional": "Guest may leave it out"
+      },
+      "edit": "Edit",
+      "view": "View",
+      "close": "Close",
+      "noLimit": "No limit",
+      "summary": {
+        "free": "Included free",
+        "perBooking": "{amount} per booking",
+        "perDay": "{amount} per day",
+        "perNight": "{amount} per night",
+        "percent": "{amount}% of the rental price",
+        "perPerson": "per passenger",
+        "min": "min {amount}",
+        "max": "max {amount} per booking",
+        "upTo": "up to {n} per booking",
+        "perVehicle": "{n, plural, one {different for # vehicle} other {different for # vehicles}}",
+        "notOffered": "not offered online",
+        "inactive": "switched off",
+        "noPrice": "No price yet"
       }
     },
     "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it.",
@@ -3655,17 +3674,36 @@
         "invalid": "Use a JPEG, PNG or WebP picture.",
         "failed": "The photo could not be saved."
       },
-      "details": "Details",
-      "hideDetails": "Hide details",
+      "details": "Edit",
+      "hideDetails": "Close",
       "priceAfterName": "Save the name first; the price appears right here.",
       "groups": {
         "unpriced": "Not priced yet",
-        "unpricedHelp": "Guests can't pick these online until they have a price (or “Free”) and “Offer online” is ticked.",
+        "unpricedHelp": "Guests can't pick these until they have a price. Click Edit, choose how it's charged and save.",
         "free": "Included free",
         "freeHelp": "Comes with every rental at no charge; guests see it as included.",
         "paid": "Paid extras",
         "paidHelp": "Guests pick these when booking; you can bundle them into packages below."
-      }
+      },
+      "view": "View",
+      "advanced": "Advanced: who can choose it, type, category, description, parts, rules, photo, stock, other languages",
+      "badges": {
+        "guest": "guests only",
+        "staff": "staff only"
+      },
+      "boxFree": {
+        "title": "2. Included free",
+        "helper": "Comes with every rental at no charge; guests see it as included (e.g. bike rack, kitchen kit).",
+        "empty": "Nothing included yet.",
+        "add": "Add included item"
+      },
+      "boxPaid": {
+        "title": "3. Guests can add",
+        "helper": "Extras guests pay for when booking, e.g. a pet, bedding or a second driver. For a daily price you can set a maximum per booking (e.g. €10 per day, max €70).",
+        "empty": "No paid extras yet."
+      },
+      "categoriesOptional": "Categories (optional)",
+      "categoriesHelp": "Groups the extras in the booking widget, e.g. Comfort or Outdoor."
     },
     "stock": {
       "title": "Stock and availability",
@@ -3704,8 +3742,8 @@
     },
     "requiredHint": "Only the base price per vehicle is required. Everything else on this page is optional.",
     "mileage": {
-      "title": "Mileage",
-      "helper": "Shown to guests on their trip page. Leave empty to hide.",
+      "title": "Kilometres",
+      "helper": "Shown to guests on their trip page. Leave empty to hide. Extra kilometres aren't added to the bill automatically yet.",
       "kmPerDay": "Km included per day",
       "extraPrice": "Price per extra km ({currency})",
       "unlimited": "Unlimited",
@@ -3757,7 +3795,17 @@
       "nightExample": "pickup Mon, return Wed = 2 nights",
       "dayExample": "pickup Mon, return Wed = 3 days (both days count)"
     },
-    "extrasOrder": "Set these up in order: 1. fees every booking pays, 2. what's included free, 3. extras guests pay for, 4. packages built from paid extras. The deposit is set in Company settings → Payments."
+    "extrasOrder": "Everything that changes the price, grouped by when it's charged: 1. every booking, 2. included free, 3. extras guests add, 4. packages, 5. deposit and kilometres. Each item is one line; click Edit to change it.",
+    "depositKm": {
+      "title": "5. Deposit and kilometres",
+      "helper": "Not fees, so don't add them above: the deposit is set in Company settings → Payments, and the kilometres are shown to guests on their trip page.",
+      "deposit": "Deposit",
+      "depositNone": "No deposit set.",
+      "depositTransfer": "{amount}, paid by bank transfer before pickup",
+      "depositHandover": "{amount}, taken at handover",
+      "vansOwn": "{n, plural, one {# van has its own deposit} other {# vans have their own deposit}} (set on the vehicle).",
+      "change": "Change it in Company settings → Payments"
+    }
   },
   "bookingRequestEmail": {
     "subject": "Your booking request – {company}",
