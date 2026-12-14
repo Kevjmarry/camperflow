@@ -34,7 +34,7 @@ test('checklists come first; guest link, edit fields and reminders are folded', 
 
   await expect(page.getByRole('button', { name: 'Copy link' })).toHaveCount(0);
   await expect(page.locator('#customer_name')).toHaveCount(0);
-  await expect(page.getByText('Remind me to send pre-arrival message')).toHaveCount(0);
+  await expect(page.getByText(/Remind me to send the pre-arrival WhatsApp/)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Save changes' })).toHaveCount(0);
 
   await page.getByTestId('booking-action-share').click();

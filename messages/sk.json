@@ -1350,10 +1350,10 @@
         "balanceReminderTiming": "{days} dní pred prevzatím",
         "balanceReminderTimingCustom": "{days} dní pred prevzatím",
         "preArrivalMessage": "Správa pred príchodom",
-        "preArrivalReminder": "Pripomenúť mi odoslanie správy pred príchodom",
+        "preArrivalReminder": "Pripomenúť mi poslať WhatsApp pred príchodom (text je pripravený; CamperFlow ho neposiela)",
         "returnPrepMessage": "Správa na prípravu vrátenia",
-        "returnPrepReminder": "Pripomenúť mi odoslanie správy pred vrátením",
-        "reviewRequestReminder": "Pripomenúť mi odoslanie žiadosti o hodnotenie",
+        "returnPrepReminder": "Pripomenúť mi poslať WhatsApp pred vrátením (text je pripravený; CamperFlow ho neposiela)",
+        "reviewRequestReminder": "Pripomenúť mi poslať WhatsApp so žiadosťou o recenziu (text je pripravený; CamperFlow ho neposiela)",
         "statusLabel": "Stav:",
         "notSent": "Nevykonané",
         "sent": "Vykonané",
@@ -1363,7 +1363,16 @@
         "enableReminder": "Zapnúť pripomienku",
         "reminderDisabled": "Pripomienka vypnutá · Zapnúť",
         "sentAt": "Odoslané · {date}",
-        "clear": "Vymazať"
+        "clear": "Vymazať",
+        "balanceAuto": {
+          "title": "Žiadosť o doplatok: posiela CamperFlow",
+          "sent": "Odoslané automaticky.",
+          "sentOn": "Odoslané {date}.",
+          "full": "Zaplatené jednou platbou: žiadosť o doplatok netreba.",
+          "waiting": "CamperFlow ju pošle automaticky {date}. Netreba nič robiť.",
+          "firstUnpaid": "CamperFlow ju pošle {date}, keď bude prvá platba zaplatená. Ak bude vtedy ešte otvorená, dostanete upozornenie.",
+          "notStarted": "Vyžiadajte prvú platbu pri tejto rezervácii (Platby vyššie); CamperFlow potom pošle žiadosť o doplatok sám."
+        }
       },
       "payInFull": {
         "hint": "Rezervované {days} dní pred vyzdvihnutím. Vaše pravidlo: neskoré rezervácie platia celú sumu, takže nie je čo doplácať.",

@@ -1350,10 +1350,10 @@
         "balanceReminderTiming": "{days} days before pickup",
         "balanceReminderTimingCustom": "{days} days before pickup",
         "preArrivalMessage": "Pre-arrival message",
-        "preArrivalReminder": "Remind me to send pre-arrival message",
+        "preArrivalReminder": "Remind me to send the pre-arrival WhatsApp (the text is ready; CamperFlow doesn't send it)",
         "returnPrepMessage": "Return-prep message",
-        "returnPrepReminder": "Remind me to send return-prep message",
-        "reviewRequestReminder": "Remind me to send review request message",
+        "returnPrepReminder": "Remind me to send the return-prep WhatsApp (the text is ready; CamperFlow doesn't send it)",
+        "reviewRequestReminder": "Remind me to send the review request WhatsApp (the text is ready; CamperFlow doesn't send it)",
         "statusLabel": "Status:",
         "notSent": "Not done",
         "sent": "Done",
@@ -1363,7 +1363,16 @@
         "enableReminder": "Enable reminder",
         "reminderDisabled": "Reminder off · Enable",
         "sentAt": "Sent · {date}",
-        "clear": "Clear"
+        "clear": "Clear",
+        "balanceAuto": {
+          "title": "Final payment request: sent by CamperFlow",
+          "sent": "Sent automatically.",
+          "sentOn": "Sent on {date}.",
+          "full": "Paid in one payment: no final payment request needed.",
+          "waiting": "CamperFlow sends it automatically on {date}. Nothing to do.",
+          "firstUnpaid": "CamperFlow sends it on {date} once the first payment is paid. If it is still open then, you get a notification.",
+          "notStarted": "Request the first payment on this booking (Payments above); CamperFlow then sends the final payment request by itself."
+        }
       },
       "payInFull": {
         "hint": "Booked {days} days before pickup. Your rule: late bookings pay in full, so there is no balance to invoice.",

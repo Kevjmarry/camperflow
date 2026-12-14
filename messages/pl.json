@@ -1350,10 +1350,10 @@
         "balanceReminderTiming": "{days} dni przed odbiorem",
         "balanceReminderTimingCustom": "{days} dni przed odbiorem",
         "preArrivalMessage": "Wiadomość przed przyjazdem",
-        "preArrivalReminder": "Przypomnij mi o wysłaniu wiadomości przed przyjazdem",
+        "preArrivalReminder": "Przypomnij mi o wysłaniu WhatsAppa przed przyjazdem (tekst jest gotowy; CamperFlow go nie wysyła)",
         "returnPrepMessage": "Wiadomość z przygotowaniem do zwrotu",
-        "returnPrepReminder": "Przypomnij mi o wysłaniu wiadomości z przygotowaniem do zwrotu",
-        "reviewRequestReminder": "Przypomnij mi o wysłaniu wiadomości z prośbą o opinię",
+        "returnPrepReminder": "Przypomnij mi o wysłaniu WhatsAppa przed zwrotem (tekst jest gotowy; CamperFlow go nie wysyła)",
+        "reviewRequestReminder": "Przypomnij mi o wysłaniu WhatsAppa z prośbą o opinię (tekst jest gotowy; CamperFlow go nie wysyła)",
         "statusLabel": "Status:",
         "notSent": "Nie wykonano",
         "sent": "Wykonano",
@@ -1363,7 +1363,16 @@
         "enableReminder": "Włącz przypomnienie",
         "reminderDisabled": "Przypomnienie wyłączone · Włącz",
         "sentAt": "Wysłano · {date}",
-        "clear": "Wyczyść"
+        "clear": "Wyczyść",
+        "balanceAuto": {
+          "title": "Prośba o dopłatę: wysyła CamperFlow",
+          "sent": "Wysłano automatycznie.",
+          "sentOn": "Wysłano {date}.",
+          "full": "Zapłacono jedną płatnością: prośba o dopłatę nie jest potrzebna.",
+          "waiting": "CamperFlow wyśle ją automatycznie {date}. Nic nie trzeba robić.",
+          "firstUnpaid": "CamperFlow wyśle ją {date}, gdy pierwsza płatność zostanie opłacona. Jeśli wtedy będzie jeszcze otwarta, dostaniesz powiadomienie.",
+          "notStarted": "Poproś o pierwszą płatność przy tej rezerwacji (Płatności powyżej); CamperFlow wyśle potem prośbę o dopłatę sam."
+        }
       },
       "payInFull": {
         "hint": "Zarezerwowano {days} dni przed odbiorem. Twoja zasada: późne rezerwacje płacą całość, więc nie ma dopłaty do zafakturowania.",

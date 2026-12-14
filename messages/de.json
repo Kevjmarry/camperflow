@@ -1350,10 +1350,10 @@
         "balanceReminderTiming": "{days} Tage vor Abholung",
         "balanceReminderTimingCustom": "{days} Tage vor Abholung",
         "preArrivalMessage": "Nachricht vor Ankunft",
-        "preArrivalReminder": "Erinnere mich, Nachricht vor Ankunft zu senden",
+        "preArrivalReminder": "Erinnere mich an die WhatsApp vor der Anreise (Text ist fertig; CamperFlow sendet sie nicht)",
         "returnPrepMessage": "Nachricht zur Rückgabevorbereitung",
-        "returnPrepReminder": "Erinnere mich, Nachricht zur Rückgabe zu senden",
-        "reviewRequestReminder": "Erinnere mich, Bewertungsanfrage zu senden",
+        "returnPrepReminder": "Erinnere mich an die WhatsApp vor der Rückgabe (Text ist fertig; CamperFlow sendet sie nicht)",
+        "reviewRequestReminder": "Erinnere mich an die WhatsApp mit der Bewertungsbitte (Text ist fertig; CamperFlow sendet sie nicht)",
         "statusLabel": "Status:",
         "notSent": "Nicht erledigt",
         "sent": "Erledigt",
@@ -1363,7 +1363,16 @@
         "enableReminder": "Erinnerung aktivieren",
         "reminderDisabled": "Erinnerung aus · Aktivieren",
         "sentAt": "Gesendet · {date}",
-        "clear": "Zurücksetzen"
+        "clear": "Zurücksetzen",
+        "balanceAuto": {
+          "title": "Restzahlungsanforderung: sendet CamperFlow",
+          "sent": "Automatisch gesendet.",
+          "sentOn": "Gesendet am {date}.",
+          "full": "In einer Zahlung bezahlt: keine Restzahlungsanforderung nötig.",
+          "waiting": "CamperFlow sendet sie automatisch am {date}. Nichts zu tun.",
+          "firstUnpaid": "CamperFlow sendet sie am {date}, sobald die erste Zahlung bezahlt ist. Ist sie dann noch offen, erhalten Sie eine Benachrichtigung.",
+          "notStarted": "Fordern Sie bei dieser Buchung die erste Zahlung an (Zahlungen oben); CamperFlow sendet die Restzahlungsanforderung dann selbst."
+        }
       },
       "payInFull": {
         "hint": "{days} Tage vor der Abholung gebucht. Ihre Regel: Kurzfristige Buchungen zahlen den vollen Betrag, es gibt keinen Restbetrag.",

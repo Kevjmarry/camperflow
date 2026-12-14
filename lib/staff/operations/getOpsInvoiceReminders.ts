@@ -2,6 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import { getDemoToday } from '@/lib/helpers/demoDate'
 import { isPayInFull } from '@/lib/booking/payInFull'
 import { bookingWhatsApp } from '@/lib/customers/whatsapp'
+import { termsFrom } from '@/lib/payments/terms'
+import { balanceAutoState, balanceHandledByCamperFlow } from '@/lib/payments/balanceTask'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 function isUUID(v: unknown): v is string { return typeof v === 'string' && UUID_RE.test(v) }
@@ -54,7 +56,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
 
   const { data: settings } = await supabase
     .from('company_settings')
-    .select('final_payment_reminders_enabled, pre_arrival_reminders_enabled, return_prep_reminders_enabled, review_request_reminders_enabled, final_payment_due_days, final_payment_urgent_days, company_timezone, pre_arrival_days_before_pickup, return_prep_days_before_return')
+    .select('payments_enabled, payment_own_invoice, payment_auto_balance, final_payment_reminders_enabled, pre_arrival_reminders_enabled, return_prep_reminders_enabled, review_request_reminders_enabled, final_payment_due_days, final_payment_urgent_days, company_timezone, pre_arrival_days_before_pickup, return_prep_days_before_return')
     .eq('id', companyId)
     .maybeSingle()
 
@@ -126,6 +128,21 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
 
   const results: OpsInvoiceReminder[] = []
 
+  // Kevin 2026-12-14: when CamperFlow sends the balance request itself (Company → Payments), don't
+  // remind staff about it; only when they still have to act (nothing requested, first payment open).
+  const terms = termsFrom(settings as Record<string, unknown> | null)
+  const paymentsByBooking = new Map<string, { kind: string; status: string; created_at: string | null }[]>()
+  const activeIds = (activeResult.data ?? []).map((b) => b.id)
+  if (terms.enabled && activeIds.length) {
+    const { data: pays } = await supabase.from('booking_payments').select('booking_id, kind, status, created_at')
+      .eq('company_id', companyId).in('booking_id', activeIds)
+    for (const p of pays ?? []) {
+      const list = paymentsByBooking.get(p.booking_id) ?? []
+      list.push(p)
+      paymentsByBooking.set(p.booking_id, list)
+    }
+  }
+
   for (const b of activeResult.data ?? []) {
     if (!b.pickup_at) continue
     const vehicle = b.vehicles
@@ -141,6 +158,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
       b.balance_invoice_reminder_enabled !== false &&
       (b.payment_type === 'split' || b.payment_type === 'custom') &&
       b.balance_invoice_sent !== true &&
+      !balanceHandledByCamperFlow(balanceAutoState(terms, paymentsByBooking.get(b.id) ?? [])) &&
       // Booked inside the "late bookings pay in full" window: nothing left to invoice.
       !(b.created_at && isPayInFull(dateFmt.format(new Date(b.created_at)), dateFmt.format(new Date(b.pickup_at)), settings?.final_payment_urgent_days, b.source_type))
     ) {
