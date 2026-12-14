@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
   const from = process.env.EMAIL_FROM ?? 'noreply@camperflow.io'
 
   const { data: companies, error: cErr } = await sb.from('company_settings')
-    .select('id, name, pickup_reminder_days, company_timezone, widget_request_email, contact_phone, demo_frozen_date')
+    .select('id, name, pickup_reminder_days, company_timezone, widget_request_email, contact_phone, default_guest_language, demo_frozen_date')
     .eq('pickup_reminder_email', true)
   if (cErr) return NextResponse.json({ error: cErr.message }, { status: 500 })
 
@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
       sb.from('companies').select('name, email, address').eq('id', companyId).maybeSingle(),
       sb.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'digital_contracts' }),
       sb.from('bookings')
-        .select('id, booking_number, status, pickup_at, created_at, customer_name, customer_email, guest_access_token, vehicle_id, pickup_reminder_sent_at')
+        .select('id, booking_number, status, pickup_at, created_at, customer_name, customer_email, guest_access_token, vehicle_id, pickup_reminder_sent_at, prearrival_reminder_enabled')
         .eq('company_id', companyId).eq('status', 'confirmed').is('pickup_reminder_sent_at', null)
         .gt('pickup_at', new Date(now).toISOString())
         .lte('pickup_at', new Date(now + (days + 1) * 86_400_000).toISOString())
@@ -77,6 +77,8 @@ export async function GET(request: NextRequest) {
       if (result.checked >= MAX_PER_RUN) break
       result.checked++
       const pickupDate = new Date(String(b.pickup_at)).toLocaleDateString('en-CA', { timeZone })
+      // Staff switched the pre-arrival reminder off for this booking: no automatic e-mail either.
+      if (b.prearrival_reminder_enabled === false) continue
       if (!pickupReminderDue({ today, pickupDate, days, status: String(b.status), sentAt: b.pickup_reminder_sent_at as string | null, createdAt: b.created_at as string | null, now })) continue
       let held = false
       try {
@@ -97,7 +99,9 @@ export async function GET(request: NextRequest) {
         if (!claimed?.length) continue
         held = true
 
-        const locale = LOCALES.includes(String(req?.locale ?? '')) ? String(req!.locale) : 'en'
+        // The language the guest booked in; else the company's default guest language.
+        const locale = LOCALES.includes(String(req?.locale ?? '')) ? String(req!.locale)
+          : LOCALES.includes(String(c.default_guest_language ?? '')) ? String(c.default_guest_language) : 'en'
         const t = await getTranslations({ locale, namespace: 'pickupReminderEmail' })
         const at = new Date(String(b.pickup_at))
         const { subject, text } = pickupReminderEmail((k, v) => t(k, v), {
