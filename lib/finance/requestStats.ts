@@ -35,7 +35,7 @@ export async function loadRequestStats(supabase: SupabaseClient, companyId: stri
   const to = new Date(Date.parse(`${toDate}T00:00:00Z`) + 86_400_000).toISOString()
   const { data: raw, error } = await supabase.from('booking_requests')
     .select('id, status, vehicle_id, created_at, expires_at, attribution, booking_id')
-    .eq('company_id', companyId).gte('created_at', from).lt('created_at', to)
+    .eq('company_id', companyId).eq('is_test', false).gte('created_at', from).lt('created_at', to) // staff test requests (176) are not leads
     .order('created_at').limit(5000)
   if (error) throw error
   type Raw = { id: string; status: string; vehicle_id: string | null; created_at: string; expires_at: string | null; attribution: unknown; booking_id: string | null }

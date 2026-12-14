@@ -4,6 +4,7 @@ import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-g
 import { demoTermsId } from '../fixtures/terms';
 import { quote, hasPrice, type PricingData } from '../../../lib/booking/pricing';
 import { lastBookableDate, windowBlocks } from '../../../lib/widget/availability';
+import { loadRequestStats } from '../../../lib/finance/requestStats';
 
 // Booking widget spec (migration 176, EpicVans 2026-12-13): booking window with month paging,
 // unpriced days unavailable, minimum-stay rule per company, search embed (?mode=search), one van
@@ -111,6 +112,10 @@ test('the test link: banner, TEST request without e-mails, one-click delete', as
   expect(body.test).toBe(true);
   const { data: req } = await db.from('booking_requests').select('is_test').eq('id', body.requestId).eq('company_id', DEMO_COMPANY_ID).single();
   expect(req!.is_test).toBe(true);
+  // A test request is not a lead: Reports → Requests leaves it out.
+  const day = (n: number) => new Date(Date.now() + n * DAY).toISOString().slice(0, 10);
+  const stats = await loadRequestStats(db, DEMO_COMPANY_ID, day(-1), day(2));
+  expect(stats.rows.map((r) => r.id)).not.toContain(body.requestId);
 
   await page.goto(`/${LOCALE}/staff/requests`);
   const badge = page.getByTestId(`request-test-${body.requestId}`);
