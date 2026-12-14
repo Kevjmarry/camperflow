@@ -1,11 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
 import fs from 'fs';
+import { startSessionRefresh } from './tests/e2e/fixtures/session-refresh';
 
 // Load Supabase URL/anon key (.env.local) and the e2e demo login (.env.e2e.local).
 // Both files are gitignored (.env*). Existing process env vars win.
 for (const file of ['.env.local', '.env.e2e.local']) {
   if (fs.existsSync(file)) process.loadEnvFile(file);
 }
+
+// Long runs outlast the 1-hour staff login: renew the saved login file mid-run (test workers only).
+startSessionRefresh('tests/e2e/.auth/staff.json');
 
 export default defineConfig({
   testDir: './tests/e2e',
