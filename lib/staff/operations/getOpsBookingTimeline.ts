@@ -64,7 +64,8 @@ export async function getOpsBookingTimeline(): Promise<OpsTimelineData> {
   const windowStart = new Date(now)
   windowStart.setDate(windowStart.getDate() - 30)
   const windowEnd = new Date(now)
-  windowEnd.setDate(windowEnd.getDate() + 180)
+  // Up to two years ahead: the calendar stretches to the last booking (OperationsBookingTimeline).
+  windowEnd.setDate(windowEnd.getDate() + 730)
 
   const { data: vehicles, error: vError } = await supabase
     .from('vehicles')

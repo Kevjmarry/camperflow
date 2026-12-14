@@ -66,3 +66,11 @@ test('the timeline shows bookings, or says the period is empty and links to one'
     await expect(page.getByTestId('timeline-nearest-booking')).toHaveAttribute('href', /\/staff\/bookings\/[0-9a-f-]{36}$/);
   }
 });
+
+test('the timeline reaches the last booking (up to two years ahead), not a fixed 180 days', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/bookings`);
+  const track = page.getByTestId('timeline-track');
+  await expect(track).toBeVisible({ timeout: 60_000 });
+  // The E2E booking is in 2031, more than two years away: the calendar goes the full two years.
+  await expect(track).toHaveAttribute('data-days-forward', '730');
+});
