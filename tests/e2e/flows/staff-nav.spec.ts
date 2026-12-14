@@ -8,7 +8,7 @@ import { ALPINE_DEMO_ID, DEMO_COMPANY_ID, requireEnv } from '../fixtures/demo-gu
 // page's own Sign out button stays. Every page must stay reachable.
 
 const LOCALE = 'en';
-const BAR = ['operations', 'bookings', 'requests', 'vehicles', 'customers'];
+const BAR = ['operations', 'bookings', 'requests', 'vehicles', 'customers', 'availability'];
 const SETUP: Record<string, string> = {
   checklists: '/staff/checklists',
   guestContent: '/staff/guest-content',

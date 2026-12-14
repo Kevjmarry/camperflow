@@ -8,9 +8,10 @@ import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { usePendingRequestCount } from './usePendingRequestCount'
 import { useCanManage } from './useCanManage'
+import { usePendingTimeOffCount } from './usePendingTimeOffCount'
 
 // Paths that are "owned" by the More sheet
-const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests', '/staff/reports']
+const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests', '/staff/reports', '/staff/availability']
 
 // Auth/unauthenticated pages where the nav should not appear
 const AUTH_PATH_FRAGMENTS = ['/staff/login', '/staff/reset', '/staff/invite']
@@ -89,6 +90,7 @@ export default function MobileBottomNav() {
   const [moreOpen, setMoreOpen] = useState(false)
   const canManage = useCanManage()
   const manager = canManage === true
+  const pendingTimeOff = usePendingTimeOffCount(manager) // staff blocks waiting for approval (177)
 
   // Hide on auth/non-authenticated pages
   if (AUTH_PATH_FRAGMENTS.some(f => pathname.includes(f))) return null
@@ -110,6 +112,7 @@ export default function MobileBottomNav() {
   const moreLinks = [
     ...(coreAccess ? [
       { key: 'requests',  href: `/${locale}/staff/requests`        },
+      { key: 'availability', href: `/${locale}/staff/availability` },
       ...(manager ? [{ key: 'team', href: `/${locale}/staff/team` }] : []),
       { key: 'customers', href: `/${locale}/staff/customers`        },
       // Set-up and company pages are for managers only.
@@ -251,6 +254,9 @@ export default function MobileBottomNav() {
                 {key === 'requests' && pendingRequests > 0 && (
                   <span data-testid="nav-requests-count" style={{ marginLeft: 8, padding: '0 7px', borderRadius: 999, fontSize: '12px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingRequests}</span>
                 )}
+                {key === 'availability' && pendingTimeOff > 0 && (
+                  <span data-testid="nav-availability-count" style={{ marginLeft: 8, padding: '0 7px', borderRadius: 999, fontSize: '12px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingTimeOff}</span>
+                )}
               </Link>
             )
           })}
@@ -353,7 +359,7 @@ export default function MobileBottomNav() {
           data-expanded={moreOpen ? 'true' : undefined}
         >
           <MoreIcon active={isMoreActive || moreOpen} />
-          {t('more')}{pendingRequests > 0 ? ` (${pendingRequests})` : ''}
+          {t('more')}{pendingRequests + pendingTimeOff > 0 ? ` (${pendingRequests + pendingTimeOff})` : ''}
         </button>
       </nav>
     </>

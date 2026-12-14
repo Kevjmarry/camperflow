@@ -150,7 +150,9 @@
     "overLimitBannerLink": "Ulepsz plan",
     "overLimitChip": "Ponad limit planu",
     "loginEmailHint": "Zarejestrowano się wspólnym adresem?",
-    "changeLoginEmail": "Zmień mój e-mail logowania"
+    "changeLoginEmail": "Zmień mój e-mail logowania",
+    "availabilityHint": "Wolne i dostępność zespołu:",
+    "availabilityLink": "Dostępność zespołu"
   },
   "vehicleDetail": {
     "notFound": {
@@ -585,7 +587,8 @@
       "setup": "Konfiguracja",
       "account": "Konto",
       "setupGuide": "Kreator konfiguracji",
-      "reports": "Raporty"
+      "reports": "Raporty",
+      "availability": "Dostępność"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -3280,7 +3283,8 @@
         "seats": "Ten pojazd ma {n, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} siedzące. Sprawdź liczbę podróżnych.",
         "too_many_guests": "Za dużo podróżnych dla tego pojazdu. Sprawdź liczbę dorosłych i dzieci.",
         "equipment_unavailable": "Niestety niektóre z wybranych opcji są niedostępne w wybranych datach.",
-        "extras_rules": "Niektórych wybranych dodatków nie można zarezerwować razem. Sprawdź wybór."
+        "extras_rules": "Niektórych wybranych dodatków nie można zarezerwować razem. Sprawdź wybór.",
+        "min_stay": "Termin jest krótszy niż minimalny pobyt. Wybierz dłuższy termin."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
@@ -3866,6 +3870,10 @@
       "payment_overdue": {
         "name": "Płatność po terminie",
         "description": "Rano po terminie płatności, jeśli wciąż jest nieopłacona."
+      },
+      "staff_time_off": {
+        "name": "Prośba pracownika o wolne",
+        "description": "Gdy pracownik zablokuje czas, a Twoja firma wymaga zatwierdzenia."
       }
     },
     "guest": {
@@ -4010,6 +4018,10 @@
     "paymentOverdue": {
       "title": "Płatność po terminie",
       "body": "{booking}: {amount} ({number}) jest po terminie. Dotknij, aby zdecydować."
+    },
+    "staffTimeOff": {
+      "title": "Prośba o wolne",
+      "body": "{guest} · {dates}. Dotknij, aby zatwierdzić lub odrzucić."
     }
   },
   "guestCheckin": {
@@ -6054,5 +6066,78 @@
     "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
     "testButton": "Przetestuj widget",
     "testHelp": "Otwórz ten link, aby wypróbować widget jak gość. Działa 24 godziny. Prośby z niego są oznaczone TEST w Prośbach, nie są wysyłane e-maile, a usuniesz je jednym kliknięciem. Nie udostępniaj go."
+  },
+  "staffAvailability": {
+    "title": "Moja dostępność",
+    "intro": "Zablokuj dni lub godziny, w których nie możesz pracować. Twój menedżer zobaczy je w kalendarzu zespołu.",
+    "form": {
+      "title": "Zablokuj czas",
+      "from": "Od",
+      "to": "Do (opcjonalnie)",
+      "part": "Kiedy",
+      "fromTime": "Od",
+      "toTime": "Do",
+      "note": "Notatka (opcjonalnie)",
+      "notePlaceholder": "np. urlop, lekarz",
+      "help": "Dla jednego dnia zostaw „Do” puste.",
+      "submit": "Zablokuj ten czas"
+    },
+    "part": {
+      "full": "Cały dzień",
+      "morning": "Rano",
+      "afternoon": "Po południu",
+      "hours": "Od–do godzin"
+    },
+    "sentPending": "Wysłano. Czeka na zatwierdzenie przez menedżera.",
+    "sentApproved": "Zapisano. Twój menedżer to widzi.",
+    "errors": {
+      "invalid_dates": "Sprawdź daty (nie w przeszłości, najwyżej rok).",
+      "invalid_time": "Sprawdź godziny: „Do” musi być po „Od”.",
+      "note_too_long": "Notatka jest za długa (najwyżej 200 znaków).",
+      "failed": "Nie udało się zapisać. Spróbuj ponownie."
+    },
+    "prev": "Poprzedni miesiąc",
+    "next": "Następny miesiąc",
+    "state": {
+      "off": "Wolne (cały dzień)",
+      "part": "Wolne (część dnia)",
+      "pending": "Czeka na zatwierdzenie"
+    },
+    "mine": {
+      "title": "Moje nadchodzące blokady",
+      "none": "Nic nie jest zablokowane.",
+      "cancel": "Anuluj",
+      "past": "Wcześniej",
+      "reason": "Powód: {reason}"
+    },
+    "confirmCancel": "Anulować tę blokadę?",
+    "status": {
+      "pending": "Czeka na zatwierdzenie",
+      "approved": "Zatwierdzone",
+      "declined": "Odrzucone",
+      "cancelled": "Anulowane"
+    },
+    "team": {
+      "title": "Dostępność zespołu",
+      "intro": "Wolne wszystkich i prośby, które czekają na Ciebie.",
+      "approval": "Wolne pracowników wymaga zatwierdzenia",
+      "approvalHelp": "Włączone: nowe blokady czekają, aż menedżer je zatwierdzi. Wyłączone: obowiązują od razu, a Ty je tylko widzisz.",
+      "saved": "Zapisano.",
+      "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+      "pendingTitle": "Czeka na zatwierdzenie ({n})",
+      "pendingNone": "Nic nie czeka.",
+      "approve": "Zatwierdź",
+      "decline": "Odrzuć",
+      "reasonPlaceholder": "Powód (opcjonalnie, zobaczy go)",
+      "job": "Pokaż",
+      "person": "Osoba",
+      "nobody": "Nikogo do pokazania.",
+      "jobs": {
+        "all": "Wszyscy",
+        "cleaning": "Sprzątanie",
+        "mechanical": "Technika",
+        "managers": "Menedżerowie"
+      }
+    }
   }
 }

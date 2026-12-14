@@ -8,6 +8,7 @@ import LocaleSwitcher from '@/components/LocaleSwitcher'
 import { useTheme } from '@/contexts/ThemeContext'
 import { usePendingRequestCount } from './usePendingRequestCount'
 import { useCanManage } from './useCanManage'
+import { usePendingTimeOffCount } from './usePendingTimeOffCount'
 import { createClient } from '@/lib/supabase/client'
 
 type NavLink = { key: string; href: string }
@@ -25,6 +26,7 @@ export default function StaffNav() {
   const pendingRequests = usePendingRequestCount()
   const canManage = useCanManage()
   const manager = canManage === true
+  const pendingTimeOff = usePendingTimeOffCount(manager) // staff blocks waiting for approval (177)
   const scrollRef = useRef<HTMLDivElement>(null)
   const [showLeft, setShowLeft] = useState(false)
   const [showRight, setShowRight] = useState(false)
@@ -39,6 +41,7 @@ export default function StaffNav() {
     { key: 'requests',    href: `/${locale}/staff/requests` },
     { key: 'vehicles',    href: `/${locale}/staff/vehicles` },
     { key: 'customers',   href: `/${locale}/staff/customers` },
+    { key: 'availability', href: `/${locale}/staff/availability` }, // staff time off (177), everyone
     // Earnings report (157): managers only.
     ...(manager ? [{ key: 'reports', href: `/${locale}/staff/reports` }] : []),
   ] : []
@@ -286,6 +289,9 @@ export default function StaffNav() {
                 {t(key)}
                 {key === 'requests' && pendingRequests > 0 && (
                   <span data-testid="nav-requests-count" style={{ marginLeft: 6, padding: '0 6px', borderRadius: 999, fontSize: '11px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingRequests}</span>
+                )}
+                {key === 'availability' && pendingTimeOff > 0 && (
+                  <span data-testid="nav-availability-count" style={{ marginLeft: 6, padding: '0 6px', borderRadius: 999, fontSize: '11px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingTimeOff}</span>
                 )}
               </Link>
             )

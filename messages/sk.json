@@ -150,7 +150,9 @@
     "overLimitBannerLink": "Upgradovať plán",
     "overLimitChip": "Nad limitom plánu",
     "loginEmailHint": "Registrovali ste sa so zdieľanou adresou?",
-    "changeLoginEmail": "Zmeniť môj prihlasovací e-mail"
+    "changeLoginEmail": "Zmeniť môj prihlasovací e-mail",
+    "availabilityHint": "Voľno a dostupnosť tímu:",
+    "availabilityLink": "Dostupnosť tímu"
   },
   "vehicleDetail": {
     "notFound": {
@@ -585,7 +587,8 @@
       "setup": "Nastavenie",
       "account": "Účet",
       "setupGuide": "Sprievodca nastavením",
-      "reports": "Prehľady"
+      "reports": "Prehľady",
+      "availability": "Dostupnosť"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -3280,7 +3283,8 @@
         "seats": "Toto vozidlo má {n, plural, one {# miesto} few {# miesta} other {# miest}} na sedenie. Skontrolujte počet cestujúcich.",
         "too_many_guests": "Pre toto vozidlo je príliš veľa cestujúcich. Skontrolujte počet dospelých a detí.",
         "equipment_unavailable": "Ľutujeme, niektoré z vašich výberov nie sú na vybrané dátumy k dispozícii.",
-        "extras_rules": "Niektoré zvolené doplnky sa nedajú rezervovať spolu. Skontrolujte výber."
+        "extras_rules": "Niektoré zvolené doplnky sa nedajú rezervovať spolu. Skontrolujte výber.",
+        "min_stay": "Termín je kratší ako minimálny pobyt. Vyberte prosím dlhší termín."
       },
       "terms": {
         "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
@@ -3866,6 +3870,10 @@
       "payment_overdue": {
         "name": "Platba po splatnosti",
         "description": "Ráno po dni splatnosti, ak platba stále nie je uhradená."
+      },
+      "staff_time_off": {
+        "name": "Žiadosť zamestnanca o voľno",
+        "description": "Keď zamestnanec zablokuje čas a vaša firma vyžaduje schválenie."
       }
     },
     "guest": {
@@ -4010,6 +4018,10 @@
     "paymentOverdue": {
       "title": "Platba po splatnosti",
       "body": "{booking}: {amount} ({number}) je po splatnosti. Ťuknite a rozhodnite."
+    },
+    "staffTimeOff": {
+      "title": "Žiadosť o voľno",
+      "body": "{guest} · {dates}. Ťuknite a schváľte alebo zamietnite."
     }
   },
   "guestCheckin": {
@@ -6054,5 +6066,78 @@
     "saveFailed": "Uloženie zlyhalo. Skúste znova.",
     "testButton": "Otestovať widget",
     "testHelp": "Otvorte tento odkaz a vyskúšajte widget ako hosť. Platí 24 hodín. Žiadosti cez neho sú v Žiadostiach označené TEST, neposielajú sa e-maily a zmažete ich jedným klikom. Nezdieľajte ho."
+  },
+  "staffAvailability": {
+    "title": "Moja dostupnosť",
+    "intro": "Zablokujte dni alebo hodiny, keď nemôžete pracovať. Váš manažér ich uvidí v tímovom kalendári.",
+    "form": {
+      "title": "Zablokovať čas",
+      "from": "Od",
+      "to": "Do (nepovinné)",
+      "part": "Kedy",
+      "fromTime": "Od",
+      "toTime": "Do",
+      "note": "Poznámka (nepovinné)",
+      "notePlaceholder": "napr. dovolenka, lekár",
+      "help": "Pre jeden deň nechajte „Do“ prázdne.",
+      "submit": "Zablokovať tento čas"
+    },
+    "part": {
+      "full": "Celý deň",
+      "morning": "Doobeda",
+      "afternoon": "Poobede",
+      "hours": "Od–do hodín"
+    },
+    "sentPending": "Odoslané. Čaká na schválenie manažérom.",
+    "sentApproved": "Uložené. Váš manažér to vidí.",
+    "errors": {
+      "invalid_dates": "Skontrolujte dátumy (nie v minulosti, najviac rok).",
+      "invalid_time": "Skontrolujte hodiny: „Do“ musí byť po „Od“.",
+      "note_too_long": "Poznámka je príliš dlhá (najviac 200 znakov).",
+      "failed": "Nepodarilo sa uložiť. Skúste to znova."
+    },
+    "prev": "Predchádzajúci mesiac",
+    "next": "Ďalší mesiac",
+    "state": {
+      "off": "Voľno (celý deň)",
+      "part": "Voľno (časť dňa)",
+      "pending": "Čaká na schválenie"
+    },
+    "mine": {
+      "title": "Moje nadchádzajúce blokovania",
+      "none": "Nič nie je zablokované.",
+      "cancel": "Zrušiť",
+      "past": "Skôr",
+      "reason": "Dôvod: {reason}"
+    },
+    "confirmCancel": "Zrušiť toto blokovanie?",
+    "status": {
+      "pending": "Čaká na schválenie",
+      "approved": "Schválené",
+      "declined": "Zamietnuté",
+      "cancelled": "Zrušené"
+    },
+    "team": {
+      "title": "Dostupnosť tímu",
+      "intro": "Voľno všetkých a žiadosti, ktoré čakajú na vás.",
+      "approval": "Voľno zamestnancov vyžaduje schválenie",
+      "approvalHelp": "Zapnuté: nové blokovania čakajú, kým ich manažér schváli. Vypnuté: platia hneď a vy ich len vidíte.",
+      "saved": "Uložené.",
+      "saveFailed": "Nepodarilo sa uložiť. Skúste znova.",
+      "pendingTitle": "Čaká na schválenie ({n})",
+      "pendingNone": "Nič nečaká.",
+      "approve": "Schváliť",
+      "decline": "Zamietnuť",
+      "reasonPlaceholder": "Dôvod (nepovinné, uvidí ho)",
+      "job": "Zobraziť",
+      "person": "Osoba",
+      "nobody": "Nikto na zobrazenie.",
+      "jobs": {
+        "all": "Všetci",
+        "cleaning": "Upratovanie",
+        "mechanical": "Technika",
+        "managers": "Manažéri"
+      }
+    }
   }
 }

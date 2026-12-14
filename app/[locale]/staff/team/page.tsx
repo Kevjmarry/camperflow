@@ -175,6 +175,16 @@ export default function StaffTeamPage() {
                 </Link>
               </p>
             )}
+            {/* Staff availability (177): team calendar and time off waiting for approval */}
+            {canManageTeam && (
+              <p style={{ marginTop: "var(--space-1)", fontSize: "14px", color: "rgb(var(--muted))" }}>
+                {t("availabilityHint")}{" "}
+                <Link href={`/${locale}/staff/availability`} data-testid="team-availability-link"
+                  style={{ color: "rgb(var(--brand))", textDecoration: "underline" }}>
+                  {t("availabilityLink")}
+                </Link>
+              </p>
+            )}
           </div>
 
           {showOverLimitBanner && (

@@ -150,7 +150,9 @@
     "overLimitBannerLink": "Upgrade plan",
     "overLimitChip": "Over plan limit",
     "loginEmailHint": "Signed up with a shared address?",
-    "changeLoginEmail": "Change my login email"
+    "changeLoginEmail": "Change my login email",
+    "availabilityHint": "Time off and availability of the team:",
+    "availabilityLink": "Team availability"
   },
   "vehicleDetail": {
     "notFound": {
@@ -585,7 +587,8 @@
       "setup": "Setup",
       "account": "Account",
       "setupGuide": "Setup guide",
-      "reports": "Reports"
+      "reports": "Reports",
+      "availability": "Availability"
     },
     "operations": {
       "missedHandovers": {
@@ -3280,7 +3283,8 @@
         "seats": "This vehicle has {n, plural, one {# seat} other {# seats}}. Please check the number of travellers.",
         "too_many_guests": "Too many travellers for this vehicle. Please check the number of adults and children.",
         "equipment_unavailable": "Sorry, some of your choices are unavailable for your selected dates.",
-        "extras_rules": "Some of the chosen extras can't be booked together. Please check your selection."
+        "extras_rules": "Some of the chosen extras can't be booked together. Please check your selection.",
+        "min_stay": "These dates are shorter than the minimum stay. Please choose a longer stay."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",
@@ -3866,6 +3870,10 @@
       "payment_overdue": {
         "name": "Payment overdue",
         "description": "The morning after a payment request's due date, if it is still unpaid."
+      },
+      "staff_time_off": {
+        "name": "Staff time off request",
+        "description": "When a staff member blocks time and your company asks for approval."
       }
     },
     "guest": {
@@ -4010,6 +4018,10 @@
     "paymentOverdue": {
       "title": "Payment overdue",
       "body": "{booking}: {amount} ({number}) is past its due date. Tap to decide."
+    },
+    "staffTimeOff": {
+      "title": "Time off request",
+      "body": "{guest} · {dates}. Tap to approve or decline."
     }
   },
   "guestCheckin": {
@@ -6054,5 +6066,78 @@
     "saveFailed": "Couldn't save. Try again.",
     "testButton": "Test your widget",
     "testHelp": "Open this link to try the widget like a guest. It works for 24 hours. Requests sent through it are marked TEST in Requests, no e-mails are sent, and you can delete them with one click. Don't share it."
+  },
+  "staffAvailability": {
+    "title": "My availability",
+    "intro": "Block the days or hours you can't work. Your manager sees them in the team calendar.",
+    "form": {
+      "title": "Block time",
+      "from": "From",
+      "to": "To (optional)",
+      "part": "When",
+      "fromTime": "From",
+      "toTime": "To",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. holiday, doctor",
+      "help": "Leave “To” empty for a single day.",
+      "submit": "Block this time"
+    },
+    "part": {
+      "full": "Whole day",
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "hours": "From–to hours"
+    },
+    "sentPending": "Sent. It waits for your manager's approval.",
+    "sentApproved": "Saved. Your manager can see it.",
+    "errors": {
+      "invalid_dates": "Please check the dates (not in the past, at most a year).",
+      "invalid_time": "Please check the hours: “To” must be after “From”.",
+      "note_too_long": "The note is too long (200 characters at most).",
+      "failed": "Couldn't save. Please try again."
+    },
+    "prev": "Previous month",
+    "next": "Next month",
+    "state": {
+      "off": "Off (whole day)",
+      "part": "Off (part of the day)",
+      "pending": "Waiting for approval"
+    },
+    "mine": {
+      "title": "My upcoming blocks",
+      "none": "Nothing blocked.",
+      "cancel": "Cancel",
+      "past": "Earlier",
+      "reason": "Reason: {reason}"
+    },
+    "confirmCancel": "Cancel this block?",
+    "status": {
+      "pending": "Waiting for approval",
+      "approved": "Approved",
+      "declined": "Declined",
+      "cancelled": "Cancelled"
+    },
+    "team": {
+      "title": "Team availability",
+      "intro": "Everyone's time off, and the requests waiting for you.",
+      "approval": "Staff time off needs approval",
+      "approvalHelp": "On: new blocks wait until a manager approves them. Off: they apply at once and you just see them.",
+      "saved": "Saved.",
+      "saveFailed": "Couldn't save. Try again.",
+      "pendingTitle": "Waiting for approval ({n})",
+      "pendingNone": "Nothing waiting.",
+      "approve": "Approve",
+      "decline": "Decline",
+      "reasonPlaceholder": "Reason (optional, shown to them)",
+      "job": "Show",
+      "person": "Person",
+      "nobody": "Nobody to show.",
+      "jobs": {
+        "all": "Everyone",
+        "cleaning": "Cleaning",
+        "mechanical": "Mechanical",
+        "managers": "Managers"
+      }
+    }
   }
 }
