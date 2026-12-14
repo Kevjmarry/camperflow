@@ -2848,7 +2848,8 @@
         "invalid_item": "Táto položka už nie je v rezervácii. Obnovte stránku.",
         "incomplete": "Označte každé vybavenie ako OK, poškodené alebo chýbajúce."
       }
-    }
+    },
+    "freeStayNoDeposit": "Bez kaucie: pobyt zadarmo (priatelia a rodina)."
   },
   "bookingsImport": {
     "backToBookings": "Späť na rezervácie",

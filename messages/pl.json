@@ -2848,7 +2848,8 @@
         "invalid_item": "Tej pozycji nie ma już w rezerwacji. Odśwież stronę.",
         "incomplete": "Oznacz każde wyposażenie jako OK, uszkodzone lub brak."
       }
-    }
+    },
+    "freeStayNoDeposit": "Bez kaucji: pobyt bezpłatny (przyjaciele i rodzina)."
   },
   "bookingsImport": {
     "backToBookings": "Powrót do rezerwacji",

@@ -45,6 +45,7 @@ import { useReturnCompletion } from './useReturnCompletion';
 import { isLockError, parseSyncError, getPickupAuditDisplayLabel, getReturnAuditDisplayLabel } from './helpers';
 import { saveChecklistSnapshot, loadChecklistSnapshot } from '@/lib/offline/checklist-cache';
 import { isHandoverStage, isHandoverOrReturn } from '@/lib/checklists/handoverStage';
+import { noDepositNeeded } from '@/lib/checklists/freeStayDeposit';
 
 import type {
   ActivityLogEntry,
@@ -651,7 +652,7 @@ export default function ChecklistDetailClient({
     const missingOffice =
       !localInstance.office_contract_signed ||
       !localInstance.office_id_verified ||
-      !localInstance.office_deposit_collected;
+      (!localInstance.office_deposit_collected && !noDepositNeeded(localInstance.bookings));
     const missingHandover =
       !localInstance.handover_documents_given || !localInstance.handover_keys_given;
 

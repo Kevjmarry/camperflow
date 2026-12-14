@@ -2848,7 +2848,8 @@
         "invalid_item": "Dieses Teil gehört nicht mehr zur Buchung. Laden Sie die Seite neu.",
         "incomplete": "Markieren Sie jedes Ausrüstungsteil als OK, beschädigt oder fehlend."
       }
-    }
+    },
+    "freeStayNoDeposit": "Keine Kaution: kostenloser Aufenthalt (Freunde & Familie)."
   },
   "bookingsImport": {
     "backToBookings": "Zurück zu Buchungen",

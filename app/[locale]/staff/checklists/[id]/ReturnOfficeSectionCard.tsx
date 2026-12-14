@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { noDepositNeeded } from '@/lib/checklists/freeStayDeposit';
 import type { ChecklistInstanceType } from './types';
 
 type ReturnBooleanField = 'return_keys_received' | 'return_documents_received' | 'return_contract_closed';
@@ -125,6 +126,11 @@ export default function ReturnOfficeSectionCard({
         }}>
           {t('returnDepositStatusTitle')}
         </p>
+        {noDepositNeeded(localInstance.bookings) ? (
+          <p data-testid="return-no-deposit" style={{ margin: 0, padding: '12px', border: '1px dashed rgb(var(--border))', borderRadius: '6px', fontSize: '14px', color: 'rgb(var(--muted))' }}>
+            {t('freeStayNoDeposit')}
+          </p>
+        ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {DEPOSIT_OPTIONS.map(({ value, labelKey }) => {
             const selected = localInstance.return_deposit_status === value;
@@ -174,6 +180,7 @@ export default function ReturnOfficeSectionCard({
             );
           })}
         </div>
+        )}
       </div>
     </div>
   );

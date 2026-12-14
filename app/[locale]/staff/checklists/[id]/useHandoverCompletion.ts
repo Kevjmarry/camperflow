@@ -5,6 +5,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from 'react';
 import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 import type { ChecklistInstanceType, ChecklistItemType, SyncError } from './types';
 import { parseSyncError, isLockError, getPickupAuditDisplayLabel } from './helpers';
+import { noDepositNeeded } from '@/lib/checklists/freeStayDeposit';
 import { isHandoverStage } from '@/lib/checklists/handoverStage';
 
 interface UseHandoverCompletionProps {
@@ -182,7 +183,7 @@ export function useHandoverCompletion({
     if (
       !localInstance.office_contract_signed ||
       !localInstance.office_id_verified ||
-      !localInstance.office_deposit_collected
+      (!localInstance.office_deposit_collected && !noDepositNeeded(localInstance.bookings))
     ) {
       setHandoverBlockedError(t('handoverErrorOfficeIncomplete'));
       return;

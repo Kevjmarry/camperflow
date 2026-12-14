@@ -2848,7 +2848,8 @@
         "invalid_item": "This item is no longer on the booking. Reload the page.",
         "incomplete": "Mark every piece of equipment as OK, damaged or missing."
       }
-    }
+    },
+    "freeStayNoDeposit": "No deposit: free stay (friends & family)."
   },
   "bookingsImport": {
     "backToBookings": "Back to bookings",
