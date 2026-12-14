@@ -2057,7 +2057,11 @@
     "depositReturn": {
       "label": "Kaution zurück innerhalb von (Tagen)",
       "working": "Werktage",
-      "help": "Wird im Rückgabetext verwendet ({deposit_return}). Leer lassen, wenn Sie es nicht angeben."
+      "help": "Wird im Rückgabetext verwendet ({deposit_return}). Leer lassen, wenn Sie es nicht angeben.",
+      "notSet": "Rückgabefrist der Kaution nicht festgelegt.",
+      "value": "Kaution zurück innerhalb von {days} Tagen",
+      "valueWorking": "Kaution zurück innerhalb von {days} Werktagen",
+      "inPayments": "Ändern unter Firmeneinstellungen → Zahlungen"
     },
     "faqUrl": {
       "label": "FAQ-Seite Ihrer Website (optional)",
@@ -3813,7 +3817,10 @@
       "depositTransfer": "{amount}, per Überweisung vor der Abholung",
       "depositHandover": "{amount}, bei der Übergabe",
       "vansOwn": "{n, plural, one {# Fahrzeug hat eine eigene Kaution} other {# Fahrzeuge haben eine eigene Kaution}} (am Fahrzeug festgelegt).",
-      "change": "In den Firmeneinstellungen → Zahlungen ändern"
+      "change": "In den Firmeneinstellungen → Zahlungen ändern",
+      "returnNotSet": "Rückgabefrist nicht festgelegt.",
+      "returnDays": "Zurück innerhalb von {n} Tagen.",
+      "returnWorking": "Zurück innerhalb von {n} Werktagen."
     }
   },
   "bookingRequestEmail": {
@@ -5928,10 +5935,14 @@
       "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "connect": "Stripe konnte nicht geöffnet werden. Bitte erneut versuchen.",
       "not_configured": "Kartenzahlung ist noch nicht verfügbar.",
-      "managers_only": "Nur Manager können Stripe verbinden."
+      "managers_only": "Nur Manager können Stripe verbinden.",
+      "depositReturn": "Kautionsrückgabe: 0–90 Tage eingeben oder leer lassen."
     },
     "voucherCard": "Kartenzahlung auch für Geschenkgutscheine anbieten",
-    "voucherCardHelp": "Jeder Gutscheinkäufer sieht dann „Mit Karte bezahlen\" in der Zahlungs-E-Mail und im Widget. Nach der Zahlung ist der Gutschein gültig und wird automatisch versendet."
+    "voucherCardHelp": "Jeder Gutscheinkäufer sieht dann „Mit Karte bezahlen\" in der Zahlungs-E-Mail und im Widget. Nach der Zahlung ist der Gutschein gültig und wird automatisch versendet.",
+    "depositReturnDays": "Kaution zurück innerhalb (Tage)",
+    "depositReturnWorking": "Werktage",
+    "depositReturnHelp": "Wird Gästen im Rückgabetext gezeigt. Leer lassen, wenn Sie es nicht angeben."
   },
   "guestPayments": {
     "title": "Zahlungen",

@@ -8,7 +8,7 @@ import MileageSettings from "@/components/staff/MileageSettings";
 // Extras & fees redesign, box 5: the deposit (set in Company settings → Payments, shown here so
 // nobody adds it again as a fee) and the kilometres. Read-only for the deposit; scoped to the company.
 
-type Deposit = { method: "none" | "handover" | "transfer"; amount: number | null; vansOwn: number };
+type Deposit = { method: "none" | "handover" | "transfer"; amount: number | null; vansOwn: number; returnDays: number | null; returnWorking: boolean };
 
 export default function DepositKmSection({ companyId, currency, isAdmin, locale, uiLang, card, cardHead, cardBody, h2, helper }: {
   companyId: string; currency: string; isAdmin: boolean; locale: string; uiLang: string;
@@ -21,12 +21,15 @@ export default function DepositKmSection({ companyId, currency, isAdmin, locale,
   useEffect(() => {
     let alive = true;
     Promise.all([
-      supabase.from("company_settings").select("deposit_method, deposit_amount").eq("id", companyId).maybeSingle(),
+      supabase.from("company_settings").select("deposit_method, deposit_amount, deposit_return_days, deposit_return_working_days").eq("id", companyId).maybeSingle(),
       supabase.from("vehicles").select("id", { count: "exact", head: true }).eq("company_id", companyId).not("deposit_amount", "is", null),
     ]).then(([s, v]) => {
       if (!alive) return;
-      const r = s.data as { deposit_method: Deposit["method"] | null; deposit_amount: number | null } | null;
-      setDep({ method: r?.deposit_method ?? "none", amount: r?.deposit_amount == null ? null : Number(r.deposit_amount), vansOwn: v.count ?? 0 });
+      const r = s.data as { deposit_method: Deposit["method"] | null; deposit_amount: number | null; deposit_return_days: number | null; deposit_return_working_days: boolean | null } | null;
+      setDep({
+        method: r?.deposit_method ?? "none", amount: r?.deposit_amount == null ? null : Number(r.deposit_amount), vansOwn: v.count ?? 0,
+        returnDays: r?.deposit_return_days ?? null, returnWorking: r?.deposit_return_working_days !== false,
+      });
     });
     return () => { alive = false; };
   }, [supabase, companyId]);
@@ -48,6 +51,11 @@ export default function DepositKmSection({ companyId, currency, isAdmin, locale,
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
           <h3 style={{ fontSize: "15px", fontWeight: 600, margin: 0 }}>{t("deposit")}</h3>
           <p style={{ margin: 0, fontSize: "14px" }} data-testid="deposit-km-deposit" data-loaded={dep ? "true" : "false"} data-method={dep?.method}>{depositText}</p>
+          {dep && dep.method !== "none" && (
+            <p style={{ margin: 0, fontSize: "14px" }} data-testid="deposit-km-return">
+              {dep.returnDays == null ? t("returnNotSet") : t(dep.returnWorking ? "returnWorking" : "returnDays", { n: dep.returnDays })}
+            </p>
+          )}
           {dep && dep.vansOwn > 0 && <p style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))" }}>{t("vansOwn", { n: dep.vansOwn })}</p>}
           <a href={`/${locale}/staff/company#payments`} data-testid="deposit-km-change" style={{ fontSize: "14px" }}>{t("change")}</a>
         </div>

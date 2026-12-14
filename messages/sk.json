@@ -2057,7 +2057,11 @@
     "depositReturn": {
       "label": "Kaucia vrátená do (dní)",
       "working": "Pracovné dni",
-      "help": "Použije sa v texte k vráteniu ({deposit_return}). Nechajte prázdne, ak to neuvádzate."
+      "help": "Použije sa v texte k vráteniu ({deposit_return}). Nechajte prázdne, ak to neuvádzate.",
+      "notSet": "Lehota vrátenia zálohy nie je nastavená.",
+      "value": "Záloha vrátená do {days} dní",
+      "valueWorking": "Záloha vrátená do {days} pracovných dní",
+      "inPayments": "Zmeňte v Nastavenia firmy → Platby"
     },
     "faqUrl": {
       "label": "Stránka FAQ na vašom webe (nepovinné)",
@@ -3813,7 +3817,10 @@
       "depositTransfer": "{amount}, platí sa prevodom pred prevzatím",
       "depositHandover": "{amount}, berie sa pri odovzdaní",
       "vansOwn": "{n, plural, one {# vozidlo má vlastnú zálohu} few {# vozidlá majú vlastnú zálohu} other {# vozidiel má vlastnú zálohu}} (nastavená pri vozidle).",
-      "change": "Zmeniť v Nastaveniach firmy → Platby"
+      "change": "Zmeniť v Nastaveniach firmy → Platby",
+      "returnNotSet": "Lehota vrátenia nie je nastavená.",
+      "returnDays": "Vrátená do {n} dní.",
+      "returnWorking": "Vrátená do {n} pracovných dní."
     }
   },
   "bookingRequestEmail": {
@@ -5928,10 +5935,14 @@
       "save": "Nepodarilo sa uložiť. Skúste to znova.",
       "connect": "Stripe sa nepodarilo otvoriť. Skúste to znova.",
       "not_configured": "Platby kartou zatiaľ nie sú dostupné.",
-      "managers_only": "Stripe môžu pripojiť len manažéri."
+      "managers_only": "Stripe môžu pripojiť len manažéri.",
+      "depositReturn": "Vrátenie zálohy: zadajte 0–90 dní alebo nechajte prázdne."
     },
     "voucherCard": "Ponúknuť platbu kartou aj za darčekové poukazy",
-    "voucherCardHelp": "Každý kupujúci poukazu potom uvidí „Zaplatiť kartou\" v e-maile s platbou aj vo widgete. Po zaplatení je poukaz platný a odošle sa automaticky."
+    "voucherCardHelp": "Každý kupujúci poukazu potom uvidí „Zaplatiť kartou\" v e-maile s platbou aj vo widgete. Po zaplatení je poukaz platný a odošle sa automaticky.",
+    "depositReturnDays": "Záloha vrátená do (dní)",
+    "depositReturnWorking": "Pracovné dni",
+    "depositReturnHelp": "Zobrazí sa hosťom v texte o vrátení. Nechajte prázdne, ak to neuvádzate."
   },
   "guestPayments": {
     "title": "Platby",

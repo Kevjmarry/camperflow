@@ -14,7 +14,7 @@ const NO_INSTALL_BANNER = () => { try { localStorage.setItem('camperflow:install
 test.describe.configure({ mode: 'serial' });
 
 type Saved = Record<string, unknown>;
-const COLS = 'guest_content_i18n, pickup_time, map_link, deposit_return_days, deposit_return_working_days, faq_url';
+const COLS = 'guest_content_i18n, pickup_time, map_link, deposit_return_days, deposit_return_working_days, faq_url, payments_enabled';
 
 let db: SupabaseClient;
 let anon: SupabaseClient;
@@ -73,7 +73,7 @@ test('anon may read only the guest-needed settings columns', async () => {
 test('empty texts start with the suggestion; deposit days and FAQ link save', async ({ page }) => {
   const i18n = { ...((saved?.guest_content_i18n as Record<string, Record<string, unknown>>) ?? {}) };
   i18n.EN = { ...(i18n.EN ?? {}), pickup_info: '' };
-  const up = await db.from('company_settings').update({ guest_content_i18n: i18n, deposit_return_days: null, faq_url: null }).eq('id', DEMO_COMPANY_ID);
+  const up = await db.from('company_settings').update({ guest_content_i18n: i18n, deposit_return_days: null, faq_url: null, payments_enabled: false }).eq('id', DEMO_COMPANY_ID);
   expect(up.error).toBeNull();
 
   await page.goto(`/${LOCALE}/staff/guest-content#trip`);

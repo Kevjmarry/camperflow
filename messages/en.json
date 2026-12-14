@@ -2057,7 +2057,11 @@
     "depositReturn": {
       "label": "Deposit returned within (days)",
       "working": "Working days",
-      "help": "Used in the return text ({deposit_return}). Leave empty if you don't say."
+      "help": "Used in the return text ({deposit_return}). Leave empty if you don't say.",
+      "notSet": "Deposit return time not set.",
+      "value": "Deposit returned within {days} days",
+      "valueWorking": "Deposit returned within {days} working days",
+      "inPayments": "Change it in Company settings → Payments"
     },
     "faqUrl": {
       "label": "Your website's FAQ page (optional)",
@@ -3813,7 +3817,10 @@
       "depositTransfer": "{amount}, paid by bank transfer before pickup",
       "depositHandover": "{amount}, taken at handover",
       "vansOwn": "{n, plural, one {# van has its own deposit} other {# vans have their own deposit}} (set on the vehicle).",
-      "change": "Change it in Company settings → Payments"
+      "change": "Change it in Company settings → Payments",
+      "returnNotSet": "Return time not set.",
+      "returnDays": "Returned within {n} days.",
+      "returnWorking": "Returned within {n} working days."
     }
   },
   "bookingRequestEmail": {
@@ -5928,10 +5935,14 @@
       "save": "Could not save. Please try again.",
       "connect": "Could not open Stripe. Please try again.",
       "not_configured": "Card payments are not available yet.",
-      "managers_only": "Only managers can connect Stripe."
+      "managers_only": "Only managers can connect Stripe.",
+      "depositReturn": "Deposit return: enter 0–90 days or leave empty."
     },
     "voucherCard": "Also offer card payment for gift vouchers",
-    "voucherCardHelp": "Every voucher buyer then sees \"Pay by card\" in the payment e-mail and in the widget. Once paid, the voucher is valid and sent automatically."
+    "voucherCardHelp": "Every voucher buyer then sees \"Pay by card\" in the payment e-mail and in the widget. Once paid, the voucher is valid and sent automatically.",
+    "depositReturnDays": "Deposit returned within (days)",
+    "depositReturnWorking": "Working days",
+    "depositReturnHelp": "Shown to guests in the return text. Leave empty if you don't say."
   },
   "guestPayments": {
     "title": "Payments",

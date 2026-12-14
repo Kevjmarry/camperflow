@@ -12,13 +12,14 @@ import { useSectionSave } from './SaveRegistry'
 // server after Stripe onboarding (/api/staff/payments/connect). The card cost warning is for staff
 // only: guests see a plain "Pay by card" button. Saved by the page's one Save button (SaveRegistry).
 
-const COLS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, payment_first_kind, payment_first_value, payment_first_due_days, payment_default_method, payment_own_invoice, payment_invoice_email, deposit_method, deposit_amount, deposit_due_days, payment_auto_balance, payment_card_enabled, payment_card_scope, voucher_card_enabled, final_payment_due_days, final_payment_urgent_days'
+const COLS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, payment_first_kind, payment_first_value, payment_first_due_days, payment_default_method, payment_own_invoice, payment_invoice_email, deposit_method, deposit_amount, deposit_due_days, deposit_return_days, deposit_return_working_days, payment_auto_balance, payment_card_enabled, payment_card_scope, voucher_card_enabled, final_payment_due_days, final_payment_urgent_days'
 
 type Form = {
   enabled: boolean; iban: string; bic: string; accountName: string
   firstKind: string; firstValue: string; firstDueDays: string; defaultMethod: string
   ownInvoice: boolean; invoiceEmail: string
   depositMethod: string; depositAmount: string; depositDueDays: string
+  depositReturnDays: string; depositReturnWorking: boolean
   autoBalance: boolean; cardEnabled: boolean; cardScope: string; voucherCard: boolean
 }
 
@@ -59,6 +60,7 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
         defaultMethod: str(r.payment_default_method) || 'transfer',
         ownInvoice: r.payment_own_invoice === true, invoiceEmail: str(r.payment_invoice_email),
         depositMethod: str(r.deposit_method) || 'none', depositAmount: str(r.deposit_amount), depositDueDays: str(r.deposit_due_days ?? 7),
+        depositReturnDays: str(r.deposit_return_days), depositReturnWorking: r.deposit_return_working_days !== false,
         autoBalance: r.payment_auto_balance !== false, cardEnabled: r.payment_card_enabled === true, cardScope: str(r.payment_card_scope) || 'non_eu', voucherCard: r.voucher_card_enabled === true,
       }
       setF(loaded)
@@ -98,6 +100,9 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
     const firstDue = intIn(f.firstDueDays, 0, 60)
     const depositDue = intIn(f.depositDueDays, 0, 60)
     if (firstDue === null || depositDue === null) { setMsg({ ok: false, text: t('errors.days') }); return false }
+    // Kevin 2026-12-14: "returned within … days" sits under the deposit (it was in Guest content only).
+    const returnDays = f.depositReturnDays.trim() === '' ? null : intIn(f.depositReturnDays.trim(), 0, 90)
+    if (f.depositReturnDays.trim() !== '' && returnDays === null) { setMsg({ ok: false, text: t('errors.depositReturn') }); return false }
     const deposit = f.depositAmount.trim() === '' ? null : Number(f.depositAmount.replace(',', '.'))
     if (deposit !== null && !(deposit >= 0 && deposit <= 100000)) { setMsg({ ok: false, text: t('errors.deposit') }); return false }
     if (f.invoiceEmail.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.invoiceEmail.trim())) { setMsg({ ok: false, text: t('errors.email') }); return false }
@@ -109,6 +114,7 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
       payment_first_kind: f.firstKind, payment_first_value: f.firstKind === 'full' ? (firstValue > 0 ? firstValue : 50) : firstValue, payment_first_due_days: firstDue,
       payment_default_method: f.defaultMethod, payment_own_invoice: f.ownInvoice, payment_invoice_email: f.invoiceEmail.trim() || null,
       deposit_method: f.depositMethod, deposit_amount: deposit, deposit_due_days: depositDue,
+      deposit_return_days: returnDays, deposit_return_working_days: f.depositReturnWorking,
       payment_auto_balance: f.autoBalance, payment_card_enabled: f.cardEnabled, payment_card_scope: f.cardScope, voucher_card_enabled: f.voucherCard,
     }).eq('id', companyId).select('id')
     setBusy(false)
@@ -201,6 +207,19 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
                 <label style={label}>{t('depositDueDays')}
                   <input className="input" type="number" min={0} max={60} value={f.depositDueDays} data-testid="pay-deposit-due" onChange={(e) => set({ depositDueDays: e.target.value })} />
                 </label>
+              )}
+              {f.depositMethod !== 'none' && (
+                <div style={label} data-testid="pay-deposit-return">
+                  <label style={label}>{t('depositReturnDays')}
+                    <input className="input" type="number" min={0} max={90} step={1} inputMode="numeric" value={f.depositReturnDays} data-testid="pay-deposit-return-days"
+                      onChange={(e) => set({ depositReturnDays: e.target.value })} />
+                  </label>
+                  <label style={check}>
+                    <input type="checkbox" checked={f.depositReturnWorking} data-testid="pay-deposit-return-working" onChange={(e) => set({ depositReturnWorking: e.target.checked })} />
+                    <span>{t('depositReturnWorking')}</span>
+                  </label>
+                  <span className="helper-text">{t('depositReturnHelp')}</span>
+                </div>
               )}
             </div>
 

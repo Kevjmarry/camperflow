@@ -2057,7 +2057,11 @@
     "depositReturn": {
       "label": "Kauce vrácena do (dnů)",
       "working": "Pracovní dny",
-      "help": "Použije se v textu k vrácení ({deposit_return}). Nechte prázdné, pokud to neuvádíte."
+      "help": "Použije se v textu k vrácení ({deposit_return}). Nechte prázdné, pokud to neuvádíte.",
+      "notSet": "Lhůta vrácení kauce není nastavena.",
+      "value": "Kauce vrácena do {days} dnů",
+      "valueWorking": "Kauce vrácena do {days} pracovních dnů",
+      "inPayments": "Změňte v Nastavení firmy → Platby"
     },
     "faqUrl": {
       "label": "Stránka FAQ na vašem webu (nepovinné)",
@@ -3813,7 +3817,10 @@
       "depositTransfer": "{amount}, platí se převodem před převzetím",
       "depositHandover": "{amount}, bere se při předání",
       "vansOwn": "{n, plural, one {# vozidlo má vlastní kauci} few {# vozidla mají vlastní kauci} other {# vozidel má vlastní kauci}} (nastavená u vozidla).",
-      "change": "Změnit v Nastavení firmy → Platby"
+      "change": "Změnit v Nastavení firmy → Platby",
+      "returnNotSet": "Lhůta vrácení není nastavena.",
+      "returnDays": "Vrácena do {n} dnů.",
+      "returnWorking": "Vrácena do {n} pracovních dnů."
     }
   },
   "bookingRequestEmail": {
@@ -5928,10 +5935,14 @@
       "save": "Nepodařilo se uložit. Zkuste to znovu.",
       "connect": "Stripe se nepodařilo otevřít. Zkuste to znovu.",
       "not_configured": "Platby kartou zatím nejsou dostupné.",
-      "managers_only": "Stripe mohou připojit jen manažeři."
+      "managers_only": "Stripe mohou připojit jen manažeři.",
+      "depositReturn": "Vrácení kauce: zadejte 0–90 dnů nebo nechte prázdné."
     },
     "voucherCard": "Nabídnout platbu kartou i za dárkové poukazy",
-    "voucherCardHelp": "Každý kupující poukazu pak uvidí „Zaplatit kartou\" v e-mailu s platbou i ve widgetu. Po zaplacení je poukaz platný a odešle se automaticky."
+    "voucherCardHelp": "Každý kupující poukazu pak uvidí „Zaplatit kartou\" v e-mailu s platbou i ve widgetu. Po zaplacení je poukaz platný a odešle se automaticky.",
+    "depositReturnDays": "Kauce vrácena do (dnů)",
+    "depositReturnWorking": "Pracovní dny",
+    "depositReturnHelp": "Zobrazí se hostům v textu o vrácení. Nechte prázdné, pokud to neuvádíte."
   },
   "guestPayments": {
     "title": "Platby",
