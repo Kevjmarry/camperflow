@@ -23,6 +23,11 @@ let original: Record<string, unknown> | null = null;
 
 test.describe.configure({ mode: 'serial' });
 
+// The "Install the app" banner is fixed at the bottom of the screen and can cover buttons there.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch {} });
+});
+
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in a demo company
   anon = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), {
