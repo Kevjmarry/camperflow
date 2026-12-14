@@ -6043,9 +6043,10 @@
     "months": "Ile miesięcy naprzód",
     "minStay": "Minimalny pobyt, gdy podróż obejmuje kilka sezonów",
     "rule": {
-      "pickup": "Minimum sezonu dnia odbioru",
-      "longest": "Najdłuższe minimum ze wszystkich sezonów podróży"
+      "pickup": "Sezon dnia odbioru",
+      "longest": "Najdłuższe ze wszystkich sezonów"
     },
+    "minStayHelp": "Gdy podróż obejmuje sezony z różnym minimalnym pobytem: obowiązuje sezon dnia odbioru albo najdłuższe minimum ze wszystkich sezonów podróży.",
     "help": "Goście mogą przeglądać terminy i prosić o nie do tylu miesięcy naprzód. Późniejsze dni i dni bez ceny dla pojazdu są pokazane jako niedostępne.",
     "monthsInvalid": "Wpisz od 1 do 36 miesięcy.",
     "save": "Zapisz zasady",

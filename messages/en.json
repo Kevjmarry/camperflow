@@ -6043,9 +6043,10 @@
     "months": "Bookable months ahead",
     "minStay": "Minimum stay when a trip crosses seasons",
     "rule": {
-      "pickup": "The minimum of the season the pickup day is in",
-      "longest": "The longest minimum of all seasons the trip touches"
+      "pickup": "Pickup day's season",
+      "longest": "Longest of all seasons"
     },
+    "minStayHelp": "If a trip crosses seasons with different minimum stays: use the pickup day's season, or the longest minimum of all seasons the trip touches.",
     "help": "Guests can browse and request dates up to this many months ahead. Days after that, and days a vehicle has no price for, show as unavailable.",
     "monthsInvalid": "Enter between 1 and 36 months.",
     "save": "Save booking rules",

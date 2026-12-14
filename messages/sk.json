@@ -6043,9 +6043,10 @@
     "months": "Koľko mesiacov dopredu",
     "minStay": "Minimálny pobyt, keď cesta prechádza sezónami",
     "rule": {
-      "pickup": "Minimum sezóny, v ktorej je deň vyzdvihnutia",
-      "longest": "Najdlhšie minimum zo všetkých sezón cesty"
+      "pickup": "Sezóna dňa vyzdvihnutia",
+      "longest": "Najdlhšie zo všetkých sezón"
     },
+    "minStayHelp": "Ak cesta zasahuje do sezón s rôznym minimálnym pobytom: platí sezóna dňa vyzdvihnutia alebo najdlhšie minimum zo všetkých sezón cesty.",
     "help": "Hostia môžu prezerať a žiadať o termíny až toľko mesiacov dopredu. Neskoršie dni a dni bez ceny pre vozidlo sa zobrazia ako nedostupné.",
     "monthsInvalid": "Zadajte 1 až 36 mesiacov.",
     "save": "Uložiť pravidlá",

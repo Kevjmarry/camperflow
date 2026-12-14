@@ -6043,9 +6043,10 @@
     "months": "Buchbare Monate im Voraus",
     "minStay": "Mindestaufenthalt, wenn eine Reise Saisons überschneidet",
     "rule": {
-      "pickup": "Das Minimum der Saison des Abholtags",
-      "longest": "Das längste Minimum aller berührten Saisons"
+      "pickup": "Saison des Abholtags",
+      "longest": "Längste aller Saisons"
     },
+    "minStayHelp": "Wenn eine Reise Saisons mit unterschiedlichem Mindestaufenthalt überschneidet: die Saison des Abholtags oder das längste Minimum aller berührten Saisons.",
     "help": "Gäste können bis zu so vielen Monaten im Voraus Termine ansehen und anfragen. Spätere Tage und Tage ohne Preis für ein Fahrzeug werden als nicht verfügbar angezeigt.",
     "monthsInvalid": "Geben Sie 1 bis 36 Monate ein.",
     "save": "Buchungsregeln speichern",

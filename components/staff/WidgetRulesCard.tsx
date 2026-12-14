@@ -68,6 +68,7 @@ export default function WidgetRulesCard({ companyId, locale, isAdmin, enabled }:
           </select>
         </label>
       </div>
+      <p style={muted}>{t('minStayHelp')}</p>
       <p style={muted}>{t('help')}</p>
       {isAdmin && (
         <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
