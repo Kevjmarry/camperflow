@@ -56,9 +56,9 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
 
   const saveApproval = async (on: boolean) => {
     setApprovalMsg('')
+    setApproval(on) // show the change at once; put it back if the save fails
     const { error } = await supabase.from('company_settings').update({ staff_time_off_approval: on }).eq('id', companyId)
-    if (error) { setApprovalMsg(t('team.saveFailed')); return }
-    setApproval(on)
+    if (error) { setApproval(!on); setApprovalMsg(t('team.saveFailed')); return }
     setApprovalMsg(t('team.saved'))
   }
 
