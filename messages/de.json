@@ -4096,6 +4096,15 @@
         "name": "Antwort auf eine Gastmeldung",
         "description": "Sofort, wenn Ihr Team auf ein gemeldetes Problem oder einen verlorenen Gegenstand antwortet."
       }
+    },
+    "pickupEmail": {
+      "title": "E-Mail an Gäste vor der Abholung",
+      "help": "Eine E-Mail mit Datum und Uhrzeit der Abholung, der Adresse, dem Online-Check-in-Link (falls noch nicht erledigt) und der Reiseseite des Gastes. Einmal pro Buchung, morgens.",
+      "switch": "Erinnerung vor der Abholung senden",
+      "daysBefore": "Tage vor der Abholung",
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "error": "Speichern fehlgeschlagen. Bitte erneut versuchen."
     }
   },
   "push": {
@@ -6816,5 +6825,16 @@
       "bookings": "Buchungen",
       "avg": "Ø Nächte"
     }
+  },
+  "pickupReminderEmail": {
+    "subject": "Ihre Reise mit {company} beginnt am {date}",
+    "greeting": "Hallo {name},",
+    "intro": "Ihre Reise mit {company} steht bevor: {vehicle} ist am {date} für Sie bereit.",
+    "introTime": "Ihre Reise mit {company} steht bevor: {vehicle} ist am {date} um {time} für Sie bereit.",
+    "address": "Abholadresse",
+    "checkin": "Sparen Sie Zeit bei der Übergabe: Füllen Sie die Mieter- und Fahrerdaten vorab online aus:",
+    "trip": "Alles zu Ihrer Reise (Zeiten, Anfahrt, was Sie mitbringen sollten):",
+    "questions": "Fragen? Antworten Sie einfach auf diese E-Mail.",
+    "questionsPhone": "Fragen? Antworten Sie auf diese E-Mail oder rufen Sie uns an: {phone}"
   }
 }

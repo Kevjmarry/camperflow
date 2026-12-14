@@ -4096,6 +4096,15 @@
         "name": "Odpoveď na hlásenie hosťa",
         "description": "Hneď, keď váš tím odpovie na problém alebo stratenú vec, ktorú hosť nahlásil."
       }
+    },
+    "pickupEmail": {
+      "title": "E-mail hosťom pred vyzdvihnutím",
+      "help": "Jeden e-mail s dátumom a časom vyzdvihnutia, adresou, odkazom na online check-in (ak ešte nie je hotový) a stránkou cesty hosťa. Posiela sa raz na rezerváciu, ráno.",
+      "switch": "Posielať pripomienku pred vyzdvihnutím",
+      "daysBefore": "dní pred vyzdvihnutím",
+      "save": "Uložiť",
+      "saved": "Uložené",
+      "error": "Nepodarilo sa uložiť. Skúste znova."
     }
   },
   "push": {
@@ -6816,5 +6825,16 @@
       "bookings": "Rezervácie",
       "avg": "Priem. nocí"
     }
+  },
+  "pickupReminderEmail": {
+    "subject": "Vaša cesta s {company} začína {date}",
+    "greeting": "Dobrý deň, {name},",
+    "intro": "Vaša cesta s {company} sa blíži: {vehicle} je pre vás pripravené {date}.",
+    "introTime": "Vaša cesta s {company} sa blíži: {vehicle} je pre vás pripravené {date} o {time}.",
+    "address": "Adresa vyzdvihnutia",
+    "checkin": "Ušetrite čas pri odovzdaní: vyplňte údaje nájomcu a vodičov online ešte pred príchodom:",
+    "trip": "Všetko o vašej ceste (časy, cesta k nám, čo si vziať):",
+    "questions": "Máte otázky? Stačí odpovedať na tento e-mail.",
+    "questionsPhone": "Máte otázky? Odpovedzte na tento e-mail alebo nám zavolajte: {phone}"
   }
 }

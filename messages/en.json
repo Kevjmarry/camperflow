@@ -4096,6 +4096,15 @@
         "name": "Reply to a guest report",
         "description": "Straight away when your team replies to a problem or lost item the guest reported."
       }
+    },
+    "pickupEmail": {
+      "title": "E-mail to guests before pickup",
+      "help": "One e-mail with the pickup date and time, the address, the online check-in link (if not done yet) and the guest's trip page. Sent once per booking, in the morning.",
+      "switch": "Send the pickup reminder e-mail",
+      "daysBefore": "days before pickup",
+      "save": "Save",
+      "saved": "Saved",
+      "error": "Could not save. Try again."
     }
   },
   "push": {
@@ -6816,5 +6825,16 @@
       "bookings": "Bookings",
       "avg": "Avg. nights"
     }
+  },
+  "pickupReminderEmail": {
+    "subject": "Your trip with {company} starts {date}",
+    "greeting": "Hello {name},",
+    "intro": "Your trip with {company} is coming up: {vehicle} is ready for you on {date}.",
+    "introTime": "Your trip with {company} is coming up: {vehicle} is ready for you on {date} at {time}.",
+    "address": "Pickup address",
+    "checkin": "Save time at pickup: fill in the renter and driver details online before you come:",
+    "trip": "Everything about your trip (times, directions, what to bring):",
+    "questions": "Questions? Just reply to this e-mail.",
+    "questionsPhone": "Questions? Reply to this e-mail or call us: {phone}"
   }
 }

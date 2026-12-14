@@ -4096,6 +4096,15 @@
         "name": "Odpowiedź na zgłoszenie gościa",
         "description": "Od razu, gdy Twój zespół odpowie na problem lub zgubioną rzecz zgłoszoną przez gościa."
       }
+    },
+    "pickupEmail": {
+      "title": "E-mail do gości przed odbiorem",
+      "help": "Jeden e-mail z datą i godziną odbioru, adresem, linkiem do odprawy online (jeśli jeszcze nie zrobiona) i stroną podróży gościa. Wysyłany raz na rezerwację, rano.",
+      "switch": "Wysyłaj przypomnienie przed odbiorem",
+      "daysBefore": "dni przed odbiorem",
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "error": "Nie udało się zapisać. Spróbuj ponownie."
     }
   },
   "push": {
@@ -6816,5 +6825,16 @@
       "bookings": "Rezerwacje",
       "avg": "Śr. nocy"
     }
+  },
+  "pickupReminderEmail": {
+    "subject": "Twoja podróż z {company} zaczyna się {date}",
+    "greeting": "Dzień dobry, {name},",
+    "intro": "Twoja podróż z {company} już niedługo: {vehicle} czeka na Ciebie {date}.",
+    "introTime": "Twoja podróż z {company} już niedługo: {vehicle} czeka na Ciebie {date} o {time}.",
+    "address": "Adres odbioru",
+    "checkin": "Oszczędź czas przy odbiorze: wypełnij dane najemcy i kierowców online przed przyjazdem:",
+    "trip": "Wszystko o Twojej podróży (godziny, dojazd, co zabrać):",
+    "questions": "Pytania? Po prostu odpowiedz na tego e-maila.",
+    "questionsPhone": "Pytania? Odpowiedz na tego e-maila lub zadzwoń: {phone}"
   }
 }

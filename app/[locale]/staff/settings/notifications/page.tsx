@@ -9,6 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { AUDIENCES, DEFAULT_AUDIENCE, GUEST_NOTIFICATION_TYPES, NOTIFICATION_TYPES, type Audience, type NotificationType } from '@/lib/notifications/types'
 import { currentSubscription, disablePush, enablePush, pushSupport, type PushSupport } from '@/lib/notifications/pushClient'
+import PickupReminderEmail from '@/components/staff/settings/PickupReminderEmail'
 
 // Push notifications PR 1: "My notifications".
 //   This device:  turn push on/off for this browser or phone, send a test.
@@ -301,6 +302,9 @@ export default function NotificationSettingsPage() {
                 </div>
               )}
             </section>
+
+            {/* Guest e-mail before pickup (migration 187) */}
+            {companyId && <PickupReminderEmail companyId={companyId} />}
             </>)}
           </div>
         </div>
