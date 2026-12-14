@@ -126,6 +126,7 @@ test('widget: a guest orders a voucher; it waits for payment', async ({ page }) 
   await page.getByTestId('widget-voucher-link').click({ timeout: 60_000 });
   const form = page.getByTestId('voucher-order-form');
   await expect(form).toBeVisible({ timeout: 60_000 });
+  await expect(form).toHaveAttribute('data-ready', 'true', { timeout: 30_000 }); // typing before hydration is lost
   await expect(form.getByTestId('voucher-order-terms')).toContainText('E2E voucher terms.');
   await form.getByTestId('voucher-order-amount').fill('50');
   await form.getByTestId('voucher-order-name').fill(`${WHO}-buyer`);

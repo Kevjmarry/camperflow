@@ -36,7 +36,9 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
   const [error, setError] = useState('')
   const [done, setDone] = useState<{ number: string; cardUrl: string | null } | null>(null)
   const startedAt = useRef(0)
-  useEffect(() => { startedAt.current = Date.now() }, [])
+  // ready: set once the form is interactive (hydrated), so typing before then isn't lost.
+  const [ready, setReady] = useState(false)
+  useEffect(() => { startedAt.current = Date.now(); setReady(true) }, [])
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -90,7 +92,7 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
   }
 
   return (
-    <form data-testid="voucher-order-form" onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
+    <form data-testid="voucher-order-form" data-ready={ready ? 'true' : 'false'} onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
       <div>
         <div style={{ fontSize: 18, fontWeight: 700, color: 'rgb(var(--wt-text))' }}>{t('title')}</div>
         <p style={{ fontSize: 13, color: '#6b7280', margin: '4px 0 0' }}>{t('subtitle', { months: options.months, min: money(options.min) })}</p>
