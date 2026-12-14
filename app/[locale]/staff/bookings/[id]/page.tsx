@@ -1256,7 +1256,8 @@ export default function BookingDetailPage() {
   const lateBooking = !!booking?.created_at && !!booking?.pickup_at
     && isPayInFull(localDay(booking.created_at), localDay(booking.pickup_at), payInFullSetting, booking.source_type);
   const bookedDaysBefore = lateBooking ? daysBetween(localDay(booking!.created_at!), localDay(booking!.pickup_at)) : null;
-  const hasBalanceTask = (staffMeta.payment_plan === 'split' || staffMeta.payment_plan === 'custom') && !lateBooking;
+  // A special arrangement (free_stay, 185) has no final-payment task: CamperFlow sends nothing for it.
+  const hasBalanceTask = (staffMeta.payment_plan === 'split' || staffMeta.payment_plan === 'custom') && !lateBooking && freeStay !== true;
 
   if (notFound) {
     return (

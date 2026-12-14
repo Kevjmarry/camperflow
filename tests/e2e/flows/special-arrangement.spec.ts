@@ -53,3 +53,21 @@ test('booking page: "Special arrangement" starts at 0 and a manager can set a re
   expect(data).toMatchObject({ free_stay: true, balance_invoice_reminder_enabled: false });
   expect(Number(data!.agreed_price)).toBe(120);
 });
+
+test('booking page: a special arrangement has no final-payment task (CamperFlow sends nothing for it)', async ({ page }) => {
+  test.skip(!manager, 'the e2e login is not a manager');
+  const { data: row } = await db.from('bookings').select('staff_metadata').eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID).single();
+  expect((await db.from('bookings').update({
+    free_stay: true, payment_type: 'split', staff_metadata: { ...((row?.staff_metadata as Record<string, unknown>) ?? {}), payment_plan: 'split' },
+  }).eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
+
+  await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
+  await expect(page.getByTestId('free-stay')).toHaveAttribute('data-free', 'true', { timeout: 60_000 });
+  await expect(page.getByTestId('balance-auto')).toHaveCount(0);
+  await expect(page.getByText('Remind me about final payment')).toHaveCount(0);
+
+  // Switched off again: the task is back (as a CamperFlow row or a reminder row).
+  await page.getByTestId('free-stay-toggle').uncheck();
+  await expect(page.getByTestId('free-stay')).toHaveAttribute('data-free', 'false', { timeout: 15_000 });
+  await expect(page.getByTestId('balance-auto').or(page.getByText('Remind me about final payment')).first()).toBeAttached({ timeout: 15_000 });
+});
