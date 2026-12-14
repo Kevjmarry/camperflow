@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { emailVoucherPayment, loadVoucherCompany, toVoucher } from '@/lib/vouchers/server'
+import { emailVoucherPayment, loadVoucherCompany, toVoucher, voucherCardLink } from '@/lib/vouchers/server'
 
 // Gift vouchers V1 (migration 181): a manager creates a voucher; the buyer gets the payment
 // details (bank transfer + QR) by e-mail when there is an address. create_voucher() checks the
@@ -38,6 +38,8 @@ export async function POST(request: NextRequest) {
   })
   if (error) { const c = codeOf(error.message); return NextResponse.json({ error: c }, { status: STATUS[c] ?? 500 }) }
   const voucher = toVoucher(data as Record<string, unknown>)
-  const emailed = b.sendPayment === false ? false : await emailVoucherPayment(voucher, await loadVoucherCompany(supabase, voucher.company_id))
+  const emailed = b.sendPayment === false ? false : await emailVoucherPayment(
+    voucher, await loadVoucherCompany(supabase, voucher.company_id),
+    await voucherCardLink(supabase, voucher.id, process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin))
   return NextResponse.json({ ok: true, voucher, emailed })
 }

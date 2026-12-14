@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { emailVoucher, emailVoucherInvoiceTask, emailVoucherPayment, loadVoucherCompany, toVoucher } from '@/lib/vouchers/server'
+import { emailVoucher, emailVoucherInvoiceTask, emailVoucherPayment, loadVoucherCompany, toVoucher, voucherCardLink } from '@/lib/vouchers/server'
 
 // Gift vouchers V1 (migration 181): change one voucher (managers; update_voucher() checks).
 //   paid { method }     → active; e-mail delivery: the PDF goes to the buyer at once;
@@ -37,7 +37,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (error) { const c = codeOf(error.message); return NextResponse.json({ error: c }, { status: STATUS[c] ?? 500 }) }
     const v = toVoucher(row as Record<string, unknown>)
     const co = await loadVoucherCompany(supabase, v.company_id)
-    const emailed = v.status === 'active' ? await emailVoucher(v, co) : await emailVoucherPayment(v, co)
+    const emailed = v.status === 'active' ? await emailVoucher(v, co)
+      : await emailVoucherPayment(v, co, await voucherCardLink(supabase, v.id, process.env.NEXT_PUBLIC_APP_URL || origin))
     return NextResponse.json({ ok: true, emailed })
   }
 

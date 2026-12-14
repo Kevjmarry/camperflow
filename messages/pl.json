@@ -3434,7 +3434,9 @@
         "title": "Dziękujemy za zamówienie!",
         "text": "Bon {number}: dane do płatności wysłaliśmy na {email}.",
         "afterEmail": "Gdy tylko otrzymamy płatność, wyślemy Ci bon e-mailem.",
-        "afterPost": "Gdy tylko otrzymamy płatność, wyślemy Ci bon pocztą."
+        "afterPost": "Gdy tylko otrzymamy płatność, wyślemy Ci bon pocztą.",
+        "payByCard": "Zapłać kartą teraz",
+        "payByCardHelp": "Otwiera bezpieczną stronę płatności kartą w nowej karcie. Możesz też zapłacić przelewem zgodnie z e-mailem."
       },
       "errors": {
         "below_min": "Kwota musi wynosić co najmniej {min}.",
@@ -5869,7 +5871,9 @@
       "connect": "Nie udało się otworzyć Stripe. Spróbuj ponownie.",
       "not_configured": "Płatności kartą nie są jeszcze dostępne.",
       "managers_only": "Tylko menedżerowie mogą połączyć Stripe."
-    }
+    },
+    "voucherCard": "Oferuj płatność kartą także za bony podarunkowe",
+    "voucherCardHelp": "Każdy kupujący bon zobaczy wtedy „Zapłać kartą\" w e-mailu z płatnością i w widżecie. Po opłaceniu bon jest ważny i wysyłany automatycznie."
   },
   "guestPayments": {
     "title": "Płatności",
@@ -6425,7 +6429,8 @@
     "afterPaidPost": "Gdy tylko otrzymamy płatność, wyślemy Ci bon pocztą.",
     "voucherSubject": "Twój bon podarunkowy od {company}",
     "voucherIntro": "Dziękujemy za płatność. W załączniku jest Twój bon podarunkowy na {amount}; jest ważny do {date}.",
-    "voucherCode": "Kod bonu: {code}"
+    "voucherCode": "Kod bonu: {code}",
+    "payCard": "Lub zapłać kartą:"
   },
   "voucherReport": {
     "title": "Bony podarunkowe",
@@ -6459,6 +6464,21 @@
       "left": "Saldo",
       "booking": "Rezerwacja",
       "customer": "Klient"
+    }
+  },
+  "voucherCard": {
+    "product": "Bon podarunkowy",
+    "paid": {
+      "title": "Dziękujemy, płatność otrzymana",
+      "text": "Twój bon podarunkowy jest już ważny. Przy dostawie e-mailem dotrze w ciągu kilku minut; bon pocztą wkrótce wyślemy."
+    },
+    "cancelled": {
+      "title": "Płatność kartą anulowana",
+      "text": "Nic nie zostało pobrane. Możesz zapłacić przelewem zgodnie z e-mailem lub ponownie otworzyć link do płatności kartą."
+    },
+    "unavailable": {
+      "title": "Płatność kartą niedostępna",
+      "text": "Tego bonu nie można już opłacić kartą lub jest już opłacony. Zapłać przelewem zgodnie z e-mailem lub skontaktuj się z firmą."
     }
   }
 }

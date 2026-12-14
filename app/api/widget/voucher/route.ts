@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
-import { emailVoucherPayment, type VoucherCompany, type VoucherRow } from '@/lib/vouchers/server'
+import { emailVoucherPayment, voucherCardUrl, type VoucherCompany, type VoucherRow } from '@/lib/vouchers/server'
 
 // Gift vouchers V2 (migration 182): a guest orders a voucher from the booking widget.
 // Runs as anon: submit_voucher_order() checks the company's switches, the add-on, the minimum
@@ -55,17 +55,19 @@ export async function POST(request: NextRequest) {
 
   // The buyer's payment e-mail (bank details + QR). The order is stored either way.
   let emailed = false
+  let cardUrl: string | null = null
   try {
     const { data: payRaw } = await supabase.rpc('get_voucher_order_payment', { p_voucher_id: res.voucher.id })
-    const pay = payRaw as { company_name?: string; iban?: string | null; bic?: string | null; account_name?: string; reply_to?: string | null } | null
+    const pay = payRaw as { company_name?: string; iban?: string | null; bic?: string | null; account_name?: string; reply_to?: string | null; card?: boolean } | null
     if (pay) {
       const co: VoucherCompany = {
         name: pay.company_name ?? '', logoUrl: null, accent: null, replyTo: pay.reply_to ?? null, invoiceEmail: null,
         iban: String(pay.iban ?? '').trim(), bic: String(pay.bic ?? '').trim(), accountName: pay.account_name ?? pay.company_name ?? '',
         terms: null, contact: pay.reply_to ?? null,
       }
-      emailed = await emailVoucherPayment({ ...(res.voucher as VoucherRow), amount: Number(res.voucher.amount) }, co)
+      if (pay.card) cardUrl = voucherCardUrl(process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin, res.voucher.id)
+      emailed = await emailVoucherPayment({ ...(res.voucher as VoucherRow), amount: Number(res.voucher.amount) }, co, cardUrl)
     }
   } catch (e) { console.error('[widget/voucher] email failed', e) }
-  return NextResponse.json({ success: true, number: res.voucher.number, emailed })
+  return NextResponse.json({ success: true, number: res.voucher.number, emailed, cardUrl })
 }

@@ -71,7 +71,16 @@ export async function voucherPdf(v: VoucherRow, co: VoucherCompany): Promise<Uin
 }
 
 /** To the buyer: how to pay for the voucher (bank details + QR code), sent when it is created. */
-export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany): Promise<boolean> {
+/** The buyer's "Pay by card" link (184): opens Stripe Checkout on the company's own account. */
+export const voucherCardUrl = (origin: string, voucherId: string) => `${origin.replace(/\/+$/, '')}/api/voucher/card?v=${voucherId}`
+
+/** Card link for a voucher, or null when the company doesn't offer card for vouchers (184). */
+export async function voucherCardLink(supabase: SupabaseClient, voucherId: string, origin: string): Promise<string | null> {
+  const { data } = await supabase.rpc('get_voucher_card_checkout', { p_voucher_id: voucherId })
+  return data ? voucherCardUrl(origin, voucherId) : null
+}
+
+export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany, cardUrl: string | null = null): Promise<boolean> {
   if (!v.buyer_email) return false
   const t = await getTranslations({ locale: v.locale, namespace: 'voucherEmail' })
   const money = formatMoney(v.amount, v.currency, v.locale)
@@ -89,6 +98,7 @@ export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany): Pr
       `${t('reference')}: ${v.number}`,
       qr ? t('qr') : null, '',
     ] : [t('payContact'), '']),
+    ...(cardUrl ? [t('payCard'), cardUrl, ''] : []),
     v.delivery === 'email' ? t('afterPaidEmail') : t('afterPaidPost'), '',
     co.name,
   ].filter((l): l is string => l !== null)

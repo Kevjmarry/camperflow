@@ -3434,7 +3434,9 @@
         "title": "Vielen Dank für Ihre Bestellung!",
         "text": "Gutschein {number}: Die Zahlungsdaten sind unterwegs an {email}.",
         "afterEmail": "Sobald die Zahlung eingegangen ist, senden wir Ihnen den Gutschein per E-Mail.",
-        "afterPost": "Sobald die Zahlung eingegangen ist, schicken wir Ihnen den Gutschein per Post."
+        "afterPost": "Sobald die Zahlung eingegangen ist, schicken wir Ihnen den Gutschein per Post.",
+        "payByCard": "Jetzt mit Karte bezahlen",
+        "payByCardHelp": "Öffnet eine sichere Kartenzahlungsseite in einem neuen Tab. Sie können auch per Überweisung laut E-Mail bezahlen."
       },
       "errors": {
         "below_min": "Der Betrag muss mindestens {min} sein.",
@@ -5869,7 +5871,9 @@
       "connect": "Stripe konnte nicht geöffnet werden. Bitte erneut versuchen.",
       "not_configured": "Kartenzahlung ist noch nicht verfügbar.",
       "managers_only": "Nur Manager können Stripe verbinden."
-    }
+    },
+    "voucherCard": "Kartenzahlung auch für Geschenkgutscheine anbieten",
+    "voucherCardHelp": "Jeder Gutscheinkäufer sieht dann „Mit Karte bezahlen\" in der Zahlungs-E-Mail und im Widget. Nach der Zahlung ist der Gutschein gültig und wird automatisch versendet."
   },
   "guestPayments": {
     "title": "Zahlungen",
@@ -6425,7 +6429,8 @@
     "afterPaidPost": "Sobald die Zahlung eingegangen ist, schicken wir Ihnen den Gutschein per Post.",
     "voucherSubject": "Ihr Gutschein von {company}",
     "voucherIntro": "Vielen Dank für Ihre Zahlung. Ihr Gutschein über {amount} ist angehängt; er gilt bis {date}.",
-    "voucherCode": "Gutscheincode: {code}"
+    "voucherCode": "Gutscheincode: {code}",
+    "payCard": "Oder mit Karte bezahlen:"
   },
   "voucherReport": {
     "title": "Geschenkgutscheine",
@@ -6459,6 +6464,21 @@
       "left": "Rest",
       "booking": "Buchung",
       "customer": "Kunde"
+    }
+  },
+  "voucherCard": {
+    "product": "Geschenkgutschein",
+    "paid": {
+      "title": "Danke, Zahlung erhalten",
+      "text": "Ihr Geschenkgutschein ist jetzt gültig. Bei Zustellung per E-Mail kommt er in wenigen Minuten; per Post geht er bald auf den Weg."
+    },
+    "cancelled": {
+      "title": "Kartenzahlung abgebrochen",
+      "text": "Es wurde nichts belastet. Sie können per Überweisung laut E-Mail bezahlen oder den Kartenlink erneut öffnen."
+    },
+    "unavailable": {
+      "title": "Kartenzahlung nicht verfügbar",
+      "text": "Dieser Gutschein kann nicht mehr mit Karte bezahlt werden oder ist bereits bezahlt. Bitte per Überweisung laut E-Mail bezahlen oder das Unternehmen kontaktieren."
     }
   }
 }

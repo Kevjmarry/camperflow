@@ -3434,7 +3434,9 @@
         "title": "Ďakujeme za objednávku!",
         "text": "Poukaz {number}: platobné údaje sme poslali na {email}.",
         "afterEmail": "Hneď po prijatí platby vám poukaz pošleme e-mailom.",
-        "afterPost": "Hneď po prijatí platby vám poukaz pošleme poštou."
+        "afterPost": "Hneď po prijatí platby vám poukaz pošleme poštou.",
+        "payByCard": "Zaplatiť kartou teraz",
+        "payByCardHelp": "Otvorí bezpečnú platobnú stránku v novej karte. Zaplatiť môžete aj prevodom podľa e-mailu."
       },
       "errors": {
         "below_min": "Suma musí byť aspoň {min}.",
@@ -5869,7 +5871,9 @@
       "connect": "Stripe sa nepodarilo otvoriť. Skúste to znova.",
       "not_configured": "Platby kartou zatiaľ nie sú dostupné.",
       "managers_only": "Stripe môžu pripojiť len manažéri."
-    }
+    },
+    "voucherCard": "Ponúknuť platbu kartou aj za darčekové poukazy",
+    "voucherCardHelp": "Každý kupujúci poukazu potom uvidí „Zaplatiť kartou\" v e-maile s platbou aj vo widgete. Po zaplatení je poukaz platný a odošle sa automaticky."
   },
   "guestPayments": {
     "title": "Platby",
@@ -6425,7 +6429,8 @@
     "afterPaidPost": "Hneď po prijatí platby vám poukaz pošleme poštou.",
     "voucherSubject": "Váš darčekový poukaz od {company}",
     "voucherIntro": "Ďakujeme za platbu. V prílohe je váš darčekový poukaz na {amount}; platí do {date}.",
-    "voucherCode": "Kód poukazu: {code}"
+    "voucherCode": "Kód poukazu: {code}",
+    "payCard": "Alebo zaplaťte kartou:"
   },
   "voucherReport": {
     "title": "Darčekové poukazy",
@@ -6459,6 +6464,21 @@
       "left": "Zostatok",
       "booking": "Rezervácia",
       "customer": "Zákazník"
+    }
+  },
+  "voucherCard": {
+    "product": "Darčekový poukaz",
+    "paid": {
+      "title": "Ďakujeme, platba prijatá",
+      "text": "Váš darčekový poukaz je teraz platný. Ak ste zvolili doručenie e-mailom, príde o pár minút; poštou ho čoskoro odošleme."
+    },
+    "cancelled": {
+      "title": "Platba kartou zrušená",
+      "text": "Nič sa nestiahlo. Môžete zaplatiť prevodom podľa e-mailu alebo znova otvoriť odkaz na platbu kartou."
+    },
+    "unavailable": {
+      "title": "Platba kartou nie je dostupná",
+      "text": "Tento poukaz už nie je možné zaplatiť kartou, alebo je už zaplatený. Zaplaťte prevodom podľa e-mailu alebo kontaktujte spoločnosť."
     }
   }
 }

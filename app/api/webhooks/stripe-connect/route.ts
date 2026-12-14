@@ -2,9 +2,11 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createServiceClient } from '@/lib/supabase/server'
 import { emailReceived, loadPaymentContext } from '@/lib/payments/server'
+import { emailVoucher, emailVoucherInvoiceTask, loadVoucherCompany, toVoucher } from '@/lib/vouchers/server'
 
 // Guest payments part 3 (migration 162): Stripe Connect events from the companies' own accounts.
-//   checkout.session.completed / .async_payment_succeeded → the payment is received (card)
+//   checkout.session.completed / .async_payment_succeeded → the payment is received (card);
+//     a gift voucher paid by card (184) becomes valid and its PDF goes out as after "Mark paid"
 //   charge.refunded → a card-paid deposit is marked refunded
 //   account.updated → the company's connect status (active once it can take payments)
 // Uses the service-role key (approved with "Full Stripe now"): Stripe calls without a user. Every
@@ -46,6 +48,33 @@ export async function POST(request: NextRequest) {
     if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
       const s = event.data.object as Stripe.Checkout.Session
       if (s.payment_status !== 'paid') return NextResponse.json({ received: true, pending: true })
+      const voucherId = String(s.metadata?.camperflow_voucher_id ?? '')
+      if (voucherId) {
+        if (!UUID_RE.test(voucherId)) return NextResponse.json({ received: true, ignored: 'unknown_voucher' })
+        const ref = typeof s.payment_intent === 'string' ? s.payment_intent : s.payment_intent?.id ?? s.id
+        const { data, error } = await sb.rpc('voucher_system_card_paid', {
+          p_voucher_id: voucherId, p_company_id: company.id, p_amount: Math.round(Number(s.amount_total ?? 0)) / 100,
+          p_currency: String(s.currency ?? ''), p_ref: ref,
+        })
+        if (error) {
+          // Not this company's voucher, cancelled meanwhile or a wrong amount: nothing to retry.
+          if (/not_found|not_pending|amount_mismatch/.test(error.message)) {
+            console.error('[webhooks/stripe-connect] voucher not marked', voucherId, error.message)
+            return NextResponse.json({ received: true, ignored: 'voucher_not_marked' })
+          }
+          throw new Error(error.message)
+        }
+        const res = data as { voucher: Record<string, unknown>; changed: boolean }
+        if (res.changed) {
+          const v = toVoucher(res.voucher)
+          const co = await loadVoucherCompany(sb, company.id)
+          if (v.delivery === 'email' && await emailVoucher(v, co)) {
+            await sb.rpc('voucher_system_emailed', { p_voucher_id: v.id, p_company_id: company.id })
+          }
+          await emailVoucherInvoiceTask(v, co, (process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/+$/, ''))
+        }
+        return NextResponse.json({ received: true })
+      }
       const pay = await paymentOf(sb, company.id, String(s.metadata?.camperflow_payment_id ?? ''))
       if (!pay) return NextResponse.json({ received: true, ignored: 'unknown_payment' })
       const amount = Math.round(Number(s.amount_total ?? 0)) / 100

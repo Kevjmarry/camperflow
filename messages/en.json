@@ -3434,7 +3434,9 @@
         "title": "Thank you for your order!",
         "text": "Voucher {number}: the payment details are on their way to {email}.",
         "afterEmail": "As soon as we receive the payment, we e-mail you the voucher.",
-        "afterPost": "As soon as we receive the payment, we post the voucher to you."
+        "afterPost": "As soon as we receive the payment, we post the voucher to you.",
+        "payByCard": "Pay by card now",
+        "payByCardHelp": "Opens a secure card payment page in a new tab. You can also pay by bank transfer as described in the e-mail."
       },
       "errors": {
         "below_min": "The amount must be at least {min}.",
@@ -5869,7 +5871,9 @@
       "connect": "Could not open Stripe. Please try again.",
       "not_configured": "Card payments are not available yet.",
       "managers_only": "Only managers can connect Stripe."
-    }
+    },
+    "voucherCard": "Also offer card payment for gift vouchers",
+    "voucherCardHelp": "Every voucher buyer then sees \"Pay by card\" in the payment e-mail and in the widget. Once paid, the voucher is valid and sent automatically."
   },
   "guestPayments": {
     "title": "Payments",
@@ -6425,7 +6429,8 @@
     "afterPaidPost": "As soon as we receive the payment, we post the voucher to you.",
     "voucherSubject": "Your gift voucher from {company}",
     "voucherIntro": "Thank you for your payment. Your gift voucher for {amount} is attached; it is valid until {date}.",
-    "voucherCode": "Voucher code: {code}"
+    "voucherCode": "Voucher code: {code}",
+    "payCard": "Or pay by card:"
   },
   "voucherReport": {
     "title": "Gift vouchers",
@@ -6459,6 +6464,21 @@
       "left": "Left",
       "booking": "Booking",
       "customer": "Customer"
+    }
+  },
+  "voucherCard": {
+    "product": "Gift voucher",
+    "paid": {
+      "title": "Thank you, payment received",
+      "text": "Your gift voucher is now valid. If you chose e-mail delivery, it arrives in your inbox within a few minutes; a posted voucher is on its way soon."
+    },
+    "cancelled": {
+      "title": "Card payment cancelled",
+      "text": "Nothing was charged. You can pay by bank transfer as described in the e-mail, or open the card link again."
+    },
+    "unavailable": {
+      "title": "Card payment is not available",
+      "text": "This voucher can no longer be paid by card, or it is already paid. Please pay by bank transfer as described in the e-mail, or contact the company."
     }
   }
 }

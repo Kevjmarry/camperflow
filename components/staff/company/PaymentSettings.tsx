@@ -12,14 +12,14 @@ import { useSectionSave } from './SaveRegistry'
 // server after Stripe onboarding (/api/staff/payments/connect). The card cost warning is for staff
 // only: guests see a plain "Pay by card" button. Saved by the page's one Save button (SaveRegistry).
 
-const COLS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, payment_first_kind, payment_first_value, payment_first_due_days, payment_default_method, payment_own_invoice, payment_invoice_email, deposit_method, deposit_amount, deposit_due_days, payment_auto_balance, payment_card_enabled, payment_card_scope, final_payment_due_days, final_payment_urgent_days'
+const COLS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, payment_first_kind, payment_first_value, payment_first_due_days, payment_default_method, payment_own_invoice, payment_invoice_email, deposit_method, deposit_amount, deposit_due_days, payment_auto_balance, payment_card_enabled, payment_card_scope, voucher_card_enabled, final_payment_due_days, final_payment_urgent_days'
 
 type Form = {
   enabled: boolean; iban: string; bic: string; accountName: string
   firstKind: string; firstValue: string; firstDueDays: string; defaultMethod: string
   ownInvoice: boolean; invoiceEmail: string
   depositMethod: string; depositAmount: string; depositDueDays: string
-  autoBalance: boolean; cardEnabled: boolean; cardScope: string
+  autoBalance: boolean; cardEnabled: boolean; cardScope: string; voucherCard: boolean
 }
 
 const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }
@@ -59,7 +59,7 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
         defaultMethod: str(r.payment_default_method) || 'transfer',
         ownInvoice: r.payment_own_invoice === true, invoiceEmail: str(r.payment_invoice_email),
         depositMethod: str(r.deposit_method) || 'none', depositAmount: str(r.deposit_amount), depositDueDays: str(r.deposit_due_days ?? 7),
-        autoBalance: r.payment_auto_balance !== false, cardEnabled: r.payment_card_enabled === true, cardScope: str(r.payment_card_scope) || 'non_eu',
+        autoBalance: r.payment_auto_balance !== false, cardEnabled: r.payment_card_enabled === true, cardScope: str(r.payment_card_scope) || 'non_eu', voucherCard: r.voucher_card_enabled === true,
       }
       setF(loaded)
       setBase(JSON.stringify(loaded))
@@ -109,7 +109,7 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
       payment_first_kind: f.firstKind, payment_first_value: f.firstKind === 'full' ? (firstValue > 0 ? firstValue : 50) : firstValue, payment_first_due_days: firstDue,
       payment_default_method: f.defaultMethod, payment_own_invoice: f.ownInvoice, payment_invoice_email: f.invoiceEmail.trim() || null,
       deposit_method: f.depositMethod, deposit_amount: deposit, deposit_due_days: depositDue,
-      payment_auto_balance: f.autoBalance, payment_card_enabled: f.cardEnabled, payment_card_scope: f.cardScope,
+      payment_auto_balance: f.autoBalance, payment_card_enabled: f.cardEnabled, payment_card_scope: f.cardScope, voucher_card_enabled: f.voucherCard,
     }).eq('id', companyId).select('id')
     setBusy(false)
     if (error || !data?.length) { setMsg({ ok: false, text: t('errors.save') }); return false }
@@ -230,6 +230,12 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
                   <option value="non_eu">{t('cardScopes.non_eu')}</option>
                   <option value="all">{t('cardScopes.all')}</option>
                 </select>
+              </label>
+            )}
+            {f.cardEnabled && (
+              <label style={check}>
+                <input type="checkbox" checked={f.voucherCard} data-testid="pay-card-vouchers" onChange={(e) => set({ voucherCard: e.target.checked })} />
+                <span>{t('voucherCard')}<span className="helper-text" style={{ display: 'block' }}>{t('voucherCardHelp')}</span></span>
               </label>
             )}
           </fieldset>

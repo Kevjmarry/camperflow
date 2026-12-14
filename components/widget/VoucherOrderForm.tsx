@@ -34,7 +34,7 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
   const [website, setWebsite] = useState('') // honeypot
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [done, setDone] = useState<{ number: string } | null>(null)
+  const [done, setDone] = useState<{ number: string; cardUrl: string | null } | null>(null)
   const startedAt = useRef(0)
   useEffect(() => { startedAt.current = Date.now() }, [])
 
@@ -55,9 +55,9 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
           locale, termsAccepted, website, startedAt: startedAt.current,
         }),
       })
-      const data = (await res.json().catch(() => ({}))) as { number?: string; error?: string }
+      const data = (await res.json().catch(() => ({}))) as { number?: string; error?: string; cardUrl?: string | null }
       if (res.ok) {
-        setDone({ number: data.number ?? '' })
+        setDone({ number: data.number ?? '', cardUrl: typeof data.cardUrl === 'string' && data.cardUrl.includes('/api/voucher/card?v=') ? data.cardUrl : null })
       } else {
         const code = (ERRORS as readonly string[]).includes(data.error ?? '') ? data.error! : null
         setError(code ? t(`errors.${code}`, { min: money(options.min) }) : t('errors.generic'))
@@ -75,6 +75,16 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
         <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 6 }}>{t('done.title')}</div>
         <p style={{ margin: '0 0 8px' }}>{t('done.text', { number: done.number, email: buyerEmail.trim() })}</p>
         <p style={{ margin: 0, color: '#6b7280' }}>{delivery === 'email' ? t('done.afterEmail') : t('done.afterPost')}</p>
+        {done.cardUrl && (
+          <div style={{ marginTop: 14 }}>
+            {/* Stripe's card page can't open inside the website's frame: a new tab. */}
+            <a href={done.cardUrl} target="_blank" rel="noopener noreferrer" data-testid="voucher-order-card"
+              style={{ display: 'inline-block', padding: '10px 18px', borderRadius: 8, fontWeight: 600, textDecoration: 'none', background: 'rgb(var(--wt-brand))', color: '#fff' }}>
+              {t('done.payByCard')}
+            </a>
+            <p style={{ margin: '6px 0 0', color: '#6b7280', fontSize: 13 }}>{t('done.payByCardHelp')}</p>
+          </div>
+        )}
       </div>
     )
   }
