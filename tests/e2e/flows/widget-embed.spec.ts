@@ -60,7 +60,13 @@ test('?vehicles narrows the widget to those vehicles; unknown ids are ignored', 
 
   // Only unknown ids (e.g. another company's vehicle): the company's normal list is shown.
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${UNKNOWN_ID}`);
-  if (vehicles.length > 1) for (const v of vehicles.slice(0, 3)) await expect(page.getByText(v.name).first()).toBeVisible({ timeout: 30_000 });
+  // On a phone the vans are in a picker (widget-phone-van); on wider screens their names show.
+  if (vehicles.length > 1) for (const v of vehicles.slice(0, 3)) {
+    await expect(async () => {
+      if (await page.getByTestId('widget-phone-van').locator('option', { hasText: v.name }).count()) return;
+      await expect(page.getByText(v.name).first()).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 30_000 });
+  }
 });
 
 test('?color sets the accent colour only for a valid hex; ?header=0 hides the header', async ({ page }) => {

@@ -54,15 +54,15 @@ export default function WidgetRulesCard({ companyId, locale, isAdmin, enabled }:
 
   return (
     <div data-testid="widget-rules" data-loaded={loaded ? 'true' : 'false'}
-      style={{ border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+      style={{ border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', minWidth: 0, maxWidth: '100%', boxSizing: 'border-box' }}>
       <strong style={{ fontSize: 15 }}>{t('title')}</strong>
       <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <label style={label}>{t('months')}
           <input className="input" type="number" min={1} max={36} value={months} disabled={!isAdmin || busy} data-testid="widget-rules-months"
             onChange={(e) => setMonths(e.target.value)} style={{ width: 120 }} />
         </label>
-        <label style={{ ...label, flex: 1, minWidth: 220 }}>{t('minStay')}
-          <select className="input" value={rule} disabled={!isAdmin || busy} data-testid="widget-rules-min-stay" onChange={(e) => setRule(e.target.value as 'pickup' | 'longest')}>
+        <label style={{ ...label, flex: '1 1 220px', minWidth: 0, maxWidth: '100%' }}>{t('minStay')}
+          <select className="input" style={{ width: '100%', minWidth: 0, maxWidth: '100%' }} value={rule} disabled={!isAdmin || busy} data-testid="widget-rules-min-stay" onChange={(e) => setRule(e.target.value as 'pickup' | 'longest')}>
             <option value="pickup">{t('rule.pickup')}</option>
             <option value="longest">{t('rule.longest')}</option>
           </select>

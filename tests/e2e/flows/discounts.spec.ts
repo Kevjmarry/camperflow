@@ -23,6 +23,7 @@ let db: SupabaseClient;
 let anon: SupabaseClient;
 let original: Record<string, unknown> | null = null;
 let vehicleId = '';
+let seededRateId = '';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -47,6 +48,13 @@ test.beforeAll(async () => {
   if (widget_vehicle_ids?.length) vq = vq.in('id', widget_vehicle_ids);
   const { data: vans } = await vq;
   vehicleId = ((vans ?? []).find((v) => priced.has(v.id as string))?.id as string) ?? '';
+  if (!vehicleId && vans?.length) {
+    // No widget van has a base price (Demo B): give the first one a test price, removed in afterAll.
+    vehicleId = vans[0].id as string;
+    const r = await db.from('vehicle_rates').insert({ company_id: DEMO_COMPANY_ID, vehicle_id: vehicleId, season_id: null, price: 100 }).select('id').single();
+    expect(r.error).toBeNull();
+    seededRateId = r.data!.id as string;
+  }
   expect(vehicleId).toBeTruthy();
 });
 
@@ -55,6 +63,7 @@ test.afterAll(async () => {
   await db.from('booking_requests').delete().eq('company_id', DEMO_COMPANY_ID).like('guest_name', 'E2E-Disc-%');
   await db.from('discounts').delete().eq('company_id', DEMO_COMPANY_ID).like('name', 'E2E Discount %');
   if (original) await db.from('company_settings').update(original).eq('id', DEMO_COMPANY_ID);
+  if (seededRateId) await db.from('vehicle_rates').delete().eq('id', seededRateId).eq('company_id', DEMO_COMPANY_ID);
 });
 
 test.beforeEach(async ({ page }) => {

@@ -226,6 +226,9 @@ test('the add-ons step explains each add-on; steps of an add-on that is off show
   await page.getByTestId('guide-done-addons').click();
   await expect(page.getByTestId('guide-step-addons')).toHaveCount(0, { timeout: 30_000 });
   await expect.poll(async () => (await readState()).done ?? []).toContain('addons');
-  await page.goto(`/${LOCALE}/staff/settings/billing?setup=addons&step=3&of=14#your-plan-addons`);
+  // The guide reloads itself after "Mark as done"; retry if that reload interrupts this navigation.
+  await expect(async () => {
+    await page.goto(`/${LOCALE}/staff/settings/billing?setup=addons&step=3&of=14#your-plan-addons`);
+  }).toPass({ timeout: 30_000 });
   await expect(page.getByTestId('setup-step-banner')).toContainText('Choose your add-ons', { timeout: 60_000 });
 });

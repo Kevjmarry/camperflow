@@ -14,6 +14,7 @@ test.describe.configure({ mode: 'serial' });
 let db: SupabaseClient;
 let vehicleId: string;
 let original: { widget_public_enabled: boolean; booking_requests_enabled: boolean } | null = null;
+let seededRateId = '';
 
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
@@ -27,12 +28,20 @@ test.beforeAll(async () => {
   const { data: v } = await q;
   expect(v?.length, 'demo widget needs a vehicle').toBe(1);
   vehicleId = v![0].id;
+  // Days without a price are not bookable; Demo B's van may have none, so give it a test base price (removed after).
+  const { data: base } = await db.from('vehicle_rates').select('id').eq('company_id', DEMO_COMPANY_ID).eq('vehicle_id', vehicleId).is('season_id', null).limit(1);
+  if (!base?.length) {
+    const r = await db.from('vehicle_rates').insert({ company_id: DEMO_COMPANY_ID, vehicle_id: vehicleId, season_id: null, price: 100 }).select('id').single();
+    expect(r.error).toBeNull();
+    seededRateId = r.data!.id as string;
+  }
   const on = await db.from('company_settings').update({ widget_public_enabled: true, booking_requests_enabled: true }).eq('id', DEMO_COMPANY_ID);
   expect(on.error).toBeNull();
 });
 
 test.afterAll(async () => {
   if (original) await db.from('company_settings').update(original).eq('id', DEMO_COMPANY_ID);
+  if (seededRateId) await db.from('vehicle_rates').delete().eq('id', seededRateId).eq('company_id', DEMO_COMPANY_ID);
 });
 
 /** Two free future days (three months shown at once; pages forward past closed or booked months). */

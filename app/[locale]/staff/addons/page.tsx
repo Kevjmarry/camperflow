@@ -626,7 +626,7 @@ export default function AddonsPage() {
 
                   {/* 176: booking window, minimum-stay rule and the staff test link */}
                   {company?.id && onlineBookingEnabled && (
-                    <div style={{ marginLeft: "calc(16px + var(--space-3))" }}>
+                    <div style={{ marginLeft: "calc(16px + var(--space-3))", minWidth: 0 }}>
                       <WidgetRulesCard companyId={company.id} locale={locale} isAdmin={isAdmin} enabled={availabilityWidgetEnabled && bookingRequestsEnabled} />
                     </div>
                   )}

@@ -87,9 +87,13 @@ test('the demo price list follows the company rules (seasons, prices, fee, VIP, 
 async function removeStaleE2ETerms(db: SupabaseClient) {
   for (let i = 0; i < 10; i++) {
     const { data } = await db.from('legal_documents').select('id').eq('company_id', DEMO_COMPANY_ID)
-      .eq('kind', 'terms').eq('locale', 'pl').eq('title', 'E2E regulamin').order('version', { ascending: false }).limit(1);
+      .eq('kind', 'terms').eq('locale', 'pl').eq('title', 'E2E regulamin').is('retired_at', null).order('version', { ascending: false }).limit(1);
     if (!data?.length) return;
-    if ((await db.rpc('delete_legal_version', { p_id: data[0].id })).error) return;
+    if ((await db.rpc('delete_legal_version', { p_id: data[0].id })).error) {
+      // Cannot be deleted (e.g. a guest accepted it): stop using it instead, so it is no longer current.
+      await db.rpc('retire_legal_version', { p_id: data[0].id });
+      return;
+    }
   }
 }
 
