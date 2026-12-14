@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { tourFor, shouldAutoStart, TOURS } from '../../../lib/helper/tours';
@@ -45,13 +47,52 @@ const helperButton = (page: Page) => page.locator('[data-testid="helper-button"]
 test('rules: one tour per page (locale ignored); starts by itself only when on and not seen', () => {
   expect(tourFor('/en/staff/company')?.id).toBe('company');
   expect(tourFor('/sk/staff/settings/terms')?.id).toBe('terms');
-  expect(tourFor('/en/staff/operations')).toBeNull();
+  // H2: the daily pages.
+  expect(tourFor('/en/staff/operations')?.id).toBe('operations');
+  expect(tourFor('/en/staff/bookings')?.id).toBe('bookings');
+  expect(tourFor('/pl/staff/bookings/0b8c6c9e-1d2f-4e3a-9b4c-5d6e7f8a9b0c')?.id).toBe('booking');
+  expect(tourFor('/en/staff/bookings/new')).toBeNull();
+  expect(tourFor('/en/staff/bookings/import')).toBeNull();
+  expect(tourFor('/en/staff/requests')?.id).toBe('requests');
+  expect(tourFor('/en/staff/reports')?.id).toBe('reports');
+  expect(tourFor('/en/staff/customers')).toBeNull();
   const company = tourFor('/de/staff/company');
   expect(shouldAutoStart({ loaded: true, enabled: true, seen: [] }, company)).toBe(true);
   expect(shouldAutoStart({ loaded: true, enabled: true, seen: ['company'] }, company)).toBe(false);
   expect(shouldAutoStart({ loaded: true, enabled: false, seen: [] }, company)).toBe(false);
   expect(shouldAutoStart({ loaded: false, enabled: true, seen: [] }, company)).toBe(false);
   expect(new Set(TOURS.map((t) => t.id)).size).toBe(TOURS.length);
+});
+
+test('every stop of every tour has a tip and "Explain more" in all 5 languages', () => {
+  for (const lang of ['en', 'sk', 'cs', 'pl', 'de']) {
+    const tours = JSON.parse(readFileSync(join(process.cwd(), 'messages', `${lang}.json`), 'utf8')).helper.tours as Record<string, Record<string, { tip?: string; more?: string }>>;
+    for (const tour of TOURS) {
+      for (const stop of tour.stops) {
+        expect(tours[tour.id]?.[stop.key]?.tip, `${lang} ${tour.id}.${stop.key}.tip`).toBeTruthy();
+        expect(tours[tour.id]?.[stop.key]?.more, `${lang} ${tour.id}.${stop.key}.more`).toBeTruthy();
+      }
+    }
+  }
+});
+
+test('daily pages: Reports starts its tour by itself and walks through the reports', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/reports`);
+  const helper = page.getByTestId('helper');
+  await expect(helper).toHaveAttribute('data-tour', 'reports', { timeout: 60_000 });
+  await expect(page.getByTestId('helper-tip')).toHaveText(/Earnings/);
+  await page.getByTestId('helper-skip').click();
+  await expect(helper).toHaveCount(0);
+  await expect.poll(async () => (await state()).seen, { timeout: 15_000 }).toContain('reports');
+  // Replayed once everything has loaded: the second stop is the new Occupancy report.
+  await expect(page.getByTestId('occupancy-report')).toBeVisible({ timeout: 30_000 });
+  await helperButton(page).click();
+  await page.locator('[data-testid="helper-replay"]:visible').click();
+  await expect(helper).toHaveAttribute('data-tour', 'reports', { timeout: 15_000 });
+  await page.getByTestId('helper-next').click();
+  await expect(page.getByTestId('helper-tip')).toHaveText(/Occupancy/, { timeout: 15_000 });
+  await page.keyboard.press('Escape');
+  await expect(helper).toHaveCount(0);
 });
 
 test('starts by itself on an unseen page: arrow, ring, tip, Explain more, Next; Skip marks the page seen', async ({ page }) => {
@@ -111,7 +152,7 @@ test('"Turn the helper off" is remembered; ? → "Show tips for this page" still
 });
 
 test('a page without a tour says so in the ? menu', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/operations`);
+  await page.goto(`/${LOCALE}/staff/customers`);
   await expect(helperButton(page)).toBeVisible({ timeout: 60_000 });
   await helperButton(page).click();
   await expect(page.locator('[data-testid="helper-replay"]:visible')).toBeDisabled();

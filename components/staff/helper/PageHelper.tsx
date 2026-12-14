@@ -49,15 +49,21 @@ export default function PageHelper() {
     if (runTour && runTour !== tour?.id) helperActions.stop()
   }, [runTour, tour?.id])
 
-  // Start by itself once the page has drawn its first stop; once per page visit.
+  // Start by itself once the page has drawn its stops; once per page visit. Parts that load one by
+  // one (Reports, a booking): wait until all are there, or 3 seconds after the first one appeared.
   const tried = useRef<string | null>(null)
   useEffect(() => { tried.current = null }, [pathname])
   useEffect(() => {
     if (!tour || h.run || tried.current === tour.id || !shouldAutoStart(h, tour) || automated()) return
     let tries = 0
+    let seenAt = -1
     const timer = window.setInterval(() => {
-      if (tour.stops.some((s) => visibleEl(s.target))) { window.clearInterval(timer); tried.current = tour.id; helperActions.start(tour.id, false) }
-      else if (++tries > 40) window.clearInterval(timer)
+      tries++
+      const shown = tour.stops.filter((s) => visibleEl(s.target)).length
+      if (shown > 0 && seenAt < 0) seenAt = tries
+      if (shown === tour.stops.length || (shown > 0 && tries - seenAt >= 12)) {
+        window.clearInterval(timer); tried.current = tour.id; helperActions.start(tour.id, false)
+      } else if (tries > 60) window.clearInterval(timer)
     }, 250)
     return () => window.clearInterval(timer)
   }, [tour, h])

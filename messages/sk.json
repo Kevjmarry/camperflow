@@ -6701,6 +6701,96 @@
           "tip": "Začnite tu: krátka ukážka, ako fungujú checklisty.",
           "more": "Checklisty vedú personál pri odovzdaní a vrátení. Môžete použiť hotové alebo si vytvoriť vlastné."
         }
+      },
+      "operations": {
+        "nextUp": {
+          "tip": "Najbližšie: odovzdania a vrátenia, ktoré sa blížia.",
+          "more": "Ťuknite na rezerváciu a otvorí sa. Prepínač hore v poli mení zoznam a denný pohľad."
+        },
+        "attention": {
+          "tip": "Autá, ktoré vás potrebujú: končiace doklady, nepripravené auto, niečo chýba.",
+          "more": "Každý štítok vedie k tomu, čo treba vyriešiť. Keď je všetko v poriadku, pole je prázdne."
+        },
+        "reminders": {
+          "tip": "Správy na odoslanie: doplatok, pred príchodom, príprava na vrátenie a žiadosť o recenziu.",
+          "more": "Pošlite cez WhatsApp alebo e-mail jedným ťuknutím. Na rezervácii môžete pripomienku vypnúť, ak netreba."
+        },
+        "onRent": {
+          "tip": "Autá práve v prenájme a dátumy ich vrátenia.",
+          "more": "Ťuknite na auto a otvorí sa rezervácia, napríklad na začatie kontroly pri vrátení."
+        },
+        "timeline": {
+          "tip": "Časová os: všetky autá a rezervácie na najbližšie týždne.",
+          "more": "Posuňte do strany a uvidíte ďalej. Medzery sú voľné termíny, ktoré ešte môžete predať."
+        },
+        "arrange": {
+          "tip": "Usporiadať: zoraďte si tieto polia podľa seba alebo niektoré skryte.",
+          "more": "Mení sa to len pre vás, v tomto prehliadači. Ostatní majú svoje poradie."
+        }
+      },
+      "bookings": {
+        "add": {
+          "tip": "Pridajte rezerváciu ručne, pre zákazníkov z telefónu alebo z ulice.",
+          "more": "Rezervácie z vášho widgetu prídu do Žiadostí; po schválení sa zobrazia tu."
+        },
+        "import": {
+          "tip": "Importujte rezervácie z tabuľky alebo iného systému.",
+          "more": "Hodí sa pri prechode na CamperFlow: budúce rezervácie prídu aj s hosťami a dátumami."
+        },
+        "timeline": {
+          "tip": "Všetky rezervácie na časovej osi, jeden riadok na auto.",
+          "more": "Ťuknite na rezerváciu a otvorí sa, alebo ťuknite na voľný deň a začnite novú rezerváciu pre to auto."
+        }
+      },
+      "booking": {
+        "actions": {
+          "tip": "Hlavné úlohy rezervácie: kontroly, zmluva, zdieľanie s hosťom, úprava.",
+          "more": "Každé tlačidlo skočí na svoju časť stránky."
+        },
+        "checklists": {
+          "tip": "Kontroly pri odovzdaní a vrátení, na telefóne alebo tablete pri aute.",
+          "more": "Fotky, kilometre, palivo a poškodenia sa uložia k rezervácii ako dôkaz."
+        },
+        "contract": {
+          "tip": "Nájomná zmluva: vyplnená z rezervácie, podpísaná na obrazovke alebo na papieri.",
+          "more": "Podpísaná zmluva sa uloží k rezervácii a pošle hosťovi e-mailom."
+        },
+        "renter": {
+          "tip": "Nájomca a vodiči: kto si auto prenajíma a kto šoféruje.",
+          "more": "Hostia to môžu vyplniť sami cez online check-in; vy to skontrolujete pri odovzdaní."
+        },
+        "more": {
+          "tip": "Viac: cena, platby, poznámky a ostatné údaje.",
+          "more": "Otvorte, keď treba zmeniť cenu, zapísať platbu alebo pridať internú poznámku."
+        }
+      },
+      "requests": {
+        "tabs": {
+          "tip": "Žiadosti o rezerváciu z widgetu na vašom webe, podľa stavu.",
+          "more": "Čakajúce žiadosti chvíľu držia termín; schváľte alebo zamietnite, kým vyprší."
+        },
+        "card": {
+          "tip": "Jedna žiadosť: termín, auto, hosť a ponúknutá cena.",
+          "more": "Schválením z nej vznikne rezervácia (hosť dostane potvrdenie), alebo ju zamietnite s krátkou poznámkou."
+        }
+      },
+      "reports": {
+        "earnings": {
+          "tip": "Príjmy: koľko zarobí firma a každé auto, po mesiacoch.",
+          "more": "Platí cena dohodnutá na rezervácii; inak potvrdená cena alebo cenník."
+        },
+        "occupancy": {
+          "tip": "Obsadenosť: koľko nocí bolo každé auto prenajaté.",
+          "more": "Vyberte dátumy a porovnajte sezóny. Najvyťaženejšie auto je prvé."
+        },
+        "payments": {
+          "tip": "Nástroje platieb: import bankového výpisu a exporty pre účtovníka.",
+          "more": "Importujte bankový výpis a CamperFlow nájde, ku ktorým žiadostiam o platbu prevody patria."
+        },
+        "vouchers": {
+          "tip": "Darčekové poukážky: predané, použité a ešte dlžné.",
+          "more": "Dva CSV súbory pre účtovníka: predané a použité poukážky."
+        }
       }
     }
   },

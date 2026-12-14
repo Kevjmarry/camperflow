@@ -2,7 +2,7 @@
 // a one-line tip ("Explain more" shows the longer text). One tour per page; each stop points at an
 // element by CSS selector. Stops whose element isn't on screen (another tab, no rights, nothing yet)
 // are skipped. Texts live in messages under helper.tours.<tour>.<stop>.tip / .more.
-// H1: the setup-guide pages. H2 (later): Operations, Bookings, a booking, the checklists.
+// H1: the setup-guide pages. H2: the daily pages (Operations, Bookings, a booking, Requests, Reports).
 
 export type TourStop = { key: string; target: string }
 export type Tour = { id: string; path: RegExp; stops: TourStop[] }
@@ -58,6 +58,47 @@ export const TOURS: Tour[] = [
   {
     id: 'checklists', path: /^\/staff\/checklists\/templates\/?$/, stops: [
       { key: 'walkthrough', target: `${tid('checklists-walkthrough-open')}, ${tid('checklists-walkthrough')}` },
+    ],
+  },
+  // ── H2: daily pages ──
+  {
+    id: 'operations', path: /^\/staff\/operations\/?$/, stops: [
+      { key: 'nextUp', target: '#ops-section-next-up' },
+      { key: 'attention', target: '#ops-section-attention' },
+      { key: 'reminders', target: '#ops-section-reminders' },
+      { key: 'onRent', target: '#ops-section-on-rent' },
+      { key: 'timeline', target: '#ops-section-timeline' },
+      { key: 'arrange', target: tid('ops-arrange') },
+    ],
+  },
+  {
+    id: 'bookings', path: /^\/staff\/bookings\/?$/, stops: [
+      { key: 'add', target: 'a[href$="/staff/bookings/new"]' },
+      { key: 'import', target: 'a[href$="/staff/bookings/import"]' },
+      { key: 'timeline', target: tid('timeline-scroll') },
+    ],
+  },
+  {
+    id: 'booking', path: /^\/staff\/bookings\/[0-9a-f-]{36}\/?$/, stops: [
+      { key: 'actions', target: tid('booking-actions') },
+      { key: 'checklists', target: '#booking-checklists' },
+      { key: 'contract', target: '#booking-contract' },
+      { key: 'renter', target: '#booking-renter' },
+      { key: 'more', target: tid('booking-more-toggle') },
+    ],
+  },
+  {
+    id: 'requests', path: /^\/staff\/requests\/?$/, stops: [
+      { key: 'tabs', target: '[data-testid^="requests-tab-"]' },
+      { key: 'card', target: '[data-testid^="request-card-"]' },
+    ],
+  },
+  {
+    id: 'reports', path: /^\/staff\/reports\/?$/, stops: [
+      { key: 'earnings', target: tid('earnings-report') },
+      { key: 'occupancy', target: tid('occupancy-report') },
+      { key: 'payments', target: tid('payments-tools') },
+      { key: 'vouchers', target: tid('vouchers-report') },
     ],
   },
 ]

@@ -6701,6 +6701,96 @@
           "tip": "Zacznij tutaj: krótki pokaz, jak działają checklisty.",
           "more": "Checklisty prowadzą personel przy przekazaniu i zwrocie. Możesz użyć gotowych albo stworzyć własne."
         }
+      },
+      "operations": {
+        "nextUp": {
+          "tip": "Najbliższe: wydania i zwroty, które się zbliżają.",
+          "more": "Stuknij rezerwację, aby ją otworzyć. Przełącznik u góry pola zmienia listę i widok dnia."
+        },
+        "attention": {
+          "tip": "Kampery, które wymagają uwagi: kończące się dokumenty, kamper nie gotowy, czegoś brakuje.",
+          "more": "Każda etykieta prowadzi do tego, co trzeba poprawić. Gdy wszystko jest w porządku, pole jest puste."
+        },
+        "reminders": {
+          "tip": "Wiadomości do wysłania: dopłata, przed przyjazdem, przygotowanie zwrotu i prośba o opinię.",
+          "more": "Wyślij przez WhatsApp lub e-mail jednym stuknięciem. W rezerwacji możesz wyłączyć przypomnienie, jeśli nie jest potrzebne."
+        },
+        "onRent": {
+          "tip": "Kampery teraz w wynajmie i daty ich zwrotu.",
+          "more": "Stuknij kamper, aby otworzyć rezerwację, np. by zacząć listę kontrolną zwrotu."
+        },
+        "timeline": {
+          "tip": "Oś czasu: wszystkie kampery i rezerwacje na najbliższe tygodnie.",
+          "more": "Przewiń w bok, aby zobaczyć dalej. Luki to wolne terminy, które możesz jeszcze sprzedać."
+        },
+        "arrange": {
+          "tip": "Ułóż: ustaw te pola w swojej kolejności albo ukryj niektóre.",
+          "more": "Zmienia się to tylko dla Ciebie, w tej przeglądarce. Inni mają swoją kolejność."
+        }
+      },
+      "bookings": {
+        "add": {
+          "tip": "Dodaj rezerwację ręcznie, dla klientów z telefonu lub z ulicy.",
+          "more": "Rezerwacje z Twojego widżetu trafiają do Zapytań; po zatwierdzeniu pojawiają się tutaj."
+        },
+        "import": {
+          "tip": "Zaimportuj rezerwacje z arkusza lub innego systemu.",
+          "more": "Przydatne przy przejściu na CamperFlow: przyszłe rezerwacje przyjdą razem z gośćmi i datami."
+        },
+        "timeline": {
+          "tip": "Wszystkie rezerwacje na osi czasu, jeden wiersz na kamper.",
+          "more": "Stuknij rezerwację, aby ją otworzyć, albo pusty dzień, aby zacząć nową rezerwację tego kampera."
+        }
+      },
+      "booking": {
+        "actions": {
+          "tip": "Główne zadania rezerwacji: listy kontrolne, umowa, udostępnienie gościowi, edycja.",
+          "more": "Każdy przycisk przenosi do swojej części strony."
+        },
+        "checklists": {
+          "tip": "Listy kontrolne wydania i zwrotu, na telefonie lub tablecie przy kamperze.",
+          "more": "Zdjęcia, kilometry, paliwo i uszkodzenia są zapisywane przy rezerwacji jako dowód."
+        },
+        "contract": {
+          "tip": "Umowa najmu: wypełniona z rezerwacji, podpisana na ekranie lub na papierze.",
+          "more": "Podpisana umowa jest zapisywana przy rezerwacji i wysyłana gościowi e-mailem."
+        },
+        "renter": {
+          "tip": "Najemca i kierowcy: kto wynajmuje kamper i kto prowadzi.",
+          "more": "Goście mogą to wypełnić sami przez odprawę online; Ty sprawdzasz to przy wydaniu."
+        },
+        "more": {
+          "tip": "Więcej: cena, płatności, notatki i pozostałe dane.",
+          "more": "Otwórz, gdy trzeba zmienić cenę, zapisać płatność lub dodać notatkę wewnętrzną."
+        }
+      },
+      "requests": {
+        "tabs": {
+          "tip": "Zapytania o rezerwację z widżetu na Twojej stronie, według statusu.",
+          "more": "Oczekujące zapytania przez chwilę trzymają termin; zatwierdź lub odrzuć, zanim wygasną."
+        },
+        "card": {
+          "tip": "Jedno zapytanie: termin, kamper, gość i podana cena.",
+          "more": "Zatwierdź, aby powstała rezerwacja (gość dostanie potwierdzenie), albo odrzuć z krótką notatką."
+        }
+      },
+      "reports": {
+        "earnings": {
+          "tip": "Przychody: ile zarabia firma i każdy kamper, miesiąc po miesiącu.",
+          "more": "Liczy się cena uzgodniona w rezerwacji; w innym razie cena potwierdzona lub cennik."
+        },
+        "occupancy": {
+          "tip": "Obłożenie: ile nocy każdy kamper był wynajęty.",
+          "more": "Wybierz daty, aby porównać sezony. Najbardziej oblegany kamper jest pierwszy."
+        },
+        "payments": {
+          "tip": "Narzędzia płatności: import wyciągu bankowego i eksporty dla księgowej.",
+          "more": "Zaimportuj wyciąg bankowy, a CamperFlow znajdzie, do których żądań płatności należą przelewy."
+        },
+        "vouchers": {
+          "tip": "Bony podarunkowe: sprzedane, wykorzystane i jeszcze należne.",
+          "more": "Dwa pliki CSV dla księgowej: bony sprzedane i bony wykorzystane."
+        }
       }
     }
   },

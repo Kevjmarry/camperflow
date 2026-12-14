@@ -6701,6 +6701,96 @@
           "tip": "Hier beginnen: eine kurze Einführung, wie Checklisten funktionieren.",
           "more": "Checklisten führen das Team durch Übergabe und Rückgabe. Sie können die fertigen nutzen oder eigene erstellen."
         }
+      },
+      "operations": {
+        "nextUp": {
+          "tip": "Als Nächstes: die anstehenden Übergaben und Rückgaben.",
+          "more": "Tippen Sie auf eine Buchung, um sie zu öffnen. Der Schalter oben im Feld wechselt zwischen Liste und Tagesansicht."
+        },
+        "attention": {
+          "tip": "Fahrzeuge, die Sie brauchen: ablaufende Dokumente, Fahrzeug nicht bereit, etwas fehlt.",
+          "more": "Jedes Etikett führt zu dem, was zu erledigen ist. Ist alles in Ordnung, bleibt das Feld leer."
+        },
+        "reminders": {
+          "tip": "Zu sendende Nachrichten: Restzahlung, vor der Anreise, Rückgabe-Vorbereitung und Bewertungsbitte.",
+          "more": "Mit einem Tippen per WhatsApp oder E-Mail senden. In der Buchung können Sie eine Erinnerung ausschalten, wenn sie nicht nötig ist."
+        },
+        "onRent": {
+          "tip": "Fahrzeuge, die gerade vermietet sind, mit ihren Rückgabedaten.",
+          "more": "Tippen Sie auf eines, um die Buchung zu öffnen, z. B. um die Rückgabe-Checkliste zu starten."
+        },
+        "timeline": {
+          "tip": "Die Zeitleiste: alle Fahrzeuge und Buchungen der nächsten Wochen.",
+          "more": "Seitlich scrollen, um weiter zu sehen. Lücken sind freie Termine, die Sie noch verkaufen können."
+        },
+        "arrange": {
+          "tip": "Anordnen: Bringen Sie diese Felder in Ihre Reihenfolge oder blenden Sie welche aus.",
+          "more": "Das ändert die Seite nur für Sie, in diesem Browser. Andere behalten ihre eigene Reihenfolge."
+        }
+      },
+      "bookings": {
+        "add": {
+          "tip": "Eine Buchung von Hand anlegen, für Kunden am Telefon oder vor Ort.",
+          "more": "Buchungen aus Ihrem Widget kommen unter Anfragen an; nach der Bestätigung erscheinen sie hier."
+        },
+        "import": {
+          "tip": "Buchungen aus einer Tabelle oder einem anderen System importieren.",
+          "more": "Praktisch beim Umstieg auf CamperFlow: Ihre kommenden Buchungen kommen mit Gästen und Daten herein."
+        },
+        "timeline": {
+          "tip": "Alle Buchungen auf einer Zeitleiste, eine Zeile pro Fahrzeug.",
+          "more": "Tippen Sie auf eine Buchung, um sie zu öffnen, oder auf einen freien Tag, um eine neue Buchung für dieses Fahrzeug zu beginnen."
+        }
+      },
+      "booking": {
+        "actions": {
+          "tip": "Die Hauptaufgaben dieser Buchung: Checklisten, Vertrag, mit dem Gast teilen, bearbeiten.",
+          "more": "Jede Schaltfläche springt zu ihrem Teil der Seite."
+        },
+        "checklists": {
+          "tip": "Checklisten für Übergabe und Rückgabe, am Handy oder Tablet beim Fahrzeug.",
+          "more": "Fotos, Kilometer, Tank und Schäden werden als Nachweis bei der Buchung gespeichert."
+        },
+        "contract": {
+          "tip": "Der Mietvertrag: aus der Buchung ausgefüllt, am Bildschirm oder auf Papier unterschrieben.",
+          "more": "Ein unterschriebener Vertrag wird bei der Buchung gespeichert und dem Gast per E-Mail geschickt."
+        },
+        "renter": {
+          "tip": "Mieter und Fahrer: wer das Fahrzeug mietet und wer fährt.",
+          "more": "Gäste können das selbst per Online-Check-in ausfüllen; Sie prüfen es bei der Übergabe."
+        },
+        "more": {
+          "tip": "Mehr: Preis, Zahlungen, Notizen und die übrigen Angaben.",
+          "more": "Öffnen, wenn Sie den Preis ändern, eine Zahlung erfassen oder eine interne Notiz hinzufügen möchten."
+        }
+      },
+      "requests": {
+        "tabs": {
+          "tip": "Buchungsanfragen aus dem Widget auf Ihrer Website, nach Status.",
+          "more": "Offene Anfragen halten die Termine eine Weile; bestätigen oder ablehnen, bevor sie ablaufen."
+        },
+        "card": {
+          "tip": "Eine Anfrage: Termin, Fahrzeug, Gast und genannter Preis.",
+          "more": "Bestätigen macht daraus eine Buchung (der Gast erhält eine Bestätigung), oder mit kurzer Notiz ablehnen."
+        }
+      },
+      "reports": {
+        "earnings": {
+          "tip": "Einnahmen: was das Unternehmen und jedes Fahrzeug verdient, Monat für Monat.",
+          "more": "Der in der Buchung vereinbarte Preis gilt; sonst der bestätigte Preis oder die Preisliste."
+        },
+        "occupancy": {
+          "tip": "Auslastung: wie viele Nächte jedes Fahrzeug vermietet war.",
+          "more": "Wählen Sie Daten, um Saisons zu vergleichen. Das gefragteste Fahrzeug steht oben."
+        },
+        "payments": {
+          "tip": "Zahlungswerkzeuge: Kontoauszug-Import und Exporte für Ihre Buchhaltung.",
+          "more": "Importieren Sie einen Kontoauszug, und CamperFlow findet, zu welchen Zahlungsanforderungen die Überweisungen gehören."
+        },
+        "vouchers": {
+          "tip": "Geschenkgutscheine: verkauft, eingelöst und noch offen.",
+          "more": "Zwei CSV-Dateien für die Buchhaltung: verkaufte und eingelöste Gutscheine."
+        }
       }
     }
   },

@@ -6701,6 +6701,96 @@
           "tip": "Start here: a short walkthrough of how checklists work.",
           "more": "Checklists guide staff through handover and return. You can use the ready ones or make your own."
         }
+      },
+      "operations": {
+        "nextUp": {
+          "tip": "Next up: the pickups and returns coming soon.",
+          "more": "Tap a booking to open it. The switch at the top of the box changes between a list and a day view."
+        },
+        "attention": {
+          "tip": "Vans that need you: documents running out, a van not ready, something missing.",
+          "more": "Each chip links to what needs fixing. When everything is fine, this box is empty."
+        },
+        "reminders": {
+          "tip": "Messages to send: final payment, before arrival, return prep and review requests.",
+          "more": "Send by WhatsApp or e-mail in one tap. On a booking you can switch a reminder off if it isn't needed."
+        },
+        "onRent": {
+          "tip": "Vans out on rent right now, with their return dates.",
+          "more": "Tap one to open the booking, for example to start the return checklist."
+        },
+        "timeline": {
+          "tip": "The timeline: every van and booking over the coming weeks.",
+          "more": "Scroll sideways to see further ahead. The gaps are free dates you can still sell."
+        },
+        "arrange": {
+          "tip": "Arrange: put these boxes in the order you like, or hide some.",
+          "more": "This changes the page only for you, in this browser. Other people keep their own order."
+        }
+      },
+      "bookings": {
+        "add": {
+          "tip": "Add a booking by hand, for phone or walk-in customers.",
+          "more": "Bookings from your widget arrive under Requests instead; once approved they show up here."
+        },
+        "import": {
+          "tip": "Import bookings from a spreadsheet or another system.",
+          "more": "Handy when you move to CamperFlow: your upcoming bookings come in with their guests and dates."
+        },
+        "timeline": {
+          "tip": "All bookings on a timeline, one row per van.",
+          "more": "Tap a booking to open it, or tap an empty day to start a new booking for that van."
+        }
+      },
+      "booking": {
+        "actions": {
+          "tip": "The main jobs for this booking: checklists, contract, share with the guest, edit.",
+          "more": "Each button jumps to its part of the page."
+        },
+        "checklists": {
+          "tip": "Handover and return checklists, done on a phone or tablet at the van.",
+          "more": "Photos, kilometres, fuel and damage are kept with the booking as evidence."
+        },
+        "contract": {
+          "tip": "The rental contract: filled in from the booking, signed on screen or on paper.",
+          "more": "A signed contract is stored with the booking and e-mailed to the guest."
+        },
+        "renter": {
+          "tip": "Renter and drivers: who rents the van and who drives.",
+          "more": "Guests can fill this in themselves with online check-in; you check it at handover."
+        },
+        "more": {
+          "tip": "More: price, payments, notes and the rest of the details.",
+          "more": "Open it when you need to change the price, record a payment or add an internal note."
+        }
+      },
+      "requests": {
+        "tabs": {
+          "tip": "Booking requests from your website widget, sorted by status.",
+          "more": "Waiting requests hold the dates for a while; approve or decline before they run out."
+        },
+        "card": {
+          "tip": "One request: dates, van, guest and the quoted price.",
+          "more": "Approve to turn it into a booking (the guest gets a confirmation), or decline with a short note."
+        }
+      },
+      "reports": {
+        "earnings": {
+          "tip": "Earnings: what the company and each van earn, month by month.",
+          "more": "The price agreed on a booking wins; otherwise the confirmed price or the price list is used."
+        },
+        "occupancy": {
+          "tip": "Occupancy: how many nights each van was rented.",
+          "more": "Pick dates to compare seasons. The busiest van is shown first."
+        },
+        "payments": {
+          "tip": "Payment tools: bank statement import and exports for your accountant.",
+          "more": "Import a bank statement and CamperFlow finds which payment requests the transfers belong to."
+        },
+        "vouchers": {
+          "tip": "Gift vouchers: sold, used and still owed.",
+          "more": "Two CSV files for your accountant: vouchers sold and vouchers used."
+        }
       }
     }
   },
