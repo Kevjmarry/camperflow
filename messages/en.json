@@ -2323,7 +2323,12 @@
     "discard": "Discard",
     "saveAllHint": "One Save for every tab on this page.",
     "leaveConfirm": "You have unsaved changes on this page. Leave without saving?",
-    "tabUnsaved": "unsaved changes"
+    "tabUnsaved": "unsaved changes",
+    "docsMoved": {
+      "title": "Your documents",
+      "help": "Your T&Cs and contract are now uploaded in one place, Terms & contracts. From there CamperFlow shows the T&Cs to guests, makes the contract template and fills in your settings, prices, extras and FAQ.",
+      "open": "Open Terms & contracts"
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "No Booking Code",
@@ -4390,7 +4395,7 @@
   "staffTerms": {
     "back": "Back to company settings",
     "title": "Terms & contracts",
-    "subtitle": "Guests accept these terms when they send a booking request. Upload one PDF per language; guests without their language get your default language.",
+    "subtitle": "Upload your T&C and contract once, in \"Your documents\" below; this is the one place for them. \"Show to guests as my T&Cs\" publishes a T&C PDF as a new version, and guests accept it when they send a booking request. Guests without their language get your default language.",
     "upload": {
       "title": "Publish a new version",
       "help": "The new version applies to new requests only. Requests already sent keep the version the guest accepted.",
@@ -6074,6 +6079,35 @@
       "terms": "Couldn't publish this file for guests. Try again.",
       "termsTooLarge": "This PDF is larger than 4 MB; guests' T&Cs must be smaller.",
       "contract": "Couldn't make a template from this contract. Try again."
+    },
+    "next": {
+      "title": "What your documents fill in",
+      "help": "Upload once here; CamperFlow uses the documents everywhere it can. Work down this list.",
+      "terms": {
+        "done": "T&Cs shown to guests.",
+        "todo": "T&Cs not shown to guests yet: press \"Show to guests as my T&Cs\" on your T&C PDF."
+      },
+      "contract": {
+        "done": "Contract template ready.",
+        "todo": "No contract template yet: press \"Make my contract template from this\" on your contract, then check and publish it.",
+        "link": "Open the contract editor"
+      },
+      "settings": {
+        "done": "Company details and rental rules checked.",
+        "todo": "Company details and rental rules: press \"Read my documents\", then ✓ or correct each value."
+      },
+      "prices": {
+        "todo": "Prices: add the ones found in your documents.",
+        "link": "Open Pricing"
+      },
+      "extras": {
+        "todo": "Extras and fees: add the ones found in your documents.",
+        "link": "Open Extras & fees"
+      },
+      "faq": {
+        "todo": "FAQ for guests: add the questions found in your documents.",
+        "link": "Open Guest content"
+      }
     }
   },
   "foundLists": {
@@ -6107,7 +6141,7 @@
       "unreachable": "The page could not be opened. Check the address and try again.",
       "too_large": "The page is too large to read.",
       "not_html": "No readable text on that page.",
-      "no_documents": "No documents uploaded yet. Upload them in the setup guide (step 1: Your documents).",
+      "no_documents": "No documents uploaded yet. Upload them in Terms & contracts → Your documents.",
       "not_configured": "Reading is not available right now.",
       "failed": "Reading didn't work. Try again.",
       "price": "Check the prices: each needs an amount above 0 (or Free)."
@@ -6128,7 +6162,9 @@
       "booking": "Once per booking"
     },
     "pricesThenSave": "Filled prices appear in the cards below. Press Save prices to keep them.",
-    "faqThenSave": "Added questions go into the {lang} FAQ below. Press Save changes to keep them."
+    "faqThenSave": "Added questions go into the {lang} FAQ below. Press Save changes to keep them.",
+    "docsPlace": "Upload or change your documents in one place:",
+    "docsPlaceLink": "Terms & contracts → Your documents"
   },
   "customerImport": {
     "back": "Back to customers",

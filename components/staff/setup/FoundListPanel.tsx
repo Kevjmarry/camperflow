@@ -6,7 +6,7 @@
 // which saves them its usual way. Nothing is saved by this panel itself.
 
 import { useState, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 export type FoundKind = "faq" | "extras" | "prices";
 export type FieldSpec = { key: string; label: string; type?: "text" | "number" | "textarea" | "select"; options?: { value: string; label: string }[] };
@@ -27,6 +27,7 @@ type Props = {
 
 export default function FoundListPanel({ kind, fields, urlSource, prepare, onAccept, disabled, extraHelp }: Props) {
   const t = useTranslations("foundLists");
+  const locale = useLocale();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [marks, setMarks] = useState<Mark[]>([]);
   const [busy, setBusy] = useState(false);
@@ -69,10 +70,15 @@ export default function FoundListPanel({ kind, fields, urlSource, prepare, onAcc
 
   const off = disabled || busy;
   return (
-    <div data-testid={`found-${kind}`} style={{ border: "1px dashed rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-3)", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+    <div id={`found-${kind}`} data-testid={`found-${kind}`} style={{ scrollMarginTop: 80, border: "1px dashed rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-3)", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
       <strong style={{ fontSize: 14 }}>{t(`title.${kind}`)}</strong>
       <span className="helper-text" style={{ margin: 0 }}>{t(`help.${kind}`)}</span>
       {extraHelp}
+      {/* Kevin 2026-12-14: documents are uploaded in one place, Terms & contracts. */}
+      <span className="helper-text" style={{ margin: 0 }}>
+        {t("docsPlace")}{" "}
+        <a href={`/${locale}/staff/settings/terms#documents`} data-testid={`found-${kind}-docs-place`} style={{ color: "rgb(var(--brand))" }}>{t("docsPlaceLink")}</a>
+      </span>
       <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
         <button type="button" className="btn btn-secondary" disabled={off} data-testid={`found-${kind}-docs`} onClick={() => run({ source: "docs", kinds: [kind] })} style={{ fontSize: 13 }}>
           {busy ? t("reading") : t("fromDocs")}

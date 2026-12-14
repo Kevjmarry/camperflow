@@ -170,7 +170,7 @@ export async function getSetupGuide(locale: string): Promise<SetupGuide | null> 
   }
 
   // Epic setup (items 6, 23): the company's own documents first; what they say fills in later steps.
-  add('documents', false, 10, `${base}/company#tab-documents`, (documents.count ?? 0) > 0)
+  add('documents', false, 10, `${base}/settings/terms#documents`, (documents.count ?? 0) > 0)
   coreStep('company', 5)
   // Add-ons (Kevin 2026-12-13): what each paid add-on unlocks, before the steps that depend on them.
   add('addons', false, 3, `${base}/settings/billing#your-plan-addons`, null)

@@ -2323,7 +2323,12 @@
     "discard": "Verwerfen",
     "saveAllHint": "Ein Speichern für alle Tabs dieser Seite.",
     "leaveConfirm": "Auf dieser Seite gibt es ungespeicherte Änderungen. Ohne Speichern verlassen?",
-    "tabUnsaved": "ungespeicherte Änderungen"
+    "tabUnsaved": "ungespeicherte Änderungen",
+    "docsMoved": {
+      "title": "Ihre Dokumente",
+      "help": "AGB und Vertrag laden Sie jetzt an einem Ort hoch: AGB & Mietverträge. Von dort zeigt CamperFlow die AGB den Gästen, erstellt die Vertragsvorlage und füllt Einstellungen, Preise, Extras und FAQ aus.",
+      "open": "AGB & Mietverträge öffnen"
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "Kein Buchungscode",
@@ -4390,7 +4395,7 @@
   "staffTerms": {
     "back": "Zurück zu den Firmeneinstellungen",
     "title": "AGB & Mietverträge",
-    "subtitle": "Gäste akzeptieren diese Bedingungen, wenn sie eine Buchungsanfrage senden. Laden Sie pro Sprache ein PDF hoch; Gäste ohne ihre Sprache erhalten Ihre Standardsprache.",
+    "subtitle": "Laden Sie AGB und Vertrag einmal hoch, unten in „Ihre Dokumente“; das ist der eine Ort dafür. „Gästen als meine AGB zeigen“ veröffentlicht ein AGB-PDF als neue Version, und Gäste akzeptieren es, wenn sie eine Buchungsanfrage senden. Gäste ohne ihre Sprache erhalten Ihre Standardsprache.",
     "upload": {
       "title": "Neue Version veröffentlichen",
       "help": "Die neue Version gilt nur für neue Anfragen. Bereits gesendete Anfragen behalten die Version, die der Gast akzeptiert hat.",
@@ -6074,6 +6079,35 @@
       "terms": "Die Datei konnte nicht für Gäste veröffentlicht werden. Bitte erneut versuchen.",
       "termsTooLarge": "Dieses PDF ist größer als 4 MB; die AGB für Gäste müssen kleiner sein.",
       "contract": "Aus diesem Vertrag konnte keine Vorlage erstellt werden. Bitte erneut versuchen."
+    },
+    "next": {
+      "title": "Was Ihre Dokumente ausfüllen",
+      "help": "Einmal hier hochladen; CamperFlow nutzt die Dokumente überall, wo es geht. Arbeiten Sie diese Liste ab.",
+      "terms": {
+        "done": "AGB werden Gästen gezeigt.",
+        "todo": "AGB werden Gästen noch nicht gezeigt: Drücken Sie beim AGB-PDF „Gästen als meine AGB zeigen“."
+      },
+      "contract": {
+        "done": "Vertragsvorlage ist fertig.",
+        "todo": "Noch keine Vertragsvorlage: Drücken Sie beim Vertrag „Daraus meine Vertragsvorlage erstellen“, dann prüfen und veröffentlichen.",
+        "link": "Vertragseditor öffnen"
+      },
+      "settings": {
+        "done": "Firmendaten und Mietregeln geprüft.",
+        "todo": "Firmendaten und Mietregeln: Drücken Sie „Meine Dokumente lesen“, dann jeden Wert mit ✓ bestätigen oder korrigieren."
+      },
+      "prices": {
+        "todo": "Preise: Fügen Sie die in Ihren Dokumenten gefundenen hinzu.",
+        "link": "Preise öffnen"
+      },
+      "extras": {
+        "todo": "Extras und Gebühren: Fügen Sie die in Ihren Dokumenten gefundenen hinzu.",
+        "link": "Extras & Gebühren öffnen"
+      },
+      "faq": {
+        "todo": "FAQ für Gäste: Fügen Sie die in Ihren Dokumenten gefundenen Fragen hinzu.",
+        "link": "Gästeinhalte öffnen"
+      }
     }
   },
   "foundLists": {
@@ -6107,7 +6141,7 @@
       "unreachable": "Die Seite ließ sich nicht öffnen. Prüfen Sie die Adresse und versuchen Sie es erneut.",
       "too_large": "Die Seite ist zu groß zum Lesen.",
       "not_html": "Auf dieser Seite gibt es keinen lesbaren Text.",
-      "no_documents": "Noch keine Dokumente hochgeladen. Laden Sie sie in der Einrichtung hoch (Schritt 1: Ihre Dokumente).",
+      "no_documents": "Noch keine Dokumente hochgeladen. Laden Sie sie unter AGB & Mietverträge → Ihre Dokumente hoch.",
       "not_configured": "Das Lesen ist gerade nicht verfügbar.",
       "failed": "Das Lesen hat nicht geklappt. Versuchen Sie es erneut.",
       "price": "Prüfen Sie die Preise: Jeder braucht einen Betrag über 0 (oder Kostenlos)."
@@ -6128,7 +6162,9 @@
       "booking": "Einmal pro Buchung"
     },
     "pricesThenSave": "Eingetragene Preise erscheinen unten in den Karten. Mit Preise speichern behalten Sie sie.",
-    "faqThenSave": "Hinzugefügte Fragen kommen unten in die FAQ ({lang}). Mit Änderungen speichern behalten Sie sie."
+    "faqThenSave": "Hinzugefügte Fragen kommen unten in die FAQ ({lang}). Mit Änderungen speichern behalten Sie sie.",
+    "docsPlace": "Dokumente laden Sie an einem Ort hoch oder ändern sie dort:",
+    "docsPlaceLink": "AGB & Mietverträge → Ihre Dokumente"
   },
   "customerImport": {
     "back": "Zurück zu den Kunden",

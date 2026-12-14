@@ -2323,7 +2323,12 @@
     "discard": "Zahodiť",
     "saveAllHint": "Jedno uloženie pre všetky karty tejto stránky.",
     "leaveConfirm": "Na tejto stránke máte neuložené zmeny. Odísť bez uloženia?",
-    "tabUnsaved": "neuložené zmeny"
+    "tabUnsaved": "neuložené zmeny",
+    "docsMoved": {
+      "title": "Vaše dokumenty",
+      "help": "VOP a zmluvu teraz nahrávate na jednom mieste, v Obchodné podmienky a zmluvy. Odtiaľ CamperFlow ukáže VOP hosťom, vytvorí šablónu zmluvy a vyplní nastavenia, ceny, doplnky aj časté otázky.",
+      "open": "Otvoriť Obchodné podmienky a zmluvy"
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "Žiadny kód rezervácie",
@@ -4390,7 +4395,7 @@
   "staffTerms": {
     "back": "Späť na nastavenia firmy",
     "title": "Obchodné podmienky a zmluvy",
-    "subtitle": "Hostia tieto podmienky prijímajú pri odoslaní žiadosti o rezerváciu. Nahrajte jedno PDF pre každý jazyk; hostia bez svojho jazyka dostanú váš predvolený jazyk.",
+    "subtitle": "VOP a zmluvu nahrajte raz, nižšie vo „Vaše dokumenty“; toto je pre ne jediné miesto. „Ukázať hosťom ako moje VOP“ zverejní PDF s VOP ako novú verziu a hostia ich prijímajú pri odoslaní žiadosti o rezerváciu. Hostia bez svojho jazyka dostanú váš predvolený jazyk.",
     "upload": {
       "title": "Zverejniť novú verziu",
       "help": "Nová verzia platí len pre nové žiadosti. Už odoslané žiadosti si ponechajú verziu, ktorú hosť prijal.",
@@ -6074,6 +6079,35 @@
       "terms": "Súbor sa nepodarilo zverejniť pre hostí. Skúste znova.",
       "termsTooLarge": "Toto PDF má viac ako 4 MB; VOP pre hostí musia byť menšie.",
       "contract": "Z tejto zmluvy sa nepodarilo vytvoriť šablónu. Skúste znova."
+    },
+    "next": {
+      "title": "Čo vaše dokumenty vyplnia",
+      "help": "Nahrajte raz tu; CamperFlow dokumenty použije všade, kde sa dá. Postupujte podľa tohto zoznamu.",
+      "terms": {
+        "done": "VOP sa zobrazujú hosťom.",
+        "todo": "VOP sa hosťom ešte nezobrazujú: pri PDF s VOP stlačte „Ukázať hosťom ako moje VOP“."
+      },
+      "contract": {
+        "done": "Šablóna zmluvy je pripravená.",
+        "todo": "Zatiaľ bez šablóny zmluvy: pri zmluve stlačte „Vytvoriť z toho šablónu zmluvy“, potom ju skontrolujte a zverejnite.",
+        "link": "Otvoriť editor zmluvy"
+      },
+      "settings": {
+        "done": "Údaje firmy a pravidlá prenájmu sú skontrolované.",
+        "todo": "Údaje firmy a pravidlá prenájmu: stlačte „Prečítať moje dokumenty“, potom každú hodnotu potvrďte ✓ alebo opravte."
+      },
+      "prices": {
+        "todo": "Ceny: pridajte tie, ktoré sa našli vo vašich dokumentoch.",
+        "link": "Otvoriť Cenník"
+      },
+      "extras": {
+        "todo": "Doplnky a poplatky: pridajte tie, ktoré sa našli vo vašich dokumentoch.",
+        "link": "Otvoriť Doplnky a poplatky"
+      },
+      "faq": {
+        "todo": "Časté otázky pre hostí: pridajte otázky nájdené vo vašich dokumentoch.",
+        "link": "Otvoriť Obsah pre hostí"
+      }
     }
   },
   "foundLists": {
@@ -6107,7 +6141,7 @@
       "unreachable": "Stránku sa nepodarilo otvoriť. Skontrolujte adresu a skúste znova.",
       "too_large": "Stránka je na prečítanie príliš veľká.",
       "not_html": "Na stránke nie je čitateľný text.",
-      "no_documents": "Zatiaľ nie sú nahrané žiadne dokumenty. Nahrajte ich v sprievodcovi nastavením (krok 1: Vaše dokumenty).",
+      "no_documents": "Zatiaľ nie sú nahrané žiadne dokumenty. Nahrajte ich v Obchodné podmienky a zmluvy → Vaše dokumenty.",
       "not_configured": "Čítanie teraz nie je dostupné.",
       "failed": "Čítanie sa nepodarilo. Skúste znova.",
       "price": "Skontrolujte ceny: každá potrebuje sumu nad 0 (alebo Zadarmo)."
@@ -6128,7 +6162,9 @@
       "booking": "Raz za rezerváciu"
     },
     "pricesThenSave": "Vyplnené ceny sa zobrazia v kartách nižšie. Uložte ich tlačidlom Uložiť ceny.",
-    "faqThenSave": "Pridané otázky idú do FAQ ({lang}) nižšie. Uložte ich tlačidlom Uložiť zmeny."
+    "faqThenSave": "Pridané otázky idú do FAQ ({lang}) nižšie. Uložte ich tlačidlom Uložiť zmeny.",
+    "docsPlace": "Dokumenty nahrajte alebo zmeňte na jednom mieste:",
+    "docsPlaceLink": "Obchodné podmienky a zmluvy → Vaše dokumenty"
   },
   "customerImport": {
     "back": "Späť na klientov",

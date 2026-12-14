@@ -83,7 +83,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openDocuments(page: Page) {
-  await page.goto(`/${LOCALE}/staff/company#tab-documents`);
+  // One place for documents (Kevin 2026-12-14): Terms & contracts → Your documents.
+  await page.goto(`/${LOCALE}/staff/settings/terms#documents`);
   const box = page.getByTestId('your-docs');
   await expect(box).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   return box;
@@ -137,6 +138,14 @@ test('upload two documents, read them, ✓ keeps, ✗ clears for the right value
   // Reading marks the files as read.
   const read = await db.from('company_documents').select('read_at').eq('company_id', DEMO_COMPANY_ID).like('file_name', 'e2e-%');
   expect((read.data ?? []).every((d) => d.read_at !== null)).toBe(true);
+
+  // One place for documents: the list says what they fill in and links to each page.
+  const next = box.getByTestId('your-docs-next');
+  await expect(next).toBeVisible();
+  for (const k of ['terms', 'contract', 'settings']) await expect(next.getByTestId(`your-docs-next-${k}`)).toHaveAttribute('data-done', /true|false/);
+  await expect(next.getByTestId('your-docs-next-prices-link')).toHaveAttribute('href', `/${LOCALE}/staff/pricing#found-prices`);
+  await expect(next.getByTestId('your-docs-next-extras-link')).toHaveAttribute('href', `/${LOCALE}/staff/pricing#found-extras`);
+  await expect(next.getByTestId('your-docs-next-faq-link')).toHaveAttribute('href', `/${LOCALE}/staff/guest-content#found-faq`);
 });
 
 test('"Make my contract template from this" opens the contract editor with a draft', async ({ page }) => {
@@ -184,12 +193,19 @@ async function pdf(text: string) {
   pg.drawText(text, { x: 40, y: 800, size: 11, font: await doc.embedFont(StandardFonts.Helvetica) });
   return Buffer.from(await doc.save());
 }
-async function publishPolishTerms(page: Page, text: string) {
-  await page.getByTestId('terms-locale').selectOption('pl');
-  await page.getByTestId('terms-title').fill('E2E regulamin');
-  await page.getByTestId('terms-file').setInputFiles({ name: 'e2e-regulamin.pdf', mimeType: 'application/pdf', buffer: await pdf(text) });
-  await page.getByTestId('terms-publish').click();
-  await expect(page.getByTestId('terms-msg')).toBeVisible({ timeout: 30_000 });
+// T&Cs are published from "Your documents" (the Terms page's own upload form is gone).
+async function publishPolishTerms(page: Page, text: string, n: number) {
+  const box = page.getByTestId('your-docs');
+  const name = `e2e-regulamin-v${n}.pdf`;
+  await box.getByTestId('your-docs-files').setInputFiles({ name, mimeType: 'application/pdf', buffer: await pdf(text) });
+  const pending = box.getByTestId('your-docs-pending-file').filter({ hasText: name });
+  await pending.getByTestId('your-docs-pending-kind').selectOption('terms');
+  await pending.getByTestId('your-docs-pending-locale').selectOption('pl');
+  await box.getByTestId('your-docs-upload').click();
+  const doc = box.getByTestId('your-docs-doc').filter({ hasText: name });
+  await expect(doc).toHaveCount(1, { timeout: 30_000 });
+  await doc.getByTestId('your-docs-terms').click();
+  await expect(doc.getByTestId('your-docs-doc-msg')).toHaveAttribute('data-ok', 'true', { timeout: 30_000 });
 }
 const polish = async () => ((await db.from('legal_documents').select('version, retired_at').eq('company_id', DEMO_COMPANY_ID)
   .eq('kind', 'terms').eq('locale', 'pl').order('version')).data ?? []) as { version: number; retired_at: string | null }[];
@@ -199,9 +215,9 @@ test('a published T&C version nobody accepted can be deleted; the one before is 
   try {
     await page.goto(`/${LOCALE}/staff/settings/terms`);
     await expect(page.getByTestId('terms-versions')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
-    await publishPolishTerms(page, `E2E regulamin v1 ${Date.now()}`);
+    await publishPolishTerms(page, `E2E regulamin v1 ${Date.now()}`, 1);
     await expect(page.getByTestId('terms-row-pl-1')).toBeVisible({ timeout: 20_000 });
-    await publishPolishTerms(page, `E2E regulamin v2 ${Date.now()}`);
+    await publishPolishTerms(page, `E2E regulamin v2 ${Date.now()}`, 2);
     await expect(page.getByTestId('terms-row-pl-2')).toBeVisible({ timeout: 20_000 });
 
     page.once('dialog', (d) => d.accept());

@@ -2323,7 +2323,12 @@
     "discard": "Odrzuć",
     "saveAllHint": "Jeden przycisk Zapisz dla wszystkich kart tej strony.",
     "leaveConfirm": "Na tej stronie są niezapisane zmiany. Wyjść bez zapisywania?",
-    "tabUnsaved": "niezapisane zmiany"
+    "tabUnsaved": "niezapisane zmiany",
+    "docsMoved": {
+      "title": "Twoje dokumenty",
+      "help": "Regulamin i umowę przesyłasz teraz w jednym miejscu: Regulamin i umowy najmu. Stamtąd CamperFlow pokazuje regulamin gościom, tworzy szablon umowy i wypełnia ustawienia, ceny, dodatki i FAQ.",
+      "open": "Otwórz Regulamin i umowy najmu"
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "Brak kodu rezerwacji",
@@ -4390,7 +4395,7 @@
   "staffTerms": {
     "back": "Powrót do ustawień firmy",
     "title": "Regulamin i umowy najmu",
-    "subtitle": "Goście akceptują ten regulamin, wysyłając prośbę o rezerwację. Prześlij jeden plik PDF na język; goście bez swojego języka otrzymają Twój język domyślny.",
+    "subtitle": "Regulamin i umowę prześlij raz, poniżej w „Twoje dokumenty”; to jedyne miejsce na nie. „Pokaż gościom jako mój regulamin” publikuje PDF regulaminu jako nową wersję, a goście akceptują go, wysyłając prośbę o rezerwację. Goście bez swojego języka otrzymają Twój język domyślny.",
     "upload": {
       "title": "Opublikuj nową wersję",
       "help": "Nowa wersja dotyczy tylko nowych próśb. Wysłane już prośby zachowują wersję zaakceptowaną przez gościa.",
@@ -6074,6 +6079,35 @@
       "terms": "Nie udało się opublikować pliku dla gości. Spróbuj ponownie.",
       "termsTooLarge": "Ten PDF ma ponad 4 MB; regulamin dla gości musi być mniejszy.",
       "contract": "Nie udało się utworzyć szablonu z tej umowy. Spróbuj ponownie."
+    },
+    "next": {
+      "title": "Co wypełnią Twoje dokumenty",
+      "help": "Prześlij raz tutaj; CamperFlow użyje dokumentów wszędzie, gdzie się da. Przejdź tę listę po kolei.",
+      "terms": {
+        "done": "Regulamin jest pokazywany gościom.",
+        "todo": "Regulamin nie jest jeszcze pokazywany gościom: przy PDF regulaminu naciśnij „Pokaż gościom jako mój regulamin”."
+      },
+      "contract": {
+        "done": "Szablon umowy jest gotowy.",
+        "todo": "Brak szablonu umowy: przy umowie naciśnij „Zrób z tego mój szablon umowy”, potem sprawdź go i opublikuj.",
+        "link": "Otwórz edytor umowy"
+      },
+      "settings": {
+        "done": "Dane firmy i zasady najmu sprawdzone.",
+        "todo": "Dane firmy i zasady najmu: naciśnij „Odczytaj moje dokumenty”, potem zatwierdź ✓ lub popraw każdą wartość."
+      },
+      "prices": {
+        "todo": "Ceny: dodaj te znalezione w Twoich dokumentach.",
+        "link": "Otwórz Cennik"
+      },
+      "extras": {
+        "todo": "Dodatki i opłaty: dodaj te znalezione w Twoich dokumentach.",
+        "link": "Otwórz Dodatki i opłaty"
+      },
+      "faq": {
+        "todo": "FAQ dla gości: dodaj pytania znalezione w Twoich dokumentach.",
+        "link": "Otwórz Treści dla gości"
+      }
     }
   },
   "foundLists": {
@@ -6107,7 +6141,7 @@
       "unreachable": "Nie udało się otworzyć strony. Sprawdź adres i spróbuj ponownie.",
       "too_large": "Strona jest zbyt duża do przeczytania.",
       "not_html": "Na tej stronie nie ma czytelnego tekstu.",
-      "no_documents": "Nie przesłano jeszcze dokumentów. Prześlij je w przewodniku (krok 1: Twoje dokumenty).",
+      "no_documents": "Nie przesłano jeszcze dokumentów. Prześlij je w Regulamin i umowy najmu → Twoje dokumenty.",
       "not_configured": "Czytanie jest teraz niedostępne.",
       "failed": "Czytanie się nie udało. Spróbuj ponownie.",
       "price": "Sprawdź ceny: każda potrzebuje kwoty powyżej 0 (lub Bezpłatnie)."
@@ -6128,7 +6162,9 @@
       "booking": "Raz za rezerwację"
     },
     "pricesThenSave": "Wpisane ceny pojawią się w kartach poniżej. Zapisz je przyciskiem Zapisz ceny.",
-    "faqThenSave": "Dodane pytania trafią do FAQ ({lang}) poniżej. Zapisz je przyciskiem Zapisz zmiany."
+    "faqThenSave": "Dodane pytania trafią do FAQ ({lang}) poniżej. Zapisz je przyciskiem Zapisz zmiany.",
+    "docsPlace": "Dokumenty przesyłasz lub zmieniasz w jednym miejscu:",
+    "docsPlaceLink": "Regulamin i umowy najmu → Twoje dokumenty"
   },
   "customerImport": {
     "back": "Wróć do klientów",
