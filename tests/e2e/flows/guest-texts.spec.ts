@@ -85,6 +85,8 @@ test('empty texts start with the suggestion; deposit days and FAQ link save', as
 
   const days = page.getByTestId('deposit-return-days');
   await page.locator('details', { has: days }).locator('summary').click();
+  // The help text shows the placeholder literally (it used to show the message key instead).
+  await expect(page.getByText('Used in the return text ({deposit_return})')).toBeVisible();
   await days.fill('3');
   await page.getByTestId('guest-content-tab-guide').click();
   const faq = page.getByTestId('faq-url-input');

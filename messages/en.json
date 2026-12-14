@@ -2057,7 +2057,7 @@
     "depositReturn": {
       "label": "Deposit returned within (days)",
       "working": "Working days",
-      "help": "Used in the return text ({deposit_return}). Leave empty if you don't say.",
+      "help": "Used in the return text ('{deposit_return}'). Leave empty if you don't say.",
       "notSet": "Deposit return time not set.",
       "value": "Deposit returned within {days} days",
       "valueWorking": "Deposit returned within {days} working days",

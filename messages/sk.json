@@ -2057,7 +2057,7 @@
     "depositReturn": {
       "label": "Kaucia vrátená do (dní)",
       "working": "Pracovné dni",
-      "help": "Použije sa v texte k vráteniu ({deposit_return}). Nechajte prázdne, ak to neuvádzate.",
+      "help": "Použije sa v texte k vráteniu ('{deposit_return}'). Nechajte prázdne, ak to neuvádzate.",
       "notSet": "Lehota vrátenia zálohy nie je nastavená.",
       "value": "Záloha vrátená do {days} dní",
       "valueWorking": "Záloha vrátená do {days} pracovných dní",

@@ -2057,7 +2057,7 @@
     "depositReturn": {
       "label": "Kaucja zwracana w ciągu (dni)",
       "working": "Dni robocze",
-      "help": "Używane w tekście o zwrocie ({deposit_return}). Zostaw puste, jeśli tego nie podajesz.",
+      "help": "Używane w tekście o zwrocie ('{deposit_return}'). Zostaw puste, jeśli tego nie podajesz.",
       "notSet": "Termin zwrotu kaucji nie jest ustawiony.",
       "value": "Kaucja zwracana w ciągu {days} dni",
       "valueWorking": "Kaucja zwracana w ciągu {days} dni roboczych",

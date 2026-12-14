@@ -2057,7 +2057,7 @@
     "depositReturn": {
       "label": "Kaution zurück innerhalb von (Tagen)",
       "working": "Werktage",
-      "help": "Wird im Rückgabetext verwendet ({deposit_return}). Leer lassen, wenn Sie es nicht angeben.",
+      "help": "Wird im Rückgabetext verwendet ('{deposit_return}'). Leer lassen, wenn Sie es nicht angeben.",
       "notSet": "Rückgabefrist der Kaution nicht festgelegt.",
       "value": "Kaution zurück innerhalb von {days} Tagen",
       "valueWorking": "Kaution zurück innerhalb von {days} Werktagen",
