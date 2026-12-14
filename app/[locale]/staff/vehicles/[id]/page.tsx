@@ -202,7 +202,7 @@ export default function VehicleDetailPage({
   } | null>(null);
 
   // Change this one key to update the displayed sync schedule site-wide (e.g. "interval1h" on Pro).
-  const CRON_SCHEDULE_KEY = "cronScheduleLabel" as const;
+  const CRON_SCHEDULE_KEY = "interval1h" as const; // hourly since 2026-12-14 (vercel.json)
 
   const formatDate = (dateStr: string | null): string => {
     if (!dateStr) return "—";

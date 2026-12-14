@@ -13,3 +13,10 @@ test('the iCal import job runs every hour', () => {
   // The other nightly jobs keep their times.
   expect(cfg.crons.find((c) => c.path === '/api/cron/payments')?.schedule).toBe('0 7 * * *');
 });
+
+test('the vehicle page says "Every hour" for the automatic import', () => {
+  const page = readFileSync(join(process.cwd(), 'app', '[locale]', 'staff', 'vehicles', '[id]', 'page.tsx'), 'utf8');
+  expect(page).toContain('const CRON_SCHEDULE_KEY = "interval1h"');
+  const en = JSON.parse(readFileSync(join(process.cwd(), 'messages', 'en.json'), 'utf8'));
+  expect(JSON.stringify(en)).toContain('"interval1h":"Every hour"');
+});
