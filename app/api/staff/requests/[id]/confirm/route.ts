@@ -11,6 +11,7 @@ import { requestNext } from '@/lib/payments/server'
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const STATUS: Record<string, number> = {
   no_permission: 403, not_found: 404, not_pending: 409, expired: 409, dates_taken: 409, invalid_price: 400, invalid_input: 400,
+  blocked_client: 409,
 }
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -33,6 +34,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     p_price: price,
     p_note: note || null,
   })
+  // Migration 179: the database refuses to confirm a request from a blocked client.
+  if (error && String(error.message ?? '').includes('blocked_client')) {
+    return NextResponse.json({ error: 'blocked_client' }, { status: 409 })
+  }
   if (error) {
     console.error('[requests/confirm] failed', error)
     return NextResponse.json({ error: 'server_error' }, { status: 500 })

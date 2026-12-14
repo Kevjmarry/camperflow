@@ -11,6 +11,8 @@ import { useTranslations } from "next-intl";
 import BackLink from "@/components/staff/BackLink";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import { isPlaceholderName, isPlaceholderPhone } from "@/lib/customers/placeholders";
+import { CONTACT_FILTERS, filterContacts, type ContactFilter } from "@/lib/customers/contactFilters";
+import ContactRowEditor from "@/components/staff/customers/ContactRowEditor";
 
 // Clients list (density audit, Kevin 2026-12-07): grouped by what matters today — on rent now,
 // coming up, recent guests, everyone else (folded). Phones get a card per client, wide screens a
@@ -26,6 +28,8 @@ interface Customer {
   marketing_opt_out_at: string | null;
   /** "Don't rent / don't contact" flag set by a manager (145). */
   do_not_contact_at: string | null;
+  /** Friends & family: their bookings are free stays (179). */
+  friends_family_at: string | null;
 }
 
 interface BookingRow {
@@ -94,6 +98,10 @@ export default function CustomersPage() {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
   const [composing, setComposing] = useState(false);
+  // Contacts cleanup (179): edit in the list, and filters to find what needs fixing.
+  const [companyId, setCompanyId] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [filter, setFilter] = useState<ContactFilter>("all");
 
   useEffect(() => {
     async function load() {
@@ -121,7 +129,7 @@ export default function CustomersPage() {
           return out;
         };
         const [cs, bs, vs, st, cm] = await Promise.all([
-          all<Customer>((from) => supabase.from("customers").select("id, full_name, email, phone, created_at, marketing_opt_out_at, do_not_contact_at")
+          all<Customer>((from) => supabase.from("customers").select("id, full_name, email, phone, created_at, marketing_opt_out_at, do_not_contact_at, friends_family_at")
             .eq("company_id", companyId).order("id").range(from, from + 999)),
           all<BookingRow>((from) => supabase.from("bookings").select("customer_id, status, pickup_at, return_at, vehicle_id")
             .eq("company_id", companyId).not("customer_id", "is", null).not("status", "in", "(cancelled,blocked,draft)")
@@ -131,6 +139,7 @@ export default function CustomersPage() {
           supabase.rpc("current_staff_can_manage"),
         ]);
         setCanManage(cm.data === true);
+        setCompanyId(companyId);
         const s = st.data as { rebook_discount_enabled: boolean | null; rebook_discount_percent: number | null } | null;
         setReturningPercent(s?.rebook_discount_enabled && s.rebook_discount_percent != null ? Number(s.rebook_discount_percent) : null);
         setCustomers(cs);
@@ -161,6 +170,23 @@ export default function CustomersPage() {
   const flagged = (c: Customer) => !!c.do_not_contact_at;
   const noOffers = (c: Customer) => flagged(c) || !!c.marketing_opt_out_at;
   const byId = useMemo(() => new Map(customers.map((c) => [c.id, c])), [customers]);
+  const familyBadge = (c: Customer) => c.friends_family_at ? (
+    <span data-testid={`customer-family-${c.id}`} style={{ fontSize: "11px", fontWeight: 600, padding: "1px 6px", borderRadius: 999, background: "rgb(var(--accent) / 0.12)", color: "rgb(var(--accent))", whiteSpace: "nowrap" }}>
+      {t("list.family")}
+    </span>
+  ) : null;
+  const editButton = (c: Customer) => editing !== c.id && (
+    <button type="button" data-testid={`customer-edit-${c.id}`} aria-label={t("edit.open", { name: cleanName(c.full_name) || "—" })} title={t("edit.open", { name: cleanName(c.full_name) || "—" })}
+      onClick={() => setEditing(c.id)}
+      style={{ background: "none", border: "1px solid rgb(var(--border))", borderRadius: 6, cursor: "pointer", padding: "2px 8px", fontSize: "13px", color: "rgb(var(--muted))", minHeight: 28, flexShrink: 0 }}>
+      ✎
+    </button>
+  );
+  const editor = (c: Customer) => (
+    <ContactRowEditor supabase={supabase} companyId={companyId} contact={c}
+      onCancel={() => setEditing(null)}
+      onSaved={(s) => { setCustomers((prev) => prev.map((x) => (x.id === c.id ? { ...x, ...s } : x))); setEditing(null); }} />
+  );
   const contactBadge = (c: Customer) => flagged(c) ? (
     <span data-testid={`customer-dnc-${c.id}`} style={{ fontSize: "11px", fontWeight: 600, padding: "1px 6px", borderRadius: 999, background: "rgb(var(--danger) / 0.12)", color: "rgb(var(--danger))", whiteSpace: "nowrap" }}>
       {t("list.doNotContact")}
@@ -216,6 +242,16 @@ export default function CustomersPage() {
         (c.phone ?? "").toLowerCase().includes(q))
     : rows, [rows, q]);
 
+  // A filter (179) shows one flat list, sorted for the job (by name; shared phones side by side).
+  const filteredFlat = useMemo(() => {
+    if (filter === "all") return [];
+    const rowOf = new Map(filtered.map((r) => [r.customer.id, r]));
+    return filterContacts(filtered.map((r) => r.customer), filter, (c) => cleanName(c.full_name))
+      .map((c) => rowOf.get(c.id)!);
+  }, [filtered, filter]);
+  const filterCount = useMemo(() => Object.fromEntries(CONTACT_FILTERS.map((f) => [f,
+    f === "all" ? customers.length : filterContacts(customers, f, (c) => cleanName(c.full_name)).length])) as Record<ContactFilter, number>, [customers]);
+
   const grouped = useMemo(() => {
     const g: Record<Group, Row[]> = { onRent: [], upcoming: [], recent: [], other: [] };
     for (const r of filtered) g[r.group].push(r);
@@ -243,7 +279,7 @@ export default function CustomersPage() {
   const th: React.CSSProperties = { padding: "var(--space-2) var(--space-3)", fontWeight: 500 };
   const td: React.CSSProperties = { padding: "var(--space-3)", color: "rgb(var(--text))" };
 
-  const renderGroup = (g: Group, list: Row[]) => (
+  const renderGroup = (g: Group | "filtered", list: Row[]) => (
     <div data-testid={`customers-group-${g}`} data-count={list.length} style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
       {/* Phones: one card per client */}
       <div className="customers-cards" style={{ flexDirection: "column", gap: "var(--space-2)" }}>
@@ -256,13 +292,17 @@ export default function CustomersPage() {
                 {cleanName(r.customer.full_name) || "—"}
               </Link>
               <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                {familyBadge(r.customer)}
                 {contactBadge(r.customer)}
                 {badge(r.customer.id)}
                 <span style={{ fontSize: "12px", color: "rgb(var(--muted))", whiteSpace: "nowrap" }}>{t("list.trips", { n: r.trips })}</span>
+                {editButton(r.customer)}
               </span>
             </div>
+            {editing === r.customer.id && editor(r.customer)}
             {focusText(r) && <span style={{ fontSize: "13px", color: "rgb(var(--text))" }}>{focusText(r)}</span>}
-            {r.customer.phone && (
+            {editing !== r.customer.id && !r.customer.email && <span data-testid={`customer-no-email-${r.customer.id}`} style={{ fontSize: "12px", color: "rgb(var(--muted))" }}>{t("list.noEmail")}</span>}
+            {editing !== r.customer.id && r.customer.phone && (
               <span style={{ display: "flex", gap: "var(--space-3)", alignItems: "baseline", flexWrap: "wrap" }}>
                 <a href={`tel:${r.customer.phone.replace(/\s+/g, "")}`} style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{r.customer.phone}</a>
                 {wa(r.customer.id, r.customer.phone)}
@@ -281,17 +321,25 @@ export default function CustomersPage() {
               <th style={th}>{t("table.phone")}</th>
               <th style={th}>{t("table.email")}</th>
               <th style={th}>{t("table.trips")}</th>
+              <th style={{ ...th, width: 1 }}><span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>{t("edit.column")}</span></th>
             </tr>
           </thead>
           <tbody>
             {list.map((r) => (
               <tr key={r.customer.id} data-testid={`customer-row-${r.customer.id}`} data-flagged={flagged(r.customer) ? "true" : "false"}
-                style={{ borderBottom: "1px solid rgb(var(--border))", opacity: flagged(r.customer) ? 0.6 : 1 }}>
+                style={{ borderBottom: "1px solid rgb(var(--border))", opacity: flagged(r.customer) && editing !== r.customer.id ? 0.6 : 1 }}>
+                {editing === r.customer.id ? (
+                  <td style={td} colSpan={6}>
+                    <strong style={{ display: "block", marginBottom: 6 }}>{cleanName(r.customer.full_name) || "—"}</strong>
+                    {editor(r.customer)}
+                  </td>
+                ) : (<>
                 <td style={td}>
                   {pick(r.customer.id, cleanName(r.customer.full_name))}{selecting && " "}
                   <Link href={`/${locale}/staff/customers/${r.customer.id}`} style={{ color: "rgb(var(--accent))", textDecoration: "none", fontWeight: 500 }}>
                     {cleanName(r.customer.full_name) || "—"}
                   </Link>{" "}
+                  {familyBadge(r.customer)}{" "}
                   {contactBadge(r.customer)}{" "}
                   {badge(r.customer.id)}
                 </td>
@@ -299,6 +347,8 @@ export default function CustomersPage() {
                 <td style={{ ...td, whiteSpace: "nowrap" }}>{r.customer.phone ?? "—"}{r.customer.phone && !flagged(r.customer) && whatsappLink(r.customer.phone) && " · "}{wa(r.customer.id, r.customer.phone)}</td>
                 <td style={td}>{r.customer.email ?? "—"}</td>
                 <td style={td} data-testid={`customer-trips-${r.customer.id}`}>{r.trips}</td>
+                <td style={{ ...td, textAlign: "right" }}>{editButton(r.customer)}</td>
+                </>)}
               </tr>
             ))}
           </tbody>
@@ -366,12 +416,32 @@ export default function CustomersPage() {
             style={{ width: "100%", maxWidth: "360px", minHeight: "36px", padding: "var(--space-2) var(--space-3)" }}
           />
 
+          {customers.length > 0 && (
+            <div role="group" aria-label={t("filter.label")} data-testid="customers-filters" style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+              {CONTACT_FILTERS.map((f) => (
+                <button key={f} type="button" data-testid={`customers-filter-${f}`} data-count={filterCount[f]} aria-pressed={filter === f}
+                  onClick={() => setFilter(f)}
+                  className={filter === f ? "btn btn-primary" : "btn btn-secondary"}
+                  style={{ fontSize: "13px", padding: "4px 12px", minHeight: 32 }}>
+                  {t(`filter.${f}`)} <span style={{ opacity: 0.75 }}>({filterCount[f]})</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {filter !== "all" && (
+            <p data-testid="customers-filter-help" style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))" }}>{t(`filter.help.${filter}`)}</p>
+          )}
+
           {loading ? (
             <div style={{ padding: "var(--space-8)", textAlign: "center", color: "rgb(var(--muted))" }}>{t("loading")}</div>
           ) : customers.length === 0 ? (
             <div style={{ padding: "var(--space-10)", textAlign: "center", color: "rgb(var(--muted))", border: "1px dashed rgb(var(--border))", borderRadius: "var(--radius-md)" }}>
               {t("empty")}
             </div>
+          ) : filter !== "all" ? (
+            filteredFlat.length === 0
+              ? <div data-testid="customers-filter-empty" style={{ padding: "var(--space-8)", textAlign: "center", color: "rgb(var(--muted))" }}>{t("filter.empty")}</div>
+              : renderGroup("filtered", filteredFlat)
           ) : filtered.length === 0 ? (
             <div style={{ padding: "var(--space-8)", textAlign: "center", color: "rgb(var(--muted))" }}>{t("noResults")}</div>
           ) : (

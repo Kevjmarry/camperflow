@@ -2976,7 +2976,8 @@
         "onRent": "Fahrzeug · Rückgabe",
         "upcoming": "Fahrzeug · Abholung",
         "recent": "Letzte Reise",
-        "other": "Reisen"
+        "other": "Reisen",
+        "filtered": "Buchungen"
       },
       "onRentUntil": "{vehicle} · zurück {date}",
       "pickupOn": "{vehicle} · Abholung {date}",
@@ -2987,7 +2988,9 @@
       "returning": "{percent} % Stammgast",
       "whatsapp": "WhatsApp",
       "doNotContact": "Nicht kontaktieren",
-      "noMarketing": "Keine Angebote"
+      "noMarketing": "Keine Angebote",
+      "family": "Freunde & Familie",
+      "noEmail": "Keine E-Mail"
     },
     "offer": {
       "start": "Angebot senden",
@@ -3023,7 +3026,39 @@
       },
       "cannotPick": "Hat Angebote abbestellt oder ist als „nicht kontaktieren“ markiert"
     },
-    "importButton": "Kunden importieren"
+    "importButton": "Kunden importieren",
+    "edit": {
+      "open": "{name} bearbeiten",
+      "column": "Bearbeiten",
+      "name": "Name",
+      "email": "E-Mail",
+      "phone": "Telefon",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "errors": {
+        "name_required": "Bitte einen Namen eingeben.",
+        "email_invalid": "Diese E-Mail sieht nicht richtig aus.",
+        "too_long": "Ein Feld ist zu lang.",
+        "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+      }
+    },
+    "filter": {
+      "label": "Anzeigen",
+      "all": "Alle",
+      "noEmail": "Keine E-Mail",
+      "noPhone": "Kein Telefon",
+      "sharedPhone": "Gleiche Nummer",
+      "blocked": "Nicht kontaktieren",
+      "family": "Freunde & Familie",
+      "empty": "Niemand hier. Alles ordentlich.",
+      "help": {
+        "noEmail": "Kunden ohne E-Mail, A–Z. Mit ✎ ergänzen.",
+        "noPhone": "Kunden ohne Telefonnummer, A–Z. Mit ✎ ergänzen.",
+        "sharedPhone": "Eine Platzhalter-Nummer (+421 000 000 000) oder eine Nummer, die mehrere Kunden haben, nebeneinander. Nummer mit ✎ korrigieren oder das Duplikat öffnen und zusammenführen.",
+        "blocked": "Kunden mit „Nicht vermieten / nicht kontaktieren“. Ihre Anfragen können nicht bestätigt werden.",
+        "family": "Freunde & Familie: ihre Buchungen sind kostenlose Aufenthalte."
+      }
+    }
   },
   "staffCustomerDetail": {
     "notFound": "Kunde nicht gefunden.",
@@ -3116,6 +3151,36 @@
         "reasonPlaceholder": "z. B. Schaden nicht bezahlt, unhöflich",
         "help": "Der Kunde bleibt in der Liste, kann aber keine Angebote erhalten, hat keinen WhatsApp-Link, und Buchungen und Anfragen zeigen eine Warnung.",
         "set": "Kunde markieren"
+      },
+      "name": "Name",
+      "family": {
+        "badge": "Freunde & Familie",
+        "manage": "Freunde & Familie…",
+        "manageOn": "Freunde & Familie ist an",
+        "help": "Ihre Buchungen werden kostenlos: kein Preis, keine Zahlungsanforderungen oder Proformas, keine Rechnungserinnerungen und keine Kaution (auf einer Buchung kann man sie trotzdem anfordern). App, Vertrag und Check-in bleiben.",
+        "on": "Als Freunde & Familie markieren",
+        "off": "Freunde & Familie beenden",
+        "applyUpcoming": "Auch ihre kommenden Buchungen kostenlos machen"
+      },
+      "merge": {
+        "title": "Zusammenführen oder löschen",
+        "help": "Ein Duplikat? In den richtigen Kunden zusammenführen: die Buchungen wandern mit, leere Angaben werden ergänzt, Notizen bleiben, dann wird dieser gelöscht.",
+        "search": "Zusammenführen mit",
+        "searchPlaceholder": "Name, E-Mail oder Telefon",
+        "willMerge": "{n, plural, =0 {{from} hat keine Buchungen.} one {# Buchung wechselt von {from} zu {into}.} other {# Buchungen wechseln von {from} zu {into}.}} Dann wird {from} gelöscht.",
+        "confirm": "{from} mit {into} zusammenführen? {n, plural, =0 {} one {# Buchung wechselt.} other {# Buchungen wechseln.}} Das lässt sich nicht rückgängig machen.",
+        "button": "Zusammenführen",
+        "done": "Zusammengeführt. Buchungen und Angaben des Duplikats sind jetzt bei diesem Kunden.",
+        "delete": "Kunden löschen",
+        "deleteConfirm": "{name} löschen? Das lässt sich nicht rückgängig machen.",
+        "deleteHasBookings": "{n, plural, one {Dieser Kunde hat # Buchung} other {Dieser Kunde hat # Buchungen}} und kann nicht gelöscht werden. Mit dem richtigen Kunden zusammenführen oder „Nicht vermieten / nicht kontaktieren“ setzen.",
+        "errors": {
+          "failed": "Das hat nicht geklappt. Bitte erneut versuchen.",
+          "not_allowed": "Nur Manager können das.",
+          "not_found": "Kunde nicht gefunden. Seite neu laden.",
+          "invalid_input": "Bitte einen anderen Kunden wählen.",
+          "has_bookings": "Dieser Kunde hat Buchungen: bitte zusammenführen."
+        }
       }
     }
   },
@@ -3723,7 +3788,8 @@
       "expired": "Diese Anfrage ist abgelaufen.",
       "dates_taken": "Diese Daten sind inzwischen durch eine andere Buchung belegt.",
       "invalid_price": "Bitte geben Sie einen gültigen Preis ein.",
-      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "blocked_client": "Dieser Kunde ist als „Nicht vermieten / nicht kontaktieren“ markiert. Die Anfrage kann nur abgelehnt werden."
     },
     "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher nimmt das Widget keine Buchungsanfragen an. Wenden Sie sich zur Aktivierung an CamperFlow.",
     "terms": {
@@ -3752,7 +3818,9 @@
       "delete": "Testanfrage löschen",
       "deleted": "Testanfrage gelöscht.",
       "deleteFailed": "Testanfrage konnte nicht gelöscht werden."
-    }
+    },
+    "blockedNoApprove": "Solange der Kunde markiert ist, kann die Anfrage nicht bestätigt werden. Ablehnen, oder ein Manager entfernt die Markierung im Kundenprofil.",
+    "familyNote": "Freunde & Familie: diese Buchung wird ein kostenloser Aufenthalt (keine Zahlungsanforderungen)."
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -5625,7 +5693,8 @@
       "not_pdf": "Bitte eine PDF-Datei wählen.",
       "too_big": "Die Datei ist zu groß (max. 10 MB).",
       "no_file": "Bitte eine Datei wählen.",
-      "upload_failed": "Hochladen fehlgeschlagen. Bitte erneut versuchen."
+      "upload_failed": "Hochladen fehlgeschlagen. Bitte erneut versuchen.",
+      "free_stay": "Kostenloser Aufenthalt: nur eine Kaution kann angefordert werden."
     }
   },
   "paymentSettings": {
@@ -6139,5 +6208,13 @@
         "managers": "Manager"
       }
     }
+  },
+  "bookingFreeStay": {
+    "title": "Kostenloser Aufenthalt (Freunde & Familie)",
+    "onHelp": "Nichts zu zahlen: keine Zahlungsanforderungen, Proformas, Rechnungserinnerungen oder Zahlungs-Pushes. App, Vertrag und Check-in bleiben.",
+    "offHelp": "Für Freunde & Familie ankreuzen: die Buchung kostet nichts, es gehen keine Zahlungsanforderungen raus.",
+    "deposit": "Trotzdem Kaution anfordern",
+    "saved": "Gespeichert.",
+    "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern."
   }
 }

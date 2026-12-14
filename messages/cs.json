@@ -2976,7 +2976,8 @@
         "onRent": "Vozidlo · vrácení",
         "upcoming": "Vozidlo · převzetí",
         "recent": "Poslední cesta",
-        "other": "Cesty"
+        "other": "Cesty",
+        "filtered": "Rezervace"
       },
       "onRentUntil": "{vehicle} · zpět {date}",
       "pickupOn": "{vehicle} · převzetí {date}",
@@ -2987,7 +2988,9 @@
       "returning": "{percent} % vracející se",
       "whatsapp": "WhatsApp",
       "doNotContact": "Nekontaktovat",
-      "noMarketing": "Bez nabídek"
+      "noMarketing": "Bez nabídek",
+      "family": "Přátelé a rodina",
+      "noEmail": "Bez e-mailu"
     },
     "offer": {
       "start": "Poslat nabídku",
@@ -3023,7 +3026,39 @@
       },
       "cannotPick": "Odhlásil(a) se z nabídek nebo je označen(a) „nekontaktovat“"
     },
-    "importButton": "Importovat klienty"
+    "importButton": "Importovat klienty",
+    "edit": {
+      "open": "Upravit {name}",
+      "column": "Upravit",
+      "name": "Jméno",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "save": "Uložit",
+      "cancel": "Zrušit",
+      "errors": {
+        "name_required": "Zadejte jméno.",
+        "email_invalid": "Tento e-mail nevypadá správně.",
+        "too_long": "Některé pole je příliš dlouhé.",
+        "failed": "Nepodařilo se uložit. Zkuste to znovu."
+      }
+    },
+    "filter": {
+      "label": "Zobrazit",
+      "all": "Všichni",
+      "noEmail": "Bez e-mailu",
+      "noPhone": "Bez telefonu",
+      "sharedPhone": "Stejné číslo",
+      "blocked": "Nekontaktovat",
+      "family": "Přátelé a rodina",
+      "empty": "Nikdo. Vše v pořádku.",
+      "help": {
+        "noEmail": "Klienti bez e-mailu, A–Z. Doplňte přes ✎.",
+        "noPhone": "Klienti bez telefonního čísla, A–Z. Doplňte přes ✎.",
+        "sharedPhone": "Výplňové číslo (+421 000 000 000) nebo číslo, které má více klientů, vedle sebe. Opravte číslo přes ✎, nebo otevřete duplikát a slučte ho.",
+        "blocked": "Klienti označení „nepronajímat / nekontaktovat“. Jejich žádosti nelze potvrdit.",
+        "family": "Přátelé a rodina: jejich rezervace jsou pobyty zdarma."
+      }
+    }
   },
   "staffCustomerDetail": {
     "notFound": "Zákazník nenalezen.",
@@ -3116,6 +3151,36 @@
         "reasonPlaceholder": "např. nezaplacená škoda, nevhodné chování",
         "help": "Klient zůstane v seznamu, ale nelze ho vybrat pro nabídky, nemá odkaz na WhatsApp a rezervace a poptávky od něj zobrazí upozornění.",
         "set": "Označit klienta"
+      },
+      "name": "Jméno",
+      "family": {
+        "badge": "Přátelé a rodina",
+        "manage": "Přátelé a rodina…",
+        "manageOn": "Přátelé a rodina je zapnuto",
+        "help": "Jejich rezervace budou zdarma: bez ceny, bez výzev k platbě a zálohových faktur, bez připomínek faktur a bez kauce (na rezervaci ji můžete i tak vyžádat). Aplikaci, smlouvu a check-in dostanou jako ostatní.",
+        "on": "Označit jako přátelé a rodina",
+        "off": "Zrušit přátelé a rodina",
+        "applyUpcoming": "I jejich nadcházející rezervace udělat zdarma"
+      },
+      "merge": {
+        "title": "Sloučit nebo smazat",
+        "help": "Je to duplikát? Slučte ho se správným klientem: rezervace se přesunou, prázdné údaje se doplní, poznámky zůstanou a tento se pak smaže.",
+        "search": "Sloučit s",
+        "searchPlaceholder": "Jméno, e-mail nebo telefon",
+        "willMerge": "{n, plural, =0 {{from} nemá rezervace.} one {# rezervace se přesune z {from} na {into}.} few {# rezervace se přesunou z {from} na {into}.} other {# rezervací se přesune z {from} na {into}.}} Potom se {from} smaže.",
+        "confirm": "Sloučit {from} s {into}? {n, plural, =0 {} one {Přesune se # rezervace.} few {Přesunou se # rezervace.} other {Přesune se # rezervací.}} Nelze to vrátit.",
+        "button": "Sloučit",
+        "done": "Sloučeno. Rezervace a údaje duplikátu jsou teď u tohoto klienta.",
+        "delete": "Smazat klienta",
+        "deleteConfirm": "Smazat {name}? Nelze to vrátit.",
+        "deleteHasBookings": "{n, plural, one {Tento klient má # rezervaci,} few {Tento klient má # rezervace,} other {Tento klient má # rezervací,}} proto ho nelze smazat. Slučte ho se správným klientem nebo ho označte „nepronajímat / nekontaktovat“.",
+        "errors": {
+          "failed": "Nepodařilo se. Zkuste to znovu.",
+          "not_allowed": "Tohle mohou jen manažeři.",
+          "not_found": "Klient nenalezen. Obnovte stránku.",
+          "invalid_input": "Vyberte jiného klienta.",
+          "has_bookings": "Tento klient má rezervace: slučte ho."
+        }
       }
     }
   },
@@ -3723,7 +3788,8 @@
       "expired": "Tato žádost vypršela.",
       "dates_taken": "Tento termín je už obsazen jinou rezervací.",
       "invalid_price": "Zadejte platnou cenu.",
-      "generic": "Něco se pokazilo. Zkuste to znovu."
+      "generic": "Něco se pokazilo. Zkuste to znovu.",
+      "blocked_client": "Tento klient je označen „nepronajímat / nekontaktovat“. Žádost lze jen zamítnout."
     },
     "addonOff": "Doplněk Online rezervace není pro vaši firmu aktivní, takže widget nepřijímá žádosti o rezervaci. Pro aktivaci kontaktujte CamperFlow.",
     "terms": {
@@ -3752,7 +3818,9 @@
       "delete": "Smazat testovací žádost",
       "deleted": "Testovací žádost smazána.",
       "deleteFailed": "Testovací žádost se nepodařilo smazat."
-    }
+    },
+    "blockedNoApprove": "Dokud je klient označen, žádost nelze potvrdit. Zamítněte ji, nebo manažer zruší označení v profilu klienta.",
+    "familyNote": "Přátelé a rodina: tato rezervace bude zdarma (bez výzev k platbě)."
   },
   "staffNotifications": {
     "back": "Zpět",
@@ -5625,7 +5693,8 @@
       "not_pdf": "Vyberte soubor PDF.",
       "too_big": "Soubor je příliš velký (max. 10 MB).",
       "no_file": "Vyberte soubor.",
-      "upload_failed": "Nahrávání selhalo. Zkuste to znovu."
+      "upload_failed": "Nahrávání selhalo. Zkuste to znovu.",
+      "free_stay": "Pobyt zdarma: lze vyžádat jen kauci."
     }
   },
   "paymentSettings": {
@@ -6139,5 +6208,13 @@
         "managers": "Manažeři"
       }
     }
+  },
+  "bookingFreeStay": {
+    "title": "Pobyt zdarma (přátelé a rodina)",
+    "onHelp": "Nic se neplatí: žádné výzvy k platbě, zálohové faktury, připomínky faktur ani notifikace o platbách. Host má i tak aplikaci, smlouvu a check-in.",
+    "offHelp": "Zaškrtněte pro přátele a rodinu: rezervace nic nestojí a neodejdou žádné výzvy k platbě.",
+    "deposit": "I tak vyžádat kauci",
+    "saved": "Uloženo.",
+    "saveFailed": "Nepodařilo se uložit. Měnit to mohou jen manažeři."
   }
 }

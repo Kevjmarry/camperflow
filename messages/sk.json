@@ -2976,7 +2976,8 @@
         "onRent": "Vozidlo · vrátenie",
         "upcoming": "Vozidlo · prevzatie",
         "recent": "Posledná cesta",
-        "other": "Cesty"
+        "other": "Cesty",
+        "filtered": "Rezervácie"
       },
       "onRentUntil": "{vehicle} · späť {date}",
       "pickupOn": "{vehicle} · prevzatie {date}",
@@ -2987,7 +2988,9 @@
       "returning": "{percent} % vracajúci sa",
       "whatsapp": "WhatsApp",
       "doNotContact": "Nekontaktovať",
-      "noMarketing": "Bez ponúk"
+      "noMarketing": "Bez ponúk",
+      "family": "Priatelia a rodina",
+      "noEmail": "Bez e-mailu"
     },
     "offer": {
       "start": "Poslať ponuku",
@@ -3023,7 +3026,39 @@
       },
       "cannotPick": "Odhlásil(a) sa z ponúk alebo je označený(á) „nekontaktovať“"
     },
-    "importButton": "Importovať klientov"
+    "importButton": "Importovať klientov",
+    "edit": {
+      "open": "Upraviť {name}",
+      "column": "Upraviť",
+      "name": "Meno",
+      "email": "E-mail",
+      "phone": "Telefón",
+      "save": "Uložiť",
+      "cancel": "Zrušiť",
+      "errors": {
+        "name_required": "Zadajte meno.",
+        "email_invalid": "Tento e-mail nevyzerá správne.",
+        "too_long": "Niektoré pole je príliš dlhé.",
+        "failed": "Nepodarilo sa uložiť. Skúste znova."
+      }
+    },
+    "filter": {
+      "label": "Zobraziť",
+      "all": "Všetci",
+      "noEmail": "Bez e-mailu",
+      "noPhone": "Bez telefónu",
+      "sharedPhone": "Rovnaké číslo",
+      "blocked": "Nekontaktovať",
+      "family": "Priatelia a rodina",
+      "empty": "Nikto. Všetko v poriadku.",
+      "help": {
+        "noEmail": "Klienti bez e-mailu, A–Z. Doplňte cez ✎.",
+        "noPhone": "Klienti bez telefónneho čísla, A–Z. Doplňte cez ✎.",
+        "sharedPhone": "Výplňové číslo (+421 000 000 000) alebo číslo, ktoré má viac klientov, vedľa seba. Opravte číslo cez ✎, alebo otvorte duplikát a zlúčte ho.",
+        "blocked": "Klienti označení „neprenajímať / nekontaktovať“. Ich žiadosti sa nedajú potvrdiť.",
+        "family": "Priatelia a rodina: ich rezervácie sú pobyty zadarmo."
+      }
+    }
   },
   "staffCustomerDetail": {
     "notFound": "Zákazník nenájdený.",
@@ -3116,6 +3151,36 @@
         "reasonPlaceholder": "napr. nezaplatená škoda, nevhodné správanie",
         "help": "Klient zostane v zozname, ale nedá sa vybrať pre ponuky, nemá odkaz na WhatsApp a rezervácie a dopyty od neho zobrazia upozornenie.",
         "set": "Označiť klienta"
+      },
+      "name": "Meno",
+      "family": {
+        "badge": "Priatelia a rodina",
+        "manage": "Priatelia a rodina…",
+        "manageOn": "Priatelia a rodina je zapnuté",
+        "help": "Ich rezervácie budú zadarmo: bez ceny, bez výziev na platbu a zálohových faktúr, bez pripomienok faktúr a bez kaucie (na rezervácii ju môžete aj tak vyžiadať). Aplikáciu, zmluvu a check-in dostanú ako ostatní.",
+        "on": "Označiť ako priatelia a rodina",
+        "off": "Zrušiť priatelia a rodina",
+        "applyUpcoming": "Aj ich nadchádzajúce rezervácie urobiť zadarmo"
+      },
+      "merge": {
+        "title": "Zlúčiť alebo vymazať",
+        "help": "Je to duplikát? Zlúčte ho so správnym klientom: rezervácie sa presunú, prázdne údaje sa doplnia, poznámky zostanú a tento sa potom vymaže.",
+        "search": "Zlúčiť s",
+        "searchPlaceholder": "Meno, e-mail alebo telefón",
+        "willMerge": "{n, plural, =0 {{from} nemá rezervácie.} one {# rezervácia sa presunie z {from} na {into}.} few {# rezervácie sa presunú z {from} na {into}.} other {# rezervácií sa presunie z {from} na {into}.}} Potom sa {from} vymaže.",
+        "confirm": "Zlúčiť {from} s {into}? {n, plural, =0 {} one {Presunie sa # rezervácia.} few {Presunú sa # rezervácie.} other {Presunie sa # rezervácií.}} Nedá sa to vrátiť.",
+        "button": "Zlúčiť",
+        "done": "Zlúčené. Rezervácie a údaje duplikátu sú teraz pri tomto klientovi.",
+        "delete": "Vymazať klienta",
+        "deleteConfirm": "Vymazať {name}? Nedá sa to vrátiť.",
+        "deleteHasBookings": "{n, plural, one {Tento klient má # rezerváciu,} few {Tento klient má # rezervácie,} other {Tento klient má # rezervácií,}} preto sa nedá vymazať. Zlúčte ho so správnym klientom alebo ho označte „neprenajímať / nekontaktovať“.",
+        "errors": {
+          "failed": "Nepodarilo sa. Skúste znova.",
+          "not_allowed": "Toto môžu len manažéri.",
+          "not_found": "Klient sa nenašiel. Obnovte stránku.",
+          "invalid_input": "Vyberte iného klienta.",
+          "has_bookings": "Tento klient má rezervácie: zlúčte ho."
+        }
       }
     }
   },
@@ -3723,7 +3788,8 @@
       "expired": "Táto žiadosť vypršala.",
       "dates_taken": "Tieto dátumy sú už obsadené inou rezerváciou.",
       "invalid_price": "Zadajte platnú cenu.",
-      "generic": "Niečo sa pokazilo. Skúste to znova."
+      "generic": "Niečo sa pokazilo. Skúste to znova.",
+      "blocked_client": "Tento klient je označený „neprenajímať / nekontaktovať“. Žiadosť sa dá len zamietnuť."
     },
     "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže widget neprijíma žiadosti o rezerváciu. Pre aktiváciu kontaktujte CamperFlow.",
     "terms": {
@@ -3752,7 +3818,9 @@
       "delete": "Zmazať testovaciu žiadosť",
       "deleted": "Testovacia žiadosť zmazaná.",
       "deleteFailed": "Testovaciu žiadosť sa nepodarilo zmazať."
-    }
+    },
+    "blockedNoApprove": "Kým je klient označený, žiadosť sa nedá potvrdiť. Zamietnite ju, alebo manažér zruší označenie v profile klienta.",
+    "familyNote": "Priatelia a rodina: táto rezervácia bude zadarmo (bez výziev na platbu)."
   },
   "staffNotifications": {
     "back": "Späť",
@@ -5625,7 +5693,8 @@
       "not_pdf": "Vyberte súbor PDF.",
       "too_big": "Súbor je príliš veľký (max. 10 MB).",
       "no_file": "Vyberte súbor.",
-      "upload_failed": "Nahrávanie zlyhalo. Skúste to znova."
+      "upload_failed": "Nahrávanie zlyhalo. Skúste to znova.",
+      "free_stay": "Pobyt zadarmo: dá sa vyžiadať len kaucia."
     }
   },
   "paymentSettings": {
@@ -6139,5 +6208,13 @@
         "managers": "Manažéri"
       }
     }
+  },
+  "bookingFreeStay": {
+    "title": "Pobyt zadarmo (priatelia a rodina)",
+    "onHelp": "Nič sa neplatí: žiadne výzvy na platbu, zálohové faktúry, pripomienky faktúr ani notifikácie o platbách. Hosť má aj tak aplikáciu, zmluvu a check-in.",
+    "offHelp": "Zaškrtnite pre priateľov a rodinu: rezervácia nič nestojí a neodídu žiadne výzvy na platbu.",
+    "deposit": "Aj tak vyžiadať kauciu",
+    "saved": "Uložené.",
+    "saveFailed": "Nepodarilo sa uložiť. Meniť to môžu len manažéri."
   }
 }

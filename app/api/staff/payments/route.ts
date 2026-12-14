@@ -9,7 +9,7 @@ import { createRequest, emailPaymentRequest, loadPaymentContext, requestNext } f
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
-const STATUS: Record<string, number> = { no_permission: 403, not_found: 404, booking_cancelled: 409, bad_amount: 400, bad_kind: 400, no_price: 409, no_pickup: 409 }
+const STATUS: Record<string, number> = { no_permission: 403, not_found: 404, booking_cancelled: 409, bad_amount: 400, bad_kind: 400, no_price: 409, no_pickup: 409, free_stay: 409 }
 const codeOf = (msg: string) => Object.keys(STATUS).find((k) => msg.includes(k)) ?? 'failed'
 
 export async function POST(request: NextRequest) {

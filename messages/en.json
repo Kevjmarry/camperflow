@@ -2976,7 +2976,8 @@
         "onRent": "Vehicle · return",
         "upcoming": "Vehicle · pickup",
         "recent": "Last trip",
-        "other": "Trips"
+        "other": "Trips",
+        "filtered": "Bookings"
       },
       "onRentUntil": "{vehicle} · back {date}",
       "pickupOn": "{vehicle} · pickup {date}",
@@ -2987,7 +2988,9 @@
       "returning": "{percent}% returning",
       "whatsapp": "WhatsApp",
       "doNotContact": "Don't contact",
-      "noMarketing": "No offers"
+      "noMarketing": "No offers",
+      "family": "Friends & family",
+      "noEmail": "No e-mail"
     },
     "offer": {
       "start": "Send offer",
@@ -3023,7 +3026,39 @@
       },
       "cannotPick": "Opted out of offers or flagged \"don't contact\""
     },
-    "importButton": "Import customers"
+    "importButton": "Import customers",
+    "edit": {
+      "open": "Edit {name}",
+      "column": "Edit",
+      "name": "Name",
+      "email": "E-mail",
+      "phone": "Phone",
+      "save": "Save",
+      "cancel": "Cancel",
+      "errors": {
+        "name_required": "Enter a name.",
+        "email_invalid": "That e-mail doesn't look right.",
+        "too_long": "One of the fields is too long.",
+        "failed": "Couldn't save. Please try again."
+      }
+    },
+    "filter": {
+      "label": "Show",
+      "all": "All",
+      "noEmail": "No e-mail",
+      "noPhone": "No phone",
+      "sharedPhone": "Shared phone",
+      "blocked": "Don't contact",
+      "family": "Friends & family",
+      "empty": "Nobody here. Nice and tidy.",
+      "help": {
+        "noEmail": "Clients without an e-mail, A–Z. Tap ✎ to add one.",
+        "noPhone": "Clients without a phone number, A–Z. Tap ✎ to add one.",
+        "sharedPhone": "A filler number (+421 000 000 000) or a number more than one client has, side by side. Fix the number with ✎, or open a duplicate and merge it.",
+        "blocked": "Clients marked \"don't rent / don't contact\". Their requests can't be approved.",
+        "family": "Friends & family: their bookings are free stays."
+      }
+    }
   },
   "staffCustomerDetail": {
     "notFound": "Customer not found.",
@@ -3116,6 +3151,36 @@
         "reasonPlaceholder": "e.g. damage not paid, rude to staff",
         "help": "The client stays in your list, but can't be picked for offers, has no WhatsApp link, and bookings and requests from them show a warning.",
         "set": "Flag client"
+      },
+      "name": "Name",
+      "family": {
+        "badge": "Friends & family",
+        "manage": "Friends & family…",
+        "manageOn": "Friends & family is on",
+        "help": "Their bookings become free stays: no price, no payment requests or pro formas, no invoice reminders and no deposit (you can still ask for one on a booking). They still get the guest app, the contract and check-in.",
+        "on": "Mark as friends & family",
+        "off": "Stop friends & family",
+        "applyUpcoming": "Also make their upcoming bookings free stays"
+      },
+      "merge": {
+        "title": "Merge or delete",
+        "help": "Is this a duplicate? Merge it into the right client: the bookings move across, empty details are filled in, notes are kept, then this one is deleted.",
+        "search": "Merge into",
+        "searchPlaceholder": "Name, e-mail or phone",
+        "willMerge": "{n, plural, =0 {{from} has no bookings.} one {# booking moves from {from} to {into}.} other {# bookings move from {from} to {into}.}} Then {from} is deleted.",
+        "confirm": "Merge {from} into {into}? {n, plural, =0 {} one {# booking moves across.} other {# bookings move across.}} This can't be undone.",
+        "button": "Merge",
+        "done": "Merged. The duplicate's bookings and details are now on this client.",
+        "delete": "Delete client",
+        "deleteConfirm": "Delete {name}? This can't be undone.",
+        "deleteHasBookings": "{n, plural, one {This client has # booking,} other {This client has # bookings,}} so it can't be deleted. Merge it into the right client, or mark it \"don't rent / don't contact\".",
+        "errors": {
+          "failed": "That didn't work. Please try again.",
+          "not_allowed": "Only managers can do this.",
+          "not_found": "Client not found. Reload the page.",
+          "invalid_input": "Pick another client.",
+          "has_bookings": "This client has bookings: merge it instead."
+        }
       }
     }
   },
@@ -3728,7 +3793,8 @@
       "expired": "This request has expired.",
       "dates_taken": "These dates are now taken by another booking.",
       "invalid_price": "Please enter a valid price.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "blocked_client": "This client is marked \"don't rent / don't contact\". The request can only be declined."
     },
     "addonOff": "The Online booking add-on is not active for your company, so the widget does not take booking requests. Contact CamperFlow to activate it.",
     "guests": "Travellers",
@@ -3752,7 +3818,9 @@
       "delete": "Delete test request",
       "deleted": "Test request deleted.",
       "deleteFailed": "Couldn't delete the test request."
-    }
+    },
+    "blockedNoApprove": "It can't be approved while the client is marked. Decline it, or a manager clears the mark on the client's profile.",
+    "familyNote": "Friends & family: this booking will be a free stay (no payment requests)."
   },
   "staffNotifications": {
     "back": "Back",
@@ -5625,7 +5693,8 @@
       "not_pdf": "Please choose a PDF file.",
       "too_big": "The file is too big (max 10 MB).",
       "no_file": "Please choose a file.",
-      "upload_failed": "Upload failed. Please try again."
+      "upload_failed": "Upload failed. Please try again.",
+      "free_stay": "This is a free stay: only a deposit can be requested."
     }
   },
   "paymentSettings": {
@@ -6139,5 +6208,13 @@
         "managers": "Managers"
       }
     }
+  },
+  "bookingFreeStay": {
+    "title": "Free stay (friends & family)",
+    "onHelp": "Nothing to pay: no payment requests, pro formas, invoice reminders or payment pushes. The guest still gets the app, the contract and check-in.",
+    "offHelp": "Tick for friends & family: the booking costs nothing and no payment requests go out.",
+    "deposit": "Ask for the deposit anyway",
+    "saved": "Saved.",
+    "saveFailed": "Couldn't save. Only managers can change this."
   }
 }
