@@ -1069,7 +1069,7 @@
           "agreedPriceInvalid": "Zadajte dohodnutú cenu ako číslo, napr. 1250 alebo 1250,50."
         },
         "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“.",
-        "familyNote": "Priatelia a rodina: táto rezervácia bude zadarmo (bez ceny a bez výziev na platbu).",
+        "familyNote": "Priatelia a rodina: táto rezervácia bude osobitná dohoda (začína na 0; manažér môže nastaviť zníženú cenu; nič o platbe sa neposiela automaticky).",
         "askDeposit": "Vyžiadať kauciu"
       }
     },
@@ -2864,7 +2864,7 @@
         "incomplete": "Označte každé vybavenie ako OK, poškodené alebo chýbajúce."
       }
     },
-    "freeStayNoDeposit": "Bez kaucie: pobyt zadarmo (priatelia a rodina)."
+    "freeStayNoDeposit": "Bez zálohy: osobitná dohoda (priatelia a rodina)."
   },
   "bookingsImport": {
     "backToBookings": "Späť na rezervácie",
@@ -3072,7 +3072,7 @@
         "noPhone": "Klienti bez telefónneho čísla, A–Z. Doplňte cez ✎.",
         "sharedPhone": "Výplňové číslo (+421 000 000 000) alebo číslo, ktoré má viac klientov, vedľa seba. Opravte číslo cez ✎, alebo otvorte duplikát a zlúčte ho.",
         "blocked": "Klienti označení „neprenajímať / nekontaktovať“. Ich žiadosti sa nedajú potvrdiť.",
-        "family": "Priatelia a rodina: ich rezervácie sú pobyty zadarmo."
+        "family": "Priatelia a rodina: ich rezervácie sú osobitné dohody."
       }
     }
   },
@@ -3173,10 +3173,10 @@
         "badge": "Priatelia a rodina",
         "manage": "Priatelia a rodina…",
         "manageOn": "Priatelia a rodina je zapnuté",
-        "help": "Ich rezervácie budú zadarmo: bez ceny, bez výziev na platbu a zálohových faktúr, bez pripomienok faktúr a bez kaucie (na rezervácii ju môžete aj tak vyžiadať). Aplikáciu, zmluvu a check-in dostanú ako ostatní.",
+        "help": "Ich rezervácie sa stanú osobitnými dohodami: začínajú na 0 a bez zálohy (o zálohu môžete stále požiadať pri rezervácii). Manažér môže nastaviť zníženú cenu a ručne pridať platbu, napríklad v hotovosti. CamperFlow im sám nikdy neposiela žiadosti o platbu, zálohové faktúry ani pripomienky faktúr. Stále dostanú aplikáciu pre hostí, zmluvu aj check-in.",
         "on": "Označiť ako priatelia a rodina",
         "off": "Zrušiť priatelia a rodina",
-        "applyUpcoming": "Aj ich nadchádzajúce rezervácie urobiť zadarmo"
+        "applyUpcoming": "Urobiť osobitnou dohodou aj ich nadchádzajúce rezervácie"
       },
       "merge": {
         "title": "Zlúčiť alebo vymazať",
@@ -3931,7 +3931,7 @@
       "deleteFailed": "Testovaciu žiadosť sa nepodarilo zmazať."
     },
     "blockedNoApprove": "Kým je klient označený, žiadosť sa nedá potvrdiť. Zamietnite ju, alebo manažér zruší označenie v profile klienta.",
-    "familyNote": "Priatelia a rodina: táto rezervácia bude zadarmo (bez výziev na platbu).",
+    "familyNote": "Priatelia a rodina: táto rezervácia bude osobitná dohoda (začína na 0, žiadne automatické žiadosti o platbu).",
     "askDeposit": "Vyžiadať kauciu",
     "voucher": {
       "label": "Darčekový poukaz",
@@ -5832,7 +5832,7 @@
       "too_big": "Súbor je príliš veľký (max. 10 MB).",
       "no_file": "Vyberte súbor.",
       "upload_failed": "Nahrávanie zlyhalo. Skúste to znova.",
-      "free_stay": "Pobyt zadarmo: dá sa vyžiadať len kaucia.",
+      "free_stay": "Toto je osobitná dohoda: inú platbu než zálohu môže vyžiadať iba manažér.",
       "voucher_not_found": "Poukaz s týmto kódom neexistuje.",
       "voucher_not_active": "Tento poukaz ešte nie je zaplatený alebo bol zrušený.",
       "voucher_expired": "Platnosť poukazu vypršala (a rezervácia bola vytvorená až potom).",
@@ -6370,9 +6370,9 @@
     }
   },
   "bookingFreeStay": {
-    "title": "Pobyt zadarmo (priatelia a rodina)",
-    "onHelp": "Nič sa neplatí: žiadne výzvy na platbu, zálohové faktúry, pripomienky faktúr ani notifikácie o platbách. Hosť má aj tak aplikáciu, zmluvu a check-in.",
-    "offHelp": "Zaškrtnite pre priateľov a rodinu: rezervácia nič nestojí a neodídu žiadne výzvy na platbu.",
+    "title": "Osobitná dohoda (priatelia a rodina)",
+    "onHelp": "Začína na 0. Manažér môže nižšie nastaviť zníženú cenu a ručne pridať platbu (napríklad prijatú hotovosť). CamperFlow sám neposiela žiadosti o platbu, zálohové faktúry, pripomienky faktúr ani upozornenia o platbe. Hosť stále dostane aplikáciu, zmluvu aj check-in.",
+    "offHelp": "Zaškrtnite pre priateľov a rodinu: rezervácia začína na 0 a nič o platbe sa neposiela automaticky. Manažér môže stále nastaviť zníženú cenu.",
     "deposit": "Aj tak vyžiadať kauciu",
     "saved": "Uložené.",
     "saveFailed": "Nepodarilo sa uložiť. Meniť to môžu len manažéri."

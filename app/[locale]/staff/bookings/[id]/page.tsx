@@ -1520,7 +1520,7 @@ export default function BookingDetailPage() {
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
           <FreeStayCard companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true}
             onChange={(free) => { if (freeStay !== null && free !== freeStay) setExtrasKey((k) => k + 1); setFreeStay(free); }} />
-          <BookingAgreedPriceCard key={`price-${extrasKey}`} companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true && freeStay !== true} />
+          <BookingAgreedPriceCard key={`price-${extrasKey}`} companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true} /* 185: a manager may set a reduced price on a special arrangement */ />
           <PaymentsBox key={`pay-${extrasKey}`} bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} bookingStatus={booking.status} />
           <BookingSourceNote companyId={booking.company_id} requestId={((booking.staff_metadata as { booking_request?: { request_id?: unknown } } | null)?.booking_request?.request_id as string | undefined) ?? null} />
 

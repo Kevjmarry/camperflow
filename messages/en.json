@@ -1069,7 +1069,7 @@
           "agreedPriceInvalid": "Enter the agreed price as a number, e.g. 1250 or 1250.50."
         },
         "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\".",
-        "familyNote": "Friends & family: this booking will be a free stay (no price, no payment requests).",
+        "familyNote": "Friends & family: this booking will be a special arrangement (starts at 0; a manager can set a reduced price; nothing about payment is sent automatically).",
         "askDeposit": "Ask for the deposit"
       }
     },
@@ -2864,7 +2864,7 @@
         "incomplete": "Mark every piece of equipment as OK, damaged or missing."
       }
     },
-    "freeStayNoDeposit": "No deposit: free stay (friends & family)."
+    "freeStayNoDeposit": "No deposit: special arrangement (friends & family)."
   },
   "bookingsImport": {
     "backToBookings": "Back to bookings",
@@ -3072,7 +3072,7 @@
         "noPhone": "Clients without a phone number, A–Z. Tap ✎ to add one.",
         "sharedPhone": "A filler number (+421 000 000 000) or a number more than one client has, side by side. Fix the number with ✎, or open a duplicate and merge it.",
         "blocked": "Clients marked \"don't rent / don't contact\". Their requests can't be approved.",
-        "family": "Friends & family: their bookings are free stays."
+        "family": "Friends & family: their bookings are special arrangements."
       }
     }
   },
@@ -3173,10 +3173,10 @@
         "badge": "Friends & family",
         "manage": "Friends & family…",
         "manageOn": "Friends & family is on",
-        "help": "Their bookings become free stays: no price, no payment requests or pro formas, no invoice reminders and no deposit (you can still ask for one on a booking). They still get the guest app, the contract and check-in.",
+        "help": "Their bookings become special arrangements: they start at 0 with no deposit (you can still ask for one on a booking). A manager can set a reduced price and add a payment by hand, for example cash. CamperFlow never sends payment requests, pro formas or invoice reminders for them by itself. They still get the guest app, the contract and check-in.",
         "on": "Mark as friends & family",
         "off": "Stop friends & family",
-        "applyUpcoming": "Also make their upcoming bookings free stays"
+        "applyUpcoming": "Also make their upcoming bookings special arrangements"
       },
       "merge": {
         "title": "Merge or delete",
@@ -3931,7 +3931,7 @@
       "deleteFailed": "Couldn't delete the test request."
     },
     "blockedNoApprove": "It can't be approved while the client is marked. Decline it, or a manager clears the mark on the client's profile.",
-    "familyNote": "Friends & family: this booking will be a free stay (no payment requests).",
+    "familyNote": "Friends & family: this booking will be a special arrangement (starts at 0, no automatic payment requests).",
     "askDeposit": "Ask for the deposit",
     "voucher": {
       "label": "Gift voucher",
@@ -5832,7 +5832,7 @@
       "too_big": "The file is too big (max 10 MB).",
       "no_file": "Please choose a file.",
       "upload_failed": "Upload failed. Please try again.",
-      "free_stay": "This is a free stay: only a deposit can be requested.",
+      "free_stay": "This is a special arrangement: only a manager can request a payment other than the deposit.",
       "voucher_not_found": "No voucher with this code.",
       "voucher_not_active": "This voucher is not paid yet or was cancelled.",
       "voucher_expired": "This voucher has expired (and the booking was made after that).",
@@ -6370,9 +6370,9 @@
     }
   },
   "bookingFreeStay": {
-    "title": "Free stay (friends & family)",
-    "onHelp": "Nothing to pay: no payment requests, pro formas, invoice reminders or payment pushes. The guest still gets the app, the contract and check-in.",
-    "offHelp": "Tick for friends & family: the booking costs nothing and no payment requests go out.",
+    "title": "Special arrangement (friends & family)",
+    "onHelp": "Starts at 0. A manager can set a reduced price below and add a payment by hand (for example cash received). CamperFlow sends no payment requests, pro formas, invoice reminders or payment pushes by itself. The guest still gets the app, the contract and check-in.",
+    "offHelp": "Tick for friends & family: the booking starts at 0 and nothing about payment goes out automatically. A manager can still set a reduced price.",
     "deposit": "Ask for the deposit anyway",
     "saved": "Saved.",
     "saveFailed": "Couldn't save. Only managers can change this."

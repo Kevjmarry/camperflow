@@ -1069,7 +1069,7 @@
           "agreedPriceInvalid": "Wpisz uzgodnioną cenę jako liczbę, np. 1250 lub 1250,50."
         },
         "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”.",
-        "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie bezpłatna (bez ceny i wezwań do zapłaty).",
+        "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie specjalnym porozumieniem (zaczyna się od 0; menedżer może ustawić obniżoną cenę; nic dotyczącego płatności nie jest wysyłane automatycznie).",
         "askDeposit": "Zażądaj kaucji"
       }
     },
@@ -2864,7 +2864,7 @@
         "incomplete": "Oznacz każde wyposażenie jako OK, uszkodzone lub brak."
       }
     },
-    "freeStayNoDeposit": "Bez kaucji: pobyt bezpłatny (przyjaciele i rodzina)."
+    "freeStayNoDeposit": "Bez kaucji: specjalne porozumienie (przyjaciele i rodzina)."
   },
   "bookingsImport": {
     "backToBookings": "Powrót do rezerwacji",
@@ -3072,7 +3072,7 @@
         "noPhone": "Klienci bez numeru telefonu, A–Z. Uzupełnij przez ✎.",
         "sharedPhone": "Numer zastępczy (+421 000 000 000) lub numer, który ma kilku klientów, obok siebie. Popraw numer przez ✎ albo otwórz duplikat i scal go.",
         "blocked": "Klienci oznaczeni „nie wynajmować / nie kontaktować”. Ich zapytań nie można potwierdzić.",
-        "family": "Przyjaciele i rodzina: ich rezerwacje są bezpłatne."
+        "family": "Przyjaciele i rodzina: ich rezerwacje są specjalnymi porozumieniami."
       }
     }
   },
@@ -3173,10 +3173,10 @@
         "badge": "Przyjaciele i rodzina",
         "manage": "Przyjaciele i rodzina…",
         "manageOn": "Przyjaciele i rodzina włączone",
-        "help": "Ich rezerwacje będą bezpłatne: bez ceny, bez wezwań do zapłaty i faktur proforma, bez przypomnień o fakturach i bez kaucji (na rezerwacji można ją i tak zażądać). Aplikację, umowę i odprawę online dostają jak inni.",
+        "help": "Ich rezerwacje stają się specjalnymi porozumieniami: zaczynają się od 0 i bez kaucji (nadal możesz poprosić o nią przy rezerwacji). Menedżer może ustawić obniżoną cenę i ręcznie dodać płatność, np. gotówką. CamperFlow sam nigdy nie wysyła im próśb o płatność, faktur pro forma ani przypomnień o fakturach. Nadal dostają aplikację dla gości, umowę i odprawę.",
         "on": "Oznacz jako przyjaciele i rodzina",
         "off": "Wyłącz przyjaciele i rodzina",
-        "applyUpcoming": "Zrób też ich nadchodzące rezerwacje bezpłatnymi"
+        "applyUpcoming": "Ustaw też ich nadchodzące rezerwacje jako specjalne porozumienie"
       },
       "merge": {
         "title": "Scal lub usuń",
@@ -3931,7 +3931,7 @@
       "deleteFailed": "Nie udało się usunąć prośby testowej."
     },
     "blockedNoApprove": "Dopóki klient jest oznaczony, zapytania nie można potwierdzić. Odrzuć je albo menedżer usunie oznaczenie w profilu klienta.",
-    "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie bezpłatna (bez wezwań do zapłaty).",
+    "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie specjalnym porozumieniem (zaczyna się od 0, bez automatycznych próśb o płatność).",
     "askDeposit": "Zażądaj kaucji",
     "voucher": {
       "label": "Bon podarunkowy",
@@ -5832,7 +5832,7 @@
       "too_big": "Plik jest za duży (maks. 10 MB).",
       "no_file": "Wybierz plik.",
       "upload_failed": "Przesyłanie nie powiodło się. Spróbuj ponownie.",
-      "free_stay": "Pobyt bezpłatny: można zażądać tylko kaucji.",
+      "free_stay": "To specjalne porozumienie: o płatność inną niż kaucja może poprosić tylko menedżer.",
       "voucher_not_found": "Nie ma bonu z tym kodem.",
       "voucher_not_active": "Ten bon nie jest jeszcze opłacony albo został anulowany.",
       "voucher_expired": "Ten bon wygasł (a rezerwacja powstała później).",
@@ -6370,9 +6370,9 @@
     }
   },
   "bookingFreeStay": {
-    "title": "Pobyt bezpłatny (przyjaciele i rodzina)",
-    "onHelp": "Nic do zapłaty: żadnych wezwań do zapłaty, faktur proforma, przypomnień o fakturach ani powiadomień o płatnościach. Gość i tak ma aplikację, umowę i odprawę online.",
-    "offHelp": "Zaznacz dla przyjaciół i rodziny: rezerwacja nic nie kosztuje i nie wychodzą wezwania do zapłaty.",
+    "title": "Specjalne porozumienie (przyjaciele i rodzina)",
+    "onHelp": "Zaczyna się od 0. Menedżer może poniżej ustawić obniżoną cenę i ręcznie dodać płatność (np. otrzymaną gotówkę). CamperFlow sam nie wysyła próśb o płatność, faktur pro forma, przypomnień o fakturach ani powiadomień o płatności. Gość nadal dostaje aplikację, umowę i odprawę.",
+    "offHelp": "Zaznacz dla przyjaciół i rodziny: rezerwacja zaczyna się od 0 i nic dotyczącego płatności nie jest wysyłane automatycznie. Menedżer nadal może ustawić obniżoną cenę.",
     "deposit": "Mimo to zażądaj kaucji",
     "saved": "Zapisano.",
     "saveFailed": "Nie udało się zapisać. Zmieniać to mogą tylko menedżerowie."

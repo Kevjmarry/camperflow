@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 
-// Free stay (migration 179): a friends & family booking costs nothing. The database keeps it at 0,
-// turns off the balance-invoice reminder and refuses payment requests except a deposit, which is
-// asked for only when "Ask for the deposit" is on. Managers switch it; other staff see it.
+// Special arrangement (shown as such since 185; stored as bookings.free_stay, migration 179): a
+// friends & family booking starts at 0, the balance-invoice reminder is off and nothing about
+// payment goes out by itself. A manager may set a reduced price and add payments by hand; other
+// staff only a deposit, asked for only when "Ask for the deposit" is on. Managers switch it.
 
 export default function FreeStayCard({ companyId, bookingId, canEdit, onChange }: {
   companyId: string; bookingId: string; canEdit: boolean; onChange: (free: boolean) => void
