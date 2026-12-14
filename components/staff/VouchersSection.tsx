@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
-import { voucherState, type VoucherState } from '@/lib/vouchers/state'
+import { expiresSoon, voucherState, type VoucherState } from '@/lib/vouchers/state'
 
 // Gift vouchers V1 (migration 181), on Pricing → Vouchers. Settings (on/off, minimum amount,
 // months valid, VAT handling, terms printed on the voucher), then the vouchers sold: create one,
@@ -261,7 +261,10 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
               <div key={v.id} data-testid="voucher-row" data-number={v.number} data-code={v.code} data-state={state}
                 style={{ borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
                 <div style={{ ...row, justifyContent: 'space-between' }}>
-                  <span><strong>{v.number}</strong> · <code data-testid="voucher-code">{v.code}</code> · {t(`state.${state}`)}{v.source === 'widget' ? ` · ${t('online')}` : ''}</span>
+                  <span><strong>{v.number}</strong> · <code data-testid="voucher-code">{v.code}</code> · {t(`state.${state}`)}{v.source === 'widget' ? ` · ${t('online')}` : ''}
+                    {expiresSoon(state, v.expires_at, today) && (
+                      <span data-testid="voucher-expires-soon" style={{ marginLeft: 6, fontSize: 12, padding: '1px 6px', borderRadius: 999, background: 'rgb(var(--warning) / 0.15)', color: 'rgb(var(--warning))' }}>{t('expiresSoon')}</span>
+                    )}</span>
                   <span>{money(v.amount, v.currency)}{balance !== v.amount && state !== 'cancelled' ? ` · ${t('left', { amount: money(Math.max(0, balance), v.currency) })}` : ''}</span>
                 </div>
                 <p style={muted}>

@@ -81,6 +81,7 @@ const MESSAGE_KEYS: Record<string, string> = {
   payment_overdue: 'paymentOverdue',
   staff_time_off: 'staffTimeOff',
   voucher_ordered: 'voucherOrdered',
+  voucher_expiring: 'voucherExpiring',
 }
 
 // System document types → key in 'vehicleDetail.compliance.systemTypes' (same as the vehicle screens).

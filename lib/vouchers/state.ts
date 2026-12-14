@@ -11,3 +11,14 @@ export function voucherState(v: { status: string; balance: number; expiresAt: st
   if (v.expiresAt && v.expiresAt < v.today) return 'expired'
   return 'active'
 }
+
+/** Days ahead of expiry when a voucher counts as "expires soon" (same as the push, migration 183). */
+export const EXPIRY_SOON_DAYS = 30
+
+/** A valid voucher with money left that expires within the next 30 days (dates as YYYY-MM-DD). */
+export function expiresSoon(state: VoucherState, expiresAt: string | null, today: string): boolean {
+  if (state !== 'active' || !expiresAt) return false
+  const limit = new Date(`${today}T00:00:00Z`)
+  limit.setUTCDate(limit.getUTCDate() + EXPIRY_SOON_DAYS)
+  return expiresAt <= limit.toISOString().slice(0, 10)
+}

@@ -3998,6 +3998,10 @@
       "voucher_ordered": {
         "name": "Nová objednávka poukazu",
         "description": "Když si host ve widgetu objedná dárkový poukaz."
+      },
+      "voucher_expiring": {
+        "name": "Poukaz brzy vyprší",
+        "description": "30 dní před vypršením zaplaceného dárkového poukazu se zůstatkem."
       }
     },
     "guest": {
@@ -4150,6 +4154,10 @@
     "voucherOrdered": {
       "title": "Nová objednávka poukazu",
       "body": "{guest} objednal(a) dárkový poukaz na {amount} ({number})."
+    },
+    "voucherExpiring": {
+      "title": "Poukaz brzy vyprší",
+      "body": "Poukaz {number}: zbývá {amount}, platí do {date}."
     }
   },
   "guestCheckin": {
@@ -6389,7 +6397,8 @@
     "inWidget": "Prodávat poukazy v rezervačním widgetu",
     "inWidgetHelp": "Hosté si mohou ve widgetu objednat poukaz a v rezervačním formuláři zadat kód poukazu. Vypnuto: widget vypadá jako dosud.",
     "inWidgetAddon": "Vyžaduje doplněk Online rezervace.",
-    "online": "online"
+    "online": "online",
+    "expiresSoon": "Brzy vyprší"
   },
   "voucherPdf": {
     "title": "Dárkový poukaz",
@@ -6417,5 +6426,39 @@
     "voucherSubject": "Váš dárkový poukaz od {company}",
     "voucherIntro": "Děkujeme za platbu. V příloze je váš dárkový poukaz na {amount}; platí do {date}.",
     "voucherCode": "Kód poukazu: {code}"
+  },
+  "voucherReport": {
+    "title": "Dárkové poukazy",
+    "from": "Od",
+    "to": "Do",
+    "now": "nyní",
+    "failed": "Poukazy se nepodařilo načíst. Zkuste to znovu.",
+    "tiles": {
+      "sold": "Prodané",
+      "paid": "Zaplacené",
+      "used": "Použité na rezervacích",
+      "expired": "Vypršelé nevyužité",
+      "waiting": "Čeká na platbu",
+      "owed": "Dlužíme hostům"
+    },
+    "count": "{count, plural, one {# poukaz} few {# poukazy} other {# poukazů}}",
+    "owedHelp": "„Dlužíme hostům\" je zůstatek na platných poukazech k dnešku. Vypršelé nevyužité ukazuje zůstatek na poukazech, které v tomto období vypršely.",
+    "exportSold": "Export prodaných poukazů (CSV)",
+    "exportUsed": "Export použitých poukazů (CSV)",
+    "exportHelp": "Pro účetní: prodané poukazy s platbou, typem DPH a stavem daňového dokladu a použité poukazy s rezervací.",
+    "soldTitle": "Prodané poukazy",
+    "usedTitle": "Použité poukazy",
+    "none": "V tomto období nic.",
+    "more": "…a dalších {count} v CSV.",
+    "col": {
+      "number": "Poukaz",
+      "date": "Datum",
+      "buyer": "Kupující",
+      "amount": "Částka",
+      "state": "Stav",
+      "left": "Zůstatek",
+      "booking": "Rezervace",
+      "customer": "Zákazník"
+    }
   }
 }

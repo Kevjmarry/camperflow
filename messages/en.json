@@ -3998,6 +3998,10 @@
       "voucher_ordered": {
         "name": "New voucher order",
         "description": "When a guest orders a gift voucher from the widget."
+      },
+      "voucher_expiring": {
+        "name": "Voucher expires soon",
+        "description": "30 days before a paid gift voucher with money left on it expires."
       }
     },
     "guest": {
@@ -4150,6 +4154,10 @@
     "voucherOrdered": {
       "title": "New voucher order",
       "body": "{guest} ordered a {amount} gift voucher ({number})."
+    },
+    "voucherExpiring": {
+      "title": "Voucher expires soon",
+      "body": "Voucher {number}: {amount} left, valid until {date}."
     }
   },
   "guestCheckin": {
@@ -6389,7 +6397,8 @@
     "inWidget": "Sell vouchers in the booking widget",
     "inWidgetHelp": "Guests can order a voucher from your widget and type a voucher code in the booking form. Off: your widget looks as before.",
     "inWidgetAddon": "Needs the Online booking add-on.",
-    "online": "online"
+    "online": "online",
+    "expiresSoon": "Expires soon"
   },
   "voucherPdf": {
     "title": "Gift voucher",
@@ -6417,5 +6426,39 @@
     "voucherSubject": "Your gift voucher from {company}",
     "voucherIntro": "Thank you for your payment. Your gift voucher for {amount} is attached; it is valid until {date}.",
     "voucherCode": "Voucher code: {code}"
+  },
+  "voucherReport": {
+    "title": "Gift vouchers",
+    "from": "From",
+    "to": "To",
+    "now": "now",
+    "failed": "Could not load vouchers. Try again.",
+    "tiles": {
+      "sold": "Sold",
+      "paid": "Paid",
+      "used": "Used on bookings",
+      "expired": "Expired unused",
+      "waiting": "Waiting for payment",
+      "owed": "Still owed to guests"
+    },
+    "count": "{count, plural, one {# voucher} other {# vouchers}}",
+    "owedHelp": "\"Still owed to guests\" is the money left on valid vouchers today. Expired unused shows what was left on vouchers that expired in this period.",
+    "exportSold": "Export vouchers sold (CSV)",
+    "exportUsed": "Export vouchers used (CSV)",
+    "exportHelp": "For your accountant: vouchers sold with payment, VAT type and tax-invoice state, and vouchers used with their booking.",
+    "soldTitle": "Vouchers sold",
+    "usedTitle": "Vouchers used",
+    "none": "None in this period.",
+    "more": "…and {count} more in the CSV.",
+    "col": {
+      "number": "Voucher",
+      "date": "Date",
+      "buyer": "Buyer",
+      "amount": "Amount",
+      "state": "Status",
+      "left": "Left",
+      "booking": "Booking",
+      "customer": "Customer"
+    }
   }
 }

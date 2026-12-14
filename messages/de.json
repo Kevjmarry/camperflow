@@ -3998,6 +3998,10 @@
       "voucher_ordered": {
         "name": "Neue Gutscheinbestellung",
         "description": "Wenn ein Gast im Widget einen Gutschein bestellt."
+      },
+      "voucher_expiring": {
+        "name": "Gutschein läuft bald ab",
+        "description": "30 Tage bevor ein bezahlter Geschenkgutschein mit Restguthaben abläuft."
       }
     },
     "guest": {
@@ -4150,6 +4154,10 @@
     "voucherOrdered": {
       "title": "Neue Gutscheinbestellung",
       "body": "{guest} hat einen Gutschein über {amount} bestellt ({number})."
+    },
+    "voucherExpiring": {
+      "title": "Gutschein läuft bald ab",
+      "body": "Gutschein {number}: {amount} übrig, gültig bis {date}."
     }
   },
   "guestCheckin": {
@@ -6389,7 +6397,8 @@
     "inWidget": "Gutscheine im Buchungswidget verkaufen",
     "inWidgetHelp": "Gäste können im Widget einen Gutschein bestellen und im Buchungsformular einen Gutscheincode eingeben. Aus: Ihr Widget bleibt wie bisher.",
     "inWidgetAddon": "Benötigt das Add-on Online-Buchung.",
-    "online": "online"
+    "online": "online",
+    "expiresSoon": "Läuft bald ab"
   },
   "voucherPdf": {
     "title": "Gutschein",
@@ -6417,5 +6426,39 @@
     "voucherSubject": "Ihr Gutschein von {company}",
     "voucherIntro": "Vielen Dank für Ihre Zahlung. Ihr Gutschein über {amount} ist angehängt; er gilt bis {date}.",
     "voucherCode": "Gutscheincode: {code}"
+  },
+  "voucherReport": {
+    "title": "Geschenkgutscheine",
+    "from": "Von",
+    "to": "Bis",
+    "now": "jetzt",
+    "failed": "Gutscheine konnten nicht geladen werden. Bitte erneut versuchen.",
+    "tiles": {
+      "sold": "Verkauft",
+      "paid": "Bezahlt",
+      "used": "Für Buchungen eingelöst",
+      "expired": "Ungenutzt abgelaufen",
+      "waiting": "Wartet auf Zahlung",
+      "owed": "Offen gegenüber Gästen"
+    },
+    "count": "{count, plural, one {# Gutschein} other {# Gutscheine}}",
+    "owedHelp": "„Offen gegenüber Gästen\" ist das heutige Restguthaben auf gültigen Gutscheinen. „Ungenutzt abgelaufen\" zeigt das Restguthaben von Gutscheinen, die in diesem Zeitraum abgelaufen sind.",
+    "exportSold": "Verkaufte Gutscheine exportieren (CSV)",
+    "exportUsed": "Eingelöste Gutscheine exportieren (CSV)",
+    "exportHelp": "Für Ihre Buchhaltung: verkaufte Gutscheine mit Zahlung, MwSt.-Art und Rechnungsstatus sowie eingelöste Gutscheine mit Buchung.",
+    "soldTitle": "Verkaufte Gutscheine",
+    "usedTitle": "Eingelöste Gutscheine",
+    "none": "Keine in diesem Zeitraum.",
+    "more": "…und {count} weitere in der CSV.",
+    "col": {
+      "number": "Gutschein",
+      "date": "Datum",
+      "buyer": "Käufer",
+      "amount": "Betrag",
+      "state": "Status",
+      "left": "Rest",
+      "booking": "Buchung",
+      "customer": "Kunde"
+    }
   }
 }

@@ -3998,6 +3998,10 @@
       "voucher_ordered": {
         "name": "Nowe zamówienie bonu",
         "description": "Gdy gość zamówi bon podarunkowy w widżecie."
+      },
+      "voucher_expiring": {
+        "name": "Bon wkrótce wygasa",
+        "description": "30 dni przed wygaśnięciem opłaconego bonu podarunkowego z saldem."
       }
     },
     "guest": {
@@ -4150,6 +4154,10 @@
     "voucherOrdered": {
       "title": "Nowe zamówienie bonu",
       "body": "{guest} zamówił(a) bon podarunkowy na {amount} ({number})."
+    },
+    "voucherExpiring": {
+      "title": "Bon wkrótce wygasa",
+      "body": "Bon {number}: pozostało {amount}, ważny do {date}."
     }
   },
   "guestCheckin": {
@@ -6389,7 +6397,8 @@
     "inWidget": "Sprzedawaj bony w widżecie rezerwacji",
     "inWidgetHelp": "Goście mogą zamówić bon w widżecie i wpisać kod bonu w formularzu rezerwacji. Wyłączone: widżet wygląda jak dotąd.",
     "inWidgetAddon": "Wymaga dodatku Rezerwacje online.",
-    "online": "online"
+    "online": "online",
+    "expiresSoon": "Wkrótce wygasa"
   },
   "voucherPdf": {
     "title": "Bon podarunkowy",
@@ -6417,5 +6426,39 @@
     "voucherSubject": "Twój bon podarunkowy od {company}",
     "voucherIntro": "Dziękujemy za płatność. W załączniku jest Twój bon podarunkowy na {amount}; jest ważny do {date}.",
     "voucherCode": "Kod bonu: {code}"
+  },
+  "voucherReport": {
+    "title": "Bony podarunkowe",
+    "from": "Od",
+    "to": "Do",
+    "now": "teraz",
+    "failed": "Nie udało się wczytać bonów. Spróbuj ponownie.",
+    "tiles": {
+      "sold": "Sprzedane",
+      "paid": "Opłacone",
+      "used": "Wykorzystane w rezerwacjach",
+      "expired": "Wygasłe niewykorzystane",
+      "waiting": "Czeka na płatność",
+      "owed": "Należne gościom"
+    },
+    "count": "{count, plural, one {# bon} few {# bony} many {# bonów} other {# bonu}}",
+    "owedHelp": "„Należne gościom\" to saldo ważnych bonów na dziś. „Wygasłe niewykorzystane\" pokazuje saldo bonów, które wygasły w tym okresie.",
+    "exportSold": "Eksport sprzedanych bonów (CSV)",
+    "exportUsed": "Eksport wykorzystanych bonów (CSV)",
+    "exportHelp": "Dla księgowej: sprzedane bony z płatnością, rodzajem VAT i stanem faktury oraz wykorzystane bony z rezerwacją.",
+    "soldTitle": "Sprzedane bony",
+    "usedTitle": "Wykorzystane bony",
+    "none": "Brak w tym okresie.",
+    "more": "…i {count} więcej w CSV.",
+    "col": {
+      "number": "Bon",
+      "date": "Data",
+      "buyer": "Kupujący",
+      "amount": "Kwota",
+      "state": "Status",
+      "left": "Saldo",
+      "booking": "Rezerwacja",
+      "customer": "Klient"
+    }
   }
 }
