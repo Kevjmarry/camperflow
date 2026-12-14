@@ -6585,5 +6585,123 @@
       "title": "Kartenzahlung nicht verfügbar",
       "text": "Dieser Gutschein kann nicht mehr mit Karte bezahlt werden oder ist bereits bezahlt. Bitte per Überweisung laut E-Mail bezahlen oder das Unternehmen kontaktieren."
     }
+  },
+  "helper": {
+    "title": "Helfer",
+    "count": "{n} von {total}",
+    "next": "Weiter",
+    "done": "Fertig",
+    "more": "Mehr erklären",
+    "skip": "Diese Seite überspringen",
+    "off": "Helfer ausschalten",
+    "menuLabel": "Hilfe zu dieser Seite",
+    "replay": "Tipps zu dieser Seite zeigen",
+    "noTour": "Für diese Seite gibt es noch keine Tipps",
+    "switch": "Helfer an",
+    "switchHelp": "Zeigt Tipps von selbst auf Seiten, die Sie noch nicht gesehen haben. Gilt auf allen Ihren Geräten.",
+    "tours": {
+      "setup": {
+        "progress": {
+          "tip": "Dieser Balken zeigt, wie weit Ihre Einrichtung ist.",
+          "more": "Pflichtschritte zählen für den Balken. Optionale Schritte können warten; Sie können jederzeit zurückkommen."
+        },
+        "todo": {
+          "tip": "Ihre nächsten Schritte. Öffnen bringt Sie direkt zur richtigen Seite.",
+          "more": "Jede von hier geöffnete Seite zeigt „Einrichtungsschritt X von N“ und einen Knopf zurück zu dieser Anleitung. Schritte, die CamperFlow nicht selbst prüfen kann, haben „Als erledigt markieren“."
+        },
+        "later": {
+          "tip": "Übersprungene Schritte warten hier.",
+          "more": "Überspringen ist in Ordnung: nichts geht kaputt. Drücken Sie Öffnen bei einem übersprungenen Schritt, wenn Sie bereit sind."
+        }
+      },
+      "company": {
+        "tabs": {
+          "tip": "Die Firmeneinstellungen sind in Reiter aufgeteilt. Beginnen Sie mit den Firmendaten.",
+          "more": "Mietregeln enthalten Abhol- und Rückgabezeiten und Fahrerregeln; Erinnerungen enthält Zahlungen und Nachrichten. Ein Punkt auf einem Reiter heißt: dort ist etwas noch nicht gespeichert."
+        },
+        "fields": {
+          "tip": "Hier kommen Firmenname, Adresse und Nummern hin.",
+          "more": "Gäste sehen sie auf Buchungen, Verträgen und Proforma-Rechnungen; prüfen Sie, dass sie mit Ihren offiziellen Angaben übereinstimmen."
+        },
+        "save": {
+          "tip": "Ein Speichern-Knopf speichert alle Reiter.",
+          "more": "Sie können mehrere Reiter ändern und einmal speichern. Wenn Sie mit ungespeicherten Änderungen gehen wollen, fragt CamperFlow zuerst."
+        }
+      },
+      "pricing": {
+        "tabs": {
+          "tip": "Preise, Saisons und Extras haben je einen eigenen Reiter.",
+          "more": "Beginnen Sie mit den Preisen pro Fahrzeug, dann Saisons, falls sich Ihre Preise im Jahr ändern, dann Extras & Gebühren."
+        },
+        "unit": {
+          "tip": "Wählen Sie, ob Sie pro Nacht oder pro Tag berechnen.",
+          "more": "Das ändert, wie jeder Preis gezählt wird, im Widget und bei Buchungen durch das Team. Die meisten Wohnmobilvermieter rechnen pro Nacht."
+        },
+        "prices": {
+          "tip": "Geben Sie hier für jedes Fahrzeug einen Preis ein.",
+          "more": "Ein Saisonpreis gilt an seinen Tagen vor dem Grundpreis. Ein leeres Feld bedeutet Grundpreis."
+        },
+        "save": {
+          "tip": "Speichern Sie die Preise, wenn Sie fertig sind.",
+          "more": "Für Gäste ändert sich nichts, bevor Sie speichern."
+        },
+        "extras": {
+          "tip": "Extras und Gebühren sind danach gruppiert, wann sie berechnet werden.",
+          "more": "1 jede Buchung, 2 kostenlos inklusive, 3 Gäste können hinzufügen, 4 Pakete, 5 Kaution und Kilometer. Drücken Sie Bearbeiten bei einer Zeile, um sie zu ändern."
+        },
+        "deposit": {
+          "tip": "Kaution und Kilometer werden hier nur gezeigt, nicht als Gebühr berechnet.",
+          "more": "Die Kaution stellen Sie unter Firmeneinstellungen → Zahlungen ein. Die Kilometer sehen Gäste auf ihrer Reiseseite."
+        }
+      },
+      "vehicles": {
+        "tabs": {
+          "tip": "Ihre Fahrzeuge, aufgeteilt in aktive und andere.",
+          "more": "Verkaufte oder ausgemusterte Fahrzeuge verschwinden aus der Hauptliste, behalten aber Buchungen und Verlauf."
+        },
+        "add": {
+          "tip": "Hier fügen Sie ein Fahrzeug hinzu.",
+          "more": "Geben Sie Name, Sitze und Schlafplätze an. Fotos und Preis kommen später und lassen sich jederzeit ändern."
+        },
+        "row": {
+          "tip": "Öffnen Sie ein Fahrzeug, um Daten, Fotos oder Kaution zu ändern.",
+          "more": "Ein Fahrzeug kann eine eigene Kaution haben; sonst gilt die Firmenkaution."
+        }
+      },
+      "guest": {
+        "tabs": {
+          "tip": "Alles, was Gäste in ihrer App lesen, in Reitern.",
+          "more": "Buchung, Abholung & Rückgabe enthält die Reisetexte; die anderen Reiter enthalten Reiseführer, Extras und Fotos."
+        },
+        "placeholders": {
+          "tip": "Wörter in '{geschweiften Klammern}' werden für jeden Gast ausgefüllt.",
+          "more": "Zum Beispiel wird '{pickup_time}' zu Ihrer Abholzeit. Eine Zeile ohne Wert wird weggelassen, sodass Gäste nie eine Lücke sehen."
+        },
+        "save": {
+          "tip": "Speichern Sie, wenn Sie fertig sind.",
+          "more": "Gäste sehen die Änderung, wenn sie ihre App das nächste Mal öffnen."
+        }
+      },
+      "terms": {
+        "documents": {
+          "tip": "Laden Sie AGB und Vertrag hier einmal hoch.",
+          "more": "CamperFlow liest sie und füllt aus, was es kann: AGB für Gäste, die Vertragsvorlage, Einstellungen, Preise, Extras und FAQ. Sie prüfen jeden Wert."
+        },
+        "versions": {
+          "tip": "Die AGB-Versionen, die Gäste akzeptieren.",
+          "more": "Jede veröffentlichte Datei ist eine neue Version; Gäste behalten die Version, die sie akzeptiert haben. Eine Version, die noch niemand akzeptiert hat, kann gelöscht werden."
+        },
+        "contracts": {
+          "tip": "Der Vertrag, den Gäste bei der Übergabe unterschreiben.",
+          "more": "Prüfen Sie den Text und veröffentlichen Sie ihn. Codes in '{{doppelten Klammern}}' werden aus der Buchung ausgefüllt."
+        }
+      },
+      "checklists": {
+        "walkthrough": {
+          "tip": "Hier beginnen: eine kurze Einführung, wie Checklisten funktionieren.",
+          "more": "Checklisten führen das Team durch Übergabe und Rückgabe. Sie können die fertigen nutzen oder eigene erstellen."
+        }
+      }
+    }
   }
 }

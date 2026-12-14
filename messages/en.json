@@ -6585,5 +6585,123 @@
       "title": "Card payment is not available",
       "text": "This voucher can no longer be paid by card, or it is already paid. Please pay by bank transfer as described in the e-mail, or contact the company."
     }
+  },
+  "helper": {
+    "title": "Helper",
+    "count": "{n} of {total}",
+    "next": "Next",
+    "done": "Done",
+    "more": "Explain more",
+    "skip": "Skip this page",
+    "off": "Turn the helper off",
+    "menuLabel": "Help for this page",
+    "replay": "Show tips for this page",
+    "noTour": "No tips for this page yet",
+    "switch": "Helper on",
+    "switchHelp": "Shows tips by itself on pages you haven't seen. Remembered on all your devices.",
+    "tours": {
+      "setup": {
+        "progress": {
+          "tip": "This bar shows how far your setup is.",
+          "more": "Required steps count toward the bar. Optional steps can wait; you can come back to them any time."
+        },
+        "todo": {
+          "tip": "Your next steps. Press Open to go straight to the right page.",
+          "more": "Each page you open from here shows \"Setup step X of N\" and a button back to this guide. Steps CamperFlow can't check by itself have a \"Mark as done\" button."
+        },
+        "later": {
+          "tip": "Steps you skipped wait here.",
+          "more": "Skipping is fine: nothing breaks. Press Open on a skipped step whenever you're ready."
+        }
+      },
+      "company": {
+        "tabs": {
+          "tip": "Company settings are split into tabs. Start with Company details.",
+          "more": "Rental rules hold pickup and return times and driver rules; Reminders holds payments and messages. A dot on a tab means something there isn't saved yet."
+        },
+        "fields": {
+          "tip": "Your company name, address and IDs go here.",
+          "more": "Guests see these on bookings, contracts and pro formas, so check they match your official details."
+        },
+        "save": {
+          "tip": "One Save button saves every tab.",
+          "more": "You can change several tabs and save once. If you try to leave with unsaved changes, CamperFlow asks first."
+        }
+      },
+      "pricing": {
+        "tabs": {
+          "tip": "Prices, seasons and extras each have their own tab.",
+          "more": "Start with prices per vehicle, then seasons if your prices change through the year, then extras & fees."
+        },
+        "unit": {
+          "tip": "Choose whether you charge per night or per day.",
+          "more": "This changes how every price is counted, in the widget and on staff bookings. Most campervan companies charge per night."
+        },
+        "prices": {
+          "tip": "Enter a price for each vehicle here.",
+          "more": "A season price wins over the basic price on its dates. Leave a cell empty to use the basic price."
+        },
+        "save": {
+          "tip": "Save the prices when you're done.",
+          "more": "Nothing changes for guests until you save."
+        },
+        "extras": {
+          "tip": "Extras and fees are grouped by when they're charged.",
+          "more": "1 every booking, 2 included free, 3 guests can add, 4 packages, 5 deposit and kilometres. Press Edit on a line to change it."
+        },
+        "deposit": {
+          "tip": "The deposit and kilometres are shown here, not charged as fees.",
+          "more": "The deposit is set in Company settings → Payments. The kilometres are shown to guests on their trip page."
+        }
+      },
+      "vehicles": {
+        "tabs": {
+          "tip": "Your vehicles, split into active and others.",
+          "more": "Sold or retired vans move out of the main list but keep their bookings and history."
+        },
+        "add": {
+          "tip": "Add a vehicle here.",
+          "more": "Give it a name, seats and berths. Photos and the price come later and can be changed any time."
+        },
+        "row": {
+          "tip": "Open a vehicle to change its details, photos or deposit.",
+          "more": "A vehicle can have its own deposit; otherwise the company deposit applies."
+        }
+      },
+      "guest": {
+        "tabs": {
+          "tip": "Everything guests read in their app, in tabs.",
+          "more": "Booking, pickup & return holds the trip texts; the other tabs hold the guide, extras and photos."
+        },
+        "placeholders": {
+          "tip": "Words in '{curly brackets}' are filled in for each guest.",
+          "more": "For example '{pickup_time}' becomes your pickup time. A line whose value is missing is left out, so guests never see an empty gap."
+        },
+        "save": {
+          "tip": "Save when you're done.",
+          "more": "Guests see the change the next time they open their app."
+        }
+      },
+      "terms": {
+        "documents": {
+          "tip": "Upload your T&C and contract here, once.",
+          "more": "CamperFlow reads them and fills in what it can: T&Cs for guests, the contract template, settings, prices, extras and FAQ. You check every value."
+        },
+        "versions": {
+          "tip": "The T&C versions guests accept.",
+          "more": "Each published file is a new version; guests keep the version they accepted. A version nobody accepted yet can be deleted."
+        },
+        "contracts": {
+          "tip": "The contract guests sign at handover.",
+          "more": "Check the text, then publish it. Codes in '{{double brackets}}' are filled in from the booking."
+        }
+      },
+      "checklists": {
+        "walkthrough": {
+          "tip": "Start here: a short walkthrough of how checklists work.",
+          "more": "Checklists guide staff through handover and return. You can use the ready ones or make your own."
+        }
+      }
+    }
   }
 }

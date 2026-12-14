@@ -9,6 +9,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import SecureIdPhotos from "@/components/staff/SecureIdPhotos";
 import BillingBanner from "@/components/staff/BillingBanner";
 import SetupStepBanner from "@/components/staff/SetupStepBanner";
+import PageHelper from "@/components/staff/helper/PageHelper";
 
 const AUTH_PATHS = ["/staff/login", "/staff/reset", "/staff/invite/accept"];
 
@@ -45,6 +46,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
       {!isAuthPage && <Suspense fallback={null}><SetupStepBanner /></Suspense>}
       {children}
       {!isAuthPage && <MobileBottomNav />}
+      {!isAuthPage && <PageHelper />}
     </div>
   );
 }

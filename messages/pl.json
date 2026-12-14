@@ -6585,5 +6585,123 @@
       "title": "Płatność kartą niedostępna",
       "text": "Tego bonu nie można już opłacić kartą lub jest już opłacony. Zapłać przelewem zgodnie z e-mailem lub skontaktuj się z firmą."
     }
+  },
+  "helper": {
+    "title": "Pomocnik",
+    "count": "{n} z {total}",
+    "next": "Dalej",
+    "done": "Gotowe",
+    "more": "Wyjaśnij więcej",
+    "skip": "Pomiń tę stronę",
+    "off": "Wyłącz pomocnika",
+    "menuLabel": "Pomoc do tej strony",
+    "replay": "Pokaż wskazówki do tej strony",
+    "noTour": "Brak wskazówek do tej strony",
+    "switch": "Pomocnik włączony",
+    "switchHelp": "Sam pokazuje wskazówki na stronach, których jeszcze nie widziałeś. Zapamiętywane na wszystkich Twoich urządzeniach.",
+    "tours": {
+      "setup": {
+        "progress": {
+          "tip": "Ten pasek pokazuje, jak daleko jesteś z konfiguracją.",
+          "more": "Do paska liczą się kroki wymagane. Opcjonalne mogą poczekać; możesz do nich wrócić w każdej chwili."
+        },
+        "todo": {
+          "tip": "Twoje następne kroki. Przycisk Otwórz prowadzi prosto na właściwą stronę.",
+          "more": "Każda strona otwarta stąd pokazuje „Krok konfiguracji X z N” i przycisk powrotu do przewodnika. Kroki, których CamperFlow nie sprawdzi sam, mają przycisk „Oznacz jako zrobione”."
+        },
+        "later": {
+          "tip": "Pominięte kroki czekają tutaj.",
+          "more": "Pomijanie jest w porządku: nic się nie zepsuje. Gdy będziesz gotowy, naciśnij Otwórz przy pominiętym kroku."
+        }
+      },
+      "company": {
+        "tabs": {
+          "tip": "Ustawienia firmy są podzielone na karty. Zacznij od Danych firmy.",
+          "more": "Zasady najmu zawierają godziny odbioru i zwrotu oraz zasady dla kierowców; Przypomnienia zawierają płatności i wiadomości. Kropka na karcie oznacza, że coś tam nie jest zapisane."
+        },
+        "fields": {
+          "tip": "Tu wpisz nazwę firmy, adres i numery NIP/REGON.",
+          "more": "Goście widzą je w rezerwacjach, umowach i fakturach pro forma, więc sprawdź, czy zgadzają się z oficjalnymi danymi."
+        },
+        "save": {
+          "tip": "Jeden przycisk Zapisz zapisuje wszystkie karty.",
+          "more": "Możesz zmienić kilka kart i zapisać raz. Jeśli spróbujesz wyjść z niezapisanymi zmianami, CamperFlow najpierw zapyta."
+        }
+      },
+      "pricing": {
+        "tabs": {
+          "tip": "Ceny, sezony i dodatki mają osobne karty.",
+          "more": "Zacznij od cen dla każdego pojazdu, potem sezony, jeśli ceny zmieniają się w ciągu roku, a na końcu dodatki i opłaty."
+        },
+        "unit": {
+          "tip": "Wybierz, czy liczysz za noc, czy za dzień.",
+          "more": "To zmienia sposób liczenia każdej ceny, w widżecie i w rezerwacjach personelu. Większość wypożyczalni kamperów liczy za noc."
+        },
+        "prices": {
+          "tip": "Tu wpisz cenę dla każdego pojazdu.",
+          "more": "Cena sezonowa ma pierwszeństwo przed podstawową w swoich dniach. Puste pole oznacza cenę podstawową."
+        },
+        "save": {
+          "tip": "Gdy skończysz, zapisz ceny.",
+          "more": "Dla gości nic się nie zmieni, dopóki nie zapiszesz."
+        },
+        "extras": {
+          "tip": "Dodatki i opłaty są pogrupowane według tego, kiedy są naliczane.",
+          "more": "1 każda rezerwacja, 2 w cenie za darmo, 3 goście mogą dodać, 4 pakiety, 5 kaucja i kilometry. Naciśnij Edytuj przy wierszu, aby go zmienić."
+        },
+        "deposit": {
+          "tip": "Kaucja i kilometry są tu tylko pokazane, nie są naliczane jako opłaty.",
+          "more": "Kaucję ustawiasz w Ustawienia firmy → Płatności. Kilometry goście widzą na stronie swojej podróży."
+        }
+      },
+      "vehicles": {
+        "tabs": {
+          "tip": "Twoje pojazdy, podzielone na aktywne i pozostałe.",
+          "more": "Sprzedane lub wycofane pojazdy znikają z głównej listy, ale ich rezerwacje i historia zostają."
+        },
+        "add": {
+          "tip": "Tu dodasz pojazd.",
+          "more": "Podaj nazwę, liczbę miejsc i łóżek. Zdjęcia i cenę dodasz później i możesz je zmienić w każdej chwili."
+        },
+        "row": {
+          "tip": "Otwórz pojazd, aby zmienić jego dane, zdjęcia lub kaucję.",
+          "more": "Pojazd może mieć własną kaucję; w przeciwnym razie obowiązuje kaucja firmy."
+        }
+      },
+      "guest": {
+        "tabs": {
+          "tip": "Wszystko, co goście czytają w swojej aplikacji, w kartach.",
+          "more": "Rezerwacja, odbiór i zwrot zawiera teksty o podróży; pozostałe karty zawierają przewodnik, dodatki i zdjęcia."
+        },
+        "placeholders": {
+          "tip": "Słowa w '{nawiasach klamrowych}' są uzupełniane dla każdego gościa.",
+          "more": "Na przykład '{pickup_time}' zmienia się w Twoją godzinę odbioru. Wiersz bez wartości jest pomijany, więc goście nigdy nie zobaczą pustego miejsca."
+        },
+        "save": {
+          "tip": "Gdy skończysz, zapisz.",
+          "more": "Goście zobaczą zmianę przy następnym otwarciu aplikacji."
+        }
+      },
+      "terms": {
+        "documents": {
+          "tip": "Tu raz prześlij regulamin i umowę.",
+          "more": "CamperFlow je odczyta i wypełni, co się da: regulamin dla gości, szablon umowy, ustawienia, ceny, dodatki i FAQ. Każdą wartość sprawdzasz."
+        },
+        "versions": {
+          "tip": "Wersje regulaminu akceptowane przez gości.",
+          "more": "Każdy opublikowany plik to nowa wersja; goście zachowują wersję, którą zaakceptowali. Wersję, której nikt jeszcze nie zaakceptował, można usunąć."
+        },
+        "contracts": {
+          "tip": "Umowa, którą goście podpisują przy przekazaniu.",
+          "more": "Sprawdź tekst, potem go opublikuj. Kody w '{{podwójnych nawiasach}}' są uzupełniane z rezerwacji."
+        }
+      },
+      "checklists": {
+        "walkthrough": {
+          "tip": "Zacznij tutaj: krótki pokaz, jak działają checklisty.",
+          "more": "Checklisty prowadzą personel przy przekazaniu i zwrocie. Możesz użyć gotowych albo stworzyć własne."
+        }
+      }
+    }
   }
 }

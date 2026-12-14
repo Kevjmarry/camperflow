@@ -6585,5 +6585,123 @@
       "title": "Platba kartou nie je dostupná",
       "text": "Tento poukaz už nie je možné zaplatiť kartou, alebo je už zaplatený. Zaplaťte prevodom podľa e-mailu alebo kontaktujte spoločnosť."
     }
+  },
+  "helper": {
+    "title": "Pomocník",
+    "count": "{n} z {total}",
+    "next": "Ďalej",
+    "done": "Hotovo",
+    "more": "Vysvetliť viac",
+    "skip": "Preskočiť túto stránku",
+    "off": "Vypnúť pomocníka",
+    "menuLabel": "Pomoc k tejto stránke",
+    "replay": "Ukázať tipy k tejto stránke",
+    "noTour": "K tejto stránke zatiaľ nie sú tipy",
+    "switch": "Pomocník zapnutý",
+    "switchHelp": "Sám ukáže tipy na stránkach, ktoré ste ešte nevideli. Pamätá si to na všetkých vašich zariadeniach.",
+    "tours": {
+      "setup": {
+        "progress": {
+          "tip": "Tento pruh ukazuje, ako ďaleko ste v nastavení.",
+          "more": "Do pruhu sa rátajú povinné kroky. Nepovinné môžu počkať; vrátiť sa k nim môžete kedykoľvek."
+        },
+        "todo": {
+          "tip": "Vaše ďalšie kroky. Tlačidlo Otvoriť vás zavedie priamo na správnu stránku.",
+          "more": "Každá stránka otvorená odtiaľto ukazuje „Krok nastavenia X z N“ a tlačidlo späť do sprievodcu. Kroky, ktoré CamperFlow nevie overiť sám, majú tlačidlo „Označiť ako hotové“."
+        },
+        "later": {
+          "tip": "Preskočené kroky čakajú tu.",
+          "more": "Preskočiť je v poriadku: nič sa nepokazí. Keď budete pripravení, pri preskočenom kroku stlačte Otvoriť."
+        }
+      },
+      "company": {
+        "tabs": {
+          "tip": "Nastavenia firmy sú rozdelené do kariet. Začnite Údajmi firmy.",
+          "more": "Pravidlá prenájmu obsahujú časy vyzdvihnutia a vrátenia a pravidlá pre vodičov; Pripomienky obsahujú platby a správy. Bodka na karte znamená, že tam niečo nie je uložené."
+        },
+        "fields": {
+          "tip": "Sem patrí názov firmy, adresa a IČO/DIČ.",
+          "more": "Hostia ich vidia na rezerváciách, zmluvách a zálohových faktúrach, preto skontrolujte, že sedia s oficiálnymi údajmi."
+        },
+        "save": {
+          "tip": "Jedno tlačidlo Uložiť uloží všetky karty.",
+          "more": "Môžete zmeniť viac kariet a uložiť raz. Ak chcete odísť s neuloženými zmenami, CamperFlow sa najprv opýta."
+        }
+      },
+      "pricing": {
+        "tabs": {
+          "tip": "Ceny, sezóny a doplnky majú každé svoju kartu.",
+          "more": "Začnite cenami pre každé vozidlo, potom sezónami, ak sa ceny počas roka menia, a nakoniec doplnkami a poplatkami."
+        },
+        "unit": {
+          "tip": "Vyberte, či účtujete za noc alebo za deň.",
+          "more": "Mení to, ako sa ráta každá cena, vo widgete aj pri rezerváciách personálu. Väčšina požičovní obytných áut účtuje za noc."
+        },
+        "prices": {
+          "tip": "Tu zadajte cenu pre každé vozidlo.",
+          "more": "Sezónna cena má v svojich dňoch prednosť pred základnou. Prázdne políčko znamená základnú cenu."
+        },
+        "save": {
+          "tip": "Keď skončíte, ceny uložte.",
+          "more": "Pre hostí sa nič nezmení, kým neuložíte."
+        },
+        "extras": {
+          "tip": "Doplnky a poplatky sú zoskupené podľa toho, kedy sa účtujú.",
+          "more": "1 každá rezervácia, 2 zadarmo v cene, 3 hostia si môžu pridať, 4 balíky, 5 záloha a kilometre. Riadok zmeníte tlačidlom Upraviť."
+        },
+        "deposit": {
+          "tip": "Záloha a kilometre sú tu len zobrazené, neúčtujú sa ako poplatky.",
+          "more": "Zálohu nastavíte v Nastavenia firmy → Platby. Kilometre vidia hostia na stránke svojej cesty."
+        }
+      },
+      "vehicles": {
+        "tabs": {
+          "tip": "Vaše vozidlá, rozdelené na aktívne a ostatné.",
+          "more": "Predané alebo vyradené vozidlá sa presunú z hlavného zoznamu, ale ich rezervácie a história zostanú."
+        },
+        "add": {
+          "tip": "Tu pridáte vozidlo.",
+          "more": "Zadajte názov, počet miest a lôžok. Fotky a cenu doplníte neskôr a zmeniť ich môžete kedykoľvek."
+        },
+        "row": {
+          "tip": "Otvorte vozidlo a zmeňte jeho údaje, fotky alebo zálohu.",
+          "more": "Vozidlo môže mať vlastnú zálohu; inak platí záloha firmy."
+        }
+      },
+      "guest": {
+        "tabs": {
+          "tip": "Všetko, čo hostia čítajú vo svojej aplikácii, v kartách.",
+          "more": "Rezervácia, vyzdvihnutie a vrátenie obsahuje texty k ceste; ostatné karty obsahujú sprievodcu, doplnky a fotky."
+        },
+        "placeholders": {
+          "tip": "Slová v '{zložených zátvorkách}' sa doplnia pre každého hosťa.",
+          "more": "Napríklad '{pickup_time}' sa zmení na váš čas vyzdvihnutia. Riadok, ktorému chýba hodnota, sa vynechá, takže hostia nikdy neuvidia prázdne miesto."
+        },
+        "save": {
+          "tip": "Keď skončíte, uložte.",
+          "more": "Hostia zmenu uvidia pri ďalšom otvorení aplikácie."
+        }
+      },
+      "terms": {
+        "documents": {
+          "tip": "Sem raz nahrajte VOP a zmluvu.",
+          "more": "CamperFlow ich prečíta a vyplní, čo vie: VOP pre hostí, šablónu zmluvy, nastavenia, ceny, doplnky a časté otázky. Každú hodnotu skontrolujete."
+        },
+        "versions": {
+          "tip": "Verzie VOP, ktoré hostia prijímajú.",
+          "more": "Každý zverejnený súbor je nová verzia; hostia si ponechajú verziu, ktorú prijali. Verziu, ktorú ešte nikto neprijal, môžete zmazať."
+        },
+        "contracts": {
+          "tip": "Zmluva, ktorú hostia podpisujú pri odovzdaní.",
+          "more": "Skontrolujte text a potom ho zverejnite. Kódy v '{{dvojitých zátvorkách}}' sa doplnia z rezervácie."
+        }
+      },
+      "checklists": {
+        "walkthrough": {
+          "tip": "Začnite tu: krátka ukážka, ako fungujú checklisty.",
+          "more": "Checklisty vedú personál pri odovzdaní a vrátení. Môžete použiť hotové alebo si vytvoriť vlastné."
+        }
+      }
+    }
   }
 }
