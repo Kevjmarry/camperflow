@@ -721,7 +721,7 @@ export default function PricingPage() {
 
             {/* ── Gift vouchers (migration 181) ── */}
             {tab === "vouchers" && company?.id && (
-              <VouchersSection companyId={company.id} isAdmin={isAdmin} currency={currency} />
+              <VouchersSection companyId={company.id} isAdmin={isAdmin} currency={currency} onlineBooking={onlineBooking !== false} />
             )}
 
           </div>

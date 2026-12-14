@@ -80,6 +80,7 @@ const MESSAGE_KEYS: Record<string, string> = {
   payment_received: 'paymentReceived',
   payment_overdue: 'paymentOverdue',
   staff_time_off: 'staffTimeOff',
+  voucher_ordered: 'voucherOrdered',
 }
 
 // System document types → key in 'vehicleDetail.compliance.systemTypes' (same as the vehicle screens).

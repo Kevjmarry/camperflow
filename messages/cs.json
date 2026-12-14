@@ -3389,7 +3389,12 @@
         "details": "Vaše údaje"
       },
       "addContact": "+ Přidat telefon nebo zprávu (volitelné)",
-      "testSuccess": "Testovací žádost uložena. V Žádostech je označena TEST a neodeslaly se žádné e-maily."
+      "testSuccess": "Testovací žádost uložena. V Žádostech je označena TEST a neodeslaly se žádné e-maily.",
+      "voucher": {
+        "label": "Kód dárkového poukazu",
+        "invalid": "Tento kód poukazu není platný.",
+        "applied": "Poukaz přijat: po potvrzení rezervace se z ceny pronájmu odečte až {amount}."
+      }
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
     "pickReturn": "Teď klepněte na datum vrácení.",
@@ -3404,6 +3409,42 @@
       "minStay": "Minimální pobyt {n} nocí pro tento termín",
       "taken": "V tomto termínu nedostupné",
       "choose": "Požádat o toto vozidlo"
+    },
+    "voucher": {
+      "link": "Koupit dárkový poukaz",
+      "title": "Dárkový poukaz",
+      "subtitle": "Jakákoli částka od {min}, platnost {months} měsíců. Platba převodem; poukaz přijde po přijetí platby.",
+      "amount": "Částka ({currency})",
+      "buyerName": "Vaše jméno",
+      "buyerEmail": "Váš e-mail",
+      "buyerPhone": "Váš telefon",
+      "recipient": "Pro koho (nepovinné)",
+      "message": "Věnování na poukazu (nepovinné)",
+      "delivery": "Doručení",
+      "deliveryOption": {
+        "email": "E-mailem (PDF)",
+        "post": "Poštou"
+      },
+      "address": "Poštovní adresa",
+      "accept": "Souhlasím s podmínkami poukazu.",
+      "submit": "Objednat poukaz",
+      "sending": "Odesílá se…",
+      "back": "← Zpět na rezervaci",
+      "done": {
+        "title": "Děkujeme za objednávku!",
+        "text": "Poukaz {number}: platební údaje jsme poslali na {email}.",
+        "afterEmail": "Hned po přijetí platby vám poukaz pošleme e-mailem.",
+        "afterPost": "Hned po přijetí platby vám poukaz pošleme poštou."
+      },
+      "errors": {
+        "below_min": "Částka musí být alespoň {min}.",
+        "required": "Vyplňte jméno a platný e-mail.",
+        "address_required": "Zadejte poštovní adresu.",
+        "terms": "Potvrďte souhlas s podmínkami poukazu.",
+        "rate_limited": "Příliš mnoho objednávek. Zkuste to později.",
+        "disabled": "Poukazy zde teď nelze objednat.",
+        "generic": "Něco se pokazilo. Zkuste to znovu."
+      }
     }
   },
   "staffPricing": {
@@ -3825,7 +3866,13 @@
     },
     "blockedNoApprove": "Dokud je klient označen, žádost nelze potvrdit. Zamítněte ji, nebo manažer zruší označení v profilu klienta.",
     "familyNote": "Přátelé a rodina: tato rezervace bude zdarma (bez výzev k platbě).",
-    "askDeposit": "Vyžádat kauci"
+    "askDeposit": "Vyžádat kauci",
+    "voucher": {
+      "label": "Dárkový poukaz",
+      "value": "{number}, až {amount}",
+      "used": "Poukaz {number}: uplatněno {amount}.",
+      "failed": "Poukaz {number} se nepodařilo uplatnit; uplatněte ho v části Platby u rezervace."
+    }
   },
   "staffNotifications": {
     "back": "Zpět",
@@ -3947,6 +3994,10 @@
       "staff_time_off": {
         "name": "Žádost zaměstnance o volno",
         "description": "Když zaměstnanec zablokuje čas a vaše firma vyžaduje schválení."
+      },
+      "voucher_ordered": {
+        "name": "Nová objednávka poukazu",
+        "description": "Když si host ve widgetu objedná dárkový poukaz."
       }
     },
     "guest": {
@@ -4095,6 +4146,10 @@
     "staffTimeOff": {
       "title": "Žádost o volno",
       "body": "{guest} · {dates}. Klepněte a schvalte nebo zamítněte."
+    },
+    "voucherOrdered": {
+      "title": "Nová objednávka poukazu",
+      "body": "{guest} objednal(a) dárkový poukaz na {amount} ({number})."
     }
   },
   "guestCheckin": {
@@ -6330,7 +6385,11 @@
       "voucher_used": "Tento poukaz už byl uplatněn na rezervaci; nejprve ho tam uvolněte.",
       "not_pending": "Tento poukaz je už zaplacen.",
       "no_permission": "Toto mohou jen manažeři."
-    }
+    },
+    "inWidget": "Prodávat poukazy v rezervačním widgetu",
+    "inWidgetHelp": "Hosté si mohou ve widgetu objednat poukaz a v rezervačním formuláři zadat kód poukazu. Vypnuto: widget vypadá jako dosud.",
+    "inWidgetAddon": "Vyžaduje doplněk Online rezervace.",
+    "online": "online"
   },
   "voucherPdf": {
     "title": "Dárkový poukaz",

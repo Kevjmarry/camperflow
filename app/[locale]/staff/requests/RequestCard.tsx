@@ -45,6 +45,9 @@ export interface RequestRow {
   is_test?: boolean | null;
   company_id?: string;
   rebook_booking?: { booking_number: string | null } | null;
+  /** Gift voucher code sent with the request (migration 182), used on approval up to voucher_max. */
+  voucher_max?: number | null;
+  voucher?: { number: string } | null;
   /** Where the request came from: ad-click ids and utm values (migration 158). */
   attribution?: Record<string, string> | null;
   /** T&C the guest accepted (migration 105), embedded by the Requests page. */
@@ -123,7 +126,11 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
       if (!res.ok) {
         setMsg({ ok: false, text: errorText(data.error) });
       } else {
-        const text = kind === "confirm" ? t("confirm.done", { number: data.bookingNumber ?? "" }) : t("decline.done");
+        let text = kind === "confirm" ? t("confirm.done", { number: data.bookingNumber ?? "" }) : t("decline.done");
+        // Gift voucher (migration 182): used on the new booking, or why not.
+        const v = data.voucher as { status?: string; amount?: number; number?: string; error?: string } | undefined;
+        if (v?.status === "used") text = `${text} ${t("voucher.used", { amount: money(v.amount ?? 0), number: v.number ?? "" })}`;
+        if (v?.status === "failed") text = `${text} ${t("voucher.failed", { number: v.number ?? "" })}`;
         onDone(data.emailed === false ? `${text} ${t("emailFailed")}` : text);
       }
     } catch {
@@ -222,6 +229,12 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         <div style={row} data-testid="request-rebook" data-percent={Number(req.discount_percent)}>
           <span style={muted}>{t("rebook.label")}</span>
           <span>{t("rebook.value", { percent: Number(req.discount_percent), number: req.rebook_booking?.booking_number ?? "–" })}</span>
+        </div>
+      )}
+      {req.voucher && (
+        <div style={row} data-testid="request-voucher" data-number={req.voucher.number}>
+          <span style={muted}>{t("voucher.label")}</span>
+          <span>{t("voucher.value", { number: req.voucher.number, amount: money(req.voucher_max ?? null) })}</span>
         </div>
       )}
       <div style={row}><span style={muted}>{t("estimate")}</span><span data-testid="request-estimate">{money(req.estimated_total)}</span></div>

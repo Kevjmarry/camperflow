@@ -9,6 +9,7 @@
  *   data-vehicles  comma-separated vehicle ids (narrows the company's widget vehicles)
  *   data-color     accent colour, 6-digit hex (e.g. #368F8B)
  *   data-header    0 hides the widget header, 1 shows it
+ *   data-view      voucher: open on the gift voucher order form (when the company sells vouchers in the widget)
  *   data-label     button / tab text
  *   data-position  right (default) | left, for tab and floating
  *   data-target    CSS selector of the element to put an inline widget or popup button in
@@ -64,6 +65,7 @@
   if (vehicles.length) params.push('vehicles=' + vehicles.join(','));
   if (/^#?[0-9a-f]{6}$/i.test(attr('color'))) params.push('color=' + color.slice(1));
   if (attr('header') === '0' || attr('header') === '1') params.push('header=' + attr('header'));
+  if (attr('view') === 'voucher') params.push('view=voucher');
   var src = origin + '/' + lang + '/widget/' + company + (params.length ? '?' + params.join('&') : '');
 
   // ── Analytics forwarding (opt-in per embed) ────────────────────────────────

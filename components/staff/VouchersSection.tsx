@@ -16,7 +16,7 @@ interface Voucher {
   id: string; number: string; code: string; amount: number; currency: string; status: 'pending_payment' | 'active' | 'cancelled'
   buyer_name: string; buyer_email: string | null; recipient_name: string | null; delivery: 'email' | 'post'
   postal_address: string | null; expires_at: string | null; emailed_at: string | null; sent_at: string | null
-  invoice_status: 'none' | 'to_send' | 'sent'; created_at: string
+  invoice_status: 'none' | 'to_send' | 'sent'; created_at: string; source: string
 }
 
 interface Draft {
@@ -25,17 +25,18 @@ interface Draft {
 }
 
 const LOCALES = ['en', 'de', 'sk', 'cs', 'pl']
-const COLS = 'id, number, code, amount, currency, status, buyer_name, buyer_email, recipient_name, delivery, postal_address, expires_at, emailed_at, sent_at, invoice_status, created_at'
+const COLS = 'id, number, code, amount, currency, status, buyer_name, buyer_email, recipient_name, delivery, postal_address, expires_at, emailed_at, sent_at, invoice_status, created_at, source'
 const field: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }
 const muted: React.CSSProperties = { fontSize: 13, color: 'rgb(var(--muted))', margin: 0 }
 const row: React.CSSProperties = { display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }
 
-export default function VouchersSection({ companyId, isAdmin, currency }: { companyId: string; isAdmin: boolean; currency: string }) {
+export default function VouchersSection({ companyId, isAdmin, currency, onlineBooking = true }: { companyId: string; isAdmin: boolean; currency: string; onlineBooking?: boolean }) {
   const t = useTranslations('vouchers')
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [loaded, setLoaded] = useState(false)
   const [enabled, setEnabled] = useState(false)
+  const [inWidget, setInWidget] = useState(false)
   const [minAmount, setMinAmount] = useState('100')
   const [months, setMonths] = useState('12')
   const [vatMode, setVatMode] = useState<'single' | 'multi'>('multi')
@@ -53,12 +54,13 @@ export default function VouchersSection({ companyId, isAdmin, currency }: { comp
 
   const load = useCallback(async () => {
     const [{ data: s }, { data: v }, { data: p }] = await Promise.all([
-      supabase.from('company_settings').select('vouchers_enabled, voucher_min_amount, voucher_validity_months, voucher_vat_mode, voucher_terms').eq('id', companyId).maybeSingle(),
+      supabase.from('company_settings').select('vouchers_enabled, voucher_widget_enabled, voucher_min_amount, voucher_validity_months, voucher_vat_mode, voucher_terms').eq('id', companyId).maybeSingle(),
       supabase.from('vouchers').select(COLS).eq('company_id', companyId).order('created_at', { ascending: false }).limit(500),
       supabase.from('booking_payments').select('voucher_id, amount').eq('company_id', companyId).eq('kind', 'voucher').neq('status', 'cancelled'),
     ])
     if (s) {
       setEnabled(Boolean(s.vouchers_enabled))
+      setInWidget(Boolean(s.voucher_widget_enabled))
       setMinAmount(String(Number(s.voucher_min_amount ?? 100)))
       setMonths(String(s.voucher_validity_months ?? 12))
       setVatMode(s.voucher_vat_mode === 'single' ? 'single' : 'multi')
@@ -82,7 +84,7 @@ export default function VouchersSection({ companyId, isAdmin, currency }: { comp
     if (!(min > 0) || !(m >= 1 && m <= 60)) { setSettingsMsg({ ok: false, text: t('errors.values') }); return }
     setBusy(true); setSettingsMsg(null)
     const { data, error } = await supabase.from('company_settings')
-      .update({ vouchers_enabled: enabled, voucher_min_amount: Math.round(min * 100) / 100, voucher_validity_months: m,
+      .update({ vouchers_enabled: enabled, voucher_widget_enabled: inWidget, voucher_min_amount: Math.round(min * 100) / 100, voucher_validity_months: m,
                 voucher_vat_mode: vatMode, voucher_terms: terms.trim().slice(0, 2000) || null })
       .eq('id', companyId).select('id')
     setBusy(false)
@@ -135,6 +137,14 @@ export default function VouchersSection({ companyId, isAdmin, currency }: { comp
           <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 14, fontWeight: 500 }}>
             <input type="checkbox" checked={enabled} disabled={disabled} onChange={(e) => { setEnabled(e.target.checked); setSettingsMsg(null) }} data-testid="vouchers-enabled" />
             {t('enabled')}
+          </label>
+          <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)', fontSize: 14 }}>
+            <input type="checkbox" checked={inWidget} disabled={disabled || !onlineBooking} style={{ marginTop: 3 }}
+              onChange={(e) => { setInWidget(e.target.checked); setSettingsMsg(null) }} data-testid="vouchers-in-widget" />
+            <span>
+              <span style={{ fontWeight: 500 }}>{t('inWidget')}</span>
+              <span className="helper-text" style={{ display: 'block', margin: 0 }}>{onlineBooking ? t('inWidgetHelp') : t('inWidgetAddon')}</span>
+            </span>
           </label>
           <div style={{ display: 'flex', gap: 'var(--space-5)', flexWrap: 'wrap' }}>
             <label style={field}>{t('minAmount', { currency })}
@@ -251,7 +261,7 @@ export default function VouchersSection({ companyId, isAdmin, currency }: { comp
               <div key={v.id} data-testid="voucher-row" data-number={v.number} data-code={v.code} data-state={state}
                 style={{ borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
                 <div style={{ ...row, justifyContent: 'space-between' }}>
-                  <span><strong>{v.number}</strong> · <code data-testid="voucher-code">{v.code}</code> · {t(`state.${state}`)}</span>
+                  <span><strong>{v.number}</strong> · <code data-testid="voucher-code">{v.code}</code> · {t(`state.${state}`)}{v.source === 'widget' ? ` · ${t('online')}` : ''}</span>
                   <span>{money(v.amount, v.currency)}{balance !== v.amount && state !== 'cancelled' ? ` · ${t('left', { amount: money(Math.max(0, balance), v.currency) })}` : ''}</span>
                 </div>
                 <p style={muted}>

@@ -3389,7 +3389,12 @@
         "details": "Twoje dane"
       },
       "addContact": "+ Dodaj telefon lub wiadomość (opcjonalnie)",
-      "testSuccess": "Prośba testowa zapisana. W Prośbach jest oznaczona TEST, nie wysłano e-maili."
+      "testSuccess": "Prośba testowa zapisana. W Prośbach jest oznaczona TEST, nie wysłano e-maili.",
+      "voucher": {
+        "label": "Kod bonu podarunkowego",
+        "invalid": "Ten kod bonu jest nieprawidłowy.",
+        "applied": "Bon przyjęty: po potwierdzeniu rezerwacji od ceny wynajmu zostanie odjęte do {amount}."
+      }
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",
@@ -3404,6 +3409,42 @@
       "minStay": "Minimalny pobyt {n} nocy w tym terminie",
       "taken": "Niedostępny w tym terminie",
       "choose": "Poproś o ten pojazd"
+    },
+    "voucher": {
+      "link": "Kup bon podarunkowy",
+      "title": "Bon podarunkowy",
+      "subtitle": "Dowolna kwota od {min}, ważny {months} miesięcy. Płatność przelewem; bon przyjdzie po otrzymaniu płatności.",
+      "amount": "Kwota ({currency})",
+      "buyerName": "Imię i nazwisko",
+      "buyerEmail": "Twój e-mail",
+      "buyerPhone": "Twój telefon",
+      "recipient": "Dla kogo (opcjonalnie)",
+      "message": "Dedykacja na bonie (opcjonalnie)",
+      "delivery": "Dostawa",
+      "deliveryOption": {
+        "email": "E-mailem (PDF)",
+        "post": "Pocztą"
+      },
+      "address": "Adres pocztowy",
+      "accept": "Akceptuję warunki bonu.",
+      "submit": "Zamów bon",
+      "sending": "Wysyłanie…",
+      "back": "← Wróć do rezerwacji",
+      "done": {
+        "title": "Dziękujemy za zamówienie!",
+        "text": "Bon {number}: dane do płatności wysłaliśmy na {email}.",
+        "afterEmail": "Gdy tylko otrzymamy płatność, wyślemy Ci bon e-mailem.",
+        "afterPost": "Gdy tylko otrzymamy płatność, wyślemy Ci bon pocztą."
+      },
+      "errors": {
+        "below_min": "Kwota musi wynosić co najmniej {min}.",
+        "required": "Podaj imię i nazwisko oraz prawidłowy e-mail.",
+        "address_required": "Podaj adres pocztowy.",
+        "terms": "Zaakceptuj warunki bonu.",
+        "rate_limited": "Za dużo zamówień. Spróbuj później.",
+        "disabled": "Bonów nie można teraz tu zamówić.",
+        "generic": "Coś poszło nie tak. Spróbuj ponownie."
+      }
     }
   },
   "staffPricing": {
@@ -3825,7 +3866,13 @@
     },
     "blockedNoApprove": "Dopóki klient jest oznaczony, zapytania nie można potwierdzić. Odrzuć je albo menedżer usunie oznaczenie w profilu klienta.",
     "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie bezpłatna (bez wezwań do zapłaty).",
-    "askDeposit": "Zażądaj kaucji"
+    "askDeposit": "Zażądaj kaucji",
+    "voucher": {
+      "label": "Bon podarunkowy",
+      "value": "{number}, do {amount}",
+      "used": "Bon {number}: użyto {amount}.",
+      "failed": "Nie udało się użyć bonu {number}; użyj go w sekcji Płatności rezerwacji."
+    }
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -3947,6 +3994,10 @@
       "staff_time_off": {
         "name": "Prośba pracownika o wolne",
         "description": "Gdy pracownik zablokuje czas, a Twoja firma wymaga zatwierdzenia."
+      },
+      "voucher_ordered": {
+        "name": "Nowe zamówienie bonu",
+        "description": "Gdy gość zamówi bon podarunkowy w widżecie."
       }
     },
     "guest": {
@@ -4095,6 +4146,10 @@
     "staffTimeOff": {
       "title": "Prośba o wolne",
       "body": "{guest} · {dates}. Dotknij, aby zatwierdzić lub odrzucić."
+    },
+    "voucherOrdered": {
+      "title": "Nowe zamówienie bonu",
+      "body": "{guest} zamówił(a) bon podarunkowy na {amount} ({number})."
     }
   },
   "guestCheckin": {
@@ -6330,7 +6385,11 @@
       "voucher_used": "Ten bon został już użyty w rezerwacji; najpierw go tam zwolnij.",
       "not_pending": "Ten bon jest już opłacony.",
       "no_permission": "Tylko menedżerowie mogą to zrobić."
-    }
+    },
+    "inWidget": "Sprzedawaj bony w widżecie rezerwacji",
+    "inWidgetHelp": "Goście mogą zamówić bon w widżecie i wpisać kod bonu w formularzu rezerwacji. Wyłączone: widżet wygląda jak dotąd.",
+    "inWidgetAddon": "Wymaga dodatku Rezerwacje online.",
+    "online": "online"
   },
   "voucherPdf": {
     "title": "Bon podarunkowy",

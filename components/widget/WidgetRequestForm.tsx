@@ -83,6 +83,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [codeInput, setCodeInput] = useState('')
   const [codeDiscount, setCodeDiscount] = useState<(PricingDiscount & { code: string }) | null>(null)
   const [codeState, setCodeState] = useState<'' | 'checking' | 'invalid' | 'limited'>('')
+  // Gift voucher code (migration 182): checked in the database (guessing limit); used when the
+  // company approves the request, for at most the rental price.
+  const [voucherInput, setVoucherInput] = useState('')
+  const [voucher, setVoucher] = useState<{ code: string; amount: number; currency: string } | null>(null)
+  const [voucherState, setVoucherState] = useState<'' | 'checking' | 'invalid' | 'limited'>('')
 
   const returnInputRef = useRef<HTMLInputElement>(null)
   const startedAt = useRef(0)
@@ -241,6 +246,17 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     else setCodeState(d?.error === 'rate_limited' ? 'limited' : 'invalid') // too many wrong codes (migration 175)
   }
 
+  const applyVoucher = async () => {
+    const code = voucherInput.trim().toUpperCase().replace(/\s+/g, '')
+    const full = /^[0-9A-F]{8}$/.test(code) ? `${code.slice(0, 4)}-${code.slice(4)}` : code
+    if (!/^[0-9A-F]{4}-[0-9A-F]{4}$/.test(full)) { setVoucherState('invalid'); return }
+    setVoucherState('checking')
+    const { data } = await createClient().rpc('check_voucher_code', { p_company_id: companyId, p_code: full })
+    const d = data as { ok?: boolean; amount?: number; currency?: string; error?: string } | null
+    if (d?.ok) { setVoucher({ code: full, amount: Number(d.amount), currency: d.currency ?? 'EUR' }); setVoucherState('') }
+    else setVoucherState(d?.error === 'rate_limited' ? 'limited' : 'invalid')
+  }
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
@@ -275,6 +291,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           termsDocumentId: options.terms && termsAccepted ? options.terms.id : null,
           rebookCode: options.rebook?.code ?? null, // returning-guest discount (migration 125)
           discountCode: codeDiscount?.code ?? null, // discount code (migration 173), checked again by the API
+          voucherCode: voucher?.code ?? null, // gift voucher (migration 182), checked again by the database
           testToken, // staff test link (176): checked by the API; the request is marked TEST and not emailed
           attribution: getAttribution(), // where the request came from (158); kept only if the company allows it
         }),
@@ -614,6 +631,38 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           {codeDiscount && (
             <p data-testid="wf-code-msg" style={{ margin: '4px 0 0', fontSize: 12, color: codeWins ? '#15803d' : '#6b7280' }}>
               {codeWins ? t('request.code.applied', { name: codeDiscount.name }) : t('request.code.notBetter')}
+            </p>
+          )}
+        </div>
+      )}
+
+      {options.vouchers && (
+        <div data-testid="wf-voucher" data-state={voucher ? 'applied' : voucherState || 'empty'}>
+          <label htmlFor="wf-voucher-input" style={LABEL_STYLE}>{t('request.voucher.label')}</label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input id="wf-voucher-input" data-testid="wf-voucher-input" type="text" value={voucherInput} maxLength={12} autoComplete="off"
+              placeholder="ABCD-1234"
+              onChange={(e) => { setVoucherInput(e.target.value); if (voucherState === 'invalid' || voucherState === 'limited') setVoucherState('') }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyVoucher() } }}
+              disabled={!!voucher} style={{ ...INPUT_STYLE, textTransform: 'uppercase' }} />
+            {voucher ? (
+              <button type="button" data-testid="wf-voucher-remove" onClick={() => { setVoucher(null); setVoucherInput('') }}
+                style={{ padding: '8px 12px', fontSize: 13, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                {t('request.code.remove')}
+              </button>
+            ) : (
+              <button type="button" data-testid="wf-voucher-apply" onClick={applyVoucher} disabled={!voucherInput.trim() || voucherState === 'checking'}
+                style={{ padding: '8px 12px', fontSize: 13, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                {t('request.code.apply')}
+              </button>
+            )}
+          </div>
+          {(voucherState === 'invalid' || voucherState === 'limited') && (
+            <p data-testid="wf-voucher-msg" style={{ margin: '4px 0 0', fontSize: 12, color: '#b91c1c' }}>{t(voucherState === 'limited' ? 'request.code.limited' : 'request.voucher.invalid')}</p>
+          )}
+          {voucher && (
+            <p data-testid="wf-voucher-msg" style={{ margin: '4px 0 0', fontSize: 12, color: '#15803d' }}>
+              {t('request.voucher.applied', { amount: new Intl.NumberFormat(locale, { style: 'currency', currency: voucher.currency }).format(voucher.amount) })}
             </p>
           )}
         </div>

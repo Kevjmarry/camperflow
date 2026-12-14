@@ -3389,7 +3389,12 @@
         "details": "Ihre Angaben"
       },
       "addContact": "+ Telefonnummer oder Nachricht hinzufügen (optional)",
-      "testSuccess": "Testanfrage gespeichert. Sie ist in Anfragen als TEST markiert, es wurden keine E-Mails gesendet."
+      "testSuccess": "Testanfrage gespeichert. Sie ist in Anfragen als TEST markiert, es wurden keine E-Mails gesendet.",
+      "voucher": {
+        "label": "Gutscheincode",
+        "invalid": "Dieser Gutscheincode ist nicht gültig.",
+        "applied": "Gutschein angenommen: bis zu {amount} gehen bei Bestätigung der Buchung vom Mietpreis ab."
+      }
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",
@@ -3404,6 +3409,42 @@
       "minStay": "Mindestaufenthalt {n} Nächte für diese Daten",
       "taken": "Für diese Daten nicht verfügbar",
       "choose": "Dieses Fahrzeug anfragen"
+    },
+    "voucher": {
+      "link": "Gutschein kaufen",
+      "title": "Gutschein",
+      "subtitle": "Jeder Betrag ab {min}, gültig {months} Monate. Zahlung per Überweisung; der Gutschein kommt nach Zahlungseingang.",
+      "amount": "Betrag ({currency})",
+      "buyerName": "Ihr Name",
+      "buyerEmail": "Ihre E-Mail",
+      "buyerPhone": "Ihr Telefon",
+      "recipient": "Für (optional)",
+      "message": "Nachricht auf dem Gutschein (optional)",
+      "delivery": "Zustellung",
+      "deliveryOption": {
+        "email": "Per E-Mail (PDF)",
+        "post": "Per Post"
+      },
+      "address": "Postanschrift",
+      "accept": "Ich akzeptiere die Gutscheinbedingungen.",
+      "submit": "Gutschein bestellen",
+      "sending": "Wird gesendet…",
+      "back": "← Zurück zur Buchung",
+      "done": {
+        "title": "Vielen Dank für Ihre Bestellung!",
+        "text": "Gutschein {number}: Die Zahlungsdaten sind unterwegs an {email}.",
+        "afterEmail": "Sobald die Zahlung eingegangen ist, senden wir Ihnen den Gutschein per E-Mail.",
+        "afterPost": "Sobald die Zahlung eingegangen ist, schicken wir Ihnen den Gutschein per Post."
+      },
+      "errors": {
+        "below_min": "Der Betrag muss mindestens {min} sein.",
+        "required": "Bitte Namen und eine gültige E-Mail eingeben.",
+        "address_required": "Bitte die Postanschrift eingeben.",
+        "terms": "Bitte die Gutscheinbedingungen akzeptieren.",
+        "rate_limited": "Zu viele Bestellungen. Bitte später erneut versuchen.",
+        "disabled": "Gutscheine können hier gerade nicht bestellt werden.",
+        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+      }
     }
   },
   "staffPricing": {
@@ -3825,7 +3866,13 @@
     },
     "blockedNoApprove": "Solange der Kunde markiert ist, kann die Anfrage nicht bestätigt werden. Ablehnen, oder ein Manager entfernt die Markierung im Kundenprofil.",
     "familyNote": "Freunde & Familie: diese Buchung wird ein kostenloser Aufenthalt (keine Zahlungsanforderungen).",
-    "askDeposit": "Kaution anfordern"
+    "askDeposit": "Kaution anfordern",
+    "voucher": {
+      "label": "Gutschein",
+      "value": "{number}, bis zu {amount}",
+      "used": "Gutschein {number}: {amount} eingelöst.",
+      "failed": "Gutschein {number} konnte nicht eingelöst werden; bitte im Zahlungsbereich der Buchung einlösen."
+    }
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -3947,6 +3994,10 @@
       "staff_time_off": {
         "name": "Anfrage für freie Zeit",
         "description": "Wenn ein Mitarbeiter Zeit blockiert und Ihre Firma eine Freigabe verlangt."
+      },
+      "voucher_ordered": {
+        "name": "Neue Gutscheinbestellung",
+        "description": "Wenn ein Gast im Widget einen Gutschein bestellt."
       }
     },
     "guest": {
@@ -4095,6 +4146,10 @@
     "staffTimeOff": {
       "title": "Anfrage für freie Zeit",
       "body": "{guest} · {dates}. Tippen zum Freigeben oder Ablehnen."
+    },
+    "voucherOrdered": {
+      "title": "Neue Gutscheinbestellung",
+      "body": "{guest} hat einen Gutschein über {amount} bestellt ({number})."
     }
   },
   "guestCheckin": {
@@ -6330,7 +6385,11 @@
       "voucher_used": "Dieser Gutschein wurde schon auf eine Buchung eingelöst; dort zuerst freigeben.",
       "not_pending": "Dieser Gutschein ist schon bezahlt.",
       "no_permission": "Nur Manager können das."
-    }
+    },
+    "inWidget": "Gutscheine im Buchungswidget verkaufen",
+    "inWidgetHelp": "Gäste können im Widget einen Gutschein bestellen und im Buchungsformular einen Gutscheincode eingeben. Aus: Ihr Widget bleibt wie bisher.",
+    "inWidgetAddon": "Benötigt das Add-on Online-Buchung.",
+    "online": "online"
   },
   "voucherPdf": {
     "title": "Gutschein",

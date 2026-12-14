@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { sendAnswerEmail } from '@/lib/booking/answerEmail'
 import { applySelection } from '@/lib/booking/bookingExtras'
 import { requestNext } from '@/lib/payments/server'
+import { redeemRequestVoucher, type RequestVoucherResult } from '@/lib/vouchers/redeemRequest'
 
 // Booking system PR 6: staff confirm a booking request. Runs as the logged-in staff user;
 // confirm_booking_request() (migration 099, SECURITY INVOKER) checks permission and creates the
@@ -76,6 +77,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (depErr) console.error('[requests/confirm] free stay deposit failed', depErr)
   }
 
+  // Gift vouchers (migration 182): a voucher code sent with the request is used now, before the
+  // first payment request, so that request covers only the rest. A failure is reported, not fatal.
+  let voucher: RequestVoucherResult = { status: 'none' }
+  if (res.booking_id) {
+    try { voucher = await redeemRequestVoucher(supabase, id, res.booking_id) }
+    catch (e) { console.error('[requests/confirm] voucher failed', e); voucher = { status: 'failed', error: 'failed' } }
+  }
+
   // Guest payments (migration 161): the first payment request (or 100% for a late booking) by the
   // company's terms, as its own e-mail. Nothing when payments are off; a failure is reported only.
   let paymentRequested = false
@@ -86,5 +95,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       if (!pay.ok) console.error('[requests/confirm] payment request failed', pay.error)
     } catch (e) { console.error('[requests/confirm] payment request failed', e) }
   }
-  return NextResponse.json({ ok: true, bookingId: res.booking_id, bookingNumber: res.booking_number, emailed, extrasSaved, paymentRequested })
+  return NextResponse.json({ ok: true, bookingId: res.booking_id, bookingNumber: res.booking_number, emailed, extrasSaved, paymentRequested, voucher })
 }

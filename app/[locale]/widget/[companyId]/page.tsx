@@ -4,6 +4,7 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { getTranslations } from "next-intl/server";
 import WidgetClient from "@/components/widget/WidgetClient";
 import WidgetAutoHeight from "@/components/widget/WidgetAutoHeight";
+import VoucherOrderForm, { type VoucherOptions } from "@/components/widget/VoucherOrderForm";
 import { parseDatePreselect } from "@/lib/widget/events";
 import type { PricingData } from "@/lib/booking/pricing";
 import type { RequestOptions, RequestTerms } from "@/lib/booking/requestOptions";
@@ -21,6 +22,7 @@ interface PageProps {
 // ?from=YYYY-MM-DD&to=YYYY-MM-DD  preselected dates (ignored unless valid; see parseDatePreselect)
 // ?mode=search         search embed: dates first, then the vans free for them (176)
 // ?test=<token>        staff "Test your widget" link: requests marked TEST, not emailed (176)
+// ?view=voucher        the gift voucher order form (182), when the company sells vouchers in the widget
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
@@ -95,7 +97,17 @@ function Unavailable({ name, message }: { name?: string | null; message: string 
 
 export default async function WidgetPage({ params, searchParams }: PageProps) {
   const { companyId, locale } = await params;
-  const embed = embedOptions(await searchParams);
+  const sp = await searchParams;
+  const embed = embedOptions(sp);
+  const voucherView = first(sp.view) === "voucher";
+  // Links between the booking view and the voucher form keep the other embed settings.
+  const viewHref = (view: string | null) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(sp)) if (k !== "view" && typeof v === "string") q.set(k, v);
+    if (view) q.set("view", view);
+    const s = q.toString();
+    return `/${locale}/widget/${companyId}${s ? `?${s}` : ""}`;
+  };
   const t = await getTranslations({ locale, namespace: "widget" });
 
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(companyId)) {
@@ -230,6 +242,13 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     }
   }
 
+  // Gift vouchers (migration 182): NULL unless the company sells vouchers in the widget.
+  const { data: voucherRaw } = await publicClient.rpc("get_widget_voucher_options", { p_company_id: companyId });
+  const voucherOptions: VoucherOptions | null = voucherRaw
+    ? { ...(voucherRaw as VoucherOptions), min: Number((voucherRaw as VoucherOptions).min), months: Number((voucherRaw as VoucherOptions).months) }
+    : null;
+  if (voucherOptions && requestOptions) requestOptions = { ...requestOptions, vouchers: true };
+
   const tlVehicles: WidgetVehicle[] = vehicles.map(v => ({ id: v.id, name: v.name }));
 
   // Test your widget (176): only a valid, unexpired staff link turns test mode on.
@@ -314,7 +333,19 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           </div>
         )}
 
-        {/* Calendar (single vehicle) or Timeline (multiple vehicles) + enquiry form */}
+        {voucherOptions && !voucherView && (
+          <div style={{ marginBottom: 16, textAlign: "right" }}>
+            <a href={viewHref("voucher")} data-testid="widget-voucher-link"
+              style={{ fontSize: 14, fontWeight: 600, color: "rgb(var(--wt-brand))", textDecoration: "none" }}>
+              🎁 {t("voucher.link")}
+            </a>
+          </div>
+        )}
+
+        {voucherOptions && voucherView ? (
+          <VoucherOrderForm companyId={companyId} options={voucherOptions} bookingHref={viewHref(null)} />
+        ) : (
+        /* Calendar (single vehicle) or Timeline (multiple vehicles) + enquiry form */
         <WidgetClient
           tlVehicles={tlVehicles}
           tlBookings={tlBookings}
@@ -330,6 +361,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           mode={embed.mode}
           testToken={testToken}
         />
+        )}
 
         {/* Footer */}
         <div style={{

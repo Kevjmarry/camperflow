@@ -3389,7 +3389,12 @@
         "details": "Your details"
       },
       "addContact": "+ Add a phone number or a message (optional)",
-      "testSuccess": "Test request saved. It's marked TEST in Requests and no e-mails were sent."
+      "testSuccess": "Test request saved. It's marked TEST in Requests and no e-mails were sent.",
+      "voucher": {
+        "label": "Gift voucher code",
+        "invalid": "This voucher code isn't valid.",
+        "applied": "Voucher accepted: up to {amount} comes off the rental price when the booking is confirmed."
+      }
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",
@@ -3404,6 +3409,42 @@
       "minStay": "Minimum stay {n} nights for these dates",
       "taken": "Not available for these dates",
       "choose": "Request this vehicle"
+    },
+    "voucher": {
+      "link": "Buy a gift voucher",
+      "title": "Gift voucher",
+      "subtitle": "Any amount from {min}, valid for {months} months. Pay by bank transfer; the voucher comes once we receive the payment.",
+      "amount": "Amount ({currency})",
+      "buyerName": "Your name",
+      "buyerEmail": "Your e-mail",
+      "buyerPhone": "Your phone",
+      "recipient": "For (optional)",
+      "message": "Message on the voucher (optional)",
+      "delivery": "Delivery",
+      "deliveryOption": {
+        "email": "By e-mail (PDF)",
+        "post": "By post"
+      },
+      "address": "Postal address",
+      "accept": "I accept the voucher terms.",
+      "submit": "Order voucher",
+      "sending": "Sending…",
+      "back": "← Back to booking",
+      "done": {
+        "title": "Thank you for your order!",
+        "text": "Voucher {number}: the payment details are on their way to {email}.",
+        "afterEmail": "As soon as we receive the payment, we e-mail you the voucher.",
+        "afterPost": "As soon as we receive the payment, we post the voucher to you."
+      },
+      "errors": {
+        "below_min": "The amount must be at least {min}.",
+        "required": "Please fill in your name and a valid e-mail.",
+        "address_required": "Please enter the postal address.",
+        "terms": "Please accept the voucher terms.",
+        "rate_limited": "Too many orders. Please try again later.",
+        "disabled": "Vouchers can't be ordered here right now.",
+        "generic": "Something went wrong. Please try again."
+      }
     }
   },
   "staffPricing": {
@@ -3825,7 +3866,13 @@
     },
     "blockedNoApprove": "It can't be approved while the client is marked. Decline it, or a manager clears the mark on the client's profile.",
     "familyNote": "Friends & family: this booking will be a free stay (no payment requests).",
-    "askDeposit": "Ask for the deposit"
+    "askDeposit": "Ask for the deposit",
+    "voucher": {
+      "label": "Gift voucher",
+      "value": "{number}, up to {amount}",
+      "used": "Voucher {number}: {amount} used.",
+      "failed": "Voucher {number} could not be used; use it from the booking's Payments box."
+    }
   },
   "staffNotifications": {
     "back": "Back",
@@ -3947,6 +3994,10 @@
       "staff_time_off": {
         "name": "Staff time off request",
         "description": "When a staff member blocks time and your company asks for approval."
+      },
+      "voucher_ordered": {
+        "name": "New voucher order",
+        "description": "When a guest orders a gift voucher from the widget."
       }
     },
     "guest": {
@@ -4095,6 +4146,10 @@
     "staffTimeOff": {
       "title": "Time off request",
       "body": "{guest} · {dates}. Tap to approve or decline."
+    },
+    "voucherOrdered": {
+      "title": "New voucher order",
+      "body": "{guest} ordered a {amount} gift voucher ({number})."
     }
   },
   "guestCheckin": {
@@ -6330,7 +6385,11 @@
       "voucher_used": "This voucher was already used on a booking; release it there first.",
       "not_pending": "This voucher is already paid.",
       "no_permission": "Only managers can do this."
-    }
+    },
+    "inWidget": "Sell vouchers in the booking widget",
+    "inWidgetHelp": "Guests can order a voucher from your widget and type a voucher code in the booking form. Off: your widget looks as before.",
+    "inWidgetAddon": "Needs the Online booking add-on.",
+    "online": "online"
   },
   "voucherPdf": {
     "title": "Gift voucher",
