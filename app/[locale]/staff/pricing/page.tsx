@@ -11,6 +11,7 @@ import { locales, type Locale } from "@/i18n";
 import ChargesSection, { ExtraPrice, extraPriceGroup, useCharges } from "./ChargesSection";
 import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
 import DiscountsSection from "@/components/staff/DiscountsSection";
+import VouchersSection from "@/components/staff/VouchersSection";
 import ExtrasCatalogSection from "./ExtrasCatalogSection";
 import FoundListPanel from "@/components/staff/setup/FoundListPanel";
 import SeasonCalendar from "./SeasonCalendar";
@@ -37,13 +38,15 @@ const cellKey = (vehicleId: string, seasonId: string | null) => `${vehicleId}:${
 // Density audit: three tabs, chosen by the address hash so links (and the setup checklist) land
 // on the right one. #extras… / #fees / #charges / #packages → extras, #rules / #pricing-general /
 // #mileage → rules, #discounts / #rebook → discounts (migration 172), #prices / #vehicle-prices → prices,
+// #vouchers → vouchers (migration 181),
 // anything else → seasons (first tab).
-type PricingTab = "seasons" | "prices" | "extras" | "discounts" | "rules";
-const PRICING_TABS: PricingTab[] = ["seasons", "prices", "extras", "discounts", "rules"];
+type PricingTab = "seasons" | "prices" | "extras" | "discounts" | "vouchers" | "rules";
+const PRICING_TABS: PricingTab[] = ["seasons", "prices", "extras", "discounts", "vouchers", "rules"];
 function tabFromHash(hash: string): PricingTab {
   const h = hash.replace(/^#/, "");
   if (/^(extras|fees|charges|packages)/.test(h)) return "extras";
   if (/^(discounts|rebook)/.test(h)) return "discounts";
+  if (/^vouchers/.test(h)) return "vouchers";
   if (/^(rules|pricing-general|mileage)/.test(h)) return "rules";
   if (/^(prices|vehicle-prices)/.test(h)) return "prices";
   return "seasons";
@@ -715,6 +718,11 @@ export default function PricingPage() {
                 vehicles={vehicles.map((v) => ({ id: v.id, name: v.name }))} onlineBooking={onlineBooking !== false} />
               <RebookDiscountSettings companyId={company.id} isAdmin={isAdmin} />
             </>)}
+
+            {/* ── Gift vouchers (migration 181) ── */}
+            {tab === "vouchers" && company?.id && (
+              <VouchersSection companyId={company.id} isAdmin={isAdmin} currency={currency} onlineBooking={onlineBooking !== false} />
+            )}
 
           </div>
         </div>

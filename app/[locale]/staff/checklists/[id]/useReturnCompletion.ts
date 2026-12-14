@@ -6,6 +6,7 @@ import type { PostgrestError, SupabaseClient } from '@supabase/supabase-js';
 import type { ChecklistInstanceType, ChecklistItemType, SyncError } from './types';
 import type { EquipmentState } from './EquipmentChecklistSection';
 import { parseSyncError, isLockError, getReturnAuditDisplayLabel } from './helpers';
+import { noDepositNeeded } from '@/lib/checklists/freeStayDeposit';
 
 interface UseReturnCompletionProps {
   supabase: SupabaseClient<any>;
@@ -158,7 +159,7 @@ export function useReturnCompletion({
     }
 
     // 4. Deposit status must be set (blocking)
-    if (!localInstance.return_deposit_status) {
+    if (!localInstance.return_deposit_status && !noDepositNeeded(localInstance.bookings)) {
       setReturnBlockedError(t('returnErrorDepositRequired'));
       return;
     }

@@ -67,6 +67,8 @@ export async function POST(request: NextRequest) {
   const discountCodeRaw = str(body.discountCode).toUpperCase()
   const discountCode = CODE_RE.test(discountCodeRaw) ? discountCodeRaw : null // discount code (migration 173)
   const testToken = UUID_RE.test(str(body.testToken)) ? str(body.testToken) : null // staff test link (176)
+  const voucherCodeRaw = str(body.voucherCode).toUpperCase()
+  const voucherCode = /^[0-9A-F]{4}-[0-9A-F]{4}$/.test(voucherCodeRaw) ? voucherCodeRaw : null // gift voucher (migration 182)
   const extras: Record<string, number> = {}
   if (body.extras && typeof body.extras === 'object' && !Array.isArray(body.extras)) {
     for (const [k, v] of Object.entries(body.extras as Record<string, unknown>)) {
@@ -200,6 +202,18 @@ export async function POST(request: NextRequest) {
     if (applyError || !(applied as { ok?: boolean } | null)?.ok) {
       console.error('[widget/request] rebook discount not applied', applyError ?? applied)
     }
+  }
+
+  // Gift voucher (migration 182): kept on the request with the most it may cover (the rental price
+  // after discounts; without prices, no cap here and staff see the booking total). Used when a
+  // manager approves. The database checks the code again; a bad code never fails the request.
+  if (voucherCode) {
+    const rentalLine = q?.ok ? q.lines.find((l) => l.kind === 'rental') : undefined
+    const max = rentalLine ? Math.max(0, Math.round((rentalLine.amount - discountAmount) * 100) / 100) : 100000
+    const { data: applied, error: voucherError } = await supabase.rpc('apply_request_voucher', {
+      p_request_id: res.id, p_token: res.token, p_code: voucherCode, p_max: max,
+    })
+    if (voucherError || !(applied as { ok?: boolean } | null)?.ok) console.error('[widget/request] voucher not kept', voucherError ?? applied)
   }
 
   // Where the request came from (158): only after the visitor's consent on the company's site;

@@ -1068,7 +1068,9 @@
           "createFailed": "Vytvorenie rezervácie zlyhalo",
           "agreedPriceInvalid": "Zadajte dohodnutú cenu ako číslo, napr. 1250 alebo 1250,50."
         },
-        "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“."
+        "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“.",
+        "familyNote": "Priatelia a rodina: táto rezervácia bude zadarmo (bez ceny a bez výziev na platbu).",
+        "askDeposit": "Vyžiadať kauciu"
       }
     },
     "vehicles": {
@@ -2848,7 +2850,8 @@
         "invalid_item": "Táto položka už nie je v rezervácii. Obnovte stránku.",
         "incomplete": "Označte každé vybavenie ako OK, poškodené alebo chýbajúce."
       }
-    }
+    },
+    "freeStayNoDeposit": "Bez kaucie: pobyt zadarmo (priatelia a rodina)."
   },
   "bookingsImport": {
     "backToBookings": "Späť na rezervácie",
@@ -3386,7 +3389,12 @@
         "details": "Vaše údaje"
       },
       "addContact": "+ Pridať telefón alebo správu (voliteľné)",
-      "testSuccess": "Testovacia žiadosť uložená. V Žiadostiach je označená TEST a neodoslali sa žiadne e-maily."
+      "testSuccess": "Testovacia žiadosť uložená. V Žiadostiach je označená TEST a neodoslali sa žiadne e-maily.",
+      "voucher": {
+        "label": "Kód darčekového poukazu",
+        "invalid": "Tento kód poukazu nie je platný.",
+        "applied": "Poukaz prijatý: po potvrdení rezervácie sa z ceny prenájmu odpočíta až {amount}."
+      }
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",
     "pickReturn": "Teraz ťuknite na dátum vrátenia.",
@@ -3401,6 +3409,44 @@
       "minStay": "Minimálny pobyt {n} nocí pre tento termín",
       "taken": "V tomto termíne nedostupné",
       "choose": "Požiadať o toto vozidlo"
+    },
+    "voucher": {
+      "link": "Kúpiť darčekový poukaz",
+      "title": "Darčekový poukaz",
+      "subtitle": "Akákoľvek suma od {min}, platnosť {months} mesiacov. Platba prevodom; poukaz príde po prijatí platby.",
+      "amount": "Suma ({currency})",
+      "buyerName": "Vaše meno",
+      "buyerEmail": "Váš e-mail",
+      "buyerPhone": "Váš telefón",
+      "recipient": "Pre koho (nepovinné)",
+      "message": "Venovanie na poukaze (nepovinné)",
+      "delivery": "Doručenie",
+      "deliveryOption": {
+        "email": "E-mailom (PDF)",
+        "post": "Poštou"
+      },
+      "address": "Poštová adresa",
+      "accept": "Súhlasím s podmienkami poukazu.",
+      "submit": "Objednať poukaz",
+      "sending": "Odosiela sa…",
+      "back": "← Späť na rezerváciu",
+      "done": {
+        "title": "Ďakujeme za objednávku!",
+        "text": "Poukaz {number}: platobné údaje sme poslali na {email}.",
+        "afterEmail": "Hneď po prijatí platby vám poukaz pošleme e-mailom.",
+        "afterPost": "Hneď po prijatí platby vám poukaz pošleme poštou.",
+        "payByCard": "Zaplatiť kartou teraz",
+        "payByCardHelp": "Otvorí bezpečnú platobnú stránku v novej karte. Zaplatiť môžete aj prevodom podľa e-mailu."
+      },
+      "errors": {
+        "below_min": "Suma musí byť aspoň {min}.",
+        "required": "Vyplňte meno a platný e-mail.",
+        "address_required": "Zadajte poštovú adresu.",
+        "terms": "Potvrďte súhlas s podmienkami poukazu.",
+        "rate_limited": "Príliš veľa objednávok. Skúste to neskôr.",
+        "disabled": "Poukazy sa tu momentálne nedajú objednať.",
+        "generic": "Niečo sa pokazilo. Skúste to znova."
+      }
     }
   },
   "staffPricing": {
@@ -3701,7 +3747,8 @@
       "extras": "Doplnky a poplatky",
       "rules": "Pravidlá",
       "seasons": "Sezóny",
-      "discounts": "Zľavy"
+      "discounts": "Zľavy",
+      "vouchers": "Darčekové poukazy"
     },
     "unit": {
       "title": "Ako účtujete?",
@@ -3820,7 +3867,14 @@
       "deleteFailed": "Testovaciu žiadosť sa nepodarilo zmazať."
     },
     "blockedNoApprove": "Kým je klient označený, žiadosť sa nedá potvrdiť. Zamietnite ju, alebo manažér zruší označenie v profile klienta.",
-    "familyNote": "Priatelia a rodina: táto rezervácia bude zadarmo (bez výziev na platbu)."
+    "familyNote": "Priatelia a rodina: táto rezervácia bude zadarmo (bez výziev na platbu).",
+    "askDeposit": "Vyžiadať kauciu",
+    "voucher": {
+      "label": "Darčekový poukaz",
+      "value": "{number}, až {amount}",
+      "used": "Poukaz {number}: uplatnených {amount}.",
+      "failed": "Poukaz {number} sa nepodarilo uplatniť; uplatnite ho v časti Platby na rezervácii."
+    }
   },
   "staffNotifications": {
     "back": "Späť",
@@ -3942,6 +3996,14 @@
       "staff_time_off": {
         "name": "Žiadosť zamestnanca o voľno",
         "description": "Keď zamestnanec zablokuje čas a vaša firma vyžaduje schválenie."
+      },
+      "voucher_ordered": {
+        "name": "Nová objednávka poukazu",
+        "description": "Keď si hosť vo widgete objedná darčekový poukaz."
+      },
+      "voucher_expiring": {
+        "name": "Poukaz čoskoro vyprší",
+        "description": "30 dní pred vypršaním zaplateného darčekového poukazu so zostatkom."
       }
     },
     "guest": {
@@ -4090,6 +4152,14 @@
     "staffTimeOff": {
       "title": "Žiadosť o voľno",
       "body": "{guest} · {dates}. Ťuknite a schváľte alebo zamietnite."
+    },
+    "voucherOrdered": {
+      "title": "Nová objednávka poukazu",
+      "body": "{guest} objednal(a) darčekový poukaz na {amount} ({number})."
+    },
+    "voucherExpiring": {
+      "title": "Poukaz čoskoro vyprší",
+      "body": "Poukaz {number}: zostáva {amount}, platí do {date}."
     }
   },
   "guestCheckin": {
@@ -5598,7 +5668,8 @@
       "balance": "Doplatok",
       "full": "Celá platba",
       "deposit": "Kaucia",
-      "custom": "Platba"
+      "custom": "Platba",
+      "voucher": "Darčekový poukaz"
     },
     "cash": "Túto sumu, prosím, zaplaťte v hotovosti pri prevzatí vozidla.",
     "bankTitle": "Údaje na bankový prevod:",
@@ -5629,12 +5700,14 @@
       "balance": "Doplatok",
       "full": "Celá platba",
       "deposit": "Kaucia",
-      "custom": "Platba"
+      "custom": "Platba",
+      "voucher": "Darčekový poukaz"
     },
     "method": {
       "transfer": "Bankový prevod",
       "cash": "Hotovosť",
-      "card": "Karta"
+      "card": "Karta",
+      "voucher": "Poukaz"
     },
     "status": {
       "requested": "Zatiaľ neuhradené",
@@ -5694,8 +5767,23 @@
       "too_big": "Súbor je príliš veľký (max. 10 MB).",
       "no_file": "Vyberte súbor.",
       "upload_failed": "Nahrávanie zlyhalo. Skúste to znova.",
-      "free_stay": "Pobyt zadarmo: dá sa vyžiadať len kaucia."
-    }
+      "free_stay": "Pobyt zadarmo: dá sa vyžiadať len kaucia.",
+      "voucher_not_found": "Poukaz s týmto kódom neexistuje.",
+      "voucher_not_active": "Tento poukaz ešte nie je zaplatený alebo bol zrušený.",
+      "voucher_expired": "Platnosť poukazu vypršala (a rezervácia bola vytvorená až potom).",
+      "voucher_balance": "Na poukaze už nie je toľko.",
+      "currency_mismatch": "Poukaz je v inej mene.",
+      "over_open": "Na tejto rezervácii zostáva zaplatiť najviac {amount}. Ak chcete uplatniť viac, najprv zrušte nezaplatenú výzvu.",
+      "invoice_already_sent": "Faktúra už bola odoslaná; najprv to opravte v účtovníctve."
+    },
+    "useVoucher": "Uplatniť darčekový poukaz",
+    "voucherCode": "Kód poukazu",
+    "applyVoucher": "Uplatniť",
+    "voucherUsed": "Poukaz uplatnený na túto rezerváciu.",
+    "voucherHelp": "Poukaz platí len na cenu prenájmu: nie na kauciu, poplatok za prípravu ani doplnky. Zvyšok zostáva na poukaze.",
+    "releaseVoucher": "Uvoľniť poukaz",
+    "releaseConfirm": "Uvoľniť poukaz {number}? Suma sa vráti na poukaz.",
+    "voucherReleased": "Poukaz uvoľnený: suma je späť na ňom."
   },
   "paymentSettings": {
     "title": "Platby hostí",
@@ -5783,7 +5871,9 @@
       "connect": "Stripe sa nepodarilo otvoriť. Skúste to znova.",
       "not_configured": "Platby kartou zatiaľ nie sú dostupné.",
       "managers_only": "Stripe môžu pripojiť len manažéri."
-    }
+    },
+    "voucherCard": "Ponúknuť platbu kartou aj za darčekové poukazy",
+    "voucherCardHelp": "Každý kupujúci poukazu potom uvidí „Zaplatiť kartou\" v e-maile s platbou aj vo widgete. Po zaplatení je poukaz platný a odošle sa automaticky."
   },
   "guestPayments": {
     "title": "Platby",
@@ -5792,7 +5882,8 @@
       "balance": "Doplatok",
       "full": "Celá platba",
       "deposit": "Kaucia",
-      "custom": "Platba"
+      "custom": "Platba",
+      "voucher": "Darčekový poukaz"
     },
     "paid": "Uhradené",
     "partlyPaid": "Čiastočne uhradené ({paid})",
@@ -6216,5 +6307,178 @@
     "deposit": "Aj tak vyžiadať kauciu",
     "saved": "Uložené.",
     "saveFailed": "Nepodarilo sa uložiť. Meniť to môžu len manažéri."
+  },
+  "vouchers": {
+    "title": "Darčekové poukazy",
+    "helper": "Predávajte poukazy na akúkoľvek sumu od vášho minima. Kupujúci zaplatí prevodom (QR kód) alebo v hotovosti; keď ho označíte ako zaplatený, poukaz platí a pri doručení e-mailom mu hneď odíde PDF.",
+    "enabled": "Predávať darčekové poukazy",
+    "minAmount": "Minimálna suma ({currency})",
+    "months": "Platnosť (mesiace)",
+    "vatMode": "DPH",
+    "vat": {
+      "multi": "Viacúčelový: faktúra pri uplatnení",
+      "single": "Jednoúčelový: faktúra pri predaji"
+    },
+    "vatHelp": "Opýtajte sa účtovníka, čo platí pre vás. Jednoúčelový: faktúru vystavíte, keď je poukaz zaplatený. Viacúčelový: keď sa uplatní na rezerváciu. CamperFlow vám pripomenie; faktúry nikdy nevystavuje.",
+    "terms": "Podmienky vytlačené na poukaze",
+    "termsPlaceholder": "napr. Platí na cenu prenájmu ktoréhokoľvek z našich vozidiel. Nie na kauciu, poplatok za prípravu ani doplnky. Nie je možné vyplatiť v hotovosti.",
+    "save": "Uložiť",
+    "saved": "Uložené.",
+    "listTitle": "Predané poukazy",
+    "new": "Nový poukaz",
+    "offNote": "Zapnite a uložte, aby ste mohli predávať poukazy.",
+    "form": {
+      "amount": "Suma ({currency}, aspoň {min})",
+      "language": "Jazyk",
+      "buyerName": "Meno kupujúceho",
+      "buyerEmail": "E-mail kupujúceho",
+      "buyerPhone": "Telefón kupujúceho",
+      "recipient": "Pre koho (nepovinné)",
+      "message": "Venovanie na poukaze (nepovinné)",
+      "delivery": "Doručenie",
+      "address": "Poštová adresa",
+      "note": "Interná poznámka (nepovinné)",
+      "help": "Kupujúci dostane platobné údaje e-mailom. Poukaz platí, keď ho označíte ako zaplatený.",
+      "create": "Vytvoriť poukaz",
+      "cancel": "Zrušiť"
+    },
+    "delivery": {
+      "email": "E-mailom",
+      "post": "Poštou"
+    },
+    "search": "Hľadať číslo, kód alebo meno",
+    "empty": "Zatiaľ žiadne poukazy.",
+    "state": {
+      "pending_payment": "Čaká na platbu",
+      "active": "Platný",
+      "used": "Vyčerpaný",
+      "expired": "Neplatný (vypršal)",
+      "cancelled": "Zrušený"
+    },
+    "left": "zostáva {amount}",
+    "forFrom": "Pre {to}, od {from}",
+    "expires": "platí do {date}",
+    "emailed": "odoslaný e-mailom",
+    "posted": "odoslaný poštou",
+    "invoiceToSend": "treba poslať faktúru",
+    "invoiceSent": "faktúra odoslaná",
+    "payMethod": "Zaplatené",
+    "method": {
+      "transfer": "Bankový prevod",
+      "cash": "Hotovosť",
+      "card": "Karta"
+    },
+    "confirmPaid": "Označiť ako zaplatený",
+    "markPaid": "Označiť ako zaplatený",
+    "pdf": "PDF poukazu",
+    "resendVoucher": "Znova poslať poukaz",
+    "resendPayment": "Znova poslať platobné údaje",
+    "markPosted": "Označiť ako odoslaný",
+    "markInvoiceSent": "Faktúra odoslaná",
+    "cancel": "Zrušiť poukaz",
+    "cancelConfirm": "Zrušiť poukaz {number}? Potom ho už nebude možné uplatniť.",
+    "created": "Poukaz vytvorený.",
+    "createdEmailed": "Poukaz vytvorený; platobné údaje odoslané kupujúcemu.",
+    "paid": "Označený ako zaplatený: poukaz platí.",
+    "paidEmailed": "Označený ako zaplatený: PDF poukazu odišlo kupujúcemu.",
+    "resent": "E-mail odoslaný.",
+    "errors": {
+      "values": "Skontrolujte sumu a mesiace (1–60).",
+      "save": "Nepodarilo sa uložiť. Skúste znova.",
+      "failed": "Niečo sa pokazilo. Skúste znova.",
+      "email": "E-mail sa nepodarilo odoslať.",
+      "vouchers_off": "Najprv zapnite poukazy a uložte.",
+      "below_min": "Suma musí byť aspoň {min}.",
+      "bad_amount": "Zadajte platnú sumu.",
+      "name_required": "Zadajte meno kupujúceho.",
+      "email_required": "Pri doručení e-mailom zadajte e-mail kupujúceho.",
+      "bad_email": "Skontrolujte e-mailovú adresu.",
+      "address_required": "Zadajte poštovú adresu.",
+      "voucher_used": "Tento poukaz už bol uplatnený na rezerváciu; najprv ho tam uvoľnite.",
+      "not_pending": "Tento poukaz je už zaplatený.",
+      "no_permission": "Toto môžu len manažéri."
+    },
+    "inWidget": "Predávať poukazy v rezervačnom widgete",
+    "inWidgetHelp": "Hostia si môžu vo widgete objednať poukaz a v rezervačnom formulári zadať kód poukazu. Vypnuté: widget vyzerá ako doteraz.",
+    "inWidgetAddon": "Vyžaduje doplnok Online rezervácie.",
+    "online": "online",
+    "expiresSoon": "Čoskoro vyprší"
+  },
+  "voucherPdf": {
+    "title": "Darčekový poukaz",
+    "for": "Pre",
+    "from": "Od",
+    "code": "Kód poukazu",
+    "validUntil": "Platí do",
+    "number": "Číslo poukazu",
+    "terms": "Podmienky",
+    "howTo": "Ako ho uplatniť",
+    "howToText": "Pri rezervácii v {company} uveďte kód poukazu. Platí na cenu prenájmu pri rezervácii vytvorenej pred koncom platnosti poukazu; samotná cesta môže byť neskôr. Čo sa nevyčerpá, zostáva na poukaze."
+  },
+  "voucherEmail": {
+    "greeting": "Dobrý deň, {name},",
+    "paySubject": "Darčekový poukaz {number} – platobné údaje ({company})",
+    "payIntro": "Ďakujeme za objednávku darčekového poukazu od {company}. Na zaplatenie {amount} za poukaz {number}:",
+    "bankTitle": "Údaje na prevod:",
+    "accountName": "Majiteľ účtu",
+    "amount": "Suma",
+    "reference": "Správa pre príjemcu",
+    "qr": "Alebo naskenujte priložený QR kód vo svojej bankovej aplikácii.",
+    "payContact": "Ohľadom platby vás budeme kontaktovať.",
+    "afterPaidEmail": "Hneď po prijatí platby vám poukaz pošleme e-mailom.",
+    "afterPaidPost": "Hneď po prijatí platby vám poukaz pošleme poštou.",
+    "voucherSubject": "Váš darčekový poukaz od {company}",
+    "voucherIntro": "Ďakujeme za platbu. V prílohe je váš darčekový poukaz na {amount}; platí do {date}.",
+    "voucherCode": "Kód poukazu: {code}",
+    "payCard": "Alebo zaplaťte kartou:"
+  },
+  "voucherReport": {
+    "title": "Darčekové poukazy",
+    "from": "Od",
+    "to": "Do",
+    "now": "teraz",
+    "failed": "Poukazy sa nepodarilo načítať. Skúste znova.",
+    "tiles": {
+      "sold": "Predané",
+      "paid": "Zaplatené",
+      "used": "Použité na rezerváciách",
+      "expired": "Vypršané nevyužité",
+      "waiting": "Čaká na platbu",
+      "owed": "Dlžíme hosťom"
+    },
+    "count": "{count, plural, one {# poukaz} few {# poukazy} other {# poukazov}}",
+    "owedHelp": "„Dlžíme hosťom\" je zostatok na platných poukazoch k dnešku. Vypršané nevyužité ukazuje zostatok na poukazoch, ktoré v tomto období vypršali.",
+    "exportSold": "Export predaných poukazov (CSV)",
+    "exportUsed": "Export použitých poukazov (CSV)",
+    "exportHelp": "Pre účtovníka: predané poukazy s platbou, typom DPH a stavom daňovej faktúry a použité poukazy s rezerváciou.",
+    "soldTitle": "Predané poukazy",
+    "usedTitle": "Použité poukazy",
+    "none": "V tomto období nič.",
+    "more": "…a ďalších {count} v CSV.",
+    "col": {
+      "number": "Poukaz",
+      "date": "Dátum",
+      "buyer": "Kupujúci",
+      "amount": "Suma",
+      "state": "Stav",
+      "left": "Zostatok",
+      "booking": "Rezervácia",
+      "customer": "Zákazník"
+    }
+  },
+  "voucherCard": {
+    "product": "Darčekový poukaz",
+    "paid": {
+      "title": "Ďakujeme, platba prijatá",
+      "text": "Váš darčekový poukaz je teraz platný. Ak ste zvolili doručenie e-mailom, príde o pár minút; poštou ho čoskoro odošleme."
+    },
+    "cancelled": {
+      "title": "Platba kartou zrušená",
+      "text": "Nič sa nestiahlo. Môžete zaplatiť prevodom podľa e-mailu alebo znova otvoriť odkaz na platbu kartou."
+    },
+    "unavailable": {
+      "title": "Platba kartou nie je dostupná",
+      "text": "Tento poukaz už nie je možné zaplatiť kartou, alebo je už zaplatený. Zaplaťte prevodom podľa e-mailu alebo kontaktujte spoločnosť."
+    }
   }
 }

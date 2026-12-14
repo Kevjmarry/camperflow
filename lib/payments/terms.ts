@@ -8,8 +8,8 @@
 //   A payment is always due before pickup: a due date on or after pickup moves to the day
 //   before (or today, when that has passed too).
 
-export type PaymentKind = 'first' | 'balance' | 'full' | 'deposit' | 'custom'
-export type PaymentMethod = 'transfer' | 'cash' | 'card'
+export type PaymentKind = 'first' | 'balance' | 'full' | 'deposit' | 'custom' | 'voucher'
+export type PaymentMethod = 'transfer' | 'cash' | 'card' | 'voucher'
 export type DepositMethod = 'none' | 'handover' | 'transfer'
 
 export interface PaymentTerms {
@@ -88,8 +88,11 @@ export function nextPayments(input: {
   const { terms, today, pickup, stage } = input
   const live = input.existing.filter((p) => p.status !== 'cancelled')
   const out: PlannedPayment[] = []
-  const total = input.total != null && input.total > 0 ? round2(input.total) : null
-  const requested = round2(live.filter((p) => p.kind !== 'deposit').reduce((a, p) => a + p.amount, 0))
+  // Gift vouchers (migration 181) used on the booking lower what is left to request; the first
+  // payment is then worked out on that rest.
+  const vouchers = round2(live.filter((p) => p.kind === 'voucher').reduce((a, p) => a + p.amount, 0))
+  const total = input.total != null && input.total > 0 ? round2(Math.max(0, input.total - vouchers)) : null
+  const requested = round2(live.filter((p) => p.kind !== 'deposit' && p.kind !== 'voucher').reduce((a, p) => a + p.amount, 0))
   const lead = daysBetween(today, pickup)
   const late = terms.payInFullDays != null && lead <= terms.payInFullDays
 

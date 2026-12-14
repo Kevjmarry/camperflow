@@ -56,6 +56,8 @@ export default async function ChecklistDetailPage({
         pickup_at,
         staff_metadata,
         vehicle_id,
+        free_stay,
+        free_stay_deposit,
         vehicle:vehicles (
           id,
           name,

@@ -142,6 +142,7 @@ test('a blocked client\'s request can only be declined; a friends & family reque
   await addClient('family', { email: inbox('family'), friends_family_at: new Date().toISOString() });
   const blockedReq = await submitRequest('blocked', 0);
   const familyReq = await submitRequest('family', 10);
+  const familyDepositReq = await submitRequest('family', 20); // same client, approved with the deposit
 
   // The database refuses it even when the app is bypassed.
   const direct = await db.rpc('confirm_booking_request', { p_request_id: blockedReq, p_price: 300, p_note: null });
@@ -158,6 +159,8 @@ test('a blocked client\'s request can only be declined; a friends & family reque
   const famCard = page.getByTestId(`request-card-${familyReq}`);
   await expect(page.getByTestId(`request-family-${familyReq}`)).toBeVisible();
   await expect(famCard.getByTestId('confirm-price')).toHaveValue('0');
+  await expect(famCard.getByTestId('confirm-deposit')).not.toBeChecked(); // the manager chooses; off by default
+  await expect(card.getByTestId('confirm-deposit')).toHaveCount(0);
 
   // The confirm API answers with a clear code for the blocked one.
   const res = await page.request.post(`/api/staff/requests/${blockedReq}/confirm`, { data: { price: 300 } });
@@ -173,6 +176,22 @@ test('a blocked client\'s request can only be declined; a friends & family reque
   expect(fb!.free_stay).toBe(true);
   expect(Number(fb!.agreed_price)).toBe(0);
   expect((await db.from('booking_payments').select('id').eq('booking_id', body.bookingId)).data ?? []).toHaveLength(0);
+
+  // Approved with "Ask for the deposit": still a free stay, the deposit is asked for (deposit requests only).
+  const withDep = await page.request.post(`/api/staff/requests/${familyDepositReq}/confirm`, { data: { price: 0, deposit: true } });
+  expect(withDep.status()).toBe(200);
+  const depBody = await withDep.json() as { bookingId: string };
+  bookingIds.push(depBody.bookingId);
+  const { data: db2 } = await db.from('bookings').select('free_stay, free_stay_deposit').eq('id', depBody.bookingId).single();
+  expect(db2).toEqual({ free_stay: true, free_stay_deposit: true });
+  const { data: depPays } = await db.from('booking_payments').select('kind').eq('booking_id', depBody.bookingId);
+  for (const p of depPays ?? []) expect(p.kind).toBe('deposit');
+
+  // New booking: typing a friends & family client's e-mail shows the free stay note and the deposit switch.
+  await page.goto(`/${LOCALE}/staff/bookings/new`);
+  await page.locator('#customer_email').fill(inbox('family'));
+  await expect(page.getByTestId('new-booking-family')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('new-booking-deposit')).not.toBeChecked();
 
   // Booking page: the free stay card; a manager switches it off.
   await page.goto(`/${LOCALE}/staff/bookings/${body.bookingId}`);

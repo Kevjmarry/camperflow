@@ -73,6 +73,9 @@ export default function NewBookingPage() {
   const [bookAnyway, setBookAnyway] = useState(false);
   // Kevin #7 (migration 145): clients a manager flagged "don't rent / don't contact".
   const [flaggedClients, setFlaggedClients] = useState<FlaggedClient[]>([]);
+  // Friends & family (179): their booking is a free stay; the manager chooses whether to ask for the deposit.
+  const [familyClients, setFamilyClients] = useState<FlaggedClient[]>([]);
+  const [askDeposit, setAskDeposit] = useState(false);
 
   useEffect(() => {
     checkAdminAccess();
@@ -117,6 +120,12 @@ export default function NewBookingPage() {
       .eq("company_id", companyId)
       .not("do_not_contact_at", "is", null)
       .then(({ data }) => setFlaggedClients((data ?? []) as FlaggedClient[]));
+    supabase
+      .from("customers")
+      .select("email, phone, do_not_contact_reason")
+      .eq("company_id", companyId)
+      .not("friends_family_at", "is", null)
+      .then(({ data }) => setFamilyClients((data ?? []) as FlaggedClient[]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companyId]);
 
@@ -341,6 +350,8 @@ export default function NewBookingPage() {
             staff_metadata: { extras },
             customer_id: customerId,
             agreed_price: agreedPrice === null ? null : Math.round(agreedPrice * 100) / 100,
+            // Free stay (179): the database makes it one for a friends & family client.
+            ...(familyMatch ? { free_stay_deposit: askDeposit } : {}),
           },
         ])
         .select("id")
@@ -420,6 +431,7 @@ export default function NewBookingPage() {
   // always reflects what will actually be sent to the database.
   const isBlocked = normalizeStatus(formData.status) === "blocked";
   const flaggedMatch = findFlaggedClient(flaggedClients, formData.customer_email, formData.customer_phone);
+  const familyMatch = !!findFlaggedClient(familyClients, formData.customer_email, formData.customer_phone);
 
   return (
     <PageContainer maxWidth="1400px">
@@ -604,6 +616,16 @@ export default function NewBookingPage() {
                   <strong style={{ color: "rgb(var(--danger))" }}>{t("dncWarning")}</strong>
                   {flaggedMatch.do_not_contact_reason && <span style={{ display: "block", marginTop: 2, whiteSpace: "pre-wrap" }}>{flaggedMatch.do_not_contact_reason}</span>}
                 </p>
+              )}
+              {familyMatch && (
+                <div data-testid="new-booking-family" role="note"
+                  style={{ margin: "var(--space-3) 0 0", padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--accent) / 0.4)", background: "rgb(var(--accent) / 0.08)", fontSize: "14px", display: "flex", flexDirection: "column", gap: 6 }}>
+                  <strong style={{ color: "rgb(var(--accent))" }}>{t("familyNote")}</strong>
+                  <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <input type="checkbox" data-testid="new-booking-deposit" checked={askDeposit} onChange={(e) => setAskDeposit(e.target.checked)} style={{ width: 18, height: 18 }} />
+                    {t("askDeposit")}
+                  </label>
+                </div>
               )}
             </div>
 

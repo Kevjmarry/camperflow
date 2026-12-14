@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { ChecklistInstanceType, HandoverField } from './types';
+import { noDepositNeeded } from '@/lib/checklists/freeStayDeposit';
 
 type OfficeSectionCardProps = {
   localInstance: ChecklistInstanceType;
@@ -25,6 +26,7 @@ export default function OfficeSectionCard({
   highlight,
 }: OfficeSectionCardProps) {
   const t = useTranslations('checklistDetail');
+  const noDeposit = noDepositNeeded(localInstance.bookings);
 
   return (
     <div style={{
@@ -52,6 +54,13 @@ export default function OfficeSectionCard({
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {OFFICE_FIELDS.map(({ dbField, labelKey }) => {
+            if (noDeposit && dbField === 'office_deposit_collected') {
+              return (
+                <p key={dbField} data-testid="handover-no-deposit" style={{ margin: 0, padding: '12px', border: '1px dashed rgb(var(--border))', borderRadius: '6px', fontSize: '14px', color: 'rgb(var(--muted))' }}>
+                  {t('freeStayNoDeposit')}
+                </p>
+              );
+            }
             const checked = !!(localInstance as Record<string, unknown>)[dbField];
             return (
               <label

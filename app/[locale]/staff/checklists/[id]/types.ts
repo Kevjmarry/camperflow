@@ -32,6 +32,9 @@ export type ChecklistInstanceType = {
     customer_name: string;
     status: string;
     vehicle_id: string | null;
+    /** Free stay (migration 179): no deposit step unless free_stay_deposit. */
+    free_stay?: boolean | null;
+    free_stay_deposit?: boolean | null;
   } | null;
   vehicles: {
     id: string;

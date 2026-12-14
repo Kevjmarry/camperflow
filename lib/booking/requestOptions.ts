@@ -75,4 +75,6 @@ export interface RequestOptions {
   rebook?: { code: string; percent: number } | null
   /** Added by the widget page: "late bookings pay in full" days (company_settings.final_payment_urgent_days). */
   pay_in_full_days?: number | null
+  /** Gift vouchers in the widget (migration 182): show the voucher code field. */
+  vouchers?: boolean
 }

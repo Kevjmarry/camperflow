@@ -1068,7 +1068,9 @@
           "createFailed": "Buchung konnte nicht erstellt werden",
           "agreedPriceInvalid": "Geben Sie den vereinbarten Preis als Zahl ein, z. B. 1250 oder 1250,50."
         },
-        "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert."
+        "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert.",
+        "familyNote": "Freunde & Familie: diese Buchung wird ein kostenloser Aufenthalt (kein Preis, keine Zahlungsanforderungen).",
+        "askDeposit": "Kaution anfordern"
       }
     },
     "vehicles": {
@@ -2848,7 +2850,8 @@
         "invalid_item": "Dieses Teil gehört nicht mehr zur Buchung. Laden Sie die Seite neu.",
         "incomplete": "Markieren Sie jedes Ausrüstungsteil als OK, beschädigt oder fehlend."
       }
-    }
+    },
+    "freeStayNoDeposit": "Keine Kaution: kostenloser Aufenthalt (Freunde & Familie)."
   },
   "bookingsImport": {
     "backToBookings": "Zurück zu Buchungen",
@@ -3386,7 +3389,12 @@
         "details": "Ihre Angaben"
       },
       "addContact": "+ Telefonnummer oder Nachricht hinzufügen (optional)",
-      "testSuccess": "Testanfrage gespeichert. Sie ist in Anfragen als TEST markiert, es wurden keine E-Mails gesendet."
+      "testSuccess": "Testanfrage gespeichert. Sie ist in Anfragen als TEST markiert, es wurden keine E-Mails gesendet.",
+      "voucher": {
+        "label": "Gutscheincode",
+        "invalid": "Dieser Gutscheincode ist nicht gültig.",
+        "applied": "Gutschein angenommen: bis zu {amount} gehen bei Bestätigung der Buchung vom Mietpreis ab."
+      }
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",
@@ -3401,6 +3409,44 @@
       "minStay": "Mindestaufenthalt {n} Nächte für diese Daten",
       "taken": "Für diese Daten nicht verfügbar",
       "choose": "Dieses Fahrzeug anfragen"
+    },
+    "voucher": {
+      "link": "Gutschein kaufen",
+      "title": "Gutschein",
+      "subtitle": "Jeder Betrag ab {min}, gültig {months} Monate. Zahlung per Überweisung; der Gutschein kommt nach Zahlungseingang.",
+      "amount": "Betrag ({currency})",
+      "buyerName": "Ihr Name",
+      "buyerEmail": "Ihre E-Mail",
+      "buyerPhone": "Ihr Telefon",
+      "recipient": "Für (optional)",
+      "message": "Nachricht auf dem Gutschein (optional)",
+      "delivery": "Zustellung",
+      "deliveryOption": {
+        "email": "Per E-Mail (PDF)",
+        "post": "Per Post"
+      },
+      "address": "Postanschrift",
+      "accept": "Ich akzeptiere die Gutscheinbedingungen.",
+      "submit": "Gutschein bestellen",
+      "sending": "Wird gesendet…",
+      "back": "← Zurück zur Buchung",
+      "done": {
+        "title": "Vielen Dank für Ihre Bestellung!",
+        "text": "Gutschein {number}: Die Zahlungsdaten sind unterwegs an {email}.",
+        "afterEmail": "Sobald die Zahlung eingegangen ist, senden wir Ihnen den Gutschein per E-Mail.",
+        "afterPost": "Sobald die Zahlung eingegangen ist, schicken wir Ihnen den Gutschein per Post.",
+        "payByCard": "Jetzt mit Karte bezahlen",
+        "payByCardHelp": "Öffnet eine sichere Kartenzahlungsseite in einem neuen Tab. Sie können auch per Überweisung laut E-Mail bezahlen."
+      },
+      "errors": {
+        "below_min": "Der Betrag muss mindestens {min} sein.",
+        "required": "Bitte Namen und eine gültige E-Mail eingeben.",
+        "address_required": "Bitte die Postanschrift eingeben.",
+        "terms": "Bitte die Gutscheinbedingungen akzeptieren.",
+        "rate_limited": "Zu viele Bestellungen. Bitte später erneut versuchen.",
+        "disabled": "Gutscheine können hier gerade nicht bestellt werden.",
+        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+      }
     }
   },
   "staffPricing": {
@@ -3701,7 +3747,8 @@
       "extras": "Extras & Gebühren",
       "rules": "Regeln",
       "seasons": "Saisons",
-      "discounts": "Rabatte"
+      "discounts": "Rabatte",
+      "vouchers": "Gutscheine"
     },
     "unit": {
       "title": "Wie rechnen Sie ab?",
@@ -3820,7 +3867,14 @@
       "deleteFailed": "Testanfrage konnte nicht gelöscht werden."
     },
     "blockedNoApprove": "Solange der Kunde markiert ist, kann die Anfrage nicht bestätigt werden. Ablehnen, oder ein Manager entfernt die Markierung im Kundenprofil.",
-    "familyNote": "Freunde & Familie: diese Buchung wird ein kostenloser Aufenthalt (keine Zahlungsanforderungen)."
+    "familyNote": "Freunde & Familie: diese Buchung wird ein kostenloser Aufenthalt (keine Zahlungsanforderungen).",
+    "askDeposit": "Kaution anfordern",
+    "voucher": {
+      "label": "Gutschein",
+      "value": "{number}, bis zu {amount}",
+      "used": "Gutschein {number}: {amount} eingelöst.",
+      "failed": "Gutschein {number} konnte nicht eingelöst werden; bitte im Zahlungsbereich der Buchung einlösen."
+    }
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -3942,6 +3996,14 @@
       "staff_time_off": {
         "name": "Anfrage für freie Zeit",
         "description": "Wenn ein Mitarbeiter Zeit blockiert und Ihre Firma eine Freigabe verlangt."
+      },
+      "voucher_ordered": {
+        "name": "Neue Gutscheinbestellung",
+        "description": "Wenn ein Gast im Widget einen Gutschein bestellt."
+      },
+      "voucher_expiring": {
+        "name": "Gutschein läuft bald ab",
+        "description": "30 Tage bevor ein bezahlter Geschenkgutschein mit Restguthaben abläuft."
       }
     },
     "guest": {
@@ -4090,6 +4152,14 @@
     "staffTimeOff": {
       "title": "Anfrage für freie Zeit",
       "body": "{guest} · {dates}. Tippen zum Freigeben oder Ablehnen."
+    },
+    "voucherOrdered": {
+      "title": "Neue Gutscheinbestellung",
+      "body": "{guest} hat einen Gutschein über {amount} bestellt ({number})."
+    },
+    "voucherExpiring": {
+      "title": "Gutschein läuft bald ab",
+      "body": "Gutschein {number}: {amount} übrig, gültig bis {date}."
     }
   },
   "guestCheckin": {
@@ -5598,7 +5668,8 @@
       "balance": "Restzahlung",
       "full": "Gesamtzahlung",
       "deposit": "Kaution",
-      "custom": "Zahlung"
+      "custom": "Zahlung",
+      "voucher": "Gutschein"
     },
     "cash": "Bitte zahlen Sie diesen Betrag bar bei der Fahrzeugübergabe.",
     "bankTitle": "Bankverbindung für die Überweisung:",
@@ -5629,12 +5700,14 @@
       "balance": "Restzahlung",
       "full": "Gesamtzahlung",
       "deposit": "Kaution",
-      "custom": "Zahlung"
+      "custom": "Zahlung",
+      "voucher": "Gutschein"
     },
     "method": {
       "transfer": "Überweisung",
       "cash": "Bar",
-      "card": "Karte"
+      "card": "Karte",
+      "voucher": "Gutschein"
     },
     "status": {
       "requested": "Noch nicht bezahlt",
@@ -5694,8 +5767,23 @@
       "too_big": "Die Datei ist zu groß (max. 10 MB).",
       "no_file": "Bitte eine Datei wählen.",
       "upload_failed": "Hochladen fehlgeschlagen. Bitte erneut versuchen.",
-      "free_stay": "Kostenloser Aufenthalt: nur eine Kaution kann angefordert werden."
-    }
+      "free_stay": "Kostenloser Aufenthalt: nur eine Kaution kann angefordert werden.",
+      "voucher_not_found": "Kein Gutschein mit diesem Code.",
+      "voucher_not_active": "Dieser Gutschein ist noch nicht bezahlt oder wurde storniert.",
+      "voucher_expired": "Dieser Gutschein ist abgelaufen (und die Buchung wurde danach gemacht).",
+      "voucher_balance": "So viel ist auf diesem Gutschein nicht mehr übrig.",
+      "currency_mismatch": "Der Gutschein ist in einer anderen Währung.",
+      "over_open": "Auf dieser Buchung sind höchstens {amount} offen. Für mehr zuerst eine unbezahlte Anforderung stornieren.",
+      "invoice_already_sent": "Die Rechnung dafür wurde schon verschickt; zuerst in der Buchhaltung korrigieren."
+    },
+    "useVoucher": "Gutschein einlösen",
+    "voucherCode": "Gutscheincode",
+    "applyVoucher": "Einlösen",
+    "voucherUsed": "Gutschein auf diese Buchung eingelöst.",
+    "voucherHelp": "Ein Gutschein deckt nur den Mietpreis: nicht die Kaution, die Bereitstellungsgebühr oder Extras. Der Rest bleibt auf dem Gutschein.",
+    "releaseVoucher": "Gutschein freigeben",
+    "releaseConfirm": "Gutschein {number} freigeben? Der Betrag geht zurück auf den Gutschein.",
+    "voucherReleased": "Gutschein freigegeben: Der Betrag ist wieder darauf."
   },
   "paymentSettings": {
     "title": "Gastzahlungen",
@@ -5783,7 +5871,9 @@
       "connect": "Stripe konnte nicht geöffnet werden. Bitte erneut versuchen.",
       "not_configured": "Kartenzahlung ist noch nicht verfügbar.",
       "managers_only": "Nur Manager können Stripe verbinden."
-    }
+    },
+    "voucherCard": "Kartenzahlung auch für Geschenkgutscheine anbieten",
+    "voucherCardHelp": "Jeder Gutscheinkäufer sieht dann „Mit Karte bezahlen\" in der Zahlungs-E-Mail und im Widget. Nach der Zahlung ist der Gutschein gültig und wird automatisch versendet."
   },
   "guestPayments": {
     "title": "Zahlungen",
@@ -5792,7 +5882,8 @@
       "balance": "Restzahlung",
       "full": "Gesamtzahlung",
       "deposit": "Kaution",
-      "custom": "Zahlung"
+      "custom": "Zahlung",
+      "voucher": "Gutschein"
     },
     "paid": "Bezahlt",
     "partlyPaid": "Teilweise bezahlt ({paid})",
@@ -6216,5 +6307,178 @@
     "deposit": "Trotzdem Kaution anfordern",
     "saved": "Gespeichert.",
     "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern."
+  },
+  "vouchers": {
+    "title": "Gutscheine",
+    "helper": "Verkaufen Sie Gutscheine über jeden Betrag ab Ihrem Minimum. Der Käufer zahlt per Überweisung (QR-Code) oder bar; sobald Sie ihn als bezahlt markieren, ist der Gutschein gültig und bei Versand per E-Mail geht das PDF sofort an den Käufer.",
+    "enabled": "Gutscheine verkaufen",
+    "minAmount": "Mindestbetrag ({currency})",
+    "months": "Gültig (Monate)",
+    "vatMode": "MwSt.",
+    "vat": {
+      "multi": "Mehrzweck: Rechnung bei Einlösung",
+      "single": "Einzweck: Rechnung bei Verkauf"
+    },
+    "vatHelp": "Fragen Sie Ihre Steuerberatung, was gilt. Einzweck: Sie stellen die Rechnung aus, wenn der Gutschein bezahlt ist. Mehrzweck: wenn er auf eine Buchung eingelöst wird. CamperFlow erinnert Sie; es stellt nie Rechnungen aus.",
+    "terms": "Bedingungen auf dem Gutschein",
+    "termsPlaceholder": "z. B. Gültig für den Mietpreis jedes unserer Fahrzeuge. Nicht für Kaution, Bereitstellungsgebühr oder Extras. Keine Barauszahlung.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "listTitle": "Verkaufte Gutscheine",
+    "new": "Neuer Gutschein",
+    "offNote": "Einschalten und speichern, um Gutscheine zu verkaufen.",
+    "form": {
+      "amount": "Betrag ({currency}, mindestens {min})",
+      "language": "Sprache",
+      "buyerName": "Name des Käufers",
+      "buyerEmail": "E-Mail des Käufers",
+      "buyerPhone": "Telefon des Käufers",
+      "recipient": "Für (optional)",
+      "message": "Nachricht auf dem Gutschein (optional)",
+      "delivery": "Zustellung",
+      "address": "Postanschrift",
+      "note": "Interne Notiz (optional)",
+      "help": "Der Käufer erhält die Zahlungsdaten per E-Mail. Der Gutschein gilt, sobald Sie ihn als bezahlt markieren.",
+      "create": "Gutschein anlegen",
+      "cancel": "Abbrechen"
+    },
+    "delivery": {
+      "email": "Per E-Mail",
+      "post": "Per Post"
+    },
+    "search": "Nummer, Code oder Name suchen",
+    "empty": "Noch keine Gutscheine.",
+    "state": {
+      "pending_payment": "Wartet auf Zahlung",
+      "active": "Gültig",
+      "used": "Aufgebraucht",
+      "expired": "Abgelaufen",
+      "cancelled": "Storniert"
+    },
+    "left": "{amount} übrig",
+    "forFrom": "Für {to}, von {from}",
+    "expires": "gültig bis {date}",
+    "emailed": "per E-Mail gesendet",
+    "posted": "verschickt",
+    "invoiceToSend": "Rechnung ausstehend",
+    "invoiceSent": "Rechnung gesendet",
+    "payMethod": "Bezahlt per",
+    "method": {
+      "transfer": "Überweisung",
+      "cash": "Bar",
+      "card": "Karte"
+    },
+    "confirmPaid": "Als bezahlt markieren",
+    "markPaid": "Als bezahlt markieren",
+    "pdf": "Gutschein-PDF",
+    "resendVoucher": "Gutschein erneut senden",
+    "resendPayment": "Zahlungsdaten erneut senden",
+    "markPosted": "Als verschickt markieren",
+    "markInvoiceSent": "Rechnung gesendet",
+    "cancel": "Gutschein stornieren",
+    "cancelConfirm": "Gutschein {number} stornieren? Er kann dann nicht mehr eingelöst werden.",
+    "created": "Gutschein angelegt.",
+    "createdEmailed": "Gutschein angelegt; Zahlungsdaten an den Käufer gesendet.",
+    "paid": "Als bezahlt markiert: Der Gutschein ist gültig.",
+    "paidEmailed": "Als bezahlt markiert: Das Gutschein-PDF wurde an den Käufer gesendet.",
+    "resent": "E-Mail gesendet.",
+    "errors": {
+      "values": "Betrag und Monate (1–60) prüfen.",
+      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "failed": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+      "email": "Die E-Mail konnte nicht gesendet werden.",
+      "vouchers_off": "Zuerst Gutscheine einschalten und speichern.",
+      "below_min": "Der Betrag muss mindestens {min} sein.",
+      "bad_amount": "Bitte einen gültigen Betrag eingeben.",
+      "name_required": "Bitte den Namen des Käufers eingeben.",
+      "email_required": "Für den Versand per E-Mail die E-Mail des Käufers eingeben.",
+      "bad_email": "E-Mail-Adresse prüfen.",
+      "address_required": "Bitte die Postanschrift eingeben.",
+      "voucher_used": "Dieser Gutschein wurde schon auf eine Buchung eingelöst; dort zuerst freigeben.",
+      "not_pending": "Dieser Gutschein ist schon bezahlt.",
+      "no_permission": "Nur Manager können das."
+    },
+    "inWidget": "Gutscheine im Buchungswidget verkaufen",
+    "inWidgetHelp": "Gäste können im Widget einen Gutschein bestellen und im Buchungsformular einen Gutscheincode eingeben. Aus: Ihr Widget bleibt wie bisher.",
+    "inWidgetAddon": "Benötigt das Add-on Online-Buchung.",
+    "online": "online",
+    "expiresSoon": "Läuft bald ab"
+  },
+  "voucherPdf": {
+    "title": "Gutschein",
+    "for": "Für",
+    "from": "Von",
+    "code": "Gutscheincode",
+    "validUntil": "Gültig bis",
+    "number": "Gutschein-Nr.",
+    "terms": "Bedingungen",
+    "howTo": "So lösen Sie ihn ein",
+    "howToText": "Nennen Sie den Gutscheincode bei Ihrer Buchung bei {company}. Er gilt für den Mietpreis einer Buchung, die vor Ablauf des Gutscheins gemacht wird; die Reise selbst kann später sein. Was nicht verbraucht wird, bleibt auf dem Gutschein."
+  },
+  "voucherEmail": {
+    "greeting": "Hallo {name},",
+    "paySubject": "Gutschein {number} – Zahlungsdaten ({company})",
+    "payIntro": "Vielen Dank für Ihre Gutscheinbestellung bei {company}. So bezahlen Sie {amount} für Gutschein {number}:",
+    "bankTitle": "Bankverbindung:",
+    "accountName": "Kontoinhaber",
+    "amount": "Betrag",
+    "reference": "Verwendungszweck",
+    "qr": "Oder scannen Sie den angehängten QR-Code in Ihrer Banking-App.",
+    "payContact": "Wir melden uns wegen der Zahlung bei Ihnen.",
+    "afterPaidEmail": "Sobald die Zahlung eingegangen ist, senden wir Ihnen den Gutschein per E-Mail.",
+    "afterPaidPost": "Sobald die Zahlung eingegangen ist, schicken wir Ihnen den Gutschein per Post.",
+    "voucherSubject": "Ihr Gutschein von {company}",
+    "voucherIntro": "Vielen Dank für Ihre Zahlung. Ihr Gutschein über {amount} ist angehängt; er gilt bis {date}.",
+    "voucherCode": "Gutscheincode: {code}",
+    "payCard": "Oder mit Karte bezahlen:"
+  },
+  "voucherReport": {
+    "title": "Geschenkgutscheine",
+    "from": "Von",
+    "to": "Bis",
+    "now": "jetzt",
+    "failed": "Gutscheine konnten nicht geladen werden. Bitte erneut versuchen.",
+    "tiles": {
+      "sold": "Verkauft",
+      "paid": "Bezahlt",
+      "used": "Für Buchungen eingelöst",
+      "expired": "Ungenutzt abgelaufen",
+      "waiting": "Wartet auf Zahlung",
+      "owed": "Offen gegenüber Gästen"
+    },
+    "count": "{count, plural, one {# Gutschein} other {# Gutscheine}}",
+    "owedHelp": "„Offen gegenüber Gästen\" ist das heutige Restguthaben auf gültigen Gutscheinen. „Ungenutzt abgelaufen\" zeigt das Restguthaben von Gutscheinen, die in diesem Zeitraum abgelaufen sind.",
+    "exportSold": "Verkaufte Gutscheine exportieren (CSV)",
+    "exportUsed": "Eingelöste Gutscheine exportieren (CSV)",
+    "exportHelp": "Für Ihre Buchhaltung: verkaufte Gutscheine mit Zahlung, MwSt.-Art und Rechnungsstatus sowie eingelöste Gutscheine mit Buchung.",
+    "soldTitle": "Verkaufte Gutscheine",
+    "usedTitle": "Eingelöste Gutscheine",
+    "none": "Keine in diesem Zeitraum.",
+    "more": "…und {count} weitere in der CSV.",
+    "col": {
+      "number": "Gutschein",
+      "date": "Datum",
+      "buyer": "Käufer",
+      "amount": "Betrag",
+      "state": "Status",
+      "left": "Rest",
+      "booking": "Buchung",
+      "customer": "Kunde"
+    }
+  },
+  "voucherCard": {
+    "product": "Geschenkgutschein",
+    "paid": {
+      "title": "Danke, Zahlung erhalten",
+      "text": "Ihr Geschenkgutschein ist jetzt gültig. Bei Zustellung per E-Mail kommt er in wenigen Minuten; per Post geht er bald auf den Weg."
+    },
+    "cancelled": {
+      "title": "Kartenzahlung abgebrochen",
+      "text": "Es wurde nichts belastet. Sie können per Überweisung laut E-Mail bezahlen oder den Kartenlink erneut öffnen."
+    },
+    "unavailable": {
+      "title": "Kartenzahlung nicht verfügbar",
+      "text": "Dieser Gutschein kann nicht mehr mit Karte bezahlt werden oder ist bereits bezahlt. Bitte per Überweisung laut E-Mail bezahlen oder das Unternehmen kontaktieren."
+    }
   }
 }

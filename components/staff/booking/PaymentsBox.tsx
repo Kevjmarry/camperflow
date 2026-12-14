@@ -10,11 +10,14 @@ import { formatMoney } from '@/lib/booking/pricing'
 // database functions (they check company and role). Any staff member can mark money received
 // (e.g. cash at pickup); managers create, edit, cancel, remind and handle invoices and refunds.
 // Late payments: nothing happens on its own; the manager decides (remind, more time, cancel).
+// Gift vouchers (migration 181): managers use a voucher code on the booking (a paid 'voucher'
+// payment) and can release it again (the money goes back on the voucher).
 
 interface Pay {
   id: string; number: string; kind: string; method: string; amount: number; paid_amount: number; currency: string
   due_date: string | null; status: string; invoice_status: string; invoice_path: string | null
   refund_status: string | null; emailed_at: string | null; reminded_at: string | null; reminder_count: number
+  note: string | null
 }
 
 const box: React.CSSProperties = { padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }
@@ -39,17 +42,23 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   const [custom, setCustom] = useState(false)
   const [customKind, setCustomKind] = useState('custom')
   const [version, setVersion] = useState(0)
+  const [vouchersOn, setVouchersOn] = useState(false)
+  const [voucherForm, setVoucherForm] = useState(false)
+  const [voucherCode, setVoucherCode] = useState('')
+  const [currency, setCurrency] = useState('EUR')
 
   useEffect(() => {
     let alive = true
     void (async () => {
       const [{ data: p }, { data: s }] = await Promise.all([
         supabase.from('booking_payments').select('*').eq('booking_id', bookingId).eq('company_id', companyId).order('created_at'),
-        supabase.from('company_settings').select('payments_enabled, payment_own_invoice').eq('id', companyId).maybeSingle(),
+        supabase.from('company_settings').select('payments_enabled, payment_own_invoice, vouchers_enabled, booking_currency').eq('id', companyId).maybeSingle(),
       ])
       if (!alive) return
       setPays(((p ?? []) as Record<string, unknown>[]).map((r) => ({ ...(r as unknown as Pay), amount: Number(r.amount), paid_amount: Number(r.paid_amount) })))
       setEnabled(Boolean(s?.payments_enabled))
+      setVouchersOn(Boolean(s?.vouchers_enabled))
+      setCurrency(String(s?.booking_currency ?? 'EUR'))
       setToday(new Date().toISOString().slice(0, 10))
     })()
     return () => { alive = false }
@@ -62,15 +71,18 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
     setBusy(true); setMsg(null)
     try {
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      const j = (await res.json().catch(() => ({}))) as { error?: string; created?: unknown[]; emailed?: unknown; skipped?: string }
-      if (!res.ok) { setMsg({ kind: 'error', text: errText(j.error ?? 'failed') }); return false }
+      const j = (await res.json().catch(() => ({}))) as { error?: string; created?: unknown[]; emailed?: unknown; skipped?: string; room?: number }
+      if (!res.ok) {
+        const text = j.error === 'over_open' && typeof j.room === 'number' ? t('errors.over_open', { amount: money(j.room, currency) }) : errText(j.error ?? 'failed')
+        setMsg({ kind: 'error', text }); return false
+      }
       if (Array.isArray(j.created) && j.created.length === 0) setMsg({ kind: 'ok', text: t('nothingNew') })
       else setMsg({ kind: 'ok', text: okText })
-      setOpen(null); setCustom(false); setVersion((v) => v + 1)
+      setOpen(null); setCustom(false); setVoucherForm(false); setVersion((v) => v + 1)
       return true
     } finally { setBusy(false) }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t])
+  }, [t, currency])
 
   const act = (p: Pay, action: string, extra: Record<string, unknown> = {}, okKey = 'saved') =>
     call(`/api/staff/payments/${p.id}`, { action, ...extra }, t(okKey))
@@ -88,11 +100,11 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
 
   if (enabled === null) return null
   const live = pays.filter((p) => p.status !== 'cancelled')
-  if (!enabled && !live.length) return null
+  if (!enabled && !vouchersOn && !live.length) return null
   const cancelledBooking = bookingStatus === 'cancelled'
   const openPays = live.filter((p) => p.status === 'requested' || p.status === 'partly_paid')
   const hasBalance = live.some((p) => p.kind === 'balance' || p.kind === 'full')
-  const anyRequest = live.some((p) => p.kind !== 'deposit')
+  const anyRequest = live.some((p) => p.kind !== 'deposit' && p.kind !== 'voucher')
 
   const startForm = (p: Pay, mode: 'received' | 'edit') => {
     setOpen({ id: p.id, mode })
@@ -122,7 +134,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
             data-overdue={overdue ? '1' : '0'}
             style={{ borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
             <div style={{ ...row, justifyContent: 'space-between' }}>
-              <span><strong>{p.number}</strong> · {t(`kind.${p.kind}`)} · {t(`method.${p.method}`)}</span>
+              <span><strong>{p.number}</strong> · {t(`kind.${p.kind}`)}{p.kind === 'voucher' ? (p.note ? ` ${p.note}` : '') : ` · ${t(`method.${p.method}`)}`}</span>
               <span>{money(p.amount, p.currency)}</span>
             </div>
             <p style={muted}>
@@ -188,7 +200,12 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                     onClick={() => { if (window.confirm(t('cancelConfirm', { number: p.number }))) void act(p, 'cancel', {}, 'cancelled') }}
                     data-testid="payment-cancel">{t('cancelRequest')}</button>
                 )}
-                {canManage && p.kind !== 'deposit' && p.paid_amount > 0 && p.invoice_status !== 'sent' && (
+                {canManage && p.kind === 'voucher' && p.status === 'paid' && p.invoice_status !== 'sent' && (
+                  <button type="button" className="btn" disabled={busy}
+                    onClick={() => { if (window.confirm(t('releaseConfirm', { number: p.note ?? p.number }))) void act(p, 'release_voucher', {}, 'voucherReleased') }}
+                    data-testid="payment-voucher-release">{t('releaseVoucher')}</button>
+                )}
+                {canManage && p.kind !== 'deposit' && p.paid_amount > 0 && p.invoice_status !== 'sent' && (p.kind !== 'voucher' || p.invoice_status === 'to_send') && (
                   <>
                     <label className="btn" style={{ cursor: busy ? 'default' : 'pointer' }} data-testid="payment-invoice-upload">
                       {t('uploadInvoice')}
@@ -212,19 +229,47 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
         )
       })}
 
-      {canManage && enabled && !cancelledBooking && (
+      {canManage && (enabled || vouchersOn) && !cancelledBooking && (
         <div style={{ ...row, borderTop: live.length ? '1px solid rgb(var(--border))' : undefined, paddingTop: live.length ? 'var(--space-3)' : 0 }}>
-          {!anyRequest && (
+          {enabled && !anyRequest && (
             <button type="button" className="btn btn-primary" disabled={busy} data-testid="payments-request-first"
               onClick={() => void call('/api/staff/payments', { bookingId, stage: 'approval' }, t('requestSent'))}>{t('requestFirst')}</button>
           )}
-          {anyRequest && !hasBalance && (
+          {enabled && anyRequest && !hasBalance && (
             <button type="button" className="btn" disabled={busy} data-testid="payments-request-balance"
               onClick={() => void call('/api/staff/payments', { bookingId, stage: 'balance' }, t('requestSent'))}>{t('requestBalance')}</button>
           )}
-          <button type="button" className="btn" disabled={busy} data-testid="payments-custom-toggle"
-            onClick={() => { setCustom((c) => !c); setAmount(''); setDue(''); setMethod('transfer'); setCustomKind('custom') }}>{t('customRequest')}</button>
+          {enabled && (
+            <button type="button" className="btn" disabled={busy} data-testid="payments-custom-toggle"
+              onClick={() => { setCustom((c) => !c); setVoucherForm(false); setAmount(''); setDue(''); setMethod('transfer'); setCustomKind('custom') }}>{t('customRequest')}</button>
+          )}
+          {vouchersOn && (
+            <button type="button" className="btn" disabled={busy} data-testid="payments-voucher-toggle"
+              onClick={() => { setVoucherForm((c) => !c); setCustom(false); setAmount(''); setVoucherCode('') }}>{t('useVoucher')}</button>
+          )}
         </div>
+      )}
+
+      {voucherForm && (
+        <form style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }} data-testid="payments-voucher-form" onSubmit={(e) => {
+          e.preventDefault()
+          void call('/api/staff/payments/voucher', { bookingId, code: voucherCode, amount }, t('voucherUsed'))
+        }}>
+          <div style={{ ...row, alignItems: 'flex-end' }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+              {t('voucherCode')}
+              <input className="input" value={voucherCode} onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
+                autoCapitalize="characters" autoComplete="off" placeholder="ABCD-1234" style={{ width: 150 }} data-testid="voucher-code" required />
+            </label>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+              {t('amountPlain')}
+              <input className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(',', '.'))}
+                style={{ width: 130 }} data-testid="voucher-amount" required />
+            </label>
+            <button type="submit" className="btn btn-primary" disabled={busy} data-testid="voucher-apply">{t('applyVoucher')}</button>
+          </div>
+          <p style={muted}>{t('voucherHelp')}</p>
+        </form>
       )}
 
       {custom && (

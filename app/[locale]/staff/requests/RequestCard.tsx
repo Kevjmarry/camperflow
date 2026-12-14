@@ -45,6 +45,9 @@ export interface RequestRow {
   is_test?: boolean | null;
   company_id?: string;
   rebook_booking?: { booking_number: string | null } | null;
+  /** Gift voucher code sent with the request (migration 182), used on approval up to voucher_max. */
+  voucher_max?: number | null;
+  voucher?: { number: string } | null;
   /** Where the request came from: ad-click ids and utm values (migration 158). */
   attribution?: Record<string, string> | null;
   /** T&C the guest accepted (migration 105), embedded by the Requests page. */
@@ -90,6 +93,8 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   const suggested = currentTotal ?? (req.estimated_total != null ? Number(req.estimated_total) : null);
 
   const [price, setPrice] = useState(family ? "0" : suggested != null ? suggested.toFixed(2) : "");
+  // Friends & family (179): ask for the deposit on this free stay? Chosen when approving.
+  const [askDeposit, setAskDeposit] = useState(false);
   const [note, setNote] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -115,13 +120,17 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
       const res = await fetch(`/api/staff/requests/${req.id}/${kind}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(kind === "confirm" ? { price: price.trim() === "" ? null : Number(price), note } : { reason }),
+        body: JSON.stringify(kind === "confirm" ? { price: price.trim() === "" ? null : Number(price), note, ...(family ? { deposit: askDeposit } : {}) } : { reason }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setMsg({ ok: false, text: errorText(data.error) });
       } else {
-        const text = kind === "confirm" ? t("confirm.done", { number: data.bookingNumber ?? "" }) : t("decline.done");
+        let text = kind === "confirm" ? t("confirm.done", { number: data.bookingNumber ?? "" }) : t("decline.done");
+        // Gift voucher (migration 182): used on the new booking, or why not.
+        const v = data.voucher as { status?: string; amount?: number; number?: string; error?: string } | undefined;
+        if (v?.status === "used") text = `${text} ${t("voucher.used", { amount: money(v.amount ?? 0), number: v.number ?? "" })}`;
+        if (v?.status === "failed") text = `${text} ${t("voucher.failed", { number: v.number ?? "" })}`;
         onDone(data.emailed === false ? `${text} ${t("emailFailed")}` : text);
       }
     } catch {
@@ -222,6 +231,12 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
           <span>{t("rebook.value", { percent: Number(req.discount_percent), number: req.rebook_booking?.booking_number ?? "–" })}</span>
         </div>
       )}
+      {req.voucher && (
+        <div style={row} data-testid="request-voucher" data-number={req.voucher.number}>
+          <span style={muted}>{t("voucher.label")}</span>
+          <span>{t("voucher.value", { number: req.voucher.number, amount: money(req.voucher_max ?? null) })}</span>
+        </div>
+      )}
       <div style={row}><span style={muted}>{t("estimate")}</span><span data-testid="request-estimate">{money(req.estimated_total)}</span></div>
       {req.status === "pending" && currentTotal != null && (
         <div style={row}><span style={muted}>{t("currentPrice")}</span><span>{money(currentTotal)}</span></div>
@@ -270,6 +285,13 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
               <label htmlFor={`note-${req.id}`} className="label">{t("confirm.note")}</label>
               <input id={`note-${req.id}`} data-testid="confirm-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} disabled={busy} />
             </div>
+            {family && (
+              <label data-testid="confirm-deposit-label" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: "14px", minHeight: 36 }}>
+                <input type="checkbox" data-testid="confirm-deposit" checked={askDeposit} disabled={busy}
+                  onChange={(e) => setAskDeposit(e.target.checked)} style={{ width: 18, height: 18 }} />
+                {t("askDeposit")}
+              </label>
+            )}
             <button type="button" className="btn btn-primary" data-testid="confirm-request" disabled={busy || !!flagged} title={flagged ? t("blockedNoApprove") : undefined} onClick={() => act("confirm")}>
               {t("confirm.button")}
             </button>
