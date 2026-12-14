@@ -4320,7 +4320,8 @@
       "preview": "Nie udało się utworzyć podglądu.",
       "title": "Wpisz tytuł."
     },
-    "draftLoaded": "Szkic utworzony z Twojej umowy. Sprawdź go przez „Podgląd PDF”, popraw, co nie pasuje, a potem Opublikuj."
+    "draftLoaded": "Szkic utworzony z Twojej umowy. Sprawdź go przez „Podgląd PDF”, popraw, co nie pasuje, a potem Opublikuj.",
+    "opened": "Wersja {version} jest otwarta w edytorze powyżej. Zmień ją i kliknij Opublikuj, aby zapisać jako nową wersję."
   },
   "staffTerms": {
     "back": "Powrót do ustawień firmy",

@@ -4320,7 +4320,8 @@
       "preview": "Ukážku sa nepodarilo vytvoriť.",
       "title": "Zadajte názov."
     },
-    "draftLoaded": "Návrh vytvorený z vašej zmluvy. Skontrolujte ho cez „Náhľad PDF“, opravte, čo nesedí, a potom Zverejniť."
+    "draftLoaded": "Návrh vytvorený z vašej zmluvy. Skontrolujte ho cez „Náhľad PDF“, opravte, čo nesedí, a potom Zverejniť.",
+    "opened": "Verzia {version} je otvorená v editore vyššie. Upravte ju a kliknite na Zverejniť – uloží sa ako nová verzia."
   },
   "staffTerms": {
     "back": "Späť na nastavenia firmy",

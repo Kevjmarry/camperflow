@@ -4320,7 +4320,8 @@
       "preview": "Die Vorschau konnte nicht erstellt werden.",
       "title": "Geben Sie einen Titel ein."
     },
-    "draftLoaded": "Entwurf aus Ihrem Vertrag erstellt. Prüfen Sie ihn mit „PDF-Vorschau“, korrigieren Sie, was nicht passt, dann Veröffentlichen."
+    "draftLoaded": "Entwurf aus Ihrem Vertrag erstellt. Prüfen Sie ihn mit „PDF-Vorschau“, korrigieren Sie, was nicht passt, dann Veröffentlichen.",
+    "opened": "Version {version} ist oben im Editor geöffnet. Ändern Sie sie und klicken Sie auf Veröffentlichen, um sie als neue Version zu speichern."
   },
   "staffTerms": {
     "back": "Zurück zu den Firmeneinstellungen",

@@ -4320,7 +4320,8 @@
       "preview": "The preview could not be created.",
       "title": "Enter a title."
     },
-    "draftLoaded": "Draft made from your contract. Check it with “Preview PDF”, fix anything that's off, then Publish."
+    "draftLoaded": "Draft made from your contract. Check it with “Preview PDF”, fix anything that's off, then Publish.",
+    "opened": "Version {version} opened in the editor above. Change it, then Publish to save it as a new version."
   },
   "staffTerms": {
     "back": "Back to company settings",

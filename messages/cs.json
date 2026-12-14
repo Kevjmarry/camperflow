@@ -4320,7 +4320,8 @@
       "preview": "Náhled se nepodařilo vytvořit.",
       "title": "Zadejte název."
     },
-    "draftLoaded": "Návrh vytvořený z vaší smlouvy. Zkontrolujte ho přes „Náhled PDF“, opravte, co nesedí, a pak Zveřejnit."
+    "draftLoaded": "Návrh vytvořený z vaší smlouvy. Zkontrolujte ho přes „Náhled PDF“, opravte, co nesedí, a pak Zveřejnit.",
+    "opened": "Verze {version} je otevřená v editoru výše. Upravte ji a klikněte na Zveřejnit – uloží se jako nová verze."
   },
   "staffTerms": {
     "back": "Zpět na nastavení firmy",
