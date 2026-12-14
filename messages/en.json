@@ -3283,7 +3283,8 @@
         "seats": "This vehicle has {n, plural, one {# seat} other {# seats}}. Please check the number of travellers.",
         "too_many_guests": "Too many travellers for this vehicle. Please check the number of adults and children.",
         "equipment_unavailable": "Sorry, some of your choices are unavailable for your selected dates.",
-        "extras_rules": "Some of the chosen extras can't be booked together. Please check your selection."
+        "extras_rules": "Some of the chosen extras can't be booked together. Please check your selection.",
+        "min_stay": "These dates are shorter than the minimum stay. Please choose a longer stay."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",

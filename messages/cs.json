@@ -3283,7 +3283,8 @@
         "seats": "Toto vozidlo má {n, plural, one {# místo} few {# místa} other {# míst}} k sezení. Zkontrolujte počet cestujících.",
         "too_many_guests": "Pro toto vozidlo je příliš mnoho cestujících. Zkontrolujte počet dospělých a dětí.",
         "equipment_unavailable": "Omlouváme se, některé vaše volby nejsou na vybrané termíny k dispozici.",
-        "extras_rules": "Některé zvolené doplňky nelze rezervovat společně. Zkontrolujte výběr."
+        "extras_rules": "Některé zvolené doplňky nelze rezervovat společně. Zkontrolujte výběr.",
+        "min_stay": "Termín je kratší než minimální pobyt. Vyberte prosím delší termín."
       },
       "terms": {
         "accept": "Přečetl(a) jsem si a souhlasím s <link>obchodními podmínkami</link>.",

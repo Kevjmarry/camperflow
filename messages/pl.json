@@ -3283,7 +3283,8 @@
         "seats": "Ten pojazd ma {n, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}} siedzące. Sprawdź liczbę podróżnych.",
         "too_many_guests": "Za dużo podróżnych dla tego pojazdu. Sprawdź liczbę dorosłych i dzieci.",
         "equipment_unavailable": "Niestety niektóre z wybranych opcji są niedostępne w wybranych datach.",
-        "extras_rules": "Niektórych wybranych dodatków nie można zarezerwować razem. Sprawdź wybór."
+        "extras_rules": "Niektórych wybranych dodatków nie można zarezerwować razem. Sprawdź wybór.",
+        "min_stay": "Termin jest krótszy niż minimalny pobyt. Wybierz dłuższy termin."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",

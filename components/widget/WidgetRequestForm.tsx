@@ -50,7 +50,7 @@ const LABEL_STYLE: React.CSSProperties = {
   display: 'block', fontSize: 13, fontWeight: 500, color: '#374151', marginBottom: 4,
 }
 
-const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules'] as const
+const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules', 'min_stay'] as const
 const DAY_MS = 86_400_000
 
 export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null }: Props) {
@@ -283,7 +283,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       if (res.ok) {
         setSubmitted(true)
         setSubmittedTest(data.test === true)
-        postWidgetEvent('request_sent', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate, value: data.estimatedTotal, currency: data.currency })
+        // A staff test request is not a real lead: no "request sent" event for the website's analytics.
+        if (data.test !== true) postWidgetEvent('request_sent', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate, value: data.estimatedTotal, currency: data.currency })
       } else {
         const code = (SERVER_ERRORS as readonly string[]).includes(data.error) ? data.error : null
         setError(code ? t(`request.errors.${code}`) : t('enquiry.errorGeneric'))

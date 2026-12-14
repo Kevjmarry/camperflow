@@ -212,6 +212,9 @@ test('a published T&C version nobody accepted can be deleted; the one before is 
       { version: 1, retired_at: expect.any(String) },
       { version: 2, retired_at: null },
     ]);
+    // Reload so the row is the restored version, not the deleted one still on screen.
+    await page.reload();
+    await expect(page.getByTestId('terms-versions')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
     await expect(page.getByTestId('terms-row-pl-2')).toBeVisible({ timeout: 20_000 });
 
     page.once('dialog', (d) => d.accept());
