@@ -6703,5 +6703,28 @@
         }
       }
     }
+  },
+  "occupancyReport": {
+    "title": "Obłożenie",
+    "intro": "Ile nocy każdy kamper był wynajęty. Liczą się rezerwacje potwierdzone, w trakcie i zakończone; sprzedany lub zarchiwizowany kamper liczy się do swojej daty.",
+    "from": "Od",
+    "to": "Do",
+    "invalid": "Wybierz początek przed końcem (najwyżej 3 lata).",
+    "failed": "Nie udało się wczytać obłożenia. Spróbuj ponownie.",
+    "empty": "Brak kamperów w tym okresie.",
+    "nightsOf": "{nights} z {available} nocy",
+    "byMonth": "Miesiąc po miesiącu",
+    "tiles": {
+      "occupancy": "Obłożenie floty",
+      "bookings": "Rezerwacje",
+      "top": "Najczęściej wynajmowany"
+    },
+    "cols": {
+      "van": "Kamper",
+      "occupancy": "Obłożenie",
+      "nights": "Wynajęte noce",
+      "bookings": "Rezerwacje",
+      "avg": "Śr. nocy"
+    }
   }
 }

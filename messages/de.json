@@ -6703,5 +6703,28 @@
         }
       }
     }
+  },
+  "occupancyReport": {
+    "title": "Auslastung",
+    "intro": "Wie viele Nächte jedes Fahrzeug vermietet war. Bestätigte, laufende und abgeschlossene Buchungen zählen; ein verkauftes oder archiviertes Fahrzeug zählt bis zu seinem Datum.",
+    "from": "Von",
+    "to": "Bis",
+    "invalid": "Wählen Sie einen Beginn vor dem Ende (höchstens 3 Jahre).",
+    "failed": "Auslastung konnte nicht geladen werden. Bitte erneut versuchen.",
+    "empty": "Keine Fahrzeuge in diesem Zeitraum.",
+    "nightsOf": "{nights} von {available} Nächten",
+    "byMonth": "Nach Monaten",
+    "tiles": {
+      "occupancy": "Flottenauslastung",
+      "bookings": "Buchungen",
+      "top": "Meistvermietetes Fahrzeug"
+    },
+    "cols": {
+      "van": "Fahrzeug",
+      "occupancy": "Auslastung",
+      "nights": "Vermietete Nächte",
+      "bookings": "Buchungen",
+      "avg": "Ø Nächte"
+    }
   }
 }

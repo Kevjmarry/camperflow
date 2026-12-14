@@ -6703,5 +6703,28 @@
         }
       }
     }
+  },
+  "occupancyReport": {
+    "title": "Occupancy",
+    "intro": "How many nights each van was rented. Confirmed, on-rent and completed bookings count; a sold or archived van counts until its date.",
+    "from": "From",
+    "to": "To",
+    "invalid": "Pick a start date before the end date (at most 3 years).",
+    "failed": "Could not load occupancy. Try again.",
+    "empty": "No vans in this period.",
+    "nightsOf": "{nights} of {available} nights",
+    "byMonth": "Month by month",
+    "tiles": {
+      "occupancy": "Fleet occupancy",
+      "bookings": "Bookings",
+      "top": "Most rented van"
+    },
+    "cols": {
+      "van": "Van",
+      "occupancy": "Occupancy",
+      "nights": "Nights rented",
+      "bookings": "Bookings",
+      "avg": "Avg. nights"
+    }
   }
 }

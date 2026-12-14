@@ -6703,5 +6703,28 @@
         }
       }
     }
+  },
+  "occupancyReport": {
+    "title": "Obsazenost",
+    "intro": "Kolik nocí bylo každé auto pronajato. Počítají se potvrzené, probíhající a dokončené rezervace; prodané nebo archivované auto se počítá do svého data.",
+    "from": "Od",
+    "to": "Do",
+    "invalid": "Vyberte začátek před koncem (nejvýše 3 roky).",
+    "failed": "Obsazenost se nepodařilo načíst. Zkuste to znovu.",
+    "empty": "V tomto období nejsou žádná auta.",
+    "nightsOf": "{nights} z {available} nocí",
+    "byMonth": "Po měsících",
+    "tiles": {
+      "occupancy": "Obsazenost flotily",
+      "bookings": "Rezervace",
+      "top": "Nejvíce pronajímané auto"
+    },
+    "cols": {
+      "van": "Auto",
+      "occupancy": "Obsazenost",
+      "nights": "Pronajaté noci",
+      "bookings": "Rezervace",
+      "avg": "Prům. nocí"
+    }
   }
 }
