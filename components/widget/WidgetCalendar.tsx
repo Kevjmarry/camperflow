@@ -17,6 +17,8 @@ interface Props {
   companyTimezone: string
   onDayClick?: (vehicleId: string, dateStr: string) => void
   rangeSelection?: RangeSelection
+  /** Booking window in months (176): guests can move month by month up to it. Default 2 (3 months shown, no paging). */
+  bookingMonths?: number
 }
 
 const DOW_MAP: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }
@@ -44,11 +46,12 @@ function buildMonthGrid(year: number, month: number, tz: string): (string | null
 }
 
 export default function WidgetCalendar({
-  vehicle, bookings, vehicleBlocks, companyTimezone, onDayClick, rangeSelection,
+  vehicle, bookings, vehicleBlocks, companyTimezone, onDayClick, rangeSelection, bookingMonths = 2,
 }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
   const [mounted, setMounted] = useState(false)
+  const [offset, setOffset] = useState<number | null>(null) // first shown month, counted from this month
   useEffect(() => { setMounted(true) }, [])
   if (!mounted) return null
 
@@ -87,12 +90,29 @@ export default function WidgetCalendar({
   }).split('-').map(Number)
   const [curYear, curMonth] = nowParts
 
-  const months: { year: number; month: number }[] = []
-  for (let i = 0; i < 3; i++) {
+  // Booking window (176): this month up to `bookingMonths` ahead; 3 months shown at a time.
+  const SHOWN = 3
+  const maxOffset = Math.max(0, bookingMonths - (SHOWN - 1))
+  const monthAt = (i: number) => {
     let y = curYear, m = curMonth + i
-    if (m > 12) { m -= 12; y++ }
-    months.push({ year: y, month: m })
+    while (m > 12) { m -= 12; y++ }
+    return { year: y, month: m }
   }
+  // Open on the first month with a free day (not booked or closed), within the window.
+  const firstFree = (() => {
+    const start = Date.parse(`${todayStr}T00:00:00Z`)
+    for (let i = 0; i <= bookingMonths * 31; i++) {
+      const d = new Date(start + i * 86_400_000).toISOString().slice(0, 10)
+      if (!isBooked(d) && !isBlocked(d)) {
+        const [y, m] = d.split('-').map(Number)
+        return Math.min(maxOffset, (y - curYear) * 12 + (m - curMonth))
+      }
+    }
+    return 0
+  })()
+  const shownFrom = Math.min(maxOffset, Math.max(0, offset ?? firstFree))
+  const months: { year: number; month: number }[] = []
+  for (let i = 0; i < SHOWN; i++) months.push(monthAt(shownFrom + i))
 
   function handleClick(dateStr: string) {
     if (!onDayClick) return
@@ -119,7 +139,19 @@ export default function WidgetCalendar({
         </div>
       )}
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28 }}>
+      {maxOffset > 0 && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 8 }}>
+          <button type="button" data-testid="widget-month-prev" disabled={shownFrom <= 0} onClick={() => setOffset(Math.max(0, shownFrom - 1))}
+            aria-label={t('calendar.prev')}
+            style={{ padding: '6px 12px', fontSize: 14, border: '1px solid rgb(var(--wt-border))', borderRadius: 6, background: '#fff',
+              cursor: shownFrom <= 0 ? 'default' : 'pointer', opacity: shownFrom <= 0 ? 0.4 : 1, fontFamily: 'inherit' }}>‹ {t('calendar.prev')}</button>
+          <button type="button" data-testid="widget-month-next" disabled={shownFrom >= maxOffset} onClick={() => setOffset(Math.min(maxOffset, shownFrom + 1))}
+            aria-label={t('calendar.next')}
+            style={{ padding: '6px 12px', fontSize: 14, border: '1px solid rgb(var(--wt-border))', borderRadius: 6, background: '#fff',
+              cursor: shownFrom >= maxOffset ? 'default' : 'pointer', opacity: shownFrom >= maxOffset ? 0.4 : 1, fontFamily: 'inherit' }}>{t('calendar.next')} ›</button>
+        </div>
+      )}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28 }} data-testid="widget-months" data-from={`${months[0].year}-${String(months[0].month).padStart(2, '0')}`}>
         {months.map(({ year, month }) => {
           const grid = buildMonthGrid(year, month, companyTimezone)
           return (
@@ -209,6 +241,9 @@ export default function WidgetCalendar({
                       <div
                         key={dateStr}
                         onClick={() => handleClick(dateStr)}
+                        data-testid="widget-day"
+                        data-date={dateStr}
+                        data-state={booked ? 'booked' : blocked ? 'unavailable' : isPast ? 'past' : 'free'}
                         title={booked ? t('legend.booked') : blocked ? t('legend.unavailable') : undefined}
                         style={{
                           aspectRatio: '1',

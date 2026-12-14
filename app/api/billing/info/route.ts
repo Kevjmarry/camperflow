@@ -51,7 +51,8 @@ export async function GET(_request: NextRequest) {
       supabase
         .from('vehicles')
         .select('id', { count: 'exact', head: true })
-        .eq('company_id', profile.company_id),
+        .eq('company_id', profile.company_id)
+        .eq('lifecycle_status', 'active'),
       supabase
         .from('staff_profiles')
         .select('id', { count: 'exact', head: true })

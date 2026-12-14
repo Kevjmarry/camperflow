@@ -39,6 +39,7 @@ export default function StaffTeamPage() {
   const [canManageTeam, setCanManageTeam] = useState(false);
   const [showOverLimitBanner, setShowOverLimitBanner] = useState(false);
   const [excessStaffIds, setExcessStaffIds] = useState<Set<string>>(new Set());
+  const [myProfileId, setMyProfileId] = useState<string | null>(null);
 
   useEffect(() => {
     const run = async () => {
@@ -57,7 +58,7 @@ export default function StaffTeamPage() {
 
         const { data: currentProfile, error: profileErr } = await supabase
           .from("staff_profiles")
-          .select("company_id, role, can_manage")
+          .select("profile_id, company_id, role, can_manage")
           .eq("auth_user_id", user.id)
           .single();
 
@@ -68,6 +69,7 @@ export default function StaffTeamPage() {
         }
 
         setCanManageTeam(currentProfile.role === "admin" || currentProfile.can_manage === true);
+        setMyProfileId(currentProfile.role === "admin" ? (currentProfile.profile_id as string) : null);
 
         const [staffRes, billingRes] = await Promise.all([
           supabase
@@ -164,6 +166,15 @@ export default function StaffTeamPage() {
             <p style={{ marginTop: "var(--space-2)", color: "rgb(var(--muted))" }}>
               {staff.length} {t("memberCount", { count: staff.length })}
             </p>
+            {myProfileId && (
+              <p style={{ marginTop: "var(--space-1)", fontSize: "14px", color: "rgb(var(--muted))" }}>
+                {t("loginEmailHint")}{" "}
+                <Link href={`/${locale}/staff/team/${myProfileId}?edit=email`} data-testid="team-change-login-email"
+                  style={{ color: "rgb(var(--brand))", textDecoration: "underline" }}>
+                  {t("changeLoginEmail")}
+                </Link>
+              </p>
+            )}
           </div>
 
           {showOverLimitBanner && (

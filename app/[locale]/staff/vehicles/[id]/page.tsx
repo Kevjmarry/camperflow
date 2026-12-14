@@ -29,6 +29,9 @@ interface Vehicle {
   width_m: number | null;
   height_m: number | null;
   youtube_url: string | null;
+  operational_hold?: boolean | null;
+  lifecycle_status?: string | null;
+  retired_at?: string | null;
 }
 
 interface ComplianceTypeShape {
@@ -256,7 +259,7 @@ export default function VehicleDetailPage({
           await Promise.all([
             supabase
               .from("vehicles")
-              .select("id, name, registration_plate, vehicle_category, make, model, year, vin, notes, photo_url, status, latest_odometer, length_m, width_m, height_m, youtube_url")
+              .select("id, name, registration_plate, vehicle_category, make, model, year, vin, notes, photo_url, status, latest_odometer, length_m, width_m, height_m, youtube_url, operational_hold, lifecycle_status, retired_at")
               .eq("id", id)
               .single(),
             supabase
@@ -569,6 +572,11 @@ export default function VehicleDetailPage({
     )
       ? "preparing"
       : (vehicle?.status ?? "ready");
+  // What the badge shows: sold / archived and out of service win over the live status
+  // (a van on hold or sold must never read "Ready").
+  const lifecycle = vehicle?.lifecycle_status ?? "active";
+  const displayStatus: string =
+    lifecycle !== "active" ? lifecycle : vehicle?.operational_hold ? "on_hold" : derivedStatus;
 
   const vehicleCategory = vehicle?.vehicle_category || 'motorhome';
 
@@ -577,6 +585,11 @@ export default function VehicleDetailPage({
       case "ready":     return t("status.ready");
       case "preparing": return t("status.preparing");
       case "on_rent":   return t("status.onRent");
+      case "on_hold":   return t("status.outOfService");
+      case "sold":      return vehicle?.retired_at
+        ? t("status.soldYear", { year: vehicle.retired_at.slice(0, 4) })
+        : t("status.sold");
+      case "archived":  return t("status.archived");
       default:          return status;
     }
   };
@@ -586,6 +599,9 @@ export default function VehicleDetailPage({
       case "ready":     return "rgb(var(--success))";
       case "preparing": return "rgb(var(--warning))";
       case "on_rent":   return "rgb(var(--brand))";
+      case "on_hold":   return "rgb(var(--error))";
+      case "sold":
+      case "archived":  return "rgb(var(--muted))";
       default:          return "rgb(var(--text))";
     }
   };
@@ -793,20 +809,22 @@ export default function VehicleDetailPage({
                     {vehicle.name}
                   </h1>
                   <span
+                    data-testid="vehicle-detail-status"
+                    data-status={displayStatus}
                     style={{
                       padding: "var(--space-2) var(--space-3)",
                       borderRadius: "var(--radius)",
-                      background: `${getVehicleStatusColor(derivedStatus)}15`,
-                      color: getVehicleStatusColor(derivedStatus),
+                      background: `${getVehicleStatusColor(displayStatus)}15`,
+                      color: getVehicleStatusColor(displayStatus),
                       fontSize: "14px",
                       fontWeight: 600,
                     }}
                   >
-                    {getVehicleStatusLabel(derivedStatus)}
+                    {getVehicleStatusLabel(displayStatus)}
                   </span>
                 </div>
                 <p style={{ marginTop: "var(--space-2)", color: "rgb(var(--muted))" }}>
-                  {vehicle.registration_plate}
+                  {vehicle.registration_plate || t('plateToFollow')}
                 </p>
               </div>
 

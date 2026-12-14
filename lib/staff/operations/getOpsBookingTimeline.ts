@@ -68,7 +68,7 @@ export async function getOpsBookingTimeline(): Promise<OpsTimelineData> {
 
   const { data: vehicles, error: vError } = await supabase
     .from('vehicles')
-    .select('id, name')
+    .select('id, name, lifecycle_status')
     .eq('company_id', companyId)
     .order('name', { ascending: true })
 
@@ -126,9 +126,13 @@ export async function getOpsBookingTimeline(): Promise<OpsTimelineData> {
     syncLocked: bl.sync_locked ?? false,
   }))
 
+  // Sold / archived vans are left off the timeline, unless a booking in the window still
+  // sits on them (so no booking disappears from view).
+  const bookedIds = new Set((bookings ?? []).map((b) => b.vehicle_id))
   return {
     vehicles: (vehicles ?? [])
       .filter((v) => isUUID(v.id))
+      .filter((v) => (v.lifecycle_status ?? 'active') === 'active' || bookedIds.has(v.id))
       .map((v) => ({ id: v.id as string, name: v.name ?? '' })),
     bookings: (bookings ?? [])
       .filter((b) => isUUID(b.vehicle_id) && b.pickup_at && b.return_at)

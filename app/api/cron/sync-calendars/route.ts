@@ -26,10 +26,11 @@ export async function GET(request: NextRequest) {
 
   const supabase = createServiceClient();
 
-  // Fetch all vehicles that have an iCal URL configured
+  // Fetch all vehicles that have an iCal URL configured (sold / archived vans are not synced)
   const { data: sources, error } = await supabase
     .from("vehicle_calendar_sources")
-    .select("vehicle_id")
+    .select("vehicle_id, vehicles!inner(lifecycle_status)")
+    .eq("vehicles.lifecycle_status", "active")
     .not("ical_url", "is", null)
     .neq("ical_url", "");
 

@@ -1,13 +1,15 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import { WEEKDAYS } from '@/lib/guest/slots'
+import { WEEKDAYS, generateSlotTimes } from '@/lib/guest/slots'
+import { useSectionSave } from '@/components/staff/company/SaveRegistry'
 
 // Guest portal PR 4 (migration 122): the company's pickup and return slots, on the Company settings
 // page. Guests choose from them on their trip page. Managers edit (RLS); everyone else reads.
-// Scoped to the company. Saves on its own.
+// Scoped to the company. Adding, removing or switching a slot saves at once; the change deadline is
+// saved by the page's one Save button.
 
 interface Slot { id: string; kind: 'pickup' | 'return'; weekday: number; start_time: string; capacity: number; active: boolean }
 
@@ -17,11 +19,17 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
   const supabase = useMemo(() => createClient(), [])
   const [slots, setSlots] = useState<Slot[]>([])
   const [hours, setHours] = useState('24')
+  const [baseHours, setBaseHours] = useState('24')
+  const baseHoursRef = useRef('24')
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [form, setForm] = useState({ kind: 'pickup' as 'pickup' | 'return', days: [1, 2, 3, 4, 5] as number[], time: '15:00', capacity: '1' })
   const disabled = !isAdmin || busy || !loaded
+  // Item 4: fill the week from opening hours instead of adding slots one by one.
+  const [gen, setGen] = useState({ pickupFrom: '14:00', pickupTo: '18:00', returnFrom: '08:00', returnTo: '11:00', minutes: '30', staff: '1', days: [1, 2, 3, 4, 5, 6, 7] as number[], replace: true })
+  const genPickup = generateSlotTimes(gen.pickupFrom, gen.pickupTo, Math.floor(Number(gen.minutes)))
+  const genReturn = generateSlotTimes(gen.returnFrom, gen.returnTo, Math.floor(Number(gen.minutes)))
 
   const load = useCallback(async () => {
     const [{ data: rows }, { data: s }] = await Promise.all([
@@ -29,7 +37,11 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
       supabase.from('company_settings').select('slot_change_hours').eq('id', companyId).maybeSingle(),
     ])
     setSlots((rows ?? []) as Slot[])
-    setHours(String((s as { slot_change_hours?: number } | null)?.slot_change_hours ?? 24))
+    const h = String((s as { slot_change_hours?: number } | null)?.slot_change_hours ?? 24)
+    const old = baseHoursRef.current
+    setHours((cur) => (cur === old ? h : cur))
+    baseHoursRef.current = h
+    setBaseHours(h)
     setLoaded(true)
   }, [supabase, companyId])
   useEffect(() => { Promise.resolve().then(load) }, [load])
@@ -56,6 +68,26 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
     await done(error, t('added', { count: rows.length }))
   }
 
+  const generate = async () => {
+    const cap = Math.floor(Number(gen.staff))
+    if (!(cap >= 1 && cap <= 50) || gen.days.length === 0 || (genPickup.length === 0 && genReturn.length === 0)) {
+      setMsg({ ok: false, text: t('errors.values') }); return
+    }
+    setBusy(true); setMsg(null)
+    const kinds = ([['pickup', genPickup], ['return', genReturn]] as const).filter(([, times]) => times.length > 0)
+    if (gen.replace) {
+      const { error } = await supabase.from('booking_slots').delete().eq('company_id', companyId).in('kind', kinds.map(([k]) => k))
+      if (error) { await done(error, ''); return }
+    }
+    const have = gen.replace ? new Set<string>() : new Set(slots.map((s) => `${s.kind}|${s.weekday}|${s.start_time.slice(0, 5)}`))
+    const rows = kinds.flatMap(([kind, times]) => gen.days.flatMap((d) => times
+      .filter((time) => !have.has(`${kind}|${d}|${time}`))
+      .map((time) => ({ company_id: companyId, kind, weekday: d, start_time: time, capacity: cap }))))
+    if (rows.length === 0) { setBusy(false); setMsg({ ok: false, text: t('errors.duplicate') }); return }
+    const { error } = await supabase.from('booking_slots').insert(rows)
+    await done(error, t('added', { count: rows.length }))
+  }
+
   const remove = async (s: Slot) => {
     setBusy(true); setMsg(null)
     const { error } = await supabase.from('booking_slots').delete().eq('id', s.id).eq('company_id', companyId)
@@ -68,13 +100,19 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
     await done(error, t('saved'))
   }
 
-  const saveHours = async () => {
-    const h = Math.floor(Number(hours))
-    if (!(h >= 0 && h <= 336)) { setMsg({ ok: false, text: t('errors.values') }); return }
+  const saveHours = async (): Promise<boolean> => {
+    const h = Number(hours)
+    if (!(Number.isInteger(h) && h >= 0 && h <= 336)) { setMsg({ ok: false, text: t('errors.values') }); return false }
     setBusy(true); setMsg(null)
-    const { error } = await supabase.from('company_settings').update({ slot_change_hours: h }).eq('id', companyId)
-    await done(error, t('saved'))
+    const { data, error } = await supabase.from('company_settings').update({ slot_change_hours: h }).eq('id', companyId).select('id')
+    if (error || !data?.length) { setBusy(false); setMsg({ ok: false, text: t('errors.save') }); return false }
+    baseHoursRef.current = String(h)
+    setBaseHours(String(h))
+    await done(null, t('saved'))
+    return true
   }
+  const hoursDirty = loaded && hours !== baseHours
+  useSectionSave('guest-slots', isAdmin && hoursDirty, saveHours)
 
   const linkBtn: React.CSSProperties = { background: 'none', border: 0, padding: '0 2px', cursor: 'pointer', color: 'rgb(var(--brand))', fontSize: 12 }
   const box: React.CSSProperties = { border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }
@@ -116,8 +154,52 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
       })}
 
       {isAdmin && (
-        <div style={box}>
-          <strong>{t('addTitle')}</strong>
+        <div style={box} data-testid="slots-generator">
+          <strong>{t('gen.title')}</strong>
+          <span className="helper-text" style={{ margin: 0 }}>{t('gen.helper')}</span>
+          <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+            {([['pickupFrom', 'gen.pickupFrom'], ['pickupTo', 'gen.pickupTo'], ['returnFrom', 'gen.returnFrom'], ['returnTo', 'gen.returnTo']] as const).map(([k, label]) => (
+              <label key={k} style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>{t(label)}
+                <input type="time" className="input" value={gen[k]} disabled={disabled} data-testid={`slots-gen-${k}`}
+                  onChange={(e) => setGen((g) => ({ ...g, [k]: e.target.value }))} />
+              </label>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', alignItems: 'flex-end' }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>{t('gen.minutes')}
+              <input type="number" min={10} max={720} step={5} className="input" value={gen.minutes} disabled={disabled} data-testid="slots-gen-minutes" style={{ width: 110 }}
+                onChange={(e) => setGen((g) => ({ ...g, minutes: e.target.value }))} />
+            </label>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>{t('gen.staff')}
+              <input type="number" min={1} max={50} className="input" value={gen.staff} disabled={disabled} data-testid="slots-gen-staff" style={{ width: 90 }}
+                onChange={(e) => setGen((g) => ({ ...g, staff: e.target.value }))} />
+            </label>
+          </div>
+          <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+            {WEEKDAYS.map((d) => (
+              <label key={d} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 14 }}>
+                <input type="checkbox" checked={gen.days.includes(d)} disabled={disabled} data-testid={`slots-gen-day-${d}`}
+                  onChange={(e) => setGen((g) => ({ ...g, days: e.target.checked ? [...g.days, d].sort() : g.days.filter((x) => x !== d) }))} />
+                {dayName(d)}
+              </label>
+            ))}
+          </div>
+          <span data-testid="slots-gen-preview" style={{ fontSize: 13, color: 'rgb(var(--muted))' }}>
+            {t('pickup')}: {genPickup.join(', ') || '–'} · {t('return')}: {genReturn.join(', ') || '–'}
+          </span>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14 }}>
+            <input type="checkbox" checked={gen.replace} disabled={disabled} data-testid="slots-gen-replace"
+              onChange={(e) => setGen((g) => ({ ...g, replace: e.target.checked }))} />
+            {t('gen.replace')}
+          </label>
+          <div><button type="button" className="btn btn-primary" disabled={disabled} onClick={generate} data-testid="slots-gen-create">{t('gen.create')}</button></div>
+        </div>
+      )}
+
+      {isAdmin && (
+        <details style={{ ...box, display: 'block' }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 600 }} data-testid="slots-add-one">{t('addTitle')}</summary>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', marginTop: 'var(--space-3)' }}>
           <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', alignItems: 'flex-end' }}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>{t('kind')}
               <select className="input" value={form.kind} disabled={disabled} data-testid="slot-kind"
@@ -145,7 +227,8 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
             ))}
           </div>
           <div><button type="button" className="btn btn-primary" disabled={disabled} onClick={add} data-testid="slot-add">{t('add')}</button></div>
-        </div>
+          </div>
+        </details>
       )}
 
       <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-end', flexWrap: 'wrap' }}>
@@ -153,7 +236,6 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
           <input type="number" min={0} max={336} className="input" value={hours} disabled={disabled} data-testid="slot-deadline" style={{ width: 110 }}
             onChange={(e) => setHours(e.target.value)} />
         </label>
-        {isAdmin && <button type="button" className="btn btn-secondary" disabled={disabled} onClick={saveHours} data-testid="slot-deadline-save">{t('save')}</button>}
       </div>
       {msg && <span role="status" data-testid="slots-msg" data-ok={msg.ok ? 'true' : 'false'} style={{ fontSize: 14, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</span>}
     </div>

@@ -13,6 +13,9 @@ export async function POST(request: NextRequest) {
     const full_name = typeof rawName === 'string' ? rawName.trim() : ''
     const company_name = typeof rawCompany === 'string' ? rawCompany.trim() : ''
     const email = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : ''
+    // Epic setup (item 34): the company's public email (guests see it); the login email if not given.
+    const rawCompanyEmail = typeof body?.company_email === 'string' ? body.company_email.trim().toLowerCase() : ''
+    const company_email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawCompanyEmail) && rawCompanyEmail.length <= 254 ? rawCompanyEmail : email
 
     if (!full_name || !company_name || !email || !password) {
       return NextResponse.json({ error: 'All fields are required' }, { status: 400 })
@@ -56,7 +59,7 @@ export async function POST(request: NextRequest) {
 
     const { error: companyError } = await adminClient
       .from('companies')
-      .insert({ id: company_id, name: company_name, subscription_plan: intendedPlan })
+      .insert({ id: company_id, name: company_name, email: company_email, subscription_plan: intendedPlan })
 
     if (companyError) {
       await adminClient.auth.admin.deleteUser(user.id).catch(() => {})

@@ -9,19 +9,20 @@
 
 export type ImportField =
   | 'company_name' | 'address' | 'email' | 'registration_id' | 'vat_id'
-  | 'pickup_time' | 'dropoff_time' | 'final_payment_due_days'
+  | 'pickup_time' | 'dropoff_time' | 'final_payment_due_days' | 'price_unit'
   | 'driver_min_age' | 'driver_max_age' | 'driver_min_licence_years'
   | 'note_deposit' | 'note_mileage' | 'note_fuel' | 'note_cancellation' | 'note_pets_smoking';
 
-type Kind = 'text' | 'email' | 'time' | 'int';
-export const IMPORT_FIELDS: Record<ImportField, { kind: Kind; max?: number; min?: number; describe: string }> = {
+type Kind = 'text' | 'email' | 'time' | 'int' | 'choice';
+export const IMPORT_FIELDS: Record<ImportField, { kind: Kind; max?: number; min?: number; choices?: readonly string[]; describe: string }> = {
   company_name:             { kind: 'text', max: 200, describe: "the rental company's legal or trading name" },
   address:                  { kind: 'text', max: 300, describe: "the company's postal address" },
   email:                    { kind: 'email', describe: "the company's contact email" },
   registration_id:          { kind: 'text', max: 50, describe: 'company registration number (e.g. IČO, Handelsregister, KRS)' },
   vat_id:                   { kind: 'text', max: 50, describe: 'VAT ID (e.g. DIČ / IČ DPH, USt-IdNr.)' },
-  pickup_time:              { kind: 'time', describe: 'usual vehicle pickup time, 24h HH:MM' },
-  dropoff_time:             { kind: 'time', describe: 'usual vehicle return time, 24h HH:MM' },
+  pickup_time:              { kind: 'time', describe: 'usual vehicle pickup time, 24h HH:MM (3 pm = "15:00")' },
+  dropoff_time:             { kind: 'time', describe: 'usual vehicle return time, 24h HH:MM (10 am = "10:00")' },
+  price_unit:               { kind: 'choice', choices: ['night', 'day'], describe: 'whether the rental price is charged per night ("night") or per day ("day", pickup and return day both count)' },
   final_payment_due_days:   { kind: 'int', min: 0, max: 365, describe: 'how many days before pickup the remaining balance must be paid' },
   driver_min_age:           { kind: 'int', min: 16, max: 99, describe: 'minimum driver age in years' },
   driver_max_age:           { kind: 'int', min: 16, max: 120, describe: 'maximum driver age in years' },
@@ -48,6 +49,10 @@ const squash = (s: string) => s.toLowerCase().replace(/\s+/g, ' ').trim();
 /** The field's check; returns the clean value or null. */
 export function cleanValue(field: ImportField, raw: unknown): string | number | null {
   const f = IMPORT_FIELDS[field];
+  if (f.kind === 'choice') {
+    const s = String(raw ?? '').trim().toLowerCase()
+    return f.choices?.includes(s) ? s : null
+  }
   if (f.kind === 'int') {
     const n = typeof raw === 'number' ? raw : Number(String(raw ?? '').trim());
     return Number.isInteger(n) && n >= (f.min ?? 0) && n <= (f.max ?? 9999) ? n : null;
@@ -90,6 +95,7 @@ function dryRun(docs: { name: string; text: string }[]): unknown {
     ['dropoff_time', /[^.\n]*return (?:is )?by (\d{1,2}[:.]\d{2})[^.\n]*/i],
     ['email', /[^\n]*?([^\s@]+@[^\s@]+\.[a-z]{2,})[^\n]*/i],
     ['note_deposit', /[^.\n]*deposit[^.\n]*/i],
+    ['price_unit', /[^.\n]*price[^.\n]*per (day|night)[^.\n]*/i],
   ];
   const suggestions = [];
   for (const [field, re] of patterns) {
@@ -118,7 +124,7 @@ Rules:
 1. Return ONLY a JSON object: {"suggestions": [{"field": "...", "value": ..., "quote": "..."}]}.
 2. Include a field only if the documents state it clearly. Never guess or calculate. If unsure, leave it out.
 3. "quote" is the exact sentence or line the value comes from, copied character for character from the document (no translation, no changes).
-4. Integers as numbers; times as "HH:MM" (24h). Fields starting with "note_" are a one-sentence summary in the document's language, at most 300 characters.
+4. Integers as numbers; times as "HH:MM" (24h). Convert 12-hour times exactly: "3 pm", "3 p.m." or "15 h" is "15:00"; "10 am" is "10:00". A bare hour like "from 3" without am/pm or 24h context is not clear: leave the field out rather than guess. Never return a night-time hour (00:00-06:59) unless the document says so explicitly. Fields starting with "note_" are a one-sentence summary in the document's language, at most 300 characters.
 5. At most one entry per field.
 
 Documents:

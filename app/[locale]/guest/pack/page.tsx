@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { readGuestToken, guestBookingArgs, guestQuery } from "@/lib/guest/guestAccess";
 import { tripPack, hasPackContent, PACK_SELECT } from "@/lib/guest/tripPack";
+import { guestTextFiller } from "@/lib/guest/guestTextFill";
 import PrintButton from "@/components/guest/PrintButton";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -57,6 +58,9 @@ export default async function GuestPackPage({ params, searchParams }: PageProps)
     token ? supabase.rpc("get_guest_reports", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
   ]);
   const pack = tripPack(settings as Record<string, unknown> | null, locale);
+  // Item 31: live placeholders filled from the company's settings; a text left empty is dropped.
+  const fill = await guestTextFiller(supabase, booking.company_id, locale);
+  pack.texts = pack.texts.map((x) => ({ ...x, text: fill(x.text) })).filter((x) => x.text.trim());
   if (!hasPackContent(pack)) return notFound;
   const keyBox = (reportsRaw as { self_return_instructions?: string | null } | null)?.self_return_instructions ?? null;
   const e = emergencyRaw;

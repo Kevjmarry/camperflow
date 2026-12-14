@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { quote, round2, type PricingData } from '../booking/pricing'
+import { quote, round2, discountValue, type PricingData } from '../booking/pricing'
 import { loadPricingData } from '../booking/loadPricing'
 
 // One rule for "what is this booking worth" (finance reports, migration 157), shared with the
@@ -16,6 +16,16 @@ export interface TotalParts {
   rental?: number | null      // the calculator's rental line
   calculated?: number | null  // the calculator's total (request extras and package included)
   importedTotal?: unknown     // total from an import file; used only when above 0
+  /** Manual booking discount (migration 174): off the rental, only where the total is worked out here (lines / calculated). */
+  manualDiscount?: { type: unknown; value: unknown } | null
+}
+
+/** Money the manual booking discount takes off this rental (0 when none or not valid). */
+export function manualDiscountAmount(d: TotalParts['manualDiscount'], rental: number | null | undefined): number {
+  if (!d || rental == null || !(rental > 0)) return 0
+  const v = Number(d.value)
+  if (!(v > 0) || (d.type !== 'percent' && d.type !== 'amount')) return 0
+  return discountValue(d.type, v, rental)
 }
 
 const money = (v: unknown): number | null => {
@@ -24,17 +34,33 @@ const money = (v: unknown): number | null => {
   return Number.isFinite(n) && n >= 0 ? round2(n) : null
 }
 
-export function bookingTotal(p: TotalParts): { amount: number | null; source: TotalSource } {
+// Bookingmood exports store money in cents (total 133000 = €1,330.00). The raw import row is kept
+// as it came (source_metadata.raw); the cents are turned into the currency here, where it is read.
+const CENTS_SOURCES = ['bookingmood_csv', 'bookingmood_json']
+
+/** The import file's total in the booking currency; null when there is none. */
+export function importedTotalOf(sourceType: unknown, raw: unknown): number | null {
+  if (raw === null || raw === undefined || raw === '') return null
+  const n = Number(raw)
+  if (!Number.isFinite(n)) return null
+  return typeof sourceType === 'string' && CENTS_SOURCES.includes(sourceType) ? Math.round(n) / 100 : n
+}
+
+/** `discount` is set (above 0) only when the manual booking discount (174) counted in the amount. */
+export function bookingTotal(p: TotalParts): { amount: number | null; source: TotalSource; discount?: number } {
   const agreed = money(p.agreedPrice)
   if (agreed != null) return { amount: agreed, source: 'agreed' }
   const confirmed = money(p.confirmedPrice)
   if (confirmed != null) return { amount: confirmed, source: 'confirmed' }
   const rental = money(p.rental)
-  if (p.savedLinesTotal != null && rental != null) return { amount: round2(rental + p.savedLinesTotal), source: 'lines' }
+  // The manual discount (174) counts only here, where the rental is known.
+  const discount = manualDiscountAmount(p.manualDiscount, rental)
+  const d = discount > 0 ? { discount } : {}
+  if (p.savedLinesTotal != null && rental != null) return { amount: round2(rental + p.savedLinesTotal - discount), source: 'lines', ...d }
   const imported = money(p.importedTotal)
   if (imported != null && imported > 0) return { amount: imported, source: 'imported' }
   const calculated = money(p.calculated)
-  if (calculated != null) return { amount: calculated, source: 'calculated' }
+  if (calculated != null) return { amount: round2(Math.max(0, calculated - discount)), source: 'calculated', ...d }
   return { amount: null, source: 'none' }
 }
 
@@ -53,7 +79,9 @@ export interface EarningRow {
   amount: number | null
   source: TotalSource
   /** What the booking would be worth without an agreed price (shown next to the agreed price field). */
-  withoutAgreed: { amount: number | null; source: TotalSource }
+  withoutAgreed: { amount: number | null; source: TotalSource; discount?: number }
+  /** Manual booking discount as saved (migration 174); counted only in lines / calculated totals. */
+  manualDiscount?: { type: 'percent' | 'amount'; value: number; note: string | null } | null
   earned: boolean      // trip ended before the company's "now" (demo clock aware)
   /** The widget request the booking was confirmed from (source, 158; confirmation time). */
   request: { id: string; attribution: Record<string, string> | null; decidedAt: string | null; createdAt: string } | null
@@ -70,7 +98,8 @@ export interface Earnings {
 
 type BookingRow = {
   id: string; booking_number: string | null; status?: string | null; vehicle_id: string | null; pickup_at: string | null; return_at: string | null
-  agreed_price: unknown; import_total: unknown; request: Record<string, unknown> | null
+  agreed_price: unknown; import_total: unknown; source_type?: string | null; request: Record<string, unknown> | null
+  discount_type?: string | null; discount_value?: unknown; discount_note?: string | null
 }
 
 const validTz = (tz: unknown) => {
@@ -98,7 +127,7 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
   // Only for a period: with `only`, the dates are empty and not used.
   const slack = (d: string, days: number) => new Date(Date.parse(`${d}T00:00:00Z`) + days * 86_400_000).toISOString()
   let query = supabase.from('bookings')
-    .select('id, booking_number, status, vehicle_id, pickup_at, return_at, agreed_price, import_total:source_metadata->raw->>total, request:staff_metadata->booking_request')
+    .select('id, booking_number, status, vehicle_id, pickup_at, return_at, agreed_price, discount_type, discount_value, discount_note, source_type, import_total:source_metadata->raw->>total, request:staff_metadata->booking_request')
     .eq('company_id', companyId)
   query = bookingIds
     ? query.in('id', bookingIds.length ? bookingIds : ['00000000-0000-0000-0000-000000000000'])
@@ -146,12 +175,14 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
         calculated = q.total
       }
     }
-    const parts: TotalParts = { confirmedPrice: req?.final_price, savedLinesTotal: saved, rental, calculated, importedTotal: b.import_total }
+    const manual = (b.discount_type === 'percent' || b.discount_type === 'amount') && Number(b.discount_value) > 0
+      ? { type: b.discount_type as 'percent' | 'amount', value: Number(b.discount_value), note: b.discount_note ?? null } : null
+    const parts: TotalParts = { confirmedPrice: req?.final_price, savedLinesTotal: saved, rental, calculated, importedTotal: importedTotalOf(b.source_type, b.import_total), manualDiscount: manual }
     const t = bookingTotal({ ...parts, agreedPrice: b.agreed_price })
     const nights = Math.max(0, Math.round((Date.parse(`${returnDate}T00:00:00Z`) - Date.parse(`${pickupDate}T00:00:00Z`)) / 86_400_000))
     return {
       id: b.id, bookingNumber: b.booking_number ?? '', status: b.status ?? undefined, vehicleId: b.vehicle_id, pickupDate, returnDate, nights,
-      amount: t.amount, source: t.source, withoutAgreed: bookingTotal(parts), earned: new Date(b.return_at!).getTime() <= now.getTime(),
+      amount: t.amount, source: t.source, withoutAgreed: bookingTotal(parts), manualDiscount: manual, earned: new Date(b.return_at!).getTime() <= now.getTime(),
       request: typeof req?.request_id === 'string' ? requests.get(req.request_id) ?? null : null,
     }
   })

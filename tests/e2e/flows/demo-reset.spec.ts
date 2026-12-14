@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { demoSnapshotPayload } from '../../../lib/demo/snapshotPayload';
 
@@ -82,9 +83,24 @@ test('the demo price list follows the company rules (seasons, prices, fee, VIP, 
   expect(total('Etrusco CV 600 DB', '2027-05-10', '2027-05-15', { extras: { [pets]: 1 } })).toBe(5 * 110 + 50);
 });
 
+/** Polish "E2E regulamin" T&Cs are made and removed by your-documents.spec; a stopped run can leave them current. */
+async function removeStaleE2ETerms(db: SupabaseClient) {
+  for (let i = 0; i < 10; i++) {
+    const { data } = await db.from('legal_documents').select('id').eq('company_id', DEMO_COMPANY_ID)
+      .eq('kind', 'terms').eq('locale', 'pl').eq('title', 'E2E regulamin').is('retired_at', null).order('version', { ascending: false }).limit(1);
+    if (!data?.length) return;
+    if ((await db.rpc('delete_legal_version', { p_id: data[0].id })).error) {
+      // Cannot be deleted (e.g. a guest accepted it): stop using it instead, so it is no longer current.
+      await db.rpc('retire_legal_version', { p_id: data[0].id });
+      return;
+    }
+  }
+}
+
 test('the Alpine demo shows its sample T&C and contracts, never E2E test documents', async () => {
   test.skip(DEMO_COMPANY_ID !== ALPINE, 'the sample documents are for the Alpine demo company only');
   const db = (await demoStaffClient()).client;
+  await removeStaleE2ETerms(db);
   const { data, error } = await db.from('legal_documents')
     .select('kind, variant, locale, title').eq('company_id', ALPINE).is('retired_at', null);
   expect(error).toBeNull();
@@ -96,7 +112,10 @@ test('the Alpine demo shows its sample T&C and contracts, never E2E test documen
     expect.objectContaining({ kind: 'contract', variant: 'company', locale: 'en', title: 'Camper van rental contract (sample)' }),
   ]));
   // Old Czech E2E contract templates may linger until removed by SQL; the ones guests see must be the samples.
-  expect(current.filter((d) => /e2e/i.test(d.title) && (d.kind === 'terms' || d.locale === 'en')),
+  // Polish "E2E regulamin" is your-documents.spec's own test version (guests here book in English); a stopped
+  // run can leave one that guests accepted, which can then be neither deleted nor retired from a test.
+  const isTestPolish = (d: { locale: string; title: string }) => d.locale === 'pl' && d.title === 'E2E regulamin';
+  expect(current.filter((d) => /e2e/i.test(d.title) && (d.kind === 'terms' || d.locale === 'en') && !isTestPolish(d)),
     'no E2E test terms or English E2E contract is current in the Alpine demo').toEqual([]);
 });
 

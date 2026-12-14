@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { sourceLabel } from "@/lib/widget/attribution";
 import { quote, formatMoney, localName, type PricingData } from "@/lib/booking/pricing";
 import ExtraApprovals from "@/components/staff/ExtraApprovals";
+import { createClient } from "@/lib/supabase/client";
 
 // Booking system PR 6: one booking request on the staff Requests page.
 
@@ -37,6 +38,12 @@ export interface RequestRow {
   /** Returning-guest discount the request was sent with (migration 125). */
   discount_percent?: number | null;
   discount_amount?: number | null;
+  /** Company discount the request was sent with (migration 172); null for the returning-guest one. */
+  discount_id?: string | null;
+  discount_name?: string | null;
+  /** Sent through the staff "Test your widget" link (176): not emailed, one-click delete. */
+  is_test?: boolean | null;
+  company_id?: string;
   rebook_booking?: { booking_number: string | null } | null;
   /** Where the request came from: ad-click ids and utm values (migration 158). */
   attribution?: Record<string, string> | null;
@@ -72,6 +79,8 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
     ? quote(pricing, {
         vehicleId: req.vehicle_id, pickupDate: req.pickup_date, returnDate: req.return_date, extras: req.extras, packageId: req.package_id,
         adults: req.adults ?? null, children: req.children ?? null, packageSkip: req.package_skip ?? [], discountPercent: req.discount_percent ?? null,
+        // A fixed-amount company discount (172) keeps its amount; a % one is in discount_percent.
+        discountAmount: req.discount_id && req.discount_percent == null && req.discount_amount != null ? Number(req.discount_amount) : null,
       })
     : null;
   const extensions = q?.ok ? q.lines.filter((l) => l.kind === "extension") : [];
@@ -125,10 +134,28 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   const badgeColor: Record<string, string> = { pending: "var(--warning)", confirmed: "var(--success)", declined: "var(--danger)", expired: "var(--muted)", cancelled: "var(--muted)" };
   const nights = nightsBetween(req.pickup_date, req.return_date);
   const terms = req.terms_acceptances?.[0];
+  const [deleting, setDeleting] = useState(false);
+  const deleteTest = async () => {
+    setDeleting(true);
+    const { error } = await createClient().from("booking_requests").delete().eq("id", req.id).eq("company_id", req.company_id ?? "").eq("is_test", true);
+    setDeleting(false);
+    onDone(error ? t("test.deleteFailed") : t("test.deleted"));
+  };
 
   return (
-    <article data-testid={`request-card-${req.id}`} data-status={status}
+    <article data-testid={`request-card-${req.id}`} data-status={status} data-test={req.is_test ? "true" : "false"}
       style={{ border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-5)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+      {req.is_test && (
+        <div data-testid={`request-test-${req.id}`}
+          style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap", padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--warning) / 0.5)", background: "rgb(var(--warning) / 0.1)", fontSize: "14px" }}>
+          <strong style={{ flex: 1 }}>{t("test.badge")}</strong>
+          {isAdmin && (
+            <button type="button" className="btn btn-secondary" disabled={deleting} data-testid={`request-test-delete-${req.id}`} onClick={deleteTest} style={{ minHeight: 36 }}>
+              {t("test.delete")}
+            </button>
+          )}
+        </div>
+      )}
       {flagged && (
         <div data-testid={`request-dnc-${req.id}`} role="alert"
           style={{ padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--danger) / 0.4)", background: "rgb(var(--danger) / 0.08)", fontSize: "14px" }}>
@@ -172,7 +199,15 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
       {extras.length > 0 && (
         <div style={row}><span style={muted}>{t("extras")}</span><span>{extras.map(([id, n]) => `${extraName(id)} × ${n}`).join(", ")}</span></div>
       )}
-      {req.discount_percent != null && (
+      {req.discount_name && (
+        <div style={row} data-testid="request-discount" data-discount-id={req.discount_id ?? ""}>
+          <span style={muted}>{t("discount.label")}</span>
+          <span>{req.discount_percent != null
+            ? t("discount.percent", { name: req.discount_name, percent: Number(req.discount_percent) })
+            : t("discount.amount", { name: req.discount_name, amount: money(req.discount_amount ?? null) })}</span>
+        </div>
+      )}
+      {req.discount_percent != null && !req.discount_name && (
         <div style={row} data-testid="request-rebook" data-percent={Number(req.discount_percent)}>
           <span style={muted}>{t("rebook.label")}</span>
           <span>{t("rebook.value", { percent: Number(req.discount_percent), number: req.rebook_booking?.booking_number ?? "–" })}</span>

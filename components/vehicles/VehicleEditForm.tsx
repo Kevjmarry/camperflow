@@ -23,11 +23,16 @@ export interface VehicleFormData {
   max_weight_kg: string;
   seats: string;
   berths: string;
+  child_berths: string;
   notes: string;
   photo_url: string;
   operational_hold: boolean;
   hold_reason: string;
   youtube_url: string;
+  /** Migration 170: 'active' | 'sold' | 'archived', with the date and an optional note. */
+  lifecycle_status: string;
+  retired_at: string;
+  retired_note: string;
 }
 
 export interface ComplianceTypeShape {
@@ -191,10 +196,11 @@ export default function VehicleEditForm({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [calendarSyncUrl, setCalendarSyncUrl] = useState(initialCalendarSyncUrl);
+  const [otherCalendar, setOtherCalendar] = useState(!!initialCalendarSyncUrl);
 
   // Sync when the page finishes loading the saved URL asynchronously
   useEffect(() => {
-    if (initialCalendarSyncUrl) setCalendarSyncUrl(initialCalendarSyncUrl);
+    if (initialCalendarSyncUrl) { setCalendarSyncUrl(initialCalendarSyncUrl); setOtherCalendar(true); }
   }, [initialCalendarSyncUrl]);
 
   // ── Style objects ────────────────────────────────────────────────────────
@@ -266,8 +272,9 @@ export default function VehicleEditForm({
         <input
           id="registration_plate" name="registration_plate" type="text"
           value={formData.registration_plate} onChange={onChange}
-          placeholder={t("registrationPlatePlaceholder")} required style={inputStyle}
+          placeholder={t("registrationPlatePlaceholder")} style={inputStyle}
         />
+        <p style={{ fontSize: "13px", color: "rgb(var(--muted))", marginTop: "var(--space-1)" }}>{t("plateHelp")}</p>
       </div>
 
       {/* Vehicle category */}
@@ -382,6 +389,14 @@ export default function VehicleEditForm({
           <input
             id="berths" name="berths" type="number" step="1" min="0" max="20"
             value={formData.berths} onChange={onChange} style={inputStyle}
+          />
+        </div>
+        {/* Migration 169 (Epic "4 + 1 child"): how many of the berths are for a child. */}
+        <div>
+          <label htmlFor="child_berths" style={labelStyle}>{t("childBerthsLabel")}</label>
+          <input
+            id="child_berths" name="child_berths" type="number" step="1" min="0" max="10" data-testid="vehicle-child-berths"
+            value={formData.child_berths} onChange={onChange} style={inputStyle}
           />
         </div>
       </div>
@@ -514,6 +529,81 @@ export default function VehicleEditForm({
       </div>
       {/* ── End operational hold ─────────────────────────────────────────── */}
 
+      {/* ── Vehicle status (lifecycle): active / sold / archived ─────────── */}
+      <div
+        id="vehicle-lifecycle"
+        style={{
+          borderTop: "1px solid rgb(var(--border))",
+          paddingTop: "var(--space-4)",
+          display: "flex",
+          flexDirection: "column",
+          gap: "var(--space-3)",
+        }}
+      >
+        <div>
+          <label htmlFor="lifecycle_status" style={labelStyle}>{t("lifecycle.label")}</label>
+          <select
+            id="lifecycle_status"
+            name="lifecycle_status"
+            data-testid="vehicle-lifecycle-status"
+            value={formData.lifecycle_status}
+            onChange={(e) => {
+              const value = e.target.value;
+              setFormData((prev) => ({
+                ...prev,
+                lifecycle_status: value,
+                // Default the date to today when a van is first marked sold / archived.
+                retired_at: value !== "active" && !prev.retired_at
+                  ? new Date().toLocaleDateString("en-CA")
+                  : prev.retired_at,
+              }));
+            }}
+            style={inputStyle}
+          >
+            <option value="active">{t("lifecycle.active")}</option>
+            <option value="sold">{t("lifecycle.sold")}</option>
+            <option value="archived">{t("lifecycle.archived")}</option>
+          </select>
+          <p style={{ fontSize: "13px", color: "rgb(var(--muted))", margin: "var(--space-1) 0 0" }}>
+            {formData.lifecycle_status === "active" ? t("lifecycle.activeHint") : t("lifecycle.retiredHint")}
+          </p>
+        </div>
+
+        {formData.lifecycle_status !== "active" && (
+          <>
+            <div>
+              <label htmlFor="retired_at" style={labelStyle}>
+                {formData.lifecycle_status === "sold" ? t("lifecycle.soldOn") : t("lifecycle.archivedOn")}
+              </label>
+              <input
+                type="date"
+                id="retired_at"
+                name="retired_at"
+                data-testid="vehicle-retired-at"
+                value={formData.retired_at}
+                onChange={onChange}
+                style={inputStyle}
+              />
+            </div>
+            <div>
+              <label htmlFor="retired_note" style={labelStyle}>{t("lifecycle.note")}</label>
+              <textarea
+                id="retired_note"
+                name="retired_note"
+                data-testid="vehicle-retired-note"
+                value={formData.retired_note}
+                onChange={onChange}
+                maxLength={500}
+                rows={2}
+                placeholder={t("lifecycle.notePlaceholder")}
+                style={{ ...inputStyle, resize: "vertical" }}
+              />
+            </div>
+          </>
+        )}
+      </div>
+      {/* ── End vehicle status ───────────────────────────────────────────── */}
+
       {/* ── Compliance section ────────────────────────────────────────────── */}
       <VehicleComplianceSection
         compliance={compliance}
@@ -550,6 +640,23 @@ export default function VehicleEditForm({
           {tCal("title")}
         </div>
 
+        {/* Item 16: only for vans also booked elsewhere; hidden unless the answer is Yes. */}
+        <div data-testid="vehicle-other-calendar" style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+          <span style={{ fontSize: "14px", color: "rgb(var(--text))" }}>{tCal("question")}</span>
+          <div style={{ display: "flex", gap: "var(--space-4)", flexWrap: "wrap" }}>
+            <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}>
+              <input type="radio" name="other_calendar" data-testid="vehicle-other-calendar-no" checked={!otherCalendar} onChange={() => setOtherCalendar(false)} />
+              {tCal("answerNo")}
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}>
+              <input type="radio" name="other_calendar" data-testid="vehicle-other-calendar-yes" checked={otherCalendar} onChange={() => setOtherCalendar(true)} />
+              {tCal("answerYes")}
+            </label>
+          </div>
+          <span style={{ fontSize: "12px", color: "rgb(var(--muted))" }}>{otherCalendar ? tCal("yesHelp") : tCal("noHelp")}</span>
+        </div>
+
+        {otherCalendar && (<>
         {/* URL input + manual import button */}
         <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
           <input
@@ -665,6 +772,7 @@ export default function VehicleEditForm({
             {tCal("noUrlToSync")}
           </div>
         )}
+        </>)}
       </div>
       {/* ── End Calendar Sync ─────────────────────────────────────────────── */}
 
@@ -684,6 +792,7 @@ export default function VehicleEditForm({
         </button>
         <button
           type="button"
+          data-testid="vehicle-delete"
           onClick={onDelete}
           disabled={saving || deleting}
           style={{

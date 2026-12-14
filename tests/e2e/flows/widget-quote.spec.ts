@@ -125,11 +125,14 @@ test('the widget shows the estimated price for the chosen vehicle and dates', as
 });
 
 test('the widget shows the minimum stay when the dates are too short', async ({ page }) => {
-  const upd = await db.from('rate_seasons').update({ min_nights: 7 }).eq('id', seasonId);
+  // Item 25: the minimum stay is set on the van's row for the season.
+  const upd = await db.from('vehicle_rates').update({ min_nights: 7 }).eq('vehicle_id', vehicleId).eq('season_id', seasonId);
   expect(upd.error).toBeNull();
 
   await openFormWithDates(page);
   const box = page.getByTestId('widget-quote');
   await expect(box).toHaveAttribute('data-state', 'min-stay');
-  await expect(box).toContainText('7 nights');
+  // Per-day companies see the minimum in days: the pickup and return days both count (7 nights = 8 days).
+  const { data: st } = await db.from('company_settings').select('booking_price_unit').eq('id', DEMO_COMPANY_ID).single();
+  await expect(box).toContainText(st?.booking_price_unit === 'day' ? '8 days' : '7 nights');
 });

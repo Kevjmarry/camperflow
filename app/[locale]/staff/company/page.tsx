@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, FormEvent, ChangeEvent } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, FormEvent, ChangeEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
@@ -12,13 +12,57 @@ import BookingSlotsSection from "@/components/staff/BookingSlotsSection";
 import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection";
 import PaymentSettings from "@/components/staff/company/PaymentSettings";
 import DataExportSection from "@/components/staff/company/DataExportSection";
-import DocumentImport from "@/components/staff/DocumentImport";
-import DocumentCheck from "@/components/staff/DocumentCheck";
+import YourDocuments from "@/components/staff/documents/YourDocuments";
+import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
+import ReminderMessageEditor from "@/components/staff/company/ReminderMessageEditor";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const COMPANY_TABS = ['company', 'rules', 'reminders', 'documents', 'advanced'] as const;
 type CompanyTab = (typeof COMPANY_TABS)[number];
+
+// Everything the page's one Save writes (Epic setup items 10–12). Saving writes only what changed
+// since the page loaded it, so a value saved elsewhere meanwhile (document import, another device)
+// is never overwritten with the page's older copy.
+const EMPTY_FORM = {
+  name: "",
+  logo_url: "",
+  primary_color: "#368F8B",
+  secondary_color: "#BC8235",
+  pickup_time: "",
+  dropoff_time: "",
+  final_payment_due_days: "",
+  final_payment_urgent_days: "",
+  custom_payment_reminder_days: "1",
+  company_timezone: "Europe/Bratislava",
+  // Company identity (for reports)
+  address: "",
+  email: "",
+  registration_id: "",
+  vat_id: "",
+  map_link: "",
+  contract_pickup_place: "",
+  pre_arrival_days_before_pickup: "3",
+  return_prep_days_before_return: "3",
+  pre_arrival_whatsapp_template: "",
+  return_prep_whatsapp_template: "",
+};
+type CompanyForm = typeof EMPTY_FORM;
+const EMPTY_FLAGS = { final_payment_reminders_enabled: false, pre_arrival_reminders_enabled: true, return_prep_reminders_enabled: true };
+type CompanyFlags = typeof EMPTY_FLAGS;
+type FormState = { form: CompanyForm; flags: CompanyFlags; base: { form: CompanyForm; flags: CompanyFlags } | null };
+
+// Which tab holds each field and each section that joins the page's Save (for "unsaved" dots and errors).
+const FIELD_TAB: Record<keyof CompanyForm | keyof CompanyFlags, CompanyTab> = {
+  name: 'company', logo_url: 'company', primary_color: 'company', secondary_color: 'company', address: 'company',
+  email: 'company', registration_id: 'company', vat_id: 'company', map_link: 'company',
+  contract_pickup_place: 'rules', pickup_time: 'rules', dropoff_time: 'rules', company_timezone: 'rules',
+  final_payment_due_days: 'reminders', final_payment_urgent_days: 'reminders', custom_payment_reminder_days: 'reminders',
+  pre_arrival_days_before_pickup: 'reminders', return_prep_days_before_return: 'reminders',
+  pre_arrival_whatsapp_template: 'reminders', return_prep_whatsapp_template: 'reminders',
+  final_payment_reminders_enabled: 'reminders', pre_arrival_reminders_enabled: 'reminders', return_prep_reminders_enabled: 'reminders',
+};
+const SECTION_TAB: Record<string, CompanyTab> = { payments: 'reminders', 'driver-requirements': 'rules', 'id-photos': 'rules', 'guest-slots': 'rules' };
 
 export default function CompanySettingsPage() {
   const { locale } = useParams<{ locale: string }>();
@@ -29,38 +73,45 @@ export default function CompanySettingsPage() {
 
   // ── Company form ───────────────────────────────────────────────────────────
 
-  const [formData, setFormData] = useState({
-    name: "",
-    logo_url: "",
-    primary_color: "#368F8B",
-    secondary_color: "#BC8235",
-    pickup_time: "",
-    dropoff_time: "",
-    final_payment_due_days: "",
-    final_payment_urgent_days: "",
-    custom_payment_reminder_days: "1",
-    company_timezone: "Europe/Bratislava",
-    // Company identity (for reports)
-    address: "",
-    email: "",
-    registration_id: "",
-    vat_id: "",
-    map_link: "",
-    contract_pickup_place: "",
-    pre_arrival_days_before_pickup: "3",
-    return_prep_days_before_return: "3",
-  });
-  const [finalPaymentRemindersEnabled, setFinalPaymentRemindersEnabled] = useState(false);
+  // The form, its switches, and `base`: the values as last loaded or saved (null until loaded).
+  const [st, setSt] = useState<FormState>({ form: EMPTY_FORM, flags: EMPTY_FLAGS, base: null });
+  const formData = st.form;
+  const setFormData = (upd: CompanyForm | ((prev: CompanyForm) => CompanyForm)) =>
+    setSt((s) => ({ ...s, form: typeof upd === "function" ? upd(s.form) : upd }));
+  const setFlag = (k: keyof CompanyFlags, v: boolean) => setSt((s) => ({ ...s, flags: { ...s.flags, [k]: v } }));
+  const finalPaymentRemindersEnabled = st.flags.final_payment_reminders_enabled;
+  const setFinalPaymentRemindersEnabled = (v: boolean) => setFlag("final_payment_reminders_enabled", v);
+  const preArrivalRemindersEnabled = st.flags.pre_arrival_reminders_enabled;
+  const setPreArrivalRemindersEnabled = (v: boolean) => setFlag("pre_arrival_reminders_enabled", v);
+  const returnPrepRemindersEnabled = st.flags.return_prep_reminders_enabled;
+  const setReturnPrepRemindersEnabled = (v: boolean) => setFlag("return_prep_reminders_enabled", v);
+  const preArrivalTemplate = formData.pre_arrival_whatsapp_template;
+  const setPreArrivalTemplate = (v: string) => setFormData((p) => ({ ...p, pre_arrival_whatsapp_template: v }));
+  const returnPrepTemplate = formData.return_prep_whatsapp_template;
+  const setReturnPrepTemplate = (v: string) => setFormData((p) => ({ ...p, return_prep_whatsapp_template: v }));
+  // Values read from the database: a field the user has not touched takes the new value; a field
+  // being edited keeps the user's typing (its saved value is still updated, so Save sees the change).
+  const mergeFromServer = useCallback((form: Partial<CompanyForm>, flags: Partial<CompanyFlags> = {}) => {
+    setSt((s) => {
+      const next: FormState = { form: { ...s.form }, flags: { ...s.flags }, base: s.base ? { form: { ...s.base.form }, flags: { ...s.base.flags } } : null };
+      for (const [k, v] of Object.entries(form) as [keyof CompanyForm, string][]) {
+        if (!next.base || next.form[k] === next.base.form[k]) next.form[k] = v;
+        if (next.base) next.base.form[k] = v;
+      }
+      for (const [k, v] of Object.entries(flags) as [keyof CompanyFlags, boolean][]) {
+        if (!next.base || next.flags[k] === next.base.flags[k]) next.flags[k] = v;
+        if (next.base) next.base.flags[k] = v;
+      }
+      return next;
+    });
+  }, []);
   // Guest payments (161/162) use the balance days below too: keep them visible while payments are on.
   const [paymentsOn, setPaymentsOn] = useState(false);
-  const [preArrivalRemindersEnabled, setPreArrivalRemindersEnabled] = useState(true);
-  const [returnPrepRemindersEnabled, setReturnPrepRemindersEnabled] = useState(true);
-  const [preArrivalTemplate, setPreArrivalTemplate] = useState('');
   // Density audit: message templates and the rarer balance settings fold away until asked for.
   const [openFold, setOpenFold] = useState<Record<string, boolean>>({});
   const toggleFold = (k: string) => setOpenFold((o) => ({ ...o, [k]: !o[k] }));
-  const [returnPrepTemplate, setReturnPrepTemplate] = useState('');
   const [logoFile, setLogoFile] = useState<File | null>(null);
+  const logoFileRef = useRef<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -74,8 +125,19 @@ export default function CompanySettingsPage() {
   // Tabs (onboarding audit A2) and unsaved-changes tracking (A3).
   const [tab, setTab] = useState<CompanyTab>('company');
   const [settingsLoaded, setSettingsLoaded] = useState(false);
-  const [baseline, setBaseline] = useState<string | null>(null);
   const skipLeaveWarning = useRef(false);
+  // Sections with their own fields (payments, driver limits, ID photos, slot deadline) join the one Save.
+  const sectionsRef = useRef(new Map<string, SectionSave>());
+  const [sectionDirty, setSectionDirty] = useState<Record<string, boolean>>({});
+  const registry = useMemo<SaveRegistry>(() => ({
+    set: (id, section) => {
+      if (section) sectionsRef.current.set(id, section); else sectionsRef.current.delete(id);
+      const d = !!section?.dirty;
+      setSectionDirty((prev) => (!!prev[id] === d ? prev : { ...prev, [id]: d }));
+    },
+  }), []);
+  // Bumped after a document import, so sections reload what it saved.
+  const [reloadToken, setReloadToken] = useState(0);
 
   // ── Backlog review ────────────────────────────────────────────────────────
 
@@ -126,43 +188,36 @@ export default function CompanySettingsPage() {
 
   useEffect(() => {
     if (company) {
-      setFormData((prev) => ({
-        ...prev,
+      mergeFromServer({
         name: company.name,
         logo_url: company.logo_url || "",
         primary_color: company.primary_color ?? "#368F8B",
         secondary_color: company.secondary_color ?? "#BC8235",
-        pickup_time:           prev.pickup_time,
-        dropoff_time:          prev.dropoff_time,
-        final_payment_due_days: prev.final_payment_due_days,
-      }));
-      setLogoPreview(company.logo_url);
+      });
+      if (!logoFileRef.current) setLogoPreview(company.logo_url);
       setLoading(false);
     } else if (!themeLoading) {
       setLoading(false);
       setError(t("errors.loadFailed"));
     }
-  }, [company, themeLoading]);
+  }, [company, themeLoading, mergeFromServer]);
 
   // ── Booking defaults + payment reminders + extras → form ──────────────────
 
-  useEffect(() => {
-    if (!company?.id) return;
-    const load = async () => {
+  const loadSettings = useCallback(async (companyId: string) => {
       const [{ data }, { data: companyRow }] = await Promise.all([
         supabase
           .from("company_settings")
           .select("pickup_time, dropoff_time, contract_pickup_place, final_payment_due_days, final_payment_urgent_days, custom_payment_reminder_days, final_payment_reminders_enabled, pre_arrival_reminders_enabled, return_prep_reminders_enabled, company_timezone, pre_arrival_whatsapp_template, return_prep_whatsapp_template, map_link, pre_arrival_days_before_pickup, return_prep_days_before_return, default_guest_language")
-          .eq("id", company.id)
+          .eq("id", companyId)
           .maybeSingle(),
         supabase
           .from("companies")
           .select("address, email, registration_id, vat_id")
-          .eq("id", company.id)
+          .eq("id", companyId)
           .maybeSingle(),
       ]);
-      setFormData((prev) => ({
-        ...prev,
+      mergeFromServer({
         ...(data ? {
           pickup_time:            (data as any).pickup_time            ?? "",
           dropoff_time:           (data as any).dropoff_time           ?? "",
@@ -184,6 +239,8 @@ export default function CompanySettingsPage() {
           return_prep_days_before_return: (data as any).return_prep_days_before_return != null
                                     ? String((data as any).return_prep_days_before_return)
                                     : "3",
+          pre_arrival_whatsapp_template: (data as any).pre_arrival_whatsapp_template ?? "",
+          return_prep_whatsapp_template: (data as any).return_prep_whatsapp_template ?? "",
         } : {}),
         ...(companyRow ? {
           address:         (companyRow as any).address         ?? "",
@@ -191,37 +248,73 @@ export default function CompanySettingsPage() {
           registration_id: (companyRow as any).registration_id ?? "",
           vat_id:          (companyRow as any).vat_id          ?? "",
         } : {}),
-      }));
-      if (data) {
-        setFinalPaymentRemindersEnabled(!!(data as any).final_payment_reminders_enabled);
-        setPreArrivalRemindersEnabled((data as any).pre_arrival_reminders_enabled ?? true);
-        setReturnPrepRemindersEnabled((data as any).return_prep_reminders_enabled ?? true);
-        setPreArrivalTemplate((data as any).pre_arrival_whatsapp_template ?? '');
-        setReturnPrepTemplate((data as any).return_prep_whatsapp_template ?? '');
-      }
+      }, data ? {
+        final_payment_reminders_enabled: !!(data as any).final_payment_reminders_enabled,
+        pre_arrival_reminders_enabled: (data as any).pre_arrival_reminders_enabled ?? true,
+        return_prep_reminders_enabled: (data as any).return_prep_reminders_enabled ?? true,
+      } : {});
       setSettingsLoaded(true);
-    };
-    load();
-  }, [company?.id, supabase]);
+  }, [supabase, mergeFromServer]);
+
+  useEffect(() => {
+    if (company?.id) void loadSettings(company.id);
+  }, [company?.id, loadSettings]);
+
+  // After a document import: read everything again in place (no page reload, same tab, typing kept).
+  const reloadFromServer = useCallback(async () => {
+    if (!company?.id) return;
+    await refreshCompany();
+    await loadSettings(company.id);
+    setReloadToken((n) => n + 1);
+  }, [company?.id, refreshCompany, loadSettings]);
 
   // ── Tabs and unsaved changes ───────────────────────────────────────────────
 
-  const snapshot = JSON.stringify({ formData, finalPaymentRemindersEnabled, preArrivalRemindersEnabled, returnPrepRemindersEnabled, preArrivalTemplate, returnPrepTemplate, logo: !!logoFile });
   useEffect(() => {
-    if (!loading && settingsLoaded && baseline === null) setBaseline(snapshot);
-  }, [loading, settingsLoaded, baseline, snapshot]);
-  const dirty = baseline !== null && snapshot !== baseline;
+    if (!loading && settingsLoaded) setSt((s) => (s.base ? s : { ...s, base: { form: s.form, flags: s.flags } }));
+  }, [loading, settingsLoaded]);
+  const changedKeys = (st.base
+    ? [
+        ...(Object.keys(st.form) as (keyof CompanyForm)[]).filter((k) => st.form[k] !== st.base!.form[k]),
+        ...(Object.keys(st.flags) as (keyof CompanyFlags)[]).filter((k) => st.flags[k] !== st.base!.flags[k]),
+      ]
+    : []) as (keyof CompanyForm | keyof CompanyFlags)[];
+  const dirtySections = Object.keys(sectionDirty).filter((id) => sectionDirty[id]);
+  const dirty = changedKeys.length > 0 || !!logoFile || dirtySections.length > 0;
+  // Tabs with unsaved changes get a dot, so nothing typed on another tab is forgotten.
+  const dirtyTabs = new Set<CompanyTab>([
+    ...changedKeys.map((k) => FIELD_TAB[k]),
+    ...(logoFile ? (['company'] as CompanyTab[]) : []),
+    ...dirtySections.map((id) => SECTION_TAB[id] ?? 'company'),
+  ]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => { if (skipLeaveWarning.current) return; e.preventDefault(); e.returnValue = ''; };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
+  // Leaving through a menu link (no page reload, so no browser warning): ask first.
+  useEffect(() => {
+    if (!dirty) return;
+    const onClick = (e: MouseEvent) => {
+      if (skipLeaveWarning.current || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+      const url = new URL(a.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
+      if (!window.confirm(t('leaveConfirm'))) { e.preventDefault(); e.stopPropagation(); }
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [dirty, t]);
 
-  // A link to a section (#driver-requirements, #import, …) opens the tab that holds it.
+  // A link to a section (#driver-requirements, #import, …) opens the tab that holds it; #tab-<name>
+  // (set when a tab is clicked) reopens that tab after a reload.
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (!id || !/^[\w-]{1,60}$/.test(id)) return;
+    const named = id.startsWith('tab-') ? id.slice(4) : '';
+    if ((COMPANY_TABS as readonly string[]).includes(named)) { setTab(named as CompanyTab); return; }
     let tries = 0;
     const timer = window.setInterval(() => {
       const holder = document.getElementById(id)?.closest<HTMLElement>('[data-tab]');
@@ -230,6 +323,10 @@ export default function CompanySettingsPage() {
     }, 150);
     return () => window.clearInterval(timer);
   }, []);
+  const openTab = (k: CompanyTab) => {
+    setTab(k);
+    try { window.history.replaceState(window.history.state, '', `#tab-${k}`); } catch {}
+  };
   const tabStyle = (key: CompanyTab): React.CSSProperties => ({ display: tab === key ? 'flex' : 'none', flexDirection: 'column', gap: 'var(--space-8)' });
 
   // ── Company form handlers ──────────────────────────────────────────────────
@@ -243,6 +340,7 @@ export default function CompanySettingsPage() {
     if (!file.type.startsWith("image/")) { setError(t("errors.invalidFileType")); return; }
     if (file.size > 2 * 1024 * 1024)    { setError(t("errors.fileTooLarge"));     return; }
     setLogoFile(file);
+    logoFileRef.current = file;
     setLogoPreview(URL.createObjectURL(file));
     setError("");
   };
@@ -266,80 +364,111 @@ export default function CompanySettingsPage() {
     }
   };
 
+  // The browser's own checks are off (noValidate): a wrong value on a hidden tab blocked Save
+  // without a word. Ours open the tab, name the field and put the cursor in it.
+  const findProblem = (): string | null => {
+    const f = st.form;
+    const intAtLeast = (v: string, min: number) => v.trim() === "" || (/^\d+$/.test(v.trim()) && parseInt(v, 10) >= min);
+    if (!f.name.trim()) return "name";
+    if (f.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) return "email";
+    if (f.map_link.trim() && !/^https?:\/\/\S+$/i.test(f.map_link.trim())) return "map_link";
+    if (f.pickup_time.trim() && !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(f.pickup_time.trim())) return "pickup_time";
+    if (f.dropoff_time.trim() && !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(f.dropoff_time.trim())) return "dropoff_time";
+    if (!intAtLeast(f.final_payment_due_days, 0)) return "final_payment_due_days";
+    if (!intAtLeast(f.final_payment_urgent_days, 0)) return "final_payment_urgent_days";
+    if (!intAtLeast(f.custom_payment_reminder_days, 1)) return "custom_payment_reminder_days";
+    if (!intAtLeast(f.pre_arrival_days_before_pickup, 0)) return "pre_arrival_days_before_pickup";
+    if (!intAtLeast(f.return_prep_days_before_return, 0)) return "return_prep_days_before_return";
+    return null;
+  };
+  const showOnTab = (tabKey: CompanyTab, elementId: string) => {
+    openTab(tabKey);
+    window.setTimeout(() => {
+      const el = document.getElementById(elementId);
+      el?.scrollIntoView({ block: "center" });
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) el.focus();
+    }, 60);
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError(""); setSuccess(false); setSaving(true);
-    if (!formData.name.trim()) { setError(t("errors.companyNameRequired")); setSaving(false); return; }
-    if (!company?.id) { setError(t("errors.loadFailed")); setSaving(false); return; }
+    setError(""); setSuccess(false);
+    if (!company?.id || !st.base) { setError(t("errors.loadFailed")); return; }
     const companyId = company.id;
+    const problem = findProblem();
+    if (problem) {
+      const fieldTab = FIELD_TAB[problem as keyof CompanyForm];
+      if (problem === "final_payment_urgent_days" || problem === "custom_payment_reminder_days") setOpenFold((o) => ({ ...o, balance: true }));
+      showOnTab(fieldTab, problem);
+      window.setTimeout(() => {
+        const label = document.querySelector(`label[for="${problem}"]`)?.textContent?.trim() || problem;
+        setError(t("errors.checkField", { field: label, tab: t(`tabs.${fieldTab}`) }));
+      }, 80);
+      return;
+    }
+    setSaving(true);
+    const form = st.form, flags = st.flags, base = st.base;
+    const changed = (k: keyof CompanyForm) => form[k] !== base.form[k];
+    const flagChanged = (k: keyof CompanyFlags) => flags[k] !== base.flags[k];
+    const intOr = (v: string, dflt: number | null) => (v.trim() ? parseInt(v, 10) : dflt);
     try {
-      let finalLogoUrl = formData.logo_url;
+      // 1. Company row: only the fields that changed.
+      let finalLogoUrl = form.logo_url;
       if (logoFile) {
         const url = await uploadLogo();
         if (!url) { setSaving(false); return; }
         finalLogoUrl = url;
       }
-      const parsedDueDays = formData.final_payment_due_days.trim()
-        ? parseInt(formData.final_payment_due_days, 10)
-        : null;
-      const parsedUrgentDays = formData.final_payment_urgent_days.trim()
-        ? parseInt(formData.final_payment_urgent_days, 10)
-        : null;
-      const parsedCustomReminderDays = formData.custom_payment_reminder_days.trim()
-        ? parseInt(formData.custom_payment_reminder_days, 10)
-        : 1;
-      const parsedPreArrivalDays = formData.pre_arrival_days_before_pickup.trim()
-        ? parseInt(formData.pre_arrival_days_before_pickup, 10)
-        : 3;
-      const parsedReturnPrepDays = formData.return_prep_days_before_return.trim()
-        ? parseInt(formData.return_prep_days_before_return, 10)
-        : 3;
+      const companyPatch: Record<string, string | null> = {};
+      if (changed("name")) companyPatch.name = form.name.trim();
+      if (logoFile || changed("logo_url")) companyPatch.logo_url = finalLogoUrl || null;
+      if (changed("primary_color")) companyPatch.primary_color = form.primary_color;
+      if (changed("secondary_color")) companyPatch.secondary_color = form.secondary_color;
+      for (const k of ["address", "email", "registration_id", "vat_id"] as const) if (changed(k)) companyPatch[k] = form[k].trim() || null;
+      if (Object.keys(companyPatch).length) {
+        const { data: rows, error: saveErr } = await supabase.from("companies").update(companyPatch).eq("id", companyId).select("id");
+        if (saveErr) throw saveErr;
+        if (!rows || rows.length === 0) throw new Error("Failed to save company row.");
+      }
 
-      // Save branding + contact fields to companies
-      const { data: companiesRows, error: saveErr } = await supabase
-        .from("companies")
-        .update({
-          name:            formData.name.trim(),
-          logo_url:        finalLogoUrl || null,
-          primary_color:   formData.primary_color,
-          secondary_color: formData.secondary_color,
-          address:         formData.address.trim()         || null,
-          email:           formData.email.trim()           || null,
-          registration_id: formData.registration_id.trim() || null,
-          vat_id:          formData.vat_id.trim()          || null,
-        })
-        .eq("id", companyId)
-        .select("id");
-      if (saveErr) throw saveErr;
-      if (!companiesRows || companiesRows.length === 0) throw new Error("Failed to save company row.");
+      // 2. Company settings: only the fields that changed.
+      const settingsPatch: Record<string, string | number | boolean | null> = {};
+      if (changed("pickup_time")) settingsPatch.pickup_time = form.pickup_time.trim() || null;
+      if (changed("dropoff_time")) settingsPatch.dropoff_time = form.dropoff_time.trim() || null;
+      if (changed("final_payment_due_days")) settingsPatch.final_payment_due_days = intOr(form.final_payment_due_days, null);
+      if (changed("final_payment_urgent_days")) settingsPatch.final_payment_urgent_days = intOr(form.final_payment_urgent_days, null);
+      if (changed("custom_payment_reminder_days")) settingsPatch.custom_payment_reminder_days = intOr(form.custom_payment_reminder_days, 1);
+      if (changed("company_timezone")) settingsPatch.company_timezone = form.company_timezone;
+      if (changed("pre_arrival_whatsapp_template")) settingsPatch.pre_arrival_whatsapp_template = form.pre_arrival_whatsapp_template.trim() || null;
+      if (changed("return_prep_whatsapp_template")) settingsPatch.return_prep_whatsapp_template = form.return_prep_whatsapp_template.trim() || null;
+      if (changed("map_link")) settingsPatch.map_link = form.map_link.trim() || null;
+      if (changed("contract_pickup_place")) settingsPatch.contract_pickup_place = form.contract_pickup_place.trim().slice(0, 200) || null;
+      if (changed("pre_arrival_days_before_pickup")) settingsPatch.pre_arrival_days_before_pickup = intOr(form.pre_arrival_days_before_pickup, 3);
+      if (changed("return_prep_days_before_return")) settingsPatch.return_prep_days_before_return = intOr(form.return_prep_days_before_return, 3);
+      for (const k of Object.keys(flags) as (keyof CompanyFlags)[]) if (flagChanged(k)) settingsPatch[k] = flags[k];
+      if (Object.keys(settingsPatch).length) {
+        const { data: rows, error: settingsErr } = await supabase.from("company_settings").update(settingsPatch).eq("id", companyId).select("id");
+        if (settingsErr) throw settingsErr;
+        if (!rows || rows.length === 0) throw new Error("Failed to save company settings row.");
+      }
+      const savedForm = { ...form, logo_url: finalLogoUrl };
+      setSt((s) => ({ ...s, form: { ...s.form, logo_url: finalLogoUrl }, base: { form: savedForm, flags } }));
+      setLogoFile(null); logoFileRef.current = null;
+      if (Object.keys(companyPatch).length) await refreshCompany();
 
-      // Save booking defaults + payment settings + guest info + extras to company_settings
-      const { data: settingsRows, error: settingsErr } = await supabase
-        .from("company_settings")
-        .update({
-          pickup_time:                     formData.pickup_time.trim()  || null,
-          dropoff_time:                    formData.dropoff_time.trim() || null,
-          final_payment_due_days:          parsedDueDays,
-          final_payment_urgent_days:       parsedUrgentDays,
-          custom_payment_reminder_days:    parsedCustomReminderDays,
-          final_payment_reminders_enabled: finalPaymentRemindersEnabled,
-          pre_arrival_reminders_enabled:    preArrivalRemindersEnabled,
-          return_prep_reminders_enabled:    returnPrepRemindersEnabled,
-          company_timezone:                 formData.company_timezone,
-          pre_arrival_whatsapp_template:    preArrivalTemplate.trim() || null,
-          return_prep_whatsapp_template:    returnPrepTemplate.trim() || null,
-          map_link:                         formData.map_link.trim() || null,
-          contract_pickup_place:            formData.contract_pickup_place.trim().slice(0, 200) || null,
-          pre_arrival_days_before_pickup:   parsedPreArrivalDays,
-          return_prep_days_before_return:   parsedReturnPrepDays,
-        })
-        .eq("id", companyId)
-        .select("id");
-      if (settingsErr) throw settingsErr;
-      if (!settingsRows || settingsRows.length === 0) throw new Error("Failed to save company settings row.");
-      await refreshCompany();
-      setSuccess(true); setLogoFile(null);
-      setBaseline(JSON.stringify({ formData, finalPaymentRemindersEnabled, preArrivalRemindersEnabled, returnPrepRemindersEnabled, preArrivalTemplate, returnPrepTemplate, logo: false }));
+      // 3. Every section with unsaved changes (payments, driver limits, ID photos, slot deadline).
+      for (const [id, section] of Array.from(sectionsRef.current.entries())) {
+        if (!section.dirty) continue;
+        const ok = await section.save();
+        if (!ok) {
+          const sectionTab = SECTION_TAB[id] ?? "company";
+          showOnTab(sectionTab, id);
+          const heading = document.getElementById(id)?.querySelector("h2")?.textContent?.trim() || id;
+          setError(t("errors.sectionNotSaved", { section: heading }));
+          return;
+        }
+      }
+      setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err: any) {
       setError(err.message || t("errors.saveSettingsFailed"));
@@ -443,22 +572,21 @@ export default function CompanySettingsPage() {
           <div role="tablist" data-testid="company-tabs" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", borderBottom: "1px solid rgb(var(--border))", paddingBottom: "var(--space-2)" }}>
             {COMPANY_TABS.filter((k) => (k !== 'documents' || isAdmin) && (k !== 'advanced' || isRealAdmin)).map((k) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`company-tab-${k}`}
-                onClick={() => setTab(k)}
+                onClick={() => openTab(k)} data-dirty={dirtyTabs.has(k) ? "true" : "false"}
                 className={tab === k ? "btn btn-primary" : "btn btn-secondary"} style={{ fontSize: "14px", padding: "6px 14px" }}>
                 {t(`tabs.${k}`)}
+                {dirtyTabs.has(k) && <span aria-label={t("tabUnsaved")} title={t("tabUnsaved")} data-testid={`company-tab-dirty-${k}`}> ●</span>}
               </button>
             ))}
           </div>
 
-          {/* From your documents: suggestions from the company's own T&Cs / contract, and the consistency check (managers) */}
+          {/* Your documents (168): stored T&Cs / contract, read and checked value by value (managers) */}
           <div data-tab="documents" style={tabStyle('documents')}>
-            {company?.id && isAdmin && (
-              <DocumentImport companyId={company.id} onSaved={() => setTimeout(() => window.location.reload(), 1500)} />
-            )}
-            {company?.id && isAdmin && <DocumentCheck companyId={company.id} />}
+            {company?.id && isAdmin && <YourDocuments companyId={company.id} onSaved={() => void reloadFromServer()} />}
           </div>
 
-          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
+          <SaveRegistryProvider value={registry}>
+          <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
           {/* Locked until the saved settings are in: typing earlier was overwritten when they arrived. */}
           <fieldset disabled={loading || !settingsLoaded} data-testid="company-form-fields" style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
 
@@ -689,7 +817,7 @@ export default function CompanySettingsPage() {
             {company?.id && <BookingSlotsSection companyId={company.id} isAdmin={isAdmin} />}
 
             {/* Driver requirements (migration 113): saves on its own */}
-            {company?.id && <DriverRequirementsSection companyId={company.id} isAdmin={isAdmin} />}
+            {company?.id && <DriverRequirementsSection companyId={company.id} isAdmin={isAdmin} reloadToken={reloadToken} />}
 
             {/* ID photo retention (migration 129): saves on its own */}
             {company?.id && <IdPhotoRetentionSection companyId={company.id} isAdmin={isAdmin} />}
@@ -829,24 +957,8 @@ export default function CompanySettingsPage() {
                       {t("reminders.editMessage")} {openFold.preArrival ? "▾" : "▸"}
                     </button>
                     {openFold.preArrival && (
-                    <div>
-                    <label htmlFor="pre_arrival_template" className="label">
-                      {t("reminders.preArrival.templateLabel")}
-                    </label>
-                    <textarea
-                      id="pre_arrival_template"
-                      className="input"
-                      rows={4}
-                      placeholder={t("reminders.preArrival.templatePlaceholder")}
-                      value={preArrivalTemplate}
-                      onChange={(e) => setPreArrivalTemplate(e.target.value)}
-                      disabled={!isAdmin}
-                      style={{ width: "100%", maxWidth: "560px", resize: "vertical", fontFamily: "inherit" }}
-                    />
-                    <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>
-                      {t("reminders.preArrival.templateHelper")}
-                    </p>
-                  </div>
+                    <ReminderMessageEditor id="pre_arrival_template" kind="pre_arrival" label={t("reminders.preArrival.templateLabel")}
+                      value={preArrivalTemplate} onChange={setPreArrivalTemplate} disabled={!isAdmin} />
                     )}
                   </div>
                 </div>
@@ -888,24 +1000,8 @@ export default function CompanySettingsPage() {
                       {t("reminders.editMessage")} {openFold.returnPrep ? "▾" : "▸"}
                     </button>
                     {openFold.returnPrep && (
-                    <div>
-                    <label htmlFor="return_prep_template" className="label">
-                      {t("reminders.returnPrep.templateLabel")}
-                    </label>
-                    <textarea
-                      id="return_prep_template"
-                      className="input"
-                      rows={4}
-                      placeholder={t("reminders.returnPrep.templatePlaceholder")}
-                      value={returnPrepTemplate}
-                      onChange={(e) => setReturnPrepTemplate(e.target.value)}
-                      disabled={!isAdmin}
-                      style={{ width: "100%", maxWidth: "560px", resize: "vertical", fontFamily: "inherit" }}
-                    />
-                    <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>
-                      {t("reminders.returnPrep.templateHelper")}
-                    </p>
-                  </div>
+                    <ReminderMessageEditor id="return_prep_template" kind="return_prep" label={t("reminders.returnPrep.templateLabel")}
+                      value={returnPrepTemplate} onChange={setReturnPrepTemplate} disabled={!isAdmin} />
                     )}
                   </div>
                 </div>
@@ -917,17 +1013,17 @@ export default function CompanySettingsPage() {
 
             {/* Form feedback */}
             {error && (
-              <div style={{ padding: "var(--space-3) var(--space-4)", background: "rgb(var(--error) / 0.1)", border: "1px solid rgb(var(--error) / 0.3)", borderRadius: "var(--radius)", color: "rgb(var(--error))", fontSize: "14px" }}>
+              <div role="alert" data-testid="company-error" style={{ padding: "var(--space-3) var(--space-4)", background: "rgb(var(--error) / 0.1)", border: "1px solid rgb(var(--error) / 0.3)", borderRadius: "var(--radius)", color: "rgb(var(--error))", fontSize: "14px" }}>
                 {error}
               </div>
             )}
             {success && (
-              <div style={{ padding: "var(--space-3) var(--space-4)", background: "rgb(var(--success) / 0.1)", border: "1px solid rgb(var(--success) / 0.3)", borderRadius: "var(--radius)", color: "rgb(var(--success))", fontSize: "14px" }}>
+              <div role="status" data-testid="company-saved" style={{ padding: "var(--space-3) var(--space-4)", background: "rgb(var(--success) / 0.1)", border: "1px solid rgb(var(--success) / 0.3)", borderRadius: "var(--radius)", color: "rgb(var(--success))", fontSize: "14px" }}>
                 {t("success.saved")}
               </div>
             )}
 
-            {isAdmin && (tab === 'company' || tab === 'rules' || tab === 'reminders') && (
+            {isAdmin && (tab === 'company' || tab === 'rules' || tab === 'reminders' || dirty) && (
               <div className="company-save-bar" data-testid="company-save-bar" data-dirty={dirty ? 'true' : 'false'}
                 style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-3)", padding: "var(--space-3) 0",
                   position: "sticky", zIndex: 5, background: "rgb(var(--surface))", borderTop: dirty ? "2px solid rgb(var(--brand))" : "1px solid rgb(var(--border))" }}>
@@ -941,13 +1037,14 @@ export default function CompanySettingsPage() {
                     <button type="button" className="btn btn-secondary" onClick={() => { skipLeaveWarning.current = true; window.location.reload(); }} data-testid="company-discard">{t("discard")}</button>
                   </>
                 ) : (
-                  <span style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("sectionsSaveOwn")}</span>
+                  <span style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("saveAllHint")}</span>
                 )}
                 <style>{`.company-save-bar { bottom: 0; } @media (max-width: 767px) { .company-save-bar { bottom: calc(60px + env(safe-area-inset-bottom)); } }`}</style>
               </div>
             )}
           </fieldset>
           </form>
+          </SaveRegistryProvider>
 
           {/* System Recovery — real admin only (role === 'admin'), outside the settings form: Advanced tab */}
           {isRealAdmin && (

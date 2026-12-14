@@ -10,6 +10,7 @@ import { useTheme } from '@/contexts/ThemeContext'
 import { TERMS_LOCALES, MAX_TERMS_PDF_BYTES, termsPublicUrl, type LegalDocument, type TermsLocale } from '@/lib/legal/terms'
 import ContractTemplateEditor from '@/components/staff/ContractTemplateEditor'
 import LawyerReviewPack from '@/components/staff/LawyerReviewPack'
+import LegalVersionActions from '@/components/staff/LegalVersionActions'
 
 // Digital booking flow, Phase 1 (migration 105): "Terms & conditions".
 // Managers upload the T&C PDF per language and publish it as a new version; older versions
@@ -157,9 +158,12 @@ export default function TermsSettingsPage() {
                             : t('versions.current', { from: fmt(d.published_at) })}
                         </span>
                       </span>
-                      <a href={termsPublicUrl(d.storage_path)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-                        {t('versions.view')}
-                      </a>
+                      <span style={row}>
+                        <a href={termsPublicUrl(d.storage_path)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+                          {t('versions.view')}
+                        </a>
+                        {canManage && <LegalVersionActions id={d.id} current={!d.retired_at} onDone={load} />}
+                      </span>
                     </div>
                   ))}
                   {g.versions.some((d) => d.retired_at) && (
@@ -178,9 +182,12 @@ export default function TermsSettingsPage() {
                                 : t('versions.current', { from: fmt(d.published_at) })}
                             </span>
                           </span>
-                          <a href={termsPublicUrl(d.storage_path)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-                            {t('versions.view')}
-                          </a>
+                          <span style={row}>
+                            <a href={termsPublicUrl(d.storage_path)} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+                              {t('versions.view')}
+                            </a>
+                            {canManage && <LegalVersionActions id={d.id} current={!d.retired_at} onDone={load} />}
+                          </span>
                         </div>
                         ))}
                       </div>

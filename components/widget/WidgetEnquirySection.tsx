@@ -29,6 +29,8 @@ interface Props {
   pricing?: PricingData | null
   /** Booking PR 5: set when the company takes booking requests; shows the request form. */
   requestOptions?: RequestOptions | null
+  /** Staff test link (176): passed to the request form. */
+  testToken?: string | null
 }
 
 function hexToRgb(hex: string): string {
@@ -37,7 +39,7 @@ function hexToRgb(hex: string): string {
   return `${parseInt(m[1], 16)} ${parseInt(m[2], 16)} ${parseInt(m[3], 16)}`
 }
 
-export default function WidgetEnquirySection({ companyId, vehicles, primaryColor, prefill, pricing = null, requestOptions = null }: Props) {
+export default function WidgetEnquirySection({ companyId, vehicles, primaryColor, prefill, pricing = null, requestOptions = null, testToken = null }: Props) {
   const t = useTranslations('widget')
   // URL preselection on load (?from=&to=) starts with the form open, without scrolling the host page.
   const [open, setOpen] = useState(!!prefill?.quiet)
@@ -103,6 +105,7 @@ export default function WidgetEnquirySection({ companyId, vehicles, primaryColor
             prefill={prefill}
             pricing={pricing}
             options={requestOptions}
+            testToken={testToken}
           />
         ) : (
           <WidgetEnquiryForm

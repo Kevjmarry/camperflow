@@ -112,24 +112,45 @@ test('pricing page: add a season and a season price, both survive a reload', asy
   await page.locator('#season_name').fill(name);
   await page.locator('#season_start').fill('2098-06-01');
   await page.locator('#season_end').fill('2098-06-30');
-  await page.locator('#season_min').fill('3');
   await page.getByTestId('save-season').click();
   await expect(page.getByTestId('season-msg')).toHaveText('Saved');
 
   const { data: season } = await db.from('rate_seasons').select('id, min_nights').eq('company_id', DEMO_COMPANY_ID).eq('name', name).single();
-  expect(season?.min_nights).toBe(3);
+  expect(season?.min_nights).toBeNull(); // item 25: no season-wide minimum
   await expect(page.getByTestId(`season-row-${season!.id}`)).toContainText(name);
 
   // Prices live on their own tab; the new season is a column there.
   await page.getByTestId('pricing-tab-prices').click();
   const priceInput = page.getByTestId(`season-price-${vehicleId}-${season!.id}`);
   await priceInput.fill('99.5');
+  // Item 25: the minimum stay for this van in this season, typed in the company's unit.
+  const { data: st } = await db.from('company_settings').select('booking_price_unit').eq('id', DEMO_COMPANY_ID).single();
+  const perDay = st?.booking_price_unit === 'day';
+  await page.getByTestId(`season-min-${vehicleId}-${season!.id}`).fill('4');
   await page.getByTestId('save-prices').click();
   await expect(page.getByTestId('prices-msg')).toHaveText('Saved');
 
   await page.reload();
   await expect(page.getByTestId(`season-price-${vehicleId}-${season!.id}`)).toHaveValue('99.5', { timeout: 60_000 });
 
-  const { data: rate } = await db.from('vehicle_rates').select('price').eq('vehicle_id', vehicleId).eq('season_id', season!.id).single();
+  await expect(page.getByTestId(`season-min-${vehicleId}-${season!.id}`)).toHaveValue('4');
+  const { data: rate } = await db.from('vehicle_rates').select('price, min_nights').eq('vehicle_id', vehicleId).eq('season_id', season!.id).single();
   expect(Number(rate?.price)).toBe(99.5);
+  // Stored in nights: 4 days = 3 nights (the widget shows nights + 1 again).
+  expect(rate?.min_nights).toBe(perDay ? 3 : 4);
+});
+
+test('a minimum without a price is refused with the van and season named', async ({ page }) => {
+  const { data: season } = await db.from('rate_seasons').select('id, name').eq('company_id', DEMO_COMPANY_ID).eq('name', `E2E-UI-${RUN}`).single();
+  test.skip(!season, 'season from the previous test missing');
+  await page.goto(`/${LOCALE}/staff/pricing#prices`);
+  const price = page.getByTestId(`season-price-${vehicleId}-${season!.id}`);
+  await expect(price).toBeVisible({ timeout: 60_000 });
+  await price.fill('');
+  await page.getByTestId(`season-min-${vehicleId}-${season!.id}`).fill('5');
+  await page.getByTestId('save-prices').click();
+  await expect(page.getByTestId('prices-msg')).toContainText(season!.name);
+  await expect(price).toBeFocused();
+  const { data: rate } = await db.from('vehicle_rates').select('price').eq('vehicle_id', vehicleId).eq('season_id', season!.id).single();
+  expect(Number(rate?.price)).toBe(99.5); // nothing saved
 });

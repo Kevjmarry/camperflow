@@ -69,7 +69,7 @@
   // ── Analytics forwarding (opt-in per embed) ────────────────────────────────
   var analytics = ['datalayer', 'gtag'].indexOf(attr('analytics').toLowerCase()) >= 0 ? attr('analytics').toLowerCase() : '';
   var adsConversion = /^AW-\d{4,20}\/[A-Za-z0-9_-]{1,100}$/.test(attr('ads-conversion')) ? attr('ads-conversion') : '';
-  var EVENTS = ['widget_opened', 'dates_selected', 'request_sent', 'enquiry_sent'];
+  var EVENTS = ['widget_opened', 'dates_selected', 'request_sent', 'enquiry_sent', 'search_done'];
   var myFrames = [];
 
   // ── Request source, after consent (one shared API for every widget on the page) ──

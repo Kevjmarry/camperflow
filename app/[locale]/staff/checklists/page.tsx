@@ -75,7 +75,7 @@ export default function VehicleConditionPage() {
       setCanManage(profile.can_manage === true || profile.role === 'admin');
 
       const [vRes, ciRes, flagRes, tplRes, vciRes] = await Promise.all([
-        supabase.from('vehicles').select('id, name, registration_plate').eq('company_id', companyId).order('name'),
+        supabase.from('vehicles').select('id, name, registration_plate, lifecycle_status').eq('company_id', companyId).order('name'),
         supabase.from('checklist_instances')
           .select('id, checklist_type, status, created_at, completed_at, completed_by, booking_id, template:checklist_templates!checklist_instances_template_id_fkey(name, title)')
           .eq('company_id', companyId)
@@ -162,7 +162,9 @@ export default function VehicleConditionPage() {
 
       // Season block: every active vehicle template for every vehicle, with its checklist if started.
       const templates = (tplRes.data ?? []) as { id: string; name: string | null; type: string }[];
-      const vehicleIds = ((vRes.data ?? []) as { id: string }[]).map((v) => v.id);
+      // Sold / archived vans get no season checklists (their past checklists stay listed).
+      const vehicleIds = ((vRes.data ?? []) as { id: string; lifecycle_status?: string | null }[])
+        .filter((v) => (v.lifecycle_status ?? 'active') === 'active').map((v) => v.id);
       const seasonRows: SeasonCheck[] = [];
       for (const vid of vehicleIds) {
         for (const tpl of templates) {

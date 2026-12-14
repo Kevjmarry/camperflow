@@ -53,10 +53,11 @@ export default async function GuestFaqPage({ params, searchParams }: PageProps) 
   }
 
   let faqItems: FaqItem[] = [];
+  let faqUrl: string | null = null;
   if (booking.company_id) {
     const { data } = await supabase
       .from("company_settings")
-      .select("faq_items, guest_content_i18n")
+      .select("faq_items, guest_content_i18n, faq_url")
       .eq("id", booking.company_id)
       .maybeSingle();
     if (data) {
@@ -67,6 +68,8 @@ export default async function GuestFaqPage({ params, searchParams }: PageProps) 
       const fromI18n: FaqItem[] | null = Array.isArray(i18n.faq_items) ? i18n.faq_items : null;
       const fromFlat: FaqItem[] | null = isSk && Array.isArray(raw.faq_items) ? raw.faq_items : null;
       faqItems = fromI18n ?? fromFlat ?? [];
+      // Migration 169: the company's own FAQ page (http(s) only, checked by the database too).
+      faqUrl = typeof raw.faq_url === "string" && /^https?:\/\//i.test(raw.faq_url) ? raw.faq_url : null;
     }
   }
 
@@ -175,6 +178,11 @@ export default async function GuestFaqPage({ params, searchParams }: PageProps) 
               </details>
             ))}
           </div>
+        )}
+        {faqUrl && (
+          <p data-testid="guest-faq-more" style={{ margin: "var(--space-4) 0 0", fontSize: "15px" }}>
+            <a href={faqUrl} target="_blank" rel="noopener noreferrer" style={{ color: "rgb(var(--brand))" }}>{t("moreQuestions")}</a>
+          </p>
         )}
       </div>
 

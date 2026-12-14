@@ -8,7 +8,7 @@ import { sampleContractSource, type ContractSource } from './fields'
 export async function companySampleSource(supabase: SupabaseClient, companyId: string, locale: string): Promise<ContractSource> {
   const { data: settings } = await supabase
     .from('company_settings')
-    .select('company_timezone, contract_pickup_place, pickup_time, dropoff_time')
+    .select('company_timezone, contract_pickup_place, pickup_time, dropoff_time, booking_price_unit')
     .eq('id', companyId)
     .maybeSingle()
   let timeZone = settings?.company_timezone || 'UTC'
@@ -36,6 +36,7 @@ export async function companySampleSource(supabase: SupabaseClient, companyId: s
     }
   }
   if (settings?.contract_pickup_place) src.defaults.pickupPlace = settings.contract_pickup_place
+  src.priceUnit = settings?.booking_price_unit === 'day' ? 'day' : 'night'
   // A real contract prints the booking's own times; the sample uses the company's default times.
   if (settings?.pickup_time) src.defaults.pickupTime = settings.pickup_time
   if (settings?.dropoff_time) src.defaults.returnTime = settings.dropoff_time

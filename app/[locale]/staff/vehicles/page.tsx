@@ -22,7 +22,11 @@ interface Vehicle {
   updated_at: string;
   blockingReason?: string;
   isExcess?: boolean;
+  lifecycle_status?: 'active' | 'sold' | 'archived' | null;
+  retired_at?: string | null;
 }
+
+const isActive = (v: Vehicle) => (v.lifecycle_status ?? 'active') === 'active';
 
 export default function VehiclesPage() {
   const { locale } = useParams<{ locale: string }>();
@@ -33,6 +37,9 @@ export default function VehiclesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showOverLimitBanner, setShowOverLimitBanner] = useState(false);
+  // Sold / archived vans live in their own tab; the default tab shows active vans only.
+  const [retired, setRetired] = useState<Vehicle[]>([]);
+  const [tab, setTab] = useState<'active' | 'retired'>('active');
   const companyIdRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -80,7 +87,10 @@ export default function VehiclesPage() {
 
       if (error) throw error;
 
-      const vehicleList: Vehicle[] = data || [];
+      const allVehicles: Vehicle[] = data || [];
+      setRetired(allVehicles.filter((v) => !isActive(v)));
+      // Everything below (plan limit, readiness signals) is about active vans only.
+      const vehicleList: Vehicle[] = allVehicles.filter(isActive);
 
       // Fetch plan limits from billing API (Stripe-derived source of truth)
       let billingLimit = 0;
@@ -229,9 +239,18 @@ export default function VehiclesPage() {
       case 'ready': return t("status.ready");
       case 'preparing': return t("status.preparing");
       case 'on_rent': return t("status.onRent");
+      case 'blocked': return t("status.outOfService");
       default: return status;
     }
   };
+
+  // The live chip never says Ready for a van that is out of service.
+  const liveStatusOf = (v: Vehicle) => (v.operational_hold ? 'blocked' : v.status);
+  const retiredLabel = (v: Vehicle) =>
+    v.lifecycle_status === 'sold'
+      ? (v.retired_at ? t("lifecycle.soldYear", { year: v.retired_at.slice(0, 4) }) : t("lifecycle.sold"))
+      : t("lifecycle.archived");
+  const shown = tab === 'active' ? vehicles : retired;
 
   return (
     <PageContainer maxWidth="1400px">
@@ -313,8 +332,34 @@ export default function VehiclesPage() {
             </div>
           )}
 
+          {/* Active / Sold & archived tabs (only once a van has been retired) */}
+          {!loading && !error && (retired.length > 0 || tab === 'retired') && (
+            <div role="tablist" style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+              {(['active', 'retired'] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === k}
+                  data-testid={`vehicles-tab-${k}`}
+                  onClick={() => setTab(k)}
+                  className={tab === k ? 'btn btn-primary' : 'btn btn-secondary'}
+                  style={{ padding: 'var(--space-2) var(--space-4)', fontSize: '14px', minHeight: '40px' }}
+                >
+                  {k === 'active'
+                    ? t("lifecycle.tabActive", { count: vehicles.length })
+                    : t("lifecycle.tabRetired", { count: retired.length })}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {!loading && !error && tab === 'retired' && retired.length === 0 && (
+            <p style={{ color: 'rgb(var(--muted))', margin: 0 }}>{t("lifecycle.noneRetired")}</p>
+          )}
+
           {/* Empty State */}
-          {!loading && !error && vehicles.length === 0 && (
+          {!loading && !error && tab === 'active' && vehicles.length === 0 && (
             <div style={{ 
               textAlign: 'center',
               padding: 'var(--space-8)',
@@ -335,15 +380,16 @@ export default function VehiclesPage() {
           )}
 
           {/* Vehicles List */}
-          {!loading && !error && vehicles.length > 0 && (
+          {!loading && !error && shown.length > 0 && (
             <div style={{ 
               display: 'flex',
               flexDirection: 'column',
               gap: 'var(--space-3)'
             }}>
-              {vehicles.map((vehicle) => (
+              {shown.map((vehicle) => (
                 <div
                   key={vehicle.id}
+                  data-testid={`vehicle-row-${vehicle.id}`}
                   className="surface"
                   style={{
                     padding: 'var(--space-4)',
@@ -417,7 +463,7 @@ export default function VehiclesPage() {
                         fontSize: '14px',
                         color: 'rgb(var(--muted))'
                       }}>
-                        {vehicle.registration_plate}
+                        {vehicle.registration_plate || t('plateToFollow')}
                       </p>
                     </div>
                   </div>
@@ -428,8 +474,15 @@ export default function VehiclesPage() {
                     gap: 'var(--space-3)',
                     flexWrap: 'wrap'
                   }}>
+                    {/* Sold / archived: one badge instead of the live status */}
+                    {!isActive(vehicle) && (
+                      <span data-testid={`vehicle-lifecycle-badge-${vehicle.id}`} style={getStatusChipStyle('draft')}>
+                        {retiredLabel(vehicle)}
+                      </span>
+                    )}
+
                     {/* Operational hold badge — shown prominently, before status chip */}
-                    {vehicle.operational_hold && (
+                    {isActive(vehicle) && vehicle.operational_hold && (
                       <span style={{
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -459,6 +512,7 @@ export default function VehiclesPage() {
                       </span>
                     )}
 
+                    {isActive(vehicle) && (
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
                       <span style={{ fontSize: '10px', fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'rgb(var(--muted))' }}>
                         {t("status.liveLabel")}
@@ -473,11 +527,12 @@ export default function VehiclesPage() {
                             {vehicle.blockingReason}
                           </span>
                         )}
-                        <span style={getStatusChipStyle(vehicle.status)}>
-                          {getStatusLabel(vehicle.status)}
+                        <span data-testid={`vehicle-live-status-${vehicle.id}`} data-status={liveStatusOf(vehicle)} style={getStatusChipStyle(liveStatusOf(vehicle))}>
+                          {getStatusLabel(liveStatusOf(vehicle))}
                         </span>
                       </div>
                     </div>
+                    )}
 
                     {vehicle.isExcess && (
                       <Link href={`/${locale}/staff/settings/billing`} style={{

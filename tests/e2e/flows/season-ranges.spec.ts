@@ -54,13 +54,13 @@ test('pricing page: one season with two date ranges', async ({ page }) => {
   await page.getByTestId('season-range-add').click();
   await page.locator('#season_start_1').fill('2097-10-01');
   await page.locator('#season_end_1').fill('2097-10-31');
-  await page.locator('#season_min').fill('2');
+  await expect(page.getByTestId('season-min-moved')).toBeVisible(); // item 25: minimum stay is set per van
   await page.getByTestId('save-season').click();
   await expect(page.getByTestId('season-msg')).toHaveText('Saved');
 
   const { data: season } = await db.from('rate_seasons').select('id, start_date, end_date, min_nights')
     .eq('company_id', DEMO_COMPANY_ID).eq('name', LOW).single();
-  expect(season).toMatchObject({ start_date: '2097-03-01', end_date: '2097-10-31', min_nights: 2 });
+  expect(season).toMatchObject({ start_date: '2097-03-01', end_date: '2097-10-31', min_nights: null });
   const { data: ranges } = await db.from('rate_season_ranges').select('start_date, end_date').eq('season_id', season!.id).order('start_date');
   expect(ranges).toEqual([
     { start_date: '2097-03-01', end_date: '2097-04-30' },
@@ -83,7 +83,7 @@ test('a range that overlaps another season is refused', async ({ page }) => {
 
 test('the season price applies in both ranges, in the widget price list', async () => {
   const { data: season } = await db.from('rate_seasons').select('id').eq('company_id', DEMO_COMPANY_ID).eq('name', LOW).single();
-  const ins = await db.from('vehicle_rates').insert({ company_id: DEMO_COMPANY_ID, vehicle_id: vehicleId, season_id: season!.id, price: 123 });
+  const ins = await db.from('vehicle_rates').insert({ company_id: DEMO_COMPANY_ID, vehicle_id: vehicleId, season_id: season!.id, price: 123, min_nights: 1 }); // the van's own minimum would block the 3-night check
   expect(ins.error).toBeNull();
   const on = await db.from('company_settings').update({ widget_public_enabled: true, widget_show_prices: true }).eq('id', DEMO_COMPANY_ID);
   expect(on.error).toBeNull();

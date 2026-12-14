@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { usePathname, useParams, useRouter } from "next/navigation";
 import StaffNav from "@/components/staff/StaffNav";
 import StaffMobileHeader from "@/components/staff/StaffMobileHeader";
@@ -8,6 +8,7 @@ import MobileBottomNav from "@/components/staff/MobileBottomNav";
 import { useTheme } from "@/contexts/ThemeContext";
 import SecureIdPhotos from "@/components/staff/SecureIdPhotos";
 import BillingBanner from "@/components/staff/BillingBanner";
+import SetupStepBanner from "@/components/staff/SetupStepBanner";
 
 const AUTH_PATHS = ["/staff/login", "/staff/reset", "/staff/invite/accept"];
 
@@ -41,6 +42,7 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
       {!isAuthPage && <StaffNav />}
       {!isAuthPage && <SecureIdPhotos />}
       {!isAuthPage && <BillingBanner />}
+      {!isAuthPage && <Suspense fallback={null}><SetupStepBanner /></Suspense>}
       {children}
       {!isAuthPage && <MobileBottomNav />}
     </div>

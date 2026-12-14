@@ -38,6 +38,10 @@ type Props = {
   uiLang: Locale;
   errorText: (err: DbError) => string;
   onCatalogChanged: (catalog: ExtraCatalogItem[]) => void;
+  /** Epic setup item 27: the price card of an extra, shown inside its card (ChargesSection.ExtraPrice). */
+  priceFor?: (extraId: string, title: string) => React.ReactNode;
+  /** Free / paid / not priced yet, to list the extras in that order. */
+  groupOf?: (extraId: string) => "free" | "paid" | "unpriced";
   card: React.CSSProperties; cardHead: React.CSSProperties; cardBody: React.CSSProperties;
   h2: React.CSSProperties; helper: React.CSSProperties;
 };
@@ -56,8 +60,8 @@ const check: React.CSSProperties = { display: "flex", alignItems: "center", gap:
 
 // ── One extra ────────────────────────────────────────────────────────────────
 
-function ExtraCard({ initial, categories, others, props, onChanged }: {
-  initial: ExtraRow | null; categories: Category[]; others: ExtraRow[]; props: Props;
+function ExtraCard({ initial, categories, others, props, onChanged, price }: {
+  initial: ExtraRow | null; categories: Category[]; others: ExtraRow[]; props: Props; price?: React.ReactNode;
   onChanged: (translated?: { filled: Locale[]; failed: boolean }) => void;
 }) {
   const t = useTranslations("staffPricing.catalog");
@@ -152,8 +156,9 @@ function ExtraCard({ initial, categories, others, props, onChanged }: {
       <button type="button" onClick={() => setOpen(!open)} data-testid="catalog-extra-toggle"
         style={{ all: "unset", cursor: "pointer", display: "flex", justifyContent: "space-between", gap: "var(--space-3)", fontSize: "14px", fontWeight: 600 }}>
         <span>{title}{!d.active && <span style={{ fontWeight: 400, color: "rgb(var(--muted))" }}> · {t("inactive")}</span>}</span>
-        <span style={{ fontWeight: 400, color: "rgb(var(--muted))" }}>{t(`types.${d.item_type}`)}</span>
+        <span style={{ fontWeight: 400, color: "rgb(var(--muted))" }}>{open ? t("hideDetails") : t("details")}</span>
       </button>
+      {initial ? price : <p style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))" }}>{t("priceAfterName")}</p>}
       {open && (
         <>
           <div style={grid}>
@@ -274,7 +279,7 @@ function ExtraCard({ initial, categories, others, props, onChanged }: {
 // ── Categories and extras ────────────────────────────────────────────────────
 
 export default function ExtrasCatalogSection(props: Props) {
-  const { companyId, isAdmin, uiLang, defaultLang, errorText, onCatalogChanged, card, cardHead, cardBody, h2, helper } = props;
+  const { companyId, isAdmin, uiLang, defaultLang, errorText, onCatalogChanged, card, cardHead, cardBody, h2, helper, priceFor, groupOf } = props;
   const t = useTranslations("staffPricing.catalog");
   const supabase = createClient();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -369,9 +374,28 @@ export default function ExtrasCatalogSection(props: Props) {
         <TranslationStatus testId="catalog-translated" filled={translated.filled} failed={translated.failed} />
 
         {extras.length === 0 && adding === 0 && <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("empty")}</p>}
-        {extras.map((x) => (
-          <ExtraCard key={`${x.id}-${version}`} initial={x} categories={categories} others={extras.filter((o) => o.id !== x.id)} props={props} onChanged={reload} />
-        ))}
+        {/* Item 27 (Kevin 2026-12-13): what comes free first, then what guests pay for; extras without a price yet on top. */}
+        {/* One flat list (headings between the cards): a card that moves group after its price is saved keeps its state. */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+          {(["unpriced", "free", "paid"] as const).flatMap((g) => {
+            const list = extras.filter((x) => (groupOf ? groupOf(x.id) : "paid") === g);
+            if (!list.length) return [];
+            return [
+              groupOf ? (
+                <div key={`group-${g}`} data-testid={`catalog-group-${g}`}>
+                  <h3 style={{ margin: 0, fontSize: "15px", color: g === "unpriced" ? "rgb(var(--warning))" : "rgb(var(--text))" }}>{t(`groups.${g}`)}</h3>
+                  <p style={{ margin: "2px 0 0", fontSize: "13px", color: "rgb(var(--muted))" }}>{t(`groups.${g}Help`)}</p>
+                </div>
+              ) : null,
+              ...list.map((x) => (
+                <div key={x.id} data-group={g}>
+                  <ExtraCard key={`${x.id}-${version}`} initial={x} categories={categories} others={extras.filter((o) => o.id !== x.id)} props={props} onChanged={reload}
+                    price={priceFor?.(x.id, nameOf(x.name_i18n, uiLang, x.name))} />
+                </div>
+              )),
+            ];
+          })}
+        </div>
         {adding > 0 && (
           <ExtraCard key={`new-${adding}`} initial={null} categories={categories} others={extras} props={{ ...props }} onChanged={reload} />
         )}
@@ -380,7 +404,7 @@ export default function ExtrasCatalogSection(props: Props) {
             <button type="button" className="btn btn-secondary" onClick={() => setAdding(Date.now())} data-testid="catalog-add-extra">{t("addExtra")}</button>
           </div>
         )}
-        <p className="helper-text" style={{ margin: 0 }}>{t("pricesBelow", { lang: uiLang.toUpperCase() })}</p>
+        {!priceFor && <p className="helper-text" style={{ margin: 0 }}>{t("pricesBelow", { lang: uiLang.toUpperCase() })}</p>}
       </div>
     </section>
   );

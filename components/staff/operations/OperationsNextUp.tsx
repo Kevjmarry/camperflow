@@ -12,11 +12,8 @@ import { replaceTemplatePlaceholders } from '@/lib/whatsapp/replaceTemplatePlace
 import { whatsappLink, reminderButtons } from '@/lib/customers/whatsapp'
 import { getStatusChipStyle } from '@/lib/statusChip'
 import WhatsAppLink from '@/components/WhatsAppLink'
+import { reminderMessage } from '@/lib/whatsapp/reminderDefaults'
 
-const FALLBACK_MSG_TEMPLATES = {
-  pre_arrival: 'Hello again, just a reminder that your {vehicle_name} pickup is tomorrow. We look forward to seeing you!',
-  return_prep: 'Hello again, just a reminder that your {vehicle_name} return is due tomorrow. Safe travels!',
-}
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://app.camperflow.io'
 
@@ -269,8 +266,8 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
   const buildReminderMessage = (r: OpsInvoiceReminder): string | null => {
     if (!whatsappTemplates) return null
     const template = r.type === 'pre_arrival'
-      ? (whatsappTemplates.pre_arrival ?? FALLBACK_MSG_TEMPLATES.pre_arrival)
-      : (whatsappTemplates.return_prep ?? FALLBACK_MSG_TEMPLATES.return_prep)
+      ? reminderMessage(whatsappTemplates.pre_arrival, 'pre_arrival', locale)
+      : reminderMessage(whatsappTemplates.return_prep, 'return_prep', locale)
     const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
     return replaceTemplatePlaceholders(template, {
       customer_name: r.customerName,

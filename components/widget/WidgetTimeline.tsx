@@ -33,13 +33,14 @@ interface Props {
   companyTimezone?: string
   onDayClick?: (vehicleId: string, dateStr: string) => void
   rangeSelection?: RangeSelection
+  /** Days shown after today: the company's booking window (176). Default 90. */
+  daysForward?: number
+  /** Scroll to this date first (the first bookable day), instead of today. */
+  scrollToDate?: string
 }
 
 const DAYS_BACK = 7
-const DAYS_FORWARD = 90
-const TOTAL_DAYS = DAYS_BACK + DAYS_FORWARD
 const PX_PER_DAY = 32
-const TIMELINE_PX = TOTAL_DAYS * PX_PER_DAY
 const LEFT_COL_PX = 164
 const ROW_H = 42
 
@@ -52,7 +53,9 @@ const BOOKED_BORDER = 'rgb(var(--wt-brand) / 0.90)'
 const BLOCK_BG = 'rgb(220 38 38 / 0.20)'
 const BLOCK_BORDER = 'rgb(220 38 38 / 0.55)'
 
-export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, companyTimezone = 'UTC', onDayClick, rangeSelection }: Props) {
+export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, companyTimezone = 'UTC', onDayClick, rangeSelection, daysForward = 90, scrollToDate }: Props) {
+  const TOTAL_DAYS = DAYS_BACK + daysForward
+  const TIMELINE_PX = TOTAL_DAYS * PX_PER_DAY
   const t = useTranslations('widget')
   const locale = useLocale()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -62,9 +65,11 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
 
   useEffect(() => {
     if (mounted && scrollRef.current) {
-      scrollRef.current.scrollLeft = (DAYS_BACK - 2) * PX_PER_DAY
+      // Open on the first bookable day (176), else today.
+      const target = scrollToDate ? Math.round((Date.parse(`${scrollToDate}T00:00:00Z`) - Date.parse(`${new Date().toLocaleDateString('en-CA', { timeZone: companyTimezone })}T00:00:00Z`)) / 86_400_000) : 0
+      scrollRef.current.scrollLeft = (DAYS_BACK - 2 + Math.max(0, target)) * PX_PER_DAY
     }
-  }, [mounted])
+  }, [mounted, scrollToDate, companyTimezone])
 
   if (!mounted) return null
 
@@ -155,7 +160,9 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   const awaitingReturn = rangeSelection !== undefined && rangeSelection.returnDate === undefined
 
   return (
-    <div style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain' }} ref={scrollRef}>
+    // One white surface for the whole timeline, header included: on a tinted host page the sticky
+    // corner above the van names no longer shows up as a lone white box (Epic, 2026-12-13).
+    <div data-testid="widget-timeline" style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain', background: 'rgb(var(--wt-surface))', borderRadius: 8 }} ref={scrollRef}>
       <div style={{ minWidth: `${LEFT_COL_PX + TIMELINE_PX}px` }}>
 
         {/* Month header row */}

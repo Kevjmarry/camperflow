@@ -89,12 +89,19 @@
     "subtitle": "Zacznij zarządzać flotą kamperów w CamperFlow",
     "nameLabel": "Imię i nazwisko",
     "namePlaceholder": "Twoje imię i nazwisko",
+    "nameHelp": "Twoje imię i nazwisko. Widzi je Twój zespół.",
     "companyNameLabel": "Nazwa firmy",
     "companyNamePlaceholder": "Nazwa Twojej firmy wynajmu",
-    "emailLabel": "E-mail",
+    "companyNameHelp": "Nazwa, którą goście widzą w rezerwacjach, e-mailach i umowach.",
+    "emailLabel": "Twój e-mail (do logowania)",
     "emailPlaceholder": "twoj@email.com",
+    "emailHelp": "Twoje osobiste logowanie. Użyj własnego adresu, nie wspólnego, aby później dodać zespół.",
+    "companyEmailLabel": "E-mail firmy (widzą go goście)",
+    "companyEmailPlaceholder": "info@twojafirma.pl",
+    "companyEmailHelp": "Wyświetlany gościom i używany w e-mailach o rezerwacjach. Może być taki sam jak e-mail logowania; zmienisz go później w ustawieniach firmy.",
     "passwordLabel": "Hasło",
     "passwordPlaceholder": "Min. 8 znaków",
+    "passwordHelp": "Co najmniej 8 znaków.",
     "submit": "Utwórz konto",
     "submitting": "Tworzenie…",
     "success": "Konto zostało utworzone! Sprawdź pocztę, aby potwierdzić, a następnie zaloguj się.",
@@ -141,7 +148,9 @@
     "addMember": "Dodaj członka zespołu",
     "overLimitBanner": "Liczba członków zespołu przekracza limit planu.",
     "overLimitBannerLink": "Ulepsz plan",
-    "overLimitChip": "Ponad limit planu"
+    "overLimitChip": "Ponad limit planu",
+    "loginEmailHint": "Zarejestrowano się wspólnym adresem?",
+    "changeLoginEmail": "Zmień mój e-mail logowania"
   },
   "vehicleDetail": {
     "notFound": {
@@ -165,7 +174,11 @@
     "status": {
       "ready": "Gotowy",
       "preparing": "W przygotowaniu",
-      "onRent": "W wynajmie"
+      "onRent": "W wynajmie",
+      "outOfService": "Wyłączony z użytku",
+      "sold": "Sprzedany",
+      "soldYear": "Sprzedany {year}",
+      "archived": "Zarchiwizowany"
     },
     "field": {
       "registration": "Rejestracja",
@@ -326,7 +339,12 @@
       "syncInterval": "Interwał synchronizacji",
       "never": "Nigdy",
       "lastSyncResult": "Ostatni wynik synchronizacji",
-      "staleWarning": "Ostatnia synchronizacja odbyła się ponad 26 godzin temu — dane mogą być nieaktualne"
+      "staleWarning": "Ostatnia synchronizacja odbyła się ponad 26 godzin temu — dane mogą być nieaktualne",
+      "question": "Czy przyjmujesz rezerwacje na ten pojazd także gdzie indziej (Booking.com, Airbnb, inny system rezerwacji)?",
+      "answerNo": "Nie, tylko w CamperFlow",
+      "answerYes": "Tak",
+      "noHelp": "Tylko rezerwacje w CamperFlow? Nic tu nie ustawiasz. Aby pokazać rezerwacje CamperFlow w innym kalendarzu, użyj linku eksportu na stronie pojazdu.",
+      "yesHelp": "Wklej link do kalendarza pojazdu (iCal, kończy się na .ics) z drugiego systemu. CamperFlow zablokuje te dni, żeby nie było podwójnych rezerwacji."
     },
     "icalExport": {
       "title": "Eksport kalendarza (iCal)",
@@ -339,7 +357,8 @@
       "replaced": "Utworzono nowy link. Zastąp stary wszędzie, gdzie był używany.",
       "none": "Brak linku eksportu. Administrator może go utworzyć.",
       "error": "Nie udało się zapisać. Spróbuj ponownie."
-    }
+    },
+    "plateToFollow": "Numer wkrótce"
   },
   "bookings": {
     "backToDashboardArrow": "Powrót do panelu",
@@ -1059,7 +1078,9 @@
           "label": "Zdjęcie pojazdu (opcjonalnie)",
           "hint": "Prześlij zdjęcie pojazdu",
           "selectedPrefix": "Wybrano: ",
-          "chooseFile": "Wybierz plik"
+          "chooseFile": "Wybierz plik",
+          "remove": "Usuń zdjęcie",
+          "replace": "Wybierz inne zdjęcie"
         },
         "field": {
           "name": "Nazwa pojazdu *",
@@ -1079,7 +1100,9 @@
           "vehicleCategory": "Kategoria pojazdu",
           "vehicleCategoryMotorhome": "Kamper",
           "vehicleCategoryCampervan": "Kampervan",
-          "vehicleCategoryCaravan": "Przyczepa kempingowa"
+          "vehicleCategoryCaravan": "Przyczepa kempingowa",
+          "registrationPlateOptional": "Numer rejestracyjny",
+          "plateHelp": "Jeszcze niezarejestrowany? Zostaw puste i dodaj numer później. Rezerwacje działają normalnie."
         },
         "status": {
           "ready": "Gotowy",
@@ -1126,6 +1149,10 @@
       "undo": "Cofnij",
       "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
       "steps": {
+        "documents": {
+          "title": "Prześlij swoje dokumenty",
+          "help": "Zacznij tutaj: prześlij regulamin najmu, umowę i cennik. CamperFlow je odczyta i uzupełni, co się da, w kolejnych krokach; każdą wartość sprawdzisz."
+        },
         "company": {
           "title": "Dane firmy",
           "help": "Nazwa, adres, e-mail kontaktowy i logo. Goście widzą je na każdej stronie."
@@ -1144,11 +1171,11 @@
         },
         "terms": {
           "title": "Regulamin",
-          "help": "Prześlij lub napisz warunki wynajmu. Goście akceptują je przy rezerwacji."
+          "help": "Zdecydowanie zalecane: prześlij lub napisz regulamin najmu. Goście akceptują go przy rezerwacji."
         },
         "contract": {
           "title": "Umowa najmu",
-          "help": "Umowa, którą goście podpisują cyfrowo przed odbiorem."
+          "help": "Umowa, którą goście podpisują na tablecie przy wydaniu. Potrzebna tylko przy podpisie na tablecie; przy umowach papierowych pomiń ten krok."
         },
         "checklists": {
           "title": "Sprawdź checklisty",
@@ -1160,7 +1187,7 @@
         },
         "team": {
           "title": "Zaproś zespół",
-          "help": "Dodaj osoby, które wydają i odbierają pojazdy."
+          "help": "Dodaj osoby, które wydają i odbierają pojazdy. Pracujesz sam/sama? Stuknij „Na razie tylko ja”."
         },
         "notifications": {
           "title": "Włącz powiadomienia",
@@ -1180,8 +1207,39 @@
           "item1": "Wstaw widżet na stronę i wybierz narzędzie analityczne (Tag Manager lub Google Analytics).",
           "item2": "Włącz „skąd przychodzą zapytania” i dodaj jedną linię do banera cookies.",
           "item3": "Co tydzień lub dwa: Raporty → Eksport, potem wgraj plik w Google Ads."
+        },
+        "addons": {
+          "title": "Wybierz dodatki",
+          "help": "Każdy plan obejmuje operacje, checklisty, przekazania i strony dla gości. Dwa dodatki odblokowują więcej. W bezpłatnym okresie próbnym oba są włączone, więc możesz wypróbować wszystko; przy subskrypcji wybierasz, które zachować."
         }
-      }
+      },
+      "justMe": "Na razie tylko ja",
+      "banner": {
+        "step": "Krok konfiguracji",
+        "stepOf": "Krok konfiguracji {step} z {of}",
+        "back": "Wróć do przewodnika"
+      },
+      "addons": {
+        "online_booking": {
+          "name": "Rezerwacje online",
+          "unlocks": "Odblokowuje: widget rezerwacji na Twojej stronie, ceny i sezony, dodatki i pakiety, prośby o rezerwację, kody rabatowe i analitykę.",
+          "forWho": "Dla Ciebie, jeśli goście mają widzieć ceny i prosić o terminy na Twojej stronie."
+        },
+        "digital_contracts": {
+          "name": "Umowy cyfrowe",
+          "unlocks": "Odblokowuje: regulamin akceptowany przy rezerwacji, umowy podpisywane na tablecie przy przekazaniu i pakiet dowodów.",
+          "forWho": "Dla Ciebie, jeśli chcesz przestać drukować umowy."
+        },
+        "state": {
+          "on": "Włączony",
+          "off": "Wyłączony"
+        },
+        "trial": "Okres próbny: zostało {days} dni"
+      },
+      "lockedTitle": "Wymaga dodatku",
+      "lockedHelp": "Te kroki pojawią się, gdy ich dodatek zostanie włączony.",
+      "lockedReason": "Część dodatku {addon}. Włącz go w Twoim planie, aby to skonfigurować.",
+      "lockedOpen": "Zobacz Twój plan"
     },
     "bookingBlockWarning": {
       "message": "Ten pojazd jest zamknięty lub zablokowany od {from} do {to} ({reason}). Jeśli tak chcesz, możesz mimo to zapisać.",
@@ -1551,7 +1609,8 @@
       "ready": "Gotowy",
       "preparing": "W przygotowaniu",
       "onRent": "W wynajmie",
-      "liveLabel": "Aktualny status pojazdu"
+      "liveLabel": "Aktualny status pojazdu",
+      "outOfService": "Wyłączony z użytku"
     },
     "buttons": {
       "edit": "Edytuj",
@@ -1569,7 +1628,16 @@
     },
     "overLimitBanner": "Liczba pojazdów przekracza limit planu.",
     "overLimitBannerLink": "Ulepsz plan",
-    "overLimitChip": "Powyżej limitu planu"
+    "overLimitChip": "Powyżej limitu planu",
+    "plateToFollow": "Numer wkrótce",
+    "lifecycle": {
+      "sold": "Sprzedany",
+      "soldYear": "Sprzedany {year}",
+      "archived": "Zarchiwizowany",
+      "tabActive": "Aktywne ({count})",
+      "tabRetired": "Sprzedane i zarchiwizowane ({count})",
+      "noneRetired": "Brak sprzedanych ani zarchiwizowanych pojazdów."
+    }
   },
   "staffVehicleEdit": {
     "title": "Edytuj pojazd",
@@ -1630,7 +1698,24 @@
     "vehicleCategoryCaravan": "Przyczepa kempingowa",
     "maxWeightLabel": "Dopuszczalna masa całkowita (kg)",
     "seatsLabel": "Miejsca siedzące",
-    "berthsLabel": "Miejsca do spania"
+    "berthsLabel": "Miejsca do spania",
+    "childBerthsLabel": "W tym dla dziecka",
+    "plateHelp": "Jeszcze niezarejestrowany? Zostaw puste i dodaj numer później.",
+    "lifecycle": {
+      "label": "Status pojazdu",
+      "active": "Aktywny",
+      "sold": "Sprzedany",
+      "archived": "Zarchiwizowany",
+      "activeHint": "Aktywne pojazdy można rezerwować i liczą się do Twojego planu.",
+      "retiredHint": "Pojazd znika z Operacji, widżetu rezerwacji, nowych rezerwacji, przypomnień i z limitu planu. Dawne rezerwacje, klienci i raporty zostają.",
+      "soldOn": "Sprzedany dnia",
+      "archivedOn": "Zarchiwizowany dnia",
+      "note": "Notatka (opcjonalnie)",
+      "notePlaceholder": "np. sprzedany prywatnemu kupcowi",
+      "deleteBlocked": "Ten pojazd ma rezerwacje, więc nie można go usunąć: historia rezerwacji straciłaby pojazd. Zamiast tego oznacz go jako sprzedany.",
+      "markAsSold": "Oznacz jako sprzedany",
+      "futureBookings": "Ten pojazd ma jeszcze {n} nadchodzących rezerwacji. Przed oznaczeniem jako sprzedany lub zarchiwizowany przenieś je na inny pojazd (lub anuluj):"
+    }
   },
   "staffTeamNew": {
     "checkingPermissions": "Sprawdzanie uprawnień…",
@@ -1727,7 +1812,8 @@
   },
   "guestFaq": {
     "title": "FAQ",
-    "empty": "Nie dodano jeszcze żadnych często zadawanych pytań."
+    "empty": "Nie dodano jeszcze żadnych często zadawanych pytań.",
+    "moreQuestions": "Więcej pytań? Zobacz nasze FAQ"
   },
   "guestHelp": {
     "title": "Pomoc i poradniki",
@@ -1855,19 +1941,16 @@
       "beforeReturnChecklist": "Jedna pozycja w wierszu; goście odhaczają je na stronie zwrotu. Aby dodać nagłówek, zakończ wiersz dwukropkiem, np. „Wewnątrz:”."
     },
     "placeholders": {
-      "bringItems": "Pościel\nRęczniki\nKrzesła kempingowe",
-      "contactPhone": "+48 123 456 789",
-      "whatsappNumber": "+48 123 456 789",
-      "phonePlaceholder": "+48 123 456 789",
-      "beforeArrival": "Co goście powinni przygotować przed przyjazdem…",
-      "pickupInfo": "Gdzie znaleźć klucze, kody dostępu, parking…",
-      "beforeReturn": "Co goście powinni zrobić przed zwrotem pojazdu…",
-      "returnInfo": "Gdzie zostawić klucze, oczekiwania dotyczące sprzątania…",
-      "includedItems": "Wymień pozycje dołączone do wynajmu…",
-      "rulesAndTips": "Zasady domu, wskazówki na drogę…",
-      "nearbyPlaceLabel": "Etykieta (np. Supermarket)",
-      "returnNotes": "Dodatkowe instrukcje zwrotu…",
-      "helpIntro": "Krótki tekst wprowadzający wyświetlany na górze karty kontaktowej Pomocy i poradników…"
+      "suggested": "Poniżej wpisano proponowane teksty. Możesz je dowolnie zmienić; zapiszą się po kliknięciu Zapisz.",
+      "intro": "Słowa w {nawiasach klamrowych} są uzupełniane dla gości z Twoich ustawień; wiersz jest pomijany, jeśli wartość nie jest jeszcze ustawiona:",
+      "pickup_time": "godzina odbioru",
+      "return_time": "godzina zwrotu",
+      "address": "Twój adres",
+      "map_link": "link do mapy",
+      "phone": "Twój numer telefonu",
+      "licence_years": "ile lat kierowca musi mieć prawo jazdy",
+      "deposit": "kwota kaucji",
+      "deposit_return": "kiedy kaucja jest zwracana"
     },
     "faq": {
       "helper": "Często zadawane pytania wyświetlane gościom w portalu wynajmu.",
@@ -1956,6 +2039,20 @@
       "guide": "Poradnik i FAQ",
       "features": "Funkcje dla gości",
       "languages": "Języki"
+    },
+    "depositReturn": {
+      "label": "Kaucja zwracana w ciągu (dni)",
+      "working": "Dni robocze",
+      "help": "Używane w tekście o zwrocie ({deposit_return}). Zostaw puste, jeśli tego nie podajesz."
+    },
+    "faqUrl": {
+      "label": "Strona FAQ na Twojej stronie (opcjonalnie)",
+      "help": "Goście zobaczą „Więcej pytań? Zobacz nasze FAQ” z tym linkiem."
+    },
+    "included": {
+      "fromExtras": "Uzupełnione z Twoich bezpłatnych dodatków (Ceny → Dodatki). Zmień według uznania; zapisuje się przyciskiem Zapisz.",
+      "yourFree": "Twoje bezpłatne dodatki: {names}",
+      "add": "{count, plural, one {Dodaj # brakujący bezpłatny dodatek} few {Dodaj # brakujące bezpłatne dodatki} other {Dodaj # brakujących bezpłatnych dodatków}}"
     }
   },
   "staffCompany": {
@@ -2028,7 +2125,9 @@
       "fileTooLarge": "Plik logo nie może przekraczać 2 MB",
       "loadFailed": "Nie udało się załadować ustawień firmy. Odśwież stronę.",
       "uploadLogoFailed": "Nie udało się przesłać logo",
-      "saveSettingsFailed": "Nie udało się zapisać ustawień firmy"
+      "saveSettingsFailed": "Nie udało się zapisać ustawień firmy",
+      "checkField": "Sprawdź „{field}” na karcie „{tab}”.",
+      "sectionNotSaved": "Nie zapisano: {section}. Zobacz komunikat w tej sekcji."
     },
     "success": {
       "saved": "Ustawienia firmy zapisane pomyślnie!"
@@ -2062,20 +2161,20 @@
         "customWindowHelper": "Dla rezerwacji z własnym ustaleniem, np. płatność przy odbiorze. Pokazywane na stronie rezerwacji."
       },
       "preArrival": {
-        "label": "Włącz przypomnienia o wiadomości przed przyjazdem",
-        "helper": "Wysyłane dzień przed odbiorem.",
-        "windowLabel": "Okno przypomnień (dni przed odbiorem)",
-        "windowHelper": "Pokazuj tę rezerwację na liście przypomnień tyle dni przed odbiorem.",
-        "templateLabel": "Szablon wiadomości",
+        "label": "Przypomnij mi, żeby napisać do gościa przed odbiorem",
+        "helper": "CamperFlow nie wysyła tej wiadomości sam. Rezerwacja pojawia się w Operacjach z gotową wiadomością, którą wysyłasz jednym dotknięciem przez WhatsApp.",
+        "windowLabel": "Przypomnij tyle dni przed odbiorem",
+        "windowHelper": "Przykład: 2 → odbiór w sobotę, przypomnienie od czwartku, aż wyślesz wiadomość.",
+        "templateLabel": "Wiadomość dla gościa",
         "templateHelper": "Dostępne placeholdery: '{customer_name}', '{vehicle_name}', '{booking_code}', '{pickup_date}', '{return_date}', '{guest_link}', '{map_link}'",
         "templatePlaceholder": "Dzień dobry, jutro odbiór Twojego '{vehicle_name}'…"
       },
       "returnPrep": {
-        "label": "Włącz przypomnienia o wiadomości z przygotowaniem do zwrotu",
-        "helper": "Wysyłane dzień przed zwrotem.",
-        "windowLabel": "Okno przypomnień (dni przed zwrotem)",
-        "windowHelper": "Pokazuj tę rezerwację na liście przypomnień tyle dni przed zwrotem.",
-        "templateLabel": "Szablon wiadomości",
+        "label": "Przypomnij mi, żeby napisać do gościa przed zwrotem",
+        "helper": "CamperFlow nie wysyła tej wiadomości sam. Rezerwacja pojawia się w Operacjach z gotową wiadomością, którą wysyłasz jednym dotknięciem przez WhatsApp.",
+        "windowLabel": "Przypomnij tyle dni przed zwrotem",
+        "windowHelper": "Przykład: 1 → zwrot w niedzielę, przypomnienie od soboty, aż wyślesz wiadomość.",
+        "templateLabel": "Wiadomość dla gościa",
         "templateHelper": "Dostępne placeholdery: '{customer_name}', '{vehicle_name}', '{booking_code}', '{pickup_date}', '{return_date}', '{guest_link}', '{map_link}'",
         "templatePlaceholder": "Dzień dobry, jutro zwrot Twojego '{vehicle_name}'…"
       },
@@ -2094,7 +2193,28 @@
       },
       "moreOptions": "Więcej opcji",
       "fewerOptions": "Mniej opcji",
-      "editMessage": "Edytuj wiadomość"
+      "editMessage": "Edytuj wiadomość",
+      "msg": {
+        "ready": "To gotowa wiadomość. Zostaw ją albo zmień według uznania.",
+        "insert": "Wstaw:",
+        "reset": "Użyj gotowej wiadomości",
+        "preview": "Tak to zobaczy gość (przykład):",
+        "ph": {
+          "customer_name": "Imię gościa",
+          "vehicle_name": "Pojazd",
+          "pickup_date": "Data odbioru",
+          "return_date": "Data zwrotu",
+          "guest_link": "Link do strony podróży",
+          "booking_code": "Numer rezerwacji",
+          "map_link": "Link do mapy"
+        },
+        "sample": {
+          "customer_name": "Anna",
+          "vehicle_name": "Camper 1",
+          "pickup_date": "14 czerwca 2027",
+          "return_date": "21 czerwca 2027"
+        }
+      }
     },
     "extrasCatalog": {
       "title": "Katalog dodatków",
@@ -2183,7 +2303,9 @@
     },
     "unsaved": "Niezapisane zmiany",
     "discard": "Odrzuć",
-    "sectionsSaveOwn": "Sekcje z własnym przyciskiem Zapisz zapisują się osobno."
+    "saveAllHint": "Jeden przycisk Zapisz dla wszystkich kart tej strony.",
+    "leaveConfirm": "Na tej stronie są niezapisane zmiany. Wyjść bez zapisywania?",
+    "tabUnsaved": "niezapisane zmiany"
   },
   "guestEmergency": {
     "noCodeTitle": "Brak kodu rezerwacji",
@@ -2223,7 +2345,30 @@
     "badgeActive": "Aktywny",
     "badgeInactive": "Nieaktywny",
     "badgeSystem": "CF Domyślny",
-    "actionViewEdit": "Wyświetl/Edytuj"
+    "actionViewEdit": "Wyświetl/Edytuj",
+    "walkthrough": {
+      "open": "Jak działają listy kontrolne",
+      "title": "Listy kontrolne w 4 krokach",
+      "close": "Ukryj",
+      "what": {
+        "title": "Do czego służą.",
+        "text": "Listy do rezerwacji wypełnia się przy każdej rezerwacji: Wydanie, gdy gość odbiera pojazd, Zwrot, gdy wraca. Listy do pojazdu służą do przygotowania i sprawdzenia pojazdu między wyjazdami."
+      },
+      "items": {
+        "title": "Otwórz jedną, aby zobaczyć punkty.",
+        "text": "Dotknij Wyświetl/Edytuj. Każdy punkt możesz zmienić, przesunąć lub usunąć i dodać własne, np. „Pełna butla gazowa”."
+      },
+      "ready": {
+        "title": "Gotowe listy (CF Domyślny)",
+        "text": "zachowują nazwę i typ, ale punkty możesz zmieniać. Niepotrzebna? Wyłącz ją (Nieaktywny)."
+      },
+      "own": {
+        "title": "Chcesz czegoś innego?",
+        "text": "Utwórz własną listę przez „+ Utwórz szablon”, a gotową, którą zastępuje, wyłącz."
+      },
+      "done": "Wszystko gotowe? Wróć i zaznacz ten krok.",
+      "back": "Wróć do przewodnika"
+    }
   },
   "newChecklistTemplate": {
     "loading": "Ładowanie…",
@@ -2874,7 +3019,8 @@
         "failed": "Coś poszło nie tak. Nic nie wysłano; spróbuj ponownie."
       },
       "cannotPick": "Wypisał(a) się z ofert lub oznaczony(a) „nie kontaktować”"
-    }
+    },
+    "importButton": "Importuj klientów"
   },
   "staffCustomerDetail": {
     "notFound": "Nie znaleziono klienta.",
@@ -3066,7 +3212,9 @@
       "unavailable": "Niedostępny"
     },
     "calendar": {
-      "pickupSelected": "Data odbioru wybrana — teraz kliknij datę zwrotu"
+      "pickupSelected": "Data odbioru wybrana — teraz kliknij datę zwrotu",
+      "prev": "Wcześniej",
+      "next": "Później"
     },
     "enquiry": {
       "ctaButton": "Sprawdź dostępność / Zapytaj",
@@ -3101,6 +3249,7 @@
       "total": "Razem z VAT",
       "note": "To tylko szacunek. Ostateczna cena zostanie potwierdzona przy rezerwacji.",
       "minStay": "Minimalny pobyt w tych dniach: {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}.",
+      "minStayDays": "Minimalny pobyt w tych dniach: {n, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}.",
       "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej",
       "extensionDays": "{name} × {pieces}: o {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} więcej",
       "rebookDiscount": "Powracający gość −{percent}%"
@@ -3124,6 +3273,7 @@
         "disabled": "Prośby o rezerwację są obecnie niedostępne.",
         "invalid_dates": "Sprawdź terminy.",
         "minStay": "Minimalny pobyt w tych dniach to {n, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}.",
+        "minStayDays": "Minimalny pobyt w tych dniach to {n, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}.",
         "terms_required": "Zaakceptuj regulamin, aby wysłać prośbę.",
         "terms_outdated": "Regulamin został właśnie zaktualizowany. Odśwież stronę i zaakceptuj nową wersję.",
         "adults": "Podaj liczbę dorosłych (co najmniej 1).",
@@ -3150,9 +3300,39 @@
         "needsAsk": "Wymaga {name} – zapytaj nas",
         "onRequest": "Na życzenie – wypożyczalnia to potwierdzi"
       },
-      "payInFull": "Przy rezerwacji tak krótko przed odbiorem cała cena jest płatna przy rezerwacji."
+      "payInFull": "Przy rezerwacji tak krótko przed odbiorem cała cena jest płatna przy rezerwacji.",
+      "code": {
+        "label": "Kod rabatowy",
+        "apply": "Zastosuj",
+        "remove": "Usuń",
+        "invalid": "Ten kod jest nieprawidłowy.",
+        "applied": "Kod zastosowany: {name}",
+        "notBetter": "Ten kod nie pasuje do tej podróży albo inny rabat jest już korzystniejszy.",
+        "limited": "Zbyt wiele prób. Spróbuj ponownie za kilka minut."
+      },
+      "steps": {
+        "label": "Kroki",
+        "trip": "Twoja podróż",
+        "extras": "Dodatki",
+        "details": "Twoje dane"
+      },
+      "addContact": "+ Dodaj telefon lub wiadomość (opcjonalnie)",
+      "testSuccess": "Prośba testowa zapisana. W Prośbach jest oznaczona TEST, nie wysłano e-maili."
     },
-    "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu."
+    "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
+    "pickReturn": "Teraz stuknij datę zwrotu.",
+    "testBanner": "Tryb testowy: prośby z tej strony są oznaczane TEST i nie są wysyłane e-maile.",
+    "phoneVan": "Wybierz pojazd",
+    "search": {
+      "go": "Szukaj",
+      "errorDates": "Wybierz datę odbioru i późniejszą datę zwrotu.",
+      "errorWindow": "Rezerwacje są możliwe od dziś do ostatniej daty w kalendarzu.",
+      "free": "Wolny w Twoim terminie",
+      "freeFor": "Wolny w Twoim terminie · {total}",
+      "minStay": "Minimalny pobyt {n} nocy w tym terminie",
+      "taken": "Niedostępny w tym terminie",
+      "choose": "Poproś o ten pojazd"
+    }
   },
   "staffPricing": {
     "title": "Cennik",
@@ -3167,7 +3347,7 @@
     "cancel": "Anuluj",
     "general": {
       "title": "Ogólne",
-      "helper": "Za noc lub za dzień, waluta i czy goście widzą ceny w widżecie rezerwacji.",
+      "helper": "Twoja waluta i czy goście widzą ceny w widżecie rezerwacji.",
       "perNight": "Za noc",
       "perDay": "Za dzień",
       "currency": "Waluta",
@@ -3190,11 +3370,12 @@
       "deleted": "Sezon usunięty",
       "confirmDelete": "Usunąć sezon \"{name}\" i jego ceny?",
       "addRange": "+ Dodaj kolejny okres",
-      "removeRange": "Usuń okres"
+      "removeRange": "Usuń okres",
+      "minMoved": "Minimalny pobyt ustawiasz dla każdego pojazdu i sezonu w zakładce Ceny."
     },
     "prices": {
       "title": "Ceny pojazdów",
-      "helper": "Ceny {unit} w {currency}. Zostaw sezon pusty, aby użyć ceny podstawowej.",
+      "helper": "Ceny {unit} w {currency}. Jedna karta na pojazd: cena i minimalny pobyt dla każdego sezonu.",
       "base": "Cena podstawowa ({unit})",
       "minNights": "Minimalna liczba nocy",
       "useBase": "Cena podstawowa",
@@ -3204,7 +3385,17 @@
       "noSeasonsYet": "Brak sezonów: każdy pojazd ma cenę bazową.",
       "seasonColumns": "Każdy sezon ma własną kolumnę; puste pole = cena bazowa.",
       "createSeason": "Utwórz sezon",
-      "editSeasons": "Edytuj sezony"
+      "editSeasons": "Edytuj sezony",
+      "minDays": "Minimalna liczba dni",
+      "copied": "Ceny pojazdu {name} skopiowano do wszystkich pojazdów. Zapisz je przyciskiem Zapisz ceny.",
+      "copyAll": "Kopiuj do wszystkich pojazdów",
+      "when": "Kiedy",
+      "price": "Cena ({unit})",
+      "sameAsDefault": "Jak domyślna: {price}",
+      "outside": "Daty poza sezonami",
+      "allDates": "Wszystkie daty",
+      "allYear": "Twoje sezony obejmują cały rok, więc nie ma osobnej ceny domyślnej.",
+      "seasonRows": "Każdy sezon to wiersz w karcie każdego pojazdu; pusty wiersz używa wartości domyślnej."
     },
     "errors": {
       "overlap": "Ten sezon nakłada się na inny sezon.",
@@ -3212,7 +3403,8 @@
       "noPermission": "Tylko administratorzy mogą zmieniać ceny.",
       "saveFailed": "Zapisywanie nie powiodło się. Spróbuj ponownie.",
       "seasonRequired": "Podaj nazwę, pierwszy i ostatni dzień.",
-      "endBeforeStart": "Ostatni dzień musi być taki sam lub późniejszy niż pierwszy dzień."
+      "endBeforeStart": "Ostatni dzień musi być taki sam lub późniejszy niż pierwszy dzień.",
+      "minNeedsPrice": "{vehicle}, {season}: wpisz cenę, aby ustawić minimalny pobyt dla tego sezonu."
     },
     "charges": {
       "save": "Zapisz",
@@ -3251,7 +3443,7 @@
       },
       "fees": {
         "title": "Opłaty",
-        "helper": "Dodawane automatycznie do każdej rezerwacji, na przykład opłata serwisowa lub za sprzątanie.",
+        "helper": "Dodawane do każdej rezerwacji automatycznie: opłata serwisowa, za sprzątanie itd. Dodatkowe kilometry są tuż niżej.",
         "empty": "Brak opłat.",
         "add": "Dodaj opłatę"
       },
@@ -3289,8 +3481,8 @@
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow.",
     "catalog": {
-      "title": "Katalog dodatków",
-      "helper": "Wszystko, co wypożyczasz lub oferujesz do rezerwacji: wyposażenie, usługi i ulepszenia. Ceny ustawisz poniżej w sekcji Dodatki.",
+      "title": "2–3. Twoje dodatki: najpierw darmowe, potem płatne",
+      "helper": "Dodaj wszystko, co wypożyczasz lub oferujesz: wyposażenie, usługi, ulepszenia. Każdy dodatek ma cenę bezpośrednio w swojej karcie: „Za darmo” dla tego, co w cenie, albo cenę za rezerwację lub za dzień.",
       "categories": "Kategorie",
       "categoryName": "Nazwa nowej kategorii",
       "addCategory": "Dodaj kategorię",
@@ -3347,6 +3539,17 @@
         "removed": "Zdjęcie usunięte",
         "invalid": "Użyj obrazu JPEG, PNG lub WebP.",
         "failed": "Nie udało się zapisać zdjęcia."
+      },
+      "details": "Szczegóły",
+      "hideDetails": "Ukryj szczegóły",
+      "priceAfterName": "Najpierw zapisz nazwę; cena pojawi się właśnie tutaj.",
+      "groups": {
+        "unpriced": "Jeszcze bez ceny",
+        "unpricedHelp": "Goście nie wybiorą ich online, dopóki nie mają ceny (lub „Za darmo”) i zaznaczonego „Oferuj online”.",
+        "free": "W cenie za darmo",
+        "freeHelp": "Przy każdym wynajmie bez dopłaty; goście widzą to jako wliczone.",
+        "paid": "Płatne dodatki",
+        "paidHelp": "Goście wybierają je przy rezerwacji; poniżej możesz łączyć je w pakiety."
       }
     },
     "stock": {
@@ -3428,8 +3631,17 @@
       "prices": "Ceny",
       "extras": "Dodatki i opłaty",
       "rules": "Zasady",
-      "seasons": "Sezony"
-    }
+      "seasons": "Sezony",
+      "discounts": "Rabaty"
+    },
+    "unit": {
+      "title": "Jak naliczasz opłaty?",
+      "help": "Odpowiedz najpierw: każda cena poniżej jest za noc albo za dzień.",
+      "saved": "Zapisano",
+      "nightExample": "odbiór pon, zwrot śr = 2 noce",
+      "dayExample": "odbiór pon, zwrot śr = 3 dni (liczą się oba dni)"
+    },
+    "extrasOrder": "Ustaw je w tej kolejności: 1. opłaty, które płaci każda rezerwacja, 2. co jest w cenie za darmo, 3. dodatki płatne dla gości, 4. pakiety z płatnych dodatków. Kaucję ustawisz w Ustawieniach firmy → Płatności."
   },
   "bookingRequestEmail": {
     "subject": "Twoja prośba o rezerwację – {company}",
@@ -3525,7 +3737,18 @@
     },
     "estimateDiffers": "Szacunek przesłany z tą prośbą różni się od dzisiejszej ceny. Sprawdź cenę przed potwierdzeniem.",
     "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”.",
-    "source": "Źródło"
+    "source": "Źródło",
+    "discount": {
+      "label": "Rabat",
+      "percent": "{name}: −{percent}% od wynajmu",
+      "amount": "{name}: −{amount} od wynajmu"
+    },
+    "test": {
+      "badge": "Prośba TEST (z linku Przetestuj widget, bez e-maili)",
+      "delete": "Usuń prośbę testową",
+      "deleted": "Prośba testowa usunięta.",
+      "deleteFailed": "Nie udało się usunąć prośby testowej."
+    }
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -3915,7 +4138,7 @@
       "unknown_box": "Nieznane pole wyboru {key}.",
       "unknown_extra": "Żadna pozycja w Cenniku nie ma kodu umowy „{key}”."
     },
-    "warning": "Opublikowanej wersji nie można zmienić. Podpisane już umowy zachowują wersję, z którą je podpisano.",
+    "warning": "Nową wersję możesz opublikować w każdej chwili. Dopóki nie powstanie z nią umowa, możesz ją też usunąć; istniejące umowy zachowują swoją wersję.",
     "preview": "Podgląd PDF",
     "publish": "Opublikuj",
     "publishing": "Publikowanie…",
@@ -3946,7 +4169,8 @@
       "generic": "Coś poszło nie tak. Spróbuj ponownie.",
       "preview": "Nie udało się utworzyć podglądu.",
       "title": "Wpisz tytuł."
-    }
+    },
+    "draftLoaded": "Szkic utworzony z Twojej umowy. Sprawdź go przez „Podgląd PDF”, popraw, co nie pasuje, a potem Opublikuj."
   },
   "staffTerms": {
     "back": "Powrót do ustawień firmy",
@@ -3959,7 +4183,7 @@
       "docTitle": "Tytuł",
       "docTitlePlaceholder": "np. Ogólne warunki 2026",
       "file": "Plik PDF (maks. 4 MB)",
-      "warning": "Opublikowanej wersji nie można zmienić ani usunąć. Sprawdź plik przed publikacją.",
+      "warning": "Nową wersję możesz opublikować w każdej chwili. Dopóki gość jej nie zaakceptuje, możesz ją też usunąć; potem zostaje jako dowód tego, na co się zgodził.",
       "publish": "Opublikuj",
       "publishing": "Publikowanie…"
     },
@@ -3972,7 +4196,16 @@
       "current": "Aktualna od {from}",
       "retired": "Obowiązywała {from} – {to}",
       "view": "Zobacz PDF",
-      "older": "Starsze wersje ({n})"
+      "older": "Starsze wersje ({n})",
+      "delete": "Usuń",
+      "stopUsing": "Przestań używać",
+      "confirmDelete": "Usunąć tę wersję? Działa to tylko wtedy, gdy żaden gość jej nie zaakceptował i żadna umowa jej nie używa.",
+      "confirmStop": "Przestać używać tej wersji? Goście (przy umowach: personel) nie zobaczą żadnej w tym języku, dopóki nie opublikujesz nowej.",
+      "deleted": "Usunięto.",
+      "deletedRestored": "Usunięto. Poprzednia wersja znów obowiązuje (teraz wersja {version}).",
+      "stopped": "Zakończono. Nową wersję możesz opublikować w każdej chwili.",
+      "inUse": "Goście już zaakceptowali lub podpisali tę wersję, więc zostaje jako dowód. Zamiast tego opublikuj nową wersję.",
+      "actionFailed": "Nie udało się. Spróbuj ponownie."
     },
     "languages": {
       "sk": "Słowacki",
@@ -4688,7 +4921,7 @@
     "pause": "wstrzymaj",
     "resume": "wznów",
     "remove": "Usuń",
-    "addTitle": "Dodaj terminy",
+    "addTitle": "Dodaj lub zmień pojedyncze godziny",
     "kind": "Rodzaj",
     "time": "Godzina rozpoczęcia",
     "capacity": "Rezerwacji na termin",
@@ -4704,6 +4937,18 @@
       "values": "Sprawdź godzinę, liczbę rezerwacji (1–50), dni i godziny (0–336).",
       "duplicate": "Te terminy już istnieją.",
       "save": "Nie udało się zapisać."
+    },
+    "gen": {
+      "title": "Utwórz godziny",
+      "helper": "Podaj, kiedy wydajesz pojazdy i ile trwa jedno wydanie. CamperFlow utworzy godziny na zaznaczone dni. Pojedyncze godziny możesz niżej wstrzymać lub usunąć.",
+      "pickupFrom": "Odbiory od",
+      "pickupTo": "Odbiory do",
+      "returnFrom": "Zwroty od",
+      "returnTo": "Zwroty do",
+      "minutes": "Jedno wydanie trwa (minuty)",
+      "staff": "Osoby do wydań w tym samym czasie",
+      "replace": "Zastąp moje obecne godziny",
+      "create": "Utwórz godziny"
     }
   },
   "autoTranslate": {
@@ -4723,30 +4968,6 @@
     "errorSave": "Nie udało się zapisać. Spróbuj ponownie."
   },
   "documentImport": {
-    "title": "Przyspiesz konfigurację na podstawie dokumentów",
-    "help": "Prześlij regulamin lub umowę najmu (PDF, Word lub tekst, do 3 plików). Zaproponujemy na ich podstawie ustawienia; sprawdzasz każde i zapisujesz tylko zaznaczone.",
-    "read": "Czytaj dokumenty",
-    "reading": "Czytanie… (do minuty)",
-    "privacy": "Pliki są czytane raz i nie są przechowywane. Do OpenAI wysyłany jest tylko ich tekst, aby znaleźć ustawienia.",
-    "foundTitle": "Oto co znaleźliśmy: zaznacz poprawne",
-    "notesTitle": "Także w Twoich dokumentach (do wglądu, nie jest zapisywane)",
-    "noneFound": "Nie znaleziono nic wystarczająco jasnego. Ustawienia poniżej możesz wypełnić ręcznie.",
-    "now": "Teraz: {value}",
-    "empty": "puste",
-    "save": "Zapisz zaznaczone",
-    "saved": "Zapisano. Strona przeładuje się z nowymi wartościami.",
-    "errors": {
-      "invalid": "Wybierz od 1 do 3 plików, każdy do 5 MB.",
-      "failed": "Nie udało się teraz odczytać dokumentów. Spróbuj później.",
-      "value": "Sprawdź wartość „{field}”.",
-      "nothing": "Zaznacz co najmniej jedną wartość do zapisania.",
-      "save": "Nie udało się zapisać. Sprawdź wartości i spróbuj ponownie.",
-      "notConfigured": "Odczyt dokumentów nie jest jeszcze włączony. Skontaktuj się z pomocą CamperFlow."
-    },
-    "fileError": {
-      "unsupported": "{name}: ten typ pliku nie jest obsługiwany (użyj PDF, Word .docx lub .txt).",
-      "unreadable": "{name}: nie znaleziono tekstu (zeskanowanego PDF nie da się odczytać)."
-    },
     "fields": {
       "company_name": "Nazwa firmy",
       "address": "Adres",
@@ -4756,6 +4977,7 @@
       "pickup_time": "Godzina odbioru",
       "dropoff_time": "Godzina zwrotu",
       "final_payment_due_days": "Dopłata płatna (dni przed odbiorem)",
+      "price_unit": "Cena za noc lub za dzień",
       "driver_min_age": "Minimalny wiek kierowcy",
       "driver_max_age": "Maksymalny wiek kierowcy",
       "driver_min_licence_years": "Minimalny staż prawa jazdy (lata)",
@@ -4844,36 +5066,6 @@
     "save": "Zapisz",
     "saved": "Zapisano",
     "saveFailed": "Nie udało się zapisać. Spróbuj ponownie."
-  },
-  "documentCheck": {
-    "title": "Sprawdź dokumenty względem ustawień",
-    "help": "Porównuje treść opublikowanego regulaminu i umowy (wiek kierowcy, staż prawa jazdy, godziny odbioru i zwrotu, termin płatności, dane firmy) z ustawieniami CamperFlow, aby się nie wykluczały. Możesz też sprawdzić pliki przed publikacją.",
-    "check": "Sprawdź dokumenty",
-    "checking": "Sprawdzanie… (do minuty)",
-    "filesLabel": "Lub najpierw sprawdź te pliki:",
-    "checked": "Sprawdzono: {list}",
-    "allGood": "Twoje dokumenty i ustawienia są zgodne we wszystkim, co oba podają.",
-    "problemsTitle": "{count, plural, one {# rzecz do sprawdzenia} few {# rzeczy do sprawdzenia} other {# rzeczy do sprawdzenia}}",
-    "setting": "Ustawienie CamperFlow: {value}",
-    "source": {
-      "terms": "Regulamin podaje: {value}",
-      "contract": "Umowa podaje: {value}",
-      "upload": "Plik podaje: {value}"
-    },
-    "use": "Użyj {value}",
-    "docsDisagree": "Twoje dokumenty podają tu różne wartości. Popraw jeden z dokumentów.",
-    "orUpdate": "Lub zostaw ustawienie i zaktualizuj dokument.",
-    "matchesTitle": "{count, plural, one {# zgodne} other {# zgodnych}}",
-    "notMentioned": "Nie wspomniano w dokumentach: {list}",
-    "notSet": "nie ustawiono",
-    "saved": "Zaktualizowano: {field}.",
-    "errors": {
-      "noDocuments": "Nie znaleziono opublikowanego regulaminu ani umowy. Najpierw je opublikuj lub wybierz pliki do sprawdzenia.",
-      "invalid": "Wybierz do 3 plików, każdy do 5 MB.",
-      "failed": "Nie udało się teraz sprawdzić dokumentów. Spróbuj później.",
-      "save": "Nie udało się zapisać. Spróbuj ponownie.",
-      "notConfigured": "Sprawdzanie dokumentów nie jest jeszcze włączone. Skontaktuj się z pomocą CamperFlow."
-    }
   },
   "bookingArrival": {
     "title": "Szczegóły przyjazdu (od gościa)",
@@ -5561,5 +5753,306 @@
     "marked": "{count, plural, one {# płatność oznaczona jako otrzymana.} few {# płatności oznaczone jako otrzymane.} many {# płatności oznaczonych jako otrzymane.} other {# płatności oznaczonych jako otrzymane.}}",
     "markedSome": "{ok} oznaczono, {failed} nie powiodło się. Sprawdź je w rezerwacjach.",
     "failed": "Nie udało się. Spróbuj ponownie."
+  },
+  "yourDocuments": {
+    "title": "Twoje dokumenty",
+    "help": "Zacznij tutaj: prześlij swój regulamin wynajmu i/lub umowę najmu. CamperFlow przechowa je, odczyta i uzupełni jak najwięcej ustawień. Każdą wartość sprawdzasz: ✓ zostaw, albo ✗ błędna i wpisz poprawną.",
+    "step1": "1. Wybierz pliki",
+    "chooseHelp": "Jeden lub kilka plików naraz (PDF, Word .docx lub .txt, każdy do 10 MB): regulamin i umowa razem dają najwięcej. Wystarczy jeden język; inne języki prześlij tylko, jeśli chcesz je pokazać gościom.",
+    "kindLabel": "Co to jest?",
+    "languageLabel": "Język",
+    "kinds": {
+      "terms": "Regulamin wynajmu",
+      "contract": "Umowa najmu",
+      "price_list": "Cennik",
+      "other": "Inne"
+    },
+    "languages": {
+      "sk": "Słowacki",
+      "en": "Angielski",
+      "de": "Niemiecki",
+      "pl": "Polski",
+      "cs": "Czeski"
+    },
+    "removeFile": "Usuń {name}",
+    "upload": "{count, plural, one {Prześlij # plik} few {Prześlij # pliki} many {Prześlij # plików} other {Prześlij # pliku}}",
+    "uploading": "Przesyłanie…",
+    "startAgain": "Zacznij od nowa",
+    "uploaded": "Przesłano. Teraz wybierz „Odczytaj moje dokumenty”.",
+    "privacy": "Twoje pliki są przechowywane prywatnie dla Twojej firmy (otworzyć je mogą tylko Twoi menedżerowie). Do odczytu ich tekst jest wysyłany do OpenAI; nic innego nie jest udostępniane.",
+    "step2": "2. Twoje zapisane dokumenty",
+    "uploadedOn": "przesłano {date}",
+    "useAsTerms": "Pokaż gościom jako mój regulamin",
+    "termsTitle": "Regulamin wynajmu",
+    "termsPublished": "Opublikowano dla gości jako wersję {version}.",
+    "termsUnchanged": "Goście już widzą ten plik.",
+    "makeContract": "Zrób z tego mój szablon umowy",
+    "remove": "Usuń",
+    "confirmRemove": "Usunąć {name}? Możesz go przesłać ponownie w każdej chwili.",
+    "read": "Odczytaj moje dokumenty",
+    "readAgain": "Odczytaj ponownie",
+    "reading": "Odczytywanie… (do minuty)",
+    "step3": "3. Sprawdź, co znaleźliśmy",
+    "checkHelp": "Przy każdej wartości: ✓ jeśli jest poprawna, ✗ jeśli jest błędna (wtedy wpisz poprawną).",
+    "checkedCount": "Sprawdzono {done} z {total}",
+    "acceptAll": "Wszystko poprawne (✓ wszystko)",
+    "keep": "Poprawne, zostaw",
+    "wrong": "Błędne, wpiszę poprawną wartość",
+    "keepLabel": "{field}: poprawne",
+    "wrongLabel": "{field}: błędne",
+    "typeRight": "Wpisz poprawną wartość",
+    "now": "Teraz w CamperFlow: {value}",
+    "notSet": "nie ustawiono",
+    "matching": "Już takie same w Twoich ustawieniach: {list}",
+    "noneFound": "Nie znaleziono nic wystarczająco jasnego. Ustawienia możesz wypełnić ręcznie.",
+    "notesTitle": "Także w Twoich dokumentach (do wglądu, nie zapisywane)",
+    "save": "Zapisz sprawdzone wartości",
+    "saving": "Zapisywanie…",
+    "saved": "Zapisano: {list}.",
+    "stillToCheck": "Jeszcze do sprawdzenia: {list}.",
+    "choices": {
+      "price_unit": {
+        "night": "Za noc",
+        "day": "Za dzień"
+      }
+    },
+    "fileError": {
+      "unsupported": "{name}: tego typu pliku nie da się odczytać (użyj PDF, Word .docx lub .txt).",
+      "unreadable": "{name}: nie znaleziono tekstu (zeskanowanego PDF nie da się odczytać).",
+      "tooLarge": "{name}: większy niż 10 MB."
+    },
+    "errors": {
+      "upload": "{count, plural, one {Nie udało się przesłać # pliku.} other {Nie udało się przesłać # plików.}} Spróbuj ponownie.",
+      "remove": "Nie udało się usunąć pliku. Spróbuj ponownie.",
+      "read": "Dokumentów nie da się teraz odczytać. Spróbuj później.",
+      "tooMany": "Wybierz naraz najwyżej {max} dokumentów do odczytu.",
+      "notConfigured": "Odczyt dokumentów nie jest jeszcze włączony. Skontaktuj się z pomocą CamperFlow.",
+      "value": "Sprawdź wartość „{field}”.",
+      "nothing": "Oznacz co najmniej jedną wartość ✓, albo ✗ i wpisz poprawną.",
+      "save": "Nie udało się zapisać. Sprawdź wartości i spróbuj ponownie.",
+      "terms": "Nie udało się opublikować pliku dla gości. Spróbuj ponownie.",
+      "termsTooLarge": "Ten PDF ma ponad 4 MB; regulamin dla gości musi być mniejszy.",
+      "contract": "Nie udało się utworzyć szablonu z tej umowy. Spróbuj ponownie."
+    }
+  },
+  "foundLists": {
+    "title": {
+      "faq": "Wypełnij FAQ za siebie",
+      "extras": "Dodatki znalezione w Twoich dokumentach",
+      "prices": "Ceny znalezione w Twoich dokumentach"
+    },
+    "help": {
+      "faq": "CamperFlow czyta przesłane dokumenty lub stronę FAQ Twojej witryny i wypisuje znalezione pytania. Zaznacz ✓ to, co chcesz, ✗ to, czego nie.",
+      "extras": "Czyta przesłane dokumenty (regulamin, cennik) i wypisuje dodatki z ceną. Zaznaczone zostaną dodane do Twoich dodatków.",
+      "prices": "Czyta przesłane dokumenty (cennik, regulamin) i wypisuje znalezione ceny. Sprawdź pojazd i sezon przy każdej."
+    },
+    "fromDocs": "Szukaj w moich dokumentach",
+    "fromUrl": "Importuj ze strony",
+    "reading": "Czytanie…",
+    "nothing": "Nic nie znaleziono. Możesz wpisać to ręcznie.",
+    "checked": "Sprawdzono {done} z {total}",
+    "acceptAll": "Akceptuj wszystko",
+    "keep": "Zostaw",
+    "leaveOut": "Pomiń",
+    "added": "Dodano: {count}.",
+    "add": {
+      "faq": "{count, plural, one {Dodaj # pytanie} few {Dodaj # pytania} other {Dodaj # pytań}}",
+      "extras": "{count, plural, one {Utwórz # dodatek} few {Utwórz # dodatki} other {Utwórz # dodatków}}",
+      "prices": "{count, plural, one {Wpisz # cenę} few {Wpisz # ceny} other {Wpisz # cen}}"
+    },
+    "errors": {
+      "bad_url": "Sprawdź adres: musi zaczynać się od http:// lub https://.",
+      "blocked_url": "CamperFlow nie może otworzyć tego adresu. Użyj publicznego adresu swojej strony.",
+      "unreachable": "Nie udało się otworzyć strony. Sprawdź adres i spróbuj ponownie.",
+      "too_large": "Strona jest zbyt duża do przeczytania.",
+      "not_html": "Na tej stronie nie ma czytelnego tekstu.",
+      "no_documents": "Nie przesłano jeszcze dokumentów. Prześlij je w przewodniku (krok 1: Twoje dokumenty).",
+      "not_configured": "Czytanie jest teraz niedostępne.",
+      "failed": "Czytanie się nie udało. Spróbuj ponownie.",
+      "price": "Sprawdź ceny: każda potrzebuje kwoty powyżej 0 (lub Bezpłatnie)."
+    },
+    "fields": {
+      "question": "Pytanie",
+      "answer": "Odpowiedź",
+      "name": "Nazwa",
+      "per": "Naliczanie",
+      "price": "Cena",
+      "vehicle": "Pojazd",
+      "allVans": "Wszystkie pojazdy",
+      "season": "Sezon",
+      "minNights": "Minimum nocy"
+    },
+    "per": {
+      "free": "Bezpłatnie (w cenie)",
+      "booking": "Raz za rezerwację"
+    },
+    "pricesThenSave": "Wpisane ceny pojawią się w kartach poniżej. Zapisz je przyciskiem Zapisz ceny.",
+    "faqThenSave": "Dodane pytania trafią do FAQ ({lang}) poniżej. Zapisz je przyciskiem Zapisz zmiany."
+  },
+  "customerImport": {
+    "back": "Wróć do klientów",
+    "title": "Import klientów (CSV)",
+    "intro": "Wgraj eksport kontaktów z Bookingmood lub dowolny CSV z imieniem i e-mailem lub telefonem. Nic nie zostanie zapisane, dopóki nie klikniesz Zastosuj. Istniejący klienci są rozpoznawani po e-mailu, potem telefonie, nigdy po nazwisku, i uzupełniane są tylko ich puste pola.",
+    "managersOnly": "Tylko menedżerowie mogą importować klientów.",
+    "choose": "Wybierz plik CSV",
+    "chooseOther": "Wybierz inny plik",
+    "working": "Przetwarzanie…",
+    "format": {
+      "bookingmood_contacts": "{file}: kontakty Bookingmood, {lines} wierszy",
+      "csv": "{file}: CSV, {lines} wierszy"
+    },
+    "smsNote": "Zgoda na SMS w Bookingmood nie jest zgodą marketingową. Zaimportowani zainteresowani nie dostaną e-maili z ofertami, chyba że plik ma kolumnę ze zgodą marketingową.",
+    "chip": {
+      "total": "{n} razem",
+      "create": "{n} nowych",
+      "update": "{n} do uzupełnienia",
+      "skip": "{n} pominiętych",
+      "error": "{n} błędów"
+    },
+    "col": {
+      "name": "Imię i nazwisko",
+      "email": "E-mail",
+      "phone": "Telefon",
+      "company": "Firma",
+      "action": "Akcja",
+      "issue": "Uwagi"
+    },
+    "action": {
+      "create": "Nowy",
+      "update": "Uzupełnij",
+      "skip": "Pomiń",
+      "error": "Błąd"
+    },
+    "reason": {
+      "empty": "Brak imienia, e-maila i telefonu",
+      "test": "Wygląda na wiersz testowy (zaznacz, aby mimo to zaimportować)",
+      "up_to_date": "Już jest klientem, nic nowego",
+      "email_invalid": "Nieprawidłowy e-mail"
+    },
+    "warning": {
+      "phone_invalid": "Nierozpoznany telefon, pozostawiono pusty",
+      "phone_placeholder": "Zastępczy telefon, pozostawiono pusty",
+      "email_from_company": "E-mail przeniesiony z pola firma",
+      "no_contact": "Brak e-maila i telefonu"
+    },
+    "merged": "Scalono {n} wierszy",
+    "fills": "Uzupełni: {fields}",
+    "optInYes": "Zgoda marketingowa: tak",
+    "optInNo": "Zgoda marketingowa: nie",
+    "field": {
+      "full_name": "imię i nazwisko",
+      "email": "e-mail",
+      "phone": "telefon",
+      "company_name": "firma",
+      "notes": "notatki",
+      "address": "adres",
+      "language": "język",
+      "source_type": "źródło",
+      "source_contact_id": "ID źródła",
+      "source_created_at": "pierwotna data",
+      "marketing_opt_in": "zgoda marketingowa"
+    },
+    "pick": "Importuj {name}",
+    "apply": "Zastosuj {n} zmian",
+    "result": "Gotowe: {created} nowych, {updated} uzupełnionych, {unchanged} bez zmian, {errors} błędów.",
+    "toCustomers": "Przejdź do klientów",
+    "errors": {
+      "tooBig": "Plik jest większy niż 5 MB.",
+      "tooMany": "Plik ma ponad 2000 klientów. Podziel go i zaimportuj części.",
+      "unknownFormat": "Nie rozpoznano pliku. Potrzebny jest wiersz nagłówka z imieniem (lub imieniem i nazwiskiem) oraz kolumną e-mail lub telefon.",
+      "readFailed": "Nie udało się odczytać pliku.",
+      "applyFailed": "Import się nie powiódł. Nic lub tylko część została zapisana; otwórz plik ponownie, aby zobaczyć resztę."
+    }
+  },
+  "discounts": {
+    "title": "Rabaty",
+    "helper": "Dodaj własne rabaty do widżetu rezerwacji: długi wynajem, wczesna rezerwacja, last minute lub promocja terminowa. Obniżają tylko cenę wynajmu (nie dodatki ani opłaty). Gdy pasuje kilka, obowiązuje tylko największy, także względem rabatu dla powracających gości.",
+    "addonNote": "Rabaty pokazują się w widżecie rezerwacji, który wymaga dodatku Rezerwacje online.",
+    "empty": "Brak rabatów.",
+    "add": "Dodaj rabat",
+    "edit": "Edytuj",
+    "delete": "Usuń",
+    "confirmDelete": "Usunąć na stałe?",
+    "active": "Aktywny",
+    "name": "Nazwa dla gości",
+    "namePlaceholder": "np. Wynajem na tydzień",
+    "kindLabel": "Rodzaj",
+    "kind": {
+      "long_stay": "Długi wynajem",
+      "early_booking": "Wczesna rezerwacja",
+      "last_minute": "Last minute",
+      "dates": "Terminy odbioru",
+      "code": "Kod rabatowy"
+    },
+    "valueType": "Rabat w",
+    "percent": "% wynajmu",
+    "amount": "Stała kwota ({currency})",
+    "value": "Wartość",
+    "minNights": "Od ilu nocy",
+    "minDaysAhead": "Zarezerwowano co najmniej tyle dni przed odbiorem",
+    "maxDaysAhead": "Odbiór w ciągu tylu dni od rezerwacji",
+    "pickupFrom": "Odbiór od",
+    "pickupTo": "Odbiór do",
+    "vans": "Pojazdy",
+    "vansHelper": "Nic nie zaznaczone = wszystkie pojazdy.",
+    "validFrom": "Oferta od",
+    "validTo": "Oferta do",
+    "validHelper": "Opcjonalnie: dni, w które można rezerwować z tym rabatem. Puste = zawsze.",
+    "save": "Zapisz rabat",
+    "cancel": "Anuluj",
+    "saved": "Rabat zapisany.",
+    "deleted": "Rabat usunięty.",
+    "note": "Zmiany dotyczą tylko nowych zapytań. Rabat procentowy to maksymalnie 50%; stała kwota nigdy nie przekracza ceny wynajmu.",
+    "errors": {
+      "values": "Sprawdź wartości: nazwa, wartość powyżej 0 (maks. 50%) i warunek dla tego rodzaju.",
+      "save": "Nie udało się zapisać. Spróbuj ponownie.",
+      "codeTaken": "Masz już rabat z tym kodem."
+    },
+    "summary": {
+      "minNights": "od {n} nocy",
+      "early": "rezerwacja {n}+ dni wcześniej",
+      "lastMinute": "odbiór w ciągu {n} dni",
+      "pickup": "odbiór {from} – {to}",
+      "allVans": "wszystkie pojazdy",
+      "valid": "oferta {from} – {to}",
+      "uses": "użyty {n}×",
+      "usesOf": "użyty {n} / {max}"
+    },
+    "code": "Kod",
+    "maxUses": "Maks. użyć (opcjonalnie)",
+    "minNightsOptional": "Min. nocy (opcjonalnie)",
+    "codeHelper": "Goście wpisują kod w widgecie rezerwacji. Litery, cyfry, - i _ (3–30). Użycie liczy się, gdy prośba czeka lub jest potwierdzona. Kod nigdy nie jest pokazywany publicznie."
+  },
+  "bookingDiscount": {
+    "title": "Rabat",
+    "type": "Rodzaj",
+    "value": "Rabat",
+    "note": "Notatka (opcjonalnie)",
+    "invalid": "Wpisz rabat powyżej 0 (maks. 50%).",
+    "saved": "Rabat zapisany.",
+    "cleared": "Rabat usunięty.",
+    "applied": "Rabat {amount} od wynajmu jest wliczony w sumę.",
+    "notCounted": "Nie wliczony: suma nie pochodzi z cennika.",
+    "agreedWins": "Obowiązuje uzgodniona cena powyżej.",
+    "fromRequest": "Cena tej rezerwacji została potwierdzona przy prośbie gościa. Aby ją zmienić, wpisz powyżej uzgodnioną cenę.",
+    "none": "Brak rabatu.",
+    "help": "Tylko od ceny wynajmu, w sumie, umowie i Przychodach. Uzgodniona cena ma pierwszeństwo."
+  },
+  "widgetRules": {
+    "title": "Zasady rezerwacji",
+    "months": "Ile miesięcy naprzód",
+    "minStay": "Minimalny pobyt, gdy podróż obejmuje kilka sezonów",
+    "rule": {
+      "pickup": "Sezon dnia odbioru",
+      "longest": "Najdłuższe ze wszystkich sezonów"
+    },
+    "minStayHelp": "Gdy podróż obejmuje sezony z różnym minimalnym pobytem: obowiązuje sezon dnia odbioru albo najdłuższe minimum ze wszystkich sezonów podróży.",
+    "help": "Goście mogą przeglądać terminy i prosić o nie do tylu miesięcy naprzód. Późniejsze dni i dni bez ceny dla pojazdu są pokazane jako niedostępne.",
+    "monthsInvalid": "Wpisz od 1 do 36 miesięcy.",
+    "save": "Zapisz zasady",
+    "saved": "Zasady zapisane.",
+    "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "testButton": "Przetestuj widget",
+    "testHelp": "Otwórz ten link, aby wypróbować widget jak gość. Działa 24 godziny. Prośby z niego są oznaczone TEST w Prośbach, nie są wysyłane e-maile, a usuniesz je jednym kliknięciem. Nie udostępniaj go."
   }
 }

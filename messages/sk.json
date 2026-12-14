@@ -89,12 +89,19 @@
     "subtitle": "Spravujte svoju flotilu karavanov s CamperFlow",
     "nameLabel": "Celé meno",
     "namePlaceholder": "Vaše celé meno",
+    "nameHelp": "Vaše meno. Uvidí ho váš tím.",
     "companyNameLabel": "Názov spoločnosti",
     "companyNamePlaceholder": "Názov vašej požičovne",
-    "emailLabel": "E-mail",
+    "companyNameHelp": "Názov, ktorý hostia uvidia v rezerváciách, e-mailoch a zmluvách.",
+    "emailLabel": "Váš e-mail (na prihlásenie)",
     "emailPlaceholder": "vas@email.com",
+    "emailHelp": "Vaše osobné prihlásenie. Použite vlastnú adresu, nie zdieľanú, aby ste neskôr mohli pridať tím.",
+    "companyEmailLabel": "E-mail firmy (vidia ho hostia)",
+    "companyEmailPlaceholder": "info@vasafirma.sk",
+    "companyEmailHelp": "Zobrazuje sa hosťom a používa sa pre e-maily k rezerváciám. Môže byť rovnaký ako prihlasovací; neskôr ho zmeníte v nastaveniach firmy.",
     "passwordLabel": "Heslo",
     "passwordPlaceholder": "Min. 8 znakov",
+    "passwordHelp": "Aspoň 8 znakov.",
     "submit": "Vytvoriť účet",
     "submitting": "Vytvára sa…",
     "success": "Účet bol vytvorený! Potvrďte e-mail a potom sa prihláste.",
@@ -141,7 +148,9 @@
     "addMember": "Pridať člena tímu",
     "overLimitBanner": "Niektorí členovia tímu prekračujú zahrnutý limit plánu.",
     "overLimitBannerLink": "Upgradovať plán",
-    "overLimitChip": "Nad limitom plánu"
+    "overLimitChip": "Nad limitom plánu",
+    "loginEmailHint": "Registrovali ste sa so zdieľanou adresou?",
+    "changeLoginEmail": "Zmeniť môj prihlasovací e-mail"
   },
   "vehicleDetail": {
     "notFound": {
@@ -165,7 +174,11 @@
     "status": {
       "ready": "Pripravené",
       "preparing": "Pripravuje sa",
-      "onRent": "V prenájme"
+      "onRent": "V prenájme",
+      "outOfService": "Mimo prevádzky",
+      "sold": "Predané",
+      "soldYear": "Predané {year}",
+      "archived": "Archivované"
     },
     "field": {
       "registration": "Evidenčné číslo",
@@ -326,7 +339,12 @@
       "syncInterval": "Interval synchronizácie",
       "never": "Nikdy",
       "lastSyncResult": "Výsledok poslednej synchronizácie",
-      "staleWarning": "Posledná synchronizácia je staršia ako 26 hodín — môže byť zastaraná"
+      "staleWarning": "Posledná synchronizácia je staršia ako 26 hodín — môže byť zastaraná",
+      "question": "Prijímate rezervácie na toto vozidlo aj inde (Booking.com, Airbnb, iný rezervačný systém)?",
+      "answerNo": "Nie, len v CamperFlow",
+      "answerYes": "Áno",
+      "noHelp": "Používate len rezervácie v CamperFlow? Tu nič nenastavujte. Ak chcete rezervácie z CamperFlow vidieť v inom kalendári, použite exportný odkaz na stránke vozidla.",
+      "yesHelp": "Vložte odkaz na kalendár vozidla (iCal, končí na .ics) z druhého systému. CamperFlow potom tieto dni zablokuje, aby nevznikla dvojitá rezervácia."
     },
     "icalExport": {
       "title": "Export kalendára (iCal)",
@@ -339,7 +357,8 @@
       "replaced": "Nový odkaz vytvorený. Nahraďte starý všade, kde ste ho použili.",
       "none": "Zatiaľ žiadny odkaz na export. Admin ho môže vytvoriť.",
       "error": "Uloženie zlyhalo. Skúste to znova."
-    }
+    },
+    "plateToFollow": "EČV bude doplnené"
   },
   "bookings": {
     "backToDashboardArrow": "Späť na dashboard",
@@ -1059,7 +1078,9 @@
           "label": "Fotografia vozidla (voliteľné)",
           "hint": "Nahrajte fotografiu vozidla",
           "selectedPrefix": "Vybrané: ",
-          "chooseFile": "Vybrať súbor"
+          "chooseFile": "Vybrať súbor",
+          "remove": "Odstrániť fotku",
+          "replace": "Vybrať inú fotku"
         },
         "field": {
           "name": "Názov vozidla *",
@@ -1079,7 +1100,9 @@
           "vehicleCategory": "Kategória vozidla",
           "vehicleCategoryMotorhome": "Obytný automobil",
           "vehicleCategoryCampervan": "Campervan",
-          "vehicleCategoryCaravan": "Karavan"
+          "vehicleCategoryCaravan": "Karavan",
+          "registrationPlateOptional": "EČV",
+          "plateHelp": "Ešte nie je prihlásené? Nechajte prázdne a EČV doplňte neskôr. Rezervácie fungujú aj tak."
         },
         "status": {
           "ready": "Pripravené",
@@ -1126,6 +1149,10 @@
       "undo": "Späť",
       "saveError": "Nepodarilo sa uložiť. Skúste to znova.",
       "steps": {
+        "documents": {
+          "title": "Nahrajte svoje dokumenty",
+          "help": "Začnite tu: nahrajte nájomné podmienky, zmluvu a cenník. CamperFlow ich prečíta a vyplní, čo dokáže, do ďalších krokov; každú hodnotu skontrolujete."
+        },
         "company": {
           "title": "Údaje o firme",
           "help": "Názov, adresa, kontaktný e-mail a logo. Hostia ich vidia na každej stránke."
@@ -1144,11 +1171,11 @@
         },
         "terms": {
           "title": "Obchodné podmienky",
-          "help": "Nahrajte alebo napíšte podmienky prenájmu. Hostia ich prijmú pri rezervácii."
+          "help": "Dôrazne odporúčané: nahrajte alebo napíšte nájomné podmienky. Hostia ich prijmú pri rezervácii."
         },
         "contract": {
           "title": "Nájomná zmluva",
-          "help": "Zmluva, ktorú hostia podpíšu digitálne pred prevzatím."
+          "help": "Zmluva, ktorú hostia podpíšu na tablete pri odovzdaní. Potrebná len pri podpise na tablete; pri papierových zmluvách tento krok preskočte."
         },
         "checklists": {
           "title": "Skontrolujte checklisty",
@@ -1160,7 +1187,7 @@
         },
         "team": {
           "title": "Pozvite tím",
-          "help": "Pridajte ľudí, ktorí odovzdávajú a preberajú vozidlá."
+          "help": "Pridajte ľudí, ktorí odovzdávajú a preberajú vozidlá. Pracujete sami? Ťuknite na „Zatiaľ som na to sám/sama“."
         },
         "notifications": {
           "title": "Zapnite upozornenia",
@@ -1180,8 +1207,39 @@
           "item1": "Vložte widget na web a vyberte analytický nástroj (Tag Manager alebo Google Analytics).",
           "item2": "Zapnite „odkiaľ prichádzajú dopyty“ a pridajte jeden riadok do cookie lišty.",
           "item3": "Raz za týždeň či dva: Prehľady → Export a súbor nahrajte do Google Ads."
+        },
+        "addons": {
+          "title": "Vyberte si doplnky",
+          "help": "Každý balík obsahuje prevádzku, checklisty, odovzdávky a stránky pre hostí. Dva doplnky odomknú viac. Počas skúšobného obdobia sú oba zapnuté, takže si môžete vyskúšať všetko; pri predplatení si vyberiete, ktoré si necháte."
         }
-      }
+      },
+      "justMe": "Zatiaľ som na to sám/sama",
+      "banner": {
+        "step": "Krok nastavenia",
+        "stepOf": "Krok nastavenia {step} z {of}",
+        "back": "Späť na sprievodcu nastavením"
+      },
+      "addons": {
+        "online_booking": {
+          "name": "Online rezervácie",
+          "unlocks": "Odomkne: rezervačný widget na vašom webe, ceny a sezóny, doplnky a balíčky, žiadosti o rezerváciu, zľavové kódy a analytiku.",
+          "forWho": "Pre vás, ak majú hostia na vašom webe vidieť ceny a žiadať o termíny."
+        },
+        "digital_contracts": {
+          "name": "Digitálne zmluvy",
+          "unlocks": "Odomkne: podmienky, ktoré hostia prijmú pri rezervácii, zmluvy podpísané na tablete pri odovzdaní a balík dôkazov.",
+          "forWho": "Pre vás, ak už nechcete tlačiť zmluvy."
+        },
+        "state": {
+          "on": "Zapnuté",
+          "off": "Vypnuté"
+        },
+        "trial": "Skúšobné obdobie: zostáva {days} dní"
+      },
+      "lockedTitle": "Potrebuje doplnok",
+      "lockedHelp": "Tieto kroky sa zobrazia, keď bude ich doplnok zapnutý.",
+      "lockedReason": "Súčasť doplnku {addon}. Zapnite ho vo Vašom balíku, aby ste to mohli nastaviť.",
+      "lockedOpen": "Zobraziť Váš balík"
     },
     "bookingBlockWarning": {
       "message": "Toto vozidlo je zatvorené alebo blokované od {from} do {to} ({reason}). Ak to tak chcete, môžete aj tak uložiť.",
@@ -1551,7 +1609,8 @@
       "ready": "Pripravené",
       "preparing": "Pripravuje sa",
       "onRent": "V prenájme",
-      "liveLabel": "Aktuálny stav vozidla"
+      "liveLabel": "Aktuálny stav vozidla",
+      "outOfService": "Mimo prevádzky"
     },
     "buttons": {
       "edit": "Upraviť",
@@ -1569,7 +1628,16 @@
     },
     "overLimitBanner": "Niektoré vozidlá prekračujú zahrnutý limit plánu.",
     "overLimitBannerLink": "Upgradovať plán",
-    "overLimitChip": "Nad limitom plánu"
+    "overLimitChip": "Nad limitom plánu",
+    "plateToFollow": "EČV bude doplnené",
+    "lifecycle": {
+      "sold": "Predané",
+      "soldYear": "Predané {year}",
+      "archived": "Archivované",
+      "tabActive": "Aktívne ({count})",
+      "tabRetired": "Predané a archivované ({count})",
+      "noneRetired": "Žiadne predané ani archivované vozidlá."
+    }
   },
   "staffVehicleEdit": {
     "title": "Upraviť vozidlo",
@@ -1630,7 +1698,24 @@
     "vehicleCategoryCaravan": "Karavan",
     "maxWeightLabel": "Najväčšia prípustná hmotnosť (kg)",
     "seatsLabel": "Miesta na sedenie",
-    "berthsLabel": "Miesta na spanie"
+    "berthsLabel": "Miesta na spanie",
+    "childBerthsLabel": "Z toho pre dieťa",
+    "plateHelp": "Ešte nie je prihlásené? Nechajte prázdne a EČV doplňte neskôr.",
+    "lifecycle": {
+      "label": "Stav vozidla",
+      "active": "Aktívne",
+      "sold": "Predané",
+      "archived": "Archivované",
+      "activeHint": "Aktívne vozidlá sa dajú rezervovať a počítajú sa do vášho plánu.",
+      "retiredHint": "Vozidlo zmizne z Prevádzky, rezervačného widgetu, nových rezervácií, pripomienok a z počtu vo vašom pláne. Minulé rezervácie, klienti a prehľady zostávajú.",
+      "soldOn": "Predané dňa",
+      "archivedOn": "Archivované dňa",
+      "note": "Poznámka (nepovinné)",
+      "notePlaceholder": "napr. predané súkromnému kupcovi",
+      "deleteBlocked": "Toto vozidlo má rezervácie, preto ho nemožno vymazať: história rezervácií by vozidlo stratila. Označte ho radšej ako predané.",
+      "markAsSold": "Označiť ako predané",
+      "futureBookings": "Toto vozidlo má ešte {n} budúcich rezervácií. Pred označením ako predané alebo archivované ich presuňte na iné vozidlo (alebo zrušte):"
+    }
   },
   "staffTeamNew": {
     "checkingPermissions": "Kontrola oprávnení…",
@@ -1727,7 +1812,8 @@
   },
   "guestFaq": {
     "title": "Často kladené otázky",
-    "empty": "Zatiaľ neboli pridané žiadne často kladené otázky."
+    "empty": "Zatiaľ neboli pridané žiadne často kladené otázky.",
+    "moreQuestions": "Ďalšie otázky? Pozrite si naše FAQ"
   },
   "guestHelp": {
     "title": "Pomoc a návody",
@@ -1855,19 +1941,16 @@
       "beforeReturnChecklist": "Jedna položka na riadok; hostia si ich odškrtnú na stránke vrátenia. Nadpis pridáte tak, že riadok ukončíte dvojbodkou, napr. „Vnútri:“."
     },
     "placeholders": {
-      "bringItems": "Posteľná bielizeň\nUteráky\nKempingové stoličky",
-      "contactPhone": "+49 30 12345678",
-      "whatsappNumber": "+49 30 12345678",
-      "phonePlaceholder": "+49 30 12345678",
-      "beforeArrival": "Čo by si mali hostia pripraviť pred príchodom…",
-      "pickupInfo": "Kde nájsť kľúče, prístupové kódy, parkovanie…",
-      "beforeReturn": "Čo by mali hostia urobiť pred vrátením vozidla…",
-      "returnInfo": "Kde odovzdať kľúče, očakávania ohľadom upratovania…",
-      "includedItems": "Zoznam položiek zahrnutých v prenájme…",
-      "rulesAndTips": "Prevádzkové pravidlá, tipy na cestu…",
-      "nearbyPlaceLabel": "Označenie (napr. Supermarket)",
-      "returnNotes": "Ďalšie pokyny k vráteniu…",
-      "helpIntro": "Krátky úvodný text zobrazený na vrchu kontaktnej karty Pomoc & Návody…"
+      "suggested": "Nižšie sú vyplnené navrhované texty. Pokojne ich upravte; uložia sa po stlačení Uložiť.",
+      "intro": "Slová v {zložených zátvorkách} sa hosťom doplnia z vašich nastavení; riadok sa vynechá, ak hodnota ešte nie je nastavená:",
+      "pickup_time": "čas vyzdvihnutia",
+      "return_time": "čas vrátenia",
+      "address": "vaša adresa",
+      "map_link": "odkaz na mapu",
+      "phone": "vaše telefónne číslo",
+      "licence_years": "koľko rokov musí mať vodič preukaz",
+      "deposit": "výška kaucie",
+      "deposit_return": "kedy sa kaucia vráti"
     },
     "faq": {
       "helper": "Často kladené otázky zobrazené hosťom v ich portáli prenájmu.",
@@ -1956,6 +2039,20 @@
       "guide": "Návod a otázky",
       "features": "Funkcie pre hostí",
       "languages": "Jazyky"
+    },
+    "depositReturn": {
+      "label": "Kaucia vrátená do (dní)",
+      "working": "Pracovné dni",
+      "help": "Použije sa v texte k vráteniu ({deposit_return}). Nechajte prázdne, ak to neuvádzate."
+    },
+    "faqUrl": {
+      "label": "Stránka FAQ na vašom webe (nepovinné)",
+      "help": "Hostia uvidia „Ďalšie otázky? Pozrite si naše FAQ“ s týmto odkazom."
+    },
+    "included": {
+      "fromExtras": "Doplnené z vašich bezplatných doplnkov (Ceny → Doplnky). Upravte podľa seba; uloží sa tlačidlom Uložiť.",
+      "yourFree": "Vaše bezplatné doplnky: {names}",
+      "add": "{count, plural, one {Pridať # chýbajúci bezplatný doplnok} few {Pridať # chýbajúce bezplatné doplnky} other {Pridať # chýbajúcich bezplatných doplnkov}}"
     }
   },
   "staffCompany": {
@@ -2028,7 +2125,9 @@
       "fileTooLarge": "Súbor loga musí byť menší ako 2 MB",
       "loadFailed": "Načítanie nastavení spoločnosti zlyhalo. Obnovte prosím stránku.",
       "uploadLogoFailed": "Nahranie loga zlyhalo",
-      "saveSettingsFailed": "Uloženie nastavení spoločnosti zlyhalo"
+      "saveSettingsFailed": "Uloženie nastavení spoločnosti zlyhalo",
+      "checkField": "Skontrolujte „{field}“ na karte „{tab}“.",
+      "sectionNotSaved": "Neuložené: {section}. Pozrite správu v tejto časti."
     },
     "success": {
       "saved": "Nastavenia spoločnosti úspešne uložené!"
@@ -2062,20 +2161,20 @@
         "customWindowHelper": "Pre rezervácie s vlastnou dohodou, napríklad platba pri prevzatí. Zobrazuje sa na stránke rezervácie."
       },
       "preArrival": {
-        "label": "Zapnúť správové pripomienky pred príchodom",
-        "helper": "Odosiela sa deň pred prevzatím.",
-        "windowLabel": "Okno pripomienky (dní pred prevzatím)",
-        "windowHelper": "Zobrazovať túto rezerváciu v zozname pripomienok toľko dní pred prevzatím.",
-        "templateLabel": "Šablóna správy",
+        "label": "Pripomenúť mi napísať hosťovi pred prevzatím",
+        "helper": "CamperFlow túto správu sám neposiela. Rezervácia sa zobrazí v Prevádzke s pripravenou správou a vy ju jedným ťuknutím pošlete cez WhatsApp.",
+        "windowLabel": "Pripomenúť toľko dní pred prevzatím",
+        "windowHelper": "Príklad: 2 → prevzatie v sobotu, pripomienka od štvrtka, kým správu nepošlete.",
+        "templateLabel": "Správa pre hosťa",
         "templateHelper": "Dostupné zástupné symboly: '{customer_name}', '{vehicle_name}', '{booking_code}', '{pickup_date}', '{return_date}', '{guest_link}', '{map_link}'",
         "templatePlaceholder": "Ahoj '{customer_name}', prevzatie vozidla '{vehicle_name}' je zajtra…"
       },
       "returnPrep": {
-        "label": "Zapnúť správové pripomienky na prípravu vrátenia",
-        "helper": "Odosiela sa deň pred vrátením.",
-        "windowLabel": "Okno pripomienky (dní pred vrátením)",
-        "windowHelper": "Zobrazovať túto rezerváciu v zozname pripomienok toľko dní pred vrátením.",
-        "templateLabel": "Šablóna správy",
+        "label": "Pripomenúť mi napísať hosťovi pred vrátením",
+        "helper": "CamperFlow túto správu sám neposiela. Rezervácia sa zobrazí v Prevádzke s pripravenou správou a vy ju jedným ťuknutím pošlete cez WhatsApp.",
+        "windowLabel": "Pripomenúť toľko dní pred vrátením",
+        "windowHelper": "Príklad: 1 → vrátenie v nedeľu, pripomienka od soboty, kým správu nepošlete.",
+        "templateLabel": "Správa pre hosťa",
         "templateHelper": "Dostupné zástupné symboly: '{customer_name}', '{vehicle_name}', '{booking_code}', '{pickup_date}', '{return_date}', '{guest_link}', '{map_link}'",
         "templatePlaceholder": "Ahoj '{customer_name}', vrátenie vozidla '{vehicle_name}' je zajtra…"
       },
@@ -2094,7 +2193,28 @@
       },
       "moreOptions": "Ďalšie možnosti",
       "fewerOptions": "Menej možností",
-      "editMessage": "Upraviť správu"
+      "editMessage": "Upraviť správu",
+      "msg": {
+        "ready": "Toto je pripravená správa. Nechajte ju tak, alebo ju upravte podľa seba.",
+        "insert": "Vložiť:",
+        "reset": "Použiť pripravenú správu",
+        "preview": "Toto dostane hosť (príklad):",
+        "ph": {
+          "customer_name": "Meno hosťa",
+          "vehicle_name": "Vozidlo",
+          "pickup_date": "Dátum prevzatia",
+          "return_date": "Dátum vrátenia",
+          "guest_link": "Odkaz na stránku cesty",
+          "booking_code": "Číslo rezervácie",
+          "map_link": "Odkaz na mapu"
+        },
+        "sample": {
+          "customer_name": "Anna",
+          "vehicle_name": "Camper 1",
+          "pickup_date": "14. júna 2027",
+          "return_date": "21. júna 2027"
+        }
+      }
     },
     "extrasCatalog": {
       "title": "Katalóg doplnkov",
@@ -2183,7 +2303,9 @@
     },
     "unsaved": "Neuložené zmeny",
     "discard": "Zahodiť",
-    "sectionsSaveOwn": "Sekcie s vlastným tlačidlom Uložiť sa ukladajú samostatne."
+    "saveAllHint": "Jedno uloženie pre všetky karty tejto stránky.",
+    "leaveConfirm": "Na tejto stránke máte neuložené zmeny. Odísť bez uloženia?",
+    "tabUnsaved": "neuložené zmeny"
   },
   "guestEmergency": {
     "noCodeTitle": "Žiadny kód rezervácie",
@@ -2223,7 +2345,30 @@
     "badgeActive": "Aktívna",
     "badgeInactive": "Neaktívna",
     "badgeSystem": "CF predvolená",
-    "actionViewEdit": "Zobraziť/Upraviť"
+    "actionViewEdit": "Zobraziť/Upraviť",
+    "walkthrough": {
+      "open": "Ako fungujú kontrolné zoznamy",
+      "title": "Kontrolné zoznamy v 4 krokoch",
+      "close": "Skryť",
+      "what": {
+        "title": "Na čo slúžia.",
+        "text": "Zoznamy k rezervácii sa vypĺňajú pri každej rezervácii: Odovzdanie, keď si hosť vozidlo preberá, Vrátenie, keď sa vráti. Zoznamy k vozidlu slúžia na prípravu a kontrolu vozidla medzi cestami."
+      },
+      "items": {
+        "title": "Otvorte jeden a pozrite si položky.",
+        "text": "Ťuknite na Zobraziť/Upraviť. Každú položku môžete zmeniť, presunúť alebo odstrániť a pridať vlastné, napr. „Plná plynová fľaša“."
+      },
+      "ready": {
+        "title": "Pripravené zoznamy (CF predvolená)",
+        "text": "si nechávajú názov a typ, ale položky môžete meniť. Nepotrebujete niektorý? Vypnite ho (Neaktívna)."
+      },
+      "own": {
+        "title": "Chcete niečo iné?",
+        "text": "Cez „+ Vytvoriť šablónu“ si urobte vlastný zoznam a pripravený, ktorý nahrádza, vypnite."
+      },
+      "done": "Ste spokojní? Vráťte sa a odškrtnite tento krok.",
+      "back": "Späť na sprievodcu nastavením"
+    }
   },
   "newChecklistTemplate": {
     "loading": "Načítavanie…",
@@ -2874,7 +3019,8 @@
         "failed": "Niečo sa pokazilo. Nič sa neodoslalo; skúste znova."
       },
       "cannotPick": "Odhlásil(a) sa z ponúk alebo je označený(á) „nekontaktovať“"
-    }
+    },
+    "importButton": "Importovať klientov"
   },
   "staffCustomerDetail": {
     "notFound": "Zákazník nenájdený.",
@@ -3066,7 +3212,9 @@
       "unavailable": "Nedostupné"
     },
     "calendar": {
-      "pickupSelected": "Dátum vyzdvihnutia zvolený — teraz kliknite na dátum vrátenia"
+      "pickupSelected": "Dátum vyzdvihnutia zvolený — teraz kliknite na dátum vrátenia",
+      "prev": "Skôr",
+      "next": "Neskôr"
     },
     "enquiry": {
       "ctaButton": "Overiť dostupnosť / Dopyt",
@@ -3101,6 +3249,7 @@
       "total": "Spolu vrátane DPH",
       "note": "Iba odhad. Konečná cena sa potvrdí s vašou rezerváciou.",
       "minStay": "Minimálny pobyt pre tieto dátumy: {n, plural, one {# noc} few {# noci} other {# nocí}}.",
+      "minStayDays": "Minimálny pobyt pre tieto dátumy: {n, plural, one {# deň} few {# dni} other {# dní}}.",
       "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noci} other {# nocí}} viac",
       "extensionDays": "{name} × {pieces}: o {count, plural, one {# deň} few {# dni} other {# dní}} viac",
       "rebookDiscount": "Vracajúci sa hosť −{percent} %"
@@ -3124,6 +3273,7 @@
         "disabled": "Žiadosti o rezerváciu momentálne nie sú dostupné.",
         "invalid_dates": "Skontrolujte prosím dátumy.",
         "minStay": "Minimálny pobyt pre tieto dátumy je {n, plural, one {# noc} few {# noci} other {# nocí}}.",
+        "minStayDays": "Minimálny pobyt pre tieto dátumy je {n, plural, one {# deň} few {# dni} other {# dní}}.",
         "terms_required": "Pre odoslanie žiadosti prosím potvrďte súhlas s obchodnými podmienkami.",
         "terms_outdated": "Obchodné podmienky boli práve aktualizované. Obnovte prosím stránku a potvrďte novú verziu.",
         "adults": "Zadajte počet dospelých (aspoň 1).",
@@ -3150,9 +3300,39 @@
         "needsAsk": "Vyžaduje {name} – opýtajte sa nás",
         "onRequest": "Na požiadanie – požičovňa to potvrdí"
       },
-      "payInFull": "Pri rezervácii tak krátko pred vyzdvihnutím sa platí celá cena pri rezervácii."
+      "payInFull": "Pri rezervácii tak krátko pred vyzdvihnutím sa platí celá cena pri rezervácii.",
+      "code": {
+        "label": "Zľavový kód",
+        "apply": "Použiť",
+        "remove": "Odstrániť",
+        "invalid": "Tento kód nie je platný.",
+        "applied": "Kód použitý: {name}",
+        "notBetter": "Tento kód sa nehodí na túto cestu, alebo je iná zľava už výhodnejšia.",
+        "limited": "Príliš veľa pokusov. Skúste to znova o pár minút."
+      },
+      "steps": {
+        "label": "Kroky",
+        "trip": "Vaša cesta",
+        "extras": "Doplnky",
+        "details": "Vaše údaje"
+      },
+      "addContact": "+ Pridať telefón alebo správu (voliteľné)",
+      "testSuccess": "Testovacia žiadosť uložená. V Žiadostiach je označená TEST a neodoslali sa žiadne e-maily."
     },
-    "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu."
+    "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",
+    "pickReturn": "Teraz ťuknite na dátum vrátenia.",
+    "testBanner": "Testovací režim: žiadosti z tejto stránky sú označené TEST a neposielajú sa žiadne e-maily.",
+    "phoneVan": "Vyberte vozidlo",
+    "search": {
+      "go": "Hľadať",
+      "errorDates": "Vyberte dátum vyzdvihnutia a neskorší dátum vrátenia.",
+      "errorWindow": "Rezervácie sú možné od dnes po posledný dátum v kalendári.",
+      "free": "Voľné vo vašom termíne",
+      "freeFor": "Voľné vo vašom termíne · {total}",
+      "minStay": "Minimálny pobyt {n} nocí pre tento termín",
+      "taken": "V tomto termíne nedostupné",
+      "choose": "Požiadať o toto vozidlo"
+    }
   },
   "staffPricing": {
     "title": "Ceny",
@@ -3167,7 +3347,7 @@
     "cancel": "Zrušiť",
     "general": {
       "title": "Všeobecné",
-      "helper": "Za noc alebo za deň, mena a či hostia vidia ceny v rezervačnom widgete.",
+      "helper": "Vaša mena a či hostia vidia ceny v rezervačnom widgete.",
       "perNight": "Za noc",
       "perDay": "Za deň",
       "currency": "Mena",
@@ -3190,11 +3370,12 @@
       "deleted": "Sezóna odstránená",
       "confirmDelete": "Odstrániť sezónu \"{name}\" a jej ceny?",
       "addRange": "+ Pridať ďalšie obdobie",
-      "removeRange": "Odstrániť obdobie"
+      "removeRange": "Odstrániť obdobie",
+      "minMoved": "Minimálny pobyt sa nastavuje pre každé vozidlo a sezónu na karte Ceny."
     },
     "prices": {
       "title": "Ceny vozidiel",
-      "helper": "Ceny {unit} v {currency}. Ak sezónu necháte prázdnu, použije sa základná cena.",
+      "helper": "Ceny {unit} v {currency}. Jedna karta na vozidlo: cena a minimálny pobyt pre každú sezónu.",
       "base": "Základná cena ({unit})",
       "minNights": "Minimálny počet nocí",
       "useBase": "Základná cena",
@@ -3204,7 +3385,17 @@
       "noSeasonsYet": "Zatiaľ žiadne sezóny: každé vozidlo má základnú cenu.",
       "seasonColumns": "Každá sezóna má vlastný stĺpec; prázdne políčko = základná cena.",
       "createSeason": "Vytvoriť sezónu",
-      "editSeasons": "Upraviť sezóny"
+      "editSeasons": "Upraviť sezóny",
+      "minDays": "Minimálny počet dní",
+      "copied": "Ceny vozidla {name} sú skopírované do všetkých vozidiel. Uložte ich tlačidlom Uložiť ceny.",
+      "copyAll": "Kopírovať do všetkých vozidiel",
+      "when": "Kedy",
+      "price": "Cena ({unit})",
+      "sameAsDefault": "Ako predvolená: {price}",
+      "outside": "Dátumy mimo sezón",
+      "allDates": "Všetky dátumy",
+      "allYear": "Vaše sezóny pokrývajú celý rok, takže samostatná predvolená cena nie je potrebná.",
+      "seasonRows": "Každá sezóna je riadok v karte každého vozidla; prázdny riadok použije predvolenú hodnotu."
     },
     "errors": {
       "overlap": "Táto sezóna sa prekrýva s inou sezónou.",
@@ -3212,7 +3403,8 @@
       "noPermission": "Ceny môžu meniť iba administrátori.",
       "saveFailed": "Uloženie zlyhalo. Skúste to znova.",
       "seasonRequired": "Zadajte názov, prvý a posledný deň.",
-      "endBeforeStart": "Posledný deň musí byť rovnaký alebo neskorší ako prvý deň."
+      "endBeforeStart": "Posledný deň musí byť rovnaký alebo neskorší ako prvý deň.",
+      "minNeedsPrice": "{vehicle}, {season}: zadajte cenu, aby ste mohli nastaviť minimálny pobyt pre túto sezónu."
     },
     "charges": {
       "save": "Uložiť",
@@ -3251,7 +3443,7 @@
       },
       "fees": {
         "title": "Poplatky",
-        "helper": "Automaticky sa pridajú ku každej rezervácii, napríklad servisný alebo upratovací poplatok.",
+        "helper": "Pridávajú sa ku každej rezervácii automaticky: servisný poplatok, poplatok za upratovanie a pod. Kilometre navyše sú hneď nižšie.",
         "empty": "Zatiaľ žiadne poplatky.",
         "add": "Pridať poplatok"
       },
@@ -3289,8 +3481,8 @@
     },
     "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže hostia tieto ceny zatiaľ nevidia. Môžete si ich nastaviť už teraz; pre aktiváciu kontaktujte CamperFlow.",
     "catalog": {
-      "title": "Katalóg doplnkov",
-      "helper": "Všetko, čo k rezervácii požičiavate alebo ponúkate: vybavenie, služby a vylepšenia. Ceny nastavíte nižšie v časti Doplnky.",
+      "title": "2–3. Vaše doplnky: najprv zadarmo, potom platené",
+      "helper": "Pridajte všetko, čo požičiavate alebo ponúkate: vybavenie, služby, vylepšenia. Každý doplnok má cenu priamo vo svojej karte: „Zadarmo“ pre to, čo je zahrnuté, alebo cenu za rezerváciu či za deň.",
       "categories": "Kategórie",
       "categoryName": "Názov novej kategórie",
       "addCategory": "Pridať kategóriu",
@@ -3347,6 +3539,17 @@
         "removed": "Fotka odstránená",
         "invalid": "Použite obrázok JPEG, PNG alebo WebP.",
         "failed": "Fotku sa nepodarilo uložiť."
+      },
+      "details": "Podrobnosti",
+      "hideDetails": "Skryť podrobnosti",
+      "priceAfterName": "Najprv uložte názov; cena sa zobrazí práve tu.",
+      "groups": {
+        "unpriced": "Zatiaľ bez ceny",
+        "unpricedHelp": "Hostia si ich online nevyberú, kým nemajú cenu (alebo „Zadarmo“) a zaškrtnuté „Ponúkať online“.",
+        "free": "Zahrnuté zadarmo",
+        "freeHelp": "Ku každému prenájmu bez poplatku; hostia to vidia ako zahrnuté.",
+        "paid": "Platené doplnky",
+        "paidHelp": "Hostia si ich vyberú pri rezervácii; nižšie ich môžete spojiť do balíkov."
       }
     },
     "stock": {
@@ -3428,8 +3631,17 @@
       "prices": "Ceny",
       "extras": "Doplnky a poplatky",
       "rules": "Pravidlá",
-      "seasons": "Sezóny"
-    }
+      "seasons": "Sezóny",
+      "discounts": "Zľavy"
+    },
+    "unit": {
+      "title": "Ako účtujete?",
+      "help": "Odpovedzte najprv: každá cena nižšie je za noc alebo za deň.",
+      "saved": "Uložené",
+      "nightExample": "vyzdvihnutie po, vrátenie st = 2 noci",
+      "dayExample": "vyzdvihnutie po, vrátenie st = 3 dni (rátajú sa oba dni)"
+    },
+    "extrasOrder": "Nastavte ich v tomto poradí: 1. poplatky, ktoré platí každá rezervácia, 2. čo je zahrnuté zadarmo, 3. doplnky, za ktoré hostia platia, 4. balíky z platených doplnkov. Kaucia sa nastavuje v Nastaveniach firmy → Platby."
   },
   "bookingRequestEmail": {
     "subject": "Vaša žiadosť o rezerváciu – {company}",
@@ -3525,7 +3737,18 @@
     },
     "estimateDiffers": "Odhad poslaný s touto žiadosťou sa líši od dnešnej ceny. Pred potvrdením skontrolujte cenu.",
     "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“.",
-    "source": "Zdroj"
+    "source": "Zdroj",
+    "discount": {
+      "label": "Zľava",
+      "percent": "{name}: −{percent} % z prenájmu",
+      "amount": "{name}: −{amount} z prenájmu"
+    },
+    "test": {
+      "badge": "TEST žiadosť (cez odkaz Otestovať widget, bez e-mailov)",
+      "delete": "Zmazať testovaciu žiadosť",
+      "deleted": "Testovacia žiadosť zmazaná.",
+      "deleteFailed": "Testovaciu žiadosť sa nepodarilo zmazať."
+    }
   },
   "staffNotifications": {
     "back": "Späť",
@@ -3915,7 +4138,7 @@
       "unknown_box": "Neznáme políčko {key}.",
       "unknown_extra": "Žiadna položka v Cenníku nemá kód pre zmluvu „{key}“."
     },
-    "warning": "Zverejnenú verziu nemožno zmeniť. Už podpísané zmluvy si ponechajú verziu, s ktorou boli podpísané.",
+    "warning": "Novú verziu môžete zverejniť kedykoľvek. Kým sa s ňou nevytvorí zmluva, môžete ju aj vymazať; už vytvorené zmluvy si ponechajú svoju verziu.",
     "preview": "Ukážka PDF",
     "publish": "Zverejniť",
     "publishing": "Zverejňujem…",
@@ -3946,7 +4169,8 @@
       "generic": "Niečo sa pokazilo. Skúste to znova.",
       "preview": "Ukážku sa nepodarilo vytvoriť.",
       "title": "Zadajte názov."
-    }
+    },
+    "draftLoaded": "Návrh vytvorený z vašej zmluvy. Skontrolujte ho cez „Náhľad PDF“, opravte, čo nesedí, a potom Zverejniť."
   },
   "staffTerms": {
     "back": "Späť na nastavenia firmy",
@@ -3959,7 +4183,7 @@
       "docTitle": "Názov",
       "docTitlePlaceholder": "napr. Všeobecné zmluvné podmienky 2026",
       "file": "PDF súbor (max. 4 MB)",
-      "warning": "Zverejnenú verziu nemožno zmeniť ani vymazať. Pred zverejnením súbor skontrolujte.",
+      "warning": "Novú verziu môžete zverejniť kedykoľvek. Kým ju hosť neprijme, môžete ju aj vymazať; potom zostáva ako dôkaz toho, s čím súhlasil.",
       "publish": "Zverejniť",
       "publishing": "Zverejňuje sa…"
     },
@@ -3972,7 +4196,16 @@
       "current": "Aktuálna od {from}",
       "retired": "Platila {from} – {to}",
       "view": "Zobraziť PDF",
-      "older": "Staršie verzie ({n})"
+      "older": "Staršie verzie ({n})",
+      "delete": "Vymazať",
+      "stopUsing": "Prestať používať",
+      "confirmDelete": "Vymazať túto verziu? Ide to len vtedy, ak ju žiadny hosť neprijal a žiadna zmluva ju nepoužíva.",
+      "confirmStop": "Prestať používať túto verziu? Hostia (pri zmluvách personál) v tomto jazyku žiadnu neuvidia, kým nezverejníte novú.",
+      "deleted": "Vymazané.",
+      "deletedRestored": "Vymazané. Predchádzajúca verzia znova platí (teraz verzia {version}).",
+      "stopped": "Ukončené. Novú verziu môžete zverejniť kedykoľvek.",
+      "inUse": "Hostia už túto verziu prijali alebo podpísali, preto zostáva ako dôkaz. Namiesto toho zverejnite novú verziu.",
+      "actionFailed": "Nepodarilo sa. Skúste znova."
     },
     "languages": {
       "sk": "Slovenčina",
@@ -4688,7 +4921,7 @@
     "pause": "pozastaviť",
     "resume": "obnoviť",
     "remove": "Odstrániť",
-    "addTitle": "Pridať termíny",
+    "addTitle": "Pridať alebo zmeniť jednotlivé časy",
     "kind": "Typ",
     "time": "Čas začiatku",
     "capacity": "Rezervácií na termín",
@@ -4704,6 +4937,18 @@
       "values": "Skontrolujte čas, počet rezervácií (1–50), dni a hodiny (0–336).",
       "duplicate": "Tieto termíny už existujú.",
       "save": "Uloženie sa nepodarilo."
+    },
+    "gen": {
+      "title": "Vytvorte si časy",
+      "helper": "Zadajte, kedy odovzdávate vozidlá a ako dlho trvá jedno odovzdanie. CamperFlow vytvorí časy pre zaškrtnuté dni. Jednotlivé časy môžete nižšie pozastaviť alebo odstrániť.",
+      "pickupFrom": "Prevzatia od",
+      "pickupTo": "Prevzatia do",
+      "returnFrom": "Vrátenia od",
+      "returnTo": "Vrátenia do",
+      "minutes": "Jedno odovzdanie trvá (minúty)",
+      "staff": "Ľudia na odovzdanie v rovnakom čase",
+      "replace": "Nahradiť moje súčasné časy",
+      "create": "Vytvoriť časy"
     }
   },
   "autoTranslate": {
@@ -4723,30 +4968,6 @@
     "errorSave": "Nepodarilo sa uložiť. Skúste to znova."
   },
   "documentImport": {
-    "title": "Zrýchlite nastavenie z vašich dokumentov",
-    "help": "Nahrajte svoje obchodné podmienky alebo nájomnú zmluvu (PDF, Word alebo text, najviac 3 súbory). Navrhneme z nich nastavenia; každé skontrolujete a uložíte len to, čo zaškrtnete.",
-    "read": "Prečítať dokumenty",
-    "reading": "Číta sa… (do minúty)",
-    "privacy": "Súbory sa prečítajú raz a neukladajú sa. Do OpenAI sa posiela len ich text, aby sa našli nastavenia.",
-    "foundTitle": "Toto sme našli: zaškrtnite, čo je správne",
-    "notesTitle": "Ďalej vo vašich dokumentoch (pre informáciu, neukladá sa)",
-    "noneFound": "Nenašlo sa nič dostatočne jasné. Nastavenia nižšie môžete vyplniť ručne.",
-    "now": "Teraz: {value}",
-    "empty": "prázdne",
-    "save": "Uložiť vybrané",
-    "saved": "Uložené. Stránka sa znovu načíta s novými hodnotami.",
-    "errors": {
-      "invalid": "Vyberte 1 až 3 súbory, každý do 5 MB.",
-      "failed": "Dokumenty sa teraz nepodarilo prečítať. Skúste to neskôr.",
-      "value": "Skontrolujte hodnotu „{field}“.",
-      "nothing": "Zaškrtnite aspoň jednu hodnotu na uloženie.",
-      "save": "Uloženie zlyhalo. Skontrolujte hodnoty a skúste znova.",
-      "notConfigured": "Čítanie dokumentov zatiaľ nie je zapnuté. Kontaktujte podporu CamperFlow."
-    },
-    "fileError": {
-      "unsupported": "{name}: tento typ súboru nie je podporovaný (použite PDF, Word .docx alebo .txt).",
-      "unreadable": "{name}: nenašiel sa text (naskenované PDF sa nedá prečítať)."
-    },
     "fields": {
       "company_name": "Názov firmy",
       "address": "Adresa",
@@ -4756,6 +4977,7 @@
       "pickup_time": "Čas vyzdvihnutia",
       "dropoff_time": "Čas vrátenia",
       "final_payment_due_days": "Doplatok splatný (dní pred vyzdvihnutím)",
+      "price_unit": "Cena za noc alebo za deň",
       "driver_min_age": "Minimálny vek vodiča",
       "driver_max_age": "Maximálny vek vodiča",
       "driver_min_licence_years": "Minimálne roky vodičského preukazu",
@@ -4844,36 +5066,6 @@
     "save": "Uložiť",
     "saved": "Uložené",
     "saveFailed": "Nepodarilo sa uložiť. Skúste to znova."
-  },
-  "documentCheck": {
-    "title": "Skontrolovať dokumenty voči nastaveniam",
-    "help": "Porovná, čo hovoria vaše zverejnené VOP a zmluva (vek vodiča, roky vodičského preukazu, časy vyzdvihnutia a vrátenia, splatnosť platby, údaje firmy), s nastaveniami v CamperFlow, aby si neodporovali. Môžete skontrolovať aj súbory pred zverejnením.",
-    "check": "Skontrolovať dokumenty",
-    "checking": "Kontroluje sa… (do minúty)",
-    "filesLabel": "Alebo najprv skontrolovať tieto súbory:",
-    "checked": "Skontrolované: {list}",
-    "allGood": "Vaše dokumenty a nastavenia sa zhodujú vo všetkom, čo oboje uvádzajú.",
-    "problemsTitle": "{count, plural, one {# vec na kontrolu} few {# veci na kontrolu} other {# vecí na kontrolu}}",
-    "setting": "Nastavenie v CamperFlow: {value}",
-    "source": {
-      "terms": "Vaše VOP uvádzajú: {value}",
-      "contract": "Vaša zmluva uvádza: {value}",
-      "upload": "Súbor uvádza: {value}"
-    },
-    "use": "Použiť {value}",
-    "docsDisagree": "Vaše dokumenty tu uvádzajú rôzne hodnoty. Opravte jeden z dokumentov.",
-    "orUpdate": "Alebo ponechajte nastavenie a upravte dokument.",
-    "matchesTitle": "{count, plural, one {# sa zhoduje} few {# sa zhodujú} other {# sa zhoduje}}",
-    "notMentioned": "Vo vašich dokumentoch sa nespomína: {list}",
-    "notSet": "nenastavené",
-    "saved": "{field} aktualizované.",
-    "errors": {
-      "noDocuments": "Nenašli sa zverejnené VOP ani zmluva. Najprv ich zverejnite alebo vyberte súbory na kontrolu.",
-      "invalid": "Vyberte najviac 3 súbory, každý do 5 MB.",
-      "failed": "Dokumenty sa teraz nepodarilo skontrolovať. Skúste to neskôr.",
-      "save": "Uloženie zlyhalo. Skúste znova.",
-      "notConfigured": "Kontrola dokumentov zatiaľ nie je zapnutá. Kontaktujte podporu CamperFlow."
-    }
   },
   "bookingArrival": {
     "title": "Údaje o príchode (od hosťa)",
@@ -5561,5 +5753,306 @@
     "marked": "{count, plural, one {# platba označená ako prijatá.} few {# platby označené ako prijaté.} other {# platieb označených ako prijaté.}}",
     "markedSome": "{ok} označené, {failed} zlyhalo. Skontrolujte ich v rezerváciách.",
     "failed": "Nepodarilo sa. Skúste to znova."
+  },
+  "yourDocuments": {
+    "title": "Vaše dokumenty",
+    "help": "Začnite tu: nahrajte svoje zmluvné podmienky (VOP) a/alebo nájomnú zmluvu. CamperFlow ich pre vás uschová, prečíta a vyplní čo najviac nastavení. Každú hodnotu skontrolujete: ✓ ponechať, alebo ✗ nesprávne a napíšete správnu.",
+    "step1": "1. Vyberte súbory",
+    "chooseHelp": "Jeden alebo viac súborov naraz (PDF, Word .docx alebo .txt, každý do 10 MB): VOP a zmluva spolu nájdu najviac. Stačí jeden jazyk; ďalšie jazyky nahrajte, len ak ich chcete ukázať hosťom.",
+    "kindLabel": "Čo to je?",
+    "languageLabel": "Jazyk",
+    "kinds": {
+      "terms": "Zmluvné podmienky (VOP)",
+      "contract": "Nájomná zmluva",
+      "price_list": "Cenník",
+      "other": "Iné"
+    },
+    "languages": {
+      "sk": "Slovenčina",
+      "en": "Angličtina",
+      "de": "Nemčina",
+      "pl": "Poľština",
+      "cs": "Čeština"
+    },
+    "removeFile": "Odstrániť {name}",
+    "upload": "{count, plural, one {Nahrať # súbor} few {Nahrať # súbory} other {Nahrať # súborov}}",
+    "uploading": "Nahráva sa…",
+    "startAgain": "Začať znova",
+    "uploaded": "Nahrané. Teraz zvoľte „Prečítať moje dokumenty“.",
+    "privacy": "Vaše súbory sú uložené súkromne pre vašu firmu (otvoriť ich môžu len vaši manažéri). Na prečítanie sa ich text pošle do OpenAI; nič iné sa nezdieľa.",
+    "step2": "2. Vaše uložené dokumenty",
+    "uploadedOn": "nahrané {date}",
+    "useAsTerms": "Ukázať hosťom ako moje VOP",
+    "termsTitle": "Všeobecné zmluvné podmienky",
+    "termsPublished": "Zverejnené pre hostí ako verzia {version}.",
+    "termsUnchanged": "Hostia už tento súbor vidia.",
+    "makeContract": "Vytvoriť z toho šablónu zmluvy",
+    "remove": "Odstrániť",
+    "confirmRemove": "Odstrániť {name}? Kedykoľvek ho môžete nahrať znova.",
+    "read": "Prečítať moje dokumenty",
+    "readAgain": "Prečítať znova",
+    "reading": "Číta sa… (do minúty)",
+    "step3": "3. Skontrolujte, čo sme našli",
+    "checkHelp": "Pri každej hodnote: ✓ ak je správna, ✗ ak je nesprávna (potom napíšte správnu).",
+    "checkedCount": "{done} z {total} skontrolovaných",
+    "acceptAll": "Všetko správne (✓ všetko)",
+    "keep": "Správne, ponechať",
+    "wrong": "Nesprávne, napíšem správnu hodnotu",
+    "keepLabel": "{field}: správne",
+    "wrongLabel": "{field}: nesprávne",
+    "typeRight": "Napíšte správnu hodnotu",
+    "now": "Teraz v CamperFlow: {value}",
+    "notSet": "nenastavené",
+    "matching": "Vo vašich nastaveniach už rovnaké: {list}",
+    "noneFound": "Nenašlo sa nič dosť jasné. Nastavenia môžete vyplniť ručne.",
+    "notesTitle": "Tiež vo vašich dokumentoch (pre informáciu, neukladá sa)",
+    "save": "Uložiť skontrolované hodnoty",
+    "saving": "Ukladá sa…",
+    "saved": "Uložené: {list}.",
+    "stillToCheck": "Ešte skontrolovať: {list}.",
+    "choices": {
+      "price_unit": {
+        "night": "Za noc",
+        "day": "Za deň"
+      }
+    },
+    "fileError": {
+      "unsupported": "{name}: tento typ súboru sa nedá prečítať (použite PDF, Word .docx alebo .txt).",
+      "unreadable": "{name}: nenašiel sa žiadny text (naskenované PDF sa nedá prečítať).",
+      "tooLarge": "{name}: väčší ako 10 MB."
+    },
+    "errors": {
+      "upload": "{count, plural, one {# súbor sa nepodarilo nahrať.} few {# súbory sa nepodarilo nahrať.} other {# súborov sa nepodarilo nahrať.}} Skúste znova.",
+      "remove": "Súbor sa nepodarilo odstrániť. Skúste znova.",
+      "read": "Dokumenty sa teraz nedajú prečítať. Skúste neskôr.",
+      "tooMany": "Naraz vyberte na prečítanie najviac {max} dokumentov.",
+      "notConfigured": "Čítanie dokumentov ešte nie je zapnuté. Kontaktujte podporu CamperFlow.",
+      "value": "Skontrolujte hodnotu „{field}“.",
+      "nothing": "Označte aspoň jednu hodnotu ✓, alebo ✗ a napíšte správnu.",
+      "save": "Nepodarilo sa uložiť. Skontrolujte hodnoty a skúste znova.",
+      "terms": "Súbor sa nepodarilo zverejniť pre hostí. Skúste znova.",
+      "termsTooLarge": "Toto PDF má viac ako 4 MB; VOP pre hostí musia byť menšie.",
+      "contract": "Z tejto zmluvy sa nepodarilo vytvoriť šablónu. Skúste znova."
+    }
+  },
+  "foundLists": {
+    "title": {
+      "faq": "Vyplniť FAQ za vás",
+      "extras": "Doplnky nájdené vo vašich dokumentoch",
+      "prices": "Ceny nájdené vo vašich dokumentoch"
+    },
+    "help": {
+      "faq": "CamperFlow prečíta vaše nahrané dokumenty alebo stránku FAQ na vašom webe a vypíše nájdené otázky. Označte ✓ čo chcete, ✗ čo nie.",
+      "extras": "Prečíta vaše nahrané dokumenty (VOP, cenník) a vypíše doplnky s cenou. Označené sa pridajú k vašim doplnkom.",
+      "prices": "Prečíta vaše nahrané dokumenty (cenník, VOP) a vypíše nájdené ceny. Pri každej skontrolujte vozidlo a sezónu."
+    },
+    "fromDocs": "Hľadať v mojich dokumentoch",
+    "fromUrl": "Importovať z webu",
+    "reading": "Číta sa…",
+    "nothing": "Nič sa nenašlo. Môžete to zadať ručne.",
+    "checked": "Skontrolované: {done} z {total}",
+    "acceptAll": "Prijať všetko",
+    "keep": "Ponechať",
+    "leaveOut": "Vynechať",
+    "added": "Pridané: {count}.",
+    "add": {
+      "faq": "{count, plural, one {Pridať # otázku} few {Pridať # otázky} other {Pridať # otázok}}",
+      "extras": "{count, plural, one {Vytvoriť # doplnok} few {Vytvoriť # doplnky} other {Vytvoriť # doplnkov}}",
+      "prices": "{count, plural, one {Vyplniť # cenu} few {Vyplniť # ceny} other {Vyplniť # cien}}"
+    },
+    "errors": {
+      "bad_url": "Skontrolujte adresu: musí začínať http:// alebo https://.",
+      "blocked_url": "Túto adresu CamperFlow nevie otvoriť. Použite verejnú adresu vášho webu.",
+      "unreachable": "Stránku sa nepodarilo otvoriť. Skontrolujte adresu a skúste znova.",
+      "too_large": "Stránka je na prečítanie príliš veľká.",
+      "not_html": "Na stránke nie je čitateľný text.",
+      "no_documents": "Zatiaľ nie sú nahrané žiadne dokumenty. Nahrajte ich v sprievodcovi nastavením (krok 1: Vaše dokumenty).",
+      "not_configured": "Čítanie teraz nie je dostupné.",
+      "failed": "Čítanie sa nepodarilo. Skúste znova.",
+      "price": "Skontrolujte ceny: každá potrebuje sumu nad 0 (alebo Zadarmo)."
+    },
+    "fields": {
+      "question": "Otázka",
+      "answer": "Odpoveď",
+      "name": "Názov",
+      "per": "Účtuje sa",
+      "price": "Cena",
+      "vehicle": "Vozidlo",
+      "allVans": "Všetky vozidlá",
+      "season": "Sezóna",
+      "minNights": "Minimum nocí"
+    },
+    "per": {
+      "free": "Zadarmo (v cene)",
+      "booking": "Raz za rezerváciu"
+    },
+    "pricesThenSave": "Vyplnené ceny sa zobrazia v kartách nižšie. Uložte ich tlačidlom Uložiť ceny.",
+    "faqThenSave": "Pridané otázky idú do FAQ ({lang}) nižšie. Uložte ich tlačidlom Uložiť zmeny."
+  },
+  "customerImport": {
+    "back": "Späť na klientov",
+    "title": "Import klientov (CSV)",
+    "intro": "Nahrajte export kontaktov z Bookingmood alebo akékoľvek CSV s menom a e-mailom alebo telefónom. Nič sa neuloží, kým nestlačíte Použiť. Existujúci klienti sa hľadajú podľa e-mailu, potom telefónu, nikdy podľa mena, a doplnia sa len ich prázdne polia.",
+    "managersOnly": "Klientov môžu importovať len manažéri.",
+    "choose": "Vybrať CSV súbor",
+    "chooseOther": "Vybrať iný súbor",
+    "working": "Spracúva sa…",
+    "format": {
+      "bookingmood_contacts": "{file}: kontakty Bookingmood, {lines} riadkov",
+      "csv": "{file}: CSV, {lines} riadkov"
+    },
+    "smsNote": "Súhlas so SMS v Bookingmood nie je súhlas s marketingom. Importovaní záujemcovia nedostanú ponukové e-maily, ak súbor nemá stĺpec so súhlasom s marketingom.",
+    "chip": {
+      "total": "{n} spolu",
+      "create": "{n} nových",
+      "update": "{n} doplniť",
+      "skip": "{n} preskočených",
+      "error": "{n} chýb"
+    },
+    "col": {
+      "name": "Meno",
+      "email": "E-mail",
+      "phone": "Telefón",
+      "company": "Firma",
+      "action": "Akcia",
+      "issue": "Poznámka"
+    },
+    "action": {
+      "create": "Nový",
+      "update": "Doplniť",
+      "skip": "Preskočiť",
+      "error": "Chyba"
+    },
+    "reason": {
+      "empty": "Bez mena, e-mailu aj telefónu",
+      "test": "Vyzerá ako testovací riadok (zaškrtnite, ak ho chcete importovať)",
+      "up_to_date": "Už je klient, nič nové",
+      "email_invalid": "E-mail nie je platný"
+    },
+    "warning": {
+      "phone_invalid": "Telefón nerozpoznaný, ponechaný prázdny",
+      "phone_placeholder": "Zástupný telefón, ponechaný prázdny",
+      "email_from_company": "E-mail prevzatý z poľa firma",
+      "no_contact": "Bez e-mailu a telefónu"
+    },
+    "merged": "Zlúčených {n} riadkov",
+    "fills": "Doplní: {fields}",
+    "optInYes": "Súhlas s marketingom: áno",
+    "optInNo": "Súhlas s marketingom: nie",
+    "field": {
+      "full_name": "meno",
+      "email": "e-mail",
+      "phone": "telefón",
+      "company_name": "firma",
+      "notes": "poznámky",
+      "address": "adresa",
+      "language": "jazyk",
+      "source_type": "zdroj",
+      "source_contact_id": "ID zdroja",
+      "source_created_at": "pôvodný dátum",
+      "marketing_opt_in": "súhlas s marketingom"
+    },
+    "pick": "Importovať {name}",
+    "apply": "Použiť {n} zmien",
+    "result": "Hotovo: {created} nových, {updated} doplnených, {unchanged} bez zmeny, {errors} chýb.",
+    "toCustomers": "Prejsť na klientov",
+    "errors": {
+      "tooBig": "Súbor je väčší ako 5 MB.",
+      "tooMany": "Súbor má viac ako 2 000 klientov. Rozdeľte ho a importujte po častiach.",
+      "unknownFormat": "Tento súbor nie je rozpoznaný. Potrebuje hlavičku so stĺpcom meno (alebo meno a priezvisko) a e-mail alebo telefón.",
+      "readFailed": "Súbor sa nepodarilo prečítať.",
+      "applyFailed": "Import zlyhal. Neuložilo sa nič alebo len časť; otvorte súbor znova a uvidíte, čo zostáva."
+    }
+  },
+  "discounts": {
+    "title": "Zľavy",
+    "helper": "Pridajte vlastné zľavy pre rezervačný widget: dlhý prenájom, skorá rezervácia, last minute alebo termínová akcia. Znižujú len cenu prenájmu (nie doplnky ani poplatky). Ak sa hodí viac zliav, platí len najväčšia, vrátane zľavy pre vracajúcich sa hostí.",
+    "addonNote": "Zľavy sa zobrazujú v rezervačnom widgete, ktorý potrebuje doplnok Online rezervácie.",
+    "empty": "Zatiaľ žiadne zľavy.",
+    "add": "Pridať zľavu",
+    "edit": "Upraviť",
+    "delete": "Vymazať",
+    "confirmDelete": "Natrvalo vymazať?",
+    "active": "Aktívna",
+    "name": "Názov pre hostí",
+    "namePlaceholder": "napr. Týždenný prenájom",
+    "kindLabel": "Typ",
+    "kind": {
+      "long_stay": "Dlhý prenájom",
+      "early_booking": "Skorá rezervácia",
+      "last_minute": "Last minute",
+      "dates": "Termíny vyzdvihnutia",
+      "code": "Zľavový kód"
+    },
+    "valueType": "Zľava v",
+    "percent": "% z prenájmu",
+    "amount": "Pevná suma ({currency})",
+    "value": "Hodnota",
+    "minNights": "Od koľkých nocí",
+    "minDaysAhead": "Rezervované aspoň toľko dní pred vyzdvihnutím",
+    "maxDaysAhead": "Vyzdvihnutie do toľkých dní od rezervácie",
+    "pickupFrom": "Vyzdvihnutie od",
+    "pickupTo": "Vyzdvihnutie do",
+    "vans": "Vozidlá",
+    "vansHelper": "Nič nezaškrtnuté = všetky vozidlá.",
+    "validFrom": "Akcia platí od",
+    "validTo": "Akcia platí do",
+    "validHelper": "Nepovinné: dni, kedy sa dá s touto zľavou rezervovať. Prázdne = vždy.",
+    "save": "Uložiť zľavu",
+    "cancel": "Zrušiť",
+    "saved": "Zľava uložená.",
+    "deleted": "Zľava vymazaná.",
+    "note": "Zmeny platia len pre nové žiadosti. Percentuálna zľava je najviac 50 %; pevná suma nikdy nepresiahne cenu prenájmu.",
+    "errors": {
+      "values": "Skontrolujte hodnoty: názov, hodnota nad 0 (najviac 50 %) a podmienka pre tento typ.",
+      "save": "Nepodarilo sa uložiť. Skúste znova.",
+      "codeTaken": "Zľavu s týmto kódom už máte."
+    },
+    "summary": {
+      "minNights": "od {n} nocí",
+      "early": "rezervované {n}+ dní vopred",
+      "lastMinute": "vyzdvihnutie do {n} dní",
+      "pickup": "vyzdvihnutie {from} – {to}",
+      "allVans": "všetky vozidlá",
+      "valid": "akcia {from} – {to}",
+      "uses": "použitý {n}×",
+      "usesOf": "použitý {n} / {max}"
+    },
+    "code": "Kód",
+    "maxUses": "Max. použití (voliteľné)",
+    "minNightsOptional": "Min. nocí (voliteľné)",
+    "codeHelper": "Hostia zadajú kód v rezervačnom widgete. Písmená, číslice, - a _ (3–30). Použitie sa počíta, kým je žiadosť čakajúca alebo potvrdená. Kód sa nikdy verejne nezobrazuje."
+  },
+  "bookingDiscount": {
+    "title": "Zľava",
+    "type": "Typ",
+    "value": "Zľava",
+    "note": "Poznámka (voliteľné)",
+    "invalid": "Zadajte zľavu nad 0 (najviac 50 %).",
+    "saved": "Zľava uložená.",
+    "cleared": "Zľava odstránená.",
+    "applied": "Zľava {amount} z prenájmu je zahrnutá v celkovej cene.",
+    "notCounted": "Nezapočítané: celková cena nepochádza z cenníka.",
+    "agreedWins": "Platí dohodnutá cena vyššie.",
+    "fromRequest": "Cena tejto rezervácie bola potvrdená pri žiadosti hosťa. Ak ju chcete zmeniť, zadajte vyššie dohodnutú cenu.",
+    "none": "Bez zľavy.",
+    "help": "Len z ceny prenájmu, v celkovej cene, zmluve a v Príjmoch. Dohodnutá cena má prednosť."
+  },
+  "widgetRules": {
+    "title": "Pravidlá rezervácií",
+    "months": "Koľko mesiacov dopredu",
+    "minStay": "Minimálny pobyt, keď cesta prechádza sezónami",
+    "rule": {
+      "pickup": "Sezóna dňa vyzdvihnutia",
+      "longest": "Najdlhšie zo všetkých sezón"
+    },
+    "minStayHelp": "Ak cesta zasahuje do sezón s rôznym minimálnym pobytom: platí sezóna dňa vyzdvihnutia alebo najdlhšie minimum zo všetkých sezón cesty.",
+    "help": "Hostia môžu prezerať a žiadať o termíny až toľko mesiacov dopredu. Neskoršie dni a dni bez ceny pre vozidlo sa zobrazia ako nedostupné.",
+    "monthsInvalid": "Zadajte 1 až 36 mesiacov.",
+    "save": "Uložiť pravidlá",
+    "saved": "Pravidlá uložené.",
+    "saveFailed": "Uloženie zlyhalo. Skúste znova.",
+    "testButton": "Otestovať widget",
+    "testHelp": "Otvorte tento odkaz a vyskúšajte widget ako hosť. Platí 24 hodín. Žiadosti cez neho sú v Žiadostiach označené TEST, neposielajú sa e-maily a zmažete ich jedným klikom. Nezdieľajte ho."
   }
 }

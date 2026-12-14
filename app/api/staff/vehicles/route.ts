@@ -44,6 +44,7 @@ export async function POST(request: NextRequest) {
         .from('vehicles')
         .select('id', { count: 'exact', head: true })
         .eq('company_id', callerProfile.company_id)
+        .eq('lifecycle_status', 'active')
 
       if ((vehicleCount ?? 0) >= vehicleLimit) {
         return NextResponse.json({ error: 'vehicle_limit_reached' }, { status: 402 })
@@ -62,7 +63,7 @@ export async function POST(request: NextRequest) {
       .insert({
         company_id: callerProfile.company_id,
         name,
-        registration_plate,
+        registration_plate: typeof registration_plate === 'string' && registration_plate.trim() ? registration_plate.trim() : null,
         vehicle_category: vehicle_category ?? 'motorhome',
         make,
         model,

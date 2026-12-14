@@ -31,15 +31,15 @@ test('seasons tab first and by default; the prices tab has only the price table'
   await expect(page.getByTestId('add-fee')).toHaveCount(0);
   await expect(page.getByTestId('save-general')).toHaveCount(0);
 
-  const table = page.getByTestId('vehicle-prices-table');
-  if (await table.count()) {
-    const rows = table.locator('tbody tr[data-testid^="vehicle-prices-"]');
-    expect(await rows.count()).toBeGreaterThan(0);
-    // Every row has the base price and minimum nights inputs, labelled for screen readers.
-    const first = rows.first();
-    await expect(first.locator('input[data-testid^="base-price-"]')).toHaveAttribute('aria-label', /:/);
-    await expect(first.locator('input[data-testid^="base-min-"]')).toHaveCount(1);
+  // Item 26: one card per van; every season row has a price and a minimum stay, labelled for screen readers.
+  const cards = page.getByTestId('vehicle-prices-cards').locator('[data-testid^="vehicle-prices-"]');
+  if (await cards.count()) {
+    const first = cards.first();
+    await expect(first.locator('input[data-testid^="season-price-"], input[data-testid^="base-price-"]').first()).toHaveAttribute('aria-label', /:/);
+    expect(await first.locator('input[data-testid^="season-min-"], input[data-testid^="base-min-"]').count()).toBeGreaterThan(0);
   }
+  // "How do you charge?" is asked above the tabs, not on the Rules tab.
+  await expect(page.getByTestId('price-unit')).toBeVisible();
 });
 
 test('tabs switch the sections and follow the address', async ({ page }) => {
@@ -63,4 +63,25 @@ test('tabs switch the sections and follow the address', async ({ page }) => {
   await page.goto('about:blank');
   await page.goto(`/${LOCALE}/staff/pricing#extras-catalog`);
   await expect(page.getByTestId('pricing-tab-extras')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
+});
+
+test('Extras tab: fees first, then the extras with their price in their own card, then packages', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/pricing#extras`);
+  await expect(page.getByTestId('extras-order')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('add-fee')).toBeVisible({ timeout: 30_000 });
+  const headings = await page.locator('h2').allInnerTexts();
+  const at = (re: RegExp) => headings.findIndex((h) => re.test(h));
+  expect(at(/^1\. Fees/)).toBeGreaterThanOrEqual(0);
+  expect(at(/^2–3\. Your extras/)).toBeGreaterThan(at(/^1\. Fees/));
+  expect(at(/^4\. /)).toBeGreaterThan(at(/^2–3\. Your extras/));
+  // Every extra in the catalogue carries its price card (no separate price list further down).
+  const catalog = page.getByTestId('extras-catalog');
+  const extras = catalog.locator('[data-testid^="catalog-extra-"][data-extra-id]');
+  const n = await extras.count();
+  for (let i = 0; i < Math.min(n, 3); i++) {
+    await expect(extras.nth(i).locator('[data-testid="charge-amount"]')).toHaveCount(1);
+  }
+  // Mileage (extra kilometres) sits with the fees now, not on Rules.
+  await page.getByTestId('pricing-tab-rules').click();
+  await expect(page.getByTestId('save-general')).toBeVisible();
 });

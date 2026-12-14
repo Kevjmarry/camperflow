@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import type { CSSProperties, ChangeEvent, FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import PageContainer from "@/components/PageContainer";
 import BackLink from "@/components/staff/BackLink";
@@ -33,6 +34,7 @@ interface Vehicle {
   max_weight_kg: number | null;
   seats: number | null;
   berths: number | null;
+  child_berths?: number | null;
   notes: string | null;
   status: "ready" | "preparing" | "on_rent";
   photo_url: string | null;
@@ -40,6 +42,9 @@ interface Vehicle {
   hold_reason: string | null;
   youtube_url: string | null;
   latest_odometer: number | null;
+  lifecycle_status?: string | null;
+  retired_at?: string | null;
+  retired_note?: string | null;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -82,6 +87,10 @@ export default function EditVehiclePage({
   const [uploading, setUploading] = useState(false);
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Delete refused because the van has bookings: offer "Mark as sold" instead.
+  const [deleteBlocked, setDeleteBlocked] = useState(false);
+  // Marking a van sold / archived is refused while it still has future bookings (Kevin 2026-12-13).
+  const [futureBookings, setFutureBookings] = useState<{ id: string; booking_number: string | null; pickup_at: string | null }[]>([]);
 
   const [formData, setFormData] = useState<VehicleFormData>({
     name: "",
@@ -97,11 +106,15 @@ export default function EditVehiclePage({
     max_weight_kg: "",
     seats: "",
     berths: "",
+    child_berths: "",
     notes: "",
     photo_url: "",
     operational_hold: false,
     hold_reason: "",
     youtube_url: "",
+    lifecycle_status: "active",
+    retired_at: "",
+    retired_note: "",
   });
 
   // ── Calendar sync state ────────────────────────────────────────────────────
@@ -188,11 +201,15 @@ export default function EditVehiclePage({
           max_weight_kg: vehicleData.max_weight_kg?.toString() || "",
           seats: vehicleData.seats?.toString() || "",
           berths: vehicleData.berths?.toString() || "",
+          child_berths: vehicleData.child_berths?.toString() || "",
           notes: vehicleData.notes || "",
           photo_url: vehicleData.photo_url || "",
           operational_hold: vehicleData.operational_hold ?? false,
           hold_reason: vehicleData.hold_reason ?? "",
           youtube_url: vehicleData.youtube_url ?? "",
+          lifecycle_status: vehicleData.lifecycle_status ?? "active",
+          retired_at: vehicleData.retired_at ?? "",
+          retired_note: vehicleData.retired_note ?? "",
         });
       } catch {
         setError(t("loadFailed"));
@@ -466,12 +483,31 @@ export default function EditVehiclePage({
     e.preventDefault();
     setSaving(true);
     setError(null);
+    setFutureBookings([]);
     try {
+      if (formData.lifecycle_status !== "active") {
+        const { data: future, error: futureError } = await supabase
+          .from("bookings")
+          .select("id, booking_number, pickup_at")
+          .eq("vehicle_id", vehicleId)
+          .eq("company_id", companyId ?? "")
+          .gte("return_at", new Date().toISOString())
+          .not("status", "in", "(cancelled,blocked)")
+          .order("pickup_at")
+          .limit(20);
+        if (futureError) throw futureError;
+        if (future && future.length > 0) {
+          setFutureBookings(future as { id: string; booking_number: string | null; pickup_at: string | null }[]);
+          setSaving(false);
+          setTimeout(() => document.getElementById("vehicle-future-bookings")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+          return;
+        }
+      }
       const { error: updateError } = await supabase
         .from("vehicles")
         .update({
           name: formData.name,
-          registration_plate: formData.registration_plate,
+          registration_plate: formData.registration_plate.trim() || null,
           vehicle_category: formData.vehicle_category,
           make: formData.make || null,
           model: formData.model || null,
@@ -483,6 +519,7 @@ export default function EditVehiclePage({
           max_weight_kg: formData.max_weight_kg ? parseInt(formData.max_weight_kg) : null,
           seats: formData.seats ? parseInt(formData.seats) : null,
           berths: formData.berths !== "" ? parseInt(formData.berths) : null,
+          child_berths: formData.child_berths !== "" ? parseInt(formData.child_berths) : null,
           notes: formData.notes || null,
           photo_url: formData.photo_url || null,
           operational_hold: formData.operational_hold,
@@ -490,8 +527,14 @@ export default function EditVehiclePage({
             ? formData.hold_reason.trim()
             : null,
           youtube_url: formData.youtube_url.trim() || null,
+          lifecycle_status: formData.lifecycle_status,
+          retired_at: formData.lifecycle_status !== "active" ? (formData.retired_at || null) : null,
+          retired_note: formData.lifecycle_status !== "active" && formData.retired_note.trim()
+            ? formData.retired_note.trim().slice(0, 500)
+            : null,
         })
-        .eq("id", vehicleId);
+        .eq("id", vehicleId)
+        .eq("company_id", companyId ?? "");
       if (updateError) throw updateError;
       router.push(`/${locale}/staff/vehicles`);
       router.refresh();
@@ -503,21 +546,51 @@ export default function EditVehiclePage({
   };
 
   const handleDelete = async () => {
+    setError(null);
+    setDeleteBlocked(false);
+    // A van with bookings is never deleted (its history would lose the van); offer
+    // "Mark as sold" instead. The database refuses it too (migration 170).
+    const { count } = await supabase
+      .from("bookings")
+      .select("id", { count: "exact", head: true })
+      .eq("vehicle_id", vehicleId)
+      .eq("company_id", companyId ?? "");
+    if ((count ?? 0) > 0) {
+      setDeleteBlocked(true);
+      return;
+    }
     if (!confirm(t("confirmDelete"))) return;
     setDeleting(true);
-    setError(null);
     try {
       const { error: deleteError } = await supabase
         .from("vehicles")
         .delete()
-        .eq("id", vehicleId);
-      if (deleteError) throw deleteError;
+        .eq("id", vehicleId)
+        .eq("company_id", companyId ?? "");
+      if (deleteError) {
+        if (deleteError.message?.includes("vehicle_has_bookings")) {
+          setDeleteBlocked(true);
+          setDeleting(false);
+          return;
+        }
+        throw deleteError;
+      }
       router.push(`/${locale}/staff/vehicles`);
       router.refresh();
     } catch {
       setError(t("deleteFailed"));
       setDeleting(false);
     }
+  };
+
+  const markAsSold = () => {
+    setDeleteBlocked(false);
+    setFormData((prev) => ({
+      ...prev,
+      lifecycle_status: "sold",
+      retired_at: prev.retired_at || new Date().toLocaleDateString("en-CA"),
+    }));
+    setTimeout(() => document.getElementById("vehicle-lifecycle")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
   };
 
   // ── Calendar sync handlers ─────────────────────────────────────────────────
@@ -657,6 +730,35 @@ export default function EditVehiclePage({
           )}
 
           {error && <div style={errorBoxStyle}>{error}</div>}
+          {futureBookings.length > 0 && (
+            <div id="vehicle-future-bookings" data-testid="vehicle-future-bookings" data-count={futureBookings.length} style={errorBoxStyle}>
+              <p style={{ margin: 0 }}>{t("lifecycle.futureBookings", { n: futureBookings.length })}</p>
+              <ul style={{ margin: "var(--space-2) 0 0", paddingLeft: "var(--space-5)" }}>
+                {futureBookings.map((b) => (
+                  <li key={b.id}>
+                    <Link href={`/${locale}/staff/bookings/${b.id}`} style={{ color: "inherit", textDecoration: "underline" }}>
+                      {b.booking_number ?? b.id.slice(0, 8)}
+                    </Link>
+                    {b.pickup_at ? ` · ${new Date(b.pickup_at).toLocaleDateString(locale)}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {deleteBlocked && (
+            <div data-testid="vehicle-delete-blocked" style={errorBoxStyle}>
+              <p style={{ margin: 0 }}>{t("lifecycle.deleteBlocked")}</p>
+              <button
+                type="button"
+                data-testid="vehicle-mark-sold"
+                className="btn btn-secondary"
+                onClick={markAsSold}
+                style={{ marginTop: "var(--space-2)", minHeight: "40px" }}
+              >
+                {t("lifecycle.markAsSold")}
+              </button>
+            </div>
+          )}
 
           <VehicleEditForm
             formData={formData}

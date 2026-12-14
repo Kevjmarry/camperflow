@@ -55,6 +55,6 @@ test('the Add-ons page shows Online booking as enabled, and Pricing shows no "no
   await expect(card).toHaveAttribute('data-enabled', 'true', { timeout: 15_000 });
 
   await page.goto(`/${LOCALE}/staff/pricing#extras`);
-  await expect(page.getByTestId('extras-catalog-link')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('extras-order')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('pricing-addon-off')).toHaveCount(0);
 });

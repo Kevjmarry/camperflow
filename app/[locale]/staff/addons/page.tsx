@@ -4,6 +4,7 @@ import { useState, useEffect, FormEvent } from "react";
 import Link from "next/link";
 import WidgetEmbedBuilder from "@/components/staff/WidgetEmbedBuilder";
 import WebmasterLinkButton from "@/components/staff/WebmasterLinkButton";
+import WidgetRulesCard from "@/components/staff/WidgetRulesCard";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
@@ -89,6 +90,7 @@ export default function AddonsPage() {
           .from("vehicles")
           .select("id, name, registration")
           .eq("company_id", company.id)
+          .eq("lifecycle_status", "active")
           .order("name"),
       ]);
       if (settings) {
@@ -621,6 +623,13 @@ export default function AddonsPage() {
                       />
                     ) : null}
                   </div>
+
+                  {/* 176: booking window, minimum-stay rule and the staff test link */}
+                  {company?.id && onlineBookingEnabled && (
+                    <div style={{ marginLeft: "calc(16px + var(--space-3))", minWidth: 0 }}>
+                      <WidgetRulesCard companyId={company.id} locale={locale} isAdmin={isAdmin} enabled={availabilityWidgetEnabled && bookingRequestsEnabled} />
+                    </div>
+                  )}
 
                   {/* 159: hand the website setup to the company's web person (secret link, 14 days) */}
                   {isAdmin && onlineBookingEnabled && (

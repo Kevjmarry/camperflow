@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, FormEvent } from 'react'
 import { useLocalToday } from '@/lib/hooks/useLocalToday'
 import { useLocale, useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
-import { quote, localName, formatMoney, isSkippable, type PricingData } from '@/lib/booking/pricing'
+import { quote, localName, formatMoney, isSkippable, type PricingData, type PricingDiscount } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import WidgetQuote from './WidgetQuote'
 import { termsPublicUrl } from '@/lib/legal/terms'
@@ -31,6 +31,8 @@ interface Props {
   prefill?: DayPrefill | null
   pricing: PricingData | null
   options: RequestOptions
+  /** Staff test link (176): the request is marked TEST and not emailed. */
+  testToken?: string | null
 }
 
 function hexToRgb(hex: string): string {
@@ -51,7 +53,7 @@ const LABEL_STYLE: React.CSSProperties = {
 const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules'] as const
 const DAY_MS = 86_400_000
 
-export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options }: Props) {
+export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
   const brandRgb = hexToRgb(primaryColor)
@@ -70,11 +72,17 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
+  const [showContact, setShowContact] = useState(false) // phone + message folded away (optional)
   const [website, setWebsite] = useState('') // honeypot: people never see or fill this
   const [termsAccepted, setTermsAccepted] = useState(false) // T&C (migration 105): never pre-ticked
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [submittedTest, setSubmittedTest] = useState(false) // sent through the staff test link (176)
   const [error, setError] = useState('')
+  // Discount code (migration 173): checked in the database; competes with the other discounts (best one wins).
+  const [codeInput, setCodeInput] = useState('')
+  const [codeDiscount, setCodeDiscount] = useState<(PricingDiscount & { code: string }) | null>(null)
+  const [codeState, setCodeState] = useState<'' | 'checking' | 'invalid' | 'limited'>('')
 
   const returnInputRef = useRef<HTMLInputElement>(null)
   const startedAt = useRef(0)
@@ -98,7 +106,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     setVehicleId(prefill.vehicleId)
     setPickupDate(prefill.pickupDate)
     setReturnDate(prefill.returnDate ?? '')
-    if (!prefill.returnDate) setTimeout(() => returnInputRef.current?.focus(), 100)
+    if (!prefill.returnDate && !prefill.quiet) setTimeout(() => returnInputRef.current?.focus(), 100)
   }, [prefill])
 
   const extraName = (id: string) => {
@@ -215,6 +223,24 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const packageOut = (id: string) => eqNow.packages.includes(id)
   const unavailableNote = <span data-testid="unavailable-note" style={{ display: 'block', fontSize: 12, color: '#b91c1c' }}>{t('request.unavailable')}</span>
 
+  // The code's discount joins the company's discounts; the calculator picks the biggest that fits.
+  const quotePricing = pricing && codeDiscount ? { ...pricing, discounts: [...(pricing.discounts ?? []), codeDiscount] } : pricing
+  const codeQuote = quotePricing && codeDiscount && vehicleId && pickupDate && returnDate > pickupDate
+    ? quote(quotePricing, { vehicleId, pickupDate, returnDate, extras: chosenExtras, packageId: chosenPackage || null, adults: nAdults || null, children: nChildren, packageSkip: chosenSkip, discountPercent: pricing?.rebook?.percent ?? null, autoDiscounts: true })
+    : null
+  // Before dates are chosen the code just shows as accepted.
+  const codeWins = !!codeDiscount && (!codeQuote || (codeQuote.ok && codeQuote.lines.some((l) => l.discountId === codeDiscount.id)))
+  const applyCode = async () => {
+    const code = codeInput.trim().toUpperCase()
+    if (!code) return
+    if (!/^[A-Z0-9_-]{3,30}$/.test(code)) { setCodeState('invalid'); return }
+    setCodeState('checking')
+    const { data } = await createClient().rpc('check_discount_code', { p_company_id: companyId, p_code: code })
+    const d = data as (PricingDiscount & { error?: string }) | null
+    if (d?.id) { setCodeDiscount({ ...d, value: Number(d.value), code }); setCodeState('') }
+    else setCodeState(d?.error === 'rate_limited' ? 'limited' : 'invalid') // too many wrong codes (migration 175)
+  }
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
@@ -228,7 +254,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (options.terms && !termsAccepted) { setError(t('request.terms.required')); return }
     if (pricing) {
       const q = quote(pricing, { vehicleId, pickupDate, returnDate })
-      if (!q.ok && q.reason === 'min_stay') { setError(t('request.errors.minStay', { n: q.minNights ?? 1 })); return }
+      if (!q.ok && q.reason === 'min_stay') {
+        // Per-day companies: the stored minimum is in nights; guests see it as days (nights + 1).
+        setError(pricing.unit === 'day' ? t('request.errors.minStayDays', { n: (q.minNights ?? 1) + 1 }) : t('request.errors.minStay', { n: q.minNights ?? 1 }))
+        return
+      }
     }
 
     setSubmitting(true)
@@ -244,12 +274,15 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           website, startedAt: startedAt.current,
           termsDocumentId: options.terms && termsAccepted ? options.terms.id : null,
           rebookCode: options.rebook?.code ?? null, // returning-guest discount (migration 125)
+          discountCode: codeDiscount?.code ?? null, // discount code (migration 173), checked again by the API
+          testToken, // staff test link (176): checked by the API; the request is marked TEST and not emailed
           attribution: getAttribution(), // where the request came from (158); kept only if the company allows it
         }),
       })
       const data = await res.json().catch(() => ({}))
       if (res.ok) {
         setSubmitted(true)
+        setSubmittedTest(data.test === true)
         postWidgetEvent('request_sent', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate, value: data.estimatedTotal, currency: data.currency })
       } else {
         const code = (SERVER_ERRORS as readonly string[]).includes(data.error) ? data.error : null
@@ -269,16 +302,59 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         borderRadius: 8, fontSize: 14, color: '#282828', lineHeight: 1.6,
       }}>
         <div style={{ fontWeight: 600, marginBottom: 4, fontSize: 15 }}>{t('request.successTitle')}</div>
-        {t('request.successMessage')}
+        {submittedTest ? <span data-testid="request-success-test">{t('request.testSuccess')}</span> : t('request.successMessage')}
       </div>
     )
   }
 
   const sectionTitle: React.CSSProperties = { fontSize: 14, fontWeight: 600, color: '#282828', margin: '0 0 8px' }
+  // Form layout (Kevin 2026-12-13): three numbered steps; on wide screens two columns with the price
+  // summary and the send button kept in view. All fields stay on one page (nothing hidden behind "Next").
+  const hasExtrasStep = visiblePackages.length > 0 || visibleExtras.length > 0
+  const tripDone = !!(vehicleId && pickupDate && returnDate > pickupDate && nAdults >= 1)
+  const detailsDone = !!(name.trim() && email.trim() && (!options.terms || termsAccepted))
+  const stepList = [
+    { key: 'trip', done: tripDone },
+    ...(hasExtrasStep ? [{ key: 'extras', done: tripDone }] : []),
+    { key: 'details', done: detailsDone },
+  ]
+  const stepNo = (key: string) => stepList.findIndex((x) => x.key === key) + 1
+  const stepHead = (key: string) => (
+    <h3 data-testid={`wf-step-${key}`} data-done={stepList.find((x) => x.key === key)?.done ? 'true' : 'false'}
+      style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, color: '#282828', margin: 0 }}>
+      <span aria-hidden style={{ width: 22, height: 22, borderRadius: 11, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12,
+        color: '#fff', background: stepList.find((x) => x.key === key)?.done ? '#15803d' : `rgb(${brandRgb})` }}>
+        {stepList.find((x) => x.key === key)?.done ? '✓' : stepNo(key)}
+      </span>
+      {t(`request.steps.${key}`)}
+    </h3>
+  )
+  const stepBox: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 16, padding: 16, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fff' }
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 520 }} noValidate data-testid="request-form">
+    <form onSubmit={handleSubmit} className="wf-grid" noValidate data-testid="request-form">
+      <style>{`
+        .wf-grid { display: flex; flex-direction: column; gap: 16px; max-width: 520px; }
+        .wf-main, .wf-summary { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        @media (min-width: 760px) {
+          .wf-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 24px; max-width: 920px; }
+          .wf-summary { position: sticky; top: 12px; }
+        }
+      `}</style>
+      <div className="wf-main">
+      <ol data-testid="wf-steps" aria-label={t('request.steps.label')}
+        style={{ display: 'flex', gap: 6, flexWrap: 'wrap', listStyle: 'none', padding: 0, margin: 0, fontSize: 12, color: '#6b7280' }}>
+        {stepList.map((x, i) => (
+          <li key={x.key} data-testid={`wf-steps-${x.key}`} data-done={x.done ? 'true' : 'false'} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {i > 0 && <span aria-hidden>›</span>}
+            <span style={{ fontWeight: 600, color: x.done ? '#15803d' : '#374151' }}>{x.done ? '✓' : i + 1}</span>
+            {t(`request.steps.${x.key}`)}
+          </li>
+        ))}
+      </ol>
 
+      <section style={stepBox} data-testid="wf-section-trip">
+      {stepHead('trip')}
       {vehicles.length > 1 && (
         <div>
           <label htmlFor="wf-vehicle" style={LABEL_STYLE}>
@@ -324,6 +400,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </div>
         {seats != null && <p style={{ margin: '4px 0 0', fontSize: 12, color: '#888' }}>{t('request.seatsNote', { n: seats })}</p>}
       </fieldset>
+      </section>
+
+      {hasExtrasStep && (
+      <section style={stepBox} data-testid="wf-section-extras">
+      {stepHead('extras')}
 
       {visiblePackages.length > 0 && (
         <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
@@ -443,17 +524,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           </div>
         </fieldset>
       )}
-
-      <WidgetQuote pricing={pricing} vehicleId={vehicleId} pickupDate={pickupDate} returnDate={returnDate}
-        extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames}
-        adults={nAdults || null} childCount={nChildren} packageSkip={chosenSkip} />
-
-      {pickupDate && isPayInFull(today, pickupDate, options.pay_in_full_days) && (
-        <p data-testid="wf-pay-in-full" style={{ margin: 0, fontSize: 13, color: '#374151', background: '#f3f4f6', borderRadius: 6, padding: '8px 10px' }}>
-          {t('request.payInFull')}
-        </p>
+      </section>
       )}
 
+      <section style={stepBox} data-testid="wf-section-details">
+      {stepHead('details')}
       <div>
         <label htmlFor="wf-name" style={LABEL_STYLE}>{t('enquiry.nameLabel')} <span style={{ color: '#ef4444' }}>*</span></label>
         <input id="wf-name" type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('enquiry.namePlaceholder')}
@@ -466,17 +541,26 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           style={INPUT_STYLE} required autoComplete="email" />
       </div>
 
-      <div>
-        <label htmlFor="wf-phone" style={LABEL_STYLE}>{t('enquiry.phoneLabel')}</label>
-        <input id="wf-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('enquiry.phonePlaceholder')}
-          style={INPUT_STYLE} autoComplete="tel" />
-      </div>
+      {showContact || phone || message ? (
+        <>
+          <div>
+            <label htmlFor="wf-phone" style={LABEL_STYLE}>{t('enquiry.phoneLabel')}</label>
+            <input id="wf-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('enquiry.phonePlaceholder')}
+              style={INPUT_STYLE} autoComplete="tel" />
+          </div>
 
-      <div>
-        <label htmlFor="wf-message" style={LABEL_STYLE}>{t('enquiry.messageLabel')}</label>
-        <textarea id="wf-message" value={message} onChange={e => setMessage(e.target.value)} placeholder={t('enquiry.messagePlaceholder')}
-          rows={3} style={{ ...INPUT_STYLE, resize: 'vertical', lineHeight: 1.5 }} />
-      </div>
+          <div>
+            <label htmlFor="wf-message" style={LABEL_STYLE}>{t('enquiry.messageLabel')}</label>
+            <textarea id="wf-message" value={message} onChange={e => setMessage(e.target.value)} placeholder={t('enquiry.messagePlaceholder')}
+              rows={3} style={{ ...INPUT_STYLE, resize: 'vertical', lineHeight: 1.5 }} />
+          </div>
+        </>
+      ) : (
+        <button type="button" data-testid="wf-add-contact" onClick={() => setShowContact(true)}
+          style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 13, color: `rgb(${brandRgb})`, textDecoration: 'underline', fontFamily: 'inherit' }}>
+          {t('request.addContact')}
+        </button>
+      )}
 
       {/* Honeypot: hidden from people and screen readers; bots tend to fill it in. */}
       <div aria-hidden="true" style={{ position: 'absolute', left: -10000, top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
@@ -499,6 +583,50 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           </span>
         </label>
       )}
+      </section>
+      </div>
+
+      <aside className="wf-summary" data-testid="wf-summary">
+      {pricing?.hasCodes && (
+        <div data-testid="wf-code" data-state={codeDiscount ? (codeWins ? 'applied' : 'not_better') : codeState || 'empty'}>
+          <label htmlFor="wf-code-input" style={LABEL_STYLE}>{t('request.code.label')}</label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input id="wf-code-input" data-testid="wf-code-input" type="text" value={codeInput} maxLength={30} autoComplete="off"
+              onChange={(e) => { setCodeInput(e.target.value); if (codeState === 'invalid' || codeState === 'limited') setCodeState('') }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); applyCode() } }}
+              disabled={!!codeDiscount} style={{ ...INPUT_STYLE, textTransform: 'uppercase' }} />
+            {codeDiscount ? (
+              <button type="button" data-testid="wf-code-remove" onClick={() => { setCodeDiscount(null); setCodeInput('') }}
+                style={{ padding: '8px 12px', fontSize: 13, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                {t('request.code.remove')}
+              </button>
+            ) : (
+              <button type="button" data-testid="wf-code-apply" onClick={applyCode} disabled={!codeInput.trim() || codeState === 'checking'}
+                style={{ padding: '8px 12px', fontSize: 13, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                {t('request.code.apply')}
+              </button>
+            )}
+          </div>
+          {(codeState === 'invalid' || codeState === 'limited') && (
+            <p data-testid="wf-code-msg" style={{ margin: '4px 0 0', fontSize: 12, color: '#b91c1c' }}>{t(codeState === 'limited' ? 'request.code.limited' : 'request.code.invalid')}</p>
+          )}
+          {codeDiscount && (
+            <p data-testid="wf-code-msg" style={{ margin: '4px 0 0', fontSize: 12, color: codeWins ? '#15803d' : '#6b7280' }}>
+              {codeWins ? t('request.code.applied', { name: codeDiscount.name }) : t('request.code.notBetter')}
+            </p>
+          )}
+        </div>
+      )}
+
+      <WidgetQuote pricing={quotePricing} vehicleId={vehicleId} pickupDate={pickupDate} returnDate={returnDate}
+        extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames}
+        adults={nAdults || null} childCount={nChildren} packageSkip={chosenSkip} />
+
+      {pickupDate && isPayInFull(today, pickupDate, options.pay_in_full_days) && (
+        <p data-testid="wf-pay-in-full" style={{ margin: 0, fontSize: 13, color: '#374151', background: '#f3f4f6', borderRadius: 6, padding: '8px 10px' }}>
+          {t('request.payInFull')}
+        </p>
+      )}
 
       {error && (
         <div role="alert" data-testid="request-error" style={{
@@ -518,6 +646,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           {submitting ? t('request.submitting') : t('request.submit')}
         </button>
       </div>
+      </aside>
     </form>
   )
 }

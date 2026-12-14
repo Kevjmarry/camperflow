@@ -85,15 +85,17 @@ test('retention setting: 1 to 365 days, not readable by anonymous visitors', asy
 });
 
 test('Company page: managers change the retention period', async ({ page }) => {
+  // Start from a known value, so 60 below is a change (only changes are saved).
+  await db.from('company_settings').update({ id_photo_retention_days: 30 }).eq('id', DEMO_COMPANY_ID);
   await page.goto(`/${LOCALE}/staff/company#id-photos`); // opens the Rental rules tab
   const section = page.getByTestId('id-photo-retention');
   await expect(section).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await section.getByTestId('id-photo-retention-days').fill('400');
-  await section.getByTestId('id-photo-retention-save').click();
+  await page.getByTestId('company-save-bar').locator('button[type="submit"]').click(); // the page's one Save
   await expect(section.getByTestId('id-photo-retention-msg')).toContainText('1 to 365');
 
   await section.getByTestId('id-photo-retention-days').fill('60');
-  await section.getByTestId('id-photo-retention-save').click();
+  await page.getByTestId('company-save-bar').locator('button[type="submit"]').click(); // the page's one Save
   await expect(section.getByTestId('id-photo-retention-msg')).toHaveText('Saved');
   await expect.poll(async () => (await db.from('company_settings').select('id_photo_retention_days').eq('id', DEMO_COMPANY_ID).single()).data?.id_photo_retention_days)
     .toBe(60);

@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ImportPreviewRow, NormalizedImportBooking } from '@/lib/bookings/import/types';
 import { provisionBookingChecklists } from '@/lib/checklists/provisionBookingChecklists';
 import { HANDOVER_STAGE_TYPES } from '@/lib/checklists/handoverStage';
+import { isPlaceholderName, isPlaceholderPhone } from '@/lib/customers/placeholders';
 
 // ── internal helpers ──────────────────────────────────────────────────────────
 
@@ -175,8 +176,8 @@ function validateNormalized(n: NormalizedImportBooking): string | null {
   if (!n.pickupAt) return 'Missing pickupAt';
   if (!n.returnAt) return 'Missing returnAt';
   if (!n.customerName?.trim()) return 'Missing customer_name';
-  // iCal feeds rarely carry a phone number — only enforce for structured CSV/JSON imports
-  if (n.sourceType !== 'ical' && !n.customerPhone?.trim()) return 'Missing customer_phone';
+  // No phone check: imported bookings are history from another system, which often has no phone
+  // (stored as ''). Bookings created in the app still require one (booking form).
   return null;
 }
 
@@ -253,8 +254,11 @@ async function findOrCreateCustomer(
   email: string | null,
 ): Promise<{ id: string; isNew: boolean } | null> {
   const trimmedEmail = email?.trim() || null;
-  const trimmedPhone = phone?.trim() || null;
-  const trimmedName = fullName?.trim() || null;
+  // Placeholder phone / name ("Unknown guest", +421 000 000 000) never identify a client:
+  // matching on them merged every unknown guest into one client.
+  const trimmedPhone = phone?.trim() && !isPlaceholderPhone(phone) ? phone.trim() : null;
+  const trimmedName = fullName?.trim() && !isPlaceholderName(fullName) ? fullName.trim() : null;
+  if (!trimmedEmail && !trimmedPhone && !trimmedName) return null;
 
   // Try email match first (most reliable)
   if (trimmedEmail) {

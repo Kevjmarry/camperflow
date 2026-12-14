@@ -29,9 +29,9 @@ export type ContractValues = Record<string, string | boolean>
 /** Groups for the template editor's field list (first part of the key). */
 export const FIELD_GROUPS = ['company', 'booking', 'renter', 'driver1', 'driver2', 'vehicle', 'rental', 'price', 'terms', 'sign', 'staff'] as const
 
-/** One priced line of the booking (rental, fee, extra or package). */
+/** One priced line of the booking (rental, fee, extra, package, or the manual discount of migration 174). */
 export interface ContractLine {
-  kind: 'rental' | 'fee' | 'extra' | 'package'
+  kind: 'rental' | 'fee' | 'extra' | 'package' | 'discount'
   code: string | null // the company's contract code for this charge, if any
   name: string
   qty: number
@@ -44,6 +44,9 @@ export interface ContractSource {
   /** The rental company itself (Company page): name, address, email, registration and VAT ids. */
   company?: { name?: string | null; address?: string | null; email?: string | null; registration_id?: string | null; vat_id?: string | null } | null
   bookingNumber: string
+  /** The company's price unit (Pricing). 'day': the pickup and return days both count, so
+   *  {{rental.days}} is nights + 1 (Mon to Wed = 3 days). Default 'night'. */
+  priceUnit?: 'night' | 'day'
   pickupAt: string | null // ISO
   returnAt: string | null
   customer: { name: string | null; email: string | null; phone: string | null }
@@ -57,7 +60,7 @@ export interface ContractSource {
   drivers: { full_name: string; licence_number: string | null }[]
   vehicle: {
     name?: string | null; make?: string | null; model?: string | null; year?: number | null; plate?: string | null; vin?: string | null
-    max_weight_kg?: number | null; seats?: number | null; berths?: number | null; has_gps?: boolean | null
+    max_weight_kg?: number | null; seats?: number | null; berths?: number | null; child_berths?: number | null; has_gps?: boolean | null
   } | null
   defaults: { pickupPlace: string | null; pickupTime: string | null; returnTime: string | null } // times HH:MM[:SS]
   /** What was booked, priced. Empty when the booking has no price breakdown. */
@@ -77,6 +80,8 @@ export interface ContractSource {
 export const NOT_APPLICABLE = '—'
 
 const s = (v: unknown) => (v === null || v === undefined ? '' : String(v).trim())
+
+const CHILD_WORD: Record<string, string> = { en: 'child', sk: 'dieťa', cs: 'dítě', de: 'Kind', pl: 'dziecko' }
 
 function date(iso: string | null | Date, locale: string, timeZone: string): string {
   if (!iso) return ''
@@ -117,7 +122,8 @@ export function buildContractValues(src: ContractSource): ContractValues {
   const v = src.vehicle
   const [d1, d2] = src.drivers
   const address = [s(r?.street), [s(r?.postal_code), s(r?.city)].filter(Boolean).join(' '), s(r?.country)].filter(Boolean).join(', ')
-  const n = nights(src.pickupAt, src.returnAt, timeZone)
+  const nightCount = nights(src.pickupAt, src.returnAt, timeZone)
+  const n = nightCount !== null && src.priceUnit === 'day' ? nightCount + 1 : nightCount
   const hhmm = (t: string | null) => (t ? t.slice(0, 5) : '')
   const makeModel = [s(v?.make), s(v?.model)].filter(Boolean).join(' ') || s(v?.name)
   const sum = (kind: ContractLine['kind']) => {
@@ -156,7 +162,8 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'vehicle.vin': s(v?.vin),
     'vehicle.max_weight_kg': s(v?.max_weight_kg),
     'vehicle.seats': s(v?.seats),
-    'vehicle.berths': s(v?.berths),
+    // "4 + 1 child" when some berths are for a child (migration 169).
+    'vehicle.berths': v?.berths != null && v?.child_berths ? `${v.berths - v.child_berths} + ${v.child_berths} ${CHILD_WORD[src.locale.slice(0, 2)] ?? 'child'}` : s(v?.berths),
     'rental.start_date': date(src.pickupAt, locale, timeZone),
     'rental.end_date': date(src.returnAt, locale, timeZone),
     'rental.pickup_time': hhmm(src.defaults.pickupTime) || time(src.pickupAt, locale, timeZone),

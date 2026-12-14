@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { guestTextFiller } from "@/lib/guest/guestTextFill";
 import { readGuestToken, guestBookingArgs, guestQuery } from "@/lib/guest/guestAccess";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -171,6 +172,11 @@ export default async function GuestPickupPage({ params, searchParams }: PageProp
         before_arrival_info:      i18n.before_arrival_info      || (isSk ? raw.before_arrival_info      : null),
         important_before_pickup:  i18n.important_before_pickup  || (isSk ? raw.important_before_pickup  : null),
       };
+      // Item 31: live placeholders ({pickup_time}, {address}, …) filled from the company's settings.
+      const fill = await guestTextFiller(supabase, booking.company_id, locale);
+      guestInfo.pickup_info = fill(guestInfo.pickup_info) || null;
+      guestInfo.before_arrival_info = fill(guestInfo.before_arrival_info) || null;
+      guestInfo.important_before_pickup = fill(guestInfo.important_before_pickup) || null;
     }
   }
 

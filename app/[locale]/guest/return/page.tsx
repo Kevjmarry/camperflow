@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { guestTextFiller } from "@/lib/guest/guestTextFill";
 import { readGuestToken, guestBookingArgs, guestQuery } from "@/lib/guest/guestAccess";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
@@ -120,8 +121,14 @@ export default async function GuestReturnPage({ params, searchParams }: PageProp
         contact_phone:        raw.contact_phone,
         contact_whatsapp:     raw.contact_whatsapp,
         return_nearby_places: raw.return_nearby_places ?? null,
-        return_info:          i18n.return_info       || (isSk ? raw.return_info       : null),
-        before_return_info:   i18n.before_return_info || (isSk ? raw.before_return_info : null),
+        ...await (async () => {
+          // Item 31: live placeholders ({return_time}, {deposit_return}, …) filled from the company's settings.
+          const fill = await guestTextFiller(supabase, booking.company_id, locale);
+          return {
+            return_info: fill(i18n.return_info || (isSk ? raw.return_info : null)) || null,
+            before_return_info: fill(i18n.before_return_info || (isSk ? raw.before_return_info : null)) || null,
+          };
+        })(),
         company_timezone:     raw.company_timezone ?? null,
       };
     }

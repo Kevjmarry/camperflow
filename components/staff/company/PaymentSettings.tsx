@@ -4,12 +4,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { cleanIban, isValidIban } from '@/lib/payments/qr'
+import { useSectionSave } from './SaveRegistry'
 
 // Guest payments (migrations 161/162), on the Company page (Reminders tab, #payments): the
 // company's own payment terms. Saves only these company_settings columns, scoped to the company
 // (RLS lets managers write company_settings). The connected Stripe account is set only by the
 // server after Stripe onboarding (/api/staff/payments/connect). The card cost warning is for staff
-// only: guests see a plain "Pay by card" button.
+// only: guests see a plain "Pay by card" button. Saved by the page's one Save button (SaveRegistry).
 
 const COLS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, payment_first_kind, payment_first_value, payment_first_due_days, payment_default_method, payment_own_invoice, payment_invoice_email, deposit_method, deposit_amount, deposit_due_days, payment_auto_balance, payment_card_enabled, payment_card_scope, final_payment_due_days, final_payment_urgent_days'
 
@@ -35,6 +36,8 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
   const t = useTranslations('paymentSettings')
   const supabase = useMemo(() => createClient(), [])
   const [f, setF] = useState<Form | null>(null)
+  // The form as last loaded or saved: anything different is an unsaved change.
+  const [base, setBase] = useState<string | null>(null)
   const [days, setDays] = useState<{ balance: number | null; full: number | null }>({ balance: null, full: null })
   const [connect, setConnect] = useState<string>('none')
   const [busy, setBusy] = useState(false)
@@ -50,14 +53,16 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
       if (!alive) return
       const r = (s ?? {}) as Record<string, unknown>
       const str = (v: unknown) => (v == null ? '' : String(v))
-      setF({
+      const loaded: Form = {
         enabled: r.payments_enabled === true, iban: str(r.payment_iban), bic: str(r.payment_bic), accountName: str(r.payment_account_name),
         firstKind: str(r.payment_first_kind) || 'percent', firstValue: str(r.payment_first_value ?? 50), firstDueDays: str(r.payment_first_due_days ?? 3),
         defaultMethod: str(r.payment_default_method) || 'transfer',
         ownInvoice: r.payment_own_invoice === true, invoiceEmail: str(r.payment_invoice_email),
         depositMethod: str(r.deposit_method) || 'none', depositAmount: str(r.deposit_amount), depositDueDays: str(r.deposit_due_days ?? 7),
         autoBalance: r.payment_auto_balance !== false, cardEnabled: r.payment_card_enabled === true, cardScope: str(r.payment_card_scope) || 'non_eu',
-      })
+      }
+      setF(loaded)
+      setBase(JSON.stringify(loaded))
       setDays({ balance: r.final_payment_due_days == null ? null : Number(r.final_payment_due_days), full: r.final_payment_urgent_days == null ? null : Number(r.final_payment_urgent_days) })
       setConnect(str((c as { stripe_connect_status?: unknown } | null)?.stripe_connect_status) || 'none')
       // Back from Stripe onboarding: the server checks the account and stores its status.
@@ -73,37 +78,44 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
 
   useEffect(() => { if (f) onEnabledChange?.(f.enabled) }, [f, onEnabledChange])
 
+  const dirty = !!f && base !== null && JSON.stringify(f) !== base
+  useSectionSave('payments', isAdmin && dirty, save)
+
   if (!f) return <div id="payments" data-testid="payment-settings" data-loaded="false" />
   const balance = balanceDays !== undefined ? balanceDays : days.balance
   const full = payInFullDays !== undefined ? payInFullDays : days.full
   const set = (patch: Partial<Form>) => { setF({ ...f, ...patch }); setMsg(null) }
   const ro = !isAdmin || busy
 
-  async function save() {
-    if (!f) return
+  async function save(): Promise<boolean> {
+    if (!f) return true
     setMsg(null)
     const iban = cleanIban(f.iban)
-    if (f.enabled && f.defaultMethod === 'transfer' && !isValidIban(iban)) { setMsg({ ok: false, text: t('errors.iban') }); return }
+    if (f.enabled && f.defaultMethod === 'transfer' && !isValidIban(iban)) { setMsg({ ok: false, text: t('errors.iban') }); return false }
     const firstValue = Number(f.firstValue.replace(',', '.'))
-    if (f.firstKind !== 'full' && !(firstValue > 0 && (f.firstKind !== 'percent' || firstValue <= 100))) { setMsg({ ok: false, text: t('errors.first') }); return }
+    if (f.firstKind !== 'full' && !(firstValue > 0 && (f.firstKind !== 'percent' || firstValue <= 100))) { setMsg({ ok: false, text: t('errors.first') }); return false }
     const intIn = (v: string, min: number, max: number) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : null }
     const firstDue = intIn(f.firstDueDays, 0, 60)
     const depositDue = intIn(f.depositDueDays, 0, 60)
-    if (firstDue === null || depositDue === null) { setMsg({ ok: false, text: t('errors.days') }); return }
+    if (firstDue === null || depositDue === null) { setMsg({ ok: false, text: t('errors.days') }); return false }
     const deposit = f.depositAmount.trim() === '' ? null : Number(f.depositAmount.replace(',', '.'))
-    if (deposit !== null && !(deposit >= 0 && deposit <= 100000)) { setMsg({ ok: false, text: t('errors.deposit') }); return }
-    if (f.invoiceEmail.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.invoiceEmail.trim())) { setMsg({ ok: false, text: t('errors.email') }); return }
+    if (deposit !== null && !(deposit >= 0 && deposit <= 100000)) { setMsg({ ok: false, text: t('errors.deposit') }); return false }
+    if (f.invoiceEmail.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.invoiceEmail.trim())) { setMsg({ ok: false, text: t('errors.email') }); return false }
     setBusy(true)
-    const { error } = await supabase.from('company_settings').update({
+    const saved = JSON.stringify(f)
+    const { data, error } = await supabase.from('company_settings').update({
       payments_enabled: f.enabled, payment_iban: iban || null, payment_bic: f.bic.trim().toUpperCase() || null,
       payment_account_name: f.accountName.trim() || null,
       payment_first_kind: f.firstKind, payment_first_value: f.firstKind === 'full' ? (firstValue > 0 ? firstValue : 50) : firstValue, payment_first_due_days: firstDue,
       payment_default_method: f.defaultMethod, payment_own_invoice: f.ownInvoice, payment_invoice_email: f.invoiceEmail.trim() || null,
       deposit_method: f.depositMethod, deposit_amount: deposit, deposit_due_days: depositDue,
       payment_auto_balance: f.autoBalance, payment_card_enabled: f.cardEnabled, payment_card_scope: f.cardScope,
-    }).eq('id', companyId)
+    }).eq('id', companyId).select('id')
     setBusy(false)
-    setMsg(error ? { ok: false, text: t('errors.save') } : { ok: true, text: t('saved') })
+    if (error || !data?.length) { setMsg({ ok: false, text: t('errors.save') }); return false }
+    setBase(saved)
+    setMsg({ ok: true, text: t('saved') })
+    return true
   }
 
   async function startConnect() {
@@ -116,14 +128,7 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
   }
 
   return (
-    <div id="payments" data-testid="payment-settings" data-loaded="true" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}
-      onKeyDown={(e) => {
-        // These fields sit inside the Company form: Enter saves the payment settings, not the company.
-        if (e.key === 'Enter' && e.target instanceof HTMLInputElement && e.target.type !== 'checkbox') {
-          e.preventDefault()
-          if (isAdmin && !busy) void save()
-        }
-      }}>
+    <div id="payments" data-testid="payment-settings" data-loaded="true" data-dirty={dirty ? 'true' : 'false'} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
       <div>
         <h2 style={{ fontSize: '20px', marginBottom: 'var(--space-2)', color: 'rgb(var(--text))' }}>{t('title')}</h2>
         <p className="helper-text">{t('helper')}</p>
@@ -261,12 +266,7 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
         </>
       )}
 
-      {isAdmin && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn-secondary" data-testid="pay-save" disabled={busy} onClick={save}>{t('save')}</button>
-          {msg && <span role="status" data-testid="pay-msg" style={{ fontSize: 14, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</span>}
-        </div>
-      )}
+      {msg && <span role="status" data-testid="pay-msg" style={{ fontSize: 14, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</span>}
     </div>
   )
 }

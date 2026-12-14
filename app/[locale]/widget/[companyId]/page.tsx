@@ -19,6 +19,8 @@ interface PageProps {
 // ?color=<hex>         accent colour for this embed (6-digit hex, with or without #)
 // ?header=0|1          hide or show the header for this embed
 // ?from=YYYY-MM-DD&to=YYYY-MM-DD  preselected dates (ignored unless valid; see parseDatePreselect)
+// ?mode=search         search embed: dates first, then the vans free for them (176)
+// ?test=<token>        staff "Test your widget" link: requests marked TEST, not emailed (176)
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
@@ -28,7 +30,9 @@ function embedOptions(sp: Record<string, string | string[] | undefined>) {
   const header = first(sp.header) === "0" ? false : first(sp.header) === "1" ? true : null;
   const rebook = first(sp.rebook).trim(); // returning-guest offer code (checked in the database)
   const dates = parseDatePreselect(first(sp.from).trim(), first(sp.to).trim());
-  return { vehicles, color, header, rebook, dates };
+  const mode = first(sp.mode) === "search" ? "search" as const : "calendar" as const;
+  const test = first(sp.test).trim();
+  return { vehicles, color, header, rebook, dates, mode, test: UUID_RE.test(test) ? test : "" };
 }
 
 interface VehicleRow { id: string; name: string; registration: string; }
@@ -141,6 +145,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     .from("vehicles")
     .select("id, name, registration")
     .eq("company_id", companyId)
+    .eq("lifecycle_status", "active")
     .order("name");
 
   if (settings.widget_vehicle_ids?.length) {
@@ -155,9 +160,15 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   const vehicles: VehicleRow[] = picked.length ? picked : allVehicles;
   const vehicleIds = vehicles.map(v => v.id);
 
-  // Date window (90 days forward from today)
+  // Booking window (176): how many months ahead guests can browse and book (company setting,
+  // default 18). Bookings and blocks are loaded for the whole window.
+  const publicClient = await createClient();
+  const { data: rulesRaw } = await publicClient.rpc("get_widget_rules", { p_company_id: companyId });
+  const rules = rulesRaw as { booking_months?: number; min_stay_rule?: string } | null;
+  const bookingMonths = Math.min(36, Math.max(1, Number(rules?.booking_months) || 18));
+  const minStayRule = rules?.min_stay_rule === "longest" ? "longest" as const : "pickup" as const;
   const now = new Date();
-  const windowEnd = new Date(now.getTime() + 90 * 86_400_000);
+  const windowEnd = new Date(now.getTime() + (bookingMonths * 31 + 1) * 86_400_000);
 
   const [{ data: bookingRows }, { data: blockRows }] = vehicleIds.length
     ? await Promise.all([
@@ -181,9 +192,16 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
 
   // Prices (booking PR 3): read through the narrow public function from migration 096, not the
   // service-role client. Returns null unless the company switched widget prices on.
-  const publicClient = await createClient();
   const { data: pricingRaw } = await publicClient.rpc("get_widget_pricing", { p_company_id: companyId });
   let pricing = (pricingRaw ?? null) as PricingData | null;
+  if (pricing) pricing = { ...pricing, minStayRule };
+  // Company discounts (migration 172): active ones and the company's date; the calculator picks the
+  // biggest that fits. Empty unless prices are shown and the Online booking add-on is on.
+  if (pricing) {
+    const { data: discountsRaw } = await publicClient.rpc("get_widget_discounts", { p_company_id: companyId });
+    const d = discountsRaw as { today?: string; has_codes?: boolean; discounts?: PricingData["discounts"] } | null;
+    if (d?.today) pricing = { ...pricing, today: d.today, hasCodes: !!d.has_codes, discounts: (d.discounts ?? []).map((x) => ({ ...x, value: Number(x.value) })) };
+  }
 
   // Booking requests (booking PR 5): extras, packages and held dates through the narrow public
   // function from migration 098. NULL = the company doesn't take requests (enquiry form).
@@ -213,6 +231,13 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   }
 
   const tlVehicles: WidgetVehicle[] = vehicles.map(v => ({ id: v.id, name: v.name }));
+
+  // Test your widget (176): only a valid, unexpired staff link turns test mode on.
+  let testToken: string | null = null;
+  if (embed.test && requestOptions) {
+    const { data: ok } = await publicClient.rpc("check_widget_test", { p_company_id: companyId, p_token: embed.test });
+    if (ok === true) testToken = embed.test;
+  }
 
   const tlBookings: WidgetBookingSlot[] = (bookingRows ?? []).map((b) => ({
     vehicleId: (b as BookingRow).vehicle_id,
@@ -280,6 +305,15 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           </div>
         )}
 
+        {testToken && (
+          <div data-testid="widget-test-banner" role="status" style={{
+            marginBottom: 16, padding: "10px 14px", borderRadius: 8, fontSize: 14, fontWeight: 600,
+            background: "#fef3c7", color: "#92400e", border: "1px solid #f59e0b",
+          }}>
+            {t("testBanner")}
+          </div>
+        )}
+
         {/* Calendar (single vehicle) or Timeline (multiple vehicles) + enquiry form */}
         <WidgetClient
           tlVehicles={tlVehicles}
@@ -292,6 +326,9 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           pricing={pricing}
           requestOptions={requestOptions}
           initialDates={embed.dates}
+          bookingMonths={bookingMonths}
+          mode={embed.mode}
+          testToken={testToken}
         />
 
         {/* Footer */}

@@ -1,5 +1,9 @@
 "use client";
 
+import { defaultGuestText, GUEST_TEXT_FIELDS, PLACEHOLDERS } from "@/lib/guest/guestTexts";
+import { localName } from "@/lib/booking/pricing";
+import FoundListPanel from "@/components/staff/setup/FoundListPanel";
+
 import { useState, useEffect, useMemo, FormEvent, ChangeEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -185,6 +189,15 @@ export default function GuestContentPage() {
 
   const [sharedData, setSharedData] = useState<SharedFields>(EMPTY_SHARED);
   const [park4night, setPark4night] = useState(false);
+  // Migration 169: deposit returned within N (working) days, and the company's own FAQ page.
+  const [depositDays, setDepositDays] = useState("");
+  const [depositWorking, setDepositWorking] = useState(true);
+  const [faqUrl, setFaqUrl] = useState("");
+  // Fields still showing the suggested text (item 31): marked until the page is saved.
+  const [suggested, setSuggested] = useState<Set<string>>(new Set());
+  const tf = useTranslations("foundLists");
+  // Item 29: the company's free extras (Pricing → Extras), offered for "What's included".
+  const [freeExtras, setFreeExtras] = useState<{ name: string; name_i18n: Record<string, string> }[]>([]);
   const [guestAddons, setGuestAddons] = useState(false); // guest portal PR 3
   const [arrivalForm, setArrivalForm] = useState(false); // guest portal PR 2
   // In-memory editing state, one slot per language
@@ -303,7 +316,7 @@ export default function GuestContentPage() {
       const [{ data: settings }, { data: companyRow }] = await Promise.all([
         supabase
           .from("company_settings")
-          .select("name, contact_phone, contact_whatsapp, pickup_info, important_before_pickup, return_info, rules_and_tips, before_arrival_info, before_return_info, included_items, faq_items, return_nearby_places, help_intro, help_quick_fixes, help_videos, guest_content_i18n, default_guest_language, guest_languages_order, guest_park4night_enabled, guest_addons_enabled, guest_arrival_form_enabled")
+          .select("name, contact_phone, contact_whatsapp, pickup_info, important_before_pickup, return_info, rules_and_tips, before_arrival_info, before_return_info, included_items, faq_items, return_nearby_places, help_intro, help_quick_fixes, help_videos, guest_content_i18n, default_guest_language, guest_languages_order, guest_park4night_enabled, guest_addons_enabled, guest_arrival_form_enabled, deposit_return_days, deposit_return_working_days, faq_url")
           .eq("id", companyId)
           .maybeSingle(),
         supabase
@@ -380,7 +393,45 @@ export default function GuestContentPage() {
           faq_items:               stored?.faq_items               ?? fb.faq_items,
         };
       }
+      // Item 29: free extras = what's included at no charge (company-scoped; optional, never blocks).
+      let free: { name: string; name_i18n: Record<string, string> }[] = [];
+      try {
+        const { data: freeRows } = await supabase.from("booking_charges").select("catalog_extra_id")
+          .eq("company_id", companyId).eq("kind", "extra").eq("calc", "free").eq("active", true);
+        const ids = (freeRows ?? []).map((r) => r.catalog_extra_id as string | null).filter((x): x is string => !!x);
+        if (ids.length) {
+          const { data: ex } = await supabase.from("extras").select("id, name, name_i18n, sort_order")
+            .eq("company_id", companyId).eq("active", true).in("id", ids).order("sort_order");
+          free = ((ex ?? []) as { name: string; name_i18n: Record<string, string> | null }[]).map((x) => ({ name: x.name, name_i18n: x.name_i18n ?? {} }));
+        }
+      } catch { /* optional */ }
+      setFreeExtras(free);
+
+      // Items 30–31: an empty pickup / return / packing text starts with the suggested one (editable).
+      const preloaded = new Set<string>();
+      if (free.length) {
+        for (const lang of LANGS) {
+          if (!String(byLang[lang].included_items ?? "").trim()) {
+            byLang[lang].included_items = free.map((x) => localName(x.name_i18n, lang.toLowerCase()) || x.name).filter(Boolean).join("\n");
+            preloaded.add(`${lang}:included_items`);
+          }
+        }
+      }
+      for (const lang of LANGS) {
+        for (const f of GUEST_TEXT_FIELDS) {
+          const k = f as keyof I18nFields;
+          if (!String(byLang[lang][k] ?? "").trim()) {
+            (byLang[lang] as unknown as Record<string, string>)[k] = defaultGuestText(f, lang);
+            preloaded.add(`${lang}:${f}`);
+          }
+        }
+      }
+      setSuggested(preloaded);
       setI18nByLang(byLang);
+      const s169 = settings as { deposit_return_days?: number | null; deposit_return_working_days?: boolean | null; faq_url?: string | null } | null;
+      setDepositDays(s169?.deposit_return_days == null ? "" : String(s169.deposit_return_days));
+      setDepositWorking(s169?.deposit_return_working_days !== false);
+      setFaqUrl(s169?.faq_url ?? "");
 
       setPark4night((settings as { guest_park4night_enabled?: boolean } | null)?.guest_park4night_enabled === true);
       setGuestAddons((settings as { guest_addons_enabled?: boolean } | null)?.guest_addons_enabled === true);
@@ -486,6 +537,9 @@ export default function GuestContentPage() {
             guest_park4night_enabled: park4night,
             guest_addons_enabled: guestAddons,
             guest_arrival_form_enabled: arrivalForm,
+            deposit_return_days: depositDays.trim() === "" ? null : Math.max(0, Math.min(90, Math.round(Number(depositDays)))),
+            deposit_return_working_days: depositWorking,
+            faq_url: /^https?:\/\/\S+$/i.test(faqUrl.trim()) ? faqUrl.trim().slice(0, 500) : null,
           })
           .eq("id", companyId)
           .select("id"),
@@ -508,6 +562,7 @@ export default function GuestContentPage() {
       setLangOrder([...enabledOrdered, ...disabled]);
       setLangEnabled(new Set(enabledOrdered));
       setSuccess(true);
+      setSuggested(new Set());
       setCopyWarning(false);
       setTimeout(() => setSuccess(false), 3000);
     } catch (err: any) {
@@ -837,6 +892,25 @@ export default function GuestContentPage() {
                           style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }}
                         />
                         <NeedsTranslationHint label={t("hints.needsTranslation")} value={currentI18n.included_items} />
+                        {freeExtras.length > 0 && (() => {
+                          const names = freeExtras.map((x) => localName(x.name_i18n, activeLang.toLowerCase()) || x.name).filter(Boolean);
+                          const have = new Set(currentI18n.included_items.split("\n").map((l) => l.trim().toLowerCase()));
+                          const missing = names.filter((n) => !have.has(n.trim().toLowerCase()));
+                          return (
+                            <div data-testid="included-free-extras" style={{ fontSize: "13px", marginTop: "var(--space-2)", color: "rgb(var(--muted))", display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
+                              <span>{suggested.has(`${activeLang}:included_items`) ? t("included.fromExtras") : t("included.yourFree", { names: names.join(", ") })}</span>
+                              {isAdmin && missing.length > 0 && (
+                                <button type="button" className="btn btn-secondary" data-testid="included-add-free" style={{ fontSize: "12px", padding: "2px 8px", minHeight: 28 }}
+                                  onClick={() => setI18nByLang((prev) => {
+                                    const cur = prev[activeLang].included_items.trim();
+                                    return { ...prev, [activeLang]: { ...prev[activeLang], included_items: [cur, ...missing].filter(Boolean).join("\n") } };
+                                  })}>
+                                  {t("included.add", { count: missing.length })}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()}
                         <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("helpers.textareaHelper")}</p>
                       </div>
                       <div>
@@ -896,6 +970,7 @@ export default function GuestContentPage() {
                     <summary style={{ cursor: "pointer", fontSize: "20px", color: "rgb(var(--text))", marginBottom: "var(--space-4)", userSelect: "none" }}>
                       {t("sections.pickup")}
                     </summary>
+                    <PlaceholderLegend t={t} show={GUEST_TEXT_FIELDS.some((f) => suggested.has(`${activeLang}:${f}`))} />
                     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)", marginTop: "var(--space-4)" }}>
                       <div>
                         <label htmlFor="before_arrival_info" className="label">{t("labels.beforeArrival")}</label>
@@ -1028,6 +1103,18 @@ export default function GuestContentPage() {
                           style={{ width: "100%", resize: "vertical", fontFamily: "inherit" }}
                         />
                         <NeedsTranslationHint label={t("hints.needsTranslation")} value={currentI18n.return_info} />
+                      </div>
+                      <div data-testid="deposit-return">
+                        <label htmlFor="deposit_return_days" className="label">{t("depositReturn.label")}</label>
+                        <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", flexWrap: "wrap" }}>
+                          <input id="deposit_return_days" data-testid="deposit-return-days" type="number" min={0} max={90} step={1} inputMode="numeric" className="input"
+                            value={depositDays} onChange={(e) => setDepositDays(e.target.value)} style={{ maxWidth: 110 }} />
+                          <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" }}>
+                            <input type="checkbox" data-testid="deposit-return-working" checked={depositWorking} onChange={(e) => setDepositWorking(e.target.checked)} />
+                            {t("depositReturn.working")}
+                          </label>
+                        </div>
+                        <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("depositReturn.help")}</p>
                         <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("helpers.textareaHelper")}</p>
                       </div>
 
@@ -1044,6 +1131,27 @@ export default function GuestContentPage() {
                       {t("sections.faq")}
                     </summary>
                     {t("faq.helper") && <p className="helper-text" style={{ marginBottom: "var(--space-4)" }}>{t("faq.helper")}</p>}
+                    <div data-testid="faq-url" style={{ marginBottom: "var(--space-4)" }}>
+                      <label htmlFor="faq_url" className="label">{t("faqUrl.label")}</label>
+                      <input id="faq_url" data-testid="faq-url-input" type="url" className="input" placeholder="https://"
+                        value={faqUrl} onChange={(e) => setFaqUrl(e.target.value)} />
+                      <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("faqUrl.help")}</p>
+                    </div>
+                    {isAdmin && (
+                      <div style={{ marginBottom: "var(--space-4)" }}>
+                        <FoundListPanel kind="faq" urlSource={{ initial: faqUrl }}
+                          fields={[{ key: "question", label: tf("fields.question") }, { key: "answer", label: tf("fields.answer"), type: "textarea" }]}
+                          onAccept={(rows) => {
+                            const added = rows
+                              .map((r) => ({ question: String(r.question ?? "").trim(), answer: String(r.answer ?? "").trim() }))
+                              .filter((f) => f.question && f.answer);
+                            setFaqItems([...faqItems.filter((f) => f.question.trim() || f.answer.trim()), ...added]);
+                            return null;
+                          }}
+                          extraHelp={<span className="helper-text" style={{ margin: 0 }}>{tf("faqThenSave", { lang: activeLang })}</span>}
+                        />
+                      </div>
+                    )}
                     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
                       {faqItems.map((item, i) => (
                         <div
@@ -1498,5 +1606,18 @@ export default function GuestContentPage() {
         </div>
       )}
     </PageContainer>
+  );
+}
+
+// Item 31: what the {placeholders} in the suggested texts become for guests.
+function PlaceholderLegend({ t, show }: { t: (k: string) => string; show: boolean }) {
+  return (
+    <div data-testid="placeholder-legend" style={{ fontSize: "13px", color: "rgb(var(--muted))", background: "rgb(var(--brand) / 0.06)", borderRadius: "var(--radius)", padding: "var(--space-3)", marginBottom: "var(--space-3)" }}>
+      {show && <p data-testid="suggested-note" style={{ margin: "0 0 6px", fontWeight: 600, color: "rgb(var(--text))" }}>{t("placeholders.suggested")}</p>}
+      <p style={{ margin: "0 0 4px" }}>{t("placeholders.intro")}</p>
+      <ul style={{ margin: 0, paddingLeft: 18 }}>
+        {PLACEHOLDERS.map((p) => <li key={p}><code>{`{${p}}`}</code> — {t(`placeholders.${p}`)}</li>)}
+      </ul>
+    </div>
   );
 }
