@@ -56,8 +56,8 @@ async function outbox(type: string, id: string) {
   return data ?? [];
 }
 
-async function submitRequest(pickup: string, ret: string): Promise<string> {
-  const { data, error } = await anon.rpc('submit_booking_request', {
+async function submitRequest(pickup: string, ret: string, client?: SupabaseClient): Promise<string> {
+  const { data, error } = await (client ?? anon).rpc('submit_booking_request', {
     p_company_id: DEMO_COMPANY_ID,
     p_vehicle_id: vehicleId,
     p_pickup_date: pickup,
@@ -158,6 +158,27 @@ test('a new booking request queues a push straight away; answering it drops the 
   const after = await outbox('new_booking_request', id);
   expect(after[0].status).toBe('skipped');
   expect(after[0].last_error).toBe('stale');
+});
+
+test('a request sent through the staff test link is TEST from the start and queues no push (178)', async () => {
+  const { data: s } = await db.from('company_settings').select('widget_test_token, widget_test_expires_at').eq('id', DEMO_COMPANY_ID).single();
+  const token = randomUUID();
+  expect((await db.from('company_settings').update({ widget_test_token: token, widget_test_expires_at: new Date(Date.now() + 3_600_000).toISOString() }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  const withHeader = (value: string) => createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), {
+    auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { 'x-cf-widget-test': value } },
+  });
+  try {
+    const testId = await submitRequest(d(20), d(23), withHeader(token));
+    expect((await db.from('booking_requests').select('is_test').eq('id', testId).eq('company_id', DEMO_COMPANY_ID).single()).data?.is_test).toBe(true);
+    expect(await outbox('new_booking_request', testId)).toHaveLength(0);
+
+    // A wrong token changes nothing: a normal request with its push.
+    const realId = await submitRequest(d(30), d(33), withHeader(randomUUID()));
+    expect((await db.from('booking_requests').select('is_test').eq('id', realId).eq('company_id', DEMO_COMPANY_ID).single()).data?.is_test).toBe(false);
+    expect(await outbox('new_booking_request', realId)).toHaveLength(1);
+  } finally {
+    await db.from('company_settings').update({ widget_test_token: s!.widget_test_token, widget_test_expires_at: s!.widget_test_expires_at }).eq('id', DEMO_COMPANY_ID);
+  }
 });
 
 test('a request with less than 12 hours left queues "request expires soon" once', async () => {
