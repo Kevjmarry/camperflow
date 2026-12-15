@@ -53,7 +53,8 @@ async function serviceWorkerControls(page: Page): Promise<boolean> {
 }
 
 test('a problem reported with no signal is kept on the phone and sent when there is signal', async ({ page, context }) => {
-  await page.goto(`/${LOCALE}/guest?${q(token)}`);
+  await context.clearCookies({ name: /^sb-/ }); // as the guest, keeping Vercel's preview pass
+  await page.goto(`/${LOCALE}/guest/report?${q(token)}`);
   const form = page.getByTestId('report-problem');
   await expect(form).toBeVisible({ timeout: 60_000 });
   await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {});
