@@ -12,7 +12,6 @@ import BookingSlotsSection from "@/components/staff/BookingSlotsSection";
 import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection";
 import PaymentSettings from "@/components/staff/company/PaymentSettings";
 import DataExportSection from "@/components/staff/company/DataExportSection";
-import YourDocuments from "@/components/staff/documents/YourDocuments";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
 import ReminderMessageEditor from "@/components/staff/company/ReminderMessageEditor";
 
@@ -137,7 +136,7 @@ export default function CompanySettingsPage() {
     },
   }), []);
   // Bumped after a document import, so sections reload what it saved.
-  const [reloadToken, setReloadToken] = useState(0);
+  const [reloadToken] = useState(0); // documents are read on Terms & contracts now; opening this page loads afresh
 
   // ── Backlog review ────────────────────────────────────────────────────────
 
@@ -259,14 +258,6 @@ export default function CompanySettingsPage() {
   useEffect(() => {
     if (company?.id) void loadSettings(company.id);
   }, [company?.id, loadSettings]);
-
-  // After a document import: read everything again in place (no page reload, same tab, typing kept).
-  const reloadFromServer = useCallback(async () => {
-    if (!company?.id) return;
-    await refreshCompany();
-    await loadSettings(company.id);
-    setReloadToken((n) => n + 1);
-  }, [company?.id, refreshCompany, loadSettings]);
 
   // ── Tabs and unsaved changes ───────────────────────────────────────────────
 
@@ -580,9 +571,18 @@ export default function CompanySettingsPage() {
             ))}
           </div>
 
-          {/* Your documents (168): stored T&Cs / contract, read and checked value by value (managers) */}
+          {/* Your documents (168) moved to Terms & contracts, the one place for documents (Kevin 2026-12-14).
+              This tab only points there; id "import" keeps old #import links working. */}
           <div data-tab="documents" style={tabStyle('documents')}>
-            {company?.id && isAdmin && <YourDocuments companyId={company.id} onSaved={() => void reloadFromServer()} />}
+            {isAdmin && (
+              <section id="import" className="surface" data-testid="company-docs-moved" style={{ padding: "var(--space-6)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+                <h2 style={{ margin: 0, fontSize: "20px", color: "rgb(var(--text))" }}>{t("docsMoved.title")}</h2>
+                <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("docsMoved.help")}</p>
+                <div>
+                  <a href={`/${locale}/staff/settings/terms#documents`} className="btn btn-primary" data-testid="company-docs-link" style={{ textDecoration: "none" }}>{t("docsMoved.open")}</a>
+                </div>
+              </section>
+            )}
           </div>
 
           <SaveRegistryProvider value={registry}>

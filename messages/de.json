@@ -1069,7 +1069,7 @@
           "agreedPriceInvalid": "Geben Sie den vereinbarten Preis als Zahl ein, z. B. 1250 oder 1250,50."
         },
         "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert.",
-        "familyNote": "Freunde & Familie: diese Buchung wird ein kostenloser Aufenthalt (kein Preis, keine Zahlungsanforderungen).",
+        "familyNote": "Freunde & Familie: Diese Buchung wird eine Sondervereinbarung (beginnt bei 0; ein Manager kann einen reduzierten Preis festlegen; zur Zahlung wird nichts automatisch verschickt).",
         "askDeposit": "Kaution anfordern"
       }
     },
@@ -1350,10 +1350,10 @@
         "balanceReminderTiming": "{days} Tage vor Abholung",
         "balanceReminderTimingCustom": "{days} Tage vor Abholung",
         "preArrivalMessage": "Nachricht vor Ankunft",
-        "preArrivalReminder": "Erinnere mich, Nachricht vor Ankunft zu senden",
+        "preArrivalReminder": "Erinnere mich an die WhatsApp vor der Anreise (Text ist fertig; CamperFlow sendet sie nicht)",
         "returnPrepMessage": "Nachricht zur Rückgabevorbereitung",
-        "returnPrepReminder": "Erinnere mich, Nachricht zur Rückgabe zu senden",
-        "reviewRequestReminder": "Erinnere mich, Bewertungsanfrage zu senden",
+        "returnPrepReminder": "Erinnere mich an die WhatsApp vor der Rückgabe (Text ist fertig; CamperFlow sendet sie nicht)",
+        "reviewRequestReminder": "Erinnere mich an die WhatsApp mit der Bewertungsbitte (Text ist fertig; CamperFlow sendet sie nicht)",
         "statusLabel": "Status:",
         "notSent": "Nicht erledigt",
         "sent": "Erledigt",
@@ -1363,7 +1363,16 @@
         "enableReminder": "Erinnerung aktivieren",
         "reminderDisabled": "Erinnerung aus · Aktivieren",
         "sentAt": "Gesendet · {date}",
-        "clear": "Zurücksetzen"
+        "clear": "Zurücksetzen",
+        "balanceAuto": {
+          "title": "Restzahlungsanforderung: sendet CamperFlow",
+          "sent": "Automatisch gesendet.",
+          "sentOn": "Gesendet am {date}.",
+          "full": "In einer Zahlung bezahlt: keine Restzahlungsanforderung nötig.",
+          "waiting": "CamperFlow sendet sie automatisch am {date}. Nichts zu tun.",
+          "firstUnpaid": "CamperFlow sendet sie am {date}, sobald die erste Zahlung bezahlt ist. Ist sie dann noch offen, erhalten Sie eine Benachrichtigung.",
+          "notStarted": "Fordern Sie bei dieser Buchung die erste Zahlung an (Zahlungen oben); CamperFlow sendet die Restzahlungsanforderung dann selbst."
+        }
       },
       "payInFull": {
         "hint": "{days} Tage vor der Abholung gebucht. Ihre Regel: Kurzfristige Buchungen zahlen den vollen Betrag, es gibt keinen Restbetrag.",
@@ -2048,7 +2057,11 @@
     "depositReturn": {
       "label": "Kaution zurück innerhalb von (Tagen)",
       "working": "Werktage",
-      "help": "Wird im Rückgabetext verwendet ({deposit_return}). Leer lassen, wenn Sie es nicht angeben."
+      "help": "Wird im Rückgabetext verwendet ('{deposit_return}'). Leer lassen, wenn Sie es nicht angeben.",
+      "notSet": "Rückgabefrist der Kaution nicht festgelegt.",
+      "value": "Kaution zurück innerhalb von {days} Tagen",
+      "valueWorking": "Kaution zurück innerhalb von {days} Werktagen",
+      "inPayments": "Ändern unter Firmeneinstellungen → Zahlungen"
     },
     "faqUrl": {
       "label": "FAQ-Seite Ihrer Website (optional)",
@@ -2310,7 +2323,12 @@
     "discard": "Verwerfen",
     "saveAllHint": "Ein Speichern für alle Tabs dieser Seite.",
     "leaveConfirm": "Auf dieser Seite gibt es ungespeicherte Änderungen. Ohne Speichern verlassen?",
-    "tabUnsaved": "ungespeicherte Änderungen"
+    "tabUnsaved": "ungespeicherte Änderungen",
+    "docsMoved": {
+      "title": "Ihre Dokumente",
+      "help": "AGB und Vertrag laden Sie jetzt an einem Ort hoch: AGB & Mietverträge. Von dort zeigt CamperFlow die AGB den Gästen, erstellt die Vertragsvorlage und füllt Einstellungen, Preise, Extras und FAQ aus.",
+      "open": "AGB & Mietverträge öffnen"
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "Kein Buchungscode",
@@ -2851,7 +2869,7 @@
         "incomplete": "Markieren Sie jedes Ausrüstungsteil als OK, beschädigt oder fehlend."
       }
     },
-    "freeStayNoDeposit": "Keine Kaution: kostenloser Aufenthalt (Freunde & Familie)."
+    "freeStayNoDeposit": "Keine Kaution: Sondervereinbarung (Freunde & Familie)."
   },
   "bookingsImport": {
     "backToBookings": "Zurück zu Buchungen",
@@ -3059,7 +3077,7 @@
         "noPhone": "Kunden ohne Telefonnummer, A–Z. Mit ✎ ergänzen.",
         "sharedPhone": "Eine Platzhalter-Nummer (+421 000 000 000) oder eine Nummer, die mehrere Kunden haben, nebeneinander. Nummer mit ✎ korrigieren oder das Duplikat öffnen und zusammenführen.",
         "blocked": "Kunden mit „Nicht vermieten / nicht kontaktieren“. Ihre Anfragen können nicht bestätigt werden.",
-        "family": "Freunde & Familie: ihre Buchungen sind kostenlose Aufenthalte."
+        "family": "Freunde & Familie: Ihre Buchungen sind Sondervereinbarungen."
       }
     }
   },
@@ -3160,10 +3178,10 @@
         "badge": "Freunde & Familie",
         "manage": "Freunde & Familie…",
         "manageOn": "Freunde & Familie ist an",
-        "help": "Ihre Buchungen werden kostenlos: kein Preis, keine Zahlungsanforderungen oder Proformas, keine Rechnungserinnerungen und keine Kaution (auf einer Buchung kann man sie trotzdem anfordern). App, Vertrag und Check-in bleiben.",
+        "help": "Ihre Buchungen werden Sondervereinbarungen: Sie beginnen bei 0 und ohne Kaution (Sie können bei einer Buchung trotzdem eine verlangen). Ein Manager kann einen reduzierten Preis festlegen und eine Zahlung von Hand erfassen, zum Beispiel bar. CamperFlow schickt ihnen nie von selbst Zahlungsaufforderungen, Proforma-Rechnungen oder Rechnungserinnerungen. Sie bekommen weiterhin die Gäste-App, den Vertrag und den Check-in.",
         "on": "Als Freunde & Familie markieren",
         "off": "Freunde & Familie beenden",
-        "applyUpcoming": "Auch ihre kommenden Buchungen kostenlos machen"
+        "applyUpcoming": "Auch ihre kommenden Buchungen zu Sondervereinbarungen machen"
       },
       "merge": {
         "title": "Zusammenführen oder löschen",
@@ -3526,7 +3544,7 @@
       "saved": "Gespeichert",
       "delete": "Löschen",
       "confirmDelete": "Wirklich löschen? Die Einstellungen pro Fahrzeug werden ebenfalls gelöscht.",
-      "offerOnline": "online anbieten",
+      "offerOnline": "Angeboten: Gäste können es buchen und es wird berechnet",
       "name": "Name",
       "feePlaceholder": "Servicegebühr",
       "packagePlaceholder": "VIP-Paket",
@@ -3557,8 +3575,8 @@
         "partOptions": "Inklusive Nächte/Tage müssen eine ganze Zahl ab 1 sein, der Preis danach 0 oder mehr."
       },
       "fees": {
-        "title": "Gebühren",
-        "helper": "Werden jeder Buchung automatisch hinzugefügt: Servicegebühr, Reinigungsgebühr usw. Mehrkilometer gleich darunter.",
+        "title": "Jede Buchung: Gebühren",
+        "helper": "Werden jeder Buchung automatisch hinzugefügt, z. B. eine Vorbereitungs- oder Servicegebühr. Kaution und Kilometer sind keine Gebühren: Sie finden sie in Bereich 5.",
         "empty": "Noch keine Gebühren.",
         "add": "Gebühr hinzufügen"
       },
@@ -3580,11 +3598,11 @@
         "invalid": "Vertragscode: mit einem Buchstaben beginnen, nur Kleinbuchstaben, Ziffern und _ (max. 30)."
       },
       "more": {
-        "title": "Weitere Optionen: pro Person, MwSt., Min./Max.",
+        "title": "Erweitert: MwSt., Minimum, Vertragscode, ein/aus, pro Fahrzeug",
         "perPerson": "Pro Person (× Erwachsene + Kinder)",
         "vatRate": "MwSt.-Satz % (leer = Firmenstandard)",
         "minAmount": "Mindestens pro Buchung ({currency})",
-        "maxAmount": "Höchstens pro Buchung ({currency})"
+        "maxAmount": "Max. pro Buchung ({currency})"
       },
       "part": {
         "included": "Inklusive Nächte/Tage (leer = ganze Miete)",
@@ -3592,6 +3610,25 @@
         "extension": "Preis danach ({currency}) · {unit}",
         "perPerson": "Pro Person",
         "optional": "Gast kann es weglassen"
+      },
+      "edit": "Bearbeiten",
+      "view": "Ansehen",
+      "close": "Schließen",
+      "noLimit": "Keine Grenze",
+      "summary": {
+        "free": "Kostenlos inklusive",
+        "perBooking": "{amount} pro Buchung",
+        "perDay": "{amount} pro Tag",
+        "perNight": "{amount} pro Nacht",
+        "percent": "{amount} % des Mietpreises",
+        "perPerson": "pro Person",
+        "min": "min. {amount}",
+        "max": "max. {amount} pro Buchung",
+        "upTo": "bis zu {n} pro Buchung",
+        "perVehicle": "{n, plural, one {anders für # Fahrzeug} other {anders für # Fahrzeuge}}",
+        "notOffered": "nicht online angeboten",
+        "inactive": "ausgeschaltet",
+        "noPrice": "Noch kein Preis"
       }
     },
     "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher sehen Gäste diese Preise noch nicht. Sie können sie schon jetzt einrichten; wenden Sie sich zur Aktivierung an CamperFlow.",
@@ -3655,17 +3692,36 @@
         "invalid": "Verwenden Sie ein JPEG-, PNG- oder WebP-Bild.",
         "failed": "Das Foto konnte nicht gespeichert werden."
       },
-      "details": "Details",
-      "hideDetails": "Details ausblenden",
+      "details": "Bearbeiten",
+      "hideDetails": "Schließen",
       "priceAfterName": "Speichern Sie zuerst den Namen; der Preis erscheint dann hier.",
       "groups": {
         "unpriced": "Noch ohne Preis",
-        "unpricedHelp": "Gäste können diese online erst wählen, wenn sie einen Preis (oder „Kostenlos“) haben und „Online anbieten“ angehakt ist.",
+        "unpricedHelp": "Gäste können diese erst wählen, wenn sie einen Preis haben. Klicken Sie auf Bearbeiten, wählen Sie die Berechnung und speichern Sie.",
         "free": "Kostenlos inklusive",
         "freeHelp": "Bei jeder Miete ohne Aufpreis dabei; Gäste sehen es als inklusive.",
         "paid": "Bezahlte Extras",
         "paidHelp": "Gäste wählen sie bei der Buchung; unten können Sie sie zu Paketen bündeln."
-      }
+      },
+      "view": "Ansehen",
+      "advanced": "Erweitert: wer es wählen kann, Art, Kategorie, Beschreibung, Teile, Regeln, Foto, Bestand, weitere Sprachen",
+      "badges": {
+        "guest": "nur Gäste",
+        "staff": "nur Personal"
+      },
+      "boxFree": {
+        "title": "2. Kostenlos inklusive",
+        "helper": "Gehört ohne Aufpreis zu jeder Miete; Gäste sehen es als inklusive (z. B. Fahrradträger, Küchenausstattung).",
+        "empty": "Noch nichts inklusive.",
+        "add": "Inklusive-Leistung hinzufügen"
+      },
+      "boxPaid": {
+        "title": "3. Gäste können hinzufügen",
+        "helper": "Extras, die Gäste bei der Buchung bezahlen, z. B. ein Haustier, Bettwäsche oder ein zweiter Fahrer. Bei einem Tagespreis können Sie ein Maximum pro Buchung festlegen (z. B. 10 € pro Tag, max. 70 €).",
+        "empty": "Noch keine kostenpflichtigen Extras."
+      },
+      "categoriesOptional": "Kategorien (optional)",
+      "categoriesHelp": "Gruppieren die Extras im Buchungs-Widget, z. B. Komfort oder Outdoor."
     },
     "stock": {
       "title": "Bestand und Verfügbarkeit",
@@ -3705,7 +3761,7 @@
     "requiredHint": "Nur der Grundpreis pro Fahrzeug ist nötig. Alles andere auf dieser Seite ist optional.",
     "mileage": {
       "title": "Kilometer",
-      "helper": "Wird Gästen auf ihrer Reiseseite angezeigt. Leer lassen zum Ausblenden.",
+      "helper": "Wird Gästen auf ihrer Reiseseite angezeigt. Leer lassen, um es auszublenden. Mehrkilometer werden noch nicht automatisch berechnet.",
       "kmPerDay": "Inklusive km pro Tag",
       "extraPrice": "Preis pro Mehrkilometer ({currency})",
       "unlimited": "Unbegrenzt",
@@ -3757,7 +3813,20 @@
       "nightExample": "Abholung Mo, Rückgabe Mi = 2 Nächte",
       "dayExample": "Abholung Mo, Rückgabe Mi = 3 Tage (beide Tage zählen)"
     },
-    "extrasOrder": "Richten Sie sie in dieser Reihenfolge ein: 1. Gebühren jeder Buchung, 2. was kostenlos inklusive ist, 3. Extras, die Gäste bezahlen, 4. Pakete aus bezahlten Extras. Die Kaution legen Sie unter Firmeneinstellungen → Zahlungen fest."
+    "extrasOrder": "Alles, was den Preis ändert, geordnet danach, wann es berechnet wird: 1. jede Buchung, 2. kostenlos inklusive, 3. Extras, die Gäste hinzufügen, 4. Pakete, 5. Kaution und Kilometer. Jeder Eintrag ist eine Zeile; mit Bearbeiten ändern Sie ihn.",
+    "depositKm": {
+      "title": "5. Kaution und Kilometer",
+      "helper": "Keine Gebühren, also nicht oben eintragen: Die Kaution wird in den Firmeneinstellungen → Zahlungen festgelegt, und die Kilometer werden Gästen auf ihrer Reiseseite angezeigt.",
+      "deposit": "Kaution",
+      "depositNone": "Keine Kaution festgelegt.",
+      "depositTransfer": "{amount}, per Überweisung vor der Abholung",
+      "depositHandover": "{amount}, bei der Übergabe",
+      "vansOwn": "{n, plural, one {# Fahrzeug hat eine eigene Kaution} other {# Fahrzeuge haben eine eigene Kaution}} (am Fahrzeug festgelegt).",
+      "change": "In den Firmeneinstellungen → Zahlungen ändern",
+      "returnNotSet": "Rückgabefrist nicht festgelegt.",
+      "returnDays": "Zurück innerhalb von {n} Tagen.",
+      "returnWorking": "Zurück innerhalb von {n} Werktagen."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Ihre Buchungsanfrage – {company}",
@@ -3867,7 +3936,7 @@
       "deleteFailed": "Testanfrage konnte nicht gelöscht werden."
     },
     "blockedNoApprove": "Solange der Kunde markiert ist, kann die Anfrage nicht bestätigt werden. Ablehnen, oder ein Manager entfernt die Markierung im Kundenprofil.",
-    "familyNote": "Freunde & Familie: diese Buchung wird ein kostenloser Aufenthalt (keine Zahlungsanforderungen).",
+    "familyNote": "Freunde & Familie: Diese Buchung wird eine Sondervereinbarung (beginnt bei 0, keine automatischen Zahlungsaufforderungen).",
     "askDeposit": "Kaution anfordern",
     "voucher": {
       "label": "Gutschein",
@@ -4320,12 +4389,13 @@
       "preview": "Die Vorschau konnte nicht erstellt werden.",
       "title": "Geben Sie einen Titel ein."
     },
-    "draftLoaded": "Entwurf aus Ihrem Vertrag erstellt. Prüfen Sie ihn mit „PDF-Vorschau“, korrigieren Sie, was nicht passt, dann Veröffentlichen."
+    "draftLoaded": "Entwurf aus Ihrem Vertrag erstellt. Prüfen Sie ihn mit „PDF-Vorschau“, korrigieren Sie, was nicht passt, dann Veröffentlichen.",
+    "opened": "Version {version} ist oben im Editor geöffnet. Ändern Sie sie und klicken Sie auf Veröffentlichen, um sie als neue Version zu speichern."
   },
   "staffTerms": {
     "back": "Zurück zu den Firmeneinstellungen",
     "title": "AGB & Mietverträge",
-    "subtitle": "Gäste akzeptieren diese Bedingungen, wenn sie eine Buchungsanfrage senden. Laden Sie pro Sprache ein PDF hoch; Gäste ohne ihre Sprache erhalten Ihre Standardsprache.",
+    "subtitle": "Laden Sie AGB und Vertrag einmal hoch, unten in „Ihre Dokumente“; das ist der eine Ort dafür. „Gästen als meine AGB zeigen“ veröffentlicht ein AGB-PDF als neue Version, und Gäste akzeptieren es, wenn sie eine Buchungsanfrage senden. Gäste ohne ihre Sprache erhalten Ihre Standardsprache.",
     "upload": {
       "title": "Neue Version veröffentlichen",
       "help": "Die neue Version gilt nur für neue Anfragen. Bereits gesendete Anfragen behalten die Version, die der Gast akzeptiert hat.",
@@ -5767,7 +5837,7 @@
       "too_big": "Die Datei ist zu groß (max. 10 MB).",
       "no_file": "Bitte eine Datei wählen.",
       "upload_failed": "Hochladen fehlgeschlagen. Bitte erneut versuchen.",
-      "free_stay": "Kostenloser Aufenthalt: nur eine Kaution kann angefordert werden.",
+      "free_stay": "Dies ist eine Sondervereinbarung: Eine andere Zahlung als die Kaution kann nur ein Manager anfordern.",
       "voucher_not_found": "Kein Gutschein mit diesem Code.",
       "voucher_not_active": "Dieser Gutschein ist noch nicht bezahlt oder wurde storniert.",
       "voucher_expired": "Dieser Gutschein ist abgelaufen (und die Buchung wurde danach gemacht).",
@@ -5870,10 +5940,14 @@
       "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "connect": "Stripe konnte nicht geöffnet werden. Bitte erneut versuchen.",
       "not_configured": "Kartenzahlung ist noch nicht verfügbar.",
-      "managers_only": "Nur Manager können Stripe verbinden."
+      "managers_only": "Nur Manager können Stripe verbinden.",
+      "depositReturn": "Kautionsrückgabe: 0–90 Tage eingeben oder leer lassen."
     },
     "voucherCard": "Kartenzahlung auch für Geschenkgutscheine anbieten",
-    "voucherCardHelp": "Jeder Gutscheinkäufer sieht dann „Mit Karte bezahlen\" in der Zahlungs-E-Mail und im Widget. Nach der Zahlung ist der Gutschein gültig und wird automatisch versendet."
+    "voucherCardHelp": "Jeder Gutscheinkäufer sieht dann „Mit Karte bezahlen\" in der Zahlungs-E-Mail und im Widget. Nach der Zahlung ist der Gutschein gültig und wird automatisch versendet.",
+    "depositReturnDays": "Kaution zurück innerhalb (Tage)",
+    "depositReturnWorking": "Werktage",
+    "depositReturnHelp": "Wird Gästen im Rückgabetext gezeigt. Leer lassen, wenn Sie es nicht angeben."
   },
   "guestPayments": {
     "title": "Zahlungen",
@@ -6005,6 +6079,35 @@
       "terms": "Die Datei konnte nicht für Gäste veröffentlicht werden. Bitte erneut versuchen.",
       "termsTooLarge": "Dieses PDF ist größer als 4 MB; die AGB für Gäste müssen kleiner sein.",
       "contract": "Aus diesem Vertrag konnte keine Vorlage erstellt werden. Bitte erneut versuchen."
+    },
+    "next": {
+      "title": "Was Ihre Dokumente ausfüllen",
+      "help": "Einmal hier hochladen; CamperFlow nutzt die Dokumente überall, wo es geht. Arbeiten Sie diese Liste ab.",
+      "terms": {
+        "done": "AGB werden Gästen gezeigt.",
+        "todo": "AGB werden Gästen noch nicht gezeigt: Drücken Sie beim AGB-PDF „Gästen als meine AGB zeigen“."
+      },
+      "contract": {
+        "done": "Vertragsvorlage ist fertig.",
+        "todo": "Noch keine Vertragsvorlage: Drücken Sie beim Vertrag „Daraus meine Vertragsvorlage erstellen“, dann prüfen und veröffentlichen.",
+        "link": "Vertragseditor öffnen"
+      },
+      "settings": {
+        "done": "Firmendaten und Mietregeln geprüft.",
+        "todo": "Firmendaten und Mietregeln: Drücken Sie „Meine Dokumente lesen“, dann jeden Wert mit ✓ bestätigen oder korrigieren."
+      },
+      "prices": {
+        "todo": "Preise: Fügen Sie die in Ihren Dokumenten gefundenen hinzu.",
+        "link": "Preise öffnen"
+      },
+      "extras": {
+        "todo": "Extras und Gebühren: Fügen Sie die in Ihren Dokumenten gefundenen hinzu.",
+        "link": "Extras & Gebühren öffnen"
+      },
+      "faq": {
+        "todo": "FAQ für Gäste: Fügen Sie die in Ihren Dokumenten gefundenen Fragen hinzu.",
+        "link": "Gästeinhalte öffnen"
+      }
     }
   },
   "foundLists": {
@@ -6038,7 +6141,7 @@
       "unreachable": "Die Seite ließ sich nicht öffnen. Prüfen Sie die Adresse und versuchen Sie es erneut.",
       "too_large": "Die Seite ist zu groß zum Lesen.",
       "not_html": "Auf dieser Seite gibt es keinen lesbaren Text.",
-      "no_documents": "Noch keine Dokumente hochgeladen. Laden Sie sie in der Einrichtung hoch (Schritt 1: Ihre Dokumente).",
+      "no_documents": "Noch keine Dokumente hochgeladen. Laden Sie sie unter AGB & Mietverträge → Ihre Dokumente hoch.",
       "not_configured": "Das Lesen ist gerade nicht verfügbar.",
       "failed": "Das Lesen hat nicht geklappt. Versuchen Sie es erneut.",
       "price": "Prüfen Sie die Preise: Jeder braucht einen Betrag über 0 (oder Kostenlos)."
@@ -6059,7 +6162,9 @@
       "booking": "Einmal pro Buchung"
     },
     "pricesThenSave": "Eingetragene Preise erscheinen unten in den Karten. Mit Preise speichern behalten Sie sie.",
-    "faqThenSave": "Hinzugefügte Fragen kommen unten in die FAQ ({lang}). Mit Änderungen speichern behalten Sie sie."
+    "faqThenSave": "Hinzugefügte Fragen kommen unten in die FAQ ({lang}). Mit Änderungen speichern behalten Sie sie.",
+    "docsPlace": "Dokumente laden Sie an einem Ort hoch oder ändern sie dort:",
+    "docsPlaceLink": "AGB & Mietverträge → Ihre Dokumente"
   },
   "customerImport": {
     "back": "Zurück zu den Kunden",
@@ -6301,9 +6406,9 @@
     }
   },
   "bookingFreeStay": {
-    "title": "Kostenloser Aufenthalt (Freunde & Familie)",
-    "onHelp": "Nichts zu zahlen: keine Zahlungsanforderungen, Proformas, Rechnungserinnerungen oder Zahlungs-Pushes. App, Vertrag und Check-in bleiben.",
-    "offHelp": "Für Freunde & Familie ankreuzen: die Buchung kostet nichts, es gehen keine Zahlungsanforderungen raus.",
+    "title": "Sondervereinbarung (Freunde & Familie)",
+    "onHelp": "Beginnt bei 0. Ein Manager kann unten einen reduzierten Preis festlegen und eine Zahlung von Hand erfassen (zum Beispiel erhaltenes Bargeld). CamperFlow verschickt von selbst keine Zahlungsaufforderungen, Proforma-Rechnungen, Rechnungserinnerungen oder Zahlungs-Pushs. Der Gast bekommt weiterhin die App, den Vertrag und den Check-in.",
+    "offHelp": "Für Freunde & Familie ankreuzen: Die Buchung beginnt bei 0 und zur Zahlung geht nichts automatisch raus. Ein Manager kann trotzdem einen reduzierten Preis festlegen.",
     "deposit": "Trotzdem Kaution anfordern",
     "saved": "Gespeichert.",
     "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern."
@@ -6479,6 +6584,237 @@
     "unavailable": {
       "title": "Kartenzahlung nicht verfügbar",
       "text": "Dieser Gutschein kann nicht mehr mit Karte bezahlt werden oder ist bereits bezahlt. Bitte per Überweisung laut E-Mail bezahlen oder das Unternehmen kontaktieren."
+    }
+  },
+  "helper": {
+    "title": "Helfer",
+    "count": "{n} von {total}",
+    "next": "Weiter",
+    "done": "Fertig",
+    "more": "Mehr erklären",
+    "skip": "Diese Seite überspringen",
+    "off": "Helfer ausschalten",
+    "menuLabel": "Hilfe zu dieser Seite",
+    "replay": "Tipps zu dieser Seite zeigen",
+    "noTour": "Für diese Seite gibt es noch keine Tipps",
+    "switch": "Helfer an",
+    "switchHelp": "Zeigt Tipps von selbst auf Seiten, die Sie noch nicht gesehen haben. Gilt auf allen Ihren Geräten.",
+    "tours": {
+      "setup": {
+        "progress": {
+          "tip": "Dieser Balken zeigt, wie weit Ihre Einrichtung ist.",
+          "more": "Pflichtschritte zählen für den Balken. Optionale Schritte können warten; Sie können jederzeit zurückkommen."
+        },
+        "todo": {
+          "tip": "Ihre nächsten Schritte. Öffnen bringt Sie direkt zur richtigen Seite.",
+          "more": "Jede von hier geöffnete Seite zeigt „Einrichtungsschritt X von N“ und einen Knopf zurück zu dieser Anleitung. Schritte, die CamperFlow nicht selbst prüfen kann, haben „Als erledigt markieren“."
+        },
+        "later": {
+          "tip": "Übersprungene Schritte warten hier.",
+          "more": "Überspringen ist in Ordnung: nichts geht kaputt. Drücken Sie Öffnen bei einem übersprungenen Schritt, wenn Sie bereit sind."
+        }
+      },
+      "company": {
+        "tabs": {
+          "tip": "Die Firmeneinstellungen sind in Reiter aufgeteilt. Beginnen Sie mit den Firmendaten.",
+          "more": "Mietregeln enthalten Abhol- und Rückgabezeiten und Fahrerregeln; Erinnerungen enthält Zahlungen und Nachrichten. Ein Punkt auf einem Reiter heißt: dort ist etwas noch nicht gespeichert."
+        },
+        "fields": {
+          "tip": "Hier kommen Firmenname, Adresse und Nummern hin.",
+          "more": "Gäste sehen sie auf Buchungen, Verträgen und Proforma-Rechnungen; prüfen Sie, dass sie mit Ihren offiziellen Angaben übereinstimmen."
+        },
+        "save": {
+          "tip": "Ein Speichern-Knopf speichert alle Reiter.",
+          "more": "Sie können mehrere Reiter ändern und einmal speichern. Wenn Sie mit ungespeicherten Änderungen gehen wollen, fragt CamperFlow zuerst."
+        }
+      },
+      "pricing": {
+        "tabs": {
+          "tip": "Preise, Saisons und Extras haben je einen eigenen Reiter.",
+          "more": "Beginnen Sie mit den Preisen pro Fahrzeug, dann Saisons, falls sich Ihre Preise im Jahr ändern, dann Extras & Gebühren."
+        },
+        "unit": {
+          "tip": "Wählen Sie, ob Sie pro Nacht oder pro Tag berechnen.",
+          "more": "Das ändert, wie jeder Preis gezählt wird, im Widget und bei Buchungen durch das Team. Die meisten Wohnmobilvermieter rechnen pro Nacht."
+        },
+        "prices": {
+          "tip": "Geben Sie hier für jedes Fahrzeug einen Preis ein.",
+          "more": "Ein Saisonpreis gilt an seinen Tagen vor dem Grundpreis. Ein leeres Feld bedeutet Grundpreis."
+        },
+        "save": {
+          "tip": "Speichern Sie die Preise, wenn Sie fertig sind.",
+          "more": "Für Gäste ändert sich nichts, bevor Sie speichern."
+        },
+        "extras": {
+          "tip": "Extras und Gebühren sind danach gruppiert, wann sie berechnet werden.",
+          "more": "1 jede Buchung, 2 kostenlos inklusive, 3 Gäste können hinzufügen, 4 Pakete, 5 Kaution und Kilometer. Drücken Sie Bearbeiten bei einer Zeile, um sie zu ändern."
+        },
+        "deposit": {
+          "tip": "Kaution und Kilometer werden hier nur gezeigt, nicht als Gebühr berechnet.",
+          "more": "Die Kaution stellen Sie unter Firmeneinstellungen → Zahlungen ein. Die Kilometer sehen Gäste auf ihrer Reiseseite."
+        }
+      },
+      "vehicles": {
+        "tabs": {
+          "tip": "Ihre Fahrzeuge, aufgeteilt in aktive und andere.",
+          "more": "Verkaufte oder ausgemusterte Fahrzeuge verschwinden aus der Hauptliste, behalten aber Buchungen und Verlauf."
+        },
+        "add": {
+          "tip": "Hier fügen Sie ein Fahrzeug hinzu.",
+          "more": "Geben Sie Name, Sitze und Schlafplätze an. Fotos und Preis kommen später und lassen sich jederzeit ändern."
+        },
+        "row": {
+          "tip": "Öffnen Sie ein Fahrzeug, um Daten, Fotos oder Kaution zu ändern.",
+          "more": "Ein Fahrzeug kann eine eigene Kaution haben; sonst gilt die Firmenkaution."
+        }
+      },
+      "guest": {
+        "tabs": {
+          "tip": "Alles, was Gäste in ihrer App lesen, in Reitern.",
+          "more": "Buchung, Abholung & Rückgabe enthält die Reisetexte; die anderen Reiter enthalten Reiseführer, Extras und Fotos."
+        },
+        "placeholders": {
+          "tip": "Wörter in '{geschweiften Klammern}' werden für jeden Gast ausgefüllt.",
+          "more": "Zum Beispiel wird '{pickup_time}' zu Ihrer Abholzeit. Eine Zeile ohne Wert wird weggelassen, sodass Gäste nie eine Lücke sehen."
+        },
+        "save": {
+          "tip": "Speichern Sie, wenn Sie fertig sind.",
+          "more": "Gäste sehen die Änderung, wenn sie ihre App das nächste Mal öffnen."
+        }
+      },
+      "terms": {
+        "documents": {
+          "tip": "Laden Sie AGB und Vertrag hier einmal hoch.",
+          "more": "CamperFlow liest sie und füllt aus, was es kann: AGB für Gäste, die Vertragsvorlage, Einstellungen, Preise, Extras und FAQ. Sie prüfen jeden Wert."
+        },
+        "versions": {
+          "tip": "Die AGB-Versionen, die Gäste akzeptieren.",
+          "more": "Jede veröffentlichte Datei ist eine neue Version; Gäste behalten die Version, die sie akzeptiert haben. Eine Version, die noch niemand akzeptiert hat, kann gelöscht werden."
+        },
+        "contracts": {
+          "tip": "Der Vertrag, den Gäste bei der Übergabe unterschreiben.",
+          "more": "Prüfen Sie den Text und veröffentlichen Sie ihn. Codes in '{{doppelten Klammern}}' werden aus der Buchung ausgefüllt."
+        }
+      },
+      "checklists": {
+        "walkthrough": {
+          "tip": "Hier beginnen: eine kurze Einführung, wie Checklisten funktionieren.",
+          "more": "Checklisten führen das Team durch Übergabe und Rückgabe. Sie können die fertigen nutzen oder eigene erstellen."
+        }
+      },
+      "operations": {
+        "nextUp": {
+          "tip": "Als Nächstes: die anstehenden Übergaben und Rückgaben.",
+          "more": "Tippen Sie auf eine Buchung, um sie zu öffnen. Der Schalter oben im Feld wechselt zwischen Liste und Tagesansicht."
+        },
+        "attention": {
+          "tip": "Fahrzeuge, die Sie brauchen: ablaufende Dokumente, Fahrzeug nicht bereit, etwas fehlt.",
+          "more": "Jedes Etikett führt zu dem, was zu erledigen ist. Ist alles in Ordnung, bleibt das Feld leer."
+        },
+        "reminders": {
+          "tip": "Zu sendende Nachrichten: Restzahlung, vor der Anreise, Rückgabe-Vorbereitung und Bewertungsbitte.",
+          "more": "Mit einem Tippen per WhatsApp oder E-Mail senden. In der Buchung können Sie eine Erinnerung ausschalten, wenn sie nicht nötig ist."
+        },
+        "onRent": {
+          "tip": "Fahrzeuge, die gerade vermietet sind, mit ihren Rückgabedaten.",
+          "more": "Tippen Sie auf eines, um die Buchung zu öffnen, z. B. um die Rückgabe-Checkliste zu starten."
+        },
+        "timeline": {
+          "tip": "Die Zeitleiste: alle Fahrzeuge und Buchungen der nächsten Wochen.",
+          "more": "Seitlich scrollen, um weiter zu sehen. Lücken sind freie Termine, die Sie noch verkaufen können."
+        },
+        "arrange": {
+          "tip": "Anordnen: Bringen Sie diese Felder in Ihre Reihenfolge oder blenden Sie welche aus.",
+          "more": "Das ändert die Seite nur für Sie, in diesem Browser. Andere behalten ihre eigene Reihenfolge."
+        }
+      },
+      "bookings": {
+        "add": {
+          "tip": "Eine Buchung von Hand anlegen, für Kunden am Telefon oder vor Ort.",
+          "more": "Buchungen aus Ihrem Widget kommen unter Anfragen an; nach der Bestätigung erscheinen sie hier."
+        },
+        "import": {
+          "tip": "Buchungen aus einer Tabelle oder einem anderen System importieren.",
+          "more": "Praktisch beim Umstieg auf CamperFlow: Ihre kommenden Buchungen kommen mit Gästen und Daten herein."
+        },
+        "timeline": {
+          "tip": "Alle Buchungen auf einer Zeitleiste, eine Zeile pro Fahrzeug.",
+          "more": "Tippen Sie auf eine Buchung, um sie zu öffnen, oder auf einen freien Tag, um eine neue Buchung für dieses Fahrzeug zu beginnen."
+        }
+      },
+      "booking": {
+        "actions": {
+          "tip": "Die Hauptaufgaben dieser Buchung: Checklisten, Vertrag, mit dem Gast teilen, bearbeiten.",
+          "more": "Jede Schaltfläche springt zu ihrem Teil der Seite."
+        },
+        "checklists": {
+          "tip": "Checklisten für Übergabe und Rückgabe, am Handy oder Tablet beim Fahrzeug.",
+          "more": "Fotos, Kilometer, Tank und Schäden werden als Nachweis bei der Buchung gespeichert."
+        },
+        "contract": {
+          "tip": "Der Mietvertrag: aus der Buchung ausgefüllt, am Bildschirm oder auf Papier unterschrieben.",
+          "more": "Ein unterschriebener Vertrag wird bei der Buchung gespeichert und dem Gast per E-Mail geschickt."
+        },
+        "renter": {
+          "tip": "Mieter und Fahrer: wer das Fahrzeug mietet und wer fährt.",
+          "more": "Gäste können das selbst per Online-Check-in ausfüllen; Sie prüfen es bei der Übergabe."
+        },
+        "more": {
+          "tip": "Mehr: Preis, Zahlungen, Notizen und die übrigen Angaben.",
+          "more": "Öffnen, wenn Sie den Preis ändern, eine Zahlung erfassen oder eine interne Notiz hinzufügen möchten."
+        }
+      },
+      "requests": {
+        "tabs": {
+          "tip": "Buchungsanfragen aus dem Widget auf Ihrer Website, nach Status.",
+          "more": "Offene Anfragen halten die Termine eine Weile; bestätigen oder ablehnen, bevor sie ablaufen."
+        },
+        "card": {
+          "tip": "Eine Anfrage: Termin, Fahrzeug, Gast und genannter Preis.",
+          "more": "Bestätigen macht daraus eine Buchung (der Gast erhält eine Bestätigung), oder mit kurzer Notiz ablehnen."
+        }
+      },
+      "reports": {
+        "earnings": {
+          "tip": "Einnahmen: was das Unternehmen und jedes Fahrzeug verdient, Monat für Monat.",
+          "more": "Der in der Buchung vereinbarte Preis gilt; sonst der bestätigte Preis oder die Preisliste."
+        },
+        "occupancy": {
+          "tip": "Auslastung: wie viele Nächte jedes Fahrzeug vermietet war.",
+          "more": "Wählen Sie Daten, um Saisons zu vergleichen. Das gefragteste Fahrzeug steht oben."
+        },
+        "payments": {
+          "tip": "Zahlungswerkzeuge: Kontoauszug-Import und Exporte für Ihre Buchhaltung.",
+          "more": "Importieren Sie einen Kontoauszug, und CamperFlow findet, zu welchen Zahlungsanforderungen die Überweisungen gehören."
+        },
+        "vouchers": {
+          "tip": "Geschenkgutscheine: verkauft, eingelöst und noch offen.",
+          "more": "Zwei CSV-Dateien für die Buchhaltung: verkaufte und eingelöste Gutscheine."
+        }
+      }
+    }
+  },
+  "occupancyReport": {
+    "title": "Auslastung",
+    "intro": "Wie viele Nächte jedes Fahrzeug vermietet war. Bestätigte, laufende und abgeschlossene Buchungen zählen; ein verkauftes oder archiviertes Fahrzeug zählt bis zu seinem Datum.",
+    "from": "Von",
+    "to": "Bis",
+    "invalid": "Wählen Sie einen Beginn vor dem Ende (höchstens 3 Jahre).",
+    "failed": "Auslastung konnte nicht geladen werden. Bitte erneut versuchen.",
+    "empty": "Keine Fahrzeuge in diesem Zeitraum.",
+    "nightsOf": "{nights} von {available} Nächten",
+    "byMonth": "Nach Monaten",
+    "tiles": {
+      "occupancy": "Flottenauslastung",
+      "bookings": "Buchungen",
+      "top": "Meistvermietetes Fahrzeug"
+    },
+    "cols": {
+      "van": "Fahrzeug",
+      "occupancy": "Auslastung",
+      "nights": "Vermietete Nächte",
+      "bookings": "Buchungen",
+      "avg": "Ø Nächte"
     }
   }
 }

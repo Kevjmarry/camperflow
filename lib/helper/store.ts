@@ -1,0 +1,73 @@
+'use client'
+
+// Page helper state (migration 186): this staff member's switch and seen tours, shared by the
+// helper overlay (PageHelper) and the "?" buttons in the menus. Saved in staff_helper_state with
+// the person's own session (RLS: own row, own company). No row = new person = helper on.
+
+import { useSyncExternalStore } from 'react'
+import { createClient } from '@/lib/supabase/client'
+
+export type HelperRun = { tour: string; step: number; manual: boolean }
+export type HelperState = {
+  loaded: boolean
+  enabled: boolean
+  seen: string[]
+  profileId: string | null
+  companyId: string | null
+  run: HelperRun | null
+}
+
+let state: HelperState = { loaded: false, enabled: false, seen: [], profileId: null, companyId: null, run: null }
+const listeners = new Set<() => void>()
+const set = (patch: Partial<HelperState>) => { state = { ...state, ...patch }; listeners.forEach((l) => l()) }
+const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
+const SERVER: HelperState = state
+
+export function useHelper(): HelperState {
+  return useSyncExternalStore(subscribe, () => state, () => SERVER)
+}
+
+let loading: Promise<void> | null = null
+export function loadHelper(): Promise<void> {
+  if (state.loaded) return Promise.resolve()
+  loading ??= (async () => {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) { loading = null; return }
+    const { data: me } = await supabase.from('staff_profiles').select('profile_id, company_id').eq('auth_user_id', user.id).maybeSingle()
+    if (!me?.profile_id || !me.company_id) { loading = null; return }
+    const { data: row } = await supabase.from('staff_helper_state').select('enabled, seen')
+      .eq('profile_id', me.profile_id).eq('company_id', me.company_id).maybeSingle()
+    set({
+      loaded: true, profileId: me.profile_id as string, companyId: me.company_id as string,
+      enabled: row ? row.enabled === true : true,
+      seen: row ? ((row.seen as string[] | null) ?? []) : [],
+    })
+  })()
+  return loading
+}
+
+async function persist() {
+  if (!state.profileId || !state.companyId) return
+  await createClient().from('staff_helper_state').upsert({
+    profile_id: state.profileId, company_id: state.companyId, enabled: state.enabled,
+    seen: state.seen.slice(-200), updated_at: new Date().toISOString(),
+  }, { onConflict: 'profile_id' })
+}
+
+export const helperActions = {
+  start(tour: string, manual: boolean) { set({ run: { tour, step: 0, manual } }) },
+  go(step: number) { if (state.run) set({ run: { ...state.run, step } }) },
+  /** Close without counting the tour as seen (left the page, nothing to point at). */
+  stop() { if (state.run) set({ run: null }) },
+  /** Finished or skipped: the tour counts as seen and won't start by itself again. */
+  async finish() {
+    const tour = state.run?.tour
+    set({ run: null, seen: tour && !state.seen.includes(tour) ? [...state.seen, tour] : state.seen })
+    await persist()
+  },
+  async setEnabled(enabled: boolean) {
+    set({ enabled, ...(enabled ? {} : { run: null }) })
+    await persist()
+  },
+}

@@ -1069,7 +1069,7 @@
           "agreedPriceInvalid": "Zadejte dohodnutou cenu jako číslo, např. 1250 nebo 1250,50."
         },
         "dncWarning": "Klient s tímto e-mailem nebo telefonem je označen „nepronajímat / nekontaktovat“.",
-        "familyNote": "Přátelé a rodina: tato rezervace bude zdarma (bez ceny a bez výzev k platbě).",
+        "familyNote": "Přátelé a rodina: tato rezervace bude zvláštní dohoda (začíná na 0; manažer může nastavit sníženou cenu; nic o platbě se neposílá automaticky).",
         "askDeposit": "Vyžádat kauci"
       }
     },
@@ -1350,10 +1350,10 @@
         "balanceReminderTiming": "{days} dní před vyzvednutím",
         "balanceReminderTimingCustom": "{days} dní před vyzvednutím",
         "preArrivalMessage": "Zpráva před příjezdem",
-        "preArrivalReminder": "Připomenout odeslání zprávy před příjezdem",
+        "preArrivalReminder": "Připomenout mi poslat WhatsApp před příjezdem (text je připravený; CamperFlow ho neposílá)",
         "returnPrepMessage": "Zpráva k přípravě na vrácení",
-        "returnPrepReminder": "Připomenout odeslání zprávy k přípravě na vrácení",
-        "reviewRequestReminder": "Připomenout odeslání žádosti o recenzi",
+        "returnPrepReminder": "Připomenout mi poslat WhatsApp před vrácením (text je připravený; CamperFlow ho neposílá)",
+        "reviewRequestReminder": "Připomenout mi poslat WhatsApp s žádostí o recenzi (text je připravený; CamperFlow ho neposílá)",
         "statusLabel": "Stav:",
         "notSent": "Nedokončeno",
         "sent": "Dokončeno",
@@ -1363,7 +1363,16 @@
         "enableReminder": "Zapnout připomínku",
         "reminderDisabled": "Připomínka vypnuta · Zapnout",
         "sentAt": "Odesláno · {date}",
-        "clear": "Smazat"
+        "clear": "Smazat",
+        "balanceAuto": {
+          "title": "Žádost o doplatek: posílá CamperFlow",
+          "sent": "Odesláno automaticky.",
+          "sentOn": "Odesláno {date}.",
+          "full": "Zaplaceno jednou platbou: žádost o doplatek není potřeba.",
+          "waiting": "CamperFlow ji pošle automaticky {date}. Není třeba nic dělat.",
+          "firstUnpaid": "CamperFlow ji pošle {date}, až bude první platba zaplacená. Pokud bude tehdy ještě otevřená, dostanete upozornění.",
+          "notStarted": "Vyžádejte první platbu u této rezervace (Platby výše); CamperFlow pak pošle žádost o doplatek sám."
+        }
       },
       "payInFull": {
         "hint": "Rezervováno {days} dní před vyzvednutím. Vaše pravidlo: pozdní rezervace platí celou částku, takže není co doplácet.",
@@ -2048,7 +2057,11 @@
     "depositReturn": {
       "label": "Kauce vrácena do (dnů)",
       "working": "Pracovní dny",
-      "help": "Použije se v textu k vrácení ({deposit_return}). Nechte prázdné, pokud to neuvádíte."
+      "help": "Použije se v textu k vrácení ('{deposit_return}'). Nechte prázdné, pokud to neuvádíte.",
+      "notSet": "Lhůta vrácení kauce není nastavena.",
+      "value": "Kauce vrácena do {days} dnů",
+      "valueWorking": "Kauce vrácena do {days} pracovních dnů",
+      "inPayments": "Změňte v Nastavení firmy → Platby"
     },
     "faqUrl": {
       "label": "Stránka FAQ na vašem webu (nepovinné)",
@@ -2310,7 +2323,12 @@
     "discard": "Zahodit",
     "saveAllHint": "Jedno uložení pro všechny karty této stránky.",
     "leaveConfirm": "Na této stránce máte neuložené změny. Odejít bez uložení?",
-    "tabUnsaved": "neuložené změny"
+    "tabUnsaved": "neuložené změny",
+    "docsMoved": {
+      "title": "Vaše dokumenty",
+      "help": "VOP a smlouvu teď nahráváte na jednom místě, v Obchodní podmínky a smlouvy. Odtud CamperFlow ukáže VOP hostům, vytvoří šablonu smlouvy a vyplní nastavení, ceny, doplňky i časté otázky.",
+      "open": "Otevřít Obchodní podmínky a smlouvy"
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "Žádný kód rezervace",
@@ -2851,7 +2869,7 @@
         "incomplete": "Označte každé vybavení jako OK, poškozené nebo chybějící."
       }
     },
-    "freeStayNoDeposit": "Bez kauce: pobyt zdarma (přátelé a rodina)."
+    "freeStayNoDeposit": "Bez kauce: zvláštní dohoda (přátelé a rodina)."
   },
   "bookingsImport": {
     "backToBookings": "Zpět na rezervace",
@@ -3059,7 +3077,7 @@
         "noPhone": "Klienti bez telefonního čísla, A–Z. Doplňte přes ✎.",
         "sharedPhone": "Výplňové číslo (+421 000 000 000) nebo číslo, které má více klientů, vedle sebe. Opravte číslo přes ✎, nebo otevřete duplikát a slučte ho.",
         "blocked": "Klienti označení „nepronajímat / nekontaktovat“. Jejich žádosti nelze potvrdit.",
-        "family": "Přátelé a rodina: jejich rezervace jsou pobyty zdarma."
+        "family": "Přátelé a rodina: jejich rezervace jsou zvláštní dohody."
       }
     }
   },
@@ -3160,10 +3178,10 @@
         "badge": "Přátelé a rodina",
         "manage": "Přátelé a rodina…",
         "manageOn": "Přátelé a rodina je zapnuto",
-        "help": "Jejich rezervace budou zdarma: bez ceny, bez výzev k platbě a zálohových faktur, bez připomínek faktur a bez kauce (na rezervaci ji můžete i tak vyžádat). Aplikaci, smlouvu a check-in dostanou jako ostatní.",
+        "help": "Jejich rezervace se stanou zvláštními dohodami: začínají na 0 a bez kauce (o kauci můžete stále požádat u rezervace). Manažer může nastavit sníženou cenu a ručně přidat platbu, například v hotovosti. CamperFlow jim sám nikdy neposílá žádosti o platbu, zálohové faktury ani připomínky faktur. Stále dostanou aplikaci pro hosty, smlouvu i check-in.",
         "on": "Označit jako přátelé a rodina",
         "off": "Zrušit přátelé a rodina",
-        "applyUpcoming": "I jejich nadcházející rezervace udělat zdarma"
+        "applyUpcoming": "Udělat zvláštní dohodou i jejich nadcházející rezervace"
       },
       "merge": {
         "title": "Sloučit nebo smazat",
@@ -3526,7 +3544,7 @@
       "saved": "Uloženo",
       "delete": "Smazat",
       "confirmDelete": "Opravdu smazat? Smažou se i nastavení pro jednotlivá vozidla.",
-      "offerOnline": "nabízet online",
+      "offerOnline": "Nabízeno: hosté si to mohou rezervovat a účtuje se to",
       "name": "Název",
       "feePlaceholder": "Servisní poplatek",
       "packagePlaceholder": "VIP balíček",
@@ -3557,8 +3575,8 @@
         "partOptions": "Zahrnuté noci/dny musí být celé číslo od 1 a cena poté 0 nebo více."
       },
       "fees": {
-        "title": "Poplatky",
-        "helper": "Přidávají se ke každé rezervaci automaticky: servisní poplatek, poplatek za úklid apod. Kilometry navíc jsou hned níže.",
+        "title": "Každá rezervace: poplatky",
+        "helper": "Přidávají se ke každé rezervaci automaticky, např. poplatek za přípravu nebo servisní poplatek. Kauce a kilometry nejsou poplatky: jsou v části 5.",
         "empty": "Zatím žádné poplatky.",
         "add": "Přidat poplatek"
       },
@@ -3580,11 +3598,11 @@
         "invalid": "Kód pro smlouvu: začněte písmenem a použijte jen malá písmena, číslice a _ (max. 30)."
       },
       "more": {
-        "title": "Další možnosti: na osobu, DPH, min./max.",
+        "title": "Rozšířené: DPH, minimum, kód smlouvy, zapnuto/vypnuto, podle vozidla",
         "perPerson": "Na osobu (× dospělí + děti)",
         "vatRate": "Sazba DPH % (prázdné = výchozí)",
         "minAmount": "Minimum za rezervaci ({currency})",
-        "maxAmount": "Maximum za rezervaci ({currency})"
+        "maxAmount": "Max. za rezervaci ({currency})"
       },
       "part": {
         "included": "Zahrnuté noci/dny (prázdné = celý pronájem)",
@@ -3592,6 +3610,25 @@
         "extension": "Cena poté ({currency}) · {unit}",
         "perPerson": "Na osobu",
         "optional": "Host ho může vynechat"
+      },
+      "edit": "Upravit",
+      "view": "Zobrazit",
+      "close": "Zavřít",
+      "noLimit": "Bez limitu",
+      "summary": {
+        "free": "V ceně zdarma",
+        "perBooking": "{amount} za rezervaci",
+        "perDay": "{amount} za den",
+        "perNight": "{amount} za noc",
+        "percent": "{amount} % z ceny pronájmu",
+        "perPerson": "za osobu",
+        "min": "min. {amount}",
+        "max": "max. {amount} za rezervaci",
+        "upTo": "nejvýše {n} na rezervaci",
+        "perVehicle": "{n, plural, one {jinak pro # vozidlo} few {jinak pro # vozidla} other {jinak pro # vozidel}}",
+        "notOffered": "nenabízí se online",
+        "inactive": "vypnuto",
+        "noPrice": "Zatím bez ceny"
       }
     },
     "addonOff": "Doplněk Online rezervace není pro vaši firmu aktivní, takže hosté tyto ceny zatím nevidí. Můžete si je nastavit už teď; pro aktivaci kontaktujte CamperFlow.",
@@ -3655,17 +3692,36 @@
         "invalid": "Použijte obrázek JPEG, PNG nebo WebP.",
         "failed": "Fotku se nepodařilo uložit."
       },
-      "details": "Podrobnosti",
-      "hideDetails": "Skrýt podrobnosti",
+      "details": "Upravit",
+      "hideDetails": "Zavřít",
       "priceAfterName": "Nejdřív uložte název; cena se zobrazí právě tady.",
       "groups": {
         "unpriced": "Zatím bez ceny",
-        "unpricedHelp": "Hosté si je online nevyberou, dokud nemají cenu (nebo „Zdarma“) a zaškrtnuté „Nabízet online“.",
+        "unpricedHelp": "Hosté si je nemohou vybrat, dokud nemají cenu. Klikněte na Upravit, zvolte způsob účtování a uložte.",
         "free": "Zahrnuto zdarma",
         "freeHelp": "Ke každému pronájmu bez poplatku; hosté to vidí jako zahrnuté.",
         "paid": "Placené doplňky",
         "paidHelp": "Hosté si je vyberou při rezervaci; níže je můžete spojit do balíčků."
-      }
+      },
+      "view": "Zobrazit",
+      "advanced": "Rozšířené: kdo si to může vybrat, typ, kategorie, popis, části, pravidla, fotka, sklad, další jazyky",
+      "badges": {
+        "guest": "jen hosté",
+        "staff": "jen personál"
+      },
+      "boxFree": {
+        "title": "2. V ceně zdarma",
+        "helper": "Je součástí každého pronájmu bez poplatku; hosté to vidí jako zahrnuté (např. nosič kol, kuchyňská výbava).",
+        "empty": "Zatím nic v ceně.",
+        "add": "Přidat položku v ceně"
+      },
+      "boxPaid": {
+        "title": "3. Hosté si mohou přidat",
+        "helper": "Doplňky, které hosté platí při rezervaci, např. zvíře, ložní prádlo nebo druhý řidič. U denní ceny můžete nastavit maximum za rezervaci (např. 10 € za den, max. 70 €).",
+        "empty": "Zatím žádné placené doplňky."
+      },
+      "categoriesOptional": "Kategorie (nepovinné)",
+      "categoriesHelp": "Seskupují doplňky v rezervačním widgetu, např. Pohodlí nebo Venku."
     },
     "stock": {
       "title": "Sklad a dostupnost",
@@ -3705,7 +3761,7 @@
     "requiredHint": "Povinná je jen základní cena za vozidlo. Vše ostatní na této stránce je volitelné.",
     "mileage": {
       "title": "Kilometry",
-      "helper": "Zobrazuje se hostům na stránce jejich cesty. Nechte prázdné pro skrytí.",
+      "helper": "Zobrazuje se hostům na stránce jejich cesty. Nechte prázdné, pokud to nechcete zobrazit. Kilometry navíc se zatím automaticky nepřičítají k účtu.",
       "kmPerDay": "Km v ceně za den",
       "extraPrice": "Cena za km navíc ({currency})",
       "unlimited": "Neomezeně",
@@ -3757,7 +3813,20 @@
       "nightExample": "vyzvednutí po, vrácení st = 2 noci",
       "dayExample": "vyzvednutí po, vrácení st = 3 dny (počítají se oba dny)"
     },
-    "extrasOrder": "Nastavte je v tomto pořadí: 1. poplatky, které platí každá rezervace, 2. co je zahrnuto zdarma, 3. doplňky, za které hosté platí, 4. balíčky z placených doplňků. Kauce se nastavuje v Nastavení firmy → Platby."
+    "extrasOrder": "Vše, co mění cenu, seřazené podle toho, kdy se účtuje: 1. každá rezervace, 2. v ceně zdarma, 3. doplňky, které si hosté přidají, 4. balíčky, 5. kauce a kilometry. Každá položka je jeden řádek; změníte ji přes Upravit.",
+    "depositKm": {
+      "title": "5. Kauce a kilometry",
+      "helper": "Nejsou to poplatky, proto je nepřidávejte výše: kauce se nastavuje v Nastavení firmy → Platby a kilometry se hostům zobrazují na stránce jejich cesty.",
+      "deposit": "Kauce",
+      "depositNone": "Kauce není nastavená.",
+      "depositTransfer": "{amount}, platí se převodem před převzetím",
+      "depositHandover": "{amount}, bere se při předání",
+      "vansOwn": "{n, plural, one {# vozidlo má vlastní kauci} few {# vozidla mají vlastní kauci} other {# vozidel má vlastní kauci}} (nastavená u vozidla).",
+      "change": "Změnit v Nastavení firmy → Platby",
+      "returnNotSet": "Lhůta vrácení není nastavena.",
+      "returnDays": "Vrácena do {n} dnů.",
+      "returnWorking": "Vrácena do {n} pracovních dnů."
+    }
   },
   "bookingRequestEmail": {
     "subject": "Vaše žádost o rezervaci – {company}",
@@ -3867,7 +3936,7 @@
       "deleteFailed": "Testovací žádost se nepodařilo smazat."
     },
     "blockedNoApprove": "Dokud je klient označen, žádost nelze potvrdit. Zamítněte ji, nebo manažer zruší označení v profilu klienta.",
-    "familyNote": "Přátelé a rodina: tato rezervace bude zdarma (bez výzev k platbě).",
+    "familyNote": "Přátelé a rodina: tato rezervace bude zvláštní dohoda (začíná na 0, žádné automatické žádosti o platbu).",
     "askDeposit": "Vyžádat kauci",
     "voucher": {
       "label": "Dárkový poukaz",
@@ -4320,12 +4389,13 @@
       "preview": "Náhled se nepodařilo vytvořit.",
       "title": "Zadejte název."
     },
-    "draftLoaded": "Návrh vytvořený z vaší smlouvy. Zkontrolujte ho přes „Náhled PDF“, opravte, co nesedí, a pak Zveřejnit."
+    "draftLoaded": "Návrh vytvořený z vaší smlouvy. Zkontrolujte ho přes „Náhled PDF“, opravte, co nesedí, a pak Zveřejnit.",
+    "opened": "Verze {version} je otevřená v editoru výše. Upravte ji a klikněte na Zveřejnit – uloží se jako nová verze."
   },
   "staffTerms": {
     "back": "Zpět na nastavení firmy",
     "title": "Obchodní podmínky a smlouvy",
-    "subtitle": "Hosté tyto podmínky přijímají při odeslání žádosti o rezervaci. Nahrajte jedno PDF pro každý jazyk; hosté bez svého jazyka dostanou váš výchozí jazyk.",
+    "subtitle": "VOP a smlouvu nahrajte jednou, níže ve „Vaše dokumenty“; toto je pro ně jediné místo. „Ukázat hostům jako mé VOP“ zveřejní PDF s VOP jako novou verzi a hosté je přijímají při odeslání žádosti o rezervaci. Hosté bez svého jazyka dostanou váš výchozí jazyk.",
     "upload": {
       "title": "Zveřejnit novou verzi",
       "help": "Nová verze platí jen pro nové žádosti. Již odeslané žádosti si ponechají verzi, kterou host přijal.",
@@ -5767,7 +5837,7 @@
       "too_big": "Soubor je příliš velký (max. 10 MB).",
       "no_file": "Vyberte soubor.",
       "upload_failed": "Nahrávání selhalo. Zkuste to znovu.",
-      "free_stay": "Pobyt zdarma: lze vyžádat jen kauci.",
+      "free_stay": "Toto je zvláštní dohoda: jinou platbu než kauci může vyžádat pouze manažer.",
       "voucher_not_found": "Poukaz s tímto kódem neexistuje.",
       "voucher_not_active": "Tento poukaz ještě není zaplacen nebo byl zrušen.",
       "voucher_expired": "Platnost poukazu vypršela (a rezervace byla vytvořena až potom).",
@@ -5870,10 +5940,14 @@
       "save": "Nepodařilo se uložit. Zkuste to znovu.",
       "connect": "Stripe se nepodařilo otevřít. Zkuste to znovu.",
       "not_configured": "Platby kartou zatím nejsou dostupné.",
-      "managers_only": "Stripe mohou připojit jen manažeři."
+      "managers_only": "Stripe mohou připojit jen manažeři.",
+      "depositReturn": "Vrácení kauce: zadejte 0–90 dnů nebo nechte prázdné."
     },
     "voucherCard": "Nabídnout platbu kartou i za dárkové poukazy",
-    "voucherCardHelp": "Každý kupující poukazu pak uvidí „Zaplatit kartou\" v e-mailu s platbou i ve widgetu. Po zaplacení je poukaz platný a odešle se automaticky."
+    "voucherCardHelp": "Každý kupující poukazu pak uvidí „Zaplatit kartou\" v e-mailu s platbou i ve widgetu. Po zaplacení je poukaz platný a odešle se automaticky.",
+    "depositReturnDays": "Kauce vrácena do (dnů)",
+    "depositReturnWorking": "Pracovní dny",
+    "depositReturnHelp": "Zobrazí se hostům v textu o vrácení. Nechte prázdné, pokud to neuvádíte."
   },
   "guestPayments": {
     "title": "Platby",
@@ -6005,6 +6079,35 @@
       "terms": "Soubor se nepodařilo zveřejnit pro hosty. Zkuste to znovu.",
       "termsTooLarge": "Toto PDF má více než 4 MB; VOP pro hosty musí být menší.",
       "contract": "Z této smlouvy se nepodařilo vytvořit šablonu. Zkuste to znovu."
+    },
+    "next": {
+      "title": "Co vaše dokumenty vyplní",
+      "help": "Nahrajte jednou zde; CamperFlow dokumenty použije všude, kde to jde. Postupujte podle tohoto seznamu.",
+      "terms": {
+        "done": "VOP se zobrazují hostům.",
+        "todo": "VOP se hostům zatím nezobrazují: u PDF s VOP stiskněte „Ukázat hostům jako mé VOP“."
+      },
+      "contract": {
+        "done": "Šablona smlouvy je připravena.",
+        "todo": "Zatím bez šablony smlouvy: u smlouvy stiskněte „Vytvořit z toho šablonu smlouvy“, pak ji zkontrolujte a zveřejněte.",
+        "link": "Otevřít editor smlouvy"
+      },
+      "settings": {
+        "done": "Údaje firmy a pravidla pronájmu jsou zkontrolované.",
+        "todo": "Údaje firmy a pravidla pronájmu: stiskněte „Přečíst mé dokumenty“, pak každou hodnotu potvrďte ✓ nebo opravte."
+      },
+      "prices": {
+        "todo": "Ceny: přidejte ty, které se našly ve vašich dokumentech.",
+        "link": "Otevřít Ceník"
+      },
+      "extras": {
+        "todo": "Doplňky a poplatky: přidejte ty, které se našly ve vašich dokumentech.",
+        "link": "Otevřít Doplňky a poplatky"
+      },
+      "faq": {
+        "todo": "Časté otázky pro hosty: přidejte otázky nalezené ve vašich dokumentech.",
+        "link": "Otevřít Obsah pro hosty"
+      }
     }
   },
   "foundLists": {
@@ -6038,7 +6141,7 @@
       "unreachable": "Stránku se nepodařilo otevřít. Zkontrolujte adresu a zkuste to znovu.",
       "too_large": "Stránka je na přečtení příliš velká.",
       "not_html": "Na stránce není čitelný text.",
-      "no_documents": "Zatím nejsou nahrané žádné dokumenty. Nahrajte je v průvodci nastavením (krok 1: Vaše dokumenty).",
+      "no_documents": "Zatím nejsou nahrané žádné dokumenty. Nahrajte je v Obchodní podmínky a smlouvy → Vaše dokumenty.",
       "not_configured": "Čtení teď není dostupné.",
       "failed": "Čtení se nepodařilo. Zkuste to znovu.",
       "price": "Zkontrolujte ceny: každá potřebuje částku nad 0 (nebo Zdarma)."
@@ -6059,7 +6162,9 @@
       "booking": "Jednou za rezervaci"
     },
     "pricesThenSave": "Vyplněné ceny se zobrazí v kartách níže. Uložte je tlačítkem Uložit ceny.",
-    "faqThenSave": "Přidané otázky jdou do FAQ ({lang}) níže. Uložte je tlačítkem Uložit změny."
+    "faqThenSave": "Přidané otázky jdou do FAQ ({lang}) níže. Uložte je tlačítkem Uložit změny.",
+    "docsPlace": "Dokumenty nahrajte nebo změňte na jednom místě:",
+    "docsPlaceLink": "Obchodní podmínky a smlouvy → Vaše dokumenty"
   },
   "customerImport": {
     "back": "Zpět na klienty",
@@ -6301,9 +6406,9 @@
     }
   },
   "bookingFreeStay": {
-    "title": "Pobyt zdarma (přátelé a rodina)",
-    "onHelp": "Nic se neplatí: žádné výzvy k platbě, zálohové faktury, připomínky faktur ani notifikace o platbách. Host má i tak aplikaci, smlouvu a check-in.",
-    "offHelp": "Zaškrtněte pro přátele a rodinu: rezervace nic nestojí a neodejdou žádné výzvy k platbě.",
+    "title": "Zvláštní dohoda (přátelé a rodina)",
+    "onHelp": "Začíná na 0. Manažer může níže nastavit sníženou cenu a ručně přidat platbu (například přijatou hotovost). CamperFlow sám neposílá žádosti o platbu, zálohové faktury, připomínky faktur ani upozornění o platbě. Host stále dostane aplikaci, smlouvu i check-in.",
+    "offHelp": "Zaškrtněte pro přátele a rodinu: rezervace začíná na 0 a nic o platbě se neposílá automaticky. Manažer může stále nastavit sníženou cenu.",
     "deposit": "I tak vyžádat kauci",
     "saved": "Uloženo.",
     "saveFailed": "Nepodařilo se uložit. Měnit to mohou jen manažeři."
@@ -6479,6 +6584,237 @@
     "unavailable": {
       "title": "Platba kartou není dostupná",
       "text": "Tento poukaz už nelze zaplatit kartou, nebo je již zaplacen. Zaplaťte převodem podle e-mailu nebo kontaktujte společnost."
+    }
+  },
+  "helper": {
+    "title": "Pomocník",
+    "count": "{n} z {total}",
+    "next": "Další",
+    "done": "Hotovo",
+    "more": "Vysvětlit víc",
+    "skip": "Přeskočit tuto stránku",
+    "off": "Vypnout pomocníka",
+    "menuLabel": "Nápověda k této stránce",
+    "replay": "Ukázat tipy k této stránce",
+    "noTour": "K této stránce zatím nejsou tipy",
+    "switch": "Pomocník zapnutý",
+    "switchHelp": "Sám ukáže tipy na stránkách, které jste ještě neviděli. Pamatuje si to na všech vašich zařízeních.",
+    "tours": {
+      "setup": {
+        "progress": {
+          "tip": "Tento pruh ukazuje, jak daleko jste v nastavení.",
+          "more": "Do pruhu se počítají povinné kroky. Nepovinné můžou počkat; vrátit se k nim můžete kdykoli."
+        },
+        "todo": {
+          "tip": "Vaše další kroky. Tlačítko Otevřít vás zavede přímo na správnou stránku.",
+          "more": "Každá stránka otevřená odsud ukazuje „Krok nastavení X z N“ a tlačítko zpět do průvodce. Kroky, které CamperFlow neumí ověřit sám, mají tlačítko „Označit jako hotové“."
+        },
+        "later": {
+          "tip": "Přeskočené kroky čekají tady.",
+          "more": "Přeskočit je v pořádku: nic se nerozbije. Až budete připraveni, u přeskočeného kroku stiskněte Otevřít."
+        }
+      },
+      "company": {
+        "tabs": {
+          "tip": "Nastavení firmy jsou rozdělená do karet. Začněte Údaji firmy.",
+          "more": "Pravidla pronájmu obsahují časy vyzvednutí a vrácení a pravidla pro řidiče; Připomínky obsahují platby a zprávy. Tečka na kartě znamená, že tam něco není uložené."
+        },
+        "fields": {
+          "tip": "Sem patří název firmy, adresa a IČO/DIČ.",
+          "more": "Hosté je vidí na rezervacích, smlouvách a zálohových fakturách, proto zkontrolujte, že sedí s oficiálními údaji."
+        },
+        "save": {
+          "tip": "Jedno tlačítko Uložit uloží všechny karty.",
+          "more": "Můžete změnit víc karet a uložit jednou. Pokud chcete odejít s neuloženými změnami, CamperFlow se nejdřív zeptá."
+        }
+      },
+      "pricing": {
+        "tabs": {
+          "tip": "Ceny, sezóny a doplňky mají každé svou kartu.",
+          "more": "Začněte cenami pro každé vozidlo, pak sezónami, pokud se ceny během roku mění, a nakonec doplňky a poplatky."
+        },
+        "unit": {
+          "tip": "Vyberte, zda účtujete za noc, nebo za den.",
+          "more": "Mění to, jak se počítá každá cena, ve widgetu i u rezervací personálu. Většina půjčoven obytných aut účtuje za noc."
+        },
+        "prices": {
+          "tip": "Tady zadejte cenu pro každé vozidlo.",
+          "more": "Sezónní cena má ve svých dnech přednost před základní. Prázdné políčko znamená základní cenu."
+        },
+        "save": {
+          "tip": "Až skončíte, ceny uložte.",
+          "more": "Pro hosty se nic nezmění, dokud neuložíte."
+        },
+        "extras": {
+          "tip": "Doplňky a poplatky jsou seskupené podle toho, kdy se účtují.",
+          "more": "1 každá rezervace, 2 zdarma v ceně, 3 hosté si můžou přidat, 4 balíčky, 5 kauce a kilometry. Řádek změníte tlačítkem Upravit."
+        },
+        "deposit": {
+          "tip": "Kauce a kilometry jsou tady jen zobrazené, neúčtují se jako poplatky.",
+          "more": "Kauci nastavíte v Nastavení firmy → Platby. Kilometry vidí hosté na stránce své cesty."
+        }
+      },
+      "vehicles": {
+        "tabs": {
+          "tip": "Vaše vozidla, rozdělená na aktivní a ostatní.",
+          "more": "Prodaná nebo vyřazená vozidla se přesunou z hlavního seznamu, ale jejich rezervace a historie zůstanou."
+        },
+        "add": {
+          "tip": "Tady přidáte vozidlo.",
+          "more": "Zadejte název, počet míst a lůžek. Fotky a cenu doplníte později a změnit je můžete kdykoli."
+        },
+        "row": {
+          "tip": "Otevřete vozidlo a změňte jeho údaje, fotky nebo kauci.",
+          "more": "Vozidlo může mít vlastní kauci; jinak platí kauce firmy."
+        }
+      },
+      "guest": {
+        "tabs": {
+          "tip": "Všechno, co hosté čtou ve své aplikaci, v kartách.",
+          "more": "Rezervace, vyzvednutí a vrácení obsahuje texty k cestě; ostatní karty obsahují průvodce, doplňky a fotky."
+        },
+        "placeholders": {
+          "tip": "Slova ve '{složených závorkách}' se doplní pro každého hosta.",
+          "more": "Například '{pickup_time}' se změní na váš čas vyzvednutí. Řádek, kterému chybí hodnota, se vynechá, takže hosté nikdy neuvidí prázdné místo."
+        },
+        "save": {
+          "tip": "Až skončíte, uložte.",
+          "more": "Hosté změnu uvidí při dalším otevření aplikace."
+        }
+      },
+      "terms": {
+        "documents": {
+          "tip": "Sem jednou nahrajte VOP a smlouvu.",
+          "more": "CamperFlow je přečte a vyplní, co umí: VOP pro hosty, šablonu smlouvy, nastavení, ceny, doplňky a časté otázky. Každou hodnotu zkontrolujete."
+        },
+        "versions": {
+          "tip": "Verze VOP, které hosté přijímají.",
+          "more": "Každý zveřejněný soubor je nová verze; hosté si ponechají verzi, kterou přijali. Verzi, kterou ještě nikdo nepřijal, můžete smazat."
+        },
+        "contracts": {
+          "tip": "Smlouva, kterou hosté podepisují při předání.",
+          "more": "Zkontrolujte text a pak ho zveřejněte. Kódy ve '{{dvojitých závorkách}}' se doplní z rezervace."
+        }
+      },
+      "checklists": {
+        "walkthrough": {
+          "tip": "Začněte tady: krátká ukázka, jak fungují checklisty.",
+          "more": "Checklisty vedou personál při předání a vrácení. Můžete použít hotové, nebo si vytvořit vlastní."
+        }
+      },
+      "operations": {
+        "nextUp": {
+          "tip": "Nejbližší: předání a vrácení, která se blíží.",
+          "more": "Klepněte na rezervaci a otevře se. Přepínač nahoře v poli mění seznam a denní pohled."
+        },
+        "attention": {
+          "tip": "Auta, která vás potřebují: končící doklady, nepřipravené auto, něco chybí.",
+          "more": "Každý štítek vede k tomu, co je potřeba vyřešit. Když je vše v pořádku, pole je prázdné."
+        },
+        "reminders": {
+          "tip": "Zprávy k odeslání: doplatek, před příjezdem, příprava na vrácení a žádost o recenzi.",
+          "more": "Pošlete přes WhatsApp nebo e-mail jedním klepnutím. U rezervace můžete připomínku vypnout, pokud není potřeba."
+        },
+        "onRent": {
+          "tip": "Auta právě v pronájmu a data jejich vrácení.",
+          "more": "Klepněte na auto a otevře se rezervace, například pro zahájení kontroly při vrácení."
+        },
+        "timeline": {
+          "tip": "Časová osa: všechna auta a rezervace na příští týdny.",
+          "more": "Posuňte do strany a uvidíte dál. Mezery jsou volné termíny, které ještě můžete prodat."
+        },
+        "arrange": {
+          "tip": "Uspořádat: seřaďte si tato pole podle sebe nebo některá skryjte.",
+          "more": "Mění se to jen pro vás, v tomto prohlížeči. Ostatní mají své pořadí."
+        }
+      },
+      "bookings": {
+        "add": {
+          "tip": "Přidejte rezervaci ručně, pro zákazníky z telefonu nebo z ulice.",
+          "more": "Rezervace z vašeho widgetu přijdou do Žádostí; po schválení se zobrazí zde."
+        },
+        "import": {
+          "tip": "Importujte rezervace z tabulky nebo jiného systému.",
+          "more": "Hodí se při přechodu na CamperFlow: budoucí rezervace přijdou i s hosty a daty."
+        },
+        "timeline": {
+          "tip": "Všechny rezervace na časové ose, jeden řádek na auto.",
+          "more": "Klepněte na rezervaci a otevře se, nebo klepněte na volný den a začněte novou rezervaci pro to auto."
+        }
+      },
+      "booking": {
+        "actions": {
+          "tip": "Hlavní úkoly rezervace: kontroly, smlouva, sdílení s hostem, úprava.",
+          "more": "Každé tlačítko skočí na svou část stránky."
+        },
+        "checklists": {
+          "tip": "Kontroly při předání a vrácení, na telefonu nebo tabletu u auta.",
+          "more": "Fotky, kilometry, palivo a poškození se uloží k rezervaci jako důkaz."
+        },
+        "contract": {
+          "tip": "Nájemní smlouva: vyplněná z rezervace, podepsaná na obrazovce nebo na papíře.",
+          "more": "Podepsaná smlouva se uloží k rezervaci a pošle hostovi e-mailem."
+        },
+        "renter": {
+          "tip": "Nájemce a řidiči: kdo si auto pronajímá a kdo řídí.",
+          "more": "Hosté to mohou vyplnit sami přes online check-in; vy to zkontrolujete při předání."
+        },
+        "more": {
+          "tip": "Více: cena, platby, poznámky a ostatní údaje.",
+          "more": "Otevřete, když je potřeba změnit cenu, zapsat platbu nebo přidat interní poznámku."
+        }
+      },
+      "requests": {
+        "tabs": {
+          "tip": "Žádosti o rezervaci z widgetu na vašem webu, podle stavu.",
+          "more": "Čekající žádosti chvíli drží termín; schvalte nebo zamítněte, než vyprší."
+        },
+        "card": {
+          "tip": "Jedna žádost: termín, auto, host a nabídnutá cena.",
+          "more": "Schválením z ní vznikne rezervace (host dostane potvrzení), nebo ji zamítněte s krátkou poznámkou."
+        }
+      },
+      "reports": {
+        "earnings": {
+          "tip": "Příjmy: kolik vydělá firma a každé auto, po měsících.",
+          "more": "Platí cena dohodnutá u rezervace; jinak potvrzená cena nebo ceník."
+        },
+        "occupancy": {
+          "tip": "Obsazenost: kolik nocí bylo každé auto pronajato.",
+          "more": "Vyberte data a porovnejte sezóny. Nejvytíženější auto je první."
+        },
+        "payments": {
+          "tip": "Nástroje plateb: import bankovního výpisu a exporty pro účetní.",
+          "more": "Importujte bankovní výpis a CamperFlow najde, ke kterým žádostem o platbu převody patří."
+        },
+        "vouchers": {
+          "tip": "Dárkové poukazy: prodané, použité a ještě dlužné.",
+          "more": "Dva CSV soubory pro účetní: prodané a použité poukazy."
+        }
+      }
+    }
+  },
+  "occupancyReport": {
+    "title": "Obsazenost",
+    "intro": "Kolik nocí bylo každé auto pronajato. Počítají se potvrzené, probíhající a dokončené rezervace; prodané nebo archivované auto se počítá do svého data.",
+    "from": "Od",
+    "to": "Do",
+    "invalid": "Vyberte začátek před koncem (nejvýše 3 roky).",
+    "failed": "Obsazenost se nepodařilo načíst. Zkuste to znovu.",
+    "empty": "V tomto období nejsou žádná auta.",
+    "nightsOf": "{nights} z {available} nocí",
+    "byMonth": "Po měsících",
+    "tiles": {
+      "occupancy": "Obsazenost flotily",
+      "bookings": "Rezervace",
+      "top": "Nejvíce pronajímané auto"
+    },
+    "cols": {
+      "van": "Auto",
+      "occupancy": "Obsazenost",
+      "nights": "Pronajaté noci",
+      "bookings": "Rezervace",
+      "avg": "Prům. nocí"
     }
   }
 }

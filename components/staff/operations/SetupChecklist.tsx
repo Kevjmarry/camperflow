@@ -72,7 +72,7 @@ export default function SetupChecklist({ progress }: { progress: SetupProgress }
           </div>
           <Link href={`${base}/setup`} data-testid="setup-open-guide"
             style={{ display: 'inline-block', marginTop: '6px', marginRight: '12px', fontSize: '13px', fontWeight: 600, color: 'rgb(var(--brand))' }}>{t('openGuide')}</Link>
-          <Link href={`${base}/company#import`} data-testid="setup-import"
+          <Link href={`${base}/settings/terms#documents`} data-testid="setup-import"
             style={{ display: 'inline-block', marginTop: '6px', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t('importLink')}</Link>
         </div>
         <button type="button" className="btn btn-secondary" onClick={hide} data-testid="setup-hide"

@@ -278,6 +278,7 @@ test('managers set up stock on the Pricing page', async ({ page }) => {
   const card = page.getByTestId(`catalog-extra-${extraU}`);
   await expect(card).toBeVisible({ timeout: 30_000 });
   await card.getByTestId('catalog-extra-toggle').click();
+  await card.getByTestId('catalog-advanced').locator('summary').first().click();
   const editor = card.getByTestId('stock-editor');
   await expect(editor).toHaveAttribute('data-loaded', 'true', { timeout: 15_000 });
   await expect(editor.getByTestId('stock-no-units')).toBeVisible();

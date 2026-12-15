@@ -10,6 +10,7 @@ import { usePendingRequestCount } from './usePendingRequestCount'
 import { useCanManage } from './useCanManage'
 import { usePendingTimeOffCount } from './usePendingTimeOffCount'
 import { createClient } from '@/lib/supabase/client'
+import HelperButton from '@/components/staff/helper/HelperButton'
 
 type NavLink = { key: string; href: string }
 type MenuKey = 'setup' | 'account'
@@ -342,6 +343,11 @@ export default function StaffNav() {
             </div>
           )
         })()}
+
+        {/* Page helper (186): ? → tips for this page, helper on/off */}
+        <div style={{ display: 'flex', alignItems: 'center', padding: '0 var(--space-2)', borderLeft: '1px solid rgb(var(--border))' }}>
+          <HelperButton />
+        </div>
 
         {/* Company / account menu — pinned right */}
         {(() => {

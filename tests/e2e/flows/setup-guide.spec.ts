@@ -135,7 +135,7 @@ test('documents come first and are optional; T&Cs are optional too', async ({ pa
   if (await page.getByTestId('guide-step-documents').count()) {
     await expect(steps.first()).toHaveAttribute('data-testid', 'guide-step-documents');
     await expect(page.getByTestId('guide-badge-documents')).toHaveText('Optional');
-    await expect(page.getByTestId('guide-open-documents')).toHaveAttribute('href', new RegExp(`/staff/company\\?setup=documents&step=1&of=\\d+#tab-documents$`));
+    await expect(page.getByTestId('guide-open-documents')).toHaveAttribute('href', new RegExp(`/staff/settings/terms\\?setup=documents&step=1&of=\\d+#documents$`));
   }
   if (await page.getByTestId('guide-badge-terms').count()) await expect(page.getByTestId('guide-badge-terms')).toHaveText('Optional');
 });

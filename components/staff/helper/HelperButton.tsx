@@ -1,0 +1,54 @@
+'use client'
+
+// The "?" button in the staff menus (migration 186): "Show tips for this page" replays the page's
+// tour even with the helper off; the switch turns the helper on or off for this person (all devices).
+
+import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import { tourFor } from '@/lib/helper/tours'
+import { helperActions, loadHelper, useHelper } from '@/lib/helper/store'
+
+export default function HelperButton() {
+  const t = useTranslations('helper')
+  const pathname = usePathname()
+  const h = useHelper()
+  const tour = tourFor(pathname)
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => { void loadHelper() }, [])
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', esc) }
+  }, [open])
+
+  return (
+    <div ref={ref} style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <button type="button" data-testid="helper-button" aria-haspopup="menu" aria-expanded={open} aria-label={t('menuLabel')} title={t('menuLabel')}
+        onClick={() => setOpen((o) => !o)}
+        style={{ width: 32, height: 32, borderRadius: '50%', border: '2px solid #e11d48', background: open ? '#e11d48' : 'transparent', color: open ? 'white' : '#e11d48', fontWeight: 700, fontSize: 16, cursor: 'pointer', lineHeight: 1 }}>
+        ?
+      </button>
+      {open && (
+        <div role="menu" data-testid="helper-menu"
+          style={{ position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 1000, minWidth: 230, background: 'rgb(var(--surface))', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', boxShadow: '0 8px 24px rgb(0 0 0 / 0.12)', padding: 'var(--space-2)', display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14 }}>
+          <button type="button" role="menuitem" className="btn btn-secondary" data-testid="helper-replay" disabled={!tour}
+            onClick={() => { if (tour) helperActions.start(tour.id, true); setOpen(false) }} style={{ fontSize: 13, justifyContent: 'flex-start' }}>
+            {tour ? t('replay') : t('noTour')}
+          </button>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '4px 6px', cursor: 'pointer' }}>
+            <input type="checkbox" data-testid="helper-toggle" checked={h.enabled} disabled={!h.loaded}
+              onChange={(e) => void helperActions.setEnabled(e.target.checked)} />
+            {t('switch')}
+          </label>
+          <span style={{ fontSize: 12, color: 'rgb(var(--muted))', padding: '0 6px' }}>{t('switchHelp')}</span>
+        </div>
+      )}
+    </div>
+  )
+}

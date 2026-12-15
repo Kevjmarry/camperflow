@@ -34,6 +34,11 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
   const tl = useTranslations('staffTerms')
   const supabase = useMemo(() => createClient(), [])
   const area = useRef<HTMLTextAreaElement>(null)
+  // "Open in editor" (on a published version below) scrolls up to the editor and highlights it.
+  const editorBox = useRef<HTMLDivElement>(null)
+  const [highlight, setHighlight] = useState(false)
+  const highlightTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (highlightTimer.current) clearTimeout(highlightTimer.current) }, [])
 
   const [rows, setRows] = useState<TemplateRow[]>([])
   const [loaded, setLoaded] = useState(false)
@@ -81,28 +86,51 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
     setMsg('')
   }, [])
 
+  // "Make my contract template from this" (Your documents): open the draft made from the company's
+  // own contract. Nothing is published until the manager previews it and clicks Publish.
+  const applyDraft = useCallback((): boolean => {
+    let draft: { body?: unknown; locale?: unknown; title?: unknown } | null = null
+    try { draft = JSON.parse(sessionStorage.getItem('cf:contract-draft') ?? 'null'); sessionStorage.removeItem('cf:contract-draft') } catch { draft = null }
+    if (!draft || typeof draft.body !== 'string' || !draft.body) return false
+    const l = isTermsLocale(draft.locale) ? draft.locale : 'sk'
+    setVariant('individual'); setDocLocale(l)
+    setTitle(typeof draft.title === 'string' ? draft.title.slice(0, 200) : '')
+    setBody(draft.body); setProblems([]); setError(''); setMsg(t('draftLoaded'))
+    requestAnimationFrame(() => document.getElementById('contracts')?.scrollIntoView({ block: 'start' }))
+    return true
+  }, [t])
+
   useEffect(() => {
     Promise.resolve().then(load).then((all) => {
-      // "Make my contract template from this" (Your documents): open the draft made from the company's
-      // own contract. Nothing is published until the manager previews it and clicks Publish.
-      let draft: { body?: unknown; locale?: unknown; title?: unknown } | null = null
-      try { draft = JSON.parse(sessionStorage.getItem('cf:contract-draft') ?? 'null'); sessionStorage.removeItem('cf:contract-draft') } catch { draft = null }
-      if (draft && typeof draft.body === 'string' && draft.body) {
-        const l = isTermsLocale(draft.locale) ? draft.locale : 'sk'
-        setVariant('individual'); setDocLocale(l)
-        setTitle(typeof draft.title === 'string' ? draft.title.slice(0, 200) : '')
-        setBody(draft.body); setProblems([]); setMsg(t('draftLoaded'))
-        requestAnimationFrame(() => document.getElementById('contracts')?.scrollIntoView({ block: 'start' }))
-        return
-      }
-      openCurrent(all, 'individual', 'sk')
+      if (!applyDraft()) openCurrent(all, 'individual', 'sk')
     })
-  }, [load, openCurrent, t])
+  }, [load, openCurrent, applyDraft])
+
+  // Your documents sits on the same page (Terms & contracts), so the editor is already open when a
+  // draft is made: it says so with an event instead of a fresh page load.
+  useEffect(() => {
+    const onDraft = () => { applyDraft() }
+    window.addEventListener('cf:contract-draft', onDraft)
+    return () => window.removeEventListener('cf:contract-draft', onDraft)
+  }, [applyDraft])
 
   function choose(v: Variant, l: TermsLocale) {
     setVariant(v)
     setDocLocale(l)
     openCurrent(rows, v, l)
+  }
+
+  function openVersion(d: TemplateRow) {
+    setVariant(d.variant); setDocLocale(d.locale); setTitle(d.title); setBody(d.template_body); setProblems([]); setError('')
+    setMsg(t('opened', { version: d.version }))
+    setHighlight(true)
+    if (highlightTimer.current) clearTimeout(highlightTimer.current)
+    highlightTimer.current = setTimeout(() => setHighlight(false), 3000)
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    requestAnimationFrame(() => {
+      editorBox.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      area.current?.focus({ preventScroll: true })
+    })
   }
 
   function insert(text: string) {
@@ -200,7 +228,14 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
       {error && <p role="alert" data-testid="contract-error" style={{ margin: 0, color: 'rgb(var(--danger))' }}>{error}</p>}
 
       {loaded && canManage && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }} data-testid="contract-editor">
+        <div ref={editorBox} data-testid="contract-editor" data-highlight={highlight ? 'true' : 'false'}
+          style={{
+            display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', scrollMarginTop: 80,
+            borderRadius: 'var(--radius)',
+            outline: highlight ? '3px solid rgb(var(--brand))' : '3px solid transparent', outlineOffset: 6,
+            background: highlight ? 'rgb(var(--brand) / 0.08)' : 'transparent',
+            transition: 'outline-color .4s, background-color .4s',
+          }}>
           <div style={row}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {t('variant')}
@@ -331,9 +366,8 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
                 </span>
                 {canManage && (
                   <span style={row}>
-                    <button type="button" className="btn btn-secondary" onClick={() => {
-                      setVariant(d.variant); setDocLocale(d.locale); setTitle(d.title); setBody(d.template_body); setProblems([]); setMsg('')
-                    }}>{t('open')}</button>
+                    <button type="button" className="btn btn-secondary" data-testid={`contract-open-${d.variant}-${d.locale}-${d.version}`}
+                      onClick={() => openVersion(d)}>{t('open')}</button>
                     <LegalVersionActions id={d.id} current={!d.retired_at} onDone={load} />
                   </span>
                 )}

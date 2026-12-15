@@ -232,6 +232,9 @@ test('extras, packages and fees get a contract code (unique per company, lowerca
 
   await page.goto(`/${LOCALE}/staff/pricing#extras`);
   const card = page.getByTestId(`charge-card-${a.data!.id}`);
+  // Fees are one line until Edit; the contract code is under Advanced.
+  await card.getByTestId('charge-edit').click({ timeout: 60_000 });
+  await card.getByTestId('charge-more').locator('summary').first().click();
   const input = card.getByTestId('charge-contract-code');
   await expect(input).toHaveValue(code, { timeout: 60_000 });
   await input.fill(`${code}_x`);
@@ -246,6 +249,8 @@ test('extras, packages and fees get a contract code (unique per company, lowerca
 
   await page.goto(`/${LOCALE}/staff/pricing#extras`);
   const card2 = page.getByTestId(`charge-card-${a.data!.id}`);
+  await card2.getByTestId('charge-edit').click({ timeout: 60_000 });
+  await card2.getByTestId('charge-more').locator('summary').first().click();
   await card2.getByTestId('charge-contract-code').fill('');
   await card2.getByTestId('charge-save').click();
   await expect(card2.getByTestId('charge-msg')).toHaveText('Saved');

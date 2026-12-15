@@ -2,6 +2,7 @@
 
 import LocaleSwitcher from '@/components/LocaleSwitcher'
 import { useTheme } from '@/contexts/ThemeContext'
+import HelperButton from '@/components/staff/helper/HelperButton'
 
 export default function StaffMobileHeader() {
   const { company } = useTheme()
@@ -60,7 +61,10 @@ export default function StaffMobileHeader() {
         )}
       </div>
 
-      {/* Locale switcher (right) — never shrinks */}
+      {/* Page helper (186) + locale switcher (right) — never shrink */}
+      <div style={{ display: 'flex', alignItems: 'center', padding: '0 var(--space-2)', flexShrink: 0 }}>
+        <HelperButton />
+      </div>
       <div
         style={{
           display: 'flex',

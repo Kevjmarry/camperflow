@@ -45,12 +45,13 @@ test.beforeEach(async ({ page }) => {
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
   const { data, error } = await db.from('company_settings')
-    .select('final_payment_urgent_days, final_payment_reminders_enabled, widget_public_enabled, booking_requests_enabled')
+    .select('final_payment_urgent_days, final_payment_reminders_enabled, widget_public_enabled, booking_requests_enabled, payment_auto_balance')
     .eq('id', DEMO_COMPANY_ID).single();
   expect(error).toBeNull();
   original = data;
   const on = await db.from('company_settings')
-    .update({ final_payment_urgent_days: RULE_DAYS, final_payment_reminders_enabled: true, widget_public_enabled: true, booking_requests_enabled: true })
+    // Automatic balance requests off: staff send the final payment, so the booking keeps its reminder (balance-auto.spec covers the other case).
+    .update({ final_payment_urgent_days: RULE_DAYS, final_payment_reminders_enabled: true, widget_public_enabled: true, booking_requests_enabled: true, payment_auto_balance: false })
     .eq('id', DEMO_COMPANY_ID);
   expect(on.error).toBeNull();
 });

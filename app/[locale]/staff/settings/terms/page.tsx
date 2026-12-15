@@ -1,20 +1,23 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import PageContainer from '@/components/PageContainer'
 import BackLink from '@/components/staff/BackLink'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
-import { TERMS_LOCALES, MAX_TERMS_PDF_BYTES, termsPublicUrl, type LegalDocument, type TermsLocale } from '@/lib/legal/terms'
+import { TERMS_LOCALES, termsPublicUrl, type LegalDocument } from '@/lib/legal/terms'
 import ContractTemplateEditor from '@/components/staff/ContractTemplateEditor'
 import LawyerReviewPack from '@/components/staff/LawyerReviewPack'
 import LegalVersionActions from '@/components/staff/LegalVersionActions'
+import YourDocuments from '@/components/staff/documents/YourDocuments'
 
 // Digital booking flow, Phase 1 (migration 105): "Terms & conditions".
-// Managers upload the T&C PDF per language and publish it as a new version; older versions
-// stay listed and viewable. Other staff see the list read-only.
+// Kevin 2026-12-14: the one place for documents. Managers upload their T&C and contract in
+// "Your documents" (168) at the top; "Show to guests" publishes a T&C PDF as a new version here,
+// "Make contract template" fills the editor below. Older versions stay listed and viewable.
+// Other staff see the list read-only.
 // Contract templates (migration 107) are edited below, in ContractTemplateEditor.
 
 const helper: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: '14px' }
@@ -34,13 +37,6 @@ export default function TermsSettingsPage() {
   const [canManage, setCanManage] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState('')
-
-  const [docLocale, setDocLocale] = useState<TermsLocale>('sk')
-  const [title, setTitle] = useState('')
-  const [file, setFile] = useState<File | null>(null)
-  const [fileKey, setFileKey] = useState(0) // remount the file input to clear it
-  const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState('')
 
   const load = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser()
@@ -64,36 +60,6 @@ export default function TermsSettingsPage() {
     Promise.resolve().then(load)
   }, [load])
 
-  async function publish(e: FormEvent) {
-    e.preventDefault()
-    setMsg('')
-    setError('')
-    if (!file || !title.trim()) { setError(t('errors.required')); return }
-    if (file.size > MAX_TERMS_PDF_BYTES) { setError(t('errors.too_large')); return }
-    setBusy(true)
-    try {
-      const body = new FormData()
-      body.set('locale', docLocale)
-      body.set('title', title.trim())
-      body.set('file', file)
-      const res = await fetch('/api/staff/legal/terms', { method: 'POST', body })
-      const out = (await res.json().catch(() => ({}))) as { version?: number; unchanged?: boolean; error?: string }
-      if (!res.ok) {
-        const code = out.error ?? 'generic'
-        setError(t.has(`errors.${code}`) ? t(`errors.${code}`) : t('errors.generic'))
-        return
-      }
-      setMsg(out.unchanged ? t('unchanged', { version: out.version ?? 1 }) : t('published', { version: out.version ?? 1 }))
-      setFile(null)
-      setFileKey((k) => k + 1)
-      await load()
-    } catch {
-      setError(t('errors.generic'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
   const byLocale = TERMS_LOCALES.map((l) => ({ locale: l, versions: docs.filter((d) => d.locale === l) }))
     .filter((g) => g.versions.length > 0)
   const fmt = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
@@ -110,34 +76,10 @@ export default function TermsSettingsPage() {
             </div>
             {error && <p role="alert" data-testid="terms-error" style={{ margin: 0, color: 'rgb(var(--danger))' }}>{error}</p>}
 
-            {loaded && canManage && (
-              <form style={card} onSubmit={publish} data-testid="terms-form">
-                <h2 style={{ margin: 0, fontSize: '18px' }}>{t('upload.title')}</h2>
-                <p style={helper}>{t('upload.help')}</p>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {t('upload.language')}
-                  <select className="input" data-testid="terms-locale" value={docLocale} onChange={(e) => setDocLocale(e.target.value as TermsLocale)}>
-                    {TERMS_LOCALES.map((l) => <option key={l} value={l}>{t(`languages.${l}`)}</option>)}
-                  </select>
-                </label>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {t('upload.docTitle')}
-                  <input className="input" data-testid="terms-title" value={title} maxLength={200}
-                    placeholder={t('upload.docTitlePlaceholder')} onChange={(e) => setTitle(e.target.value)} />
-                </label>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {t('upload.file')}
-                  <input key={fileKey} type="file" accept="application/pdf,.pdf" data-testid="terms-file"
-                    onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-                </label>
-                <p style={helper}>{t('upload.warning')}</p>
-                <div style={row}>
-                  <button type="submit" className="btn btn-primary" data-testid="terms-publish" disabled={busy}>
-                    {busy ? t('upload.publishing') : t('upload.publish')}
-                  </button>
-                  {msg && <span role="status" data-testid="terms-msg" style={{ color: 'rgb(var(--success))' }}>{msg}</span>}
-                </div>
-              </form>
+            {loaded && canManage && companyId && (
+              <div id="documents" data-testid="terms-documents" style={{ scrollMarginTop: 80 }}>
+                <YourDocuments companyId={companyId} onTermsChanged={() => void load()} />
+              </div>
             )}
 
             <section style={card} data-testid="terms-versions" data-loaded={loaded ? 'true' : 'false'}>

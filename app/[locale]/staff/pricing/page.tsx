@@ -8,14 +8,14 @@ import BackLink from "@/components/staff/BackLink";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
-import ChargesSection, { ExtraPrice, extraPriceGroup, useCharges } from "./ChargesSection";
+import ChargesSection, { ExtraPrice, ExtraSummary, extraPriceGroup, useCharges } from "./ChargesSection";
+import DepositKmSection from "./DepositKmSection";
 import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
 import DiscountsSection from "@/components/staff/DiscountsSection";
 import VouchersSection from "@/components/staff/VouchersSection";
 import ExtrasCatalogSection from "./ExtrasCatalogSection";
 import FoundListPanel from "@/components/staff/setup/FoundListPanel";
 import SeasonCalendar from "./SeasonCalendar";
-import MileageSettings from "@/components/staff/MileageSettings";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 import AddonLocked from "@/components/staff/billing/AddonLocked";
 
@@ -36,18 +36,20 @@ const emptySeasonForm: { id: string; name: string; ranges: RangeForm[]; minNight
 const cellKey = (vehicleId: string, seasonId: string | null) => `${vehicleId}:${seasonId ?? "base"}`;
 
 // Density audit: three tabs, chosen by the address hash so links (and the setup checklist) land
-// on the right one. #extras… / #fees / #charges / #packages → extras, #rules / #pricing-general /
-// #mileage → rules, #discounts / #rebook → discounts (migration 172), #prices / #vehicle-prices → prices,
+// on the right one. #extras… / #fees / #charges / #packages / #mileage / #found-extras → extras,
+// #rules / #pricing-general → rules, #found-prices → prices, #discounts / #rebook → discounts (migration 172), #prices / #vehicle-prices → prices,
 // #vouchers → vouchers (migration 181),
 // anything else → seasons (first tab).
 type PricingTab = "seasons" | "prices" | "extras" | "discounts" | "vouchers" | "rules";
 const PRICING_TABS: PricingTab[] = ["seasons", "prices", "extras", "discounts", "vouchers", "rules"];
 function tabFromHash(hash: string): PricingTab {
   const h = hash.replace(/^#/, "");
-  if (/^(extras|fees|charges|packages)/.test(h)) return "extras";
+  // "found-*" = the "Found in your documents" boxes (links from Your documents and the setup guide).
+  if (/^(extras|fees|charges|packages|found-extras|deposit-km|mileage)/.test(h)) return "extras";
+  if (/^found-prices/.test(h)) return "prices";
   if (/^(discounts|rebook)/.test(h)) return "discounts";
   if (/^vouchers/.test(h)) return "vouchers";
-  if (/^(rules|pricing-general|mileage)/.test(h)) return "rules";
+  if (/^(rules|pricing-general)/.test(h)) return "rules";
   if (/^(prices|vehicle-prices)/.test(h)) return "prices";
   return "seasons";
 }
@@ -626,14 +628,29 @@ export default function PricingPage() {
               const shared = {
                 companyId: company.id, isAdmin, vehicles, catalog, defaultLang,
                 uiLang: ((locales as readonly string[]).includes(locale) ? locale : "en") as Locale,
-                unitLabel, currency, errorText,
+                unitLabel, priceUnit, currency, errorText,
               };
               const styles = { card, cardHead, cardBody, h2, helper };
               return (<>
-                {/* Epic setup item 27 (Kevin 2026-12-13): fees first, then free extras, paid extras, packages. */}
+                {/* Extras & fees redesign (Kevin 2026-12-14): grouped by when it's charged, each item one line until Edit.
+                    1 every booking (fees), 2 included free, 3 guests can add, 4 packages, 5 deposit and km. */}
                 <p data-testid="extras-order" style={{ ...helper, margin: 0 }}>{t("extrasOrder")}</p>
                 <ChargesSection {...shared} {...styles} only="fee" step="1." data={chargesData} />
-                <MileageSettings companyId={company.id} currency={currency} isAdmin={isAdmin} />
+                <ExtrasCatalogSection
+                  key={catalogKey}
+                  companyId={company.id}
+                  isAdmin={isAdmin}
+                  defaultLang={defaultLang}
+                  uiLang={shared.uiLang}
+                  errorText={errorText}
+                  onCatalogChanged={setCatalog}
+                  priceFor={chargesData.loaded ? (id, register, preset) => <ExtraPrice extraId={id} data={chargesData} shared={shared} register={register} preset={preset} /> : undefined}
+                  summaryFor={chargesData.loaded ? (id) => <ExtraSummary extraId={id} data={chargesData} shared={shared} /> : undefined}
+                  groupOf={chargesData.loaded ? (id) => extraPriceGroup(chargesData, id) : undefined}
+                  {...styles}
+                />
+                <ChargesSection {...shared} {...styles} only="package" step="4." data={chargesData} />
+                <DepositKmSection companyId={company.id} currency={currency} isAdmin={isAdmin} locale={locale} uiLang={shared.uiLang} {...styles} />
                 {isAdmin && (
                   <FoundListPanel kind="extras" disabled={disabled}
                     fields={[
@@ -663,19 +680,6 @@ export default function PricingPage() {
                     }}
                   />
                 )}
-                <ExtrasCatalogSection
-                  key={catalogKey}
-                  companyId={company.id}
-                  isAdmin={isAdmin}
-                  defaultLang={defaultLang}
-                  uiLang={shared.uiLang}
-                  errorText={errorText}
-                  onCatalogChanged={setCatalog}
-                  priceFor={chargesData.loaded ? (id, title) => <ExtraPrice extraId={id} title={title} data={chargesData} shared={shared} /> : undefined}
-                  groupOf={chargesData.loaded ? (id) => extraPriceGroup(chargesData, id) : undefined}
-                  {...styles}
-                />
-                <ChargesSection {...shared} {...styles} only="package" step="4." data={chargesData} />
               </>);
             })()}
 

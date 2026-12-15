@@ -30,6 +30,8 @@ import GuestReportsPanel from "@/components/staff/GuestReportsPanel";
 import GuestTripPhotos from "@/components/staff/GuestTripPhotos";
 import { isPayInFull, daysBetween, payInFullDays } from "@/lib/booking/payInFull";
 import { whatsappLink } from "@/lib/customers/whatsapp";
+import { termsFrom } from "@/lib/payments/terms";
+import { balanceAutoState, balanceSendDay, type BalanceAutoState } from "@/lib/payments/balanceTask";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import { findBlockOverlap, type BlockOverlap } from "@/lib/booking/vehicleBlockOverlap";
 import BlockOverlapWarning from "@/components/staff/BlockOverlapWarning";
@@ -854,6 +856,28 @@ export default function BookingDetailPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [booking?.id, booking?.vehicle_id, booking?.pickup_at, booking?.return_at, formData.vehicle_id, formData.pickup_at, formData.return_at]);
 
+  // Final payment: when the company lets CamperFlow send the balance request (Company → Payments),
+  // the task shows what CamperFlow does instead of a "Remind me" switch (Kevin 2026-12-14).
+  const [balanceAuto, setBalanceAuto] = useState<{ state: BalanceAutoState; sentAt: string | null; sendDay: string | null } | null>(null);
+  useEffect(() => {
+    if (!booking?.id || !booking.company_id) return;
+    let stale = false;
+    (async () => {
+      const [s, p] = await Promise.all([
+        supabase.from('company_settings').select('payments_enabled, payment_own_invoice, payment_auto_balance, final_payment_due_days').eq('id', booking.company_id).maybeSingle(),
+        supabase.from('booking_payments').select('kind, status, created_at').eq('booking_id', booking.id).eq('company_id', booking.company_id),
+      ]);
+      if (stale) return;
+      const terms = termsFrom(s.data as Record<string, unknown> | null);
+      const auto = balanceAutoState(terms, (p.data ?? []) as { kind: string; status: string; created_at: string | null }[]);
+      const today = new Date().toLocaleDateString('en-CA');
+      const pickupDay = booking.pickup_at ? new Date(booking.pickup_at).toLocaleDateString('en-CA') : null;
+      setBalanceAuto(auto ? { ...auto, sendDay: pickupDay ? balanceSendDay(pickupDay, terms.balanceDueDays, today) : null } : null);
+    })();
+    return () => { stale = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload when the booking or its pickup changes
+  }, [booking?.id, booking?.company_id, booking?.pickup_at]);
+
   useEffect(() => {
     if (!loading && window.location.hash === '#reminders') {
       document.getElementById('reminders')?.scrollIntoView({ behavior: 'smooth' });
@@ -1232,7 +1256,8 @@ export default function BookingDetailPage() {
   const lateBooking = !!booking?.created_at && !!booking?.pickup_at
     && isPayInFull(localDay(booking.created_at), localDay(booking.pickup_at), payInFullSetting, booking.source_type);
   const bookedDaysBefore = lateBooking ? daysBetween(localDay(booking!.created_at!), localDay(booking!.pickup_at)) : null;
-  const hasBalanceTask = (staffMeta.payment_plan === 'split' || staffMeta.payment_plan === 'custom') && !lateBooking;
+  // A special arrangement (free_stay, 185) has no final-payment task: CamperFlow sends nothing for it.
+  const hasBalanceTask = (staffMeta.payment_plan === 'split' || staffMeta.payment_plan === 'custom') && !lateBooking && freeStay !== true;
 
   if (notFound) {
     return (
@@ -1496,7 +1521,7 @@ export default function BookingDetailPage() {
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
           <FreeStayCard companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true}
             onChange={(free) => { if (freeStay !== null && free !== freeStay) setExtrasKey((k) => k + 1); setFreeStay(free); }} />
-          <BookingAgreedPriceCard key={`price-${extrasKey}`} companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true && freeStay !== true} />
+          <BookingAgreedPriceCard key={`price-${extrasKey}`} companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true} /* 185: a manager may set a reduced price on a special arrangement */ />
           <PaymentsBox key={`pay-${extrasKey}`} bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} bookingStatus={booking.status} />
           <BookingSourceNote companyId={booking.company_id} requestId={((booking.staff_metadata as { booking_request?: { request_id?: unknown } } | null)?.booking_request?.request_id as string | undefined) ?? null} />
 
@@ -1894,7 +1919,7 @@ export default function BookingDetailPage() {
                   <p style={{ margin: '0 0 var(--space-1)', fontSize: '13px', color: 'rgb(var(--muted))' }}>
                     {t("operations.tasksProgress", {
                       done: [
-                        ...(hasBalanceTask ? [opsSent.balance_invoice_sent] : []),
+                        ...(hasBalanceTask ? [balanceAuto ? balanceAuto.state === 'sent' || balanceAuto.state === 'full' : opsSent.balance_invoice_sent] : []),
                         opsSent.prearrival_whatsapp_sent,
                         opsSent.return_whatsapp_sent,
                         opsSent.review_request_whatsapp_sent,
@@ -1905,8 +1930,23 @@ export default function BookingDetailPage() {
                   <p style={{ margin: '0 0 var(--space-2)', fontSize: '12px', color: 'rgb(var(--muted))' }}>
                     {t("operations.tasksHint")}
                   </p>
-                  {/* Task: Final payment checked — only for split payment */}
-                  {hasBalanceTask && <div className="reminder-row" style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', padding: 'var(--space-3)', background: 'rgb(var(--surface) / 0.6)', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border) / 0.4)', flexWrap: 'wrap' }}>
+                  {/* Task: Final payment, sent by CamperFlow: no switch, just what CamperFlow does (Kevin 2026-12-14). */}
+                  {hasBalanceTask && balanceAuto && (
+                    <div className="reminder-row" data-testid="balance-auto" data-state={balanceAuto.state}
+                      style={{ display: 'flex', flexDirection: 'column', gap: '2px', padding: 'var(--space-3)', background: 'rgb(var(--surface) / 0.6)', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border) / 0.4)' }}>
+                      <div style={{ fontSize: '14px', fontWeight: 500, color: 'rgb(var(--text))' }}>{t("operations.task.balanceAuto.title")}</div>
+                      <div style={{ fontSize: '13px', color: balanceAuto.state === 'sent' || balanceAuto.state === 'full' ? 'rgb(var(--success))' : 'rgb(var(--muted))' }}>
+                        {balanceAuto.state === 'sent'
+                          ? (balanceAuto.sentAt ? t("operations.task.balanceAuto.sentOn", { date: new Date(balanceAuto.sentAt).toLocaleDateString(locale) }) : t("operations.task.balanceAuto.sent"))
+                          : balanceAuto.state === 'full' ? t("operations.task.balanceAuto.full")
+                          : balanceAuto.state === 'not_started' ? t("operations.task.balanceAuto.notStarted")
+                          : t(balanceAuto.state === 'waiting' ? "operations.task.balanceAuto.waiting" : "operations.task.balanceAuto.firstUnpaid",
+                              { date: balanceAuto.sendDay ? new Date(`${balanceAuto.sendDay}T12:00:00`).toLocaleDateString(locale) : '' })}
+                      </div>
+                    </div>
+                  )}
+                  {/* Task: Final payment checked — only for split payment, when staff send it themselves */}
+                  {hasBalanceTask && !balanceAuto && <div className="reminder-row" style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', padding: 'var(--space-3)', background: 'rgb(var(--surface) / 0.6)', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border) / 0.4)', flexWrap: 'wrap' }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)', flex: 1, minWidth: 0 }}>
                       <button
                         type="button"

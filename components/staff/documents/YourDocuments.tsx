@@ -56,7 +56,7 @@ function twelveHour(v: string, locale: string): string {
   return d.toLocaleTimeString(locale === 'en' ? 'en-GB' : locale, { hour: 'numeric', minute: m[2] === '00' ? undefined : '2-digit', hour12: true, timeZone: 'UTC' })
 }
 
-export default function YourDocuments({ companyId, onSaved }: { companyId: string; onSaved?: () => void }) {
+export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { companyId: string; onSaved?: () => void; onTermsChanged?: () => void }) {
   const t = useTranslations('yourDocuments')
   const tf = useTranslations('documentImport.fields')
   const uiLocale = useLocale()
@@ -77,6 +77,16 @@ export default function YourDocuments({ companyId, onSaved }: { companyId: strin
   const [current, setCurrent] = useState<Record<string, unknown>>({})
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [docMsg, setDocMsg] = useState<{ id: string; ok: boolean; text: string } | null>(null)
+  // Kevin 2026-12-14 (one place for documents): what the documents have filled in so far.
+  const [filled, setFilled] = useState<{ terms: boolean; contract: boolean } | null>(null)
+
+  const loadFilled = useCallback(async () => {
+    const count = (kind: 'terms' | 'contract') => supabase.from('legal_documents').select('id', { count: 'exact', head: true })
+      .eq('company_id', companyId).eq('kind', kind).is('retired_at', null)
+    const [terms, contract] = await Promise.all([count('terms'), count('contract')])
+    setFilled({ terms: (terms.count ?? 0) > 0, contract: (contract.count ?? 0) > 0 })
+  }, [supabase, companyId])
+  useEffect(() => { Promise.resolve().then(loadFilled) }, [loadFilled])
 
   const loadDocs = useCallback(async () => {
     const { data } = await supabase.from('company_documents')
@@ -170,6 +180,8 @@ export default function YourDocuments({ companyId, onSaved }: { companyId: strin
       const out = (await res.json().catch(() => ({}))) as { version?: number; unchanged?: boolean; error?: string }
       if (!res.ok) throw new Error(out.error ?? 'publish')
       setDocMsg({ id: d.id, ok: true, text: out.unchanged ? t('termsUnchanged') : t('termsPublished', { version: out.version ?? 1 }) })
+      void loadFilled()
+      onTermsChanged?.()
     } catch (e) {
       setDocMsg({ id: d.id, ok: false, text: (e as Error).message === 'too_large' ? t('errors.termsTooLarge') : t('errors.terms') })
     } finally {
@@ -187,6 +199,8 @@ export default function YourDocuments({ companyId, onSaved }: { companyId: strin
       if (!res.ok || !out.body) throw new Error(out.error ?? 'failed')
       sessionStorage.setItem('cf:contract-draft', JSON.stringify({ body: out.body, locale: out.locale ?? d.locale, title: out.title ?? '' }))
       router.push(`/${uiLocale}/staff/settings/terms?draft=1#contracts`)
+      // Already on Terms & contracts: the open editor picks the draft up now (no fresh page load).
+      window.dispatchEvent(new Event('cf:contract-draft'))
     } catch (e) {
       setBusy('')
       setDocMsg({ id: d.id, ok: false, text: (e as Error).message === 'not_configured' ? t('errors.notConfigured') : t('errors.contract') })
@@ -297,6 +311,7 @@ export default function YourDocuments({ companyId, onSaved }: { companyId: strin
         <p style={small}>{t('chooseHelp')}</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)', alignItems: 'center' }}>
           <input ref={fileInput} type="file" multiple accept={DOC_ACCEPT} data-testid="your-docs-files" disabled={!!busy}
+            style={{ maxWidth: '100%', minWidth: 0, fontSize: 14 }}
             onChange={(e) => addFiles(e.target.files)} />
         </div>
         {pending.length > 0 && (
@@ -304,11 +319,11 @@ export default function YourDocuments({ companyId, onSaved }: { companyId: strin
             {pending.map((p) => (
               <li key={p.key} data-testid="your-docs-pending-file" style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center', fontSize: 14 }}>
                 <span style={{ fontWeight: 600, overflowWrap: 'anywhere', minWidth: 0 }}>{p.file.name}</span>
-                <select className="input" value={p.kind} aria-label={t('kindLabel')} style={{ width: 'auto' }}
+                <select className="input" value={p.kind} aria-label={t('kindLabel')} data-testid="your-docs-pending-kind" style={{ width: 'auto' }}
                   onChange={(e) => setPending((list) => list.map((x) => (x.key === p.key ? { ...x, kind: e.target.value as DocKind } : x)))}>
                   {DOC_KINDS.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}
                 </select>
-                <select className="input" value={p.locale} aria-label={t('languageLabel')} style={{ width: 'auto' }}
+                <select className="input" value={p.locale} aria-label={t('languageLabel')} data-testid="your-docs-pending-locale" style={{ width: 'auto' }}
                   onChange={(e) => setPending((list) => list.map((x) => (x.key === p.key ? { ...x, locale: e.target.value as DocLocale } : x)))}>
                   {DOC_LOCALES.map((l) => <option key={l} value={l}>{t(`languages.${l}`)}</option>)}
                 </select>
@@ -381,6 +396,32 @@ export default function YourDocuments({ companyId, onSaved }: { companyId: strin
             </button>
             {readIds.length > DOC_MAX_READ && <p style={{ ...small, color: 'rgb(var(--danger))' }}>{t('errors.tooMany', { max: DOC_MAX_READ })}</p>}
           </div>
+        </div>
+      )}
+
+      {docs.length > 0 && filled && (
+        <div style={box} data-testid="your-docs-next">
+          <strong>{t('next.title')}</strong>
+          <p style={small}>{t('next.help')}</p>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14 }}>
+            {([
+              ['terms', filled.terms, null],
+              ['contract', filled.contract, `/${uiLocale}/staff/settings/terms#contracts`],
+              ['settings', !!found && toCheck.length === 0, null],
+              ['prices', null, `/${uiLocale}/staff/pricing#found-prices`],
+              ['extras', null, `/${uiLocale}/staff/pricing#found-extras`],
+              ['faq', null, `/${uiLocale}/staff/guest-content#found-faq`],
+            ] as [string, boolean | null, string | null][]).map(([key, done, href]) => (
+              <li key={key} data-testid={`your-docs-next-${key}`} data-done={done === null ? 'link' : done ? 'true' : 'false'}
+                style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
+                <span aria-hidden style={{ minWidth: 18, fontWeight: 700, color: done ? 'rgb(var(--success))' : 'rgb(var(--muted))' }}>{done ? '✓' : done === false ? '○' : '→'}</span>
+                <span style={{ minWidth: 0 }}>
+                  {t(`next.${key}.${done ? 'done' : 'todo'}`)}
+                  {href && <>{' '}<a href={href} data-testid={`your-docs-next-${key}-link`} style={{ color: 'rgb(var(--brand))' }}>{t(`next.${key}.link`)}</a></>}
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

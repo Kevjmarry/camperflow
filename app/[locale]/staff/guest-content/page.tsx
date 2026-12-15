@@ -192,6 +192,8 @@ export default function GuestContentPage() {
   // Migration 169: deposit returned within N (working) days, and the company's own FAQ page.
   const [depositDays, setDepositDays] = useState("");
   const [depositWorking, setDepositWorking] = useState(true);
+  // Kevin 2026-12-14: with guest payments on, the deposit (and its return days) is set in Company → Payments.
+  const [depositInPayments, setDepositInPayments] = useState(false);
   const [faqUrl, setFaqUrl] = useState("");
   // Fields still showing the suggested text (item 31): marked until the page is saved.
   const [suggested, setSuggested] = useState<Set<string>>(new Set());
@@ -316,7 +318,7 @@ export default function GuestContentPage() {
       const [{ data: settings }, { data: companyRow }] = await Promise.all([
         supabase
           .from("company_settings")
-          .select("name, contact_phone, contact_whatsapp, pickup_info, important_before_pickup, return_info, rules_and_tips, before_arrival_info, before_return_info, included_items, faq_items, return_nearby_places, help_intro, help_quick_fixes, help_videos, guest_content_i18n, default_guest_language, guest_languages_order, guest_park4night_enabled, guest_addons_enabled, guest_arrival_form_enabled, deposit_return_days, deposit_return_working_days, faq_url")
+          .select("name, contact_phone, contact_whatsapp, pickup_info, important_before_pickup, return_info, rules_and_tips, before_arrival_info, before_return_info, included_items, faq_items, return_nearby_places, help_intro, help_quick_fixes, help_videos, guest_content_i18n, default_guest_language, guest_languages_order, guest_park4night_enabled, guest_addons_enabled, guest_arrival_form_enabled, deposit_return_days, deposit_return_working_days, faq_url, payments_enabled, deposit_method")
           .eq("id", companyId)
           .maybeSingle(),
         supabase
@@ -431,6 +433,8 @@ export default function GuestContentPage() {
       const s169 = settings as { deposit_return_days?: number | null; deposit_return_working_days?: boolean | null; faq_url?: string | null } | null;
       setDepositDays(s169?.deposit_return_days == null ? "" : String(s169.deposit_return_days));
       setDepositWorking(s169?.deposit_return_working_days !== false);
+      const pay = settings as { payments_enabled?: boolean | null; deposit_method?: string | null } | null;
+      setDepositInPayments(pay?.payments_enabled === true && !!pay?.deposit_method && pay.deposit_method !== "none");
       setFaqUrl(s169?.faq_url ?? "");
 
       setPark4night((settings as { guest_park4night_enabled?: boolean } | null)?.guest_park4night_enabled === true);
@@ -537,8 +541,11 @@ export default function GuestContentPage() {
             guest_park4night_enabled: park4night,
             guest_addons_enabled: guestAddons,
             guest_arrival_form_enabled: arrivalForm,
-            deposit_return_days: depositDays.trim() === "" ? null : Math.max(0, Math.min(90, Math.round(Number(depositDays)))),
-            deposit_return_working_days: depositWorking,
+            // Set in Company → Payments when the deposit lives there; only saved here otherwise.
+            ...(depositInPayments ? {} : {
+              deposit_return_days: depositDays.trim() === "" ? null : Math.max(0, Math.min(90, Math.round(Number(depositDays)))),
+              deposit_return_working_days: depositWorking,
+            }),
             faq_url: /^https?:\/\/\S+$/i.test(faqUrl.trim()) ? faqUrl.trim().slice(0, 500) : null,
           })
           .eq("id", companyId)
@@ -1106,6 +1113,13 @@ export default function GuestContentPage() {
                       </div>
                       <div data-testid="deposit-return">
                         <label htmlFor="deposit_return_days" className="label">{t("depositReturn.label")}</label>
+                        {depositInPayments ? (
+                          <p data-testid="deposit-return-in-payments" style={{ margin: 0, fontSize: "14px" }}>
+                            {depositDays.trim() === "" ? t("depositReturn.notSet") : t(depositWorking ? "depositReturn.valueWorking" : "depositReturn.value", { days: Number(depositDays) })}
+                            {" · "}
+                            <a href={`/${locale}/staff/company#payments`} data-testid="deposit-return-payments-link">{t("depositReturn.inPayments")}</a>
+                          </p>
+                        ) : (
                         <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", flexWrap: "wrap" }}>
                           <input id="deposit_return_days" data-testid="deposit-return-days" type="number" min={0} max={90} step={1} inputMode="numeric" className="input"
                             value={depositDays} onChange={(e) => setDepositDays(e.target.value)} style={{ maxWidth: 110 }} />
@@ -1114,6 +1128,7 @@ export default function GuestContentPage() {
                             {t("depositReturn.working")}
                           </label>
                         </div>
+                        )}
                         <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("depositReturn.help")}</p>
                         <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>{t("helpers.textareaHelper")}</p>
                       </div>

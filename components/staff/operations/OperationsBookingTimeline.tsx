@@ -39,11 +39,13 @@ interface Props {
 }
 
 const DAYS_BACK = 30
-const DAYS_FORWARD = 180
-const TOTAL_DAYS = DAYS_BACK + DAYS_FORWARD
+// Kevin 2026-12-14: the calendar stopped at a fixed 180 days, hiding later bookings. It now reaches
+// at least 180 days ahead and always the last booking or block plus two weeks, up to two years.
+const MIN_DAYS_FORWARD = 180
+const MAX_DAYS_FORWARD = 730
+const PAD_DAYS = 14
 const PX_PER_DAY = 28
 const PX_PER_HOUR = PX_PER_DAY / 24
-const TIMELINE_PX = TOTAL_DAYS * PX_PER_DAY // 5880
 const LEFT_COL_PX = 144
 const ROW_H = 34
 const DAY_BG = `repeating-linear-gradient(to right, rgb(var(--muted) / 0.03) 0, rgb(var(--muted) / 0.03) ${PX_PER_DAY}px, transparent ${PX_PER_DAY}px, transparent ${PX_PER_DAY * 2}px)`
@@ -98,6 +100,15 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
 
   const windowStart = new Date(todayMidnight)
   windowStart.setTime(windowStart.getTime() - DAYS_BACK * 86_400_000)
+
+  // How far ahead: far enough for the last booking or block (see MIN/MAX_DAYS_FORWARD).
+  const lastEndMs = Math.max(
+    bookings.reduce((m, b) => Math.max(m, new Date(b.returnAt).getTime() || 0), 0),
+    vehicleBlocks.reduce((m, bl) => Math.max(m, new Date(bl.endAt).getTime() || 0), 0),
+  )
+  const daysForward = Math.min(MAX_DAYS_FORWARD, Math.max(MIN_DAYS_FORWARD, Math.ceil((lastEndMs - todayMidnight.getTime()) / 86_400_000) + PAD_DAYS))
+  const TOTAL_DAYS = DAYS_BACK + daysForward
+  const TIMELINE_PX = TOTAL_DAYS * PX_PER_DAY
 
   function dayOffset(date: Date): number {
     return (date.getTime() - windowStart.getTime()) / 86_400_000
@@ -271,7 +282,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
 
       {/* Scrollable timeline */}
       <div ref={scrollRef} data-testid="timeline-scroll" style={{ flex: 1, minWidth: 0, overflowX: 'auto', overscrollBehaviorX: 'contain' }}>
-        <div style={{ width: `${TIMELINE_PX}px` }}>
+        <div style={{ width: `${TIMELINE_PX}px` }} data-testid="timeline-track" data-days-forward={daysForward}>
 
           {/* Month header row */}
           <div style={{ position: 'relative', height: '16px' }}>

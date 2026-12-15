@@ -110,7 +110,7 @@ test('merge moves bookings and fills details; delete only without bookings; mana
   expect((await db.rpc('delete_customer', { p_id: keep })).data).toEqual({ error: 'not_found' });
 });
 
-test('friends & family: their booking is a free stay with no payment requests; switching it off restores the price rule', async () => {
+test('friends & family: their booking is a special arrangement: starts at 0, a manager can set a reduced price and add a payment by hand (185)', async () => {
   test.skip(!manager, 'the e2e login is not a manager');
   const fam = await addClient('fam', { email: inbox('fam'), friends_family_at: new Date().toISOString() });
   const tb = await createTestBooking(db);
@@ -120,20 +120,26 @@ test('friends & family: their booking is a free stay with no payment requests; s
   expect(b).toMatchObject({ free_stay: true, balance_invoice_reminder_enabled: false });
   expect(Number(b!.agreed_price)).toBe(0);
 
-  // The database refuses a payment request on a free stay (a deposit is the only exception).
-  const pay = await db.rpc('create_payment_request', { p_booking_id: tb.bookingId, p_kind: 'full', p_amount: 100, p_due_date: null });
-  expect(pay.error?.message ?? '').toContain('free_stay');
-  expect((await db.from('booking_payments').select('id').eq('booking_id', tb.bookingId)).data ?? []).toHaveLength(0);
-
-  // A later save can't turn the reminder back on while it's a free stay.
-  await db.from('bookings').update({ balance_invoice_reminder_enabled: true, agreed_price: 500 }).eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID);
+  // 185: a manager may set a reduced price; a later save still can't turn the reminder back on.
+  expect((await db.from('bookings').update({ balance_invoice_reminder_enabled: true, agreed_price: 150 }).eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
   const { data: b2 } = await db.from('bookings').select('agreed_price, balance_invoice_reminder_enabled').eq('id', tb.bookingId).single();
-  expect(Number(b2!.agreed_price)).toBe(0);
+  expect(Number(b2!.agreed_price)).toBe(150);
   expect(b2!.balance_invoice_reminder_enabled).toBe(false);
 
+  // 185: a manager may add a payment by hand (e.g. cash).
+  const pay = await db.rpc('create_payment_request', { p_booking_id: tb.bookingId, p_kind: 'custom', p_amount: 150, p_due_date: null, p_method: 'cash', p_note: null });
+  expect(pay.error).toBeNull();
+  expect((await db.from('booking_payments').select('id').eq('booking_id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID)).data ?? []).toHaveLength(1);
+
+  // Switching it off keeps the typed price and turns the reminder back on.
   expect((await db.from('bookings').update({ free_stay: false }).eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
   const { data: b3 } = await db.from('bookings').select('free_stay, agreed_price, balance_invoice_reminder_enabled').eq('id', tb.bookingId).single();
-  expect(b3).toMatchObject({ free_stay: false, agreed_price: null, balance_invoice_reminder_enabled: true });
+  expect(b3).toMatchObject({ free_stay: false, balance_invoice_reminder_enabled: true });
+  expect(Number(b3!.agreed_price)).toBe(150);
+
+  // Switching it back on starts at 0 again.
+  expect((await db.from('bookings').update({ free_stay: true }).eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
+  expect(Number((await db.from('bookings').select('agreed_price').eq('id', tb.bookingId).single()).data?.agreed_price)).toBe(0);
 });
 
 test('a blocked client\'s request can only be declined; a friends & family request confirms as a free stay', async ({ page }) => {

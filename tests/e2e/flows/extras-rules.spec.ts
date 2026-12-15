@@ -177,6 +177,7 @@ test('managers set rules, approval and a photo on the Pricing page', async ({ pa
   const card = page.getByTestId(`catalog-extra-${ids.B}`);
   await expect(card).toBeVisible({ timeout: 30_000 });
   await card.getByTestId('catalog-extra-toggle').click();
+  await card.getByTestId('catalog-advanced').locator('summary').first().click();
 
   await card.getByTestId('catalog-rules').locator('summary').click();
   await card.getByTestId(`catalog-excludes-${ids.X}`).check();
@@ -192,6 +193,7 @@ test('managers set rules, approval and a photo on the Pricing page', async ({ pa
   const fresh = page.getByTestId(`catalog-extra-${ids.B}`);
   await expect(fresh.getByTestId('catalog-rules')).toHaveCount(0); // remounted, collapsed
   await fresh.getByTestId('catalog-extra-toggle').click();
+  await fresh.getByTestId('catalog-advanced').locator('summary').first().click();
   const photo = fresh.getByTestId('catalog-photo');
   await expect(photo).toHaveAttribute('data-has-photo', 'false');
   await photo.getByTestId('catalog-photo-file').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: png() });
