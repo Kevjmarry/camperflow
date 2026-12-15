@@ -84,7 +84,7 @@ function NavDots({
   return (
     <div style={{ display: 'flex', gap: '5px', justifyContent: 'center', marginTop: 'var(--space-1)' }}>
       {Array.from({ length: total }).map((_, i) => (
-        <button
+        <button className="tap-area"
           key={i}
           onClick={() => onGo(i)}
           aria-label={ariaLabel(i)}
@@ -162,7 +162,7 @@ function NextCard({
       {badge && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
           {showNav && (
-            <button
+            <button className="tap-area"
               onClick={onPrev}
               aria-label={prevLabel}
               style={{
@@ -197,7 +197,7 @@ function NextCard({
             {badge}
           </span>
           {showNav && (
-            <button
+            <button className="tap-area"
               onClick={onNext}
               aria-label={nextLabel}
               style={{
@@ -351,13 +351,15 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
         }
       `}</style>
       <div style={{ display: 'flex', justifyContent: 'flex-end' }} data-testid="next-up-view-switch">
-        <div style={{ display: 'inline-flex', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
-          {(['card', 'list'] as const).map((mode) => (
-            <button
+        <div style={{ display: 'inline-flex', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)' }}>
+          {(['card', 'list'] as const).map((mode, i) => (
+            <button className="tap-area"
               key={mode}
               onClick={() => setViewMode(mode)}
               style={{
                 padding: '4px 12px',
+                // rounded outer corners here instead of overflow:hidden on the box, which would clip the touch tap area
+                borderRadius: i === 0 ? 'calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px)' : '0 calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0',
                 fontSize: '12px',
                 fontWeight: viewMode === mode ? 600 : 400,
                 border: 'none',
@@ -434,7 +436,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         {t('preArrivalMessage')}
                       </span>
                       {preArrivalMsg && reminderButtons(preArrivalReminder.customerPhone, preArrivalReminder.whatsapp).copy && (
-                        <button
+                        <button className="tap-area"
                           type="button"
                           onClick={() => handleCopy(preArrivalReminder.id, preArrivalMsg)}
                           style={{ padding: '2px 8px', fontSize: '11px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === preArrivalReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === preArrivalReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
@@ -443,7 +445,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         </button>
                       )}
                       {preArrivalMsg && <ReminderWhatsApp reminder={preArrivalReminder} message={preArrivalMsg} label={t('sendWhatsApp')} />}
-                      <button
+                      <button className="tap-area"
                         type="button"
                         disabled={handlingIds.has(preArrivalReminder.id)}
                         onClick={() => handleMarkSent(preArrivalReminder)}
@@ -520,7 +522,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         {t('returnPrepMessage')}
                       </span>
                       {returnPrepMsg && reminderButtons(returnPrepReminder.customerPhone, returnPrepReminder.whatsapp).copy && (
-                        <button
+                        <button className="tap-area"
                           type="button"
                           onClick={() => handleCopy(returnPrepReminder.id, returnPrepMsg)}
                           style={{ padding: '2px 8px', fontSize: '11px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === returnPrepReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === returnPrepReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
@@ -529,7 +531,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         </button>
                       )}
                       {returnPrepMsg && <ReminderWhatsApp reminder={returnPrepReminder} message={returnPrepMsg} label={t('sendWhatsApp')} />}
-                      <button
+                      <button className="tap-area"
                         type="button"
                         disabled={handlingIds.has(returnPrepReminder.id)}
                         onClick={() => handleMarkSent(returnPrepReminder)}
@@ -622,7 +624,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                           <>
                             <span style={{ fontSize: '11px', fontWeight: 500, color: 'rgb(var(--muted))' }}>{t('preArrivalMessage')}</span>
                             {preArrivalMsg && reminderButtons(preArrivalReminder.customerPhone, preArrivalReminder.whatsapp).copy && (
-                              <button
+                              <button className="tap-area"
                                 type="button"
                                 onClick={() => handleCopy(preArrivalReminder.id, preArrivalMsg)}
                                 style={{ padding: '1px 6px', fontSize: '11px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === preArrivalReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === preArrivalReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
@@ -631,7 +633,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                               </button>
                             )}
                             {preArrivalMsg && <ReminderWhatsApp reminder={preArrivalReminder} message={preArrivalMsg} label={t('sendWhatsApp')} />}
-                            <button
+                            <button className="tap-area"
                               type="button"
                               disabled={handlingIds.has(preArrivalReminder.id)}
                               onClick={() => handleMarkSent(preArrivalReminder)}
@@ -712,7 +714,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                           <>
                             <span style={{ fontSize: '11px', fontWeight: 500, color: 'rgb(var(--muted))' }}>{t('returnPrepMessage')}</span>
                             {returnPrepMsg && reminderButtons(returnPrepReminder.customerPhone, returnPrepReminder.whatsapp).copy && (
-                              <button
+                              <button className="tap-area"
                                 type="button"
                                 onClick={() => handleCopy(returnPrepReminder.id, returnPrepMsg)}
                                 style={{ padding: '1px 6px', fontSize: '11px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === returnPrepReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === returnPrepReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
@@ -721,7 +723,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                               </button>
                             )}
                             {returnPrepMsg && <ReminderWhatsApp reminder={returnPrepReminder} message={returnPrepMsg} label={t('sendWhatsApp')} />}
-                            <button
+                            <button className="tap-area"
                               type="button"
                               disabled={handlingIds.has(returnPrepReminder.id)}
                               onClick={() => handleMarkSent(returnPrepReminder)}

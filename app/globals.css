@@ -365,3 +365,19 @@
     border-color: rgb(var(--brand));
   }
 }
+/* Touch screens: an invisible tap area of at least 44 x 44 px around a small button, without
+   changing how it looks or where it sits (Apple / Google minimum touch target). */
+@media (pointer: coarse) {
+  .tap-area {
+    position: relative;
+  }
+  .tap-area::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}

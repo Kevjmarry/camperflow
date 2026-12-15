@@ -224,7 +224,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                     {r.customerName}<span className="ops-reminder-code"> · {r.bookingNumber}</span>
                   </span>
                   {generatedMessage && reminderButtons(r.customerPhone, r.whatsapp).copy && (
-                    <button
+                    <button className="tap-area"
                       type="button"
                       onClick={() => copyMessage(r.id, generatedMessage)}
                       style={{

@@ -158,8 +158,11 @@ export default function ChecklistItem({
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
         <label
           htmlFor={isChecklistLocked ? undefined : `check-${item.id}`}
+          data-testid="item-check-target"
           style={{
-            marginTop: '2px',
+            // 44 px tap area around the 20 px box (outdoor tablet use); the box stays where it was.
+            padding: '12px',
+            margin: '-10px -12px -12px -12px',
             cursor: isChecklistLocked ? 'default' : 'pointer',
             flexShrink: 0,
             position: 'relative',
@@ -286,6 +289,7 @@ export default function ChecklistItem({
                   data-testid="item-notes-toggle"
                   onClick={onToggleNotes}
                   style={{
+                    minHeight: '44px', margin: '-11px 0', display: 'inline-flex', alignItems: 'center', 
                     fontSize: '12px',
                     color: 'rgb(var(--brand))',
                     background: 'none',
@@ -303,20 +307,22 @@ export default function ChecklistItem({
                 {!isFlagged && (
                   <button
                     type="button"
+                    data-testid="item-flag-open"
                     onClick={isFlagPanelOpen ? onCloseFlagPanel : onOpenFlagPanel}
-                    style={{
+                    style={{ minHeight: '44px', margin: '-11px 0', display: 'inline-flex', alignItems: 'center', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+                  >
+                    <span style={{
                       fontSize: '12px',
                       color: isFlagPanelOpen ? '#92400e' : 'rgb(var(--muted))',
                       background: isFlagPanelOpen ? '#fef3c7' : 'none',
                       border: isFlagPanelOpen ? '1px solid #fbbf24' : '1px solid rgb(var(--border))',
                       borderRadius: '4px',
-                      cursor: 'pointer',
                       padding: '2px 8px',
                       whiteSpace: 'nowrap',
                       fontWeight: 500,
-                    }}
-                  >
-                    ⚑ {t('flag')}
+                    }}>
+                      ⚑ {t('flag')}
+                    </span>
                   </button>
                 )}
 
@@ -324,22 +330,23 @@ export default function ChecklistItem({
                 {isFlagged && (
                   <button
                     type="button"
+                    data-testid="item-flag-resolve"
                     onClick={onResolveFlag}
                     disabled={isResolvingFlag}
-                    style={{
+                    style={{ minHeight: '44px', margin: '-11px 0', display: 'inline-flex', alignItems: 'center', background: 'none', border: 'none', padding: 0, cursor: isResolvingFlag ? 'not-allowed' : 'pointer' }}
+                  >
+                    <span style={{
                       fontSize: '12px',
                       fontWeight: 500,
                       color: isResolvingFlag ? 'rgb(var(--muted))' : '#166534',
-                      background: 'none',
                       border: `1px solid ${isResolvingFlag ? 'rgb(var(--border))' : '#86efac'}`,
                       borderRadius: '4px',
-                      cursor: isResolvingFlag ? 'not-allowed' : 'pointer',
                       padding: '2px 8px',
                       whiteSpace: 'nowrap',
                       opacity: isResolvingFlag ? 0.6 : 1,
-                    }}
-                  >
-                    {isResolvingFlag ? t('resolving') : t('resolveFlag')}
+                    }}>
+                      {isResolvingFlag ? t('resolving') : t('resolveFlag')}
+                    </span>
                   </button>
                 )}
               </div>
@@ -351,6 +358,7 @@ export default function ChecklistItem({
                 type="button"
                 onClick={() => setIsAddingNote(true)}
                 style={{
+                  minHeight: '44px', margin: '-11px 0', display: 'inline-flex', alignItems: 'center', 
                   fontSize: '12px',
                   color: 'rgb(var(--brand))',
                   background: 'none',

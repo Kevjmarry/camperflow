@@ -238,7 +238,7 @@ export default function OperationsTimelineClient({ vehicles, bookings, vehicleBl
               <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'rgb(var(--text))', margin: 0 }}>
                 {blockModal.blockId ? tBM('titleEdit') : tBM('titleCreate')}
               </h2>
-              <button onClick={() => setBlockModal(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '2px 6px', color: 'rgb(var(--muted))', fontSize: '16px', lineHeight: 1 }} aria-label="Close">✕</button>
+              <button className="tap-area" onClick={() => setBlockModal(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '2px 6px', color: 'rgb(var(--muted))', fontSize: '16px', lineHeight: 1 }} aria-label="Close">✕</button>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
