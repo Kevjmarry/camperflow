@@ -8,7 +8,7 @@
 import { useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
-export type FoundKind = "faq" | "extras" | "prices";
+export type FoundKind = "faq" | "extras" | "prices" | "vans";
 export type FieldSpec = { key: string; label: string; type?: "text" | "number" | "textarea" | "select"; options?: { value: string; label: string }[] };
 type Row = Record<string, unknown> & { quote?: string; file?: string };
 type Mark = "ok" | "no" | null;
@@ -123,6 +123,12 @@ export default function FoundListPanel({ kind, fields, urlSource, prepare, onAcc
                   </label>
                 ))}
               </div>
+              {/* "Set up from your website": the van's photo from the site (copied in only when added). */}
+              {kind === "vans" && typeof r.photo === "string" && /^https?:\/\//i.test(r.photo) && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={r.photo} alt="" data-testid="found-vans-photo" referrerPolicy="no-referrer" loading="lazy"
+                  style={{ width: 160, maxWidth: "100%", height: 100, objectFit: "cover", borderRadius: 6, border: "1px solid rgb(var(--border))" }} />
+              )}
               {r.quote && <span style={{ fontSize: 12, color: "rgb(var(--muted))" }}>“{r.quote}” {r.file ? `(${r.file})` : ""}</span>}
               <div style={{ display: "flex", gap: 6 }}>
                 <button type="button" disabled={off} data-testid={`found-${kind}-ok`} aria-pressed={marks[i] === "ok"} onClick={() => mark(i, "ok")}

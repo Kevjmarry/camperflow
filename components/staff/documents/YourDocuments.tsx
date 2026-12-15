@@ -79,6 +79,9 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
   const [docMsg, setDocMsg] = useState<{ id: string; ok: boolean; text: string } | null>(null)
   // Kevin 2026-12-14 (one place for documents): what the documents have filled in so far.
   const [filled, setFilled] = useState<{ terms: boolean; contract: boolean } | null>(null)
+  // "Set up from your website": the site is read once and kept as documents.
+  const [site, setSite] = useState('')
+  const [siteMsg, setSiteMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   const loadFilled = useCallback(async () => {
     const count = (kind: 'terms' | 'contract') => supabase.from('legal_documents').select('id', { count: 'exact', head: true })
@@ -209,6 +212,27 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
 
   // ── Read and check ─────────────────────────────────────────────────────────
   const readIds = docs.filter((d) => chosen[d.id]).map((d) => d.id)
+  const readWebsite = async () => {
+    setBusy('doc'); setSiteMsg(null)
+    try {
+      const res = await fetch('/api/staff/documents/website', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: site.trim() }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        const known = ['bad_url', 'blocked_url', 'robots_blocked', 'unreachable', 'too_large', 'not_html', 'limit']
+        setSiteMsg({ ok: false, text: t(`website.errors.${known.includes(data?.error) ? data.error : 'failed'}`, { max: Number(data?.max ?? 3) }) })
+        return
+      }
+      await loadDocs()
+      setSiteMsg({ ok: true, text: t('website.saved', { pages: Number(data.pages ?? 0), pdfs: (data.pdfs ?? []).length, photos: Number(data.photos ?? 0) }) })
+    } catch {
+      setSiteMsg({ ok: false, text: t('website.errors.failed', { max: 3 }) })
+    } finally {
+      setBusy('')
+    }
+  }
+
   const read = async () => {
     setBusy('read'); setMsg(null); setFound(null)
     try {
@@ -303,6 +327,25 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
       <div>
         <h2 style={{ margin: 0, fontSize: '20px', color: 'rgb(var(--text))' }}>{t('title')}</h2>
         <p style={{ margin: 'var(--space-2) 0 0', fontSize: '14px', color: 'rgb(var(--muted))' }}>{t('help')}</p>
+      </div>
+
+      {/* Or: use my website (read once, kept as documents) */}
+      <div style={box} data-testid="your-docs-website">
+        <strong>{t('website.title')}</strong>
+        <p style={small}>{t('website.help')}</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center' }}>
+          <input type="url" inputMode="url" className="input" placeholder="https://" value={site} disabled={!!busy}
+            data-testid="your-docs-website-url" aria-label={t('website.title')}
+            onChange={(e) => setSite(e.target.value)} style={{ flex: '1 1 220px', minWidth: 0 }} />
+          <button type="button" className="btn btn-secondary" disabled={!!busy || site.trim().length < 4} onClick={() => void readWebsite()}
+            data-testid="your-docs-website-read">
+            {busy === 'doc' && !docMsg ? t('website.reading') : t('website.read')}
+          </button>
+        </div>
+        {siteMsg && (
+          <p role="status" data-testid="your-docs-website-msg" data-ok={siteMsg.ok ? 'true' : 'false'}
+            style={{ margin: 0, fontSize: 13, color: siteMsg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{siteMsg.text}</p>
+        )}
       </div>
 
       {/* 1. Choose files */}

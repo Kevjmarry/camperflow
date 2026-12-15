@@ -6164,18 +6164,37 @@
         "todo": "FAQ für Gäste: Fügen Sie die in Ihren Dokumenten gefundenen Fragen hinzu.",
         "link": "Gästeinhalte öffnen"
       }
+    },
+    "website": {
+      "title": "Oder Ihre Website verwenden",
+      "help": "Geben Sie die Adresse Ihrer Website ein. CamperFlow liest die Startseite und bis zu 14 nützliche Seiten (Preise, Fahrzeuge, Bedingungen, FAQ, Kontakt) und speichert den Text als Dokument, zusammen mit dort verlinkten AGB- oder Preislisten-PDFs. Drücken Sie dann unten auf Lesen; auch Preise, Extras, FAQ und Fahrzeuge lassen sich daraus füllen. Nichts wird geändert, bevor Sie es abhaken.",
+      "read": "Meine Website lesen",
+      "reading": "Ihre Website wird gelesen…",
+      "saved": "Gespeichert: {pages, plural, one {# Seite} other {# Seiten}}, {pdfs, plural, =0 {keine PDFs} one {# PDF} other {# PDFs}}, {photos, plural, one {# Foto} other {# Fotos}} gefunden. Es steht unten bei Ihren Dokumenten: Drücken Sie Lesen, um zu sehen, was gefunden wurde.",
+      "errors": {
+        "bad_url": "Prüfen Sie die Adresse, z. B. https://www.ihrefirma.de.",
+        "blocked_url": "Diese Adresse kann CamperFlow nicht öffnen. Verwenden Sie Ihre öffentliche Website-Adresse.",
+        "robots_blocked": "Ihre Website bittet automatische Leser, sie nicht zu lesen (robots.txt), daher hat CamperFlow es nicht getan.",
+        "unreachable": "Ihre Website konnte nicht geöffnet werden. Prüfen Sie die Adresse und versuchen Sie es erneut.",
+        "too_large": "Die Seite ist zu groß zum Lesen.",
+        "not_html": "Auf Ihrer Website wurde kein lesbarer Text gefunden.",
+        "limit": "Ihre Website kann {max}-mal pro Tag gelesen werden. Versuchen Sie es morgen erneut.",
+        "failed": "Das Lesen Ihrer Website hat nicht geklappt. Versuchen Sie es erneut."
+      }
     }
   },
   "foundLists": {
     "title": {
       "faq": "FAQ automatisch füllen",
       "extras": "Extras aus Ihren Dokumenten",
-      "prices": "Preise aus Ihren Dokumenten"
+      "prices": "Preise aus Ihren Dokumenten",
+      "vans": "Fahrzeuge auf Ihrer Website"
     },
     "help": {
       "faq": "CamperFlow liest Ihre hochgeladenen Dokumente oder die FAQ-Seite Ihrer Website und listet die gefundenen Fragen auf. Haken Sie ✓ an, was Sie wollen, ✗ was nicht.",
       "extras": "Liest Ihre hochgeladenen Dokumente (AGB, Preisliste) und listet die Extras mit Preis auf. Angehakte werden zu Ihren Extras hinzugefügt.",
-      "prices": "Liest Ihre hochgeladenen Dokumente (Preisliste, AGB) und listet die gefundenen Preise auf. Prüfen Sie Fahrzeug und Saison bei jedem."
+      "prices": "Liest Ihre hochgeladenen Dokumente (Preisliste, AGB) und listet die gefundenen Preise auf. Prüfen Sie Fahrzeug und Saison bei jedem.",
+      "vans": "Liest Ihre Website (gespeichert unter Ihre Dokumente) und Ihre Dokumente und listet die gefundenen Fahrzeuge mit Foto auf. Abgehakte Fahrzeuge werden Ihrer Flotte hinzugefügt und ihr Foto wird in CamperFlow kopiert."
     },
     "fromDocs": "In meinen Dokumenten suchen",
     "fromUrl": "Von der Website importieren",
@@ -6189,7 +6208,8 @@
     "add": {
       "faq": "{count, plural, one {# Frage hinzufügen} other {# Fragen hinzufügen}}",
       "extras": "{count, plural, one {# Extra anlegen} other {# Extras anlegen}}",
-      "prices": "{count, plural, one {# Preis eintragen} other {# Preise eintragen}}"
+      "prices": "{count, plural, one {# Preis eintragen} other {# Preise eintragen}}",
+      "vans": "{count, plural, one {# Fahrzeug hinzufügen} other {# Fahrzeuge hinzufügen}}"
     },
     "errors": {
       "bad_url": "Prüfen Sie die Adresse: Sie muss mit http:// oder https:// beginnen.",
@@ -6200,7 +6220,13 @@
       "no_documents": "Noch keine Dokumente hochgeladen. Laden Sie sie unter AGB & Mietverträge → Ihre Dokumente hoch.",
       "not_configured": "Das Lesen ist gerade nicht verfügbar.",
       "failed": "Das Lesen hat nicht geklappt. Versuchen Sie es erneut.",
-      "price": "Prüfen Sie die Preise: Jeder braucht einen Betrag über 0 (oder Kostenlos)."
+      "price": "Prüfen Sie die Preise: Jeder braucht einen Betrag über 0 (oder Kostenlos).",
+      "vanFields": "„{name}“: Name, Marke und Modell eingeben.",
+      "vanYear": "„{name}“: Baujahr eingeben (4 Ziffern).",
+      "vanExists": "Sie haben bereits ein Fahrzeug namens „{name}“. Ändern Sie den Namen oder lassen Sie es weg.",
+      "vanLimit": "Das Fahrzeuglimit Ihres Plans ist erreicht. Weitere Fahrzeuge unter Abrechnung hinzufügen.",
+      "vanFailed": "„{name}“ konnte nicht hinzugefügt werden. Versuchen Sie es erneut.",
+      "vanPhoto": "{count, plural, one {# Foto konnte} other {# Fotos konnten}} nicht kopiert werden. Fügen Sie sie auf der Fahrzeugseite hinzu."
     },
     "fields": {
       "question": "Frage",
@@ -6211,7 +6237,13 @@
       "vehicle": "Fahrzeug",
       "allVans": "Alle Fahrzeuge",
       "season": "Saison",
-      "minNights": "Mindestnächte"
+      "minNights": "Mindestnächte",
+      "vanName": "Fahrzeugname",
+      "make": "Marke",
+      "model": "Modell",
+      "year": "Baujahr",
+      "seats": "Sitzplätze",
+      "berths": "Schlafplätze"
     },
     "per": {
       "free": "Kostenlos (inklusive)",

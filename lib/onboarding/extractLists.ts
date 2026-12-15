@@ -7,13 +7,15 @@
 
 import { importDryRun } from './extractSettings'
 
-export type ListKind = 'faq' | 'extras' | 'prices'
-export const LIST_KINDS: readonly ListKind[] = ['faq', 'extras', 'prices']
+export type ListKind = 'faq' | 'extras' | 'prices' | 'vans'
+export const LIST_KINDS: readonly ListKind[] = ['faq', 'extras', 'prices', 'vans']
 
 export interface FoundFaq { question: string; answer: string; quote: string; file: string }
 export interface FoundExtra { name: string; price: number | null; per: 'booking' | 'day' | 'free'; quote: string; file: string }
 export interface FoundPrice { season: string | null; dates: string | null; vehicle: string | null; price: number; min_stay: number | null; quote: string; file: string }
-export interface FoundLists { faq: FoundFaq[]; extras: FoundExtra[]; prices: FoundPrice[] }
+/** "Set up from your website": a van on the company's site, with its photo address when the page shows one. */
+export interface FoundVan { name: string; make: string | null; model: string | null; year: number | null; seats: number | null; berths: number | null; photo: string | null; quote: string; file: string }
+export interface FoundLists { faq: FoundFaq[]; extras: FoundExtra[]; prices: FoundPrice[]; vans: FoundVan[] }
 
 type Doc = { name: string; text: string }
 const MAX_ROWS = 40
@@ -39,7 +41,7 @@ function fileOf(quote: unknown, docs: Doc[]): { quote: string; file: string } | 
 export function checkLists(raw: unknown, docs: Doc[], kinds: readonly ListKind[]): FoundLists {
   const r = (raw ?? {}) as Record<string, unknown>
   const arr = (k: string) => (Array.isArray(r[k]) ? (r[k] as unknown[]) : []).slice(0, MAX_ROWS * 2)
-  const out: FoundLists = { faq: [], extras: [], prices: [] }
+  const out: FoundLists = { faq: [], extras: [], prices: [], vans: [] }
 
   if (kinds.includes('faq')) {
     const seen = new Set<string>()
@@ -74,13 +76,31 @@ export function checkLists(raw: unknown, docs: Doc[], kinds: readonly ListKind[]
       })
     }
   }
-  out.faq = out.faq.slice(0, MAX_ROWS); out.extras = out.extras.slice(0, MAX_ROWS); out.prices = out.prices.slice(0, MAX_ROWS)
+  if (kinds.includes('vans')) {
+    const seen = new Set<string>()
+    const int = (v: unknown, min: number, max: number) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : null }
+    for (const it of arr('vans')) {
+      const o = (it ?? {}) as Record<string, unknown>
+      const name = clip(o.name, 120), src = fileOf(o.quote, docs)
+      if (!name || !src || seen.has(squash(name))) continue
+      seen.add(squash(name))
+      // The photo must be one of the "[photo: …]" addresses in the same source (never made up).
+      const photoRaw = clip(o.photo, 1000)
+      const doc = docs.find((d) => d.name === src.file)
+      const photo = photoRaw && /^https?:\/\//i.test(photoRaw) && doc?.text.includes(`[photo: ${photoRaw}`) ? photoRaw : null
+      out.vans.push({
+        name, make: clip(o.make, 80), model: clip(o.model, 80), year: int(o.year, 1950, 2100),
+        seats: int(o.seats, 1, 20), berths: int(o.berths, 1, 20), photo, quote: src.quote, file: src.file,
+      })
+    }
+  }
+  out.faq = out.faq.slice(0, MAX_ROWS); out.extras = out.extras.slice(0, MAX_ROWS); out.prices = out.prices.slice(0, MAX_ROWS); out.vans = out.vans.slice(0, MAX_ROWS)
   return out
 }
 
 // Dry run: plain patterns, enough for the e2e documents and pages.
 export function dryRunLists(docs: Doc[]): unknown {
-  const faq: unknown[] = [], extras: unknown[] = [], prices: unknown[] = []
+  const faq: unknown[] = [], extras: unknown[] = [], prices: unknown[] = [], vans: unknown[] = []
   for (const d of docs) {
     const lines = d.text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
     lines.forEach((l, i) => {
@@ -89,14 +109,19 @@ export function dryRunLists(docs: Doc[]): unknown {
       if (x) extras.push({ name: x[1], price: x[3] ?? 0, per: /free/i.test(x[2]) ? 'free' : /day|night/i.test(x[4] ?? '') ? 'day' : 'booking', quote: l })
       const p = l.match(/^(.+?)\s*\(([^)]+)\)\s*:\s*(\d+(?:[.,]\d+)?)\s*(?:EUR|€)/i)
       const min = l.match(/minimum\s*(\d+)/i)
-      if (p && !x) prices.push({ season: p[1], dates: p[2], vehicle: null, price: p[3], min_stay: min ? Number(min[1]) : null, quote: l })
+      const v = l.match(/^Van:\s*(.+?)\s*\((.+?)\s+(.+?),\s*(\d{4})\)\s*[-–]\s*(\d+)\s*seats?,\s*(\d+)\s*berths?/i)
+      if (v) {
+        const ph = lines[i + 1]?.match(/^\[photo: (\S+)/)
+        vans.push({ name: v[1], make: v[2], model: v[3], year: Number(v[4]), seats: Number(v[5]), berths: Number(v[6]), photo: ph ? ph[1] : null, quote: l })
+      }
+      if (p && !x && !v) prices.push({ season: p[1], dates: p[2], vehicle: null, price: p[3], min_stay: min ? Number(min[1]) : null, quote: l })
     })
   }
-  return { faq, extras, prices }
+  return { faq, extras, prices, vans }
 }
 
 export async function extractLists(docs: Doc[], kinds: readonly ListKind[]): Promise<FoundLists> {
-  const empty: FoundLists = { faq: [], extras: [], prices: [] }
+  const empty: FoundLists = { faq: [], extras: [], prices: [], vans: [] }
   if (docs.length === 0 || kinds.length === 0) return empty
   if (importDryRun()) return checkLists(dryRunLists(docs), docs, kinds)
 
@@ -107,6 +132,7 @@ export async function extractLists(docs: Doc[], kinds: readonly ListKind[]): Pro
   if (kinds.includes('faq')) want.push(`"faq": [{"question": "...", "answer": "..."}] — questions guests ask and the company's answers. "question" copied exactly as written; "answer" the company's answer (copy it; shorten only if longer than 1500 characters).`)
   if (kinds.includes('extras')) want.push(`"extras": [{"name": "...", "price": 12.5, "per": "booking" | "day" | "free", "quote": "..."}] — optional extras or equipment the guest can add or gets free (bike rack, chairs, bedding, pet fee…). "per": "day" when charged per day or night, "booking" when once per rental, "free" when included at no charge.`)
   if (kinds.includes('prices')) want.push(`"prices": [{"season": "...", "dates": "...", "vehicle": "...", "price": 150, "min_stay": 5, "quote": "..."}] — rental prices per night or day. "season" its name if given (e.g. "High season"), "dates" the date range as written, "vehicle" the van/model name if the price is for one van (else null), "min_stay" the minimum nights/days if stated (else null).`)
+  if (kinds.includes('vans')) want.push(`"vans": [{"name": "...", "make": "...", "model": "...", "year": 2022, "seats": 4, "berths": 4, "photo": "https://...", "quote": "..."}] — the vans/motorhomes the company rents out. "name" as the company calls it; "make" and "model" the manufacturer and model if stated (else null); "year", "seats" (travel seats) and "berths" (sleeping places) only if stated (else null). "photo" is the address from a "[photo: address | description]" line that shows this van (near its name or description), copied exactly; null if none clearly belongs to it.`)
 
   const prompt = `You read a camper van rental company's own documents or web page to pre-fill its setup. The text can be in any language; keep names and answers in that language.
 

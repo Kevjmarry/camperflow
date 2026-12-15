@@ -6164,18 +6164,37 @@
         "todo": "FAQ dla gości: dodaj pytania znalezione w Twoich dokumentach.",
         "link": "Otwórz Treści dla gości"
       }
+    },
+    "website": {
+      "title": "Albo użyj swojej strony",
+      "help": "Wpisz adres swojej strony. CamperFlow przeczyta stronę główną i do 14 przydatnych podstron (ceny, pojazdy, warunki, FAQ, kontakt) i zapisze tekst jako dokument, razem z PDF regulaminu lub cennika, jeśli są tam linki. Potem naciśnij Odczytaj poniżej; z niego można też uzupełnić ceny, dodatki, FAQ i pojazdy. Nic się nie zmieni, dopóki tego nie zaznaczysz.",
+      "read": "Odczytaj moją stronę",
+      "reading": "Czytam Twoją stronę…",
+      "saved": "Zapisano: {pages, plural, one {# podstrona} few {# podstrony} other {# podstron}}, {pdfs, plural, =0 {brak PDF} one {# PDF} other {# PDF}}, {photos, plural, one {# zdjęcie} few {# zdjęcia} other {# zdjęć}}. Jest poniżej w Twoich dokumentach: naciśnij Odczytaj, aby zobaczyć, co znaleziono.",
+      "errors": {
+        "bad_url": "Sprawdź adres, np. https://www.twojafirma.pl.",
+        "blocked_url": "CamperFlow nie może otworzyć tego adresu. Użyj publicznego adresu swojej strony.",
+        "robots_blocked": "Twoja strona prosi automatyczne czytniki, by jej nie czytały (robots.txt), więc CamperFlow tego nie zrobił.",
+        "unreachable": "Nie udało się otworzyć Twojej strony. Sprawdź adres i spróbuj ponownie.",
+        "too_large": "Strona jest za duża do odczytania.",
+        "not_html": "Na Twojej stronie nie znaleziono czytelnego tekstu.",
+        "limit": "Twoją stronę można odczytać {max} razy dziennie. Spróbuj jutro.",
+        "failed": "Odczytanie strony nie powiodło się. Spróbuj ponownie."
+      }
     }
   },
   "foundLists": {
     "title": {
       "faq": "Wypełnij FAQ za siebie",
       "extras": "Dodatki znalezione w Twoich dokumentach",
-      "prices": "Ceny znalezione w Twoich dokumentach"
+      "prices": "Ceny znalezione w Twoich dokumentach",
+      "vans": "Pojazdy znalezione na Twojej stronie"
     },
     "help": {
       "faq": "CamperFlow czyta przesłane dokumenty lub stronę FAQ Twojej witryny i wypisuje znalezione pytania. Zaznacz ✓ to, co chcesz, ✗ to, czego nie.",
       "extras": "Czyta przesłane dokumenty (regulamin, cennik) i wypisuje dodatki z ceną. Zaznaczone zostaną dodane do Twoich dodatków.",
-      "prices": "Czyta przesłane dokumenty (cennik, regulamin) i wypisuje znalezione ceny. Sprawdź pojazd i sezon przy każdej."
+      "prices": "Czyta przesłane dokumenty (cennik, regulamin) i wypisuje znalezione ceny. Sprawdź pojazd i sezon przy każdej.",
+      "vans": "Czyta Twoją stronę (zapisaną w Twoich dokumentach) i Twoje dokumenty i wypisuje znalezione pojazdy ze zdjęciem. Zaznaczone pojazdy zostaną dodane do floty, a ich zdjęcie skopiowane do CamperFlow."
     },
     "fromDocs": "Szukaj w moich dokumentach",
     "fromUrl": "Importuj ze strony",
@@ -6189,7 +6208,8 @@
     "add": {
       "faq": "{count, plural, one {Dodaj # pytanie} few {Dodaj # pytania} other {Dodaj # pytań}}",
       "extras": "{count, plural, one {Utwórz # dodatek} few {Utwórz # dodatki} other {Utwórz # dodatków}}",
-      "prices": "{count, plural, one {Wpisz # cenę} few {Wpisz # ceny} other {Wpisz # cen}}"
+      "prices": "{count, plural, one {Wpisz # cenę} few {Wpisz # ceny} other {Wpisz # cen}}",
+      "vans": "{count, plural, one {Dodaj # pojazd} few {Dodaj # pojazdy} other {Dodaj # pojazdów}}"
     },
     "errors": {
       "bad_url": "Sprawdź adres: musi zaczynać się od http:// lub https://.",
@@ -6200,7 +6220,13 @@
       "no_documents": "Nie przesłano jeszcze dokumentów. Prześlij je w Regulamin i umowy najmu → Twoje dokumenty.",
       "not_configured": "Czytanie jest teraz niedostępne.",
       "failed": "Czytanie się nie udało. Spróbuj ponownie.",
-      "price": "Sprawdź ceny: każda potrzebuje kwoty powyżej 0 (lub Bezpłatnie)."
+      "price": "Sprawdź ceny: każda potrzebuje kwoty powyżej 0 (lub Bezpłatnie).",
+      "vanFields": "„{name}”: wpisz nazwę, markę i model.",
+      "vanYear": "„{name}”: wpisz rok produkcji (4 cyfry).",
+      "vanExists": "Masz już pojazd o nazwie „{name}”. Zmień nazwę albo go pomiń.",
+      "vanLimit": "Osiągnięto limit pojazdów Twojego planu. Więcej pojazdów dodasz w Rozliczeniach.",
+      "vanFailed": "Nie udało się dodać „{name}”. Spróbuj ponownie.",
+      "vanPhoto": "Nie udało się skopiować {count, plural, one {# zdjęcia} other {# zdjęć}}. Dodaj je na stronie pojazdu."
     },
     "fields": {
       "question": "Pytanie",
@@ -6211,7 +6237,13 @@
       "vehicle": "Pojazd",
       "allVans": "Wszystkie pojazdy",
       "season": "Sezon",
-      "minNights": "Minimum nocy"
+      "minNights": "Minimum nocy",
+      "vanName": "Nazwa pojazdu",
+      "make": "Marka",
+      "model": "Model",
+      "year": "Rok produkcji",
+      "seats": "Miejsca siedzące",
+      "berths": "Miejsca do spania"
     },
     "per": {
       "free": "Bezpłatnie (w cenie)",

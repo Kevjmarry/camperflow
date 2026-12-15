@@ -9,6 +9,7 @@ import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import { getStatusChipStyle } from "@/lib/statusChip";
 import BackLink from "@/components/staff/BackLink";
+import FoundVans from "@/components/staff/vehicles/FoundVans";
 
 interface Vehicle {
   id: string;
@@ -330,6 +331,11 @@ export default function VehiclesPage() {
             }}>
               {t("loading")}
             </div>
+          )}
+
+          {/* "Set up from your website": vans found on the site or in the documents. */}
+          {!loading && !error && canManage && companyIdRef.current && (
+            <FoundVans companyId={companyIdRef.current} existing={[...vehicles, ...retired].map((v) => v.name)} onAdded={() => { void fetchVehicles(); }} />
           )}
 
           {/* Active / Sold & archived tabs (only once a van has been retired) */}

@@ -6164,18 +6164,37 @@
         "todo": "FAQ for guests: add the questions found in your documents.",
         "link": "Open Guest content"
       }
+    },
+    "website": {
+      "title": "Or use your website",
+      "help": "Type your website's address. CamperFlow reads the home page and up to 14 useful pages (prices, vans, conditions, FAQ, contact) and keeps the text as a document, with any T&C or price-list PDFs linked there. Then press Read below; prices, extras, FAQ and vans can be filled from it too. Nothing is changed until you tick it.",
+      "read": "Read my website",
+      "reading": "Reading your website…",
+      "saved": "Saved: {pages, plural, one {# page} other {# pages}}, {pdfs, plural, =0 {no PDFs} one {# PDF} other {# PDFs}}, {photos, plural, one {# photo} other {# photos}} found. It's in your documents below: press Read to see what it found.",
+      "errors": {
+        "bad_url": "Check the address, e.g. https://www.yourcompany.com.",
+        "blocked_url": "This address can't be opened from CamperFlow. Use your public website address.",
+        "robots_blocked": "Your website asks automatic readers not to read it (robots.txt), so CamperFlow didn't.",
+        "unreachable": "Your website could not be opened. Check the address and try again.",
+        "too_large": "The page is too large to read.",
+        "not_html": "No readable text found on your website.",
+        "limit": "Your website can be read {max} times a day. Try again tomorrow.",
+        "failed": "Reading your website didn't work. Try again."
+      }
     }
   },
   "foundLists": {
     "title": {
       "faq": "Fill the FAQ for you",
       "extras": "Extras found in your documents",
-      "prices": "Prices found in your documents"
+      "prices": "Prices found in your documents",
+      "vans": "Vans found on your website"
     },
     "help": {
       "faq": "CamperFlow reads your uploaded documents or your website's FAQ page and lists the questions it finds. Tick ✓ what you want, ✗ what you don't.",
       "extras": "Reads your uploaded documents (T&Cs, price list) and lists the extras with their price. Ticked ones are added to your extras.",
-      "prices": "Reads your uploaded documents (price list, T&Cs) and lists the prices it finds. Check the van and season of each one."
+      "prices": "Reads your uploaded documents (price list, T&Cs) and lists the prices it finds. Check the van and season of each one.",
+      "vans": "Reads your website (saved in Your documents) and your documents and lists the vans it finds, with their photo. Ticked vans are added to your fleet and their photo is copied into CamperFlow."
     },
     "fromDocs": "Look in my documents",
     "fromUrl": "Import from website",
@@ -6189,7 +6208,8 @@
     "add": {
       "faq": "{count, plural, one {Add # question} other {Add # questions}}",
       "extras": "{count, plural, one {Create # extra} other {Create # extras}}",
-      "prices": "{count, plural, one {Fill in # price} other {Fill in # prices}}"
+      "prices": "{count, plural, one {Fill in # price} other {Fill in # prices}}",
+      "vans": "{count, plural, one {Add # van} other {Add # vans}}"
     },
     "errors": {
       "bad_url": "Check the address: it must start with http:// or https://.",
@@ -6200,7 +6220,13 @@
       "no_documents": "No documents uploaded yet. Upload them in Terms & contracts → Your documents.",
       "not_configured": "Reading is not available right now.",
       "failed": "Reading didn't work. Try again.",
-      "price": "Check the prices: each needs an amount above 0 (or Free)."
+      "price": "Check the prices: each needs an amount above 0 (or Free).",
+      "vanFields": "\"{name}\": type the name, make and model.",
+      "vanYear": "\"{name}\": type the year (4 digits).",
+      "vanExists": "You already have a van called \"{name}\". Change the name or leave it out.",
+      "vanLimit": "Your plan's van limit is reached. Add more vans in Billing.",
+      "vanFailed": "\"{name}\" couldn't be added. Try again.",
+      "vanPhoto": "{count, plural, one {# photo} other {# photos}} couldn't be copied. Add them on the van's page."
     },
     "fields": {
       "question": "Question",
@@ -6211,7 +6237,13 @@
       "vehicle": "Van",
       "allVans": "All vans",
       "season": "Season",
-      "minNights": "Minimum nights"
+      "minNights": "Minimum nights",
+      "vanName": "Van name",
+      "make": "Make",
+      "model": "Model",
+      "year": "Year",
+      "seats": "Seats",
+      "berths": "Berths"
     },
     "per": {
       "free": "Free (included)",

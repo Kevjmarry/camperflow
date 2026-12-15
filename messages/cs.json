@@ -6164,18 +6164,37 @@
         "todo": "Časté otázky pro hosty: přidejte otázky nalezené ve vašich dokumentech.",
         "link": "Otevřít Obsah pro hosty"
       }
+    },
+    "website": {
+      "title": "Nebo použijte svůj web",
+      "help": "Zadejte adresu svého webu. CamperFlow přečte úvodní stránku a až 14 užitečných stránek (ceny, vozidla, podmínky, FAQ, kontakt) a uloží text jako dokument, spolu s PDF obchodních podmínek nebo ceníku, pokud na ně web odkazuje. Pak níže stiskněte Přečíst; i ceny, doplňky, FAQ a vozidla se z něj dají vyplnit. Nic se nezmění, dokud to neodškrtnete.",
+      "read": "Přečíst můj web",
+      "reading": "Čtu váš web…",
+      "saved": "Uloženo: {pages, plural, one {# stránka} few {# stránky} other {# stránek}}, {pdfs, plural, =0 {žádné PDF} one {# PDF} other {# PDF}}, {photos, plural, one {# fotka} few {# fotky} other {# fotek}}. Najdete to níže mezi dokumenty: stiskněte Přečíst a uvidíte, co se našlo.",
+      "errors": {
+        "bad_url": "Zkontrolujte adresu, např. https://www.vasefirma.cz.",
+        "blocked_url": "Tuto adresu CamperFlow neumí otevřít. Použijte veřejnou adresu svého webu.",
+        "robots_blocked": "Váš web žádá automatické čtečky, aby ho nečetly (robots.txt), proto ho CamperFlow nečetl.",
+        "unreachable": "Váš web se nepodařilo otevřít. Zkontrolujte adresu a zkuste znovu.",
+        "too_large": "Stránka je na čtení příliš velká.",
+        "not_html": "Na vašem webu se nenašel čitelný text.",
+        "limit": "Váš web lze přečíst {max}× denně. Zkuste to zítra.",
+        "failed": "Čtení webu se nepodařilo. Zkuste znovu."
+      }
     }
   },
   "foundLists": {
     "title": {
       "faq": "Vyplnit FAQ za vás",
       "extras": "Doplňky nalezené ve vašich dokumentech",
-      "prices": "Ceny nalezené ve vašich dokumentech"
+      "prices": "Ceny nalezené ve vašich dokumentech",
+      "vans": "Vozidla nalezená na vašem webu"
     },
     "help": {
       "faq": "CamperFlow přečte vaše nahrané dokumenty nebo stránku FAQ na vašem webu a vypíše nalezené otázky. Označte ✓ co chcete, ✗ co ne.",
       "extras": "Přečte vaše nahrané dokumenty (VOP, ceník) a vypíše doplňky s cenou. Označené se přidají k vašim doplňkům.",
-      "prices": "Přečte vaše nahrané dokumenty (ceník, VOP) a vypíše nalezené ceny. U každé zkontrolujte vozidlo a sezónu."
+      "prices": "Přečte vaše nahrané dokumenty (ceník, VOP) a vypíše nalezené ceny. U každé zkontrolujte vozidlo a sezónu.",
+      "vans": "Přečte váš web (uložený ve Vašich dokumentech) a vaše dokumenty a vypíše nalezená vozidla i s fotkou. Odškrtnutá vozidla se přidají do vaší flotily a jejich fotka se zkopíruje do CamperFlow."
     },
     "fromDocs": "Hledat v mých dokumentech",
     "fromUrl": "Importovat z webu",
@@ -6189,7 +6208,8 @@
     "add": {
       "faq": "{count, plural, one {Přidat # otázku} few {Přidat # otázky} other {Přidat # otázek}}",
       "extras": "{count, plural, one {Vytvořit # doplněk} few {Vytvořit # doplňky} other {Vytvořit # doplňků}}",
-      "prices": "{count, plural, one {Vyplnit # cenu} few {Vyplnit # ceny} other {Vyplnit # cen}}"
+      "prices": "{count, plural, one {Vyplnit # cenu} few {Vyplnit # ceny} other {Vyplnit # cen}}",
+      "vans": "{count, plural, one {Přidat # vozidlo} few {Přidat # vozidla} other {Přidat # vozidel}}"
     },
     "errors": {
       "bad_url": "Zkontrolujte adresu: musí začínat http:// nebo https://.",
@@ -6200,7 +6220,13 @@
       "no_documents": "Zatím nejsou nahrané žádné dokumenty. Nahrajte je v Obchodní podmínky a smlouvy → Vaše dokumenty.",
       "not_configured": "Čtení teď není dostupné.",
       "failed": "Čtení se nepodařilo. Zkuste to znovu.",
-      "price": "Zkontrolujte ceny: každá potřebuje částku nad 0 (nebo Zdarma)."
+      "price": "Zkontrolujte ceny: každá potřebuje částku nad 0 (nebo Zdarma).",
+      "vanFields": "„{name}“: zadejte název, značku a model.",
+      "vanYear": "„{name}“: zadejte rok výroby (4 číslice).",
+      "vanExists": "Vozidlo s názvem „{name}“ už máte. Změňte název nebo ho vynechte.",
+      "vanLimit": "Dosáhli jste limitu vozidel svého plánu. Další vozidla přidáte ve Fakturaci.",
+      "vanFailed": "„{name}“ se nepodařilo přidat. Zkuste znovu.",
+      "vanPhoto": "{count, plural, one {# fotku} few {# fotky} other {# fotek}} se nepodařilo zkopírovat. Přidejte je na stránce vozidla."
     },
     "fields": {
       "question": "Otázka",
@@ -6211,7 +6237,13 @@
       "vehicle": "Vozidlo",
       "allVans": "Všechna vozidla",
       "season": "Sezóna",
-      "minNights": "Minimum nocí"
+      "minNights": "Minimum nocí",
+      "vanName": "Název vozidla",
+      "make": "Značka",
+      "model": "Model",
+      "year": "Rok výroby",
+      "seats": "Místa k sezení",
+      "berths": "Místa na spaní"
     },
     "per": {
       "free": "Zdarma (v ceně)",

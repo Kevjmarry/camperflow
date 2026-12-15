@@ -1,10 +1,12 @@
-// Epic setup item 32b: fetch a company's public FAQ page, safely (server-only).
+// Epic setup item 32b: fetch a company's public FAQ page, safely (server-only). Also used by
+// "Set up from your website" for the site's pages, linked PDFs and van photos.
 // - http(s) only, default ports only (80/443), no user:password in the URL.
 // - Every address the host name resolves to must be public: loopback, private, link-local,
 //   carrier-grade NAT, multicast and IPv6 local ranges are refused. The check runs inside the
 //   connection's own DNS lookup, so a name can't resolve to a public address for the check and a
 //   private one for the connection. IP literals are checked directly.
-// - At most 3 redirects, each checked again; 10 s timeout; 1.5 MB; HTML or plain text only.
+// - At most 3 redirects, each checked again; 10 s timeout; 1.5 MB by default; HTML or plain text
+//   only, unless a PDF or a photo is asked for.
 
 import http from 'node:http'
 import https from 'node:https'
@@ -69,23 +71,32 @@ const safeLookup = (hostname: string, options: dns.LookupOptions, cb: LookupCb) 
   })
 }
 
-function getOnce(u: URL): Promise<{ status: number; location?: string; type: string; body?: Buffer; error?: PageError }> {
+// What a fetch may bring back: a page (HTML / plain text), a PDF (T&Cs or price list linked on the
+// company's site) or a photo (a van's picture, copied into CamperFlow). Anything else is refused.
+export type FetchMode = 'page' | 'pdf' | 'image'
+const ACCEPT: Record<FetchMode, { header: string; ok: RegExp }> = {
+  page: { header: 'text/html,text/plain;q=0.9', ok: /text\/html|text\/plain|application\/xhtml/ },
+  pdf: { header: 'application/pdf', ok: /application\/pdf/ },
+  image: { header: 'image/jpeg,image/png,image/webp', ok: /image\/(jpeg|png|webp)/ },
+}
+
+function getOnce(u: URL, mode: FetchMode = 'page', maxBytes: number = PAGE_LIMITS.maxBytes): Promise<{ status: number; location?: string; type: string; body?: Buffer; error?: PageError }> {
   return new Promise((resolve) => {
     const mod = u.protocol === 'https:' ? https : http
     const req = mod.request(u, {
       method: 'GET', lookup: safeLookup as unknown as typeof dns.lookup, timeout: PAGE_LIMITS.timeoutMs,
-      headers: { 'User-Agent': 'CamperFlow-setup/1.0 (FAQ import)', Accept: 'text/html,text/plain;q=0.9' },
+      headers: { 'User-Agent': 'CamperFlow-setup/1.0 (company website import)', Accept: ACCEPT[mode].header },
     }, (res) => {
       const status = res.statusCode ?? 0
       const type = String(res.headers['content-type'] ?? '').toLowerCase()
       if (status >= 300 && status < 400) { res.resume(); return resolve({ status, type, location: res.headers.location }) }
       if (status !== 200) { res.resume(); return resolve({ status, type, error: 'unreachable' }) }
-      if (!/text\/html|text\/plain|application\/xhtml/.test(type)) { res.resume(); return resolve({ status, type, error: 'not_html' }) }
+      if (!ACCEPT[mode].ok.test(type)) { res.resume(); return resolve({ status, type, error: 'not_html' }) }
       const chunks: Buffer[] = []
       let size = 0
       res.on('data', (c: Buffer) => {
         size += c.length
-        if (size > PAGE_LIMITS.maxBytes) { req.destroy(); resolve({ status, type, error: 'too_large' }) }
+        if (size > maxBytes) { req.destroy(); resolve({ status, type, error: 'too_large' }) }
         else chunks.push(c)
       })
       res.on('end', () => resolve({ status, type, body: Buffer.concat(chunks) }))
@@ -95,6 +106,25 @@ function getOnce(u: URL): Promise<{ status: number; location?: string; type: str
     req.on('error', (e: NodeJS.ErrnoException) => resolve({ status: 0, type: '', error: e.code === 'EBLOCKED' ? 'blocked_url' : 'unreachable' }))
     req.end()
   })
+}
+
+/** A public address's body (redirects followed and checked again), or why not. */
+export async function fetchPublic(raw: string, mode: FetchMode = 'page', maxBytes: number = PAGE_LIMITS.maxBytes): Promise<{ url: string; type: string; body: Buffer } | { error: PageError }> {
+  let u = checkUrl(raw)
+  if (!u) return { error: 'bad_url' }
+  for (let hop = 0; hop <= PAGE_LIMITS.maxRedirects; hop++) {
+    const r = await getOnce(u, mode, maxBytes)
+    if (r.error) return { error: r.error }
+    if (r.location) {
+      let next: URL | null = null
+      try { next = checkUrl(new URL(r.location, u).toString()) } catch { next = null }
+      if (!next) return { error: 'blocked_url' }
+      u = next
+      continue
+    }
+    return { url: u.toString(), type: r.type, body: r.body ?? Buffer.alloc(0) }
+  }
+  return { error: 'unreachable' }
 }
 
 /** Plain text of an HTML page: no scripts/styles, block elements on their own lines. */
@@ -113,21 +143,9 @@ export function htmlToText(html: string): string {
 }
 
 export async function fetchPublicPage(raw: string): Promise<{ url: string; text: string } | { error: PageError }> {
-  let u = checkUrl(raw)
-  if (!u) return { error: 'bad_url' }
-  for (let hop = 0; hop <= PAGE_LIMITS.maxRedirects; hop++) {
-    const r = await getOnce(u)
-    if (r.error) return { error: r.error }
-    if (r.location) {
-      let next: URL | null = null
-      try { next = checkUrl(new URL(r.location, u).toString()) } catch { next = null }
-      if (!next) return { error: 'blocked_url' }
-      u = next
-      continue
-    }
-    const raw2 = (r.body ?? Buffer.alloc(0)).toString('utf-8')
-    const text = r.type.includes('text/plain') ? raw2.slice(0, PAGE_LIMITS.maxChars) : htmlToText(raw2)
-    return text.length >= 20 ? { url: u.toString(), text } : { error: 'not_html' }
-  }
-  return { error: 'unreachable' }
+  const r = await fetchPublic(raw, 'page')
+  if ('error' in r) return r
+  const raw2 = r.body.toString('utf-8')
+  const text = r.type.includes('text/plain') ? raw2.slice(0, PAGE_LIMITS.maxChars) : htmlToText(raw2)
+  return text.length >= 20 ? { url: r.url, text } : { error: 'not_html' }
 }

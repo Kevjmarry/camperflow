@@ -115,7 +115,7 @@ export async function extractSettings(docs: { name: string; text: string }[]): P
   if (!apiKey) throw new Error('OPENAI_API_KEY is not configured');
 
   const fields = IMPORT_FIELD_KEYS.map((k) => `- "${k}": ${IMPORT_FIELDS[k].describe}`).join('\n');
-  const prompt = `You read a camper van rental company's own documents (terms and conditions, rental contract) to pre-fill its settings. The documents can be in any language.
+  const prompt = `You read a camper van rental company's own documents (terms and conditions, rental contract, or the text of its website) to pre-fill its settings. The documents can be in any language.
 
 Find values for these fields only:
 ${fields}
