@@ -1155,8 +1155,8 @@
       "saveError": "Nepodarilo sa uložiť. Skúste to znova.",
       "steps": {
         "documents": {
-          "title": "Nahrajte svoje dokumenty",
-          "help": "Začnite tu: nahrajte nájomné podmienky, zmluvu a cenník. CamperFlow ich prečíta a vyplní, čo dokáže, do ďalších krokov; každú hodnotu skontrolujete."
+          "title": "Prečítajte web a nahrajte dokumenty",
+          "help": "Začnite tu: zadajte adresu svojho webu a potom nahrajte zmluvné podmienky (VOP) a zmluvu. CamperFlow ich prečíta a vyplní, čo dokáže, do ďalších krokov; každú hodnotu skontrolujete."
         },
         "company": {
           "title": "Údaje o firme",
@@ -6182,7 +6182,16 @@
         "failed": "Čítanie webu sa nepodarilo. Skúste znova."
       },
       "widget": "Váš web používa na rezervácie {tools}. Ceny, sezóny a doplnky sa načítavajú v tomto rezervačnom okne, preto ich CamperFlow z vášho webu neprečíta. Nahrajte vyššie svoj cenník alebo ich zadajte na stránke Ceny.",
-      "widgetLink": "Prejsť na Ceny"
+      "widgetLink": "Prejsť na Ceny",
+      "clash": "Váš web uvádza: {value}.",
+      "clashHelp": "Predvolene platia vaše dokumenty, pretože ich hostia podpisujú. Ak má pravdu web, použite jeho hodnotu (a upravte dokumenty).",
+      "useSite": "Použiť hodnotu z webu",
+      "have": {
+        "website": "Web prečítaný",
+        "terms": "VOP",
+        "contract": "Nájomná zmluva"
+      },
+      "alsoUpload": "Nižšie nahrajte aj svoje VOP a nájomnú zmluvu: hostia ich podpisujú, takže kde sa líšia od webu, CamperFlow použije dokumenty a rozdiel vám ukáže."
     }
   },
   "foundLists": {

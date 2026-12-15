@@ -4,9 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { IMPORT_FIELDS, cleanValue, type ImportField, type Suggestion } from '@/lib/onboarding/extractSettings'
+import { IMPORT_FIELDS, cleanValue, sameValue, type ImportField, type Suggestion } from '@/lib/onboarding/extractSettings'
 import {
-  DOCS_BUCKET, DOC_ACCEPT, DOC_KINDS, DOC_LOCALES, DOC_MAX_BYTES, DOC_MAX_READ,
+  DOCS_BUCKET, WEBSITE_SUFFIX, DOC_ACCEPT, DOC_KINDS, DOC_LOCALES, DOC_MAX_BYTES, DOC_MAX_READ,
   docMime, docPath, guessKind, guessLocale, isDocLocale, sha256Hex,
   type CompanyDocument, type DocKind, type DocLocale,
 } from '@/lib/onboarding/documents'
@@ -34,19 +34,7 @@ type Pending = { key: string; file: File; kind: DocKind; locale: DocLocale }
 type FileStatus = { id: string; name: string; ok: boolean; error?: string }
 type Decision = 'open' | 'keep' | 'fix'
 
-/** Comparable form of a value: times HH:MM, ids without spaces, text squashed. */
-function same(field: ImportField, a: unknown, b: unknown): boolean {
-  const norm = (v: unknown) => {
-    if (v === null || v === undefined || String(v).trim() === '') return ''
-    const s = String(v).trim()
-    const kind = IMPORT_FIELDS[field].kind
-    if (kind === 'time') { const m = s.match(/^(\d{1,2})[:.](\d{2})/); return m ? `${m[1].padStart(2, '0')}:${m[2]}` : s }
-    if (kind === 'int') return String(Number(s))
-    if (field === 'registration_id' || field === 'vat_id') return s.replace(/[\s.-]/g, '').toUpperCase()
-    return s.toLowerCase().replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim()
-  }
-  return norm(a) !== '' && norm(a) === norm(b)
-}
+const same = sameValue
 
 /** "15:00" → "3 pm", so nobody has to guess 24-hour time. */
 function twelveHour(v: string, locale: string): string {
@@ -355,6 +343,20 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
             <a href={`/${uiLocale}/staff/pricing#found-prices`} style={{ color: 'rgb(var(--brand))' }}>{t('website.widgetLink')}</a>
           </p>
         )}
+        {loaded && (
+          <ul data-testid="your-docs-have" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 13 }}>
+            {([
+              ['website', docs.some((d) => d.file_name.endsWith(WEBSITE_SUFFIX))],
+              ['terms', docs.some((d) => d.kind === 'terms')],
+              ['contract', docs.some((d) => d.kind === 'contract')],
+            ] as [string, boolean][]).map(([k, ok]) => (
+              <li key={k} data-testid={`your-docs-have-${k}`} data-ok={ok ? 'true' : 'false'} style={{ color: ok ? 'rgb(var(--success))' : 'rgb(var(--muted))' }}>
+                {ok ? '✓' : '○'} {t(`website.have.${k}`)}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p style={small}>{t('website.alsoUpload')}</p>
       </div>
 
       {/* 1. Choose files */}
@@ -531,6 +533,22 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
                 <blockquote style={{ margin: 0, fontSize: '12px', color: 'rgb(var(--muted))', borderLeft: '3px solid rgb(var(--border))', paddingLeft: 8, overflowWrap: 'anywhere' }}>
                   “{s.quote}” <span>({s.file})</span>
                 </blockquote>
+                {s.alt && (
+                  <div data-testid={`your-docs-alt-${s.field}`} role="note"
+                    style={{ fontSize: 13, padding: '6px 8px', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--warning) / 0.5)', background: 'rgb(var(--warning) / 0.08)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span>
+                      <strong>{t('website.clash', { value: f.kind === 'choice' ? t(`choices.${s.field}.${String(s.alt.value)}`) : String(s.alt.value) })}</strong>{' '}
+                      <span style={{ color: 'rgb(var(--muted))', overflowWrap: 'anywhere' }}>“{s.alt.quote}”</span>
+                    </span>
+                    <span style={{ color: 'rgb(var(--muted))' }}>{t('website.clashHelp')}</span>
+                    <div>
+                      <button type="button" className="btn btn-secondary" data-testid={`your-docs-use-alt-${s.field}`} style={{ fontSize: 13, minHeight: 32 }}
+                        onClick={() => { setValues((x) => ({ ...x, [s.field]: String(s.alt!.value) })); keep(s.field) }}>
+                        {t('website.useSite')}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )
           })}

@@ -1155,8 +1155,8 @@
       "saveError": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "steps": {
         "documents": {
-          "title": "Ihre Dokumente hochladen",
-          "help": "Fangen Sie hier an: Laden Sie Mietbedingungen, Vertrag und Preisliste hoch. CamperFlow liest sie und füllt für die nächsten Schritte aus, was es kann; Sie prüfen jeden Wert."
+          "title": "Website lesen und Dokumente hochladen",
+          "help": "Beginnen Sie hier: Geben Sie die Adresse Ihrer Website ein und laden Sie dann Ihre Mietbedingungen (AGB) und Ihren Vertrag hoch. CamperFlow liest sie und füllt aus, was es kann; Sie prüfen jeden Wert."
         },
         "company": {
           "title": "Firmendaten",
@@ -6182,7 +6182,16 @@
         "failed": "Das Lesen Ihrer Website hat nicht geklappt. Versuchen Sie es erneut."
       },
       "widget": "Ihre Website nutzt {tools} für Buchungen. Preise, Saisons und Extras laden in diesem Buchungsfenster, daher kann CamperFlow sie nicht von Ihrer Website lesen. Laden Sie oben Ihre Preisliste hoch oder tragen Sie sie auf der Seite Preise ein.",
-      "widgetLink": "Zu den Preisen"
+      "widgetLink": "Zu den Preisen",
+      "clash": "Ihre Website sagt: {value}.",
+      "clashHelp": "Standardmäßig gelten Ihre Dokumente, weil Gäste sie unterschreiben. Stimmt die Website, übernehmen Sie ihren Wert (und passen Sie Ihre Dokumente an).",
+      "useSite": "Wert der Website übernehmen",
+      "have": {
+        "website": "Website gelesen",
+        "terms": "AGB",
+        "contract": "Mietvertrag"
+      },
+      "alsoUpload": "Laden Sie unten auch Ihre AGB und Ihren Mietvertrag hoch: Gäste unterschreiben sie. Wo sie und Ihre Website sich widersprechen, nutzt CamperFlow die Dokumente und zeigt Ihnen den Unterschied."
     }
   },
   "foundLists": {

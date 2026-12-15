@@ -1155,8 +1155,8 @@
       "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
       "steps": {
         "documents": {
-          "title": "Prześlij swoje dokumenty",
-          "help": "Zacznij tutaj: prześlij regulamin najmu, umowę i cennik. CamperFlow je odczyta i uzupełni, co się da, w kolejnych krokach; każdą wartość sprawdzisz."
+          "title": "Odczytaj stronę i prześlij dokumenty",
+          "help": "Zacznij tutaj: wpisz adres swojej strony, a potem prześlij regulamin najmu i umowę. CamperFlow je przeczyta i uzupełni, co się da, w kolejnych krokach; każdą wartość sprawdzasz."
         },
         "company": {
           "title": "Dane firmy",
@@ -6182,7 +6182,16 @@
         "failed": "Odczytanie strony nie powiodło się. Spróbuj ponownie."
       },
       "widget": "Twoja strona używa do rezerwacji {tools}. Ceny, sezony i dodatki ładują się w tym oknie rezerwacji, więc CamperFlow nie odczyta ich z Twojej strony. Prześlij powyżej swój cennik albo wpisz je na stronie Ceny.",
-      "widgetLink": "Przejdź do Cen"
+      "widgetLink": "Przejdź do Cen",
+      "clash": "Twoja strona podaje: {value}.",
+      "clashHelp": "Domyślnie obowiązują Twoje dokumenty, bo goście je podpisują. Jeśli rację ma strona, użyj jej wartości (i popraw dokumenty).",
+      "useSite": "Użyj wartości ze strony",
+      "have": {
+        "website": "Strona odczytana",
+        "terms": "Regulamin",
+        "contract": "Umowa najmu"
+      },
+      "alsoUpload": "Prześlij poniżej także regulamin i umowę najmu: goście je podpisują, więc gdy różnią się od strony, CamperFlow użyje dokumentów i pokaże Ci różnicę."
     }
   },
   "foundLists": {

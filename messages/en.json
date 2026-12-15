@@ -1155,8 +1155,8 @@
       "saveError": "Couldn't save. Please try again.",
       "steps": {
         "documents": {
-          "title": "Upload your documents",
-          "help": "Start here: upload your rental terms, contract and price list. CamperFlow reads them and fills in what it can for the next steps; you check each value."
+          "title": "Read your website and upload your documents",
+          "help": "Start here: type your website's address, then upload your rental terms (T&Cs) and contract. CamperFlow reads them and fills in what it can for the next steps; you check each value."
         },
         "company": {
           "title": "Company details",
@@ -6182,7 +6182,16 @@
         "failed": "Reading your website didn't work. Try again."
       },
       "widget": "Your website uses {tools} for bookings. Its prices, seasons and extras load inside that booking box, so CamperFlow can't read them from your site. Upload your price list above, or type them on the Pricing page.",
-      "widgetLink": "Go to Pricing"
+      "widgetLink": "Go to Pricing",
+      "clash": "Your website says: {value}.",
+      "clashHelp": "Your documents win by default, because guests sign them. If the website is right, use its value (and update your documents).",
+      "useSite": "Use the website's value",
+      "have": {
+        "website": "Website read",
+        "terms": "T&Cs",
+        "contract": "Rental contract"
+      },
+      "alsoUpload": "Also upload your T&Cs and rental contract below: guests sign them, so where they and your website disagree, CamperFlow uses the documents and shows you the difference."
     }
   },
   "foundLists": {

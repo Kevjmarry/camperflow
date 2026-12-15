@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { robotsAllows, scoreLink, extractLinks, markPhotos, detectBookingWidgets } from '../../../lib/onboarding/crawlSite';
 import { checkLists } from '../../../lib/onboarding/extractLists';
+import { mergeSources, type Suggestion } from '../../../lib/onboarding/extractSettings';
 
 // "Set up from your website": the manager types the company's website in Your documents; CamperFlow
 // reads it (home page + useful pages, robots.txt respected) and keeps it as a document, so the
@@ -19,7 +20,8 @@ let canManage = false;
 test.describe.configure({ mode: 'serial' });
 
 async function removeSiteDocs() {
-  const { data } = await db.from('company_documents').select('id, storage_path').eq('company_id', DEMO_COMPANY_ID).eq('file_name', SITE_DOC);
+  const { data } = await db.from('company_documents').select('id, storage_path').eq('company_id', DEMO_COMPANY_ID)
+    .or(`file_name.eq.${SITE_DOC},file_name.like.e2e-clash%`);
   for (const d of data ?? []) {
     await db.storage.from('company-documents').remove([d.storage_path as string]);
     await db.from('company_documents').delete().eq('id', d.id).eq('company_id', DEMO_COMPANY_ID);
@@ -80,6 +82,19 @@ test('the reader: robots.txt, useful links first, photos kept as lines, vans onl
   expect(lists.vans).toHaveLength(2);
   expect(lists.vans[0]).toMatchObject({ name: 'Laika Ecovip 690', year: 2022, seats: 4, photo: 'https://www.vans.example/vans/laika.jpg' });
   expect(lists.vans[1]).toMatchObject({ name: 'Made-up van', photo: null }); // a photo not on the page is dropped
+});
+
+test('documents win over the website; a different website value is kept for the manager', () => {
+  const doc = (field: Suggestion['field'], value: string | number): Suggestion => ({ field, value, quote: `doc ${value}`, file: 'terms.pdf' });
+  const web = (field: Suggestion['field'], value: string | number): Suggestion => ({ field, value, quote: `site ${value}`, file: 'x website.txt' });
+  const merged = mergeSources(
+    [doc('pickup_time', '15:00'), doc('dropoff_time', '10:00'), doc('note_fuel', 'Full to full')],
+    [web('pickup_time', '14:00'), web('dropoff_time', '10.00'), web('email', 'info@x.sk'), web('note_fuel', 'Full tank')],
+  );
+  expect(merged.find((m) => m.field === 'pickup_time')).toMatchObject({ value: '15:00', alt: { value: '14:00', quote: 'site 14:00' } });
+  expect(merged.find((m) => m.field === 'dropoff_time')?.alt).toBeUndefined(); // 10.00 = 10:00
+  expect(merged.find((m) => m.field === 'note_fuel')?.alt).toBeUndefined(); // notes are summaries, not compared
+  expect(merged.find((m) => m.field === 'email')).toMatchObject({ value: 'info@x.sk', file: 'x website.txt' }); // the website fills the gap
 });
 
 test('the website route refuses bad and private addresses', async ({ page }) => {
@@ -146,4 +161,44 @@ test("a van's photo is copied from a public address into CamperFlow", async ({ p
     await db.from('vehicles').update({ photo_url: van!.photo_url }).eq('id', van!.id).eq('company_id', DEMO_COMPANY_ID);
     if (copied) await db.storage.from('vehicle-photos').remove([copied.split('/vehicle-photos/')[1]]);
   }
+});
+
+test('Your documents: where the T&Cs and the website disagree, both are shown and the website value can be used', async ({ page }) => {
+  test.skip(!canManage, 'the e2e login cannot manage the company');
+  const put = async (name: string, kind: string, text: string) => {
+    const id = crypto.randomUUID();
+    const path = `${DEMO_COMPANY_ID}/${id}/${name.replace(/[^\w.-]+/g, '_')}`;
+    const bytes = new TextEncoder().encode(text);
+    expect((await db.storage.from('company-documents').upload(path, bytes, { contentType: 'text/plain' })).error).toBeNull();
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))).map((b) => b.toString(16).padStart(2, '0')).join('');
+    expect((await db.from('company_documents').insert({ id, company_id: DEMO_COMPANY_ID, kind, locale: 'en', file_name: name, storage_path: path, mime_type: 'text/plain', size_bytes: bytes.length, sha256: hash })).error).toBeNull();
+  };
+  await put('e2e-clash-terms.txt', 'terms', 'Rental terms (E2E)\nPick-up from 13:15 on the first day.\nReturn by 10:40 on the last day.');
+  await put('e2e-clash website.txt', 'other', 'e2e-clash\n\n=== https://e2e.example/ ===\nPick-up from 13:45, return by 10:40.');
+
+  await page.goto(`/${LOCALE}/staff/settings/terms#documents`);
+  const box = page.getByTestId('your-docs');
+  await expect(box).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+  await expect(box.getByTestId('your-docs-have-website')).toHaveAttribute('data-ok', 'true');
+  await expect(box.getByTestId('your-docs-have-terms')).toHaveAttribute('data-ok', 'true');
+  // Read only the two staged documents.
+  const items = box.getByTestId('your-docs-doc');
+  for (let i = 0; i < await items.count(); i++) {
+    const item = items.nth(i);
+    const mine = /e2e-clash/.test(await item.innerText());
+    const tick = item.getByTestId('your-docs-choose');
+    if (mine) await tick.check(); else await tick.uncheck();
+  }
+  await box.getByTestId('your-docs-read').click();
+  const row = box.getByTestId('your-docs-row-pickup_time');
+  await expect(row).toBeVisible({ timeout: 60_000 });
+  await expect(box.getByTestId('your-docs-value-pickup_time')).toHaveValue('13:15'); // the T&Cs win
+  await expect(row.getByTestId('your-docs-alt-pickup_time')).toContainText('13:45');
+  await expect(box.getByTestId('your-docs-alt-dropoff_time')).toHaveCount(0); // both say 10:40
+  await row.getByTestId('your-docs-use-alt-pickup_time').click();
+  await expect(box.getByTestId('your-docs-value-pickup_time')).toHaveValue('13:45');
+  await expect(row).toHaveAttribute('data-decision', 'keep');
+  const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(extra).toBeLessThanOrEqual(1);
+  await removeSiteDocs(); // nothing saved: the settings are untouched
 });

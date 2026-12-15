@@ -35,7 +35,39 @@ export const IMPORT_FIELDS: Record<ImportField, { kind: Kind; max?: number; min?
 };
 export const IMPORT_FIELD_KEYS = Object.keys(IMPORT_FIELDS) as ImportField[];
 
-export interface Suggestion { field: ImportField; value: string | number; quote: string; file: string }
+export interface Suggestion {
+  field: ImportField; value: string | number; quote: string; file: string
+  /** "Set up from your website": the website says something else (the documents win). */
+  alt?: { value: string | number; quote: string; file: string }
+}
+
+/** Same value for this field, ignoring format (times HH:MM, ids without spaces, text squashed). */
+export function sameValue(field: ImportField, a: unknown, b: unknown): boolean {
+  const norm = (v: unknown) => {
+    if (v === null || v === undefined || String(v).trim() === '') return ''
+    const s = String(v).trim()
+    const kind = IMPORT_FIELDS[field].kind
+    if (kind === 'time') { const m = s.match(/^(\d{1,2})[:.](\d{2})/); return m ? `${m[1].padStart(2, '0')}:${m[2]}` : s }
+    if (kind === 'int') return String(Number(s))
+    if (field === 'registration_id' || field === 'vat_id') return s.replace(/[\s.-]/g, '').toUpperCase()
+    return s.toLowerCase().replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim()
+  }
+  return norm(a) !== '' && norm(a) === norm(b)
+}
+
+/**
+ * Documents (T&Cs, contract) and the website read separately: the documents win, the website
+ * fills what they don't say, and a website value that differs is kept as `alt` for the manager.
+ */
+export function mergeSources(fromDocs: Suggestion[], fromSite: Suggestion[]): Suggestion[] {
+  const out = fromDocs.map((d) => {
+    const w = fromSite.find((x) => x.field === d.field)
+    return w && !d.field.startsWith('note_') && !sameValue(d.field, d.value, w.value)
+      ? { ...d, alt: { value: w.value, quote: w.quote, file: w.file } } : d
+  })
+  for (const w of fromSite) if (!out.some((d) => d.field === w.field)) out.push(w)
+  return out
+}
 
 export function importDryRun(): boolean {
   return process.env.IMPORT_DRY_RUN === '1' || process.env.VERCEL_ENV === 'preview';
