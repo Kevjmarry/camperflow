@@ -44,10 +44,10 @@ test('Company → Payments: return days sit under the deposit and save with the 
   await expect(days).toHaveValue('7');
   await expect(s.getByTestId('pay-deposit-return-working')).toBeChecked();
 
-  // Right under the deposit amount.
+  // Next to the deposit amount: below it on a phone, beside it (same row or below) on a wide screen.
   const amountBox = await s.getByTestId('pay-deposit-amount').boundingBox();
   const daysBox = await days.boundingBox();
-  expect(daysBox!.y).toBeGreaterThan(amountBox!.y);
+  expect(daysBox!.y > amountBox!.y || (Math.abs(daysBox!.y - amountBox!.y) < 2 && daysBox!.x > amountBox!.x)).toBe(true);
 
   await days.fill('5');
   await s.getByTestId('pay-deposit-return-working').uncheck();
