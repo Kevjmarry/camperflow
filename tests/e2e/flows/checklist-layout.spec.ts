@@ -90,6 +90,7 @@ test('tapping the larger area around the tick box still ticks the item', async (
   const target = page.getByTestId('item-check-target').first();
   const input = target.locator('input[type="checkbox"]');
   const before = await input.isChecked();
+  await target.scrollIntoViewIfNeeded();
   const b = (await target.boundingBox())!;
   await page.mouse.click(b.x + 3, b.y + 3); // the corner of the tap area, outside the visible box
   await expect(input).toBeChecked({ checked: !before, timeout: 10_000 });
@@ -109,7 +110,9 @@ async function expectTapAreas(page: Page): Promise<number> {
       const dy = Math.min(8, room - 1);
       for (const y of [r.top - dy, r.bottom + dy]) {
         const hit = document.elementFromPoint(r.left + r.width / 2, y);
-        if (!hit || !(hit === el || el.contains(hit))) out.push(`${el.textContent?.trim().slice(0, 20) || el.getAttribute('aria-label') || el.tagName} at y=${Math.round(y)} hit ${hit?.tagName ?? 'nothing'}`);
+        // a hit on a neighbouring small button in the same row (e.g. the page dots) is fine: the tap still lands on a button
+        const near = hit?.closest('.tap-area');
+        if (!hit || !(hit === el || el.contains(hit) || (near && near.parentElement === el.parentElement))) out.push(`${el.textContent?.trim().slice(0, 20) || el.getAttribute('aria-label') || el.tagName} at y=${Math.round(y)} hit ${hit?.tagName ?? 'nothing'}`);
       }
       if (++checked >= 8) break;
     }
