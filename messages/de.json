@@ -3371,7 +3371,7 @@
         "equipment_unavailable": "Leider sind einige Ihrer Auswahlen für die gewählten Daten nicht verfügbar.",
         "extras_rules": "Einige gewählte Extras können nicht zusammen gebucht werden. Bitte prüfen Sie Ihre Auswahl.",
         "min_stay": "Der Zeitraum ist kürzer als der Mindestaufenthalt. Bitte wählen Sie einen längeren Zeitraum.",
-        "payment_unavailable": "Online-Zahlung ist gerade nicht verfügbar. Bitte versuchen Sie es in ein paar Minuten erneut."
+        "payment_unavailable": "Online-Zahlung ist gerade nicht verfügbar. Ihre Termine bleiben 30 Minuten für Sie reserviert: Versuchen Sie es danach erneut oder buchen Sie direkt beim Vermieter."
       },
       "terms": {
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",

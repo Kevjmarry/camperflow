@@ -53,14 +53,17 @@ export async function POST(request: NextRequest) {
   const kinds = (Array.isArray(body.kinds) ? body.kinds : []).filter((k): k is ListKind => (LIST_KINDS as readonly unknown[]).includes(k));
   if (kinds.length === 0) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
 
-  const { data: rows, error } = await supabase
+  const { data: all, error } = await supabase
     .from('company_documents')
     .select('id, file_name, storage_path')
     .eq('company_id', companyId)
     .order('uploaded_at', { ascending: false })
-    .limit(DOC_MAX_READ);
+    .limit(30);
   if (error) return NextResponse.json({ error: 'failed' }, { status: 500 });
-  if (!rows || rows.length === 0) return NextResponse.json({ error: 'no_documents' }, { status: 404 });
+  // The newest copy of each file only (reading the website again stores a new copy), up to 5.
+  const seen = new Set<string>();
+  const rows = (all ?? []).filter((r) => { const k = r.file_name as string; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, DOC_MAX_READ);
+  if (rows.length === 0) return NextResponse.json({ error: 'no_documents' }, { status: 404 });
 
   const results = await Promise.all(rows.map(async (r) => {
     const { data: blob } = await supabase.storage.from(DOCS_BUCKET).download(r.storage_path as string);

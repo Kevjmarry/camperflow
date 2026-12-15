@@ -86,7 +86,10 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
       .eq('company_id', companyId).order('uploaded_at', { ascending: false })
     const list = (data ?? []) as CompanyDocument[]
     setDocs(list)
-    setChosen((c) => Object.fromEntries(list.map((d) => [d.id, c[d.id] ?? true])))
+    // Older copies of the same file (the website read again) start unticked; the list is newest first.
+    const names = new Set<string>()
+    const firstOfName = new Set(list.filter((d) => { const fresh = !names.has(d.file_name); names.add(d.file_name); return fresh }).map((d) => d.id))
+    setChosen((c) => Object.fromEntries(list.map((d) => [d.id, c[d.id] ?? firstOfName.has(d.id)])))
     setLoaded(true)
   }, [supabase, companyId])
   useEffect(() => { Promise.resolve().then(loadDocs) }, [loadDocs])

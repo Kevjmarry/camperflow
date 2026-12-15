@@ -3371,7 +3371,7 @@
         "equipment_unavailable": "Sorry, some of your choices are unavailable for your selected dates.",
         "extras_rules": "Some of the chosen extras can't be booked together. Please check your selection.",
         "min_stay": "These dates are shorter than the minimum stay. Please choose a longer stay.",
-        "payment_unavailable": "Online payment isn't available right now. Please try again in a few minutes."
+        "payment_unavailable": "Online payment isn't available right now. Your dates are kept for you for 30 minutes: try again after that, or contact the company to book."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",

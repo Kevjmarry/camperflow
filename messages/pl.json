@@ -3371,7 +3371,7 @@
         "equipment_unavailable": "Niestety niektóre z wybranych opcji są niedostępne w wybranych datach.",
         "extras_rules": "Niektórych wybranych dodatków nie można zarezerwować razem. Sprawdź wybór.",
         "min_stay": "Termin jest krótszy niż minimalny pobyt. Wybierz dłuższy termin.",
-        "payment_unavailable": "Płatność online jest teraz niedostępna. Spróbuj ponownie za kilka minut."
+        "payment_unavailable": "Płatność online jest teraz niedostępna. Terminy trzymamy dla Ciebie 30 minut: spróbuj ponownie później albo zarezerwuj bezpośrednio u wypożyczalni."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",

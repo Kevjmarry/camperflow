@@ -3371,7 +3371,7 @@
         "equipment_unavailable": "Ľutujeme, niektoré z vašich výberov nie sú na vybrané dátumy k dispozícii.",
         "extras_rules": "Niektoré zvolené doplnky sa nedajú rezervovať spolu. Skontrolujte výber.",
         "min_stay": "Termín je kratší ako minimálny pobyt. Vyberte prosím dlhší termín.",
-        "payment_unavailable": "Online platba teraz nie je dostupná. Skúste to o pár minút znova."
+        "payment_unavailable": "Online platba teraz nie je dostupná. Termíny vám držíme 30 minút: skúste to potom znova alebo rezervujte priamo u požičovne."
       },
       "terms": {
         "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
