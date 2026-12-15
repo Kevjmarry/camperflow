@@ -5,6 +5,8 @@ import { quote, type PricingData } from '@/lib/booking/pricing'
 import { companyRequestEmail, guestRequestEmail } from '@/lib/booking/requestEmails'
 import { termsPublicUrl } from '@/lib/legal/terms'
 import { cleanAttribution } from '@/lib/widget/attribution'
+import Stripe from 'stripe'
+import { depositFor, instantApplies, toInstantConfig } from '@/lib/booking/instant'
 
 // Booking system PR 4: a guest submits a booking request from the widget.
 // Runs as anon: the only write is submit_booking_request() (migration 097), which does all the
@@ -238,6 +240,62 @@ export async function POST(request: NextRequest) {
       p_request_id: res.id, p_token: res.token, p_attribution: attribution,
     })
     if (attrError) console.error('[widget/request] source not stored', attrError.message)
+  }
+
+  // Instant booking (migration 189): "Book now" pays a deposit by card on the company's own Stripe
+  // account and the booking is confirmed when Stripe says it's paid (Connect webhook). The total and
+  // the deposit come from this server's own price, never from the browser, and travel to the webhook
+  // in the Checkout session. Not for staff test links or with a gift voucher (those stay requests).
+  // The database checks the switch, van and days ahead again and shortens the date hold to 30 minutes.
+  // No "request received" e-mails: the guest gets the booking confirmation once the deposit is paid.
+  if (body.instant === true && !testToken && !voucherCode && estimatedTotal != null && estimatedTotal > 0 && q?.ok) {
+    const { data: cfgRaw } = await supabase.rpc('get_widget_instant', { p_company_id: companyId })
+    const cfg = toInstantConfig(cfgRaw)
+    if (cfg && instantApplies(cfg, vehicleId, pickupDate) && cfg.currency.toUpperCase() === q.currency.toUpperCase()) {
+      const amount = depositFor(cfg, estimatedTotal)
+      const { data: startRaw } = await supabase.rpc('start_instant_request', {
+        p_request_id: res.id, p_token: res.token, p_total: estimatedTotal, p_amount: amount,
+      })
+      const start = startRaw as { ok: boolean; account?: string; company?: string; currency?: string; email?: string } | null
+      if (start?.ok && start.account) {
+        const key = process.env.STRIPE_SECRET_KEY
+        try {
+          if (!key) throw new Error('no stripe key')
+          const back = (state: string) => `${request.nextUrl.origin}/${locale}/widget/${companyId}?instant=${state}`
+          const metadata = {
+            camperflow_instant_request_id: res.id!, camperflow_total: estimatedTotal.toFixed(2), camperflow_amount: amount.toFixed(2),
+          }
+          const session = await new Stripe(key).checkout.sessions.create({
+            mode: 'payment',
+            line_items: [{
+              quantity: 1,
+              price_data: {
+                currency: q.currency.toLowerCase(),
+                unit_amount: Math.round(amount * 100),
+                product_data: { name: `${start.company ?? ''} · ${pickupDate} – ${returnDate}`.slice(0, 250) },
+              },
+            }],
+            customer_email: email,
+            locale: locale as NonNullable<Stripe.Checkout.SessionCreateParams['locale']>,
+            metadata,
+            payment_intent_data: { metadata, description: `Deposit ${pickupDate} – ${returnDate}` },
+            client_reference_id: res.id,
+            // Stripe's shortest lifetime (30 min, plus a margin); the dates are held as long.
+            expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+            success_url: back('paid'),
+            cancel_url: back('cancelled'),
+          }, { stripeAccount: start.account })
+          if (!session.url) throw new Error('no session url')
+          return NextResponse.json({
+            success: true, requestId: res.id, estimatedTotal, currency: q.currency,
+            instant: { url: session.url, amount, currency: q.currency },
+          })
+        } catch (e) {
+          console.error('[widget/request] instant checkout failed', e instanceof Error ? e.message : e)
+          return NextResponse.json({ error: 'payment_unavailable' }, { status: 503 })
+        }
+      }
+    }
   }
 
   // Test your widget (176): a valid staff test link marks the request TEST; no emails are sent.

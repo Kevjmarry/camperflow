@@ -3370,7 +3370,8 @@
         "too_many_guests": "Za dużo podróżnych dla tego pojazdu. Sprawdź liczbę dorosłych i dzieci.",
         "equipment_unavailable": "Niestety niektóre z wybranych opcji są niedostępne w wybranych datach.",
         "extras_rules": "Niektórych wybranych dodatków nie można zarezerwować razem. Sprawdź wybór.",
-        "min_stay": "Termin jest krótszy niż minimalny pobyt. Wybierz dłuższy termin."
+        "min_stay": "Termin jest krótszy niż minimalny pobyt. Wybierz dłuższy termin.",
+        "payment_unavailable": "Płatność online jest teraz niedostępna. Spróbuj ponownie za kilka minut."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
@@ -3473,6 +3474,19 @@
         "disabled": "Bonów nie można teraz tu zamówić.",
         "generic": "Coś poszło nie tak. Spróbuj ponownie."
       }
+    },
+    "instant": {
+      "bookNow": "Zarezerwuj teraz",
+      "deposit": "Zapłać teraz {amount}, aby potwierdzić. Resztę ({rest}) zapłacisz później zgodnie z warunkami wypożyczalni.",
+      "depositAll": "Zapłać teraz całą cenę ({amount}), aby potwierdzić.",
+      "payTitle": "Twoje terminy są zarezerwowane na 30 minut",
+      "payText": "Zapłać zaliczkę {amount}, aby potwierdzić rezerwację. Płatność otworzy się w nowej karcie.",
+      "payButton": "Zapłać {amount}",
+      "payHelp": "Po udanej płatności otrzymasz potwierdzenie rezerwacji e-mailem. Jeśli nie zapłacisz w ciągu 30 minut, terminy zostaną zwolnione.",
+      "paidTitle": "Dziękujemy, płatność przeszła",
+      "paidText": "Twoja rezerwacja jest potwierdzona. Potwierdzenie jest w drodze na Twój e-mail.",
+      "cancelledTitle": "Płatność nie została dokończona",
+      "cancelledText": "Nic nie zostało pobrane. Terminy pozostają zarezerwowane do 30 minut od rezerwacji: wróć do karty z płatnością albo zarezerwuj ponownie."
     }
   },
   "staffPricing": {

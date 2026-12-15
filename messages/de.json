@@ -3370,7 +3370,8 @@
         "too_many_guests": "Zu viele Reisende für dieses Fahrzeug. Bitte prüfen Sie die Anzahl der Erwachsenen und Kinder.",
         "equipment_unavailable": "Leider sind einige Ihrer Auswahlen für die gewählten Daten nicht verfügbar.",
         "extras_rules": "Einige gewählte Extras können nicht zusammen gebucht werden. Bitte prüfen Sie Ihre Auswahl.",
-        "min_stay": "Der Zeitraum ist kürzer als der Mindestaufenthalt. Bitte wählen Sie einen längeren Zeitraum."
+        "min_stay": "Der Zeitraum ist kürzer als der Mindestaufenthalt. Bitte wählen Sie einen längeren Zeitraum.",
+        "payment_unavailable": "Online-Zahlung ist gerade nicht verfügbar. Bitte versuchen Sie es in ein paar Minuten erneut."
       },
       "terms": {
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",
@@ -3473,6 +3474,19 @@
         "disabled": "Gutscheine können hier gerade nicht bestellt werden.",
         "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
       }
+    },
+    "instant": {
+      "bookNow": "Jetzt buchen",
+      "deposit": "Zahlen Sie jetzt {amount} zur Bestätigung. Der Rest ({rest}) wird später nach den Bedingungen des Vermieters bezahlt.",
+      "depositAll": "Zahlen Sie jetzt den ganzen Preis ({amount}) zur Bestätigung.",
+      "payTitle": "Ihre Termine sind 30 Minuten reserviert",
+      "payText": "Zahlen Sie die Anzahlung von {amount}, um Ihre Buchung zu bestätigen. Die Zahlung öffnet sich in einem neuen Tab.",
+      "payButton": "{amount} bezahlen",
+      "payHelp": "Sobald die Zahlung durch ist, erhalten Sie die Buchungsbestätigung per E-Mail. Ohne Zahlung innerhalb von 30 Minuten werden die Termine wieder frei.",
+      "paidTitle": "Danke, Ihre Zahlung ist eingegangen",
+      "paidText": "Ihre Buchung ist bestätigt. Die Bestätigung ist per E-Mail unterwegs.",
+      "cancelledTitle": "Zahlung nicht abgeschlossen",
+      "cancelledText": "Es wurde nichts abgebucht. Ihre Termine bleiben bis zu 30 Minuten ab der Buchung reserviert: Gehen Sie zurück zum Zahlungs-Tab oder buchen Sie erneut."
     }
   },
   "staffPricing": {

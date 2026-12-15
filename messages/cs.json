@@ -3370,7 +3370,8 @@
         "too_many_guests": "Pro toto vozidlo je příliš mnoho cestujících. Zkontrolujte počet dospělých a dětí.",
         "equipment_unavailable": "Omlouváme se, některé vaše volby nejsou na vybrané termíny k dispozici.",
         "extras_rules": "Některé zvolené doplňky nelze rezervovat společně. Zkontrolujte výběr.",
-        "min_stay": "Termín je kratší než minimální pobyt. Vyberte prosím delší termín."
+        "min_stay": "Termín je kratší než minimální pobyt. Vyberte prosím delší termín.",
+        "payment_unavailable": "Online platba teď není dostupná. Zkuste to za pár minut znovu."
       },
       "terms": {
         "accept": "Přečetl(a) jsem si a souhlasím s <link>obchodními podmínkami</link>.",
@@ -3473,6 +3474,19 @@
         "disabled": "Poukazy zde teď nelze objednat.",
         "generic": "Něco se pokazilo. Zkuste to znovu."
       }
+    },
+    "instant": {
+      "bookNow": "Rezervovat teď",
+      "deposit": "Pro potvrzení teď zaplaťte {amount}. Zbytek ({rest}) zaplatíte později podle podmínek půjčovny.",
+      "depositAll": "Pro potvrzení teď zaplaťte celou cenu ({amount}).",
+      "payTitle": "Vaše termíny jsou rezervované na 30 minut",
+      "payText": "Zaplaťte zálohu {amount} pro potvrzení rezervace. Platba se otevře v nové kartě.",
+      "payButton": "Zaplatit {amount}",
+      "payHelp": "Po úspěšné platbě dostanete potvrzení rezervace e-mailem. Pokud nezaplatíte do 30 minut, termíny se uvolní.",
+      "paidTitle": "Děkujeme, platba proběhla",
+      "paidText": "Vaše rezervace je potvrzená. Potvrzení vám přijde e-mailem.",
+      "cancelledTitle": "Platba nebyla dokončena",
+      "cancelledText": "Nic se nestrhlo. Termíny zůstávají rezervované nejvýše 30 minut od rezervace: vraťte se na kartu s platbou nebo rezervujte znovu."
     }
   },
   "staffPricing": {

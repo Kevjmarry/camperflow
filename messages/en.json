@@ -3370,7 +3370,8 @@
         "too_many_guests": "Too many travellers for this vehicle. Please check the number of adults and children.",
         "equipment_unavailable": "Sorry, some of your choices are unavailable for your selected dates.",
         "extras_rules": "Some of the chosen extras can't be booked together. Please check your selection.",
-        "min_stay": "These dates are shorter than the minimum stay. Please choose a longer stay."
+        "min_stay": "These dates are shorter than the minimum stay. Please choose a longer stay.",
+        "payment_unavailable": "Online payment isn't available right now. Please try again in a few minutes."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",
@@ -3473,6 +3474,19 @@
         "disabled": "Vouchers can't be ordered here right now.",
         "generic": "Something went wrong. Please try again."
       }
+    },
+    "instant": {
+      "bookNow": "Book now",
+      "deposit": "Pay {amount} now to confirm. The rest ({rest}) is paid later, as the company's terms say.",
+      "depositAll": "Pay the whole price ({amount}) now to confirm.",
+      "payTitle": "Your dates are held for 30 minutes",
+      "payText": "Pay the deposit of {amount} to confirm your booking. The payment opens in a new tab.",
+      "payButton": "Pay {amount}",
+      "payHelp": "Once the payment goes through, you'll get the booking confirmation by e-mail. If you don't pay within 30 minutes, the dates are released.",
+      "paidTitle": "Thank you, your payment went through",
+      "paidText": "Your booking is confirmed. The confirmation is on its way to your e-mail.",
+      "cancelledTitle": "Payment not finished",
+      "cancelledText": "Nothing was charged. Your dates stay held for up to 30 minutes from when you booked: go back to the payment tab, or book again."
     }
   },
   "staffPricing": {
