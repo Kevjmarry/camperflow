@@ -3834,6 +3834,18 @@
       "returnNotSet": "Termin zwrotu nie jest ustawiony.",
       "returnDays": "Zwracana w ciągu {n} dni.",
       "returnWorking": "Zwracana w ciągu {n} dni roboczych."
+    },
+    "starter": {
+      "title": "Dodaj typowe pozycje (brakuje {n})",
+      "help": "Opłaty, pozycje w cenie i dodatki, które ma większość wypożyczalni – we wszystkich językach i bez cen. Odznacz to, czego nie oferujesz. Po dodaniu nadaj każdej pozycji cenę albo edytuj lub usuń ją jak każdą inną. Opłaty pozostają wyłączone, a dodatki nie są oferowane gościom, dopóki nie mają ceny.",
+      "groups": {
+        "fee": "1. Każda rezerwacja (opłaty)",
+        "included": "2. W cenie, bezpłatnie",
+        "extra": "3. Goście mogą dodać"
+      },
+      "add": "Dodaj zaznaczone ({n})",
+      "added": "Dodano: {n}. Poniżej nadaj ceny opłatom i dodatkom.",
+      "error": "Nie udało się dodać pozycji. Spróbuj ponownie."
     }
   },
   "bookingRequestEmail": {

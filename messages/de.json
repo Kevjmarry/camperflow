@@ -3834,6 +3834,18 @@
       "returnNotSet": "Rückgabefrist nicht festgelegt.",
       "returnDays": "Zurück innerhalb von {n} Tagen.",
       "returnWorking": "Zurück innerhalb von {n} Werktagen."
+    },
+    "starter": {
+      "title": "Übliche Posten hinzufügen ({n} noch nicht vorhanden)",
+      "help": "Gebühren, inklusive Leistungen und Extras, die die meisten Vermieter haben – in allen Sprachen und ohne Preise. Entfernen Sie das Häkchen bei allem, was Sie nicht anbieten. Danach geben Sie jedem Posten einen Preis oder bearbeiten bzw. löschen ihn wie jeden anderen. Gebühren bleiben ausgeschaltet und Extras werden Gästen erst angeboten, wenn sie einen Preis haben.",
+      "groups": {
+        "fee": "1. Jede Buchung (Gebühren)",
+        "included": "2. Kostenlos inklusive",
+        "extra": "3. Gäste können hinzubuchen"
+      },
+      "add": "Markierte hinzufügen ({n})",
+      "added": "Hinzugefügt: {n}. Geben Sie den Gebühren und Extras unten einen Preis.",
+      "error": "Die Posten konnten nicht hinzugefügt werden. Bitte versuchen Sie es erneut."
     }
   },
   "bookingRequestEmail": {

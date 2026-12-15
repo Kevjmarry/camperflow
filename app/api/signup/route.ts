@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createServerClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { isPlanKey } from '@/lib/billing/catalog'
+import { addStarterItems } from '@/lib/pricing/starterItems'
 
 export async function POST(request: NextRequest) {
   try {
@@ -118,6 +119,14 @@ export async function POST(request: NextRequest) {
     )
     if (tplError) {
       console.error('[signup] provision_default_checklist_templates failed company_id=%s code=%s message=%s', company_id, tplError.code, tplError.message)
+    }
+
+    // Starter fees, included items and extras (no prices; Kevin 2026-12-15), like the default checklists.
+    try {
+      const starter = await addStarterItems(adminClient, company_id)
+      if (starter.error) console.error('[signup] starter items failed company_id=%s error=%s', company_id, starter.error)
+    } catch (e) {
+      console.error('[signup] starter items failed company_id=%s', company_id, e)
     }
 
     return NextResponse.json({ success: true })

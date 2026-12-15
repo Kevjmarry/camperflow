@@ -3834,6 +3834,18 @@
       "returnNotSet": "Return time not set.",
       "returnDays": "Returned within {n} days.",
       "returnWorking": "Returned within {n} working days."
+    },
+    "starter": {
+      "title": "Add the usual items ({n} not added yet)",
+      "help": "Fees, included items and extras most rental companies have, in all languages and without prices. Untick what you don't offer. After adding, give each one a price, or edit or delete it like any other item. Fees stay switched off and extras aren't offered to guests until they have a price.",
+      "groups": {
+        "fee": "1. Every booking (fees)",
+        "included": "2. Included free",
+        "extra": "3. Guests can add"
+      },
+      "add": "Add ticked ({n})",
+      "added": "Added: {n}. Give the fees and extras a price below.",
+      "error": "Couldn't add the items. Please try again."
     }
   },
   "bookingRequestEmail": {

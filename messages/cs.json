@@ -3834,6 +3834,18 @@
       "returnNotSet": "Lhůta vrácení není nastavena.",
       "returnDays": "Vrácena do {n} dnů.",
       "returnWorking": "Vrácena do {n} pracovních dnů."
+    },
+    "starter": {
+      "title": "Přidat běžné položky ({n} ještě nemáte)",
+      "help": "Poplatky, položky v ceně a doplňky, které má většina půjčoven – ve všech jazycích a bez cen. Odškrtněte, co nenabízíte. Po přidání každé položce zadejte cenu, nebo ji upravte či smažte jako kteroukoli jinou. Poplatky zůstanou vypnuté a doplňky se hostům nenabídnou, dokud nemají cenu.",
+      "groups": {
+        "fee": "1. Každá rezervace (poplatky)",
+        "included": "2. V ceně zdarma",
+        "extra": "3. Hosté si mohou přidat"
+      },
+      "add": "Přidat označené ({n})",
+      "added": "Přidáno: {n}. Níže zadejte cenu poplatkům a doplňkům.",
+      "error": "Položky se nepodařilo přidat. Zkuste to znovu."
     }
   },
   "bookingRequestEmail": {

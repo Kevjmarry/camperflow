@@ -144,7 +144,9 @@ export async function getSetupGuide(locale: string): Promise<SetupGuide | null> 
   const [booking, contracts, extras, contract, bookings, push, website, documents, addonRows] = await Promise.all([
     supabase.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'online_booking' }),
     supabase.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'digital_contracts' }),
-    supabase.from('extras').select('id', { count: 'exact', head: true }).eq('company_id', companyId),
+    // Done once a fee or extra has a price: new companies start with the unpriced starter list (2026-12-15).
+    supabase.from('booking_charges').select('id', { count: 'exact', head: true }).eq('company_id', companyId)
+      .eq('active', true).in('kind', ['fee', 'extra']).gt('amount', 0),
     supabase.from('legal_documents').select('id', { count: 'exact', head: true })
       .eq('company_id', companyId).eq('kind', 'contract').is('retired_at', null),
     supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('company_id', companyId),
