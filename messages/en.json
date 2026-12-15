@@ -2611,6 +2611,16 @@
     "dragToReorderSectionAria": "Drag to reorder section",
     "errorDeleteHasCompleted": "This template has completed checklists. They are kept as a record, so the template can't be deleted. Leave it inactive instead."
   },
+  "offlinePages": {
+    "title": "You're offline",
+    "body": "CamperFlow can't reach the server right now. Pages saved on this device still open.",
+    "saved": "Saved on this device",
+    "retry": "Try again",
+    "operations": "Operations",
+    "checklist": "Checklist",
+    "handover": "Handover",
+    "return": "Return"
+  },
   "checklistDetail": {
     "expressHandoverTitle": "Express handover",
     "expressHandoverHint": "Skip the vehicle inspection and the tour. km, fuel, photos, office checks and keys/documents are still required.",

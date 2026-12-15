@@ -5,6 +5,7 @@ import React from "react";
 import { useRouter, useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { clearOfflinePages } from '@/lib/offline/pagesCache'
 
 interface PageContainerProps {
   children: React.ReactNode
@@ -29,6 +30,7 @@ export default function PageContainer({
 
   const handleSignOut = async () => {
     const supabase = createClient()
+    await clearOfflinePages() // saved staff pages stay with the user who signed out
     await supabase.auth.signOut({ scope: 'local' }) // this device only
     const locale = params.locale as string
     router.push(`/${locale}`)

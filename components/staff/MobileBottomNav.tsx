@@ -5,6 +5,7 @@ import { useParams, usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { clearOfflinePages } from '@/lib/offline/pagesCache'
 import { useTheme } from '@/contexts/ThemeContext'
 import { usePendingRequestCount } from './usePendingRequestCount'
 import { useCanManage } from './useCanManage'
@@ -136,6 +137,7 @@ export default function MobileBottomNav() {
   const handleSignOut = async () => {
     setMoreOpen(false)
     const supabase = createClient()
+    await clearOfflinePages() // saved staff pages stay with the user who signed out
     await supabase.auth.signOut({ scope: 'local' }) // this device only
     router.push(`/${locale}`)
   }

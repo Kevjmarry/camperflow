@@ -2611,6 +2611,16 @@
     "dragToReorderSectionAria": "Přetáhněte sekci pro přeuspořádání",
     "errorDeleteHasCompleted": "Tato šablona má dokončené checklisty. Uchovávají se jako záznam, proto šablonu nelze smazat. Nechte ji neaktivní."
   },
+  "offlinePages": {
+    "title": "Jste offline",
+    "body": "CamperFlow se teď nemůže spojit se serverem. Stránky uložené v zařízení se otevřou i tak.",
+    "saved": "Uloženo v zařízení",
+    "retry": "Zkusit znovu",
+    "operations": "Provoz",
+    "checklist": "Checklist",
+    "handover": "Předání",
+    "return": "Vrácení"
+  },
   "checklistDetail": {
     "backToBooking": "Zpět na rezervaci",
     "backToVehicle": "Zpět na vozidlo",

@@ -2611,6 +2611,16 @@
     "dragToReorderSectionAria": "Abschnitt zum Sortieren ziehen",
     "errorDeleteHasCompleted": "Diese Vorlage hat abgeschlossene Checklisten. Sie werden als Nachweis aufbewahrt, daher kann die Vorlage nicht gelöscht werden. Lassen Sie sie stattdessen inaktiv."
   },
+  "offlinePages": {
+    "title": "Sie sind offline",
+    "body": "CamperFlow erreicht den Server gerade nicht. Auf dem Gerät gespeicherte Seiten öffnen sich trotzdem.",
+    "saved": "Auf dem Gerät gespeichert",
+    "retry": "Erneut versuchen",
+    "operations": "Betrieb",
+    "checklist": "Checkliste",
+    "handover": "Übergabe",
+    "return": "Rückgabe"
+  },
   "checklistDetail": {
     "backToBooking": "Zurück zur Buchung",
     "backToVehicle": "Zurück zum Fahrzeug",

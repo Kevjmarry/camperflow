@@ -2611,6 +2611,16 @@
     "dragToReorderSectionAria": "Przeciągnij sekcję, aby zmienić kolejność",
     "errorDeleteHasCompleted": "Ten szablon ma ukończone checklisty. Są przechowywane jako dokumentacja, więc szablonu nie można usunąć. Pozostaw go nieaktywnym."
   },
+  "offlinePages": {
+    "title": "Jesteś offline",
+    "body": "CamperFlow nie może teraz połączyć się z serwerem. Strony zapisane na urządzeniu nadal się otworzą.",
+    "saved": "Zapisane na urządzeniu",
+    "retry": "Spróbuj ponownie",
+    "operations": "Operacje",
+    "checklist": "Lista kontrolna",
+    "handover": "Wydanie",
+    "return": "Zwrot"
+  },
   "checklistDetail": {
     "backToBooking": "Powrót do rezerwacji",
     "backToVehicle": "Powrót do pojazdu",
