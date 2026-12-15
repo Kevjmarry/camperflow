@@ -165,6 +165,8 @@ function pdfName(url: string): string {
 
 export async function crawlSite(raw: string): Promise<CrawlResult | { error: CrawlError }> {
   const started = Date.now()
+  // Another scheme (ftp://, file://…) is refused, not read as a host name after "https://".
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw.trim()) && !/^https?:\/\//i.test(raw.trim())) return { error: 'bad_url' }
   const start = checkUrl(/^https?:\/\//i.test(raw.trim()) ? raw : `https://${raw.trim()}`)
   if (!start) return { error: 'bad_url' }
 
