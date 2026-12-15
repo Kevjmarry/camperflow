@@ -2815,7 +2815,15 @@
     "vehicleDataSelectPlaceholder": "— Auswählen —",
     "vehicleDataFull": "Voll",
     "vehicleDataEmpty": "Leer",
-    "offlineBanner": "Sie sind offline – diese Checkliste ist schreibgeschützt. Stellen Sie die Verbindung wieder her, um Änderungen vorzunehmen.",
+    "offlineBanner": "Keine Verbindung — einfach weiterarbeiten. Änderungen werden auf dem Gerät gespeichert und gesendet, sobald die Verbindung zurück ist.",
+    "offline": {
+      "waiting": "{count, plural, one {# Änderung ist} other {# Änderungen sind}} auf dem Gerät gespeichert und {count, plural, one {wird} other {werden}} automatisch gesendet.",
+      "syncing": "Gespeicherte Änderungen werden gesendet ({count})…",
+      "hold": "Alles ist auf dem Gerät gespeichert. Die Checkliste wird automatisch abgeschlossen, sobald die Verbindung zurück ist – lassen Sie diese Seite offen.",
+      "holdCancel": "Abbrechen",
+      "failed": "Der Server hat {count, plural, one {# gespeicherte Änderung} other {# gespeicherte Änderungen}} nicht angenommen. Bitte prüfen Sie die Checkliste und geben Sie sie erneut ein.",
+      "dismiss": "OK"
+    },
     "extrasHandedOverTitle": "Übergebene Extras",
     "extrasHandedOverItem": "{name} übergeben",
     "extrasReturnedTitle": "Zurückgegebene Extras",

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { localPhotoUrl } from '@/lib/offline/outbox'
 
 // Phase 0 (migration 104): checklist evidence storage.
 //   checklist-evidence      vehicle photos (general, damage, flags). Public by link: the guest
@@ -28,6 +29,9 @@ export function bucketForPath(path: string): string {
 
 /** URL to show a photo to staff: ID photos through the staff-only route, others by public link. */
 export function evidenceUrl(supabase: SupabaseClient, path: string): string {
+  // Taken offline and not uploaded yet: show it from the device.
+  const local = localPhotoUrl(path)
+  if (local) return local
   if (isIdDocumentPath(path)) return `/api/staff/evidence-file?path=${encodeURIComponent(path)}`
   return supabase.storage.from(EVIDENCE_BUCKET).getPublicUrl(path).data.publicUrl
 }

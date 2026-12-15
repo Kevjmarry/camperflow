@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ChecklistItemType } from './types';
+import { getUserIdOffline } from '@/lib/offline/outbox';
 
 interface UseChecklistUserProps {
   supabase: SupabaseClient<any>;
@@ -47,8 +48,10 @@ export function useChecklistUser({ supabase, localItems }: UseChecklistUserProps
   // Load current user profile on mount
   useEffect(() => {
     const fetchUserProfile = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      // From the session on the device, so it is known with no connection too.
+      const uid = await getUserIdOffline(supabase);
+      if (!uid) return;
+      const user = { id: uid };
       setUserId(user.id);
       const { data: profile } = await supabase
         .from('staff_profiles')

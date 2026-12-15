@@ -2827,7 +2827,15 @@
     "vehicleDataSelectPlaceholder": "— Select —",
     "vehicleDataFull": "Full",
     "vehicleDataEmpty": "Empty",
-    "offlineBanner": "You're offline — this checklist is read-only. Reconnect to make changes.",
+    "offlineBanner": "No connection — keep working. Changes are saved on this device and sent when the connection is back.",
+    "offline": {
+      "waiting": "{count, plural, one {# change is} other {# changes are}} saved on this device and will be sent automatically.",
+      "syncing": "Sending saved changes ({count})…",
+      "hold": "Everything is saved on this device. The checklist will finish by itself as soon as the connection is back — keep this page open.",
+      "holdCancel": "Cancel",
+      "failed": "The server did not accept {count, plural, one {# saved change} other {# saved changes}}. Please check this checklist and enter them again.",
+      "dismiss": "OK"
+    },
     "extrasHandedOverTitle": "Extras handed over",
     "extrasHandedOverItem": "{name} handed over",
     "extrasReturnedTitle": "Extras returned",

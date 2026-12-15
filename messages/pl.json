@@ -2815,7 +2815,15 @@
     "vehicleDataSelectPlaceholder": "— Wybierz —",
     "vehicleDataFull": "Pełny",
     "vehicleDataEmpty": "Pusty",
-    "offlineBanner": "Jesteś offline — ta lista kontrolna jest tylko do odczytu. Połącz się ponownie, aby wprowadzać zmiany.",
+    "offlineBanner": "Brak połączenia — pracuj dalej. Zmiany zapisują się na urządzeniu i zostaną wysłane, gdy połączenie wróci.",
+    "offline": {
+      "waiting": "Zapisano na urządzeniu: {count, plural, one {# zmiana} few {# zmiany} many {# zmian} other {# zmiany}}. Zostaną wysłane automatycznie.",
+      "syncing": "Wysyłanie zapisanych zmian ({count})…",
+      "hold": "Wszystko jest zapisane na urządzeniu. Lista zakończy się sama, gdy połączenie wróci — zostaw tę stronę otwartą.",
+      "holdCancel": "Anuluj",
+      "failed": "Serwer nie przyjął {count, plural, one {# zapisanej zmiany} other {# zapisanych zmian}}. Sprawdź listę i wpisz je ponownie.",
+      "dismiss": "OK"
+    },
     "extrasHandedOverTitle": "Przekazane dodatki",
     "extrasHandedOverItem": "{name} przekazany(-a)",
     "extrasReturnedTitle": "Zwrócone dodatki",

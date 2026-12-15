@@ -577,6 +577,7 @@ export default function EvidenceBlock({ evidencePhotos, onAdd, onRemove, onRotat
                     {/* Hidden gallery input (mobile: opens photo picker) */}
                     <input
                       ref={(el) => { galleryRefs.current[group] = el ?? undefined; }}
+                      data-testid={`evidence-gallery-${group}`}
                       type="file"
                       accept="image/*"
                       multiple

@@ -2815,7 +2815,15 @@
     "vehicleDataSelectPlaceholder": "— Vybrať —",
     "vehicleDataFull": "Plné",
     "vehicleDataEmpty": "Prázdne",
-    "offlineBanner": "Ste offline — tento kontrolný zoznam je iba na čítanie. Znovu sa pripojte na vykonanie zmien.",
+    "offlineBanner": "Bez pripojenia — pokračujte v práci. Zmeny sa ukladajú v zariadení a odošlú sa, keď sa pripojenie obnoví.",
+    "offline": {
+      "waiting": "Uložené v zariadení: {count, plural, one {# zmena} few {# zmeny} other {# zmien}}. Odošlú sa automaticky.",
+      "syncing": "Odosielam uložené zmeny ({count})…",
+      "hold": "Všetko je uložené v zariadení. Checklist sa dokončí sám, keď sa pripojenie obnoví — nechajte túto stránku otvorenú.",
+      "holdCancel": "Zrušiť",
+      "failed": "Server neprijal {count, plural, one {# uloženú zmenu} few {# uložené zmeny} other {# uložených zmien}}. Skontrolujte checklist a zadajte ich znova.",
+      "dismiss": "OK"
+    },
     "extrasHandedOverTitle": "Odovzdané doplnky",
     "extrasHandedOverItem": "{name} odovzdané",
     "extrasReturnedTitle": "Vrátené doplnky",
