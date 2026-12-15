@@ -281,17 +281,15 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
     (vehicleStatuses ?? []).map((v) => [v.id, ALLOWED_STATUSES.has(v.status) ? v.status as 'ready' | 'preparing' | 'on_rent' : null])
   )
 
-  const todayStart = new Date(today)
-  todayStart.setHours(0, 0, 0, 0)
+  // Calendar days in the company's time zone (the server runs in UTC).
+  const todayDay = Date.parse(dateFmt.format(today))
 
   const now = new Date(today)
 
   return (data ?? []).map((b) => {
     const vehicleStatus = b.vehicle_id ? (vehicleStatusMap.get(b.vehicle_id) ?? null) : null
-    const pickupDate = new Date(b.pickup_at)
-    pickupDate.setHours(0, 0, 0, 0)
     const daysUntil = Math.round(
-      (pickupDate.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24)
+      (Date.parse(dateFmt.format(new Date(b.pickup_at))) - todayDay) / (1000 * 60 * 60 * 24)
     )
 
     let nights: number | null = null
