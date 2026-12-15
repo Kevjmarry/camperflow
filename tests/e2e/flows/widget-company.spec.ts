@@ -93,7 +93,7 @@ test('the widget asks for the company name when "booking for a company" is ticke
   const select = page.locator('#wf-vehicle');
   if (await select.count()) await select.selectOption(vehicleId);
   await page.locator('#wf-pickup').fill(d(10));
-  await page.locator('#wf-return').fill(d(13));
+  await page.locator('#wf-return').fill(d(24)); // 14 nights: longer than any season's minimum stay
   await page.getByTestId('request-adults').fill('2');
   await page.locator('#wf-name').fill(GUEST);
   await page.locator('#wf-email').fill(inbox('ui'));
