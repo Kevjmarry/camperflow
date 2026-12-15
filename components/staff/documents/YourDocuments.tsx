@@ -199,6 +199,8 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
       if (!res.ok || !out.body) throw new Error(out.error ?? 'failed')
       sessionStorage.setItem('cf:contract-draft', JSON.stringify({ body: out.body, locale: out.locale ?? d.locale, title: out.title ?? '' }))
       router.push(`/${uiLocale}/staff/settings/terms?draft=1#contracts`)
+      // Already on Terms & contracts: the open editor picks the draft up now (no fresh page load).
+      window.dispatchEvent(new Event('cf:contract-draft'))
     } catch (e) {
       setBusy('')
       setDocMsg({ id: d.id, ok: false, text: (e as Error).message === 'not_configured' ? t('errors.notConfigured') : t('errors.contract') })
@@ -309,6 +311,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
         <p style={small}>{t('chooseHelp')}</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)', alignItems: 'center' }}>
           <input ref={fileInput} type="file" multiple accept={DOC_ACCEPT} data-testid="your-docs-files" disabled={!!busy}
+            style={{ maxWidth: '100%', minWidth: 0, fontSize: 14 }}
             onChange={(e) => addFiles(e.target.files)} />
         </div>
         {pending.length > 0 && (

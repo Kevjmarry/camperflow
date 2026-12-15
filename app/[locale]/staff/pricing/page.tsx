@@ -36,18 +36,20 @@ const emptySeasonForm: { id: string; name: string; ranges: RangeForm[]; minNight
 const cellKey = (vehicleId: string, seasonId: string | null) => `${vehicleId}:${seasonId ?? "base"}`;
 
 // Density audit: three tabs, chosen by the address hash so links (and the setup checklist) land
-// on the right one. #extras… / #fees / #charges / #packages → extras, #rules / #pricing-general /
-// #mileage → rules, #discounts / #rebook → discounts (migration 172), #prices / #vehicle-prices → prices,
+// on the right one. #extras… / #fees / #charges / #packages / #mileage / #found-extras → extras,
+// #rules / #pricing-general → rules, #found-prices → prices, #discounts / #rebook → discounts (migration 172), #prices / #vehicle-prices → prices,
 // #vouchers → vouchers (migration 181),
 // anything else → seasons (first tab).
 type PricingTab = "seasons" | "prices" | "extras" | "discounts" | "vouchers" | "rules";
 const PRICING_TABS: PricingTab[] = ["seasons", "prices", "extras", "discounts", "vouchers", "rules"];
 function tabFromHash(hash: string): PricingTab {
   const h = hash.replace(/^#/, "");
-  if (/^(extras|fees|charges|packages)/.test(h)) return "extras";
+  // "found-*" = the "Found in your documents" boxes (links from Your documents and the setup guide).
+  if (/^(extras|fees|charges|packages|found-extras|deposit-km|mileage)/.test(h)) return "extras";
+  if (/^found-prices/.test(h)) return "prices";
   if (/^(discounts|rebook)/.test(h)) return "discounts";
   if (/^vouchers/.test(h)) return "vouchers";
-  if (/^(rules|pricing-general|mileage)/.test(h)) return "rules";
+  if (/^(rules|pricing-general)/.test(h)) return "rules";
   if (/^(prices|vehicle-prices)/.test(h)) return "prices";
   return "seasons";
 }

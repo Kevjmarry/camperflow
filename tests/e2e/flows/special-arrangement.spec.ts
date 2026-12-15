@@ -63,6 +63,10 @@ test('booking page: a special arrangement has no final-payment task (CamperFlow 
 
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
   await expect(page.getByTestId('free-stay')).toHaveAttribute('data-free', 'true', { timeout: 60_000 });
+  // The tasks sit under "More": open it so the checks below look at the real list.
+  const more = page.getByTestId('booking-more-toggle');
+  if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click();
+  await expect(page.locator('#reminders')).toBeAttached({ timeout: 15_000 });
   await expect(page.getByTestId('balance-auto')).toHaveCount(0);
   await expect(page.getByText('Remind me about final payment')).toHaveCount(0);
 

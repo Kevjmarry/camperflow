@@ -86,23 +86,33 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
     setMsg('')
   }, [])
 
+  // "Make my contract template from this" (Your documents): open the draft made from the company's
+  // own contract. Nothing is published until the manager previews it and clicks Publish.
+  const applyDraft = useCallback((): boolean => {
+    let draft: { body?: unknown; locale?: unknown; title?: unknown } | null = null
+    try { draft = JSON.parse(sessionStorage.getItem('cf:contract-draft') ?? 'null'); sessionStorage.removeItem('cf:contract-draft') } catch { draft = null }
+    if (!draft || typeof draft.body !== 'string' || !draft.body) return false
+    const l = isTermsLocale(draft.locale) ? draft.locale : 'sk'
+    setVariant('individual'); setDocLocale(l)
+    setTitle(typeof draft.title === 'string' ? draft.title.slice(0, 200) : '')
+    setBody(draft.body); setProblems([]); setError(''); setMsg(t('draftLoaded'))
+    requestAnimationFrame(() => document.getElementById('contracts')?.scrollIntoView({ block: 'start' }))
+    return true
+  }, [t])
+
   useEffect(() => {
     Promise.resolve().then(load).then((all) => {
-      // "Make my contract template from this" (Your documents): open the draft made from the company's
-      // own contract. Nothing is published until the manager previews it and clicks Publish.
-      let draft: { body?: unknown; locale?: unknown; title?: unknown } | null = null
-      try { draft = JSON.parse(sessionStorage.getItem('cf:contract-draft') ?? 'null'); sessionStorage.removeItem('cf:contract-draft') } catch { draft = null }
-      if (draft && typeof draft.body === 'string' && draft.body) {
-        const l = isTermsLocale(draft.locale) ? draft.locale : 'sk'
-        setVariant('individual'); setDocLocale(l)
-        setTitle(typeof draft.title === 'string' ? draft.title.slice(0, 200) : '')
-        setBody(draft.body); setProblems([]); setMsg(t('draftLoaded'))
-        requestAnimationFrame(() => document.getElementById('contracts')?.scrollIntoView({ block: 'start' }))
-        return
-      }
-      openCurrent(all, 'individual', 'sk')
+      if (!applyDraft()) openCurrent(all, 'individual', 'sk')
     })
-  }, [load, openCurrent, t])
+  }, [load, openCurrent, applyDraft])
+
+  // Your documents sits on the same page (Terms & contracts), so the editor is already open when a
+  // draft is made: it says so with an event instead of a fresh page load.
+  useEffect(() => {
+    const onDraft = () => { applyDraft() }
+    window.addEventListener('cf:contract-draft', onDraft)
+    return () => window.removeEventListener('cf:contract-draft', onDraft)
+  }, [applyDraft])
 
   function choose(v: Variant, l: TermsLocale) {
     setVariant(v)

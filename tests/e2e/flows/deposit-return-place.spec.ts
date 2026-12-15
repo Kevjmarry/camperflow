@@ -78,7 +78,7 @@ test('Guest content shows it read-only with a link to Payments', async ({ page }
 });
 
 test('Pricing → Deposit and kilometres repeats it', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/pricing`);
+  await page.goto(`/${LOCALE}/staff/pricing#extras`);
   await expect(page.getByTestId('deposit-km-deposit')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await expect(page.getByTestId('deposit-km-return')).toHaveText('Returned within 5 days.');
 });

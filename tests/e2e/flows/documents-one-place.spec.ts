@@ -38,8 +38,16 @@ test('an old #import link still lands on the Documents tab', async ({ page }) =>
 });
 
 test('"Found in your documents" on Pricing links to the one documents place', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/pricing`);
+  // The link Your documents uses (#found-extras) opens the Extras tab, not the first tab.
+  await page.goto(`/${LOCALE}/staff/pricing#found-extras`);
   const found = page.getByTestId('found-extras');
   await expect(found).toHaveCount(1, { timeout: 60_000 });
+  await expect(page.getByTestId('pricing-tab-extras')).toHaveAttribute('aria-selected', 'true');
   await expect(found.getByTestId('found-extras-docs-place')).toHaveAttribute('href', `/${LOCALE}/staff/settings/terms#documents`);
+});
+
+test('#found-prices opens the Prices tab with its "Found in your documents" box', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/pricing#found-prices`);
+  await expect(page.getByTestId('found-prices')).toHaveCount(1, { timeout: 60_000 });
+  await expect(page.getByTestId('pricing-tab-prices')).toHaveAttribute('aria-selected', 'true');
 });
