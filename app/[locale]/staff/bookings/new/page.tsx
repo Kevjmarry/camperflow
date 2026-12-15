@@ -340,8 +340,9 @@ export default function NewBookingPage() {
             company_id: companyId,
             booking_number: bookingNumber,
             status: normalizedStatus,
-            pickup_at: formData.pickup_at,
-            return_at: formData.return_at,
+            // The fields hold local time; without a zone the database would read them as UTC.
+            pickup_at: new Date(formData.pickup_at).toISOString(),
+            return_at: new Date(formData.return_at).toISOString(),
             vehicle_id: formData.vehicle_id || null,
             customer_name: formData.customer_name.trim() || null,
             customer_phone: formData.customer_phone.trim() || null,
