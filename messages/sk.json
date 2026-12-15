@@ -3486,7 +3486,8 @@
       "paidTitle": "Ďakujeme, platba prebehla",
       "paidText": "Vaša rezervácia je potvrdená. Potvrdenie vám príde e-mailom.",
       "cancelledTitle": "Platba nebola dokončená",
-      "cancelledText": "Nič sa nestrhlo. Termíny zostávajú rezervované najviac 30 minút od rezervácie: vráťte sa na kartu s platbou alebo rezervujte znova."
+      "cancelledText": "Nič sa nestrhlo. Termíny zostávajú rezervované najviac 30 minút od rezervácie: vráťte sa na kartu s platbou alebo rezervujte znova.",
+      "fallback": "Online platba práve nebola dostupná, preto sme namiesto toho odoslali vašu žiadosť o rezerváciu. Požičovňa vám odpovie e-mailom; nič sa nestrhlo."
     }
   },
   "staffPricing": {

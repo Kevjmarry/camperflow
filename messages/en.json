@@ -3486,7 +3486,8 @@
       "paidTitle": "Thank you, your payment went through",
       "paidText": "Your booking is confirmed. The confirmation is on its way to your e-mail.",
       "cancelledTitle": "Payment not finished",
-      "cancelledText": "Nothing was charged. Your dates stay held for up to 30 minutes from when you booked: go back to the payment tab, or book again."
+      "cancelledText": "Nothing was charged. Your dates stay held for up to 30 minutes from when you booked: go back to the payment tab, or book again.",
+      "fallback": "Online payment wasn't available just now, so we sent your booking request instead. The company will reply by e-mail; nothing has been charged."
     }
   },
   "staffPricing": {

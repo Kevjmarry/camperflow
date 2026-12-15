@@ -3486,7 +3486,8 @@
       "paidTitle": "Danke, Ihre Zahlung ist eingegangen",
       "paidText": "Ihre Buchung ist bestätigt. Die Bestätigung ist per E-Mail unterwegs.",
       "cancelledTitle": "Zahlung nicht abgeschlossen",
-      "cancelledText": "Es wurde nichts abgebucht. Ihre Termine bleiben bis zu 30 Minuten ab der Buchung reserviert: Gehen Sie zurück zum Zahlungs-Tab oder buchen Sie erneut."
+      "cancelledText": "Es wurde nichts abgebucht. Ihre Termine bleiben bis zu 30 Minuten ab der Buchung reserviert: Gehen Sie zurück zum Zahlungs-Tab oder buchen Sie erneut.",
+      "fallback": "Die Online-Zahlung war gerade nicht verfügbar, daher haben wir stattdessen Ihre Buchungsanfrage gesendet. Der Vermieter antwortet per E-Mail; es wurde nichts abgebucht."
     }
   },
   "staffPricing": {

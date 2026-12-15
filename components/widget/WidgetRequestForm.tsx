@@ -82,6 +82,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [submittedTest, setSubmittedTest] = useState(false) // sent through the staff test link (176)
+  const [fellBack, setFellBack] = useState(false) // instant booking: card payment unavailable, sent as a request (190)
   const [error, setError] = useState('')
   // Instant booking (migration 189): after "Book now" the guest pays the deposit on Stripe in a new tab.
   const [payment, setPayment] = useState<{ url: string; amount: number; currency: string } | null>(null)
@@ -319,6 +320,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       } else if (res.ok) {
         setSubmitted(true)
         setSubmittedTest(data.test === true)
+        setFellBack(data.instantFallback === true)
         // A staff test request is not a real lead: no "request sent" event for the website's analytics.
         if (data.test !== true) postWidgetEvent('request_sent', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate, value: data.estimatedTotal, currency: data.currency })
       } else {
@@ -361,6 +363,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       }}>
         <div style={{ fontWeight: 600, marginBottom: 4, fontSize: 15 }}>{t('request.successTitle')}</div>
         {submittedTest ? <span data-testid="request-success-test">{t('request.testSuccess')}</span> : t('request.successMessage')}
+        {fellBack && <div data-testid="instant-fallback" style={{ marginTop: 8, fontSize: 13 }}>{t('instant.fallback')}</div>}
       </div>
     )
   }
