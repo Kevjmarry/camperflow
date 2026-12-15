@@ -1090,6 +1090,7 @@
         "field": {
           "name": "Nazwa pojazdu *",
           "registrationPlate": "Numer rejestracyjny *",
+          "seats": "Miejsca siedzące",
           "make": "Marka *",
           "model": "Model *",
           "year": "Rok *",

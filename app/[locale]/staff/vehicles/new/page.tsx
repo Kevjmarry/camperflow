@@ -49,6 +49,7 @@ export default function NewVehiclePage() {
     make: '',
     model: '',
     year: '',
+    seats: '',
     vin: '',
     length_m: '',
     width_m: '',
@@ -165,6 +166,7 @@ export default function NewVehiclePage() {
           make: formData.make,
           model: formData.model,
           year: yearNum,
+          seats: formData.seats ? parseInt(formData.seats, 10) : null,
           vin: formData.vin || null,
           length_m: formData.length_m ? parseFloat(formData.length_m) : null,
           width_m: formData.width_m ? parseFloat(formData.width_m) : null,
@@ -386,6 +388,16 @@ export default function NewVehiclePage() {
               <input
                 type="number" id="year" value={formData.year} required min="1900" max="2100" disabled={submitting}
                 onChange={(e) => setFormData({ ...formData, year: e.target.value })}
+                style={inputStyle}
+              />
+            </div>
+
+            {/* Seats: the guest limit on bookings */}
+            <div>
+              <label htmlFor="seats" style={labelStyle}>{t('field.seats')}</label>
+              <input
+                type="number" id="seats" data-testid="vehicle-seats" value={formData.seats} min="1" max="20" step="1" disabled={submitting}
+                onChange={(e) => setFormData({ ...formData, seats: e.target.value })}
                 style={inputStyle}
               />
             </div>

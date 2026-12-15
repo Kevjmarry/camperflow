@@ -1090,6 +1090,7 @@
         "field": {
           "name": "Názov vozidla *",
           "registrationPlate": "Evidenčné číslo *",
+          "seats": "Miesta na sedenie",
           "make": "Značka *",
           "model": "Model *",
           "year": "Rok *",

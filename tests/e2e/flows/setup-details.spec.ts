@@ -120,6 +120,33 @@ test('new van: plate is optional and the chosen photo shows before saving', asyn
   await expect(page.getByTestId('vehicle-photo-preview')).toHaveCount(0);
 });
 
+test('new van: seats can be entered and are sent with the van', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/vehicles/new`);
+  const seats = page.getByTestId('vehicle-seats');
+  await expect(seats).toBeVisible({ timeout: 60_000 });
+  await expect(seats).toHaveAttribute('max', '20');
+  // The save is caught before the server: nothing is created in the demo company.
+  let sent: Record<string, unknown> | null = null;
+  await page.route('**/api/staff/vehicles', async (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    sent = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'e2e_stop' }) });
+  });
+  await page.locator('#name').fill('E2E seats van');
+  await page.locator('#make').fill('Fiat');
+  await page.locator('#model').fill('Ducato');
+  await page.locator('#year').fill('2024');
+  await seats.fill('4');
+  const submit = page.locator('button[type="submit"]');
+  test.skip(await submit.isDisabled(), 'the demo company is over its van limit');
+  await submit.click();
+  // A demo company at its van limit stops before sending; then there is nothing to check.
+  const limit = page.getByText(/Vehicle limit reached|over its plan limit/);
+  await expect.poll(async () => (sent ? 'sent' : (await limit.count()) ? 'limit' : ''), { timeout: 20_000 }).not.toBe('');
+  test.skip(!sent, 'the demo company is at its van limit');
+  expect(sent!.seats).toBe(4);
+});
+
 test('a van without a plate shows "Plate to follow"; calendar sync waits behind a question', async ({ page }) => {
   const { data, error } = await db.from('vehicles').select('id, registration_plate').eq('company_id', DEMO_COMPANY_ID).order('name').limit(1).single();
   if (error) throw error;

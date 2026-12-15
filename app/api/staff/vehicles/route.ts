@@ -55,8 +55,10 @@ export async function POST(request: NextRequest) {
     const {
       name, registration_plate, vehicle_category, make, model, year,
       vin, length_m, width_m, height_m, notes,
-      operational_hold, hold_reason,
+      operational_hold, hold_reason, seats,
     } = body
+    // Seats (1–20, as the database allows); anything else is left empty.
+    const seatsNum = Number.isInteger(seats) && seats >= 1 && seats <= 20 ? seats : null
 
     const { data: vehicle, error: insertError } = await supabase
       .from('vehicles')
@@ -68,6 +70,7 @@ export async function POST(request: NextRequest) {
         make,
         model,
         year,
+        seats: seatsNum,
         vin: vin ?? null,
         length_m: length_m ?? null,
         width_m: width_m ?? null,
