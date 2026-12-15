@@ -6857,5 +6857,38 @@
     "trip": "Wszystko o Twojej podróży (godziny, dojazd, co zabrać):",
     "questions": "Pytania? Po prostu odpowiedz na tego e-maila.",
     "questionsPhone": "Pytania? Odpowiedz na tego e-maila lub zadzwoń: {phone}"
+  },
+  "instantBooking": {
+    "title": "Rezerwacja natychmiastowa",
+    "help": "Goście rezerwują w widżecie i płacą zaliczkę, a rezerwacja jest od razu potwierdzona, bez prośby do zatwierdzenia. Dla tych pojazdów widżet pokazuje „Zarezerwuj teraz” zamiast „Poproś o rezerwację”.",
+    "needsTitle": "Rezerwacja natychmiastowa wymaga:",
+    "needs": {
+      "addon": "dodatku Rezerwacje online",
+      "requests": "włączonych próśb o rezerwację w widżecie (strona Dodatki)",
+      "payments": "włączonych płatności gości (powyżej)",
+      "card": "włączonej płatności kartą (powyżej)",
+      "connect": "połączonego konta Stripe (powyżej)"
+    },
+    "switch": "Włącz rezerwację natychmiastową",
+    "vans": "Które pojazdy",
+    "vansAll": "Wszystkie pojazdy",
+    "vansChosen": "Tylko te pojazdy",
+    "deposit": "Zaliczka płacona przy rezerwacji",
+    "depositPercent": "Procent ceny całkowitej",
+    "depositFixed": "Stała kwota ({currency})",
+    "depositFull": "Cała cena (100%)",
+    "valuePercent": "Procent",
+    "valueFixed": "Kwota ({currency})",
+    "minDays": "Tylko przy odbiorze za co najmniej … dni",
+    "minDaysHelp": "Wcześniejsze rezerwacje pozostają prośbami do zatwierdzenia. 0 = zawsze natychmiast.",
+    "rest": "Resztę zażądamy zgodnie z warunkami płatności powyżej (dopłata przed odbiorem).",
+    "refunds": "Jeśli anulujesz rezerwację natychmiastową, zwróć zaliczkę w panelu Stripe.",
+    "saved": "Zapisano.",
+    "errors": {
+      "deposit": "Podaj zaliczkę większą niż 0 (procent najwyżej 100).",
+      "minDays": "Liczba dni musi być liczbą całkowitą od 0 do 365.",
+      "vans": "Wybierz co najmniej jeden pojazd albo Wszystkie pojazdy.",
+      "save": "Nie udało się zapisać rezerwacji natychmiastowej. Spróbuj ponownie."
+    }
   }
 }

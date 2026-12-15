@@ -6857,5 +6857,38 @@
     "trip": "Všetko o vašej ceste (časy, cesta k nám, čo si vziať):",
     "questions": "Máte otázky? Stačí odpovedať na tento e-mail.",
     "questionsPhone": "Máte otázky? Odpovedzte na tento e-mail alebo nám zavolajte: {phone}"
+  },
+  "instantBooking": {
+    "title": "Okamžitá rezervácia",
+    "help": "Hostia si vo widgete zarezervujú a zaplatia zálohu a rezervácia je hneď potvrdená, bez žiadosti na schválenie. Pri týchto vozidlách widget ukáže „Rezervovať teraz“ namiesto „Požiadať o rezerváciu“.",
+    "needsTitle": "Okamžitá rezervácia potrebuje:",
+    "needs": {
+      "addon": "doplnok Online rezervácie",
+      "requests": "zapnuté žiadosti o rezerváciu vo widgete (stránka Doplnky)",
+      "payments": "zapnuté platby hostí (vyššie)",
+      "card": "zapnutú platbu kartou (vyššie)",
+      "connect": "pripojený váš Stripe účet (vyššie)"
+    },
+    "switch": "Zapnúť okamžitú rezerváciu",
+    "vans": "Ktoré vozidlá",
+    "vansAll": "Všetky vozidlá",
+    "vansChosen": "Len tieto vozidlá",
+    "deposit": "Záloha, ktorú host zaplatí pri rezervácii",
+    "depositPercent": "Percento z celkovej ceny",
+    "depositFixed": "Pevná suma ({currency})",
+    "depositFull": "Celá cena (100 %)",
+    "valuePercent": "Percento",
+    "valueFixed": "Suma ({currency})",
+    "minDays": "Len pri prevzatí aspoň o … dní",
+    "minDaysHelp": "Skoršie rezervácie zostanú žiadosťami, ktoré schvaľujete. 0 = vždy okamžite.",
+    "rest": "Zvyšok sa vyžiada podľa vašich platobných podmienok vyššie (doplatok pred prevzatím).",
+    "refunds": "Ak okamžitú rezerváciu zrušíte, zálohu vráťte vo svojom Stripe dashboarde.",
+    "saved": "Uložené.",
+    "errors": {
+      "deposit": "Zadajte zálohu vyššiu ako 0 (percento najviac 100).",
+      "minDays": "Počet dní musí byť celé číslo od 0 do 365.",
+      "vans": "Vyberte aspoň jedno vozidlo alebo Všetky vozidlá.",
+      "save": "Okamžitú rezerváciu sa nepodarilo uložiť. Skúste to znova."
+    }
   }
 }

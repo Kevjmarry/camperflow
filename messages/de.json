@@ -6857,5 +6857,38 @@
     "trip": "Alles zu Ihrer Reise (Zeiten, Anfahrt, was Sie mitbringen sollten):",
     "questions": "Fragen? Antworten Sie einfach auf diese E-Mail.",
     "questionsPhone": "Fragen? Antworten Sie auf diese E-Mail oder rufen Sie uns an: {phone}"
+  },
+  "instantBooking": {
+    "title": "Sofortbuchung",
+    "help": "Gäste buchen im Widget und zahlen eine Anzahlung, und die Buchung ist sofort bestätigt, ohne Anfrage zur Freigabe. Für diese Fahrzeuge zeigt das Widget „Jetzt buchen“ statt „Buchung anfragen“.",
+    "needsTitle": "Für die Sofortbuchung brauchen Sie:",
+    "needs": {
+      "addon": "das Add-on Online-Buchung",
+      "requests": "Buchungsanfragen im Widget eingeschaltet (Seite Add-ons)",
+      "payments": "Gästezahlungen eingeschaltet (oben)",
+      "card": "Kartenzahlung eingeschaltet (oben)",
+      "connect": "Ihr Stripe-Konto verbunden (oben)"
+    },
+    "switch": "Sofortbuchung einschalten",
+    "vans": "Welche Fahrzeuge",
+    "vansAll": "Alle Fahrzeuge",
+    "vansChosen": "Nur diese Fahrzeuge",
+    "deposit": "Anzahlung bei der Buchung",
+    "depositPercent": "Prozent des Gesamtpreises",
+    "depositFixed": "Fester Betrag ({currency})",
+    "depositFull": "Der ganze Preis (100 %)",
+    "valuePercent": "Prozent",
+    "valueFixed": "Betrag ({currency})",
+    "minDays": "Nur bei Abholung in mindestens … Tagen",
+    "minDaysHelp": "Kurzfristigere Buchungen bleiben Anfragen, die Sie freigeben. 0 = immer sofort.",
+    "rest": "Der Rest wird nach Ihren Zahlungsbedingungen oben angefordert (Restzahlung vor der Abholung).",
+    "refunds": "Wenn Sie eine Sofortbuchung stornieren, erstatten Sie die Anzahlung in Ihrem Stripe-Dashboard.",
+    "saved": "Gespeichert.",
+    "errors": {
+      "deposit": "Geben Sie eine Anzahlung über 0 ein (Prozent höchstens 100).",
+      "minDays": "Die Tage müssen eine ganze Zahl von 0 bis 365 sein.",
+      "vans": "Wählen Sie mindestens ein Fahrzeug oder Alle Fahrzeuge.",
+      "save": "Die Sofortbuchung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+    }
   }
 }

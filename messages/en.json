@@ -6857,5 +6857,38 @@
     "trip": "Everything about your trip (times, directions, what to bring):",
     "questions": "Questions? Just reply to this e-mail.",
     "questionsPhone": "Questions? Reply to this e-mail or call us: {phone}"
+  },
+  "instantBooking": {
+    "title": "Instant booking",
+    "help": "Guests book and pay a deposit in the widget, and the booking is confirmed straight away, with no request to approve. The widget shows \"Book now\" instead of \"Request booking\" for these vans.",
+    "needsTitle": "Instant booking needs:",
+    "needs": {
+      "addon": "the Online booking add-on",
+      "requests": "booking requests switched on in the widget (Add-ons page)",
+      "payments": "guest payments switched on (above)",
+      "card": "card payment switched on (above)",
+      "connect": "your Stripe account connected (above)"
+    },
+    "switch": "Turn on instant booking",
+    "vans": "Which vans",
+    "vansAll": "All vans",
+    "vansChosen": "Only these vans",
+    "deposit": "Deposit the guest pays when booking",
+    "depositPercent": "Percent of the total",
+    "depositFixed": "Fixed amount ({currency})",
+    "depositFull": "The whole price (100%)",
+    "valuePercent": "Percent",
+    "valueFixed": "Amount ({currency})",
+    "minDays": "Only for pickups at least … days ahead",
+    "minDaysHelp": "Bookings sooner than this stay requests that you approve. 0 = always instant.",
+    "rest": "The rest is asked for by your payment terms above (final payment before pickup).",
+    "refunds": "If you cancel an instant booking, refund the deposit in your Stripe dashboard.",
+    "saved": "Saved.",
+    "errors": {
+      "deposit": "Enter a deposit above 0 (a percent can be at most 100).",
+      "minDays": "Days ahead must be a whole number from 0 to 365.",
+      "vans": "Choose at least one van, or All vans.",
+      "save": "Couldn't save instant booking. Please try again."
+    }
   }
 }
