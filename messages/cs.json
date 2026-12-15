@@ -6180,7 +6180,9 @@
         "not_html": "Na vašem webu se nenašel čitelný text.",
         "limit": "Váš web lze přečíst {max}× denně. Zkuste to zítra.",
         "failed": "Čtení webu se nepodařilo. Zkuste znovu."
-      }
+      },
+      "widget": "Váš web používá pro rezervace {tools}. Ceny, sezóny a doplňky se načítají v tomto rezervačním okně, proto je CamperFlow z vašeho webu nepřečte. Nahrajte výše svůj ceník nebo je zadejte na stránce Ceny.",
+      "widgetLink": "Přejít na Ceny"
     }
   },
   "foundLists": {

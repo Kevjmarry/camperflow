@@ -13,7 +13,7 @@ import { DOCS_BUCKET, WEBSITE_SUFFIX, docPath, guessKind, isDocLocale } from '@/
 // Managers and admins only; saved with the manager's own session (storage rules: own company
 // folder), so it can only go into their own company. 3 website reads a day per company (counted
 // from the stored website documents). Nothing goes to OpenAI here: reading happens when the
-// manager presses Read. Body: { url }. Answer: { document, pages, pdfs, photos } or { error }.
+// manager presses Read. Body: { url }. Answer: { document, pages, pdfs, photos, widgets } or { error }.
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -82,6 +82,6 @@ export async function POST(request: NextRequest) {
     if ('doc' in res && res.doc) pdfs.push({ id: res.doc.id, name: res.doc.file_name, kind });
   }
   return NextResponse.json({
-    document: main.doc, pages: site.pages.filter((p) => p.ok).length, pdfs, photos: site.photos,
+    document: main.doc, pages: site.pages.filter((p) => p.ok).length, pdfs, photos: site.photos, widgets: site.widgets,
   });
 }

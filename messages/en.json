@@ -6180,7 +6180,9 @@
         "not_html": "No readable text found on your website.",
         "limit": "Your website can be read {max} times a day. Try again tomorrow.",
         "failed": "Reading your website didn't work. Try again."
-      }
+      },
+      "widget": "Your website uses {tools} for bookings. Its prices, seasons and extras load inside that booking box, so CamperFlow can't read them from your site. Upload your price list above, or type them on the Pricing page.",
+      "widgetLink": "Go to Pricing"
     }
   },
   "foundLists": {

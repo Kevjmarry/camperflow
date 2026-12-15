@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
-import { robotsAllows, scoreLink, extractLinks, markPhotos } from '../../../lib/onboarding/crawlSite';
+import { robotsAllows, scoreLink, extractLinks, markPhotos, detectBookingWidgets } from '../../../lib/onboarding/crawlSite';
 import { checkLists } from '../../../lib/onboarding/extractLists';
 
 // "Set up from your website": the manager types the company's website in Your documents; CamperFlow
@@ -66,6 +66,11 @@ test('the reader: robots.txt, useful links first, photos kept as lines, vans onl
   expect(marked.html).toContain('[photo: https://www.vans.example/vans/laika.jpg | Laika Ecovip]');
   expect(marked.html).toContain('[photo: https://cdn.example/b.webp]');
 
+  // A booking tool's widget: its prices load inside it, so the manager is told.
+  expect(detectBookingWidgets('<script src="https://widget.bookingmood.com/embed.js"></script>')).toEqual(['Bookingmood']);
+  expect(detectBookingWidgets('<iframe src="https://checkout.lodgify.com/x"></iframe><a href="https://booking.smoobu.com/1">Book</a>')).toEqual(['Lodgify', 'Smoobu']);
+  expect(detectBookingWidgets('<p>We used to use bookingmood.com</p>')).toEqual([]); // plain text is not a widget
+
   const text = 'Our vans\nLaika Ecovip 690, 4 seats, 4 berths\n[photo: https://www.vans.example/vans/laika.jpg | Laika]';
   const lists = checkLists({ vans: [
     { name: 'Laika Ecovip 690', make: 'Laika', model: 'Ecovip 690', year: 2022, seats: 4, berths: 4, photo: 'https://www.vans.example/vans/laika.jpg', quote: 'Laika Ecovip 690, 4 seats, 4 berths' },
@@ -100,6 +105,7 @@ test('Your documents: "Read my website" keeps the site as a document', async ({ 
   await site.getByTestId('your-docs-website-read').click();
   await expect(site.getByTestId('your-docs-website-msg')).toHaveAttribute('data-ok', 'true', { timeout: 60_000 });
   await expect(box.getByTestId('your-docs-doc').filter({ hasText: SITE_DOC })).toHaveCount(1, { timeout: 30_000 });
+  await expect(site.getByTestId('your-docs-website-widget')).toHaveCount(0); // example.com has no booking widget
 
   const { data } = await db.from('company_documents').select('kind, storage_path, mime_type').eq('company_id', DEMO_COMPANY_ID).eq('file_name', SITE_DOC).single();
   expect(data).toMatchObject({ kind: 'other', mime_type: 'text/plain' });

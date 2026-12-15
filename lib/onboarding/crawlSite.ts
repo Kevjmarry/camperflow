@@ -20,6 +20,8 @@ export interface CrawlResult {
   pages: { url: string; ok: boolean }[]
   pdfs: { url: string; name: string; label: string; bytes: Uint8Array }[]
   photos: number
+  /** Booking tools found on the site (Bookingmood…): their prices and extras load inside the widget, out of reach. */
+  widgets: string[]
 }
 
 const bareHost = (h: string) => h.toLowerCase().replace(/^www\./, '')
@@ -98,6 +100,21 @@ export function markPhotos(html: string, base: URL): { html: string; count: numb
   return { html: out, count }
 }
 
+// Booking tools that show prices, calendar and extras inside their own widget (loaded by
+// JavaScript from their servers), so the site's text doesn't contain them.
+const WIDGETS: [string, RegExp][] = [
+  ['Bookingmood', /bookingmood\./i], ['Lodgify', /lodgify\./i], ['Smoobu', /smoobu\./i], ['Beds24', /beds24\./i],
+  ['Checkfront', /checkfront\./i], ['Hostaway', /hostaway\./i], ['Guesty', /guesty\./i], ['Booking Experts', /bookingexperts\./i],
+  ['Rentlio', /rentlio\./i], ['Bókun', /bokun\./i], ['FareHarbor', /fareharbor\./i], ['Wheelbase', /wheelbasepro\.|wheelbase\.io/i],
+  ['CamperFleet', /camperfleet\./i], ['Campanda', /campanda\./i],
+]
+
+/** Names of the booking tools whose widget or link is on the page. */
+export function detectBookingWidgets(html: string): string[] {
+  const tags = (html.match(/<(iframe|script|a|link|div)\b[^>]*>/gi) ?? []).join(' ')
+  return WIDGETS.filter(([, re]) => re.test(tags)).map(([name]) => name)
+}
+
 /** robots.txt rules for us: the longest matching Allow/Disallow wins. */
 export function robotsAllows(robots: string, path: string): boolean {
   const groups: { agents: string[]; rules: { allow: boolean; path: string }[] }[] = []
@@ -165,6 +182,7 @@ export async function crawlSite(raw: string): Promise<CrawlResult | { error: Cra
   const first = pageText(homeHtml, homeUrl)
   const pages: { url: string; ok: boolean; text?: string }[] = [{ url: homeUrl.toString(), ok: true, text: first.text }]
   let photos = first.photos
+  const widgets = new Set(detectBookingWidgets(homeHtml))
   const pdfLinks = new Map(links.pdfs.map((p) => [p.url, p.text]))
 
   for (let i = 0; i < queue.length; i += 5) {
@@ -176,6 +194,7 @@ export async function crawlSite(raw: string): Promise<CrawlResult | { error: Cra
       if (bareHost(u.hostname) !== bareHost(homeUrl.hostname)) return { url: l.url, ok: false }
       const html = r.body.toString('utf-8')
       for (const p of extractLinks(html, u).pdfs) if (!pdfLinks.has(p.url)) pdfLinks.set(p.url, p.text)
+      for (const w of detectBookingWidgets(html)) widgets.add(w)
       const t = pageText(html, u)
       photos += t.photos
       return { url: r.url, ok: t.text.length >= 20, text: t.text }
@@ -208,5 +227,5 @@ export async function crawlSite(raw: string): Promise<CrawlResult | { error: Cra
     for (const g of got) if (g) pdfs.push(g)
   }
 
-  return { host: bareHost(homeUrl.hostname), lang, text: parts.join('\n\n'), pages: pages.map(({ url, ok }) => ({ url, ok })), pdfs, photos }
+  return { host: bareHost(homeUrl.hostname), lang, text: parts.join('\n\n'), pages: pages.map(({ url, ok }) => ({ url, ok })), pdfs, photos, widgets: [...widgets] }
 }

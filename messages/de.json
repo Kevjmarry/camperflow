@@ -6180,7 +6180,9 @@
         "not_html": "Auf Ihrer Website wurde kein lesbarer Text gefunden.",
         "limit": "Ihre Website kann {max}-mal pro Tag gelesen werden. Versuchen Sie es morgen erneut.",
         "failed": "Das Lesen Ihrer Website hat nicht geklappt. Versuchen Sie es erneut."
-      }
+      },
+      "widget": "Ihre Website nutzt {tools} für Buchungen. Preise, Saisons und Extras laden in diesem Buchungsfenster, daher kann CamperFlow sie nicht von Ihrer Website lesen. Laden Sie oben Ihre Preisliste hoch oder tragen Sie sie auf der Seite Preise ein.",
+      "widgetLink": "Zu den Preisen"
     }
   },
   "foundLists": {

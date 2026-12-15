@@ -6180,7 +6180,9 @@
         "not_html": "Na Twojej stronie nie znaleziono czytelnego tekstu.",
         "limit": "Twoją stronę można odczytać {max} razy dziennie. Spróbuj jutro.",
         "failed": "Odczytanie strony nie powiodło się. Spróbuj ponownie."
-      }
+      },
+      "widget": "Twoja strona używa do rezerwacji {tools}. Ceny, sezony i dodatki ładują się w tym oknie rezerwacji, więc CamperFlow nie odczyta ich z Twojej strony. Prześlij powyżej swój cennik albo wpisz je na stronie Ceny.",
+      "widgetLink": "Przejdź do Cen"
     }
   },
   "foundLists": {

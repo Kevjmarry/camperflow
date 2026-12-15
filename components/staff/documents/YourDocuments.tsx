@@ -82,6 +82,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
   // "Set up from your website": the site is read once and kept as documents.
   const [site, setSite] = useState('')
   const [siteMsg, setSiteMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [siteWidgets, setSiteWidgets] = useState<string[]>([])
 
   const loadFilled = useCallback(async () => {
     const count = (kind: 'terms' | 'contract') => supabase.from('legal_documents').select('id', { count: 'exact', head: true })
@@ -213,7 +214,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
   // ── Read and check ─────────────────────────────────────────────────────────
   const readIds = docs.filter((d) => chosen[d.id]).map((d) => d.id)
   const readWebsite = async () => {
-    setBusy('doc'); setSiteMsg(null)
+    setBusy('doc'); setSiteMsg(null); setSiteWidgets([])
     try {
       const res = await fetch('/api/staff/documents/website', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: site.trim() }),
@@ -225,6 +226,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
         return
       }
       await loadDocs()
+      setSiteWidgets(Array.isArray(data.widgets) ? (data.widgets as string[]).slice(0, 5) : [])
       setSiteMsg({ ok: true, text: t('website.saved', { pages: Number(data.pages ?? 0), pdfs: (data.pdfs ?? []).length, photos: Number(data.photos ?? 0) }) })
     } catch {
       setSiteMsg({ ok: false, text: t('website.errors.failed', { max: 3 }) })
@@ -345,6 +347,13 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
         {siteMsg && (
           <p role="status" data-testid="your-docs-website-msg" data-ok={siteMsg.ok ? 'true' : 'false'}
             style={{ margin: 0, fontSize: 13, color: siteMsg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{siteMsg.text}</p>
+        )}
+        {siteWidgets.length > 0 && (
+          <p role="note" data-testid="your-docs-website-widget" data-widgets={siteWidgets.join(',')}
+            style={{ margin: 0, fontSize: 13, padding: '8px 10px', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--warning) / 0.5)', background: 'rgb(var(--warning) / 0.1)', color: 'rgb(var(--text))' }}>
+            {t('website.widget', { tools: siteWidgets.join(', ') })}{' '}
+            <a href={`/${uiLocale}/staff/pricing#found-prices`} style={{ color: 'rgb(var(--brand))' }}>{t('website.widgetLink')}</a>
+          </p>
         )}
       </div>
 
