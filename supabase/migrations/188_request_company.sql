@@ -37,6 +37,7 @@ DECLARE
   v_clean jsonb := '{}'::jsonb;
   v_key   text;
   v_val   text;
+  v_max   int;
 BEGIN
   IF p_request_id IS NULL OR p_token IS NULL OR p_company IS NULL OR jsonb_typeof(p_company) <> 'object' THEN
     RETURN false;
@@ -53,8 +54,9 @@ BEGIN
   FOREACH v_key IN ARRAY ARRAY['name', 'ico', 'dic', 'ic_dph'] LOOP
     IF jsonb_typeof(p_company -> v_key) = 'string' THEN
       v_val := btrim(p_company ->> v_key);
-      IF v_val <> '' AND v_val !~ '[<>[:cntrl:]]'
-         AND char_length(v_val) <= CASE WHEN v_key = 'name' THEN 200 ELSE 20 END THEN
+      -- No CASE inside the IF: PL/pgSQL ends an IF condition at the first THEN.
+      v_max := CASE WHEN v_key = 'name' THEN 200 ELSE 20 END;
+      IF v_val <> '' AND v_val !~ '[<>[:cntrl:]]' AND char_length(v_val) <= v_max THEN
         v_clean := v_clean || jsonb_build_object(v_key, v_val);
       END IF;
     END IF;
