@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { createClient } from '@/lib/supabase/client';
+import { runGuestAction } from '@/lib/offline/guestOutbox';
 
 export interface FeedbackMessages {
   positive: string;
@@ -39,6 +41,7 @@ export default function FeedbackFunnel({ bookingCode, bookingToken, googleReview
   const [feedback, setFeedback] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const supabase = useMemo(() => createClient(), []);
 
   const handleSubmit = async () => {
     if (!feedback.trim() || submitting) return;
@@ -46,12 +49,9 @@ export default function FeedbackFunnel({ bookingCode, bookingToken, googleReview
     setSubmitting(true);
     setSubmitError('');
     try {
-      const res = await fetch('/api/guest/feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: bookingCode, token: bookingToken, message: feedback.trim() }),
-      });
-      if (!res.ok) throw new Error('failed');
+      // No signal: kept on the phone and sent automatically later (lib/offline/guestOutbox).
+      const r = await runGuestAction(supabase, { kind: 'feedback', code: bookingCode, token: bookingToken ?? '', args: { message: feedback.trim() }, files: [] });
+      if (!r.ok) throw new Error('failed');
       setStep('done');
     } catch {
       setSubmitError(m.submitError);

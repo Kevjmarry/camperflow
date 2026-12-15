@@ -2611,6 +2611,17 @@
     "dragToReorderSectionAria": "Přetáhněte sekci pro přeuspořádání",
     "errorDeleteHasCompleted": "Tato šablona má dokončené checklisty. Uchovávají se jako záznam, proto šablonu nelze smazat. Nechte ji neaktivní."
   },
+  "guestOffline": {
+    "queued": "Uloženo v telefonu. Odešle se automaticky, jakmile budete mít signál.",
+    "waiting": "V telefonu {count, plural, one {čeká # zpráva} few {čekají # zprávy} other {čeká # zpráv}}. Odešlou se, až budete mít signál.",
+    "syncing": "Odesílám uložené ({count})…",
+    "failed": "{count, plural, one {# uloženou zprávu} few {# uložené zprávy} other {# uložených zpráv}} se nepodařilo odeslat. Otevřete ji znovu a zkontrolujte, nebo kontaktujte půjčovnu.",
+    "dismiss": "OK",
+    "title": "Bez signálu",
+    "body": "Právě jste offline. Stránky, které jste už otevřeli, fungují i tak.",
+    "saved": "Uloženo v telefonu",
+    "retry": "Zkusit znovu"
+  },
   "offlinePages": {
     "title": "Jste offline",
     "body": "CamperFlow se teď nemůže spojit se serverem. Stránky uložené v zařízení se otevřou i tak.",

@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import { uploadGuestPhotos } from '@/lib/guest/reports'
+import { runGuestAction } from '@/lib/offline/guestOutbox'
 
 // Guest portal PR 6a (migration 124): the guest shares trip photos for the company's marketing.
 // Nothing uploads without the consent tick; the exact consent wording shown is stored with each
@@ -16,6 +16,7 @@ export default function TripPhotosForm({ code, token, locale, companyName, open,
   code: string; token: string; locale: string; companyName: string; open: boolean; remaining: number; shared: number; withdrawn: boolean
 }) {
   const t = useTranslations('guestPortal.photos')
+  const tOff = useTranslations('guestOffline')
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
   const [files, setFiles] = useState<File[]>([])
@@ -29,17 +30,15 @@ export default function TripPhotosForm({ code, token, locale, companyName, open,
     if (!consent) { setMsg({ ok: false, text: t('errors.consent') }); return }
     if (files.length === 0) { setMsg({ ok: false, text: t('errors.noPhotos') }); return }
     setBusy(true); setMsg(null)
-    const up = await uploadGuestPhotos(supabase, code, token, 'trip_photo', files)
-    if ('error' in up) { setBusy(false); setMsg({ ok: false, text: errorText(up.error) }); return }
-    const { data, error } = await supabase.rpc('guest_add_trip_photos', {
-      p_code: code, p_token: token, p_paths: up.paths, p_consent_text: consentText, p_locale: locale.slice(0, 2).toLowerCase(),
+    // No signal: kept on the phone and sent automatically later (lib/offline/guestOutbox).
+    const r = await runGuestAction(supabase, {
+      kind: 'tripPhotos', code, token, args: { consentText, locale: locale.slice(0, 2).toLowerCase() }, files,
     })
     setBusy(false)
-    const r = data as { ok?: boolean; error?: string } | null
-    if (error || !r?.ok) { setMsg({ ok: false, text: errorText(r?.error) }); return }
+    if (!r.ok) { setMsg({ ok: false, text: errorText(r.error) }); return }
     setFiles([]); setConsent(false)
-    setMsg({ ok: true, text: t('shared') })
-    router.refresh()
+    setMsg({ ok: true, text: r.queued ? tOff('queued') : t('shared') })
+    if (!r.queued) router.refresh()
   }
 
   const withdraw = async () => {

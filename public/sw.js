@@ -7,6 +7,13 @@ const PAGE_PATH = /^\/[a-z]{2}\/staff\/(operations|checklists\/[0-9a-f-]{36})\/?
 const PAGE_TIMEOUT_MS = 6000; // weak wifi: use the saved copy instead of waiting
 const MAX_PAGES = 30;
 const WARM_EVERY_MS = 20 * 60 * 1000;
+// Guest portal pages, kept on the guest's phone per exact link (the link carries the booking's
+// secret token, so a saved page only opens for someone who already has that link).
+const GUEST_CACHE = 'camperflow-guest-v1';
+const GUEST_META_KEY = '/__cf/guest-meta';
+const GUEST_PATH = /^\/[a-z]{2}\/guest(\/.*)?$/;
+const MAX_GUEST_PAGES = 40;
+const GUEST_WARM_EVERY_MS = 30 * 60 * 1000;
 
 // Probe once per SW lifecycle: /_next/static/development/ only exists when next dev is running.
 // next start (production build on localhost) returns 404, so IS_DEV resolves false and caching proceeds.
@@ -75,7 +82,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== PAGES_CACHE).map((k) => caches.delete(k)))
+        Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== PAGES_CACHE && k !== GUEST_CACHE).map((k) => caches.delete(k)))
       )
       .then(() => self.clients.claim())
   );
@@ -158,7 +165,7 @@ self.addEventListener('fetch', (event) => {
 
   // Page data for in-app navigation to a saved page: give up after the timeout, so Next.js
   // falls back to a normal page load, which the saved copy below can answer.
-  if (request.headers.get('RSC') === '1' && PAGE_PATH.test(url.pathname)) {
+  if (request.headers.get('RSC') === '1' && (PAGE_PATH.test(url.pathname) || GUEST_PATH.test(url.pathname))) {
     event.respondWith(withTimeout(fetch(request), PAGE_TIMEOUT_MS).catch(() => Response.error()));
     return;
   }
@@ -169,6 +176,8 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     if (PAGE_PATH.test(url.pathname)) {
       event.respondWith(savedPageFirstIfSlow(event, request, url));
+    } else if (GUEST_PATH.test(url.pathname) && url.searchParams.get('token')) {
+      event.respondWith(guestPageFirstIfSlow(event, request, url));
     } else {
       event.respondWith(fetch(request).catch(() => offlinePage()));
     }
@@ -275,6 +284,68 @@ async function offlinePage() {
   return new Response(html, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
+// ── Guest portal pages ────────────────────────────────────────────────────────
+
+const guestKey = (url) => new Request(url.origin + url.pathname.replace(/\/$/, '') + url.search);
+
+async function readGuestMeta() {
+  const res = await (await caches.open(GUEST_CACHE)).match(GUEST_META_KEY);
+  if (!res) return { pages: {}, texts: null };
+  try { return await res.json(); } catch (e) { return { pages: {}, texts: null }; }
+}
+async function writeGuestMeta(meta) {
+  await (await caches.open(GUEST_CACHE)).put(GUEST_META_KEY, new Response(JSON.stringify(meta), { headers: { 'Content-Type': 'application/json' } }));
+}
+
+async function saveGuestPage(url, res, label) {
+  const html = await res.clone().text();
+  const cache = await caches.open(GUEST_CACHE);
+  const key = guestKey(url);
+  await cache.put(key, res);
+  const meta = await readGuestMeta();
+  meta.pages[key.url] = { at: Date.now(), label: label || (meta.pages[key.url] && meta.pages[key.url].label) || null };
+  const keys = Object.keys(meta.pages).sort((a, b) => meta.pages[b].at - meta.pages[a].at);
+  for (const old of keys.slice(MAX_GUEST_PAGES)) { delete meta.pages[old]; await cache.delete(old); }
+  await writeGuestMeta(meta);
+  await saveAssets(html);
+}
+
+async function guestPageFirstIfSlow(event, request, url) {
+  const network = fetch(request);
+  event.waitUntil(network.then((res) => (isSavablePage(res) ? saveGuestPage(url, res.clone()) : null)).catch(() => {}));
+  try {
+    return await withTimeout(network.then((res) => res.clone()), PAGE_TIMEOUT_MS);
+  } catch (e) {
+    const saved = await (await caches.open(GUEST_CACHE)).match(guestKey(url), { ignoreVary: true });
+    if (saved) return saved;
+    return network.catch(() => guestOfflinePage(url));
+  }
+}
+
+/** The offline page for a guest: only the saved pages of the same booking link. */
+async function guestOfflinePage(url) {
+  let html = OFFLINE_HTML;
+  try {
+    const meta = await readGuestMeta();
+    const t = meta.texts || {};
+    const token = url.searchParams.get('token');
+    const links = [];
+    for (const key of Object.keys(meta.pages)) {
+      const u = new URL(key);
+      if (!token || u.searchParams.get('token') !== token) continue;
+      const label = meta.pages[key].label || u.pathname.split('/').pop() || 'CamperFlow';
+      links.push('<li><a data-testid="offline-saved-link" href="' + escapeHtml(u.pathname + u.search) + '">' + escapeHtml(label) + '</a></li>');
+    }
+    if (links.length) {
+      html = html.replace('<a href="/">', '<h2>' + escapeHtml(t.saved || 'Saved on this device') + '</h2><ul class="saved">' + links.join('') + '</ul><a href="/">');
+    }
+    if (t.title) html = html.replace("<h1>You're offline</h1>", '<h1>' + escapeHtml(t.title) + '</h1>');
+    if (t.body) html = html.replace("CamperFlow can't reach the server right now.<br/>Check your connection, then try again.", escapeHtml(t.body));
+    if (t.retry) html = html.replace('>Try again</a>', '>' + escapeHtml(t.retry) + '</a>');
+  } catch (e) { /* plain offline page */ }
+  return new Response(html, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
 // ── Messages from the staff app (components/staff/OfflinePagesSync.tsx) ───────
 // Handled one at a time, so "who is signed in" is settled before pages are saved.
 let messageChain = Promise.resolve();
@@ -299,6 +370,25 @@ async function handleMessage(data) {
     } else if (data.texts) {
       meta.texts = data.texts;
       await writeMeta(meta);
+    }
+    return;
+  }
+  if (data.type === 'cf-guest-warm' && Array.isArray(data.pages)) {
+    if (data.texts) { const meta = await readGuestMeta(); meta.texts = data.texts; await writeGuestMeta(meta); }
+    for (const page of data.pages.slice(0, MAX_GUEST_PAGES)) {
+      let url;
+      try { url = new URL(page.url, self.location.origin); } catch (e) { continue; }
+      if (url.origin !== self.location.origin || !GUEST_PATH.test(url.pathname) || !url.searchParams.get('token')) continue;
+      const meta = await readGuestMeta();
+      const prev = meta.pages[guestKey(url).url];
+      if (prev && Date.now() - prev.at < GUEST_WARM_EVERY_MS) {
+        if (page.label && prev.label !== page.label) { prev.label = page.label; await writeGuestMeta(meta); }
+        continue;
+      }
+      try {
+        const res = await fetch(url.href, { credentials: 'same-origin' });
+        if (isSavablePage(res)) await saveGuestPage(url, res, page.label || null);
+      } catch (e) { /* no signal: next time */ }
     }
     return;
   }

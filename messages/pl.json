@@ -2611,6 +2611,17 @@
     "dragToReorderSectionAria": "Przeciągnij sekcję, aby zmienić kolejność",
     "errorDeleteHasCompleted": "Ten szablon ma ukończone checklisty. Są przechowywane jako dokumentacja, więc szablonu nie można usunąć. Pozostaw go nieaktywnym."
   },
+  "guestOffline": {
+    "queued": "Zapisano w telefonie. Zostanie wysłane automatycznie, gdy będzie zasięg.",
+    "waiting": "W telefonie {count, plural, one {czeka # wiadomość} few {czekają # wiadomości} many {czeka # wiadomości} other {czeka # wiadomości}}. Zostaną wysłane, gdy będzie zasięg.",
+    "syncing": "Wysyłanie zapisanych ({count})…",
+    "failed": "Nie udało się wysłać {count, plural, one {# zapisanej wiadomości} other {# zapisanych wiadomości}}. Otwórz ją ponownie i sprawdź albo skontaktuj się z wypożyczalnią.",
+    "dismiss": "OK",
+    "title": "Brak zasięgu",
+    "body": "Jesteś teraz offline. Strony otwarte wcześniej nadal działają.",
+    "saved": "Zapisane w telefonie",
+    "retry": "Spróbuj ponownie"
+  },
   "offlinePages": {
     "title": "Jesteś offline",
     "body": "CamperFlow nie może teraz połączyć się z serwerem. Strony zapisane na urządzeniu nadal się otworzą.",

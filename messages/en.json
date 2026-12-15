@@ -2611,6 +2611,17 @@
     "dragToReorderSectionAria": "Drag to reorder section",
     "errorDeleteHasCompleted": "This template has completed checklists. They are kept as a record, so the template can't be deleted. Leave it inactive instead."
   },
+  "guestOffline": {
+    "queued": "Saved on your phone. It will be sent automatically as soon as you have signal.",
+    "waiting": "{count, plural, one {# message is} other {# messages are}} waiting on your phone and will be sent when you have signal.",
+    "syncing": "Sending what you saved ({count})…",
+    "failed": "{count, plural, one {# saved message} other {# saved messages}} could not be sent. Please open it again and check, or contact the rental company.",
+    "dismiss": "OK",
+    "title": "No signal",
+    "body": "You're offline right now. Pages you opened before still work.",
+    "saved": "Saved on this phone",
+    "retry": "Try again"
+  },
   "offlinePages": {
     "title": "You're offline",
     "body": "CamperFlow can't reach the server right now. Pages saved on this device still open.",

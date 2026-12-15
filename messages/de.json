@@ -2611,6 +2611,17 @@
     "dragToReorderSectionAria": "Abschnitt zum Sortieren ziehen",
     "errorDeleteHasCompleted": "Diese Vorlage hat abgeschlossene Checklisten. Sie werden als Nachweis aufbewahrt, daher kann die Vorlage nicht gelöscht werden. Lassen Sie sie stattdessen inaktiv."
   },
+  "guestOffline": {
+    "queued": "Auf Ihrem Handy gespeichert. Es wird automatisch gesendet, sobald Sie Empfang haben.",
+    "waiting": "{count, plural, one {# Nachricht wartet} other {# Nachrichten warten}} auf Ihrem Handy und {count, plural, one {wird} other {werden}} bei Empfang gesendet.",
+    "syncing": "Gespeichertes wird gesendet ({count})…",
+    "failed": "{count, plural, one {# gespeicherte Nachricht konnte} other {# gespeicherte Nachrichten konnten}} nicht gesendet werden. Bitte erneut öffnen und prüfen oder den Vermieter kontaktieren.",
+    "dismiss": "OK",
+    "title": "Kein Empfang",
+    "body": "Sie sind gerade offline. Bereits geöffnete Seiten funktionieren trotzdem.",
+    "saved": "Auf diesem Handy gespeichert",
+    "retry": "Erneut versuchen"
+  },
   "offlinePages": {
     "title": "Sie sind offline",
     "body": "CamperFlow erreicht den Server gerade nicht. Auf dem Gerät gespeicherte Seiten öffnen sich trotzdem.",

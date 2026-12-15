@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { runGuestAction } from '@/lib/offline/guestOutbox'
 import { TRANSPORTS, type ArrivalDetails, type Transport } from '@/lib/guest/tripInfo'
 
 // Guest portal PR 2 (migration 120): the guest's arrival details. Saved through
@@ -16,6 +17,7 @@ export default function ArrivalForm({ code, token, initial, locked }: {
   locked: boolean
 }) {
   const t = useTranslations('guestPortal.arrival')
+  const tOff = useTranslations('guestOffline')
   const supabase = useMemo(() => createClient(), [])
   const [form, setForm] = useState({
     arrival_time: initial?.arrival_time ?? '',
@@ -31,18 +33,17 @@ export default function ArrivalForm({ code, token, initial, locked }: {
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     setBusy(true); setMsg(null)
-    const { data, error } = await supabase.rpc('guest_save_arrival', {
-      p_code: code, p_token: token,
-      p_details: { ...form, transport: form.transport || null },
+    // No signal: kept on the phone and sent automatically later (lib/offline/guestOutbox).
+    const r = await runGuestAction(supabase, {
+      kind: 'arrival', code, token, args: { details: { ...form, transport: form.transport || null } }, files: [],
     })
     setBusy(false)
-    const r = data as { ok?: boolean; error?: string } | null
-    if (error || !r?.ok) {
-      const key = r?.error && ['locked', 'invalid_input', 'disabled'].includes(r.error) ? r.error : 'generic'
+    if (!r.ok) {
+      const key = ['locked', 'invalid_input', 'disabled'].includes(r.error) ? r.error : 'generic'
       setMsg({ ok: false, text: t(`errors.${key}`) })
       return
     }
-    setMsg({ ok: true, text: t('saved') })
+    setMsg({ ok: true, text: r.queued ? tOff('queued') : t('saved') })
   }
 
   const field: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-1)' }
