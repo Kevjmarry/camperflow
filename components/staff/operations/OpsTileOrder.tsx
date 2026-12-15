@@ -79,15 +79,15 @@ export default function OpsTileOrder({ companyId, tiles, children }: { companyId
                 style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', padding: '6px var(--space-3)', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', background: dragId === id ? 'rgb(var(--primary) / 0.08)' : 'rgb(var(--surface))', cursor: 'grab' }}>
                 <span aria-hidden style={{ color: 'rgb(var(--muted))' }}>⋮⋮</span>
                 <span style={{ flex: 1, fontSize: '14px' }}>{label(id)}</span>
-                <button type="button" className="btn btn-secondary" data-testid={`ops-arrange-up-${id}`} disabled={i === 0}
+                <button type="button" className="btn btn-secondary tap-area" data-testid={`ops-arrange-up-${id}`} disabled={i === 0}
                   aria-label={t('up', { name: label(id) })} onClick={() => move(id, -1)} style={small}>↑</button>
-                <button type="button" className="btn btn-secondary" data-testid={`ops-arrange-down-${id}`} disabled={i === current.length - 1}
+                <button type="button" className="btn btn-secondary tap-area" data-testid={`ops-arrange-down-${id}`} disabled={i === current.length - 1}
                   aria-label={t('down', { name: label(id) })} onClick={() => move(id, 1)} style={small}>↓</button>
               </li>
             ))}
           </ol>
           <div>
-            <button type="button" className="btn btn-secondary" data-testid="ops-arrange-reset" disabled={!order} onClick={() => save(null)} style={small}>
+            <button type="button" className="btn btn-secondary tap-area" data-testid="ops-arrange-reset" disabled={!order} onClick={() => save(null)} style={small}>
               {t('reset')}
             </button>
           </div>

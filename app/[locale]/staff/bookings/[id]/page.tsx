@@ -1951,7 +1951,7 @@ export default function BookingDetailPage() {
                   {/* Task: Final payment checked — only for split payment, when staff send it themselves */}
                   {hasBalanceTask && !balanceAuto && <div className="reminder-row" style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', padding: 'var(--space-3)', background: 'rgb(var(--surface) / 0.6)', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border) / 0.4)', flexWrap: 'wrap' }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)', flex: 1, minWidth: 0 }}>
-                      <button
+                      <button className="tap-area"
                         type="button"
                         aria-label={opsEnabled.balance_invoice_reminder_enabled ? t("operations.task.disableReminder") : t("operations.task.enableReminder")}
                         disabled={reminderSaving === 'balance_invoice_reminder_enabled'}
@@ -2019,7 +2019,7 @@ export default function BookingDetailPage() {
                   {/* Task: Pre-arrival WhatsApp message */}
                   <div className="reminder-row" style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', padding: 'var(--space-3)', background: 'rgb(var(--surface) / 0.6)', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border) / 0.4)', flexWrap: 'wrap' }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)', flex: 1, minWidth: 0 }}>
-                      <button
+                      <button className="tap-area"
                         type="button"
                         aria-label={opsEnabled.prearrival_reminder_enabled ? t("operations.task.disableReminder") : t("operations.task.enableReminder")}
                         disabled={reminderSaving === 'prearrival_reminder_enabled'}
@@ -2062,7 +2062,7 @@ export default function BookingDetailPage() {
                   {/* Task: Return-prep WhatsApp message */}
                   <div className="reminder-row" style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', padding: 'var(--space-3)', background: 'rgb(var(--surface) / 0.6)', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border) / 0.4)', flexWrap: 'wrap' }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)', flex: 1, minWidth: 0 }}>
-                      <button
+                      <button className="tap-area"
                         type="button"
                         aria-label={opsEnabled.return_prep_reminder_enabled ? t("operations.task.disableReminder") : t("operations.task.enableReminder")}
                         disabled={reminderSaving === 'return_prep_reminder_enabled'}
@@ -2105,7 +2105,7 @@ export default function BookingDetailPage() {
                   {/* Task: Review request WhatsApp message */}
                   <div className="reminder-row" style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', padding: 'var(--space-3)', background: 'rgb(var(--surface) / 0.6)', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border) / 0.4)', flexWrap: 'wrap' }}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)', flex: 1, minWidth: 0 }}>
-                      <button
+                      <button className="tap-area"
                         type="button"
                         aria-label={opsEnabled.review_request_reminder_enabled ? t("operations.task.disableReminder") : t("operations.task.enableReminder")}
                         disabled={reminderSaving === 'review_request_reminder_enabled'}

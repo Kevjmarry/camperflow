@@ -94,3 +94,49 @@ test('tapping the larger area around the tick box still ticks the item', async (
   await page.mouse.click(b.x + 3, b.y + 3); // the corner of the tap area, outside the visible box
   await expect(input).toBeChecked({ checked: !before, timeout: 10_000 });
 });
+
+// Operations and booking page: small buttons marked .tap-area (app/globals.css) answer a tap a
+// little above or below them on touch screens; how they look is unchanged.
+async function expectTapAreas(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const out: string[] = [];
+    let checked = 0;
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>('.tap-area'))) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || r.top < 30 || r.bottom > window.innerHeight - 30) continue;
+      const room = (44 - r.height) / 2;
+      if (room < 3) continue; // already tall enough
+      const dy = Math.min(8, room - 1);
+      for (const y of [r.top - dy, r.bottom + dy]) {
+        const hit = document.elementFromPoint(r.left + r.width / 2, y);
+        if (!hit || !(hit === el || el.contains(hit))) out.push(`${el.textContent?.trim().slice(0, 20) || el.getAttribute('aria-label') || el.tagName} at y=${Math.round(y)} hit ${hit?.tagName ?? 'nothing'}`);
+      }
+      if (++checked >= 8) break;
+    }
+    if (out.length) throw new Error(`taps beside small buttons missed: ${out.join('; ')}`);
+    return checked;
+  });
+}
+
+test('Operations and booking page: small buttons take a tap just above or below them', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/operations`);
+  test.skip(!(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)), 'not a touch screen');
+  await expect(page.locator('#ops-section-next-up')).toBeVisible({ timeout: 60_000 });
+  let checked = 0;
+  for (const el of await page.locator('.tap-area').all()) {
+    if (!(await el.isVisible())) continue;
+    await el.scrollIntoViewIfNeeded();
+    checked += await expectTapAreas(page);
+    if (checked >= 6) break;
+  }
+
+  await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
+  await expect(page.getByTestId('booking-actions')).toBeVisible({ timeout: 60_000 });
+  await page.getByTestId('booking-more-toggle').click();
+  const toggle = page.locator('#reminders .tap-area').first();
+  await expect(toggle).toBeVisible({ timeout: 20_000 });
+  await toggle.scrollIntoViewIfNeeded();
+  checked += await expectTapAreas(page);
+  expect(checked).toBeGreaterThan(0);
+});
+
