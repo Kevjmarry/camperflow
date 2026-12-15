@@ -558,6 +558,7 @@ export default function ChecklistItemsEditor({
                       {/* Section drag handle */}
                       <span
                         {...handleAttrs}
+                        className="tap-area"
                         aria-label={t('dragToReorderSectionAria')}
                         style={{
                           flexShrink: 0,

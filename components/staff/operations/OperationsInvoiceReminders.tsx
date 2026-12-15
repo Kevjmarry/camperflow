@@ -193,23 +193,24 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
 
             const mainRowContent = (
               <>
+                {/* 45 px touch tap area around the 13 px tick box; the box looks and sits the same */}
+                <label
+                  data-testid="reminder-check-target"
+                  style={{ padding: '16px', margin: '-16px', display: 'inline-flex', flexShrink: 0, cursor: isCheckable && !isLoading ? 'pointer' : 'default', pointerEvents: isCheckable ? 'auto' : 'none' }}
+                >
                 <input
                   type="checkbox"
                   disabled={!isCheckable || isLoading}
                   onChange={isCheckable ? () => markHandled(r) : undefined}
-                  style={{
-                    cursor: isCheckable && !isLoading ? 'pointer' : 'default',
-                    flexShrink: 0,
-                    visibility: isCheckable ? 'visible' : 'hidden',
-                    pointerEvents: isCheckable ? 'auto' : 'none',
-                  }}
                   aria-hidden={!isCheckable}
                   aria-label={
                     r.type === 'balance_invoice'
                       ? 'Final payment received'
                       : `Mark ${r.bookingNumber} handled`
                   }
+                  style={{ cursor: isCheckable && !isLoading ? 'pointer' : 'default', visibility: isCheckable ? 'visible' : 'hidden' }}
                 />
+                </label>
                 <div
                   className="ops-reminder-mid"
                   style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'baseline', gap: 'var(--space-2)', flexWrap: 'wrap' }}

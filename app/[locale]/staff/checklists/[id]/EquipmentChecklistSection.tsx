@@ -119,8 +119,11 @@ export default function EquipmentChecklistSection({ bookingId, instanceId, stage
           <div key={item.key} style={box} data-testid="eq-item" data-key={item.key} data-status={c?.status ?? ''} data-extra={item.extra_id}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
               {stage === 'handover' && (
-                <input type="checkbox" data-testid="eq-tick" checked={ticking[item.key] ?? !!c} disabled={readOnly} style={{ width: 20, height: 20, marginTop: 2, flexShrink: 0 }}
-                  onChange={() => { if (busy === item.key) return; setTicking((x) => ({ ...x, [item.key]: !c })); save(item, c ? null : 'ok'); }} />
+                // 44 px touch tap area around the 20 px tick box (same look and place).
+                <label data-testid="eq-tick-target" style={{ padding: '12px', margin: '-12px', display: 'inline-flex', flexShrink: 0, cursor: readOnly ? 'default' : 'pointer' }}>
+                  <input type="checkbox" data-testid="eq-tick" checked={ticking[item.key] ?? !!c} disabled={readOnly} style={{ width: 20, height: 20, marginTop: 2, flexShrink: 0 }}
+                    onChange={() => { if (busy === item.key) return; setTicking((x) => ({ ...x, [item.key]: !c })); save(item, c ? null : 'ok'); }} />
+                </label>
               )}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 <span style={{ fontWeight: 500 }}>

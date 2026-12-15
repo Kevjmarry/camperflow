@@ -636,11 +636,25 @@ export default function ChecklistItem({
                             type="button"
                             onClick={() => onFlagRemovePhoto(idx)}
                             style={{
+                              // 28 px tap area (transparent) around the same 16 px badge, same place
                               position: 'absolute',
-                              top: '-6px',
-                              right: '-6px',
+                              top: '-12px',
+                              right: '-12px',
+                              width: '28px',
+                              height: '28px',
+                              border: 'none',
+                              background: 'none',
+                              cursor: 'pointer',
+                              padding: 0,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <span style={{
                               width: '16px',
                               height: '16px',
+                              boxSizing: 'border-box',
                               borderRadius: '50%',
                               border: '1px solid #fbbf24',
                               backgroundColor: '#fff',
@@ -648,12 +662,8 @@ export default function ChecklistItem({
                               fontSize: '10px',
                               lineHeight: '14px',
                               textAlign: 'center',
-                              cursor: 'pointer',
-                              padding: 0,
                               fontWeight: 700,
-                            }}
-                          >
-                            ✕
+                            }}>✕</span>
                           </button>
                         </div>
                       );
