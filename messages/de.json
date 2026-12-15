@@ -3370,7 +3370,8 @@
         "too_many_guests": "Zu viele Reisende für dieses Fahrzeug. Bitte prüfen Sie die Anzahl der Erwachsenen und Kinder.",
         "equipment_unavailable": "Leider sind einige Ihrer Auswahlen für die gewählten Daten nicht verfügbar.",
         "extras_rules": "Einige gewählte Extras können nicht zusammen gebucht werden. Bitte prüfen Sie Ihre Auswahl.",
-        "min_stay": "Der Zeitraum ist kürzer als der Mindestaufenthalt. Bitte wählen Sie einen längeren Zeitraum."
+        "min_stay": "Der Zeitraum ist kürzer als der Mindestaufenthalt. Bitte wählen Sie einen längeren Zeitraum.",
+        "payment_unavailable": "Online-Zahlung ist gerade nicht verfügbar. Bitte versuchen Sie es in ein paar Minuten erneut."
       },
       "terms": {
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",
@@ -3473,6 +3474,19 @@
         "disabled": "Gutscheine können hier gerade nicht bestellt werden.",
         "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
       }
+    },
+    "instant": {
+      "bookNow": "Jetzt buchen",
+      "deposit": "Zahlen Sie jetzt {amount} zur Bestätigung. Der Rest ({rest}) wird später nach den Bedingungen des Vermieters bezahlt.",
+      "depositAll": "Zahlen Sie jetzt den ganzen Preis ({amount}) zur Bestätigung.",
+      "payTitle": "Ihre Termine sind 30 Minuten reserviert",
+      "payText": "Zahlen Sie die Anzahlung von {amount}, um Ihre Buchung zu bestätigen. Die Zahlung öffnet sich in einem neuen Tab.",
+      "payButton": "{amount} bezahlen",
+      "payHelp": "Sobald die Zahlung durch ist, erhalten Sie die Buchungsbestätigung per E-Mail. Ohne Zahlung innerhalb von 30 Minuten werden die Termine wieder frei.",
+      "paidTitle": "Danke, Ihre Zahlung ist eingegangen",
+      "paidText": "Ihre Buchung ist bestätigt. Die Bestätigung ist per E-Mail unterwegs.",
+      "cancelledTitle": "Zahlung nicht abgeschlossen",
+      "cancelledText": "Es wurde nichts abgebucht. Ihre Termine bleiben bis zu 30 Minuten ab der Buchung reserviert: Gehen Sie zurück zum Zahlungs-Tab oder buchen Sie erneut."
     }
   },
   "staffPricing": {
@@ -3964,7 +3978,19 @@
       "used": "Gutschein {number}: {amount} eingelöst.",
       "failed": "Gutschein {number} konnte nicht eingelöst werden; bitte im Zahlungsbereich der Buchung einlösen."
     },
-    "company": "Für Firma: {name}"
+    "company": "Für Firma: {name}",
+    "instant": {
+      "waiting": "Sofortbuchung: Der Gast zahlt gerade die Anzahlung per Karte. Geht sie durch, wird daraus von selbst eine Buchung.",
+      "paid": "Sofort gebucht: Anzahlung von {amount} per Karte bezahlt.",
+      "issueTitle": "{amount} per Karte bezahlt, aber nicht gebucht",
+      "issue": {
+        "dates_taken": "Die Termine wurden inzwischen vergeben.",
+        "not_pending": "Die Anfrage war beim Zahlungseingang schon beantwortet oder abgelaufen.",
+        "blocked_client": "Dieser Kunde ist als \"nicht vermieten\" markiert.",
+        "currency": "Die Zahlung war in einer anderen Währung als der des Unternehmens."
+      },
+      "refund": "Erstatten Sie die Zahlung in Ihrem Stripe-Dashboard oder kontaktieren Sie den Gast und buchen Sie von Hand."
+    }
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -6857,5 +6883,38 @@
     "trip": "Alles zu Ihrer Reise (Zeiten, Anfahrt, was Sie mitbringen sollten):",
     "questions": "Fragen? Antworten Sie einfach auf diese E-Mail.",
     "questionsPhone": "Fragen? Antworten Sie auf diese E-Mail oder rufen Sie uns an: {phone}"
+  },
+  "instantBooking": {
+    "title": "Sofortbuchung",
+    "help": "Gäste buchen im Widget und zahlen eine Anzahlung, und die Buchung ist sofort bestätigt, ohne Anfrage zur Freigabe. Für diese Fahrzeuge zeigt das Widget „Jetzt buchen“ statt „Buchung anfragen“.",
+    "needsTitle": "Für die Sofortbuchung brauchen Sie:",
+    "needs": {
+      "addon": "das Add-on Online-Buchung",
+      "requests": "Buchungsanfragen im Widget eingeschaltet (Seite Add-ons)",
+      "payments": "Gästezahlungen eingeschaltet (oben)",
+      "card": "Kartenzahlung eingeschaltet (oben)",
+      "connect": "Ihr Stripe-Konto verbunden (oben)"
+    },
+    "switch": "Sofortbuchung einschalten",
+    "vans": "Welche Fahrzeuge",
+    "vansAll": "Alle Fahrzeuge",
+    "vansChosen": "Nur diese Fahrzeuge",
+    "deposit": "Anzahlung bei der Buchung",
+    "depositPercent": "Prozent des Gesamtpreises",
+    "depositFixed": "Fester Betrag ({currency})",
+    "depositFull": "Der ganze Preis (100 %)",
+    "valuePercent": "Prozent",
+    "valueFixed": "Betrag ({currency})",
+    "minDays": "Nur bei Abholung in mindestens … Tagen",
+    "minDaysHelp": "Kurzfristigere Buchungen bleiben Anfragen, die Sie freigeben. 0 = immer sofort.",
+    "rest": "Der Rest wird nach Ihren Zahlungsbedingungen oben angefordert (Restzahlung vor der Abholung).",
+    "refunds": "Wenn Sie eine Sofortbuchung stornieren, erstatten Sie die Anzahlung in Ihrem Stripe-Dashboard.",
+    "saved": "Gespeichert.",
+    "errors": {
+      "deposit": "Geben Sie eine Anzahlung über 0 ein (Prozent höchstens 100).",
+      "minDays": "Die Tage müssen eine ganze Zahl von 0 bis 365 sein.",
+      "vans": "Wählen Sie mindestens ein Fahrzeug oder Alle Fahrzeuge.",
+      "save": "Die Sofortbuchung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+    }
   }
 }

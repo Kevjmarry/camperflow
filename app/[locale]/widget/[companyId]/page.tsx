@@ -8,6 +8,7 @@ import VoucherOrderForm, { type VoucherOptions } from "@/components/widget/Vouch
 import { parseDatePreselect } from "@/lib/widget/events";
 import type { PricingData } from "@/lib/booking/pricing";
 import type { RequestOptions, RequestTerms } from "@/lib/booking/requestOptions";
+import { toInstantConfig } from "@/lib/booking/instant";
 import type { WidgetVehicle, WidgetBookingSlot, WidgetBlockSlot } from "@/components/widget/WidgetTimeline";
 
 interface PageProps {
@@ -258,6 +259,15 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     if (ok === true) testToken = embed.test;
   }
 
+  // Instant booking (migration 189): "Book now" with a deposit, only where prices are shown (the
+  // deposit is part of the price) and never through a staff test link (no real payments there).
+  if (requestOptions && pricing && !testToken) {
+    const { data: instantRaw } = await publicClient.rpc("get_widget_instant", { p_company_id: companyId });
+    const instant = toInstantConfig(instantRaw);
+    if (instant) requestOptions = { ...requestOptions, instant };
+  }
+  const instantState = first(sp.instant) === "paid" ? "paid" : first(sp.instant) === "cancelled" ? "cancelled" : null;
+
   const tlBookings: WidgetBookingSlot[] = (bookingRows ?? []).map((b) => ({
     vehicleId: (b as BookingRow).vehicle_id,
     pickupAt:  (b as BookingRow).pickup_at,
@@ -312,6 +322,17 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
                 {headerSubtitle}
               </div>
             )}
+          </div>
+        )}
+
+        {/* Instant booking (189): back from Stripe Checkout (opened in its own tab). */}
+        {instantState && (
+          <div data-testid="widget-instant-result" data-state={instantState} role="status" style={{
+            marginBottom: 16, padding: "12px 14px", borderRadius: 8, fontSize: 14, lineHeight: 1.5,
+            background: instantState === "paid" ? "rgb(22 163 74 / 0.1)" : "rgb(var(--wt-brand) / 0.08)", color: "rgb(var(--wt-text))",
+          }}>
+            <div style={{ fontWeight: 600 }}>{t(instantState === "paid" ? "instant.paidTitle" : "instant.cancelledTitle")}</div>
+            <div>{t(instantState === "paid" ? "instant.paidText" : "instant.cancelledText")}</div>
           </div>
         )}
 

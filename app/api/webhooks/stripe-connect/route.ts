@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createServiceClient } from '@/lib/supabase/server'
-import { emailReceived, loadPaymentContext } from '@/lib/payments/server'
+import { emailReceived, loadPaymentContext, requestNext } from '@/lib/payments/server'
 import { emailVoucher, emailVoucherInvoiceTask, loadVoucherCompany, toVoucher } from '@/lib/vouchers/server'
+import { sendAnswerEmail } from '@/lib/booking/answerEmail'
+import { requestFollowUp } from '@/lib/booking/requestFollowUp'
 
 // Guest payments part 3 (migration 162): Stripe Connect events from the companies' own accounts.
 //   checkout.session.completed / .async_payment_succeeded → the payment is received (card);
-//     a gift voucher paid by card (184) becomes valid and its PDF goes out as after "Mark paid"
+//     a gift voucher paid by card (184) becomes valid and its PDF goes out as after "Mark paid";
+//     an instant booking's deposit (189) books the request (confirm_instant_request, total from
+//     the session the server made) and the guest gets the confirmation as after Approve
 //   charge.refunded → a card-paid deposit is marked refunded
 //   account.updated → the company's connect status (active once it can take payments)
 // Uses the service-role key (approved with "Full Stripe now"): Stripe calls without a user. Every
@@ -48,6 +52,40 @@ export async function POST(request: NextRequest) {
     if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
       const s = event.data.object as Stripe.Checkout.Session
       if (s.payment_status !== 'paid') return NextResponse.json({ received: true, pending: true })
+      const instantId = String(s.metadata?.camperflow_instant_request_id ?? '')
+      if (instantId) {
+        if (!UUID_RE.test(instantId)) return NextResponse.json({ received: true, ignored: 'unknown_request' })
+        const origin = (process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/+$/, '')
+        const ref = typeof s.payment_intent === 'string' ? s.payment_intent : s.payment_intent?.id ?? s.id
+        const { data, error } = await sb.rpc('confirm_instant_request', {
+          p_request_id: instantId, p_company_id: company.id, p_total: Number(s.metadata?.camperflow_total ?? 0),
+          p_paid: Math.round(Number(s.amount_total ?? 0)) / 100, p_currency: String(s.currency ?? ''), p_ref: ref,
+        })
+        if (error) {
+          // Not this company's request, or a bad total: nothing to retry. The money stays in Stripe.
+          if (/not_found|invalid_input/.test(error.message)) {
+            console.error('[webhooks/stripe-connect] instant request not booked', instantId, error.message)
+            return NextResponse.json({ received: true, ignored: 'instant_not_booked' })
+          }
+          throw new Error(error.message)
+        }
+        const res = data as { ok: boolean; repeat?: boolean; error?: string; booking_id?: string; booking_number?: string; payment_id?: string }
+        // Dates taken meanwhile, request no longer open, wrong currency or a blocked client: the
+        // payment is kept on the request with the issue, shown on the Requests page (refund in Stripe).
+        if (!res.ok) return NextResponse.json({ received: true, issue: res.error ?? 'failed' })
+        if (res.repeat || !res.booking_id) return NextResponse.json({ received: true, repeat: true })
+        await requestFollowUp(sb, instantId, company.id, res.booking_id)
+        await sendAnswerEmail(sb, instantId, 'confirmed', res.booking_number, { origin, bookingId: res.booking_id })
+        const ctx = await loadPaymentContext(sb, res.booking_id)
+        const p = ctx?.payments.find((x) => x.id === res.payment_id)
+        if (ctx && p) await emailReceived(ctx, p, Math.round(Number(s.amount_total ?? 0)) / 100, origin)
+        // The rest by the company's terms (the balance now for a late booking, the security deposit).
+        try {
+          const next = await requestNext(sb, res.booking_id, 'approval', origin)
+          if (!next.ok) console.error('[webhooks/stripe-connect] instant next payment failed', next.error)
+        } catch (e) { console.error('[webhooks/stripe-connect] instant next payment failed', e) }
+        return NextResponse.json({ received: true })
+      }
       const voucherId = String(s.metadata?.camperflow_voucher_id ?? '')
       if (voucherId) {
         if (!UUID_RE.test(voucherId)) return NextResponse.json({ received: true, ignored: 'unknown_voucher' })

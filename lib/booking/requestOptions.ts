@@ -1,3 +1,4 @@
+import type { InstantConfig } from './instant'
 import type { I18n } from '@/lib/booking/pricing'
 
 // Booking system PR 5: what the widget's request form gets from get_widget_request_options()
@@ -77,4 +78,6 @@ export interface RequestOptions {
   pay_in_full_days?: number | null
   /** Gift vouchers in the widget (migration 182): show the voucher code field. */
   vouchers?: boolean
+  /** Instant booking (migration 189): "Book now" with a deposit; absent = requests only. */
+  instant?: InstantConfig | null
 }

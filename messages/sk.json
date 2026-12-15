@@ -3370,7 +3370,8 @@
         "too_many_guests": "Pre toto vozidlo je príliš veľa cestujúcich. Skontrolujte počet dospelých a detí.",
         "equipment_unavailable": "Ľutujeme, niektoré z vašich výberov nie sú na vybrané dátumy k dispozícii.",
         "extras_rules": "Niektoré zvolené doplnky sa nedajú rezervovať spolu. Skontrolujte výber.",
-        "min_stay": "Termín je kratší ako minimálny pobyt. Vyberte prosím dlhší termín."
+        "min_stay": "Termín je kratší ako minimálny pobyt. Vyberte prosím dlhší termín.",
+        "payment_unavailable": "Online platba teraz nie je dostupná. Skúste to o pár minút znova."
       },
       "terms": {
         "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
@@ -3473,6 +3474,19 @@
         "disabled": "Poukazy sa tu momentálne nedajú objednať.",
         "generic": "Niečo sa pokazilo. Skúste to znova."
       }
+    },
+    "instant": {
+      "bookNow": "Rezervovať teraz",
+      "deposit": "Na potvrdenie teraz zaplaťte {amount}. Zvyšok ({rest}) zaplatíte neskôr podľa podmienok požičovne.",
+      "depositAll": "Na potvrdenie teraz zaplaťte celú cenu ({amount}).",
+      "payTitle": "Vaše termíny sú rezervované na 30 minút",
+      "payText": "Zaplaťte zálohu {amount} na potvrdenie rezervácie. Platba sa otvorí v novej karte.",
+      "payButton": "Zaplatiť {amount}",
+      "payHelp": "Po úspešnej platbe dostanete potvrdenie rezervácie e-mailom. Ak nezaplatíte do 30 minút, termíny sa uvoľnia.",
+      "paidTitle": "Ďakujeme, platba prebehla",
+      "paidText": "Vaša rezervácia je potvrdená. Potvrdenie vám príde e-mailom.",
+      "cancelledTitle": "Platba nebola dokončená",
+      "cancelledText": "Nič sa nestrhlo. Termíny zostávajú rezervované najviac 30 minút od rezervácie: vráťte sa na kartu s platbou alebo rezervujte znova."
     }
   },
   "staffPricing": {
@@ -3964,7 +3978,19 @@
       "used": "Poukaz {number}: uplatnených {amount}.",
       "failed": "Poukaz {number} sa nepodarilo uplatniť; uplatnite ho v časti Platby na rezervácii."
     },
-    "company": "Pre firmu: {name}"
+    "company": "Pre firmu: {name}",
+    "instant": {
+      "waiting": "Okamžitá rezervácia: hosť práve platí zálohu kartou. Ak platba prejde, rezervácia sa vytvorí sama.",
+      "paid": "Rezervované okamžite: záloha {amount} zaplatená kartou.",
+      "issueTitle": "Zaplatené {amount} kartou, ale rezervácia sa nevytvorila",
+      "issue": {
+        "dates_taken": "Termíny medzitým obsadil niekto iný.",
+        "not_pending": "Keď prišla platba, žiadosť už bola vybavená alebo vypršala.",
+        "blocked_client": "Tento klient je označený „neprenajímať“.",
+        "currency": "Platba bola v inej mene, než má firma."
+      },
+      "refund": "Vráťte platbu vo svojom Stripe dashboarde alebo kontaktujte hosťa a rezervujte ručne."
+    }
   },
   "staffNotifications": {
     "back": "Späť",
@@ -6857,5 +6883,38 @@
     "trip": "Všetko o vašej ceste (časy, cesta k nám, čo si vziať):",
     "questions": "Máte otázky? Stačí odpovedať na tento e-mail.",
     "questionsPhone": "Máte otázky? Odpovedzte na tento e-mail alebo nám zavolajte: {phone}"
+  },
+  "instantBooking": {
+    "title": "Okamžitá rezervácia",
+    "help": "Hostia si vo widgete zarezervujú a zaplatia zálohu a rezervácia je hneď potvrdená, bez žiadosti na schválenie. Pri týchto vozidlách widget ukáže „Rezervovať teraz“ namiesto „Požiadať o rezerváciu“.",
+    "needsTitle": "Okamžitá rezervácia potrebuje:",
+    "needs": {
+      "addon": "doplnok Online rezervácie",
+      "requests": "zapnuté žiadosti o rezerváciu vo widgete (stránka Doplnky)",
+      "payments": "zapnuté platby hostí (vyššie)",
+      "card": "zapnutú platbu kartou (vyššie)",
+      "connect": "pripojený váš Stripe účet (vyššie)"
+    },
+    "switch": "Zapnúť okamžitú rezerváciu",
+    "vans": "Ktoré vozidlá",
+    "vansAll": "Všetky vozidlá",
+    "vansChosen": "Len tieto vozidlá",
+    "deposit": "Záloha, ktorú host zaplatí pri rezervácii",
+    "depositPercent": "Percento z celkovej ceny",
+    "depositFixed": "Pevná suma ({currency})",
+    "depositFull": "Celá cena (100 %)",
+    "valuePercent": "Percento",
+    "valueFixed": "Suma ({currency})",
+    "minDays": "Len pri prevzatí aspoň o … dní",
+    "minDaysHelp": "Skoršie rezervácie zostanú žiadosťami, ktoré schvaľujete. 0 = vždy okamžite.",
+    "rest": "Zvyšok sa vyžiada podľa vašich platobných podmienok vyššie (doplatok pred prevzatím).",
+    "refunds": "Ak okamžitú rezerváciu zrušíte, zálohu vráťte vo svojom Stripe dashboarde.",
+    "saved": "Uložené.",
+    "errors": {
+      "deposit": "Zadajte zálohu vyššiu ako 0 (percento najviac 100).",
+      "minDays": "Počet dní musí byť celé číslo od 0 do 365.",
+      "vans": "Vyberte aspoň jedno vozidlo alebo Všetky vozidlá.",
+      "save": "Okamžitú rezerváciu sa nepodarilo uložiť. Skúste to znova."
+    }
   }
 }

@@ -11,6 +11,7 @@ import DriverRequirementsSection from "@/components/staff/DriverRequirementsSect
 import BookingSlotsSection from "@/components/staff/BookingSlotsSection";
 import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection";
 import PaymentSettings from "@/components/staff/company/PaymentSettings";
+import InstantBookingSettings from "@/components/staff/company/InstantBookingSettings";
 import DataExportSection from "@/components/staff/company/DataExportSection";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
 import ReminderMessageEditor from "@/components/staff/company/ReminderMessageEditor";
@@ -829,6 +830,8 @@ export default function CompanySettingsPage() {
             {company?.id && <PaymentSettings companyId={company.id} isAdmin={isAdmin} onEnabledChange={setPaymentsOn}
               balanceDays={/^\d+$/.test(formData.final_payment_due_days.trim()) ? parseInt(formData.final_payment_due_days, 10) : null}
               payInFullDays={/^\d+$/.test(formData.final_payment_urgent_days.trim()) ? parseInt(formData.final_payment_urgent_days, 10) : null} />}
+            {/* Instant booking with a deposit (migration 189): joins the page's one Save */}
+            {company?.id && <InstantBookingSettings companyId={company.id} isAdmin={isAdmin} locale={locale} />}
 
             {/* Reminders */}
             <div id="reminders">

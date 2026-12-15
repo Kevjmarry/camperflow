@@ -21,6 +21,11 @@ export interface RequestRow {
   guest_phone: string | null;
   /** Migration 188: booking for a company, typed by the guest in the widget. */
   guest_company?: { name?: string; ico?: string; dic?: string; ic_dph?: string } | null;
+  /** Migration 189: instant booking with a card deposit. */
+  instant?: boolean;
+  instant_amount?: number | null;
+  instant_paid_at?: string | null;
+  instant_issue?: "dates_taken" | "not_pending" | "blocked_client" | "currency" | null;
   message: string | null;
   locale: string;
   extras: Record<string, number>;
@@ -181,6 +186,19 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         <div data-testid={`request-family-${req.id}`} role="note"
           style={{ padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--accent) / 0.4)", background: "rgb(var(--accent) / 0.08)", fontSize: "14px" }}>
           <strong style={{ color: "rgb(var(--accent))" }}>{t("familyNote")}</strong>
+        </div>
+      )}
+      {req.instant && (req.instant_paid_at || req.status === "pending") && (
+        <div data-testid={`request-instant-${req.id}`} data-state={req.instant_issue ? "issue" : req.instant_paid_at ? "paid" : "waiting"}
+          role={req.instant_issue ? "alert" : "note"}
+          style={{ padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", fontSize: "14px",
+            border: `1px solid rgb(var(${req.instant_issue ? "--danger" : "--accent"}) / 0.4)`, background: `rgb(var(${req.instant_issue ? "--danger" : "--accent"}) / 0.08)` }}>
+          {req.instant_issue ? (
+            <>
+              <strong style={{ color: "rgb(var(--danger))" }}>{t("instant.issueTitle", { amount: money(req.instant_amount ?? null) })}</strong>
+              <span style={{ display: "block", marginTop: 2 }}>{t(`instant.issue.${req.instant_issue}`)} {t("instant.refund")}</span>
+            </>
+          ) : req.instant_paid_at ? t("instant.paid", { amount: money(req.instant_amount ?? null) }) : t("instant.waiting")}
         </div>
       )}
       <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "baseline" }}>

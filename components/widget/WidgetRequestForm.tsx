@@ -13,6 +13,7 @@ import { conflictWith, ruleProblems, type ExtraRule } from '@/lib/booking/extraR
 import { isPayInFull } from '@/lib/booking/payInFull'
 import { postWidgetEvent } from '@/lib/widget/events'
 import { getAttribution } from '@/lib/widget/attribution'
+import { depositFor, instantApplies } from '@/lib/booking/instant'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
@@ -50,7 +51,7 @@ const LABEL_STYLE: React.CSSProperties = {
   display: 'block', fontSize: 13, fontWeight: 500, color: '#374151', marginBottom: 4,
 }
 
-const SERVER_ERRORS = ['dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules', 'min_stay'] as const
+const SERVER_ERRORS = ['payment_unavailable', 'dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules', 'min_stay'] as const
 const DAY_MS = 86_400_000
 
 export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null }: Props) {
@@ -82,6 +83,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [submitted, setSubmitted] = useState(false)
   const [submittedTest, setSubmittedTest] = useState(false) // sent through the staff test link (176)
   const [error, setError] = useState('')
+  // Instant booking (migration 189): after "Book now" the guest pays the deposit on Stripe in a new tab.
+  const [payment, setPayment] = useState<{ url: string; amount: number; currency: string } | null>(null)
   // Discount code (migration 173): checked in the database; competes with the other discounts (best one wins).
   const [codeInput, setCodeInput] = useState('')
   const [codeDiscount, setCodeDiscount] = useState<(PricingDiscount & { code: string }) | null>(null)
@@ -238,6 +241,14 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     : null
   // Before dates are chosen the code just shows as accepted.
   const codeWins = !!codeDiscount && (!codeQuote || (codeQuote.ok && codeQuote.lines.some((l) => l.discountId === codeDiscount.id)))
+  // Instant booking (migration 189): "Book now" with a deposit for this van and date. With a gift
+  // voucher it stays a request (the voucher is used when the company approves). The API works the
+  // price out again on the server; this is what the guest sees.
+  const instantQuote = options.instant && quotePricing && vehicleId && pickupDate && returnDate > pickupDate
+    ? quote(quotePricing, { vehicleId, pickupDate, returnDate, extras: chosenExtras, packageId: chosenPackage || null, adults: nAdults || null, children: nChildren, packageSkip: chosenSkip, discountPercent: pricing?.rebook?.percent ?? null, autoDiscounts: true })
+    : null
+  const instantOn = !voucher && !!instantQuote?.ok && instantQuote.total > 0 && instantApplies(options.instant, vehicleId, pickupDate)
+  const instantDeposit = instantOn && instantQuote?.ok ? depositFor(options.instant!, instantQuote.total) : 0
   const applyCode = async () => {
     const code = codeInput.trim().toUpperCase()
     if (!code) return
@@ -299,10 +310,13 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           voucherCode: voucher?.code ?? null, // gift voucher (migration 182), checked again by the database
           testToken, // staff test link (176): checked by the API; the request is marked TEST and not emailed
           attribution: getAttribution(), // where the request came from (158); kept only if the company allows it
+          instant: instantOn, // instant booking (189): the API checks again and returns the payment link
         }),
       })
       const data = await res.json().catch(() => ({}))
-      if (res.ok) {
+      if (res.ok && data.instant?.url) {
+        setPayment({ url: String(data.instant.url), amount: Number(data.instant.amount), currency: String(data.instant.currency) })
+      } else if (res.ok) {
         setSubmitted(true)
         setSubmittedTest(data.test === true)
         // A staff test request is not a real lead: no "request sent" event for the website's analytics.
@@ -316,6 +330,27 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     } finally {
       setSubmitting(false)
     }
+  }
+
+  // Instant booking: the dates are held for 30 minutes while the guest pays on Stripe (its own tab:
+  // Stripe can't open inside the company's website). The booking is confirmed when the payment arrives.
+  if (payment) {
+    return (
+      <div data-testid="instant-pay-step" style={{
+        padding: '20px 24px', background: `rgb(${brandRgb} / 0.08)`, border: `1px solid rgb(${brandRgb} / 0.30)`,
+        borderRadius: 8, fontSize: 14, color: '#282828', lineHeight: 1.6, display: 'flex', flexDirection: 'column', gap: 10,
+      }}>
+        <div style={{ fontWeight: 600, fontSize: 15 }}>{t('instant.payTitle')}</div>
+        <div>{t('instant.payText', { amount: formatMoney(payment.amount, payment.currency, locale) })}</div>
+        <div>
+          <a href={payment.url} target="_blank" rel="noopener noreferrer" data-testid="instant-pay" style={{
+            display: 'inline-block', padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff', textDecoration: 'none',
+            background: `rgb(${brandRgb})`, borderRadius: 6,
+          }}>{t('instant.payButton', { amount: formatMoney(payment.amount, payment.currency, locale) })}</a>
+        </div>
+        <div style={{ fontSize: 12, color: '#6b7280' }}>{t('instant.payHelp')}</div>
+      </div>
+    )
   }
 
   if (submitted) {
@@ -719,9 +754,16 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           background: submitting ? `rgb(${brandRgb} / 0.60)` : `rgb(${brandRgb})`,
           border: 'none', borderRadius: 6, cursor: submitting ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
         }}>
-          {submitting ? t('request.submitting') : t('request.submit')}
+          {submitting ? t('request.submitting') : instantOn ? t('instant.bookNow') : t('request.submit')}
         </button>
       </div>
+      {instantOn && instantQuote?.ok && (
+        <p data-testid="instant-deposit" data-amount={instantDeposit.toFixed(2)} style={{ margin: 0, fontSize: 13, color: '#374151' }}>
+          {instantDeposit >= instantQuote.total
+            ? t('instant.depositAll', { amount: formatMoney(instantDeposit, instantQuote.currency, locale) })
+            : t('instant.deposit', { amount: formatMoney(instantDeposit, instantQuote.currency, locale), rest: formatMoney(Math.round((instantQuote.total - instantDeposit) * 100) / 100, instantQuote.currency, locale) })}
+        </p>
+      )}
       </aside>
     </form>
   )
