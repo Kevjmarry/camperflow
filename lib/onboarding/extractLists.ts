@@ -70,6 +70,9 @@ export function checkLists(raw: unknown, docs: Doc[], kinds: readonly ListKind[]
       const price = money(o.price), src = fileOf(o.quote, docs)
       const min = Number(o.min_stay)
       if (price === null || price <= 0 || !src) continue
+      // The price itself must be in the quoted line ("150", "150,00", "1 500"), never made up.
+      const digits = src.quote.replace(/(\d)[\s.,'’](?=\d{3}\b)/g, '$1').replace(/[.,]\d{1,2}\b/g, '')
+      if (!new RegExp(`(^|\\D)${Math.floor(price)}(\\D|$)`).test(digits)) continue
       out.prices.push({
         season: clip(o.season, 80), dates: clip(o.dates, 80), vehicle: clip(o.vehicle, 120), price,
         min_stay: Number.isInteger(min) && min >= 1 && min <= 365 ? min : null, quote: src.quote, file: src.file,
@@ -131,8 +134,8 @@ export async function extractLists(docs: Doc[], kinds: readonly ListKind[]): Pro
   const want: string[] = []
   if (kinds.includes('faq')) want.push(`"faq": [{"question": "...", "answer": "..."}] — questions guests ask and the company's answers. "question" copied exactly as written; "answer" the company's answer (copy it; shorten only if longer than 1500 characters).`)
   if (kinds.includes('extras')) want.push(`"extras": [{"name": "...", "price": 12.5, "per": "booking" | "day" | "free", "quote": "..."}] — optional extras or equipment the guest can add or gets free (bike rack, chairs, bedding, pet fee…). "per": "day" when charged per day or night, "booking" when once per rental, "free" when included at no charge.`)
-  if (kinds.includes('prices')) want.push(`"prices": [{"season": "...", "dates": "...", "vehicle": "...", "price": 150, "min_stay": 5, "quote": "..."}] — rental prices per night or day. "season" its name if given (e.g. "High season"), "dates" the date range as written, "vehicle" the van/model name if the price is for one van (else null), "min_stay" the minimum nights/days if stated (else null).`)
-  if (kinds.includes('vans')) want.push(`"vans": [{"name": "...", "make": "...", "model": "...", "year": 2022, "seats": 4, "berths": 4, "photo": "https://...", "quote": "..."}] — the vans/motorhomes the company rents out. "name" as the company calls it; "make" and "model" the manufacturer and model if stated (else null); "year", "seats" (travel seats) and "berths" (sleeping places) only if stated (else null). "photo" is the address from a "[photo: address | description]" line that shows this van (near its name or description), copied exactly; null if none clearly belongs to it.`)
+  if (kinds.includes('prices')) want.push(`"prices": [{"season": "...", "dates": "...", "vehicle": "...", "price": 150, "min_stay": 5, "quote": "..."}] — rental prices per night or day. "season" its name if given (e.g. "High season"), "dates" the date range as written, "vehicle" the van/model name if the price is for one van (else null), "min_stay" the minimum nights/days if stated (else null). If a van only shows a range (e.g. "110 € – 170 € / day"), return two rows for it, the lowest and the highest price, with "season" and "dates" null.`)
+  if (kinds.includes('vans')) want.push(`"vans": [{"name": "...", "make": "...", "model": "...", "year": 2022, "seats": 4, "berths": 4, "photo": "https://...", "quote": "..."}] — the vans/motorhomes the company rents out. "name" as the company calls it; "make" and "model" the manufacturer and model if stated (else null); "year", "seats" (travel seats, e.g. "6 osôb" / "6 Sitzplätze" / "6 persons" = 6) and "berths" (sleeping places, e.g. "6 lôžok" / "6 Schlafplätze" / "sleeps 6" = 6) only if stated for that van (else null); look at every van's own lines, as each van in a list usually has them. List every van; don't stop after the first few. "photo" is the address from a "[photo: address | description]" line that shows this van (near its name or description), copied exactly; null if none clearly belongs to it.`)
 
   const prompt = `You read a camper van rental company's own documents or web page to pre-fill its setup. The text can be in any language; keep names and answers in that language.
 

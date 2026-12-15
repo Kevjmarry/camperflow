@@ -10,7 +10,7 @@
 
 import { checkUrl, fetchPublic, htmlToText, type PageError } from './fetchPage'
 
-export const CRAWL_LIMITS = { maxPages: 15, maxPdfs: 3, pageChars: 8_000, totalChars: 50_000, pdfBytes: 10 * 1024 * 1024, deadlineMs: 35_000, photosPerPage: 30 }
+export const CRAWL_LIMITS = { maxPages: 20, maxPdfs: 3, pageChars: 8_000, totalChars: 50_000, pdfBytes: 10 * 1024 * 1024, deadlineMs: 35_000, photosPerPage: 30 }
 
 export type CrawlError = PageError | 'robots_blocked'
 export interface CrawlResult {
@@ -43,13 +43,20 @@ const GOOD = [
   /(karavan|obytn|vozidl|vozid|auto|van|camper|wohnmobil|fahrzeug|kamper|flot|fleet|motorhome|vehicle|model)/i,
   /(rezerv|book|buchen|vybaven|equipment|ausstattung|wyposa|extra|doplnk|príslu|prisl|zubeh)/i,
 ]
-const BAD = /(blog|news|aktuality|clanok|article|gallery|galeria|kariera|career|login|cart|kosik|privacy|cookies|gdpr|ochrana-osobnych|datenschutz|impressum|tag\/|category\/|author\/|wp-json|feed)/i
+// A rental company's site may also sell vans or show news: rental pages first, sales and news last.
+const RENTAL = /(prenaj|pren[aá]jom|po[zž]i[cč]ov|pron[aá]j|p[uů]j[cč]ov|rent|miet|vermiet|wynaj|wypo[zż]ycz|hire|verhuur|noleggio|alquiler|location)/i
+const SALE = /(predaj|kúp|kup[ia]|sale|for-sale|kaufen|verkauf|sprzeda|prodej|skladom|na-sklade|shop|eshop|obchod|predajna|predajňa|bazar|occasion|used)/i
+const NEWS = /(\b20\d\d\b|veltrh|výstav|vystav|messe|targi|event|akcia|novink|prázdnin|prazdnin|tipy|tips|ako-|how-to|prvykrat|prvýkrát)/i
+// A page listing the vans (its links are the vans' own pages, with seasonal prices).
+const VANS = /(karavan|obytn|camper|wohnmobil|motorhome|kamper|vozidl|fahrzeug|flot|fleet)/i
+const BAD = /(blog|news|aktuality|clanok|article|gallery|galeria|kariera|career|login|cart|kosik|privacy|cookies|gdpr|ochrana-osobnych|datenschutz|impressum|tag\/|category\/|author\/|wp-json|feed|moj-ucet|my-account|account|konto|ucet\/|password|heslo|wp-login|wp-admin|checkout|pokladna)/i
 
 /** How useful a link looks (higher first); -1 = skip. */
 export function scoreLink(url: string, text: string): number {
   const hay = `${decodeURIComponent(url).toLowerCase()} ${text.toLowerCase()}`
   if (BAD.test(hay)) return -1
-  return GOOD.reduce((n, re) => n + (re.test(hay) ? 1 : 0), 0)
+  const good = GOOD.reduce((n, re) => n + (re.test(hay) ? 1 : 0), 0)
+  return good + (RENTAL.test(hay) ? 3 : 0) - (SALE.test(hay) ? 3 : 0) - (NEWS.test(hay) ? 2 : 0)
 }
 
 /** Links on the page: same site (www ignored), no files, no anchors; PDFs separately. */
@@ -172,12 +179,29 @@ export async function crawlSite(raw: string): Promise<CrawlResult | { error: Cra
   const lang = (homeHtml.match(/<html\b[^>]*\slang\s*=\s*["']?([a-z]{2})/i)?.[1] ?? null)?.toLowerCase() ?? null
 
   const links = extractLinks(homeHtml, homeUrl)
-  const queue = links.pages
-    .filter((l) => l.url !== homeUrl.toString() && robotsAllows(robots, new URL(l.url).pathname))
-    .map((l, i) => ({ ...l, score: scoreLink(l.url, l.text), i }))
-    .filter((l) => l.score >= 0)
-    .sort((a, b) => b.score - a.score || a.i - b.i)
-    .slice(0, CRAWL_LIMITS.maxPages - 1)
+  // Candidates from every page read so far (so a van's own page, linked from the rental page, is
+  // found too), best first; read 5 at a time until the page limit or the time is up.
+  const tried = new Set<string>([homeUrl.toString()])
+  const candidates = new Map<string, { url: string; score: number; i: number }>()
+  let seq = 0
+  const offer = (list: { url: string; text: string }[], bonus: number) => {
+    for (const l of list) {
+      if (tried.has(l.url) || candidates.has(l.url) || !robotsAllows(robots, new URL(l.url).pathname)) continue
+      if (BAD.test(`${l.url} ${l.text}`.toLowerCase())) continue
+      candidates.set(l.url, { url: l.url, score: scoreLink(l.url, l.text) + bonus, i: seq++ })
+    }
+  }
+  // The home page's useful links (prices, terms, FAQ, contact, rental) are always read first.
+  offer(links.pages, 0)
+  for (const c of candidates.values()) {
+    const hay = decodeURIComponent(c.url).toLowerCase()
+    if (c.score > 0 && (GOOD.slice(0, 4).some((re) => re.test(hay)) || (RENTAL.test(hay) && VANS.test(hay)))) c.score += 10
+  }
+  const nextBatch = (n: number) => {
+    const best = [...candidates.values()].sort((a, b) => b.score - a.score || a.i - b.i).slice(0, n)
+    for (const b of best) { candidates.delete(b.url); tried.add(b.url) }
+    return best
+  }
 
   const first = pageText(homeHtml, homeUrl)
   const pages: { url: string; ok: boolean; text?: string }[] = [{ url: homeUrl.toString(), ok: true, text: first.text }]
@@ -185,15 +209,19 @@ export async function crawlSite(raw: string): Promise<CrawlResult | { error: Cra
   const widgets = new Set(detectBookingWidgets(homeHtml))
   const pdfLinks = new Map(links.pdfs.map((p) => [p.url, p.text]))
 
-  for (let i = 0; i < queue.length; i += 5) {
+  while (pages.length < CRAWL_LIMITS.maxPages && candidates.size > 0) {
     if (Date.now() - started > CRAWL_LIMITS.deadlineMs) break
-    const batch = await Promise.all(queue.slice(i, i + 5).map(async (l) => {
+    const batch = await Promise.all(nextBatch(Math.min(5, CRAWL_LIMITS.maxPages - pages.length)).map(async (l) => {
       const r = await fetchPublic(l.url, 'page')
       if ('error' in r || r.type.includes('text/plain')) return { url: l.url, ok: false }
       const u = new URL(r.url)
       if (bareHost(u.hostname) !== bareHost(homeUrl.hostname)) return { url: l.url, ok: false }
       const html = r.body.toString('utf-8')
-      for (const p of extractLinks(html, u).pdfs) if (!pdfLinks.has(p.url)) pdfLinks.set(p.url, p.text)
+      const found = extractLinks(html, u)
+      // Links on a rental page (its vans) rank a little higher than the same score elsewhere.
+      const where = decodeURIComponent(u.pathname)
+      offer(found.pages, (RENTAL.test(where) ? 1 : 0) + (VANS.test(where) ? 2 : 0))
+      for (const p of found.pdfs) if (!pdfLinks.has(p.url)) pdfLinks.set(p.url, p.text)
       for (const w of detectBookingWidgets(html)) widgets.add(w)
       const t = pageText(html, u)
       photos += t.photos
@@ -202,14 +230,30 @@ export async function crawlSite(raw: string): Promise<CrawlResult | { error: Cra
     pages.push(...batch)
   }
 
-  let budget = CRAWL_LIMITS.totalChars
-  const parts: string[] = []
-  for (const p of pages) {
-    if (!p.ok || !p.text || budget <= 0) continue
-    const text = p.text.slice(0, budget)
-    budget -= text.length
-    parts.push(`=== ${p.url} ===\n${text}`)
-  }
+  // Menus and footers repeat on every page: lines already seen on an earlier page are left out,
+  // and the text cap is shared fairly so the FAQ, terms and contact pages fit too.
+  const seenLines = new Set<string>()
+  const cleaned = pages.filter((p) => p.ok && p.text).map((p) => {
+    const all = p.text!.split('\n')
+    // Only lines seen on an earlier page go; a line repeated within one page ("6 lôžok" for
+    // every van in a list) stays.
+    const lines = all.filter((l) => {
+      const key = l.trim().toLowerCase()
+      return key.length < 4 || key.startsWith('[photo:') || !seenLines.has(key)
+    })
+    for (const l of all) seenLines.add(l.trim().toLowerCase())
+    return { url: p.url, text: lines.join('\n') }
+  })
+  // Pages in reading order (home, then its most useful links, then deeper pages): each keeps up
+  // to pageChars while leaving at least 1,200 characters for every page after it.
+  const caps = new Map<number, number>()
+  let left = CRAWL_LIMITS.totalChars
+  cleaned.forEach((p, k) => {
+    const cap = Math.max(0, Math.min(p.text.length, CRAWL_LIMITS.pageChars, left - 1_200 * (cleaned.length - k - 1)))
+    caps.set(k, cap)
+    left -= cap
+  })
+  const parts = cleaned.map((p, i) => `=== ${p.url} ===\n${p.text.slice(0, caps.get(i) ?? 0)}`)
 
   // Linked PDFs: terms and price lists first.
   const wanted = [...pdfLinks]

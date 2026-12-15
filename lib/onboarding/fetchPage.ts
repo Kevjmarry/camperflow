@@ -127,6 +127,12 @@ export async function fetchPublic(raw: string, mode: FetchMode = 'page', maxByte
   return { error: 'unreachable' }
 }
 
+const NAMED: Record<string, string> = {
+  euro: '€', hellip: '…', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', sbquo: '‚', ldquo: '“', rdquo: '”', bdquo: '„',
+  laquo: '«', raquo: '»', times: '×', deg: '°', copy: '©', reg: '®', trade: '™', middot: '·', bull: '•', pound: '£', yen: '¥',
+  cent: '¢', sect: '§', frac12: '½', shy: '',
+}
+
 /** Plain text of an HTML page: no scripts/styles, block elements on their own lines. */
 export function htmlToText(html: string): string {
   return html
@@ -137,6 +143,9 @@ export function htmlToText(html: string): string {
     .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#39;|&apos;/gi, "'")
     .replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Math.min(Number(n), 0x10ffff)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(Math.min(parseInt(n, 16), 0x10ffff)))
+    .replace(/&(euro|hellip|ndash|mdash|lsquo|rsquo|sbquo|ldquo|rdquo|bdquo|laquo|raquo|times|deg|copy|reg|trade|middot|bull|pound|yen|cent|sect|frac12|shy);/gi,
+      (_, n: string) => NAMED[n.toLowerCase()] ?? ' ')
     .replace(/[ \t\f\v]+/g, ' ')
     .split('\n').map((l) => l.trim()).filter(Boolean).join('\n')
     .slice(0, PAGE_LIMITS.maxChars)
