@@ -3978,7 +3978,19 @@
       "used": "Poukaz {number}: uplatněno {amount}.",
       "failed": "Poukaz {number} se nepodařilo uplatnit; uplatněte ho v části Platby u rezervace."
     },
-    "company": "Pro firmu: {name}"
+    "company": "Pro firmu: {name}",
+    "instant": {
+      "waiting": "Okamžitá rezervace: host právě platí zálohu kartou. Pokud platba projde, rezervace se vytvoří sama.",
+      "paid": "Rezervováno okamžitě: záloha {amount} zaplacena kartou.",
+      "issueTitle": "Zaplaceno {amount} kartou, ale rezervace se nevytvořila",
+      "issue": {
+        "dates_taken": "Termíny mezitím obsadil někdo jiný.",
+        "not_pending": "Když přišla platba, žádost už byla vyřízená nebo vypršela.",
+        "blocked_client": "Tento klient je označen „nepronajímat“.",
+        "currency": "Platba byla v jiné měně, než má firma."
+      },
+      "refund": "Vraťte platbu ve svém Stripe dashboardu, nebo kontaktujte hosta a rezervujte ručně."
+    }
   },
   "staffNotifications": {
     "back": "Zpět",

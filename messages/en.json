@@ -3978,7 +3978,19 @@
       "used": "Voucher {number}: {amount} used.",
       "failed": "Voucher {number} could not be used; use it from the booking's Payments box."
     },
-    "company": "For company: {name}"
+    "company": "For company: {name}",
+    "instant": {
+      "waiting": "Instant booking: the guest is paying the deposit by card. If it goes through, this becomes a booking by itself.",
+      "paid": "Booked instantly: deposit of {amount} paid by card.",
+      "issueTitle": "Paid {amount} by card, but it couldn't be booked",
+      "issue": {
+        "dates_taken": "The dates were taken in the meantime.",
+        "not_pending": "The request was already answered or had expired when the payment arrived.",
+        "blocked_client": "This client is marked \"don't rent\".",
+        "currency": "The payment was in a different currency than the company's."
+      },
+      "refund": "Refund the payment in your Stripe dashboard, or contact the guest and book them by hand."
+    }
   },
   "staffNotifications": {
     "back": "Back",

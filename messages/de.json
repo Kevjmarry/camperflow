@@ -3978,7 +3978,19 @@
       "used": "Gutschein {number}: {amount} eingelöst.",
       "failed": "Gutschein {number} konnte nicht eingelöst werden; bitte im Zahlungsbereich der Buchung einlösen."
     },
-    "company": "Für Firma: {name}"
+    "company": "Für Firma: {name}",
+    "instant": {
+      "waiting": "Sofortbuchung: Der Gast zahlt gerade die Anzahlung per Karte. Geht sie durch, wird daraus von selbst eine Buchung.",
+      "paid": "Sofort gebucht: Anzahlung von {amount} per Karte bezahlt.",
+      "issueTitle": "{amount} per Karte bezahlt, aber nicht gebucht",
+      "issue": {
+        "dates_taken": "Die Termine wurden inzwischen vergeben.",
+        "not_pending": "Die Anfrage war beim Zahlungseingang schon beantwortet oder abgelaufen.",
+        "blocked_client": "Dieser Kunde ist als \"nicht vermieten\" markiert.",
+        "currency": "Die Zahlung war in einer anderen Währung als der des Unternehmens."
+      },
+      "refund": "Erstatten Sie die Zahlung in Ihrem Stripe-Dashboard oder kontaktieren Sie den Gast und buchen Sie von Hand."
+    }
   },
   "staffNotifications": {
     "back": "Zurück",
