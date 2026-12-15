@@ -248,6 +248,7 @@ export async function POST(request: NextRequest) {
   // in the Checkout session. Not for staff test links or with a gift voucher (those stay requests).
   // The database checks the switch, van and days ahead again and shortens the date hold to 30 minutes.
   // No "request received" e-mails: the guest gets the booking confirmation once the deposit is paid.
+  let instantFallback = false
   if (body.instant === true && !testToken && !voucherCode && estimatedTotal != null && estimatedTotal > 0 && q?.ok) {
     const { data: cfgRaw } = await supabase.rpc('get_widget_instant', { p_company_id: companyId })
     const cfg = toInstantConfig(cfgRaw)
@@ -292,7 +293,11 @@ export async function POST(request: NextRequest) {
           })
         } catch (e) {
           console.error('[widget/request] instant checkout failed', e instanceof Error ? e.message : e)
-          return NextResponse.json({ error: 'payment_unavailable' }, { status: 503 })
+          // Migration 190: no card payment now, so it becomes an ordinary booking request (usual
+          // 48-hour hold and e-mails) instead of leaving the guest's own dates blocked.
+          const { data: fellBack } = await supabase.rpc('instant_fallback', { p_request_id: res.id, p_token: res.token })
+          if (fellBack !== true) return NextResponse.json({ error: 'payment_unavailable' }, { status: 503 })
+          instantFallback = true
         }
       }
     }
@@ -371,5 +376,8 @@ export async function POST(request: NextRequest) {
 
   // Quoted total for the widget's request_sent event (ad value / return on ad spend). Null when the
   // company hides prices. Never any guest personal data.
-  return NextResponse.json({ success: true, requestId: res.id, estimatedTotal, currency: estimatedTotal != null && q?.ok ? q.currency : null })
+  return NextResponse.json({
+    success: true, requestId: res.id, estimatedTotal, currency: estimatedTotal != null && q?.ok ? q.currency : null,
+    ...(instantFallback ? { instantFallback: true } : {}),
+  })
 }

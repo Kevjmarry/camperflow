@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { IMPORT_LIMITS, extractText } from '@/lib/onboarding/extractText';
-import { extractSettings, importConfigured } from '@/lib/onboarding/extractSettings';
-import { DOCS_BUCKET, DOC_MAX_READ } from '@/lib/onboarding/documents';
+import { extractSettings, importConfigured, mergeSources } from '@/lib/onboarding/extractSettings';
+import { DOCS_BUCKET, DOC_MAX_READ, WEBSITE_SUFFIX } from '@/lib/onboarding/documents';
 
 // "Your documents" (migration 168), setup step 1: reads the company's stored documents and answers
 // with suggested settings, each with the sentence it came from. Managers and admins only. The files
@@ -54,7 +54,9 @@ export async function POST(request: NextRequest) {
   // Cap the text sent per run (cost stays at a few cents).
   let budget: number = IMPORT_LIMITS.maxChars;
   const docs: { name: string; text: string }[] = [];
-  for (const { result } of results) {
+  // The company's own documents first, so a long website text never crowds out the T&Cs.
+  const ordered = [...results].sort((a, b) => Number(a.result.name.endsWith(WEBSITE_SUFFIX)) - Number(b.result.name.endsWith(WEBSITE_SUFFIX)));
+  for (const { result } of ordered) {
     if (!('text' in result) || budget <= 0) continue;
     const text = result.text.slice(0, budget);
     budget -= text.length;
@@ -66,7 +68,13 @@ export async function POST(request: NextRequest) {
   if (docs.length === 0) return NextResponse.json({ suggestions: [], files });
 
   try {
-    const suggestions = await extractSettings(docs);
+    // "Set up from your website": the website is read on its own, so where it disagrees with the
+    // T&Cs or contract the manager sees both (the documents win; the website fills the gaps).
+    const siteDocs = docs.filter((d) => d.name.endsWith(WEBSITE_SUFFIX));
+    const ownDocs = docs.filter((d) => !d.name.endsWith(WEBSITE_SUFFIX));
+    const suggestions = siteDocs.length && ownDocs.length
+      ? mergeSources(...(await Promise.all([extractSettings(ownDocs), extractSettings(siteDocs)])))
+      : await extractSettings(docs);
     const readIds = files.filter((f) => f.ok).map((f) => f.id);
     if (readIds.length) {
       await supabase.from('company_documents').update({ read_at: new Date().toISOString() }).eq('company_id', companyId).in('id', readIds);

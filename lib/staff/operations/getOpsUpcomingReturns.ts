@@ -212,14 +212,12 @@ export async function getOpsUpcomingReturns(): Promise<OpsUpcomingReturnsResult>
     (vehicleStatuses ?? []).map((v) => [v.id, ALLOWED_STATUSES.has(v.status) ? v.status as 'ready' | 'preparing' | 'on_rent' : null])
   )
 
-  const todayStart = new Date(today)
-  todayStart.setHours(0, 0, 0, 0)
+  // Calendar days in the company's time zone (the server runs in UTC).
+  const todayDay = Date.parse(dateFmt.format(today))
 
   const rows = (data ?? []).filter((b) => !bookingsWithCompletedReturn.has(b.id)).map((b) => {
-    const returnDate = new Date(b.return_at)
-    returnDate.setHours(0, 0, 0, 0)
     const daysUntil = Math.round(
-      (returnDate.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24)
+      (Date.parse(dateFmt.format(new Date(b.return_at))) - todayDay) / (1000 * 60 * 60 * 24)
     )
 
     let nights: number | null = null

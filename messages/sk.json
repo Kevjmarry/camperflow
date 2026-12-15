@@ -1090,6 +1090,7 @@
         "field": {
           "name": "Názov vozidla *",
           "registrationPlate": "Evidenčné číslo *",
+          "seats": "Miesta na sedenie",
           "make": "Značka *",
           "model": "Model *",
           "year": "Rok *",
@@ -1155,8 +1156,8 @@
       "saveError": "Nepodarilo sa uložiť. Skúste to znova.",
       "steps": {
         "documents": {
-          "title": "Nahrajte svoje dokumenty",
-          "help": "Začnite tu: nahrajte nájomné podmienky, zmluvu a cenník. CamperFlow ich prečíta a vyplní, čo dokáže, do ďalších krokov; každú hodnotu skontrolujete."
+          "title": "Prečítajte web a nahrajte dokumenty",
+          "help": "Začnite tu: zadajte adresu svojho webu a potom nahrajte zmluvné podmienky (VOP) a zmluvu. CamperFlow ich prečíta a vyplní, čo dokáže, do ďalších krokov; každú hodnotu skontrolujete."
         },
         "company": {
           "title": "Údaje o firme",
@@ -2611,6 +2612,27 @@
     "dragToReorderSectionAria": "Potiahnite pre preusporiadanie sekcie",
     "errorDeleteHasCompleted": "Táto šablóna má dokončené checklisty. Uchovávajú sa ako záznam, preto šablónu nemožno vymazať. Nechajte ju neaktívnu."
   },
+  "guestOffline": {
+    "queued": "Uložené v telefóne. Odošle sa automaticky, hneď ako budete mať signál.",
+    "waiting": "V telefóne {count, plural, one {čaká # správa} few {čakajú # správy} other {čaká # správ}}. Odošlú sa, keď budete mať signál.",
+    "syncing": "Odosielam uložené ({count})…",
+    "failed": "{count, plural, one {# uloženú správu} few {# uložené správy} other {# uložených správ}} sa nepodarilo odoslať. Otvorte ju znova a skontrolujte, alebo kontaktujte požičovňu.",
+    "dismiss": "OK",
+    "title": "Bez signálu",
+    "body": "Momentálne ste offline. Stránky, ktoré ste už otvorili, fungujú aj tak.",
+    "saved": "Uložené v telefóne",
+    "retry": "Skúsiť znova"
+  },
+  "offlinePages": {
+    "title": "Ste offline",
+    "body": "CamperFlow sa teraz nevie spojiť so serverom. Stránky uložené v zariadení sa otvoria aj tak.",
+    "saved": "Uložené v zariadení",
+    "retry": "Skúsiť znova",
+    "operations": "Prevádzka",
+    "checklist": "Checklist",
+    "handover": "Odovzdanie",
+    "return": "Vrátenie"
+  },
   "checklistDetail": {
     "backToBooking": "Späť na rezerváciu",
     "backToVehicle": "Späť na vozidlo",
@@ -2815,7 +2837,15 @@
     "vehicleDataSelectPlaceholder": "— Vybrať —",
     "vehicleDataFull": "Plné",
     "vehicleDataEmpty": "Prázdne",
-    "offlineBanner": "Ste offline — tento kontrolný zoznam je iba na čítanie. Znovu sa pripojte na vykonanie zmien.",
+    "offlineBanner": "Bez pripojenia — pokračujte v práci. Zmeny sa ukladajú v zariadení a odošlú sa, keď sa pripojenie obnoví.",
+    "offline": {
+      "waiting": "Uložené v zariadení: {count, plural, one {# zmena} few {# zmeny} other {# zmien}}. Odošlú sa automaticky.",
+      "syncing": "Odosielam uložené zmeny ({count})…",
+      "hold": "Všetko je uložené v zariadení. Checklist sa dokončí sám, keď sa pripojenie obnoví — nechajte túto stránku otvorenú.",
+      "holdCancel": "Zrušiť",
+      "failed": "Server neprijal {count, plural, one {# uloženú zmenu} few {# uložené zmeny} other {# uložených zmien}}. Skontrolujte checklist a zadajte ich znova.",
+      "dismiss": "OK"
+    },
     "extrasHandedOverTitle": "Odovzdané doplnky",
     "extrasHandedOverItem": "{name} odovzdané",
     "extrasReturnedTitle": "Vrátené doplnky",
@@ -3371,7 +3401,7 @@
         "equipment_unavailable": "Ľutujeme, niektoré z vašich výberov nie sú na vybrané dátumy k dispozícii.",
         "extras_rules": "Niektoré zvolené doplnky sa nedajú rezervovať spolu. Skontrolujte výber.",
         "min_stay": "Termín je kratší ako minimálny pobyt. Vyberte prosím dlhší termín.",
-        "payment_unavailable": "Online platba teraz nie je dostupná. Skúste to o pár minút znova."
+        "payment_unavailable": "Online platba teraz nie je dostupná. Termíny vám držíme 30 minút: skúste to potom znova alebo rezervujte priamo u požičovne."
       },
       "terms": {
         "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
@@ -3486,7 +3516,8 @@
       "paidTitle": "Ďakujeme, platba prebehla",
       "paidText": "Vaša rezervácia je potvrdená. Potvrdenie vám príde e-mailom.",
       "cancelledTitle": "Platba nebola dokončená",
-      "cancelledText": "Nič sa nestrhlo. Termíny zostávajú rezervované najviac 30 minút od rezervácie: vráťte sa na kartu s platbou alebo rezervujte znova."
+      "cancelledText": "Nič sa nestrhlo. Termíny zostávajú rezervované najviac 30 minút od rezervácie: vráťte sa na kartu s platbou alebo rezervujte znova.",
+      "fallback": "Online platba práve nebola dostupná, preto sme namiesto toho odoslali vašu žiadosť o rezerváciu. Požičovňa vám odpovie e-mailom; nič sa nestrhlo."
     }
   },
   "staffPricing": {
@@ -6164,18 +6195,48 @@
         "todo": "Časté otázky pre hostí: pridajte otázky nájdené vo vašich dokumentoch.",
         "link": "Otvoriť Obsah pre hostí"
       }
+    },
+    "website": {
+      "title": "Alebo použite svoj web",
+      "help": "Zadajte adresu svojho webu. CamperFlow prečíta úvodnú stránku a až 14 užitočných stránok (ceny, vozidlá, podmienky, FAQ, kontakt) a uloží text ako dokument, spolu s PDF obchodných podmienok alebo cenníka, ak sú tam odkazy. Potom nižšie stlačte Prečítať; aj ceny, doplnky, FAQ a vozidlá sa dajú z neho vyplniť. Nič sa nezmení, kým to neodškrtnete.",
+      "read": "Prečítať môj web",
+      "reading": "Čítam váš web…",
+      "saved": "Uložené: {pages, plural, one {# stránka} few {# stránky} other {# stránok}}, {pdfs, plural, =0 {žiadne PDF} one {# PDF} other {# PDF}}, {photos, plural, one {# fotka} few {# fotky} other {# fotiek}}. Nájdete to nižšie medzi dokumentmi: stlačte Prečítať a uvidíte, čo sa našlo.",
+      "errors": {
+        "bad_url": "Skontrolujte adresu, napr. https://www.vasafirma.sk.",
+        "blocked_url": "Túto adresu CamperFlow nevie otvoriť. Použite verejnú adresu svojho webu.",
+        "robots_blocked": "Váš web žiada automatické čítačky, aby ho nečítali (robots.txt), preto ho CamperFlow nečítal.",
+        "unreachable": "Váš web sa nepodarilo otvoriť. Skontrolujte adresu a skúste znova.",
+        "too_large": "Stránka je na čítanie príliš veľká.",
+        "not_html": "Na vašom webe sa nenašiel čitateľný text.",
+        "limit": "Váš web sa dá prečítať {max}-krát za deň. Skúste to zajtra.",
+        "failed": "Čítanie webu sa nepodarilo. Skúste znova."
+      },
+      "widget": "Váš web používa na rezervácie {tools}. Ceny, sezóny a doplnky sa načítavajú v tomto rezervačnom okne, preto ich CamperFlow z vášho webu neprečíta. Nahrajte vyššie svoj cenník alebo ich zadajte na stránke Ceny.",
+      "widgetLink": "Prejsť na Ceny",
+      "clash": "Váš web uvádza: {value}.",
+      "clashHelp": "Predvolene platia vaše dokumenty, pretože ich hostia podpisujú. Ak má pravdu web, použite jeho hodnotu (a upravte dokumenty).",
+      "useSite": "Použiť hodnotu z webu",
+      "have": {
+        "website": "Web prečítaný",
+        "terms": "VOP",
+        "contract": "Nájomná zmluva"
+      },
+      "alsoUpload": "Nižšie nahrajte aj svoje VOP a nájomnú zmluvu: hostia ich podpisujú, takže kde sa líšia od webu, CamperFlow použije dokumenty a rozdiel vám ukáže."
     }
   },
   "foundLists": {
     "title": {
       "faq": "Vyplniť FAQ za vás",
       "extras": "Doplnky nájdené vo vašich dokumentoch",
-      "prices": "Ceny nájdené vo vašich dokumentoch"
+      "prices": "Ceny nájdené vo vašich dokumentoch",
+      "vans": "Vozidlá nájdené na vašom webe"
     },
     "help": {
       "faq": "CamperFlow prečíta vaše nahrané dokumenty alebo stránku FAQ na vašom webe a vypíše nájdené otázky. Označte ✓ čo chcete, ✗ čo nie.",
       "extras": "Prečíta vaše nahrané dokumenty (VOP, cenník) a vypíše doplnky s cenou. Označené sa pridajú k vašim doplnkom.",
-      "prices": "Prečíta vaše nahrané dokumenty (cenník, VOP) a vypíše nájdené ceny. Pri každej skontrolujte vozidlo a sezónu."
+      "prices": "Prečíta vaše nahrané dokumenty (cenník, VOP) a vypíše nájdené ceny. Pri každej skontrolujte vozidlo a sezónu.",
+      "vans": "Prečíta váš web (uložený vo Vašich dokumentoch) a vaše dokumenty a vypíše nájdené vozidlá aj s fotkou. Odškrtnuté vozidlá sa pridajú do vašej flotily a ich fotka sa skopíruje do CamperFlow."
     },
     "fromDocs": "Hľadať v mojich dokumentoch",
     "fromUrl": "Importovať z webu",
@@ -6189,7 +6250,8 @@
     "add": {
       "faq": "{count, plural, one {Pridať # otázku} few {Pridať # otázky} other {Pridať # otázok}}",
       "extras": "{count, plural, one {Vytvoriť # doplnok} few {Vytvoriť # doplnky} other {Vytvoriť # doplnkov}}",
-      "prices": "{count, plural, one {Vyplniť # cenu} few {Vyplniť # ceny} other {Vyplniť # cien}}"
+      "prices": "{count, plural, one {Vyplniť # cenu} few {Vyplniť # ceny} other {Vyplniť # cien}}",
+      "vans": "{count, plural, one {Pridať # vozidlo} few {Pridať # vozidlá} other {Pridať # vozidiel}}"
     },
     "errors": {
       "bad_url": "Skontrolujte adresu: musí začínať http:// alebo https://.",
@@ -6200,7 +6262,13 @@
       "no_documents": "Zatiaľ nie sú nahrané žiadne dokumenty. Nahrajte ich v Obchodné podmienky a zmluvy → Vaše dokumenty.",
       "not_configured": "Čítanie teraz nie je dostupné.",
       "failed": "Čítanie sa nepodarilo. Skúste znova.",
-      "price": "Skontrolujte ceny: každá potrebuje sumu nad 0 (alebo Zadarmo)."
+      "price": "Skontrolujte ceny: každá potrebuje sumu nad 0 (alebo Zadarmo).",
+      "vanFields": "„{name}“: zadajte názov, značku a model.",
+      "vanYear": "„{name}“: zadajte rok výroby (4 číslice).",
+      "vanExists": "Vozidlo s názvom „{name}“ už máte. Zmeňte názov alebo ho vynechajte.",
+      "vanLimit": "Dosiahli ste limit vozidiel vášho plánu. Ďalšie vozidlá pridáte vo Fakturácii.",
+      "vanFailed": "„{name}“ sa nepodarilo pridať. Skúste znova.",
+      "vanPhoto": "{count, plural, one {# fotku} few {# fotky} other {# fotiek}} sa nepodarilo skopírovať. Pridajte ich na stránke vozidla."
     },
     "fields": {
       "question": "Otázka",
@@ -6211,7 +6279,13 @@
       "vehicle": "Vozidlo",
       "allVans": "Všetky vozidlá",
       "season": "Sezóna",
-      "minNights": "Minimum nocí"
+      "minNights": "Minimum nocí",
+      "vanName": "Názov vozidla",
+      "make": "Značka",
+      "model": "Model",
+      "year": "Rok výroby",
+      "seats": "Miesta na sedenie",
+      "berths": "Miesta na spanie"
     },
     "per": {
       "free": "Zadarmo (v cene)",

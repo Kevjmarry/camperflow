@@ -44,6 +44,8 @@ import { useHandoverCompletion } from './useHandoverCompletion';
 import { useReturnCompletion } from './useReturnCompletion';
 import { isLockError, parseSyncError, getPickupAuditDisplayLabel, getReturnAuditDisplayLabel } from './helpers';
 import { saveChecklistSnapshot, loadChecklistSnapshot } from '@/lib/offline/checklist-cache';
+import { runWrite, getUserIdOffline, isKnownOffline, flushScope, subscribeOutbox, pendingFor, type OutboxOp, type WriteError as OutboxWriteError } from '@/lib/offline/outbox';
+import OfflineSyncBar from './OfflineSyncBar';
 import { isHandoverStage, isHandoverOrReturn } from '@/lib/checklists/handoverStage';
 import { noDepositNeeded } from '@/lib/checklists/freeStayDeposit';
 
@@ -122,6 +124,10 @@ export default function ChecklistDetailClient({
   const focusItemId = searchParams.get('focusItem') ?? searchParams.get('itemId') ?? null;
 
   const supabase = createClient();
+  // Writes go through the offline outbox: sent now, or kept on this device until the connection is back.
+  const writeOffline = (op: OutboxOp) => runWrite(supabase, instance.id, op);
+  // With no connection router.refresh() makes Next.js reload the page, which then can't open.
+  const refreshIfOnline = () => { if (!isKnownOffline()) router.refresh(); };
 
   // ── Core state ───────────────────────────────────────────────────────────────
   const [localItems, setLocalItems] = useState(initialItems);
@@ -321,17 +327,22 @@ export default function ChecklistDetailClient({
     setSaveStatus(`meta:${key}`, 'saving');
 
     let written: unknown;
+    let queued = false;
     const run = async (): Promise<{ error: PostgrestError | null }> => {
       try {
         // Newest local value for this key — coalesces rapid edits.
         const localValue = staffMetaRef.current[key];
         written = localValue;
         // Migration 149: the database merges this one key, so other keys are never overwritten.
-        const { data: updated, error } = await supabase.rpc('patch_booking_staff_meta', {
+        // No connection: kept on this device and sent later (lib/offline/outbox).
+        const res = await writeOffline({ kind: 'rpc', fn: 'patch_booking_staff_meta', args: {
           p_booking_id: bookingId,
           p_key: key,
           p_value: localValue === undefined ? null : localValue,
-        });
+        } });
+        if (res.queued) { queued = true; return { error: null }; }
+        const { data: updated } = res;
+        const error = res.error as PostgrestError | null;
         if (error) return { error };
         if (!updated || typeof updated !== 'object') return { error: noRowsError() };
         const newMeta = updated as Record<string, unknown>;
@@ -352,7 +363,7 @@ export default function ChecklistDetailClient({
         setSaveStatus(`meta:${key}`, 'error', () => { void patchStaffMeta(key, staffMetaRef.current[key]); });
       } else if (metaPendingRef.current[key] === 0) {
         setSaveStatus(`meta:${key}`, null);
-        if (stableStringify(written) === stableStringify(dirtyMetaRef.current[key])) {
+        if (!queued && stableStringify(written) === stableStringify(dirtyMetaRef.current[key])) {
           dirtyMetaConfirmedAtRef.current[key] = Date.now();
         }
       }
@@ -375,9 +386,11 @@ export default function ChecklistDetailClient({
     setSaveStatus(`note:${itemId}`, 'saving');
     const run = async () => {
       let error: PostgrestError | null;
+      let queued = false;
       try {
-        const res = await supabase.from('checklist_instance_items').update({ notes }).eq('id', itemId).select('id');
-        error = res.error ?? (!res.data || res.data.length === 0 ? noRowsError() : null);
+        const res = await writeOffline({ kind: 'update', table: 'checklist_instance_items', id: itemId, patch: { notes } });
+        queued = res.queued;
+        error = (res.error as PostgrestError | null) ?? (!queued && (!Array.isArray(res.data) || res.data.length === 0) ? noRowsError() : null);
       } catch (e) {
         error = thrownError(e);
       }
@@ -387,7 +400,7 @@ export default function ChecklistDetailClient({
         setSaveStatus(`note:${itemId}`, 'error', () => { void saveNote(itemId); });
       } else if (latestNotesRef.current[itemId] === notes && !noteTimersRef.current[itemId]) {
         setSaveStatus(`note:${itemId}`, null);
-        confirmItemFields([itemId], { notes });
+        if (!queued) confirmItemFields([itemId], { notes });
       }
     };
     const p = (noteChainRef.current[itemId] ?? Promise.resolve()).then(run);
@@ -575,7 +588,8 @@ export default function ChecklistDetailClient({
     !!instance.booking_id &&
     isHandoverOrReturn(instance.checklist_type) &&
     instance.bookings?.status === 'completed';
-  const isReadOnly = isChecklistLocked || localInstance.status === 'completed' || isOffline;
+  // No connection does not lock the checklist: changes are kept on this device (lib/offline/outbox).
+  const isReadOnly = isChecklistLocked || localInstance.status === 'completed';
 
   // Once completed, staff can still append new photos/notes — just not touch anything that
   // existed before completion. Blocked by the same booking-completed lock and offline as
@@ -874,9 +888,9 @@ export default function ChecklistDetailClient({
     const allChecked = initialItems.every((it) => it.checked);
     const alreadyComplete = instance.status === 'completed';
     if (allChecked === alreadyComplete) return;
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (!user) return;
-      syncInstanceStatus(initialItems, user.id, initialItems, instance);
+    getUserIdOffline(supabase).then((uid) => {
+      if (!uid) return;
+      syncInstanceStatus(initialItems, uid, initialItems, instance);
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -1001,10 +1015,7 @@ export default function ChecklistDetailClient({
     const current = !!(localInstance as any)[field];
     const newValue = !current;
     setLocalInstance((prev) => ({ ...prev, [field]: newValue }));
-    const { error } = await supabase
-      .from('checklist_instances')
-      .update({ [field]: newValue })
-      .eq('id', instance.id);
+    const { error } = await writeOffline({ kind: 'update', table: 'checklist_instances', id: instance.id, patch: { [field]: newValue } });
     if (error) {
       setLocalInstance((prev) => ({ ...prev, [field]: current }));
       setSyncError(parseSyncError(error, 'status_sync_failed'));
@@ -1014,14 +1025,14 @@ export default function ChecklistDetailClient({
     const isPending = localInstance.status === 'pending' || localInstance.status === 'not_started';
     if (newValue && isPending) {
       const now = new Date().toISOString();
-      const { data: { user } } = await supabase.auth.getUser();
+      const userId = await getUserIdOffline(supabase);
       const statusUpdate = {
         status: 'in_progress',
         started_at: localInstance.started_at ?? now,
-        started_by: localInstance.started_by ?? (user?.id ?? null),
+        started_by: localInstance.started_by ?? userId,
       };
       setLocalInstance((prev) => ({ ...prev, ...statusUpdate }));
-      await supabase.from('checklist_instances').update(statusUpdate).eq('id', instance.id);
+      await writeOffline({ kind: 'update', table: 'checklist_instances', id: instance.id, patch: statusUpdate });
     }
   };
 
@@ -1034,10 +1045,7 @@ export default function ChecklistDetailClient({
     const current = !!(localInstance as any)[field];
     const newValue = !current;
     setLocalInstance((prev) => ({ ...prev, [field]: newValue }));
-    const { error } = await supabase
-      .from('checklist_instances')
-      .update({ [field]: newValue })
-      .eq('id', instance.id);
+    const { error } = await writeOffline({ kind: 'update', table: 'checklist_instances', id: instance.id, patch: { [field]: newValue } });
     if (error) {
       setLocalInstance((prev) => ({ ...prev, [field]: current }));
       setSyncError(parseSyncError(error, 'status_sync_failed'));
@@ -1046,14 +1054,14 @@ export default function ChecklistDetailClient({
     const isPending = localInstance.status === 'pending' || localInstance.status === 'not_started';
     if (newValue && isPending) {
       const now = new Date().toISOString();
-      const { data: { user } } = await supabase.auth.getUser();
+      const userId = await getUserIdOffline(supabase);
       const statusUpdate = {
         status: 'in_progress',
         started_at: localInstance.started_at ?? now,
-        started_by: localInstance.started_by ?? (user?.id ?? null),
+        started_by: localInstance.started_by ?? userId,
       };
       setLocalInstance((prev) => ({ ...prev, ...statusUpdate }));
-      await supabase.from('checklist_instances').update(statusUpdate).eq('id', instance.id);
+      await writeOffline({ kind: 'update', table: 'checklist_instances', id: instance.id, patch: statusUpdate });
     }
   };
 
@@ -1061,10 +1069,7 @@ export default function ChecklistDetailClient({
     if (isReadOnly) return;
     const prev = localInstance.return_deposit_status;
     setLocalInstance((prev) => ({ ...prev, return_deposit_status: value }));
-    const { error } = await supabase
-      .from('checklist_instances')
-      .update({ return_deposit_status: value })
-      .eq('id', instance.id);
+    const { error } = await writeOffline({ kind: 'update', table: 'checklist_instances', id: instance.id, patch: { return_deposit_status: value } });
     if (error) {
       setLocalInstance((p) => ({ ...p, return_deposit_status: prev }));
       setSyncError(parseSyncError(error, 'status_sync_failed'));
@@ -1073,14 +1078,14 @@ export default function ChecklistDetailClient({
     const isPending = localInstance.status === 'pending' || localInstance.status === 'not_started';
     if (isPending) {
       const now = new Date().toISOString();
-      const { data: { user } } = await supabase.auth.getUser();
+      const userId = await getUserIdOffline(supabase);
       const statusUpdate = {
         status: 'in_progress',
         started_at: localInstance.started_at ?? now,
-        started_by: localInstance.started_by ?? (user?.id ?? null),
+        started_by: localInstance.started_by ?? userId,
       };
       setLocalInstance((p) => ({ ...p, ...statusUpdate }));
-      await supabase.from('checklist_instances').update(statusUpdate).eq('id', instance.id);
+      await writeOffline({ kind: 'update', table: 'checklist_instances', id: instance.id, patch: statusUpdate });
     }
   };
 
@@ -1095,14 +1100,14 @@ export default function ChecklistDetailClient({
     const isPending = localInstance.status === 'pending' || localInstance.status === 'not_started';
     if (!isPending) return;
     const now = new Date().toISOString();
-    const { data: { user } } = await supabase.auth.getUser();
+    const userId = await getUserIdOffline(supabase);
     const statusUpdate = {
       status: 'in_progress',
       started_at: localInstance.started_at ?? now,
-      started_by: localInstance.started_by ?? (user?.id ?? null),
+      started_by: localInstance.started_by ?? userId,
     };
     setLocalInstance((prev) => ({ ...prev, ...statusUpdate }));
-    await supabase.from('checklist_instances').update(statusUpdate).eq('id', instance.id);
+    await writeOffline({ kind: 'update', table: 'checklist_instances', id: instance.id, patch: statusUpdate });
   };
 
   // ── Return: save vehicle intake field into bookings.staff_metadata.return_vehicle_data ──
@@ -1263,9 +1268,8 @@ export default function ChecklistDetailClient({
     const unique = `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
     const path = `${companyId}/${bookingId}_${customerSurname}/${instance.checklist_type}/${group}/${unique}.jpg`;
     // ID document photos go to the private bucket (migration 104).
-    const { error } = await supabase.storage
-      .from(bucketForGroup(group))
-      .upload(path, compressed, { contentType: 'image/jpeg', upsert: false });
+    // No connection: the photo is kept on this device and uploaded later; it shows from the device meanwhile.
+    const { error } = await writeOffline({ kind: 'upload', bucket: bucketForGroup(group), path, blob: compressed, contentType: 'image/jpeg' });
     if (error) {
       console.error('uploadEvidencePhoto: storage upload failed', { group, error: { message: error?.message } });
       setSyncError(parseSyncError(error, 'item_update_failed'));
@@ -1349,7 +1353,8 @@ export default function ChecklistDetailClient({
       )
     );
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const uid = await getUserIdOffline(supabase);
+    const user = uid ? { id: uid } : null;
     if (!user) {
       revertChecked([itemId], prevItems);
       return;
@@ -1380,11 +1385,9 @@ export default function ChecklistDetailClient({
     const checkPatch = { checked: newChecked, checked_at: newChecked ? now : null, checked_by: newChecked ? uid : null };
     markItemDirty(itemId, checkPatch);
     setLocalItems((cur) => cur.map((it) => (it.id === itemId ? { ...it, ...checkPatch } : it)));
-    const { error: itemError } = await supabase
-      .from('checklist_instance_items')
-      .update(checkPatch)
-      .eq('id', itemId);
-    if (!itemError) confirmItemFields([itemId], checkPatch);
+    const itemRes = await writeOffline({ kind: 'update', table: 'checklist_instance_items', id: itemId, patch: checkPatch });
+    const itemError = itemRes.error;
+    if (!itemError && !itemRes.queued) confirmItemFields([itemId], checkPatch);
 
     if (itemError) {
       revertChecked([itemId], prevItems);
@@ -1416,12 +1419,12 @@ export default function ChecklistDetailClient({
           .eq('id', itemId);
         return;
       }
-      router.refresh();
+      refreshIfOnline();
     } catch {
       // Roll back only what this action changed — initialItems may be older than other local edits.
       revertChecked([itemId], prevItems);
       setLocalInstance(prevInstance);
-      router.refresh();
+      refreshIfOnline();
     }
   };
 
@@ -1435,7 +1438,8 @@ export default function ChecklistDetailClient({
     const confirmed = confirm(t('completeSectionConfirm', { section: sectionName }));
     if (!confirmed) return;
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const uid = await getUserIdOffline(supabase);
+    const user = uid ? { id: uid } : null;
     if (!user) return;
 
     const now = new Date().toISOString();
@@ -1461,11 +1465,14 @@ export default function ChecklistDetailClient({
     const checkPatch = { checked: true, checked_at: now, checked_by: uid };
     uncheckedIds.forEach((id) => markItemDirty(id, checkPatch));
     setLocalItems((cur) => cur.map((it) => (uncheckedIds.includes(it.id) ? { ...it, ...checkPatch } : it)));
-    const { error: itemError } = await supabase
-      .from('checklist_instance_items')
-      .update(checkPatch)
-      .in('id', uncheckedIds);
-    if (!itemError) confirmItemFields(uncheckedIds, checkPatch);
+    let itemError: OutboxWriteError | null = null;
+    let anyQueued = false;
+    for (const id of uncheckedIds) {
+      const res = await writeOffline({ kind: 'update', table: 'checklist_instance_items', id, patch: checkPatch });
+      if (res.queued) anyQueued = true;
+      if (res.error) { itemError = res.error; break; }
+    }
+    if (!itemError && !anyQueued) confirmItemFields(uncheckedIds, checkPatch);
 
     if (itemError) {
       revertChecked(uncheckedIds, prevItems);
@@ -1497,11 +1504,11 @@ export default function ChecklistDetailClient({
         );
         return;
       }
-      router.refresh();
+      refreshIfOnline();
     } catch {
       revertChecked(uncheckedIds, prevItems);
       setLocalInstance(prevInstance);
-      router.refresh();
+      refreshIfOnline();
     }
   };
 
@@ -1540,10 +1547,26 @@ export default function ChecklistDetailClient({
     revert?.();
   };
 
+  // Completing waits until every change kept on this device has been sent, so the server
+  // checks the full checklist. It then finishes by itself if the page is still open.
+  const [offlineHold, setOfflineHold] = useState<{ proceed: () => Promise<void> } | null>(null);
+  useEffect(() => {
+    if (!offlineHold) return;
+    let fired = false;
+    const check = () => {
+      if (fired || pendingFor(instance.id).length > 0) return;
+      fired = true;
+      setOfflineHold(null);
+      void offlineHold.proceed();
+    };
+    return subscribeOutbox(check);
+  }, [offlineHold, instance.id]);
+
   const withSavesFlushed = async (proceed: () => Promise<void>) => {
     completedWithUnsavedRef.current = false;
     const ok = await flushPendingSaves();
     if (!ok) { setUnsavedWarning({ proceed }); return; }
+    if (!(await flushScope(supabase, instance.id))) { setOfflineHold({ proceed }); return; }
     await proceed();
   };
 
@@ -1638,6 +1661,7 @@ export default function ChecklistDetailClient({
     return (
       <EquipmentChecklistSection
         bookingId={instance.booking_id}
+        instanceId={instance.id}
         stage={stage}
         readOnly={isReadOnly}
         fallback={legacy ?? null}
@@ -1746,7 +1770,7 @@ export default function ChecklistDetailClient({
     noteSaveState: saveStatus[`note:${item.id}`] ?? null,
     onRetryNoteSave: () => { void saveNote(item.id); },
     issuePhotoUrls: (item.issue_photo_paths ?? []).map(
-      (p) => supabase.storage.from('checklist-evidence').getPublicUrl(p).data.publicUrl
+      (p) => evidenceUrl(supabase, p)
     ),
     canAddSupplementaryNote: canAddSupplementaryEvidence,
     supplementaryNotes: activityLog.filter((a) => a.kind === 'note' && a.item_id === item.id),
@@ -1779,6 +1803,7 @@ export default function ChecklistDetailClient({
         contextLine={contextLine}
       />
 
+      <OfflineSyncBar scope={instance.id} holding={offlineHold !== null} onCancelHold={() => { setOfflineHold(null); abandonPendingToggle(); }} />
       <ChecklistBanners
         isChecklistLocked={isChecklistLocked}
         lockNotice={lockNotice}

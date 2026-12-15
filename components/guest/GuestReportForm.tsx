@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import { FUEL_LEVELS, MAX_PHOTOS, MIN_PHOTOS, isVehiclePhotos, uploadGuestPhotos, type ReportKind } from '@/lib/guest/reports'
+import { FUEL_LEVELS, MAX_PHOTOS, MIN_PHOTOS, isVehiclePhotos, type ReportKind } from '@/lib/guest/reports'
+import { runGuestAction } from '@/lib/offline/guestOutbox'
 
 // Guest portal PR 5 (migration 123): one form per kind (problem, out-of-hours return, lost item).
 // Photos go up through single-use tickets (no guest account); the report is checked again in
@@ -14,6 +15,7 @@ const ERRORS = ['closed', 'invalid_input', 'too_many', 'already_sent', 'photos',
 
 export default function GuestReportForm({ code, token, kind }: { code: string; token: string; kind: ReportKind }) {
   const t = useTranslations('guestPortal.reports')
+  const tOff = useTranslations('guestOffline')
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
   const [files, setFiles] = useState<File[]>([])
@@ -48,28 +50,20 @@ export default function GuestReportForm({ code, token, kind }: { code: string; t
     const problem = valid()
     if (problem) { setMsg({ ok: false, text: problem }); return }
     setBusy(true); setMsg(null)
-    const up = await uploadGuestPhotos(supabase, code, token, kind, files)
-    if ('error' in up) {
-      setBusy(false)
-      setMsg({ ok: false, text: t(`errors.${ERRORS.includes(up.error) ? up.error : 'generic'}`) })
-      return
-    }
     const details = kind === 'problem' ? { urgency, description: description.trim() }
       : kind === 'lost_item' ? { description: description.trim(), where: where.trim() }
       : isVehiclePhotos(kind) ? { note: note.trim() }
       : { km: km.trim(), fuel, keys_in_box: true, note: note.trim() }
-    const { data, error } = await supabase.rpc('guest_submit_report', {
-      p_code: code, p_token: token, p_kind: kind, p_details: details, p_photos: up.paths,
-    })
+    // No signal: kept on the phone (photos too) and sent automatically later (lib/offline/guestOutbox).
+    const r = await runGuestAction(supabase, { kind: 'report', code, token, args: { kind, details }, files })
     setBusy(false)
-    const r = data as { ok?: boolean; error?: string } | null
-    if (error || !r?.ok) {
-      setMsg({ ok: false, text: t(`errors.${r?.error && ERRORS.includes(r.error) ? r.error : 'generic'}`) })
+    if (!r.ok) {
+      setMsg({ ok: false, text: t(`errors.${ERRORS.includes(r.error) ? r.error : 'generic'}`) })
       return
     }
-    setMsg({ ok: true, text: t(`sent.${kind}`) })
+    setMsg({ ok: true, text: r.queued ? tOff('queued') : t(`sent.${kind}`) })
     setFiles([]); setDescription(''); setWhere(''); setKm(''); setFuel(''); setKeys(false); setNote('')
-    router.refresh()
+    if (!r.queued) router.refresh()
   }
 
   const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }

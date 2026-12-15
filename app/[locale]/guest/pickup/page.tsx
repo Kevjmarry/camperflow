@@ -154,14 +154,17 @@ export default async function GuestPickupPage({ params, searchParams }: PageProp
     before_arrival_info: null,
     important_before_pickup: null,
   };
+  // Times in the company's time zone (the server runs in UTC), as on the Return page.
+  let companyTimezone = "UTC";
   if (booking.company_id) {
     const { data } = await supabase
       .from("company_settings")
-      .select("pickup_info, contact_phone, contact_whatsapp, before_arrival_info, important_before_pickup, guest_content_i18n")
+      .select("pickup_info, contact_phone, contact_whatsapp, before_arrival_info, important_before_pickup, guest_content_i18n, company_timezone")
       .eq("id", booking.company_id)
       .maybeSingle();
     if (data) {
       const raw = data as any;
+      companyTimezone = raw.company_timezone || "UTC";
       const langKey = locale.toUpperCase();
       const i18n = raw.guest_content_i18n?.[langKey] ?? {};
       const isSk = langKey === "SK";
@@ -189,6 +192,7 @@ export default async function GuestPickupPage({ params, searchParams }: PageProp
       day: "numeric",
       hour: "2-digit",
       minute: "2-digit",
+      timeZone: companyTimezone,
     });
   };
 
@@ -345,7 +349,7 @@ export default async function GuestPickupPage({ params, searchParams }: PageProp
         >
           <div>
             <p style={labelStyle}>{t("pickupDateTime")}</p>
-            <p style={valueStyle}>{formatDateTime(booking.pickup_at)}</p>
+            <p style={valueStyle} data-testid="guest-pickup-time">{formatDateTime(booking.pickup_at)}</p>
           </div>
           {vehicle?.name && (
             <div>

@@ -1090,6 +1090,7 @@
         "field": {
           "name": "Nazwa pojazdu *",
           "registrationPlate": "Numer rejestracyjny *",
+          "seats": "Miejsca siedzące",
           "make": "Marka *",
           "model": "Model *",
           "year": "Rok *",
@@ -1155,8 +1156,8 @@
       "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
       "steps": {
         "documents": {
-          "title": "Prześlij swoje dokumenty",
-          "help": "Zacznij tutaj: prześlij regulamin najmu, umowę i cennik. CamperFlow je odczyta i uzupełni, co się da, w kolejnych krokach; każdą wartość sprawdzisz."
+          "title": "Odczytaj stronę i prześlij dokumenty",
+          "help": "Zacznij tutaj: wpisz adres swojej strony, a potem prześlij regulamin najmu i umowę. CamperFlow je przeczyta i uzupełni, co się da, w kolejnych krokach; każdą wartość sprawdzasz."
         },
         "company": {
           "title": "Dane firmy",
@@ -2611,6 +2612,27 @@
     "dragToReorderSectionAria": "Przeciągnij sekcję, aby zmienić kolejność",
     "errorDeleteHasCompleted": "Ten szablon ma ukończone checklisty. Są przechowywane jako dokumentacja, więc szablonu nie można usunąć. Pozostaw go nieaktywnym."
   },
+  "guestOffline": {
+    "queued": "Zapisano w telefonie. Zostanie wysłane automatycznie, gdy będzie zasięg.",
+    "waiting": "W telefonie {count, plural, one {czeka # wiadomość} few {czekają # wiadomości} many {czeka # wiadomości} other {czeka # wiadomości}}. Zostaną wysłane, gdy będzie zasięg.",
+    "syncing": "Wysyłanie zapisanych ({count})…",
+    "failed": "Nie udało się wysłać {count, plural, one {# zapisanej wiadomości} other {# zapisanych wiadomości}}. Otwórz ją ponownie i sprawdź albo skontaktuj się z wypożyczalnią.",
+    "dismiss": "OK",
+    "title": "Brak zasięgu",
+    "body": "Jesteś teraz offline. Strony otwarte wcześniej nadal działają.",
+    "saved": "Zapisane w telefonie",
+    "retry": "Spróbuj ponownie"
+  },
+  "offlinePages": {
+    "title": "Jesteś offline",
+    "body": "CamperFlow nie może teraz połączyć się z serwerem. Strony zapisane na urządzeniu nadal się otworzą.",
+    "saved": "Zapisane na urządzeniu",
+    "retry": "Spróbuj ponownie",
+    "operations": "Operacje",
+    "checklist": "Lista kontrolna",
+    "handover": "Wydanie",
+    "return": "Zwrot"
+  },
   "checklistDetail": {
     "backToBooking": "Powrót do rezerwacji",
     "backToVehicle": "Powrót do pojazdu",
@@ -2815,7 +2837,15 @@
     "vehicleDataSelectPlaceholder": "— Wybierz —",
     "vehicleDataFull": "Pełny",
     "vehicleDataEmpty": "Pusty",
-    "offlineBanner": "Jesteś offline — ta lista kontrolna jest tylko do odczytu. Połącz się ponownie, aby wprowadzać zmiany.",
+    "offlineBanner": "Brak połączenia — pracuj dalej. Zmiany zapisują się na urządzeniu i zostaną wysłane, gdy połączenie wróci.",
+    "offline": {
+      "waiting": "Zapisano na urządzeniu: {count, plural, one {# zmiana} few {# zmiany} many {# zmian} other {# zmiany}}. Zostaną wysłane automatycznie.",
+      "syncing": "Wysyłanie zapisanych zmian ({count})…",
+      "hold": "Wszystko jest zapisane na urządzeniu. Lista zakończy się sama, gdy połączenie wróci — zostaw tę stronę otwartą.",
+      "holdCancel": "Anuluj",
+      "failed": "Serwer nie przyjął {count, plural, one {# zapisanej zmiany} other {# zapisanych zmian}}. Sprawdź listę i wpisz je ponownie.",
+      "dismiss": "OK"
+    },
     "extrasHandedOverTitle": "Przekazane dodatki",
     "extrasHandedOverItem": "{name} przekazany(-a)",
     "extrasReturnedTitle": "Zwrócone dodatki",
@@ -3371,7 +3401,7 @@
         "equipment_unavailable": "Niestety niektóre z wybranych opcji są niedostępne w wybranych datach.",
         "extras_rules": "Niektórych wybranych dodatków nie można zarezerwować razem. Sprawdź wybór.",
         "min_stay": "Termin jest krótszy niż minimalny pobyt. Wybierz dłuższy termin.",
-        "payment_unavailable": "Płatność online jest teraz niedostępna. Spróbuj ponownie za kilka minut."
+        "payment_unavailable": "Płatność online jest teraz niedostępna. Terminy trzymamy dla Ciebie 30 minut: spróbuj ponownie później albo zarezerwuj bezpośrednio u wypożyczalni."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
@@ -3486,7 +3516,8 @@
       "paidTitle": "Dziękujemy, płatność przeszła",
       "paidText": "Twoja rezerwacja jest potwierdzona. Potwierdzenie jest w drodze na Twój e-mail.",
       "cancelledTitle": "Płatność nie została dokończona",
-      "cancelledText": "Nic nie zostało pobrane. Terminy pozostają zarezerwowane do 30 minut od rezerwacji: wróć do karty z płatnością albo zarezerwuj ponownie."
+      "cancelledText": "Nic nie zostało pobrane. Terminy pozostają zarezerwowane do 30 minut od rezerwacji: wróć do karty z płatnością albo zarezerwuj ponownie.",
+      "fallback": "Płatność online nie była teraz dostępna, więc zamiast tego wysłaliśmy Twoje zapytanie o rezerwację. Wypożyczalnia odpowie e-mailem; nic nie zostało pobrane."
     }
   },
   "staffPricing": {
@@ -6164,18 +6195,48 @@
         "todo": "FAQ dla gości: dodaj pytania znalezione w Twoich dokumentach.",
         "link": "Otwórz Treści dla gości"
       }
+    },
+    "website": {
+      "title": "Albo użyj swojej strony",
+      "help": "Wpisz adres swojej strony. CamperFlow przeczyta stronę główną i do 14 przydatnych podstron (ceny, pojazdy, warunki, FAQ, kontakt) i zapisze tekst jako dokument, razem z PDF regulaminu lub cennika, jeśli są tam linki. Potem naciśnij Odczytaj poniżej; z niego można też uzupełnić ceny, dodatki, FAQ i pojazdy. Nic się nie zmieni, dopóki tego nie zaznaczysz.",
+      "read": "Odczytaj moją stronę",
+      "reading": "Czytam Twoją stronę…",
+      "saved": "Zapisano: {pages, plural, one {# podstrona} few {# podstrony} other {# podstron}}, {pdfs, plural, =0 {brak PDF} one {# PDF} other {# PDF}}, {photos, plural, one {# zdjęcie} few {# zdjęcia} other {# zdjęć}}. Jest poniżej w Twoich dokumentach: naciśnij Odczytaj, aby zobaczyć, co znaleziono.",
+      "errors": {
+        "bad_url": "Sprawdź adres, np. https://www.twojafirma.pl.",
+        "blocked_url": "CamperFlow nie może otworzyć tego adresu. Użyj publicznego adresu swojej strony.",
+        "robots_blocked": "Twoja strona prosi automatyczne czytniki, by jej nie czytały (robots.txt), więc CamperFlow tego nie zrobił.",
+        "unreachable": "Nie udało się otworzyć Twojej strony. Sprawdź adres i spróbuj ponownie.",
+        "too_large": "Strona jest za duża do odczytania.",
+        "not_html": "Na Twojej stronie nie znaleziono czytelnego tekstu.",
+        "limit": "Twoją stronę można odczytać {max} razy dziennie. Spróbuj jutro.",
+        "failed": "Odczytanie strony nie powiodło się. Spróbuj ponownie."
+      },
+      "widget": "Twoja strona używa do rezerwacji {tools}. Ceny, sezony i dodatki ładują się w tym oknie rezerwacji, więc CamperFlow nie odczyta ich z Twojej strony. Prześlij powyżej swój cennik albo wpisz je na stronie Ceny.",
+      "widgetLink": "Przejdź do Cen",
+      "clash": "Twoja strona podaje: {value}.",
+      "clashHelp": "Domyślnie obowiązują Twoje dokumenty, bo goście je podpisują. Jeśli rację ma strona, użyj jej wartości (i popraw dokumenty).",
+      "useSite": "Użyj wartości ze strony",
+      "have": {
+        "website": "Strona odczytana",
+        "terms": "Regulamin",
+        "contract": "Umowa najmu"
+      },
+      "alsoUpload": "Prześlij poniżej także regulamin i umowę najmu: goście je podpisują, więc gdy różnią się od strony, CamperFlow użyje dokumentów i pokaże Ci różnicę."
     }
   },
   "foundLists": {
     "title": {
       "faq": "Wypełnij FAQ za siebie",
       "extras": "Dodatki znalezione w Twoich dokumentach",
-      "prices": "Ceny znalezione w Twoich dokumentach"
+      "prices": "Ceny znalezione w Twoich dokumentach",
+      "vans": "Pojazdy znalezione na Twojej stronie"
     },
     "help": {
       "faq": "CamperFlow czyta przesłane dokumenty lub stronę FAQ Twojej witryny i wypisuje znalezione pytania. Zaznacz ✓ to, co chcesz, ✗ to, czego nie.",
       "extras": "Czyta przesłane dokumenty (regulamin, cennik) i wypisuje dodatki z ceną. Zaznaczone zostaną dodane do Twoich dodatków.",
-      "prices": "Czyta przesłane dokumenty (cennik, regulamin) i wypisuje znalezione ceny. Sprawdź pojazd i sezon przy każdej."
+      "prices": "Czyta przesłane dokumenty (cennik, regulamin) i wypisuje znalezione ceny. Sprawdź pojazd i sezon przy każdej.",
+      "vans": "Czyta Twoją stronę (zapisaną w Twoich dokumentach) i Twoje dokumenty i wypisuje znalezione pojazdy ze zdjęciem. Zaznaczone pojazdy zostaną dodane do floty, a ich zdjęcie skopiowane do CamperFlow."
     },
     "fromDocs": "Szukaj w moich dokumentach",
     "fromUrl": "Importuj ze strony",
@@ -6189,7 +6250,8 @@
     "add": {
       "faq": "{count, plural, one {Dodaj # pytanie} few {Dodaj # pytania} other {Dodaj # pytań}}",
       "extras": "{count, plural, one {Utwórz # dodatek} few {Utwórz # dodatki} other {Utwórz # dodatków}}",
-      "prices": "{count, plural, one {Wpisz # cenę} few {Wpisz # ceny} other {Wpisz # cen}}"
+      "prices": "{count, plural, one {Wpisz # cenę} few {Wpisz # ceny} other {Wpisz # cen}}",
+      "vans": "{count, plural, one {Dodaj # pojazd} few {Dodaj # pojazdy} other {Dodaj # pojazdów}}"
     },
     "errors": {
       "bad_url": "Sprawdź adres: musi zaczynać się od http:// lub https://.",
@@ -6200,7 +6262,13 @@
       "no_documents": "Nie przesłano jeszcze dokumentów. Prześlij je w Regulamin i umowy najmu → Twoje dokumenty.",
       "not_configured": "Czytanie jest teraz niedostępne.",
       "failed": "Czytanie się nie udało. Spróbuj ponownie.",
-      "price": "Sprawdź ceny: każda potrzebuje kwoty powyżej 0 (lub Bezpłatnie)."
+      "price": "Sprawdź ceny: każda potrzebuje kwoty powyżej 0 (lub Bezpłatnie).",
+      "vanFields": "„{name}”: wpisz nazwę, markę i model.",
+      "vanYear": "„{name}”: wpisz rok produkcji (4 cyfry).",
+      "vanExists": "Masz już pojazd o nazwie „{name}”. Zmień nazwę albo go pomiń.",
+      "vanLimit": "Osiągnięto limit pojazdów Twojego planu. Więcej pojazdów dodasz w Rozliczeniach.",
+      "vanFailed": "Nie udało się dodać „{name}”. Spróbuj ponownie.",
+      "vanPhoto": "Nie udało się skopiować {count, plural, one {# zdjęcia} other {# zdjęć}}. Dodaj je na stronie pojazdu."
     },
     "fields": {
       "question": "Pytanie",
@@ -6211,7 +6279,13 @@
       "vehicle": "Pojazd",
       "allVans": "Wszystkie pojazdy",
       "season": "Sezon",
-      "minNights": "Minimum nocy"
+      "minNights": "Minimum nocy",
+      "vanName": "Nazwa pojazdu",
+      "make": "Marka",
+      "model": "Model",
+      "year": "Rok produkcji",
+      "seats": "Miejsca siedzące",
+      "berths": "Miejsca do spania"
     },
     "per": {
       "free": "Bezpłatnie (w cenie)",

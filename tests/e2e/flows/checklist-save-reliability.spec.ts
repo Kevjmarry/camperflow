@@ -9,6 +9,8 @@ import { createTestBooking, prepareReturnForCompletion, type TestBooking } from 
 const LOCALE = 'en';
 /** Supabase REST writes to checklist items (ticks and notes) — blocked to simulate failed saves. */
 const ITEMS_REST = '**/rest/v1/checklist_instance_items**';
+/** A save the server refuses. (A save that gets no answer is now kept on the device: offline-checklist.spec.ts.) */
+const REFUSED = { status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'e2e: save refused', code: 'XX000' }) };
 
 test.describe.configure({ mode: 'serial' });
 
@@ -130,7 +132,7 @@ test('blocked save shows "Not saved — Retry", and Retry recovers', async ({ pa
   const text = `E2E retry ${Date.now()}`;
 
   await page.route(ITEMS_REST, (route) =>
-    route.request().method() === 'PATCH' ? route.abort('failed') : route.continue(),
+    route.request().method() === 'PATCH' ? route.fulfill(REFUSED) : route.continue(),
   );
   const input = await openNotes(page, noteId);
   await input.fill(text);
@@ -157,7 +159,7 @@ test('Complete with a failing save → warning modal (Cancel, then Retry and com
   const text = `E2E modal ${Date.now()}`;
 
   await page.route(ITEMS_REST, (route) =>
-    route.request().method() === 'PATCH' ? route.abort('failed') : route.continue(),
+    route.request().method() === 'PATCH' ? route.fulfill(REFUSED) : route.continue(),
   );
   const input = await openNotes(page, noteId);
   await input.fill(text);
@@ -217,7 +219,7 @@ test('Complete anyway → completes and writes an activity-log entry naming the 
     .replace('checklist-item-', '');
 
   await page.route(ITEMS_REST, (route) =>
-    route.request().method() === 'PATCH' ? route.abort('failed') : route.continue(),
+    route.request().method() === 'PATCH' ? route.fulfill(REFUSED) : route.continue(),
   );
   const input = await openNotes(page, firstItemId);
   await input.fill(`E2E unsaved ${Date.now()}`);

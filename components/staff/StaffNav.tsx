@@ -10,6 +10,7 @@ import { usePendingRequestCount } from './usePendingRequestCount'
 import { useCanManage } from './useCanManage'
 import { usePendingTimeOffCount } from './usePendingTimeOffCount'
 import { createClient } from '@/lib/supabase/client'
+import { clearOfflinePages } from '@/lib/offline/pagesCache'
 import HelperButton from '@/components/staff/helper/HelperButton'
 
 type NavLink = { key: string; href: string }
@@ -85,6 +86,7 @@ export default function StaffNav() {
 
   const handleSignOut = async () => {
     setOpenMenu(null)
+    await clearOfflinePages() // saved staff pages stay with the user who signed out
     await createClient().auth.signOut({ scope: 'local' }) // this device only
     router.push(`/${locale}`)
   }

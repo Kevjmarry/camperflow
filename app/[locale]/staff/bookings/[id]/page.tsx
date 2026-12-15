@@ -45,6 +45,7 @@ interface Vehicle {
   registration_plate: string;
   status: VehicleStatus | null;
   lifecycle_status?: string | null;
+  seats?: number | null;
 }
 
 // Staff-owned overrides — separate from source_metadata (import-owned).
@@ -638,7 +639,7 @@ export default function BookingDetailPage() {
       if (bookingData.vehicle_id) {
         const { data: vehicleData } = await supabase
           .from('vehicles')
-          .select('id, name, registration_plate, status')
+          .select('id, name, registration_plate, status, seats')
           .eq('id', bookingData.vehicle_id)
           .single();
         if (vehicleData) setVehicleInfo(vehicleData as Vehicle);
@@ -657,7 +658,7 @@ export default function BookingDetailPage() {
     try {
       const { data, error } = await supabase
         .from('vehicles')
-        .select('id, name, registration_plate, status, lifecycle_status')
+        .select('id, name, registration_plate, status, lifecycle_status, seats')
         .order('name', { ascending: true });
       if (error) throw error;
       setVehicles((data || []) as Vehicle[]);
@@ -765,7 +766,7 @@ export default function BookingDetailPage() {
     }
   };
 
-  const checkVehicleAvailability = async (): Promise<{ type: 'none' | 'hard' } | { type: 'sameDay'; message: string }> => {
+  const checkVehicleAvailability = async (): Promise<{ type: 'none' | 'hard' } | { type: 'sameDay'; message: string } | { type: 'snapped'; pickupAt: string }> => {
     if (!formData.vehicle_id || !formData.pickup_at || !formData.return_at) {
       setConflictWarning("");
       setSameDayConflictWarning("");
@@ -801,10 +802,12 @@ export default function BookingDetailPage() {
 
         if (isSameCalendarDay(er, newPickup) && newPickup < er) {
           // Auto-snap: force pickup_at to the exact return time of the preceding booking
-          setFormData(prev => ({ ...prev, pickup_at: toDatetimeLocal(conflictBooking.return_at) }));
+          const pickupAt = toDatetimeLocal(conflictBooking.return_at);
+          setFormData(prev => ({ ...prev, pickup_at: pickupAt }));
           setSameDayConflictWarning("");
           setConflictWarning("");
-          return { type: 'none' };
+          // Save uses this time: formData still holds the old one until the next render.
+          return { type: 'snapped', pickupAt };
         }
 
         if (isSameCalendarDay(newReturn, ep)) {
@@ -916,11 +919,11 @@ export default function BookingDetailPage() {
       return;
     }
 
-    // Guest capacity check — derives max from vehicle name (no extra DB column needed)
+    // Guest capacity check: the vehicle's seats (Vehicles → seats); no check when not filled in.
     if (formData.vehicle_id) {
       const veh = vehicles.find(v => v.id === formData.vehicle_id);
-      if (veh) {
-        const cap = /ducato|spark/i.test(veh.name) ? 4 : 5;
+      if (veh && veh.seats != null) {
+        const cap = veh.seats;
         const sm = booking?.source_metadata ?? {};
         const effGuests =
           staffMeta.guest_count !== null
@@ -934,8 +937,10 @@ export default function BookingDetailPage() {
       }
     }
 
+    let pickupAtToSave = formData.pickup_at;
     if (formData.vehicle_id && booking && isActiveStatus(booking.status)) {
       const availResult = await checkVehicleAvailability();
+      if (availResult.type === 'snapped') pickupAtToSave = availResult.pickupAt;
       if (availResult.type === 'hard') {
         setError(t("error.vehicleUnavailable"));
         setSaving(false);
@@ -958,7 +963,7 @@ export default function BookingDetailPage() {
         .from('bookings')
         .update({
           status: savedStatus,
-          pickup_at: toISOString(formData.pickup_at),
+          pickup_at: toISOString(pickupAtToSave),
           return_at: toISOString(formData.return_at),
           vehicle_id: formData.vehicle_id || null,
           customer_name: formData.customer_name.trim() || null,
@@ -1409,11 +1414,9 @@ export default function BookingDetailPage() {
 
   const srcMeta = booking.source_metadata ?? {};
 
-  // Vehicle capacity: Ducato / Spark → 4 guests, Siena and others → 5
+  // Vehicle capacity: the vehicle's seats; unknown (no limit shown) when not filled in.
   const selectedVehicle = getSelectedVehicle();
-  const vehicleCapacity: number | null = selectedVehicle
-    ? (/ducato|spark/i.test(selectedVehicle.name) ? 4 : 5)
-    : null;
+  const vehicleCapacity: number | null = selectedVehicle?.seats ?? null;
   const effectiveGuestCount: number | null =
     staffMeta.guest_count !== null
       ? staffMeta.guest_count
@@ -1812,12 +1815,12 @@ export default function BookingDetailPage() {
                     }))}
                   />
                   {vehicleCapacity !== null && !guestExceedsCapacity && (
-                    <span style={{ fontSize: '11px', color: 'rgb(var(--muted))', marginTop: '4px', display: 'block' }}>
+                    <span data-testid="booking-guest-max" style={{ fontSize: '11px', color: 'rgb(var(--muted))', marginTop: '4px', display: 'block' }}>
                       {t("tripDetails.maxGuests", { max: vehicleCapacity })}
                     </span>
                   )}
                   {guestExceedsCapacity && (
-                    <span style={{ fontSize: '11px', color: 'rgb(var(--error))', fontWeight: 500, marginTop: '4px', display: 'block' }}>
+                    <span data-testid="booking-guest-over" style={{ fontSize: '11px', color: 'rgb(var(--error))', fontWeight: 500, marginTop: '4px', display: 'block' }}>
                       {t("tripDetails.guestExceedsCapacity", { max: vehicleCapacity })}
                     </span>
                   )}

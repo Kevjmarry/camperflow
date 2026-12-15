@@ -4,9 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { IMPORT_FIELDS, cleanValue, type ImportField, type Suggestion } from '@/lib/onboarding/extractSettings'
+import { IMPORT_FIELDS, cleanValue, sameValue, type ImportField, type Suggestion } from '@/lib/onboarding/extractSettings'
 import {
-  DOCS_BUCKET, DOC_ACCEPT, DOC_KINDS, DOC_LOCALES, DOC_MAX_BYTES, DOC_MAX_READ,
+  DOCS_BUCKET, WEBSITE_SUFFIX, DOC_ACCEPT, DOC_KINDS, DOC_LOCALES, DOC_MAX_BYTES, DOC_MAX_READ,
   docMime, docPath, guessKind, guessLocale, isDocLocale, sha256Hex,
   type CompanyDocument, type DocKind, type DocLocale,
 } from '@/lib/onboarding/documents'
@@ -34,19 +34,7 @@ type Pending = { key: string; file: File; kind: DocKind; locale: DocLocale }
 type FileStatus = { id: string; name: string; ok: boolean; error?: string }
 type Decision = 'open' | 'keep' | 'fix'
 
-/** Comparable form of a value: times HH:MM, ids without spaces, text squashed. */
-function same(field: ImportField, a: unknown, b: unknown): boolean {
-  const norm = (v: unknown) => {
-    if (v === null || v === undefined || String(v).trim() === '') return ''
-    const s = String(v).trim()
-    const kind = IMPORT_FIELDS[field].kind
-    if (kind === 'time') { const m = s.match(/^(\d{1,2})[:.](\d{2})/); return m ? `${m[1].padStart(2, '0')}:${m[2]}` : s }
-    if (kind === 'int') return String(Number(s))
-    if (field === 'registration_id' || field === 'vat_id') return s.replace(/[\s.-]/g, '').toUpperCase()
-    return s.toLowerCase().replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim()
-  }
-  return norm(a) !== '' && norm(a) === norm(b)
-}
+const same = sameValue
 
 /** "15:00" → "3 pm", so nobody has to guess 24-hour time. */
 function twelveHour(v: string, locale: string): string {
@@ -79,6 +67,10 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
   const [docMsg, setDocMsg] = useState<{ id: string; ok: boolean; text: string } | null>(null)
   // Kevin 2026-12-14 (one place for documents): what the documents have filled in so far.
   const [filled, setFilled] = useState<{ terms: boolean; contract: boolean } | null>(null)
+  // "Set up from your website": the site is read once and kept as documents.
+  const [site, setSite] = useState('')
+  const [siteMsg, setSiteMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [siteWidgets, setSiteWidgets] = useState<string[]>([])
 
   const loadFilled = useCallback(async () => {
     const count = (kind: 'terms' | 'contract') => supabase.from('legal_documents').select('id', { count: 'exact', head: true })
@@ -94,7 +86,10 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
       .eq('company_id', companyId).order('uploaded_at', { ascending: false })
     const list = (data ?? []) as CompanyDocument[]
     setDocs(list)
-    setChosen((c) => Object.fromEntries(list.map((d) => [d.id, c[d.id] ?? true])))
+    // Older copies of the same file (the website read again) start unticked; the list is newest first.
+    const names = new Set<string>()
+    const firstOfName = new Set(list.filter((d) => { const fresh = !names.has(d.file_name); names.add(d.file_name); return fresh }).map((d) => d.id))
+    setChosen((c) => Object.fromEntries(list.map((d) => [d.id, c[d.id] ?? firstOfName.has(d.id)])))
     setLoaded(true)
   }, [supabase, companyId])
   useEffect(() => { Promise.resolve().then(loadDocs) }, [loadDocs])
@@ -209,6 +204,28 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
 
   // ── Read and check ─────────────────────────────────────────────────────────
   const readIds = docs.filter((d) => chosen[d.id]).map((d) => d.id)
+  const readWebsite = async () => {
+    setBusy('doc'); setSiteMsg(null); setSiteWidgets([])
+    try {
+      const res = await fetch('/api/staff/documents/website', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: site.trim() }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        const known = ['bad_url', 'blocked_url', 'robots_blocked', 'unreachable', 'too_large', 'not_html', 'limit']
+        setSiteMsg({ ok: false, text: t(`website.errors.${known.includes(data?.error) ? data.error : 'failed'}`, { max: Number(data?.max ?? 3) }) })
+        return
+      }
+      await loadDocs()
+      setSiteWidgets(Array.isArray(data.widgets) ? (data.widgets as string[]).slice(0, 5) : [])
+      setSiteMsg({ ok: true, text: t('website.saved', { pages: Number(data.pages ?? 0), pdfs: (data.pdfs ?? []).length, photos: Number(data.photos ?? 0) }) })
+    } catch {
+      setSiteMsg({ ok: false, text: t('website.errors.failed', { max: 3 }) })
+    } finally {
+      setBusy('')
+    }
+  }
+
   const read = async () => {
     setBusy('read'); setMsg(null); setFound(null)
     try {
@@ -303,6 +320,46 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
       <div>
         <h2 style={{ margin: 0, fontSize: '20px', color: 'rgb(var(--text))' }}>{t('title')}</h2>
         <p style={{ margin: 'var(--space-2) 0 0', fontSize: '14px', color: 'rgb(var(--muted))' }}>{t('help')}</p>
+      </div>
+
+      {/* Or: use my website (read once, kept as documents) */}
+      <div style={box} data-testid="your-docs-website">
+        <strong>{t('website.title')}</strong>
+        <p style={small}>{t('website.help')}</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center' }}>
+          <input type="url" inputMode="url" className="input" placeholder="https://" value={site} disabled={!!busy}
+            data-testid="your-docs-website-url" aria-label={t('website.title')}
+            onChange={(e) => setSite(e.target.value)} style={{ flex: '1 1 220px', minWidth: 0 }} />
+          <button type="button" className="btn btn-secondary" disabled={!!busy || site.trim().length < 4} onClick={() => void readWebsite()}
+            data-testid="your-docs-website-read">
+            {busy === 'doc' && !docMsg ? t('website.reading') : t('website.read')}
+          </button>
+        </div>
+        {siteMsg && (
+          <p role="status" data-testid="your-docs-website-msg" data-ok={siteMsg.ok ? 'true' : 'false'}
+            style={{ margin: 0, fontSize: 13, color: siteMsg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{siteMsg.text}</p>
+        )}
+        {siteWidgets.length > 0 && (
+          <p role="note" data-testid="your-docs-website-widget" data-widgets={siteWidgets.join(',')}
+            style={{ margin: 0, fontSize: 13, padding: '8px 10px', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--warning) / 0.5)', background: 'rgb(var(--warning) / 0.1)', color: 'rgb(var(--text))' }}>
+            {t('website.widget', { tools: siteWidgets.join(', ') })}{' '}
+            <a href={`/${uiLocale}/staff/pricing#found-prices`} style={{ color: 'rgb(var(--brand))' }}>{t('website.widgetLink')}</a>
+          </p>
+        )}
+        {loaded && (
+          <ul data-testid="your-docs-have" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 13 }}>
+            {([
+              ['website', docs.some((d) => d.file_name.endsWith(WEBSITE_SUFFIX))],
+              ['terms', docs.some((d) => d.kind === 'terms')],
+              ['contract', docs.some((d) => d.kind === 'contract')],
+            ] as [string, boolean][]).map(([k, ok]) => (
+              <li key={k} data-testid={`your-docs-have-${k}`} data-ok={ok ? 'true' : 'false'} style={{ color: ok ? 'rgb(var(--success))' : 'rgb(var(--muted))' }}>
+                {ok ? '✓' : '○'} {t(`website.have.${k}`)}
+              </li>
+            ))}
+          </ul>
+        )}
+        <p style={small}>{t('website.alsoUpload')}</p>
       </div>
 
       {/* 1. Choose files */}
@@ -479,6 +536,22 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
                 <blockquote style={{ margin: 0, fontSize: '12px', color: 'rgb(var(--muted))', borderLeft: '3px solid rgb(var(--border))', paddingLeft: 8, overflowWrap: 'anywhere' }}>
                   “{s.quote}” <span>({s.file})</span>
                 </blockquote>
+                {s.alt && (
+                  <div data-testid={`your-docs-alt-${s.field}`} role="note"
+                    style={{ fontSize: 13, padding: '6px 8px', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--warning) / 0.5)', background: 'rgb(var(--warning) / 0.08)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <span>
+                      <strong>{t('website.clash', { value: f.kind === 'choice' ? t(`choices.${s.field}.${String(s.alt.value)}`) : String(s.alt.value) })}</strong>{' '}
+                      <span style={{ color: 'rgb(var(--muted))', overflowWrap: 'anywhere' }}>“{s.alt.quote}”</span>
+                    </span>
+                    <span style={{ color: 'rgb(var(--muted))' }}>{t('website.clashHelp')}</span>
+                    <div>
+                      <button type="button" className="btn btn-secondary" data-testid={`your-docs-use-alt-${s.field}`} style={{ fontSize: 13, minHeight: 32 }}
+                        onClick={() => { setValues((x) => ({ ...x, [s.field]: String(s.alt!.value) })); keep(s.field) }}>
+                        {t('website.useSite')}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )
           })}

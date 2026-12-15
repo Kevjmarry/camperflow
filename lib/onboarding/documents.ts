@@ -10,6 +10,8 @@ export type DocLocale = (typeof DOC_LOCALES)[number]
 export const DOC_MAX_BYTES = 10 * 1024 * 1024
 /** How many stored documents one "read" may take (cost stays at a few cents). */
 export const DOC_MAX_READ = 5
+/** "Set up from your website": the stored text of the company's site is named "<site> website.txt". */
+export const WEBSITE_SUFFIX = ' website.txt'
 
 export const DOC_ACCEPT = '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain'
 const MIME_BY_EXT: Record<string, string> = {

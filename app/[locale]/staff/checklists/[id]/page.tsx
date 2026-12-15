@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { notFound, redirect } from 'next/navigation';
-import ChecklistDetailClient from './ChecklistDetailClient';
+import ChecklistWithOfflineChanges from './ChecklistWithOfflineChanges';
 import { isHandoverOrReturn, isHandoverStage } from '@/lib/checklists/handoverStage';
 import { getCompanyClock, isPickupDayOver } from '@/lib/checklists/missedHandover';
 
@@ -178,7 +178,7 @@ export default async function ChecklistDetailPage({
     }) ?? [];
 
   return (
-    <ChecklistDetailClient
+    <ChecklistWithOfflineChanges
       instance={normalizedInstance}
       items={normalizedItems}
       locale={locale}

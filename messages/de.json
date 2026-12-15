@@ -1090,6 +1090,7 @@
         "field": {
           "name": "Fahrzeugname *",
           "registrationPlate": "Kennzeichen *",
+          "seats": "Sitzplätze",
           "make": "Marke *",
           "model": "Modell *",
           "year": "Baujahr *",
@@ -1155,8 +1156,8 @@
       "saveError": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "steps": {
         "documents": {
-          "title": "Ihre Dokumente hochladen",
-          "help": "Fangen Sie hier an: Laden Sie Mietbedingungen, Vertrag und Preisliste hoch. CamperFlow liest sie und füllt für die nächsten Schritte aus, was es kann; Sie prüfen jeden Wert."
+          "title": "Website lesen und Dokumente hochladen",
+          "help": "Beginnen Sie hier: Geben Sie die Adresse Ihrer Website ein und laden Sie dann Ihre Mietbedingungen (AGB) und Ihren Vertrag hoch. CamperFlow liest sie und füllt aus, was es kann; Sie prüfen jeden Wert."
         },
         "company": {
           "title": "Firmendaten",
@@ -2611,6 +2612,27 @@
     "dragToReorderSectionAria": "Abschnitt zum Sortieren ziehen",
     "errorDeleteHasCompleted": "Diese Vorlage hat abgeschlossene Checklisten. Sie werden als Nachweis aufbewahrt, daher kann die Vorlage nicht gelöscht werden. Lassen Sie sie stattdessen inaktiv."
   },
+  "guestOffline": {
+    "queued": "Auf Ihrem Handy gespeichert. Es wird automatisch gesendet, sobald Sie Empfang haben.",
+    "waiting": "{count, plural, one {# Nachricht wartet} other {# Nachrichten warten}} auf Ihrem Handy und {count, plural, one {wird} other {werden}} bei Empfang gesendet.",
+    "syncing": "Gespeichertes wird gesendet ({count})…",
+    "failed": "{count, plural, one {# gespeicherte Nachricht konnte} other {# gespeicherte Nachrichten konnten}} nicht gesendet werden. Bitte erneut öffnen und prüfen oder den Vermieter kontaktieren.",
+    "dismiss": "OK",
+    "title": "Kein Empfang",
+    "body": "Sie sind gerade offline. Bereits geöffnete Seiten funktionieren trotzdem.",
+    "saved": "Auf diesem Handy gespeichert",
+    "retry": "Erneut versuchen"
+  },
+  "offlinePages": {
+    "title": "Sie sind offline",
+    "body": "CamperFlow erreicht den Server gerade nicht. Auf dem Gerät gespeicherte Seiten öffnen sich trotzdem.",
+    "saved": "Auf dem Gerät gespeichert",
+    "retry": "Erneut versuchen",
+    "operations": "Betrieb",
+    "checklist": "Checkliste",
+    "handover": "Übergabe",
+    "return": "Rückgabe"
+  },
   "checklistDetail": {
     "backToBooking": "Zurück zur Buchung",
     "backToVehicle": "Zurück zum Fahrzeug",
@@ -2815,7 +2837,15 @@
     "vehicleDataSelectPlaceholder": "— Auswählen —",
     "vehicleDataFull": "Voll",
     "vehicleDataEmpty": "Leer",
-    "offlineBanner": "Sie sind offline – diese Checkliste ist schreibgeschützt. Stellen Sie die Verbindung wieder her, um Änderungen vorzunehmen.",
+    "offlineBanner": "Keine Verbindung — einfach weiterarbeiten. Änderungen werden auf dem Gerät gespeichert und gesendet, sobald die Verbindung zurück ist.",
+    "offline": {
+      "waiting": "{count, plural, one {# Änderung ist} other {# Änderungen sind}} auf dem Gerät gespeichert und {count, plural, one {wird} other {werden}} automatisch gesendet.",
+      "syncing": "Gespeicherte Änderungen werden gesendet ({count})…",
+      "hold": "Alles ist auf dem Gerät gespeichert. Die Checkliste wird automatisch abgeschlossen, sobald die Verbindung zurück ist – lassen Sie diese Seite offen.",
+      "holdCancel": "Abbrechen",
+      "failed": "Der Server hat {count, plural, one {# gespeicherte Änderung} other {# gespeicherte Änderungen}} nicht angenommen. Bitte prüfen Sie die Checkliste und geben Sie sie erneut ein.",
+      "dismiss": "OK"
+    },
     "extrasHandedOverTitle": "Übergebene Extras",
     "extrasHandedOverItem": "{name} übergeben",
     "extrasReturnedTitle": "Zurückgegebene Extras",
@@ -3371,7 +3401,7 @@
         "equipment_unavailable": "Leider sind einige Ihrer Auswahlen für die gewählten Daten nicht verfügbar.",
         "extras_rules": "Einige gewählte Extras können nicht zusammen gebucht werden. Bitte prüfen Sie Ihre Auswahl.",
         "min_stay": "Der Zeitraum ist kürzer als der Mindestaufenthalt. Bitte wählen Sie einen längeren Zeitraum.",
-        "payment_unavailable": "Online-Zahlung ist gerade nicht verfügbar. Bitte versuchen Sie es in ein paar Minuten erneut."
+        "payment_unavailable": "Online-Zahlung ist gerade nicht verfügbar. Ihre Termine bleiben 30 Minuten für Sie reserviert: Versuchen Sie es danach erneut oder buchen Sie direkt beim Vermieter."
       },
       "terms": {
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",
@@ -3486,7 +3516,8 @@
       "paidTitle": "Danke, Ihre Zahlung ist eingegangen",
       "paidText": "Ihre Buchung ist bestätigt. Die Bestätigung ist per E-Mail unterwegs.",
       "cancelledTitle": "Zahlung nicht abgeschlossen",
-      "cancelledText": "Es wurde nichts abgebucht. Ihre Termine bleiben bis zu 30 Minuten ab der Buchung reserviert: Gehen Sie zurück zum Zahlungs-Tab oder buchen Sie erneut."
+      "cancelledText": "Es wurde nichts abgebucht. Ihre Termine bleiben bis zu 30 Minuten ab der Buchung reserviert: Gehen Sie zurück zum Zahlungs-Tab oder buchen Sie erneut.",
+      "fallback": "Die Online-Zahlung war gerade nicht verfügbar, daher haben wir stattdessen Ihre Buchungsanfrage gesendet. Der Vermieter antwortet per E-Mail; es wurde nichts abgebucht."
     }
   },
   "staffPricing": {
@@ -6164,18 +6195,48 @@
         "todo": "FAQ für Gäste: Fügen Sie die in Ihren Dokumenten gefundenen Fragen hinzu.",
         "link": "Gästeinhalte öffnen"
       }
+    },
+    "website": {
+      "title": "Oder Ihre Website verwenden",
+      "help": "Geben Sie die Adresse Ihrer Website ein. CamperFlow liest die Startseite und bis zu 14 nützliche Seiten (Preise, Fahrzeuge, Bedingungen, FAQ, Kontakt) und speichert den Text als Dokument, zusammen mit dort verlinkten AGB- oder Preislisten-PDFs. Drücken Sie dann unten auf Lesen; auch Preise, Extras, FAQ und Fahrzeuge lassen sich daraus füllen. Nichts wird geändert, bevor Sie es abhaken.",
+      "read": "Meine Website lesen",
+      "reading": "Ihre Website wird gelesen…",
+      "saved": "Gespeichert: {pages, plural, one {# Seite} other {# Seiten}}, {pdfs, plural, =0 {keine PDFs} one {# PDF} other {# PDFs}}, {photos, plural, one {# Foto} other {# Fotos}} gefunden. Es steht unten bei Ihren Dokumenten: Drücken Sie Lesen, um zu sehen, was gefunden wurde.",
+      "errors": {
+        "bad_url": "Prüfen Sie die Adresse, z. B. https://www.ihrefirma.de.",
+        "blocked_url": "Diese Adresse kann CamperFlow nicht öffnen. Verwenden Sie Ihre öffentliche Website-Adresse.",
+        "robots_blocked": "Ihre Website bittet automatische Leser, sie nicht zu lesen (robots.txt), daher hat CamperFlow es nicht getan.",
+        "unreachable": "Ihre Website konnte nicht geöffnet werden. Prüfen Sie die Adresse und versuchen Sie es erneut.",
+        "too_large": "Die Seite ist zu groß zum Lesen.",
+        "not_html": "Auf Ihrer Website wurde kein lesbarer Text gefunden.",
+        "limit": "Ihre Website kann {max}-mal pro Tag gelesen werden. Versuchen Sie es morgen erneut.",
+        "failed": "Das Lesen Ihrer Website hat nicht geklappt. Versuchen Sie es erneut."
+      },
+      "widget": "Ihre Website nutzt {tools} für Buchungen. Preise, Saisons und Extras laden in diesem Buchungsfenster, daher kann CamperFlow sie nicht von Ihrer Website lesen. Laden Sie oben Ihre Preisliste hoch oder tragen Sie sie auf der Seite Preise ein.",
+      "widgetLink": "Zu den Preisen",
+      "clash": "Ihre Website sagt: {value}.",
+      "clashHelp": "Standardmäßig gelten Ihre Dokumente, weil Gäste sie unterschreiben. Stimmt die Website, übernehmen Sie ihren Wert (und passen Sie Ihre Dokumente an).",
+      "useSite": "Wert der Website übernehmen",
+      "have": {
+        "website": "Website gelesen",
+        "terms": "AGB",
+        "contract": "Mietvertrag"
+      },
+      "alsoUpload": "Laden Sie unten auch Ihre AGB und Ihren Mietvertrag hoch: Gäste unterschreiben sie. Wo sie und Ihre Website sich widersprechen, nutzt CamperFlow die Dokumente und zeigt Ihnen den Unterschied."
     }
   },
   "foundLists": {
     "title": {
       "faq": "FAQ automatisch füllen",
       "extras": "Extras aus Ihren Dokumenten",
-      "prices": "Preise aus Ihren Dokumenten"
+      "prices": "Preise aus Ihren Dokumenten",
+      "vans": "Fahrzeuge auf Ihrer Website"
     },
     "help": {
       "faq": "CamperFlow liest Ihre hochgeladenen Dokumente oder die FAQ-Seite Ihrer Website und listet die gefundenen Fragen auf. Haken Sie ✓ an, was Sie wollen, ✗ was nicht.",
       "extras": "Liest Ihre hochgeladenen Dokumente (AGB, Preisliste) und listet die Extras mit Preis auf. Angehakte werden zu Ihren Extras hinzugefügt.",
-      "prices": "Liest Ihre hochgeladenen Dokumente (Preisliste, AGB) und listet die gefundenen Preise auf. Prüfen Sie Fahrzeug und Saison bei jedem."
+      "prices": "Liest Ihre hochgeladenen Dokumente (Preisliste, AGB) und listet die gefundenen Preise auf. Prüfen Sie Fahrzeug und Saison bei jedem.",
+      "vans": "Liest Ihre Website (gespeichert unter Ihre Dokumente) und Ihre Dokumente und listet die gefundenen Fahrzeuge mit Foto auf. Abgehakte Fahrzeuge werden Ihrer Flotte hinzugefügt und ihr Foto wird in CamperFlow kopiert."
     },
     "fromDocs": "In meinen Dokumenten suchen",
     "fromUrl": "Von der Website importieren",
@@ -6189,7 +6250,8 @@
     "add": {
       "faq": "{count, plural, one {# Frage hinzufügen} other {# Fragen hinzufügen}}",
       "extras": "{count, plural, one {# Extra anlegen} other {# Extras anlegen}}",
-      "prices": "{count, plural, one {# Preis eintragen} other {# Preise eintragen}}"
+      "prices": "{count, plural, one {# Preis eintragen} other {# Preise eintragen}}",
+      "vans": "{count, plural, one {# Fahrzeug hinzufügen} other {# Fahrzeuge hinzufügen}}"
     },
     "errors": {
       "bad_url": "Prüfen Sie die Adresse: Sie muss mit http:// oder https:// beginnen.",
@@ -6200,7 +6262,13 @@
       "no_documents": "Noch keine Dokumente hochgeladen. Laden Sie sie unter AGB & Mietverträge → Ihre Dokumente hoch.",
       "not_configured": "Das Lesen ist gerade nicht verfügbar.",
       "failed": "Das Lesen hat nicht geklappt. Versuchen Sie es erneut.",
-      "price": "Prüfen Sie die Preise: Jeder braucht einen Betrag über 0 (oder Kostenlos)."
+      "price": "Prüfen Sie die Preise: Jeder braucht einen Betrag über 0 (oder Kostenlos).",
+      "vanFields": "„{name}“: Name, Marke und Modell eingeben.",
+      "vanYear": "„{name}“: Baujahr eingeben (4 Ziffern).",
+      "vanExists": "Sie haben bereits ein Fahrzeug namens „{name}“. Ändern Sie den Namen oder lassen Sie es weg.",
+      "vanLimit": "Das Fahrzeuglimit Ihres Plans ist erreicht. Weitere Fahrzeuge unter Abrechnung hinzufügen.",
+      "vanFailed": "„{name}“ konnte nicht hinzugefügt werden. Versuchen Sie es erneut.",
+      "vanPhoto": "{count, plural, one {# Foto konnte} other {# Fotos konnten}} nicht kopiert werden. Fügen Sie sie auf der Fahrzeugseite hinzu."
     },
     "fields": {
       "question": "Frage",
@@ -6211,7 +6279,13 @@
       "vehicle": "Fahrzeug",
       "allVans": "Alle Fahrzeuge",
       "season": "Saison",
-      "minNights": "Mindestnächte"
+      "minNights": "Mindestnächte",
+      "vanName": "Fahrzeugname",
+      "make": "Marke",
+      "model": "Modell",
+      "year": "Baujahr",
+      "seats": "Sitzplätze",
+      "berths": "Schlafplätze"
     },
     "per": {
       "free": "Kostenlos (inklusive)",

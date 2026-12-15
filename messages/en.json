@@ -1090,6 +1090,7 @@
         "field": {
           "name": "Vehicle Name *",
           "registrationPlate": "Registration Plate *",
+          "seats": "Seats",
           "make": "Make *",
           "model": "Model *",
           "year": "Year *",
@@ -1155,8 +1156,8 @@
       "saveError": "Couldn't save. Please try again.",
       "steps": {
         "documents": {
-          "title": "Upload your documents",
-          "help": "Start here: upload your rental terms, contract and price list. CamperFlow reads them and fills in what it can for the next steps; you check each value."
+          "title": "Read your website and upload your documents",
+          "help": "Start here: type your website's address, then upload your rental terms (T&Cs) and contract. CamperFlow reads them and fills in what it can for the next steps; you check each value."
         },
         "company": {
           "title": "Company details",
@@ -2611,6 +2612,27 @@
     "dragToReorderSectionAria": "Drag to reorder section",
     "errorDeleteHasCompleted": "This template has completed checklists. They are kept as a record, so the template can't be deleted. Leave it inactive instead."
   },
+  "guestOffline": {
+    "queued": "Saved on your phone. It will be sent automatically as soon as you have signal.",
+    "waiting": "{count, plural, one {# message is} other {# messages are}} waiting on your phone and will be sent when you have signal.",
+    "syncing": "Sending what you saved ({count})…",
+    "failed": "{count, plural, one {# saved message} other {# saved messages}} could not be sent. Please open it again and check, or contact the rental company.",
+    "dismiss": "OK",
+    "title": "No signal",
+    "body": "You're offline right now. Pages you opened before still work.",
+    "saved": "Saved on this phone",
+    "retry": "Try again"
+  },
+  "offlinePages": {
+    "title": "You're offline",
+    "body": "CamperFlow can't reach the server right now. Pages saved on this device still open.",
+    "saved": "Saved on this device",
+    "retry": "Try again",
+    "operations": "Operations",
+    "checklist": "Checklist",
+    "handover": "Handover",
+    "return": "Return"
+  },
   "checklistDetail": {
     "expressHandoverTitle": "Express handover",
     "expressHandoverHint": "Skip the vehicle inspection and the tour. km, fuel, photos, office checks and keys/documents are still required.",
@@ -2827,7 +2849,15 @@
     "vehicleDataSelectPlaceholder": "— Select —",
     "vehicleDataFull": "Full",
     "vehicleDataEmpty": "Empty",
-    "offlineBanner": "You're offline — this checklist is read-only. Reconnect to make changes.",
+    "offlineBanner": "No connection — keep working. Changes are saved on this device and sent when the connection is back.",
+    "offline": {
+      "waiting": "{count, plural, one {# change is} other {# changes are}} saved on this device and will be sent automatically.",
+      "syncing": "Sending saved changes ({count})…",
+      "hold": "Everything is saved on this device. The checklist will finish by itself as soon as the connection is back — keep this page open.",
+      "holdCancel": "Cancel",
+      "failed": "The server did not accept {count, plural, one {# saved change} other {# saved changes}}. Please check this checklist and enter them again.",
+      "dismiss": "OK"
+    },
     "extrasHandedOverTitle": "Extras handed over",
     "extrasHandedOverItem": "{name} handed over",
     "extrasReturnedTitle": "Extras returned",
@@ -3371,7 +3401,7 @@
         "equipment_unavailable": "Sorry, some of your choices are unavailable for your selected dates.",
         "extras_rules": "Some of the chosen extras can't be booked together. Please check your selection.",
         "min_stay": "These dates are shorter than the minimum stay. Please choose a longer stay.",
-        "payment_unavailable": "Online payment isn't available right now. Please try again in a few minutes."
+        "payment_unavailable": "Online payment isn't available right now. Your dates are kept for you for 30 minutes: try again after that, or contact the company to book."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",
@@ -3486,7 +3516,8 @@
       "paidTitle": "Thank you, your payment went through",
       "paidText": "Your booking is confirmed. The confirmation is on its way to your e-mail.",
       "cancelledTitle": "Payment not finished",
-      "cancelledText": "Nothing was charged. Your dates stay held for up to 30 minutes from when you booked: go back to the payment tab, or book again."
+      "cancelledText": "Nothing was charged. Your dates stay held for up to 30 minutes from when you booked: go back to the payment tab, or book again.",
+      "fallback": "Online payment wasn't available just now, so we sent your booking request instead. The company will reply by e-mail; nothing has been charged."
     }
   },
   "staffPricing": {
@@ -6164,18 +6195,48 @@
         "todo": "FAQ for guests: add the questions found in your documents.",
         "link": "Open Guest content"
       }
+    },
+    "website": {
+      "title": "Or use your website",
+      "help": "Type your website's address. CamperFlow reads the home page and up to 14 useful pages (prices, vans, conditions, FAQ, contact) and keeps the text as a document, with any T&C or price-list PDFs linked there. Then press Read below; prices, extras, FAQ and vans can be filled from it too. Nothing is changed until you tick it.",
+      "read": "Read my website",
+      "reading": "Reading your website…",
+      "saved": "Saved: {pages, plural, one {# page} other {# pages}}, {pdfs, plural, =0 {no PDFs} one {# PDF} other {# PDFs}}, {photos, plural, one {# photo} other {# photos}} found. It's in your documents below: press Read to see what it found.",
+      "errors": {
+        "bad_url": "Check the address, e.g. https://www.yourcompany.com.",
+        "blocked_url": "This address can't be opened from CamperFlow. Use your public website address.",
+        "robots_blocked": "Your website asks automatic readers not to read it (robots.txt), so CamperFlow didn't.",
+        "unreachable": "Your website could not be opened. Check the address and try again.",
+        "too_large": "The page is too large to read.",
+        "not_html": "No readable text found on your website.",
+        "limit": "Your website can be read {max} times a day. Try again tomorrow.",
+        "failed": "Reading your website didn't work. Try again."
+      },
+      "widget": "Your website uses {tools} for bookings. Its prices, seasons and extras load inside that booking box, so CamperFlow can't read them from your site. Upload your price list above, or type them on the Pricing page.",
+      "widgetLink": "Go to Pricing",
+      "clash": "Your website says: {value}.",
+      "clashHelp": "Your documents win by default, because guests sign them. If the website is right, use its value (and update your documents).",
+      "useSite": "Use the website's value",
+      "have": {
+        "website": "Website read",
+        "terms": "T&Cs",
+        "contract": "Rental contract"
+      },
+      "alsoUpload": "Also upload your T&Cs and rental contract below: guests sign them, so where they and your website disagree, CamperFlow uses the documents and shows you the difference."
     }
   },
   "foundLists": {
     "title": {
       "faq": "Fill the FAQ for you",
       "extras": "Extras found in your documents",
-      "prices": "Prices found in your documents"
+      "prices": "Prices found in your documents",
+      "vans": "Vans found on your website"
     },
     "help": {
       "faq": "CamperFlow reads your uploaded documents or your website's FAQ page and lists the questions it finds. Tick ✓ what you want, ✗ what you don't.",
       "extras": "Reads your uploaded documents (T&Cs, price list) and lists the extras with their price. Ticked ones are added to your extras.",
-      "prices": "Reads your uploaded documents (price list, T&Cs) and lists the prices it finds. Check the van and season of each one."
+      "prices": "Reads your uploaded documents (price list, T&Cs) and lists the prices it finds. Check the van and season of each one.",
+      "vans": "Reads your website (saved in Your documents) and your documents and lists the vans it finds, with their photo. Ticked vans are added to your fleet and their photo is copied into CamperFlow."
     },
     "fromDocs": "Look in my documents",
     "fromUrl": "Import from website",
@@ -6189,7 +6250,8 @@
     "add": {
       "faq": "{count, plural, one {Add # question} other {Add # questions}}",
       "extras": "{count, plural, one {Create # extra} other {Create # extras}}",
-      "prices": "{count, plural, one {Fill in # price} other {Fill in # prices}}"
+      "prices": "{count, plural, one {Fill in # price} other {Fill in # prices}}",
+      "vans": "{count, plural, one {Add # van} other {Add # vans}}"
     },
     "errors": {
       "bad_url": "Check the address: it must start with http:// or https://.",
@@ -6200,7 +6262,13 @@
       "no_documents": "No documents uploaded yet. Upload them in Terms & contracts → Your documents.",
       "not_configured": "Reading is not available right now.",
       "failed": "Reading didn't work. Try again.",
-      "price": "Check the prices: each needs an amount above 0 (or Free)."
+      "price": "Check the prices: each needs an amount above 0 (or Free).",
+      "vanFields": "\"{name}\": type the name, make and model.",
+      "vanYear": "\"{name}\": type the year (4 digits).",
+      "vanExists": "You already have a van called \"{name}\". Change the name or leave it out.",
+      "vanLimit": "Your plan's van limit is reached. Add more vans in Billing.",
+      "vanFailed": "\"{name}\" couldn't be added. Try again.",
+      "vanPhoto": "{count, plural, one {# photo} other {# photos}} couldn't be copied. Add them on the van's page."
     },
     "fields": {
       "question": "Question",
@@ -6211,7 +6279,13 @@
       "vehicle": "Van",
       "allVans": "All vans",
       "season": "Season",
-      "minNights": "Minimum nights"
+      "minNights": "Minimum nights",
+      "vanName": "Van name",
+      "make": "Make",
+      "model": "Model",
+      "year": "Year",
+      "seats": "Seats",
+      "berths": "Berths"
     },
     "per": {
       "free": "Free (included)",

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
+import { runWrite } from '@/lib/offline/outbox';
 
 // Extras phase 5 (migration 117): the booking's equipment on the handover and return checklists.
 // Built in the database from the booking's saved extras (booking_equipment_items): every booked
@@ -28,8 +29,10 @@ export interface EquipmentState { mode: 'loading' | 'new' | 'legacy'; incomplete
 const box: React.CSSProperties = { border: '1px solid rgb(var(--border))', borderRadius: '6px', padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' };
 const small: React.CSSProperties = { fontSize: '12px', color: 'rgb(var(--muted))' };
 
-export default function EquipmentChecklistSection({ bookingId, stage, readOnly, fallback, onState, onActivity }: {
+export default function EquipmentChecklistSection({ bookingId, instanceId, stage, readOnly, fallback, onState, onActivity }: {
   bookingId: string;
+  /** The checklist the checks belong to (offline outbox scope). */
+  instanceId: string;
   stage: 'handover' | 'return';
   readOnly: boolean;
   fallback: ReactNode;
@@ -70,13 +73,28 @@ export default function EquipmentChecklistSection({ bookingId, stage, readOnly, 
   const save = async (item: EquipmentItem, status: 'ok' | 'damaged' | 'missing' | null, note?: string, qty?: number | null) => {
     setBusy(item.key); setError(null);
     onActivity?.();
-    const { data: res, error: err } = await supabase.rpc('record_equipment_check', {
+    // No connection: kept on this device and sent later (lib/offline/outbox).
+    const sent = await runWrite(supabase, instanceId, { kind: 'rpc', fn: 'record_equipment_check', args: {
       p_booking_id: bookingId, p_stage: stage, p_item_key: item.key, p_status: status,
       p_missing_quantity: qty ?? null, p_note: note ?? null,
-    });
+    } });
+    const { data: res, error: err } = sent;
     setBusy(null);
     const r = res as { ok?: boolean; error?: string } | null;
     const settle = () => setTicking((x) => { const next = { ...x }; delete next[item.key]; return next; });
+    if (sent.queued) {
+      // Show the check straight away; the saved state replaces it when the list loads again.
+      setData((prev) => prev && prev.ok ? {
+        ...prev,
+        checks: [
+          ...(prev.checks ?? []).filter((x) => !(x.stage === stage && x.item_key === item.key)),
+          ...(status ? [{ stage, item_key: item.key, status, missing_quantity: qty ?? null, note: note ?? null, auto_blocked: false, checked_at: new Date().toISOString(), checked_by_name: null }] : []),
+        ],
+      } : prev);
+      setDraft((d) => { const next = { ...d }; delete next[item.key]; return next; });
+      settle();
+      return;
+    }
     if (err || !r?.ok) {
       settle();
       const code = r?.error ?? 'generic';

@@ -5,9 +5,10 @@ import type { MutableRefObject, Dispatch, SetStateAction } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ChecklistItemType, ChecklistInstanceType, SyncError } from './types';
 import { computeInstanceUpdate, parseSyncError, isLockError } from './helpers';
+import { runWrite } from '@/lib/offline/outbox';
 import type { InstanceStatusSnapshot } from './helpers';
 
-type SyncResult = { ok: true } | { locked: true } | { error: SyncError };
+type SyncResult = { ok: true; queued?: boolean } | { locked: true } | { error: SyncError };
 
 interface UseChecklistStatusSyncProps {
   supabase: SupabaseClient<any>;
@@ -56,7 +57,8 @@ export function useChecklistStatusSync({
       setSyncError(null);
       setLockNotice(null);
 
-      const { error } = await supabase.from('checklist_instances').update(update).eq('id', instanceId);
+      // No connection: kept on this device and sent after the item changes before it.
+      const { error, queued } = await runWrite(supabase, instanceId, { kind: 'update', table: 'checklist_instances', id: instanceId, patch: update });
 
       if (error) {
         if (isLockError(error)) {
@@ -71,7 +73,7 @@ export function useChecklistStatusSync({
         setSyncError(syncErr);
         return { error: syncErr };
       }
-      return { ok: true };
+      return { ok: true, queued };
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [supabase, instanceId]

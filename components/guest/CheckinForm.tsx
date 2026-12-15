@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { runGuestAction } from '@/lib/offline/guestOutbox'
 import type { CheckinData, CheckinDriver, CheckinRenter } from '@/lib/guest/checkin'
 import { checkDriver, pickupDate, type DriverRules } from '@/lib/booking/driverEligibility'
 
@@ -31,6 +32,8 @@ function toForm(r: CheckinRenter): Renter {
 
 export default function CheckinForm({ code, token, initial }: { code: string; token: string; initial: CheckinData }) {
   const t = useTranslations('guestCheckin')
+  const tOff = useTranslations('guestOffline')
+  const [queued, setQueued] = useState(false)
   const supabase = useMemo(() => createClient(), [])
   const [renter, setRenter] = useState<Renter>(() => toForm(initial.renter))
   // 153: is the phone number on WhatsApp? null = not answered (staff then see both message buttons).
@@ -84,15 +87,16 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
       const payload: Record<string, string | boolean | null> = {}
       for (const k of RENTER_FIELDS) payload[k] = renter[k].trim() || null
       payload.phone_on_whatsapp = onWhatsApp
-      const { data, error: rpcError } = await supabase.rpc('guest_save_checkin', {
-        p_code: code, p_token: token, p_renter: payload,
-        p_drivers: drivers.map((d) => ({
+      // No signal: kept on the phone and sent automatically later (lib/offline/guestOutbox).
+      const sent = await runGuestAction(supabase, { kind: 'checkin', code, token, files: [], args: {
+        renter: payload,
+        drivers: drivers.map((d) => ({
           full_name: d.full_name.trim(), licence_number: (d.licence_number ?? '').trim() || null,
           date_of_birth: d.date_of_birth || null, licence_issued_on: d.licence_issued_on || null,
         })),
-      })
-      const res = data as { ok: boolean; error?: string; field?: string } | null
-      if (rpcError || !res) { setError(t('errors.generic')); return }
+      } })
+      if (sent.ok && sent.queued) { setQueued(true); return }
+      const res = sent.ok ? { ok: true as const } : { ok: false as const, error: sent.error, field: sent.field }
       if (!res.ok) {
         setError(res.error === 'locked' ? t('errors.locked')
           : res.field === 'date_of_birth' ? t('errors.dateOfBirth')
@@ -224,6 +228,7 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
             {busy ? t('saving') : t('save')}
           </button>
           {saved && <span role="status" data-testid="checkin-saved" style={{ color: 'rgb(var(--success))' }}>{t('saved')}</span>}
+          {queued && !saved && <span role="status" data-testid="checkin-queued" style={{ color: 'rgb(var(--success))' }}>{tOff('queued')}</span>}
         </div>
       )}
     </form>
