@@ -51,7 +51,7 @@ export default async function GuestPackPage({ params, searchParams }: PageProps)
   if (!booking?.company_id) return notFound;
 
   const [{ data: settings }, { data: emergencyRaw }, { data: reportsRaw }] = await Promise.all([
-    supabase.from("company_settings").select(PACK_SELECT).eq("id", booking.company_id).maybeSingle(),
+    supabase.from("company_settings").select(`${PACK_SELECT}, company_timezone`).eq("id", booking.company_id).maybeSingle(),
     supabase.from("companies")
       .select("emergency_accident_phone_primary, emergency_accident_phone_secondary, emergency_breakdown_phone_primary, emergency_breakdown_phone_secondary")
       .eq("id", booking.company_id).maybeSingle<Emergency>(),
@@ -70,7 +70,9 @@ export default async function GuestPackPage({ params, searchParams }: PageProps)
   ].map((p) => ({ ...p, nums: p.nums.filter((n): n is string => !!n && !!n.trim()) })).filter((p) => p.nums.length > 0);
 
   const dateLocale = locale === "de" ? "de-DE" : locale === "sk" ? "sk-SK" : locale === "pl" ? "pl-PL" : locale === "cs" ? "cs-CZ" : "en-GB";
-  const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(dateLocale, { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "–");
+  // Times in the company's time zone (the server runs in UTC).
+  const timeZone = ((settings as { company_timezone?: string | null } | null)?.company_timezone) || "UTC";
+  const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(dateLocale, { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone }) : "–");
   const h2: React.CSSProperties = { fontSize: 18, margin: "0 0 var(--space-2)" };
   const block: React.CSSProperties = { breakInside: "avoid", pageBreakInside: "avoid" };
   const pre: React.CSSProperties = { whiteSpace: "pre-wrap", margin: 0, lineHeight: 1.55, fontSize: 14 };
