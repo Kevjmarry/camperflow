@@ -3412,6 +3412,14 @@
         "label": "Gutscheincode",
         "invalid": "Dieser Gutscheincode ist nicht gültig.",
         "applied": "Gutschein angenommen: bis zu {amount} gehen bei Bestätigung der Buchung vom Mietpreis ab."
+      },
+      "company": {
+        "tick": "Ich buche für ein Unternehmen",
+        "name": "Firmenname",
+        "ico": "Handelsregisternummer",
+        "dic": "Steuernummer",
+        "ic_dph": "USt-IdNr.",
+        "nameRequired": "Bitte geben Sie den Firmennamen ein oder entfernen Sie \"Ich buche für ein Unternehmen\"."
       }
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
@@ -3826,6 +3834,18 @@
       "returnNotSet": "Rückgabefrist nicht festgelegt.",
       "returnDays": "Zurück innerhalb von {n} Tagen.",
       "returnWorking": "Zurück innerhalb von {n} Werktagen."
+    },
+    "starter": {
+      "title": "Übliche Posten hinzufügen ({n} noch nicht vorhanden)",
+      "help": "Gebühren, inklusive Leistungen und Extras, die die meisten Vermieter haben – in allen Sprachen und ohne Preise. Entfernen Sie das Häkchen bei allem, was Sie nicht anbieten. Danach geben Sie jedem Posten einen Preis oder bearbeiten bzw. löschen ihn wie jeden anderen. Gebühren bleiben ausgeschaltet und Extras werden Gästen erst angeboten, wenn sie einen Preis haben.",
+      "groups": {
+        "fee": "1. Jede Buchung (Gebühren)",
+        "included": "2. Kostenlos inklusive",
+        "extra": "3. Gäste können hinzubuchen"
+      },
+      "add": "Markierte hinzufügen ({n})",
+      "added": "Hinzugefügt: {n}. Geben Sie den Gebühren und Extras unten einen Preis.",
+      "error": "Die Posten konnten nicht hinzugefügt werden. Bitte versuchen Sie es erneut."
     }
   },
   "bookingRequestEmail": {
@@ -3943,7 +3963,8 @@
       "value": "{number}, bis zu {amount}",
       "used": "Gutschein {number}: {amount} eingelöst.",
       "failed": "Gutschein {number} konnte nicht eingelöst werden; bitte im Zahlungsbereich der Buchung einlösen."
-    }
+    },
+    "company": "Für Firma: {name}"
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -4096,6 +4117,15 @@
         "name": "Antwort auf eine Gastmeldung",
         "description": "Sofort, wenn Ihr Team auf ein gemeldetes Problem oder einen verlorenen Gegenstand antwortet."
       }
+    },
+    "pickupEmail": {
+      "title": "E-Mail an Gäste vor der Abholung",
+      "help": "Eine E-Mail mit Datum und Uhrzeit der Abholung, der Adresse, dem Online-Check-in-Link (falls noch nicht erledigt) und der Reiseseite des Gastes. Einmal pro Buchung, morgens.",
+      "switch": "Erinnerung vor der Abholung senden",
+      "daysBefore": "Tage vor der Abholung",
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "error": "Speichern fehlgeschlagen. Bitte erneut versuchen."
     }
   },
   "push": {
@@ -6816,5 +6846,16 @@
       "bookings": "Buchungen",
       "avg": "Ø Nächte"
     }
+  },
+  "pickupReminderEmail": {
+    "subject": "Ihre Reise mit {company} beginnt am {date}",
+    "greeting": "Hallo {name},",
+    "intro": "Ihre Reise mit {company} steht bevor: {vehicle} ist am {date} für Sie bereit.",
+    "introTime": "Ihre Reise mit {company} steht bevor: {vehicle} ist am {date} um {time} für Sie bereit.",
+    "address": "Abholadresse",
+    "checkin": "Sparen Sie Zeit bei der Übergabe: Füllen Sie die Mieter- und Fahrerdaten vorab online aus:",
+    "trip": "Alles zu Ihrer Reise (Zeiten, Anfahrt, was Sie mitbringen sollten):",
+    "questions": "Fragen? Antworten Sie einfach auf diese E-Mail.",
+    "questionsPhone": "Fragen? Antworten Sie auf diese E-Mail oder rufen Sie uns an: {phone}"
   }
 }

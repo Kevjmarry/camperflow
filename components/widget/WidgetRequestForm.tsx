@@ -73,6 +73,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [phone, setPhone] = useState('')
   const [message, setMessage] = useState('')
   const [showContact, setShowContact] = useState(false) // phone + message folded away (optional)
+  // Booking for a company (migration 188): copied to the renter details when the company approves.
+  const [forCompany, setForCompany] = useState(false)
+  const [company, setCompany] = useState({ name: '', ico: '', dic: '', ic_dph: '' })
   const [website, setWebsite] = useState('') // honeypot: people never see or fill this
   const [termsAccepted, setTermsAccepted] = useState(false) // T&C (migration 105): never pre-ticked
   const [submitting, setSubmitting] = useState(false)
@@ -267,6 +270,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if ((chosenPackage && packageOut(chosenPackage)) || Object.keys(chosenExtras).some(extraOut)) { setError(t('request.errors.equipment_unavailable')); return }
     if (ruleProblems(rules, booked, ruleActive).length > 0) { setError(t('request.errors.extras_rules')); return }
     if (seats != null && guests > seats) { setError(t('request.errors.seats', { n: seats })); return }
+    if (forCompany && !company.name.trim()) { setError(t('request.company.nameRequired')); return }
     if (options.terms && !termsAccepted) { setError(t('request.terms.required')); return }
     if (pricing) {
       const q = quote(pricing, { vehicleId, pickupDate, returnDate })
@@ -285,6 +289,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         body: JSON.stringify({
           companyId, vehicleId, pickupDate, returnDate,
           name: name.trim(), email: email.trim(), phone: phone.trim(), message: message.trim(),
+          company: forCompany && company.name.trim() ? company : null, // booking for a company (188)
           locale, extras: chosenExtras, packageId: chosenPackage || null,
           adults: nAdults, children: nChildren, packageSkip: chosenPackage ? chosenSkip : [],
           website, startedAt: startedAt.current,
@@ -558,6 +563,27 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         <input id="wf-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('enquiry.emailPlaceholder')}
           style={INPUT_STYLE} required autoComplete="email" />
       </div>
+
+      <label htmlFor="wf-for-company" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#374151', cursor: 'pointer' }}>
+        <input id="wf-for-company" type="checkbox" data-testid="wf-for-company" checked={forCompany} onChange={e => setForCompany(e.target.checked)} />
+        {t('request.company.tick')}
+      </label>
+      {forCompany && (
+        <div data-testid="wf-company" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
+          <div style={{ gridColumn: '1 / -1' }}>
+            <label htmlFor="wf-company-name" style={LABEL_STYLE}>{t('request.company.name')} <span style={{ color: '#ef4444' }}>*</span></label>
+            <input id="wf-company-name" data-testid="wf-company-name" type="text" value={company.name} maxLength={200} autoComplete="organization"
+              onChange={e => setCompany(c => ({ ...c, name: e.target.value }))} style={INPUT_STYLE} />
+          </div>
+          {(['ico', 'dic', 'ic_dph'] as const).map((k) => (
+            <div key={k} style={{ minWidth: 0 }}>
+              <label htmlFor={`wf-company-${k}`} style={LABEL_STYLE}>{t(`request.company.${k}`)}</label>
+              <input id={`wf-company-${k}`} data-testid={`wf-company-${k}`} type="text" value={company[k]} maxLength={20}
+                onChange={e => setCompany(c => ({ ...c, [k]: e.target.value }))} style={INPUT_STYLE} />
+            </div>
+          ))}
+        </div>
+      )}
 
       {showContact || phone || message ? (
         <>

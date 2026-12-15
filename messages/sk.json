@@ -3412,6 +3412,14 @@
         "label": "Kód darčekového poukazu",
         "invalid": "Tento kód poukazu nie je platný.",
         "applied": "Poukaz prijatý: po potvrdení rezervácie sa z ceny prenájmu odpočíta až {amount}."
+      },
+      "company": {
+        "tick": "Rezervujem pre firmu",
+        "name": "Názov firmy",
+        "ico": "IČO",
+        "dic": "DIČ",
+        "ic_dph": "IČ DPH",
+        "nameRequired": "Zadajte názov firmy alebo zrušte \"Rezervujem pre firmu\"."
       }
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",
@@ -3826,6 +3834,18 @@
       "returnNotSet": "Lehota vrátenia nie je nastavená.",
       "returnDays": "Vrátená do {n} dní.",
       "returnWorking": "Vrátená do {n} pracovných dní."
+    },
+    "starter": {
+      "title": "Pridať bežné položky ({n} ešte nemáte)",
+      "help": "Poplatky, položky v cene a doplnky, ktoré má väčšina požičovní – vo všetkých jazykoch a bez cien. Odškrtnite, čo neponúkate. Po pridaní každej položke zadajte cenu, alebo ju upravte či zmažte ako ktorúkoľvek inú. Poplatky zostanú vypnuté a doplnky sa hosťom neponúknu, kým nemajú cenu.",
+      "groups": {
+        "fee": "1. Každá rezervácia (poplatky)",
+        "included": "2. V cene zadarmo",
+        "extra": "3. Hostia si môžu pridať"
+      },
+      "add": "Pridať označené ({n})",
+      "added": "Pridané: {n}. Nižšie zadajte cenu poplatkom a doplnkom.",
+      "error": "Položky sa nepodarilo pridať. Skúste to znova."
     }
   },
   "bookingRequestEmail": {
@@ -3943,7 +3963,8 @@
       "value": "{number}, až {amount}",
       "used": "Poukaz {number}: uplatnených {amount}.",
       "failed": "Poukaz {number} sa nepodarilo uplatniť; uplatnite ho v časti Platby na rezervácii."
-    }
+    },
+    "company": "Pre firmu: {name}"
   },
   "staffNotifications": {
     "back": "Späť",
@@ -4096,6 +4117,15 @@
         "name": "Odpoveď na hlásenie hosťa",
         "description": "Hneď, keď váš tím odpovie na problém alebo stratenú vec, ktorú hosť nahlásil."
       }
+    },
+    "pickupEmail": {
+      "title": "E-mail hosťom pred vyzdvihnutím",
+      "help": "Jeden e-mail s dátumom a časom vyzdvihnutia, adresou, odkazom na online check-in (ak ešte nie je hotový) a stránkou cesty hosťa. Posiela sa raz na rezerváciu, ráno.",
+      "switch": "Posielať pripomienku pred vyzdvihnutím",
+      "daysBefore": "dní pred vyzdvihnutím",
+      "save": "Uložiť",
+      "saved": "Uložené",
+      "error": "Nepodarilo sa uložiť. Skúste znova."
     }
   },
   "push": {
@@ -6816,5 +6846,16 @@
       "bookings": "Rezervácie",
       "avg": "Priem. nocí"
     }
+  },
+  "pickupReminderEmail": {
+    "subject": "Vaša cesta s {company} začína {date}",
+    "greeting": "Dobrý deň, {name},",
+    "intro": "Vaša cesta s {company} sa blíži: {vehicle} je pre vás pripravené {date}.",
+    "introTime": "Vaša cesta s {company} sa blíži: {vehicle} je pre vás pripravené {date} o {time}.",
+    "address": "Adresa vyzdvihnutia",
+    "checkin": "Ušetrite čas pri odovzdaní: vyplňte údaje nájomcu a vodičov online ešte pred príchodom:",
+    "trip": "Všetko o vašej ceste (časy, cesta k nám, čo si vziať):",
+    "questions": "Máte otázky? Stačí odpovedať na tento e-mail.",
+    "questionsPhone": "Máte otázky? Odpovedzte na tento e-mail alebo nám zavolajte: {phone}"
   }
 }

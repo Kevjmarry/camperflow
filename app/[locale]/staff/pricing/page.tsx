@@ -15,6 +15,7 @@ import DiscountsSection from "@/components/staff/DiscountsSection";
 import VouchersSection from "@/components/staff/VouchersSection";
 import ExtrasCatalogSection from "./ExtrasCatalogSection";
 import FoundListPanel from "@/components/staff/setup/FoundListPanel";
+import StarterItemsPicker from "@/components/staff/pricing/StarterItemsPicker";
 import SeasonCalendar from "./SeasonCalendar";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 import AddonLocked from "@/components/staff/billing/AddonLocked";
@@ -635,6 +636,12 @@ export default function PricingPage() {
                 {/* Extras & fees redesign (Kevin 2026-12-14): grouped by when it's charged, each item one line until Edit.
                     1 every booking (fees), 2 included free, 3 guests can add, 4 packages, 5 deposit and km. */}
                 <p data-testid="extras-order" style={{ ...helper, margin: 0 }}>{t("extrasOrder")}</p>
+                {/* Starter list (Kevin 2026-12-15): the usual fees, included items and extras, no prices. */}
+                {isAdmin && (
+                  <StarterItemsPicker companyId={company.id} uiLang={shared.uiLang}
+                    version={`${catalogKey}-${catalog.length}-${chargesData.charges.length}`}
+                    onAdded={() => { chargesData.reload(); setCatalogKey((k) => k + 1); }} />
+                )}
                 <ChargesSection {...shared} {...styles} only="fee" step="1." data={chargesData} />
                 <ExtrasCatalogSection
                   key={catalogKey}

@@ -66,6 +66,27 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
   }
 
+  // Booking for a company (migration 188): the company details from the widget become the renter
+  // details (not marked as checked in), so the contract and the guest's online check-in start with
+  // them. Never overwrites renter details that already exist. A failure is reported, not fatal.
+  let companyRenter = false
+  if (res.booking_id) {
+    const { data: req } = await supabase.from('booking_requests')
+      .select('company_id, guest_company, guest_name, guest_email, guest_phone').eq('id', id).maybeSingle()
+    const gc = (req?.guest_company ?? null) as Record<string, string> | null
+    if (req?.company_id && gc?.name) {
+      const { error: rErr } = await supabase.from('booking_renters').upsert({
+        booking_id: res.booking_id, company_id: req.company_id, renter_type: 'company',
+        company_name: gc.name, company_ico: gc.ico || null, company_dic: gc.dic || null, company_ic_dph: gc.ic_dph || null,
+        represented_by: String(req.guest_name ?? '').trim().slice(0, 200) || null,
+        email: String(req.guest_email ?? '').trim().toLowerCase() || null,
+        phone: String(req.guest_phone ?? '').trim().slice(0, 50) || null,
+      }, { onConflict: 'booking_id', ignoreDuplicates: true })
+      companyRenter = !rErr
+      if (rErr) console.error('[requests/confirm] company renter failed', rErr)
+    }
+  }
+
   const emailed = await sendAnswerEmail(supabase, id, 'confirmed', res.booking_number,
     res.booking_id ? { origin: request.nextUrl.origin, bookingId: res.booking_id } : null)
   // Friends & family (179): the manager chose to ask for the deposit on this free stay. Set before
@@ -95,5 +116,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       if (!pay.ok) console.error('[requests/confirm] payment request failed', pay.error)
     } catch (e) { console.error('[requests/confirm] payment request failed', e) }
   }
-  return NextResponse.json({ ok: true, bookingId: res.booking_id, bookingNumber: res.booking_number, emailed, extrasSaved, paymentRequested, voucher })
+  return NextResponse.json({ ok: true, bookingId: res.booking_id, bookingNumber: res.booking_number, emailed, extrasSaved, paymentRequested, voucher, companyRenter })
 }

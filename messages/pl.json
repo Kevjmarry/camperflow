@@ -3412,6 +3412,14 @@
         "label": "Kod bonu podarunkowego",
         "invalid": "Ten kod bonu jest nieprawidłowy.",
         "applied": "Bon przyjęty: po potwierdzeniu rezerwacji od ceny wynajmu zostanie odjęte do {amount}."
+      },
+      "company": {
+        "tick": "Rezerwuję dla firmy",
+        "name": "Nazwa firmy",
+        "ico": "REGON / KRS",
+        "dic": "NIP",
+        "ic_dph": "NIP UE (VAT)",
+        "nameRequired": "Podaj nazwę firmy albo odznacz \"Rezerwuję dla firmy\"."
       }
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
@@ -3826,6 +3834,18 @@
       "returnNotSet": "Termin zwrotu nie jest ustawiony.",
       "returnDays": "Zwracana w ciągu {n} dni.",
       "returnWorking": "Zwracana w ciągu {n} dni roboczych."
+    },
+    "starter": {
+      "title": "Dodaj typowe pozycje (brakuje {n})",
+      "help": "Opłaty, pozycje w cenie i dodatki, które ma większość wypożyczalni – we wszystkich językach i bez cen. Odznacz to, czego nie oferujesz. Po dodaniu nadaj każdej pozycji cenę albo edytuj lub usuń ją jak każdą inną. Opłaty pozostają wyłączone, a dodatki nie są oferowane gościom, dopóki nie mają ceny.",
+      "groups": {
+        "fee": "1. Każda rezerwacja (opłaty)",
+        "included": "2. W cenie, bezpłatnie",
+        "extra": "3. Goście mogą dodać"
+      },
+      "add": "Dodaj zaznaczone ({n})",
+      "added": "Dodano: {n}. Poniżej nadaj ceny opłatom i dodatkom.",
+      "error": "Nie udało się dodać pozycji. Spróbuj ponownie."
     }
   },
   "bookingRequestEmail": {
@@ -3943,7 +3963,8 @@
       "value": "{number}, do {amount}",
       "used": "Bon {number}: użyto {amount}.",
       "failed": "Nie udało się użyć bonu {number}; użyj go w sekcji Płatności rezerwacji."
-    }
+    },
+    "company": "Dla firmy: {name}"
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -4096,6 +4117,15 @@
         "name": "Odpowiedź na zgłoszenie gościa",
         "description": "Od razu, gdy Twój zespół odpowie na problem lub zgubioną rzecz zgłoszoną przez gościa."
       }
+    },
+    "pickupEmail": {
+      "title": "E-mail do gości przed odbiorem",
+      "help": "Jeden e-mail z datą i godziną odbioru, adresem, linkiem do odprawy online (jeśli jeszcze nie zrobiona) i stroną podróży gościa. Wysyłany raz na rezerwację, rano.",
+      "switch": "Wysyłaj przypomnienie przed odbiorem",
+      "daysBefore": "dni przed odbiorem",
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "error": "Nie udało się zapisać. Spróbuj ponownie."
     }
   },
   "push": {
@@ -6816,5 +6846,16 @@
       "bookings": "Rezerwacje",
       "avg": "Śr. nocy"
     }
+  },
+  "pickupReminderEmail": {
+    "subject": "Twoja podróż z {company} zaczyna się {date}",
+    "greeting": "Dzień dobry, {name},",
+    "intro": "Twoja podróż z {company} już niedługo: {vehicle} czeka na Ciebie {date}.",
+    "introTime": "Twoja podróż z {company} już niedługo: {vehicle} czeka na Ciebie {date} o {time}.",
+    "address": "Adres odbioru",
+    "checkin": "Oszczędź czas przy odbiorze: wypełnij dane najemcy i kierowców online przed przyjazdem:",
+    "trip": "Wszystko o Twojej podróży (godziny, dojazd, co zabrać):",
+    "questions": "Pytania? Po prostu odpowiedz na tego e-maila.",
+    "questionsPhone": "Pytania? Odpowiedz na tego e-maila lub zadzwoń: {phone}"
   }
 }

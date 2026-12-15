@@ -83,7 +83,8 @@ function toDraft(row: ChargeRow | null, kind: Kind, items: ItemRow[], overrides:
     names: { ...(row?.name_i18n ?? {}) },
     descs: { ...(row?.description_i18n ?? {}) },
     calc: row?.calc ?? "per_booking",
-    amount: row ? String(row.amount) : "",
+    // A fee never priced (starter list: switched off at 0) shows an empty price box.
+    amount: row && !(row.kind === "fee" && !row.active && row.calc !== "free" && Number(row.amount) === 0) ? String(row.amount) : "",
     maxQty: row ? String(row.max_quantity) : "1",
     active: row ? row.active : kind !== "extra",
     contractCode: row?.contract_code ?? "",
@@ -119,6 +120,7 @@ const fmtMoney = (n: number, lang: string, currency: string) => {
 /** One line that says what a fee or extra costs, e.g. "€10.00 per day · max €70.00 per booking". */
 function describe(d: Draft, t: ReturnType<typeof useTranslations>, shared: Shared): string {
   if (d.kind === "extra" && !d.id) return t("summary.noPrice");
+  if (d.kind === "fee" && !d.active && d.calc !== "free" && d.amount.trim() === "") return t("summary.noPrice");
   const money = (v: string) => fmtMoney(Number(v), shared.uiLang, shared.currency);
   const parts: string[] = [];
   if (d.calc === "free") parts.push(t("summary.free"));
@@ -158,7 +160,9 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
   const tAuto = useTranslations("autoTranslate");
   const set = (patch: Partial<Draft>) => setD((prev) => ({ ...prev, ...patch }));
   // A new price on an extra is offered online as soon as it gets one.
-  const setPrice = (patch: Partial<Draft>) => set(d.kind === "extra" && !d.id ? { ...patch, active: true } : patch);
+  // So is a fee from the starter list (switched off, never priced) once it gets a price.
+  const neverPriced = initial.kind === "fee" && !!initial.id && !initial.active && initial.amount === "";
+  const setPrice = (patch: Partial<Draft>) => set((d.kind === "extra" && !d.id) || neverPriced ? { ...patch, active: true } : patch);
 
   const translateAgain = async () => {
     const src = pickSource(mainLang, defaultLang, d.names);
@@ -181,7 +185,9 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
     const vat = numOrNull(d.vatRate), min = numOrNull(d.minAmount), max = numOrNull(d.maxAmount);
     const fail = (text: string) => { setMsg({ ok: false, text }); return false; };
     if (d.kind !== "extra" && !locales.some((l) => d.names[l]?.trim())) return fail(t("errors.nameRequired", { lang: mainLang.toUpperCase() }));
-    if (d.calc !== "free" && (d.amount.trim() === "" || !Number.isFinite(amount) || amount < 0)) return fail(t("errors.amount"));
+    // A switched-off fee may stay without a price (starter list); it is saved at 0.
+    const noPriceOk = d.kind === "fee" && !d.active && d.amount.trim() === "";
+    if (d.calc !== "free" && !noPriceOk && (d.amount.trim() === "" || !Number.isFinite(amount) || amount < 0)) return fail(t("errors.amount"));
     if (vat != null && !(vat >= 0 && vat <= 100)) return fail(t("errors.vat"));
     if ((min != null && !(min >= 0)) || (max != null && !(max >= 0)) || (min != null && max != null && min > max)) return fail(t("errors.minMax"));
     for (const [cid, o] of Object.entries(d.itemOpts)) {
@@ -198,7 +204,7 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
   const save = async (catalogExtraId?: string): Promise<boolean> => {
     if (!check()) return false;
     if (untouched()) return true;
-    const amount = d.calc === "free" ? 0 : Number(d.amount);
+    const amount = d.calc === "free" || d.amount.trim() === "" ? 0 : Number(d.amount);
     const vat = numOrNull(d.vatRate), min = numOrNull(d.minAmount), max = numOrNull(d.maxAmount);
 
     setBusy(true);
