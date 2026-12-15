@@ -20,7 +20,7 @@ export function usePendingTimeOffCount(enabled: boolean): number {
       .select('id', { count: 'exact', head: true })
       .eq('company_id', company.id)
       .eq('status', 'pending')
-      .gte('end_date', new Date().toISOString().slice(0, 10))
+      .gte('end_date', new Date().toLocaleDateString('en-CA'))
       .then(({ count: n }) => { if (!cancelled) setCount(n ?? 0) })
     return () => { cancelled = true }
   }, [enabled, company?.id, pathname])
