@@ -13,7 +13,7 @@ const LAPTOP = { width: 1366, height: 768 };
 const STAFF = [
   'operations', 'bookings', 'bookings/new', 'requests', 'vehicles', 'customers', 'availability', 'reports',
   'checklists', 'setup', 'guest-content', 'pricing', 'settings/terms', 'company', 'team',
-  'settings/notifications', 'addons', 'settings/billing', 'help',
+  'settings/notifications', 'addons', 'settings/billing', 'help/analytics',
 ].map((p) => `/${LOCALE}/staff/${p}`);
 // List pages whose first detail page (booking, vehicle, client, checklist) is added too.
 const DETAIL_FROM: Record<string, RegExp> = {

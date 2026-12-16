@@ -62,7 +62,7 @@ export default function SetupChecklist({ progress }: { progress: SetupProgress }
     <div className="surface" data-testid="setup-checklist" data-done={done} data-total={steps.length}
       style={{ padding: 'var(--space-6)', border: '1.5px solid rgb(var(--brand) / 0.5)' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--space-3)' }}>
-        <div>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <h2 style={{ fontSize: '18px', fontWeight: 600, margin: 0, color: 'rgb(var(--text))' }}>{t('title')}</h2>
           <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'rgb(var(--muted))' }}>
             {t('progress', { done, total: steps.length })}
