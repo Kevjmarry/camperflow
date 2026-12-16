@@ -146,6 +146,7 @@ test.describe('with the demo company', () => {
 
   test('staff: choosing Cancelled shows the fee from the scale', async ({ page }) => {
     await page.goto(`/${LOCALE}/staff/bookings/${future.bookingId}`);
+    await page.getByTestId('booking-action-edit').click({ timeout: 60_000 }); // status sits inside "Edit booking"
     const status = page.locator('select#status');
     await expect(status).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('cancellation-fee')).toHaveCount(0);
