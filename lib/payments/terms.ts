@@ -53,7 +53,7 @@ export function termsFrom(row: Record<string, unknown> | null | undefined): Paym
   }
 }
 
-export const TERMS_COLUMNS = 'payments_enabled, payment_first_kind, payment_first_value, payment_first_due_days, final_payment_due_days, final_payment_urgent_days, payment_default_method, payment_own_invoice, deposit_method, deposit_amount, deposit_due_days, payment_auto_balance, payment_iban, payment_bic, payment_account_name, payment_invoice_email, booking_currency, name, widget_request_email'
+export const TERMS_COLUMNS = 'payments_enabled, payment_first_kind, payment_first_value, payment_first_due_days, final_payment_due_days, final_payment_urgent_days, payment_default_method, payment_own_invoice, deposit_method, deposit_amount, deposit_due_days, deposit_home_countries, deposit_foreign_amount, payment_auto_balance, payment_iban, payment_bic, payment_account_name, payment_invoice_email, booking_currency, name, widget_request_email'
 
 const DAY = 86_400_000
 const toDate = (d: string) => Date.parse(`${d.slice(0, 10)}T00:00:00Z`)

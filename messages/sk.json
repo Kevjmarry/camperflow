@@ -3385,7 +3385,14 @@
       "minStayDays": "Minimálny pobyt pre tieto dátumy: {n, plural, one {# deň} few {# dni} other {# dní}}.",
       "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noci} other {# nocí}} viac",
       "extensionDays": "{name} × {pieces}: o {count, plural, one {# deň} few {# dni} other {# dní}} viac",
-      "rebookDiscount": "Vracajúci sa hosť −{percent} %"
+      "rebookDiscount": "Vracajúci sa hosť −{percent} %",
+      "kmUnlimited": "Neobmedzené km",
+      "kmIncluded": "{km} km v cene",
+      "kmExtra": "každý ďalší km {price}",
+      "cancelTitle": "Storno podmienky",
+      "cancelFrom": "{days}+ dní pred prevzatím: {percent, plural, =0 {bezplatne} other {#% z ceny}}",
+      "cancelRange": "{from}–{to} dní pred prevzatím: {percent, plural, =0 {bezplatne} other {#% z ceny}}",
+      "oneWay": "Poplatok za jednosmernú cestu (vrátenie na inom mieste)"
     },
     "request": {
       "ctaButton": "Požiadať o rezerváciu",
@@ -3415,7 +3422,8 @@
         "equipment_unavailable": "Ľutujeme, niektoré z vašich výberov nie sú na vybrané dátumy k dispozícii.",
         "extras_rules": "Niektoré zvolené doplnky sa nedajú rezervovať spolu. Skontrolujte výber.",
         "min_stay": "Termín je kratší ako minimálny pobyt. Vyberte prosím dlhší termín.",
-        "payment_unavailable": "Online platba teraz nie je dostupná. Termíny vám držíme 30 minút: skúste to potom znova alebo rezervujte priamo u požičovne."
+        "payment_unavailable": "Online platba teraz nie je dostupná. Termíny vám držíme 30 minút: skúste to potom znova alebo rezervujte priamo u požičovne.",
+        "location_invalid": "Vyberte prosím znova miesto prevzatia a vrátenia."
       },
       "terms": {
         "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
@@ -3532,6 +3540,10 @@
       "cancelledTitle": "Platba nebola dokončená",
       "cancelledText": "Nič sa nestrhlo. Termíny zostávajú rezervované najviac 30 minút od rezervácie: vráťte sa na kartu s platbou alebo rezervujte znova.",
       "fallback": "Online platba práve nebola dostupná, preto sme namiesto toho odoslali vašu žiadosť o rezerváciu. Požičovňa vám odpovie e-mailom; nič sa nestrhlo."
+    },
+    "sites": {
+      "pickup": "Prevzatie v",
+      "return": "Vrátenie v"
     }
   },
   "staffPricing": {
@@ -3595,7 +3607,9 @@
       "outside": "Dátumy mimo sezón",
       "allDates": "Všetky dátumy",
       "allYear": "Vaše sezóny pokrývajú celý rok, takže samostatná predvolená cena nie je potrebná.",
-      "seasonRows": "Každá sezóna je riadok v karte každého vozidla; prázdny riadok použije predvolenú hodnotu."
+      "seasonRows": "Každá sezóna je riadok v karte každého vozidla; prázdny riadok použije predvolenú hodnotu.",
+      "kmPerDay": "Km za deň",
+      "kmHelp": "Km za deň: celé číslo alebo ∞ pre neobmedzené km. Prázdne pole použije predvolenú hodnotu firmy (Nastavenia firmy)."
     },
     "errors": {
       "overlap": "Táto sezóna sa prekrýva s inou sezónou.",
@@ -3604,7 +3618,9 @@
       "saveFailed": "Uloženie zlyhalo. Skúste to znova.",
       "seasonRequired": "Zadajte názov, prvý a posledný deň.",
       "endBeforeStart": "Posledný deň musí byť rovnaký alebo neskorší ako prvý deň.",
-      "minNeedsPrice": "{vehicle}, {season}: zadajte cenu, aby ste mohli nastaviť minimálny pobyt pre túto sezónu."
+      "minNeedsPrice": "{vehicle}, {season}: zadajte cenu, aby ste mohli nastaviť minimálny pobyt pre túto sezónu.",
+      "kmNeedsPrice": "{vehicle}, {season}: zadajte cenu, aby ste mohli nastaviť km pre túto sezónu.",
+      "kmInvalid": "{vehicle}: km za deň musí byť celé číslo od 1 do 5000 alebo ∞."
     },
     "charges": {
       "save": "Uložiť",
@@ -3624,7 +3640,8 @@
       "calc": {
         "perBooking": "Za rezerváciu",
         "percent": "% z ceny prenájmu",
-        "free": "Zadarmo"
+        "free": "Zadarmo",
+        "perWeek": "Za týždeň"
       },
       "maxQty": "Maximálny počet",
       "active": "Aktívne",
@@ -3639,7 +3656,8 @@
         "maxQty": "Maximálny počet musí byť aspoň 1.",
         "vat": "Sadzba DPH musí byť medzi 0 a 100.",
         "minMax": "Minimum a maximum musia byť 0 alebo viac a minimum nesmie byť vyššie ako maximum.",
-        "partOptions": "Zahrnuté noci/dni musia byť celé číslo od 1 a cena potom 0 alebo viac."
+        "partOptions": "Zahrnuté noci/dni musia byť celé číslo od 1 a cena potom 0 alebo viac.",
+        "nights": "Noci musia byť celé čísla od 1 do 365 a „od\" nemôže byť viac ako „do\"."
       },
       "fees": {
         "title": "Každá rezervácia: poplatky",
@@ -3695,7 +3713,23 @@
         "perVehicle": "{n, plural, one {inak pre # vozidlo} few {inak pre # vozidlá} other {inak pre # vozidiel}}",
         "notOffered": "neponúka sa online",
         "inactive": "vypnuté",
-        "noPrice": "Zatiaľ bez ceny"
+        "noPrice": "Zatiaľ bez ceny",
+        "perWeek": "{amount} za týždeň",
+        "weekendHoliday": "za každé prevzatie alebo vrátenie cez víkend alebo sviatok",
+        "nightsRange": "len pre {min}–{max} nocí",
+        "nightsFrom": "len od {n} nocí",
+        "nightsUpTo": "len do {n} nocí",
+        "freeFrom": "zadarmo od {n} nocí",
+        "unlimitedKm": "dáva neobmedzené km"
+      },
+      "cond": {
+        "title": "Podmienky (nepovinné)",
+        "minNights": "Len od (nocí)",
+        "maxNights": "Len do (nocí)",
+        "freeFrom": "Zadarmo od (nocí)",
+        "weekendHoliday": "Účtovať za každé prevzatie alebo vrátenie cez víkend alebo štátny sviatok",
+        "unlimitedKm": "Dáva neobmedzené km",
+        "help": "Prázdne = bez obmedzenia. Hostia, ktorých pobyt je mimo týchto nocí, túto položku neuvidia."
       }
     },
     "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže hostia tieto ceny zatiaľ nevidia. Môžete si ich nastaviť už teraz; pre aktiváciu kontaktujte CamperFlow.",
@@ -4035,6 +4069,10 @@
         "currency": "Platba bola v inej mene, než má firma."
       },
       "refund": "Vráťte platbu vo svojom Stripe dashboarde alebo kontaktujte hosťa a rezervujte ručne."
+    },
+    "sites": {
+      "label": "Prevzatie / vrátenie",
+      "oneWay": "{from} → {to} (poplatok za jednosmernú cestu {fee})"
     }
   },
   "staffNotifications": {
@@ -5306,7 +5344,9 @@
       "note_mileage": "Kilometre",
       "note_fuel": "Palivo",
       "note_cancellation": "Storno",
-      "note_pets_smoking": "Zvieratá a fajčenie"
+      "note_pets_smoking": "Zvieratá a fajčenie",
+      "mileage_km_per_day": "Km v cene za deň",
+      "mileage_extra_km_price": "Cena za km navyše"
     }
   },
   "guestReports": {
@@ -5378,7 +5418,15 @@
     "saved": "Uložené",
     "errors": {
       "values": "Zľava musí byť 1–50 % a platnosť 1–60 mesiacov.",
-      "save": "Nepodarilo sa uložiť. Meniť to môžu iba manažéri."
+      "save": "Nepodarilo sa uložiť. Meniť to môžu iba manažéri.",
+      "tiers": "Každý stupeň potrebuje číslo cesty od 2 do 100 (každé len raz) a zľavu 1–50 %."
+    },
+    "tiers": {
+      "title": "Vernostné stupne (nepovinné)",
+      "help": "Vyššia zľava pre hostí, ktorí sa vracajú častejšie, napr. od 3. cesty 10 %. Cesty = dokončené cesty hosťa u vás + táto. Bez stupňov platí zľava vyššie pre každý návrat.",
+      "trips": "Od cesty č.",
+      "add": "Pridať stupeň",
+      "remove": "Odstrániť stupeň"
     }
   },
   "vehiclePhotosSettings": {
@@ -5956,7 +6004,8 @@
     "releaseConfirm": "Uvoľniť poukaz {number}? Suma sa vráti na poukaz.",
     "voucherReleased": "Poukaz uvoľnený: suma je späť na ňom.",
     "partlyRefunded": "kaucia čiastočne vrátená: {refunded} z {paid}, {kept} ponechané",
-    "refundAmount": "Vrátená suma ({currency})"
+    "refundAmount": "Vrátená suma ({currency})",
+    "refundKmNote": "Mínus {amount} za {km} km nad limit."
   },
   "paymentSettings": {
     "title": "Platby hostí",
@@ -6044,13 +6093,17 @@
       "connect": "Stripe sa nepodarilo otvoriť. Skúste to znova.",
       "not_configured": "Platby kartou zatiaľ nie sú dostupné.",
       "managers_only": "Stripe môžu pripojiť len manažéri.",
-      "depositReturn": "Vrátenie zálohy: zadajte 0–90 dní alebo nechajte prázdne."
+      "depositReturn": "Vrátenie zálohy: zadajte 0–90 dní alebo nechajte prázdne.",
+      "depositCountry": "Zadajte platnú zálohu pre cudzincov a dvojpísmenové kódy krajín ako SK, CZ."
     },
     "voucherCard": "Ponúknuť platbu kartou aj za darčekové poukazy",
     "voucherCardHelp": "Každý kupujúci poukazu potom uvidí „Zaplatiť kartou\" v e-maile s platbou aj vo widgete. Po zaplatení je poukaz platný a odošle sa automaticky.",
     "depositReturnDays": "Záloha vrátená do (dní)",
     "depositReturnWorking": "Pracovné dni",
-    "depositReturnHelp": "Zobrazí sa hosťom v texte o vrátení. Nechajte prázdne, ak to neuvádzate."
+    "depositReturnHelp": "Zobrazí sa hosťom v texte o vrátení. Nechajte prázdne, ak to neuvádzate.",
+    "depositForeign": "Záloha pre hostí z iných krajín",
+    "depositHome": "Domáce krajiny (bežná záloha)",
+    "depositHomeHelp": "Kódy krajín, napr. SK, CZ. Hostia z iných krajín platia vyššiu zálohu. Krajina sa berie z check-in formulára hosťa; ak nie je známa, platí bežná záloha."
   },
   "guestPayments": {
     "title": "Platby",
@@ -6302,11 +6355,15 @@
       "model": "Model",
       "year": "Rok výroby",
       "seats": "Miesta na sedenie",
-      "berths": "Miesta na spanie"
+      "berths": "Miesta na spanie",
+      "minNightsFrom": "Len od (nocí)",
+      "maxNightsTo": "Len do (nocí)",
+      "freeFrom": "Zadarmo od (nocí)"
     },
     "per": {
       "free": "Zadarmo (v cene)",
-      "booking": "Raz za rezerváciu"
+      "booking": "Raz za rezerváciu",
+      "week": "Za týždeň"
     },
     "pricesThenSave": "Vyplnené ceny sa zobrazia v kartách nižšie. Uložte ich tlačidlom Uložiť ceny.",
     "faqThenSave": "Pridané otázky idú do FAQ ({lang}) nižšie. Uložte ich tlačidlom Uložiť zmeny.",
@@ -7006,6 +7063,120 @@
       "minDays": "Počet dní musí byť celé číslo od 0 do 365.",
       "vans": "Vyberte aspoň jedno vozidlo alebo Všetky vozidlá.",
       "save": "Okamžitú rezerváciu sa nepodarilo uložiť. Skúste to znova."
+    }
+  },
+  "kmSummary": {
+    "driven": "Najazdené",
+    "included": "V cene",
+    "unlimited": "Neobmedzené",
+    "unlimitedExtra": "Neobmedzené (doplnok)",
+    "over": "Nad limit: {km}",
+    "noPrice": "Cena za km navyše nie je nastavená",
+    "depositHint": "V Platbách je vrátenie zálohy predvyplnené mínus táto suma."
+  },
+  "discountStack": {
+    "title": "Keď sedí viac zliav",
+    "helper": "Vyberte, či hosť dostane len najvyššiu zľavu, alebo všetky spolu (vrátane zľavy pre vracajúcich sa hostí). Platí pre nové žiadosti z widgetu.",
+    "best": "Platí len najvyššia zľava",
+    "add": "Zľavy sa sčítajú",
+    "max": "Najviac (% z ceny prenájmu)",
+    "maxHelp": "Prázdne = bez limitu (nikdy viac ako cena prenájmu).",
+    "save": "Uložiť",
+    "saved": "Uložené",
+    "errors": {
+      "max": "Limit musí byť 1–90 % alebo prázdny.",
+      "save": "Nepodarilo sa uložiť. Meniť to môžu len manažéri."
+    }
+  },
+  "cancellationScale": {
+    "title": "Storno podmienky",
+    "helper": "Koľko z ceny si ponecháte, keď hosť zruší, podľa dní pred prevzatím. Zobrazí sa vo widgete, na stránke cesty hosťa a v zmluvách (terms.cancellation).",
+    "days": "Od (dní pred)",
+    "percent": "Ponechané (%)",
+    "remove": "Odstrániť riadok",
+    "add": "Pridať riadok",
+    "example": "Začať z príkladu",
+    "help": "Každý riadok: zrušené toľko alebo viac dní pred prevzatím → ponechá sa toto % z ceny. Pridajte riadok s 0 dňami pre neskoré zrušenia. Nič sa neúčtuje ani nevracia automaticky.",
+    "preview": "Hostia uvidia:",
+    "save": "Uložiť podmienky",
+    "saved": "Uložené",
+    "errors": {
+      "rows": "Dni musia byť 0–365 (každé len raz), % 0–100 a jeden riadok musí mať 0 dní.",
+      "save": "Nepodarilo sa uložiť. Meniť to môžu len manažéri."
+    }
+  },
+  "cancellationFee": {
+    "when": "Zrušené dnes: {days} dní pred prevzatím",
+    "kept": "ponechá sa {percent}%",
+    "fee": "Storno poplatok (z {total})",
+    "paid": "Doteraz zaplatené (bez zálohy)",
+    "refund": "Navrhované vrátenie",
+    "owed": "Hosť ešte dlhuje",
+    "noTotal": "Rezervácia nemá cenu, poplatok sa nedá vypočítať.",
+    "note": "Návrh podľa vašich storno podmienok. Nič sa nevracia automaticky: použite Platby. Záloha je zvlášť."
+  },
+  "locations": {
+    "title": "Pobočky",
+    "help": "Miesta prevzatia. Pri dvoch a viac si hostia vyberú, kde vozidlo prevezmú a vrátia, a môžete nastaviť cenu za vrátenie na inom mieste.",
+    "single": "Jedno miesto: {place}. Pridajte druhé, aby si hostia mohli vybrať.",
+    "firstSite": "Hlavné miesto",
+    "firstNote": "Vaša aktuálna adresa sa uloží ako miesto 1.",
+    "addSecond": "Pridať druhé miesto",
+    "addSite": "Pridať miesto",
+    "add": "Pridať miesto",
+    "cancel": "Zrušiť",
+    "save": "Uložiť",
+    "remove": "Odstrániť",
+    "removeConfirm": "Odstrániť {name}? Vozidlá z tohto miesta sa potom ponúknu na všetkých miestach. Ak ho chcete prestať ponúkať, ale ponechať pri starých rezerváciách, zrušte radšej Aktívne.",
+    "saved": "Uložené",
+    "feesSaved": "Ceny za jednosmernú cestu uložené",
+    "feesTitle": "Ceny za jednosmernú cestu",
+    "feesHelp": "Cena za prevzatie na jednom a vrátenie na inom mieste. Nechajte prázdne, ak to neponúkate. 0 = zadarmo.",
+    "pair": "Z {from} do {to}",
+    "notOffered": "Neponúka sa",
+    "saveFees": "Uložiť ceny",
+    "homeSite": "Domovské miesto",
+    "allSites": "Všetky miesta",
+    "homeSiteHelp": "Hostia si toto vozidlo môžu rezervovať len z jeho domovského miesta. Po jednosmernej ceste ho zmeňte tu.",
+    "fields": {
+      "name": "Názov",
+      "address": "Adresa",
+      "mapLink": "Odkaz na mapu",
+      "pickupTime": "Čas prevzatia (prázdne = bežný)",
+      "returnTime": "Čas vrátenia (prázdne = bežný)",
+      "active": "Aktívne (hostia si ho môžu vybrať)"
+    },
+    "errors": {
+      "name": "Zadajte názov (do 80 znakov).",
+      "address": "Adresa je príliš dlhá.",
+      "mapLink": "Odkaz na mapu musí začínať http:// alebo https://",
+      "time": "Časy zadajte ako HH:MM.",
+      "duplicate": "Miesto s týmto názvom už máte.",
+      "save": "Uloženie zlyhalo. Skúste to znova.",
+      "fee": "Ceny zadajte ako čísla (napr. 150 alebo 99.50) alebo nechajte prázdne."
+    },
+    "booking": {
+      "title": "Prevzatie / vrátenie:",
+      "oneWay": "{from} → {to}",
+      "notSet": "nenastavené",
+      "fee": "poplatok za jednosmernú cestu {fee}",
+      "change": "Zmeniť miesta",
+      "pickup": "Prevzatie v",
+      "return": "Vrátenie v",
+      "none": "– nenastavené –",
+      "suggested": "Cena za jednosmernú cestu pre túto dvojicu: {fee}. Cena rezervácie sa automaticky nemení.",
+      "noPairPrice": "Pre túto dvojicu nie je nastavená cena.",
+      "save": "Uložiť miesta",
+      "cancel": "Zrušiť",
+      "saved": "Miesta uložené",
+      "error": "Miesta sa nepodarilo uložiť."
+    },
+    "guest": {
+      "title": "Kde",
+      "pickup": "Prevzatie",
+      "return": "Vrátenie",
+      "pickupReturn": "Prevzatie a vrátenie",
+      "map": "Otvoriť mapu"
     }
   }
 }

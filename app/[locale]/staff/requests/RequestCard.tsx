@@ -21,6 +21,10 @@ export interface RequestRow {
   guest_phone: string | null;
   /** Migration 188: booking for a company, typed by the guest in the widget. */
   guest_company?: { name?: string; ico?: string; dic?: string; ic_dph?: string } | null;
+  /** Migration 194: pickup and return sites, and the one-way fee for the pair. */
+  pickup_site?: { name: string } | null;
+  return_site?: { name: string } | null;
+  one_way_fee?: number | null;
   /** Migration 189: instant booking with a card deposit. */
   instant?: boolean;
   instant_amount?: number | null;
@@ -87,8 +91,9 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   const src = sourceLabel(req.attribution);
 
   // Today's price for the same request, with the shared calculator.
+  // Locations (194): the one-way fee stored with the request joins today's price.
   const q = pricing
-    ? quote(pricing, {
+    ? quote({ ...pricing, oneWayFee: req.one_way_fee != null ? Number(req.one_way_fee) : null }, {
         vehicleId: req.vehicle_id, pickupDate: req.pickup_date, returnDate: req.return_date, extras: req.extras, packageId: req.package_id,
         adults: req.adults ?? null, children: req.children ?? null, packageSkip: req.package_skip ?? [], discountPercent: req.discount_percent ?? null,
         // A fixed-amount company discount (172) keeps its amount; a % one is in discount_percent.
@@ -243,6 +248,14 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
       )}
       {extras.length > 0 && (
         <div style={row}><span style={muted}>{t("extras")}</span><span>{extras.map(([id, n]) => `${extraName(id)} × ${n}`).join(", ")}</span></div>
+      )}
+      {(req.pickup_site || req.return_site) && (
+        <div style={row} data-testid="request-sites">
+          <span style={muted}>{t("sites.label")}</span>
+          <span>{req.return_site && req.return_site.name !== req.pickup_site?.name
+            ? t("sites.oneWay", { from: req.pickup_site?.name ?? "–", to: req.return_site.name, fee: money(req.one_way_fee ?? 0) })
+            : req.pickup_site?.name ?? req.return_site?.name}</span>
+        </div>
       )}
       {req.discount_name && (
         <div style={row} data-testid="request-discount" data-discount-id={req.discount_id ?? ""}>

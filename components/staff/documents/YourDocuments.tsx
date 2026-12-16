@@ -26,6 +26,7 @@ const SETTINGS_FIELDS: Partial<Record<ImportField, string>> = {
   pickup_time: 'pickup_time', dropoff_time: 'dropoff_time', final_payment_due_days: 'final_payment_due_days',
   driver_min_age: 'driver_min_age', driver_max_age: 'driver_max_age', driver_min_licence_years: 'driver_min_licence_years',
   price_unit: 'booking_price_unit',
+  mileage_km_per_day: 'mileage_km_per_day', mileage_extra_km_price: 'mileage_extra_km_price',
 }
 const isNote = (f: ImportField) => f.startsWith('note_')
 const column = (f: ImportField) => COMPANY_FIELDS[f] ?? SETTINGS_FIELDS[f]!
@@ -98,7 +99,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
     const [c, s] = await Promise.all([
       supabase.from('companies').select('name, address, email, registration_id, vat_id').eq('id', companyId).maybeSingle(),
       supabase.from('company_settings')
-        .select('pickup_time, dropoff_time, final_payment_due_days, driver_min_age, driver_max_age, driver_min_licence_years, booking_price_unit')
+        .select('pickup_time, dropoff_time, final_payment_due_days, driver_min_age, driver_max_age, driver_min_licence_years, booking_price_unit, mileage_km_per_day, mileage_extra_km_price')
         .eq('id', companyId).maybeSingle(),
     ])
     setCurrent({ ...(c.data ?? {}), ...(s.data ?? {}) })
@@ -526,7 +527,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
                     </select>
                   ) : (
                     <input id={`ydoc-value-${s.field}`} className="input" value={v} data-testid={`your-docs-value-${s.field}`}
-                      type={f.kind === 'time' ? 'time' : 'text'} inputMode={f.kind === 'int' ? 'numeric' : undefined}
+                      type={f.kind === 'time' ? 'time' : 'text'} inputMode={f.kind === 'int' ? 'numeric' : f.kind === 'decimal' ? 'decimal' : undefined}
                       placeholder={d === 'fix' ? t('typeRight') : undefined}
                       onChange={(e) => setValues((x) => ({ ...x, [s.field]: e.target.value }))} style={{ maxWidth: f.kind === 'time' ? 160 : 320 }} />
                   )}

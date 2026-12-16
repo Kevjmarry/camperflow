@@ -9,6 +9,7 @@ import { parseDatePreselect } from "@/lib/widget/events";
 import type { PricingData } from "@/lib/booking/pricing";
 import type { RequestOptions, RequestTerms } from "@/lib/booking/requestOptions";
 import { toInstantConfig } from "@/lib/booking/instant";
+import { toWidgetLocations } from "@/lib/locations/locations";
 import type { WidgetVehicle, WidgetBookingSlot, WidgetBlockSlot } from "@/components/widget/WidgetTimeline";
 
 interface PageProps {
@@ -212,8 +213,8 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   // biggest that fits. Empty unless prices are shown and the Online booking add-on is on.
   if (pricing) {
     const { data: discountsRaw } = await publicClient.rpc("get_widget_discounts", { p_company_id: companyId });
-    const d = discountsRaw as { today?: string; has_codes?: boolean; discounts?: PricingData["discounts"] } | null;
-    if (d?.today) pricing = { ...pricing, today: d.today, hasCodes: !!d.has_codes, discounts: (d.discounts ?? []).map((x) => ({ ...x, value: Number(x.value) })) };
+    const d = discountsRaw as { today?: string; has_codes?: boolean; discounts?: PricingData["discounts"]; stack?: PricingData["stack"] } | null;
+    if (d?.today) pricing = { ...pricing, today: d.today, hasCodes: !!d.has_codes, stack: d.stack ?? null, discounts: (d.discounts ?? []).map((x) => ({ ...x, value: Number(x.value) })) };
   }
 
   // Booking requests (booking PR 5): extras, packages and held dates through the narrow public
@@ -249,6 +250,10 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     ? { ...(voucherRaw as VoucherOptions), min: Number((voucherRaw as VoucherOptions).min), months: Number((voucherRaw as VoucherOptions).months) }
     : null;
   if (voucherOptions && requestOptions) requestOptions = { ...requestOptions, vouchers: true };
+
+  // Locations (migration 194): pickup and return site pickers, only with 2 or more active sites.
+  const { data: locationsRaw } = await publicClient.rpc("get_widget_locations", { p_company_id: companyId });
+  const locations = toWidgetLocations(locationsRaw);
 
   const tlVehicles: WidgetVehicle[] = vehicles.map(v => ({ id: v.id, name: v.name }));
 
@@ -381,6 +386,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           bookingMonths={bookingMonths}
           mode={embed.mode}
           testToken={testToken}
+          locations={locations}
         />
         )}
 

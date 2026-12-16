@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client";
 import PageContainer from "@/components/PageContainer";
 import BackLink from "@/components/staff/BackLink";
 import VehicleEditForm from "@/components/vehicles/VehicleEditForm";
+import VehicleHomeSite from "@/components/staff/VehicleHomeSite";
 import type {
   VehicleFormData,
   ComplianceRow,
@@ -759,6 +760,8 @@ export default function EditVehiclePage({
               </button>
             </div>
           )}
+
+          {companyId && <VehicleHomeSite companyId={companyId} vehicleId={vehicle.id} />}
 
           <VehicleEditForm
             formData={formData}

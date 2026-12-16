@@ -4,17 +4,29 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import { formatMoney, localName } from '@/lib/booking/pricing'
+import { chargeFitsStay, formatMoney, localName } from '@/lib/booking/pricing'
 import { conflictWith, ruleProblems, type ExtraRule } from '@/lib/booking/extraRules'
 import { additions, addonEstimate, bookedSelection, type AddonOptions } from '@/lib/guest/addons'
 
 // Guest portal PR 3 (migration 121): the guest picks extras to add (never fewer than booked) and
 // sends them as a request. guest_request_addons() checks everything again; a manager approves.
 
-export default function GuestAddonsForm({ code, token, locale, options }: {
+export default function GuestAddonsForm({ code, token, locale, options: allOptions }: {
   code: string; token: string; locale: string; options: AddonOptions
 }) {
   const t = useTranslations('guestPortal.addons')
+  // Migration 192: only extras and packages that can be booked for this stay's length.
+  const options = useMemo(() => {
+    const nights = Math.round((Date.parse(allOptions.return_date) - Date.parse(allOptions.pickup_date)) / 86_400_000)
+    if (!(nights > 0)) return allOptions
+    const fits = (c: AddonOptions['pricing']['charges'][number] | undefined) => !c || chargeFitsStay(c, nights)
+    const charges = allOptions.pricing?.charges ?? []
+    return {
+      ...allOptions,
+      extras: allOptions.extras.filter((x) => fits(charges.find((c) => c.kind === 'extra' && c.catalog_extra_id === x.catalog_extra_id))),
+      packages: allOptions.packages.filter((p) => fits(charges.find((c) => c.kind === 'package' && c.id === p.id))),
+    }
+  }, [allOptions])
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
   const booked = useMemo(() => bookedSelection(options), [options])

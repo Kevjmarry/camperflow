@@ -22,7 +22,18 @@ export interface TripInfo {
     currency: string
     days: number | null
     handover_km: number | null
+    /** Migration 192: the booking's own allowance (seasons, van rows, unlimited-km extra). */
+    included_km?: number | null
+    unlimited?: boolean | null
   }
+  /** Migration 193: the company's cancellation scale ([{ days, percent }]). */
+  cancellation?: { days: number; percent: number }[] | null
+  /** Migration 194: the booking's pickup and return sites (null when the booking has none). */
+  locations?: {
+    pickup: { name: string; address: string | null; map_link: string | null } | null
+    return: { name: string; address: string | null; map_link: string | null } | null
+    one_way_fee: number | null
+  } | null
   arrival_enabled: boolean
   arrival: ArrivalDetails | null
   arrival_locked: boolean
@@ -31,6 +42,8 @@ export interface TripInfo {
 
 /** Included km for the whole trip, or null when the company sets no daily allowance. */
 export function includedKm(m: TripInfo['mileage']): number | null {
+  if (m.unlimited) return null
+  if (m.included_km != null) return m.included_km
   return m.km_per_day && m.days ? m.km_per_day * m.days : null
 }
 

@@ -21,6 +21,8 @@ import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import BookingAgreedPriceCard from "@/components/staff/BookingAgreedPriceCard";
 import PaymentsBox from "@/components/staff/booking/PaymentsBox";
+import CancellationFee from "@/components/staff/booking/CancellationFee";
+import BookingSites from "@/components/staff/booking/BookingSites";
 import FreeStayCard from "@/components/staff/booking/FreeStayCard";
 import BookingSourceNote from "@/components/staff/BookingSourceNote";
 import AddonRequestsList from "@/components/staff/AddonRequestsList";
@@ -1621,6 +1623,9 @@ export default function BookingDetailPage() {
             onSubmit={handleSubmit}
             style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}
           >
+            {/* Locations (194): pickup and return sites; staff can change them here. */}
+            {booking?.id && booking.company_id && <BookingSites bookingId={booking.id} companyId={booking.company_id} />}
+
             {/* Booking, customer and trip fields: shown when "Edit booking" is open. */}
             {editOpen && (
             <div id="booking-edit" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
@@ -1650,6 +1655,10 @@ export default function BookingDetailPage() {
                     )}
                     <option value="cancelled">{t("status.cancelled")}</option>
                   </select>
+                  {/* Migration 193: fee and suggested refund from the cancellation scale. */}
+                  {selectedStatus === 'cancelled' && booking?.id && booking.company_id && (
+                    <CancellationFee bookingId={booking.id} companyId={booking.company_id} />
+                  )}
                 </div>
 
                 <div>

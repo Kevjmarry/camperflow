@@ -3385,7 +3385,14 @@
       "minStayDays": "Minimum stay for these dates: {n, plural, one {# day} other {# days}}.",
       "extensionNights": "{name} × {pieces}: {count, plural, one {# more night} other {# more nights}}",
       "extensionDays": "{name} × {pieces}: {count, plural, one {# more day} other {# more days}}",
-      "rebookDiscount": "Returning guest −{percent}%"
+      "rebookDiscount": "Returning guest −{percent}%",
+      "kmUnlimited": "Unlimited km",
+      "kmIncluded": "{km} km included",
+      "kmExtra": "each extra km {price}",
+      "cancelTitle": "Cancellation",
+      "cancelFrom": "{days}+ days before pickup: {percent, plural, =0 {free} other {#% of the price}}",
+      "cancelRange": "{from}–{to} days before pickup: {percent, plural, =0 {free} other {#% of the price}}",
+      "oneWay": "One-way fee (return at another site)"
     },
     "request": {
       "ctaButton": "Request booking",
@@ -3415,7 +3422,8 @@
         "equipment_unavailable": "Sorry, some of your choices are unavailable for your selected dates.",
         "extras_rules": "Some of the chosen extras can't be booked together. Please check your selection.",
         "min_stay": "These dates are shorter than the minimum stay. Please choose a longer stay.",
-        "payment_unavailable": "Online payment isn't available right now. Your dates are kept for you for 30 minutes: try again after that, or contact the company to book."
+        "payment_unavailable": "Online payment isn't available right now. Your dates are kept for you for 30 minutes: try again after that, or contact the company to book.",
+        "location_invalid": "Please choose the pickup and return place again."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",
@@ -3532,6 +3540,10 @@
       "cancelledTitle": "Payment not finished",
       "cancelledText": "Nothing was charged. Your dates stay held for up to 30 minutes from when you booked: go back to the payment tab, or book again.",
       "fallback": "Online payment wasn't available just now, so we sent your booking request instead. The company will reply by e-mail; nothing has been charged."
+    },
+    "sites": {
+      "pickup": "Pickup at",
+      "return": "Return at"
     }
   },
   "staffPricing": {
@@ -3595,7 +3607,9 @@
       "outside": "Dates outside your seasons",
       "allDates": "All dates",
       "allYear": "Your seasons cover the whole year, so there is no separate default price.",
-      "seasonRows": "Each season is a row in every van's card; an empty row uses the default."
+      "seasonRows": "Each season is a row in every van's card; an empty row uses the default.",
+      "kmPerDay": "Km per day",
+      "kmHelp": "Km per day: a whole number, or ∞ for unlimited km. Leave it empty to use your company default (Company settings)."
     },
     "errors": {
       "overlap": "This season overlaps another season.",
@@ -3604,7 +3618,9 @@
       "saveFailed": "Saving failed. Please try again.",
       "seasonRequired": "Enter a name, a first day and a last day.",
       "endBeforeStart": "The last day must be on or after the first day.",
-      "minNeedsPrice": "{vehicle}, {season}: enter a price to set a minimum stay for this season."
+      "minNeedsPrice": "{vehicle}, {season}: enter a price to set a minimum stay for this season.",
+      "kmNeedsPrice": "{vehicle}, {season}: enter a price to set km for this season.",
+      "kmInvalid": "{vehicle}: km per day must be a whole number from 1 to 5000, or ∞."
     },
     "charges": {
       "save": "Save",
@@ -3624,7 +3640,8 @@
       "calc": {
         "perBooking": "Per booking",
         "percent": "% of the rental price",
-        "free": "Free"
+        "free": "Free",
+        "perWeek": "Per week"
       },
       "maxQty": "Maximum quantity",
       "active": "Active",
@@ -3639,7 +3656,8 @@
         "maxQty": "Maximum quantity must be at least 1.",
         "vat": "VAT rate must be between 0 and 100.",
         "minMax": "Minimum and maximum must be 0 or more, and the minimum can't be above the maximum.",
-        "partOptions": "Included nights/days must be a whole number of 1 or more, and the price after that 0 or more."
+        "partOptions": "Included nights/days must be a whole number of 1 or more, and the price after that 0 or more.",
+        "nights": "Nights must be whole numbers from 1 to 365, and \"from\" can't be above \"up to\"."
       },
       "fees": {
         "title": "Every booking: fees",
@@ -3695,7 +3713,23 @@
         "perVehicle": "{n, plural, one {different for # vehicle} other {different for # vehicles}}",
         "notOffered": "not offered online",
         "inactive": "switched off",
-        "noPrice": "No price yet"
+        "noPrice": "No price yet",
+        "perWeek": "{amount} per week",
+        "weekendHoliday": "for each pickup or return on a weekend or holiday",
+        "nightsRange": "only for {min}–{max} nights",
+        "nightsFrom": "only from {n} nights",
+        "nightsUpTo": "only up to {n} nights",
+        "freeFrom": "free from {n} nights",
+        "unlimitedKm": "gives unlimited km"
+      },
+      "cond": {
+        "title": "Conditions (optional)",
+        "minNights": "Only from (nights)",
+        "maxNights": "Only up to (nights)",
+        "freeFrom": "Free from (nights)",
+        "weekendHoliday": "Charge for each pickup or return on a weekend or public holiday",
+        "unlimitedKm": "Gives unlimited km",
+        "help": "Leave empty for no limit. Guests whose stay is outside these nights don't see this item."
       }
     },
     "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it.",
@@ -4035,6 +4069,10 @@
         "currency": "The payment was in a different currency than the company's."
       },
       "refund": "Refund the payment in your Stripe dashboard, or contact the guest and book them by hand."
+    },
+    "sites": {
+      "label": "Pickup / return",
+      "oneWay": "{from} → {to} (one-way fee {fee})"
     }
   },
   "staffNotifications": {
@@ -5306,7 +5344,9 @@
       "note_mileage": "Mileage",
       "note_fuel": "Fuel",
       "note_cancellation": "Cancellation",
-      "note_pets_smoking": "Pets and smoking"
+      "note_pets_smoking": "Pets and smoking",
+      "mileage_km_per_day": "Km included per day",
+      "mileage_extra_km_price": "Price per extra km"
     }
   },
   "guestReports": {
@@ -5378,7 +5418,15 @@
     "saved": "Saved",
     "errors": {
       "values": "Discount must be 1–50 % and validity 1–60 months.",
-      "save": "Couldn't save. Only managers can change this."
+      "save": "Couldn't save. Only managers can change this.",
+      "tiers": "Each step needs a trip number from 2 to 100 (each only once) and a discount of 1–50 %."
+    },
+    "tiers": {
+      "title": "Loyalty steps (optional)",
+      "help": "A bigger discount for guests who come back more often, e.g. from the 3rd trip 10 %. Trips = the guest's finished trips with you + this one. Without steps, the discount above applies to every return.",
+      "trips": "From trip no.",
+      "add": "Add a step",
+      "remove": "Remove this step"
     }
   },
   "vehiclePhotosSettings": {
@@ -5956,7 +6004,8 @@
     "releaseConfirm": "Release voucher {number}? The amount goes back on the voucher.",
     "voucherReleased": "Voucher released: the amount is back on it.",
     "partlyRefunded": "deposit partly refunded: {refunded} of {paid}, {kept} kept",
-    "refundAmount": "Amount given back ({currency})"
+    "refundAmount": "Amount given back ({currency})",
+    "refundKmNote": "Minus {amount} for {km} km over the limit."
   },
   "paymentSettings": {
     "title": "Guest payments",
@@ -6044,13 +6093,17 @@
       "connect": "Could not open Stripe. Please try again.",
       "not_configured": "Card payments are not available yet.",
       "managers_only": "Only managers can connect Stripe.",
-      "depositReturn": "Deposit return: enter 0–90 days or leave empty."
+      "depositReturn": "Deposit return: enter 0–90 days or leave empty.",
+      "depositCountry": "Enter a valid foreign deposit and two-letter country codes like SK, CZ."
     },
     "voucherCard": "Also offer card payment for gift vouchers",
     "voucherCardHelp": "Every voucher buyer then sees \"Pay by card\" in the payment e-mail and in the widget. Once paid, the voucher is valid and sent automatically.",
     "depositReturnDays": "Deposit returned within (days)",
     "depositReturnWorking": "Working days",
-    "depositReturnHelp": "Shown to guests in the return text. Leave empty if you don't say."
+    "depositReturnHelp": "Shown to guests in the return text. Leave empty if you don't say.",
+    "depositForeign": "Deposit for guests from other countries",
+    "depositHome": "Home countries (normal deposit)",
+    "depositHomeHelp": "Country codes, e.g. SK, CZ. Guests from other countries pay the higher deposit. The country comes from the guest's check-in form; if it is unknown, the normal deposit applies."
   },
   "guestPayments": {
     "title": "Payments",
@@ -6302,11 +6355,15 @@
       "model": "Model",
       "year": "Year",
       "seats": "Seats",
-      "berths": "Berths"
+      "berths": "Berths",
+      "minNightsFrom": "Only from (nights)",
+      "maxNightsTo": "Only up to (nights)",
+      "freeFrom": "Free from (nights)"
     },
     "per": {
       "free": "Free (included)",
-      "booking": "Once per booking"
+      "booking": "Once per booking",
+      "week": "Per week"
     },
     "pricesThenSave": "Filled prices appear in the cards below. Press Save prices to keep them.",
     "faqThenSave": "Added questions go into the {lang} FAQ below. Press Save changes to keep them.",
@@ -7006,6 +7063,120 @@
       "minDays": "Days ahead must be a whole number from 0 to 365.",
       "vans": "Choose at least one van, or All vans.",
       "save": "Couldn't save instant booking. Please try again."
+    }
+  },
+  "kmSummary": {
+    "driven": "Driven",
+    "included": "Included",
+    "unlimited": "Unlimited",
+    "unlimitedExtra": "Unlimited (extra)",
+    "over": "Over the limit: {km}",
+    "noPrice": "No extra-km price set",
+    "depositHint": "In Payments, the deposit refund is filled in minus this amount."
+  },
+  "discountStack": {
+    "title": "When several discounts fit",
+    "helper": "Choose whether guests get only the biggest discount or all of them together (the returning-guest discount included). Applies to new widget requests.",
+    "best": "Only the biggest discount applies",
+    "add": "Discounts add up",
+    "max": "At most (% of the rental price)",
+    "maxHelp": "Empty = no limit (never more than the rental price).",
+    "save": "Save",
+    "saved": "Saved",
+    "errors": {
+      "max": "The limit must be 1–90 % or empty.",
+      "save": "Couldn't save. Only managers can change this."
+    }
+  },
+  "cancellationScale": {
+    "title": "Cancellation scale",
+    "helper": "How much of the price you keep when a guest cancels, by days before pickup. Shown in the widget, on the guest's trip page and in contracts (terms.cancellation).",
+    "days": "From (days before)",
+    "percent": "Kept (%)",
+    "remove": "Remove this row",
+    "add": "Add a row",
+    "example": "Start from an example",
+    "help": "Each row: cancelled this many days or more before pickup → this % of the price is kept. Include a row with 0 days for late cancellations. Nothing is charged or refunded automatically.",
+    "preview": "Guests see:",
+    "save": "Save scale",
+    "saved": "Saved",
+    "errors": {
+      "rows": "Days must be 0–365 (each only once), % must be 0–100, and one row needs 0 days.",
+      "save": "Couldn't save. Only managers can change this."
+    }
+  },
+  "cancellationFee": {
+    "when": "Cancelled today: {days, plural, one {# day} other {# days}} before pickup",
+    "kept": "{percent}% kept",
+    "fee": "Cancellation fee (of {total})",
+    "paid": "Paid so far (without deposit)",
+    "refund": "Suggested refund",
+    "owed": "Still owed by the guest",
+    "noTotal": "No price on this booking, so no fee can be worked out.",
+    "note": "A suggestion from your cancellation scale. Nothing is refunded automatically: use Payments. The deposit is separate."
+  },
+  "locations": {
+    "title": "Locations",
+    "help": "Your pickup places. With two or more, guests choose where they pick the van up and return it, and you can set a price for returning at another place.",
+    "single": "One place: {place}. Add a second place to let guests choose.",
+    "firstSite": "Main place",
+    "firstNote": "Your current address will be saved as place 1.",
+    "addSecond": "Add a second place",
+    "addSite": "Add a place",
+    "add": "Add place",
+    "cancel": "Cancel",
+    "save": "Save",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name}? Vans at this place will then be offered at every place. To stop offering it but keep it on past bookings, untick Active instead.",
+    "saved": "Saved",
+    "feesSaved": "One-way prices saved",
+    "feesTitle": "One-way prices",
+    "feesHelp": "Price for picking up at one place and returning at another. Leave empty when you don't offer it. Enter 0 for free.",
+    "pair": "From {from} to {to}",
+    "notOffered": "Not offered",
+    "saveFees": "Save one-way prices",
+    "homeSite": "Home place",
+    "allSites": "All places",
+    "homeSiteHelp": "Guests can book this van only from its home place. After a one-way trip, change it here.",
+    "fields": {
+      "name": "Name",
+      "address": "Address",
+      "mapLink": "Map link",
+      "pickupTime": "Pickup time (empty = usual)",
+      "returnTime": "Return time (empty = usual)",
+      "active": "Active (guests can choose it)"
+    },
+    "errors": {
+      "name": "Enter a name (up to 80 characters).",
+      "address": "The address is too long.",
+      "mapLink": "The map link must start with http:// or https://",
+      "time": "Enter times as HH:MM.",
+      "duplicate": "You already have a place with this name.",
+      "save": "Could not save. Please try again.",
+      "fee": "Enter prices as numbers (e.g. 150 or 99.50), or leave empty."
+    },
+    "booking": {
+      "title": "Pickup / return:",
+      "oneWay": "{from} → {to}",
+      "notSet": "not set",
+      "fee": "one-way fee {fee}",
+      "change": "Change places",
+      "pickup": "Pickup at",
+      "return": "Return at",
+      "none": "– not set –",
+      "suggested": "One-way price for this pair: {fee}. The booking price is not changed automatically.",
+      "noPairPrice": "No one-way price set for this pair.",
+      "save": "Save places",
+      "cancel": "Cancel",
+      "saved": "Places saved",
+      "error": "Could not save the places."
+    },
+    "guest": {
+      "title": "Where",
+      "pickup": "Pickup",
+      "return": "Return",
+      "pickupReturn": "Pickup and return",
+      "map": "Open map"
     }
   }
 }

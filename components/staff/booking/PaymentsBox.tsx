@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
+import { useBookingKmTerms } from '@/components/staff/booking/KmSummary'
 
 // Guest payments (migrations 161/162): the payment requests (pro formas) of one booking.
 // Reads under RLS (own company); every change goes through /api/staff/payments, which calls the
@@ -46,6 +47,9 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   const [voucherForm, setVoucherForm] = useState(false)
   const [voucherCode, setVoucherCode] = useState('')
   const [currency, setCurrency] = useState('EUR')
+  // Migration 192: km over the allowance, taken off the deposit refund suggestion.
+  const kmTerms = useBookingKmTerms(bookingId, version)
+  const overCost = kmTerms?.over_cost != null && kmTerms.over_cost > 0 ? kmTerms.over_cost : 0
 
   useEffect(() => {
     let alive = true
@@ -109,7 +113,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   const startForm = (p: Pay, mode: 'received' | 'edit' | 'refund') => {
     setOpen({ id: p.id, mode })
     // Refund (191): the whole deposit filled in; type less to keep part of it.
-    setAmount(String(Math.round((mode === 'received' ? p.amount - p.paid_amount : mode === 'refund' ? p.paid_amount : p.amount) * 100) / 100))
+    setAmount(String(Math.round((mode === 'received' ? p.amount - p.paid_amount : mode === 'refund' ? Math.max(0, p.paid_amount - overCost) : p.amount) * 100) / 100))
     setMethod(p.method)
     setDue(p.due_date ?? '')
   }
@@ -181,6 +185,11 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                     {t('dueLabel')}
                     <input className="input" type="date" value={due} onChange={(e) => setDue(e.target.value)} data-testid="payment-due" />
                   </label>
+                )}
+                {open.mode === 'refund' && overCost > 0 && (
+                  <p style={{ ...muted, flexBasis: '100%' }} data-testid="payment-refund-km">
+                    {t('refundKmNote', { amount: money(overCost, p.currency), km: (kmTerms?.over_km ?? 0).toLocaleString(lang) })}
+                  </p>
                 )}
                 <button type="submit" className="btn btn-primary" disabled={busy} data-testid="payment-save">
                   {open.mode === 'received' ? t('confirmReceived') : open.mode === 'refund' ? t('markRefunded') : t('save')}

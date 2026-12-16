@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { emailClient } from '@/lib/email/send'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
-import { quote, type PricingData } from '@/lib/booking/pricing'
+import { quote, chargeFitsStay, type PricingData } from '@/lib/booking/pricing'
 import { companyRequestEmail, guestRequestEmail } from '@/lib/booking/requestEmails'
 import { termsPublicUrl } from '@/lib/legal/terms'
 import { cleanAttribution } from '@/lib/widget/attribution'
 import Stripe from 'stripe'
 import { depositFor, instantApplies, toInstantConfig } from '@/lib/booking/instant'
+import { oneWayFee, pairAllowed, toWidgetLocations, vanAtSite } from '@/lib/locations/locations'
 
 // Booking system PR 4: a guest submits a booking request from the widget.
 // Runs as anon: the only write is submit_booking_request() (migration 097), which does all the
@@ -35,6 +36,7 @@ const STATUS: Record<string, number> = {
   too_many_guests: 400,
   equipment_unavailable: 409,
   extras_rules: 409,
+  location_invalid: 400,
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
@@ -63,7 +65,7 @@ export async function POST(request: NextRequest) {
   const phone = str(body.phone)
   const message = str(body.message)
   const locale = LOCALES.includes(str(body.locale)) ? str(body.locale) : 'en'
-  const packageId = str(body.packageId) || null
+  let packageId = str(body.packageId) || null
   const termsDocumentId = str(body.termsDocumentId) || null
   const rebookCode = UUID_RE.test(str(body.rebookCode)) ? str(body.rebookCode) : null
   const discountCodeRaw = str(body.discountCode).toUpperCase()
@@ -76,6 +78,9 @@ export async function POST(request: NextRequest) {
   const guestCompany = companyRaw && str(companyRaw.name)
     ? { name: str(companyRaw.name).slice(0, 200), ico: str(companyRaw.ico).slice(0, 20), dic: str(companyRaw.dic).slice(0, 20), ic_dph: str(companyRaw.ic_dph).slice(0, 20) }
     : null
+  // Locations (194): the guest's pickup and return sites; checked below and again in the database.
+  const pickupLocationId = UUID_RE.test(str(body.pickupLocationId)) ? str(body.pickupLocationId) : null
+  const returnLocationId = UUID_RE.test(str(body.returnLocationId)) ? str(body.returnLocationId) : null
   const extras: Record<string, number> = {}
   if (body.extras && typeof body.extras === 'object' && !Array.isArray(body.extras)) {
     for (const [k, v] of Object.entries(body.extras as Record<string, unknown>)) {
@@ -125,14 +130,37 @@ export async function POST(request: NextRequest) {
   // Company discounts (migration 172): the same list and date the widget showed the guest.
   if (pricing) {
     const { data: discountsRaw } = await supabase.rpc('get_widget_discounts', { p_company_id: companyId })
-    const d = discountsRaw as { today?: string; discounts?: PricingData['discounts'] } | null
-    if (d?.today) pricing = { ...pricing, today: d.today, discounts: (d.discounts ?? []).map((x) => ({ ...x, value: Number(x.value) })) }
+    const d = discountsRaw as { today?: string; discounts?: PricingData['discounts']; stack?: PricingData['stack'] } | null
+    if (d?.today) pricing = { ...pricing, today: d.today, stack: d.stack ?? null, discounts: (d.discounts ?? []).map((x) => ({ ...x, value: Number(x.value) })) }
     // Discount code (migration 173): checked in the database, then competes with the others (best one wins).
     if (d?.today && discountCode) {
       const { data: codeRaw } = await supabase.rpc('check_discount_code', { p_company_id: companyId, p_code: discountCode })
       const c = codeRaw as NonNullable<PricingData['discounts']>[number] | null
       if (c?.id) pricing = { ...pricing, discounts: [...(pricing.discounts ?? []), { ...c, value: Number(c.value) }] }
     }
+  }
+  // Pricing rules (migration 192): extras and packages that can't be booked for this many nights
+  // are left out, as the widget does.
+  if (pricing) {
+    const nights = Math.round((Date.parse(returnDate) - Date.parse(pickupDate)) / 86_400_000)
+    for (const id of Object.keys(extras)) {
+      const c = pricing.charges.find((x) => x.kind === 'extra' && x.catalog_extra_id === id)
+      if (c && !chargeFitsStay(c, nights)) delete extras[id]
+    }
+    const pkg = packageId ? pricing.charges.find((x) => x.kind === 'package' && x.id === packageId) : undefined
+    if (pkg && !chargeFitsStay(pkg, nights)) packageId = null
+  }
+  // Locations (194): with 2 or more sites the guest must pick them; the van must be at the pickup
+  // site and the pair must be offered. The pair's fee joins the price.
+  const { data: locationsRaw } = await supabase.rpc('get_widget_locations', { p_company_id: companyId })
+  const locations = toWidgetLocations(locationsRaw)
+  if (locations) {
+    const known = (id: string | null) => !!id && locations.locations.some((l) => l.id === id)
+    if (!known(pickupLocationId) || !known(returnLocationId) || !vanAtSite(locations, vehicleId, pickupLocationId!)
+        || !pairAllowed(locations, pickupLocationId!, returnLocationId!)) {
+      return NextResponse.json({ error: 'location_invalid' }, { status: 400 })
+    }
+    if (pricing) pricing = { ...pricing, oneWayFee: oneWayFee(locations, pickupLocationId!, returnLocationId!) }
   }
   // Returning-guest discount (migration 125): checked in the database, priced by the same calculator.
   let rebookPercent: number | null = null
@@ -152,6 +180,9 @@ export async function POST(request: NextRequest) {
   const discountAmount = discountLine ? -discountLine.amount : 0
   // Best one wins (Kevin 2026-12-13): a company discount that beat the returning-guest one.
   const companyDiscountId = discountLine?.discountId ?? null
+  // 193: 'add' mode — the returning-guest discount and every company discount together.
+  const stacked = pricing?.stack?.mode === 'add'
+  const companyDiscountIds = discountLine?.discountIds ?? (companyDiscountId ? [companyDiscountId] : [])
 
   const source = (request.headers.get('origin') || request.headers.get('referer') || 'direct').slice(0, 500)
   const ip = (request.headers.get('x-forwarded-for')?.split(',')[0] || request.headers.get('x-real-ip') || '').trim().slice(0, 100) || null
@@ -194,7 +225,21 @@ export async function POST(request: NextRequest) {
   }
 
   // Attach the discount that won to the request (the functions check everything again).
-  if (companyDiscountId) {
+  if (stacked && (companyDiscountIds.length || (rebookCode && rebookPercent))) {
+    // 193: returning-guest first, then the company discounts with the total of all of them.
+    if (rebookCode && rebookPercent) {
+      const { data: applied, error: applyError } = await supabase.rpc('apply_rebook_discount', {
+        p_request_id: res.id, p_token: res.token, p_rebook_code: rebookCode, p_amount: discountAmount,
+      })
+      if (applyError || !(applied as { ok?: boolean } | null)?.ok) console.error('[widget/request] rebook discount not applied', applyError ?? applied)
+    }
+    if (companyDiscountIds.length) {
+      const { data: applied, error: applyError } = await supabase.rpc('apply_request_discounts', {
+        p_request_id: res.id, p_token: res.token, p_discount_ids: companyDiscountIds, p_amount: discountAmount, p_code: discountCode,
+      })
+      if (applyError || !(applied as { ok?: boolean } | null)?.ok) console.error('[widget/request] discounts not applied', applyError ?? applied)
+    }
+  } else if (companyDiscountId) {
     const { data: applied, error: applyError } = await supabase.rpc('apply_request_discount', {
       p_request_id: res.id, p_token: res.token, p_discount_id: companyDiscountId, p_amount: discountAmount,
       p_code: discountCode,
@@ -230,6 +275,14 @@ export async function POST(request: NextRequest) {
       p_request_id: res.id, p_token: res.token, p_company: guestCompany,
     })
     if (companyError || kept !== true) console.error('[widget/request] company not kept', companyError?.message ?? kept)
+  }
+
+  // Locations (194): the chosen sites and the pair's fee, checked again by the database.
+  if (locations && pickupLocationId && returnLocationId) {
+    const { data: kept, error: siteError } = await supabase.rpc('set_request_locations', {
+      p_request_id: res.id, p_token: res.token, p_pickup: pickupLocationId, p_return: returnLocationId,
+    })
+    if (siteError || !(kept as { ok?: boolean } | null)?.ok) console.error('[widget/request] sites not kept', siteError?.message ?? kept)
   }
 
   // Where the request came from (158): only after the visitor's consent on the company's site;

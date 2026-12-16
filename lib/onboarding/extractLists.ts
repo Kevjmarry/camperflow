@@ -11,7 +11,11 @@ export type ListKind = 'faq' | 'extras' | 'prices' | 'vans'
 export const LIST_KINDS: readonly ListKind[] = ['faq', 'extras', 'prices', 'vans']
 
 export interface FoundFaq { question: string; answer: string; quote: string; file: string }
-export interface FoundExtra { name: string; price: number | null; per: 'booking' | 'day' | 'free'; quote: string; file: string }
+export interface FoundExtra {
+  name: string; price: number | null; per: 'booking' | 'day' | 'week' | 'free'; quote: string; file: string
+  /** Migration 192: only for stays of these nights; free from this many nights. */
+  min_nights?: number | null; max_nights?: number | null; free_from_nights?: number | null
+}
 export interface FoundPrice { season: string | null; dates: string | null; vehicle: string | null; price: number; min_stay: number | null; quote: string; file: string }
 /** "Set up from your website": a van on the company's site, with its photo address when the page shows one. */
 export interface FoundVan { name: string; make: string | null; model: string | null; year: number | null; seats: number | null; berths: number | null; photo: string | null; quote: string; file: string }
@@ -58,10 +62,13 @@ export function checkLists(raw: unknown, docs: Doc[], kinds: readonly ListKind[]
     for (const it of arr('extras')) {
       const o = (it ?? {}) as Record<string, unknown>
       const name = clip(o.name, 120), src = fileOf(o.quote, docs)
-      const per = o.per === 'day' || o.per === 'free' ? o.per : 'booking'
+      const per = o.per === 'day' || o.per === 'week' || o.per === 'free' ? o.per : 'booking'
       const price = per === 'free' ? 0 : money(o.price)
       if (!name || !src || (per !== 'free' && price === null)) continue
-      out.extras.push({ name, price, per, quote: src.quote, file: src.file })
+      const nights = (v: unknown) => { const n = Number(v); return Number.isInteger(n) && n >= 1 && n <= 365 ? n : null }
+      let min = nights(o.min_nights), max = nights(o.max_nights)
+      if (min != null && max != null && min > max) { min = null; max = null }
+      out.extras.push({ name, price, per, quote: src.quote, file: src.file, min_nights: min, max_nights: max, free_from_nights: nights(o.free_from_nights) })
     }
   }
   if (kinds.includes('prices')) {
@@ -133,7 +140,7 @@ export async function extractLists(docs: Doc[], kinds: readonly ListKind[]): Pro
 
   const want: string[] = []
   if (kinds.includes('faq')) want.push(`"faq": [{"question": "...", "answer": "..."}] — questions guests ask and the company's answers. "question" copied exactly as written; "answer" the company's answer (copy it; shorten only if longer than 1500 characters).`)
-  if (kinds.includes('extras')) want.push(`"extras": [{"name": "...", "price": 12.5, "per": "booking" | "day" | "free", "quote": "..."}] — optional extras or equipment the guest can add or gets free (bike rack, chairs, bedding, pet fee…). "per": "day" when charged per day or night, "booking" when once per rental, "free" when included at no charge.`)
+  if (kinds.includes('extras')) want.push(`"extras": [{"name": "...", "price": 12.5, "per": "booking" | "day" | "week" | "free", "min_nights": null, "max_nights": null, "free_from_nights": null, "quote": "..."}] — optional extras or equipment the guest can add or gets free (bike rack, chairs, bedding, pet fee, a short-stay fee…). "per": "day" when charged per day or night, "week" when per week, "booking" when once per rental, "free" when included at no charge. "min_nights" / "max_nights" only when the text limits it to a stay length (e.g. "fee for stays under 5 nights" = max_nights 4; "unlimited km from 6 days" = min_nights 6); "free_from_nights" when it becomes free for longer stays (e.g. "free for rentals over 7 days" = 8). Else null.`)
   if (kinds.includes('prices')) want.push(`"prices": [{"season": "...", "dates": "...", "vehicle": "...", "price": 150, "min_stay": 5, "quote": "..."}] — rental prices per night or day. "season" its name if given (e.g. "High season"), "dates" the date range as written, "vehicle" the van/model name if the price is for one van (else null), "min_stay" the minimum nights/days if stated (else null). If a van only shows a range (e.g. "110 € – 170 € / day"), return two rows for it, the lowest and the highest price, with "season" and "dates" null.`)
   if (kinds.includes('vans')) want.push(`"vans": [{"name": "...", "make": "...", "model": "...", "year": 2022, "seats": 4, "berths": 4, "photo": "https://...", "quote": "..."}] — the vans/motorhomes the company rents out. "name" as the company calls it; "make" and "model" the manufacturer and model if stated (else null); "year", "seats" (travel seats, e.g. "6 osôb" / "6 Sitzplätze" / "6 persons" = 6) and "berths" (sleeping places, e.g. "6 lôžok" / "6 Schlafplätze" / "sleeps 6" = 6) only if stated for that van (else null); look at every van's own lines, as each van in a list usually has them. List every van; don't stop after the first few. "photo" is the address from a "[photo: address | description]" line that shows this van (near its name or description), copied exactly; null if none clearly belongs to it.`)
 

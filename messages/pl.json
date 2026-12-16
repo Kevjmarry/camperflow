@@ -3385,7 +3385,14 @@
       "minStayDays": "Minimalny pobyt w tych dniach: {n, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}.",
       "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej",
       "extensionDays": "{name} × {pieces}: o {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} więcej",
-      "rebookDiscount": "Powracający gość −{percent}%"
+      "rebookDiscount": "Powracający gość −{percent}%",
+      "kmUnlimited": "Nielimitowane km",
+      "kmIncluded": "{km} km w cenie",
+      "kmExtra": "każdy dodatkowy km {price}",
+      "cancelTitle": "Anulowanie",
+      "cancelFrom": "{days}+ dni przed odbiorem: {percent, plural, =0 {bezpłatnie} other {#% ceny}}",
+      "cancelRange": "{from}–{to} dni przed odbiorem: {percent, plural, =0 {bezpłatnie} other {#% ceny}}",
+      "oneWay": "Opłata za zwrot w innym miejscu"
     },
     "request": {
       "ctaButton": "Poproś o rezerwację",
@@ -3415,7 +3422,8 @@
         "equipment_unavailable": "Niestety niektóre z wybranych opcji są niedostępne w wybranych datach.",
         "extras_rules": "Niektórych wybranych dodatków nie można zarezerwować razem. Sprawdź wybór.",
         "min_stay": "Termin jest krótszy niż minimalny pobyt. Wybierz dłuższy termin.",
-        "payment_unavailable": "Płatność online jest teraz niedostępna. Terminy trzymamy dla Ciebie 30 minut: spróbuj ponownie później albo zarezerwuj bezpośrednio u wypożyczalni."
+        "payment_unavailable": "Płatność online jest teraz niedostępna. Terminy trzymamy dla Ciebie 30 minut: spróbuj ponownie później albo zarezerwuj bezpośrednio u wypożyczalni.",
+        "location_invalid": "Wybierz ponownie miejsce odbioru i zwrotu."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
@@ -3532,6 +3540,10 @@
       "cancelledTitle": "Płatność nie została dokończona",
       "cancelledText": "Nic nie zostało pobrane. Terminy pozostają zarezerwowane do 30 minut od rezerwacji: wróć do karty z płatnością albo zarezerwuj ponownie.",
       "fallback": "Płatność online nie była teraz dostępna, więc zamiast tego wysłaliśmy Twoje zapytanie o rezerwację. Wypożyczalnia odpowie e-mailem; nic nie zostało pobrane."
+    },
+    "sites": {
+      "pickup": "Odbiór w",
+      "return": "Zwrot w"
     }
   },
   "staffPricing": {
@@ -3595,7 +3607,9 @@
       "outside": "Daty poza sezonami",
       "allDates": "Wszystkie daty",
       "allYear": "Twoje sezony obejmują cały rok, więc nie ma osobnej ceny domyślnej.",
-      "seasonRows": "Każdy sezon to wiersz w karcie każdego pojazdu; pusty wiersz używa wartości domyślnej."
+      "seasonRows": "Każdy sezon to wiersz w karcie każdego pojazdu; pusty wiersz używa wartości domyślnej.",
+      "kmPerDay": "Km na dobę",
+      "kmHelp": "Km na dobę: liczba całkowita lub ∞ dla nielimitowanych km. Puste pole używa domyślnej wartości firmy (Ustawienia firmy)."
     },
     "errors": {
       "overlap": "Ten sezon nakłada się na inny sezon.",
@@ -3604,7 +3618,9 @@
       "saveFailed": "Zapisywanie nie powiodło się. Spróbuj ponownie.",
       "seasonRequired": "Podaj nazwę, pierwszy i ostatni dzień.",
       "endBeforeStart": "Ostatni dzień musi być taki sam lub późniejszy niż pierwszy dzień.",
-      "minNeedsPrice": "{vehicle}, {season}: wpisz cenę, aby ustawić minimalny pobyt dla tego sezonu."
+      "minNeedsPrice": "{vehicle}, {season}: wpisz cenę, aby ustawić minimalny pobyt dla tego sezonu.",
+      "kmNeedsPrice": "{vehicle}, {season}: wpisz cenę, aby ustawić km dla tego sezonu.",
+      "kmInvalid": "{vehicle}: km na dobę muszą być liczbą całkowitą od 1 do 5000 lub ∞."
     },
     "charges": {
       "save": "Zapisz",
@@ -3624,7 +3640,8 @@
       "calc": {
         "perBooking": "Za rezerwację",
         "percent": "% ceny wynajmu",
-        "free": "Bezpłatnie"
+        "free": "Bezpłatnie",
+        "perWeek": "Za tydzień"
       },
       "maxQty": "Maksymalna liczba",
       "active": "Aktywne",
@@ -3639,7 +3656,8 @@
         "maxQty": "Maksymalna liczba musi wynosić co najmniej 1.",
         "vat": "Stawka VAT musi wynosić od 0 do 100.",
         "minMax": "Minimum i maksimum muszą wynosić 0 lub więcej, a minimum nie może być wyższe od maksimum.",
-        "partOptions": "Wliczone noce/dni muszą być liczbą całkowitą od 1, a cena potem 0 lub więcej."
+        "partOptions": "Wliczone noce/dni muszą być liczbą całkowitą od 1, a cena potem 0 lub więcej.",
+        "nights": "Noce muszą być liczbami całkowitymi od 1 do 365, a „od\" nie może być większe niż „do\"."
       },
       "fees": {
         "title": "Każda rezerwacja: opłaty",
@@ -3695,7 +3713,23 @@
         "perVehicle": "{n, plural, one {inaczej dla # pojazdu} other {inaczej dla # pojazdów}}",
         "notOffered": "nieoferowane online",
         "inactive": "wyłączone",
-        "noPrice": "Jeszcze bez ceny"
+        "noPrice": "Jeszcze bez ceny",
+        "perWeek": "{amount} za tydzień",
+        "weekendHoliday": "za każdy odbiór lub zwrot w weekend lub święto",
+        "nightsRange": "tylko dla {min}–{max} nocy",
+        "nightsFrom": "tylko od {n} nocy",
+        "nightsUpTo": "tylko do {n} nocy",
+        "freeFrom": "gratis od {n} nocy",
+        "unlimitedKm": "daje nielimitowane km"
+      },
+      "cond": {
+        "title": "Warunki (opcjonalne)",
+        "minNights": "Tylko od (nocy)",
+        "maxNights": "Tylko do (nocy)",
+        "freeFrom": "Gratis od (nocy)",
+        "weekendHoliday": "Naliczaj za każdy odbiór lub zwrot w weekend lub święto",
+        "unlimitedKm": "Daje nielimitowane km",
+        "help": "Puste = bez limitu. Goście, których pobyt jest poza tym zakresem nocy, nie widzą tej pozycji."
       }
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow.",
@@ -4035,6 +4069,10 @@
         "currency": "Płatność była w innej walucie niż waluta firmy."
       },
       "refund": "Zwróć płatność w panelu Stripe albo skontaktuj się z gościem i zarezerwuj ręcznie."
+    },
+    "sites": {
+      "label": "Odbiór / zwrot",
+      "oneWay": "{from} → {to} (opłata za zwrot w innym miejscu {fee})"
     }
   },
   "staffNotifications": {
@@ -5306,7 +5344,9 @@
       "note_mileage": "Kilometry",
       "note_fuel": "Paliwo",
       "note_cancellation": "Rezygnacja",
-      "note_pets_smoking": "Zwierzęta i palenie"
+      "note_pets_smoking": "Zwierzęta i palenie",
+      "mileage_km_per_day": "Km w cenie na dobę",
+      "mileage_extra_km_price": "Cena za dodatkowy km"
     }
   },
   "guestReports": {
@@ -5378,7 +5418,15 @@
     "saved": "Zapisano",
     "errors": {
       "values": "Rabat musi wynosić 1–50%, a ważność 1–60 miesięcy.",
-      "save": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić."
+      "save": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić.",
+      "tiers": "Każdy próg wymaga numeru podróży od 2 do 100 (każdy tylko raz) i rabatu 1–50 %."
+    },
+    "tiers": {
+      "title": "Progi lojalnościowe (opcjonalne)",
+      "help": "Większy rabat dla gości, którzy wracają częściej, np. od 3. podróży 10 %. Podróże = zakończone podróże gościa u Ciebie + ta. Bez progów rabat powyżej obowiązuje przy każdym powrocie.",
+      "trips": "Od podróży nr",
+      "add": "Dodaj próg",
+      "remove": "Usuń próg"
     }
   },
   "vehiclePhotosSettings": {
@@ -5956,7 +6004,8 @@
     "releaseConfirm": "Zwolnić bon {number}? Kwota wróci na bon.",
     "voucherReleased": "Bon zwolniony: kwota wróciła na niego.",
     "partlyRefunded": "kaucja zwrócona częściowo: {refunded} z {paid}, {kept} zatrzymano",
-    "refundAmount": "Zwrócona kwota ({currency})"
+    "refundAmount": "Zwrócona kwota ({currency})",
+    "refundKmNote": "Minus {amount} za {km} km ponad limit."
   },
   "paymentSettings": {
     "title": "Płatności gości",
@@ -6044,13 +6093,17 @@
       "connect": "Nie udało się otworzyć Stripe. Spróbuj ponownie.",
       "not_configured": "Płatności kartą nie są jeszcze dostępne.",
       "managers_only": "Tylko menedżerowie mogą połączyć Stripe.",
-      "depositReturn": "Zwrot kaucji: wpisz 0–90 dni lub zostaw puste."
+      "depositReturn": "Zwrot kaucji: wpisz 0–90 dni lub zostaw puste.",
+      "depositCountry": "Wpisz prawidłową kaucję dla obcokrajowców i dwuliterowe kody krajów, np. SK, CZ."
     },
     "voucherCard": "Oferuj płatność kartą także za bony podarunkowe",
     "voucherCardHelp": "Każdy kupujący bon zobaczy wtedy „Zapłać kartą\" w e-mailu z płatnością i w widżecie. Po opłaceniu bon jest ważny i wysyłany automatycznie.",
     "depositReturnDays": "Kaucja zwracana w ciągu (dni)",
     "depositReturnWorking": "Dni robocze",
-    "depositReturnHelp": "Pokazywane gościom w tekście o zwrocie. Zostaw puste, jeśli tego nie podajesz."
+    "depositReturnHelp": "Pokazywane gościom w tekście o zwrocie. Zostaw puste, jeśli tego nie podajesz.",
+    "depositForeign": "Kaucja dla gości z innych krajów",
+    "depositHome": "Kraje macierzyste (zwykła kaucja)",
+    "depositHomeHelp": "Kody krajów, np. SK, CZ. Goście z innych krajów płacą wyższą kaucję. Kraj pochodzi z formularza check-in gościa; jeśli jest nieznany, obowiązuje zwykła kaucja."
   },
   "guestPayments": {
     "title": "Płatności",
@@ -6302,11 +6355,15 @@
       "model": "Model",
       "year": "Rok produkcji",
       "seats": "Miejsca siedzące",
-      "berths": "Miejsca do spania"
+      "berths": "Miejsca do spania",
+      "minNightsFrom": "Tylko od (nocy)",
+      "maxNightsTo": "Tylko do (nocy)",
+      "freeFrom": "Gratis od (nocy)"
     },
     "per": {
       "free": "Bezpłatnie (w cenie)",
-      "booking": "Raz za rezerwację"
+      "booking": "Raz za rezerwację",
+      "week": "Za tydzień"
     },
     "pricesThenSave": "Wpisane ceny pojawią się w kartach poniżej. Zapisz je przyciskiem Zapisz ceny.",
     "faqThenSave": "Dodane pytania trafią do FAQ ({lang}) poniżej. Zapisz je przyciskiem Zapisz zmiany.",
@@ -7006,6 +7063,120 @@
       "minDays": "Liczba dni musi być liczbą całkowitą od 0 do 365.",
       "vans": "Wybierz co najmniej jeden pojazd albo Wszystkie pojazdy.",
       "save": "Nie udało się zapisać rezerwacji natychmiastowej. Spróbuj ponownie."
+    }
+  },
+  "kmSummary": {
+    "driven": "Przejechane",
+    "included": "W cenie",
+    "unlimited": "Bez limitu",
+    "unlimitedExtra": "Bez limitu (dodatek)",
+    "over": "Ponad limit: {km}",
+    "noPrice": "Brak ceny za dodatkowy km",
+    "depositHint": "W Płatnościach zwrot kaucji jest wpisany pomniejszony o tę kwotę."
+  },
+  "discountStack": {
+    "title": "Gdy pasuje kilka rabatów",
+    "helper": "Wybierz, czy gość dostaje tylko największy rabat, czy wszystkie razem (w tym rabat dla powracających). Dotyczy nowych zapytań z widżetu.",
+    "best": "Obowiązuje tylko największy rabat",
+    "add": "Rabaty się sumują",
+    "max": "Maksymalnie (% ceny najmu)",
+    "maxHelp": "Puste = bez limitu (nigdy więcej niż cena najmu).",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "errors": {
+      "max": "Limit musi wynosić 1–90 % lub być pusty.",
+      "save": "Nie udało się zapisać. Zmieniać mogą tylko menedżerowie."
+    }
+  },
+  "cancellationScale": {
+    "title": "Skala anulowania",
+    "helper": "Ile ceny zatrzymujesz, gdy gość anuluje, według dni przed odbiorem. Widoczne w widżecie, na stronie podróży gościa i w umowach (terms.cancellation).",
+    "days": "Od (dni przed)",
+    "percent": "Zatrzymane (%)",
+    "remove": "Usuń wiersz",
+    "add": "Dodaj wiersz",
+    "example": "Zacznij od przykładu",
+    "help": "Każdy wiersz: anulowano tyle lub więcej dni przed odbiorem → zatrzymujesz ten % ceny. Dodaj wiersz z 0 dni dla późnych anulacji. Nic nie jest naliczane ani zwracane automatycznie.",
+    "preview": "Goście zobaczą:",
+    "save": "Zapisz skalę",
+    "saved": "Zapisano",
+    "errors": {
+      "rows": "Dni muszą wynosić 0–365 (każda wartość raz), % 0–100, a jeden wiersz musi mieć 0 dni.",
+      "save": "Nie udało się zapisać. Zmieniać mogą tylko menedżerowie."
+    }
+  },
+  "cancellationFee": {
+    "when": "Anulowano dziś: {days} dni przed odbiorem",
+    "kept": "zatrzymane {percent}%",
+    "fee": "Opłata za anulowanie (z {total})",
+    "paid": "Zapłacono dotąd (bez kaucji)",
+    "refund": "Proponowany zwrot",
+    "owed": "Gość jeszcze winien",
+    "noTotal": "Rezerwacja nie ma ceny, więc nie da się obliczyć opłaty.",
+    "note": "Propozycja według Twojej skali anulowania. Nic nie jest zwracane automatycznie: użyj Płatności. Kaucja jest osobno."
+  },
+  "locations": {
+    "title": "Lokalizacje",
+    "help": "Twoje miejsca odbioru. Przy dwóch lub więcej goście wybierają, gdzie odbiorą i zwrócą pojazd, a Ty możesz ustalić cenę za zwrot w innym miejscu.",
+    "single": "Jedno miejsce: {place}. Dodaj drugie, aby goście mogli wybierać.",
+    "firstSite": "Główne miejsce",
+    "firstNote": "Twój obecny adres zostanie zapisany jako miejsce 1.",
+    "addSecond": "Dodaj drugie miejsce",
+    "addSite": "Dodaj miejsce",
+    "add": "Dodaj miejsce",
+    "cancel": "Anuluj",
+    "save": "Zapisz",
+    "remove": "Usuń",
+    "removeConfirm": "Usunąć {name}? Pojazdy z tego miejsca będą wtedy oferowane we wszystkich miejscach. Aby przestać je oferować, ale zachować przy starych rezerwacjach, odznacz raczej Aktywne.",
+    "saved": "Zapisano",
+    "feesSaved": "Ceny zapisane",
+    "feesTitle": "Ceny za zwrot w innym miejscu",
+    "feesHelp": "Cena za odbiór w jednym i zwrot w innym miejscu. Zostaw puste, jeśli tego nie oferujesz. 0 = za darmo.",
+    "pair": "Z {from} do {to}",
+    "notOffered": "Nie oferowane",
+    "saveFees": "Zapisz ceny",
+    "homeSite": "Miejsce bazowe",
+    "allSites": "Wszystkie miejsca",
+    "homeSiteHelp": "Goście mogą zarezerwować ten pojazd tylko z jego miejsca bazowego. Po podróży w jedną stronę zmień je tutaj.",
+    "fields": {
+      "name": "Nazwa",
+      "address": "Adres",
+      "mapLink": "Link do mapy",
+      "pickupTime": "Godzina odbioru (puste = zwykła)",
+      "returnTime": "Godzina zwrotu (puste = zwykła)",
+      "active": "Aktywne (goście mogą je wybrać)"
+    },
+    "errors": {
+      "name": "Wpisz nazwę (do 80 znaków).",
+      "address": "Adres jest za długi.",
+      "mapLink": "Link do mapy musi zaczynać się od http:// lub https://",
+      "time": "Wpisz godziny jako GG:MM.",
+      "duplicate": "Masz już miejsce o tej nazwie.",
+      "save": "Nie udało się zapisać. Spróbuj ponownie.",
+      "fee": "Wpisz ceny jako liczby (np. 150 lub 99.50) albo zostaw puste."
+    },
+    "booking": {
+      "title": "Odbiór / zwrot:",
+      "oneWay": "{from} → {to}",
+      "notSet": "nie ustawiono",
+      "fee": "opłata za zwrot w innym miejscu {fee}",
+      "change": "Zmień miejsca",
+      "pickup": "Odbiór w",
+      "return": "Zwrot w",
+      "none": "– nie ustawiono –",
+      "suggested": "Cena za tę parę: {fee}. Cena rezerwacji nie zmienia się automatycznie.",
+      "noPairPrice": "Brak ceny dla tej pary.",
+      "save": "Zapisz miejsca",
+      "cancel": "Anuluj",
+      "saved": "Miejsca zapisane",
+      "error": "Nie udało się zapisać miejsc."
+    },
+    "guest": {
+      "title": "Gdzie",
+      "pickup": "Odbiór",
+      "return": "Zwrot",
+      "pickupReturn": "Odbiór i zwrot",
+      "map": "Otwórz mapę"
     }
   }
 }

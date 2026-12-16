@@ -7,12 +7,12 @@ import type { PricingData, PriceUnit } from '@/lib/booking/pricing'
 
 export async function loadPricingData(supabase: SupabaseClient, companyId: string): Promise<PricingData | null> {
   const [settings, seasons, rates, charges, overrides, items] = await Promise.all([
-    supabase.from('company_settings').select('booking_price_unit, booking_currency').eq('id', companyId).maybeSingle(),
+    supabase.from('company_settings').select('booking_price_unit, booking_currency, mileage_km_per_day, mileage_extra_km_price, company_timezone').eq('id', companyId).maybeSingle(),
     // Migration 141: one season entry per date range (same season id), as get_widget_pricing sends.
     supabase.from('rate_season_ranges').select('start_date, end_date, rate_seasons ( id, min_nights )').eq('company_id', companyId),
-    supabase.from('vehicle_rates').select('vehicle_id, season_id, price, min_nights').eq('company_id', companyId),
+    supabase.from('vehicle_rates').select('vehicle_id, season_id, price, min_nights, km_per_day, km_unlimited').eq('company_id', companyId),
     supabase.from('booking_charges')
-      .select('id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, per_person, vat_rate, min_amount, max_amount')
+      .select('id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, per_person, vat_rate, min_amount, max_amount, min_nights, max_nights, free_from_nights, rule_trigger, unlimited_km')
       .eq('company_id', companyId).eq('active', true).order('sort_order'),
     supabase.from('booking_charge_overrides').select('charge_id, vehicle_id, disabled, amount').eq('company_id', companyId),
     supabase.from('booking_package_items').select('package_id, catalog_extra_id, quantity, included_units, extension_amount, per_person, optional').eq('company_id', companyId),
@@ -33,5 +33,11 @@ export async function loadPricingData(supabase: SupabaseClient, companyId: strin
     })),
     overrides: (overrides.data ?? []).map((o) => ({ ...o, amount: o.amount == null ? null : Number(o.amount) })),
     package_items: (items.data ?? []).map((i) => ({ ...i, extension_amount: i.extension_amount == null ? null : Number(i.extension_amount) })),
+    // Migration 192: the company's km default and time zone (public holidays).
+    rules: {
+      km_per_day: settings.data.mileage_km_per_day ?? null,
+      extra_km_price: settings.data.mileage_extra_km_price == null ? null : Number(settings.data.mileage_extra_km_price),
+      timezone: settings.data.company_timezone ?? null,
+    },
   } as PricingData
 }

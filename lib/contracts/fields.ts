@@ -4,6 +4,7 @@
 // (and may change) every value before signing; the values are then frozen with the signed PDF.
 
 import { EXTRAS_TABLE, EQUIPMENT_TABLE } from './template'
+import { cancellationLines } from '../booking/cancellation'
 
 export const CONTRACT_FIELDS = [
   'company.name', 'company.address', 'company.email', 'company.registration_id', 'company.vat_id',
@@ -18,7 +19,7 @@ export const CONTRACT_FIELDS = [
   'rental.start_date', 'rental.end_date', 'rental.pickup_time', 'rental.return_time',
   'rental.pickup_place', 'rental.return_place', 'rental.days',
   'price.rental', 'price.fees', 'price.extras', 'price.packages', 'price.total',
-  'terms.version', 'terms.effective_date',
+  'terms.version', 'terms.effective_date', 'terms.cancellation',
   'sign.place', 'sign.date', 'staff.name',
 ] as const
 
@@ -62,7 +63,7 @@ export interface ContractSource {
     name?: string | null; make?: string | null; model?: string | null; year?: number | null; plate?: string | null; vin?: string | null
     max_weight_kg?: number | null; seats?: number | null; berths?: number | null; child_berths?: number | null; has_gps?: boolean | null
   } | null
-  defaults: { pickupPlace: string | null; pickupTime: string | null; returnTime: string | null } // times HH:MM[:SS]
+  defaults: { pickupPlace: string | null; returnPlace?: string | null; pickupTime: string | null; returnTime: string | null } // times HH:MM[:SS]; returnPlace (194) = return site, else pickupPlace
   /** What was booked, priced. Empty when the booking has no price breakdown. */
   lines: ContractLine[]
   /** Equipment going with the booking (extras phase 5): name, reserved unit and serial, parts. */
@@ -72,6 +73,8 @@ export interface ContractSource {
   /** All contract codes the company uses, so codes that weren't booked show as "no". */
   companyCodes: string[]
   terms: { title: string; publishedAt: string } | null
+  /** Migration 193: the company's cancellation scale ([{ days, percent }]). */
+  cancellation?: { days: number; percent: number }[] | null
   staffName: string | null
   today: Date
 }
@@ -82,6 +85,23 @@ export const NOT_APPLICABLE = '—'
 const s = (v: unknown) => (v === null || v === undefined ? '' : String(v).trim())
 
 const CHILD_WORD: Record<string, string> = { en: 'child', sk: 'dieťa', cs: 'dítě', de: 'Kind', pl: 'dziecko' }
+
+// Cancellation scale words (migration 193), e.g. "60+ days before pickup: free; 30–59 days: 30 %".
+const CANCEL_WORDS: Record<string, { before: string; days: string; free: string }> = {
+  en: { before: 'days before pickup', days: 'days', free: 'free' },
+  sk: { before: 'dní pred prevzatím', days: 'dní', free: 'bezplatne' },
+  cs: { before: 'dní před převzetím', days: 'dní', free: 'zdarma' },
+  de: { before: 'Tage vor Abholung', days: 'Tage', free: 'kostenlos' },
+  pl: { before: 'dni przed odbiorem', days: 'dni', free: 'bezpłatnie' },
+}
+function cancellationText(raw: unknown, locale: string): string {
+  const w = CANCEL_WORDS[locale.slice(0, 2)] ?? CANCEL_WORDS.en
+  const pct = (p: number) => (p === 0 ? w.free : `${p} %`)
+  return cancellationLines(raw, {
+    from: (days, p) => `${days}+ ${w.before}: ${pct(p)}`,
+    range: (from, to, p) => `${from}–${to} ${w.days}: ${pct(p)}`,
+  }).join('; ')
+}
 
 function date(iso: string | null | Date, locale: string, timeZone: string): string {
   if (!iso) return ''
@@ -169,7 +189,7 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'rental.pickup_time': hhmm(src.defaults.pickupTime) || time(src.pickupAt, locale, timeZone),
     'rental.return_time': hhmm(src.defaults.returnTime) || time(src.returnAt, locale, timeZone),
     'rental.pickup_place': s(src.defaults.pickupPlace),
-    'rental.return_place': s(src.defaults.pickupPlace),
+    'rental.return_place': s(src.defaults.returnPlace || src.defaults.pickupPlace),
     'rental.days': n === null ? '' : String(n),
     'price.rental': money(sum('rental'), locale),
     'price.fees': money(sum('fee'), locale),
@@ -178,6 +198,7 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'price.total': money(src.total ?? linesTotal, locale),
     'terms.version': s(src.terms?.title),
     'terms.effective_date': src.terms ? date(src.terms.publishedAt, locale, timeZone) : '',
+    'terms.cancellation': cancellationText(src.cancellation, src.locale),
     'sign.place': s(src.defaults.pickupPlace),
     'sign.date': date(src.today, locale, timeZone),
     'staff.name': s(src.staffName),

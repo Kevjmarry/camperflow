@@ -11,9 +11,10 @@ export type ImportField =
   | 'company_name' | 'address' | 'email' | 'registration_id' | 'vat_id'
   | 'pickup_time' | 'dropoff_time' | 'final_payment_due_days' | 'price_unit'
   | 'driver_min_age' | 'driver_max_age' | 'driver_min_licence_years'
+  | 'mileage_km_per_day' | 'mileage_extra_km_price'
   | 'note_deposit' | 'note_mileage' | 'note_fuel' | 'note_cancellation' | 'note_pets_smoking';
 
-type Kind = 'text' | 'email' | 'time' | 'int' | 'choice';
+type Kind = 'text' | 'email' | 'time' | 'int' | 'decimal' | 'choice';
 export const IMPORT_FIELDS: Record<ImportField, { kind: Kind; max?: number; min?: number; choices?: readonly string[]; describe: string }> = {
   company_name:             { kind: 'text', max: 200, describe: "the rental company's legal or trading name" },
   address:                  { kind: 'text', max: 300, describe: "the company's postal address" },
@@ -27,6 +28,9 @@ export const IMPORT_FIELDS: Record<ImportField, { kind: Kind; max?: number; min?
   driver_min_age:           { kind: 'int', min: 16, max: 99, describe: 'minimum driver age in years' },
   driver_max_age:           { kind: 'int', min: 16, max: 120, describe: 'maximum driver age in years' },
   driver_min_licence_years: { kind: 'int', min: 0, max: 80, describe: 'minimum years the driver must have held a licence' },
+  // Migration 192: kilometres become real settings (they were a note only).
+  mileage_km_per_day:       { kind: 'int', min: 1, max: 5000, describe: 'kilometres included per rental day (e.g. "300 km per day" = 300; a weekly or total limit is not a daily one: leave it out); leave out when mileage is unlimited' },
+  mileage_extra_km_price:   { kind: 'decimal', min: 0, max: 1000, describe: 'price per extra kilometre above the included ones, as a number in the price currency (e.g. "0,30 € / km" = 0.3)' },
   note_deposit:             { kind: 'text', max: 300, describe: 'security deposit: amount and how/when it is paid and returned' },
   note_mileage:             { kind: 'text', max: 300, describe: 'included kilometres/miles and the price of extra ones' },
   note_fuel:                { kind: 'text', max: 300, describe: 'fuel policy (e.g. full to full) and refuelling charges' },
@@ -48,7 +52,7 @@ export function sameValue(field: ImportField, a: unknown, b: unknown): boolean {
     const s = String(v).trim()
     const kind = IMPORT_FIELDS[field].kind
     if (kind === 'time') { const m = s.match(/^(\d{1,2})[:.](\d{2})/); return m ? `${m[1].padStart(2, '0')}:${m[2]}` : s }
-    if (kind === 'int') return String(Number(s))
+    if (kind === 'int' || kind === 'decimal') return String(Number(s.replace(',', '.')))
     if (field === 'registration_id' || field === 'vat_id') return s.replace(/[\s.-]/g, '').toUpperCase()
     return s.toLowerCase().replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim()
   }
@@ -84,6 +88,10 @@ export function cleanValue(field: ImportField, raw: unknown): string | number | 
   if (f.kind === 'choice') {
     const s = String(raw ?? '').trim().toLowerCase()
     return f.choices?.includes(s) ? s : null
+  }
+  if (f.kind === 'decimal') {
+    const n = typeof raw === 'number' ? raw : Number(String(raw ?? '').trim().replace(',', '.'));
+    return Number.isFinite(n) && n >= (f.min ?? 0) && n <= (f.max ?? 9999) ? Math.round(n * 100) / 100 : null;
   }
   if (f.kind === 'int') {
     const n = typeof raw === 'number' ? raw : Number(String(raw ?? '').trim());
@@ -127,6 +135,7 @@ function dryRun(docs: { name: string; text: string }[]): unknown {
     ['dropoff_time', /[^.\n]*return (?:is )?by (\d{1,2}[:.]\d{2})[^.\n]*/i],
     ['email', /[^\n]*?([^\s@]+@[^\s@]+\.[a-z]{2,})[^\n]*/i],
     ['note_deposit', /[^.\n]*deposit[^.\n]*/i],
+    ['mileage_km_per_day', /[^.\n]*?(\d{2,4}) ?km (?:per|a|\/) ?day[^.\n]*/i],
     ['price_unit', /[^.\n]*price[^.\n]*per (day|night)[^.\n]*/i],
   ];
   const suggestions = [];
@@ -156,7 +165,7 @@ Rules:
 1. Return ONLY a JSON object: {"suggestions": [{"field": "...", "value": ..., "quote": "..."}]}.
 2. Include a field only if the documents state it clearly. Never guess or calculate. If unsure, leave it out.
 3. "quote" is the exact sentence or line the value comes from, copied character for character from the document (no translation, no changes).
-4. Integers as numbers; times as "HH:MM" (24h). Convert 12-hour times exactly: "3 pm", "3 p.m." or "15 h" is "15:00"; "10 am" is "10:00". A bare hour like "from 3" without am/pm or 24h context is not clear: leave the field out rather than guess. Never return a night-time hour (00:00-06:59) unless the document says so explicitly. Fields starting with "note_" are a one-sentence summary in the document's language, at most 300 characters.
+4. Integers and prices as numbers; times as "HH:MM" (24h). Convert 12-hour times exactly: "3 pm", "3 p.m." or "15 h" is "15:00"; "10 am" is "10:00". A bare hour like "from 3" without am/pm or 24h context is not clear: leave the field out rather than guess. Never return a night-time hour (00:00-06:59) unless the document says so explicitly. Fields starting with "note_" are a one-sentence summary in the document's language, at most 300 characters.
 5. At most one entry per field.
 
 Documents:

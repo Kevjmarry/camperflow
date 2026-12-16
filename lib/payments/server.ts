@@ -1,3 +1,4 @@
+import { depositForCountry } from '@/lib/payments/country'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import QRCode from 'qrcode'
 import { getTranslations } from 'next-intl/server'
@@ -50,7 +51,7 @@ export async function loadPaymentContext(supabase: SupabaseClient, bookingId: st
     b.vehicle_id ? supabase.from('vehicles').select('deposit_amount').eq('id', b.vehicle_id).eq('company_id', companyId).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from('booking_payments').select('*').eq('booking_id', bookingId).eq('company_id', companyId).order('created_at'),
     supabase.from('booking_requests').select('locale').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
-    supabase.from('booking_renters').select('email').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
+    supabase.from('booking_renters').select('email, country').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
     loadEarnings(supabase, companyId, '', '', bookingId).catch(() => null),
   ])
   const s = (settings ?? {}) as Record<string, unknown>
@@ -70,7 +71,11 @@ export async function loadPaymentContext(supabase: SupabaseClient, bookingId: st
     companyName,
     replyTo,
     invoiceEmail: String(s.payment_invoice_email ?? '').trim() || replyTo,
-    vanDeposit: van && (van as { deposit_amount?: unknown }).deposit_amount != null ? num((van as { deposit_amount: unknown }).deposit_amount) : null,
+    vanDeposit: depositForCountry(
+      van && (van as { deposit_amount?: unknown }).deposit_amount != null ? num((van as { deposit_amount: unknown }).deposit_amount) : termsFrom(s).depositAmount,
+      s.deposit_foreign_amount == null ? null : num(s.deposit_foreign_amount),
+      Array.isArray(s.deposit_home_countries) ? (s.deposit_home_countries as string[]) : [],
+      (renter?.country as string | null | undefined) ?? null),
     payments: ((pays ?? []) as Record<string, unknown>[]).map(toPayment),
   }
 }

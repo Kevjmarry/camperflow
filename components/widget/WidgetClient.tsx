@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useEffect, useMemo } from 'react'
+import { useState, useCallback, useEffect, useMemo, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import WidgetTimeline, { type WidgetVehicle, type WidgetBookingSlot, type WidgetBlockSlot } from './WidgetTimeline'
 import WidgetCalendar from './WidgetCalendar'
@@ -11,6 +11,7 @@ import type { PricingData } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import { postWidgetEvent } from '@/lib/widget/events'
 import { ATTRIBUTION_MESSAGE, attributionFromSearch, cleanAttribution, setAttribution } from '@/lib/widget/attribution'
+import { oneWayFee, returnSites, vanAtSite, type WidgetLocations } from '@/lib/locations/locations'
 
 export interface DayPrefill {
   vehicleId: string
@@ -45,14 +46,37 @@ interface Props {
   mode?: 'calendar' | 'search'
   /** Valid staff test link (176): requests are marked TEST and not emailed. */
   testToken?: string | null
+  /** Locations (194): set when the company has 2 or more active sites. */
+  locations?: WidgetLocations | null
 }
 
+/** The guest's chosen sites, passed to the request form. */
+export interface SiteChoice { pickupId: string; returnId: string }
+
 export default function WidgetClient({
-  tlVehicles, tlBookings, tlBlocks, companyTimezone,
-  companyId, formVehicles, primaryColor, pricing = null, requestOptions = null, initialDates = null,
-  bookingMonths = 18, mode = 'calendar', testToken = null,
+  tlVehicles: allTlVehicles, tlBookings, tlBlocks, companyTimezone,
+  companyId, formVehicles: allFormVehicles, primaryColor, pricing: basePricing = null, requestOptions = null, initialDates = null,
+  bookingMonths = 18, mode = 'calendar', testToken = null, locations = null,
 }: Props) {
   const t = useTranslations('widget')
+  // Locations (194): pickup site first; only vans at that site are shown. Return at the same site
+  // or at one with a one-way price; the fee joins the quote.
+  const [pickupSite, setPickupSite] = useState(locations?.locations[0]?.id ?? '')
+  const [returnSite, setReturnSite] = useState(locations?.locations[0]?.id ?? '')
+  const returnOptions = useMemo(() => (locations && pickupSite ? returnSites(locations, pickupSite) : []), [locations, pickupSite])
+  const tlVehicles = useMemo(
+    () => (locations && pickupSite ? allTlVehicles.filter((v) => vanAtSite(locations, v.id, pickupSite)) : allTlVehicles),
+    [locations, pickupSite, allTlVehicles],
+  )
+  const formVehicles = useMemo(
+    () => (locations && pickupSite ? allFormVehicles.filter((v) => vanAtSite(locations, v.id, pickupSite)) : allFormVehicles),
+    [locations, pickupSite, allFormVehicles],
+  )
+  const pricing = useMemo(
+    () => (basePricing && locations && pickupSite && returnSite ? { ...basePricing, oneWayFee: oneWayFee(locations, pickupSite, returnSite) } : basePricing),
+    [basePricing, locations, pickupSite, returnSite],
+  )
+  const siteChoice: SiteChoice | null = locations && pickupSite && returnSite ? { pickupId: pickupSite, returnId: returnSite } : null
   // Booking window (176): days after it, and days a van has no price for, show as unavailable.
   const today = useMemo(() => new Date().toLocaleDateString('en-CA', { timeZone: companyTimezone }), [companyTimezone])
   const lastDate = useMemo(() => lastBookableDate(today, bookingMonths), [today, bookingMonths])
@@ -132,8 +156,37 @@ export default function WidgetClient({
     setPrefill(p => ({ vehicleId, pickupDate: dateStr, returnDate: undefined, seq: (p?.seq ?? 0) + 1, quiet: true }))
   }, [rangeSelection])
 
+  const siteSelect: CSSProperties = { display: 'block', width: '100%', marginTop: 4, padding: '8px 10px', fontSize: 14, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', fontFamily: 'inherit' }
+  const pickupRow = locations?.locations.find((l) => l.id === pickupSite)
+  const returnRow = locations?.locations.find((l) => l.id === returnSite)
+
   return (
     <>
+      {locations && (
+        <div data-testid="widget-sites" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 16 }}>
+          <label style={{ fontSize: 13, fontWeight: 500, color: '#374151' }}>
+            {t('sites.pickup')}
+            <select data-testid="widget-site-pickup" value={pickupSite} style={siteSelect}
+              onChange={(e) => {
+                const id = e.target.value
+                setPickupSite(id)
+                // Keep the return site when it still works from here, else return where picked up.
+                if (!returnSites(locations, id).some((l) => l.id === returnSite)) setReturnSite(id)
+                setRangeSelection(null)
+              }}>
+              {locations.locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </select>
+            {pickupRow?.address && <span style={{ display: 'block', fontSize: 12, fontWeight: 400, color: '#6b7280', marginTop: 4 }}>{pickupRow.address}</span>}
+          </label>
+          <label style={{ fontSize: 13, fontWeight: 500, color: '#374151' }}>
+            {t('sites.return')}
+            <select data-testid="widget-site-return" value={returnSite} style={siteSelect} onChange={(e) => setReturnSite(e.target.value)}>
+              {returnOptions.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </select>
+            {returnSite !== pickupSite && returnRow?.address && <span style={{ display: 'block', fontSize: 12, fontWeight: 400, color: '#6b7280', marginTop: 4 }}>{returnRow.address}</span>}
+          </label>
+        </div>
+      )}
       {tlVehicles.length === 0 ? (
         <p style={{ fontSize: 14, color: '#888' }}>{t('noVehicles')}</p>
       ) : mode === 'search' ? (
@@ -216,6 +269,7 @@ export default function WidgetClient({
         pricing={pricing}
         requestOptions={requestOptions}
         testToken={testToken}
+        siteChoice={siteChoice}
       />
     </>
   )

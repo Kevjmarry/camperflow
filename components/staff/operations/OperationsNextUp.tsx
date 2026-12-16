@@ -399,6 +399,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                     <span style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text))' }}>
                       {pickup.vehicleName}
                     </span>
+                    {pickup.siteName && <span data-testid="ops-site" style={{ fontSize: '12px', color: 'rgb(var(--text-secondary))' }}>📍 {pickup.siteName}</span>}
                     {pickup.handoverDone
                       ? <span style={getStatusChipStyle('completed')}>{tOps('status.handoverComplete')}</span>
                       : pickup.prepDone
@@ -489,6 +490,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                     <span style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text))' }}>
                       {ret.vehicleName}
                     </span>
+                    {ret.siteName && <span data-testid="ops-site" style={{ fontSize: '12px', color: 'rgb(var(--text-secondary))' }}>📍 {ret.siteName}</span>}
                     {(() => {
                       const diff = countdownDays(ret.returnAt, effectiveToday)
                       const label = diff === 0 ? t('dueToday') : diff === 1 ? t('dueTomorrow') : t('dueInDays', { count: diff })
@@ -588,6 +590,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                         <span style={{ fontSize: '13px', fontWeight: 600, color: 'rgb(var(--text))' }}>{p.vehicleName}</span>
+                        {p.siteName && <span data-testid="ops-site" style={{ fontSize: '12px', color: 'rgb(var(--text-secondary))' }}>📍 {p.siteName}</span>}
                         {p.handoverDone
                           ? <span style={getStatusChipStyle('completed')}>{tOps('status.handoverComplete')}</span>
                           : p.prepDone
@@ -681,6 +684,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                         <span style={{ fontSize: '13px', fontWeight: 600, color: 'rgb(var(--text))' }}>{rtn.vehicleName}</span>
+                        {rtn.siteName && <span data-testid="ops-site" style={{ fontSize: '12px', color: 'rgb(var(--text-secondary))' }}>📍 {rtn.siteName}</span>}
                         {(() => {
                           const label = diff === 0 ? t('dueToday') : diff === 1 ? t('dueTomorrow') : t('dueInDays', { count: diff })
                           return <span style={getStatusChipStyle('on_rent')}>{label}</span>
