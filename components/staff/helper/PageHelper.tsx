@@ -123,6 +123,7 @@ export default function PageHelper() {
   const last = step >= stops.length - 1
   const below = box.top < 140 // near the top: arrow under the element, pointing up
   const vw = typeof window !== 'undefined' ? window.innerWidth / screenPxPerCssPx() : 400 // in CSS pixels
+  const vh = typeof window !== 'undefined' ? window.innerHeight / screenPxPerCssPx() : 700
   const arrowX = Math.min(Math.max(box.left + box.width / 2 - 18, 8), vw - 44)
   const arrowY = below ? box.top + box.height + 6 : box.top - 52
   const bubbleW = Math.min(340, vw - 24)
@@ -155,7 +156,7 @@ export default function PageHelper() {
           display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14,
           ...(phone
             ? { left: 12, right: 12, bottom: 'calc(76px + env(safe-area-inset-bottom, 0px))' }
-            : { left: bubbleLeft, width: bubbleW, ...(below ? { top: Math.min(bubbleTop, window.innerHeight - 220) } : { bottom: Math.max(window.innerHeight - bubbleTop, 8) }) }),
+            : { left: bubbleLeft, width: bubbleW, ...(below ? { top: Math.min(bubbleTop, vh - 220) } : { bottom: Math.max(vh - bubbleTop, 8) }) }),
         }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline' }}>
           <strong style={{ color: RED }}>{t('title')}</strong>

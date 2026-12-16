@@ -8,6 +8,7 @@ import PageContainer from "@/components/PageContainer";
 import LocalizedDateInput from "@/components/LocalizedDateInput";
 import { getStatusChipStyle } from "@/lib/statusChip";
 import BackLink from "@/components/staff/BackLink";
+import { screenPxPerCssPx } from "@/lib/ui/textSize";
 import { useTheme } from "@/contexts/ThemeContext";
 import OperationsBookingTimeline, { TimelineVehicleBlock } from "@/components/staff/operations/OperationsBookingTimeline";
 import type { OpsTimelineVehicle, OpsTimelineBooking } from "@/lib/staff/operations/getOpsBookingTimeline";
@@ -1426,10 +1427,12 @@ setDateFrom('');
           onClick={() => setCellMenu(null)}
         >
           <div
+            data-testid="timeline-cell-menu"
             style={{
               position: 'fixed',
-              top: Math.min(cellMenu.y + 8, window.innerHeight - 96),
-              left: Math.min(cellMenu.x + 8, window.innerWidth - 200),
+              // Larger text size (A+): click and window are in screen pixels, the fixed menu in CSS pixels.
+              top: Math.min(cellMenu.y / screenPxPerCssPx() + 8, window.innerHeight / screenPxPerCssPx() - 96),
+              left: Math.min(cellMenu.x / screenPxPerCssPx() + 8, window.innerWidth / screenPxPerCssPx() - 200),
               background: 'rgb(var(--surface))',
               border: '1px solid rgb(var(--border))',
               borderRadius: 'var(--radius)',

@@ -98,3 +98,36 @@ test('wide screens with nothing chosen show the staff app a little larger; a cho
   await expect(page.locator('html')).not.toHaveAttribute('data-cf-staff', /.*/);
   expect(await zoom(page)).toBe(1);
 });
+
+test('Extra large text: a click on an empty Bookings timeline day opens its menu right where it was clicked', async ({ page }) => {
+  await page.addInitScript(NO_INSTALL_BANNER);
+  await page.addInitScript(() => { try { localStorage.setItem('cf-text-size', '2'); } catch { /* storage blocked */ } });
+  await page.goto(`/${LOCALE}/staff/bookings`);
+  const rows = page.getByTestId('timeline-row');
+  await expect(rows.first()).toBeVisible({ timeout: 60_000 });
+  expect(await zoom(page)).toBeCloseTo(TEXT_SIZE_ZOOM[2], 2);
+  const menu = page.getByTestId('timeline-cell-menu');
+  // Try a few spots on the rows until one is an empty day (a booking bar there opens the booking instead).
+  let clicked: { x: number; y: number } | null = null;
+  const count = Math.min(await rows.count(), 4);
+  outer: for (let i = 0; i < count; i++) {
+    const row = rows.nth(i);
+    await row.scrollIntoViewIfNeeded();
+    const box = (await row.boundingBox())!;
+    for (const f of [0.03, 0.97, 0.5, 0.2, 0.8]) {
+      const p = { x: box.x + box.width * f, y: box.y + box.height / 2 };
+      if (p.x > (page.viewportSize()!.width - 4)) continue;
+      const empty = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.getAttribute('data-testid') === 'timeline-row', p);
+      if (!empty) continue;
+      await page.mouse.click(p.x, p.y);
+      if (await menu.isVisible()) { clicked = p; break outer; }
+    }
+  }
+  test.skip(!clicked, 'no empty day on the first timeline rows');
+  const m = (await menu.boundingBox())!;
+  // The menu opens 8 px below and right of the click (or is pulled back inside the window).
+  expect(Math.abs(m.y - clicked!.y)).toBeLessThan(60);
+  expect(m.x).toBeLessThan(clicked!.x + 60);
+  expect(m.x + m.width).toBeGreaterThan(clicked!.x - 4);
+  expect(m.x + m.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+});

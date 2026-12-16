@@ -335,6 +335,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                 return (
                   <div
                     key={v.id}
+                    data-testid="timeline-row"
                     style={{
                       height: ROW_H,
                       position: 'relative',
