@@ -200,7 +200,7 @@ test.describe('with the demo company', () => {
 
   test('guest page and booking page show the sites; staff can change them', async ({ page }) => {
     test.skip(!bookingId, 'needs the booking from the previous test');
-    await page.goto(`/${LOCALE}/guest/bookings/${encodeURIComponent(bookingNumber)}?token=${bookingToken}`);
+    await page.goto(`/${LOCALE}/guest?code=${encodeURIComponent(bookingNumber)}&token=${bookingToken}`); // the cards live on the guest home
     const card = page.getByTestId('guest-locations');
     await expect(card).toBeVisible({ timeout: 30_000 });
     await expect(card.getByTestId('guest-site-pickup')).toContainText('Alpine street 1');

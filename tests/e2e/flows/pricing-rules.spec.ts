@@ -221,7 +221,7 @@ test.describe('with the demo company', () => {
   });
 
   test('pricing page: km column with help, bad km refused; charge conditions open', async ({ page }) => {
-    await page.goto(`/${LOCALE}/staff/pricing`);
+    await page.goto(`/${LOCALE}/staff/pricing#prices`); // km column is on the Prices tab
     await expect(page.getByTestId('prices-km-help')).toBeVisible({ timeout: 60_000 });
     const km = page.getByTestId(`base-km-${vehicleId}`);
     await expect(km).toBeVisible();

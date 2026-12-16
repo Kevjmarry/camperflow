@@ -137,7 +137,7 @@ test.describe('with the demo company', () => {
     // Internal helpers stay closed to guests.
     expect((await anon.rpc('rebook_percent', { p_booking_id: done.bookingId })).error).not.toBeNull();
 
-    await page.goto(`/${LOCALE}/guest/bookings/${encodeURIComponent(future.bookingNumber)}?token=${futureToken}`);
+    await page.goto(`/${LOCALE}/guest?code=${encodeURIComponent(future.bookingNumber)}&token=${futureToken}`); // the card lives on the guest home
     const card = page.getByTestId('guest-cancellation');
     await expect(card).toBeVisible({ timeout: 30_000 });
     await expect(card).toContainText('60+ days before pickup: free');
