@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { clampTextSize, TEXT_SIZE_ZOOM } from '../../../lib/ui/textSize';
+import { clampTextSize, TEXT_SIZE_ZOOM, DESKTOP_BASE_ZOOM, DESKTOP_BASE_MIN_WIDTH } from '../../../lib/ui/textSize';
 
 // Staff text size (A− / A+): three steps in the company menu (desktop) or the More sheet (phones),
 // saved on this device, scaling the whole staff app. Guest pages are never scaled.
@@ -69,4 +69,32 @@ test('A+ enlarges the staff app, is remembered after reload, A− goes back; gue
   await expect(page.locator('html')).not.toHaveAttribute('data-cf-text', /.*/);
   expect(await zoom(page)).toBe(1);
   expect(await page.evaluate(() => localStorage.getItem('cf-text-size'))).toBeNull();
+});
+
+test('wide screens with nothing chosen show the staff app a little larger; a chosen size still wins; guest pages stay normal', async ({ page }) => {
+  test.skip(isPhone(page), 'a desktop-width check');
+  await page.addInitScript(NO_INSTALL_BANNER);
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.goto(`/${LOCALE}/staff/operations`);
+  await expect(page.locator('h1').first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('html')).toHaveAttribute('data-cf-staff', '1');
+  expect(await zoom(page)).toBeCloseTo(DESKTOP_BASE_ZOOM, 2);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+
+  // Below the width it is the plain size (the small laptop of the visual review, 1366 wide).
+  await page.setViewportSize({ width: DESKTOP_BASE_MIN_WIDTH - 74, height: 768 });
+  await expect.poll(() => zoom(page)).toBe(1);
+
+  // A chosen size replaces the wide-screen default.
+  await page.setViewportSize({ width: 1600, height: 900 });
+  const control = await openControl(page);
+  await control.getByTestId('text-size-up').click();
+  await expect.poll(() => zoom(page)).toBeCloseTo(TEXT_SIZE_ZOOM[1], 2);
+  await control.getByTestId('text-size-down').click();
+  await expect.poll(() => zoom(page)).toBeCloseTo(DESKTOP_BASE_ZOOM, 2);
+
+  await page.goto(`/${LOCALE}/guest`);
+  await expect(page.locator('body')).toBeVisible();
+  await expect(page.locator('html')).not.toHaveAttribute('data-cf-staff', /.*/);
+  expect(await zoom(page)).toBe(1);
 });

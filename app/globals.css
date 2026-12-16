@@ -98,6 +98,16 @@
     zoom: var(--cf-zoom, 1);
   }
 
+  /* Wide screens, nothing chosen: the staff app a little larger (DESKTOP_BASE_ZOOM / _MIN_WIDTH). */
+  @media (min-width: 1440px) {
+    html[data-cf-staff]:not([data-cf-text]) {
+      --cf-zoom: 1.1;
+    }
+    html[data-cf-staff] body {
+      zoom: var(--cf-zoom, 1);
+    }
+  }
+
   h1 {
     font-size: 28px;
     font-weight: 600;
