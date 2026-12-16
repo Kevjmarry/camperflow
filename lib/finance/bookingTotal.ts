@@ -7,6 +7,9 @@ import { loadPricingData } from '../booking/loadPricing'
 // rental plus the extras saved on the booking → the total from an import file → today's price
 // list. Never the guest's own estimate (a caller can send any number there).
 
+/** Window event: something on the booking page changed its total (e.g. sites with a one-way fee); price cards reload. */
+export const BOOKING_TOTAL_CHANGED = 'cf-booking-total'
+
 export type TotalSource = 'agreed' | 'confirmed' | 'lines' | 'imported' | 'calculated' | 'none'
 
 export interface TotalParts {

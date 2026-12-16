@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
-import { loadEarnings, type EarningRow } from '@/lib/finance/bookingTotal'
+import { loadEarnings, BOOKING_TOTAL_CHANGED, type EarningRow } from '@/lib/finance/bookingTotal'
 
 // Agreed price (migration 157): the price staff agreed with the guest for the whole booking.
 // Shown next to what CamperFlow would otherwise count (the same rule as the contract and the
@@ -47,6 +47,12 @@ export default function BookingAgreedPriceCard({ companyId, bookingId, canEdit }
     }).catch(() => { /* card stays hidden */ })
     return () => { alive = false }
   }, [supabase, companyId, bookingId, version])
+
+  useEffect(() => {
+    const reload = () => setVersion((v) => v + 1)
+    window.addEventListener(BOOKING_TOTAL_CHANGED, reload)
+    return () => window.removeEventListener(BOOKING_TOTAL_CHANGED, reload)
+  }, [])
 
   const money = (n: number) => formatMoney(n, currency, lang)
 

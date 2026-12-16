@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import { loadEarnings } from '@/lib/finance/bookingTotal'
+import { loadEarnings, BOOKING_TOTAL_CHANGED } from '@/lib/finance/bookingTotal'
 import { formatMoney, round2 } from '@/lib/booking/pricing'
 import { cancellationPercent, cancellationTiers, daysBeforePickup, type CancellationTier } from '@/lib/booking/cancellation'
 
@@ -16,6 +16,12 @@ export default function CancellationFee({ bookingId, companyId }: { bookingId: s
   const t = useTranslations('cancellationFee')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
+  const [version, setVersion] = useState(0)
+  useEffect(() => {
+    const reload = () => setVersion((v) => v + 1)
+    window.addEventListener(BOOKING_TOTAL_CHANGED, reload)
+    return () => window.removeEventListener(BOOKING_TOTAL_CHANGED, reload)
+  }, [])
   const [data, setData] = useState<{ tiers: CancellationTier[]; currency: string; total: number | null; today: string; pickupDate: string | null; paid: number } | null>(null)
 
   useEffect(() => {
@@ -41,7 +47,7 @@ export default function CancellationFee({ bookingId, companyId }: { bookingId: s
       })
     })()
     return () => { alive = false }
-  }, [supabase, bookingId, companyId])
+  }, [supabase, bookingId, companyId, version])
 
   if (!data || !data.tiers.length || !data.pickupDate) return null
   const days = daysBeforePickup(data.today, data.pickupDate)
