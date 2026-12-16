@@ -184,6 +184,8 @@ DECLARE
   v_r    record;
   v_home uuid;
   v_fee  numeric;
+  -- No CASE inside an IF: PL/pgSQL ends an IF condition at the first THEN.
+  v_need int := CASE WHEN p_pickup = p_return THEN 1 ELSE 2 END;
 BEGIN
   IF p_request_id IS NULL OR p_token IS NULL OR p_pickup IS NULL OR p_return IS NULL THEN
     RETURN jsonb_build_object('ok', false, 'error', 'invalid_input');
@@ -197,7 +199,7 @@ BEGIN
     RETURN jsonb_build_object('ok', false, 'error', 'not_found');
   END IF;
   IF (SELECT count(*) FROM public.company_locations l
-       WHERE l.company_id = v_r.company_id AND l.active AND l.id IN (p_pickup, p_return)) <> CASE WHEN p_pickup = p_return THEN 1 ELSE 2 END THEN
+       WHERE l.company_id = v_r.company_id AND l.active AND l.id IN (p_pickup, p_return)) <> v_need THEN
     RETURN jsonb_build_object('ok', false, 'error', 'unknown_location');
   END IF;
   SELECT v.home_location_id INTO v_home FROM public.vehicles v WHERE v.id = v_r.vehicle_id AND v.company_id = v_r.company_id;
