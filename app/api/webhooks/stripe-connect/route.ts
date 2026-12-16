@@ -11,7 +11,7 @@ import { requestFollowUp } from '@/lib/booking/requestFollowUp'
 //     a gift voucher paid by card (184) becomes valid and its PDF goes out as after "Mark paid";
 //     an instant booking's deposit (189) books the request (confirm_instant_request, total from
 //     the session the server made) and the guest gets the confirmation as after Approve
-//   charge.refunded → a card-paid deposit is marked refunded
+//   charge.refunded → a card-paid deposit is marked refunded, with the amount refunded (191: partial refunds)
 //   account.updated → the company's connect status (active once it can take payments)
 // Uses the service-role key (approved with "Full Stripe now"): Stripe calls without a user. Every
 // write is checked against the company that owns the Stripe account the event came from, and goes
@@ -132,7 +132,8 @@ export async function POST(request: NextRequest) {
       if (ref) {
         const { data: p } = await sb.from('booking_payments').select('id').eq('company_id', company.id).eq('stripe_payment_ref', ref).maybeSingle()
         if (p) {
-          const { error } = await sb.rpc('payment_system_mark', { p_payment_id: p.id, p_action: 'card_refunded' })
+          // 191: everything refunded on this charge so far, so a partial refund records only that part.
+          const { error } = await sb.rpc('payment_system_mark', { p_payment_id: p.id, p_action: 'card_refunded', p_amount: Math.round(Number(ch.amount_refunded ?? 0)) / 100 || null })
           if (error) throw new Error(error.message)
         }
       }

@@ -15,7 +15,7 @@ import { formatIban, paymentQrPayload } from './qr'
 export interface PaymentRow {
   id: string; company_id: string; booking_id: string; number: string; kind: PaymentKind; method: 'transfer' | 'cash' | 'card'
   amount: number; currency: string; due_date: string | null; status: string; paid_amount: number
-  invoice_status: string; invoice_path: string | null; refund_status: string | null; emailed_at: string | null
+  invoice_status: string; invoice_path: string | null; refund_status: string | null; refunded_amount?: number | null; emailed_at: string | null
 }
 
 export interface PaymentContext {
@@ -36,7 +36,7 @@ export interface PaymentContext {
 
 const LOCALES = ['en', 'de', 'sk', 'cs', 'pl']
 const num = (v: unknown) => Number(v ?? 0)
-export const toPayment = (r: Record<string, unknown>): PaymentRow => ({ ...(r as unknown as PaymentRow), amount: num(r.amount), paid_amount: num(r.paid_amount) })
+export const toPayment = (r: Record<string, unknown>): PaymentRow => ({ ...(r as unknown as PaymentRow), amount: num(r.amount), paid_amount: num(r.paid_amount), refunded_amount: r.refunded_amount == null ? null : num(r.refunded_amount) })
 
 export async function loadPaymentContext(supabase: SupabaseClient, bookingId: string): Promise<PaymentContext | null> {
   const { data: b } = await supabase.from('bookings')
