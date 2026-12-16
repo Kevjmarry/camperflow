@@ -90,6 +90,19 @@ test('staff pages: screenshots and small-text report', async ({ page }) => {
     await page.setViewportSize(s.viewport);
     for (const u of urls) await shoot(page, u, s.name, stats, failed);
   }
+  // Text size "Extra large" (A+ twice): the busiest pages, on the small laptop or this device.
+  const own = page.viewportSize()!;
+  const xl = own.width >= 1024 ? LAPTOP : own;
+  await page.setViewportSize(xl);
+  await page.evaluate(() => localStorage.setItem('cf-text-size', '2'));
+  const overflow: string[] = [];
+  for (const u of urls.filter((x) => /operations|bookings|company|pricing|customers\/|vehicles\//.test(x))) {
+    await shoot(page, u, `xl-text-${xl.width}x${xl.height}`, stats, failed);
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (extra > 1) overflow.push(`${u}: ${extra}px sideways`);
+  }
+  await page.evaluate(() => localStorage.removeItem('cf-text-size'));
+  await test.info().attach('staff-xl-overflow.json', { body: JSON.stringify(overflow, null, 2), contentType: 'application/json' });
   await test.info().attach('staff-text-size.json', { body: JSON.stringify(stats, null, 2), contentType: 'application/json' });
   expect(failed, failed.join('\n')).toEqual([]);
 });
