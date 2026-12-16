@@ -3388,7 +3388,10 @@
       "rebookDiscount": "Powracający gość −{percent}%",
       "kmUnlimited": "Nielimitowane km",
       "kmIncluded": "{km} km w cenie",
-      "kmExtra": "każdy dodatkowy km {price}"
+      "kmExtra": "każdy dodatkowy km {price}",
+      "cancelTitle": "Anulowanie",
+      "cancelFrom": "{days}+ dni przed odbiorem: {percent, plural, =0 {bezpłatnie} other {#% ceny}}",
+      "cancelRange": "{from}–{to} dni przed odbiorem: {percent, plural, =0 {bezpłatnie} other {#% ceny}}"
     },
     "request": {
       "ctaButton": "Poproś o rezerwację",
@@ -5405,7 +5408,15 @@
     "saved": "Zapisano",
     "errors": {
       "values": "Rabat musi wynosić 1–50%, a ważność 1–60 miesięcy.",
-      "save": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić."
+      "save": "Nie udało się zapisać. Tylko menedżerowie mogą to zmienić.",
+      "tiers": "Każdy próg wymaga numeru podróży od 2 do 100 (każdy tylko raz) i rabatu 1–50 %."
+    },
+    "tiers": {
+      "title": "Progi lojalnościowe (opcjonalne)",
+      "help": "Większy rabat dla gości, którzy wracają częściej, np. od 3. podróży 10 %. Podróże = zakończone podróże gościa u Ciebie + ta. Bez progów rabat powyżej obowiązuje przy każdym powrocie.",
+      "trips": "Od podróży nr",
+      "add": "Dodaj próg",
+      "remove": "Usuń próg"
     }
   },
   "vehiclePhotosSettings": {
@@ -7052,5 +7063,46 @@
     "over": "Ponad limit: {km}",
     "noPrice": "Brak ceny za dodatkowy km",
     "depositHint": "W Płatnościach zwrot kaucji jest wpisany pomniejszony o tę kwotę."
+  },
+  "discountStack": {
+    "title": "Gdy pasuje kilka rabatów",
+    "helper": "Wybierz, czy gość dostaje tylko największy rabat, czy wszystkie razem (w tym rabat dla powracających). Dotyczy nowych zapytań z widżetu.",
+    "best": "Obowiązuje tylko największy rabat",
+    "add": "Rabaty się sumują",
+    "max": "Maksymalnie (% ceny najmu)",
+    "maxHelp": "Puste = bez limitu (nigdy więcej niż cena najmu).",
+    "save": "Zapisz",
+    "saved": "Zapisano",
+    "errors": {
+      "max": "Limit musi wynosić 1–90 % lub być pusty.",
+      "save": "Nie udało się zapisać. Zmieniać mogą tylko menedżerowie."
+    }
+  },
+  "cancellationScale": {
+    "title": "Skala anulowania",
+    "helper": "Ile ceny zatrzymujesz, gdy gość anuluje, według dni przed odbiorem. Widoczne w widżecie, na stronie podróży gościa i w umowach (terms.cancellation).",
+    "days": "Od (dni przed)",
+    "percent": "Zatrzymane (%)",
+    "remove": "Usuń wiersz",
+    "add": "Dodaj wiersz",
+    "example": "Zacznij od przykładu",
+    "help": "Każdy wiersz: anulowano tyle lub więcej dni przed odbiorem → zatrzymujesz ten % ceny. Dodaj wiersz z 0 dni dla późnych anulacji. Nic nie jest naliczane ani zwracane automatycznie.",
+    "preview": "Goście zobaczą:",
+    "save": "Zapisz skalę",
+    "saved": "Zapisano",
+    "errors": {
+      "rows": "Dni muszą wynosić 0–365 (każda wartość raz), % 0–100, a jeden wiersz musi mieć 0 dni.",
+      "save": "Nie udało się zapisać. Zmieniać mogą tylko menedżerowie."
+    }
+  },
+  "cancellationFee": {
+    "when": "Anulowano dziś: {days} dni przed odbiorem",
+    "kept": "zatrzymane {percent}%",
+    "fee": "Opłata za anulowanie (z {total})",
+    "paid": "Zapłacono dotąd (bez kaucji)",
+    "refund": "Proponowany zwrot",
+    "owed": "Gość jeszcze winien",
+    "noTotal": "Rezerwacja nie ma ceny, więc nie da się obliczyć opłaty.",
+    "note": "Propozycja według Twojej skali anulowania. Nic nie jest zwracane automatycznie: użyj Płatności. Kaucja jest osobno."
   }
 }

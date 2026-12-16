@@ -1,0 +1,70 @@
+'use client'
+
+import { useEffect, useMemo, useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
+import { createClient } from '@/lib/supabase/client'
+import { loadEarnings } from '@/lib/finance/bookingTotal'
+import { formatMoney, round2 } from '@/lib/booking/pricing'
+import { cancellationPercent, cancellationTiers, daysBeforePickup, type CancellationTier } from '@/lib/booking/cancellation'
+
+// Migration 193: when staff set a booking to Cancelled, the company's cancellation scale gives the
+// fee (days before pickup, company date) and a suggested refund of what was paid (deposits aside).
+// A suggestion only: nothing is refunded or saved here; staff use Payments. Reads under RLS,
+// scoped to the company.
+
+export default function CancellationFee({ bookingId, companyId }: { bookingId: string; companyId: string }) {
+  const t = useTranslations('cancellationFee')
+  const locale = useLocale()
+  const supabase = useMemo(() => createClient(), [])
+  const [data, setData] = useState<{ tiers: CancellationTier[]; currency: string; total: number | null; today: string; pickupDate: string | null; paid: number } | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      const [{ data: s }, earnings, { data: pays }] = await Promise.all([
+        supabase.from('company_settings').select('cancellation_tiers, booking_currency').eq('id', companyId).maybeSingle(),
+        loadEarnings(supabase, companyId, '', '', bookingId).catch(() => null),
+        supabase.from('booking_payments').select('kind, paid_amount, refunded_amount').eq('booking_id', bookingId).eq('company_id', companyId),
+      ])
+      if (!alive) return
+      const row = earnings?.rows.find((r) => r.id === bookingId)
+      const paid = ((pays ?? []) as { kind: string; paid_amount: unknown; refunded_amount: unknown }[])
+        .filter((p) => p.kind !== 'deposit')
+        .reduce((a, p) => a + Number(p.paid_amount ?? 0) - Number(p.refunded_amount ?? 0), 0)
+      setData({
+        tiers: cancellationTiers((s as { cancellation_tiers?: unknown } | null)?.cancellation_tiers),
+        currency: String((s as { booking_currency?: string } | null)?.booking_currency ?? 'EUR'),
+        total: row?.amount ?? null,
+        today: earnings?.today ?? new Date().toISOString().slice(0, 10),
+        pickupDate: row?.pickupDate ?? null,
+        paid: round2(Math.max(0, paid)),
+      })
+    })()
+    return () => { alive = false }
+  }, [supabase, bookingId, companyId])
+
+  if (!data || !data.tiers.length || !data.pickupDate) return null
+  const days = daysBeforePickup(data.today, data.pickupDate)
+  const percent = cancellationPercent(data.tiers, Math.max(0, days))
+  if (percent == null) return null
+  const fee = data.total != null ? round2((data.total * percent) / 100) : null
+  const money = (n: number) => formatMoney(n, data.currency, locale)
+  const row: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 14 }
+
+  return (
+    <div data-testid="cancellation-fee" data-percent={percent} data-fee={fee ?? ''} data-refund={fee != null ? round2(Math.max(0, data.paid - fee)) : ''}
+      style={{ marginTop: 8, padding: 12, border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <div style={row}><span>{t('when', { days: Math.max(0, days) })}</span><strong>{t('kept', { percent })}</strong></div>
+      {fee != null ? (
+        <>
+          <div style={row}><span>{t('fee', { total: money(data.total!) })}</span><strong data-testid="cancellation-fee-amount">{money(fee)}</strong></div>
+          <div style={row}><span>{t('paid')}</span><strong>{money(data.paid)}</strong></div>
+          {data.paid >= fee
+            ? <div style={row}><span>{t('refund')}</span><strong data-testid="cancellation-refund">{money(round2(data.paid - fee))}</strong></div>
+            : <div style={row}><span>{t('owed')}</span><strong data-testid="cancellation-owed">{money(round2(fee - data.paid))}</strong></div>}
+        </>
+      ) : <span style={{ fontSize: 13, color: 'rgb(var(--muted))' }}>{t('noTotal')}</span>}
+      <p style={{ margin: 0, fontSize: 12, color: 'rgb(var(--muted))' }}>{t('note')}</p>
+    </div>
+  )
+}

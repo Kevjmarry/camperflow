@@ -125,8 +125,8 @@ export async function POST(request: NextRequest) {
   // Company discounts (migration 172): the same list and date the widget showed the guest.
   if (pricing) {
     const { data: discountsRaw } = await supabase.rpc('get_widget_discounts', { p_company_id: companyId })
-    const d = discountsRaw as { today?: string; discounts?: PricingData['discounts'] } | null
-    if (d?.today) pricing = { ...pricing, today: d.today, discounts: (d.discounts ?? []).map((x) => ({ ...x, value: Number(x.value) })) }
+    const d = discountsRaw as { today?: string; discounts?: PricingData['discounts']; stack?: PricingData['stack'] } | null
+    if (d?.today) pricing = { ...pricing, today: d.today, stack: d.stack ?? null, discounts: (d.discounts ?? []).map((x) => ({ ...x, value: Number(x.value) })) }
     // Discount code (migration 173): checked in the database, then competes with the others (best one wins).
     if (d?.today && discountCode) {
       const { data: codeRaw } = await supabase.rpc('check_discount_code', { p_company_id: companyId, p_code: discountCode })
@@ -163,6 +163,9 @@ export async function POST(request: NextRequest) {
   const discountAmount = discountLine ? -discountLine.amount : 0
   // Best one wins (Kevin 2026-12-13): a company discount that beat the returning-guest one.
   const companyDiscountId = discountLine?.discountId ?? null
+  // 193: 'add' mode — the returning-guest discount and every company discount together.
+  const stacked = pricing?.stack?.mode === 'add'
+  const companyDiscountIds = discountLine?.discountIds ?? (companyDiscountId ? [companyDiscountId] : [])
 
   const source = (request.headers.get('origin') || request.headers.get('referer') || 'direct').slice(0, 500)
   const ip = (request.headers.get('x-forwarded-for')?.split(',')[0] || request.headers.get('x-real-ip') || '').trim().slice(0, 100) || null
@@ -205,7 +208,21 @@ export async function POST(request: NextRequest) {
   }
 
   // Attach the discount that won to the request (the functions check everything again).
-  if (companyDiscountId) {
+  if (stacked && (companyDiscountIds.length || (rebookCode && rebookPercent))) {
+    // 193: returning-guest first, then the company discounts with the total of all of them.
+    if (rebookCode && rebookPercent) {
+      const { data: applied, error: applyError } = await supabase.rpc('apply_rebook_discount', {
+        p_request_id: res.id, p_token: res.token, p_rebook_code: rebookCode, p_amount: discountAmount,
+      })
+      if (applyError || !(applied as { ok?: boolean } | null)?.ok) console.error('[widget/request] rebook discount not applied', applyError ?? applied)
+    }
+    if (companyDiscountIds.length) {
+      const { data: applied, error: applyError } = await supabase.rpc('apply_request_discounts', {
+        p_request_id: res.id, p_token: res.token, p_discount_ids: companyDiscountIds, p_amount: discountAmount, p_code: discountCode,
+      })
+      if (applyError || !(applied as { ok?: boolean } | null)?.ok) console.error('[widget/request] discounts not applied', applyError ?? applied)
+    }
+  } else if (companyDiscountId) {
     const { data: applied, error: applyError } = await supabase.rpc('apply_request_discount', {
       p_request_id: res.id, p_token: res.token, p_discount_id: companyDiscountId, p_amount: discountAmount,
       p_code: discountCode,

@@ -7,6 +7,7 @@ import TripTimeline, { type TripStatus } from "@/components/guest/TripTimeline";
 import { packingLists } from "@/lib/guest/packing";
 import { hasMileage, insuranceSummary, type TripInfo } from "@/lib/guest/tripInfo";
 import MileageCard from "@/components/guest/MileageCard";
+import CancellationCard from "@/components/guest/CancellationCard";
 import GroupLinkCard from "@/components/guest/GroupLinkCard";
 import { tripPack, hasPackContent, PACK_SELECT } from "@/lib/guest/tripPack";
 import GuestPushCard from "@/components/guest/GuestPushCard";
@@ -546,6 +547,7 @@ try{
       )}
 
       {info && hasMileage(info.mileage) && <MileageCard mileage={info.mileage} locale={locale} />}
+      {info?.cancellation && info.cancellation.length > 0 && <CancellationCard tiers={info.cancellation} locale={locale} />}
 
       {isOwner && token && <GroupLinkCard code={code} token={token} locale={locale} initialToken={info?.group_token ?? null} />}
 

@@ -12,6 +12,8 @@ import ChargesSection, { ExtraPrice, ExtraSummary, extraPriceGroup, useCharges }
 import DepositKmSection from "./DepositKmSection";
 import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
 import DiscountsSection from "@/components/staff/DiscountsSection";
+import DiscountStackSettings from "@/components/staff/DiscountStackSettings";
+import CancellationScaleSettings from "@/components/staff/CancellationScaleSettings";
 import VouchersSection from "@/components/staff/VouchersSection";
 import ExtrasCatalogSection from "./ExtrasCatalogSection";
 import FoundListPanel from "@/components/staff/setup/FoundListPanel";
@@ -61,7 +63,7 @@ function tabFromHash(hash: string): PricingTab {
   if (/^found-prices/.test(h)) return "prices";
   if (/^(discounts|rebook)/.test(h)) return "discounts";
   if (/^vouchers/.test(h)) return "vouchers";
-  if (/^(rules|pricing-general)/.test(h)) return "rules";
+  if (/^(rules|pricing-general|cancellation)/.test(h)) return "rules";
   if (/^(prices|vehicle-prices)/.test(h)) return "prices";
   return "seasons";
 }
@@ -775,12 +777,16 @@ export default function PricingPage() {
               </form>
             </section>
 
+            {/* ── Cancellation scale (migration 193) ── */}
+            {company?.id && <CancellationScaleSettings companyId={company.id} isAdmin={isAdmin} />}
+
             </>)}
 
             {/* ── Discounts (migration 172) + the returning-guest discount (125), each saves on its own ── */}
             {tab === "discounts" && company?.id && (<>
               <DiscountsSection companyId={company.id} isAdmin={isAdmin} currency={currency}
                 vehicles={vehicles.map((v) => ({ id: v.id, name: v.name }))} onlineBooking={onlineBooking !== false} />
+              <DiscountStackSettings companyId={company.id} isAdmin={isAdmin} />
               <RebookDiscountSettings companyId={company.id} isAdmin={isAdmin} />
             </>)}
 

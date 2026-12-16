@@ -21,6 +21,7 @@ import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import BookingAgreedPriceCard from "@/components/staff/BookingAgreedPriceCard";
 import PaymentsBox from "@/components/staff/booking/PaymentsBox";
+import CancellationFee from "@/components/staff/booking/CancellationFee";
 import FreeStayCard from "@/components/staff/booking/FreeStayCard";
 import BookingSourceNote from "@/components/staff/BookingSourceNote";
 import AddonRequestsList from "@/components/staff/AddonRequestsList";
@@ -1650,6 +1651,10 @@ export default function BookingDetailPage() {
                     )}
                     <option value="cancelled">{t("status.cancelled")}</option>
                   </select>
+                  {/* Migration 193: fee and suggested refund from the cancellation scale. */}
+                  {selectedStatus === 'cancelled' && booking?.id && booking.company_id && (
+                    <CancellationFee bookingId={booking.id} companyId={booking.company_id} />
+                  )}
                 </div>
 
                 <div>

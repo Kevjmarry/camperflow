@@ -3388,7 +3388,10 @@
       "rebookDiscount": "Vracajúci sa hosť −{percent} %",
       "kmUnlimited": "Neobmedzené km",
       "kmIncluded": "{km} km v cene",
-      "kmExtra": "každý ďalší km {price}"
+      "kmExtra": "každý ďalší km {price}",
+      "cancelTitle": "Storno podmienky",
+      "cancelFrom": "{days}+ dní pred prevzatím: {percent, plural, =0 {bezplatne} other {#% z ceny}}",
+      "cancelRange": "{from}–{to} dní pred prevzatím: {percent, plural, =0 {bezplatne} other {#% z ceny}}"
     },
     "request": {
       "ctaButton": "Požiadať o rezerváciu",
@@ -5405,7 +5408,15 @@
     "saved": "Uložené",
     "errors": {
       "values": "Zľava musí byť 1–50 % a platnosť 1–60 mesiacov.",
-      "save": "Nepodarilo sa uložiť. Meniť to môžu iba manažéri."
+      "save": "Nepodarilo sa uložiť. Meniť to môžu iba manažéri.",
+      "tiers": "Každý stupeň potrebuje číslo cesty od 2 do 100 (každé len raz) a zľavu 1–50 %."
+    },
+    "tiers": {
+      "title": "Vernostné stupne (nepovinné)",
+      "help": "Vyššia zľava pre hostí, ktorí sa vracajú častejšie, napr. od 3. cesty 10 %. Cesty = dokončené cesty hosťa u vás + táto. Bez stupňov platí zľava vyššie pre každý návrat.",
+      "trips": "Od cesty č.",
+      "add": "Pridať stupeň",
+      "remove": "Odstrániť stupeň"
     }
   },
   "vehiclePhotosSettings": {
@@ -7052,5 +7063,46 @@
     "over": "Nad limit: {km}",
     "noPrice": "Cena za km navyše nie je nastavená",
     "depositHint": "V Platbách je vrátenie zálohy predvyplnené mínus táto suma."
+  },
+  "discountStack": {
+    "title": "Keď sedí viac zliav",
+    "helper": "Vyberte, či hosť dostane len najvyššiu zľavu, alebo všetky spolu (vrátane zľavy pre vracajúcich sa hostí). Platí pre nové žiadosti z widgetu.",
+    "best": "Platí len najvyššia zľava",
+    "add": "Zľavy sa sčítajú",
+    "max": "Najviac (% z ceny prenájmu)",
+    "maxHelp": "Prázdne = bez limitu (nikdy viac ako cena prenájmu).",
+    "save": "Uložiť",
+    "saved": "Uložené",
+    "errors": {
+      "max": "Limit musí byť 1–90 % alebo prázdny.",
+      "save": "Nepodarilo sa uložiť. Meniť to môžu len manažéri."
+    }
+  },
+  "cancellationScale": {
+    "title": "Storno podmienky",
+    "helper": "Koľko z ceny si ponecháte, keď hosť zruší, podľa dní pred prevzatím. Zobrazí sa vo widgete, na stránke cesty hosťa a v zmluvách (terms.cancellation).",
+    "days": "Od (dní pred)",
+    "percent": "Ponechané (%)",
+    "remove": "Odstrániť riadok",
+    "add": "Pridať riadok",
+    "example": "Začať z príkladu",
+    "help": "Každý riadok: zrušené toľko alebo viac dní pred prevzatím → ponechá sa toto % z ceny. Pridajte riadok s 0 dňami pre neskoré zrušenia. Nič sa neúčtuje ani nevracia automaticky.",
+    "preview": "Hostia uvidia:",
+    "save": "Uložiť podmienky",
+    "saved": "Uložené",
+    "errors": {
+      "rows": "Dni musia byť 0–365 (každé len raz), % 0–100 a jeden riadok musí mať 0 dní.",
+      "save": "Nepodarilo sa uložiť. Meniť to môžu len manažéri."
+    }
+  },
+  "cancellationFee": {
+    "when": "Zrušené dnes: {days} dní pred prevzatím",
+    "kept": "ponechá sa {percent}%",
+    "fee": "Storno poplatok (z {total})",
+    "paid": "Doteraz zaplatené (bez zálohy)",
+    "refund": "Navrhované vrátenie",
+    "owed": "Hosť ešte dlhuje",
+    "noTotal": "Rezervácia nemá cenu, poplatok sa nedá vypočítať.",
+    "note": "Návrh podľa vašich storno podmienok. Nič sa nevracia automaticky: použite Platby. Záloha je zvlášť."
   }
 }

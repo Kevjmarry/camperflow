@@ -26,6 +26,8 @@ export interface TripInfo {
     included_km?: number | null
     unlimited?: boolean | null
   }
+  /** Migration 193: the company's cancellation scale ([{ days, percent }]). */
+  cancellation?: { days: number; percent: number }[] | null
   arrival_enabled: boolean
   arrival: ArrivalDetails | null
   arrival_locked: boolean

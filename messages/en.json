@@ -3388,7 +3388,10 @@
       "rebookDiscount": "Returning guest −{percent}%",
       "kmUnlimited": "Unlimited km",
       "kmIncluded": "{km} km included",
-      "kmExtra": "each extra km {price}"
+      "kmExtra": "each extra km {price}",
+      "cancelTitle": "Cancellation",
+      "cancelFrom": "{days}+ days before pickup: {percent, plural, =0 {free} other {#% of the price}}",
+      "cancelRange": "{from}–{to} days before pickup: {percent, plural, =0 {free} other {#% of the price}}"
     },
     "request": {
       "ctaButton": "Request booking",
@@ -5405,7 +5408,15 @@
     "saved": "Saved",
     "errors": {
       "values": "Discount must be 1–50 % and validity 1–60 months.",
-      "save": "Couldn't save. Only managers can change this."
+      "save": "Couldn't save. Only managers can change this.",
+      "tiers": "Each step needs a trip number from 2 to 100 (each only once) and a discount of 1–50 %."
+    },
+    "tiers": {
+      "title": "Loyalty steps (optional)",
+      "help": "A bigger discount for guests who come back more often, e.g. from the 3rd trip 10 %. Trips = the guest's finished trips with you + this one. Without steps, the discount above applies to every return.",
+      "trips": "From trip no.",
+      "add": "Add a step",
+      "remove": "Remove this step"
     }
   },
   "vehiclePhotosSettings": {
@@ -7052,5 +7063,46 @@
     "over": "Over the limit: {km}",
     "noPrice": "No extra-km price set",
     "depositHint": "In Payments, the deposit refund is filled in minus this amount."
+  },
+  "discountStack": {
+    "title": "When several discounts fit",
+    "helper": "Choose whether guests get only the biggest discount or all of them together (the returning-guest discount included). Applies to new widget requests.",
+    "best": "Only the biggest discount applies",
+    "add": "Discounts add up",
+    "max": "At most (% of the rental price)",
+    "maxHelp": "Empty = no limit (never more than the rental price).",
+    "save": "Save",
+    "saved": "Saved",
+    "errors": {
+      "max": "The limit must be 1–90 % or empty.",
+      "save": "Couldn't save. Only managers can change this."
+    }
+  },
+  "cancellationScale": {
+    "title": "Cancellation scale",
+    "helper": "How much of the price you keep when a guest cancels, by days before pickup. Shown in the widget, on the guest's trip page and in contracts (terms.cancellation).",
+    "days": "From (days before)",
+    "percent": "Kept (%)",
+    "remove": "Remove this row",
+    "add": "Add a row",
+    "example": "Start from an example",
+    "help": "Each row: cancelled this many days or more before pickup → this % of the price is kept. Include a row with 0 days for late cancellations. Nothing is charged or refunded automatically.",
+    "preview": "Guests see:",
+    "save": "Save scale",
+    "saved": "Saved",
+    "errors": {
+      "rows": "Days must be 0–365 (each only once), % must be 0–100, and one row needs 0 days.",
+      "save": "Couldn't save. Only managers can change this."
+    }
+  },
+  "cancellationFee": {
+    "when": "Cancelled today: {days, plural, one {# day} other {# days}} before pickup",
+    "kept": "{percent}% kept",
+    "fee": "Cancellation fee (of {total})",
+    "paid": "Paid so far (without deposit)",
+    "refund": "Suggested refund",
+    "owed": "Still owed by the guest",
+    "noTotal": "No price on this booking, so no fee can be worked out.",
+    "note": "A suggestion from your cancellation scale. Nothing is refunded automatically: use Payments. The deposit is separate."
   }
 }

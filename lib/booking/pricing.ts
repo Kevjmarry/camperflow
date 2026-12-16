@@ -89,7 +89,10 @@ export interface PricingData {
    *  'longest' = the longest minimum of all seasons the stay touches. */
   minStayRule?: "pickup" | "longest";
   /** Migration 192: the company's km default and time zone (public holidays). */
-  rules?: { km_per_day?: number | null; extra_km_price?: number | null; timezone?: string | null } | null;
+  rules?: { km_per_day?: number | null; extra_km_price?: number | null; timezone?: string | null; cancellation?: { days: number; percent: number }[] | null } | null;
+  /** Widget only (migration 193): 'best' = the biggest discount wins (default); 'add' = every fitting
+   *  discount adds up (returning-guest one included), capped at max_percent of the rental price. */
+  stack?: { mode?: "best" | "add" | null; max_percent?: number | null } | null;
 }
 
 export interface QuoteInput {
@@ -122,6 +125,8 @@ export interface QuoteLine {
   /** discount lines: the company discount that won (none for the returning-guest discount). */
   discountId?: string;
   discountName?: string;
+  /** 'add' mode (migration 193): every company discount in the total. */
+  discountIds?: string[];
 }
 
 /** Kilometres of a stay (migration 192): included km, or unlimited; price per km over. */
@@ -276,7 +281,7 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   // Discounts lower the rental price only; when several fit, only the biggest applies (Kevin 2026-12-13).
   const best = bestDiscount(data, input, rental, nights);
   if (best && best.amount > 0) {
-    lines.push({ kind: "discount", quantity: 1, amount: -best.amount, ...(best.id ? { discountId: best.id, discountName: best.name } : {}) });
+    lines.push({ kind: "discount", quantity: 1, amount: -best.amount, ...(best.id ? { discountId: best.id, discountName: best.name } : {}), ...(best.ids ? { discountIds: best.ids } : {}) });
   }
 
   const total = round2(lines.reduce((sum, l) => sum + l.amount, 0));
@@ -358,7 +363,7 @@ export function discountValue(valueType: "percent" | "amount", value: number, re
   return round2(Math.min(v, rental));
 }
 
-function bestDiscount(data: PricingData, input: QuoteInput, rental: number, nights: number): { amount: number; id?: string; name?: string } | null {
+function bestDiscount(data: PricingData, input: QuoteInput, rental: number, nights: number): { amount: number; id?: string; name?: string; ids?: string[] } | null {
   const options: { amount: number; id?: string; name?: string }[] = [];
   const pct = Number(input.discountPercent);
   if (pct > 0) options.push({ amount: discountValue("percent", pct, rental) });
@@ -368,6 +373,16 @@ function bestDiscount(data: PricingData, input: QuoteInput, rental: number, nigh
     for (const d of data.discounts ?? []) {
       if (discountFits(d, input, nights, data.today)) options.push({ amount: discountValue(d.value_type, d.value, rental), id: d.id, name: d.name });
     }
+  }
+  // 193: 'add' mode — everything that fits adds up, capped at max_percent of the rental and the rental.
+  if (data.stack?.mode === "add" && options.length > 0) {
+    const cap = data.stack.max_percent != null && data.stack.max_percent > 0 ? round2((rental * Number(data.stack.max_percent)) / 100) : rental;
+    const sum = round2(Math.min(options.reduce((a, o) => a + o.amount, 0), cap, rental));
+    const company = options.filter((o) => o.id);
+    return {
+      amount: sum,
+      ...(company.length ? { id: company[0].id, name: company.map((o) => o.name).join(" + "), ids: company.map((o) => o.id as string) } : {}),
+    };
   }
   // Biggest wins; on a tie the returning-guest / saved discount (listed first) stays.
   return options.reduce<{ amount: number; id?: string; name?: string } | null>((b, o) => (!b || o.amount > b.amount ? o : b), null);

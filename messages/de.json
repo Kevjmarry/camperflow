@@ -3388,7 +3388,10 @@
       "rebookDiscount": "Stammgast −{percent} %",
       "kmUnlimited": "Unbegrenzte km",
       "kmIncluded": "{km} km inklusive",
-      "kmExtra": "jeder weitere km {price}"
+      "kmExtra": "jeder weitere km {price}",
+      "cancelTitle": "Stornierung",
+      "cancelFrom": "{days}+ Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Preises}}",
+      "cancelRange": "{from}–{to} Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Preises}}"
     },
     "request": {
       "ctaButton": "Buchung anfragen",
@@ -5405,7 +5408,15 @@
     "saved": "Gespeichert",
     "errors": {
       "values": "Rabatt muss 1–50 % und Gültigkeit 1–60 Monate sein.",
-      "save": "Speichern fehlgeschlagen. Nur Manager können das ändern."
+      "save": "Speichern fehlgeschlagen. Nur Manager können das ändern.",
+      "tiers": "Jede Stufe braucht eine Reisenummer von 2 bis 100 (jede nur einmal) und einen Rabatt von 1–50 %."
+    },
+    "tiers": {
+      "title": "Treuestufen (optional)",
+      "help": "Mehr Rabatt für Gäste, die öfter wiederkommen, z. B. ab der 3. Reise 10 %. Reisen = abgeschlossene Reisen des Gastes bei Ihnen + diese. Ohne Stufen gilt der Rabatt oben für jede Rückkehr.",
+      "trips": "Ab Reise Nr.",
+      "add": "Stufe hinzufügen",
+      "remove": "Stufe entfernen"
     }
   },
   "vehiclePhotosSettings": {
@@ -7052,5 +7063,46 @@
     "over": "Über dem Limit: {km}",
     "noPrice": "Kein Preis pro Mehr-km",
     "depositHint": "Unter Zahlungen ist die Kautionsrückgabe abzüglich dieses Betrags vorausgefüllt."
+  },
+  "discountStack": {
+    "title": "Wenn mehrere Rabatte passen",
+    "helper": "Wählen Sie, ob Gäste nur den höchsten Rabatt oder alle zusammen bekommen (inkl. Rabatt für Stammgäste). Gilt für neue Widget-Anfragen.",
+    "best": "Nur der höchste Rabatt gilt",
+    "add": "Rabatte werden addiert",
+    "max": "Höchstens (% des Mietpreises)",
+    "maxHelp": "Leer = keine Grenze (nie mehr als der Mietpreis).",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "errors": {
+      "max": "Die Grenze muss 1–90 % oder leer sein.",
+      "save": "Speichern fehlgeschlagen. Nur Manager können das ändern."
+    }
+  },
+  "cancellationScale": {
+    "title": "Stornostaffel",
+    "helper": "Wie viel vom Preis Sie behalten, wenn ein Gast storniert, nach Tagen vor Abholung. Erscheint im Widget, auf der Reiseseite des Gastes und in Verträgen (terms.cancellation).",
+    "days": "Ab (Tage vorher)",
+    "percent": "Einbehalten (%)",
+    "remove": "Zeile entfernen",
+    "add": "Zeile hinzufügen",
+    "example": "Mit einem Beispiel beginnen",
+    "help": "Jede Zeile: so viele Tage oder mehr vor Abholung storniert → dieser % des Preises wird einbehalten. Fügen Sie eine Zeile mit 0 Tagen für späte Stornos hinzu. Nichts wird automatisch berechnet oder erstattet.",
+    "preview": "Gäste sehen:",
+    "save": "Staffel speichern",
+    "saved": "Gespeichert",
+    "errors": {
+      "rows": "Tage müssen 0–365 sein (jeder Wert einmal), % 0–100, und eine Zeile braucht 0 Tage.",
+      "save": "Speichern fehlgeschlagen. Nur Manager können das ändern."
+    }
+  },
+  "cancellationFee": {
+    "when": "Heute storniert: {days} Tage vor Abholung",
+    "kept": "{percent}% einbehalten",
+    "fee": "Stornogebühr (von {total})",
+    "paid": "Bisher bezahlt (ohne Kaution)",
+    "refund": "Vorgeschlagene Erstattung",
+    "owed": "Gast schuldet noch",
+    "noTotal": "Die Buchung hat keinen Preis, daher keine Gebühr.",
+    "note": "Vorschlag aus Ihrer Stornostaffel. Nichts wird automatisch erstattet: nutzen Sie Zahlungen. Die Kaution ist separat."
   }
 }
