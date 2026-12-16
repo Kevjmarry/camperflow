@@ -3385,7 +3385,10 @@
       "minStayDays": "Mindestaufenthalt für diese Daten: {n, plural, one {# Tag} other {# Tage}}.",
       "extensionNights": "{name} × {pieces}: {count, plural, one {# weitere Nacht} other {# weitere Nächte}}",
       "extensionDays": "{name} × {pieces}: {count, plural, one {# weiterer Tag} other {# weitere Tage}}",
-      "rebookDiscount": "Stammgast −{percent} %"
+      "rebookDiscount": "Stammgast −{percent} %",
+      "kmUnlimited": "Unbegrenzte km",
+      "kmIncluded": "{km} km inklusive",
+      "kmExtra": "jeder weitere km {price}"
     },
     "request": {
       "ctaButton": "Buchung anfragen",
@@ -3595,7 +3598,9 @@
       "outside": "Daten außerhalb Ihrer Saisons",
       "allDates": "Alle Daten",
       "allYear": "Ihre Saisons decken das ganze Jahr ab, daher gibt es keinen separaten Standardpreis.",
-      "seasonRows": "Jede Saison ist eine Zeile in der Karte jedes Fahrzeugs; eine leere Zeile nutzt den Standard."
+      "seasonRows": "Jede Saison ist eine Zeile in der Karte jedes Fahrzeugs; eine leere Zeile nutzt den Standard.",
+      "kmPerDay": "Km pro Tag",
+      "kmHelp": "Km pro Tag: eine ganze Zahl oder ∞ für unbegrenzte km. Leer lassen, um den Firmenstandard zu nutzen (Firmeneinstellungen)."
     },
     "errors": {
       "overlap": "Diese Saison überschneidet sich mit einer anderen Saison.",
@@ -3604,7 +3609,9 @@
       "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "seasonRequired": "Geben Sie einen Namen, einen ersten und einen letzten Tag ein.",
       "endBeforeStart": "Der letzte Tag muss am oder nach dem ersten Tag liegen.",
-      "minNeedsPrice": "{vehicle}, {season}: Geben Sie einen Preis ein, um für diese Saison einen Mindestaufenthalt festzulegen."
+      "minNeedsPrice": "{vehicle}, {season}: Geben Sie einen Preis ein, um für diese Saison einen Mindestaufenthalt festzulegen.",
+      "kmNeedsPrice": "{vehicle}, {season}: Geben Sie einen Preis ein, um km für diese Saison festzulegen.",
+      "kmInvalid": "{vehicle}: km pro Tag muss eine ganze Zahl von 1 bis 5000 oder ∞ sein."
     },
     "charges": {
       "save": "Speichern",
@@ -3624,7 +3631,8 @@
       "calc": {
         "perBooking": "Pro Buchung",
         "percent": "% des Mietpreises",
-        "free": "Kostenlos"
+        "free": "Kostenlos",
+        "perWeek": "Pro Woche"
       },
       "maxQty": "Maximale Anzahl",
       "active": "Aktiv",
@@ -3639,7 +3647,8 @@
         "maxQty": "Die maximale Anzahl muss mindestens 1 sein.",
         "vat": "Der MwSt.-Satz muss zwischen 0 und 100 liegen.",
         "minMax": "Minimum und Maximum müssen 0 oder mehr sein, und das Minimum darf nicht über dem Maximum liegen.",
-        "partOptions": "Inklusive Nächte/Tage müssen eine ganze Zahl ab 1 sein, der Preis danach 0 oder mehr."
+        "partOptions": "Inklusive Nächte/Tage müssen eine ganze Zahl ab 1 sein, der Preis danach 0 oder mehr.",
+        "nights": "Nächte müssen ganze Zahlen von 1 bis 365 sein, und „ab\" darf nicht größer als „bis\" sein."
       },
       "fees": {
         "title": "Jede Buchung: Gebühren",
@@ -3695,7 +3704,23 @@
         "perVehicle": "{n, plural, one {anders für # Fahrzeug} other {anders für # Fahrzeuge}}",
         "notOffered": "nicht online angeboten",
         "inactive": "ausgeschaltet",
-        "noPrice": "Noch kein Preis"
+        "noPrice": "Noch kein Preis",
+        "perWeek": "{amount} pro Woche",
+        "weekendHoliday": "für jede Abholung oder Rückgabe am Wochenende oder Feiertag",
+        "nightsRange": "nur für {min}–{max} Nächte",
+        "nightsFrom": "nur ab {n} Nächten",
+        "nightsUpTo": "nur bis {n} Nächte",
+        "freeFrom": "kostenlos ab {n} Nächten",
+        "unlimitedKm": "gibt unbegrenzte km"
+      },
+      "cond": {
+        "title": "Bedingungen (optional)",
+        "minNights": "Nur ab (Nächte)",
+        "maxNights": "Nur bis (Nächte)",
+        "freeFrom": "Kostenlos ab (Nächte)",
+        "weekendHoliday": "Für jede Abholung oder Rückgabe am Wochenende oder Feiertag berechnen",
+        "unlimitedKm": "Gibt unbegrenzte km",
+        "help": "Leer = keine Grenze. Gäste, deren Aufenthalt außerhalb dieser Nächte liegt, sehen diesen Posten nicht."
       }
     },
     "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher sehen Gäste diese Preise noch nicht. Sie können sie schon jetzt einrichten; wenden Sie sich zur Aktivierung an CamperFlow.",
@@ -5306,7 +5331,9 @@
       "note_mileage": "Kilometer",
       "note_fuel": "Kraftstoff",
       "note_cancellation": "Stornierung",
-      "note_pets_smoking": "Haustiere und Rauchen"
+      "note_pets_smoking": "Haustiere und Rauchen",
+      "mileage_km_per_day": "Inklusive km pro Tag",
+      "mileage_extra_km_price": "Preis pro Mehr-km"
     }
   },
   "guestReports": {
@@ -5956,7 +5983,8 @@
     "releaseConfirm": "Gutschein {number} freigeben? Der Betrag geht zurück auf den Gutschein.",
     "voucherReleased": "Gutschein freigegeben: Der Betrag ist wieder darauf.",
     "partlyRefunded": "Kaution teilweise zurückgezahlt: {refunded} von {paid}, {kept} einbehalten",
-    "refundAmount": "Zurückgezahlter Betrag ({currency})"
+    "refundAmount": "Zurückgezahlter Betrag ({currency})",
+    "refundKmNote": "Abzüglich {amount} für {km} km über dem Limit."
   },
   "paymentSettings": {
     "title": "Gastzahlungen",
@@ -6044,13 +6072,17 @@
       "connect": "Stripe konnte nicht geöffnet werden. Bitte erneut versuchen.",
       "not_configured": "Kartenzahlung ist noch nicht verfügbar.",
       "managers_only": "Nur Manager können Stripe verbinden.",
-      "depositReturn": "Kautionsrückgabe: 0–90 Tage eingeben oder leer lassen."
+      "depositReturn": "Kautionsrückgabe: 0–90 Tage eingeben oder leer lassen.",
+      "depositCountry": "Geben Sie eine gültige Auslandskaution und zweistellige Ländercodes wie SK, CZ ein."
     },
     "voucherCard": "Kartenzahlung auch für Geschenkgutscheine anbieten",
     "voucherCardHelp": "Jeder Gutscheinkäufer sieht dann „Mit Karte bezahlen\" in der Zahlungs-E-Mail und im Widget. Nach der Zahlung ist der Gutschein gültig und wird automatisch versendet.",
     "depositReturnDays": "Kaution zurück innerhalb (Tage)",
     "depositReturnWorking": "Werktage",
-    "depositReturnHelp": "Wird Gästen im Rückgabetext gezeigt. Leer lassen, wenn Sie es nicht angeben."
+    "depositReturnHelp": "Wird Gästen im Rückgabetext gezeigt. Leer lassen, wenn Sie es nicht angeben.",
+    "depositForeign": "Kaution für Gäste aus anderen Ländern",
+    "depositHome": "Heimatländer (normale Kaution)",
+    "depositHomeHelp": "Ländercodes, z. B. SK, CZ. Gäste aus anderen Ländern zahlen die höhere Kaution. Das Land stammt aus dem Check-in-Formular des Gastes; ist es unbekannt, gilt die normale Kaution."
   },
   "guestPayments": {
     "title": "Zahlungen",
@@ -6302,11 +6334,15 @@
       "model": "Modell",
       "year": "Baujahr",
       "seats": "Sitzplätze",
-      "berths": "Schlafplätze"
+      "berths": "Schlafplätze",
+      "minNightsFrom": "Nur ab (Nächte)",
+      "maxNightsTo": "Nur bis (Nächte)",
+      "freeFrom": "Kostenlos ab (Nächte)"
     },
     "per": {
       "free": "Kostenlos (inklusive)",
-      "booking": "Einmal pro Buchung"
+      "booking": "Einmal pro Buchung",
+      "week": "Pro Woche"
     },
     "pricesThenSave": "Eingetragene Preise erscheinen unten in den Karten. Mit Preise speichern behalten Sie sie.",
     "faqThenSave": "Hinzugefügte Fragen kommen unten in die FAQ ({lang}). Mit Änderungen speichern behalten Sie sie.",
@@ -7007,5 +7043,14 @@
       "vans": "Wählen Sie mindestens ein Fahrzeug oder Alle Fahrzeuge.",
       "save": "Die Sofortbuchung konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
     }
+  },
+  "kmSummary": {
+    "driven": "Gefahren",
+    "included": "Inklusive",
+    "unlimited": "Unbegrenzt",
+    "unlimitedExtra": "Unbegrenzt (Extra)",
+    "over": "Über dem Limit: {km}",
+    "noPrice": "Kein Preis pro Mehr-km",
+    "depositHint": "Unter Zahlungen ist die Kautionsrückgabe abzüglich dieses Betrags vorausgefüllt."
   }
 }

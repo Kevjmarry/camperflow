@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import KmSummary from '@/components/staff/booking/KmSummary';
 import { bucketForGroup, bucketForPath, evidenceUrl } from '@/lib/storage/evidence';
 import type { ComponentProps } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -2153,6 +2154,12 @@ export default function ChecklistDetailClient({
                   adblueOptions={localItems.find((i) => i.template.ui_section === 'vehicle_data' && i.template.label === 'AdBlue level')?.template.options ?? undefined}
                   handoverKm={(instance.bookings as any)?.staff_metadata?.handover_vehicle_data?.km ?? ''}
                 />
+              )}
+              {/* Migration 192: km driven against the booking's allowance. */}
+              {!isCaravan && (
+                <KmSummary bookingId={instance.booking_id}
+                  handoverKm={String((instance.bookings as unknown as { staff_metadata?: { handover_vehicle_data?: { km?: string | number } } } | null)?.staff_metadata?.handover_vehicle_data?.km ?? '')}
+                  returnKm={vehicleData.km} />
               )}
             </div>
           </PhaseCard>

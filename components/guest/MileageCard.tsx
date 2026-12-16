@@ -14,7 +14,7 @@ export default async function MileageCard({ mileage, locale }: { mileage: TripIn
   return (
     <section className="surface" data-testid="guest-mileage" style={{ padding: 'var(--space-4)', marginTop: 'var(--space-5)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
       <h3 style={{ fontSize: '18px', marginBottom: 'var(--space-1)' }}>{t('title')}</h3>
-      {mileage.km_per_day != null ? (
+      {mileage.km_per_day != null && !mileage.unlimited ? (
         <div style={row} data-testid="mileage-included">
           <span>{t('included')}</span>
           <strong>{total != null ? t('includedTotal', { total: km(total), perDay: km(mileage.km_per_day) }) : t('perDay', { perDay: km(mileage.km_per_day) })}</strong>
@@ -22,7 +22,7 @@ export default async function MileageCard({ mileage, locale }: { mileage: TripIn
       ) : (
         <div style={row} data-testid="mileage-included"><span>{t('included')}</span><strong>{t('unlimited')}</strong></div>
       )}
-      {mileage.extra_km_price != null && (
+      {mileage.extra_km_price != null && !mileage.unlimited && (
         <div style={row} data-testid="mileage-extra">
           <span>{t('extra')}</span>
           <strong>{t('perKm', { price: formatMoney(Number(mileage.extra_km_price), mileage.currency, locale) })}</strong>

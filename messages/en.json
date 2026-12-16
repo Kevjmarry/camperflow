@@ -3385,7 +3385,10 @@
       "minStayDays": "Minimum stay for these dates: {n, plural, one {# day} other {# days}}.",
       "extensionNights": "{name} × {pieces}: {count, plural, one {# more night} other {# more nights}}",
       "extensionDays": "{name} × {pieces}: {count, plural, one {# more day} other {# more days}}",
-      "rebookDiscount": "Returning guest −{percent}%"
+      "rebookDiscount": "Returning guest −{percent}%",
+      "kmUnlimited": "Unlimited km",
+      "kmIncluded": "{km} km included",
+      "kmExtra": "each extra km {price}"
     },
     "request": {
       "ctaButton": "Request booking",
@@ -3595,7 +3598,9 @@
       "outside": "Dates outside your seasons",
       "allDates": "All dates",
       "allYear": "Your seasons cover the whole year, so there is no separate default price.",
-      "seasonRows": "Each season is a row in every van's card; an empty row uses the default."
+      "seasonRows": "Each season is a row in every van's card; an empty row uses the default.",
+      "kmPerDay": "Km per day",
+      "kmHelp": "Km per day: a whole number, or ∞ for unlimited km. Leave it empty to use your company default (Company settings)."
     },
     "errors": {
       "overlap": "This season overlaps another season.",
@@ -3604,7 +3609,9 @@
       "saveFailed": "Saving failed. Please try again.",
       "seasonRequired": "Enter a name, a first day and a last day.",
       "endBeforeStart": "The last day must be on or after the first day.",
-      "minNeedsPrice": "{vehicle}, {season}: enter a price to set a minimum stay for this season."
+      "minNeedsPrice": "{vehicle}, {season}: enter a price to set a minimum stay for this season.",
+      "kmNeedsPrice": "{vehicle}, {season}: enter a price to set km for this season.",
+      "kmInvalid": "{vehicle}: km per day must be a whole number from 1 to 5000, or ∞."
     },
     "charges": {
       "save": "Save",
@@ -3624,7 +3631,8 @@
       "calc": {
         "perBooking": "Per booking",
         "percent": "% of the rental price",
-        "free": "Free"
+        "free": "Free",
+        "perWeek": "Per week"
       },
       "maxQty": "Maximum quantity",
       "active": "Active",
@@ -3639,7 +3647,8 @@
         "maxQty": "Maximum quantity must be at least 1.",
         "vat": "VAT rate must be between 0 and 100.",
         "minMax": "Minimum and maximum must be 0 or more, and the minimum can't be above the maximum.",
-        "partOptions": "Included nights/days must be a whole number of 1 or more, and the price after that 0 or more."
+        "partOptions": "Included nights/days must be a whole number of 1 or more, and the price after that 0 or more.",
+        "nights": "Nights must be whole numbers from 1 to 365, and \"from\" can't be above \"up to\"."
       },
       "fees": {
         "title": "Every booking: fees",
@@ -3695,7 +3704,23 @@
         "perVehicle": "{n, plural, one {different for # vehicle} other {different for # vehicles}}",
         "notOffered": "not offered online",
         "inactive": "switched off",
-        "noPrice": "No price yet"
+        "noPrice": "No price yet",
+        "perWeek": "{amount} per week",
+        "weekendHoliday": "for each pickup or return on a weekend or holiday",
+        "nightsRange": "only for {min}–{max} nights",
+        "nightsFrom": "only from {n} nights",
+        "nightsUpTo": "only up to {n} nights",
+        "freeFrom": "free from {n} nights",
+        "unlimitedKm": "gives unlimited km"
+      },
+      "cond": {
+        "title": "Conditions (optional)",
+        "minNights": "Only from (nights)",
+        "maxNights": "Only up to (nights)",
+        "freeFrom": "Free from (nights)",
+        "weekendHoliday": "Charge for each pickup or return on a weekend or public holiday",
+        "unlimitedKm": "Gives unlimited km",
+        "help": "Leave empty for no limit. Guests whose stay is outside these nights don't see this item."
       }
     },
     "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it.",
@@ -5306,7 +5331,9 @@
       "note_mileage": "Mileage",
       "note_fuel": "Fuel",
       "note_cancellation": "Cancellation",
-      "note_pets_smoking": "Pets and smoking"
+      "note_pets_smoking": "Pets and smoking",
+      "mileage_km_per_day": "Km included per day",
+      "mileage_extra_km_price": "Price per extra km"
     }
   },
   "guestReports": {
@@ -5956,7 +5983,8 @@
     "releaseConfirm": "Release voucher {number}? The amount goes back on the voucher.",
     "voucherReleased": "Voucher released: the amount is back on it.",
     "partlyRefunded": "deposit partly refunded: {refunded} of {paid}, {kept} kept",
-    "refundAmount": "Amount given back ({currency})"
+    "refundAmount": "Amount given back ({currency})",
+    "refundKmNote": "Minus {amount} for {km} km over the limit."
   },
   "paymentSettings": {
     "title": "Guest payments",
@@ -6044,13 +6072,17 @@
       "connect": "Could not open Stripe. Please try again.",
       "not_configured": "Card payments are not available yet.",
       "managers_only": "Only managers can connect Stripe.",
-      "depositReturn": "Deposit return: enter 0–90 days or leave empty."
+      "depositReturn": "Deposit return: enter 0–90 days or leave empty.",
+      "depositCountry": "Enter a valid foreign deposit and two-letter country codes like SK, CZ."
     },
     "voucherCard": "Also offer card payment for gift vouchers",
     "voucherCardHelp": "Every voucher buyer then sees \"Pay by card\" in the payment e-mail and in the widget. Once paid, the voucher is valid and sent automatically.",
     "depositReturnDays": "Deposit returned within (days)",
     "depositReturnWorking": "Working days",
-    "depositReturnHelp": "Shown to guests in the return text. Leave empty if you don't say."
+    "depositReturnHelp": "Shown to guests in the return text. Leave empty if you don't say.",
+    "depositForeign": "Deposit for guests from other countries",
+    "depositHome": "Home countries (normal deposit)",
+    "depositHomeHelp": "Country codes, e.g. SK, CZ. Guests from other countries pay the higher deposit. The country comes from the guest's check-in form; if it is unknown, the normal deposit applies."
   },
   "guestPayments": {
     "title": "Payments",
@@ -6302,11 +6334,15 @@
       "model": "Model",
       "year": "Year",
       "seats": "Seats",
-      "berths": "Berths"
+      "berths": "Berths",
+      "minNightsFrom": "Only from (nights)",
+      "maxNightsTo": "Only up to (nights)",
+      "freeFrom": "Free from (nights)"
     },
     "per": {
       "free": "Free (included)",
-      "booking": "Once per booking"
+      "booking": "Once per booking",
+      "week": "Per week"
     },
     "pricesThenSave": "Filled prices appear in the cards below. Press Save prices to keep them.",
     "faqThenSave": "Added questions go into the {lang} FAQ below. Press Save changes to keep them.",
@@ -7007,5 +7043,14 @@
       "vans": "Choose at least one van, or All vans.",
       "save": "Couldn't save instant booking. Please try again."
     }
+  },
+  "kmSummary": {
+    "driven": "Driven",
+    "included": "Included",
+    "unlimited": "Unlimited",
+    "unlimitedExtra": "Unlimited (extra)",
+    "over": "Over the limit: {km}",
+    "noPrice": "No extra-km price set",
+    "depositHint": "In Payments, the deposit refund is filled in minus this amount."
   }
 }

@@ -13,7 +13,7 @@ import TranslationStatus from "@/components/staff/TranslationStatus";
 // package parts with included nights/days, extension price, per passenger and optional.
 
 type Kind = "fee" | "extra" | "package";
-type Calc = "per_booking" | "per_unit" | "percent" | "free";
+type Calc = "per_booking" | "per_unit" | "percent" | "free" | "per_week";
 type I18n = Partial<Record<Locale, string>>;
 type DbError = { code?: string; message?: string } | null;
 // Digital contracts (migration 108): the company's own short code for a charge, used by contract
@@ -25,6 +25,9 @@ type ChargeRow = {
   calc: Calc; amount: number; max_quantity: number; active: boolean; sort_order: number;
   contract_code: string | null;
   per_person: boolean; vat_rate: number | null; min_amount: number | null; max_amount: number | null;
+  // Migration 192: when it applies.
+  min_nights?: number | null; max_nights?: number | null; free_from_nights?: number | null;
+  rule_trigger?: "weekend_holiday" | null; unlimited_km?: boolean | null;
 };
 type ItemRow = {
   package_id: string; catalog_extra_id: string; quantity: number;
@@ -51,6 +54,11 @@ type Draft = {
   vatRate: string;
   minAmount: string;
   maxAmount: string;
+  minNights: string;
+  maxNights: string;
+  freeFrom: string;
+  weekendHoliday: boolean;
+  unlimitedKm: boolean;
   items: Record<string, string>;                               // catalog id → quantity
   itemOpts: Record<string, ItemOpts>;                          // catalog id → part options
   overrides: Record<string, { off: boolean; amount: string }>; // vehicle id → override
@@ -92,6 +100,11 @@ function toDraft(row: ChargeRow | null, kind: Kind, items: ItemRow[], overrides:
     vatRate: row?.vat_rate == null ? "" : String(row.vat_rate),
     minAmount: row?.min_amount == null ? "" : String(row.min_amount),
     maxAmount: row?.max_amount == null ? "" : String(row.max_amount),
+    minNights: row?.min_nights == null ? "" : String(row.min_nights),
+    maxNights: row?.max_nights == null ? "" : String(row.max_nights),
+    freeFrom: row?.free_from_nights == null ? "" : String(row.free_from_nights),
+    weekendHoliday: row?.rule_trigger === "weekend_holiday",
+    unlimitedKm: !!row?.unlimited_km,
     items: Object.fromEntries(items.filter(own).map((i) => [i.catalog_extra_id, String(i.quantity)])),
     itemOpts: Object.fromEntries(items.filter(own).map((i) => [i.catalog_extra_id, {
       included: i.included_units == null ? "" : String(i.included_units),
@@ -126,11 +139,19 @@ function describe(d: Draft, t: ReturnType<typeof useTranslations>, shared: Share
   if (d.calc === "free") parts.push(t("summary.free"));
   else if (d.calc === "percent") parts.push(t("summary.percent", { amount: Number(d.amount) }));
   else if (d.calc === "per_unit") parts.push(t(shared.priceUnit === "day" ? "summary.perDay" : "summary.perNight", { amount: money(d.amount) }));
+  else if (d.calc === "per_week") parts.push(t("summary.perWeek", { amount: money(d.amount) }));
   else parts.push(t("summary.perBooking", { amount: money(d.amount) }));
   if (d.calc !== "free" && d.calc !== "percent" && d.perPerson) parts.push(t("summary.perPerson"));
   if (d.calc !== "free" && d.minAmount.trim() !== "") parts.push(t("summary.min", { amount: money(d.minAmount) }));
   if (d.calc !== "free" && d.maxAmount.trim() !== "") parts.push(t("summary.max", { amount: money(d.maxAmount) }));
   if (d.kind === "extra" && Number(d.maxQty) > 1) parts.push(t("summary.upTo", { n: Number(d.maxQty) }));
+  // Migration 192: when it applies.
+  if (d.weekendHoliday) parts.push(t("summary.weekendHoliday"));
+  if (d.minNights.trim() && d.maxNights.trim()) parts.push(t("summary.nightsRange", { min: Number(d.minNights), max: Number(d.maxNights) }));
+  else if (d.minNights.trim()) parts.push(t("summary.nightsFrom", { n: Number(d.minNights) }));
+  else if (d.maxNights.trim()) parts.push(t("summary.nightsUpTo", { n: Number(d.maxNights) }));
+  if (d.kind === "extra" && d.freeFrom.trim()) parts.push(t("summary.freeFrom", { n: Number(d.freeFrom) }));
+  if (d.kind === "extra" && d.unlimitedKm) parts.push(t("summary.unlimitedKm"));
   const changed = Object.values(d.overrides).filter((o) => o.off || o.amount.trim() !== "").length;
   if (changed) parts.push(t("summary.perVehicle", { n: changed }));
   if (!d.active) parts.push(d.kind === "extra" ? t("summary.notOffered") : t("summary.inactive"));
@@ -198,6 +219,10 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
     if (d.calc === "percent" && amount > 100) return fail(t("errors.percent"));
     if (d.kind === "extra" && !(Number(d.maxQty) >= 1)) return fail(t("errors.maxQty"));
     if (d.contractCode.trim() && !CONTRACT_CODE_RE.test(d.contractCode.trim())) return fail(t("contractCode.invalid"));
+    // Migration 192: nights are whole numbers 1–365, from ≤ to.
+    const nightsOk = (v: string) => v.trim() === "" || (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 365);
+    if (![d.minNights, d.maxNights, d.freeFrom].every(nightsOk)) return fail(t("errors.nights"));
+    if (d.minNights.trim() && d.maxNights.trim() && Number(d.minNights) > Number(d.maxNights)) return fail(t("errors.nights"));
     return true;
   };
 
@@ -230,6 +255,11 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
       vat_rate: vat,
       min_amount: d.calc === "free" ? null : min,
       max_amount: d.calc === "free" ? null : max,
+      min_nights: numOrNull(d.minNights),
+      max_nights: numOrNull(d.maxNights),
+      free_from_nights: d.kind === "extra" ? numOrNull(d.freeFrom) : null,
+      rule_trigger: d.kind === "fee" && d.weekendHoliday ? "weekend_holiday" : null,
+      unlimited_km: d.kind === "extra" && d.unlimitedKm,
     };
     let id = d.id;
     let err: DbError = null;
@@ -283,8 +313,8 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
     onChanged();
   };
 
-  const calcOptions: Calc[] = d.kind === "fee" ? ["per_booking", "per_unit", "percent", "free"] : ["per_booking", "per_unit", "free"];
-  const calcLabel = (c: Calc) => c === "per_booking" ? t("calc.perBooking") : c === "per_unit" ? unitLabel : c === "free" ? t("calc.free") : t("calc.percent");
+  const calcOptions: Calc[] = d.kind === "fee" ? ["per_booking", "per_unit", "per_week", "percent", "free"] : ["per_booking", "per_unit", "per_week", "free"];
+  const calcLabel = (c: Calc) => c === "per_booking" ? t("calc.perBooking") : c === "per_unit" ? unitLabel : c === "per_week" ? t("calc.perWeek") : c === "free" ? t("calc.free") : t("calc.percent");
   const changedVehicles = Object.values(d.overrides).filter((o) => o.off || o.amount.trim() !== "").length;
   const box: React.CSSProperties = embedded
     ? { display: "flex", flexDirection: "column", gap: "var(--space-3)" }
@@ -450,6 +480,43 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
         </div>
       )}
 
+      {/* Migration 192: when it applies (stay length, weekend/holiday, free from, unlimited km). */}
+      <details data-testid="charge-conditions" open={!!(d.minNights || d.maxNights || d.freeFrom || d.weekendHoliday || d.unlimitedKm) || undefined}>
+        <summary style={summary}>{t("cond.title")}</summary>
+        <div style={{ ...grid, marginTop: "var(--space-2)" }}>
+          <div>
+            <label className="label">{t("cond.minNights")}</label>
+            <input className="input" type="number" min={1} max={365} step={1} inputMode="numeric" data-testid="charge-min-nights" value={d.minNights}
+              placeholder="—" disabled={disabled} onChange={(e) => set({ minNights: e.target.value })} />
+          </div>
+          <div>
+            <label className="label">{t("cond.maxNights")}</label>
+            <input className="input" type="number" min={1} max={365} step={1} inputMode="numeric" data-testid="charge-max-nights" value={d.maxNights}
+              placeholder="—" disabled={disabled} onChange={(e) => set({ maxNights: e.target.value })} />
+          </div>
+          {d.kind === "extra" && (
+            <div>
+              <label className="label">{t("cond.freeFrom")}</label>
+              <input className="input" type="number" min={1} max={365} step={1} inputMode="numeric" data-testid="charge-free-from" value={d.freeFrom}
+                placeholder="—" disabled={disabled} onChange={(e) => set({ freeFrom: e.target.value })} />
+            </div>
+          )}
+          {d.kind === "fee" && (
+            <label style={{ ...checkRow, alignSelf: "end", paddingBottom: "var(--space-2)" }}>
+              <input type="checkbox" checked={d.weekendHoliday} disabled={disabled} data-testid="charge-weekend" onChange={(e) => set({ weekendHoliday: e.target.checked })} />
+              {t("cond.weekendHoliday")}
+            </label>
+          )}
+          {d.kind === "extra" && (
+            <label style={{ ...checkRow, alignSelf: "end", paddingBottom: "var(--space-2)" }}>
+              <input type="checkbox" checked={d.unlimitedKm} disabled={disabled} data-testid="charge-unlimited-km" onChange={(e) => set({ unlimitedKm: e.target.checked })} />
+              {t("cond.unlimitedKm")}
+            </label>
+          )}
+        </div>
+        <p className="helper-text" style={{ margin: "var(--space-2) 0 0" }}>{t("cond.help")}</p>
+      </details>
+
       {/* Everything most companies never need: VAT, minimum, contract code, on/off, per vehicle. */}
       <details data-testid="charge-more">
         <summary style={summary}>{t("more.title")}{changedVehicles ? ` · ${t("summary.perVehicle", { n: changedVehicles })}` : ""}</summary>
@@ -544,7 +611,7 @@ export function useCharges(companyId: string | undefined): ChargesData {
     let cancelled = false;
     (async () => {
       const [c, i, o] = await Promise.all([
-        supabase.from("booking_charges").select("id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, sort_order, contract_code, per_person, vat_rate, min_amount, max_amount").eq("company_id", companyId).order("sort_order").order("created_at"),
+        supabase.from("booking_charges").select("id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, sort_order, contract_code, per_person, vat_rate, min_amount, max_amount, min_nights, max_nights, free_from_nights, rule_trigger, unlimited_km").eq("company_id", companyId).order("sort_order").order("created_at"),
         supabase.from("booking_package_items").select("package_id, catalog_extra_id, quantity, included_units, extension_amount, per_person, optional").eq("company_id", companyId),
         supabase.from("booking_charge_overrides").select("charge_id, vehicle_id, disabled, amount").eq("company_id", companyId),
       ]);

@@ -12,13 +12,15 @@ import { useSectionSave } from './SaveRegistry'
 // server after Stripe onboarding (/api/staff/payments/connect). The card cost warning is for staff
 // only: guests see a plain "Pay by card" button. Saved by the page's one Save button (SaveRegistry).
 
-const COLS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, payment_first_kind, payment_first_value, payment_first_due_days, payment_default_method, payment_own_invoice, payment_invoice_email, deposit_method, deposit_amount, deposit_due_days, deposit_return_days, deposit_return_working_days, payment_auto_balance, payment_card_enabled, payment_card_scope, voucher_card_enabled, final_payment_due_days, final_payment_urgent_days'
+const COLS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, payment_first_kind, payment_first_value, payment_first_due_days, payment_default_method, payment_own_invoice, payment_invoice_email, deposit_method, deposit_amount, deposit_due_days, deposit_home_countries, deposit_foreign_amount, deposit_return_days, deposit_return_working_days, payment_auto_balance, payment_card_enabled, payment_card_scope, voucher_card_enabled, final_payment_due_days, final_payment_urgent_days'
 
 type Form = {
   enabled: boolean; iban: string; bic: string; accountName: string
   firstKind: string; firstValue: string; firstDueDays: string; defaultMethod: string
   ownInvoice: boolean; invoiceEmail: string
   depositMethod: string; depositAmount: string; depositDueDays: string
+  /** Migration 192: a higher deposit for guests from outside these countries (ISO codes, "SK, AT"). */
+  depositForeign: string; depositHome: string
   depositReturnDays: string; depositReturnWorking: boolean
   autoBalance: boolean; cardEnabled: boolean; cardScope: string; voucherCard: boolean
 }
@@ -60,6 +62,7 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
         defaultMethod: str(r.payment_default_method) || 'transfer',
         ownInvoice: r.payment_own_invoice === true, invoiceEmail: str(r.payment_invoice_email),
         depositMethod: str(r.deposit_method) || 'none', depositAmount: str(r.deposit_amount), depositDueDays: str(r.deposit_due_days ?? 7),
+        depositForeign: str(r.deposit_foreign_amount), depositHome: Array.isArray(r.deposit_home_countries) ? (r.deposit_home_countries as string[]).join(', ') : '',
         depositReturnDays: str(r.deposit_return_days), depositReturnWorking: r.deposit_return_working_days !== false,
         autoBalance: r.payment_auto_balance !== false, cardEnabled: r.payment_card_enabled === true, cardScope: str(r.payment_card_scope) || 'non_eu', voucherCard: r.voucher_card_enabled === true,
       }
@@ -106,6 +109,12 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
     const deposit = f.depositAmount.trim() === '' ? null : Number(f.depositAmount.replace(',', '.'))
     if (deposit !== null && !(deposit >= 0 && deposit <= 100000)) { setMsg({ ok: false, text: t('errors.deposit') }); return false }
     if (f.invoiceEmail.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.invoiceEmail.trim())) { setMsg({ ok: false, text: t('errors.email') }); return false }
+    // Migration 192: deposit by guest country.
+    const foreign = f.depositForeign.trim() === '' ? null : Number(f.depositForeign.replace(',', '.'))
+    const home = [...new Set(f.depositHome.toUpperCase().split(/[\s,;]+/).filter(Boolean))]
+    if ((foreign !== null && !(foreign >= 0 && foreign <= 100000)) || home.some((c) => !/^[A-Z]{2}$/.test(c)) || (foreign !== null && !home.length)) {
+      setMsg({ ok: false, text: t('errors.depositCountry') }); return false
+    }
     setBusy(true)
     const saved = JSON.stringify(f)
     const { data, error } = await supabase.from('company_settings').update({
@@ -114,6 +123,7 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
       payment_first_kind: f.firstKind, payment_first_value: f.firstKind === 'full' ? (firstValue > 0 ? firstValue : 50) : firstValue, payment_first_due_days: firstDue,
       payment_default_method: f.defaultMethod, payment_own_invoice: f.ownInvoice, payment_invoice_email: f.invoiceEmail.trim() || null,
       deposit_method: f.depositMethod, deposit_amount: deposit, deposit_due_days: depositDue,
+      deposit_foreign_amount: foreign, deposit_home_countries: home,
       deposit_return_days: returnDays, deposit_return_working_days: f.depositReturnWorking,
       payment_auto_balance: f.autoBalance, payment_card_enabled: f.cardEnabled, payment_card_scope: f.cardScope, voucher_card_enabled: f.voucherCard,
     }).eq('id', companyId).select('id')
@@ -201,6 +211,19 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
               {f.depositMethod !== 'none' && (
                 <label style={label}>{t('depositAmount')}
                   <input className="input" inputMode="decimal" value={f.depositAmount} data-testid="pay-deposit-amount" onChange={(e) => set({ depositAmount: e.target.value })} />
+                </label>
+              )}
+              {f.depositMethod !== 'none' && (
+                <label style={label}>{t('depositForeign')}
+                  <input className="input" inputMode="decimal" value={f.depositForeign} data-testid="pay-deposit-foreign" placeholder="—"
+                    onChange={(e) => set({ depositForeign: e.target.value })} />
+                </label>
+              )}
+              {f.depositMethod !== 'none' && f.depositForeign.trim() !== '' && (
+                <label style={label}>{t('depositHome')}
+                  <input className="input" value={f.depositHome} data-testid="pay-deposit-home" placeholder="SK, AT" autoCapitalize="characters"
+                    onChange={(e) => set({ depositHome: e.target.value })} />
+                  <span style={{ fontSize: 12, color: 'rgb(var(--muted))' }}>{t('depositHomeHelp')}</span>
                 </label>
               )}
               {f.depositMethod === 'transfer' && (

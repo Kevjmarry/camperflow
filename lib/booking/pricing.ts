@@ -1,3 +1,4 @@
+import { holidayCountry, isWeekendOrHoliday } from "./holidays";
 // Shared price calculator for the booking system (PR 3).
 // Used by the booking widget now, and later by booking requests (PR 4) and the staff inbox
 // (PR 6), so guests and staff always see the same numbers. Pure functions, no I/O.
@@ -15,6 +16,16 @@
 //     more of the same extra is charged at the normal price.
 //   - Amounts are rounded to cents; all prices include VAT.
 //
+// Pricing rules (migration 192):
+//   - A charge can apply (fee) or be bookable (extra, package) only for min_nights..max_nights.
+//   - free_from_nights: an extra costs nothing from that many nights.
+//   - calc 'per_week': amount × started weeks of the rental units.
+//   - rule_trigger 'weekend_holiday': a fee per pickup and per return on a Saturday, Sunday or a
+//     public holiday of the company's country (time zone); no such day → no line.
+//   - Kilometres: each unit gets the km of its season's row for the van, else the van's default
+//     row, else the company default; a row can be unlimited; no allowance at all = unlimited. An
+//     extra with unlimited_km makes the stay unlimited. Same rule as booking_km_terms() in the DB.
+//
 // Extras system (migration 112):
 //   - calc 'free' costs nothing (the item is still selected, e.g. for preparation).
 //   - per_person charges are multiplied by the guests (adults + children; 1 when not given).
@@ -29,13 +40,20 @@ export type PriceUnit = "night" | "day";
 export type I18n = Partial<Record<string, string>>;
 
 export interface PricingSeason { id: string; start_date: string; end_date: string; min_nights: number | null }
-export interface PricingRate { vehicle_id: string; season_id: string | null; price: number; min_nights: number | null }
+export interface PricingRate {
+  vehicle_id: string; season_id: string | null; price: number; min_nights: number | null;
+  /** Migration 192: km included per unit (empty = the van's default row, then the company default) / unlimited. */
+  km_per_day?: number | null; km_unlimited?: boolean | null;
+}
 export interface PricingCharge {
   id: string; kind: "fee" | "extra" | "package"; catalog_extra_id: string | null;
   name_i18n: I18n | null; description_i18n: I18n | null;
-  calc: "per_booking" | "per_unit" | "percent" | "free"; amount: number; max_quantity: number;
+  calc: "per_booking" | "per_unit" | "percent" | "free" | "per_week"; amount: number; max_quantity: number;
   active?: boolean;
   per_person?: boolean; vat_rate?: number | null; min_amount?: number | null; max_amount?: number | null;
+  /** Migration 192: stays this charge applies to / can be booked for; free extras from N nights. */
+  min_nights?: number | null; max_nights?: number | null; free_from_nights?: number | null;
+  rule_trigger?: "weekend_holiday" | null; unlimited_km?: boolean | null;
 }
 export interface PricingOverride { charge_id: string; vehicle_id: string; disabled: boolean; amount: number | null }
 export interface PricingPackageItem {
@@ -70,6 +88,8 @@ export interface PricingData {
   /** Widget only (migration 176): 'pickup' = minimum stay of the pickup day's season (default);
    *  'longest' = the longest minimum of all seasons the stay touches. */
   minStayRule?: "pickup" | "longest";
+  /** Migration 192: the company's km default and time zone (public holidays). */
+  rules?: { km_per_day?: number | null; extra_km_price?: number | null; timezone?: string | null } | null;
 }
 
 export interface QuoteInput {
@@ -104,8 +124,11 @@ export interface QuoteLine {
   discountName?: string;
 }
 
+/** Kilometres of a stay (migration 192): included km, or unlimited; price per km over. */
+export interface KmTerms { unlimited: boolean; allowance: number | null; extraKmPrice: number | null; byExtra: boolean }
+
 export type Quote =
-  | { ok: true; unit: PriceUnit; currency: string; nights: number; units: number; rental: number; lines: QuoteLine[]; total: number }
+  | { ok: true; unit: PriceUnit; currency: string; nights: number; units: number; rental: number; lines: QuoteLine[]; total: number; km?: KmTerms | null }
   | { ok: false; reason: "invalid_dates" | "no_price" | "min_stay"; minNights?: number };
 
 const DAY_MS = 86_400_000;
@@ -175,6 +198,7 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   // Charges available for this vehicle, with overrides applied.
   const available = (c: PricingCharge) => {
     if (c.active === false) return null;
+    if (!chargeFitsStay(c, nights)) return null;
     const o = data.overrides.find((x) => x.charge_id === c.id && x.vehicle_id === input.vehicleId);
     if (o?.disabled) return null;
     return o?.amount != null ? Number(o.amount) : Number(c.amount);
@@ -191,7 +215,9 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   // One piece of a charge (extras multiply by quantity afterwards).
   const price = (c: PricingCharge, amount: number) => {
     if (c.calc === "free") return 0;
-    const base = c.calc === "per_unit" ? amount * units : c.calc === "percent" ? (rental * amount) / 100 : amount;
+    if (c.free_from_nights != null && nights >= c.free_from_nights) return 0;
+    const base = c.calc === "per_unit" ? amount * units : c.calc === "per_week" ? amount * Math.ceil(units / 7)
+      : c.calc === "percent" ? (rental * amount) / 100 : amount;
     return c.per_person ? base * guests : base;
   };
 
@@ -200,6 +226,13 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   for (const c of data.charges.filter((x) => x.kind === "fee")) {
     const amount = available(c);
     if (amount === null) continue;
+    if (c.rule_trigger === "weekend_holiday") {
+      const country = holidayCountry(data.rules?.timezone);
+      const cases = [input.pickupDate, input.returnDate].filter((d) => isWeekendOrHoliday(d, country)).length;
+      if (cases === 0) continue;
+      lines.push({ kind: "fee", chargeId: c.id, name: c.name_i18n, quantity: cases, amount: round2(clamp(c, price(c, amount) * cases)) });
+      continue;
+    }
     lines.push({ kind: "fee", chargeId: c.id, name: c.name_i18n, quantity: 1, amount: round2(clamp(c, price(c, amount))) });
   }
 
@@ -247,7 +280,54 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   }
 
   const total = round2(lines.reduce((sum, l) => sum + l.amount, 0));
-  return { ok: true, unit: data.unit, currency: data.currency, nights, units, rental, lines, total };
+  const unlimitedByExtra = lines.some((l) => (l.kind === "extra" && (l.quantity + (l.included ?? 0)) > 0 || l.kind === "package")
+    && hasUnlimitedKm(data, l, included));
+  const km = kmTerms(data, input.vehicleId, input.pickupDate, units, unlimitedByExtra);
+  return { ok: true, unit: data.unit, currency: data.currency, nights, units, rental, lines, total, km };
+}
+
+/** Migration 192: may this charge be used for a stay of `nights`? */
+export function chargeFitsStay(c: Pick<PricingCharge, "min_nights" | "max_nights">, nights: number): boolean {
+  if (c.min_nights != null && nights < c.min_nights) return false;
+  if (c.max_nights != null && nights > c.max_nights) return false;
+  return true;
+}
+
+/** Is an unlimited-km extra booked by this line (an extra, or a package that includes one)? */
+function hasUnlimitedKm(data: PricingData, l: QuoteLine, included: Record<string, number>): boolean {
+  const isUnlimited = (catalogId: string) => data.charges.some((c) => c.kind === "extra" && c.catalog_extra_id === catalogId && c.unlimited_km);
+  if (l.kind === "extra") return !!l.catalogExtraId && isUnlimited(l.catalogExtraId);
+  return Object.entries(included).some(([id, n]) => n > 0 && isUnlimited(id));
+}
+
+/**
+ * Kilometres of a stay (migration 192; same rule as booking_km_terms() in the DB): per unit, the
+ * van's row for that date's season, else the van's default row, else the company default; any
+ * unlimited unit (or none set at all) makes the stay unlimited. null when no km is set anywhere
+ * for this van and no extra-km price exists (nothing to show).
+ */
+export function kmTerms(data: PricingData, vehicleId: string, pickupDate: string, units: number, unlimitedByExtra = false): KmTerms | null {
+  const start = parseDate(pickupDate);
+  if (start === null) return null;
+  const rates = data.rates.filter((r) => r.vehicle_id === vehicleId);
+  const base = rates.find((r) => r.season_id === null);
+  const companyKm = data.rules?.km_per_day ?? null;
+  const extraKmPrice = data.rules?.extra_km_price ?? null;
+  const anySet = companyKm != null || rates.some((r) => r.km_per_day != null || r.km_unlimited);
+  if (!anySet && extraKmPrice == null) return null;
+  if (unlimitedByExtra) return { unlimited: true, allowance: null, extraKmPrice, byExtra: true };
+  let total = 0;
+  for (let i = 0; i < units; i++) {
+    const season = seasonFor(isoDate(start + i * DAY_MS), data.seasons);
+    const row = season ? rates.find((r) => r.season_id === season.id) : undefined;
+    if (row?.km_unlimited) return { unlimited: true, allowance: null, extraKmPrice, byExtra: false };
+    if (row?.km_per_day != null) { total += row.km_per_day; continue; }
+    if (base?.km_unlimited) return { unlimited: true, allowance: null, extraKmPrice, byExtra: false };
+    if (base?.km_per_day != null) { total += base.km_per_day; continue; }
+    if (companyKm != null) { total += companyKm; continue; }
+    return { unlimited: true, allowance: null, extraKmPrice, byExtra: false };
+  }
+  return { unlimited: false, allowance: total, extraKmPrice, byExtra: false };
 }
 
 const daysBetween = (from: string, to: string): number | null => {

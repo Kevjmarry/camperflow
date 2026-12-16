@@ -64,7 +64,7 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
                 : l.kind === 'extension'
                   ? t(q.unit === 'day' ? 'extensionDays' : 'extensionNights', {
                       name: extraNames?.[l.catalogExtraId ?? ''] ?? '', count: l.extraUnits ?? 0, pieces: l.quantity })
-                  : localName(l.name, locale)}
+                  : `${localName(l.name, locale)}${l.kind === 'fee' && l.quantity > 1 ? ` × ${l.quantity}` : ''}`}
           </span>
           <span>{money(l.amount)}</span>
         </div>
@@ -73,6 +73,12 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
         <span>{t('total')}</span>
         <span data-testid="quote-total">{money(q.total)}</span>
       </div>
+      {q.km && (
+        <div style={{ fontSize: 13, color: '#555' }} data-testid="quote-km" data-unlimited={q.km.unlimited ? 'true' : 'false'}>
+          {q.km.unlimited ? t('kmUnlimited') : t('kmIncluded', { km: (q.km.allowance ?? 0).toLocaleString(locale) })}
+          {!q.km.unlimited && q.km.extraKmPrice != null ? ` · ${t('kmExtra', { price: money(q.km.extraKmPrice) })}` : ''}
+        </div>
+      )}
       <div style={{ fontSize: 12, color: '#888' }}>{t('note')}</div>
     </div>
   )

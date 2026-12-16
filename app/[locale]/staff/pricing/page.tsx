@@ -26,9 +26,20 @@ type Vehicle = { id: string; name: string; registration: string };
 type SeasonRange = { start_date: string; end_date: string };
 /** Migration 141: a season can have several date ranges (start_date/end_date = their span). */
 type Season = { id: string; name: string; start_date: string; end_date: string; min_nights: number | null; ranges: SeasonRange[] };
-type Rate = { id: string; vehicle_id: string; season_id: string | null; price: number; min_nights: number | null };
+type Rate = { id: string; vehicle_id: string; season_id: string | null; price: number; min_nights: number | null; km_per_day?: number | null; km_unlimited?: boolean | null };
 /** Editable cell values, keyed by `${vehicleId}:${seasonId ?? "base"}`. */
-type Cell = { price: string; minNights: string };
+/** km (migration 192): "" = as the default row / company setting, a number, or "∞" = unlimited. */
+type Cell = { price: string; minNights: string; km?: string };
+
+const UNLIMITED = "∞";
+/** The km cell as stored: undefined = invalid. */
+const kmStored = (shown: string | undefined): { km_per_day: number | null; km_unlimited: boolean } | undefined => {
+  const v = (shown ?? "").trim().toLowerCase();
+  if (!v) return { km_per_day: null, km_unlimited: false };
+  if (v === UNLIMITED || v === "u" || v.startsWith("unl") || v === "inf") return { km_per_day: null, km_unlimited: true };
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 1 && n <= 5000 ? { km_per_day: n, km_unlimited: false } : undefined;
+};
 
 const CURRENCIES = ["EUR", "CHF", "GBP", "CZK", "PLN", "HUF", "SEK", "NOK", "DKK", "USD"];
 type RangeForm = { start: string; end: string };
@@ -78,6 +89,7 @@ export default function PricingPage() {
   const [priceUnit, setPriceUnit] = useState<"night" | "day">("night");
   const [currency, setCurrency] = useState("EUR");
   const [showPrices, setShowPrices] = useState(false);
+  const [companyKm, setCompanyKm] = useState<number | null>(null);
   const [generalMsg, setGeneralMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [unitMsg, setUnitMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -135,20 +147,21 @@ export default function PricingPage() {
   const load = async () => {
     if (!company?.id) return;
     const [settingsRes, vehiclesRes, seasonsRes, ratesRes, rangesRes] = await Promise.all([
-      supabase.from("company_settings").select("booking_price_unit, booking_currency, extras_catalog, default_guest_language, widget_show_prices").eq("id", company.id).maybeSingle(),
+      supabase.from("company_settings").select("booking_price_unit, booking_currency, extras_catalog, default_guest_language, widget_show_prices, mileage_km_per_day").eq("id", company.id).maybeSingle(),
       supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id).eq("lifecycle_status", "active").order("name"),
       supabase.from("rate_seasons").select("id, name, start_date, end_date, min_nights").eq("company_id", company.id).order("start_date"),
-      supabase.from("vehicle_rates").select("id, vehicle_id, season_id, price, min_nights").eq("company_id", company.id),
+      supabase.from("vehicle_rates").select("id, vehicle_id, season_id, price, min_nights, km_per_day, km_unlimited").eq("company_id", company.id),
       supabase.from("rate_season_ranges").select("season_id, start_date, end_date").eq("company_id", company.id).order("start_date"),
     ]);
     const settings = settingsRes.data as {
-      booking_price_unit?: "night" | "day"; booking_currency?: string; widget_show_prices?: boolean;
+      booking_price_unit?: "night" | "day"; booking_currency?: string; widget_show_prices?: boolean; mileage_km_per_day?: number | null;
       extras_catalog?: ExtraCatalogItem[] | null; default_guest_language?: string | null;
     } | null;
     if (settings) {
       setPriceUnit(settings.booking_price_unit ?? "night");
       setCurrency(settings.booking_currency ?? "EUR");
       setShowPrices(settings.widget_show_prices === true);
+      setCompanyKm(settings.mileage_km_per_day ?? null);
       setCatalog(settings.extras_catalog ?? []);
       const lang = (settings.default_guest_language ?? "").toLowerCase();
       setDefaultLang((locales as readonly string[]).includes(lang) ? (lang as Locale) : "en");
@@ -166,6 +179,7 @@ export default function PricingPage() {
       nextCells[cellKey(r.vehicle_id, r.season_id)] = {
         price: String(r.price),
         minNights: r.min_nights == null ? "" : String((settings?.booking_price_unit ?? "night") === "day" ? r.min_nights + 1 : r.min_nights),
+        km: r.km_unlimited ? UNLIMITED : r.km_per_day == null ? "" : String(r.km_per_day),
       };
     }
     setCells(nextCells);
@@ -230,7 +244,7 @@ export default function PricingPage() {
   // ── Vehicle prices ─────────────────────────────────────────────────────────
 
   const setCell = (key: string, patch: Partial<Cell>) =>
-    setCells((prev) => ({ ...prev, [key]: { ...(prev[key] ?? { price: "", minNights: "" }), ...patch } }));
+    setCells((prev) => ({ ...prev, [key]: { ...(prev[key] ?? { price: "", minNights: "", km: "" }), ...patch } }));
 
   // Item 25/26 (Kevin 2026-12-13): a minimum stay per van per season; in per-day pricing staff
   // type days (stored as nights: days − 1, the widget shows nights + 1 again).
@@ -264,7 +278,7 @@ export default function PricingPage() {
         if (v.id === from.id) continue;
         for (const seasonId of [null, ...seasons.map((x) => x.id)]) {
           const src = prev[cellKey(from.id, seasonId)];
-          next[cellKey(v.id, seasonId)] = { price: src?.price ?? "", minNights: src?.minNights ?? "" };
+          next[cellKey(v.id, seasonId)] = { price: src?.price ?? "", minNights: src?.minNights ?? "", km: src?.km ?? "" };
         }
       }
       return next;
@@ -282,6 +296,22 @@ export default function PricingPage() {
         if (c?.minNights.trim() && !c.price.trim()) {
           setPricesMsg({ ok: false, text: t("errors.minNeedsPrice", { vehicle: v.name, season: x.name }) });
           document.getElementById(`price-${cellKey(v.id, x.id)}`)?.focus();
+          return;
+        }
+        if (c?.km?.trim() && !c.price.trim()) {
+          setPricesMsg({ ok: false, text: t("errors.kmNeedsPrice", { vehicle: v.name, season: x.name }) });
+          document.getElementById(`price-${cellKey(v.id, x.id)}`)?.focus();
+          return;
+        }
+      }
+    }
+    // km (migration 192): a whole number of km per day, ∞ or empty.
+    for (const v of vehicles) {
+      for (const seasonId of [null, ...seasons.map((x) => x.id)]) {
+        const key = cellKey(v.id, seasonId);
+        if (kmStored(cells[key]?.km) === undefined) {
+          setPricesMsg({ ok: false, text: t("errors.kmInvalid", { vehicle: v.name }) });
+          document.getElementById(`km-${key}`)?.focus();
           return;
         }
       }
@@ -307,12 +337,14 @@ export default function PricingPage() {
           continue;
         }
         const price = Number(priceStr);
-        if (old && Number(old.price) === price && (old.min_nights ?? null) === minNights) continue;
+        const km = kmStored(cell?.km)!;
+        if (old && Number(old.price) === price && (old.min_nights ?? null) === minNights
+          && (old.km_per_day ?? null) === km.km_per_day && !!old.km_unlimited === km.km_unlimited) continue;
         if (old) {
-          ops.push(supabase.from("vehicle_rates").update({ price, min_nights: minNights }).eq("id", old.id).eq("company_id", company.id));
+          ops.push(supabase.from("vehicle_rates").update({ price, min_nights: minNights, ...km }).eq("id", old.id).eq("company_id", company.id));
         } else {
           ops.push(supabase.from("vehicle_rates").insert({
-            company_id: company.id, vehicle_id: v.id, season_id: seasonId, price, min_nights: minNights,
+            company_id: company.id, vehicle_id: v.id, season_id: seasonId, price, min_nights: minNights, ...km,
           }));
         }
       }
@@ -568,8 +600,17 @@ export default function PricingPage() {
                         value={cells[key]?.minNights ?? ""} disabled={disabled}
                         onChange={(e) => setCell(key, { minNights: e.target.value })} />
                     );
+                    const kmInput = (key: string, testId: string, label: string, placeholder?: string) => (
+                      <input id={`km-${key}`} data-testid={testId} type="text" inputMode="numeric" className="input"
+                        aria-label={label} placeholder={placeholder} style={{ width: "100%" }}
+                        value={cells[key]?.km ?? ""} disabled={disabled}
+                        onChange={(e) => setCell(key, { km: e.target.value })} />
+                    );
                     const minLabel = priceUnit === "day" ? t("prices.minDays") : t("prices.minNights");
-                    const row: React.CSSProperties = { display: "grid", gridTemplateColumns: "minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr)", gap: "var(--space-2)", alignItems: "center" };
+                    const kmLabel = t("prices.kmPerDay");
+                    // The km placeholder: what an empty cell means (the van's default row, then the company setting).
+                    const kmFallback = cells[baseKey]?.km?.trim() || (companyKm != null ? String(companyKm) : UNLIMITED);
+                    const row: React.CSSProperties = { display: "grid", gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 0.7fr)", gap: "var(--space-2)", alignItems: "center" };
                     return (
                       <div key={v.id} data-testid={`vehicle-prices-${v.id}`} style={{ border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-2)", alignItems: "baseline", flexWrap: "wrap" }}>
@@ -585,7 +626,7 @@ export default function PricingPage() {
                           )}
                         </div>
                         <div style={{ ...row, fontSize: "12px", color: "rgb(var(--muted))" }}>
-                          <span>{t("prices.when")}</span><span>{t("prices.price", { unit: unitLabel })}</span><span>{minLabel}</span>
+                          <span>{t("prices.when")}</span><span>{t("prices.price", { unit: unitLabel })}</span><span>{minLabel}</span><span>{kmLabel}</span>
                         </div>
                         {seasons.map((s) => {
                           const key = cellKey(v.id, s.id);
@@ -600,6 +641,7 @@ export default function PricingPage() {
                                 !allYearCovered && basePrice ? t("prices.sameAsDefault", { price: basePrice }) : undefined)}
                               {minInput(key, `season-min-${v.id}-${s.id}`, `${v.name}: ${s.name}: ${minLabel}`,
                                 !allYearCovered && cells[baseKey]?.minNights ? cells[baseKey].minNights : undefined)}
+                              {kmInput(key, `season-km-${v.id}-${s.id}`, `${v.name}: ${s.name}: ${kmLabel}`, kmFallback)}
                             </div>
                           );
                         })}
@@ -608,12 +650,14 @@ export default function PricingPage() {
                             <div style={{ fontSize: "14px", fontWeight: 600 }}>{seasons.length ? t("prices.outside") : t("prices.allDates")}</div>
                             {priceInput(baseKey, `base-price-${v.id}`, `${v.name}: ${t("prices.base", { unit: unitLabel })}`)}
                             {minInput(baseKey, `base-min-${v.id}`, `${v.name}: ${minLabel}`)}
+                            {kmInput(baseKey, `base-km-${v.id}`, `${v.name}: ${kmLabel}`, companyKm != null ? String(companyKm) : UNLIMITED)}
                           </div>
                         )}
                       </div>
                     );
                   })}
                 </div>
+                <p style={{ ...helper, margin: 0 }} data-testid="prices-km-help">{t("prices.kmHelp")}</p>
                 {isAdmin && vehicles.length > 0 && (
                   <div style={{ display: "flex", alignItems: "center", gap: "var(--space-4)", flexWrap: "wrap" }}>
                     <button type="button" className="btn btn-primary" disabled={busy} onClick={savePrices} data-testid="save-prices">{t("prices.save")}</button>
@@ -664,20 +708,30 @@ export default function PricingPage() {
                       { key: "name", label: tf("fields.name") },
                       { key: "per", label: tf("fields.per"), type: "select", options: [
                         { value: "free", label: tf("per.free") }, { value: "booking", label: tf("per.booking") }, { value: "day", label: unitLabel },
+                        { value: "week", label: tf("per.week") },
                       ] },
                       { key: "price", label: tf("fields.price"), type: "number" },
+                      // Migration 192: stay length limits and "free from" (empty = none).
+                      { key: "min_nights", label: tf("fields.minNightsFrom"), type: "number" },
+                      { key: "max_nights", label: tf("fields.maxNightsTo"), type: "number" },
+                      { key: "free_from_nights", label: tf("fields.freeFrom"), type: "number" },
                     ]}
                     onAccept={async (rows) => {
                       for (const r of rows) {
                         const name = String(r.name ?? "").trim().slice(0, 120);
-                        const per = r.per === "free" || r.per === "day" ? r.per : "booking";
+                        const per = r.per === "free" || r.per === "day" || r.per === "week" ? r.per : "booking";
+                        const nights = (v: unknown) => { const n = Number(v); return v !== "" && v != null && Number.isInteger(n) && n >= 1 && n <= 365 ? n : null; };
+                        const minN = nights(r.min_nights), maxN = nights(r.max_nights);
                         const amount = per === "free" ? 0 : Number(r.price);
                         if (!name || !(amount >= 0) || (per !== "free" && !(amount > 0))) return tf("errors.price");
                         const x = await supabase.from("extras").insert({ company_id: company.id, name, name_i18n: { [defaultLang]: name } }).select("id").single();
                         if (x.error || !x.data) return errorText(x.error);
                         const c = await supabase.from("booking_charges").insert({
                           company_id: company.id, kind: "extra", catalog_extra_id: x.data.id, name_i18n: { [defaultLang]: name },
-                          calc: per === "free" ? "free" : per === "day" ? "per_unit" : "per_booking", amount, active: true,
+                          calc: per === "free" ? "free" : per === "day" ? "per_unit" : per === "week" ? "per_week" : "per_booking", amount, active: true,
+                          min_nights: minN != null && maxN != null && minN > maxN ? null : minN,
+                          max_nights: minN != null && maxN != null && minN > maxN ? null : maxN,
+                          free_from_nights: nights(r.free_from_nights),
                         });
                         if (c.error) return errorText(c.error);
                       }

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, FormEvent } from 'react'
 import { useLocalToday } from '@/lib/hooks/useLocalToday'
 import { useLocale, useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
-import { quote, localName, formatMoney, isSkippable, type PricingData, type PricingDiscount } from '@/lib/booking/pricing'
+import { quote, localName, formatMoney, isSkippable, chargeFitsStay, type PricingData, type PricingDiscount } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import WidgetQuote from './WidgetQuote'
 import { termsPublicUrl } from '@/lib/legal/terms'
@@ -127,9 +127,17 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   }
   const extraNames = Object.fromEntries(options.extras.map((e) => [e.catalog_extra_id, extraName(e.catalog_extra_id)]))
 
-  // Only what the chosen vehicle offers.
-  const visibleExtras = options.extras.filter((e) => !vehicleId || !e.disabled_for.includes(vehicleId))
-  const visiblePackages = options.packages.filter((p) => !vehicleId || !p.disabled_for.includes(vehicleId))
+  // Only what the chosen vehicle offers, and (migration 192) what can be booked for this many nights.
+  const stayNights = pickupDate && returnDate && returnDate > pickupDate
+    ? Math.round((Date.parse(returnDate) - Date.parse(pickupDate)) / DAY_MS) : 0
+  const fitsStay = (find: (c: PricingData['charges'][number]) => boolean) => {
+    const c = stayNights > 0 ? pricing?.charges.find(find) : undefined
+    return !c || chargeFitsStay(c, stayNights)
+  }
+  const visibleExtras = options.extras.filter((e) => (!vehicleId || !e.disabled_for.includes(vehicleId))
+    && fitsStay((c) => c.kind === 'extra' && c.catalog_extra_id === e.catalog_extra_id))
+  const visiblePackages = options.packages.filter((p) => (!vehicleId || !p.disabled_for.includes(vehicleId))
+    && fitsStay((c) => c.kind === 'package' && c.id === p.id))
   // Guests (migration 112): required, at most the vehicle's seats when known.
   const nAdults = Math.floor(Number(adults) || 0)
   const nChildren = Math.max(0, Math.floor(Number(children) || 0))

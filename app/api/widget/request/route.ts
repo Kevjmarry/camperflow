@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { emailClient } from '@/lib/email/send'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
-import { quote, type PricingData } from '@/lib/booking/pricing'
+import { quote, chargeFitsStay, type PricingData } from '@/lib/booking/pricing'
 import { companyRequestEmail, guestRequestEmail } from '@/lib/booking/requestEmails'
 import { termsPublicUrl } from '@/lib/legal/terms'
 import { cleanAttribution } from '@/lib/widget/attribution'
@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
   const phone = str(body.phone)
   const message = str(body.message)
   const locale = LOCALES.includes(str(body.locale)) ? str(body.locale) : 'en'
-  const packageId = str(body.packageId) || null
+  let packageId = str(body.packageId) || null
   const termsDocumentId = str(body.termsDocumentId) || null
   const rebookCode = UUID_RE.test(str(body.rebookCode)) ? str(body.rebookCode) : null
   const discountCodeRaw = str(body.discountCode).toUpperCase()
@@ -133,6 +133,17 @@ export async function POST(request: NextRequest) {
       const c = codeRaw as NonNullable<PricingData['discounts']>[number] | null
       if (c?.id) pricing = { ...pricing, discounts: [...(pricing.discounts ?? []), { ...c, value: Number(c.value) }] }
     }
+  }
+  // Pricing rules (migration 192): extras and packages that can't be booked for this many nights
+  // are left out, as the widget does.
+  if (pricing) {
+    const nights = Math.round((Date.parse(returnDate) - Date.parse(pickupDate)) / 86_400_000)
+    for (const id of Object.keys(extras)) {
+      const c = pricing.charges.find((x) => x.kind === 'extra' && x.catalog_extra_id === id)
+      if (c && !chargeFitsStay(c, nights)) delete extras[id]
+    }
+    const pkg = packageId ? pricing.charges.find((x) => x.kind === 'package' && x.id === packageId) : undefined
+    if (pkg && !chargeFitsStay(pkg, nights)) packageId = null
   }
   // Returning-guest discount (migration 125): checked in the database, priced by the same calculator.
   let rebookPercent: number | null = null
