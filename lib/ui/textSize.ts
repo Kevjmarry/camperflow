@@ -36,3 +36,18 @@ export function saveTextSize(level: TextSizeLevel) {
 
 // Runs before the first paint (inline in the staff layout), so the page doesn't jump.
 export const TEXT_SIZE_BOOT = `try{var l=localStorage.getItem('${TEXT_SIZE_KEY}');var z={1:${TEXT_SIZE_ZOOM[1]},2:${TEXT_SIZE_ZOOM[2]}}[l];if(z){var d=document.documentElement;d.dataset.cfText=l;d.style.setProperty('--cf-zoom',z)}}catch(e){}`
+
+/**
+ * Screen pixels per CSS pixel of a fixed element in the staff app (1 at normal size). Browsers differ
+ * in whether getBoundingClientRect() includes the zoom, so this is measured, not taken from the zoom:
+ * divide a measured rectangle by it to place a position: fixed element over it.
+ */
+export function screenPxPerCssPx(): number {
+  if (typeof document === 'undefined' || !document.documentElement.dataset.cfText) return 1
+  const probe = document.createElement('div')
+  probe.style.cssText = 'position:fixed;left:100px;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none'
+  document.body.appendChild(probe)
+  const left = probe.getBoundingClientRect().left
+  probe.remove()
+  return left > 0 ? left / 100 : 1
+}

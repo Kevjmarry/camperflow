@@ -13,6 +13,7 @@ import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { tourFor, shouldAutoStart, type TourStop } from '@/lib/helper/tours'
 import { helperActions, loadHelper, useHelper } from '@/lib/helper/store'
+import { screenPxPerCssPx } from '@/lib/ui/textSize'
 
 const RED = '#e11d48'
 type Box = { top: number; left: number; width: number; height: number }
@@ -83,7 +84,8 @@ export default function PageHelper() {
     const el = visibleEl(stop.target)
     if (!el) { setBox(null); return }
     const r = el.getBoundingClientRect()
-    setBox({ top: r.top, left: r.left, width: r.width, height: r.height })
+    const k = screenPxPerCssPx() // larger text size (A+): place the fixed arrow in CSS pixels
+    setBox({ top: r.top / k, left: r.left / k, width: r.width / k, height: r.height / k })
     setPhone(window.innerWidth < 768)
   }, [stop])
 
@@ -120,9 +122,9 @@ export default function PageHelper() {
 
   const last = step >= stops.length - 1
   const below = box.top < 140 // near the top: arrow under the element, pointing up
-  const arrowX = Math.min(Math.max(box.left + box.width / 2 - 18, 8), (typeof window !== 'undefined' ? window.innerWidth : 400) - 44)
+  const vw = typeof window !== 'undefined' ? window.innerWidth / screenPxPerCssPx() : 400 // in CSS pixels
+  const arrowX = Math.min(Math.max(box.left + box.width / 2 - 18, 8), vw - 44)
   const arrowY = below ? box.top + box.height + 6 : box.top - 52
-  const vw = typeof window !== 'undefined' ? window.innerWidth : 400
   const bubbleW = Math.min(340, vw - 24)
   const bubbleLeft = Math.min(Math.max(box.left, 12), vw - bubbleW - 12)
   const bubbleTop = below ? box.top + box.height + 56 : Math.max(box.top - 52 - 8, 8)

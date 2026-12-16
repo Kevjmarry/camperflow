@@ -122,6 +122,33 @@ test('starts by itself on an unseen page: arrow, ring, tip, Explain more, Next; 
   await expect(page.getByTestId('helper')).toHaveCount(0);
 });
 
+test('larger text size (A+, extra large): the ring and arrow still sit on the part they point at', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('cf-text-size', '2'); } catch { /* storage blocked */ } });
+  await page.goto(`/${LOCALE}/staff/reports`);
+  await expect(page.locator('html')).toHaveAttribute('data-cf-text', '2');
+  await expect(page.getByTestId('occupancy-report')).toBeVisible({ timeout: 60_000 });
+  await page.waitForTimeout(1_000);
+  const helper = page.getByTestId('helper');
+  if (await helper.count() === 0) {
+    await helperButton(page).click();
+    await page.locator('[data-testid="helper-replay"]:visible').click();
+  }
+  await expect(helper).toHaveAttribute('data-tour', 'reports', { timeout: 15_000 });
+  await page.getByTestId('helper-next').click(); // the Occupancy report
+  await expect(page.getByTestId('helper-tip')).toHaveText(/Occupancy/, { timeout: 15_000 });
+  await page.waitForTimeout(1_200); // scrolled into view, placed again
+  const ring = (await page.getByTestId('helper-ring').boundingBox())!;
+  const target = (await page.getByTestId('occupancy-report').boundingBox())!;
+  // Same middle (within a few pixels) and about the same size: not shifted by the zoom.
+  expect(Math.abs((ring.x + ring.width / 2) - (target.x + target.width / 2))).toBeLessThan(12);
+  expect(Math.abs((ring.y + ring.height / 2) - (target.y + target.height / 2))).toBeLessThan(12);
+  expect(Math.abs(ring.width - target.width)).toBeLessThan(24);
+  const arrow = (await page.getByTestId('helper-arrow').boundingBox())!;
+  expect(arrow.x + arrow.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
+  await page.keyboard.press('Escape');
+  await expect(helper).toHaveCount(0);
+});
+
 test('"Turn the helper off" is remembered; ? → "Show tips for this page" still works; Esc closes; the switch turns it back on', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/pricing`);
   await expect(page.getByTestId('helper')).toHaveAttribute('data-tour', 'pricing', { timeout: 60_000 });

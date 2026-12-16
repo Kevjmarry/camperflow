@@ -344,7 +344,9 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                     }}
                     onClick={onCellClick ? (e: React.MouseEvent<HTMLDivElement>) => {
                       if (e.target !== e.currentTarget) return
-                      const xInBar = e.clientX - e.currentTarget.getBoundingClientRect().left
+                      const bar = e.currentTarget.getBoundingClientRect()
+                      // In CSS pixels, also with a larger text size (A+), where the screen box is zoomed.
+                      const xInBar = (e.clientX - bar.left) * (bar.width > 0 ? e.currentTarget.offsetWidth / bar.width : 1)
                       const dayIdx = Math.max(0, Math.floor(xInBar / PX_PER_DAY))
                       const clicked = new Date(windowStart.getTime() + dayIdx * 86_400_000)
                       onCellClick({ vehicleId: v.id, vehicleName: v.name, dateISO: clicked.toLocaleDateString('en-CA', { timeZone: companyTimezone }), x: e.clientX, y: e.clientY })
