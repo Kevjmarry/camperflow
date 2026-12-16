@@ -5954,7 +5954,9 @@
     "voucherHelp": "Bon pokrywa tylko cenę wynajmu: nie kaucję, opłatę za przygotowanie ani dodatki. Reszta zostaje na bonie.",
     "releaseVoucher": "Zwolnij bon",
     "releaseConfirm": "Zwolnić bon {number}? Kwota wróci na bon.",
-    "voucherReleased": "Bon zwolniony: kwota wróciła na niego."
+    "voucherReleased": "Bon zwolniony: kwota wróciła na niego.",
+    "partlyRefunded": "kaucja zwrócona częściowo: {refunded} z {paid}, {kept} zatrzymano",
+    "refundAmount": "Zwrócona kwota ({currency})"
   },
   "paymentSettings": {
     "title": "Płatności gości",
@@ -6080,7 +6082,8 @@
     "qr": "Zeskanuj w aplikacji bankowej",
     "depositHandover": "Przy przekazaniu pojazdu pobierana jest kaucja {amount}.",
     "depositTransfer": "Kaucja {amount} jest płatna przelewem przed odbiorem.",
-    "invoiceNote": "Wezwania do zapłaty to faktury proforma. Fakturę otrzymasz po zapłacie."
+    "invoiceNote": "Wezwania do zapłaty to faktury proforma. Fakturę otrzymasz po zapłacie.",
+    "partlyRefunded": "zwrócono {refunded}, zatrzymano {kept}"
   },
   "paymentTools": {
     "title": "Płatności gości: import z banku i eksport do księgowości",

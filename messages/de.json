@@ -5954,7 +5954,9 @@
     "voucherHelp": "Ein Gutschein deckt nur den Mietpreis: nicht die Kaution, die Bereitstellungsgebühr oder Extras. Der Rest bleibt auf dem Gutschein.",
     "releaseVoucher": "Gutschein freigeben",
     "releaseConfirm": "Gutschein {number} freigeben? Der Betrag geht zurück auf den Gutschein.",
-    "voucherReleased": "Gutschein freigegeben: Der Betrag ist wieder darauf."
+    "voucherReleased": "Gutschein freigegeben: Der Betrag ist wieder darauf.",
+    "partlyRefunded": "Kaution teilweise zurückgezahlt: {refunded} von {paid}, {kept} einbehalten",
+    "refundAmount": "Zurückgezahlter Betrag ({currency})"
   },
   "paymentSettings": {
     "title": "Gastzahlungen",
@@ -6080,7 +6082,8 @@
     "qr": "In Ihrer Banking-App scannen",
     "depositHandover": "Bei der Übergabe wird eine Kaution von {amount} hinterlegt.",
     "depositTransfer": "Eine Kaution von {amount} wird vor der Abholung überwiesen.",
-    "invoiceNote": "Zahlungsaufforderungen sind Proforma-Rechnungen. Die Rechnung erhalten Sie nach der Zahlung."
+    "invoiceNote": "Zahlungsaufforderungen sind Proforma-Rechnungen. Die Rechnung erhalten Sie nach der Zahlung.",
+    "partlyRefunded": "{refunded} zurückgezahlt, {kept} einbehalten"
   },
   "paymentTools": {
     "title": "Gastzahlungen: Bankimport und Buchhaltungsexport",

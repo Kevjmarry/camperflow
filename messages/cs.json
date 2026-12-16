@@ -5954,7 +5954,9 @@
     "voucherHelp": "Poukaz platí jen na cenu pronájmu: ne na kauci, poplatek za přípravu ani doplňky. Zbytek zůstává na poukazu.",
     "releaseVoucher": "Uvolnit poukaz",
     "releaseConfirm": "Uvolnit poukaz {number}? Částka se vrátí na poukaz.",
-    "voucherReleased": "Poukaz uvolněn: částka je zpět na něm."
+    "voucherReleased": "Poukaz uvolněn: částka je zpět na něm.",
+    "partlyRefunded": "kauce částečně vrácena: {refunded} z {paid}, {kept} ponecháno",
+    "refundAmount": "Vrácená částka ({currency})"
   },
   "paymentSettings": {
     "title": "Platby hostů",
@@ -6080,7 +6082,8 @@
     "qr": "Naskenujte v bankovní aplikaci",
     "depositHandover": "Při předání vozidla se skládá kauce {amount}.",
     "depositTransfer": "Kauce {amount} se platí bankovním převodem před převzetím.",
-    "invoiceNote": "Výzvy k úhradě jsou zálohové faktury. Daňový doklad obdržíte po úhradě."
+    "invoiceNote": "Výzvy k úhradě jsou zálohové faktury. Daňový doklad obdržíte po úhradě.",
+    "partlyRefunded": "vráceno {refunded}, ponecháno {kept}"
   },
   "paymentTools": {
     "title": "Platby hostů: import z banky a export pro účetnictví",

@@ -16,7 +16,7 @@ import { formatMoney } from '@/lib/booking/pricing'
 interface Pay {
   id: string; number: string; kind: string; method: string; amount: number; paid_amount: number; currency: string
   due_date: string | null; status: string; invoice_status: string; invoice_path: string | null
-  refund_status: string | null; emailed_at: string | null; reminded_at: string | null; reminder_count: number
+  refund_status: string | null; refunded_amount: number | null; emailed_at: string | null; reminded_at: string | null; reminder_count: number
   note: string | null
 }
 
@@ -35,7 +35,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   const [today, setToday] = useState(new Date().toLocaleDateString('en-CA'))
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
-  const [open, setOpen] = useState<{ id: string; mode: 'received' | 'edit' } | null>(null)
+  const [open, setOpen] = useState<{ id: string; mode: 'received' | 'edit' | 'refund' } | null>(null)
   const [amount, setAmount] = useState('')
   const [method, setMethod] = useState('transfer')
   const [due, setDue] = useState('')
@@ -55,7 +55,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
         supabase.from('company_settings').select('payments_enabled, payment_own_invoice, vouchers_enabled, booking_currency').eq('id', companyId).maybeSingle(),
       ])
       if (!alive) return
-      setPays(((p ?? []) as Record<string, unknown>[]).map((r) => ({ ...(r as unknown as Pay), amount: Number(r.amount), paid_amount: Number(r.paid_amount) })))
+      setPays(((p ?? []) as Record<string, unknown>[]).map((r) => ({ ...(r as unknown as Pay), amount: Number(r.amount), paid_amount: Number(r.paid_amount), refunded_amount: r.refunded_amount == null ? null : Number(r.refunded_amount) })))
       setEnabled(Boolean(s?.payments_enabled))
       setVouchersOn(Boolean(s?.vouchers_enabled))
       setCurrency(String(s?.booking_currency ?? 'EUR'))
@@ -106,9 +106,10 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   const hasBalance = live.some((p) => p.kind === 'balance' || p.kind === 'full')
   const anyRequest = live.some((p) => p.kind !== 'deposit' && p.kind !== 'voucher')
 
-  const startForm = (p: Pay, mode: 'received' | 'edit') => {
+  const startForm = (p: Pay, mode: 'received' | 'edit' | 'refund') => {
     setOpen({ id: p.id, mode })
-    setAmount(String(Math.round((mode === 'received' ? p.amount - p.paid_amount : p.amount) * 100) / 100))
+    // Refund (191): the whole deposit filled in; type less to keep part of it.
+    setAmount(String(Math.round((mode === 'received' ? p.amount - p.paid_amount : mode === 'refund' ? p.paid_amount : p.amount) * 100) / 100))
     setMethod(p.method)
     setDue(p.due_date ?? '')
   }
@@ -144,7 +145,11 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
               {p.kind !== 'deposit' && p.invoice_status === 'to_send' ? ` · ${t('invoiceToSend')}` : ''}
               {p.invoice_status === 'sent' ? ` · ${t('invoiceSent')}` : ''}
               {p.refund_status === 'to_refund' ? ` · ${t('refundDue')}` : ''}
-              {p.refund_status === 'refunded' ? ` · ${t('refunded')}` : ''}
+              {p.refund_status === 'refunded'
+                ? p.refunded_amount != null && p.refunded_amount < p.paid_amount
+                  ? ` · ${t('partlyRefunded', { refunded: money(p.refunded_amount, p.currency), paid: money(p.paid_amount, p.currency), kept: money(Math.round((p.paid_amount - p.refunded_amount) * 100) / 100, p.currency) })}`
+                  : ` · ${t('refunded')}`
+                : ''}
             </p>
             {overdue && (
               <p role="alert" data-testid="payment-overdue" style={{ ...muted, color: 'rgb(var(--danger))' }}>
@@ -156,20 +161,21 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
               <form style={{ ...row, alignItems: 'flex-end' }} onSubmit={(e) => {
                 e.preventDefault()
                 if (open.mode === 'received') void act(p, 'received', { amount, method }, 'receivedOk')
+                else if (open.mode === 'refund') void act(p, 'refunded', { amount }, 'saved')
                 else void act(p, 'edit', { amount, dueDate: due || undefined, method }, 'saved')
               }}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
-                  {t('amount', { currency: p.currency })}
+                  {open.mode === 'refund' ? t('refundAmount', { currency: p.currency }) : t('amount', { currency: p.currency })}
                   <input className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(',', '.'))}
                     style={{ width: 130 }} data-testid="payment-amount" />
                 </label>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
+                {open.mode !== 'refund' && <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
                   {t('methodLabel')}
                   <select className="input" value={method} onChange={(e) => setMethod(e.target.value)} data-testid="payment-method">
                     <option value="transfer">{t('method.transfer')}</option>
                     <option value="cash">{t('method.cash')}</option>
                   </select>
-                </label>
+                </label>}
                 {open.mode === 'edit' && (
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
                     {t('dueLabel')}
@@ -177,7 +183,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   </label>
                 )}
                 <button type="submit" className="btn btn-primary" disabled={busy} data-testid="payment-save">
-                  {open.mode === 'received' ? t('confirmReceived') : t('save')}
+                  {open.mode === 'received' ? t('confirmReceived') : open.mode === 'refund' ? t('markRefunded') : t('save')}
                 </button>
                 <button type="button" className="btn" onClick={() => setOpen(null)}>{t('close')}</button>
               </form>
@@ -218,7 +224,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                 )}
                 {canManage && p.kind === 'deposit' && p.paid_amount > 0 && p.refund_status !== 'refunded' && (
                   p.refund_status === 'to_refund'
-                    ? <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'refunded', {}, 'saved')}
+                    ? <button type="button" className="btn" disabled={busy} onClick={() => startForm(p, 'refund')}
                         data-testid="payment-refunded">{t('markRefunded')}</button>
                     : <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'refund_due', {}, 'saved')}
                         data-testid="payment-refund-due">{t('markRefundDue')}</button>

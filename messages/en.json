@@ -5954,7 +5954,9 @@
     "voucherHelp": "A voucher pays the rental price only: not the deposit, the preparation fee or extras. What is left on the voucher stays for later.",
     "releaseVoucher": "Release voucher",
     "releaseConfirm": "Release voucher {number}? The amount goes back on the voucher.",
-    "voucherReleased": "Voucher released: the amount is back on it."
+    "voucherReleased": "Voucher released: the amount is back on it.",
+    "partlyRefunded": "deposit partly refunded: {refunded} of {paid}, {kept} kept",
+    "refundAmount": "Amount given back ({currency})"
   },
   "paymentSettings": {
     "title": "Guest payments",
@@ -6080,7 +6082,8 @@
     "qr": "Scan in your banking app",
     "depositHandover": "A security deposit of {amount} is taken at handover.",
     "depositTransfer": "A security deposit of {amount} is paid by bank transfer before pickup.",
-    "invoiceNote": "Payment requests are pro formas. You receive the tax invoice after paying."
+    "invoiceNote": "Payment requests are pro formas. You receive the tax invoice after paying.",
+    "partlyRefunded": "{refunded} refunded, {kept} kept"
   },
   "paymentTools": {
     "title": "Guest payments: bank import and accounting export",

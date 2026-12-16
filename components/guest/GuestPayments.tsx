@@ -12,6 +12,7 @@ import { formatIban, paymentQrPayload } from '@/lib/payments/qr'
 interface GuestPay {
   id: string; number: string; kind: string; method: string; amount: number; currency: string
   due_date: string | null; status: string; paid_amount: number; invoice_sent: boolean; refund_status: string | null
+  refunded_amount?: number | null
 }
 interface GuestPaymentsData {
   reference: string
@@ -64,7 +65,11 @@ export default async function GuestPayments({ locale, code, token, cardResult }:
                 {isOpen && p.due_date ? ` · ${p.due_date < today ? t('overdue', { date: p.due_date }) : t('due', { date: p.due_date })}` : ''}
                 {isOpen && p.method === 'cash' ? ` · ${t('cashAtPickup')}` : ''}
                 {p.invoice_sent ? ` · ${t('invoiceSent')}` : ''}
-                {p.refund_status === 'refunded' ? ` · ${t('refunded')}` : ''}
+                {p.refund_status === 'refunded'
+                  ? p.refunded_amount != null && Number(p.refunded_amount) < p.paid_amount
+                    ? ` · ${t('partlyRefunded', { refunded: money(Number(p.refunded_amount), p.currency), kept: money(Math.round((p.paid_amount - Number(p.refunded_amount)) * 100) / 100, p.currency) })}`
+                    : ` · ${t('refunded')}`
+                  : ''}
               </p>
             </div>
             <div style={{ textAlign: 'right' }}>
