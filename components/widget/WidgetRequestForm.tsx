@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, FormEvent } from 'react'
 import { useLocalToday } from '@/lib/hooks/useLocalToday'
 import { useLocale, useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
+import type { SiteChoice } from './WidgetClient'
 import { quote, localName, formatMoney, isSkippable, chargeFitsStay, type PricingData, type PricingDiscount } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import WidgetQuote from './WidgetQuote'
@@ -34,6 +35,8 @@ interface Props {
   options: RequestOptions
   /** Staff test link (176): the request is marked TEST and not emailed. */
   testToken?: string | null
+  /** Locations (194): the guest's pickup and return sites. */
+  siteChoice?: SiteChoice | null
 }
 
 function hexToRgb(hex: string): string {
@@ -51,10 +54,10 @@ const LABEL_STYLE: React.CSSProperties = {
   display: 'block', fontSize: 13, fontWeight: 500, color: '#374151', marginBottom: 4,
 }
 
-const SERVER_ERRORS = ['payment_unavailable', 'dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules', 'min_stay'] as const
+const SERVER_ERRORS = ['payment_unavailable', 'dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules', 'min_stay', 'location_invalid'] as const
 const DAY_MS = 86_400_000
 
-export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null }: Props) {
+export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
   const brandRgb = hexToRgb(primaryColor)
@@ -320,6 +323,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           testToken, // staff test link (176): checked by the API; the request is marked TEST and not emailed
           attribution: getAttribution(), // where the request came from (158); kept only if the company allows it
           instant: instantOn, // instant booking (189): the API checks again and returns the payment link
+          pickupLocationId: siteChoice?.pickupId ?? null, // locations (194): checked again by the API and the database
+          returnLocationId: siteChoice?.returnId ?? null,
         }),
       })
       const data = await res.json().catch(() => ({}))

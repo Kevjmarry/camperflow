@@ -28,6 +28,12 @@ export interface TripInfo {
   }
   /** Migration 193: the company's cancellation scale ([{ days, percent }]). */
   cancellation?: { days: number; percent: number }[] | null
+  /** Migration 194: the booking's pickup and return sites (null when the booking has none). */
+  locations?: {
+    pickup: { name: string; address: string | null; map_link: string | null } | null
+    return: { name: string; address: string | null; map_link: string | null } | null
+    one_way_fee: number | null
+  } | null
   arrival_enabled: boolean
   arrival: ArrivalDetails | null
   arrival_locked: boolean

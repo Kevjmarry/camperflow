@@ -10,6 +10,8 @@ export interface OpsUpcomingPickup {
   bookingNumber: string
   customerName: string
   vehicleName: string
+  /** Locations (194): pickup (or return) site name, when the booking has one. */
+  siteName?: string | null
   pickupAt: string
   returnAt: string | null
   nights: number | null
@@ -127,7 +129,7 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
   const bookingIds = (data ?? []).map((b) => b.id)
 
   const { data: bookingsData, error: bookingsError } = bookingIds.length
-    ? await supabase.from('bookings').select('id, source_metadata, staff_metadata').in('id', bookingIds)
+    ? await supabase.from('bookings').select('id, source_metadata, staff_metadata, site:company_locations!pickup_location_id(name)').in('id', bookingIds)
     : { data: [], error: null }
 
   if (bookingsError) throw bookingsError
@@ -136,6 +138,8 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
     (bookingsData ?? []).map((b) => [b.id, {
       source: b.source_metadata as Record<string, unknown> | null,
       staff: b.staff_metadata as Record<string, unknown> | null,
+      // Locations (194): the site's name, shown when the company has sites.
+      site: ((b as { site?: { name?: string } | { name?: string }[] | null }).site as { name?: string } | null)?.name ?? null,
     }])
   )
 
@@ -298,7 +302,7 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
       nights = Math.round(ms / (1000 * 60 * 60 * 24))
     }
 
-    const { source, staff } = metaByBooking.get(b.id) ?? { source: null, staff: null }
+    const { source, staff, site } = metaByBooking.get(b.id) ?? { source: null, staff: null, site: null }
     const extras = resolveExtras(source, staff)
 
     return {
@@ -306,6 +310,7 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
       bookingNumber: b.booking_number ?? '',
       customerName: b.customer_name ?? '',
       vehicleName: b.vehicle_name ?? '',
+      siteName: site,
       pickupAt: b.pickup_at,
       returnAt: b.return_at ?? null,
       nights,

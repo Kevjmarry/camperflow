@@ -6,6 +6,7 @@ import WidgetEnquiryForm from './WidgetEnquiryForm'
 import WidgetRequestForm from './WidgetRequestForm'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import type { PricingData } from '@/lib/booking/pricing'
+import type { SiteChoice } from './WidgetClient'
 
 interface FormVehicle {
   id: string
@@ -31,6 +32,8 @@ interface Props {
   requestOptions?: RequestOptions | null
   /** Staff test link (176): passed to the request form. */
   testToken?: string | null
+  /** Locations (194): the guest's pickup and return sites, sent with the request. */
+  siteChoice?: SiteChoice | null
 }
 
 function hexToRgb(hex: string): string {
@@ -39,7 +42,7 @@ function hexToRgb(hex: string): string {
   return `${parseInt(m[1], 16)} ${parseInt(m[2], 16)} ${parseInt(m[3], 16)}`
 }
 
-export default function WidgetEnquirySection({ companyId, vehicles, primaryColor, prefill, pricing = null, requestOptions = null, testToken = null }: Props) {
+export default function WidgetEnquirySection({ companyId, vehicles, primaryColor, prefill, pricing = null, requestOptions = null, testToken = null, siteChoice = null }: Props) {
   const t = useTranslations('widget')
   // URL preselection on load (?from=&to=) starts with the form open, without scrolling the host page.
   const [open, setOpen] = useState(!!prefill?.quiet)
@@ -106,6 +109,7 @@ export default function WidgetEnquirySection({ companyId, vehicles, primaryColor
             pricing={pricing}
             options={requestOptions}
             testToken={testToken}
+            siteChoice={siteChoice}
           />
         ) : (
           <WidgetEnquiryForm

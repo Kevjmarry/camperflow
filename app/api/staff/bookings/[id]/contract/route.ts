@@ -9,6 +9,9 @@ import { localName, quote } from '@/lib/booking/pricing'
 import { loadLines } from '@/lib/booking/bookingExtras'
 import { bookingTotal } from '@/lib/finance/bookingTotal'
 import { DRIVER_RULE_COLUMNS, blocksHandover, checkDriver, effectiveRules, hasRules, pickupDate } from '@/lib/booking/driverEligibility'
+import { siteLabel } from '@/lib/locations/locations'
+
+const site = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? v as { name: string; address: string | null } : null)
 
 // Digital contracts, tablet signing (PR C2): the booking's contract for the handover screen.
 // GET  → status only (for the contract card): none / draft / signed, signing mode, signed PDF link;
@@ -56,7 +59,7 @@ async function context(id: string): Promise<Ctx | NextResponse> {
 
   const [{ data: booking }, { data: renter }, { data: settings }] = await Promise.all([
     supabase.from('bookings')
-      .select('id, booking_number, status, pickup_at, return_at, vehicle_id, customer_name, customer_email, customer_phone, staff_metadata, agreed_price, discount_type, discount_value, discount_note')
+      .select('id, booking_number, status, pickup_at, return_at, vehicle_id, customer_name, customer_email, customer_phone, staff_metadata, agreed_price, discount_type, discount_value, discount_note, pickup_site:company_locations!pickup_location_id(name, address), return_site:company_locations!return_location_id(name, address)')
       .eq('id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('booking_renters').select('*').eq('booking_id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('company_settings')
@@ -250,7 +253,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     })
     if (q.ok) {
       for (const l of q.lines) {
-        if (l.kind === 'discount') continue // not requested here (no discountPercent); the agreed total below is what counts
+        if (l.kind === 'discount' || l.kind === 'one_way') continue // one-way (194): shown with the sites; discount not requested here (no discountPercent); the agreed total below is what counts
         if (saved.length && l.kind !== 'rental') continue
         const charge = l.chargeId ? pricing.charges.find((c) => c.id === l.chargeId) : undefined
         // A package part's extension (e.g. Starlink after the included nights) belongs to the package.
@@ -348,7 +351,9 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
       has_gps: typeof v.has_gps === 'boolean' ? v.has_gps : null,
     } : null,
     defaults: {
-      pickupPlace: (settings?.contract_pickup_place as string) ?? null,
+      // Locations (194): the booking's sites, else the company's contract default.
+      pickupPlace: siteLabel(site((booking as unknown as { pickup_site?: unknown }).pickup_site)) || ((settings?.contract_pickup_place as string) ?? null),
+      returnPlace: siteLabel(site((booking as unknown as { return_site?: unknown }).return_site)) || null,
       pickupTime: null, // the booking's own times are printed (fields.ts falls back to them)
       returnTime: null,
     },

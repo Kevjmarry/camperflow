@@ -7,6 +7,7 @@ import { termsPublicUrl } from '@/lib/legal/terms'
 import { cleanAttribution } from '@/lib/widget/attribution'
 import Stripe from 'stripe'
 import { depositFor, instantApplies, toInstantConfig } from '@/lib/booking/instant'
+import { oneWayFee, pairAllowed, toWidgetLocations, vanAtSite } from '@/lib/locations/locations'
 
 // Booking system PR 4: a guest submits a booking request from the widget.
 // Runs as anon: the only write is submit_booking_request() (migration 097), which does all the
@@ -35,6 +36,7 @@ const STATUS: Record<string, number> = {
   too_many_guests: 400,
   equipment_unavailable: 409,
   extras_rules: 409,
+  location_invalid: 400,
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
@@ -76,6 +78,9 @@ export async function POST(request: NextRequest) {
   const guestCompany = companyRaw && str(companyRaw.name)
     ? { name: str(companyRaw.name).slice(0, 200), ico: str(companyRaw.ico).slice(0, 20), dic: str(companyRaw.dic).slice(0, 20), ic_dph: str(companyRaw.ic_dph).slice(0, 20) }
     : null
+  // Locations (194): the guest's pickup and return sites; checked below and again in the database.
+  const pickupLocationId = UUID_RE.test(str(body.pickupLocationId)) ? str(body.pickupLocationId) : null
+  const returnLocationId = UUID_RE.test(str(body.returnLocationId)) ? str(body.returnLocationId) : null
   const extras: Record<string, number> = {}
   if (body.extras && typeof body.extras === 'object' && !Array.isArray(body.extras)) {
     for (const [k, v] of Object.entries(body.extras as Record<string, unknown>)) {
@@ -144,6 +149,18 @@ export async function POST(request: NextRequest) {
     }
     const pkg = packageId ? pricing.charges.find((x) => x.kind === 'package' && x.id === packageId) : undefined
     if (pkg && !chargeFitsStay(pkg, nights)) packageId = null
+  }
+  // Locations (194): with 2 or more sites the guest must pick them; the van must be at the pickup
+  // site and the pair must be offered. The pair's fee joins the price.
+  const { data: locationsRaw } = await supabase.rpc('get_widget_locations', { p_company_id: companyId })
+  const locations = toWidgetLocations(locationsRaw)
+  if (locations) {
+    const known = (id: string | null) => !!id && locations.locations.some((l) => l.id === id)
+    if (!known(pickupLocationId) || !known(returnLocationId) || !vanAtSite(locations, vehicleId, pickupLocationId!)
+        || !pairAllowed(locations, pickupLocationId!, returnLocationId!)) {
+      return NextResponse.json({ error: 'location_invalid' }, { status: 400 })
+    }
+    if (pricing) pricing = { ...pricing, oneWayFee: oneWayFee(locations, pickupLocationId!, returnLocationId!) }
   }
   // Returning-guest discount (migration 125): checked in the database, priced by the same calculator.
   let rebookPercent: number | null = null
@@ -258,6 +275,14 @@ export async function POST(request: NextRequest) {
       p_request_id: res.id, p_token: res.token, p_company: guestCompany,
     })
     if (companyError || kept !== true) console.error('[widget/request] company not kept', companyError?.message ?? kept)
+  }
+
+  // Locations (194): the chosen sites and the pair's fee, checked again by the database.
+  if (locations && pickupLocationId && returnLocationId) {
+    const { data: kept, error: siteError } = await supabase.rpc('set_request_locations', {
+      p_request_id: res.id, p_token: res.token, p_pickup: pickupLocationId, p_return: returnLocationId,
+    })
+    if (siteError || !(kept as { ok?: boolean } | null)?.ok) console.error('[widget/request] sites not kept', siteError?.message ?? kept)
   }
 
   // Where the request came from (158): only after the visitor's consent on the company's site;

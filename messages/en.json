@@ -3391,7 +3391,8 @@
       "kmExtra": "each extra km {price}",
       "cancelTitle": "Cancellation",
       "cancelFrom": "{days}+ days before pickup: {percent, plural, =0 {free} other {#% of the price}}",
-      "cancelRange": "{from}–{to} days before pickup: {percent, plural, =0 {free} other {#% of the price}}"
+      "cancelRange": "{from}–{to} days before pickup: {percent, plural, =0 {free} other {#% of the price}}",
+      "oneWay": "One-way fee (return at another site)"
     },
     "request": {
       "ctaButton": "Request booking",
@@ -3421,7 +3422,8 @@
         "equipment_unavailable": "Sorry, some of your choices are unavailable for your selected dates.",
         "extras_rules": "Some of the chosen extras can't be booked together. Please check your selection.",
         "min_stay": "These dates are shorter than the minimum stay. Please choose a longer stay.",
-        "payment_unavailable": "Online payment isn't available right now. Your dates are kept for you for 30 minutes: try again after that, or contact the company to book."
+        "payment_unavailable": "Online payment isn't available right now. Your dates are kept for you for 30 minutes: try again after that, or contact the company to book.",
+        "location_invalid": "Please choose the pickup and return place again."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",
@@ -3538,6 +3540,10 @@
       "cancelledTitle": "Payment not finished",
       "cancelledText": "Nothing was charged. Your dates stay held for up to 30 minutes from when you booked: go back to the payment tab, or book again.",
       "fallback": "Online payment wasn't available just now, so we sent your booking request instead. The company will reply by e-mail; nothing has been charged."
+    },
+    "sites": {
+      "pickup": "Pickup at",
+      "return": "Return at"
     }
   },
   "staffPricing": {
@@ -4063,6 +4069,10 @@
         "currency": "The payment was in a different currency than the company's."
       },
       "refund": "Refund the payment in your Stripe dashboard, or contact the guest and book them by hand."
+    },
+    "sites": {
+      "label": "Pickup / return",
+      "oneWay": "{from} → {to} (one-way fee {fee})"
     }
   },
   "staffNotifications": {
@@ -7104,5 +7114,69 @@
     "owed": "Still owed by the guest",
     "noTotal": "No price on this booking, so no fee can be worked out.",
     "note": "A suggestion from your cancellation scale. Nothing is refunded automatically: use Payments. The deposit is separate."
+  },
+  "locations": {
+    "title": "Locations",
+    "help": "Your pickup places. With two or more, guests choose where they pick the van up and return it, and you can set a price for returning at another place.",
+    "single": "One place: {place}. Add a second place to let guests choose.",
+    "firstSite": "Main place",
+    "firstNote": "Your current address will be saved as place 1.",
+    "addSecond": "Add a second place",
+    "addSite": "Add a place",
+    "add": "Add place",
+    "cancel": "Cancel",
+    "save": "Save",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name}? Vans at this place will then be offered at every place. To stop offering it but keep it on past bookings, untick Active instead.",
+    "saved": "Saved",
+    "feesSaved": "One-way prices saved",
+    "feesTitle": "One-way prices",
+    "feesHelp": "Price for picking up at one place and returning at another. Leave empty when you don't offer it. Enter 0 for free.",
+    "pair": "From {from} to {to}",
+    "notOffered": "Not offered",
+    "saveFees": "Save one-way prices",
+    "homeSite": "Home place",
+    "allSites": "All places",
+    "homeSiteHelp": "Guests can book this van only from its home place. After a one-way trip, change it here.",
+    "fields": {
+      "name": "Name",
+      "address": "Address",
+      "mapLink": "Map link",
+      "pickupTime": "Pickup time (empty = usual)",
+      "returnTime": "Return time (empty = usual)",
+      "active": "Active (guests can choose it)"
+    },
+    "errors": {
+      "name": "Enter a name (up to 80 characters).",
+      "address": "The address is too long.",
+      "mapLink": "The map link must start with http:// or https://",
+      "time": "Enter times as HH:MM.",
+      "duplicate": "You already have a place with this name.",
+      "save": "Could not save. Please try again.",
+      "fee": "Enter prices as numbers (e.g. 150 or 99.50), or leave empty."
+    },
+    "booking": {
+      "title": "Pickup / return:",
+      "oneWay": "{from} → {to}",
+      "notSet": "not set",
+      "fee": "one-way fee {fee}",
+      "change": "Change places",
+      "pickup": "Pickup at",
+      "return": "Return at",
+      "none": "– not set –",
+      "suggested": "One-way price for this pair: {fee}. The booking price is not changed automatically.",
+      "noPairPrice": "No one-way price set for this pair.",
+      "save": "Save places",
+      "cancel": "Cancel",
+      "saved": "Places saved",
+      "error": "Could not save the places."
+    },
+    "guest": {
+      "title": "Where",
+      "pickup": "Pickup",
+      "return": "Return",
+      "pickupReturn": "Pickup and return",
+      "map": "Open map"
+    }
   }
 }

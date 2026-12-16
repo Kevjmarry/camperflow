@@ -63,7 +63,7 @@ export interface ContractSource {
     name?: string | null; make?: string | null; model?: string | null; year?: number | null; plate?: string | null; vin?: string | null
     max_weight_kg?: number | null; seats?: number | null; berths?: number | null; child_berths?: number | null; has_gps?: boolean | null
   } | null
-  defaults: { pickupPlace: string | null; pickupTime: string | null; returnTime: string | null } // times HH:MM[:SS]
+  defaults: { pickupPlace: string | null; returnPlace?: string | null; pickupTime: string | null; returnTime: string | null } // times HH:MM[:SS]; returnPlace (194) = return site, else pickupPlace
   /** What was booked, priced. Empty when the booking has no price breakdown. */
   lines: ContractLine[]
   /** Equipment going with the booking (extras phase 5): name, reserved unit and serial, parts. */
@@ -189,7 +189,7 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'rental.pickup_time': hhmm(src.defaults.pickupTime) || time(src.pickupAt, locale, timeZone),
     'rental.return_time': hhmm(src.defaults.returnTime) || time(src.returnAt, locale, timeZone),
     'rental.pickup_place': s(src.defaults.pickupPlace),
-    'rental.return_place': s(src.defaults.pickupPlace),
+    'rental.return_place': s(src.defaults.returnPlace || src.defaults.pickupPlace),
     'rental.days': n === null ? '' : String(n),
     'price.rental': money(sum('rental'), locale),
     'price.fees': money(sum('fee'), locale),

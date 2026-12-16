@@ -9,6 +9,7 @@ import { parseDatePreselect } from "@/lib/widget/events";
 import type { PricingData } from "@/lib/booking/pricing";
 import type { RequestOptions, RequestTerms } from "@/lib/booking/requestOptions";
 import { toInstantConfig } from "@/lib/booking/instant";
+import { toWidgetLocations } from "@/lib/locations/locations";
 import type { WidgetVehicle, WidgetBookingSlot, WidgetBlockSlot } from "@/components/widget/WidgetTimeline";
 
 interface PageProps {
@@ -250,6 +251,10 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     : null;
   if (voucherOptions && requestOptions) requestOptions = { ...requestOptions, vouchers: true };
 
+  // Locations (migration 194): pickup and return site pickers, only with 2 or more active sites.
+  const { data: locationsRaw } = await publicClient.rpc("get_widget_locations", { p_company_id: companyId });
+  const locations = toWidgetLocations(locationsRaw);
+
   const tlVehicles: WidgetVehicle[] = vehicles.map(v => ({ id: v.id, name: v.name }));
 
   // Test your widget (176): only a valid, unexpired staff link turns test mode on.
@@ -381,6 +386,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           bookingMonths={bookingMonths}
           mode={embed.mode}
           testToken={testToken}
+          locations={locations}
         />
         )}
 

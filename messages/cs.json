@@ -3391,7 +3391,8 @@
       "kmExtra": "každý další km {price}",
       "cancelTitle": "Storno podmínky",
       "cancelFrom": "{days}+ dní před převzetím: {percent, plural, =0 {zdarma} other {#% z ceny}}",
-      "cancelRange": "{from}–{to} dní před převzetím: {percent, plural, =0 {zdarma} other {#% z ceny}}"
+      "cancelRange": "{from}–{to} dní před převzetím: {percent, plural, =0 {zdarma} other {#% z ceny}}",
+      "oneWay": "Poplatek za jednosměrnou cestu (vrácení jinde)"
     },
     "request": {
       "ctaButton": "Požádat o rezervaci",
@@ -3421,7 +3422,8 @@
         "equipment_unavailable": "Omlouváme se, některé vaše volby nejsou na vybrané termíny k dispozici.",
         "extras_rules": "Některé zvolené doplňky nelze rezervovat společně. Zkontrolujte výběr.",
         "min_stay": "Termín je kratší než minimální pobyt. Vyberte prosím delší termín.",
-        "payment_unavailable": "Online platba teď není dostupná. Termíny vám držíme 30 minut: zkuste to pak znovu, nebo rezervujte přímo u půjčovny."
+        "payment_unavailable": "Online platba teď není dostupná. Termíny vám držíme 30 minut: zkuste to pak znovu, nebo rezervujte přímo u půjčovny.",
+        "location_invalid": "Vyberte prosím znovu místo převzetí a vrácení."
       },
       "terms": {
         "accept": "Přečetl(a) jsem si a souhlasím s <link>obchodními podmínkami</link>.",
@@ -3538,6 +3540,10 @@
       "cancelledTitle": "Platba nebyla dokončena",
       "cancelledText": "Nic se nestrhlo. Termíny zůstávají rezervované nejvýše 30 minut od rezervace: vraťte se na kartu s platbou nebo rezervujte znovu.",
       "fallback": "Online platba právě nebyla dostupná, proto jsme místo toho odeslali vaši žádost o rezervaci. Půjčovna vám odpoví e-mailem; nic se nestrhlo."
+    },
+    "sites": {
+      "pickup": "Převzetí v",
+      "return": "Vrácení v"
     }
   },
   "staffPricing": {
@@ -4063,6 +4069,10 @@
         "currency": "Platba byla v jiné měně, než má firma."
       },
       "refund": "Vraťte platbu ve svém Stripe dashboardu, nebo kontaktujte hosta a rezervujte ručně."
+    },
+    "sites": {
+      "label": "Převzetí / vrácení",
+      "oneWay": "{from} → {to} (poplatek za jednosměrnou cestu {fee})"
     }
   },
   "staffNotifications": {
@@ -7104,5 +7114,69 @@
     "owed": "Host ještě dluží",
     "noTotal": "Rezervace nemá cenu, poplatek nelze spočítat.",
     "note": "Návrh podle vašich storno podmínek. Nic se nevrací automaticky: použijte Platby. Záloha je zvlášť."
+  },
+  "locations": {
+    "title": "Pobočky",
+    "help": "Vaše místa převzetí. Při dvou a více si hosté vyberou, kde vozidlo převezmou a vrátí, a můžete nastavit cenu za vrácení na jiném místě.",
+    "single": "Jedno místo: {place}. Přidejte druhé, aby si hosté mohli vybrat.",
+    "firstSite": "Hlavní místo",
+    "firstNote": "Vaše současná adresa se uloží jako místo 1.",
+    "addSecond": "Přidat druhé místo",
+    "addSite": "Přidat místo",
+    "add": "Přidat místo",
+    "cancel": "Zrušit",
+    "save": "Uložit",
+    "remove": "Odstranit",
+    "removeConfirm": "Odstranit {name}? Vozidla z tohoto místa se pak nabídnou na všech místech. Chcete-li ho přestat nabízet, ale ponechat u starých rezervací, zrušte raději Aktivní.",
+    "saved": "Uloženo",
+    "feesSaved": "Ceny za jednosměrnou cestu uloženy",
+    "feesTitle": "Ceny za jednosměrnou cestu",
+    "feesHelp": "Cena za převzetí na jednom a vrácení na jiném místě. Nechte prázdné, pokud to nenabízíte. 0 = zdarma.",
+    "pair": "Z {from} do {to}",
+    "notOffered": "Nenabízí se",
+    "saveFees": "Uložit ceny",
+    "homeSite": "Domovské místo",
+    "allSites": "Všechna místa",
+    "homeSiteHelp": "Hosté si toto vozidlo mohou rezervovat jen z jeho domovského místa. Po jednosměrné cestě ho změňte zde.",
+    "fields": {
+      "name": "Název",
+      "address": "Adresa",
+      "mapLink": "Odkaz na mapu",
+      "pickupTime": "Čas převzetí (prázdné = obvyklý)",
+      "returnTime": "Čas vrácení (prázdné = obvyklý)",
+      "active": "Aktivní (hosté si ho mohou vybrat)"
+    },
+    "errors": {
+      "name": "Zadejte název (do 80 znaků).",
+      "address": "Adresa je příliš dlouhá.",
+      "mapLink": "Odkaz na mapu musí začínat http:// nebo https://",
+      "time": "Časy zadejte jako HH:MM.",
+      "duplicate": "Místo s tímto názvem už máte.",
+      "save": "Uložení se nezdařilo. Zkuste to znovu.",
+      "fee": "Ceny zadejte jako čísla (např. 150 nebo 99.50) nebo nechte prázdné."
+    },
+    "booking": {
+      "title": "Převzetí / vrácení:",
+      "oneWay": "{from} → {to}",
+      "notSet": "nenastaveno",
+      "fee": "poplatek za jednosměrnou cestu {fee}",
+      "change": "Změnit místa",
+      "pickup": "Převzetí v",
+      "return": "Vrácení v",
+      "none": "– nenastaveno –",
+      "suggested": "Cena za jednosměrnou cestu pro tuto dvojici: {fee}. Cena rezervace se automaticky nemění.",
+      "noPairPrice": "Pro tuto dvojici není nastavena cena.",
+      "save": "Uložit místa",
+      "cancel": "Zrušit",
+      "saved": "Místa uložena",
+      "error": "Místa se nepodařilo uložit."
+    },
+    "guest": {
+      "title": "Kde",
+      "pickup": "Převzetí",
+      "return": "Vrácení",
+      "pickupReturn": "Převzetí a vrácení",
+      "map": "Otevřít mapu"
+    }
   }
 }

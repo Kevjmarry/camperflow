@@ -15,6 +15,7 @@ import InstantBookingSettings from "@/components/staff/company/InstantBookingSet
 import DataExportSection from "@/components/staff/company/DataExportSection";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
 import ReminderMessageEditor from "@/components/staff/company/ReminderMessageEditor";
+import LocationsSettings from "@/components/staff/LocationsSettings";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -661,6 +662,12 @@ export default function CompanySettingsPage() {
                 </div>
               </div>
             </div>
+
+            {/* Locations (194): pickup sites and one-way prices; saved on their own. */}
+            {company?.id && (
+              <LocationsSettings companyId={company.id} isAdmin={isAdmin} companyName={formData.name}
+                companyAddress={formData.address} companyMapLink={formData.map_link} />
+            )}
 
             {/* Logo */}
             <div>

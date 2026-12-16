@@ -93,6 +93,8 @@ export interface PricingData {
   /** Widget only (migration 193): 'best' = the biggest discount wins (default); 'add' = every fitting
    *  discount adds up (returning-guest one included), capped at max_percent of the rental price. */
   stack?: { mode?: "best" | "add" | null; max_percent?: number | null } | null;
+  /** Locations (migration 194): the one-way fee for the chosen pickup → return site pair. */
+  oneWayFee?: number | null;
 }
 
 export interface QuoteInput {
@@ -114,7 +116,7 @@ export interface QuoteInput {
 }
 
 export interface QuoteLine {
-  kind: "rental" | "fee" | "package" | "extra" | "extension" | "discount";
+  kind: "rental" | "fee" | "package" | "extra" | "extension" | "discount" | "one_way";
   chargeId?: string;
   catalogExtraId?: string;
   name?: I18n | null;
@@ -283,6 +285,9 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   if (best && best.amount > 0) {
     lines.push({ kind: "discount", quantity: 1, amount: -best.amount, ...(best.id ? { discountId: best.id, discountName: best.name } : {}), ...(best.ids ? { discountIds: best.ids } : {}) });
   }
+
+  // Locations (194): returned at another site. Not part of the rental price, so never discounted.
+  if (data.oneWayFee != null && data.oneWayFee > 0) lines.push({ kind: "one_way", quantity: 1, amount: round2(data.oneWayFee) });
 
   const total = round2(lines.reduce((sum, l) => sum + l.amount, 0));
   const unlimitedByExtra = lines.some((l) => (l.kind === "extra" && (l.quantity + (l.included ?? 0)) > 0 || l.kind === "package")

@@ -3391,7 +3391,8 @@
       "kmExtra": "jeder weitere km {price}",
       "cancelTitle": "Stornierung",
       "cancelFrom": "{days}+ Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Preises}}",
-      "cancelRange": "{from}–{to} Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Preises}}"
+      "cancelRange": "{from}–{to} Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Preises}}",
+      "oneWay": "Einweggebühr (Rückgabe an anderem Standort)"
     },
     "request": {
       "ctaButton": "Buchung anfragen",
@@ -3421,7 +3422,8 @@
         "equipment_unavailable": "Leider sind einige Ihrer Auswahlen für die gewählten Daten nicht verfügbar.",
         "extras_rules": "Einige gewählte Extras können nicht zusammen gebucht werden. Bitte prüfen Sie Ihre Auswahl.",
         "min_stay": "Der Zeitraum ist kürzer als der Mindestaufenthalt. Bitte wählen Sie einen längeren Zeitraum.",
-        "payment_unavailable": "Online-Zahlung ist gerade nicht verfügbar. Ihre Termine bleiben 30 Minuten für Sie reserviert: Versuchen Sie es danach erneut oder buchen Sie direkt beim Vermieter."
+        "payment_unavailable": "Online-Zahlung ist gerade nicht verfügbar. Ihre Termine bleiben 30 Minuten für Sie reserviert: Versuchen Sie es danach erneut oder buchen Sie direkt beim Vermieter.",
+        "location_invalid": "Bitte wählen Sie Abhol- und Rückgabeort erneut."
       },
       "terms": {
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",
@@ -3538,6 +3540,10 @@
       "cancelledTitle": "Zahlung nicht abgeschlossen",
       "cancelledText": "Es wurde nichts abgebucht. Ihre Termine bleiben bis zu 30 Minuten ab der Buchung reserviert: Gehen Sie zurück zum Zahlungs-Tab oder buchen Sie erneut.",
       "fallback": "Die Online-Zahlung war gerade nicht verfügbar, daher haben wir stattdessen Ihre Buchungsanfrage gesendet. Der Vermieter antwortet per E-Mail; es wurde nichts abgebucht."
+    },
+    "sites": {
+      "pickup": "Abholung in",
+      "return": "Rückgabe in"
     }
   },
   "staffPricing": {
@@ -4063,6 +4069,10 @@
         "currency": "Die Zahlung war in einer anderen Währung als der des Unternehmens."
       },
       "refund": "Erstatten Sie die Zahlung in Ihrem Stripe-Dashboard oder kontaktieren Sie den Gast und buchen Sie von Hand."
+    },
+    "sites": {
+      "label": "Abholung / Rückgabe",
+      "oneWay": "{from} → {to} (Einweggebühr {fee})"
     }
   },
   "staffNotifications": {
@@ -7104,5 +7114,69 @@
     "owed": "Gast schuldet noch",
     "noTotal": "Die Buchung hat keinen Preis, daher keine Gebühr.",
     "note": "Vorschlag aus Ihrer Stornostaffel. Nichts wird automatisch erstattet: nutzen Sie Zahlungen. Die Kaution ist separat."
+  },
+  "locations": {
+    "title": "Standorte",
+    "help": "Ihre Abholorte. Ab zwei Standorten wählen Gäste, wo sie das Fahrzeug abholen und zurückgeben, und Sie können einen Preis für die Rückgabe an einem anderen Standort festlegen.",
+    "single": "Ein Standort: {place}. Fügen Sie einen zweiten hinzu, damit Gäste wählen können.",
+    "firstSite": "Hauptstandort",
+    "firstNote": "Ihre aktuelle Adresse wird als Standort 1 gespeichert.",
+    "addSecond": "Zweiten Standort hinzufügen",
+    "addSite": "Standort hinzufügen",
+    "add": "Standort hinzufügen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "remove": "Entfernen",
+    "removeConfirm": "{name} entfernen? Fahrzeuge dieses Standorts werden dann an allen Standorten angeboten. Um ihn nicht mehr anzubieten, aber bei alten Buchungen zu behalten, entfernen Sie stattdessen den Haken bei Aktiv.",
+    "saved": "Gespeichert",
+    "feesSaved": "Einwegpreise gespeichert",
+    "feesTitle": "Einwegpreise",
+    "feesHelp": "Preis für Abholung an einem und Rückgabe an einem anderen Standort. Leer lassen, wenn nicht angeboten. 0 = kostenlos.",
+    "pair": "Von {from} nach {to}",
+    "notOffered": "Nicht angeboten",
+    "saveFees": "Einwegpreise speichern",
+    "homeSite": "Heimatstandort",
+    "allSites": "Alle Standorte",
+    "homeSiteHelp": "Gäste können dieses Fahrzeug nur ab seinem Heimatstandort buchen. Nach einer Einwegfahrt hier ändern.",
+    "fields": {
+      "name": "Name",
+      "address": "Adresse",
+      "mapLink": "Kartenlink",
+      "pickupTime": "Abholzeit (leer = üblich)",
+      "returnTime": "Rückgabezeit (leer = üblich)",
+      "active": "Aktiv (Gäste können ihn wählen)"
+    },
+    "errors": {
+      "name": "Geben Sie einen Namen ein (bis 80 Zeichen).",
+      "address": "Die Adresse ist zu lang.",
+      "mapLink": "Der Kartenlink muss mit http:// oder https:// beginnen",
+      "time": "Zeiten als HH:MM eingeben.",
+      "duplicate": "Es gibt bereits einen Standort mit diesem Namen.",
+      "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "fee": "Preise als Zahlen eingeben (z. B. 150 oder 99.50) oder leer lassen."
+    },
+    "booking": {
+      "title": "Abholung / Rückgabe:",
+      "oneWay": "{from} → {to}",
+      "notSet": "nicht festgelegt",
+      "fee": "Einweggebühr {fee}",
+      "change": "Standorte ändern",
+      "pickup": "Abholung in",
+      "return": "Rückgabe in",
+      "none": "– nicht festgelegt –",
+      "suggested": "Einwegpreis für dieses Paar: {fee}. Der Buchungspreis wird nicht automatisch geändert.",
+      "noPairPrice": "Für dieses Paar ist kein Einwegpreis festgelegt.",
+      "save": "Standorte speichern",
+      "cancel": "Abbrechen",
+      "saved": "Standorte gespeichert",
+      "error": "Standorte konnten nicht gespeichert werden."
+    },
+    "guest": {
+      "title": "Wo",
+      "pickup": "Abholung",
+      "return": "Rückgabe",
+      "pickupReturn": "Abholung und Rückgabe",
+      "map": "Karte öffnen"
+    }
   }
 }

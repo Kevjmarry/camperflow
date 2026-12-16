@@ -66,7 +66,7 @@ export function linesFromQuote(q: Extract<Quote, { ok: true }>, pricing: Pricing
   const persons = Math.max(1, (s.adults ?? 0) + (s.children ?? 0))
   const out: BookingExtraLine[] = []
   q.lines.forEach((l, i) => {
-    if (l.kind === 'rental' || l.kind === 'discount') return // the returning-guest discount lowers the booking price, not an extra
+    if (l.kind === 'rental' || l.kind === 'discount' || l.kind === 'one_way') return // the returning-guest discount lowers the booking price, not an extra; the one-way fee (194) is kept on the booking
     const charge = l.chargeId ? pricing.charges.find((c) => c.id === l.chargeId) : undefined
     const item = l.kind === 'extension' ? pricing.package_items.find((p) => p.package_id === l.chargeId && p.catalog_extra_id === l.catalogExtraId) : undefined
     const perPerson = l.kind === 'extension' ? !!item?.per_person : !!charge?.per_person

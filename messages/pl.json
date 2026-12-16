@@ -3391,7 +3391,8 @@
       "kmExtra": "każdy dodatkowy km {price}",
       "cancelTitle": "Anulowanie",
       "cancelFrom": "{days}+ dni przed odbiorem: {percent, plural, =0 {bezpłatnie} other {#% ceny}}",
-      "cancelRange": "{from}–{to} dni przed odbiorem: {percent, plural, =0 {bezpłatnie} other {#% ceny}}"
+      "cancelRange": "{from}–{to} dni przed odbiorem: {percent, plural, =0 {bezpłatnie} other {#% ceny}}",
+      "oneWay": "Opłata za zwrot w innym miejscu"
     },
     "request": {
       "ctaButton": "Poproś o rezerwację",
@@ -3421,7 +3422,8 @@
         "equipment_unavailable": "Niestety niektóre z wybranych opcji są niedostępne w wybranych datach.",
         "extras_rules": "Niektórych wybranych dodatków nie można zarezerwować razem. Sprawdź wybór.",
         "min_stay": "Termin jest krótszy niż minimalny pobyt. Wybierz dłuższy termin.",
-        "payment_unavailable": "Płatność online jest teraz niedostępna. Terminy trzymamy dla Ciebie 30 minut: spróbuj ponownie później albo zarezerwuj bezpośrednio u wypożyczalni."
+        "payment_unavailable": "Płatność online jest teraz niedostępna. Terminy trzymamy dla Ciebie 30 minut: spróbuj ponownie później albo zarezerwuj bezpośrednio u wypożyczalni.",
+        "location_invalid": "Wybierz ponownie miejsce odbioru i zwrotu."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
@@ -3538,6 +3540,10 @@
       "cancelledTitle": "Płatność nie została dokończona",
       "cancelledText": "Nic nie zostało pobrane. Terminy pozostają zarezerwowane do 30 minut od rezerwacji: wróć do karty z płatnością albo zarezerwuj ponownie.",
       "fallback": "Płatność online nie była teraz dostępna, więc zamiast tego wysłaliśmy Twoje zapytanie o rezerwację. Wypożyczalnia odpowie e-mailem; nic nie zostało pobrane."
+    },
+    "sites": {
+      "pickup": "Odbiór w",
+      "return": "Zwrot w"
     }
   },
   "staffPricing": {
@@ -4063,6 +4069,10 @@
         "currency": "Płatność była w innej walucie niż waluta firmy."
       },
       "refund": "Zwróć płatność w panelu Stripe albo skontaktuj się z gościem i zarezerwuj ręcznie."
+    },
+    "sites": {
+      "label": "Odbiór / zwrot",
+      "oneWay": "{from} → {to} (opłata za zwrot w innym miejscu {fee})"
     }
   },
   "staffNotifications": {
@@ -7104,5 +7114,69 @@
     "owed": "Gość jeszcze winien",
     "noTotal": "Rezerwacja nie ma ceny, więc nie da się obliczyć opłaty.",
     "note": "Propozycja według Twojej skali anulowania. Nic nie jest zwracane automatycznie: użyj Płatności. Kaucja jest osobno."
+  },
+  "locations": {
+    "title": "Lokalizacje",
+    "help": "Twoje miejsca odbioru. Przy dwóch lub więcej goście wybierają, gdzie odbiorą i zwrócą pojazd, a Ty możesz ustalić cenę za zwrot w innym miejscu.",
+    "single": "Jedno miejsce: {place}. Dodaj drugie, aby goście mogli wybierać.",
+    "firstSite": "Główne miejsce",
+    "firstNote": "Twój obecny adres zostanie zapisany jako miejsce 1.",
+    "addSecond": "Dodaj drugie miejsce",
+    "addSite": "Dodaj miejsce",
+    "add": "Dodaj miejsce",
+    "cancel": "Anuluj",
+    "save": "Zapisz",
+    "remove": "Usuń",
+    "removeConfirm": "Usunąć {name}? Pojazdy z tego miejsca będą wtedy oferowane we wszystkich miejscach. Aby przestać je oferować, ale zachować przy starych rezerwacjach, odznacz raczej Aktywne.",
+    "saved": "Zapisano",
+    "feesSaved": "Ceny zapisane",
+    "feesTitle": "Ceny za zwrot w innym miejscu",
+    "feesHelp": "Cena za odbiór w jednym i zwrot w innym miejscu. Zostaw puste, jeśli tego nie oferujesz. 0 = za darmo.",
+    "pair": "Z {from} do {to}",
+    "notOffered": "Nie oferowane",
+    "saveFees": "Zapisz ceny",
+    "homeSite": "Miejsce bazowe",
+    "allSites": "Wszystkie miejsca",
+    "homeSiteHelp": "Goście mogą zarezerwować ten pojazd tylko z jego miejsca bazowego. Po podróży w jedną stronę zmień je tutaj.",
+    "fields": {
+      "name": "Nazwa",
+      "address": "Adres",
+      "mapLink": "Link do mapy",
+      "pickupTime": "Godzina odbioru (puste = zwykła)",
+      "returnTime": "Godzina zwrotu (puste = zwykła)",
+      "active": "Aktywne (goście mogą je wybrać)"
+    },
+    "errors": {
+      "name": "Wpisz nazwę (do 80 znaków).",
+      "address": "Adres jest za długi.",
+      "mapLink": "Link do mapy musi zaczynać się od http:// lub https://",
+      "time": "Wpisz godziny jako GG:MM.",
+      "duplicate": "Masz już miejsce o tej nazwie.",
+      "save": "Nie udało się zapisać. Spróbuj ponownie.",
+      "fee": "Wpisz ceny jako liczby (np. 150 lub 99.50) albo zostaw puste."
+    },
+    "booking": {
+      "title": "Odbiór / zwrot:",
+      "oneWay": "{from} → {to}",
+      "notSet": "nie ustawiono",
+      "fee": "opłata za zwrot w innym miejscu {fee}",
+      "change": "Zmień miejsca",
+      "pickup": "Odbiór w",
+      "return": "Zwrot w",
+      "none": "– nie ustawiono –",
+      "suggested": "Cena za tę parę: {fee}. Cena rezerwacji nie zmienia się automatycznie.",
+      "noPairPrice": "Brak ceny dla tej pary.",
+      "save": "Zapisz miejsca",
+      "cancel": "Anuluj",
+      "saved": "Miejsca zapisane",
+      "error": "Nie udało się zapisać miejsc."
+    },
+    "guest": {
+      "title": "Gdzie",
+      "pickup": "Odbiór",
+      "return": "Zwrot",
+      "pickupReturn": "Odbiór i zwrot",
+      "map": "Otwórz mapę"
+    }
   }
 }

@@ -19,6 +19,7 @@ import { emailClient } from '@/lib/email/send'
 import { checkinUrl } from '@/lib/guest/checkin'
 import { guestPortalUrl } from '@/lib/payments/server'
 import { pickupReminderDue, pickupReminderEmail } from '@/lib/booking/pickupReminder'
+import { siteLabel } from '@/lib/locations/locations'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
@@ -63,7 +64,7 @@ export async function GET(request: NextRequest) {
       sb.from('companies').select('name, email, address').eq('id', companyId).maybeSingle(),
       sb.rpc('company_has_addon', { p_company_id: companyId, p_addon_key: 'digital_contracts' }),
       sb.from('bookings')
-        .select('id, booking_number, status, pickup_at, created_at, customer_name, customer_email, guest_access_token, vehicle_id, pickup_reminder_sent_at, prearrival_reminder_enabled')
+        .select('id, booking_number, status, pickup_at, created_at, customer_name, customer_email, guest_access_token, vehicle_id, pickup_reminder_sent_at, prearrival_reminder_enabled, site:company_locations!pickup_location_id(name, address)')
         .eq('company_id', companyId).eq('status', 'confirmed').is('pickup_reminder_sent_at', null)
         .gt('pickup_at', new Date(now).toISOString())
         .lte('pickup_at', new Date(now + (days + 1) * 86_400_000).toISOString())
@@ -110,7 +111,8 @@ export async function GET(request: NextRequest) {
           vehicleName: String(van?.name ?? ''),
           pickupDate: at.toLocaleDateString(locale, { timeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
           pickupTime: at.toLocaleTimeString(locale, { timeZone, hour: '2-digit', minute: '2-digit' }),
-          address: String(company?.address ?? '').trim() || null,
+          // Locations (194): the booking's pickup site, else the company's address.
+          address: siteLabel((b as unknown as { site?: { name: string; address: string | null } | null }).site ?? null) || String(company?.address ?? '').trim() || null,
           phone: String(c.contact_phone ?? '').trim() || null,
           tripUrl: guestPortalUrl(origin, locale, String(b.booking_number), token),
           checkinUrl: addon === true && !renter?.submitted_at ? checkinUrl(origin, locale, String(b.booking_number), token) : null,
