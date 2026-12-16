@@ -10,6 +10,7 @@ import { useTheme } from '@/contexts/ThemeContext'
 import { usePendingRequestCount } from './usePendingRequestCount'
 import { useCanManage } from './useCanManage'
 import { usePendingTimeOffCount } from './usePendingTimeOffCount'
+import TextSizeControl from '@/components/staff/TextSizeControl'
 
 // Paths that are "owned" by the More sheet
 const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests', '/staff/reports', '/staff/availability']
@@ -262,6 +263,8 @@ export default function MobileBottomNav() {
               </Link>
             )
           })}
+          <div style={{ height: '1px', background: 'rgb(var(--border))', margin: 'var(--space-2) var(--space-4)' }} />
+          <TextSizeControl fontSize={15} />
           <div style={{ height: '1px', background: 'rgb(var(--border))', margin: 'var(--space-2) var(--space-4)' }} />
           <button
             type="button"

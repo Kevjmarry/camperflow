@@ -93,6 +93,11 @@
     padding: 0;
   }
 
+  /* Staff text size A−/A+ (lib/ui/textSize.ts): scales the whole staff app on this device. */
+  html[data-cf-text] body {
+    zoom: var(--cf-zoom, 1);
+  }
+
   h1 {
     font-size: 28px;
     font-weight: 600;

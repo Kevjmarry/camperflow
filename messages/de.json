@@ -588,7 +588,13 @@
       "account": "Konto",
       "setupGuide": "Einrichtungsassistent",
       "reports": "Berichte",
-      "availability": "Verfügbarkeit"
+      "availability": "Verfügbarkeit",
+      "textSize": "Schriftgröße",
+      "textSmaller": "Kleinere Schrift",
+      "textLarger": "Größere Schrift",
+      "textSizeNormal": "Normal",
+      "textSizeLarge": "Groß",
+      "textSizeXLarge": "Sehr groß"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",

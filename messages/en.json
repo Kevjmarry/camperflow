@@ -588,7 +588,13 @@
       "account": "Account",
       "setupGuide": "Setup guide",
       "reports": "Reports",
-      "availability": "Availability"
+      "availability": "Availability",
+      "textSize": "Text size",
+      "textSmaller": "Smaller text",
+      "textLarger": "Larger text",
+      "textSizeNormal": "Normal",
+      "textSizeLarge": "Large",
+      "textSizeXLarge": "Extra large"
     },
     "operations": {
       "missedHandovers": {

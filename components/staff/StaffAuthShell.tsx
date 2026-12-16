@@ -131,7 +131,7 @@ export default function StaffAuthShell({
   return (
     <div
       style={{
-        minHeight: "100dvh",
+        minHeight: "calc(100dvh / var(--cf-zoom, 1))",
         background: "rgb(var(--app-bg))",
         color: "rgb(var(--text))",
         display: "flex",

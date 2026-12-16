@@ -12,6 +12,7 @@ import { usePendingTimeOffCount } from './usePendingTimeOffCount'
 import { createClient } from '@/lib/supabase/client'
 import { clearOfflinePages } from '@/lib/offline/pagesCache'
 import HelperButton from '@/components/staff/helper/HelperButton'
+import TextSizeControl from '@/components/staff/TextSizeControl'
 
 type NavLink = { key: string; href: string }
 type MenuKey = 'setup' | 'account'
@@ -391,6 +392,8 @@ export default function StaffNav() {
                       {t(key)}
                     </Link>
                   ))}
+                  <div style={{ borderTop: '1px solid rgb(var(--border))', margin: 'var(--space-1) 0' }} />
+                  <TextSizeControl />
                   <div style={{ borderTop: '1px solid rgb(var(--border))', margin: 'var(--space-1) 0' }} />
                   <button type="button" role="menuitem" className="staff-nav-menu-item" data-testid="nav-signout" onClick={handleSignOut}>
                     {tPC('signOut')}
