@@ -1514,7 +1514,7 @@ export default function GuestContentPage() {
               boxShadow: "0 20px 60px rgb(0 0 0 / 0.3)",
               width: "100%",
               maxWidth: "660px",
-              maxHeight: "82vh",
+              maxHeight: "calc(82vh / var(--cf-zoom, 1))", // text size A+ zooms the page
               display: "flex",
               flexDirection: "column",
               overflow: "hidden",

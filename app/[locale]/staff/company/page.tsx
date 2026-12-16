@@ -1115,7 +1115,7 @@ export default function CompanySettingsPage() {
           }}
         >
           <div className="surface" style={{
-            maxWidth: 680, width: "100%", maxHeight: "90vh",
+            maxWidth: 680, width: "100%", maxHeight: "calc(90vh / var(--cf-zoom, 1))", // text size A+ zooms the page
             padding: "var(--space-6)",
             display: "flex", flexDirection: "column", gap: "var(--space-4)",
             overflowY: "auto",
