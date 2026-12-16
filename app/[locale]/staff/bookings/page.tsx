@@ -1117,7 +1117,7 @@ setDateFrom('');
                                               {bl.syncLocked ? t("blockEditedLabel") : t("blockImportedLabel")}
                                             </span>
                                           )}
-                                          <button type="button" onClick={() => handleEditBlock({ ...bl, vehicleName: bl.vehicleName ?? '' })} style={{ all: 'unset', cursor: 'pointer', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t("action.edit")}</button>
+                                          <button type="button" className="tap-area" onClick={() => handleEditBlock({ ...bl, vehicleName: bl.vehicleName ?? '' })} style={{ all: 'unset', position: 'relative', display: 'inline-block', cursor: 'pointer', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t("action.edit")}</button>
                                         </span>
                                       : bl.sourceType && bl.sourceType !== 'manual' && !bl.syncLocked
                                         ? <span style={{ fontSize: '12px', color: 'rgb(var(--muted))' }}>{t("blockImportedLabel")}</span>
@@ -1250,7 +1250,7 @@ setDateFrom('');
                                   {bl.syncLocked ? t("blockEditedLabel") : t("blockImportedLabel")}
                                 </span>
                               )}
-                              <button type="button" onClick={() => handleEditBlock({ ...bl, vehicleName: bl.vehicleName ?? '' })} style={{ all: 'unset', cursor: 'pointer', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t("action.edit")}</button>
+                              <button type="button" className="tap-area" onClick={() => handleEditBlock({ ...bl, vehicleName: bl.vehicleName ?? '' })} style={{ all: 'unset', position: 'relative', display: 'inline-block', cursor: 'pointer', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t("action.edit")}</button>
                             </span>
                           ) : bl.sourceType && bl.sourceType !== 'manual' && !bl.syncLocked ? (
                             <span style={{ fontSize: '11px', padding: '2px 6px', borderRadius: '4px', background: 'rgb(var(--muted) / 0.12)', color: 'rgb(var(--muted))', fontWeight: 500 }}>

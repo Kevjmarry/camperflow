@@ -28,7 +28,7 @@ export default function AvailabilityPage() {
   const [me, setMe] = useState<{ profileId: string; manager: boolean } | null>(null)
   const [mine, setMine] = useState<TimeOff[]>([])
   const [loaded, setLoaded] = useState(false)
-  const today = new Date().toISOString().slice(0, 10)
+  const today = new Date().toLocaleDateString('en-CA')
   const [month, setMonth] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() } })
 
   const [start, setStart] = useState('')

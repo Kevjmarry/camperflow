@@ -540,23 +540,31 @@ export default function EvidenceBlock({ evidencePhotos, onAdd, onRemove, onRotat
                           type="button"
                           onClick={(e) => { e.stopPropagation(); onRemove(group, idx); }}
                           style={{
+                            // 28 px tap area (transparent) around the same 16 px badge, same place
                             position: 'absolute',
-                            top: '3px',
-                            right: '3px',
+                            top: '-3px',
+                            right: '-3px',
+                            width: '28px',
+                            height: '28px',
+                            border: 'none',
+                            background: 'none',
+                            cursor: 'pointer',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <span style={{
                             width: '16px',
                             height: '16px',
                             borderRadius: '50%',
                             backgroundColor: 'rgba(0,0,0,0.55)',
                             color: '#fff',
-                            border: 'none',
-                            cursor: 'pointer',
                             fontSize: '10px',
                             lineHeight: '16px',
                             textAlign: 'center',
-                            padding: 0,
-                          }}
-                        >
-                          ✕
+                          }}>✕</span>
                         </button>
                       )}
                     </div>

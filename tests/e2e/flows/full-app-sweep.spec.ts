@@ -50,7 +50,9 @@ class Sweep {
     page.on('response', (r) => {
       const s = r.status();
       const u = r.url();
-      if (s >= 500) this.add(`server-${s}`, u);
+      // Server errors from our app or the database only: a third party's hiccup (e.g. a Google
+      // embed answering 503) is not an app bug and made the sweep fail at random.
+      if (s >= 500 && (u.startsWith(this.origin) || /supabase\.co\//.test(u))) this.add(`server-${s}`, u);
       else if (/supabase\.co\//.test(u) && (s === 400 || s === 403 || s === 404) && !E2E_FILE.test(u)) this.add(`db-${s}`, u);
     });
   }

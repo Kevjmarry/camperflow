@@ -32,7 +32,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   const supabase = useMemo(() => createClient(), [])
   const [pays, setPays] = useState<Pay[]>([])
   const [enabled, setEnabled] = useState<boolean | null>(null)
-  const [today, setToday] = useState(new Date().toISOString().slice(0, 10))
+  const [today, setToday] = useState(new Date().toLocaleDateString('en-CA'))
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
   const [open, setOpen] = useState<{ id: string; mode: 'received' | 'edit' } | null>(null)
@@ -59,7 +59,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
       setEnabled(Boolean(s?.payments_enabled))
       setVouchersOn(Boolean(s?.vouchers_enabled))
       setCurrency(String(s?.booking_currency ?? 'EUR'))
-      setToday(new Date().toISOString().slice(0, 10))
+      setToday(new Date().toLocaleDateString('en-CA'))
     })()
     return () => { alive = false }
   }, [supabase, bookingId, companyId, version])

@@ -90,7 +90,10 @@ test('terms page shows the current version and folds older ones', async ({ page 
     const fold = page.getByTestId('terms-older-en');
     await expect(fold).toContainText(`(${older.length})`);
     await expect(page.getByTestId(`terms-row-en-${older[0].version}`)).toBeHidden();
-    await fold.locator('summary').click();
-    await expect(page.getByTestId(`terms-row-en-${older[0].version}`)).toBeVisible();
+    // WebKit sometimes drops the first tap on <summary> (seen once in CI): tap again only while still closed.
+    await expect(async () => {
+      if (!(await fold.evaluate((d) => (d as HTMLDetailsElement).open))) await fold.locator('summary').click();
+      await expect(page.getByTestId(`terms-row-en-${older[0].version}`)).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 15_000 });
   }
 });

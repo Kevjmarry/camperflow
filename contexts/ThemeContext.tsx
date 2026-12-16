@@ -99,9 +99,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       const supabase = createClient();
 
-      const {
+      let {
         data: { user },
       } = await supabase.auth.getUser();
+      // On staff pages the user is signed in (the middleware checked). A brief failure of this check
+      // (network blip, the login cookie being rewritten) used to fall back to the placeholder company
+      // below, so the page showed an empty inbox and locked features until reloaded: try once more.
+      if (!user && typeof window !== "undefined" && /^\/[a-z]{2}\/staff\/(?!login|reset|signup|invite)/.test(window.location.pathname)) {
+        await new Promise((r) => setTimeout(r, 1000));
+        ({ data: { user } } = await supabase.auth.getUser());
+      }
       loadedUserIdRef.current = user?.id ?? null;
 
       // No authenticated user → cached theme is safe for public/pre-login display

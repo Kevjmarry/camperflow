@@ -28,7 +28,7 @@ function download(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
 
-const todayIso = () => new Date().toISOString().slice(0, 10)
+const todayIso = () => new Date().toLocaleDateString('en-CA')
 
 export default function VouchersReport() {
   const t = useTranslations('voucherReport')
