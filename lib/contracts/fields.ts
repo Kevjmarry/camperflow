@@ -32,7 +32,7 @@ export const FIELD_GROUPS = ['company', 'booking', 'renter', 'driver1', 'driver2
 
 /** One priced line of the booking (rental, fee, extra, package, or the manual discount of migration 174). */
 export interface ContractLine {
-  kind: 'rental' | 'fee' | 'extra' | 'package' | 'discount'
+  kind: 'rental' | 'fee' | 'extra' | 'package' | 'discount' | 'one_way'
   code: string | null // the company's contract code for this charge, if any
   name: string
   qty: number

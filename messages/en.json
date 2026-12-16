@@ -1070,7 +1070,14 @@
         },
         "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\".",
         "familyNote": "Friends & family: this booking will be a special arrangement (starts at 0; a manager can set a reduced price; nothing about payment is sent automatically).",
-        "askDeposit": "Ask for the deposit"
+        "askDeposit": "Ask for the deposit",
+        "sites": {
+          "pickup": "Pickup site",
+          "return": "Return site",
+          "none": "Not chosen",
+          "fee": "One-way price for this pair: {fee}. It is added to the booking total.",
+          "feeWithAgreed": "One-way price for this pair: {fee}. The agreed price is the full amount, so the fee is not added on top."
+        }
       }
     },
     "vehicles": {
@@ -4432,7 +4439,11 @@
       "tooYoung": "Drivers must be at least {min} years old on the pickup date.",
       "tooOld": "Drivers can be at most {max} years old on the pickup date.",
       "licenceTooNew": "Drivers must have held their licence for at least {years} years.",
-      "contactUs": "Please contact us before pickup."
+      "contactUs": "Please contact us before pickup.",
+      "licenceCategory": "This vehicle needs a {need} licence."
+    },
+    "licenceCategories": {
+      "question": "Licence categories (this vehicle needs {need})"
     }
   },
   "bookingRenter": {
@@ -4460,7 +4471,8 @@
       "noEmail": "This booking has no guest email address."
     },
     "fillIn": "Fill in",
-    "helper": "For the contract: the renter's address and ID, and every driver with their licence. Fill it in yourself or send the guest the check-in link."
+    "helper": "For the contract: the renter's address and ID, and every driver with their licence. Fill it in yourself or send the guest the check-in link.",
+    "licenceCategories": "Licence categories (vehicle needs {need}):"
   },
   "checkinEmail": {
     "subject": "Your online check-in – {company}",
@@ -5026,7 +5038,10 @@
     "overrideRemoved": "Approval removed.",
     "ruleMinAge": "min. age {n}",
     "ruleMaxAge": "max. age {n}",
-    "ruleLicence": "licence {n}+ years"
+    "ruleLicence": "licence {n}+ years",
+    "licenceCategory": "has no {need} licence.",
+    "missingCategories": "– licence categories missing (this vehicle needs {need}).",
+    "ruleCategory": "licence {need}"
   },
   "driverRequirements": {
     "title": "Driver requirements",
@@ -7164,7 +7179,7 @@
       "pickup": "Pickup at",
       "return": "Return at",
       "none": "– not set –",
-      "suggested": "One-way price for this pair: {fee}. The booking price is not changed automatically.",
+      "suggested": "One-way price for this pair: {fee}. It is added to the booking total (unless an agreed price is set).",
       "noPairPrice": "No one-way price set for this pair.",
       "save": "Save places",
       "cancel": "Cancel",

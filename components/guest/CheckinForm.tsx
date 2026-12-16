@@ -5,12 +5,13 @@ import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { runGuestAction } from '@/lib/offline/guestOutbox'
 import type { CheckinData, CheckinDriver, CheckinRenter } from '@/lib/guest/checkin'
-import { checkDriver, pickupDate, type DriverRules } from '@/lib/booking/driverEligibility'
+import { LICENCE_CATEGORIES, checkDriver, pickupDate, type DriverRules } from '@/lib/booking/driverEligibility'
 
 // Online check-in (migration 106). Saves through guest_save_checkin(code, token, …), which checks
 // the booking's secret token and refuses changes once staff have verified the details.
 // Driver eligibility (113): each driver's date of birth and licence date; a driver who doesn't meet
 // the company's limits gets a warning (the form can still be sent; staff decide at handover).
+// Licence categories (195): asked only when the van needs more than B (from its weight).
 
 const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }
 const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-4)' }
@@ -42,12 +43,14 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
     initial.drivers.length ? initial.drivers.map((d) => ({
       full_name: d.full_name, licence_number: d.licence_number ?? '',
       date_of_birth: d.date_of_birth ?? '', licence_issued_on: d.licence_issued_on ?? '',
+      licence_categories: d.licence_categories ?? null,
     }))
       : [{
         full_name: initial.renter.renter_type === 'company' ? '' : initial.renter.full_name ?? '', licence_number: '',
         date_of_birth: initial.renter.renter_type === 'company' ? '' : initial.renter.date_of_birth ?? '', licence_issued_on: '',
       }])
-  const rules: DriverRules = initial.driver_rules ?? { min_age: null, max_age: null, min_licence_years: null }
+  const needLicence = initial.required_licence === 'C1' || initial.required_licence === 'C' ? initial.required_licence : null
+  const rules: DriverRules = { ...(initial.driver_rules ?? { min_age: null, max_age: null, min_licence_years: null }), licence: needLicence ?? 'B' }
   const onDate = pickupDate(initial.pickup_at, initial.timezone)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -61,6 +64,16 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
   }
   const setDriver = (i: number, k: 'full_name' | 'licence_number' | 'date_of_birth' | 'licence_issued_on', v: string) => {
     setDrivers((ds) => ds.map((d, j) => (j === i ? { ...d, [k]: v } : d)))
+    setSaved(false)
+  }
+
+  const toggleCategory = (i: number, cat: string) => {
+    setDrivers((ds) => ds.map((d, j) => {
+      if (j !== i) return d
+      const cur = new Set(d.licence_categories ?? [])
+      if (cur.has(cat)) cur.delete(cat); else cur.add(cat)
+      return { ...d, licence_categories: LICENCE_CATEGORIES.filter((c) => cur.has(c)) }
+    }))
     setSaved(false)
   }
 
@@ -78,7 +91,8 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
     const need: (keyof Renter)[] = isCompany
       ? ['company_name', 'company_ico', 'represented_by', 'street', 'postal_code', 'city', 'country', 'phone', 'email']
       : ['full_name', 'date_of_birth', 'id_document_number', 'street', 'postal_code', 'city', 'country', 'phone', 'email']
-    if (need.some((k) => !renter[k].trim()) || drivers.some((d) => !d.full_name.trim() || !(d.licence_number ?? '').trim() || !d.date_of_birth || !d.licence_issued_on)) {
+    if (need.some((k) => !renter[k].trim()) || drivers.some((d) => !d.full_name.trim() || !(d.licence_number ?? '').trim() || !d.date_of_birth || !d.licence_issued_on
+      || (needLicence && !(d.licence_categories ?? []).length))) {
       setError(t('errors.required'))
       return
     }
@@ -93,6 +107,8 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
         drivers: drivers.map((d) => ({
           full_name: d.full_name.trim(), licence_number: (d.licence_number ?? '').trim() || null,
           date_of_birth: d.date_of_birth || null, licence_issued_on: d.licence_issued_on || null,
+          // 195: sent only when asked; otherwise the saved categories stay as they are.
+          ...(needLicence ? { licence_categories: d.licence_categories ?? [] } : {}),
         })),
       } })
       if (sent.ok && sent.queued) { setQueued(true); return }
@@ -192,13 +208,34 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
               <input className="input" type="date" data-testid={`checkin-driver-${i + 1}-licence-date`} value={d.licence_issued_on ?? ''} disabled={locked || busy}
                 onChange={(e) => setDriver(i, 'licence_issued_on', e.target.value)} />
             </label>
+            {needLicence && (
+              <fieldset data-testid={`checkin-driver-${i + 1}-categories`} style={{ gridColumn: '1 / -1', border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <legend style={{ fontSize: 14, fontWeight: 500, padding: 0, marginBottom: 6 }}>
+                  {t('licenceCategories.question', { need: needLicence })}<span style={{ color: 'rgb(var(--danger))' }}> *</span>
+                </legend>
+                <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
+                  {LICENCE_CATEGORIES.map((cat) => (
+                    <label key={cat} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, minHeight: 32 }}>
+                      <input type="checkbox" data-testid={`checkin-driver-${i + 1}-cat-${cat}`} disabled={locked || busy}
+                        checked={(d.licence_categories ?? []).includes(cat)} onChange={() => toggleCategory(i, cat)} />
+                      {cat}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             {onDate && (() => {
-              const c = checkDriver(rules, { date_of_birth: d.date_of_birth || null, licence_issued_on: d.licence_issued_on || null }, onDate)
+              const c = checkDriver(rules, {
+                date_of_birth: d.date_of_birth || null, licence_issued_on: d.licence_issued_on || null,
+                // Not ticked yet is not a warning: the form asks for it on send.
+                licence_categories: needLicence && (d.licence_categories ?? []).length ? d.licence_categories : null,
+              }, onDate)
               if (c.status !== 'fail') return null
               return (
                 <p role="alert" data-testid={`checkin-driver-${i + 1}-warning`} style={{ gridColumn: '1 / -1', margin: 0, padding: '8px 12px', borderRadius: 'var(--radius)', background: 'rgb(var(--warning) / 0.12)', color: 'rgb(var(--text))', fontSize: 14 }}>
                   {c.reasons.map((r) => r === 'too_young' ? t('eligibility.tooYoung', { min: rules.min_age ?? 0 })
                     : r === 'too_old' ? t('eligibility.tooOld', { max: rules.max_age ?? 0 })
+                    : r === 'licence_category' ? t('eligibility.licenceCategory', { need: needLicence ?? 'B' })
                     : t('eligibility.licenceTooNew', { years: rules.min_licence_years ?? 0 })).join(' ')}{' '}
                   {t('eligibility.contactUs')}
                 </p>

@@ -18,6 +18,9 @@ export interface TotalParts {
   importedTotal?: unknown     // total from an import file; used only when above 0
   /** Manual booking discount (migration 174): off the rental, only where the total is worked out here (lines / calculated). */
   manualDiscount?: { type: unknown; value: unknown } | null
+  /** One-way fee (194/195): added where the total is worked out here (lines / calculated); an agreed
+   *  price is the full amount, and a confirmed request already includes it. */
+  oneWayFee?: unknown
 }
 
 /** Money the manual booking discount takes off this rental (0 when none or not valid). */
@@ -56,11 +59,12 @@ export function bookingTotal(p: TotalParts): { amount: number | null; source: To
   // The manual discount (174) counts only here, where the rental is known.
   const discount = manualDiscountAmount(p.manualDiscount, rental)
   const d = discount > 0 ? { discount } : {}
-  if (p.savedLinesTotal != null && rental != null) return { amount: round2(rental + p.savedLinesTotal - discount), source: 'lines', ...d }
+  const oneWay = money(p.oneWayFee) ?? 0
+  if (p.savedLinesTotal != null && rental != null) return { amount: round2(rental + p.savedLinesTotal - discount + oneWay), source: 'lines', ...d }
   const imported = money(p.importedTotal)
   if (imported != null && imported > 0) return { amount: imported, source: 'imported' }
   const calculated = money(p.calculated)
-  if (calculated != null) return { amount: round2(Math.max(0, calculated - discount)), source: 'calculated', ...d }
+  if (calculated != null) return { amount: round2(Math.max(0, calculated - discount) + oneWay), source: 'calculated', ...d }
   return { amount: null, source: 'none' }
 }
 
@@ -100,6 +104,7 @@ type BookingRow = {
   id: string; booking_number: string | null; status?: string | null; vehicle_id: string | null; pickup_at: string | null; return_at: string | null
   agreed_price: unknown; import_total: unknown; source_type?: string | null; request: Record<string, unknown> | null
   discount_type?: string | null; discount_value?: unknown; discount_note?: string | null
+  one_way_fee?: unknown
 }
 
 const validTz = (tz: unknown) => {
@@ -127,7 +132,7 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
   // Only for a period: with `only`, the dates are empty and not used.
   const slack = (d: string, days: number) => new Date(Date.parse(`${d}T00:00:00Z`) + days * 86_400_000).toISOString()
   let query = supabase.from('bookings')
-    .select('id, booking_number, status, vehicle_id, pickup_at, return_at, agreed_price, discount_type, discount_value, discount_note, source_type, import_total:source_metadata->raw->>total, request:staff_metadata->booking_request')
+    .select('id, booking_number, status, vehicle_id, pickup_at, return_at, agreed_price, discount_type, discount_value, discount_note, one_way_fee, source_type, import_total:source_metadata->raw->>total, request:staff_metadata->booking_request')
     .eq('company_id', companyId)
   query = bookingIds
     ? query.in('id', bookingIds.length ? bookingIds : ['00000000-0000-0000-0000-000000000000'])
@@ -177,7 +182,7 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
     }
     const manual = (b.discount_type === 'percent' || b.discount_type === 'amount') && Number(b.discount_value) > 0
       ? { type: b.discount_type as 'percent' | 'amount', value: Number(b.discount_value), note: b.discount_note ?? null } : null
-    const parts: TotalParts = { confirmedPrice: req?.final_price, savedLinesTotal: saved, rental, calculated, importedTotal: importedTotalOf(b.source_type, b.import_total), manualDiscount: manual }
+    const parts: TotalParts = { confirmedPrice: req?.final_price, savedLinesTotal: saved, rental, calculated, importedTotal: importedTotalOf(b.source_type, b.import_total), manualDiscount: manual, oneWayFee: b.one_way_fee }
     const t = bookingTotal({ ...parts, agreedPrice: b.agreed_price })
     const nights = Math.max(0, Math.round((Date.parse(`${returnDate}T00:00:00Z`) - Date.parse(`${pickupDate}T00:00:00Z`)) / 86_400_000))
     return {

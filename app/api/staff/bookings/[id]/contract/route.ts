@@ -39,6 +39,7 @@ interface Ctx {
     staff_metadata: Record<string, unknown> | null
     agreed_price: number | string | null
     discount_type: string | null; discount_value: number | string | null; discount_note: string | null
+    one_way_fee?: number | string | null
   }
   variant: 'individual' | 'company'
   renter: Record<string, unknown> | null
@@ -59,7 +60,7 @@ async function context(id: string): Promise<Ctx | NextResponse> {
 
   const [{ data: booking }, { data: renter }, { data: settings }] = await Promise.all([
     supabase.from('bookings')
-      .select('id, booking_number, status, pickup_at, return_at, vehicle_id, customer_name, customer_email, customer_phone, staff_metadata, agreed_price, discount_type, discount_value, discount_note, pickup_site:company_locations!pickup_location_id(name, address), return_site:company_locations!return_location_id(name, address)')
+      .select('id, booking_number, status, pickup_at, return_at, vehicle_id, customer_name, customer_email, customer_phone, staff_metadata, agreed_price, discount_type, discount_value, discount_note, one_way_fee, pickup_site:company_locations!pickup_location_id(name, address), return_site:company_locations!return_location_id(name, address)')
       .eq('id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('booking_renters').select('*').eq('booking_id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('company_settings')
@@ -86,11 +87,16 @@ async function context(id: string): Promise<Ctx | NextResponse> {
 async function driversBlocked(ctx: Ctx): Promise<boolean> {
   const [{ data: s }, { data: drivers }] = await Promise.all([
     ctx.supabase.from('company_settings').select(`company_timezone, ${DRIVER_RULE_COLUMNS.join(', ')}`).eq('id', ctx.companyId).maybeSingle(),
-    ctx.supabase.from('booking_drivers').select('date_of_birth, licence_issued_on, override_reason')
+    ctx.supabase.from('booking_drivers').select('date_of_birth, licence_issued_on, licence_categories, override_reason')
       .eq('booking_id', ctx.booking.id).eq('company_id', ctx.companyId),
   ])
   const settings = (s ?? {}) as Record<string, unknown>
-  const rules = effectiveRules(settings)
+  // 195: the van's weight says which licence it needs.
+  const vehicleId = ctx.booking.vehicle_id
+  const v = vehicleId
+    ? (await ctx.supabase.from('vehicles').select('max_weight_kg').eq('id', vehicleId).eq('company_id', ctx.companyId).maybeSingle()).data
+    : null
+  const rules = effectiveRules(settings, (v?.max_weight_kg as number | null) ?? null)
   const onDate = pickupDate(ctx.booking.pickup_at, settings.company_timezone as string | null)
   if (!hasRules(rules) || !onDate) return false
   return (drivers ?? []).some((d) => blocksHandover(checkDriver(rules, d, onDate), d.override_reason as string | null))
@@ -201,6 +207,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
 /** Builds the contract source from the booking and fills in the standard values. */
 const DISCOUNT_LABEL: Record<string, string> = { en: 'Discount', de: 'Rabatt', sk: 'Zľava', pl: 'Rabat', cs: 'Sleva' }
+const ONE_WAY_LABEL: Record<string, string> = { en: 'One-way', de: 'Einweg', sk: 'Jednosmerný prenájom', pl: 'W jedną stronę', cs: 'Jednosměrný pronájem' }
 
 async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unknown> | null): Promise<ContractValues> {
   const { supabase, companyId, booking, settings } = ctx
@@ -296,6 +303,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
       rental: rental?.amount ?? null,
       calculated: q.ok ? q.total : null,
       manualDiscount: booking.discount_type ? { type: booking.discount_type, value: booking.discount_value } : null,
+      oneWayFee: booking.one_way_fee,
     })
     total = worth.amount
     // Manual booking discount (174): a line when it counted in the total.
@@ -305,6 +313,14 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     }
   } else {
     total = bookingTotal({ agreedPrice: booking.agreed_price }).amount
+  }
+  // One-way fee (194/195): its own line, "One-way: A → B"; the total above already counts it.
+  const oneWayFee = Number(booking.one_way_fee)
+  if (booking.one_way_fee != null && oneWayFee > 0) {
+    const siteName = (key: 'pickup_site' | 'return_site') => site((booking as unknown as Record<string, unknown>)[key])?.name ?? ''
+    const sites = [siteName('pickup_site'), siteName('return_site')].filter(Boolean).join(' → ')
+    const label = ONE_WAY_LABEL[locale] ?? ONE_WAY_LABEL.en
+    lines.push({ kind: 'one_way', code: null, name: sites ? `${label}: ${sites}` : label, qty: 1, amount: Math.round(oneWayFee * 100) / 100 })
   }
 
   // Terms: the version the guest accepted with the request, else the current one.

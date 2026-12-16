@@ -19,6 +19,7 @@ interface Vehicle {
   name: string;
   registration_plate: string;
   status: string;
+  home_location_id?: string | null; // 194: null = at every site
 }
 
 /** Format a local date + a "HH:MM[:SS]" time string into a datetime-local value. */
@@ -53,6 +54,13 @@ export default function NewBookingPage() {
   const [permissionCheckComplete, setPermissionCheckComplete] = useState(false);
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  // Locations (194/195): with 2+ active sites, staff pick where the trip starts and ends; a one-way
+  // pair's price is saved on the booking and added to its total (lib/finance/bookingTotal.ts).
+  const [sites, setSites] = useState<{ id: string; name: string }[]>([]);
+  const [siteFees, setSiteFees] = useState<{ from_location_id: string; to_location_id: string; fee: number }[]>([]);
+  const [pickupSite, setPickupSite] = useState("");
+  const [returnSite, setReturnSite] = useState("");
+  const [currency, setCurrency] = useState("EUR");
   const [formData, setFormData] = useState({
     pickup_at: "",
     return_at: "",
@@ -128,6 +136,46 @@ export default function NewBookingPage() {
       .then(({ data }) => setFamilyClients((data ?? []) as FlaggedClient[]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [companyId]);
+
+  useEffect(() => {
+    if (!companyId) return;
+    let alive = true;
+    Promise.all([
+      supabase.from("company_locations").select("id, name").eq("company_id", companyId).eq("active", true).order("sort_order").order("name"),
+      supabase.from("company_location_fees").select("from_location_id, to_location_id, fee").eq("company_id", companyId),
+      supabase.from("company_settings").select("booking_currency").eq("id", companyId).maybeSingle(),
+    ]).then(([{ data: s }, { data: f }, { data: cs }]) => {
+      if (!alive) return;
+      setSites((s ?? []) as { id: string; name: string }[]);
+      setSiteFees(((f ?? []) as { from_location_id: string; to_location_id: string; fee: number }[]).map((x) => ({ ...x, fee: Number(x.fee) })));
+      setCurrency((cs as { booking_currency?: string | null } | null)?.booking_currency || "EUR");
+    });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId]);
+
+  const sitesOn = sites.length >= 2;
+  const returnChoices = pickupSite
+    ? sites.filter((l) => l.id === pickupSite || siteFees.some((p) => p.from_location_id === pickupSite && p.to_location_id === l.id))
+    : [];
+  const pairFee = pickupSite && returnSite && pickupSite !== returnSite
+    ? siteFees.find((p) => p.from_location_id === pickupSite && p.to_location_id === returnSite)?.fee ?? null
+    : null;
+  const shownVehicles = sitesOn && pickupSite
+    ? vehicles.filter((v) => !v.home_location_id || v.home_location_id === pickupSite)
+    : vehicles;
+  const moneyText = (n: number) => {
+    try { return new Intl.NumberFormat(locale, { style: "currency", currency }).format(n); } catch { return `${n} ${currency}`; }
+  };
+  const choosePickupSite = (id: string) => {
+    setPickupSite(id);
+    setReturnSite(id); // a round trip unless staff pick another return site
+    // A van based at another site is not offered here.
+    setFormData((prev) => {
+      const v = vehicles.find((x) => x.id === prev.vehicle_id);
+      return v && id && v.home_location_id && v.home_location_id !== id ? { ...prev, vehicle_id: "" } : prev;
+    });
+  };
 
   const checkAdminAccess = async () => {
     try {
@@ -351,6 +399,11 @@ export default function NewBookingPage() {
             staff_metadata: { extras },
             customer_id: customerId,
             agreed_price: agreedPrice === null ? null : Math.round(agreedPrice * 100) / 100,
+            ...(sitesOn && pickupSite ? {
+              pickup_location_id: pickupSite,
+              return_location_id: returnSite || pickupSite,
+              one_way_fee: pairFee != null && pairFee > 0 ? pairFee : null,
+            } : {}),
             // Free stay (179): the database makes it one for a friends & family client.
             ...(familyMatch ? { free_stay_deposit: askDeposit } : {}),
           },
@@ -502,6 +555,34 @@ export default function NewBookingPage() {
                   />
                 </div>
 
+                {sitesOn && (
+                  <div data-testid="booking-new-sites" data-fee={pairFee ?? ""} style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "var(--space-4)" }}>
+                    <div>
+                      <label htmlFor="pickup_site" className="label">{t("sites.pickup")}</label>
+                      <select id="pickup_site" className="input" data-testid="booking-new-site-pickup" value={pickupSite}
+                        onChange={(e) => choosePickupSite(e.target.value)} style={{ width: "100%" }}>
+                        <option value="">{t("sites.none")}</option>
+                        {sites.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="return_site" className="label">{t("sites.return")}</label>
+                      <select id="return_site" className="input" data-testid="booking-new-site-return" value={returnSite}
+                        disabled={!pickupSite} onChange={(e) => setReturnSite(e.target.value)} style={{ width: "100%" }}>
+                        {!pickupSite && <option value="">{t("sites.none")}</option>}
+                        {returnChoices.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                      </select>
+                    </div>
+                    {pairFee != null && pairFee > 0 && (
+                      <p className="helper-text" data-testid="booking-new-sites-fee" style={{ gridColumn: "1 / -1", margin: 0 }}>
+                        {formData.agreed_price.trim()
+                          ? t("sites.feeWithAgreed", { fee: moneyText(pairFee) })
+                          : t("sites.fee", { fee: moneyText(pairFee) })}
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 <div>
                   <label htmlFor="vehicle_id" className="label">
                     {t("fields.vehicleOptional")}
@@ -515,7 +596,7 @@ export default function NewBookingPage() {
                     style={{ width: "100%" }}
                   >
                     <option value="">{t("vehicle.unassigned")}</option>
-                    {vehicles.map((vehicle) => (
+                    {shownVehicles.map((vehicle) => (
                       <option key={vehicle.id} value={vehicle.id}>
                         {vehicle.name}{vehicle.registration_plate ? ` (${vehicle.registration_plate})` : ''}
                       </option>
