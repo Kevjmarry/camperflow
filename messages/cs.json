@@ -1070,7 +1070,14 @@
         },
         "dncWarning": "Klient s tímto e-mailem nebo telefonem je označen „nepronajímat / nekontaktovat“.",
         "familyNote": "Přátelé a rodina: tato rezervace bude zvláštní dohoda (začíná na 0; manažer může nastavit sníženou cenu; nic o platbě se neposílá automaticky).",
-        "askDeposit": "Vyžádat kauci"
+        "askDeposit": "Vyžádat kauci",
+        "sites": {
+          "pickup": "Místo vyzvednutí",
+          "return": "Místo vrácení",
+          "none": "Nevybráno",
+          "fee": "Cena za jednosměrnou cestu pro tuto dvojici: {fee}. Připočte se k ceně rezervace.",
+          "feeWithAgreed": "Cena za jednosměrnou cestu pro tuto dvojici: {fee}. Dohodnutá cena je celková částka, poplatek se k ní nepřipočítá."
+        }
       }
     },
     "vehicles": {
@@ -4432,7 +4439,11 @@
       "tooYoung": "Řidiči musí mít v den převzetí alespoň {min} let.",
       "tooOld": "Řidiči mohou mít v den převzetí nejvýše {max} let.",
       "licenceTooNew": "Řidiči musí vlastnit řidičský průkaz alespoň {years} let.",
-      "contactUs": "Před převzetím nás prosím kontaktujte."
+      "contactUs": "Před převzetím nás prosím kontaktujte.",
+      "licenceCategory": "Toto vozidlo vyžaduje řidičské oprávnění skupiny {need}."
+    },
+    "licenceCategories": {
+      "question": "Skupiny řidičského oprávnění (toto vozidlo vyžaduje {need})"
     }
   },
   "bookingRenter": {
@@ -4460,7 +4471,8 @@
       "noEmail": "Tato rezervace nemá e-mail hosta."
     },
     "fillIn": "Vyplnit",
-    "helper": "Pro smlouvu: adresa a doklad nájemce a všichni řidiči s řidičským průkazem. Vyplňte sami nebo pošlete hostovi odkaz na check-in."
+    "helper": "Pro smlouvu: adresa a doklad nájemce a všichni řidiči s řidičským průkazem. Vyplňte sami nebo pošlete hostovi odkaz na check-in.",
+    "licenceCategories": "Skupiny řidičského oprávnění (vozidlo vyžaduje {need}):"
   },
   "checkinEmail": {
     "subject": "Váš online check-in – {company}",
@@ -5026,7 +5038,10 @@
     "overrideRemoved": "Schválení zrušeno.",
     "ruleMinAge": "min. věk {n}",
     "ruleMaxAge": "max. věk {n}",
-    "ruleLicence": "průkaz {n}+ let"
+    "ruleLicence": "průkaz {n}+ let",
+    "licenceCategory": "nemá řidičské oprávnění skupiny {need}.",
+    "missingCategories": "– chybí skupiny řidičského oprávnění (vozidlo vyžaduje {need}).",
+    "ruleCategory": "skupina {need}"
   },
   "driverRequirements": {
     "title": "Požadavky na řidiče",
@@ -7164,7 +7179,7 @@
       "pickup": "Převzetí v",
       "return": "Vrácení v",
       "none": "– nenastaveno –",
-      "suggested": "Cena za jednosměrnou cestu pro tuto dvojici: {fee}. Cena rezervace se automaticky nemění.",
+      "suggested": "Cena za jednosměrnou cestu pro tuto dvojici: {fee}. Připočte se k ceně rezervace (kromě dohodnuté ceny).",
       "noPairPrice": "Pro tuto dvojici není nastavena cena.",
       "save": "Uložit místa",
       "cancel": "Zrušit",

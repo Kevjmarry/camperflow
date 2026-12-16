@@ -1070,7 +1070,14 @@
         },
         "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert.",
         "familyNote": "Freunde & Familie: Diese Buchung wird eine Sondervereinbarung (beginnt bei 0; ein Manager kann einen reduzierten Preis festlegen; zur Zahlung wird nichts automatisch verschickt).",
-        "askDeposit": "Kaution anfordern"
+        "askDeposit": "Kaution anfordern",
+        "sites": {
+          "pickup": "Abholstation",
+          "return": "Rückgabestation",
+          "none": "Nicht gewählt",
+          "fee": "Einwegpreis für dieses Paar: {fee}. Er wird zum Buchungsbetrag addiert.",
+          "feeWithAgreed": "Einwegpreis für dieses Paar: {fee}. Der vereinbarte Preis ist der Gesamtbetrag, daher wird die Gebühr nicht zusätzlich addiert."
+        }
       }
     },
     "vehicles": {
@@ -4432,7 +4439,11 @@
       "tooYoung": "Fahrer müssen am Abholtag mindestens {min} Jahre alt sein.",
       "tooOld": "Fahrer dürfen am Abholtag höchstens {max} Jahre alt sein.",
       "licenceTooNew": "Fahrer müssen ihren Führerschein seit mindestens {years} Jahren besitzen.",
-      "contactUs": "Bitte kontaktieren Sie uns vor der Abholung."
+      "contactUs": "Bitte kontaktieren Sie uns vor der Abholung.",
+      "licenceCategory": "Für dieses Fahrzeug ist ein Führerschein der Klasse {need} nötig."
+    },
+    "licenceCategories": {
+      "question": "Führerscheinklassen (dieses Fahrzeug braucht {need})"
     }
   },
   "bookingRenter": {
@@ -4460,7 +4471,8 @@
       "noEmail": "Diese Buchung hat keine E-Mail-Adresse des Gastes."
     },
     "fillIn": "Ausfüllen",
-    "helper": "Für den Vertrag: Adresse und Ausweis des Mieters sowie alle Fahrer mit Führerschein. Selbst ausfüllen oder dem Gast den Check-in-Link senden."
+    "helper": "Für den Vertrag: Adresse und Ausweis des Mieters sowie alle Fahrer mit Führerschein. Selbst ausfüllen oder dem Gast den Check-in-Link senden.",
+    "licenceCategories": "Führerscheinklassen (Fahrzeug braucht {need}):"
   },
   "checkinEmail": {
     "subject": "Ihr Online-Check-in – {company}",
@@ -5026,7 +5038,10 @@
     "overrideRemoved": "Genehmigung entfernt.",
     "ruleMinAge": "Mindestalter {n}",
     "ruleMaxAge": "Höchstalter {n}",
-    "ruleLicence": "Führerschein {n}+ Jahre"
+    "ruleLicence": "Führerschein {n}+ Jahre",
+    "licenceCategory": "hat keinen Führerschein der Klasse {need}.",
+    "missingCategories": "– Führerscheinklassen fehlen (dieses Fahrzeug braucht {need}).",
+    "ruleCategory": "Klasse {need}"
   },
   "driverRequirements": {
     "title": "Fahreranforderungen",
@@ -7164,7 +7179,7 @@
       "pickup": "Abholung in",
       "return": "Rückgabe in",
       "none": "– nicht festgelegt –",
-      "suggested": "Einwegpreis für dieses Paar: {fee}. Der Buchungspreis wird nicht automatisch geändert.",
+      "suggested": "Einwegpreis für dieses Paar: {fee}. Er wird zum Buchungsbetrag addiert (außer bei einem vereinbarten Preis).",
       "noPairPrice": "Für dieses Paar ist kein Einwegpreis festgelegt.",
       "save": "Standorte speichern",
       "cancel": "Abbrechen",

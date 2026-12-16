@@ -1070,7 +1070,14 @@
         },
         "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”.",
         "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie specjalnym porozumieniem (zaczyna się od 0; menedżer może ustawić obniżoną cenę; nic dotyczącego płatności nie jest wysyłane automatycznie).",
-        "askDeposit": "Zażądaj kaucji"
+        "askDeposit": "Zażądaj kaucji",
+        "sites": {
+          "pickup": "Miejsce odbioru",
+          "return": "Miejsce zwrotu",
+          "none": "Nie wybrano",
+          "fee": "Cena w jedną stronę dla tej pary: {fee}. Doliczana do kwoty rezerwacji.",
+          "feeWithAgreed": "Cena w jedną stronę dla tej pary: {fee}. Uzgodniona cena to pełna kwota, więc opłata nie jest doliczana."
+        }
       }
     },
     "vehicles": {
@@ -4432,7 +4439,11 @@
       "tooYoung": "Kierowcy muszą mieć w dniu odbioru co najmniej {min} lat.",
       "tooOld": "Kierowcy mogą mieć w dniu odbioru najwyżej {max} lat.",
       "licenceTooNew": "Kierowcy muszą mieć prawo jazdy od co najmniej {years} lat.",
-      "contactUs": "Skontaktuj się z nami przed odbiorem."
+      "contactUs": "Skontaktuj się z nami przed odbiorem.",
+      "licenceCategory": "Ten pojazd wymaga prawa jazdy kategorii {need}."
+    },
+    "licenceCategories": {
+      "question": "Kategorie prawa jazdy (ten pojazd wymaga {need})"
     }
   },
   "bookingRenter": {
@@ -4460,7 +4471,8 @@
       "noEmail": "Ta rezerwacja nie ma adresu e-mail gościa."
     },
     "fillIn": "Wypełnij",
-    "helper": "Do umowy: adres i dokument najemcy oraz wszyscy kierowcy z prawem jazdy. Wypełnij sam lub wyślij gościowi link do odprawy."
+    "helper": "Do umowy: adres i dokument najemcy oraz wszyscy kierowcy z prawem jazdy. Wypełnij sam lub wyślij gościowi link do odprawy.",
+    "licenceCategories": "Kategorie prawa jazdy (pojazd wymaga {need}):"
   },
   "checkinEmail": {
     "subject": "Twoja odprawa online – {company}",
@@ -5026,7 +5038,10 @@
     "overrideRemoved": "Zatwierdzenie usunięte.",
     "ruleMinAge": "min. wiek {n}",
     "ruleMaxAge": "maks. wiek {n}",
-    "ruleLicence": "prawo jazdy {n}+ lat"
+    "ruleLicence": "prawo jazdy {n}+ lat",
+    "licenceCategory": "nie ma prawa jazdy kategorii {need}.",
+    "missingCategories": "– brak kategorii prawa jazdy (ten pojazd wymaga {need}).",
+    "ruleCategory": "kategoria {need}"
   },
   "driverRequirements": {
     "title": "Wymagania dla kierowców",
@@ -7164,7 +7179,7 @@
       "pickup": "Odbiór w",
       "return": "Zwrot w",
       "none": "– nie ustawiono –",
-      "suggested": "Cena za tę parę: {fee}. Cena rezerwacji nie zmienia się automatycznie.",
+      "suggested": "Cena w jedną stronę dla tej pary: {fee}. Doliczana do kwoty rezerwacji (chyba że ustalono cenę uzgodnioną).",
       "noPairPrice": "Brak ceny dla tej pary.",
       "save": "Zapisz miejsca",
       "cancel": "Anuluj",

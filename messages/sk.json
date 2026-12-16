@@ -1070,7 +1070,14 @@
         },
         "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“.",
         "familyNote": "Priatelia a rodina: táto rezervácia bude osobitná dohoda (začína na 0; manažér môže nastaviť zníženú cenu; nič o platbe sa neposiela automaticky).",
-        "askDeposit": "Vyžiadať kauciu"
+        "askDeposit": "Vyžiadať kauciu",
+        "sites": {
+          "pickup": "Miesto vyzdvihnutia",
+          "return": "Miesto vrátenia",
+          "none": "Nevybrané",
+          "fee": "Cena za jednosmernú cestu pre túto dvojicu: {fee}. Pripočíta sa k cene rezervácie.",
+          "feeWithAgreed": "Cena za jednosmernú cestu pre túto dvojicu: {fee}. Dohodnutá cena je celková suma, poplatok sa k nej nepripočíta."
+        }
       }
     },
     "vehicles": {
@@ -4432,7 +4439,11 @@
       "tooYoung": "Vodiči musia mať v deň prevzatia aspoň {min} rokov.",
       "tooOld": "Vodiči môžu mať v deň prevzatia najviac {max} rokov.",
       "licenceTooNew": "Vodiči musia vlastniť vodičský preukaz aspoň {years} rokov.",
-      "contactUs": "Pred prevzatím nás prosím kontaktujte."
+      "contactUs": "Pred prevzatím nás prosím kontaktujte.",
+      "licenceCategory": "Toto vozidlo vyžaduje vodičské oprávnenie skupiny {need}."
+    },
+    "licenceCategories": {
+      "question": "Skupiny vodičského oprávnenia (toto vozidlo vyžaduje {need})"
     }
   },
   "bookingRenter": {
@@ -4460,7 +4471,8 @@
       "noEmail": "Táto rezervácia nemá e-mail hosťa."
     },
     "fillIn": "Vyplniť",
-    "helper": "Pre zmluvu: adresa a doklad nájomcu a všetci vodiči s vodičským preukazom. Vyplňte sami alebo pošlite hosťovi odkaz na check-in."
+    "helper": "Pre zmluvu: adresa a doklad nájomcu a všetci vodiči s vodičským preukazom. Vyplňte sami alebo pošlite hosťovi odkaz na check-in.",
+    "licenceCategories": "Skupiny vodičského oprávnenia (vozidlo vyžaduje {need}):"
   },
   "checkinEmail": {
     "subject": "Váš online check-in – {company}",
@@ -5026,7 +5038,10 @@
     "overrideRemoved": "Schválenie zrušené.",
     "ruleMinAge": "min. vek {n}",
     "ruleMaxAge": "max. vek {n}",
-    "ruleLicence": "preukaz {n}+ rokov"
+    "ruleLicence": "preukaz {n}+ rokov",
+    "licenceCategory": "nemá vodičské oprávnenie skupiny {need}.",
+    "missingCategories": "– chýbajú skupiny vodičského oprávnenia (vozidlo vyžaduje {need}).",
+    "ruleCategory": "skupina {need}"
   },
   "driverRequirements": {
     "title": "Požiadavky na vodičov",
@@ -7164,7 +7179,7 @@
       "pickup": "Prevzatie v",
       "return": "Vrátenie v",
       "none": "– nenastavené –",
-      "suggested": "Cena za jednosmernú cestu pre túto dvojicu: {fee}. Cena rezervácie sa automaticky nemení.",
+      "suggested": "Cena za jednosmernú cestu pre túto dvojicu: {fee}. Pripočíta sa k cene rezervácie (okrem dohodnutej ceny).",
       "noPairPrice": "Pre túto dvojicu nie je nastavená cena.",
       "save": "Uložiť miesta",
       "cancel": "Zrušiť",

@@ -18,6 +18,7 @@ export const DRIVER_DETAILS_SAVED_EVENT = 'camperflow:driver-details-saved'
 
 type DriverRow = {
   id: string; position: number; full_name: string; date_of_birth: string | null; licence_issued_on: string | null
+  licence_categories: string[] | null // 195
   override_reason: string | null; override_at: string | null
 }
 
@@ -28,6 +29,7 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange }: {
   const supabase = useMemo(() => createClient(), [])
   const [state, setState] = useState<{
     companyId: string; canManage: boolean; settings: Partial<DriverRuleSettings>; onDate: string | null; drivers: DriverRow[]
+    maxWeightKg: number | null // 195: the van's weight says which licence it needs
   } | null>(null)
   const [reasons, setReasons] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
@@ -41,17 +43,22 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange }: {
     const companyId = me.company_id as string
     const [s, b, d] = await Promise.all([
       supabase.from('company_settings').select(`company_timezone, ${DRIVER_RULE_COLUMNS.join(', ')}`).eq('id', companyId).maybeSingle(),
-      supabase.from('bookings').select('pickup_at').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
-      supabase.from('booking_drivers').select('id, position, full_name, date_of_birth, licence_issued_on, override_reason, override_at')
+      supabase.from('bookings').select('pickup_at, vehicle_id').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
+      supabase.from('booking_drivers').select('id, position, full_name, date_of_birth, licence_issued_on, licence_categories, override_reason, override_at')
         .eq('booking_id', bookingId).eq('company_id', companyId).order('position'),
     ])
     const settings = (s.data ?? {}) as Partial<DriverRuleSettings> & { company_timezone?: string | null }
+    const vehicleId = (b.data?.vehicle_id as string | null) ?? null
+    const v = vehicleId
+      ? (await supabase.from('vehicles').select('max_weight_kg').eq('id', vehicleId).eq('company_id', companyId).maybeSingle()).data
+      : null
     setState({
       companyId,
       canManage: me.role === 'admin' || !!me.can_manage,
       settings,
       onDate: pickupDate((b.data?.pickup_at as string | null) ?? null, settings.company_timezone),
       drivers: (d.data ?? []) as DriverRow[],
+      maxWeightKg: (v?.max_weight_kg as number | null) ?? null,
     })
   }, [supabase, bookingId])
 
@@ -62,7 +69,7 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange }: {
     return () => window.removeEventListener(DRIVER_DETAILS_SAVED_EVENT, onSaved)
   }, [load])
 
-  const rules = effectiveRules(state?.settings)
+  const rules = effectiveRules(state?.settings, state?.maxWeightKg)
   const active = !!state && hasRules(rules) && !!state.onDate
   const checks: { row: DriverRow; check: DriverCheck }[] = active
     ? state!.drivers.map((row) => ({ row, check: checkDriver(rules, row, state!.onDate!) }))
@@ -76,8 +83,11 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange }: {
   const reasonText = (c: DriverCheck) => c.reasons.map((r) =>
     r === 'too_young' ? t('tooYoung', { age: c.age ?? 0, min: rules.min_age ?? 0 })
       : r === 'too_old' ? t('tooOld', { age: c.age ?? 0, max: rules.max_age ?? 0 })
+      : r === 'licence_category' ? t('licenceCategory', { need: rules.licence ?? 'B' })
       : t('licenceTooNew', { years: c.licenceYears ?? 0, min: rules.min_licence_years ?? 0 })).join(' ')
-  const missingText = (c: DriverCheck) => c.missing.map((m) => t(m === 'date_of_birth' ? 'missingDob' : 'missingLicenceDate')).join(' ')
+  const missingText = (c: DriverCheck) => c.missing.map((m) => m === 'licence_categories'
+    ? t('missingCategories', { need: rules.licence ?? 'B' })
+    : t(m === 'date_of_birth' ? 'missingDob' : 'missingLicenceDate')).join(' ')
   const fmt = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
   async function setOverride(row: DriverRow, reason: string | null) {
@@ -97,6 +107,7 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange }: {
     rules.min_age != null ? t('ruleMinAge', { n: rules.min_age }) : null,
     rules.max_age != null ? t('ruleMaxAge', { n: rules.max_age }) : null,
     rules.min_licence_years != null ? t('ruleLicence', { n: rules.min_licence_years }) : null,
+    rules.licence && rules.licence !== 'B' ? t('ruleCategory', { need: rules.licence }) : null,
   ].filter(Boolean).join(' · ')
 
   return (
@@ -108,8 +119,10 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange }: {
         <span style={{ fontSize: 12, color: 'rgb(var(--muted))' }}>{rulesLine}</span>
       </div>
       {checks.map(({ row, check }) => {
-        const overridden = check.status === 'fail' && !!row.override_reason
-        const color = check.status === 'ok' || overridden ? '--success' : check.status === 'fail' ? '--danger' : '--warning'
+        // A fail, or missing licence categories for a heavy van (195), needs a manager's override.
+        const needsOverride = check.status === 'fail' || check.missing.includes('licence_categories')
+        const overridden = needsOverride && !!row.override_reason
+        const color = check.status === 'ok' || overridden ? '--success' : needsOverride ? '--danger' : '--warning'
         return (
           <div key={row.id} data-testid={`driver-check-${row.position}`} data-status={overridden ? 'overridden' : check.status}
             style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }}>
@@ -128,7 +141,7 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange }: {
                 )}
               </div>
             )}
-            {check.status === 'fail' && !overridden && (state!.canManage ? (
+            {needsOverride && !overridden && (state!.canManage ? (
               <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
                 <input className="input" style={{ flex: '1 1 220px' }} placeholder={t('reasonPlaceholder')} maxLength={500}
                   data-testid={`driver-override-reason-${row.position}`} value={reasons[row.id] ?? ''} disabled={busy}

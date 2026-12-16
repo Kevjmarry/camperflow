@@ -27,6 +27,7 @@ export interface CheckinDriver {
   licence_number: string | null
   date_of_birth?: string | null      // 113
   licence_issued_on?: string | null  // 113
+  licence_categories?: string[] | null // 195; null = not given
 }
 
 /** What guest_get_checkin returns (null = wrong booking number or token). */
@@ -40,6 +41,8 @@ export interface CheckinData {
   pickup_at?: string | null
   timezone?: string | null
   driver_rules?: { min_age: number | null; max_age: number | null; min_licence_years: number | null } | null
+  /** 195: the licence the van needs, from its weight ('B' = no category question). */
+  required_licence?: 'B' | 'C1' | 'C' | null
 }
 
 /** Path of the guest check-in page (the token is the booking's secret guest access token). */
