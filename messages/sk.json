@@ -7199,5 +7199,9 @@
       "pickupReturn": "Prevzatie a vrátenie",
       "map": "Otvoriť mapu"
     }
+  },
+  "confirmDialog": {
+    "ok": "OK",
+    "cancel": "Zrušiť"
   }
 }

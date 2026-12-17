@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, FormEvent } from "react";
+import { useConfirm } from "@/components/ui/useConfirm";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
@@ -84,6 +85,7 @@ export default function PricingPage() {
   const { company, loading: themeLoading } = useTheme();
   const onlineBooking = useCompanyAddon("online_booking");
   const t = useTranslations("staffPricing");
+  const [confirmDialog, askConfirm] = useConfirm();
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -235,7 +237,7 @@ export default function PricingPage() {
   };
 
   const deleteSeason = async (s: Season) => {
-    if (!company?.id || !window.confirm(t("seasons.confirmDelete", { name: s.name }))) return;
+    if (!company?.id || !(await askConfirm(t("seasons.confirmDelete", { name: s.name }), { danger: true }))) return;
     setBusy(true); setSeasonMsg(null);
     const { error } = await supabase.from("rate_seasons").delete().eq("id", s.id).eq("company_id", company.id);
     setSeasonMsg(error ? { ok: false, text: errorText(error) } : { ok: true, text: t("seasons.deleted") });
@@ -399,6 +401,7 @@ export default function PricingPage() {
 
   return (
     <PageContainer maxWidth="1400px">
+      {confirmDialog}
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
         <div><BackLink href={`/${locale}/staff`}>{t("back")}</BackLink></div>
         <div className="surface page-surface">

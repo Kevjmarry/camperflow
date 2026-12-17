@@ -7199,5 +7199,9 @@
       "pickupReturn": "Pickup and return",
       "map": "Open map"
     }
+  },
+  "confirmDialog": {
+    "ok": "OK",
+    "cancel": "Cancel"
   }
 }

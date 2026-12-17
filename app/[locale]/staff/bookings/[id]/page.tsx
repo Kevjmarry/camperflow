@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, FormEvent, ChangeEvent } from "react";
+import { useConfirm } from "@/components/ui/useConfirm";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -343,6 +344,7 @@ export default function BookingDetailPage() {
   const { locale, id } = useParams<{ locale: string; id: string }>();
   const router = useRouter();
   const t = useTranslations("bookingDetail");
+  const [confirmDialog, askConfirm] = useConfirm();
   const supabase = createClient();
 
   const [canManage, setCanManage] = useState<boolean | null>(null);
@@ -949,7 +951,7 @@ export default function BookingDetailPage() {
         return;
       }
       if (availResult.type === 'sameDay') {
-        if (!window.confirm(availResult.message)) {
+        if (!(await askConfirm(availResult.message))) {
           setSaving(false);
           return;
         }
@@ -1051,7 +1053,7 @@ export default function BookingDetailPage() {
         return;
       }
     }
-    if (!confirm(t("confirm.deleteBooking"))) return;
+    if (!(await askConfirm(t("confirm.deleteBooking"), { danger: true }))) return;
     try {
       setSaving(true);
       const { data: deleteData, error: deleteError } = await supabase
@@ -1428,6 +1430,7 @@ export default function BookingDetailPage() {
 
   return (
     <PageContainer maxWidth="1400px">
+      {confirmDialog}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div>
           <BackLink href={`/${locale}/staff/bookings`}>{t("action.backToBookings")}</BackLink>

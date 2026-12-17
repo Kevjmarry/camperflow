@@ -1,0 +1,97 @@
+import { test, expect } from '@playwright/test';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+
+// Fixes from Epic's Cowork check (2026-12-17):
+//  (a) the widget request form shows no price for closed (blocked) dates and won't send;
+//  (e) deleting a season asks in an in-app dialog, not the browser's confirm box.
+// (b, the Bookingmood return date, is in bookingmood-import.spec.ts.)
+// Demo companies only; the test's block and season are deleted afterwards.
+
+const LOCALE = 'en';
+const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+const BLOCK_LABEL = `E2E closed estimate ${RUN}`;
+const SEASON_NAME = `E2E dialog season ${RUN}`;
+
+// About four months ahead: inside every booking window, clear of today's bookings.
+const ahead = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+const CLOSED_FROM = ahead(120);
+const CLOSED_TO = ahead(127); // block covers CLOSED_FROM .. CLOSED_TO (end exclusive)
+
+let db: SupabaseClient;
+let vehicleId = '';
+
+test.describe.configure({ mode: 'serial' });
+
+test.beforeAll(async () => {
+  db = (await demoStaffClient()).client; // aborts unless the user is in a demo company
+  const { data } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID)
+    .eq('lifecycle_status', 'active').order('name').limit(1);
+  vehicleId = (data?.[0]?.id as string) ?? '';
+});
+
+test.afterAll(async () => {
+  if (!db) return;
+  await db.from('vehicle_blocks').delete().eq('company_id', DEMO_COMPANY_ID).eq('label', BLOCK_LABEL);
+  await db.from('rate_seasons').delete().eq('company_id', DEMO_COMPANY_ID).eq('name', SEASON_NAME);
+});
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } });
+});
+
+test('widget: closed dates show "not available" instead of a price, and the request can\'t be sent', async ({ page }) => {
+  test.skip(!vehicleId, 'the demo company has no active van');
+  await page.goto(`/${LOCALE}/staff`);
+  const res = await page.request.post('/api/staff/vehicle-blocks', {
+    data: { vehicleId, blockType: 'unavailable', label: BLOCK_LABEL, startAt: `${CLOSED_FROM}T00:00:00Z`, endAt: `${CLOSED_TO}T00:00:00Z` },
+  });
+  expect(res.ok(), await res.text()).toBe(true);
+
+  await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
+  await page.getByRole('button', { name: 'Request booking' }).first().click();
+  await expect(page.getByTestId('request-form')).toBeVisible({ timeout: 60_000 });
+  const select = page.locator('#wf-vehicle');
+  if (await select.count()) await select.selectOption(vehicleId);
+  await page.locator('#wf-pickup').fill(ahead(121));
+  await page.locator('#wf-return').fill(ahead(125));
+  await page.getByTestId('request-adults').fill('2');
+
+  await expect(page.getByTestId('wf-dates-taken')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('widget-quote')).toHaveCount(0);
+  await expect(page.getByTestId('request-submit')).toBeDisabled();
+
+  // Free dates after the block: the price is back and the form can be sent.
+  await page.locator('#wf-pickup').fill(ahead(140));
+  await page.locator('#wf-return').fill(ahead(145));
+  await expect(page.getByTestId('wf-dates-taken')).toHaveCount(0);
+  await expect(page.getByTestId('request-submit')).toBeEnabled();
+});
+
+test('deleting a season asks in the app\'s own dialog; Cancel keeps it, OK deletes it', async ({ page }) => {
+  const Y = new Date().getFullYear() + 6;
+  const { data: s, error } = await db.from('rate_seasons')
+    .insert({ company_id: DEMO_COMPANY_ID, name: SEASON_NAME, start_date: `${Y}-01-10`, end_date: `${Y}-01-12` })
+    .select('id').single();
+  expect(error).toBeNull();
+  let dialogs = 0;
+  page.on('dialog', (d) => { dialogs++; void d.dismiss(); }); // the browser's box must not appear
+
+  await page.goto(`/${LOCALE}/staff/pricing#seasons`);
+  const row = page.getByTestId(`season-row-${s!.id}`);
+  await expect(row).toBeVisible({ timeout: 60_000 });
+
+  await row.getByRole('button', { name: 'Delete' }).click();
+  const dialog = page.getByTestId('confirm-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText(SEASON_NAME);
+  await dialog.getByTestId('confirm-cancel').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(row).toBeVisible();
+
+  await row.getByRole('button', { name: 'Delete' }).click();
+  await page.getByTestId('confirm-dialog').getByTestId('confirm-ok').click();
+  await expect(row).toHaveCount(0, { timeout: 30_000 });
+  expect((await db.from('rate_seasons').select('id').eq('id', s!.id).eq('company_id', DEMO_COMPANY_ID)).data ?? []).toHaveLength(0);
+  expect(dialogs).toBe(0);
+});

@@ -35,6 +35,14 @@ test('import totals: cents for Bookingmood only', () => {
   expect(buildImportPreview(csv, 'bookingmood_csv')[0].normalized?.totalPrice).toBe(1330);
 });
 
+test("the return date is Bookingmood's end date (the check-out day), not a day earlier", () => {
+  const csv = 'external_id,reference,status,product,start_date,end_date,total,currency,contacts\n'
+    + `${SOURCE_ID}-d,R-d,confirmed,Van,2031-06-21,2031-06-28,100000,EUR,"[{""name"":""E2E Guest""}]"\n`;
+  const n = buildImportPreview(csv, 'bookingmood_csv')[0].normalized;
+  expect(n?.pickupAt.slice(0, 10)).toBe('2031-06-21');
+  expect(n?.returnAt.slice(0, 10)).toBe('2031-06-28');
+});
+
 test('a Bookingmood booking without a phone imports, and its total shows in euros', async ({ page }) => {
   const { data: van } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name').limit(1).single();
   const csv = 'external_id,reference,status,product,start_date,end_date,total,currency,contacts\n'

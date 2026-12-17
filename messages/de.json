@@ -7199,5 +7199,9 @@
       "pickupReturn": "Abholung und Rückgabe",
       "map": "Karte öffnen"
     }
+  },
+  "confirmDialog": {
+    "ok": "OK",
+    "cancel": "Abbrechen"
   }
 }
