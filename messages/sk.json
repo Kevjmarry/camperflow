@@ -4004,6 +4004,7 @@
     "vehicle": "Vozidlo",
     "dates": "Dátumy",
     "nights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
+    "days": "{count, plural, one {# deň} few {# dni} other {# dní}}",
     "package": "Balík",
     "extras": "Doplnky",
     "estimate": "Odhad hosťa",

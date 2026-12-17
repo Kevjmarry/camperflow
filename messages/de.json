@@ -4004,6 +4004,7 @@
     "vehicle": "Fahrzeug",
     "dates": "Daten",
     "nights": "{count, plural, one {# Nacht} other {# Nächte}}",
+    "days": "{count, plural, one {# Tag} other {# Tage}}",
     "package": "Paket",
     "extras": "Extras",
     "estimate": "Schätzung des Gastes",

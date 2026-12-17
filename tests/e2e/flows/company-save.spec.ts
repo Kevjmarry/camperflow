@@ -100,6 +100,8 @@ test('the open tab is kept in the address, so a reload stays on it', async ({ pa
 test('leaving through a menu link with unsaved changes asks first', async ({ page }) => {
   await openCompany(page);
   await page.locator('#name').fill(`${original.companies.name} (unsaved e2e)`);
+  // The leave check is set up once the page knows about the change: wait for that, not a race.
+  await expect(page.getByTestId('company-save-bar')).toHaveAttribute('data-dirty', 'true');
   let message = '';
   page.once('dialog', (d) => { message = d.message(); void d.dismiss(); });
   await page.locator(`a[href="/${LOCALE}/staff"]`).first().click();
