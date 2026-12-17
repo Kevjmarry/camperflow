@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID, E2E_BOOKING_PREFIX } from '../fixtures/demo-guard';
@@ -177,4 +179,14 @@ test('the extras catalogue lives on Pricing only (no old pointer on the Company 
   await expect(page.getByTestId('extras-pricing-link')).toHaveCount(0);
   await page.goto(`/${LOCALE}/staff/pricing#extras`);
   await expect(page.getByTestId('extras-catalog')).toBeVisible({ timeout: 15_000 });
+});
+
+test('the decline e-mail has its own subject, in every language (not the "request received" one)', () => {
+  // Epic's test 2026-12-17: a decline looked like the confirmation of receipt in the inbox.
+  for (const lang of ['en', 'sk', 'cs', 'de', 'pl']) {
+    const m = JSON.parse(readFileSync(join(process.cwd(), 'messages', `${lang}.json`), 'utf8')).bookingRequestEmail;
+    expect(m.declinedSubject, lang).toContain('{company}');
+    expect(m.declinedSubject, lang).not.toBe(m.subject);
+    expect(m.declinedSubject, lang).not.toBe(m.confirmedSubject);
+  }
 });

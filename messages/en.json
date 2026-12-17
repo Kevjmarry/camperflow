@@ -3981,7 +3981,7 @@
     "confirmedSubject": "Your booking is confirmed – {company}",
     "confirmedIntro": "Good news: {company} has confirmed your booking.",
     "confirmedOutro": "We look forward to welcoming you. Reply to this email if you have any questions.",
-    "declinedSubject": "Your booking request – {company}",
+    "declinedSubject": "Your booking request was declined – {company}",
     "declinedIntro": "Unfortunately {company} cannot accept your request for {vehicle} from {pickup} to {return}.",
     "declinedOutro": "The dates are no longer held for you. You are welcome to send a new request for other dates."
   },

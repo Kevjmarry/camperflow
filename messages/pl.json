@@ -3979,7 +3979,7 @@
     "confirmedSubject": "Twoja rezerwacja jest potwierdzona – {company}",
     "confirmedIntro": "Dobra wiadomość: {company} potwierdziła Twoją rezerwację.",
     "confirmedOutro": "Cieszymy się na Twój przyjazd. Jeśli masz pytania, odpowiedz na tę wiadomość.",
-    "declinedSubject": "Twoja prośba o rezerwację – {company}",
+    "declinedSubject": "Twoja prośba o rezerwację została odrzucona – {company}",
     "declinedIntro": "Niestety {company} nie może przyjąć Twojej prośby o {vehicle} od {pickup} do {return}.",
     "declinedOutro": "Terminy nie są już dla Ciebie zarezerwowane. Zapraszamy do wysłania nowej prośby na inne terminy.",
     "checkinCta": "Oszczędź czas przy odbiorze – uzupełnij dane online:",

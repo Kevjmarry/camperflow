@@ -3979,7 +3979,7 @@
     "confirmedSubject": "Ihre Buchung ist bestätigt – {company}",
     "confirmedIntro": "Gute Nachricht: {company} hat Ihre Buchung bestätigt.",
     "confirmedOutro": "Wir freuen uns auf Sie. Antworten Sie einfach auf diese E-Mail, wenn Sie Fragen haben.",
-    "declinedSubject": "Ihre Buchungsanfrage – {company}",
+    "declinedSubject": "Ihre Buchungsanfrage wurde abgelehnt – {company}",
     "declinedIntro": "Leider kann {company} Ihre Anfrage für {vehicle} vom {pickup} bis {return} nicht annehmen.",
     "declinedOutro": "Die Daten sind nicht mehr für Sie reserviert. Gerne können Sie eine neue Anfrage für andere Daten senden.",
     "checkinCta": "Sparen Sie Zeit bei der Übergabe – füllen Sie Ihre Angaben online aus:",
