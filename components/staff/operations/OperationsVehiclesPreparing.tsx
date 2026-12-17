@@ -35,7 +35,7 @@ function StatusChip({ label, severity }: { label: string; severity: 'critical' |
     <span
       style={{
         display: 'inline-flex',
-        fontSize: '11px',
+        fontSize: '12px',
         fontWeight: 500,
         borderRadius: '4px',
         padding: '3px 8px',

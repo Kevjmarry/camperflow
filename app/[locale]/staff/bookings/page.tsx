@@ -1059,7 +1059,7 @@ setDateFrom('');
                                   userSelect: 'none',
                                 }}
                               >
-                                <span style={{ fontSize: '11px', color: 'rgb(var(--muted))' }}>
+                                <span style={{ fontSize: '12px', color: 'rgb(var(--muted))' }}>
                                   {isExpanded ? '▾' : '▸'}
                                 </span>
                                 {year}
@@ -1101,7 +1101,7 @@ setDateFrom('');
                                   <td style={td}>{formatDate(bl.endAt)}</td>
                                   <td style={tdMuted}>—</td>
                                   <td style={td}>
-                                    <span style={{ ...getStatusChipStyle('blocked'), fontSize: '11px' }}>
+                                    <span style={{ ...getStatusChipStyle('blocked'), fontSize: '12px' }}>
                                       {!canManage && `${BLOCK_TYPE_ICON[bl.blockType ?? ''] ?? '⛔'} `}{tBlockTypes((bl.blockType ?? 'unavailable') as any)}
                                     </span>
                                   </td>
@@ -1114,7 +1114,7 @@ setDateFrom('');
                                     {canManage
                                       ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                                           {bl.sourceType && bl.sourceType !== 'manual' && (
-                                            <span style={{ fontSize: '11px', color: 'rgb(var(--muted))' }}>
+                                            <span style={{ fontSize: '12px', color: 'rgb(var(--muted))' }}>
                                               {bl.syncLocked ? t("blockEditedLabel") : t("blockImportedLabel")}
                                             </span>
                                           )}
@@ -1216,7 +1216,7 @@ setDateFrom('');
                           marginBottom: isExpanded ? 'var(--space-3)' : 0,
                         }}
                       >
-                        <span style={{ fontSize: '11px', color: 'rgb(var(--muted))' }}>
+                        <span style={{ fontSize: '12px', color: 'rgb(var(--muted))' }}>
                           {isExpanded ? '▾' : '▸'}
                         </span>
                         {year}
@@ -1247,14 +1247,14 @@ setDateFrom('');
                           {canManage ? (
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                               {bl.sourceType && bl.sourceType !== 'manual' && (
-                                <span style={{ fontSize: '11px', padding: '2px 6px', borderRadius: '4px', background: 'rgb(var(--muted) / 0.12)', color: 'rgb(var(--muted))', fontWeight: 500 }}>
+                                <span style={{ fontSize: '12px', padding: '2px 6px', borderRadius: '4px', background: 'rgb(var(--muted) / 0.12)', color: 'rgb(var(--muted))', fontWeight: 500 }}>
                                   {bl.syncLocked ? t("blockEditedLabel") : t("blockImportedLabel")}
                                 </span>
                               )}
                               <button type="button" className="tap-area" onClick={() => handleEditBlock({ ...bl, vehicleName: bl.vehicleName ?? '' })} style={{ all: 'unset', position: 'relative', display: 'inline-block', cursor: 'pointer', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t("action.edit")}</button>
                             </span>
                           ) : bl.sourceType && bl.sourceType !== 'manual' && !bl.syncLocked ? (
-                            <span style={{ fontSize: '11px', padding: '2px 6px', borderRadius: '4px', background: 'rgb(var(--muted) / 0.12)', color: 'rgb(var(--muted))', fontWeight: 500 }}>
+                            <span style={{ fontSize: '12px', padding: '2px 6px', borderRadius: '4px', background: 'rgb(var(--muted) / 0.12)', color: 'rgb(var(--muted))', fontWeight: 500 }}>
                               {t("blockImportedLabel")}
                             </span>
                           ) : null}

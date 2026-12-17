@@ -156,3 +156,34 @@ test('Extra large text on phones: Bookings, a booking and a client fit the scree
     await expect.poll(sideways, { timeout: 15_000, message: url }).toBeLessThanOrEqual(1);
   }
 });
+
+test('Operations and Bookings: no text under 12 px (the timeline track and phone tabs have 11 px at least), nothing sideways', async ({ page }) => {
+  test.setTimeout(3 * 60_000);
+  await page.addInitScript(NO_INSTALL_BANNER);
+  for (const path of ['operations', 'bookings']) {
+    await page.goto(`/${LOCALE}/staff/${path}`);
+    await expect(page.locator('h1').first()).toBeVisible({ timeout: 60_000 });
+    await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
+    const small = await page.evaluate(() => {
+      const out: string[] = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const text = (n.textContent ?? '').trim();
+        const el = n.parentElement;
+        if (!text || !el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+        const px = parseFloat(cs.fontSize);
+        const tight = !!el.closest('[data-testid="timeline-track"], nav.mobile-bottom-nav');
+        if (px < (tight ? 11 : 12)) out.push(`${px}px: ${text.slice(0, 40)}`);
+      }
+      return [...new Set(out)].slice(0, 15);
+    });
+    expect(small, `${path}: ${small.join(' | ')}`).toEqual([]);
+    if (isPhone(page)) {
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), { message: path }).toBeLessThanOrEqual(1);
+    }
+  }
+});

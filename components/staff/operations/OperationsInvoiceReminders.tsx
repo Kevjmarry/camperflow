@@ -230,7 +230,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                       onClick={() => copyMessage(r.id, generatedMessage)}
                       style={{
                         padding: '2px 8px',
-                        fontSize: '11px',
+                        fontSize: '12px',
                         fontWeight: 500,
                         borderRadius: 'var(--radius)',
                         border: '1px solid rgb(var(--border))',
@@ -253,7 +253,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                     ) : null
                   })()}
                   {r.type === 'review_request' && !whatsappTemplates.google_review_url && (
-                    <span style={{ fontSize: '11px', color: 'rgb(var(--warning, 161 98 7))', flexShrink: 0 }}>
+                    <span style={{ fontSize: '12px', color: 'rgb(var(--warning, 161 98 7))', flexShrink: 0 }}>
                       {t('noReviewLink')}
                     </span>
                   )}
