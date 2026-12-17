@@ -8,6 +8,7 @@ import { quote, formatMoney, localName, type PricingData } from "@/lib/booking/p
 import ExtraApprovals from "@/components/staff/ExtraApprovals";
 import { createClient } from "@/lib/supabase/client";
 import { useConfirm } from "@/components/ui/useConfirm";
+import { REQUESTS_CHANGED } from "@/components/staff/usePendingRequestCount";
 
 // Booking system PR 6: one booking request on the staff Requests page.
 
@@ -145,6 +146,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         const v = data.voucher as { status?: string; amount?: number; number?: string; error?: string } | undefined;
         if (v?.status === "used") text = `${text} ${t("voucher.used", { amount: money(v.amount ?? 0), number: v.number ?? "" })}`;
         if (v?.status === "failed") text = `${text} ${t("voucher.failed", { number: v.number ?? "" })}`;
+        window.dispatchEvent(new Event(REQUESTS_CHANGED)); // the menu badge recounts
         onDone(data.emailed === false ? `${text} ${t("emailFailed")}` : text);
       }
     } catch {

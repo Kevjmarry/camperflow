@@ -132,7 +132,7 @@ test('confirming creates exactly one booking with the final price', async ({ pag
   expect(count).toBe(1);
 });
 
-test('declining frees the dates', async ({ page }) => {
+test('declining frees the dates', async ({ page, isMobile }) => {
   const id = await submit(d(20), d(24), 'b');
   await page.goto(`/${LOCALE}/staff/requests`);
   const card = page.getByTestId(`request-card-${id}`);
@@ -141,6 +141,12 @@ test('declining frees the dates', async ({ page }) => {
   await card.getByTestId('decline-request').click();
   await page.getByTestId('confirm-dialog').getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(page.getByTestId('requests-flash')).toContainText('Declined', { timeout: 15_000 });
+  if (!isMobile) { // the menu badge recounts right away, without a page change (Epic's check, 2026-12-17)
+    const { count: waiting } = await db.from('booking_requests').select('id', { count: 'exact', head: true })
+      .eq('company_id', DEMO_COMPANY_ID).eq('status', 'pending').gt('expires_at', new Date().toISOString());
+    const badge = page.locator('nav.staff-top-nav').getByTestId('nav-requests-count');
+    await expect.poll(async () => ((await badge.count()) ? Number(await badge.textContent()) : 0), { timeout: 15_000 }).toBe(waiting ?? 0);
+  }
 
   const { data: req } = await db.from('booking_requests').select('status, staff_note, booking_id').eq('id', id).single();
   expect(req).toMatchObject({ status: 'declined', staff_note: 'Vehicle in service', booking_id: null });
