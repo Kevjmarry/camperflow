@@ -811,7 +811,7 @@ export default function GuestContentPage() {
                 {/* Contact Numbers — shared across all languages */}
                 <div>
                   <SectionHeading title={t("sections.contact")} />
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "var(--space-4)", maxWidth: "600px" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: "var(--space-4)", maxWidth: "600px" }}>
                     <div>
                       <label htmlFor="contact_phone" className="label">{t("labels.contactPhone")}</label>
                       <input
@@ -841,7 +841,7 @@ export default function GuestContentPage() {
                       <h3 style={{ fontSize: "16px", fontWeight: 600, marginBottom: "var(--space-3)", color: "rgb(var(--text))" }}>
                         {t("labels.accidentNumbers")}
                       </h3>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "var(--space-4)", maxWidth: "600px" }}>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: "var(--space-4)", maxWidth: "600px" }}>
                         <div>
                           <label htmlFor="emergency_accident_phone_primary" className="label">{t("labels.primaryPhone")}</label>
                           <input id="emergency_accident_phone_primary" name="emergency_accident_phone_primary" type="tel" className="input"
@@ -860,7 +860,7 @@ export default function GuestContentPage() {
                       <h3 style={{ fontSize: "16px", fontWeight: 600, marginBottom: "var(--space-3)", color: "rgb(var(--text))" }}>
                         {t("labels.breakdownNumbers")}
                       </h3>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "var(--space-4)", maxWidth: "600px" }}>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: "var(--space-4)", maxWidth: "600px" }}>
                         <div>
                           <label htmlFor="emergency_breakdown_phone_primary" className="label">{t("labels.primaryPhone")}</label>
                           <input id="emergency_breakdown_phone_primary" name="emergency_breakdown_phone_primary" type="tel" className="input"

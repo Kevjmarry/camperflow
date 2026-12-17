@@ -86,7 +86,7 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
         <p className="helper-text" style={{ margin: 'var(--space-1) 0 0' }}>{t(`modeHelp.${mode}`)}</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 'var(--space-3)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 'var(--space-3)' }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
           {t('language')}
           <select className="input" value={lang} disabled={!enabled} data-testid="embed-lang" onChange={(e) => setLang(e.target.value)}>
@@ -143,7 +143,7 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
       <div data-testid="embed-analytics">
         <span className="label" style={{ display: 'block', marginBottom: 'var(--space-1)' }}>{t('analyticsTitle')}</span>
         <p className="helper-text" style={{ margin: '0 0 var(--space-2)' }}>{t('analyticsHelp')}</p>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--space-3)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))', gap: 'var(--space-3)' }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
             {t('analyticsMode')}
             <select className="input" value={analyticsMode} disabled={!enabled} data-testid="embed-analytics-mode"

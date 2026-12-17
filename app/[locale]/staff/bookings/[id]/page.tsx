@@ -1349,7 +1349,7 @@ export default function BookingDetailPage() {
 
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))',
                 gap: 'var(--space-4)',
                 paddingTop: 'var(--space-3)',
                 borderTop: '1px solid rgb(var(--border) / 0.5)'
@@ -1634,7 +1634,7 @@ export default function BookingDetailPage() {
               <h2 style={{ fontSize: '18px', marginBottom: 'var(--space-4)', color: 'rgb(var(--text))' }}>
                 {t("section.bookingDetails")}
               </h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 'var(--space-4)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: 'var(--space-4)' }}>
                 <div>
                   <label htmlFor="status" className="label">{t("field.status")}</label>
                   <select
@@ -1717,7 +1717,7 @@ export default function BookingDetailPage() {
               <h2 style={{ fontSize: '18px', marginBottom: 'var(--space-4)', color: 'rgb(var(--text))' }}>
                 {t("section.customerDetails")}
               </h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 'var(--space-4)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: 'var(--space-4)' }}>
                 <div>
                   <label htmlFor="customer_name" className="label">
                     {t("field.customerName")}
@@ -1795,7 +1795,7 @@ export default function BookingDetailPage() {
               </h2>
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))',
                 gap: 'var(--space-4)',
               }}>
                 {/* Guests — number field */}

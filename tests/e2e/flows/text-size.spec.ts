@@ -131,3 +131,28 @@ test('Extra large text: a click on an empty Bookings timeline day opens its menu
   expect(m.x + m.width).toBeGreaterThan(clicked!.x - 4);
   expect(m.x + m.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
 });
+
+test('Extra large text on phones: Bookings, a booking and a client fit the screen width (nothing sideways)', async ({ page }) => {
+  test.skip(!isPhone(page), 'a phone-width check');
+  test.setTimeout(4 * 60_000);
+  await page.addInitScript(NO_INSTALL_BANNER);
+  await page.addInitScript(() => { try { localStorage.setItem('cf-text-size', '2'); } catch { /* storage blocked */ } });
+  const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const firstLink = async (list: string, re: RegExp) => {
+    await page.goto(list);
+    await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
+    const hrefs = await page.$$eval('a[href]', (as) => as.map((a) => new URL((a as HTMLAnchorElement).href).pathname));
+    return hrefs.find((h) => re.test(h)) ?? null;
+  };
+  const pages = [`/${LOCALE}/staff/bookings`];
+  const booking = await firstLink(`/${LOCALE}/staff/bookings`, /\/staff\/bookings\/[0-9a-f-]{36}$/);
+  const client = await firstLink(`/${LOCALE}/staff/customers`, /\/staff\/customers\/[0-9a-f-]{36}$/);
+  if (booking) pages.push(booking);
+  if (client) pages.push(client);
+  for (const url of pages) {
+    await page.goto(url);
+    await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 60_000 });
+    expect(await zoom(page)).toBeCloseTo(TEXT_SIZE_ZOOM[2], 2);
+    await expect.poll(sideways, { timeout: 15_000, message: url }).toBeLessThanOrEqual(1);
+  }
+});

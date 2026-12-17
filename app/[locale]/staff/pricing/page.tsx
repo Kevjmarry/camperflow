@@ -586,7 +586,7 @@ export default function PricingPage() {
                   />
                 )}
                 {/* Item 26 (Kevin 2026-12-13): one card per van, a row per season with price and minimum stay. */}
-                <div data-testid="vehicle-prices-cards" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: "var(--space-4)" }}>
+                <div data-testid="vehicle-prices-cards" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(320px, 100%), 1fr))", gap: "var(--space-4)" }}>
                   {vehicles.map((v) => {
                     const baseKey = cellKey(v.id, null);
                     const basePrice = cells[baseKey]?.price ?? "";

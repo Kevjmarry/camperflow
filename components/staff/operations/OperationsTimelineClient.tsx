@@ -281,7 +281,7 @@ export default function OperationsTimelineClient({ vehicles, bookings, vehicleBl
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--space-3)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 'var(--space-3)' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, color: 'rgb(var(--muted))', marginBottom: 'var(--space-1)' }}>{tBM('startAtLabel')}</label>
                   <input

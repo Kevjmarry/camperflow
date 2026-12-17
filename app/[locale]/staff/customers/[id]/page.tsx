@@ -476,7 +476,7 @@ export default async function CustomerDetailPage({
             </p>
           )}
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "var(--space-4)", alignItems: "start" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", gap: "var(--space-4)", alignItems: "start" }}>
             <div style={{ display: "contents" }}>
               {/* Returning-guest discount */}
               <section style={card} data-testid="customer-discount" data-state={discount}>

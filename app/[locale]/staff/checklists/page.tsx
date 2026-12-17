@@ -287,7 +287,7 @@ export default function VehicleConditionPage() {
             {cards.length === 0 ? (
               <p style={{ ...small, textAlign: 'center', padding: 'var(--space-8)' }}>{t('condition.noVehicles')}</p>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 'var(--space-4)', alignItems: 'start' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))', gap: 'var(--space-4)', alignItems: 'start' }}>
                 {cards.map((c) => (
                   <section key={c.id} data-testid={`condition-vehicle-${c.id}`} data-issues={c.issues.length} data-todo={c.todo.length}
                     style={{ ...card, borderColor: c.worst === 3 ? 'rgb(var(--error) / 0.5)' : 'rgb(var(--border))' }}>

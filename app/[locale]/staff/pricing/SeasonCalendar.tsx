@@ -247,7 +247,7 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved, onNewRange, 
 
       <div
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={() => setDrag(null)}
-        style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "var(--space-4)", userSelect: "none" }}>
+        style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(200px, 100%), 1fr))", gap: "var(--space-4)", userSelect: "none" }}>
         {Array.from({ length: 12 }, (_, m) => {
           const first = `${year}-${String(m + 1).padStart(2, "0")}-01`;
           const daysIn = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();

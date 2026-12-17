@@ -57,7 +57,7 @@ const trimI18n = (v: I18n): I18n => {
 const nameOf = (v: I18n | null | undefined, lang: Locale, fallback = "") => v?.[lang]?.trim() || v?.en?.trim() || fallback;
 
 const box: React.CSSProperties = { border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-3)" };
-const grid: React.CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "var(--space-3)" };
+const grid: React.CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(180px, 100%), 1fr))", gap: "var(--space-3)" };
 const summary: React.CSSProperties = { cursor: "pointer", fontSize: "14px", color: "rgb(var(--muted))" };
 const check: React.CSSProperties = { display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "14px" };
 
