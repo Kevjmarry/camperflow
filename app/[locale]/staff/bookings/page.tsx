@@ -8,6 +8,7 @@ import PageContainer from "@/components/PageContainer";
 import LocalizedDateInput from "@/components/LocalizedDateInput";
 import { getStatusChipStyle } from "@/lib/statusChip";
 import BackLink from "@/components/staff/BackLink";
+import { screenPxPerCssPx } from "@/lib/ui/textSize";
 import { useTheme } from "@/contexts/ThemeContext";
 import OperationsBookingTimeline, { TimelineVehicleBlock } from "@/components/staff/operations/OperationsBookingTimeline";
 import type { OpsTimelineVehicle, OpsTimelineBooking } from "@/lib/staff/operations/getOpsBookingTimeline";
@@ -709,7 +710,7 @@ setDateFrom('');
     return <span style={{ color: 'rgb(var(--text))' }}>{name}</span>;
   };
 
-  const selectStyle: CSSProperties = { width: 'auto', minHeight: '36px', padding: 'var(--space-2) var(--space-3)' };
+  const selectStyle: CSSProperties = { width: 'auto', minWidth: 0, maxWidth: '100%', minHeight: '36px', padding: 'var(--space-2) var(--space-3)' }; // a long van name shrinks to fit
   const filterLabelStyle: CSSProperties = { fontSize: '14px', color: 'rgb(var(--muted))', whiteSpace: 'nowrap' };
 
   // Shared desktop table cell styles
@@ -856,7 +857,7 @@ setDateFrom('');
               </div>
 
               {vehicleOptions.length > 0 && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', maxWidth: '100%', minWidth: 0 }}>
                   <label style={filterLabelStyle}>{t("filter.vehicleLabel")}</label>
                   <select
                     className="input"
@@ -1426,10 +1427,12 @@ setDateFrom('');
           onClick={() => setCellMenu(null)}
         >
           <div
+            data-testid="timeline-cell-menu"
             style={{
               position: 'fixed',
-              top: Math.min(cellMenu.y + 8, window.innerHeight - 96),
-              left: Math.min(cellMenu.x + 8, window.innerWidth - 200),
+              // Larger text size (A+): click and window are in screen pixels, the fixed menu in CSS pixels.
+              top: Math.min(cellMenu.y / screenPxPerCssPx() + 8, window.innerHeight / screenPxPerCssPx() - 96),
+              left: Math.min(cellMenu.x / screenPxPerCssPx() + 8, window.innerWidth / screenPxPerCssPx() - 200),
               background: 'rgb(var(--surface))',
               border: '1px solid rgb(var(--border))',
               borderRadius: 'var(--radius)',
@@ -1518,7 +1521,7 @@ setDateFrom('');
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--space-3)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 'var(--space-3)' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, color: 'rgb(var(--muted))', marginBottom: 'var(--space-1)' }}>{tBM('startAtLabel')}</label>
                   <input

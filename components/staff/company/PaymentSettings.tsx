@@ -26,7 +26,7 @@ type Form = {
 }
 
 const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }
-const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 'var(--space-3)' }
+const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 'var(--space-3)' }
 const check: React.CSSProperties = { display: 'flex', gap: 'var(--space-2)', alignItems: 'flex-start', fontSize: 14 }
 
 export default function PaymentSettings({ companyId, isAdmin, balanceDays, payInFullDays, onEnabledChange }: {

@@ -93,6 +93,21 @@
     padding: 0;
   }
 
+  /* Staff text size A−/A+ (lib/ui/textSize.ts): scales the whole staff app on this device. */
+  html[data-cf-text] body {
+    zoom: var(--cf-zoom, 1);
+  }
+
+  /* Wide screens, nothing chosen: the staff app a little larger (DESKTOP_BASE_ZOOM / _MIN_WIDTH). */
+  @media (min-width: 1440px) {
+    html[data-cf-staff]:not([data-cf-text]) {
+      --cf-zoom: 1.1;
+    }
+    html[data-cf-staff] body {
+      zoom: var(--cf-zoom, 1);
+    }
+  }
+
   h1 {
     font-size: 28px;
     font-weight: 600;
@@ -183,6 +198,12 @@
     white-space: nowrap;
     text-decoration: none;
     box-sizing: border-box;
+  }
+
+  /* At a larger text size a long button label wraps instead of pushing the page sideways. */
+  html[data-cf-text] .btn {
+    white-space: normal;
+    max-width: 100%;
   }
 
   .btn:focus-visible {

@@ -621,7 +621,7 @@ export default function CompanySettingsPage() {
                   />
                   <p className="helper-text">{t("helpers.addressUsage")}</p>
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "var(--space-4)", maxWidth: "600px" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(240px, 100%), 1fr))", gap: "var(--space-4)", maxWidth: "600px" }}>
                   <div>
                     <label htmlFor="email" className="label">{t("labels.companyEmail")}</label>
                     <input
@@ -697,7 +697,7 @@ export default function CompanySettingsPage() {
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-4)", color: "rgb(var(--text))" }}>
                 {t("sections.brandColors")}
               </h2>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "var(--space-4)" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "var(--space-4)" }}>
                 <div>
                   <label htmlFor="primary_color" className="label">{t("labels.primaryColor")}</label>
                   <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center" }}>
@@ -757,7 +757,7 @@ export default function CompanySettingsPage() {
                 {t("bookingDefaults.title")}
               </h2>
               <p className="helper-text" style={{ marginBottom: "var(--space-4)" }}>{t("bookingDefaults.help")}</p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "var(--space-4)" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "var(--space-4)" }}>
                 <div style={{ gridColumn: "1 / -1" }}>
                   <label htmlFor="contract_pickup_place" className="label">{t("bookingDefaults.placeLabel")}</label>
                   <input
@@ -1115,7 +1115,7 @@ export default function CompanySettingsPage() {
           }}
         >
           <div className="surface" style={{
-            maxWidth: 680, width: "100%", maxHeight: "90vh",
+            maxWidth: 680, width: "100%", maxHeight: "calc(90vh / var(--cf-zoom, 1))", // text size A+ zooms the page
             padding: "var(--space-6)",
             display: "flex", flexDirection: "column", gap: "var(--space-4)",
             overflowY: "auto",

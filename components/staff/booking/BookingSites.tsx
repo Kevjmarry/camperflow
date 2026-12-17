@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
+import { BOOKING_TOTAL_CHANGED } from '@/lib/finance/bookingTotal'
 
 // Migration 194, on the booking page: the pickup and return sites. Staff can change them; the
 // one-way fee for the new pair is suggested and stored with the booking, but the booking price is
@@ -63,6 +64,7 @@ export default function BookingSites({ bookingId, companyId }: Props) {
     if (error || !data?.length) { setState('error'); return }
     setSaved({ pickup, ret, fee: oneWay ? suggested : null })
     setState('saved'); setEditing(false)
+    window.dispatchEvent(new Event(BOOKING_TOTAL_CHANGED)) // the one-way fee can change the total
   }
 
   const select = (value: string, on: (v: string) => void, testId: string) => (
@@ -91,7 +93,7 @@ export default function BookingSites({ bookingId, companyId }: Props) {
       </div>
       {editing && (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 'var(--space-3)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 'var(--space-3)' }}>
             <label className="label" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{t('pickup')}{select(pickup, setPickup, 'booking-sites-pickup')}</label>
             <label className="label" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{t('return')}{select(ret, setRet, 'booking-sites-return')}</label>
           </div>

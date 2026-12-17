@@ -588,7 +588,13 @@
       "account": "Konto",
       "setupGuide": "Kreator konfiguracji",
       "reports": "Raporty",
-      "availability": "Dostępność"
+      "availability": "Dostępność",
+      "textSize": "Rozmiar tekstu",
+      "textSmaller": "Mniejszy tekst",
+      "textLarger": "Większy tekst",
+      "textSizeNormal": "Normalny",
+      "textSizeLarge": "Duży",
+      "textSizeXLarge": "Bardzo duży"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",

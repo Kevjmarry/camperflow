@@ -94,7 +94,7 @@ export default function RequestsReport({ companyId, from, to, lang }: Props) {
 
   return (
     <div data-testid="requests-report" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'var(--space-3)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(160px, 100%), 1fr))', gap: 'var(--space-3)' }}>
         {[
           { key: 'requests', value: String(agg.total.requests) },
           { key: 'confirmed', value: String(agg.total.confirmed) },

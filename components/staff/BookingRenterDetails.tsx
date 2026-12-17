@@ -24,7 +24,7 @@ const INDIVIDUAL_ONLY = new Set(['full_name', 'date_of_birth', 'id_document_numb
 const COMPANY_ONLY = new Set(['company_name', 'company_ico', 'company_dic', 'company_ic_dph', 'represented_by'])
 
 const muted: React.CSSProperties = { color: 'rgb(var(--muted))', fontSize: 13 }
-const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 'var(--space-3)' }
+const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 'var(--space-3)' }
 const lbl: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }
 
 export default function BookingRenterDetails({ bookingId, companyId, guestLocale }: { bookingId: string; companyId: string; guestLocale: string }) {

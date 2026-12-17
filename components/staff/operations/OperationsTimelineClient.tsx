@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import OperationsBookingTimeline, { TimelineVehicleBlock } from './OperationsBookingTimeline'
 import type { OpsTimelineVehicle, OpsTimelineBooking } from '@/lib/staff/operations/getOpsBookingTimeline'
+import { screenPxPerCssPx } from '@/lib/ui/textSize'
 
 const BLOCK_TYPES = ['unavailable', 'maintenance', 'work', 'owner_use', 'manual_note', 'external_hold'] as const
 const BLOCK_TYPE_ICON: Record<string, string> = {
@@ -189,8 +190,9 @@ export default function OperationsTimelineClient({ vehicles, bookings, vehicleBl
           <div
             style={{
               position: 'fixed',
-              top: Math.min(cellMenu.y + 8, window.innerHeight - 96),
-              left: Math.min(cellMenu.x + 8, window.innerWidth - 200),
+              // CSS pixels (a larger text size zooms the page; see lib/ui/textSize.ts).
+              top: Math.min(cellMenu.y / screenPxPerCssPx() + 8, window.innerHeight / screenPxPerCssPx() - 96),
+              left: Math.min(cellMenu.x / screenPxPerCssPx() + 8, window.innerWidth / screenPxPerCssPx() - 200),
               background: 'rgb(var(--surface))',
               border: '1px solid rgb(var(--border))',
               borderRadius: 'var(--radius)',
@@ -279,7 +281,7 @@ export default function OperationsTimelineClient({ vehicles, bookings, vehicleBl
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--space-3)' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 'var(--space-3)' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 500, color: 'rgb(var(--muted))', marginBottom: 'var(--space-1)' }}>{tBM('startAtLabel')}</label>
                   <input

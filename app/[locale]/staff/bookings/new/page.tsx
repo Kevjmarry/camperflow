@@ -519,7 +519,7 @@ export default function NewBookingPage() {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(250px, 100%), 1fr))",
                   gap: "var(--space-4)",
                 }}
               >
@@ -556,7 +556,7 @@ export default function NewBookingPage() {
                 </div>
 
                 {sitesOn && (
-                  <div data-testid="booking-new-sites" data-fee={pairFee ?? ""} style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "var(--space-4)" }}>
+                  <div data-testid="booking-new-sites" data-fee={pairFee ?? ""} style={{ gridColumn: "1 / -1", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: "var(--space-4)" }}>
                     <div>
                       <label htmlFor="pickup_site" className="label">{t("sites.pickup")}</label>
                       <select id="pickup_site" className="input" data-testid="booking-new-site-pickup" value={pickupSite}
@@ -634,7 +634,7 @@ export default function NewBookingPage() {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(250px, 100%), 1fr))",
                   gap: "var(--space-4)",
                 }}
               >
@@ -755,7 +755,7 @@ export default function NewBookingPage() {
               </h2>
               <div style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))",
                 gap: "var(--space-3)",
               }}>
                 {(

@@ -245,7 +245,7 @@ export default function EarningsReport() {
 
       {data && (tab === 'earnings' || !hasAddon) && (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'var(--space-3)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(160px, 100%), 1fr))', gap: 'var(--space-3)' }}>
             {[
               { key: 'earned', value: money0(earned), swatch: EARNED },
               { key: 'upcoming', value: money0(upcoming), swatch: UPCOMING },

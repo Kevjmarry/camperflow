@@ -588,7 +588,13 @@
       "account": "Účet",
       "setupGuide": "Sprievodca nastavením",
       "reports": "Prehľady",
-      "availability": "Dostupnosť"
+      "availability": "Dostupnosť",
+      "textSize": "Veľkosť písma",
+      "textSmaller": "Menšie písmo",
+      "textLarger": "Väčšie písmo",
+      "textSizeNormal": "Normálne",
+      "textSizeLarge": "Veľké",
+      "textSizeXLarge": "Veľmi veľké"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",

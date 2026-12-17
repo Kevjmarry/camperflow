@@ -194,8 +194,8 @@ function PhotoLightbox({
           src={photo.src}
           alt={`${label} ${index + 1}`}
           style={{
-            maxWidth: 'min(min(92vw, 920px), calc(90vh - 160px))',
-            maxHeight: 'min(min(92vw, 920px), calc(90vh - 160px))',
+            maxWidth: 'min(min(calc(92vw / var(--cf-zoom, 1)), 920px), calc(90vh / var(--cf-zoom, 1) - 160px))',
+            maxHeight: 'min(min(calc(92vw / var(--cf-zoom, 1)), 920px), calc(90vh / var(--cf-zoom, 1) - 160px))',
             objectFit: 'contain',
             borderRadius: '8px',
             display: 'block',

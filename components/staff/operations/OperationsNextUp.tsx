@@ -341,7 +341,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
       <style>{`
         .next-up-card-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+          grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
           gap: var(--space-4);
         }
         @media (max-width: 767px) {

@@ -211,12 +211,19 @@ test.describe('with the demo company', () => {
     await expect(box).toBeVisible({ timeout: 30_000 });
     await expect(box).toHaveAttribute('data-fee', '150');
     await expect(box.getByTestId('booking-sites-summary')).toContainText('E2E-LOC A → E2E-LOC B');
+    // The price card, if the total includes the one-way fee, follows the change without a reload.
+    const price = page.getByTestId('booking-agreed-price');
+    const priceShown = await price.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false);
+    const before = priceShown ? { source: await price.getAttribute('data-source'), amount: Number(await price.getAttribute('data-amount')) } : null;
     await box.getByTestId('booking-sites-edit').click();
     await box.getByTestId('booking-sites-return').selectOption(siteA);
     await box.getByTestId('booking-sites-save').click();
     await expect(box.getByTestId('booking-sites-msg')).toBeVisible({ timeout: 15_000 });
     await expect(box).toHaveAttribute('data-return', siteA);
     await expect(box).toHaveAttribute('data-fee', '');
+    if (before && (before.source === 'lines' || before.source === 'calculated')) {
+      await expect.poll(async () => Number(await price.getAttribute('data-amount')), { timeout: 15_000 }).toBeCloseTo(before.amount - 150, 2);
+    }
     const bk = (await db.from('bookings').select('return_location_id, one_way_fee').eq('id', bookingId!).eq('company_id', DEMO_COMPANY_ID).single()).data!;
     expect(bk.return_location_id).toBe(siteA);
     expect(bk.one_way_fee).toBeNull();

@@ -22,7 +22,7 @@ export default function StaffError({
     return (
       <div
         style={{
-          minHeight: "100dvh",
+          minHeight: "calc(100dvh / var(--cf-zoom, 1))",
           background: "rgb(var(--app-bg))",
           display: "flex",
           alignItems: "center",

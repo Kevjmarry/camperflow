@@ -132,7 +132,7 @@ export default function LocationsSettings({ companyId, isAdmin, companyName, com
 
   const disabled = !isAdmin || busy || !loaded
   const field: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }
-  const grid: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'var(--space-3)' }
+  const grid: CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 'var(--space-3)' }
   const setSite = (id: string, patch: Partial<Site>) => { setSites((ss) => ss.map((s) => (s.id === id ? { ...s, ...patch } : s))); setMsg(null) }
 
   const fieldsFor = (d: Draft, on: (patch: Partial<Draft>) => void, testPrefix: string) => (

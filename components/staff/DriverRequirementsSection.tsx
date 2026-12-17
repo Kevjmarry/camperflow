@@ -94,7 +94,7 @@ export default function DriverRequirementsSection({ companyId, isAdmin, reloadTo
         onChange={(e) => { setForm((f) => ({ ...f, [k]: e.target.value })); setMsg(null) }} />
     </div>
   )
-  const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 'var(--space-4)' }
+  const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(160px, 100%), 1fr))', gap: 'var(--space-4)' }
   const effParts = [
     eff.min_age != null ? t('effective.minAge', { n: eff.min_age }) : null,
     eff.max_age != null ? t('effective.maxAge', { n: eff.max_age }) : null,

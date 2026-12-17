@@ -10,6 +10,7 @@ import SecureIdPhotos from "@/components/staff/SecureIdPhotos";
 import BillingBanner from "@/components/staff/BillingBanner";
 import SetupStepBanner from "@/components/staff/SetupStepBanner";
 import PageHelper from "@/components/staff/helper/PageHelper";
+import { applyTextSize, readTextSize } from "@/lib/ui/textSize";
 
 const AUTH_PATHS = ["/staff/login", "/staff/reset", "/staff/invite/accept"];
 
@@ -36,6 +37,12 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
       router.replace(`/${locale}/staff/addons`);
     }
   }, [loading, company?.core_operations_access, pathname, isAuthPage, locale, router]);
+
+  // Text size (A−/A+) applies to the staff app only: set it here, take it off when leaving.
+  useEffect(() => {
+    applyTextSize(readTextSize());
+    return () => applyTextSize(null);
+  }, []);
 
   return (
     <div data-zone="staff" style={{ display: "contents" }}>
