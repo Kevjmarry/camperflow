@@ -68,6 +68,9 @@ function sizesFor(page: Page): { name: string; viewport: { width: number; height
   return sizes;
 }
 
+// The phone is covered by the iPhone run; skipped on the Pixel to keep the chromium CI job inside its time limit.
+test.skip(({ browserName, isMobile }) => browserName === 'chromium' && !!isMobile, 'phones are reviewed on the iPhone (webkit) run');
+
 let db: SupabaseClient;
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in the demo company
