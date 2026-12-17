@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // Migration 194, on Company settings → Company: the company's pickup sites and the one-way price for
 // each pair. With one site nothing changes anywhere; adding a second one first saves the company's
@@ -26,6 +27,7 @@ interface Props {
 
 export default function LocationsSettings({ companyId, isAdmin, companyName, companyAddress, companyMapLink }: Props) {
   const t = useTranslations('locations')
+  const [confirmDialog, askConfirm] = useConfirm()
   const supabase = useMemo(() => createClient(), [])
   const [sites, setSites] = useState<Site[]>([])
   const [fees, setFees] = useState<Record<string, string>>({})
@@ -95,7 +97,7 @@ export default function LocationsSettings({ companyId, isAdmin, companyName, com
   }
 
   const removeSite = async (s: Site) => {
-    if (!window.confirm(t('removeConfirm', { name: s.name }))) return
+    if (!(await askConfirm(t('removeConfirm', { name: s.name }), { danger: true }))) return
     setBusy(true); setMsg(null)
     const { error } = await supabase.from('company_locations').delete().eq('id', s.id).eq('company_id', companyId)
     setBusy(false)
@@ -158,6 +160,7 @@ export default function LocationsSettings({ companyId, isAdmin, companyName, com
   return (
     <section id="locations" data-testid="locations-settings" data-loaded={loaded ? 'true' : 'false'} data-count={sites.length}
       style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      {confirmDialog}
       <div>
         <h2 style={{ fontSize: '20px', marginBottom: 'var(--space-2)', color: 'rgb(var(--text))' }}>{t('title')}</h2>
         <p className="helper-text" style={{ margin: 0 }}>{t('help')}</p>

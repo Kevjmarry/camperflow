@@ -161,8 +161,8 @@ test('"Make my contract template from this" opens the contract editor with a dra
 test('a stored document can be removed and uploaded again', async ({ page }) => {
   const box = await openDocuments(page);
   const terms = box.getByTestId('your-docs-doc').filter({ hasText: 'e2e-terms.txt' });
-  page.once('dialog', (d) => d.accept());
   await terms.getByTestId('your-docs-remove').click();
+  await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(terms).toHaveCount(0, { timeout: 20_000 });
   await expect.poll(async () => (await db.from('company_documents').select('id', { count: 'exact', head: true })
     .eq('company_id', DEMO_COMPANY_ID).eq('file_name', 'e2e-terms.txt')).count).toBe(0);
@@ -220,8 +220,8 @@ test('a published T&C version nobody accepted can be deleted; the one before is 
     await publishPolishTerms(page, `E2E regulamin v2 ${Date.now()}`, 2);
     await expect(page.getByTestId('terms-row-pl-2')).toBeVisible({ timeout: 20_000 });
 
-    page.once('dialog', (d) => d.accept());
     await page.getByTestId('terms-row-pl-2').getByTestId('legal-delete').click();
+    await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
     // v2 is gone; v1's text is current again as a new row (published rows are never edited in place).
     // It takes the next free number, 2 again: nobody accepted the deleted v2, so nothing points to it.
     await expect.poll(polish, { timeout: 20_000 }).toEqual([
@@ -233,8 +233,8 @@ test('a published T&C version nobody accepted can be deleted; the one before is 
     await expect(page.getByTestId('terms-versions')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
     await expect(page.getByTestId('terms-row-pl-2')).toBeVisible({ timeout: 20_000 });
 
-    page.once('dialog', (d) => d.accept());
     await page.getByTestId('terms-row-pl-2').getByTestId('legal-stop').click();
+    await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
     await expect.poll(async () => (await polish()).every((r) => r.retired_at !== null), { timeout: 20_000 }).toBe(true);
   } finally {
     await removePolishTerms();

@@ -9,6 +9,7 @@ import { useTheme } from '@/contexts/ThemeContext'
 import { TIME_OFF_COLS, TIME_OFF_PARTS, dayState, hhmm, monthDays, type TimeOff, type TimeOffPart } from '@/lib/staff/availability'
 import TeamAvailability from '@/components/staff/availability/TeamAvailability'
 import { Legend, STATE_COLORS } from '@/components/staff/availability/shared'
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // Staff availability (migration 177): every staff member blocks the days or part days they can't
 // work. Managers also see the team calendar, the blocks waiting for approval and the company switch.
@@ -19,6 +20,7 @@ const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', g
 
 export default function AvailabilityPage() {
   const t = useTranslations('staffAvailability')
+  const [confirmDialog, askConfirm] = useConfirm()
   const { locale } = useParams<{ locale: string }>()
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
@@ -79,7 +81,7 @@ export default function AvailabilityPage() {
   }
 
   const cancel = async (id: string) => {
-    if (!window.confirm(t('confirmCancel'))) return
+    if (!(await askConfirm(t('confirmCancel'), { danger: true }))) return
     const { data } = await supabase.rpc('cancel_time_off', { p_id: id })
     if ((data as { ok?: boolean } | null)?.ok) load()
   }
@@ -100,6 +102,7 @@ export default function AvailabilityPage() {
 
   return (
     <PageContainer maxWidth="900px">
+      {confirmDialog}
       <div data-testid="avail-page" data-loaded={loaded ? 'true' : 'false'} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div className="surface page-surface" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           <div>

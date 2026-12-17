@@ -7,6 +7,7 @@ import type { ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
 import { fillTranslations, hasOtherLanguages, pickSource } from "@/lib/i18n/autoTranslate";
 import TranslationStatus from "@/components/staff/TranslationStatus";
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // Booking system PR 2: fees, priced extras and packages (migration 094).
 // Extras system phase 2 (migration 112): free, per passenger, VAT rate, min/max per line;
@@ -179,6 +180,7 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
   const [autoLangs, setAutoLangs] = useState<Locale[]>([]);
   const [trFailed, setTrFailed] = useState(false);
   const tAuto = useTranslations("autoTranslate");
+  const [confirmDialog, askConfirm] = useConfirm();
   const set = (patch: Partial<Draft>) => setD((prev) => ({ ...prev, ...patch }));
   // A new price on an extra is offered online as soon as it gets one.
   // So is a fee from the starter list (switched off, never priced) once it gets a price.
@@ -187,7 +189,7 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
 
   const translateAgain = async () => {
     const src = pickSource(mainLang, defaultLang, d.names);
-    if (hasOtherLanguages([d.names, d.descs], src) && !window.confirm(tAuto("confirmAgain", { lang: src.toUpperCase() }))) return;
+    if (hasOtherLanguages([d.names, d.descs], src) && !(await askConfirm(tAuto("confirmAgain", { lang: src.toUpperCase() })))) return;
     setBusy(true);
     const tr = await fillTranslations([d.names, d.descs], src, true);
     setBusy(false);
@@ -305,7 +307,7 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
 
   const remove = async () => {
     if (!d.id) { onChanged(true); return; }
-    if (!window.confirm(t("confirmDelete"))) return;
+    if (!(await askConfirm(t("confirmDelete"), { danger: true }))) return;
     setBusy(true);
     const { error } = await supabase.from("booking_charges").delete().eq("id", d.id).eq("company_id", companyId);
     setBusy(false);
@@ -343,6 +345,7 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
 
   return (
     <div style={box} data-testid={testId} data-open="true" data-catalog-id={embedded ? undefined : (d.catalogExtraId ?? undefined)}>
+      {confirmDialog}
       {d.kind === "extra" ? (
         <label style={{ ...checkRow, fontWeight: 600 }}>
           <input type="checkbox" checked={d.active} disabled={disabled} data-testid="charge-offer" onChange={(e) => set({ active: e.target.checked })} />

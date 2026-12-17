@@ -101,8 +101,8 @@ test('a new link replaces the old one', async ({ page, request }) => {
   await page.goto(`/${LOCALE}/staff/vehicles/${vehicleId}`);
   const box = page.getByTestId('ical-export');
   await expect(box.getByTestId('ical-url')).toHaveValue(firstUrl, { timeout: 15_000 });
-  page.once('dialog', (dialog) => dialog.accept());
   await box.getByTestId('ical-create').click();
+  await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(box.getByTestId('ical-url')).not.toHaveValue(firstUrl);
   const secondUrl = await box.getByTestId('ical-url').inputValue();
 

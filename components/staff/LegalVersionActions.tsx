@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // A published T&C or contract version (migration 168, Epic setup item 19):
 // - Delete: only while no guest has accepted it and no contract uses it (a mistaken upload). If it
@@ -14,12 +15,13 @@ import { createClient } from '@/lib/supabase/client'
 
 export default function LegalVersionActions({ id, current, onDone }: { id: string; current: boolean; onDone: () => void | Promise<unknown> }) {
   const t = useTranslations('staffTerms.versions')
+  const [confirmDialog, askConfirm] = useConfirm()
   const supabase = useMemo(() => createClient(), [])
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   const run = async (fn: 'delete_legal_version' | 'retire_legal_version') => {
-    if (!window.confirm(t(fn === 'delete_legal_version' ? 'confirmDelete' : 'confirmStop'))) return
+    if (!(await askConfirm(t(fn === 'delete_legal_version' ? 'confirmDelete' : 'confirmStop'), { danger: true }))) return
     setBusy(true); setMsg(null)
     const { data, error } = await supabase.rpc(fn, { p_id: id })
     setBusy(false)
@@ -34,6 +36,7 @@ export default function LegalVersionActions({ id, current, onDone }: { id: strin
 
   return (
     <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: 'var(--space-2)', alignItems: 'center' }}>
+      {confirmDialog}
       <button type="button" className="btn btn-secondary" disabled={busy} data-testid="legal-delete"
         onClick={() => void run('delete_legal_version')} style={{ fontSize: 13, color: 'rgb(var(--danger))' }}>{t('delete')}</button>
       {current && (

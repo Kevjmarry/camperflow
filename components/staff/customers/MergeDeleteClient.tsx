@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // Contacts cleanup (migration 179), managers only: merge a duplicate into the right client
 // (merge_customers moves the bookings, fills empty fields, then deletes the duplicate) or delete a
@@ -17,6 +18,7 @@ export default function MergeDeleteClient({ locale, companyId, customerId, name,
   locale: string; companyId: string; customerId: string; name: string; bookings: number
 }) {
   const t = useTranslations('staffCustomerDetail.profile.merge')
+  const [confirmDialog, askConfirm] = useConfirm()
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
   const [options, setOptions] = useState<Option[]>([])
@@ -42,7 +44,7 @@ export default function MergeDeleteClient({ locale, companyId, customerId, name,
 
   const merge = async () => {
     if (!into) return
-    if (!window.confirm(t('confirm', { from: name, into: clean(into.full_name) || '—', n: bookings }))) return
+    if (!(await askConfirm(t('confirm', { from: name, into: clean(into.full_name) || '—', n: bookings }), { danger: true }))) return
     setBusy(true); setMsg('')
     const { data, error } = await supabase.rpc('merge_customers', { p_from: customerId, p_into: into.id })
     const res = (data ?? {}) as { ok?: boolean; error?: string }
@@ -51,7 +53,7 @@ export default function MergeDeleteClient({ locale, companyId, customerId, name,
   }
 
   const remove = async () => {
-    if (!window.confirm(t('deleteConfirm', { name }))) return
+    if (!(await askConfirm(t('deleteConfirm', { name }), { danger: true }))) return
     setBusy(true); setMsg('')
     const { data, error } = await supabase.rpc('delete_customer', { p_id: customerId })
     const res = (data ?? {}) as { ok?: boolean; error?: string }
@@ -62,6 +64,7 @@ export default function MergeDeleteClient({ locale, companyId, customerId, name,
   const muted: React.CSSProperties = { margin: 0, fontSize: 13, color: 'rgb(var(--muted))' }
   return (
     <div data-testid="customer-merge" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', marginTop: 'var(--space-2)', maxWidth: 560 }}>
+      {confirmDialog}
       <p style={muted}>{t('help')}</p>
       <label className="label" htmlFor="merge-search">{t('search')}</label>
       <input id="merge-search" className="input" data-testid="customer-merge-search" value={q} disabled={busy}

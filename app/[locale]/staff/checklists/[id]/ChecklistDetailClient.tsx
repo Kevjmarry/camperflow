@@ -58,6 +58,7 @@ import type {
   EvidencePhoto,
   HandoverField,
 } from './types';
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // ─── Save-reliability helpers ─────────────────────────────────────────────────
 
@@ -117,6 +118,7 @@ export default function ChecklistDetailClient({
   lateHandover?: boolean;
 }) {
   const t = useTranslations('checklistDetail');
+  const [confirmDialog, askConfirm] = useConfirm();
   const router = useRouter();
   const searchParams = useSearchParams();
   const from = searchParams.get('from');
@@ -1436,7 +1438,7 @@ export default function ChecklistDetailClient({
     const uncheckedItems = sectionItems.filter((it) => !it.checked);
     if (uncheckedItems.length === 0) return;
 
-    const confirmed = confirm(t('completeSectionConfirm', { section: sectionName }));
+    const confirmed = await askConfirm(t('completeSectionConfirm', { section: sectionName }));
     if (!confirmed) return;
 
     const uid = await getUserIdOffline(supabase);
@@ -1782,6 +1784,7 @@ export default function ChecklistDetailClient({
 
   return (
     <PageContainer maxWidth="1400px">
+      {confirmDialog}
       {/* Transient highlight for deep-linked item — fades out after ~2.5 s */}
       {focusItemId && (
         <style>{`
@@ -2125,7 +2128,7 @@ export default function ChecklistDetailClient({
                     saveReturnVehicleField(field as 'km' | 'fuel' | 'adblue', value);
                     promoteReturnToInProgress();
                   }}
-                  onKmBlur={() => {
+                  onKmBlur={async () => {
                     const retKm = vehicleData.km !== '' ? parseFloat(vehicleData.km) : NaN;
                     const hvdKmStr: string = (instance.bookings as any)?.staff_metadata?.handover_vehicle_data?.km ?? '';
                     const hvdKm = hvdKmStr !== '' ? parseFloat(hvdKmStr) : NaN;
@@ -2135,7 +2138,7 @@ export default function ChecklistDetailClient({
                     }
                     setReturnKmError(null);
                     if (!isNaN(retKm) && !isNaN(hvdKm) && retKm >= hvdKm && (retKm - hvdKm) > 10000) {
-                      const confirmed = window.confirm(
+                      const confirmed = await askConfirm(
                         t('returnKmHighJumpConfirm', { returnKm: retKm, handoverKm: hvdKm, diff: Math.round(retKm - hvdKm) })
                       );
                       if (!confirmed) {

@@ -10,6 +10,7 @@ import {
   docMime, docPath, guessKind, guessLocale, isDocLocale, sha256Hex,
   type CompanyDocument, type DocKind, type DocLocale,
 } from '@/lib/onboarding/documents'
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // "Your documents" (migration 168), setup step 1 (Epic setup items 6–9, 13, 19–23): the manager
 // uploads their T&Cs and/or contract (one or more files, per language), CamperFlow keeps them
@@ -48,6 +49,7 @@ function twelveHour(v: string, locale: string): string {
 export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { companyId: string; onSaved?: () => void; onTermsChanged?: () => void }) {
   const t = useTranslations('yourDocuments')
   const tf = useTranslations('documentImport.fields')
+  const [confirmDialog, askConfirm] = useConfirm()
   const uiLocale = useLocale()
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
@@ -149,7 +151,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
 
   // ── Stored documents ───────────────────────────────────────────────────────
   const removeDoc = async (d: CompanyDocument) => {
-    if (!window.confirm(t('confirmRemove', { name: d.file_name }))) return
+    if (!(await askConfirm(t('confirmRemove', { name: d.file_name }), { danger: true }))) return
     setBusy('doc'); setDocMsg(null)
     await supabase.storage.from(DOCS_BUCKET).remove([d.storage_path])
     const { error } = await supabase.from('company_documents').delete().eq('id', d.id).eq('company_id', companyId)
@@ -318,6 +320,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
   return (
     <section id="import" className="surface" data-testid="your-docs" data-loaded={loaded ? 'true' : 'false'}
       style={{ padding: 'var(--space-6)', display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      {confirmDialog}
       <div>
         <h2 style={{ margin: 0, fontSize: '20px', color: 'rgb(var(--text))' }}>{t('title')}</h2>
         <p style={{ margin: 'var(--space-2) 0 0', fontSize: '14px', color: 'rgb(var(--muted))' }}>{t('help')}</p>

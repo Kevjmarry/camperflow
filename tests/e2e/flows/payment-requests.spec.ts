@@ -193,8 +193,8 @@ test('a custom request can be given more time and cancelled; the balance is requ
   await box.getByTestId('payment-save').click();
   await expect.poll(async () => (await db.from('booking_payments').select('due_date').eq('booking_id', tb.bookingId).eq('kind', 'custom').single()).data?.due_date, { timeout: 15_000 }).toBe('2030-01-15');
 
-  page.once('dialog', (d) => d.accept());
   await box.locator('[data-testid="payment-row"][data-kind="custom"]').getByTestId('payment-cancel').click();
+  await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(box.locator('[data-testid="payment-row"][data-kind="custom"]')).toHaveCount(0, { timeout: 20_000 });
 
   await box.getByTestId('payments-request-balance').click();

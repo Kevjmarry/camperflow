@@ -90,8 +90,8 @@ test('a manager deletes guest feedback on the client profile', async ({ page }) 
   await page.goto(`/en/staff/customers/${customerId}`);
   const feedback = page.getByTestId('customer-feedback');
   await expect(feedback).toContainText(message, { timeout: 60_000 });
-  page.once('dialog', (d) => d.accept());
   await page.getByTestId(`customer-feedback-delete-${feedbackId}`).click();
+  await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(feedback).not.toContainText(message, { timeout: 30_000 });
 
   const gone = await db.from('guest_feedback').select('id').eq('id', feedbackId);

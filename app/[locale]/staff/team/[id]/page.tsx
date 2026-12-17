@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import StaffMemberEditForm from "@/components/team/StaffMemberEditForm";
+import { useConfirm } from "@/components/ui/useConfirm";
 
 interface StaffProfile {
   profile_id: string;
@@ -46,6 +47,7 @@ interface StaffFormData {
 
 export default function StaffMemberPage() {
   const t = useTranslations('staffTeamMember');
+  const [confirmDialog, askConfirm] = useConfirm();
   const router = useRouter();
   const { id: staffId, locale } = useParams<{ id: string; locale: string }>();
 
@@ -386,7 +388,7 @@ export default function StaffMemberPage() {
       ? t('reactivateConfirm')
       : t('confirmDeactivate');
 
-    if (!confirm(confirmMessage)) {
+    if (!(await askConfirm(confirmMessage, { danger: !newActiveState }))) {
       return;
     }
 
@@ -448,7 +450,7 @@ export default function StaffMemberPage() {
       confirmMessage += "\n\n" + t('deleteConfirmLinked');
     }
 
-    if (!confirm(confirmMessage)) {
+    if (!(await askConfirm(confirmMessage, { danger: true }))) {
       return;
     }
 
@@ -503,6 +505,7 @@ export default function StaffMemberPage() {
 
   return (
     <PageContainer maxWidth="1400px">
+      {confirmDialog}
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
         <div>
           <BackLink href={`/${locale}/staff/team`}>{t('backToTeam')}</BackLink>

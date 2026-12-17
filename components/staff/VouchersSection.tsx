@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
 import { expiresSoon, voucherState, type VoucherState } from '@/lib/vouchers/state'
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // Gift vouchers V1 (migration 181), on Pricing → Vouchers. Settings (on/off, minimum amount,
 // months valid, VAT handling, terms printed on the voucher), then the vouchers sold: create one,
@@ -32,6 +33,7 @@ const row: React.CSSProperties = { display: 'flex', gap: 'var(--space-2)', flexW
 
 export default function VouchersSection({ companyId, isAdmin, currency, onlineBooking = true }: { companyId: string; isAdmin: boolean; currency: string; onlineBooking?: boolean }) {
   const t = useTranslations('vouchers')
+  const [confirmDialog, askConfirm] = useConfirm()
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [loaded, setLoaded] = useState(false)
@@ -127,6 +129,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
 
   return (
     <>
+      {confirmDialog}
       <section data-testid="vouchers-settings" data-loaded={loaded ? 'true' : 'false'}
         style={{ border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)' }}>
         <div style={{ padding: 'var(--space-5) var(--space-6)', borderBottom: '1px solid rgb(var(--border))' }}>
@@ -314,7 +317,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
                       )}
                       {v.status !== 'cancelled' && !(used[v.id] > 0) && (
                         <button type="button" className="btn" disabled={busy} data-testid="voucher-cancel"
-                          onClick={() => { if (window.confirm(t('cancelConfirm', { number: v.number }))) void act(v, 'cancel') }}>{t('cancel')}</button>
+                          onClick={async () => { if (await askConfirm(t('cancelConfirm', { number: v.number }), { danger: true })) void act(v, 'cancel') }}>{t('cancel')}</button>
                       )}
                     </div>
                   )

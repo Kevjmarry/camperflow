@@ -16,6 +16,7 @@ import DataExportSection from "@/components/staff/company/DataExportSection";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
 import ReminderMessageEditor from "@/components/staff/company/ReminderMessageEditor";
 import LocationsSettings from "@/components/staff/LocationsSettings";
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -127,6 +128,7 @@ export default function CompanySettingsPage() {
   const [tab, setTab] = useState<CompanyTab>('company');
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const skipLeaveWarning = useRef(false);
+  const [confirmDialog, askConfirm] = useConfirm();
   // Sections with their own fields (payments, driver limits, ID photos, slot deadline) join the one Save.
   const sectionsRef = useRef(new Map<string, SectionSave>());
   const [sectionDirty, setSectionDirty] = useState<Record<string, boolean>>({});
@@ -295,11 +297,14 @@ export default function CompanySettingsPage() {
       if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
       const url = new URL(a.href, window.location.href);
       if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
-      if (!window.confirm(t('leaveConfirm'))) { e.preventDefault(); e.stopPropagation(); }
+      // Hold the click, ask in the app's own dialog, then go on only after OK.
+      e.preventDefault(); e.stopPropagation();
+      const to = url.pathname + url.search + url.hash;
+      void askConfirm(t('leaveConfirm')).then((ok) => { if (ok) { skipLeaveWarning.current = true; router.push(to); } });
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
-  }, [dirty, t]);
+  }, [dirty, t, askConfirm, router]);
 
   // A link to a section (#driver-requirements, #import, …) opens the tab that holds it; #tab-<name>
   // (set when a tab is clicked) reopens that tab after a reload.
@@ -549,6 +554,7 @@ export default function CompanySettingsPage() {
 
   return (
     <PageContainer maxWidth="1400px">
+      {confirmDialog}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div>
           <BackLink href={`/${locale}/staff`}>{t("navigation.backToDashboard")}</BackLink>

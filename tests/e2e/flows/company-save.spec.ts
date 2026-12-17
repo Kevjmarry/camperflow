@@ -102,10 +102,13 @@ test('leaving through a menu link with unsaved changes asks first', async ({ pag
   await page.locator('#name').fill(`${original.companies.name} (unsaved e2e)`);
   // The leave check is set up once the page knows about the change: wait for that, not a race.
   await expect(page.getByTestId('company-save-bar')).toHaveAttribute('data-dirty', 'true');
-  let message = '';
-  page.once('dialog', (d) => { message = d.message(); void d.dismiss(); });
+  let browserDialogs = 0;
+  page.on('dialog', (d) => { browserDialogs++; void d.dismiss(); }); // the app asks in its own dialog now
   await page.locator(`a[href="/${LOCALE}/staff"]`).first().click();
-  await expect.poll(() => message).toContain('unsaved');
+  await expect(page.getByTestId('confirm-dialog')).toContainText('unsaved');
+  await page.getByTestId('confirm-cancel').click();
+  await expect(page.getByTestId('confirm-dialog')).toHaveCount(0);
+  expect(browserDialogs).toBe(0);
   await expect(page).toHaveURL(new RegExp(`/${LOCALE}/staff/company`));
   await expect(page.locator('#name')).toHaveValue(`${original.companies.name} (unsaved e2e)`);
 });
