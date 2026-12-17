@@ -19,7 +19,7 @@ import LocationsSettings from "@/components/staff/LocationsSettings";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-const COMPANY_TABS = ['company', 'rules', 'reminders', 'documents', 'advanced'] as const;
+const COMPANY_TABS = ['company', 'rules', 'reminders', 'advanced'] as const; // documents live in Terms & contracts
 type CompanyTab = (typeof COMPANY_TABS)[number];
 
 // Everything the page's one Save writes (Epic setup items 10–12). Saving writes only what changed
@@ -306,6 +306,8 @@ export default function CompanySettingsPage() {
   useEffect(() => {
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (!id || !/^[\w-]{1,60}$/.test(id)) return;
+    // The old Documents tab (and #import) became Terms & contracts → Your documents.
+    if (id === 'import' || id === 'tab-documents') { window.location.replace(`/${locale}/staff/settings/terms#documents`); return; }
     const named = id.startsWith('tab-') ? id.slice(4) : '';
     if ((COMPANY_TABS as readonly string[]).includes(named)) { setTab(named as CompanyTab); return; }
     let tries = 0;
@@ -315,7 +317,7 @@ export default function CompanySettingsPage() {
       else if (++tries > 40) window.clearInterval(timer);
     }, 150);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [locale]);
   const openTab = (k: CompanyTab) => {
     setTab(k);
     try { window.history.replaceState(window.history.state, '', `#tab-${k}`); } catch {}
@@ -561,9 +563,9 @@ export default function CompanySettingsPage() {
             </p>
           </div>
 
-          {/* Tabs: company details, rental rules, reminders, setup from documents, advanced */}
+          {/* Tabs: company details, rental rules (incl. sites), reminders, advanced */}
           <div role="tablist" data-testid="company-tabs" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", borderBottom: "1px solid rgb(var(--border))", paddingBottom: "var(--space-2)" }}>
-            {COMPANY_TABS.filter((k) => (k !== 'documents' || isAdmin) && (k !== 'advanced' || isRealAdmin)).map((k) => (
+            {COMPANY_TABS.filter((k) => k !== 'advanced' || isRealAdmin).map((k) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`company-tab-${k}`}
                 onClick={() => openTab(k)} data-dirty={dirtyTabs.has(k) ? "true" : "false"}
                 className={tab === k ? "btn btn-primary" : "btn btn-secondary"} style={{ fontSize: "14px", padding: "6px 14px" }}>
@@ -571,20 +573,6 @@ export default function CompanySettingsPage() {
                 {dirtyTabs.has(k) && <span aria-label={t("tabUnsaved")} title={t("tabUnsaved")} data-testid={`company-tab-dirty-${k}`}> ●</span>}
               </button>
             ))}
-          </div>
-
-          {/* Your documents (168) moved to Terms & contracts, the one place for documents (Kevin 2026-12-14).
-              This tab only points there; id "import" keeps old #import links working. */}
-          <div data-tab="documents" style={tabStyle('documents')}>
-            {isAdmin && (
-              <section id="import" className="surface" data-testid="company-docs-moved" style={{ padding: "var(--space-6)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                <h2 style={{ margin: 0, fontSize: "20px", color: "rgb(var(--text))" }}>{t("docsMoved.title")}</h2>
-                <p style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("docsMoved.help")}</p>
-                <div>
-                  <a href={`/${locale}/staff/settings/terms#documents`} className="btn btn-primary" data-testid="company-docs-link" style={{ textDecoration: "none" }}>{t("docsMoved.open")}</a>
-                </div>
-              </section>
-            )}
           </div>
 
           <SaveRegistryProvider value={registry}>
@@ -662,12 +650,6 @@ export default function CompanySettingsPage() {
                 </div>
               </div>
             </div>
-
-            {/* Locations (194): pickup sites and one-way prices; saved on their own. */}
-            {company?.id && (
-              <LocationsSettings companyId={company.id} isAdmin={isAdmin} companyName={formData.name}
-                companyAddress={formData.address} companyMapLink={formData.map_link} />
-            )}
 
             {/* Logo */}
             <div>
@@ -751,6 +733,10 @@ export default function CompanySettingsPage() {
             </div>
 
             <div data-tab="rules" style={tabStyle('rules')}>
+            <p className="helper-text" data-testid="see-also-pricing-rules" style={{ margin: 0 }}>
+              {t("seeAlsoPricing.text")}{" "}
+              <a href={`/${locale}/staff/pricing#rules`} style={{ color: "rgb(var(--brand))", fontWeight: 600 }}>{t("seeAlsoPricing.link")}</a>
+            </p>
             {/* Pickup & return: the one place for times and place (bookings, widget requests, contracts) */}
             <div id="pickup-return" data-testid="pickup-return" data-loaded={!loading && settingsLoaded ? "true" : "false"}>
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
@@ -820,6 +806,12 @@ export default function CompanySettingsPage() {
                 </div>
               </div>
             </div>
+
+            {/* Locations (194): pickup sites and one-way prices; saved on their own; next to Pickup & return. */}
+            {company?.id && (
+              <LocationsSettings companyId={company.id} isAdmin={isAdmin} companyName={formData.name}
+                companyAddress={formData.address} companyMapLink={formData.map_link} />
+            )}
 
             {/* Pickup and return slots for guests (migration 122): saves on its own */}
             {company?.id && <BookingSlotsSection companyId={company.id} isAdmin={isAdmin} />}

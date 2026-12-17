@@ -747,6 +747,10 @@ export default function PricingPage() {
             })()}
 
             {tab === "rules" && (<>
+            <p className="helper-text" data-testid="see-also-rental-rules" style={{ margin: 0 }}>
+              {t("seeAlsoRental.text")}{" "}
+              <a href={`/${locale}/staff/company#tab-rules`} style={{ color: "rgb(var(--brand))", fontWeight: 600 }}>{t("seeAlsoRental.link")}</a>
+            </p>
             {/* ── General ─────────────────────────────────────────────── */}
             <section id="pricing-general" style={card}>
               <div style={cardHead}>

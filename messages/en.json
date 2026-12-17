@@ -1516,7 +1516,9 @@
       "edit": "Edit booking",
       "more": "Reminders, payment & internal notes",
       "whatsappGreeting": "Hi {name}, about your booking {number}:",
-      "actionsHint": "↓ jumps to that part of the page · ▾ opens a panel (tap again to close)"
+      "actionsHint": "↓ jumps to that part of the page · ▾ opens a panel (tap again to close)",
+      "groupMoney": "Money",
+      "groupGuest": "From the guest"
     }
   },
   "staffTeamMember": {
@@ -2356,6 +2358,10 @@
       "title": "Your documents",
       "help": "Your T&Cs and contract are now uploaded in one place, Terms & contracts. From there CamperFlow shows the T&Cs to guests, makes the contract template and fills in your settings, prices, extras and FAQ.",
       "open": "Open Terms & contracts"
+    },
+    "seeAlsoPricing": {
+      "text": "Currency, showing prices and the cancellation scale are set in Pricing → Rules.",
+      "link": "Open Pricing → Rules"
     }
   },
   "guestEmergency": {
@@ -3952,6 +3958,10 @@
       "add": "Add ticked ({n})",
       "added": "Added: {n}. Give the fees and extras a price below.",
       "error": "Couldn't add the items. Please try again."
+    },
+    "seeAlsoRental": {
+      "text": "Pickup and return times, time slots, sites and driver rules are set in Company Settings → Rental rules.",
+      "link": "Open Rental rules"
     }
   },
   "bookingRequestEmail": {
@@ -7190,7 +7200,12 @@
       "save": "Save places",
       "cancel": "Cancel",
       "saved": "Places saved",
-      "error": "Could not save the places."
+      "error": "Could not save the places.",
+      "vanElsewhere": "This van's home site is {home}: bring it to {pickup} before pickup.",
+      "feeNotInPrice": "The price of this booking is fixed ({price}), so the one-way fee of {fee} isn't added by itself.",
+      "addFee": "Add {fee} to the price",
+      "feeAdded": "Added: the price is now {price}.",
+      "addFeeFailed": "The price couldn't be changed. Try again."
     },
     "guest": {
       "title": "Where",

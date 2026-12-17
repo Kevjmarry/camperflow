@@ -1516,7 +1516,9 @@
       "edit": "Edytuj rezerwację",
       "more": "Przypomnienia, płatność i notatki wewnętrzne",
       "whatsappGreeting": "Dzień dobry {name}, w sprawie rezerwacji {number}:",
-      "actionsHint": "↓ przechodzi do tej części strony · ▾ otwiera panel (stuknij ponownie, aby zamknąć)"
+      "actionsHint": "↓ przechodzi do tej części strony · ▾ otwiera panel (stuknij ponownie, aby zamknąć)",
+      "groupMoney": "Pieniądze",
+      "groupGuest": "Od gościa"
     }
   },
   "staffTeamMember": {
@@ -2356,6 +2358,10 @@
       "title": "Twoje dokumenty",
       "help": "Regulamin i umowę przesyłasz teraz w jednym miejscu: Regulamin i umowy najmu. Stamtąd CamperFlow pokazuje regulamin gościom, tworzy szablon umowy i wypełnia ustawienia, ceny, dodatki i FAQ.",
       "open": "Otwórz Regulamin i umowy najmu"
+    },
+    "seeAlsoPricing": {
+      "text": "Walutę, pokazywanie cen i skalę anulacji ustawisz w Cennik → Zasady.",
+      "link": "Otwórz Cennik → Zasady"
     }
   },
   "guestEmergency": {
@@ -3952,6 +3958,10 @@
       "add": "Dodaj zaznaczone ({n})",
       "added": "Dodano: {n}. Poniżej nadaj ceny opłatom i dodatkom.",
       "error": "Nie udało się dodać pozycji. Spróbuj ponownie."
+    },
+    "seeAlsoRental": {
+      "text": "Godziny odbioru i zwrotu, okna czasowe, miejsca i zasady dla kierowców ustawisz w Ustawienia firmy → Zasady wynajmu.",
+      "link": "Otwórz Zasady wynajmu"
     }
   },
   "bookingRequestEmail": {
@@ -7190,7 +7200,12 @@
       "save": "Zapisz miejsca",
       "cancel": "Anuluj",
       "saved": "Miejsca zapisane",
-      "error": "Nie udało się zapisać miejsc."
+      "error": "Nie udało się zapisać miejsc.",
+      "vanElsewhere": "Miejsce bazowe tego pojazdu to {home}: przed odbiorem trzeba go przewieźć do {pickup}.",
+      "feeNotInPrice": "Cena tej rezerwacji jest stała ({price}), więc opłata za wynajem w jedną stronę {fee} nie dolicza się sama.",
+      "addFee": "Dolicz {fee} do ceny",
+      "feeAdded": "Doliczono: cena wynosi teraz {price}.",
+      "addFeeFailed": "Nie udało się zmienić ceny. Spróbuj ponownie."
     },
     "guest": {
       "title": "Gdzie",
