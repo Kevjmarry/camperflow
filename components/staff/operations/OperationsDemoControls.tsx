@@ -125,7 +125,7 @@ export default function OperationsDemoControls() {
   }
 
   const sharedBtnStyle: React.CSSProperties = {
-    fontSize: '11px',
+    fontSize: '12px',
     fontWeight: 500,
     color: '#92400e',
     background: 'transparent',
@@ -149,7 +149,7 @@ export default function OperationsDemoControls() {
           onClick={() => setScreenshotMode(false)}
           title="Exit screenshot mode"
           style={{
-            fontSize: '10px',
+            fontSize: '12px',
             fontWeight: 400,
             color: 'rgb(var(--muted))',
             background: 'transparent',
@@ -182,7 +182,7 @@ export default function OperationsDemoControls() {
                   const body = (
                     <>
                       <span style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--text))' }}>{i + 1}. {step.title}</span>
-                      <span style={{ display: 'block', fontSize: '11px', color: 'rgb(var(--muted))', marginTop: '2px', whiteSpace: 'normal' }}>{step.hint}</span>
+                      <span style={{ display: 'block', fontSize: '12px', color: 'rgb(var(--muted))', marginTop: '2px', whiteSpace: 'normal' }}>{step.hint}</span>
                     </>
                   )
                   const itemStyle: React.CSSProperties = { display: 'block', width: '100%', textAlign: 'left', padding: '8px 12px', background: 'transparent', border: 'none', cursor: 'pointer', textDecoration: 'none' }
@@ -267,7 +267,7 @@ export default function OperationsDemoControls() {
                 {resetting ? 'Checking…' : restored ? 'Restored!' : 'Reset demo data'}
               </button>
               {resetError && (
-                <span style={{ fontSize: '10px', color: '#b91c1c', whiteSpace: 'nowrap' }}>
+                <span style={{ fontSize: '12px', color: '#b91c1c', whiteSpace: 'nowrap' }}>
                   {resetError}
                 </span>
               )}
@@ -284,7 +284,7 @@ export default function OperationsDemoControls() {
                 boxShadow: 'var(--shadow)',
                 zIndex: 50,
                 padding: '10px 14px',
-                fontSize: '11px',
+                fontSize: '12px',
                 color: 'rgb(var(--text))',
                 minWidth: '320px',
               }}>
@@ -297,7 +297,7 @@ export default function OperationsDemoControls() {
                     ✕
                   </button>
                 </div>
-                <div style={{ color: 'rgb(var(--muted))', marginBottom: '8px', fontSize: '10px' }}>
+                <div style={{ color: 'rgb(var(--muted))', marginBottom: '8px', fontSize: '12px' }}>
                   Snapshot: {new Date(dryRunResult.snapshotCapturedAt).toLocaleString()}
                 </div>
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -311,7 +311,7 @@ export default function OperationsDemoControls() {
                   <tbody>
                     {Object.entries(dryRunResult.counts).map(([table, { current, snapshot }]) => (
                       <tr key={table} style={{ borderBottom: '1px solid rgb(var(--border) / 0.4)' }}>
-                        <td style={{ padding: '3px 6px 3px 0', fontFamily: 'monospace', fontSize: '10px' }}>{table}</td>
+                        <td style={{ padding: '3px 6px 3px 0', fontFamily: 'monospace', fontSize: '12px' }}>{table}</td>
                         <td style={{ textAlign: 'right', padding: '3px 6px' }}>{current}</td>
                         <td style={{
                           textAlign: 'right',
@@ -326,14 +326,14 @@ export default function OperationsDemoControls() {
                 <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
                   {dryRunResult.needsConfirmation ? (
                     <>
-                      <span style={{ fontSize: '10px', color: 'rgb(var(--muted))' }}>
+                      <span style={{ fontSize: '12px', color: 'rgb(var(--muted))' }}>
                         Counts differ — restore to snapshot?
                       </span>
                       <button
                         onClick={handleConfirm}
                         disabled={confirming}
                         style={{
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: 600,
                           color: '#fff',
                           background: confirming ? '#9a3412' : '#c2410c',
@@ -349,14 +349,14 @@ export default function OperationsDemoControls() {
                     </>
                   ) : (
                     <>
-                      <span style={{ fontSize: '10px', color: '#059669' }}>
+                      <span style={{ fontSize: '12px', color: '#059669' }}>
                         All counts match snapshot
                       </span>
                       <button
                         onClick={handleConfirm}
                         disabled={confirming}
                         style={{
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: 500,
                           color: '#374151',
                           background: 'transparent',

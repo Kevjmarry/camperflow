@@ -219,7 +219,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
             const s = STATUS_STYLE[status]
             const labelKey = status === 'on_rent' ? 'onRent' : status === 'draft' ? 'pending' : status
             return (
-              <span key={status} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: 'rgb(var(--muted))' }}>
+              <span key={status} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'rgb(var(--muted))' }}>
                 <span style={{ width: 10, height: 10, borderRadius: 2, flexShrink: 0, backgroundColor: s.bg, backgroundImage: s.bgImage, border: `1px solid ${s.border}`, display: 'inline-block' }} />
                 {t(`legend.${labelKey}`)}
               </span>
@@ -292,7 +292,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                 style={{
                   position: 'absolute',
                   left: `${leftPct}%`,
-                  fontSize: '10px',
+                  fontSize: '11px',
                   color: 'rgb(var(--muted))',
                   whiteSpace: 'nowrap',
                   userSelect: 'none',
@@ -312,7 +312,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                   position: 'absolute',
                   left: `${leftPx}px`,
                   transform: 'translateX(-50%)',
-                  fontSize: isToday ? '10px' : '9px',
+                  fontSize: '11px',
                   fontWeight: isToday ? 700 : undefined,
                   color: isToday ? 'rgb(var(--brand))' : 'rgb(var(--muted) / 0.65)',
                   userSelect: 'none',
@@ -401,7 +401,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                           <span
                             style={{
                               display: 'block',
-                              fontSize: '10px',
+                              fontSize: '11px',
                               fontWeight: 500,
                               color: STATUS_STYLE.blocked.text,
                               paddingLeft: '4px',
@@ -450,7 +450,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                           <span
                             style={{
                               display: 'block',
-                              fontSize: '10px',
+                              fontSize: '11px',
                               fontWeight: 500,
                               color: s.text,
                               paddingLeft: '4px',
@@ -474,7 +474,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
         </div>
       </div>
 
-      <p style={{ marginTop: 'var(--space-2)', fontSize: '11px', color: 'rgb(var(--muted))', margin: 'var(--space-2) 0 0' }}>
+      <p style={{ marginTop: 'var(--space-2)', fontSize: '12px', color: 'rgb(var(--muted))', margin: 'var(--space-2) 0 0' }}>
         {t('footerHint')}
       </p>
 
@@ -490,7 +490,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
             {/* Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 'var(--space-4)' }}>
               <div>
-                <div style={{ fontSize: '11px', color: 'rgb(var(--muted))', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' }}>
+                <div style={{ fontSize: '12px', color: 'rgb(var(--muted))', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' }}>
                   {t('legend.vehicleBlock')}
                 </div>
                 <div style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text))' }}>
@@ -524,7 +524,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
             {/* Imported / Edited badge */}
             {selectedBlock.sourceType && selectedBlock.sourceType !== 'manual' && (
               <div style={{ marginBottom: 'var(--space-2)' }}>
-                <span style={{ fontSize: '11px', padding: '2px 6px', borderRadius: '4px', background: 'rgb(var(--muted) / 0.12)', color: 'rgb(var(--muted))', fontWeight: 500 }}>
+                <span style={{ fontSize: '12px', padding: '2px 6px', borderRadius: '4px', background: 'rgb(var(--muted) / 0.12)', color: 'rgb(var(--muted))', fontWeight: 500 }}>
                   {selectedBlock.syncLocked ? t('modal.editedBadge') : t('modal.importedBadge')}
                 </span>
               </div>
@@ -544,14 +544,14 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                   {new Date(selectedBlock.endAt).toLocaleString('en-GB', { timeZone: companyTimezone, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
-              <div style={{ marginTop: '2px', fontSize: '11px', color: 'rgb(var(--muted))' }}>
+              <div style={{ marginTop: '2px', fontSize: '12px', color: 'rgb(var(--muted))' }}>
                 {t('modal.durationDays', { days: Math.round((new Date(selectedBlock.endAt).getTime() - new Date(selectedBlock.startAt).getTime()) / 86_400_000) })}
               </div>
             </div>
 
             {/* Source reference */}
             {selectedBlock.sourceReference && (
-              <div style={{ marginTop: 'var(--space-3)', fontSize: '11px', color: 'rgb(var(--muted))', borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-2)', wordBreak: 'break-all' }}>
+              <div style={{ marginTop: 'var(--space-3)', fontSize: '12px', color: 'rgb(var(--muted))', borderTop: '1px solid rgb(var(--border))', paddingTop: 'var(--space-2)', wordBreak: 'break-all' }}>
                 {t('modal.sourceTypeLabel')}: {selectedBlock.sourceReference}
               </div>
             )}

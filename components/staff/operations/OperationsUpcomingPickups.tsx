@@ -101,7 +101,7 @@ function StatusChip({ label, severity }: { label: string; severity: 'critical' |
     <span
       style={{
         display: 'inline-flex',
-        fontSize: '11px',
+        fontSize: '12px',
         fontWeight: 500,
         borderRadius: '4px',
         padding: '3px 8px',
@@ -120,7 +120,7 @@ const badgeStyle: React.CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
   gap: '3px',
-  fontSize: '11px',
+  fontSize: '12px',
   fontWeight: 500,
   padding: '2px 6px',
   borderRadius: '3px',

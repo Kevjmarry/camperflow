@@ -48,7 +48,7 @@ function StatusChip({ label, severity, href }: { label: string; severity: 'criti
     <span
       style={{
         display: 'inline-flex',
-        fontSize: '11px',
+        fontSize: '12px',
         fontWeight: 500,
         borderRadius: '4px',
         padding: '3px 8px',
@@ -471,7 +471,7 @@ export default async function OperationsPage({
                                   {name}
                                   <span style={{ display: 'flex', gap: '6px', alignItems: 'center', minWidth: 0 }}>
                                     {summary}
-                                    <span aria-hidden className="ops-attention-caret" style={{ fontSize: '11px', color: 'rgb(var(--muted))' }}>▸</span>
+                                    <span aria-hidden className="ops-attention-caret" style={{ fontSize: '12px', color: 'rgb(var(--muted))' }}>▸</span>
                                   </span>
                                 </summary>
                                 <div data-testid="ops-attention-all" style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '6px' }}>

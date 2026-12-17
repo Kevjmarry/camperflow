@@ -150,7 +150,7 @@ function NextCard({
     >
       <span
         style={{
-          fontSize: '11px',
+          fontSize: '12px',
           fontWeight: 600,
           letterSpacing: '0.07em',
           textTransform: 'uppercase',
@@ -329,7 +329,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
     borderBottom: '1px solid rgb(var(--border))',
   }
   const listLabelStyle: React.CSSProperties = {
-    fontSize: '11px',
+    fontSize: '12px',
     fontWeight: 600,
     letterSpacing: '0.07em',
     textTransform: 'uppercase',
@@ -440,7 +440,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         <button className="tap-area"
                           type="button"
                           onClick={() => handleCopy(preArrivalReminder.id, preArrivalMsg)}
-                          style={{ padding: '2px 8px', fontSize: '11px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === preArrivalReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === preArrivalReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
+                          style={{ padding: '2px 8px', fontSize: '12px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === preArrivalReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === preArrivalReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
                         >
                           {copiedId === preArrivalReminder.id ? t('messageCopied') : t('copyMessage')}
                         </button>
@@ -450,7 +450,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         type="button"
                         disabled={handlingIds.has(preArrivalReminder.id)}
                         onClick={() => handleMarkSent(preArrivalReminder)}
-                        style={{ padding: '2px 8px', fontSize: '11px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: 'none', color: 'rgb(var(--muted))', cursor: handlingIds.has(preArrivalReminder.id) ? 'default' : 'pointer', opacity: handlingIds.has(preArrivalReminder.id) ? 0.5 : 1, lineHeight: '1.4' }}
+                        style={{ padding: '2px 8px', fontSize: '12px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: 'none', color: 'rgb(var(--muted))', cursor: handlingIds.has(preArrivalReminder.id) ? 'default' : 'pointer', opacity: handlingIds.has(preArrivalReminder.id) ? 0.5 : 1, lineHeight: '1.4' }}
                       >
                         {t('markSent')}
                       </button>
@@ -527,7 +527,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         <button className="tap-area"
                           type="button"
                           onClick={() => handleCopy(returnPrepReminder.id, returnPrepMsg)}
-                          style={{ padding: '2px 8px', fontSize: '11px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === returnPrepReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === returnPrepReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
+                          style={{ padding: '2px 8px', fontSize: '12px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === returnPrepReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === returnPrepReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
                         >
                           {copiedId === returnPrepReminder.id ? t('messageCopied') : t('copyMessage')}
                         </button>
@@ -537,7 +537,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         type="button"
                         disabled={handlingIds.has(returnPrepReminder.id)}
                         onClick={() => handleMarkSent(returnPrepReminder)}
-                        style={{ padding: '2px 8px', fontSize: '11px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: 'none', color: 'rgb(var(--muted))', cursor: handlingIds.has(returnPrepReminder.id) ? 'default' : 'pointer', opacity: handlingIds.has(returnPrepReminder.id) ? 0.5 : 1, lineHeight: '1.4' }}
+                        style={{ padding: '2px 8px', fontSize: '12px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: 'none', color: 'rgb(var(--muted))', cursor: handlingIds.has(returnPrepReminder.id) ? 'default' : 'pointer', opacity: handlingIds.has(returnPrepReminder.id) ? 0.5 : 1, lineHeight: '1.4' }}
                       >
                         {t('markSent')}
                       </button>
@@ -597,40 +597,40 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                             ? <span style={getStatusChipStyle('ready')}>{tOps('status.readyForPickup')}</span>
                             : <span style={getStatusChipStyle('preparing')}>{tOps('status.prepNeeded')}</span>
                         }
-                        <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'rgb(var(--muted))', whiteSpace: 'nowrap' }}>
+                        <span style={{ marginLeft: 'auto', fontSize: '12px', color: 'rgb(var(--muted))', whiteSpace: 'nowrap' }}>
                           {formatDate(p.pickupAt, locale)} · {formatTime(p.pickupAt, locale, companyTimezone)}
                         </span>
                       </div>
-                      <span style={{ fontSize: '11px', color: 'rgb(var(--muted))' }}>
+                      <span style={{ fontSize: '12px', color: 'rgb(var(--muted))' }}>
                         {cdText} · {(p.customerName ?? '').replace(/^(\[\?\]|\?)\s*/, '')} · {p.bookingNumber}
                       </span>
                       {(p.vehicleBlocked || p.hasBlockingIssue || p.hasExpiredCompliance || p.hasOpenVehicleIssue) && (
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                          {p.vehicleBlocked && <span style={{ fontSize: '11px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.blockedVehicle')}</span>}
-                          {p.hasBlockingIssue && <span style={{ fontSize: '11px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.blockingChecklistIssue')}</span>}
+                          {p.vehicleBlocked && <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.blockedVehicle')}</span>}
+                          {p.hasBlockingIssue && <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.blockingChecklistIssue')}</span>}
                           {p.hasExpiredCompliance && (p.vehicleId
-                            ? <Link href={`/${locale}/staff/vehicles/${p.vehicleId}#compliance`} style={{ textDecoration: 'none' }}><span style={{ fontSize: '11px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span></Link>
-                            : <span style={{ fontSize: '11px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span>
+                            ? <Link href={`/${locale}/staff/vehicles/${p.vehicleId}#compliance`} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span></Link>
+                            : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span>
                           )}
                           {p.hasOpenVehicleIssue && (() => {
                             const href = p.openVehicleIssueChecklistInstanceId
                               ? `/${locale}/staff/checklists/${p.openVehicleIssueChecklistInstanceId}`
                               : p.vehicleId ? `/${locale}/staff/vehicles/${p.vehicleId}#issues` : null
                             return href
-                              ? <Link href={href} style={{ textDecoration: 'none' }}><span style={{ fontSize: '11px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span></Link>
-                              : <span style={{ fontSize: '11px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span>
+                              ? <Link href={href} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span></Link>
+                              : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span>
                           })()}
                         </div>
                       )}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '2px' }}>
                         {preArrivalReminder && (
                           <>
-                            <span style={{ fontSize: '11px', fontWeight: 500, color: 'rgb(var(--muted))' }}>{t('preArrivalMessage')}</span>
+                            <span style={{ fontSize: '12px', fontWeight: 500, color: 'rgb(var(--muted))' }}>{t('preArrivalMessage')}</span>
                             {preArrivalMsg && reminderButtons(preArrivalReminder.customerPhone, preArrivalReminder.whatsapp).copy && (
                               <button className="tap-area"
                                 type="button"
                                 onClick={() => handleCopy(preArrivalReminder.id, preArrivalMsg)}
-                                style={{ padding: '1px 6px', fontSize: '11px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === preArrivalReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === preArrivalReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
+                                style={{ padding: '1px 6px', fontSize: '12px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === preArrivalReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === preArrivalReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
                               >
                                 {copiedId === preArrivalReminder.id ? t('messageCopied') : t('copyMessage')}
                               </button>
@@ -640,7 +640,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                               type="button"
                               disabled={handlingIds.has(preArrivalReminder.id)}
                               onClick={() => handleMarkSent(preArrivalReminder)}
-                              style={{ padding: '1px 6px', fontSize: '11px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: 'none', color: 'rgb(var(--muted))', cursor: handlingIds.has(preArrivalReminder.id) ? 'default' : 'pointer', opacity: handlingIds.has(preArrivalReminder.id) ? 0.5 : 1, lineHeight: '1.4' }}
+                              style={{ padding: '1px 6px', fontSize: '12px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: 'none', color: 'rgb(var(--muted))', cursor: handlingIds.has(preArrivalReminder.id) ? 'default' : 'pointer', opacity: handlingIds.has(preArrivalReminder.id) ? 0.5 : 1, lineHeight: '1.4' }}
                             >
                               {t('markSent')}
                             </button>
@@ -689,39 +689,39 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                           const label = diff === 0 ? t('dueToday') : diff === 1 ? t('dueTomorrow') : t('dueInDays', { count: diff })
                           return <span style={getStatusChipStyle('on_rent')}>{label}</span>
                         })()}
-                        <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'rgb(var(--muted))', whiteSpace: 'nowrap' }}>
+                        <span style={{ marginLeft: 'auto', fontSize: '12px', color: 'rgb(var(--muted))', whiteSpace: 'nowrap' }}>
                           {formatDate(rtn.returnAt, locale)} · {formatTime(rtn.returnAt, locale, companyTimezone)}
                         </span>
                       </div>
-                      <span style={{ fontSize: '11px', color: 'rgb(var(--muted))' }}>
+                      <span style={{ fontSize: '12px', color: 'rgb(var(--muted))' }}>
                         {cdText} · {(rtn.customerName ?? '').replace(/^(\[\?\]|\?)\s*/, '')} · {rtn.bookingNumber}
                       </span>
                       {(rtn.vehicleBlocked || rtn.hasExpiredCompliance || rtn.hasOpenVehicleIssue) && (
                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                          {rtn.vehicleBlocked && <span style={{ fontSize: '11px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.blockedVehicle')}</span>}
+                          {rtn.vehicleBlocked && <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.blockedVehicle')}</span>}
                           {rtn.hasExpiredCompliance && (rtn.vehicleId
-                            ? <Link href={`/${locale}/staff/vehicles/${rtn.vehicleId}#compliance`} style={{ textDecoration: 'none' }}><span style={{ fontSize: '11px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span></Link>
-                            : <span style={{ fontSize: '11px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span>
+                            ? <Link href={`/${locale}/staff/vehicles/${rtn.vehicleId}#compliance`} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span></Link>
+                            : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.expiredCompliance')}</span>
                           )}
                           {rtn.hasOpenVehicleIssue && (() => {
                             const href = rtn.openVehicleIssueChecklistInstanceId
                               ? `/${locale}/staff/checklists/${rtn.openVehicleIssueChecklistInstanceId}`
                               : rtn.vehicleId ? `/${locale}/staff/vehicles/${rtn.vehicleId}#issues` : null
                             return href
-                              ? <Link href={href} style={{ textDecoration: 'none' }}><span style={{ fontSize: '11px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span></Link>
-                              : <span style={{ fontSize: '11px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span>
+                              ? <Link href={href} style={{ textDecoration: 'none' }}><span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span></Link>
+                              : <span style={{ fontSize: '12px', color: 'rgb(var(--danger))', fontWeight: 500 }}>{tOps('status.openVehicleIssue')}</span>
                           })()}
                         </div>
                       )}
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '2px' }}>
                         {returnPrepReminder && (
                           <>
-                            <span style={{ fontSize: '11px', fontWeight: 500, color: 'rgb(var(--muted))' }}>{t('returnPrepMessage')}</span>
+                            <span style={{ fontSize: '12px', fontWeight: 500, color: 'rgb(var(--muted))' }}>{t('returnPrepMessage')}</span>
                             {returnPrepMsg && reminderButtons(returnPrepReminder.customerPhone, returnPrepReminder.whatsapp).copy && (
                               <button className="tap-area"
                                 type="button"
                                 onClick={() => handleCopy(returnPrepReminder.id, returnPrepMsg)}
-                                style={{ padding: '1px 6px', fontSize: '11px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === returnPrepReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === returnPrepReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
+                                style={{ padding: '1px 6px', fontSize: '12px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === returnPrepReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === returnPrepReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
                               >
                                 {copiedId === returnPrepReminder.id ? t('messageCopied') : t('copyMessage')}
                               </button>
@@ -731,7 +731,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                               type="button"
                               disabled={handlingIds.has(returnPrepReminder.id)}
                               onClick={() => handleMarkSent(returnPrepReminder)}
-                              style={{ padding: '1px 6px', fontSize: '11px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: 'none', color: 'rgb(var(--muted))', cursor: handlingIds.has(returnPrepReminder.id) ? 'default' : 'pointer', opacity: handlingIds.has(returnPrepReminder.id) ? 0.5 : 1, lineHeight: '1.4' }}
+                              style={{ padding: '1px 6px', fontSize: '12px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: 'none', color: 'rgb(var(--muted))', cursor: handlingIds.has(returnPrepReminder.id) ? 'default' : 'pointer', opacity: handlingIds.has(returnPrepReminder.id) ? 0.5 : 1, lineHeight: '1.4' }}
                             >
                               {t('markSent')}
                             </button>

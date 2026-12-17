@@ -67,7 +67,7 @@ export default function OperationsVehicleBlocks({ blocks }: Props) {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '3px',
-                  fontSize: '11px',
+                  fontSize: '12px',
                   color: 'rgb(var(--muted))',
                   opacity: 0.75,
                 }}>
@@ -77,7 +77,7 @@ export default function OperationsVehicleBlocks({ blocks }: Props) {
               )}
               {block.isActive && (
                 <span style={{
-                  fontSize: '11px',
+                  fontSize: '12px',
                   fontWeight: 600,
                   color: 'rgb(161, 120, 0)',
                   textTransform: 'uppercase',
