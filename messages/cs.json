@@ -3969,7 +3969,7 @@
     "confirmedSubject": "Vaše rezervace je potvrzena – {company}",
     "confirmedIntro": "Dobrá zpráva: {company} potvrdila vaši rezervaci.",
     "confirmedOutro": "Těšíme se na vás. Pokud máte dotazy, odpovězte na tento e-mail.",
-    "declinedSubject": "Vaše žádost o rezervaci – {company}",
+    "declinedSubject": "Vaše žádost o rezervaci nebyla přijata – {company}",
     "declinedIntro": "Bohužel {company} nemůže přijmout vaši žádost o {vehicle} od {pickup} do {return}.",
     "declinedOutro": "Termín už pro vás není držen. Klidně pošlete novou žádost na jiný termín.",
     "checkinCta": "Ušetřete čas při převzetí – vyplňte své údaje online:",
