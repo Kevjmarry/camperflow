@@ -39,7 +39,8 @@ export default function TermsSettingsPage() {
   const [error, setError] = useState('')
 
   const load = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser()
+    // A failed check right after a redirect (WebKit) isn't a sign-out: fall back to the stored session.
+    const user = (await supabase.auth.getUser()).data.user ?? (await supabase.auth.getSession()).data.session?.user ?? null
     if (!user) { router.replace(`/${locale}/staff/login`); return }
     if (!companyId) return
     const [profileRes, docsRes] = await Promise.all([

@@ -1427,7 +1427,6 @@ export default function BookingDetailPage() {
     vehicleCapacity !== null && effectiveGuestCount !== null && effectiveGuestCount > vehicleCapacity;
 
   // Card groups ("Money", "From the guest"): a heading over the cards; hidden by CSS when every card in it is empty.
-  const groupStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' };
   const groupTitleStyle: React.CSSProperties = { margin: 0, fontSize: '18px', fontWeight: 600, color: 'rgb(var(--text))' };
 
   return (
@@ -1527,7 +1526,7 @@ export default function BookingDetailPage() {
             <ContractCard bookingId={booking.id} showLocked />
           </div>
           {/* Money: sites and one-way fee, extras, price, payments (Kevin 2026-12-17: grouped under one heading). */}
-          <section className="booking-group" data-testid="booking-group-money" style={groupStyle}>
+          <section className="booking-group" data-testid="booking-group-money">
           <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupMoney")}</h2>
           {/* Locations (194): pickup and return sites; staff can change them here. */}
           <BookingSites bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
@@ -1541,7 +1540,7 @@ export default function BookingDetailPage() {
           </section>
 
           {/* From the guest: chosen times, trip reports, shared photos, arrival (grouped 2026-12-17). */}
-          <section className="booking-group" data-testid="booking-group-guest" style={groupStyle}>
+          <section className="booking-group" data-testid="booking-group-guest">
           <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupGuest")}</h2>
           {/* Times the guest chose from the company's slots (migration 122) */}
           <BookingSlotNote pickupAt={booking.pickup_at} returnAt={booking.return_at}
