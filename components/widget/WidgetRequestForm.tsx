@@ -39,6 +39,8 @@ interface Props {
   siteChoice?: SiteChoice | null
   /** Are these dates free for this van (no booking, block or closed day)? Unknown = free. */
   isStayFree?: (vehicleId: string, from: string, to: string) => boolean
+  /** Dates typed in the form: the calendar highlights them too. */
+  onDatesChange?: (vehicleId: string, from: string, to: string) => void
 }
 
 function hexToRgb(hex: string): string {
@@ -59,7 +61,7 @@ const LABEL_STYLE: React.CSSProperties = {
 const SERVER_ERRORS = ['payment_unavailable', 'dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules', 'min_stay', 'location_invalid'] as const
 const DAY_MS = 86_400_000
 
-export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree }: Props) {
+export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
   const brandRgb = hexToRgb(primaryColor)
@@ -110,12 +112,15 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
 
   // Booking-step events for the embedding page: once per vehicle + dates combination.
   const lastDatesEvent = useRef('')
+  const onDatesChangeRef = useRef(onDatesChange)
+  useEffect(() => { onDatesChangeRef.current = onDatesChange }, [onDatesChange])
   useEffect(() => {
     if (!pickupDate || !returnDate || returnDate <= pickupDate) return
     const key = `${vehicleId}|${pickupDate}|${returnDate}`
     if (key === lastDatesEvent.current) return
     lastDatesEvent.current = key
     postWidgetEvent('dates_selected', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate })
+    if (vehicleId) onDatesChangeRef.current?.(vehicleId, pickupDate, returnDate)
   }, [vehicleId, pickupDate, returnDate])
 
   useEffect(() => {

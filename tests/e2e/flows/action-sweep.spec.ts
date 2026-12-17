@@ -144,6 +144,8 @@ class Clicker {
       this.clicks++;
       await page.locator('[data-e2e-click="1"]').first().click({ timeout: 3_000, force: true }).catch(() => {});
       await page.waitForTimeout(400);
+      // The app's own confirm dialog (useConfirm) is answered "Cancel", like the browser's confirm box above.
+      await page.getByTestId('confirm-cancel').click({ timeout: 1_000 }).catch(() => {});
       await this.checkScreen(page, next.split('|')[2] || next);
       if (new URL(page.url()).pathname !== path) { // the click navigated: back to the page under test
         await this.open(page, url);

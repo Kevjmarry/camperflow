@@ -163,6 +163,11 @@ export default function WidgetClient({
     setRangeSelection(newRange)
     setPrefill(p => ({ vehicleId, pickupDate: dateStr, returnDate: undefined, seq: (p?.seq ?? 0) + 1, quiet: true }))
   }, [rangeSelection])
+  // Dates typed in the form: highlight them in the calendar (no prefill back to the form, so no loop).
+  const onFormDates = useCallback((vehicleId: string, pickupDate: string, returnDate: string) => {
+    setRangeSelection((r) => (r && r.vehicleId === vehicleId && r.pickupDate === pickupDate && r.returnDate === returnDate
+      ? r : { vehicleId, pickupDate, returnDate }))
+  }, [])
 
   const siteSelect: CSSProperties = { display: 'block', width: '100%', marginTop: 4, padding: '8px 10px', fontSize: 14, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', fontFamily: 'inherit' }
   const pickupRow = locations?.locations.find((l) => l.id === pickupSite)
@@ -279,6 +284,7 @@ export default function WidgetClient({
         testToken={testToken}
         siteChoice={siteChoice}
         isStayFree={isStayFree}
+        onDatesChange={onFormDates}
       />
     </>
   )

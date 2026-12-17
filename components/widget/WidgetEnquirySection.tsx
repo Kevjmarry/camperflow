@@ -36,6 +36,7 @@ interface Props {
   siteChoice?: SiteChoice | null
   /** Are these dates free for this van (no booking, block or closed day)? Unknown = free. */
   isStayFree?: (vehicleId: string, from: string, to: string) => boolean
+  onDatesChange?: (vehicleId: string, from: string, to: string) => void
 }
 
 function hexToRgb(hex: string): string {
@@ -44,7 +45,7 @@ function hexToRgb(hex: string): string {
   return `${parseInt(m[1], 16)} ${parseInt(m[2], 16)} ${parseInt(m[3], 16)}`
 }
 
-export default function WidgetEnquirySection({ companyId, vehicles, primaryColor, prefill, pricing = null, requestOptions = null, testToken = null, siteChoice = null, isStayFree }: Props) {
+export default function WidgetEnquirySection({ companyId, vehicles, primaryColor, prefill, pricing = null, requestOptions = null, testToken = null, siteChoice = null, isStayFree, onDatesChange }: Props) {
   const t = useTranslations('widget')
   // URL preselection on load (?from=&to=) starts with the form open, without scrolling the host page.
   const [open, setOpen] = useState(!!prefill?.quiet)
@@ -113,6 +114,7 @@ export default function WidgetEnquirySection({ companyId, vehicles, primaryColor
             testToken={testToken}
             siteChoice={siteChoice}
             isStayFree={isStayFree}
+            onDatesChange={onDatesChange}
           />
         ) : (
           <WidgetEnquiryForm

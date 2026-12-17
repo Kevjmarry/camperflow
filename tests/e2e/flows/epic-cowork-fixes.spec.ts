@@ -1,10 +1,12 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { quote, type PricingData } from '../../../lib/booking/pricing';
 
 // Fixes from Epic's Cowork check (2026-12-17):
 //  (a) the widget request form shows no price for closed (blocked) dates and won't send;
-//  (e) deleting a season asks in an in-app dialog, not the browser's confirm box.
+//  (e) deleting a season asks in an in-app dialog, not the browser's confirm box;
+//  per-person extras show their pieces per guest; dates typed in the form show in the calendar.
 // (b, the Bookingmood return date, is in bookingmood-import.spec.ts.)
 // Demo companies only; the test's block and season are deleted afterwards.
 
@@ -94,4 +96,37 @@ test('deleting a season asks in the app\'s own dialog; Cancel keeps it, OK delet
   await expect(row).toHaveCount(0, { timeout: 30_000 });
   expect((await db.from('rate_seasons').select('id').eq('id', s!.id).eq('company_id', DEMO_COMPANY_ID)).data ?? []).toHaveLength(0);
   expect(dialogs).toBe(0);
+});
+
+test('a per-person extra counts its pieces per guest (bedding for 2 adults = × 2)', () => {
+  const data = {
+    unit: 'day' as const, currency: 'EUR', seasons: [], minStayRule: 'pickup' as const,
+    rates: [{ vehicle_id: 'v', season_id: null, price: 100, min_nights: null }],
+    charges: [{ id: 'bed', kind: 'extra' as const, catalog_extra_id: 'bedding', name_i18n: null, description_i18n: null, calc: 'per_booking', amount: 25, max_quantity: 1, per_person: true, active: true }],
+  };
+  const q = quote(data as unknown as PricingData, { vehicleId: 'v', pickupDate: '2031-04-12', returnDate: '2031-04-18', extras: { bedding: 1 }, adults: 2 });
+  expect(q.ok).toBe(true);
+  const line = q.ok ? q.lines.find((l) => l.kind === 'extra') : undefined;
+  expect(line).toMatchObject({ quantity: 1, persons: 2, amount: 50 });
+});
+
+test('dates typed in the request form are highlighted in the calendar', async ({ page, isMobile }) => {
+  test.skip(!vehicleId, 'the demo company has no active van');
+  const from = ahead(150), to = ahead(155);
+  await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleId}`);
+  await page.getByRole('button', { name: 'Request booking' }).first().click();
+  await expect(page.getByTestId('request-form')).toBeVisible({ timeout: 60_000 });
+  const select = page.locator('#wf-vehicle');
+  if (await select.count()) await select.selectOption(vehicleId);
+  await page.locator('#wf-pickup').fill(from);
+  await page.locator('#wf-return').fill(to);
+  if (isMobile) {
+    // The phone calendar moves to the typed month and marks the days.
+    await expect(page.locator(`[data-testid="widget-day"][data-date="${from}"]`)).toHaveAttribute('data-selected', 'pickup', { timeout: 15_000 });
+    await expect(page.locator(`[data-testid="widget-day"][data-date="${to}"]`)).toHaveAttribute('data-selected', 'return');
+  } else {
+    const sel = page.locator(`[data-testid="timeline-selection"][data-vehicle="${vehicleId}"]`);
+    await expect(sel).toHaveAttribute('data-from', from, { timeout: 15_000 });
+    await expect(sel).toHaveAttribute('data-to', to);
+  }
 });

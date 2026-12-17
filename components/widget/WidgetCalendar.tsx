@@ -52,6 +52,7 @@ export default function WidgetCalendar({
   const locale = useLocale()
   const [mounted, setMounted] = useState(false)
   const [offset, setOffset] = useState<number | null>(null) // first shown month, counted from this month
+  const [seenPickup, setSeenPickup] = useState(rangeSelection?.vehicleId === vehicle.id ? rangeSelection.pickupDate : undefined)
   useEffect(() => { setMounted(true) }, [])
   if (!mounted) return null
 
@@ -111,6 +112,15 @@ export default function WidgetCalendar({
     return 0
   })()
   const shownFrom = Math.min(maxOffset, Math.max(0, offset ?? firstFree))
+  // Dates typed in the form (or picked elsewhere) outside the shown months: show their month.
+  if (pickupStr !== seenPickup) {
+    setSeenPickup(pickupStr)
+    if (pickupStr) {
+      const [py, pm] = pickupStr.split('-').map(Number)
+      const idx = (py - curYear) * 12 + (pm - curMonth)
+      if (idx < shownFrom || idx >= shownFrom + SHOWN) setOffset(Math.min(maxOffset, Math.max(0, idx)))
+    }
+  }
   const months: { year: number; month: number }[] = []
   for (let i = 0; i < SHOWN; i++) months.push(monthAt(shownFrom + i))
 
@@ -243,6 +253,7 @@ export default function WidgetCalendar({
                         onClick={() => handleClick(dateStr)}
                         data-testid="widget-day"
                         data-date={dateStr}
+                        data-selected={isPickup ? 'pickup' : isReturn ? 'return' : inRange ? 'range' : undefined}
                         data-state={booked ? 'booked' : blocked ? 'unavailable' : isPast ? 'past' : 'free'}
                         title={booked ? t('legend.booked') : blocked ? t('legend.unavailable') : undefined}
                         style={{

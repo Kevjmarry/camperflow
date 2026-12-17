@@ -59,7 +59,7 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
             {l.kind === 'rental'
               ? (q.unit === 'day' ? t('rentalDays', { count: q.units }) : t('rentalNights', { count: q.units }))
               : l.kind === 'extra'
-                ? `${extraNames?.[l.catalogExtraId ?? ''] ?? ''} × ${l.quantity + (l.included ?? 0)}`
+                ? `${extraNames?.[l.catalogExtraId ?? ''] ?? ''} × ${(l.quantity + (l.included ?? 0)) * (l.persons ?? 1)}`
                 : l.kind === 'discount'
                   ? (l.discountName ?? t('rebookDiscount', { percent: pricing.rebook?.percent ?? 0 }))
                 : l.kind === 'one_way'

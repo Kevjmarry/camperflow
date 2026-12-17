@@ -138,8 +138,8 @@ test('declining frees the dates', async ({ page }) => {
   const card = page.getByTestId(`request-card-${id}`);
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.getByTestId('decline-reason').fill('Vehicle in service');
-  page.once('dialog', (dialog) => dialog.accept());
   await card.getByTestId('decline-request').click();
+  await page.getByTestId('confirm-dialog').getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(page.getByTestId('requests-flash')).toContainText('Declined', { timeout: 15_000 });
 
   const { data: req } = await db.from('booking_requests').select('status, staff_note, booking_id').eq('id', id).single();

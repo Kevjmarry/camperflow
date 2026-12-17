@@ -122,6 +122,7 @@ export interface QuoteLine {
   name?: I18n | null;
   quantity: number;     // units for rental; chargeable quantity for extras; pieces for extensions; 1 otherwise
   included?: number;    // extras: how many the package covers
+  persons?: number;     // per-person extras: the guests each piece is charged for (shown as pieces × persons)
   extraUnits?: number;  // extensions: nights/days after the included ones
   amount: number;
   /** discount lines: the company discount that won (none for the returning-guest discount). */
@@ -276,6 +277,7 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
     const chargeable = qty - free;
     lines.push({
       kind: "extra", chargeId: c.id, catalogExtraId: catalogId, quantity: chargeable, included: free,
+      ...(c.per_person ? { persons: guests } : {}),
       amount: chargeable > 0 ? round2(clamp(c, price(c, amount) * chargeable)) : 0,
     });
   }

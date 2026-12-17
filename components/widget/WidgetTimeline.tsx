@@ -310,6 +310,8 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                     if (cStart >= cEnd) return null
                     return (
                       <div
+                        data-testid="timeline-selection" data-vehicle={v.id}
+                        data-from={rangeSelection.pickupDate} data-to={rangeSelection.returnDate ?? ''}
                         style={{
                           position: 'absolute',
                           left: cStart * PX_PER_DAY,
