@@ -1428,6 +1428,9 @@ export default function BookingDetailPage() {
   const guestExceedsCapacity =
     vehicleCapacity !== null && effectiveGuestCount !== null && effectiveGuestCount > vehicleCapacity;
 
+  // Card groups ("Money", "From the guest"): a heading over the cards; hidden by CSS when every card in it is empty.
+  const groupTitleStyle: React.CSSProperties = { margin: 0, fontSize: '18px', fontWeight: 600, color: 'rgb(var(--text))' };
+
   return (
     <PageContainer maxWidth="1400px">
       {confirmDialog}
@@ -1525,6 +1528,11 @@ export default function BookingDetailPage() {
           <div id="booking-contract" style={{ scrollMarginTop: 80, ...flashStyle('booking-contract') }}>
             <ContractCard bookingId={booking.id} showLocked />
           </div>
+          {/* Money: sites and one-way fee, extras, price, payments (Kevin 2026-12-17: grouped under one heading). */}
+          <section className="booking-group" data-testid="booking-group-money">
+          <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupMoney")}</h2>
+          {/* Locations (194): pickup and return sites; staff can change them here. */}
+          <BookingSites bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
           <FreeStayCard companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true}
@@ -1532,8 +1540,11 @@ export default function BookingDetailPage() {
           <BookingAgreedPriceCard key={`price-${extrasKey}`} companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true} /* 185: a manager may set a reduced price on a special arrangement */ />
           <PaymentsBox key={`pay-${extrasKey}`} bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} bookingStatus={booking.status} />
           <BookingSourceNote companyId={booking.company_id} requestId={((booking.staff_metadata as { booking_request?: { request_id?: unknown } } | null)?.booking_request?.request_id as string | undefined) ?? null} />
+          </section>
 
-          {/* ── Renter & drivers / online check-in (migration 106) ───────── */}
+          {/* From the guest: chosen times, trip reports, shared photos, arrival (grouped 2026-12-17). */}
+          <section className="booking-group" data-testid="booking-group-guest">
+          <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupGuest")}</h2>
           {/* Times the guest chose from the company's slots (migration 122) */}
           <BookingSlotNote pickupAt={booking.pickup_at} returnAt={booking.return_at}
             pickupChosenAt={(booking as { pickup_slot_chosen_at?: string | null }).pickup_slot_chosen_at ?? null}
@@ -1543,6 +1554,7 @@ export default function BookingDetailPage() {
           {/* Trip photos the guest shared with marketing consent (migration 124) */}
           <GuestTripPhotos bookingId={booking.id} companyId={booking.company_id} />
           <BookingArrivalCard bookingId={booking.id} companyId={booking.company_id} />
+          </section>
           {(booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at && (
             <p data-testid="id-photos-deleted" className="helper-text" style={{ margin: 0 }}>
               {t("idPhotosDeleted", { date: new Date((booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at!).toLocaleDateString(locale) })}
@@ -1626,9 +1638,6 @@ export default function BookingDetailPage() {
             onSubmit={handleSubmit}
             style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}
           >
-            {/* Locations (194): pickup and return sites; staff can change them here. */}
-            {booking?.id && booking.company_id && <BookingSites bookingId={booking.id} companyId={booking.company_id} />}
-
             {/* Booking, customer and trip fields: shown when "Edit booking" is open. */}
             {editOpen && (
             <div id="booking-edit" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>

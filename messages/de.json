@@ -1516,7 +1516,9 @@
       "edit": "Buchung bearbeiten",
       "more": "Erinnerungen, Zahlung & interne Notizen",
       "whatsappGreeting": "Hallo {name}, zu Ihrer Buchung {number}:",
-      "actionsHint": "↓ springt zu diesem Teil der Seite · ▾ öffnet ein Feld (nochmal tippen zum Schließen)"
+      "actionsHint": "↓ springt zu diesem Teil der Seite · ▾ öffnet ein Feld (nochmal tippen zum Schließen)",
+      "groupMoney": "Geld",
+      "groupGuest": "Vom Gast"
     }
   },
   "staffTeamMember": {
@@ -2356,6 +2358,10 @@
       "title": "Ihre Dokumente",
       "help": "AGB und Vertrag laden Sie jetzt an einem Ort hoch: AGB & Mietverträge. Von dort zeigt CamperFlow die AGB den Gästen, erstellt die Vertragsvorlage und füllt Einstellungen, Preise, Extras und FAQ aus.",
       "open": "AGB & Mietverträge öffnen"
+    },
+    "seeAlsoPricing": {
+      "text": "Währung, Preisanzeige und Stornostaffel stellen Sie unter Preise → Regeln ein.",
+      "link": "Preise → Regeln öffnen"
     }
   },
   "guestEmergency": {
@@ -3952,6 +3958,10 @@
       "add": "Markierte hinzufügen ({n})",
       "added": "Hinzugefügt: {n}. Geben Sie den Gebühren und Extras unten einen Preis.",
       "error": "Die Posten konnten nicht hinzugefügt werden. Bitte versuchen Sie es erneut."
+    },
+    "seeAlsoRental": {
+      "text": "Abhol- und Rückgabezeiten, Zeitfenster, Standorte und Fahrerregeln stellen Sie unter Firmeneinstellungen → Mietregeln ein.",
+      "link": "Mietregeln öffnen"
     }
   },
   "bookingRequestEmail": {
@@ -7191,7 +7201,12 @@
       "save": "Standorte speichern",
       "cancel": "Abbrechen",
       "saved": "Standorte gespeichert",
-      "error": "Standorte konnten nicht gespeichert werden."
+      "error": "Standorte konnten nicht gespeichert werden.",
+      "vanElsewhere": "Der Heimatstandort dieses Fahrzeugs ist {home}: Bringen Sie es vor der Abholung nach {pickup}.",
+      "feeNotInPrice": "Der Preis dieser Buchung ist fest ({price}), daher wird die Einweggebühr von {fee} nicht automatisch addiert.",
+      "addFee": "{fee} zum Preis hinzufügen",
+      "feeAdded": "Hinzugefügt: Der Preis beträgt jetzt {price}.",
+      "addFeeFailed": "Der Preis konnte nicht geändert werden. Bitte erneut versuchen."
     },
     "guest": {
       "title": "Wo",
