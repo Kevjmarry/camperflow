@@ -307,7 +307,8 @@ export default function CompanySettingsPage() {
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (!id || !/^[\w-]{1,60}$/.test(id)) return;
     // The old Documents tab (and #import) became Terms & contracts → Your documents.
-    if (id === 'import' || id === 'tab-documents') { window.location.replace(`/${locale}/staff/settings/terms#documents`); return; }
+    // In-app move, not a full reload: a reload while the sign-in is still restoring lost it on WebKit.
+    if (id === 'import' || id === 'tab-documents') { router.replace(`/${locale}/staff/settings/terms#documents`); return; }
     const named = id.startsWith('tab-') ? id.slice(4) : '';
     if ((COMPANY_TABS as readonly string[]).includes(named)) { setTab(named as CompanyTab); return; }
     let tries = 0;
@@ -317,7 +318,7 @@ export default function CompanySettingsPage() {
       else if (++tries > 40) window.clearInterval(timer);
     }, 150);
     return () => window.clearInterval(timer);
-  }, [locale]);
+  }, [locale, router]);
   const openTab = (k: CompanyTab) => {
     setTab(k);
     try { window.history.replaceState(window.history.state, '', `#tab-${k}`); } catch {}
