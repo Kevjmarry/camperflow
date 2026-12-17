@@ -373,6 +373,13 @@ export default function BookingDetailPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  // "Booking updated" shows in the page for a few seconds (was the browser's alert box).
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!saved) return;
+    const id = setTimeout(() => setSaved(false), 5000);
+    return () => clearTimeout(id);
+  }, [saved]);
   const [notFound, setNotFound] = useState(false);
   const [conflictWarning, setConflictWarning] = useState("");
   // Closed / blocked period of the van on NEW dates or a new van: a warning; saving needs "Book anyway".
@@ -900,6 +907,7 @@ export default function BookingDetailPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
+    setSaved(false);
     setSaving(true);
 
     const normalizedStatus = normalizeStatus(formData.status);
@@ -1025,7 +1033,7 @@ export default function BookingDetailPage() {
 
       setSameDayConflictWarning("");
       await fetchBooking();
-      alert(t("success.bookingUpdated"));
+      setSaved(true);
     } catch (err: any) {
       console.error('Update booking error (catch):', err?.message);
       setError(err?.message || err?.toString() || t("error.updateFailed"));
@@ -2233,6 +2241,19 @@ export default function BookingDetailPage() {
                 fontSize: '14px',
               }}>
                 {error}
+              </div>
+            )}
+
+            {saved && !error && (
+              <div data-testid="booking-saved" role="status" style={{
+                padding: 'var(--space-3) var(--space-4)',
+                background: 'rgb(var(--success) / 0.1)',
+                border: '1px solid rgb(var(--success) / 0.3)',
+                borderRadius: 'var(--radius)',
+                color: 'rgb(var(--success))',
+                fontSize: '14px',
+              }}>
+                {t("success.bookingUpdated")}
               </div>
             )}
 

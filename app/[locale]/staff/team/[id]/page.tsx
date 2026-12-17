@@ -380,7 +380,7 @@ export default function StaffMemberPage() {
     if (!companyId) return;
 
     if (!isAdmin) {
-      alert(t('notAllowedToggleActive'));
+      setDeleteError(t('notAllowedToggleActive'));
       return;
     }
 
@@ -392,6 +392,7 @@ export default function StaffMemberPage() {
       return;
     }
 
+    setDeleteError("");
     setIsTogglingActive(true);
 
     try {
@@ -420,7 +421,7 @@ export default function StaffMemberPage() {
       const errorMessage = newActiveState
         ? t('reactivateFailed')
         : t('errors.deactivateFailed');
-      alert(err?.message || errorMessage);
+      setDeleteError(err?.message || errorMessage);
     } finally {
       setIsTogglingActive(false);
     }
@@ -430,12 +431,12 @@ export default function StaffMemberPage() {
     if (!companyId || !member) return;
 
     if (!isAdmin) {
-      alert(t('deleteNotAllowed'));
+      setDeleteError(t('deleteNotAllowed'));
       return;
     }
 
     if (isViewingOwnProfile) {
-      alert(t('deleteSelfNotAllowed'));
+      setDeleteError(t('deleteSelfNotAllowed'));
       return;
     }
 

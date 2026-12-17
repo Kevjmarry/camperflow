@@ -69,7 +69,11 @@ class Clicker {
   watch(page: Page) {
     page.on('pageerror', (e) => { if (!BROWSER_NOISE.test(e.message)) this.add('js-error', e.message); });
     page.on('response', (r) => { if (r.status() >= 500) this.add(`server-${r.status()}`, r.url()); });
-    page.on('dialog', (d) => { d.dismiss().catch(() => {}); });
+    // Questions and notices use the app's own dialog; a browser alert/confirm/prompt is a leftover to fix.
+    page.on('dialog', (d) => {
+      if (d.type() !== 'beforeunload') this.add('browser-dialog', `${d.type()}: ${d.message()}`);
+      d.dismiss().catch(() => {});
+    });
     page.on('filechooser', (fc) => { fc.setFiles([]).catch(() => {}); });
   }
 
