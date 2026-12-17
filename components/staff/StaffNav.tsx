@@ -292,10 +292,10 @@ export default function StaffNav() {
               >
                 {t(key)}
                 {key === 'requests' && pendingRequests > 0 && (
-                  <span data-testid="nav-requests-count" style={{ marginLeft: 6, padding: '0 6px', borderRadius: 999, fontSize: '11px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingRequests}</span>
+                  <span data-testid="nav-requests-count" style={{ marginLeft: 6, padding: '0 6px', borderRadius: 999, fontSize: '12px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingRequests}</span>
                 )}
                 {key === 'availability' && pendingTimeOff > 0 && (
-                  <span data-testid="nav-availability-count" style={{ marginLeft: 6, padding: '0 6px', borderRadius: 999, fontSize: '11px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingTimeOff}</span>
+                  <span data-testid="nav-availability-count" style={{ marginLeft: 6, padding: '0 6px', borderRadius: 999, fontSize: '12px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingTimeOff}</span>
                 )}
               </Link>
             )
@@ -374,7 +374,7 @@ export default function StaffNav() {
                     {company?.name ?? t('account')}
                   </span>
                   {company && (
-                    <span style={{ fontSize: '10px', color: 'rgb(var(--muted))', lineHeight: 1.2, fontFamily: 'monospace', letterSpacing: '0.04em' }}>
+                    <span style={{ fontSize: '12px', color: 'rgb(var(--muted))', lineHeight: 1.2, fontFamily: 'monospace', letterSpacing: '0.04em' }}>
                       {company.id.slice(0, 6)}
                     </span>
                   )}
