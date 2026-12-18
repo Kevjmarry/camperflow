@@ -183,8 +183,9 @@ test('a guest sends a booking request from the widget, with an extra', async ({ 
 test('taken dates get a clear message', async ({ page }) => {
   await openRequestForm(page);
   await fillGuest(page, 'delivered+second@resend.dev');
-  await page.getByTestId('request-submit').click();
-  await expect(page.getByTestId('request-error')).toContainText('no longer available');
+  // The form knows these dates are now held (Epic's Cowork fix): it says so and won't send.
+  await expect(page.getByTestId('wf-dates-taken')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('request-submit')).toBeDisabled();
 });
 
 test('with requests switched off the widget shows the enquiry form', async ({ page }) => {

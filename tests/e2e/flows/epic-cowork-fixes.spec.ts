@@ -22,6 +22,7 @@ const CLOSED_TO = ahead(127); // block covers CLOSED_FROM .. CLOSED_TO (end excl
 
 let db: SupabaseClient;
 let vehicleId = '';
+let seededRateId = '';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -30,12 +31,21 @@ test.beforeAll(async () => {
   const { data } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID)
     .eq('lifecycle_status', 'active').order('name').limit(1);
   vehicleId = (data?.[0]?.id as string) ?? '';
+  if (!vehicleId) return;
+  // Days without a price are closed in the widget; Demo B's van may have none, so give it a test base price (removed after).
+  const { data: base } = await db.from('vehicle_rates').select('id').eq('company_id', DEMO_COMPANY_ID).eq('vehicle_id', vehicleId).is('season_id', null).limit(1);
+  if (!base?.length) {
+    const r = await db.from('vehicle_rates').insert({ company_id: DEMO_COMPANY_ID, vehicle_id: vehicleId, season_id: null, price: 100 }).select('id').single();
+    expect(r.error).toBeNull();
+    seededRateId = r.data!.id as string;
+  }
 });
 
 test.afterAll(async () => {
   if (!db) return;
   await db.from('vehicle_blocks').delete().eq('company_id', DEMO_COMPANY_ID).eq('label', BLOCK_LABEL);
   await db.from('rate_seasons').delete().eq('company_id', DEMO_COMPANY_ID).eq('name', SEASON_NAME);
+  if (seededRateId) await db.from('vehicle_rates').delete().eq('id', seededRateId).eq('company_id', DEMO_COMPANY_ID);
 });
 
 test.beforeEach(async ({ page }) => {
@@ -100,7 +110,7 @@ test('deleting a season asks in the app\'s own dialog; Cancel keeps it, OK delet
 
 test('a per-person extra counts its pieces per guest (bedding for 2 adults = × 2)', () => {
   const data = {
-    unit: 'day' as const, currency: 'EUR', seasons: [], minStayRule: 'pickup' as const,
+    unit: 'day' as const, currency: 'EUR', seasons: [], minStayRule: 'pickup' as const, overrides: [], package_items: [],
     rates: [{ vehicle_id: 'v', season_id: null, price: 100, min_nights: null }],
     charges: [{ id: 'bed', kind: 'extra' as const, catalog_extra_id: 'bedding', name_i18n: null, description_i18n: null, calc: 'per_booking', amount: 25, max_quantity: 1, per_person: true, active: true }],
   };
