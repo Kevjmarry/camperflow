@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { WEEKDAYS, generateSlotTimes } from '@/lib/guest/slots'
 import { useSectionSave } from '@/components/staff/company/SaveRegistry'
+import { useConfirm } from '@/components/ui/useConfirm'
 
 // Guest portal PR 4 (migration 122): the company's pickup and return slots, on the Company settings
 // page. Guests choose from them on their trip page. Managers edit (RLS); everyone else reads.
@@ -13,10 +14,40 @@ import { useSectionSave } from '@/components/staff/company/SaveRegistry'
 
 interface Slot { id: string; kind: 'pickup' | 'return'; weekday: number; start_time: string; capacity: number; active: boolean }
 
+// Epic staging check (2026-12-18): the generator was pre-filled with the same times for every
+// company. With slots already saved, start from them instead: earliest and latest pickup and
+// return, and the handover length from the shortest gap between slots on one day. "Until" is the
+// end of the last handover, so it is the latest start plus that length.
+const toMin = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5))
+const toHHMM = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+function genFromSlots(all: Slot[]): { pickupFrom?: string; pickupTo?: string; returnFrom?: string; returnTo?: string; minutes?: string } | null {
+  const use = all.some((s) => s.active) ? all.filter((s) => s.active) : all
+  if (use.length === 0) return null
+  let gap = Infinity
+  for (const kind of ['pickup', 'return'] as const) {
+    for (const d of WEEKDAYS) {
+      const mins = use.filter((s) => s.kind === kind && s.weekday === d).map((s) => toMin(s.start_time)).sort((a, b) => a - b)
+      for (let i = 1; i < mins.length; i++) if (mins[i] > mins[i - 1]) gap = Math.min(gap, mins[i] - mins[i - 1])
+    }
+  }
+  const minutes = gap >= 10 && gap <= 720 ? gap : 30
+  const out: { pickupFrom?: string; pickupTo?: string; returnFrom?: string; returnTo?: string; minutes?: string } = { minutes: String(minutes) }
+  for (const kind of ['pickup', 'return'] as const) {
+    const mins = use.filter((s) => s.kind === kind).map((s) => toMin(s.start_time))
+    if (mins.length === 0) continue
+    const from = toHHMM(Math.min(...mins))
+    const to = toHHMM(Math.min(Math.max(...mins) + minutes, 23 * 60 + 59))
+    if (kind === 'pickup') { out.pickupFrom = from; out.pickupTo = to } else { out.returnFrom = from; out.returnTo = to }
+  }
+  return out
+}
+
 export default function BookingSlotsSection({ companyId, isAdmin }: { companyId: string; isAdmin: boolean }) {
   const t = useTranslations('bookingSlots')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
+  const [confirmDialog, askConfirm] = useConfirm()
+  const genPrefilled = useRef(false)
   const [slots, setSlots] = useState<Slot[]>([])
   const [hours, setHours] = useState('24')
   const [baseHours, setBaseHours] = useState('24')
@@ -27,7 +58,7 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
   const [form, setForm] = useState({ kind: 'pickup' as 'pickup' | 'return', days: [1, 2, 3, 4, 5] as number[], time: '15:00', capacity: '1' })
   const disabled = !isAdmin || busy || !loaded
   // Item 4: fill the week from opening hours instead of adding slots one by one.
-  const [gen, setGen] = useState({ pickupFrom: '14:00', pickupTo: '18:00', returnFrom: '08:00', returnTo: '11:00', minutes: '30', staff: '1', days: [1, 2, 3, 4, 5, 6, 7] as number[], replace: true })
+  const [gen, setGen] = useState({ pickupFrom: '14:00', pickupTo: '18:00', returnFrom: '08:00', returnTo: '11:00', minutes: '30', staff: '1', days: [1, 2, 3, 4, 5, 6, 7] as number[], replace: false })
   const genPickup = generateSlotTimes(gen.pickupFrom, gen.pickupTo, Math.floor(Number(gen.minutes)))
   const genReturn = generateSlotTimes(gen.returnFrom, gen.returnTo, Math.floor(Number(gen.minutes)))
 
@@ -37,6 +68,11 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
       supabase.from('company_settings').select('slot_change_hours').eq('id', companyId).maybeSingle(),
     ])
     setSlots((rows ?? []) as Slot[])
+    if (!genPrefilled.current) { // once, on the first load: later reloads keep what the manager typed
+      genPrefilled.current = true
+      const fill = genFromSlots((rows ?? []) as Slot[])
+      if (fill) setGen((g) => ({ ...g, ...fill }))
+    }
     const h = String((s as { slot_change_hours?: number } | null)?.slot_change_hours ?? 24)
     const old = baseHoursRef.current
     setHours((cur) => (cur === old ? h : cur))
@@ -73,8 +109,10 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
     if (!(cap >= 1 && cap <= 50) || gen.days.length === 0 || (genPickup.length === 0 && genReturn.length === 0)) {
       setMsg({ ok: false, text: t('errors.values') }); return
     }
-    setBusy(true); setMsg(null)
     const kinds = ([['pickup', genPickup], ['return', genReturn]] as const).filter(([, times]) => times.length > 0)
+    const replacing = gen.replace ? slots.filter((s) => kinds.some(([k]) => k === s.kind)).length : 0
+    if (replacing > 0 && !(await askConfirm(t('gen.confirmReplace', { count: replacing }), { danger: true }))) return
+    setBusy(true); setMsg(null)
     if (gen.replace) {
       const { error } = await supabase.from('booking_slots').delete().eq('company_id', companyId).in('kind', kinds.map(([k]) => k))
       if (error) { await done(error, ''); return }
@@ -119,6 +157,7 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
 
   return (
     <div id="guest-slots" data-testid="slots-settings" data-loaded={loaded ? 'true' : 'false'} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      {confirmDialog}
       <div>
         <h2 style={{ fontSize: '20px', marginBottom: 'var(--space-2)', color: 'rgb(var(--text))' }}>{t('title')}</h2>
         <p className="helper-text" style={{ margin: 0 }}>{t('helper')}</p>

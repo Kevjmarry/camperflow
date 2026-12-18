@@ -5339,7 +5339,8 @@
       "minutes": "Eine Übergabe dauert (Minuten)",
       "staff": "Mitarbeiter für gleichzeitige Übergaben",
       "replace": "Meine bisherigen Zeiten ersetzen",
-      "create": "Zeiten erstellen"
+      "create": "Zeiten erstellen",
+      "confirmReplace": "{count, plural, one {# bestehenden Slot} other {# bestehende Slots}} durch die neuen ersetzen? Bereits von Gästen gewählte Zeiten bleiben unverändert."
     }
   },
   "autoTranslate": {
