@@ -98,7 +98,7 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
   // Derive vehicle display name for the email
   const selectedVehicle = vehicles.find(v => v.id === vehicleId)
   const vehicleName = selectedVehicle
-    ? `${selectedVehicle.name} (${selectedVehicle.registration})`
+    ? (selectedVehicle.registration ? `${selectedVehicle.name} (${selectedVehicle.registration})` : selectedVehicle.name)
     : ''
 
   const handleSubmit = async (e: FormEvent) => {
@@ -191,7 +191,7 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
             <option value="">{t('enquiry.vehiclePlaceholder')}</option>
             {vehicles.map(v => (
               <option key={v.id} value={v.id}>
-                {v.name} – {v.registration}
+                {v.name}
               </option>
             ))}
           </select>
