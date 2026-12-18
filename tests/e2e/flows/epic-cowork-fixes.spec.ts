@@ -130,13 +130,20 @@ test('dates typed in the request form are highlighted in the calendar', async ({
   if (await select.count()) await select.selectOption(vehicleId);
   await page.locator('#wf-pickup').fill(from);
   await page.locator('#wf-return').fill(to);
-  if (isMobile) {
-    // The phone calendar moves to the typed month and marks the days.
-    await expect(page.locator(`[data-testid="widget-day"][data-date="${from}"]`)).toHaveAttribute('data-selected', 'pickup', { timeout: 15_000 });
-    await expect(page.locator(`[data-testid="widget-day"][data-date="${to}"]`)).toHaveAttribute('data-selected', 'return');
-  } else {
-    const sel = page.locator(`[data-testid="timeline-selection"][data-vehicle="${vehicleId}"]`);
-    await expect(sel).toHaveAttribute('data-from', from, { timeout: 15_000 });
-    await expect(sel).toHaveAttribute('data-to', to);
-  }
+  // A single-van widget is the month calendar on every screen: it moves to the typed month and marks the days.
+  await expect(page.locator(`[data-testid="widget-day"][data-date="${from}"]`)).toHaveAttribute('data-selected', 'pickup', { timeout: 15_000 });
+  await expect(page.locator(`[data-testid="widget-day"][data-date="${to}"]`)).toHaveAttribute('data-selected', 'return');
+  if (isMobile) return;
+  // Desktop, all vans: the timeline marks the typed range (only when the company shows 2+ vans).
+  await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
+  const tl = page.getByTestId('widget-timeline');
+  await expect(tl.or(page.getByTestId('widget-day').first())).toBeVisible({ timeout: 60_000 });
+  if ((await tl.count()) === 0) return;
+  await page.getByRole('button', { name: 'Request booking' }).first().click();
+  if (await select.count()) await select.selectOption(vehicleId);
+  await page.locator('#wf-pickup').fill(from);
+  await page.locator('#wf-return').fill(to);
+  const sel = page.locator(`[data-testid="timeline-selection"][data-vehicle="${vehicleId}"]`);
+  await expect(sel).toHaveAttribute('data-from', from, { timeout: 15_000 });
+  await expect(sel).toHaveAttribute('data-to', to);
 });
