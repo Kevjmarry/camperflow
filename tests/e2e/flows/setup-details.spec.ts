@@ -74,8 +74,13 @@ test('slots generator fills the ticked days from opening hours', async ({ page }
   await gen.getByTestId('slots-gen-staff').fill('2');
   for (const d of [6, 7]) await gen.getByTestId(`slots-gen-day-${d}`).uncheck();
   await expect(gen.getByTestId('slots-gen-preview')).toContainText('14:00, 15:00');
-  await expect(gen.getByTestId('slots-gen-replace')).toBeChecked();
+  // Replacing is off by default and asks first when there are slots to replace (PR #183).
+  await expect(gen.getByTestId('slots-gen-replace')).not.toBeChecked();
+  await gen.getByTestId('slots-gen-replace').check();
   await gen.getByTestId('slots-gen-create').click();
+  const confirm = page.getByTestId('confirm-dialog');
+  await expect(confirm.or(page.getByTestId('slots-msg'))).toBeVisible({ timeout: 30_000 });
+  if (await confirm.count()) await page.getByTestId('confirm-ok').click();
   await expect(page.getByTestId('slots-msg')).toHaveAttribute('data-ok', 'true', { timeout: 30_000 });
 
   const { data } = await db.from('booking_slots').select('kind, weekday, start_time, capacity').eq('company_id', DEMO_COMPANY_ID);
