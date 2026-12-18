@@ -1,8 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import type { WidgetVehicle, WidgetBookingSlot, WidgetBlockSlot } from './WidgetTimeline'
+
+// Under this width only one month fits per row (months are 220–340 px wide with a 28 px gap).
+const NARROW_PX = 560
 
 interface RangeSelection {
   vehicleId: string
@@ -52,6 +55,20 @@ export default function WidgetCalendar({
   const locale = useLocale()
   const [mounted, setMounted] = useState(false)
   const [offset, setOffset] = useState<number | null>(null) // first shown month, counted from this month
+  const [seenPickup, setSeenPickup] = useState(rangeSelection?.vehicleId === vehicle.id ? rangeSelection.pickupDate : undefined)
+  // Narrow widget (phone-width embed): 3 months would stack into a ~1,200 px column, so show 1 and page.
+  // Measured on the widget itself: in an iframe that is the embed's width, not the device's.
+  const [narrow, setNarrow] = useState(false)
+  const observer = useRef<ResizeObserver | null>(null)
+  const rootRef = useCallback((el: HTMLDivElement | null) => {
+    observer.current?.disconnect()
+    observer.current = null
+    if (!el) return
+    const check = () => setNarrow(el.clientWidth < NARROW_PX)
+    check()
+    observer.current = new ResizeObserver(check)
+    observer.current.observe(el)
+  }, [])
   useEffect(() => { setMounted(true) }, [])
   if (!mounted) return null
 
@@ -90,8 +107,8 @@ export default function WidgetCalendar({
   }).split('-').map(Number)
   const [curYear, curMonth] = nowParts
 
-  // Booking window (176): this month up to `bookingMonths` ahead; 3 months shown at a time.
-  const SHOWN = 3
+  // Booking window (176): this month up to `bookingMonths` ahead; 3 months shown at a time (1 when narrow).
+  const SHOWN = narrow ? 1 : 3
   const maxOffset = Math.max(0, bookingMonths - (SHOWN - 1))
   const monthAt = (i: number) => {
     let y = curYear, m = curMonth + i
@@ -111,6 +128,15 @@ export default function WidgetCalendar({
     return 0
   })()
   const shownFrom = Math.min(maxOffset, Math.max(0, offset ?? firstFree))
+  // Dates typed in the form (or picked elsewhere) outside the shown months: show their month.
+  if (pickupStr !== seenPickup) {
+    setSeenPickup(pickupStr)
+    if (pickupStr) {
+      const [py, pm] = pickupStr.split('-').map(Number)
+      const idx = (py - curYear) * 12 + (pm - curMonth)
+      if (idx < shownFrom || idx >= shownFrom + SHOWN) setOffset(Math.min(maxOffset, Math.max(0, idx)))
+    }
+  }
   const months: { year: number; month: number }[] = []
   for (let i = 0; i < SHOWN; i++) months.push(monthAt(shownFrom + i))
 
@@ -123,7 +149,7 @@ export default function WidgetCalendar({
   }
 
   return (
-    <div>
+    <div ref={rootRef} data-testid="widget-calendar" data-shown={SHOWN}>
       {awaitingReturn && (
         <div style={{
           marginBottom: 14,
@@ -243,6 +269,7 @@ export default function WidgetCalendar({
                         onClick={() => handleClick(dateStr)}
                         data-testid="widget-day"
                         data-date={dateStr}
+                        data-selected={isPickup ? 'pickup' : isReturn ? 'return' : inRange ? 'range' : undefined}
                         data-state={booked ? 'booked' : blocked ? 'unavailable' : isPast ? 'past' : 'free'}
                         title={booked ? t('legend.booked') : blocked ? t('legend.unavailable') : undefined}
                         style={{

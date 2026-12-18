@@ -10,6 +10,7 @@ import TranslationStatus from "@/components/staff/TranslationStatus";
 import ExtraStockEditor from "@/components/staff/ExtraStockEditor";
 import ExtraPhotoEditor from "@/components/staff/ExtraPhotoEditor";
 import type { PriceSaver } from "./ChargesSection";
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // Extras system phase 1 (migration 112): the company's extras catalogue and its categories.
 // Replaces the JSON list on the Company page; prices stay in the Extras section below (ChargesSection).
@@ -95,13 +96,14 @@ function ExtraCard({ initial, categories, others, props, onChanged, preset, just
   const mainLang = uiLang;
   const otherLangs = locales.filter((l) => l !== mainLang);
   const tAuto = useTranslations("autoTranslate");
+  const [confirmDialog, askConfirm] = useConfirm();
   const [autoLangs, setAutoLangs] = useState<Locale[]>([]);
   const [trFailed, setTrFailed] = useState(false);
 
   const translateAgain = async () => {
     const src = pickSource(mainLang, defaultLang, d.name_i18n);
     const fields: I18nText[] = [d.name_i18n, d.description_i18n ?? {}];
-    if (hasOtherLanguages(fields, src) && !window.confirm(tAuto("confirmAgain", { lang: src.toUpperCase() }))) return;
+    if (hasOtherLanguages(fields, src) && !(await askConfirm(tAuto("confirmAgain", { lang: src.toUpperCase() })))) return;
     setBusy(true);
     const tr = await fillTranslations(fields, src, true);
     setBusy(false);
@@ -165,7 +167,7 @@ function ExtraCard({ initial, categories, others, props, onChanged, preset, just
 
   const remove = async () => {
     if (!savedId) { onChanged(); return; }
-    if (!window.confirm(t("confirmDelete"))) return;
+    if (!(await askConfirm(t("confirmDelete"), { danger: true }))) return;
     setBusy(true);
     const { error } = await supabase.from("extras").delete().eq("company_id", companyId).eq("id", savedId);
     setBusy(false);
@@ -179,6 +181,7 @@ function ExtraCard({ initial, categories, others, props, onChanged, preset, just
   );
   return (
     <div style={box} data-testid={`catalog-extra-${initial?.id ?? "new"}`} data-extra-id={initial?.id} data-catalog-id={initial?.id} data-open={open ? "true" : "false"}>
+      {confirmDialog}
       {/* Closed: one line, e.g. "Pet  €10.00 per day · max €70.00 per booking  [Edit]". */}
       <button type="button" onClick={() => setOpen(!open)} data-testid="catalog-extra-toggle" aria-expanded={open}
         style={{ all: "unset", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)", fontSize: "14px", flexWrap: "wrap" }}>
@@ -324,6 +327,7 @@ function ExtraCard({ initial, categories, others, props, onChanged, preset, just
 export default function ExtrasCatalogSection(props: Props) {
   const { companyId, isAdmin, uiLang, defaultLang, errorText, onCatalogChanged, card, cardHead, cardBody, h2, helper, priceFor, groupOf } = props;
   const t = useTranslations("staffPricing.catalog");
+  const [confirmDialogSection, askConfirmSection] = useConfirm();
   const supabase = createClient();
   const [categories, setCategories] = useState<Category[]>([]);
   const [extras, setExtras] = useState<ExtraRow[]>([]);
@@ -385,7 +389,7 @@ export default function ExtrasCatalogSection(props: Props) {
     reload(tr);
   };
   const deleteCategory = async (c: Category) => {
-    if (!window.confirm(t("confirmDeleteCategory"))) return;
+    if (!(await askConfirmSection(t("confirmDeleteCategory"), { danger: true }))) return;
     const { error } = await supabase.from("extra_categories").delete().eq("company_id", companyId).eq("id", c.id);
     if (error) { setCatMsg(errorText(error)); return; }
     reload();
@@ -409,6 +413,7 @@ export default function ExtrasCatalogSection(props: Props) {
 
   return (
     <div id="extras-catalog" data-testid="extras-catalog" style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
+      {confirmDialogSection}
       <section style={card} data-testid="extras-box-free">
         <div style={cardHead}>
           <h2 style={h2}>{t("boxFree.title")}</h2>

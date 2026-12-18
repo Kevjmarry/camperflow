@@ -259,8 +259,8 @@ test('profile: merge a duplicate from the page; a client with bookings can\'t be
   await page.getByTestId('customer-merge-search').fill(`${RUN}-pagekeep`);
   await page.getByTestId(`customer-merge-pick-${keep}`).click();
   await expect(page.getByTestId('customer-merge-into')).toHaveAttribute('data-id', keep);
-  page.once('dialog', (d) => d.accept());
   await page.getByTestId('customer-merge-go').click();
+  await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(page).toHaveURL(new RegExp(`/staff/customers/${keep}\\?merged=1`), { timeout: 30_000 });
   await expect(page.getByTestId('customer-merged')).toBeVisible();
   await expect(page.getByTestId('customer-bookings')).toContainText(tb.bookingNumber);

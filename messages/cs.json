@@ -1516,7 +1516,9 @@
       "edit": "Upravit rezervaci",
       "more": "Připomínky, platba a interní poznámky",
       "whatsappGreeting": "Dobrý den {name}, k vaší rezervaci {number}:",
-      "actionsHint": "↓ přejde na danou část stránky · ▾ otevře panel (dalším klepnutím se zavře)"
+      "actionsHint": "↓ přejde na danou část stránky · ▾ otevře panel (dalším klepnutím se zavře)",
+      "groupMoney": "Peníze",
+      "groupGuest": "Od hosta"
     }
   },
   "staffTeamMember": {
@@ -2356,6 +2358,10 @@
       "title": "Vaše dokumenty",
       "help": "VOP a smlouvu teď nahráváte na jednom místě, v Obchodní podmínky a smlouvy. Odtud CamperFlow ukáže VOP hostům, vytvoří šablonu smlouvy a vyplní nastavení, ceny, doplňky i časté otázky.",
       "open": "Otevřít Obchodní podmínky a smlouvy"
+    },
+    "seeAlsoPricing": {
+      "text": "Měna, zobrazování cen a storno podmínky se nastavují v Ceník → Pravidla.",
+      "link": "Otevřít Ceník → Pravidla"
     }
   },
   "guestEmergency": {
@@ -3952,6 +3958,10 @@
       "add": "Přidat označené ({n})",
       "added": "Přidáno: {n}. Níže zadejte cenu poplatkům a doplňkům.",
       "error": "Položky se nepodařilo přidat. Zkuste to znovu."
+    },
+    "seeAlsoRental": {
+      "text": "Časy vyzvednutí a vrácení, časová okna, místa a pravidla pro řidiče se nastavují v Nastavení společnosti → Pravidla pronájmu.",
+      "link": "Otevřít Pravidla pronájmu"
     }
   },
   "bookingRequestEmail": {
@@ -3969,7 +3979,7 @@
     "confirmedSubject": "Vaše rezervace je potvrzena – {company}",
     "confirmedIntro": "Dobrá zpráva: {company} potvrdila vaši rezervaci.",
     "confirmedOutro": "Těšíme se na vás. Pokud máte dotazy, odpovězte na tento e-mail.",
-    "declinedSubject": "Vaše žádost o rezervaci – {company}",
+    "declinedSubject": "Vaše žádost o rezervaci nebyla přijata – {company}",
     "declinedIntro": "Bohužel {company} nemůže přijmout vaši žádost o {vehicle} od {pickup} do {return}.",
     "declinedOutro": "Termín už pro vás není držen. Klidně pošlete novou žádost na jiný termín.",
     "checkinCta": "Ušetřete čas při převzetí – vyplňte své údaje online:",
@@ -4004,6 +4014,7 @@
     "vehicle": "Vozidlo",
     "dates": "Termín",
     "nights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
+    "days": "{count, plural, one {# den} few {# dny} other {# dní}}",
     "package": "Balíček",
     "extras": "Doplňky",
     "estimate": "Odhad hosta",
@@ -7190,7 +7201,12 @@
       "save": "Uložit místa",
       "cancel": "Zrušit",
       "saved": "Místa uložena",
-      "error": "Místa se nepodařilo uložit."
+      "error": "Místa se nepodařilo uložit.",
+      "vanElsewhere": "Domovské místo tohoto vozu je {home}: před vyzvednutím ho přesuňte do {pickup}.",
+      "feeNotInPrice": "Cena této rezervace je pevná ({price}), proto se poplatek za jednosměrný pronájem {fee} nepřičte sám.",
+      "addFee": "Přičíst {fee} k ceně",
+      "feeAdded": "Přičteno: cena je nyní {price}.",
+      "addFeeFailed": "Cenu se nepodařilo změnit. Zkuste to znovu."
     },
     "guest": {
       "title": "Kde",
@@ -7199,5 +7215,9 @@
       "pickupReturn": "Převzetí a vrácení",
       "map": "Otevřít mapu"
     }
+  },
+  "confirmDialog": {
+    "ok": "OK",
+    "cancel": "Zrušit"
   }
 }

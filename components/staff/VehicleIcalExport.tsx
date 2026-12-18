@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // Booking system PR 7: the vehicle's iCal export link, on the vehicle page.
 // Everyone sees the link; admins (or can_manage) create it or replace it with a new one.
@@ -15,6 +16,7 @@ interface Props {
 
 export default function VehicleIcalExport({ vehicleId, companyId, canManage }: Props) {
   const t = useTranslations('vehicleDetail.icalExport')
+  const [confirmDialog, askConfirm] = useConfirm()
   const [token, setToken] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -41,7 +43,7 @@ export default function VehicleIcalExport({ vehicleId, companyId, canManage }: P
 
   const createLink = async () => {
     if (!companyId) return
-    if (token && !window.confirm(t('confirmReplace'))) return
+    if (token && !(await askConfirm(t('confirmReplace'), { danger: true }))) return
     setBusy(true)
     setMsg('')
     const supabase = createClient()
@@ -66,6 +68,7 @@ export default function VehicleIcalExport({ vehicleId, companyId, canManage }: P
 
   return (
     <div className="surface" style={{ padding: 'var(--space-6)' }} data-testid="ical-export">
+      {confirmDialog}
       <div style={{ fontSize: '16px', fontWeight: 600, color: 'rgb(var(--text))', marginBottom: 'var(--space-2)' }}>{t('title')}</div>
       <p className="helper-text" style={{ marginTop: 0, marginBottom: 'var(--space-4)' }}>{t('helper')}</p>
 

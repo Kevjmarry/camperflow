@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { runGuestAction } from '@/lib/offline/guestOutbox'
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // Guest portal PR 6a (migration 124): the guest shares trip photos for the company's marketing.
 // Nothing uploads without the consent tick; the exact consent wording shown is stored with each
@@ -17,6 +18,7 @@ export default function TripPhotosForm({ code, token, locale, companyName, open,
 }) {
   const t = useTranslations('guestPortal.photos')
   const tOff = useTranslations('guestOffline')
+  const [confirmDialog, askConfirm] = useConfirm()
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
   const [files, setFiles] = useState<File[]>([])
@@ -42,7 +44,7 @@ export default function TripPhotosForm({ code, token, locale, companyName, open,
   }
 
   const withdraw = async () => {
-    if (!window.confirm(t('withdrawConfirm'))) return
+    if (!(await askConfirm(t('withdrawConfirm'), { danger: true }))) return
     setBusy(true); setMsg(null)
     const { data, error } = await supabase.rpc('guest_withdraw_trip_photo_consent', { p_code: code, p_token: token })
     setBusy(false)
@@ -54,6 +56,7 @@ export default function TripPhotosForm({ code, token, locale, companyName, open,
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+      {confirmDialog}
       {open && remaining > 0 && (
         <div data-testid="photos-form" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           <input type="file" accept="image/*" multiple disabled={busy}

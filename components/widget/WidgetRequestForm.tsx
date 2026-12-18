@@ -37,6 +37,10 @@ interface Props {
   testToken?: string | null
   /** Locations (194): the guest's pickup and return sites. */
   siteChoice?: SiteChoice | null
+  /** Are these dates free for this van (no booking, block or closed day)? Unknown = free. */
+  isStayFree?: (vehicleId: string, from: string, to: string) => boolean
+  /** Dates typed in the form: the calendar highlights them too. */
+  onDatesChange?: (vehicleId: string, from: string, to: string) => void
 }
 
 function hexToRgb(hex: string): string {
@@ -57,7 +61,7 @@ const LABEL_STYLE: React.CSSProperties = {
 const SERVER_ERRORS = ['payment_unavailable', 'dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules', 'min_stay', 'location_invalid'] as const
 const DAY_MS = 86_400_000
 
-export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null }: Props) {
+export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
   const brandRgb = hexToRgb(primaryColor)
@@ -108,12 +112,15 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
 
   // Booking-step events for the embedding page: once per vehicle + dates combination.
   const lastDatesEvent = useRef('')
+  const onDatesChangeRef = useRef(onDatesChange)
+  useEffect(() => { onDatesChangeRef.current = onDatesChange }, [onDatesChange])
   useEffect(() => {
     if (!pickupDate || !returnDate || returnDate <= pickupDate) return
     const key = `${vehicleId}|${pickupDate}|${returnDate}`
     if (key === lastDatesEvent.current) return
     lastDatesEvent.current = key
     postWidgetEvent('dates_selected', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate })
+    if (vehicleId) onDatesChangeRef.current?.(vehicleId, pickupDate, returnDate)
   }, [vehicleId, pickupDate, returnDate])
 
   useEffect(() => {
@@ -246,6 +253,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const packageOut = (id: string) => eqNow.packages.includes(id)
   const unavailableNote = <span data-testid="unavailable-note" style={{ display: 'block', fontSize: 12, color: '#b91c1c' }}>{t('request.unavailable')}</span>
 
+  // Booked, blocked or closed dates (e.g. winter): no price estimate, and the request can't be sent.
+  const datesTaken = !!(isStayFree && vehicleId && pickupDate && returnDate > pickupDate && !isStayFree(vehicleId, pickupDate, returnDate))
   // The code's discount joins the company's discounts; the calculator picks the biggest that fits.
   const quotePricing = pricing && codeDiscount ? { ...pricing, discounts: [...(pricing.discounts ?? []), codeDiscount] } : pricing
   const codeQuote = quotePricing && codeDiscount && vehicleId && pickupDate && returnDate > pickupDate
@@ -289,6 +298,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (vehicles.length > 1 && !vehicleId) { setError(t('enquiry.errorVehicle')); return }
     if (!name.trim() || !email.trim() || !pickupDate || !returnDate) { setError(t('enquiry.errorRequired')); return }
     if (returnDate <= pickupDate) { setError(t('enquiry.errorReturnDate')); return }
+    if (datesTaken) { setError(t('request.errors.dates_taken')); return }
     if (nAdults < 1) { setError(t('request.errors.adults')); return }
     if ((chosenPackage && packageOut(chosenPackage)) || Object.keys(chosenExtras).some(extraOut)) { setError(t('request.errors.equipment_unavailable')); return }
     if (ruleProblems(rules, booked, ruleActive).length > 0) { setError(t('request.errors.extras_rules')); return }
@@ -745,9 +755,13 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </div>
       )}
 
-      <WidgetQuote pricing={quotePricing} vehicleId={vehicleId} pickupDate={pickupDate} returnDate={returnDate}
+      {datesTaken ? (
+        <p data-testid="wf-dates-taken" role="alert" style={{ margin: 0, fontSize: 13, color: '#b91c1c', background: '#fef2f2', borderRadius: 6, padding: '8px 10px' }}>
+          {t('request.errors.dates_taken')}
+        </p>
+      ) : <WidgetQuote pricing={quotePricing} vehicleId={vehicleId} pickupDate={pickupDate} returnDate={returnDate}
         extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames}
-        adults={nAdults || null} childCount={nChildren} packageSkip={chosenSkip} />
+        adults={nAdults || null} childCount={nChildren} packageSkip={chosenSkip} />}
 
       {pickupDate && isPayInFull(today, pickupDate, options.pay_in_full_days) && (
         <p data-testid="wf-pay-in-full" style={{ margin: 0, fontSize: 13, color: '#374151', background: '#f3f4f6', borderRadius: 6, padding: '8px 10px' }}>
@@ -765,7 +779,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       )}
 
       <div>
-        <button type="submit" disabled={submitting} data-testid="request-submit" style={{
+        <button type="submit" disabled={submitting || datesTaken} data-testid="request-submit" style={{
           padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff',
           background: submitting ? `rgb(${brandRgb} / 0.60)` : `rgb(${brandRgb})`,
           border: 'none', borderRadius: 6, cursor: submitting ? 'not-allowed' : 'pointer', fontFamily: 'inherit',

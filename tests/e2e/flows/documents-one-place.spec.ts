@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { demoStaffClient } from '../fixtures/demo-guard';
 
 // One place for documents (Kevin 2026-12-14): T&Cs and contracts are uploaded only in
-// Terms & contracts → Your documents. The Company page's Documents tab points there, the
+// Terms & contracts → Your documents. Old links to the Company page's Documents tab go there, the
 // "Found in your documents" boxes link there, and the Terms page has no second upload form.
 // Read-only: nothing is uploaded or changed. Demo companies only.
 
@@ -16,25 +16,19 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } });
 });
 
-test('Company → Documents tab points to Terms & contracts, and the link opens Your documents there', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/company#tab-documents`);
-  const moved = page.getByTestId('company-docs-moved');
-  await expect(moved).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('your-docs')).toHaveCount(0);
-  const link = moved.getByTestId('company-docs-link');
-  await expect(link).toHaveAttribute('href', `/${LOCALE}/staff/settings/terms#documents`);
-  await link.click();
-  await expect(page).toHaveURL(new RegExp(`/${LOCALE}/staff/settings/terms#documents$`), { timeout: 30_000 });
-  await expect(page.getByTestId('terms-documents').getByTestId('your-docs')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+test('the Company page has no Documents tab; old Documents links open Terms & contracts → Your documents', async ({ page }) => {
+  for (const old of ['#tab-documents', '#import']) { // each opened from another page, so the Company page loads afresh
+    await page.goto(`/${LOCALE}/staff/company${old}`);
+    await expect(page).toHaveURL(new RegExp(`/${LOCALE}/staff/settings/terms#documents$`), { timeout: 60_000 });
+    await expect(page.getByTestId('terms-documents').getByTestId('your-docs')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+  }
   await expect(page.getByTestId('terms-file')).toHaveCount(0);
   // Nothing sticks out sideways on the phone.
   const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(extra).toBeLessThanOrEqual(1);
-});
-
-test('an old #import link still lands on the Documents tab', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/company#import`);
-  await expect(page.getByTestId('company-docs-moved')).toBeVisible({ timeout: 60_000 });
+  await page.goto(`/${LOCALE}/staff/company`);
+  await expect(page.getByTestId('company-tab-company')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('company-tab-documents')).toHaveCount(0);
 });
 
 test('"Found in your documents" on Pricing links to the one documents place', async ({ page }) => {

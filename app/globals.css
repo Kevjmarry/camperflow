@@ -206,6 +206,17 @@
     max-width: 100%;
   }
 
+  /* Booking page card groups ("Money", "From the guest"): no heading over a group whose cards are all empty. */
+  .booking-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .booking-group:not(:has(> :not(.booking-group-title))) {
+    display: none;
+  }
+
   .btn:focus-visible {
     outline: 2px solid rgb(var(--brand));
     outline-offset: 2px;

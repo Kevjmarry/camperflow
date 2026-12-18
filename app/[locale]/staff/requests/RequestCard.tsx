@@ -7,6 +7,8 @@ import { sourceLabel } from "@/lib/widget/attribution";
 import { quote, formatMoney, localName, type PricingData } from "@/lib/booking/pricing";
 import ExtraApprovals from "@/components/staff/ExtraApprovals";
 import { createClient } from "@/lib/supabase/client";
+import { useConfirm } from "@/components/ui/useConfirm";
+import { REQUESTS_CHANGED } from "@/components/staff/usePendingRequestCount";
 
 // Booking system PR 6: one booking request on the staff Requests page.
 
@@ -88,6 +90,7 @@ const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date
 
 export default function RequestCard({ req, locale, isAdmin, vehicleName, extraName, pricing, currency, onDone, flagged, family }: Props) {
   const t = useTranslations("staffRequests");
+  const [confirmDialog, askConfirm] = useConfirm();
   const src = sourceLabel(req.attribution);
 
   // Today's price for the same request, with the shared calculator.
@@ -125,7 +128,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   };
 
   const act = async (kind: "confirm" | "decline") => {
-    if (kind === "decline" && !window.confirm(t("decline.confirmPrompt", { name: req.guest_name }))) return;
+    if (kind === "decline" && !(await askConfirm(t("decline.confirmPrompt", { name: req.guest_name }), { danger: true }))) return;
     setBusy(true);
     setMsg(null);
     try {
@@ -143,6 +146,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         const v = data.voucher as { status?: string; amount?: number; number?: string; error?: string } | undefined;
         if (v?.status === "used") text = `${text} ${t("voucher.used", { amount: money(v.amount ?? 0), number: v.number ?? "" })}`;
         if (v?.status === "failed") text = `${text} ${t("voucher.failed", { number: v.number ?? "" })}`;
+        window.dispatchEvent(new Event(REQUESTS_CHANGED)); // the menu badge recounts
         onDone(data.emailed === false ? `${text} ${t("emailFailed")}` : text);
       }
     } catch {
@@ -168,6 +172,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   return (
     <article data-testid={`request-card-${req.id}`} data-status={status} data-test={req.is_test ? "true" : "false"}
       style={{ border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-5)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+      {confirmDialog}
       {req.is_test && (
         <div data-testid={`request-test-${req.id}`}
           style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap", padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--warning) / 0.5)", background: "rgb(var(--warning) / 0.1)", fontSize: "14px" }}>
@@ -228,7 +233,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
       <div style={row}><span style={muted}>{t("vehicle")}</span><span>{vehicleName}</span></div>
       <div style={row}>
         <span style={muted}>{t("dates")}</span>
-        <span>{req.pickup_date} → {req.return_date} ({t("nights", { count: nights })})</span>
+        <span>{req.pickup_date} → {req.return_date} ({pricing?.unit === "day" ? t("days", { count: nights + 1 }) : t("nights", { count: nights })})</span>
       </div>
       {req.adults != null && (
         <div style={row} data-testid="request-guests">

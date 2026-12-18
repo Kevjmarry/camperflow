@@ -15,6 +15,7 @@ import SelfReturnSettings from "@/components/staff/SelfReturnSettings";
 import VehiclePhotosSettings from "@/components/staff/VehiclePhotosSettings";
 import TripPhotosSettings from "@/components/staff/TripPhotosSettings";
 import { localeNames, type Locale } from "@/i18n";
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -186,6 +187,7 @@ export default function GuestContentPage() {
     return () => window.removeEventListener("hashchange", pick);
   }, []);
   const t = useTranslations("staffGuestContent");
+  const [confirmDialog, askConfirm] = useConfirm();
 
   const [sharedData, setSharedData] = useState<SharedFields>(EMPTY_SHARED);
   const [park4night, setPark4night] = useState(false);
@@ -467,9 +469,9 @@ export default function GuestContentPage() {
     setTranslationError("");
   };
 
-  const handleCopyFrom = () => {
+  const handleCopyFrom = async () => {
     if (!originalLang) return;
-    if (!window.confirm(t("copyFrom.confirm", { from: originalLang, to: activeLang }))) return;
+    if (!(await askConfirm(t("copyFrom.confirm", { from: originalLang, to: activeLang })))) return;
     setI18nByLang(prev => ({ ...prev, [activeLang]: { ...prev[originalLang] } }));
     setCopyWarning(true);
   };
@@ -685,6 +687,7 @@ export default function GuestContentPage() {
     <PageContainer maxWidth="1400px">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div>
+          {confirmDialog}
           <BackLink href={`/${locale}/staff`}>{t("navigation.backToDashboard")}</BackLink>
         </div>
       <div className="surface page-surface">

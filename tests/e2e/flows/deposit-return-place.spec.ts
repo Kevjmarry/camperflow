@@ -45,9 +45,15 @@ test('Company → Payments: return days sit under the deposit and save with the 
   await expect(s.getByTestId('pay-deposit-return-working')).toBeChecked();
 
   // Next to the deposit amount: below it on a phone, beside it (same row or below) on a wide screen.
-  const amountBox = await s.getByTestId('pay-deposit-amount').boundingBox();
-  const daysBox = await days.boundingBox();
-  expect(daysBox!.y > amountBox!.y || (Math.abs(daysBox!.y - amountBox!.y) < 2 && daysBox!.x > amountBox!.x)).toBe(true);
+  // Both boxes in one read: the page may still be scrolling to #payments between two separate reads.
+  const { amountBox, daysBox } = await s.evaluate((root) => {
+    const r = (id: string) => {
+      const b = root.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect();
+      return { x: b.x, y: b.y };
+    };
+    return { amountBox: r('pay-deposit-amount'), daysBox: r('pay-deposit-return-days') };
+  });
+  expect(daysBox.y > amountBox.y || (Math.abs(daysBox.y - amountBox.y) < 2 && daysBox.x > amountBox.x)).toBe(true);
 
   await days.fill('5');
   await s.getByTestId('pay-deposit-return-working').uncheck();

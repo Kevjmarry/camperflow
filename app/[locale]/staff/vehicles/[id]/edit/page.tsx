@@ -17,6 +17,7 @@ import type {
   ComplianceType,
   ComplianceTypeShape,
 } from "@/components/vehicles/VehicleEditForm";
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // ─── Vehicle ────────────────────────────────────────────────────────────────
 
@@ -76,6 +77,7 @@ export default function EditVehiclePage({
   const searchParams = useSearchParams();
   const supabase = createClient();
   const t = useTranslations("staffVehicleEdit");
+  const [confirmDialog, askConfirm] = useConfirm();
 
   const justCreated = searchParams.get("created") === "1";
 
@@ -560,7 +562,7 @@ export default function EditVehiclePage({
       setDeleteBlocked(true);
       return;
     }
-    if (!confirm(t("confirmDelete"))) return;
+    if (!(await askConfirm(t("confirmDelete"), { danger: true }))) return;
     setDeleting(true);
     try {
       const { error: deleteError } = await supabase
@@ -700,6 +702,7 @@ export default function EditVehiclePage({
 
   return (
     <PageContainer maxWidth="1400px">
+      {confirmDialog}
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
         <div>
           <BackLink href={`/${locale}/staff/vehicles`}>{t("backToVehicles")}</BackLink>

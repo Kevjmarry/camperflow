@@ -229,11 +229,49 @@ test.describe('with the demo company', () => {
     expect(bk.one_way_fee).toBeNull();
   });
 
+  test('booking page: a note when the van lives at another site; a fixed price is offered the one-way fee', async ({ page }) => {
+    test.skip(!bookingId, 'needs the booking from the earlier test');
+    await page.goto(`/${LOCALE}/staff/bookings/${bookingId}`);
+    const box = page.getByTestId('booking-sites');
+    await expect(box).toHaveAttribute('data-return', siteA, { timeout: 30_000 });
+    // The cards sit in the "Money" group.
+    await expect(page.getByTestId('booking-group-money').getByTestId('booking-sites')).toHaveCount(1);
+    await expect(box.getByTestId('booking-sites-van-elsewhere')).toHaveCount(0); // the van's home is A, pickup A
+    await box.getByTestId('booking-sites-edit').click();
+    await box.getByTestId('booking-sites-pickup').selectOption(siteB);
+    await expect(box.getByTestId('booking-sites-van-elsewhere')).toContainText('E2E-LOC A');
+    await box.getByTestId('booking-sites-pickup').selectOption(siteA);
+    await expect(box.getByTestId('booking-sites-van-elsewhere')).toHaveCount(0);
+
+    // A → B again: the price was confirmed on the request (650), so the 150 fee is offered, not added.
+    await box.getByTestId('booking-sites-return').selectOption(siteB);
+    await box.getByTestId('booking-sites-save').click();
+    const offer = box.getByTestId('booking-sites-fee-offer');
+    await expect(offer).toHaveAttribute('data-fee', '150', { timeout: 20_000 });
+    const before = (await db.from('bookings').select('agreed_price').eq('id', bookingId!).eq('company_id', DEMO_COMPANY_ID).single()).data!;
+    expect(before.agreed_price).toBeNull();
+    await offer.getByTestId('booking-sites-add-fee').click();
+    await expect(offer).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
+    const after = (await db.from('bookings').select('agreed_price, one_way_fee').eq('id', bookingId!).eq('company_id', DEMO_COMPANY_ID).single()).data!;
+    expect(Number(after.agreed_price)).toBe(800);
+    expect(Number(after.one_way_fee)).toBe(150);
+    // The price card follows without a reload.
+    await expect(page.getByTestId('booking-agreed-price')).toHaveAttribute('data-amount', '800', { timeout: 15_000 });
+  });
+
   test('Company settings: sites and one-way prices save; the van page sets the home site', async ({ page }) => {
     await page.goto(`/${LOCALE}/staff/company#locations`);
     const sec = page.getByTestId('locations-settings');
     await expect(sec).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
     await expect(sec.getByTestId('location-fees')).toBeVisible();
+    // Sites sit in Rental rules, right after Pickup & return (the #locations link opens that tab).
+    await expect(page.getByTestId('company-tab-rules')).toHaveAttribute('aria-selected', 'true');
+    expect(await page.evaluate(() => {
+      const pr = document.querySelector('[data-testid="pickup-return"]');
+      const loc = document.querySelector('[data-testid="locations-settings"]');
+      return !!pr && !!loc && pr.closest('[data-tab]') === loc.closest('[data-tab]')
+        && !!(pr.compareDocumentPosition(loc) & Node.DOCUMENT_POSITION_FOLLOWING);
+    })).toBe(true);
     // Add a third site through the screen.
     await sec.getByTestId('location-add').click();
     const add = sec.getByTestId('location-new');

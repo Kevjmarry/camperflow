@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, FormEvent, ChangeEvent } from "react";
+import { useConfirm } from "@/components/ui/useConfirm";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -343,6 +344,7 @@ export default function BookingDetailPage() {
   const { locale, id } = useParams<{ locale: string; id: string }>();
   const router = useRouter();
   const t = useTranslations("bookingDetail");
+  const [confirmDialog, askConfirm] = useConfirm();
   const supabase = createClient();
 
   const [canManage, setCanManage] = useState<boolean | null>(null);
@@ -371,6 +373,13 @@ export default function BookingDetailPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  // "Booking updated" shows in the page for a few seconds (was the browser's alert box).
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!saved) return;
+    const id = setTimeout(() => setSaved(false), 5000);
+    return () => clearTimeout(id);
+  }, [saved]);
   const [notFound, setNotFound] = useState(false);
   const [conflictWarning, setConflictWarning] = useState("");
   // Closed / blocked period of the van on NEW dates or a new van: a warning; saving needs "Book anyway".
@@ -898,6 +907,7 @@ export default function BookingDetailPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
+    setSaved(false);
     setSaving(true);
 
     const normalizedStatus = normalizeStatus(formData.status);
@@ -949,7 +959,7 @@ export default function BookingDetailPage() {
         return;
       }
       if (availResult.type === 'sameDay') {
-        if (!window.confirm(availResult.message)) {
+        if (!(await askConfirm(availResult.message))) {
           setSaving(false);
           return;
         }
@@ -1023,7 +1033,7 @@ export default function BookingDetailPage() {
 
       setSameDayConflictWarning("");
       await fetchBooking();
-      alert(t("success.bookingUpdated"));
+      setSaved(true);
     } catch (err: any) {
       console.error('Update booking error (catch):', err?.message);
       setError(err?.message || err?.toString() || t("error.updateFailed"));
@@ -1051,7 +1061,7 @@ export default function BookingDetailPage() {
         return;
       }
     }
-    if (!confirm(t("confirm.deleteBooking"))) return;
+    if (!(await askConfirm(t("confirm.deleteBooking"), { danger: true }))) return;
     try {
       setSaving(true);
       const { data: deleteData, error: deleteError } = await supabase
@@ -1426,8 +1436,12 @@ export default function BookingDetailPage() {
   const guestExceedsCapacity =
     vehicleCapacity !== null && effectiveGuestCount !== null && effectiveGuestCount > vehicleCapacity;
 
+  // Card groups ("Money", "From the guest"): a heading over the cards; hidden by CSS when every card in it is empty.
+  const groupTitleStyle: React.CSSProperties = { margin: 0, fontSize: '18px', fontWeight: 600, color: 'rgb(var(--text))' };
+
   return (
     <PageContainer maxWidth="1400px">
+      {confirmDialog}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div>
           <BackLink href={`/${locale}/staff/bookings`}>{t("action.backToBookings")}</BackLink>
@@ -1522,6 +1536,11 @@ export default function BookingDetailPage() {
           <div id="booking-contract" style={{ scrollMarginTop: 80, ...flashStyle('booking-contract') }}>
             <ContractCard bookingId={booking.id} showLocked />
           </div>
+          {/* Money: sites and one-way fee, extras, price, payments (Kevin 2026-12-17: grouped under one heading). */}
+          <section className="booking-group" data-testid="booking-group-money">
+          <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupMoney")}</h2>
+          {/* Locations (194): pickup and return sites; staff can change them here. */}
+          <BookingSites bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
           <FreeStayCard companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true}
@@ -1529,8 +1548,11 @@ export default function BookingDetailPage() {
           <BookingAgreedPriceCard key={`price-${extrasKey}`} companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true} /* 185: a manager may set a reduced price on a special arrangement */ />
           <PaymentsBox key={`pay-${extrasKey}`} bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} bookingStatus={booking.status} />
           <BookingSourceNote companyId={booking.company_id} requestId={((booking.staff_metadata as { booking_request?: { request_id?: unknown } } | null)?.booking_request?.request_id as string | undefined) ?? null} />
+          </section>
 
-          {/* ── Renter & drivers / online check-in (migration 106) ───────── */}
+          {/* From the guest: chosen times, trip reports, shared photos, arrival (grouped 2026-12-17). */}
+          <section className="booking-group" data-testid="booking-group-guest">
+          <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupGuest")}</h2>
           {/* Times the guest chose from the company's slots (migration 122) */}
           <BookingSlotNote pickupAt={booking.pickup_at} returnAt={booking.return_at}
             pickupChosenAt={(booking as { pickup_slot_chosen_at?: string | null }).pickup_slot_chosen_at ?? null}
@@ -1540,6 +1562,7 @@ export default function BookingDetailPage() {
           {/* Trip photos the guest shared with marketing consent (migration 124) */}
           <GuestTripPhotos bookingId={booking.id} companyId={booking.company_id} />
           <BookingArrivalCard bookingId={booking.id} companyId={booking.company_id} />
+          </section>
           {(booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at && (
             <p data-testid="id-photos-deleted" className="helper-text" style={{ margin: 0 }}>
               {t("idPhotosDeleted", { date: new Date((booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at!).toLocaleDateString(locale) })}
@@ -1623,9 +1646,6 @@ export default function BookingDetailPage() {
             onSubmit={handleSubmit}
             style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}
           >
-            {/* Locations (194): pickup and return sites; staff can change them here. */}
-            {booking?.id && booking.company_id && <BookingSites bookingId={booking.id} companyId={booking.company_id} />}
-
             {/* Booking, customer and trip fields: shown when "Edit booking" is open. */}
             {editOpen && (
             <div id="booking-edit" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
@@ -2221,6 +2241,19 @@ export default function BookingDetailPage() {
                 fontSize: '14px',
               }}>
                 {error}
+              </div>
+            )}
+
+            {saved && !error && (
+              <div data-testid="booking-saved" role="status" style={{
+                padding: 'var(--space-3) var(--space-4)',
+                background: 'rgb(var(--success) / 0.1)',
+                border: '1px solid rgb(var(--success) / 0.3)',
+                borderRadius: 'var(--radius)',
+                color: 'rgb(var(--success))',
+                fontSize: '14px',
+              }}>
+                {t("success.bookingUpdated")}
               </div>
             )}
 

@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID, E2E_BOOKING_PREFIX } from '../fixtures/demo-guard';
@@ -132,15 +134,21 @@ test('confirming creates exactly one booking with the final price', async ({ pag
   expect(count).toBe(1);
 });
 
-test('declining frees the dates', async ({ page }) => {
+test('declining frees the dates', async ({ page, isMobile }) => {
   const id = await submit(d(20), d(24), 'b');
   await page.goto(`/${LOCALE}/staff/requests`);
   const card = page.getByTestId(`request-card-${id}`);
   await expect(card).toBeVisible({ timeout: 15_000 });
   await card.getByTestId('decline-reason').fill('Vehicle in service');
-  page.once('dialog', (dialog) => dialog.accept());
   await card.getByTestId('decline-request').click();
+  await page.getByTestId('confirm-dialog').getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(page.getByTestId('requests-flash')).toContainText('Declined', { timeout: 15_000 });
+  if (!isMobile) { // the menu badge recounts right away, without a page change (Epic's check, 2026-12-17)
+    const { count: waiting } = await db.from('booking_requests').select('id', { count: 'exact', head: true })
+      .eq('company_id', DEMO_COMPANY_ID).eq('status', 'pending').gt('expires_at', new Date().toISOString());
+    const badge = page.locator('nav.staff-top-nav').getByTestId('nav-requests-count');
+    await expect.poll(async () => ((await badge.count()) ? Number(await badge.textContent()) : 0), { timeout: 15_000 }).toBe(waiting ?? 0);
+  }
 
   const { data: req } = await db.from('booking_requests').select('status, staff_note, booking_id').eq('id', id).single();
   expect(req).toMatchObject({ status: 'declined', staff_note: 'Vehicle in service', booking_id: null });
@@ -171,4 +179,14 @@ test('the extras catalogue lives on Pricing only (no old pointer on the Company 
   await expect(page.getByTestId('extras-pricing-link')).toHaveCount(0);
   await page.goto(`/${LOCALE}/staff/pricing#extras`);
   await expect(page.getByTestId('extras-catalog')).toBeVisible({ timeout: 15_000 });
+});
+
+test('the decline e-mail has its own subject, in every language (not the "request received" one)', () => {
+  // Epic's test 2026-12-17: a decline looked like the confirmation of receipt in the inbox.
+  for (const lang of ['en', 'sk', 'cs', 'de', 'pl']) {
+    const m = JSON.parse(readFileSync(join(process.cwd(), 'messages', `${lang}.json`), 'utf8')).bookingRequestEmail;
+    expect(m.declinedSubject, lang).toContain('{company}');
+    expect(m.declinedSubject, lang).not.toBe(m.subject);
+    expect(m.declinedSubject, lang).not.toBe(m.confirmedSubject);
+  }
 });

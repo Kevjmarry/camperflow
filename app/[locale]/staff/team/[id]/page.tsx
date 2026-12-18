@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import StaffMemberEditForm from "@/components/team/StaffMemberEditForm";
+import { useConfirm } from "@/components/ui/useConfirm";
 
 interface StaffProfile {
   profile_id: string;
@@ -46,6 +47,7 @@ interface StaffFormData {
 
 export default function StaffMemberPage() {
   const t = useTranslations('staffTeamMember');
+  const [confirmDialog, askConfirm] = useConfirm();
   const router = useRouter();
   const { id: staffId, locale } = useParams<{ id: string; locale: string }>();
 
@@ -378,7 +380,7 @@ export default function StaffMemberPage() {
     if (!companyId) return;
 
     if (!isAdmin) {
-      alert(t('notAllowedToggleActive'));
+      setDeleteError(t('notAllowedToggleActive'));
       return;
     }
 
@@ -386,10 +388,11 @@ export default function StaffMemberPage() {
       ? t('reactivateConfirm')
       : t('confirmDeactivate');
 
-    if (!confirm(confirmMessage)) {
+    if (!(await askConfirm(confirmMessage, { danger: !newActiveState }))) {
       return;
     }
 
+    setDeleteError("");
     setIsTogglingActive(true);
 
     try {
@@ -418,7 +421,7 @@ export default function StaffMemberPage() {
       const errorMessage = newActiveState
         ? t('reactivateFailed')
         : t('errors.deactivateFailed');
-      alert(err?.message || errorMessage);
+      setDeleteError(err?.message || errorMessage);
     } finally {
       setIsTogglingActive(false);
     }
@@ -428,12 +431,12 @@ export default function StaffMemberPage() {
     if (!companyId || !member) return;
 
     if (!isAdmin) {
-      alert(t('deleteNotAllowed'));
+      setDeleteError(t('deleteNotAllowed'));
       return;
     }
 
     if (isViewingOwnProfile) {
-      alert(t('deleteSelfNotAllowed'));
+      setDeleteError(t('deleteSelfNotAllowed'));
       return;
     }
 
@@ -448,7 +451,7 @@ export default function StaffMemberPage() {
       confirmMessage += "\n\n" + t('deleteConfirmLinked');
     }
 
-    if (!confirm(confirmMessage)) {
+    if (!(await askConfirm(confirmMessage, { danger: true }))) {
       return;
     }
 
@@ -503,6 +506,7 @@ export default function StaffMemberPage() {
 
   return (
     <PageContainer maxWidth="1400px">
+      {confirmDialog}
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
         <div>
           <BackLink href={`/${locale}/staff/team`}>{t('backToTeam')}</BackLink>

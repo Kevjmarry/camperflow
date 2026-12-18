@@ -12,6 +12,7 @@ const LOCALE = 'en';
 let db: SupabaseClient;
 let original: { widget_public_enabled: boolean } | null = null;
 let vehicleId = '';
+let seededRateId = '';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -32,10 +33,18 @@ test.beforeAll(async () => {
   const { data: v } = await q;
   vehicleId = (v?.[0]?.id as string) ?? '';
   expect(vehicleId).not.toBe('');
+  // Days without a price are closed in the widget; Demo B's van may have none, so give it a test base price (removed after).
+  const { data: base } = await db.from('vehicle_rates').select('id').eq('company_id', DEMO_COMPANY_ID).eq('vehicle_id', vehicleId).is('season_id', null).limit(1);
+  if (!base?.length) {
+    const r = await db.from('vehicle_rates').insert({ company_id: DEMO_COMPANY_ID, vehicle_id: vehicleId, season_id: null, price: 100 }).select('id').single();
+    expect(r.error).toBeNull();
+    seededRateId = r.data!.id as string;
+  }
 });
 
 test.afterAll(async () => {
   if (original) await db.from('company_settings').update(original).eq('id', DEMO_COMPANY_ID);
+  if (seededRateId) await db.from('vehicle_rates').delete().eq('id', seededRateId).eq('company_id', DEMO_COMPANY_ID);
 });
 
 type Msg = { type?: string; event?: string; vehicleId?: string; from?: string; to?: string; nights?: number; [k: string]: unknown };

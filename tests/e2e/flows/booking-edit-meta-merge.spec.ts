@@ -66,7 +66,12 @@ test('saving the edit page keeps checklist data saved meanwhile', async ({ page 
   expect(error).toBeNull();
 
   await page.getByTestId('booking-guest-count').fill('2');
+  let browserDialogs = 0;
+  page.on('dialog', (d) => { browserDialogs++; void d.dismiss(); });
   await page.getByRole('button', { name: 'Save changes' }).click();
+  // "Booking updated" shows in the page now, not in the browser's alert box.
+  await expect(page.getByTestId('booking-saved')).toBeVisible({ timeout: 20_000 });
+  expect(browserDialogs).toBe(0);
 
   await expect.poll(async () => (await meta()).guest_count, { timeout: 20_000 }).toBe(2);
   const m = await meta();

@@ -24,6 +24,7 @@ import {
   type ChecklistTemplateItem,
   type ItemEditState,
 } from './_pageHelpers';
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -35,6 +36,7 @@ export default function ChecklistTemplateDetailPage() {
 
   const t = useTranslations('staffChecklistTemplateDetail');
   const typeT = useTranslations('checklistTypeLabels');
+  const [confirmDialog, askConfirm] = useConfirm();
 
   const [isDesktop, setIsDesktop] = useState(false);
   useEffect(() => {
@@ -298,7 +300,7 @@ export default function ChecklistTemplateDetailPage() {
       setDeleteError(t('errorSystemCannotDelete'));
       return;
     }
-    if (!window.confirm(t('deleteConfirm', { name: template.name }))) return;
+    if (!(await askConfirm(t('deleteConfirm', { name: template.name }), { danger: true }))) return;
     setDeleting(true);
     setDeleteError(null);
     setSaveError(null);
@@ -1223,6 +1225,7 @@ export default function ChecklistTemplateDetailPage() {
 
   return (
     <>
+      {confirmDialog}
       <style>{`
         .sec-move-btn {
           background: transparent; border: none; cursor: pointer;

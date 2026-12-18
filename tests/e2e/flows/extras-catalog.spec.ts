@@ -274,10 +274,10 @@ test.describe('database', () => {
     await expect(page.locator(`[data-catalog-id="${saved.id}"]`)).toBeVisible({ timeout: 15_000 });
 
     // Delete it again from the screen.
-    page.once('dialog', (dlg) => dlg.accept());
     const savedCard = section.getByTestId(`catalog-extra-${saved.id}`);
     await savedCard.getByTestId('catalog-extra-toggle').click();
     await savedCard.getByTestId('catalog-delete').click();
+    await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
     await expect(section.getByTestId(`catalog-extra-${saved.id}`)).toHaveCount(0, { timeout: 15_000 });
   });
 });

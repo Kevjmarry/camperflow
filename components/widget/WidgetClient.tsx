@@ -6,7 +6,7 @@ import WidgetTimeline, { type WidgetVehicle, type WidgetBookingSlot, type Widget
 import WidgetCalendar from './WidgetCalendar'
 import WidgetEnquirySection from './WidgetEnquirySection'
 import WidgetSearch from './WidgetSearch'
-import { lastBookableDate, windowBlocks } from '@/lib/widget/availability'
+import { lastBookableDate, stayIsFree, windowBlocks } from '@/lib/widget/availability'
 import type { PricingData } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import { postWidgetEvent } from '@/lib/widget/events'
@@ -84,6 +84,14 @@ export default function WidgetClient({
     () => [...tlBlocks, ...windowBlocks(tlVehicles.map((v) => v.id), today, lastDate, pricing)],
     [tlBlocks, tlVehicles, today, lastDate, pricing],
   )
+  // The request form asks this before it shows a price: booked, blocked or closed dates get no estimate.
+  const isStayFree = useCallback((vehicleId: string, from: string, to: string) => {
+    const local = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: companyTimezone })
+    return stayIsFree([
+      ...tlBookings.filter((b) => b.vehicleId === vehicleId).map((b) => ({ start: local(b.pickupAt), end: local(b.returnAt) })),
+      ...allBlocks.filter((b) => b.vehicleId === vehicleId).map((b) => ({ start: local(b.startAt), end: local(b.endAt) })),
+    ], from, to)
+  }, [tlBookings, allBlocks, companyTimezone])
   const daysForward = Math.round((Date.parse(`${lastDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000) + 2
   // Phones: one van at a time in a month calendar instead of the wide timeline.
   const [phone, setPhone] = useState(false)
@@ -155,6 +163,11 @@ export default function WidgetClient({
     setRangeSelection(newRange)
     setPrefill(p => ({ vehicleId, pickupDate: dateStr, returnDate: undefined, seq: (p?.seq ?? 0) + 1, quiet: true }))
   }, [rangeSelection])
+  // Dates typed in the form: highlight them in the calendar (no prefill back to the form, so no loop).
+  const onFormDates = useCallback((vehicleId: string, pickupDate: string, returnDate: string) => {
+    setRangeSelection((r) => (r && r.vehicleId === vehicleId && r.pickupDate === pickupDate && r.returnDate === returnDate
+      ? r : { vehicleId, pickupDate, returnDate }))
+  }, [])
 
   const siteSelect: CSSProperties = { display: 'block', width: '100%', marginTop: 4, padding: '8px 10px', fontSize: 14, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', fontFamily: 'inherit' }
   const pickupRow = locations?.locations.find((l) => l.id === pickupSite)
@@ -270,6 +283,8 @@ export default function WidgetClient({
         requestOptions={requestOptions}
         testToken={testToken}
         siteChoice={siteChoice}
+        isStayFree={isStayFree}
+        onDatesChange={onFormDates}
       />
     </>
   )

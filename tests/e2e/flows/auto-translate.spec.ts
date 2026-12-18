@@ -90,8 +90,8 @@ test('pricing page: a fee typed in English is translated on save; manual edits a
   await expect.poll(async () => (await feeNames(`${name}-v2`))?.names.de ?? '', { timeout: 15_000 }).toBe(`Manuell-${RUN}`);
 
   // "Translate again" asks first, then replaces every other language from English.
-  page.once('dialog', (d) => d.accept());
   await card.getByTestId('charge-translate-again').click();
+  await page.getByTestId('confirm-ok').waitFor({ timeout: 5_000 }).then(() => page.getByTestId('confirm-ok').click(), () => {}); // asks only when other languages exist
   await expect(card.getByTestId('charge-translated')).toHaveAttribute('data-langs', /de/, { timeout: 20_000 });
   await expect(card.getByTestId('charge-name-de')).not.toHaveValue(`Manuell-${RUN}`);
   await card.getByTestId('charge-save').click();

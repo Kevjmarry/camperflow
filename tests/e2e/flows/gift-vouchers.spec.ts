@@ -191,8 +191,8 @@ test('a voucher is used on a booking, cannot be overdrawn, and can be released',
   // Release on the booking: the money is back on the voucher.
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
   const box2 = page.getByTestId('booking-payments');
-  page.once('dialog', (d) => d.accept());
   await box2.locator('[data-testid="payment-row"][data-kind="voucher"]').getByTestId('payment-voucher-release').click();
+  await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(box2.locator('[data-testid="payment-row"][data-kind="voucher"]')).toHaveCount(0, { timeout: 20_000 });
   const released = await db.from('booking_payments').select('status').eq('id', pay.data!.id).single();
   expect(released.data!.status).toBe('cancelled');
@@ -203,8 +203,8 @@ test('an unused voucher can be cancelled from the list', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
   const row = page.locator(`[data-testid="voucher-row"][data-number="${v!.number}"]`);
   await expect(row).toHaveAttribute('data-state', 'active', { timeout: 30_000 });
-  page.once('dialog', (d) => d.accept());
   await row.getByTestId('voucher-cancel').click();
+  await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(row).toHaveAttribute('data-state', 'cancelled', { timeout: 20_000 });
   await expect(row.getByTestId('voucher-pdf')).toHaveCount(0);
 });

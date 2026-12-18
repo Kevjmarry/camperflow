@@ -121,8 +121,8 @@ test('the guest shares a photo with consent on the photos page, then withdraws c
   expect(rows).toHaveLength(2);
   expect(rows!.find((r) => r.consent_text !== CONSENT)!.consent_text).toContain('website and social media');
 
-  page.once('dialog', (d) => d.accept());
   await page.getByTestId('photos-withdraw').click();
+  await page.getByTestId('confirm-ok').click(); // the app's own dialog, not the browser's
   await expect(page.getByTestId('photos-msg')).toHaveAttribute('data-ok', 'true', { timeout: 20_000 });
   await expect(section).toHaveAttribute('data-active', '0', { timeout: 20_000 });
   expect((await photosOf(token))!.photos.every((p) => p.withdrawn_at)).toBe(true);

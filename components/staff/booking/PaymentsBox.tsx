@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
 import { useBookingKmTerms } from '@/components/staff/booking/KmSummary'
+import { useConfirm } from "@/components/ui/useConfirm";
 
 // Guest payments (migrations 161/162): the payment requests (pro formas) of one booking.
 // Reads under RLS (own company); every change goes through /api/staff/payments, which calls the
@@ -29,6 +30,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   bookingId: string; companyId: string; canManage: boolean; bookingStatus: string
 }) {
   const t = useTranslations('bookingPayments')
+  const [confirmDialog, askConfirm] = useConfirm()
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [pays, setPays] = useState<Pay[]>([])
@@ -120,6 +122,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
 
   return (
     <div className="surface" id="booking-payments" data-testid="booking-payments" style={box}>
+      {confirmDialog}
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'baseline' }}>
         <strong>{t('title')}</strong>
         {openPays.length > 0 && (
@@ -212,12 +215,12 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                 )}
                 {canManage && p.status === 'requested' && p.paid_amount === 0 && (
                   <button type="button" className="btn" disabled={busy}
-                    onClick={() => { if (window.confirm(t('cancelConfirm', { number: p.number }))) void act(p, 'cancel', {}, 'cancelled') }}
+                    onClick={async () => { if (await askConfirm(t('cancelConfirm', { number: p.number }), { danger: true })) void act(p, 'cancel', {}, 'cancelled') }}
                     data-testid="payment-cancel">{t('cancelRequest')}</button>
                 )}
                 {canManage && p.kind === 'voucher' && p.status === 'paid' && p.invoice_status !== 'sent' && (
                   <button type="button" className="btn" disabled={busy}
-                    onClick={() => { if (window.confirm(t('releaseConfirm', { number: p.note ?? p.number }))) void act(p, 'release_voucher', {}, 'voucherReleased') }}
+                    onClick={async () => { if (await askConfirm(t('releaseConfirm', { number: p.note ?? p.number }))) void act(p, 'release_voucher', {}, 'voucherReleased') }}
                     data-testid="payment-voucher-release">{t('releaseVoucher')}</button>
                 )}
                 {canManage && p.kind !== 'deposit' && p.paid_amount > 0 && p.invoice_status !== 'sent' && (p.kind !== 'voucher' || p.invoice_status === 'to_send') && (
