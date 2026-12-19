@@ -191,3 +191,31 @@ test('(d) staff Booking → Extras shows the extra\'s note and "On request"', as
   await expect(card.getByTestId(`bx-extra-note-${extraId}`)).toHaveText(NOTE);
   await expect(card.getByTestId(`bx-extra-on-request-${extraId}`)).toBeVisible();
 });
+
+test('Locations: the first extra place saves (the current address becomes place 1)', async ({ page }) => {
+  // Cowork, 2026-12-19: with no places yet, "Add place" failed ("Could not save"): the two-row insert sent
+  // place 1 without `active`, which then went in as NULL. Only runs when the company has no places yet.
+  const { count } = await db.from('company_locations').select('id', { count: 'exact', head: true }).eq('company_id', DEMO_COMPANY_ID);
+  test.skip((count ?? 0) > 0, 'the demo company already has places');
+  const NAME = `E2E-RECHECK site ${RUN}`;
+  try {
+    await page.goto(`/${LOCALE}/staff/company#locations`);
+    const sec = page.getByTestId('locations-settings');
+    await expect(sec).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+    await expect(sec).toHaveAttribute('data-count', '0');
+    await sec.getByTestId('location-add').click();
+    const add = sec.getByTestId('location-new');
+    await add.getByTestId('location-new-name').fill(NAME);
+    await add.getByTestId('location-new-address').fill('Test street 1, Test city');
+    await sec.getByTestId('location-new-save').click();
+    await expect(sec.getByTestId('locations-msg')).toHaveAttribute('data-ok', 'true', { timeout: 15_000 });
+    await expect(sec).toHaveAttribute('data-count', '2');
+    const { data } = await db.from('company_locations').select('name, active, sort_order').eq('company_id', DEMO_COMPANY_ID).order('sort_order');
+    expect(data?.length).toBe(2);
+    expect(data!.every((r) => r.active === true)).toBe(true);
+    expect(data![1].name).toBe(NAME);
+  } finally {
+    // Back to no places, as before.
+    await db.from('company_locations').delete().eq('company_id', DEMO_COMPANY_ID);
+  }
+});
