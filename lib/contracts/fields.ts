@@ -106,7 +106,9 @@ function cancellationText(raw: unknown, locale: string): string {
 function date(iso: string | null | Date, locale: string, timeZone: string): string {
   if (!iso) return ''
   try {
-    return new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone })
+    // English contracts print day first (19/12/2026), not the US month-first order.
+    const loc = locale === 'en' || locale.startsWith('en-') ? 'en-GB' : locale
+    return new Date(iso).toLocaleDateString(loc, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone })
   } catch {
     return typeof iso === 'string' ? iso.slice(0, 10) : ''
   }
