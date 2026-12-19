@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { readGuestToken, guestQuery } from "@/lib/guest/guestAccess";
+import { readGuestToken, guestQuery, guestBookingArgs } from "@/lib/guest/guestAccess";
 import type { GuestReportsResult } from "@/lib/guest/reports";
 import GuestReportForm from "@/components/guest/GuestReportForm";
 import { getTranslations } from "next-intl/server";
@@ -31,12 +31,21 @@ export default async function GuestReportPage({ params, searchParams }: PageProp
   if (!code || !token) return notFound;
 
   const supabase = await createClient();
-  const { data } = await supabase.rpc("get_guest_reports", { p_code: code, p_token: token });
+  const [{ data }, { data: booking }] = await Promise.all([
+    supabase.rpc("get_guest_reports", { p_code: code, p_token: token }),
+    supabase.rpc("get_guest_booking", guestBookingArgs(code, token)).maybeSingle<{ company_id: string | null }>(),
+  ]);
   const r = (data ?? null) as GuestReportsResult | null;
   if (!r) return notFound;
 
   const section: React.CSSProperties = { padding: "var(--space-5)", display: "flex", flexDirection: "column", gap: "var(--space-3)" };
-  const date = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
+  // Sent times in the company's time zone (the server runs in UTC).
+  let timeZone = "UTC";
+  if (booking?.company_id) {
+    const { data: s } = await supabase.from("company_settings").select("company_timezone").eq("id", booking.company_id).maybeSingle();
+    timeZone = (s as { company_timezone?: string | null } | null)?.company_timezone || "UTC";
+  }
+  const date = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short", timeZone });
   const nothing = !r.problem_open && !r.lost_open && !r.self_return_open && !r.pickup_photos_open && !r.return_photos_open;
 
   return (

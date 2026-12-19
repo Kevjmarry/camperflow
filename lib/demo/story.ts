@@ -394,6 +394,14 @@ export function applyStoryPart2(p: Record<string, any[]>): Record<string, any[]>
     recipient_count: 12, created_at: at('2026-04-15T08:00:00+00:00'),
   }]
 
+  // A checklist the snapshot has as completed keeps that status only if all its items are ticked
+  // (the database recounts on restore). Thomas's and Matteo's handovers had 5 of 13 ticked, so they
+  // came back "in progress" and Operations showed them as missed handovers.
+  const completed = new Set(p.checklist_instances.filter((ci: Row) => ci.status === 'completed').map((ci: Row) => ci.id))
+  const doneAt = new Map(p.checklist_instances.map((ci: Row) => [ci.id, ci.completed_at]))
+  const checklist_instance_items = p.checklist_instance_items.map((it: Row) =>
+    completed.has(it.instance_id) && !it.checked ? { ...it, checked: true, checked_at: doneAt.get(it.instance_id) ?? it.created_at } : it)
+
   return {
     ...p,
     bookings,
@@ -405,6 +413,7 @@ export function applyStoryPart2(p: Record<string, any[]>): Record<string, any[]>
     booking_addon_requests,
     guest_reports,
     guest_trip_photos,
+    checklist_instance_items,
     vehicle_issues: issues,
     guest_feedback,
     booking_requests,
