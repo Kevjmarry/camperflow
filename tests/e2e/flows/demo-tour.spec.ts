@@ -58,7 +58,9 @@ test('the demo photos exist: the Laika and the pickup ID photos', async ({ reque
   const ids = paths.filter((p) => p.includes('/pickup/id/'));
   expect(ids.length).toBe(4);
   for (const p of paths) {
-    const { data, error } = await db.storage.from(bucketForPath(p)).createSignedUrl(p, 60);
+    // Guest trip and pickup photos (story): guest-report-photos; checklist photos: evidence buckets.
+    const bucket = /\/(trip_photo|pickup_photos)\//.test(p) ? 'guest-report-photos' : bucketForPath(p);
+    const { data, error } = await db.storage.from(bucket).createSignedUrl(p, 60);
     expect(error, p).toBeNull();
     expect((await request.head(data!.signedUrl)).status(), p).toBe(200);
   }
