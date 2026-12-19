@@ -7,10 +7,11 @@ import PageContainer from '@/components/PageContainer'
 import BackLink from '@/components/staff/BackLink'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
-import { TERMS_LOCALES, termsPublicUrl, type LegalDocument } from '@/lib/legal/terms'
+import { TERMS_LOCALES, isTermsLocale, termsPublicUrl, type LegalDocument, type TermsLocale } from '@/lib/legal/terms'
 import ContractTemplateEditor from '@/components/staff/ContractTemplateEditor'
 import LawyerReviewPack from '@/components/staff/LawyerReviewPack'
 import LegalVersionActions from '@/components/staff/LegalVersionActions'
+import TermsPublishForm from '@/components/staff/TermsPublishForm'
 import YourDocuments from '@/components/staff/documents/YourDocuments'
 
 // Digital booking flow, Phase 1 (migration 105): "Terms & conditions".
@@ -32,28 +33,39 @@ export default function TermsSettingsPage() {
   const supabase = useMemo(() => createClient(), [])
   const { company } = useTheme()
   const companyId = company?.id
+  // Dates show in the company's time zone, as contracts print them.
+  const timeZone = company?.company_timezone || 'Europe/Bratislava'
 
   const [docs, setDocs] = useState<LegalDocument[]>([])
   const [canManage, setCanManage] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState('')
+  const [languages, setLanguages] = useState<TermsLocale[]>([...TERMS_LOCALES])
+  const [defaultLanguage, setDefaultLanguage] = useState<TermsLocale>('en')
 
   const load = useCallback(async () => {
     // A failed check right after a redirect (WebKit) isn't a sign-out: fall back to the stored session.
     const user = (await supabase.auth.getUser()).data.user ?? (await supabase.auth.getSession()).data.session?.user ?? null
     if (!user) { router.replace(`/${locale}/staff/login`); return }
     if (!companyId) return
-    const [profileRes, docsRes] = await Promise.all([
+    const [profileRes, docsRes, langRes] = await Promise.all([
       supabase.from('staff_profiles').select('role, can_manage')
         .eq('auth_user_id', user.id).eq('company_id', companyId).maybeSingle(),
       supabase.from('legal_documents')
         .select('id, locale, version, title, storage_path, sha256, published_at, retired_at')
         .eq('company_id', companyId).eq('kind', 'terms')
         .order('locale').order('version', { ascending: false }),
+      supabase.from('company_settings').select('guest_languages_order, default_guest_language')
+        .eq('id', companyId).maybeSingle(),
     ])
     if (docsRes.error) setError(docsRes.error.message)
     setCanManage(profileRes.data?.role === 'admin' || profileRes.data?.can_manage === true)
     setDocs((docsRes.data ?? []) as LegalDocument[])
+    // The publish form offers the company's guest languages (all T&C languages if none are set).
+    const order = ((langRes.data?.guest_languages_order ?? []) as unknown[]).map((l) => String(l).toLowerCase()).filter(isTermsLocale)
+    if (order.length) setLanguages(order)
+    const def = String(langRes.data?.default_guest_language ?? '').toLowerCase()
+    setDefaultLanguage(isTermsLocale(def) ? def : order[0] ?? 'en')
     setLoaded(true)
   }, [supabase, companyId, locale, router])
 
@@ -63,7 +75,7 @@ export default function TermsSettingsPage() {
 
   const byLocale = TERMS_LOCALES.map((l) => ({ locale: l, versions: docs.filter((d) => d.locale === l) }))
     .filter((g) => g.versions.length > 0)
-  const fmt = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
+  const fmt = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone })
 
   return (
     <PageContainer maxWidth="800px">
@@ -85,6 +97,10 @@ export default function TermsSettingsPage() {
 
             <section style={card} data-testid="terms-versions" data-loaded={loaded ? 'true' : 'false'}>
               <h2 style={{ margin: 0, fontSize: '18px' }}>{t('versions.title')}</h2>
+              {loaded && canManage && companyId && (
+                <TermsPublishForm companyId={companyId} languages={languages} defaultLanguage={defaultLanguage}
+                  docs={docs} timeZone={timeZone} locale={locale} onPublished={() => void load()} />
+              )}
               {!loaded ? <p style={helper}>…</p> : byLocale.length === 0 ? (
                 <p style={helper} data-testid="terms-none">{t('versions.none')}</p>
               ) : byLocale.map((g) => (

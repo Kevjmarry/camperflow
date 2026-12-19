@@ -4609,6 +4609,31 @@
       "not_pdf": "The file is not a PDF.",
       "forbidden": "Only managers can publish terms.",
       "generic": "Publishing failed. Please try again."
+    },
+    "publish": {
+      "title": "Publish a new version",
+      "help": "Upload the PDF your guests should accept from now on. The current version of that language is kept as \"used\" with its PDF; requests already sent keep the version the guest accepted.",
+      "language": "Language",
+      "docTitle": "Title",
+      "docTitlePlaceholder": "e.g. 2026-12-19.1",
+      "docTitleHelp": "Printed in contracts as the terms version. Max 100 characters.",
+      "file": "PDF file (max 10 MB)",
+      "button": "Publish",
+      "publishing": "Publishing…",
+      "confirm": "Publish this version?\n\nLanguage: {language}\nTitle: {title}\nFile: {file}\nEffective from: {date}\n\nGuests accept it from now on. The current version is kept as used.",
+      "published": "Published \"{title}\", effective from {date}.",
+      "errors": {
+        "required": "Choose a PDF file and enter a title.",
+        "invalid_input": "The title must be 1–100 characters.",
+        "title_taken": "This title is already used for this language. Choose a new one.",
+        "too_large": "The file is larger than 10 MB.",
+        "not_pdf": "The file is not a PDF.",
+        "same_file": "This file is already the current version for this language.",
+        "file_missing": "The upload did not finish. Try again.",
+        "hash_mismatch": "The uploaded file could not be checked. Try again.",
+        "forbidden": "Only managers can publish terms.",
+        "generic": "Publishing failed. Nothing was changed. Please try again."
+      }
     }
   },
   "guestPortal": {
