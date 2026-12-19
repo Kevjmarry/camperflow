@@ -41,6 +41,8 @@ interface Props {
   isStayFree?: (vehicleId: string, from: string, to: string) => boolean
   /** Dates typed in the form: the calendar highlights them too. */
   onDatesChange?: (vehicleId: string, from: string, to: string) => void
+  /** Phone with several vans: the van chosen above the calendar. */
+  followVehicleId?: string
 }
 
 function hexToRgb(hex: string): string {
@@ -61,7 +63,7 @@ const LABEL_STYLE: React.CSSProperties = {
 const SERVER_ERRORS = ['payment_unavailable', 'dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules', 'min_stay', 'location_invalid'] as const
 const DAY_MS = 86_400_000
 
-export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange }: Props) {
+export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange, followVehicleId }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
   const brandRgb = hexToRgb(primaryColor)
@@ -120,8 +122,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (key === lastDatesEvent.current) return
     lastDatesEvent.current = key
     postWidgetEvent('dates_selected', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate })
-    if (vehicleId) onDatesChangeRef.current?.(vehicleId, pickupDate, returnDate)
+    // No van chosen yet (all-vans timeline): still sent, so the timeline can move to the typed dates.
+    onDatesChangeRef.current?.(vehicleId, pickupDate, returnDate)
   }, [vehicleId, pickupDate, returnDate])
+
+  // Phone, several vans: the van picked above the calendar is the form's van too.
+  useEffect(() => { if (followVehicleId) setVehicleId(followVehicleId) }, [followVehicleId])
 
   useEffect(() => {
     if (prefill == null) return
@@ -781,8 +787,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       <div>
         <button type="submit" disabled={submitting || datesTaken} data-testid="request-submit" style={{
           padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff',
-          background: submitting ? `rgb(${brandRgb} / 0.60)` : `rgb(${brandRgb})`,
-          border: 'none', borderRadius: 6, cursor: submitting ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
+          // Dates not available: plainly grey and inactive, not the live brand colour.
+          background: datesTaken ? '#d1d5db' : submitting ? `rgb(${brandRgb} / 0.60)` : `rgb(${brandRgb})`,
+          ...(datesTaken ? { color: '#6b7280' } : {}),
+          border: 'none', borderRadius: 6, cursor: submitting || datesTaken ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
         }}>
           {submitting ? t('request.submitting') : instantOn ? t('instant.bookNow') : t('request.submit')}
         </button>

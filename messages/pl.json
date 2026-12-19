@@ -3361,7 +3361,8 @@
     "legend": {
       "available": "Dostępny",
       "booked": "Zarezerwowany",
-      "unavailable": "Niedostępny"
+      "unavailable": "Niedostępny",
+      "selected": "Twoje terminy"
     },
     "calendar": {
       "pickupSelected": "Data odbioru wybrana — teraz kliknij datę zwrotu",
@@ -5187,7 +5188,8 @@
       "cancel": "Anuluj",
       "error": "Nie udało się zapisać decyzji.",
       "declinedHint": "Jeśli odrzucony dodatek był płatny, usuń go w „Zmień dodatki”."
-    }
+    },
+    "onRequest": "Na życzenie – wypożyczalnia to potwierdzi"
   },
   "widgetEmbed": {
     "modeLabel": "Jak wygląda na Twojej stronie",

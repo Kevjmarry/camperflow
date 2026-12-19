@@ -319,11 +319,11 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                           top: 0,
                           height: ROW_H,
                           background: rangeSelection.returnDate
-                            ? 'rgb(var(--wt-brand) / 0.12)'
-                            : 'rgb(var(--wt-brand) / 0.22)',
-                          borderLeft: '2px solid rgb(var(--wt-brand) / 0.80)',
+                            ? 'rgb(var(--wt-select, 15 23 42) / 0.10)'
+                            : 'rgb(var(--wt-select, 15 23 42) / 0.18)',
+                          borderLeft: '2px solid rgb(var(--wt-select, 15 23 42) / 0.85)',
                           borderRight: rangeSelection.returnDate
-                            ? '2px solid rgb(var(--wt-brand) / 0.80)'
+                            ? '2px solid rgb(var(--wt-select, 15 23 42) / 0.85)'
                             : undefined,
                           zIndex: 1,
                           pointerEvents: 'none',

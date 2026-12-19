@@ -3361,7 +3361,8 @@
     "legend": {
       "available": "Verfügbar",
       "booked": "Gebucht",
-      "unavailable": "Nicht verfügbar"
+      "unavailable": "Nicht verfügbar",
+      "selected": "Ihre Daten"
     },
     "calendar": {
       "pickupSelected": "Abholdatum gewählt — jetzt Rückgabedatum auswählen",
@@ -5187,7 +5188,8 @@
       "cancel": "Abbrechen",
       "error": "Die Entscheidung konnte nicht gespeichert werden.",
       "declinedHint": "Wurde ein abgelehntes Extra bezahlt, entfernen Sie es unter „Extras ändern“."
-    }
+    },
+    "onRequest": "Auf Anfrage – der Vermieter bestätigt es"
   },
   "widgetEmbed": {
     "modeLabel": "Wie es auf Ihrer Website erscheint",

@@ -235,13 +235,14 @@ export default function WidgetCalendar({
                     let cellOpacity = 1
 
                     if (isPickup || isReturn) {
-                      cellBg     = 'rgb(var(--wt-brand))'
+                      // The guest's own dates: dark ink, never the brand colour that means "Booked".
+                      cellBg     = 'rgb(var(--wt-select, 15 23 42))'
                       cellColor  = '#fff'
                       cellFw     = 700
                       cellCursor = 'default'
                     } else if (inRange) {
-                      cellBg     = 'rgb(var(--wt-brand) / 0.14)'
-                      cellBorder = '1.5px solid rgb(var(--wt-brand) / 0.22)'
+                      cellBg     = 'rgb(var(--wt-select, 15 23 42) / 0.10)'
+                      cellBorder = '1.5px solid rgb(var(--wt-select, 15 23 42) / 0.35)'
                     } else if (booked) {
                       cellBg     = 'rgb(var(--wt-brand) / 0.72)'
                       cellColor  = '#fff'

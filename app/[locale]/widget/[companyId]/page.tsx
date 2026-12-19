@@ -70,6 +70,7 @@ function buildThemeCss(primary: string, secondary: string): string {
       --wt-text: 40 40 40;
       --wt-surface: 255 255 255;
       --wt-border: 220 220 220;
+      --wt-select: 15 23 42;
     }
   `;
 }

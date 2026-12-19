@@ -3361,7 +3361,8 @@
     "legend": {
       "available": "Available",
       "booked": "Booked",
-      "unavailable": "Unavailable"
+      "unavailable": "Unavailable",
+      "selected": "Your dates"
     },
     "calendar": {
       "pickupSelected": "Pickup selected — now click your return date",
@@ -5187,7 +5188,8 @@
       "cancel": "Cancel",
       "error": "The decision could not be saved.",
       "declinedHint": "If a declined extra was paid for, remove it under “Change extras”."
-    }
+    },
+    "onRequest": "On request – the rental company confirms it"
   },
   "widgetEmbed": {
     "modeLabel": "How it appears on your website",
