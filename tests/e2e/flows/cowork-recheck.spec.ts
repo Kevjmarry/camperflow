@@ -130,11 +130,16 @@ test('(b) dates typed in the form move the all-vans timeline to them', async ({ 
   const before = await tl.evaluate((el) => el.scrollLeft);
   await page.getByRole('button', { name: 'Request booking' }).first().click();
   await expect(page.getByTestId('request-form')).toBeVisible({ timeout: 30_000 });
-  // No van chosen yet: the timeline still moves to the typed dates.
-  const from = ahead(90), to = ahead(95);
+  // No van chosen yet: the timeline still moves to the typed dates. It opens at the first free
+  // day and shows 7 days back + 90 ahead (32 px a day, 2 days of lead-in), so type dates well away
+  // from where it opened and expect the scroll position of the pickup day (±2 days for time zones).
+  const days = before > (5 + 45) * 32 ? 15 : 75;
+  const from = ahead(days), to = ahead(days + 5);
   await page.locator('#wf-pickup').fill(from);
   await page.locator('#wf-return').fill(to);
-  await expect.poll(() => tl.evaluate((el) => el.scrollLeft), { timeout: 15_000 }).toBeGreaterThan(before + 1000);
+  const max = await tl.evaluate((el) => el.scrollWidth - el.clientWidth);
+  const expected = Math.min((5 + days) * 32, max);
+  await expect.poll(async () => Math.abs((await tl.evaluate((el) => el.scrollLeft)) - expected), { timeout: 15_000 }).toBeLessThanOrEqual(64);
   // Van chosen: the typed range is marked on that van's row.
   await page.locator('#wf-vehicle').selectOption(vehicleIds[1]);
   const sel = page.locator(`[data-testid="timeline-selection"][data-vehicle="${vehicleIds[1]}"]`);
