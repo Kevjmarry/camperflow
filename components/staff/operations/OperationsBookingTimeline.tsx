@@ -83,6 +83,22 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
     }
   }, [mounted])
 
+  // How far the timeline is scrolled: a bar that starts before the left edge keeps its name
+  // readable by moving the name to the visible part of the bar (was cut: "atteo Rossi").
+  const [scrollX, setScrollX] = useState(0)
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!mounted || !el) return
+    let frame = 0
+    const read = () => { frame = 0; setScrollX(el.scrollLeft) }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(read) }
+    read()
+    el.addEventListener('scroll', onScroll, { passive: true })
+    return () => { el.removeEventListener('scroll', onScroll); if (frame) cancelAnimationFrame(frame) }
+  }, [mounted])
+  /** Left padding for a bar's name: past the hidden part of the bar, keeping room for a few letters. */
+  const labelPad = (barLeft: number, barWidth: number) => 4 + Math.max(0, Math.min(scrollX - barLeft, barWidth - 48))
+
   if (!mounted) return null
 
   const now = today ? new Date(today) : new Date()
@@ -404,7 +420,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                               fontSize: '11px',
                               fontWeight: 500,
                               color: STATUS_STYLE.blocked.text,
-                              paddingLeft: '4px',
+                              paddingLeft: `${labelPad(cStart * PX_PER_DAY, (cEnd - cStart) * PX_PER_DAY)}px`,
                               paddingTop: '2px',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
@@ -448,12 +464,13 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                           }}
                         >
                           <span
+                            data-testid="ops-tl-booking-label"
                             style={{
                               display: 'block',
                               fontSize: '11px',
                               fontWeight: 500,
                               color: s.text,
-                              paddingLeft: '4px',
+                              paddingLeft: `${labelPad(cStart * PX_PER_DAY, (cEnd - cStart) * PX_PER_DAY)}px`,
                               paddingTop: '2px',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
