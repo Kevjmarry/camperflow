@@ -85,7 +85,9 @@ export default function LocationsSettings({ companyId, isAdmin, companyName, com
     // First extra site: the company's current place becomes site 1, so nothing it shows today is lost.
     if (sites.length === 0) {
       inserts.push({ company_id: companyId, name: (companyName.trim() || t('firstSite')).slice(0, 80), address: companyAddress.trim() || null,
-        map_link: /^https?:\/\/\S+$/i.test(companyMapLink.trim()) ? companyMapLink.trim() : null, sort_order: 0 })
+        map_link: /^https?:\/\/\S+$/i.test(companyMapLink.trim()) ? companyMapLink.trim() : null,
+        // Same columns as the new site's row: in a two-row insert a missing column is sent as NULL, not its default.
+        pickup_time: null, return_time: null, active: true, sort_order: 0 })
     }
     inserts.push({ company_id: companyId, ...row(adding), sort_order: Math.min(999, (sites.at(-1)?.sort_order ?? 0) + 1) })
     const { error } = await supabase.from('company_locations').insert(inserts)

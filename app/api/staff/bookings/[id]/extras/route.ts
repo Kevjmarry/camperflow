@@ -43,7 +43,7 @@ async function payload(c: Exclude<Awaited<ReturnType<typeof ctx>>, { error: Next
     supabase.from('booking_extras_log').select('id, action, kind, catalog_extra_id, name_i18n, old_values, new_values, reason, staff_id, created_at')
       .eq('booking_id', booking.id).eq('company_id', companyId).order('created_at', { ascending: false }).limit(50),
     loadPricingData(supabase, companyId),
-    supabase.from('extras').select('id, name, name_i18n, active, requires, excludes').eq('company_id', companyId).order('sort_order'),
+    supabase.from('extras').select('id, name, name_i18n, description_i18n, needs_approval, active, requires, excludes').eq('company_id', companyId).order('sort_order'),
     supabase.rpc('current_staff_can_override_prices'),
     booking.vehicle_id ? supabase.from('vehicles').select('seats').eq('id', booking.vehicle_id).eq('company_id', companyId).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from('company_settings').select('booking_currency').eq('id', companyId).maybeSingle(),
@@ -59,6 +59,9 @@ async function payload(c: Exclude<Awaited<ReturnType<typeof ctx>>, { error: Next
     : { data: [] }
   const unitRows = (units.data ?? []) as { id: string; extra_id: string; label: string; status: string }[]
   const nameOf = new Map((catalog.data ?? []).map((x) => [x.id as string, (x.name_i18n ?? null) as Record<string, string> | null ?? { en: x.name as string }]))
+  // Same note the guest sees in the widget: the description and "on request" (e.g. pets).
+  const noteOf = new Map((catalog.data ?? []).map((x) => [x.id as string, {
+    description_i18n: (x.description_i18n ?? null) as Record<string, string> | null, needs_approval: x.needs_approval === true }]))
   const off = new Set((pricing?.overrides ?? []).filter((o) => o.disabled && o.vehicle_id === booking.vehicle_id).map((o) => o.charge_id))
   return {
     lines,
@@ -69,7 +72,8 @@ async function payload(c: Exclude<Awaited<ReturnType<typeof ctx>>, { error: Next
     canOverride: canOverride.data === true,
     options: {
       extras: (pricing?.charges ?? []).filter((ch) => ch.kind === 'extra' && ch.catalog_extra_id && !off.has(ch.id))
-        .map((ch) => ({ catalog_extra_id: ch.catalog_extra_id!, name_i18n: nameOf.get(ch.catalog_extra_id!) ?? null, max_quantity: ch.max_quantity })),
+        .map((ch) => ({ catalog_extra_id: ch.catalog_extra_id!, name_i18n: nameOf.get(ch.catalog_extra_id!) ?? null, max_quantity: ch.max_quantity,
+          description_i18n: noteOf.get(ch.catalog_extra_id!)?.description_i18n ?? null, needs_approval: noteOf.get(ch.catalog_extra_id!)?.needs_approval ?? false })),
       packages: (pricing?.charges ?? []).filter((ch) => ch.kind === 'package' && !off.has(ch.id))
         .map((ch) => ({
           id: ch.id, name_i18n: ch.name_i18n,

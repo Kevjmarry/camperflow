@@ -165,8 +165,8 @@ test('a guest push switched off by the company is not queued', async () => {
 });
 
 test('a staff reply to a guest report queues a push to the guest straight away', async () => {
-  // Real clock: guest report windows follow now(), not the demo company's frozen date.
-  const b = await booking(-48, 48, 'on_rent', true);
+  // Company clock: guest report windows follow get_company_now (migration 197).
+  const b = await booking(-48, 48, 'on_rent');
   expect((await register(b.bookingNumber, b.token)).res).toMatchObject({ ok: true });
   const sent = (await anon.rpc('guest_submit_report', {
     p_code: b.bookingNumber, p_token: b.token, p_kind: 'problem',

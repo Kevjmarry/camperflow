@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
-import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { createTestBooking, companyNowMs, type TestBooking } from '../fixtures/checklist-data';
 
 // Guest portal PR 5 (migration 123): guests report a problem (with photos), return out of hours
 // (key-box instructions, photos, km, fuel) and report lost items; staff see the reports on the
@@ -52,7 +52,7 @@ test.beforeAll(async () => {
   saved = s as typeof saved;
   await setSelfReturn(false, null);
 
-  const now = Date.now();
+  const now = await companyNowMs(db);
   out = await createTestBooking(db, { pickupAt: new Date(now - 3 * 86_400_000), returnAt: new Date(now - 3_600_000) }, 'on_rent');
   future = await createTestBooking(db);
   tokenOut = await tokenOf(out.bookingId);

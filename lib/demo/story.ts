@@ -397,3 +397,127 @@ export function applyStoryPart2(p: Record<string, any[]>): Record<string, any[]>
     })),
   }
 }
+
+// ── Part 3: demo showcase (approved 2026-12-19) ─────────────────────────────────────────
+// Every newer feature switched on with believable data: payments and deposit, cancellation
+// scale, gift vouchers, discounts, two sites with a one-way fee, instant booking on two vans,
+// van weights (the Carthago needs C1), guest extras. Restored by "Reset demo" (migration 196).
+
+export function applyStoryPart3(p: Record<string, any[]>): Record<string, any[]> {
+  const vid = (name: string) => p.vehicles.find((v: Row) => v.name === name)!.id as string
+  const bk = (suffix: string) => p.bookings.find((b: Row) => String(b.booking_number).endsWith(suffix))!
+  const base = sid('site:zilina'), airport = sid('site:airport')
+
+  // Two sites: the base in Žilina and Bratislava airport (two vans live there); €120 one way.
+  const site = (id: string, name: string, address: string, map: string, sort: number): Row => ({
+    id, company_id: ALPINE, name, address, map_link: map, pickup_time: null, return_time: null,
+    sort_order: sort, active: true, created_at: CREATED, updated_at: CREATED,
+  })
+  const company_locations: Row[] = [
+    site(base, 'Žilina base', 'Horská 12, 010 01 Žilina', 'https://maps.google.com/?q=Horsk%C3%A1+12+%C5%BDilina', 0),
+    site(airport, 'Bratislava Airport', 'Ivanská cesta 1, 823 11 Bratislava', 'https://maps.google.com/?q=Letisko+Bratislava', 1),
+  ]
+  const fee = (from: string, to: string): Row => ({ company_id: ALPINE, from_location_id: from, to_location_id: to, fee: 120, updated_at: CREATED })
+  const company_location_fees: Row[] = [fee(base, airport), fee(airport, base)]
+  const atAirport = new Set([vid('Etrusco CV 600 DB'), vid('Sunlight T 68')])
+
+  // Weights: vans and half-integrated up to 3.5 t (B licence); the Carthago is 4.25 t (needs C1).
+  const WEIGHT: Record<string, number> = {
+    'Etrusco CV 600 DB': 3500, 'Giottiline 395': 3300, 'Sunlight T 68': 3500,
+    'Rimor Seal 695': 3500, 'Laika Ecovip 690': 3500, 'Carthago Chic C-Line I 4.9': 4250,
+  }
+  // Lukas drives the Carthago: both his drivers hold C1 (old German class 3), so the check passes.
+  const lukasBooking = bk('RIYQ')
+  const booking_drivers: Row[] = (p.booking_drivers ?? []).map((d: Row) => ({
+    ...d, licence_categories: d.booking_id === lukasBooking.id ? ['B', 'C1'] : ['B'],
+  }))
+  const vehicles: Row[] = p.vehicles.map((v: Row) => ({
+    ...v, max_weight_kg: WEIGHT[v.name] ?? v.max_weight_kg ?? null, home_location_id: atAirport.has(v.id) ? airport : base,
+  }))
+
+  // Discounts: a long-stay one, early booking, and a code from the newsletter.
+  const discount = (key: string, more: Row): Row => ({
+    id: sid(`discount:${key}`), company_id: ALPINE, min_nights: null, min_days_ahead: null, max_days_ahead: null,
+    pickup_from: null, pickup_to: null, vehicle_ids: null, valid_from: null, valid_to: null, active: true,
+    code: null, max_uses: null, created_at: CREATED, updated_at: CREATED, ...more,
+  })
+  const discounts: Row[] = [
+    discount('long', { name: '2 weeks or more', kind: 'long_stay', value_type: 'percent', value: 10, min_nights: 14 }),
+    discount('early', { name: 'Early booking', kind: 'early_booking', value_type: 'percent', value: 5, min_days_ahead: 120 }),
+    discount('code', { name: 'Newsletter code', kind: 'code', value_type: 'amount', value: 50, code: 'ALPS50', max_uses: 100, valid_to: '2027-12-31' }),
+  ]
+
+  // A gift voucher sold at Christmas, paid by transfer, not used yet.
+  const vouchers: Row[] = [{
+    id: sid('voucher:christmas'), company_id: ALPINE, number: 'V-2026-0001', code: 'A7K2-M9QD', amount: 300, currency: 'EUR',
+    status: 'active', buyer_name: 'Eva Horváthová', buyer_email: 'eva.horvathova@example.com', buyer_phone: null,
+    recipient_name: 'Peter Horváth', message: 'Happy birthday! Let\'s go to the mountains this summer.', delivery: 'email',
+    postal_address: null, vat_mode: 'multi', locale: 'sk', paid_at: '2026-04-10T09:15:00+00:00', paid_method: 'transfer',
+    paid_by: KEVIN, issued_at: '2026-04-10T09:16:00+00:00', expires_at: '2027-04-10', emailed_at: '2026-04-10T09:16:00+00:00',
+    sent_at: null, invoice_status: 'sent', invoice_sent_at: '2026-04-11T08:00:00+00:00', source: 'widget', note: null,
+    created_by: null, created_at: '2026-04-08T19:40:00+00:00', cancelled_at: null,
+  }]
+
+  // Payments: Laura paid half, the balance is requested; deposits by transfer (Laura due, Lukas paid).
+  const laura = bk('WVHD'), lukas = lukasBooking
+  const pay = (key: string, b: Row, more: Row): Row => ({
+    id: sid(`payment:${key}`), company_id: ALPINE, booking_id: b.id, method: 'transfer', currency: 'EUR', due_date: null,
+    status: 'requested', paid_amount: 0, paid_at: null, paid_by: null, invoice_status: 'none', invoice_path: null,
+    invoice_sent_at: null, refund_status: null, refunded_at: null, refunded_amount: null, emailed_at: null, note: null,
+    created_by: KEVIN, cancelled_at: null, reminded_at: null, reminder_count: 0, stripe_session_id: null,
+    stripe_payment_ref: null, voucher_id: null, ...more,
+  })
+  const booking_payments: Row[] = [
+    pay('laura-first', laura, { number: 'PF-2026-0001', kind: 'first', amount: 475, due_date: '2026-03-05', status: 'paid', paid_amount: 475,
+      paid_at: '2026-03-04T10:20:00+00:00', paid_by: KEVIN, invoice_status: 'sent', invoice_sent_at: '2026-03-04T11:00:00+00:00',
+      emailed_at: '2026-03-02T13:50:00+00:00', created_at: '2026-03-02T13:48:00+00:00' }),
+    pay('laura-balance', laura, { number: 'PF-2026-0002', kind: 'balance', amount: 475, due_date: '2026-06-05',
+      emailed_at: '2026-05-06T08:00:00+00:00', created_at: '2026-05-06T08:00:00+00:00' }),
+    pay('laura-deposit', laura, { number: 'PF-2026-0003', kind: 'deposit', amount: 1000, due_date: '2026-06-28',
+      emailed_at: '2026-05-06T08:00:00+00:00', created_at: '2026-05-06T08:00:00+00:00' }),
+    pay('lukas-deposit', lukas, { number: 'PF-2026-0004', kind: 'deposit', amount: 1000, due_date: '2026-05-24', status: 'paid',
+      paid_amount: 1000, paid_at: '2026-05-22T07:45:00+00:00', paid_by: KEVIN, emailed_at: '2026-05-17T08:00:00+00:00',
+      created_at: '2026-05-17T08:00:00+00:00' }),
+  ]
+
+  // Extras: photos (uploaded by Cowork, 2026-12-19) and named units for the tracked equipment.
+  const PHOTO: Record<string, string> = {
+    'Coffee Machine': `${ALPINE}/353ad9cb-df8c-404c-9836-f4d7ef0ab784-1797678149936.jpg`,
+    'Travelling with a dog': `${ALPINE}/370d830e-55c0-4201-a2f8-b2fc05487252-1797678154087.jpg`,
+    'Paddle Board': `${ALPINE}/7ee7630c-1c24-4e58-b310-7be28b82523e-1797678138366.jpg`,
+  }
+  const UNITS: Record<string, string[]> = {
+    'Bike rack (4 bikes)': ['Bike rack 1', 'Bike rack 2'],
+    'Paddle Board': ['Paddle Board 1', 'Paddle Board 2'],
+    'Starlink internet': ['Starlink 1', 'Starlink 2'],
+  }
+  const extras: Row[] = p.extras.map((e: Row) => {
+    const en = e.name_i18n?.en as string
+    return { ...e, photo_path: PHOTO[en] ?? e.photo_path ?? null, item_type: UNITS[en] ? 'tracked' : e.item_type }
+  })
+  const extra_units: Row[] = extras.flatMap((e: Row) => (UNITS[e.name_i18n?.en] ?? []).map((label, i) => ({
+    id: sid(`unit:${e.id}:${i}`), company_id: ALPINE, extra_id: e.id, label, serial: null, status: 'available',
+    block_reason: null, sort_order: i, created_at: CREATED,
+  })))
+
+  const company_settings = p.company_settings.map((s: Row) => ({
+    ...s,
+    widget_request_email: 'info@alpine-campers.example',
+    // Payments: 50% on booking, the rest 30 days before; €1,000 deposit by transfer, back within 7 working days.
+    payments_enabled: true, payment_iban: 'SK24 1100 0000 0026 1234 5678', payment_bic: 'TATRSKBX',
+    payment_account_name: 'Alpine Campers s.r.o.', payment_invoice_email: 'invoices@alpine-campers.example',
+    deposit_method: 'transfer', deposit_amount: 1000, deposit_return_days: 7, deposit_return_working_days: true,
+    cancellation_tiers: [{ days: 60, percent: 0 }, { days: 30, percent: 30 }, { days: 14, percent: 50 }, { days: 0, percent: 100 }],
+    // Gift vouchers, sold in the widget too.
+    vouchers_enabled: true, voucher_widget_enabled: true,
+    voucher_terms: 'Valid for 12 months for any Alpine Campers rental. Not exchangeable for cash. Can be combined with other offers.',
+    // Instant booking on the two campervans; the rest stay request-to-book.
+    instant_booking_enabled: true, instant_booking_vehicle_ids: [vid('Etrusco CV 600 DB'), vid('Giottiline 395')],
+    // Guest page extras and the pickup reminder e-mail.
+    guest_addons_enabled: true, guest_trip_photos_enabled: true, guest_vehicle_photos_enabled: true,
+    guest_park4night_enabled: true, pickup_reminder_email: true,
+    contract_pickup_place: 'Alpine Campers, Horská 12, 010 01 Žilina', contract_return_time: '12:00:00',
+  }))
+
+  return { ...p, vehicles, booking_drivers, extras, extra_units, company_locations, company_location_fees, discounts, vouchers, booking_payments, company_settings }
+}

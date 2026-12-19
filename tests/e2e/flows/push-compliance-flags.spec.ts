@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { randomUUID } from 'crypto';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
-import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { createTestBooking, companyNowMs, type TestBooking } from '../fixtures/checklist-data';
 
 // Push notifications PR 3 (migration 126): vehicle documents due or expired, flagged vehicle
 // issues and guest reports. Alpine demo company only. Every document row, issue, booking,
@@ -206,7 +206,7 @@ test('a flagged vehicle issue is not pushed to the person who flagged it', async
 });
 
 test('a guest asking for help queues a push; handling the report drops it', async () => {
-  const now = Date.now();
+  const now = await companyNowMs(db);
   const b = await createTestBooking(db, { pickupAt: new Date(now - 2 * 86_400_000), returnAt: new Date(now + 2 * 86_400_000) }, 'on_rent');
   bookings.push(b);
   const { data: tk } = await db.from('bookings').select('guest_access_token').eq('id', b.bookingId).eq('company_id', DEMO_COMPANY_ID).single();

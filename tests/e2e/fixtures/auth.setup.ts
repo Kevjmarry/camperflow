@@ -71,5 +71,14 @@ setup('authenticate as demo-company staff', async ({ page, baseURL }) => {
   } else if (process.env.E2E_SKIP_DEMO_RESET !== '1') {
     const res = await page.context().request.post('/api/staff/demo/reset', { data: { confirmRestore: true }, timeout: 120_000 });
     expect(res.ok(), `demo reset before the run failed: ${res.status()}`).toBe(true);
+    // Test baseline: the showcase story (lib/demo/story.ts part 3) adds pickup sites, active
+    // discounts and a 4.25 t van (C1 licence). The suite expects none of these unless a test sets
+    // them up itself, so they are off during the run; the teardown's reset brings them back.
+    const steps = await Promise.all([
+      client.from('company_locations').delete().eq('company_id', ALPINE_DEMO_ID),
+      client.from('discounts').update({ active: false }).eq('company_id', ALPINE_DEMO_ID),
+      client.from('vehicles').update({ max_weight_kg: null }).eq('company_id', ALPINE_DEMO_ID).gt('max_weight_kg', 3500),
+    ]);
+    for (const s of steps) expect(s.error, `test baseline: ${s.error?.message}`).toBeNull();
   }
 });

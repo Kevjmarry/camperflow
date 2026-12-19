@@ -3361,7 +3361,8 @@
     "legend": {
       "available": "Dostupné",
       "booked": "Rezervované",
-      "unavailable": "Nedostupné"
+      "unavailable": "Nedostupné",
+      "selected": "Vaše termíny"
     },
     "calendar": {
       "pickupSelected": "Datum vyzvednutí vybráno — nyní klikněte na datum vrácení",
@@ -5187,7 +5188,8 @@
       "cancel": "Zrušit",
       "error": "Rozhodnutí se nepodařilo uložit.",
       "declinedHint": "Pokud byl zamítnutý doplněk placený, odstraňte ho v části „Upravit doplňky“."
-    }
+    },
+    "onRequest": "Na vyžádání – půjčovna to potvrdí"
   },
   "widgetEmbed": {
     "modeLabel": "Jak se zobrazí na vašem webu",

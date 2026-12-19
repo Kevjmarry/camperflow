@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useEffect, useMemo, type CSSProperties } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import WidgetTimeline, { type WidgetVehicle, type WidgetBookingSlot, type WidgetBlockSlot } from './WidgetTimeline'
 import WidgetCalendar from './WidgetCalendar'
@@ -163,10 +163,16 @@ export default function WidgetClient({
     setRangeSelection(newRange)
     setPrefill(p => ({ vehicleId, pickupDate: dateStr, returnDate: undefined, seq: (p?.seq ?? 0) + 1, quiet: true }))
   }, [rangeSelection])
-  // Dates typed in the form: highlight them in the calendar (no prefill back to the form, so no loop).
+  // Dates typed in the form: highlight them in the calendar (no prefill back to the form, so no loop),
+  // and move the timeline to them. Dates that came from a tap on the timeline don't move it.
+  const rangeRef = useRef(rangeSelection)
+  useEffect(() => { rangeRef.current = rangeSelection }, [rangeSelection])
+  const [typedFrom, setTypedFrom] = useState<string | null>(null)
   const onFormDates = useCallback((vehicleId: string, pickupDate: string, returnDate: string) => {
-    setRangeSelection((r) => (r && r.vehicleId === vehicleId && r.pickupDate === pickupDate && r.returnDate === returnDate
-      ? r : { vehicleId, pickupDate, returnDate }))
+    const r = rangeRef.current
+    if (r && r.pickupDate === pickupDate && r.returnDate === returnDate && (!vehicleId || r.vehicleId === vehicleId)) return
+    setTypedFrom(pickupDate)
+    if (vehicleId) setRangeSelection({ vehicleId, pickupDate, returnDate })
   }, [])
 
   const siteSelect: CSSProperties = { display: 'block', width: '100%', marginTop: 4, padding: '8px 10px', fontSize: 14, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', fontFamily: 'inherit' }
@@ -240,7 +246,7 @@ export default function WidgetClient({
           onDayClick={handleDayClick}
           rangeSelection={rangeSelection ?? undefined}
           daysForward={daysForward}
-          scrollToDate={firstFreeDay}
+          scrollToDate={typedFrom ?? firstFreeDay}
         />
       )}
 
@@ -262,6 +268,10 @@ export default function WidgetClient({
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#555' }}>
             <div style={{ width: 16, height: 16, borderRadius: 4, flexShrink: 0, background: 'rgb(220 38 38 / 0.22)', border: '1px solid rgb(220 38 38 / 0.55)' }} />
             {t('legend.unavailable')}
+          </div>
+          <div data-testid="legend-selected" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#555' }}>
+            <div style={{ width: 16, height: 16, borderRadius: 4, flexShrink: 0, background: 'rgb(var(--wt-select, 15 23 42))' }} />
+            {t('legend.selected')}
           </div>
         </div>
       )}
@@ -285,6 +295,7 @@ export default function WidgetClient({
         siteChoice={siteChoice}
         isStayFree={isStayFree}
         onDatesChange={onFormDates}
+        followVehicleId={phone && tlVehicles.length > 1 && mode !== 'search' ? phoneVan : undefined}
       />
     </>
   )

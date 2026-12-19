@@ -4,7 +4,7 @@ import { deflateSync } from 'zlib';
 import { unzipSync, strFromU8 } from 'fflate';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID, ALPINE_B_DEMO_ID } from '../fixtures/demo-guard';
-import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { createTestBooking, companyNowMs, type TestBooking } from '../fixtures/checklist-data';
 
 // Evidence package (contracts Phase 4 D2): the booking's evidence ZIP holds the signed contract,
 // signatures, the contract record with its event log, and MANIFEST-sha256.txt with a fingerprint
@@ -134,8 +134,8 @@ test('signed-out callers and other bookings get nothing', async ({ page, playwri
 });
 
 test('what the guest reported from the trip page goes into the ZIP, with a fingerprint', async ({ page }) => {
-  // On the real clock: guests can report a problem only during the trip.
-  const now = Date.now();
+  // On the company clock (migration 197): guests can report a problem only during the trip.
+  const now = await companyNowMs(db);
   guestBooking = await createTestBooking(db, { pickupAt: new Date(now - 86_400_000), returnAt: new Date(now + 86_400_000) }, 'on_rent');
   const { data: b } = await db.from('bookings').select('guest_access_token').eq('id', guestBooking.bookingId).eq('company_id', DEMO_COMPANY_ID).single();
   const anon = (await import('@supabase/supabase-js')).createClient(

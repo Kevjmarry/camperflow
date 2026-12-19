@@ -46,7 +46,7 @@ interface Payload {
   currency: string
   canOverride: boolean
   options: {
-    extras: { catalog_extra_id: string; name_i18n: I18n | null; max_quantity: number | null }[]
+    extras: { catalog_extra_id: string; name_i18n: I18n | null; max_quantity: number | null; description_i18n?: I18n | null; needs_approval?: boolean }[]
     packages: { id: string; name_i18n: I18n | null; items: { catalog_extra_id: string; name_i18n: I18n | null; optional: boolean; included_units: number | null }[] }[]
   }
   log: LogEntry[]
@@ -285,7 +285,16 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
                   <input type="number" min={0} max={x.max_quantity ?? 999} inputMode="numeric" className="input"
                     data-testid={`bx-extra-${x.catalog_extra_id}`} value={qty[x.catalog_extra_id] ?? ''} placeholder="0"
                     onChange={(e) => setQty((q) => ({ ...q, [x.catalog_extra_id]: e.target.value }))} style={{ width: 80 }} />
-                  {nameOf(x.name_i18n)}
+                  <span>
+                    {nameOf(x.name_i18n)}
+                    {/* The note the guest sees in the widget (e.g. pets: only after approval). */}
+                    {localName(x.description_i18n ?? null, lang) && (
+                      <span data-testid={`bx-extra-note-${x.catalog_extra_id}`} style={{ display: 'block', fontSize: 12, color: 'rgb(var(--muted))' }}>{localName(x.description_i18n ?? null, lang)}</span>
+                    )}
+                    {x.needs_approval && (
+                      <span data-testid={`bx-extra-on-request-${x.catalog_extra_id}`} style={{ display: 'block', fontSize: 12, color: 'rgb(var(--warning))' }}>{t('onRequest')}</span>
+                    )}
+                  </span>
                 </label>
               ))}
             </div>

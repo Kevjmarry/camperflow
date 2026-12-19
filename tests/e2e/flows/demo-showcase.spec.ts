@@ -1,0 +1,96 @@
+import { test, expect } from '@playwright/test';
+import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoSnapshotPayload } from '../../../lib/demo/snapshotPayload';
+
+// Demo showcase (2026-12-19): "Reset demo" brings back every newer feature with believable data,
+// so the Alpine demo is ready for screenshots: payments and deposit, cancellation scale, a sold
+// gift voucher, discounts, two sites with a one-way fee, instant booking on two vans, van weights
+// (C1 for the Carthago) and the guest page extras. Migration 196 restores the new tables.
+// Read-only: payload checks and a dry run that is rolled back. Alpine demo company only.
+
+const ALPINE = 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2';
+type Rows = Record<string, Record<string, unknown>[]>;
+
+test('the demo story switches on and fills every showcase feature', () => {
+  const p = demoSnapshotPayload() as Rows;
+  const s = p.company_settings[0];
+  // No real company's address anywhere in the demo's e-mail settings.
+  expect(String(s.widget_request_email)).toMatch(/@alpine-campers\.example$/);
+  expect(String(s.payment_invoice_email)).toMatch(/@alpine-campers\.example$/);
+  expect(s).toMatchObject({
+    payments_enabled: true, deposit_method: 'transfer', deposit_amount: 1000, deposit_return_days: 7,
+    vouchers_enabled: true, voucher_widget_enabled: true, instant_booking_enabled: true,
+    guest_addons_enabled: true, guest_trip_photos_enabled: true, guest_vehicle_photos_enabled: true,
+    guest_park4night_enabled: true, pickup_reminder_email: true, contract_return_time: '12:00:00',
+  });
+  expect(String(s.payment_iban).replace(/\s/g, '')).toMatch(/^SK\d{22}$/);
+  expect((s.cancellation_tiers as unknown[]).length).toBeGreaterThanOrEqual(3);
+  expect(s.contract_pickup_place).toBeTruthy();
+
+  // Instant booking on two of the restored vans.
+  const vanIds = new Set(p.vehicles.map((v) => v.id));
+  const instant = s.instant_booking_vehicle_ids as string[];
+  expect(instant).toHaveLength(2);
+  for (const id of instant) expect(vanIds.has(id)).toBe(true);
+
+  // Every van has a weight and a home site; one needs C1, and its booked drivers hold C1.
+  const siteIds = new Set(p.company_locations.map((l) => l.id));
+  expect(p.company_locations).toHaveLength(2);
+  expect(p.company_location_fees).toHaveLength(2);
+  for (const v of p.vehicles) {
+    expect(Number(v.max_weight_kg), String(v.name)).toBeGreaterThan(0);
+    expect(siteIds.has(v.home_location_id as string), String(v.name)).toBe(true);
+  }
+  const heavy = p.vehicles.filter((v) => Number(v.max_weight_kg) > 3500);
+  expect(heavy).toHaveLength(1);
+  const heavyBookings = new Set(p.bookings.filter((b) => b.vehicle_id === heavy[0].id).map((b) => b.id));
+  for (const d of p.booking_drivers.filter((x) => heavyBookings.has(x.booking_id))) {
+    expect(d.licence_categories as string[], String(d.full_name)).toContain('C1');
+  }
+
+  // Discounts (one by code), a sold voucher, payments with a received and an open one.
+  expect(p.discounts.map((d) => d.kind).sort()).toEqual(['code', 'early_booking', 'long_stay']);
+  expect(p.vouchers).toHaveLength(1);
+  expect(p.vouchers[0]).toMatchObject({ status: 'active', paid_method: 'transfer' });
+  const statuses = p.booking_payments.map((x) => x.status);
+  expect(statuses).toContain('paid');
+  expect(statuses).toContain('requested');
+  expect(p.booking_payments.map((x) => x.kind)).toEqual(expect.arrayContaining(['first', 'balance', 'deposit']));
+  const bookingIds = new Set(p.bookings.map((b) => b.id));
+  for (const pay of p.booking_payments) expect(bookingIds.has(pay.booking_id), String(pay.number)).toBe(true);
+
+  // Extras: photos on three, and every tracked extra has named units (else it shows as unavailable).
+  expect(p.extras.filter((e) => e.photo_path).length).toBeGreaterThanOrEqual(3);
+  for (const e of p.extras.filter((x) => x.item_type === 'tracked')) {
+    expect(p.extra_units.filter((u) => u.extra_id === e.id).length, String((e.name_i18n as { en?: string })?.en)).toBeGreaterThanOrEqual(1);
+  }
+
+  // Rows of one table share the same columns: a missing column would go in as NULL, not its default.
+  for (const [table, rows] of Object.entries(p)) {
+    if (rows.length < 2) continue;
+    const keys = JSON.stringify(Object.keys(rows[0]).sort());
+    for (const r of rows) expect(JSON.stringify(Object.keys(r).sort()), table).toBe(keys);
+  }
+});
+
+test('a dry-run reset restores the showcase tables (rolled back)', async () => {
+  test.skip(DEMO_COMPANY_ID !== ALPINE, 'the demo reset is for the Alpine demo company only');
+  const db = (await demoStaffClient()).client;
+  const p = demoSnapshotPayload() as Rows;
+  const { data, error } = await db.rpc('demo_restore', { p_snapshot: p, p_dry_run: true });
+  expect(error, error?.message).toBeNull();
+  for (const t of ['company_locations', 'company_location_fees', 'discounts', 'vouchers', 'booking_payments']) {
+    expect(data.counts[t], t).toBe(p[t].length);
+  }
+});
+
+test('the demo company has its logo and company numbers (set once, not part of the reset)', async () => {
+  test.skip(DEMO_COMPANY_ID !== ALPINE, 'the Alpine demo company only');
+  const db = (await demoStaffClient()).client;
+  const { data, error } = await db.from('companies').select('logo_url, registration_id, vat_id, email').eq('id', ALPINE).single();
+  expect(error).toBeNull();
+  expect(data!.logo_url).toBeTruthy();
+  expect(data!.registration_id).toBeTruthy();
+  expect(data!.vat_id).toBeTruthy();
+  expect((await fetch(String(data!.logo_url), { method: 'HEAD' })).status).toBe(200);
+});
