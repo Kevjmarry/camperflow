@@ -4609,6 +4609,31 @@
       "not_pdf": "Die Datei ist kein PDF.",
       "forbidden": "Nur Manager können AGB veröffentlichen.",
       "generic": "Veröffentlichen fehlgeschlagen. Bitte erneut versuchen."
+    },
+    "publish": {
+      "title": "Neue Version veröffentlichen",
+      "help": "Laden Sie das PDF hoch, das Gäste ab jetzt akzeptieren sollen. Die aktuelle Version dieser Sprache bleibt mit ihrem PDF als „verwendet“ erhalten; bereits gesendete Anfragen behalten die Version, die der Gast akzeptiert hat.",
+      "language": "Sprache",
+      "docTitle": "Titel",
+      "docTitlePlaceholder": "z. B. 2026-12-19.1",
+      "docTitleHelp": "Wird in Verträgen als AGB-Version gedruckt. Höchstens 100 Zeichen.",
+      "file": "PDF-Datei (max. 10 MB)",
+      "button": "Veröffentlichen",
+      "publishing": "Wird veröffentlicht…",
+      "confirm": "Diese Version veröffentlichen?\n\nSprache: {language}\nTitel: {title}\nDatei: {file}\nGültig ab: {date}\n\nGäste akzeptieren sie ab jetzt. Die aktuelle Version bleibt als verwendet erhalten.",
+      "published": "„{title}“ veröffentlicht, gültig ab {date}.",
+      "errors": {
+        "required": "Wählen Sie eine PDF-Datei und geben Sie einen Titel ein.",
+        "invalid_input": "Der Titel muss 1–100 Zeichen lang sein.",
+        "title_taken": "Dieser Titel ist für diese Sprache bereits vergeben. Wählen Sie einen neuen.",
+        "too_large": "Die Datei ist größer als 10 MB.",
+        "not_pdf": "Die Datei ist kein PDF.",
+        "same_file": "Diese Datei ist bereits die aktuelle Version für diese Sprache.",
+        "file_missing": "Der Upload wurde nicht abgeschlossen. Bitte erneut versuchen.",
+        "hash_mismatch": "Die hochgeladene Datei konnte nicht geprüft werden. Bitte erneut versuchen.",
+        "forbidden": "Nur Manager können AGB veröffentlichen.",
+        "generic": "Veröffentlichen fehlgeschlagen. Es wurde nichts geändert. Bitte erneut versuchen."
+      }
     }
   },
   "guestPortal": {

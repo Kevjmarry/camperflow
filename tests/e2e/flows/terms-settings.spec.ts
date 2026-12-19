@@ -25,13 +25,12 @@ test.beforeAll(async () => {
   });
 });
 
-test('the terms page loads for a manager with "Your documents" as the one upload place', async ({ page }) => {
+test('the terms page loads for a manager with "Your documents" and the publish form', async ({ page }) => {
   await page.goto('/en/staff/settings/terms');
   await expect(page.getByTestId('terms-versions')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
-  // Kevin 2026-12-14: T&Cs and contracts are uploaded only in Your documents, at the top.
   await expect(page.getByTestId('terms-documents').getByTestId('your-docs')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
-  await expect(page.getByTestId('terms-form')).toHaveCount(0);
-  await expect(page.getByTestId('terms-file')).toHaveCount(0);
+  // 2026-12-19: Versions also has a direct "Publish a new version" form (terms-publish.spec.ts).
+  await expect(page.getByTestId('terms-versions').getByTestId('terms-publish-form')).toBeVisible();
 });
 
 test('managers upload only into their own company folder; anonymous visitors cannot upload', async () => {

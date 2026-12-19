@@ -30,3 +30,20 @@ export const termsPublicUrl = (storagePath: string) =>
     .split('/')
     .map(encodeURIComponent)
     .join('/')}`
+
+// "Publish a new version" form (Setup → Terms & contracts): the browser uploads the PDF straight
+// to storage (Vercel caps request bodies at 4.5 MB; the bucket allows 10 MB), then
+// /api/staff/legal/terms/publish re-reads it, checks it and publishes it.
+export const MAX_TERMS_UPLOAD_BYTES = 10 * 1024 * 1024
+export const MAX_TERMS_TITLE = 100
+
+/** The first bytes of every PDF. */
+export const isPdfBytes = (bytes: Uint8Array) =>
+  bytes.length >= 5 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2d
+
+/** A version's effective date: its publish moment as a calendar day in the COMPANY'S time zone
+ *  (00:30 in Bratislava is that day, though it is still the day before in UTC). Contracts print
+ *  the same day as {{terms.effective_date}}, in their own date format (lib/contracts/fields.ts). */
+export function termsEffectiveDate(iso: string, timeZone: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone }).format(new Date(iso))
+}

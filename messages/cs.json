@@ -4609,6 +4609,31 @@
       "not_pdf": "Soubor není PDF.",
       "forbidden": "Podmínky mohou zveřejňovat jen manažeři.",
       "generic": "Zveřejnění selhalo. Zkuste to znovu."
+    },
+    "publish": {
+      "title": "Zveřejnit novou verzi",
+      "help": "Nahrajte PDF, které mají hosté od teď přijímat. Aktuální verze v tomto jazyce zůstane uložená jako „použitá“ i s PDF; již odeslané žádosti si ponechají verzi, kterou host přijal.",
+      "language": "Jazyk",
+      "docTitle": "Název",
+      "docTitlePlaceholder": "např. 2026-12-19.1",
+      "docTitleHelp": "Ve smlouvách se tiskne jako verze podmínek. Nejvýše 100 znaků.",
+      "file": "Soubor PDF (max. 10 MB)",
+      "button": "Zveřejnit",
+      "publishing": "Zveřejňuje se…",
+      "confirm": "Zveřejnit tuto verzi?\n\nJazyk: {language}\nNázev: {title}\nSoubor: {file}\nPlatné od: {date}\n\nHosté ji budou přijímat od teď. Aktuální verze zůstane uložená jako použitá.",
+      "published": "Zveřejněno „{title}“, platné od {date}.",
+      "errors": {
+        "required": "Vyberte soubor PDF a zadejte název.",
+        "invalid_input": "Název musí mít 1 až 100 znaků.",
+        "title_taken": "Tento název už je pro tento jazyk použitý. Zvolte nový.",
+        "too_large": "Soubor je větší než 10 MB.",
+        "not_pdf": "Soubor není PDF.",
+        "same_file": "Tento soubor už je aktuální verzí pro tento jazyk.",
+        "file_missing": "Nahrávání se nedokončilo. Zkuste to znovu.",
+        "hash_mismatch": "Nahraný soubor se nepodařilo ověřit. Zkuste to znovu.",
+        "forbidden": "Podmínky mohou zveřejňovat pouze manažeři.",
+        "generic": "Zveřejnění selhalo. Nic se nezměnilo. Zkuste to znovu."
+      }
     }
   },
   "guestPortal": {

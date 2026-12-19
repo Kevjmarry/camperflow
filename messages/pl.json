@@ -4609,6 +4609,31 @@
       "not_pdf": "Plik nie jest plikiem PDF.",
       "forbidden": "Tylko menedżerowie mogą publikować regulamin.",
       "generic": "Publikacja nie powiodła się. Spróbuj ponownie."
+    },
+    "publish": {
+      "title": "Opublikuj nową wersję",
+      "help": "Prześlij PDF, który goście mają od teraz akceptować. Obecna wersja w tym języku zostaje zachowana jako „używana” razem z PDF; wysłane już zapytania zachowują wersję zaakceptowaną przez gościa.",
+      "language": "Język",
+      "docTitle": "Tytuł",
+      "docTitlePlaceholder": "np. 2026-12-19.1",
+      "docTitleHelp": "Drukowany w umowach jako wersja regulaminu. Maks. 100 znaków.",
+      "file": "Plik PDF (maks. 10 MB)",
+      "button": "Opublikuj",
+      "publishing": "Publikowanie…",
+      "confirm": "Opublikować tę wersję?\n\nJęzyk: {language}\nTytuł: {title}\nPlik: {file}\nObowiązuje od: {date}\n\nGoście akceptują ją od teraz. Obecna wersja zostaje zachowana jako używana.",
+      "published": "Opublikowano „{title}”, obowiązuje od {date}.",
+      "errors": {
+        "required": "Wybierz plik PDF i wpisz tytuł.",
+        "invalid_input": "Tytuł musi mieć od 1 do 100 znaków.",
+        "title_taken": "Ten tytuł jest już użyty dla tego języka. Wybierz nowy.",
+        "too_large": "Plik jest większy niż 10 MB.",
+        "not_pdf": "Plik nie jest plikiem PDF.",
+        "same_file": "Ten plik jest już obecną wersją dla tego języka.",
+        "file_missing": "Przesyłanie nie zostało ukończone. Spróbuj ponownie.",
+        "hash_mismatch": "Nie udało się sprawdzić przesłanego pliku. Spróbuj ponownie.",
+        "forbidden": "Tylko menedżerowie mogą publikować regulamin.",
+        "generic": "Publikacja nie powiodła się. Nic nie zostało zmienione. Spróbuj ponownie."
+      }
     }
   },
   "guestPortal": {
