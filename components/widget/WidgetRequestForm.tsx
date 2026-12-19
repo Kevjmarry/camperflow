@@ -452,7 +452,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           </label>
           <select id="wf-vehicle" value={vehicleId} onChange={e => setVehicleId(e.target.value)} style={{ ...INPUT_STYLE, cursor: 'pointer' }} required>
             <option value="">{t('enquiry.vehiclePlaceholder')}</option>
-            {vehicles.map(v => <option key={v.id} value={v.id}>{v.name} – {v.registration}</option>)}
+            {vehicles.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
         </div>
       )}

@@ -5341,7 +5341,8 @@
       "minutes": "Jedno wydanie trwa (minuty)",
       "staff": "Osoby do wydań w tym samym czasie",
       "replace": "Zastąp moje obecne godziny",
-      "create": "Utwórz godziny"
+      "create": "Utwórz godziny",
+      "confirmReplace": "Zastąpić {count, plural, one {# obecny slot} few {# obecne sloty} other {# obecnych slotów}} nowymi? Godziny już wybrane przez gości się nie zmienią."
     }
   },
   "autoTranslate": {

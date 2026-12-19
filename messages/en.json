@@ -5341,7 +5341,8 @@
       "minutes": "One handover takes (minutes)",
       "staff": "Staff for handovers at the same time",
       "replace": "Replace my current slots",
-      "create": "Create slots"
+      "create": "Create slots",
+      "confirmReplace": "Replace your {count, plural, one {# current slot} other {# current slots}} with the new ones? Guests' chosen times are not changed."
     }
   },
   "autoTranslate": {

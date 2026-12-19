@@ -5341,7 +5341,8 @@
       "minutes": "Jedno odovzdanie trvá (minúty)",
       "staff": "Ľudia na odovzdanie v rovnakom čase",
       "replace": "Nahradiť moje súčasné časy",
-      "create": "Vytvoriť časy"
+      "create": "Vytvoriť časy",
+      "confirmReplace": "Nahradiť {count, plural, one {# súčasný slot} few {# súčasné sloty} other {# súčasných slotov}} novými? Časy, ktoré si hostia už vybrali, sa nezmenia."
     }
   },
   "autoTranslate": {
