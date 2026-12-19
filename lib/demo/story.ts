@@ -480,6 +480,26 @@ export function applyStoryPart3(p: Record<string, any[]>): Record<string, any[]>
       created_at: '2026-05-17T08:00:00+00:00' }),
   ]
 
+  // Extras: photos (uploaded by Cowork, 2026-12-19) and named units for the tracked equipment.
+  const PHOTO: Record<string, string> = {
+    'Coffee Machine': `${ALPINE}/353ad9cb-df8c-404c-9836-f4d7ef0ab784-1797678149936.jpg`,
+    'Travelling with a dog': `${ALPINE}/370d830e-55c0-4201-a2f8-b2fc05487252-1797678154087.jpg`,
+    'Paddle Board': `${ALPINE}/7ee7630c-1c24-4e58-b310-7be28b82523e-1797678138366.jpg`,
+  }
+  const UNITS: Record<string, string[]> = {
+    'Bike rack (4 bikes)': ['Bike rack 1', 'Bike rack 2'],
+    'Paddle Board': ['Paddle Board 1', 'Paddle Board 2'],
+    'Starlink internet': ['Starlink 1', 'Starlink 2'],
+  }
+  const extras: Row[] = p.extras.map((e: Row) => {
+    const en = e.name_i18n?.en as string
+    return { ...e, photo_path: PHOTO[en] ?? e.photo_path ?? null, item_type: UNITS[en] ? 'tracked' : e.item_type }
+  })
+  const extra_units: Row[] = extras.flatMap((e: Row) => (UNITS[e.name_i18n?.en] ?? []).map((label, i) => ({
+    id: sid(`unit:${e.id}:${i}`), company_id: ALPINE, extra_id: e.id, label, serial: null, status: 'available',
+    block_reason: null, sort_order: i, created_at: CREATED,
+  })))
+
   const company_settings = p.company_settings.map((s: Row) => ({
     ...s,
     widget_request_email: 'info@alpine-campers.example',
@@ -499,5 +519,5 @@ export function applyStoryPart3(p: Record<string, any[]>): Record<string, any[]>
     contract_pickup_place: 'Alpine Campers, Horská 12, 010 01 Žilina', contract_return_time: '12:00:00',
   }))
 
-  return { ...p, vehicles, booking_drivers, company_locations, company_location_fees, discounts, vouchers, booking_payments, company_settings }
+  return { ...p, vehicles, booking_drivers, extras, extra_units, company_locations, company_location_fees, discounts, vouchers, booking_payments, company_settings }
 }

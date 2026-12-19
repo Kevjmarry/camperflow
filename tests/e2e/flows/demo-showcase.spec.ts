@@ -59,6 +59,12 @@ test('the demo story switches on and fills every showcase feature', () => {
   const bookingIds = new Set(p.bookings.map((b) => b.id));
   for (const pay of p.booking_payments) expect(bookingIds.has(pay.booking_id), String(pay.number)).toBe(true);
 
+  // Extras: photos on three, and every tracked extra has named units (else it shows as unavailable).
+  expect(p.extras.filter((e) => e.photo_path).length).toBeGreaterThanOrEqual(3);
+  for (const e of p.extras.filter((x) => x.item_type === 'tracked')) {
+    expect(p.extra_units.filter((u) => u.extra_id === e.id).length, String((e.name_i18n as { en?: string })?.en)).toBeGreaterThanOrEqual(1);
+  }
+
   // Rows of one table share the same columns: a missing column would go in as NULL, not its default.
   for (const [table, rows] of Object.entries(p)) {
     if (rows.length < 2) continue;
