@@ -19,15 +19,15 @@ BEGIN
     'bookings', 'vehicle_blocks', 'vehicle_compliance',$q$);
 
   v_new := replace(v_new,
-    $q$      -- The home site goes in after the sites (below): they may not exist yet.
+    $q$      -- [196] The home site goes in after the sites (below): they may not exist yet.
       v_rows := (SELECT jsonb_agg(r - 'home_location_id') FROM jsonb_array_elements(p_snapshot -> 'vehicles') r);$q$,
     $q$      v_rows := p_snapshot -> 'vehicles';$q$);
 
-  -- Drop the block 196 added (from the home-sites comment up to the company settings comment).
-  v_cut := strpos(v_new, $q$    -- ── Vehicles' home sites, now that the sites are in$q$);
-  v_end := strpos(v_new, $q$    -- ── Company settings: upsert last$q$);
+  -- Drop the block 196 added (from its first marker up to and including the end marker line).
+  v_cut := strpos(v_new, $q$    -- [196] Vehicles' home sites$q$);
+  v_end := strpos(v_new, $q$    -- [196 end]$q$);
   IF v_cut > 0 AND v_end > v_cut THEN
-    v_new := substr(v_new, 1, v_cut - 1) || substr(v_new, v_end);
+    v_new := substr(v_new, 1, v_cut - 1) || substr(v_new, v_end + length($q$    -- [196 end]$q$) + 2);
   END IF;
 
   IF v_new = v_old THEN

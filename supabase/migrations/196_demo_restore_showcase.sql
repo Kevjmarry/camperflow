@@ -36,15 +36,15 @@ BEGIN
   v_step := v_new;
   v_new := replace(v_new,
     $q$      v_rows := p_snapshot -> 'vehicles';$q$,
-    $q$      -- The home site goes in after the sites (below): they may not exist yet.
+    $q$      -- [196] The home site goes in after the sites (below): they may not exist yet.
       v_rows := (SELECT jsonb_agg(r - 'home_location_id') FROM jsonb_array_elements(p_snapshot -> 'vehicles') r);$q$);
   IF v_new = v_step THEN RAISE EXCEPTION 'demo_restore: vehicles upsert not found'; END IF;
 
-  -- 3. Home sites and number counters, just before company settings.
+  -- 3. Home sites and number counters, just before the company settings upsert.
   v_step := v_new;
   v_new := replace(v_new,
-    $q$    -- ── Company settings: upsert last$q$,
-    $q$    -- ── Vehicles' home sites, now that the sites are in ─────────────────────
+    $q$    IF p_snapshot ? 'company_settings' AND jsonb_array_length(p_snapshot -> 'company_settings') > 0 THEN$q$,
+    $q$    -- [196] Vehicles' home sites, now that the sites are in.
     IF p_snapshot ? 'vehicles' THEN
       UPDATE public.vehicles v
          SET home_location_id = nullif(r ->> 'home_location_id', '')::uuid
@@ -52,7 +52,7 @@ BEGIN
        WHERE v.id = (r ->> 'id')::uuid AND v.company_id = c_alpine AND r ? 'home_location_id';
     END IF;
 
-    -- ── Number counters: a new payment / voucher number never repeats a restored one ─
+    -- [196] Number counters: a new payment / voucher number never repeats a restored one.
     IF p_snapshot ? 'booking_payments' THEN
       INSERT INTO public.payment_number_counters AS c (company_id, year, last_no)
       SELECT c_alpine, split_part(number, '-', 2)::int, max(split_part(number, '-', 3)::int)
@@ -69,8 +69,9 @@ BEGIN
        GROUP BY 2
       ON CONFLICT (company_id, year) DO UPDATE SET last_no = greatest(c.last_no, EXCLUDED.last_no);
     END IF;
+    -- [196 end]
 
-    -- ── Company settings: upsert last$q$);
+    IF p_snapshot ? 'company_settings' AND jsonb_array_length(p_snapshot -> 'company_settings') > 0 THEN$q$);
   IF v_new = v_step THEN RAISE EXCEPTION 'demo_restore: company settings step not found'; END IF;
 
   EXECUTE v_new;
