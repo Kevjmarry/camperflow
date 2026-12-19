@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
-import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { createTestBooking, companyNowMs, type TestBooking } from '../fixtures/checklist-data';
 
 // Guest portal offline (lib/offline/guestOutbox.ts, public/sw.js): a report sent with no signal
 // is kept on the phone and sent later; portal pages opened once with signal open again without
@@ -26,7 +26,7 @@ test.beforeAll(async () => {
   anon = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const now = Date.now();
+  const now = await companyNowMs(db);
   out = await createTestBooking(db, { pickupAt: new Date(now - 3 * 86_400_000), returnAt: new Date(now - 3_600_000) }, 'on_rent');
   const { data, error } = await db.from('bookings').select('guest_access_token').eq('id', out.bookingId).eq('company_id', DEMO_COMPANY_ID).single();
   if (error) throw error;

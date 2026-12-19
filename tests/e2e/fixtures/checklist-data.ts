@@ -211,3 +211,11 @@ export async function freeDemoVehicle(client: SupabaseClient, from: Date, to: Da
   return ((vehicles ?? []).find((v) => !taken.has(v.id as string))?.id as string | undefined) ?? null;
 }
 
+
+/** The demo company's clock in ms: Alpine's frozen demo date (get_company_now), real time elsewhere.
+ *  Guest report and photo windows follow it (migration 197). */
+export async function companyNowMs(client: SupabaseClient): Promise<number> {
+  const { data, error } = await client.rpc('get_company_now', { p_company_id: DEMO_COMPANY_ID });
+  if (error) throw new Error(`get_company_now: ${error.message}`);
+  return new Date(data as string).getTime();
+}

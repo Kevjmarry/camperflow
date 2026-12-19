@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
-import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { createTestBooking, companyNowMs, type TestBooking } from '../fixtures/checklist-data';
 
 // Contracts D3 (migration 130): guests add their own vehicle photos at pickup and at return, from
 // the trip page, when the company switched it on. 2 to 8 photos, once per stage, only on that day;
@@ -44,7 +44,7 @@ test.beforeAll(async () => {
   saved = (s?.guest_vehicle_photos_enabled as boolean) ?? false;
   await setEnabled(false);
 
-  const now = Date.now();
+  const now = await companyNowMs(db);
   pickupDay = await createTestBooking(db, { pickupAt: new Date(now - 3_600_000), returnAt: new Date(now + 5 * 86_400_000) }, 'confirmed');
   out = await createTestBooking(db, { pickupAt: new Date(now - 3 * 86_400_000), returnAt: new Date(now - 3_600_000) }, 'on_rent');
   future = await createTestBooking(db);
