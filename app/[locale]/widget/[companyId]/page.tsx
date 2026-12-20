@@ -226,8 +226,12 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     requestOptions = (optionsRaw ?? null) as RequestOptions | null;
     // T&C (migration 105): the current version in the guest's language, or the company default.
     if (requestOptions) {
-      const { data: termsRaw } = await publicClient.rpc("get_widget_terms", { p_company_id: companyId, p_locale: locale });
-      requestOptions = { ...requestOptions, terms: (termsRaw ?? null) as RequestTerms | null, pay_in_full_days: settings.final_payment_urgent_days ?? null };
+      // Privacy-policy link (migration 198), shown next to the T&C checkbox.
+      const [{ data: termsRaw }, { data: privacyRaw }] = await Promise.all([
+        publicClient.rpc("get_widget_terms", { p_company_id: companyId, p_locale: locale }),
+        publicClient.rpc("get_widget_privacy_url", { p_company_id: companyId, p_locale: locale }),
+      ]);
+      requestOptions = { ...requestOptions, terms: (termsRaw ?? null) as RequestTerms | null, privacy_url: typeof privacyRaw === "string" && privacyRaw.startsWith("https://") ? privacyRaw : null, pay_in_full_days: settings.final_payment_urgent_days ?? null };
     }
   }
 

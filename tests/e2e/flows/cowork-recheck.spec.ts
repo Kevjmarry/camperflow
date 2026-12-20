@@ -83,8 +83,9 @@ test('(a) dates that are not available: the send button is grey and disabled', a
   const select = page.locator('#wf-vehicle');
   if (await select.count()) await select.selectOption(vehicleId);
   // Free dates first: the button wears the brand colour.
+  // 14 nights: long enough for any season's minimum stay (under it the button is disabled too, 198).
   await page.locator('#wf-pickup').fill(ahead(180));
-  await page.locator('#wf-return').fill(ahead(184));
+  await page.locator('#wf-return').fill(ahead(194));
   await expect(page.getByTestId('request-submit')).toBeEnabled();
   const live = await bg(page, 'request-submit');
   // Closed dates: disabled and grey.

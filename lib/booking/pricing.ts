@@ -1,4 +1,5 @@
 import { holidayCountry, isWeekendOrHoliday } from "./holidays";
+import type { CancellationTier } from "./cancellation";
 // Shared price calculator for the booking system (PR 3).
 // Used by the booking widget now, and later by booking requests (PR 4) and the staff inbox
 // (PR 6), so guests and staff always see the same numbers. Pure functions, no I/O.
@@ -89,7 +90,7 @@ export interface PricingData {
    *  'longest' = the longest minimum of all seasons the stay touches. */
   minStayRule?: "pickup" | "longest";
   /** Migration 192: the company's km default and time zone (public holidays). */
-  rules?: { km_per_day?: number | null; extra_km_price?: number | null; timezone?: string | null; cancellation?: { days: number; percent: number }[] | null } | null;
+  rules?: { km_per_day?: number | null; extra_km_price?: number | null; timezone?: string | null; cancellation?: CancellationTier[] | null } | null;
   /** Widget only (migration 193): 'best' = the biggest discount wins (default); 'add' = every fitting
    *  discount adds up (returning-guest one included), capped at max_percent of the rental price. */
   stack?: { mode?: "best" | "add" | null; max_percent?: number | null } | null;

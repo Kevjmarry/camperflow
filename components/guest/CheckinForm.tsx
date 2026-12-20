@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { runGuestAction } from '@/lib/offline/guestOutbox'
 import type { CheckinData, CheckinDriver, CheckinRenter } from '@/lib/guest/checkin'
 import { LICENCE_CATEGORIES, checkDriver, pickupDate, type DriverRules } from '@/lib/booking/driverEligibility'
+import { MAX_DRIVERS } from '@/lib/booking/drivers'
 
 // Online check-in (migration 106). Saves through guest_save_checkin(code, token, …), which checks
 // the booking's secret token and refuses changes once staff have verified the details.
@@ -241,15 +242,15 @@ export default function CheckinForm({ code, token, initial }: { code: string; to
                 </p>
               )
             })()}
-            {i === 1 && !locked && (
+            {i >= 1 && !locked && (
               <div style={{ alignSelf: 'end' }}>
-                <button type="button" className="btn btn-secondary" data-testid="checkin-remove-driver"
-                  onClick={() => { setDrivers((ds) => ds.slice(0, 1)); setSaved(false) }}>{t('removeDriver')}</button>
+                <button type="button" className="btn btn-secondary" data-testid={i === 1 ? 'checkin-remove-driver' : `checkin-remove-driver-${i + 1}`}
+                  onClick={() => { setDrivers((ds) => ds.filter((_, j) => j !== i)); setSaved(false) }}>{t('removeDriver')}</button>
               </div>
             )}
           </div>
         ))}
-        {drivers.length < 2 && !locked && (
+        {drivers.length < MAX_DRIVERS && !locked && (
           <div>
             <button type="button" className="btn btn-secondary" data-testid="checkin-add-driver"
               onClick={() => { setDrivers((ds) => [...ds, { full_name: '', licence_number: '', date_of_birth: '', licence_issued_on: '' }]); setSaved(false) }}>{t('addDriver')}</button>

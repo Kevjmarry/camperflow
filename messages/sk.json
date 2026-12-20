@@ -3412,7 +3412,12 @@
       "cancelTitle": "Storno podmienky",
       "cancelFrom": "{days}+ dní pred prevzatím: {percent, plural, =0 {bezplatne} other {#% z ceny}}",
       "cancelRange": "{from}–{to} dní pred prevzatím: {percent, plural, =0 {bezplatne} other {#% z ceny}}",
-      "oneWay": "Poplatok za jednosmernú cestu (vrátenie na inom mieste)"
+      "oneWay": "Poplatok za jednosmernú cestu (vrátenie na inom mieste)",
+      "cancelFromAmount": "{days}+ dní pred prevzatím: {amount}",
+      "cancelRangeAmount": "{from}–{to} dní pred prevzatím: {amount}",
+      "cancelFromRental": "{days}+ dní pred prevzatím: {percent, plural, =0 {bezplatne} other {#% z ceny prenájmu}}",
+      "cancelRangeRental": "{from}–{to} dní pred prevzatím: {percent, plural, =0 {bezplatne} other {#% z ceny prenájmu}}",
+      "cancelFeesRefunded": "Poplatky a balíčky (napr. poplatok za prípravu) sa vracajú v plnej výške."
     },
     "request": {
       "ctaButton": "Požiadať o rezerváciu",
@@ -3447,7 +3452,8 @@
       },
       "terms": {
         "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
-        "required": "Pre odoslanie žiadosti prosím potvrďte súhlas s obchodnými podmienkami."
+        "required": "Pre odoslanie žiadosti prosím potvrďte súhlas s obchodnými podmienkami.",
+        "privacy": "Prečítajte si naše <link>zásady ochrany osobných údajov</link>."
       },
       "guestsTitle": "Cestujúci",
       "adults": "Dospelí",
@@ -4438,7 +4444,7 @@
     },
     "driversTitle": "Vodiči",
     "driversHelp": "Všetci, ktorí budú vozidlo viesť (najviac 2). Vodičské preukazy prineste pri prevzatí.",
-    "addDriver": "Pridať druhého vodiča",
+    "addDriver": "Pridať vodiča",
     "removeDriver": "Odstrániť",
     "privacy": "Tieto údaje použijeme len pre vašu nájomnú zmluvu. Pri prevzatí prosím prineste doklad totožnosti a vodičský preukaz na kontrolu.",
     "locked": "Náš personál už vaše údaje skontroloval, preto ich tu už nemožno meniť. Ak niečo nesedí, kontaktujte nás.",
@@ -4490,7 +4496,8 @@
     },
     "fillIn": "Vyplniť",
     "helper": "Pre zmluvu: adresa a doklad nájomcu a všetci vodiči s vodičským preukazom. Vyplňte sami alebo pošlite hosťovi odkaz na check-in.",
-    "licenceCategories": "Skupiny vodičského oprávnenia (vozidlo vyžaduje {need}):"
+    "licenceCategories": "Skupiny vodičského oprávnenia (vozidlo vyžaduje {need}):",
+    "extraDriversUnpaid": "Vodiči: {drivers}. Bezplatní sú {free}, na rezervácii je {paid} ďalších. Pridajte doplnok ďalšieho vodiča pre ešte {unpaid} v časti Doplnky a balíček."
   },
   "checkinEmail": {
     "subject": "Váš online check-in – {company}",
@@ -4633,6 +4640,16 @@
         "hash_mismatch": "Nahraný súbor sa nepodarilo overiť. Skúste znova.",
         "forbidden": "Podmienky môžu zverejňovať iba manažéri.",
         "generic": "Zverejnenie zlyhalo. Nič sa nezmenilo. Skúste znova."
+      }
+    },
+    "privacy": {
+      "title": "Odkaz na ochranu osobných údajov",
+      "helper": "Zobrazí sa v rezervačnom widgete pri súhlase s obchodnými podmienkami, v jazyku hosťa. Vložte odkaz na zásady ochrany osobných údajov na vašom webe (začína https://). Ak jazyk necháte prázdny, použije sa odkaz predvoleného jazyka.",
+      "save": "Uložiť odkazy",
+      "saved": "Uložené.",
+      "errors": {
+        "url": "Každý odkaz musí začínať https://",
+        "save": "Nepodarilo sa uložiť. Skúste to znova."
       }
     }
   },
@@ -7156,14 +7173,19 @@
     "remove": "Odstrániť riadok",
     "add": "Pridať riadok",
     "example": "Začať z príkladu",
-    "help": "Každý riadok: zrušené toľko alebo viac dní pred prevzatím → ponechá sa toto % z ceny. Pridajte riadok s 0 dňami pre neskoré zrušenia. Nič sa neúčtuje ani nevracia automaticky.",
+    "help": "Každý riadok: zrušenie aspoň toľko dní pred prevzatím → ponechá sa toto % z ceny alebo pevná suma. Pridajte riadok s 0 dňami pre neskoré zrušenia. Nič sa neúčtuje ani nevracia automaticky.",
     "preview": "Hostia uvidia:",
     "save": "Uložiť podmienky",
     "saved": "Uložené",
     "errors": {
-      "rows": "Dni musia byť 0–365 (každé len raz), % 0–100 a jeden riadok musí mať 0 dní.",
+      "rows": "Dni musia byť 0–365 (každý len raz), % 0–100, sumy 0 alebo viac (najviac centy) a jeden riadok musí mať 0 dní.",
       "save": "Nepodarilo sa uložiť. Meniť to môžu len manažéri."
-    }
+    },
+    "kind": "Ponechá sa",
+    "kindPercent": "% z ceny",
+    "kindAmount": "Pevná suma",
+    "amount": "Ponechá sa ({currency})",
+    "rentalOnly": "Poplatky a balíčky sa vracajú v plnej výške: % sa počíta len z ceny prenájmu"
   },
   "cancellationFee": {
     "when": "Zrušené dnes: {days} dní pred prevzatím",
@@ -7173,7 +7195,9 @@
     "refund": "Navrhované vrátenie",
     "owed": "Hosť ešte dlhuje",
     "noTotal": "Rezervácia nemá cenu, poplatok sa nedá vypočítať.",
-    "note": "Návrh podľa vašich storno podmienok. Nič sa nevracia automaticky: použite Platby. Záloha je zvlášť."
+    "note": "Návrh podľa vašich storno podmienok. Nič sa nevracia automaticky: použite Platby. Záloha je zvlášť.",
+    "keptAmount": "Ponechá sa {amount}",
+    "feeRental": "Storno poplatok (z {total}, bez poplatkov a balíčkov)"
   },
   "locations": {
     "title": "Pobočky",

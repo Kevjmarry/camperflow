@@ -3412,7 +3412,12 @@
       "cancelTitle": "Stornierung",
       "cancelFrom": "{days}+ Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Preises}}",
       "cancelRange": "{from}–{to} Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Preises}}",
-      "oneWay": "Einweggebühr (Rückgabe an anderem Standort)"
+      "oneWay": "Einweggebühr (Rückgabe an anderem Standort)",
+      "cancelFromAmount": "{days}+ Tage vor Abholung: {amount}",
+      "cancelRangeAmount": "{from}–{to} Tage vor Abholung: {amount}",
+      "cancelFromRental": "{days}+ Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Mietpreises}}",
+      "cancelRangeRental": "{from}–{to} Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Mietpreises}}",
+      "cancelFeesRefunded": "Gebühren und Pakete (z. B. die Vorbereitungsgebühr) werden vollständig erstattet."
     },
     "request": {
       "ctaButton": "Buchung anfragen",
@@ -3447,7 +3452,8 @@
       },
       "terms": {
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",
-        "required": "Bitte akzeptieren Sie die AGB, um Ihre Anfrage zu senden."
+        "required": "Bitte akzeptieren Sie die AGB, um Ihre Anfrage zu senden.",
+        "privacy": "Lesen Sie unsere <link>Datenschutzerklärung</link>."
       },
       "guestsTitle": "Reisende",
       "adults": "Erwachsene",
@@ -4438,7 +4444,7 @@
     },
     "driversTitle": "Fahrer",
     "driversHelp": "Alle, die das Fahrzeug fahren werden (höchstens 2). Bitte bringen Sie die Führerscheine zur Übergabe mit.",
-    "addDriver": "Zweiten Fahrer hinzufügen",
+    "addDriver": "Fahrer hinzufügen",
     "removeDriver": "Entfernen",
     "privacy": "Wir verwenden diese Angaben nur für Ihren Mietvertrag. Bitte bringen Sie Ausweis und Führerschein zur Übergabe mit, damit wir sie prüfen können.",
     "locked": "Unser Team hat Ihre Angaben bereits geprüft, daher können sie hier nicht mehr geändert werden. Bitte kontaktieren Sie uns, falls etwas nicht stimmt.",
@@ -4490,7 +4496,8 @@
     },
     "fillIn": "Ausfüllen",
     "helper": "Für den Vertrag: Adresse und Ausweis des Mieters sowie alle Fahrer mit Führerschein. Selbst ausfüllen oder dem Gast den Check-in-Link senden.",
-    "licenceCategories": "Führerscheinklassen (Fahrzeug braucht {need}):"
+    "licenceCategories": "Führerscheinklassen (Fahrzeug braucht {need}):",
+    "extraDriversUnpaid": "Fahrer: {drivers}. {free} sind kostenlos, {paid} zusätzliche sind auf der Buchung. Fügen Sie das Extra für zusätzliche Fahrer für {unpaid} weitere unter Extras & Paket hinzu."
   },
   "checkinEmail": {
     "subject": "Ihr Online-Check-in – {company}",
@@ -4633,6 +4640,16 @@
         "hash_mismatch": "Die hochgeladene Datei konnte nicht geprüft werden. Bitte erneut versuchen.",
         "forbidden": "Nur Manager können AGB veröffentlichen.",
         "generic": "Veröffentlichen fehlgeschlagen. Es wurde nichts geändert. Bitte erneut versuchen."
+      }
+    },
+    "privacy": {
+      "title": "Link zur Datenschutzerklärung",
+      "helper": "Wird im Buchungs-Widget neben der AGB-Zustimmung in der Sprache des Gastes angezeigt. Fügen Sie den Link zur Datenschutzerklärung auf Ihrer Website ein (beginnt mit https://). Eine leere Sprache verwendet den Link der Standardsprache.",
+      "save": "Links speichern",
+      "saved": "Gespeichert.",
+      "errors": {
+        "url": "Jeder Link muss mit https:// beginnen",
+        "save": "Speichern fehlgeschlagen. Bitte erneut versuchen."
       }
     }
   },
@@ -7156,14 +7173,19 @@
     "remove": "Zeile entfernen",
     "add": "Zeile hinzufügen",
     "example": "Mit einem Beispiel beginnen",
-    "help": "Jede Zeile: so viele Tage oder mehr vor Abholung storniert → dieser % des Preises wird einbehalten. Fügen Sie eine Zeile mit 0 Tagen für späte Stornos hinzu. Nichts wird automatisch berechnet oder erstattet.",
+    "help": "Jede Zeile: Storno so viele Tage oder mehr vor Abholung → dieser % des Preises oder ein fester Betrag wird einbehalten. Fügen Sie eine Zeile mit 0 Tagen für späte Stornos hinzu. Nichts wird automatisch berechnet oder erstattet.",
     "preview": "Gäste sehen:",
     "save": "Staffel speichern",
     "saved": "Gespeichert",
     "errors": {
-      "rows": "Tage müssen 0–365 sein (jeder Wert einmal), % 0–100, und eine Zeile braucht 0 Tage.",
+      "rows": "Tage 0–365 (jeweils nur einmal), % 0–100, Beträge 0 oder mehr (höchstens Cent), und eine Zeile braucht 0 Tage.",
       "save": "Speichern fehlgeschlagen. Nur Manager können das ändern."
-    }
+    },
+    "kind": "Einbehalten als",
+    "kindPercent": "% des Preises",
+    "kindAmount": "Fester Betrag",
+    "amount": "Einbehalten ({currency})",
+    "rentalOnly": "Gebühren und Pakete werden vollständig erstattet: der % gilt nur für den Mietpreis"
   },
   "cancellationFee": {
     "when": "Heute storniert: {days} Tage vor Abholung",
@@ -7173,7 +7195,9 @@
     "refund": "Vorgeschlagene Erstattung",
     "owed": "Gast schuldet noch",
     "noTotal": "Die Buchung hat keinen Preis, daher keine Gebühr.",
-    "note": "Vorschlag aus Ihrer Stornostaffel. Nichts wird automatisch erstattet: nutzen Sie Zahlungen. Die Kaution ist separat."
+    "note": "Vorschlag aus Ihrer Stornostaffel. Nichts wird automatisch erstattet: nutzen Sie Zahlungen. Die Kaution ist separat.",
+    "keptAmount": "{amount} einbehalten",
+    "feeRental": "Stornogebühr (von {total}, ohne Gebühren und Pakete)"
   },
   "locations": {
     "title": "Standorte",

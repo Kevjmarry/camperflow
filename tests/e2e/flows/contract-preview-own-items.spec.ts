@@ -1,0 +1,112 @@
+import { test, expect } from '@playwright/test';
+import { type SupabaseClient } from '@supabase/supabase-js';
+import { extractText, getDocumentProxy } from 'unpdf';
+import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { buildContractValues, sampleContractSource } from '../../../lib/contracts/fields';
+import { firstOpenPickup, sampleAmount, sampleItems } from '../../../lib/contracts/sampleSource';
+import { loadPricingData } from '../../../lib/booking/loadPricing';
+import type { PricingData } from '../../../lib/booking/pricing';
+
+// Contract "Preview PDF": with no coded charges the sample books the company's OWN first fee,
+// extra and package (real prices, names in the preview language) instead of the generic items,
+// and the pickup is the first day, two weeks out or later, that a van is open for the whole
+// 12-night stay. The generic fallback items are named in the preview language. Read-only.
+
+const pdfText = async (body: Buffer) => {
+  const { text } = await extractText(await getDocumentProxy(new Uint8Array(body)), { mergePages: true });
+  return (Array.isArray(text) ? text.join('\n') : text).replace(/\s+/g, ' ');
+};
+
+test('generic sample items are named in the preview language', () => {
+  const names = (l: string) => sampleContractSource(l, 'UTC').lines.filter((x) => x.kind !== 'rental').map((x) => x.name);
+  expect(names('sk')).toEqual(expect.arrayContaining(['Poplatok za prípravu vozidla', 'Nosič bicyklov', 'VIP balík']));
+  expect(names('en')).toEqual(expect.arrayContaining(['Preparation fee', 'Bike rack', 'VIP package']));
+  expect(names('fr')).toContain('Bike rack'); // not listed: English
+  // Three sample drivers, so driver3 and the drivers table can be checked in the preview.
+  const v = buildContractValues(sampleContractSource('sk', 'UTC'));
+  expect(v['driver3.name']).toBe('Mária Vzorová');
+  expect(v['driver4.name']).toBe('—');
+  expect(String(v['drivers.all']).split('\n')).toHaveLength(3);
+});
+
+test('own items replace the generic ones: first fee, extra and package; percent items left out', () => {
+  expect(sampleAmount('per_unit', 5)).toBe(60);
+  expect(sampleAmount('per_week', 10)).toBe(20);
+  expect(sampleAmount('free', 30)).toBe(0);
+  expect(sampleAmount('per_booking', 45)).toBe(45);
+  const items = sampleItems([
+    { kind: 'fee', name_i18n: { en: 'Discount fee', sk: 'Zľava' }, catalog_extra_id: null, calc: 'percent', amount: 10 },
+    { kind: 'fee', name_i18n: { en: 'Preparation', sk: 'Príprava' }, catalog_extra_id: null, calc: 'per_booking', amount: 45 },
+    { kind: 'extra', name_i18n: {}, catalog_extra_id: 'x1', calc: 'per_unit', amount: '5' },
+    { kind: 'package', name_i18n: { en: 'EPIC VIP' }, catalog_extra_id: null, calc: 'per_booking', amount: 199 },
+  ], new Map([['x1', { en: 'Chairs', sk: 'Stoličky' }]]), 'sk');
+  expect(items).toEqual([
+    { kind: 'fee', name: 'Príprava', amount: 45 },
+    { kind: 'extra', name: 'Stoličky', amount: 60 },
+    { kind: 'package', name: 'EPIC VIP', amount: 199 },
+  ]);
+  const src = sampleContractSource('sk', 'UTC', { items });
+  expect(src.lines.map((l) => l.name)).toEqual(['Rental', 'Príprava', 'Stoličky', 'EPIC VIP']);
+  expect(src.equipment).toEqual([]);
+  expect(src.total).toBeNull();
+  expect(src.companyCodes).toEqual([]);
+});
+
+test('pickup: first day a van is open for all 12 nights, outside closed periods', () => {
+  // Season only Mar–Oct 2027 (closed Nov–Feb); van B blocked 1–20 Mar.
+  const data = {
+    unit: 'night', currency: 'EUR', charges: [], overrides: [], package_items: [],
+    seasons: [{ id: 's', start_date: '2027-03-01', end_date: '2027-10-31', min_nights: null }],
+    rates: [{ vehicle_id: 'A', season_id: 's', price: 100, min_nights: null }, { vehicle_id: 'B', season_id: 's', price: 100, min_nights: null }],
+  } as unknown as PricingData;
+  const day = (d: Date | null) => d?.toISOString().slice(0, 10);
+  expect(day(firstOpenPickup(data, ['A'], [], new Date('2027-01-03T00:00:00Z')))).toBe('2027-03-01');
+  const block = [{ vehicle_id: 'A', start_at: '2027-03-01T00:00:00Z', end_at: '2027-03-21T00:00:00Z' }];
+  expect(day(firstOpenPickup(data, ['A'], block, new Date('2027-01-03T00:00:00Z')))).toBe('2027-03-21');
+  expect(day(firstOpenPickup(data, ['A', 'B'], block, new Date('2027-01-03T00:00:00Z')))).toBe('2027-03-01');
+  // The last day a 12-night stay still fits: 20 Oct (nights 20–31 Oct).
+  expect(day(firstOpenPickup(data, ['A'], [], new Date('2027-10-20T00:00:00Z')))).toBe('2027-10-20');
+  expect(firstOpenPickup(data, ['A'], [], new Date('2027-10-21T00:00:00Z'))).toBeNull(); // no open stay within a year
+});
+
+test.describe('Preview PDF books the company\'s own items on an open day', () => {
+  let db: SupabaseClient;
+  test.beforeAll(async () => {
+    ({ client: db } = await demoStaffClient()); // aborts unless the user is in a demo company
+  });
+
+  test('Slovak preview: own item names and prices, first open pickup day', async ({ page }) => {
+    const LANG = 'sk';
+    const coded = (await db.from('booking_charges').select('id').eq('company_id', DEMO_COMPANY_ID).not('contract_code', 'is', null)).data ?? [];
+    test.skip(coded.length > 0, 'the demo company has coded charges: the preview books those (covered elsewhere)');
+    const [charges, extras, s, vans, blocks, pricing] = await Promise.all([
+      db.from('booking_charges').select('kind, name_i18n, catalog_extra_id, calc, amount').eq('company_id', DEMO_COMPANY_ID).eq('active', true).order('sort_order'),
+      db.from('extras').select('id, name_i18n').eq('company_id', DEMO_COMPANY_ID),
+      db.from('company_settings').select('company_timezone').eq('id', DEMO_COMPANY_ID).single(),
+      db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).eq('lifecycle_status', 'active'),
+      db.from('vehicle_blocks').select('vehicle_id, start_at, end_at').eq('company_id', DEMO_COMPANY_ID).gt('end_at', new Date().toISOString()),
+      loadPricingData(db, DEMO_COMPANY_ID),
+    ]);
+    const items = sampleItems((charges.data ?? []) as never, new Map((extras.data ?? []).map((e) => [e.id as string, e.name_i18n as Record<string, string> | null])), LANG);
+    const tz = (s.data?.company_timezone as string) || 'UTC';
+    const pickup = pricing && pricing.rates.length && vans.data?.length
+      ? firstOpenPickup(pricing, vans.data.map((v) => v.id as string), (blocks.data ?? []) as never, new Date(Date.now() + 14 * 86_400_000)) ?? undefined
+      : undefined;
+    const want = buildContractValues(sampleContractSource(LANG, tz, { items, pickup }));
+
+    await page.goto('/en/staff/settings/terms'); // staff session cookies for page.request
+    const res = await page.request.post('/api/staff/legal/contracts/preview', {
+      data: { locale: LANG, body: 'Zaciatok {{rental.start_date}}\n\n{{extras.table}}\n\nKoniec sablony pre test.' },
+    });
+    expect(res.status()).toBe(200);
+    const text = await pdfText(Buffer.from(await res.body()));
+    expect(text).toContain(`Zaciatok ${want['rental.start_date']}`);
+    if (items.length) {
+      for (const it of items) expect(text).toContain(it.name);
+      expect(text).not.toContain('Nosič bicyklov');
+    } else {
+      expect(text).toContain('Nosič bicyklov'); // no own items: the generic ones, in Slovak
+    }
+    expect(text).not.toContain('Bike rack');
+  });
+});

@@ -12,6 +12,7 @@ import ContractTemplateEditor from '@/components/staff/ContractTemplateEditor'
 import LawyerReviewPack from '@/components/staff/LawyerReviewPack'
 import LegalVersionActions from '@/components/staff/LegalVersionActions'
 import TermsPublishForm from '@/components/staff/TermsPublishForm'
+import PrivacyLinkSettings from '@/components/staff/PrivacyLinkSettings'
 import YourDocuments from '@/components/staff/documents/YourDocuments'
 
 // Digital booking flow, Phase 1 (migration 105): "Terms & conditions".
@@ -155,6 +156,9 @@ export default function TermsSettingsPage() {
                 </div>
               ))}
             </section>
+
+            {/* Migration 198: the privacy-policy link next to the T&C checkbox in the widget. */}
+            {loaded && canManage && companyId && <PrivacyLinkSettings companyId={companyId} languages={languages} />}
 
             {loaded && companyId && <ContractTemplateEditor companyId={companyId} canManage={canManage} locale={locale} />}
 

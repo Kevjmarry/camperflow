@@ -4,7 +4,7 @@
 // (and may change) every value before signing; the values are then frozen with the signed PDF.
 
 import { EXTRAS_TABLE, EQUIPMENT_TABLE } from './template'
-import { cancellationLines } from '../booking/cancellation'
+import { cancellationLines, cancellationRentalOnly, type CancellationTier } from '../booking/cancellation'
 
 export const CONTRACT_FIELDS = [
   'company.name', 'company.address', 'company.email', 'company.registration_id', 'company.vat_id',
@@ -14,6 +14,8 @@ export const CONTRACT_FIELDS = [
   'renter.company_name', 'renter.company_ico', 'renter.company_dic', 'renter.company_ic_dph',
   'renter.represented_by', 'renter.signer',
   'driver1.name', 'driver1.licence', 'driver2.name', 'driver2.licence',
+  // Migration 200: up to 5 drivers, and all of them as one list.
+  'driver3.name', 'driver3.licence', 'driver4.name', 'driver4.licence', 'driver5.name', 'driver5.licence', 'drivers.all',
   'vehicle.make_model', 'vehicle.year', 'vehicle.plate', 'vehicle.vin',
   'vehicle.max_weight_kg', 'vehicle.seats', 'vehicle.berths',
   'rental.start_date', 'rental.end_date', 'rental.pickup_time', 'rental.return_time',
@@ -28,7 +30,7 @@ export const CONTRACT_BOXES = ['vehicle.gps', 'renter.is_company'] as const
 export type ContractValues = Record<string, string | boolean>
 
 /** Groups for the template editor's field list (first part of the key). */
-export const FIELD_GROUPS = ['company', 'booking', 'renter', 'driver1', 'driver2', 'vehicle', 'rental', 'price', 'terms', 'sign', 'staff'] as const
+export const FIELD_GROUPS = ['company', 'booking', 'renter', 'driver1', 'driver2', 'driver3', 'driver4', 'driver5', 'drivers', 'vehicle', 'rental', 'price', 'terms', 'sign', 'staff'] as const
 
 /** One priced line of the booking (rental, fee, extra, package, or the manual discount of migration 174). */
 export interface ContractLine {
@@ -73,8 +75,10 @@ export interface ContractSource {
   /** All contract codes the company uses, so codes that weren't booked show as "no". */
   companyCodes: string[]
   terms: { title: string; publishedAt: string } | null
-  /** Migration 193: the company's cancellation scale ([{ days, percent }]). */
-  cancellation?: { days: number; percent: number }[] | null
+  /** Migration 193/199: the company's cancellation scale ([{ days, percent } | { days, amount }]). */
+  cancellation?: CancellationTier[] | null
+  /** The company's booking currency, for fixed cancellation amounts (199). Default EUR. */
+  currency?: string | null
   staffName: string | null
   today: Date
 }
@@ -87,20 +91,27 @@ const s = (v: unknown) => (v === null || v === undefined ? '' : String(v).trim()
 const CHILD_WORD: Record<string, string> = { en: 'child', sk: 'dieťa', cs: 'dítě', de: 'Kind', pl: 'dziecko' }
 
 // Cancellation scale words (migration 193), e.g. "60+ days before pickup: free; 30–59 days: 30 %".
-const CANCEL_WORDS: Record<string, { before: string; days: string; free: string }> = {
-  en: { before: 'days before pickup', days: 'days', free: 'free' },
-  sk: { before: 'dní pred prevzatím', days: 'dní', free: 'bezplatne' },
-  cs: { before: 'dní před převzetím', days: 'dní', free: 'zdarma' },
-  de: { before: 'Tage vor Abholung', days: 'Tage', free: 'kostenlos' },
-  pl: { before: 'dni przed odbiorem', days: 'dni', free: 'bezpłatnie' },
+// Migration 199: a fixed amount per row, and "% of the rental price" when fees and packages are refunded in full.
+const CANCEL_WORDS: Record<string, { before: string; days: string; free: string; rental: string; refunded: string }> = {
+  en: { before: 'days before pickup', days: 'days', free: 'free', rental: 'of the rental price', refunded: 'Fees and packages are refunded in full.' },
+  sk: { before: 'dní pred prevzatím', days: 'dní', free: 'bezplatne', rental: 'z ceny prenájmu', refunded: 'Poplatky a balíčky sa vracajú v plnej výške.' },
+  cs: { before: 'dní před převzetím', days: 'dní', free: 'zdarma', rental: 'z ceny pronájmu', refunded: 'Poplatky a balíčky se vracejí v plné výši.' },
+  de: { before: 'Tage vor Abholung', days: 'Tage', free: 'kostenlos', rental: 'des Mietpreises', refunded: 'Gebühren und Pakete werden vollständig erstattet.' },
+  pl: { before: 'dni przed odbiorem', days: 'dni', free: 'bezpłatnie', rental: 'ceny wynajmu', refunded: 'Opłaty i pakiety są zwracane w całości.' },
 }
-function cancellationText(raw: unknown, locale: string): string {
+function cancellationText(raw: unknown, locale: string, currency?: string | null): string {
   const w = CANCEL_WORDS[locale.slice(0, 2)] ?? CANCEL_WORDS.en
-  const pct = (p: number) => (p === 0 ? w.free : `${p} %`)
-  return cancellationLines(raw, {
-    from: (days, p) => `${days}+ ${w.before}: ${pct(p)}`,
-    range: (from, to, p) => `${from}–${to} ${w.days}: ${pct(p)}`,
+  const cur = currency || 'EUR'
+  const amount = (n: number) => {
+    try { return new Intl.NumberFormat(locale, { style: 'currency', currency: cur }).format(n) } catch { return `${money(n, locale)} ${cur}` }
+  }
+  const what = (p: number, row: CancellationTier) =>
+    row.amount != null ? amount(row.amount) : p === 0 ? w.free : row.rental_only ? `${p} % ${w.rental}` : `${p} %`
+  const text = cancellationLines(raw, {
+    from: (days, p, row) => `${days}+ ${w.before}: ${what(p, row)}`,
+    range: (from, to, p, row) => `${from}–${to} ${w.days}: ${what(p, row)}`,
   }).join('; ')
+  return text && cancellationRentalOnly(raw) ? `${text}. ${w.refunded}` : text
 }
 
 function date(iso: string | null | Date, locale: string, timeZone: string): string {
@@ -178,6 +189,14 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'driver1.licence': s(d1?.licence_number),
     'driver2.name': d2 ? s(d2.full_name) : NOT_APPLICABLE,
     'driver2.licence': d2 ? s(d2.licence_number) : NOT_APPLICABLE,
+    ...Object.fromEntries([3, 4, 5].flatMap((n) => {
+      const d = src.drivers[n - 1]
+      return [[`driver${n}.name`, d ? s(d.full_name) : NOT_APPLICABLE], [`driver${n}.licence`, d ? s(d.licence_number) : NOT_APPLICABLE]]
+    })),
+    // A table row per driver (alone on a line in the template): "1." · name · licence.
+    'drivers.all': src.drivers.length
+      ? src.drivers.map((d, i) => [`${i + 1}.`, s(d.full_name), s(d.licence_number)].join('\t')).join('\n')
+      : NOT_APPLICABLE,
     'vehicle.make_model': makeModel,
     'vehicle.year': s(v?.year),
     'vehicle.plate': s(v?.plate),
@@ -200,7 +219,7 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'price.total': money(src.total ?? linesTotal, locale),
     'terms.version': s(src.terms?.title),
     'terms.effective_date': src.terms ? date(src.terms.publishedAt, locale, timeZone) : '',
-    'terms.cancellation': cancellationText(src.cancellation, src.locale),
+    'terms.cancellation': cancellationText(src.cancellation, src.locale, src.currency),
     'sign.place': s(src.defaults.pickupPlace),
     'sign.date': date(src.today, locale, timeZone),
     'staff.name': s(src.staffName),
@@ -240,7 +259,17 @@ export interface SampleOptions {
   pickup?: Date
   /** The company's own coded charges: when given, the sample books each of them at its price. */
   charges?: { code: string; kind: 'fee' | 'extra' | 'package'; name: string; amount: number }[]
+  /** The company's own items without a contract code: booked instead of the generic sample items. */
+  items?: { kind: 'fee' | 'extra' | 'package'; name: string; amount: number }[]
 }
+
+/** The generic sample items, named in the preview language (English when not listed). */
+const SAMPLE_NAMES: Record<'preparation' | 'bike' | 'vip', Record<string, string>> = {
+  preparation: { en: 'Preparation fee', sk: 'Poplatok za prípravu vozidla', cs: 'Poplatek za přípravu vozidla', pl: 'Opłata za przygotowanie pojazdu', de: 'Vorbereitungsgebühr' },
+  bike: { en: 'Bike rack', sk: 'Nosič bicyklov', cs: 'Nosič kol', pl: 'Bagażnik rowerowy', de: 'Fahrradträger' },
+  vip: { en: 'VIP package', sk: 'VIP balík', cs: 'VIP balíček', pl: 'Pakiet VIP', de: 'VIP-Paket' },
+}
+const sampleName = (k: keyof typeof SAMPLE_NAMES, locale: string) => SAMPLE_NAMES[k][locale] ?? SAMPLE_NAMES[k].en
 
 /** Made-up booking for the template preview: 12 nights, a fee, an extra and (by default) a
  *  package with a device that comes with it. Lines: 1 440 + 50 + 60 (+ 150) = 1 550 (1 700); with
@@ -248,18 +277,24 @@ export interface SampleOptions {
 export function sampleContractSource(locale: string, timeZone: string, opts: SampleOptions = {}): ContractSource {
   const withPackage = opts.package ?? true
   const own = opts.charges?.length ? opts.charges : null
+  const items = !own && opts.items?.length ? opts.items : null
   const pickup = opts.pickup ?? new Date(Date.now() + 14 * 86_400_000)
   const ret = new Date(pickup.getTime() + 12 * 86_400_000)
   const drivers = [{ full_name: 'Ján Vzorový', licence_number: 'SK123456' }]
-  if (opts.secondDriver ?? true) drivers.push({ full_name: 'Jana Vzorová', licence_number: 'SK654321' })
+  if (opts.secondDriver ?? true) {
+    drivers.push({ full_name: 'Jana Vzorová', licence_number: 'SK654321' })
+    drivers.push({ full_name: 'Mária Vzorová', licence_number: 'SK777777' }) // a 3rd, so driver3 and {{drivers.all}} show
+  }
   const lines: ContractLine[] = [{ kind: 'rental', code: null, name: 'Rental', qty: 12, amount: 1440 }]
   if (own) {
     for (const c of own) lines.push({ kind: c.kind, code: c.code, name: c.name, qty: 1, amount: c.amount })
+  } else if (items) {
+    for (const c of items) lines.push({ kind: c.kind, code: null, name: c.name, qty: 1, amount: c.amount })
   } else {
-    lines.push({ kind: 'fee', code: 'preparation', name: 'Preparation fee', qty: 1, amount: 50 })
-    lines.push({ kind: 'extra', code: null, name: 'Bike rack', qty: 1, amount: 60 })
+    lines.push({ kind: 'fee', code: 'preparation', name: sampleName('preparation', locale), qty: 1, amount: 50 })
+    lines.push({ kind: 'extra', code: null, name: sampleName('bike', locale), qty: 1, amount: 60 })
     if (withPackage) {
-      lines.push({ kind: 'package', code: 'vip', name: 'VIP package', qty: 1, amount: 150 })
+      lines.push({ kind: 'package', code: 'vip', name: sampleName('vip', locale), qty: 1, amount: 150 })
       lines.push({ kind: 'extra', code: 'starlink', name: 'Starlink', qty: 1, amount: 0 })
     }
   }
@@ -280,9 +315,9 @@ export function sampleContractSource(locale: string, timeZone: string, opts: Sam
     vehicle: { make: 'Fiat', model: 'Ducato', year: 2024, plate: 'PU000XX', vin: 'ZFA25000000000000', max_weight_kg: 3500, seats: 4, berths: 4, has_gps: true },
     defaults: { pickupPlace: 'Lednické Rovne', pickupTime: '12:00', returnTime: '12:00' },
     lines,
-    equipment: withPackage ? [{ name: 'Starlink Mini', qty: 1, unit: '#1', serial: 'SN 0000-0001', parts: ['Dish', 'Router', 'Cable'] }] : [],
-    total: !own && withPackage ? 1710 : null,
-    companyCodes: own ? own.map((c) => c.code) : ['vip', 'starlink', 'preparation', 'projector'],
+    equipment: withPackage && !items ? [{ name: 'Starlink Mini', qty: 1, unit: '#1', serial: 'SN 0000-0001', parts: ['Dish', 'Router', 'Cable'] }] : [],
+    total: !own && !items && withPackage ? 1710 : null,
+    companyCodes: own ? own.map((c) => c.code) : items ? [] : ['vip', 'starlink', 'preparation', 'projector'],
     terms: { title: '2026-12-04.1', publishedAt: '2026-12-04T12:00:00Z' },
     staffName: 'Peter Vzorový',
     today: pickup,

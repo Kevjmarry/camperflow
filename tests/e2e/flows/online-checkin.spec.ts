@@ -65,8 +65,9 @@ test('saving checks the input', async () => {
   expect((await save({ ...renter, date_of_birth: '2020-01-01' }, [])).data).toMatchObject({ ok: false, field: 'date_of_birth' });
   expect((await save({ ...renter, email: 'nope' }, [])).data).toMatchObject({ ok: false, field: 'email' });
   expect((await save({ ...renter, full_name: '' }, [])).data).toMatchObject({ ok: false, field: 'full_name' });
-  const three = [1, 2, 3].map((n) => ({ full_name: `D${n}`, licence_number: 'L' }));
-  expect((await save(renter, three)).data).toMatchObject({ ok: false, error: 'invalid_input' });
+  // Migration 200: up to 5 drivers (was 2); a 6th is refused.
+  const six = [1, 2, 3, 4, 5, 6].map((n) => ({ full_name: `D${n}`, licence_number: 'L' }));
+  expect((await save(renter, six)).data).toMatchObject({ ok: false, error: 'invalid_input' });
 });
 
 test('the guest fills in the check-in from the booking page', async ({ page }) => {

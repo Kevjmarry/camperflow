@@ -35,8 +35,10 @@ export const TEMPLATE_MAX = 200_000
 export const SIGNATURES = ['renter', 'staff'] as const
 export const EXTRAS_TABLE = 'extras.table'
 export const EQUIPMENT_TABLE = 'equipment.table'
+/** Migration 200: every driver of the booking (no. · name · licence). */
+export const DRIVERS_TABLE = 'drivers.all'
 /** Keys that, alone on a line, become a table. */
-export const TABLE_KEYS: readonly string[] = [EXTRAS_TABLE, EQUIPMENT_TABLE]
+export const TABLE_KEYS: readonly string[] = [EXTRAS_TABLE, EQUIPMENT_TABLE, DRIVERS_TABLE]
 
 /** A company's own code for an extra / package / fee, and the name of an ask.* question. */
 export const CODE_RE = /^[a-z][a-z0-9_]{0,29}$/
