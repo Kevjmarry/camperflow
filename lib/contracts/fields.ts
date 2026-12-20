@@ -259,7 +259,17 @@ export interface SampleOptions {
   pickup?: Date
   /** The company's own coded charges: when given, the sample books each of them at its price. */
   charges?: { code: string; kind: 'fee' | 'extra' | 'package'; name: string; amount: number }[]
+  /** The company's own items without a contract code: booked instead of the generic sample items. */
+  items?: { kind: 'fee' | 'extra' | 'package'; name: string; amount: number }[]
 }
+
+/** The generic sample items, named in the preview language (English when not listed). */
+const SAMPLE_NAMES: Record<'preparation' | 'bike' | 'vip', Record<string, string>> = {
+  preparation: { en: 'Preparation fee', sk: 'Poplatok za prípravu vozidla', cs: 'Poplatek za přípravu vozidla', pl: 'Opłata za przygotowanie pojazdu', de: 'Vorbereitungsgebühr' },
+  bike: { en: 'Bike rack', sk: 'Nosič bicyklov', cs: 'Nosič kol', pl: 'Bagażnik rowerowy', de: 'Fahrradträger' },
+  vip: { en: 'VIP package', sk: 'VIP balík', cs: 'VIP balíček', pl: 'Pakiet VIP', de: 'VIP-Paket' },
+}
+const sampleName = (k: keyof typeof SAMPLE_NAMES, locale: string) => SAMPLE_NAMES[k][locale] ?? SAMPLE_NAMES[k].en
 
 /** Made-up booking for the template preview: 12 nights, a fee, an extra and (by default) a
  *  package with a device that comes with it. Lines: 1 440 + 50 + 60 (+ 150) = 1 550 (1 700); with
@@ -267,6 +277,7 @@ export interface SampleOptions {
 export function sampleContractSource(locale: string, timeZone: string, opts: SampleOptions = {}): ContractSource {
   const withPackage = opts.package ?? true
   const own = opts.charges?.length ? opts.charges : null
+  const items = !own && opts.items?.length ? opts.items : null
   const pickup = opts.pickup ?? new Date(Date.now() + 14 * 86_400_000)
   const ret = new Date(pickup.getTime() + 12 * 86_400_000)
   const drivers = [{ full_name: 'Ján Vzorový', licence_number: 'SK123456' }]
@@ -274,11 +285,13 @@ export function sampleContractSource(locale: string, timeZone: string, opts: Sam
   const lines: ContractLine[] = [{ kind: 'rental', code: null, name: 'Rental', qty: 12, amount: 1440 }]
   if (own) {
     for (const c of own) lines.push({ kind: c.kind, code: c.code, name: c.name, qty: 1, amount: c.amount })
+  } else if (items) {
+    for (const c of items) lines.push({ kind: c.kind, code: null, name: c.name, qty: 1, amount: c.amount })
   } else {
-    lines.push({ kind: 'fee', code: 'preparation', name: 'Preparation fee', qty: 1, amount: 50 })
-    lines.push({ kind: 'extra', code: null, name: 'Bike rack', qty: 1, amount: 60 })
+    lines.push({ kind: 'fee', code: 'preparation', name: sampleName('preparation', locale), qty: 1, amount: 50 })
+    lines.push({ kind: 'extra', code: null, name: sampleName('bike', locale), qty: 1, amount: 60 })
     if (withPackage) {
-      lines.push({ kind: 'package', code: 'vip', name: 'VIP package', qty: 1, amount: 150 })
+      lines.push({ kind: 'package', code: 'vip', name: sampleName('vip', locale), qty: 1, amount: 150 })
       lines.push({ kind: 'extra', code: 'starlink', name: 'Starlink', qty: 1, amount: 0 })
     }
   }
@@ -299,9 +312,9 @@ export function sampleContractSource(locale: string, timeZone: string, opts: Sam
     vehicle: { make: 'Fiat', model: 'Ducato', year: 2024, plate: 'PU000XX', vin: 'ZFA25000000000000', max_weight_kg: 3500, seats: 4, berths: 4, has_gps: true },
     defaults: { pickupPlace: 'Lednické Rovne', pickupTime: '12:00', returnTime: '12:00' },
     lines,
-    equipment: withPackage ? [{ name: 'Starlink Mini', qty: 1, unit: '#1', serial: 'SN 0000-0001', parts: ['Dish', 'Router', 'Cable'] }] : [],
-    total: !own && withPackage ? 1710 : null,
-    companyCodes: own ? own.map((c) => c.code) : ['vip', 'starlink', 'preparation', 'projector'],
+    equipment: withPackage && !items ? [{ name: 'Starlink Mini', qty: 1, unit: '#1', serial: 'SN 0000-0001', parts: ['Dish', 'Router', 'Cable'] }] : [],
+    total: !own && !items && withPackage ? 1710 : null,
+    companyCodes: own ? own.map((c) => c.code) : items ? [] : ['vip', 'starlink', 'preparation', 'projector'],
     terms: { title: '2026-12-04.1', publishedAt: '2026-12-04T12:00:00Z' },
     staffName: 'Peter Vzorový',
     today: pickup,
