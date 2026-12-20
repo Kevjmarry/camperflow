@@ -325,6 +325,27 @@ export function applyStoryPart2(p: Record<string, any[]>): Record<string, any[]>
     photos: [], status: 'handled', staff_reply: 'Thanks Thomas! Please don’t force it, we will check it when you return today. Enjoy your last day.',
     handled_by: null, handled_at: at('2026-05-29T09:12:00+00:00'), created_at: at('2026-05-29T08:47:00+00:00'),
   }]
+  // Lukas's own photos of the Carthago at pickup (guest page; files in guest-report-photos).
+  guest_reports.push({
+    id: sid('report:lukas-pickup'), company_id: ALPINE, booking_id: lukas.id, kind: 'pickup_photos', details: { note: null },
+    photos: [`aa8c5a35-8c06-4dee-8c13-7b3523f549d2/${lukas.id}/pickup_photos/7c31ce64-0375-42bf-8084-0a2ed4222c05.jpg`, `aa8c5a35-8c06-4dee-8c13-7b3523f549d2/${lukas.id}/pickup_photos/7aeae7ee-52b5-4ebf-ab07-c160de9bf775.jpg`, `aa8c5a35-8c06-4dee-8c13-7b3523f549d2/${lukas.id}/pickup_photos/d8f4ad0e-7104-40f5-a466-90f0a9796923.jpg`],
+    status: 'handled', staff_reply: null, handled_by: null, handled_at: null, created_at: at('2026-05-31T08:43:00+00:00'),
+  })
+
+  // Thomas shares 6 holiday photos for Alpine's website, with consent (files in guest-report-photos).
+  const TRIP_CONSENT = 'I agree that Alpine Campers may use these photos on its website and social media, without my name. I can withdraw this at any time on this page.'
+  const guest_trip_photos: Row[] = [
+    '3f4ee554-d68c-47e7-ad60-dfadd43960f4',
+    '41ae42dc-5232-4943-b67b-f2e942541f26',
+    'a7074e62-a6b6-4f7d-abe9-11cc551feb46',
+    '0d74b72a-5f45-4834-a61b-b7bd864ee629',
+    'c9a3c9b1-7598-49ec-86f5-e80a39de3fbe',
+    'b0037dfb-8af0-4948-bfc1-cf1777da3759',
+  ].map((file, i) => ({
+    id: sid(`trip-photo:thomas:${i}`), company_id: ALPINE, booking_id: thomas.id, path: `aa8c5a35-8c06-4dee-8c13-7b3523f549d2/${thomas.id}/trip_photo/${file}.jpg`,
+    consent_text: TRIP_CONSENT, consent_locale: 'en', consented_at: at('2026-05-30T17:41:00+00:00'), withdrawn_at: null,
+    created_at: at('2026-05-30T17:41:00+00:00'),
+  }))
   const issues: Row[] = [...p.vehicle_issues, {
     id: sid('issue:awning-crank'), company_id: ALPINE, vehicle_id: vid('Sunlight T 68'), booking_id: thomas.id, checklist_instance_id: null,
     title: 'Awning crank stiff', description: 'Reported by the guest during the trip. Check and grease at the return.', severity: 'low', blocking: false,
@@ -383,6 +404,7 @@ export function applyStoryPart2(p: Record<string, any[]>): Record<string, any[]>
     booking_extras_log: [],
     booking_addon_requests,
     guest_reports,
+    guest_trip_photos,
     vehicle_issues: issues,
     guest_feedback,
     booking_requests,
