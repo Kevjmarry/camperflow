@@ -112,7 +112,8 @@ test.describe('Preview PDF books the company\'s own items on an open day', () =>
       src.lines = src.lines.map((l) => (l.kind === 'rental' ? { ...l, qty: rental.qty, amount: rental.amount } : l));
       src.total = null;
     }
-    const want = buildContractValues(src);
+    // Same spacing as the PDF text: Slovak thousands use a no-break space, the PDF reader gives a plain one.
+    const want = Object.fromEntries(Object.entries(buildContractValues(src)).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/\s+/g, ' ') : v]));
 
     await page.goto('/en/staff/settings/terms'); // staff session cookies for page.request
     const res = await page.request.post('/api/staff/legal/contracts/preview', {
