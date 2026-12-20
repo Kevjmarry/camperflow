@@ -3426,6 +3426,7 @@
       "packageTitle": "Package",
       "packageNone": "No package",
       "packageIncludes": "Includes: {items}",
+      "includedIn": "Included in {name}",
       "extrasTitle": "Extras",
       "submit": "Send booking request",
       "submitting": "Sending…",

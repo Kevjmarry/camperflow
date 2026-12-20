@@ -3426,6 +3426,7 @@
       "packageTitle": "Balíček",
       "packageNone": "Bez balíčku",
       "packageIncludes": "Obsahuje: {items}",
+      "includedIn": "V ceně balíčku {name}",
       "extrasTitle": "Doplňky",
       "submit": "Odeslat žádost o rezervaci",
       "submitting": "Odesílání…",
