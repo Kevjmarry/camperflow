@@ -81,3 +81,21 @@ test('after a reset no story booking is a missed handover (Thomas and Matteo are
   expect(data).toHaveLength(2);
   for (const b of data!) expect(b.handover_checklist_done, b.booking_number).toBe(true);
 });
+
+test('after a reset every booked fee, package and extra has its name (no "(no name)")', async ({ page }) => {
+  // The story saves each line with its name, as the app does (lib/demo/story.ts lineName).
+  const db = (await demoStaffClient()).client;
+  const { data: story } = await db.from('bookings').select('id').eq('company_id', DEMO_COMPANY_ID)
+    .in('booking_number', ['BK-20260531-RIYQ', 'BK-20260531-9KN6', 'BK-20260531-XGRI']);
+  const { data: lines, error } = await db.from('booking_extras').select('id, kind, name_i18n').eq('company_id', DEMO_COMPANY_ID)
+    .in('booking_id', (story ?? []).map((b) => b.id));
+  expect(error).toBeNull();
+  expect(lines!.length).toBe(7);
+  for (const l of lines!) expect((l.name_i18n as Record<string, string> | null)?.en, `${l.kind} ${l.id}`).toBeTruthy();
+
+  const { data: thomas } = await db.from('bookings').select('id').eq('company_id', DEMO_COMPANY_ID)
+    .eq('booking_number', 'BK-20260531-9KN6').single();
+  await page.goto(`/${LOCALE}/staff/bookings/${thomas!.id}`);
+  await expect(page.getByText(/VIP Experience/).first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText('(no name)')).toHaveCount(0);
+});

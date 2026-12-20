@@ -301,6 +301,14 @@ export function applyStoryPart2(p: Record<string, any[]>): Record<string, any[]>
     vat_rate: null, override_amount: null, override_reason: null, override_by: null, override_at: null, sort_order: 0,
     created_at: b.created_at, created_by: null, updated_at: b.created_at, catalog_extra_id: null, name_i18n: null, ...more,
   })
+  // Each line keeps its name, as the app saves it (lib/booking/bookingExtras.ts): an extra its
+  // extra's name, a fee or package its price item's name. Without it the booking shows "(no name)".
+  const lineName = (l: Row): Row => ({
+    ...l,
+    name_i18n: (l.kind === 'extra' || l.kind === 'extension'
+      ? p.extras.find((e: Row) => e.id === l.catalog_extra_id)?.name_i18n
+      : p.booking_charges.find((c: Row) => c.id === l.charge_id)?.name_i18n) ?? null,
+  })
   const booking_extras: Row[] = [
     line(lukas, 'prep', 'fee', { charge_id: ch('prep'), calc: 'per_booking', unit_amount: 50, calculated_amount: 50 }),
     line(lukas, 'sup', 'extra', { charge_id: ch('sup'), catalog_extra_id: extra('Paddle Board'), quantity: 2, calc: 'per_unit', unit_amount: 15, calculated_amount: 150, sort_order: 1 }),
@@ -309,7 +317,7 @@ export function applyStoryPart2(p: Record<string, any[]>): Record<string, any[]>
     line(thomas, 'vip', 'package', { charge_id: ch('vip'), calc: 'per_booking', unit_amount: 199, calculated_amount: 199, sort_order: 1 }),
     line(daniel, 'prep', 'fee', { charge_id: ch('prep'), calc: 'per_booking', unit_amount: 50, calculated_amount: 50 }),
     line(daniel, 'bike', 'extra', { charge_id: ch('bike'), catalog_extra_id: extra('Bike rack (4 bikes)'), calc: 'per_booking', unit_amount: 25, calculated_amount: 25, sort_order: 1 }),
-  ]
+  ].map(lineName)
 
   // Matteo asks for the bike rack during his trip (waiting for staff).
   const booking_addon_requests: Row[] = [{
