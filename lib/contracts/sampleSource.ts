@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { sampleContractSource, type ContractSource } from './fields'
-import { hasPrice, type PricingData } from '@/lib/booking/pricing'
+import { hasPrice, quote, type PricingData } from '@/lib/booking/pricing'
 import { loadPricingData } from '@/lib/booking/loadPricing'
 
 const SAMPLE_NIGHTS = 12
@@ -38,12 +38,27 @@ export function firstOpenPickup(data: PricingData, vehicleIds: string[], blocks:
   const start = Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate())
   for (let d = 0; d < 366; d++) {
     const t = start + d * DAY
-    const days = Array.from({ length: SAMPLE_NIGHTS }, (_, i) => new Date(t + i * DAY).toISOString().slice(0, 10))
-    const open = vehicleIds.some((v) => days.every((day) => hasPrice(data, v, day))
-      && !blocks.some((b) => b.vehicle_id === v && Date.parse(b.start_at) < t + (SAMPLE_NIGHTS + 1) * DAY && Date.parse(b.end_at) > t))
-    if (open) return new Date(t + 10 * 3_600_000)
+    if (openVanOn(data, vehicleIds, blocks, new Date(t))) return new Date(t + 10 * 3_600_000)
   }
   return null
+}
+
+/** The first van with a price on every night of the sample stay from this day and no closed or
+ *  blocked period in it, or null. */
+export function openVanOn(data: PricingData, vehicleIds: string[], blocks: { vehicle_id: string; start_at: string; end_at: string }[], day: Date): string | null {
+  const t = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate())
+  const days = Array.from({ length: SAMPLE_NIGHTS }, (_, i) => new Date(t + i * DAY).toISOString().slice(0, 10))
+  return vehicleIds.find((v) => days.every((x) => hasPrice(data, v, x))
+    && !blocks.some((b) => b.vehicle_id === v && Date.parse(b.start_at) < t + (SAMPLE_NIGHTS + 1) * DAY && Date.parse(b.end_at) > t)) ?? null
+}
+
+/** The rental line of the sample stay at the company's own prices for this van, or null. */
+export function sampleRental(data: PricingData, vehicleId: string, pickup: Date): { qty: number; amount: number } | null {
+  const from = pickup.toISOString().slice(0, 10)
+  const to = new Date(Date.parse(from) + SAMPLE_NIGHTS * DAY).toISOString().slice(0, 10)
+  const q = quote(data, { vehicleId, pickupDate: from, returnDate: to })
+  const r = q.ok ? q.lines.find((l) => l.kind === 'rental') : undefined
+  return r ? { qty: q.ok ? q.units : SAMPLE_NIGHTS, amount: r.amount } : null
 }
 
 // A made-up booking for previewing a contract template, filled with the company's own contract
@@ -82,6 +97,7 @@ export async function companySampleSource(supabase: SupabaseClient, companyId: s
       new Set((extras.data ?? []).filter((e) => e.active === false).map((e) => e.id as string)))
   }
   let pickup: Date | undefined
+  let rental: { qty: number; amount: number } | null = null
   const [pricing, vans, blocks] = await Promise.all([
     loadPricingData(supabase, companyId),
     supabase.from('vehicles').select('id').eq('company_id', companyId).eq('lifecycle_status', 'active'),
@@ -90,8 +106,16 @@ export async function companySampleSource(supabase: SupabaseClient, companyId: s
   if (pricing && pricing.rates.length && vans.data?.length) {
     pickup = firstOpenPickup(pricing, vans.data.map((v) => v.id as string),
       (blocks.data ?? []) as { vehicle_id: string; start_at: string; end_at: string }[], new Date(Date.now() + 14 * DAY)) ?? undefined
+    // The rental at the company's own prices, for a van that is open on those dates.
+    const van = pickup ? openVanOn(pricing, vans.data.map((v) => v.id as string),
+      (blocks.data ?? []) as { vehicle_id: string; start_at: string; end_at: string }[], pickup) : null
+    if (van && pickup) rental = sampleRental(pricing, van, pickup)
   }
   const src = sampleContractSource(locale, timeZone, { charges: own, items, pickup })
+  if (rental) {
+    src.lines = src.lines.map((l) => (l.kind === 'rental' ? { ...l, qty: rental!.qty, amount: rental!.amount } : l))
+    src.total = null // the lines add up
+  }
   // The preview shows the company's own details (Company page) where it has them.
   const { data: company } = await supabase
     .from('companies').select('name, address, email, registration_id, vat_id').eq('id', companyId).maybeSingle()

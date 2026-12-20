@@ -3,7 +3,7 @@ import { type SupabaseClient } from '@supabase/supabase-js';
 import { extractText, getDocumentProxy } from 'unpdf';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { buildContractValues, sampleContractSource } from '../../../lib/contracts/fields';
-import { firstOpenPickup, sampleAmount, sampleItems } from '../../../lib/contracts/sampleSource';
+import { firstOpenPickup, openVanOn, sampleAmount, sampleItems, sampleRental } from '../../../lib/contracts/sampleSource';
 import { loadPricingData } from '../../../lib/booking/loadPricing';
 import type { PricingData } from '../../../lib/booking/pricing';
 
@@ -73,6 +73,12 @@ test('pickup: first day a van is open for all 12 nights, outside closed periods'
   // The last day a 12-night stay still fits: 20 Oct (nights 20–31 Oct).
   expect(day(firstOpenPickup(data, ['A'], [], new Date('2027-10-20T00:00:00Z')))).toBe('2027-10-20');
   expect(firstOpenPickup(data, ['A'], [], new Date('2027-10-21T00:00:00Z'))).toBeNull(); // no open stay within a year
+  // The open van and the rental at its own prices: 12 nights × 100.
+  expect(openVanOn(data, ['A', 'B'], block, new Date('2027-03-01T00:00:00Z'))).toBe('B');
+  expect(openVanOn(data, ['A'], block, new Date('2027-03-01T00:00:00Z'))).toBeNull();
+  expect(sampleRental(data, 'B', new Date('2027-03-01T10:00:00Z'))).toEqual({ qty: 12, amount: 1200 });
+  // Per day (pickup and return day both count): 13 days × 100.
+  expect(sampleRental({ ...data, unit: 'day' } as PricingData, 'B', new Date('2027-03-01T10:00:00Z'))).toEqual({ qty: 13, amount: 1300 });
 });
 
 test.describe('Preview PDF books the company\'s own items on an open day', () => {
@@ -99,15 +105,25 @@ test.describe('Preview PDF books the company\'s own items on an open day', () =>
     const pickup = pricing && pricing.rates.length && vans.data?.length
       ? firstOpenPickup(pricing, vans.data.map((v) => v.id as string), (blocks.data ?? []) as never, new Date(Date.now() + 14 * 86_400_000)) ?? undefined
       : undefined;
-    const want = buildContractValues(sampleContractSource(LANG, tz, { items, pickup }));
+    const src = sampleContractSource(LANG, tz, { items, pickup });
+    const van = pickup && pricing ? openVanOn(pricing, (vans.data ?? []).map((v) => v.id as string), (blocks.data ?? []) as never, pickup) : null;
+    const rental = van && pickup && pricing ? sampleRental(pricing, van, pickup) : null;
+    if (rental) {
+      src.lines = src.lines.map((l) => (l.kind === 'rental' ? { ...l, qty: rental.qty, amount: rental.amount } : l));
+      src.total = null;
+    }
+    const want = buildContractValues(src);
 
     await page.goto('/en/staff/settings/terms'); // staff session cookies for page.request
     const res = await page.request.post('/api/staff/legal/contracts/preview', {
-      data: { locale: LANG, body: 'Zaciatok {{rental.start_date}}\n\n{{extras.table}}\n\nKoniec sablony pre test.' },
+      data: { locale: LANG, variant: 'company', body: 'Zaciatok {{rental.start_date}} Najom {{price.rental}} Spolu {{price.total}}\n\n{{extras.table}}\n\nKoniec sablony pre test.' },
     });
     expect(res.status()).toBe(200);
     const text = await pdfText(Buffer.from(await res.body()));
     expect(text).toContain(`Zaciatok ${want['rental.start_date']}`);
+    // The rental at the company's own prices (when a van is open), and a total that adds up.
+    expect(text).toContain(`Najom ${want['price.rental']}`);
+    expect(text).toContain(`Spolu ${want['price.total']}`);
     if (items.length) {
       for (const it of items) expect(text).toContain(it.name);
       expect(text).not.toContain('Nosič bicyklov');
