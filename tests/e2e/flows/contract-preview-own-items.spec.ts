@@ -45,6 +45,12 @@ test('own items replace the generic ones: first fee, extra and package; percent 
     { kind: 'extra', name: 'Stoličky', amount: 60 },
     { kind: 'package', name: 'EPIC VIP', amount: 199 },
   ]);
+  // A switched-off catalog extra is skipped (the next extra is taken), as in the widget.
+  const skipOld = sampleItems([
+    { kind: 'extra', name_i18n: { en: 'Old VIP' }, catalog_extra_id: 'old', calc: 'per_booking', amount: 199 },
+    { kind: 'extra', name_i18n: { en: 'Chairs' }, catalog_extra_id: 'x1', calc: 'per_booking', amount: 10 },
+  ], new Map(), 'en', new Set(['old']));
+  expect(skipOld).toEqual([{ kind: 'extra', name: 'Chairs', amount: 10 }]);
   const src = sampleContractSource('sk', 'UTC', { items });
   expect(src.lines.map((l) => l.name)).toEqual(['Rental', 'Príprava', 'Stoličky', 'EPIC VIP']);
   expect(src.equipment).toEqual([]);
@@ -81,13 +87,14 @@ test.describe('Preview PDF books the company\'s own items on an open day', () =>
     test.skip(coded.length > 0, 'the demo company has coded charges: the preview books those (covered elsewhere)');
     const [charges, extras, s, vans, blocks, pricing] = await Promise.all([
       db.from('booking_charges').select('kind, name_i18n, catalog_extra_id, calc, amount').eq('company_id', DEMO_COMPANY_ID).eq('active', true).order('sort_order'),
-      db.from('extras').select('id, name_i18n').eq('company_id', DEMO_COMPANY_ID),
+      db.from('extras').select('id, name_i18n, active').eq('company_id', DEMO_COMPANY_ID),
       db.from('company_settings').select('company_timezone').eq('id', DEMO_COMPANY_ID).single(),
       db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).eq('lifecycle_status', 'active'),
       db.from('vehicle_blocks').select('vehicle_id, start_at, end_at').eq('company_id', DEMO_COMPANY_ID).gt('end_at', new Date().toISOString()),
       loadPricingData(db, DEMO_COMPANY_ID),
     ]);
-    const items = sampleItems((charges.data ?? []) as never, new Map((extras.data ?? []).map((e) => [e.id as string, e.name_i18n as Record<string, string> | null])), LANG);
+    const items = sampleItems((charges.data ?? []) as never, new Map((extras.data ?? []).map((e) => [e.id as string, e.name_i18n as Record<string, string> | null])), LANG,
+      new Set((extras.data ?? []).filter((e) => e.active === false).map((e) => e.id as string)));
     const tz = (s.data?.company_timezone as string) || 'UTC';
     const pickup = pricing && pricing.rates.length && vans.data?.length
       ? firstOpenPickup(pricing, vans.data.map((v) => v.id as string), (blocks.data ?? []) as never, new Date(Date.now() + 14 * 86_400_000)) ?? undefined

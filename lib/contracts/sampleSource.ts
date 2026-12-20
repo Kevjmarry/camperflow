@@ -17,15 +17,16 @@ export function sampleAmount(calc: string, amount: number): number {
 }
 
 /** The company's own items for the sample when none has a contract code: its first fee, first
- *  extra and first package (price-list order), named in the preview language. */
-export function sampleItems(charges: ChargeRow[], extraNames: Map<string, Record<string, string> | null>, locale: string) {
+ *  extra and first package (price-list order), named in the preview language. Extras whose catalog
+ *  item is switched off (`inactive`) are skipped, as the widget hides them. */
+export function sampleItems(charges: ChargeRow[], extraNames: Map<string, Record<string, string> | null>, locale: string, inactive: Set<string> = new Set()) {
   const name = (c: ChargeRow) => {
     const pickName = (n: Record<string, string> | null | undefined) => (n ? n[locale] || n.en || Object.values(n).find(Boolean) || '' : '')
     return pickName(c.name_i18n) || pickName(c.catalog_extra_id ? extraNames.get(c.catalog_extra_id) : null)
   }
   const out: { kind: Kind; name: string; amount: number }[] = []
   for (const kind of ['fee', 'extra', 'package'] as const) {
-    const c = charges.find((r) => r.kind === kind && r.calc !== 'percent' && name(r))
+    const c = charges.find((r) => r.kind === kind && r.calc !== 'percent' && !(r.catalog_extra_id && inactive.has(r.catalog_extra_id)) && name(r))
     if (c) out.push({ kind, name: name(c), amount: sampleAmount(c.calc, Number(c.amount)) })
   }
   return out
@@ -74,10 +75,11 @@ export async function companySampleSource(supabase: SupabaseClient, companyId: s
     const [all, extras] = await Promise.all([
       supabase.from('booking_charges').select('kind, name_i18n, catalog_extra_id, calc, amount')
         .eq('company_id', companyId).eq('active', true).order('sort_order'),
-      supabase.from('extras').select('id, name_i18n').eq('company_id', companyId),
+      supabase.from('extras').select('id, name_i18n, active').eq('company_id', companyId),
     ])
     items = sampleItems((all.data ?? []) as ChargeRow[],
-      new Map((extras.data ?? []).map((e) => [e.id as string, e.name_i18n as Record<string, string> | null])), locale)
+      new Map((extras.data ?? []).map((e) => [e.id as string, e.name_i18n as Record<string, string> | null])), locale,
+      new Set((extras.data ?? []).filter((e) => e.active === false).map((e) => e.id as string)))
   }
   let pickup: Date | undefined
   const [pricing, vans, blocks] = await Promise.all([
