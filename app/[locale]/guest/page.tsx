@@ -549,7 +549,7 @@ try{
 
       {info && hasMileage(info.mileage) && <MileageCard mileage={info.mileage} locale={locale} />}
       {info?.locations && <LocationsCard locations={info.locations} locale={locale} />}
-      {info?.cancellation && info.cancellation.length > 0 && <CancellationCard tiers={info.cancellation} locale={locale} />}
+      {info?.cancellation && info.cancellation.length > 0 && <CancellationCard tiers={info.cancellation} locale={locale} currency={info.mileage?.currency || "EUR"} />}
 
       {isOwner && token && <GroupLinkCard code={code} token={token} locale={locale} initialToken={info?.group_token ?? null} />}
 

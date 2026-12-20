@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { quote, formatMoney, localName, type PricingData } from '@/lib/booking/pricing'
-import { cancellationLines } from '@/lib/booking/cancellation'
+import { cancellationTexts } from '@/lib/booking/cancellation'
 
 // Booking system PR 3: estimated price under the enquiry form, once a vehicle and both
 // dates are chosen. Shows nothing when the company hasn't turned prices on, the vehicle has
@@ -84,10 +84,7 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
       )}
       {/* Migration 193: the company's cancellation scale. */}
       {(() => {
-        const lines = cancellationLines(pricing.rules?.cancellation, {
-          from: (days, percent) => t('cancelFrom', { days, percent }),
-          range: (from, to, percent) => t('cancelRange', { from, to, percent }),
-        })
+        const lines = cancellationTexts(pricing.rules?.cancellation, (k, v) => t(k, v), money)
         return lines.length ? (
           <div style={{ fontSize: 12, color: '#555' }} data-testid="quote-cancellation">
             <div style={{ fontWeight: 600 }}>{t('cancelTitle')}</div>

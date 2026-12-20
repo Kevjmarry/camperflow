@@ -4,7 +4,7 @@
 // (and may change) every value before signing; the values are then frozen with the signed PDF.
 
 import { EXTRAS_TABLE, EQUIPMENT_TABLE } from './template'
-import { cancellationLines } from '../booking/cancellation'
+import { cancellationLines, cancellationRentalOnly, type CancellationTier } from '../booking/cancellation'
 
 export const CONTRACT_FIELDS = [
   'company.name', 'company.address', 'company.email', 'company.registration_id', 'company.vat_id',
@@ -73,8 +73,10 @@ export interface ContractSource {
   /** All contract codes the company uses, so codes that weren't booked show as "no". */
   companyCodes: string[]
   terms: { title: string; publishedAt: string } | null
-  /** Migration 193: the company's cancellation scale ([{ days, percent }]). */
-  cancellation?: { days: number; percent: number }[] | null
+  /** Migration 193/199: the company's cancellation scale ([{ days, percent } | { days, amount }]). */
+  cancellation?: CancellationTier[] | null
+  /** The company's booking currency, for fixed cancellation amounts (199). Default EUR. */
+  currency?: string | null
   staffName: string | null
   today: Date
 }
@@ -87,20 +89,27 @@ const s = (v: unknown) => (v === null || v === undefined ? '' : String(v).trim()
 const CHILD_WORD: Record<string, string> = { en: 'child', sk: 'dieťa', cs: 'dítě', de: 'Kind', pl: 'dziecko' }
 
 // Cancellation scale words (migration 193), e.g. "60+ days before pickup: free; 30–59 days: 30 %".
-const CANCEL_WORDS: Record<string, { before: string; days: string; free: string }> = {
-  en: { before: 'days before pickup', days: 'days', free: 'free' },
-  sk: { before: 'dní pred prevzatím', days: 'dní', free: 'bezplatne' },
-  cs: { before: 'dní před převzetím', days: 'dní', free: 'zdarma' },
-  de: { before: 'Tage vor Abholung', days: 'Tage', free: 'kostenlos' },
-  pl: { before: 'dni przed odbiorem', days: 'dni', free: 'bezpłatnie' },
+// Migration 199: a fixed amount per row, and "% of the rental price" when fees and packages are refunded in full.
+const CANCEL_WORDS: Record<string, { before: string; days: string; free: string; rental: string; refunded: string }> = {
+  en: { before: 'days before pickup', days: 'days', free: 'free', rental: 'of the rental price', refunded: 'Fees and packages are refunded in full.' },
+  sk: { before: 'dní pred prevzatím', days: 'dní', free: 'bezplatne', rental: 'z ceny prenájmu', refunded: 'Poplatky a balíčky sa vracajú v plnej výške.' },
+  cs: { before: 'dní před převzetím', days: 'dní', free: 'zdarma', rental: 'z ceny pronájmu', refunded: 'Poplatky a balíčky se vracejí v plné výši.' },
+  de: { before: 'Tage vor Abholung', days: 'Tage', free: 'kostenlos', rental: 'des Mietpreises', refunded: 'Gebühren und Pakete werden vollständig erstattet.' },
+  pl: { before: 'dni przed odbiorem', days: 'dni', free: 'bezpłatnie', rental: 'ceny wynajmu', refunded: 'Opłaty i pakiety są zwracane w całości.' },
 }
-function cancellationText(raw: unknown, locale: string): string {
+function cancellationText(raw: unknown, locale: string, currency?: string | null): string {
   const w = CANCEL_WORDS[locale.slice(0, 2)] ?? CANCEL_WORDS.en
-  const pct = (p: number) => (p === 0 ? w.free : `${p} %`)
-  return cancellationLines(raw, {
-    from: (days, p) => `${days}+ ${w.before}: ${pct(p)}`,
-    range: (from, to, p) => `${from}–${to} ${w.days}: ${pct(p)}`,
+  const cur = currency || 'EUR'
+  const amount = (n: number) => {
+    try { return new Intl.NumberFormat(locale, { style: 'currency', currency: cur }).format(n) } catch { return `${money(n, locale)} ${cur}` }
+  }
+  const what = (p: number, row: CancellationTier) =>
+    row.amount != null ? amount(row.amount) : p === 0 ? w.free : row.rental_only ? `${p} % ${w.rental}` : `${p} %`
+  const text = cancellationLines(raw, {
+    from: (days, p, row) => `${days}+ ${w.before}: ${what(p, row)}`,
+    range: (from, to, p, row) => `${from}–${to} ${w.days}: ${what(p, row)}`,
   }).join('; ')
+  return text && cancellationRentalOnly(raw) ? `${text}. ${w.refunded}` : text
 }
 
 function date(iso: string | null | Date, locale: string, timeZone: string): string {
@@ -200,7 +209,7 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'price.total': money(src.total ?? linesTotal, locale),
     'terms.version': s(src.terms?.title),
     'terms.effective_date': src.terms ? date(src.terms.publishedAt, locale, timeZone) : '',
-    'terms.cancellation': cancellationText(src.cancellation, src.locale),
+    'terms.cancellation': cancellationText(src.cancellation, src.locale, src.currency),
     'sign.place': s(src.defaults.pickupPlace),
     'sign.date': date(src.today, locale, timeZone),
     'staff.name': s(src.staffName),

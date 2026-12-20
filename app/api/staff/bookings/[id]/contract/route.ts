@@ -64,7 +64,7 @@ async function context(id: string): Promise<Ctx | NextResponse> {
       .eq('id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('booking_renters').select('*').eq('booking_id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('company_settings')
-      .select('company_timezone, contract_pickup_place, contract_pickup_time, contract_return_time, contract_signing_mode, contract_signing_mode_company, booking_price_unit, cancellation_tiers')
+      .select('company_timezone, contract_pickup_place, contract_pickup_time, contract_return_time, contract_signing_mode, contract_signing_mode_company, booking_price_unit, cancellation_tiers, booking_currency')
       .eq('id', companyId).maybeSingle(),
   ])
   if (!booking) return NextResponse.json({ error: 'not_found' }, { status: 404 })
@@ -348,6 +348,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     bookingNumber: booking.booking_number,
     priceUnit: settings?.booking_price_unit === 'day' ? 'day' : 'night',
     cancellation: (settings?.cancellation_tiers as ContractSource['cancellation']) ?? null,
+    currency: (settings as { booking_currency?: string | null } | null)?.booking_currency ?? null,
     pickupAt: booking.pickup_at,
     returnAt: booking.return_at,
     customer: { name: booking.customer_name, email: booking.customer_email, phone: booking.customer_phone },

@@ -1,3 +1,5 @@
+import type { CancellationTier } from '@/lib/booking/cancellation'
+
 // Guest portal PR 2 (migration 120): trip info from get_guest_trip_info(code, token).
 // access 'owner' = the main guest link; 'group' = the read-only co-driver link (no arrival
 // details, no contact details, can't make links).
@@ -26,8 +28,8 @@ export interface TripInfo {
     included_km?: number | null
     unlimited?: boolean | null
   }
-  /** Migration 193: the company's cancellation scale ([{ days, percent }]). */
-  cancellation?: { days: number; percent: number }[] | null
+  /** Migration 193/199: the company's cancellation scale ([{ days, percent } | { days, amount }]). */
+  cancellation?: CancellationTier[] | null
   /** Migration 194: the booking's pickup and return sites (null when the booking has none). */
   locations?: {
     pickup: { name: string; address: string | null; map_link: string | null } | null

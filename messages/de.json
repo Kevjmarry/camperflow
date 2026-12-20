@@ -3412,7 +3412,12 @@
       "cancelTitle": "Stornierung",
       "cancelFrom": "{days}+ Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Preises}}",
       "cancelRange": "{from}–{to} Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Preises}}",
-      "oneWay": "Einweggebühr (Rückgabe an anderem Standort)"
+      "oneWay": "Einweggebühr (Rückgabe an anderem Standort)",
+      "cancelFromAmount": "{days}+ Tage vor Abholung: {amount}",
+      "cancelRangeAmount": "{from}–{to} Tage vor Abholung: {amount}",
+      "cancelFromRental": "{days}+ Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Mietpreises}}",
+      "cancelRangeRental": "{from}–{to} Tage vor Abholung: {percent, plural, =0 {kostenlos} other {#% des Mietpreises}}",
+      "cancelFeesRefunded": "Gebühren und Pakete (z. B. die Vorbereitungsgebühr) werden vollständig erstattet."
     },
     "request": {
       "ctaButton": "Buchung anfragen",
@@ -7167,14 +7172,19 @@
     "remove": "Zeile entfernen",
     "add": "Zeile hinzufügen",
     "example": "Mit einem Beispiel beginnen",
-    "help": "Jede Zeile: so viele Tage oder mehr vor Abholung storniert → dieser % des Preises wird einbehalten. Fügen Sie eine Zeile mit 0 Tagen für späte Stornos hinzu. Nichts wird automatisch berechnet oder erstattet.",
+    "help": "Jede Zeile: Storno so viele Tage oder mehr vor Abholung → dieser % des Preises oder ein fester Betrag wird einbehalten. Fügen Sie eine Zeile mit 0 Tagen für späte Stornos hinzu. Nichts wird automatisch berechnet oder erstattet.",
     "preview": "Gäste sehen:",
     "save": "Staffel speichern",
     "saved": "Gespeichert",
     "errors": {
-      "rows": "Tage müssen 0–365 sein (jeder Wert einmal), % 0–100, und eine Zeile braucht 0 Tage.",
+      "rows": "Tage 0–365 (jeweils nur einmal), % 0–100, Beträge 0 oder mehr (höchstens Cent), und eine Zeile braucht 0 Tage.",
       "save": "Speichern fehlgeschlagen. Nur Manager können das ändern."
-    }
+    },
+    "kind": "Einbehalten als",
+    "kindPercent": "% des Preises",
+    "kindAmount": "Fester Betrag",
+    "amount": "Einbehalten ({currency})",
+    "rentalOnly": "Gebühren und Pakete werden vollständig erstattet: der % gilt nur für den Mietpreis"
   },
   "cancellationFee": {
     "when": "Heute storniert: {days} Tage vor Abholung",
@@ -7184,7 +7194,9 @@
     "refund": "Vorgeschlagene Erstattung",
     "owed": "Gast schuldet noch",
     "noTotal": "Die Buchung hat keinen Preis, daher keine Gebühr.",
-    "note": "Vorschlag aus Ihrer Stornostaffel. Nichts wird automatisch erstattet: nutzen Sie Zahlungen. Die Kaution ist separat."
+    "note": "Vorschlag aus Ihrer Stornostaffel. Nichts wird automatisch erstattet: nutzen Sie Zahlungen. Die Kaution ist separat.",
+    "keptAmount": "{amount} einbehalten",
+    "feeRental": "Stornogebühr (von {total}, ohne Gebühren und Pakete)"
   },
   "locations": {
     "title": "Standorte",

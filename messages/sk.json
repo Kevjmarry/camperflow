@@ -3412,7 +3412,12 @@
       "cancelTitle": "Storno podmienky",
       "cancelFrom": "{days}+ dní pred prevzatím: {percent, plural, =0 {bezplatne} other {#% z ceny}}",
       "cancelRange": "{from}–{to} dní pred prevzatím: {percent, plural, =0 {bezplatne} other {#% z ceny}}",
-      "oneWay": "Poplatok za jednosmernú cestu (vrátenie na inom mieste)"
+      "oneWay": "Poplatok za jednosmernú cestu (vrátenie na inom mieste)",
+      "cancelFromAmount": "{days}+ dní pred prevzatím: {amount}",
+      "cancelRangeAmount": "{from}–{to} dní pred prevzatím: {amount}",
+      "cancelFromRental": "{days}+ dní pred prevzatím: {percent, plural, =0 {bezplatne} other {#% z ceny prenájmu}}",
+      "cancelRangeRental": "{from}–{to} dní pred prevzatím: {percent, plural, =0 {bezplatne} other {#% z ceny prenájmu}}",
+      "cancelFeesRefunded": "Poplatky a balíčky (napr. poplatok za prípravu) sa vracajú v plnej výške."
     },
     "request": {
       "ctaButton": "Požiadať o rezerváciu",
@@ -7167,14 +7172,19 @@
     "remove": "Odstrániť riadok",
     "add": "Pridať riadok",
     "example": "Začať z príkladu",
-    "help": "Každý riadok: zrušené toľko alebo viac dní pred prevzatím → ponechá sa toto % z ceny. Pridajte riadok s 0 dňami pre neskoré zrušenia. Nič sa neúčtuje ani nevracia automaticky.",
+    "help": "Každý riadok: zrušenie aspoň toľko dní pred prevzatím → ponechá sa toto % z ceny alebo pevná suma. Pridajte riadok s 0 dňami pre neskoré zrušenia. Nič sa neúčtuje ani nevracia automaticky.",
     "preview": "Hostia uvidia:",
     "save": "Uložiť podmienky",
     "saved": "Uložené",
     "errors": {
-      "rows": "Dni musia byť 0–365 (každé len raz), % 0–100 a jeden riadok musí mať 0 dní.",
+      "rows": "Dni musia byť 0–365 (každý len raz), % 0–100, sumy 0 alebo viac (najviac centy) a jeden riadok musí mať 0 dní.",
       "save": "Nepodarilo sa uložiť. Meniť to môžu len manažéri."
-    }
+    },
+    "kind": "Ponechá sa",
+    "kindPercent": "% z ceny",
+    "kindAmount": "Pevná suma",
+    "amount": "Ponechá sa ({currency})",
+    "rentalOnly": "Poplatky a balíčky sa vracajú v plnej výške: % sa počíta len z ceny prenájmu"
   },
   "cancellationFee": {
     "when": "Zrušené dnes: {days} dní pred prevzatím",
@@ -7184,7 +7194,9 @@
     "refund": "Navrhované vrátenie",
     "owed": "Hosť ešte dlhuje",
     "noTotal": "Rezervácia nemá cenu, poplatok sa nedá vypočítať.",
-    "note": "Návrh podľa vašich storno podmienok. Nič sa nevracia automaticky: použite Platby. Záloha je zvlášť."
+    "note": "Návrh podľa vašich storno podmienok. Nič sa nevracia automaticky: použite Platby. Záloha je zvlášť.",
+    "keptAmount": "Ponechá sa {amount}",
+    "feeRental": "Storno poplatok (z {total}, bez poplatkov a balíčkov)"
   },
   "locations": {
     "title": "Pobočky",

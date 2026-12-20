@@ -3412,7 +3412,12 @@
       "cancelTitle": "Anulowanie",
       "cancelFrom": "{days}+ dni przed odbiorem: {percent, plural, =0 {bezpłatnie} other {#% ceny}}",
       "cancelRange": "{from}–{to} dni przed odbiorem: {percent, plural, =0 {bezpłatnie} other {#% ceny}}",
-      "oneWay": "Opłata za zwrot w innym miejscu"
+      "oneWay": "Opłata za zwrot w innym miejscu",
+      "cancelFromAmount": "{days}+ dni przed odbiorem: {amount}",
+      "cancelRangeAmount": "{from}–{to} dni przed odbiorem: {amount}",
+      "cancelFromRental": "{days}+ dni przed odbiorem: {percent, plural, =0 {bezpłatnie} other {#% ceny wynajmu}}",
+      "cancelRangeRental": "{from}–{to} dni przed odbiorem: {percent, plural, =0 {bezpłatnie} other {#% ceny wynajmu}}",
+      "cancelFeesRefunded": "Opłaty i pakiety (np. opłata za przygotowanie) są zwracane w całości."
     },
     "request": {
       "ctaButton": "Poproś o rezerwację",
@@ -7167,14 +7172,19 @@
     "remove": "Usuń wiersz",
     "add": "Dodaj wiersz",
     "example": "Zacznij od przykładu",
-    "help": "Każdy wiersz: anulowano tyle lub więcej dni przed odbiorem → zatrzymujesz ten % ceny. Dodaj wiersz z 0 dni dla późnych anulacji. Nic nie jest naliczane ani zwracane automatycznie.",
+    "help": "Każdy wiersz: anulowanie co najmniej tyle dni przed odbiorem → zatrzymywany jest ten % ceny lub stała kwota. Dodaj wiersz z 0 dniami dla późnych anulowań. Nic nie jest pobierane ani zwracane automatycznie.",
     "preview": "Goście zobaczą:",
     "save": "Zapisz skalę",
     "saved": "Zapisano",
     "errors": {
-      "rows": "Dni muszą wynosić 0–365 (każda wartość raz), % 0–100, a jeden wiersz musi mieć 0 dni.",
+      "rows": "Dni muszą wynosić 0–365 (każda wartość raz), % 0–100, kwoty 0 lub więcej (najwyżej grosze), a jeden wiersz musi mieć 0 dni.",
       "save": "Nie udało się zapisać. Zmieniać mogą tylko menedżerowie."
-    }
+    },
+    "kind": "Zatrzymane jako",
+    "kindPercent": "% ceny",
+    "kindAmount": "Stała kwota",
+    "amount": "Zatrzymane ({currency})",
+    "rentalOnly": "Opłaty i pakiety są zwracane w całości: % liczony jest tylko od ceny wynajmu"
   },
   "cancellationFee": {
     "when": "Anulowano dziś: {days} dni przed odbiorem",
@@ -7184,7 +7194,9 @@
     "refund": "Proponowany zwrot",
     "owed": "Gość jeszcze winien",
     "noTotal": "Rezerwacja nie ma ceny, więc nie da się obliczyć opłaty.",
-    "note": "Propozycja według Twojej skali anulowania. Nic nie jest zwracane automatycznie: użyj Płatności. Kaucja jest osobno."
+    "note": "Propozycja według Twojej skali anulowania. Nic nie jest zwracane automatycznie: użyj Płatności. Kaucja jest osobno.",
+    "keptAmount": "Zatrzymane {amount}",
+    "feeRental": "Opłata za anulowanie (od {total}, bez opłat i pakietów)"
   },
   "locations": {
     "title": "Lokalizacje",

@@ -3412,7 +3412,12 @@
       "cancelTitle": "Cancellation",
       "cancelFrom": "{days}+ days before pickup: {percent, plural, =0 {free} other {#% of the price}}",
       "cancelRange": "{from}–{to} days before pickup: {percent, plural, =0 {free} other {#% of the price}}",
-      "oneWay": "One-way fee (return at another site)"
+      "oneWay": "One-way fee (return at another site)",
+      "cancelFromAmount": "{days}+ days before pickup: {amount}",
+      "cancelRangeAmount": "{from}–{to} days before pickup: {amount}",
+      "cancelFromRental": "{days}+ days before pickup: {percent, plural, =0 {free} other {#% of the rental price}}",
+      "cancelRangeRental": "{from}–{to} days before pickup: {percent, plural, =0 {free} other {#% of the rental price}}",
+      "cancelFeesRefunded": "Fees and packages (e.g. the preparation fee) are refunded in full."
     },
     "request": {
       "ctaButton": "Request booking",
@@ -7167,14 +7172,19 @@
     "remove": "Remove this row",
     "add": "Add a row",
     "example": "Start from an example",
-    "help": "Each row: cancelled this many days or more before pickup → this % of the price is kept. Include a row with 0 days for late cancellations. Nothing is charged or refunded automatically.",
+    "help": "Each row: cancelled this many days or more before pickup → this % of the price, or a fixed amount, is kept. Include a row with 0 days for late cancellations. Nothing is charged or refunded automatically.",
     "preview": "Guests see:",
     "save": "Save scale",
     "saved": "Saved",
     "errors": {
-      "rows": "Days must be 0–365 (each only once), % must be 0–100, and one row needs 0 days.",
+      "rows": "Days must be 0–365 (each only once), % must be 0–100, amounts 0 or more (cents at most), and one row needs 0 days.",
       "save": "Couldn't save. Only managers can change this."
-    }
+    },
+    "kind": "Kept as",
+    "kindPercent": "% of the price",
+    "kindAmount": "Fixed amount",
+    "amount": "Kept ({currency})",
+    "rentalOnly": "Fees and packages are refunded in full: the % is of the rental price only"
   },
   "cancellationFee": {
     "when": "Cancelled today: {days, plural, one {# day} other {# days}} before pickup",
@@ -7184,7 +7194,9 @@
     "refund": "Suggested refund",
     "owed": "Still owed by the guest",
     "noTotal": "No price on this booking, so no fee can be worked out.",
-    "note": "A suggestion from your cancellation scale. Nothing is refunded automatically: use Payments. The deposit is separate."
+    "note": "A suggestion from your cancellation scale. Nothing is refunded automatically: use Payments. The deposit is separate.",
+    "keptAmount": "{amount} kept",
+    "feeRental": "Cancellation fee (of {total}, without fees and packages)"
   },
   "locations": {
     "title": "Locations",
