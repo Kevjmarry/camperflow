@@ -72,6 +72,8 @@ export interface RequestOptions {
   rule_names?: Record<string, { name: string | null; name_i18n: I18n | null }>
   /** Added by the widget page; null/absent = no terms published, no checkbox. */
   terms?: RequestTerms | null
+  /** Added by the widget page (migration 198): the company's privacy-policy link for the guest's language. */
+  privacy_url?: string | null
   /** Added by the widget page: a valid returning-guest offer (migration 125), sent with the request. */
   rebook?: { code: string; percent: number } | null
   /** Added by the widget page: "late bookings pay in full" days (company_settings.final_payment_urgent_days). */

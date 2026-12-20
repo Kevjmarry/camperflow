@@ -3447,7 +3447,8 @@
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
-        "required": "Zaakceptuj regulamin, aby wysłać prośbę."
+        "required": "Zaakceptuj regulamin, aby wysłać prośbę.",
+        "privacy": "Przeczytaj naszą <link>politykę prywatności</link>."
       },
       "guestsTitle": "Podróżni",
       "adults": "Dorośli",
@@ -4633,6 +4634,16 @@
         "hash_mismatch": "Nie udało się sprawdzić przesłanego pliku. Spróbuj ponownie.",
         "forbidden": "Tylko menedżerowie mogą publikować regulamin.",
         "generic": "Publikacja nie powiodła się. Nic nie zostało zmienione. Spróbuj ponownie."
+      }
+    },
+    "privacy": {
+      "title": "Link do polityki prywatności",
+      "helper": "Widoczny w widżecie rezerwacji obok zgody na regulamin, w języku gościa. Wklej link do polityki prywatności na swojej stronie (zaczyna się od https://). Pusty język użyje linku języka domyślnego.",
+      "save": "Zapisz linki",
+      "saved": "Zapisano.",
+      "errors": {
+        "url": "Każdy link musi zaczynać się od https://",
+        "save": "Nie udało się zapisać. Spróbuj ponownie."
       }
     }
   },

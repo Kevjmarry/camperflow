@@ -3447,7 +3447,8 @@
       },
       "terms": {
         "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
-        "required": "Pre odoslanie žiadosti prosím potvrďte súhlas s obchodnými podmienkami."
+        "required": "Pre odoslanie žiadosti prosím potvrďte súhlas s obchodnými podmienkami.",
+        "privacy": "Prečítajte si naše <link>zásady ochrany osobných údajov</link>."
       },
       "guestsTitle": "Cestujúci",
       "adults": "Dospelí",
@@ -4633,6 +4634,16 @@
         "hash_mismatch": "Nahraný súbor sa nepodarilo overiť. Skúste znova.",
         "forbidden": "Podmienky môžu zverejňovať iba manažéri.",
         "generic": "Zverejnenie zlyhalo. Nič sa nezmenilo. Skúste znova."
+      }
+    },
+    "privacy": {
+      "title": "Odkaz na ochranu osobných údajov",
+      "helper": "Zobrazí sa v rezervačnom widgete pri súhlase s obchodnými podmienkami, v jazyku hosťa. Vložte odkaz na zásady ochrany osobných údajov na vašom webe (začína https://). Ak jazyk necháte prázdny, použije sa odkaz predvoleného jazyka.",
+      "save": "Uložiť odkazy",
+      "saved": "Uložené.",
+      "errors": {
+        "url": "Každý odkaz musí začínať https://",
+        "save": "Nepodarilo sa uložiť. Skúste to znova."
       }
     }
   },

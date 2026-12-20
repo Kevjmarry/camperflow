@@ -3447,7 +3447,8 @@
       },
       "terms": {
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",
-        "required": "Bitte akzeptieren Sie die AGB, um Ihre Anfrage zu senden."
+        "required": "Bitte akzeptieren Sie die AGB, um Ihre Anfrage zu senden.",
+        "privacy": "Lesen Sie unsere <link>Datenschutzerklärung</link>."
       },
       "guestsTitle": "Reisende",
       "adults": "Erwachsene",
@@ -4633,6 +4634,16 @@
         "hash_mismatch": "Die hochgeladene Datei konnte nicht geprüft werden. Bitte erneut versuchen.",
         "forbidden": "Nur Manager können AGB veröffentlichen.",
         "generic": "Veröffentlichen fehlgeschlagen. Es wurde nichts geändert. Bitte erneut versuchen."
+      }
+    },
+    "privacy": {
+      "title": "Link zur Datenschutzerklärung",
+      "helper": "Wird im Buchungs-Widget neben der AGB-Zustimmung in der Sprache des Gastes angezeigt. Fügen Sie den Link zur Datenschutzerklärung auf Ihrer Website ein (beginnt mit https://). Eine leere Sprache verwendet den Link der Standardsprache.",
+      "save": "Links speichern",
+      "saved": "Gespeichert.",
+      "errors": {
+        "url": "Jeder Link muss mit https:// beginnen",
+        "save": "Speichern fehlgeschlagen. Bitte erneut versuchen."
       }
     }
   },

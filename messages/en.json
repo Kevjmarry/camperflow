@@ -3447,7 +3447,8 @@
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",
-        "required": "Please accept the terms & conditions to send your request."
+        "required": "Please accept the terms & conditions to send your request.",
+        "privacy": "Read our <link>privacy policy</link>."
       },
       "guestsTitle": "Travellers",
       "adults": "Adults",
@@ -4633,6 +4634,16 @@
         "hash_mismatch": "The uploaded file could not be checked. Try again.",
         "forbidden": "Only managers can publish terms.",
         "generic": "Publishing failed. Nothing was changed. Please try again."
+      }
+    },
+    "privacy": {
+      "title": "Privacy policy link",
+      "helper": "Shown in the booking widget next to the T&C checkbox, in the guest's language. Paste the link to the privacy policy on your website (starts with https://). Leave a language empty to use your default language's link.",
+      "save": "Save links",
+      "saved": "Saved.",
+      "errors": {
+        "url": "Each link must start with https://",
+        "save": "Could not save. Please try again."
       }
     }
   },

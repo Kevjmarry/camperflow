@@ -261,6 +261,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
 
   // Booked, blocked or closed dates (e.g. winter): no price estimate, and the request can't be sent.
   const datesTaken = !!(isStayFree && vehicleId && pickupDate && returnDate > pickupDate && !isStayFree(vehicleId, pickupDate, returnDate))
+  // Shorter than the minimum stay: the quote shows the minimum and the request can't be sent either.
+  const belowMinStay = !!(pricing && vehicleId && pickupDate && returnDate > pickupDate && (() => {
+    const q = quote(pricing, { vehicleId, pickupDate, returnDate })
+    return !q.ok && q.reason === 'min_stay'
+  })())
+  const cannotSend = datesTaken || belowMinStay
   // The code's discount joins the company's discounts; the calculator picks the biggest that fits.
   const quotePricing = pricing && codeDiscount ? { ...pricing, discounts: [...(pricing.discounts ?? []), codeDiscount] } : pricing
   const codeQuote = quotePricing && codeDiscount && vehicleId && pickupDate && returnDate > pickupDate
@@ -694,6 +700,16 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           </span>
         </label>
       )}
+      {options.privacy_url && (
+        <p data-testid="privacy-note" style={{ margin: 0, fontSize: 13, color: '#374151' }}>
+          {t.rich('request.terms.privacy', {
+            link: (chunks) => (
+              <a href={options.privacy_url!} target="_blank" rel="noopener noreferrer"
+                data-testid="privacy-link" style={{ color: `rgb(${brandRgb})`, textDecoration: 'underline' }}>{chunks}</a>
+            ),
+          })}
+        </p>
+      )}
       </section>
       </div>
 
@@ -785,12 +801,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       )}
 
       <div>
-        <button type="submit" disabled={submitting || datesTaken} data-testid="request-submit" style={{
+        <button type="submit" disabled={submitting || cannotSend} data-testid="request-submit" style={{
           padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff',
-          // Dates not available: plainly grey and inactive, not the live brand colour.
-          background: datesTaken ? '#d1d5db' : submitting ? `rgb(${brandRgb} / 0.60)` : `rgb(${brandRgb})`,
-          ...(datesTaken ? { color: '#6b7280' } : {}),
-          border: 'none', borderRadius: 6, cursor: submitting || datesTaken ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
+          // Dates not available or too short: plainly grey and inactive, not the live brand colour.
+          background: cannotSend ? '#d1d5db' : submitting ? `rgb(${brandRgb} / 0.60)` : `rgb(${brandRgb})`,
+          ...(cannotSend ? { color: '#6b7280' } : {}),
+          border: 'none', borderRadius: 6, cursor: submitting || cannotSend ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
         }}>
           {submitting ? t('request.submitting') : instantOn ? t('instant.bookNow') : t('request.submit')}
         </button>
