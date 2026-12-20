@@ -394,6 +394,28 @@ export function applyStoryPart2(p: Record<string, any[]>): Record<string, any[]>
     recipient_count: 12, created_at: at('2026-04-15T08:00:00+00:00'),
   }]
 
+  // A checklist the snapshot has as completed keeps that status only if all its items are ticked
+  // (the database recounts on restore). Thomas's and Matteo's handovers had 5 of 13 ticked, so they
+  // came back "in progress" and Operations showed them as missed handovers.
+  // The newly ticked items take the earliest tick time already in their checklist: a later item with
+  // an earlier time would move started_at after the checklist is completed, which the lock refuses (080).
+  const completed = new Set(p.checklist_instances.filter((ci: Row) => ci.status === 'completed').map((ci: Row) => ci.id))
+  const firstTick = new Map<string, string>()
+  for (const it of p.checklist_instance_items as Row[]) {
+    if (!it.checked || !it.checked_at) continue
+    const prev = firstTick.get(it.instance_id)
+    if (!prev || Date.parse(it.checked_at) < Date.parse(prev)) firstTick.set(it.instance_id, it.checked_at)
+  }
+  const startedAt = new Map(p.checklist_instances.map((ci: Row) => [ci.id, ci.started_at]))
+  // They also go in last: ticked rows ahead of them keep the recount from completing a checklist
+  // twice (the lock refused Thomas's handover when its newly ticked items came first).
+  const toTick = (it: Row) => completed.has(it.instance_id) && !it.checked
+  const checklist_instance_items = [
+    ...p.checklist_instance_items.filter((it: Row) => !toTick(it)),
+    ...p.checklist_instance_items.filter(toTick).map((it: Row) =>
+      ({ ...it, checked: true, checked_at: firstTick.get(it.instance_id) ?? startedAt.get(it.instance_id) ?? it.created_at })),
+  ]
+
   return {
     ...p,
     bookings,
@@ -405,6 +427,7 @@ export function applyStoryPart2(p: Record<string, any[]>): Record<string, any[]>
     booking_addon_requests,
     guest_reports,
     guest_trip_photos,
+    checklist_instance_items,
     vehicle_issues: issues,
     guest_feedback,
     booking_requests,

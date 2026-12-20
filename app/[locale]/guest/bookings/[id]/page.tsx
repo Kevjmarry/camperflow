@@ -180,14 +180,16 @@ export default async function GuestBookingPage({ params, searchParams }: PagePro
   }
 
   let companySettings: CompanySettings = { included_items: null };
+  let companyTimezone = "UTC";
   if (booking.company_id) {
     const { data } = await supabase
       .from("company_settings")
-      .select("included_items, guest_content_i18n")
+      .select("included_items, guest_content_i18n, company_timezone")
       .eq("id", booking.company_id)
       .maybeSingle();
     if (data) {
       const raw = data as any;
+      companyTimezone = raw.company_timezone || "UTC";
       const langKey = locale.toUpperCase();
       const i18n = raw.guest_content_i18n?.[langKey] ?? {};
       const isSk = langKey === "SK";
@@ -303,7 +305,8 @@ export default async function GuestBookingPage({ params, searchParams }: PagePro
   const formatDate = (dateString: string | null) => {
     if (!dateString) return t("notSpecified");
     const date = new Date(dateString);
-    return date.toLocaleDateString(dateLocale, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    // In the company's time zone (the server runs in UTC).
+    return date.toLocaleDateString(dateLocale, { weekday: "long", year: "numeric", month: "long", day: "numeric", timeZone: companyTimezone });
   };
 
   const getStatusStyle = (status: string) => {

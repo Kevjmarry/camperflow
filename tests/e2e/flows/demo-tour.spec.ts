@@ -70,3 +70,14 @@ test('the demo photos exist: the Laika and the pickup ID photos', async ({ reque
     expect((await request.head(url)).status(), String(e.photo_path)).toBe(200);
   }
 });
+
+test('after a reset no story booking is a missed handover (Thomas and Matteo are on rent, handed over)', async () => {
+  // A checklist completed in the snapshot stays completed only with all its items ticked
+  // (lib/demo/story.ts); otherwise Operations shows "Missed handovers".
+  const db = (await demoStaffClient()).client;
+  const { data, error } = await db.from('ops_bookings').select('booking_number, booking_status, handover_checklist_done')
+    .eq('company_id', DEMO_COMPANY_ID).in('booking_number', ['BK-20260531-9KN6', 'BK-20260531-EZVH']);
+  expect(error).toBeNull();
+  expect(data).toHaveLength(2);
+  for (const b of data!) expect(b.handover_checklist_done, b.booking_number).toBe(true);
+});

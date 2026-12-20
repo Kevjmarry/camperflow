@@ -306,7 +306,7 @@ try{
   const [{ data: tripRaw }, { data: contentRaw }, { data: slotsRaw }, { data: reportsRaw }, { data: photosRaw }, { data: rebookRaw }, { data: addonsRaw }, { data: infoRaw }] = await Promise.all([
     supabase.rpc("get_guest_trip_status", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
     booking.company_id
-      ? supabase.from("company_settings").select(PACK_SELECT).eq("id", booking.company_id).maybeSingle()
+      ? supabase.from("company_settings").select(`${PACK_SELECT}, company_timezone`).eq("id", booking.company_id).maybeSingle()
       : Promise.resolve({ data: null }),
     token ? supabase.rpc("get_guest_slots", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
     token ? supabase.rpc("get_guest_reports", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
@@ -525,7 +525,7 @@ try{
           <p style={{ color: "rgb(var(--muted))", fontSize: "14px", marginBottom: "var(--space-3)" }}>
             {rebook.used
               ? tp("rebook.used")
-              : tp("rebook.text", { date: new Date(rebook.valid_until ?? "").toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" }) })}
+              : tp("rebook.text", { date: new Date(rebook.valid_until ?? "").toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric", timeZone: ((contentRaw as { company_timezone?: string | null } | null)?.company_timezone) || "UTC" }) })}
           </p>
           {!rebook.used && (
             <a className="btn btn-primary" data-testid="guest-rebook-link"
