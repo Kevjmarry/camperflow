@@ -281,7 +281,10 @@ export function sampleContractSource(locale: string, timeZone: string, opts: Sam
   const pickup = opts.pickup ?? new Date(Date.now() + 14 * 86_400_000)
   const ret = new Date(pickup.getTime() + 12 * 86_400_000)
   const drivers = [{ full_name: 'Ján Vzorový', licence_number: 'SK123456' }]
-  if (opts.secondDriver ?? true) drivers.push({ full_name: 'Jana Vzorová', licence_number: 'SK654321' })
+  if (opts.secondDriver ?? true) {
+    drivers.push({ full_name: 'Jana Vzorová', licence_number: 'SK654321' })
+    drivers.push({ full_name: 'Mária Vzorová', licence_number: 'SK777777' }) // a 3rd, so driver3 and {{drivers.all}} show
+  }
   const lines: ContractLine[] = [{ kind: 'rental', code: null, name: 'Rental', qty: 12, amount: 1440 }]
   if (own) {
     for (const c of own) lines.push({ kind: c.kind, code: c.code, name: c.name, qty: 1, amount: c.amount })

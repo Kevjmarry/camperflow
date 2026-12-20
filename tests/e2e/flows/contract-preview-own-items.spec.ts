@@ -22,6 +22,11 @@ test('generic sample items are named in the preview language', () => {
   expect(names('sk')).toEqual(expect.arrayContaining(['Poplatok za prípravu vozidla', 'Nosič bicyklov', 'VIP balík']));
   expect(names('en')).toEqual(expect.arrayContaining(['Preparation fee', 'Bike rack', 'VIP package']));
   expect(names('fr')).toContain('Bike rack'); // not listed: English
+  // Three sample drivers, so driver3 and the drivers table can be checked in the preview.
+  const v = buildContractValues(sampleContractSource('sk', 'UTC'));
+  expect(v['driver3.name']).toBe('Mária Vzorová');
+  expect(v['driver4.name']).toBe('—');
+  expect(String(v['drivers.all']).split('\n')).toHaveLength(3);
 });
 
 test('own items replace the generic ones: first fee, extra and package; percent items left out', () => {

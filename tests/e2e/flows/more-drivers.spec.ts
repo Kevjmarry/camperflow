@@ -35,7 +35,8 @@ test('contracts: driver 3–5 fields and the all-drivers table', () => {
   expect(CONTRACT_FIELDS).toEqual(expect.arrayContaining(['driver3.name', 'driver5.licence', 'drivers.all']));
   expect(TABLE_KEYS).toContain('drivers.all');
   const src = sampleContractSource('en', 'Europe/Bratislava');
-  const four = [...src.drivers, { full_name: 'Third Driver', licence_number: 'L3' }, { full_name: 'Fourth Driver', licence_number: 'L4' }].slice(0, 4);
+  expect(src.drivers).toHaveLength(3); // the preview sample has 3 drivers
+  const four = [...src.drivers.slice(0, 2), { full_name: 'Third Driver', licence_number: 'L3' }, { full_name: 'Fourth Driver', licence_number: 'L4' }].slice(0, 4);
   const v = buildContractValues({ ...src, drivers: four });
   expect(v['driver3.name']).toBe('Third Driver');
   expect(v['driver4.licence']).toBe('L4');
