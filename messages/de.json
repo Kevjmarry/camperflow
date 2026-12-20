@@ -4444,7 +4444,7 @@
     },
     "driversTitle": "Fahrer",
     "driversHelp": "Alle, die das Fahrzeug fahren werden (höchstens 2). Bitte bringen Sie die Führerscheine zur Übergabe mit.",
-    "addDriver": "Zweiten Fahrer hinzufügen",
+    "addDriver": "Fahrer hinzufügen",
     "removeDriver": "Entfernen",
     "privacy": "Wir verwenden diese Angaben nur für Ihren Mietvertrag. Bitte bringen Sie Ausweis und Führerschein zur Übergabe mit, damit wir sie prüfen können.",
     "locked": "Unser Team hat Ihre Angaben bereits geprüft, daher können sie hier nicht mehr geändert werden. Bitte kontaktieren Sie uns, falls etwas nicht stimmt.",
@@ -4496,7 +4496,8 @@
     },
     "fillIn": "Ausfüllen",
     "helper": "Für den Vertrag: Adresse und Ausweis des Mieters sowie alle Fahrer mit Führerschein. Selbst ausfüllen oder dem Gast den Check-in-Link senden.",
-    "licenceCategories": "Führerscheinklassen (Fahrzeug braucht {need}):"
+    "licenceCategories": "Führerscheinklassen (Fahrzeug braucht {need}):",
+    "extraDriversUnpaid": "Fahrer: {drivers}. {free} sind kostenlos, {paid} zusätzliche sind auf der Buchung. Fügen Sie das Extra für zusätzliche Fahrer für {unpaid} weitere unter Extras & Paket hinzu."
   },
   "checkinEmail": {
     "subject": "Ihr Online-Check-in – {company}",

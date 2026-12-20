@@ -4444,7 +4444,7 @@
     },
     "driversTitle": "Vodiči",
     "driversHelp": "Všetci, ktorí budú vozidlo viesť (najviac 2). Vodičské preukazy prineste pri prevzatí.",
-    "addDriver": "Pridať druhého vodiča",
+    "addDriver": "Pridať vodiča",
     "removeDriver": "Odstrániť",
     "privacy": "Tieto údaje použijeme len pre vašu nájomnú zmluvu. Pri prevzatí prosím prineste doklad totožnosti a vodičský preukaz na kontrolu.",
     "locked": "Náš personál už vaše údaje skontroloval, preto ich tu už nemožno meniť. Ak niečo nesedí, kontaktujte nás.",
@@ -4496,7 +4496,8 @@
     },
     "fillIn": "Vyplniť",
     "helper": "Pre zmluvu: adresa a doklad nájomcu a všetci vodiči s vodičským preukazom. Vyplňte sami alebo pošlite hosťovi odkaz na check-in.",
-    "licenceCategories": "Skupiny vodičského oprávnenia (vozidlo vyžaduje {need}):"
+    "licenceCategories": "Skupiny vodičského oprávnenia (vozidlo vyžaduje {need}):",
+    "extraDriversUnpaid": "Vodiči: {drivers}. Bezplatní sú {free}, na rezervácii je {paid} ďalších. Pridajte doplnok ďalšieho vodiča pre ešte {unpaid} v časti Doplnky a balíček."
   },
   "checkinEmail": {
     "subject": "Váš online check-in – {company}",

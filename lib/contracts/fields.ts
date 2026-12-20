@@ -14,6 +14,8 @@ export const CONTRACT_FIELDS = [
   'renter.company_name', 'renter.company_ico', 'renter.company_dic', 'renter.company_ic_dph',
   'renter.represented_by', 'renter.signer',
   'driver1.name', 'driver1.licence', 'driver2.name', 'driver2.licence',
+  // Migration 200: up to 5 drivers, and all of them as one list.
+  'driver3.name', 'driver3.licence', 'driver4.name', 'driver4.licence', 'driver5.name', 'driver5.licence', 'drivers.all',
   'vehicle.make_model', 'vehicle.year', 'vehicle.plate', 'vehicle.vin',
   'vehicle.max_weight_kg', 'vehicle.seats', 'vehicle.berths',
   'rental.start_date', 'rental.end_date', 'rental.pickup_time', 'rental.return_time',
@@ -28,7 +30,7 @@ export const CONTRACT_BOXES = ['vehicle.gps', 'renter.is_company'] as const
 export type ContractValues = Record<string, string | boolean>
 
 /** Groups for the template editor's field list (first part of the key). */
-export const FIELD_GROUPS = ['company', 'booking', 'renter', 'driver1', 'driver2', 'vehicle', 'rental', 'price', 'terms', 'sign', 'staff'] as const
+export const FIELD_GROUPS = ['company', 'booking', 'renter', 'driver1', 'driver2', 'driver3', 'driver4', 'driver5', 'drivers', 'vehicle', 'rental', 'price', 'terms', 'sign', 'staff'] as const
 
 /** One priced line of the booking (rental, fee, extra, package, or the manual discount of migration 174). */
 export interface ContractLine {
@@ -187,6 +189,14 @@ export function buildContractValues(src: ContractSource): ContractValues {
     'driver1.licence': s(d1?.licence_number),
     'driver2.name': d2 ? s(d2.full_name) : NOT_APPLICABLE,
     'driver2.licence': d2 ? s(d2.licence_number) : NOT_APPLICABLE,
+    ...Object.fromEntries([3, 4, 5].flatMap((n) => {
+      const d = src.drivers[n - 1]
+      return [[`driver${n}.name`, d ? s(d.full_name) : NOT_APPLICABLE], [`driver${n}.licence`, d ? s(d.licence_number) : NOT_APPLICABLE]]
+    })),
+    // A table row per driver (alone on a line in the template): "1." · name · licence.
+    'drivers.all': src.drivers.length
+      ? src.drivers.map((d, i) => [`${i + 1}.`, s(d.full_name), s(d.licence_number)].join('\t')).join('\n')
+      : NOT_APPLICABLE,
     'vehicle.make_model': makeModel,
     'vehicle.year': s(v?.year),
     'vehicle.plate': s(v?.plate),

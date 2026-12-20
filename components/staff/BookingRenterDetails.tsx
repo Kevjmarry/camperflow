@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import { DRIVER_DETAILS_SAVED_EVENT } from '@/components/staff/DriverEligibilityPanel'
 import { LICENCE_CATEGORIES, requiredLicence, type RequiredLicence } from '@/lib/booking/driverEligibility'
+import { FREE_DRIVERS, MAX_DRIVERS, driverCap, isExtraDriverExtra, unpaidExtraDrivers } from '@/lib/booking/drivers'
 
 // Digital contracts, Phase 2 PR A (migration 106): renter and driver details on the booking.
 // The guest may have filled them in online (check-in link); staff complete them, compare them
@@ -45,18 +46,31 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
   // Nothing filled in yet: show a short summary with "Fill in" instead of a dozen empty fields.
   const [opened, setOpened] = useState(false)
   const [needLicence, setNeedLicence] = useState<RequiredLicence>('B')
+  // Migration 200: up to 5 drivers (fewer if the van has fewer seats); paid extra drivers, when
+  // the company has an "additional driver" extra (null = it has none, no warning).
+  const [cap, setCap] = useState(MAX_DRIVERS)
+  const [paidExtraDrivers, setPaidExtraDrivers] = useState<number | null>(null)
 
   const load = useCallback(async () => {
-    const [r, d, b] = await Promise.all([
+    const [r, d, b, cat, lines] = await Promise.all([
       supabase.from('booking_renters').select('*').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
       supabase.from('booking_drivers').select('position, full_name, licence_number, date_of_birth, licence_issued_on, licence_categories').eq('booking_id', bookingId).eq('company_id', companyId).order('position'),
       supabase.from('bookings').select('vehicle_id').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
+      supabase.from('extras').select('id, name, name_i18n').eq('company_id', companyId),
+      supabase.from('booking_extras').select('catalog_extra_id, quantity').eq('booking_id', bookingId).eq('company_id', companyId).eq('kind', 'extra'),
     ])
+    const driverExtras = new Set(((cat.data ?? []) as { id: string; name: string | null; name_i18n: Record<string, string> | null }[])
+      .filter((x) => isExtraDriverExtra(x.name_i18n, x.name)).map((x) => x.id))
+    setPaidExtraDrivers(driverExtras.size
+      ? ((lines.data ?? []) as { catalog_extra_id: string | null; quantity: number | null }[])
+        .filter((l) => l.catalog_extra_id && driverExtras.has(l.catalog_extra_id)).reduce((a, l) => a + Number(l.quantity ?? 0), 0)
+      : null)
     const vehicleId = (b.data?.vehicle_id as string | null) ?? null
     const v = vehicleId
-      ? (await supabase.from('vehicles').select('max_weight_kg').eq('id', vehicleId).eq('company_id', companyId).maybeSingle()).data
+      ? (await supabase.from('vehicles').select('max_weight_kg, seats').eq('id', vehicleId).eq('company_id', companyId).maybeSingle()).data
       : null
     setNeedLicence(requiredLicence((v?.max_weight_kg as number | null) ?? null))
+    setCap(driverCap((v?.seats as number | null) ?? null))
     const row = (r.data ?? null) as Record<string, unknown> | null
     const next: Renter = { renter_type: (row?.renter_type as string) || 'individual' }
     for (const f of FIELDS) next[f] = row?.[f] == null ? '' : String(row[f])
@@ -217,10 +231,19 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
               )}
             </div>
           ))}
-          {drivers.length < 2 && (
+          {drivers.length < cap && (
             <div><button type="button" className="btn btn-secondary" data-testid="renter-add-driver" disabled={busy}
               onClick={() => setDrivers((ds) => [...ds, { full_name: '', licence_number: '', date_of_birth: '', licence_issued_on: '' }])}>{t('addDriver')}</button></div>
           )}
+          {(() => {
+            const named = drivers.filter((x) => x.full_name.trim()).length
+            const unpaid = paidExtraDrivers == null ? 0 : unpaidExtraDrivers(named, paidExtraDrivers)
+            return unpaid > 0 ? (
+              <p role="status" data-testid="renter-extra-drivers-unpaid" data-unpaid={unpaid} style={{ margin: 0, fontSize: 13, color: 'rgb(var(--warning))' }}>
+                {t('extraDriversUnpaid', { drivers: named, free: FREE_DRIVERS, paid: paidExtraDrivers ?? 0, unpaid })}
+              </p>
+            ) : null
+          })()}
         </div>
 
         <p style={{ ...muted, margin: 0 }}>{t('verifyHelp')}</p>

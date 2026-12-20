@@ -4444,7 +4444,7 @@
     },
     "driversTitle": "Drivers",
     "driversHelp": "Everyone who will drive the vehicle (up to 2). Bring the driving licences to pickup.",
-    "addDriver": "Add a second driver",
+    "addDriver": "Add a driver",
     "removeDriver": "Remove",
     "privacy": "We use these details only for your rental contract. Please bring your ID and driving licence to pickup so we can check them.",
     "locked": "Our staff have already checked your details, so they can no longer be changed here. Please contact us if something is wrong.",
@@ -4496,7 +4496,8 @@
     },
     "fillIn": "Fill in",
     "helper": "For the contract: the renter's address and ID, and every driver with their licence. Fill it in yourself or send the guest the check-in link.",
-    "licenceCategories": "Licence categories (vehicle needs {need}):"
+    "licenceCategories": "Licence categories (vehicle needs {need}):",
+    "extraDriversUnpaid": "{drivers} drivers: {free} are free and {paid} additional {paid, plural, one {driver is} other {drivers are}} on the booking. Add the additional-driver extra for {unpaid} more in Extras & package."
   },
   "checkinEmail": {
     "subject": "Your online check-in – {company}",

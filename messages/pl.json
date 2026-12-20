@@ -4444,7 +4444,7 @@
     },
     "driversTitle": "Kierowcy",
     "driversHelp": "Wszyscy, którzy będą prowadzić pojazd (maks. 2). Prosimy zabrać prawa jazdy na odbiór.",
-    "addDriver": "Dodaj drugiego kierowcę",
+    "addDriver": "Dodaj kierowcę",
     "removeDriver": "Usuń",
     "privacy": "Używamy tych danych tylko do umowy najmu. Prosimy zabrać dowód osobisty i prawo jazdy na odbiór, abyśmy mogli je sprawdzić.",
     "locked": "Nasz zespół już sprawdził Twoje dane, więc nie można ich tu zmienić. Skontaktuj się z nami, jeśli coś się nie zgadza.",
@@ -4496,7 +4496,8 @@
     },
     "fillIn": "Wypełnij",
     "helper": "Do umowy: adres i dokument najemcy oraz wszyscy kierowcy z prawem jazdy. Wypełnij sam lub wyślij gościowi link do odprawy.",
-    "licenceCategories": "Kategorie prawa jazdy (pojazd wymaga {need}):"
+    "licenceCategories": "Kategorie prawa jazdy (pojazd wymaga {need}):",
+    "extraDriversUnpaid": "Kierowcy: {drivers}. Bezpłatnych jest {free}, w rezerwacji jest {paid} dodatkowych. Dodaj dodatek dodatkowego kierowcy dla jeszcze {unpaid} w sekcji Dodatki i pakiet."
   },
   "checkinEmail": {
     "subject": "Twoja odprawa online – {company}",
