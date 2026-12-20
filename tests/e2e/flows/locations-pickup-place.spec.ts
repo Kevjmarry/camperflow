@@ -32,7 +32,8 @@ test.describe('Locations: one place uses the pickup and return place', () => {
   });
 
   const openSites = async (page: import('@playwright/test').Page) => {
-    await page.goto(`/${LOCALE}/staff/company#locations`);
+    // A fresh load each time (going to the same URL with only a #hash would not reload the page).
+    await page.goto(`/${LOCALE}/staff/company?t=${Date.now()}#locations`);
     const sec = page.getByTestId('locations-settings');
     await expect(sec).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
     return sec;
