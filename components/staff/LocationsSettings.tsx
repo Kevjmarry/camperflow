@@ -22,10 +22,12 @@ interface Props {
   isAdmin: boolean
   companyName: string
   companyAddress: string
+  pickupPlace?: string // "Pickup and return place" (company_settings.contract_pickup_place): wins over the company address
   companyMapLink: string
 }
 
-export default function LocationsSettings({ companyId, isAdmin, companyName, companyAddress, companyMapLink }: Props) {
+export default function LocationsSettings({ companyId, isAdmin, companyName, companyAddress, pickupPlace = '', companyMapLink }: Props) {
+  const place = pickupPlace.trim() || companyAddress.trim()
   const t = useTranslations('locations')
   const [confirmDialog, askConfirm] = useConfirm()
   const supabase = useMemo(() => createClient(), [])
@@ -84,7 +86,7 @@ export default function LocationsSettings({ companyId, isAdmin, companyName, com
     const inserts: Record<string, unknown>[] = []
     // First extra site: the company's current place becomes site 1, so nothing it shows today is lost.
     if (sites.length === 0) {
-      inserts.push({ company_id: companyId, name: (companyName.trim() || t('firstSite')).slice(0, 80), address: companyAddress.trim() || null,
+      inserts.push({ company_id: companyId, name: (companyName.trim() || t('firstSite')).slice(0, 80), address: place || null,
         map_link: /^https?:\/\/\S+$/i.test(companyMapLink.trim()) ? companyMapLink.trim() : null,
         // Same columns as the new site's row: in a two-row insert a missing column is sent as NULL, not its default.
         pickup_time: null, return_time: null, active: true, sort_order: 0 })
@@ -170,7 +172,7 @@ export default function LocationsSettings({ companyId, isAdmin, companyName, com
 
       {loaded && sites.length === 0 && (
         <p data-testid="locations-single" style={{ margin: 0, fontSize: 14 }}>
-          {t('single', { place: companyAddress.trim() || companyName.trim() || t('firstSite') })}
+          {t('single', { place: place || companyName.trim() || t('firstSite') })}
         </p>
       )}
 

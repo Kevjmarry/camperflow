@@ -817,7 +817,7 @@ export default function CompanySettingsPage() {
             {/* Locations (194): pickup sites and one-way prices; saved on their own; next to Pickup & return. */}
             {company?.id && (
               <LocationsSettings companyId={company.id} isAdmin={isAdmin} companyName={formData.name}
-                companyAddress={formData.address} companyMapLink={formData.map_link} />
+                companyAddress={formData.address} pickupPlace={formData.contract_pickup_place} companyMapLink={formData.map_link} />
             )}
 
             {/* Pickup and return slots for guests (migration 122): saves on its own */}
