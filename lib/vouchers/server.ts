@@ -80,9 +80,10 @@ export async function voucherCardLink(supabase: SupabaseClient, voucherId: strin
   return data ? voucherCardUrl(origin, voucherId) : null
 }
 
-export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany, cardUrl: string | null = null): Promise<boolean> {
-  if (!v.buyer_email) return false
-  const t = await getTranslations({ locale: v.locale, namespace: 'voucherEmail' })
+type Tr = (key: string, values?: Record<string, string | number>) => string
+
+/** Guest messages page (2026-12-21): the voucher payment e-mail without sending; emailVoucherPayment sends this. */
+export function voucherPaymentMail(t: Tr, v: VoucherRow, co: VoucherCompany, cardUrl: string | null = null): { subject: string; text: string; qr: string | null } {
   const money = formatMoney(v.amount, v.currency, v.locale)
   const hasBank = !!co.iban
   const qr = hasBank ? paymentQrPayload({ iban: co.iban, bic: co.bic, name: co.accountName, amount: v.amount, currency: v.currency, reference: v.number }) : null
@@ -102,12 +103,32 @@ export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany, car
     v.delivery === 'email' ? t('afterPaidEmail') : t('afterPaidPost'), '',
     co.name,
   ].filter((l): l is string => l !== null)
+  return { subject: t('paySubject', { company: co.name, number: v.number }), text: lines.join('\n'), qr }
+}
+
+/** The voucher e-mail's text (the PDF is attached by emailVoucher). */
+export function voucherMail(t: Tr, v: VoucherRow, co: VoucherCompany): { subject: string; text: string } {
+  return {
+    subject: t('voucherSubject', { company: co.name }),
+    text: [
+      t('greeting', { name: v.buyer_name }), '',
+      t('voucherIntro', { amount: formatMoney(v.amount, v.currency, v.locale), date: v.expires_at ? formatDate(v.expires_at, v.locale) : '—' }),
+      t('voucherCode', { code: v.code }), '',
+      co.name,
+    ].join('\n'),
+  }
+}
+
+export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany, cardUrl: string | null = null): Promise<boolean> {
+  if (!v.buyer_email) return false
+  const t = await getTranslations({ locale: v.locale, namespace: 'voucherEmail' })
+  const { subject, text, qr } = voucherPaymentMail(t, v, co, cardUrl)
   const attachments = qr ? [{ filename: `voucher-${v.number}.png`, content: await QRCode.toBuffer(qr, { margin: 2, width: 360 }) }] : undefined
   return send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: v.buyer_email,
     ...(co.replyTo ? { replyTo: co.replyTo } : {}),
-    subject: t('paySubject', { company: co.name, number: v.number }),
-    text: lines.join('\n'),
+    subject,
+    text,
     ...(attachments ? { attachments } : {}),
   })
 }
@@ -120,13 +141,7 @@ export async function emailVoucher(v: VoucherRow, co: VoucherCompany): Promise<b
   return send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: v.buyer_email,
     ...(co.replyTo ? { replyTo: co.replyTo } : {}),
-    subject: t('voucherSubject', { company: co.name }),
-    text: [
-      t('greeting', { name: v.buyer_name }), '',
-      t('voucherIntro', { amount: formatMoney(v.amount, v.currency, v.locale), date: v.expires_at ? formatDate(v.expires_at, v.locale) : '—' }),
-      t('voucherCode', { code: v.code }), '',
-      co.name,
-    ].join('\n'),
+    ...voucherMail(t, v, co),
     attachments: [{ filename: `voucher-${v.number}.pdf`, content: Buffer.from(pdf) }],
   })
 }

@@ -1,0 +1,132 @@
+'use client'
+
+import { useState } from 'react'
+import { useParams } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import PageContainer from '@/components/PageContainer'
+import BackLink from '@/components/staff/BackLink'
+import { GUEST_MESSAGES, GUEST_MESSAGE_LOCALES, isGuestMessageLocale, type GuestMessageChannel, type GuestMessageKey, type GuestMessageLocale } from '@/lib/guestMessages/catalog'
+
+// Guest messages page (Kevin, 2026-12-21): everything a guest gets from CamperFlow, by channel,
+// each with a preview in any guest language. The preview comes from the same code that sends the
+// message (/api/staff/guest-messages/preview), filled with a sample booking of the company's van.
+
+type Preview = { subject: string | null; text: string; own?: boolean; missing?: string | null }
+
+const helper: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: '14px' }
+const CHANNELS: GuestMessageChannel[] = ['email', 'whatsapp', 'push']
+
+export default function GuestMessagesPage() {
+  const t = useTranslations('guestMessages')
+  const params = useParams()
+  const locale = (params.locale as string) || 'en'
+  const [lang, setLang] = useState<GuestMessageLocale>(isGuestMessageLocale(locale) ? locale : 'en')
+  const [open, setOpen] = useState<GuestMessageKey | null>(null)
+  const [previews, setPreviews] = useState<Record<string, Preview | 'loading' | 'failed'>>({})
+
+  const load = async (key: GuestMessageKey, l: GuestMessageLocale) => {
+    const id = `${key}:${l}`
+    if (previews[id] && previews[id] !== 'failed') return
+    setPreviews((p) => ({ ...p, [id]: 'loading' }))
+    try {
+      const r = await fetch(`/api/staff/guest-messages/preview?key=${key}&locale=${l}`, { cache: 'no-store' })
+      const body = await r.json().catch(() => null)
+      setPreviews((p) => ({ ...p, [id]: r.ok && body ? (body as Preview) : 'failed' }))
+    } catch {
+      setPreviews((p) => ({ ...p, [id]: 'failed' }))
+    }
+  }
+
+  const toggle = (key: GuestMessageKey) => {
+    if (open === key) { setOpen(null); return }
+    setOpen(key)
+    void load(key, lang)
+  }
+  const switchLang = (l: GuestMessageLocale) => {
+    setLang(l)
+    if (open) void load(open, l)
+  }
+
+  const remindersHref = `/${locale}/staff/company#reminders`
+
+  return (
+    <PageContainer maxWidth="860px">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+        <div><BackLink href={`/${locale}/staff/company`}>{t('back')}</BackLink></div>
+        <div className="surface page-surface">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
+            <div>
+              <h1 style={{ fontSize: '28px', color: 'rgb(var(--text))', margin: 0 }}>{t('title')}</h1>
+              <p style={helper}>{t('subtitle')}</p>
+            </div>
+
+            <div role="group" aria-label={t('language')} data-testid="gm-langs" style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
+              <span style={{ fontSize: '14px', color: 'rgb(var(--muted))' }}>{t('language')}:</span>
+              {GUEST_MESSAGE_LOCALES.map((l) => (
+                <button key={l} type="button" data-testid={`gm-lang-${l}`} aria-pressed={lang === l} onClick={() => switchLang(l)}
+                  className={lang === l ? 'btn btn-primary' : 'btn btn-secondary'} style={{ padding: '4px 12px', fontSize: '13px' }}>
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+
+            {CHANNELS.map((ch) => (
+              <section key={ch} data-testid={`gm-group-${ch}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                <h2 style={{ fontSize: '20px', margin: 0, color: 'rgb(var(--text))' }}>{t(`groups.${ch}.title`)}</h2>
+                <p style={helper}>{t(`groups.${ch}.help`)}</p>
+                <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                  {GUEST_MESSAGES.filter((m) => m.channel === ch).map((m) => {
+                    const isOpen = open === m.key
+                    const pv = previews[`${m.key}:${lang}`]
+                    return (
+                      <li key={m.key} data-testid={`gm-row-${m.key}`} style={{ border: '1px solid rgb(var(--border))', borderRadius: '10px', padding: 'var(--space-3)' }}>
+                        <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap' }}>
+                          <div style={{ minWidth: 0, flex: '1 1 260px' }}>
+                            <div style={{ fontWeight: 600, color: 'rgb(var(--text))' }}>{t(`items.${m.key}.title`)}</div>
+                            <div style={{ fontSize: '13px', color: 'rgb(var(--muted))' }}>{t(`items.${m.key}.when`)}</div>
+                          </div>
+                          <button type="button" className="btn btn-secondary" data-testid={`gm-preview-${m.key}`} aria-expanded={isOpen}
+                            onClick={() => toggle(m.key)} style={{ padding: '4px 12px', fontSize: '13px' }}>
+                            {isOpen ? t('hide') : t('preview')}
+                          </button>
+                        </div>
+                        {isOpen && (
+                          <div data-testid={`gm-body-${m.key}`} style={{ marginTop: 'var(--space-3)', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                            {pv === 'loading' || pv === undefined ? <p style={helper}>{t('loading')}</p>
+                              : pv === 'failed' ? <p role="alert" style={{ margin: 0, color: 'rgb(var(--danger))' }}>{t('failed')}</p>
+                              : pv.missing === 'review_text' ? (
+                                <p style={helper} data-testid="gm-missing">{t('missingReview')} <a href={remindersHref} style={{ color: 'rgb(var(--brand))' }}>{t('editReminders')}</a></p>
+                              ) : (
+                                <>
+                                  {pv.subject && (
+                                    <div style={{ fontSize: '14px' }}>
+                                      <span style={{ color: 'rgb(var(--muted))' }}>{ch === 'push' ? t('pushTitle') : t('subject')}: </span>
+                                      <strong data-testid="gm-subject">{pv.subject}</strong>
+                                    </div>
+                                  )}
+                                  <pre data-testid="gm-text" style={{
+                                    margin: 0, padding: 'var(--space-3)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontFamily: 'inherit', fontSize: '14px',
+                                    lineHeight: 1.5, background: 'rgb(var(--muted) / 0.06)', borderRadius: '8px', color: 'rgb(var(--text))',
+                                  }}>{pv.text}</pre>
+                                  {ch === 'whatsapp' && (
+                                    <p style={helper} data-testid="gm-wa-note">
+                                      {pv.own ? t('waOwn') : t('waReady')} <a href={remindersHref} style={{ color: 'rgb(var(--brand))' }}>{t('editReminders')}</a>
+                                    </p>
+                                  )}
+                                </>
+                              )}
+                          </div>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            ))}
+            <p style={helper}>{t('sampleNote')}</p>
+          </div>
+        </div>
+      </div>
+    </PageContainer>
+  )
+}

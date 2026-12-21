@@ -2262,7 +2262,8 @@
           "pickup_date": "14. Juni 2027",
           "return_date": "21. Juni 2027"
         }
-      }
+      },
+      "allMessages": "Alle Gästenachrichten ansehen."
     },
     "extrasCatalog": {
       "title": "Extras-Katalog",
@@ -2362,7 +2363,8 @@
     "seeAlsoPricing": {
       "text": "Währung, Preisanzeige und Stornostaffel stellen Sie unter Preise → Regeln ein.",
       "link": "Preise → Regeln öffnen"
-    }
+    },
+    "guestMessagesLink": "Gästenachrichten: alles, was Gäste erhalten"
   },
   "guestEmergency": {
     "noCodeTitle": "Kein Buchungscode",
@@ -7281,5 +7283,114 @@
   "confirmDialog": {
     "ok": "OK",
     "cancel": "Abbrechen"
+  },
+  "guestMessages": {
+    "title": "Gästenachrichten",
+    "subtitle": "Alles, was CamperFlow Ihren Gästen schickt oder für Sie zum Senden vorbereitet. Öffnen Sie die Vorschau, um eine Nachricht genau so zu sehen, wie der Gast sie erhält.",
+    "back": "Zurück zu den Firmeneinstellungen",
+    "language": "Sprache des Gastes",
+    "preview": "Vorschau",
+    "hide": "Ausblenden",
+    "loading": "Wird geladen…",
+    "failed": "Die Vorschau konnte nicht geladen werden. Bitte erneut versuchen.",
+    "subject": "Betreff",
+    "pushTitle": "Titel",
+    "waOwn": "Das ist Ihr eigener Text.",
+    "waReady": "Das ist der fertige CamperFlow-Text; Sie können Ihren eigenen schreiben.",
+    "editReminders": "Bearbeiten unter Firma → Erinnerungen",
+    "missingReview": "Noch kein Text für die Bewertungsanfrage.",
+    "sampleNote": "Die Vorschauen nutzen eine Beispielbuchung mit Ihrem Fahrzeug und Ihren Firmendaten. Es wird nichts gesendet.",
+    "groups": {
+      "email": {
+        "title": "E-Mails",
+        "help": "Von CamperFlow gesendet, in der Sprache, in der der Gast gebucht hat."
+      },
+      "whatsapp": {
+        "title": "WhatsApp",
+        "help": "Fertige Texte, die Sie von Ihrem eigenen Telefon senden (Betrieb zeigt eine Schaltfläche, wenn es so weit ist)."
+      },
+      "push": {
+        "title": "Handy-Benachrichtigungen",
+        "help": "Für Gäste, die Benachrichtigungen auf ihrer Reiseseite eingeschaltet haben."
+      }
+    },
+    "items": {
+      "request_received": {
+        "title": "Buchungsanfrage erhalten",
+        "when": "Direkt nachdem der Gast das Buchungsformular sendet."
+      },
+      "request_approved": {
+        "title": "Buchung bestätigt",
+        "when": "Wenn Sie eine Anfrage annehmen."
+      },
+      "request_declined": {
+        "title": "Anfrage abgelehnt",
+        "when": "Wenn Sie eine Anfrage ablehnen."
+      },
+      "payment_request": {
+        "title": "Zahlungsaufforderung",
+        "when": "Wenn eine Zahlung angefordert wird (von Ihnen oder automatisch für die Restzahlung)."
+      },
+      "payment_reminder": {
+        "title": "Zahlungserinnerung",
+        "when": "Wenn Sie bei einer offenen Zahlung „Erinnerung senden“ drücken."
+      },
+      "payment_received": {
+        "title": "Zahlung erhalten",
+        "when": "Wenn Sie eine Zahlung als erhalten markieren."
+      },
+      "invoice": {
+        "title": "Rechnung",
+        "when": "Wenn Sie das Rechnungs-PDF bei der Buchung hochladen."
+      },
+      "contract_copy": {
+        "title": "Unterschriebener Vertrag",
+        "when": "Nach der Unterschrift; das PDF ist angehängt."
+      },
+      "checkin_link": {
+        "title": "Link zum Online-Check-in",
+        "when": "Wenn Sie den Check-in-Link aus der Buchung senden."
+      },
+      "pickup_reminder": {
+        "title": "Abholerinnerung",
+        "when": "Einige Tage vor der Abholung (Benachrichtigungs-Einstellungen)."
+      },
+      "voucher_payment": {
+        "title": "Geschenkgutschein: Zahlungsdaten",
+        "when": "Wenn jemand einen Gutschein bestellt."
+      },
+      "voucher_sent": {
+        "title": "Geschenkgutschein",
+        "when": "Nach Bezahlung des Gutscheins; das PDF ist angehängt."
+      },
+      "wa_pre_arrival": {
+        "title": "Vor der Abholung",
+        "when": "Erscheint im Betrieb einige Tage vor der Abholung."
+      },
+      "wa_return_prep": {
+        "title": "Vor der Rückgabe",
+        "when": "Erscheint im Betrieb einige Tage vor der Rückgabe."
+      },
+      "wa_review_request": {
+        "title": "Bewertungsanfrage",
+        "when": "Erscheint im Betrieb nach der Rückgabe."
+      },
+      "push_checkin_reminder": {
+        "title": "Check-in-Erinnerung",
+        "when": "Wenn der Online-Check-in vor der Abholung noch offen ist."
+      },
+      "push_pickup_tomorrow": {
+        "title": "Abholung morgen",
+        "when": "Am Tag vor der Abholung."
+      },
+      "push_return_tomorrow": {
+        "title": "Rückgabe morgen",
+        "when": "Am Tag vor der Rückgabe."
+      },
+      "push_staff_reply": {
+        "title": "Ihre Antwort",
+        "when": "Wenn Sie auf die Nachricht oder Meldung des Gastes antworten."
+      }
+    }
   }
 }

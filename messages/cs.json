@@ -2262,7 +2262,8 @@
           "pickup_date": "14. června 2027",
           "return_date": "21. června 2027"
         }
-      }
+      },
+      "allMessages": "Zobrazit všechny zprávy pro hosty."
     },
     "extrasCatalog": {
       "title": "Katalog doplňků",
@@ -2362,7 +2363,8 @@
     "seeAlsoPricing": {
       "text": "Měna, zobrazování cen a storno podmínky se nastavují v Ceník → Pravidla.",
       "link": "Otevřít Ceník → Pravidla"
-    }
+    },
+    "guestMessagesLink": "Zprávy pro hosty: vše, co hosté dostávají"
   },
   "guestEmergency": {
     "noCodeTitle": "Žádný kód rezervace",
@@ -7281,5 +7283,114 @@
   "confirmDialog": {
     "ok": "OK",
     "cancel": "Zrušit"
+  },
+  "guestMessages": {
+    "title": "Zprávy pro hosty",
+    "subtitle": "Vše, co CamperFlow posílá vašim hostům nebo připraví, abyste to poslali vy. Otevřete náhled a uvidíte zprávu přesně tak, jak ji dostane host.",
+    "back": "Zpět na nastavení firmy",
+    "language": "Jazyk hosta",
+    "preview": "Náhled",
+    "hide": "Skrýt",
+    "loading": "Načítá se…",
+    "failed": "Náhled se nepodařilo načíst. Zkuste to znovu.",
+    "subject": "Předmět",
+    "pushTitle": "Nadpis",
+    "waOwn": "Toto je váš vlastní text.",
+    "waReady": "Toto je připravený text CamperFlow; můžete napsat vlastní.",
+    "editReminders": "Upravit ve Firma → Připomínky",
+    "missingReview": "Text žádosti o hodnocení zatím není napsaný.",
+    "sampleNote": "Náhledy používají ukázkovou rezervaci s vaším vozidlem a údaji vaší firmy. Nic se neodešle.",
+    "groups": {
+      "email": {
+        "title": "E-maily",
+        "help": "Posílá je CamperFlow v jazyce, ve kterém host rezervoval."
+      },
+      "whatsapp": {
+        "title": "WhatsApp",
+        "help": "Připravené texty, které posíláte ze svého telefonu (Provoz ukáže tlačítko, když je čas)."
+      },
+      "push": {
+        "title": "Upozornění v telefonu",
+        "help": "Pro hosty, kteří si zapnuli upozornění na stránce své cesty."
+      }
+    },
+    "items": {
+      "request_received": {
+        "title": "Žádost o rezervaci přijata",
+        "when": "Hned po odeslání rezervačního formuláře."
+      },
+      "request_approved": {
+        "title": "Rezervace potvrzena",
+        "when": "Když žádost schválíte."
+      },
+      "request_declined": {
+        "title": "Žádost zamítnuta",
+        "when": "Když žádost zamítnete."
+      },
+      "payment_request": {
+        "title": "Výzva k platbě",
+        "when": "Když se vyžádá platba (vámi nebo automaticky u doplatku)."
+      },
+      "payment_reminder": {
+        "title": "Připomínka platby",
+        "when": "Když u otevřené platby stisknete „Poslat připomínku“."
+      },
+      "payment_received": {
+        "title": "Platba přijata",
+        "when": "Když označíte platbu jako přijatou."
+      },
+      "invoice": {
+        "title": "Daňová faktura",
+        "when": "Když nahrajete PDF faktury u rezervace."
+      },
+      "contract_copy": {
+        "title": "Podepsaná smlouva",
+        "when": "Po podpisu smlouvy; PDF je v příloze."
+      },
+      "checkin_link": {
+        "title": "Odkaz na online check-in",
+        "when": "Když pošlete odkaz na check-in z rezervace."
+      },
+      "pickup_reminder": {
+        "title": "Připomínka vyzvednutí",
+        "when": "Několik dní před vyzvednutím (nastavení Upozornění)."
+      },
+      "voucher_payment": {
+        "title": "Dárkový poukaz: platební údaje",
+        "when": "Když si někdo objedná poukaz."
+      },
+      "voucher_sent": {
+        "title": "Dárkový poukaz",
+        "when": "Po zaplacení poukazu; PDF je v příloze."
+      },
+      "wa_pre_arrival": {
+        "title": "Před vyzvednutím",
+        "when": "Zobrazí se v Provozu několik dní před vyzvednutím."
+      },
+      "wa_return_prep": {
+        "title": "Před vrácením",
+        "when": "Zobrazí se v Provozu několik dní před vrácením."
+      },
+      "wa_review_request": {
+        "title": "Žádost o hodnocení",
+        "when": "Zobrazí se v Provozu po vrácení."
+      },
+      "push_checkin_reminder": {
+        "title": "Připomínka check-inu",
+        "when": "Když je online check-in před vyzvednutím ještě otevřený."
+      },
+      "push_pickup_tomorrow": {
+        "title": "Vyzvednutí zítra",
+        "when": "Den před vyzvednutím."
+      },
+      "push_return_tomorrow": {
+        "title": "Vrácení zítra",
+        "when": "Den před vrácením."
+      },
+      "push_staff_reply": {
+        "title": "Vaše odpověď",
+        "when": "Když odpovíte na zprávu nebo hlášení hosta."
+      }
+    }
   }
 }

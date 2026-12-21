@@ -568,6 +568,11 @@ export default function CompanySettingsPage() {
             <p style={{ marginTop: "var(--space-2)", color: "rgb(var(--muted))" }}>
               {isAdmin ? t("description.admin") : t("description.viewer")}
             </p>
+            {/* Guest messages page (2026-12-21): everything the guest gets, previewed in one place. */}
+            <a href={`/${locale}/staff/settings/messages`} data-testid="company-guest-messages-link"
+              style={{ display: "inline-block", marginTop: "var(--space-2)", color: "rgb(var(--brand))", fontWeight: 600, fontSize: "14px" }}>
+              {t("guestMessagesLink")} →
+            </a>
           </div>
 
           {/* Tabs: company details, rental rules (incl. sites), reminders, advanced */}
@@ -845,7 +850,10 @@ export default function CompanySettingsPage() {
                 {t("reminders.title")}
               </h2>
               <p className="helper-text" style={{ marginBottom: "var(--space-4)" }}>
-                {t("reminders.subtitle")}
+                {t("reminders.subtitle")}{" "}
+                <a href={`/${locale}/staff/settings/messages`} data-testid="reminders-guest-messages-link" style={{ color: "rgb(var(--brand))" }}>
+                  {t("reminders.allMessages")}
+                </a>
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
 
