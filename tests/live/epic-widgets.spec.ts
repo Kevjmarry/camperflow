@@ -138,8 +138,10 @@ test('van page: tap pickup, tap it again to unselect, choose both days, clear da
   await expect(w.getByTestId('quote-total').first()).toContainText('€');
   await expect(w.getByTestId('request-submit')).toBeVisible();
   await expect(w.getByTestId('wf-code')).toBeVisible(); // discount-code box (Epic has codes)
-  // The iframe grew with the form.
-  await expect.poll(async () => (await iframe.boundingBox())!.height, { timeout: 15_000 }).toBeGreaterThan(heightBefore + 100);
+  // The iframe is as tall as the widget with the form open, so nothing is cut off or scrolls inside.
+  const contentHeight = () => w.locator('html').evaluate((el) => el.scrollHeight);
+  await expect.poll(async () => (await iframe.boundingBox())!.height - (await contentHeight()), { timeout: 15_000 }).toBeGreaterThanOrEqual(-10);
+  expect((await iframe.boundingBox())!.height).toBeGreaterThanOrEqual(heightBefore);
   expect(sent).toEqual([]);
   expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([]);
 });
