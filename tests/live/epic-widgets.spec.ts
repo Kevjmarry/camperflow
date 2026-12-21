@@ -46,10 +46,12 @@ const widgetFrame = (page: Page) => page.frameLocator(`iframe[src*="${APP.replac
 async function openSite(page: Page, path: string) {
   const res = await page.goto(`${SITE}${path}`, { waitUntil: 'domcontentloaded' });
   expect(res?.status(), `${path} loads`).toBeLessThan(400);
-  // A cookie banner, if any, must not hide the widget: accept the minimum when it's there.
-  for (const name of [/Iba nevyhnutné|Odmietnuť|Only necessary|Reject/i]) {
-    const b = page.getByRole('button', { name }).first();
-    if (await b.isVisible({ timeout: 2_000 }).catch(() => false)) await b.click().catch(() => {});
+  // epicvans.sk shows its cookie banner a moment after load, over the widget: refuse all (a real
+  // guest closes it too). isVisible() doesn't wait, so wait for the button itself.
+  const refuse = page.getByRole('button', { name: /Odmietnuť všetko|Reject all|Odmietnuť|Iba nevyhnutné|Only necessary/i }).first();
+  if (await refuse.waitFor({ state: 'visible', timeout: 8_000 }).then(() => true, () => false)) {
+    await refuse.click();
+    await expect(page.locator('#evc-consent')).toBeHidden({ timeout: 5_000 }).catch(() => {});
   }
   const iframe = page.locator(`iframe[src*="/widget/${EPIC}"]`).first();
   await iframe.scrollIntoViewIfNeeded();
@@ -57,22 +59,31 @@ async function openSite(page: Page, path: string) {
   return { iframe, w: widgetFrame(page) };
 }
 
-/** Two free future days in the month calendar (pages forward past booked or closed months). */
+/** A free 7-night trip in the month calendar: every day from pickup to return free (Epic's minimum
+ *  stay is several days, so two neighbouring days are refused, rightly). Pages forward if needed. */
 async function freeDays(w: FrameLocator, after = ''): Promise<[string, string]> {
-  const shown = () => w.getByTestId('widget-day').evaluateAll((els, after) => {
+  const NIGHTS = 7;
+  const shown = () => w.getByTestId('widget-day').evaluateAll((els, [after, nights]) => {
     const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
     const min = after && after > tomorrow ? after : tomorrow;
-    return els.filter((e) => (e as HTMLElement).style.cursor === 'pointer' && (e.getAttribute('data-date') ?? '') > min)
-      .map((e) => e.getAttribute('data-date')!);
-  }, after);
-  let days = await shown();
+    const free = new Set(els.filter((e) => (e as HTMLElement).style.cursor === 'pointer' && (e.getAttribute('data-date') ?? '') > min)
+      .map((e) => e.getAttribute('data-date')!));
+    const plus = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+    for (const d of [...free].sort()) {
+      let ok = true;
+      for (let i = 1; i <= Number(nights) && ok; i++) ok = free.has(plus(d, i));
+      if (ok) return [d, plus(d, Number(nights))];
+    }
+    return [];
+  }, [after, String(NIGHTS)] as const);
+  let trip = await shown();
   const next = w.getByTestId('widget-month-next');
-  for (let i = 0; i < 14 && days.length < 2 && (await next.count()) && (await next.isEnabled()); i++) {
+  for (let i = 0; i < 14 && trip.length < 2 && (await next.count()) && (await next.isEnabled()); i++) {
     await next.click();
-    days = await shown();
+    trip = await shown();
   }
-  expect(days.length, 'two free days in the booking window').toBeGreaterThanOrEqual(2);
-  return [days[0], days[1]];
+  expect(trip.length, `a free ${NIGHTS}-night trip in the booking window`).toBe(2);
+  return [trip[0], trip[1]];
 }
 
 for (const p of PAGES) {
