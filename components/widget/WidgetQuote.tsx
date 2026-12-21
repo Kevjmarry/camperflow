@@ -1,5 +1,6 @@
 'use client'
 
+import { Fragment } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { quote, formatMoney, localName, type PricingData } from '@/lib/booking/pricing'
 import { cancellationTexts } from '@/lib/booking/cancellation'
@@ -22,7 +23,7 @@ interface Props {
   adults?: number | null
   childCount?: number | null
   packageSkip?: string[]
-  /** Extras the chosen package covers and the guest didn't add more of: shown at 0. */
+  /** The chosen package's parts (the guest didn't add more of): listed under the package line as included. */
   included?: { id: string; qty: number }[]
 }
 
@@ -56,7 +57,8 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
     <div data-testid="widget-quote" data-state="ok" data-total={q.total.toFixed(2)} role="status" style={box}>
       <div style={{ fontWeight: 600 }}>{t('title')}</div>
       {q.lines.map((l, i) => (
-        <div key={i} style={row} data-testid={`quote-line-${l.kind}`}>
+        <Fragment key={i}>
+        <div style={row} data-testid={`quote-line-${l.kind}`}>
           <span>
             {l.kind === 'rental'
               ? (q.unit === 'day' ? t('rentalDays', { count: q.units }) : t('rentalNights', { count: q.units }))
@@ -73,12 +75,13 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
           </span>
           <span>{money(l.amount)}</span>
         </div>
-      ))}
-      {q.lines.some((l) => l.kind === 'package') && (included ?? []).map((x) => (
-        <div key={`inc-${x.id}`} style={row} data-testid="quote-line-included" data-id={x.id}>
-          <span>{`${extraNames?.[x.id] ?? ''} × ${x.qty}`}</span>
-          <span>{money(0)}</span>
-        </div>
+        {l.kind === 'package' && (included ?? []).map((x) => (
+          <div key={`inc-${x.id}`} style={{ ...row, paddingLeft: 12, fontSize: 13, color: '#555' }} data-testid="quote-line-included" data-id={x.id}>
+            <span>{`· ${extraNames?.[x.id] ?? ''}${x.qty > 1 ? ` × ${x.qty}` : ''}`}</span>
+            <span>{t('inPackage')}</span>
+          </div>
+        ))}
+        </Fragment>
       ))}
       <div style={{ ...row, borderTop: '1px solid #e5e5e5', paddingTop: 6, fontWeight: 700 }}>
         <span>{t('total')}</span>

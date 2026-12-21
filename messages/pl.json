@@ -3405,6 +3405,7 @@
       "minStayDays": "Minimalny pobyt w tych dniach: {n, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}.",
       "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej",
       "extensionDays": "{name} × {pieces}: o {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} więcej",
+      "inPackage": "w cenie",
       "rebookDiscount": "Powracający gość −{percent}%",
       "kmUnlimited": "Nielimitowane km",
       "kmIncluded": "{km} km w cenie",
@@ -3464,6 +3465,7 @@
       "otherExtras": "Inne dodatki",
       "packageChoices": "Wybierz, co bierzesz z pakietem:",
       "extendNote": "W cenie na {included, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}}; Twoja podróż ma o {extra, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej",
+      "extendNoteDays": "W cenie na {included, plural, one {# dzień} other {# dni}}; Twoja podróż ma o {extra, plural, one {# dzień} other {# dni}} więcej",
       "unavailable": "Niestety niedostępne w wybranych datach",
       "rules": {
         "notWith": "Nie można zarezerwować razem z {name}",
