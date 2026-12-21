@@ -122,7 +122,8 @@ test('guests send return photos from the trip page; staff see them on the bookin
 
   // The page refreshes itself after sending; let that finish so it doesn't cancel the next navigation.
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
-  await page.goto(`/${LOCALE}/staff/bookings/${out.bookingId}`);
+  // WebKit can still cancel the navigation when that refresh lands late: try again until it loads.
+  await expect(async () => { await page.goto(`/${LOCALE}/staff/bookings/${out.bookingId}`); }).toPass({ timeout: 30_000 });
   const report = page.locator('[data-testid="guest-report"][data-kind="return_photos"]');
   await expect(report).toBeVisible({ timeout: 60_000 });
   await expect(report).toHaveAttribute('data-status', 'handled');
