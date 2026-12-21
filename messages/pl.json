@@ -3426,6 +3426,7 @@
       "packageTitle": "Pakiet",
       "packageNone": "Bez pakietu",
       "packageIncludes": "Zawiera: {items}",
+      "includedIn": "W cenie pakietu {name}",
       "extrasTitle": "Dodatki",
       "submit": "Wyślij prośbę o rezerwację",
       "submitting": "Wysyłanie…",

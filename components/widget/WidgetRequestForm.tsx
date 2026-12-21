@@ -160,7 +160,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const guests = nAdults + nChildren
   const seats = vehicleId ? options.seats?.[vehicleId] : undefined
   // Per-person extras are ticked, and come in one piece per guest.
-  const chosenExtras = Object.fromEntries(
+  const ownExtras = Object.fromEntries(
     visibleExtras
       .map((e) => {
         const n = e.required ? Math.max(1, extras[e.catalog_extra_id] ?? 1) : (extras[e.catalog_extra_id] ?? 0)
@@ -176,6 +176,17 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // Package parts the guest can leave out for these dates (optional, or included for fewer units).
   const skippable = chosenPackageRow && units > 0 ? chosenPackageRow.items.filter((i) => isSkippable(i, units)) : []
   const chosenSkip = packageSkip.filter((id) => skippable.some((i) => i.catalog_extra_id === id))
+  // Extras the chosen package covers (its parts not left out): pieces included. They show as
+  // "Included in …" and cost 0; they are sent as extras only when the guest wants more than the
+  // package gives (then only the extra pieces are charged), so stock is never counted twice.
+  const coveredBy: Record<string, number> = {}
+  for (const i of chosenPackageRow?.items ?? []) {
+    if (chosenSkip.includes(i.catalog_extra_id) || !visibleExtras.some((x) => x.catalog_extra_id === i.catalog_extra_id)) continue
+    coveredBy[i.catalog_extra_id] = (coveredBy[i.catalog_extra_id] ?? 0) + i.quantity * (i.per_person ? Math.max(1, guests) : 1)
+  }
+  const chosenExtras = Object.fromEntries(Object.entries(ownExtras).filter(([id, n]) => !(coveredBy[id] && n <= coveredBy[id])))
+  const includedOnly = Object.entries(coveredBy).filter(([id]) => !(chosenExtras[id] > 0))
+    .map(([id, qty]) => ({ id, qty }))
   const money = (n: number) => (pricing ? formatMoney(n, pricing.currency, locale) : '')
 
   // Extras phase 6 (migration 119): "needs" / "not with" rules over everything booked (standalone
@@ -189,7 +200,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const booked = new Set([...Object.keys(chosenExtras), ...packageParts])
   const offered = (id: string) => visibleExtras.some((x) => x.catalog_extra_id === id)
   const blockedNote = (x: { catalog_extra_id: string; requires?: string[] }): string | null => {
-    if (chosenExtras[x.catalog_extra_id] > 0) return null
+    if (chosenExtras[x.catalog_extra_id] > 0 || coveredBy[x.catalog_extra_id]) return null
     const c = conflictWith(rules, x.catalog_extra_id, booked)
     if (c) return t('request.rules.notWith', { name: extraName(c) })
     const missing = (x.requires ?? []).find((r) => ruleActive.has(r) && !booked.has(r) && !offered(r))
@@ -570,10 +581,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                   const desc = localName(x.description_i18n ?? null, locale)
                   const tick = x.per_person || x.required || x.max_quantity <= 1
                   const blocked = blockedNote(x)
+                  const inc = coveredBy[x.catalog_extra_id] ?? 0
                   return (
                     <div key={x.catalog_extra_id} data-testid={`extra-row-${x.catalog_extra_id}`}
                       data-unavailable={extraOut(x.catalog_extra_id) ? 'true' : 'false'} data-full={extraFull(x.catalog_extra_id) ? 'true' : 'false'}
-                      data-blocked={blocked ? 'true' : 'false'}
+                      data-blocked={blocked ? 'true' : 'false'} data-included={inc > 0 ? String(inc) : undefined}
                       style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, opacity: blocked ? 0.6 : 1 }}>
                       {x.photo_path && (
                         // eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size
@@ -584,6 +596,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                         {extraNames[x.catalog_extra_id]}
                         {x.per_person && <span style={{ fontSize: 12, color: '#888' }}> · {t('request.perGuest')}</span>}
                         {desc && <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{desc}</span>}
+                        {inc > 0 && chosenPackageRow && (
+                          <span data-testid={`extra-included-${x.catalog_extra_id}`} style={{ display: 'block', fontSize: 12, color: '#15803d', fontWeight: 600 }}>
+                            {t('request.includedIn', { name: localName(chosenPackageRow.name_i18n, locale) })}
+                          </span>
+                        )}
                         {x.needs_approval && <span data-testid="extra-on-request" style={{ display: 'block', fontSize: 12, color: '#888' }}>{t('request.rules.onRequest')}</span>}
                         {blocked && <span data-testid="extra-blocked-note" style={{ display: 'block', fontSize: 12, color: '#b45309' }}>{blocked}</span>}
                         {(extraOut(x.catalog_extra_id) || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))) && unavailableNote}
@@ -592,8 +609,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                         <input
                           id={`wf-extra-${x.catalog_extra_id}`}
                           data-testid={`extra-qty-${x.catalog_extra_id}`}
-                          type="checkbox" disabled={x.required || !!blocked || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))}
-                          checked={x.required || (extras[x.catalog_extra_id] ?? 0) > 0}
+                          type="checkbox" disabled={x.required || inc > 0 || !!blocked || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))}
+                          checked={x.required || inc > 0 || (extras[x.catalog_extra_id] ?? 0) > 0}
                           onChange={e => setExtra(x.catalog_extra_id, e.target.checked ? 1 : 0)}
                           style={{ width: 18, height: 18 }}
                         />
@@ -601,12 +618,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                         <input
                           id={`wf-extra-${x.catalog_extra_id}`}
                           data-testid={`extra-qty-${x.catalog_extra_id}`}
-                          type="number" inputMode="numeric" min={0} disabled={!!blocked}
-                          max={extraFull(x.catalog_extra_id) ? (extras[x.catalog_extra_id] ?? 0) : x.max_quantity}
-                          value={extras[x.catalog_extra_id] ?? 0}
+                          type="number" inputMode="numeric" min={inc} disabled={!!blocked}
+                          max={extraFull(x.catalog_extra_id) ? Math.max(inc, extras[x.catalog_extra_id] ?? 0) : Math.max(inc, x.max_quantity)}
+                          value={Math.max(inc, extras[x.catalog_extra_id] ?? 0)}
                           onChange={e => {
-                            const cap = extraFull(x.catalog_extra_id) ? (extras[x.catalog_extra_id] ?? 0) : x.max_quantity
-                            const n = Math.max(0, Math.min(cap, Math.floor(Number(e.target.value) || 0)))
+                            const cap = extraFull(x.catalog_extra_id) ? Math.max(inc, extras[x.catalog_extra_id] ?? 0) : Math.max(inc, x.max_quantity)
+                            const n = Math.max(inc, Math.min(cap, Math.floor(Number(e.target.value) || 0)))
                             setExtra(x.catalog_extra_id, n)
                           }}
                           style={{ ...INPUT_STYLE, width: 72, textAlign: 'center' }}
@@ -782,7 +799,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           {t('request.errors.dates_taken')}
         </p>
       ) : <WidgetQuote pricing={quotePricing} vehicleId={vehicleId} pickupDate={pickupDate} returnDate={returnDate}
-        extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames}
+        extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames} included={includedOnly}
         adults={nAdults || null} childCount={nChildren} packageSkip={chosenSkip} />}
 
       {pickupDate && isPayInFull(today, pickupDate, options.pay_in_full_days) && (

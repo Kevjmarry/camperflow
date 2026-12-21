@@ -22,9 +22,11 @@ interface Props {
   adults?: number | null
   childCount?: number | null
   packageSkip?: string[]
+  /** Extras the chosen package covers and the guest didn't add more of: shown at 0. */
+  included?: { id: string; qty: number }[]
 }
 
-export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate, extras, packageId, extraNames, adults, childCount, packageSkip }: Props) {
+export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate, extras, packageId, extraNames, adults, childCount, packageSkip, included }: Props) {
   const t = useTranslations('widget.quote')
   const locale = useLocale()
   if (!pricing || !vehicleId || !pickupDate || !returnDate) return null
@@ -70,6 +72,12 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
                   : `${localName(l.name, locale)}${l.kind === 'fee' && l.quantity > 1 ? ` × ${l.quantity}` : ''}`}
           </span>
           <span>{money(l.amount)}</span>
+        </div>
+      ))}
+      {q.lines.some((l) => l.kind === 'package') && (included ?? []).map((x) => (
+        <div key={`inc-${x.id}`} style={row} data-testid="quote-line-included" data-id={x.id}>
+          <span>{`${extraNames?.[x.id] ?? ''} × ${x.qty}`}</span>
+          <span>{money(0)}</span>
         </div>
       ))}
       <div style={{ ...row, borderTop: '1px solid #e5e5e5', paddingTop: 6, fontWeight: 700 }}>

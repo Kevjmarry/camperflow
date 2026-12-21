@@ -150,7 +150,7 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
     const tab = window.open('', '_blank')
     try {
       const res = await fetch('/api/staff/legal/contracts/preview', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ locale: docLocale, body }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ locale: docLocale, body, variant }),
       })
       if (!res.ok) { tab?.close(); setError(t('errors.preview')); return }
       const url = URL.createObjectURL(await res.blob())

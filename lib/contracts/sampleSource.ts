@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { sampleContractSource, type ContractSource } from './fields'
-import { hasPrice, type PricingData } from '@/lib/booking/pricing'
+import { hasPrice, quote, type PricingData } from '@/lib/booking/pricing'
 import { loadPricingData } from '@/lib/booking/loadPricing'
 
 const SAMPLE_NIGHTS = 12
@@ -17,15 +17,16 @@ export function sampleAmount(calc: string, amount: number): number {
 }
 
 /** The company's own items for the sample when none has a contract code: its first fee, first
- *  extra and first package (price-list order), named in the preview language. */
-export function sampleItems(charges: ChargeRow[], extraNames: Map<string, Record<string, string> | null>, locale: string) {
+ *  extra and first package (price-list order), named in the preview language. Extras whose catalog
+ *  item is switched off (`inactive`) are skipped, as the widget hides them. */
+export function sampleItems(charges: ChargeRow[], extraNames: Map<string, Record<string, string> | null>, locale: string, inactive: Set<string> = new Set()) {
   const name = (c: ChargeRow) => {
     const pickName = (n: Record<string, string> | null | undefined) => (n ? n[locale] || n.en || Object.values(n).find(Boolean) || '' : '')
     return pickName(c.name_i18n) || pickName(c.catalog_extra_id ? extraNames.get(c.catalog_extra_id) : null)
   }
   const out: { kind: Kind; name: string; amount: number }[] = []
   for (const kind of ['fee', 'extra', 'package'] as const) {
-    const c = charges.find((r) => r.kind === kind && r.calc !== 'percent' && name(r))
+    const c = charges.find((r) => r.kind === kind && r.calc !== 'percent' && !(r.catalog_extra_id && inactive.has(r.catalog_extra_id)) && name(r))
     if (c) out.push({ kind, name: name(c), amount: sampleAmount(c.calc, Number(c.amount)) })
   }
   return out
@@ -37,12 +38,27 @@ export function firstOpenPickup(data: PricingData, vehicleIds: string[], blocks:
   const start = Date.UTC(from.getUTCFullYear(), from.getUTCMonth(), from.getUTCDate())
   for (let d = 0; d < 366; d++) {
     const t = start + d * DAY
-    const days = Array.from({ length: SAMPLE_NIGHTS }, (_, i) => new Date(t + i * DAY).toISOString().slice(0, 10))
-    const open = vehicleIds.some((v) => days.every((day) => hasPrice(data, v, day))
-      && !blocks.some((b) => b.vehicle_id === v && Date.parse(b.start_at) < t + (SAMPLE_NIGHTS + 1) * DAY && Date.parse(b.end_at) > t))
-    if (open) return new Date(t + 10 * 3_600_000)
+    if (openVanOn(data, vehicleIds, blocks, new Date(t))) return new Date(t + 10 * 3_600_000)
   }
   return null
+}
+
+/** The first van with a price on every night of the sample stay from this day and no closed or
+ *  blocked period in it, or null. */
+export function openVanOn(data: PricingData, vehicleIds: string[], blocks: { vehicle_id: string; start_at: string; end_at: string }[], day: Date): string | null {
+  const t = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate())
+  const days = Array.from({ length: SAMPLE_NIGHTS }, (_, i) => new Date(t + i * DAY).toISOString().slice(0, 10))
+  return vehicleIds.find((v) => days.every((x) => hasPrice(data, v, x))
+    && !blocks.some((b) => b.vehicle_id === v && Date.parse(b.start_at) < t + (SAMPLE_NIGHTS + 1) * DAY && Date.parse(b.end_at) > t)) ?? null
+}
+
+/** The rental line of the sample stay at the company's own prices for this van, or null. */
+export function sampleRental(data: PricingData, vehicleId: string, pickup: Date): { qty: number; amount: number } | null {
+  const from = pickup.toISOString().slice(0, 10)
+  const to = new Date(Date.parse(from) + SAMPLE_NIGHTS * DAY).toISOString().slice(0, 10)
+  const q = quote(data, { vehicleId, pickupDate: from, returnDate: to })
+  const r = q.ok ? q.lines.find((l) => l.kind === 'rental') : undefined
+  return r ? { qty: q.ok ? q.units : SAMPLE_NIGHTS, amount: r.amount } : null
 }
 
 // A made-up booking for previewing a contract template, filled with the company's own contract
@@ -74,12 +90,14 @@ export async function companySampleSource(supabase: SupabaseClient, companyId: s
     const [all, extras] = await Promise.all([
       supabase.from('booking_charges').select('kind, name_i18n, catalog_extra_id, calc, amount')
         .eq('company_id', companyId).eq('active', true).order('sort_order'),
-      supabase.from('extras').select('id, name_i18n').eq('company_id', companyId),
+      supabase.from('extras').select('id, name_i18n, active').eq('company_id', companyId),
     ])
     items = sampleItems((all.data ?? []) as ChargeRow[],
-      new Map((extras.data ?? []).map((e) => [e.id as string, e.name_i18n as Record<string, string> | null])), locale)
+      new Map((extras.data ?? []).map((e) => [e.id as string, e.name_i18n as Record<string, string> | null])), locale,
+      new Set((extras.data ?? []).filter((e) => e.active === false).map((e) => e.id as string)))
   }
   let pickup: Date | undefined
+  let rental: { qty: number; amount: number } | null = null
   const [pricing, vans, blocks] = await Promise.all([
     loadPricingData(supabase, companyId),
     supabase.from('vehicles').select('id').eq('company_id', companyId).eq('lifecycle_status', 'active'),
@@ -88,8 +106,16 @@ export async function companySampleSource(supabase: SupabaseClient, companyId: s
   if (pricing && pricing.rates.length && vans.data?.length) {
     pickup = firstOpenPickup(pricing, vans.data.map((v) => v.id as string),
       (blocks.data ?? []) as { vehicle_id: string; start_at: string; end_at: string }[], new Date(Date.now() + 14 * DAY)) ?? undefined
+    // The rental at the company's own prices, for a van that is open on those dates.
+    const van = pickup ? openVanOn(pricing, vans.data.map((v) => v.id as string),
+      (blocks.data ?? []) as { vehicle_id: string; start_at: string; end_at: string }[], pickup) : null
+    if (van && pickup) rental = sampleRental(pricing, van, pickup)
   }
   const src = sampleContractSource(locale, timeZone, { charges: own, items, pickup })
+  if (rental) {
+    src.lines = src.lines.map((l) => (l.kind === 'rental' ? { ...l, qty: rental!.qty, amount: rental!.amount } : l))
+    src.total = null // the lines add up
+  }
   // The preview shows the company's own details (Company page) where it has them.
   const { data: company } = await supabase
     .from('companies').select('name, address, email, registration_id, vat_id').eq('id', companyId).maybeSingle()

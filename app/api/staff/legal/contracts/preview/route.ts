@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 })
   }
 
-  const input = (await request.json().catch(() => null)) as { locale?: unknown; body?: unknown } | null
+  const input = (await request.json().catch(() => null)) as { locale?: unknown; body?: unknown; variant?: unknown } | null
   const body = typeof input?.body === 'string' ? input.body : ''
   if (!isTermsLocale(input?.locale) || body.trim().length < 1 || body.length > TEMPLATE_MAX) {
     return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
@@ -35,6 +35,8 @@ export async function POST(request: Request) {
 
   const locale = input!.locale as string
   const src = await companySampleSource(supabase, profile.company_id, locale)
+  // A Company template previews the sample company as the renter (as the lawyer review pack does).
+  if (input?.variant === 'company' && src.renter) src.renter.renter_type = 'company'
 
   // {{terms.version}} / {{terms.effective_date}}: the company's current T&C in the template's
   // language, else in its default guest language (noted in the footer), so the preview shows what
