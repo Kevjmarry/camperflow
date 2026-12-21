@@ -3577,6 +3577,8 @@
       "return": "Vrátenie v"
     },
     "pickStart": "Ťuknite na deň vyzdvihnutia a potom na deň vrátenia.",
+    "clearDates": "Zrušiť dátumy",
+    "startAgain": "Alebo ťuknite na ľubovoľný deň a začnite znova.",
     "chosenNights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
     "chosenDays": "{count, plural, one {# deň} few {# dni} other {# dní}}"
   },

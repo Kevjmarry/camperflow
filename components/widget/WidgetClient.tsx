@@ -144,7 +144,23 @@ export default function WidgetClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Undo a wrong choice: empty the calendar and the form dates (Epic, 2026-12-21).
+  const clearDates = useCallback(() => {
+    setRangeSelection(null)
+    setPrefill(p => ({ vehicleId: p?.vehicleId ?? '', pickupDate: '', returnDate: undefined, seq: (p?.seq ?? 0) + 1, quiet: true }))
+  }, [])
+
   const handleDayClick = useCallback((vehicleId: string, dateStr: string) => {
+    // Tapping the chosen pickup day again (no return yet) unselects it.
+    if (
+      rangeSelection !== null &&
+      rangeSelection.vehicleId === vehicleId &&
+      !rangeSelection.returnDate &&
+      dateStr === rangeSelection.pickupDate
+    ) {
+      clearDates()
+      return
+    }
     // Second click: same vehicle, no return date yet, clicked day is strictly later
     if (
       rangeSelection !== null &&
@@ -163,7 +179,7 @@ export default function WidgetClient({
     const newRange = { vehicleId, pickupDate: dateStr }
     setRangeSelection(newRange)
     setPrefill(p => ({ vehicleId, pickupDate: dateStr, returnDate: undefined, seq: (p?.seq ?? 0) + 1, quiet: true }))
-  }, [rangeSelection])
+  }, [rangeSelection, clearDates])
   // Dates typed in the form: highlight them in the calendar (no prefill back to the form, so no loop),
   // and move the timeline to them. Dates that came from a tap on the timeline don't move it.
   const rangeRef = useRef(rangeSelection)
@@ -297,6 +313,19 @@ export default function WidgetClient({
           </p>
         )
       })()}
+
+      {/* Any day chosen: a way back, and how to start again by tapping. */}
+      {rangeSelection && mode !== 'search' && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 6 }}>
+          <button type="button" data-testid="widget-clear-dates" onClick={clearDates}
+            style={{ padding: '6px 12px', fontSize: 13, fontWeight: 500, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', color: '#374151', cursor: 'pointer', fontFamily: 'inherit' }}>
+            {t('clearDates')}
+          </button>
+          {rangeSelection.returnDate && (
+            <span data-testid="widget-start-again" style={{ fontSize: 12, color: '#6b7280' }}>{t('startAgain')}</span>
+          )}
+        </div>
+      )}
 
       {/* After the first tap: say what to do next instead of scrolling away from the calendar. */}
       {rangeSelection && !rangeSelection.returnDate && (

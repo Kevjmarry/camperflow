@@ -3577,6 +3577,8 @@
       "return": "Return at"
     },
     "pickStart": "Tap your pickup day, then your return day.",
+    "clearDates": "Clear dates",
+    "startAgain": "Or tap any day to start again.",
     "chosenNights": "{count, plural, one {# night} other {# nights}}",
     "chosenDays": "{count, plural, one {# day} other {# days}}"
   },

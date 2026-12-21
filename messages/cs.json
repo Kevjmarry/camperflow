@@ -3577,6 +3577,8 @@
       "return": "Vrácení v"
     },
     "pickStart": "Klepněte na den vyzvednutí a pak na den vrácení.",
+    "clearDates": "Zrušit data",
+    "startAgain": "Nebo klepněte na libovolný den a začněte znovu.",
     "chosenNights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
     "chosenDays": "{count, plural, one {# den} few {# dny} other {# dní}}"
   },

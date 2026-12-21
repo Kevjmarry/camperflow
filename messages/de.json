@@ -3577,6 +3577,8 @@
       "return": "Rückgabe in"
     },
     "pickStart": "Tippen Sie auf den Abholtag und dann auf den Rückgabetag.",
+    "clearDates": "Daten löschen",
+    "startAgain": "Oder tippen Sie auf einen beliebigen Tag, um neu zu beginnen.",
     "chosenNights": "{count, plural, one {# Nacht} other {# Nächte}}",
     "chosenDays": "{count, plural, one {# Tag} other {# Tage}}"
   },

@@ -111,3 +111,50 @@ test('phone: hint before the first tap; no second send button', async ({ page })
   await expect(page.getByTestId('request-submit')).toBeVisible();
   await expect(page.getByTestId('request-submit-end')).toBeHidden();
 });
+
+// A wrong tap can be undone (Epic, 2026-12-21): "Clear dates" empties the calendar and the form;
+// tapping the chosen pickup day again unselects it.
+test('phone: clear dates after both taps; tapping the pickup day again unselects it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleIds[0]}`);
+  await expect(page.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
+  const free = () => page.getByTestId('widget-day').evaluateAll((els) => {
+    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    return els.filter((e) => (e as HTMLElement).style.cursor === 'pointer' && (e.getAttribute('data-date') ?? '') > tomorrow)
+      .map((e) => e.getAttribute('data-date')!);
+  });
+  let days = await free();
+  const next = page.getByTestId('widget-month-next');
+  for (let i = 0; i < 12 && days.length < 2 && (await next.count()) && (await next.isEnabled()); i++) {
+    await next.click();
+    days = await free();
+  }
+  expect(days.length, 'two free days within the booking window').toBeGreaterThanOrEqual(2);
+  const [from, to] = days;
+  const day = (d: string) => page.locator(`[data-testid="widget-day"][data-date="${d}"]`);
+
+  // Pickup tapped, then tapped again: unselected, the start hint is back.
+  await day(from).click();
+  await expect(page.getByTestId('widget-pick-return')).toBeVisible();
+  await expect(page.getByTestId('widget-clear-dates')).toHaveText('Clear dates');
+  await day(from).click();
+  await expect(page.getByTestId('widget-pick-return')).toBeHidden();
+  await expect(page.getByTestId('widget-pick-start')).toBeVisible();
+  await expect(page.getByTestId('widget-clear-dates')).toBeHidden();
+
+  // Both days, then "Clear dates": calendar and form dates empty.
+  await day(from).click();
+  await day(to).click();
+  await expect(page.getByTestId('widget-chosen')).toBeVisible();
+  await expect(page.locator('#wf-pickup')).toHaveValue(from, { timeout: 30_000 });
+  await expect(page.getByTestId('widget-start-again')).toHaveText('Or tap any day to start again.');
+  await page.getByTestId('widget-clear-dates').click();
+  await expect(page.getByTestId('widget-chosen')).toBeHidden();
+  await expect(page.getByTestId('widget-pick-start')).toBeVisible();
+  await expect(page.locator('#wf-pickup')).toHaveValue('');
+  await expect(page.locator('#wf-return')).toHaveValue('');
+
+  // A new choice works straight away.
+  await day(from).click();
+  await expect(page.getByTestId('widget-pick-return')).toBeVisible();
+});

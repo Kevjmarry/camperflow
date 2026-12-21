@@ -144,7 +144,7 @@ export default function WidgetCalendar({
     if (!onDayClick) return
     if (dateStr < todayStr) return
     if (isBooked(dateStr) || isBlocked(dateStr)) return
-    if (awaitingReturn && dateStr <= pickupStr!) return
+    if (awaitingReturn && dateStr < pickupStr!) return // the pickup day itself: unselects it
     onDayClick(vehicle.id, dateStr)
   }
 
