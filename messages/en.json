@@ -3405,6 +3405,7 @@
       "minStayDays": "Minimum stay for these dates: {n, plural, one {# day} other {# days}}.",
       "extensionNights": "{name} × {pieces}: {count, plural, one {# more night} other {# more nights}}",
       "extensionDays": "{name} × {pieces}: {count, plural, one {# more day} other {# more days}}",
+      "inPackage": "included",
       "rebookDiscount": "Returning guest −{percent}%",
       "kmUnlimited": "Unlimited km",
       "kmIncluded": "{km} km included",

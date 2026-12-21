@@ -3405,6 +3405,7 @@
       "minStayDays": "Minimalny pobyt w tych dniach: {n, plural, one {# dzień} few {# dni} many {# dni} other {# dni}}.",
       "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noce} many {# nocy} other {# nocy}} więcej",
       "extensionDays": "{name} × {pieces}: o {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} więcej",
+      "inPackage": "w cenie",
       "rebookDiscount": "Powracający gość −{percent}%",
       "kmUnlimited": "Nielimitowane km",
       "kmIncluded": "{km} km w cenie",

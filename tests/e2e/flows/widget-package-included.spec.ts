@@ -107,12 +107,14 @@ test('a package\'s extras show as included, ticked, locked and at 0; no package 
   await expect(page.getByTestId(`extra-qty-${other}`)).toBeEnabled();
   await expect(page.getByTestId(`extra-included-${other}`)).toHaveCount(0);
 
-  // Price summary (when the van has a price for these dates): the bed line at 0, no charged bed line.
+  // Price summary (when the van has a price for these dates): the package's parts listed under it
+  // as "included" (the package-only device too), no charged bed line.
   const quote = page.getByTestId('widget-quote');
   if (await quote.isVisible({ timeout: 15_000 }).catch(() => false) && (await quote.getAttribute('data-state')) === 'ok') {
     const inc = quote.locator(`[data-testid="quote-line-included"][data-id="${bed}"]`);
     await expect(inc).toContainText(`E2E-PKGINC-bed-${RUN} × 2`);
-    await expect(inc).toContainText(/0[.,]00/);
+    await expect(inc).toContainText('included');
+    await expect(quote.locator(`[data-testid="quote-line-included"][data-id="${dev}"]`)).toContainText(`E2E-PKGINC-dev-${RUN}`);
     await expect(quote.getByTestId('quote-line-extra')).toHaveCount(0);
     await expect(quote.getByTestId('quote-line-package')).toHaveCount(1);
   }

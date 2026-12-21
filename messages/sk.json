@@ -3405,6 +3405,7 @@
       "minStayDays": "Minimálny pobyt pre tieto dátumy: {n, plural, one {# deň} few {# dni} other {# dní}}.",
       "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noci} other {# nocí}} viac",
       "extensionDays": "{name} × {pieces}: o {count, plural, one {# deň} few {# dni} other {# dní}} viac",
+      "inPackage": "v cene",
       "rebookDiscount": "Vracajúci sa hosť −{percent} %",
       "kmUnlimited": "Neobmedzené km",
       "kmIncluded": "{km} km v cene",

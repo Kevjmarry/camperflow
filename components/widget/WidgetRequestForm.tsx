@@ -141,7 +141,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     const e = options.extras.find((x) => x.catalog_extra_id === id) ?? options.rule_names?.[id]
     return (e && (localName(e.name_i18n, locale) || e.name)) || ''
   }
-  const extraNames = Object.fromEntries(options.extras.map((e) => [e.catalog_extra_id, extraName(e.catalog_extra_id)]))
+  // Also package-only parts (named in rule_names since migration 201).
+  const extraNames = Object.fromEntries([...options.extras.map((e) => e.catalog_extra_id), ...Object.keys(options.rule_names ?? {})]
+    .map((id) => [id, extraName(id)]))
 
   // Only what the chosen vehicle offers, and (migration 192) what can be booked for this many nights.
   const stayNights = pickupDate && returnDate && returnDate > pickupDate
@@ -185,8 +187,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     coveredBy[i.catalog_extra_id] = (coveredBy[i.catalog_extra_id] ?? 0) + i.quantity * (i.per_person ? Math.max(1, guests) : 1)
   }
   const chosenExtras = Object.fromEntries(Object.entries(ownExtras).filter(([id, n]) => !(coveredBy[id] && n <= coveredBy[id])))
-  const includedOnly = Object.entries(coveredBy).filter(([id]) => !(chosenExtras[id] > 0))
-    .map(([id, qty]) => ({ id, qty }))
+  // Price summary: every part of the chosen package (left-out ones excluded) is listed under it,
+  // package-only ones too; a part the guest added more of shows as its own extra line instead.
+  const packagePartsInQuote = (chosenPackageRow?.items ?? [])
+    .filter((i) => !chosenSkip.includes(i.catalog_extra_id) && !(chosenExtras[i.catalog_extra_id] > 0))
+    .map((i) => ({ id: i.catalog_extra_id, qty: i.quantity * (i.per_person ? Math.max(1, guests) : 1) }))
   const money = (n: number) => (pricing ? formatMoney(n, pricing.currency, locale) : '')
 
   // Extras phase 6 (migration 119): "needs" / "not with" rules over everything booked (standalone
@@ -799,7 +804,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           {t('request.errors.dates_taken')}
         </p>
       ) : <WidgetQuote pricing={quotePricing} vehicleId={vehicleId} pickupDate={pickupDate} returnDate={returnDate}
-        extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames} included={includedOnly}
+        extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames} included={packagePartsInQuote}
         adults={nAdults || null} childCount={nChildren} packageSkip={chosenSkip} />}
 
       {pickupDate && isPayInFull(today, pickupDate, options.pay_in_full_days) && (
