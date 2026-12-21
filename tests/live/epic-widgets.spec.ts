@@ -1,0 +1,224 @@
+import { test, expect, type Page, type FrameLocator } from '@playwright/test';
+
+// Live check of the EpicVans booking widgets (Kevin, 2026-12-21): the real site epicvans.sk with the
+// live CamperFlow widget in its iframes, on Pixel 7, iPhone 13 and desktop. READ-ONLY: no request,
+// enquiry or voucher is ever sent (those calls are blocked below) and no code is typed, so Epic's
+// data is not touched. Checks: every page shows its widget, the calendar picks, unselects and clears
+// dates, the form opens with prices, the iframe grows with it, VIP + "Starlink bez limitu" follows the
+// seasons (offered in March, not in July), the discount-code box is there.
+
+const SITE = 'https://epicvans.sk';
+const APP = 'https://app.camperflow.io';
+const EPIC = '4063a887-f41f-4200-bf93-9eceeb7123d6';
+const DUCATO = '2498efab-6181-4849-9735-a94f98d20c9a';
+const VIP = '171cd02f-83d5-4fc7-9076-c315a2a262e8';
+const STARLINK = '5375d453-0888-447a-87f1-cdbe96339688';
+const STARLINK_UNLIMITED = 'e5ca192a-8886-44db-b4d2-cd23b2eb7c06';
+
+const PAGES: { path: string; vehicle?: string; lang: 'sk' | 'en' }[] = [
+  { path: '/rezervacia', lang: 'sk' },
+  { path: '/prenajom-karavanu/fiat-ducato-250', vehicle: DUCATO, lang: 'sk' },
+  { path: '/prenajom-karavanu/laika-kosmo-h-1319', vehicle: 'b40c7c27-1aac-40b3-80fb-5c52a43538d8', lang: 'sk' },
+  { path: '/prenajom-karavanu/rimor-kilig-73-plus', vehicle: '9abe71c0-b97a-4c2f-be43-67ec8b294b40', lang: 'sk' },
+  { path: '/prenajom-karavanu/rimor-kilig-78-plus', vehicle: '9298fb4e-9d71-4bcd-aee1-2bd04f7210bf', lang: 'sk' },
+  { path: '/en/booking', lang: 'en' },
+  { path: '/en/motorhome-rental/fiat-ducato-250', vehicle: DUCATO, lang: 'en' },
+  { path: '/en/motorhome-rental/laika-kosmo-h-1319', vehicle: 'b40c7c27-1aac-40b3-80fb-5c52a43538d8', lang: 'en' },
+  { path: '/en/motorhome-rental/rimor-kilig-73-plus', vehicle: '9abe71c0-b97a-4c2f-be43-67ec8b294b40', lang: 'en' },
+  { path: '/en/motorhome-rental/rimor-kilig-78-plus', vehicle: '9298fb4e-9d71-4bcd-aee1-2bd04f7210bf', lang: 'en' },
+];
+
+/** Never send anything to Epic: block every widget send, and fail loudly if one is tried. */
+async function guard(page: Page) {
+  const sent: string[] = [];
+  await page.route(/app\.camperflow\.io\/api\/widget\//, (route) => {
+    if (route.request().method() !== 'GET') { sent.push(route.request().url()); return route.abort(); }
+    return route.continue();
+  });
+  await page.route(/\/rest\/v1\/rpc\/(check_discount_code|check_voucher_code)/, (route) => route.abort());
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  return { sent, errors };
+}
+
+const widgetFrame = (page: Page) => page.frameLocator(`iframe[src*="${APP.replace('https://', '')}/"][src*="/widget/${EPIC}"]`);
+
+async function openSite(page: Page, path: string) {
+  const res = await page.goto(`${SITE}${path}`, { waitUntil: 'domcontentloaded' });
+  expect(res?.status(), `${path} loads`).toBeLessThan(400);
+  // A cookie banner, if any, must not hide the widget: accept the minimum when it's there.
+  for (const name of [/Iba nevyhnutné|Odmietnuť|Only necessary|Reject/i]) {
+    const b = page.getByRole('button', { name }).first();
+    if (await b.isVisible({ timeout: 2_000 }).catch(() => false)) await b.click().catch(() => {});
+  }
+  const iframe = page.locator(`iframe[src*="/widget/${EPIC}"]`).first();
+  await iframe.scrollIntoViewIfNeeded();
+  await expect(iframe).toBeVisible({ timeout: 60_000 });
+  return { iframe, w: widgetFrame(page) };
+}
+
+/** Two free future days in the month calendar (pages forward past booked or closed months). */
+async function freeDays(w: FrameLocator, after = ''): Promise<[string, string]> {
+  const shown = () => w.getByTestId('widget-day').evaluateAll((els, after) => {
+    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    const min = after && after > tomorrow ? after : tomorrow;
+    return els.filter((e) => (e as HTMLElement).style.cursor === 'pointer' && (e.getAttribute('data-date') ?? '') > min)
+      .map((e) => e.getAttribute('data-date')!);
+  }, after);
+  let days = await shown();
+  const next = w.getByTestId('widget-month-next');
+  for (let i = 0; i < 14 && days.length < 2 && (await next.count()) && (await next.isEnabled()); i++) {
+    await next.click();
+    days = await shown();
+  }
+  expect(days.length, 'two free days in the booking window').toBeGreaterThanOrEqual(2);
+  return [days[0], days[1]];
+}
+
+for (const p of PAGES) {
+  test(`${p.path}: the widget shows, framed and sized by the site, no errors`, async ({ page }) => {
+    const { sent, errors } = await guard(page);
+    const { iframe, w } = await openSite(page, p.path);
+    const src = (await iframe.getAttribute('src')) ?? '';
+    expect(src).toContain(`${APP}/${p.lang}/widget/${EPIC}`);
+    if (p.vehicle) expect(src).toContain(`vehicles=${p.vehicle}`);
+    await expect(w.getByTestId('widget-root')).toBeVisible({ timeout: 60_000 });
+    // Calendar (one van, or a phone) or the all-vans timeline.
+    await expect(w.getByTestId('widget-calendar').or(w.getByTestId('widget-timeline')).first()).toBeVisible({ timeout: 60_000 });
+    await expect(w.getByTestId('widget-pick-start')).toBeVisible();
+    // The site gives the iframe the widget's height (no inner scroll box of a few px).
+    const box = await iframe.boundingBox();
+    expect(box!.height, 'iframe height follows the widget').toBeGreaterThan(300);
+    expect(sent).toEqual([]);
+    expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([]);
+  });
+}
+
+test('van page: tap pickup, tap it again to unselect, choose both days, clear dates, choose again; the form opens with a price', async ({ page }) => {
+  const { sent, errors } = await guard(page);
+  const { iframe, w } = await openSite(page, '/prenajom-karavanu/fiat-ducato-250');
+  await expect(w.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
+  const [from, to] = await freeDays(w);
+  const day = (d: string) => w.locator(`[data-testid="widget-day"][data-date="${d}"]`);
+
+  await day(from).click();
+  await expect(w.getByTestId('widget-pick-return')).toBeVisible();
+  await expect(w.getByTestId('widget-clear-dates')).toBeVisible();
+  await day(from).click(); // second tap on the same day: unselected
+  await expect(w.getByTestId('widget-pick-start')).toBeVisible();
+  await expect(w.getByTestId('widget-pick-return')).toHaveCount(0);
+
+  await day(from).click();
+  await day(to).click();
+  await expect(w.getByTestId('widget-chosen')).toBeVisible();
+  await expect(w.getByTestId('widget-start-again')).toBeVisible();
+  await expect(w.locator('#wf-pickup')).toHaveValue(from, { timeout: 30_000 });
+  await expect(w.locator('#wf-return')).toHaveValue(to);
+  await w.getByTestId('widget-clear-dates').click();
+  await expect(w.getByTestId('widget-chosen')).toHaveCount(0);
+  await expect(w.locator('#wf-pickup')).toHaveValue('');
+
+  // Choose again: the form is open, has a price and the send button (not pressed).
+  const heightBefore = (await iframe.boundingBox())!.height;
+  await day(from).click();
+  await day(to).click();
+  await expect(w.getByTestId('request-form')).toBeVisible({ timeout: 30_000 });
+  await expect(w.getByTestId('quote-total').first()).toBeVisible({ timeout: 30_000 });
+  await expect(w.getByTestId('quote-total').first()).toContainText('€');
+  await expect(w.getByTestId('request-submit')).toBeVisible();
+  await expect(w.getByTestId('wf-code')).toBeVisible(); // discount-code box (Epic has codes)
+  // The iframe grew with the form.
+  await expect.poll(async () => (await iframe.boundingBox())!.height, { timeout: 15_000 }).toBeGreaterThan(heightBefore + 100);
+  expect(sent).toEqual([]);
+  expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([]);
+});
+
+/** Pickup on a free week in the given month (2027), typed in the form; false when none is free. */
+async function datesIn(w: FrameLocator, month: number): Promise<boolean> {
+  for (const startDay of [8, 15, 1, 22]) {
+    const from = `2027-${String(month).padStart(2, '0')}-${String(startDay).padStart(2, '0')}`;
+    const to = `2027-${String(month).padStart(2, '0')}-${String(startDay + 6).padStart(2, '0')}`;
+    await w.locator('#wf-pickup').fill(from);
+    await w.locator('#wf-return').fill(to);
+    await w.locator('#wf-return').blur();
+    await w.getByTestId('quote-total').first().waitFor({ timeout: 10_000 }).catch(() => {});
+    if (!(await w.getByTestId('wf-dates-taken').isVisible().catch(() => false))) return true;
+  }
+  return false;
+}
+
+test('VIP and "Starlink bez limitu": offered with VIP + Starlink in March, not offered in July', async ({ page }) => {
+  const { sent, errors } = await guard(page);
+  const { w } = await openSite(page, '/prenajom-karavanu/fiat-ducato-250');
+  await expect(w.getByTestId('widget-root')).toBeVisible({ timeout: 60_000 });
+  await w.getByRole('button', { name: /Overiť dostupnosť|Rezerv|Dopyt|Request/i }).first().click();
+  await expect(w.getByTestId('request-form')).toBeVisible({ timeout: 30_000 });
+
+  // March 2027 (Nízka sezóna).
+  test.skip(!(await datesIn(w, 3)), 'no free week in March 2027 on the Ducato');
+  const unlimited = w.getByTestId(`extra-row-${STARLINK_UNLIMITED}`);
+  await expect(unlimited, 'offered in March').toBeVisible({ timeout: 30_000 });
+  await expect(unlimited).toHaveAttribute('data-blocked', 'true'); // needs Starlink: not without VIP
+  const totalNoVip = await w.getByTestId('quote-total').first().textContent();
+
+  await w.getByTestId(`package-${VIP}`).check();
+  const take = w.getByTestId(`package-take-${STARLINK}`);
+  if (await take.count()) await take.check();
+  await expect(unlimited).toHaveAttribute('data-blocked', 'false', { timeout: 15_000 });
+  await expect(w.getByTestId('quote-total').first()).not.toHaveText(totalNoVip ?? '', { timeout: 15_000 }); // VIP priced
+  const withVip = await w.getByTestId('quote-total').first().textContent();
+  await w.getByTestId(`extra-qty-${STARLINK_UNLIMITED}`).check();
+  await expect(w.getByTestId('quote-total').first()).not.toHaveText(withVip ?? '', { timeout: 15_000 }); // +€50
+  await w.getByTestId(`extra-qty-${STARLINK_UNLIMITED}`).uncheck();
+
+  // July 2027 (Vysoká sezóna): the option is not offered.
+  test.skip(!(await datesIn(w, 7)), 'no free week in July 2027 on the Ducato');
+  await expect(unlimited, 'not offered in July').toHaveCount(0, { timeout: 15_000 });
+  expect(sent).toEqual([]);
+  expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([]);
+});
+
+test('all vans (Rezervácia): the van chosen in the form is highlighted with its dates; send buttons there, not pressed', async ({ page }) => {
+  const { sent, errors } = await guard(page);
+  const { w } = await openSite(page, '/rezervacia');
+  await expect(w.getByTestId('widget-root')).toBeVisible({ timeout: 60_000 });
+  const phone = !!(page.viewportSize() && page.viewportSize()!.width <= 640);
+  if (phone) {
+    // Phones: a van picker over a month calendar.
+    await expect(w.getByTestId('widget-phone-van')).toBeVisible({ timeout: 60_000 });
+    await w.getByTestId('widget-phone-van').selectOption(DUCATO);
+    const [from, to] = await freeDays(w);
+    await w.locator(`[data-testid="widget-day"][data-date="${from}"]`).click();
+    await w.locator(`[data-testid="widget-day"][data-date="${to}"]`).click();
+    await expect(w.getByTestId('widget-chosen')).toBeVisible();
+    await expect(w.getByTestId('request-submit')).toBeVisible({ timeout: 30_000 });
+  } else {
+    await expect(w.getByTestId('widget-timeline')).toBeVisible({ timeout: 60_000 });
+    await expect(w.getByTestId('timeline-month')).toBeVisible();
+    await w.getByRole('button', { name: /Overiť dostupnosť|Rezerv|Dopyt|Request/i }).first().click();
+    await expect(w.getByTestId('request-form')).toBeVisible({ timeout: 30_000 });
+    const vehicle = w.locator('#wf-vehicle');
+    if (await vehicle.count()) await vehicle.selectOption(DUCATO);
+    const free = await datesIn(w, 4);
+    test.skip(!free, 'no free week in April 2027 on the Ducato');
+    await expect(w.locator(`[data-testid="timeline-selection"][data-vehicle="${DUCATO}"]`)).toBeVisible({ timeout: 15_000 });
+    await expect(w.getByTestId('widget-chosen')).toBeVisible();
+    await expect(w.getByTestId('request-submit-end')).toBeVisible(); // second send button at the end of the form
+  }
+  expect(sent).toEqual([]);
+  expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([]);
+});
+
+test('the widget itself (app.camperflow.io) can be framed by any site and answers fast', async ({ request }) => {
+  for (const lang of ['sk', 'en']) {
+    const t0 = Date.now();
+    const res = await request.get(`${APP}/${lang}/widget/${EPIC}?color=ceab6a`);
+    expect(res.status()).toBe(200);
+    expect(Date.now() - t0, 'widget page answers within 8 s').toBeLessThan(8_000);
+    const h = res.headers();
+    expect(h['x-frame-options'], 'no X-Frame-Options').toBeUndefined();
+    expect(h['content-security-policy'] ?? '', 'no frame-ancestors limit').not.toContain('frame-ancestors');
+  }
+  const loader = await request.get(`${APP}/widget.js`);
+  expect(loader.status()).toBe(200);
+});
