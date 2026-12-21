@@ -3746,6 +3746,7 @@
         "nightsRange": "tylko dla {min}–{max} nocy",
         "nightsFrom": "tylko od {n} nocy",
         "nightsUpTo": "tylko do {n} nocy",
+        "seasons": "tylko {names}",
         "freeFrom": "gratis od {n} nocy",
         "unlimitedKm": "daje nielimitowane km"
       },
@@ -3756,6 +3757,7 @@
         "freeFrom": "Gratis od (nocy)",
         "weekendHoliday": "Naliczaj za każdy odbiór lub zwrot w weekend lub święto",
         "unlimitedKm": "Daje nielimitowane km",
+        "seasons": "Tylko gdy odbiór wypada w tych sezonach (nic nie zaznaczone = cały rok)",
         "help": "Puste = bez limitu. Goście, których pobyt jest poza tym zakresem nocy, nie widzą tej pozycji."
       }
     },
@@ -4525,14 +4527,16 @@
       "insert": "Kliknij pole, aby wstawić je w miejscu kursora:",
       "extras": "Twoje dodatki, pakiety i opłaty według kodu umowy ze strony Cennik: '{{box:extra.KOD}}' zaznacza się, jeśli zarezerwowano; '{{extra.KOD.price}}' (także .qty i .name). '{{extras.table}}' w osobnym wierszu wypisuje wszystko zarezerwowane.",
       "noCodes": "Brak kodów umowy: dodaj je na stronie Cennik.",
-      "ask": "Pytania, na które personel odpowiada przy wydaniu: '{{ask.nazwa}}' dla tekstu, '{{box:ask.nazwa}}' dla pola wyboru, '{{ask.nazwa|domyślna}}' wstępnie wypełnia odpowiedź."
+      "ask": "Pytania, na które personel odpowiada przy wydaniu: '{{ask.nazwa}}' dla tekstu, '{{box:ask.nazwa}}' dla pola wyboru, '{{ask.nazwa|domyślna}}' wstępnie wypełnia odpowiedź.",
+      "conditions": "Tekst zależny od rezerwacji: '{{if:extra.KOD}}…{{else}}…{{end}}' pokazuje pierwszy tekst, gdy pozycja jest zamówiona, w przeciwnym razie drugi; '{{if:extra.KOD.available}}' = można ją zamówić dla tego pojazdu i tych dat (długość pobytu, sezony); '{{if:!…}}' = gdy nie. Działa z każdym polem pola wyboru i można je zagnieżdżać."
     },
     "problems": {
       "length": "Tekst musi mieć od 100 do 200 000 znaków.",
       "missing_signature": "Dodaj miejsce na podpis {key}.",
       "unknown_field": "Nieznane pole {key}.",
       "unknown_box": "Nieznane pole wyboru {key}.",
-      "unknown_extra": "Żadna pozycja w Cenniku nie ma kodu umowy „{key}”."
+      "unknown_extra": "Żadna pozycja w Cenniku nie ma kodu umowy „{key}”.",
+      "unbalanced_if": "Pisz '{{if:...}}', '{{else}}' i '{{end}}' tak, aby każde '{{if}}' zamykało '{{end}}'."
     },
     "warning": "Nową wersję możesz opublikować w każdej chwili. Dopóki nie powstanie z nią umowa, możesz ją też usunąć; istniejące umowy zachowują swoją wersję.",
     "preview": "Podgląd PDF",

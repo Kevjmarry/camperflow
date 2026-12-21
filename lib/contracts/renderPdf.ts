@@ -2,7 +2,7 @@ import fontkit from '@pdf-lib/fontkit'
 import { readFile } from 'fs/promises'
 import path from 'path'
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib'
-import { TABLE_KEYS, parseTemplate, type Block, type Token } from './template'
+import { TABLE_KEYS, applyConditions, parseTemplate, type Block, type Token } from './template'
 import { NOT_APPLICABLE, type ContractValues } from './fields'
 
 // Digital contracts (migrations 107/108): renders a contract template with its values into an A4 PDF.
@@ -252,7 +252,7 @@ export async function renderContractPdf(input: RenderInput): Promise<Uint8Array>
   if (input.signatures?.staff) ctx.sigs.staff = await doc.embedPng(input.signatures.staff)
 
   // {{extras.table}} alone on a line becomes a table of everything booked (name · qty · amount).
-  const blocks: Block[] = parseTemplate(input.body).map((b) => {
+  const blocks: Block[] = parseTemplate(applyConditions(input.body, input.values)).map((b) => {
     if (b.kind !== 'paragraph' || b.tokens.length !== 1 || b.tokens[0].kind !== 'field' || !TABLE_KEYS.includes(b.tokens[0].key)) return b
     const raw = input.values[b.tokens[0].key]
     const lines = typeof raw === 'string' && raw.trim() ? raw.split('\n') : [NOT_APPLICABLE]

@@ -3746,6 +3746,7 @@
         "nightsRange": "only for {min}–{max} nights",
         "nightsFrom": "only from {n} nights",
         "nightsUpTo": "only up to {n} nights",
+        "seasons": "only {names}",
         "freeFrom": "free from {n} nights",
         "unlimitedKm": "gives unlimited km"
       },
@@ -3756,6 +3757,7 @@
         "freeFrom": "Free from (nights)",
         "weekendHoliday": "Charge for each pickup or return on a weekend or public holiday",
         "unlimitedKm": "Gives unlimited km",
+        "seasons": "Only when the pickup is in these seasons (none ticked = all year)",
         "help": "Leave empty for no limit. Guests whose stay is outside these nights don't see this item."
       }
     },
@@ -4525,14 +4527,16 @@
       "insert": "Click a field to insert it at the cursor:",
       "extras": "Your extras, packages and fees, by the contract code set on the Pricing page: '{{box:extra.CODE}}' is ticked if booked; '{{extra.CODE.price}}' (also .qty and .name). '{{extras.table}}' on its own line lists everything booked.",
       "noCodes": "No contract codes yet: add them on the Pricing page.",
-      "ask": "Questions staff answer at handover: '{{ask.name}}' for text, '{{box:ask.name}}' for a tick box, '{{ask.name|default}}' to pre-fill an answer."
+      "ask": "Questions staff answer at handover: '{{ask.name}}' for text, '{{box:ask.name}}' for a tick box, '{{ask.name|default}}' to pre-fill an answer.",
+      "conditions": "Text that depends on the booking: '{{if:extra.CODE}}…{{else}}…{{end}}' shows the first text when that item is booked, otherwise the second; '{{if:extra.CODE.available}}' = it could be booked on this van and these dates (stay length, seasons); '{{if:!…}}' = when not. Works with any tick-box field and can be nested."
     },
     "problems": {
       "length": "The text must be between 100 and 200,000 characters.",
       "missing_signature": "Add the signature spot {key}.",
       "unknown_field": "Unknown field {key}.",
       "unknown_box": "Unknown tick box {key}.",
-      "unknown_extra": "No charge on the Pricing page has the contract code \"{key}\"."
+      "unknown_extra": "No charge on the Pricing page has the contract code \"{key}\".",
+      "unbalanced_if": "Write '{{if:...}}', '{{else}}' and '{{end}}' so that every '{{if}}' is closed by '{{end}}'."
     },
     "warning": "You can publish a new version any time. Until a contract is made with it you can also delete it; contracts already made keep the version they were made with.",
     "preview": "Preview PDF",

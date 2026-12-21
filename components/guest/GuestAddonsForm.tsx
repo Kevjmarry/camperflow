@@ -15,11 +15,12 @@ export default function GuestAddonsForm({ code, token, locale, options: allOptio
   code: string; token: string; locale: string; options: AddonOptions
 }) {
   const t = useTranslations('guestPortal.addons')
-  // Migration 192: only extras and packages that can be booked for this stay's length.
+  // Migration 192: only extras and packages that can be booked for this stay's length (202: and season).
   const options = useMemo(() => {
     const nights = Math.round((Date.parse(allOptions.return_date) - Date.parse(allOptions.pickup_date)) / 86_400_000)
     if (!(nights > 0)) return allOptions
-    const fits = (c: AddonOptions['pricing']['charges'][number] | undefined) => !c || chargeFitsStay(c, nights)
+    const when = { seasons: allOptions.pricing?.seasons ?? [], pickupDate: allOptions.pickup_date }
+    const fits = (c: AddonOptions['pricing']['charges'][number] | undefined) => !c || chargeFitsStay(c, nights, when)
     const charges = allOptions.pricing?.charges ?? []
     return {
       ...allOptions,

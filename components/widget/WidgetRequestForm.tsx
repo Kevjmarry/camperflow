@@ -148,7 +148,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     ? Math.round((Date.parse(returnDate) - Date.parse(pickupDate)) / DAY_MS) : 0
   const fitsStay = (find: (c: PricingData['charges'][number]) => boolean) => {
     const c = stayNights > 0 ? pricing?.charges.find(find) : undefined
-    return !c || chargeFitsStay(c, stayNights)
+    return !c || chargeFitsStay(c, stayNights, { seasons: pricing?.seasons ?? [], pickupDate })
   }
   const visibleExtras = options.extras.filter((e) => (!vehicleId || !e.disabled_for.includes(vehicleId))
     && fitsStay((c) => c.kind === 'extra' && c.catalog_extra_id === e.catalog_extra_id))

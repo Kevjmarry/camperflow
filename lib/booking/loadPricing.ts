@@ -12,7 +12,7 @@ export async function loadPricingData(supabase: SupabaseClient, companyId: strin
     supabase.from('rate_season_ranges').select('start_date, end_date, rate_seasons ( id, min_nights )').eq('company_id', companyId),
     supabase.from('vehicle_rates').select('vehicle_id, season_id, price, min_nights, km_per_day, km_unlimited').eq('company_id', companyId),
     supabase.from('booking_charges')
-      .select('id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, per_person, vat_rate, min_amount, max_amount, min_nights, max_nights, free_from_nights, rule_trigger, unlimited_km')
+      .select('id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, per_person, vat_rate, min_amount, max_amount, min_nights, max_nights, free_from_nights, rule_trigger, unlimited_km, season_ids')
       .eq('company_id', companyId).eq('active', true).order('sort_order'),
     supabase.from('booking_charge_overrides').select('charge_id, vehicle_id, disabled, amount').eq('company_id', companyId),
     supabase.from('booking_package_items').select('package_id, catalog_extra_id, quantity, included_units, extension_amount, per_person, optional').eq('company_id', companyId),

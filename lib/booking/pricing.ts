@@ -55,6 +55,8 @@ export interface PricingCharge {
   /** Migration 192: stays this charge applies to / can be booked for; free extras from N nights. */
   min_nights?: number | null; max_nights?: number | null; free_from_nights?: number | null;
   rule_trigger?: "weekend_holiday" | null; unlimited_km?: boolean | null;
+  /** Migration 202: bookable / applied only when the pickup day is in one of these seasons (empty = always). */
+  season_ids?: string[] | null;
 }
 export interface PricingOverride { charge_id: string; vehicle_id: string; disabled: boolean; amount: number | null }
 export interface PricingPackageItem {
@@ -207,7 +209,7 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   // Charges available for this vehicle, with overrides applied.
   const available = (c: PricingCharge) => {
     if (c.active === false) return null;
-    if (!chargeFitsStay(c, nights)) return null;
+    if (!chargeFitsStay(c, nights, { seasons: data.seasons, pickupDate: input.pickupDate })) return null;
     const o = data.overrides.find((x) => x.charge_id === c.id && x.vehicle_id === input.vehicleId);
     if (o?.disabled) return null;
     return o?.amount != null ? Number(o.amount) : Number(c.amount);
@@ -300,10 +302,27 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
 }
 
 /** Migration 192: may this charge be used for a stay of `nights`? */
-export function chargeFitsStay(c: Pick<PricingCharge, "min_nights" | "max_nights">, nights: number): boolean {
+export function chargeFitsStay(c: Pick<PricingCharge, "min_nights" | "max_nights" | "season_ids">, nights: number,
+  when?: { seasons: PricingSeason[]; pickupDate: string }): boolean {
   if (c.min_nights != null && nights < c.min_nights) return false;
   if (c.max_nights != null && nights > c.max_nights) return false;
+  // Migration 202: only in the chosen seasons, by the pickup day's season (as the minimum stay).
+  if (when && c.season_ids?.length) {
+    const season = seasonFor(when.pickupDate.slice(0, 10), when.seasons);
+    if (!season || !c.season_ids.includes(season.id)) return false;
+  }
   return true;
+}
+
+/** Migration 202: could this charge be booked (or would it apply) for this van and stay? Active,
+ *  not switched off for the van, stay length and the pickup day's season. */
+export function chargeBookable(data: PricingData, c: PricingCharge, vehicleId: string, pickupDate: string, returnDate: string): boolean {
+  if (c.active === false) return false;
+  if (data.overrides.some((o) => o.charge_id === c.id && o.vehicle_id === vehicleId && o.disabled)) return false;
+  const start = parseDate(pickupDate);
+  const end = parseDate(returnDate);
+  if (start === null || end === null) return false;
+  return chargeFitsStay(c, Math.round((end - start) / DAY_MS), { seasons: data.seasons, pickupDate });
 }
 
 /** Is an unlimited-km extra booked by this line (an extra, or a package that includes one)? */

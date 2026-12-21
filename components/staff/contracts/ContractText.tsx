@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment } from 'react'
-import { TABLE_KEYS, parseTemplate, type Block, type Token } from '@/lib/contracts/template'
+import { TABLE_KEYS, parseTemplate, type Block, type Token, applyConditions } from '@/lib/contracts/template'
 import { NOT_APPLICABLE, type ContractValues } from '@/lib/contracts/fields'
 
 // Digital contracts, tablet signing (PR C2): the contract as readable text on the tablet. Same
@@ -33,7 +33,7 @@ function Tokens({ tokens, values }: { tokens: Token[]; values: ContractValues })
 }
 
 export default function ContractText({ body, values }: { body: string; values: ContractValues }) {
-  const blocks: Block[] = parseTemplate(body).map((b) => {
+  const blocks: Block[] = parseTemplate(applyConditions(body, values)).map((b) => {
     if (b.kind !== 'paragraph' || b.tokens.length !== 1 || b.tokens[0].kind !== 'field' || !TABLE_KEYS.includes(b.tokens[0].key)) return b
     const raw = values[b.tokens[0].key]
     const lines = typeof raw === 'string' && raw.trim() ? raw.split('\n') : [NOT_APPLICABLE]

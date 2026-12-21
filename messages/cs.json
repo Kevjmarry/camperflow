@@ -3746,6 +3746,7 @@
         "nightsRange": "jen pro {min}–{max} nocí",
         "nightsFrom": "jen od {n} nocí",
         "nightsUpTo": "jen do {n} nocí",
+        "seasons": "jen {names}",
         "freeFrom": "zdarma od {n} nocí",
         "unlimitedKm": "dává neomezené km"
       },
@@ -3756,6 +3757,7 @@
         "freeFrom": "Zdarma od (nocí)",
         "weekendHoliday": "Účtovat za každé převzetí nebo vrácení o víkendu nebo státním svátku",
         "unlimitedKm": "Dává neomezené km",
+        "seasons": "Jen když je převzetí v těchto sezónách (nic nezaškrtnuto = celý rok)",
         "help": "Prázdné = bez omezení. Hosté, jejichž pobyt je mimo těchto nocí, tuto položku neuvidí."
       }
     },
@@ -4525,14 +4527,16 @@
       "insert": "Kliknutím vložíte pole na místo kurzoru:",
       "extras": "Vaše doplňky, balíčky a poplatky podle kódu pro smlouvu z Ceníku: '{{box:extra.KÓD}}' se zaškrtne, pokud je objednán; '{{extra.KÓD.price}}' (také .qty a .name). '{{extras.table}}' na samostatném řádku vypíše vše objednané.",
       "noCodes": "Zatím žádné kódy pro smlouvu: přidejte je v Ceníku.",
-      "ask": "Otázky, které personál vyplní při předání: '{{ask.nazev}}' pro text, '{{box:ask.nazev}}' pro políčko, '{{ask.nazev|výchozí}}' předvyplní odpověď."
+      "ask": "Otázky, které personál vyplní při předání: '{{ask.nazev}}' pro text, '{{box:ask.nazev}}' pro políčko, '{{ask.nazev|výchozí}}' předvyplní odpověď.",
+      "conditions": "Text podle rezervace: '{{if:extra.KÓD}}…{{else}}…{{end}}' ukáže první text, když je položka objednaná, jinak druhý; '{{if:extra.KÓD.available}}' = lze ji objednat pro toto vozidlo a tyto termíny (délka pobytu, sezóny); '{{if:!…}}' = když ne. Funguje s každým polem pro zaškrtávací políčko a lze je vnořovat."
     },
     "problems": {
       "length": "Text musí mít 100 až 200 000 znaků.",
       "missing_signature": "Doplňte místo pro podpis {key}.",
       "unknown_field": "Neznámé pole {key}.",
       "unknown_box": "Neznámé políčko {key}.",
-      "unknown_extra": "Žádná položka v Ceníku nemá kód pro smlouvu „{key}“."
+      "unknown_extra": "Žádná položka v Ceníku nemá kód pro smlouvu „{key}“.",
+      "unbalanced_if": "Pište '{{if:...}}', '{{else}}' a '{{end}}' tak, aby každé '{{if}}' uzavíralo '{{end}}'."
     },
     "warning": "Novou verzi můžete zveřejnit kdykoli. Dokud se s ní nevytvoří smlouva, můžete ji i smazat; již vytvořené smlouvy si ponechají svou verzi.",
     "preview": "Náhled PDF",

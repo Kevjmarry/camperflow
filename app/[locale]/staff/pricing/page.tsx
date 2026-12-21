@@ -679,6 +679,7 @@ export default function PricingPage() {
                 companyId: company.id, isAdmin, vehicles, catalog, defaultLang,
                 uiLang: ((locales as readonly string[]).includes(locale) ? locale : "en") as Locale,
                 unitLabel, priceUnit, currency, errorText,
+                seasons: seasons.map((x) => ({ id: x.id, name: x.name })),
               };
               const styles = { card, cardHead, cardBody, h2, helper };
               return (<>

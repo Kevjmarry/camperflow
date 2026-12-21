@@ -16,6 +16,9 @@
 //   {{ask.NAME}}           a question staff answer at handover; {{ask.NAME|default}} pre-fills it
 //   {{box:KEY}}            tick box, ticked when KEY is yes; {{box:!KEY}} ticked when KEY is no
 //   {{signature:renter}} / {{signature:staff}}   signature areas (both required)
+//   {{if:KEY}}…{{else}}…{{end}}   (202) text shown when a yes/no value is yes (any tick-box key, also
+//                          extra.CODE = booked, extra.CODE.available = could be booked on this van and
+//                          these dates); {{if:!KEY}} when it is no; may be nested and span lines
 
 export type Token =
   | { kind: 'text'; text: string }
@@ -45,12 +48,35 @@ export const CODE_RE = /^[a-z][a-z0-9_]{0,29}$/
 
 const TOKEN_RE = /\{\{\s*([^{}]+?)\s*\}\}/g
 
+/** 202: {{if:KEY}} (group 1 = KEY, maybe with "!"), {{else}}, {{end}}. */
+const COND_RE = /\{\{\s*(?:if:\s*([^{}]+?)|else|end)\s*\}\}/g
+
+/** 202: keeps the text of each {{if:KEY}}…{{else}}…{{end}} that applies, from the innermost out.
+ *  KEY is yes when its value is true; "!KEY" when it is not. Unpaired markers are left as they are
+ *  (checkTemplate reports them before a template can be published). */
+export function applyConditions(body: string, values: Record<string, unknown>): string {
+  const INNER = /\{\{\s*if:\s*([^{}]+?)\s*\}\}((?:(?!\{\{\s*(?:if:|end\s*\}\}))[\s\S])*?)\{\{\s*end\s*\}\}/
+  let out = body
+  for (let guard = 0; guard < 500; guard++) {
+    const m = INNER.exec(out)
+    if (!m) break
+    const raw = m[1].trim()
+    const negate = raw.startsWith('!')
+    const yes = values[raw.replace(/^!\s*/, '')] === true
+    const [whenYes, whenNo = ''] = m[2].split(/\{\{\s*else\s*\}\}/)
+    out = out.slice(0, m.index) + ((negate ? !yes : yes) ? whenYes : whenNo) + out.slice(m.index + m[0].length)
+  }
+  return out
+}
+
 export function tokenize(text: string): Token[] {
   const out: Token[] = []
   let last = 0
   for (const m of text.matchAll(TOKEN_RE)) {
     if (m.index! > last) out.push({ kind: 'text', text: text.slice(last, m.index) })
     const raw = m[1]
+    // 202: condition markers are not fields (applyConditions resolves them before rendering).
+    if (raw.startsWith('if:') || raw === 'else' || raw === 'end') { last = m.index! + m[0].length; continue }
     if (raw.startsWith('box:')) {
       const k = raw.slice(4).trim()
       out.push({ kind: 'box', key: k.replace(/^!\s*/, ''), negate: k.startsWith('!') })
@@ -89,7 +115,7 @@ export function parseTemplate(body: string): Block[] {
 /** Kinds of key a template can use. */
 export type KeyKind =
   | { kind: 'standard' }
-  | { kind: 'extra'; code: string; part: 'booked' | 'price' | 'qty' | 'name' }
+  | { kind: 'extra'; code: string; part: 'booked' | 'available' | 'price' | 'qty' | 'name' }
   | { kind: 'ask'; name: string }
   | { kind: 'extras_table' }
   | { kind: 'unknown' }
@@ -97,8 +123,8 @@ export type KeyKind =
 export function classifyKey(key: string, standard: readonly string[]): KeyKind {
   if (standard.includes(key)) return { kind: 'standard' }
   if (TABLE_KEYS.includes(key)) return { kind: 'extras_table' }
-  const ex = /^extra\.([^.]+)(?:\.(price|qty|name))?$/.exec(key)
-  if (ex && CODE_RE.test(ex[1])) return { kind: 'extra', code: ex[1], part: (ex[2] as 'price' | 'qty' | 'name') ?? 'booked' }
+  const ex = /^extra\.([^.]+)(?:\.(price|qty|name|available))?$/.exec(key)
+  if (ex && CODE_RE.test(ex[1])) return { kind: 'extra', code: ex[1], part: (ex[2] as 'price' | 'qty' | 'name' | 'available') ?? 'booked' }
   const ask = /^ask\.([^.]+)$/.exec(key)
   if (ask && CODE_RE.test(ask[1])) return { kind: 'ask', name: ask[1] }
   return { kind: 'unknown' }
@@ -125,6 +151,7 @@ export type TemplateProblem =
   | { code: 'unknown_field'; key: string }
   | { code: 'unknown_box'; key: string }
   | { code: 'unknown_extra'; key: string }
+  | { code: 'unbalanced_if' }
 
 /** Checks a template; an empty list means it can be published. `codes` = the company's extra codes
  *  (from the Pricing page); when given, extras with other codes are reported. */
@@ -137,7 +164,19 @@ export function checkTemplate(
   // Exact spelling: publish_contract_template() looks for these literally.
   for (const s of SIGNATURES) if (!body.includes(`{{signature:${s}}}`)) problems.push({ code: 'missing_signature', key: s })
   const seen = new Set<string>()
-  for (const t of tokenize(body)) {
+  // 202: {{if:KEY}} / {{else}} / {{end}} must pair up; their keys are checked as tick boxes.
+  let depth = 0
+  let broken = false
+  const elses: boolean[] = []
+  for (const m of body.matchAll(COND_RE)) {
+    if (m[1] !== undefined) { depth++; elses.push(false) }
+    else if (m[0].includes('else')) { if (depth === 0 || elses[elses.length - 1]) broken = true; else elses[elses.length - 1] = true }
+    else { if (depth === 0) broken = true; else { depth--; elses.pop() } }
+  }
+  if (broken || depth !== 0) problems.push({ code: 'unbalanced_if' })
+  const condBoxes: Token[] = [...body.matchAll(COND_RE)].filter((m) => m[1] !== undefined)
+    .map((m) => ({ kind: 'box', key: m[1].replace(/^!\s*/, '').trim(), negate: false }))
+  for (const t of [...tokenize(body), ...condBoxes]) {
     if (t.kind !== 'field' && t.kind !== 'box') continue
     const id = `${t.kind}:${t.key}`
     if (seen.has(id)) continue
@@ -145,8 +184,8 @@ export function checkTemplate(
     const k = classifyKey(t.key, t.kind === 'box' ? known.boxes : known.fields)
     const bad =
       k.kind === 'unknown'
-      || (t.kind === 'box' && (k.kind === 'extras_table' || (k.kind === 'extra' && k.part !== 'booked')))
-      || (t.kind === 'field' && k.kind === 'extra' && k.part === 'booked')
+      || (t.kind === 'box' && (k.kind === 'extras_table' || (k.kind === 'extra' && k.part !== 'booked' && k.part !== 'available')))
+      || (t.kind === 'field' && k.kind === 'extra' && (k.part === 'booked' || k.part === 'available'))
     if (bad) { problems.push({ code: t.kind === 'box' ? 'unknown_box' : 'unknown_field', key: t.key }); continue }
     if (k.kind === 'extra' && known.codes && !known.codes.includes(k.code) && !seen.has(`code:${k.code}`)) {
       seen.add(`code:${k.code}`)
