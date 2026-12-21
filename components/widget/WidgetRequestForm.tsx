@@ -459,12 +459,13 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       <style>{`
         .wf-grid { display: flex; flex-direction: column; gap: 16px; max-width: 520px; }
         .wf-main, .wf-summary { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        /* Base rule first: the wide-screen rule below must come after it to win. */
+        .wf-end-submit { display: none; flex-direction: column; gap: 8px; align-items: flex-start; }
         @media (min-width: 760px) {
           .wf-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 24px; max-width: 920px; }
           .wf-summary { position: sticky; top: 12px; }
           .wf-end-submit { display: flex; }
         }
-        .wf-end-submit { display: none; flex-direction: column; gap: 8px; align-items: flex-start; }
       `}</style>
       <div className="wf-main">
       <ol data-testid="wf-steps" aria-label={t('request.steps.label')}
