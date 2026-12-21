@@ -3573,7 +3573,10 @@
     "sites": {
       "pickup": "Pickup at",
       "return": "Return at"
-    }
+    },
+    "pickStart": "Tap your pickup day, then your return day.",
+    "chosenNights": "{count, plural, one {# night} other {# nights}}",
+    "chosenDays": "{count, plural, one {# day} other {# days}}"
   },
   "staffPricing": {
     "title": "Pricing",

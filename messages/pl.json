@@ -3573,7 +3573,10 @@
     "sites": {
       "pickup": "Odbiór w",
       "return": "Zwrot w"
-    }
+    },
+    "pickStart": "Kliknij dzień odbioru, a potem dzień zwrotu.",
+    "chosenNights": "{count, plural, one {# noc} few {# noce} other {# nocy}}",
+    "chosenDays": "{count, plural, one {# dzień} other {# dni}}"
   },
   "staffPricing": {
     "title": "Cennik",

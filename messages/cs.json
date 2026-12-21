@@ -3573,7 +3573,10 @@
     "sites": {
       "pickup": "Převzetí v",
       "return": "Vrácení v"
-    }
+    },
+    "pickStart": "Klepněte na den vyzvednutí a pak na den vrácení.",
+    "chosenNights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
+    "chosenDays": "{count, plural, one {# den} few {# dny} other {# dní}}"
   },
   "staffPricing": {
     "title": "Ceník",

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import WidgetTimeline, { type WidgetVehicle, type WidgetBookingSlot, type WidgetBlockSlot } from './WidgetTimeline'
 import WidgetCalendar from './WidgetCalendar'
 import WidgetEnquirySection from './WidgetEnquirySection'
@@ -59,6 +59,7 @@ export default function WidgetClient({
   bookingMonths = 18, mode = 'calendar', testToken = null, locations = null,
 }: Props) {
   const t = useTranslations('widget')
+  const locale = useLocale()
   // Locations (194): pickup site first; only vans at that site are shown. Return at the same site
   // or at one with a one-way price; the fee joins the quote.
   const [pickupSite, setPickupSite] = useState(locations?.locations[0]?.id ?? '')
@@ -275,6 +276,27 @@ export default function WidgetClient({
           </div>
         </div>
       )}
+
+      {/* Before the first tap: how to choose (Epic, 2026-12-21). */}
+      {!rangeSelection && tlVehicles.length > 0 && mode !== 'search' && (
+        <p data-testid="widget-pick-start" style={{ margin: '12px 0 0', fontSize: 13, color: '#374151' }}>
+          {t('pickStart')}
+        </p>
+      )}
+
+      {/* Both days chosen: van, dates and length in words, so the choice is never a guess. */}
+      {rangeSelection?.returnDate && mode !== 'search' && (() => {
+        const long = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+        const nights = Math.round((Date.parse(`${rangeSelection.returnDate}T00:00:00Z`) - Date.parse(`${rangeSelection.pickupDate}T00:00:00Z`)) / 86_400_000)
+        const van = tlVehicles.find((v) => v.id === rangeSelection.vehicleId)?.name ?? ''
+        const length = pricing?.unit === 'day' ? t('chosenDays', { count: nights + 1 }) : t('chosenNights', { count: nights })
+        return (
+          <p role="status" aria-live="polite" data-testid="widget-chosen"
+            style={{ margin: '12px 0 0', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-text, 17 24 39))' }}>
+            {[van, `${long(rangeSelection.pickupDate)} → ${long(rangeSelection.returnDate)}`, length].filter(Boolean).join(' · ')}
+          </p>
+        )
+      })()}
 
       {/* After the first tap: say what to do next instead of scrolling away from the calendar. */}
       {rangeSelection && !rangeSelection.returnDate && (

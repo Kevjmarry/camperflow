@@ -60,6 +60,8 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   const locale = useLocale()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
+  // First day visible to the right of the van names: its month and year stay shown in the corner.
+  const [firstVisible, setFirstVisible] = useState(DAYS_BACK)
 
   useEffect(() => { setMounted(true) }, [])
 
@@ -68,6 +70,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
       // Open on the first bookable day (176), else today.
       const target = scrollToDate ? Math.round((Date.parse(`${scrollToDate}T00:00:00Z`) - Date.parse(`${new Date().toLocaleDateString('en-CA', { timeZone: companyTimezone })}T00:00:00Z`)) / 86_400_000) : 0
       scrollRef.current.scrollLeft = (DAYS_BACK - 2 + Math.max(0, target)) * PX_PER_DAY
+      setFirstVisible(Math.floor(scrollRef.current.scrollLeft / PX_PER_DAY))
     }
   }, [mounted, scrollToDate, companyTimezone])
 
@@ -134,13 +137,13 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   }
 
   // Day markers
-  const dayMarkers: { label: string; leftPx: number; isToday: boolean }[] = []
+  const dayMarkers: { label: string; leftPx: number; isToday: boolean; day: number }[] = []
   const weekendOffsets: number[] = []
   const weekdayFmt = new Intl.DateTimeFormat('en-US', { timeZone: companyTimezone, weekday: 'short' })
   for (let d = 0; d < TOTAL_DAYS; d++) {
     const date = new Date(windowStart.getTime() + d * 86_400_000)
     const dayNum = date.toLocaleDateString('en-CA', { timeZone: companyTimezone, day: 'numeric' })
-    dayMarkers.push({ label: dayNum, leftPx: (d + 0.5) * PX_PER_DAY, isToday: d === DAYS_BACK })
+    dayMarkers.push({ label: dayNum, leftPx: (d + 0.5) * PX_PER_DAY, isToday: d === DAYS_BACK, day: d })
     if (weekdayFmt.format(date) === 'Sun') weekendOffsets.push(d * PX_PER_DAY)
   }
 
@@ -159,15 +162,26 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   // True when we're waiting for the user to click a return date on the pending vehicle
   const awaitingReturn = rangeSelection !== undefined && rangeSelection.returnDate === undefined
 
+  // The chosen days, pickup and return both included: the guest has the van on both days.
+  const selStart = rangeSelection ? findDayIndex(rangeSelection.pickupDate) : -1
+  const selEnd = rangeSelection?.returnDate ? findDayIndex(rangeSelection.returnDate) : selStart
+  const dayLabel = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  const visibleMonth = new Date(windowStart.getTime() + (Math.min(TOTAL_DAYS - 1, Math.max(0, firstVisible)) + 0.5) * 86_400_000)
+    .toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: companyTimezone })
+
   return (
     // One white surface for the whole timeline, header included: on a tinted host page the sticky
     // corner above the van names no longer shows up as a lone white box (Epic, 2026-12-13).
-    <div data-testid="widget-timeline" style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain', background: 'rgb(var(--wt-surface))', borderRadius: 8 }} ref={scrollRef}>
+    <div data-testid="widget-timeline" style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain', background: 'rgb(var(--wt-surface))', borderRadius: 8 }} ref={scrollRef}
+      onScroll={(e) => setFirstVisible(Math.floor(e.currentTarget.scrollLeft / PX_PER_DAY))}>
       <div style={{ minWidth: `${LEFT_COL_PX + TIMELINE_PX}px` }}>
 
-        {/* Month header row */}
+        {/* Month header row: the month being looked at stays in the corner above the van names. */}
         <div style={{ display: 'flex' }}>
-          <div style={{ width: LEFT_COL_PX, flexShrink: 0, position: 'sticky', left: 0, zIndex: 4, background: 'rgb(var(--wt-surface))' }} />
+          <div data-testid="timeline-month" style={{ width: LEFT_COL_PX, flexShrink: 0, position: 'sticky', left: 0, zIndex: 4, background: 'rgb(var(--wt-surface))',
+            fontSize: 12, fontWeight: 600, color: 'rgb(var(--wt-text))', paddingLeft: 4, lineHeight: '16px', whiteSpace: 'nowrap', textTransform: 'capitalize' }}>
+            {visibleMonth}
+          </div>
           <div style={{ flex: 1, position: 'relative', height: 16 }}>
             {monthMarkers.map(({ label, leftPct }) => (
               <div
@@ -191,22 +205,26 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
         <div style={{ display: 'flex', marginBottom: 2 }}>
           <div style={{ width: LEFT_COL_PX, flexShrink: 0, position: 'sticky', left: 0, zIndex: 4, background: 'rgb(var(--wt-surface))' }} />
           <div style={{ flex: 1, position: 'relative', height: 16 }}>
-            {dayMarkers.map(({ label, leftPx, isToday }) => (
+            {dayMarkers.map(({ label, leftPx, isToday, day }) => {
+              const chosen = selStart >= 0 && (day === selStart || day === selEnd)
+              return (
               <div
                 key={leftPx}
+                data-testid={chosen ? 'timeline-day-chosen' : undefined}
                 style={{
                   position: 'absolute',
                   left: leftPx,
                   transform: 'translateX(-50%)',
-                  fontSize: isToday ? 11 : 10,
-                  fontWeight: isToday ? 700 : undefined,
-                  color: isToday ? 'rgb(var(--wt-brand))' : 'rgb(var(--wt-muted) / 0.65)',
+                  fontSize: isToday || chosen ? 11 : 10,
+                  fontWeight: isToday || chosen ? 700 : undefined,
+                  color: chosen ? 'rgb(var(--wt-select, 15 23 42))' : isToday ? 'rgb(var(--wt-brand))' : 'rgb(var(--wt-muted) / 0.65)',
                   userSelect: 'none',
                 }}
               >
                 {label}
               </div>
-            ))}
+              )
+            })}
           </div>
         </div>
 
@@ -296,39 +314,50 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                     <div key={leftPx} style={{ position: 'absolute', top: 0, bottom: 0, left: leftPx, width: PX_PER_DAY, background: '#f3f0ff', pointerEvents: 'none', zIndex: 0 }} />
                   ))}
 
-                  {/* Range selection highlight — rendered before booking/block bars so they appear on top */}
+                  {/* Range selection: a solid bar like the "Your dates" legend, pickup and return day
+                      included, with the dates written in it when there is room (Epic, 2026-12-21). */}
                   {(() => {
                     if (!rangeSelection || rangeSelection.vehicleId !== v.id) return null
                     const startD = findDayIndex(rangeSelection.pickupDate)
                     if (startD < 0) return null
                     const endD = rangeSelection.returnDate
-                      ? findDayIndex(rangeSelection.returnDate)
+                      ? findDayIndex(rangeSelection.returnDate) + 1
                       : startD + 1
-                    if (rangeSelection.returnDate && endD < 0) return null
+                    if (rangeSelection.returnDate && endD < 1) return null
                     const cStart = Math.max(0, startD)
-                    const cEnd = Math.min(TOTAL_DAYS, endD < 0 ? TOTAL_DAYS : endD)
+                    const cEnd = Math.min(TOTAL_DAYS, endD)
                     if (cStart >= cEnd) return null
+                    const text = rangeSelection.returnDate
+                      ? `${dayLabel(rangeSelection.pickupDate)} → ${dayLabel(rangeSelection.returnDate)}`
+                      : dayLabel(rangeSelection.pickupDate)
+                    const room = (cEnd - cStart) * PX_PER_DAY >= (rangeSelection.returnDate ? 120 : 60)
                     return (
                       <div
                         data-testid="timeline-selection" data-vehicle={v.id}
                         data-from={rangeSelection.pickupDate} data-to={rangeSelection.returnDate ?? ''}
+                        title={text}
                         style={{
                           position: 'absolute',
-                          left: cStart * PX_PER_DAY,
-                          width: (cEnd - cStart) * PX_PER_DAY,
-                          top: 0,
-                          height: ROW_H,
-                          background: rangeSelection.returnDate
-                            ? 'rgb(var(--wt-select, 15 23 42) / 0.10)'
-                            : 'rgb(var(--wt-select, 15 23 42) / 0.18)',
-                          borderLeft: '2px solid rgb(var(--wt-select, 15 23 42) / 0.85)',
-                          borderRight: rangeSelection.returnDate
-                            ? '2px solid rgb(var(--wt-select, 15 23 42) / 0.85)'
-                            : undefined,
+                          left: cStart * PX_PER_DAY + 1,
+                          width: (cEnd - cStart) * PX_PER_DAY - 2,
+                          top: 6,
+                          height: ROW_H - 12,
+                          background: 'rgb(var(--wt-select, 15 23 42) / 0.88)',
+                          borderRadius: 4,
+                          color: '#fff',
+                          fontSize: 11,
+                          fontWeight: 600,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          overflow: 'hidden',
+                          whiteSpace: 'nowrap',
                           zIndex: 1,
                           pointerEvents: 'none',
                         }}
-                      />
+                      >
+                        {room && <span data-testid="timeline-selection-text">{text}</span>}
+                      </div>
                     )
                   })()}
 

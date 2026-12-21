@@ -3573,7 +3573,10 @@
     "sites": {
       "pickup": "Abholung in",
       "return": "Rückgabe in"
-    }
+    },
+    "pickStart": "Tippen Sie auf den Abholtag und dann auf den Rückgabetag.",
+    "chosenNights": "{count, plural, one {# Nacht} other {# Nächte}}",
+    "chosenDays": "{count, plural, one {# Tag} other {# Tage}}"
   },
   "staffPricing": {
     "title": "Preise",

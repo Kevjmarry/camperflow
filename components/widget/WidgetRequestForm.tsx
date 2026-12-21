@@ -451,7 +451,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         @media (min-width: 760px) {
           .wf-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 24px; max-width: 920px; }
           .wf-summary { position: sticky; top: 12px; }
+          .wf-end-submit { display: flex; }
         }
+        .wf-end-submit { display: none; flex-direction: column; gap: 8px; align-items: flex-start; }
       `}</style>
       <div className="wf-main">
       <ol data-testid="wf-steps" aria-label={t('request.steps.label')}
@@ -733,6 +735,25 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </p>
       )}
       </section>
+
+      {/* Wide screens: the summary sits beside the form, and inside a website's frame it can't
+          follow the scroll, so the send button is repeated where the form ends (Epic, 2026-12-21).
+          Phones show the summary after the form, so it's hidden there. */}
+      <div className="wf-end-submit" data-testid="wf-end-submit">
+        {error && (
+          <div role="alert" style={{ padding: '8px 12px', background: 'rgb(239 68 68 / 0.08)', border: '1px solid rgb(239 68 68 / 0.35)', borderRadius: 6, fontSize: 13, color: '#b91c1c' }}>
+            {error}
+          </div>
+        )}
+        <button type="submit" disabled={submitting || cannotSend} data-testid="request-submit-end" style={{
+          padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff',
+          background: cannotSend ? '#d1d5db' : submitting ? `rgb(${brandRgb} / 0.60)` : `rgb(${brandRgb})`,
+          ...(cannotSend ? { color: '#6b7280' } : {}),
+          border: 'none', borderRadius: 6, cursor: submitting || cannotSend ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
+        }}>
+          {submitting ? t('request.submitting') : instantOn ? t('instant.bookNow') : t('request.submit')}
+        </button>
+      </div>
       </div>
 
       <aside className="wf-summary" data-testid="wf-summary">
