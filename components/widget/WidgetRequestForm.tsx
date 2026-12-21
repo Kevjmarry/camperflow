@@ -5,7 +5,7 @@ import { useLocalToday } from '@/lib/hooks/useLocalToday'
 import { useLocale, useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
 import type { SiteChoice } from './WidgetClient'
-import { quote, localName, formatMoney, isSkippable, chargeFitsStay, type PricingData, type PricingDiscount } from '@/lib/booking/pricing'
+import { quote, localName, formatMoney, isSkippable, chargeFitsStay, discountMiss, type PricingData, type PricingDiscount } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import WidgetQuote from './WidgetQuote'
 import { termsPublicUrl } from '@/lib/legal/terms'
@@ -290,6 +290,17 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     : null
   // Before dates are chosen the code just shows as accepted.
   const codeWins = !!codeDiscount && (!codeQuote || (codeQuote.ok && codeQuote.lines.some((l) => l.discountId === codeDiscount.id)))
+  // Why the code doesn't fit this trip (204): seasons, pickup dates, nights or van, said plainly.
+  const codeMiss = codeDiscount && !codeWins && pricing?.today && vehicleId && pickupDate && returnDate > pickupDate
+    ? discountMiss(codeDiscount, { vehicleId, pickupDate }, Math.round((Date.parse(`${returnDate}T00:00:00Z`) - Date.parse(`${pickupDate}T00:00:00Z`)) / 86_400_000), pricing.today, pricing.seasons)
+    : null
+  const shortDate = (iso?: string | null) => iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '…'
+  const codeMissText = !codeDiscount || !codeMiss ? null
+    : codeMiss === 'season' && codeDiscount.season_names?.length ? t('request.code.why.season', { seasons: codeDiscount.season_names.join(', ') })
+    : codeMiss === 'pickup_dates' ? t('request.code.why.pickupDates', { from: shortDate(codeDiscount.pickup_from), to: shortDate(codeDiscount.pickup_to) })
+    : codeMiss === 'min_nights' ? t('request.code.why.minNights', { n: codeDiscount.min_nights ?? 0 })
+    : codeMiss === 'vehicle' ? t('request.code.why.vehicle')
+    : null
   // Instant booking (migration 189): "Book now" with a deposit for this van and date. With a gift
   // voucher it stays a request (the voucher is used when the company approves). The API works the
   // price out again on the server; this is what the guest sees.
@@ -781,8 +792,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             <p data-testid="wf-code-msg" style={{ margin: '4px 0 0', fontSize: 12, color: '#b91c1c' }}>{t(codeState === 'limited' ? 'request.code.limited' : 'request.code.invalid')}</p>
           )}
           {codeDiscount && (
-            <p data-testid="wf-code-msg" style={{ margin: '4px 0 0', fontSize: 12, color: codeWins ? '#15803d' : '#6b7280' }}>
-              {codeWins ? t('request.code.applied', { name: codeDiscount.name }) : t('request.code.notBetter')}
+            <p data-testid="wf-code-msg" data-miss={codeMiss ?? undefined} style={{ margin: '4px 0 0', fontSize: 12, color: codeWins ? '#15803d' : codeMissText ? '#b45309' : '#6b7280' }}>
+              {codeWins ? t('request.code.applied', { name: codeDiscount.name }) : codeMissText ?? t('request.code.notBetter')}
             </p>
           )}
         </div>

@@ -3482,7 +3482,13 @@
         "invalid": "Tento kód nie je platný.",
         "applied": "Kód použitý: {name}",
         "notBetter": "Tento kód sa nehodí na túto cestu, alebo je iná zľava už výhodnejšia.",
-        "limited": "Príliš veľa pokusov. Skúste to znova o pár minút."
+        "limited": "Príliš veľa pokusov. Skúste to znova o pár minút.",
+        "why": {
+          "season": "Tento kód platí len pre vyzdvihnutie v sezóne: {seasons}.",
+          "pickupDates": "Tento kód platí len pre vyzdvihnutie od {from} do {to}.",
+          "minNights": "Tento kód platí pre cesty od {n} nocí.",
+          "vehicle": "Tento kód neplatí pre toto vozidlo."
+        }
       },
       "steps": {
         "label": "Kroky",
@@ -6569,9 +6575,13 @@
     "pickupTo": "Vyzdvihnutie do",
     "vans": "Vozidlá",
     "vansHelper": "Nič nezaškrtnuté = všetky vozidlá.",
-    "validFrom": "Akcia platí od",
-    "validTo": "Akcia platí do",
-    "validHelper": "Nepovinné: dni, kedy sa dá s touto zľavou rezervovať. Prázdne = vždy.",
+    "validFrom": "Žiadosti odoslané od",
+    "validTo": "Žiadosti odoslané do",
+    "validHelper": "Nepovinné: dni, kedy hostia môžu poslať žiadosť s touto zľavou (deň rezervácie, nie termín cesty). Prázdne = vždy.",
+    "tripsTitle": "Platí pre cesty",
+    "tripsHelper": "Nepovinné. Rozhoduje deň vyzdvihnutia: cesta musí začať v zaškrtnutej sezóne a medzi týmito dátumami. Cesta, ktorá začne v zaškrtnutej sezóne a zasiahne do inej, dostane zľavu na celý prenájom. Nič nenastavené = všetky cesty.",
+    "seasons": "Sezóny",
+    "noSeasons": "Zatiaľ žiadne sezóny. Pridajte ich v časti Sezóny.",
     "save": "Uložiť zľavu",
     "cancel": "Zrušiť",
     "saved": "Zľava uložená.",
@@ -6588,7 +6598,8 @@
       "lastMinute": "vyzdvihnutie do {n} dní",
       "pickup": "vyzdvihnutie {from} – {to}",
       "allVans": "všetky vozidlá",
-      "valid": "akcia {from} – {to}",
+      "valid": "žiadosti {from} – {to}",
+      "trips": "cesty: {seasons}",
       "uses": "použitý {n}×",
       "usesOf": "použitý {n} / {max}"
     },

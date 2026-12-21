@@ -3482,7 +3482,13 @@
         "invalid": "Dieser Code ist nicht gültig.",
         "applied": "Code eingelöst: {name}",
         "notBetter": "Dieser Code passt nicht zu dieser Reise, oder ein anderer Rabatt ist bereits besser.",
-        "limited": "Zu viele Versuche. Bitte in ein paar Minuten erneut versuchen."
+        "limited": "Zu viele Versuche. Bitte in ein paar Minuten erneut versuchen.",
+        "why": {
+          "season": "Dieser Code gilt nur für Abholungen in: {seasons}.",
+          "pickupDates": "Dieser Code gilt nur für Abholungen vom {from} bis {to}.",
+          "minNights": "Dieser Code gilt für Reisen ab {n} Nächten.",
+          "vehicle": "Dieser Code gilt nicht für dieses Fahrzeug."
+        }
       },
       "steps": {
         "label": "Schritte",
@@ -6569,9 +6575,13 @@
     "pickupTo": "Abholung bis",
     "vans": "Fahrzeuge",
     "vansHelper": "Keines angehakt = alle Fahrzeuge.",
-    "validFrom": "Angebot gilt ab",
-    "validTo": "Angebot gilt bis",
-    "validHelper": "Optional: an welchen Tagen Gäste mit diesem Rabatt buchen können. Leer = immer.",
+    "validFrom": "Anfragen gesendet ab",
+    "validTo": "Anfragen gesendet bis",
+    "validHelper": "Optional: an welchen Tagen Gäste eine Anfrage mit diesem Rabatt senden können (der Buchungstag, nicht die Reise). Leer = immer.",
+    "tripsTitle": "Gilt für Reisen",
+    "tripsHelper": "Optional. Maßgeblich ist der Abholtag: Die Reise muss in einer angehakten Saison und zwischen diesen Daten beginnen. Eine Reise, die in einer angehakten Saison beginnt und in eine andere reicht, erhält den Rabatt auf die ganze Miete. Nichts gesetzt = alle Reisen.",
+    "seasons": "Saisons",
+    "noSeasons": "Noch keine Saisons. Legen Sie sie unter Saisons an.",
     "save": "Rabatt speichern",
     "cancel": "Abbrechen",
     "saved": "Rabatt gespeichert.",
@@ -6588,7 +6598,8 @@
       "lastMinute": "Abholung innerhalb {n} Tagen",
       "pickup": "Abholung {from} – {to}",
       "allVans": "alle Fahrzeuge",
-      "valid": "Angebot {from} – {to}",
+      "valid": "Anfragen {from} – {to}",
+      "trips": "Reisen: {seasons}",
       "uses": "{n}× eingelöst",
       "usesOf": "{n} / {max} eingelöst"
     },

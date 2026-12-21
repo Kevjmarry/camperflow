@@ -3482,7 +3482,13 @@
         "invalid": "Tento kód není platný.",
         "applied": "Kód použit: {name}",
         "notBetter": "Tento kód se na tuto cestu nehodí, nebo je jiná sleva už výhodnější.",
-        "limited": "Příliš mnoho pokusů. Zkuste to znovu za pár minut."
+        "limited": "Příliš mnoho pokusů. Zkuste to znovu za pár minut.",
+        "why": {
+          "season": "Tento kód platí jen pro vyzvednutí v sezóně: {seasons}.",
+          "pickupDates": "Tento kód platí jen pro vyzvednutí od {from} do {to}.",
+          "minNights": "Tento kód platí pro cesty od {n} nocí.",
+          "vehicle": "Tento kód neplatí pro toto vozidlo."
+        }
       },
       "steps": {
         "label": "Kroky",
@@ -6569,9 +6575,13 @@
     "pickupTo": "Vyzvednutí do",
     "vans": "Vozidla",
     "vansHelper": "Nic nezaškrtnuto = všechna vozidla.",
-    "validFrom": "Akce platí od",
-    "validTo": "Akce platí do",
-    "validHelper": "Nepovinné: dny, kdy lze s touto slevou rezervovat. Prázdné = vždy.",
+    "validFrom": "Žádosti odeslané od",
+    "validTo": "Žádosti odeslané do",
+    "validHelper": "Nepovinné: dny, kdy hosté mohou poslat žádost s touto slevou (den rezervace, ne termín cesty). Prázdné = vždy.",
+    "tripsTitle": "Platí pro cesty",
+    "tripsHelper": "Nepovinné. Rozhoduje den vyzvednutí: cesta musí začít v zaškrtnuté sezóně a mezi těmito daty. Cesta, která začne v zaškrtnuté sezóně a zasáhne do jiné, dostane slevu na celý pronájem. Nic nenastaveno = všechny cesty.",
+    "seasons": "Sezóny",
+    "noSeasons": "Zatím žádné sezóny. Přidejte je v části Sezóny.",
     "save": "Uložit slevu",
     "cancel": "Zrušit",
     "saved": "Sleva uložena.",
@@ -6588,7 +6598,8 @@
       "lastMinute": "vyzvednutí do {n} dní",
       "pickup": "vyzvednutí {from} – {to}",
       "allVans": "všechna vozidla",
-      "valid": "akce {from} – {to}",
+      "valid": "žádosti {from} – {to}",
+      "trips": "cesty: {seasons}",
       "uses": "použit {n}×",
       "usesOf": "použit {n} / {max}"
     },

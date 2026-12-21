@@ -3482,7 +3482,13 @@
         "invalid": "This code isn't valid.",
         "applied": "Code applied: {name}",
         "notBetter": "This code doesn't fit this trip, or another discount is already better.",
-        "limited": "Too many tries. Try again in a few minutes."
+        "limited": "Too many tries. Try again in a few minutes.",
+        "why": {
+          "season": "This code is only for pickups in: {seasons}.",
+          "pickupDates": "This code is only for pickups from {from} to {to}.",
+          "minNights": "This code is for trips of {n}+ nights.",
+          "vehicle": "This code isn't valid for this van."
+        }
       },
       "steps": {
         "label": "Steps",
@@ -6569,9 +6575,13 @@
     "pickupTo": "Pickup until",
     "vans": "Vans",
     "vansHelper": "None ticked = all vans.",
-    "validFrom": "Offer runs from",
-    "validTo": "Offer runs until",
-    "validHelper": "Optional: the days guests can book with this discount. Empty = always.",
+    "validFrom": "Requests sent from",
+    "validTo": "Requests sent until",
+    "validHelper": "Optional: the days guests can send a request with this discount (the day they book, not the trip). Empty = always.",
+    "tripsTitle": "Valid for trips",
+    "tripsHelper": "Optional. Checked by the pickup day: the trip must start in a ticked season and between these dates. A trip that starts in a ticked season and runs into another still gets the discount on the whole rental. Nothing set = all trips.",
+    "seasons": "Seasons",
+    "noSeasons": "No seasons yet. Add them under Seasons.",
     "save": "Save discount",
     "cancel": "Cancel",
     "saved": "Discount saved.",
@@ -6588,7 +6598,8 @@
       "lastMinute": "pickup within {n} days",
       "pickup": "pickup {from} – {to}",
       "allVans": "all vans",
-      "valid": "offer {from} – {to}",
+      "valid": "requests {from} – {to}",
+      "trips": "trips: {seasons}",
       "uses": "used {n}×",
       "usesOf": "used {n} / {max}"
     },

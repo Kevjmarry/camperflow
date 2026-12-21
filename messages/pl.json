@@ -3482,7 +3482,13 @@
         "invalid": "Ten kod jest nieprawidłowy.",
         "applied": "Kod zastosowany: {name}",
         "notBetter": "Ten kod nie pasuje do tej podróży albo inny rabat jest już korzystniejszy.",
-        "limited": "Zbyt wiele prób. Spróbuj ponownie za kilka minut."
+        "limited": "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
+        "why": {
+          "season": "Ten kod obowiązuje tylko przy odbiorze w sezonie: {seasons}.",
+          "pickupDates": "Ten kod obowiązuje tylko przy odbiorze od {from} do {to}.",
+          "minNights": "Ten kod obowiązuje dla podróży od {n} nocy.",
+          "vehicle": "Ten kod nie obowiązuje dla tego pojazdu."
+        }
       },
       "steps": {
         "label": "Kroki",
@@ -6569,9 +6575,13 @@
     "pickupTo": "Odbiór do",
     "vans": "Pojazdy",
     "vansHelper": "Nic nie zaznaczone = wszystkie pojazdy.",
-    "validFrom": "Oferta od",
-    "validTo": "Oferta do",
-    "validHelper": "Opcjonalnie: dni, w które można rezerwować z tym rabatem. Puste = zawsze.",
+    "validFrom": "Zapytania wysłane od",
+    "validTo": "Zapytania wysłane do",
+    "validHelper": "Opcjonalnie: dni, w które goście mogą wysłać zapytanie z tym rabatem (dzień rezerwacji, nie termin podróży). Puste = zawsze.",
+    "tripsTitle": "Obowiązuje dla podróży",
+    "tripsHelper": "Opcjonalnie. Liczy się dzień odbioru: podróż musi zacząć się w zaznaczonym sezonie i między tymi datami. Podróż, która zaczyna się w zaznaczonym sezonie i wchodzi w inny, dostaje rabat na cały wynajem. Nic nie ustawiono = wszystkie podróże.",
+    "seasons": "Sezony",
+    "noSeasons": "Brak sezonów. Dodaj je w sekcji Sezony.",
     "save": "Zapisz rabat",
     "cancel": "Anuluj",
     "saved": "Rabat zapisany.",
@@ -6588,7 +6598,8 @@
       "lastMinute": "odbiór w ciągu {n} dni",
       "pickup": "odbiór {from} – {to}",
       "allVans": "wszystkie pojazdy",
-      "valid": "oferta {from} – {to}",
+      "valid": "zapytania {from} – {to}",
+      "trips": "podróże: {seasons}",
       "uses": "użyty {n}×",
       "usesOf": "użyty {n} / {max}"
     },

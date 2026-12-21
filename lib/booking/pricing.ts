@@ -70,6 +70,10 @@ export interface PricingDiscount {
   min_nights?: number | null; min_days_ahead?: number | null; max_days_ahead?: number | null;
   pickup_from?: string | null; pickup_to?: string | null; vehicle_ids?: string[] | null;
   valid_from?: string | null; valid_to?: string | null;
+  /** Migration 204 (codes): only for trips whose pickup day is in one of these seasons (empty = all trips). */
+  season_ids?: string[] | null;
+  /** Names of those seasons (check_discount_code only), for the widget's "only for pickups in" note. */
+  season_names?: string[] | null;
 }
 
 /** The company's price list, as returned by get_widget_pricing() (migration 096). */
@@ -367,19 +371,33 @@ const daysBetween = (from: string, to: string): number | null => {
   return a === null || b === null ? null : Math.round((b - a) / DAY_MS);
 };
 
-/** Does a company discount fit this booking, booked on `today`? */
-export function discountFits(d: PricingDiscount, input: { vehicleId: string; pickupDate: string }, nights: number, today: string): boolean {
-  if (d.valid_from && today < d.valid_from) return false;
-  if (d.valid_to && today > d.valid_to) return false;
-  if (d.min_nights != null && nights < d.min_nights) return false;
+/** Why a company discount doesn't fit this booking, booked on `today` (null = it fits).
+ *  valid_from/valid_to are the days a request can be sent; the trip is checked by its pickup day. */
+export type DiscountMiss = "request_dates" | "min_nights" | "days_ahead" | "pickup_dates" | "season" | "vehicle";
+export function discountMiss(d: PricingDiscount, input: { vehicleId: string; pickupDate: string }, nights: number, today: string,
+  seasons?: PricingSeason[]): DiscountMiss | null {
+  if (d.valid_from && today < d.valid_from) return "request_dates";
+  if (d.valid_to && today > d.valid_to) return "request_dates";
+  if (d.min_nights != null && nights < d.min_nights) return "min_nights";
   const ahead = daysBetween(today, input.pickupDate);
-  if (ahead === null) return false;
-  if (d.min_days_ahead != null && ahead < d.min_days_ahead) return false;
-  if (d.max_days_ahead != null && ahead > d.max_days_ahead) return false;
-  if (d.pickup_from && input.pickupDate < d.pickup_from) return false;
-  if (d.pickup_to && input.pickupDate > d.pickup_to) return false;
-  if (d.vehicle_ids && d.vehicle_ids.length && !d.vehicle_ids.includes(input.vehicleId)) return false;
-  return true;
+  if (ahead === null) return "days_ahead";
+  if (d.min_days_ahead != null && ahead < d.min_days_ahead) return "days_ahead";
+  if (d.max_days_ahead != null && ahead > d.max_days_ahead) return "days_ahead";
+  if (d.pickup_from && input.pickupDate < d.pickup_from) return "pickup_dates";
+  if (d.pickup_to && input.pickupDate > d.pickup_to) return "pickup_dates";
+  // 204: the pickup day's season must be one of the discount's (as discount_season_ok on the server).
+  if (d.season_ids && d.season_ids.length) {
+    const date = input.pickupDate.slice(0, 10);
+    if (!(seasons ?? []).some((s) => d.season_ids!.includes(s.id) && s.start_date <= date && date <= s.end_date)) return "season";
+  }
+  if (d.vehicle_ids && d.vehicle_ids.length && !d.vehicle_ids.includes(input.vehicleId)) return "vehicle";
+  return null;
+}
+
+/** Does a company discount fit this booking, booked on `today`? */
+export function discountFits(d: PricingDiscount, input: { vehicleId: string; pickupDate: string }, nights: number, today: string,
+  seasons?: PricingSeason[]): boolean {
+  return discountMiss(d, input, nights, today, seasons) === null;
 }
 
 /** Money a discount takes off a rental price: % or fixed amount, never more than the rental. */
@@ -398,7 +416,7 @@ function bestDiscount(data: PricingData, input: QuoteInput, rental: number, nigh
   if (fixed > 0) options.push({ amount: discountValue("amount", fixed, rental) });
   if (input.autoDiscounts && data.today) {
     for (const d of data.discounts ?? []) {
-      if (discountFits(d, input, nights, data.today)) options.push({ amount: discountValue(d.value_type, d.value, rental), id: d.id, name: d.name });
+      if (discountFits(d, input, nights, data.today, data.seasons)) options.push({ amount: discountValue(d.value_type, d.value, rental), id: d.id, name: d.name });
     }
   }
   // 193: 'add' mode — everything that fits adds up, capped at max_percent of the rental and the rental.
