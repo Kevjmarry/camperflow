@@ -3464,6 +3464,7 @@
       "otherExtras": "More extras",
       "packageChoices": "Choose what to take with your package:",
       "extendNote": "Included for {included, plural, one {# night} other {# nights}}; {extra, plural, one {# more night} other {# more nights}} for your trip",
+      "extendNoteDays": "Included for {included, plural, one {# day} other {# days}}; {extra, plural, one {# more day} other {# more days}} for your trip",
       "unavailable": "Sorry, unavailable for your selected dates",
       "rules": {
         "notWith": "Can't be booked with {name}",

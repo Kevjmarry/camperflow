@@ -558,7 +558,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                       {extraName(i.catalog_extra_id)}
                       {extraUnits > 0 && i.included_units != null && (
                         <span style={{ display: 'block', fontSize: 12, color: '#888' }}>
-                          {t('request.extendNote', { included: i.included_units, extra: extraUnits })}{cost > 0 && pricing ? ` · +${money(cost)}` : ''}
+                          {t(pricing?.unit === 'day' ? 'request.extendNoteDays' : 'request.extendNote', { included: i.included_units, extra: extraUnits })}{cost > 0 && pricing ? ` · +${money(cost)}` : ''}
                         </span>
                       )}
                     </span>

@@ -3464,6 +3464,7 @@
       "otherExtras": "Ďalšie doplnky",
       "packageChoices": "Vyberte, čo si zoberiete s balíkom:",
       "extendNote": "V cene na {included, plural, one {# noc} few {# noci} other {# nocí}}; vaša cesta má o {extra, plural, one {# noc} few {# noci} other {# nocí}} viac",
+      "extendNoteDays": "V cene na {included, plural, one {# deň} few {# dni} other {# dní}}; vaša cesta má o {extra, plural, one {# deň} few {# dni} other {# dní}} viac",
       "unavailable": "Ľutujeme, na vybrané dátumy nie je k dispozícii",
       "rules": {
         "notWith": "Nedá sa rezervovať spolu s {name}",
