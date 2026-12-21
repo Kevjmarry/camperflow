@@ -148,7 +148,7 @@ test.describe('Preview PDF books the company\'s own items on an open day', () =>
     });
     expect(res.status()).toBe(200);
     const text = await pdfText(Buffer.from(await res.body()));
-    expect(text).toMatch(/Firma \[\s?\] ICO \[\s?\] DPH \[\s?\]/); // empty, as for a real private person
+    expect(text).toMatch(/Firma \[[\s…]*\] ICO \[[\s…]*\] DPH \[[\s…]*\]/); // empty (blank or dotted), as for a real private person
     expect(text).toMatch(/Za najomcu \[\s?Ján Vzorový\s?\]/); // signs in their own name, not as konateľ
     expect(text).not.toContain('Vzorová firma');
   });
