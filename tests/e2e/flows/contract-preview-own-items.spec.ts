@@ -3,7 +3,7 @@ import { type SupabaseClient } from '@supabase/supabase-js';
 import { extractText, getDocumentProxy } from 'unpdf';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { buildContractValues, sampleContractSource } from '../../../lib/contracts/fields';
-import { firstOpenPickup, openVanOn, sampleAmount, sampleItems, sampleRental } from '../../../lib/contracts/sampleSource';
+import { firstOpenPickup, openVanOn, sampleAmount, sampleItems, sampleRental, vehicleFromRow } from '../../../lib/contracts/sampleSource';
 import { loadPricingData } from '../../../lib/booking/loadPricing';
 import type { PricingData } from '../../../lib/booking/pricing';
 
@@ -108,6 +108,10 @@ test.describe('Preview PDF books the company\'s own items on an open day', () =>
     const src = sampleContractSource(LANG, tz, { items, pickup });
     const van = pickup && pricing ? openVanOn(pricing, (vans.data ?? []).map((v) => v.id as string), (blocks.data ?? []) as never, pickup) : null;
     const rental = van && pickup && pricing ? sampleRental(pricing, van, pickup) : null;
+    if (van) {
+      const row = (await db.from('vehicles').select('*').eq('id', van).eq('company_id', DEMO_COMPANY_ID).maybeSingle()).data
+      if (row) src.vehicle = vehicleFromRow(row as Record<string, unknown>)
+    }
     if (rental) {
       src.lines = src.lines.map((l) => (l.kind === 'rental' ? { ...l, qty: rental.qty, amount: rental.amount } : l));
       src.total = null;
@@ -117,10 +121,13 @@ test.describe('Preview PDF books the company\'s own items on an open day', () =>
 
     await page.goto('/en/staff/settings/terms'); // staff session cookies for page.request
     const res = await page.request.post('/api/staff/legal/contracts/preview', {
-      data: { locale: LANG, variant: 'company', body: 'Zaciatok {{rental.start_date}} Najom {{price.rental}} Spolu {{price.total}}\n\n{{extras.table}}\n\nKoniec sablony pre test.' },
+      data: { locale: LANG, variant: 'company', body: 'Auto {{vehicle.make_model}} / {{vehicle.plate}} Zaciatok {{rental.start_date}} Najom {{price.rental}} Spolu {{price.total}}\n\n{{extras.table}}\n\nKoniec sablony pre test.' },
     });
     expect(res.status()).toBe(200);
     const text = await pdfText(Buffer.from(await res.body()));
+    // The van shown is the van that was priced (no made-up sample van when one is open).
+    expect(text).toContain(`Auto ${want['vehicle.make_model']} / ${want['vehicle.plate']}`);
+    if (van) expect(text).not.toContain('PU000XX');
     expect(text).toContain(`Zaciatok ${want['rental.start_date']}`);
     // The rental at the company's own prices (when a van is open), and a total that adds up.
     expect(text).toContain(`Najom ${want['price.rental']}`);
@@ -132,5 +139,17 @@ test.describe('Preview PDF books the company\'s own items on an open day', () =>
       expect(text).toContain('Nosič bicyklov'); // no own items: the generic ones, in Slovak
     }
     expect(text).not.toContain('Bike rack');
+  });
+
+  test('Individual preview: a private person, no company details', async ({ page }) => {
+    await page.goto('/en/staff/settings/terms'); // staff session cookies for page.request
+    const res = await page.request.post('/api/staff/legal/contracts/preview', {
+      data: { locale: 'sk', variant: 'individual', body: 'Typ {{box:!renter.is_company}} fyzicka {{box:renter.is_company}} pravnicka\n\nFirma [{{renter.company_name}}] ICO [{{renter.company_ico}}] DPH [{{renter.company_ic_dph}}] Za najomcu [{{renter.signer}}]\n\nKoniec.' },
+    });
+    expect(res.status()).toBe(200);
+    const text = await pdfText(Buffer.from(await res.body()));
+    expect(text).toMatch(/Firma \[[\s…]*\] ICO \[[\s…]*\] DPH \[[\s…]*\]/); // empty (blank or dotted), as for a real private person
+    expect(text).toMatch(/Za najomcu \[\s?Ján Vzorový\s?\]/); // signs in their own name, not as konateľ
+    expect(text).not.toContain('Vzorová firma');
   });
 });

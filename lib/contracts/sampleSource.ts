@@ -53,6 +53,23 @@ export function openVanOn(data: PricingData, vehicleIds: string[], blocks: { veh
 }
 
 /** The rental line of the sample stay at the company's own prices for this van, or null. */
+/** A vehicles row as the contract prints it (as the booking contract does). */
+export function vehicleFromRow(v: Record<string, unknown>): ContractSource['vehicle'] {
+  return {
+    name: (v.name as string) ?? null,
+    make: (v.make as string) ?? null,
+    model: (v.model as string) ?? null,
+    year: (v.year as number) ?? null,
+    plate: ((v.registration ?? v.plate) as string) ?? null,
+    vin: (v.vin as string) ?? null,
+    max_weight_kg: (v.max_weight_kg as number) ?? null,
+    seats: (v.seats as number) ?? null,
+    berths: (v.berths as number) ?? null,
+    child_berths: (v.child_berths as number) ?? null,
+    has_gps: typeof v.has_gps === 'boolean' ? v.has_gps : null,
+  }
+}
+
 export function sampleRental(data: PricingData, vehicleId: string, pickup: Date): { qty: number; amount: number } | null {
   const from = pickup.toISOString().slice(0, 10)
   const to = new Date(Date.parse(from) + SAMPLE_NIGHTS * DAY).toISOString().slice(0, 10)
@@ -98,6 +115,7 @@ export async function companySampleSource(supabase: SupabaseClient, companyId: s
   }
   let pickup: Date | undefined
   let rental: { qty: number; amount: number } | null = null
+  let pricedVan: ContractSource['vehicle'] = null
   const [pricing, vans, blocks] = await Promise.all([
     loadPricingData(supabase, companyId),
     supabase.from('vehicles').select('id').eq('company_id', companyId).eq('lifecycle_status', 'active'),
@@ -109,9 +127,15 @@ export async function companySampleSource(supabase: SupabaseClient, companyId: s
     // The rental at the company's own prices, for a van that is open on those dates.
     const van = pickup ? openVanOn(pricing, vans.data.map((v) => v.id as string),
       (blocks.data ?? []) as { vehicle_id: string; start_at: string; end_at: string }[], pickup) : null
-    if (van && pickup) rental = sampleRental(pricing, van, pickup)
+    if (van && pickup) {
+      rental = sampleRental(pricing, van, pickup)
+      // Show the van that was priced, so the vehicle and the rental price match.
+      const { data: row } = await supabase.from('vehicles').select('*').eq('id', van).eq('company_id', companyId).maybeSingle()
+      pricedVan = row ? vehicleFromRow(row as Record<string, unknown>) : null
+    }
   }
   const src = sampleContractSource(locale, timeZone, { charges: own, items, pickup })
+  if (pricedVan) src.vehicle = pricedVan
   if (rental) {
     src.lines = src.lines.map((l) => (l.kind === 'rental' ? { ...l, qty: rental!.qty, amount: rental!.amount } : l))
     src.total = null // the lines add up
