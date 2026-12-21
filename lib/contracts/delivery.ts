@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { emailClient } from '@/lib/email/send'
 import { signedContractEmail } from './audit'
+import { loadGuestMessageSetting, withOwnText } from '@/lib/guestMessages/settings'
 
 // Digital contracts, PR C3 (migration 118): e-mails a signed contract (tablet or paper) to the
 // renter: the signed PDF, plus the photographed signed pages for a paper contract. Used by
@@ -8,7 +9,9 @@ import { signedContractEmail } from './audit'
 
 const MAX_ATTACHMENTS = 25 * 1024 * 1024
 
-export async function sendSignedContract(supabase: SupabaseClient, contractId: string): Promise<{ emailed: boolean; to: string | null }> {
+/** `automatic`: sent by CamperFlow after signing (Guest messages 203 can switch that off); the
+ *  staff "E-mail contract" button always sends. */
+export async function sendSignedContract(supabase: SupabaseClient, contractId: string, opts: { automatic?: boolean } = {}): Promise<{ emailed: boolean; to: string | null }> {
   const { data: c } = await supabase
     .from('contracts').select('id, company_id, booking_id, status, locale, pdf_path')
     .eq('id', contractId).maybeSingle()
@@ -24,6 +27,8 @@ export async function sendSignedContract(supabase: SupabaseClient, contractId: s
   ])
   const to = renter?.email || booking?.customer_email || null
   if (!to || !booking || !process.env.RESEND_API_KEY) return { emailed: false, to }
+  const setting = await loadGuestMessageSetting(supabase, c.company_id, 'contract_copy', c.locale)
+  if (opts.automatic && !setting.autoSend) return { emailed: false, to }
 
   const bucket = supabase.storage.from('booking-documents')
   const pdf = await bucket.download(c.pdf_path)
@@ -42,7 +47,8 @@ export async function sendSignedContract(supabase: SupabaseClient, contractId: s
 
   const companyName = settings?.name?.trim() || company?.name || ''
   const replyTo = settings?.widget_request_email?.trim() || company?.email || null
-  const mail = signedContractEmail(c.locale, { name: guest?.signer_name ?? '', booking: booking.booking_number, company: companyName })
+  const mail = withOwnText(signedContractEmail(c.locale, { name: guest?.signer_name ?? '', booking: booking.booking_number, company: companyName }), setting.text,
+    { customer_name: guest?.signer_name ?? null, booking_code: booking.booking_number, company_name: companyName })
   const result = await emailClient().emails.send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io',
     to,

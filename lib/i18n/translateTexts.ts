@@ -44,6 +44,7 @@ Rules:
 2. Keep it short and natural, as on a price list. Keep brand and product names (e.g. Starlink, VIP) unchanged.
 3. Keep numbers, prices, units, URLs and line breaks exactly as they are.
 4. An empty input string stays empty.
+5. Keep words in curly braces, e.g. {customer_name}, exactly as they are (they are filled in later).
 
 Input texts (JSON array):
 ${JSON.stringify(texts)}`;

@@ -63,6 +63,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: code }, { status: conflict ? 409 : 400 })
   }
 
-  const mail = await sendSignedContract(supabase, contract.id)
+  const mail = await sendSignedContract(supabase, contract.id, { automatic: true })
   return NextResponse.json({ ok: true, pdfSha256, emailed: mail.emailed, to: mail.to })
 }

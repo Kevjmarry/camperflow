@@ -2262,7 +2262,8 @@
           "pickup_date": "14 czerwca 2027",
           "return_date": "21 czerwca 2027"
         }
-      }
+      },
+      "allMessages": "Zobacz wszystkie wiadomości dla gości."
     },
     "extrasCatalog": {
       "title": "Katalog dodatków",
@@ -2362,7 +2363,8 @@
     "seeAlsoPricing": {
       "text": "Walutę, pokazywanie cen i skalę anulacji ustawisz w Cennik → Zasady.",
       "link": "Otwórz Cennik → Zasady"
-    }
+    },
+    "guestMessagesLink": "Wiadomości dla gości: wszystko, co dostają goście"
   },
   "guestEmergency": {
     "noCodeTitle": "Brak kodu rezerwacji",
@@ -3480,7 +3482,13 @@
         "invalid": "Ten kod jest nieprawidłowy.",
         "applied": "Kod zastosowany: {name}",
         "notBetter": "Ten kod nie pasuje do tej podróży albo inny rabat jest już korzystniejszy.",
-        "limited": "Zbyt wiele prób. Spróbuj ponownie za kilka minut."
+        "limited": "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
+        "why": {
+          "season": "Ten kod obowiązuje tylko przy odbiorze w sezonie: {seasons}.",
+          "pickupDates": "Ten kod obowiązuje tylko przy odbiorze od {from} do {to}.",
+          "minNights": "Ten kod obowiązuje dla podróży od {n} nocy.",
+          "vehicle": "Ten kod nie obowiązuje dla tego pojazdu."
+        }
       },
       "steps": {
         "label": "Kroki",
@@ -3573,7 +3581,12 @@
     "sites": {
       "pickup": "Odbiór w",
       "return": "Zwrot w"
-    }
+    },
+    "pickStart": "Kliknij dzień odbioru, a potem dzień zwrotu.",
+    "clearDates": "Wyczyść daty",
+    "startAgain": "Albo kliknij dowolny dzień, aby zacząć od nowa.",
+    "chosenNights": "{count, plural, one {# noc} few {# noce} other {# nocy}}",
+    "chosenDays": "{count, plural, one {# dzień} other {# dni}}"
   },
   "staffPricing": {
     "title": "Cennik",
@@ -4038,13 +4051,15 @@
       "price": "Cena końcowa ({currency})",
       "note": "Wiadomość do gościa (opcjonalnie)",
       "button": "Potwierdź i utwórz rezerwację",
-      "done": "Potwierdzono – utworzono rezerwację {number} i powiadomiono gościa."
+      "done": "Potwierdzono – utworzono rezerwację {number} i powiadomiono gościa.",
+      "doneNoEmail": "Potwierdzono – utworzono rezerwację {number}. Gość nie dostał e-maila (wyłączone w Wiadomościach dla gości): poinformuj go sam."
     },
     "decline": {
       "reason": "Powód (opcjonalnie, wysłany do gościa)",
       "button": "Odrzuć",
       "confirmPrompt": "Odrzucić prośbę od {name}? Gość otrzyma e-mail.",
-      "done": "Odrzucono – terminy są znów wolne, a gość został powiadomiony."
+      "done": "Odrzucono – terminy są znów wolne, a gość został powiadomiony.",
+      "doneNoEmail": "Odrzucono – termin jest znowu wolny. Gość nie dostał e-maila (wyłączone w Wiadomościach dla gości): poinformuj go sam."
     },
     "emailFailed": "Nie udało się wysłać e-maila do gościa, skontaktuj się z nim bezpośrednio.",
     "errors": {
@@ -6560,9 +6575,13 @@
     "pickupTo": "Odbiór do",
     "vans": "Pojazdy",
     "vansHelper": "Nic nie zaznaczone = wszystkie pojazdy.",
-    "validFrom": "Oferta od",
-    "validTo": "Oferta do",
-    "validHelper": "Opcjonalnie: dni, w które można rezerwować z tym rabatem. Puste = zawsze.",
+    "validFrom": "Zapytania wysłane od",
+    "validTo": "Zapytania wysłane do",
+    "validHelper": "Opcjonalnie: dni, w które goście mogą wysłać zapytanie z tym rabatem (dzień rezerwacji, nie termin podróży). Puste = zawsze.",
+    "tripsTitle": "Obowiązuje dla podróży",
+    "tripsHelper": "Opcjonalnie. Liczy się dzień odbioru: podróż musi zacząć się w zaznaczonym sezonie i między tymi datami. Podróż, która zaczyna się w zaznaczonym sezonie i wchodzi w inny, dostaje rabat na cały wynajem. Nic nie ustawiono = wszystkie podróże.",
+    "seasons": "Sezony",
+    "noSeasons": "Brak sezonów. Dodaj je w sekcji Sezony.",
     "save": "Zapisz rabat",
     "cancel": "Anuluj",
     "saved": "Rabat zapisany.",
@@ -6579,7 +6598,8 @@
       "lastMinute": "odbiór w ciągu {n} dni",
       "pickup": "odbiór {from} – {to}",
       "allVans": "wszystkie pojazdy",
-      "valid": "oferta {from} – {to}",
+      "valid": "zapytania {from} – {to}",
+      "trips": "podróże: {seasons}",
       "uses": "użyty {n}×",
       "usesOf": "użyty {n} / {max}"
     },
@@ -7278,5 +7298,143 @@
   "confirmDialog": {
     "ok": "OK",
     "cancel": "Anuluj"
+  },
+  "guestMessages": {
+    "title": "Wiadomości dla gości",
+    "subtitle": "Wszystko, co CamperFlow wysyła Twoim gościom lub przygotowuje do wysłania przez Ciebie. Otwórz podgląd, aby zobaczyć wiadomość dokładnie tak, jak dostanie ją gość.",
+    "back": "Wróć do ustawień firmy",
+    "language": "Język gościa",
+    "preview": "Podgląd",
+    "hide": "Ukryj",
+    "loading": "Ładowanie…",
+    "failed": "Nie udało się wczytać podglądu. Spróbuj ponownie.",
+    "subject": "Temat",
+    "pushTitle": "Tytuł",
+    "waOwn": "To jest Twój własny tekst.",
+    "waReady": "To jest gotowy tekst CamperFlow; możesz napisać własny.",
+    "editReminders": "Edytuj w Firma → Przypomnienia",
+    "missingReview": "Tekst prośby o opinię nie jest jeszcze napisany.",
+    "sampleNote": "Podglądy używają przykładowej rezerwacji z Twoim pojazdem i danymi Twojej firmy. Nic nie jest wysyłane.",
+    "groups": {
+      "email": {
+        "title": "E-maile",
+        "help": "Wysyła je CamperFlow w języku, w którym gość rezerwował."
+      },
+      "whatsapp": {
+        "title": "WhatsApp",
+        "help": "Gotowe teksty wysyłane z Twojego telefonu (Operacje pokażą przycisk, gdy przyjdzie czas)."
+      },
+      "push": {
+        "title": "Powiadomienia w telefonie",
+        "help": "Dla gości, którzy włączyli powiadomienia na stronie swojej podróży."
+      }
+    },
+    "items": {
+      "request_received": {
+        "title": "Prośba o rezerwację otrzymana",
+        "when": "Zaraz po wysłaniu formularza rezerwacji."
+      },
+      "request_approved": {
+        "title": "Rezerwacja potwierdzona",
+        "when": "Gdy zatwierdzisz prośbę."
+      },
+      "request_declined": {
+        "title": "Prośba odrzucona",
+        "when": "Gdy odrzucisz prośbę."
+      },
+      "payment_request": {
+        "title": "Prośba o płatność",
+        "when": "Gdy płatność zostaje zlecona (przez Ciebie lub automatycznie przy dopłacie)."
+      },
+      "payment_reminder": {
+        "title": "Przypomnienie o płatności",
+        "when": "Gdy przy otwartej płatności naciśniesz „Wyślij przypomnienie”."
+      },
+      "payment_received": {
+        "title": "Płatność otrzymana",
+        "when": "Gdy oznaczysz płatność jako otrzymaną."
+      },
+      "invoice": {
+        "title": "Faktura VAT",
+        "when": "Gdy wgrasz PDF faktury przy rezerwacji."
+      },
+      "contract_copy": {
+        "title": "Podpisana umowa",
+        "when": "Po podpisaniu umowy; PDF w załączniku."
+      },
+      "checkin_link": {
+        "title": "Link do odprawy online",
+        "when": "Gdy wyślesz link do odprawy z rezerwacji."
+      },
+      "pickup_reminder": {
+        "title": "Przypomnienie o odbiorze",
+        "when": "Kilka dni przed odbiorem (ustawienia Powiadomień)."
+      },
+      "voucher_payment": {
+        "title": "Bon podarunkowy: dane do płatności",
+        "when": "Gdy ktoś zamówi bon."
+      },
+      "voucher_sent": {
+        "title": "Bon podarunkowy",
+        "when": "Po opłaceniu bonu; PDF w załączniku."
+      },
+      "wa_pre_arrival": {
+        "title": "Przed odbiorem",
+        "when": "Pokazuje się w Operacjach kilka dni przed odbiorem."
+      },
+      "wa_return_prep": {
+        "title": "Przed zwrotem",
+        "when": "Pokazuje się w Operacjach kilka dni przed zwrotem."
+      },
+      "wa_review_request": {
+        "title": "Prośba o opinię",
+        "when": "Pokazuje się w Operacjach po zwrocie."
+      },
+      "push_checkin_reminder": {
+        "title": "Przypomnienie o odprawie",
+        "when": "Gdy odprawa online przed odbiorem jest wciąż otwarta."
+      },
+      "push_pickup_tomorrow": {
+        "title": "Odbiór jutro",
+        "when": "Dzień przed odbiorem."
+      },
+      "push_return_tomorrow": {
+        "title": "Zwrot jutro",
+        "when": "Dzień przed zwrotem."
+      },
+      "push_staff_reply": {
+        "title": "Twoja odpowiedź",
+        "when": "Gdy odpowiesz na wiadomość lub zgłoszenie gościa."
+      }
+    },
+    "offBadge": "Wyłączone: CamperFlow nie wysyła tego e-maila.",
+    "edit": {
+      "autoSend": "Wysyłaj automatycznie",
+      "onNote": "Włączone: CamperFlow wysyła ten e-mail.",
+      "own": "Twój własny tekst ({lang})",
+      "ownHelp": "{count}/{max} znaków. Pojawia się jako osobny akapit po pierwszych zdaniach. Puste = nic nie jest dodawane. Symbole zastępcze:",
+      "save": "Zapisz",
+      "saving": "Zapisywanie…",
+      "saved": "Zapisano.",
+      "saveFailed": "Nie udało się zapisać. Zmieniać mogą tylko menedżerowie.",
+      "translate": "Uzupełnij inne języki z SK",
+      "translating": "Tłumaczenie…",
+      "translated": "Inne języki uzupełnione: sprawdź je i zapisz.",
+      "translateFailed": "Tłumaczenie nie powiodło się. Spróbuj ponownie lub napisz je sam.",
+      "readOn": "Wysyłany automatycznie.",
+      "readOff": "Wyłączone: nie jest wysyłany automatycznie.",
+      "readOwn": "Twój tekst: {text}",
+      "readNoOwn": "Brak własnego tekstu w tym języku.",
+      "off": {
+        "request_received": "Wyłączone: gość po wysłaniu formularza nie dostaje e-maila (ani PDF regulaminu e-mailem). Prośbę dostajesz i tak.",
+        "request_approved": "Wyłączone: rezerwacja powstaje jak zwykle; poinformuj gościa sam.",
+        "request_declined": "Wyłączone: termin zwalnia się jak zwykle; poinformuj gościa sam.",
+        "payment_request": "Wyłączone: płatności są nadal tworzone i śledzone; wyślij własną fakturę lub dane do płatności.",
+        "payment_received": "Wyłączone: płatności są nadal oznaczane; gość nie dostaje potwierdzenia e-mailem.",
+        "contract_copy": "Wyłączone: po podpisaniu kopia nie jest wysyłana; przycisk „Wyślij umowę e-mailem” nadal ją wysyła. Gość powinien dostać swoją kopię.",
+        "voucher_payment": "Wyłączone: zamówienia bonów z widgetu nie dostają e-maila z płatnością; wyślij dane sam.",
+        "voucher_sent": "Wyłączone: opłacony bon nie jest wysyłany sam; użyj „Wyślij ponownie”, gdy chcesz."
+      }
+    }
   }
 }

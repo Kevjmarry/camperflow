@@ -20,6 +20,7 @@ import { checkinUrl } from '@/lib/guest/checkin'
 import { guestPortalUrl } from '@/lib/payments/server'
 import { pickupReminderDue, pickupReminderEmail } from '@/lib/booking/pickupReminder'
 import { siteLabel } from '@/lib/locations/locations'
+import { loadGuestMessageSetting, withOwnText } from '@/lib/guestMessages/settings'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
@@ -105,18 +106,20 @@ export async function GET(request: NextRequest) {
           : LOCALES.includes(String(c.default_guest_language ?? '')) ? String(c.default_guest_language) : 'en'
         const t = await getTranslations({ locale, namespace: 'pickupReminderEmail' })
         const at = new Date(String(b.pickup_at))
-        const { subject, text } = pickupReminderEmail((k, v) => t(k, v), {
+        const own = await loadGuestMessageSetting(sb, companyId, 'pickup_reminder', locale) // Guest messages (203): own text
+        const pickupDate = at.toLocaleDateString(locale, { timeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+        const { subject, text } = withOwnText(pickupReminderEmail((k, v) => t(k, v), {
           guestName: String(b.customer_name ?? ''),
           companyName,
           vehicleName: String(van?.name ?? ''),
-          pickupDate: at.toLocaleDateString(locale, { timeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+          pickupDate,
           pickupTime: at.toLocaleTimeString(locale, { timeZone, hour: '2-digit', minute: '2-digit' }),
           // Locations (194): the booking's pickup site, else the company's address.
           address: siteLabel((b as unknown as { site?: { name: string; address: string | null } | null }).site ?? null) || String(company?.address ?? '').trim() || null,
           phone: String(c.contact_phone ?? '').trim() || null,
           tripUrl: guestPortalUrl(origin, locale, String(b.booking_number), token),
           checkinUrl: addon === true && !renter?.submitted_at ? checkinUrl(origin, locale, String(b.booking_number), token) : null,
-        })
+        }), own.text, { customer_name: String(b.customer_name ?? ''), vehicle_name: String(van?.name ?? ''), pickup_date: pickupDate, booking_code: String(b.booking_number), company_name: companyName })
         const r = await emailClient().emails.send({ from, to, ...(replyTo ? { replyTo } : {}), subject, text })
         if (r.error) throw new Error(String(r.error.message ?? r.error))
         held = false

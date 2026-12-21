@@ -11,6 +11,8 @@ import { createClient } from '@/lib/supabase/client'
 // Managers write (RLS); staff see the list. They apply to new widget requests only.
 // D2 (migration 173): a discount code, typed by the guest in the widget; optional use limit
 // (a use = a pending or confirmed request), minimum stay, vans and offer dates.
+// Migration 204: a code can be limited to trips (by the pickup day): seasons and/or pickup dates.
+// valid_from/valid_to stay the days a request can be sent (the day of booking, not the trip).
 
 type Kind = 'long_stay' | 'early_booking' | 'last_minute' | 'dates' | 'code'
 const KINDS: Kind[] = ['long_stay', 'early_booking', 'last_minute', 'dates', 'code']
@@ -21,22 +23,22 @@ interface Discount {
   min_nights: number | null; min_days_ahead: number | null; max_days_ahead: number | null
   pickup_from: string | null; pickup_to: string | null; vehicle_ids: string[] | null
   valid_from: string | null; valid_to: string | null; active: boolean
-  code: string | null; max_uses: number | null
+  code: string | null; max_uses: number | null; season_ids: string[] | null
 }
 
 interface Draft {
   id: string | null; name: string; kind: Kind; value_type: 'percent' | 'amount'; value: string
   min_nights: string; min_days_ahead: string; max_days_ahead: string
   pickup_from: string; pickup_to: string; vehicle_ids: string[]; valid_from: string; valid_to: string; active: boolean
-  code: string; max_uses: string
+  code: string; max_uses: string; season_ids: string[]
 }
 
 const EMPTY: Draft = {
   id: null, name: '', kind: 'long_stay', value_type: 'percent', value: '10', min_nights: '7', min_days_ahead: '', max_days_ahead: '',
-  pickup_from: '', pickup_to: '', vehicle_ids: [], valid_from: '', valid_to: '', active: true, code: '', max_uses: '',
+  pickup_from: '', pickup_to: '', vehicle_ids: [], valid_from: '', valid_to: '', active: true, code: '', max_uses: '', season_ids: [],
 }
 
-const COLS = 'id, name, kind, value_type, value, min_nights, min_days_ahead, max_days_ahead, pickup_from, pickup_to, vehicle_ids, valid_from, valid_to, active, code, max_uses'
+const COLS = 'id, name, kind, value_type, value, min_nights, min_days_ahead, max_days_ahead, pickup_from, pickup_to, vehicle_ids, valid_from, valid_to, active, code, max_uses, season_ids'
 
 export default function DiscountsSection({ companyId, isAdmin, currency, vehicles, onlineBooking }: {
   companyId: string; isAdmin: boolean; currency: string; vehicles: { id: string; name: string }[]; onlineBooking: boolean
@@ -50,11 +52,14 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [uses, setUses] = useState<Record<string, number>>({})
+  const [seasons, setSeasons] = useState<{ id: string; name: string }[]>([])
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('discounts').select(COLS).eq('company_id', companyId).order('created_at')
     const rows = ((data ?? []) as Discount[]).map((d) => ({ ...d, value: Number(d.value) }))
     setList(rows)
+    const { data: ss } = await supabase.from('rate_seasons').select('id, name').eq('company_id', companyId).order('start_date')
+    setSeasons((ss ?? []) as { id: string; name: string }[])
     // Code uses: requests sent with the code that are pending (not expired) or confirmed, as the database counts them.
     const codeIds = rows.filter((d) => d.code).map((d) => d.id)
     if (codeIds.length) {
@@ -84,6 +89,8 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
     if (d.kind === 'code') {
       parts.push(d.code ?? '')
       if (d.min_nights) parts.push(t('summary.minNights', { n: d.min_nights }))
+      if (d.season_ids?.length) parts.push(t('summary.trips', { seasons: d.season_ids.map((id) => seasons.find((x) => x.id === id)?.name ?? '—').join(', ') }))
+      if (d.pickup_from || d.pickup_to) parts.push(t('summary.pickup', { from: d.pickup_from ?? '…', to: d.pickup_to ?? '…' }))
       parts.push(d.max_uses ? t('summary.usesOf', { n: uses[d.id] ?? 0, max: d.max_uses }) : t('summary.uses', { n: uses[d.id] ?? 0 }))
     }
     parts.push(d.vehicle_ids?.length ? d.vehicle_ids.map(vehicleName).join(', ') : t('summary.allVans'))
@@ -96,7 +103,7 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
     min_nights: d.min_nights?.toString() ?? '', min_days_ahead: d.min_days_ahead?.toString() ?? '', max_days_ahead: d.max_days_ahead?.toString() ?? '',
     pickup_from: d.pickup_from ?? '', pickup_to: d.pickup_to ?? '', vehicle_ids: d.vehicle_ids ?? [],
     valid_from: d.valid_from ?? '', valid_to: d.valid_to ?? '', active: d.active,
-    code: d.code ?? '', max_uses: d.max_uses?.toString() ?? '',
+    code: d.code ?? '', max_uses: d.max_uses?.toString() ?? '', season_ids: d.season_ids ?? [],
   })
 
   const int = (s: string) => (s.trim() === '' ? null : Math.floor(Number(s)))
@@ -113,14 +120,16 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
       min_nights: draft.kind === 'long_stay' || draft.kind === 'code' ? int(draft.min_nights) : null,
       min_days_ahead: draft.kind === 'early_booking' ? int(draft.min_days_ahead) : null,
       max_days_ahead: draft.kind === 'last_minute' ? int(draft.max_days_ahead) : null,
-      pickup_from: draft.kind === 'dates' ? draft.pickup_from || null : null,
-      pickup_to: draft.kind === 'dates' ? draft.pickup_to || null : null,
+      pickup_from: draft.kind === 'dates' || draft.kind === 'code' ? draft.pickup_from || null : null,
+      pickup_to: draft.kind === 'dates' || draft.kind === 'code' ? draft.pickup_to || null : null,
       vehicle_ids: draft.vehicle_ids.length ? draft.vehicle_ids : null,
       valid_from: draft.valid_from || null,
       valid_to: draft.valid_to || null,
       active: draft.active,
       code: draft.kind === 'code' ? draft.code.trim().toUpperCase() : null,
       max_uses: draft.kind === 'code' ? int(draft.max_uses) : null,
+      // 204: trips limited by season, for codes only (the database refuses seasons on other types).
+      season_ids: draft.kind === 'code' ? draft.season_ids.filter((id) => seasons.some((x) => x.id === id)) : [],
     }
     const bad =
       !row.name || row.name.length > 80 || !(value > 0) ||
@@ -130,6 +139,7 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
       (row.kind === 'last_minute' && !(row.max_days_ahead != null && row.max_days_ahead >= 0)) ||
       (row.kind === 'code' && (!CODE_RE.test(row.code ?? '') || (row.max_uses != null && !(row.max_uses >= 1)) || (row.min_nights != null && !(row.min_nights >= 1)))) ||
       (row.kind === 'dates' && (!row.pickup_from || !row.pickup_to || row.pickup_to < row.pickup_from)) ||
+      (row.kind === 'code' && !!row.pickup_from && !!row.pickup_to && row.pickup_to < row.pickup_from) ||
       (!!row.valid_from && !!row.valid_to && row.valid_to < row.valid_from)
     if (bad) { setMsg({ ok: false, text: t('errors.values') }); return }
     setBusy(true); setMsg(null)
@@ -252,6 +262,32 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
                   </label>
                 </div>
                 <span style={{ fontSize: 13, color: 'rgb(var(--muted))', marginTop: -8 }}>{t('codeHelper')}</span>
+                <fieldset data-testid="discount-trips" style={{ border: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <legend style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{t('tripsTitle')}</legend>
+                  <span style={{ fontSize: 13, color: 'rgb(var(--muted))' }}>{t('tripsHelper')}</span>
+                  <span style={{ fontSize: 14 }}>{t('seasons')}</span>
+                  {seasons.length === 0
+                    ? <span data-testid="discount-no-seasons" style={{ fontSize: 13, color: 'rgb(var(--muted))' }}>{t('noSeasons')}</span>
+                    : (
+                      <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+                        {seasons.map((x) => (
+                          <label key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, minHeight: 36 }}>
+                            <input type="checkbox" data-testid={`discount-season-${x.id}`} checked={draft.season_ids.includes(x.id)}
+                              onChange={(e) => set({ season_ids: e.target.checked ? [...draft.season_ids, x.id] : draft.season_ids.filter((y) => y !== x.id) })} />
+                            {x.name}
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
+                    <label style={field}>{t('pickupFrom')}
+                      <input className="input" type="date" value={draft.pickup_from} data-testid="discount-pickup-from" onChange={(e) => set({ pickup_from: e.target.value })} />
+                    </label>
+                    <label style={field}>{t('pickupTo')}
+                      <input className="input" type="date" value={draft.pickup_to} data-testid="discount-pickup-to" onChange={(e) => set({ pickup_to: e.target.value })} />
+                    </label>
+                  </div>
+                </fieldset>
               </>
             )}
             {draft.kind === 'dates' && (

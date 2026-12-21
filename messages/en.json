@@ -2262,7 +2262,8 @@
           "pickup_date": "14 June 2027",
           "return_date": "21 June 2027"
         }
-      }
+      },
+      "allMessages": "See all guest messages."
     },
     "extrasCatalog": {
       "title": "Extras catalog",
@@ -2362,7 +2363,8 @@
     "seeAlsoPricing": {
       "text": "Currency, showing prices and the cancellation scale are set in Pricing → Rules.",
       "link": "Open Pricing → Rules"
-    }
+    },
+    "guestMessagesLink": "Guest messages: see everything guests get"
   },
   "guestEmergency": {
     "noCodeTitle": "No Booking Code",
@@ -3480,7 +3482,13 @@
         "invalid": "This code isn't valid.",
         "applied": "Code applied: {name}",
         "notBetter": "This code doesn't fit this trip, or another discount is already better.",
-        "limited": "Too many tries. Try again in a few minutes."
+        "limited": "Too many tries. Try again in a few minutes.",
+        "why": {
+          "season": "This code is only for pickups in: {seasons}.",
+          "pickupDates": "This code is only for pickups from {from} to {to}.",
+          "minNights": "This code is for trips of {n}+ nights.",
+          "vehicle": "This code isn't valid for this van."
+        }
       },
       "steps": {
         "label": "Steps",
@@ -3573,7 +3581,12 @@
     "sites": {
       "pickup": "Pickup at",
       "return": "Return at"
-    }
+    },
+    "pickStart": "Tap your pickup day, then your return day.",
+    "clearDates": "Clear dates",
+    "startAgain": "Or tap any day to start again.",
+    "chosenNights": "{count, plural, one {# night} other {# nights}}",
+    "chosenDays": "{count, plural, one {# day} other {# days}}"
   },
   "staffPricing": {
     "title": "Pricing",
@@ -4043,13 +4056,15 @@
       "price": "Final price ({currency})",
       "note": "Note to the guest (optional)",
       "button": "Confirm and create booking",
-      "done": "Confirmed – booking {number} created and the guest emailed."
+      "done": "Confirmed – booking {number} created and the guest emailed.",
+      "doneNoEmail": "Confirmed – booking {number} created. No e-mail went to the guest (switched off in Guest messages): please tell them yourself."
     },
     "decline": {
       "reason": "Reason (optional, sent to the guest)",
       "button": "Decline",
       "confirmPrompt": "Decline the request from {name}? The guest will be emailed.",
-      "done": "Declined – the dates are free again and the guest emailed."
+      "done": "Declined – the dates are free again and the guest emailed.",
+      "doneNoEmail": "Declined – the dates are free again. No e-mail went to the guest (switched off in Guest messages): please tell them yourself."
     },
     "emailFailed": "The email to the guest could not be sent, please contact them directly.",
     "errors": {
@@ -6560,9 +6575,13 @@
     "pickupTo": "Pickup until",
     "vans": "Vans",
     "vansHelper": "None ticked = all vans.",
-    "validFrom": "Offer runs from",
-    "validTo": "Offer runs until",
-    "validHelper": "Optional: the days guests can book with this discount. Empty = always.",
+    "validFrom": "Requests sent from",
+    "validTo": "Requests sent until",
+    "validHelper": "Optional: the days guests can send a request with this discount (the day they book, not the trip). Empty = always.",
+    "tripsTitle": "Valid for trips",
+    "tripsHelper": "Optional. Checked by the pickup day: the trip must start in a ticked season and between these dates. A trip that starts in a ticked season and runs into another still gets the discount on the whole rental. Nothing set = all trips.",
+    "seasons": "Seasons",
+    "noSeasons": "No seasons yet. Add them under Seasons.",
     "save": "Save discount",
     "cancel": "Cancel",
     "saved": "Discount saved.",
@@ -6579,7 +6598,8 @@
       "lastMinute": "pickup within {n} days",
       "pickup": "pickup {from} – {to}",
       "allVans": "all vans",
-      "valid": "offer {from} – {to}",
+      "valid": "requests {from} – {to}",
+      "trips": "trips: {seasons}",
       "uses": "used {n}×",
       "usesOf": "used {n} / {max}"
     },
@@ -7278,5 +7298,143 @@
   "confirmDialog": {
     "ok": "OK",
     "cancel": "Cancel"
+  },
+  "guestMessages": {
+    "title": "Guest messages",
+    "subtitle": "Everything CamperFlow sends your guests, or gets ready for you to send. Open a preview to see a message exactly as a guest gets it.",
+    "back": "Back to Company settings",
+    "language": "Guest language",
+    "preview": "Preview",
+    "hide": "Hide",
+    "loading": "Loading…",
+    "failed": "The preview could not be loaded. Try again.",
+    "subject": "Subject",
+    "pushTitle": "Title",
+    "waOwn": "This is your own text.",
+    "waReady": "This is CamperFlow's ready text; you can write your own.",
+    "editReminders": "Edit on Company → Reminders",
+    "missingReview": "No review request text yet.",
+    "sampleNote": "Previews use a sample booking with your van and your company details. Nothing is sent.",
+    "groups": {
+      "email": {
+        "title": "E-mails",
+        "help": "Sent by CamperFlow, in the language the guest booked in."
+      },
+      "whatsapp": {
+        "title": "WhatsApp",
+        "help": "Ready texts you send from your own phone (Operations shows a button when it's time)."
+      },
+      "push": {
+        "title": "Phone notifications",
+        "help": "For guests who turned on notifications on their trip page."
+      }
+    },
+    "items": {
+      "request_received": {
+        "title": "Booking request received",
+        "when": "Straight after the guest sends the booking form."
+      },
+      "request_approved": {
+        "title": "Booking confirmed",
+        "when": "When you approve a request."
+      },
+      "request_declined": {
+        "title": "Request declined",
+        "when": "When you decline a request."
+      },
+      "payment_request": {
+        "title": "Payment request",
+        "when": "When a payment is requested (by you, or automatically for the balance)."
+      },
+      "payment_reminder": {
+        "title": "Payment reminder",
+        "when": "When you press “Send reminder” on an open payment."
+      },
+      "payment_received": {
+        "title": "Payment received",
+        "when": "When you mark a payment as received."
+      },
+      "invoice": {
+        "title": "Tax invoice",
+        "when": "When you upload the invoice PDF on the booking."
+      },
+      "contract_copy": {
+        "title": "Signed contract",
+        "when": "When the contract is signed; the PDF is attached."
+      },
+      "checkin_link": {
+        "title": "Online check-in link",
+        "when": "When you send the check-in link from the booking."
+      },
+      "pickup_reminder": {
+        "title": "Pickup reminder",
+        "when": "A few days before pickup (Notifications settings)."
+      },
+      "voucher_payment": {
+        "title": "Gift voucher: payment details",
+        "when": "When someone orders a gift voucher."
+      },
+      "voucher_sent": {
+        "title": "Gift voucher",
+        "when": "When the voucher is paid; the PDF is attached."
+      },
+      "wa_pre_arrival": {
+        "title": "Before pickup",
+        "when": "Shown in Operations a few days before pickup."
+      },
+      "wa_return_prep": {
+        "title": "Before return",
+        "when": "Shown in Operations a few days before return."
+      },
+      "wa_review_request": {
+        "title": "Review request",
+        "when": "Shown in Operations after the return."
+      },
+      "push_checkin_reminder": {
+        "title": "Check-in reminder",
+        "when": "When online check-in is still open before pickup."
+      },
+      "push_pickup_tomorrow": {
+        "title": "Pickup tomorrow",
+        "when": "The day before pickup."
+      },
+      "push_return_tomorrow": {
+        "title": "Return tomorrow",
+        "when": "The day before return."
+      },
+      "push_staff_reply": {
+        "title": "Reply from you",
+        "when": "When you answer the guest's message or report."
+      }
+    },
+    "offBadge": "Switched off: CamperFlow doesn't send this e-mail.",
+    "edit": {
+      "autoSend": "Send automatically",
+      "onNote": "On: CamperFlow sends this e-mail.",
+      "own": "Your own text ({lang})",
+      "ownHelp": "{count}/{max} characters. Shown as its own paragraph after the opening lines. Empty = nothing added. Placeholders:",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "saveFailed": "Could not save. Only managers can change this.",
+      "translate": "Fill the other languages from SK",
+      "translating": "Translating…",
+      "translated": "Other languages filled in: check them, then Save.",
+      "translateFailed": "Translation failed. Try again or write them yourself.",
+      "readOn": "Sent automatically.",
+      "readOff": "Switched off: not sent automatically.",
+      "readOwn": "Your text: {text}",
+      "readNoOwn": "No own text in this language.",
+      "off": {
+        "request_received": "Off: the guest gets no e-mail after sending the form (and no T&C PDF by e-mail). You still get the request.",
+        "request_approved": "Off: the booking is created as usual; tell the guest yourself.",
+        "request_declined": "Off: the dates are freed as usual; tell the guest yourself.",
+        "payment_request": "Off: payment requests are still created and tracked; send your own invoice or payment details.",
+        "payment_received": "Off: payments are still marked; the guest gets no confirmation e-mail.",
+        "contract_copy": "Off: no copy after signing; the “E-mail contract” button still sends it. Guests should get their own copy.",
+        "voucher_payment": "Off: widget voucher orders get no payment e-mail; send the details yourself.",
+        "voucher_sent": "Off: a paid voucher isn't e-mailed by itself; use “Send again” when you want."
+      }
+    }
   }
 }

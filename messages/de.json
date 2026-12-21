@@ -2262,7 +2262,8 @@
           "pickup_date": "14. Juni 2027",
           "return_date": "21. Juni 2027"
         }
-      }
+      },
+      "allMessages": "Alle Gästenachrichten ansehen."
     },
     "extrasCatalog": {
       "title": "Extras-Katalog",
@@ -2362,7 +2363,8 @@
     "seeAlsoPricing": {
       "text": "Währung, Preisanzeige und Stornostaffel stellen Sie unter Preise → Regeln ein.",
       "link": "Preise → Regeln öffnen"
-    }
+    },
+    "guestMessagesLink": "Gästenachrichten: alles, was Gäste erhalten"
   },
   "guestEmergency": {
     "noCodeTitle": "Kein Buchungscode",
@@ -3480,7 +3482,13 @@
         "invalid": "Dieser Code ist nicht gültig.",
         "applied": "Code eingelöst: {name}",
         "notBetter": "Dieser Code passt nicht zu dieser Reise, oder ein anderer Rabatt ist bereits besser.",
-        "limited": "Zu viele Versuche. Bitte in ein paar Minuten erneut versuchen."
+        "limited": "Zu viele Versuche. Bitte in ein paar Minuten erneut versuchen.",
+        "why": {
+          "season": "Dieser Code gilt nur für Abholungen in: {seasons}.",
+          "pickupDates": "Dieser Code gilt nur für Abholungen vom {from} bis {to}.",
+          "minNights": "Dieser Code gilt für Reisen ab {n} Nächten.",
+          "vehicle": "Dieser Code gilt nicht für dieses Fahrzeug."
+        }
       },
       "steps": {
         "label": "Schritte",
@@ -3573,7 +3581,12 @@
     "sites": {
       "pickup": "Abholung in",
       "return": "Rückgabe in"
-    }
+    },
+    "pickStart": "Tippen Sie auf den Abholtag und dann auf den Rückgabetag.",
+    "clearDates": "Daten löschen",
+    "startAgain": "Oder tippen Sie auf einen beliebigen Tag, um neu zu beginnen.",
+    "chosenNights": "{count, plural, one {# Nacht} other {# Nächte}}",
+    "chosenDays": "{count, plural, one {# Tag} other {# Tage}}"
   },
   "staffPricing": {
     "title": "Preise",
@@ -4038,13 +4051,15 @@
       "price": "Endpreis ({currency})",
       "note": "Nachricht an den Gast (optional)",
       "button": "Bestätigen und Buchung anlegen",
-      "done": "Bestätigt – Buchung {number} angelegt und der Gast benachrichtigt."
+      "done": "Bestätigt – Buchung {number} angelegt und der Gast benachrichtigt.",
+      "doneNoEmail": "Bestätigt – Buchung {number} angelegt. Der Gast hat keine E-Mail erhalten (in Gästenachrichten ausgeschaltet): bitte informieren Sie ihn selbst."
     },
     "decline": {
       "reason": "Grund (optional, wird an den Gast gesendet)",
       "button": "Ablehnen",
       "confirmPrompt": "Anfrage von {name} ablehnen? Der Gast erhält eine E-Mail.",
-      "done": "Abgelehnt – die Daten sind wieder frei und der Gast wurde benachrichtigt."
+      "done": "Abgelehnt – die Daten sind wieder frei und der Gast wurde benachrichtigt.",
+      "doneNoEmail": "Abgelehnt – die Termine sind wieder frei. Der Gast hat keine E-Mail erhalten (in Gästenachrichten ausgeschaltet): bitte informieren Sie ihn selbst."
     },
     "emailFailed": "Die E-Mail an den Gast konnte nicht gesendet werden, bitte kontaktieren Sie ihn direkt.",
     "errors": {
@@ -6560,9 +6575,13 @@
     "pickupTo": "Abholung bis",
     "vans": "Fahrzeuge",
     "vansHelper": "Keines angehakt = alle Fahrzeuge.",
-    "validFrom": "Angebot gilt ab",
-    "validTo": "Angebot gilt bis",
-    "validHelper": "Optional: an welchen Tagen Gäste mit diesem Rabatt buchen können. Leer = immer.",
+    "validFrom": "Anfragen gesendet ab",
+    "validTo": "Anfragen gesendet bis",
+    "validHelper": "Optional: an welchen Tagen Gäste eine Anfrage mit diesem Rabatt senden können (der Buchungstag, nicht die Reise). Leer = immer.",
+    "tripsTitle": "Gilt für Reisen",
+    "tripsHelper": "Optional. Maßgeblich ist der Abholtag: Die Reise muss in einer angehakten Saison und zwischen diesen Daten beginnen. Eine Reise, die in einer angehakten Saison beginnt und in eine andere reicht, erhält den Rabatt auf die ganze Miete. Nichts gesetzt = alle Reisen.",
+    "seasons": "Saisons",
+    "noSeasons": "Noch keine Saisons. Legen Sie sie unter Saisons an.",
     "save": "Rabatt speichern",
     "cancel": "Abbrechen",
     "saved": "Rabatt gespeichert.",
@@ -6579,7 +6598,8 @@
       "lastMinute": "Abholung innerhalb {n} Tagen",
       "pickup": "Abholung {from} – {to}",
       "allVans": "alle Fahrzeuge",
-      "valid": "Angebot {from} – {to}",
+      "valid": "Anfragen {from} – {to}",
+      "trips": "Reisen: {seasons}",
       "uses": "{n}× eingelöst",
       "usesOf": "{n} / {max} eingelöst"
     },
@@ -7278,5 +7298,143 @@
   "confirmDialog": {
     "ok": "OK",
     "cancel": "Abbrechen"
+  },
+  "guestMessages": {
+    "title": "Gästenachrichten",
+    "subtitle": "Alles, was CamperFlow Ihren Gästen schickt oder für Sie zum Senden vorbereitet. Öffnen Sie die Vorschau, um eine Nachricht genau so zu sehen, wie der Gast sie erhält.",
+    "back": "Zurück zu den Firmeneinstellungen",
+    "language": "Sprache des Gastes",
+    "preview": "Vorschau",
+    "hide": "Ausblenden",
+    "loading": "Wird geladen…",
+    "failed": "Die Vorschau konnte nicht geladen werden. Bitte erneut versuchen.",
+    "subject": "Betreff",
+    "pushTitle": "Titel",
+    "waOwn": "Das ist Ihr eigener Text.",
+    "waReady": "Das ist der fertige CamperFlow-Text; Sie können Ihren eigenen schreiben.",
+    "editReminders": "Bearbeiten unter Firma → Erinnerungen",
+    "missingReview": "Noch kein Text für die Bewertungsanfrage.",
+    "sampleNote": "Die Vorschauen nutzen eine Beispielbuchung mit Ihrem Fahrzeug und Ihren Firmendaten. Es wird nichts gesendet.",
+    "groups": {
+      "email": {
+        "title": "E-Mails",
+        "help": "Von CamperFlow gesendet, in der Sprache, in der der Gast gebucht hat."
+      },
+      "whatsapp": {
+        "title": "WhatsApp",
+        "help": "Fertige Texte, die Sie von Ihrem eigenen Telefon senden (Betrieb zeigt eine Schaltfläche, wenn es so weit ist)."
+      },
+      "push": {
+        "title": "Handy-Benachrichtigungen",
+        "help": "Für Gäste, die Benachrichtigungen auf ihrer Reiseseite eingeschaltet haben."
+      }
+    },
+    "items": {
+      "request_received": {
+        "title": "Buchungsanfrage erhalten",
+        "when": "Direkt nachdem der Gast das Buchungsformular sendet."
+      },
+      "request_approved": {
+        "title": "Buchung bestätigt",
+        "when": "Wenn Sie eine Anfrage annehmen."
+      },
+      "request_declined": {
+        "title": "Anfrage abgelehnt",
+        "when": "Wenn Sie eine Anfrage ablehnen."
+      },
+      "payment_request": {
+        "title": "Zahlungsaufforderung",
+        "when": "Wenn eine Zahlung angefordert wird (von Ihnen oder automatisch für die Restzahlung)."
+      },
+      "payment_reminder": {
+        "title": "Zahlungserinnerung",
+        "when": "Wenn Sie bei einer offenen Zahlung „Erinnerung senden“ drücken."
+      },
+      "payment_received": {
+        "title": "Zahlung erhalten",
+        "when": "Wenn Sie eine Zahlung als erhalten markieren."
+      },
+      "invoice": {
+        "title": "Rechnung",
+        "when": "Wenn Sie das Rechnungs-PDF bei der Buchung hochladen."
+      },
+      "contract_copy": {
+        "title": "Unterschriebener Vertrag",
+        "when": "Nach der Unterschrift; das PDF ist angehängt."
+      },
+      "checkin_link": {
+        "title": "Link zum Online-Check-in",
+        "when": "Wenn Sie den Check-in-Link aus der Buchung senden."
+      },
+      "pickup_reminder": {
+        "title": "Abholerinnerung",
+        "when": "Einige Tage vor der Abholung (Benachrichtigungs-Einstellungen)."
+      },
+      "voucher_payment": {
+        "title": "Geschenkgutschein: Zahlungsdaten",
+        "when": "Wenn jemand einen Gutschein bestellt."
+      },
+      "voucher_sent": {
+        "title": "Geschenkgutschein",
+        "when": "Nach Bezahlung des Gutscheins; das PDF ist angehängt."
+      },
+      "wa_pre_arrival": {
+        "title": "Vor der Abholung",
+        "when": "Erscheint im Betrieb einige Tage vor der Abholung."
+      },
+      "wa_return_prep": {
+        "title": "Vor der Rückgabe",
+        "when": "Erscheint im Betrieb einige Tage vor der Rückgabe."
+      },
+      "wa_review_request": {
+        "title": "Bewertungsanfrage",
+        "when": "Erscheint im Betrieb nach der Rückgabe."
+      },
+      "push_checkin_reminder": {
+        "title": "Check-in-Erinnerung",
+        "when": "Wenn der Online-Check-in vor der Abholung noch offen ist."
+      },
+      "push_pickup_tomorrow": {
+        "title": "Abholung morgen",
+        "when": "Am Tag vor der Abholung."
+      },
+      "push_return_tomorrow": {
+        "title": "Rückgabe morgen",
+        "when": "Am Tag vor der Rückgabe."
+      },
+      "push_staff_reply": {
+        "title": "Ihre Antwort",
+        "when": "Wenn Sie auf die Nachricht oder Meldung des Gastes antworten."
+      }
+    },
+    "offBadge": "Ausgeschaltet: CamperFlow sendet diese E-Mail nicht.",
+    "edit": {
+      "autoSend": "Automatisch senden",
+      "onNote": "Ein: CamperFlow sendet diese E-Mail.",
+      "own": "Ihr eigener Text ({lang})",
+      "ownHelp": "{count}/{max} Zeichen. Erscheint als eigener Absatz nach den ersten Zeilen. Leer = nichts wird hinzugefügt. Platzhalter:",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert.",
+      "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern.",
+      "translate": "Andere Sprachen aus SK ausfüllen",
+      "translating": "Wird übersetzt…",
+      "translated": "Andere Sprachen ausgefüllt: bitte prüfen, dann speichern.",
+      "translateFailed": "Übersetzung fehlgeschlagen. Erneut versuchen oder selbst schreiben.",
+      "readOn": "Wird automatisch gesendet.",
+      "readOff": "Ausgeschaltet: wird nicht automatisch gesendet.",
+      "readOwn": "Ihr Text: {text}",
+      "readNoOwn": "Kein eigener Text in dieser Sprache.",
+      "off": {
+        "request_received": "Aus: Der Gast erhält nach dem Absenden keine E-Mail (und kein AGB-PDF per E-Mail). Sie erhalten die Anfrage trotzdem.",
+        "request_approved": "Aus: Die Buchung wird wie gewohnt angelegt; informieren Sie den Gast selbst.",
+        "request_declined": "Aus: Die Termine werden wie gewohnt frei; informieren Sie den Gast selbst.",
+        "payment_request": "Aus: Zahlungen werden weiter angelegt und verfolgt; senden Sie Ihre eigene Rechnung oder Zahlungsdaten.",
+        "payment_received": "Aus: Zahlungen werden weiter markiert; der Gast erhält keine Bestätigung per E-Mail.",
+        "contract_copy": "Aus: Keine Kopie nach der Unterschrift; die Schaltfläche „Vertrag per E-Mail“ sendet sie weiterhin. Gäste sollten ihre eigene Kopie erhalten.",
+        "voucher_payment": "Aus: Gutscheinbestellungen aus dem Widget erhalten keine Zahlungs-E-Mail; senden Sie die Daten selbst.",
+        "voucher_sent": "Aus: Ein bezahlter Gutschein wird nicht von selbst gesendet; nutzen Sie „Erneut senden“, wenn Sie möchten."
+      }
+    }
   }
 }

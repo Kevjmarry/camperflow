@@ -5,7 +5,7 @@ import { useLocalToday } from '@/lib/hooks/useLocalToday'
 import { useLocale, useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
 import type { SiteChoice } from './WidgetClient'
-import { quote, localName, formatMoney, isSkippable, chargeFitsStay, type PricingData, type PricingDiscount } from '@/lib/booking/pricing'
+import { quote, localName, formatMoney, isSkippable, chargeFitsStay, discountMiss, type PricingData, type PricingDiscount } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import WidgetQuote from './WidgetQuote'
 import { termsPublicUrl } from '@/lib/legal/terms'
@@ -290,6 +290,17 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     : null
   // Before dates are chosen the code just shows as accepted.
   const codeWins = !!codeDiscount && (!codeQuote || (codeQuote.ok && codeQuote.lines.some((l) => l.discountId === codeDiscount.id)))
+  // Why the code doesn't fit this trip (204): seasons, pickup dates, nights or van, said plainly.
+  const codeMiss = codeDiscount && !codeWins && pricing?.today && vehicleId && pickupDate && returnDate > pickupDate
+    ? discountMiss(codeDiscount, { vehicleId, pickupDate }, Math.round((Date.parse(`${returnDate}T00:00:00Z`) - Date.parse(`${pickupDate}T00:00:00Z`)) / 86_400_000), pricing.today, pricing.seasons)
+    : null
+  const shortDate = (iso?: string | null) => iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '…'
+  const codeMissText = !codeDiscount || !codeMiss ? null
+    : codeMiss === 'season' && codeDiscount.season_names?.length ? t('request.code.why.season', { seasons: codeDiscount.season_names.join(', ') })
+    : codeMiss === 'pickup_dates' ? t('request.code.why.pickupDates', { from: shortDate(codeDiscount.pickup_from), to: shortDate(codeDiscount.pickup_to) })
+    : codeMiss === 'min_nights' ? t('request.code.why.minNights', { n: codeDiscount.min_nights ?? 0 })
+    : codeMiss === 'vehicle' ? t('request.code.why.vehicle')
+    : null
   // Instant booking (migration 189): "Book now" with a deposit for this van and date. With a gift
   // voucher it stays a request (the voucher is used when the company approves). The API works the
   // price out again on the server; this is what the guest sees.
@@ -448,9 +459,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       <style>{`
         .wf-grid { display: flex; flex-direction: column; gap: 16px; max-width: 520px; }
         .wf-main, .wf-summary { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        /* Base rule first: the wide-screen rule below must come after it to win. */
+        .wf-end-submit { display: none; flex-direction: column; gap: 8px; align-items: flex-start; }
         @media (min-width: 760px) {
           .wf-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 24px; max-width: 920px; }
           .wf-summary { position: sticky; top: 12px; }
+          .wf-end-submit { display: flex; }
         }
       `}</style>
       <div className="wf-main">
@@ -733,6 +747,25 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </p>
       )}
       </section>
+
+      {/* Wide screens: the summary sits beside the form, and inside a website's frame it can't
+          follow the scroll, so the send button is repeated where the form ends (Epic, 2026-12-21).
+          Phones show the summary after the form, so it's hidden there. */}
+      <div className="wf-end-submit" data-testid="wf-end-submit">
+        {error && (
+          <div role="alert" style={{ padding: '8px 12px', background: 'rgb(239 68 68 / 0.08)', border: '1px solid rgb(239 68 68 / 0.35)', borderRadius: 6, fontSize: 13, color: '#b91c1c' }}>
+            {error}
+          </div>
+        )}
+        <button type="submit" disabled={submitting || cannotSend} data-testid="request-submit-end" style={{
+          padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff',
+          background: cannotSend ? '#d1d5db' : submitting ? `rgb(${brandRgb} / 0.60)` : `rgb(${brandRgb})`,
+          ...(cannotSend ? { color: '#6b7280' } : {}),
+          border: 'none', borderRadius: 6, cursor: submitting || cannotSend ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
+        }}>
+          {submitting ? t('request.submitting') : instantOn ? t('instant.bookNow') : t('request.submit')}
+        </button>
+      </div>
       </div>
 
       <aside className="wf-summary" data-testid="wf-summary">
@@ -760,8 +793,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             <p data-testid="wf-code-msg" style={{ margin: '4px 0 0', fontSize: 12, color: '#b91c1c' }}>{t(codeState === 'limited' ? 'request.code.limited' : 'request.code.invalid')}</p>
           )}
           {codeDiscount && (
-            <p data-testid="wf-code-msg" style={{ margin: '4px 0 0', fontSize: 12, color: codeWins ? '#15803d' : '#6b7280' }}>
-              {codeWins ? t('request.code.applied', { name: codeDiscount.name }) : t('request.code.notBetter')}
+            <p data-testid="wf-code-msg" data-miss={codeMiss ?? undefined} style={{ margin: '4px 0 0', fontSize: 12, color: codeWins ? '#15803d' : codeMissText ? '#b45309' : '#6b7280' }}>
+              {codeWins ? t('request.code.applied', { name: codeDiscount.name }) : codeMissText ?? t('request.code.notBetter')}
             </p>
           )}
         </div>

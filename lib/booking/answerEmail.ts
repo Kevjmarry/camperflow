@@ -2,10 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { emailClient } from '@/lib/email/send'
 import { guestConfirmedEmail, guestDeclinedEmail } from '@/lib/booking/requestEmails'
 import { checkinUrl } from '@/lib/guest/checkin'
+import { loadGuestMessageSetting, withOwnText } from '@/lib/guestMessages/settings'
 
 // Booking system PR 6: email the guest that staff confirmed or declined their request.
-// Reads under the logged-in staff user's RLS (own company only). Returns whether it was sent;
-// a failed email never undoes the decision.
+// Reads under the logged-in staff user's RLS (own company only). Returns whether it was sent, or
+// 'off' when the company switched this e-mail off (Guest messages, 203); a failed email never
+// undoes the decision.
 
 export async function sendAnswerEmail(
   supabase: SupabaseClient,
@@ -14,7 +16,7 @@ export async function sendAnswerEmail(
   bookingNumber?: string | null,
   /** Confirm only: adds the online check-in link (migration 106) when the add-on is on. */
   checkin?: { origin: string; bookingId: string } | null,
-): Promise<boolean> {
+): Promise<boolean | 'off'> {
   try {
     const { data: req } = await supabase
       .from('booking_requests')
@@ -54,7 +56,12 @@ export async function sendAnswerEmail(
       bookingNumber: bookingNumber ?? null,
       checkinUrl: checkinLink,
     }
-    const mail = kind === 'confirmed' ? await guestConfirmedEmail(input) : await guestDeclinedEmail(input)
+    const setting = await loadGuestMessageSetting(supabase, req.company_id, kind === 'confirmed' ? 'request_approved' : 'request_declined', req.locale)
+    if (!setting.autoSend) return 'off'
+    const mail = withOwnText(kind === 'confirmed' ? await guestConfirmedEmail(input) : await guestDeclinedEmail(input), setting.text, {
+      customer_name: req.guest_name, vehicle_name: input.vehicleName, pickup_date: req.pickup_date, return_date: req.return_date,
+      booking_code: bookingNumber ?? null, company_name: companyName,
+    })
 
     const resend = emailClient()
     const result = await resend.emails.send({

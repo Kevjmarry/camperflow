@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react'
-import { useTranslations } from 'next-intl'
+import { useTranslations, useLocale } from 'next-intl'
 import WidgetTimeline, { type WidgetVehicle, type WidgetBookingSlot, type WidgetBlockSlot } from './WidgetTimeline'
 import WidgetCalendar from './WidgetCalendar'
 import WidgetEnquirySection from './WidgetEnquirySection'
@@ -59,6 +59,7 @@ export default function WidgetClient({
   bookingMonths = 18, mode = 'calendar', testToken = null, locations = null,
 }: Props) {
   const t = useTranslations('widget')
+  const locale = useLocale()
   // Locations (194): pickup site first; only vans at that site are shown. Return at the same site
   // or at one with a one-way price; the fee joins the quote.
   const [pickupSite, setPickupSite] = useState(locations?.locations[0]?.id ?? '')
@@ -143,7 +144,23 @@ export default function WidgetClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Undo a wrong choice: empty the calendar and the form dates (Epic, 2026-12-21).
+  const clearDates = useCallback(() => {
+    setRangeSelection(null)
+    setPrefill(p => ({ vehicleId: p?.vehicleId ?? '', pickupDate: '', returnDate: undefined, seq: (p?.seq ?? 0) + 1, quiet: true }))
+  }, [])
+
   const handleDayClick = useCallback((vehicleId: string, dateStr: string) => {
+    // Tapping the chosen pickup day again (no return yet) unselects it.
+    if (
+      rangeSelection !== null &&
+      rangeSelection.vehicleId === vehicleId &&
+      !rangeSelection.returnDate &&
+      dateStr === rangeSelection.pickupDate
+    ) {
+      clearDates()
+      return
+    }
     // Second click: same vehicle, no return date yet, clicked day is strictly later
     if (
       rangeSelection !== null &&
@@ -162,7 +179,7 @@ export default function WidgetClient({
     const newRange = { vehicleId, pickupDate: dateStr }
     setRangeSelection(newRange)
     setPrefill(p => ({ vehicleId, pickupDate: dateStr, returnDate: undefined, seq: (p?.seq ?? 0) + 1, quiet: true }))
-  }, [rangeSelection])
+  }, [rangeSelection, clearDates])
   // Dates typed in the form: highlight them in the calendar (no prefill back to the form, so no loop),
   // and move the timeline to them. Dates that came from a tap on the timeline don't move it.
   const rangeRef = useRef(rangeSelection)
@@ -273,6 +290,40 @@ export default function WidgetClient({
             <div style={{ width: 16, height: 16, borderRadius: 4, flexShrink: 0, background: 'rgb(var(--wt-select, 15 23 42))' }} />
             {t('legend.selected')}
           </div>
+        </div>
+      )}
+
+      {/* Before the first tap: how to choose (Epic, 2026-12-21). */}
+      {!rangeSelection && tlVehicles.length > 0 && mode !== 'search' && (
+        <p data-testid="widget-pick-start" style={{ margin: '12px 0 0', fontSize: 13, color: '#374151' }}>
+          {t('pickStart')}
+        </p>
+      )}
+
+      {/* Both days chosen: van, dates and length in words, so the choice is never a guess. */}
+      {rangeSelection?.returnDate && mode !== 'search' && (() => {
+        const long = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+        const nights = Math.round((Date.parse(`${rangeSelection.returnDate}T00:00:00Z`) - Date.parse(`${rangeSelection.pickupDate}T00:00:00Z`)) / 86_400_000)
+        const van = tlVehicles.find((v) => v.id === rangeSelection.vehicleId)?.name ?? ''
+        const length = pricing?.unit === 'day' ? t('chosenDays', { count: nights + 1 }) : t('chosenNights', { count: nights })
+        return (
+          <p role="status" aria-live="polite" data-testid="widget-chosen"
+            style={{ margin: '12px 0 0', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-text, 17 24 39))' }}>
+            {[van, `${long(rangeSelection.pickupDate)} → ${long(rangeSelection.returnDate)}`, length].filter(Boolean).join(' · ')}
+          </p>
+        )
+      })()}
+
+      {/* Any day chosen: a way back, and how to start again by tapping. */}
+      {rangeSelection && mode !== 'search' && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 6 }}>
+          <button type="button" data-testid="widget-clear-dates" onClick={clearDates}
+            style={{ padding: '6px 12px', fontSize: 13, fontWeight: 500, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', color: '#374151', cursor: 'pointer', fontFamily: 'inherit' }}>
+            {t('clearDates')}
+          </button>
+          {rangeSelection.returnDate && (
+            <span data-testid="widget-start-again" style={{ fontSize: 12, color: '#6b7280' }}>{t('startAgain')}</span>
+          )}
         </div>
       )}
 

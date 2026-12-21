@@ -7,6 +7,7 @@ import { formatMoney } from '@/lib/booking/pricing'
 import { loadEarnings } from '@/lib/finance/bookingTotal'
 import { TERMS_COLUMNS, nextPayments, openAmount, termsFrom, type PaymentKind, type PaymentTerms } from './terms'
 import { formatIban, paymentQrPayload } from './qr'
+import { loadGuestMessageSetting, withOwnText, type OwnTextValues } from '@/lib/guestMessages/settings'
 
 // Guest payments part 1 (migration 161): everything the staff payment routes share. Runs with the
 // staff member's session: reads are under RLS (own company), changes go through the 161 functions
@@ -138,13 +139,15 @@ const send = async (payload: Parameters<ReturnType<typeof emailClient>['emails']
  * is listed too, with one total, one QR code and one reference naming all of them.
  * `reminder`: a manager's "send reminder". `system`: sent by the nightly job (service role).
  */
-export async function emailPaymentRequest(
-  supabase: SupabaseClient, ctx: PaymentContext, p: PaymentRow, origin: string,
-  opts: { reminder?: boolean; system?: boolean } = {},
-): Promise<boolean> {
-  const to = ctx.booking.customer_email
-  if (!to) return false
-  const t = await getTranslations({ locale: ctx.locale, namespace: 'paymentEmail' })
+type Tr = (key: string, values?: Record<string, string | number>) => string
+
+/**
+ * Guest messages page (2026-12-21): the payment request e-mail's subject and text, without sending.
+ * emailPaymentRequest sends exactly this; the staff preview shows it.
+ */
+export function paymentRequestMail(
+  t: Tr, ctx: PaymentContext, p: PaymentRow, origin: string, opts: { reminder?: boolean } = {},
+): { subject: string; text: string; qr: string | null; all: PaymentRow[] } {
   const money = (n: number) => formatMoney(n, p.currency, ctx.locale)
   const iban = String(ctx.settings.payment_iban ?? '')
   const bic = String(ctx.settings.payment_bic ?? '')
@@ -184,12 +187,34 @@ export async function emailPaymentRequest(
     '',
     ctx.companyName,
   ].filter((l): l is string => l !== null)
+  const subject = opts.reminder ? t('reminderSubject', { company: ctx.companyName, booking: ctx.booking.booking_number }) : t('subject', { number: p.number, company: ctx.companyName })
+  return { subject, text: lines.join('\n'), qr, all }
+}
+
+/** Placeholders for the company's own text (Guest messages, 203). */
+const ownValues = (ctx: PaymentContext): OwnTextValues => ({
+  customer_name: ctx.booking.customer_name, booking_code: ctx.booking.booking_number, company_name: ctx.companyName, pickup_date: ctx.pickupDate,
+})
+
+export async function emailPaymentRequest(
+  supabase: SupabaseClient, ctx: PaymentContext, p: PaymentRow, origin: string,
+  opts: { reminder?: boolean; system?: boolean } = {},
+): Promise<boolean> {
+  const to = ctx.booking.customer_email
+  if (!to) return false
+  // Guest messages (203): the reminder is a button, always sent; the request itself can be switched off.
+  const setting = await loadGuestMessageSetting(supabase, ctx.companyId, opts.reminder ? 'payment_reminder' : 'payment_request', ctx.locale)
+  if (!opts.reminder && !setting.autoSend) return false
+  const t = await getTranslations({ locale: ctx.locale, namespace: 'paymentEmail' })
+  const built = paymentRequestMail(t, ctx, p, origin, opts)
+  const { subject, text } = withOwnText(built, setting.text, ownValues(ctx))
+  const { qr, all } = built
   const attachments = qr ? [{ filename: `payment-${p.number}.png`, content: await QRCode.toBuffer(qr, { margin: 2, width: 360 }) }] : undefined
   const ok = await send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to,
     ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}),
-    subject: opts.reminder ? t('reminderSubject', { company: ctx.companyName, booking: ctx.booking.booking_number }) : t('subject', { number: p.number, company: ctx.companyName }),
-    text: lines.join('\n'),
+    subject,
+    text,
     ...(attachments ? { attachments } : {}),
   })
   if (ok) {
@@ -202,24 +227,33 @@ export async function emailPaymentRequest(
   return ok
 }
 
-/** After "Received": thank the guest, and tell the company to issue the tax invoice (English, like other company e-mails). */
-export async function emailReceived(ctx: PaymentContext, p: PaymentRow, received: number, origin: string): Promise<{ guest: boolean; company: boolean }> {
-  const t = await getTranslations({ locale: ctx.locale, namespace: 'paymentEmail' })
+/** The guest's "payment received" e-mail (sent by emailReceived; shown in the staff preview). */
+export function paymentReceivedMail(t: Tr, ctx: PaymentContext, p: PaymentRow, received: number): { subject: string; text: string } {
   const money = (n: number) => formatMoney(n, p.currency, ctx.locale)
   const paidInFull = p.status === 'paid'
+  return {
+    subject: t('receivedSubject', { company: ctx.companyName }),
+    text: [
+      t('greeting', { name: ctx.booking.customer_name ?? '' }), '',
+      t('receivedIntro', { amount: money(received), number: p.number }),
+      paidInFull ? t(p.kind === 'deposit' ? 'receivedDeposit' : 'receivedSecured') : t('receivedPartly', { open: money(openAmount(p)) }),
+      p.kind !== 'deposit' && !ctx.terms.ownInvoice ? t('invoiceFollows') : null,
+      '', ctx.companyName,
+    ].filter((l): l is string => l !== null).join('\n'),
+  }
+}
+
+/** After "Received": thank the guest, and tell the company to issue the tax invoice (English, like other company e-mails). */
+export async function emailReceived(ctx: PaymentContext, p: PaymentRow, received: number, origin: string, supabase?: SupabaseClient): Promise<{ guest: boolean; company: boolean }> {
+  const t = await getTranslations({ locale: ctx.locale, namespace: 'paymentEmail' })
+  const paidInFull = p.status === 'paid'
+  const setting = supabase ? await loadGuestMessageSetting(supabase, ctx.companyId, 'payment_received', ctx.locale) : { autoSend: true, text: null }
   let guest = false
-  if (ctx.booking.customer_email) {
+  if (ctx.booking.customer_email && setting.autoSend) {
     guest = await send({
       from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: ctx.booking.customer_email,
       ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}),
-      subject: t('receivedSubject', { company: ctx.companyName }),
-      text: [
-        t('greeting', { name: ctx.booking.customer_name ?? '' }), '',
-        t('receivedIntro', { amount: money(received), number: p.number }),
-        paidInFull ? t(p.kind === 'deposit' ? 'receivedDeposit' : 'receivedSecured') : t('receivedPartly', { open: money(openAmount(p)) }),
-        p.kind !== 'deposit' && !ctx.terms.ownInvoice ? t('invoiceFollows') : null,
-        '', ctx.companyName,
-      ].filter((l): l is string => l !== null).join('\n'),
+      ...withOwnText(paymentReceivedMail(t, ctx, p, received), setting.text, ownValues(ctx)),
     })
   }
   let company = false
@@ -244,15 +278,23 @@ export async function emailReceived(ctx: PaymentContext, p: PaymentRow, received
   return { guest, company }
 }
 
+/** The guest's tax-invoice e-mail text (the PDF is attached by emailInvoice). */
+export function invoiceMail(t: Tr, ctx: PaymentContext, p: PaymentRow): { subject: string; text: string } {
+  return {
+    subject: t('invoiceSubject', { company: ctx.companyName, booking: ctx.booking.booking_number }),
+    text: [t('greeting', { name: ctx.booking.customer_name ?? '' }), '', t('invoiceIntro', { number: p.number }), '', ctx.companyName].join('\n'),
+  }
+}
+
 /** The tax invoice PDF the company uploaded, to the guest. */
-export async function emailInvoice(ctx: PaymentContext, p: PaymentRow, pdf: Buffer, filename: string): Promise<boolean> {
+export async function emailInvoice(ctx: PaymentContext, p: PaymentRow, pdf: Buffer, filename: string, supabase?: SupabaseClient): Promise<boolean> {
   if (!ctx.booking.customer_email) return false
   const t = await getTranslations({ locale: ctx.locale, namespace: 'paymentEmail' })
+  const setting = supabase ? await loadGuestMessageSetting(supabase, ctx.companyId, 'invoice', ctx.locale) : { autoSend: true, text: null }
   return send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: ctx.booking.customer_email,
     ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}),
-    subject: t('invoiceSubject', { company: ctx.companyName, booking: ctx.booking.booking_number }),
-    text: [t('greeting', { name: ctx.booking.customer_name ?? '' }), '', t('invoiceIntro', { number: p.number }), '', ctx.companyName].join('\n'),
+    ...withOwnText(invoiceMail(t, ctx, p), setting.text, ownValues(ctx)),
     attachments: [{ filename, content: pdf }],
   })
 }

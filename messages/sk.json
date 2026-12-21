@@ -2262,7 +2262,8 @@
           "pickup_date": "14. júna 2027",
           "return_date": "21. júna 2027"
         }
-      }
+      },
+      "allMessages": "Pozrite všetky správy pre hostí."
     },
     "extrasCatalog": {
       "title": "Katalóg doplnkov",
@@ -2362,7 +2363,8 @@
     "seeAlsoPricing": {
       "text": "Mena, zobrazovanie cien a storno podmienky sa nastavujú v Ceny → Pravidlá.",
       "link": "Otvoriť Ceny → Pravidlá"
-    }
+    },
+    "guestMessagesLink": "Správy pre hostí: všetko, čo hostia dostávajú"
   },
   "guestEmergency": {
     "noCodeTitle": "Žiadny kód rezervácie",
@@ -3480,7 +3482,13 @@
         "invalid": "Tento kód nie je platný.",
         "applied": "Kód použitý: {name}",
         "notBetter": "Tento kód sa nehodí na túto cestu, alebo je iná zľava už výhodnejšia.",
-        "limited": "Príliš veľa pokusov. Skúste to znova o pár minút."
+        "limited": "Príliš veľa pokusov. Skúste to znova o pár minút.",
+        "why": {
+          "season": "Tento kód platí len pre vyzdvihnutie v sezóne: {seasons}.",
+          "pickupDates": "Tento kód platí len pre vyzdvihnutie od {from} do {to}.",
+          "minNights": "Tento kód platí pre cesty od {n} nocí.",
+          "vehicle": "Tento kód neplatí pre toto vozidlo."
+        }
       },
       "steps": {
         "label": "Kroky",
@@ -3573,7 +3581,12 @@
     "sites": {
       "pickup": "Prevzatie v",
       "return": "Vrátenie v"
-    }
+    },
+    "pickStart": "Ťuknite na deň vyzdvihnutia a potom na deň vrátenia.",
+    "clearDates": "Zrušiť dátumy",
+    "startAgain": "Alebo ťuknite na ľubovoľný deň a začnite znova.",
+    "chosenNights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
+    "chosenDays": "{count, plural, one {# deň} few {# dni} other {# dní}}"
   },
   "staffPricing": {
     "title": "Ceny",
@@ -4038,13 +4051,15 @@
       "price": "Konečná cena ({currency})",
       "note": "Správa pre hosťa (nepovinné)",
       "button": "Potvrdiť a vytvoriť rezerváciu",
-      "done": "Potvrdené – rezervácia {number} vytvorená a hosť informovaný."
+      "done": "Potvrdené – rezervácia {number} vytvorená a hosť informovaný.",
+      "doneNoEmail": "Potvrdené – rezervácia {number} vytvorená. Hosťovi neodišiel e-mail (vypnuté v Správach pre hostí): dajte mu vedieť sami."
     },
     "decline": {
       "reason": "Dôvod (nepovinné, pošle sa hosťovi)",
       "button": "Zamietnuť",
       "confirmPrompt": "Zamietnuť žiadosť od {name}? Hosť dostane e-mail.",
-      "done": "Zamietnuté – dátumy sú opäť voľné a hosť informovaný."
+      "done": "Zamietnuté – dátumy sú opäť voľné a hosť informovaný.",
+      "doneNoEmail": "Zamietnuté – termín je opäť voľný. Hosťovi neodišiel e-mail (vypnuté v Správach pre hostí): dajte mu vedieť sami."
     },
     "emailFailed": "E-mail hosťovi sa nepodarilo odoslať, kontaktujte ho prosím priamo.",
     "errors": {
@@ -6560,9 +6575,13 @@
     "pickupTo": "Vyzdvihnutie do",
     "vans": "Vozidlá",
     "vansHelper": "Nič nezaškrtnuté = všetky vozidlá.",
-    "validFrom": "Akcia platí od",
-    "validTo": "Akcia platí do",
-    "validHelper": "Nepovinné: dni, kedy sa dá s touto zľavou rezervovať. Prázdne = vždy.",
+    "validFrom": "Žiadosti odoslané od",
+    "validTo": "Žiadosti odoslané do",
+    "validHelper": "Nepovinné: dni, kedy hostia môžu poslať žiadosť s touto zľavou (deň rezervácie, nie termín cesty). Prázdne = vždy.",
+    "tripsTitle": "Platí pre cesty",
+    "tripsHelper": "Nepovinné. Rozhoduje deň vyzdvihnutia: cesta musí začať v zaškrtnutej sezóne a medzi týmito dátumami. Cesta, ktorá začne v zaškrtnutej sezóne a zasiahne do inej, dostane zľavu na celý prenájom. Nič nenastavené = všetky cesty.",
+    "seasons": "Sezóny",
+    "noSeasons": "Zatiaľ žiadne sezóny. Pridajte ich v časti Sezóny.",
     "save": "Uložiť zľavu",
     "cancel": "Zrušiť",
     "saved": "Zľava uložená.",
@@ -6579,7 +6598,8 @@
       "lastMinute": "vyzdvihnutie do {n} dní",
       "pickup": "vyzdvihnutie {from} – {to}",
       "allVans": "všetky vozidlá",
-      "valid": "akcia {from} – {to}",
+      "valid": "žiadosti {from} – {to}",
+      "trips": "cesty: {seasons}",
       "uses": "použitý {n}×",
       "usesOf": "použitý {n} / {max}"
     },
@@ -7278,5 +7298,143 @@
   "confirmDialog": {
     "ok": "OK",
     "cancel": "Zrušiť"
+  },
+  "guestMessages": {
+    "title": "Správy pre hostí",
+    "subtitle": "Všetko, čo CamperFlow posiela vašim hosťom alebo pripraví, aby ste to poslali vy. Otvorte náhľad a uvidíte správu presne tak, ako ju dostane hosť.",
+    "back": "Späť na nastavenia firmy",
+    "language": "Jazyk hosťa",
+    "preview": "Náhľad",
+    "hide": "Skryť",
+    "loading": "Načítava sa…",
+    "failed": "Náhľad sa nepodarilo načítať. Skúste to znova.",
+    "subject": "Predmet",
+    "pushTitle": "Nadpis",
+    "waOwn": "Toto je váš vlastný text.",
+    "waReady": "Toto je pripravený text CamperFlow; môžete napísať vlastný.",
+    "editReminders": "Upraviť vo Firma → Pripomienky",
+    "missingReview": "Text žiadosti o hodnotenie zatiaľ nie je napísaný.",
+    "sampleNote": "Náhľady používajú ukážkovú rezerváciu s vaším vozidlom a údajmi vašej firmy. Nič sa neodošle.",
+    "groups": {
+      "email": {
+        "title": "E-maily",
+        "help": "Posiela ich CamperFlow v jazyku, v ktorom hosť rezervoval."
+      },
+      "whatsapp": {
+        "title": "WhatsApp",
+        "help": "Pripravené texty, ktoré posielate zo svojho telefónu (Operácie ukážu tlačidlo, keď je čas)."
+      },
+      "push": {
+        "title": "Upozornenia v telefóne",
+        "help": "Pre hostí, ktorí si zapli upozornenia na stránke svojej cesty."
+      }
+    },
+    "items": {
+      "request_received": {
+        "title": "Žiadosť o rezerváciu prijatá",
+        "when": "Hneď po odoslaní rezervačného formulára."
+      },
+      "request_approved": {
+        "title": "Rezervácia potvrdená",
+        "when": "Keď žiadosť schválite."
+      },
+      "request_declined": {
+        "title": "Žiadosť zamietnutá",
+        "when": "Keď žiadosť zamietnete."
+      },
+      "payment_request": {
+        "title": "Výzva na platbu",
+        "when": "Keď sa vyžiada platba (vami alebo automaticky pri doplatku)."
+      },
+      "payment_reminder": {
+        "title": "Pripomienka platby",
+        "when": "Keď pri otvorenej platbe stlačíte „Poslať pripomienku“."
+      },
+      "payment_received": {
+        "title": "Platba prijatá",
+        "when": "Keď označíte platbu ako prijatú."
+      },
+      "invoice": {
+        "title": "Daňová faktúra",
+        "when": "Keď nahráte PDF faktúry pri rezervácii."
+      },
+      "contract_copy": {
+        "title": "Podpísaná zmluva",
+        "when": "Po podpise zmluvy; PDF je v prílohe."
+      },
+      "checkin_link": {
+        "title": "Odkaz na online check-in",
+        "when": "Keď pošlete odkaz na check-in z rezervácie."
+      },
+      "pickup_reminder": {
+        "title": "Pripomienka vyzdvihnutia",
+        "when": "Niekoľko dní pred vyzdvihnutím (nastavenia Upozornení)."
+      },
+      "voucher_payment": {
+        "title": "Darčeková poukážka: platobné údaje",
+        "when": "Keď si niekto objedná poukážku."
+      },
+      "voucher_sent": {
+        "title": "Darčeková poukážka",
+        "when": "Po zaplatení poukážky; PDF je v prílohe."
+      },
+      "wa_pre_arrival": {
+        "title": "Pred vyzdvihnutím",
+        "when": "Zobrazí sa v Operáciách niekoľko dní pred vyzdvihnutím."
+      },
+      "wa_return_prep": {
+        "title": "Pred vrátením",
+        "when": "Zobrazí sa v Operáciách niekoľko dní pred vrátením."
+      },
+      "wa_review_request": {
+        "title": "Žiadosť o hodnotenie",
+        "when": "Zobrazí sa v Operáciách po vrátení."
+      },
+      "push_checkin_reminder": {
+        "title": "Pripomienka check-inu",
+        "when": "Keď je online check-in pred vyzdvihnutím ešte otvorený."
+      },
+      "push_pickup_tomorrow": {
+        "title": "Vyzdvihnutie zajtra",
+        "when": "Deň pred vyzdvihnutím."
+      },
+      "push_return_tomorrow": {
+        "title": "Vrátenie zajtra",
+        "when": "Deň pred vrátením."
+      },
+      "push_staff_reply": {
+        "title": "Vaša odpoveď",
+        "when": "Keď odpoviete na správu alebo hlásenie hosťa."
+      }
+    },
+    "offBadge": "Vypnuté: CamperFlow tento e-mail neposiela.",
+    "edit": {
+      "autoSend": "Posielať automaticky",
+      "onNote": "Zapnuté: CamperFlow tento e-mail pošle.",
+      "own": "Váš vlastný text ({lang})",
+      "ownHelp": "{count}/{max} znakov. Zobrazí sa ako samostatný odsek po úvodných riadkoch. Prázdne = nič sa nepridá. Zástupné znaky:",
+      "save": "Uložiť",
+      "saving": "Ukladá sa…",
+      "saved": "Uložené.",
+      "saveFailed": "Nepodarilo sa uložiť. Meniť to môžu len manažéri.",
+      "translate": "Doplniť ostatné jazyky zo SK",
+      "translating": "Prekladá sa…",
+      "translated": "Ostatné jazyky doplnené: skontrolujte ich a uložte.",
+      "translateFailed": "Preklad zlyhal. Skúste znova alebo ich napíšte sami.",
+      "readOn": "Posiela sa automaticky.",
+      "readOff": "Vypnuté: neposiela sa automaticky.",
+      "readOwn": "Váš text: {text}",
+      "readNoOwn": "V tomto jazyku nie je vlastný text.",
+      "off": {
+        "request_received": "Vypnuté: hosť po odoslaní formulára nedostane e-mail (ani PDF obchodných podmienok e-mailom). Žiadosť dostanete aj tak.",
+        "request_approved": "Vypnuté: rezervácia sa vytvorí ako obvykle; hosťovi dajte vedieť sami.",
+        "request_declined": "Vypnuté: termín sa uvoľní ako obvykle; hosťovi dajte vedieť sami.",
+        "payment_request": "Vypnuté: platby sa naďalej vytvárajú a sledujú; pošlite vlastnú faktúru alebo platobné údaje.",
+        "payment_received": "Vypnuté: platby sa naďalej označujú; hosť nedostane potvrdenie e-mailom.",
+        "contract_copy": "Vypnuté: po podpise sa kópia neposiela; tlačidlo „Poslať zmluvu e-mailom“ ju stále pošle. Hosť by mal dostať svoju kópiu.",
+        "voucher_payment": "Vypnuté: objednávky poukážok z widgetu nedostanú e-mail s platbou; pošlite údaje sami.",
+        "voucher_sent": "Vypnuté: zaplatená poukážka sa sama neodošle; použite „Poslať znova“, keď chcete."
+      }
+    }
   }
 }

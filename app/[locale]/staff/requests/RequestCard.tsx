@@ -141,7 +141,10 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
       if (!res.ok) {
         setMsg({ ok: false, text: errorText(data.error) });
       } else {
-        let text = kind === "confirm" ? t("confirm.done", { number: data.bookingNumber ?? "" }) : t("decline.done");
+        // Guest messages (203): the company switched this e-mail off, so the guest was not e-mailed.
+        let text = data.emailed === "off"
+          ? (kind === "confirm" ? t("confirm.doneNoEmail", { number: data.bookingNumber ?? "" }) : t("decline.doneNoEmail"))
+          : kind === "confirm" ? t("confirm.done", { number: data.bookingNumber ?? "" }) : t("decline.done");
         // Gift voucher (migration 182): used on the new booking, or why not.
         const v = data.voucher as { status?: string; amount?: number; number?: string; error?: string } | undefined;
         if (v?.status === "used") text = `${text} ${t("voucher.used", { amount: money(v.amount ?? 0), number: v.number ?? "" })}`;

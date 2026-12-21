@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import QRCode from 'qrcode'
 import { getTranslations } from 'next-intl/server'
+import { withOwnText } from '@/lib/guestMessages/settings'
 import { emailClient } from '@/lib/email/send'
 import { formatMoney } from '@/lib/booking/pricing'
 import { formatIban, paymentQrPayload } from '@/lib/payments/qr'
@@ -80,9 +81,10 @@ export async function voucherCardLink(supabase: SupabaseClient, voucherId: strin
   return data ? voucherCardUrl(origin, voucherId) : null
 }
 
-export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany, cardUrl: string | null = null): Promise<boolean> {
-  if (!v.buyer_email) return false
-  const t = await getTranslations({ locale: v.locale, namespace: 'voucherEmail' })
+type Tr = (key: string, values?: Record<string, string | number>) => string
+
+/** Guest messages page (2026-12-21): the voucher payment e-mail without sending; emailVoucherPayment sends this. */
+export function voucherPaymentMail(t: Tr, v: VoucherRow, co: VoucherCompany, cardUrl: string | null = null): { subject: string; text: string; qr: string | null } {
   const money = formatMoney(v.amount, v.currency, v.locale)
   const hasBank = !!co.iban
   const qr = hasBank ? paymentQrPayload({ iban: co.iban, bic: co.bic, name: co.accountName, amount: v.amount, currency: v.currency, reference: v.number }) : null
@@ -102,24 +104,12 @@ export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany, car
     v.delivery === 'email' ? t('afterPaidEmail') : t('afterPaidPost'), '',
     co.name,
   ].filter((l): l is string => l !== null)
-  const attachments = qr ? [{ filename: `voucher-${v.number}.png`, content: await QRCode.toBuffer(qr, { margin: 2, width: 360 }) }] : undefined
-  return send({
-    from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: v.buyer_email,
-    ...(co.replyTo ? { replyTo: co.replyTo } : {}),
-    subject: t('paySubject', { company: co.name, number: v.number }),
-    text: lines.join('\n'),
-    ...(attachments ? { attachments } : {}),
-  })
+  return { subject: t('paySubject', { company: co.name, number: v.number }), text: lines.join('\n'), qr }
 }
 
-/** To the buyer: the voucher PDF (after it is paid, for e-mail delivery, or on "send again"). */
-export async function emailVoucher(v: VoucherRow, co: VoucherCompany): Promise<boolean> {
-  if (!v.buyer_email || v.status !== 'active') return false
-  const t = await getTranslations({ locale: v.locale, namespace: 'voucherEmail' })
-  const pdf = await voucherPdf(v, co)
-  return send({
-    from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: v.buyer_email,
-    ...(co.replyTo ? { replyTo: co.replyTo } : {}),
+/** The voucher e-mail's text (the PDF is attached by emailVoucher). */
+export function voucherMail(t: Tr, v: VoucherRow, co: VoucherCompany): { subject: string; text: string } {
+  return {
     subject: t('voucherSubject', { company: co.name }),
     text: [
       t('greeting', { name: v.buyer_name }), '',
@@ -127,6 +117,38 @@ export async function emailVoucher(v: VoucherRow, co: VoucherCompany): Promise<b
       t('voucherCode', { code: v.code }), '',
       co.name,
     ].join('\n'),
+  }
+}
+
+/** Placeholders for the company's own text (Guest messages, 203). */
+const ownValues = (v: VoucherRow, co: VoucherCompany) => ({ customer_name: v.buyer_name, company_name: co.name })
+
+/** `own`: the company's own text in the buyer's language (Guest messages, 203). */
+export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany, cardUrl: string | null = null, own: string | null = null): Promise<boolean> {
+  if (!v.buyer_email) return false
+  const t = await getTranslations({ locale: v.locale, namespace: 'voucherEmail' })
+  const built = voucherPaymentMail(t, v, co, cardUrl)
+  const { subject, text } = withOwnText(built, own, ownValues(v, co))
+  const { qr } = built
+  const attachments = qr ? [{ filename: `voucher-${v.number}.png`, content: await QRCode.toBuffer(qr, { margin: 2, width: 360 }) }] : undefined
+  return send({
+    from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: v.buyer_email,
+    ...(co.replyTo ? { replyTo: co.replyTo } : {}),
+    subject,
+    text,
+    ...(attachments ? { attachments } : {}),
+  })
+}
+
+/** To the buyer: the voucher PDF (after it is paid, for e-mail delivery, or on "send again"). */
+export async function emailVoucher(v: VoucherRow, co: VoucherCompany, own: string | null = null): Promise<boolean> {
+  if (!v.buyer_email || v.status !== 'active') return false
+  const t = await getTranslations({ locale: v.locale, namespace: 'voucherEmail' })
+  const pdf = await voucherPdf(v, co)
+  return send({
+    from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: v.buyer_email,
+    ...(co.replyTo ? { replyTo: co.replyTo } : {}),
+    ...withOwnText(voucherMail(t, v, co), own, ownValues(v, co)),
     attachments: [{ filename: `voucher-${v.number}.pdf`, content: Buffer.from(pdf) }],
   })
 }

@@ -3,6 +3,7 @@ import { emailClient } from '@/lib/email/send'
 import { createClient } from '@/lib/supabase/server'
 import { renderContractPdf } from '@/lib/contracts/renderPdf'
 import { auditPage, ID_DOCUMENT_TYPES, signedContractEmail, type IdDocumentType } from '@/lib/contracts/audit'
+import { loadGuestMessageSetting, withOwnText } from '@/lib/guestMessages/settings'
 import {
   clientInfo, contractFooter, isUuid, loadContract, parseSignaturePng, parseValues, renderPresign, sha256,
 } from '@/lib/contracts/signing'
@@ -143,10 +144,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     supabase.from('companies').select('name, email').eq('id', contract.companyId).maybeSingle(),
   ])
   const to = renter?.email || booking?.customer_email || null
-  if (to && process.env.RESEND_API_KEY) {
+  // Guest messages (203): the company's own text, or no automatic copy when switched off (the
+  // "E-mail contract" button on the booking still sends it).
+  const gm = await loadGuestMessageSetting(supabase, contract.companyId, 'contract_copy', contract.locale)
+  if (to && process.env.RESEND_API_KEY && gm.autoSend) {
     const companyName = settings?.name?.trim() || company?.name || ''
     const replyTo = settings?.widget_request_email?.trim() || company?.email || null
-    const mail = signedContractEmail(contract.locale, { name: guestName, booking: contract.bookingNumber, company: companyName })
+    const mail = withOwnText(signedContractEmail(contract.locale, { name: guestName, booking: contract.bookingNumber, company: companyName }), gm.text,
+      { customer_name: guestName, booking_code: contract.bookingNumber, company_name: companyName })
     const result = await emailClient().emails.send({
       from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io',
       to,
