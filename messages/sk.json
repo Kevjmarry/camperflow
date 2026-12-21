@@ -4043,13 +4043,15 @@
       "price": "Konečná cena ({currency})",
       "note": "Správa pre hosťa (nepovinné)",
       "button": "Potvrdiť a vytvoriť rezerváciu",
-      "done": "Potvrdené – rezervácia {number} vytvorená a hosť informovaný."
+      "done": "Potvrdené – rezervácia {number} vytvorená a hosť informovaný.",
+      "doneNoEmail": "Potvrdené – rezervácia {number} vytvorená. Hosťovi neodišiel e-mail (vypnuté v Správach pre hostí): dajte mu vedieť sami."
     },
     "decline": {
       "reason": "Dôvod (nepovinné, pošle sa hosťovi)",
       "button": "Zamietnuť",
       "confirmPrompt": "Zamietnuť žiadosť od {name}? Hosť dostane e-mail.",
-      "done": "Zamietnuté – dátumy sú opäť voľné a hosť informovaný."
+      "done": "Zamietnuté – dátumy sú opäť voľné a hosť informovaný.",
+      "doneNoEmail": "Zamietnuté – termín je opäť voľný. Hosťovi neodišiel e-mail (vypnuté v Správach pre hostí): dajte mu vedieť sami."
     },
     "emailFailed": "E-mail hosťovi sa nepodarilo odoslať, kontaktujte ho prosím priamo.",
     "errors": {
@@ -7390,6 +7392,35 @@
       "push_staff_reply": {
         "title": "Vaša odpoveď",
         "when": "Keď odpoviete na správu alebo hlásenie hosťa."
+      }
+    },
+    "offBadge": "Vypnuté: CamperFlow tento e-mail neposiela.",
+    "edit": {
+      "autoSend": "Posielať automaticky",
+      "onNote": "Zapnuté: CamperFlow tento e-mail pošle.",
+      "own": "Váš vlastný text ({lang})",
+      "ownHelp": "{count}/{max} znakov. Zobrazí sa ako samostatný odsek po úvodných riadkoch. Prázdne = nič sa nepridá. Zástupné znaky:",
+      "save": "Uložiť",
+      "saving": "Ukladá sa…",
+      "saved": "Uložené.",
+      "saveFailed": "Nepodarilo sa uložiť. Meniť to môžu len manažéri.",
+      "translate": "Doplniť ostatné jazyky zo SK",
+      "translating": "Prekladá sa…",
+      "translated": "Ostatné jazyky doplnené: skontrolujte ich a uložte.",
+      "translateFailed": "Preklad zlyhal. Skúste znova alebo ich napíšte sami.",
+      "readOn": "Posiela sa automaticky.",
+      "readOff": "Vypnuté: neposiela sa automaticky.",
+      "readOwn": "Váš text: {text}",
+      "readNoOwn": "V tomto jazyku nie je vlastný text.",
+      "off": {
+        "request_received": "Vypnuté: hosť po odoslaní formulára nedostane e-mail (ani PDF obchodných podmienok e-mailom). Žiadosť dostanete aj tak.",
+        "request_approved": "Vypnuté: rezervácia sa vytvorí ako obvykle; hosťovi dajte vedieť sami.",
+        "request_declined": "Vypnuté: termín sa uvoľní ako obvykle; hosťovi dajte vedieť sami.",
+        "payment_request": "Vypnuté: platby sa naďalej vytvárajú a sledujú; pošlite vlastnú faktúru alebo platobné údaje.",
+        "payment_received": "Vypnuté: platby sa naďalej označujú; hosť nedostane potvrdenie e-mailom.",
+        "contract_copy": "Vypnuté: po podpise sa kópia neposiela; tlačidlo „Poslať zmluvu e-mailom“ ju stále pošle. Hosť by mal dostať svoju kópiu.",
+        "voucher_payment": "Vypnuté: objednávky poukážok z widgetu nedostanú e-mail s platbou; pošlite údaje sami.",
+        "voucher_sent": "Vypnuté: zaplatená poukážka sa sama neodošle; použite „Poslať znova“, keď chcete."
       }
     }
   }

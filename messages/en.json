@@ -4048,13 +4048,15 @@
       "price": "Final price ({currency})",
       "note": "Note to the guest (optional)",
       "button": "Confirm and create booking",
-      "done": "Confirmed – booking {number} created and the guest emailed."
+      "done": "Confirmed – booking {number} created and the guest emailed.",
+      "doneNoEmail": "Confirmed – booking {number} created. No e-mail went to the guest (switched off in Guest messages): please tell them yourself."
     },
     "decline": {
       "reason": "Reason (optional, sent to the guest)",
       "button": "Decline",
       "confirmPrompt": "Decline the request from {name}? The guest will be emailed.",
-      "done": "Declined – the dates are free again and the guest emailed."
+      "done": "Declined – the dates are free again and the guest emailed.",
+      "doneNoEmail": "Declined – the dates are free again. No e-mail went to the guest (switched off in Guest messages): please tell them yourself."
     },
     "emailFailed": "The email to the guest could not be sent, please contact them directly.",
     "errors": {
@@ -7390,6 +7392,35 @@
       "push_staff_reply": {
         "title": "Reply from you",
         "when": "When you answer the guest's message or report."
+      }
+    },
+    "offBadge": "Switched off: CamperFlow doesn't send this e-mail.",
+    "edit": {
+      "autoSend": "Send automatically",
+      "onNote": "On: CamperFlow sends this e-mail.",
+      "own": "Your own text ({lang})",
+      "ownHelp": "{count}/{max} characters. Shown as its own paragraph after the opening lines. Empty = nothing added. Placeholders:",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "saveFailed": "Could not save. Only managers can change this.",
+      "translate": "Fill the other languages from SK",
+      "translating": "Translating…",
+      "translated": "Other languages filled in: check them, then Save.",
+      "translateFailed": "Translation failed. Try again or write them yourself.",
+      "readOn": "Sent automatically.",
+      "readOff": "Switched off: not sent automatically.",
+      "readOwn": "Your text: {text}",
+      "readNoOwn": "No own text in this language.",
+      "off": {
+        "request_received": "Off: the guest gets no e-mail after sending the form (and no T&C PDF by e-mail). You still get the request.",
+        "request_approved": "Off: the booking is created as usual; tell the guest yourself.",
+        "request_declined": "Off: the dates are freed as usual; tell the guest yourself.",
+        "payment_request": "Off: payment requests are still created and tracked; send your own invoice or payment details.",
+        "payment_received": "Off: payments are still marked; the guest gets no confirmation e-mail.",
+        "contract_copy": "Off: no copy after signing; the “E-mail contract” button still sends it. Guests should get their own copy.",
+        "voucher_payment": "Off: widget voucher orders get no payment e-mail; send the details yourself.",
+        "voucher_sent": "Off: a paid voucher isn't e-mailed by itself; use “Send again” when you want."
       }
     }
   }

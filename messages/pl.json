@@ -4043,13 +4043,15 @@
       "price": "Cena końcowa ({currency})",
       "note": "Wiadomość do gościa (opcjonalnie)",
       "button": "Potwierdź i utwórz rezerwację",
-      "done": "Potwierdzono – utworzono rezerwację {number} i powiadomiono gościa."
+      "done": "Potwierdzono – utworzono rezerwację {number} i powiadomiono gościa.",
+      "doneNoEmail": "Potwierdzono – utworzono rezerwację {number}. Gość nie dostał e-maila (wyłączone w Wiadomościach dla gości): poinformuj go sam."
     },
     "decline": {
       "reason": "Powód (opcjonalnie, wysłany do gościa)",
       "button": "Odrzuć",
       "confirmPrompt": "Odrzucić prośbę od {name}? Gość otrzyma e-mail.",
-      "done": "Odrzucono – terminy są znów wolne, a gość został powiadomiony."
+      "done": "Odrzucono – terminy są znów wolne, a gość został powiadomiony.",
+      "doneNoEmail": "Odrzucono – termin jest znowu wolny. Gość nie dostał e-maila (wyłączone w Wiadomościach dla gości): poinformuj go sam."
     },
     "emailFailed": "Nie udało się wysłać e-maila do gościa, skontaktuj się z nim bezpośrednio.",
     "errors": {
@@ -7390,6 +7392,35 @@
       "push_staff_reply": {
         "title": "Twoja odpowiedź",
         "when": "Gdy odpowiesz na wiadomość lub zgłoszenie gościa."
+      }
+    },
+    "offBadge": "Wyłączone: CamperFlow nie wysyła tego e-maila.",
+    "edit": {
+      "autoSend": "Wysyłaj automatycznie",
+      "onNote": "Włączone: CamperFlow wysyła ten e-mail.",
+      "own": "Twój własny tekst ({lang})",
+      "ownHelp": "{count}/{max} znaków. Pojawia się jako osobny akapit po pierwszych zdaniach. Puste = nic nie jest dodawane. Symbole zastępcze:",
+      "save": "Zapisz",
+      "saving": "Zapisywanie…",
+      "saved": "Zapisano.",
+      "saveFailed": "Nie udało się zapisać. Zmieniać mogą tylko menedżerowie.",
+      "translate": "Uzupełnij inne języki z SK",
+      "translating": "Tłumaczenie…",
+      "translated": "Inne języki uzupełnione: sprawdź je i zapisz.",
+      "translateFailed": "Tłumaczenie nie powiodło się. Spróbuj ponownie lub napisz je sam.",
+      "readOn": "Wysyłany automatycznie.",
+      "readOff": "Wyłączone: nie jest wysyłany automatycznie.",
+      "readOwn": "Twój tekst: {text}",
+      "readNoOwn": "Brak własnego tekstu w tym języku.",
+      "off": {
+        "request_received": "Wyłączone: gość po wysłaniu formularza nie dostaje e-maila (ani PDF regulaminu e-mailem). Prośbę dostajesz i tak.",
+        "request_approved": "Wyłączone: rezerwacja powstaje jak zwykle; poinformuj gościa sam.",
+        "request_declined": "Wyłączone: termin zwalnia się jak zwykle; poinformuj gościa sam.",
+        "payment_request": "Wyłączone: płatności są nadal tworzone i śledzone; wyślij własną fakturę lub dane do płatności.",
+        "payment_received": "Wyłączone: płatności są nadal oznaczane; gość nie dostaje potwierdzenia e-mailem.",
+        "contract_copy": "Wyłączone: po podpisaniu kopia nie jest wysyłana; przycisk „Wyślij umowę e-mailem” nadal ją wysyła. Gość powinien dostać swoją kopię.",
+        "voucher_payment": "Wyłączone: zamówienia bonów z widgetu nie dostają e-maila z płatnością; wyślij dane sam.",
+        "voucher_sent": "Wyłączone: opłacony bon nie jest wysyłany sam; użyj „Wyślij ponownie”, gdy chcesz."
       }
     }
   }

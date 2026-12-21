@@ -12,6 +12,7 @@ import { buildGuestMessage } from '@/lib/notifications/sendPush'
 import { reminderMessage } from '@/lib/whatsapp/reminderDefaults'
 import { replaceTemplatePlaceholders } from '@/lib/whatsapp/replaceTemplatePlaceholders'
 import type { GuestMessageKey, GuestMessageLocale } from './catalog'
+import { loadGuestMessageSetting, withOwnText, type EmailKey } from './settings'
 
 // Guest messages page (2026-12-21): a message as the guest would get it, built by the same
 // functions that send it, from a sample booking of the company's own van. Reads only the caller's
@@ -34,7 +35,26 @@ const SAMPLE_TOKEN = 'sample-token'
 
 const iso = (daysAhead: number) => new Date(Date.now() + daysAhead * 86_400_000).toISOString().slice(0, 10)
 
+const EMAIL_KEYS: readonly string[] = ['request_received', 'request_approved', 'request_declined', 'payment_request', 'payment_reminder',
+  'payment_received', 'invoice', 'contract_copy', 'checkin_link', 'pickup_reminder', 'voucher_payment', 'voucher_sent']
+
+/** The preview with the company's own text (203) where the real e-mail would have it. */
 export async function buildGuestMessagePreview(
+  supabase: SupabaseClient, companyId: string, key: GuestMessageKey, locale: GuestMessageLocale, origin: string,
+): Promise<GuestMessagePreview> {
+  const base = await buildBase(supabase, companyId, key, locale, origin)
+  if (!EMAIL_KEYS.includes(key) || base.missing) return base
+  const own = await loadGuestMessageSetting(supabase, companyId, key as EmailKey, locale)
+  if (!own.text) return base
+  const [{ data: s }, { data: c }] = await Promise.all([
+    supabase.from('company_settings').select('name').eq('id', companyId).maybeSingle(),
+    supabase.from('companies').select('name').eq('id', companyId).maybeSingle(),
+  ])
+  const companyName = String(s?.name ?? '').trim() || String(c?.name ?? '')
+  return withOwnText(base, own.text, { customer_name: SAMPLE_NAMES[locale], booking_code: SAMPLE_CODE, pickup_date: iso(21), return_date: iso(28), company_name: companyName })
+}
+
+async function buildBase(
   supabase: SupabaseClient, companyId: string, key: GuestMessageKey, locale: GuestMessageLocale, origin: string,
 ): Promise<GuestMessagePreview> {
   const [{ data: s }, { data: c }, { data: vans }] = await Promise.all([

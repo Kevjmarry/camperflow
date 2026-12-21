@@ -8,6 +8,7 @@ import { cleanAttribution } from '@/lib/widget/attribution'
 import Stripe from 'stripe'
 import { depositFor, instantApplies, toInstantConfig } from '@/lib/booking/instant'
 import { oneWayFee, pairAllowed, toWidgetLocations, vanAtSite } from '@/lib/locations/locations'
+import { withOwnText } from '@/lib/guestMessages/settings'
 
 // Booking system PR 4: a guest submits a booking request from the widget.
 // Runs as anon: the only write is submit_booking_request() (migration 097), which does all the
@@ -406,17 +407,24 @@ export async function POST(request: NextRequest) {
           console.error('[widget/request] terms PDF not loaded', { status: pdf?.status })
         }
       }
-      const g = await guestRequestEmail(input)
-      const guestSend = resend.emails.send({ from, to: email, ...(ctx.notify_email ? { replyTo: ctx.notify_email } : {}), subject: g.subject, text: g.text, ...(attachments ? { attachments } : {}) })
-      sends.push(guestSend)
+      // Guest messages (203): the company's own text, or no e-mail when it switched this one off.
+      const { data: gmRaw } = await supabase.rpc('get_order_guest_message', { p_kind: 'request', p_id: res.id, p_token: res.token, p_key: 'request_received' })
+      const gm = gmRaw as { ok?: boolean; auto_send?: boolean; text?: string | null } | null
+      const guestOn = !(gm?.ok && gm.auto_send === false)
+      if (guestOn) {
+        const g = withOwnText(await guestRequestEmail(input), gm?.text, {
+          customer_name: name, vehicle_name: input.vehicleName, pickup_date: pickupDate, return_date: returnDate, company_name: input.companyName,
+        })
+        sends.push(resend.emails.send({ from, to: email, ...(ctx.notify_email ? { replyTo: ctx.notify_email } : {}), subject: g.subject, text: g.text, ...(attachments ? { attachments } : {}) }))
+      }
       const results = await Promise.allSettled(sends)
       results.forEach((r) => {
         if (r.status === 'rejected') console.error('[widget/request] email failed', r.reason)
         else if ((r.value as { error?: unknown })?.error) console.error('[widget/request] email failed', (r.value as { error: unknown }).error)
       })
       // Record that the guest got the T&C PDF (the guest email is the last one sent).
-      const guestResult = results[results.length - 1]
-      const messageId = guestResult.status === 'fulfilled'
+      const guestResult = guestOn ? results[results.length - 1] : undefined
+      const messageId = guestResult?.status === 'fulfilled'
         ? (guestResult.value as { data?: { id?: string } | null })?.data?.id
         : undefined
       if (attachments && messageId) {

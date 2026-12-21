@@ -1,10 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import PageContainer from '@/components/PageContainer'
 import BackLink from '@/components/staff/BackLink'
+import GuestMessageEditor, { type SettingRow } from '@/components/staff/GuestMessageEditor'
+import { createClient } from '@/lib/supabase/client'
+import { useTheme } from '@/contexts/ThemeContext'
+import type { EmailKey } from '@/lib/guestMessages/settings'
 import { GUEST_MESSAGES, GUEST_MESSAGE_LOCALES, isGuestMessageLocale, type GuestMessageChannel, type GuestMessageKey, type GuestMessageLocale } from '@/lib/guestMessages/catalog'
 
 // Guest messages page (Kevin, 2026-12-21): everything a guest gets from CamperFlow, by channel,
@@ -23,10 +27,34 @@ export default function GuestMessagesPage() {
   const [lang, setLang] = useState<GuestMessageLocale>(isGuestMessageLocale(locale) ? locale : 'en')
   const [open, setOpen] = useState<GuestMessageKey | null>(null)
   const [previews, setPreviews] = useState<Record<string, Preview | 'loading' | 'failed'>>({})
+  // Part 2 (203): the company's switches and own texts; managers edit them.
+  const { company } = useTheme()
+  const companyId = company?.id ?? null
+  const [rows, setRows] = useState<Record<string, SettingRow>>({})
+  const [canEdit, setCanEdit] = useState(false)
+  useEffect(() => {
+    if (!companyId) return
+    const supabase = createClient()
+    void (async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      const [{ data: profile }, { data }] = await Promise.all([
+        user ? supabase.from('staff_profiles').select('role, can_manage').eq('auth_user_id', user.id).eq('company_id', companyId).maybeSingle() : Promise.resolve({ data: null }),
+        supabase.from('guest_message_settings').select('*').eq('company_id', companyId),
+      ])
+      setCanEdit(profile?.role === 'admin' || profile?.can_manage === true)
+      setRows(Object.fromEntries((data ?? []).map((r) => [r.message_key as string, r as SettingRow])))
+    })()
+  }, [companyId])
+  const onSaved = (row: SettingRow) => {
+    setRows((p) => ({ ...p, [row.message_key]: row }))
+    // The previews of this e-mail now include the saved text: load them again.
+    setPreviews((p) => Object.fromEntries(Object.entries(p).filter(([id]) => !id.startsWith(`${row.message_key}:`))))
+    setTimeout(() => void load(row.message_key as GuestMessageKey, lang, true), 0)
+  }
 
-  const load = async (key: GuestMessageKey, l: GuestMessageLocale) => {
+  const load = async (key: GuestMessageKey, l: GuestMessageLocale, force = false) => {
     const id = `${key}:${l}`
-    if (previews[id] && previews[id] !== 'failed') return
+    if (!force && previews[id] && previews[id] !== 'failed') return
     setPreviews((p) => ({ ...p, [id]: 'loading' }))
     try {
       const r = await fetch(`/api/staff/guest-messages/preview?key=${key}&locale=${l}`, { cache: 'no-store' })
@@ -108,6 +136,9 @@ export default function GuestMessagesPage() {
                                     margin: 0, padding: 'var(--space-3)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', fontFamily: 'inherit', fontSize: '14px',
                                     lineHeight: 1.5, background: 'rgb(var(--muted) / 0.06)', borderRadius: '8px', color: 'rgb(var(--text))',
                                   }}>{pv.text}</pre>
+                                  {ch === 'email' && pv.subject && rows[m.key]?.auto_send === false && (
+                                    <p style={{ ...helper, color: 'rgb(var(--danger))' }} data-testid="gm-off-badge">{t('offBadge')}</p>
+                                  )}
                                   {ch === 'whatsapp' && (
                                     <p style={helper} data-testid="gm-wa-note">
                                       {pv.own ? t('waOwn') : t('waReady')} <a href={remindersHref} style={{ color: 'rgb(var(--brand))' }}>{t('editReminders')}</a>
@@ -115,6 +146,10 @@ export default function GuestMessagesPage() {
                                   )}
                                 </>
                               )}
+                            {ch === 'email' && companyId && (
+                              <GuestMessageEditor companyId={companyId} messageKey={m.key as EmailKey} lang={lang} canEdit={canEdit}
+                                row={rows[m.key] ?? null} onSaved={onSaved} />
+                            )}
                           </div>
                         )}
                       </li>

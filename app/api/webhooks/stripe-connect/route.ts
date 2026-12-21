@@ -3,6 +3,7 @@ import Stripe from 'stripe'
 import { createServiceClient } from '@/lib/supabase/server'
 import { emailReceived, loadPaymentContext, requestNext } from '@/lib/payments/server'
 import { emailVoucher, emailVoucherInvoiceTask, loadVoucherCompany, toVoucher } from '@/lib/vouchers/server'
+import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
 import { sendAnswerEmail } from '@/lib/booking/answerEmail'
 import { requestFollowUp } from '@/lib/booking/requestFollowUp'
 
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
         await sendAnswerEmail(sb, instantId, 'confirmed', res.booking_number, { origin, bookingId: res.booking_id })
         const ctx = await loadPaymentContext(sb, res.booking_id)
         const p = ctx?.payments.find((x) => x.id === res.payment_id)
-        if (ctx && p) await emailReceived(ctx, p, Math.round(Number(s.amount_total ?? 0)) / 100, origin)
+        if (ctx && p) await emailReceived(ctx, p, Math.round(Number(s.amount_total ?? 0)) / 100, origin, sb)
         // The rest by the company's terms (the balance now for a late booking, the security deposit).
         try {
           const next = await requestNext(sb, res.booking_id, 'approval', origin)
@@ -106,7 +107,8 @@ export async function POST(request: NextRequest) {
         if (res.changed) {
           const v = toVoucher(res.voucher)
           const co = await loadVoucherCompany(sb, company.id)
-          if (v.delivery === 'email' && await emailVoucher(v, co)) {
+          const gm = await loadGuestMessageSetting(sb, company.id, 'voucher_sent', v.locale) // Guest messages (203)
+          if (v.delivery === 'email' && gm.autoSend && await emailVoucher(v, co, gm.text)) {
             await sb.rpc('voucher_system_emailed', { p_voucher_id: v.id, p_company_id: company.id })
           }
           await emailVoucherInvoiceTask(v, co, (process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/+$/, ''))
@@ -124,7 +126,7 @@ export async function POST(request: NextRequest) {
       if (!alreadyDone && data) {
         const ctx = await loadPaymentContext(sb, pay.booking_id)
         const p = ctx?.payments.find((x) => x.id === pay.id)
-        if (ctx && p) await emailReceived(ctx, p, amount, (process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/+$/, ''))
+        if (ctx && p) await emailReceived(ctx, p, amount, (process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/+$/, ''), sb)
       }
     } else if (event.type === 'charge.refunded') {
       const ch = event.data.object as Stripe.Charge

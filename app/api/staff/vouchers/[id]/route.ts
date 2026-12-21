@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { emailVoucher, emailVoucherInvoiceTask, emailVoucherPayment, loadVoucherCompany, toVoucher, voucherCardLink } from '@/lib/vouchers/server'
+import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
 
 // Gift vouchers V1 (migration 181): change one voucher (managers; update_voucher() checks).
 //   paid { method }     → active; e-mail delivery: the PDF goes to the buyer at once;
@@ -37,8 +38,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (error) { const c = codeOf(error.message); return NextResponse.json({ error: c }, { status: STATUS[c] ?? 500 }) }
     const v = toVoucher(row as Record<string, unknown>)
     const co = await loadVoucherCompany(supabase, v.company_id)
-    const emailed = v.status === 'active' ? await emailVoucher(v, co)
-      : await emailVoucherPayment(v, co, await voucherCardLink(supabase, v.id, process.env.NEXT_PUBLIC_APP_URL || origin))
+    // "Send again" is a button: always sent, with the company's own text (Guest messages, 203).
+    const own = await loadGuestMessageSetting(supabase, v.company_id, v.status === 'active' ? 'voucher_sent' : 'voucher_payment', v.locale)
+    const emailed = v.status === 'active' ? await emailVoucher(v, co, own.text)
+      : await emailVoucherPayment(v, co, await voucherCardLink(supabase, v.id, process.env.NEXT_PUBLIC_APP_URL || origin), own.text)
     return NextResponse.json({ ok: true, emailed })
   }
 
@@ -53,8 +56,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   let emailed = false
   if (action === 'paid') {
     const co = await loadVoucherCompany(supabase, voucher.company_id)
-    if (voucher.delivery === 'email') {
-      emailed = await emailVoucher(voucher, co)
+    const gm = await loadGuestMessageSetting(supabase, voucher.company_id, 'voucher_sent', voucher.locale)
+    if (voucher.delivery === 'email' && gm.autoSend) {
+      emailed = await emailVoucher(voucher, co, gm.text)
       if (emailed) {
         const { data: d } = await supabase.rpc('update_voucher', { p_voucher_id: id, p_action: 'emailed' })
         if (d) voucher = toVoucher(d as Record<string, unknown>)

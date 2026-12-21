@@ -4043,13 +4043,15 @@
       "price": "Endpreis ({currency})",
       "note": "Nachricht an den Gast (optional)",
       "button": "Bestätigen und Buchung anlegen",
-      "done": "Bestätigt – Buchung {number} angelegt und der Gast benachrichtigt."
+      "done": "Bestätigt – Buchung {number} angelegt und der Gast benachrichtigt.",
+      "doneNoEmail": "Bestätigt – Buchung {number} angelegt. Der Gast hat keine E-Mail erhalten (in Gästenachrichten ausgeschaltet): bitte informieren Sie ihn selbst."
     },
     "decline": {
       "reason": "Grund (optional, wird an den Gast gesendet)",
       "button": "Ablehnen",
       "confirmPrompt": "Anfrage von {name} ablehnen? Der Gast erhält eine E-Mail.",
-      "done": "Abgelehnt – die Daten sind wieder frei und der Gast wurde benachrichtigt."
+      "done": "Abgelehnt – die Daten sind wieder frei und der Gast wurde benachrichtigt.",
+      "doneNoEmail": "Abgelehnt – die Termine sind wieder frei. Der Gast hat keine E-Mail erhalten (in Gästenachrichten ausgeschaltet): bitte informieren Sie ihn selbst."
     },
     "emailFailed": "Die E-Mail an den Gast konnte nicht gesendet werden, bitte kontaktieren Sie ihn direkt.",
     "errors": {
@@ -7390,6 +7392,35 @@
       "push_staff_reply": {
         "title": "Ihre Antwort",
         "when": "Wenn Sie auf die Nachricht oder Meldung des Gastes antworten."
+      }
+    },
+    "offBadge": "Ausgeschaltet: CamperFlow sendet diese E-Mail nicht.",
+    "edit": {
+      "autoSend": "Automatisch senden",
+      "onNote": "Ein: CamperFlow sendet diese E-Mail.",
+      "own": "Ihr eigener Text ({lang})",
+      "ownHelp": "{count}/{max} Zeichen. Erscheint als eigener Absatz nach den ersten Zeilen. Leer = nichts wird hinzugefügt. Platzhalter:",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert.",
+      "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern.",
+      "translate": "Andere Sprachen aus SK ausfüllen",
+      "translating": "Wird übersetzt…",
+      "translated": "Andere Sprachen ausgefüllt: bitte prüfen, dann speichern.",
+      "translateFailed": "Übersetzung fehlgeschlagen. Erneut versuchen oder selbst schreiben.",
+      "readOn": "Wird automatisch gesendet.",
+      "readOff": "Ausgeschaltet: wird nicht automatisch gesendet.",
+      "readOwn": "Ihr Text: {text}",
+      "readNoOwn": "Kein eigener Text in dieser Sprache.",
+      "off": {
+        "request_received": "Aus: Der Gast erhält nach dem Absenden keine E-Mail (und kein AGB-PDF per E-Mail). Sie erhalten die Anfrage trotzdem.",
+        "request_approved": "Aus: Die Buchung wird wie gewohnt angelegt; informieren Sie den Gast selbst.",
+        "request_declined": "Aus: Die Termine werden wie gewohnt frei; informieren Sie den Gast selbst.",
+        "payment_request": "Aus: Zahlungen werden weiter angelegt und verfolgt; senden Sie Ihre eigene Rechnung oder Zahlungsdaten.",
+        "payment_received": "Aus: Zahlungen werden weiter markiert; der Gast erhält keine Bestätigung per E-Mail.",
+        "contract_copy": "Aus: Keine Kopie nach der Unterschrift; die Schaltfläche „Vertrag per E-Mail“ sendet sie weiterhin. Gäste sollten ihre eigene Kopie erhalten.",
+        "voucher_payment": "Aus: Gutscheinbestellungen aus dem Widget erhalten keine Zahlungs-E-Mail; senden Sie die Daten selbst.",
+        "voucher_sent": "Aus: Ein bezahlter Gutschein wird nicht von selbst gesendet; nutzen Sie „Erneut senden“, wenn Sie möchten."
       }
     }
   }

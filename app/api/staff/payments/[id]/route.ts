@@ -61,7 +61,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   let emailed: { guest: boolean; company: boolean } | null = null
   if (action === 'received' && amount) {
     const ctx = await loadPaymentContext(supabase, payment.booking_id)
-    if (ctx) emailed = await emailReceived(ctx, payment, amount, origin)
+    if (ctx) emailed = await emailReceived(ctx, payment, amount, origin, supabase)
   }
   return NextResponse.json({ ok: true, payment, emailed })
 }

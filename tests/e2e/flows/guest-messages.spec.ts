@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { createClient } from '@supabase/supabase-js';
+import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { GUEST_MESSAGES, GUEST_MESSAGE_LOCALES } from '../../../lib/guestMessages/catalog';
 
 // Guest messages page (Kevin, 2026-12-21): Company settings → Guest messages lists everything a
@@ -76,4 +77,79 @@ test('page: groups, preview opens, language switch changes the text; linked from
   await expect(page.getByTestId('gm-body-wa_pre_arrival').getByTestId('gm-wa-note')).toContainText('Company → Reminders', { timeout: 30_000 });
   // Opening one closes the other.
   await expect(page.getByTestId('gm-body-request_approved')).toHaveCount(0);
+});
+
+// ── Part 2 (migration 203): own text and "Send automatically" ─────────────────────────────────
+// Uses the voucher payment e-mail (no other test depends on it being sent) and puts back what was there.
+test.describe('own text and switch (203)', () => {
+  test.describe.configure({ mode: 'serial' });
+  const KEY = 'voucher_payment';
+  const OWN = 'E2E vlastny text pre {customer_name} od {company_name}.';
+  let before: Record<string, unknown> | null = null;
+
+  test.beforeAll(async () => {
+    const { data } = await db.from('guest_message_settings').select('*').eq('company_id', DEMO_COMPANY_ID).eq('message_key', KEY).maybeSingle();
+    before = data;
+  });
+  test.afterAll(async () => {
+    if (!db) return;
+    if (before) await db.from('guest_message_settings').upsert(before, { onConflict: 'company_id,message_key' });
+    else await db.from('guest_message_settings').delete().eq('company_id', DEMO_COMPANY_ID).eq('message_key', KEY);
+  });
+
+  test('database: own company only, limits, button e-mails cannot be switched off, nothing for visitors', async () => {
+    const ok = await db.from('guest_message_settings').upsert({ company_id: DEMO_COMPANY_ID, message_key: KEY, auto_send: false, text_sk: OWN }, { onConflict: 'company_id,message_key' });
+    expect(ok.error).toBeNull();
+    // The payment reminder is a button: it cannot be switched off.
+    const btn = await db.from('guest_message_settings').upsert({ company_id: DEMO_COMPANY_ID, message_key: 'payment_reminder', auto_send: false }, { onConflict: 'company_id,message_key' });
+    expect(btn.error).not.toBeNull();
+    const long = await db.from('guest_message_settings').upsert({ company_id: DEMO_COMPANY_ID, message_key: KEY, auto_send: false, text_en: 'x'.repeat(1001) }, { onConflict: 'company_id,message_key' });
+    expect(long.error).not.toBeNull();
+    const unknown = await db.from('guest_message_settings').insert({ company_id: DEMO_COMPANY_ID, message_key: 'nope' });
+    expect(unknown.error).not.toBeNull();
+    // Another company: refused by RLS (Demo B / Alpine is the other demo company).
+    const other = DEMO_COMPANY_ID === 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2' ? 'e2eb0000-0000-4000-8000-00000000000b' : 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2';
+    const cross = await db.from('guest_message_settings').insert({ company_id: other, message_key: 'invoice', text_en: 'E2E cross' });
+    expect(cross.error).not.toBeNull();
+
+    const anon = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), { auth: { persistSession: false, autoRefreshToken: false } });
+    const read = await anon.from('guest_message_settings').select('*').eq('company_id', DEMO_COMPANY_ID);
+    expect(read.error !== null || (read.data ?? []).length === 0).toBe(true);
+    // The widget's reader: nothing for an order that doesn't exist (or a wrong token).
+    const none = await anon.rpc('get_order_guest_message', { p_kind: 'voucher', p_id: crypto.randomUUID(), p_token: null, p_key: KEY });
+    expect(none.error).toBeNull();
+    expect(none.data).toEqual({ ok: false });
+    const wrongKey = await anon.rpc('get_order_guest_message', { p_kind: 'request', p_id: crypto.randomUUID(), p_token: crypto.randomUUID(), p_key: 'invoice' });
+    expect(wrongKey.data).toEqual({ ok: false });
+  });
+
+  test('preview shows the own text in its language only, filled in', async ({ page }) => {
+    await page.goto('/en/staff/settings/messages');
+    await expect(page.getByTestId('gm-group-email')).toBeVisible({ timeout: 60_000 });
+    const sk = await (await page.request.get(`/api/staff/guest-messages/preview?key=${KEY}&locale=sk`)).json();
+    expect(sk.text).toContain(`E2E vlastny text pre Jana Nováková od ${companyName}.`);
+    const en = await (await page.request.get(`/api/staff/guest-messages/preview?key=${KEY}&locale=en`)).json();
+    expect(en.text).not.toContain('E2E vlastny text');
+  });
+
+  test('page: switch and own text shown; a manager switches it back on and saves', async ({ page }) => {
+    await page.goto('/en/staff/settings/messages');
+    await page.getByTestId('gm-lang-sk').click();
+    await page.getByTestId(`gm-preview-${KEY}`).click();
+    const body = page.getByTestId(`gm-body-${KEY}`);
+    await expect(body.getByTestId('gm-off-badge')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId(`gm-own-${KEY}`)).toHaveValue(OWN);
+    const auto = page.getByTestId(`gm-auto-${KEY}`);
+    await expect(auto).not.toBeChecked();
+    await auto.check();
+    await page.getByTestId(`gm-save-${KEY}`).click();
+    await expect(page.getByTestId(`gm-msg-${KEY}`)).toHaveText('Saved.');
+    await expect.poll(async () => (await db.from('guest_message_settings').select('auto_send, text_sk').eq('company_id', DEMO_COMPANY_ID).eq('message_key', KEY).single()).data)
+      .toEqual({ auto_send: true, text_sk: OWN });
+    await expect(body.getByTestId('gm-off-badge')).toHaveCount(0);
+    // Button e-mails have no switch, only the own text.
+    await page.getByTestId('gm-preview-invoice').click();
+    await expect(page.getByTestId('gm-own-invoice')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('gm-auto-invoice')).toHaveCount(0);
+  });
 });
