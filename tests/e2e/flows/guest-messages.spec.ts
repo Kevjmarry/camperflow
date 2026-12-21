@@ -51,9 +51,15 @@ test('preview API: every message in every guest language, from the company\'s ow
 });
 
 test('preview API: not for visitors who are not signed in', async ({ playwright, baseURL }) => {
-  const anon = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+  // The Vercel preview pass is needed, or Vercel's own login page answers (200) instead of CamperFlow.
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  const anon = await playwright.request.newContext({
+    baseURL, storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: bypass ? { 'x-vercel-protection-bypass': bypass } : {},
+  });
   const res = await anon.get('/api/staff/guest-messages/preview?key=invoice&locale=en');
   expect(res.status()).toBe(401);
+  expect(await res.json()).toEqual({ error: 'unauthorized' });
   await anon.dispose();
 });
 
