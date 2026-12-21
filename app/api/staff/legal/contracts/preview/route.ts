@@ -37,6 +37,8 @@ export async function POST(request: Request) {
   const src = await companySampleSource(supabase, profile.company_id, locale)
   // A Company template previews the sample company as the renter (as the lawyer review pack does).
   if (input?.variant === 'company' && src.renter) src.renter.renter_type = 'company'
+  // An Individual template previews a private person: no company details (as a real individual booking).
+  else if (src.renter) Object.assign(src.renter, { company_name: null, company_ico: null, company_dic: null, company_ic_dph: null, represented_by: null })
 
   // {{terms.version}} / {{terms.effective_date}}: the company's current T&C in the template's
   // language, else in its default guest language (noted in the footer), so the preview shows what
