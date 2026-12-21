@@ -141,14 +141,16 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     const e = options.extras.find((x) => x.catalog_extra_id === id) ?? options.rule_names?.[id]
     return (e && (localName(e.name_i18n, locale) || e.name)) || ''
   }
-  const extraNames = Object.fromEntries(options.extras.map((e) => [e.catalog_extra_id, extraName(e.catalog_extra_id)]))
+  // Also package-only parts (named in rule_names since migration 201).
+  const extraNames = Object.fromEntries([...options.extras.map((e) => e.catalog_extra_id), ...Object.keys(options.rule_names ?? {})]
+    .map((id) => [id, extraName(id)]))
 
   // Only what the chosen vehicle offers, and (migration 192) what can be booked for this many nights.
   const stayNights = pickupDate && returnDate && returnDate > pickupDate
     ? Math.round((Date.parse(returnDate) - Date.parse(pickupDate)) / DAY_MS) : 0
   const fitsStay = (find: (c: PricingData['charges'][number]) => boolean) => {
     const c = stayNights > 0 ? pricing?.charges.find(find) : undefined
-    return !c || chargeFitsStay(c, stayNights)
+    return !c || chargeFitsStay(c, stayNights, { seasons: pricing?.seasons ?? [], pickupDate })
   }
   const visibleExtras = options.extras.filter((e) => (!vehicleId || !e.disabled_for.includes(vehicleId))
     && fitsStay((c) => c.kind === 'extra' && c.catalog_extra_id === e.catalog_extra_id))
@@ -185,8 +187,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     coveredBy[i.catalog_extra_id] = (coveredBy[i.catalog_extra_id] ?? 0) + i.quantity * (i.per_person ? Math.max(1, guests) : 1)
   }
   const chosenExtras = Object.fromEntries(Object.entries(ownExtras).filter(([id, n]) => !(coveredBy[id] && n <= coveredBy[id])))
-  const includedOnly = Object.entries(coveredBy).filter(([id]) => !(chosenExtras[id] > 0))
-    .map(([id, qty]) => ({ id, qty }))
+  // Price summary: every part of the chosen package (left-out ones excluded) is listed under it,
+  // package-only ones too; a part the guest added more of shows as its own extra line instead.
+  const packagePartsInQuote = (chosenPackageRow?.items ?? [])
+    .filter((i) => !chosenSkip.includes(i.catalog_extra_id) && !(chosenExtras[i.catalog_extra_id] > 0))
+    .map((i) => ({ id: i.catalog_extra_id, qty: i.quantity * (i.per_person ? Math.max(1, guests) : 1) }))
   const money = (n: number) => (pricing ? formatMoney(n, pricing.currency, locale) : '')
 
   // Extras phase 6 (migration 119): "needs" / "not with" rules over everything booked (standalone
@@ -558,7 +563,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                       {extraName(i.catalog_extra_id)}
                       {extraUnits > 0 && i.included_units != null && (
                         <span style={{ display: 'block', fontSize: 12, color: '#888' }}>
-                          {t('request.extendNote', { included: i.included_units, extra: extraUnits })}{cost > 0 && pricing ? ` · +${money(cost)}` : ''}
+                          {t(pricing?.unit === 'day' ? 'request.extendNoteDays' : 'request.extendNote', { included: i.included_units, extra: extraUnits })}{cost > 0 && pricing ? ` · +${money(cost)}` : ''}
                         </span>
                       )}
                     </span>
@@ -799,7 +804,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           {t('request.errors.dates_taken')}
         </p>
       ) : <WidgetQuote pricing={quotePricing} vehicleId={vehicleId} pickupDate={pickupDate} returnDate={returnDate}
-        extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames} included={includedOnly}
+        extras={chosenExtras} packageId={chosenPackage || null} extraNames={extraNames} included={packagePartsInQuote}
         adults={nAdults || null} childCount={nChildren} packageSkip={chosenSkip} />}
 
       {pickupDate && isPayInFull(today, pickupDate, options.pay_in_full_days) && (

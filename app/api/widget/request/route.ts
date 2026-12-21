@@ -140,15 +140,15 @@ export async function POST(request: NextRequest) {
     }
   }
   // Pricing rules (migration 192): extras and packages that can't be booked for this many nights
-  // are left out, as the widget does.
+  // (or, 202, in the pickup day's season) are left out, as the widget does.
   if (pricing) {
     const nights = Math.round((Date.parse(returnDate) - Date.parse(pickupDate)) / 86_400_000)
     for (const id of Object.keys(extras)) {
       const c = pricing.charges.find((x) => x.kind === 'extra' && x.catalog_extra_id === id)
-      if (c && !chargeFitsStay(c, nights)) delete extras[id]
+      if (c && !chargeFitsStay(c, nights, { seasons: pricing.seasons, pickupDate })) delete extras[id]
     }
     const pkg = packageId ? pricing.charges.find((x) => x.kind === 'package' && x.id === packageId) : undefined
-    if (pkg && !chargeFitsStay(pkg, nights)) packageId = null
+    if (pkg && !chargeFitsStay(pkg, nights, { seasons: pricing.seasons, pickupDate })) packageId = null
   }
   // Locations (194): with 2 or more sites the guest must pick them; the van must be at the pickup
   // site and the pair must be offered. The pair's fee joins the price.

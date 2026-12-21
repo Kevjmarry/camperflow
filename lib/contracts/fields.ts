@@ -74,6 +74,9 @@ export interface ContractSource {
   total: number | null
   /** All contract codes the company uses, so codes that weren't booked show as "no". */
   companyCodes: string[]
+  /** Migration 202: codes that could be booked for this van and these dates (extra.CODE.available).
+   *  Not given (previews): every code counts as available. */
+  availableCodes?: string[]
   terms: { title: string; publishedAt: string } | null
   /** Migration 193/199: the company's cancellation scale ([{ days, percent } | { days, amount }]). */
   cancellation?: CancellationTier[] | null
@@ -247,6 +250,7 @@ export function buildContractValues(src: ContractSource): ContractValues {
     out[`extra.${code}.price`] = b ? money(b.amount, locale) : NOT_APPLICABLE
     out[`extra.${code}.qty`] = b ? String(b.qty) : NOT_APPLICABLE
     out[`extra.${code}.name`] = b ? b.name : NOT_APPLICABLE
+    out[`extra.${code}.available`] = src.availableCodes ? src.availableCodes.includes(code) : true
   }
   return out
 }

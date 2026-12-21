@@ -29,6 +29,7 @@ type ChargeRow = {
   // Migration 192: when it applies.
   min_nights?: number | null; max_nights?: number | null; free_from_nights?: number | null;
   rule_trigger?: "weekend_holiday" | null; unlimited_km?: boolean | null;
+  season_ids?: string[] | null; // migration 202: only when the pickup is in these seasons
 };
 type ItemRow = {
   package_id: string; catalog_extra_id: string; quantity: number;
@@ -60,6 +61,7 @@ type Draft = {
   freeFrom: string;
   weekendHoliday: boolean;
   unlimitedKm: boolean;
+  seasonIds: string[];
   items: Record<string, string>;                               // catalog id → quantity
   itemOpts: Record<string, ItemOpts>;                          // catalog id → part options
   overrides: Record<string, { off: boolean; amount: string }>; // vehicle id → override
@@ -77,6 +79,8 @@ type Shared = {
   priceUnit: "night" | "day";
   currency: string;
   errorText: (err: DbError) => string;
+  /** The company's seasons (migration 202: "only in these seasons"). */
+  seasons: { id: string; name: string }[];
 };
 
 export function catalogName(item: ExtraCatalogItem, lang: Locale): string {
@@ -106,6 +110,7 @@ function toDraft(row: ChargeRow | null, kind: Kind, items: ItemRow[], overrides:
     freeFrom: row?.free_from_nights == null ? "" : String(row.free_from_nights),
     weekendHoliday: row?.rule_trigger === "weekend_holiday",
     unlimitedKm: !!row?.unlimited_km,
+    seasonIds: row?.season_ids ?? [],
     items: Object.fromEntries(items.filter(own).map((i) => [i.catalog_extra_id, String(i.quantity)])),
     itemOpts: Object.fromEntries(items.filter(own).map((i) => [i.catalog_extra_id, {
       included: i.included_units == null ? "" : String(i.included_units),
@@ -153,6 +158,8 @@ function describe(d: Draft, t: ReturnType<typeof useTranslations>, shared: Share
   else if (d.maxNights.trim()) parts.push(t("summary.nightsUpTo", { n: Number(d.maxNights) }));
   if (d.kind === "extra" && d.freeFrom.trim()) parts.push(t("summary.freeFrom", { n: Number(d.freeFrom) }));
   if (d.kind === "extra" && d.unlimitedKm) parts.push(t("summary.unlimitedKm"));
+  const inSeasons = shared.seasons.filter((x) => d.seasonIds.includes(x.id)).map((x) => x.name);
+  if (inSeasons.length) parts.push(t("summary.seasons", { names: inSeasons.join(", ") }));
   const changed = Object.values(d.overrides).filter((o) => o.off || o.amount.trim() !== "").length;
   if (changed) parts.push(t("summary.perVehicle", { n: changed }));
   if (!d.active) parts.push(d.kind === "extra" ? t("summary.notOffered") : t("summary.inactive"));
@@ -262,6 +269,8 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
       free_from_nights: d.kind === "extra" ? numOrNull(d.freeFrom) : null,
       rule_trigger: d.kind === "fee" && d.weekendHoliday ? "weekend_holiday" : null,
       unlimited_km: d.kind === "extra" && d.unlimitedKm,
+      // Only seasons that still exist (a deleted season drops out).
+      season_ids: d.seasonIds.filter((id) => shared.seasons.some((x) => x.id === id)),
     };
     let id = d.id;
     let err: DbError = null;
@@ -484,7 +493,7 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
       )}
 
       {/* Migration 192: when it applies (stay length, weekend/holiday, free from, unlimited km). */}
-      <details data-testid="charge-conditions" open={!!(d.minNights || d.maxNights || d.freeFrom || d.weekendHoliday || d.unlimitedKm) || undefined}>
+      <details data-testid="charge-conditions" open={!!(d.minNights || d.maxNights || d.freeFrom || d.weekendHoliday || d.unlimitedKm || d.seasonIds.length) || undefined}>
         <summary style={summary}>{t("cond.title")}</summary>
         <div style={{ ...grid, marginTop: "var(--space-2)" }}>
           <div>
@@ -517,6 +526,20 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
             </label>
           )}
         </div>
+        {shared.seasons.length > 0 && (
+          <fieldset data-testid="charge-seasons" style={{ border: "none", padding: 0, margin: "var(--space-2) 0 0" }}>
+            <legend className="label">{t("cond.seasons")}</legend>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2) var(--space-4)" }}>
+              {shared.seasons.map((x) => (
+                <label key={x.id} style={checkRow}>
+                  <input type="checkbox" disabled={disabled} data-testid={`charge-season-${x.id}`} checked={d.seasonIds.includes(x.id)}
+                    onChange={(e) => set({ seasonIds: e.target.checked ? [...d.seasonIds, x.id] : d.seasonIds.filter((id) => id !== x.id) })} />
+                  {x.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <p className="helper-text" style={{ margin: "var(--space-2) 0 0" }}>{t("cond.help")}</p>
       </details>
 
@@ -614,7 +637,7 @@ export function useCharges(companyId: string | undefined): ChargesData {
     let cancelled = false;
     (async () => {
       const [c, i, o] = await Promise.all([
-        supabase.from("booking_charges").select("id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, sort_order, contract_code, per_person, vat_rate, min_amount, max_amount, min_nights, max_nights, free_from_nights, rule_trigger, unlimited_km").eq("company_id", companyId).order("sort_order").order("created_at"),
+        supabase.from("booking_charges").select("id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, sort_order, contract_code, per_person, vat_rate, min_amount, max_amount, min_nights, max_nights, free_from_nights, rule_trigger, unlimited_km, season_ids").eq("company_id", companyId).order("sort_order").order("created_at"),
         supabase.from("booking_package_items").select("package_id, catalog_extra_id, quantity, included_units, extension_amount, per_person, optional").eq("company_id", companyId),
         supabase.from("booking_charge_overrides").select("charge_id, vehicle_id, disabled, amount").eq("company_id", companyId),
       ]);

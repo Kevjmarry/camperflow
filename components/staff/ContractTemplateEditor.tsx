@@ -212,7 +212,8 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
       : p.code === 'missing_signature' ? t('problems.missing_signature', { key: `{{signature:${p.key}}}` })
         : p.code === 'unknown_field' ? t('problems.unknown_field', { key: `{{${p.key}}}` })
           : p.code === 'unknown_extra' ? t('problems.unknown_extra', { key: p.key })
-            : t('problems.unknown_box', { key: `{{box:${p.key}}}` })
+            : p.code === 'unbalanced_if' ? t('problems.unbalanced_if')
+              : t('problems.unknown_box', { key: `{{box:${p.key}}}` })
 
   const fmt = (iso: string) => new Date(iso).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
   const groups = (['individual', 'company'] as Variant[]).flatMap((v) => TERMS_LOCALES.map((l) => ({
@@ -291,6 +292,7 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
                 <button type="button" style={chip} onClick={() => insert(`{{${EQUIPMENT_TABLE}}}`)}>{`{{${EQUIPMENT_TABLE}}}`}</button>
               </div>
               <p style={helper}>{t('help.ask')}</p>
+              <p style={helper}>{t('help.conditions')}</p>
               <div style={row}>
                 <button type="button" style={chip} onClick={() => insert('{{ask.name}}')}>{'{{ask.name}}'}</button>
                 <button type="button" style={chip} onClick={() => insert('{{box:ask.name}}')}>{'{{box:ask.name}}'}</button>

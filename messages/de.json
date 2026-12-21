@@ -3405,6 +3405,7 @@
       "minStayDays": "Mindestaufenthalt für diese Daten: {n, plural, one {# Tag} other {# Tage}}.",
       "extensionNights": "{name} × {pieces}: {count, plural, one {# weitere Nacht} other {# weitere Nächte}}",
       "extensionDays": "{name} × {pieces}: {count, plural, one {# weiterer Tag} other {# weitere Tage}}",
+      "inPackage": "inklusive",
       "rebookDiscount": "Stammgast −{percent} %",
       "kmUnlimited": "Unbegrenzte km",
       "kmIncluded": "{km} km inklusive",
@@ -3464,6 +3465,7 @@
       "otherExtras": "Weitere Extras",
       "packageChoices": "Wählen Sie, was Sie mit Ihrem Paket mitnehmen:",
       "extendNote": "Inklusive für {included, plural, one {# Nacht} other {# Nächte}}; {extra, plural, one {# weitere Nacht} other {# weitere Nächte}} für Ihre Reise",
+      "extendNoteDays": "Inklusive für {included, plural, one {# Tag} other {# Tage}}; {extra, plural, one {# weiterer Tag} other {# weitere Tage}} für Ihre Reise",
       "unavailable": "Leider für die gewählten Daten nicht verfügbar",
       "rules": {
         "notWith": "Nicht zusammen mit {name} buchbar",
@@ -3746,6 +3748,7 @@
         "nightsRange": "nur für {min}–{max} Nächte",
         "nightsFrom": "nur ab {n} Nächten",
         "nightsUpTo": "nur bis {n} Nächte",
+        "seasons": "nur {names}",
         "freeFrom": "kostenlos ab {n} Nächten",
         "unlimitedKm": "gibt unbegrenzte km"
       },
@@ -3756,6 +3759,7 @@
         "freeFrom": "Kostenlos ab (Nächte)",
         "weekendHoliday": "Für jede Abholung oder Rückgabe am Wochenende oder Feiertag berechnen",
         "unlimitedKm": "Gibt unbegrenzte km",
+        "seasons": "Nur wenn die Abholung in diesen Saisons liegt (nichts angekreuzt = ganzjährig)",
         "help": "Leer = keine Grenze. Gäste, deren Aufenthalt außerhalb dieser Nächte liegt, sehen diesen Posten nicht."
       }
     },
@@ -4525,14 +4529,16 @@
       "insert": "Klicken Sie auf ein Feld, um es an der Cursorposition einzufügen:",
       "extras": "Ihre Extras, Pakete und Gebühren über den Vertragscode aus der Preisseite: '{{box:extra.CODE}}' wird angekreuzt, wenn gebucht; '{{extra.CODE.price}}' (auch .qty und .name). '{{extras.table}}' in eigener Zeile listet alles Gebuchte auf.",
       "noCodes": "Noch keine Vertragscodes: legen Sie sie auf der Preisseite an.",
-      "ask": "Fragen, die das Personal bei der Übergabe beantwortet: '{{ask.name}}' für Text, '{{box:ask.name}}' für ein Ankreuzfeld, '{{ask.name|Vorgabe}}' füllt eine Antwort vor."
+      "ask": "Fragen, die das Personal bei der Übergabe beantwortet: '{{ask.name}}' für Text, '{{box:ask.name}}' für ein Ankreuzfeld, '{{ask.name|Vorgabe}}' füllt eine Antwort vor.",
+      "conditions": "Text je nach Buchung: '{{if:extra.CODE}}…{{else}}…{{end}}' zeigt den ersten Text, wenn die Position gebucht ist, sonst den zweiten; '{{if:extra.CODE.available}}' = sie wäre für dieses Fahrzeug und diese Daten buchbar (Mietdauer, Saisons); '{{if:!…}}' = wenn nicht. Funktioniert mit jedem Ankreuzfeld und lässt sich verschachteln."
     },
     "problems": {
       "length": "Der Text muss 100 bis 200.000 Zeichen lang sein.",
       "missing_signature": "Fügen Sie das Unterschriftsfeld {key} hinzu.",
       "unknown_field": "Unbekanntes Feld {key}.",
       "unknown_box": "Unbekanntes Ankreuzfeld {key}.",
-      "unknown_extra": "Keine Position auf der Preisseite hat den Vertragscode „{key}“."
+      "unknown_extra": "Keine Position auf der Preisseite hat den Vertragscode „{key}“.",
+      "unbalanced_if": "Schreiben Sie '{{if:...}}', '{{else}}' und '{{end}}' so, dass jedes '{{if}}' mit '{{end}}' schließt."
     },
     "warning": "Sie können jederzeit eine neue Version veröffentlichen. Bis damit ein Vertrag erstellt wird, können Sie sie auch löschen; bestehende Verträge behalten ihre Version.",
     "preview": "PDF-Vorschau",

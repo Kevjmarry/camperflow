@@ -5,7 +5,7 @@ import { buildContractValues, type ContractLine, type ContractSource, type Contr
 import { templateQuestions } from '@/lib/contracts/template'
 import { isUuid } from '@/lib/contracts/signing'
 import { loadPricingData } from '@/lib/booking/loadPricing'
-import { localName, quote } from '@/lib/booking/pricing'
+import { chargeBookable, localName, quote } from '@/lib/booking/pricing'
 import { loadLines } from '@/lib/booking/bookingExtras'
 import { bookingTotal } from '@/lib/finance/bookingTotal'
 import { DRIVER_RULE_COLUMNS, blocksHandover, checkDriver, effectiveRules, hasRules, pickupDate } from '@/lib/booking/driverEligibility'
@@ -230,6 +230,18 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
   // Booked extras saved on the booking (migration 114) replace the request's extras.
   const pricing = req || saved.length ? await loadPricingData(supabase, companyId) : null
   const codeOf = new Map((coded ?? []).map((c) => [c.id as string, c.contract_code as string]))
+  // Migration 202: coded charges that could be booked for this van and these dates
+  // ({{if:extra.CODE.available}}): active, not off for the van, stay length, pickup season.
+  let availableCodes: string[] = []
+  if (codeOf.size && booking.vehicle_id && booking.pickup_at && booking.return_at) {
+    const forCodes = pricing ?? await loadPricingData(supabase, companyId)
+    const ymd = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone })
+    if (forCodes) {
+      availableCodes = [...new Set(forCodes.charges
+        .filter((c) => codeOf.has(c.id) && chargeBookable(forCodes, c, booking.vehicle_id!, ymd(booking.pickup_at!), ymd(booking.return_at!)))
+        .map((c) => codeOf.get(c.id)!))]
+    }
+  }
 
   // What was booked: the request's extras and package, priced with the shared calculator.
   const lines: ContractLine[] = []
@@ -378,6 +390,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     equipment: equipmentRows(eq, locale),
     total,
     companyCodes: [...new Set(codeOf.values())],
+    availableCodes,
     terms,
     staffName: ctx.staffName,
     today: new Date(),

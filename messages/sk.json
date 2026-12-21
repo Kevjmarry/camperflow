@@ -3405,6 +3405,7 @@
       "minStayDays": "Minimálny pobyt pre tieto dátumy: {n, plural, one {# deň} few {# dni} other {# dní}}.",
       "extensionNights": "{name} × {pieces}: o {count, plural, one {# noc} few {# noci} other {# nocí}} viac",
       "extensionDays": "{name} × {pieces}: o {count, plural, one {# deň} few {# dni} other {# dní}} viac",
+      "inPackage": "v cene",
       "rebookDiscount": "Vracajúci sa hosť −{percent} %",
       "kmUnlimited": "Neobmedzené km",
       "kmIncluded": "{km} km v cene",
@@ -3464,6 +3465,7 @@
       "otherExtras": "Ďalšie doplnky",
       "packageChoices": "Vyberte, čo si zoberiete s balíkom:",
       "extendNote": "V cene na {included, plural, one {# noc} few {# noci} other {# nocí}}; vaša cesta má o {extra, plural, one {# noc} few {# noci} other {# nocí}} viac",
+      "extendNoteDays": "V cene na {included, plural, one {# deň} few {# dni} other {# dní}}; vaša cesta má o {extra, plural, one {# deň} few {# dni} other {# dní}} viac",
       "unavailable": "Ľutujeme, na vybrané dátumy nie je k dispozícii",
       "rules": {
         "notWith": "Nedá sa rezervovať spolu s {name}",
@@ -3746,6 +3748,7 @@
         "nightsRange": "len pre {min}–{max} nocí",
         "nightsFrom": "len od {n} nocí",
         "nightsUpTo": "len do {n} nocí",
+        "seasons": "iba {names}",
         "freeFrom": "zadarmo od {n} nocí",
         "unlimitedKm": "dáva neobmedzené km"
       },
@@ -3756,6 +3759,7 @@
         "freeFrom": "Zadarmo od (nocí)",
         "weekendHoliday": "Účtovať za každé prevzatie alebo vrátenie cez víkend alebo štátny sviatok",
         "unlimitedKm": "Dáva neobmedzené km",
+        "seasons": "Iba keď je prevzatie v týchto sezónach (nič nezaškrtnuté = celý rok)",
         "help": "Prázdne = bez obmedzenia. Hostia, ktorých pobyt je mimo týchto nocí, túto položku neuvidia."
       }
     },
@@ -4525,14 +4529,16 @@
       "insert": "Kliknutím vložíte pole na miesto kurzora:",
       "extras": "Vaše doplnky, balíky a poplatky podľa kódu pre zmluvu z Cenníka: '{{box:extra.KÓD}}' sa zaškrtne, ak je objednaný; '{{extra.KÓD.price}}' (aj .qty a .name). '{{extras.table}}' na samostatnom riadku vypíše všetko objednané.",
       "noCodes": "Zatiaľ žiadne kódy pre zmluvu: pridajte ich v Cenníku.",
-      "ask": "Otázky, ktoré personál vyplní pri odovzdaní: '{{ask.nazov}}' pre text, '{{box:ask.nazov}}' pre políčko, '{{ask.nazov|predvolené}}' predvyplní odpoveď."
+      "ask": "Otázky, ktoré personál vyplní pri odovzdaní: '{{ask.nazov}}' pre text, '{{box:ask.nazov}}' pre políčko, '{{ask.nazov|predvolené}}' predvyplní odpoveď.",
+      "conditions": "Text podľa rezervácie: '{{if:extra.KÓD}}…{{else}}…{{end}}' ukáže prvý text, keď je položka objednaná, inak druhý; '{{if:extra.KÓD.available}}' = dá sa objednať pre toto vozidlo a tieto dátumy (dĺžka pobytu, sezóny); '{{if:!…}}' = keď nie. Funguje s každým poľom pre zaškrtávacie políčko a dá sa vnárať."
     },
     "problems": {
       "length": "Text musí mať 100 až 200 000 znakov.",
       "missing_signature": "Doplňte miesto na podpis {key}.",
       "unknown_field": "Neznáme pole {key}.",
       "unknown_box": "Neznáme políčko {key}.",
-      "unknown_extra": "Žiadna položka v Cenníku nemá kód pre zmluvu „{key}“."
+      "unknown_extra": "Žiadna položka v Cenníku nemá kód pre zmluvu „{key}“.",
+      "unbalanced_if": "Píšte '{{if:...}}', '{{else}}' a '{{end}}' tak, aby každé '{{if}}' uzatváralo '{{end}}'."
     },
     "warning": "Novú verziu môžete zverejniť kedykoľvek. Kým sa s ňou nevytvorí zmluva, môžete ju aj vymazať; už vytvorené zmluvy si ponechajú svoju verziu.",
     "preview": "Ukážka PDF",
