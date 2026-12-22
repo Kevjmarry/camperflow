@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
 import type { SiteChoice } from './WidgetClient'
 import { quote, localName, formatMoney, isSkippable, chargeFitsStay, discountMiss, type PricingData, type PricingDiscount } from '@/lib/booking/pricing'
-import type { RequestOptions } from '@/lib/booking/requestOptions'
+import type { RequestOptions, GalleryPhoto } from '@/lib/booking/requestOptions'
 import WidgetQuote from './WidgetQuote'
 import { termsPublicUrl } from '@/lib/legal/terms'
 import { createClient } from '@/lib/supabase/client'
@@ -263,6 +263,37 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       <img src={photoUrl(path)} alt="" style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }} />
     </button>
   )
+  // Migration 212: "See photos (n)" opens a swipeable row of the item's gallery right here in the
+  // step (no pop-up: the widget sits in a website frame). Spans only, so it can sit inside a label.
+  const [openGallery, setOpenGallery] = useState<string | null>(null)
+  const gallery = (key: string, list: GalleryPhoto[] | undefined, testId: string) => {
+    if (!list?.length) return null
+    const open = openGallery === key
+    return (
+      <span style={{ display: 'block' }}>
+        <button type="button" data-testid={`${testId}-toggle`} aria-expanded={open}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpenGallery(open ? null : key) }}
+          style={{ padding: 0, border: 'none', background: 'none', color: `rgb(${brandRgb})`, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
+          {open ? t('request.hidePhotos') : t('request.seePhotos', { count: list.length })}
+        </button>
+        {open && (
+          <span data-testid={testId} onClick={(e) => { e.preventDefault(); e.stopPropagation() }}
+            style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '6px 0', maxWidth: '100%', WebkitOverflowScrolling: 'touch' }}>
+            {list.map((g) => {
+              const caption = localName(g.caption_i18n ?? null, locale)
+              return (
+                <span key={g.path} data-testid={`${testId}-photo`} style={{ display: 'block', flex: '0 0 auto', width: 'min(260px, 75vw)', scrollSnapAlign: 'start' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
+                  <img src={photoUrl(g.path)} alt={caption || ''} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+                  {caption && <span data-testid={`${testId}-caption`} style={{ display: 'block', fontSize: 12, color: '#555', marginTop: 4 }}>{caption}</span>}
+                </span>
+              )
+            })}
+          </span>
+        )}
+      </span>
+    )
+  }
   // Extras grouped by the company's categories (in their order), uncategorised last.
   const categories = options.categories ?? []
   const extraGroups = [
@@ -585,6 +616,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                   </span>
                 </label>
                 {p.photo_path && bigPhoto(`p:${p.id}`, p.photo_path)}
+                {p.gallery?.length ? <span style={{ marginLeft: 26 }}>{gallery(`gp:${p.id}`, p.gallery, `package-gallery-${p.id}`)}</span> : null}
                 {hasPhotos && (
                   <button type="button" data-testid={`package-included-${p.id}`} aria-expanded={panelOpen}
                     onClick={() => setOpenIncluded(panelOpen ? null : p.id)}
@@ -670,6 +702,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                         {x.per_person && <span style={{ fontSize: 12, color: '#888' }}> · {t('request.perGuest')}</span>}
                         {desc && <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{desc}</span>}
                         {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
+                        {gallery(`gx:${x.catalog_extra_id}`, x.gallery, `extra-gallery-${x.catalog_extra_id}`)}
                         {inc > 0 && chosenPackageRow && (
                           <span data-testid={`extra-included-${x.catalog_extra_id}`} style={{ display: 'block', fontSize: 12, color: '#15803d', fontWeight: 600 }}>
                             {t('request.includedIn', { name: localName(chosenPackageRow.name_i18n, locale) })}

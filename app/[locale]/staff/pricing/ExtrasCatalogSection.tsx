@@ -9,6 +9,7 @@ import { fillTranslations, hasOtherLanguages, pickSource, type I18nText } from "
 import TranslationStatus from "@/components/staff/TranslationStatus";
 import ExtraStockEditor from "@/components/staff/ExtraStockEditor";
 import ExtraPhotoEditor from "@/components/staff/ExtraPhotoEditor";
+import PhotoGalleryEditor from "@/components/staff/PhotoGalleryEditor";
 import type { PriceSaver } from "./ChargesSection";
 import { useConfirm } from "@/components/ui/useConfirm";
 
@@ -282,6 +283,9 @@ function ExtraCard({ initial, categories, others, props, onChanged, preset, just
               {initial && (
                 <ExtraPhotoEditor companyId={companyId} extraId={initial.id} photoPath={d.photo_path} isAdmin={isAdmin}
                   onChanged={(path) => set({ photo_path: path })} />
+              )}
+              {initial && (
+                <PhotoGalleryEditor companyId={companyId} ownerId={initial.id} table="extras" isAdmin={isAdmin} uiLang={uiLang} />
               )}
               {initial && (initial.item_type === "tracked" || initial.item_type === "counted") && (
                 <ExtraStockEditor companyId={companyId} extraId={initial.id} itemType={initial.item_type} isAdmin={isAdmin} />

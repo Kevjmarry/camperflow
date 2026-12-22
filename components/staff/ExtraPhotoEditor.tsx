@@ -11,7 +11,7 @@ import { createClient } from '@/lib/supabase/client'
 
 const MAX_SIDE = 1200
 
-async function shrink(file: File): Promise<Blob | null> {
+export async function shrink(file: File): Promise<Blob | null> {
   try {
     const url = URL.createObjectURL(file)
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {

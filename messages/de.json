@@ -3515,7 +3515,9 @@
       "whatsIncluded": "Was ist enthalten?",
       "whatsIncludedHide": "Inhalt ausblenden",
       "photoEnlarge": "Größeres Foto zeigen",
-      "photoClose": "Foto schließen"
+      "photoClose": "Foto schließen",
+      "seePhotos": "Fotos ansehen ({count})",
+      "hidePhotos": "Fotos ausblenden"
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",
@@ -3873,7 +3875,24 @@
         "empty": "Noch keine kostenpflichtigen Extras."
       },
       "categoriesOptional": "Kategorien (optional)",
-      "categoriesHelp": "Gruppieren die Extras im Buchungs-Widget, z. B. Komfort oder Outdoor."
+      "categoriesHelp": "Gruppieren die Extras im Buchungs-Widget, z. B. Komfort oder Outdoor.",
+      "gallery": {
+        "title": "Weitere Fotos",
+        "helper": "Bis zu {max} weitere Fotos für das Buchungs-Widget; Gäste öffnen sie über „Fotos ansehen“. Bildtexte werden automatisch übersetzt.",
+        "add": "Fotos hinzufügen",
+        "count": "{n} von {max}",
+        "captionPlaceholder": "Bildtext (optional)",
+        "up": "Nach oben",
+        "down": "Nach unten",
+        "remove": "Entfernen",
+        "saved": "Gespeichert",
+        "removed": "Foto entfernt",
+        "savedTranslated": "Gespeichert und übersetzt",
+        "translateFailed": "Gespeichert; die Übersetzung ist fehlgeschlagen. Bildtext später erneut bearbeiten.",
+        "full": "Höchstens 8 Fotos.",
+        "invalid": "Verwenden Sie ein JPEG-, PNG- oder WebP-Bild.",
+        "failed": "Die Fotos konnten nicht gespeichert werden."
+      }
     },
     "stock": {
       "title": "Bestand und Verfügbarkeit",

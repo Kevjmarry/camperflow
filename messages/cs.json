@@ -3515,7 +3515,9 @@
       "whatsIncluded": "Co obsahuje?",
       "whatsIncludedHide": "Skrýt obsah balíčku",
       "photoEnlarge": "Zobrazit větší fotku",
-      "photoClose": "Zavřít fotku"
+      "photoClose": "Zavřít fotku",
+      "seePhotos": "Zobrazit fotky ({count})",
+      "hidePhotos": "Skrýt fotky"
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
     "pickReturn": "Teď klepněte na datum vrácení.",
@@ -3873,7 +3875,24 @@
         "empty": "Zatím žádné placené doplňky."
       },
       "categoriesOptional": "Kategorie (nepovinné)",
-      "categoriesHelp": "Seskupují doplňky v rezervačním widgetu, např. Pohodlí nebo Venku."
+      "categoriesHelp": "Seskupují doplňky v rezervačním widgetu, např. Pohodlí nebo Venku.",
+      "gallery": {
+        "title": "Další fotky",
+        "helper": "Až {max} dalších fotek pro rezervační widget; hosté je otevřou přes „Zobrazit fotky“. Popisky se přeloží automaticky.",
+        "add": "Přidat fotky",
+        "count": "{n} z {max}",
+        "captionPlaceholder": "Popisek (nepovinný)",
+        "up": "Posunout výš",
+        "down": "Posunout níž",
+        "remove": "Odstranit",
+        "saved": "Uloženo",
+        "removed": "Fotka odstraněna",
+        "savedTranslated": "Uloženo a přeloženo",
+        "translateFailed": "Uloženo; překlad selhal. Upravte popisek později znovu.",
+        "full": "Nejvýše 8 fotek.",
+        "invalid": "Použijte obrázek JPEG, PNG nebo WebP.",
+        "failed": "Fotky se nepodařilo uložit."
+      }
     },
     "stock": {
       "title": "Sklad a dostupnost",
