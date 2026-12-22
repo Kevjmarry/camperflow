@@ -60,7 +60,16 @@ test('the demo story switches on and fills every showcase feature', () => {
   for (const pay of p.booking_payments) expect(bookingIds.has(pay.booking_id), String(pay.number)).toBe(true);
 
   // Extras: photos on three, and every tracked extra has named units (else it shows as unavailable).
-  expect(p.extras.filter((e) => e.photo_path).length).toBeGreaterThanOrEqual(3);
+  expect(p.extras.filter((e) => e.photo_path).length).toBeGreaterThanOrEqual(5);
+  // VIP package (2026-12-22): its own photo plus photos on its Starlink and Wi-Fi parts, all in Alpine's folder.
+  const vip = p.booking_charges.find((c) => c.kind === 'package' && c.contract_code === 'vip')!;
+  expect(String(vip.photo_path)).toMatch(new RegExp(`^${ALPINE}/.+\\.jpg$`));
+  const vipParts = p.booking_package_items.filter((i) => i.package_id === vip.id).map((i) => i.catalog_extra_id);
+  for (const en of ['Starlink internet', 'Wifi Router']) {
+    const x = p.extras.find((e) => (e.name_i18n as { en?: string })?.en === en)!;
+    expect(vipParts, en).toContain(x.id);
+    expect(String(x.photo_path), en).toMatch(new RegExp(`^${ALPINE}/.+\\.jpg$`));
+  }
   for (const e of p.extras.filter((x) => x.item_type === 'tracked')) {
     expect(p.extra_units.filter((u) => u.extra_id === e.id).length, String((e.name_i18n as { en?: string })?.en)).toBeGreaterThanOrEqual(1);
   }
