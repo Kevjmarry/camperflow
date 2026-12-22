@@ -5950,7 +5950,7 @@
     "choose": "Subscribe",
     "working": "Opening…",
     "update": "Update my plan",
-    "updateNote": "Changes apply now; Stripe charges or credits the difference for the rest of the billing period.",
+    "updateNote": "Changes apply now. A bigger plan or a new add-on is charged today for the rest of the billing period; a smaller one leaves a credit for your next invoices.",
     "keepTrial": "You pay by card on Stripe’s secure page. Your trial continues: the first charge is on {date}.",
     "payNow": "You pay by card on Stripe’s secure page; the first payment is charged today.",
     "notice": {

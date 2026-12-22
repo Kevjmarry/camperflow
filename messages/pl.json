@@ -5950,7 +5950,7 @@
     "choose": "Subskrybuj",
     "working": "Otwieranie…",
     "update": "Zaktualizuj plan",
-    "updateNote": "Zmiany obowiązują od razu; Stripe dolicza lub zwraca różnicę za resztę okresu rozliczeniowego.",
+    "updateNote": "Zmiany obowiązują od razu. Większy plan lub nowy dodatek jest pobierany dziś za resztę okresu rozliczeniowego; mniejszy zostawia kredyt na kolejne faktury.",
     "keepTrial": "Płacisz kartą na bezpiecznej stronie Stripe. Okres próbny trwa dalej: pierwsza płatność {date}.",
     "payNow": "Płacisz kartą na bezpiecznej stronie Stripe; pierwsza płatność jest pobierana dziś.",
     "notice": {

@@ -4,7 +4,9 @@ import { billingCompany, pricesFor } from '@/lib/billing/routeCompany'
 import { isPaying, lookupKeysFor, parseChoice } from '@/lib/billing/stripePrices'
 
 // A paying company changes its plan or add-ons from "Your plan". Stripe prorates the rest of
-// the month; the webhook (customer.subscription.updated) then sets the plan, limits and add-ons.
+// the billing period and invoices it straight away (Kevin, 2026-12-22: upgrades are charged now,
+// not at a yearly renewal; a downgrade leaves a credit for later invoices). The webhook
+// (customer.subscription.updated) then sets the plan, limits and add-ons.
 
 export async function POST(request: NextRequest) {
   try {
@@ -35,7 +37,7 @@ export async function POST(request: NextRequest) {
 
     await stripe.subscriptions.update(sub.id, {
       items,
-      proration_behavior: 'create_prorations',
+      proration_behavior: 'always_invoice',
       metadata: { ...sub.metadata, company_id: company.companyId },
     })
     return NextResponse.json({ ok: true, changed: true })

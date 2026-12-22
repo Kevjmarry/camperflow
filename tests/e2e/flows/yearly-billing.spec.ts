@@ -64,4 +64,6 @@ test('Your plan: a company paying yearly starts on Yearly', async ({ page }) => 
   await page.goto(`/${LOCALE}/staff/settings/billing`);
   await expect(page.getByTestId('your-plan')).toHaveAttribute('data-state', 'active', { timeout: 60_000 });
   await expect(page.getByTestId('your-plan-interval')).toHaveAttribute('data-interval', 'year', { timeout: 30_000 });
+  // Plan changes are invoiced straight away (not at the yearly renewal).
+  await expect(page.getByTestId('your-plan-pay-note')).toContainText('charged today');
 });

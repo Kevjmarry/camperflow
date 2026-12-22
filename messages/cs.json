@@ -5950,7 +5950,7 @@
     "choose": "Předplatit",
     "working": "Otevírá se…",
     "update": "Aktualizovat plán",
-    "updateNote": "Změny platí hned; Stripe doúčtuje nebo vrátí rozdíl za zbytek fakturačního období.",
+    "updateNote": "Změny platí hned. Větší plán nebo nový doplněk se strhne dnes za zbytek fakturačního období; menší plán vám nechá kredit na další faktury.",
     "keepTrial": "Platíte kartou na zabezpečené stránce Stripe. Zkušební doba pokračuje: první platba bude {date}.",
     "payNow": "Platíte kartou na zabezpečené stránce Stripe; první platba se strhne dnes.",
     "notice": {

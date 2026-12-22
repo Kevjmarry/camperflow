@@ -5950,7 +5950,7 @@
     "choose": "Abonnieren",
     "working": "Wird geöffnet…",
     "update": "Tarif aktualisieren",
-    "updateNote": "Änderungen gelten sofort; Stripe berechnet oder erstattet die Differenz für den Rest des Abrechnungszeitraums.",
+    "updateNote": "Änderungen gelten sofort. Ein größerer Plan oder ein neues Add-on wird heute für den Rest des Abrechnungszeitraums berechnet; ein kleinerer hinterlässt ein Guthaben für Ihre nächsten Rechnungen.",
     "keepTrial": "Sie zahlen per Karte auf der sicheren Stripe-Seite. Ihr Test läuft weiter: erste Abbuchung am {date}.",
     "payNow": "Sie zahlen per Karte auf der sicheren Stripe-Seite; die erste Zahlung wird heute abgebucht.",
     "notice": {
