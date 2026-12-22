@@ -15,6 +15,7 @@ import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 import GuestReportsInbox from "@/components/staff/GuestReportsInbox";
 import { findFlaggedClient, type FlaggedClient } from "@/lib/customers/flagMatch";
 import AddonLocked from "@/components/staff/billing/AddonLocked";
+import StayLinks from "@/components/staff/StayLinks";
 
 // Booking system PR 6: the staff inbox for booking requests from the widget.
 // Everyone in the company can see requests; admins (or can_manage) confirm or decline them.
@@ -123,6 +124,11 @@ export default function RequestsPage() {
             </div>
 
             {company?.id && <GuestReportsInbox companyId={company.id} locale={locale} />}
+
+            {/* Short-stay links (migration 213): one guest, set dates below the minimum stay. */}
+            {company?.id && onlineBooking !== false && (
+              <StayLinks companyId={company.id} isAdmin={isAdmin} vehicles={vehicles} pricing={pricing} locale={locale} />
+            )}
 
             <div role="tablist" style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
               {TABS.map((tb) => (

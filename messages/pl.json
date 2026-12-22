@@ -3515,7 +3515,13 @@
       "whatsIncluded": "Co zawiera?",
       "whatsIncludedHide": "Ukryj zawartość pakietu",
       "photoEnlarge": "Pokaż większe zdjęcie",
-      "photoClose": "Zamknij zdjęcie"
+      "photoClose": "Zamknij zdjęcie",
+      "stayOffer": {
+        "title": "Oferta osobista:",
+        "priceNights": "{n} nocy po {price} za noc.",
+        "priceDays": "{n} dni po {price} za dzień.",
+        "plain": "ten termin możesz zamówić tylko Ty."
+      }
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",
@@ -4133,6 +4139,49 @@
     "sites": {
       "label": "Odbiór / zwrot",
       "oneWay": "{from} → {to} (opłata za zwrot w innym miejscu {fee})"
+    },
+    "stayLinks": {
+      "title": "Osobiste linki na krótszy pobyt",
+      "helper": "Pozwól jednemu gościowi poprosić o kampera na termin krótszy niż minimalny pobyt. Link działa raz i wygasa po wybranej liczbie dni.",
+      "new": "Nowy osobisty link",
+      "vehicle": "Kamper",
+      "pickVehicle": "Wybierz kampera",
+      "pickup": "Odbiór",
+      "return": "Zwrot",
+      "priceNight": "Cena za noc",
+      "priceDay": "Cena za dzień",
+      "guest": "Imię gościa (dla Ciebie)",
+      "language": "Język linku",
+      "days": "Link ważny (dni)",
+      "normalNight": "Zwykła cena w tych dniach: {price} za noc.",
+      "normalDay": "Zwykła cena w tych dniach: {price} za dzień.",
+      "minNights": "Zwykły minimalny pobyt: {n} nocy.",
+      "minDays": "Zwykły minimalny pobyt: {n} dni.",
+      "create": "Utwórz link",
+      "cancelForm": "Zamknij",
+      "created": "Link utworzony. Wyślij go gościowi.",
+      "copy": "Kopiuj link",
+      "copied": "Skopiowano",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "done": "Gotowe",
+      "emailSubject": "Twój osobisty link do rezerwacji",
+      "shareText": "Oto Twój osobisty link do rezerwacji na uzgodniony termin: {url}",
+      "perNight": "{price} za noc",
+      "perDay": "{price} za dzień",
+      "normalPrice": "zwykła cena",
+      "cancel": "Anuluj link",
+      "status": {
+        "open": "Otwarty",
+        "used": "Użyty",
+        "cancelled": "Anulowany",
+        "expired": "Wygasł"
+      },
+      "errors": {
+        "dates": "Wybierz kampera i termin (zwrot po odbiorze).",
+        "price": "Wpisz cenę albo zostaw puste dla zwykłej ceny.",
+        "failed": "Nie udało się utworzyć linku."
+      }
     }
   },
   "staffNotifications": {

@@ -36,7 +36,8 @@ function embedOptions(sp: Record<string, string | string[] | undefined>) {
   const dates = parseDatePreselect(first(sp.from).trim(), first(sp.to).trim());
   const mode = first(sp.mode) === "search" ? "search" as const : "calendar" as const;
   const test = first(sp.test).trim();
-  return { vehicles, color, header, rebook, dates, mode, test: UUID_RE.test(test) ? test : "" };
+  const stay = first(sp.stay).trim(); // personal short-stay link (migration 213, checked in the database)
+  return { vehicles, color, header, rebook, dates, mode, test: UUID_RE.test(test) ? test : "", stay: UUID_RE.test(stay) ? stay : "" };
 }
 
 interface VehicleRow { id: string; name: string; registration: string; }
@@ -169,15 +170,28 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
 
   const { data: vehicleRows } = await vQuery;
   const allVehicles: VehicleRow[] = (vehicleRows ?? []) as VehicleRow[];
+  const publicClient = await createClient();
+  // Short-stay link (migration 213): an open link shows only its van (even one not listed in the
+  // widget) with its dates fixed. Unknown, used, cancelled or expired links are ignored.
+  let stayOffer: NonNullable<RequestOptions["stayOffer"]> | null = null;
+  let stayVehicle: VehicleRow | null = null;
+  if (embed.stay && settings.booking_requests_enabled) {
+    const { data: stayRaw } = await publicClient.rpc("get_stay_offer", { p_company_id: companyId, p_token: embed.stay });
+    const o = stayRaw as { vehicle_id?: string; vehicle_name?: string; pickup_date?: string; return_date?: string; unit_price?: number | null } | null;
+    if (o?.vehicle_id && o.pickup_date && o.return_date) {
+      stayVehicle = allVehicles.find((v) => v.id === o.vehicle_id) ?? { id: o.vehicle_id, name: o.vehicle_name ?? "", registration: "" };
+      stayOffer = { token: embed.stay, vehicleId: o.vehicle_id, pickupDate: o.pickup_date, returnDate: o.return_date,
+        unitPrice: o.unit_price == null ? null : Number(o.unit_price) };
+    }
+  }
   // Per-embed choice: narrows the company's widget vehicles; unknown ids are ignored, and if none
   // of them match, the company's normal list is shown.
   const picked = embed.vehicles.length ? allVehicles.filter((v) => embed.vehicles.includes(v.id)) : [];
-  const vehicles: VehicleRow[] = picked.length ? picked : allVehicles;
+  const vehicles: VehicleRow[] = stayVehicle ? [stayVehicle] : picked.length ? picked : allVehicles;
   const vehicleIds = vehicles.map(v => v.id);
 
   // Booking window (176): how many months ahead guests can browse and book (company setting,
   // default 18). Bookings and blocks are loaded for the whole window.
-  const publicClient = await createClient();
   const { data: rulesRaw } = await publicClient.rpc("get_widget_rules", { p_company_id: companyId });
   const rules = rulesRaw as { booking_months?: number; min_stay_rule?: string } | null;
   const bookingMonths = Math.min(36, Math.max(1, Number(rules?.booking_months) || 18));
@@ -210,6 +224,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   const { data: pricingRaw } = await publicClient.rpc("get_widget_pricing", { p_company_id: companyId });
   let pricing = (pricingRaw ?? null) as PricingData | null;
   if (pricing) pricing = { ...pricing, minStayRule };
+  if (pricing && stayOffer) pricing = { ...pricing, stayOffer: { vehicleId: stayOffer.vehicleId, pickupDate: stayOffer.pickupDate, returnDate: stayOffer.returnDate, unitPrice: stayOffer.unitPrice } };
   // Company discounts (migration 172): active ones and the company's date; the calculator picks the
   // biggest that fits. Empty unless prices are shown and the Online booking add-on is on.
   if (pricing) {
@@ -231,7 +246,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
         publicClient.rpc("get_widget_terms", { p_company_id: companyId, p_locale: locale }),
         publicClient.rpc("get_widget_privacy_url", { p_company_id: companyId, p_locale: locale }),
       ]);
-      requestOptions = { ...requestOptions, terms: (termsRaw ?? null) as RequestTerms | null, privacy_url: typeof privacyRaw === "string" && privacyRaw.startsWith("https://") ? privacyRaw : null, pay_in_full_days: settings.final_payment_urgent_days ?? null };
+      requestOptions = { ...requestOptions, stayOffer, terms: (termsRaw ?? null) as RequestTerms | null, privacy_url: typeof privacyRaw === "string" && privacyRaw.startsWith("https://") ? privacyRaw : null, pay_in_full_days: settings.final_payment_urgent_days ?? null };
     }
   }
 
@@ -271,7 +286,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
 
   // Instant booking (migration 189): "Book now" with a deposit, only where prices are shown (the
   // deposit is part of the price) and never through a staff test link (no real payments there).
-  if (requestOptions && pricing && !testToken) {
+  if (requestOptions && pricing && !testToken && !stayOffer) {
     const { data: instantRaw } = await publicClient.rpc("get_widget_instant", { p_company_id: companyId });
     const instant = toInstantConfig(instantRaw);
     if (instant) requestOptions = { ...requestOptions, instant };
@@ -387,9 +402,9 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           primaryColor={primary}
           pricing={pricing}
           requestOptions={requestOptions}
-          initialDates={embed.dates}
+          initialDates={stayOffer ? { from: stayOffer.pickupDate, to: stayOffer.returnDate } : embed.dates}
           bookingMonths={bookingMonths}
-          mode={embed.mode}
+          mode={stayOffer ? "calendar" : embed.mode}
           testToken={testToken}
           locations={locations}
         />

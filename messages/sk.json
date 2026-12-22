@@ -3515,7 +3515,13 @@
       "whatsIncluded": "Čo obsahuje?",
       "whatsIncludedHide": "Skryť obsah balíka",
       "photoEnlarge": "Zobraziť väčšiu fotku",
-      "photoClose": "Zavrieť fotku"
+      "photoClose": "Zavrieť fotku",
+      "stayOffer": {
+        "title": "Osobná ponuka:",
+        "priceNights": "{n} nocí za {price} za noc.",
+        "priceDays": "{n} dní za {price} za deň.",
+        "plain": "tento termín si môžete vyžiadať len vy."
+      }
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",
     "pickReturn": "Teraz ťuknite na dátum vrátenia.",
@@ -4133,6 +4139,49 @@
     "sites": {
       "label": "Prevzatie / vrátenie",
       "oneWay": "{from} → {to} (poplatok za jednosmernú cestu {fee})"
+    },
+    "stayLinks": {
+      "title": "Osobné odkazy na kratší pobyt",
+      "helper": "Umožnite jednému hosťovi požiadať o auto na kratší termín, než je váš minimálny pobyt. Odkaz funguje raz a po zvolených dňoch sa zavrie.",
+      "new": "Nový osobný odkaz",
+      "vehicle": "Auto",
+      "pickVehicle": "Vyberte auto",
+      "pickup": "Vyzdvihnutie",
+      "return": "Vrátenie",
+      "priceNight": "Cena za noc",
+      "priceDay": "Cena za deň",
+      "guest": "Meno hosťa (pre vás)",
+      "language": "Jazyk odkazu",
+      "days": "Odkaz platí (dní)",
+      "normalNight": "Bežná cena v týchto dňoch: {price} za noc.",
+      "normalDay": "Bežná cena v týchto dňoch: {price} za deň.",
+      "minNights": "Bežný minimálny pobyt: {n} nocí.",
+      "minDays": "Bežný minimálny pobyt: {n} dní.",
+      "create": "Vytvoriť odkaz",
+      "cancelForm": "Zavrieť",
+      "created": "Odkaz je vytvorený. Pošlite ho hosťovi.",
+      "copy": "Kopírovať odkaz",
+      "copied": "Skopírované",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "done": "Hotovo",
+      "emailSubject": "Váš osobný rezervačný odkaz",
+      "shareText": "Tu je váš osobný rezervačný odkaz na dohodnutý termín: {url}",
+      "perNight": "{price} za noc",
+      "perDay": "{price} za deň",
+      "normalPrice": "bežná cena",
+      "cancel": "Zrušiť odkaz",
+      "status": {
+        "open": "Otvorený",
+        "used": "Použitý",
+        "cancelled": "Zrušený",
+        "expired": "Vypršaný"
+      },
+      "errors": {
+        "dates": "Vyberte auto a termín (vrátenie po vyzdvihnutí).",
+        "price": "Zadajte cenu alebo nechajte prázdne pre bežnú cenu.",
+        "failed": "Odkaz sa nepodarilo vytvoriť."
+      }
     }
   },
   "staffNotifications": {

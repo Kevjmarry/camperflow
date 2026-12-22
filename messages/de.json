@@ -3515,7 +3515,13 @@
       "whatsIncluded": "Was ist enthalten?",
       "whatsIncludedHide": "Inhalt ausblenden",
       "photoEnlarge": "Größeres Foto zeigen",
-      "photoClose": "Foto schließen"
+      "photoClose": "Foto schließen",
+      "stayOffer": {
+        "title": "Persönliches Angebot:",
+        "priceNights": "{n} Nächte zu {price} pro Nacht.",
+        "priceDays": "{n} Tage zu {price} pro Tag.",
+        "plain": "diese Daten können nur Sie anfragen."
+      }
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",
@@ -4133,6 +4139,49 @@
     "sites": {
       "label": "Abholung / Rückgabe",
       "oneWay": "{from} → {to} (Einweggebühr {fee})"
+    },
+    "stayLinks": {
+      "title": "Persönliche Links für kürzere Aufenthalte",
+      "helper": "Lassen Sie einen Gast ein Fahrzeug für kürzere Daten als Ihren Mindestaufenthalt anfragen. Der Link gilt einmal und schließt nach den gewählten Tagen.",
+      "new": "Neuer persönlicher Link",
+      "vehicle": "Fahrzeug",
+      "pickVehicle": "Fahrzeug wählen",
+      "pickup": "Abholung",
+      "return": "Rückgabe",
+      "priceNight": "Preis pro Nacht",
+      "priceDay": "Preis pro Tag",
+      "guest": "Name des Gastes (für Sie)",
+      "language": "Sprache des Links",
+      "days": "Link gilt (Tage)",
+      "normalNight": "Normaler Preis für diese Daten: {price} pro Nacht.",
+      "normalDay": "Normaler Preis für diese Daten: {price} pro Tag.",
+      "minNights": "Normaler Mindestaufenthalt: {n} Nächte.",
+      "minDays": "Normaler Mindestaufenthalt: {n} Tage.",
+      "create": "Link erstellen",
+      "cancelForm": "Schließen",
+      "created": "Link erstellt. Senden Sie ihn dem Gast.",
+      "copy": "Link kopieren",
+      "copied": "Kopiert",
+      "whatsapp": "WhatsApp",
+      "email": "E-Mail",
+      "done": "Fertig",
+      "emailSubject": "Ihr persönlicher Buchungslink",
+      "shareText": "Hier ist Ihr persönlicher Buchungslink für die vereinbarten Daten: {url}",
+      "perNight": "{price} pro Nacht",
+      "perDay": "{price} pro Tag",
+      "normalPrice": "normaler Preis",
+      "cancel": "Link stornieren",
+      "status": {
+        "open": "Offen",
+        "used": "Benutzt",
+        "cancelled": "Storniert",
+        "expired": "Abgelaufen"
+      },
+      "errors": {
+        "dates": "Fahrzeug und Daten wählen (Rückgabe nach Abholung).",
+        "price": "Preis eingeben oder leer lassen für den normalen Preis.",
+        "failed": "Der Link konnte nicht erstellt werden."
+      }
     }
   },
   "staffNotifications": {

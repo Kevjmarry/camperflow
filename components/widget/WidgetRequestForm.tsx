@@ -68,9 +68,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const locale = useLocale()
   const brandRgb = hexToRgb(primaryColor)
 
-  const [vehicleId, setVehicleId] = useState(vehicles.length === 1 ? vehicles[0].id : '')
-  const [pickupDate, setPickupDate] = useState('')
-  const [returnDate, setReturnDate] = useState('')
+  // Short-stay link (migration 213): its van and dates are fixed.
+  const stay = options.stayOffer ?? null
+  const hasStay = !!stay
+  const [vehicleId, setVehicleId] = useState(stay?.vehicleId ?? (vehicles.length === 1 ? vehicles[0].id : ''))
+  const [pickupDate, setPickupDate] = useState(stay?.pickupDate ?? '')
+  const [returnDate, setReturnDate] = useState(stay?.returnDate ?? '')
   // Preselected extras (migration 112) start ticked; required ones can't be removed.
   const [extras, setExtras] = useState<Record<string, number>>(() =>
     Object.fromEntries(options.extras.filter((x) => x.default_selected || x.required).map((x) => [x.catalog_extra_id, 1])))
@@ -127,15 +130,15 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   }, [vehicleId, pickupDate, returnDate])
 
   // Phone, several vans: the van picked above the calendar is the form's van too.
-  useEffect(() => { if (followVehicleId) setVehicleId(followVehicleId) }, [followVehicleId])
+  useEffect(() => { if (followVehicleId && !hasStay) setVehicleId(followVehicleId) }, [followVehicleId, hasStay])
 
   useEffect(() => {
-    if (prefill == null) return
+    if (prefill == null || hasStay) return
     setVehicleId(prefill.vehicleId)
     setPickupDate(prefill.pickupDate)
     setReturnDate(prefill.returnDate ?? '')
     if (!prefill.returnDate && !prefill.quiet) setTimeout(() => returnInputRef.current?.focus(), 100)
-  }, [prefill])
+  }, [prefill, hasStay])
 
   const extraName = (id: string) => {
     const e = options.extras.find((x) => x.catalog_extra_id === id) ?? options.rule_names?.[id]
@@ -391,6 +394,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           rebookCode: options.rebook?.code ?? null, // returning-guest discount (migration 125)
           discountCode: codeDiscount?.code ?? null, // discount code (migration 173), checked again by the API
           voucherCode: voucher?.code ?? null, // gift voucher (migration 182), checked again by the database
+          stayToken: stay?.token ?? null, // short-stay link (213): checked by the API, closed by this request
           testToken, // staff test link (176): checked by the API; the request is marked TEST and not emailed
           attribution: getAttribution(), // where the request came from (158); kept only if the company allows it
           instant: instantOn, // instant booking (189): the API checks again and returns the payment link
@@ -503,12 +507,22 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
 
       <section style={stepBox} data-testid="wf-section-trip">
       {stepHead('trip')}
+      {stay && (
+        <p data-testid="stay-offer" style={{ margin: 0, padding: '8px 12px', borderRadius: 8, background: `rgb(${brandRgb} / 0.08)`, border: `1px solid rgb(${brandRgb} / 0.30)`, fontSize: 14 }}>
+          <strong>{t('request.stayOffer.title')}</strong>{' '}
+          {stay.unitPrice != null && pricing
+            ? t(pricing.unit === 'day' ? 'request.stayOffer.priceDays' : 'request.stayOffer.priceNights', {
+                n: Math.round((Date.parse(stay.returnDate) - Date.parse(stay.pickupDate)) / 86_400_000) + (pricing.unit === 'day' ? 1 : 0),
+                price: money(stay.unitPrice) })
+            : t('request.stayOffer.plain')}
+        </p>
+      )}
       {vehicles.length > 1 && (
         <div>
           <label htmlFor="wf-vehicle" style={LABEL_STYLE}>
             {t('enquiry.vehicleLabel')} <span style={{ color: '#ef4444' }}>*</span>
           </label>
-          <select id="wf-vehicle" value={vehicleId} onChange={e => setVehicleId(e.target.value)} style={{ ...INPUT_STYLE, cursor: 'pointer' }} required>
+          <select id="wf-vehicle" value={vehicleId} onChange={e => setVehicleId(e.target.value)} style={{ ...INPUT_STYLE, cursor: 'pointer' }} required disabled={!!stay}>
             <option value="">{t('enquiry.vehiclePlaceholder')}</option>
             {vehicles.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
@@ -520,7 +534,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           <label htmlFor="wf-pickup" style={LABEL_STYLE}>
             {t('enquiry.pickupLabel')} <span style={{ color: '#ef4444' }}>*</span>
           </label>
-          <input id="wf-pickup" type="date" min={today || undefined} value={pickupDate} style={INPUT_STYLE} required
+          <input id="wf-pickup" type="date" min={today || undefined} value={pickupDate} style={INPUT_STYLE} required readOnly={!!stay}
             onChange={e => { setPickupDate(e.target.value); if (returnDate && e.target.value >= returnDate) setReturnDate('') }} />
         </div>
         <div style={{ flex: '1 1 160px' }}>
@@ -528,7 +542,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             {t('enquiry.returnLabel')} <span style={{ color: '#ef4444' }}>*</span>
           </label>
           <input id="wf-return" ref={returnInputRef} type="date" min={pickupDate || today || undefined} value={returnDate}
-            onChange={e => setReturnDate(e.target.value)} style={INPUT_STYLE} required />
+            onChange={e => setReturnDate(e.target.value)} style={INPUT_STYLE} required readOnly={!!stay} />
         </div>
       </div>
 

@@ -3515,7 +3515,13 @@
       "whatsIncluded": "What's included?",
       "whatsIncludedHide": "Hide what’s included",
       "photoEnlarge": "Show larger photo",
-      "photoClose": "Close photo"
+      "photoClose": "Close photo",
+      "stayOffer": {
+        "title": "Personal offer:",
+        "priceNights": "{n} nights at {price} per night.",
+        "priceDays": "{n} days at {price} per day.",
+        "plain": "these dates are reserved for you to request."
+      }
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",
@@ -4133,6 +4139,49 @@
     "sites": {
       "label": "Pickup / return",
       "oneWay": "{from} → {to} (one-way fee {fee})"
+    },
+    "stayLinks": {
+      "title": "Personal short-stay links",
+      "helper": "Let one guest request a van for dates shorter than your minimum stay. The link works once and closes after the days you set.",
+      "new": "New personal link",
+      "vehicle": "Van",
+      "pickVehicle": "Choose a van",
+      "pickup": "Pick-up",
+      "return": "Return",
+      "priceNight": "Price per night",
+      "priceDay": "Price per day",
+      "guest": "Guest name (for you)",
+      "language": "Link language",
+      "days": "Link works for (days)",
+      "normalNight": "Normal price for these dates: {price} per night.",
+      "normalDay": "Normal price for these dates: {price} per day.",
+      "minNights": "Normal minimum stay: {n} nights.",
+      "minDays": "Normal minimum stay: {n} days.",
+      "create": "Create link",
+      "cancelForm": "Close",
+      "created": "Link created. Send it to the guest.",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "done": "Done",
+      "emailSubject": "Your personal booking link",
+      "shareText": "Here is your personal booking link for the dates we agreed: {url}",
+      "perNight": "{price} per night",
+      "perDay": "{price} per day",
+      "normalPrice": "normal price",
+      "cancel": "Cancel link",
+      "status": {
+        "open": "Open",
+        "used": "Used",
+        "cancelled": "Cancelled",
+        "expired": "Expired"
+      },
+      "errors": {
+        "dates": "Choose a van and dates (return after pick-up).",
+        "price": "Enter a price, or leave it empty for the normal price.",
+        "failed": "The link could not be created."
+      }
     }
   },
   "staffNotifications": {

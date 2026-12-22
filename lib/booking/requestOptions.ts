@@ -82,6 +82,9 @@ export interface RequestOptions {
   pay_in_full_days?: number | null
   /** Gift vouchers in the widget (migration 182): show the voucher code field. */
   vouchers?: boolean
+  /** Added by the widget page: a valid personal short-stay link (migration 213). Its van and dates
+   *  are fixed, the minimum stay does not apply, unitPrice (if set) replaces the nightly prices. */
+  stayOffer?: { token: string; vehicleId: string; pickupDate: string; returnDate: string; unitPrice: number | null } | null
   /** Instant booking (migration 189): "Book now" with a deposit; absent = requests only. */
   instant?: InstantConfig | null
 }

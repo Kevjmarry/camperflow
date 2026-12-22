@@ -77,6 +77,8 @@ export interface PricingDiscount {
 }
 
 /** The company's price list, as returned by get_widget_pricing() (migration 096). */
+export interface StayOfferPricing { vehicleId: string; pickupDate: string; returnDate: string; unitPrice: number | null }
+
 export interface PricingData {
   unit: PriceUnit;
   currency: string;
@@ -87,6 +89,9 @@ export interface PricingData {
   package_items: PricingPackageItem[];
   /** Widget only: a valid returning-guest offer from the page URL (get_rebook_offer, migration 125). */
   rebook?: { code: string; percent: number } | null;
+  /** Short-stay link (migration 213), checked in the database: one van and dates, no minimum stay,
+   *  and its own price per night/day (null = the normal prices). */
+  stayOffer?: StayOfferPricing | null;
   /** Widget only: the company's active discounts and its date (get_widget_discounts, migration 172). */
   discounts?: PricingDiscount[];
   today?: string | null;
@@ -182,6 +187,10 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   const nights = Math.round((end - start) / DAY_MS);
   if (nights < 1) return { ok: false, reason: "invalid_dates" };
 
+  // Short-stay link (migration 213): for exactly its van and dates, no minimum stay, and its own
+  // price per night (or day) when set, instead of the season prices.
+  const so = data.stayOffer;
+  const offer = so && so.vehicleId === input.vehicleId && so.pickupDate === input.pickupDate && so.returnDate === input.returnDate ? so : null;
   const vehicleRates = data.rates.filter((r) => r.vehicle_id === input.vehicleId);
   const baseRate = vehicleRates.find((r) => r.season_id === null);
   const rateFor = (season: PricingSeason | undefined) =>
@@ -194,6 +203,8 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   for (let i = 0; i < units; i++) {
     const date = isoDate(start + i * DAY_MS);
     const rate = rateFor(seasonFor(date, data.seasons));
+    const offered = offer?.unitPrice;
+    if (offered != null && offered >= 0) { rental += offered; unitPrices.push({ date, price: offered }); continue; }
     if (!rate) return { ok: false, reason: "no_price" };
     rental += Number(rate.price);
     unitPrices.push({ date, price: Number(rate.price) });
@@ -213,7 +224,7 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   if (data.minStayRule === "longest") {
     for (let i = 1; i < units; i++) minNights = Math.max(minNights, minFor(isoDate(start + i * DAY_MS)));
   }
-  if (nights < minNights) return { ok: false, reason: "min_stay", minNights };
+  if (nights < minNights && !offer) return { ok: false, reason: "min_stay", minNights };
 
   // Charges available for this vehicle, with overrides applied.
   const available = (c: PricingCharge) => {
