@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { emailClient } from '@/lib/email/send'
-import { guestConfirmedEmail, guestDeclinedEmail } from '@/lib/booking/requestEmails'
+import { guestConfirmedEmail, guestDeclinedEmail, emailDate } from '@/lib/booking/requestEmails'
 import { checkinUrl } from '@/lib/guest/checkin'
 import { loadGuestMessageSetting, withOwnText } from '@/lib/guestMessages/settings'
 
@@ -59,7 +59,7 @@ export async function sendAnswerEmail(
     const setting = await loadGuestMessageSetting(supabase, req.company_id, kind === 'confirmed' ? 'request_approved' : 'request_declined', req.locale)
     if (!setting.autoSend) return 'off'
     const mail = withOwnText(kind === 'confirmed' ? await guestConfirmedEmail(input) : await guestDeclinedEmail(input), setting.text, {
-      customer_name: req.guest_name, vehicle_name: input.vehicleName, pickup_date: req.pickup_date, return_date: req.return_date,
+      customer_name: req.guest_name, vehicle_name: input.vehicleName, pickup_date: emailDate(req.pickup_date, req.locale), return_date: emailDate(req.return_date, req.locale),
       booking_code: bookingNumber ?? null, company_name: companyName,
     })
 

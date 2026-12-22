@@ -4009,7 +4009,8 @@
     "declinedIntro": "Niestety {company} nie może przyjąć Twojej prośby o {vehicle} od {pickup} do {return}.",
     "declinedOutro": "Terminy nie są już dla Ciebie zarezerwowane. Zapraszamy do wysłania nowej prośby na inne terminy.",
     "checkinCta": "Oszczędź czas przy odbiorze – uzupełnij dane online:",
-    "termsAttached": "W załączniku: {title} (wersja {version}), zaakceptowany przy tej prośbie."
+    "termsAttached": "W załączniku: warunki umowy ({title}) zaakceptowane przy tej prośbie.",
+    "termsFile": "Warunki umowy"
   },
   "staffRequests": {
     "back": "Powrót do panelu",

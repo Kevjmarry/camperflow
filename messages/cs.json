@@ -4009,7 +4009,8 @@
     "declinedIntro": "Bohužel {company} nemůže přijmout vaši žádost o {vehicle} od {pickup} do {return}.",
     "declinedOutro": "Termín už pro vás není držen. Klidně pošlete novou žádost na jiný termín.",
     "checkinCta": "Ušetřete čas při převzetí – vyplňte své údaje online:",
-    "termsAttached": "V příloze: {title} (verze {version}), se kterými jste při této žádosti souhlasili."
+    "termsAttached": "V příloze: smluvní podmínky ({title}), se kterými jste při této žádosti souhlasili.",
+    "termsFile": "Smluvní podmínky"
   },
   "staffRequests": {
     "back": "Zpět na přehled",

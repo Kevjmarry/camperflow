@@ -4009,7 +4009,8 @@
     "declinedIntro": "Leider kann {company} Ihre Anfrage für {vehicle} vom {pickup} bis {return} nicht annehmen.",
     "declinedOutro": "Die Daten sind nicht mehr für Sie reserviert. Gerne können Sie eine neue Anfrage für andere Daten senden.",
     "checkinCta": "Sparen Sie Zeit bei der Übergabe – füllen Sie Ihre Angaben online aus:",
-    "termsAttached": "Im Anhang: {title} (Version {version}), die Sie mit dieser Anfrage akzeptiert haben."
+    "termsAttached": "Im Anhang: die Geschäftsbedingungen ({title}), die Sie mit dieser Anfrage akzeptiert haben.",
+    "termsFile": "AGB"
   },
   "staffRequests": {
     "back": "Zurück zum Dashboard",
