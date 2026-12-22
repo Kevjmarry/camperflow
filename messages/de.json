@@ -3437,7 +3437,7 @@
       "submit": "Buchungsanfrage senden",
       "submitting": "Wird gesendet…",
       "successTitle": "Anfrage gesendet",
-      "successMessage": "Ihre Daten werden 48 Stunden lang reserviert, während wir Ihre Anfrage prüfen. Wir haben Ihnen eine Bestätigung per E-Mail gesendet.",
+      "successMessage": "Ihre Daten werden {hold} lang reserviert, während wir Ihre Anfrage prüfen. Wir haben Ihnen eine Bestätigung per E-Mail gesendet.",
       "errors": {
         "dates_taken": "Diese Daten sind für dieses Fahrzeug leider nicht mehr frei. Bitte wählen Sie andere Daten.",
         "too_many": "Sie haben bereits 2 offene Anfragen bei uns. Bitte warten Sie auf unsere Antwort.",
@@ -4032,7 +4032,7 @@
     "pickup": "Abholung",
     "return": "Rückgabe",
     "estimate": "Geschätzter Preis (inkl. MwSt.)",
-    "pending": "Ihre Daten werden 48 Stunden lang reserviert, während {company} Ihre Anfrage prüft. Sie erhalten eine Antwort per E-Mail.",
+    "pending": "Ihre Daten werden {hold} lang reserviert, während {company} Ihre Anfrage prüft. Sie erhalten eine Antwort per E-Mail.",
     "notConfirmed": "Dies ist noch keine bestätigte Buchung.",
     "bookingNumber": "Buchungsnummer",
     "price": "Preis (inkl. MwSt.)",
@@ -4050,7 +4050,7 @@
     "back": "Zurück zum Dashboard",
     "loading": "Wird geladen…",
     "title": "Buchungsanfragen",
-    "subtitle": "Anfragen aus Ihrem Buchungs-Widget. Die Daten sind 48 Stunden reserviert; bestätigen Sie, um die Buchung anzulegen, oder lehnen Sie ab, um die Daten freizugeben.",
+    "subtitle": "Anfragen aus Ihrem Buchungs-Widget. Die Daten sind {hold} reserviert; bestätigen Sie, um die Buchung anzulegen, oder lehnen Sie ab, um die Daten freizugeben.",
     "readOnly": "Nur Admins können Anfragen bestätigen oder ablehnen.",
     "tabs": {
       "pending": "Offen",
@@ -5950,7 +5950,7 @@
       "enablePublic": "Öffentliches Widget aktivieren",
       "enableHelper": "Wenn aktiviert, zeigt der Einbettungslink unten Ihren Website-Besuchern einen Live-Verfügbarkeitskalender.",
       "acceptRequests": "Buchungsanfragen annehmen",
-      "acceptRequestsHelper": "Gäste senden statt einer Anfrage eine Buchungsanfrage mit Extras. Die Daten werden 48 Stunden reserviert, bis Sie bestätigen oder ablehnen. Wenn aus, zeigt das Widget das Anfrageformular.",
+      "acceptRequestsHelper": "Gäste senden statt einer Anfrage eine Buchungsanfrage mit Extras. Die Daten werden für die unten gewählte Zeit reserviert, bis Sie bestätigen oder ablehnen. Wenn aus, zeigt das Widget das Anfrageformular.",
       "vehicles": "Fahrzeuge im Widget",
       "vehiclesHelper": "Wählen Sie, welche Fahrzeuge Gäste sehen. Lassen Sie alle leer, um alle Fahrzeuge zu zeigen.",
       "noVehicles": "Für dieses Unternehmen wurden keine Fahrzeuge gefunden.",
@@ -5963,7 +5963,8 @@
       "headerSubtitle": "Untertitel der Kopfzeile",
       "headerTitlePlaceholder": "Fahrzeugverfügbarkeit",
       "headerSubtitlePlaceholder": "Daten wählen, um die Verfügbarkeit anzufragen",
-      "preview": "Widget-Vorschau"
+      "preview": "Widget-Vorschau",
+      "holdLabel": "Daten reservieren für"
     },
     "online": {
       "title": "Online-Buchung",
@@ -7552,7 +7553,7 @@
     },
     "blocks": {
       "details": "Buchungsdaten",
-      "hold": "Termin 48 Stunden reserviert",
+      "hold": "Termin reserviert, bis Sie entscheiden",
       "terms": "AGB angehängt",
       "note": "Ihre Notiz",
       "checkin": "Check-in-Link",
@@ -7581,5 +7582,9 @@
     "change": "Tarif ändern, auf monatliche Abrechnung wechseln oder Karte aktualisieren: {url}",
     "cancel": "Wenn Sie keine Verlängerung möchten, öffnen Sie denselben Link und klicken Sie vor diesem Datum auf „Abrechnung verwalten“. Der Tarif läuft dann bis zum Ende des bezahlten Jahres; für das laufende Jahr gibt es keine Erstattung.",
     "signature": "Ihr CamperFlow-Team"
+  },
+  "holdTime": {
+    "hours": "{n} Stunden",
+    "days": "{n} Tage"
   }
 }

@@ -3437,7 +3437,7 @@
       "submit": "Wyślij prośbę o rezerwację",
       "submitting": "Wysyłanie…",
       "successTitle": "Prośba wysłana",
-      "successMessage": "Twoje terminy są zarezerwowane przez 48 godzin, gdy rozpatrujemy prośbę. Wysłaliśmy potwierdzenie e-mailem.",
+      "successMessage": "Twoje terminy są zarezerwowane przez {hold}, gdy rozpatrujemy prośbę. Wysłaliśmy potwierdzenie e-mailem.",
       "errors": {
         "dates_taken": "Te terminy nie są już dostępne dla tego pojazdu. Wybierz inne terminy.",
         "too_many": "Masz już u nas 2 otwarte prośby. Poczekaj na naszą odpowiedź.",
@@ -4032,7 +4032,7 @@
     "pickup": "Odbiór",
     "return": "Zwrot",
     "estimate": "Szacunkowa cena (z VAT)",
-    "pending": "Twoje terminy są zarezerwowane przez 48 godzin, gdy {company} rozpatruje prośbę. Odpowiedź otrzymasz e-mailem.",
+    "pending": "Twoje terminy są zarezerwowane przez {hold}, gdy {company} rozpatruje prośbę. Odpowiedź otrzymasz e-mailem.",
     "notConfirmed": "To nie jest jeszcze potwierdzona rezerwacja.",
     "bookingNumber": "Numer rezerwacji",
     "price": "Cena (z VAT)",
@@ -4050,7 +4050,7 @@
     "back": "Powrót do panelu",
     "loading": "Ładowanie…",
     "title": "Prośby o rezerwację",
-    "subtitle": "Prośby z Twojego widżetu rezerwacji. Terminy są zarezerwowane przez 48 godzin; potwierdź, aby utworzyć rezerwację, lub odrzuć, aby zwolnić terminy.",
+    "subtitle": "Prośby z Twojego widżetu rezerwacji. Terminy są zarezerwowane przez {hold}; potwierdź, aby utworzyć rezerwację, lub odrzuć, aby zwolnić terminy.",
     "readOnly": "Tylko administratorzy mogą potwierdzać lub odrzucać prośby.",
     "tabs": {
       "pending": "Oczekujące",
@@ -5950,7 +5950,7 @@
       "enablePublic": "Włącz publiczny widżet",
       "enableHelper": "Po włączeniu poniższy link do osadzenia pokaże odwiedzającym Twoją stronę kalendarz dostępności na żywo.",
       "acceptRequests": "Przyjmuj prośby o rezerwację",
-      "acceptRequestsHelper": "Goście zamiast zapytania wysyłają prośbę o rezerwację z dodatkami. Termin jest blokowany na 48 godzin, aż ją potwierdzisz lub odrzucisz. Po wyłączeniu widżet pokazuje formularz zapytania.",
+      "acceptRequestsHelper": "Goście zamiast zapytania wysyłają prośbę o rezerwację z dodatkami. Termin jest blokowany na czas wybrany poniżej, aż ją potwierdzisz lub odrzucisz. Po wyłączeniu widżet pokazuje formularz zapytania.",
       "vehicles": "Pojazdy w widżecie",
       "vehiclesHelper": "Wybierz, które pojazdy widzą goście. Pozostaw wszystkie niezaznaczone, aby pokazać wszystkie pojazdy.",
       "noVehicles": "Nie znaleziono pojazdów dla tej firmy.",
@@ -5963,7 +5963,8 @@
       "headerSubtitle": "Podtytuł nagłówka",
       "headerTitlePlaceholder": "Dostępność pojazdów",
       "headerSubtitlePlaceholder": "Wybierz daty, aby sprawdzić dostępność",
-      "preview": "Podgląd widżetu"
+      "preview": "Podgląd widżetu",
+      "holdLabel": "Trzymaj terminy przez"
     },
     "online": {
       "title": "Rezerwacje online",
@@ -7552,7 +7553,7 @@
     },
     "blocks": {
       "details": "Szczegóły rezerwacji",
-      "hold": "Termin trzymany 48 godzin",
+      "hold": "Termin trzymany do Twojej decyzji",
       "terms": "Załączony regulamin",
       "note": "Twoja notatka",
       "checkin": "Link do check-inu",
@@ -7581,5 +7582,9 @@
     "change": "Aby zmienić plan, przejść na płatność miesięczną lub zmienić kartę: {url}",
     "cancel": "Jeśli nie chcesz odnowienia, otwórz ten sam link i przed tą datą kliknij „Zarządzaj rozliczeniami”. Plan działa wtedy do końca opłaconego roku; za bieżący rok nie ma zwrotu.",
     "signature": "Zespół CamperFlow"
+  },
+  "holdTime": {
+    "hours": "{n} godzin",
+    "days": "{n} dni"
   }
 }

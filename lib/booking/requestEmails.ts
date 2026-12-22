@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { formatMoney } from '@/lib/booking/pricing'
 import { blockToken, renderParts, type EmailParts, type OwnTemplate } from '@/lib/guestMessages/templates'
 export { renderParts, defaultBodyWithOwn, type EmailParts, type OwnTemplate } from '@/lib/guestMessages/templates'
+import { cleanHoldHours, holdPhrase } from '@/lib/booking/holdTime'
 
 /** A trip date for an email (EpicVans, 2026-12-22): Slovak/Czech "1. 3. 2027", others "1 March 2027". */
 export function emailDate(iso: string, locale: string): string {
@@ -45,6 +46,14 @@ export interface RequestEmailInput {
   children?: number | null
   /** Package, its parts taken and extras, as priced for the guest (amount null = included). */
   items?: { kind: 'package' | 'part' | 'extra'; name: string; quantity?: number | null; amount?: number | null }[]
+  /** The company's hold time in hours (215); 48 when not given. */
+  holdHours?: number | null
+}
+
+/** English hold phrase for the company e-mail (always English). */
+function holdPhraseEn(hours?: number | null): string {
+  const h = cleanHoldHours(hours)
+  return h >= 120 ? `${h / 24} days` : `${h} hours`
 }
 
 export function companyRequestEmail(i: RequestEmailInput): { subject: string; text: string } {
@@ -52,7 +61,7 @@ export function companyRequestEmail(i: RequestEmailInput): { subject: string; te
   const lines = [
     `New booking request via the ${i.companyName} booking widget`,
     '',
-    'The dates are held for 48 hours. Please confirm or decline the request in CamperFlow.',
+    `The dates are held for ${holdPhraseEn(i.holdHours)}. Please confirm or decline the request in CamperFlow.`,
     i.inboxUrl ? `Open in CamperFlow: ${i.inboxUrl}` : null,
     '',
     '── Guest ─────────────────────────────────────',
@@ -92,6 +101,8 @@ function staffItems(i: RequestEmailInput): string[] {
  *  placeholders and locked blocks, plus their values for this guest. */
 export async function requestReceivedParts(i: RequestEmailInput): Promise<EmailParts> {
   const t = await getTranslations({ locale: i.locale, namespace: 'bookingRequestEmail' })
+  const tHold = await getTranslations({ locale: i.locale, namespace: 'holdTime' })
+  const hold = holdPhrase(tHold, i.holdHours ?? 48)
   const estimate = i.estimatedTotal != null && i.currency ? formatMoney(i.estimatedTotal, i.currency, i.locale) : null
   const pickup = emailDate(i.pickupDate, i.locale), ret = emailDate(i.returnDate, i.locale)
   return {
@@ -101,7 +112,7 @@ export async function requestReceivedParts(i: RequestEmailInput): Promise<EmailP
     values: { customer_name: i.guestName, company_name: i.companyName, vehicle_name: i.vehicleName, pickup_date: pickup, return_date: ret },
     blocks: {
       details: [`${t('vehicle')}: ${i.vehicleName}`, `${t('pickup')}: ${pickup}`, `${t('return')}: ${ret}`, estimate ? `${t('estimate')}: ${estimate}` : null].filter(Boolean).join('\n'),
-      hold: `${t('pending', { company: i.companyName })}\n${t('notConfirmed')}`,
+      hold: `${t('pending', { company: i.companyName, hold })}\n${t('notConfirmed')}`,
       terms: i.termsTitle ? t('termsAttached', { title: i.termsTitle }) : null,
     },
   }

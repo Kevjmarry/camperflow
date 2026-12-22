@@ -3437,7 +3437,7 @@
       "submit": "Odeslat žádost o rezervaci",
       "submitting": "Odesílání…",
       "successTitle": "Žádost odeslána",
-      "successMessage": "Vaše termíny jsou drženy 48 hodin, než posoudíme vaši žádost. Potvrzení jsme vám poslali e-mailem.",
+      "successMessage": "Vaše termíny jsou drženy {hold}, než posoudíme vaši žádost. Potvrzení jsme vám poslali e-mailem.",
       "errors": {
         "dates_taken": "Tento termín už pro toto vozidlo není volný. Vyberte prosím jiný termín.",
         "too_many": "U nás už máte 2 otevřené žádosti. Počkejte prosím na naši odpověď.",
@@ -4032,7 +4032,7 @@
     "pickup": "Vyzvednutí",
     "return": "Vrácení",
     "estimate": "Odhadovaná cena (vč. DPH)",
-    "pending": "Vaše termíny jsou drženy 48 hodin, než {company} posoudí vaši žádost. Odpověď dostanete e-mailem.",
+    "pending": "Vaše termíny jsou drženy {hold}, než {company} posoudí vaši žádost. Odpověď dostanete e-mailem.",
     "notConfirmed": "Toto ještě není potvrzená rezervace.",
     "bookingNumber": "Číslo rezervace",
     "price": "Cena (vč. DPH)",
@@ -4050,7 +4050,7 @@
     "back": "Zpět na přehled",
     "loading": "Načítání…",
     "title": "Žádosti o rezervaci",
-    "subtitle": "Žádosti z vašeho rezervačního widgetu. Termíny jsou drženy 48 hodin; potvrďte a vytvoří se rezervace, nebo zamítněte a termíny se uvolní.",
+    "subtitle": "Žádosti z vašeho rezervačního widgetu. Termíny jsou drženy {hold}; potvrďte a vytvoří se rezervace, nebo zamítněte a termíny se uvolní.",
     "readOnly": "Žádosti mohou potvrdit nebo zamítnout pouze admini.",
     "tabs": {
       "pending": "Čekající",
@@ -5950,7 +5950,7 @@
       "enablePublic": "Zapnout veřejný widget",
       "enableHelper": "Když je zapnutý, odkaz pro vložení níže zobrazí návštěvníkům vašeho webu živý kalendář dostupnosti.",
       "acceptRequests": "Přijímat žádosti o rezervaci",
-      "acceptRequestsHelper": "Hosté místo poptávky pošlou žádost o rezervaci i s doplňky. Termín je blokován 48 hodin, dokud ji nepotvrdíte nebo neodmítnete. Když je vypnuto, widget zobrazí formulář poptávky.",
+      "acceptRequestsHelper": "Hosté místo poptávky pošlou žádost o rezervaci i s doplňky. Termín je blokován po dobu, kterou zvolíte níže, dokud ji nepotvrdíte nebo neodmítnete. Když je vypnuto, widget zobrazí formulář poptávky.",
       "vehicles": "Vozidla ve widgetu",
       "vehiclesHelper": "Vyberte, která vozidla hosté uvidí. Pokud nevyberete žádné, zobrazí se všechna.",
       "noVehicles": "Pro tuto společnost nebyla nalezena žádná vozidla.",
@@ -5963,7 +5963,8 @@
       "headerSubtitle": "Podnadpis záhlaví",
       "headerTitlePlaceholder": "Dostupnost vozidel",
       "headerSubtitlePlaceholder": "Vyberte termín a ověřte dostupnost",
-      "preview": "Náhled widgetu"
+      "preview": "Náhled widgetu",
+      "holdLabel": "Držet termíny"
     },
     "online": {
       "title": "Online rezervace",
@@ -7552,7 +7553,7 @@
     },
     "blocks": {
       "details": "Údaje o rezervaci",
-      "hold": "Termín držený 48 hodin",
+      "hold": "Termín držený, dokud se nerozhodnete",
       "terms": "Přiložené VOP",
       "note": "Vaše poznámka",
       "checkin": "Odkaz na check-in",
@@ -7581,5 +7582,9 @@
     "change": "Pokud chcete změnit plán, přejít na měsíční platbu nebo změnit kartu: {url}",
     "cancel": "Pokud nechcete obnovení, otevřete stejný odkaz a před tímto datem klikněte na „Správa fakturace“. Plán pak platí do konce zaplaceného roku; za aktuální rok se peníze nevracejí.",
     "signature": "Tým CamperFlow"
+  },
+  "holdTime": {
+    "hours": "{n} hodin",
+    "days": "{n} dní"
   }
 }

@@ -3437,7 +3437,7 @@
       "submit": "Send booking request",
       "submitting": "Sending…",
       "successTitle": "Request sent",
-      "successMessage": "Your dates are held for 48 hours while we review your request. We have sent you a confirmation by email.",
+      "successMessage": "Your dates are held for {hold} while we review your request. We have sent you a confirmation by email.",
       "errors": {
         "dates_taken": "Sorry, these dates are no longer available for this vehicle. Please choose other dates.",
         "too_many": "You already have 2 open requests with us. Please wait for our answer.",
@@ -4032,7 +4032,7 @@
     "pickup": "Pickup",
     "return": "Return",
     "estimate": "Estimated price (incl. VAT)",
-    "pending": "Your dates are held for 48 hours while {company} reviews your request. You will get an answer by email.",
+    "pending": "Your dates are held for {hold} while {company} reviews your request. You will get an answer by email.",
     "notConfirmed": "This is not a confirmed booking yet.",
     "checkinCta": "Save time at pickup – fill in your details online:",
     "termsAttached": "Attached: the terms and conditions ({title}) you accepted with this request.",
@@ -4050,7 +4050,7 @@
     "back": "Back to dashboard",
     "loading": "Loading…",
     "title": "Booking requests",
-    "subtitle": "Requests from your booking widget. The dates are held for 48 hours; confirm to create the booking, or decline to free the dates.",
+    "subtitle": "Requests from your booking widget. The dates are held for {hold}; confirm to create the booking, or decline to free the dates.",
     "readOnly": "Only admins can confirm or decline requests.",
     "tabs": {
       "pending": "Waiting",
@@ -5950,7 +5950,7 @@
       "enablePublic": "Enable public widget",
       "enableHelper": "When enabled, the embed link below will serve a live availability calendar to your website visitors.",
       "acceptRequests": "Accept booking requests",
-      "acceptRequestsHelper": "Guests send a booking request with extras instead of an enquiry. The dates are held for 48 hours until you confirm or decline. When off, the widget shows the enquiry form.",
+      "acceptRequestsHelper": "Guests send a booking request with extras instead of an enquiry. The dates are held for the time you choose below until you confirm or decline. When off, the widget shows the enquiry form.",
       "vehicles": "Vehicles shown in widget",
       "vehiclesHelper": "Select which vehicles guests can see. Leave all unchecked to show all vehicles.",
       "noVehicles": "No vehicles found for this company.",
@@ -5963,7 +5963,8 @@
       "headerSubtitle": "Header subtitle",
       "headerTitlePlaceholder": "Vehicle Availability",
       "headerSubtitlePlaceholder": "Select dates to request availability",
-      "preview": "Preview widget"
+      "preview": "Preview widget",
+      "holdLabel": "Hold dates for"
     },
     "online": {
       "title": "Online booking",
@@ -7552,7 +7553,7 @@
     },
     "blocks": {
       "details": "Booking details",
-      "hold": "Dates held for 48 hours",
+      "hold": "Dates held while you decide",
       "terms": "T&C attached",
       "note": "Your note",
       "checkin": "Check-in link",
@@ -7581,5 +7582,9 @@
     "change": "To change the plan, switch to monthly billing or update your card: {url}",
     "cancel": "To stop it renewing, open the same link and click “Manage billing” before that date. The plan then runs to the end of the paid year; there is no refund for the current year.",
     "signature": "The CamperFlow team"
+  },
+  "holdTime": {
+    "hours": "{n} hours",
+    "days": "{n} days"
   }
 }

@@ -3,6 +3,7 @@ import { emailClient } from '@/lib/email/send'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { quote, chargeFitsStay, localName, isSkippable, type PricingData } from '@/lib/booking/pricing'
 import { companyRequestEmail, guestRequestEmail, termsFileName } from '@/lib/booking/requestEmails'
+import { cleanHoldHours } from '@/lib/booking/holdTime'
 import { getTranslations } from 'next-intl/server'
 import { termsPublicUrl } from '@/lib/legal/terms'
 import { cleanAttribution } from '@/lib/widget/attribution'
@@ -409,6 +410,10 @@ export async function POST(request: NextRequest) {
     return out
   }
 
+  // The company's hold time (215); 48 hours if it can't be read.
+  const { data: holdRow } = await supabase.from('company_settings').select('request_hold_hours').eq('id', companyId).maybeSingle()
+  const holdHours = cleanHoldHours((holdRow as { request_hold_hours?: number } | null)?.request_hold_hours)
+
   // Emails. The request is stored either way, so a mail problem doesn't fail the request.
   try {
     const { data: ctxRaw } = await supabase.rpc('claim_booking_request_notification', {
@@ -435,6 +440,7 @@ export async function POST(request: NextRequest) {
         termsVersion: res.terms?.version ?? null,
         adults, children,
         items: emailItems(),
+        holdHours,
       }
       const resend = emailClient()
       const from = process.env.EMAIL_FROM ?? 'noreply@camperflow.io'
@@ -484,7 +490,7 @@ export async function POST(request: NextRequest) {
   // Quoted total for the widget's request_sent event (ad value / return on ad spend). Null when the
   // company hides prices. Never any guest personal data.
   return NextResponse.json({
-    success: true, requestId: res.id, estimatedTotal, currency: estimatedTotal != null && q?.ok ? q.currency : null,
+    success: true, requestId: res.id, holdHours, estimatedTotal, currency: estimatedTotal != null && q?.ok ? q.currency : null,
     ...(instantFallback ? { instantFallback: true } : {}),
   })
 }
