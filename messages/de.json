@@ -7412,15 +7412,13 @@
       "autoSend": "Automatisch senden",
       "onNote": "Ein: CamperFlow sendet diese E-Mail.",
       "own": "Ihr eigener Text ({lang})",
+      "how": "So funktioniert es: Was Sie hier schreiben, wird oben als eigener Absatz in die E-Mail eingefügt, und Sie sehen es dort schon beim Tippen. Zum Ändern oder Entfernen bearbeiten oder löschen Sie den Text hier. Es wird automatisch gespeichert und dann in die anderen Sprachen übersetzt; eine Sprache, die Sie von Hand ändern, bleibt erhalten.",
       "ownHelp": "{count}/{max} Zeichen. Erscheint als eigener Absatz nach den ersten Zeilen. Leer = nichts wird hinzugefügt. Platzhalter:",
-      "save": "Speichern",
       "saving": "Wird gespeichert…",
       "saved": "Gespeichert.",
       "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern.",
-      "translate": "Andere Sprachen aus SK ausfüllen",
       "translating": "Wird übersetzt…",
-      "translated": "Andere Sprachen ausgefüllt: bitte prüfen, dann speichern.",
-      "translateFailed": "Übersetzung fehlgeschlagen. Erneut versuchen oder selbst schreiben.",
+      "translateFailed": "Gespeichert, aber die Übersetzung ist fehlgeschlagen. Die anderen Sprachen wurden nicht geändert.",
       "readOn": "Wird automatisch gesendet.",
       "readOff": "Ausgeschaltet: wird nicht automatisch gesendet.",
       "readOwn": "Ihr Text: {text}",
@@ -7434,7 +7432,14 @@
         "contract_copy": "Aus: Keine Kopie nach der Unterschrift; die Schaltfläche „Vertrag per E-Mail“ sendet sie weiterhin. Gäste sollten ihre eigene Kopie erhalten.",
         "voucher_payment": "Aus: Gutscheinbestellungen aus dem Widget erhalten keine Zahlungs-E-Mail; senden Sie die Daten selbst.",
         "voucher_sent": "Aus: Ein bezahlter Gutschein wird nicht von selbst gesendet; nutzen Sie „Erneut senden“, wenn Sie möchten."
-      }
+      },
+      "savedTranslated": "Gespeichert. Übersetzt in: {langs}.",
+      "tag": {
+        "auto": "Automatisch übersetzt. Wenn Sie es ändern, bleibt Ihre Version.",
+        "hand": "Von Hand geändert: bleibt, wenn sich der andere Text ändert.",
+        "original": "Die anderen Sprachen werden aus diesem Text übersetzt."
+      },
+      "translateAgain": "Erneut aus {lang} übersetzen"
     }
   }
 }

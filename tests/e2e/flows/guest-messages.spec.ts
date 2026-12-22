@@ -147,9 +147,9 @@ test.describe('own text and switch (203)', () => {
     await expect(page.getByTestId(`gm-own-${KEY}`)).toHaveValue(OWN);
     const auto = page.getByTestId(`gm-auto-${KEY}`);
     await expect(auto).not.toBeChecked();
-    await auto.check();
-    await page.getByTestId(`gm-save-${KEY}`).click();
-    await expect(page.getByTestId(`gm-msg-${KEY}`)).toHaveText('Saved.');
+    await auto.check(); // saves by itself (no Save button since 211)
+    await expect(page.getByTestId(`gm-save-${KEY}`)).toHaveCount(0);
+    await expect(page.getByTestId(`gm-msg-${KEY}`)).toHaveText('Saved.', { timeout: 30_000 });
     await expect.poll(async () => (await db.from('guest_message_settings').select('auto_send, text_sk').eq('company_id', DEMO_COMPANY_ID).eq('message_key', KEY).single()).data)
       .toEqual({ auto_send: true, text_sk: OWN });
     await expect(body.getByTestId('gm-off-badge')).toHaveCount(0);
@@ -157,5 +157,101 @@ test.describe('own text and switch (203)', () => {
     await page.getByTestId('gm-preview-invoice').click();
     await expect(page.getByTestId('gm-own-invoice')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('gm-auto-invoice')).toHaveCount(0);
+  });
+});
+
+// ── 2026-12-22 (migration 211): text shows as typed, saves by itself, other languages translated ──
+// The translation service is replaced in the browser by a fixed answer, so the test does not
+// depend on OpenAI. Uses the voucher payment e-mail and puts back what was there.
+test.describe('own text: live, saved by itself, translated (211)', () => {
+  test.describe.configure({ mode: 'serial' });
+  const KEY = 'voucher_payment';
+  let before: Record<string, unknown> | null = null;
+  const row = async () => (await db.from('guest_message_settings')
+    .select('text_sk, text_en, text_cs, text_pl, text_de, auto_langs').eq('company_id', DEMO_COMPANY_ID).eq('message_key', KEY).maybeSingle()).data;
+
+  test.beforeAll(async () => {
+    const { data } = await db.from('guest_message_settings').select('*').eq('company_id', DEMO_COMPANY_ID).eq('message_key', KEY).maybeSingle();
+    before = data;
+    await db.from('guest_message_settings').delete().eq('company_id', DEMO_COMPANY_ID).eq('message_key', KEY);
+  });
+  test.afterAll(async () => {
+    if (!db) return;
+    await db.from('guest_message_settings').delete().eq('company_id', DEMO_COMPANY_ID).eq('message_key', KEY);
+    if (before) await db.from('guest_message_settings').upsert(before, { onConflict: 'company_id,message_key' });
+  });
+
+  test('database: auto_langs takes guest languages only', async () => {
+    const bad = await db.from('guest_message_settings').upsert({ company_id: DEMO_COMPANY_ID, message_key: KEY, auto_langs: ['fr'] }, { onConflict: 'company_id,message_key' });
+    expect(bad.error).not.toBeNull();
+    const ok = await db.from('guest_message_settings').upsert({ company_id: DEMO_COMPANY_ID, message_key: KEY, auto_langs: ['en', 'de'] }, { onConflict: 'company_id,message_key' });
+    expect(ok.error).toBeNull();
+    await db.from('guest_message_settings').delete().eq('company_id', DEMO_COMPANY_ID).eq('message_key', KEY);
+  });
+
+  test('typing shows in the e-mail straight away, saves, translates; hand-changed language kept; clearing removes the translations', async ({ page }) => {
+    test.setTimeout(180_000);
+    let calls = 0;
+    await page.route('**/api/staff/translate', async (route) => {
+      calls += 1;
+      const b = route.request().postDataJSON() as { source: string; targets: string[]; texts: string[] };
+      const translations = Object.fromEntries(b.targets.map((l) => [l, [`[${l}] ${b.texts[0]}`]]));
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ translations }) });
+    });
+    await page.goto('/en/staff/settings/messages');
+    await page.getByTestId('gm-lang-sk').click();
+    await page.getByTestId(`gm-preview-${KEY}`).click();
+    const body = page.getByTestId(`gm-body-${KEY}`);
+    await expect(body.getByTestId('gm-text')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId(`gm-how-${KEY}`)).toBeVisible();
+    const own = page.getByTestId(`gm-own-${KEY}`);
+
+    // Shown in the e-mail as it is typed, placeholders filled in, before anything is saved.
+    await own.fill('E2E zivy text od {company_name}');
+    await expect(body.getByTestId('gm-text')).toContainText(`E2E zivy text od ${companyName}`);
+    // Saved by itself, then the other four languages translated.
+    await expect.poll(row, { timeout: 30_000 }).toEqual({
+      text_sk: 'E2E zivy text od {company_name}', text_en: '[en] E2E zivy text od {company_name}', text_cs: '[cs] E2E zivy text od {company_name}',
+      text_pl: '[pl] E2E zivy text od {company_name}', text_de: '[de] E2E zivy text od {company_name}', auto_langs: ['en', 'cs', 'pl', 'de'],
+    });
+    await expect(page.getByTestId(`gm-msg-${KEY}`)).toContainText('EN, CS, PL, DE');
+    await expect(page.getByTestId(`gm-tag-${KEY}`)).toHaveAttribute('data-tag', 'original');
+
+    // English shows the translation in the e-mail and is marked as translated.
+    await page.getByTestId('gm-lang-en').click();
+    await expect(own).toHaveValue('[en] E2E zivy text od {company_name}');
+    await expect(body.getByTestId('gm-text')).toContainText(`[en] E2E zivy text od ${companyName}`, { timeout: 30_000 });
+    await expect(page.getByTestId(`gm-tag-${KEY}`)).toHaveAttribute('data-tag', 'auto');
+    // Changed by hand: kept from now on.
+    await own.fill('E2E hand text');
+    await expect(body.getByTestId('gm-text')).toContainText('E2E hand text');
+    await expect.poll(async () => (await row())?.auto_langs, { timeout: 30_000 }).toEqual(['cs', 'pl', 'de']);
+    await expect(page.getByTestId(`gm-tag-${KEY}`)).toHaveAttribute('data-tag', 'hand');
+
+    // A new Slovak text: translated again, except the English changed by hand.
+    await page.getByTestId('gm-lang-sk').click();
+    await own.fill('E2E druhy text');
+    await expect.poll(row, { timeout: 30_000 }).toEqual({
+      text_sk: 'E2E druhy text', text_en: 'E2E hand text', text_cs: '[cs] E2E druhy text',
+      text_pl: '[pl] E2E druhy text', text_de: '[de] E2E druhy text', auto_langs: ['cs', 'pl', 'de'],
+    });
+
+    // "Translate again" puts English back to a translation.
+    await page.getByTestId('gm-lang-en').click();
+    await page.getByTestId(`gm-again-${KEY}`).click();
+    await expect(own).toHaveValue('[en] E2E druhy text', { timeout: 30_000 });
+    await expect.poll(async () => (await row())?.auto_langs, { timeout: 30_000 }).toEqual(['en', 'cs', 'pl', 'de']);
+    await own.fill('E2E hand text');
+    await expect.poll(async () => (await row())?.text_en, { timeout: 30_000 }).toBe('E2E hand text');
+
+    // Clearing the Slovak text removes it and its translations; the hand-written English stays.
+    await page.getByTestId('gm-lang-sk').click();
+    await own.fill('');
+    await expect(body.getByTestId('gm-text')).not.toContainText('E2E druhy text');
+    await expect.poll(row, { timeout: 30_000 }).toEqual({
+      text_sk: null, text_en: 'E2E hand text', text_cs: null, text_pl: null, text_de: null, auto_langs: [],
+    });
+    expect(calls).toBeGreaterThanOrEqual(3);
+    await test.info().attach(`guest message editor (${test.info().project.name})`, { body: await page.getByTestId(`gm-row-${KEY}`).screenshot(), contentType: 'image/png' });
   });
 });

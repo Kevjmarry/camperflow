@@ -7412,15 +7412,13 @@
       "autoSend": "Wysyłaj automatycznie",
       "onNote": "Włączone: CamperFlow wysyła ten e-mail.",
       "own": "Twój własny tekst ({lang})",
+      "how": "Jak to działa: to, co tu wpiszesz, zostanie dodane do e-maila powyżej jako osobny akapit i widzisz to tam już podczas pisania. Aby to zmienić lub usunąć, edytuj lub skasuj tekst tutaj. Zapisuje się samo, a potem jest tłumaczone na pozostałe języki; język zmieniony ręcznie zostaje bez zmian.",
       "ownHelp": "{count}/{max} znaków. Pojawia się jako osobny akapit po pierwszych zdaniach. Puste = nic nie jest dodawane. Symbole zastępcze:",
-      "save": "Zapisz",
       "saving": "Zapisywanie…",
       "saved": "Zapisano.",
       "saveFailed": "Nie udało się zapisać. Zmieniać mogą tylko menedżerowie.",
-      "translate": "Uzupełnij inne języki z SK",
       "translating": "Tłumaczenie…",
-      "translated": "Inne języki uzupełnione: sprawdź je i zapisz.",
-      "translateFailed": "Tłumaczenie nie powiodło się. Spróbuj ponownie lub napisz je sam.",
+      "translateFailed": "Zapisano, ale tłumaczenie się nie udało. Pozostałe języki bez zmian.",
       "readOn": "Wysyłany automatycznie.",
       "readOff": "Wyłączone: nie jest wysyłany automatycznie.",
       "readOwn": "Twój tekst: {text}",
@@ -7434,7 +7432,14 @@
         "contract_copy": "Wyłączone: po podpisaniu kopia nie jest wysyłana; przycisk „Wyślij umowę e-mailem” nadal ją wysyła. Gość powinien dostać swoją kopię.",
         "voucher_payment": "Wyłączone: zamówienia bonów z widgetu nie dostają e-maila z płatnością; wyślij dane sam.",
         "voucher_sent": "Wyłączone: opłacony bon nie jest wysyłany sam; użyj „Wyślij ponownie”, gdy chcesz."
-      }
+      },
+      "savedTranslated": "Zapisano. Przetłumaczono na: {langs}.",
+      "tag": {
+        "auto": "Przetłumaczono automatycznie. Jeśli to zmienisz, Twoja wersja zostanie.",
+        "hand": "Zmienione ręcznie: zostaje, gdy zmieni się drugi tekst.",
+        "original": "Pozostałe języki są tłumaczone z tego tekstu."
+      },
+      "translateAgain": "Przetłumacz ponownie z {lang}"
     }
   }
 }

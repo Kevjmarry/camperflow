@@ -7412,15 +7412,13 @@
       "autoSend": "Posílat automaticky",
       "onNote": "Zapnuto: CamperFlow tento e-mail pošle.",
       "own": "Váš vlastní text ({lang})",
+      "how": "Jak to funguje: co sem napíšete, se přidá do e-mailu výše jako samostatný odstavec a vidíte to tam hned při psaní. Chcete-li to změnit nebo odstranit, upravte nebo smažte text zde. Ukládá se samo a pak se přeloží do ostatních jazyků; jazyk, který upravíte ručně, zůstane.",
       "ownHelp": "{count}/{max} znaků. Zobrazí se jako samostatný odstavec po úvodních řádcích. Prázdné = nic se nepřidá. Zástupné znaky:",
-      "save": "Uložit",
       "saving": "Ukládá se…",
       "saved": "Uloženo.",
       "saveFailed": "Nepodařilo se uložit. Měnit to mohou jen manažeři.",
-      "translate": "Doplnit ostatní jazyky ze SK",
       "translating": "Překládá se…",
-      "translated": "Ostatní jazyky doplněny: zkontrolujte je a uložte.",
-      "translateFailed": "Překlad selhal. Zkuste znovu nebo je napište sami.",
+      "translateFailed": "Uloženo, ale překlad selhal. Ostatní jazyky se nezměnily.",
       "readOn": "Posílá se automaticky.",
       "readOff": "Vypnuto: neposílá se automaticky.",
       "readOwn": "Váš text: {text}",
@@ -7434,7 +7432,14 @@
         "contract_copy": "Vypnuto: po podpisu se kopie neposílá; tlačítko „Poslat smlouvu e-mailem“ ji stále pošle. Host by měl dostat svou kopii.",
         "voucher_payment": "Vypnuto: objednávky poukazů z widgetu nedostanou e-mail s platbou; pošlete údaje sami.",
         "voucher_sent": "Vypnuto: zaplacený poukaz se sám neodešle; použijte „Poslat znovu“, když chcete."
-      }
+      },
+      "savedTranslated": "Uloženo. Přeloženo do: {langs}.",
+      "tag": {
+        "auto": "Přeloženo automaticky. Když to změníte, vaše verze zůstane.",
+        "hand": "Upraveno ručně: zůstane, i když se změní druhý text.",
+        "original": "Ostatní jazyky se překládají z tohoto textu."
+      },
+      "translateAgain": "Znovu přeložit z {lang}"
     }
   }
 }

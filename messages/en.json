@@ -7412,15 +7412,13 @@
       "autoSend": "Send automatically",
       "onNote": "On: CamperFlow sends this e-mail.",
       "own": "Your own text ({lang})",
+      "how": "How it works: what you write here is added to the e-mail above as its own paragraph, and you see it there as you type. To change or remove it, edit or delete it here. It saves by itself, then the other languages are translated for you; a language you change by hand is kept.",
       "ownHelp": "{count}/{max} characters. Shown as its own paragraph after the opening lines. Empty = nothing added. Placeholders:",
-      "save": "Save",
       "saving": "Saving…",
       "saved": "Saved.",
       "saveFailed": "Could not save. Only managers can change this.",
-      "translate": "Fill the other languages from SK",
       "translating": "Translating…",
-      "translated": "Other languages filled in: check them, then Save.",
-      "translateFailed": "Translation failed. Try again or write them yourself.",
+      "translateFailed": "Saved, but the translation failed. The other languages were not changed.",
       "readOn": "Sent automatically.",
       "readOff": "Switched off: not sent automatically.",
       "readOwn": "Your text: {text}",
@@ -7434,7 +7432,14 @@
         "contract_copy": "Off: no copy after signing; the “E-mail contract” button still sends it. Guests should get their own copy.",
         "voucher_payment": "Off: widget voucher orders get no payment e-mail; send the details yourself.",
         "voucher_sent": "Off: a paid voucher isn't e-mailed by itself; use “Send again” when you want."
-      }
+      },
+      "savedTranslated": "Saved. Translated into {langs}.",
+      "tag": {
+        "auto": "Translated automatically. Change it and your version is kept.",
+        "hand": "Changed by hand: kept when the other text changes.",
+        "original": "The other languages are translated from this text."
+      },
+      "translateAgain": "Translate again from {lang}"
     }
   }
 }

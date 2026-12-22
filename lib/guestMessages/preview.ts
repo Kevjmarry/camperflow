@@ -12,7 +12,7 @@ import { buildGuestMessage } from '@/lib/notifications/sendPush'
 import { reminderMessage } from '@/lib/whatsapp/reminderDefaults'
 import { replaceTemplatePlaceholders } from '@/lib/whatsapp/replaceTemplatePlaceholders'
 import type { GuestMessageKey, GuestMessageLocale } from './catalog'
-import { loadGuestMessageSetting, withOwnText, type EmailKey } from './settings'
+import { loadGuestMessageSetting, withOwnText, type EmailKey, type OwnTextValues } from './settings'
 
 // Guest messages page (2026-12-21): a message as the guest would get it, built by the same
 // functions that send it, from a sample booking of the company's own van. Reads only the caller's
@@ -25,6 +25,10 @@ export interface GuestMessagePreview {
   own?: boolean
   /** Something the message needs is not set up (e.g. no review text). */
   missing?: 'review_text' | null
+  /** E-mails: the text without the company's own text, and the sample values for its
+   *  placeholders, so the page can show a text being typed in place before it is saved. */
+  baseText?: string
+  ownValues?: OwnTextValues
 }
 
 const SAMPLE_NAMES: Record<GuestMessageLocale, string> = {
@@ -44,14 +48,14 @@ export async function buildGuestMessagePreview(
 ): Promise<GuestMessagePreview> {
   const base = await buildBase(supabase, companyId, key, locale, origin)
   if (!EMAIL_KEYS.includes(key) || base.missing) return base
-  const own = await loadGuestMessageSetting(supabase, companyId, key as EmailKey, locale)
-  if (!own.text) return base
-  const [{ data: s }, { data: c }] = await Promise.all([
+  const [own, { data: s }, { data: c }] = await Promise.all([
+    loadGuestMessageSetting(supabase, companyId, key as EmailKey, locale),
     supabase.from('company_settings').select('name').eq('id', companyId).maybeSingle(),
     supabase.from('companies').select('name').eq('id', companyId).maybeSingle(),
   ])
   const companyName = String(s?.name ?? '').trim() || String(c?.name ?? '')
-  return withOwnText(base, own.text, { customer_name: SAMPLE_NAMES[locale], booking_code: SAMPLE_CODE, pickup_date: iso(21), return_date: iso(28), company_name: companyName })
+  const ownValues: OwnTextValues = { customer_name: SAMPLE_NAMES[locale], booking_code: SAMPLE_CODE, pickup_date: iso(21), return_date: iso(28), company_name: companyName }
+  return { ...withOwnText(base, own.text, ownValues), baseText: base.text, ownValues }
 }
 
 async function buildBase(
