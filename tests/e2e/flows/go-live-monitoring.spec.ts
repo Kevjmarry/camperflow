@@ -102,3 +102,12 @@ test('Sentry scrubber removes personal data', () => {
   expect(sentryOptions.sendDefaultPii).toBe(false);
   expect(sentryOptions.tracesSampleRate).toBe(0);
 });
+
+// Next.js 16.5 needs a root layout for the redirect-only pages; they live in
+// app/(redirects)/ now. The URLs must still redirect into a locale.
+test('/ and /guest still redirect into a locale', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/(en|sk|cs|pl|de)(\/|$|\?)/);
+  await page.goto('/guest');
+  await expect(page).toHaveURL(/\/(en|sk|cs|pl|de)\/guest/);
+});
