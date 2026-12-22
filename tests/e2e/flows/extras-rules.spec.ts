@@ -148,7 +148,7 @@ test('the widget adds what an extra needs, greys out what it cannot go with, and
   await page.locator('#wf-return').fill(d(42));
   await page.getByTestId('request-adults').fill('1');
 
-  await expect(page.getByTestId(`extra-photo-${ids.A}`)).toHaveAttribute('src', /extra-photos/);
+  await expect(page.getByTestId(`extra-photo-${ids.A}`).locator('img')).toHaveAttribute('src', /extra-photos/);
   await expect(page.getByTestId(`extra-row-${ids.X}`).getByTestId('extra-on-request')).toBeVisible();
 
   // Picking A ticks B; C (not with A) is greyed out with a note.

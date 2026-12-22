@@ -88,7 +88,7 @@ test.beforeAll(async () => {
   pkg = p.data!.id;
   charges.push(pkg);
   expect((await db.from('booking_package_items').insert([
-    { company_id: DEMO_COMPANY_ID, package_id: pkg, catalog_extra_id: bed, quantity: 1 },
+    { company_id: DEMO_COMPANY_ID, package_id: pkg, catalog_extra_id: bed, quantity: 1, optional: false },
     { company_id: DEMO_COMPANY_ID, package_id: pkg, catalog_extra_id: dev, quantity: 2, optional: true },
   ])).error).toBeNull();
 });
