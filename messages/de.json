@@ -5946,13 +5946,13 @@
     "planLimits": "Bis {vans} Fahrzeuge · {staff} Mitarbeitende",
     "completeSaving": "Komplett: Sie sparen {amount}",
     "total": "Gesamt: {total} / Monat",
-    "vatNote": "Preise zzgl. MwSt. Monatliche Abrechnung, jederzeit kündbar.",
+    "vatNote": "Preise zzgl. MwSt. Monatliche oder jährliche Abrechnung, jederzeit kündbar.",
     "choose": "Abonnieren",
     "working": "Wird geöffnet…",
     "update": "Tarif aktualisieren",
-    "updateNote": "Änderungen gelten sofort; Stripe berechnet oder erstattet die Differenz für den Rest des Monats.",
+    "updateNote": "Änderungen gelten sofort; Stripe berechnet oder erstattet die Differenz für den Rest des Abrechnungszeitraums.",
     "keepTrial": "Sie zahlen per Karte auf der sicheren Stripe-Seite. Ihr Test läuft weiter: erste Abbuchung am {date}.",
-    "payNow": "Sie zahlen per Karte auf der sicheren Stripe-Seite; der erste Monat wird heute abgebucht.",
+    "payNow": "Sie zahlen per Karte auf der sicheren Stripe-Seite; die erste Zahlung wird heute abgebucht.",
     "notice": {
       "activating": "Zahlung erhalten. Ihr Tarif wird aktiviert…",
       "activated": "Ihr Tarif ist aktiv. Vielen Dank!",
@@ -5966,7 +5966,16 @@
       "already_subscribed": "Sie zahlen bereits für einen Tarif. Laden Sie die Seite neu, um ihn zu ändern.",
       "no_subscription": "Kein aktives Abo gefunden. Laden Sie die Seite neu und abonnieren Sie.",
       "managers_only": "Nur Admins oder Manager können den Tarif ändern.",
-      "failed": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+      "failed": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+      "prices_missing_yearly": "Jährliche Abrechnung ist noch nicht verfügbar. Wählen Sie Monatlich oder schreiben Sie an info@camperflow.io."
+    },
+    "perYear": "/ Jahr",
+    "totalYear": "Gesamt: {total} / Jahr (statt {monthly} bei monatlicher Zahlung)",
+    "interval": {
+      "label": "Abrechnung",
+      "month": "Monatlich",
+      "year": "Jährlich",
+      "saving": "Jährlich: 2 Monate gratis"
     }
   },
   "billingBanner": {

@@ -25,8 +25,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'already_subscribed' }, { status: 409 })
     }
 
-    const prices = await pricesFor(stripe, lookupKeysFor(choice.plan, choice.addons))
-    if (!prices) return NextResponse.json({ error: 'prices_missing' }, { status: 503 })
+    const prices = await pricesFor(stripe, lookupKeysFor(choice.plan, choice.addons, choice.interval))
+    if (!prices) return NextResponse.json({ error: choice.interval === 'year' ? 'prices_missing_yearly' : 'prices_missing' }, { status: 503 })
 
     const trialEnd = keepTrialUntil(company.status.trial_ends_at)
     const automaticTax = process.env.STRIPE_AUTOMATIC_TAX === '1'

@@ -108,7 +108,7 @@ test('Your plan: the exempt demo looks like day 1 of a trial (no payment); in a 
   const plan = page.getByTestId('your-plan');
   await expect(plan).toBeVisible({ timeout: 60_000 });
   await expect(plan).toHaveAttribute('data-state', 'active');
-  await expect(page.getByTestId('your-plan-state')).toContainText('30 days');
+  await expect(page.getByTestId('your-plan-state')).toContainText('60 days'); // migration 209
   await expect(page.getByTestId('your-plan-demo-note')).toBeVisible();
   await expect(page.getByTestId('your-plan-subscribe')).toBeDisabled();
   await expect(page.getByTestId('your-plan-addon-online_booking')).toBeVisible();

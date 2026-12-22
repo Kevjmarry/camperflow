@@ -23,8 +23,8 @@ export async function POST(request: NextRequest) {
     // Only this company's own subscription.
     if (customer !== company.stripeCustomerId) return NextResponse.json({ error: 'no_subscription' }, { status: 409 })
 
-    const wanted = await pricesFor(stripe, lookupKeysFor(choice.plan, choice.addons))
-    if (!wanted) return NextResponse.json({ error: 'prices_missing' }, { status: 503 })
+    const wanted = await pricesFor(stripe, lookupKeysFor(choice.plan, choice.addons, choice.interval))
+    if (!wanted) return NextResponse.json({ error: choice.interval === 'year' ? 'prices_missing_yearly' : 'prices_missing' }, { status: 503 })
 
     const have = sub.items.data.map((it) => ({ id: it.id, price: it.price.id }))
     const items: Stripe.SubscriptionUpdateParams.Item[] = [

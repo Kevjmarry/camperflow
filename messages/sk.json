@@ -5946,13 +5946,13 @@
     "planLimits": "Do {vans} vozidiel · {staff} ľudí",
     "completeSaving": "Komplet: ušetríte {amount}",
     "total": "Spolu: {total} / mesiac",
-    "vatNote": "Ceny bez DPH. Mesačná platba, zrušiteľné kedykoľvek.",
+    "vatNote": "Ceny bez DPH. Mesačná alebo ročná platba, zrušiteľné kedykoľvek.",
     "choose": "Predplatiť",
     "working": "Otvára sa…",
     "update": "Aktualizovať plán",
-    "updateNote": "Zmeny platia hneď; Stripe doúčtuje alebo vráti rozdiel za zvyšok mesiaca.",
+    "updateNote": "Zmeny platia hneď; Stripe doúčtuje alebo vráti rozdiel za zvyšok fakturačného obdobia.",
     "keepTrial": "Platíte kartou na zabezpečenej stránke Stripe. Skúšobná doba pokračuje: prvá platba bude {date}.",
-    "payNow": "Platíte kartou na zabezpečenej stránke Stripe; prvý mesiac sa strhne dnes.",
+    "payNow": "Platíte kartou na zabezpečenej stránke Stripe; prvá platba sa strhne dnes.",
     "notice": {
       "activating": "Platba prijatá. Aktivujeme váš plán…",
       "activated": "Váš plán je aktívny. Ďakujeme!",
@@ -5966,7 +5966,16 @@
       "already_subscribed": "Plán už platíte. Obnovte stránku a zmeňte ho.",
       "no_subscription": "Nenašli sme aktívne predplatné. Obnovte stránku a predplaťte si.",
       "managers_only": "Plán môže meniť len admin alebo manažér.",
-      "failed": "Niečo sa pokazilo. Skúste to znova."
+      "failed": "Niečo sa pokazilo. Skúste to znova.",
+      "prices_missing_yearly": "Ročná platba ešte nie je dostupná. Zvoľte Mesačne alebo nám napíšte na info@camperflow.io."
+    },
+    "perYear": "/ rok",
+    "totalYear": "Spolu: {total} / rok (namiesto {monthly} pri mesačnej platbe)",
+    "interval": {
+      "label": "Platba",
+      "month": "Mesačne",
+      "year": "Ročne",
+      "saving": "Ročne: 2 mesiace zadarmo"
     }
   },
   "billingBanner": {
