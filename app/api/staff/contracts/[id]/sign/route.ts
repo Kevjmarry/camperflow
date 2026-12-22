@@ -3,7 +3,7 @@ import { emailClient } from '@/lib/email/send'
 import { createClient } from '@/lib/supabase/server'
 import { renderContractPdf } from '@/lib/contracts/renderPdf'
 import { auditPage, ID_DOCUMENT_TYPES, signedContractEmail, type IdDocumentType } from '@/lib/contracts/audit'
-import { loadGuestMessageSetting, withOwnText } from '@/lib/guestMessages/settings'
+import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
 import {
   clientInfo, contractFooter, isUuid, loadContract, parseSignaturePng, parseValues, renderPresign, sha256,
 } from '@/lib/contracts/signing'
@@ -150,8 +150,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (to && process.env.RESEND_API_KEY && gm.autoSend) {
     const companyName = settings?.name?.trim() || company?.name || ''
     const replyTo = settings?.widget_request_email?.trim() || company?.email || null
-    const mail = withOwnText(signedContractEmail(contract.locale, { name: guestName, booking: contract.bookingNumber, company: companyName }), gm.text,
-      { customer_name: guestName, booking_code: contract.bookingNumber, company_name: companyName })
+    const mail = signedContractEmail(contract.locale, { name: guestName, booking: contract.bookingNumber, company: companyName }, { subject: gm.subject, body: gm.body, text: gm.text })
     const result = await emailClient().emails.send({
       from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io',
       to,

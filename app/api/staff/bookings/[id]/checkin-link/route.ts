@@ -3,7 +3,7 @@ import { emailClient } from '@/lib/email/send'
 import { createClient } from '@/lib/supabase/server'
 import { checkinUrl, guestLocale } from '@/lib/guest/checkin'
 import { checkinLinkEmail } from '@/lib/guest/checkinEmail'
-import { loadGuestMessageSetting, withOwnText } from '@/lib/guestMessages/settings'
+import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
 
 // Online check-in (migration 106): staff email the guest their check-in link.
 // Runs with the staff member's own session: RLS only returns bookings of their own company.
@@ -51,14 +51,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   const own = await loadGuestMessageSetting(supabase, booking.company_id, 'checkin_link', locale)
-  const mail = withOwnText(await checkinLinkEmail({
+  const mail = await checkinLinkEmail({
     locale,
     guestName: booking.customer_name ?? '',
     companyName,
     bookingNumber: booking.booking_number,
     pickupDate,
     url: checkinUrl(request.nextUrl.origin, locale, booking.booking_number, booking.guest_access_token),
-  }), own.text, { customer_name: booking.customer_name, booking_code: booking.booking_number, company_name: companyName, pickup_date: pickupDate })
+  }, { subject: own.subject, body: own.body, text: own.text })
   const resend = emailClient()
   const result = await resend.emails.send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io',

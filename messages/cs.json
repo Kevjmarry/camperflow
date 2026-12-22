@@ -7478,7 +7478,21 @@
       "hold": "Termín držený 48 hodin",
       "terms": "Přiložené VOP",
       "note": "Vaše poznámka",
-      "checkin": "Odkaz na check-in"
+      "checkin": "Odkaz na check-in",
+      "payments": "Částky a termíny plateb",
+      "bank": "Jak zaplatit (bankovní údaje nebo hotovost)",
+      "notes": "Poznámky k záloze a faktuře",
+      "portal": "Odkaz na stránku cesty",
+      "received": "Přijatá částka",
+      "invoice": "Poznámka k faktuře",
+      "pickup": "Datum vyzvednutí",
+      "when": "Čas a místo vyzvednutí",
+      "trip": "Odkaz na stránku cesty",
+      "contact": "Jak vás kontaktovat",
+      "voucher_pay": "Částka a číslo poukazu",
+      "card": "Odkaz na platbu kartou",
+      "delivery": "Jak poukaz přijde",
+      "voucher": "Hodnota, platnost a kód poukazu"
     }
   },
   "renewalReminderEmail": {

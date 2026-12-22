@@ -7478,7 +7478,21 @@
       "hold": "Termin trzymany 48 godzin",
       "terms": "Załączony regulamin",
       "note": "Twoja notatka",
-      "checkin": "Link do check-inu"
+      "checkin": "Link do check-inu",
+      "payments": "Kwoty i terminy płatności",
+      "bank": "Jak zapłacić (dane bankowe lub gotówka)",
+      "notes": "Uwagi o kaucji i fakturze",
+      "portal": "Link do strony podróży",
+      "received": "Otrzymana kwota",
+      "invoice": "Uwaga o fakturze",
+      "pickup": "Data odbioru",
+      "when": "Godzina i miejsce odbioru",
+      "trip": "Link do strony podróży",
+      "contact": "Jak się z Tobą skontaktować",
+      "voucher_pay": "Kwota i numer vouchera",
+      "card": "Link do płatności kartą",
+      "delivery": "Jak dotrze voucher",
+      "voucher": "Wartość, ważność i kod vouchera"
     }
   },
   "renewalReminderEmail": {

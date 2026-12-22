@@ -40,8 +40,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const co = await loadVoucherCompany(supabase, v.company_id)
     // "Send again" is a button: always sent, with the company's own text (Guest messages, 203).
     const own = await loadGuestMessageSetting(supabase, v.company_id, v.status === 'active' ? 'voucher_sent' : 'voucher_payment', v.locale)
-    const emailed = v.status === 'active' ? await emailVoucher(v, co, own.text)
-      : await emailVoucherPayment(v, co, await voucherCardLink(supabase, v.id, process.env.NEXT_PUBLIC_APP_URL || origin), own.text)
+    const emailed = v.status === 'active' ? await emailVoucher(v, co, { subject: own.subject, body: own.body, text: own.text })
+      : await emailVoucherPayment(v, co, await voucherCardLink(supabase, v.id, process.env.NEXT_PUBLIC_APP_URL || origin), { subject: own.subject, body: own.body, text: own.text })
     return NextResponse.json({ ok: true, emailed })
   }
 
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const co = await loadVoucherCompany(supabase, voucher.company_id)
     const gm = await loadGuestMessageSetting(supabase, voucher.company_id, 'voucher_sent', voucher.locale)
     if (voucher.delivery === 'email' && gm.autoSend) {
-      emailed = await emailVoucher(voucher, co, gm.text)
+      emailed = await emailVoucher(voucher, co, { subject: gm.subject, body: gm.body, text: gm.text })
       if (emailed) {
         const { data: d } = await supabase.rpc('update_voucher', { p_voucher_id: id, p_action: 'emailed' })
         if (d) voucher = toVoucher(d as Record<string, unknown>)

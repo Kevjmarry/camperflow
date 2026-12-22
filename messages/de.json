@@ -7478,7 +7478,21 @@
       "hold": "Termin 48 Stunden reserviert",
       "terms": "AGB angehängt",
       "note": "Ihre Notiz",
-      "checkin": "Check-in-Link"
+      "checkin": "Check-in-Link",
+      "payments": "Beträge und Fälligkeiten",
+      "bank": "Wie bezahlen (Bankdaten oder bar)",
+      "notes": "Hinweise zu Kaution und Rechnung",
+      "portal": "Link zur Reiseseite",
+      "received": "Erhaltener Betrag",
+      "invoice": "Hinweis zur Rechnung",
+      "pickup": "Abholdatum",
+      "when": "Abholzeit und -ort",
+      "trip": "Link zur Reiseseite",
+      "contact": "Wie man Sie erreicht",
+      "voucher_pay": "Gutscheinbetrag und -nummer",
+      "card": "Link zur Kartenzahlung",
+      "delivery": "Wie der Gutschein zugestellt wird",
+      "voucher": "Gutscheinwert, Gültigkeit und Code"
     }
   },
   "renewalReminderEmail": {

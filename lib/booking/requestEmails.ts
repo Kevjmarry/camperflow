@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 import { formatMoney } from '@/lib/booking/pricing'
-import { blockToken, renderBody, renderSubject, type BlockValues, type TemplateKey, type TemplateValues } from '@/lib/guestMessages/templates'
+import { blockToken, renderParts, type EmailParts, type OwnTemplate } from '@/lib/guestMessages/templates'
+export { renderParts, defaultBodyWithOwn, type EmailParts, type OwnTemplate } from '@/lib/guestMessages/templates'
 
 /** A trip date for an email (EpicVans, 2026-12-22): Slovak/Czech "1. 3. 2027", others "1 March 2027". */
 export function emailDate(iso: string, locale: string): string {
@@ -44,26 +45,6 @@ export interface RequestEmailInput {
   children?: number | null
   /** Package, its parts taken and extras, as priced for the guest (amount null = included). */
   items?: { kind: 'package' | 'part' | 'extra'; name: string; quantity?: number | null; amount?: number | null }[]
-}
-
-/** A guest e-mail as CamperFlow writes it, with its placeholders and locked blocks (211). */
-export interface EmailParts { key: TemplateKey; subject: string; body: string; values: TemplateValues; blocks: BlockValues }
-/** The company's own wording for the guest's language: whole subject/body (211), or the older
- *  own paragraph (203), which goes after the opening lines of CamperFlow's text. */
-export interface OwnTemplate { subject?: string | null; body?: string | null; text?: string | null }
-
-export function defaultBodyWithOwn(body: string, own?: string | null): string {
-  const extra = own?.trim()
-  if (!extra) return body
-  const parts = body.split('\n\n')
-  const at = parts.length >= 3 ? 2 : Math.max(0, parts.length - 1)
-  return [...parts.slice(0, at), extra, ...parts.slice(at)].join('\n\n')
-}
-
-export function renderParts(p: EmailParts, own?: OwnTemplate): { subject: string; text: string } {
-  const body = own?.body?.trim() ? own.body : defaultBodyWithOwn(p.body, own?.text)
-  const subject = own?.subject?.trim() ? own.subject : p.subject
-  return { subject: renderSubject(subject, p.values), text: renderBody(p.key, body, p.values, p.blocks) }
 }
 
 export function companyRequestEmail(i: RequestEmailInput): { subject: string; text: string } {

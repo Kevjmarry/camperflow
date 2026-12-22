@@ -1,7 +1,10 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
-import { blockProblems, protectBlocks, renderBody, renderSubject, restoreBlocks } from '../../../lib/guestMessages/templates';
+import { TEMPLATE_BLOCKS, TEMPLATE_KEYS, blockProblems, protectBlocks, renderBody, renderSubject, restoreBlocks } from '../../../lib/guestMessages/templates';
+import { pickupReminderParts } from '../../../lib/booking/pickupReminder';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 // Whole-e-mail editor (Kevin, 2026-12-22; migration 211): the booking e-mails (request received,
 // approved, declined) can be rewritten whole, subject included. Locked lines (booking details,
@@ -27,6 +30,42 @@ test.describe('template rules', () => {
     expect(protectBlocks(s)).toBe('Hi\n\n{block_details}\n\n{block_hold}');
     expect(restoreBlocks(protectBlocks(s))).toBe(s);
   });
+});
+
+// PR 2: every guest e-mail. CamperFlow's own text has each locked line once, and an unedited
+// e-mail is sent exactly as before (pickup reminder checked line by line).
+test('every e-mail: its text holds each locked line once; block labels in all 5 languages', () => {
+  const blocks = new Set(Object.values(TEMPLATE_BLOCKS).flat());
+  for (const lang of ['en', 'sk', 'cs', 'pl', 'de']) {
+    const m = JSON.parse(readFileSync(join(process.cwd(), 'messages', `${lang}.json`), 'utf8')).guestMessages.blocks as Record<string, string>;
+    for (const b of blocks) expect(m[b], `${lang} blocks.${b}`).toBeTruthy();
+  }
+  const m = JSON.parse(readFileSync(join(process.cwd(), 'messages', 'en.json'), 'utf8')).pickupReminderEmail as Record<string, string>;
+  const t = (k: string, v: Record<string, string> = {}) => m[k].replace(/\{(\w+)\}/g, (_, n) => v[n] ?? `{${n}}`);
+  const parts = pickupReminderParts(t, {
+    guestName: 'Eva', companyName: 'Alpine', vehicleName: 'Van 1', pickupDate: '12 June 2030', pickupTime: '10:00',
+    address: 'Main 1', phone: '+421 900', tripUrl: 'https://x/trip', checkinUrl: null, bookingNumber: 'B-1',
+  });
+  expect(blockProblems('pickup_reminder', parts.body)).toEqual({ missing: [], doubled: [] });
+  const out = renderBody('pickup_reminder', parts.body, parts.values, parts.blocks);
+  expect(out.startsWith(t('greeting', { name: 'Eva' }))).toBe(true);
+  expect(out).toContain('10:00');
+  expect(out).toContain('https://x/trip');
+  expect(out).not.toMatch(/\n{3}|\[\[|\{\w+\}/); // no gap left by the empty check-in block, nothing unfilled
+});
+
+test('preview: every e-mail comes with its template, each locked line in it once', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto('/en/staff/settings/messages');
+  await expect(page.getByTestId('gm-group-email')).toBeVisible({ timeout: 60_000 });
+  for (const key of TEMPLATE_KEYS) {
+    for (const l of ['sk', 'en']) {
+      const p = await (await page.request.get(`/api/staff/guest-messages/preview?key=${key}&locale=${l}`)).json();
+      expect(p.template?.key, `${key} ${l}`).toBe(key);
+      expect(blockProblems(key, p.template.defaultBody), `${key} ${l}`).toEqual({ missing: [], doubled: [] });
+      expect(p.text, `${key} ${l}`).not.toMatch(/\[\[|\{\w+\}/);
+    }
+  }
 });
 
 test.describe('editor (211)', () => {

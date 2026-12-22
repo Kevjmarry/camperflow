@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { OWN_TEXT_LOCALES, SWITCHABLE, type EmailKey } from '@/lib/guestMessages/settings'
 import {
-  BODY_MAX, SUBJECT_MAX, TEMPLATE_BLOCKS, TEMPLATE_PLACEHOLDERS, blockProblems, blockToken, protectBlocks, restoreBlocks,
+  BODY_MAX, SUBJECT_MAX, TEMPLATE_BLOCKS, TEMPLATE_FIELDS, blockProblems, blockToken, protectBlocks, restoreBlocks,
   type BlockKey, type TemplateKey,
 } from '@/lib/guestMessages/templates'
 import type { SettingRow } from './GuestMessageEditor'
@@ -34,7 +34,7 @@ export default function GuestMessageTemplateEditor({ companyId, messageKey, lang
   const switchable = SWITCHABLE.includes(messageKey as EmailKey)
   const blocks = TEMPLATE_BLOCKS[messageKey]
   const label = (b: BlockKey) => `⟦${tb(b)}⟧`
-  const toDisplay = (s: string) => s.replace(/\[\[([a-z]+)\]\]/g, (m, k: string) => ((blocks as readonly string[]).includes(k) ? label(k as BlockKey) : m))
+  const toDisplay = (s: string) => s.replace(/\[\[([a-z_]+)\]\]/g, (m, k: string) => ((blocks as readonly string[]).includes(k) ? label(k as BlockKey) : m))
   const toStore = (s: string) => blocks.reduce((acc, b) => acc.split(label(b)).join(blockToken(b)), s)
 
   const r = row as Record<string, unknown> | null
@@ -244,7 +244,7 @@ export default function GuestMessageTemplateEditor({ companyId, messageKey, lang
             value={toDisplay(bodyStore)} onChange={(e) => change({ body: toStore(e.target.value) })} style={{ resize: 'vertical', lineHeight: 1.5 }} />
           <p style={helper}>
             {t('wholeHelp', { count: bodyStore.length, max: BODY_MAX })}{' '}
-            {TEMPLATE_PLACEHOLDERS.map((p) => `{${p}}`).join(' ')}
+            {TEMPLATE_FIELDS[messageKey].map((p) => `{${p}}`).join(' ')}
           </p>
           {broken && (
             <div role="alert" data-testid={`gm-blocks-${messageKey}`} style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: 'var(--space-2)', borderRadius: '8px', background: 'rgb(var(--danger) / 0.08)' }}>

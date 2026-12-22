@@ -7478,7 +7478,21 @@
       "hold": "Dates held for 48 hours",
       "terms": "T&C attached",
       "note": "Your note",
-      "checkin": "Check-in link"
+      "checkin": "Check-in link",
+      "payments": "Payment amounts and due dates",
+      "bank": "How to pay (bank details or cash)",
+      "notes": "Deposit and invoice notes",
+      "portal": "Trip page link",
+      "received": "Amount received",
+      "invoice": "Invoice note",
+      "pickup": "Pickup date",
+      "when": "Pickup time and place",
+      "trip": "Trip page link",
+      "contact": "How to reach you",
+      "voucher_pay": "Voucher amount and number",
+      "card": "Card payment link",
+      "delivery": "How the voucher is delivered",
+      "voucher": "Voucher value, expiry and code"
     }
   },
   "renewalReminderEmail": {

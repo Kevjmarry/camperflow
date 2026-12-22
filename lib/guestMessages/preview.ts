@@ -1,14 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getTranslations } from 'next-intl/server'
-import { requestReceivedParts, requestAnswerParts, renderParts, defaultBodyWithOwn, type EmailParts } from '@/lib/booking/requestEmails'
-import type { BlockValues, TemplateKey, TemplateValues } from './templates'
-import { pickupReminderEmail } from '@/lib/booking/pickupReminder'
-import { checkinLinkEmail } from '@/lib/guest/checkinEmail'
+import { requestReceivedParts, requestAnswerParts } from '@/lib/booking/requestEmails'
+import { renderParts, defaultBodyWithOwn, type BlockValues, type EmailParts, type TemplateKey, type TemplateValues } from './templates'
+import { pickupReminderParts } from '@/lib/booking/pickupReminder'
+import { checkinLinkParts } from '@/lib/guest/checkinEmail'
 import { checkinUrl } from '@/lib/guest/checkin'
-import { signedContractEmail } from '@/lib/contracts/audit'
-import { paymentRequestMail, paymentReceivedMail, invoiceMail, guestPortalUrl, type PaymentContext, type PaymentRow } from '@/lib/payments/server'
+import { signedContractParts } from '@/lib/contracts/audit'
+import { paymentRequestParts, paymentReceivedParts, invoiceParts, guestPortalUrl, type PaymentContext, type PaymentRow } from '@/lib/payments/server'
 import { TERMS_COLUMNS, termsFrom } from '@/lib/payments/terms'
-import { loadVoucherCompany, voucherPaymentMail, voucherMail, type VoucherRow } from '@/lib/vouchers/server'
+import { loadVoucherCompany, voucherPaymentParts, voucherParts, type VoucherRow } from '@/lib/vouchers/server'
 import { buildGuestMessage } from '@/lib/notifications/sendPush'
 import { reminderMessage } from '@/lib/whatsapp/reminderDefaults'
 import { replaceTemplatePlaceholders } from '@/lib/whatsapp/replaceTemplatePlaceholders'
@@ -132,24 +132,29 @@ async function buildBase(
         replyTo: null, invoiceEmail: null, vanDeposit: null, payments: [payment],
       }
       const t = await getTranslations({ locale, namespace: 'paymentEmail' })
-      if (key === 'payment_received') return paymentReceivedMail(t, ctx, payment, total / 2)
-      if (key === 'invoice') return invoiceMail(t, ctx, payment)
-      const m = paymentRequestMail(t, ctx, payment, origin, { reminder: key === 'payment_reminder' })
-      return { subject: m.subject, text: m.text }
+      const parts = key === 'payment_received' ? paymentReceivedParts(t, ctx, payment, total / 2)
+        : key === 'invoice' ? invoiceParts(t, ctx, payment)
+        : paymentRequestParts(t, ctx, payment, origin, { reminder: key === 'payment_reminder' }).parts
+      return { ...renderParts(parts), parts }
     }
-    case 'contract_copy':
-      return signedContractEmail(locale, { name: guestName, booking: SAMPLE_CODE, company: companyName })
-    case 'checkin_link':
-      return await checkinLinkEmail({ locale, guestName, companyName, bookingNumber: SAMPLE_CODE, pickupDate: longDate(pickup), url: checkinUrl(origin, locale, SAMPLE_CODE, SAMPLE_TOKEN) })
+    case 'contract_copy': {
+      const parts = signedContractParts(locale, { name: guestName, booking: SAMPLE_CODE, company: companyName })
+      return { ...renderParts(parts), parts }
+    }
+    case 'checkin_link': {
+      const parts = await checkinLinkParts({ locale, guestName, companyName, bookingNumber: SAMPLE_CODE, pickupDate: longDate(pickup), url: checkinUrl(origin, locale, SAMPLE_CODE, SAMPLE_TOKEN) })
+      return { ...renderParts(parts), parts }
+    }
     case 'pickup_reminder': {
       const t = await getTranslations({ locale, namespace: 'pickupReminderEmail' })
       const time = str(settings.pickup_time).slice(0, 5) || null
-      return pickupReminderEmail((k, v) => t(k, v), {
+      const parts = pickupReminderParts((k, v) => t(k, v), {
         guestName, companyName, vehicleName,
         pickupDate: new Date(`${pickup}T12:00:00Z`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
         pickupTime: time, address: str(c?.address) || null, phone: str(settings.contact_phone) || null,
-        tripUrl, checkinUrl: checkinUrl(origin, locale, SAMPLE_CODE, SAMPLE_TOKEN),
+        tripUrl, checkinUrl: checkinUrl(origin, locale, SAMPLE_CODE, SAMPLE_TOKEN), bookingNumber: SAMPLE_CODE,
       })
+      return { ...renderParts(parts), parts }
     }
     case 'voucher_payment':
     case 'voucher_sent': {
@@ -162,9 +167,8 @@ async function buildBase(
         invoice_status: 'none', created_at: new Date().toISOString(), cancelled_at: null, note: null,
       }
       const t = await getTranslations({ locale, namespace: 'voucherEmail' })
-      if (key === 'voucher_sent') return voucherMail(t, v, co)
-      const m = voucherPaymentMail(t, v, co, null)
-      return { subject: m.subject, text: m.text }
+      const parts = key === 'voucher_sent' ? voucherParts(t, v, co) : voucherPaymentParts(t, v, co, null).parts
+      return { ...renderParts(parts), parts }
     }
     case 'wa_pre_arrival':
     case 'wa_return_prep':
