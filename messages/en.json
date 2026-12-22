@@ -3602,7 +3602,9 @@
     "clearDates": "Clear dates",
     "startAgain": "Or tap any day to start again.",
     "chosenNights": "{count, plural, one {# night} other {# nights}}",
-    "chosenDays": "{count, plural, one {# day} other {# days}}"
+    "chosenDays": "{count, plural, one {# day} other {# days}}",
+    "timelinePrevWeek": "Previous week",
+    "timelineNextWeek": "Next week"
   },
   "staffPricing": {
     "title": "Pricing",
