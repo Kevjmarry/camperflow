@@ -22,10 +22,11 @@ BEGIN
   IF v_n <> 1 THEN RAISE EXCEPTION 'demo_restore: table list end found % times (already applied?)', v_n; END IF;
   v_new := replace(v_new, $q$'customer_offer_sends'$q$, $q$'customer_offer_sends', 'staff_unavailability'$q$);
 
-  -- 2. Days off only for Alpine staff.
-  SELECT count(*) INTO v_n FROM regexp_matches(v_new, '-- Checklist items only for checklists in the snapshot\.', 'g');
+  -- 2. Days off only for Alpine staff, just before the checklist-items check (the live definition
+  --    has no comments, so the anchor is that check's first line).
+  SELECT count(*) INTO v_n FROM regexp_matches(v_new, $q$IF p_snapshot \? 'checklist_instance_items' AND EXISTS \($q$, 'g');
   IF v_n <> 1 THEN RAISE EXCEPTION 'demo_restore: checklist check found % times', v_n; END IF;
-  v_new := replace(v_new, '  -- Checklist items only for checklists in the snapshot.', $q$  -- [207] Days off only for Alpine staff profiles (staff profiles are not part of the reset).
+  v_new := replace(v_new, $q$  IF p_snapshot ? 'checklist_instance_items' AND EXISTS ($q$, $q$  -- [207] Days off only for Alpine staff profiles (staff profiles are not part of the reset).
   IF p_snapshot ? 'staff_unavailability' AND EXISTS (
        SELECT 1 FROM jsonb_array_elements(p_snapshot -> 'staff_unavailability') r
         WHERE NOT EXISTS (SELECT 1 FROM public.staff_profiles sp
@@ -35,7 +36,7 @@ BEGIN
                  WHERE sp.profile_id = (r ->> 'decided_by')::uuid AND sp.company_id = c_alpine))) THEN
     RAISE EXCEPTION 'invalid_input: days off for staff outside Alpine' USING ERRCODE = '22023';
   END IF;
-  -- Checklist items only for checklists in the snapshot.$q$);
+  IF p_snapshot ? 'checklist_instance_items' AND EXISTS ($q$);
 
   EXECUTE v_new;
 END;
