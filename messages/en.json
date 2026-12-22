@@ -3521,7 +3521,9 @@
         "priceNights": "{n} nights at {price} per night.",
         "priceDays": "{n} days at {price} per day.",
         "plain": "these dates are reserved for you to request."
-      }
+      },
+      "seePhotos": "See photos ({count})",
+      "hidePhotos": "Hide photos"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",
@@ -3879,7 +3881,24 @@
         "empty": "No paid extras yet."
       },
       "categoriesOptional": "Categories (optional)",
-      "categoriesHelp": "Groups the extras in the booking widget, e.g. Comfort or Outdoor."
+      "categoriesHelp": "Groups the extras in the booking widget, e.g. Comfort or Outdoor.",
+      "gallery": {
+        "title": "More photos",
+        "helper": "Up to {max} more photos for the booking widget; guests open them with \"See photos\". Captions are translated automatically.",
+        "add": "Add photos",
+        "count": "{n} of {max}",
+        "captionPlaceholder": "Caption (optional)",
+        "up": "Move up",
+        "down": "Move down",
+        "remove": "Remove",
+        "saved": "Saved",
+        "removed": "Photo removed",
+        "savedTranslated": "Saved and translated",
+        "translateFailed": "Saved; the translation failed. Edit the caption again later.",
+        "full": "8 photos is the most.",
+        "invalid": "Use a JPEG, PNG or WebP picture.",
+        "failed": "The photos could not be saved."
+      }
     },
     "stock": {
       "title": "Stock and availability",

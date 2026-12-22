@@ -3521,7 +3521,9 @@
         "priceNights": "{n} nocy po {price} za noc.",
         "priceDays": "{n} dni po {price} za dzień.",
         "plain": "ten termin możesz zamówić tylko Ty."
-      }
+      },
+      "seePhotos": "Zobacz zdjęcia ({count})",
+      "hidePhotos": "Ukryj zdjęcia"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",
@@ -3879,7 +3881,24 @@
         "empty": "Jeszcze brak płatnych dodatków."
       },
       "categoriesOptional": "Kategorie (opcjonalnie)",
-      "categoriesHelp": "Grupują dodatki w widżecie rezerwacji, np. Komfort lub Na zewnątrz."
+      "categoriesHelp": "Grupują dodatki w widżecie rezerwacji, np. Komfort lub Na zewnątrz.",
+      "gallery": {
+        "title": "Więcej zdjęć",
+        "helper": "Do {max} dodatkowych zdjęć w widżecie rezerwacji; goście otwierają je przez „Zobacz zdjęcia”. Podpisy tłumaczą się automatycznie.",
+        "add": "Dodaj zdjęcia",
+        "count": "{n} z {max}",
+        "captionPlaceholder": "Podpis (opcjonalnie)",
+        "up": "Przesuń wyżej",
+        "down": "Przesuń niżej",
+        "remove": "Usuń",
+        "saved": "Zapisano",
+        "removed": "Zdjęcie usunięte",
+        "savedTranslated": "Zapisano i przetłumaczono",
+        "translateFailed": "Zapisano; tłumaczenie się nie udało. Edytuj podpis później ponownie.",
+        "full": "Najwyżej 8 zdjęć.",
+        "invalid": "Użyj obrazu JPEG, PNG lub WebP.",
+        "failed": "Nie udało się zapisać zdjęć."
+      }
     },
     "stock": {
       "title": "Stan i dostępność",
