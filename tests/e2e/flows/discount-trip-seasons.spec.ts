@@ -128,6 +128,31 @@ test('database: seasons only on codes, only the company\'s own; the code check s
   for (const d of ((pub.data as { discounts?: { season_ids?: string[] }[] } | null)?.discounts ?? [])) expect(Array.isArray(d.season_ids)).toBe(true);
 });
 
+test('database: deleting several seasons at once drops them from a code; adding a foreign season is still refused (205)', async () => {
+  const two = await db.from('rate_seasons').insert([
+    { company_id: DEMO_COMPANY_ID, name: `${SEASON}-del-a`, start_date: '2098-08-01', end_date: '2098-08-10' },
+    { company_id: DEMO_COMPANY_ID, name: `${SEASON}-del-b`, start_date: '2098-08-11', end_date: '2098-08-20' },
+  ]).select('id');
+  expect(two.error).toBeNull();
+  const ids = (two.data ?? []).map((r) => r.id as string);
+  const code = await db.from('discounts').insert({
+    company_id: DEMO_COMPANY_ID, name: `${NAME} multi`, kind: 'code', code: `${CODE}M`.slice(0, 30), value_type: 'percent', value: 5,
+    season_ids: [...ids, seasonId],
+  }).select('id').single();
+  expect(code.error).toBeNull();
+  const id = code.data!.id as string;
+  // One statement deletes both seasons (what a demo reset or a data clean-up does).
+  const del = await db.from('rate_seasons').delete().eq('company_id', DEMO_COMPANY_ID).in('id', ids);
+  expect(del.error).toBeNull();
+  const after = await db.from('discounts').select('season_ids').eq('id', id).eq('company_id', DEMO_COMPANY_ID).single();
+  expect(after.data!.season_ids).toEqual([seasonId]);
+  // Adding a season that isn't the company's is still refused on update.
+  const foreign = await db.from('discounts').update({ season_ids: [seasonId, '00000000-0000-4000-8000-000000000205'] })
+    .eq('id', id).eq('company_id', DEMO_COMPANY_ID);
+  expect(foreign.error).not.toBeNull();
+  expect((await db.from('discounts').delete().eq('id', id).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
+});
+
 const send = async (page: import('@playwright/test').Page, from: string, to: string, tag: string) => {
   const termsDocumentId = await demoTermsId(db);
   const res = await page.request.post('/api/widget/request', {
