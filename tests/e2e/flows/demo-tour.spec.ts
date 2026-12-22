@@ -53,7 +53,8 @@ test('the demo photos exist: the Laika and the pickup ID photos', async ({ reque
   const db = (await demoStaffClient()).client;
   const paths = [...new Set([...JSON.stringify(payload).matchAll(/"(aa8c5a35-8c06-4dee-8c13-7b3523f549d2\/[^"]+\.(?:jpe?g|png|webp))"/g)].map((m) => m[1]))]
     .filter((p) => !p.includes('/contracts/')) // contract files: booking-documents, checked in demo-reset.spec
-    .filter((p) => !payload.extras.some((e) => e.photo_path === p)); // extras photos: extra-photos bucket, checked below
+    .filter((p) => !payload.extras.some((e) => e.photo_path === p)) // extras photos: extra-photos bucket, checked below
+    .filter((p) => !(payload.booking_charges ?? []).some((c) => c.photo_path === p)); // package photos (208): extra-photos too
   expect(paths.length).toBeGreaterThan(10);
   const ids = paths.filter((p) => p.includes('/pickup/id/'));
   expect(ids.length).toBe(4);
@@ -64,8 +65,8 @@ test('the demo photos exist: the Laika and the pickup ID photos', async ({ reque
     expect(error, p).toBeNull();
     expect((await request.head(data!.signedUrl)).status(), p).toBe(200);
   }
-  // Extras photos (public bucket).
-  for (const e of payload.extras.filter((x) => x.photo_path)) {
+  // Extras and package photos (public bucket).
+  for (const e of [...payload.extras, ...(payload.booking_charges ?? [])].filter((x) => x.photo_path)) {
     const url = db.storage.from('extra-photos').getPublicUrl(String(e.photo_path)).data.publicUrl;
     expect((await request.head(url)).status(), String(e.photo_path)).toBe(200);
   }

@@ -276,7 +276,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (!list?.length) return null
     const open = openGallery === key
     return (
-      <span style={{ display: 'block' }}>
+      // minWidth 0 / width 100%: the photo row scrolls inside the form instead of widening it (iPhone).
+      <span style={{ display: 'block', minWidth: 0, width: '100%', maxWidth: '100%' }}>
         <button type="button" data-testid={`${testId}-toggle`} aria-expanded={open}
           onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpenGallery(open ? null : key) }}
           style={{ padding: 0, border: 'none', background: 'none', color: `rgb(${brandRgb})`, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
@@ -284,7 +285,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </button>
         {open && (
           <span data-testid={testId} onClick={(e) => { e.preventDefault(); e.stopPropagation() }}
-            style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '6px 0', maxWidth: '100%', WebkitOverflowScrolling: 'touch' }}>
+            style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '6px 0', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', WebkitOverflowScrolling: 'touch' }}>
             {list.map((g) => {
               const caption = localName(g.caption_i18n ?? null, locale)
               return (
@@ -617,7 +618,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
               const hasPhotos = !!p.photo_path || p.items.some(i => partPhoto(i.catalog_extra_id))
               const panelOpen = openIncluded === p.id
               return (
-                <div key={p.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div key={p.id} style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
                 <label data-unavailable={packageOut(p.id) ? 'true' : 'false'}
                   style={{ display: 'flex', gap: 8, fontSize: 14, cursor: packageOut(p.id) && chosenPackage !== p.id ? 'not-allowed' : 'pointer', alignItems: 'flex-start', opacity: packageOut(p.id) ? 0.6 : 1 }}>
                   <input type="radio" name="wf-package" id={`wf-package-${p.id}`} data-testid={`package-${p.id}`}
@@ -634,7 +635,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                   </span>
                 </label>
                 {p.photo_path && bigPhoto(`p:${p.id}`, p.photo_path)}
-                {p.gallery?.length ? <span style={{ marginLeft: 26 }}>{gallery(`gp:${p.id}`, p.gallery, `package-gallery-${p.id}`)}</span> : null}
+                {p.gallery?.length ? <span style={{ display: 'block', marginLeft: 26, minWidth: 0, maxWidth: 'calc(100% - 26px)' }}>{gallery(`gp:${p.id}`, p.gallery, `package-gallery-${p.id}`)}</span> : null}
                 {hasPhotos && (
                   <button type="button" data-testid={`package-included-${p.id}`} aria-expanded={panelOpen}
                     onClick={() => setOpenIncluded(panelOpen ? null : p.id)}
@@ -715,7 +716,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                       data-blocked={blocked ? 'true' : 'false'} data-included={inc > 0 ? String(inc) : undefined}
                       style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, opacity: blocked ? 0.6 : 1 }}>
                       {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 48, `extra-photo-${x.catalog_extra_id}`)}
-                      <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14, flex: 1 }}>
+                      <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14, flex: 1, minWidth: 0 }}>
                         {extraNames[x.catalog_extra_id]}
                         {x.per_person && <span style={{ fontSize: 12, color: '#888' }}> · {t('request.perGuest')}</span>}
                         {desc && <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{desc}</span>}

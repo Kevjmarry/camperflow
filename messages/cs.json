@@ -3602,7 +3602,9 @@
     "clearDates": "Zrušit data",
     "startAgain": "Nebo klepněte na libovolný den a začněte znovu.",
     "chosenNights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
-    "chosenDays": "{count, plural, one {# den} few {# dny} other {# dní}}"
+    "chosenDays": "{count, plural, one {# den} few {# dny} other {# dní}}",
+    "timelinePrevWeek": "Předchozí týden",
+    "timelineNextWeek": "Další týden"
   },
   "staffPricing": {
     "title": "Ceník",

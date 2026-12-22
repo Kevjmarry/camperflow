@@ -3602,7 +3602,9 @@
     "clearDates": "Wyczyść daty",
     "startAgain": "Albo kliknij dowolny dzień, aby zacząć od nowa.",
     "chosenNights": "{count, plural, one {# noc} few {# noce} other {# nocy}}",
-    "chosenDays": "{count, plural, one {# dzień} other {# dni}}"
+    "chosenDays": "{count, plural, one {# dzień} other {# dni}}",
+    "timelinePrevWeek": "Poprzedni tydzień",
+    "timelineNextWeek": "Następny tydzień"
   },
   "staffPricing": {
     "title": "Cennik",
