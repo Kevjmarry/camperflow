@@ -172,6 +172,14 @@ test('the request through the link uses its price and closes the link', async ({
   expect(row!.request_id).toBe(requestId);
   expect((await anon.rpc('get_stay_offer', { p_company_id: DEMO_COMPANY_ID, p_token: token })).data).toBeNull();
 
+  // Requests shows it came through a personal link, and suggests the link's price (not blocked by the minimum).
+  await page.goto(`/${LOCALE}/staff/requests`);
+  const card = page.getByTestId(`request-card-${requestId}`);
+  await expect(card).toBeVisible({ timeout: 60_000 });
+  await expect(card.getByTestId('request-stay')).toContainText('Personal link');
+  await expect(card.getByTestId('request-stay')).toContainText('(set on the link)');
+  await expect(card.getByTestId('confirm-price')).toHaveValue(Number(req!.estimated_total).toFixed(2));
+
   // The used link opens the normal widget: no offer line.
   await page.goto(linkPath);
   await page.getByRole('button', { name: 'Request booking' }).first().click();

@@ -11,6 +11,7 @@ import PageContainer from "@/components/PageContainer";
 import BackLink from "@/components/staff/BackLink";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
+import { holdPhrase } from "@/lib/booking/holdTime";
 
 type Vehicle = { id: string; name: string; registration: string };
 
@@ -21,6 +22,7 @@ export default function AddonsPage() {
   const { company, loading: themeLoading } = useTheme();
   const t = useTranslations("staffCompany");
   const ta = useTranslations("addonsPage");
+  const tHold = useTranslations("holdTime");
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -43,6 +45,7 @@ export default function AddonsPage() {
   // Availability Widget fields
   const [widgetPublicEnabled, setWidgetPublicEnabled] = useState(false);
   const [bookingRequestsEnabled, setBookingRequestsEnabled] = useState(false);
+  const [requestHoldHours, setRequestHoldHours] = useState(48); // 215
   const [widgetVehicleIds, setWidgetVehicleIds] = useState<string[]>([]);
   const [widgetRequestEmail, setWidgetRequestEmail] = useState('');
   const [widgetShowHeader, setWidgetShowHeader] = useState(true);
@@ -79,7 +82,7 @@ export default function AddonsPage() {
       const [{ data: settings }, { data: addons }, { data: vehicleRows }] = await Promise.all([
         supabase
           .from("company_settings")
-          .select("review_request_reminders_enabled, review_request_whatsapp_template, google_review_url, widget_public_enabled, widget_vehicle_ids, widget_request_email, widget_show_header, widget_header_title, widget_header_subtitle, booking_requests_enabled")
+          .select("review_request_reminders_enabled, review_request_whatsapp_template, google_review_url, widget_public_enabled, widget_vehicle_ids, widget_request_email, widget_show_header, widget_header_title, widget_header_subtitle, booking_requests_enabled, request_hold_hours")
           .eq("id", company.id)
           .maybeSingle(),
         supabase
@@ -99,6 +102,7 @@ export default function AddonsPage() {
         setGoogleReviewUrl((settings as any).google_review_url ?? '');
         setWidgetPublicEnabled((settings as any).widget_public_enabled ?? false);
         setBookingRequestsEnabled((settings as any).booking_requests_enabled ?? false);
+        setRequestHoldHours((settings as any).request_hold_hours ?? 48);
         setWidgetVehicleIds((settings as any).widget_vehicle_ids ?? []);
         setWidgetRequestEmail((settings as any).widget_request_email ?? '');
         setWidgetShowHeader((settings as any).widget_show_header ?? true);
@@ -161,6 +165,7 @@ export default function AddonsPage() {
         .update({
           widget_public_enabled:    widgetPublicEnabled,
           booking_requests_enabled: bookingRequestsEnabled,
+          request_hold_hours:       requestHoldHours,
           widget_vehicle_ids:       widgetVehicleIds.length > 0 ? widgetVehicleIds : null,
           widget_request_email:     widgetRequestEmail.trim() || null,
           widget_show_header:       widgetShowHeader,
@@ -495,6 +500,22 @@ export default function AddonsPage() {
                       {ta("widget.acceptRequestsHelper")}
                       {!onlineBookingEnabled && " Part of the Online booking add-on, which is not enabled for this company."}
                     </p>
+                    {/* 215: how long a request holds its dates */}
+                    <label style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)", marginTop: "var(--space-2)", marginLeft: "calc(16px + var(--space-3))", fontSize: "14px", color: "rgb(var(--text))" }}>
+                      {ta("widget.holdLabel")}
+                      <select
+                        className="input"
+                        data-testid="request-hold-hours"
+                        value={requestHoldHours}
+                        onChange={(e) => setRequestHoldHours(Number(e.target.value))}
+                        disabled={!isAdmin || !onlineBookingEnabled}
+                        style={{ width: "auto", minHeight: 36 }}
+                      >
+                        {[24, 48, 72, 120, 168].map((h) => (
+                          <option key={h} value={h}>{holdPhrase(tHold, h)}</option>
+                        ))}
+                      </select>
+                    </label>
                   </div>
 
                   {/* Vehicle selection */}

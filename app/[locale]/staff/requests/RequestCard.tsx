@@ -86,11 +86,13 @@ interface Props {
   flagged?: { do_not_contact_reason: string | null } | null;
   /** The guest is a friends & family client (migration 179): the booking will be a free stay. */
   family?: boolean;
+  /** Sent through a personal short-stay link (migration 213): its own price per night/day, if set. */
+  stay?: { unit_price: number | null } | null;
 }
 
 const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
-export default function RequestCard({ req, locale, isAdmin, vehicleName, extraName, pricing, currency, onDone, flagged, family }: Props) {
+export default function RequestCard({ req, locale, isAdmin, vehicleName, extraName, pricing, currency, onDone, flagged, family, stay }: Props) {
   const t = useTranslations("staffRequests");
   const [confirmDialog, askConfirm] = useConfirm();
   const src = sourceLabel(req.attribution);
@@ -98,7 +100,9 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   // Today's price for the same request, with the shared calculator.
   // Locations (194): the one-way fee stored with the request joins today's price.
   const q = pricing
-    ? quote({ ...pricing, oneWayFee: req.one_way_fee != null ? Number(req.one_way_fee) : null }, {
+    ? quote({ ...pricing, oneWayFee: req.one_way_fee != null ? Number(req.one_way_fee) : null,
+        // 213: a personal short-stay link prices its own van and dates (no minimum, its own price).
+        stayOffer: stay ? { vehicleId: req.vehicle_id, pickupDate: req.pickup_date, returnDate: req.return_date, unitPrice: stay.unit_price == null ? null : Number(stay.unit_price) } : null }, {
         vehicleId: req.vehicle_id, pickupDate: req.pickup_date, returnDate: req.return_date, extras: req.extras, packageId: req.package_id,
         adults: req.adults ?? null, children: req.children ?? null, packageSkip: req.package_skip ?? [], discountPercent: req.discount_percent ?? null,
         // A fixed-amount company discount (172) keeps its amount; a % one is in discount_percent.
@@ -282,6 +286,14 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         <div style={row} data-testid="request-discount-part" data-inside={discountPart.inside} data-total={discountPart.total}>
           <span style={muted} />
           <span style={{ color: "#b45309" }}>{t("discount.seasonPart", { inside: discountPart.inside, total: discountPart.total, unit: pricing?.unit ?? "night" })}</span>
+        </div>
+      )}
+      {stay && (
+        <div style={row} data-testid="request-stay">
+          <span style={muted}>{t("stay.label")}</span>
+          <span>{stay.unit_price != null
+            ? t(pricing?.unit === "day" ? "stay.perDay" : "stay.perNight", { price: money(Number(stay.unit_price)) })
+            : t("stay.normal")}</span>
         </div>
       )}
       {req.discount_percent != null && !req.discount_name && (

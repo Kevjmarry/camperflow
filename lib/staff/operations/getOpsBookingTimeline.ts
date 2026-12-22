@@ -1,4 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
+import { loadTimelineRequests } from '@/lib/staff/timelineRequests'
+import type { TimelineRequest } from '@/components/staff/operations/OperationsBookingTimeline'
 import { getDemoToday } from '@/lib/helpers/demoDate'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -35,6 +37,7 @@ export interface OpsTimelineData {
   vehicles: OpsTimelineVehicle[]
   bookings: OpsTimelineBooking[]
   vehicleBlocks: OpsTimelineVehicleBlock[]
+  requests?: TimelineRequest[]
   companyTimezone: string
   today: string // ISO string — frozen for demo company, real clock for others
   companyId: string
@@ -129,6 +132,7 @@ export async function getOpsBookingTimeline(): Promise<OpsTimelineData> {
 
   // Sold / archived vans are left off the timeline, unless a booking in the window still
   // sits on them (so no booking disappears from view).
+  const requests = await loadTimelineRequests(supabase, companyId)
   const bookedIds = new Set((bookings ?? []).map((b) => b.vehicle_id))
   return {
     vehicles: (vehicles ?? [])
@@ -147,6 +151,7 @@ export async function getOpsBookingTimeline(): Promise<OpsTimelineData> {
         status: b.operational_status ?? b.booking_status ?? 'draft',
       })),
     vehicleBlocks,
+    requests,
     companyTimezone,
     today: now.toISOString(),
     companyId,

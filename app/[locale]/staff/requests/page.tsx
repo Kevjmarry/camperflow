@@ -16,6 +16,7 @@ import GuestReportsInbox from "@/components/staff/GuestReportsInbox";
 import { findFlaggedClient, type FlaggedClient } from "@/lib/customers/flagMatch";
 import AddonLocked from "@/components/staff/billing/AddonLocked";
 import StayLinks from "@/components/staff/StayLinks";
+import { cleanHoldHours, holdPhrase } from "@/lib/booking/holdTime";
 
 // Booking system PR 6: the staff inbox for booking requests from the widget.
 // Everyone in the company can see requests; admins (or can_manage) confirm or decline them.
@@ -25,6 +26,7 @@ const TABS: Tab[] = ["pending", "confirmed", "declined", "expired"];
 
 export default function RequestsPage() {
   const t = useTranslations("staffRequests");
+  const tHold = useTranslations("holdTime");
   const params = useParams();
   const locale = (params.locale as string) || "en";
   const router = useRouter();
@@ -40,8 +42,11 @@ export default function RequestsPage() {
   const [vehicles, setVehicles] = useState<{ id: string; name: string; registration: string | null }[]>([]);
   const [catalog, setCatalog] = useState<ExtraCatalogItem[]>([]);
   const [currency, setCurrency] = useState("EUR");
+  const [holdHours, setHoldHours] = useState(48); // company hold time (215)
   const [pricing, setPricing] = useState<PricingData | null>(null);
   const [flash, setFlash] = useState("");
+  // Requests sent through a personal short-stay link (migration 213), by request id.
+  const [stays, setStays] = useState<Record<string, { unit_price: number | null }>>({});
 
   useEffect(() => {
     const init = async () => {
@@ -61,23 +66,26 @@ export default function RequestsPage() {
 
   const load = async () => {
     if (!company?.id) return;
-    const [reqRes, vehRes, setRes, pricingData, dncRes, famRes] = await Promise.all([
+    const [reqRes, vehRes, setRes, pricingData, dncRes, famRes, stayRes] = await Promise.all([
       supabase.from("booking_requests").select("*, terms_acceptances(accepted_at, emailed_at, legal_documents(version, locale, title)), rebook_booking:bookings!rebook_booking_id(booking_number), voucher:vouchers!voucher_id(number), pickup_site:company_locations!pickup_location_id(name), return_site:company_locations!return_location_id(name), discount:discounts!discount_id(season_ids)").eq("company_id", company.id).order("created_at", { ascending: false }).limit(300),
       supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id),
-      supabase.from("company_settings").select("extras_catalog, booking_currency").eq("id", company.id).maybeSingle(),
+      supabase.from("company_settings").select("extras_catalog, booking_currency, request_hold_hours").eq("id", company.id).maybeSingle(),
       loadPricingData(supabase, company.id),
       // Kevin #7: clients a manager flagged "don't rent / don't contact" (migration 145).
       supabase.from("customers").select("email, phone, do_not_contact_reason").eq("company_id", company.id).not("do_not_contact_at", "is", null),
       supabase.from("customers").select("email, phone, do_not_contact_reason").eq("company_id", company.id).not("friends_family_at", "is", null),
+      supabase.from("stay_offers").select("request_id, unit_price").eq("company_id", company.id).not("request_id", "is", null),
     ]);
     if (reqRes.error) setError(reqRes.error.message);
     setRequests((reqRes.data ?? []) as RequestRow[]);
     setVehicles(vehRes.data ?? []);
     setCatalog(((setRes.data?.extras_catalog ?? []) as ExtraCatalogItem[]) || []);
     setCurrency(setRes.data?.booking_currency ?? "EUR");
+    setHoldHours(cleanHoldHours((setRes.data as { request_hold_hours?: number } | null)?.request_hold_hours));
     setPricing(pricingData);
     setFlagged((dncRes.data ?? []) as FlaggedClient[]);
     setFamily((famRes.data ?? []) as FlaggedClient[]);
+    setStays(Object.fromEntries((stayRes.data ?? []).map((x) => [x.request_id as string, { unit_price: x.unit_price as number | null }])));
     setLoading(false);
   };
 
@@ -116,7 +124,7 @@ export default function RequestsPage() {
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
             <div>
               <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
-              <p style={helper}>{t("subtitle")}</p>
+              <p style={helper}>{t("subtitle", { hold: holdPhrase(tHold, holdHours) })}</p>
               {onlineBooking === false && (
                 <div style={{ marginTop: "var(--space-3)" }}><AddonLocked addon="online_booking" feature="requests" testId="requests-addon-off" /></div>
               )}
@@ -149,7 +157,7 @@ export default function RequestsPage() {
             {shown.map((r) => (
               <RequestCard key={`${r.id}-${r.status}`} req={r} locale={locale} isAdmin={isAdmin} vehicleName={vehicleName(r.vehicle_id)}
                 extraName={extraName} pricing={pricing} currency={currency} onDone={(text) => { setFlash(text); load(); }}
-                flagged={flagFor(r)} family={familyFor(r)} />
+                flagged={flagFor(r)} family={familyFor(r)} stay={stays[r.id] ?? null} />
             ))}
           </div>
         </div>

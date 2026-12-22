@@ -81,7 +81,7 @@ async function buildBase(
 ): Promise<GuestMessagePreview & { parts?: EmailParts }> {
   const [{ data: s }, { data: c }, { data: vans }] = await Promise.all([
     supabase.from('company_settings')
-      .select(`${TERMS_COLUMNS}, company_timezone, contact_phone, map_link, pickup_time, widget_vehicle_ids, pre_arrival_whatsapp_template, return_prep_whatsapp_template, review_request_whatsapp_template`)
+      .select(`${TERMS_COLUMNS}, company_timezone, contact_phone, map_link, pickup_time, widget_vehicle_ids, pre_arrival_whatsapp_template, return_prep_whatsapp_template, review_request_whatsapp_template, request_hold_hours`)
       .eq('id', companyId).maybeSingle(),
     supabase.from('companies').select('name, email, address').eq('id', companyId).maybeSingle(),
     supabase.from('vehicles').select('id, name').eq('company_id', companyId).eq('lifecycle_status', 'active').order('name'),
@@ -106,6 +106,7 @@ async function buildBase(
       const parts = await requestReceivedParts({
         companyName, vehicleName, pickupDate: pickup, returnDate: ret, guestName, guestEmail: 'guest@example.com',
         estimatedTotal: total, currency, locale, source: 'widget', termsTitle: null,
+        holdHours: Number(settings.request_hold_hours) || 48,
       })
       return { ...renderParts(parts), parts }
     }

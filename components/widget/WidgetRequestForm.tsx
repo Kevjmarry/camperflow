@@ -15,10 +15,11 @@ import { isPayInFull } from '@/lib/booking/payInFull'
 import { postWidgetEvent } from '@/lib/widget/events'
 import { getAttribution } from '@/lib/widget/attribution'
 import { depositFor, instantApplies } from '@/lib/booking/instant'
+import { cleanHoldHours, holdPhrase } from '@/lib/booking/holdTime'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
-// holds the dates for 48 hours and emails the company and the guest.
+// holds the dates for the company's hold time (215) and emails the company and the guest.
 
 interface FormVehicle {
   id: string
@@ -65,6 +66,7 @@ const DAY_MS = 86_400_000
 
 export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange, followVehicleId }: Props) {
   const t = useTranslations('widget')
+  const tHold = useTranslations('holdTime')
   const locale = useLocale()
   const brandRgb = hexToRgb(primaryColor)
 
@@ -93,6 +95,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [termsAccepted, setTermsAccepted] = useState(false) // T&C (migration 105): never pre-ticked
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [holdHours, setHoldHours] = useState(48) // the company's hold time (215), from the API
   const [submittedTest, setSubmittedTest] = useState(false) // sent through the staff test link (176)
   const [fellBack, setFellBack] = useState(false) // instant booking: card payment unavailable, sent as a request (190)
   const [error, setError] = useState('')
@@ -439,6 +442,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       } else if (res.ok) {
         setSubmitted(true)
         setSubmittedTest(data.test === true)
+        setHoldHours(cleanHoldHours(data.holdHours))
         setFellBack(data.instantFallback === true)
         // A staff test request is not a real lead: no "request sent" event for the website's analytics.
         if (data.test !== true) postWidgetEvent('request_sent', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate, value: data.estimatedTotal, currency: data.currency })
@@ -481,7 +485,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         borderRadius: 8, fontSize: 14, color: '#282828', lineHeight: 1.6,
       }}>
         <div style={{ fontWeight: 600, marginBottom: 4, fontSize: 15 }}>{t('request.successTitle')}</div>
-        {submittedTest ? <span data-testid="request-success-test">{t('request.testSuccess')}</span> : t('request.successMessage')}
+        {submittedTest ? <span data-testid="request-success-test">{t('request.testSuccess')}</span> : t('request.successMessage', { hold: holdPhrase(tHold, holdHours) })}
         {fellBack && <div data-testid="instant-fallback" style={{ marginTop: 8, fontSize: 13 }}>{t('instant.fallback')}</div>}
       </div>
     )
