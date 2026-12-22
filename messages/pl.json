@@ -3511,7 +3511,11 @@
         "dic": "NIP",
         "ic_dph": "NIP UE (VAT)",
         "nameRequired": "Podaj nazwę firmy albo odznacz \"Rezerwuję dla firmy\"."
-      }
+      },
+      "whatsIncluded": "Co zawiera?",
+      "whatsIncludedHide": "Ukryj zawartość pakietu",
+      "photoEnlarge": "Pokaż większe zdjęcie",
+      "photoClose": "Zamknij zdjęcie"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",
@@ -3775,7 +3779,9 @@
         "unlimitedKm": "Daje nielimitowane km",
         "seasons": "Tylko gdy odbiór wypada w tych sezonach (nic nie zaznaczone = cały rok)",
         "help": "Puste = bez limitu. Goście, których pobyt jest poza tym zakresem nocy, nie widzą tej pozycji."
-      }
+      },
+      "packagePhoto": "Zdjęcie pakietu",
+      "packagePhotoHelper": "Goście zobaczą je w widżecie rezerwacji obok pakietu i w części „Co zawiera?”. Każdy element pokazuje zdjęcie swojego dodatku (Dodatki → Zdjęcie)."
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow.",
     "catalog": {

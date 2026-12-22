@@ -243,6 +243,26 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     setExtras((prev) => Object.fromEntries(Object.entries(prev).map(([id, q]) => [id, q > 0 && conflictWith(rules, id, parts) ? 0 : q])))
   }
   const photoUrl = (path: string) => createClient().storage.from('extra-photos').getPublicUrl(path).data.publicUrl
+  // Migration 208: photos of package parts (package-only parts come from rule_names), the
+  // "What's included?" panel per package and tap-to-enlarge. Nothing shows when no photos exist.
+  const partPhoto = (id: string) => options.extras.find((x) => x.catalog_extra_id === id)?.photo_path ?? options.rule_names?.[id]?.photo_path ?? null
+  const [enlarged, setEnlarged] = useState<string | null>(null)
+  const [openIncluded, setOpenIncluded] = useState<string | null>(null)
+  const thumb = (key: string, path: string, size: number, testId: string) => (
+    <button type="button" data-testid={testId} aria-label={t('request.photoEnlarge')} aria-expanded={enlarged === key}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEnlarged(enlarged === key ? null : key) }}
+      style={{ padding: 0, border: 'none', background: 'none', cursor: 'zoom-in', flex: '0 0 auto', lineHeight: 0 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
+      <img src={photoUrl(path)} alt="" loading="lazy" style={{ width: size, height: size, objectFit: 'cover', borderRadius: 6 }} />
+    </button>
+  )
+  const bigPhoto = (key: string, path: string) => enlarged === key && (
+    <button type="button" data-testid="wf-photo-large" aria-label={t('request.photoClose')} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEnlarged(null) }}
+      style={{ padding: 0, border: 'none', background: 'none', cursor: 'zoom-out', display: 'block', width: '100%', maxWidth: 420 }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
+      <img src={photoUrl(path)} alt="" style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }} />
+    </button>
+  )
   // Extras grouped by the company's categories (in their order), uncategorised last.
   const categories = options.categories ?? []
   const extraGroups = [
@@ -545,12 +565,16 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             {visiblePackages.map(p => {
               const perks = localName(p.description_i18n, locale)
               const items = p.items.map(i => `${extraName(i.catalog_extra_id)}${i.quantity > 1 ? ` × ${i.quantity}` : ''}`).filter(Boolean)
+              const hasPhotos = !!p.photo_path || p.items.some(i => partPhoto(i.catalog_extra_id))
+              const panelOpen = openIncluded === p.id
               return (
-                <label key={p.id} data-unavailable={packageOut(p.id) ? 'true' : 'false'}
+                <div key={p.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <label data-unavailable={packageOut(p.id) ? 'true' : 'false'}
                   style={{ display: 'flex', gap: 8, fontSize: 14, cursor: packageOut(p.id) && chosenPackage !== p.id ? 'not-allowed' : 'pointer', alignItems: 'flex-start', opacity: packageOut(p.id) ? 0.6 : 1 }}>
                   <input type="radio" name="wf-package" id={`wf-package-${p.id}`} data-testid={`package-${p.id}`}
                     disabled={packageOut(p.id) && chosenPackage !== p.id}
                     checked={chosenPackage === p.id} onChange={() => choosePackage(p.id)} style={{ marginTop: 3 }} />
+                  {p.photo_path && thumb(`p:${p.id}`, p.photo_path, 48, `package-photo-${p.id}`)}
                   <span>
                     <span style={{ fontWeight: 500 }}>{localName(p.name_i18n, locale)}</span>
                     {perks && <span style={{ display: 'block', fontSize: 13, color: '#666' }}>{perks}</span>}
@@ -560,6 +584,36 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                     {packageOut(p.id) && unavailableNote}
                   </span>
                 </label>
+                {p.photo_path && bigPhoto(`p:${p.id}`, p.photo_path)}
+                {hasPhotos && (
+                  <button type="button" data-testid={`package-included-${p.id}`} aria-expanded={panelOpen}
+                    onClick={() => setOpenIncluded(panelOpen ? null : p.id)}
+                    style={{ alignSelf: 'flex-start', marginLeft: 26, padding: 0, border: 'none', background: 'none', color: `rgb(${brandRgb})`, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
+                    {panelOpen ? t('request.whatsIncludedHide') : t('request.whatsIncluded')}
+                  </button>
+                )}
+                {hasPhotos && panelOpen && (
+                  <div data-testid={`package-panel-${p.id}`} style={{ marginLeft: 26, padding: '10px 12px', border: '1px solid #e5e5e5', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    {p.photo_path && (
+                      // eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size
+                      <img src={photoUrl(p.photo_path)} alt="" data-testid={`package-panel-photo-${p.id}`} loading="lazy"
+                        style={{ width: '100%', maxWidth: 420, height: 'auto', borderRadius: 8 }} />
+                    )}
+                    {p.items.map(i => {
+                      const ph = partPhoto(i.catalog_extra_id)
+                      return (
+                        <div key={i.catalog_extra_id} data-testid={`package-panel-part-${i.catalog_extra_id}`} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
+                            {ph && thumb(`pp:${p.id}:${i.catalog_extra_id}`, ph, 72, `package-panel-part-photo-${i.catalog_extra_id}`)}
+                            <span>{extraName(i.catalog_extra_id)}{i.quantity > 1 ? ` × ${i.quantity}` : ''}</span>
+                          </div>
+                          {ph && bigPhoto(`pp:${p.id}:${i.catalog_extra_id}`, ph)}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+                </div>
               )
             })}
           </div>
@@ -575,8 +629,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                     <input type="checkbox" data-testid={`package-take-${i.catalog_extra_id}`} checked={!chosenSkip.includes(i.catalog_extra_id)}
                       onChange={e => setPackageSkip(prev => e.target.checked ? prev.filter(x => x !== i.catalog_extra_id) : [...prev, i.catalog_extra_id])}
                       style={{ marginTop: 3 }} />
+                    {partPhoto(i.catalog_extra_id) && thumb(`pc:${i.catalog_extra_id}`, partPhoto(i.catalog_extra_id)!, 32, `package-take-photo-${i.catalog_extra_id}`)}
                     <span>
                       {extraName(i.catalog_extra_id)}
+                      {partPhoto(i.catalog_extra_id) && bigPhoto(`pc:${i.catalog_extra_id}`, partPhoto(i.catalog_extra_id)!)}
                       {extraUnits > 0 && i.included_units != null && (
                         <span style={{ display: 'block', fontSize: 12, color: '#888' }}>
                           {t(pricing?.unit === 'day' ? 'request.extendNoteDays' : 'request.extendNote', { included: i.included_units, extra: extraUnits })}{cost > 0 && pricing ? ` · +${money(cost)}` : ''}
@@ -608,15 +664,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                       data-unavailable={extraOut(x.catalog_extra_id) ? 'true' : 'false'} data-full={extraFull(x.catalog_extra_id) ? 'true' : 'false'}
                       data-blocked={blocked ? 'true' : 'false'} data-included={inc > 0 ? String(inc) : undefined}
                       style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, opacity: blocked ? 0.6 : 1 }}>
-                      {x.photo_path && (
-                        // eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size
-                        <img src={photoUrl(x.photo_path)} alt="" data-testid={`extra-photo-${x.catalog_extra_id}`} loading="lazy"
-                          style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 6, flex: '0 0 auto' }} />
-                      )}
+                      {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 48, `extra-photo-${x.catalog_extra_id}`)}
                       <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14, flex: 1 }}>
                         {extraNames[x.catalog_extra_id]}
                         {x.per_person && <span style={{ fontSize: 12, color: '#888' }}> · {t('request.perGuest')}</span>}
                         {desc && <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{desc}</span>}
+                        {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
                         {inc > 0 && chosenPackageRow && (
                           <span data-testid={`extra-included-${x.catalog_extra_id}`} style={{ display: 'block', fontSize: 12, color: '#15803d', fontWeight: 600 }}>
                             {t('request.includedIn', { name: localName(chosenPackageRow.name_i18n, locale) })}

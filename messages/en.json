@@ -3511,7 +3511,11 @@
         "dic": "Tax ID",
         "ic_dph": "VAT ID",
         "nameRequired": "Please enter the company name, or untick \"I'm booking for a company\"."
-      }
+      },
+      "whatsIncluded": "What's included?",
+      "whatsIncludedHide": "Hide what’s included",
+      "photoEnlarge": "Show larger photo",
+      "photoClose": "Close photo"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",
@@ -3775,7 +3779,9 @@
         "unlimitedKm": "Gives unlimited km",
         "seasons": "Only when the pickup is in these seasons (none ticked = all year)",
         "help": "Leave empty for no limit. Guests whose stay is outside these nights don't see this item."
-      }
+      },
+      "packagePhoto": "Package photo",
+      "packagePhotoHelper": "Guests see it in the booking widget next to the package and under “What’s included?”. Each part shows the photo of its extra (Extras → Photo)."
     },
     "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it.",
     "catalog": {

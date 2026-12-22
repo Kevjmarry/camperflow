@@ -3511,7 +3511,11 @@
         "dic": "DIČ",
         "ic_dph": "IČ DPH",
         "nameRequired": "Zadajte názov firmy alebo zrušte \"Rezervujem pre firmu\"."
-      }
+      },
+      "whatsIncluded": "Čo obsahuje?",
+      "whatsIncludedHide": "Skryť obsah balíka",
+      "photoEnlarge": "Zobraziť väčšiu fotku",
+      "photoClose": "Zavrieť fotku"
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",
     "pickReturn": "Teraz ťuknite na dátum vrátenia.",
@@ -3775,7 +3779,9 @@
         "unlimitedKm": "Dáva neobmedzené km",
         "seasons": "Iba keď je prevzatie v týchto sezónach (nič nezaškrtnuté = celý rok)",
         "help": "Prázdne = bez obmedzenia. Hostia, ktorých pobyt je mimo týchto nocí, túto položku neuvidia."
-      }
+      },
+      "packagePhoto": "Fotka balíka",
+      "packagePhotoHelper": "Hostí ju uvidia v rezervačnom widgete pri balíku a v časti „Čo obsahuje?“. Každá položka balíka ukazuje fotku svojho doplnku (Doplnky → Fotka)."
     },
     "addonOff": "Doplnok Online rezervácie nie je pre vašu firmu aktívny, takže hostia tieto ceny zatiaľ nevidia. Môžete si ich nastaviť už teraz; pre aktiváciu kontaktujte CamperFlow.",
     "catalog": {

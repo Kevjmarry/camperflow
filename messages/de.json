@@ -3511,7 +3511,11 @@
         "dic": "Steuernummer",
         "ic_dph": "USt-IdNr.",
         "nameRequired": "Bitte geben Sie den Firmennamen ein oder entfernen Sie \"Ich buche für ein Unternehmen\"."
-      }
+      },
+      "whatsIncluded": "Was ist enthalten?",
+      "whatsIncludedHide": "Inhalt ausblenden",
+      "photoEnlarge": "Größeres Foto zeigen",
+      "photoClose": "Foto schließen"
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",
@@ -3775,7 +3779,9 @@
         "unlimitedKm": "Gibt unbegrenzte km",
         "seasons": "Nur wenn die Abholung in diesen Saisons liegt (nichts angekreuzt = ganzjährig)",
         "help": "Leer = keine Grenze. Gäste, deren Aufenthalt außerhalb dieser Nächte liegt, sehen diesen Posten nicht."
-      }
+      },
+      "packagePhoto": "Paketfoto",
+      "packagePhotoHelper": "Gäste sehen es im Buchungs-Widget neben dem Paket und unter „Was ist enthalten?“. Jeder Bestandteil zeigt das Foto seines Extras (Extras → Foto)."
     },
     "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher sehen Gäste diese Preise noch nicht. Sie können sie schon jetzt einrichten; wenden Sie sich zur Aktivierung an CamperFlow.",
     "catalog": {
