@@ -7,7 +7,8 @@ import { formatMoney } from '@/lib/booking/pricing'
 import { loadEarnings } from '@/lib/finance/bookingTotal'
 import { TERMS_COLUMNS, nextPayments, openAmount, termsFrom, type PaymentKind, type PaymentTerms } from './terms'
 import { formatIban, paymentQrPayload } from './qr'
-import { loadGuestMessageSetting, withOwnText, type OwnTextValues } from '@/lib/guestMessages/settings'
+import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
+import { blockToken, renderParts, type EmailParts, type OwnTemplate, type TemplateValues } from '@/lib/guestMessages/templates'
 
 // Guest payments part 1 (migration 161): everything the staff payment routes share. Runs with the
 // staff member's session: reads are under RLS (own company), changes go through the 161 functions
@@ -145,9 +146,9 @@ type Tr = (key: string, values?: Record<string, string | number>) => string
  * Guest messages page (2026-12-21): the payment request e-mail's subject and text, without sending.
  * emailPaymentRequest sends exactly this; the staff preview shows it.
  */
-export function paymentRequestMail(
+export function paymentRequestParts(
   t: Tr, ctx: PaymentContext, p: PaymentRow, origin: string, opts: { reminder?: boolean } = {},
-): { subject: string; text: string; qr: string | null; all: PaymentRow[] } {
+): { parts: EmailParts; qr: string | null; all: PaymentRow[] } {
   const money = (n: number) => formatMoney(n, p.currency, ctx.locale)
   const iban = String(ctx.settings.payment_iban ?? '')
   const bic = String(ctx.settings.payment_bic ?? '')
@@ -160,41 +161,49 @@ export function paymentRequestMail(
   const qr = p.method === 'transfer' ? paymentQrPayload({ iban, bic, name, amount: total, currency: p.currency, reference }) : null
   const deposit = ctx.terms.depositMethod === 'handover' ? (ctx.vanDeposit ?? ctx.terms.depositAmount) : null
   const today = ctx.today
-  const lines = [
-    t('greeting', { name: ctx.booking.customer_name ?? '' }),
-    '',
-    opts.reminder ? t('reminderIntro', { booking: ctx.booking.booking_number }) : t(`intro.${p.kind}`, { company: ctx.companyName, booking: ctx.booking.booking_number }),
-    '',
+  const join = (xs: (string | null)[]) => xs.filter((l): l is string => l !== null).join('\n')
+  const list = join([
     ...all.map((o) => `${o.number} · ${t(`kind.${o.kind}`)} · ${money(openAmount(o))}${o.due_date ? ` · ${t('due')} ${o.due_date}` : ''}${o.due_date && o.due_date < today ? ` (${t('overdue')})` : ''}`),
     all.length > 1 ? `${t('total')}: ${money(total)}` : null,
-    '',
-    ...(p.method === 'cash'
-      ? [t('cash')]
-      : [
-          t('bankTitle'),
-          `${t('accountName')}: ${name}`,
-          `IBAN: ${formatIban(iban)}`,
-          bic ? `BIC: ${bic}` : null,
-          `${t('amount')}: ${money(total)}`,
-          `${t('reference')}: ${reference}`,
-          qr ? t('qr') : null,
-        ]),
-    '',
-    p.kind === 'deposit' && all.length === 1 ? t('depositNote') : ctx.terms.ownInvoice ? null : t('invoiceFollows'),
-    deposit ? t('depositAtHandover', { amount: money(deposit) }) : null,
-    '',
-    `${t('portal')}: ${guestPortalUrl(origin, ctx.locale, ctx.booking.booking_number, ctx.booking.guest_access_token)}`,
-    '',
-    ctx.companyName,
-  ].filter((l): l is string => l !== null)
-  const subject = opts.reminder ? t('reminderSubject', { company: ctx.companyName, booking: ctx.booking.booking_number }) : t('subject', { number: p.number, company: ctx.companyName })
-  return { subject, text: lines.join('\n'), qr, all }
+  ])
+  // Whole-e-mail editor (211, PR 2): the request's opening line depends on the payment's kind, so
+  // it is part of the locked payment list; the reminder's opening line is the company's to rewrite.
+  const blocks = {
+    payments: opts.reminder ? list : `${t(`intro.${p.kind}`, { company: ctx.companyName, booking: ctx.booking.booking_number })}\n\n${list}`,
+    bank: p.method === 'cash' ? t('cash') : join([
+      t('bankTitle'), `${t('accountName')}: ${name}`, `IBAN: ${formatIban(iban)}`, bic ? `BIC: ${bic}` : null,
+      `${t('amount')}: ${money(total)}`, `${t('reference')}: ${reference}`, qr ? t('qr') : null,
+    ]),
+    notes: join([p.kind === 'deposit' && all.length === 1 ? t('depositNote') : ctx.terms.ownInvoice ? null : t('invoiceFollows'),
+      deposit ? t('depositAtHandover', { amount: money(deposit) }) : null]),
+    portal: `${t('portal')}: ${guestPortalUrl(origin, ctx.locale, ctx.booking.booking_number, ctx.booking.guest_access_token)}`,
+  }
+  const body = [
+    t('greeting', { name: '{customer_name}' }),
+    opts.reminder ? t('reminderIntro', { booking: '{booking_code}' }) : null,
+    blockToken('payments'), blockToken('bank'), blockToken('notes'), blockToken('portal'), '{company_name}',
+  ].filter((l): l is string => l !== null).join('\n\n')
+  const subject = opts.reminder ? t('reminderSubject', { company: '{company_name}', booking: '{booking_code}' }) : t('subject', { number: '{payment_number}', company: '{company_name}' })
+  return { parts: { key: opts.reminder ? 'payment_reminder' : 'payment_request', subject, body, values: paymentValues(ctx, p), blocks }, qr, all }
 }
 
-/** Placeholders for the company's own text (Guest messages, 203). */
-const ownValues = (ctx: PaymentContext): OwnTextValues => ({
+/**
+ * Guest messages page (2026-12-21): the payment request e-mail's subject and text, without sending.
+ * emailPaymentRequest sends exactly this; the staff preview shows it.
+ */
+export function paymentRequestMail(
+  t: Tr, ctx: PaymentContext, p: PaymentRow, origin: string, opts: { reminder?: boolean } = {}, own?: OwnTemplate,
+): { subject: string; text: string; qr: string | null; all: PaymentRow[] } {
+  const { parts, qr, all } = paymentRequestParts(t, ctx, p, origin, opts)
+  return { ...renderParts(parts, own), qr, all }
+}
+
+/** Placeholders for the company's own text (Guest messages, 203 / 211). */
+const paymentValues = (ctx: PaymentContext, p: PaymentRow): TemplateValues => ({
   customer_name: ctx.booking.customer_name, booking_code: ctx.booking.booking_number, company_name: ctx.companyName, pickup_date: ctx.pickupDate,
+  payment_number: p.number,
 })
+const ownOf = (s: { subject?: string | null; body?: string | null; text: string | null }): OwnTemplate => ({ subject: s.subject, body: s.body, text: s.text })
 
 export async function emailPaymentRequest(
   supabase: SupabaseClient, ctx: PaymentContext, p: PaymentRow, origin: string,
@@ -206,9 +215,7 @@ export async function emailPaymentRequest(
   const setting = await loadGuestMessageSetting(supabase, ctx.companyId, opts.reminder ? 'payment_reminder' : 'payment_request', ctx.locale)
   if (!opts.reminder && !setting.autoSend) return false
   const t = await getTranslations({ locale: ctx.locale, namespace: 'paymentEmail' })
-  const built = paymentRequestMail(t, ctx, p, origin, opts)
-  const { subject, text } = withOwnText(built, setting.text, ownValues(ctx))
-  const { qr, all } = built
+  const { subject, text, qr, all } = paymentRequestMail(t, ctx, p, origin, opts, ownOf(setting))
   const attachments = qr ? [{ filename: `payment-${p.number}.png`, content: await QRCode.toBuffer(qr, { margin: 2, width: 360 }) }] : undefined
   const ok = await send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to,
@@ -228,19 +235,24 @@ export async function emailPaymentRequest(
 }
 
 /** The guest's "payment received" e-mail (sent by emailReceived; shown in the staff preview). */
-export function paymentReceivedMail(t: Tr, ctx: PaymentContext, p: PaymentRow, received: number): { subject: string; text: string } {
+export function paymentReceivedParts(t: Tr, ctx: PaymentContext, p: PaymentRow, received: number): EmailParts {
   const money = (n: number) => formatMoney(n, p.currency, ctx.locale)
   const paidInFull = p.status === 'paid'
   return {
-    subject: t('receivedSubject', { company: ctx.companyName }),
-    text: [
-      t('greeting', { name: ctx.booking.customer_name ?? '' }), '',
-      t('receivedIntro', { amount: money(received), number: p.number }),
-      paidInFull ? t(p.kind === 'deposit' ? 'receivedDeposit' : 'receivedSecured') : t('receivedPartly', { open: money(openAmount(p)) }),
-      p.kind !== 'deposit' && !ctx.terms.ownInvoice ? t('invoiceFollows') : null,
-      '', ctx.companyName,
-    ].filter((l): l is string => l !== null).join('\n'),
+    key: 'payment_received',
+    subject: t('receivedSubject', { company: '{company_name}' }),
+    body: [t('greeting', { name: '{customer_name}' }), blockToken('received'), blockToken('invoice'), '{company_name}'].join('\n\n'),
+    values: paymentValues(ctx, p),
+    blocks: {
+      received: `${t('receivedIntro', { amount: money(received), number: p.number })}\n${paidInFull ? t(p.kind === 'deposit' ? 'receivedDeposit' : 'receivedSecured') : t('receivedPartly', { open: money(openAmount(p)) })}`,
+      invoice: p.kind !== 'deposit' && !ctx.terms.ownInvoice ? t('invoiceFollows') : null,
+    },
   }
+}
+
+/** The guest's "payment received" e-mail (sent by emailReceived; shown in the staff preview). */
+export function paymentReceivedMail(t: Tr, ctx: PaymentContext, p: PaymentRow, received: number, own?: OwnTemplate): { subject: string; text: string } {
+  return renderParts(paymentReceivedParts(t, ctx, p, received), own)
 }
 
 /** After "Received": thank the guest, and tell the company to issue the tax invoice (English, like other company e-mails). */
@@ -253,7 +265,7 @@ export async function emailReceived(ctx: PaymentContext, p: PaymentRow, received
     guest = await send({
       from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: ctx.booking.customer_email,
       ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}),
-      ...withOwnText(paymentReceivedMail(t, ctx, p, received), setting.text, ownValues(ctx)),
+      ...paymentReceivedMail(t, ctx, p, received, ownOf(setting)),
     })
   }
   let company = false
@@ -279,11 +291,18 @@ export async function emailReceived(ctx: PaymentContext, p: PaymentRow, received
 }
 
 /** The guest's tax-invoice e-mail text (the PDF is attached by emailInvoice). */
-export function invoiceMail(t: Tr, ctx: PaymentContext, p: PaymentRow): { subject: string; text: string } {
+export function invoiceParts(t: Tr, ctx: PaymentContext, p: PaymentRow): EmailParts {
   return {
-    subject: t('invoiceSubject', { company: ctx.companyName, booking: ctx.booking.booking_number }),
-    text: [t('greeting', { name: ctx.booking.customer_name ?? '' }), '', t('invoiceIntro', { number: p.number }), '', ctx.companyName].join('\n'),
+    key: 'invoice',
+    subject: t('invoiceSubject', { company: '{company_name}', booking: '{booking_code}' }),
+    body: [t('greeting', { name: '{customer_name}' }), blockToken('invoice'), '{company_name}'].join('\n\n'),
+    values: paymentValues(ctx, p),
+    blocks: { invoice: t('invoiceIntro', { number: p.number }) },
   }
+}
+
+export function invoiceMail(t: Tr, ctx: PaymentContext, p: PaymentRow, own?: OwnTemplate): { subject: string; text: string } {
+  return renderParts(invoiceParts(t, ctx, p), own)
 }
 
 /** The tax invoice PDF the company uploaded, to the guest. */
@@ -294,7 +313,7 @@ export async function emailInvoice(ctx: PaymentContext, p: PaymentRow, pdf: Buff
   return send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: ctx.booking.customer_email,
     ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}),
-    ...withOwnText(invoiceMail(t, ctx, p), setting.text, ownValues(ctx)),
+    ...invoiceMail(t, ctx, p, ownOf(setting)),
     attachments: [{ filename, content: pdf }],
   })
 }

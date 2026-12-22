@@ -1,3 +1,4 @@
+import { renderParts, type EmailParts, type OwnTemplate } from '@/lib/guestMessages/templates'
 // Digital contracts (migration 109): the signing-evidence page added to a signed contract, and the
 // e-mail that sends the signed PDF to the renter, in the contract's language.
 
@@ -122,7 +123,17 @@ export function auditPage(f: AuditFacts): { title: string; rows: [string, string
   }
 }
 
-export function signedContractEmail(locale: string, v: { name: string; booking: string; company: string }) {
+/** The signed-contract e-mail as a template (whole-e-mail editor, 211): all of it is the company's
+ *  to rewrite; the contract PDF is attached by the sender. */
+export function signedContractParts(locale: string, v: { name: string; booking: string; company: string }): EmailParts {
   const t = L[auditLocale(locale)]
-  return { subject: fill(t.mailSubject, v), text: fill(t.mailBody, v) }
+  const ph = { name: '{customer_name}', booking: '{booking_code}', company: '{company_name}' }
+  return {
+    key: 'contract_copy', subject: fill(t.mailSubject, ph), body: fill(t.mailBody, ph),
+    values: { customer_name: v.name, booking_code: v.booking, company_name: v.company }, blocks: {},
+  }
+}
+
+export function signedContractEmail(locale: string, v: { name: string; booking: string; company: string }, own?: OwnTemplate) {
+  return renderParts(signedContractParts(locale, v), own)
 }

@@ -68,9 +68,9 @@ export async function POST(request: NextRequest) {
       if (pay.card) cardUrl = voucherCardUrl(process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin, res.voucher.id)
       // Guest messages (203): the company's own text, or no e-mail when it switched this one off.
       const { data: gmRaw } = await supabase.rpc('get_order_guest_message', { p_kind: 'voucher', p_id: res.voucher.id, p_token: null, p_key: 'voucher_payment' })
-      const gm = gmRaw as { ok?: boolean; auto_send?: boolean; text?: string | null } | null
+      const gm = gmRaw as { ok?: boolean; auto_send?: boolean; text?: string | null; subject?: string | null; body?: string | null } | null
       if (!(gm?.ok && gm.auto_send === false)) {
-        emailed = await emailVoucherPayment({ ...(res.voucher as VoucherRow), amount: Number(res.voucher.amount) }, co, cardUrl, gm?.text ?? null)
+        emailed = await emailVoucherPayment({ ...(res.voucher as VoucherRow), amount: Number(res.voucher.amount) }, co, cardUrl, { subject: gm?.subject, body: gm?.body, text: gm?.text })
       }
     }
   } catch (e) { console.error('[widget/voucher] email failed', e) }

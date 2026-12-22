@@ -1,3 +1,4 @@
+import { blockToken, renderParts, type EmailParts, type OwnTemplate } from '@/lib/guestMessages/templates'
 // Pickup reminder e-mail (migration 187): one e-mail a few days before pickup with the trip page
 // and, if online check-in is not done yet, the check-in link. Pure helpers; the daily cron
 // (/api/cron/pickup-reminders) loads the rows and sends.
@@ -33,28 +34,32 @@ export interface PickupReminderInput {
   phone: string | null
   tripUrl: string
   checkinUrl: string | null
+  /** For {booking_code} in the company's own text. */
+  bookingNumber?: string | null
 }
 
 type T = (key: string, values?: Record<string, string>) => string
 
-export function pickupReminderEmail(t: T, i: PickupReminderInput): { subject: string; text: string } {
-  const lines = [
-    t('greeting', { name: i.guestName }),
-    '',
-    i.pickupTime
-      ? t('introTime', { company: i.companyName, vehicle: i.vehicleName, date: i.pickupDate, time: i.pickupTime })
-      : t('intro', { company: i.companyName, vehicle: i.vehicleName, date: i.pickupDate }),
-    i.address ? `${t('address')}: ${i.address}` : null,
-    '',
-    i.checkinUrl ? t('checkin') : null,
-    i.checkinUrl,
-    i.checkinUrl ? '' : null,
-    t('trip'),
-    i.tripUrl,
-    '',
-    i.phone ? t('questionsPhone', { phone: i.phone }) : t('questions'),
-    '',
-    i.companyName,
-  ].filter((l): l is string => l !== null)
-  return { subject: t('subject', { company: i.companyName, date: i.pickupDate }), text: lines.join('\n') }
+/** The pickup reminder as a template (whole-e-mail editor, 211): when/where, the check-in and trip
+ *  links and how to reach the company are locked; the rest is the company's to rewrite. */
+export function pickupReminderParts(t: T, i: PickupReminderInput): EmailParts {
+  const intro = i.pickupTime
+    ? t('introTime', { company: i.companyName, vehicle: i.vehicleName, date: i.pickupDate, time: i.pickupTime })
+    : t('intro', { company: i.companyName, vehicle: i.vehicleName, date: i.pickupDate })
+  return {
+    key: 'pickup_reminder',
+    subject: t('subject', { company: '{company_name}', date: '{pickup_date}' }),
+    body: [t('greeting', { name: '{customer_name}' }), blockToken('when'), blockToken('checkin'), blockToken('trip'), blockToken('contact'), '{company_name}'].join('\n\n'),
+    values: { customer_name: i.guestName, company_name: i.companyName, vehicle_name: i.vehicleName, pickup_date: i.pickupDate, booking_code: i.bookingNumber ?? null },
+    blocks: {
+      when: i.address ? `${intro}\n${t('address')}: ${i.address}` : intro,
+      checkin: i.checkinUrl ? `${t('checkin')}\n${i.checkinUrl}` : null,
+      trip: `${t('trip')}\n${i.tripUrl}`,
+      contact: i.phone ? t('questionsPhone', { phone: i.phone }) : t('questions'),
+    },
+  }
+}
+
+export function pickupReminderEmail(t: T, i: PickupReminderInput, own?: OwnTemplate): { subject: string; text: string } {
+  return renderParts(pickupReminderParts(t, i), own)
 }
