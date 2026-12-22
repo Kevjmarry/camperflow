@@ -16,6 +16,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
+import { withCronRun } from '@/lib/cron/recordRun'
 import { emailPaymentRequest, loadPaymentContext, toPayment } from '@/lib/payments/server'
 import { autoBalanceDecision, nextPayments } from '@/lib/payments/terms'
 
@@ -25,7 +26,7 @@ export const maxDuration = 300
 const MAX_BOOKINGS_PER_RUN = 300
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-export async function GET(request: NextRequest) {
+async function run(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET?.trim()
   const authHeader = (request.headers.get('authorization') ?? '').trim()
   if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
@@ -88,3 +89,5 @@ export async function GET(request: NextRequest) {
   }
   return NextResponse.json({ ok: true, ...result })
 }
+
+export const GET = withCronRun('payments', run)

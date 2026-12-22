@@ -15,6 +15,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getTranslations } from 'next-intl/server'
 import { createServiceClient } from '@/lib/supabase/server'
+import { withCronRun } from '@/lib/cron/recordRun'
 import { emailClient } from '@/lib/email/send'
 import { checkinUrl } from '@/lib/guest/checkin'
 import { guestPortalUrl } from '@/lib/payments/server'
@@ -34,7 +35,7 @@ const validTz = (tz: unknown) => {
   try { new Intl.DateTimeFormat('en', { timeZone: z }); return z } catch { return 'UTC' }
 }
 
-export async function GET(request: NextRequest) {
+async function run(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET?.trim()
   const authHeader = (request.headers.get('authorization') ?? '').trim()
   if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
@@ -135,3 +136,5 @@ export async function GET(request: NextRequest) {
   }
   return NextResponse.json({ ok: true, ...result })
 }
+
+export const GET = withCronRun('pickup-reminders', run)

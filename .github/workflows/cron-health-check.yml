@@ -1,0 +1,59 @@
+name: Nightly job check
+
+# Daily read-only check that the 5 scheduled jobs (vercel.json crons) still run (migration 214).
+# Calls cron_health() with the public anon key: job name, last run, last run ok, overdue. No company data.
+# Opens a GitHub issue (or comments on the open one) if a job is overdue or its last run failed,
+# so Kevin gets an email. Runs at 09:00 UTC, after the last daily job (pickup-reminders, 08:00 UTC).
+on:
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check scheduled jobs and alert
+        uses: actions/github-script@v7
+        env:
+          SB_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          SB_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+        with:
+          script: |
+            const url = `${process.env.SB_URL.replace(/\/+$/, '')}/rest/v1/rpc/cron_health`;
+            let problems = [];
+            let rows = [];
+            try {
+              const res = await fetch(url, {
+                method: 'POST',
+                headers: { apikey: process.env.SB_KEY, Authorization: `Bearer ${process.env.SB_KEY}`, 'Content-Type': 'application/json' },
+                body: '{}',
+              });
+              if (!res.ok) problems.push(`cron_health() answered HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
+              else rows = await res.json();
+            } catch (e) {
+              problems.push(`cron_health() could not be reached: ${e.message}`);
+            }
+            for (const r of rows) {
+              if (r.overdue) problems.push(`**${r.job}** has not run on time (last run: ${r.last_run_at ?? 'never'}).`);
+              else if (!r.last_ok) problems.push(`**${r.job}**: its last run failed (${r.last_run_at}). See the Vercel logs for /api/cron/${r.job}.`);
+            }
+            core.summary.addTable([
+              [{ data: 'Job', header: true }, { data: 'Last run (UTC)', header: true }, { data: 'Last run ok', header: true }, { data: 'Overdue', header: true }],
+              ...rows.map((r) => [r.job, r.last_run_at ?? 'never', String(r.last_ok), String(r.overdue)]),
+            ]);
+            await core.summary.write();
+            if (!problems.length) { core.info('All scheduled jobs ran on time.'); return; }
+            const title = 'Scheduled job check failed';
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `The daily check of the scheduled jobs found:\n\n- ${problems.join('\n- ')}\n\nRun: ${run}`;
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'job-check' });
+            const same = open.data.find((i) => i.title === title);
+            if (same) await github.rest.issues.createComment({ ...context.repo, issue_number: same.number, body });
+            else await github.rest.issues.create({ ...context.repo, title, body, labels: ['job-check'] });
+            core.setFailed(problems.join(' | '));
