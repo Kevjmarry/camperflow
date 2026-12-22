@@ -4201,6 +4201,12 @@
         "price": "Zadajte cenu alebo nechajte prázdne pre bežnú cenu.",
         "failed": "Odkaz sa nepodarilo vytvoriť."
       }
+    },
+    "stay": {
+      "label": "Osobný odkaz",
+      "perNight": "{price} za noc (nastavené v odkaze)",
+      "perDay": "{price} za deň (nastavené v odkaze)",
+      "normal": "bežná cena, bez minimálneho pobytu"
     }
   },
   "staffNotifications": {

@@ -42,6 +42,8 @@ export default function RequestsPage() {
   const [currency, setCurrency] = useState("EUR");
   const [pricing, setPricing] = useState<PricingData | null>(null);
   const [flash, setFlash] = useState("");
+  // Requests sent through a personal short-stay link (migration 213), by request id.
+  const [stays, setStays] = useState<Record<string, { unit_price: number | null }>>({});
 
   useEffect(() => {
     const init = async () => {
@@ -61,7 +63,7 @@ export default function RequestsPage() {
 
   const load = async () => {
     if (!company?.id) return;
-    const [reqRes, vehRes, setRes, pricingData, dncRes, famRes] = await Promise.all([
+    const [reqRes, vehRes, setRes, pricingData, dncRes, famRes, stayRes] = await Promise.all([
       supabase.from("booking_requests").select("*, terms_acceptances(accepted_at, emailed_at, legal_documents(version, locale, title)), rebook_booking:bookings!rebook_booking_id(booking_number), voucher:vouchers!voucher_id(number), pickup_site:company_locations!pickup_location_id(name), return_site:company_locations!return_location_id(name), discount:discounts!discount_id(season_ids)").eq("company_id", company.id).order("created_at", { ascending: false }).limit(300),
       supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id),
       supabase.from("company_settings").select("extras_catalog, booking_currency").eq("id", company.id).maybeSingle(),
@@ -69,6 +71,7 @@ export default function RequestsPage() {
       // Kevin #7: clients a manager flagged "don't rent / don't contact" (migration 145).
       supabase.from("customers").select("email, phone, do_not_contact_reason").eq("company_id", company.id).not("do_not_contact_at", "is", null),
       supabase.from("customers").select("email, phone, do_not_contact_reason").eq("company_id", company.id).not("friends_family_at", "is", null),
+      supabase.from("stay_offers").select("request_id, unit_price").eq("company_id", company.id).not("request_id", "is", null),
     ]);
     if (reqRes.error) setError(reqRes.error.message);
     setRequests((reqRes.data ?? []) as RequestRow[]);
@@ -78,6 +81,7 @@ export default function RequestsPage() {
     setPricing(pricingData);
     setFlagged((dncRes.data ?? []) as FlaggedClient[]);
     setFamily((famRes.data ?? []) as FlaggedClient[]);
+    setStays(Object.fromEntries((stayRes.data ?? []).map((x) => [x.request_id as string, { unit_price: x.unit_price as number | null }])));
     setLoading(false);
   };
 
@@ -149,7 +153,7 @@ export default function RequestsPage() {
             {shown.map((r) => (
               <RequestCard key={`${r.id}-${r.status}`} req={r} locale={locale} isAdmin={isAdmin} vehicleName={vehicleName(r.vehicle_id)}
                 extraName={extraName} pricing={pricing} currency={currency} onDone={(text) => { setFlash(text); load(); }}
-                flagged={flagFor(r)} family={familyFor(r)} />
+                flagged={flagFor(r)} family={familyFor(r)} stay={stays[r.id] ?? null} />
             ))}
           </div>
         </div>

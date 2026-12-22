@@ -4201,6 +4201,12 @@
         "price": "Wpisz cenę albo zostaw puste dla zwykłej ceny.",
         "failed": "Nie udało się utworzyć linku."
       }
+    },
+    "stay": {
+      "label": "Osobisty link",
+      "perNight": "{price} za noc (ustawione w linku)",
+      "perDay": "{price} za dzień (ustawione w linku)",
+      "normal": "zwykła cena, bez minimalnego pobytu"
     }
   },
   "staffNotifications": {
