@@ -7,7 +7,29 @@
 --    are not offered on their own (Epic VIP: Projector, Starlink) can show their photo.
 --    Paths only: no prices, no stock. Edits the live definition in place and refuses if the
 --    expected text is not there exactly once.
+-- 3. Fix (same as 205, for charges): deleting several seasons at once failed when a fee or extra
+--    listed them (the Alpine demo reset failed again on 2026-12-22 with "season_ids: every season
+--    must belong to the same company"). booking_charges_check_seasons now checks only seasons
+--    being ADDED; inserts and a changed company_id still check every listed season.
 BEGIN;
+
+CREATE OR REPLACE FUNCTION public.booking_charges_check_seasons()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+BEGIN
+  IF cardinality(NEW.season_ids) > 0 AND EXISTS (
+    SELECT 1 FROM unnest(NEW.season_ids) AS sid
+     WHERE (TG_OP = 'INSERT' OR NEW.company_id IS DISTINCT FROM OLD.company_id OR NOT (sid = ANY (OLD.season_ids)))
+       AND NOT EXISTS (SELECT 1 FROM public.rate_seasons s WHERE s.id = sid AND s.company_id = NEW.company_id)
+  ) THEN
+    RAISE EXCEPTION 'season_ids: every season must belong to the same company' USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.booking_charges_check_seasons() FROM PUBLIC, anon;
 
 ALTER TABLE public.booking_charges
   ADD COLUMN photo_path text;

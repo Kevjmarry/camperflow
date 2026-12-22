@@ -210,3 +210,25 @@ test('managers add and remove a package photo on the Pricing page', async ({ pag
   await expect(photo).toHaveAttribute('data-has-photo', 'false', { timeout: 20_000 });
   expect((await db.from('booking_charges').select('photo_path').eq('id', pkg).single()).data!.photo_path).toBeNull();
 });
+
+test('database: deleting several seasons at once drops them from a fee; a foreign season is still refused (208)', async () => {
+  const two = await db.from('rate_seasons').insert([
+    { company_id: DEMO_COMPANY_ID, name: `E2E-PKGPHOTO-del-a-${RUN}`, start_date: '2099-09-01', end_date: '2099-09-10' },
+    { company_id: DEMO_COMPANY_ID, name: `E2E-PKGPHOTO-del-b-${RUN}`, start_date: '2099-09-11', end_date: '2099-09-20' },
+  ]).select('id');
+  expect(two.error).toBeNull();
+  const ids = (two.data ?? []).map((r) => r.id as string);
+  const fee = await db.from('booking_charges').insert({
+    company_id: DEMO_COMPANY_ID, kind: 'fee', name_i18n: { en: `E2E-PKGPHOTO-fee-${RUN}` }, calc: 'per_booking', amount: 5, active: false,
+    season_ids: ids,
+  }).select('id').single();
+  expect(fee.error).toBeNull();
+  charges.push(fee.data!.id);
+  // One statement deletes both seasons (what a demo reset does).
+  expect((await db.from('rate_seasons').delete().eq('company_id', DEMO_COMPANY_ID).in('id', ids)).error).toBeNull();
+  const after = await db.from('booking_charges').select('season_ids').eq('id', fee.data!.id).single();
+  expect(after.data!.season_ids).toEqual([]);
+  const foreign = await db.from('booking_charges').update({ season_ids: ['00000000-0000-4000-8000-000000000208'] })
+    .eq('id', fee.data!.id).eq('company_id', DEMO_COMPANY_ID);
+  expect(foreign.error).not.toBeNull();
+});

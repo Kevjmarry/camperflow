@@ -20,6 +20,24 @@ $do$;
 REVOKE ALL ON FUNCTION public.get_widget_request_options(uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_widget_request_options(uuid) TO anon, authenticated;
 
+-- The season check as in 202 (every listed season checked on every insert/update).
+CREATE OR REPLACE FUNCTION public.booking_charges_check_seasons()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+BEGIN
+  IF cardinality(NEW.season_ids) > 0 AND EXISTS (
+    SELECT 1 FROM unnest(NEW.season_ids) AS sid
+     WHERE NOT EXISTS (SELECT 1 FROM public.rate_seasons s WHERE s.id = sid AND s.company_id = NEW.company_id)
+  ) THEN
+    RAISE EXCEPTION 'season_ids: every season must belong to the same company' USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.booking_charges_check_seasons() FROM PUBLIC, anon;
+
 ALTER TABLE public.booking_charges DROP CONSTRAINT IF EXISTS booking_charges_photo_path_check;
 ALTER TABLE public.booking_charges DROP COLUMN IF EXISTS photo_path;
 
