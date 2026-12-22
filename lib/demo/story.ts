@@ -131,13 +131,15 @@ export function applyStoryPart1(p: Record<string, any[]>): Record<string, any[]>
   // Price list: preparation fee, extras, VIP package (10 nights included, €5 per extra night).
   const charge = (key: string, more: Row): Row => ({
     id: sid(`charge:${key}`), company_id: ALPINE, catalog_extra_id: null, name_i18n: null, description_i18n: null,
-    max_quantity: 1, active: true, created_at: CREATED, contract_code: null, per_person: false, vat_rate: null, min_amount: null, max_amount: null, ...more,
+    max_quantity: 1, active: true, created_at: CREATED, contract_code: null, per_person: false, vat_rate: null, min_amount: null, max_amount: null, photo_path: null, ...more,
   })
   const vip = sid('charge:vip')
   const booking_charges: Row[] = [
     charge('prep', { kind: 'fee', calc: 'per_booking', amount: 50, sort_order: 0, contract_code: 'preparation',
       name_i18n: i18n('Preparation fee', 'Vorbereitungsgebühr', 'Poplatok za prípravu', 'Poplatek za přípravu', 'Opłata za przygotowanie') }),
     charge('vip', { kind: 'package', calc: 'per_booking', amount: 199, sort_order: 1, contract_code: 'vip',
+      // Package photo uploaded by Cowork 2026-12-22 (Unsplash, Lorenzo Moreno).
+      photo_path: `${ALPINE}/690d10f7-9937-4c3d-a5e4-2d1a464263d7-1797961674989.jpg`,
       name_i18n: i18n('VIP Experience', 'VIP-Erlebnis', 'VIP zážitok', 'VIP zážitek', 'Pakiet VIP'),
       description_i18n: i18n('Starlink, Wi-Fi router, coffee machine and a paddle board for up to 10 nights; €5 per extra night for the devices.',
         'Starlink, WLAN-Router, Kaffeemaschine und SUP bis 10 Nächte; 5 € je weitere Nacht für die Geräte.',
@@ -535,11 +537,13 @@ export function applyStoryPart3(p: Record<string, any[]>): Record<string, any[]>
       created_at: '2026-05-17T08:00:00+00:00' }),
   ]
 
-  // Extras: photos (uploaded by Cowork, 2026-12-19) and named units for the tracked equipment.
+  // Extras: photos (uploaded by Cowork, 2026-12-19; Starlink + Wifi Router 2026-12-22) and named units for the tracked equipment.
   const PHOTO: Record<string, string> = {
     'Coffee Machine': `${ALPINE}/353ad9cb-df8c-404c-9836-f4d7ef0ab784-1797678149936.jpg`,
     'Travelling with a dog': `${ALPINE}/370d830e-55c0-4201-a2f8-b2fc05487252-1797678154087.jpg`,
     'Paddle Board': `${ALPINE}/7ee7630c-1c24-4e58-b310-7be28b82523e-1797678138366.jpg`,
+    'Starlink internet': `${ALPINE}/b90eb885-ee75-4ed5-a895-2111c19d522c-1797961712527.jpg`,
+    'Wifi Router': `${ALPINE}/17f24ed0-b5b7-4cde-8a58-5876b402b9ee-1797961734358.jpg`,
   }
   const UNITS: Record<string, string[]> = {
     'Bike rack (4 bikes)': ['Bike rack 1', 'Bike rack 2'],
