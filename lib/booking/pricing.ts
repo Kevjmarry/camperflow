@@ -137,6 +137,8 @@ export interface QuoteLine {
   discountName?: string;
   /** 'add' mode (migration 193): every company discount in the total. */
   discountIds?: string[];
+  /** 206: a season-limited code covered only part of the stay: nights (or days) inside its seasons, of all. */
+  seasonUnits?: { inside: number; total: number };
 }
 
 /** Kilometres of a stay (migration 192): included km, or unlimited; price per km over. */
@@ -188,10 +190,13 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   // Rental: one price per unit date.
   const units = data.unit === "day" ? nights + 1 : nights;
   let rental = 0;
+  const unitPrices: { date: string; price: number }[] = [];
   for (let i = 0; i < units; i++) {
-    const rate = rateFor(seasonFor(isoDate(start + i * DAY_MS), data.seasons));
+    const date = isoDate(start + i * DAY_MS);
+    const rate = rateFor(seasonFor(date, data.seasons));
     if (!rate) return { ok: false, reason: "no_price" };
     rental += Number(rate.price);
+    unitPrices.push({ date, price: Number(rate.price) });
   }
   rental = round2(rental);
 
@@ -290,9 +295,10 @@ export function quote(data: PricingData, input: QuoteInput): Quote {
   }
 
   // Discounts lower the rental price only; when several fit, only the biggest applies (Kevin 2026-12-13).
-  const best = bestDiscount(data, input, rental, nights);
+  const best = bestDiscount(data, input, rental, nights, unitPrices);
   if (best && best.amount > 0) {
-    lines.push({ kind: "discount", quantity: 1, amount: -best.amount, ...(best.id ? { discountId: best.id, discountName: best.name } : {}), ...(best.ids ? { discountIds: best.ids } : {}) });
+    lines.push({ kind: "discount", quantity: 1, amount: -best.amount, ...(best.id ? { discountId: best.id, discountName: best.name } : {}), ...(best.ids ? { discountIds: best.ids } : {}),
+      ...(best.seasonUnits ? { seasonUnits: best.seasonUnits } : {}) });
   }
 
   // Locations (194): returned at another site. Not part of the rental price, so never discounted.
@@ -371,11 +377,35 @@ const daysBetween = (from: string, to: string): number | null => {
   return a === null || b === null ? null : Math.round((b - a) / DAY_MS);
 };
 
+/** The unit dates of a stay: each night (pickup … the night before return), or each day (pickup … return). */
+export function stayDates(pickupDate: string, returnDate: string | undefined, unit: PriceUnit | undefined): string[] {
+  const a = parseDate(pickupDate);
+  const b = returnDate ? parseDate(returnDate) : null;
+  if (a === null) return [];
+  if (b === null || b <= a) return [isoDate(a)];
+  const n = Math.round((b - a) / DAY_MS) + (unit === "day" ? 1 : 0);
+  return Array.from({ length: n }, (_, i) => isoDate(a + i * DAY_MS));
+}
+
+/** 206: is this date in one of the discount's seasons (any of their date ranges)? */
+function inDiscountSeasons(seasonIds: string[], seasons: PricingSeason[] | undefined, date: string): boolean {
+  return (seasons ?? []).some((s) => seasonIds.includes(s.id) && s.start_date <= date && date <= s.end_date);
+}
+
+/** 206: how many nights (or days) of a stay fall in a season-limited discount's seasons. */
+export function seasonUnits(seasonIds: string[] | null | undefined, seasons: PricingSeason[] | undefined,
+  pickupDate: string, returnDate: string, unit: PriceUnit | undefined): { inside: number; total: number } {
+  const dates = stayDates(pickupDate, returnDate, unit);
+  if (!seasonIds || seasonIds.length === 0) return { inside: dates.length, total: dates.length };
+  return { inside: dates.filter((d) => inDiscountSeasons(seasonIds, seasons, d)).length, total: dates.length };
+}
+
 /** Why a company discount doesn't fit this booking, booked on `today` (null = it fits).
- *  valid_from/valid_to are the days a request can be sent; the trip is checked by its pickup day. */
+ *  valid_from/valid_to are the days a request can be sent; pickup dates check the pickup day;
+ *  seasons (206): at least one night (or day) of the stay is in one of them. */
 export type DiscountMiss = "request_dates" | "min_nights" | "days_ahead" | "pickup_dates" | "season" | "vehicle";
-export function discountMiss(d: PricingDiscount, input: { vehicleId: string; pickupDate: string }, nights: number, today: string,
-  seasons?: PricingSeason[]): DiscountMiss | null {
+export function discountMiss(d: PricingDiscount, input: { vehicleId: string; pickupDate: string; returnDate?: string }, nights: number, today: string,
+  seasons?: PricingSeason[], unit?: PriceUnit): DiscountMiss | null {
   if (d.valid_from && today < d.valid_from) return "request_dates";
   if (d.valid_to && today > d.valid_to) return "request_dates";
   if (d.min_nights != null && nights < d.min_nights) return "min_nights";
@@ -385,19 +415,20 @@ export function discountMiss(d: PricingDiscount, input: { vehicleId: string; pic
   if (d.max_days_ahead != null && ahead > d.max_days_ahead) return "days_ahead";
   if (d.pickup_from && input.pickupDate < d.pickup_from) return "pickup_dates";
   if (d.pickup_to && input.pickupDate > d.pickup_to) return "pickup_dates";
-  // 204: the pickup day's season must be one of the discount's (as discount_season_ok on the server).
+  // 206: one night (or day) of the stay in the discount's seasons is enough (as discount_season_ok on
+  // the server); only those nights are discounted (bestDiscount). Without a return date: the pickup day.
   if (d.season_ids && d.season_ids.length) {
-    const date = input.pickupDate.slice(0, 10);
-    if (!(seasons ?? []).some((s) => d.season_ids!.includes(s.id) && s.start_date <= date && date <= s.end_date)) return "season";
+    const dates = stayDates(input.pickupDate.slice(0, 10), input.returnDate?.slice(0, 10), unit);
+    if (!dates.some((date) => inDiscountSeasons(d.season_ids!, seasons, date))) return "season";
   }
   if (d.vehicle_ids && d.vehicle_ids.length && !d.vehicle_ids.includes(input.vehicleId)) return "vehicle";
   return null;
 }
 
 /** Does a company discount fit this booking, booked on `today`? */
-export function discountFits(d: PricingDiscount, input: { vehicleId: string; pickupDate: string }, nights: number, today: string,
-  seasons?: PricingSeason[]): boolean {
-  return discountMiss(d, input, nights, today, seasons) === null;
+export function discountFits(d: PricingDiscount, input: { vehicleId: string; pickupDate: string; returnDate?: string }, nights: number, today: string,
+  seasons?: PricingSeason[], unit?: PriceUnit): boolean {
+  return discountMiss(d, input, nights, today, seasons, unit) === null;
 }
 
 /** Money a discount takes off a rental price: % or fixed amount, never more than the rental. */
@@ -408,15 +439,29 @@ export function discountValue(valueType: "percent" | "amount", value: number, re
   return round2(Math.min(v, rental));
 }
 
-function bestDiscount(data: PricingData, input: QuoteInput, rental: number, nights: number): { amount: number; id?: string; name?: string; ids?: string[] } | null {
-  const options: { amount: number; id?: string; name?: string }[] = [];
+type DiscountOption = { amount: number; id?: string; name?: string; seasonUnits?: { inside: number; total: number } };
+function bestDiscount(data: PricingData, input: QuoteInput, rental: number, nights: number,
+  unitPrices: { date: string; price: number }[]): (DiscountOption & { ids?: string[] }) | null {
+  const options: DiscountOption[] = [];
   const pct = Number(input.discountPercent);
   if (pct > 0) options.push({ amount: discountValue("percent", pct, rental) });
   const fixed = Number(input.discountAmount);
   if (fixed > 0) options.push({ amount: discountValue("amount", fixed, rental) });
   if (input.autoDiscounts && data.today) {
     for (const d of data.discounts ?? []) {
-      if (discountFits(d, input, nights, data.today, data.seasons)) options.push({ amount: discountValue(d.value_type, d.value, rental), id: d.id, name: d.name });
+      if (!discountFits(d, input, nights, data.today, data.seasons, data.unit)) continue;
+      if (d.season_ids && d.season_ids.length) {
+        // 206: only the nights inside the code's seasons are discounted; a fixed amount is shared by nights.
+        const inside = unitPrices.filter((u) => inDiscountSeasons(d.season_ids!, data.seasons, u.date));
+        const inRental = round2(inside.reduce((a, u) => a + u.price, 0));
+        const amount = d.value_type === "percent"
+          ? discountValue("percent", d.value, inRental)
+          : round2(Math.min(discountValue("amount", d.value, rental) * (inside.length / Math.max(1, unitPrices.length)), inRental));
+        const partial = inside.length < unitPrices.length ? { seasonUnits: { inside: inside.length, total: unitPrices.length } } : {};
+        options.push({ amount, id: d.id, name: d.name, ...partial });
+        continue;
+      }
+      options.push({ amount: discountValue(d.value_type, d.value, rental), id: d.id, name: d.name });
     }
   }
   // 193: 'add' mode — everything that fits adds up, capped at max_percent of the rental and the rental.
@@ -430,7 +475,7 @@ function bestDiscount(data: PricingData, input: QuoteInput, rental: number, nigh
     };
   }
   // Biggest wins; on a tie the returning-guest / saved discount (listed first) stays.
-  return options.reduce<{ amount: number; id?: string; name?: string } | null>((b, o) => (!b || o.amount > b.amount ? o : b), null);
+  return options.reduce<DiscountOption | null>((b, o) => (!b || o.amount > b.amount ? o : b), null);
 }
 
 /** A package part the guest may leave out: an optional one, or one whose included period is

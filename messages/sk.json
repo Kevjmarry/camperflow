@@ -3481,10 +3481,11 @@
         "remove": "Odstrániť",
         "invalid": "Tento kód nie je platný.",
         "applied": "Kód použitý: {name}",
+        "part": "Kód platí pre {inside} z vašich {total} {unit, select, day {dní} other {nocí}}: tie v sezóne {seasons}. Vyberte si dátumy v týchto sezónach a ušetríte viac.",
         "notBetter": "Tento kód sa nehodí na túto cestu, alebo je iná zľava už výhodnejšia.",
         "limited": "Príliš veľa pokusov. Skúste to znova o pár minút.",
         "why": {
-          "season": "Tento kód platí len pre vyzdvihnutie v sezóne: {seasons}.",
+          "season": "Tento kód platí len pre cesty v sezóne: {seasons}.",
           "pickupDates": "Tento kód platí len pre vyzdvihnutie od {from} do {to}.",
           "minNights": "Tento kód platí pre cesty od {n} nocí.",
           "vehicle": "Tento kód neplatí pre toto vozidlo."
@@ -4091,7 +4092,8 @@
     "discount": {
       "label": "Zľava",
       "percent": "{name}: −{percent} % z prenájmu",
-      "amount": "{name}: −{amount} z prenájmu"
+      "amount": "{name}: −{amount} z prenájmu",
+      "seasonPart": "Len na {inside} z {total} {unit, select, day {dní} other {nocí}}: tie v sezónach kódu."
     },
     "test": {
       "badge": "TEST žiadosť (cez odkaz Otestovať widget, bez e-mailov)",
@@ -6579,7 +6581,7 @@
     "validTo": "Žiadosti odoslané do",
     "validHelper": "Nepovinné: dni, kedy hostia môžu poslať žiadosť s touto zľavou (deň rezervácie, nie termín cesty). Prázdne = vždy.",
     "tripsTitle": "Platí pre cesty",
-    "tripsHelper": "Nepovinné. Rozhoduje deň vyzdvihnutia: cesta musí začať v zaškrtnutej sezóne a medzi týmito dátumami. Cesta, ktorá začne v zaškrtnutej sezóne a zasiahne do inej, dostane zľavu na celý prenájom. Nič nenastavené = všetky cesty.",
+    "tripsHelper": "Nepovinné. Sezóny: kód platí, keď aspoň jedna noc cesty je v zaškrtnutej sezóne, a zľavnené sú len tieto noci; ostatné noci sú za bežnú cenu (pevná suma sa delí podľa nocí). Dátumy vyzdvihnutia: rozhoduje deň vyzdvihnutia. Nič nenastavené = všetky cesty.",
     "seasons": "Sezóny",
     "noSeasons": "Zatiaľ žiadne sezóny. Pridajte ich v časti Sezóny.",
     "save": "Uložiť zľavu",

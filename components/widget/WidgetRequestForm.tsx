@@ -292,8 +292,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const codeWins = !!codeDiscount && (!codeQuote || (codeQuote.ok && codeQuote.lines.some((l) => l.discountId === codeDiscount.id)))
   // Why the code doesn't fit this trip (204): seasons, pickup dates, nights or van, said plainly.
   const codeMiss = codeDiscount && !codeWins && pricing?.today && vehicleId && pickupDate && returnDate > pickupDate
-    ? discountMiss(codeDiscount, { vehicleId, pickupDate }, Math.round((Date.parse(`${returnDate}T00:00:00Z`) - Date.parse(`${pickupDate}T00:00:00Z`)) / 86_400_000), pricing.today, pricing.seasons)
+    ? discountMiss(codeDiscount, { vehicleId, pickupDate, returnDate }, Math.round((Date.parse(`${returnDate}T00:00:00Z`) - Date.parse(`${pickupDate}T00:00:00Z`)) / 86_400_000), pricing.today, pricing.seasons, pricing.unit)
     : null
+  // 206: a season-limited code that covers only some nights of the trip: say how many, and how to get more.
+  const codePart = codeWins && codeQuote?.ok ? codeQuote.lines.find((l) => l.discountId === codeDiscount!.id)?.seasonUnits ?? null : null
   const shortDate = (iso?: string | null) => iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '…'
   const codeMissText = !codeDiscount || !codeMiss ? null
     : codeMiss === 'season' && codeDiscount.season_names?.length ? t('request.code.why.season', { seasons: codeDiscount.season_names.join(', ') })
@@ -795,6 +797,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           {codeDiscount && (
             <p data-testid="wf-code-msg" data-miss={codeMiss ?? undefined} style={{ margin: '4px 0 0', fontSize: 12, color: codeWins ? '#15803d' : codeMissText ? '#b45309' : '#6b7280' }}>
               {codeWins ? t('request.code.applied', { name: codeDiscount.name }) : codeMissText ?? t('request.code.notBetter')}
+            </p>
+          )}
+          {codeDiscount && codePart && (
+            <p data-testid="wf-code-part" data-inside={codePart.inside} data-total={codePart.total} style={{ margin: '4px 0 0', fontSize: 12, color: '#b45309' }}>
+              {t('request.code.part', { inside: codePart.inside, total: codePart.total, unit: pricing?.unit ?? 'night', seasons: (codeDiscount.season_names ?? []).join(', ') })}
             </p>
           )}
         </div>

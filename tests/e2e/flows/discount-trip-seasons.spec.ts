@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { demoTermsId } from '../fixtures/terms';
-import { discountMiss, discountFits, type PricingDiscount, type PricingSeason } from '../../../lib/booking/pricing';
+import { discountMiss, discountFits, quote, seasonUnits, type PricingData, type PricingDiscount, type PricingSeason } from '../../../lib/booking/pricing';
 
 // Migration 204 (Epic, 2026-12-21): a discount code can be limited to trips, by the pickup day:
 // seasons and/or pickup dates. "Requests sent from/until" (valid_from/valid_to) stays the day of
@@ -18,6 +18,9 @@ const GUEST = `E2E-Disc-Trip-${RUN}`;
 // A season far ahead, away from the dates other specs use.
 const IN_FROM = '2098-03-10', IN_TO = '2098-03-15';
 const OUT_FROM = '2098-05-10', OUT_TO = '2098-05-15';
+// Starts before the season, ends in it: nights 26, 27, 28 Feb (out) and 1, 2 Mar (in).
+const PART_FROM = '2098-02-26', PART_TO = '2098-03-03';
+let partId = '';
 const NO_INSTALL_BANNER = () => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } };
 
 let db: SupabaseClient;
@@ -76,7 +79,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(NO_INSTALL_BANNER);
 });
 
-test('calculator: the pickup day must be in a ticked season (any of its ranges); reasons are named', () => {
+test('calculator: a ticked season (any of its ranges) must hold the trip; reasons are named', () => {
   const seasons: PricingSeason[] = [
     { id: 'low', start_date: '2027-03-01', end_date: '2027-04-30', min_nights: null },
     { id: 'low', start_date: '2027-10-01', end_date: '2027-10-31', min_nights: null },
@@ -93,13 +96,51 @@ test('calculator: the pickup day must be in a ticked season (any of its ranges);
   expect(discountMiss(low, at('2027-10-05'), 7, today, seasons)).toBeNull();
   expect(discountMiss(low, at('2027-07-12'), 7, today, seasons)).toBe('season');
   expect(discountMiss(low, at('2027-05-10'), 7, today, seasons)).toBe('season');
-  // A trip starting in a ticked season that runs into another still fits (pickup day rule).
+  // A trip starting in a ticked season that runs into another still fits.
   expect(discountMiss(low, at('2027-04-28'), 10, today, seasons)).toBeNull();
+  // 206: a trip starting outside that has a night in the season fits too; one ending on the season's
+  // first day doesn't (no night in it), unless the company prices per day.
+  expect(discountMiss(low, { vehicleId: 'v1', pickupDate: '2027-02-25', returnDate: '2027-03-03' }, 6, today, seasons)).toBeNull();
+  expect(discountMiss(low, { vehicleId: 'v1', pickupDate: '2027-02-25', returnDate: '2027-03-01' }, 4, today, seasons, 'night')).toBe('season');
+  expect(discountMiss(low, { vehicleId: 'v1', pickupDate: '2027-02-25', returnDate: '2027-03-01' }, 4, today, seasons, 'day')).toBeNull();
   // Request dates are the day of booking, not the trip.
   expect(discountMiss(D({ valid_from: '2027-03-01' }), at('2027-03-15'), 7, today, seasons)).toBe('request_dates');
   expect(discountMiss(D({ pickup_from: '2027-03-01', pickup_to: '2027-06-20' }), at('2027-07-12'), 7, today, seasons)).toBe('pickup_dates');
   expect(discountMiss(D({ min_nights: 10 }), at('2027-03-15'), 7, today, seasons)).toBe('min_nights');
   expect(discountMiss(D({ vehicle_ids: ['v2'] }), at('2027-03-15'), 7, today, seasons)).toBe('vehicle');
+});
+
+test('calculator (206): only the nights in the code\'s seasons are discounted; a fixed amount is shared by nights', () => {
+  const data: PricingData = {
+    unit: 'night', currency: 'EUR', today: '2026-12-22',
+    seasons: [{ id: 'mid', start_date: '2027-06-01', end_date: '2027-06-30', min_nights: null },
+      { id: 'high', start_date: '2027-07-01', end_date: '2027-08-31', min_nights: null }],
+    rates: [{ vehicle_id: 'v1', season_id: null, price: 100, min_nights: 1 }, { vehicle_id: 'v1', season_id: 'high', price: 150, min_nights: 1 }],
+    charges: [], overrides: [], package_items: [],
+  };
+  const pct: PricingDiscount = { id: 'p', name: 'P', value_type: 'percent', value: 10, season_ids: ['mid'] };
+  const fix: PricingDiscount = { id: 'f', name: 'F', value_type: 'amount', value: 70, season_ids: ['mid'] };
+  const at = (pickupDate: string, returnDate: string) => ({ vehicleId: 'v1', pickupDate, returnDate, autoDiscounts: true });
+  const line = (d: PricingDiscount, from: string, to: string) => {
+    const q = quote({ ...data, discounts: [d] }, at(from, to));
+    if (!q.ok) throw new Error('no quote');
+    return { rental: q.rental, d: q.lines.find((l) => l.kind === 'discount') };
+  };
+  // 28 Jun – 5 Jul: 3 June nights at 100 (in), 4 July nights at 150 (out). 10% of 300 = 30.
+  const a = line(pct, '2027-06-28', '2027-07-05');
+  expect(a.rental).toBe(900);
+  expect(a.d?.amount).toBe(-30);
+  expect(a.d?.seasonUnits).toEqual({ inside: 3, total: 7 });
+  // Fixed 70 shared by nights: 70 × 3/7 = 30.
+  expect(line(fix, '2027-06-28', '2027-07-05').d?.amount).toBe(-30);
+  // All nights in the season: the whole rental, no note.
+  const all = line(pct, '2027-06-10', '2027-06-15');
+  expect(all.d?.amount).toBe(-50);
+  expect(all.d?.seasonUnits).toBeUndefined();
+  // No night in the season: no discount.
+  expect(line(pct, '2027-07-10', '2027-07-15').d).toBeUndefined();
+  expect(seasonUnits(['mid'], data.seasons, '2027-06-28', '2027-07-05', 'night')).toEqual({ inside: 3, total: 7 });
+  expect(seasonUnits(['mid'], data.seasons, '2027-06-28', '2027-07-05', 'day')).toEqual({ inside: 3, total: 8 });
 });
 
 test('database: seasons only on codes, only the company\'s own; the code check sends them with names', async () => {
@@ -165,16 +206,24 @@ const send = async (page: import('@playwright/test').Page, from: string, to: str
   });
   expect(res.status(), await res.text()).toBe(200);
   const { requestId } = (await res.json()) as { requestId: string };
-  const { data: req } = await db.from('booking_requests').select('id, notify_token, discount_id, discount_percent')
+  const { data: req } = await db.from('booking_requests').select('id, notify_token, discount_id, discount_percent, discount_amount')
     .eq('id', requestId).eq('company_id', DEMO_COMPANY_ID).single();
-  return req as { id: string; notify_token: string; discount_id: string | null; discount_percent: number | null };
+  return req as { id: string; notify_token: string; discount_id: string | null; discount_percent: number | null; discount_amount: number | null };
 };
 
-test('server: the code is kept for a pickup in the season and refused outside it', async ({ page }) => {
+test('server: the code is kept for a trip with nights in the season (only those discounted) and refused outside it', async ({ page }) => {
   expect(codeId).toBeTruthy();
   const inside = await send(page, IN_FROM, IN_TO, 'in');
   expect(inside.discount_id).toBe(codeId);
-  expect(Number(inside.discount_percent)).toBe(10);
+  // 206: a season-limited code saves its amount, not a % of the whole rental.
+  expect(inside.discount_percent).toBeNull();
+  expect(Number(inside.discount_amount)).toBeGreaterThan(0);
+  // Starts before the season, ends in it: kept, for less than the same code on a trip fully inside.
+  const part = await send(page, PART_FROM, PART_TO, 'part');
+  expect(part.discount_id).toBe(codeId);
+  expect(Number(part.discount_amount)).toBeGreaterThan(0);
+  expect(Number(part.discount_amount)).toBeLessThan(Number(inside.discount_amount));
+  partId = part.id;
   const outside = await send(page, OUT_FROM, OUT_TO, 'out');
   expect(outside.discount_id).toBeNull();
   // Straight to the database, past the price calculator: refused there too.
@@ -204,6 +253,13 @@ test('staff: the code shows its trip seasons; the form has "Valid for trips" and
   await expect(row).toContainText('2098-03-01');
   // Back to seasons only, for the widget test.
   expect((await db.from('discounts').update({ pickup_from: null, pickup_to: null }).eq('id', codeId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
+
+  // 206: the request that runs into the season says the discount is only on some nights.
+  expect(partId).toBeTruthy();
+  await page.goto(`/${LOCALE}/staff/requests`);
+  const part = page.getByTestId(`request-card-${partId}`).getByTestId('request-discount-part');
+  await expect(part).toBeVisible({ timeout: 60_000 });
+  await expect(part).toContainText(/Only on \d of \d (nights|days)/);
 });
 
 test('widget: a code for another season says which seasons it is for', async ({ page }) => {
@@ -218,9 +274,18 @@ test('widget: a code for another season says which seasons it is for', async ({ 
   await page.getByTestId('wf-code-apply').click();
   const msg = page.getByTestId('wf-code-msg');
   await expect(msg).toHaveAttribute('data-miss', 'season', { timeout: 30_000 });
-  await expect(msg).toHaveText(`This code is only for pickups in: ${SEASON}.`);
+  await expect(msg).toHaveText(`This code is only for trips in: ${SEASON}.`);
+  // 206: a trip that runs into the season gets it on those nights, and is told how to get more.
+  await page.locator('#wf-pickup').fill(PART_FROM);
+  await page.locator('#wf-return').fill(PART_TO);
+  await expect(page.getByTestId('wf-code')).toHaveAttribute('data-state', 'applied', { timeout: 30_000 });
+  const part = page.getByTestId('wf-code-part');
+  await expect(part).toBeVisible();
+  await expect(part).toContainText(`those in ${SEASON}. Choose dates within these seasons to save more.`);
+  expect(Number(await part.getAttribute('data-inside'))).toBeLessThan(Number(await part.getAttribute('data-total')));
   // In the season: applied.
   await page.locator('#wf-pickup').fill(IN_FROM);
   await page.locator('#wf-return').fill(IN_TO);
   await expect(page.getByTestId('wf-code')).toHaveAttribute('data-state', 'applied', { timeout: 30_000 });
+  await expect(page.getByTestId('wf-code-part')).toHaveCount(0);
 });

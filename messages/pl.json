@@ -3481,10 +3481,11 @@
         "remove": "Usuń",
         "invalid": "Ten kod jest nieprawidłowy.",
         "applied": "Kod zastosowany: {name}",
+        "part": "Kod obejmuje {inside} z Twoich {total} {unit, select, day {dni} other {nocy}}: te w sezonie {seasons}. Wybierz daty w tych sezonach, aby zaoszczędzić więcej.",
         "notBetter": "Ten kod nie pasuje do tej podróży albo inny rabat jest już korzystniejszy.",
         "limited": "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
         "why": {
-          "season": "Ten kod obowiązuje tylko przy odbiorze w sezonie: {seasons}.",
+          "season": "Ten kod obowiązuje tylko dla podróży w sezonie: {seasons}.",
           "pickupDates": "Ten kod obowiązuje tylko przy odbiorze od {from} do {to}.",
           "minNights": "Ten kod obowiązuje dla podróży od {n} nocy.",
           "vehicle": "Ten kod nie obowiązuje dla tego pojazdu."
@@ -4091,7 +4092,8 @@
     "discount": {
       "label": "Rabat",
       "percent": "{name}: −{percent}% od wynajmu",
-      "amount": "{name}: −{amount} od wynajmu"
+      "amount": "{name}: −{amount} od wynajmu",
+      "seasonPart": "Tylko na {inside} z {total} {unit, select, day {dni} other {nocy}}: te w sezonach kodu."
     },
     "test": {
       "badge": "Prośba TEST (z linku Przetestuj widget, bez e-maili)",
@@ -6579,7 +6581,7 @@
     "validTo": "Zapytania wysłane do",
     "validHelper": "Opcjonalnie: dni, w które goście mogą wysłać zapytanie z tym rabatem (dzień rezerwacji, nie termin podróży). Puste = zawsze.",
     "tripsTitle": "Obowiązuje dla podróży",
-    "tripsHelper": "Opcjonalnie. Liczy się dzień odbioru: podróż musi zacząć się w zaznaczonym sezonie i między tymi datami. Podróż, która zaczyna się w zaznaczonym sezonie i wchodzi w inny, dostaje rabat na cały wynajem. Nic nie ustawiono = wszystkie podróże.",
+    "tripsHelper": "Opcjonalnie. Sezony: kod działa, gdy co najmniej jedna noc podróży jest w zaznaczonym sezonie, i tylko te noce są objęte rabatem; pozostałe noce są w normalnej cenie (stała kwota dzielona jest według nocy). Daty odbioru: liczy się dzień odbioru. Nic nie ustawiono = wszystkie podróże.",
     "seasons": "Sezony",
     "noSeasons": "Brak sezonów. Dodaj je w sekcji Sezony.",
     "save": "Zapisz rabat",

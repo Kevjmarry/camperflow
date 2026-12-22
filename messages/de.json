@@ -3481,10 +3481,11 @@
         "remove": "Entfernen",
         "invalid": "Dieser Code ist nicht gültig.",
         "applied": "Code eingelöst: {name}",
+        "part": "Der Code gilt für {inside} von Ihren {total} {unit, select, day {Tagen} other {Nächten}}: die in {seasons}. Wählen Sie Daten in diesen Saisons, um mehr zu sparen.",
         "notBetter": "Dieser Code passt nicht zu dieser Reise, oder ein anderer Rabatt ist bereits besser.",
         "limited": "Zu viele Versuche. Bitte in ein paar Minuten erneut versuchen.",
         "why": {
-          "season": "Dieser Code gilt nur für Abholungen in: {seasons}.",
+          "season": "Dieser Code gilt nur für Reisen in: {seasons}.",
           "pickupDates": "Dieser Code gilt nur für Abholungen vom {from} bis {to}.",
           "minNights": "Dieser Code gilt für Reisen ab {n} Nächten.",
           "vehicle": "Dieser Code gilt nicht für dieses Fahrzeug."
@@ -4091,7 +4092,8 @@
     "discount": {
       "label": "Rabatt",
       "percent": "{name}: −{percent} % auf die Miete",
-      "amount": "{name}: −{amount} auf die Miete"
+      "amount": "{name}: −{amount} auf die Miete",
+      "seasonPart": "Nur auf {inside} von {total} {unit, select, day {Tagen} other {Nächten}}: die in den Saisons des Codes."
     },
     "test": {
       "badge": "TEST-Anfrage (über den Link „Widget testen“, keine E-Mails gesendet)",
@@ -6579,7 +6581,7 @@
     "validTo": "Anfragen gesendet bis",
     "validHelper": "Optional: an welchen Tagen Gäste eine Anfrage mit diesem Rabatt senden können (der Buchungstag, nicht die Reise). Leer = immer.",
     "tripsTitle": "Gilt für Reisen",
-    "tripsHelper": "Optional. Maßgeblich ist der Abholtag: Die Reise muss in einer angehakten Saison und zwischen diesen Daten beginnen. Eine Reise, die in einer angehakten Saison beginnt und in eine andere reicht, erhält den Rabatt auf die ganze Miete. Nichts gesetzt = alle Reisen.",
+    "tripsHelper": "Optional. Saisons: Der Code gilt, wenn mindestens eine Nacht der Reise in einer angehakten Saison liegt, und nur diese Nächte werden rabattiert; die anderen Nächte kosten den normalen Preis (ein fester Betrag wird nach Nächten geteilt). Abholdaten: maßgeblich ist der Abholtag. Nichts gesetzt = alle Reisen.",
     "seasons": "Saisons",
     "noSeasons": "Noch keine Saisons. Legen Sie sie unter Saisons an.",
     "save": "Rabatt speichern",

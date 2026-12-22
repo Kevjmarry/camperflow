@@ -3481,10 +3481,11 @@
         "remove": "Remove",
         "invalid": "This code isn't valid.",
         "applied": "Code applied: {name}",
+        "part": "The code applies to {inside} of your {total} {unit, select, day {days} other {nights}}: those in {seasons}. Choose dates within these seasons to save more.",
         "notBetter": "This code doesn't fit this trip, or another discount is already better.",
         "limited": "Too many tries. Try again in a few minutes.",
         "why": {
-          "season": "This code is only for pickups in: {seasons}.",
+          "season": "This code is only for trips in: {seasons}.",
           "pickupDates": "This code is only for pickups from {from} to {to}.",
           "minNights": "This code is for trips of {n}+ nights.",
           "vehicle": "This code isn't valid for this van."
@@ -4091,7 +4092,8 @@
     "discount": {
       "label": "Discount",
       "percent": "{name}: −{percent}% on the rental",
-      "amount": "{name}: −{amount} on the rental"
+      "amount": "{name}: −{amount} on the rental",
+      "seasonPart": "Only on {inside} of {total} {unit, select, day {days} other {nights}}: the ones in the code's seasons."
     },
     "test": {
       "badge": "TEST request (from the Test your widget link, no e-mails sent)",
@@ -6579,7 +6581,7 @@
     "validTo": "Requests sent until",
     "validHelper": "Optional: the days guests can send a request with this discount (the day they book, not the trip). Empty = always.",
     "tripsTitle": "Valid for trips",
-    "tripsHelper": "Optional. Checked by the pickup day: the trip must start in a ticked season and between these dates. A trip that starts in a ticked season and runs into another still gets the discount on the whole rental. Nothing set = all trips.",
+    "tripsHelper": "Optional. Seasons: the code works when at least one night of the trip is in a ticked season, and only those nights are discounted; the other nights pay the normal price (a fixed amount is shared by nights). Pickup dates: checked by the pickup day. Nothing set = all trips.",
     "seasons": "Seasons",
     "noSeasons": "No seasons yet. Add them under Seasons.",
     "save": "Save discount",
