@@ -13,6 +13,10 @@
  * DRY-RUN unless ACCOUNT_CLEANUP_ENABLED=1: it then only logs (and records in
  * company_deletion_log with dry_run = true) what it would delete or e-mail.
  *
+ * Also (migration 210, approved 2026-12-22): yearly plans that renew in 30 days get a reminder
+ * e-mail to every active admin, once per period (Stripe's own renewal e-mail is set to 7 days).
+ * Always live (it only sends an e-mail); demo and exempt companies are skipped.
+ *
  * Uses the service-role key (approved 2026-12-12 for this job): deleting other companies' storage
  * files and login accounts is only possible with it. Secured by CRON_SECRET, like
  * /api/cron/purge-id-photos. At most MAX_COMPANIES_PER_RUN companies are handled per run.
@@ -25,6 +29,8 @@ import { emailClient } from '@/lib/email/send'
 import { cleanupDecision, type CleanupCompany } from '@/lib/accounts/lifecycle'
 import { deleteCompanyFiles } from '@/lib/accounts/companyFiles'
 import { locales, type Locale } from '@/i18n'
+import { renewalReminderDue, type RenewalCompany } from '@/lib/billing/renewal'
+import { PAID_ADDONS, forInterval, isPlanKey, monthlyTotal, type PaidAddon } from '@/lib/billing/catalog'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
@@ -72,6 +78,67 @@ async function sendWarning(sb: Service, c: Row, deleteOn: string, origin: string
     console.error('[account-cleanup] warning e-mail failed company=%s', c.id, e)
     return false
   }
+}
+
+/** Admins' e-mails and the company's language (as for the deletion warning). */
+async function adminsAndLocale(sb: Service, companyId: string): Promise<{ to: string[]; locale: Locale }> {
+  const [{ data: admins }, { data: settings }] = await Promise.all([
+    sb.from('staff_profiles').select('email').eq('company_id', companyId).eq('role', 'admin').eq('active', true),
+    sb.from('company_settings').select('default_guest_language').eq('id', companyId).maybeSingle(),
+  ])
+  const to = [...new Set((admins ?? []).map((a) => String(a.email ?? '').trim()).filter((e) => e.includes('@')))]
+  const lang = String(settings?.default_guest_language ?? '')
+  return { to, locale: (locales as readonly string[]).includes(lang) ? (lang as Locale) : 'en' }
+}
+
+type RenewalRow = RenewalCompany & { id: string; name: string | null; subscription_plan: string | null }
+
+/** Migration 210: e-mails yearly customers 30 days before their plan renews. */
+async function sendRenewalReminders(sb: Service, now: Date, origin: string): Promise<Outcome[]> {
+  const { data, error } = await sb.from('companies')
+    .select('id, name, billing_exempt, subscription_status, subscription_plan, billing_interval, current_period_end, renewal_reminder_sent_for')
+    .eq('billing_exempt', false).eq('subscription_status', 'active').eq('billing_interval', 'year')
+  if (error) { console.error('[account-cleanup] renewal load failed', error.message); return [] }
+  const out: Outcome[] = []
+  for (const c of (data ?? []) as RenewalRow[]) {
+    if (!renewalReminderDue(c, now)) continue
+    const { to, locale } = await adminsAndLocale(sb, c.id)
+    if (!to.length) { out.push({ company_id: c.id, name: c.name, action: 'renewal_no_admin', reason: 'renewal' }); continue }
+    const { data: rows } = await sb.from('company_addons').select('addon_key, enabled, trial_ends_at')
+      .eq('company_id', c.id).in('addon_key', PAID_ADDONS as unknown as string[])
+    const paid = (k: PaidAddon) => (rows ?? []).some((r) => r.addon_key === k && r.enabled && !r.trial_ends_at)
+    const plan = isPlanKey(c.subscription_plan) ? c.subscription_plan : null
+    const t = await getTranslations({ locale, namespace: 'renewalReminderEmail' })
+    const tPlan = await getTranslations({ locale, namespace: 'yourPlan.plans' })
+    const date = new Date(c.current_period_end!).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    const amount = plan
+      ? new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })
+        .format(forInterval(monthlyTotal(plan, { online_booking: paid('online_booking'), digital_contracts: paid('digital_contracts') }).total, 'year'))
+      : null
+    try {
+      const r = await emailClient().emails.send({
+        from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to,
+        subject: t('subject', { company: c.name ?? 'CamperFlow', date }),
+        text: [
+          t('greeting'), '',
+          t('intro', { company: c.name ?? '', date }),
+          ...(plan ? [t('plan', { plan: tPlan(plan) })] : []),
+          ...(amount ? [t('amount', { amount })] : []),
+          '',
+          t('change', { url: `${origin}/${locale}/staff/settings/billing` }),
+          t('cancel'), '',
+          t('signature'),
+        ].join('\n'),
+      })
+      if (r.error) throw r.error
+      await sb.from('companies').update({ renewal_reminder_sent_for: c.current_period_end }).eq('id', c.id)
+      out.push({ company_id: c.id, name: c.name, action: 'renewal_reminded', reason: 'renewal', detail: c.current_period_end ?? '' })
+    } catch (e) {
+      console.error('[account-cleanup] renewal e-mail failed company=%s', c.id, e)
+      out.push({ company_id: c.id, name: c.name, action: 'renewal_failed', reason: 'renewal' })
+    }
+  }
+  return out
 }
 
 /** Rows, files and logins of one company. Throws on any failure (the company is then kept). */
@@ -171,6 +238,8 @@ export async function GET(request: NextRequest) {
       outcomes.push({ company_id: c.id, name: c.name, action: 'delete_failed', reason: decision.reason, detail: msg })
     }
   }
+
+  outcomes.push(...await sendRenewalReminders(sb, now, origin))
 
   console.log('[account-cleanup] %s checked=%d %j', dryRun ? 'DRY-RUN' : 'LIVE', companies?.length ?? 0, outcomes)
   return NextResponse.json({ dryRun, checked: companies?.length ?? 0, outcomes })

@@ -7454,5 +7454,15 @@
         "voucher_sent": "Off: a paid voucher isn't e-mailed by itself; use “Send again” when you want."
       }
     }
+  },
+  "renewalReminderEmail": {
+    "subject": "Your CamperFlow plan for {company} renews on {date}",
+    "greeting": "Hello,",
+    "intro": "The yearly CamperFlow plan of {company} renews on {date}. We'll charge your card on file then, for one more year.",
+    "plan": "Plan: {plan}",
+    "amount": "Amount: {amount} for the year (excl. VAT)",
+    "change": "To change the plan, switch to monthly billing or update your card: {url}",
+    "cancel": "To stop it renewing, open the same link and click “Manage billing” before that date. The plan then runs to the end of the paid year; there is no refund for the current year.",
+    "signature": "The CamperFlow team"
   }
 }

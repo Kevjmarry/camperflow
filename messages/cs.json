@@ -7454,5 +7454,15 @@
         "voucher_sent": "Vypnuto: zaplacený poukaz se sám neodešle; použijte „Poslat znovu“, když chcete."
       }
     }
+  },
+  "renewalReminderEmail": {
+    "subject": "Váš plán CamperFlow pro {company} se obnoví {date}",
+    "greeting": "Dobrý den,",
+    "intro": "Roční plán CamperFlow firmy {company} se obnoví {date}. Tehdy vám z uložené karty strhneme platbu na další rok.",
+    "plan": "Plán: {plan}",
+    "amount": "Částka: {amount} za rok (bez DPH)",
+    "change": "Pokud chcete změnit plán, přejít na měsíční platbu nebo změnit kartu: {url}",
+    "cancel": "Pokud nechcete obnovení, otevřete stejný odkaz a před tímto datem klikněte na „Správa fakturace“. Plán pak platí do konce zaplaceného roku; za aktuální rok se peníze nevracejí.",
+    "signature": "Tým CamperFlow"
   }
 }

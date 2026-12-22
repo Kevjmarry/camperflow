@@ -7454,5 +7454,15 @@
         "voucher_sent": "Aus: Ein bezahlter Gutschein wird nicht von selbst gesendet; nutzen Sie „Erneut senden“, wenn Sie möchten."
       }
     }
+  },
+  "renewalReminderEmail": {
+    "subject": "Ihr CamperFlow-Tarif für {company} verlängert sich am {date}",
+    "greeting": "Hallo,",
+    "intro": "Der Jahrestarif von {company} bei CamperFlow verlängert sich am {date}. Dann belasten wir Ihre hinterlegte Karte für ein weiteres Jahr.",
+    "plan": "Tarif: {plan}",
+    "amount": "Betrag: {amount} für das Jahr (zzgl. MwSt.)",
+    "change": "Tarif ändern, auf monatliche Abrechnung wechseln oder Karte aktualisieren: {url}",
+    "cancel": "Wenn Sie keine Verlängerung möchten, öffnen Sie denselben Link und klicken Sie vor diesem Datum auf „Abrechnung verwalten“. Der Tarif läuft dann bis zum Ende des bezahlten Jahres; für das laufende Jahr gibt es keine Erstattung.",
+    "signature": "Ihr CamperFlow-Team"
   }
 }

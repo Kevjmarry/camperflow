@@ -7454,5 +7454,15 @@
         "voucher_sent": "Wyłączone: opłacony bon nie jest wysyłany sam; użyj „Wyślij ponownie”, gdy chcesz."
       }
     }
+  },
+  "renewalReminderEmail": {
+    "subject": "Twój plan CamperFlow dla {company} odnowi się {date}",
+    "greeting": "Dzień dobry,",
+    "intro": "Roczny plan CamperFlow firmy {company} odnowi się {date}. Wtedy pobierzemy z zapisanej karty opłatę za kolejny rok.",
+    "plan": "Plan: {plan}",
+    "amount": "Kwota: {amount} za rok (netto, bez VAT)",
+    "change": "Aby zmienić plan, przejść na płatność miesięczną lub zmienić kartę: {url}",
+    "cancel": "Jeśli nie chcesz odnowienia, otwórz ten sam link i przed tą datą kliknij „Zarządzaj rozliczeniami”. Plan działa wtedy do końca opłaconego roku; za bieżący rok nie ma zwrotu.",
+    "signature": "Zespół CamperFlow"
   }
 }

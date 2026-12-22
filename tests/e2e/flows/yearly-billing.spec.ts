@@ -1,6 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import { accessFromItems, lookupKeysFor, parseChoice, ALL_LOOKUP_KEYS } from '../../../lib/billing/stripePrices';
 import { TRIAL_DAYS, forInterval, monthlyTotal } from '../../../lib/billing/catalog';
+import { periodEndOf, renewalReminderDue } from '../../../lib/billing/renewal';
+import { createClient } from '@supabase/supabase-js';
+import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 
 // Yearly billing and the 60-day trial (2026-12-22, migration 209). Yearly = 10 × the monthly price
 // (2 months free); Stripe prices use the same lookup keys plus "_yearly". A real card payment can't
@@ -66,4 +69,42 @@ test('Your plan: a company paying yearly starts on Yearly', async ({ page }) => 
   await expect(page.getByTestId('your-plan-interval')).toHaveAttribute('data-interval', 'year', { timeout: 30_000 });
   // Plan changes are invoiced straight away (not at the yearly renewal).
   await expect(page.getByTestId('your-plan-pay-note')).toContainText('charged today');
+});
+
+test('yearly renewal reminder (210): due 29–31 days ahead, once per period, active yearly plans only', () => {
+  const now = new Date('2027-05-01T07:00:00Z');
+  const at = (days: number) => new Date(now.getTime() + days * DAY).toISOString();
+  const base = { billing_exempt: false, subscription_status: 'active', billing_interval: 'year', current_period_end: at(30), renewal_reminder_sent_for: null };
+  expect(renewalReminderDue(base, now)).toBe(true);
+  expect(renewalReminderDue({ ...base, current_period_end: at(29.5) }, now)).toBe(true);
+  expect(renewalReminderDue({ ...base, current_period_end: at(35) }, now)).toBe(false);
+  expect(renewalReminderDue({ ...base, current_period_end: at(10) }, now)).toBe(false);
+  expect(renewalReminderDue({ ...base, billing_interval: 'month' }, now)).toBe(false);
+  expect(renewalReminderDue({ ...base, subscription_status: 'trialing' }, now)).toBe(false);
+  expect(renewalReminderDue({ ...base, billing_exempt: true }, now)).toBe(false);
+  expect(renewalReminderDue({ ...base, renewal_reminder_sent_for: base.current_period_end }, now)).toBe(false);
+  // Sent for last year's period: due again for this one.
+  expect(renewalReminderDue({ ...base, renewal_reminder_sent_for: at(-335) }, now)).toBe(true);
+  // Period end from the subscription, or (newer Stripe API) from its first item.
+  expect(periodEndOf({ current_period_end: 1800000000 })).toBe(new Date(1800000000 * 1000).toISOString());
+  expect(periodEndOf({ items: { data: [{ current_period_end: 1800000000 }] } })).toBe(new Date(1800000000 * 1000).toISOString());
+  expect(periodEndOf({})).toBeNull();
+});
+
+test('renewal columns (210): staff read them for their own company but cannot change them; anon cannot read them; the job needs its secret', async ({ playwright, baseURL }) => {
+  const { client: db } = await demoStaffClient();
+  const own = await db.from('companies').select('billing_interval, current_period_end, renewal_reminder_sent_for').eq('id', DEMO_COMPANY_ID).single();
+  expect(own.error).toBeNull();
+  const upd = await db.from('companies').update({ billing_interval: 'year' }).eq('id', DEMO_COMPANY_ID);
+  expect(upd.error).not.toBeNull();
+  const anon = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'), { auth: { persistSession: false } });
+  expect((await anon.from('companies').select('current_period_end').eq('id', DEMO_COMPANY_ID)).error).not.toBeNull();
+
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  const req = await playwright.request.newContext({
+    baseURL, storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: bypass ? { 'x-vercel-protection-bypass': bypass } : {},
+  });
+  expect((await req.get('/api/cron/account-cleanup')).status()).toBe(401);
+  await req.dispose();
 });
