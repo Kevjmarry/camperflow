@@ -810,7 +810,8 @@
           "pending": "Ausstehend",
           "completed": "Abgeschlossen",
           "vehicleBlock": "Gesperrter Zeitraum",
-          "staleBlock": "Veraltete Sperre (Buchung vorhanden): {label}"
+          "staleBlock": "Veraltete Sperre (Buchung vorhanden): {label}",
+          "request": "Anfrage (reserviert)"
         },
         "modal": {
           "from": "Von",
@@ -826,7 +827,9 @@
         },
         "footerHint": "Hervorgehobene Spalte = Heute · Scrollen zum Navigieren · Stornierte Buchungen ausgeblendet",
         "noneInWindow": "Keine Buchungen in diesem Zeitraum.",
-        "openNearest": "Buchung {number} öffnen ({date}) →"
+        "openNearest": "Buchung {number} öffnen ({date}) →",
+        "requestLabel": "Anfrage · {name}",
+        "requestTitle": "{name}\n{from} → {to}\nAnfrage hält die Daten noch {hours} Std. Klicken öffnet Anfragen."
       },
       "demoMode": {
         "banner": "Demo-Modus – nur Beispieldaten"

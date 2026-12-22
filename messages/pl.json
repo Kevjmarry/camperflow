@@ -810,7 +810,8 @@
           "pending": "Oczekujący",
           "completed": "Zakończony",
           "vehicleBlock": "Zablokowany okres",
-          "staleBlock": "Nieaktualna blokada (rezerwacja istnieje): {label}"
+          "staleBlock": "Nieaktualna blokada (rezerwacja istnieje): {label}",
+          "request": "Zapytanie (wstrzymane)"
         },
         "modal": {
           "from": "Od",
@@ -826,7 +827,9 @@
         },
         "footerHint": "Podświetlona kolumna = dzisiaj · Przewiń, aby nawigować · Anulowane rezerwacje ukryte",
         "noneInWindow": "Brak rezerwacji w tym okresie.",
-        "openNearest": "Otwórz rezerwację {number} ({date}) →"
+        "openNearest": "Otwórz rezerwację {number} ({date}) →",
+        "requestLabel": "Zapytanie · {name}",
+        "requestTitle": "{name}\n{from} → {to}\nZapytanie trzyma daty jeszcze {hours} godz. Kliknij, aby otworzyć Zapytania."
       },
       "demoMode": {
         "banner": "Tryb demo — tylko przykładowe dane"

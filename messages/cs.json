@@ -810,7 +810,8 @@
           "pending": "Čekající",
           "completed": "Dokončeno",
           "vehicleBlock": "Zablokované období",
-          "staleBlock": "Zastaralá blokace (rezervace existuje): {label}"
+          "staleBlock": "Zastaralá blokace (rezervace existuje): {label}",
+          "request": "Žádost (drženo)"
         },
         "modal": {
           "from": "Od",
@@ -826,7 +827,9 @@
         },
         "footerHint": "Zvýrazněný sloupec = dnes · Procházení scrollem · Zrušené rezervace skryty",
         "noneInWindow": "V tomto období nejsou žádné rezervace.",
-        "openNearest": "Otevřít rezervaci {number} ({date}) →"
+        "openNearest": "Otevřít rezervaci {number} ({date}) →",
+        "requestLabel": "Žádost · {name}",
+        "requestTitle": "{name}\n{from} → {to}\nŽádost drží termín ještě {hours} h. Klikněte pro Žádosti."
       },
       "demoMode": {
         "banner": "Demo režim — pouze ukázková data"

@@ -817,7 +817,8 @@
           "pending": "Pending",
           "completed": "Completed",
           "vehicleBlock": "Blocked period",
-          "staleBlock": "Stale block (booking exists): {label}"
+          "staleBlock": "Stale block (booking exists): {label}",
+          "request": "Request (on hold)"
         },
         "modal": {
           "from": "From",
@@ -833,7 +834,9 @@
         },
         "footerHint": "Highlighted column = today · Scroll to navigate · Cancelled bookings hidden",
         "noneInWindow": "No bookings in this period.",
-        "openNearest": "Open booking {number} ({date}) →"
+        "openNearest": "Open booking {number} ({date}) →",
+        "requestLabel": "Request · {name}",
+        "requestTitle": "{name}\n{from} → {to}\nRequest on hold, {hours} h left. Click to open Requests."
       },
       "demoMode": {
         "banner": "Demo mode — sample data only"

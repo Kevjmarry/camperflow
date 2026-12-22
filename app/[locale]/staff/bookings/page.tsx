@@ -10,7 +10,7 @@ import { getStatusChipStyle } from "@/lib/statusChip";
 import BackLink from "@/components/staff/BackLink";
 import { screenPxPerCssPx } from "@/lib/ui/textSize";
 import { useTheme } from "@/contexts/ThemeContext";
-import OperationsBookingTimeline, { TimelineVehicleBlock } from "@/components/staff/operations/OperationsBookingTimeline";
+import OperationsBookingTimeline, { TimelineVehicleBlock, TimelineRequest } from "@/components/staff/operations/OperationsBookingTimeline";
 import type { OpsTimelineVehicle, OpsTimelineBooking } from "@/lib/staff/operations/getOpsBookingTimeline";
 
 interface CellMenu {
@@ -96,6 +96,7 @@ export default function BookingsPage() {
   const { company } = useTheme();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [vehicleBlocks, setVehicleBlocks] = useState<BlockRow[]>([]);
+  const [timelineRequests, setTimelineRequests] = useState<TimelineRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [canManage, setCanManage] = useState<boolean | null>(null);
@@ -257,13 +258,14 @@ const [dateFrom, setDateFrom] = useState<string>("");
         return;
       }
       if (!res.ok) throw new Error(t('error.loadFailed'));
-      const { canManage: cm, isAdmin: ia, bookings: data, vehicleBlocks: blocks = [], companyNow: cNow = null, companyTimezone: cTz = null } = await res.json();
+      const { canManage: cm, isAdmin: ia, bookings: data, vehicleBlocks: blocks = [], requests: reqs = [], companyNow: cNow = null, companyTimezone: cTz = null } = await res.json();
       setCompanyNow(cNow);
       setCompanyTz(cTz);
       setCanManage(cm);
       setIsAdmin(ia);
       setBookings(data);
       setVehicleBlocks(blocks);
+      setTimelineRequests(reqs);
     } catch (err: any) {
       setError(err.message || t('error.loadFailed'));
     } finally {
@@ -294,10 +296,13 @@ const [dateFrom, setDateFrom] = useState<string>("");
     for (const bl of vehicleBlocks) {
       if (!map.has(bl.vehicleId)) map.set(bl.vehicleId, '');
     }
+    for (const r of timelineRequests) {
+      if (!map.get(r.vehicleId)) map.set(r.vehicleId, r.vehicleName ?? '');
+    }
     return Array.from(map.entries())
       .map(([id, name]) => ({ id, name }))
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [bookings, vehicleBlocks, canManage]);
+  }, [bookings, vehicleBlocks, timelineRequests, canManage]);
 
   const timelineBookings = useMemo<OpsTimelineBooking[]>(() => {
     return bookings
@@ -753,6 +758,7 @@ setDateFrom('');
             vehicles={timelineVehicles}
             bookings={timelineBookings}
             vehicleBlocks={vehicleBlocks}
+            requests={timelineRequests}
             today={companyNow ?? undefined}
             companyTimezone={companyTz ?? company?.company_timezone ?? 'UTC'}
             onEditBlock={canManage ? handleEditBlock : undefined}

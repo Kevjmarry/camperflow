@@ -810,7 +810,8 @@
           "pending": "Čakajúca",
           "completed": "Dokončená",
           "vehicleBlock": "Blokované obdobie",
-          "staleBlock": "Zastaraná blokácia (existuje rezervácia): {label}"
+          "staleBlock": "Zastaraná blokácia (existuje rezervácia): {label}",
+          "request": "Žiadosť (držané)"
         },
         "modal": {
           "from": "Od",
@@ -826,7 +827,9 @@
         },
         "footerHint": "Zvýraznený stĺpec = dnes · Posúvajte pre navigáciu · Zrušené rezervácie sú skryté",
         "noneInWindow": "V tomto období nie sú žiadne rezervácie.",
-        "openNearest": "Otvoriť rezerváciu {number} ({date}) →"
+        "openNearest": "Otvoriť rezerváciu {number} ({date}) →",
+        "requestLabel": "Žiadosť · {name}",
+        "requestTitle": "{name}\n{from} → {to}\nŽiadosť drží dátumy ešte {hours} h. Kliknite pre Žiadosti."
       },
       "demoMode": {
         "banner": "Demo mód – iba vzorové dáta"

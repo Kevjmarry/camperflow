@@ -18,6 +18,25 @@ export interface TimelineVehicleBlock {
   syncLocked?: boolean | null
 }
 
+/** A pending booking request (widget), holding its dates until decided or expired. */
+export interface TimelineRequest {
+  id: string
+  vehicleId: string
+  pickupDate: string // yyyy-mm-dd
+  returnDate: string // yyyy-mm-dd
+  guestName: string
+  expiresAt: string
+  vehicleName?: string
+}
+
+/** "Martin Fejfar" → "Martin F." */
+function shortName(name: string): string {
+  const parts = name.trim().split(/\s+/)
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1].charAt(0)}.` : parts[0] ?? ''
+}
+
+const REQUEST_STYLE = { bg: 'rgb(234 179 8 / 0.10)', border: 'rgb(202 138 4 / 0.85)', text: 'rgb(161 98 7)' }
+
 const BLOCK_TYPE_ICON: Record<string, string> = {
   maintenance:   '🔧',
   work:          '🛠',
@@ -31,6 +50,8 @@ interface Props {
   vehicles: OpsTimelineVehicle[]
   bookings: OpsTimelineBooking[]
   vehicleBlocks?: TimelineVehicleBlock[]
+  /** Pending widget requests: faded dashed bars that open Requests. */
+  requests?: TimelineRequest[]
   companyTimezone?: string
   today?: string // ISO string from server loader — frozen for demo company
   onEditBlock?: (block: TimelineVehicleBlock & { vehicleName: string }) => void
@@ -63,7 +84,7 @@ const FALLBACK_STYLE = STATUS_STYLE.draft
 
 const LEGEND_STATUSES = ['confirmed', 'on_rent', 'blocked', 'draft', 'completed'] as const
 
-export default function OperationsBookingTimeline({ vehicles, bookings, vehicleBlocks = [], companyTimezone = 'UTC', today, onEditBlock, onDeleteBlock, onCellClick }: Props) {
+export default function OperationsBookingTimeline({ vehicles, bookings, vehicleBlocks = [], requests = [], companyTimezone = 'UTC', today, onEditBlock, onDeleteBlock, onCellClick }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
   const params = useParams()
@@ -121,10 +142,22 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
   const lastEndMs = Math.max(
     bookings.reduce((m, b) => Math.max(m, new Date(b.returnAt).getTime() || 0), 0),
     vehicleBlocks.reduce((m, bl) => Math.max(m, new Date(bl.endAt).getTime() || 0), 0),
+    requests.reduce((m, r) => Math.max(m, Date.parse(`${r.returnDate}T12:00:00Z`) || 0), 0),
   )
   const daysForward = Math.min(MAX_DAYS_FORWARD, Math.max(MIN_DAYS_FORWARD, Math.ceil((lastEndMs - todayMidnight.getTime()) / 86_400_000) + PAD_DAYS))
   const TOTAL_DAYS = DAYS_BACK + daysForward
   const TIMELINE_PX = TOTAL_DAYS * PX_PER_DAY
+
+  /** Company-local midnight of a yyyy-mm-dd date (same noon-UTC trick as the month markers). */
+  function localMidnight(ymd: string): Date {
+    const [y, m, d] = ymd.split('-').map(Number)
+    const noon = Date.UTC(y, m - 1, d, 12, 0, 0, 0)
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: companyTimezone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(new Date(noon))
+    const g = (k: string) => +(p.find(x => x.type === k)!.value)
+    return new Date(noon - ((g('hour') % 24) * 3600 + g('minute') * 60 + g('second')) * 1000)
+  }
+  const nowMs = Date.now()
+  const liveRequests = requests.filter((r) => Date.parse(r.expiresAt) > nowMs)
 
   function dayOffset(date: Date): number {
     return (date.getTime() - windowStart.getTime()) / 86_400_000
@@ -186,6 +219,12 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
     bookingsByVehicle.get(b.vehicleId)!.push(b)
   }
 
+  const requestsByVehicle = new Map<string, TimelineRequest[]>()
+  for (const r of liveRequests) {
+    if (!requestsByVehicle.has(r.vehicleId)) requestsByVehicle.set(r.vehicleId, [])
+    requestsByVehicle.get(r.vehicleId)!.push(r)
+  }
+
   const blocksByVehicle = new Map<string, TimelineVehicleBlock[]>()
   for (const bl of vehicleBlocks) {
     if (!blocksByVehicle.has(bl.vehicleId)) blocksByVehicle.set(bl.vehicleId, [])
@@ -197,6 +236,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
   const overlapsWindow = (a: string, b: string) => new Date(b).getTime() > windowStart.getTime() && new Date(a).getTime() < windowEndMs
   const nothingInWindow = !bookings.some((b) => overlapsWindow(b.pickupAt, b.returnAt))
     && !vehicleBlocks.some((bl) => overlapsWindow(bl.startAt, bl.endAt))
+    && !liveRequests.length
   let nearestBooking: OpsTimelineBooking | null = null
   if (nothingInWindow) {
     const sorted = [...bookings].sort((a, b) => a.pickupAt.localeCompare(b.pickupAt))
@@ -241,6 +281,12 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
               </span>
             )
           })}
+          {liveRequests.length > 0 && (
+            <span data-testid="timeline-legend-request" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'rgb(var(--muted))' }}>
+              <span style={{ width: 10, height: 10, borderRadius: 2, flexShrink: 0, backgroundColor: REQUEST_STYLE.bg, border: `1px dashed ${REQUEST_STYLE.border}`, display: 'inline-block' }} />
+              {t('legend.request')}
+            </span>
+          )}
         </div>
       </div>
 
@@ -478,6 +524,53 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                             }}
                           >
                             {label}
+                          </span>
+                        </Link>
+                      )
+                    })}
+                    {(requestsByVehicle.get(v.id) ?? []).map((r) => {
+                      const cStart = Math.max(0, dayOffset(localMidnight(r.pickupDate)))
+                      const cEnd = Math.min(TOTAL_DAYS, dayOffset(localMidnight(r.returnDate)))
+                      if (cStart >= cEnd) return null
+                      const name = shortName(r.guestName)
+                      const fmt = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+                      const hours = Math.max(1, Math.ceil((Date.parse(r.expiresAt) - nowMs) / 3_600_000))
+                      return (
+                        <Link
+                          key={`req-${r.id}`}
+                          href={`/${locale}/staff/requests`}
+                          data-testid="timeline-request"
+                          data-request-id={r.id}
+                          title={t('requestTitle', { name: r.guestName, from: fmt(r.pickupDate), to: fmt(r.returnDate), hours })}
+                          style={{
+                            position: 'absolute',
+                            left: `${cStart * PX_PER_DAY}px`,
+                            width: `${(cEnd - cStart) * PX_PER_DAY}px`,
+                            top: '5px',
+                            height: `${ROW_H - 10}px`,
+                            backgroundColor: REQUEST_STYLE.bg,
+                            border: `1px dashed ${REQUEST_STYLE.border}`,
+                            borderRadius: '3px',
+                            overflow: 'hidden',
+                            zIndex: 1,
+                            cursor: 'pointer',
+                            textDecoration: 'none',
+                          }}
+                        >
+                          <span
+                            style={{
+                              display: 'block',
+                              fontSize: '11px',
+                              fontWeight: 500,
+                              color: REQUEST_STYLE.text,
+                              paddingLeft: `${labelPad(cStart * PX_PER_DAY, (cEnd - cStart) * PX_PER_DAY)}px`,
+                              paddingTop: '2px',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                            }}
+                          >
+                            {t('requestLabel', { name })}
                           </span>
                         </Link>
                       )

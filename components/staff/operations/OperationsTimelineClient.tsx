@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import OperationsBookingTimeline, { TimelineVehicleBlock } from './OperationsBookingTimeline'
+import OperationsBookingTimeline, { TimelineVehicleBlock, TimelineRequest } from './OperationsBookingTimeline'
 import type { OpsTimelineVehicle, OpsTimelineBooking } from '@/lib/staff/operations/getOpsBookingTimeline'
 import { screenPxPerCssPx } from '@/lib/ui/textSize'
 
@@ -51,11 +51,12 @@ interface Props {
   vehicles: OpsTimelineVehicle[]
   bookings: OpsTimelineBooking[]
   vehicleBlocks?: TimelineVehicleBlock[]
+  requests?: TimelineRequest[]
   companyTimezone?: string
   today?: string
 }
 
-export default function OperationsTimelineClient({ vehicles, bookings, vehicleBlocks, companyTimezone, today }: Props) {
+export default function OperationsTimelineClient({ vehicles, bookings, vehicleBlocks, requests, companyTimezone, today }: Props) {
   const router = useRouter()
   const params = useParams()
   const locale = params.locale as string
@@ -175,6 +176,7 @@ export default function OperationsTimelineClient({ vehicles, bookings, vehicleBl
         vehicles={vehicles}
         bookings={bookings}
         vehicleBlocks={vehicleBlocks}
+        requests={requests}
         companyTimezone={companyTimezone}
         today={today}
         onEditBlock={handleEditBlock}

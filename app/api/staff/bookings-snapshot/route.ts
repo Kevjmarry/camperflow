@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { loadTimelineRequests } from '@/lib/staff/timelineRequests'
 import { getCompanyClock } from '@/lib/checklists/missedHandover'
 
 async function resolveProfile(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
@@ -133,9 +134,11 @@ export async function GET() {
   // The company's "now" (demo-aware: the demo company's frozen date) so the
   // timeline is centred on the same day as Operations. Scoped by company_id.
   const clock = companyId ? await getCompanyClock(supabase, companyId) : null
+  // Pending widget requests holding dates, shown as faded bars on the timeline.
+  const requests = companyId ? await loadTimelineRequests(supabase, companyId) : []
 
   return NextResponse.json(
-    { canManage, isAdmin, bookings, vehicleBlocks, companyNow: clock?.now ?? null, companyTimezone: clock?.timeZone ?? null },
+    { canManage, isAdmin, bookings, vehicleBlocks, requests, companyNow: clock?.now ?? null, companyTimezone: clock?.timeZone ?? null },
     { headers: { 'Cache-Control': 'no-store' } },
   )
 }
