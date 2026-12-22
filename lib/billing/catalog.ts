@@ -22,7 +22,8 @@ export const ADDON_PRICES: Record<PaidAddon | 'complete', Record<PlanKey, number
   complete: { starter: 20, core: 35, growth: 54, pro: 83 },
 }
 
-export const TRIAL_DAYS = 30
+// 60 days for new sign-ups from migration 209 (2026-12-22; was 30). Existing trials keep their date.
+export const TRIAL_DAYS = 60
 export const GRACE_DAYS = 7
 
 export const isPlanKey = (v: unknown): v is PlanKey => typeof v === 'string' && (PLAN_KEYS as readonly string[]).includes(v)
@@ -36,6 +37,13 @@ export function monthlyTotal(plan: PlanKey, addons: Partial<Record<PaidAddon, bo
   const extra = complete ? ADDON_PRICES.complete[plan] : (ob ? ADDON_PRICES.online_booking[plan] : 0) + (dc ? ADDON_PRICES.digital_contracts[plan] : 0)
   return { plan: base, addons: extra, total: base + extra, complete }
 }
+
+/** Billing interval. Yearly (2026-12-22) = 10 × the monthly price: two months free. */
+export type BillingInterval = 'month' | 'year'
+export const YEARLY_MONTHS = 10
+export const isBillingInterval = (v: unknown): v is BillingInterval => v === 'month' || v === 'year'
+/** A monthly price as charged for the interval (yearly = 10 months). */
+export const forInterval = (monthly: number, interval: BillingInterval) => (interval === 'year' ? monthly * YEARLY_MONTHS : monthly)
 
 /** Smallest plan that fits a fleet (vans and staff); null when it is bigger than Pro. */
 export function smallestPlanFor(vehicles: number, staff: number): PlanKey | null {

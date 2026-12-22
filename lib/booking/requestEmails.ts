@@ -2,6 +2,21 @@ import { getTranslations } from 'next-intl/server'
 import { formatMoney } from '@/lib/booking/pricing'
 import { blockToken, renderBody, renderSubject, type BlockValues, type TemplateKey, type TemplateValues } from '@/lib/guestMessages/templates'
 
+/** A trip date for an email (EpicVans, 2026-12-22): Slovak/Czech "1. 3. 2027", others "1 March 2027". */
+export function emailDate(iso: string, locale: string): string {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`)
+  if (Number.isNaN(d.getTime())) return iso
+  const numeric = locale === 'sk' || locale === 'cs'
+  return d.toLocaleDateString(locale === 'en' ? 'en-GB' : locale, numeric ? { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }
+    : { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
+
+/** The guest's T&C PDF as attached: "<Company> – <Terms> <version>.pdf", in the guest's language. */
+export function termsFileName(companyName: string, termsWord: string, title: string): string {
+  const clean = (x: string) => x.replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim()
+  return `${[clean(companyName), clean(termsWord), clean(title)].filter(Boolean).join(' – ') || 'terms'}.pdf`
+}
+
 // Booking system PR 4: the two emails sent when a guest submits a booking request.
 // The company email is in English (like the existing enquiry email); the guest email is in
 // the guest's language.
@@ -24,6 +39,11 @@ export interface RequestEmailInput {
   /** T&C the guest accepted (migration 105); the PDF is attached to the guest email. */
   termsTitle?: string | null
   termsVersion?: number | null
+  /** Staff email (EpicVans, 2026-12-22): who travels and what was chosen, so the request can be checked from the email. */
+  adults?: number | null
+  children?: number | null
+  /** Package, its parts taken and extras, as priced for the guest (amount null = included). */
+  items?: { kind: 'package' | 'part' | 'extra'; name: string; quantity?: number | null; amount?: number | null }[]
 }
 
 /** A guest e-mail as CamperFlow writes it, with its placeholders and locked blocks (211). */
@@ -62,8 +82,10 @@ export function companyRequestEmail(i: RequestEmailInput): { subject: string; te
     '',
     '── Request ───────────────────────────────────',
     `Vehicle:  ${i.vehicleName}`,
-    `Pickup:   ${i.pickupDate}`,
-    `Return:   ${i.returnDate}`,
+    `Pickup:   ${emailDate(i.pickupDate, 'en')}`,
+    `Return:   ${emailDate(i.returnDate, 'en')}`,
+    i.adults != null ? `Guests:   ${i.adults} adult${i.adults === 1 ? '' : 's'}${i.children ? `, ${i.children} child${i.children === 1 ? '' : 'ren'}` : ''}` : null,
+    ...staffItems(i),
     estimate ? `Estimate: ${estimate} (incl. VAT, as shown to the guest)` : null,
     i.message ? `\nMessage:\n${i.message}` : null,
     '',
@@ -73,20 +95,33 @@ export function companyRequestEmail(i: RequestEmailInput): { subject: string; te
   return { subject: `New booking request from ${i.guestName} – ${i.vehicleName}`, text: lines.join('\n') }
 }
 
+function staffItems(i: RequestEmailInput): string[] {
+  const money = (a: number | null | undefined) => (a != null && i.currency ? formatMoney(a, i.currency, 'en') : null)
+  const out: string[] = []
+  for (const it of i.items ?? []) {
+    const qty = it.quantity && it.quantity > 1 ? ` ×${it.quantity}` : ''
+    const price = it.amount != null && it.amount > 0 ? ` – ${money(it.amount)}` : it.kind === 'part' ? ' (included)' : ''
+    const label = it.kind === 'package' ? 'Package:  ' : it.kind === 'part' ? '          + ' : 'Extra:    '
+    out.push(`${label}${it.name}${qty}${price}`)
+  }
+  return out
+}
+
 /** Request received, as a template (whole-e-mail editor, 211): CamperFlow's text with the
  *  placeholders and locked blocks, plus their values for this guest. */
 export async function requestReceivedParts(i: RequestEmailInput): Promise<EmailParts> {
   const t = await getTranslations({ locale: i.locale, namespace: 'bookingRequestEmail' })
   const estimate = i.estimatedTotal != null && i.currency ? formatMoney(i.estimatedTotal, i.currency, i.locale) : null
+  const pickup = emailDate(i.pickupDate, i.locale), ret = emailDate(i.returnDate, i.locale)
   return {
     key: 'request_received',
     subject: t('subject', { company: '{company_name}' }),
     body: [t('greeting', { name: '{customer_name}' }), t('intro', { company: '{company_name}' }), blockToken('details'), blockToken('hold'), blockToken('terms'), '{company_name}'].join('\n\n'),
-    values: { customer_name: i.guestName, company_name: i.companyName, vehicle_name: i.vehicleName, pickup_date: i.pickupDate, return_date: i.returnDate },
+    values: { customer_name: i.guestName, company_name: i.companyName, vehicle_name: i.vehicleName, pickup_date: pickup, return_date: ret },
     blocks: {
-      details: [`${t('vehicle')}: ${i.vehicleName}`, `${t('pickup')}: ${i.pickupDate}`, `${t('return')}: ${i.returnDate}`, estimate ? `${t('estimate')}: ${estimate}` : null].filter(Boolean).join('\n'),
+      details: [`${t('vehicle')}: ${i.vehicleName}`, `${t('pickup')}: ${pickup}`, `${t('return')}: ${ret}`, estimate ? `${t('estimate')}: ${estimate}` : null].filter(Boolean).join('\n'),
       hold: `${t('pending', { company: i.companyName })}\n${t('notConfirmed')}`,
-      terms: i.termsTitle ? t('termsAttached', { title: i.termsTitle, version: i.termsVersion ?? 1 }) : null,
+      terms: i.termsTitle ? t('termsAttached', { title: i.termsTitle }) : null,
     },
   }
 }
@@ -115,7 +150,8 @@ export interface RequestAnswerInput {
 
 export async function requestAnswerParts(kind: 'confirmed' | 'declined', i: RequestAnswerInput): Promise<EmailParts> {
   const t = await getTranslations({ locale: i.locale, namespace: 'bookingRequestEmail' })
-  const values = { customer_name: i.guestName, company_name: i.companyName, vehicle_name: i.vehicleName, pickup_date: i.pickupDate, return_date: i.returnDate, booking_code: i.bookingNumber ?? '' }
+  const pickup = emailDate(i.pickupDate, i.locale), ret = emailDate(i.returnDate, i.locale)
+  const values = { customer_name: i.guestName, company_name: i.companyName, vehicle_name: i.vehicleName, pickup_date: pickup, return_date: ret, booking_code: i.bookingNumber ?? '' }
   if (kind === 'declined') {
     return {
       key: 'request_declined',
@@ -134,8 +170,8 @@ export async function requestAnswerParts(kind: 'confirmed' | 'declined', i: Requ
       t('confirmedOutro', { company: '{company_name}' }), '{company_name}'].join('\n\n'),
     values,
     blocks: {
-      details: [i.bookingNumber ? `${t('bookingNumber')}: ${i.bookingNumber}` : null, `${t('vehicle')}: ${i.vehicleName}`, `${t('pickup')}: ${i.pickupDate}`,
-        `${t('return')}: ${i.returnDate}`, price ? `${t('price')}: ${price}` : null].filter(Boolean).join('\n'),
+      details: [i.bookingNumber ? `${t('bookingNumber')}: ${i.bookingNumber}` : null, `${t('vehicle')}: ${i.vehicleName}`, `${t('pickup')}: ${pickup}`,
+        `${t('return')}: ${ret}`, price ? `${t('price')}: ${price}` : null].filter(Boolean).join('\n'),
       note: i.note ?? null,
       checkin: i.checkinUrl ? `${t('checkinCta')}\n${i.checkinUrl}` : null,
     },

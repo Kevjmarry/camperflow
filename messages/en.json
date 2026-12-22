@@ -3481,10 +3481,11 @@
         "remove": "Remove",
         "invalid": "This code isn't valid.",
         "applied": "Code applied: {name}",
+        "part": "The code applies to {inside} of your {total} {unit, select, day {days} other {nights}}: those in {seasons}. Choose dates within these seasons to save more.",
         "notBetter": "This code doesn't fit this trip, or another discount is already better.",
         "limited": "Too many tries. Try again in a few minutes.",
         "why": {
-          "season": "This code is only for pickups in: {seasons}.",
+          "season": "This code is only for trips in: {seasons}.",
           "pickupDates": "This code is only for pickups from {from} to {to}.",
           "minNights": "This code is for trips of {n}+ nights.",
           "vehicle": "This code isn't valid for this van."
@@ -3510,7 +3511,11 @@
         "dic": "Tax ID",
         "ic_dph": "VAT ID",
         "nameRequired": "Please enter the company name, or untick \"I'm booking for a company\"."
-      }
+      },
+      "whatsIncluded": "What's included?",
+      "whatsIncludedHide": "Hide what’s included",
+      "photoEnlarge": "Show larger photo",
+      "photoClose": "Close photo"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",
@@ -3774,7 +3779,9 @@
         "unlimitedKm": "Gives unlimited km",
         "seasons": "Only when the pickup is in these seasons (none ticked = all year)",
         "help": "Leave empty for no limit. Guests whose stay is outside these nights don't see this item."
-      }
+      },
+      "packagePhoto": "Package photo",
+      "packagePhotoHelper": "Guests see it in the booking widget next to the package and under “What’s included?”. Each part shows the photo of its extra (Extras → Photo)."
     },
     "addonOff": "The Online booking add-on is not active for your company, so guests don't see these prices yet. You can set them up now; contact CamperFlow to activate it.",
     "catalog": {
@@ -4000,7 +4007,8 @@
     "pending": "Your dates are held for 48 hours while {company} reviews your request. You will get an answer by email.",
     "notConfirmed": "This is not a confirmed booking yet.",
     "checkinCta": "Save time at pickup – fill in your details online:",
-    "termsAttached": "Attached: {title} (version {version}), which you accepted with this request.",
+    "termsAttached": "Attached: the terms and conditions ({title}) you accepted with this request.",
+    "termsFile": "Terms",
     "bookingNumber": "Booking number",
     "price": "Price (incl. VAT)",
     "confirmedSubject": "Your booking is confirmed – {company}",
@@ -4091,7 +4099,8 @@
     "discount": {
       "label": "Discount",
       "percent": "{name}: −{percent}% on the rental",
-      "amount": "{name}: −{amount} on the rental"
+      "amount": "{name}: −{amount} on the rental",
+      "seasonPart": "Only on {inside} of {total} {unit, select, day {days} other {nights}}: the ones in the code's seasons."
     },
     "test": {
       "badge": "TEST request (from the Test your widget link, no e-mails sent)",
@@ -5937,13 +5946,13 @@
     "planLimits": "Up to {vans} vans · {staff} staff",
     "completeSaving": "Complete: you save {amount}",
     "total": "Total: {total} / month",
-    "vatNote": "Prices exclude VAT. Monthly billing, cancel any time.",
+    "vatNote": "Prices exclude VAT. Monthly or yearly billing, cancel any time.",
     "choose": "Subscribe",
     "working": "Opening…",
     "update": "Update my plan",
-    "updateNote": "Changes apply now; Stripe charges or credits the difference for the rest of the month.",
+    "updateNote": "Changes apply now. A bigger plan or a new add-on is charged today for the rest of the billing period; a smaller one leaves a credit for your next invoices.",
     "keepTrial": "You pay by card on Stripe’s secure page. Your trial continues: the first charge is on {date}.",
-    "payNow": "You pay by card on Stripe’s secure page; the first month is charged today.",
+    "payNow": "You pay by card on Stripe’s secure page; the first payment is charged today.",
     "notice": {
       "activating": "Payment received. Activating your plan…",
       "activated": "Your plan is active. Thank you!",
@@ -5957,7 +5966,16 @@
       "already_subscribed": "You already pay for a plan. Reload the page to change it.",
       "no_subscription": "No active subscription found. Reload the page and subscribe.",
       "managers_only": "Only an admin or manager can change the plan.",
-      "failed": "Something went wrong. Please try again."
+      "failed": "Something went wrong. Please try again.",
+      "prices_missing_yearly": "Yearly billing is not available yet. Choose Monthly, or write to info@camperflow.io."
+    },
+    "perYear": "/ year",
+    "totalYear": "Total: {total} / year (instead of {monthly} paid monthly)",
+    "interval": {
+      "label": "Billing",
+      "month": "Monthly",
+      "year": "Yearly",
+      "saving": "Yearly: 2 months free"
     }
   },
   "billingBanner": {
@@ -6579,7 +6597,7 @@
     "validTo": "Requests sent until",
     "validHelper": "Optional: the days guests can send a request with this discount (the day they book, not the trip). Empty = always.",
     "tripsTitle": "Valid for trips",
-    "tripsHelper": "Optional. Checked by the pickup day: the trip must start in a ticked season and between these dates. A trip that starts in a ticked season and runs into another still gets the discount on the whole rental. Nothing set = all trips.",
+    "tripsHelper": "Optional. Seasons: the code works when at least one night of the trip is in a ticked season, and only those nights are discounted; the other nights pay the normal price (a fixed amount is shared by nights). Pickup dates: checked by the pickup day. Nothing set = all trips.",
     "seasons": "Seasons",
     "noSeasons": "No seasons yet. Add them under Seasons.",
     "save": "Save discount",
@@ -7462,5 +7480,15 @@
       "note": "Your note",
       "checkin": "Check-in link"
     }
+  },
+  "renewalReminderEmail": {
+    "subject": "Your CamperFlow plan for {company} renews on {date}",
+    "greeting": "Hello,",
+    "intro": "The yearly CamperFlow plan of {company} renews on {date}. We'll charge your card on file then, for one more year.",
+    "plan": "Plan: {plan}",
+    "amount": "Amount: {amount} for the year (excl. VAT)",
+    "change": "To change the plan, switch to monthly billing or update your card: {url}",
+    "cancel": "To stop it renewing, open the same link and click “Manage billing” before that date. The plan then runs to the end of the paid year; there is no refund for the current year.",
+    "signature": "The CamperFlow team"
   }
 }

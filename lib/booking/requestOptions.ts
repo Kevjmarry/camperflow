@@ -44,6 +44,8 @@ export interface RequestOptionPackage {
   description_i18n: I18n | null
   disabled_for: string[]
   items: RequestOptionPackageItem[]
+  /** Migration 208: the package's photo (path in the public extra-photos bucket). */
+  photo_path?: string | null
 }
 
 export interface RequestHeldDates {
@@ -69,7 +71,7 @@ export interface RequestOptions {
   categories?: RequestOptionCategory[]
   seats?: Record<string, number>
   /** Migration 119: names of the extras the rules mention (also ones guests can't pick). */
-  rule_names?: Record<string, { name: string | null; name_i18n: I18n | null }>
+  rule_names?: Record<string, { name: string | null; name_i18n: I18n | null; photo_path?: string | null }>
   /** Added by the widget page; null/absent = no terms published, no checkbox. */
   terms?: RequestTerms | null
   /** Added by the widget page (migration 198): the company's privacy-policy link for the guest's language. */

@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 // Extras phase 6 (migration 119): one photo per catalogue extra, shown to guests in the widget.
 // Stored in the public extra-photos bucket under {company}/; managers upload (storage rules check
 // the company). Photos are scaled to at most 1200 px and saved as JPEG in the browser first.
+// Migration 208: packages use it too (table 'booking_charges', same bucket and folder).
 
 const MAX_SIDE = 1200
 
@@ -32,8 +33,10 @@ async function shrink(file: File): Promise<Blob | null> {
   }
 }
 
-export default function ExtraPhotoEditor({ companyId, extraId, photoPath, isAdmin, onChanged }: {
+export default function ExtraPhotoEditor({ companyId, extraId, photoPath, isAdmin, onChanged, table = 'extras' }: {
   companyId: string; extraId: string; photoPath: string | null; isAdmin: boolean; onChanged: (path: string | null) => void
+  /** Where the photo path is saved: a catalogue extra, or a package (booking_charges, migration 208). */
+  table?: 'extras' | 'booking_charges'
 }) {
   const t = useTranslations('staffPricing.catalog.photo')
   const supabase = createClient()
@@ -49,7 +52,7 @@ export default function ExtraPhotoEditor({ companyId, extraId, photoPath, isAdmi
     const path = `${companyId}/${extraId.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 60)}-${Date.now()}.jpg`
     const up = await supabase.storage.from('extra-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false })
     if (up.error) { setBusy(false); setMsg({ ok: false, text: t('failed') }); return }
-    const { error } = await supabase.from('extras').update({ photo_path: path }).eq('company_id', companyId).eq('id', extraId)
+    const { error } = await supabase.from(table).update({ photo_path: path }).eq('company_id', companyId).eq('id', extraId)
     if (error) { setBusy(false); setMsg({ ok: false, text: t('failed') }); return }
     if (photoPath) await supabase.storage.from('extra-photos').remove([photoPath])
     setBusy(false); setMsg({ ok: true, text: t('saved') })
@@ -59,7 +62,7 @@ export default function ExtraPhotoEditor({ companyId, extraId, photoPath, isAdmi
   const remove = async () => {
     if (!photoPath) return
     setBusy(true); setMsg(null)
-    const { error } = await supabase.from('extras').update({ photo_path: null }).eq('company_id', companyId).eq('id', extraId)
+    const { error } = await supabase.from(table).update({ photo_path: null }).eq('company_id', companyId).eq('id', extraId)
     if (!error) await supabase.storage.from('extra-photos').remove([photoPath])
     setBusy(false)
     if (error) { setMsg({ ok: false, text: t('failed') }); return }

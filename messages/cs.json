@@ -3481,10 +3481,11 @@
         "remove": "Odebrat",
         "invalid": "Tento kód není platný.",
         "applied": "Kód použit: {name}",
+        "part": "Kód platí pro {inside} z vašich {total} {unit, select, day {dní} other {nocí}}: ty v sezóně {seasons}. Vyberte si data v těchto sezónách a ušetříte víc.",
         "notBetter": "Tento kód se na tuto cestu nehodí, nebo je jiná sleva už výhodnější.",
         "limited": "Příliš mnoho pokusů. Zkuste to znovu za pár minut.",
         "why": {
-          "season": "Tento kód platí jen pro vyzvednutí v sezóně: {seasons}.",
+          "season": "Tento kód platí jen pro cesty v sezóně: {seasons}.",
           "pickupDates": "Tento kód platí jen pro vyzvednutí od {from} do {to}.",
           "minNights": "Tento kód platí pro cesty od {n} nocí.",
           "vehicle": "Tento kód neplatí pro toto vozidlo."
@@ -3510,7 +3511,11 @@
         "dic": "DIČ",
         "ic_dph": "DIČ pro DPH",
         "nameRequired": "Zadejte název firmy nebo zrušte \"Rezervuji pro firmu\"."
-      }
+      },
+      "whatsIncluded": "Co obsahuje?",
+      "whatsIncludedHide": "Skrýt obsah balíčku",
+      "photoEnlarge": "Zobrazit větší fotku",
+      "photoClose": "Zavřít fotku"
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
     "pickReturn": "Teď klepněte na datum vrácení.",
@@ -3774,7 +3779,9 @@
         "unlimitedKm": "Dává neomezené km",
         "seasons": "Jen když je převzetí v těchto sezónách (nic nezaškrtnuto = celý rok)",
         "help": "Prázdné = bez omezení. Hosté, jejichž pobyt je mimo těchto nocí, tuto položku neuvidí."
-      }
+      },
+      "packagePhoto": "Fotka balíčku",
+      "packagePhotoHelper": "Hosté ji uvidí v rezervačním widgetu u balíčku a v části „Co obsahuje?“. Každá položka balíčku ukazuje fotku svého doplňku (Doplňky → Fotka)."
     },
     "addonOff": "Doplněk Online rezervace není pro vaši firmu aktivní, takže hosté tyto ceny zatím nevidí. Můžete si je nastavit už teď; pro aktivaci kontaktujte CamperFlow.",
     "catalog": {
@@ -4008,7 +4015,8 @@
     "declinedIntro": "Bohužel {company} nemůže přijmout vaši žádost o {vehicle} od {pickup} do {return}.",
     "declinedOutro": "Termín už pro vás není držen. Klidně pošlete novou žádost na jiný termín.",
     "checkinCta": "Ušetřete čas při převzetí – vyplňte své údaje online:",
-    "termsAttached": "V příloze: {title} (verze {version}), se kterými jste při této žádosti souhlasili."
+    "termsAttached": "V příloze: smluvní podmínky ({title}), se kterými jste při této žádosti souhlasili.",
+    "termsFile": "Smluvní podmínky"
   },
   "staffRequests": {
     "back": "Zpět na přehled",
@@ -4091,7 +4099,8 @@
     "discount": {
       "label": "Sleva",
       "percent": "{name}: −{percent} % z pronájmu",
-      "amount": "{name}: −{amount} z pronájmu"
+      "amount": "{name}: −{amount} z pronájmu",
+      "seasonPart": "Jen na {inside} z {total} {unit, select, day {dní} other {nocí}}: ty v sezónách kódu."
     },
     "test": {
       "badge": "TEST žádost (přes odkaz Otestovat widget, bez e-mailů)",
@@ -5937,13 +5946,13 @@
     "planLimits": "Až {vans} vozidel · {staff} lidí",
     "completeSaving": "Komplet: ušetříte {amount}",
     "total": "Celkem: {total} / měsíc",
-    "vatNote": "Ceny bez DPH. Měsíční platba, zrušitelné kdykoli.",
+    "vatNote": "Ceny bez DPH. Měsíční nebo roční platba, zrušitelné kdykoli.",
     "choose": "Předplatit",
     "working": "Otevírá se…",
     "update": "Aktualizovat plán",
-    "updateNote": "Změny platí hned; Stripe doúčtuje nebo vrátí rozdíl za zbytek měsíce.",
+    "updateNote": "Změny platí hned. Větší plán nebo nový doplněk se strhne dnes za zbytek fakturačního období; menší plán vám nechá kredit na další faktury.",
     "keepTrial": "Platíte kartou na zabezpečené stránce Stripe. Zkušební doba pokračuje: první platba bude {date}.",
-    "payNow": "Platíte kartou na zabezpečené stránce Stripe; první měsíc se strhne dnes.",
+    "payNow": "Platíte kartou na zabezpečené stránce Stripe; první platba se strhne dnes.",
     "notice": {
       "activating": "Platba přijata. Aktivujeme váš plán…",
       "activated": "Váš plán je aktivní. Děkujeme!",
@@ -5957,7 +5966,16 @@
       "already_subscribed": "Plán už platíte. Obnovte stránku a změňte ho.",
       "no_subscription": "Nenašli jsme aktivní předplatné. Obnovte stránku a předplaťte si.",
       "managers_only": "Plán může měnit jen admin nebo manažer.",
-      "failed": "Něco se pokazilo. Zkuste to znovu."
+      "failed": "Něco se pokazilo. Zkuste to znovu.",
+      "prices_missing_yearly": "Roční platba zatím není dostupná. Zvolte Měsíčně nebo nám napište na info@camperflow.io."
+    },
+    "perYear": "/ rok",
+    "totalYear": "Celkem: {total} / rok (místo {monthly} při měsíční platbě)",
+    "interval": {
+      "label": "Platba",
+      "month": "Měsíčně",
+      "year": "Ročně",
+      "saving": "Ročně: 2 měsíce zdarma"
     }
   },
   "billingBanner": {
@@ -6579,7 +6597,7 @@
     "validTo": "Žádosti odeslané do",
     "validHelper": "Nepovinné: dny, kdy hosté mohou poslat žádost s touto slevou (den rezervace, ne termín cesty). Prázdné = vždy.",
     "tripsTitle": "Platí pro cesty",
-    "tripsHelper": "Nepovinné. Rozhoduje den vyzvednutí: cesta musí začít v zaškrtnuté sezóně a mezi těmito daty. Cesta, která začne v zaškrtnuté sezóně a zasáhne do jiné, dostane slevu na celý pronájem. Nic nenastaveno = všechny cesty.",
+    "tripsHelper": "Nepovinné. Sezóny: kód platí, když aspoň jedna noc cesty je v zaškrtnuté sezóně, a sleva je jen na tyto noci; ostatní noci jsou za běžnou cenu (pevná částka se dělí podle nocí). Data vyzvednutí: rozhoduje den vyzvednutí. Nic nenastaveno = všechny cesty.",
     "seasons": "Sezóny",
     "noSeasons": "Zatím žádné sezóny. Přidejte je v části Sezóny.",
     "save": "Uložit slevu",
@@ -7462,5 +7480,15 @@
       "note": "Vaše poznámka",
       "checkin": "Odkaz na check-in"
     }
+  },
+  "renewalReminderEmail": {
+    "subject": "Váš plán CamperFlow pro {company} se obnoví {date}",
+    "greeting": "Dobrý den,",
+    "intro": "Roční plán CamperFlow firmy {company} se obnoví {date}. Tehdy vám z uložené karty strhneme platbu na další rok.",
+    "plan": "Plán: {plan}",
+    "amount": "Částka: {amount} za rok (bez DPH)",
+    "change": "Pokud chcete změnit plán, přejít na měsíční platbu nebo změnit kartu: {url}",
+    "cancel": "Pokud nechcete obnovení, otevřete stejný odkaz a před tímto datem klikněte na „Správa fakturace“. Plán pak platí do konce zaplaceného roku; za aktuální rok se peníze nevracejí.",
+    "signature": "Tým CamperFlow"
   }
 }

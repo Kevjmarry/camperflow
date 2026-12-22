@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { sourceLabel } from "@/lib/widget/attribution";
-import { quote, formatMoney, localName, type PricingData } from "@/lib/booking/pricing";
+import { quote, seasonUnits, formatMoney, localName, type PricingData } from "@/lib/booking/pricing";
 import ExtraApprovals from "@/components/staff/ExtraApprovals";
 import { createClient } from "@/lib/supabase/client";
 import { useConfirm } from "@/components/ui/useConfirm";
@@ -54,6 +54,8 @@ export interface RequestRow {
   /** Company discount the request was sent with (migration 172); null for the returning-guest one. */
   discount_id?: string | null;
   discount_name?: string | null;
+  /** 206: the discount's seasons; a season-limited code covers only the nights in them. */
+  discount?: { season_ids: string[] | null } | null;
   /** Sent through the staff "Test your widget" link (176): not emailed, one-click delete. */
   is_test?: boolean | null;
   company_id?: string;
@@ -104,6 +106,9 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
       })
     : null;
   const extensions = q?.ok ? q.lines.filter((l) => l.kind === "extension") : [];
+  // 206: a season-limited code was taken off only the nights inside its seasons.
+  const discountPart = pricing && req.discount?.season_ids?.length
+    ? seasonUnits(req.discount.season_ids, pricing.seasons, req.pickup_date, req.return_date, pricing.unit) : null;
   const currentTotal = q?.ok ? q.total : null;
   const suggested = currentTotal ?? (req.estimated_total != null ? Number(req.estimated_total) : null);
 
@@ -271,6 +276,12 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
           <span>{req.discount_percent != null
             ? t("discount.percent", { name: req.discount_name, percent: Number(req.discount_percent) })
             : t("discount.amount", { name: req.discount_name, amount: money(req.discount_amount ?? null) })}</span>
+        </div>
+      )}
+      {req.discount_name && discountPart && discountPart.inside < discountPart.total && (
+        <div style={row} data-testid="request-discount-part" data-inside={discountPart.inside} data-total={discountPart.total}>
+          <span style={muted} />
+          <span style={{ color: "#b45309" }}>{t("discount.seasonPart", { inside: discountPart.inside, total: discountPart.total, unit: pricing?.unit ?? "night" })}</span>
         </div>
       )}
       {req.discount_percent != null && !req.discount_name && (
