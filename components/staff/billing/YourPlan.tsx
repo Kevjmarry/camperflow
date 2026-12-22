@@ -6,14 +6,15 @@ import { createClient } from '@/lib/supabase/client'
 import { isPaying } from '@/lib/billing/stripePrices'
 import { isDemoCompany } from '@/lib/demo/companies'
 import {
-  ADDON_PRICES, PAID_ADDONS, PLAN_CATALOG, PLAN_KEYS, daysLeft, isPlanKey, monthlyTotal, smallestPlanFor,
-  type BillingStatus, type PaidAddon, type PlanKey,
+  ADDON_PRICES, PAID_ADDONS, PLAN_CATALOG, PLAN_KEYS, TRIAL_DAYS, daysLeft, forInterval, isPlanKey, monthlyTotal, smallestPlanFor,
+  type BillingInterval, type BillingStatus, type PaidAddon, type PlanKey,
 } from '@/lib/billing/catalog'
 
 // "Your plan" (plans & add-ons PR A, migration 160): trial / grace / limited state with days
 // left, each paid add-on (on, trial, off) with its price at the chosen plan size, and a plan
 // picker with the monthly total. PR B: Subscribe opens Stripe Checkout (trial days kept);
 // a paying company updates its plan in place (prorated). Managers only (the billing page checks it).
+// 2026-12-22: Monthly / Yearly switch (yearly = 10 months, prices *_yearly in Stripe).
 
 type AddonRow = { addon_key: string; enabled: boolean; trial_ends_at: string | null }
 // Demo companies (billing exempt) are shown as a new company on day 1 of its trial, with a
@@ -41,6 +42,7 @@ export default function YourPlan() {
   const [notice, setNotice] = useState<'activating' | 'activated' | 'cancelled' | 'updating' | 'updated' | null>(null)
   const [reload, setReload] = useState(0)
   const [demo, setDemo] = useState(false)
+  const [interval, setBillingInterval] = useState<BillingInterval>('month')
 
   useEffect(() => {
     let alive = true
@@ -68,6 +70,9 @@ export default function YourPlan() {
       if (isPaying(st.subscription_status) && !st.exempt) {
         const paid = (k: PaidAddon) => rows.some((r) => r.addon_key === k && r.enabled && !r.trial_ends_at)
         setPick({ online_booking: paid('online_booking'), digital_contracts: paid('digital_contracts') })
+        // ...and at the interval they pay by now.
+        const info = await fetch('/api/billing/info').then((r) => (r.ok ? r.json() : null)).catch(() => null) as { interval?: string | null } | null
+        if (alive && info?.interval === 'year') setBillingInterval('year')
       }
     })().catch(() => { if (alive) setFailed(true) })
     return () => { alive = false }
@@ -97,11 +102,13 @@ export default function YourPlan() {
   const money = (n: number) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n)
   const date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) : '—')
   const total = monthlyTotal(plan, pick)
-  const demoTrialEnd = new Date(Date.now() + 30 * 86400000).toISOString()
+  const per = interval === 'year' ? t('perYear') : t('perMonth')
+  const price = (monthly: number) => money(forInterval(monthly, interval))
+  const demoTrialEnd = new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString()
   const addonState = (key: PaidAddon) => {
     const row = addons.find((r) => r.addon_key === key)
     if (!row || !row.enabled) return { kind: 'off' as const, days: 0 }
-    if (demo) return { kind: 'trial' as const, days: 30 }
+    if (demo) return { kind: 'trial' as const, days: TRIAL_DAYS }
     if (row.trial_ends_at) { const days = daysLeft(row.trial_ends_at); return days > 0 ? { kind: 'trial' as const, days } : { kind: 'off' as const, days: 0 } }
     return { kind: 'on' as const, days: 0 }
   }
@@ -115,7 +122,7 @@ export default function YourPlan() {
     setReload((n) => n + 1)
   }
   const stateText = (() => {
-    if (demo) return t('state.trial', { days: 30, date: date(demoTrialEnd) })
+    if (demo) return t('state.trial', { days: TRIAL_DAYS, date: date(demoTrialEnd) })
     switch (status.state) {
       case 'trial': return t('state.trial', { days: daysLeft(status.trial_ends_at), date: date(status.trial_ends_at) })
       case 'grace': return t('state.grace', { days: daysLeft(status.grace_ends_at), date: date(status.grace_ends_at) })
@@ -131,7 +138,7 @@ export default function YourPlan() {
     try {
       const res = await fetch(paying ? '/api/billing/change' : '/api/billing/checkout', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan, addons: pick, locale }),
+        body: JSON.stringify({ plan, addons: pick, interval, locale }),
       })
       const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
       if (!res.ok) { setError(json.error ?? 'failed'); setBusy(false); return }
@@ -139,7 +146,7 @@ export default function YourPlan() {
       setNotice('updated'); setBusy(false); setReload((n) => n + 1)
     } catch { setError('failed'); setBusy(false) }
   }
-  const errorText = (code: string) => (['exempt', 'prices_missing', 'already_subscribed', 'no_subscription', 'managers_only'].includes(code) ? t(`errors.${code}`) : t('errors.failed'))
+  const errorText = (code: string) => (['exempt', 'prices_missing', 'prices_missing_yearly', 'already_subscribed', 'no_subscription', 'managers_only'].includes(code) ? t(`errors.${code}`) : t('errors.failed'))
 
   return (
     <section data-testid="your-plan" data-state={status.state} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
@@ -188,6 +195,16 @@ export default function YourPlan() {
       {(!status.exempt || demo) && (
         <div style={card} data-testid="your-plan-picker">
           <strong style={{ fontSize: 14 }}>{t('pickTitle')}</strong>
+          <div role="radiogroup" aria-label={t('interval.label')} data-testid="your-plan-interval" data-interval={interval} style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
+            {(['month', 'year'] as const).map((i) => (
+              <button key={i} type="button" role="radio" aria-checked={interval === i} disabled={busy}
+                className={interval === i ? 'btn btn-primary' : 'btn btn-secondary'} data-testid={`your-plan-interval-${i}`}
+                onClick={() => setBillingInterval(i)}>
+                {t(`interval.${i}`)}
+              </button>
+            ))}
+            <span style={{ ...muted, color: 'rgb(var(--success))', fontWeight: 600 }}>{t('interval.saving')}</span>
+          </div>
           <div role="radiogroup" aria-label={t('pickTitle')} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 'var(--space-2)' }}>
             {PLAN_KEYS.map((k) => (
               <label key={k} data-testid={`your-plan-option-${k}`} style={{ ...card, cursor: 'pointer', borderColor: plan === k ? 'rgb(var(--brand))' : 'rgb(var(--border))', borderWidth: plan === k ? 2 : 1 }}>
@@ -195,7 +212,7 @@ export default function YourPlan() {
                   <input type="radio" name="plan" value={k} checked={plan === k} onChange={() => setPlan(k)} />
                   <strong>{t(`plans.${k}`)}</strong>
                 </span>
-                <span style={{ fontSize: 20, fontWeight: 700 }}>{money(PLAN_CATALOG[k].price)}<span style={muted}> {t('perMonth')}</span></span>
+                <span style={{ fontSize: 20, fontWeight: 700 }}>{price(PLAN_CATALOG[k].price)}<span style={muted}> {per}</span></span>
                 <span style={muted}>{t('planLimits', { vans: PLAN_CATALOG[k].vehicles, staff: PLAN_CATALOG[k].staff })}</span>
               </label>
             ))}
@@ -203,12 +220,12 @@ export default function YourPlan() {
           {PAID_ADDONS.map((k) => (
             <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
               <input type="checkbox" checked={pick[k]} data-testid={`your-plan-pick-${k}`} onChange={(e) => setPick((p) => ({ ...p, [k]: e.target.checked }))} />
-              {t(`addons.${k}`)} <span style={muted}>+{money(ADDON_PRICES[k][plan])} {t('perMonth')}</span>
+              {t(`addons.${k}`)} <span style={muted}>+{price(ADDON_PRICES[k][plan])} {per}</span>
             </label>
           ))}
-          <p style={{ margin: 0, fontSize: 14 }} data-testid="your-plan-total" data-total={total.total}>
-            {total.complete && <span data-testid="your-plan-complete" style={{ color: 'rgb(var(--success))', fontWeight: 600 }}>{t('completeSaving', { amount: money(ADDON_PRICES.online_booking[plan] + ADDON_PRICES.digital_contracts[plan] - ADDON_PRICES.complete[plan]) })} · </span>}
-            {t('total', { total: money(total.total) })}
+          <p style={{ margin: 0, fontSize: 14 }} data-testid="your-plan-total" data-total={forInterval(total.total, interval)}>
+            {total.complete && <span data-testid="your-plan-complete" style={{ color: 'rgb(var(--success))', fontWeight: 600 }}>{t('completeSaving', { amount: price(ADDON_PRICES.online_booking[plan] + ADDON_PRICES.digital_contracts[plan] - ADDON_PRICES.complete[plan]) })} · </span>}
+            {interval === 'year' ? t('totalYear', { total: money(forInterval(total.total, 'year')), monthly: money(total.total * 12) }) : t('total', { total: money(total.total) })}
           </p>
           <p style={muted}>{t('vatNote')}</p>
           <div>

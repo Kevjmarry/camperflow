@@ -1,6 +1,21 @@
 import { getTranslations } from 'next-intl/server'
 import { formatMoney } from '@/lib/booking/pricing'
 
+/** A trip date for an email (EpicVans, 2026-12-22): Slovak/Czech "1. 3. 2027", others "1 March 2027". */
+export function emailDate(iso: string, locale: string): string {
+  const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`)
+  if (Number.isNaN(d.getTime())) return iso
+  const numeric = locale === 'sk' || locale === 'cs'
+  return d.toLocaleDateString(locale === 'en' ? 'en-GB' : locale, numeric ? { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }
+    : { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
+
+/** The guest's T&C PDF as attached: "<Company> – <Terms> <version>.pdf", in the guest's language. */
+export function termsFileName(companyName: string, termsWord: string, title: string): string {
+  const clean = (x: string) => x.replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim()
+  return `${[clean(companyName), clean(termsWord), clean(title)].filter(Boolean).join(' – ') || 'terms'}.pdf`
+}
+
 // Booking system PR 4: the two emails sent when a guest submits a booking request.
 // The company email is in English (like the existing enquiry email); the guest email is in
 // the guest's language.
@@ -23,6 +38,11 @@ export interface RequestEmailInput {
   /** T&C the guest accepted (migration 105); the PDF is attached to the guest email. */
   termsTitle?: string | null
   termsVersion?: number | null
+  /** Staff email (EpicVans, 2026-12-22): who travels and what was chosen, so the request can be checked from the email. */
+  adults?: number | null
+  children?: number | null
+  /** Package, its parts taken and extras, as priced for the guest (amount null = included). */
+  items?: { kind: 'package' | 'part' | 'extra'; name: string; quantity?: number | null; amount?: number | null }[]
 }
 
 export function companyRequestEmail(i: RequestEmailInput): { subject: string; text: string } {
@@ -41,8 +61,10 @@ export function companyRequestEmail(i: RequestEmailInput): { subject: string; te
     '',
     '── Request ───────────────────────────────────',
     `Vehicle:  ${i.vehicleName}`,
-    `Pickup:   ${i.pickupDate}`,
-    `Return:   ${i.returnDate}`,
+    `Pickup:   ${emailDate(i.pickupDate, 'en')}`,
+    `Return:   ${emailDate(i.returnDate, 'en')}`,
+    i.adults != null ? `Guests:   ${i.adults} adult${i.adults === 1 ? '' : 's'}${i.children ? `, ${i.children} child${i.children === 1 ? '' : 'ren'}` : ''}` : null,
+    ...staffItems(i),
     estimate ? `Estimate: ${estimate} (incl. VAT, as shown to the guest)` : null,
     i.message ? `\nMessage:\n${i.message}` : null,
     '',
@@ -50,6 +72,18 @@ export function companyRequestEmail(i: RequestEmailInput): { subject: string; te
     `Widget:   ${i.source}`,
   ].filter((l): l is string => l !== null)
   return { subject: `New booking request from ${i.guestName} – ${i.vehicleName}`, text: lines.join('\n') }
+}
+
+function staffItems(i: RequestEmailInput): string[] {
+  const money = (a: number | null | undefined) => (a != null && i.currency ? formatMoney(a, i.currency, 'en') : null)
+  const out: string[] = []
+  for (const it of i.items ?? []) {
+    const qty = it.quantity && it.quantity > 1 ? ` ×${it.quantity}` : ''
+    const price = it.amount != null && it.amount > 0 ? ` – ${money(it.amount)}` : it.kind === 'part' ? ' (included)' : ''
+    const label = it.kind === 'package' ? 'Package:  ' : it.kind === 'part' ? '          + ' : 'Extra:    '
+    out.push(`${label}${it.name}${qty}${price}`)
+  }
+  return out
 }
 
 export async function guestRequestEmail(i: RequestEmailInput): Promise<{ subject: string; text: string }> {
@@ -61,14 +95,14 @@ export async function guestRequestEmail(i: RequestEmailInput): Promise<{ subject
     t('intro', { company: i.companyName }),
     '',
     `${t('vehicle')}: ${i.vehicleName}`,
-    `${t('pickup')}: ${i.pickupDate}`,
-    `${t('return')}: ${i.returnDate}`,
+    `${t('pickup')}: ${emailDate(i.pickupDate, i.locale)}`,
+    `${t('return')}: ${emailDate(i.returnDate, i.locale)}`,
     estimate ? `${t('estimate')}: ${estimate}` : null,
     '',
     t('pending', { company: i.companyName }),
     t('notConfirmed'),
     i.termsTitle ? `
-${t('termsAttached', { title: i.termsTitle, version: i.termsVersion ?? 1 })}` : null,
+${t('termsAttached', { title: i.termsTitle })}` : null,
     '',
     i.companyName,
   ].filter((l): l is string => l !== null)
@@ -103,8 +137,8 @@ export async function guestConfirmedEmail(i: RequestAnswerInput): Promise<{ subj
     '',
     i.bookingNumber ? `${t('bookingNumber')}: ${i.bookingNumber}` : null,
     `${t('vehicle')}: ${i.vehicleName}`,
-    `${t('pickup')}: ${i.pickupDate}`,
-    `${t('return')}: ${i.returnDate}`,
+    `${t('pickup')}: ${emailDate(i.pickupDate, i.locale)}`,
+    `${t('return')}: ${emailDate(i.returnDate, i.locale)}`,
     price ? `${t('price')}: ${price}` : null,
     i.note ? `\n${i.note}` : null,
     i.checkinUrl ? `\n${t('checkinCta')}\n${i.checkinUrl}` : null,
@@ -121,7 +155,7 @@ export async function guestDeclinedEmail(i: RequestAnswerInput): Promise<{ subje
   const lines = [
     t('greeting', { name: i.guestName }),
     '',
-    t('declinedIntro', { company: i.companyName, vehicle: i.vehicleName, pickup: i.pickupDate, return: i.returnDate }),
+    t('declinedIntro', { company: i.companyName, vehicle: i.vehicleName, pickup: emailDate(i.pickupDate, i.locale), return: emailDate(i.returnDate, i.locale) }),
     i.note ? `\n${i.note}` : null,
     '',
     t('declinedOutro'),

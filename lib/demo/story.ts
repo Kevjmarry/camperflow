@@ -242,6 +242,8 @@ export function applyStoryPart1(p: Record<string, any[]>): Record<string, any[]>
 
 // ── Part 2: bookings, requests and what guests sent ────────────────────────────────────
 const KEVIN = '726d509c-7d9f-4322-9771-8e85fb67fecf' // staff profile of the demo manager
+const TOMAS = 'b9a2560d-d84c-4c23-b8db-f0d1ea5e9459' // demo staff: cleaning + mechanical
+const SOFIA = '623a9a83-7e32-4782-a6a7-bf2b7bc0add9' // demo staff: mechanical
 
 /** When each booking was made (pay-in-full and reminders depend on it). */
 const CREATED_AT: Record<string, string> = {
@@ -572,5 +574,16 @@ export function applyStoryPart3(p: Record<string, any[]>): Record<string, any[]>
     contract_pickup_place: 'Alpine Campers, Horská 12, 010 01 Žilina', contract_return_time: '12:00:00',
   }))
 
-  return { ...p, vehicles, booking_drivers, extras, extra_units, company_locations, company_location_fees, discounts, vouchers, booking_payments, company_settings }
+  // Staff days off (177; restored since 207): Tomas has an approved day off on 2 June (it shows on
+  // the schedule and job assignment); Sofia asks for the afternoon of 4 June, waiting for the manager.
+  const staff_unavailability: Row[] = [
+    { id: sid('timeoff:tomas:2026-06-02'), company_id: ALPINE, profile_id: TOMAS, start_date: '2026-06-02', end_date: '2026-06-02',
+      part: 'full', start_time: null, end_time: null, note: 'Family wedding', status: 'approved',
+      decided_by: KEVIN, decided_at: '2026-05-20T09:15:00+00:00', decline_reason: null, created_at: '2026-05-19T17:40:00+00:00' },
+    { id: sid('timeoff:sofia:2026-06-04'), company_id: ALPINE, profile_id: SOFIA, start_date: '2026-06-04', end_date: '2026-06-04',
+      part: 'afternoon', start_time: null, end_time: null, note: 'Dentist', status: 'pending',
+      decided_by: null, decided_at: null, decline_reason: null, created_at: '2026-05-30T08:05:00+00:00' },
+  ]
+
+  return { ...p, vehicles, booking_drivers, extras, extra_units, company_locations, company_location_fees, discounts, vouchers, booking_payments, company_settings, staff_unavailability }
 }

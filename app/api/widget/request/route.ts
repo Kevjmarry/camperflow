@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { emailClient } from '@/lib/email/send'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
-import { quote, chargeFitsStay, type PricingData } from '@/lib/booking/pricing'
-import { companyRequestEmail, guestRequestEmail } from '@/lib/booking/requestEmails'
+import { quote, chargeFitsStay, localName, isSkippable, type PricingData } from '@/lib/booking/pricing'
+import { companyRequestEmail, guestRequestEmail, emailDate, termsFileName } from '@/lib/booking/requestEmails'
+import { getTranslations } from 'next-intl/server'
 import { termsPublicUrl } from '@/lib/legal/terms'
 import { cleanAttribution } from '@/lib/widget/attribution'
 import Stripe from 'stripe'
@@ -365,6 +366,32 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  // Staff email (EpicVans, 2026-12-22): the package, its parts taken and the extras, as priced.
+  const emailItems = () => {
+    if (!pricing || !q?.ok) return []
+    const extraName = (catalogId?: string | null) => {
+      const c = pricing!.charges.find((x) => x.kind === 'extra' && x.catalog_extra_id === catalogId)
+      return c ? localName(c.name_i18n, 'en') || localName(c.name_i18n, locale) : null
+    }
+    const out: { kind: 'package' | 'part' | 'extra'; name: string; quantity?: number | null; amount?: number | null }[] = []
+    const pkgLine = q.lines.find((l) => l.kind === 'package')
+    if (pkgLine) {
+      out.push({ kind: 'package', name: localName(pkgLine.name, 'en') || localName(pkgLine.name, locale) || 'Package', amount: pkgLine.amount })
+      const skip = new Set(packageSkip ?? [])
+      for (const item of pricing.package_items.filter((i) => i.package_id === pkgLine.chargeId)) {
+        if (skip.has(item.catalog_extra_id) && isSkippable(item, q.units)) continue
+        const n = extraName(item.catalog_extra_id)
+        if (!n) continue
+        const ext = q.lines.filter((l) => l.kind === 'extension' && l.catalogExtraId === item.catalog_extra_id).reduce((a, l) => a + l.amount, 0)
+        out.push({ kind: 'part', name: n, amount: ext > 0 ? ext : null })
+      }
+    }
+    for (const l of q.lines.filter((x) => x.kind === 'extra' && (x.quantity > 0 || (x.included ?? 0) > 0))) {
+      out.push({ kind: 'extra', name: localName(l.name, 'en') || localName(l.name, locale) || 'Extra', quantity: l.quantity, amount: l.amount })
+    }
+    return out
+  }
+
   // Emails. The request is stored either way, so a mail problem doesn't fail the request.
   try {
     const { data: ctxRaw } = await supabase.rpc('claim_booking_request_notification', {
@@ -389,6 +416,8 @@ export async function POST(request: NextRequest) {
         inboxUrl: `${request.nextUrl.origin}/en/staff/requests`,
         termsTitle: res.terms?.title ?? null,
         termsVersion: res.terms?.version ?? null,
+        adults, children,
+        items: emailItems(),
       }
       const resend = emailClient()
       const from = process.env.EMAIL_FROM ?? 'noreply@camperflow.io'
@@ -402,7 +431,8 @@ export async function POST(request: NextRequest) {
       if (res.terms) {
         const pdf = await fetch(termsPublicUrl(res.terms.storage_path)).catch(() => null)
         if (pdf?.ok) {
-          attachments = [{ filename: `${res.terms.title.replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'terms'} v${res.terms.version}.pdf`, content: Buffer.from(await pdf.arrayBuffer()) }]
+          const tm = await getTranslations({ locale, namespace: 'bookingRequestEmail' })
+          attachments = [{ filename: termsFileName(input.companyName, tm('termsFile'), res.terms.title), content: Buffer.from(await pdf.arrayBuffer()) }]
         } else {
           console.error('[widget/request] terms PDF not loaded', { status: pdf?.status })
         }
@@ -413,7 +443,7 @@ export async function POST(request: NextRequest) {
       const guestOn = !(gm?.ok && gm.auto_send === false)
       if (guestOn) {
         const g = withOwnText(await guestRequestEmail(input), gm?.text, {
-          customer_name: name, vehicle_name: input.vehicleName, pickup_date: pickupDate, return_date: returnDate, company_name: input.companyName,
+          customer_name: name, vehicle_name: input.vehicleName, pickup_date: emailDate(pickupDate, locale), return_date: emailDate(returnDate, locale), company_name: input.companyName,
         })
         sends.push(resend.emails.send({ from, to: email, ...(ctx.notify_email ? { replyTo: ctx.notify_email } : {}), subject: g.subject, text: g.text, ...(attachments ? { attachments } : {}) }))
       }

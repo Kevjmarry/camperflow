@@ -7,6 +7,7 @@ import type { ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
 import { fillTranslations, hasOtherLanguages, pickSource } from "@/lib/i18n/autoTranslate";
 import TranslationStatus from "@/components/staff/TranslationStatus";
+import ExtraPhotoEditor from "@/components/staff/ExtraPhotoEditor";
 import { useConfirm } from "@/components/ui/useConfirm";
 
 // Booking system PR 2: fees, priced extras and packages (migration 094).
@@ -30,6 +31,7 @@ type ChargeRow = {
   min_nights?: number | null; max_nights?: number | null; free_from_nights?: number | null;
   rule_trigger?: "weekend_holiday" | null; unlimited_km?: boolean | null;
   season_ids?: string[] | null; // migration 202: only when the pickup is in these seasons
+  photo_path?: string | null;    // migration 208: a package's photo (extra-photos bucket)
 };
 type ItemRow = {
   package_id: string; catalog_extra_id: string; quantity: number;
@@ -62,6 +64,7 @@ type Draft = {
   weekendHoliday: boolean;
   unlimitedKm: boolean;
   seasonIds: string[];
+  photoPath: string | null;                                    // packages (208); saved by the photo control itself
   items: Record<string, string>;                               // catalog id → quantity
   itemOpts: Record<string, ItemOpts>;                          // catalog id → part options
   overrides: Record<string, { off: boolean; amount: string }>; // vehicle id → override
@@ -111,6 +114,7 @@ function toDraft(row: ChargeRow | null, kind: Kind, items: ItemRow[], overrides:
     weekendHoliday: row?.rule_trigger === "weekend_holiday",
     unlimitedKm: !!row?.unlimited_km,
     seasonIds: row?.season_ids ?? [],
+    photoPath: row?.photo_path ?? null,
     items: Object.fromEntries(items.filter(own).map((i) => [i.catalog_extra_id, String(i.quantity)])),
     itemOpts: Object.fromEntries(items.filter(own).map((i) => [i.catalog_extra_id, {
       included: i.included_units == null ? "" : String(i.included_units),
@@ -437,6 +441,15 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
         )}
       </div>
 
+      {d.kind === "package" && d.id && (
+        <div data-testid="package-photo">
+          <p className="label" style={{ margin: 0 }}>{t("packagePhoto")}</p>
+          <p className="helper-text" style={{ margin: "0 0 var(--space-2)" }}>{t("packagePhotoHelper")}</p>
+          <ExtraPhotoEditor companyId={companyId} extraId={d.id} photoPath={d.photoPath} isAdmin={isAdmin} table="booking_charges"
+            onChanged={(path) => set({ photoPath: path })} />
+        </div>
+      )}
+
       {d.kind === "package" && (
         <div>
           <p className="label" style={{ margin: 0 }}>{t("includedExtras")}</p>
@@ -637,7 +650,7 @@ export function useCharges(companyId: string | undefined): ChargesData {
     let cancelled = false;
     (async () => {
       const [c, i, o] = await Promise.all([
-        supabase.from("booking_charges").select("id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, sort_order, contract_code, per_person, vat_rate, min_amount, max_amount, min_nights, max_nights, free_from_nights, rule_trigger, unlimited_km, season_ids").eq("company_id", companyId).order("sort_order").order("created_at"),
+        supabase.from("booking_charges").select("id, kind, catalog_extra_id, name_i18n, description_i18n, calc, amount, max_quantity, active, sort_order, contract_code, per_person, vat_rate, min_amount, max_amount, min_nights, max_nights, free_from_nights, rule_trigger, unlimited_km, season_ids, photo_path").eq("company_id", companyId).order("sort_order").order("created_at"),
         supabase.from("booking_package_items").select("package_id, catalog_extra_id, quantity, included_units, extension_amount, per_person, optional").eq("company_id", companyId),
         supabase.from("booking_charge_overrides").select("charge_id, vehicle_id, disabled, amount").eq("company_id", companyId),
       ]);

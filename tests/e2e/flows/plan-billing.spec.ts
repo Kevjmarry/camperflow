@@ -14,23 +14,23 @@ test('lookup keys: one plan line plus one add-on line (both = Complete)', () => 
   expect(lookupKeysFor('core', { online_booking: true })).toEqual(['plan_core', 'addon_core_online_booking']);
   expect(lookupKeysFor('pro', { digital_contracts: true })).toEqual(['plan_pro', 'addon_pro_digital_contracts']);
   expect(lookupKeysFor('starter', { online_booking: true, digital_contracts: true })).toEqual(['plan_starter', 'addon_starter_complete']);
-  expect(ALL_LOOKUP_KEYS).toHaveLength(16);
-  expect(new Set(ALL_LOOKUP_KEYS).size).toBe(16);
+  expect(ALL_LOOKUP_KEYS).toHaveLength(32);
+  expect(new Set(ALL_LOOKUP_KEYS).size).toBe(32);
   expect(parseChoice({ plan: 'growth', addons: { online_booking: true, digital_contracts: 'yes' } }))
-    .toEqual({ plan: 'growth', addons: { online_booking: true, digital_contracts: false } });
+    .toEqual({ plan: 'growth', addons: { online_booking: true, digital_contracts: false }, interval: 'month' });
   expect(parseChoice({ plan: 'enterprise' })).toBeNull();
   expect(parseChoice(null)).toBeNull();
 });
 
 test('subscription → access: plan, add-ons, Complete gives both, legacy plan price ids still work', () => {
   expect(accessFromItems([{ lookupKey: 'plan_growth', priceId: 'price_x' }, { lookupKey: 'addon_growth_complete', priceId: 'price_y' }]))
-    .toEqual({ plan: 'growth', addons: { online_booking: true, digital_contracts: true }, unknown: [] });
+    .toEqual({ plan: 'growth', addons: { online_booking: true, digital_contracts: true }, unknown: [], interval: 'month' });
   expect(accessFromItems([{ lookupKey: 'plan_core', priceId: 'a' }, { lookupKey: 'addon_core_digital_contracts', priceId: 'b' }]))
-    .toEqual({ plan: 'core', addons: { online_booking: false, digital_contracts: true }, unknown: [] });
+    .toEqual({ plan: 'core', addons: { online_booking: false, digital_contracts: true }, unknown: [], interval: 'month' });
   // The website's existing plan price (test mode) without a lookup key.
   expect(accessFromItems([{ lookupKey: null, priceId: 'price_1TZXVCIhm4YI8m306ZWJWBfu' }]).plan).toBe('core');
   expect(accessFromItems([{ lookupKey: 'something_else', priceId: 'price_z' }]))
-    .toEqual({ plan: null, addons: { online_booking: false, digital_contracts: false }, unknown: ['something_else'] });
+    .toEqual({ plan: null, addons: { online_booking: false, digital_contracts: false }, unknown: ['something_else'], interval: 'month' });
 });
 
 test('trial days are kept only when the trial still has more than 2 days', () => {
@@ -86,7 +86,7 @@ test('Your plan: Subscribe sends the choice to checkout and shows why it could n
   await page.getByTestId('your-plan-pick-digital_contracts').uncheck();
   await page.getByTestId('your-plan-subscribe').click();
   await expect(page.getByTestId('your-plan-error')).toHaveAttribute('data-error', 'prices_missing');
-  expect(sent).toEqual({ plan: 'growth', addons: { online_booking: true, digital_contracts: false }, locale: LOCALE });
+  expect(sent).toEqual({ plan: 'growth', addons: { online_booking: true, digital_contracts: false }, interval: 'month', locale: LOCALE });
 });
 
 test('Your plan: a paying company updates in place; back from Stripe it waits for the plan to be active', async ({ page }) => {

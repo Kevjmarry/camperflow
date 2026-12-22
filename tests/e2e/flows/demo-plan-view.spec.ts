@@ -44,7 +44,7 @@ test('presenter switch: Standard locks both add-ons with upgrade cards; Complete
   const sw = page.getByTestId('your-plan-demo-switch');
   await expect(sw).toBeVisible({ timeout: 60_000 });
   await expect(sw).toHaveAttribute('data-level', 'complete');
-  await expect(page.getByTestId('your-plan-state')).toContainText('30 days');
+  await expect(page.getByTestId('your-plan-state')).toContainText('60 days');
   await expect(page.getByTestId('your-plan-picker')).toBeVisible();
   await expect(page.getByTestId('your-plan-subscribe')).toBeDisabled();
   await test.info().attach(`your plan demo (${test.info().project.name})`, { body: await page.getByTestId('your-plan').screenshot(), contentType: 'image/png' });

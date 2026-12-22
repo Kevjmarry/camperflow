@@ -79,7 +79,7 @@ test('a dry-run reset restores the showcase tables (rolled back)', async () => {
   const p = demoSnapshotPayload() as Rows;
   const { data, error } = await db.rpc('demo_restore', { p_snapshot: p, p_dry_run: true });
   expect(error, error?.message).toBeNull();
-  for (const t of ['company_locations', 'company_location_fees', 'discounts', 'vouchers', 'booking_payments']) {
+  for (const t of ['company_locations', 'company_location_fees', 'discounts', 'vouchers', 'booking_payments', 'staff_unavailability']) {
     expect(data.counts[t], t).toBe(p[t].length);
   }
 });
@@ -93,4 +93,17 @@ test('the demo company has its logo and company numbers (set once, not part of t
   expect(data!.registration_id).toBeTruthy();
   expect(data!.vat_id).toBeTruthy();
   expect((await fetch(String(data!.logo_url), { method: 'HEAD' })).status).toBe(200);
+});
+
+test('the demo has staff days off: one approved, one waiting for the manager (207)', () => {
+  const p = demoSnapshotPayload() as Rows;
+  const days = p.staff_unavailability ?? [];
+  expect(days.map((d) => d.status).sort()).toEqual(['approved', 'pending']);
+  for (const d of days) {
+    expect(d.company_id).toBe(ALPINE);
+    expect(String(d.start_date) >= '2026-05-31', 'after the demo clock day').toBe(true);
+  }
+  const approved = days.find((d) => d.status === 'approved')!;
+  expect(approved.decided_by).toBeTruthy();
+  expect(approved.part).toBe('full');
 });

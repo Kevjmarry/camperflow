@@ -3481,10 +3481,11 @@
         "remove": "Usuń",
         "invalid": "Ten kod jest nieprawidłowy.",
         "applied": "Kod zastosowany: {name}",
+        "part": "Kod obejmuje {inside} z Twoich {total} {unit, select, day {dni} other {nocy}}: te w sezonie {seasons}. Wybierz daty w tych sezonach, aby zaoszczędzić więcej.",
         "notBetter": "Ten kod nie pasuje do tej podróży albo inny rabat jest już korzystniejszy.",
         "limited": "Zbyt wiele prób. Spróbuj ponownie za kilka minut.",
         "why": {
-          "season": "Ten kod obowiązuje tylko przy odbiorze w sezonie: {seasons}.",
+          "season": "Ten kod obowiązuje tylko dla podróży w sezonie: {seasons}.",
           "pickupDates": "Ten kod obowiązuje tylko przy odbiorze od {from} do {to}.",
           "minNights": "Ten kod obowiązuje dla podróży od {n} nocy.",
           "vehicle": "Ten kod nie obowiązuje dla tego pojazdu."
@@ -3510,7 +3511,11 @@
         "dic": "NIP",
         "ic_dph": "NIP UE (VAT)",
         "nameRequired": "Podaj nazwę firmy albo odznacz \"Rezerwuję dla firmy\"."
-      }
+      },
+      "whatsIncluded": "Co zawiera?",
+      "whatsIncludedHide": "Ukryj zawartość pakietu",
+      "photoEnlarge": "Pokaż większe zdjęcie",
+      "photoClose": "Zamknij zdjęcie"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",
@@ -3774,7 +3779,9 @@
         "unlimitedKm": "Daje nielimitowane km",
         "seasons": "Tylko gdy odbiór wypada w tych sezonach (nic nie zaznaczone = cały rok)",
         "help": "Puste = bez limitu. Goście, których pobyt jest poza tym zakresem nocy, nie widzą tej pozycji."
-      }
+      },
+      "packagePhoto": "Zdjęcie pakietu",
+      "packagePhotoHelper": "Goście zobaczą je w widżecie rezerwacji obok pakietu i w części „Co zawiera?”. Każdy element pokazuje zdjęcie swojego dodatku (Dodatki → Zdjęcie)."
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc goście jeszcze nie widzą tych cen. Możesz je ustawić już teraz; aby go aktywować, skontaktuj się z CamperFlow.",
     "catalog": {
@@ -4008,7 +4015,8 @@
     "declinedIntro": "Niestety {company} nie może przyjąć Twojej prośby o {vehicle} od {pickup} do {return}.",
     "declinedOutro": "Terminy nie są już dla Ciebie zarezerwowane. Zapraszamy do wysłania nowej prośby na inne terminy.",
     "checkinCta": "Oszczędź czas przy odbiorze – uzupełnij dane online:",
-    "termsAttached": "W załączniku: {title} (wersja {version}), zaakceptowany przy tej prośbie."
+    "termsAttached": "W załączniku: warunki umowy ({title}) zaakceptowane przy tej prośbie.",
+    "termsFile": "Warunki umowy"
   },
   "staffRequests": {
     "back": "Powrót do panelu",
@@ -4091,7 +4099,8 @@
     "discount": {
       "label": "Rabat",
       "percent": "{name}: −{percent}% od wynajmu",
-      "amount": "{name}: −{amount} od wynajmu"
+      "amount": "{name}: −{amount} od wynajmu",
+      "seasonPart": "Tylko na {inside} z {total} {unit, select, day {dni} other {nocy}}: te w sezonach kodu."
     },
     "test": {
       "badge": "Prośba TEST (z linku Przetestuj widget, bez e-maili)",
@@ -5937,13 +5946,13 @@
     "planLimits": "Do {vans} pojazdów · {staff} pracowników",
     "completeSaving": "Komplet: oszczędzasz {amount}",
     "total": "Razem: {total} / miesiąc",
-    "vatNote": "Ceny netto (bez VAT). Płatność miesięczna, rezygnacja w każdej chwili.",
+    "vatNote": "Ceny netto (bez VAT). Płatność miesięczna lub roczna, rezygnacja w każdej chwili.",
     "choose": "Subskrybuj",
     "working": "Otwieranie…",
     "update": "Zaktualizuj plan",
-    "updateNote": "Zmiany obowiązują od razu; Stripe dolicza lub zwraca różnicę za resztę miesiąca.",
+    "updateNote": "Zmiany obowiązują od razu. Większy plan lub nowy dodatek jest pobierany dziś za resztę okresu rozliczeniowego; mniejszy zostawia kredyt na kolejne faktury.",
     "keepTrial": "Płacisz kartą na bezpiecznej stronie Stripe. Okres próbny trwa dalej: pierwsza płatność {date}.",
-    "payNow": "Płacisz kartą na bezpiecznej stronie Stripe; pierwszy miesiąc jest pobierany dziś.",
+    "payNow": "Płacisz kartą na bezpiecznej stronie Stripe; pierwsza płatność jest pobierana dziś.",
     "notice": {
       "activating": "Płatność otrzymana. Aktywujemy Twój plan…",
       "activated": "Twój plan jest aktywny. Dziękujemy!",
@@ -5957,7 +5966,16 @@
       "already_subscribed": "Masz już opłacony plan. Odśwież stronę, aby go zmienić.",
       "no_subscription": "Nie znaleziono aktywnej subskrypcji. Odśwież stronę i zasubskrybuj.",
       "managers_only": "Plan może zmienić tylko admin lub menedżer.",
-      "failed": "Coś poszło nie tak. Spróbuj ponownie."
+      "failed": "Coś poszło nie tak. Spróbuj ponownie.",
+      "prices_missing_yearly": "Płatność roczna nie jest jeszcze dostępna. Wybierz Miesięcznie albo napisz na info@camperflow.io."
+    },
+    "perYear": "/ rok",
+    "totalYear": "Razem: {total} / rok (zamiast {monthly} przy płatności miesięcznej)",
+    "interval": {
+      "label": "Płatność",
+      "month": "Miesięcznie",
+      "year": "Rocznie",
+      "saving": "Rocznie: 2 miesiące gratis"
     }
   },
   "billingBanner": {
@@ -6579,7 +6597,7 @@
     "validTo": "Zapytania wysłane do",
     "validHelper": "Opcjonalnie: dni, w które goście mogą wysłać zapytanie z tym rabatem (dzień rezerwacji, nie termin podróży). Puste = zawsze.",
     "tripsTitle": "Obowiązuje dla podróży",
-    "tripsHelper": "Opcjonalnie. Liczy się dzień odbioru: podróż musi zacząć się w zaznaczonym sezonie i między tymi datami. Podróż, która zaczyna się w zaznaczonym sezonie i wchodzi w inny, dostaje rabat na cały wynajem. Nic nie ustawiono = wszystkie podróże.",
+    "tripsHelper": "Opcjonalnie. Sezony: kod działa, gdy co najmniej jedna noc podróży jest w zaznaczonym sezonie, i tylko te noce są objęte rabatem; pozostałe noce są w normalnej cenie (stała kwota dzielona jest według nocy). Daty odbioru: liczy się dzień odbioru. Nic nie ustawiono = wszystkie podróże.",
     "seasons": "Sezony",
     "noSeasons": "Brak sezonów. Dodaj je w sekcji Sezony.",
     "save": "Zapisz rabat",
@@ -7436,5 +7454,15 @@
         "voucher_sent": "Wyłączone: opłacony bon nie jest wysyłany sam; użyj „Wyślij ponownie”, gdy chcesz."
       }
     }
+  },
+  "renewalReminderEmail": {
+    "subject": "Twój plan CamperFlow dla {company} odnowi się {date}",
+    "greeting": "Dzień dobry,",
+    "intro": "Roczny plan CamperFlow firmy {company} odnowi się {date}. Wtedy pobierzemy z zapisanej karty opłatę za kolejny rok.",
+    "plan": "Plan: {plan}",
+    "amount": "Kwota: {amount} za rok (netto, bez VAT)",
+    "change": "Aby zmienić plan, przejść na płatność miesięczną lub zmienić kartę: {url}",
+    "cancel": "Jeśli nie chcesz odnowienia, otwórz ten sam link i przed tą datą kliknij „Zarządzaj rozliczeniami”. Plan działa wtedy do końca opłaconego roku; za bieżący rok nie ma zwrotu.",
+    "signature": "Zespół CamperFlow"
   }
 }

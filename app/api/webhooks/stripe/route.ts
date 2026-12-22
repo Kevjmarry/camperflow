@@ -3,6 +3,7 @@ import Stripe from 'stripe'
 import { createServiceClient } from '@/lib/supabase/server'
 import { PLAN_CATALOG, PAID_ADDONS } from '@/lib/billing/catalog'
 import { accessFromItems, isPaying } from '@/lib/billing/stripePrices'
+import { periodEndOf } from '@/lib/billing/renewal'
 import { companyStatusFromStripe, lifecycleUpdate, PAST_DUE_FROM } from '@/lib/accounts/lifecycle'
 
 type Service = ReturnType<typeof createServiceClient>
@@ -39,6 +40,9 @@ async function syncSubscription(supabase: Service, sub: Stripe.Subscription): Pr
       supabase.from('staff_profiles').select('id', { count: 'exact', head: true }).eq('company_id', company.id).eq('active', true),
     ])
     update.over_limit = (vehiclesRes.count ?? 0) > p.vehicles || (staffRes.count ?? 0) > p.staff
+    // Migration 210: monthly or yearly, and when it renews (for the app's yearly reminder).
+    update.billing_interval = access.interval
+    update.current_period_end = periodEndOf(sub as unknown as Parameters<typeof periodEndOf>[0])
   }
   const { error } = await supabase.from('companies').update(update).eq('id', company.id)
   if (error) return error.message
