@@ -7439,7 +7439,28 @@
         "hand": "Upraveno ručně: zůstane, i když se změní druhý text.",
         "original": "Ostatní jazyky se překládají z tohoto textu."
       },
-      "translateAgain": "Znovu přeložit z {lang}"
+      "translateAgain": "Znovu přeložit z {lang}",
+      "whole": "Celý e-mail ({lang})",
+      "howWhole": "Jak to funguje: toto je e-mail, který dostane host. Změňte, přidejte nebo smažte jakákoli slova. Řádky v závorkách jako ⟦Údaje o rezervaci⟧ se vyplní pro každou rezervaci: můžete je přesunout, ale ne změnit ani odstranit. Výsledek vidíte výše hned při psaní. Ukládá se samo a pak se přeloží do ostatních jazyků; jazyk, který upravíte ručně, zůstane.",
+      "loadingText": "Načítá se text…",
+      "subjectLabel": "Předmět",
+      "bodyLabel": "Text",
+      "wholeHelp": "{count}/{max} znaků. Můžete použít:",
+      "blockMissing": "Chybí {block}. Musí zůstat v e-mailu. Neuloží se, dokud nebude zpět.",
+      "putBack": "Vrátit zpět",
+      "blockDoubled": "{block} je tam dvakrát: jeden smažte. Do té doby se neuloží.",
+      "reset": "Obnovit text CamperFlow",
+      "resetConfirm": "Klikněte znovu: všechny jazyky se vrátí na text CamperFlow",
+      "resetDone": "Vráceno na text CamperFlow.",
+      "readCustom": "Vlastní text firmy.",
+      "readDefault": "Text CamperFlow."
+    },
+    "blocks": {
+      "details": "Údaje o rezervaci",
+      "hold": "Termín držený 48 hodin",
+      "terms": "Přiložené VOP",
+      "note": "Vaše poznámka",
+      "checkin": "Odkaz na check-in"
     }
   }
 }

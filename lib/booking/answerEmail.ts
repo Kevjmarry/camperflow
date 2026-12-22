@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { emailClient } from '@/lib/email/send'
 import { guestConfirmedEmail, guestDeclinedEmail } from '@/lib/booking/requestEmails'
 import { checkinUrl } from '@/lib/guest/checkin'
-import { loadGuestMessageSetting, withOwnText } from '@/lib/guestMessages/settings'
+import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
 
 // Booking system PR 6: email the guest that staff confirmed or declined their request.
 // Reads under the logged-in staff user's RLS (own company only). Returns whether it was sent, or
@@ -58,10 +58,9 @@ export async function sendAnswerEmail(
     }
     const setting = await loadGuestMessageSetting(supabase, req.company_id, kind === 'confirmed' ? 'request_approved' : 'request_declined', req.locale)
     if (!setting.autoSend) return 'off'
-    const mail = withOwnText(kind === 'confirmed' ? await guestConfirmedEmail(input) : await guestDeclinedEmail(input), setting.text, {
-      customer_name: req.guest_name, vehicle_name: input.vehicleName, pickup_date: req.pickup_date, return_date: req.return_date,
-      booking_code: bookingNumber ?? null, company_name: companyName,
-    })
+    // Whole-e-mail editor (211): the company's subject/body, else its own paragraph (203).
+    const own = { subject: setting.subject, body: setting.body, text: setting.text }
+    const mail = kind === 'confirmed' ? await guestConfirmedEmail(input, own) : await guestDeclinedEmail(input, own)
 
     const resend = emailClient()
     const result = await resend.emails.send({

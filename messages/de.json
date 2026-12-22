@@ -7439,7 +7439,28 @@
         "hand": "Von Hand geändert: bleibt, wenn sich der andere Text ändert.",
         "original": "Die anderen Sprachen werden aus diesem Text übersetzt."
       },
-      "translateAgain": "Erneut aus {lang} übersetzen"
+      "translateAgain": "Erneut aus {lang} übersetzen",
+      "whole": "Die ganze E-Mail ({lang})",
+      "howWhole": "So funktioniert es: Das ist die E-Mail, die Ihr Gast bekommt. Ändern, ergänzen oder löschen Sie beliebige Wörter. Zeilen in Klammern wie ⟦Buchungsdaten⟧ werden für jede Buchung ausgefüllt: Sie können sie verschieben, aber nicht ändern oder entfernen. Das Ergebnis sehen Sie oben schon beim Tippen. Es wird automatisch gespeichert und dann in die anderen Sprachen übersetzt; eine Sprache, die Sie von Hand ändern, bleibt erhalten.",
+      "loadingText": "Text wird geladen…",
+      "subjectLabel": "Betreff",
+      "bodyLabel": "Text",
+      "wholeHelp": "{count}/{max} Zeichen. Verwendbar:",
+      "blockMissing": "{block} fehlt. Es muss in der E-Mail bleiben. Nicht gespeichert, bis es wieder da ist.",
+      "putBack": "Wieder einfügen",
+      "blockDoubled": "{block} ist doppelt: löschen Sie eins. Bis dahin nicht gespeichert.",
+      "reset": "CamperFlow-Text wiederherstellen",
+      "resetConfirm": "Erneut klicken: alle Sprachen gehen zum CamperFlow-Text zurück",
+      "resetDone": "Zurück zum CamperFlow-Text.",
+      "readCustom": "Eigener Text der Firma.",
+      "readDefault": "CamperFlow-Text."
+    },
+    "blocks": {
+      "details": "Buchungsdaten",
+      "hold": "Termin 48 Stunden reserviert",
+      "terms": "AGB angehängt",
+      "note": "Ihre Notiz",
+      "checkin": "Check-in-Link"
     }
   }
 }

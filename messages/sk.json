@@ -7439,7 +7439,28 @@
         "hand": "Upravené ručne: zostane, aj keď sa zmení druhý text.",
         "original": "Ostatné jazyky sa prekladajú z tohto textu."
       },
-      "translateAgain": "Znova preložiť z {lang}"
+      "translateAgain": "Znova preložiť z {lang}",
+      "whole": "Celý e-mail ({lang})",
+      "howWhole": "Ako to funguje: toto je e-mail, ktorý dostane hosť. Zmeňte, pridajte alebo zmažte akékoľvek slová. Riadky v zátvorkách ako ⟦Údaje o rezervácii⟧ sa vyplnia pre každú rezerváciu: môžete ich presunúť, ale nie zmeniť ani odstrániť. Výsledok vidíte vyššie hneď pri písaní. Ukladá sa samo a potom sa preloží do ostatných jazykov; jazyk, ktorý upravíte ručne, zostane.",
+      "loadingText": "Načítava sa text…",
+      "subjectLabel": "Predmet",
+      "bodyLabel": "Text",
+      "wholeHelp": "{count}/{max} znakov. Môžete použiť:",
+      "blockMissing": "Chýba {block}. Musí zostať v e-maile. Neuloží sa, kým nebude späť.",
+      "putBack": "Vrátiť späť",
+      "blockDoubled": "{block} je tam dvakrát: jeden zmažte. Dovtedy sa neuloží.",
+      "reset": "Obnoviť text CamperFlow",
+      "resetConfirm": "Kliknite znova: všetky jazyky sa vrátia na text CamperFlow",
+      "resetDone": "Vrátené na text CamperFlow.",
+      "readCustom": "Vlastný text firmy.",
+      "readDefault": "Text CamperFlow."
+    },
+    "blocks": {
+      "details": "Údaje o rezervácii",
+      "hold": "Termín držaný 48 hodín",
+      "terms": "Priložené VOP",
+      "note": "Vaša poznámka",
+      "checkin": "Odkaz na check-in"
     }
   }
 }

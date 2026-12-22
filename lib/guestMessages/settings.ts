@@ -17,7 +17,11 @@ export const SWITCHABLE: readonly EmailKey[] = [
 export const OWN_TEXT_MAX = 1000
 export const OWN_TEXT_LOCALES = ['sk', 'en', 'cs', 'pl', 'de'] as const
 
-export interface GuestMessageSetting { autoSend: boolean; text: string | null }
+export interface GuestMessageSetting {
+  autoSend: boolean; text: string | null
+  /** Whole-e-mail editor (211): the company's subject and body in this language, if it wrote them. */
+  subject?: string | null; body?: string | null
+}
 
 const textColumn = (locale: string) => {
   const l = (locale || '').slice(0, 2).toLowerCase()
@@ -34,8 +38,10 @@ export async function loadGuestMessageSetting(
       .eq('company_id', companyId).eq('message_key', key).maybeSingle()
     if (error || !data) return { autoSend: true, text: null }
     const col = textColumn(locale)
-    const raw = col ? String((data as Record<string, unknown>)[col] ?? '').trim() : ''
-    return { autoSend: data.auto_send !== false, text: raw || null }
+    const row = data as Record<string, unknown>
+    const read = (c: string | null) => (c ? String(row[c] ?? '').trim() : '') || null
+    const l = col ? col.slice(5) : null
+    return { autoSend: data.auto_send !== false, text: read(col), subject: read(l && `subject_${l}`), body: read(l && `body_${l}`) }
   } catch {
     return { autoSend: true, text: null }
   }

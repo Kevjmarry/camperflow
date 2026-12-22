@@ -6,6 +6,8 @@ import { useTranslations } from 'next-intl'
 import PageContainer from '@/components/PageContainer'
 import BackLink from '@/components/staff/BackLink'
 import GuestMessageEditor, { type SettingRow } from '@/components/staff/GuestMessageEditor'
+import GuestMessageTemplateEditor from '@/components/staff/GuestMessageTemplateEditor'
+import { isTemplateKey, renderBody, renderSubject, type BlockValues, type TemplateKey, type TemplateValues } from '@/lib/guestMessages/templates'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { withOwnText, type EmailKey, type OwnTextValues } from '@/lib/guestMessages/settings'
@@ -15,7 +17,10 @@ import { GUEST_MESSAGES, GUEST_MESSAGE_LOCALES, isGuestMessageLocale, type Guest
 // each with a preview in any guest language. The preview comes from the same code that sends the
 // message (/api/staff/guest-messages/preview), filled with a sample booking of the company's van.
 
-type Preview = { subject: string | null; text: string; own?: boolean; missing?: string | null; baseText?: string; ownValues?: OwnTextValues }
+type Preview = {
+  subject: string | null; text: string; own?: boolean; missing?: string | null; baseText?: string; ownValues?: OwnTextValues
+  template?: { key: TemplateKey; defaultSubject: string; defaultBody: string; values: TemplateValues; blocks: BlockValues }
+}
 
 const helper: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: '14px' }
 const CHANNELS: GuestMessageChannel[] = ['email', 'whatsapp', 'push']
@@ -47,13 +52,28 @@ export default function GuestMessagesPage() {
   }, [companyId])
   const onSaved = (row: SettingRow) => {
     setRows((p) => ({ ...p, [row.message_key]: row }))
+    // Back to CamperFlow's text: load it again (an older own paragraph in it may be gone).
+    const r = row as Record<string, unknown>
+    if (isTemplateKey(row.message_key) && GUEST_MESSAGE_LOCALES.every((l) => !r[`body_${l}`] && !r[`subject_${l}`])) {
+      const key = row.message_key as GuestMessageKey
+      setPreviews((p) => Object.fromEntries(Object.entries(p).filter(([id]) => !id.startsWith(`${key}:`))))
+      setTimeout(() => void load(key, lang, true), 0)
+    }
   }
   // 2026-12-22: the own text as typed or translated, per e-mail and language, shown in the
   // e-mail straight away (the preview's baseText + the same withOwnText the real send uses).
   const [drafts, setDrafts] = useState<Record<string, string>>({})
+  // Whole-e-mail editor (211): subject and text as being written (null = CamperFlow's text).
+  const [whole, setWhole] = useState<Record<string, { subject: string | null; body: string | null }>>({})
   const shown = (key: string, l: string, pv: Preview) => {
+    const w = whole[`${key}:${l}`]
+    if (w && pv.template) return renderBody(pv.template.key, w.body ?? pv.template.defaultBody, pv.template.values, pv.template.blocks)
     const draft = drafts[`${key}:${l}`]
     return draft !== undefined && pv.baseText !== undefined ? withOwnText({ text: pv.baseText }, draft, pv.ownValues).text : pv.text
+  }
+  const shownSubject = (key: string, l: string, pv: Preview) => {
+    const w = whole[`${key}:${l}`]
+    return w && pv.template ? renderSubject(w.subject ?? pv.template.defaultSubject, pv.template.values) : pv.subject
   }
 
   const load = async (key: GuestMessageKey, l: GuestMessageLocale, force = false) => {
@@ -133,7 +153,7 @@ export default function GuestMessagesPage() {
                                   {pv.subject && (
                                     <div style={{ fontSize: '14px' }}>
                                       <span style={{ color: 'rgb(var(--muted))' }}>{ch === 'push' ? t('pushTitle') : t('subject')}: </span>
-                                      <strong data-testid="gm-subject">{pv.subject}</strong>
+                                      <strong data-testid="gm-subject">{shownSubject(m.key, lang, pv)}</strong>
                                     </div>
                                   )}
                                   <pre data-testid="gm-text" style={{
@@ -150,7 +170,13 @@ export default function GuestMessagesPage() {
                                   )}
                                 </>
                               )}
-                            {ch === 'email' && companyId && (
+                            {ch === 'email' && companyId && isTemplateKey(m.key) && (
+                              <GuestMessageTemplateEditor companyId={companyId} messageKey={m.key} lang={lang} canEdit={canEdit}
+                                row={rows[m.key] ?? null} onSaved={onSaved}
+                                defaults={pv && pv !== 'loading' && pv !== 'failed' && pv.template ? pv.template : null}
+                                onDraft={(l, pair) => setWhole((p) => ({ ...p, [`${m.key}:${l}`]: pair }))} />
+                            )}
+                            {ch === 'email' && companyId && !isTemplateKey(m.key) && (
                               <GuestMessageEditor companyId={companyId} messageKey={m.key as EmailKey} lang={lang} canEdit={canEdit}
                                 row={rows[m.key] ?? null} onSaved={onSaved}
                                 onDraft={(l, text) => setDrafts((p) => ({ ...p, [`${m.key}:${l}`]: text }))} />

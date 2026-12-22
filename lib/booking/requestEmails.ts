@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { formatMoney } from '@/lib/booking/pricing'
+import { blockToken, renderBody, renderSubject, type BlockValues, type TemplateKey, type TemplateValues } from '@/lib/guestMessages/templates'
 
 // Booking system PR 4: the two emails sent when a guest submits a booking request.
 // The company email is in English (like the existing enquiry email); the guest email is in
@@ -23,6 +24,26 @@ export interface RequestEmailInput {
   /** T&C the guest accepted (migration 105); the PDF is attached to the guest email. */
   termsTitle?: string | null
   termsVersion?: number | null
+}
+
+/** A guest e-mail as CamperFlow writes it, with its placeholders and locked blocks (211). */
+export interface EmailParts { key: TemplateKey; subject: string; body: string; values: TemplateValues; blocks: BlockValues }
+/** The company's own wording for the guest's language: whole subject/body (211), or the older
+ *  own paragraph (203), which goes after the opening lines of CamperFlow's text. */
+export interface OwnTemplate { subject?: string | null; body?: string | null; text?: string | null }
+
+export function defaultBodyWithOwn(body: string, own?: string | null): string {
+  const extra = own?.trim()
+  if (!extra) return body
+  const parts = body.split('\n\n')
+  const at = parts.length >= 3 ? 2 : Math.max(0, parts.length - 1)
+  return [...parts.slice(0, at), extra, ...parts.slice(at)].join('\n\n')
+}
+
+export function renderParts(p: EmailParts, own?: OwnTemplate): { subject: string; text: string } {
+  const body = own?.body?.trim() ? own.body : defaultBodyWithOwn(p.body, own?.text)
+  const subject = own?.subject?.trim() ? own.subject : p.subject
+  return { subject: renderSubject(subject, p.values), text: renderBody(p.key, body, p.values, p.blocks) }
 }
 
 export function companyRequestEmail(i: RequestEmailInput): { subject: string; text: string } {
@@ -52,27 +73,26 @@ export function companyRequestEmail(i: RequestEmailInput): { subject: string; te
   return { subject: `New booking request from ${i.guestName} – ${i.vehicleName}`, text: lines.join('\n') }
 }
 
-export async function guestRequestEmail(i: RequestEmailInput): Promise<{ subject: string; text: string }> {
+/** Request received, as a template (whole-e-mail editor, 211): CamperFlow's text with the
+ *  placeholders and locked blocks, plus their values for this guest. */
+export async function requestReceivedParts(i: RequestEmailInput): Promise<EmailParts> {
   const t = await getTranslations({ locale: i.locale, namespace: 'bookingRequestEmail' })
   const estimate = i.estimatedTotal != null && i.currency ? formatMoney(i.estimatedTotal, i.currency, i.locale) : null
-  const lines = [
-    t('greeting', { name: i.guestName }),
-    '',
-    t('intro', { company: i.companyName }),
-    '',
-    `${t('vehicle')}: ${i.vehicleName}`,
-    `${t('pickup')}: ${i.pickupDate}`,
-    `${t('return')}: ${i.returnDate}`,
-    estimate ? `${t('estimate')}: ${estimate}` : null,
-    '',
-    t('pending', { company: i.companyName }),
-    t('notConfirmed'),
-    i.termsTitle ? `
-${t('termsAttached', { title: i.termsTitle, version: i.termsVersion ?? 1 })}` : null,
-    '',
-    i.companyName,
-  ].filter((l): l is string => l !== null)
-  return { subject: t('subject', { company: i.companyName }), text: lines.join('\n') }
+  return {
+    key: 'request_received',
+    subject: t('subject', { company: '{company_name}' }),
+    body: [t('greeting', { name: '{customer_name}' }), t('intro', { company: '{company_name}' }), blockToken('details'), blockToken('hold'), blockToken('terms'), '{company_name}'].join('\n\n'),
+    values: { customer_name: i.guestName, company_name: i.companyName, vehicle_name: i.vehicleName, pickup_date: i.pickupDate, return_date: i.returnDate },
+    blocks: {
+      details: [`${t('vehicle')}: ${i.vehicleName}`, `${t('pickup')}: ${i.pickupDate}`, `${t('return')}: ${i.returnDate}`, estimate ? `${t('estimate')}: ${estimate}` : null].filter(Boolean).join('\n'),
+      hold: `${t('pending', { company: i.companyName })}\n${t('notConfirmed')}`,
+      terms: i.termsTitle ? t('termsAttached', { title: i.termsTitle, version: i.termsVersion ?? 1 }) : null,
+    },
+  }
+}
+
+export async function guestRequestEmail(i: RequestEmailInput, own?: OwnTemplate): Promise<{ subject: string; text: string }> {
+  return renderParts(await requestReceivedParts(i), own)
 }
 
 // ── PR 6: staff answered the request ─────────────────────────────────────────
@@ -93,40 +113,39 @@ export interface RequestAnswerInput {
   checkinUrl?: string | null
 }
 
-export async function guestConfirmedEmail(i: RequestAnswerInput): Promise<{ subject: string; text: string }> {
+export async function requestAnswerParts(kind: 'confirmed' | 'declined', i: RequestAnswerInput): Promise<EmailParts> {
   const t = await getTranslations({ locale: i.locale, namespace: 'bookingRequestEmail' })
+  const values = { customer_name: i.guestName, company_name: i.companyName, vehicle_name: i.vehicleName, pickup_date: i.pickupDate, return_date: i.returnDate, booking_code: i.bookingNumber ?? '' }
+  if (kind === 'declined') {
+    return {
+      key: 'request_declined',
+      subject: t('declinedSubject', { company: '{company_name}' }),
+      body: [t('greeting', { name: '{customer_name}' }),
+        t('declinedIntro', { company: '{company_name}', vehicle: '{vehicle_name}', pickup: '{pickup_date}', return: '{return_date}' }),
+        blockToken('note'), t('declinedOutro'), '{company_name}'].join('\n\n'),
+      values, blocks: { note: i.note ?? null },
+    }
+  }
   const price = i.finalPrice != null && i.currency ? formatMoney(i.finalPrice, i.currency, i.locale) : null
-  const lines = [
-    t('greeting', { name: i.guestName }),
-    '',
-    t('confirmedIntro', { company: i.companyName }),
-    '',
-    i.bookingNumber ? `${t('bookingNumber')}: ${i.bookingNumber}` : null,
-    `${t('vehicle')}: ${i.vehicleName}`,
-    `${t('pickup')}: ${i.pickupDate}`,
-    `${t('return')}: ${i.returnDate}`,
-    price ? `${t('price')}: ${price}` : null,
-    i.note ? `\n${i.note}` : null,
-    i.checkinUrl ? `\n${t('checkinCta')}\n${i.checkinUrl}` : null,
-    '',
-    t('confirmedOutro', { company: i.companyName }),
-    '',
-    i.companyName,
-  ].filter((l): l is string => l !== null)
-  return { subject: t('confirmedSubject', { company: i.companyName }), text: lines.join('\n') }
+  return {
+    key: 'request_approved',
+    subject: t('confirmedSubject', { company: '{company_name}' }),
+    body: [t('greeting', { name: '{customer_name}' }), t('confirmedIntro', { company: '{company_name}' }), blockToken('details'), blockToken('note'), blockToken('checkin'),
+      t('confirmedOutro', { company: '{company_name}' }), '{company_name}'].join('\n\n'),
+    values,
+    blocks: {
+      details: [i.bookingNumber ? `${t('bookingNumber')}: ${i.bookingNumber}` : null, `${t('vehicle')}: ${i.vehicleName}`, `${t('pickup')}: ${i.pickupDate}`,
+        `${t('return')}: ${i.returnDate}`, price ? `${t('price')}: ${price}` : null].filter(Boolean).join('\n'),
+      note: i.note ?? null,
+      checkin: i.checkinUrl ? `${t('checkinCta')}\n${i.checkinUrl}` : null,
+    },
+  }
 }
 
-export async function guestDeclinedEmail(i: RequestAnswerInput): Promise<{ subject: string; text: string }> {
-  const t = await getTranslations({ locale: i.locale, namespace: 'bookingRequestEmail' })
-  const lines = [
-    t('greeting', { name: i.guestName }),
-    '',
-    t('declinedIntro', { company: i.companyName, vehicle: i.vehicleName, pickup: i.pickupDate, return: i.returnDate }),
-    i.note ? `\n${i.note}` : null,
-    '',
-    t('declinedOutro'),
-    '',
-    i.companyName,
-  ].filter((l): l is string => l !== null)
-  return { subject: t('declinedSubject', { company: i.companyName }), text: lines.join('\n') }
+export async function guestConfirmedEmail(i: RequestAnswerInput, own?: OwnTemplate): Promise<{ subject: string; text: string }> {
+  return renderParts(await requestAnswerParts('confirmed', i), own)
+}
+
+export async function guestDeclinedEmail(i: RequestAnswerInput, own?: OwnTemplate): Promise<{ subject: string; text: string }> {
+  return renderParts(await requestAnswerParts('declined', i), own)
 }

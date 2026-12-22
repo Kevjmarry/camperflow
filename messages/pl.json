@@ -7439,7 +7439,28 @@
         "hand": "Zmienione ręcznie: zostaje, gdy zmieni się drugi tekst.",
         "original": "Pozostałe języki są tłumaczone z tego tekstu."
       },
-      "translateAgain": "Przetłumacz ponownie z {lang}"
+      "translateAgain": "Przetłumacz ponownie z {lang}",
+      "whole": "Cały e-mail ({lang})",
+      "howWhole": "Jak to działa: to jest e-mail, który dostaje gość. Zmieniaj, dodawaj lub usuwaj dowolne słowa. Wiersze w nawiasach, np. ⟦Szczegóły rezerwacji⟧, są uzupełniane dla każdej rezerwacji: możesz je przesuwać, ale nie zmieniać ani usuwać. Wynik widzisz powyżej już podczas pisania. Zapisuje się samo, a potem jest tłumaczone na pozostałe języki; język zmieniony ręcznie zostaje.",
+      "loadingText": "Wczytywanie tekstu…",
+      "subjectLabel": "Temat",
+      "bodyLabel": "Treść",
+      "wholeHelp": "{count}/{max} znaków. Możesz użyć:",
+      "blockMissing": "Brakuje {block}. Musi zostać w e-mailu. Nie zapisano, dopóki nie wróci.",
+      "putBack": "Przywróć",
+      "blockDoubled": "{block} jest dwa razy: usuń jeden. Do tego czasu nie zapisano.",
+      "reset": "Przywróć tekst CamperFlow",
+      "resetConfirm": "Kliknij ponownie: wszystkie języki wrócą do tekstu CamperFlow",
+      "resetDone": "Przywrócono tekst CamperFlow.",
+      "readCustom": "Własny tekst firmy.",
+      "readDefault": "Tekst CamperFlow."
+    },
+    "blocks": {
+      "details": "Szczegóły rezerwacji",
+      "hold": "Termin trzymany 48 godzin",
+      "terms": "Załączony regulamin",
+      "note": "Twoja notatka",
+      "checkin": "Link do check-inu"
     }
   }
 }

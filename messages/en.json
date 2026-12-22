@@ -7439,7 +7439,28 @@
         "hand": "Changed by hand: kept when the other text changes.",
         "original": "The other languages are translated from this text."
       },
-      "translateAgain": "Translate again from {lang}"
+      "translateAgain": "Translate again from {lang}",
+      "whole": "The whole e-mail ({lang})",
+      "howWhole": "How it works: this is the e-mail your guest gets. Change, add or delete any words. The grey-bracket lines like ⟦Booking details⟧ are filled in for each booking: you can move them, but not change or remove them. You see the result above as you type. It saves by itself, then the other languages are translated for you; a language you change by hand is kept.",
+      "loadingText": "Loading the text…",
+      "subjectLabel": "Subject",
+      "bodyLabel": "Text",
+      "wholeHelp": "{count}/{max} characters. Words you can use:",
+      "blockMissing": "{block} is missing. It must stay in the e-mail. Not saved until it is back.",
+      "putBack": "Put it back",
+      "blockDoubled": "{block} is in twice: delete one. Not saved until then.",
+      "reset": "Reset to CamperFlow text",
+      "resetConfirm": "Click again: all languages go back to CamperFlow's text",
+      "resetDone": "Back to CamperFlow's text.",
+      "readCustom": "Your company's own text.",
+      "readDefault": "CamperFlow's text."
+    },
+    "blocks": {
+      "details": "Booking details",
+      "hold": "Dates held for 48 hours",
+      "terms": "T&C attached",
+      "note": "Your note",
+      "checkin": "Check-in link"
     }
   }
 }
