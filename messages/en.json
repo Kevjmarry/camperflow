@@ -1360,12 +1360,12 @@
     },
     "operations": {
       "invoiceSetupLabel": "Invoice setup",
-      "invoiceSetupHint": "Determines whether CamperFlow should remind staff to send the remaining balance invoice before pickup.",
+      "invoiceSetupHint": "CamperFlow reminds staff to send the balance invoice before pickup. Choose 100% upfront when the guest has already paid everything.",
       "tasksProgress": "Operational tasks: {done} / {total} completed",
       "tasksHint": "Tick tasks after they are done — ticked tasks stop appearing in Operations reminders.",
       "paymentPlan": {
-        "notSet": "Not set",
-        "split": "50% now + 50% later",
+        "notSet": "Not set (balance before pickup)",
+        "split": "Part now, balance before pickup",
         "full": "100% upfront",
         "custom": "Custom payment"
       },

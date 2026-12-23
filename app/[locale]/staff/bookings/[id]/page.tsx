@@ -984,8 +984,8 @@ export default function BookingDetailPage() {
           notes: formData.notes.trim() || null,
           payment_type: (['split', 'full', 'custom'] as const).includes(staffMeta.payment_plan as never) ? staffMeta.payment_plan : null,
           internal_notes: internalNotes.trim() || null,
-          balance_invoice_sent: staffMeta.payment_plan === null ? null : opsSent.balance_invoice_sent,
-          balance_invoice_reminder_enabled: staffMeta.payment_plan === null ? false : opsEnabled.balance_invoice_reminder_enabled,
+          balance_invoice_sent: opsSent.balance_invoice_sent,
+          balance_invoice_reminder_enabled: opsEnabled.balance_invoice_reminder_enabled,
           prearrival_whatsapp_sent: opsSent.prearrival_whatsapp_sent,
           return_whatsapp_sent: opsSent.return_whatsapp_sent,
           review_request_whatsapp_sent: opsSent.review_request_whatsapp_sent,
@@ -1274,7 +1274,8 @@ export default function BookingDetailPage() {
     && isPayInFull(localDay(booking.created_at), localDay(booking.pickup_at), payInFullSetting, booking.source_type);
   const bookedDaysBefore = lateBooking ? daysBetween(localDay(booking!.created_at!), localDay(booking!.pickup_at)) : null;
   // A special arrangement (free_stay, 185) has no final-payment task: CamperFlow sends nothing for it.
-  const hasBalanceTask = (staffMeta.payment_plan === 'split' || staffMeta.payment_plan === 'custom') && !lateBooking && freeStay !== true;
+  // Settings audit fix 6: every booking with a balance to pay, "Not set" included; not for 100% upfront.
+  const hasBalanceTask = staffMeta.payment_plan !== 'full' && !lateBooking && freeStay !== true;
 
   if (notFound) {
     return (
@@ -1996,7 +1997,7 @@ export default function BookingDetailPage() {
                             <span style={{ fontSize: '12px', color: opsSent.balance_invoice_sent === true ? 'rgb(var(--success))' : opsSent.balance_invoice_sent === null ? 'rgb(var(--border))' : 'rgb(var(--muted))' }}>
                               {opsSent.balance_invoice_sent === true ? t("operations.task.sent") : t("operations.task.notSent")}
                             </span>
-                            {staffMeta.payment_plan === 'split' && finalPaymentDueDays != null && (
+                            {(staffMeta.payment_plan === 'split' || staffMeta.payment_plan === null) && finalPaymentDueDays != null && (
                               <span className="reminder-chip-mobile" style={{ fontSize: '11px', color: 'rgb(var(--muted))', background: 'rgb(var(--border) / 0.5)', borderRadius: '9999px', padding: '2px 8px', whiteSpace: 'nowrap' }}>
                                 {t("operations.task.balanceReminderTiming", { days: finalPaymentDueDays })}
                               </span>
@@ -2012,7 +2013,7 @@ export default function BookingDetailPage() {
                     </div>
                     {opsEnabled.balance_invoice_reminder_enabled === true && (
                       <div className="reminder-action" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexShrink: 0 }}>
-                        {staffMeta.payment_plan === 'split' && finalPaymentDueDays != null && (
+                        {(staffMeta.payment_plan === 'split' || staffMeta.payment_plan === null) && finalPaymentDueDays != null && (
                           <span className="reminder-chip-desktop" style={{ fontSize: '11px', color: 'rgb(var(--muted))', background: 'rgb(var(--border) / 0.5)', borderRadius: '9999px', padding: '2px 8px', whiteSpace: 'nowrap' }}>
                             {t("operations.task.balanceReminderTiming", { days: finalPaymentDueDays })}
                           </span>

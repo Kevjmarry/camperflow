@@ -1360,12 +1360,12 @@
     },
     "operations": {
       "invoiceSetupLabel": "Nastavenie faktúry",
-      "invoiceSetupHint": "Určuje, či má CamperFlow pripomínať personálu odoslanie faktúry za zostatok pred prevzatím.",
+      "invoiceSetupHint": "CamperFlow pripomenie personálu poslať faktúru za doplatok pred prevzatím. Ak hosť už zaplatil všetko, zvoľte 100 % vopred.",
       "tasksProgress": "Prevádzkové úlohy: {done} / {total} dokončených",
       "tasksHint": "Označte úlohy po dokončení — označené úlohy sa prestanú zobrazovať v pripomienkach Operácií.",
       "paymentPlan": {
-        "notSet": "Nenastavené",
-        "split": "50 % teraz + 50 % neskôr",
+        "notSet": "Nenastavené (doplatok pred prevzatím)",
+        "split": "Časť teraz, doplatok pred prevzatím",
         "full": "100 % vopred",
         "custom": "Vlastná platba"
       },

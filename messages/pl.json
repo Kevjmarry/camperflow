@@ -1360,12 +1360,12 @@
     },
     "operations": {
       "invoiceSetupLabel": "Konfiguracja faktury",
-      "invoiceSetupHint": "Określa, czy CamperFlow ma przypominać personelowi o wysłaniu faktury za pozostałe saldo przed odbiorem.",
+      "invoiceSetupHint": "CamperFlow przypomni personelowi o wysłaniu faktury za dopłatę przed odbiorem. Jeśli gość zapłacił już wszystko, wybierz 100% z góry.",
       "tasksProgress": "Zadania operacyjne: {done} / {total} ukończonych",
       "tasksHint": "Zaznacz zadania po ich wykonaniu — zaznaczone zadania przestają pojawiać się w przypomnieniach w Operacjach.",
       "paymentPlan": {
-        "notSet": "Nie ustawiono",
-        "split": "50% teraz + 50% później",
+        "notSet": "Nie ustawiono (dopłata przed odbiorem)",
+        "split": "Część teraz, dopłata przed odbiorem",
         "full": "100% z góry",
         "custom": "Płatność niestandardowa"
       },

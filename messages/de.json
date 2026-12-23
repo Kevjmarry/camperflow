@@ -1360,12 +1360,12 @@
     },
     "operations": {
       "invoiceSetupLabel": "Rechnungsaufstellung",
-      "invoiceSetupHint": "Legt fest, ob CamperFlow Mitarbeiter daran erinnern soll, die Restbetragsrechnung vor der Abholung zu versenden.",
+      "invoiceSetupHint": "CamperFlow erinnert Mitarbeiter, die Restbetragsrechnung vor der Abholung zu senden. Wählen Sie 100% im Voraus, wenn der Gast schon alles bezahlt hat.",
       "tasksProgress": "Operative Aufgaben: {done} / {total} abgeschlossen",
       "tasksHint": "Aufgaben nach Erledigung anhaken — angehakte Aufgaben erscheinen nicht mehr in den Operations-Erinnerungen.",
       "paymentPlan": {
-        "notSet": "Nicht gesetzt",
-        "split": "50% jetzt + 50% später",
+        "notSet": "Nicht gesetzt (Restzahlung vor Abholung)",
+        "split": "Teil jetzt, Rest vor Abholung",
         "full": "100% im Voraus",
         "custom": "Benutzerdefinierte Zahlung"
       },

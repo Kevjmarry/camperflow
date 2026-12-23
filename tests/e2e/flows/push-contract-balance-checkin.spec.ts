@@ -143,6 +143,26 @@ test('balance due: the Operations reminder rules queue one push, dropped once th
   expect((await outbox(`balance_due:${b.bookingId}`))[0].status).toBe('skipped');
 });
 
+test('balance due (migration 219): a "Not set" booking gets the push; 100% upfront and special arrangements do not', async () => {
+  const { data: cs } = await db.from('company_settings').select('final_payment_reminders_enabled, final_payment_due_days').eq('id', DEMO_COMPANY_ID).single();
+  if (originalBalanceOn === undefined) originalBalanceOn = cs!.final_payment_reminders_enabled as boolean | null;
+  if (cs!.final_payment_reminders_enabled !== true) {
+    expect((await db.from('company_settings').update({ final_payment_reminders_enabled: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  }
+  const inDays = Math.max(3, Math.min(Number(cs!.final_payment_due_days ?? 30) - 1, 10)) * DAY;
+  const notSet = await booking(inDays);
+  const full = await booking(inDays);
+  const special = await booking(inDays);
+  for (const [b, patch] of [[notSet, {}], [full, { payment_type: 'full' }], [special, { free_stay: true }]] as const) {
+    expect((await db.from('bookings').update({ payment_type: null, source_type: 'bookingmood_csv', ...patch })
+      .eq('id', b.bookingId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
+  }
+  await queue();
+  expect(await outbox(`balance_due:${notSet.bookingId}`)).toHaveLength(1);
+  expect(await outbox(`balance_due:${full.bookingId}`)).toHaveLength(0);
+  expect(await outbox(`balance_due:${special.bookingId}`)).toHaveLength(0);
+});
+
 test('guest online check-in queues one push, not again on a later edit', async () => {
   // Check-in is refused after return in REAL time; the demo clock can be in the past, so this
   // booking uses the fixture's far-future dates instead of the company clock.
