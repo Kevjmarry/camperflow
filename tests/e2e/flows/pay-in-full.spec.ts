@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { openBookingMore } from '../fixtures/booking-page';
 
 // "Late bookings pay in full" (Company page → Reminders, company_settings.final_payment_urgent_days,
 // bug audit B4). A booking made this many days or fewer before pickup has no balance to invoice:
@@ -64,7 +65,7 @@ test.afterAll(async () => {
 test('a late booking: hint, no final-payment reminder, one click to 100% upfront', async ({ page }) => {
   const tb = await splitBooking(5);
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
-  await page.getByTestId('booking-more-toggle').click({ timeout: 60_000 }); // reminders are folded (density audit)
+  await openBookingMore(page); // reminders are folded (density audit)
   const hint = page.getByTestId('pay-in-full-hint');
   await expect(hint).toBeVisible({ timeout: 60_000 });
   await expect(hint).toContainText(/Booked \d+ days before pickup/);
@@ -78,7 +79,7 @@ test('a late booking: hint, no final-payment reminder, one click to 100% upfront
 test('a booking made well ahead keeps the final-payment reminder and gets no hint', async ({ page }) => {
   const tb = await splitBooking(); // far-future pickup
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
-  await page.getByTestId('booking-more-toggle').click({ timeout: 60_000 });
+  await openBookingMore(page);
   // The reminders load after the fold opens (slow on the WebKit runner).
   await expect(page.getByText('Remind me about final payment')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('pay-in-full-hint')).toHaveCount(0);

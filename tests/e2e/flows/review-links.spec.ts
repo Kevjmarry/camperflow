@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { openBookingMore } from '../fixtures/booking-page';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 
 // Settings audit fix 7 (2026-12-23): wherever the review request comes up, a link leads to the one
@@ -44,7 +45,7 @@ test('Add-ons: the Review Funnel card links to the review message', async ({ pag
 test('booking page: the review task links to the review message', async ({ page }) => {
   tb = await createTestBooking(db);
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
-  await page.getByTestId('booking-more-toggle').click({ timeout: 60_000 }); // reminders are folded
+  await openBookingMore(page); // reminders are folded
   await expect(page.getByTestId('booking-review-message-link')).toHaveAttribute('href', CARD);
 });
 

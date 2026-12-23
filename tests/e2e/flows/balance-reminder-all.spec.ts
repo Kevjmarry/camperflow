@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { openBookingMore } from '../fixtures/booking-page';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 
 // Settings audit fix 6 (2026-12-23, migration 219): the "send balance invoice" reminder is for every
@@ -71,7 +72,7 @@ test('Operations: a "Not set" booking gets the balance reminder; 100% upfront an
 test('booking page: the balance task shows for "Not set", and saving keeps the reminder on', async ({ page }) => {
   const tb = await booking({ balance_invoice_reminder_enabled: null });
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
-  await page.getByTestId('booking-more-toggle').click({ timeout: 60_000 }); // reminders are folded
+  await openBookingMore(page); // reminders are folded
   await expect(page.locator('#reminders select').first()).toHaveValue('');
   await expect(page.locator('#reminders select').first().locator('option[value=""]')).toHaveText('Not set (balance before pickup)');
   await expect(page.getByText('Remind me about final payment')).toBeVisible();
@@ -88,7 +89,7 @@ test('booking page: 100% upfront has no balance task', async ({ page }) => {
   expect((await db.from('bookings').update({ staff_metadata: { ...((row?.staff_metadata as Record<string, unknown>) ?? {}), payment_plan: 'full' } })
     .eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
-  await page.getByTestId('booking-more-toggle').click({ timeout: 60_000 });
+  await openBookingMore(page);
   await expect(page.locator('#reminders select').first()).toHaveValue('full');
   await expect(page.getByText('Remind me about final payment')).toHaveCount(0);
 });
