@@ -232,7 +232,6 @@ export default function WidgetCalendar({
                     let cellBorder  = '1.5px solid transparent'
                     let cellCursor  = 'default'
                     let cellFw: number | undefined = undefined
-                    let cellOpacity = 1
 
                     if (isPickup || isReturn) {
                       // The guest's own dates: dark ink, never the brand colour that means "Booked".
@@ -244,8 +243,8 @@ export default function WidgetCalendar({
                       cellBg     = 'rgb(var(--wt-select, 15 23 42) / 0.10)'
                       cellBorder = '1.5px solid rgb(var(--wt-select, 15 23 42) / 0.35)'
                     } else if (booked) {
-                      cellBg     = 'rgb(var(--wt-brand) / 0.72)'
-                      cellColor  = '#fff'
+                      cellBg     = 'rgb(var(--wt-brand))'
+                      cellColor  = 'rgb(var(--wt-on-brand, 255 255 255))'
                       cellBorder = '1.5px solid rgb(var(--wt-brand) / 0.90)'
                       cellCursor = 'not-allowed'
                     } else if (blocked) {
@@ -254,10 +253,12 @@ export default function WidgetCalendar({
                       cellColor  = 'rgb(var(--wt-muted))'
                       cellCursor = 'not-allowed'
                     } else if (isPast) {
-                      cellOpacity = 0.28
+                      // Readable grey (WCAG), still clearly not choosable.
+                      cellColor  = 'rgb(var(--wt-muted))'
+                      cellBg     = 'transparent'
                     } else if (isToday) {
                       cellBorder = '2px solid rgb(var(--wt-brand) / 0.70)'
-                      cellColor  = 'rgb(var(--wt-brand))'
+                      cellColor  = 'rgb(var(--wt-brand-text, var(--wt-brand)))'
                       cellFw     = 700
                       cellCursor = 'pointer'
                     } else {
@@ -285,7 +286,6 @@ export default function WidgetCalendar({
                           border: cellBorder,
                           borderRadius: 6,
                           cursor: cellCursor,
-                          opacity: cellOpacity,
                           userSelect: 'none',
                         }}
                       >

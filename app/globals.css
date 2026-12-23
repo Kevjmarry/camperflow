@@ -61,8 +61,8 @@
 
 /* Staff zone: CamperFlow brand always fixed, tenant theme cannot bleed in */
 [data-zone="staff"] {
-  --brand: 59 130 246;        /* #3b82f6 */
-  --brand-hover: 39 110 226;  /* adjustBrightness(primary, -20) */
+  --brand: 37 99 235;         /* #2563eb (blue-600: white text passes WCAG AA) */
+  --brand-hover: 29 78 216;   /* #1d4ed8 */
   --brand-light: 219 234 254; /* blue-100 #dbeafe */
   --brand-2: 139 92 246;      /* #8b5cf6 */
   --accent: 16 185 129;       /* #10b981 */

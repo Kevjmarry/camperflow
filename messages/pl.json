@@ -829,7 +829,8 @@
         "noneInWindow": "Brak rezerwacji w tym okresie.",
         "openNearest": "Otwórz rezerwację {number} ({date}) →",
         "requestLabel": "Zapytanie · {name}",
-        "requestTitle": "{name}\n{from} → {to}\nZapytanie trzyma daty jeszcze {hours} godz. Kliknij, aby otworzyć Zapytania."
+        "requestTitle": "{name}\n{from} → {to}\nZapytanie trzyma daty jeszcze {hours} godz. Kliknij, aby otworzyć Zapytania.",
+        "scrollLabel": "Oś czasu pojazdów (przewiń w bok)"
       },
       "demoMode": {
         "banner": "Tryb demo — tylko przykładowe dane"
@@ -3604,7 +3605,8 @@
     "chosenNights": "{count, plural, one {# noc} few {# noce} other {# nocy}}",
     "chosenDays": "{count, plural, one {# dzień} other {# dni}}",
     "timelinePrevWeek": "Poprzedni tydzień",
-    "timelineNextWeek": "Następny tydzień"
+    "timelineNextWeek": "Następny tydzień",
+    "timelineScrollLabel": "Oś dostępności (przewiń w bok)"
   },
   "staffPricing": {
     "title": "Cennik",

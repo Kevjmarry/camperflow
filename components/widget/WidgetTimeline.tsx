@@ -214,7 +214,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
         <button type="button" className="wt-nav" data-testid="timeline-next" aria-label={t('timelineNextWeek')} title={t('timelineNextWeek')}
           disabled={atEnd} onClick={() => scrollWeek(1)}>›</button>
       </div>
-    <div data-testid="widget-timeline" className="wt-scroll" style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain', background: 'rgb(var(--wt-surface))', borderRadius: 8 }} ref={scrollRef}
+    <div data-testid="widget-timeline" className="wt-scroll" tabIndex={0} role="region" aria-label={t('timelineScrollLabel')} style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain', background: 'rgb(var(--wt-surface))', borderRadius: 8 }} ref={scrollRef}
       onScroll={(e) => readScroll(e.currentTarget)}>
       <div style={{ minWidth: `${LEFT_COL_PX + TIMELINE_PX}px` }}>
 
@@ -257,7 +257,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                   fontSize: isToday || chosen ? 13 : 12,
                   lineHeight: '18px',
                   fontWeight: isToday || chosen ? 700 : undefined,
-                  color: chosen ? 'rgb(var(--wt-select, 15 23 42))' : isToday ? 'rgb(var(--wt-brand))' : 'rgb(var(--wt-muted) / 0.9)',
+                  color: chosen ? 'rgb(var(--wt-select, 15 23 42))' : isToday ? 'rgb(var(--wt-brand-text, var(--wt-brand)))' : 'rgb(var(--wt-muted))',
                   userSelect: 'none',
                 }}
               >

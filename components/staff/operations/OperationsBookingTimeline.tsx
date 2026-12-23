@@ -343,7 +343,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
         </div>
 
       {/* Scrollable timeline */}
-      <div ref={scrollRef} data-testid="timeline-scroll" style={{ flex: 1, minWidth: 0, overflowX: 'auto', overscrollBehaviorX: 'contain' }}>
+      <div ref={scrollRef} data-testid="timeline-scroll" tabIndex={0} role="region" aria-label={t('scrollLabel')} style={{ flex: 1, minWidth: 0, overflowX: 'auto', overscrollBehaviorX: 'contain' }}>
         <div style={{ width: `${TIMELINE_PX}px` }} data-testid="timeline-track" data-days-forward={daysForward}>
 
           {/* Month header row */}
@@ -376,7 +376,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                   transform: 'translateX(-50%)',
                   fontSize: '11px',
                   fontWeight: isToday ? 700 : undefined,
-                  color: isToday ? 'rgb(var(--brand))' : 'rgb(var(--muted) / 0.65)',
+                  color: isToday ? 'rgb(var(--brand-hover))' : 'rgb(var(--muted))',
                   userSelect: 'none',
                 }}
               >

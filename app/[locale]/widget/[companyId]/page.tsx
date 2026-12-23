@@ -61,13 +61,39 @@ function darken(hex: string, amt: number): string {
     .join("")}`;
 }
 
+// WCAG contrast helpers: the widget picks readable ink from the company's brand colour.
+function luminance(rgb: number[]): number {
+  const [r, g, b] = rgb.map((c) => { const x = c / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function contrast(a: number[], b: number[]): number {
+  const [x, y] = [luminance(a), luminance(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+function rgbList(hex: string): number[] {
+  return hexToRgb(hex).split(' ').map(Number);
+}
+// Brand colour darkened just enough to read as text on white (4.5:1).
+function brandTextRgb(hex: string): string {
+  let c = rgbList(hex);
+  for (let i = 0; i < 40 && contrast(c, [255, 255, 255]) < 4.5; i++) c = c.map((v) => Math.max(0, Math.round(v * 0.93)));
+  return c.join(' ');
+}
+// Text on a brand-coloured fill: white when it reads, else near-black.
+function onBrandRgb(hex: string): string {
+  const c = rgbList(hex);
+  return contrast(c, [255, 255, 255]) >= contrast(c, [17, 17, 17]) ? '255 255 255' : '17 17 17';
+}
+
 function buildThemeCss(primary: string, secondary: string): string {
   return `
     :root {
       --wt-brand: ${hexToRgb(primary)};
       --wt-brand-hover: ${hexToRgb(darken(primary, -15))};
       --wt-brand-secondary: ${hexToRgb(secondary)};
-      --wt-muted: 128 128 128;
+      --wt-brand-text: ${brandTextRgb(primary)};
+      --wt-on-brand: ${onBrandRgb(primary)};
+      --wt-muted: 107 107 107;
       --wt-text: 40 40 40;
       --wt-surface: 255 255 255;
       --wt-border: 220 220 220;
