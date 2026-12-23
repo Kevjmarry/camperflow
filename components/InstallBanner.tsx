@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { useInstallPrompt } from "@/hooks/useInstallPrompt";
+import { useChristmasLogo } from "@/components/SeasonalSnow";
 
 /**
  * Minimal PWA install banner — three display modes:
@@ -20,6 +21,7 @@ export function InstallBanner() {
   const { ready, canPrompt, isIOS, isInstalled, dismissed, promptInstall, dismiss } =
     useInstallPrompt();
   const pathname = usePathname();
+  const christmasLogo = useChristmasLogo();
 
   // Never on the public booking widget: it is embedded in companies' own websites.
   if ((pathname ?? "").split("/")[2] === "widget") return null;
@@ -45,7 +47,8 @@ export function InstallBanner() {
     >
       <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
         <img
-          src="/icons/icon-192.png"
+          src={christmasLogo ? "/icons/christmas-192.png" : "/icons/icon-192.png"}
+          data-testid="install-banner-icon"
           alt=""
           aria-hidden="true"
           style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 12, display: "block" }}

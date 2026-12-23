@@ -59,3 +59,24 @@ test('guest side: the guest booking lookup page snows with ?snow=on', async ({ p
   await page.goto(`/${LOCALE}/guest/bookings?snow=on`);
   await expect(page.getByTestId('seasonal-snow')).toHaveCount(1, { timeout: 30_000 });
 });
+
+test('Christmas CF logo: tab icon and install banner icon with ?snow=on, normal with ?snow=off', async ({ page }) => {
+  await page.goto(`/${LOCALE}/guest/bookings?snow=on`);
+  const fav = page.locator('link[data-seasonal="favicon"]');
+  await expect(fav).toHaveCount(1, { timeout: 30_000 });
+  await expect(fav).toHaveAttribute('href', '/icons/christmas-favicon-48.png');
+  // The icon files are served.
+  for (const f of ['/icons/christmas-favicon-48.png', '/icons/christmas-192.png']) {
+    const res = await page.request.get(f);
+    expect(res.status(), f).toBe(200);
+    expect(res.headers()['content-type']).toContain('image/png');
+  }
+  // The install banner shows only on some browsers (not once installed or dismissed): check it when it's there.
+  const icon = page.getByTestId('install-banner-icon');
+  if (await icon.count()) await expect(icon).toHaveAttribute('src', '/icons/christmas-192.png');
+
+  await page.goto(`/${LOCALE}/guest/bookings?snow=off`);
+  await page.waitForLoadState('load');
+  await expect(page.locator('link[data-seasonal="favicon"]')).toHaveCount(0);
+  if (await icon.count()) await expect(icon).toHaveAttribute('src', '/icons/icon-192.png');
+});

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 
 // Seasonal snow (Kevin 2026-12-23): a calm falling-snow layer from 21 December 00:00 to the end of
 // 3 January, every year, in Bratislava time. Checked in the browser at runtime, so cached pages
@@ -8,6 +8,9 @@ import { useEffect } from 'react'
 // ?snow=on / ?snow=off force it for one page view; reduced motion always wins.
 // Not inside the booking widget: it sits in other websites, which decide for themselves.
 // To remove: delete this file and its <SeasonalSnow /> line in app/[locale]/layout.tsx.
+// Christmas CF logo (Kevin 2026-12-23), same dates and ?snow switch (not reduced motion: it's still):
+// the browser tab icon here, and the install banner icon via useChristmasLogo(). To remove the logo
+// only: delete the favicon effect below, the useChristmasLogo use in InstallBanner and public/icons/christmas-*.
 
 const TIME_ZONE = 'Europe/Bratislava'
 
@@ -17,6 +20,25 @@ export function snowSeasonActive(now: Date = new Date()): boolean {
   const month = Number(parts.find((p) => p.type === 'month')?.value)
   const day = Number(parts.find((p) => p.type === 'day')?.value)
   return (month === 12 && day >= 21) || (month === 1 && day <= 3)
+}
+
+/** Christmas logo on? ?snow=on / ?snow=off win, otherwise the season. Browser only. */
+export function christmasLogoOn(): boolean {
+  const param = new URLSearchParams(window.location.search).get('snow')
+  if (param === 'on') return true
+  if (param === 'off') return false
+  return snowSeasonActive()
+}
+
+// Re-checked once a minute so an open tab picks up the start / end of the season.
+function subscribeMinute(onChange: () => void): () => void {
+  const id = window.setInterval(onChange, 60_000)
+  return () => window.clearInterval(id)
+}
+
+/** True while the Christmas CF logo should show (false on the server). */
+export function useChristmasLogo(): boolean {
+  return useSyncExternalStore(subscribeMinute, christmasLogoOn, () => false)
 }
 
 interface Flake { x: number; y: number; r: number; speed: number; drift: number; phase: number; alpha: number }
@@ -111,6 +133,19 @@ function startSnow(): () => void {
 }
 
 export default function SeasonalSnow() {
+  const christmasLogo = useChristmasLogo()
+  // Browser tab icon: the Christmas CF logo during the season (added last, so browsers use it).
+  useEffect(() => {
+    if (!christmasLogo) return
+    const link = document.createElement('link')
+    link.rel = 'icon'
+    link.type = 'image/png'
+    link.href = '/icons/christmas-favicon-48.png'
+    link.setAttribute('data-seasonal', 'favicon')
+    document.head.appendChild(link)
+    return () => link.remove()
+  }, [christmasLogo])
+
   useEffect(() => {
     if (window.location.pathname.includes('/widget/')) return
     const param = new URLSearchParams(window.location.search).get('snow')
