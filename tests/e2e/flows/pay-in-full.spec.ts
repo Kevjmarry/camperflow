@@ -79,7 +79,8 @@ test('a booking made well ahead keeps the final-payment reminder and gets no hin
   const tb = await splitBooking(); // far-future pickup
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
   await page.getByTestId('booking-more-toggle').click({ timeout: 60_000 });
-  await expect(page.getByText('Remind me about final payment')).toBeVisible();
+  // The reminders load after the fold opens (slow on the WebKit runner).
+  await expect(page.getByText('Remind me about final payment')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('pay-in-full-hint')).toHaveCount(0);
 });
 
