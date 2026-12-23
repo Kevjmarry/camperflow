@@ -15,7 +15,8 @@ const GUEST = `E2E-TL-${RUN} Tester`;
 const LABEL = `Request · E2E-TL-${RUN} T.`;
 // Far enough ahead to be free, inside the timeline's two-year reach.
 const START = Date.now() + (400 + (Math.floor(Date.now() / 1000) % 60)) * 86_400_000;
-const day = (n: number) => new Date(START + n * 86_400_000).toISOString().slice(0, 10);
+let shift = 0; // days added when the first window is taken
+const day = (n: number) => new Date(START + (n + shift) * 86_400_000).toISOString().slice(0, 10);
 
 test.describe.configure({ mode: 'serial' });
 
@@ -41,13 +42,21 @@ test.beforeAll(async () => {
   const { data: vans } = await q;
   expect(vans?.length, 'demo widget needs a van').toBe(1);
 
-  const { data, error: e2 } = await anon.rpc('submit_booking_request', {
-    p_company_id: DEMO_COMPANY_ID, p_vehicle_id: vans![0].id, p_pickup_date: day(0), p_return_date: day(4),
-    p_guest_name: GUEST, p_guest_email: `delivered+${RUN}-tl@resend.dev`, p_locale: 'en', p_estimated_total: 300,
-    p_terms_document_id: await demoTermsId(db),
-  });
-  expect(e2).toBeNull();
-  expect(data).toMatchObject({ ok: true });
+  // Try a few windows: a leftover hold from an earlier run may sit on the first one.
+  const termsId = await demoTermsId(db);
+  let data: unknown = null;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    if (attempt) shift = attempt * 9;
+    const res = await anon.rpc('submit_booking_request', {
+      p_company_id: DEMO_COMPANY_ID, p_vehicle_id: vans![0].id, p_pickup_date: day(0), p_return_date: day(4),
+      p_guest_name: GUEST, p_guest_email: `delivered+${RUN}-tl@resend.dev`, p_locale: 'en', p_estimated_total: 300,
+      p_terms_document_id: termsId,
+    });
+    expect(res.error).toBeNull();
+    data = res.data;
+    if ((data as { error?: string })?.error !== 'dates_taken') break;
+  }
+  expect(data, `submit_booking_request refused: ${JSON.stringify(data)}`).toMatchObject({ ok: true });
   requestId = (data as { id: string }).id;
 });
 

@@ -158,7 +158,7 @@ test('a guest sends a booking request from the widget, with an extra', async ({ 
   await expect(page.getByTestId('request-success')).toBeVisible({ timeout: 15_000 });
   // The reply carries the quoted total + currency for the request_sent analytics event (no guest data).
   const reply = await (await sent).json() as Record<string, unknown>;
-  expect(Object.keys(reply).sort()).toEqual(['currency', 'estimatedTotal', 'requestId', 'success']);
+  expect(Object.keys(reply).sort()).toEqual(['currency', 'estimatedTotal', 'holdHours', 'requestId', 'success']);
 
   const { data: rows, error } = await db
     .from('booking_requests')

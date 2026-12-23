@@ -514,7 +514,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       {t(`request.steps.${key}`)}
     </h3>
   )
-  const stepBox: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 16, padding: 16, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fff' }
+  const stepBox: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 16, padding: 16, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fff', minWidth: 0 }
 
   return (
     <form onSubmit={handleSubmit} className="wf-grid" noValidate data-testid="request-form">
@@ -605,7 +605,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       {stepHead('extras')}
 
       {visiblePackages.length > 0 && (
-        <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+        <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
           <legend style={sectionTitle}>{t('request.packageTitle')}</legend>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <label style={{ display: 'flex', gap: 8, fontSize: 14, cursor: 'pointer' }}>
@@ -699,7 +699,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       )}
 
       {visibleExtras.length > 0 && (
-        <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+        <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
           <legend style={sectionTitle}>{t('request.extrasTitle')}</legend>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {extraGroups.map(g => (
