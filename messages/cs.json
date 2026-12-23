@@ -3617,14 +3617,16 @@
       "pickup": "Převzetí v",
       "return": "Vrácení v"
     },
-    "pickStart": "Klepněte na den vyzvednutí a pak na den vrácení.",
+    "pickStart": "Klepněte na den vyzvednutí: vybereme nejkratší možný pobyt. Klepnutím na pozdější den ho prodloužíte.",
     "clearDates": "Zrušit data",
     "startAgain": "Nebo klepněte na libovolný den a začněte znovu.",
     "chosenNights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
     "chosenDays": "{count, plural, one {# den} few {# dny} other {# dní}}",
     "timelinePrevWeek": "Předchozí týden",
     "timelineNextWeek": "Další týden",
-    "timelineScrollLabel": "Časová osa obsazenosti (posouvejte do strany)"
+    "timelineScrollLabel": "Časová osa obsazenosti (posouvejte do strany)",
+    "autoMinHint": "Vybrali jsme nejkratší možný pobyt. Klepnutím na pozdější den ho prodloužíte.",
+    "changeHint": "Klepnutím na jiný pozdější den změníte den vrácení, klepnutím na den vyzvednutí výběr zrušíte."
   },
   "staffPricing": {
     "title": "Ceník",

@@ -7,7 +7,7 @@ import WidgetCalendar from './WidgetCalendar'
 import WidgetEnquirySection from './WidgetEnquirySection'
 import WidgetSearch from './WidgetSearch'
 import { lastBookableDate, stayIsFree, windowBlocks } from '@/lib/widget/availability'
-import type { PricingData } from '@/lib/booking/pricing'
+import { quote, type PricingData } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import { postWidgetEvent } from '@/lib/widget/events'
 import { ATTRIBUTION_MESSAGE, attributionFromSearch, cleanAttribution, setAttribution } from '@/lib/widget/attribution'
@@ -20,7 +20,11 @@ export interface DayPrefill {
   seq: number
   /** Set for the ?from=&to= preselection on load: open the form without scrolling or focusing. */
   quiet?: boolean
+  /** With quiet: open the form (no scrolling), so the price shows while the guest stays on the calendar. */
+  reveal?: boolean
 }
+
+const addDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10)
 
 interface FormVehicle {
   id: string
@@ -124,6 +128,8 @@ export default function WidgetClient({
     vehicleId: string
     pickupDate: string
     returnDate?: string
+    /** Auto minimum stay (Kevin 2026-12-23): the earliest return day; later taps can only extend. */
+    minReturn?: string
   } | null>(() => initialDates && singleVehicleId
     ? { vehicleId: singleVehicleId, pickupDate: initialDates.from, returnDate: initialDates.to }
     : null)
@@ -150,36 +156,61 @@ export default function WidgetClient({
     setPrefill(p => ({ vehicleId: p?.vehicleId ?? '', pickupDate: '', returnDate: undefined, seq: (p?.seq ?? 0) + 1, quiet: true }))
   }, [])
 
+  // Shortest stay the price list allows from this pickup day (null: no price that day).
+  const minNightsFor = useCallback((vehicleId: string, pickupDate: string): number | null => {
+    if (!pricing) return 1
+    let n = 1
+    for (let i = 0; i < 5; i++) {
+      const q = quote(pricing, { vehicleId, pickupDate, returnDate: addDays(pickupDate, n) })
+      if (q.ok) return n
+      if (q.reason === 'min_stay' && (q.minNights ?? 0) > n) { n = q.minNights!; continue }
+      return null
+    }
+    return null
+  }, [pricing])
+
+  // Kevin 2026-12-23: tapping a pickup day selects the minimum stay straight away (the price shows);
+  // a later day extends the trip, the pickup day again clears, an earlier day starts again.
   const handleDayClick = useCallback((vehicleId: string, dateStr: string) => {
-    // Tapping the chosen pickup day again (no return yet) unselects it.
-    if (
-      rangeSelection !== null &&
-      rangeSelection.vehicleId === vehicleId &&
-      !rangeSelection.returnDate &&
-      dateStr === rangeSelection.pickupDate
-    ) {
+    const r = rangeSelection
+    if (r && r.vehicleId === vehicleId && dateStr === r.pickupDate) {
       clearDates()
       return
     }
-    // Second click: same vehicle, no return date yet, clicked day is strictly later
-    if (
-      rangeSelection !== null &&
-      rangeSelection.vehicleId === vehicleId &&
-      rangeSelection.returnDate === undefined &&
-      dateStr > rangeSelection.pickupDate
-    ) {
-      const newRange = { vehicleId, pickupDate: rangeSelection.pickupDate, returnDate: dateStr }
+    if (r && r.vehicleId === vehicleId && dateStr > r.pickupDate) {
+      const ret = r.minReturn && dateStr < r.minReturn ? r.minReturn : dateStr
+      if (ret === r.returnDate) return
+      const newRange = { vehicleId, pickupDate: r.pickupDate, returnDate: ret, minReturn: r.minReturn }
       setRangeSelection(newRange)
-      setPrefill(p => ({ ...newRange, seq: (p?.seq ?? 0) + 1 }))
+      setPrefill(p => ({ vehicleId, pickupDate: r.pickupDate, returnDate: ret, seq: (p?.seq ?? 0) + 1, quiet: true, reveal: true }))
       return
     }
 
-    // First click, different vehicle, or reset: fill the pickup date quietly so the guest can tap the
-    // return date next; the form opens and scrolls into view only after the second tap (Epic, 2026-12-13).
-    const newRange = { vehicleId, pickupDate: dateStr }
-    setRangeSelection(newRange)
+    // New pickup day: the minimum stay when those days are free, else just the pickup day
+    // (the guest taps the return day; the form explains what is wrong).
+    const n = minNightsFor(vehicleId, dateStr)
+    const minReturn = n ? addDays(dateStr, n) : null
+    if (minReturn && isStayFree(vehicleId, dateStr, minReturn)) {
+      setRangeSelection({ vehicleId, pickupDate: dateStr, returnDate: minReturn, minReturn })
+      setPrefill(p => ({ vehicleId, pickupDate: dateStr, returnDate: minReturn, seq: (p?.seq ?? 0) + 1, quiet: true, reveal: true }))
+      return
+    }
+    setRangeSelection({ vehicleId, pickupDate: dateStr })
     setPrefill(p => ({ vehicleId, pickupDate: dateStr, returnDate: undefined, seq: (p?.seq ?? 0) + 1, quiet: true }))
-  }, [rangeSelection, clearDates])
+  }, [rangeSelection, clearDates, minNightsFor, isStayFree])
+
+  // Hover (mouse): a light preview from the chosen days up to the day under the pointer.
+  const [hover, setHover] = useState<{ vehicleId: string; date: string } | null>(null)
+  const onDayHover = useCallback((vehicleId: string, date: string | null) => {
+    setHover((h) => (date === null ? null : h && h.vehicleId === vehicleId && h.date === date ? h : { vehicleId, date }))
+  }, [])
+  const previewTo = (() => {
+    const r = rangeSelection
+    if (!r || !hover || hover.vehicleId !== r.vehicleId) return undefined
+    const from = r.returnDate ?? r.pickupDate
+    if (hover.date <= from || (r.minReturn && hover.date < r.minReturn)) return undefined
+    return isStayFree(r.vehicleId, r.pickupDate, hover.date) ? hover.date : undefined
+  })()
   // Dates typed in the form: highlight them in the calendar (no prefill back to the form, so no loop),
   // and move the timeline to them. Dates that came from a tap on the timeline don't move it.
   const rangeRef = useRef(rangeSelection)
@@ -252,6 +283,9 @@ export default function WidgetClient({
             onDayClick={handleDayClick}
             rangeSelection={rangeSelection ?? undefined}
             bookingMonths={bookingMonths}
+            previewTo={previewTo}
+            onDayHover={onDayHover}
+            onClear={rangeSelection ? clearDates : undefined}
           />
         </>
       ) : (
@@ -264,6 +298,9 @@ export default function WidgetClient({
           rangeSelection={rangeSelection ?? undefined}
           daysForward={daysForward}
           scrollToDate={typedFrom ?? firstFreeDay}
+          previewTo={previewTo}
+          onDayHover={onDayHover}
+          onClear={rangeSelection ? clearDates : undefined}
         />
       )}
 
@@ -314,17 +351,11 @@ export default function WidgetClient({
         )
       })()}
 
-      {/* Any day chosen: a way back, and how to start again by tapping. */}
-      {rangeSelection && mode !== 'search' && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginTop: 6 }}>
-          <button type="button" data-testid="widget-clear-dates" onClick={clearDates}
-            style={{ padding: '6px 12px', fontSize: 13, fontWeight: 500, border: '1px solid #d1d5db', borderRadius: 6, background: '#fff', color: '#374151', cursor: 'pointer', fontFamily: 'inherit' }}>
-            {t('clearDates')}
-          </button>
-          {rangeSelection.returnDate && (
-            <span data-testid="widget-start-again" style={{ fontSize: 12, color: '#6b7280' }}>{t('startAgain')}</span>
-          )}
-        </div>
+      {/* Both days chosen: how to change them (clearing is the "× Clear dates" chip above the calendar). */}
+      {rangeSelection?.returnDate && mode !== 'search' && (
+        <p data-testid="widget-start-again" style={{ margin: '6px 0 0', fontSize: 12, color: '#4b5563' }}>
+          {rangeSelection.minReturn && rangeSelection.returnDate === rangeSelection.minReturn ? t('autoMinHint') : t('changeHint')}
+        </p>
       )}
 
       {/* After the first tap: say what to do next instead of scrolling away from the calendar. */}

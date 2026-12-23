@@ -3617,14 +3617,16 @@
       "pickup": "Odbiór w",
       "return": "Zwrot w"
     },
-    "pickStart": "Kliknij dzień odbioru, a potem dzień zwrotu.",
+    "pickStart": "Dotknij dnia odbioru: wybierzemy najkrótszy możliwy pobyt. Dotknij późniejszego dnia, aby go wydłużyć.",
     "clearDates": "Wyczyść daty",
     "startAgain": "Albo kliknij dowolny dzień, aby zacząć od nowa.",
     "chosenNights": "{count, plural, one {# noc} few {# noce} other {# nocy}}",
     "chosenDays": "{count, plural, one {# dzień} other {# dni}}",
     "timelinePrevWeek": "Poprzedni tydzień",
     "timelineNextWeek": "Następny tydzień",
-    "timelineScrollLabel": "Oś dostępności (przewiń w bok)"
+    "timelineScrollLabel": "Oś dostępności (przewiń w bok)",
+    "autoMinHint": "Wybraliśmy najkrótszy możliwy pobyt. Dotknij późniejszego dnia, aby go wydłużyć.",
+    "changeHint": "Dotknij innego późniejszego dnia, aby zmienić dzień zwrotu, lub dnia odbioru, aby wyczyścić wybór."
   },
   "staffPricing": {
     "title": "Cennik",

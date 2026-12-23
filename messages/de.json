@@ -3617,14 +3617,16 @@
       "pickup": "Abholung in",
       "return": "Rückgabe in"
     },
-    "pickStart": "Tippen Sie auf den Abholtag und dann auf den Rückgabetag.",
+    "pickStart": "Tippen Sie auf den Abholtag: Der kürzeste Aufenthalt wird für Sie gewählt. Ein späterer Tag verlängert die Reise.",
     "clearDates": "Daten löschen",
     "startAgain": "Oder tippen Sie auf einen beliebigen Tag, um neu zu beginnen.",
     "chosenNights": "{count, plural, one {# Nacht} other {# Nächte}}",
     "chosenDays": "{count, plural, one {# Tag} other {# Tage}}",
     "timelinePrevWeek": "Vorherige Woche",
     "timelineNextWeek": "Nächste Woche",
-    "timelineScrollLabel": "Verfügbarkeits-Zeitleiste (seitlich scrollen)"
+    "timelineScrollLabel": "Verfügbarkeits-Zeitleiste (seitlich scrollen)",
+    "autoMinHint": "Kürzester Aufenthalt gewählt. Tippen Sie auf einen späteren Tag für eine längere Reise.",
+    "changeHint": "Tippen Sie auf einen anderen späteren Tag, um den Rückgabetag zu ändern, oder auf den Abholtag, um die Auswahl zu löschen."
   },
   "staffPricing": {
     "title": "Preise",

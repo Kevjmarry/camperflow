@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { freeRun } from '../fixtures/widget-days';
 
 // Widget on a phone-width embed (Epic, epicvans.sk van pages at 390 px, 2026-12-17): the one-van calendar
 // showed 3 months stacked (~1,200 px), so the guest scrolled past 3 months to reach "Request booking".
@@ -52,23 +53,6 @@ async function openWidget(page: Page, width: number) {
 
 const monthCount = (page: Page) => page.getByTestId('widget-months').evaluate((el) => el.children.length);
 
-/** Two free future days in the shown month(s); pages forward past booked or closed months. */
-async function freeDays(page: Page): Promise<[string, string]> {
-  const shown = () => page.getByTestId('widget-day').evaluateAll((els) => {
-    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-    return els.filter((e) => (e as HTMLElement).style.cursor === 'pointer' && (e.getAttribute('data-date') ?? '') > tomorrow)
-      .map((e) => e.getAttribute('data-date')!);
-  });
-  let days = await shown();
-  const next = page.getByTestId('widget-month-next');
-  for (let i = 0; i < 12 && days.length < 2 && (await next.count()) && (await next.isEnabled()); i++) {
-    await next.click();
-    days = await shown();
-  }
-  expect(days.length, 'two free days within the booking window').toBeGreaterThanOrEqual(2);
-  return [days[0], days[1]];
-}
-
 test('phone width: one month at a time, paging works, and the next step is close by', async ({ page }) => {
   await openWidget(page, 390);
   await expect(page.getByTestId('widget-calendar')).toHaveAttribute('data-shown', '1');
@@ -93,18 +77,26 @@ test('phone width: one month at a time, paging works, and the next step is close
   expect(calHeight).toBeLessThan(600);
 
   // "Request booking" sits right under the calendar.
-  const [from, to] = await freeDays(page);
-  await page.locator(`[data-testid="widget-day"][data-date="${from}"]`).click();
-  const cal = await page.getByTestId('widget-calendar').boundingBox();
+  const cal0 = await page.getByTestId('widget-calendar').boundingBox();
   const btn = await page.getByRole('button', { name: 'Request booking' }).first().boundingBox();
-  expect(cal && btn).toBeTruthy();
-  expect(btn!.y - (cal!.y + cal!.height)).toBeLessThan(250);
+  expect(cal0 && btn).toBeTruthy();
+  expect(btn!.y - (cal0!.y + cal0!.height)).toBeLessThan(250);
 
-  // Picking the return date opens the form with both dates.
-  await page.locator(`[data-testid="widget-day"][data-date="${to}"]`).click();
+  // A pickup tap chooses the minimum stay and opens the form right under the calendar.
+  const run = await freeRun(page);
+  await page.locator(`[data-testid="widget-day"][data-date="${run[0]}"]`).click();
   await expect(page.locator('#wf-pickup')).toBeVisible();
-  await expect(page.locator('#wf-pickup')).toHaveValue(from);
-  await expect(page.locator('#wf-return')).toHaveValue(to);
+  await expect(page.locator('#wf-pickup')).toHaveValue(run[0]);
+  const minReturn = await page.locator('#wf-return').inputValue();
+  expect(minReturn > run[0]).toBe(true);
+  const cal = (await page.getByTestId('widget-calendar').boundingBox())!;
+  const form = (await page.getByTestId('request-form').boundingBox())!;
+  expect(form.y - (cal.y + cal.height)).toBeLessThan(400);
+
+  // A later day changes the return date.
+  const later = run.find((d) => d > minReturn)!;
+  await page.locator(`[data-testid="widget-day"][data-date="${later}"]`).click();
+  await expect(page.locator('#wf-return')).toHaveValue(later);
 });
 
 test('desktop width: three months side by side, unchanged', async ({ page }) => {

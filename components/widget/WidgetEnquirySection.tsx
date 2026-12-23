@@ -20,6 +20,8 @@ export interface DayPrefill {
   returnDate?: string
   seq: number
   quiet?: boolean
+  /** With quiet: open the form without scrolling (auto minimum stay, Kevin 2026-12-23). */
+  reveal?: boolean
 }
 
 interface Props {
@@ -50,6 +52,12 @@ export default function WidgetEnquirySection({ companyId, vehicles, primaryColor
   const t = useTranslations('widget')
   // URL preselection on load (?from=&to=) starts with the form open, without scrolling the host page.
   const [open, setOpen] = useState(!!prefill?.quiet)
+  // Calendar taps that choose both days open the form in place, without scrolling the page.
+  const [revealedSeq, setRevealedSeq] = useState<number | null>(null)
+  if (prefill?.quiet && prefill.reveal && prefill.seq !== revealedSeq) {
+    setRevealedSeq(prefill.seq)
+    if (!open) setOpen(true)
+  }
   const formRef = useRef<HTMLDivElement>(null)
   const brandRgb = hexToRgb(primaryColor)
 

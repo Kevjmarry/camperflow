@@ -3617,14 +3617,16 @@
       "pickup": "Pickup at",
       "return": "Return at"
     },
-    "pickStart": "Tap your pickup day, then your return day.",
+    "pickStart": "Tap your pickup day: the shortest stay is chosen for you. Tap a later day for a longer trip.",
     "clearDates": "Clear dates",
     "startAgain": "Or tap any day to start again.",
     "chosenNights": "{count, plural, one {# night} other {# nights}}",
     "chosenDays": "{count, plural, one {# day} other {# days}}",
     "timelinePrevWeek": "Previous week",
     "timelineNextWeek": "Next week",
-    "timelineScrollLabel": "Availability timeline (scroll sideways)"
+    "timelineScrollLabel": "Availability timeline (scroll sideways)",
+    "autoMinHint": "Shortest stay chosen. Tap a later day for a longer trip.",
+    "changeHint": "Tap another later day to change the return day, or the pickup day to clear."
   },
   "staffPricing": {
     "title": "Pricing",

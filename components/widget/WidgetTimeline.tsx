@@ -37,6 +37,11 @@ interface Props {
   daysForward?: number
   /** Scroll to this date first (the first bookable day), instead of today. */
   scrollToDate?: string
+  /** Mouse preview (Kevin 2026-12-23): a light bar after the chosen days up to this day. */
+  previewTo?: string
+  onDayHover?: (vehicleId: string, dateStr: string | null) => void
+  /** Set while days are chosen: the "× Clear dates" chip next to the week arrows. */
+  onClear?: () => void
 }
 
 const DAYS_BACK = 7
@@ -53,7 +58,7 @@ const BOOKED_BORDER = 'rgb(var(--wt-brand) / 0.90)'
 const BLOCK_BG = 'rgb(220 38 38 / 0.20)'
 const BLOCK_BORDER = 'rgb(220 38 38 / 0.55)'
 
-export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, companyTimezone = 'UTC', onDayClick, rangeSelection, daysForward = 90, scrollToDate }: Props) {
+export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, companyTimezone = 'UTC', onDayClick, rangeSelection, daysForward = 90, scrollToDate, previewTo, onDayHover, onClear }: Props) {
   const TOTAL_DAYS = DAYS_BACK + daysForward
   const TIMELINE_PX = TOTAL_DAYS * PX_PER_DAY
   const t = useTranslations('widget')
@@ -213,6 +218,13 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
         </span>
         <button type="button" className="wt-nav" data-testid="timeline-next" aria-label={t('timelineNextWeek')} title={t('timelineNextWeek')}
           disabled={atEnd} onClick={() => scrollWeek(1)}>›</button>
+        {onClear && (
+          <button type="button" data-testid="widget-clear-dates" onClick={onClear}
+            style={{ padding: '4px 10px', fontSize: 13, fontWeight: 500, border: '1px solid rgb(var(--wt-border))', borderRadius: 999,
+              background: '#fff', color: 'rgb(var(--wt-text))', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
+            <span aria-hidden="true">× </span>{t('clearDates')}
+          </button>
+        )}
       </div>
     <div data-testid="widget-timeline" className="wt-scroll" tabIndex={0} role="region" aria-label={t('timelineScrollLabel')} style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain', background: 'rgb(var(--wt-surface))', borderRadius: 8 }} ref={scrollRef}
       onScroll={(e) => readScroll(e.currentTarget)}>
@@ -342,6 +354,13 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                       .toLocaleDateString('en-CA', { timeZone: companyTimezone })
                     onDayClick(v.id, dateStr)
                   } : undefined}
+                  onMouseMove={onDayHover ? (e) => {
+                    const rect = e.currentTarget.getBoundingClientRect()
+                    const d = Math.floor((e.clientX - rect.left) / PX_PER_DAY)
+                    if (d < DAYS_BACK || d >= TOTAL_DAYS) return
+                    onDayHover(v.id, new Date(windowStart.getTime() + d * 86_400_000).toLocaleDateString('en-CA', { timeZone: companyTimezone }))
+                  } : undefined}
+                  onMouseLeave={onDayHover ? () => onDayHover(v.id, null) : undefined}
                   style={{
                     height: ROW_H,
                     position: 'relative',
@@ -398,6 +417,22 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                       >
                         {room && <span data-testid="timeline-selection-text">{text}</span>}
                       </div>
+                    )
+                  })()}
+
+                  {/* Mouse preview: from the day after the chosen ones up to the day under the pointer. */}
+                  {(() => {
+                    if (!previewTo || !rangeSelection || rangeSelection.vehicleId !== v.id) return null
+                    const from = findDayIndex(rangeSelection.returnDate ?? rangeSelection.pickupDate) + 1
+                    const to = findDayIndex(previewTo) + 1
+                    const cStart = Math.max(0, from)
+                    const cEnd = Math.min(TOTAL_DAYS, to)
+                    if (from < 1 || cStart >= cEnd) return null
+                    return (
+                      <div data-testid="timeline-preview" data-to={previewTo}
+                        style={{ position: 'absolute', left: cStart * PX_PER_DAY + 1, width: (cEnd - cStart) * PX_PER_DAY - 2, top: 6, height: ROW_H - 12,
+                          background: 'rgb(var(--wt-select, 15 23 42) / 0.08)', border: '1.5px dashed rgb(var(--wt-select, 15 23 42) / 0.45)',
+                          borderRadius: 4, zIndex: 1, pointerEvents: 'none' }} />
                     )
                   })()}
 
