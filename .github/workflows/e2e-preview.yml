@@ -44,8 +44,8 @@ jobs:
     container:
       image: mcr.microsoft.com/playwright:v1.60.0-noble
       options: --ipc=host
-    # Chromium runs mobile (~1h05) then desktop (~45 min) in one job.
-    timeout-minutes: 150
+    # Chromium runs mobile (~1h30) then desktop (~1h) in one job.
+    timeout-minutes: 200
     defaults:
       run:
         shell: bash
