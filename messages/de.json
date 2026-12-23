@@ -3545,7 +3545,15 @@
       "phoneHelp": "Bitte mit Ländervorwahl, z. B. +49 151 1234567.",
       "whatsapp": "Ich nutze WhatsApp unter dieser Nummer",
       "firstName": "Vorname",
-      "lastName": "Nachname"
+      "lastName": "Nachname",
+      "price": {
+        "free": "Kostenlos",
+        "perNight": "{amount} / Nacht",
+        "perDay": "{amount} / Tag",
+        "perWeek": "{amount} / Woche"
+      },
+      "whatsIncludedPhotos": "Was ist enthalten · {count, plural, one {# Foto} other {# Fotos}}",
+      "onlyIn": "Nur in {name}"
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",

@@ -3545,7 +3545,15 @@
       "phoneHelp": "Uveďte predvoľbu krajiny, napr. +421 900 123 456.",
       "whatsapp": "Na tomto čísle používam WhatsApp",
       "firstName": "Meno",
-      "lastName": "Priezvisko"
+      "lastName": "Priezvisko",
+      "price": {
+        "free": "Zadarmo",
+        "perNight": "{amount} / noc",
+        "perDay": "{amount} / deň",
+        "perWeek": "{amount} / týždeň"
+      },
+      "whatsIncludedPhotos": "Čo je zahrnuté · {count, plural, one {# fotka} few {# fotky} other {# fotiek}}",
+      "onlyIn": "Len v balíku {name}"
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",
     "pickReturn": "Teraz ťuknite na dátum vrátenia.",

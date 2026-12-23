@@ -3545,7 +3545,15 @@
       "phoneHelp": "Podaj numer kierunkowy kraju, np. +48 600 123 456.",
       "whatsapp": "Używam WhatsApp pod tym numerem",
       "firstName": "Imię",
-      "lastName": "Nazwisko"
+      "lastName": "Nazwisko",
+      "price": {
+        "free": "Bezpłatnie",
+        "perNight": "{amount} / noc",
+        "perDay": "{amount} / dzień",
+        "perWeek": "{amount} / tydzień"
+      },
+      "whatsIncludedPhotos": "Co jest w cenie · {count, plural, one {# zdjęcie} few {# zdjęcia} other {# zdjęć}}",
+      "onlyIn": "Tylko w pakiecie {name}"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",

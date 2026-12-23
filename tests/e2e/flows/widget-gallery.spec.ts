@@ -135,7 +135,7 @@ test('database: gallery limits (8 photos, own folder, caption languages and leng
   expect((await upd('booking_charges', pkg, [])).error).toBeNull();
 });
 
-test('widget: no gallery shows nothing new; with one, "See photos" opens a row with captions', async ({ page }) => {
+test('widget: no gallery shows nothing new; a package gallery is inside its one "What\'s included" link; an extra\'s opens with "See photos"', async ({ page }) => {
   const { data, error } = await db.rpc('get_widget_request_options', { p_company_id: DEMO_COMPANY_ID });
   expect(error).toBeNull();
   type Opts = { packages: { id: string; gallery?: unknown[] }[]; extras: { catalog_extra_id: string; gallery?: unknown[] }[] };
@@ -144,7 +144,7 @@ test('widget: no gallery shows nothing new; with one, "See photos" opens a row w
   expect(before.extras.find((x) => x.catalog_extra_id === bed)!.gallery).toEqual([]);
 
   await openExtrasStep(page);
-  await expect(page.getByTestId(`package-gallery-${pkg}-toggle`)).toHaveCount(0);
+  await expect(page.getByTestId(`package-included-${pkg}`)).toHaveCount(0);
   await expect(page.getByTestId(`extra-gallery-${bed}-toggle`)).toHaveCount(0);
 
   const p1 = await addPhoto('p1'), p2 = await addPhoto('p2'), x1 = await addPhoto('x1');
@@ -154,8 +154,10 @@ test('widget: no gallery shows nothing new; with one, "See photos" opens a row w
   expect((await db.from('extras').update({ gallery: [{ path: x1 }] }).eq('company_id', DEMO_COMPANY_ID).eq('id', bed)).error).toBeNull();
 
   await openExtrasStep(page);
-  const toggle = page.getByTestId(`package-gallery-${pkg}-toggle`);
-  await expect(toggle).toHaveText('See photos (2)');
+  // Kevin 2026-12-23: one link for the package, "What's included · 2 photos" (no separate "See photos").
+  await expect(page.getByTestId(`package-gallery-${pkg}-toggle`)).toHaveCount(0);
+  const toggle = page.getByTestId(`package-included-${pkg}`);
+  await expect(toggle).toHaveText("What's included · 2 photos");
   await toggle.click();
   const row = page.getByTestId(`package-gallery-${pkg}`);
   await expect(row.getByTestId(`package-gallery-${pkg}-photo`)).toHaveCount(2);
@@ -164,7 +166,7 @@ test('widget: no gallery shows nothing new; with one, "See photos" opens a row w
   await expect(page.getByTestId(`package-${pkg}`)).not.toBeChecked();
   // The row stays inside the form: no sideways page scroll.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-  await expect(toggle).toHaveText('Hide photos');
+  await expect(toggle).toHaveText('Hide what’s included');
   await toggle.click();
   await expect(row).toHaveCount(0);
 

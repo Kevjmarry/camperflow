@@ -3545,7 +3545,15 @@
       "phoneHelp": "Include your country code, e.g. +421 900 123 456.",
       "whatsapp": "I use WhatsApp on this number",
       "firstName": "First name",
-      "lastName": "Surname"
+      "lastName": "Surname",
+      "price": {
+        "free": "Free",
+        "perNight": "{amount} / night",
+        "perDay": "{amount} / day",
+        "perWeek": "{amount} / week"
+      },
+      "whatsIncludedPhotos": "What's included · {count, plural, one {# photo} other {# photos}}",
+      "onlyIn": "Only in {name}"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",

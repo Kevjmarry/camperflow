@@ -3545,7 +3545,15 @@
       "phoneHelp": "Uveďte předvolbu země, např. +420 601 123 456.",
       "whatsapp": "Na tomto čísle používám WhatsApp",
       "firstName": "Jméno",
-      "lastName": "Příjmení"
+      "lastName": "Příjmení",
+      "price": {
+        "free": "Zdarma",
+        "perNight": "{amount} / noc",
+        "perDay": "{amount} / den",
+        "perWeek": "{amount} / týden"
+      },
+      "whatsIncludedPhotos": "Co je zahrnuto · {count, plural, one {# fotka} few {# fotky} other {# fotek}}",
+      "onlyIn": "Jen v balíčku {name}"
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
     "pickReturn": "Teď klepněte na datum vrácení.",

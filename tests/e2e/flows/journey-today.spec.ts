@@ -174,7 +174,7 @@ test('4. the guest opens the link, looks at the package photos, picks it and sen
   await expect(page.getByTestId('stay-offer')).toContainText('2 nights at');
   await page.getByTestId('request-adults').fill('2');
   // The package's gallery opens inside the step and doesn't pick the package.
-  await page.getByTestId(`package-gallery-${pkg}-toggle`).click();
+  await page.getByTestId(`package-included-${pkg}`).click();
   await expect(page.getByTestId(`package-gallery-${pkg}-photo`)).toHaveCount(2);
   await expect(page.getByTestId(`package-gallery-${pkg}-caption`)).toHaveText(`Evening ${RUN}`);
   await expect(page.getByTestId(`package-${pkg}`)).not.toBeChecked();
