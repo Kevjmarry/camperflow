@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { emailClient } from '@/lib/email/send'
 import { signedContractEmail } from './audit'
-import { loadGuestMessageSetting, withOwnText } from '@/lib/guestMessages/settings'
+import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
 
 // Digital contracts, PR C3 (migration 118): e-mails a signed contract (tablet or paper) to the
 // renter: the signed PDF, plus the photographed signed pages for a paper contract. Used by
@@ -47,8 +47,7 @@ export async function sendSignedContract(supabase: SupabaseClient, contractId: s
 
   const companyName = settings?.name?.trim() || company?.name || ''
   const replyTo = settings?.widget_request_email?.trim() || company?.email || null
-  const mail = withOwnText(signedContractEmail(c.locale, { name: guest?.signer_name ?? '', booking: booking.booking_number, company: companyName }), setting.text,
-    { customer_name: guest?.signer_name ?? null, booking_code: booking.booking_number, company_name: companyName })
+  const mail = signedContractEmail(c.locale, { name: guest?.signer_name ?? '', booking: booking.booking_number, company: companyName }, { subject: setting.subject, body: setting.body, text: setting.text })
   const result = await emailClient().emails.send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io',
     to,

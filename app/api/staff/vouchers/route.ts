@@ -42,6 +42,6 @@ export async function POST(request: NextRequest) {
   const emailed = b.sendPayment === false ? false : await emailVoucherPayment(
     voucher, await loadVoucherCompany(supabase, voucher.company_id),
     await voucherCardLink(supabase, voucher.id, process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin),
-    (await loadGuestMessageSetting(supabase, voucher.company_id, 'voucher_payment', voucher.locale)).text)
+    await loadGuestMessageSetting(supabase, voucher.company_id, 'voucher_payment', voucher.locale))
   return NextResponse.json({ ok: true, voucher, emailed })
 }

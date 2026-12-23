@@ -25,6 +25,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getTranslations } from 'next-intl/server'
 import { createServiceClient } from '@/lib/supabase/server'
+import { withCronRun } from '@/lib/cron/recordRun'
 import { emailClient } from '@/lib/email/send'
 import { cleanupDecision, type CleanupCompany } from '@/lib/accounts/lifecycle'
 import { deleteCompanyFiles } from '@/lib/accounts/companyFiles'
@@ -168,7 +169,7 @@ async function deleteCompany(sb: Service, c: Row): Promise<string> {
   return `files=${files} bookings=${d?.bookings ?? 0} vehicles=${d?.vehicles ?? 0} logins=${users}`
 }
 
-export async function GET(request: NextRequest) {
+async function run(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET?.trim()
   const authHeader = (request.headers.get('authorization') ?? '').trim()
   if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
@@ -244,3 +245,5 @@ export async function GET(request: NextRequest) {
   console.log('[account-cleanup] %s checked=%d %j', dryRun ? 'DRY-RUN' : 'LIVE', companies?.length ?? 0, outcomes)
   return NextResponse.json({ dryRun, checked: companies?.length ?? 0, outcomes })
 }
+
+export const GET = withCronRun('account-cleanup', run)

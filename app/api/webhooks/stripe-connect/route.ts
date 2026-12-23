@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
           const v = toVoucher(res.voucher)
           const co = await loadVoucherCompany(sb, company.id)
           const gm = await loadGuestMessageSetting(sb, company.id, 'voucher_sent', v.locale) // Guest messages (203)
-          if (v.delivery === 'email' && gm.autoSend && await emailVoucher(v, co, gm.text)) {
+          if (v.delivery === 'email' && gm.autoSend && await emailVoucher(v, co, { subject: gm.subject, body: gm.body, text: gm.text })) {
             await sb.rpc('voucher_system_emailed', { p_voucher_id: v.id, p_company_id: company.id })
           }
           await emailVoucherInvoiceTask(v, co, (process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/+$/, ''))

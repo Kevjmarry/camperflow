@@ -15,12 +15,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getTranslations } from 'next-intl/server'
 import { createServiceClient } from '@/lib/supabase/server'
+import { withCronRun } from '@/lib/cron/recordRun'
 import { emailClient } from '@/lib/email/send'
 import { checkinUrl } from '@/lib/guest/checkin'
 import { guestPortalUrl } from '@/lib/payments/server'
 import { pickupReminderDue, pickupReminderEmail } from '@/lib/booking/pickupReminder'
 import { siteLabel } from '@/lib/locations/locations'
-import { loadGuestMessageSetting, withOwnText } from '@/lib/guestMessages/settings'
+import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
@@ -34,7 +35,7 @@ const validTz = (tz: unknown) => {
   try { new Intl.DateTimeFormat('en', { timeZone: z }); return z } catch { return 'UTC' }
 }
 
-export async function GET(request: NextRequest) {
+async function run(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET?.trim()
   const authHeader = (request.headers.get('authorization') ?? '').trim()
   if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
@@ -108,7 +109,7 @@ export async function GET(request: NextRequest) {
         const at = new Date(String(b.pickup_at))
         const own = await loadGuestMessageSetting(sb, companyId, 'pickup_reminder', locale) // Guest messages (203): own text
         const pickupDate = at.toLocaleDateString(locale, { timeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-        const { subject, text } = withOwnText(pickupReminderEmail((k, v) => t(k, v), {
+        const { subject, text } = pickupReminderEmail((k, v) => t(k, v), {
           guestName: String(b.customer_name ?? ''),
           companyName,
           vehicleName: String(van?.name ?? ''),
@@ -119,7 +120,8 @@ export async function GET(request: NextRequest) {
           phone: String(c.contact_phone ?? '').trim() || null,
           tripUrl: guestPortalUrl(origin, locale, String(b.booking_number), token),
           checkinUrl: addon === true && !renter?.submitted_at ? checkinUrl(origin, locale, String(b.booking_number), token) : null,
-        }), own.text, { customer_name: String(b.customer_name ?? ''), vehicle_name: String(van?.name ?? ''), pickup_date: pickupDate, booking_code: String(b.booking_number), company_name: companyName })
+          bookingNumber: String(b.booking_number),
+        }, { subject: own.subject, body: own.body, text: own.text }) // Guest messages (203/211)
         const r = await emailClient().emails.send({ from, to, ...(replyTo ? { replyTo } : {}), subject, text })
         if (r.error) throw new Error(String(r.error.message ?? r.error))
         held = false
@@ -134,3 +136,5 @@ export async function GET(request: NextRequest) {
   }
   return NextResponse.json({ ok: true, ...result })
 }
+
+export const GET = withCronRun('pickup-reminders', run)

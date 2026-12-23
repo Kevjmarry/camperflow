@@ -144,18 +144,19 @@ test.describe('own text and switch (203)', () => {
     await page.getByTestId(`gm-preview-${KEY}`).click();
     const body = page.getByTestId(`gm-body-${KEY}`);
     await expect(body.getByTestId('gm-off-badge')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId(`gm-own-${KEY}`)).toHaveValue(OWN);
+    // Since 211 every e-mail opens whole; the older own paragraph is in it.
+    await expect(page.getByTestId(`gm-whole-${KEY}`)).toHaveValue(/E2E vlastny text pre \{customer_name\} od \{company_name\}\./, { timeout: 30_000 });
     const auto = page.getByTestId(`gm-auto-${KEY}`);
     await expect(auto).not.toBeChecked();
-    await auto.check();
-    await page.getByTestId(`gm-save-${KEY}`).click();
-    await expect(page.getByTestId(`gm-msg-${KEY}`)).toHaveText('Saved.');
+    await auto.check(); // saves by itself (no Save button since 211)
+    await expect(page.getByTestId(`gm-save-${KEY}`)).toHaveCount(0);
+    await expect(page.getByTestId(`gm-msg-${KEY}`)).toHaveText('Saved.', { timeout: 30_000 });
     await expect.poll(async () => (await db.from('guest_message_settings').select('auto_send, text_sk').eq('company_id', DEMO_COMPANY_ID).eq('message_key', KEY).single()).data)
       .toEqual({ auto_send: true, text_sk: OWN });
     await expect(body.getByTestId('gm-off-badge')).toHaveCount(0);
-    // Button e-mails have no switch, only the own text.
+    // Button e-mails have no switch, only the text.
     await page.getByTestId('gm-preview-invoice').click();
-    await expect(page.getByTestId('gm-own-invoice')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('gm-whole-invoice')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('gm-auto-invoice')).toHaveCount(0);
   });
 });

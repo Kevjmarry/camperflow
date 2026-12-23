@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import QRCode from 'qrcode'
 import { getTranslations } from 'next-intl/server'
-import { withOwnText } from '@/lib/guestMessages/settings'
+import { blockToken, renderParts, type EmailParts, type OwnTemplate } from '@/lib/guestMessages/templates'
 import { emailClient } from '@/lib/email/send'
 import { formatMoney } from '@/lib/booking/pricing'
 import { formatIban, paymentQrPayload } from '@/lib/payments/qr'
@@ -84,52 +84,64 @@ export async function voucherCardLink(supabase: SupabaseClient, voucherId: strin
 type Tr = (key: string, values?: Record<string, string | number>) => string
 
 /** Guest messages page (2026-12-21): the voucher payment e-mail without sending; emailVoucherPayment sends this. */
-export function voucherPaymentMail(t: Tr, v: VoucherRow, co: VoucherCompany, cardUrl: string | null = null): { subject: string; text: string; qr: string | null } {
+/** The voucher payment e-mail as a template (whole-e-mail editor, 211): amount, bank details,
+ *  card link and delivery note are locked. */
+export function voucherPaymentParts(t: Tr, v: VoucherRow, co: VoucherCompany, cardUrl: string | null = null): { parts: EmailParts; qr: string | null } {
   const money = formatMoney(v.amount, v.currency, v.locale)
   const hasBank = !!co.iban
   const qr = hasBank ? paymentQrPayload({ iban: co.iban, bic: co.bic, name: co.accountName, amount: v.amount, currency: v.currency, reference: v.number }) : null
-  const lines = [
-    t('greeting', { name: v.buyer_name }), '',
-    t('payIntro', { company: co.name, amount: money, number: v.number }), '',
-    ...(hasBank ? [
-      t('bankTitle'),
-      `${t('accountName')}: ${co.accountName}`,
-      `IBAN: ${formatIban(co.iban)}`,
-      co.bic ? `BIC: ${co.bic}` : null,
-      `${t('amount')}: ${money}`,
-      `${t('reference')}: ${v.number}`,
-      qr ? t('qr') : null, '',
-    ] : [t('payContact'), '']),
-    ...(cardUrl ? [t('payCard'), cardUrl, ''] : []),
-    v.delivery === 'email' ? t('afterPaidEmail') : t('afterPaidPost'), '',
-    co.name,
-  ].filter((l): l is string => l !== null)
-  return { subject: t('paySubject', { company: co.name, number: v.number }), text: lines.join('\n'), qr }
-}
-
-/** The voucher e-mail's text (the PDF is attached by emailVoucher). */
-export function voucherMail(t: Tr, v: VoucherRow, co: VoucherCompany): { subject: string; text: string } {
+  const join = (xs: (string | null)[]) => xs.filter((l): l is string => l !== null).join('\n')
   return {
-    subject: t('voucherSubject', { company: co.name }),
-    text: [
-      t('greeting', { name: v.buyer_name }), '',
-      t('voucherIntro', { amount: formatMoney(v.amount, v.currency, v.locale), date: v.expires_at ? formatDate(v.expires_at, v.locale) : '—' }),
-      t('voucherCode', { code: v.code }), '',
-      co.name,
-    ].join('\n'),
+    qr,
+    parts: {
+      key: 'voucher_payment',
+      subject: t('paySubject', { company: '{company_name}', number: '{voucher_number}' }),
+      body: [t('greeting', { name: '{customer_name}' }), blockToken('voucher_pay'), blockToken('bank'), blockToken('card'), blockToken('delivery'), '{company_name}'].join('\n\n'),
+      values: voucherValues(v, co),
+      blocks: {
+        voucher_pay: t('payIntro', { company: co.name, amount: money, number: v.number }),
+        bank: hasBank ? join([t('bankTitle'), `${t('accountName')}: ${co.accountName}`, `IBAN: ${formatIban(co.iban)}`, co.bic ? `BIC: ${co.bic}` : null,
+          `${t('amount')}: ${money}`, `${t('reference')}: ${v.number}`, qr ? t('qr') : null]) : t('payContact'),
+        card: cardUrl ? `${t('payCard')}\n${cardUrl}` : null,
+        delivery: v.delivery === 'email' ? t('afterPaidEmail') : t('afterPaidPost'),
+      },
+    },
   }
 }
 
-/** Placeholders for the company's own text (Guest messages, 203). */
-const ownValues = (v: VoucherRow, co: VoucherCompany) => ({ customer_name: v.buyer_name, company_name: co.name })
+export function voucherPaymentMail(t: Tr, v: VoucherRow, co: VoucherCompany, cardUrl: string | null = null, own?: OwnTemplate): { subject: string; text: string; qr: string | null } {
+  const { parts, qr } = voucherPaymentParts(t, v, co, cardUrl)
+  return { ...renderParts(parts, own), qr }
+}
+
+/** The voucher e-mail as a template (211): the amount, expiry and code are locked. */
+export function voucherParts(t: Tr, v: VoucherRow, co: VoucherCompany): EmailParts {
+  return {
+    key: 'voucher_sent',
+    subject: t('voucherSubject', { company: '{company_name}' }),
+    body: [t('greeting', { name: '{customer_name}' }), blockToken('voucher'), '{company_name}'].join('\n\n'),
+    values: voucherValues(v, co),
+    blocks: {
+      voucher: `${t('voucherIntro', { amount: formatMoney(v.amount, v.currency, v.locale), date: v.expires_at ? formatDate(v.expires_at, v.locale) : '—' })}\n${t('voucherCode', { code: v.code })}`,
+    },
+  }
+}
+
+/** The voucher e-mail's text (the PDF is attached by emailVoucher). */
+export function voucherMail(t: Tr, v: VoucherRow, co: VoucherCompany, own?: OwnTemplate): { subject: string; text: string } {
+  return renderParts(voucherParts(t, v, co), own)
+}
+
+/** Placeholders for the company's own text (Guest messages, 203 / 211). */
+const voucherValues = (v: VoucherRow, co: VoucherCompany) => ({ customer_name: v.buyer_name, company_name: co.name, voucher_number: v.number })
+/** The company's text: the whole e-mail (211) or, from older callers, its own paragraph (203). */
+const asOwn = (own: OwnTemplate | string | null): OwnTemplate => (typeof own === 'string' ? { text: own } : own ?? {})
 
 /** `own`: the company's own text in the buyer's language (Guest messages, 203). */
-export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany, cardUrl: string | null = null, own: string | null = null): Promise<boolean> {
+export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany, cardUrl: string | null = null, own: OwnTemplate | string | null = null): Promise<boolean> {
   if (!v.buyer_email) return false
   const t = await getTranslations({ locale: v.locale, namespace: 'voucherEmail' })
-  const built = voucherPaymentMail(t, v, co, cardUrl)
-  const { subject, text } = withOwnText(built, own, ownValues(v, co))
-  const { qr } = built
+  const { subject, text, qr } = voucherPaymentMail(t, v, co, cardUrl, asOwn(own))
   const attachments = qr ? [{ filename: `voucher-${v.number}.png`, content: await QRCode.toBuffer(qr, { margin: 2, width: 360 }) }] : undefined
   return send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: v.buyer_email,
@@ -141,14 +153,14 @@ export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany, car
 }
 
 /** To the buyer: the voucher PDF (after it is paid, for e-mail delivery, or on "send again"). */
-export async function emailVoucher(v: VoucherRow, co: VoucherCompany, own: string | null = null): Promise<boolean> {
+export async function emailVoucher(v: VoucherRow, co: VoucherCompany, own: OwnTemplate | string | null = null): Promise<boolean> {
   if (!v.buyer_email || v.status !== 'active') return false
   const t = await getTranslations({ locale: v.locale, namespace: 'voucherEmail' })
   const pdf = await voucherPdf(v, co)
   return send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: v.buyer_email,
     ...(co.replyTo ? { replyTo: co.replyTo } : {}),
-    ...withOwnText(voucherMail(t, v, co), own, ownValues(v, co)),
+    ...voucherMail(t, v, co, asOwn(own)),
     attachments: [{ filename: `voucher-${v.number}.pdf`, content: Buffer.from(pdf) }],
   })
 }

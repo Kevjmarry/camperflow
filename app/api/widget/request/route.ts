@@ -2,14 +2,14 @@ import { NextRequest, NextResponse } from 'next/server'
 import { emailClient } from '@/lib/email/send'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { quote, chargeFitsStay, localName, isSkippable, type PricingData } from '@/lib/booking/pricing'
-import { companyRequestEmail, guestRequestEmail, emailDate, termsFileName } from '@/lib/booking/requestEmails'
+import { companyRequestEmail, guestRequestEmail, termsFileName } from '@/lib/booking/requestEmails'
+import { cleanHoldHours } from '@/lib/booking/holdTime'
 import { getTranslations } from 'next-intl/server'
 import { termsPublicUrl } from '@/lib/legal/terms'
 import { cleanAttribution } from '@/lib/widget/attribution'
 import Stripe from 'stripe'
 import { depositFor, instantApplies, toInstantConfig } from '@/lib/booking/instant'
 import { oneWayFee, pairAllowed, toWidgetLocations, vanAtSite } from '@/lib/locations/locations'
-import { withOwnText } from '@/lib/guestMessages/settings'
 
 // Booking system PR 4: a guest submits a booking request from the widget.
 // Runs as anon: the only write is submit_booking_request() (migration 097), which does all the
@@ -73,6 +73,7 @@ export async function POST(request: NextRequest) {
   const discountCodeRaw = str(body.discountCode).toUpperCase()
   const discountCode = CODE_RE.test(discountCodeRaw) ? discountCodeRaw : null // discount code (migration 173)
   const testToken = UUID_RE.test(str(body.testToken)) ? str(body.testToken) : null // staff test link (176)
+  const stayToken = UUID_RE.test(str(body.stayToken)) ? str(body.stayToken) : null // short-stay link (213)
   const voucherCodeRaw = str(body.voucherCode).toUpperCase()
   const voucherCode = /^[0-9A-F]{4}-[0-9A-F]{4}$/.test(voucherCodeRaw) ? voucherCodeRaw : null // gift voucher (migration 182)
   // Booking for a company (migration 188): name plus optional company ID, tax ID and VAT ID.
@@ -139,6 +140,17 @@ export async function POST(request: NextRequest) {
       const { data: codeRaw } = await supabase.rpc('check_discount_code', { p_company_id: companyId, p_code: discountCode })
       const c = codeRaw as NonNullable<PricingData['discounts']>[number] | null
       if (c?.id) pricing = { ...pricing, discounts: [...(pricing.discounts ?? []), { ...c, value: Number(c.value) }] }
+    }
+  }
+  // Short-stay link (migration 213): checked in the database; it counts only for its own van and
+  // dates (no minimum stay there, and its own price per night/day when set).
+  let stayOffer: PricingData['stayOffer'] = null
+  if (stayToken) {
+    const { data: offerRaw } = await supabase.rpc('get_stay_offer', { p_company_id: companyId, p_token: stayToken })
+    const o = offerRaw as { vehicle_id?: string; pickup_date?: string; return_date?: string; unit_price?: number | null } | null
+    if (o?.vehicle_id === vehicleId && o.pickup_date === pickupDate && o.return_date === returnDate) {
+      stayOffer = { vehicleId, pickupDate, returnDate, unitPrice: o.unit_price == null ? null : Number(o.unit_price) }
+      if (pricing) pricing = { ...pricing, stayOffer }
     }
   }
   // Pricing rules (migration 192): extras and packages that can't be booked for this many nights
@@ -226,6 +238,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: code }, { status: STATUS[code] ?? 400 })
   }
 
+  // Short-stay link (213): one use; this request closes it.
+  if (stayOffer && stayToken) {
+    const { data: used, error: useError } = await supabase.rpc('use_stay_offer', { p_request_id: res.id, p_token: res.token, p_stay_token: stayToken })
+    if (useError || !(used as { ok?: boolean } | null)?.ok) console.error('[widget/request] stay link not closed', useError ?? used)
+  }
+
   // Attach the discount that won to the request (the functions check everything again).
   if (stacked && (companyDiscountIds.length || (rebookCode && rebookPercent))) {
     // 193: returning-guest first, then the company discounts with the total of all of them.
@@ -304,7 +322,7 @@ export async function POST(request: NextRequest) {
   // The database checks the switch, van and days ahead again and shortens the date hold to 30 minutes.
   // No "request received" e-mails: the guest gets the booking confirmation once the deposit is paid.
   let instantFallback = false
-  if (body.instant === true && !testToken && !voucherCode && estimatedTotal != null && estimatedTotal > 0 && q?.ok) {
+  if (body.instant === true && !testToken && !stayOffer && !voucherCode && estimatedTotal != null && estimatedTotal > 0 && q?.ok) {
     const { data: cfgRaw } = await supabase.rpc('get_widget_instant', { p_company_id: companyId })
     const cfg = toInstantConfig(cfgRaw)
     if (cfg && instantApplies(cfg, vehicleId, pickupDate) && cfg.currency.toUpperCase() === q.currency.toUpperCase()) {
@@ -392,6 +410,10 @@ export async function POST(request: NextRequest) {
     return out
   }
 
+  // The company's hold time (215); 48 hours if it can't be read.
+  const { data: holdRow } = await supabase.from('company_settings').select('request_hold_hours').eq('id', companyId).maybeSingle()
+  const holdHours = cleanHoldHours((holdRow as { request_hold_hours?: number } | null)?.request_hold_hours)
+
   // Emails. The request is stored either way, so a mail problem doesn't fail the request.
   try {
     const { data: ctxRaw } = await supabase.rpc('claim_booking_request_notification', {
@@ -418,6 +440,7 @@ export async function POST(request: NextRequest) {
         termsVersion: res.terms?.version ?? null,
         adults, children,
         items: emailItems(),
+        holdHours,
       }
       const resend = emailClient()
       const from = process.env.EMAIL_FROM ?? 'noreply@camperflow.io'
@@ -439,12 +462,11 @@ export async function POST(request: NextRequest) {
       }
       // Guest messages (203): the company's own text, or no e-mail when it switched this one off.
       const { data: gmRaw } = await supabase.rpc('get_order_guest_message', { p_kind: 'request', p_id: res.id, p_token: res.token, p_key: 'request_received' })
-      const gm = gmRaw as { ok?: boolean; auto_send?: boolean; text?: string | null } | null
+      const gm = gmRaw as { ok?: boolean; auto_send?: boolean; text?: string | null; subject?: string | null; body?: string | null } | null
       const guestOn = !(gm?.ok && gm.auto_send === false)
       if (guestOn) {
-        const g = withOwnText(await guestRequestEmail(input), gm?.text, {
-          customer_name: name, vehicle_name: input.vehicleName, pickup_date: emailDate(pickupDate, locale), return_date: emailDate(returnDate, locale), company_name: input.companyName,
-        })
+        // Whole-e-mail editor (211): the company's subject/body, else its own paragraph (203).
+        const g = await guestRequestEmail(input, { subject: gm?.subject, body: gm?.body, text: gm?.text })
         sends.push(resend.emails.send({ from, to: email, ...(ctx.notify_email ? { replyTo: ctx.notify_email } : {}), subject: g.subject, text: g.text, ...(attachments ? { attachments } : {}) }))
       }
       const results = await Promise.allSettled(sends)
@@ -468,7 +490,7 @@ export async function POST(request: NextRequest) {
   // Quoted total for the widget's request_sent event (ad value / return on ad spend). Null when the
   // company hides prices. Never any guest personal data.
   return NextResponse.json({
-    success: true, requestId: res.id, estimatedTotal, currency: estimatedTotal != null && q?.ok ? q.currency : null,
+    success: true, requestId: res.id, holdHours, estimatedTotal, currency: estimatedTotal != null && q?.ok ? q.currency : null,
     ...(instantFallback ? { instantFallback: true } : {}),
   })
 }

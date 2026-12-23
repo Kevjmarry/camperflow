@@ -1,0 +1,53 @@
+import { test, expect, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+
+// Accessibility scan (Kevin 2026-12-22, "above and beyond"): axe-core checks the main guest and
+// staff screens against WCAG 2.1 A/AA (missing labels, names, contrast, ARIA misuse, keyboard traps).
+// A "critical" problem fails the test; every finding is attached to the report as JSON so the
+// "serious" ones can be fixed too. The same visit fails on any uncaught page error.
+// Read-only: nothing is saved.
+
+const LOCALE = 'en';
+
+const PAGES: { name: string; path: string; ready?: (p: Page) => Promise<void> }[] = [
+  { name: 'widget', path: `/${LOCALE}/widget/${DEMO_COMPANY_ID}` },
+  { name: 'widget request form', path: `/${LOCALE}/widget/${DEMO_COMPANY_ID}`, ready: async (p) => {
+    await p.getByRole('button', { name: 'Request booking' }).first().click();
+    await expect(p.getByTestId('request-form')).toBeVisible({ timeout: 60_000 });
+  } },
+  { name: 'guest sign-in', path: `/${LOCALE}/guest` },
+  { name: 'staff home', path: `/${LOCALE}/staff` },
+  { name: 'requests', path: `/${LOCALE}/staff/requests`, ready: async (p) => { await expect(p.getByTestId('stay-links')).toBeVisible({ timeout: 60_000 }); } },
+  { name: 'pricing', path: `/${LOCALE}/staff/pricing` },
+  { name: 'guest messages', path: `/${LOCALE}/staff/settings/messages`, ready: async (p) => { await expect(p.getByTestId('gm-group-email')).toBeVisible({ timeout: 60_000 }); } },
+  { name: 'bookings', path: `/${LOCALE}/staff/bookings` },
+];
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } });
+});
+
+for (const p of PAGES) {
+  test(`accessibility: ${p.name}`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(p.path);
+    await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => { /* long-polling pages */ });
+    if (p.ready) await p.ready(page);
+    await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });
+
+    const result = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .exclude('vercel-live-feedback')
+      .analyze();
+    const found = result.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length,
+      where: v.nodes.slice(0, 5).map((n) => n.target.join(' ')) }));
+    await test.info().attach(`axe ${p.name} (${test.info().project.name})`, { body: JSON.stringify(found, null, 2), contentType: 'application/json' });
+    for (const v of found) test.info().annotations.push({ type: `axe ${v.impact}`, description: `${p.name}: ${v.id} (${v.nodes}) ${v.help}` });
+
+    expect(found.filter((v) => v.impact === 'critical'), `critical accessibility problems on ${p.name}`).toEqual([]);
+    expect(errors, `page errors on ${p.name}`).toEqual([]);
+  });
+}

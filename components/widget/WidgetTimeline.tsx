@@ -62,6 +62,15 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   const [mounted, setMounted] = useState(false)
   // First day visible to the right of the van names: its month and year stay shown in the corner.
   const [firstVisible, setFirstVisible] = useState(DAYS_BACK)
+  // Where the scroll is, for the ‹ › week buttons (off at either end).
+  const [atStart, setAtStart] = useState(false)
+  const [atEnd, setAtEnd] = useState(false)
+  const readScroll = (el: HTMLDivElement) => {
+    setFirstVisible(Math.floor(el.scrollLeft / PX_PER_DAY))
+    setAtStart(el.scrollLeft <= 1)
+    setAtEnd(el.scrollLeft >= el.scrollWidth - el.clientWidth - 1)
+  }
+  const scrollWeek = (dir: 1 | -1) => scrollRef.current?.scrollBy({ left: dir * 7 * PX_PER_DAY, behavior: 'smooth' })
 
   useEffect(() => { setMounted(true) }, [])
 
@@ -70,9 +79,17 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
       // Open on the first bookable day (176), else today.
       const target = scrollToDate ? Math.round((Date.parse(`${scrollToDate}T00:00:00Z`) - Date.parse(`${new Date().toLocaleDateString('en-CA', { timeZone: companyTimezone })}T00:00:00Z`)) / 86_400_000) : 0
       scrollRef.current.scrollLeft = (DAYS_BACK - 2 + Math.max(0, target)) * PX_PER_DAY
-      setFirstVisible(Math.floor(scrollRef.current.scrollLeft / PX_PER_DAY))
+      readScroll(scrollRef.current)
     }
   }, [mounted, scrollToDate, companyTimezone])
+
+  // A wider or narrower window changes where the end is.
+  useEffect(() => {
+    if (!mounted) return
+    const onResize = () => { if (scrollRef.current) readScroll(scrollRef.current) }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [mounted])
 
   if (!mounted) return null
 
@@ -172,16 +189,38 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   return (
     // One white surface for the whole timeline, header included: on a tinted host page the sticky
     // corner above the van names no longer shows up as a lone white box (Epic, 2026-12-13).
-    <div data-testid="widget-timeline" style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain', background: 'rgb(var(--wt-surface))', borderRadius: 8 }} ref={scrollRef}
-      onScroll={(e) => setFirstVisible(Math.floor(e.currentTarget.scrollLeft / PX_PER_DAY))}>
+    <div style={{ width: '100%', minWidth: 0, background: 'rgb(var(--wt-surface))', borderRadius: 8 }}>
+      {/* Kevin 2026-12-22: bigger month in the middle with ‹ › week buttons, a thicker scrollbar
+          (mouse users on a PC), bigger day numbers. Touch scrolling is unchanged. */}
+      <style>{`
+        .wt-nav { width: 36px; height: 36px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+          border: 1px solid rgb(var(--wt-muted) / 0.35); border-radius: 8px; background: rgb(var(--wt-surface));
+          color: rgb(var(--wt-text)); font-size: 22px; line-height: 1; cursor: pointer; padding: 0; }
+        .wt-nav:hover:not(:disabled), .wt-nav:focus-visible { color: rgb(var(--wt-brand)); border-color: rgb(var(--wt-brand)); }
+        .wt-nav:disabled { opacity: 0.35; cursor: default; }
+        .wt-scroll { scrollbar-width: auto; scrollbar-color: rgb(var(--wt-muted) / 0.55) transparent; }
+        .wt-scroll::-webkit-scrollbar { height: 12px; }
+        .wt-scroll::-webkit-scrollbar-track { background: rgb(var(--wt-muted) / 0.08); border-radius: 6px; }
+        .wt-scroll::-webkit-scrollbar-thumb { background: rgb(var(--wt-muted) / 0.55); border-radius: 6px; }
+        .wt-scroll::-webkit-scrollbar-thumb:hover { background: rgb(var(--wt-brand)); }
+      `}</style>
+      <div data-testid="timeline-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, padding: '6px 4px' }}>
+        <button type="button" className="wt-nav" data-testid="timeline-prev" aria-label={t('timelinePrevWeek')} title={t('timelinePrevWeek')}
+          disabled={atStart} onClick={() => scrollWeek(-1)}>‹</button>
+        <span data-testid="timeline-month" aria-live="polite" style={{ fontSize: 16, fontWeight: 700, color: 'rgb(var(--wt-text))', whiteSpace: 'nowrap',
+          textTransform: 'capitalize', minWidth: 0, textAlign: 'center', flex: '0 1 auto', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {visibleMonth}
+        </span>
+        <button type="button" className="wt-nav" data-testid="timeline-next" aria-label={t('timelineNextWeek')} title={t('timelineNextWeek')}
+          disabled={atEnd} onClick={() => scrollWeek(1)}>›</button>
+      </div>
+    <div data-testid="widget-timeline" className="wt-scroll" style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain', background: 'rgb(var(--wt-surface))', borderRadius: 8 }} ref={scrollRef}
+      onScroll={(e) => readScroll(e.currentTarget)}>
       <div style={{ minWidth: `${LEFT_COL_PX + TIMELINE_PX}px` }}>
 
-        {/* Month header row: the month being looked at stays in the corner above the van names. */}
+        {/* Month markers row (the month in view is in the header above). */}
         <div style={{ display: 'flex' }}>
-          <div data-testid="timeline-month" style={{ width: LEFT_COL_PX, flexShrink: 0, position: 'sticky', left: 0, zIndex: 4, background: 'rgb(var(--wt-surface))',
-            fontSize: 12, fontWeight: 600, color: 'rgb(var(--wt-text))', paddingLeft: 4, lineHeight: '16px', whiteSpace: 'nowrap', textTransform: 'capitalize' }}>
-            {visibleMonth}
-          </div>
+          <div style={{ width: LEFT_COL_PX, flexShrink: 0, position: 'sticky', left: 0, zIndex: 4, background: 'rgb(var(--wt-surface))' }} />
           <div style={{ flex: 1, position: 'relative', height: 16 }}>
             {monthMarkers.map(({ label, leftPct }) => (
               <div
@@ -204,7 +243,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
         {/* Day numbers row */}
         <div style={{ display: 'flex', marginBottom: 2 }}>
           <div style={{ width: LEFT_COL_PX, flexShrink: 0, position: 'sticky', left: 0, zIndex: 4, background: 'rgb(var(--wt-surface))' }} />
-          <div style={{ flex: 1, position: 'relative', height: 16 }}>
+          <div style={{ flex: 1, position: 'relative', height: 18 }}>
             {dayMarkers.map(({ label, leftPx, isToday, day }) => {
               const chosen = selStart >= 0 && (day === selStart || day === selEnd)
               return (
@@ -215,9 +254,10 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                   position: 'absolute',
                   left: leftPx,
                   transform: 'translateX(-50%)',
-                  fontSize: isToday || chosen ? 11 : 10,
+                  fontSize: isToday || chosen ? 13 : 12,
+                  lineHeight: '18px',
                   fontWeight: isToday || chosen ? 700 : undefined,
-                  color: chosen ? 'rgb(var(--wt-select, 15 23 42))' : isToday ? 'rgb(var(--wt-brand))' : 'rgb(var(--wt-muted) / 0.65)',
+                  color: chosen ? 'rgb(var(--wt-select, 15 23 42))' : isToday ? 'rgb(var(--wt-brand))' : 'rgb(var(--wt-muted) / 0.9)',
                   userSelect: 'none',
                 }}
               >
@@ -421,6 +461,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
           </div>
         </div>
       </div>
+    </div>
     </div>
   )
 }

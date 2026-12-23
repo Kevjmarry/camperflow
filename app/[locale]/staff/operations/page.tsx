@@ -516,6 +516,7 @@ export default async function OperationsPage({
                     vehicles={timelineData.vehicles}
                     bookings={timelineData.bookings}
                     vehicleBlocks={timelineData.vehicleBlocks}
+                    requests={timelineData.requests}
                     companyTimezone={timelineData.companyTimezone}
                     today={timelineData.today}
                   />

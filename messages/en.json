@@ -817,7 +817,8 @@
           "pending": "Pending",
           "completed": "Completed",
           "vehicleBlock": "Blocked period",
-          "staleBlock": "Stale block (booking exists): {label}"
+          "staleBlock": "Stale block (booking exists): {label}",
+          "request": "Request (on hold)"
         },
         "modal": {
           "from": "From",
@@ -833,7 +834,9 @@
         },
         "footerHint": "Highlighted column = today · Scroll to navigate · Cancelled bookings hidden",
         "noneInWindow": "No bookings in this period.",
-        "openNearest": "Open booking {number} ({date}) →"
+        "openNearest": "Open booking {number} ({date}) →",
+        "requestLabel": "Request · {name}",
+        "requestTitle": "{name}\n{from} → {to}\nRequest on hold, {hours} h left. Click to open Requests."
       },
       "demoMode": {
         "banner": "Demo mode — sample data only"
@@ -3434,7 +3437,7 @@
       "submit": "Send booking request",
       "submitting": "Sending…",
       "successTitle": "Request sent",
-      "successMessage": "Your dates are held for 48 hours while we review your request. We have sent you a confirmation by email.",
+      "successMessage": "Your dates are held for {hold} while we review your request. We have sent you a confirmation by email.",
       "errors": {
         "dates_taken": "Sorry, these dates are no longer available for this vehicle. Please choose other dates.",
         "too_many": "You already have 2 open requests with us. Please wait for our answer.",
@@ -3515,7 +3518,15 @@
       "whatsIncluded": "What's included?",
       "whatsIncludedHide": "Hide what’s included",
       "photoEnlarge": "Show larger photo",
-      "photoClose": "Close photo"
+      "photoClose": "Close photo",
+      "stayOffer": {
+        "title": "Personal offer:",
+        "priceNights": "{n} nights at {price} per night.",
+        "priceDays": "{n} days at {price} per day.",
+        "plain": "these dates are reserved for you to request."
+      },
+      "seePhotos": "See photos ({count})",
+      "hidePhotos": "Hide photos"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",
@@ -3591,7 +3602,9 @@
     "clearDates": "Clear dates",
     "startAgain": "Or tap any day to start again.",
     "chosenNights": "{count, plural, one {# night} other {# nights}}",
-    "chosenDays": "{count, plural, one {# day} other {# days}}"
+    "chosenDays": "{count, plural, one {# day} other {# days}}",
+    "timelinePrevWeek": "Previous week",
+    "timelineNextWeek": "Next week"
   },
   "staffPricing": {
     "title": "Pricing",
@@ -3873,7 +3886,24 @@
         "empty": "No paid extras yet."
       },
       "categoriesOptional": "Categories (optional)",
-      "categoriesHelp": "Groups the extras in the booking widget, e.g. Comfort or Outdoor."
+      "categoriesHelp": "Groups the extras in the booking widget, e.g. Comfort or Outdoor.",
+      "gallery": {
+        "title": "More photos",
+        "helper": "Up to {max} more photos for the booking widget; guests open them with \"See photos\". Captions are translated automatically.",
+        "add": "Add photos",
+        "count": "{n} of {max}",
+        "captionPlaceholder": "Caption (optional)",
+        "up": "Move up",
+        "down": "Move down",
+        "remove": "Remove",
+        "saved": "Saved",
+        "removed": "Photo removed",
+        "savedTranslated": "Saved and translated",
+        "translateFailed": "Saved; the translation failed. Edit the caption again later.",
+        "full": "8 photos is the most.",
+        "invalid": "Use a JPEG, PNG or WebP picture.",
+        "failed": "The photos could not be saved."
+      }
     },
     "stock": {
       "title": "Stock and availability",
@@ -4004,7 +4034,7 @@
     "pickup": "Pickup",
     "return": "Return",
     "estimate": "Estimated price (incl. VAT)",
-    "pending": "Your dates are held for 48 hours while {company} reviews your request. You will get an answer by email.",
+    "pending": "Your dates are held for {hold} while {company} reviews your request. You will get an answer by email.",
     "notConfirmed": "This is not a confirmed booking yet.",
     "checkinCta": "Save time at pickup – fill in your details online:",
     "termsAttached": "Attached: the terms and conditions ({title}) you accepted with this request.",
@@ -4022,7 +4052,7 @@
     "back": "Back to dashboard",
     "loading": "Loading…",
     "title": "Booking requests",
-    "subtitle": "Requests from your booking widget. The dates are held for 48 hours; confirm to create the booking, or decline to free the dates.",
+    "subtitle": "Requests from your booking widget. The dates are held for {hold}; confirm to create the booking, or decline to free the dates.",
     "readOnly": "Only admins can confirm or decline requests.",
     "tabs": {
       "pending": "Waiting",
@@ -4133,6 +4163,55 @@
     "sites": {
       "label": "Pickup / return",
       "oneWay": "{from} → {to} (one-way fee {fee})"
+    },
+    "stayLinks": {
+      "title": "Personal short-stay links",
+      "helper": "Let one guest request a van for dates shorter than your minimum stay. The link works once and closes after the days you set.",
+      "new": "New personal link",
+      "vehicle": "Van",
+      "pickVehicle": "Choose a van",
+      "pickup": "Pick-up",
+      "return": "Return",
+      "priceNight": "Price per night",
+      "priceDay": "Price per day",
+      "guest": "Guest name (for you)",
+      "language": "Link language",
+      "days": "Link works for (days)",
+      "normalNight": "Normal price for these dates: {price} per night.",
+      "normalDay": "Normal price for these dates: {price} per day.",
+      "minNights": "Normal minimum stay: {n} nights.",
+      "minDays": "Normal minimum stay: {n} days.",
+      "create": "Create link",
+      "cancelForm": "Close",
+      "created": "Link created. Send it to the guest.",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "done": "Done",
+      "emailSubject": "Your personal booking link",
+      "shareText": "Here is your personal booking link for the dates we agreed: {url}",
+      "perNight": "{price} per night",
+      "perDay": "{price} per day",
+      "normalPrice": "normal price",
+      "cancel": "Cancel link",
+      "status": {
+        "open": "Open",
+        "used": "Used",
+        "cancelled": "Cancelled",
+        "expired": "Expired"
+      },
+      "errors": {
+        "dates": "Choose a van and dates (return after pick-up).",
+        "price": "Enter a price, or leave it empty for the normal price.",
+        "failed": "The link could not be created."
+      }
+    },
+    "stay": {
+      "label": "Personal link",
+      "perNight": "{price} per night (set on the link)",
+      "perDay": "{price} per day (set on the link)",
+      "normal": "normal price, minimum stay waived"
     }
   },
   "staffNotifications": {
@@ -5873,7 +5952,7 @@
       "enablePublic": "Enable public widget",
       "enableHelper": "When enabled, the embed link below will serve a live availability calendar to your website visitors.",
       "acceptRequests": "Accept booking requests",
-      "acceptRequestsHelper": "Guests send a booking request with extras instead of an enquiry. The dates are held for 48 hours until you confirm or decline. When off, the widget shows the enquiry form.",
+      "acceptRequestsHelper": "Guests send a booking request with extras instead of an enquiry. The dates are held for the time you choose below until you confirm or decline. When off, the widget shows the enquiry form.",
       "vehicles": "Vehicles shown in widget",
       "vehiclesHelper": "Select which vehicles guests can see. Leave all unchecked to show all vehicles.",
       "noVehicles": "No vehicles found for this company.",
@@ -5886,7 +5965,8 @@
       "headerSubtitle": "Header subtitle",
       "headerTitlePlaceholder": "Vehicle Availability",
       "headerSubtitlePlaceholder": "Select dates to request availability",
-      "preview": "Preview widget"
+      "preview": "Preview widget",
+      "holdLabel": "Hold dates for"
     },
     "online": {
       "title": "Online booking",
@@ -7430,15 +7510,13 @@
       "autoSend": "Send automatically",
       "onNote": "On: CamperFlow sends this e-mail.",
       "own": "Your own text ({lang})",
+      "how": "How it works: what you write here is added to the e-mail above as its own paragraph, and you see it there as you type. To change or remove it, edit or delete it here. It saves by itself, then the other languages are translated for you; a language you change by hand is kept.",
       "ownHelp": "{count}/{max} characters. Shown as its own paragraph after the opening lines. Empty = nothing added. Placeholders:",
-      "save": "Save",
       "saving": "Saving…",
       "saved": "Saved.",
       "saveFailed": "Could not save. Only managers can change this.",
-      "translate": "Fill the other languages from SK",
       "translating": "Translating…",
-      "translated": "Other languages filled in: check them, then Save.",
-      "translateFailed": "Translation failed. Try again or write them yourself.",
+      "translateFailed": "Saved, but the translation failed. The other languages were not changed.",
       "readOn": "Sent automatically.",
       "readOff": "Switched off: not sent automatically.",
       "readOwn": "Your text: {text}",
@@ -7452,7 +7530,49 @@
         "contract_copy": "Off: no copy after signing; the “E-mail contract” button still sends it. Guests should get their own copy.",
         "voucher_payment": "Off: widget voucher orders get no payment e-mail; send the details yourself.",
         "voucher_sent": "Off: a paid voucher isn't e-mailed by itself; use “Send again” when you want."
-      }
+      },
+      "savedTranslated": "Saved. Translated into {langs}.",
+      "tag": {
+        "auto": "Translated automatically. Change it and your version is kept.",
+        "hand": "Changed by hand: kept when the other text changes.",
+        "original": "The other languages are translated from this text."
+      },
+      "translateAgain": "Translate again from {lang}",
+      "whole": "The whole e-mail ({lang})",
+      "howWhole": "How it works: this is the e-mail your guest gets. Change, add or delete any words. The grey-bracket lines like ⟦Booking details⟧ are filled in for each booking: you can move them, but not change or remove them. You see the result above as you type. It saves by itself, then the other languages are translated for you; a language you change by hand is kept.",
+      "loadingText": "Loading the text…",
+      "subjectLabel": "Subject",
+      "bodyLabel": "Text",
+      "wholeHelp": "{count}/{max} characters. Words you can use:",
+      "blockMissing": "{block} is missing. It must stay in the e-mail. Not saved until it is back.",
+      "putBack": "Put it back",
+      "blockDoubled": "{block} is in twice: delete one. Not saved until then.",
+      "reset": "Reset to CamperFlow text",
+      "resetConfirm": "Click again: all languages go back to CamperFlow's text",
+      "resetDone": "Back to CamperFlow's text.",
+      "readCustom": "Your company's own text.",
+      "readDefault": "CamperFlow's text."
+    },
+    "blocks": {
+      "details": "Booking details",
+      "hold": "Dates held while you decide",
+      "terms": "T&C attached",
+      "note": "Your note",
+      "checkin": "Check-in link",
+      "payments": "Payment amounts and due dates",
+      "bank": "How to pay (bank details or cash)",
+      "notes": "Deposit and invoice notes",
+      "portal": "Trip page link",
+      "received": "Amount received",
+      "invoice": "Invoice note",
+      "pickup": "Pickup date",
+      "when": "Pickup time and place",
+      "trip": "Trip page link",
+      "contact": "How to reach you",
+      "voucher_pay": "Voucher amount and number",
+      "card": "Card payment link",
+      "delivery": "How the voucher is delivered",
+      "voucher": "Voucher value, expiry and code"
     }
   },
   "renewalReminderEmail": {
@@ -7464,5 +7584,9 @@
     "change": "To change the plan, switch to monthly billing or update your card: {url}",
     "cancel": "To stop it renewing, open the same link and click “Manage billing” before that date. The plan then runs to the end of the paid year; there is no refund for the current year.",
     "signature": "The CamperFlow team"
+  },
+  "holdTime": {
+    "hours": "{n} hours",
+    "days": "{n} days"
   }
 }

@@ -4,6 +4,12 @@ import type { I18n } from '@/lib/booking/pricing'
 // Booking system PR 5: what the widget's request form gets from get_widget_request_options()
 // (migration 098). NULL from the function = the company doesn't take booking requests.
 
+/** Migration 212: one gallery photo (path in the public extra-photos bucket) with its caption. */
+export interface GalleryPhoto {
+  path: string
+  caption_i18n?: I18n | null
+}
+
 export interface RequestOptionExtra {
   catalog_extra_id: string
   name: string | null
@@ -22,6 +28,8 @@ export interface RequestOptionExtra {
   requires?: string[]
   excludes?: string[]
   needs_approval?: boolean
+  /** Migration 212: up to 8 more photos (photo_path stays the cover). */
+  gallery?: GalleryPhoto[]
 }
 
 export interface RequestOptionCategory {
@@ -46,6 +54,8 @@ export interface RequestOptionPackage {
   items: RequestOptionPackageItem[]
   /** Migration 208: the package's photo (path in the public extra-photos bucket). */
   photo_path?: string | null
+  /** Migration 212: up to 8 more photos. */
+  gallery?: GalleryPhoto[]
 }
 
 export interface RequestHeldDates {
@@ -82,6 +92,9 @@ export interface RequestOptions {
   pay_in_full_days?: number | null
   /** Gift vouchers in the widget (migration 182): show the voucher code field. */
   vouchers?: boolean
+  /** Added by the widget page: a valid personal short-stay link (migration 213). Its van and dates
+   *  are fixed, the minimum stay does not apply, unitPrice (if set) replaces the nightly prices. */
+  stayOffer?: { token: string; vehicleId: string; pickupDate: string; returnDate: string; unitPrice: number | null } | null
   /** Instant booking (migration 189): "Book now" with a deposit; absent = requests only. */
   instant?: InstantConfig | null
 }

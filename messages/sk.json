@@ -810,7 +810,8 @@
           "pending": "Čakajúca",
           "completed": "Dokončená",
           "vehicleBlock": "Blokované obdobie",
-          "staleBlock": "Zastaraná blokácia (existuje rezervácia): {label}"
+          "staleBlock": "Zastaraná blokácia (existuje rezervácia): {label}",
+          "request": "Žiadosť (držané)"
         },
         "modal": {
           "from": "Od",
@@ -826,7 +827,9 @@
         },
         "footerHint": "Zvýraznený stĺpec = dnes · Posúvajte pre navigáciu · Zrušené rezervácie sú skryté",
         "noneInWindow": "V tomto období nie sú žiadne rezervácie.",
-        "openNearest": "Otvoriť rezerváciu {number} ({date}) →"
+        "openNearest": "Otvoriť rezerváciu {number} ({date}) →",
+        "requestLabel": "Žiadosť · {name}",
+        "requestTitle": "{name}\n{from} → {to}\nŽiadosť drží dátumy ešte {hours} h. Kliknite pre Žiadosti."
       },
       "demoMode": {
         "banner": "Demo mód – iba vzorové dáta"
@@ -3434,7 +3437,7 @@
       "submit": "Odoslať žiadosť o rezerváciu",
       "submitting": "Odosiela sa…",
       "successTitle": "Žiadosť odoslaná",
-      "successMessage": "Vaše dátumy sú držané 48 hodín, kým posúdime vašu žiadosť. Potvrdenie sme vám poslali e-mailom.",
+      "successMessage": "Vaše dátumy sú držané {hold}, kým posúdime vašu žiadosť. Potvrdenie sme vám poslali e-mailom.",
       "errors": {
         "dates_taken": "Tieto dátumy už pre toto vozidlo nie sú voľné. Vyberte si prosím iné dátumy.",
         "too_many": "U nás už máte 2 otvorené žiadosti. Počkajte prosím na našu odpoveď.",
@@ -3515,7 +3518,15 @@
       "whatsIncluded": "Čo obsahuje?",
       "whatsIncludedHide": "Skryť obsah balíka",
       "photoEnlarge": "Zobraziť väčšiu fotku",
-      "photoClose": "Zavrieť fotku"
+      "photoClose": "Zavrieť fotku",
+      "stayOffer": {
+        "title": "Osobná ponuka:",
+        "priceNights": "{n} nocí za {price} za noc.",
+        "priceDays": "{n} dní za {price} za deň.",
+        "plain": "tento termín si môžete vyžiadať len vy."
+      },
+      "seePhotos": "Pozrieť fotky ({count})",
+      "hidePhotos": "Skryť fotky"
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",
     "pickReturn": "Teraz ťuknite na dátum vrátenia.",
@@ -3591,7 +3602,9 @@
     "clearDates": "Zrušiť dátumy",
     "startAgain": "Alebo ťuknite na ľubovoľný deň a začnite znova.",
     "chosenNights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
-    "chosenDays": "{count, plural, one {# deň} few {# dni} other {# dní}}"
+    "chosenDays": "{count, plural, one {# deň} few {# dni} other {# dní}}",
+    "timelinePrevWeek": "Predchádzajúci týždeň",
+    "timelineNextWeek": "Ďalší týždeň"
   },
   "staffPricing": {
     "title": "Ceny",
@@ -3873,7 +3886,24 @@
         "empty": "Zatiaľ žiadne platené doplnky."
       },
       "categoriesOptional": "Kategórie (nepovinné)",
-      "categoriesHelp": "Zoskupujú doplnky v rezervačnom widgete, napr. Pohodlie alebo Vonku."
+      "categoriesHelp": "Zoskupujú doplnky v rezervačnom widgete, napr. Pohodlie alebo Vonku.",
+      "gallery": {
+        "title": "Ďalšie fotky",
+        "helper": "Až {max} ďalších fotiek pre rezervačný widget; hostia ich otvoria cez „Pozrieť fotky“. Popisy sa preložia automaticky.",
+        "add": "Pridať fotky",
+        "count": "{n} z {max}",
+        "captionPlaceholder": "Popis (nepovinný)",
+        "up": "Posunúť vyššie",
+        "down": "Posunúť nižšie",
+        "remove": "Odstrániť",
+        "saved": "Uložené",
+        "removed": "Fotka odstránená",
+        "savedTranslated": "Uložené a preložené",
+        "translateFailed": "Uložené; preklad zlyhal. Upravte popis neskôr znova.",
+        "full": "Najviac 8 fotiek.",
+        "invalid": "Použite obrázok JPEG, PNG alebo WebP.",
+        "failed": "Fotky sa nepodarilo uložiť."
+      }
     },
     "stock": {
       "title": "Sklad a dostupnosť",
@@ -4004,7 +4034,7 @@
     "pickup": "Vyzdvihnutie",
     "return": "Vrátenie",
     "estimate": "Odhadovaná cena (vrátane DPH)",
-    "pending": "Vaše dátumy sú držané 48 hodín, kým {company} posúdi vašu žiadosť. Odpoveď dostanete e-mailom.",
+    "pending": "Vaše dátumy sú držané {hold}, kým {company} posúdi vašu žiadosť. Odpoveď dostanete e-mailom.",
     "notConfirmed": "Toto ešte nie je potvrdená rezervácia.",
     "bookingNumber": "Číslo rezervácie",
     "price": "Cena (vrátane DPH)",
@@ -4022,7 +4052,7 @@
     "back": "Späť na prehľad",
     "loading": "Načítava sa…",
     "title": "Žiadosti o rezerváciu",
-    "subtitle": "Žiadosti z vášho rezervačného widgetu. Dátumy sú držané 48 hodín; potvrďte a vytvorí sa rezervácia, alebo zamietnite a dátumy sa uvoľnia.",
+    "subtitle": "Žiadosti z vášho rezervačného widgetu. Dátumy sú držané {hold}; potvrďte a vytvorí sa rezervácia, alebo zamietnite a dátumy sa uvoľnia.",
     "readOnly": "Žiadosti môžu potvrdiť alebo zamietnuť iba admini.",
     "tabs": {
       "pending": "Čakajúce",
@@ -4133,6 +4163,55 @@
     "sites": {
       "label": "Prevzatie / vrátenie",
       "oneWay": "{from} → {to} (poplatok za jednosmernú cestu {fee})"
+    },
+    "stayLinks": {
+      "title": "Osobné odkazy na kratší pobyt",
+      "helper": "Umožnite jednému hosťovi požiadať o auto na kratší termín, než je váš minimálny pobyt. Odkaz funguje raz a po zvolených dňoch sa zavrie.",
+      "new": "Nový osobný odkaz",
+      "vehicle": "Auto",
+      "pickVehicle": "Vyberte auto",
+      "pickup": "Vyzdvihnutie",
+      "return": "Vrátenie",
+      "priceNight": "Cena za noc",
+      "priceDay": "Cena za deň",
+      "guest": "Meno hosťa (pre vás)",
+      "language": "Jazyk odkazu",
+      "days": "Odkaz platí (dní)",
+      "normalNight": "Bežná cena v týchto dňoch: {price} za noc.",
+      "normalDay": "Bežná cena v týchto dňoch: {price} za deň.",
+      "minNights": "Bežný minimálny pobyt: {n} nocí.",
+      "minDays": "Bežný minimálny pobyt: {n} dní.",
+      "create": "Vytvoriť odkaz",
+      "cancelForm": "Zavrieť",
+      "created": "Odkaz je vytvorený. Pošlite ho hosťovi.",
+      "copy": "Kopírovať odkaz",
+      "copied": "Skopírované",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "done": "Hotovo",
+      "emailSubject": "Váš osobný rezervačný odkaz",
+      "shareText": "Tu je váš osobný rezervačný odkaz na dohodnutý termín: {url}",
+      "perNight": "{price} za noc",
+      "perDay": "{price} za deň",
+      "normalPrice": "bežná cena",
+      "cancel": "Zrušiť odkaz",
+      "status": {
+        "open": "Otvorený",
+        "used": "Použitý",
+        "cancelled": "Zrušený",
+        "expired": "Vypršaný"
+      },
+      "errors": {
+        "dates": "Vyberte auto a termín (vrátenie po vyzdvihnutí).",
+        "price": "Zadajte cenu alebo nechajte prázdne pre bežnú cenu.",
+        "failed": "Odkaz sa nepodarilo vytvoriť."
+      }
+    },
+    "stay": {
+      "label": "Osobný odkaz",
+      "perNight": "{price} za noc (nastavené v odkaze)",
+      "perDay": "{price} za deň (nastavené v odkaze)",
+      "normal": "bežná cena, bez minimálneho pobytu"
     }
   },
   "staffNotifications": {
@@ -5873,7 +5952,7 @@
       "enablePublic": "Zapnúť verejný widget",
       "enableHelper": "Keď je zapnutý, odkaz na vloženie nižšie zobrazí návštevníkom vášho webu živý kalendár dostupnosti.",
       "acceptRequests": "Prijímať žiadosti o rezerváciu",
-      "acceptRequestsHelper": "Hostia namiesto dopytu pošlú žiadosť o rezerváciu aj s doplnkami. Termín je blokovaný 48 hodín, kým ju potvrdíte alebo odmietnete. Keď je vypnuté, widget zobrazí formulár dopytu.",
+      "acceptRequestsHelper": "Hostia namiesto dopytu pošlú žiadosť o rezerváciu aj s doplnkami. Termín je blokovaný po dobu, ktorú zvolíte nižšie, kým ju potvrdíte alebo odmietnete. Keď je vypnuté, widget zobrazí formulár dopytu.",
       "vehicles": "Vozidlá vo widgete",
       "vehiclesHelper": "Vyberte, ktoré vozidlá hostia uvidia. Ak nevyberiete žiadne, zobrazia sa všetky.",
       "noVehicles": "Pre túto spoločnosť sa nenašli žiadne vozidlá.",
@@ -5886,7 +5965,8 @@
       "headerSubtitle": "Podnadpis hlavičky",
       "headerTitlePlaceholder": "Dostupnosť vozidiel",
       "headerSubtitlePlaceholder": "Vyberte termín a overte dostupnosť",
-      "preview": "Náhľad widgetu"
+      "preview": "Náhľad widgetu",
+      "holdLabel": "Držať dátumy"
     },
     "online": {
       "title": "Online rezervácie",
@@ -7430,15 +7510,13 @@
       "autoSend": "Posielať automaticky",
       "onNote": "Zapnuté: CamperFlow tento e-mail pošle.",
       "own": "Váš vlastný text ({lang})",
+      "how": "Ako to funguje: čo sem napíšete, sa pridá do e-mailu vyššie ako samostatný odsek a vidíte to tam hneď pri písaní. Ak to chcete zmeniť alebo odstrániť, upravte alebo zmažte text tu. Ukladá sa samo a potom sa preloží do ostatných jazykov; jazyk, ktorý upravíte ručne, zostane.",
       "ownHelp": "{count}/{max} znakov. Zobrazí sa ako samostatný odsek po úvodných riadkoch. Prázdne = nič sa nepridá. Zástupné znaky:",
-      "save": "Uložiť",
       "saving": "Ukladá sa…",
       "saved": "Uložené.",
       "saveFailed": "Nepodarilo sa uložiť. Meniť to môžu len manažéri.",
-      "translate": "Doplniť ostatné jazyky zo SK",
       "translating": "Prekladá sa…",
-      "translated": "Ostatné jazyky doplnené: skontrolujte ich a uložte.",
-      "translateFailed": "Preklad zlyhal. Skúste znova alebo ich napíšte sami.",
+      "translateFailed": "Uložené, ale preklad zlyhal. Ostatné jazyky sa nezmenili.",
       "readOn": "Posiela sa automaticky.",
       "readOff": "Vypnuté: neposiela sa automaticky.",
       "readOwn": "Váš text: {text}",
@@ -7452,7 +7530,49 @@
         "contract_copy": "Vypnuté: po podpise sa kópia neposiela; tlačidlo „Poslať zmluvu e-mailom“ ju stále pošle. Hosť by mal dostať svoju kópiu.",
         "voucher_payment": "Vypnuté: objednávky poukážok z widgetu nedostanú e-mail s platbou; pošlite údaje sami.",
         "voucher_sent": "Vypnuté: zaplatená poukážka sa sama neodošle; použite „Poslať znova“, keď chcete."
-      }
+      },
+      "savedTranslated": "Uložené. Preložené do: {langs}.",
+      "tag": {
+        "auto": "Preložené automaticky. Ak to zmeníte, vaša verzia zostane.",
+        "hand": "Upravené ručne: zostane, aj keď sa zmení druhý text.",
+        "original": "Ostatné jazyky sa prekladajú z tohto textu."
+      },
+      "translateAgain": "Znova preložiť z {lang}",
+      "whole": "Celý e-mail ({lang})",
+      "howWhole": "Ako to funguje: toto je e-mail, ktorý dostane hosť. Zmeňte, pridajte alebo zmažte akékoľvek slová. Riadky v zátvorkách ako ⟦Údaje o rezervácii⟧ sa vyplnia pre každú rezerváciu: môžete ich presunúť, ale nie zmeniť ani odstrániť. Výsledok vidíte vyššie hneď pri písaní. Ukladá sa samo a potom sa preloží do ostatných jazykov; jazyk, ktorý upravíte ručne, zostane.",
+      "loadingText": "Načítava sa text…",
+      "subjectLabel": "Predmet",
+      "bodyLabel": "Text",
+      "wholeHelp": "{count}/{max} znakov. Môžete použiť:",
+      "blockMissing": "Chýba {block}. Musí zostať v e-maile. Neuloží sa, kým nebude späť.",
+      "putBack": "Vrátiť späť",
+      "blockDoubled": "{block} je tam dvakrát: jeden zmažte. Dovtedy sa neuloží.",
+      "reset": "Obnoviť text CamperFlow",
+      "resetConfirm": "Kliknite znova: všetky jazyky sa vrátia na text CamperFlow",
+      "resetDone": "Vrátené na text CamperFlow.",
+      "readCustom": "Vlastný text firmy.",
+      "readDefault": "Text CamperFlow."
+    },
+    "blocks": {
+      "details": "Údaje o rezervácii",
+      "hold": "Termín držaný, kým sa rozhodnete",
+      "terms": "Priložené VOP",
+      "note": "Vaša poznámka",
+      "checkin": "Odkaz na check-in",
+      "payments": "Sumy a termíny platieb",
+      "bank": "Ako zaplatiť (bankové údaje alebo hotovosť)",
+      "notes": "Poznámky k zálohe a faktúre",
+      "portal": "Odkaz na stránku cesty",
+      "received": "Prijatá suma",
+      "invoice": "Poznámka k faktúre",
+      "pickup": "Dátum vyzdvihnutia",
+      "when": "Čas a miesto vyzdvihnutia",
+      "trip": "Odkaz na stránku cesty",
+      "contact": "Ako vás kontaktovať",
+      "voucher_pay": "Suma a číslo poukážky",
+      "card": "Odkaz na platbu kartou",
+      "delivery": "Ako príde poukážka",
+      "voucher": "Hodnota, platnosť a kód poukážky"
     }
   },
   "renewalReminderEmail": {
@@ -7464,5 +7584,9 @@
     "change": "Ak chcete zmeniť plán, prejsť na mesačnú platbu alebo zmeniť kartu: {url}",
     "cancel": "Ak nechcete obnovenie, otvorte ten istý odkaz a pred týmto dátumom kliknite na „Spravovať fakturáciu“. Plán potom platí do konca zaplateného roka; za aktuálny rok sa peniaze nevracajú.",
     "signature": "Tím CamperFlow"
+  },
+  "holdTime": {
+    "hours": "{n} hodín",
+    "days": "{n} dní"
   }
 }

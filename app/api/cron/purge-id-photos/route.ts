@@ -12,6 +12,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
+import { withCronRun } from '@/lib/cron/recordRun'
 import { EVIDENCE_BUCKET, ID_DOCUMENTS_BUCKET } from '@/lib/storage/evidence'
 import { ID_PHOTO_RETENTION, companyNow, isBookingFolder, isIdPhotosDue } from '@/lib/privacy/idPhotoRetention'
 
@@ -44,7 +45,7 @@ async function idPhotoPaths(sb: Service, bucket: string, companyId: string, book
   return paths
 }
 
-export async function GET(request: NextRequest) {
+async function run(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET?.trim()
   const authHeader = (request.headers.get('authorization') ?? '').trim()
   if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
@@ -102,3 +103,5 @@ export async function GET(request: NextRequest) {
   console.log(`[purge-id-photos] bookings=${cleared} files=${files} failed=${failures.length}`)
   return NextResponse.json({ bookings: cleared, files, failed: failures.length })
 }
+
+export const GET = withCronRun('purge-id-photos', run)

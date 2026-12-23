@@ -810,7 +810,8 @@
           "pending": "Oczekujący",
           "completed": "Zakończony",
           "vehicleBlock": "Zablokowany okres",
-          "staleBlock": "Nieaktualna blokada (rezerwacja istnieje): {label}"
+          "staleBlock": "Nieaktualna blokada (rezerwacja istnieje): {label}",
+          "request": "Zapytanie (wstrzymane)"
         },
         "modal": {
           "from": "Od",
@@ -826,7 +827,9 @@
         },
         "footerHint": "Podświetlona kolumna = dzisiaj · Przewiń, aby nawigować · Anulowane rezerwacje ukryte",
         "noneInWindow": "Brak rezerwacji w tym okresie.",
-        "openNearest": "Otwórz rezerwację {number} ({date}) →"
+        "openNearest": "Otwórz rezerwację {number} ({date}) →",
+        "requestLabel": "Zapytanie · {name}",
+        "requestTitle": "{name}\n{from} → {to}\nZapytanie trzyma daty jeszcze {hours} godz. Kliknij, aby otworzyć Zapytania."
       },
       "demoMode": {
         "banner": "Tryb demo — tylko przykładowe dane"
@@ -3434,7 +3437,7 @@
       "submit": "Wyślij prośbę o rezerwację",
       "submitting": "Wysyłanie…",
       "successTitle": "Prośba wysłana",
-      "successMessage": "Twoje terminy są zarezerwowane przez 48 godzin, gdy rozpatrujemy prośbę. Wysłaliśmy potwierdzenie e-mailem.",
+      "successMessage": "Twoje terminy są zarezerwowane przez {hold}, gdy rozpatrujemy prośbę. Wysłaliśmy potwierdzenie e-mailem.",
       "errors": {
         "dates_taken": "Te terminy nie są już dostępne dla tego pojazdu. Wybierz inne terminy.",
         "too_many": "Masz już u nas 2 otwarte prośby. Poczekaj na naszą odpowiedź.",
@@ -3515,7 +3518,15 @@
       "whatsIncluded": "Co zawiera?",
       "whatsIncludedHide": "Ukryj zawartość pakietu",
       "photoEnlarge": "Pokaż większe zdjęcie",
-      "photoClose": "Zamknij zdjęcie"
+      "photoClose": "Zamknij zdjęcie",
+      "stayOffer": {
+        "title": "Oferta osobista:",
+        "priceNights": "{n} nocy po {price} za noc.",
+        "priceDays": "{n} dni po {price} za dzień.",
+        "plain": "ten termin możesz zamówić tylko Ty."
+      },
+      "seePhotos": "Zobacz zdjęcia ({count})",
+      "hidePhotos": "Ukryj zdjęcia"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",
@@ -3591,7 +3602,9 @@
     "clearDates": "Wyczyść daty",
     "startAgain": "Albo kliknij dowolny dzień, aby zacząć od nowa.",
     "chosenNights": "{count, plural, one {# noc} few {# noce} other {# nocy}}",
-    "chosenDays": "{count, plural, one {# dzień} other {# dni}}"
+    "chosenDays": "{count, plural, one {# dzień} other {# dni}}",
+    "timelinePrevWeek": "Poprzedni tydzień",
+    "timelineNextWeek": "Następny tydzień"
   },
   "staffPricing": {
     "title": "Cennik",
@@ -3873,7 +3886,24 @@
         "empty": "Jeszcze brak płatnych dodatków."
       },
       "categoriesOptional": "Kategorie (opcjonalnie)",
-      "categoriesHelp": "Grupują dodatki w widżecie rezerwacji, np. Komfort lub Na zewnątrz."
+      "categoriesHelp": "Grupują dodatki w widżecie rezerwacji, np. Komfort lub Na zewnątrz.",
+      "gallery": {
+        "title": "Więcej zdjęć",
+        "helper": "Do {max} dodatkowych zdjęć w widżecie rezerwacji; goście otwierają je przez „Zobacz zdjęcia”. Podpisy tłumaczą się automatycznie.",
+        "add": "Dodaj zdjęcia",
+        "count": "{n} z {max}",
+        "captionPlaceholder": "Podpis (opcjonalnie)",
+        "up": "Przesuń wyżej",
+        "down": "Przesuń niżej",
+        "remove": "Usuń",
+        "saved": "Zapisano",
+        "removed": "Zdjęcie usunięte",
+        "savedTranslated": "Zapisano i przetłumaczono",
+        "translateFailed": "Zapisano; tłumaczenie się nie udało. Edytuj podpis później ponownie.",
+        "full": "Najwyżej 8 zdjęć.",
+        "invalid": "Użyj obrazu JPEG, PNG lub WebP.",
+        "failed": "Nie udało się zapisać zdjęć."
+      }
     },
     "stock": {
       "title": "Stan i dostępność",
@@ -4004,7 +4034,7 @@
     "pickup": "Odbiór",
     "return": "Zwrot",
     "estimate": "Szacunkowa cena (z VAT)",
-    "pending": "Twoje terminy są zarezerwowane przez 48 godzin, gdy {company} rozpatruje prośbę. Odpowiedź otrzymasz e-mailem.",
+    "pending": "Twoje terminy są zarezerwowane przez {hold}, gdy {company} rozpatruje prośbę. Odpowiedź otrzymasz e-mailem.",
     "notConfirmed": "To nie jest jeszcze potwierdzona rezerwacja.",
     "bookingNumber": "Numer rezerwacji",
     "price": "Cena (z VAT)",
@@ -4022,7 +4052,7 @@
     "back": "Powrót do panelu",
     "loading": "Ładowanie…",
     "title": "Prośby o rezerwację",
-    "subtitle": "Prośby z Twojego widżetu rezerwacji. Terminy są zarezerwowane przez 48 godzin; potwierdź, aby utworzyć rezerwację, lub odrzuć, aby zwolnić terminy.",
+    "subtitle": "Prośby z Twojego widżetu rezerwacji. Terminy są zarezerwowane przez {hold}; potwierdź, aby utworzyć rezerwację, lub odrzuć, aby zwolnić terminy.",
     "readOnly": "Tylko administratorzy mogą potwierdzać lub odrzucać prośby.",
     "tabs": {
       "pending": "Oczekujące",
@@ -4133,6 +4163,55 @@
     "sites": {
       "label": "Odbiór / zwrot",
       "oneWay": "{from} → {to} (opłata za zwrot w innym miejscu {fee})"
+    },
+    "stayLinks": {
+      "title": "Osobiste linki na krótszy pobyt",
+      "helper": "Pozwól jednemu gościowi poprosić o kampera na termin krótszy niż minimalny pobyt. Link działa raz i wygasa po wybranej liczbie dni.",
+      "new": "Nowy osobisty link",
+      "vehicle": "Kamper",
+      "pickVehicle": "Wybierz kampera",
+      "pickup": "Odbiór",
+      "return": "Zwrot",
+      "priceNight": "Cena za noc",
+      "priceDay": "Cena za dzień",
+      "guest": "Imię gościa (dla Ciebie)",
+      "language": "Język linku",
+      "days": "Link ważny (dni)",
+      "normalNight": "Zwykła cena w tych dniach: {price} za noc.",
+      "normalDay": "Zwykła cena w tych dniach: {price} za dzień.",
+      "minNights": "Zwykły minimalny pobyt: {n} nocy.",
+      "minDays": "Zwykły minimalny pobyt: {n} dni.",
+      "create": "Utwórz link",
+      "cancelForm": "Zamknij",
+      "created": "Link utworzony. Wyślij go gościowi.",
+      "copy": "Kopiuj link",
+      "copied": "Skopiowano",
+      "whatsapp": "WhatsApp",
+      "email": "E-mail",
+      "done": "Gotowe",
+      "emailSubject": "Twój osobisty link do rezerwacji",
+      "shareText": "Oto Twój osobisty link do rezerwacji na uzgodniony termin: {url}",
+      "perNight": "{price} za noc",
+      "perDay": "{price} za dzień",
+      "normalPrice": "zwykła cena",
+      "cancel": "Anuluj link",
+      "status": {
+        "open": "Otwarty",
+        "used": "Użyty",
+        "cancelled": "Anulowany",
+        "expired": "Wygasł"
+      },
+      "errors": {
+        "dates": "Wybierz kampera i termin (zwrot po odbiorze).",
+        "price": "Wpisz cenę albo zostaw puste dla zwykłej ceny.",
+        "failed": "Nie udało się utworzyć linku."
+      }
+    },
+    "stay": {
+      "label": "Osobisty link",
+      "perNight": "{price} za noc (ustawione w linku)",
+      "perDay": "{price} za dzień (ustawione w linku)",
+      "normal": "zwykła cena, bez minimalnego pobytu"
     }
   },
   "staffNotifications": {
@@ -5873,7 +5952,7 @@
       "enablePublic": "Włącz publiczny widżet",
       "enableHelper": "Po włączeniu poniższy link do osadzenia pokaże odwiedzającym Twoją stronę kalendarz dostępności na żywo.",
       "acceptRequests": "Przyjmuj prośby o rezerwację",
-      "acceptRequestsHelper": "Goście zamiast zapytania wysyłają prośbę o rezerwację z dodatkami. Termin jest blokowany na 48 godzin, aż ją potwierdzisz lub odrzucisz. Po wyłączeniu widżet pokazuje formularz zapytania.",
+      "acceptRequestsHelper": "Goście zamiast zapytania wysyłają prośbę o rezerwację z dodatkami. Termin jest blokowany na czas wybrany poniżej, aż ją potwierdzisz lub odrzucisz. Po wyłączeniu widżet pokazuje formularz zapytania.",
       "vehicles": "Pojazdy w widżecie",
       "vehiclesHelper": "Wybierz, które pojazdy widzą goście. Pozostaw wszystkie niezaznaczone, aby pokazać wszystkie pojazdy.",
       "noVehicles": "Nie znaleziono pojazdów dla tej firmy.",
@@ -5886,7 +5965,8 @@
       "headerSubtitle": "Podtytuł nagłówka",
       "headerTitlePlaceholder": "Dostępność pojazdów",
       "headerSubtitlePlaceholder": "Wybierz daty, aby sprawdzić dostępność",
-      "preview": "Podgląd widżetu"
+      "preview": "Podgląd widżetu",
+      "holdLabel": "Trzymaj terminy przez"
     },
     "online": {
       "title": "Rezerwacje online",
@@ -7430,15 +7510,13 @@
       "autoSend": "Wysyłaj automatycznie",
       "onNote": "Włączone: CamperFlow wysyła ten e-mail.",
       "own": "Twój własny tekst ({lang})",
+      "how": "Jak to działa: to, co tu wpiszesz, zostanie dodane do e-maila powyżej jako osobny akapit i widzisz to tam już podczas pisania. Aby to zmienić lub usunąć, edytuj lub skasuj tekst tutaj. Zapisuje się samo, a potem jest tłumaczone na pozostałe języki; język zmieniony ręcznie zostaje bez zmian.",
       "ownHelp": "{count}/{max} znaków. Pojawia się jako osobny akapit po pierwszych zdaniach. Puste = nic nie jest dodawane. Symbole zastępcze:",
-      "save": "Zapisz",
       "saving": "Zapisywanie…",
       "saved": "Zapisano.",
       "saveFailed": "Nie udało się zapisać. Zmieniać mogą tylko menedżerowie.",
-      "translate": "Uzupełnij inne języki z SK",
       "translating": "Tłumaczenie…",
-      "translated": "Inne języki uzupełnione: sprawdź je i zapisz.",
-      "translateFailed": "Tłumaczenie nie powiodło się. Spróbuj ponownie lub napisz je sam.",
+      "translateFailed": "Zapisano, ale tłumaczenie się nie udało. Pozostałe języki bez zmian.",
       "readOn": "Wysyłany automatycznie.",
       "readOff": "Wyłączone: nie jest wysyłany automatycznie.",
       "readOwn": "Twój tekst: {text}",
@@ -7452,7 +7530,49 @@
         "contract_copy": "Wyłączone: po podpisaniu kopia nie jest wysyłana; przycisk „Wyślij umowę e-mailem” nadal ją wysyła. Gość powinien dostać swoją kopię.",
         "voucher_payment": "Wyłączone: zamówienia bonów z widgetu nie dostają e-maila z płatnością; wyślij dane sam.",
         "voucher_sent": "Wyłączone: opłacony bon nie jest wysyłany sam; użyj „Wyślij ponownie”, gdy chcesz."
-      }
+      },
+      "savedTranslated": "Zapisano. Przetłumaczono na: {langs}.",
+      "tag": {
+        "auto": "Przetłumaczono automatycznie. Jeśli to zmienisz, Twoja wersja zostanie.",
+        "hand": "Zmienione ręcznie: zostaje, gdy zmieni się drugi tekst.",
+        "original": "Pozostałe języki są tłumaczone z tego tekstu."
+      },
+      "translateAgain": "Przetłumacz ponownie z {lang}",
+      "whole": "Cały e-mail ({lang})",
+      "howWhole": "Jak to działa: to jest e-mail, który dostaje gość. Zmieniaj, dodawaj lub usuwaj dowolne słowa. Wiersze w nawiasach, np. ⟦Szczegóły rezerwacji⟧, są uzupełniane dla każdej rezerwacji: możesz je przesuwać, ale nie zmieniać ani usuwać. Wynik widzisz powyżej już podczas pisania. Zapisuje się samo, a potem jest tłumaczone na pozostałe języki; język zmieniony ręcznie zostaje.",
+      "loadingText": "Wczytywanie tekstu…",
+      "subjectLabel": "Temat",
+      "bodyLabel": "Treść",
+      "wholeHelp": "{count}/{max} znaków. Możesz użyć:",
+      "blockMissing": "Brakuje {block}. Musi zostać w e-mailu. Nie zapisano, dopóki nie wróci.",
+      "putBack": "Przywróć",
+      "blockDoubled": "{block} jest dwa razy: usuń jeden. Do tego czasu nie zapisano.",
+      "reset": "Przywróć tekst CamperFlow",
+      "resetConfirm": "Kliknij ponownie: wszystkie języki wrócą do tekstu CamperFlow",
+      "resetDone": "Przywrócono tekst CamperFlow.",
+      "readCustom": "Własny tekst firmy.",
+      "readDefault": "Tekst CamperFlow."
+    },
+    "blocks": {
+      "details": "Szczegóły rezerwacji",
+      "hold": "Termin trzymany do Twojej decyzji",
+      "terms": "Załączony regulamin",
+      "note": "Twoja notatka",
+      "checkin": "Link do check-inu",
+      "payments": "Kwoty i terminy płatności",
+      "bank": "Jak zapłacić (dane bankowe lub gotówka)",
+      "notes": "Uwagi o kaucji i fakturze",
+      "portal": "Link do strony podróży",
+      "received": "Otrzymana kwota",
+      "invoice": "Uwaga o fakturze",
+      "pickup": "Data odbioru",
+      "when": "Godzina i miejsce odbioru",
+      "trip": "Link do strony podróży",
+      "contact": "Jak się z Tobą skontaktować",
+      "voucher_pay": "Kwota i numer vouchera",
+      "card": "Link do płatności kartą",
+      "delivery": "Jak dotrze voucher",
+      "voucher": "Wartość, ważność i kod vouchera"
     }
   },
   "renewalReminderEmail": {
@@ -7464,5 +7584,9 @@
     "change": "Aby zmienić plan, przejść na płatność miesięczną lub zmienić kartę: {url}",
     "cancel": "Jeśli nie chcesz odnowienia, otwórz ten sam link i przed tą datą kliknij „Zarządzaj rozliczeniami”. Plan działa wtedy do końca opłaconego roku; za bieżący rok nie ma zwrotu.",
     "signature": "Zespół CamperFlow"
+  },
+  "holdTime": {
+    "hours": "{n} godzin",
+    "days": "{n} dni"
   }
 }

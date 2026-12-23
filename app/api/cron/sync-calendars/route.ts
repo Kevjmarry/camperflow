@@ -11,12 +11,13 @@
  */
 
 import { createServiceClient } from "@/lib/supabase/server";
+import { withCronRun } from "@/lib/cron/recordRun";
 import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 300; // 5 min — enough for many vehicles
 
-export async function GET(request: NextRequest) {
+async function run(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET?.trim();
   const authHeader = (request.headers.get("authorization") ?? "").trim();
 
@@ -97,3 +98,5 @@ export async function GET(request: NextRequest) {
     results,
   });
 }
+
+export const GET = withCronRun('sync-calendars', run)

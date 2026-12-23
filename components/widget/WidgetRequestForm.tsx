@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
 import type { SiteChoice } from './WidgetClient'
 import { quote, localName, formatMoney, isSkippable, chargeFitsStay, discountMiss, type PricingData, type PricingDiscount } from '@/lib/booking/pricing'
-import type { RequestOptions } from '@/lib/booking/requestOptions'
+import type { RequestOptions, GalleryPhoto } from '@/lib/booking/requestOptions'
 import WidgetQuote from './WidgetQuote'
 import { termsPublicUrl } from '@/lib/legal/terms'
 import { createClient } from '@/lib/supabase/client'
@@ -15,10 +15,11 @@ import { isPayInFull } from '@/lib/booking/payInFull'
 import { postWidgetEvent } from '@/lib/widget/events'
 import { getAttribution } from '@/lib/widget/attribution'
 import { depositFor, instantApplies } from '@/lib/booking/instant'
+import { cleanHoldHours, holdPhrase } from '@/lib/booking/holdTime'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
-// holds the dates for 48 hours and emails the company and the guest.
+// holds the dates for the company's hold time (215) and emails the company and the guest.
 
 interface FormVehicle {
   id: string
@@ -65,12 +66,16 @@ const DAY_MS = 86_400_000
 
 export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange, followVehicleId }: Props) {
   const t = useTranslations('widget')
+  const tHold = useTranslations('holdTime')
   const locale = useLocale()
   const brandRgb = hexToRgb(primaryColor)
 
-  const [vehicleId, setVehicleId] = useState(vehicles.length === 1 ? vehicles[0].id : '')
-  const [pickupDate, setPickupDate] = useState('')
-  const [returnDate, setReturnDate] = useState('')
+  // Short-stay link (migration 213): its van and dates are fixed.
+  const stay = options.stayOffer ?? null
+  const hasStay = !!stay
+  const [vehicleId, setVehicleId] = useState(stay?.vehicleId ?? (vehicles.length === 1 ? vehicles[0].id : ''))
+  const [pickupDate, setPickupDate] = useState(stay?.pickupDate ?? '')
+  const [returnDate, setReturnDate] = useState(stay?.returnDate ?? '')
   // Preselected extras (migration 112) start ticked; required ones can't be removed.
   const [extras, setExtras] = useState<Record<string, number>>(() =>
     Object.fromEntries(options.extras.filter((x) => x.default_selected || x.required).map((x) => [x.catalog_extra_id, 1])))
@@ -90,6 +95,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [termsAccepted, setTermsAccepted] = useState(false) // T&C (migration 105): never pre-ticked
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+  const [holdHours, setHoldHours] = useState(48) // the company's hold time (215), from the API
   const [submittedTest, setSubmittedTest] = useState(false) // sent through the staff test link (176)
   const [fellBack, setFellBack] = useState(false) // instant booking: card payment unavailable, sent as a request (190)
   const [error, setError] = useState('')
@@ -127,15 +133,15 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   }, [vehicleId, pickupDate, returnDate])
 
   // Phone, several vans: the van picked above the calendar is the form's van too.
-  useEffect(() => { if (followVehicleId) setVehicleId(followVehicleId) }, [followVehicleId])
+  useEffect(() => { if (followVehicleId && !hasStay) setVehicleId(followVehicleId) }, [followVehicleId, hasStay])
 
   useEffect(() => {
-    if (prefill == null) return
+    if (prefill == null || hasStay) return
     setVehicleId(prefill.vehicleId)
     setPickupDate(prefill.pickupDate)
     setReturnDate(prefill.returnDate ?? '')
     if (!prefill.returnDate && !prefill.quiet) setTimeout(() => returnInputRef.current?.focus(), 100)
-  }, [prefill])
+  }, [prefill, hasStay])
 
   const extraName = (id: string) => {
     const e = options.extras.find((x) => x.catalog_extra_id === id) ?? options.rule_names?.[id]
@@ -263,6 +269,38 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       <img src={photoUrl(path)} alt="" style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }} />
     </button>
   )
+  // Migration 212: "See photos (n)" opens a swipeable row of the item's gallery right here in the
+  // step (no pop-up: the widget sits in a website frame). Spans only, so it can sit inside a label.
+  const [openGallery, setOpenGallery] = useState<string | null>(null)
+  const gallery = (key: string, list: GalleryPhoto[] | undefined, testId: string) => {
+    if (!list?.length) return null
+    const open = openGallery === key
+    return (
+      // minWidth 0 / width 100%: the photo row scrolls inside the form instead of widening it (iPhone).
+      <span style={{ display: 'block', minWidth: 0, width: '100%', maxWidth: '100%' }}>
+        <button type="button" data-testid={`${testId}-toggle`} aria-expanded={open}
+          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpenGallery(open ? null : key) }}
+          style={{ padding: 0, border: 'none', background: 'none', color: `rgb(${brandRgb})`, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
+          {open ? t('request.hidePhotos') : t('request.seePhotos', { count: list.length })}
+        </button>
+        {open && (
+          <span data-testid={testId} onClick={(e) => { e.preventDefault(); e.stopPropagation() }}
+            style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '6px 0', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', WebkitOverflowScrolling: 'touch' }}>
+            {list.map((g) => {
+              const caption = localName(g.caption_i18n ?? null, locale)
+              return (
+                <span key={g.path} data-testid={`${testId}-photo`} style={{ display: 'block', flex: '0 0 auto', width: 'min(260px, 75vw)', scrollSnapAlign: 'start' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
+                  <img src={photoUrl(g.path)} alt={caption || ''} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+                  {caption && <span data-testid={`${testId}-caption`} style={{ display: 'block', fontSize: 12, color: '#555', marginTop: 4 }}>{caption}</span>}
+                </span>
+              )
+            })}
+          </span>
+        )}
+      </span>
+    )
+  }
   // Extras grouped by the company's categories (in their order), uncategorised last.
   const categories = options.categories ?? []
   const extraGroups = [
@@ -391,6 +429,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           rebookCode: options.rebook?.code ?? null, // returning-guest discount (migration 125)
           discountCode: codeDiscount?.code ?? null, // discount code (migration 173), checked again by the API
           voucherCode: voucher?.code ?? null, // gift voucher (migration 182), checked again by the database
+          stayToken: stay?.token ?? null, // short-stay link (213): checked by the API, closed by this request
           testToken, // staff test link (176): checked by the API; the request is marked TEST and not emailed
           attribution: getAttribution(), // where the request came from (158); kept only if the company allows it
           instant: instantOn, // instant booking (189): the API checks again and returns the payment link
@@ -404,6 +443,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       } else if (res.ok) {
         setSubmitted(true)
         setSubmittedTest(data.test === true)
+        setHoldHours(cleanHoldHours(data.holdHours))
         setFellBack(data.instantFallback === true)
         // A staff test request is not a real lead: no "request sent" event for the website's analytics.
         if (data.test !== true) postWidgetEvent('request_sent', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate, value: data.estimatedTotal, currency: data.currency })
@@ -446,7 +486,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         borderRadius: 8, fontSize: 14, color: '#282828', lineHeight: 1.6,
       }}>
         <div style={{ fontWeight: 600, marginBottom: 4, fontSize: 15 }}>{t('request.successTitle')}</div>
-        {submittedTest ? <span data-testid="request-success-test">{t('request.testSuccess')}</span> : t('request.successMessage')}
+        {submittedTest ? <span data-testid="request-success-test">{t('request.testSuccess')}</span> : t('request.successMessage', { hold: holdPhrase(tHold, holdHours) })}
         {fellBack && <div data-testid="instant-fallback" style={{ marginTop: 8, fontSize: 13 }}>{t('instant.fallback')}</div>}
       </div>
     )
@@ -474,7 +514,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       {t(`request.steps.${key}`)}
     </h3>
   )
-  const stepBox: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 16, padding: 16, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fff' }
+  const stepBox: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 16, padding: 16, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fff', minWidth: 0 }
 
   return (
     <form onSubmit={handleSubmit} className="wf-grid" noValidate data-testid="request-form">
@@ -503,12 +543,22 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
 
       <section style={stepBox} data-testid="wf-section-trip">
       {stepHead('trip')}
+      {stay && (
+        <p data-testid="stay-offer" style={{ margin: 0, padding: '8px 12px', borderRadius: 8, background: `rgb(${brandRgb} / 0.08)`, border: `1px solid rgb(${brandRgb} / 0.30)`, fontSize: 14 }}>
+          <strong>{t('request.stayOffer.title')}</strong>{' '}
+          {stay.unitPrice != null && pricing
+            ? t(pricing.unit === 'day' ? 'request.stayOffer.priceDays' : 'request.stayOffer.priceNights', {
+                n: Math.round((Date.parse(stay.returnDate) - Date.parse(stay.pickupDate)) / 86_400_000) + (pricing.unit === 'day' ? 1 : 0),
+                price: money(stay.unitPrice) })
+            : t('request.stayOffer.plain')}
+        </p>
+      )}
       {vehicles.length > 1 && (
         <div>
           <label htmlFor="wf-vehicle" style={LABEL_STYLE}>
             {t('enquiry.vehicleLabel')} <span style={{ color: '#ef4444' }}>*</span>
           </label>
-          <select id="wf-vehicle" value={vehicleId} onChange={e => setVehicleId(e.target.value)} style={{ ...INPUT_STYLE, cursor: 'pointer' }} required>
+          <select id="wf-vehicle" value={vehicleId} onChange={e => setVehicleId(e.target.value)} style={{ ...INPUT_STYLE, cursor: 'pointer' }} required disabled={!!stay}>
             <option value="">{t('enquiry.vehiclePlaceholder')}</option>
             {vehicles.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
@@ -520,7 +570,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           <label htmlFor="wf-pickup" style={LABEL_STYLE}>
             {t('enquiry.pickupLabel')} <span style={{ color: '#ef4444' }}>*</span>
           </label>
-          <input id="wf-pickup" type="date" min={today || undefined} value={pickupDate} style={INPUT_STYLE} required
+          <input id="wf-pickup" type="date" min={today || undefined} value={pickupDate} style={INPUT_STYLE} required readOnly={!!stay}
             onChange={e => { setPickupDate(e.target.value); if (returnDate && e.target.value >= returnDate) setReturnDate('') }} />
         </div>
         <div style={{ flex: '1 1 160px' }}>
@@ -528,7 +578,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             {t('enquiry.returnLabel')} <span style={{ color: '#ef4444' }}>*</span>
           </label>
           <input id="wf-return" ref={returnInputRef} type="date" min={pickupDate || today || undefined} value={returnDate}
-            onChange={e => setReturnDate(e.target.value)} style={INPUT_STYLE} required />
+            onChange={e => setReturnDate(e.target.value)} style={INPUT_STYLE} required readOnly={!!stay} />
         </div>
       </div>
 
@@ -555,7 +605,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       {stepHead('extras')}
 
       {visiblePackages.length > 0 && (
-        <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+        <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
           <legend style={sectionTitle}>{t('request.packageTitle')}</legend>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <label style={{ display: 'flex', gap: 8, fontSize: 14, cursor: 'pointer' }}>
@@ -568,7 +618,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
               const hasPhotos = !!p.photo_path || p.items.some(i => partPhoto(i.catalog_extra_id))
               const panelOpen = openIncluded === p.id
               return (
-                <div key={p.id} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div key={p.id} style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
                 <label data-unavailable={packageOut(p.id) ? 'true' : 'false'}
                   style={{ display: 'flex', gap: 8, fontSize: 14, cursor: packageOut(p.id) && chosenPackage !== p.id ? 'not-allowed' : 'pointer', alignItems: 'flex-start', opacity: packageOut(p.id) ? 0.6 : 1 }}>
                   <input type="radio" name="wf-package" id={`wf-package-${p.id}`} data-testid={`package-${p.id}`}
@@ -585,6 +635,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                   </span>
                 </label>
                 {p.photo_path && bigPhoto(`p:${p.id}`, p.photo_path)}
+                {p.gallery?.length ? <span style={{ display: 'block', marginLeft: 26, minWidth: 0, maxWidth: 'calc(100% - 26px)' }}>{gallery(`gp:${p.id}`, p.gallery, `package-gallery-${p.id}`)}</span> : null}
                 {hasPhotos && (
                   <button type="button" data-testid={`package-included-${p.id}`} aria-expanded={panelOpen}
                     onClick={() => setOpenIncluded(panelOpen ? null : p.id)}
@@ -648,7 +699,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       )}
 
       {visibleExtras.length > 0 && (
-        <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+        <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
           <legend style={sectionTitle}>{t('request.extrasTitle')}</legend>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {extraGroups.map(g => (
@@ -665,11 +716,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                       data-blocked={blocked ? 'true' : 'false'} data-included={inc > 0 ? String(inc) : undefined}
                       style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, opacity: blocked ? 0.6 : 1 }}>
                       {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 48, `extra-photo-${x.catalog_extra_id}`)}
-                      <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14, flex: 1 }}>
+                      <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14, flex: 1, minWidth: 0 }}>
                         {extraNames[x.catalog_extra_id]}
                         {x.per_person && <span style={{ fontSize: 12, color: '#888' }}> · {t('request.perGuest')}</span>}
                         {desc && <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{desc}</span>}
                         {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
+                        {gallery(`gx:${x.catalog_extra_id}`, x.gallery, `extra-gallery-${x.catalog_extra_id}`)}
                         {inc > 0 && chosenPackageRow && (
                           <span data-testid={`extra-included-${x.catalog_extra_id}`} style={{ display: 'block', fontSize: 12, color: '#15803d', fontWeight: 600 }}>
                             {t('request.includedIn', { name: localName(chosenPackageRow.name_i18n, locale) })}

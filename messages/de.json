@@ -810,7 +810,8 @@
           "pending": "Ausstehend",
           "completed": "Abgeschlossen",
           "vehicleBlock": "Gesperrter Zeitraum",
-          "staleBlock": "Veraltete Sperre (Buchung vorhanden): {label}"
+          "staleBlock": "Veraltete Sperre (Buchung vorhanden): {label}",
+          "request": "Anfrage (reserviert)"
         },
         "modal": {
           "from": "Von",
@@ -826,7 +827,9 @@
         },
         "footerHint": "Hervorgehobene Spalte = Heute · Scrollen zum Navigieren · Stornierte Buchungen ausgeblendet",
         "noneInWindow": "Keine Buchungen in diesem Zeitraum.",
-        "openNearest": "Buchung {number} öffnen ({date}) →"
+        "openNearest": "Buchung {number} öffnen ({date}) →",
+        "requestLabel": "Anfrage · {name}",
+        "requestTitle": "{name}\n{from} → {to}\nAnfrage hält die Daten noch {hours} Std. Klicken öffnet Anfragen."
       },
       "demoMode": {
         "banner": "Demo-Modus – nur Beispieldaten"
@@ -3434,7 +3437,7 @@
       "submit": "Buchungsanfrage senden",
       "submitting": "Wird gesendet…",
       "successTitle": "Anfrage gesendet",
-      "successMessage": "Ihre Daten werden 48 Stunden lang reserviert, während wir Ihre Anfrage prüfen. Wir haben Ihnen eine Bestätigung per E-Mail gesendet.",
+      "successMessage": "Ihre Daten werden {hold} lang reserviert, während wir Ihre Anfrage prüfen. Wir haben Ihnen eine Bestätigung per E-Mail gesendet.",
       "errors": {
         "dates_taken": "Diese Daten sind für dieses Fahrzeug leider nicht mehr frei. Bitte wählen Sie andere Daten.",
         "too_many": "Sie haben bereits 2 offene Anfragen bei uns. Bitte warten Sie auf unsere Antwort.",
@@ -3515,7 +3518,15 @@
       "whatsIncluded": "Was ist enthalten?",
       "whatsIncludedHide": "Inhalt ausblenden",
       "photoEnlarge": "Größeres Foto zeigen",
-      "photoClose": "Foto schließen"
+      "photoClose": "Foto schließen",
+      "stayOffer": {
+        "title": "Persönliches Angebot:",
+        "priceNights": "{n} Nächte zu {price} pro Nacht.",
+        "priceDays": "{n} Tage zu {price} pro Tag.",
+        "plain": "diese Daten können nur Sie anfragen."
+      },
+      "seePhotos": "Fotos ansehen ({count})",
+      "hidePhotos": "Fotos ausblenden"
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",
@@ -3591,7 +3602,9 @@
     "clearDates": "Daten löschen",
     "startAgain": "Oder tippen Sie auf einen beliebigen Tag, um neu zu beginnen.",
     "chosenNights": "{count, plural, one {# Nacht} other {# Nächte}}",
-    "chosenDays": "{count, plural, one {# Tag} other {# Tage}}"
+    "chosenDays": "{count, plural, one {# Tag} other {# Tage}}",
+    "timelinePrevWeek": "Vorherige Woche",
+    "timelineNextWeek": "Nächste Woche"
   },
   "staffPricing": {
     "title": "Preise",
@@ -3873,7 +3886,24 @@
         "empty": "Noch keine kostenpflichtigen Extras."
       },
       "categoriesOptional": "Kategorien (optional)",
-      "categoriesHelp": "Gruppieren die Extras im Buchungs-Widget, z. B. Komfort oder Outdoor."
+      "categoriesHelp": "Gruppieren die Extras im Buchungs-Widget, z. B. Komfort oder Outdoor.",
+      "gallery": {
+        "title": "Weitere Fotos",
+        "helper": "Bis zu {max} weitere Fotos für das Buchungs-Widget; Gäste öffnen sie über „Fotos ansehen“. Bildtexte werden automatisch übersetzt.",
+        "add": "Fotos hinzufügen",
+        "count": "{n} von {max}",
+        "captionPlaceholder": "Bildtext (optional)",
+        "up": "Nach oben",
+        "down": "Nach unten",
+        "remove": "Entfernen",
+        "saved": "Gespeichert",
+        "removed": "Foto entfernt",
+        "savedTranslated": "Gespeichert und übersetzt",
+        "translateFailed": "Gespeichert; die Übersetzung ist fehlgeschlagen. Bildtext später erneut bearbeiten.",
+        "full": "Höchstens 8 Fotos.",
+        "invalid": "Verwenden Sie ein JPEG-, PNG- oder WebP-Bild.",
+        "failed": "Die Fotos konnten nicht gespeichert werden."
+      }
     },
     "stock": {
       "title": "Bestand und Verfügbarkeit",
@@ -4004,7 +4034,7 @@
     "pickup": "Abholung",
     "return": "Rückgabe",
     "estimate": "Geschätzter Preis (inkl. MwSt.)",
-    "pending": "Ihre Daten werden 48 Stunden lang reserviert, während {company} Ihre Anfrage prüft. Sie erhalten eine Antwort per E-Mail.",
+    "pending": "Ihre Daten werden {hold} lang reserviert, während {company} Ihre Anfrage prüft. Sie erhalten eine Antwort per E-Mail.",
     "notConfirmed": "Dies ist noch keine bestätigte Buchung.",
     "bookingNumber": "Buchungsnummer",
     "price": "Preis (inkl. MwSt.)",
@@ -4022,7 +4052,7 @@
     "back": "Zurück zum Dashboard",
     "loading": "Wird geladen…",
     "title": "Buchungsanfragen",
-    "subtitle": "Anfragen aus Ihrem Buchungs-Widget. Die Daten sind 48 Stunden reserviert; bestätigen Sie, um die Buchung anzulegen, oder lehnen Sie ab, um die Daten freizugeben.",
+    "subtitle": "Anfragen aus Ihrem Buchungs-Widget. Die Daten sind {hold} reserviert; bestätigen Sie, um die Buchung anzulegen, oder lehnen Sie ab, um die Daten freizugeben.",
     "readOnly": "Nur Admins können Anfragen bestätigen oder ablehnen.",
     "tabs": {
       "pending": "Offen",
@@ -4133,6 +4163,55 @@
     "sites": {
       "label": "Abholung / Rückgabe",
       "oneWay": "{from} → {to} (Einweggebühr {fee})"
+    },
+    "stayLinks": {
+      "title": "Persönliche Links für kürzere Aufenthalte",
+      "helper": "Lassen Sie einen Gast ein Fahrzeug für kürzere Daten als Ihren Mindestaufenthalt anfragen. Der Link gilt einmal und schließt nach den gewählten Tagen.",
+      "new": "Neuer persönlicher Link",
+      "vehicle": "Fahrzeug",
+      "pickVehicle": "Fahrzeug wählen",
+      "pickup": "Abholung",
+      "return": "Rückgabe",
+      "priceNight": "Preis pro Nacht",
+      "priceDay": "Preis pro Tag",
+      "guest": "Name des Gastes (für Sie)",
+      "language": "Sprache des Links",
+      "days": "Link gilt (Tage)",
+      "normalNight": "Normaler Preis für diese Daten: {price} pro Nacht.",
+      "normalDay": "Normaler Preis für diese Daten: {price} pro Tag.",
+      "minNights": "Normaler Mindestaufenthalt: {n} Nächte.",
+      "minDays": "Normaler Mindestaufenthalt: {n} Tage.",
+      "create": "Link erstellen",
+      "cancelForm": "Schließen",
+      "created": "Link erstellt. Senden Sie ihn dem Gast.",
+      "copy": "Link kopieren",
+      "copied": "Kopiert",
+      "whatsapp": "WhatsApp",
+      "email": "E-Mail",
+      "done": "Fertig",
+      "emailSubject": "Ihr persönlicher Buchungslink",
+      "shareText": "Hier ist Ihr persönlicher Buchungslink für die vereinbarten Daten: {url}",
+      "perNight": "{price} pro Nacht",
+      "perDay": "{price} pro Tag",
+      "normalPrice": "normaler Preis",
+      "cancel": "Link stornieren",
+      "status": {
+        "open": "Offen",
+        "used": "Benutzt",
+        "cancelled": "Storniert",
+        "expired": "Abgelaufen"
+      },
+      "errors": {
+        "dates": "Fahrzeug und Daten wählen (Rückgabe nach Abholung).",
+        "price": "Preis eingeben oder leer lassen für den normalen Preis.",
+        "failed": "Der Link konnte nicht erstellt werden."
+      }
+    },
+    "stay": {
+      "label": "Persönlicher Link",
+      "perNight": "{price} pro Nacht (im Link festgelegt)",
+      "perDay": "{price} pro Tag (im Link festgelegt)",
+      "normal": "normaler Preis, ohne Mindestaufenthalt"
     }
   },
   "staffNotifications": {
@@ -5873,7 +5952,7 @@
       "enablePublic": "Öffentliches Widget aktivieren",
       "enableHelper": "Wenn aktiviert, zeigt der Einbettungslink unten Ihren Website-Besuchern einen Live-Verfügbarkeitskalender.",
       "acceptRequests": "Buchungsanfragen annehmen",
-      "acceptRequestsHelper": "Gäste senden statt einer Anfrage eine Buchungsanfrage mit Extras. Die Daten werden 48 Stunden reserviert, bis Sie bestätigen oder ablehnen. Wenn aus, zeigt das Widget das Anfrageformular.",
+      "acceptRequestsHelper": "Gäste senden statt einer Anfrage eine Buchungsanfrage mit Extras. Die Daten werden für die unten gewählte Zeit reserviert, bis Sie bestätigen oder ablehnen. Wenn aus, zeigt das Widget das Anfrageformular.",
       "vehicles": "Fahrzeuge im Widget",
       "vehiclesHelper": "Wählen Sie, welche Fahrzeuge Gäste sehen. Lassen Sie alle leer, um alle Fahrzeuge zu zeigen.",
       "noVehicles": "Für dieses Unternehmen wurden keine Fahrzeuge gefunden.",
@@ -5886,7 +5965,8 @@
       "headerSubtitle": "Untertitel der Kopfzeile",
       "headerTitlePlaceholder": "Fahrzeugverfügbarkeit",
       "headerSubtitlePlaceholder": "Daten wählen, um die Verfügbarkeit anzufragen",
-      "preview": "Widget-Vorschau"
+      "preview": "Widget-Vorschau",
+      "holdLabel": "Daten reservieren für"
     },
     "online": {
       "title": "Online-Buchung",
@@ -7430,15 +7510,13 @@
       "autoSend": "Automatisch senden",
       "onNote": "Ein: CamperFlow sendet diese E-Mail.",
       "own": "Ihr eigener Text ({lang})",
+      "how": "So funktioniert es: Was Sie hier schreiben, wird oben als eigener Absatz in die E-Mail eingefügt, und Sie sehen es dort schon beim Tippen. Zum Ändern oder Entfernen bearbeiten oder löschen Sie den Text hier. Es wird automatisch gespeichert und dann in die anderen Sprachen übersetzt; eine Sprache, die Sie von Hand ändern, bleibt erhalten.",
       "ownHelp": "{count}/{max} Zeichen. Erscheint als eigener Absatz nach den ersten Zeilen. Leer = nichts wird hinzugefügt. Platzhalter:",
-      "save": "Speichern",
       "saving": "Wird gespeichert…",
       "saved": "Gespeichert.",
       "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern.",
-      "translate": "Andere Sprachen aus SK ausfüllen",
       "translating": "Wird übersetzt…",
-      "translated": "Andere Sprachen ausgefüllt: bitte prüfen, dann speichern.",
-      "translateFailed": "Übersetzung fehlgeschlagen. Erneut versuchen oder selbst schreiben.",
+      "translateFailed": "Gespeichert, aber die Übersetzung ist fehlgeschlagen. Die anderen Sprachen wurden nicht geändert.",
       "readOn": "Wird automatisch gesendet.",
       "readOff": "Ausgeschaltet: wird nicht automatisch gesendet.",
       "readOwn": "Ihr Text: {text}",
@@ -7452,7 +7530,49 @@
         "contract_copy": "Aus: Keine Kopie nach der Unterschrift; die Schaltfläche „Vertrag per E-Mail“ sendet sie weiterhin. Gäste sollten ihre eigene Kopie erhalten.",
         "voucher_payment": "Aus: Gutscheinbestellungen aus dem Widget erhalten keine Zahlungs-E-Mail; senden Sie die Daten selbst.",
         "voucher_sent": "Aus: Ein bezahlter Gutschein wird nicht von selbst gesendet; nutzen Sie „Erneut senden“, wenn Sie möchten."
-      }
+      },
+      "savedTranslated": "Gespeichert. Übersetzt in: {langs}.",
+      "tag": {
+        "auto": "Automatisch übersetzt. Wenn Sie es ändern, bleibt Ihre Version.",
+        "hand": "Von Hand geändert: bleibt, wenn sich der andere Text ändert.",
+        "original": "Die anderen Sprachen werden aus diesem Text übersetzt."
+      },
+      "translateAgain": "Erneut aus {lang} übersetzen",
+      "whole": "Die ganze E-Mail ({lang})",
+      "howWhole": "So funktioniert es: Das ist die E-Mail, die Ihr Gast bekommt. Ändern, ergänzen oder löschen Sie beliebige Wörter. Zeilen in Klammern wie ⟦Buchungsdaten⟧ werden für jede Buchung ausgefüllt: Sie können sie verschieben, aber nicht ändern oder entfernen. Das Ergebnis sehen Sie oben schon beim Tippen. Es wird automatisch gespeichert und dann in die anderen Sprachen übersetzt; eine Sprache, die Sie von Hand ändern, bleibt erhalten.",
+      "loadingText": "Text wird geladen…",
+      "subjectLabel": "Betreff",
+      "bodyLabel": "Text",
+      "wholeHelp": "{count}/{max} Zeichen. Verwendbar:",
+      "blockMissing": "{block} fehlt. Es muss in der E-Mail bleiben. Nicht gespeichert, bis es wieder da ist.",
+      "putBack": "Wieder einfügen",
+      "blockDoubled": "{block} ist doppelt: löschen Sie eins. Bis dahin nicht gespeichert.",
+      "reset": "CamperFlow-Text wiederherstellen",
+      "resetConfirm": "Erneut klicken: alle Sprachen gehen zum CamperFlow-Text zurück",
+      "resetDone": "Zurück zum CamperFlow-Text.",
+      "readCustom": "Eigener Text der Firma.",
+      "readDefault": "CamperFlow-Text."
+    },
+    "blocks": {
+      "details": "Buchungsdaten",
+      "hold": "Termin reserviert, bis Sie entscheiden",
+      "terms": "AGB angehängt",
+      "note": "Ihre Notiz",
+      "checkin": "Check-in-Link",
+      "payments": "Beträge und Fälligkeiten",
+      "bank": "Wie bezahlen (Bankdaten oder bar)",
+      "notes": "Hinweise zu Kaution und Rechnung",
+      "portal": "Link zur Reiseseite",
+      "received": "Erhaltener Betrag",
+      "invoice": "Hinweis zur Rechnung",
+      "pickup": "Abholdatum",
+      "when": "Abholzeit und -ort",
+      "trip": "Link zur Reiseseite",
+      "contact": "Wie man Sie erreicht",
+      "voucher_pay": "Gutscheinbetrag und -nummer",
+      "card": "Link zur Kartenzahlung",
+      "delivery": "Wie der Gutschein zugestellt wird",
+      "voucher": "Gutscheinwert, Gültigkeit und Code"
     }
   },
   "renewalReminderEmail": {
@@ -7464,5 +7584,9 @@
     "change": "Tarif ändern, auf monatliche Abrechnung wechseln oder Karte aktualisieren: {url}",
     "cancel": "Wenn Sie keine Verlängerung möchten, öffnen Sie denselben Link und klicken Sie vor diesem Datum auf „Abrechnung verwalten“. Der Tarif läuft dann bis zum Ende des bezahlten Jahres; für das laufende Jahr gibt es keine Erstattung.",
     "signature": "Ihr CamperFlow-Team"
+  },
+  "holdTime": {
+    "hours": "{n} Stunden",
+    "days": "{n} Tage"
   }
 }

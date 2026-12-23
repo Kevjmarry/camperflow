@@ -11,6 +11,9 @@ on:
   push:
     branches: ['live-check/**']
   workflow_dispatch:
+  # 2026-12-22: also right after every production release (tests/live/app-smoke.spec.ts checks the
+  # live app itself; read-only, Alpine demo only).
+  deployment_status:
 
 permissions:
   contents: read
@@ -18,6 +21,9 @@ permissions:
 
 jobs:
   live:
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Production')
     runs-on: ubuntu-24.04
     container:
       image: mcr.microsoft.com/playwright:v1.60.0-noble
@@ -42,13 +48,13 @@ jobs:
             test-results-live/
           retention-days: 14
       - name: Alert on failure (morning run)
-        if: ${{ failure() && github.event_name == 'schedule' }}
+        if: ${{ failure() && (github.event_name == 'schedule' || github.event_name == 'deployment_status') }}
         uses: actions/github-script@v7
         with:
           script: |
-            const title = 'Live widget check failed (epicvans.sk)';
+            const title = 'Live check failed (epicvans.sk widgets / app.camperflow.io)';
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const body = `The morning check of the booking widgets on epicvans.sk failed.\n\nRun, with the report and screenshots: ${run}`;
+            const body = `The live check (${context.eventName === 'schedule' ? 'morning run' : 'after a production release'}) of the epicvans.sk widgets and app.camperflow.io failed.\n\nRun, with the report and screenshots: ${run}`;
             const open = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'live-check' });
             const same = open.data.find((i) => i.title === title);
             if (same) await github.rest.issues.createComment({ ...context.repo, issue_number: same.number, body });

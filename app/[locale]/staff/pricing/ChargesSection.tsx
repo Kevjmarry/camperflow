@@ -8,6 +8,7 @@ import { locales, type Locale } from "@/i18n";
 import { fillTranslations, hasOtherLanguages, pickSource } from "@/lib/i18n/autoTranslate";
 import TranslationStatus from "@/components/staff/TranslationStatus";
 import ExtraPhotoEditor from "@/components/staff/ExtraPhotoEditor";
+import PhotoGalleryEditor from "@/components/staff/PhotoGalleryEditor";
 import { useConfirm } from "@/components/ui/useConfirm";
 
 // Booking system PR 2: fees, priced extras and packages (migration 094).
@@ -447,6 +448,9 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
           <p className="helper-text" style={{ margin: "0 0 var(--space-2)" }}>{t("packagePhotoHelper")}</p>
           <ExtraPhotoEditor companyId={companyId} extraId={d.id} photoPath={d.photoPath} isAdmin={isAdmin} table="booking_charges"
             onChanged={(path) => set({ photoPath: path })} />
+          <div style={{ marginTop: "var(--space-3)" }}>
+            <PhotoGalleryEditor companyId={companyId} ownerId={d.id} table="booking_charges" isAdmin={isAdmin} uiLang={uiLang} />
+          </div>
         </div>
       )}
 

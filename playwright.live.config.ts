@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Live widget check (2026-12-21): read-only, against the real site epicvans.sk and the live
+// Live checks (2026-12-21; app smoke test 2026-12-22): read-only, against the real site epicvans.sk and the live
 // widget on app.camperflow.io. Nothing is sent: every widget send is blocked in the spec.
 // Run by .github/workflows/live-widget-check.yml; not part of the e2e suite (playwright.config.ts).
 export default defineConfig({
