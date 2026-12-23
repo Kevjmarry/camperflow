@@ -234,8 +234,9 @@ test.describe('with the demo company', () => {
     await page.goto(`/${LOCALE}/staff/bookings/${bookingId}`);
     const box = page.getByTestId('booking-sites');
     await expect(box).toHaveAttribute('data-return', siteA, { timeout: 30_000 });
-    // The cards sit in the "Money" group.
-    await expect(page.getByTestId('booking-group-money').getByTestId('booking-sites')).toHaveCount(1);
+    // The card sits in its own "Pickup & return" group above Money (settings audit fix 10).
+    await expect(page.getByTestId('booking-group-sites').getByTestId('booking-sites')).toHaveCount(1);
+    await expect(page.getByTestId('booking-group-money').getByTestId('booking-sites')).toHaveCount(0);
     await expect(box.getByTestId('booking-sites-van-elsewhere')).toHaveCount(0); // the van's home is A, pickup A
     await box.getByTestId('booking-sites-edit').click();
     await box.getByTestId('booking-sites-pickup').selectOption(siteB);

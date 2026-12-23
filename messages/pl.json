@@ -379,6 +379,7 @@
     "filter": {
       "statusLabel": "Status:",
       "all": "Wszystkie",
+      "active": "Aktywne (nadchodzące + w wynajmie)",
       "pending": "Oczekujące",
       "confirmed": "Potwierdzone",
       "onRent": "W wynajmie",
@@ -392,8 +393,6 @@
       "dateToLabel": "Do:",
       "searchPlaceholder": "Szukaj po nazwie, nr rez.…",
       "clearFilters": "Wyczyść filtry",
-      "activeOnly": "Tylko aktywne",
-      "completedOnly": "Tylko zakończone",
       "hideCancelled": "Ukryj anulowane",
       "showBlocks": "Pokaż okresy blokady"
     },
@@ -1531,6 +1530,7 @@
       "more": "Przypomnienia, płatność i notatki wewnętrzne",
       "whatsappGreeting": "Dzień dobry {name}, w sprawie rezerwacji {number}:",
       "actionsHint": "↓ przechodzi do tej części strony · ▾ otwiera panel (stuknij ponownie, aby zamknąć)",
+      "groupSites": "Odbiór i zwrot",
       "groupMoney": "Pieniądze",
       "groupGuest": "Od gościa"
     }
@@ -4279,6 +4279,12 @@
       "no_price": "Nie utworzono wezwania do zapłaty: rezerwacja nie ma ceny. Dodaj cenę w rezerwacji i tam wyślij wezwanie do pierwszej płatności.",
       "failed": "Nie udało się utworzyć wezwania do pierwszej płatności. Utwórz je w rezerwacji (Płatności).",
       "not_emailed": "Wezwanie do pierwszej płatności zostało utworzone, ale nie wysłane e-mailem (e-mail z wezwaniem do zapłaty jest wyłączony albo brak e-maila gościa)."
+    },
+    "hold": {
+      "label": "Trzymaj terminy przez",
+      "help": "Nowe prośby blokują kampera na tyle czasu, potem wygasają.",
+      "saved": "Zapisano.",
+      "saveFailed": "Nie udało się zapisać. Spróbuj ponownie."
     }
   },
   "staffNotifications": {
@@ -6062,7 +6068,8 @@
       "headerTitlePlaceholder": "Dostępność pojazdów",
       "headerSubtitlePlaceholder": "Wybierz daty, aby sprawdzić dostępność",
       "preview": "Podgląd widżetu",
-      "holdLabel": "Trzymaj terminy przez"
+      "holdReadOnly": "Prośby trzymają terminy przez {hold}.",
+      "holdChange": "Zmień w Prośbach o rezerwację"
     },
     "online": {
       "title": "Rezerwacje online",
@@ -7319,6 +7326,160 @@
           "tip": "Bony podarunkowe: sprzedane, wykorzystane i jeszcze należne.",
           "more": "Dwa pliki CSV dla księgowej: bony sprzedane i bony wykorzystane."
         }
+      },
+      "customers": {
+        "filters": {
+          "tip": "Filtry: powracający goście, rodzina, osoby bez e-maila.",
+          "more": "Filtrem szybko znajdziesz grupę, np. wszystkich, którzy wynajęli dwa razy."
+        },
+        "card": {
+          "tip": "Jeden klient: podróże, kontakt i notatki.",
+          "more": "Otwórz klienta, aby zobaczyć wszystkie podróże, stan kampera po nich i oznaczyć go jako rodzinę lub „nie kontaktować”."
+        },
+        "offer": {
+          "tip": "Wyślij ofertę wybranym klientom.",
+          "more": "Zaznacz klientów, napisz jeden e-mail (także ze zdjęciem), a CamperFlow wyśle go każdemu z nich."
+        },
+        "import": {
+          "tip": "Import klientów z arkusza.",
+          "more": "Wgraj starą listę klientów raz; duplikaty są łączone po e-mailu i telefonie."
+        }
+      },
+      "vehicle": {
+        "status": {
+          "tip": "Obecny stan kampera.",
+          "more": "Wolny, w wynajmie, w serwisie lub sprzedany. Kampera w serwisie nie da się zarezerwować."
+        },
+        "edit": {
+          "tip": "Edytuj kampera: nazwa, zdjęcia, cena, kaucja, import kalendarza.",
+          "more": "Wszystko o samym kamperze zmienia się na jego stronie edycji."
+        },
+        "compliance": {
+          "tip": "Dokumenty i terminy: przegląd, ubezpieczenie, winieta.",
+          "more": "CamperFlow przypomni, zanim termin minie."
+        },
+        "issues": {
+          "tip": "Uszkodzenia i usterki zgłoszone w tym kamperze.",
+          "more": "Problemy z checklist trafiają tutaj; po naprawie oznacz je jako naprawione."
+        },
+        "calendar": {
+          "tip": "Link do kalendarza dla innych stron (iCal).",
+          "more": "Wklej ten link w Booking.com, Airbnb lub Kalendarzu Google, aby widziały, kiedy kamper jest zajęty."
+        }
+      },
+      "availability": {
+        "form": {
+          "tip": "Dodaj czas, kiedy nie możesz pracować.",
+          "more": "Wybierz dni (lub część dnia) i dodaj notatkę. Jeśli firma wymaga zatwierdzenia, potwierdzi to menedżer."
+        },
+        "mine": {
+          "tip": "Twoje wolne.",
+          "more": "Jeśli plany się zmienią, anuluj wpis tutaj."
+        },
+        "month": {
+          "tip": "Miesiąc w skrócie.",
+          "more": "Menedżerowie widzą tu cały zespół, żeby zadania trafiały do wolnych osób."
+        }
+      },
+      "team": {
+        "add": {
+          "tip": "Dodaj członka zespołu.",
+          "more": "Dostanie e-mail do ustawienia hasła. Wybierz, co może robić: zarządzać, sprzątać, prace mechaniczne."
+        },
+        "approval": {
+          "tip": "Czy wolne wymaga zgody menedżera?",
+          "more": "Włączone: nowe wolne czeka na zatwierdzenie. Wyłączone: liczy się od razu."
+        },
+        "availability": {
+          "tip": "Kto kiedy jest wolny.",
+          "more": "Otwiera kalendarz zespołu z wolnym wszystkich."
+        }
+      },
+      "addons": {
+        "widget": {
+          "tip": "Widget rezerwacji na Twoją stronę.",
+          "more": "Wybierz, które kampery pokazuje i czy goście mogą wysłać prośbę o rezerwację."
+        },
+        "embed": {
+          "tip": "Kod do wstawienia widgetu na stronę.",
+          "more": "Skopiuj go dla webmastera albo wyślij mu link do ustawienia strony."
+        },
+        "rules": {
+          "tip": "Jak daleko naprzód goście mogą rezerwować i minimalny pobyt.",
+          "more": "Te zasady dotyczą tylko widgetu; personel zawsze może zarezerwować."
+        },
+        "review": {
+          "tip": "Prośby o opinię po podróży.",
+          "more": "Zadowoleni goście trafiają na Twoją stronę opinii Google. Tekst wiadomości jest w Wiadomościach dla gości."
+        }
+      },
+      "notifications": {
+        "device": {
+          "tip": "Push na tym telefonie lub komputerze.",
+          "more": "Włącz raz na każdym urządzeniu; wyślij test, by sprawdzić."
+        },
+        "my": {
+          "tip": "O czym chcesz dostawać powiadomienia.",
+          "more": "Zaznacz tylko to, co ważne; każdą grupę można zwinąć."
+        },
+        "quiet": {
+          "tip": "Godziny ciszy: brak push w nocy.",
+          "more": "Powiadomienia w tym czasie poczekają do końca ciszy."
+        },
+        "company": {
+          "tip": "Menedżerowie: kto w zespole dostaje które powiadomienie.",
+          "more": "Jedna tabela na temat: zaznacz, które grupy osób dostają każde powiadomienie. Jeden przycisk Zapisz na dole."
+        }
+      },
+      "messages": {
+        "sender": {
+          "tip": "Adres e-mail, który goście widzą jako nadawcę.",
+          "more": "Zweryfikuj raz własny adres, by e-maile do gości przychodziły od Twojej firmy."
+        },
+        "langs": {
+          "tip": "Zobacz każdą wiadomość w każdym języku.",
+          "more": "Goście dostają wiadomość w swoim języku."
+        },
+        "row": {
+          "tip": "Jedna wiadomość dla gościa: wł./wył., czas i tekst razem.",
+          "more": "Otwórz ją, by zmienić tekst lub ją wyłączyć; podgląd pokazuje, co dostanie gość."
+        }
+      },
+      "billing": {
+        "plan": {
+          "tip": "Twój plan CamperFlow i okres próbny.",
+          "more": "Plan zależy od liczby kamperów. Płać miesięcznie lub rocznie."
+        },
+        "addons": {
+          "tip": "Dodatki: Rezerwacje online i Umowy cyfrowe.",
+          "more": "Dodatek kupisz tutaj; jego ustawienia są w Ustawieniach dodatków."
+        },
+        "invoices": {
+          "tip": "Twoje faktury od CamperFlow.",
+          "more": "Pobierz je dla księgowego."
+        }
+      },
+      "newBooking": {
+        "dates": {
+          "tip": "Daty i godziny odbioru i zwrotu.",
+          "more": "Cena i wolne kampery aktualizują się przy wyborze dat."
+        },
+        "van": {
+          "tip": "Który kamper.",
+          "more": "Jeśli kamper jest wtedy zajęty lub zablokowany, pojawi się ostrzeżenie."
+        },
+        "sites": {
+          "tip": "Miejsce odbioru i zwrotu.",
+          "more": "Inne miejsce zwrotu może dodać opłatę za podróż w jedną stronę."
+        },
+        "guest": {
+          "tip": "Imię i kontakt gościa.",
+          "more": "Wpisz e-mail lub telefon byłego klienta, a dane się uzupełnią."
+        },
+        "submit": {
+          "tip": "Utwórz rezerwację.",
+          "more": "Od razu pojawi się w Operacjach i w kalendarzu."
+        }
       }
     }
   },
@@ -8084,6 +8245,10 @@
       "vanDeposit": {
         "title": "Własna kaucja pojazdu",
         "words": "kaucja pojazd edycja"
+      },
+      "requestHold": {
+        "title": "Czas trzymania prośby",
+        "words": "trzymaj terminy wygaśnięcie prośba"
       }
     }
   }

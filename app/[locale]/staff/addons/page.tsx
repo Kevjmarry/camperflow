@@ -133,7 +133,6 @@ export default function AddonsPage() {
         .update({
           widget_public_enabled:    widgetPublicEnabled,
           booking_requests_enabled: bookingRequestsEnabled,
-          request_hold_hours:       requestHoldHours,
           widget_vehicle_ids:       widgetVehicleIds.length > 0 ? widgetVehicleIds : null,
           widget_request_email:     widgetRequestEmail.trim() || null,
           widget_show_header:       widgetShowHeader,
@@ -337,22 +336,11 @@ export default function AddonsPage() {
                       {ta("widget.acceptRequestsHelper")}
                       {!onlineBookingEnabled && " Part of the Online booking add-on, which is not enabled for this company."}
                     </p>
-                    {/* 215: how long a request holds its dates */}
-                    <label style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)", marginTop: "var(--space-2)", marginLeft: "calc(16px + var(--space-3))", fontSize: "14px", color: "rgb(var(--text))" }}>
-                      {ta("widget.holdLabel")}
-                      <select
-                        className="input"
-                        data-testid="request-hold-hours"
-                        value={requestHoldHours}
-                        onChange={(e) => setRequestHoldHours(Number(e.target.value))}
-                        disabled={!isAdmin || !onlineBookingEnabled}
-                        style={{ width: "auto", minHeight: 36 }}
-                      >
-                        {[24, 48, 72, 120, 168].map((h) => (
-                          <option key={h} value={h}>{holdPhrase(tHold, h)}</option>
-                        ))}
-                      </select>
-                    </label>
+                    {/* 215: how long a request holds its dates. Settings audit fix 10: set on Requests, shown here read-only. */}
+                    <p data-testid="request-hold-readonly" className="helper-text" style={{ marginTop: "var(--space-2)", marginLeft: "calc(16px + var(--space-3))" }}>
+                      {ta("widget.holdReadOnly", { hold: holdPhrase(tHold, requestHoldHours) })}{" "}
+                      <a data-testid="request-hold-requests-link" href={`/${locale}/staff/requests#request-hold-time`} style={{ color: "rgb(var(--brand))", fontWeight: 600 }}>{ta("widget.holdChange")}</a>
+                    </p>
                   </div>
 
                   {/* Vehicle selection */}

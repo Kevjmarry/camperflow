@@ -85,7 +85,7 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
   { id: 'quietHours', path: '/settings/notifications', hash: 'notifications-quiet', kind: 'setting', where: ['staff.nav.notifications'], en: 'quiet hours night do not disturb' },
   { id: 'companyNotifications', path: '/settings/notifications', hash: 'notifications-company', kind: 'setting', manager: true, where: ['staff.nav.notifications'], en: 'who gets which notification company notifications staff alerts audience' },
   { id: 'reviewFunnel', path: '/addons', hash: 'addons-review', kind: 'setting', manager: true, where: ['staff.nav.addons'], en: 'reviews add-on google reviews rating feedback add-on' },
-  { id: 'widget', path: '/addons', hash: 'addons-widget', kind: 'setting', manager: true, where: ['staff.nav.addons'], en: 'booking widget website calendar availability request hold time' },
+  { id: 'widget', path: '/addons', hash: 'addons-widget', kind: 'setting', manager: true, where: ['staff.nav.addons'], en: 'booking widget website calendar availability' },
   { id: 'widgetEmbed', path: '/addons', hash: 'addons-embed', kind: 'setting', manager: true, where: ['staff.nav.addons'], en: 'widget code for your website embed code iframe link' },
   { id: 'bookingRules', path: '/addons', hash: 'addons-booking-rules', kind: 'setting', manager: true, where: ['staff.nav.addons'], en: 'booking window and minimum stay months ahead minimum nights test link' },
   { id: 'websiteSetup', path: '/addons', hash: 'website-setup', kind: 'setting', manager: true, where: ['staff.nav.addons'], en: 'website setup link webmaster web developer link' },
@@ -94,6 +94,7 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
   { id: 'planAddons', path: '/settings/billing', hash: 'your-plan-addons', kind: 'setting', manager: true, where: ['staff.nav.billing'], en: 'buy add-ons digital contracts online booking complete' },
   { id: 'invoices', path: '/settings/billing', hash: 'billing-invoices', kind: 'setting', manager: true, where: ['staff.nav.billing'], en: 'camperflow invoices invoices payment method card' },
   { id: 'bankImport', path: '/reports', hash: 'payments-tools', kind: 'setting', manager: true, where: ['staff.nav.reports'], en: 'bank import and payments export bank statement import export csv received' },
+  { id: 'requestHold', path: '/requests', hash: 'request-hold-time', kind: 'setting', manager: true, where: ['staff.nav.requests'], en: 'request hold time hold dates expire request widget' },
   { id: 'timeOffApproval', path: '/team', hash: 'time-off-approval', kind: 'setting', manager: true, where: ['staff.nav.team'], en: 'time off needs approval approve staff holiday leave' },
 ]
 

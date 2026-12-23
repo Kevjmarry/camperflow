@@ -51,11 +51,21 @@ test('rules: one tour per page (locale ignored); starts by itself only when on a
   expect(tourFor('/en/staff/operations')?.id).toBe('operations');
   expect(tourFor('/en/staff/bookings')?.id).toBe('bookings');
   expect(tourFor('/pl/staff/bookings/0b8c6c9e-1d2f-4e3a-9b4c-5d6e7f8a9b0c')?.id).toBe('booking');
-  expect(tourFor('/en/staff/bookings/new')).toBeNull();
+  expect(tourFor('/en/staff/bookings/new')?.id).toBe('newBooking'); // settings audit fix 10
   expect(tourFor('/en/staff/bookings/import')).toBeNull();
   expect(tourFor('/en/staff/requests')?.id).toBe('requests');
   expect(tourFor('/en/staff/reports')?.id).toBe('reports');
-  expect(tourFor('/en/staff/customers')).toBeNull();
+  // Settings audit fix 10: the pages that had no tour.
+  expect(tourFor('/en/staff/customers')?.id).toBe('customers');
+  expect(tourFor('/en/staff/customers/0b8c6c9e-1d2f-4e3a-9b4c-5d6e7f8a9b0c')).toBeNull();
+  expect(tourFor('/en/staff/vehicles/0b8c6c9e-1d2f-4e3a-9b4c-5d6e7f8a9b0c')?.id).toBe('vehicle');
+  expect(tourFor('/en/staff/vehicles/0b8c6c9e-1d2f-4e3a-9b4c-5d6e7f8a9b0c/edit')).toBeNull();
+  expect(tourFor('/en/staff/availability')?.id).toBe('availability');
+  expect(tourFor('/en/staff/team')?.id).toBe('team');
+  expect(tourFor('/en/staff/addons')?.id).toBe('addons');
+  expect(tourFor('/en/staff/settings/notifications')?.id).toBe('notifications');
+  expect(tourFor('/en/staff/settings/messages')?.id).toBe('messages');
+  expect(tourFor('/en/staff/settings/billing')?.id).toBe('billing');
   const company = tourFor('/de/staff/company');
   expect(shouldAutoStart({ loaded: true, enabled: true, seen: [] }, company)).toBe(true);
   expect(shouldAutoStart({ loaded: true, enabled: true, seen: ['company'] }, company)).toBe(false);
@@ -178,8 +188,21 @@ test('"Turn the helper off" is remembered; ? → "Show tips for this page" still
   await expect.poll(async () => (await state()).enabled, { timeout: 15_000 }).toBe(true);
 });
 
+test('new tours (settings audit fix 10): Team starts its tour by itself and points at the time-off rule', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/team`);
+  const helper = page.getByTestId('helper');
+  await expect(helper).toHaveAttribute('data-tour', 'team', { timeout: 60_000 });
+  await expect(page.getByTestId('helper-tip')).toHaveText(/team member/i);
+  await page.getByTestId('helper-next').click();
+  await expect(page.getByTestId('helper-tip')).toHaveText(/time off/i, { timeout: 15_000 });
+  await page.getByTestId('helper-skip').click();
+  await expect(helper).toHaveCount(0);
+  await expect.poll(async () => (await state()).seen, { timeout: 15_000 }).toContain('team');
+});
+
 test('a page without a tour says so in the ? menu', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/customers`);
+  // Customers got a tour in settings audit fix 10; the bookings import page still has none.
+  await page.goto(`/${LOCALE}/staff/bookings/import`);
   await expect(helperButton(page)).toBeVisible({ timeout: 60_000 });
   await helperButton(page).click();
   await expect(page.locator('[data-testid="helper-replay"]:visible')).toBeDisabled();

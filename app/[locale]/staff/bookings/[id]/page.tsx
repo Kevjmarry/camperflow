@@ -1537,11 +1537,16 @@ export default function BookingDetailPage() {
           <div id="booking-contract" style={{ scrollMarginTop: 80, ...flashStyle('booking-contract') }}>
             <ContractCard bookingId={booking.id} showLocked />
           </div>
-          {/* Money: sites and one-way fee, extras, price, payments (Kevin 2026-12-17: grouped under one heading). */}
+          {/* Pickup & return (settings audit fix 10): the sites (194) and their one-way fee get their own heading above Money.
+              The group hides itself when the company has one site (BookingSites renders nothing). */}
+          <section className="booking-group" data-testid="booking-group-sites">
+          <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupSites")}</h2>
+          <BookingSites bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
+          </section>
+
+          {/* Money: extras, price, payments (Kevin 2026-12-17: grouped under one heading). */}
           <section className="booking-group" data-testid="booking-group-money">
           <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupMoney")}</h2>
-          {/* Locations (194): pickup and return sites; staff can change them here. */}
-          <BookingSites bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
           <FreeStayCard companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true}

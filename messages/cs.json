@@ -379,6 +379,7 @@
     "filter": {
       "statusLabel": "Stav:",
       "all": "Vše",
+      "active": "Aktivní (nadcházející + v pronájmu)",
       "pending": "Čekající",
       "confirmed": "Potvrzená",
       "onRent": "Pronajatá",
@@ -392,8 +393,6 @@
       "dateToLabel": "Do:",
       "searchPlaceholder": "Hledat dle jména, čísla rezervace…",
       "clearFilters": "Vymazat filtry",
-      "activeOnly": "Pouze aktivní",
-      "completedOnly": "Pouze dokončené",
       "hideCancelled": "Skrýt zrušené",
       "showBlocks": "Zobrazit blokovaná období"
     },
@@ -1531,6 +1530,7 @@
       "more": "Připomínky, platba a interní poznámky",
       "whatsappGreeting": "Dobrý den {name}, k vaší rezervaci {number}:",
       "actionsHint": "↓ přejde na danou část stránky · ▾ otevře panel (dalším klepnutím se zavře)",
+      "groupSites": "Převzetí a vrácení",
       "groupMoney": "Peníze",
       "groupGuest": "Od hosta"
     }
@@ -4279,6 +4279,12 @@
       "no_price": "Výzva k úhradě nebyla vytvořena: rezervace nemá cenu. Doplňte cenu v rezervaci a tam pošlete výzvu k první platbě.",
       "failed": "Výzvu k první platbě se nepodařilo vytvořit. Vytvořte ji v rezervaci (Platby).",
       "not_emailed": "Výzva k první platbě je vytvořená, ale nebyla poslána e-mailem (e-mail s výzvou k platbě je vypnutý nebo chybí e-mail hosta)."
+    },
+    "hold": {
+      "label": "Držet termíny",
+      "help": "Nové žádosti blokují dodávku takto dlouho, pak vyprší.",
+      "saved": "Uloženo.",
+      "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
     }
   },
   "staffNotifications": {
@@ -6062,7 +6068,8 @@
       "headerTitlePlaceholder": "Dostupnost vozidel",
       "headerSubtitlePlaceholder": "Vyberte termín a ověřte dostupnost",
       "preview": "Náhled widgetu",
-      "holdLabel": "Držet termíny"
+      "holdReadOnly": "Žádosti drží termíny {hold}.",
+      "holdChange": "Změnit v Žádostech o rezervaci"
     },
     "online": {
       "title": "Online rezervace",
@@ -7319,6 +7326,160 @@
           "tip": "Dárkové poukazy: prodané, použité a ještě dlužné.",
           "more": "Dva CSV soubory pro účetní: prodané a použité poukazy."
         }
+      },
+      "customers": {
+        "filters": {
+          "tip": "Filtry: vracející se hosté, rodina, lidé bez e-mailu.",
+          "more": "Filtrem rychle najdete skupinu, například každého, kdo si půjčil dvakrát."
+        },
+        "card": {
+          "tip": "Jeden klient: cesty, kontakt a poznámky.",
+          "more": "Otevřete klienta a uvidíte všechny cesty, stav dodávky po nich a můžete ho označit jako rodinu nebo nekontaktovat."
+        },
+        "offer": {
+          "tip": "Pošlete nabídku vybraným klientům.",
+          "more": "Označte klienty, napište jeden e-mail (i s obrázkem) a CamperFlow ho pošle každému z nich."
+        },
+        "import": {
+          "tip": "Import klientů z tabulky.",
+          "more": "Starý seznam klientů nahrajte jednou; duplicity se spárují podle e-mailu a telefonu."
+        }
+      },
+      "vehicle": {
+        "status": {
+          "tip": "Aktuální stav dodávky.",
+          "more": "Volná, v pronájmu, v servisu nebo prodaná. Dodávku v servisu nelze rezervovat."
+        },
+        "edit": {
+          "tip": "Upravit dodávku: název, fotky, cena, záloha, import kalendáře.",
+          "more": "Vše o samotné dodávce se mění na její stránce úprav."
+        },
+        "compliance": {
+          "tip": "Doklady a termíny: STK, pojištění, dálniční známka.",
+          "more": "CamperFlow vám připomene termín dříve, než vyprší."
+        },
+        "issues": {
+          "tip": "Poškození a závady hlášené na této dodávce.",
+          "more": "Problémy z checklistů se zobrazí zde; po opravě je označte jako vyřešené."
+        },
+        "calendar": {
+          "tip": "Odkaz na kalendář pro jiné stránky (iCal).",
+          "more": "Vložte tento odkaz do Booking.com, Airbnb nebo Google Kalendáře, aby viděly, kdy je dodávka obsazená."
+        }
+      },
+      "availability": {
+        "form": {
+          "tip": "Přidejte čas, kdy nemůžete pracovat.",
+          "more": "Vyberte dny (nebo část dne) a přidejte poznámku. Pokud firma vyžaduje schválení, potvrdí ho manažer."
+        },
+        "mine": {
+          "tip": "Vaše volno.",
+          "more": "Pokud se plány změní, záznam zde zrušte."
+        },
+        "month": {
+          "tip": "Měsíc na jeden pohled.",
+          "more": "Manažeři zde vidí celý tým, aby úkoly dostali lidé, kteří jsou volní."
+        }
+      },
+      "team": {
+        "add": {
+          "tip": "Přidat člena týmu.",
+          "more": "Dostane e-mail k nastavení hesla. Vyberte, co smí dělat: spravovat, uklízet, mechanické práce."
+        },
+        "approval": {
+          "tip": "Vyžaduje volno schválení manažera?",
+          "more": "Zapnuto: nové volno čeká na schválení manažerem. Vypnuto: platí hned."
+        },
+        "availability": {
+          "tip": "Kdo je kdy volný.",
+          "more": "Otevře týmový kalendář s volnem všech."
+        }
+      },
+      "addons": {
+        "widget": {
+          "tip": "Rezervační widget pro váš web.",
+          "more": "Vyberte, které dodávky zobrazí a zda hosté mohou poslat žádost o rezervaci."
+        },
+        "embed": {
+          "tip": "Kód pro vložení widgetu na váš web.",
+          "more": "Zkopírujte ho webdesignérovi nebo mu pošlete odkaz na nastavení webu."
+        },
+        "rules": {
+          "tip": "Jak dopředu mohou hosté rezervovat a minimální pobyt.",
+          "more": "Tato pravidla platí jen pro widget; personál může rezervovat vždy."
+        },
+        "review": {
+          "tip": "Žádosti o recenzi po cestě.",
+          "more": "Spokojení hosté jsou posláni na vaši stránku recenzí Google. Text zprávy je ve Zprávách pro hosty."
+        }
+      },
+      "notifications": {
+        "device": {
+          "tip": "Push na tomto telefonu nebo počítači.",
+          "more": "Zapněte jednou na každém zařízení; pošlete test, zda přijde."
+        },
+        "my": {
+          "tip": "O čem chcete dostávat zprávy.",
+          "more": "Označte jen to, co je pro vás důležité; každá skupina se dá sbalit."
+        },
+        "quiet": {
+          "tip": "Tiché hodiny: v noci žádné push.",
+          "more": "Push v této době počkají, až tiché hodiny skončí."
+        },
+        "company": {
+          "tip": "Manažeři: kdo v týmu dostane které upozornění.",
+          "more": "Jedna tabulka na téma: označte, které skupiny lidí dostanou každé upozornění. Jedno tlačítko Uložit dole."
+        }
+      },
+      "messages": {
+        "sender": {
+          "tip": "E-mailová adresa, kterou hosté vidí jako odesílatele.",
+          "more": "Jednou ověřte vlastní adresu, aby e-maily hostům chodily od vaší firmy."
+        },
+        "langs": {
+          "tip": "Podívejte se na každou zprávu v každém jazyce.",
+          "more": "Hosté dostanou zprávu ve svém jazyce."
+        },
+        "row": {
+          "tip": "Jedna zpráva pro hosta: zapnutí, čas a text spolu.",
+          "more": "Otevřete ji a změňte text nebo ji vypněte; náhled ukáže, co host dostane."
+        }
+      },
+      "billing": {
+        "plan": {
+          "tip": "Váš plán CamperFlow a zkušební doba.",
+          "more": "Plán závisí na počtu dodávek. Platíte měsíčně nebo ročně."
+        },
+        "addons": {
+          "tip": "Doplňky: Online rezervace a Digitální smlouvy.",
+          "more": "Doplněk koupíte zde; jeho nastavení je v Nastavení doplňků."
+        },
+        "invoices": {
+          "tip": "Vaše faktury od CamperFlow.",
+          "more": "Stáhněte si je pro účetního."
+        }
+      },
+      "newBooking": {
+        "dates": {
+          "tip": "Data a časy převzetí a vrácení.",
+          "more": "Cena a volné dodávky se aktualizují při výběru dat."
+        },
+        "van": {
+          "tip": "Která dodávka.",
+          "more": "Pokud je dodávka tehdy obsazená nebo blokovaná, zobrazí se upozornění."
+        },
+        "sites": {
+          "tip": "Místo převzetí a vrácení.",
+          "more": "Jiné místo vrácení může přidat poplatek za jednosměrnou cestu."
+        },
+        "guest": {
+          "tip": "Jméno a kontakt hosta.",
+          "more": "Zadejte e-mail nebo telefon bývalého klienta a údaje se doplní."
+        },
+        "submit": {
+          "tip": "Vytvořit rezervaci.",
+          "more": "Hned se zobrazí v Provozu a v kalendáři."
+        }
       }
     }
   },
@@ -8084,6 +8245,10 @@
       "vanDeposit": {
         "title": "Vlastní kauce vozidla",
         "words": "kauce vozidlo úprava"
+      },
+      "requestHold": {
+        "title": "Doba držení žádosti",
+        "words": "držet termíny vypršení žádost"
       }
     }
   }

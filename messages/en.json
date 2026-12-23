@@ -379,6 +379,7 @@
     "filter": {
       "statusLabel": "Status:",
       "all": "All",
+      "active": "Active (upcoming + on rent)",
       "pending": "Pending",
       "confirmed": "Confirmed",
       "onRent": "On rent",
@@ -392,8 +393,6 @@
       "dateToLabel": "To:",
       "searchPlaceholder": "Search by name, booking #…",
       "clearFilters": "Clear filters",
-      "activeOnly": "Active only",
-      "completedOnly": "Completed only",
       "hideCancelled": "Hide cancelled",
       "showBlocks": "Show blocked periods"
     },
@@ -1531,6 +1530,7 @@
       "more": "Reminders, payment & internal notes",
       "whatsappGreeting": "Hi {name}, about your booking {number}:",
       "actionsHint": "↓ jumps to that part of the page · ▾ opens a panel (tap again to close)",
+      "groupSites": "Pickup & return",
       "groupMoney": "Money",
       "groupGuest": "From the guest"
     }
@@ -4279,6 +4279,12 @@
       "no_price": "No payment request was created: the booking has no price. Add the price on the booking, then request the first payment there.",
       "failed": "The first payment request could not be created. Create it on the booking (Payments).",
       "not_emailed": "The first payment request was created but not e-mailed (the payment request e-mail is switched off, or there is no guest e-mail)."
+    },
+    "hold": {
+      "label": "Hold dates for",
+      "help": "New requests block the van for this long; then they expire.",
+      "saved": "Saved.",
+      "saveFailed": "Could not save. Try again."
     }
   },
   "staffNotifications": {
@@ -6062,7 +6068,8 @@
       "headerTitlePlaceholder": "Vehicle Availability",
       "headerSubtitlePlaceholder": "Select dates to request availability",
       "preview": "Preview widget",
-      "holdLabel": "Hold dates for"
+      "holdReadOnly": "Requests hold their dates for {hold}.",
+      "holdChange": "Change on Booking requests"
     },
     "online": {
       "title": "Online booking",
@@ -7319,6 +7326,160 @@
           "tip": "Gift vouchers: sold, used and still owed.",
           "more": "Two CSV files for your accountant: vouchers sold and vouchers used."
         }
+      },
+      "customers": {
+        "filters": {
+          "tip": "Filters: returning guests, families, people with no e-mail.",
+          "more": "Use a filter to find a group fast, for example everyone who rented twice."
+        },
+        "card": {
+          "tip": "One client: trips, contact details and notes.",
+          "more": "Open a client to see every trip, the van condition they left, and to mark them as family or do-not-contact."
+        },
+        "offer": {
+          "tip": "Send an offer to the clients you pick.",
+          "more": "Tick clients, write one e-mail (with a picture if you like) and CamperFlow sends it to each of them."
+        },
+        "import": {
+          "tip": "Import clients from a spreadsheet.",
+          "more": "Bring your old client list in once; duplicates are matched by e-mail and phone."
+        }
+      },
+      "vehicle": {
+        "status": {
+          "tip": "The van's status right now.",
+          "more": "Available, on rent, in service or sold. A van in service can't be booked."
+        },
+        "edit": {
+          "tip": "Edit the van: name, photos, price, deposit, calendar import.",
+          "more": "Everything about the van itself is changed on its edit page."
+        },
+        "compliance": {
+          "tip": "Documents and dates: inspection, insurance, vignette.",
+          "more": "CamperFlow reminds you before a date runs out."
+        },
+        "issues": {
+          "tip": "Damage and faults reported on this van.",
+          "more": "Issues from checklists land here; mark them fixed when the van is repaired."
+        },
+        "calendar": {
+          "tip": "Calendar link for other sites (iCal).",
+          "more": "Paste this link into Booking.com, Airbnb or Google Calendar so they see when the van is taken."
+        }
+      },
+      "availability": {
+        "form": {
+          "tip": "Add time when you can't work.",
+          "more": "Pick the days (or part of a day) and add a note. If your company asks for approval, a manager confirms it."
+        },
+        "mine": {
+          "tip": "Your time off.",
+          "more": "Cancel an entry here if your plans change."
+        },
+        "month": {
+          "tip": "The month at a glance.",
+          "more": "Managers see the whole team here, so jobs go to people who are free."
+        }
+      },
+      "team": {
+        "add": {
+          "tip": "Add a team member.",
+          "more": "They get an e-mail to set a password. Pick what they may do: manage, clean, mechanical jobs."
+        },
+        "approval": {
+          "tip": "Does time off need a manager's approval?",
+          "more": "On: new time off waits until a manager approves it. Off: it counts straight away."
+        },
+        "availability": {
+          "tip": "Who is free when.",
+          "more": "Opens the team calendar with everyone's time off."
+        }
+      },
+      "addons": {
+        "widget": {
+          "tip": "The booking widget for your website.",
+          "more": "Choose which vans it shows and whether guests can send a booking request."
+        },
+        "embed": {
+          "tip": "The code to put the widget on your website.",
+          "more": "Copy it to your web designer, or send them the website setup link."
+        },
+        "rules": {
+          "tip": "How far ahead guests can book, and the minimum stay.",
+          "more": "These rules apply to the widget only; staff can always book anything."
+        },
+        "review": {
+          "tip": "Review requests after a trip.",
+          "more": "Happy guests are sent to your Google review page. The message text is on Guest messages."
+        }
+      },
+      "notifications": {
+        "device": {
+          "tip": "Push on this phone or computer.",
+          "more": "Turn it on once per device; send a test to check it arrives."
+        },
+        "my": {
+          "tip": "What you want to hear about.",
+          "more": "Tick only what matters to you; each group folds away."
+        },
+        "quiet": {
+          "tip": "Quiet hours: no push at night.",
+          "more": "Pushes in this time wait until the quiet hours end."
+        },
+        "company": {
+          "tip": "Managers: who in the team gets each alert.",
+          "more": "One table per topic: tick which groups of people get each alert. One Save button at the bottom."
+        }
+      },
+      "messages": {
+        "sender": {
+          "tip": "The e-mail address guests see as the sender.",
+          "more": "Verify your own address once, so guest e-mails come from your company."
+        },
+        "langs": {
+          "tip": "See each message in every language.",
+          "more": "Guests get the message in their own language."
+        },
+        "row": {
+          "tip": "One guest message: on/off, timing and text together.",
+          "more": "Open it to change the words or switch it off; the preview shows what the guest gets."
+        }
+      },
+      "billing": {
+        "plan": {
+          "tip": "Your CamperFlow plan and trial.",
+          "more": "The plan follows how many vans you have. Pay monthly or yearly."
+        },
+        "addons": {
+          "tip": "Add-ons: Online booking and Digital contracts.",
+          "more": "Buy an add-on here; its settings are on Add-on settings."
+        },
+        "invoices": {
+          "tip": "Your invoices from CamperFlow.",
+          "more": "Download them for your accountant."
+        }
+      },
+      "newBooking": {
+        "dates": {
+          "tip": "Pickup and return dates and times.",
+          "more": "The price and free vans update as you pick the dates."
+        },
+        "van": {
+          "tip": "Which van.",
+          "more": "A warning shows if the van is already taken or blocked then."
+        },
+        "sites": {
+          "tip": "Pickup and return place.",
+          "more": "A different return place can add a one-way fee."
+        },
+        "guest": {
+          "tip": "The guest's name and contact.",
+          "more": "Type an e-mail or phone of a past client and their details fill in."
+        },
+        "submit": {
+          "tip": "Create the booking.",
+          "more": "It appears on Operations and in the calendar straight away."
+        }
       }
     }
   },
@@ -8039,7 +8200,7 @@
       },
       "widget": {
         "title": "Booking widget",
-        "words": "website calendar availability request hold time"
+        "words": "website calendar availability"
       },
       "widgetEmbed": {
         "title": "Widget code for your website",
@@ -8084,6 +8245,10 @@
       "vanDeposit": {
         "title": "A van's own deposit",
         "words": "deposit per vehicle van edit security deposit"
+      },
+      "requestHold": {
+        "title": "Request hold time",
+        "words": "hold dates expire request widget"
       }
     }
   }

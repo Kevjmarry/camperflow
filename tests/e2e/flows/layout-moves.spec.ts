@@ -44,7 +44,7 @@ test('booking page: price and payments under "Money"; a heading only over a grou
   await expect(money.getByTestId('booking-agreed-price')).toBeVisible({ timeout: 30_000 });
   // Each group either shows its heading over at least one card, or isn't shown at all.
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
-  for (const id of ['booking-group-money', 'booking-group-guest']) {
+  for (const id of ['booking-group-sites', 'booking-group-money', 'booking-group-guest']) {
     const state = await page.getByTestId(id).evaluate((el) => ({
       shown: getComputedStyle(el).display !== 'none',
       cards: [...el.children].filter((c) => !c.classList.contains('booking-group-title')).length,
