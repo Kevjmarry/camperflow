@@ -2384,8 +2384,8 @@
       "open": "Otwórz Regulamin i umowy najmu"
     },
     "seeAlsoPricing": {
-      "text": "Walutę, pokazywanie cen i skalę anulacji ustawisz w Cennik → Zasady.",
-      "link": "Otwórz Cennik → Zasady"
+      "text": "Walutę, pokazywanie cen i skalę anulacji ustawisz w Cennik → Waluta i anulacja.",
+      "link": "Otwórz Cennik → Waluta i anulacja"
     },
     "guestMessagesLink": "Wiadomości dla gości: wszystko, co dostają goście"
   },
@@ -3240,7 +3240,7 @@
       "discount": {
         "title": "Rabat dla powracających gości",
         "off": "Rabat dla powracających gości jest wyłączony.",
-        "turnOn": "Ustaw go w Cennik → Zasady",
+        "turnOn": "Ustaw go w Cennik → Rabaty",
         "none": "{percent}% po ich pierwszej zakończonej podróży.",
         "active": "{percent}% na następną rezerwację, ważny do {date}.",
         "used": "Ich rabat {percent}% z ostatniej podróży został już wykorzystany.",
@@ -4039,7 +4039,7 @@
     "tabs": {
       "prices": "Ceny",
       "extras": "Dodatki i opłaty",
-      "rules": "Zasady",
+      "rules": "Waluta i anulacja",
       "seasons": "Sezony",
       "discounts": "Rabaty",
       "vouchers": "Bony podarunkowe"
@@ -6602,6 +6602,13 @@
         "contract": "Umowa najmu"
       },
       "alsoUpload": "Prześlij poniżej także regulamin i umowę najmu: goście je podpisują, więc gdy różnią się od strony, CamperFlow użyje dokumentów i pokaże Ci różnicę."
+    },
+    "changeLater": "Później zmienisz to w {place}",
+    "changeLaterPlace": {
+      "company": "Ustawienia firmy → Firma",
+      "rules": "Ustawienia firmy → Zasady wynajmu",
+      "payments": "Ustawienia firmy → Płatności",
+      "pricing": "Cennik"
     }
   },
   "foundLists": {
@@ -6920,7 +6927,10 @@
         "cleaning": "Sprzątanie",
         "mechanical": "Technika",
         "managers": "Menedżerowie"
-      }
+      },
+      "approvalOn": "Włączone",
+      "approvalOff": "Wyłączone",
+      "approvalChange": "Zmień na stronie Zespół"
     }
   },
   "bookingFreeStay": {

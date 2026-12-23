@@ -2384,8 +2384,8 @@
       "open": "Otevřít Obchodní podmínky a smlouvy"
     },
     "seeAlsoPricing": {
-      "text": "Měna, zobrazování cen a storno podmínky se nastavují v Ceník → Pravidla.",
-      "link": "Otevřít Ceník → Pravidla"
+      "text": "Měna, zobrazování cen a storno podmínky se nastavují v Ceník → Měna a storno.",
+      "link": "Otevřít Ceník → Měna a storno"
     },
     "guestMessagesLink": "Zprávy pro hosty: vše, co hosté dostávají"
   },
@@ -3240,7 +3240,7 @@
       "discount": {
         "title": "Sleva pro vracející se hosty",
         "off": "Sleva pro vracející se hosty je vypnutá.",
-        "turnOn": "Nastavte ji v Ceník → Pravidla",
+        "turnOn": "Nastavte ji v Ceník → Slevy",
         "none": "{percent} % po jejich první dokončené cestě.",
         "active": "{percent} % z další rezervace, platí do {date}.",
         "used": "Jejich {percent}% sleva z poslední cesty je už využita.",
@@ -4039,7 +4039,7 @@
     "tabs": {
       "prices": "Ceny",
       "extras": "Doplňky a poplatky",
-      "rules": "Pravidla",
+      "rules": "Měna a storno",
       "seasons": "Sezóny",
       "discounts": "Slevy",
       "vouchers": "Dárkové poukazy"
@@ -6602,6 +6602,13 @@
         "contract": "Nájemní smlouva"
       },
       "alsoUpload": "Níže nahrajte i své VOP a nájemní smlouvu: hosté je podepisují, takže kde se liší od webu, CamperFlow použije dokumenty a rozdíl vám ukáže."
+    },
+    "changeLater": "Později to změníte v {place}",
+    "changeLaterPlace": {
+      "company": "Nastavení společnosti → Společnost",
+      "rules": "Nastavení společnosti → Pravidla pronájmu",
+      "payments": "Nastavení společnosti → Platby",
+      "pricing": "Ceník"
     }
   },
   "foundLists": {
@@ -6920,7 +6927,10 @@
         "cleaning": "Úklid",
         "mechanical": "Technika",
         "managers": "Manažeři"
-      }
+      },
+      "approvalOn": "Zapnuto",
+      "approvalOff": "Vypnuto",
+      "approvalChange": "Změnit na stránce Tým"
     }
   },
   "bookingFreeStay": {

@@ -2384,8 +2384,8 @@
       "open": "Open Terms & contracts"
     },
     "seeAlsoPricing": {
-      "text": "Currency, showing prices and the cancellation scale are set in Pricing → Rules.",
-      "link": "Open Pricing → Rules"
+      "text": "Currency, showing prices and the cancellation scale are set in Pricing → Currency & cancellation.",
+      "link": "Open Pricing → Currency & cancellation"
     },
     "guestMessagesLink": "Guest messages: see everything guests get"
   },
@@ -3240,7 +3240,7 @@
       "discount": {
         "title": "Returning-guest discount",
         "off": "The returning-guest discount is switched off.",
-        "turnOn": "Set it up in Pricing → Rules",
+        "turnOn": "Set it up in Pricing → Discounts",
         "none": "{percent}% after their first finished trip.",
         "active": "{percent}% off their next booking, valid until {date}.",
         "used": "Their {percent}% discount from the last trip is already used.",
@@ -4039,7 +4039,7 @@
     "tabs": {
       "prices": "Prices",
       "extras": "Extras & fees",
-      "rules": "Rules",
+      "rules": "Currency & cancellation",
       "seasons": "Seasons",
       "discounts": "Discounts",
       "vouchers": "Gift vouchers"
@@ -6602,6 +6602,13 @@
         "contract": "Rental contract"
       },
       "alsoUpload": "Also upload your T&Cs and rental contract below: guests sign them, so where they and your website disagree, CamperFlow uses the documents and shows you the difference."
+    },
+    "changeLater": "Change it later in {place}",
+    "changeLaterPlace": {
+      "company": "Company settings → Company",
+      "rules": "Company settings → Rental rules",
+      "payments": "Company settings → Payments",
+      "pricing": "Pricing"
     }
   },
   "foundLists": {
@@ -6920,7 +6927,10 @@
         "cleaning": "Cleaning",
         "mechanical": "Mechanical",
         "managers": "Managers"
-      }
+      },
+      "approvalOn": "On",
+      "approvalOff": "Off",
+      "approvalChange": "Change it on the Team page"
     }
   },
   "bookingFreeStay": {

@@ -2384,8 +2384,8 @@
       "open": "Otvoriť Obchodné podmienky a zmluvy"
     },
     "seeAlsoPricing": {
-      "text": "Mena, zobrazovanie cien a storno podmienky sa nastavujú v Ceny → Pravidlá.",
-      "link": "Otvoriť Ceny → Pravidlá"
+      "text": "Mena, zobrazovanie cien a storno podmienky sa nastavujú v Ceny → Mena a storno.",
+      "link": "Otvoriť Ceny → Mena a storno"
     },
     "guestMessagesLink": "Správy pre hostí: všetko, čo hostia dostávajú"
   },
@@ -3240,7 +3240,7 @@
       "discount": {
         "title": "Zľava pre vracajúcich sa hostí",
         "off": "Zľava pre vracajúcich sa hostí je vypnutá.",
-        "turnOn": "Nastavte ju v Cenník → Pravidlá",
+        "turnOn": "Nastavte ju v Cenník → Zľavy",
         "none": "{percent} % po ich prvej dokončenej ceste.",
         "active": "{percent} % z ďalšej rezervácie, platí do {date}.",
         "used": "Ich {percent} % zľava z poslednej cesty je už využitá.",
@@ -4039,7 +4039,7 @@
     "tabs": {
       "prices": "Ceny",
       "extras": "Doplnky a poplatky",
-      "rules": "Pravidlá",
+      "rules": "Mena a storno",
       "seasons": "Sezóny",
       "discounts": "Zľavy",
       "vouchers": "Darčekové poukazy"
@@ -6602,6 +6602,13 @@
         "contract": "Nájomná zmluva"
       },
       "alsoUpload": "Nižšie nahrajte aj svoje VOP a nájomnú zmluvu: hostia ich podpisujú, takže kde sa líšia od webu, CamperFlow použije dokumenty a rozdiel vám ukáže."
+    },
+    "changeLater": "Neskôr to zmeníte v {place}",
+    "changeLaterPlace": {
+      "company": "Nastavenia spoločnosti → Spoločnosť",
+      "rules": "Nastavenia spoločnosti → Pravidlá prenájmu",
+      "payments": "Nastavenia spoločnosti → Platby",
+      "pricing": "Ceny"
     }
   },
   "foundLists": {
@@ -6920,7 +6927,10 @@
         "cleaning": "Upratovanie",
         "mechanical": "Technika",
         "managers": "Manažéri"
-      }
+      },
+      "approvalOn": "Zapnuté",
+      "approvalOff": "Vypnuté",
+      "approvalChange": "Zmeniť na stránke Tím"
     }
   },
   "bookingFreeStay": {

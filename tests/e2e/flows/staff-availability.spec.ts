@@ -162,7 +162,9 @@ test('page: block part of a day; with approval on it waits, the manager approves
   await page.goto(`/${LOCALE}/staff/availability`);
   await expect(page.getByTestId('avail-page')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await expect(page.getByTestId('avail-team-section')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
-  await expect(page.getByTestId('avail-approval')).toBeChecked();
+  // The company rule is shown here and set on the Team page (settings audit fix 9).
+  await expect(page.getByTestId('avail-approval-state')).toHaveAttribute('data-on', 'true');
+  await expect(page.getByTestId('avail-approval-team-link')).toHaveAttribute('href', `/${LOCALE}/staff/team#time-off-approval`);
 
   await page.getByTestId('avail-start').fill(day(70));
   await page.getByTestId('avail-part').selectOption('hours');
@@ -185,9 +187,13 @@ test('page: block part of a day; with approval on it waits, the manager approves
   await expect(pending).toHaveCount(0, { timeout: 30_000 });
   await expect.poll(async () => (await db.from('staff_unavailability').select('status').eq('id', row!.id).single()).data?.status).toBe('approved');
 
-  // Switch off from the page: the company setting follows.
-  await page.getByTestId('avail-approval').uncheck();
-  await expect(page.getByTestId('avail-approval-msg')).toBeVisible({ timeout: 30_000 });
+  // Switch off on the Team page: the company setting follows.
+  await page.goto(`/${LOCALE}/staff/team#time-off-approval`);
+  const sw = page.getByTestId('team-time-off-approval');
+  await expect(sw).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+  await expect(sw.getByTestId('team-time-off-approval-on')).toBeChecked();
+  await sw.getByTestId('team-time-off-approval-on').uncheck();
+  await expect(sw.getByTestId('team-time-off-approval-msg')).toBeVisible({ timeout: 30_000 });
   await expect.poll(async () => (await db.from('company_settings').select('staff_time_off_approval').eq('id', DEMO_COMPANY_ID).single()).data?.staff_time_off_approval).toBe(false);
 });
 

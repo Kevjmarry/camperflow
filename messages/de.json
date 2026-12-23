@@ -2384,8 +2384,8 @@
       "open": "AGB & Mietverträge öffnen"
     },
     "seeAlsoPricing": {
-      "text": "Währung, Preisanzeige und Stornostaffel stellen Sie unter Preise → Regeln ein.",
-      "link": "Preise → Regeln öffnen"
+      "text": "Währung, Preisanzeige und Stornostaffel stellen Sie unter Preise → Währung & Storno ein.",
+      "link": "Preise → Währung & Storno öffnen"
     },
     "guestMessagesLink": "Gästenachrichten: alles, was Gäste erhalten"
   },
@@ -3240,7 +3240,7 @@
       "discount": {
         "title": "Rabatt für Stammgäste",
         "off": "Der Stammgast-Rabatt ist ausgeschaltet.",
-        "turnOn": "Unter Preise → Regeln einrichten",
+        "turnOn": "Unter Preise → Rabatte einrichten",
         "none": "{percent} % nach ihrer ersten abgeschlossenen Reise.",
         "active": "{percent} % auf die nächste Buchung, gültig bis {date}.",
         "used": "Ihr {percent}-%-Rabatt von der letzten Reise ist bereits eingelöst.",
@@ -4039,7 +4039,7 @@
     "tabs": {
       "prices": "Preise",
       "extras": "Extras & Gebühren",
-      "rules": "Regeln",
+      "rules": "Währung & Storno",
       "seasons": "Saisons",
       "discounts": "Rabatte",
       "vouchers": "Gutscheine"
@@ -6602,6 +6602,13 @@
         "contract": "Mietvertrag"
       },
       "alsoUpload": "Laden Sie unten auch Ihre AGB und Ihren Mietvertrag hoch: Gäste unterschreiben sie. Wo sie und Ihre Website sich widersprechen, nutzt CamperFlow die Dokumente und zeigt Ihnen den Unterschied."
+    },
+    "changeLater": "Später ändern unter {place}",
+    "changeLaterPlace": {
+      "company": "Firmeneinstellungen → Firma",
+      "rules": "Firmeneinstellungen → Mietregeln",
+      "payments": "Firmeneinstellungen → Zahlungen",
+      "pricing": "Preise"
     }
   },
   "foundLists": {
@@ -6920,7 +6927,10 @@
         "cleaning": "Reinigung",
         "mechanical": "Technik",
         "managers": "Manager"
-      }
+      },
+      "approvalOn": "An",
+      "approvalOff": "Aus",
+      "approvalChange": "Auf der Team-Seite ändern"
     }
   },
   "bookingFreeStay": {

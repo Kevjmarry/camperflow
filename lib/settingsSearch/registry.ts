@@ -94,7 +94,7 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
   { id: 'planAddons', path: '/settings/billing', hash: 'your-plan-addons', kind: 'setting', manager: true, where: ['staff.nav.billing'], en: 'buy add-ons digital contracts online booking complete' },
   { id: 'invoices', path: '/settings/billing', hash: 'billing-invoices', kind: 'setting', manager: true, where: ['staff.nav.billing'], en: 'camperflow invoices invoices payment method card' },
   { id: 'bankImport', path: '/reports', hash: 'payments-tools', kind: 'setting', manager: true, where: ['staff.nav.reports'], en: 'bank import and payments export bank statement import export csv received' },
-  { id: 'timeOffApproval', path: '/availability', hash: 'availability-approval', kind: 'setting', manager: true, where: ['staff.nav.availability'], en: 'time off needs approval approve staff holiday leave' },
+  { id: 'timeOffApproval', path: '/team', hash: 'time-off-approval', kind: 'setting', manager: true, where: ['staff.nav.team'], en: 'time off needs approval approve staff holiday leave' },
 ]
 
 /** Lower case without accents, so "zlava" finds "zľava" and "Zľavy". */
