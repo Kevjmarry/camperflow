@@ -4258,7 +4258,13 @@
     },
     "whatsapp": "WhatsApp",
     "noWhatsapp": "No WhatsApp: e-mail or call",
-    "address": "Address: {address}"
+    "address": "Address: {address}",
+    "paymentNote": {
+      "own_invoice": "No payment request was created: “We send our own invoices” is on (Company settings → Reminders & messages → Guest payments).",
+      "no_price": "No payment request was created: the booking has no price. Add the price on the booking, then request the first payment there.",
+      "failed": "The first payment request could not be created. Create it on the booking (Payments).",
+      "not_emailed": "The first payment request was created but not e-mailed (the payment request e-mail is switched off, or there is no guest e-mail)."
+    }
   },
   "staffNotifications": {
     "back": "Back",

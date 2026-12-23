@@ -167,6 +167,8 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         const v = data.voucher as { status?: string; amount?: number; number?: string; error?: string } | undefined;
         if (v?.status === "used") text = `${text} ${t("voucher.used", { amount: money(v.amount ?? 0), number: v.number ?? "" })}`;
         if (v?.status === "failed") text = `${text} ${t("voucher.failed", { number: v.number ?? "" })}`;
+        // Why no first payment request went out (own invoices on, no price, failed, not e-mailed).
+        if (kind === "confirm" && ["own_invoice", "no_price", "failed", "not_emailed"].includes(data.paymentNote)) text = `${text} ${t(`paymentNote.${data.paymentNote}`)}`;
         window.dispatchEvent(new Event(REQUESTS_CHANGED)); // the menu badge recounts
         onDone(data.emailed === false ? `${text} ${t("emailFailed")}` : text);
       }

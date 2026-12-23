@@ -111,13 +111,20 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   // Guest payments (migration 161): the first payment request (or 100% for a late booking) by the
   // company's terms, as its own e-mail. Nothing when payments are off; a failure is reported only.
+  // paymentNote (Kevin 2026-12-23): why no first payment went out, for the staff message. None when
+  // payments are off for the company or the stay is free (expected), or when it was created and e-mailed.
   let paymentRequested = false
+  let paymentNote: 'own_invoice' | 'no_price' | 'failed' | 'not_emailed' | null = null
   if (res.booking_id) {
     try {
       const pay = await requestNext(supabase, res.booking_id, 'approval', request.nextUrl.origin)
       paymentRequested = pay.ok && pay.created.length > 0
-      if (!pay.ok) console.error('[requests/confirm] payment request failed', pay.error)
-    } catch (e) { console.error('[requests/confirm] payment request failed', e) }
+      if (!pay.ok) {
+        console.error('[requests/confirm] payment request failed', pay.error)
+        paymentNote = pay.error === 'no_price' ? 'no_price' : 'failed'
+      } else if ('skipped' in pay && pay.skipped === 'own_invoice') paymentNote = 'own_invoice'
+      else if (paymentRequested && 'emailed' in pay && pay.emailed === false) paymentNote = 'not_emailed'
+    } catch (e) { console.error('[requests/confirm] payment request failed', e); paymentNote = 'failed' }
   }
-  return NextResponse.json({ ok: true, bookingId: res.booking_id, bookingNumber: res.booking_number, emailed, extrasSaved, paymentRequested, voucher, companyRenter })
+  return NextResponse.json({ ok: true, bookingId: res.booking_id, bookingNumber: res.booking_number, emailed, extrasSaved, paymentRequested, paymentNote, voucher, companyRenter })
 }

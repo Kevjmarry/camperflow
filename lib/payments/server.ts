@@ -98,7 +98,8 @@ export async function createRequest(supabase: SupabaseClient, bookingId: string,
 export async function requestNext(supabase: SupabaseClient, bookingId: string, stage: 'approval' | 'balance', origin: string) {
   const ctx = await loadPaymentContext(supabase, bookingId)
   if (!ctx) return { ok: false as const, error: 'not_found', created: [] as PaymentRow[] }
-  if (!ctx.terms.enabled || ctx.terms.ownInvoice) return { ok: true as const, created: [] as PaymentRow[], skipped: 'off' }
+  if (!ctx.terms.enabled) return { ok: true as const, created: [] as PaymentRow[], skipped: 'off' }
+  if (ctx.terms.ownInvoice) return { ok: true as const, created: [] as PaymentRow[], skipped: 'own_invoice' }
   if (!ctx.pickupDate) return { ok: false as const, error: 'no_pickup', created: [] as PaymentRow[] }
   const plan = nextPayments({
     terms: ctx.terms, total: ctx.total, today: ctx.today, pickup: ctx.pickupDate, stage,

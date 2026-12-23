@@ -4258,7 +4258,13 @@
     },
     "whatsapp": "WhatsApp",
     "noWhatsapp": "Bez WhatsAppu: e-mail alebo hovor",
-    "address": "Adresa: {address}"
+    "address": "Adresa: {address}",
+    "paymentNote": {
+      "own_invoice": "Výzva na úhradu nebola vytvorená: je zapnuté „Faktúry posielame sami“ (Nastavenia spoločnosti → Pripomienky a správy → Platby hostí).",
+      "no_price": "Výzva na úhradu nebola vytvorená: rezervácia nemá cenu. Doplňte cenu v rezervácii a tam pošlite výzvu na prvú platbu.",
+      "failed": "Výzvu na prvú platbu sa nepodarilo vytvoriť. Vytvorte ju v rezervácii (Platby).",
+      "not_emailed": "Výzva na prvú platbu je vytvorená, ale nebola poslaná e-mailom (e-mail s výzvou na platbu je vypnutý alebo chýba e-mail hosťa)."
+    }
   },
   "staffNotifications": {
     "back": "Späť",

@@ -26,7 +26,7 @@ let anon: SupabaseClient;
 let vehicleId: string;
 let termsId: string;
 const bookingIds: string[] = [];
-let original: { widget_public_enabled: boolean; booking_requests_enabled: boolean; widget_request_email: string | null } | null = null;
+let original: { widget_public_enabled: boolean; booking_requests_enabled: boolean; widget_request_email: string | null; payments_enabled: boolean; payment_own_invoice: boolean } | null = null;
 
 test.beforeAll(async () => {
   ({ client: db } = await demoStaffClient()); // aborts unless the user is in the demo company
@@ -34,9 +34,9 @@ test.beforeAll(async () => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const { data: s, error } = await db.from('company_settings')
-    .select('widget_public_enabled, booking_requests_enabled, widget_request_email, widget_vehicle_ids').eq('id', DEMO_COMPANY_ID).single();
+    .select('widget_public_enabled, booking_requests_enabled, widget_request_email, widget_vehicle_ids, payments_enabled, payment_own_invoice').eq('id', DEMO_COMPANY_ID).single();
   expect(error).toBeNull();
-  original = { widget_public_enabled: s!.widget_public_enabled, booking_requests_enabled: s!.booking_requests_enabled, widget_request_email: s!.widget_request_email };
+  original = { widget_public_enabled: s!.widget_public_enabled, booking_requests_enabled: s!.booking_requests_enabled, widget_request_email: s!.widget_request_email, payments_enabled: s!.payments_enabled, payment_own_invoice: s!.payment_own_invoice };
   const listed = (s!.widget_vehicle_ids ?? []) as string[];
   let vq = db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).order('name').limit(1);
   if (listed.length) vq = vq.in('id', listed);
@@ -179,17 +179,23 @@ test('widget: the address search fills the fields; a company fills from its IČO
   });
 });
 
-test('staff see the address; approving puts it on the renter details and the client', async ({ page }) => {
+test('staff see the address; approving puts it on the renter details and the client (and says why no payment request)', async ({ page }) => {
+  // "We send our own invoices" on: approving creates no payment request, and the message says why.
+  expect((await db.from('company_settings').update({ payments_enabled: true, payment_own_invoice: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
   await page.addInitScript(() => localStorage.setItem('camperflow:install-dismissed', '1'));
   await page.goto(`/${LOCALE}/staff/requests`);
   const card = page.getByTestId(`request-card-${rpcRequest.id}`);
   await expect(card).toBeVisible({ timeout: 30_000 });
   await expect(card.getByTestId('request-address')).toContainText('Hlavná 12, 040 01 Košice, Slovensko');
 
-  const res = await page.request.post(`/api/staff/requests/${rpcRequest.id}/confirm`, { data: { price: 300 } });
-  expect(res.ok()).toBe(true);
-  const body = await res.json() as { bookingId: string };
+  await card.getByTestId('confirm-request').click();
+  await expect(page.getByTestId('requests-flash')).toContainText('We send our own invoices', { timeout: 20_000 });
+  const { data: decided } = await db.from('booking_requests').select('booking_id').eq('id', rpcRequest.id).eq('company_id', DEMO_COMPANY_ID).single();
+  const body = { bookingId: decided!.booking_id as string };
+  expect(body.bookingId).toBeTruthy();
   bookingIds.push(body.bookingId);
+  const { count } = await db.from('booking_payments').select('id', { count: 'exact', head: true }).eq('booking_id', body.bookingId).eq('company_id', DEMO_COMPANY_ID);
+  expect(count).toBe(0);
   await db.from('bookings').update({ booking_number: `${E2E_BOOKING_PREFIX}AD-${RUN}` }).eq('id', body.bookingId).eq('company_id', DEMO_COMPANY_ID);
 
   const { data: renter } = await db.from('booking_renters')

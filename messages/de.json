@@ -4258,7 +4258,13 @@
     },
     "whatsapp": "WhatsApp",
     "noWhatsapp": "Kein WhatsApp: E-Mail oder Anruf",
-    "address": "Adresse: {address}"
+    "address": "Adresse: {address}",
+    "paymentNote": {
+      "own_invoice": "Es wurde keine Zahlungsaufforderung erstellt: „Wir senden eigene Rechnungen“ ist eingeschaltet (Firmeneinstellungen → Erinnerungen & Nachrichten → Gastzahlungen).",
+      "no_price": "Es wurde keine Zahlungsaufforderung erstellt: Die Buchung hat keinen Preis. Tragen Sie den Preis in der Buchung ein und fordern Sie dort die erste Zahlung an.",
+      "failed": "Die erste Zahlungsaufforderung konnte nicht erstellt werden. Erstellen Sie sie in der Buchung (Zahlungen).",
+      "not_emailed": "Die erste Zahlungsaufforderung wurde erstellt, aber nicht per E-Mail gesendet (die E-Mail zur Zahlungsaufforderung ist ausgeschaltet oder es gibt keine Gast-E-Mail)."
+    }
   },
   "staffNotifications": {
     "back": "Zurück",
