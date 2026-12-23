@@ -135,7 +135,7 @@ export default function OperationsDemoControls() {
     cursor: 'pointer',
     whiteSpace: 'nowrap',
     flexShrink: 0,
-    opacity: 0.75,
+    opacity: 1,
   }
 
   return (

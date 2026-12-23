@@ -93,7 +93,7 @@ function buildThemeCss(primary: string, secondary: string): string {
       --wt-brand-secondary: ${hexToRgb(secondary)};
       --wt-brand-text: ${brandTextRgb(primary)};
       --wt-on-brand: ${onBrandRgb(primary)};
-      --wt-muted: 107 107 107;
+      --wt-muted: 85 85 85;
       --wt-text: 40 40 40;
       --wt-surface: 255 255 255;
       --wt-border: 220 220 220;
@@ -117,7 +117,7 @@ function Unavailable({ name, message }: { name?: string | null; message: string 
     }}>
       <div>
         {name && <div style={{ fontWeight: 600, marginBottom: 8, color: "#333", fontSize: 16 }}>{name}</div>}
-        <div style={{ fontSize: 14, color: "#888" }}>{message}</div>
+        <div style={{ fontSize: 14, color: "#666" }}>{message}</div>
       </div>
     </div>
   );
@@ -369,7 +369,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
               {headerTitle}
             </div>
             {headerSubtitle && (
-              <div style={{ fontSize: 13, color: "#888", marginTop: 4 }}>
+              <div style={{ fontSize: 13, color: "#666", marginTop: 4 }}>
                 {headerSubtitle}
               </div>
             )}
@@ -442,7 +442,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           paddingTop: 12,
           borderTop: "1px solid #e5e5e5",
           fontSize: 11,
-          color: "#bbb",
+          color: "#666",
           textAlign: "center",
         }}>
           {t("poweredBy")}

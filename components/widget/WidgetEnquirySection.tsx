@@ -101,7 +101,7 @@ export default function WidgetEnquirySection({ companyId, vehicles, primaryColor
         <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 4px', color: '#282828' }}>
           {requestOptions ? t('request.formTitle') : t('enquiry.formTitle')}
         </h2>
-        <p style={{ fontSize: 13, color: '#888', margin: '0 0 20px' }}>
+        <p style={{ fontSize: 13, color: '#666', margin: '0 0 20px' }}>
           {requestOptions ? t('request.formSubtitle') : t('enquiry.formSubtitle')}
         </p>
         {requestOptions ? (

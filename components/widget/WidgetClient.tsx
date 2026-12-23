@@ -224,7 +224,7 @@ export default function WidgetClient({
         </div>
       )}
       {tlVehicles.length === 0 ? (
-        <p style={{ fontSize: 14, color: '#888' }}>{t('noVehicles')}</p>
+        <p style={{ fontSize: 14, color: '#666' }}>{t('noVehicles')}</p>
       ) : mode === 'search' ? (
         <WidgetSearch vehicles={tlVehicles} bookings={tlBookings} blocks={allBlocks} companyTimezone={companyTimezone}
           today={today} lastDate={lastDate} pricing={pricing}

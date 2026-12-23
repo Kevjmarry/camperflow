@@ -605,7 +605,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
               value={children} onChange={e => setChildren(e.target.value)} style={INPUT_STYLE} />
           </div>
         </div>
-        {seats != null && <p style={{ margin: '4px 0 0', fontSize: 12, color: '#888' }}>{t('request.seatsNote', { n: seats })}</p>}
+        {seats != null && <p style={{ margin: '4px 0 0', fontSize: 12, color: '#666' }}>{t('request.seatsNote', { n: seats })}</p>}
       </fieldset>
       </section>
 
@@ -638,7 +638,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                     <span style={{ fontWeight: 500 }}>{localName(p.name_i18n, locale)}</span>
                     {perks && <span style={{ display: 'block', fontSize: 13, color: '#666' }}>{perks}</span>}
                     {items.length > 0 && (
-                      <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{t('request.packageIncludes', { items: items.join(', ') })}</span>
+                      <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{t('request.packageIncludes', { items: items.join(', ') })}</span>
                     )}
                     {packageOut(p.id) && unavailableNote}
                   </span>
@@ -694,7 +694,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                       {extraName(i.catalog_extra_id)}
                       {partPhoto(i.catalog_extra_id) && bigPhoto(`pc:${i.catalog_extra_id}`, partPhoto(i.catalog_extra_id)!)}
                       {extraUnits > 0 && i.included_units != null && (
-                        <span style={{ display: 'block', fontSize: 12, color: '#888' }}>
+                        <span style={{ display: 'block', fontSize: 12, color: '#666' }}>
                           {t(pricing?.unit === 'day' ? 'request.extendNoteDays' : 'request.extendNote', { included: i.included_units, extra: extraUnits })}{cost > 0 && pricing ? ` · +${money(cost)}` : ''}
                         </span>
                       )}
@@ -727,8 +727,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                       {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 48, `extra-photo-${x.catalog_extra_id}`)}
                       <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14, flex: 1, minWidth: 0 }}>
                         {extraNames[x.catalog_extra_id]}
-                        {x.per_person && <span style={{ fontSize: 12, color: '#888' }}> · {t('request.perGuest')}</span>}
-                        {desc && <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{desc}</span>}
+                        {x.per_person && <span style={{ fontSize: 12, color: '#666' }}> · {t('request.perGuest')}</span>}
+                        {desc && <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{desc}</span>}
                         {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
                         {gallery(`gx:${x.catalog_extra_id}`, x.gallery, `extra-gallery-${x.catalog_extra_id}`)}
                         {inc > 0 && chosenPackageRow && (
@@ -736,7 +736,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                             {t('request.includedIn', { name: localName(chosenPackageRow.name_i18n, locale) })}
                           </span>
                         )}
-                        {x.needs_approval && <span data-testid="extra-on-request" style={{ display: 'block', fontSize: 12, color: '#888' }}>{t('request.rules.onRequest')}</span>}
+                        {x.needs_approval && <span data-testid="extra-on-request" style={{ display: 'block', fontSize: 12, color: '#666' }}>{t('request.rules.onRequest')}</span>}
                         {blocked && <span data-testid="extra-blocked-note" style={{ display: 'block', fontSize: 12, color: '#b45309' }}>{blocked}</span>}
                         {(extraOut(x.catalog_extra_id) || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))) && unavailableNote}
                       </label>
