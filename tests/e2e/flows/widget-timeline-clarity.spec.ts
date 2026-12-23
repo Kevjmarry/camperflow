@@ -145,6 +145,10 @@ test('phone: clear chip and a second tap on the pickup day both clear the dates'
 
   // Pickup, a later day, then the chip: calendar and form dates empty.
   await day(from).click();
+  // Wait for the minimum-stay return day to reach the form before reading it (a too-early read gave ''
+  // and the test tapped the pickup day again, which clears the dates).
+  await expect(page.getByTestId('widget-chosen')).toBeVisible();
+  await expect(page.locator('#wf-return')).not.toHaveValue('', { timeout: 30_000 });
   const minReturn = await page.locator('#wf-return').inputValue();
   await day(run.find((d) => d > minReturn)!).click();
   await expect(page.getByTestId('widget-chosen')).toBeVisible();
