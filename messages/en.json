@@ -594,7 +594,8 @@
       "textLarger": "Larger text",
       "textSizeNormal": "Normal",
       "textSizeLarge": "Large",
-      "textSizeXLarge": "Extra large"
+      "textSizeXLarge": "Extra large",
+      "guestMessages": "Guest messages"
     },
     "operations": {
       "missedHandovers": {
@@ -6026,7 +6027,7 @@
     "notEnabledContact": "This add-on is not enabled for this company. Contact CamperFlow to activate it.",
     "reviewFunnel": {
       "title": "Review Funnel",
-      "desc": "Automatically send post-stay WhatsApp messages to guests and guide happy guests to leave a Google Review."
+      "desc": "After each return, Operations shows a ready WhatsApp message asking the guest for feedback, which you send from your phone. Happy guests are guided to your Google review page."
     },
     "widget": {
       "title": "Availability Widget",
@@ -7563,7 +7564,7 @@
       },
       "pickup_reminder": {
         "title": "Pickup reminder",
-        "when": "A few days before pickup (Notifications settings)."
+        "when": "A few days before pickup."
       },
       "voucher_payment": {
         "title": "Gift voucher: payment details",
@@ -7670,6 +7671,23 @@
       "card": "Card payment link",
       "delivery": "How the voucher is delivered",
       "voucher": "Voucher value, expiry and code"
+    },
+    "cards": {
+      "chip": {
+        "on": "On",
+        "off": "Off",
+        "button": "Sent when you press a button",
+        "addon": "Reviews add-on is off"
+      },
+      "save": "Save",
+      "saved": "Saved",
+      "failed": "Could not save. Try again.",
+      "reviewLabel": "Remind me to ask for a review after the return",
+      "reviewHelp": "On the day of the return or the day after, Operations shows a button with this message. You send it from your own phone; CamperFlow doesn't send it.",
+      "addonOff": "Part of the Reviews add-on, which is off for your company.",
+      "addonLink": "Turn it on",
+      "pushLabel": "Send this to guests who turned on notifications",
+      "pushHelp": "Guests choose on their trip page whether they want notifications on their phone."
     }
   },
   "renewalReminderEmail": {
@@ -7959,13 +7977,21 @@
         "title": "Pickup reminder e-mail",
         "words": "email before pickup days reminder"
       },
-      "whatsapp": {
-        "title": "WhatsApp messages",
-        "words": "whatsapp text template"
+      "waPreArrival": {
+        "title": "WhatsApp before pickup",
+        "words": "whatsapp message days before pickup arrival reminder"
+      },
+      "waReturnPrep": {
+        "title": "WhatsApp before return",
+        "words": "whatsapp message days before return reminder"
+      },
+      "reviewMessage": {
+        "title": "Review request message",
+        "words": "google review link feedback whatsapp after return"
       },
       "guestPushTexts": {
         "title": "Guest push messages",
-        "words": "push text trip reminders"
+        "words": "push notifications on off trip reminders pickup tomorrow return tomorrow"
       },
       "pushDevice": {
         "title": "Push on this device",
@@ -7983,13 +8009,9 @@
         "title": "Who gets which notification",
         "words": "company notifications staff alerts audience"
       },
-      "guestPush": {
-        "title": "Guest push on or off",
-        "words": "guest notifications trip reminders"
-      },
       "reviewFunnel": {
-        "title": "Review requests",
-        "words": "google reviews rating feedback"
+        "title": "Reviews add-on",
+        "words": "google reviews rating feedback add-on"
       },
       "widget": {
         "title": "Booking widget",

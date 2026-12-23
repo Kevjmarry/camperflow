@@ -15,7 +15,6 @@ import InstantBookingSettings from "@/components/staff/company/InstantBookingSet
 import DataExportSection from "@/components/staff/company/DataExportSection";
 import EmailSenderSettings from "@/components/staff/company/EmailSenderSettings";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
-import ReminderMessageEditor from "@/components/staff/company/ReminderMessageEditor";
 import LocationsSettings from "@/components/staff/LocationsSettings";
 import { useConfirm } from "@/components/ui/useConfirm";
 
@@ -45,13 +44,10 @@ const EMPTY_FORM = {
   vat_id: "",
   map_link: "",
   contract_pickup_place: "",
-  pre_arrival_days_before_pickup: "3",
-  return_prep_days_before_return: "3",
-  pre_arrival_whatsapp_template: "",
-  return_prep_whatsapp_template: "",
 };
 type CompanyForm = typeof EMPTY_FORM;
-const EMPTY_FLAGS = { final_payment_reminders_enabled: false, pre_arrival_reminders_enabled: true, return_prep_reminders_enabled: true };
+// The WhatsApp reminders (before pickup / before return) moved to Guest messages (2026-12-23).
+const EMPTY_FLAGS = { final_payment_reminders_enabled: false };
 type CompanyFlags = typeof EMPTY_FLAGS;
 type FormState = { form: CompanyForm; flags: CompanyFlags; base: { form: CompanyForm; flags: CompanyFlags } | null };
 
@@ -61,9 +57,7 @@ const FIELD_TAB: Record<keyof CompanyForm | keyof CompanyFlags, CompanyTab> = {
   email: 'company', registration_id: 'company', vat_id: 'company', map_link: 'company',
   contract_pickup_place: 'rules', pickup_time: 'rules', dropoff_time: 'rules', company_timezone: 'rules',
   final_payment_due_days: 'reminders', final_payment_urgent_days: 'reminders', custom_payment_reminder_days: 'reminders',
-  pre_arrival_days_before_pickup: 'reminders', return_prep_days_before_return: 'reminders',
-  pre_arrival_whatsapp_template: 'reminders', return_prep_whatsapp_template: 'reminders',
-  final_payment_reminders_enabled: 'reminders', pre_arrival_reminders_enabled: 'reminders', return_prep_reminders_enabled: 'reminders',
+  final_payment_reminders_enabled: 'reminders',
 };
 const SECTION_TAB: Record<string, CompanyTab> = { payments: 'reminders', 'driver-requirements': 'rules', 'id-photos': 'rules', 'guest-slots': 'rules' };
 
@@ -84,14 +78,6 @@ export default function CompanySettingsPage() {
   const setFlag = (k: keyof CompanyFlags, v: boolean) => setSt((s) => ({ ...s, flags: { ...s.flags, [k]: v } }));
   const finalPaymentRemindersEnabled = st.flags.final_payment_reminders_enabled;
   const setFinalPaymentRemindersEnabled = (v: boolean) => setFlag("final_payment_reminders_enabled", v);
-  const preArrivalRemindersEnabled = st.flags.pre_arrival_reminders_enabled;
-  const setPreArrivalRemindersEnabled = (v: boolean) => setFlag("pre_arrival_reminders_enabled", v);
-  const returnPrepRemindersEnabled = st.flags.return_prep_reminders_enabled;
-  const setReturnPrepRemindersEnabled = (v: boolean) => setFlag("return_prep_reminders_enabled", v);
-  const preArrivalTemplate = formData.pre_arrival_whatsapp_template;
-  const setPreArrivalTemplate = (v: string) => setFormData((p) => ({ ...p, pre_arrival_whatsapp_template: v }));
-  const returnPrepTemplate = formData.return_prep_whatsapp_template;
-  const setReturnPrepTemplate = (v: string) => setFormData((p) => ({ ...p, return_prep_whatsapp_template: v }));
   // Values read from the database: a field the user has not touched takes the new value; a field
   // being edited keeps the user's typing (its saved value is still updated, so Save sees the change).
   const mergeFromServer = useCallback((form: Partial<CompanyForm>, flags: Partial<CompanyFlags> = {}) => {
@@ -212,7 +198,7 @@ export default function CompanySettingsPage() {
       const [{ data }, { data: companyRow }] = await Promise.all([
         supabase
           .from("company_settings")
-          .select("pickup_time, dropoff_time, contract_pickup_place, final_payment_due_days, final_payment_urgent_days, custom_payment_reminder_days, final_payment_reminders_enabled, pre_arrival_reminders_enabled, return_prep_reminders_enabled, company_timezone, pre_arrival_whatsapp_template, return_prep_whatsapp_template, map_link, pre_arrival_days_before_pickup, return_prep_days_before_return, default_guest_language")
+          .select("pickup_time, dropoff_time, contract_pickup_place, final_payment_due_days, final_payment_urgent_days, custom_payment_reminder_days, final_payment_reminders_enabled, company_timezone, map_link, default_guest_language")
           .eq("id", companyId)
           .maybeSingle(),
         supabase
@@ -237,14 +223,6 @@ export default function CompanySettingsPage() {
           company_timezone: (data as any).company_timezone ?? "Europe/Bratislava",
           map_link: (data as any).map_link ?? "",
           contract_pickup_place: (data as any).contract_pickup_place ?? "",
-          pre_arrival_days_before_pickup: (data as any).pre_arrival_days_before_pickup != null
-                                    ? String((data as any).pre_arrival_days_before_pickup)
-                                    : "3",
-          return_prep_days_before_return: (data as any).return_prep_days_before_return != null
-                                    ? String((data as any).return_prep_days_before_return)
-                                    : "3",
-          pre_arrival_whatsapp_template: (data as any).pre_arrival_whatsapp_template ?? "",
-          return_prep_whatsapp_template: (data as any).return_prep_whatsapp_template ?? "",
         } : {}),
         ...(companyRow ? {
           address:         (companyRow as any).address         ?? "",
@@ -254,8 +232,6 @@ export default function CompanySettingsPage() {
         } : {}),
       }, data ? {
         final_payment_reminders_enabled: !!(data as any).final_payment_reminders_enabled,
-        pre_arrival_reminders_enabled: (data as any).pre_arrival_reminders_enabled ?? true,
-        return_prep_reminders_enabled: (data as any).return_prep_reminders_enabled ?? true,
       } : {});
       setSettingsLoaded(true);
   }, [supabase, mergeFromServer]);
@@ -386,8 +362,6 @@ export default function CompanySettingsPage() {
     if (!intAtLeast(f.final_payment_due_days, 0)) return "final_payment_due_days";
     if (!intAtLeast(f.final_payment_urgent_days, 0)) return "final_payment_urgent_days";
     if (!intAtLeast(f.custom_payment_reminder_days, 1)) return "custom_payment_reminder_days";
-    if (!intAtLeast(f.pre_arrival_days_before_pickup, 0)) return "pre_arrival_days_before_pickup";
-    if (!intAtLeast(f.return_prep_days_before_return, 0)) return "return_prep_days_before_return";
     return null;
   };
   const showOnTab = (tabKey: CompanyTab, elementId: string) => {
@@ -448,12 +422,8 @@ export default function CompanySettingsPage() {
       if (changed("final_payment_urgent_days")) settingsPatch.final_payment_urgent_days = intOr(form.final_payment_urgent_days, null);
       if (changed("custom_payment_reminder_days")) settingsPatch.custom_payment_reminder_days = intOr(form.custom_payment_reminder_days, 1);
       if (changed("company_timezone")) settingsPatch.company_timezone = form.company_timezone;
-      if (changed("pre_arrival_whatsapp_template")) settingsPatch.pre_arrival_whatsapp_template = form.pre_arrival_whatsapp_template.trim() || null;
-      if (changed("return_prep_whatsapp_template")) settingsPatch.return_prep_whatsapp_template = form.return_prep_whatsapp_template.trim() || null;
       if (changed("map_link")) settingsPatch.map_link = form.map_link.trim() || null;
       if (changed("contract_pickup_place")) settingsPatch.contract_pickup_place = form.contract_pickup_place.trim().slice(0, 200) || null;
-      if (changed("pre_arrival_days_before_pickup")) settingsPatch.pre_arrival_days_before_pickup = intOr(form.pre_arrival_days_before_pickup, 3);
-      if (changed("return_prep_days_before_return")) settingsPatch.return_prep_days_before_return = intOr(form.return_prep_days_before_return, 3);
       for (const k of Object.keys(flags) as (keyof CompanyFlags)[]) if (flagChanged(k)) settingsPatch[k] = flags[k];
       if (Object.keys(settingsPatch).length) {
         const { data: rows, error: settingsErr } = await supabase.from("company_settings").update(settingsPatch).eq("id", companyId).select("id");
@@ -947,91 +917,6 @@ export default function CompanySettingsPage() {
                   )}
                 </div>
 
-                {/* Pre-arrival WhatsApp reminder */}
-                <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                  <div>
-                    <label style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", cursor: isAdmin ? "pointer" : "default" }}>
-                      <input
-                        type="checkbox"
-                        checked={preArrivalRemindersEnabled}
-                        onChange={(e) => setPreArrivalRemindersEnabled(e.target.checked)}
-                        disabled={!isAdmin}
-                      />
-                      <span style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))" }}>
-                        {t("reminders.preArrival.label")}
-                      </span>
-                    </label>
-                    <p className="helper-text" style={{ marginTop: "var(--space-1)", marginLeft: "calc(16px + var(--space-3))" }}>
-                      {t("reminders.preArrival.helper")}
-                    </p>
-                  </div>
-                  <div style={{ marginLeft: "calc(16px + var(--space-3))", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                    <div>
-                      <label htmlFor="pre_arrival_days_before_pickup" className="label">{t("reminders.preArrival.windowLabel")}</label>
-                      <input
-                        id="pre_arrival_days_before_pickup" name="pre_arrival_days_before_pickup" type="number"
-                        min="0" step="1" className="input"
-                        placeholder="3"
-                        value={formData.pre_arrival_days_before_pickup} onChange={handleChange}
-                        disabled={!isAdmin} style={{ width: "100%", maxWidth: "160px" }}
-                      />
-                      <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>
-                        {t("reminders.preArrival.windowHelper")}
-                      </p>
-                    </div>
-                    <button type="button" className="btn btn-secondary" data-testid="reminder-edit-pre-arrival" aria-expanded={!!openFold.preArrival}
-                      onClick={() => toggleFold('preArrival')} style={{ alignSelf: "flex-start", fontSize: "13px" }}>
-                      {t("reminders.editMessage")} {openFold.preArrival ? "▾" : "▸"}
-                    </button>
-                    {openFold.preArrival && (
-                    <ReminderMessageEditor id="pre_arrival_template" kind="pre_arrival" label={t("reminders.preArrival.templateLabel")}
-                      value={preArrivalTemplate} onChange={setPreArrivalTemplate} disabled={!isAdmin} />
-                    )}
-                  </div>
-                </div>
-
-                {/* Return-prep WhatsApp reminder */}
-                <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                  <div>
-                    <label style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", cursor: isAdmin ? "pointer" : "default" }}>
-                      <input
-                        type="checkbox"
-                        checked={returnPrepRemindersEnabled}
-                        onChange={(e) => setReturnPrepRemindersEnabled(e.target.checked)}
-                        disabled={!isAdmin}
-                      />
-                      <span style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))" }}>
-                        {t("reminders.returnPrep.label")}
-                      </span>
-                    </label>
-                    <p className="helper-text" style={{ marginTop: "var(--space-1)", marginLeft: "calc(16px + var(--space-3))" }}>
-                      {t("reminders.returnPrep.helper")}
-                    </p>
-                  </div>
-                  <div style={{ marginLeft: "calc(16px + var(--space-3))", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                    <div>
-                      <label htmlFor="return_prep_days_before_return" className="label">{t("reminders.returnPrep.windowLabel")}</label>
-                      <input
-                        id="return_prep_days_before_return" name="return_prep_days_before_return" type="number"
-                        min="0" step="1" className="input"
-                        placeholder="3"
-                        value={formData.return_prep_days_before_return} onChange={handleChange}
-                        disabled={!isAdmin} style={{ width: "100%", maxWidth: "160px" }}
-                      />
-                      <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>
-                        {t("reminders.returnPrep.windowHelper")}
-                      </p>
-                    </div>
-                    <button type="button" className="btn btn-secondary" data-testid="reminder-edit-return-prep" aria-expanded={!!openFold.returnPrep}
-                      onClick={() => toggleFold('returnPrep')} style={{ alignSelf: "flex-start", fontSize: "13px" }}>
-                      {t("reminders.editMessage")} {openFold.returnPrep ? "▾" : "▸"}
-                    </button>
-                    {openFold.returnPrep && (
-                    <ReminderMessageEditor id="return_prep_template" kind="return_prep" label={t("reminders.returnPrep.templateLabel")}
-                      value={returnPrepTemplate} onChange={setReturnPrepTemplate} disabled={!isAdmin} />
-                    )}
-                  </div>
-                </div>
 
               </div>
             </div>

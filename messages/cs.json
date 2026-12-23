@@ -594,7 +594,8 @@
       "textLarger": "Větší písmo",
       "textSizeNormal": "Normální",
       "textSizeLarge": "Velké",
-      "textSizeXLarge": "Velmi velké"
+      "textSizeXLarge": "Velmi velké",
+      "guestMessages": "Zprávy pro hosty"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -6026,7 +6027,7 @@
     "notEnabledContact": "Tento doplněk není pro tuto společnost zapnutý. Pro aktivaci kontaktujte CamperFlow.",
     "reviewFunnel": {
       "title": "Získávání recenzí",
-      "desc": "Po pobytu automaticky pošle hostům zprávy přes WhatsApp a spokojené hosty navede k recenzi na Googlu."
+      "desc": "Po každém vrácení ukáže Provoz připravenou zprávu přes WhatsApp se žádostí o zpětnou vazbu, kterou pošlete ze svého telefonu. Spokojené hosty navede k recenzi na Googlu."
     },
     "widget": {
       "title": "Widget dostupnosti",
@@ -7563,7 +7564,7 @@
       },
       "pickup_reminder": {
         "title": "Připomínka vyzvednutí",
-        "when": "Několik dní před vyzvednutím (nastavení Upozornění)."
+        "when": "Několik dní před vyzvednutím."
       },
       "voucher_payment": {
         "title": "Dárkový poukaz: platební údaje",
@@ -7670,6 +7671,23 @@
       "card": "Odkaz na platbu kartou",
       "delivery": "Jak poukaz přijde",
       "voucher": "Hodnota, platnost a kód poukazu"
+    },
+    "cards": {
+      "chip": {
+        "on": "Zapnuto",
+        "off": "Vypnuto",
+        "button": "Odešle se, když stisknete tlačítko",
+        "addon": "Doplněk Recenze je vypnutý"
+      },
+      "save": "Uložit",
+      "saved": "Uloženo",
+      "failed": "Nepodařilo se uložit. Zkuste to znovu.",
+      "reviewLabel": "Připomenout mi požádat o recenzi po vrácení",
+      "reviewHelp": "V den vrácení nebo den poté ukáže Provoz tlačítko s touto zprávou. Pošlete ji ze svého telefonu; CamperFlow ji neposílá.",
+      "addonOff": "Součást doplňku Recenze, který má vaše firma vypnutý.",
+      "addonLink": "Zapnout",
+      "pushLabel": "Posílat hostům, kteří si zapnuli upozornění",
+      "pushHelp": "Hosté si na stránce pobytu vyberou, zda chtějí upozornění na telefonu."
     }
   },
   "renewalReminderEmail": {
@@ -7959,13 +7977,21 @@
         "title": "Připomínka vyzvednutí e-mailem",
         "words": "e-mail před vyzvednutím dny"
       },
-      "whatsapp": {
-        "title": "Zprávy WhatsApp",
-        "words": "text šablona"
+      "waPreArrival": {
+        "title": "WhatsApp před vyzvednutím",
+        "words": "zpráva dny před vyzvednutím připomínka"
+      },
+      "waReturnPrep": {
+        "title": "WhatsApp před vrácením",
+        "words": "zpráva dny před vrácením připomínka"
+      },
+      "reviewMessage": {
+        "title": "Zpráva se žádostí o recenzi",
+        "words": "google recenze odkaz hodnocení po vrácení"
       },
       "guestPushTexts": {
         "title": "Push zprávy pro hosty",
-        "words": "push text připomínky"
+        "words": "push upozornění zapnout vypnout připomínky zítra vyzvednutí vrácení"
       },
       "pushDevice": {
         "title": "Push na tomto zařízení",
@@ -7982,10 +8008,6 @@
       "companyNotifications": {
         "title": "Kdo dostane které upozornění",
         "words": "upozornění firmy zaměstnanci"
-      },
-      "guestPush": {
-        "title": "Push pro hosty zapnout nebo vypnout",
-        "words": "upozornění pro hosty"
       },
       "reviewFunnel": {
         "title": "Žádosti o recenzi",

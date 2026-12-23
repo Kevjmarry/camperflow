@@ -594,7 +594,8 @@
       "textLarger": "Größere Schrift",
       "textSizeNormal": "Normal",
       "textSizeLarge": "Groß",
-      "textSizeXLarge": "Sehr groß"
+      "textSizeXLarge": "Sehr groß",
+      "guestMessages": "Gästenachrichten"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -6026,7 +6027,7 @@
     "notEnabledContact": "Dieses Add-on ist für dieses Unternehmen nicht aktiviert. Kontaktieren Sie CamperFlow, um es zu aktivieren.",
     "reviewFunnel": {
       "title": "Bewertungs-Funnel",
-      "desc": "Senden Sie Gästen nach dem Aufenthalt automatisch WhatsApp-Nachrichten und führen Sie zufriedene Gäste zu einer Google-Bewertung."
+      "desc": "Nach jeder Rückgabe zeigt der Betrieb eine fertige WhatsApp-Nachricht mit der Bitte um Feedback, die Sie von Ihrem Handy senden. Zufriedene Gäste werden zu Ihrer Google-Bewertung geführt."
     },
     "widget": {
       "title": "Verfügbarkeits-Widget",
@@ -7563,7 +7564,7 @@
       },
       "pickup_reminder": {
         "title": "Abholerinnerung",
-        "when": "Einige Tage vor der Abholung (Benachrichtigungs-Einstellungen)."
+        "when": "Einige Tage vor der Abholung."
       },
       "voucher_payment": {
         "title": "Geschenkgutschein: Zahlungsdaten",
@@ -7670,6 +7671,23 @@
       "card": "Link zur Kartenzahlung",
       "delivery": "Wie der Gutschein zugestellt wird",
       "voucher": "Gutscheinwert, Gültigkeit und Code"
+    },
+    "cards": {
+      "chip": {
+        "on": "An",
+        "off": "Aus",
+        "button": "Wird per Knopfdruck gesendet",
+        "addon": "Zusatz Bewertungen ist aus"
+      },
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "reviewLabel": "Mich nach der Rückgabe an die Bewertungsanfrage erinnern",
+      "reviewHelp": "Am Tag der Rückgabe oder am Tag danach zeigt der Betrieb einen Knopf mit dieser Nachricht. Sie senden sie von Ihrem eigenen Handy; CamperFlow sendet sie nicht.",
+      "addonOff": "Teil des Zusatzes Bewertungen, der für Ihre Firma aus ist.",
+      "addonLink": "Einschalten",
+      "pushLabel": "An Gäste senden, die Benachrichtigungen eingeschaltet haben",
+      "pushHelp": "Gäste wählen auf ihrer Reiseseite, ob sie Benachrichtigungen auf dem Handy möchten."
     }
   },
   "renewalReminderEmail": {
@@ -7959,13 +7977,21 @@
         "title": "Abholerinnerung per E-Mail",
         "words": "E-Mail vor Abholung Tage"
       },
-      "whatsapp": {
-        "title": "WhatsApp-Nachrichten",
-        "words": "Text Vorlage"
+      "waPreArrival": {
+        "title": "WhatsApp vor der Abholung",
+        "words": "Nachricht Tage vor Abholung Erinnerung"
+      },
+      "waReturnPrep": {
+        "title": "WhatsApp vor der Rückgabe",
+        "words": "Nachricht Tage vor Rückgabe Erinnerung"
+      },
+      "reviewMessage": {
+        "title": "Nachricht mit Bewertungsanfrage",
+        "words": "Google Bewertung Link Feedback nach Rückgabe"
       },
       "guestPushTexts": {
         "title": "Push-Nachrichten für Gäste",
-        "words": "Push Text Erinnerungen"
+        "words": "Push ein aus Erinnerungen morgen Abholung Rückgabe"
       },
       "pushDevice": {
         "title": "Push auf diesem Gerät",
@@ -7982,10 +8008,6 @@
       "companyNotifications": {
         "title": "Wer welche Benachrichtigung erhält",
         "words": "Firmenbenachrichtigungen Mitarbeiter"
-      },
-      "guestPush": {
-        "title": "Gäste-Push ein oder aus",
-        "words": "Gästebenachrichtigungen"
       },
       "reviewFunnel": {
         "title": "Bewertungsanfragen",

@@ -594,7 +594,8 @@
       "textLarger": "Väčšie písmo",
       "textSizeNormal": "Normálne",
       "textSizeLarge": "Veľké",
-      "textSizeXLarge": "Veľmi veľké"
+      "textSizeXLarge": "Veľmi veľké",
+      "guestMessages": "Správy pre hostí"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -6026,7 +6027,7 @@
     "notEnabledContact": "Tento doplnok nie je pre túto spoločnosť zapnutý. Ak ho chcete aktivovať, kontaktujte CamperFlow.",
     "reviewFunnel": {
       "title": "Získavanie recenzií",
-      "desc": "Po pobyte automaticky pošle hosťom správy cez WhatsApp a spokojných hostí navedie k recenzii na Google."
+      "desc": "Po každom vrátení ukáže Prevádzka pripravenú správu cez WhatsApp so žiadosťou o spätnú väzbu, ktorú pošlete zo svojho telefónu. Spokojných hostí navedie k recenzii na Google."
     },
     "widget": {
       "title": "Widget dostupnosti",
@@ -7563,7 +7564,7 @@
       },
       "pickup_reminder": {
         "title": "Pripomienka vyzdvihnutia",
-        "when": "Niekoľko dní pred vyzdvihnutím (nastavenia Upozornení)."
+        "when": "Niekoľko dní pred vyzdvihnutím."
       },
       "voucher_payment": {
         "title": "Darčeková poukážka: platobné údaje",
@@ -7670,6 +7671,23 @@
       "card": "Odkaz na platbu kartou",
       "delivery": "Ako príde poukážka",
       "voucher": "Hodnota, platnosť a kód poukážky"
+    },
+    "cards": {
+      "chip": {
+        "on": "Zapnuté",
+        "off": "Vypnuté",
+        "button": "Odošle sa, keď stlačíte tlačidlo",
+        "addon": "Doplnok Recenzie je vypnutý"
+      },
+      "save": "Uložiť",
+      "saved": "Uložené",
+      "failed": "Nepodarilo sa uložiť. Skúste znova.",
+      "reviewLabel": "Pripomenúť mi požiadať o recenziu po vrátení",
+      "reviewHelp": "V deň vrátenia alebo deň po ňom ukáže Prevádzka tlačidlo s touto správou. Pošlete ju zo svojho telefónu; CamperFlow ju neposiela.",
+      "addonOff": "Súčasť doplnku Recenzie, ktorý má vaša firma vypnutý.",
+      "addonLink": "Zapnúť",
+      "pushLabel": "Posielať hosťom, ktorí si zapli upozornenia",
+      "pushHelp": "Hostia si na stránke pobytu vyberú, či chcú upozornenia na telefóne."
     }
   },
   "renewalReminderEmail": {
@@ -7959,13 +7977,21 @@
         "title": "Pripomienka vyzdvihnutia e-mailom",
         "words": "e-mail pred vyzdvihnutím dni"
       },
-      "whatsapp": {
-        "title": "Správy WhatsApp",
-        "words": "text šablóna"
+      "waPreArrival": {
+        "title": "WhatsApp pred vyzdvihnutím",
+        "words": "správa dni pred vyzdvihnutím pripomienka"
+      },
+      "waReturnPrep": {
+        "title": "WhatsApp pred vrátením",
+        "words": "správa dni pred vrátením pripomienka"
+      },
+      "reviewMessage": {
+        "title": "Správa so žiadosťou o recenziu",
+        "words": "google recenzia odkaz hodnotenie po vrátení"
       },
       "guestPushTexts": {
         "title": "Push správy pre hostí",
-        "words": "push text pripomienky"
+        "words": "push upozornenia zapnúť vypnúť pripomienky zajtra vyzdvihnutie vrátenie"
       },
       "pushDevice": {
         "title": "Push na tomto zariadení",
@@ -7982,10 +8008,6 @@
       "companyNotifications": {
         "title": "Kto dostane ktoré upozornenie",
         "words": "upozornenia firmy zamestnanci"
-      },
-      "guestPush": {
-        "title": "Push pre hostí zapnúť alebo vypnúť",
-        "words": "upozornenia pre hostí"
       },
       "reviewFunnel": {
         "title": "Žiadosti o recenziu",

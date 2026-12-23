@@ -55,6 +55,7 @@ export default function StaffNav() {
     ...(manager ? [
       { key: 'setupGuide',   href: `/${locale}/staff/setup` },
       { key: 'guestContent', href: `/${locale}/staff/guest-content` },
+      { key: 'guestMessages', href: `/${locale}/staff/settings/messages` },
       { key: 'pricing',      href: `/${locale}/staff/pricing` },
       { key: 'terms',        href: `/${locale}/staff/settings/terms` },
     ] : []),

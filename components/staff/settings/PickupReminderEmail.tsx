@@ -12,7 +12,7 @@ const helper: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fon
 const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', border: '1px solid rgb(var(--border))', borderRadius: '12px' }
 const DAYS = [1, 2, 3, 4, 5, 6, 7, 10, 14]
 
-export default function PickupReminderEmail({ companyId }: { companyId: string }) {
+export default function PickupReminderEmail({ companyId, onSaved }: { companyId: string; onSaved?: () => void }) {
   const t = useTranslations('staffNotifications.pickupEmail')
   const supabase = useMemo(() => createClient(), [])
   const [on, setOn] = useState(false)
@@ -37,6 +37,7 @@ export default function PickupReminderEmail({ companyId }: { companyId: string }
     const { data, error } = await supabase.from('company_settings')
       .update({ pickup_reminder_email: on, pickup_reminder_days: days }).eq('id', companyId).select('id')
     setMsg(error || !data?.length ? 'error' : 'saved')
+    if (!error && data?.length) onSaved?.()
   }
 
   const options = DAYS.includes(days) ? DAYS : [...DAYS, days].sort((a, b) => a - b)

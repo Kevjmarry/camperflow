@@ -43,6 +43,7 @@ test('every entry has a title in all five languages and its section exists', () 
     const h = e.hash!;
     const literal = new RegExp(`[^a-zA-Z-]id=["'{\`]${h}["'\`]`).test(src);
     const templated = /^messages-/.test(h) ? src.includes('id={`messages-${ch}`}')
+      : /^msg-/.test(h) ? src.includes('id={`msg-${m.key}`}')
       : h === 'fees' || h === 'packages' ? src.includes('id={kind === "fee" ? "fees" : "packages"}') : false;
     expect(literal || templated, `#${h} (${e.id}) exists`).toBe(true);
   }

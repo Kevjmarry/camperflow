@@ -13,7 +13,7 @@ import { usePendingTimeOffCount } from './usePendingTimeOffCount'
 import TextSizeControl from '@/components/staff/TextSizeControl'
 
 // Paths that are "owned" by the More sheet
-const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests', '/staff/reports', '/staff/availability']
+const MORE_SECTION_PREFIXES = ['/staff/team', '/staff/customers', '/staff/company', '/staff/settings', '/staff/addons', '/staff/pricing', '/staff/requests', '/staff/reports', '/staff/availability', '/staff/setup', '/staff/guest-content']
 
 // Auth/unauthenticated pages where the nav should not appear
 const AUTH_PATH_FRAGMENTS = ['/staff/login', '/staff/reset', '/staff/invite']
@@ -122,6 +122,8 @@ export default function MobileBottomNav() {
         { key: 'reports',    href: `/${locale}/staff/reports`         },
         { key: 'setupGuide', href: `/${locale}/staff/setup`           },
         { key: 'pricing',   href: `/${locale}/staff/pricing`          },
+        { key: 'guestContent', href: `/${locale}/staff/guest-content` },
+        { key: 'guestMessages', href: `/${locale}/staff/settings/messages` },
         { key: 'terms',     href: `/${locale}/staff/settings/terms`    },
         { key: 'billing',   href: `/${locale}/staff/settings/billing` },
       ] : []),

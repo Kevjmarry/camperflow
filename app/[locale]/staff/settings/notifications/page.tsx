@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useConfirm } from '@/components/ui/useConfirm'
 import {
-  AUDIENCES, DEFAULT_AUDIENCE, GUEST_NOTIFICATION_TYPES, NOTIFICATION_GROUPS, NOTIFICATION_GROUP_KEYS, NOTIFICATION_TYPES,
+  AUDIENCES, DEFAULT_AUDIENCE, NOTIFICATION_GROUPS, NOTIFICATION_GROUP_KEYS, NOTIFICATION_TYPES,
   type Audience, type NotificationGroup, type NotificationType,
 } from '@/lib/notifications/types'
 import { currentSubscription, disablePush, enablePush, pushSupport, type PushSupport } from '@/lib/notifications/pushClient'
@@ -18,10 +18,9 @@ import { currentSubscription, disablePush, enablePush, pushSupport, type PushSup
 //   This device:  turn push on/off for this browser or phone, send a test.
 //   Me:           mute single types, quiet hours (company time zone).
 //   Company:      admins/managers switch each type on/off and choose who gets it.
-//   Guests (PR 4): admins/managers switch each guest push on/off (guests opt in per device).
 // Settings audit (2026-12-23): the types sit in folded topic groups, the company part is one table
-// per group, and one Save bar saves everything that changed. The guest pickup e-mail moved to
-// Guest messages.
+// per group, and one Save bar saves everything that changed. Everything for guests (pickup e-mail,
+// guest pushes) is on Guest messages.
 
 type CompanyRow = { enabled: boolean; audience: Audience[] }
 type Prefs = { muted: string[]; quietOn: boolean; quietStart: string; quietEnd: string }
@@ -35,7 +34,6 @@ const cell: React.CSSProperties = { padding: '6px 2px', textAlign: 'center', bor
 
 const prefsKey = (p: Prefs) => JSON.stringify({ ...p, muted: [...p.muted].sort(), quietStart: p.quietOn ? p.quietStart : '', quietEnd: p.quietOn ? p.quietEnd : '' })
 const rowsKey = (r: Record<string, CompanyRow>) => JSON.stringify(NOTIFICATION_TYPES.map((x) => [x, r[x]?.enabled ?? true, [...(r[x]?.audience ?? [])].sort()]))
-const guestKey = (g: Record<string, boolean>) => JSON.stringify(GUEST_NOTIFICATION_TYPES.map((x) => g[x] ?? true))
 
 export default function NotificationSettingsPage() {
   const t = useTranslations('staffNotifications')
@@ -56,9 +54,8 @@ export default function NotificationSettingsPage() {
 
   const [prefs, setPrefs] = useState<Prefs>({ muted: [], quietOn: false, quietStart: '22:00', quietEnd: '07:00' })
   const [companyRows, setCompanyRows] = useState<Record<string, CompanyRow>>({})
-  const [guestOn, setGuestOn] = useState<Record<string, boolean>>({})
   // What is saved in the database, to tell what changed.
-  const [base, setBase] = useState<{ prefs: string; rows: string; guest: string } | null>(null)
+  const [base, setBase] = useState<{ prefs: string; rows: string } | null>(null)
   const [saving, setSaving] = useState(false)
   const [savedMsg, setSavedMsg] = useState(false)
   const [error, setError] = useState('')
@@ -105,15 +102,9 @@ export default function NotificationSettingsPage() {
       const r = (companyRes.data ?? []).find((x) => x.notification_type === type)
       rows[type] = r ? { enabled: r.enabled, audience: r.audience as Audience[] } : { enabled: true, audience: [...DEFAULT_AUDIENCE[type]] }
     }
-    const guest: Record<string, boolean> = {}
-    for (const type of GUEST_NOTIFICATION_TYPES) {
-      const r = (companyRes.data ?? []).find((x) => x.notification_type === type)
-      guest[type] = r ? r.enabled : true
-    }
     setPrefs(nextPrefs)
     setCompanyRows(rows)
-    setGuestOn(guest)
-    setBase({ prefs: prefsKey(nextPrefs), rows: rowsKey(rows), guest: guestKey(guest) })
+    setBase({ prefs: prefsKey(nextPrefs), rows: rowsKey(rows) })
     setLoaded(true)
   }, [supabase, router, locale, companyId])
 
@@ -121,8 +112,7 @@ export default function NotificationSettingsPage() {
 
   const prefsDirty = !!base && prefsKey(prefs) !== base.prefs
   const companyDirty = !!base && isAdmin && rowsKey(companyRows) !== base.rows
-  const guestDirty = !!base && isAdmin && guestKey(guestOn) !== base.guest
-  const dirty = prefsDirty || companyDirty || guestDirty
+  const dirty = prefsDirty || companyDirty
 
   // Unsaved changes: warn before a reload, and before leaving through an in-app link.
   useEffect(() => {
@@ -170,7 +160,7 @@ export default function NotificationSettingsPage() {
     setDeviceMsg(res?.ok && body.ok ? t('device.testSent') : body.error === 'no_devices' ? t('device.noDevices') : t('device.testFailed'))
   }
 
-  // One Save: writes only the parts that changed (my settings, company settings, guest pushes).
+  // One Save: writes only the parts that changed (my settings, company settings).
   async function saveAll() {
     if (!company?.id || !profileId || !base) return
     setSaving(true); setSavedMsg(false); setError('')
@@ -198,17 +188,6 @@ export default function NotificationSettingsPage() {
       }))
       const { error: e } = await supabase.from('company_notification_settings').upsert(rows, { onConflict: 'company_id,notification_type' })
       if (e) failed = e.message; else next.rows = rowsKey(companyRows)
-    }
-    if (!failed && guestDirty) {
-      const rows = GUEST_NOTIFICATION_TYPES.map((type) => ({
-        company_id: company.id,
-        notification_type: type,
-        enabled: guestOn[type] ?? true,
-        audience: [] as string[],
-        updated_at: now,
-      }))
-      const { error: e } = await supabase.from('company_notification_settings').upsert(rows, { onConflict: 'company_id,notification_type' })
-      if (e) failed = e.message; else next.guest = guestKey(guestOn)
     }
     setBase(next)
     setSaving(false)
@@ -372,25 +351,6 @@ export default function NotificationSettingsPage() {
               </div>
             </section>
 
-            {/* Guests */}
-            <section id="notifications-guest" style={card} data-testid="push-guest" data-loaded={loaded ? 'true' : 'false'}>
-              <h2 style={{ margin: 0, fontSize: '18px' }}>{t('guest.title')}</h2>
-              <p style={helper}>{t('guest.help')}</p>
-              {GUEST_NOTIFICATION_TYPES.map((type) => (
-                <label key={type} style={checkRow}>
-                  <input type="checkbox" data-testid={`guest-type-${type}`} checked={guestOn[type] ?? true}
-                    onChange={(e) => setGuestOn((g) => ({ ...g, [type]: e.target.checked }))} />
-                  <span>
-                    <strong>{t(`guestTypes.${type}.name`)}</strong>
-                    <span style={{ ...helper, display: 'block' }}>{t(`guestTypes.${type}.description`)}</span>
-                  </span>
-                </label>
-              ))}
-              <p style={helper} data-testid="notif-guest-messages-link">
-                {t('guest.emailsElsewhere')}{' '}
-                <a href={`/${locale}/staff/settings/messages#pickup-email`} style={{ color: 'rgb(var(--brand))' }}>{t('guest.emailsLink')}</a>
-              </p>
-            </section>
             </>)}
 
             {/* One Save for the whole page */}

@@ -26,10 +26,9 @@ test('a link to a section opens the page at that section', async ({ page }) => {
   await expect(page.locator('#driver-requirements')).toBeInViewport({ timeout: 30_000 });
 });
 
-test('managers see the company and guest notification settings', async ({ page }) => {
+test('managers see the company notification settings', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/settings/notifications`);
   await expect(page.getByTestId('push-company')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
-  await expect(page.getByTestId('push-guest')).toBeVisible();
 });
 
 async function nonManagerPage(browser: Browser, baseURL: string, viewport: { width: number; height: number } | null) {
@@ -64,7 +63,6 @@ test('staff who are not managers only see their own notification settings', asyn
     await page.goto(`/${LOCALE}/staff/settings/notifications`);
     await expect(page.getByTestId('push-prefs')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
     await expect(page.getByTestId('push-company')).toHaveCount(0);
-    await expect(page.getByTestId('push-guest')).toHaveCount(0);
   } finally {
     await ctx.close();
   }

@@ -594,7 +594,8 @@
       "textLarger": "Większy tekst",
       "textSizeNormal": "Normalny",
       "textSizeLarge": "Duży",
-      "textSizeXLarge": "Bardzo duży"
+      "textSizeXLarge": "Bardzo duży",
+      "guestMessages": "Wiadomości dla gości"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -6026,7 +6027,7 @@
     "notEnabledContact": "Ten dodatek nie jest włączony dla tej firmy. Skontaktuj się z CamperFlow, aby go aktywować.",
     "reviewFunnel": {
       "title": "Zbieranie opinii",
-      "desc": "Po pobycie automatycznie wysyła gościom wiadomości WhatsApp i kieruje zadowolonych gości do wystawienia opinii w Google."
+      "desc": "Po każdym zwrocie Operacje pokazują gotową wiadomość WhatsApp z prośbą o opinię, którą wysyłasz ze swojego telefonu. Zadowolonych gości kieruje do wystawienia opinii w Google."
     },
     "widget": {
       "title": "Widżet dostępności",
@@ -7563,7 +7564,7 @@
       },
       "pickup_reminder": {
         "title": "Przypomnienie o odbiorze",
-        "when": "Kilka dni przed odbiorem (ustawienia Powiadomień)."
+        "when": "Kilka dni przed odbiorem."
       },
       "voucher_payment": {
         "title": "Bon podarunkowy: dane do płatności",
@@ -7670,6 +7671,23 @@
       "card": "Link do płatności kartą",
       "delivery": "Jak dotrze voucher",
       "voucher": "Wartość, ważność i kod vouchera"
+    },
+    "cards": {
+      "chip": {
+        "on": "Włączone",
+        "off": "Wyłączone",
+        "button": "Wysyłane po naciśnięciu przycisku",
+        "addon": "Dodatek Opinie jest wyłączony"
+      },
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+      "reviewLabel": "Przypomnij mi o prośbie o opinię po zwrocie",
+      "reviewHelp": "W dniu zwrotu lub dzień później Operacje pokażą przycisk z tą wiadomością. Wysyłasz ją ze swojego telefonu; CamperFlow jej nie wysyła.",
+      "addonOff": "Część dodatku Opinie, który Twoja firma ma wyłączony.",
+      "addonLink": "Włącz",
+      "pushLabel": "Wysyłaj gościom, którzy włączyli powiadomienia",
+      "pushHelp": "Goście wybierają na stronie podróży, czy chcą powiadomienia na telefonie."
     }
   },
   "renewalReminderEmail": {
@@ -7959,13 +7977,21 @@
         "title": "Przypomnienie o odbiorze e-mailem",
         "words": "e-mail przed odbiorem dni"
       },
-      "whatsapp": {
-        "title": "Wiadomości WhatsApp",
-        "words": "tekst szablon"
+      "waPreArrival": {
+        "title": "WhatsApp przed odbiorem",
+        "words": "wiadomość dni przed odbiorem przypomnienie"
+      },
+      "waReturnPrep": {
+        "title": "WhatsApp przed zwrotem",
+        "words": "wiadomość dni przed zwrotem przypomnienie"
+      },
+      "reviewMessage": {
+        "title": "Wiadomość z prośbą o opinię",
+        "words": "google opinia link ocena po zwrocie"
       },
       "guestPushTexts": {
         "title": "Powiadomienia push dla gości",
-        "words": "push tekst przypomnienia"
+        "words": "push włącz wyłącz przypomnienia jutro odbiór zwrot"
       },
       "pushDevice": {
         "title": "Push na tym urządzeniu",
@@ -7982,10 +8008,6 @@
       "companyNotifications": {
         "title": "Kto dostaje które powiadomienie",
         "words": "powiadomienia firmy pracownicy"
-      },
-      "guestPush": {
-        "title": "Push dla gości włącz lub wyłącz",
-        "words": "powiadomienia dla gości"
       },
       "reviewFunnel": {
         "title": "Prośby o opinię",

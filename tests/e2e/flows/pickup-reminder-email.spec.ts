@@ -81,7 +81,7 @@ test('the cron runs every morning and refuses calls without the secret', async (
 
 test('managers switch it on and pick the days on Guest messages', async ({ page }) => {
   await db.from('company_settings').update({ pickup_reminder_email: false, pickup_reminder_days: 3 }).eq('id', DEMO_COMPANY_ID);
-  await page.goto(`/${LOCALE}/staff/settings/messages`);
+  await page.goto(`/${LOCALE}/staff/settings/messages#msg-pickup_reminder`); // opens its card
   const box = page.getByTestId('pickup-email');
   await expect(box).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await expect(page.getByTestId('pickup-email-on')).not.toBeChecked();

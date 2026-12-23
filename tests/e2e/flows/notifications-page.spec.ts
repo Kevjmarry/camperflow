@@ -96,11 +96,9 @@ test('the company table fits a phone screen without sideways scrolling', async (
   expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
-test('the guest pickup e-mail moved to Guest messages; Notifications links there', async ({ page }) => {
+test('guest settings (pickup e-mail, guest pushes) are no longer on Notifications', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/settings/notifications`);
-  await expect(page.getByTestId('push-guest')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+  await expect(page.getByTestId('push-company')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await expect(page.getByTestId('pickup-email')).toHaveCount(0);
-  await page.getByTestId('notif-guest-messages-link').getByRole('link').click();
-  await expect(page).toHaveURL(/\/staff\/settings\/messages#pickup-email$/, { timeout: 30_000 });
-  await expect(page.getByTestId('pickup-email')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+  await expect(page.getByTestId('push-guest')).toHaveCount(0);
 });

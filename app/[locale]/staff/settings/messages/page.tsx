@@ -14,10 +14,15 @@ import { withOwnText, type EmailKey, type OwnTextValues } from '@/lib/guestMessa
 import { GUEST_MESSAGES, GUEST_MESSAGE_LOCALES, isGuestMessageLocale, type GuestMessageChannel, type GuestMessageKey, type GuestMessageLocale } from '@/lib/guestMessages/catalog'
 import { greetingName } from '@/lib/customers/names'
 import PickupReminderEmail from '@/components/staff/settings/PickupReminderEmail'
+import { GuestPushSwitch, ReviewMessageSettings, WhatsAppReminderSettings, pushTypeOf, useMessageSettings } from '@/components/staff/guestMessages/MessageSettings'
+import { SWITCHABLE } from '@/lib/guestMessages/settings'
 
 // Guest messages page (Kevin, 2026-12-21): everything a guest gets from CamperFlow, by channel,
 // each with a preview in any guest language. The preview comes from the same code that sends the
 // message (/api/staff/guest-messages/preview), filled with a sample booking of the company's van.
+// One home (settings audit, 2026-12-23): each message's card also holds its on/off switch and
+// timing (pickup e-mail, WhatsApp to-dos, review message, guest pushes), with a status chip on the
+// folded row; #msg-<key> opens a card.
 
 type Preview = {
   subject: string | null; text: string; own?: boolean; missing?: string | null; baseText?: string; ownValues?: OwnTextValues
@@ -52,6 +57,26 @@ export default function GuestMessagesPage() {
       setRows(Object.fromEntries((data ?? []).map((r) => [r.message_key as string, r as SettingRow])))
     })()
   }, [companyId])
+  const { settings: ms, reload: reloadMs } = useMessageSettings(companyId)
+  // A saved switch or text: refresh the chips and this message's preview.
+  const onSettingsSaved = (key: GuestMessageKey) => {
+    void reloadMs()
+    setPreviews((p) => Object.fromEntries(Object.entries(p).filter(([id]) => !id.startsWith(`${key}:`))))
+    setTimeout(() => void load(key, lang, true), 0)
+  }
+  type Chip = 'on' | 'off' | 'button' | 'addon'
+  const chipOf = (key: GuestMessageKey, ch: GuestMessageChannel): Chip | null => {
+    if (ch === 'email') {
+      if ((SWITCHABLE as readonly string[]).includes(key)) return rows[key]?.auto_send === false ? 'off' : 'on'
+      if (key === 'pickup_reminder') return ms ? (ms.pickup_reminder_email ? 'on' : 'off') : null
+      return 'button'
+    }
+    if (!ms) return null
+    if (key === 'wa_pre_arrival') return ms.pre_arrival_reminders_enabled ? 'on' : 'off'
+    if (key === 'wa_return_prep') return ms.return_prep_reminders_enabled ? 'on' : 'off'
+    if (key === 'wa_review_request') return !ms.reviewAddon ? 'addon' : ms.review_request_reminders_enabled ? 'on' : 'off'
+    return ms.push[pushTypeOf(key)] ? 'on' : 'off'
+  }
   const onSaved = (row: SettingRow) => {
     setRows((p) => ({ ...p, [row.message_key]: row }))
     // Back to CamperFlow's text: load it again (an older own paragraph in it may be gone).
@@ -92,6 +117,19 @@ export default function GuestMessagesPage() {
     }
   }
 
+  // #msg-<key> (search, links) opens that card.
+  useEffect(() => {
+    const pick = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1))
+      const key = id.startsWith('msg-') ? id.slice(4) : ''
+      if (GUEST_MESSAGES.some((m) => m.key === key)) setOpen(key as GuestMessageKey)
+    }
+    pick()
+    window.addEventListener('hashchange', pick)
+    return () => window.removeEventListener('hashchange', pick)
+  }, [])
+  useEffect(() => { if (open) void load(open, lang) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const toggle = (key: GuestMessageKey) => {
     if (open === key) { setOpen(null); return }
     setOpen(key)
@@ -102,7 +140,6 @@ export default function GuestMessagesPage() {
     if (open) void load(open, l)
   }
 
-  const remindersHref = `/${locale}/staff/company#reminders`
 
   return (
     <PageContainer maxWidth="860px">
@@ -125,9 +162,6 @@ export default function GuestMessagesPage() {
               ))}
             </div>
 
-            {/* Settings audit (2026-12-23): the pickup reminder e-mail switch moved here from Notifications. */}
-            {companyId && canEdit && <PickupReminderEmail companyId={companyId} />}
-
             {CHANNELS.map((ch) => (
               <section key={ch} id={`messages-${ch}`} data-testid={`gm-group-${ch}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
                 <h2 style={{ fontSize: '20px', margin: 0, color: 'rgb(var(--text))' }}>{t(`groups.${ch}.title`)}</h2>
@@ -137,11 +171,23 @@ export default function GuestMessagesPage() {
                     const isOpen = open === m.key
                     const pv = previews[`${m.key}:${lang}`]
                     return (
-                      <li key={m.key} data-testid={`gm-row-${m.key}`} style={{ border: '1px solid rgb(var(--border))', borderRadius: '10px', padding: 'var(--space-3)' }}>
+                      <li key={m.key} id={`msg-${m.key}`} data-testid={`gm-row-${m.key}`} style={{ border: '1px solid rgb(var(--border))', borderRadius: '10px', padding: 'var(--space-3)' }}>
                         <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap' }}>
                           <div style={{ minWidth: 0, flex: '1 1 260px' }}>
                             <div style={{ fontWeight: 600, color: 'rgb(var(--text))' }}>{t(`items.${m.key}.title`)}</div>
                             <div style={{ fontSize: '13px', color: 'rgb(var(--muted))' }}>{t(`items.${m.key}.when`)}</div>
+                            {(() => {
+                              const chip = chipOf(m.key, ch)
+                              if (!chip) return null
+                              const on = chip === 'on'
+                              return (
+                                <span data-testid={`gm-chip-${m.key}`} data-chip={chip} style={{
+                                  display: 'inline-block', marginTop: 4, fontSize: '12px', fontWeight: 600, padding: '1px 8px', borderRadius: 999,
+                                  background: on ? 'rgb(var(--success) / 0.12)' : 'rgb(var(--muted) / 0.12)',
+                                  color: on ? 'rgb(var(--success))' : 'rgb(var(--muted))',
+                                }}>{t(`cards.chip.${chip}`)}</span>
+                              )
+                            })()}
                           </div>
                           <button type="button" className="btn btn-secondary" data-testid={`gm-preview-${m.key}`} aria-expanded={isOpen}
                             onClick={() => toggle(m.key)} style={{ padding: '4px 12px', fontSize: '13px' }}>
@@ -153,7 +199,7 @@ export default function GuestMessagesPage() {
                             {pv === 'loading' || pv === undefined ? <p style={helper}>{t('loading')}</p>
                               : pv === 'failed' ? <p role="alert" style={{ margin: 0, color: 'rgb(var(--danger))' }}>{t('failed')}</p>
                               : pv.missing === 'review_text' ? (
-                                <p style={helper} data-testid="gm-missing">{t('missingReview')} <a href={remindersHref} style={{ color: 'rgb(var(--brand))' }}>{t('editReminders')}</a></p>
+                                <p style={helper} data-testid="gm-missing">{t('missingReview')}</p>
                               ) : (
                                 <>
                                   {pv.subject && (
@@ -170,12 +216,24 @@ export default function GuestMessagesPage() {
                                     <p style={{ ...helper, color: 'rgb(var(--danger))' }} data-testid="gm-off-badge">{t('offBadge')}</p>
                                   )}
                                   {ch === 'whatsapp' && (
-                                    <p style={helper} data-testid="gm-wa-note">
-                                      {pv.own ? t('waOwn') : t('waReady')} <a href={remindersHref} style={{ color: 'rgb(var(--brand))' }}>{t('editReminders')}</a>
-                                    </p>
+                                    <p style={helper} data-testid="gm-wa-note">{pv.own ? t('waOwn') : t('waReady')}</p>
                                   )}
                                 </>
                               )}
+                            {/* The message's own switch and timing (one home, 2026-12-23) */}
+                            {m.key === 'pickup_reminder' && companyId && canEdit && (
+                              <PickupReminderEmail companyId={companyId} onSaved={() => void reloadMs()} />
+                            )}
+                            {companyId && ms && (m.key === 'wa_pre_arrival' || m.key === 'wa_return_prep') && (
+                              <WhatsAppReminderSettings kind={m.key === 'wa_pre_arrival' ? 'pre_arrival' : 'return_prep'} companyId={companyId}
+                                canEdit={canEdit} settings={ms} onSaved={() => onSettingsSaved(m.key)} />
+                            )}
+                            {companyId && ms && m.key === 'wa_review_request' && (
+                              <ReviewMessageSettings companyId={companyId} canEdit={canEdit} settings={ms} onSaved={() => onSettingsSaved(m.key)} />
+                            )}
+                            {companyId && ms && ch === 'push' && (
+                              <GuestPushSwitch type={pushTypeOf(m.key)} companyId={companyId} canEdit={canEdit} settings={ms} onSaved={() => void reloadMs()} />
+                            )}
                             {ch === 'email' && companyId && isTemplateKey(m.key) && (
                               <GuestMessageTemplateEditor companyId={companyId} messageKey={m.key} lang={lang} canEdit={canEdit}
                                 row={rows[m.key] ?? null} onSaved={onSaved}

@@ -26,9 +26,6 @@ export default function AddonsPage() {
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
   const [widgetSaving, setWidgetSaving] = useState(false);
   const [widgetError, setWidgetError] = useState("");
   const [widgetSuccess, setWidgetSuccess] = useState(false);
@@ -38,9 +35,6 @@ export default function AddonsPage() {
   const [addonTrials, setAddonTrials] = useState<Record<string, string>>({});
 
   // Review Funnel fields
-  const [reviewRequestRemindersEnabled, setReviewRequestRemindersEnabled] = useState(true);
-  const [reviewRequestTemplate, setReviewRequestTemplate] = useState('');
-  const [googleReviewUrl, setGoogleReviewUrl] = useState('');
 
   // Availability Widget fields
   const [widgetPublicEnabled, setWidgetPublicEnabled] = useState(false);
@@ -82,7 +76,7 @@ export default function AddonsPage() {
       const [{ data: settings }, { data: addons }, { data: vehicleRows }] = await Promise.all([
         supabase
           .from("company_settings")
-          .select("review_request_reminders_enabled, review_request_whatsapp_template, google_review_url, widget_public_enabled, widget_vehicle_ids, widget_request_email, widget_show_header, widget_header_title, widget_header_subtitle, booking_requests_enabled, request_hold_hours")
+          .select("widget_public_enabled, widget_vehicle_ids, widget_request_email, widget_show_header, widget_header_title, widget_header_subtitle, booking_requests_enabled, request_hold_hours")
           .eq("id", company.id)
           .maybeSingle(),
         supabase
@@ -97,9 +91,6 @@ export default function AddonsPage() {
           .order("name"),
       ]);
       if (settings) {
-        setReviewRequestRemindersEnabled((settings as any).review_request_reminders_enabled ?? true);
-        setReviewRequestTemplate((settings as any).review_request_whatsapp_template ?? '');
-        setGoogleReviewUrl((settings as any).google_review_url ?? '');
         setWidgetPublicEnabled((settings as any).widget_public_enabled ?? false);
         setBookingRequestsEnabled((settings as any).booking_requests_enabled ?? false);
         setRequestHoldHours((settings as any).request_hold_hours ?? 48);
@@ -128,30 +119,7 @@ export default function AddonsPage() {
     load();
   }, [company?.id, themeLoading, supabase]);
 
-  // ── Review Funnel save ──────────────────────────────────────────────────────
-
-  const handleSave = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!company?.id) return;
-    setError(""); setSuccess(false); setSaving(true);
-    try {
-      const { error: saveErr } = await supabase
-        .from("company_settings")
-        .update({
-          review_request_reminders_enabled: reviewRequestRemindersEnabled,
-          review_request_whatsapp_template: reviewRequestTemplate.trim() || null,
-          google_review_url:                googleReviewUrl.trim() || null,
-        })
-        .eq("id", company.id);
-      if (saveErr) throw saveErr;
-      setSuccess(true);
-      setTimeout(() => setSuccess(false), 3000);
-    } catch (err: any) {
-      setError(err.message || t("errors.saveSettingsFailed"));
-    } finally {
-      setSaving(false);
-    }
-  };
+  // The review message (switch, text, Google link) moved to Guest messages (2026-12-23).
 
   // ── Widget save ─────────────────────────────────────────────────────────────
 
@@ -248,7 +216,6 @@ export default function AddonsPage() {
                   justifyContent: "space-between",
                   gap: "var(--space-4)",
                   flexWrap: "wrap",
-                  borderBottom: "1px solid rgb(var(--border))",
                 }}>
                   <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
                     <span style={{ fontSize: "16px", fontWeight: 600, color: "rgb(var(--text))" }}>
@@ -276,140 +243,6 @@ export default function AddonsPage() {
                   </span>
                 </div>
 
-                {/* Card body */}
-                <form onSubmit={handleSave} style={{ padding: "var(--space-6)", display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
-
-                  {!reviewFunnelEnabled && (
-                    <p style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))", fontStyle: "italic" }}>
-                      {ta("notEnabled")}
-                    </p>
-                  )}
-
-                  <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                    <div>
-                      <label style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", cursor: (isAdmin && reviewFunnelEnabled) ? "pointer" : "default" }}>
-                        <input
-                          type="checkbox"
-                          checked={reviewRequestRemindersEnabled}
-                          onChange={(e) => setReviewRequestRemindersEnabled(e.target.checked)}
-                          disabled={!isAdmin || !reviewFunnelEnabled}
-                        />
-                        <span style={{ fontSize: "14px", fontWeight: 500, color: "rgb(var(--text))" }}>
-                          {t("reminders.reviewRequest.label")}
-                        </span>
-                      </label>
-                      <p className="helper-text" style={{ marginTop: "var(--space-1)", marginLeft: "calc(16px + var(--space-3))" }}>
-                        {t("reminders.reviewRequest.helper")}
-                      </p>
-                    </div>
-                    <div style={{ marginLeft: "calc(16px + var(--space-3))" }}>
-                      <label htmlFor="review_request_template" className="label">
-                        {t("reminders.reviewRequest.templateLabel")}
-                      </label>
-                      <textarea
-                        id="review_request_template"
-                        className="input"
-                        rows={4}
-                        placeholder={t("reminders.reviewRequest.templatePlaceholder")}
-                        value={reviewRequestTemplate}
-                        onChange={(e) => setReviewRequestTemplate(e.target.value)}
-                        disabled={!isAdmin || !reviewFunnelEnabled}
-                        style={{ width: "100%", maxWidth: "560px", resize: "vertical", fontFamily: "inherit" }}
-                      />
-                      <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>
-                        {t("reminders.reviewRequest.templateHelper")}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div style={{ marginLeft: "calc(16px + var(--space-3))" }}>
-                    <label htmlFor="google_review_url" className="label">
-                      {t("reminders.reviewRequest.googleReviewUrlLabel")}
-                    </label>
-                    <input
-                      id="google_review_url"
-                      type="url"
-                      className="input"
-                      placeholder={t("reminders.reviewRequest.googleReviewUrlPlaceholder")}
-                      value={googleReviewUrl}
-                      onChange={(e) => setGoogleReviewUrl(e.target.value)}
-                      disabled={!isAdmin || !reviewFunnelEnabled}
-                      style={{ width: "100%", maxWidth: "560px" }}
-                    />
-                    <p className="helper-text" style={{ marginTop: "var(--space-1)" }}>
-                      {t("reminders.reviewRequest.googleReviewUrlHelper")}
-                    </p>
-                    {!googleReviewUrl.trim() && reviewFunnelEnabled && (
-                      <p style={{
-                        marginTop: "var(--space-2)",
-                        fontSize: "13px",
-                        color: "rgb(161 98 7)",
-                        background: "rgb(254 243 199)",
-                        border: "1px solid rgb(253 230 138)",
-                        borderRadius: "var(--radius)",
-                        padding: "var(--space-2) var(--space-3)",
-                        lineHeight: 1.5,
-                      }}>
-                        {t("reminders.reviewRequest.noReviewUrlWarning")}
-                      </p>
-                    )}
-                  </div>
-
-                  <div style={{ marginLeft: "calc(16px + var(--space-3))", marginTop: "var(--space-1)" }}>
-                    <a
-                      href={reviewFunnelEnabled ? `/${locale}/guest/feedback?preview=1` : undefined}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      tabIndex={reviewFunnelEnabled ? 0 : -1}
-                      aria-disabled={!reviewFunnelEnabled}
-                      className="btn"
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "var(--space-2)",
-                        fontSize: "13px",
-                        fontWeight: 500,
-                        background: reviewFunnelEnabled ? "rgb(var(--brand-light))" : "rgb(var(--muted) / 0.08)",
-                        color: reviewFunnelEnabled ? "rgb(var(--brand))" : "rgb(var(--muted))",
-                        border: reviewFunnelEnabled
-                          ? "1px solid rgb(var(--brand) / 0.35)"
-                          : "1px solid rgb(var(--border))",
-                        padding: "var(--space-2) var(--space-4)",
-                        pointerEvents: reviewFunnelEnabled ? "auto" : "none",
-                        cursor: reviewFunnelEnabled ? "pointer" : "default",
-                      }}
-                    >
-                      <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
-                        <path d="M5.5 2.5H2a1 1 0 0 0-1 1V12a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1V8.5M8.5 1H13m0 0v4.5M13 1 6.5 7.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
-                      {t("reminders.reviewRequest.previewFeedbackPage")}
-                    </a>
-                  </div>
-
-                  {error && (
-                    <div style={{ padding: "var(--space-3) var(--space-4)", background: "rgb(var(--error) / 0.1)", border: "1px solid rgb(var(--error) / 0.3)", borderRadius: "var(--radius)", color: "rgb(var(--error))", fontSize: "14px" }}>
-                      {error}
-                    </div>
-                  )}
-                  {success && (
-                    <div style={{ padding: "var(--space-3) var(--space-4)", background: "rgb(var(--success) / 0.1)", border: "1px solid rgb(var(--success) / 0.3)", borderRadius: "var(--radius)", color: "rgb(var(--success))", fontSize: "14px" }}>
-                      {t("success.saved")}
-                    </div>
-                  )}
-
-                  {isAdmin && (
-                    <div>
-                      <button
-                        type="submit"
-                        className="btn btn-primary"
-                        disabled={saving || !reviewFunnelEnabled}
-                        style={{ opacity: (saving || !reviewFunnelEnabled) ? 0.6 : 1, cursor: (saving || !reviewFunnelEnabled) ? "not-allowed" : "pointer" }}
-                      >
-                        {saving ? t("actions.saving") : t("actions.saveChanges")}
-                      </button>
-                    </div>
-                  )}
-                </form>
               </div>
 
               {/* ── Availability Widget ────────────────────────────────────────── */}

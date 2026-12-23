@@ -57,10 +57,6 @@ test('one Save saves every tab and section, and only what changed', async ({ pag
   await page.getByTestId('id-photo-retention-days').fill(days);
   await expect(page.getByTestId('company-tab-dirty-rules')).toBeVisible();
 
-  await page.getByTestId('company-tab-reminders').click();
-  const pre = String(((original.settings.pre_arrival_days_before_pickup as number | null) ?? 3) === 4 ? 5 : 4);
-  await page.locator('#pre_arrival_days_before_pickup').fill(pre);
-  await expect(page.getByTestId('company-tab-dirty-reminders')).toBeVisible();
 
   await SAVE(page).click();
   await expect(page.getByTestId('company-saved')).toBeVisible({ timeout: 20_000 });
@@ -69,10 +65,10 @@ test('one Save saves every tab and section, and only what changed', async ({ pag
 
   const [{ data: c }, { data: s }] = await Promise.all([
     db.from('companies').select('address, vat_id').eq('id', DEMO_COMPANY_ID).single(),
-    db.from('company_settings').select('contract_pickup_place, pre_arrival_days_before_pickup, id_photo_retention_days').eq('id', DEMO_COMPANY_ID).single(),
+    db.from('company_settings').select('contract_pickup_place, id_photo_retention_days').eq('id', DEMO_COMPANY_ID).single(),
   ]);
   expect(c).toMatchObject({ address: `E2E address ${tag}`, vat_id: newerVat });
-  expect(s).toMatchObject({ contract_pickup_place: `E2E place ${tag}`, pre_arrival_days_before_pickup: Number(pre), id_photo_retention_days: Number(days) });
+  expect(s).toMatchObject({ contract_pickup_place: `E2E place ${tag}`, id_photo_retention_days: Number(days) });
 });
 
 test('a wrong value on a hidden tab opens that tab and names the field', async ({ page }) => {
