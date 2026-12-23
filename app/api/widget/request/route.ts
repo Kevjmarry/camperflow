@@ -10,6 +10,7 @@ import { cleanAttribution } from '@/lib/widget/attribution'
 import Stripe from 'stripe'
 import { depositFor, instantApplies, toInstantConfig } from '@/lib/booking/instant'
 import { oneWayFee, pairAllowed, toWidgetLocations, vanAtSite } from '@/lib/locations/locations'
+import { cleanPhone } from '@/lib/customers/whatsapp'
 
 // Booking system PR 4: a guest submits a booking request from the widget.
 // Runs as anon: the only write is submit_booking_request() (migration 097), which does all the
@@ -64,7 +65,9 @@ export async function POST(request: NextRequest) {
   const returnDate = str(body.returnDate)
   const name = str(body.name)
   const email = str(body.email)
-  const phone = str(body.phone)
+  // 216: a full international number is required; stored clean (+421900123456).
+  const phone = cleanPhone(str(body.phone)) ?? ''
+  const whatsapp = typeof body.whatsapp === 'boolean' ? body.whatsapp : null
   const message = str(body.message)
   const locale = LOCALES.includes(str(body.locale)) ? str(body.locale) : 'en'
   let packageId = str(body.packageId) || null
@@ -103,6 +106,8 @@ export async function POST(request: NextRequest) {
       || (children !== null && (!Number.isInteger(children) || children < 0 || children > 99))) {
     return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
   }
+
+  if (!phone) return NextResponse.json({ error: 'invalid_phone' }, { status: 400 })
 
   if (!UUID_RE.test(companyId) || !UUID_RE.test(vehicleId) || (packageId && !UUID_RE.test(packageId))
       || (termsDocumentId && !UUID_RE.test(termsDocumentId))) {
@@ -236,6 +241,12 @@ export async function POST(request: NextRequest) {
   if (!res.ok) {
     const code = res.error ?? 'invalid_input'
     return NextResponse.json({ error: code }, { status: STATUS[code] ?? 400 })
+  }
+
+  // 216: the guest's WhatsApp answer (feeds the Send on WhatsApp / Copy message buttons).
+  if (whatsapp !== null) {
+    const { error: waError } = await supabase.rpc('set_booking_request_whatsapp', { p_request_id: res.id, p_token: res.token, p_whatsapp: whatsapp })
+    if (waError) console.error('[widget/request] whatsapp answer not saved', waError)
   }
 
   // Short-stay link (213): one use; this request closes it.

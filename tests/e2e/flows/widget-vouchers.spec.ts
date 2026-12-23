@@ -169,7 +169,7 @@ test('a request with the code keeps the voucher; approving it uses the voucher o
   const res = await page.request.post('/api/widget/request', {
     data: {
       companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: iso(BASE), returnDate: iso(BASE + 5 * DAY),
-      name: `${WHO}-guest`, email: `delivered+wvg${RUN}@resend.dev`, phone: '', message: '', locale: LOCALE,
+      name: `${WHO}-guest`, email: `delivered+wvg${RUN}@resend.dev`, phone: '+421900123456', message: '', locale: LOCALE,
       extras: {}, packageId: null, adults: 2, children: 0, packageSkip: [], website: '', startedAt: Date.now() - 10_000,
       termsDocumentId, rebookCode: null, discountCode: null, voucherCode: code, attribution: null,
     },

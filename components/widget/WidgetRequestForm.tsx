@@ -16,6 +16,7 @@ import { postWidgetEvent } from '@/lib/widget/events'
 import { getAttribution } from '@/lib/widget/attribution'
 import { depositFor, instantApplies } from '@/lib/booking/instant'
 import { cleanHoldHours, holdPhrase } from '@/lib/booking/holdTime'
+import { cleanPhone } from '@/lib/customers/whatsapp'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
@@ -86,8 +87,13 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
+  const [whatsapp, setWhatsapp] = useState(false) // 216: "I use WhatsApp on this number"
   const [message, setMessage] = useState('')
-  const [showContact, setShowContact] = useState(false) // phone + message folded away (optional)
+  const [showContact, setShowContact] = useState(false) // message folded away (optional)
+  // The end-of-form send button is only for widgets inside a website frame: there the frame grows to
+  // full height, so the sticky summary can't follow the scroll. The direct-link page relies on it.
+  const [embedded, setEmbedded] = useState(false)
+  useEffect(() => { try { setEmbedded(window.self !== window.top) } catch { setEmbedded(true) } }, [])
   // Booking for a company (migration 188): copied to the renter details when the company approves.
   const [forCompany, setForCompany] = useState(false)
   const [company, setCompany] = useState({ name: '', ico: '', dic: '', ic_dph: '' })
@@ -395,7 +401,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     e.preventDefault()
     setError('')
     if (vehicles.length > 1 && !vehicleId) { setError(t('enquiry.errorVehicle')); return }
-    if (!name.trim() || !email.trim() || !pickupDate || !returnDate) { setError(t('enquiry.errorRequired')); return }
+    if (!name.trim() || !email.trim() || !phone.trim() || !pickupDate || !returnDate) { setError(t('enquiry.errorRequired')); return }
+    if (!cleanPhone(phone)) { setError(t('request.errors.invalid_phone')); return }
     if (returnDate <= pickupDate) { setError(t('enquiry.errorReturnDate')); return }
     if (datesTaken) { setError(t('request.errors.dates_taken')); return }
     if (nAdults < 1) { setError(t('request.errors.adults')); return }
@@ -420,7 +427,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           companyId, vehicleId, pickupDate, returnDate,
-          name: name.trim(), email: email.trim(), phone: phone.trim(), message: message.trim(),
+          name: name.trim(), email: email.trim(), phone: phone.trim(), whatsapp, message: message.trim(),
           company: forCompany && company.name.trim() ? company : null, // booking for a company (188)
           locale, extras: chosenExtras, packageId: chosenPackage || null,
           adults: nAdults, children: nChildren, packageSkip: chosenPackage ? chosenSkip : [],
@@ -497,7 +504,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // summary and the send button kept in view. All fields stay on one page (nothing hidden behind "Next").
   const hasExtrasStep = visiblePackages.length > 0 || visibleExtras.length > 0
   const tripDone = !!(vehicleId && pickupDate && returnDate > pickupDate && nAdults >= 1)
-  const detailsDone = !!(name.trim() && email.trim() && (!options.terms || termsAccepted))
+  const detailsDone = !!(name.trim() && email.trim() && cleanPhone(phone) && (!options.terms || termsAccepted))
   const stepList = [
     { key: 'trip', done: tripDone },
     ...(hasExtrasStep ? [{ key: 'extras', done: tripDone }] : []),
@@ -780,6 +787,21 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           style={INPUT_STYLE} required autoComplete="email" />
       </div>
 
+      {/* 216: phone with country code (required) and the WhatsApp answer. */}
+      <div>
+        <label htmlFor="wf-phone" style={LABEL_STYLE}>{t('request.phoneLabel')} <span style={{ color: '#dc2626' }}>*</span></label>
+        <input id="wf-phone" data-testid="wf-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+421 900 123 456"
+          style={INPUT_STYLE} required autoComplete="tel" inputMode="tel" aria-describedby="wf-phone-help"
+          aria-invalid={phone.trim() !== '' && !cleanPhone(phone)} />
+        <span id="wf-phone-help" data-testid="wf-phone-help" style={{ display: 'block', fontSize: 12, marginTop: 4, color: phone.trim() !== '' && !cleanPhone(phone) ? '#b91c1c' : '#6b7280' }}>
+          {t('request.phoneHelp')}
+        </span>
+      </div>
+      <label htmlFor="wf-whatsapp" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#374151', cursor: 'pointer' }}>
+        <input id="wf-whatsapp" data-testid="wf-whatsapp" type="checkbox" checked={whatsapp} onChange={e => setWhatsapp(e.target.checked)} />
+        {t('request.whatsapp')}
+      </label>
+
       <label htmlFor="wf-for-company" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#374151', cursor: 'pointer' }}>
         <input id="wf-for-company" type="checkbox" data-testid="wf-for-company" checked={forCompany} onChange={e => setForCompany(e.target.checked)} />
         {t('request.company.tick')}
@@ -801,14 +823,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </div>
       )}
 
-      {showContact || phone || message ? (
+      {showContact || message ? (
         <>
-          <div>
-            <label htmlFor="wf-phone" style={LABEL_STYLE}>{t('enquiry.phoneLabel')}</label>
-            <input id="wf-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('enquiry.phonePlaceholder')}
-              style={INPUT_STYLE} autoComplete="tel" />
-          </div>
-
           <div>
             <label htmlFor="wf-message" style={LABEL_STYLE}>{t('enquiry.messageLabel')}</label>
             <textarea id="wf-message" value={message} onChange={e => setMessage(e.target.value)} placeholder={t('enquiry.messagePlaceholder')}
@@ -858,7 +874,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       {/* Wide screens: the summary sits beside the form, and inside a website's frame it can't
           follow the scroll, so the send button is repeated where the form ends (Epic, 2026-12-21).
           Phones show the summary after the form, so it's hidden there. */}
-      <div className="wf-end-submit" data-testid="wf-end-submit">
+      {embedded && <div className="wf-end-submit" data-testid="wf-end-submit">
         {error && (
           <div role="alert" style={{ padding: '8px 12px', background: 'rgb(239 68 68 / 0.08)', border: '1px solid rgb(239 68 68 / 0.35)', borderRadius: 6, fontSize: 13, color: '#b91c1c' }}>
             {error}
@@ -872,7 +888,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         }}>
           {submitting ? t('request.submitting') : instantOn ? t('instant.bookNow') : t('request.submit')}
         </button>
-      </div>
+      </div>}
       </div>
 
       <aside className="wf-summary" data-testid="wf-summary">

@@ -166,7 +166,7 @@ test('widget: the discount is public for the widget and stored on the request', 
   const res = await page.request.post('/api/widget/request', {
     data: {
       companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: iso(BASE), returnDate: iso(BASE + 7 * DAY),
-      name: GUEST, email: `delivered+disc-${RUN}@resend.dev`, phone: '', message: '', locale: LOCALE,
+      name: GUEST, email: `delivered+disc-${RUN}@resend.dev`, phone: '+421900123456', message: '', locale: LOCALE,
       extras: {}, packageId: null, adults: 2, children: 0, packageSkip: [], website: '', startedAt: Date.now() - 10_000,
       termsDocumentId, rebookCode: null, attribution: null,
     },
@@ -200,7 +200,7 @@ const sendRequest = async (page: import('@playwright/test').Page, from: number, 
   const res = await page.request.post('/api/widget/request', {
     data: {
       companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: iso(from), returnDate: iso(from + 5 * DAY),
-      name: `${GUEST}-${tag}`, email: `delivered+disc-${tag}-${RUN}@resend.dev`, phone: '', message: '', locale: LOCALE,
+      name: `${GUEST}-${tag}`, email: `delivered+disc-${tag}-${RUN}@resend.dev`, phone: '+421900123456', message: '', locale: LOCALE,
       extras: {}, packageId: null, adults: 2, children: 0, packageSkip: [], website: '', startedAt: Date.now() - 10_000,
       termsDocumentId, rebookCode: null, discountCode, attribution: null,
     },

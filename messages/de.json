@@ -3455,7 +3455,8 @@
         "extras_rules": "Einige gewählte Extras können nicht zusammen gebucht werden. Bitte prüfen Sie Ihre Auswahl.",
         "min_stay": "Der Zeitraum ist kürzer als der Mindestaufenthalt. Bitte wählen Sie einen längeren Zeitraum.",
         "payment_unavailable": "Online-Zahlung ist gerade nicht verfügbar. Ihre Termine bleiben 30 Minuten für Sie reserviert: Versuchen Sie es danach erneut oder buchen Sie direkt beim Vermieter.",
-        "location_invalid": "Bitte wählen Sie Abhol- und Rückgabeort erneut."
+        "location_invalid": "Bitte wählen Sie Abhol- und Rückgabeort erneut.",
+        "invalid_phone": "Bitte geben Sie Ihre Telefonnummer mit Ländervorwahl an, z. B. +49 151 1234567."
       },
       "terms": {
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",
@@ -3500,7 +3501,7 @@
         "extras": "Extras",
         "details": "Ihre Angaben"
       },
-      "addContact": "+ Telefonnummer oder Nachricht hinzufügen (optional)",
+      "addContact": "+ Nachricht hinzufügen (optional)",
       "testSuccess": "Testanfrage gespeichert. Sie ist in Anfragen als TEST markiert, es wurden keine E-Mails gesendet.",
       "voucher": {
         "label": "Gutscheincode",
@@ -3526,7 +3527,10 @@
         "plain": "diese Daten können nur Sie anfragen."
       },
       "seePhotos": "Fotos ansehen ({count})",
-      "hidePhotos": "Fotos ausblenden"
+      "hidePhotos": "Fotos ausblenden",
+      "phoneLabel": "Telefon (mit Ländervorwahl)",
+      "phoneHelp": "Bitte mit Ländervorwahl, z. B. +49 151 1234567.",
+      "whatsapp": "Ich nutze WhatsApp unter dieser Nummer"
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",
@@ -4212,7 +4216,9 @@
       "perNight": "{price} pro Nacht (im Link festgelegt)",
       "perDay": "{price} pro Tag (im Link festgelegt)",
       "normal": "normaler Preis, ohne Mindestaufenthalt"
-    }
+    },
+    "whatsapp": "WhatsApp",
+    "noWhatsapp": "Kein WhatsApp: E-Mail oder Anruf"
   },
   "staffNotifications": {
     "back": "Zurück",

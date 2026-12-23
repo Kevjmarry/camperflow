@@ -112,6 +112,7 @@ async function openRequestForm(page: Page) {
 async function fillGuest(page: Page, email: string) {
   await page.locator('#wf-name').fill(GUEST);
   await page.locator('#wf-email').fill(email);
+  await page.locator('#wf-phone').fill('+421 900 123 456');
   await page.getByTestId('terms-accept').check();
   // The API ignores forms sent within 3 seconds of opening (bot check).
   await page.waitForTimeout(3500);

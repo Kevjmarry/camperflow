@@ -160,6 +160,7 @@ async function openForm(page: Page, pickup: string, ret: string, email: string) 
   await page.getByTestId('request-adults').fill('2'); // required since migration 112
   await page.locator('#wf-name').fill(GUEST);
   await page.locator('#wf-email').fill(email);
+  await page.locator('#wf-phone').fill('+421 900 123 456');
   await page.waitForTimeout(3500); // the API ignores forms sent within 3 seconds (bot check)
 }
 

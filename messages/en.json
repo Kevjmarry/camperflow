@@ -3455,7 +3455,8 @@
         "extras_rules": "Some of the chosen extras can't be booked together. Please check your selection.",
         "min_stay": "These dates are shorter than the minimum stay. Please choose a longer stay.",
         "payment_unavailable": "Online payment isn't available right now. Your dates are kept for you for 30 minutes: try again after that, or contact the company to book.",
-        "location_invalid": "Please choose the pickup and return place again."
+        "location_invalid": "Please choose the pickup and return place again.",
+        "invalid_phone": "Please enter your phone number with its country code, e.g. +421 900 123 456."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",
@@ -3500,7 +3501,7 @@
         "extras": "Extras",
         "details": "Your details"
       },
-      "addContact": "+ Add a phone number or a message (optional)",
+      "addContact": "+ Add a message (optional)",
       "testSuccess": "Test request saved. It's marked TEST in Requests and no e-mails were sent.",
       "voucher": {
         "label": "Gift voucher code",
@@ -3526,7 +3527,10 @@
         "plain": "these dates are reserved for you to request."
       },
       "seePhotos": "See photos ({count})",
-      "hidePhotos": "Hide photos"
+      "hidePhotos": "Hide photos",
+      "phoneLabel": "Phone (with country code)",
+      "phoneHelp": "Include your country code, e.g. +421 900 123 456.",
+      "whatsapp": "I use WhatsApp on this number"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",
@@ -4212,7 +4216,9 @@
       "perNight": "{price} per night (set on the link)",
       "perDay": "{price} per day (set on the link)",
       "normal": "normal price, minimum stay waived"
-    }
+    },
+    "whatsapp": "WhatsApp",
+    "noWhatsapp": "No WhatsApp: e-mail or call"
   },
   "staffNotifications": {
     "back": "Back",

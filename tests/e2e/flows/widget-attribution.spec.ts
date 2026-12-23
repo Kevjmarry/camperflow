@@ -58,7 +58,7 @@ async function sendRequest(page: Page, n: number) {
   const res = await page.request.post('/api/widget/request', {
     data: {
       companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: iso(BASE + n * 10 * DAY), returnDate: iso(BASE + (n * 10 + 3) * DAY),
-      name: `${GUEST}-${n}`, email: `delivered+attr${n}-${RUN}@resend.dev`, phone: '', message: '', locale: LOCALE,
+      name: `${GUEST}-${n}`, email: `delivered+attr${n}-${RUN}@resend.dev`, phone: '+421900123456', message: '', locale: LOCALE,
       extras: {}, packageId: null, adults: 2, children: 0, packageSkip: [], website: '', startedAt: Date.now() - 10_000,
       termsDocumentId: termsId, rebookCode: null, attribution: SENT,
     },

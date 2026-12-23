@@ -3455,7 +3455,8 @@
         "extras_rules": "Niektórych wybranych dodatków nie można zarezerwować razem. Sprawdź wybór.",
         "min_stay": "Termin jest krótszy niż minimalny pobyt. Wybierz dłuższy termin.",
         "payment_unavailable": "Płatność online jest teraz niedostępna. Terminy trzymamy dla Ciebie 30 minut: spróbuj ponownie później albo zarezerwuj bezpośrednio u wypożyczalni.",
-        "location_invalid": "Wybierz ponownie miejsce odbioru i zwrotu."
+        "location_invalid": "Wybierz ponownie miejsce odbioru i zwrotu.",
+        "invalid_phone": "Podaj numer telefonu z numerem kierunkowym kraju, np. +48 600 123 456."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
@@ -3500,7 +3501,7 @@
         "extras": "Dodatki",
         "details": "Twoje dane"
       },
-      "addContact": "+ Dodaj telefon lub wiadomość (opcjonalnie)",
+      "addContact": "+ Dodaj wiadomość (opcjonalnie)",
       "testSuccess": "Prośba testowa zapisana. W Prośbach jest oznaczona TEST, nie wysłano e-maili.",
       "voucher": {
         "label": "Kod bonu podarunkowego",
@@ -3526,7 +3527,10 @@
         "plain": "ten termin możesz zamówić tylko Ty."
       },
       "seePhotos": "Zobacz zdjęcia ({count})",
-      "hidePhotos": "Ukryj zdjęcia"
+      "hidePhotos": "Ukryj zdjęcia",
+      "phoneLabel": "Telefon (z numerem kierunkowym kraju)",
+      "phoneHelp": "Podaj numer kierunkowy kraju, np. +48 600 123 456.",
+      "whatsapp": "Używam WhatsApp pod tym numerem"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",
@@ -4212,7 +4216,9 @@
       "perNight": "{price} za noc (ustawione w linku)",
       "perDay": "{price} za dzień (ustawione w linku)",
       "normal": "zwykła cena, bez minimalnego pobytu"
-    }
+    },
+    "whatsapp": "WhatsApp",
+    "noWhatsapp": "Bez WhatsAppa: e-mail lub telefon"
   },
   "staffNotifications": {
     "back": "Wstecz",

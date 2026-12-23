@@ -3455,7 +3455,8 @@
         "extras_rules": "Některé zvolené doplňky nelze rezervovat společně. Zkontrolujte výběr.",
         "min_stay": "Termín je kratší než minimální pobyt. Vyberte prosím delší termín.",
         "payment_unavailable": "Online platba teď není dostupná. Termíny vám držíme 30 minut: zkuste to pak znovu, nebo rezervujte přímo u půjčovny.",
-        "location_invalid": "Vyberte prosím znovu místo převzetí a vrácení."
+        "location_invalid": "Vyberte prosím znovu místo převzetí a vrácení.",
+        "invalid_phone": "Zadejte telefonní číslo s předvolbou země, např. +420 601 123 456."
       },
       "terms": {
         "accept": "Přečetl(a) jsem si a souhlasím s <link>obchodními podmínkami</link>.",
@@ -3500,7 +3501,7 @@
         "extras": "Doplňky",
         "details": "Vaše údaje"
       },
-      "addContact": "+ Přidat telefon nebo zprávu (volitelné)",
+      "addContact": "+ Přidat zprávu (nepovinné)",
       "testSuccess": "Testovací žádost uložena. V Žádostech je označena TEST a neodeslaly se žádné e-maily.",
       "voucher": {
         "label": "Kód dárkového poukazu",
@@ -3526,7 +3527,10 @@
         "plain": "tento termín si můžete vyžádat jen vy."
       },
       "seePhotos": "Zobrazit fotky ({count})",
-      "hidePhotos": "Skrýt fotky"
+      "hidePhotos": "Skrýt fotky",
+      "phoneLabel": "Telefon (s předvolbou země)",
+      "phoneHelp": "Uveďte předvolbu země, např. +420 601 123 456.",
+      "whatsapp": "Na tomto čísle používám WhatsApp"
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
     "pickReturn": "Teď klepněte na datum vrácení.",
@@ -4212,7 +4216,9 @@
       "perNight": "{price} za noc (nastaveno v odkazu)",
       "perDay": "{price} za den (nastaveno v odkazu)",
       "normal": "běžná cena, bez minimálního pobytu"
-    }
+    },
+    "whatsapp": "WhatsApp",
+    "noWhatsapp": "Bez WhatsAppu: e-mail nebo hovor"
   },
   "staffNotifications": {
     "back": "Zpět",

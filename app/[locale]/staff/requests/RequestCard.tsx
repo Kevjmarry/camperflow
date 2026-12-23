@@ -8,6 +8,8 @@ import { quote, seasonUnits, formatMoney, localName, type PricingData } from "@/
 import ExtraApprovals from "@/components/staff/ExtraApprovals";
 import { createClient } from "@/lib/supabase/client";
 import { useConfirm } from "@/components/ui/useConfirm";
+import WhatsAppLink from "@/components/WhatsAppLink";
+import { whatsappLink } from "@/lib/customers/whatsapp";
 import { REQUESTS_CHANGED } from "@/components/staff/usePendingRequestCount";
 
 // Booking system PR 6: one booking request on the staff Requests page.
@@ -21,6 +23,7 @@ export interface RequestRow {
   guest_name: string;
   guest_email: string;
   guest_phone: string | null;
+  guest_whatsapp?: boolean | null; // 216: the guest's widget answer
   /** Migration 188: booking for a company, typed by the guest in the widget. */
   guest_company?: { name?: string; ico?: string; dic?: string; ic_dph?: string } | null;
   /** Migration 194: pickup and return sites, and the one-way fee for the pair. */
@@ -229,6 +232,15 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
           <div style={{ ...muted, fontSize: "13px" }}>
             <a href={`mailto:${req.guest_email}`}>{req.guest_email}</a>{req.guest_phone ? ` · ${req.guest_phone}` : ""} · {req.locale.toUpperCase()}
           </div>
+          {/* 216: WhatsApp answer from the widget: a chat button, or a note to e-mail / call instead. */}
+          {req.guest_whatsapp === true && whatsappLink(req.guest_phone) && (
+            <div style={{ marginTop: 4 }}>
+              <WhatsAppLink href={whatsappLink(req.guest_phone)!} size="sm" testId="request-whatsapp">{t("whatsapp")}</WhatsAppLink>
+            </div>
+          )}
+          {req.guest_whatsapp === false && (
+            <div data-testid="request-no-whatsapp" style={{ ...muted, fontSize: "12px", marginTop: 2 }}>{t("noWhatsapp")}</div>
+          )}
           {req.guest_company?.name && (
             <div data-testid="request-company" style={{ ...muted, fontSize: "13px" }}>
               {t("company", { name: req.guest_company.name })}

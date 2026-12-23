@@ -181,6 +181,7 @@ test('4. the guest opens the link, looks at the package photos, picks it and sen
   await page.getByTestId(`package-${pkg}`).check();
   await page.locator('#wf-name').fill(GUEST);
   await page.locator('#wf-email').fill(`delivered+journey-${RUN}@resend.dev`);
+  await page.locator('#wf-phone').fill('+421 900 123 456');
   const terms = page.getByTestId('terms-accept');
   if (await terms.count()) await terms.check();
   await page.waitForTimeout(3500); // the API ignores forms sent within 3 seconds (bot check)

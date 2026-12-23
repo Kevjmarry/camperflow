@@ -102,7 +102,7 @@ test('the test link: banner, TEST request without e-mails, one-click delete', as
   const res = await page.request.post('/api/widget/request', {
     data: {
       companyId: DEMO_COMPANY_ID, vehicleId: vehicleIds[0], pickupDate: new Date(base).toISOString().slice(0, 10), returnDate: new Date(base + 7 * DAY).toISOString().slice(0, 10),
-      name: GUEST, email: `delivered+wspec-${RUN}@resend.dev`, phone: '', message: '', locale: LOCALE,
+      name: GUEST, email: `delivered+wspec-${RUN}@resend.dev`, phone: '+421900123456', message: '', locale: LOCALE,
       extras: {}, packageId: null, adults: 2, children: 0, packageSkip: [], website: '', startedAt: Date.now() - 10_000,
       termsDocumentId: await demoTermsId(db), rebookCode: null, attribution: null, testToken: token,
     },

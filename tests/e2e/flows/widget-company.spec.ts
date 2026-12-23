@@ -97,6 +97,7 @@ test('the widget asks for the company name when "booking for a company" is ticke
   await page.getByTestId('request-adults').fill('2');
   await page.locator('#wf-name').fill(GUEST);
   await page.locator('#wf-email').fill(inbox('ui'));
+  await page.locator('#wf-phone').fill('+421 900 123 456');
   await expect(page.getByTestId('wf-company')).toHaveCount(0);
   await page.getByTestId('wf-for-company').check();
   await expect(page.getByTestId('wf-company')).toBeVisible();

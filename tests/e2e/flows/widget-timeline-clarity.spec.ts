@@ -95,10 +95,10 @@ test('timeline: hint, solid bar with the dates, bold day numbers, month in the c
   await expect(chosen).toContainText(`${from.slice(0, 4)} → `);
   await expect(chosen).toContainText(/(5 nights|6 days)$/);
 
-  // Send button at the end of the form too, same words as the one in the summary.
-  const end = page.getByTestId('request-submit-end');
-  await expect(end).toBeVisible();
-  await expect(end).toHaveText((await page.getByTestId('request-submit').textContent())!.trim());
+  // The direct-link page relies on the sticky summary's send button; the end-of-form button is only
+  // for widgets inside a website frame (216, see widget-phone-whatsapp.spec.ts).
+  await expect(page.getByTestId('request-submit')).toBeVisible();
+  await expect(page.getByTestId('request-submit-end')).toHaveCount(0);
 });
 
 test('phone: hint before the first tap; no second send button', async ({ page }) => {

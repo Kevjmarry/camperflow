@@ -96,7 +96,7 @@ test('links: used for other dates the link is not applied and stays open; a forg
   const res = await page.request.post('/api/widget/request', {
     data: {
       companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: ahead(day + 20), returnDate: ahead(day + 30),
-      name: `${NAME}-other`, email: `delivered+edge-${RUN}@resend.dev`, phone: '', message: '', locale: LOCALE,
+      name: `${NAME}-other`, email: `delivered+edge-${RUN}@resend.dev`, phone: '+421900123456', message: '', locale: LOCALE,
       extras: {}, packageId: null, adults: 2, children: 0, packageSkip: [], website: '', startedAt: Date.now() - 10_000,
       termsDocumentId, rebookCode: null, discountCode: null, attribution: null, stayToken: o.token,
     },
