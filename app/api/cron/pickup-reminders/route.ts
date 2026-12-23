@@ -110,6 +110,7 @@ async function run(request: NextRequest) {
         const own = await loadGuestMessageSetting(sb, companyId, 'pickup_reminder', locale) // Guest messages (203): own text
         const pickupDate = at.toLocaleDateString(locale, { timeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
         const { subject, text } = pickupReminderEmail((k, v) => t(k, v), {
+          locale,
           guestName: String(b.customer_name ?? ''),
           companyName,
           vehicleName: String(van?.name ?? ''),

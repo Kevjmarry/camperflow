@@ -63,7 +63,10 @@ export async function POST(request: NextRequest) {
   const vehicleId = str(body.vehicleId)
   const pickupDate = str(body.pickupDate)
   const returnDate = str(body.returnDate)
-  const name = str(body.name)
+  // 216: first name + surname from the widget (older callers send one name; the database splits it).
+  const firstName = str(body.firstName).slice(0, 200)
+  const lastName = str(body.lastName).slice(0, 200)
+  const name = firstName && lastName ? `${firstName} ${lastName}` : str(body.name)
   const email = str(body.email)
   // 216: a full international number is required; stored clean (+421900123456).
   const phone = cleanPhone(str(body.phone)) ?? ''
@@ -243,10 +246,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: code }, { status: STATUS[code] ?? 400 })
   }
 
-  // 216: the guest's WhatsApp answer (feeds the Send on WhatsApp / Copy message buttons).
-  if (whatsapp !== null) {
-    const { error: waError } = await supabase.rpc('set_booking_request_whatsapp', { p_request_id: res.id, p_token: res.token, p_whatsapp: whatsapp })
-    if (waError) console.error('[widget/request] whatsapp answer not saved', waError)
+  // 216: the guest's WhatsApp answer (feeds the Send on WhatsApp / Copy message buttons) and the
+  // exact name parts (a surname with spaces, "van der Berg", stays whole).
+  if (whatsapp !== null || (firstName && lastName)) {
+    const { error: detailsError } = await supabase.rpc('set_booking_request_details', {
+      p_request_id: res.id, p_token: res.token, p_whatsapp: whatsapp, p_first_name: firstName || null, p_last_name: lastName || null,
+    })
+    if (detailsError) console.error('[widget/request] contact details not saved', detailsError)
   }
 
   // Short-stay link (213): one use; this request closes it.

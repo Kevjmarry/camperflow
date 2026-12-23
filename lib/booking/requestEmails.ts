@@ -106,7 +106,7 @@ export async function requestReceivedParts(i: RequestEmailInput): Promise<EmailP
   const estimate = i.estimatedTotal != null && i.currency ? formatMoney(i.estimatedTotal, i.currency, i.locale) : null
   const pickup = emailDate(i.pickupDate, i.locale), ret = emailDate(i.returnDate, i.locale)
   return {
-    key: 'request_received',
+    key: 'request_received', locale: i.locale,
     subject: t('subject', { company: '{company_name}' }),
     body: [t('greeting', { name: '{customer_name}' }), t('intro', { company: '{company_name}' }), blockToken('details'), blockToken('hold'), blockToken('terms'), '{company_name}'].join('\n\n'),
     values: { customer_name: i.guestName, company_name: i.companyName, vehicle_name: i.vehicleName, pickup_date: pickup, return_date: ret },
@@ -146,7 +146,7 @@ export async function requestAnswerParts(kind: 'confirmed' | 'declined', i: Requ
   const values = { customer_name: i.guestName, company_name: i.companyName, vehicle_name: i.vehicleName, pickup_date: pickup, return_date: ret, booking_code: i.bookingNumber ?? '' }
   if (kind === 'declined') {
     return {
-      key: 'request_declined',
+      key: 'request_declined', locale: i.locale,
       subject: t('declinedSubject', { company: '{company_name}' }),
       body: [t('greeting', { name: '{customer_name}' }),
         t('declinedIntro', { company: '{company_name}', vehicle: '{vehicle_name}', pickup: '{pickup_date}', return: '{return_date}' }),
@@ -156,7 +156,7 @@ export async function requestAnswerParts(kind: 'confirmed' | 'declined', i: Requ
   }
   const price = i.finalPrice != null && i.currency ? formatMoney(i.finalPrice, i.currency, i.locale) : null
   return {
-    key: 'request_approved',
+    key: 'request_approved', locale: i.locale,
     subject: t('confirmedSubject', { company: '{company_name}' }),
     body: [t('greeting', { name: '{customer_name}' }), t('confirmedIntro', { company: '{company_name}' }), blockToken('details'), blockToken('note'), blockToken('checkin'),
       t('confirmedOutro', { company: '{company_name}' }), '{company_name}'].join('\n\n'),

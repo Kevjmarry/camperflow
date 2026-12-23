@@ -52,7 +52,9 @@ test('New booking creates the client and links it to the booking', async ({ page
   const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
   await page.locator('input[name="pickup_at"]').fill(`${day(pickup)}T10:00`);
   await page.locator('input[name="return_at"]').fill(`${day(ret)}T17:00`);
-  await page.locator('input[name="customer_name"]').fill(NAME);
+  // 216: first name + surname fields; the booking keeps the joined full name.
+  await page.locator('input[name="customer_name"]').fill('E2E Client');
+  await page.locator('input[name="customer_last_name"]').fill(String(RUN));
   await page.locator('input[name="customer_phone"]').fill('+421900555666');
   await page.locator('input[name="customer_email"]').fill(EMAIL.toUpperCase()); // case doesn't matter
   // A closed period on that van would ask for "Book anyway" first.
@@ -65,8 +67,8 @@ test('New booking creates the client and links it to the booking', async ({ page
   expect(booking).toBeTruthy();
   bookingIds.push(booking!.id as string);
   expect(booking!.customer_id).toBeTruthy();
-  const { data: client } = await db.from('customers').select('company_id, full_name, email, phone').eq('id', booking!.customer_id).single();
-  expect(client).toMatchObject({ company_id: DEMO_COMPANY_ID, full_name: NAME, email: EMAIL, phone: '+421900555666' });
+  const { data: client } = await db.from('customers').select('company_id, full_name, first_name, last_name, email, phone').eq('id', booking!.customer_id).single();
+  expect(client).toMatchObject({ company_id: DEMO_COMPANY_ID, full_name: NAME, first_name: 'E2E Client', last_name: String(RUN), email: EMAIL, phone: '+421900555666' });
 
   // The booking page shows the linked client.
   await page.goto(`/${LOCALE}/staff/bookings/${booking!.id}`);

@@ -21,6 +21,8 @@ import ContactRowEditor from "@/components/staff/customers/ContactRowEditor";
 interface Customer {
   id: string;
   full_name: string | null;
+  first_name?: string | null; // 216
+  last_name?: string | null;
   email: string | null;
   phone: string | null;
   created_at: string | null;
@@ -129,7 +131,7 @@ export default function CustomersPage() {
           return out;
         };
         const [cs, bs, vs, st, cm] = await Promise.all([
-          all<Customer>((from) => supabase.from("customers").select("id, full_name, email, phone, created_at, marketing_opt_out_at, do_not_contact_at, friends_family_at")
+          all<Customer>((from) => supabase.from("customers").select("id, full_name, first_name, last_name, email, phone, created_at, marketing_opt_out_at, do_not_contact_at, friends_family_at")
             .eq("company_id", companyId).order("id").range(from, from + 999)),
           all<BookingRow>((from) => supabase.from("bookings").select("customer_id, status, pickup_at, return_at, vehicle_id")
             .eq("company_id", companyId).not("customer_id", "is", null).not("status", "in", "(cancelled,blocked,draft)")

@@ -129,7 +129,7 @@ export function signedContractParts(locale: string, v: { name: string; booking: 
   const t = L[auditLocale(locale)]
   const ph = { name: '{customer_name}', booking: '{booking_code}', company: '{company_name}' }
   return {
-    key: 'contract_copy', subject: fill(t.mailSubject, ph), body: fill(t.mailBody, ph),
+    key: 'contract_copy', locale, subject: fill(t.mailSubject, ph), body: fill(t.mailBody, ph),
     values: { customer_name: v.name, booking_code: v.booking, company_name: v.company }, blocks: {},
   }
 }

@@ -16,7 +16,7 @@ export interface CheckinEmailInput {
 export async function checkinLinkParts(i: CheckinEmailInput): Promise<EmailParts> {
   const t = await getTranslations({ locale: i.locale, namespace: 'checkinEmail' })
   return {
-    key: 'checkin_link',
+    key: 'checkin_link', locale: i.locale,
     subject: t('subject', { company: '{company_name}' }),
     body: [t('greeting', { name: '{customer_name}' }), t('intro', { company: '{company_name}', booking: '{booking_code}' }),
       blockToken('pickup'), blockToken('checkin'), t('outro'), '{company_name}'].join('\n\n'),

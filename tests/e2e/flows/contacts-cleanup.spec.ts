@@ -233,11 +233,12 @@ test('Contacts list: filters find clients to fix, and name / e-mail / phone are 
   await expect(page.locator(`[data-testid="customer-edit-error-${noMail}"]:visible`)).toBeVisible();
   await email.fill(inbox('nomail'));
   await page.locator(`[data-testid="customer-edit-name-${noMail}"]:visible`).fill(NAME('renamed'));
+  await page.locator(`[data-testid="customer-edit-last-${noMail}"]:visible`).fill('Tester'); // surname (216)
   await page.locator(`[data-testid="customer-edit-save-${noMail}"]:visible`).click();
   await expect(page.locator(`[data-testid="customer-editor-${noMail}"]:visible`)).toHaveCount(0, { timeout: 30_000 });
   await expect(page.locator(`[data-testid="customer-edit-${noMail}"]:visible`)).toHaveCount(0); // no longer "No e-mail"
-  const { data: saved } = await db.from('customers').select('full_name, email').eq('id', noMail).single();
-  expect(saved).toEqual({ full_name: NAME('renamed'), email: inbox('nomail') });
+  const { data: saved } = await db.from('customers').select('full_name, first_name, last_name, email').eq('id', noMail).single();
+  expect(saved).toEqual({ full_name: `${NAME('renamed')} Tester`, first_name: NAME('renamed'), last_name: 'Tester', email: inbox('nomail') });
 
   await page.getByTestId('customers-filter-all').click();
   await expect(page.locator(`[data-testid="customer-edit-${noMail}"]:visible`)).toBeVisible();

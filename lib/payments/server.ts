@@ -184,7 +184,7 @@ export function paymentRequestParts(
     blockToken('payments'), blockToken('bank'), blockToken('notes'), blockToken('portal'), '{company_name}',
   ].filter((l): l is string => l !== null).join('\n\n')
   const subject = opts.reminder ? t('reminderSubject', { company: '{company_name}', booking: '{booking_code}' }) : t('subject', { number: '{payment_number}', company: '{company_name}' })
-  return { parts: { key: opts.reminder ? 'payment_reminder' : 'payment_request', subject, body, values: paymentValues(ctx, p), blocks }, qr, all }
+  return { parts: { key: opts.reminder ? 'payment_reminder' : 'payment_request', locale: ctx.locale, subject, body, values: paymentValues(ctx, p), blocks }, qr, all }
 }
 
 /**
@@ -239,7 +239,7 @@ export function paymentReceivedParts(t: Tr, ctx: PaymentContext, p: PaymentRow, 
   const money = (n: number) => formatMoney(n, p.currency, ctx.locale)
   const paidInFull = p.status === 'paid'
   return {
-    key: 'payment_received',
+    key: 'payment_received', locale: ctx.locale,
     subject: t('receivedSubject', { company: '{company_name}' }),
     body: [t('greeting', { name: '{customer_name}' }), blockToken('received'), blockToken('invoice'), '{company_name}'].join('\n\n'),
     values: paymentValues(ctx, p),
@@ -293,7 +293,7 @@ export async function emailReceived(ctx: PaymentContext, p: PaymentRow, received
 /** The guest's tax-invoice e-mail text (the PDF is attached by emailInvoice). */
 export function invoiceParts(t: Tr, ctx: PaymentContext, p: PaymentRow): EmailParts {
   return {
-    key: 'invoice',
+    key: 'invoice', locale: ctx.locale,
     subject: t('invoiceSubject', { company: '{company_name}', booking: '{booking_code}' }),
     body: [t('greeting', { name: '{customer_name}' }), blockToken('invoice'), '{company_name}'].join('\n\n'),
     values: paymentValues(ctx, p),

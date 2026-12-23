@@ -3,6 +3,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { demoTermsId } from '../fixtures/terms';
 import { cleanPhone } from '../../../lib/customers/whatsapp';
+import { splitName, joinName, nameNeedsCheck, greetingName } from '../../../lib/customers/names';
+import { renderParts } from '../../../lib/guestMessages/templates';
 
 // Widget phone + WhatsApp (Kevin 2026-12-23, migration 216). The phone is required with its country
 // code and stored clean; the guest ticks "I use WhatsApp on this number". The answer shows on the
@@ -92,7 +94,7 @@ test('the WhatsApp answer is saved only with the request token, and goes to the 
   expect(req).toEqual({ guest_phone: '+421900123456', guest_whatsapp: true });
 
   // A wrong token changes nothing.
-  const forged = await anon.rpc('set_booking_request_whatsapp', { p_request_id: requestId, p_token: '00000000-0000-4000-8000-000000000000', p_whatsapp: false });
+  const forged = await anon.rpc('set_booking_request_details', { p_request_id: requestId, p_token: '00000000-0000-4000-8000-000000000000', p_whatsapp: false, p_first_name: null, p_last_name: null });
   expect(forged.error).toBeNull();
   expect(forged.data).toBe(false);
   expect((await db.from('booking_requests').select('guest_whatsapp').eq('id', requestId).single()).data!.guest_whatsapp).toBe(true);
@@ -169,4 +171,78 @@ test('the end-of-form send button: not on the direct-link page, there inside a w
   await frame.getByRole('button', { name: 'Request booking' }).first().click({ timeout: 60_000 });
   await expect(frame.getByTestId('request-form')).toBeVisible({ timeout: 60_000 });
   await expect(frame.getByTestId('request-submit-end')).toBeVisible();
+});
+
+// ---- First name + surname (Kevin 2026-12-23, also migration 216) ----
+
+test('names: split rule, greeting per language, and the rendered e-mail greeting', () => {
+  expect(splitName('Ján Novák')).toEqual({ first: 'Ján', last: 'Novák' });
+  expect(splitName('  Anna  Maria   Schmidt ')).toEqual({ first: 'Anna Maria', last: 'Schmidt' });
+  expect(splitName('[?] Peter')).toEqual({ first: 'Peter', last: '' });
+  expect(joinName(' Ján ', ' Novák ')).toBe('Ján Novák');
+  expect(nameNeedsCheck('Peter')).toBe(true);
+  expect(nameNeedsCheck('Ján Novák')).toBe(false);
+  expect(greetingName('sk', 'Ján Novák')).toBe('p. Novák');
+  expect(greetingName('cs', 'Jana Dvořáková')).toBe('p. Dvořáková');
+  expect(greetingName('sk', 'Peter')).toBe('');
+  expect(greetingName('en', 'Ján Novák')).toBe('Ján Novák');
+  expect(greetingName('de', 'x', { first: 'Anna', last: 'Schmidt' })).toBe('Anna Schmidt');
+
+  const parts = (locale: string, name: string) => renderParts({
+    key: 'request_approved', subject: 'Booking {booking_code} for {customer_name}',
+    body: 'Dobrý deň, {customer_name},\n\nRezervácia pre {customer_name}.', values: { customer_name: name, booking_code: 'B1' }, blocks: {}, locale,
+  });
+  const sk = parts('sk', 'Ján Novák');
+  expect(sk.text.split('\n')[0]).toBe('Dobrý deň, p. Novák,');
+  expect(sk.text).toContain('Rezervácia pre Ján Novák.'); // only the greeting changes
+  expect(sk.subject).toBe('Booking B1 for Ján Novák');
+  expect(parts('sk', 'Peter').text.split('\n')[0]).toBe('Dobrý deň,'); // no surname: no stray comma
+  expect(parts('en', 'Ján Novák').text.split('\n')[0]).toBe('Dobrý deň, Ján Novák,');
+});
+
+test('the database splits names the same way and keeps both forms in step', async () => {
+  const split = await db.rpc('split_person_name', { p_full: 'Anna Maria Schmidt' });
+  expect(split.error).toBeNull();
+  const row = Array.isArray(split.data) ? split.data[0] : split.data;
+  expect(row).toEqual({ first_name: 'Anna Maria', last_name: 'Schmidt' });
+
+  const email = inbox('dbname');
+  const { data: c, error } = await db.from('customers').insert({ company_id: DEMO_COMPANY_ID, full_name: 'E2E Name Split', email })
+    .select('id, first_name, last_name').single();
+  expect(error).toBeNull();
+  expect(c).toMatchObject({ first_name: 'E2E Name', last_name: 'Split' });
+  const { data: c2 } = await db.from('customers').update({ first_name: 'E2E', last_name: 'Van Dijk' })
+    .eq('id', c!.id).eq('company_id', DEMO_COMPANY_ID).select('full_name').single();
+  expect(c2!.full_name).toBe('E2E Van Dijk');
+});
+
+test('widget names: first name + surname are saved on the request and the client on confirm', async ({ page }) => {
+  const res = await send(page, 'names', 50, { phone: '+421900123458', whatsapp: true, name: undefined, firstName: `${GUEST}-names Ján`, lastName: 'Novák' });
+  expect(res.status(), await res.text()).toBe(200);
+  const requestId = ((await res.json()) as { requestId: string }).requestId;
+  const { data: req } = await db.from('booking_requests').select('guest_name, guest_first_name, guest_last_name')
+    .eq('id', requestId).eq('company_id', DEMO_COMPANY_ID).single();
+  expect(req).toEqual({ guest_name: `${GUEST}-names Ján Novák`, guest_first_name: `${GUEST}-names Ján`, guest_last_name: 'Novák' });
+
+  const confirmed = await db.rpc('confirm_booking_request', { p_request_id: requestId, p_price: 500, p_note: null });
+  expect(confirmed.error).toBeNull();
+  const bookingId = (await db.from('booking_requests').select('booking_id').eq('id', requestId).single()).data!.booking_id as string;
+  bookingIds.push(bookingId);
+  const { data: b } = await db.from('bookings').select('customer_id').eq('id', bookingId).eq('company_id', DEMO_COMPANY_ID).single();
+  const { data: client } = await db.from('customers').select('first_name, last_name').eq('id', b!.customer_id).eq('company_id', DEMO_COMPANY_ID).single();
+  expect(client).toEqual({ first_name: `${GUEST}-names Ján`, last_name: 'Novák' });
+
+  // Client page shows the two fields.
+  await page.goto(`/${LOCALE}/staff/customers/${b!.customer_id}`);
+  await expect(page.getByTestId('customer-first-name')).toHaveValue(`${GUEST}-names Ján`, { timeout: 60_000 });
+  await expect(page.getByTestId('customer-last-name')).toHaveValue('Novák');
+});
+
+test('the widget form has first name and surname fields', async ({ page }) => {
+  await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleId}`);
+  await page.getByRole('button', { name: 'Request booking' }).first().click();
+  await expect(page.getByTestId('request-form')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('#wf-name')).toBeVisible();
+  await expect(page.locator('#wf-last-name')).toBeVisible();
+  await expect(page.locator('label[for="wf-last-name"]')).toContainText('Surname');
 });

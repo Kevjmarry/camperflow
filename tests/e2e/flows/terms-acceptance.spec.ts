@@ -12,7 +12,7 @@ import { TERMS_FIXTURES, currentDemoTerms, demoTermsId, latestRetiredDemoTerms, 
 
 const LOCALE = 'en';
 const RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-const GUEST = `E2E-Terms-${RUN}`;
+const GUEST = `E2E-Terms-${RUN} Tester`; // first name + surname (216)
 const TEST_INBOX = 'delivered@resend.dev';
 const BASE = Date.UTC(2097, 0, 1) + (Math.floor(Date.now() / 1024) % 300) * 86_400_000;
 const d = (offset: number) => new Date(BASE + offset * 86_400_000).toISOString().slice(0, 10);
@@ -158,7 +158,8 @@ async function openForm(page: Page, pickup: string, ret: string, email: string) 
   await page.locator('#wf-pickup').fill(pickup);
   await page.locator('#wf-return').fill(ret);
   await page.getByTestId('request-adults').fill('2'); // required since migration 112
-  await page.locator('#wf-name').fill(GUEST);
+  await page.locator('#wf-name').fill(GUEST.split(' ')[0]);
+  await page.locator('#wf-last-name').fill('Tester');
   await page.locator('#wf-email').fill(email);
   await page.locator('#wf-phone').fill('+421 900 123 456');
   await page.waitForTimeout(3500); // the API ignores forms sent within 3 seconds (bot check)

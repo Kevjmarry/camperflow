@@ -1043,7 +1043,9 @@
             "electricPaddleBoardPump": "Elektrická pumpa na paddleboard"
           },
           "agreedPriceOptional": "Dohodnutá cena (voliteľné)",
-          "agreedPriceHelp": "Cena dohodnutá s hosťom za celú rezerváciu. Nechajte prázdne a použije sa váš cenník."
+          "agreedPriceHelp": "Cena dohodnutá s hosťom za celú rezerváciu. Nechajte prázdne a použije sa váš cenník.",
+          "firstName": "Meno",
+          "lastName": "Priezvisko"
         },
         "vehicle": {
           "unassigned": "Nepriradené",
@@ -3129,7 +3131,9 @@
         "email_invalid": "Tento e-mail nevyzerá správne.",
         "too_long": "Niektoré pole je príliš dlhé.",
         "failed": "Nepodarilo sa uložiť. Skúste znova."
-      }
+      },
+      "firstName": "Meno",
+      "lastName": "Priezvisko"
     },
     "filter": {
       "label": "Zobraziť",
@@ -3145,8 +3149,10 @@
         "noPhone": "Klienti bez telefónneho čísla, A–Z. Doplňte cez ✎.",
         "sharedPhone": "Výplňové číslo (+421 000 000 000) alebo číslo, ktoré má viac klientov, vedľa seba. Opravte číslo cez ✎, alebo otvorte duplikát a zlúčte ho.",
         "blocked": "Klienti označení „neprenajímať / nekontaktovať“. Ich žiadosti sa nedajú potvrdiť.",
-        "family": "Priatelia a rodina: ich rezervácie sú osobitné dohody."
-      }
+        "family": "Priatelia a rodina: ich rezervácie sú osobitné dohody.",
+        "checkNames": "Mená automaticky rozdelené na meno a priezvisko, ktoré môžu byť nesprávne: bez priezviska alebo štyri a viac slov. Opravte cez ✎."
+      },
+      "checkNames": "Skontrolovať mená"
     }
   },
   "staffCustomerDetail": {
@@ -3270,7 +3276,9 @@
           "invalid_input": "Vyberte iného klienta.",
           "has_bookings": "Tento klient má rezervácie: zlúčte ho."
         }
-      }
+      },
+      "firstName": "Meno",
+      "lastName": "Priezvisko"
     }
   },
   "guestFeedback": {
@@ -3530,7 +3538,9 @@
       "hidePhotos": "Skryť fotky",
       "phoneLabel": "Telefón (s predvoľbou krajiny)",
       "phoneHelp": "Uveďte predvoľbu krajiny, napr. +421 900 123 456.",
-      "whatsapp": "Na tomto čísle používam WhatsApp"
+      "whatsapp": "Na tomto čísle používam WhatsApp",
+      "firstName": "Meno",
+      "lastName": "Priezvisko"
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",
     "pickReturn": "Teraz ťuknite na dátum vrátenia.",

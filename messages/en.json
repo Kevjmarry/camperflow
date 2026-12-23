@@ -1043,7 +1043,9 @@
             "electricPaddleBoardPump": "Electric paddle board pump"
           },
           "agreedPriceOptional": "Agreed price (optional)",
-          "agreedPriceHelp": "The price agreed with the guest for the whole booking. Leave empty to use your price list."
+          "agreedPriceHelp": "The price agreed with the guest for the whole booking. Leave empty to use your price list.",
+          "firstName": "First name",
+          "lastName": "Surname"
         },
         "vehicle": {
           "unassigned": "Unassigned",
@@ -3129,7 +3131,9 @@
         "email_invalid": "That e-mail doesn't look right.",
         "too_long": "One of the fields is too long.",
         "failed": "Couldn't save. Please try again."
-      }
+      },
+      "firstName": "First name",
+      "lastName": "Surname"
     },
     "filter": {
       "label": "Show",
@@ -3145,8 +3149,10 @@
         "noPhone": "Clients without a phone number, A–Z. Tap ✎ to add one.",
         "sharedPhone": "A filler number (+421 000 000 000) or a number more than one client has, side by side. Fix the number with ✎, or open a duplicate and merge it.",
         "blocked": "Clients marked \"don't rent / don't contact\". Their requests can't be approved.",
-        "family": "Friends & family: their bookings are special arrangements."
-      }
+        "family": "Friends & family: their bookings are special arrangements.",
+        "checkNames": "Names split automatically into first name and surname that may be wrong: no surname, or four or more words. Tap ✎ to fix."
+      },
+      "checkNames": "Check names"
     }
   },
   "staffCustomerDetail": {
@@ -3270,7 +3276,9 @@
           "invalid_input": "Pick another client.",
           "has_bookings": "This client has bookings: merge it instead."
         }
-      }
+      },
+      "firstName": "First name",
+      "lastName": "Surname"
     }
   },
   "guestFeedback": {
@@ -3530,7 +3538,9 @@
       "hidePhotos": "Hide photos",
       "phoneLabel": "Phone (with country code)",
       "phoneHelp": "Include your country code, e.g. +421 900 123 456.",
-      "whatsapp": "I use WhatsApp on this number"
+      "whatsapp": "I use WhatsApp on this number",
+      "firstName": "First name",
+      "lastName": "Surname"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",

@@ -84,7 +84,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [packageSkip, setPackageSkip] = useState<string[]>([])
   const [adults, setAdults] = useState('')
   const [children, setChildren] = useState('0')
-  const [name, setName] = useState('')
+  const [name, setName] = useState('') // first name (216: first name + surname)
+  const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [whatsapp, setWhatsapp] = useState(false) // 216: "I use WhatsApp on this number"
@@ -401,7 +402,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     e.preventDefault()
     setError('')
     if (vehicles.length > 1 && !vehicleId) { setError(t('enquiry.errorVehicle')); return }
-    if (!name.trim() || !email.trim() || !phone.trim() || !pickupDate || !returnDate) { setError(t('enquiry.errorRequired')); return }
+    if (!name.trim() || !lastName.trim() || !email.trim() || !phone.trim() || !pickupDate || !returnDate) { setError(t('enquiry.errorRequired')); return }
     if (!cleanPhone(phone)) { setError(t('request.errors.invalid_phone')); return }
     if (returnDate <= pickupDate) { setError(t('enquiry.errorReturnDate')); return }
     if (datesTaken) { setError(t('request.errors.dates_taken')); return }
@@ -427,7 +428,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           companyId, vehicleId, pickupDate, returnDate,
-          name: name.trim(), email: email.trim(), phone: phone.trim(), whatsapp, message: message.trim(),
+          name: `${name.trim()} ${lastName.trim()}`, firstName: name.trim(), lastName: lastName.trim(),
+          email: email.trim(), phone: phone.trim(), whatsapp, message: message.trim(),
           company: forCompany && company.name.trim() ? company : null, // booking for a company (188)
           locale, extras: chosenExtras, packageId: chosenPackage || null,
           adults: nAdults, children: nChildren, packageSkip: chosenPackage ? chosenSkip : [],
@@ -504,7 +506,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // summary and the send button kept in view. All fields stay on one page (nothing hidden behind "Next").
   const hasExtrasStep = visiblePackages.length > 0 || visibleExtras.length > 0
   const tripDone = !!(vehicleId && pickupDate && returnDate > pickupDate && nAdults >= 1)
-  const detailsDone = !!(name.trim() && email.trim() && cleanPhone(phone) && (!options.terms || termsAccepted))
+  const detailsDone = !!(name.trim() && lastName.trim() && email.trim() && cleanPhone(phone) && (!options.terms || termsAccepted))
   const stepList = [
     { key: 'trip', done: tripDone },
     ...(hasExtrasStep ? [{ key: 'extras', done: tripDone }] : []),
@@ -775,10 +777,18 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
 
       <section style={stepBox} data-testid="wf-section-details">
       {stepHead('details')}
-      <div>
-        <label htmlFor="wf-name" style={LABEL_STYLE}>{t('enquiry.nameLabel')} <span style={{ color: '#ef4444' }}>*</span></label>
-        <input id="wf-name" type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('enquiry.namePlaceholder')}
-          style={INPUT_STYLE} required autoComplete="name" />
+      {/* 216: first name and surname (e-mails greet "Dobrý deň, p. {surname}," in SK/CS). */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+        <div style={{ minWidth: 0 }}>
+          <label htmlFor="wf-name" style={LABEL_STYLE}>{t('request.firstName')} <span style={{ color: '#ef4444' }}>*</span></label>
+          <input id="wf-name" data-testid="wf-first-name" type="text" value={name} onChange={e => setName(e.target.value)} maxLength={200}
+            style={INPUT_STYLE} required autoComplete="given-name" />
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <label htmlFor="wf-last-name" style={LABEL_STYLE}>{t('request.lastName')} <span style={{ color: '#ef4444' }}>*</span></label>
+          <input id="wf-last-name" data-testid="wf-last-name" type="text" value={lastName} onChange={e => setLastName(e.target.value)} maxLength={200}
+            style={INPUT_STYLE} required autoComplete="family-name" />
+        </div>
       </div>
 
       <div>

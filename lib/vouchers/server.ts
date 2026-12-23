@@ -94,7 +94,7 @@ export function voucherPaymentParts(t: Tr, v: VoucherRow, co: VoucherCompany, ca
   return {
     qr,
     parts: {
-      key: 'voucher_payment',
+      key: 'voucher_payment', locale: v.locale,
       subject: t('paySubject', { company: '{company_name}', number: '{voucher_number}' }),
       body: [t('greeting', { name: '{customer_name}' }), blockToken('voucher_pay'), blockToken('bank'), blockToken('card'), blockToken('delivery'), '{company_name}'].join('\n\n'),
       values: voucherValues(v, co),
@@ -117,7 +117,7 @@ export function voucherPaymentMail(t: Tr, v: VoucherRow, co: VoucherCompany, car
 /** The voucher e-mail as a template (211): the amount, expiry and code are locked. */
 export function voucherParts(t: Tr, v: VoucherRow, co: VoucherCompany): EmailParts {
   return {
-    key: 'voucher_sent',
+    key: 'voucher_sent', locale: v.locale,
     subject: t('voucherSubject', { company: '{company_name}' }),
     body: [t('greeting', { name: '{customer_name}' }), blockToken('voucher'), '{company_name}'].join('\n\n'),
     values: voucherValues(v, co),

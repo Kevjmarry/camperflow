@@ -13,6 +13,7 @@ export async function findOrCreateCustomer(
   fullName: string | null | undefined,
   phone: string | null | undefined,
   email: string | null | undefined,
+  parts?: { first?: string | null; last?: string | null }, // 216: exact first name / surname when known
 ): Promise<string | null> {
   const name = fullName?.trim() && !isPlaceholderName(fullName) ? fullName.trim() : null
   const tel = phone?.trim() && !isPlaceholderPhone(phone) ? phone.trim() : null
@@ -32,7 +33,8 @@ export async function findOrCreateCustomer(
       if (data?.[0]?.id) return data[0].id as string
     }
     const { data: created, error } = await supabase.from('customers')
-      .insert({ company_id: companyId, full_name: name, email: mail, phone: tel })
+      .insert({ company_id: companyId, full_name: name, email: mail, phone: tel,
+        ...(name && parts?.last?.trim() ? { first_name: parts.first?.trim() || null, last_name: parts.last.trim() } : {}) })
       .select('id').single()
     if (error || !created) return null
     return created.id as string

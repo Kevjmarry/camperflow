@@ -1043,7 +1043,9 @@
             "electricPaddleBoardPump": "Elektryczna pompa do deski paddle"
           },
           "agreedPriceOptional": "Uzgodniona cena (opcjonalnie)",
-          "agreedPriceHelp": "Cena uzgodniona z gościem za całą rezerwację. Zostaw puste, aby użyć cennika."
+          "agreedPriceHelp": "Cena uzgodniona z gościem za całą rezerwację. Zostaw puste, aby użyć cennika.",
+          "firstName": "Imię",
+          "lastName": "Nazwisko"
         },
         "vehicle": {
           "unassigned": "Nieprzypisany",
@@ -3129,7 +3131,9 @@
         "email_invalid": "Ten e-mail nie wygląda poprawnie.",
         "too_long": "Któreś pole jest za długie.",
         "failed": "Nie udało się zapisać. Spróbuj ponownie."
-      }
+      },
+      "firstName": "Imię",
+      "lastName": "Nazwisko"
     },
     "filter": {
       "label": "Pokaż",
@@ -3145,8 +3149,10 @@
         "noPhone": "Klienci bez numeru telefonu, A–Z. Uzupełnij przez ✎.",
         "sharedPhone": "Numer zastępczy (+421 000 000 000) lub numer, który ma kilku klientów, obok siebie. Popraw numer przez ✎ albo otwórz duplikat i scal go.",
         "blocked": "Klienci oznaczeni „nie wynajmować / nie kontaktować”. Ich zapytań nie można potwierdzić.",
-        "family": "Przyjaciele i rodzina: ich rezerwacje są specjalnymi porozumieniami."
-      }
+        "family": "Przyjaciele i rodzina: ich rezerwacje są specjalnymi porozumieniami.",
+        "checkNames": "Imiona i nazwiska podzielone automatycznie, które mogą być błędne: bez nazwiska albo cztery i więcej słów. Popraw przez ✎."
+      },
+      "checkNames": "Sprawdź nazwiska"
     }
   },
   "staffCustomerDetail": {
@@ -3270,7 +3276,9 @@
           "invalid_input": "Wybierz innego klienta.",
           "has_bookings": "Ten klient ma rezerwacje: scal go."
         }
-      }
+      },
+      "firstName": "Imię",
+      "lastName": "Nazwisko"
     }
   },
   "guestFeedback": {
@@ -3530,7 +3538,9 @@
       "hidePhotos": "Ukryj zdjęcia",
       "phoneLabel": "Telefon (z numerem kierunkowym kraju)",
       "phoneHelp": "Podaj numer kierunkowy kraju, np. +48 600 123 456.",
-      "whatsapp": "Używam WhatsApp pod tym numerem"
+      "whatsapp": "Używam WhatsApp pod tym numerem",
+      "firstName": "Imię",
+      "lastName": "Nazwisko"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",

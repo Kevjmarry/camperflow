@@ -13,6 +13,7 @@ import { findFlaggedClient, type FlaggedClient } from "@/lib/customers/flagMatch
 import { findBlockOverlap, type BlockOverlap } from "@/lib/booking/vehicleBlockOverlap";
 import BlockOverlapWarning from "@/components/staff/BlockOverlapWarning";
 import { findOrCreateCustomer } from "@/lib/customers/findOrCreateCustomer";
+import { joinName } from "@/lib/customers/names";
 
 interface Vehicle {
   id: string;
@@ -65,7 +66,8 @@ export default function NewBookingPage() {
     pickup_at: "",
     return_at: "",
     vehicle_id: searchParams.get('vehicleId') ?? "",
-    customer_name: "",
+    customer_name: "", // first name (216: first name + surname)
+    customer_last_name: "",
     customer_phone: "",
     customer_email: "",
     notes: "",
@@ -339,7 +341,8 @@ export default function NewBookingPage() {
     const normalizedStatus = normalizeStatus(formData.status);
     const isBlocked = normalizedStatus === "blocked";
 
-    if (!isBlocked && !formData.customer_name.trim()) {
+    const fullName = joinName(formData.customer_name, formData.customer_last_name);
+    if (!isBlocked && !fullName) {
       setError(t("errors.customerNameRequired"));
       return;
     }
@@ -379,7 +382,8 @@ export default function NewBookingPage() {
     try {
       const bookingNumber = generateBookingNumber();
       // Link the guest's client record (found by e-mail or name + phone, else created).
-      const customerId = await findOrCreateCustomer(supabase, companyId, formData.customer_name, formData.customer_phone, formData.customer_email);
+      const customerId = await findOrCreateCustomer(supabase, companyId, fullName, formData.customer_phone, formData.customer_email,
+        { first: formData.customer_name, last: formData.customer_last_name });
 
       const { data, error: insertError } = await supabase
         .from("bookings")
@@ -392,7 +396,7 @@ export default function NewBookingPage() {
             pickup_at: new Date(formData.pickup_at).toISOString(),
             return_at: new Date(formData.return_at).toISOString(),
             vehicle_id: formData.vehicle_id || null,
-            customer_name: formData.customer_name.trim() || null,
+            customer_name: fullName || null,
             customer_phone: formData.customer_phone.trim() || null,
             customer_email: formData.customer_email.trim() || null,
             notes: formData.notes.trim() || null,
@@ -639,21 +643,41 @@ export default function NewBookingPage() {
                 }}
               >
                 <div>
-                  <label htmlFor="customer_name" className="label">
-                    {t("fields.customerName")}{" "}
-                    {!isBlocked && <span style={{ color: "rgb(var(--error))" }}>*</span>}
-                  </label>
-                  <input
-                    id="customer_name"
-                    name="customer_name"
-                    type="text"
-                    className="input"
-                    placeholder={t("placeholders.fullName")}
-                    value={formData.customer_name}
-                    onChange={handleChange}
-                    required={!isBlocked}
-                    style={{ width: "100%" }}
-                  />
+                  {/* 216: first name + surname (the booking keeps the full name). */}
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "var(--space-2)" }}>
+                    <div style={{ minWidth: 0 }}>
+                      <label htmlFor="customer_name" className="label">
+                        {t("fields.firstName")}{" "}
+                        {!isBlocked && <span style={{ color: "rgb(var(--error))" }}>*</span>}
+                      </label>
+                      <input
+                        id="customer_name"
+                        name="customer_name"
+                        type="text"
+                        className="input"
+                        value={formData.customer_name}
+                        onChange={handleChange}
+                        required={!isBlocked}
+                        autoComplete="off"
+                        maxLength={200}
+                        style={{ width: "100%" }}
+                      />
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <label htmlFor="customer_last_name" className="label">{t("fields.lastName")}</label>
+                      <input
+                        id="customer_last_name"
+                        name="customer_last_name"
+                        type="text"
+                        className="input"
+                        value={formData.customer_last_name}
+                        onChange={handleChange}
+                        autoComplete="off"
+                        maxLength={200}
+                        style={{ width: "100%" }}
+                      />
+                    </div>
+                  </div>
                   {isBlocked && <p className="helper-text">{t("blockedOptionalHelper")}</p>}
                 </div>
 

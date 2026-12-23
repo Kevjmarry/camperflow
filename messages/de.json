@@ -1043,7 +1043,9 @@
             "electricPaddleBoardPump": "Elektrische Paddleboard-Pumpe"
           },
           "agreedPriceOptional": "Vereinbarter Preis (optional)",
-          "agreedPriceHelp": "Der mit dem Gast vereinbarte Preis für die ganze Buchung. Leer lassen, um Ihre Preisliste zu verwenden."
+          "agreedPriceHelp": "Der mit dem Gast vereinbarte Preis für die ganze Buchung. Leer lassen, um Ihre Preisliste zu verwenden.",
+          "firstName": "Vorname",
+          "lastName": "Nachname"
         },
         "vehicle": {
           "unassigned": "Nicht zugewiesen",
@@ -3129,7 +3131,9 @@
         "email_invalid": "Diese E-Mail sieht nicht richtig aus.",
         "too_long": "Ein Feld ist zu lang.",
         "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
-      }
+      },
+      "firstName": "Vorname",
+      "lastName": "Nachname"
     },
     "filter": {
       "label": "Anzeigen",
@@ -3145,8 +3149,10 @@
         "noPhone": "Kunden ohne Telefonnummer, A–Z. Mit ✎ ergänzen.",
         "sharedPhone": "Eine Platzhalter-Nummer (+421 000 000 000) oder eine Nummer, die mehrere Kunden haben, nebeneinander. Nummer mit ✎ korrigieren oder das Duplikat öffnen und zusammenführen.",
         "blocked": "Kunden mit „Nicht vermieten / nicht kontaktieren“. Ihre Anfragen können nicht bestätigt werden.",
-        "family": "Freunde & Familie: Ihre Buchungen sind Sondervereinbarungen."
-      }
+        "family": "Freunde & Familie: Ihre Buchungen sind Sondervereinbarungen.",
+        "checkNames": "Automatisch in Vor- und Nachname geteilte Namen, die falsch sein können: ohne Nachnamen oder vier und mehr Wörter. Mit ✎ korrigieren."
+      },
+      "checkNames": "Namen prüfen"
     }
   },
   "staffCustomerDetail": {
@@ -3270,7 +3276,9 @@
           "invalid_input": "Bitte einen anderen Kunden wählen.",
           "has_bookings": "Dieser Kunde hat Buchungen: bitte zusammenführen."
         }
-      }
+      },
+      "firstName": "Vorname",
+      "lastName": "Nachname"
     }
   },
   "guestFeedback": {
@@ -3530,7 +3538,9 @@
       "hidePhotos": "Fotos ausblenden",
       "phoneLabel": "Telefon (mit Ländervorwahl)",
       "phoneHelp": "Bitte mit Ländervorwahl, z. B. +49 151 1234567.",
-      "whatsapp": "Ich nutze WhatsApp unter dieser Nummer"
+      "whatsapp": "Ich nutze WhatsApp unter dieser Nummer",
+      "firstName": "Vorname",
+      "lastName": "Nachname"
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",

@@ -101,7 +101,8 @@ test('single-van URL with dates opens with the range and form filled in; events 
 
   // Send: request form (online booking on) or enquiry form.
   const isRequest = await widget.getByTestId('request-form').count() > 0;
-  await widget.locator('#wf-name').fill('E2E Widget Events');
+  await widget.locator('#wf-name').fill('E2E Widget');
+  await widget.locator('#wf-last-name').fill('Events');
   await widget.locator('#wf-email').fill('e2e-widget-events@example.com');
   await widget.locator('#wf-phone').fill('+421 900 123 456');
   if (isRequest) {

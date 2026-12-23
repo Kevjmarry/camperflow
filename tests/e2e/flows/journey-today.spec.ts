@@ -21,7 +21,7 @@ test.describe.configure({ mode: 'serial' });
 
 const LOCALE = 'en';
 const RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-const GUEST = `E2E-JOURNEY-${RUN}`;
+const GUEST = `E2E-JOURNEY-${RUN} Tester`; // first name + surname (216)
 const PRICE = 777;
 const ahead = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 const plus = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -179,7 +179,8 @@ test('4. the guest opens the link, looks at the package photos, picks it and sen
   await expect(page.getByTestId(`package-gallery-${pkg}-caption`)).toHaveText(`Evening ${RUN}`);
   await expect(page.getByTestId(`package-${pkg}`)).not.toBeChecked();
   await page.getByTestId(`package-${pkg}`).check();
-  await page.locator('#wf-name').fill(GUEST);
+  await page.locator('#wf-name').fill(GUEST.split(' ')[0]);
+  await page.locator('#wf-last-name').fill('Tester');
   await page.locator('#wf-email').fill(`delivered+journey-${RUN}@resend.dev`);
   await page.locator('#wf-phone').fill('+421 900 123 456');
   const terms = page.getByTestId('terms-accept');
