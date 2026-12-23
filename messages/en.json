@@ -1045,7 +1045,9 @@
           "agreedPriceOptional": "Agreed price (optional)",
           "agreedPriceHelp": "The price agreed with the guest for the whole booking. Leave empty to use your price list.",
           "firstName": "First name",
-          "lastName": "Surname"
+          "lastName": "Surname",
+          "phoneHelp": "Include the country code, e.g. +421 900 123 456.",
+          "whatsapp": "The guest uses WhatsApp on this number"
         },
         "vehicle": {
           "unassigned": "Unassigned",
@@ -1059,7 +1061,7 @@
         "statusHelper": "Choose initial booking status",
         "placeholders": {
           "fullName": "Full name",
-          "phone": "+1 234 567 8900",
+          "phone": "+421 900 123 456",
           "email": "email@example.com",
           "notes": "Add any additional information..."
         },
@@ -1077,7 +1079,9 @@
           "returnAfterPickup": "Return date must be after pickup date",
           "vehicleUnavailable": "Cannot create booking: Vehicle is not available for the selected dates",
           "createFailed": "Failed to create booking",
-          "agreedPriceInvalid": "Enter the agreed price as a number, e.g. 1250 or 1250.50."
+          "agreedPriceInvalid": "Enter the agreed price as a number, e.g. 1250 or 1250.50.",
+          "customerLastNameRequired": "Surname is required",
+          "phoneCountryCode": "Enter the phone number with its country code, e.g. +421 900 123 456."
         },
         "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\".",
         "familyNote": "Friends & family: this booking will be a special arrangement (starts at 0; a manager can set a reduced price; nothing about payment is sent automatically).",

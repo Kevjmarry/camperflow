@@ -1045,7 +1045,9 @@
           "agreedPriceOptional": "Uzgodniona cena (opcjonalnie)",
           "agreedPriceHelp": "Cena uzgodniona z gościem za całą rezerwację. Zostaw puste, aby użyć cennika.",
           "firstName": "Imię",
-          "lastName": "Nazwisko"
+          "lastName": "Nazwisko",
+          "phoneHelp": "Podaj numer kierunkowy kraju, np. +421 900 123 456.",
+          "whatsapp": "Gość używa WhatsApp pod tym numerem"
         },
         "vehicle": {
           "unassigned": "Nieprzypisany",
@@ -1059,7 +1061,7 @@
         "statusHelper": "Wybierz początkowy status rezerwacji",
         "placeholders": {
           "fullName": "Imię i nazwisko",
-          "phone": "+48 123 456 789",
+          "phone": "+421 900 123 456",
           "email": "email@example.com",
           "notes": "Dodaj dodatkowe informacje..."
         },
@@ -1077,7 +1079,9 @@
           "returnAfterPickup": "Data zwrotu musi być późniejsza niż data odbioru",
           "vehicleUnavailable": "Nie można utworzyć rezerwacji: pojazd jest niedostępny w wybranych terminach",
           "createFailed": "Nie udało się utworzyć rezerwacji",
-          "agreedPriceInvalid": "Wpisz uzgodnioną cenę jako liczbę, np. 1250 lub 1250,50."
+          "agreedPriceInvalid": "Wpisz uzgodnioną cenę jako liczbę, np. 1250 lub 1250,50.",
+          "customerLastNameRequired": "Nazwisko jest wymagane",
+          "phoneCountryCode": "Wpisz numer telefonu z numerem kierunkowym kraju, np. +421 900 123 456."
         },
         "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”.",
         "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie specjalnym porozumieniem (zaczyna się od 0; menedżer może ustawić obniżoną cenę; nic dotyczącego płatności nie jest wysyłane automatycznie).",

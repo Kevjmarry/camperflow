@@ -1045,7 +1045,9 @@
           "agreedPriceOptional": "Dohodnutá cena (volitelné)",
           "agreedPriceHelp": "Cena dohodnutá s hostem za celou rezervaci. Nechte prázdné a použije se váš ceník.",
           "firstName": "Jméno",
-          "lastName": "Příjmení"
+          "lastName": "Příjmení",
+          "phoneHelp": "Uveďte předvolbu země, např. +421 900 123 456.",
+          "whatsapp": "Host používá WhatsApp na tomto čísle"
         },
         "vehicle": {
           "unassigned": "Nepřiřazeno",
@@ -1059,7 +1061,7 @@
         "statusHelper": "Vyberte počáteční stav rezervace",
         "placeholders": {
           "fullName": "Celé jméno",
-          "phone": "+420 123 456 789",
+          "phone": "+421 900 123 456",
           "email": "email@example.com",
           "notes": "Přidejte jakékoli další informace..."
         },
@@ -1077,7 +1079,9 @@
           "returnAfterPickup": "Datum vrácení musí být po datu vyzvednutí",
           "vehicleUnavailable": "Nelze vytvořit rezervaci: Vozidlo není dostupné pro vybraná data",
           "createFailed": "Nepodařilo se vytvořit rezervaci",
-          "agreedPriceInvalid": "Zadejte dohodnutou cenu jako číslo, např. 1250 nebo 1250,50."
+          "agreedPriceInvalid": "Zadejte dohodnutou cenu jako číslo, např. 1250 nebo 1250,50.",
+          "customerLastNameRequired": "Příjmení je povinné",
+          "phoneCountryCode": "Zadejte telefonní číslo s předvolbou země, např. +421 900 123 456."
         },
         "dncWarning": "Klient s tímto e-mailem nebo telefonem je označen „nepronajímat / nekontaktovat“.",
         "familyNote": "Přátelé a rodina: tato rezervace bude zvláštní dohoda (začíná na 0; manažer může nastavit sníženou cenu; nic o platbě se neposílá automaticky).",

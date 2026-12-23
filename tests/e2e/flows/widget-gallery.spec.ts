@@ -62,6 +62,16 @@ test.beforeAll(async () => {
   vehicleId = (await vq).data![0].id as string;
   expect((await db.from('company_settings').update({ widget_public_enabled: true, booking_requests_enabled: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
 
+  // Leftovers of an earlier run that stopped before its clean-up (Kevin saw one in the demo widget,
+  // 2026-12-23): remove them first. Runs in one company are serial, so none of these is live.
+  const oldCharges = ((await db.from('booking_charges').select('id').eq('company_id', DEMO_COMPANY_ID)
+    .like('name_i18n->>en', 'E2E-GALLERY-%')).data ?? []).map((r) => r.id as string);
+  if (oldCharges.length) {
+    await db.from('booking_package_items').delete().eq('company_id', DEMO_COMPANY_ID).in('package_id', oldCharges);
+    await db.from('booking_charges').delete().eq('company_id', DEMO_COMPANY_ID).in('id', oldCharges);
+  }
+  await db.from('extras').delete().eq('company_id', DEMO_COMPANY_ID).like('name_i18n->>en', 'E2E-GALLERY-%');
+
   const b = await db.from('extras').insert({
     company_id: DEMO_COMPANY_ID, item_type: 'counted', name_i18n: { en: `E2E-GALLERY-bed-${RUN}` }, on_checklist: false,
   }).select('id').single();

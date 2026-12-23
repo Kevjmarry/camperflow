@@ -1045,7 +1045,9 @@
           "agreedPriceOptional": "Vereinbarter Preis (optional)",
           "agreedPriceHelp": "Der mit dem Gast vereinbarte Preis für die ganze Buchung. Leer lassen, um Ihre Preisliste zu verwenden.",
           "firstName": "Vorname",
-          "lastName": "Nachname"
+          "lastName": "Nachname",
+          "phoneHelp": "Mit Ländervorwahl, z. B. +421 900 123 456.",
+          "whatsapp": "Der Gast nutzt WhatsApp unter dieser Nummer"
         },
         "vehicle": {
           "unassigned": "Nicht zugewiesen",
@@ -1059,7 +1061,7 @@
         "statusHelper": "Anfangsstatus der Buchung wählen",
         "placeholders": {
           "fullName": "Vollständiger Name",
-          "phone": "+49 123 4567890",
+          "phone": "+421 900 123 456",
           "email": "email@beispiel.de",
           "notes": "Zusätzliche Informationen hinzufügen..."
         },
@@ -1077,7 +1079,9 @@
           "returnAfterPickup": "Das Rückgabedatum muss nach dem Abholdatum liegen",
           "vehicleUnavailable": "Buchung kann nicht erstellt werden: Fahrzeug ist für den ausgewählten Zeitraum nicht verfügbar",
           "createFailed": "Buchung konnte nicht erstellt werden",
-          "agreedPriceInvalid": "Geben Sie den vereinbarten Preis als Zahl ein, z. B. 1250 oder 1250,50."
+          "agreedPriceInvalid": "Geben Sie den vereinbarten Preis als Zahl ein, z. B. 1250 oder 1250,50.",
+          "customerLastNameRequired": "Nachname ist erforderlich",
+          "phoneCountryCode": "Telefonnummer mit Ländervorwahl eingeben, z. B. +421 900 123 456."
         },
         "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert.",
         "familyNote": "Freunde & Familie: Diese Buchung wird eine Sondervereinbarung (beginnt bei 0; ein Manager kann einen reduzierten Preis festlegen; zur Zahlung wird nichts automatisch verschickt).",

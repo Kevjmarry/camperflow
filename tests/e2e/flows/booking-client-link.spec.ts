@@ -55,16 +55,26 @@ test('New booking creates the client and links it to the booking', async ({ page
   // 216: first name + surname fields; the booking keeps the joined full name.
   await page.locator('input[name="customer_name"]').fill('E2E Client');
   await page.locator('input[name="customer_last_name"]').fill(String(RUN));
-  await page.locator('input[name="customer_phone"]').fill('+421900555666');
   await page.locator('input[name="customer_email"]').fill(EMAIL.toUpperCase()); // case doesn't matter
   // A closed period on that van would ask for "Book anyway" first.
   if (await page.getByTestId('block-overlap-accept').count()) await page.getByTestId('block-overlap-accept').check();
+  // 216: like the widget, the phone needs its country code; the WhatsApp tick goes on the booking.
+  await page.locator('input[name="customer_phone"]').fill('0900 555 666');
+  await expect(page.locator('#customer_phone')).toHaveAttribute('aria-invalid', 'true');
+  await page.getByTestId('booking-new-submit').click();
+  await expect(page.getByText('with its country code').first()).toBeVisible({ timeout: 15_000 });
+  await expect(page).toHaveURL(/\/staff\/bookings\/new/);
+  await page.locator('input[name="customer_phone"]').fill('+421 900 555 666');
+  await expect(page.getByTestId('new-booking-phone-help')).toContainText('country code');
+  await page.getByTestId('new-booking-whatsapp').check();
   await page.getByTestId('booking-new-submit').click();
   await expect(page).toHaveURL(new RegExp(`/${LOCALE}/staff/bookings$`), { timeout: 30_000 });
 
-  const { data: booking } = await db.from('bookings').select('id, customer_id').eq('company_id', DEMO_COMPANY_ID)
+  const { data: booking } = await db.from('bookings').select('id, customer_id, customer_phone, staff_metadata').eq('company_id', DEMO_COMPANY_ID)
     .ilike('customer_email', EMAIL).single();
   expect(booking).toBeTruthy();
+  expect(booking!.customer_phone).toBe('+421900555666');
+  expect((booking!.staff_metadata as Record<string, unknown>).whatsapp_optin).toBe(true);
   bookingIds.push(booking!.id as string);
   expect(booking!.customer_id).toBeTruthy();
   const { data: client } = await db.from('customers').select('company_id, full_name, first_name, last_name, email, phone').eq('id', booking!.customer_id).single();

@@ -180,7 +180,8 @@ test.describe('with the demo company', () => {
     const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
     await page.locator('input[name="pickup_at"]').fill(`${day(pickup)}T10:00`);
     await page.locator('input[name="return_at"]').fill(`${day(pickup + 3 * DAY)}T17:00`);
-    await page.locator('input[name="customer_name"]').fill(NAME);
+    await page.locator('input[name="customer_name"]').fill('E2E SL Guest');
+    await page.locator('input[name="customer_last_name"]').fill(String(RUN));
     await page.locator('input[name="customer_phone"]').fill('+421900555777');
     await page.getByTestId('booking-new-submit').click();
     await expect(page).toHaveURL(new RegExp(`/${LOCALE}/staff/bookings$`), { timeout: 30_000 });

@@ -14,6 +14,7 @@ import { findBlockOverlap, type BlockOverlap } from "@/lib/booking/vehicleBlockO
 import BlockOverlapWarning from "@/components/staff/BlockOverlapWarning";
 import { findOrCreateCustomer } from "@/lib/customers/findOrCreateCustomer";
 import { joinName } from "@/lib/customers/names";
+import { cleanPhone } from "@/lib/customers/whatsapp";
 
 interface Vehicle {
   id: string;
@@ -69,6 +70,7 @@ export default function NewBookingPage() {
     customer_name: "", // first name (216: first name + surname)
     customer_last_name: "",
     customer_phone: "",
+    customer_whatsapp: false, // 216: same tick as the widget
     customer_email: "",
     notes: "",
     status: "confirmed",
@@ -346,11 +348,22 @@ export default function NewBookingPage() {
       setError(t("errors.customerNameRequired"));
       return;
     }
+    // 216: like the widget, a guest booking needs the surname and a phone with its country code.
+    if (!isBlocked && !formData.customer_last_name.trim()) {
+      setError(t("errors.customerLastNameRequired"));
+      return;
+    }
 
     if (!isBlocked && !formData.customer_phone.trim()) {
       setError(t("errors.customerPhoneRequired"));
       return;
     }
+    const phoneClean = cleanPhone(formData.customer_phone);
+    if (!isBlocked && !phoneClean) {
+      setError(t("errors.phoneCountryCode"));
+      return;
+    }
+    const phoneToSave = phoneClean ?? formData.customer_phone.trim();
 
     if (!formData.pickup_at || !formData.return_at) {
       setError(t("errors.datesRequired"));
@@ -382,7 +395,7 @@ export default function NewBookingPage() {
     try {
       const bookingNumber = generateBookingNumber();
       // Link the guest's client record (found by e-mail or name + phone, else created).
-      const customerId = await findOrCreateCustomer(supabase, companyId, fullName, formData.customer_phone, formData.customer_email,
+      const customerId = await findOrCreateCustomer(supabase, companyId, fullName, phoneToSave, formData.customer_email,
         { first: formData.customer_name, last: formData.customer_last_name });
 
       const { data, error: insertError } = await supabase
@@ -397,10 +410,10 @@ export default function NewBookingPage() {
             return_at: new Date(formData.return_at).toISOString(),
             vehicle_id: formData.vehicle_id || null,
             customer_name: fullName || null,
-            customer_phone: formData.customer_phone.trim() || null,
+            customer_phone: phoneToSave || null,
             customer_email: formData.customer_email.trim() || null,
             notes: formData.notes.trim() || null,
-            staff_metadata: { extras },
+            staff_metadata: isBlocked ? { extras } : { extras, whatsapp_optin: formData.customer_whatsapp },
             customer_id: customerId,
             agreed_price: agreedPrice === null ? null : Math.round(agreedPrice * 100) / 100,
             ...(sitesOn && pickupSite ? {
@@ -664,7 +677,10 @@ export default function NewBookingPage() {
                       />
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <label htmlFor="customer_last_name" className="label">{t("fields.lastName")}</label>
+                      <label htmlFor="customer_last_name" className="label">
+                        {t("fields.lastName")}{" "}
+                        {!isBlocked && <span style={{ color: "rgb(var(--error))" }}>*</span>}
+                      </label>
                       <input
                         id="customer_last_name"
                         name="customer_last_name"
@@ -672,6 +688,7 @@ export default function NewBookingPage() {
                         className="input"
                         value={formData.customer_last_name}
                         onChange={handleChange}
+                        required={!isBlocked}
                         autoComplete="off"
                         maxLength={200}
                         style={{ width: "100%" }}
@@ -695,9 +712,26 @@ export default function NewBookingPage() {
                     value={formData.customer_phone}
                     onChange={handleChange}
                     required={!isBlocked}
+                    aria-describedby="customer_phone_help"
+                    aria-invalid={!isBlocked && !!formData.customer_phone.trim() && !cleanPhone(formData.customer_phone)}
                     style={{ width: "100%" }}
                   />
-                  {isBlocked && <p className="helper-text">{t("blockedOptionalHelper")}</p>}
+                  {isBlocked
+                    ? <p className="helper-text">{t("blockedOptionalHelper")}</p>
+                    : (
+                      <>
+                        <p id="customer_phone_help" className="helper-text" data-testid="new-booking-phone-help">{t("fields.phoneHelp")}</p>
+                        <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", marginTop: "var(--space-2)", cursor: "pointer" }}>
+                          <input
+                            type="checkbox"
+                            data-testid="new-booking-whatsapp"
+                            checked={formData.customer_whatsapp}
+                            onChange={(e) => setFormData({ ...formData, customer_whatsapp: e.target.checked })}
+                          />
+                          <span>{t("fields.whatsapp")}</span>
+                        </label>
+                      </>
+                    )}
                 </div>
 
                 <div>
