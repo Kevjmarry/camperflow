@@ -247,8 +247,10 @@ test('the widget form has first name and surname fields', async ({ page }) => {
   await expect(page.locator('label[for="wf-last-name"]')).toContainText('Surname');
 });
 
-test('SK guest e-mails say "v {company}" (Kevin 2026-12-23)', async () => {
+test('SK guest e-mail wording (Kevin 2026-12-23): "v {company}", "pri prevzatí vozidla"', async () => {
   const sk = JSON.stringify((await import('../../../messages/sk.json')).default);
   expect(sk).not.toContain(' u {company}');
   expect(sk).toContain('Ďakujeme za vašu rezerváciu {booking} v {company}. Na jej potvrdenie, prosím, uhraďte prvú platbu nižšie.');
+  expect(sk).toContain('Ušetrite čas pri prevzatí vozidla: vyplňte');
+  expect(sk).not.toContain('Ušetrite čas pri odovzdaní');
 });

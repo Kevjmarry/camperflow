@@ -7249,7 +7249,7 @@
     "intro": "Vaša cesta s {company} sa blíži: {vehicle} je pre vás pripravené {date}.",
     "introTime": "Vaša cesta s {company} sa blíži: {vehicle} je pre vás pripravené {date} o {time}.",
     "address": "Adresa vyzdvihnutia",
-    "checkin": "Ušetrite čas pri odovzdaní: vyplňte údaje nájomcu a vodičov online ešte pred príchodom:",
+    "checkin": "Ušetrite čas pri prevzatí vozidla: vyplňte údaje nájomcu a vodičov online ešte pred príchodom:",
     "trip": "Všetko o vašej ceste (časy, cesta k nám, čo si vziať):",
     "questions": "Máte otázky? Stačí odpovedať na tento e-mail.",
     "questionsPhone": "Máte otázky? Odpovedzte na tento e-mail alebo nám zavolajte: {phone}"
