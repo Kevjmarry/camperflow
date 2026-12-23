@@ -4,8 +4,7 @@ import { DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 
 // Accessibility scan (Kevin 2026-12-22, "above and beyond"): axe-core checks the main guest and
 // staff screens against WCAG 2.1 A/AA (missing labels, names, contrast, ARIA misuse, keyboard traps).
-// A "critical" problem fails the test; every finding is attached to the report as JSON so the
-// "serious" ones can be fixed too. The same visit fails on any uncaught page error.
+// A "critical" or "serious" problem fails the test; every finding is attached to the report as JSON. The same visit fails on any uncaught page error.
 // Read-only: nothing is saved.
 
 const LOCALE = 'en';
@@ -43,11 +42,18 @@ for (const p of PAGES) {
       .exclude('vercel-live-feedback')
       .analyze();
     const found = result.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length,
-      where: v.nodes.slice(0, 5).map((n) => n.target.join(' ')) }));
+      where: v.nodes.slice(0, 5).map((n) => n.target.join(' ')),
+      // For contrast: the colours axe measured, so a failure says exactly what to change.
+      colours: v.id === 'color-contrast' ? v.nodes.slice(0, 5).map((n) => {
+        const d = (n.any[0]?.data ?? {}) as { fgColor?: string; bgColor?: string; contrastRatio?: number };
+        return `${d.fgColor} on ${d.bgColor} = ${d.contrastRatio}`;
+      }) : undefined }));
     await test.info().attach(`axe ${p.name} (${test.info().project.name})`, { body: JSON.stringify(found, null, 2), contentType: 'application/json' });
     for (const v of found) test.info().annotations.push({ type: `axe ${v.impact}`, description: `${p.name}: ${v.id} (${v.nodes}) ${v.help}` });
 
-    expect(found.filter((v) => v.impact === 'critical'), `critical accessibility problems on ${p.name}`).toEqual([]);
+    // 2026-12-23: the "serious" findings (contrast, nested links, keyboard scrolling) were fixed, so
+    // serious now fails too. Minor/moderate findings stay as notes in the report.
+    expect(found.filter((v) => v.impact === 'critical' || v.impact === 'serious'), `critical or serious accessibility problems on ${p.name}`).toEqual([]);
     expect(errors, `page errors on ${p.name}`).toEqual([]);
   });
 }

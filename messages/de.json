@@ -829,7 +829,8 @@
         "noneInWindow": "Keine Buchungen in diesem Zeitraum.",
         "openNearest": "Buchung {number} öffnen ({date}) →",
         "requestLabel": "Anfrage · {name}",
-        "requestTitle": "{name}\n{from} → {to}\nAnfrage hält die Daten noch {hours} Std. Klicken öffnet Anfragen."
+        "requestTitle": "{name}\n{from} → {to}\nAnfrage hält die Daten noch {hours} Std. Klicken öffnet Anfragen.",
+        "scrollLabel": "Fahrzeug-Zeitleiste (seitlich scrollen)"
       },
       "demoMode": {
         "banner": "Demo-Modus – nur Beispieldaten"
@@ -3622,7 +3623,8 @@
     "chosenNights": "{count, plural, one {# Nacht} other {# Nächte}}",
     "chosenDays": "{count, plural, one {# Tag} other {# Tage}}",
     "timelinePrevWeek": "Vorherige Woche",
-    "timelineNextWeek": "Nächste Woche"
+    "timelineNextWeek": "Nächste Woche",
+    "timelineScrollLabel": "Verfügbarkeits-Zeitleiste (seitlich scrollen)"
   },
   "staffPricing": {
     "title": "Preise",

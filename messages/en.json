@@ -836,7 +836,8 @@
         "noneInWindow": "No bookings in this period.",
         "openNearest": "Open booking {number} ({date}) →",
         "requestLabel": "Request · {name}",
-        "requestTitle": "{name}\n{from} → {to}\nRequest on hold, {hours} h left. Click to open Requests."
+        "requestTitle": "{name}\n{from} → {to}\nRequest on hold, {hours} h left. Click to open Requests.",
+        "scrollLabel": "Vehicle timeline (scroll sideways)"
       },
       "demoMode": {
         "banner": "Demo mode — sample data only"
@@ -3622,7 +3623,8 @@
     "chosenNights": "{count, plural, one {# night} other {# nights}}",
     "chosenDays": "{count, plural, one {# day} other {# days}}",
     "timelinePrevWeek": "Previous week",
-    "timelineNextWeek": "Next week"
+    "timelineNextWeek": "Next week",
+    "timelineScrollLabel": "Availability timeline (scroll sideways)"
   },
   "staffPricing": {
     "title": "Pricing",

@@ -829,7 +829,8 @@
         "noneInWindow": "V tomto období nie sú žiadne rezervácie.",
         "openNearest": "Otvoriť rezerváciu {number} ({date}) →",
         "requestLabel": "Žiadosť · {name}",
-        "requestTitle": "{name}\n{from} → {to}\nŽiadosť drží dátumy ešte {hours} h. Kliknite pre Žiadosti."
+        "requestTitle": "{name}\n{from} → {to}\nŽiadosť drží dátumy ešte {hours} h. Kliknite pre Žiadosti.",
+        "scrollLabel": "Časová os vozidiel (posúvajte do strany)"
       },
       "demoMode": {
         "banner": "Demo mód – iba vzorové dáta"
@@ -3622,7 +3623,8 @@
     "chosenNights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
     "chosenDays": "{count, plural, one {# deň} few {# dni} other {# dní}}",
     "timelinePrevWeek": "Predchádzajúci týždeň",
-    "timelineNextWeek": "Ďalší týždeň"
+    "timelineNextWeek": "Ďalší týždeň",
+    "timelineScrollLabel": "Časová os obsadenosti (posúvajte do strany)"
   },
   "staffPricing": {
     "title": "Ceny",
