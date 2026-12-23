@@ -309,21 +309,28 @@ export default function CompanySettingsPage() {
 
   // A link to a section (#driver-requirements, #import, …) opens the tab that holds it; #tab-<name>
   // (set when a tab is clicked) reopens that tab after a reload.
+  // Also on a later #change on this page (settings search, 2026-12-23).
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    if (!id || !/^[\w-]{1,60}$/.test(id)) return;
-    // The old Documents tab (and #import) became Terms & contracts → Your documents.
-    // In-app move, not a full reload: a reload while the sign-in is still restoring lost it on WebKit.
-    if (id === 'import' || id === 'tab-documents') { router.replace(`/${locale}/staff/settings/terms#documents`); return; }
-    const named = id.startsWith('tab-') ? id.slice(4) : '';
-    if ((COMPANY_TABS as readonly string[]).includes(named)) { setTab(named as CompanyTab); return; }
-    let tries = 0;
-    const timer = window.setInterval(() => {
-      const holder = document.getElementById(id)?.closest<HTMLElement>('[data-tab]');
-      if (holder?.dataset.tab) { setTab(holder.dataset.tab as CompanyTab); window.clearInterval(timer); }
-      else if (++tries > 40) window.clearInterval(timer);
-    }, 150);
-    return () => window.clearInterval(timer);
+    let timer = 0;
+    const pick = () => {
+      window.clearInterval(timer);
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (!id || !/^[\w-]{1,60}$/.test(id)) return;
+      // The old Documents tab (and #import) became Terms & contracts → Your documents.
+      // In-app move, not a full reload: a reload while the sign-in is still restoring lost it on WebKit.
+      if (id === 'import' || id === 'tab-documents') { router.replace(`/${locale}/staff/settings/terms#documents`); return; }
+      const named = id.startsWith('tab-') ? id.slice(4) : '';
+      if ((COMPANY_TABS as readonly string[]).includes(named)) { setTab(named as CompanyTab); return; }
+      let tries = 0;
+      timer = window.setInterval(() => {
+        const holder = document.getElementById(id)?.closest<HTMLElement>('[data-tab]');
+        if (holder?.dataset.tab) { setTab(holder.dataset.tab as CompanyTab); window.clearInterval(timer); }
+        else if (++tries > 40) window.clearInterval(timer);
+      }, 150);
+    };
+    pick();
+    window.addEventListener('hashchange', pick);
+    return () => { window.clearInterval(timer); window.removeEventListener('hashchange', pick); };
   }, [locale, router]);
   const openTab = (k: CompanyTab) => {
     setTab(k);
@@ -665,7 +672,7 @@ export default function CompanySettingsPage() {
             </div>
 
             {/* Logo */}
-            <div>
+            <div id="company-logo">
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-4)", color: "rgb(var(--text))" }}>
                 {t("sections.logo")}
               </h2>
@@ -688,7 +695,7 @@ export default function CompanySettingsPage() {
             </div>
 
             {/* Brand Colours */}
-            <div>
+            <div id="brand-colors">
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-4)", color: "rgb(var(--text))" }}>
                 {t("sections.brandColors")}
               </h2>

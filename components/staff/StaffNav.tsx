@@ -13,6 +13,7 @@ import { createClient } from '@/lib/supabase/client'
 import { clearOfflinePages } from '@/lib/offline/pagesCache'
 import HelperButton from '@/components/staff/helper/HelperButton'
 import TextSizeControl from '@/components/staff/TextSizeControl'
+import SettingsSearch from '@/components/staff/SettingsSearch'
 
 type NavLink = { key: string; href: string }
 type MenuKey = 'setup' | 'account'
@@ -346,6 +347,11 @@ export default function StaffNav() {
             </div>
           )
         })()}
+
+        {/* Settings search (2026-12-23) */}
+        <div style={{ display: 'flex', alignItems: 'center', borderLeft: '1px solid rgb(var(--border))' }}>
+          <SettingsSearch variant="desktop" />
+        </div>
 
         {/* Page helper (186): ? → tips for this page, helper on/off */}
         <div style={{ display: 'flex', alignItems: 'center', padding: '0 var(--space-2)', borderLeft: '1px solid rgb(var(--border))' }}>

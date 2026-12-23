@@ -13,6 +13,7 @@ import { useTheme } from '@/contexts/ThemeContext'
 import { withOwnText, type EmailKey, type OwnTextValues } from '@/lib/guestMessages/settings'
 import { GUEST_MESSAGES, GUEST_MESSAGE_LOCALES, isGuestMessageLocale, type GuestMessageChannel, type GuestMessageKey, type GuestMessageLocale } from '@/lib/guestMessages/catalog'
 import { greetingName } from '@/lib/customers/names'
+import PickupReminderEmail from '@/components/staff/settings/PickupReminderEmail'
 
 // Guest messages page (Kevin, 2026-12-21): everything a guest gets from CamperFlow, by channel,
 // each with a preview in any guest language. The preview comes from the same code that sends the
@@ -124,8 +125,11 @@ export default function GuestMessagesPage() {
               ))}
             </div>
 
+            {/* Settings audit (2026-12-23): the pickup reminder e-mail switch moved here from Notifications. */}
+            {companyId && canEdit && <PickupReminderEmail companyId={companyId} />}
+
             {CHANNELS.map((ch) => (
-              <section key={ch} data-testid={`gm-group-${ch}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+              <section key={ch} id={`messages-${ch}`} data-testid={`gm-group-${ch}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
                 <h2 style={{ fontSize: '20px', margin: 0, color: 'rgb(var(--text))' }}>{t(`groups.${ch}.title`)}</h2>
                 <p style={helper}>{t(`groups.${ch}.help`)}</p>
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>

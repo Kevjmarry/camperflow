@@ -4297,13 +4297,16 @@
       "quiet": "Tichý režim (v této době žádná oznámení)",
       "from": "Od",
       "to": "Do",
-      "quietHelp": "Oznámení v tichém režimu přijdou po jeho skončení. Časy jsou v časovém pásmu firmy."
+      "quietHelp": "Oznámení v tichém režimu přijdou po jeho skončení. Časy jsou v časovém pásmu firmy.",
+      "help": "Odškrtněte, co nechcete dostávat na svá zařízení."
     },
     "company": {
       "title": "Nastavení firmy",
       "help": "Zapněte nebo vypněte každé oznámení pro celou firmu a vyberte, kdo ho dostane.",
       "readOnly": "Měnit to mohou jen administrátoři a manažeři.",
-      "audience": "Kdo ho dostane:"
+      "audience": "Kdo ho dostane:",
+      "type": "Upozornění",
+      "on": "Zap."
     },
     "audiences": {
       "admins": "Administrátoři",
@@ -4400,7 +4403,9 @@
     },
     "guest": {
       "title": "Upozornění pro hosty",
-      "help": "Hosté si mohou na stránce své cesty zapnout připomínky na vlastním telefonu. Vyberte, které vaše firma posílá. E-maily se nemění."
+      "help": "Hosté si mohou zapnout připomínky na svém telefonu na stránce svého pobytu. Vyberte, které vaše firma posílá.",
+      "emailsElsewhere": "E-maily pro hosty včetně připomínky vyzvednutí nastavíte na stránce",
+      "emailsLink": "Zprávy pro hosty"
     },
     "guestTypes": {
       "guest_checkin_reminder": {
@@ -4428,6 +4433,25 @@
       "save": "Uložit",
       "saved": "Uloženo",
       "error": "Nepodařilo se uložit. Zkuste to znovu."
+    },
+    "groups": {
+      "bookings": "Rezervace a žádosti",
+      "handovers": "Předání a vrácení",
+      "payments": "Platby a poukazy",
+      "vans": "Vozidla a hosté",
+      "team": "Tým a účet"
+    },
+    "countOn": "{on} z {total} zapnuto",
+    "openAll": "Rozbalit vše",
+    "closeAll": "Sbalit vše",
+    "unsaved": "Neuložené změny",
+    "leaveConfirm": "Máte neuložené změny. Odejít bez uložení?",
+    "audiencesShort": {
+      "admins": "Admin",
+      "managers": "Man.",
+      "cleaning": "Úkl.",
+      "mechanical": "Tech.",
+      "everyone": "Všichni"
     }
   },
   "push": {
@@ -7709,5 +7733,304 @@
     "companyFound": "Vyplněno z obchodního rejstříku. Zkontrolujte prosím údaje.",
     "companyNotFound": "Toto IČO jsme nenašli. Napište prosím údaje.",
     "icoInvalid": "IČO má 8 číslic."
+  },
+  "settingsSearch": {
+    "open": "Hledat nastavení",
+    "placeholder": "Hledat nastavení a stránky…",
+    "hint": "Zkuste „sleva“, „kauce“ nebo „logo“.",
+    "none": "Nic nenalezeno. Zkuste jiné slovo.",
+    "page": "Stránka",
+    "close": "Zavřít",
+    "results": "Výsledky",
+    "items": {
+      "operations": {
+        "title": "Provoz",
+        "words": "dnes přehled předání vrácení"
+      },
+      "bookings": {
+        "title": "Rezervace",
+        "words": "pronájmy seznam"
+      },
+      "newBooking": {
+        "title": "Nová rezervace",
+        "words": "přidat vytvořit"
+      },
+      "importBookings": {
+        "title": "Import rezervací",
+        "words": "csv excel nahrát"
+      },
+      "requests": {
+        "title": "Žádosti",
+        "words": "žádosti o rezervaci schválit"
+      },
+      "vehicles": {
+        "title": "Vozidla",
+        "words": "karavany obytná auta flotila kalendář"
+      },
+      "customers": {
+        "title": "Zákazníci",
+        "words": "klienti hosté nájemci kontakty"
+      },
+      "availability": {
+        "title": "Dostupnost",
+        "words": "volno dovolená kalendář týmu"
+      },
+      "reports": {
+        "title": "Přehledy",
+        "words": "výdělky finance obsazenost tržby"
+      },
+      "checklists": {
+        "title": "Kontrolní seznamy",
+        "words": "stav předání vrácení kontrola"
+      },
+      "checklistTemplates": {
+        "title": "Šablony kontrolních seznamů",
+        "words": "upravit položky otázky"
+      },
+      "setupGuide": {
+        "title": "Průvodce nastavením",
+        "words": "začínáme kroky"
+      },
+      "team": {
+        "title": "Tým",
+        "words": "pozvat zaměstnanci uživatelé role"
+      },
+      "billing": {
+        "title": "Fakturace",
+        "words": "předplatné plán platba"
+      },
+      "companyInfo": {
+        "title": "Údaje o firmě",
+        "words": "název adresa e-mail ičo dič mapa"
+      },
+      "logo": {
+        "title": "Logo",
+        "words": "nahrát obrázek značka"
+      },
+      "brandColors": {
+        "title": "Barvy značky",
+        "words": "barva téma"
+      },
+      "pickupReturn": {
+        "title": "Čas vyzvednutí a vrácení",
+        "words": "čas místo hodiny časové pásmo"
+      },
+      "locations": {
+        "title": "Místa vyzvednutí",
+        "words": "pobočky místa jednosměrný poplatek"
+      },
+      "guestSlots": {
+        "title": "Časová okna pro hosty",
+        "words": "okno vyzvednutí vrácení"
+      },
+      "driverRequirements": {
+        "title": "Požadavky na řidiče",
+        "words": "věk řidičský průkaz roky"
+      },
+      "idPhotos": {
+        "title": "Fotky dokladů",
+        "words": "občanský průkaz pas uchovat smazat"
+      },
+      "emailSender": {
+        "title": "Odesílatel e-mailů",
+        "words": "adresa vlastní e-mail ověřit"
+      },
+      "payments": {
+        "title": "Platby a záloha",
+        "words": "iban převod qr kauce faktura doplatek"
+      },
+      "instantBooking": {
+        "title": "Okamžitá rezervace",
+        "words": "bez schválení"
+      },
+      "reminders": {
+        "title": "Připomínky",
+        "words": "doplatek dny před příjezdem vrácení whatsapp"
+      },
+      "dataExport": {
+        "title": "Export dat",
+        "words": "stáhnout záloha"
+      },
+      "recovery": {
+        "title": "Nástroje pro opravu",
+        "words": "opožděné rezervace uzavřít"
+      },
+      "priceUnit": {
+        "title": "Cena za noc nebo den",
+        "words": "jednotka"
+      },
+      "seasons": {
+        "title": "Sezóny",
+        "words": "hlavní vedlejší sezóna minimální počet nocí"
+      },
+      "vehiclePrices": {
+        "title": "Ceny vozidel",
+        "words": "cena sazba km"
+      },
+      "fees": {
+        "title": "Poplatky",
+        "words": "úklid servisní poplatek"
+      },
+      "extras": {
+        "title": "Doplňky",
+        "words": "vybavení nosič kol židle v ceně"
+      },
+      "packages": {
+        "title": "Balíčky",
+        "words": "balíček vip pojištění"
+      },
+      "depositKm": {
+        "title": "Kauce a kilometry",
+        "words": "kauce km limit"
+      },
+      "discounts": {
+        "title": "Slevy",
+        "words": "sleva kód promo dlouhý pobyt včasná rezervace"
+      },
+      "discountStack": {
+        "title": "Kombinování slev",
+        "words": "spojit slevy nejlepší"
+      },
+      "rebook": {
+        "title": "Sleva na další pobyt",
+        "words": "vracející se host věrnostní sleva"
+      },
+      "vouchers": {
+        "title": "Dárkové poukazy",
+        "words": "poukaz dárek"
+      },
+      "pricingGeneral": {
+        "title": "Měna a zobrazení cen",
+        "words": "měna czk zobrazit ceny"
+      },
+      "cancellation": {
+        "title": "Storno poplatky",
+        "words": "zrušení vrácení peněz storno"
+      },
+      "guestContacts": {
+        "title": "Kontakty a nouze",
+        "words": "telefon whatsapp nouzové číslo"
+      },
+      "guestTrip": {
+        "title": "Informace o vyzvednutí a vrácení",
+        "words": "před příjezdem v ceně pokyny"
+      },
+      "depositReturn": {
+        "title": "Vrácení kauce",
+        "words": "vrácení kauce dny"
+      },
+      "guestGuide": {
+        "title": "Návod a časté dotazy",
+        "words": "dotazy pomoc videa pravidla"
+      },
+      "guestFeatures": {
+        "title": "Funkce pro hosty",
+        "words": "samostatné vrácení fotky park4night"
+      },
+      "guestLanguages": {
+        "title": "Jazyky pro hosty",
+        "words": "překlad pořadí jazyků"
+      },
+      "documents": {
+        "title": "Vaše dokumenty",
+        "words": "nahrát podmínky pdf"
+      },
+      "termsVersions": {
+        "title": "Obchodní podmínky",
+        "words": "vop smluvní podmínky zveřejnit verze"
+      },
+      "privacy": {
+        "title": "Odkaz na ochranu soukromí",
+        "words": "gdpr osobní údaje"
+      },
+      "contracts": {
+        "title": "Šablona smlouvy",
+        "words": "nájemní smlouva podpis"
+      },
+      "lawyer": {
+        "title": "Kontrola právníkem",
+        "words": "právní kontrola balíček"
+      },
+      "guestEmails": {
+        "title": "E-maily pro hosty",
+        "words": "šablony text potvrzení žádost o platbu"
+      },
+      "pickupEmail": {
+        "title": "Připomínka vyzvednutí e-mailem",
+        "words": "e-mail před vyzvednutím dny"
+      },
+      "whatsapp": {
+        "title": "Zprávy WhatsApp",
+        "words": "text šablona"
+      },
+      "guestPushTexts": {
+        "title": "Push zprávy pro hosty",
+        "words": "push text připomínky"
+      },
+      "pushDevice": {
+        "title": "Push na tomto zařízení",
+        "words": "telefon upozornění zapnout test"
+      },
+      "myNotifications": {
+        "title": "Moje upozornění",
+        "words": "ztlumit push"
+      },
+      "quietHours": {
+        "title": "Tichý režim",
+        "words": "noc nerušit"
+      },
+      "companyNotifications": {
+        "title": "Kdo dostane které upozornění",
+        "words": "upozornění firmy zaměstnanci"
+      },
+      "guestPush": {
+        "title": "Push pro hosty zapnout nebo vypnout",
+        "words": "upozornění pro hosty"
+      },
+      "reviewFunnel": {
+        "title": "Žádosti o recenzi",
+        "words": "google recenze hodnocení"
+      },
+      "widget": {
+        "title": "Rezervační widget",
+        "words": "web kalendář dostupnost žádost"
+      },
+      "widgetEmbed": {
+        "title": "Kód widgetu pro web",
+        "words": "vložit kód odkaz"
+      },
+      "bookingRules": {
+        "title": "Rezervační okno a minimální pobyt",
+        "words": "měsíce dopředu minimální počet nocí"
+      },
+      "websiteSetup": {
+        "title": "Odkaz na nastavení webu",
+        "words": "webmaster"
+      },
+      "onlineBooking": {
+        "title": "Online rezervace",
+        "words": "žádost o rezervaci doplněk"
+      },
+      "plan": {
+        "title": "Váš plán",
+        "words": "předplatné zkušební cena"
+      },
+      "planAddons": {
+        "title": "Koupit doplňky",
+        "words": "digitální smlouvy online rezervace"
+      },
+      "invoices": {
+        "title": "Faktury CamperFlow",
+        "words": "faktury způsob platby karta"
+      },
+      "bankImport": {
+        "title": "Import z banky a export plateb",
+        "words": "bankovní výpis import export"
+      },
+      "timeOffApproval": {
+        "title": "Volno vyžaduje schválení",
+        "words": "schválit dovolená"
+      }
+    }
   }
 }

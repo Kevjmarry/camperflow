@@ -727,7 +727,7 @@ export default function ChargesSection(props: Shared & {
   const addNew = (kind: Kind) => setNewCards((prev) => [...prev, { key: Date.now(), kind }]);
 
   const section = (kind: "fee" | "package") => (
-    <section style={card} key={kind}>
+    <section style={card} key={kind} id={kind === "fee" ? "fees" : "packages"}>
       <div style={cardHead}>
         <h2 style={h2}>{step ? `${step} ` : ""}{kind === "fee" ? t("fees.title") : t("packages.title")}</h2>
         <p style={helper}>{kind === "fee" ? t("fees.helper") : t("packages.helper")}</p>

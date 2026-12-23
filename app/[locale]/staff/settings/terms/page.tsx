@@ -96,7 +96,7 @@ export default function TermsSettingsPage() {
               </div>
             )}
 
-            <section style={card} data-testid="terms-versions" data-loaded={loaded ? 'true' : 'false'}>
+            <section style={card} id="terms-versions" data-testid="terms-versions" data-loaded={loaded ? 'true' : 'false'}>
               <h2 style={{ margin: 0, fontSize: '18px' }}>{t('versions.title')}</h2>
               {loaded && canManage && companyId && (
                 <TermsPublishForm companyId={companyId} languages={languages} defaultLanguage={defaultLanguage}

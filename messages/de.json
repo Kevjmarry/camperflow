@@ -4297,13 +4297,16 @@
       "quiet": "Ruhezeiten (keine Pushs in dieser Zeit)",
       "from": "Von",
       "to": "Bis",
-      "quietHelp": "Pushs während der Ruhezeit kommen, wenn sie endet. Zeiten in der Zeitzone des Betriebs."
+      "quietHelp": "Pushs während der Ruhezeit kommen, wenn sie endet. Zeiten in der Zeitzone des Betriebs.",
+      "help": "Entfernen Sie den Haken bei allem, was Sie auf Ihren Geräten nicht möchten."
     },
     "company": {
       "title": "Betriebseinstellungen",
       "help": "Jede Benachrichtigung für den ganzen Betrieb ein- oder ausschalten und festlegen, wer sie bekommt.",
       "readOnly": "Nur Admins und Manager können das ändern.",
-      "audience": "Wer bekommt sie:"
+      "audience": "Wer bekommt sie:",
+      "type": "Benachrichtigung",
+      "on": "An"
     },
     "audiences": {
       "admins": "Admins",
@@ -4400,7 +4403,9 @@
     },
     "guest": {
       "title": "Benachrichtigungen für Gäste",
-      "help": "Gäste können auf ihrer Reiseseite Erinnerungen auf dem eigenen Handy einschalten. Wählen Sie, welche Ihr Unternehmen sendet. E-Mails bleiben unverändert."
+      "help": "Gäste können Reiseerinnerungen auf ihrem eigenen Handy auf ihrer Reiseseite einschalten. Wählen Sie, welche Ihre Firma sendet.",
+      "emailsElsewhere": "E-Mails an Gäste, auch die Abholerinnerung, stellen Sie hier ein:",
+      "emailsLink": "Gästenachrichten"
     },
     "guestTypes": {
       "guest_checkin_reminder": {
@@ -4428,6 +4433,25 @@
       "save": "Speichern",
       "saved": "Gespeichert",
       "error": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    },
+    "groups": {
+      "bookings": "Buchungen und Anfragen",
+      "handovers": "Übergaben und Rückgaben",
+      "payments": "Zahlungen und Gutscheine",
+      "vans": "Fahrzeuge und Gäste",
+      "team": "Team und Konto"
+    },
+    "countOn": "{on} von {total} an",
+    "openAll": "Alle öffnen",
+    "closeAll": "Alle schließen",
+    "unsaved": "Nicht gespeicherte Änderungen",
+    "leaveConfirm": "Sie haben ungespeicherte Änderungen. Ohne Speichern verlassen?",
+    "audiencesShort": {
+      "admins": "Admin",
+      "managers": "Mgr",
+      "cleaning": "Reinig.",
+      "mechanical": "Technik",
+      "everyone": "Alle"
     }
   },
   "push": {
@@ -7709,5 +7733,304 @@
     "companyFound": "Aus dem Handelsregister ausgefüllt. Bitte prüfen Sie die Angaben.",
     "companyNotFound": "Diese Firmennummer wurde nicht gefunden. Bitte geben Sie die Angaben ein.",
     "icoInvalid": "Die Firmennummer (IČO) hat 8 Ziffern."
+  },
+  "settingsSearch": {
+    "open": "Einstellungen suchen",
+    "placeholder": "Einstellungen und Seiten suchen…",
+    "hint": "Versuchen Sie „Rabatt“, „Kaution“ oder „Logo“.",
+    "none": "Nichts gefunden. Versuchen Sie ein anderes Wort.",
+    "page": "Seite",
+    "close": "Schließen",
+    "results": "Ergebnisse",
+    "items": {
+      "operations": {
+        "title": "Betrieb",
+        "words": "heute Übersicht Übergaben Rückgaben"
+      },
+      "bookings": {
+        "title": "Buchungen",
+        "words": "Reservierungen Mieten Liste"
+      },
+      "newBooking": {
+        "title": "Neue Buchung",
+        "words": "hinzufügen anlegen"
+      },
+      "importBookings": {
+        "title": "Buchungen importieren",
+        "words": "csv excel hochladen"
+      },
+      "requests": {
+        "title": "Anfragen",
+        "words": "Buchungsanfragen bestätigen"
+      },
+      "vehicles": {
+        "title": "Fahrzeuge",
+        "words": "Wohnmobile Camper Flotte Kalender"
+      },
+      "customers": {
+        "title": "Kunden",
+        "words": "Gäste Mieter Kontakte"
+      },
+      "availability": {
+        "title": "Verfügbarkeit",
+        "words": "frei Urlaub Teamkalender"
+      },
+      "reports": {
+        "title": "Berichte",
+        "words": "Einnahmen Finanzen Auslastung Umsatz"
+      },
+      "checklists": {
+        "title": "Checklisten",
+        "words": "Zustand Übergabe Rückgabe Prüfung"
+      },
+      "checklistTemplates": {
+        "title": "Checklisten-Vorlagen",
+        "words": "Punkte Fragen bearbeiten"
+      },
+      "setupGuide": {
+        "title": "Einrichtungsassistent",
+        "words": "erste Schritte"
+      },
+      "team": {
+        "title": "Team",
+        "words": "einladen Mitarbeiter Benutzer Rollen"
+      },
+      "billing": {
+        "title": "Abrechnung",
+        "words": "Abo Tarif Zahlung"
+      },
+      "companyInfo": {
+        "title": "Firmendaten",
+        "words": "Name Adresse E-Mail Steuernummer USt Karte"
+      },
+      "logo": {
+        "title": "Logo",
+        "words": "hochladen Bild Marke"
+      },
+      "brandColors": {
+        "title": "Markenfarben",
+        "words": "Farbe Design"
+      },
+      "pickupReturn": {
+        "title": "Abhol- und Rückgabezeiten",
+        "words": "Zeit Ort Uhrzeit Zeitzone"
+      },
+      "locations": {
+        "title": "Abholorte",
+        "words": "Standorte Einweg Gebühr"
+      },
+      "guestSlots": {
+        "title": "Zeitfenster für Gäste",
+        "words": "Abholung Rückgabe Uhrzeit wählen"
+      },
+      "driverRequirements": {
+        "title": "Fahreranforderungen",
+        "words": "Alter Führerschein Jahre"
+      },
+      "idPhotos": {
+        "title": "Ausweisfotos",
+        "words": "Personalausweis Pass aufbewahren löschen"
+      },
+      "emailSender": {
+        "title": "E-Mail-Absender",
+        "words": "Adresse eigene E-Mail bestätigen"
+      },
+      "payments": {
+        "title": "Zahlungen und Kaution",
+        "words": "IBAN Überweisung QR Kaution Rechnung Restzahlung"
+      },
+      "instantBooking": {
+        "title": "Sofortbuchung",
+        "words": "ohne Bestätigung"
+      },
+      "reminders": {
+        "title": "Erinnerungen",
+        "words": "Restzahlung Tage vor Ankunft Rückgabe WhatsApp"
+      },
+      "dataExport": {
+        "title": "Daten exportieren",
+        "words": "herunterladen Sicherung"
+      },
+      "recovery": {
+        "title": "Wiederherstellung",
+        "words": "überfällige Buchungen abschließen"
+      },
+      "priceUnit": {
+        "title": "Preis pro Nacht oder Tag",
+        "words": "Einheit"
+      },
+      "seasons": {
+        "title": "Saisons",
+        "words": "Hauptsaison Nebensaison Mindestnächte"
+      },
+      "vehiclePrices": {
+        "title": "Fahrzeugpreise",
+        "words": "Preis Tarif km"
+      },
+      "fees": {
+        "title": "Gebühren",
+        "words": "Reinigung Servicegebühr"
+      },
+      "extras": {
+        "title": "Extras",
+        "words": "Zubehör Fahrradträger Stühle inklusive"
+      },
+      "packages": {
+        "title": "Pakete",
+        "words": "Paket VIP Versicherung"
+      },
+      "depositKm": {
+        "title": "Kaution und Kilometer",
+        "words": "Kaution km Limit"
+      },
+      "discounts": {
+        "title": "Rabatte",
+        "words": "Rabatt Code Gutscheincode Langzeit Frühbucher"
+      },
+      "discountStack": {
+        "title": "Rabatte kombinieren",
+        "words": "Rabatte bester"
+      },
+      "rebook": {
+        "title": "Wiederbuchungsrabatt",
+        "words": "Stammgast Treuerabatt"
+      },
+      "vouchers": {
+        "title": "Geschenkgutscheine",
+        "words": "Gutschein Geschenk"
+      },
+      "pricingGeneral": {
+        "title": "Währung und Preisanzeige",
+        "words": "Währung EUR Preise anzeigen"
+      },
+      "cancellation": {
+        "title": "Stornogebühren",
+        "words": "Stornierung Erstattung"
+      },
+      "guestContacts": {
+        "title": "Kontakte und Notfall",
+        "words": "Telefon WhatsApp Notfallnummer"
+      },
+      "guestTrip": {
+        "title": "Infos zu Abholung und Rückgabe",
+        "words": "vor Ankunft inklusive Anleitung"
+      },
+      "depositReturn": {
+        "title": "Rückzahlung der Kaution",
+        "words": "Kaution zurück Tage"
+      },
+      "guestGuide": {
+        "title": "Anleitung und FAQ",
+        "words": "Fragen Hilfe Videos Regeln"
+      },
+      "guestFeatures": {
+        "title": "Gästefunktionen",
+        "words": "Selbstrückgabe Fotos Park4night"
+      },
+      "guestLanguages": {
+        "title": "Gästesprachen",
+        "words": "Übersetzung Reihenfolge"
+      },
+      "documents": {
+        "title": "Ihre Dokumente",
+        "words": "hochladen AGB PDF"
+      },
+      "termsVersions": {
+        "title": "Geschäftsbedingungen",
+        "words": "AGB Mietbedingungen veröffentlichen Version"
+      },
+      "privacy": {
+        "title": "Link zur Datenschutzerklärung",
+        "words": "DSGVO Datenschutz"
+      },
+      "contracts": {
+        "title": "Vertragsvorlage",
+        "words": "Mietvertrag unterschreiben"
+      },
+      "lawyer": {
+        "title": "Anwaltsprüfung",
+        "words": "rechtliche Prüfung Paket"
+      },
+      "guestEmails": {
+        "title": "Gäste-E-Mails",
+        "words": "Vorlagen Text Bestätigung Zahlungsaufforderung"
+      },
+      "pickupEmail": {
+        "title": "Abholerinnerung per E-Mail",
+        "words": "E-Mail vor Abholung Tage"
+      },
+      "whatsapp": {
+        "title": "WhatsApp-Nachrichten",
+        "words": "Text Vorlage"
+      },
+      "guestPushTexts": {
+        "title": "Push-Nachrichten für Gäste",
+        "words": "Push Text Erinnerungen"
+      },
+      "pushDevice": {
+        "title": "Push auf diesem Gerät",
+        "words": "Telefon Benachrichtigungen einschalten Test"
+      },
+      "myNotifications": {
+        "title": "Meine Benachrichtigungen",
+        "words": "stummschalten Push"
+      },
+      "quietHours": {
+        "title": "Ruhezeiten",
+        "words": "Nacht nicht stören"
+      },
+      "companyNotifications": {
+        "title": "Wer welche Benachrichtigung erhält",
+        "words": "Firmenbenachrichtigungen Mitarbeiter"
+      },
+      "guestPush": {
+        "title": "Gäste-Push ein oder aus",
+        "words": "Gästebenachrichtigungen"
+      },
+      "reviewFunnel": {
+        "title": "Bewertungsanfragen",
+        "words": "Google Bewertungen Feedback"
+      },
+      "widget": {
+        "title": "Buchungs-Widget",
+        "words": "Website Kalender Verfügbarkeit"
+      },
+      "widgetEmbed": {
+        "title": "Widget-Code für Ihre Website",
+        "words": "einbetten Code Link"
+      },
+      "bookingRules": {
+        "title": "Buchungsfenster und Mindestaufenthalt",
+        "words": "Monate im Voraus Mindestnächte"
+      },
+      "websiteSetup": {
+        "title": "Link zur Website-Einrichtung",
+        "words": "Webmaster"
+      },
+      "onlineBooking": {
+        "title": "Online-Buchung",
+        "words": "Buchungsanfrage Zusatz"
+      },
+      "plan": {
+        "title": "Ihr Tarif",
+        "words": "Abo Testphase Preis"
+      },
+      "planAddons": {
+        "title": "Zusätze kaufen",
+        "words": "digitale Verträge Online-Buchung"
+      },
+      "invoices": {
+        "title": "CamperFlow-Rechnungen",
+        "words": "Rechnungen Zahlungsmethode Karte"
+      },
+      "bankImport": {
+        "title": "Bankimport und Zahlungsexport",
+        "words": "Kontoauszug Import Export"
+      },
+      "timeOffApproval": {
+        "title": "Freie Tage brauchen Genehmigung",
+        "words": "genehmigen Urlaub"
+      }
+    }
   }
 }

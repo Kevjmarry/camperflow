@@ -42,7 +42,7 @@ export default function DepositKmSection({ companyId, currency, isAdmin, locale,
     : t(dep.method === "transfer" ? "depositTransfer" : "depositHandover", { amount: money(dep.amount) });
 
   return (
-    <section style={card} data-testid="deposit-km">
+    <section style={card} id="deposit-km" data-testid="deposit-km">
       <div style={cardHead}>
         <h2 style={h2}>{t("title")}</h2>
         <p style={helper}>{t("helper")}</p>

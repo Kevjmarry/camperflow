@@ -1114,7 +1114,7 @@ export default function GuestContentPage() {
                         />
                         <NeedsTranslationHint label={t("hints.needsTranslation")} value={currentI18n.return_info} />
                       </div>
-                      <div data-testid="deposit-return">
+                      <div id="deposit-return" data-testid="deposit-return">
                         <label htmlFor="deposit_return_days" className="label">{t("depositReturn.label")}</label>
                         {depositInPayments ? (
                           <p data-testid="deposit-return-in-payments" style={{ margin: 0, fontSize: "14px" }}>

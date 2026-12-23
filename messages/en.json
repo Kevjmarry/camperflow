@@ -4297,13 +4297,16 @@
       "quiet": "Quiet hours (no pushes during this time)",
       "from": "From",
       "to": "To",
-      "quietHelp": "Pushes that fall into your quiet hours arrive when they end. Times are in the company time zone."
+      "quietHelp": "Pushes that fall into your quiet hours arrive when they end. Times are in the company time zone.",
+      "help": "Untick what you don't want on your own devices."
     },
     "company": {
       "title": "Company settings",
       "help": "Switch each notification on or off for the whole company and choose who gets it.",
       "readOnly": "Only admins and managers can change these.",
-      "audience": "Who gets it:"
+      "audience": "Who gets it:",
+      "type": "Notification",
+      "on": "On"
     },
     "audiences": {
       "admins": "Admins",
@@ -4400,7 +4403,9 @@
     },
     "guest": {
       "title": "Guest notifications",
-      "help": "Guests can turn on trip reminders on their own phone from their trip page. Choose which ones your company sends. Emails are not affected."
+      "help": "Guests can turn on trip reminders on their own phone from their trip page. Choose which ones your company sends.",
+      "emailsElsewhere": "E-mails to guests, including the pickup reminder, are set on",
+      "emailsLink": "Guest messages"
     },
     "guestTypes": {
       "guest_checkin_reminder": {
@@ -4428,6 +4433,25 @@
       "save": "Save",
       "saved": "Saved",
       "error": "Could not save. Try again."
+    },
+    "groups": {
+      "bookings": "Bookings and requests",
+      "handovers": "Handovers and returns",
+      "payments": "Payments and vouchers",
+      "vans": "Vans and guests",
+      "team": "Team and account"
+    },
+    "countOn": "{on} of {total} on",
+    "openAll": "Open all",
+    "closeAll": "Close all",
+    "unsaved": "Unsaved changes",
+    "leaveConfirm": "You have unsaved changes. Leave without saving?",
+    "audiencesShort": {
+      "admins": "Admin",
+      "managers": "Mgr",
+      "cleaning": "Clean",
+      "mechanical": "Mech",
+      "everyone": "All"
     }
   },
   "push": {
@@ -7709,5 +7733,304 @@
     "companyFound": "Filled in from the business register. Please check the details.",
     "companyNotFound": "We couldn't find this company ID. Please type the details in.",
     "icoInvalid": "The company ID has 8 digits."
+  },
+  "settingsSearch": {
+    "open": "Search settings",
+    "placeholder": "Search settings and pages…",
+    "hint": "Try “discount”, “deposit” or “logo”.",
+    "none": "Nothing found. Try another word.",
+    "page": "Page",
+    "close": "Close",
+    "results": "Results",
+    "items": {
+      "operations": {
+        "title": "Operations",
+        "words": "today dashboard handovers returns start"
+      },
+      "bookings": {
+        "title": "Bookings",
+        "words": "reservations rentals list"
+      },
+      "newBooking": {
+        "title": "New booking",
+        "words": "add create reservation"
+      },
+      "importBookings": {
+        "title": "Import bookings",
+        "words": "csv excel upload bookingmood"
+      },
+      "requests": {
+        "title": "Requests",
+        "words": "booking requests widget inbox approve"
+      },
+      "vehicles": {
+        "title": "Vehicles",
+        "words": "vans campers fleet ical calendar"
+      },
+      "customers": {
+        "title": "Customers",
+        "words": "clients guests renters contacts"
+      },
+      "availability": {
+        "title": "Availability",
+        "words": "time off holiday leave staff calendar"
+      },
+      "reports": {
+        "title": "Reports",
+        "words": "earnings finance occupancy revenue"
+      },
+      "checklists": {
+        "title": "Condition checklists",
+        "words": "checklists handover return inspection"
+      },
+      "checklistTemplates": {
+        "title": "Checklist templates",
+        "words": "edit checklist items questions"
+      },
+      "setupGuide": {
+        "title": "Setup guide",
+        "words": "getting started onboarding steps"
+      },
+      "team": {
+        "title": "Staff team",
+        "words": "invite staff users roles employees"
+      },
+      "billing": {
+        "title": "Billing",
+        "words": "subscription plan pay camperflow"
+      },
+      "companyInfo": {
+        "title": "Company details",
+        "words": "name address email ico vat registration map"
+      },
+      "logo": {
+        "title": "Logo",
+        "words": "upload image brand"
+      },
+      "brandColors": {
+        "title": "Brand colours",
+        "words": "colors theme primary"
+      },
+      "pickupReturn": {
+        "title": "Pickup and return times",
+        "words": "time place hours timezone collect drop off"
+      },
+      "locations": {
+        "title": "Pickup locations",
+        "words": "sites places one-way fee"
+      },
+      "guestSlots": {
+        "title": "Guest time slots",
+        "words": "pickup slot return slot choose time"
+      },
+      "driverRequirements": {
+        "title": "Driver requirements",
+        "words": "age licence license years minimum driver"
+      },
+      "idPhotos": {
+        "title": "ID photos",
+        "words": "identity card passport keep delete days"
+      },
+      "emailSender": {
+        "title": "E-mail sender",
+        "words": "from address own email reply verify"
+      },
+      "payments": {
+        "title": "Payments and deposit",
+        "words": "iban bank transfer qr deposit invoice pro forma balance"
+      },
+      "instantBooking": {
+        "title": "Instant booking",
+        "words": "book now without approval"
+      },
+      "reminders": {
+        "title": "Reminders",
+        "words": "balance due days before arrival return prep whatsapp"
+      },
+      "dataExport": {
+        "title": "Export your data",
+        "words": "download backup zip"
+      },
+      "recovery": {
+        "title": "Recovery tools",
+        "words": "overdue bookings fix close"
+      },
+      "priceUnit": {
+        "title": "Price per night or day",
+        "words": "nightly daily unit"
+      },
+      "seasons": {
+        "title": "Seasons",
+        "words": "high low season minimum nights stay dates"
+      },
+      "vehiclePrices": {
+        "title": "Vehicle prices",
+        "words": "price rate per van km"
+      },
+      "fees": {
+        "title": "Fees",
+        "words": "cleaning fee service charge"
+      },
+      "extras": {
+        "title": "Extras",
+        "words": "add-ons equipment bike rack chairs included"
+      },
+      "packages": {
+        "title": "Packages",
+        "words": "bundle vip insurance package"
+      },
+      "depositKm": {
+        "title": "Deposit and kilometres",
+        "words": "deposit km mileage limit extra km"
+      },
+      "discounts": {
+        "title": "Discounts",
+        "words": "discount code promo long stay early booking last minute"
+      },
+      "discountStack": {
+        "title": "Discount stacking",
+        "words": "combine discounts best one"
+      },
+      "rebook": {
+        "title": "Rebook discount",
+        "words": "returning guest loyalty discount"
+      },
+      "vouchers": {
+        "title": "Gift vouchers",
+        "words": "voucher gift card present"
+      },
+      "pricingGeneral": {
+        "title": "Currency and showing prices",
+        "words": "currency eur czk pln show prices"
+      },
+      "cancellation": {
+        "title": "Cancellation fees",
+        "words": "cancel refund storno"
+      },
+      "guestContacts": {
+        "title": "Guest contacts and emergency",
+        "words": "phone whatsapp emergency number"
+      },
+      "guestTrip": {
+        "title": "Pickup and return info for guests",
+        "words": "before arrival included items instructions"
+      },
+      "depositReturn": {
+        "title": "Deposit return days",
+        "words": "refund deposit back days"
+      },
+      "guestGuide": {
+        "title": "Guide and FAQ",
+        "words": "questions help videos rules tips"
+      },
+      "guestFeatures": {
+        "title": "Guest features",
+        "words": "self return photos park4night arrival form"
+      },
+      "guestLanguages": {
+        "title": "Guest languages",
+        "words": "translation language order default"
+      },
+      "documents": {
+        "title": "Your documents",
+        "words": "upload terms pdf import read documents"
+      },
+      "termsVersions": {
+        "title": "Terms and conditions",
+        "words": "t&c tos rental terms publish version"
+      },
+      "privacy": {
+        "title": "Privacy policy link",
+        "words": "gdpr privacy"
+      },
+      "contracts": {
+        "title": "Contract template",
+        "words": "rental agreement contract sign"
+      },
+      "lawyer": {
+        "title": "Lawyer review",
+        "words": "legal check pack"
+      },
+      "guestEmails": {
+        "title": "Guest e-mails",
+        "words": "email templates text confirmation payment request auto send"
+      },
+      "pickupEmail": {
+        "title": "Pickup reminder e-mail",
+        "words": "email before pickup days reminder"
+      },
+      "whatsapp": {
+        "title": "WhatsApp messages",
+        "words": "whatsapp text template"
+      },
+      "guestPushTexts": {
+        "title": "Guest push messages",
+        "words": "push text trip reminders"
+      },
+      "pushDevice": {
+        "title": "Push on this device",
+        "words": "phone notifications turn on test"
+      },
+      "myNotifications": {
+        "title": "My notifications",
+        "words": "mute alerts push"
+      },
+      "quietHours": {
+        "title": "Quiet hours",
+        "words": "night do not disturb"
+      },
+      "companyNotifications": {
+        "title": "Who gets which notification",
+        "words": "company notifications staff alerts audience"
+      },
+      "guestPush": {
+        "title": "Guest push on or off",
+        "words": "guest notifications trip reminders"
+      },
+      "reviewFunnel": {
+        "title": "Review requests",
+        "words": "google reviews rating feedback"
+      },
+      "widget": {
+        "title": "Booking widget",
+        "words": "website calendar availability request hold time"
+      },
+      "widgetEmbed": {
+        "title": "Widget code for your website",
+        "words": "embed code iframe link"
+      },
+      "bookingRules": {
+        "title": "Booking window and minimum stay",
+        "words": "months ahead minimum nights test link"
+      },
+      "websiteSetup": {
+        "title": "Website setup link",
+        "words": "webmaster web developer link"
+      },
+      "onlineBooking": {
+        "title": "Online booking",
+        "words": "request to book add-on"
+      },
+      "plan": {
+        "title": "Your plan",
+        "words": "subscription trial price"
+      },
+      "planAddons": {
+        "title": "Buy add-ons",
+        "words": "digital contracts online booking complete"
+      },
+      "invoices": {
+        "title": "CamperFlow invoices",
+        "words": "invoices payment method card"
+      },
+      "bankImport": {
+        "title": "Bank import and payments export",
+        "words": "bank statement import export csv received"
+      },
+      "timeOffApproval": {
+        "title": "Time off needs approval",
+        "words": "approve staff holiday leave"
+      }
+    }
   }
 }

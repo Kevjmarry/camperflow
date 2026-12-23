@@ -45,7 +45,7 @@ export default function PrivacyLinkSettings({ companyId, languages }: { companyI
 
   const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', border: '1px solid rgb(var(--border))', borderRadius: '12px' }
   return (
-    <section style={card} data-testid="privacy-links" data-loaded={loaded ? 'true' : 'false'}>
+    <section style={card} id="privacy-links" data-testid="privacy-links" data-loaded={loaded ? 'true' : 'false'}>
       <h2 style={{ margin: 0, fontSize: '18px' }}>{t('privacy.title')}</h2>
       <p style={{ margin: 0, color: 'rgb(var(--muted))', fontSize: '14px' }}>{t('privacy.helper')}</p>
       {shown.map((l) => (

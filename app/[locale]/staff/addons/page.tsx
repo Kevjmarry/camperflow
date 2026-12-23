@@ -234,7 +234,7 @@ export default function AddonsPage() {
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
 
               {/* ── Review Funnel ──────────────────────────────────────────────── */}
-              <div style={{
+              <div id="addons-review" style={{
                 border: "1px solid rgb(var(--border))",
                 borderRadius: "var(--radius)",
                 opacity: reviewFunnelEnabled ? 1 : 0.6,
@@ -413,7 +413,7 @@ export default function AddonsPage() {
               </div>
 
               {/* ── Availability Widget ────────────────────────────────────────── */}
-              <div style={{
+              <div id="addons-widget" style={{
                 border: "1px solid rgb(var(--border))",
                 borderRadius: "var(--radius)",
                 opacity: availabilityWidgetEnabled ? 1 : 0.6,
@@ -632,7 +632,7 @@ export default function AddonsPage() {
                   </div>
 
                   {/* Embed options: mode, vehicles, language, colour → code, direct link, guides */}
-                  <div style={{ marginLeft: "calc(16px + var(--space-3))" }}>
+                  <div id="addons-embed" style={{ marginLeft: "calc(16px + var(--space-3))" }}>
                     {company?.id && typeof window !== 'undefined' ? (
                       <WidgetEmbedBuilder
                         origin={window.location.origin}
@@ -647,7 +647,7 @@ export default function AddonsPage() {
 
                   {/* 176: booking window, minimum-stay rule and the staff test link */}
                   {company?.id && onlineBookingEnabled && (
-                    <div style={{ marginLeft: "calc(16px + var(--space-3))", minWidth: 0 }}>
+                    <div id="addons-booking-rules" style={{ marginLeft: "calc(16px + var(--space-3))", minWidth: 0 }}>
                       <WidgetRulesCard companyId={company.id} locale={locale} isAdmin={isAdmin} enabled={availabilityWidgetEnabled && bookingRequestsEnabled} />
                     </div>
                   )}
@@ -718,7 +718,7 @@ export default function AddonsPage() {
               </div>
 
               {/* ── Online booking (add-on, migration 101) ─────────────────────── */}
-              <div data-testid="addon-online-booking" data-enabled={onlineBookingEnabled ? "true" : "false"} data-trial={addonTrials['online_booking'] ? "true" : "false"} style={{
+              <div id="addons-online-booking" data-testid="addon-online-booking" data-enabled={onlineBookingEnabled ? "true" : "false"} data-trial={addonTrials['online_booking'] ? "true" : "false"} style={{
                 border: "1px solid rgb(var(--border))",
                 borderRadius: "var(--radius)",
                 opacity: onlineBookingEnabled ? 1 : 0.6,

@@ -130,7 +130,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
   return (
     <>
       {confirmDialog}
-      <section data-testid="vouchers-settings" data-loaded={loaded ? 'true' : 'false'}
+      <section id="vouchers-settings" data-testid="vouchers-settings" data-loaded={loaded ? 'true' : 'false'}
         style={{ border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)' }}>
         <div style={{ padding: 'var(--space-5) var(--space-6)', borderBottom: '1px solid rgb(var(--border))' }}>
           <h2 style={{ fontSize: 16, fontWeight: 600, color: 'rgb(var(--text))', margin: 0 }}>{t('title')}</h2>

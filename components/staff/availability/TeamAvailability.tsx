@@ -92,7 +92,7 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
       </div>
 
       {/* Company switch */}
-      <section style={card}>
+      <section id="availability-approval" style={card}>
         <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)', fontSize: 14, cursor: 'pointer' }}>
           <input type="checkbox" data-testid="avail-approval" checked={approval === true} disabled={approval === null}
             onChange={(e) => saveApproval(e.target.checked)} style={{ marginTop: 3 }} />

@@ -6,8 +6,8 @@ import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { daysUntil, pickupReminderDue, pickupReminderEmail } from '../../../lib/booking/pickupReminder';
 
 // Pickup reminder e-mail (migration 187): the rule for "due today", the e-mail text in every
-// language, the daily cron is scheduled and locked, and managers switch it on Settings →
-// Notifications (saved and restored on the demo company only).
+// language, the daily cron is scheduled and locked, and managers switch it on Guest messages
+// (moved from Notifications 2026-12-23; saved and restored on the demo company only).
 
 const LOCALE = 'en';
 const NOW = Date.parse('2030-06-10T06:00:00Z');
@@ -79,9 +79,9 @@ test('the cron runs every morning and refuses calls without the secret', async (
   expect(wrong.status()).toBe(401);
 });
 
-test('managers switch it on and pick the days on Settings → Notifications', async ({ page }) => {
+test('managers switch it on and pick the days on Guest messages', async ({ page }) => {
   await db.from('company_settings').update({ pickup_reminder_email: false, pickup_reminder_days: 3 }).eq('id', DEMO_COMPANY_ID);
-  await page.goto(`/${LOCALE}/staff/settings/notifications`);
+  await page.goto(`/${LOCALE}/staff/settings/messages`);
   const box = page.getByTestId('pickup-email');
   await expect(box).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await expect(page.getByTestId('pickup-email-on')).not.toBeChecked();

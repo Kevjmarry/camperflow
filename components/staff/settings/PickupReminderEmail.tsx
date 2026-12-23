@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 
-// Pickup reminder e-mail (migration 187), on Settings → Notifications next to the guest pushes:
+// Pickup reminder e-mail (migration 187), on Guest messages (moved from Notifications, 2026-12-23):
 // the company's switch and how many days before pickup. Managers and admins only (the page shows
 // this section to them). Sent by the daily cron /api/cron/pickup-reminders.
 
@@ -42,7 +42,7 @@ export default function PickupReminderEmail({ companyId }: { companyId: string }
   const options = DAYS.includes(days) ? DAYS : [...DAYS, days].sort((a, b) => a - b)
 
   return (
-    <section style={card} data-testid="pickup-email" data-loaded={loaded ? 'true' : 'false'}>
+    <section id="pickup-email" style={card} data-testid="pickup-email" data-loaded={loaded ? 'true' : 'false'}>
       <h2 style={{ margin: 0, fontSize: '18px' }}>{t('title')}</h2>
       <p style={helper}>{t('help')}</p>
       <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)' }}>

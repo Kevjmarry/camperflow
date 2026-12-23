@@ -4297,13 +4297,16 @@
       "quiet": "Godziny ciszy (bez powiadomień w tym czasie)",
       "from": "Od",
       "to": "Do",
-      "quietHelp": "Powiadomienia w godzinach ciszy przyjdą po ich zakończeniu. Godziny w strefie czasowej firmy."
+      "quietHelp": "Powiadomienia w godzinach ciszy przyjdą po ich zakończeniu. Godziny w strefie czasowej firmy.",
+      "help": "Odznacz to, czego nie chcesz dostawać na swoje urządzenia."
     },
     "company": {
       "title": "Ustawienia firmy",
       "help": "Włącz lub wyłącz każde powiadomienie dla całej firmy i wybierz, kto je dostaje.",
       "readOnly": "Zmieniać to mogą tylko administratorzy i menedżerowie.",
-      "audience": "Kto je dostaje:"
+      "audience": "Kto je dostaje:",
+      "type": "Powiadomienie",
+      "on": "Wł."
     },
     "audiences": {
       "admins": "Administratorzy",
@@ -4400,7 +4403,9 @@
     },
     "guest": {
       "title": "Powiadomienia dla gości",
-      "help": "Goście mogą włączyć przypomnienia o podróży na własnym telefonie na stronie podróży. Wybierz, które wysyła Twoja firma. E-maile się nie zmieniają."
+      "help": "Goście mogą włączyć przypomnienia na swoim telefonie na stronie swojej podróży. Wybierz, które wysyła Twoja firma.",
+      "emailsElsewhere": "E-maile do gości, w tym przypomnienie o odbiorze, ustawisz na stronie",
+      "emailsLink": "Wiadomości dla gości"
     },
     "guestTypes": {
       "guest_checkin_reminder": {
@@ -4428,6 +4433,25 @@
       "save": "Zapisz",
       "saved": "Zapisano",
       "error": "Nie udało się zapisać. Spróbuj ponownie."
+    },
+    "groups": {
+      "bookings": "Rezerwacje i zapytania",
+      "handovers": "Wydania i zwroty",
+      "payments": "Płatności i bony",
+      "vans": "Pojazdy i goście",
+      "team": "Zespół i konto"
+    },
+    "countOn": "{on} z {total} włączone",
+    "openAll": "Rozwiń wszystko",
+    "closeAll": "Zwiń wszystko",
+    "unsaved": "Niezapisane zmiany",
+    "leaveConfirm": "Masz niezapisane zmiany. Wyjść bez zapisywania?",
+    "audiencesShort": {
+      "admins": "Admin",
+      "managers": "Kier.",
+      "cleaning": "Sprz.",
+      "mechanical": "Mech.",
+      "everyone": "Wszyscy"
     }
   },
   "push": {
@@ -7709,5 +7733,304 @@
     "companyFound": "Uzupełniono z rejestru firm. Sprawdź dane.",
     "companyNotFound": "Nie znaleźliśmy tego numeru firmy. Wpisz dane ręcznie.",
     "icoInvalid": "Numer firmy (IČO) ma 8 cyfr."
+  },
+  "settingsSearch": {
+    "open": "Szukaj ustawień",
+    "placeholder": "Szukaj ustawień i stron…",
+    "hint": "Spróbuj „rabat”, „kaucja” lub „logo”.",
+    "none": "Nic nie znaleziono. Spróbuj innego słowa.",
+    "page": "Strona",
+    "close": "Zamknij",
+    "results": "Wyniki",
+    "items": {
+      "operations": {
+        "title": "Operacje",
+        "words": "dziś pulpit wydania zwroty"
+      },
+      "bookings": {
+        "title": "Rezerwacje",
+        "words": "wynajmy lista"
+      },
+      "newBooking": {
+        "title": "Nowa rezerwacja",
+        "words": "dodaj utwórz"
+      },
+      "importBookings": {
+        "title": "Import rezerwacji",
+        "words": "csv excel wgraj"
+      },
+      "requests": {
+        "title": "Zapytania",
+        "words": "prośby o rezerwację zatwierdź"
+      },
+      "vehicles": {
+        "title": "Pojazdy",
+        "words": "kampery flota kalendarz"
+      },
+      "customers": {
+        "title": "Klienci",
+        "words": "goście najemcy kontakty"
+      },
+      "availability": {
+        "title": "Dostępność",
+        "words": "wolne urlop kalendarz zespołu"
+      },
+      "reports": {
+        "title": "Raporty",
+        "words": "zarobki finanse obłożenie przychody"
+      },
+      "checklists": {
+        "title": "Listy kontrolne",
+        "words": "stan wydanie zwrot kontrola"
+      },
+      "checklistTemplates": {
+        "title": "Szablony list kontrolnych",
+        "words": "edytuj pozycje pytania"
+      },
+      "setupGuide": {
+        "title": "Przewodnik konfiguracji",
+        "words": "pierwsze kroki"
+      },
+      "team": {
+        "title": "Zespół",
+        "words": "zaproś pracownicy użytkownicy role"
+      },
+      "billing": {
+        "title": "Rozliczenia",
+        "words": "subskrypcja plan płatność"
+      },
+      "companyInfo": {
+        "title": "Dane firmy",
+        "words": "nazwa adres e-mail nip regon mapa"
+      },
+      "logo": {
+        "title": "Logo",
+        "words": "wgraj obraz marka"
+      },
+      "brandColors": {
+        "title": "Kolory marki",
+        "words": "kolor motyw"
+      },
+      "pickupReturn": {
+        "title": "Godziny odbioru i zwrotu",
+        "words": "czas miejsce strefa czasowa"
+      },
+      "locations": {
+        "title": "Miejsca odbioru",
+        "words": "oddziały miejsca w jedną stronę opłata"
+      },
+      "guestSlots": {
+        "title": "Przedziały czasowe dla gości",
+        "words": "termin odbiór zwrot"
+      },
+      "driverRequirements": {
+        "title": "Wymagania wobec kierowcy",
+        "words": "wiek prawo jazdy lata"
+      },
+      "idPhotos": {
+        "title": "Zdjęcia dokumentów",
+        "words": "dowód paszport przechowywać usunąć"
+      },
+      "emailSender": {
+        "title": "Nadawca e-maili",
+        "words": "adres własny e-mail zweryfikuj"
+      },
+      "payments": {
+        "title": "Płatności i kaucja",
+        "words": "iban przelew qr depozyt faktura dopłata"
+      },
+      "instantBooking": {
+        "title": "Natychmiastowa rezerwacja",
+        "words": "bez zatwierdzenia"
+      },
+      "reminders": {
+        "title": "Przypomnienia",
+        "words": "dopłata dni przed przyjazdem zwrot whatsapp"
+      },
+      "dataExport": {
+        "title": "Eksport danych",
+        "words": "pobierz kopia"
+      },
+      "recovery": {
+        "title": "Narzędzia naprawy",
+        "words": "zaległe rezerwacje zamknij"
+      },
+      "priceUnit": {
+        "title": "Cena za noc lub dzień",
+        "words": "jednostka"
+      },
+      "seasons": {
+        "title": "Sezony",
+        "words": "wysoki niski sezon minimalna liczba nocy"
+      },
+      "vehiclePrices": {
+        "title": "Ceny pojazdów",
+        "words": "cena stawka km"
+      },
+      "fees": {
+        "title": "Opłaty",
+        "words": "sprzątanie opłata serwisowa"
+      },
+      "extras": {
+        "title": "Dodatki",
+        "words": "wyposażenie bagażnik rowerowy krzesła w cenie"
+      },
+      "packages": {
+        "title": "Pakiety",
+        "words": "pakiet vip ubezpieczenie"
+      },
+      "depositKm": {
+        "title": "Kaucja i kilometry",
+        "words": "depozyt km limit"
+      },
+      "discounts": {
+        "title": "Rabaty",
+        "words": "zniżka kod promo długi pobyt wczesna rezerwacja"
+      },
+      "discountStack": {
+        "title": "Łączenie rabatów",
+        "words": "łączyć zniżki najlepsza"
+      },
+      "rebook": {
+        "title": "Rabat za ponowną rezerwację",
+        "words": "powracający gość lojalność zniżka"
+      },
+      "vouchers": {
+        "title": "Bony podarunkowe",
+        "words": "bon prezent"
+      },
+      "pricingGeneral": {
+        "title": "Waluta i pokazywanie cen",
+        "words": "waluta pln pokaż ceny"
+      },
+      "cancellation": {
+        "title": "Opłaty za anulowanie",
+        "words": "anulowanie zwrot pieniędzy"
+      },
+      "guestContacts": {
+        "title": "Kontakty i awaria",
+        "words": "telefon whatsapp numer alarmowy"
+      },
+      "guestTrip": {
+        "title": "Informacje o odbiorze i zwrocie",
+        "words": "przed przyjazdem w cenie instrukcje"
+      },
+      "depositReturn": {
+        "title": "Zwrot kaucji",
+        "words": "zwrot depozytu dni"
+      },
+      "guestGuide": {
+        "title": "Przewodnik i FAQ",
+        "words": "pytania pomoc filmy zasady"
+      },
+      "guestFeatures": {
+        "title": "Funkcje dla gości",
+        "words": "samodzielny zwrot zdjęcia park4night"
+      },
+      "guestLanguages": {
+        "title": "Języki dla gości",
+        "words": "tłumaczenie kolejność języków"
+      },
+      "documents": {
+        "title": "Twoje dokumenty",
+        "words": "wgraj regulamin pdf"
+      },
+      "termsVersions": {
+        "title": "Regulamin",
+        "words": "ogólne warunki opublikuj wersja"
+      },
+      "privacy": {
+        "title": "Link do polityki prywatności",
+        "words": "rodo dane osobowe"
+      },
+      "contracts": {
+        "title": "Szablon umowy",
+        "words": "umowa najmu podpis"
+      },
+      "lawyer": {
+        "title": "Przegląd prawnika",
+        "words": "kontrola prawna pakiet"
+      },
+      "guestEmails": {
+        "title": "E-maile do gości",
+        "words": "szablony tekst potwierdzenie prośba o płatność"
+      },
+      "pickupEmail": {
+        "title": "Przypomnienie o odbiorze e-mailem",
+        "words": "e-mail przed odbiorem dni"
+      },
+      "whatsapp": {
+        "title": "Wiadomości WhatsApp",
+        "words": "tekst szablon"
+      },
+      "guestPushTexts": {
+        "title": "Powiadomienia push dla gości",
+        "words": "push tekst przypomnienia"
+      },
+      "pushDevice": {
+        "title": "Push na tym urządzeniu",
+        "words": "telefon powiadomienia włącz test"
+      },
+      "myNotifications": {
+        "title": "Moje powiadomienia",
+        "words": "wycisz push"
+      },
+      "quietHours": {
+        "title": "Godziny ciszy",
+        "words": "noc nie przeszkadzać"
+      },
+      "companyNotifications": {
+        "title": "Kto dostaje które powiadomienie",
+        "words": "powiadomienia firmy pracownicy"
+      },
+      "guestPush": {
+        "title": "Push dla gości włącz lub wyłącz",
+        "words": "powiadomienia dla gości"
+      },
+      "reviewFunnel": {
+        "title": "Prośby o opinię",
+        "words": "google opinie ocena"
+      },
+      "widget": {
+        "title": "Widget rezerwacji",
+        "words": "strona kalendarz dostępność"
+      },
+      "widgetEmbed": {
+        "title": "Kod widgetu na stronę",
+        "words": "osadź kod link"
+      },
+      "bookingRules": {
+        "title": "Okno rezerwacji i minimalny pobyt",
+        "words": "miesiące naprzód minimalna liczba nocy"
+      },
+      "websiteSetup": {
+        "title": "Link do konfiguracji strony",
+        "words": "webmaster"
+      },
+      "onlineBooking": {
+        "title": "Rezerwacje online",
+        "words": "prośba o rezerwację dodatek"
+      },
+      "plan": {
+        "title": "Twój plan",
+        "words": "subskrypcja okres próbny cena"
+      },
+      "planAddons": {
+        "title": "Kup dodatki",
+        "words": "umowy cyfrowe rezerwacje online"
+      },
+      "invoices": {
+        "title": "Faktury CamperFlow",
+        "words": "faktury metoda płatności karta"
+      },
+      "bankImport": {
+        "title": "Import z banku i eksport płatności",
+        "words": "wyciąg bankowy import eksport"
+      },
+      "timeOffApproval": {
+        "title": "Wolne wymaga zatwierdzenia",
+        "words": "zatwierdź urlop"
+      }
+    }
   }
 }

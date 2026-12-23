@@ -57,7 +57,7 @@ export default function RebookDiscountSettings({ companyId, isAdmin }: { company
   const field: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }
 
   return (
-    <section data-testid="rebook-settings" data-loaded={loaded ? 'true' : 'false'}
+    <section id="rebook-settings" data-testid="rebook-settings" data-loaded={loaded ? 'true' : 'false'}
       style={{ border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)' }}>
       <div style={{ padding: 'var(--space-5) var(--space-6)', borderBottom: '1px solid rgb(var(--border))' }}>
         <h2 style={{ fontSize: 16, fontWeight: 600, color: 'rgb(var(--text))', margin: 0 }}>{t('title')}</h2>

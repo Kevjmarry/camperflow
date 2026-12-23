@@ -413,3 +413,15 @@
     transform: translate(-50%, -50%);
   }
 }
+
+/* Settings search (2026-12-23): the section the search opened flashes for 2 s. */
+[data-search-flash="true"] {
+  outline: 3px solid rgb(var(--brand));
+  outline-offset: 4px;
+  border-radius: 8px;
+  background-color: rgb(var(--brand) / 0.08);
+  transition: background-color 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-search-flash="true"] { transition: none; }
+}

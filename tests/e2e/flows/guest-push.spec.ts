@@ -188,8 +188,8 @@ test('managers switch guest pushes on the Notifications screen; the trip page sh
   for (const type of GUEST_TYPES) await expect(page.getByTestId(`guest-type-${type}`)).toBeVisible();
 
   await page.getByTestId('guest-type-guest_return_tomorrow').uncheck();
-  await page.getByTestId('guest-save').click();
-  await expect(page.getByTestId('guest-saved')).toBeVisible();
+  await page.getByTestId('notif-save').click();
+  await expect(page.getByTestId('notif-saved')).toBeVisible();
   const { data } = await db.from('company_notification_settings').select('enabled')
     .eq('company_id', DEMO_COMPANY_ID).eq('notification_type', 'guest_return_tomorrow').single();
   expect(data!.enabled).toBe(false);

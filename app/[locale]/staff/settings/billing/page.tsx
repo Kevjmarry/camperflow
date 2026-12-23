@@ -217,7 +217,7 @@ export default function BillingPage() {
             )}
 
             {/* ── Current Plan ─────────────────────────────────────────── */}
-            <section>
+            <section id="billing-plan">
               <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'rgb(var(--text))', marginBottom: 'var(--space-4)' }}>
                 {t('sections.currentPlan')}
               </h2>
@@ -361,7 +361,7 @@ export default function BillingPage() {
             </section>
 
             {/* ── Invoices & Payment Methods ───────────────────────────── */}
-            <section>
+            <section id="billing-invoices">
               <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'rgb(var(--text))', marginBottom: 'var(--space-4)' }}>
                 {t('sections.invoicesPayments')}
               </h2>

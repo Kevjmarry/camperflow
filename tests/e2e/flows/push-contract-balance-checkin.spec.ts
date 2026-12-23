@@ -173,6 +173,7 @@ test('signed-out visitors cannot run the queue', async () => {
 test('the Notifications screen lists the three types', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/settings/notifications`);
   await expect(page.getByTestId('push-prefs')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
+  await page.getByTestId('notif-expand-all').click(); // types sit in folded groups (2026-12-23)
   for (const type of TYPES) {
     await expect(page.getByTestId(`pref-type-${type}`)).toBeVisible();
     await expect(page.getByTestId(`company-type-${type}`)).toBeVisible();
