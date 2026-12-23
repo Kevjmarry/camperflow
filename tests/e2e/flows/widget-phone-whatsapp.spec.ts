@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'fs';
+import path from 'path';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { demoTermsId } from '../fixtures/terms';
@@ -251,7 +253,7 @@ test('the widget form has first name and surname fields', async ({ page }) => {
 });
 
 test('SK guest e-mail wording (Kevin 2026-12-23): "v {company}", "pri prevzatí vozidla"', async () => {
-  const sk = JSON.stringify((await import('../../../messages/sk.json')).default);
+  const sk = readFileSync(path.join(__dirname, '../../../messages/sk.json'), 'utf8');
   expect(sk).not.toContain(' u {company}');
   expect(sk).toContain('Ďakujeme za vašu rezerváciu {booking} v {company}. Na jej potvrdenie, prosím, uhraďte prvú platbu nižšie.');
   expect(sk).toContain('Ušetrite čas pri prevzatí vozidla: vyplňte');
