@@ -131,6 +131,8 @@ async function buildBase(
         booking: { id: 'sample', booking_number: SAMPLE_CODE, status: 'confirmed', pickup_at: `${pickup}T09:00:00Z`, customer_name: guestName, customer_email: 'guest@example.com', guest_access_token: SAMPLE_TOKEN, vehicle_id: (van?.id as string) ?? null },
         settings, terms, total, today: iso(0), pickupDate: pickup, locale, companyName,
         replyTo: null, invoiceEmail: null, vanDeposit: null, payments: [payment],
+        // Billed to (2026-12-23): a sample private guest's address, as filled from a booking request.
+        billing: { renter_type: 'individual', full_name: guestName, street: 'Hlavná 12', postal_code: '811 01', city: 'Bratislava', country: 'Slovensko' },
       }
       const t = await getTranslations({ locale, namespace: 'paymentEmail' })
       const parts = key === 'payment_received' ? paymentReceivedParts(t, ctx, payment, total / 2)

@@ -6122,6 +6122,12 @@
     "cta": "Ihr Tarif"
   },
   "paymentEmail": {
+    "billing": {
+      "title": "Rechnungsempfänger",
+      "ico": "Firmennr.",
+      "dic": "Steuernr.",
+      "icDph": "USt-IdNr."
+    },
     "greeting": "Hallo {name},",
     "intro": {
       "first": "Vielen Dank für Ihre Buchung {booking} bei {company}. Um sie zu sichern, zahlen Sie bitte die erste Zahlung unten.",

@@ -6122,6 +6122,12 @@
     "cta": "Your plan"
   },
   "paymentEmail": {
+    "billing": {
+      "title": "Billed to",
+      "ico": "Company ID",
+      "dic": "Tax ID",
+      "icDph": "VAT ID"
+    },
     "greeting": "Hello {name},",
     "intro": {
       "first": "Thank you for your booking {booking} with {company}. To secure it, please pay the first payment below.",

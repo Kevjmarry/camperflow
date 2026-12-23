@@ -6122,6 +6122,12 @@
     "cta": "Twój plan"
   },
   "paymentEmail": {
+    "billing": {
+      "title": "Nabywca",
+      "ico": "Nr rej.",
+      "dic": "NIP",
+      "icDph": "NIP UE"
+    },
     "greeting": "Dzień dobry {name},",
     "intro": {
       "first": "Dziękujemy za rezerwację {booking} w {company}. Aby ją potwierdzić, prosimy o wpłatę pierwszej płatności poniżej.",

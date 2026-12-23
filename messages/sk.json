@@ -6122,6 +6122,12 @@
     "cta": "Váš plán"
   },
   "paymentEmail": {
+    "billing": {
+      "title": "Odberateľ",
+      "ico": "IČO",
+      "dic": "DIČ",
+      "icDph": "IČ DPH"
+    },
     "greeting": "Dobrý deň, {name},",
     "intro": {
       "first": "Ďakujeme za vašu rezerváciu {booking} v {company}. Na jej potvrdenie, prosím, uhraďte prvú platbu nižšie.",
