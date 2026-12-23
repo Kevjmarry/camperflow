@@ -199,3 +199,30 @@ test('the Notifications screen lists the three types', async ({ page }) => {
     await expect(page.getByTestId(`company-type-${type}`)).toBeVisible();
   }
 });
+
+test('balance due (migration 220): no push when CamperFlow handles the balance (guest payments, automatic balance)', async () => {
+  const cols = 'final_payment_reminders_enabled, final_payment_due_days, payments_enabled, payment_own_invoice, payment_auto_balance';
+  const { data: cs } = await db.from('company_settings').select(cols).eq('id', DEMO_COMPANY_ID).single();
+  if (originalBalanceOn === undefined) originalBalanceOn = cs!.final_payment_reminders_enabled as boolean | null;
+  const originalPay = { payments_enabled: cs!.payments_enabled, payment_own_invoice: cs!.payment_own_invoice, payment_auto_balance: cs!.payment_auto_balance };
+  try {
+    expect((await db.from('company_settings').update({ final_payment_reminders_enabled: true, payments_enabled: true, payment_own_invoice: false, payment_auto_balance: true })
+      .eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+    const inDays = Math.max(3, Math.min(Number(cs!.final_payment_due_days ?? 30) - 1, 10)) * DAY;
+    const paidFull = await booking(inDays);   // one "full" payment request: nothing left for staff
+    const firstOpen = await booking(inDays);  // first payment still open: staff are reminded
+    for (const b of [paidFull, firstOpen]) {
+      expect((await db.from('bookings').update({ payment_type: null, source_type: 'bookingmood_csv' })
+        .eq('id', b.bookingId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
+    }
+    const full = await db.rpc('create_payment_request', { p_booking_id: paidFull.bookingId, p_kind: 'full', p_amount: 500, p_due_date: null, p_method: null, p_note: null });
+    expect(full.error).toBeNull();
+    const first = await db.rpc('create_payment_request', { p_booking_id: firstOpen.bookingId, p_kind: 'first', p_amount: 200, p_due_date: null, p_method: null, p_note: null });
+    expect(first.error).toBeNull();
+    await queue();
+    expect(await outbox(`balance_due:${paidFull.bookingId}`)).toHaveLength(0);
+    expect(await outbox(`balance_due:${firstOpen.bookingId}`)).toHaveLength(1);
+  } finally {
+    await db.from('company_settings').update(originalPay).eq('id', DEMO_COMPANY_ID);
+  }
+});
