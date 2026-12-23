@@ -459,7 +459,7 @@ export async function POST(request: NextRequest) {
         items: emailItems(),
         holdHours,
       }
-      const resend = emailClient()
+      const resend = emailClient(companyId)
       const from = process.env.EMAIL_FROM ?? 'noreply@camperflow.io'
       const sends: Promise<unknown>[] = []
       if (ctx.notify_email) {

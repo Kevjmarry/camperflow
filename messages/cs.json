@@ -3120,7 +3120,18 @@
         "invalid": "Vyplňte předmět a zprávu.",
         "failed": "Něco se pokazilo. Nic nebylo odesláno; zkuste znovu."
       },
-      "cannotPick": "Odhlásil(a) se z nabídek nebo je označen(a) „nekontaktovat“"
+      "cannotPick": "Odhlásil(a) se z nabídek nebo je označen(a) „nekontaktovat“",
+      "language": "Jazyk e-mailu",
+      "image": "Obrázek (nepovinné)",
+      "imageAdd": "Přidat obrázek",
+      "imageRemove": "Odstranit obrázek",
+      "imageUploading": "Nahrávám…",
+      "imageHint": "Zobrazí se nahoře v e-mailu. JPG nebo PNG, automaticky na šířku 1200 px.",
+      "imageError": "Obrázek se nepodařilo nahrát. Zkuste JPG nebo PNG.",
+      "code": "Slevový kód (nepovinné)",
+      "codeNone": "Bez kódu",
+      "codeHint": "Zobrazí se v e-mailu jako zvýrazněný rámeček se slevou a datem platnosti.",
+      "codesNone": "Zatím žádné aktivní kódy: vytvořte je v Ceník → Slevy."
     },
     "importButton": "Importovat klienty",
     "edit": {
@@ -5762,7 +5773,11 @@
   },
   "offerEmail": {
     "footer": "Tento e-mail dostáváte, protože jste si pronajali obytný vůz od {company}.",
-    "unsubscribe": "Odhlásit se z nabídek"
+    "unsubscribe": "Odhlásit se z nabídek",
+    "codeLabel": "Váš slevový kód",
+    "codePercent": "Sleva {value} % z pronájmu",
+    "codeAmount": "Sleva {amount} z pronájmu",
+    "codeUntil": "Platí do {date}"
   },
   "unsubscribe": {
     "title": "Odhlásit se z nabídek?",
@@ -7622,5 +7637,33 @@
   "holdTime": {
     "hours": "{n} hodin",
     "days": "{n} dní"
+  },
+  "emailSender": {
+    "title": "Posílat e-maily z vlastní adresy",
+    "help": "E-maily hostům a nabídky chodí z adresy {platform} s názvem vaší firmy, dokud zde nenastavíte vlastní adresu. Po ověření domény budou chodit z vaší adresy.",
+    "address": "Vaše e-mailová adresa",
+    "save": "Uložit adresu",
+    "status": {
+      "pending": "Čeká se na doménu: přidejte záznamy níže u firmy, která spravuje {domain}, a klikněte na Ověřit. Může to trvat od pár minut po pár hodin.",
+      "verified": "Ověřeno: e-maily hostům a nabídky nyní chodí z adresy {address}.",
+      "failed": "Ověření selhalo: porovnejte záznamy níže s těmi, které jste přidali pro {domain}, opravte rozdíly a klikněte znovu na Ověřit."
+    },
+    "recordsHelp": "Přidejte tyto DNS záznamy pro {domain} (váš běžný e-mail funguje dál: přidávají jen subdoménu pro odesílání).",
+    "type": "Typ",
+    "name": "Název / host",
+    "value": "Hodnota",
+    "priority": "Priorita",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "verify": "Ověřit",
+    "checking": "Ověřuji…",
+    "remove": "Znovu používat {platform}",
+    "error": {
+      "invalid_address": "Zadejte celou e-mailovou adresu na vaší doméně, např. info@vasefirma.cz.",
+      "domain_taken": "Tuto doménu už používá jiný účet. Kontaktujte podporu CamperFlow.",
+      "resend_failed": "E-mailová služba neodpověděla. Zkuste to za minutu znovu.",
+      "forbidden": "Toto mohou měnit jen manažeři.",
+      "failed": "Něco se pokazilo. Zkuste to znovu."
+    }
   }
 }

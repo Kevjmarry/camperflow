@@ -62,7 +62,7 @@ export async function sendAnswerEmail(
     const own = { subject: setting.subject, body: setting.body, text: setting.text }
     const mail = kind === 'confirmed' ? await guestConfirmedEmail(input, own) : await guestDeclinedEmail(input, own)
 
-    const resend = emailClient()
+    const resend = emailClient(req.company_id)
     const result = await resend.emails.send({
       from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io',
       to: req.guest_email,

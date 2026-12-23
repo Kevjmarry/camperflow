@@ -48,7 +48,7 @@ export async function sendSignedContract(supabase: SupabaseClient, contractId: s
   const companyName = settings?.name?.trim() || company?.name || ''
   const replyTo = settings?.widget_request_email?.trim() || company?.email || null
   const mail = signedContractEmail(c.locale, { name: guest?.signer_name ?? '', booking: booking.booking_number, company: companyName }, { subject: setting.subject, body: setting.body, text: setting.text })
-  const result = await emailClient().emails.send({
+  const result = await emailClient(c.company_id).emails.send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io',
     to,
     ...(replyTo ? { replyTo } : {}),

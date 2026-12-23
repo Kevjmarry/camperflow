@@ -123,7 +123,7 @@ async function run(request: NextRequest) {
           checkinUrl: addon === true && !renter?.submitted_at ? checkinUrl(origin, locale, String(b.booking_number), token) : null,
           bookingNumber: String(b.booking_number),
         }, { subject: own.subject, body: own.body, text: own.text }) // Guest messages (203/211)
-        const r = await emailClient().emails.send({ from, to, ...(replyTo ? { replyTo } : {}), subject, text })
+        const r = await emailClient(companyId).emails.send({ from, to, ...(replyTo ? { replyTo } : {}), subject, text })
         if (r.error) throw new Error(String(r.error.message ?? r.error))
         held = false
         result.sent++

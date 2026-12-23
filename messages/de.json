@@ -3120,7 +3120,18 @@
         "invalid": "Bitte Betreff und Nachricht ausfüllen.",
         "failed": "Etwas ist schiefgelaufen. Es wurde nichts gesendet; bitte erneut versuchen."
       },
-      "cannotPick": "Hat Angebote abbestellt oder ist als „nicht kontaktieren“ markiert"
+      "cannotPick": "Hat Angebote abbestellt oder ist als „nicht kontaktieren“ markiert",
+      "language": "Sprache der E-Mail",
+      "image": "Bild (optional)",
+      "imageAdd": "Bild hinzufügen",
+      "imageRemove": "Bild entfernen",
+      "imageUploading": "Wird hochgeladen…",
+      "imageHint": "Wird oben in der E-Mail angezeigt. JPG oder PNG, automatisch 1200 px breit.",
+      "imageError": "Das Bild konnte nicht hochgeladen werden. Versuchen Sie JPG oder PNG.",
+      "code": "Rabattcode (optional)",
+      "codeNone": "Kein Code",
+      "codeHint": "Wird in der E-Mail als hervorgehobenes Feld mit Rabatt und Ablaufdatum angezeigt.",
+      "codesNone": "Noch keine aktiven Codes: Legen Sie einen unter Preise → Rabatte an."
     },
     "importButton": "Kunden importieren",
     "edit": {
@@ -5762,7 +5773,11 @@
   },
   "offerEmail": {
     "footer": "Sie erhalten diese E-Mail, weil Sie bei {company} ein Wohnmobil gemietet haben.",
-    "unsubscribe": "Von Angeboten abmelden"
+    "unsubscribe": "Von Angeboten abmelden",
+    "codeLabel": "Ihr Rabattcode",
+    "codePercent": "{value} % Rabatt auf Ihre Miete",
+    "codeAmount": "{amount} Rabatt auf Ihre Miete",
+    "codeUntil": "Gültig bis {date}"
   },
   "unsubscribe": {
     "title": "Von Angeboten abmelden?",
@@ -7622,5 +7637,33 @@
   "holdTime": {
     "hours": "{n} Stunden",
     "days": "{n} Tage"
+  },
+  "emailSender": {
+    "title": "E-Mails von der eigenen Adresse senden",
+    "help": "Gäste-E-Mails und Angebote kommen von {platform} mit Ihrem Firmennamen, bis Sie hier Ihre eigene Adresse einrichten. Sobald Ihre Domain bestätigt ist, kommen sie von Ihrer Adresse.",
+    "address": "Ihre E-Mail-Adresse",
+    "save": "Adresse speichern",
+    "status": {
+      "pending": "Warten auf Ihre Domain: Fügen Sie die Einträge unten beim Anbieter von {domain} hinzu und klicken Sie auf Prüfen. Das kann einige Minuten bis einige Stunden dauern.",
+      "verified": "Bestätigt: Gäste-E-Mails und Angebote kommen jetzt von {address}.",
+      "failed": "Die Prüfung ist fehlgeschlagen: Vergleichen Sie die Einträge unten mit denen für {domain}, korrigieren Sie Abweichungen und klicken Sie erneut auf Prüfen."
+    },
+    "recordsHelp": "Fügen Sie diese DNS-Einträge für {domain} hinzu (Ihre normale E-Mail funktioniert weiter: sie ergänzen nur eine Versand-Subdomain).",
+    "type": "Typ",
+    "name": "Name / Host",
+    "value": "Wert",
+    "priority": "Priorität",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "verify": "Prüfen",
+    "checking": "Prüfe…",
+    "remove": "Wieder {platform} verwenden",
+    "error": {
+      "invalid_address": "Geben Sie eine vollständige E-Mail-Adresse Ihrer eigenen Domain ein, z. B. info@ihrefirma.de.",
+      "domain_taken": "Diese Domain wird bereits von einem anderen Konto verwendet. Kontaktieren Sie den CamperFlow-Support.",
+      "resend_failed": "Der E-Mail-Dienst hat nicht geantwortet. Versuchen Sie es in einer Minute erneut.",
+      "forbidden": "Nur Manager können das ändern.",
+      "failed": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+    }
   }
 }

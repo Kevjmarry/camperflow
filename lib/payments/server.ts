@@ -126,9 +126,9 @@ export async function requestNext(supabase: SupabaseClient, bookingId: string, s
 export const guestPortalUrl = (origin: string, locale: string, code: string, token: string | null) =>
   `${origin}/${locale}/guest/bookings/${encodeURIComponent(code)}${token ? `?token=${encodeURIComponent(token)}` : ''}`
 
-const send = async (payload: Parameters<ReturnType<typeof emailClient>['emails']['send']>[0]) => {
+const send = async (payload: Parameters<ReturnType<typeof emailClient>['emails']['send']>[0], companyId?: string) => {
   try {
-    const r = await emailClient().emails.send(payload)
+    const r = await emailClient(companyId).emails.send(payload)
     if (r.error) { console.error('[payments] email failed', r.error); return false }
     return true
   } catch (e) { console.error('[payments] email failed', e); return false }
@@ -223,7 +223,7 @@ export async function emailPaymentRequest(
     subject,
     text,
     ...(attachments ? { attachments } : {}),
-  })
+  }, ctx.companyId)
   if (ok) {
     const action = opts.reminder ? 'reminded' : 'emailed'
     for (const o of opts.reminder ? all : [p]) {
@@ -266,7 +266,7 @@ export async function emailReceived(ctx: PaymentContext, p: PaymentRow, received
       from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: ctx.booking.customer_email,
       ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}),
       ...paymentReceivedMail(t, ctx, p, received, ownOf(setting)),
-    })
+    }, ctx.companyId)
   }
   let company = false
   if (p.kind !== 'deposit' && !ctx.terms.ownInvoice && ctx.invoiceEmail) {
@@ -315,5 +315,5 @@ export async function emailInvoice(ctx: PaymentContext, p: PaymentRow, pdf: Buff
     ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}),
     ...invoiceMail(t, ctx, p, ownOf(setting)),
     attachments: [{ filename, content: pdf }],
-  })
+  }, ctx.companyId)
 }

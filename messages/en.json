@@ -3120,7 +3120,18 @@
         "invalid": "Fill in the subject and the message.",
         "failed": "Something went wrong. Nothing was sent; try again."
       },
-      "cannotPick": "Opted out of offers or flagged \"don't contact\""
+      "cannotPick": "Opted out of offers or flagged \"don't contact\"",
+      "language": "Language of the e-mail",
+      "image": "Picture (optional)",
+      "imageAdd": "Add a picture",
+      "imageRemove": "Remove picture",
+      "imageUploading": "Uploading…",
+      "imageHint": "Shown at the top of the e-mail. JPG or PNG, made 1200 px wide automatically.",
+      "imageError": "The picture could not be uploaded. Try a JPG or PNG.",
+      "code": "Discount code (optional)",
+      "codeNone": "No code",
+      "codeHint": "Shown as a highlighted box in the e-mail, with the discount and its end date.",
+      "codesNone": "No active codes yet: create one in Pricing → Discounts."
     },
     "importButton": "Import customers",
     "edit": {
@@ -5762,7 +5773,11 @@
   },
   "offerEmail": {
     "footer": "You get this email because you rented a camper from {company}.",
-    "unsubscribe": "Unsubscribe from offers"
+    "unsubscribe": "Unsubscribe from offers",
+    "codeLabel": "Your discount code",
+    "codePercent": "{value} % off your rental",
+    "codeAmount": "{amount} off your rental",
+    "codeUntil": "Valid until {date}"
   },
   "unsubscribe": {
     "title": "Unsubscribe from offers?",
@@ -7622,5 +7637,33 @@
   "holdTime": {
     "hours": "{n} hours",
     "days": "{n} days"
+  },
+  "emailSender": {
+    "title": "Send e-mails from your own address",
+    "help": "Guest e-mails and offers come from {platform} with your company name until you set your own address here. Once your domain is verified, they come from your address.",
+    "address": "Your e-mail address",
+    "save": "Save address",
+    "status": {
+      "pending": "Waiting for your domain: add the records below at the company that hosts {domain}, then click Verify. It can take from a few minutes to a few hours.",
+      "verified": "Verified: guest e-mails and offers now come from {address}.",
+      "failed": "The check failed: compare the records below with what you added for {domain}, fix any difference, then click Verify again."
+    },
+    "recordsHelp": "Add these DNS records for {domain} (your normal e-mail keeps working: they only add a sending sub-domain).",
+    "type": "Type",
+    "name": "Name / host",
+    "value": "Value",
+    "priority": "Priority",
+    "copy": "Copy",
+    "copied": "Copied",
+    "verify": "Verify",
+    "checking": "Checking…",
+    "remove": "Use {platform} again",
+    "error": {
+      "invalid_address": "Enter a full e-mail address on your own domain, e.g. info@yourcompany.com.",
+      "domain_taken": "This domain is already used by another account. Contact CamperFlow support.",
+      "resend_failed": "The e-mail service did not answer. Try again in a minute.",
+      "forbidden": "Only managers can change this.",
+      "failed": "Something went wrong. Try again."
+    }
   }
 }

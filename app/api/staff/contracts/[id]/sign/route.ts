@@ -151,7 +151,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const companyName = settings?.name?.trim() || company?.name || ''
     const replyTo = settings?.widget_request_email?.trim() || company?.email || null
     const mail = signedContractEmail(contract.locale, { name: guestName, booking: contract.bookingNumber, company: companyName }, { subject: gm.subject, body: gm.body, text: gm.text })
-    const result = await emailClient().emails.send({
+    const result = await emailClient(contract.companyId).emails.send({
       from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io',
       to,
       ...(replyTo ? { replyTo } : {}),
