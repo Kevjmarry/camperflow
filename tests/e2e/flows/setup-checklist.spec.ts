@@ -26,8 +26,8 @@ test('managers see the getting-started card with the Setup guide\'s own list and
   await page.goto(`/${LOCALE}/staff/operations`);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 60_000 });
   const card = page.getByTestId('setup-checklist');
-  if (todo.length === 0) {
-    // Nothing left to do: the card stays out of the way.
+  if (todo.length === 0 || doneN === totalN) {
+    // Nothing left to do, or every required step done (only optional ones left): the card stays out of the way.
     await expect(card).toHaveCount(0);
     return;
   }

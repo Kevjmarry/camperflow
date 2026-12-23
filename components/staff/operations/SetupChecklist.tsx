@@ -19,7 +19,8 @@ function readHidden(key: string): 'hidden' | 'shown' {
 }
 
 /** "Getting started" card on Operations (managers only). Settings audit fix 8: it shows the Setup
- *  guide's own list (same steps and count as /staff/setup), with the next 3 steps to do. Hidden when
+ *  guide's own list (same steps and count as /staff/setup), with the next 3 steps to do. Hidden once
+ *  every required step is done (optional steps alone don't bring it back for set-up companies), when
  *  nothing is left to do (done or put off for later), or after "Hide" (remembered per company). */
 export default function SetupChecklist({ guide }: { guide: SetupGuide }) {
   const t = useTranslations('staff.operations.setup')
@@ -33,7 +34,7 @@ export default function SetupChecklist({ guide }: { guide: SetupGuide }) {
   const todo = steps.filter((s) => !s.done && !skipped.has(s.key))
   const required = steps.filter((s) => s.required)
   const done = required.filter((s) => s.done).length
-  if (state !== 'shown' || todo.length === 0) return null
+  if (state !== 'shown' || todo.length === 0 || done >= required.length) return null
   const next = todo.slice(0, 3)
   // Same link as the guide's "Open" button, so the page shows the "back to the setup guide" banner.
   const guideHref = (s: GuideStep) => {

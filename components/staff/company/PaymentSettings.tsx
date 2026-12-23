@@ -116,20 +116,25 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
     if ((foreign !== null && !(foreign >= 0 && foreign <= 100000)) || home.some((c) => !/^[A-Z]{2}$/.test(c)) || (foreign !== null && !home.length)) {
       setMsg({ ok: false, text: t('errors.depositCountry') }); return false
     }
+    // A deposit "by bank transfer" needs guest payments on (no IBAN or payment request reaches the guest
+    // otherwise): with payments off it is saved as "at handover" (settings audit fix 5 follow-up).
+    const depositMethod = !f.enabled && f.depositMethod === 'transfer' ? 'handover' : f.depositMethod
+    const next = depositMethod === f.depositMethod ? f : { ...f, depositMethod }
     setBusy(true)
-    const saved = JSON.stringify(f)
+    const saved = JSON.stringify(next)
     const { data, error } = await supabase.from('company_settings').update({
       payments_enabled: f.enabled, payment_iban: iban || null, payment_bic: f.bic.trim().toUpperCase() || null,
       payment_account_name: f.accountName.trim() || null,
       payment_first_kind: f.firstKind, payment_first_value: f.firstKind === 'full' ? (firstValue > 0 ? firstValue : 50) : firstValue, payment_first_due_days: firstDue,
       payment_default_method: f.defaultMethod, payment_own_invoice: f.ownInvoice, payment_invoice_email: f.invoiceEmail.trim() || null,
-      deposit_method: f.depositMethod, deposit_amount: deposit, deposit_due_days: depositDue,
+      deposit_method: depositMethod, deposit_amount: deposit, deposit_due_days: depositDue,
       deposit_foreign_amount: foreign, deposit_home_countries: home,
       deposit_return_days: returnDays, deposit_return_working_days: f.depositReturnWorking,
       payment_auto_balance: f.autoBalance, payment_card_enabled: f.cardEnabled, payment_card_scope: f.cardScope, voucher_card_enabled: f.voucherCard,
     }).eq('id', companyId).select('id')
     setBusy(false)
     if (error || !data?.length) { setMsg({ ok: false, text: t('errors.save') }); return false }
+    if (next !== f) setF(next)
     setBase(saved)
     setMsg({ ok: true, text: t('saved') })
     return true

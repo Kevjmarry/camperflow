@@ -233,6 +233,12 @@ export default async function GuestPickupPage({ params, searchParams }: PageProp
   if (!guestInfo.before_arrival_info) {
     const { data: gp } = await supabase.rpc("get_guest_payments", { p_code: code, p_token: token });
     depositMethod = ((gp as { deposit?: { method?: string } | null } | null)?.deposit?.method) ?? null;
+    // Most companies with guest payments off still have the method at its default "none" but take a
+    // deposit at handover: a set deposit amount then keeps the "at pickup" line (as before 2026-12-23).
+    if (!depositMethod || depositMethod === "none") {
+      const { data: cs } = await supabase.from("company_settings").select("deposit_amount").eq("id", booking.company_id).maybeSingle();
+      if (Number((cs as { deposit_amount?: number | null } | null)?.deposit_amount ?? 0) > 0) depositMethod = "handover";
+    }
   }
   const depositLine = depositMethod === "transfer" ? t("beforeYouArriveDepositTransfer")
     : depositMethod === "handover" ? t("beforeYouArriveDepositHandover") : null;

@@ -122,3 +122,36 @@ test("guest texts with {deposit} show the booked van's own amount", async ({ pag
   await expect(line).toContainText('777');
   await expect(line).not.toContainText('650');
 });
+
+test('with guest payments off, a deposit "by bank transfer" is saved as "at handover"', async ({ page }) => {
+  // Review follow-up (2026-12-23): no IBAN or payment request reaches the guest while payments are off.
+  expect((await db.from('company_settings').update({ payments_enabled: false, deposit_method: 'transfer', deposit_amount: 650 }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  await page.goto(`/${LOCALE}/staff/company#deposit-settings`);
+  const box = page.getByTestId('pay-deposit');
+  await expect(box).toBeVisible({ timeout: 60_000 });
+  const method = box.getByTestId('pay-deposit-method');
+  test.skip(await method.isDisabled(), 'the e2e login cannot edit company settings');
+  await expect(method).toHaveValue('transfer');
+  await box.getByTestId('pay-deposit-amount').fill('651');
+  await page.getByTestId('company-save-bar').locator('button[type="submit"]').click();
+  await expect.poll(async () => {
+    const { data } = await db.from('company_settings').select('deposit_method, deposit_amount').eq('id', DEMO_COMPANY_ID).single();
+    return data ? `${data.deposit_method}|${Number(data.deposit_amount)}` : '';
+  }, { timeout: 30_000 }).toBe('handover|651');
+  await expect(method).toHaveValue('handover');
+});
+
+test('guest pickup page: a deposit amount with the method left at "none" still says it is paid at pickup', async ({ page }) => {
+  const i18n = { ...((saved?.guest_content_i18n as Record<string, Record<string, unknown>> | null) ?? {}) };
+  i18n.EN = { ...(i18n.EN ?? {}), before_arrival_info: '' }; // the default "Before you arrive" list
+  expect((await db.from('company_settings').update({ payments_enabled: false, deposit_method: 'none', deposit_amount: 500, guest_content_i18n: i18n }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  await page.goto(`/${LOCALE}/guest/pickup?code=${encodeURIComponent(tb!.bookingNumber)}&token=${token}`);
+  await expect(page.getByText('Before you arrive', { exact: false }).first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('The deposit is paid at pickup.')).toBeVisible();
+
+  // No deposit at all: no deposit line.
+  expect((await db.from('company_settings').update({ deposit_amount: null }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  await page.reload();
+  await expect(page.getByText('Before you arrive', { exact: false }).first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('The deposit is paid at pickup.')).toHaveCount(0);
+});
