@@ -101,7 +101,7 @@ export default function AddressFields({
         <label htmlFor={id('search')} className={labelClassName} style={labelStyle}>{t('search')}</label>
         <input id={id('search')} data-testid={id('search')} type="search" value={query} onChange={e => search(e.target.value)}
           placeholder={t('searchPlaceholder')} autoComplete="off" aria-describedby={id('search-help')}
-          aria-controls={id('hits')} aria-expanded={hits.length > 0}
+          aria-controls={id('hits')}
           className={inputClassName} style={{ width: '100%', ...inputStyle }} />
         <span id={id('search-help')} aria-live="polite" style={{ display: 'block', fontSize: 12, marginTop: 4, color: '#6b7280', ...helpStyle }}>
           {state === 'searching' ? t('searching') : state === 'none' ? t('noHits') : t('searchHelp')}
