@@ -25,6 +25,11 @@
 --    is the same name. Same company only.
 BEGIN;
 
+-- 0. Remove the earlier WhatsApp-only draft of 216 if it was ever run (no-op otherwise)
+DROP TRIGGER IF EXISTS trg_booking_requests_whatsapp_to_booking ON public.booking_requests;
+DROP FUNCTION IF EXISTS public.booking_requests_whatsapp_to_booking();
+DROP FUNCTION IF EXISTS public.set_booking_request_whatsapp(uuid, uuid, boolean);
+
 -- 1. Columns
 ALTER TABLE public.booking_requests
   ADD COLUMN IF NOT EXISTS guest_whatsapp boolean,
