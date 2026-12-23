@@ -105,6 +105,9 @@ test('single-van URL with dates opens with the range and form filled in; events 
   await widget.locator('#wf-last-name').fill('Events');
   await widget.locator('#wf-email').fill('e2e-widget-events@example.com');
   await widget.locator('#wf-phone').fill('+421 900 123 456');
+  // 218: the address is required (typed in; the search list is tested in guest-address.spec.ts).
+  await widget.getByTestId('wf-address-street').fill('Hlavná 1');
+  await widget.getByTestId('wf-address-city').fill('Bratislava');
   if (isRequest) {
     await widget.getByTestId('request-adults').fill('2');
     if (await widget.getByTestId('terms-accept').count()) await widget.getByTestId('terms-accept').check();

@@ -4257,7 +4257,8 @@
       "normal": "normal price, minimum stay waived"
     },
     "whatsapp": "WhatsApp",
-    "noWhatsapp": "No WhatsApp: e-mail or call"
+    "noWhatsapp": "No WhatsApp: e-mail or call",
+    "address": "Address: {address}"
   },
   "staffNotifications": {
     "back": "Back",
@@ -7665,5 +7666,25 @@
       "forbidden": "Only managers can change this.",
       "failed": "Something went wrong. Try again."
     }
+  },
+  "address": {
+    "heading": "Address",
+    "companyHeading": "Company address (registered office)",
+    "optional": "(optional)",
+    "search": "Find your address",
+    "searchPlaceholder": "Start with your postcode, e.g. 811 01",
+    "searchHelp": "Pick your address from the list, or type it in below.",
+    "searching": "Searching…",
+    "noHits": "Nothing found. Type the address in below.",
+    "street": "Street and number",
+    "postalCode": "Postcode",
+    "city": "Town / city",
+    "country": "Country",
+    "required": "Please enter your address (street and town).",
+    "companyFind": "Fill in from company ID",
+    "companyFinding": "Looking up…",
+    "companyFound": "Filled in from the business register. Please check the details.",
+    "companyNotFound": "We couldn't find this company ID. Please type the details in.",
+    "icoInvalid": "The company ID has 8 digits."
   }
 }

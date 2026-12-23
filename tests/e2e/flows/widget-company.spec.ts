@@ -99,6 +99,9 @@ test('the widget asks for the company name when "booking for a company" is ticke
   await page.locator('#wf-last-name').fill('Tester');
   await page.locator('#wf-email').fill(inbox('ui'));
   await page.locator('#wf-phone').fill('+421 900 123 456');
+  // 218: the address is required (typed in; the search list is tested in guest-address.spec.ts).
+  await page.getByTestId('wf-address-street').fill('Hlavná 1');
+  await page.getByTestId('wf-address-city').fill('Bratislava');
   await expect(page.getByTestId('wf-company')).toHaveCount(0);
   await page.getByTestId('wf-for-company').check();
   await expect(page.getByTestId('wf-company')).toBeVisible();

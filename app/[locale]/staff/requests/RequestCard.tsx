@@ -11,6 +11,7 @@ import { useConfirm } from "@/components/ui/useConfirm";
 import WhatsAppLink from "@/components/WhatsAppLink";
 import { whatsappLink } from "@/lib/customers/whatsapp";
 import { REQUESTS_CHANGED } from "@/components/staff/usePendingRequestCount";
+import { addressLine } from "@/lib/address/lookup";
 
 // Booking system PR 6: one booking request on the staff Requests page.
 
@@ -26,6 +27,11 @@ export interface RequestRow {
   guest_whatsapp?: boolean | null; // 216: the guest's widget answer
   /** Migration 188: booking for a company, typed by the guest in the widget. */
   guest_company?: { name?: string; ico?: string; dic?: string; ic_dph?: string } | null;
+  /** Migration 218: the guest's address (a company booking: the company's address). */
+  guest_street?: string | null;
+  guest_postal_code?: string | null;
+  guest_city?: string | null;
+  guest_country?: string | null;
   /** Migration 194: pickup and return sites, and the one-way fee for the pair. */
   pickup_site?: { name: string } | null;
   return_site?: { name: string } | null;
@@ -246,6 +252,11 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
               {t("company", { name: req.guest_company.name })}
               {[req.guest_company.ico, req.guest_company.dic, req.guest_company.ic_dph].filter(Boolean).length > 0
                 ? ` · ${[req.guest_company.ico, req.guest_company.dic, req.guest_company.ic_dph].filter(Boolean).join(" · ")}` : ""}
+            </div>
+          )}
+          {req.guest_street && (
+            <div data-testid="request-address" style={{ ...muted, fontSize: "13px" }}>
+              {t("address", { address: addressLine({ street: req.guest_street, postal_code: req.guest_postal_code ?? "", city: req.guest_city ?? "", country: req.guest_country ?? "" }) })}
             </div>
           )}
         </div>

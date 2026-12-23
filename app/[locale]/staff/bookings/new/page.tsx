@@ -15,6 +15,8 @@ import BlockOverlapWarning from "@/components/staff/BlockOverlapWarning";
 import { findOrCreateCustomer } from "@/lib/customers/findOrCreateCustomer";
 import { joinName } from "@/lib/customers/names";
 import { cleanPhone } from "@/lib/customers/whatsapp";
+import AddressFields, { withDefaultCountry } from "@/components/address/AddressFields";
+import { EMPTY_ADDRESS, addressComplete, type AddressParts } from "@/lib/address/lookup";
 
 interface Vehicle {
   id: string;
@@ -77,6 +79,8 @@ export default function NewBookingPage() {
     agreed_price: "", // migration 157: optional price agreed with the guest
   });
   const [extras, setExtras] = useState<ExtrasData>(EMPTY_EXTRAS);
+  // Guest address (218): optional here; same search as the widget. Saved to the renter details and the client.
+  const [address, setAddress] = useState<AddressParts>(EMPTY_ADDRESS);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [conflictWarning, setConflictWarning] = useState("");
@@ -451,6 +455,23 @@ export default function NewBookingPage() {
         return;
       }
 
+      // Guest address (218): the booking's renter details, and the client when it has no address yet.
+      // A failure is logged, never fatal (the booking exists).
+      if (data?.id && !isBlocked && addressComplete(address)) {
+        const a = withDefaultCountry(address, phoneToSave, locale);
+        const parts = { street: a.street.trim(), postal_code: a.postal_code.trim() || null, city: a.city.trim(), country: a.country.trim() || null };
+        const { error: rErr } = await supabase.from("booking_renters").upsert({
+          booking_id: data.id, company_id: companyId, renter_type: "individual", full_name: fullName || null,
+          phone: phoneToSave || null, email: formData.customer_email.trim().toLowerCase() || null, ...parts,
+        }, { onConflict: "booking_id", ignoreDuplicates: true });
+        if (rErr) console.error("renter address failed", rErr);
+        if (customerId) {
+          const { error: cErr } = await supabase.from("customers").update(parts)
+            .eq("id", customerId).eq("company_id", companyId).is("street", null).is("city", null);
+          if (cErr) console.error("client address failed", cErr);
+        }
+      }
+
       if (data?.id) {
         const res = await fetch('/api/staff/admin/provision-booking-checklists', {
           method: 'POST',
@@ -750,6 +771,12 @@ export default function NewBookingPage() {
                   />
                 </div>
               </div>
+              {!isBlocked && (
+                <div style={{ marginTop: "var(--space-4)" }}>
+                  <AddressFields value={address} onChange={setAddress} phone={formData.customer_phone} optional testIdPrefix="new-booking-address"
+                    inputClassName="input" labelClassName="label" helpStyle={{ color: "rgb(var(--text-secondary))" }} />
+                </div>
+              )}
               {flaggedMatch && (
                 <p data-testid="new-booking-dnc-warning" role="alert"
                   style={{ margin: "var(--space-3) 0 0", padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--danger) / 0.4)", background: "rgb(var(--danger) / 0.08)", fontSize: "14px" }}>

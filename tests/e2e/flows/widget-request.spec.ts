@@ -114,6 +114,9 @@ async function fillGuest(page: Page, email: string) {
   await page.locator('#wf-last-name').fill('Tester');
   await page.locator('#wf-email').fill(email);
   await page.locator('#wf-phone').fill('+421 900 123 456');
+  // 218: the address is required (typed in; the search list is tested in guest-address.spec.ts).
+  await page.getByTestId('wf-address-street').fill('Hlavná 1');
+  await page.getByTestId('wf-address-city').fill('Bratislava');
   await page.getByTestId('terms-accept').check();
   // The API ignores forms sent within 3 seconds of opening (bot check).
   await page.waitForTimeout(3500);

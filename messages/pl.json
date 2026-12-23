@@ -4257,7 +4257,8 @@
       "normal": "zwykła cena, bez minimalnego pobytu"
     },
     "whatsapp": "WhatsApp",
-    "noWhatsapp": "Bez WhatsAppa: e-mail lub telefon"
+    "noWhatsapp": "Bez WhatsAppa: e-mail lub telefon",
+    "address": "Adres: {address}"
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -7665,5 +7666,25 @@
       "forbidden": "Tylko menedżerowie mogą to zmienić.",
       "failed": "Coś poszło nie tak. Spróbuj ponownie."
     }
+  },
+  "address": {
+    "heading": "Adres",
+    "companyHeading": "Adres firmy (siedziba)",
+    "optional": "(opcjonalnie)",
+    "search": "Znajdź swój adres",
+    "searchPlaceholder": "Zacznij od kodu pocztowego, np. 00-001",
+    "searchHelp": "Wybierz adres z listy albo wpisz go poniżej.",
+    "searching": "Szukamy…",
+    "noHits": "Nic nie znaleziono. Wpisz adres poniżej.",
+    "street": "Ulica i numer",
+    "postalCode": "Kod pocztowy",
+    "city": "Miejscowość",
+    "country": "Kraj",
+    "required": "Podaj adres (ulicę i miejscowość).",
+    "companyFind": "Uzupełnij z numeru firmy (IČO)",
+    "companyFinding": "Szukamy…",
+    "companyFound": "Uzupełniono z rejestru firm. Sprawdź dane.",
+    "companyNotFound": "Nie znaleźliśmy tego numeru firmy. Wpisz dane ręcznie.",
+    "icoInvalid": "Numer firmy (IČO) ma 8 cyfr."
   }
 }

@@ -17,6 +17,8 @@ import { getAttribution } from '@/lib/widget/attribution'
 import { depositFor, instantApplies } from '@/lib/booking/instant'
 import { cleanHoldHours, holdPhrase } from '@/lib/booking/holdTime'
 import { cleanPhone } from '@/lib/customers/whatsapp'
+import AddressFields, { withDefaultCountry } from '@/components/address/AddressFields'
+import { EMPTY_ADDRESS, addressComplete, cleanIco, countryFromPhone, type AddressParts, type CompanyHit } from '@/lib/address/lookup'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
@@ -68,6 +70,7 @@ const DAY_MS = 86_400_000
 export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange, followVehicleId }: Props) {
   const t = useTranslations('widget')
   const tHold = useTranslations('holdTime')
+  const tAddr = useTranslations('address')
   const locale = useLocale()
   const brandRgb = hexToRgb(primaryColor)
 
@@ -98,6 +101,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // Booking for a company (migration 188): copied to the renter details when the company approves.
   const [forCompany, setForCompany] = useState(false)
   const [company, setCompany] = useState({ name: '', ico: '', dic: '', ic_dph: '' })
+  // Guest address (218): everyone; for a company booking, the company's registered address.
+  const [address, setAddress] = useState<AddressParts>(EMPTY_ADDRESS)
+  const [icoState, setIcoState] = useState<'' | 'finding' | 'found' | 'not_found' | 'invalid'>('')
   const [website, setWebsite] = useState('') // honeypot: people never see or fill this
   const [termsAccepted, setTermsAccepted] = useState(false) // T&C (migration 105): never pre-ticked
   const [submitting, setSubmitting] = useState(false)
@@ -408,6 +414,22 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     else setVoucherState(d?.error === 'rate_limited' ? 'limited' : 'invalid')
   }
 
+  // Guest address (218): the company's name and registered address from its IČO (SK RPO / CZ ARES).
+  const findCompany = async () => {
+    const ico = cleanIco(company.ico)
+    if (!ico) { setIcoState('invalid'); return }
+    setIcoState('finding')
+    try {
+      const res = await fetch(`/api/widget/company?ico=${ico}&cc=${countryFromPhone(phone)}`)
+      const data = await res.json().catch(() => ({}))
+      const c = data.company as CompanyHit | undefined
+      if (!res.ok || !c) { setIcoState('not_found'); return }
+      setCompany(prev => ({ ...prev, name: c.name, ico: c.ico, dic: prev.dic || c.dic }))
+      setAddress({ street: c.street, postal_code: c.postal_code, city: c.city, country: c.country })
+      setIcoState('found')
+    } catch { setIcoState('not_found') }
+  }
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
@@ -421,6 +443,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (ruleProblems(rules, booked, ruleActive).length > 0) { setError(t('request.errors.extras_rules')); return }
     if (seats != null && guests > seats) { setError(t('request.errors.seats', { n: seats })); return }
     if (forCompany && !company.name.trim()) { setError(t('request.company.nameRequired')); return }
+    if (!addressComplete(address)) { setError(tAddr('required')); return }
     if (options.terms && !termsAccepted) { setError(t('request.terms.required')); return }
     if (pricing) {
       const q = quote(pricing, { vehicleId, pickupDate, returnDate })
@@ -441,6 +464,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           name: `${name.trim()} ${lastName.trim()}`, firstName: name.trim(), lastName: lastName.trim(),
           email: email.trim(), phone: phone.trim(), whatsapp, message: message.trim(),
           company: forCompany && company.name.trim() ? company : null, // booking for a company (188)
+          address: withDefaultCountry(address, phone, locale), // guest address (218)
           locale, extras: chosenExtras, packageId: chosenPackage || null,
           adults: nAdults, children: nChildren, packageSkip: chosenPackage ? chosenSkip : [],
           website, startedAt: startedAt.current,
@@ -516,7 +540,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // summary and the send button kept in view. All fields stay on one page (nothing hidden behind "Next").
   const hasExtrasStep = visiblePackages.length > 0 || visibleExtras.length > 0
   const tripDone = !!(vehicleId && pickupDate && returnDate > pickupDate && nAdults >= 1)
-  const detailsDone = !!(name.trim() && lastName.trim() && email.trim() && cleanPhone(phone) && (!options.terms || termsAccepted))
+  const detailsDone = !!(name.trim() && lastName.trim() && email.trim() && cleanPhone(phone) && addressComplete(address) && (!options.terms || termsAccepted))
   const stepList = [
     { key: 'trip', done: tripDone },
     ...(hasExtrasStep ? [{ key: 'extras', done: tripDone }] : []),
@@ -867,8 +891,24 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 onChange={e => setCompany(c => ({ ...c, [k]: e.target.value }))} style={INPUT_STYLE} />
             </div>
           ))}
+          {/* 218: name and registered address from the business register. */}
+          <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <button type="button" data-testid="wf-company-find" onClick={findCompany} disabled={icoState === 'finding' || !company.ico.trim()}
+              style={{ padding: '8px 14px', minHeight: 40, borderRadius: 8, border: `1px solid ${primaryColor}`, background: '#fff', color: '#111827', fontSize: 13, fontWeight: 600, cursor: 'pointer', opacity: !company.ico.trim() ? 0.6 : 1 }}>
+              {icoState === 'finding' ? tAddr('companyFinding') : tAddr('companyFind')}
+            </button>
+            {icoState && icoState !== 'finding' && (
+              <span data-testid="wf-company-find-status" data-state={icoState} aria-live="polite"
+                style={{ fontSize: 12, color: icoState === 'found' ? '#15803d' : '#b91c1c' }}>
+                {tAddr(icoState === 'found' ? 'companyFound' : icoState === 'invalid' ? 'icoInvalid' : 'companyNotFound')}
+              </span>
+            )}
+          </div>
         </div>
       )}
+
+      <AddressFields value={address} onChange={setAddress} phone={phone} required company={forCompany} testIdPrefix="wf-address"
+        inputStyle={INPUT_STYLE} labelStyle={LABEL_STYLE} headingStyle={{ fontSize: 14, color: '#111827' }} />
 
       {showContact || message ? (
         <>

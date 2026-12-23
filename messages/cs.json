@@ -4257,7 +4257,8 @@
       "normal": "běžná cena, bez minimálního pobytu"
     },
     "whatsapp": "WhatsApp",
-    "noWhatsapp": "Bez WhatsAppu: e-mail nebo hovor"
+    "noWhatsapp": "Bez WhatsAppu: e-mail nebo hovor",
+    "address": "Adresa: {address}"
   },
   "staffNotifications": {
     "back": "Zpět",
@@ -7665,5 +7666,25 @@
       "forbidden": "Toto mohou měnit jen manažeři.",
       "failed": "Něco se pokazilo. Zkuste to znovu."
     }
+  },
+  "address": {
+    "heading": "Adresa",
+    "companyHeading": "Adresa firmy (sídlo)",
+    "optional": "(nepovinné)",
+    "search": "Najděte svou adresu",
+    "searchPlaceholder": "Začněte PSČ, např. 110 00",
+    "searchHelp": "Vyberte adresu ze seznamu nebo ji napište níže.",
+    "searching": "Hledáme…",
+    "noHits": "Nic jsme nenašli. Napište adresu níže.",
+    "street": "Ulice a číslo",
+    "postalCode": "PSČ",
+    "city": "Obec / město",
+    "country": "Země",
+    "required": "Zadejte prosím adresu (ulici a obec).",
+    "companyFind": "Vyplnit podle IČO",
+    "companyFinding": "Hledáme…",
+    "companyFound": "Vyplněno z obchodního rejstříku. Zkontrolujte prosím údaje.",
+    "companyNotFound": "Toto IČO jsme nenašli. Napište prosím údaje.",
+    "icoInvalid": "IČO má 8 číslic."
   }
 }

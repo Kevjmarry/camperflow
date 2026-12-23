@@ -11,6 +11,7 @@ import Stripe from 'stripe'
 import { depositFor, instantApplies, toInstantConfig } from '@/lib/booking/instant'
 import { oneWayFee, pairAllowed, toWidgetLocations, vanAtSite } from '@/lib/locations/locations'
 import { cleanPhone } from '@/lib/customers/whatsapp'
+import { cleanAddress } from '@/lib/address/lookup'
 
 // Booking system PR 4: a guest submits a booking request from the widget.
 // Runs as anon: the only write is submit_booking_request() (migration 097), which does all the
@@ -87,6 +88,8 @@ export async function POST(request: NextRequest) {
   const guestCompany = companyRaw && str(companyRaw.name)
     ? { name: str(companyRaw.name).slice(0, 200), ico: str(companyRaw.ico).slice(0, 20), dic: str(companyRaw.dic).slice(0, 20), ic_dph: str(companyRaw.ic_dph).slice(0, 20) }
     : null
+  // Guest address (218): street + town required by the form; older widgets send none (then skipped).
+  const guestAddress = cleanAddress(body.address)
   // Locations (194): the guest's pickup and return sites; checked below and again in the database.
   const pickupLocationId = UUID_RE.test(str(body.pickupLocationId)) ? str(body.pickupLocationId) : null
   const returnLocationId = UUID_RE.test(str(body.returnLocationId)) ? str(body.returnLocationId) : null
@@ -253,6 +256,16 @@ export async function POST(request: NextRequest) {
       p_request_id: res.id, p_token: res.token, p_whatsapp: whatsapp, p_first_name: firstName || null, p_last_name: lastName || null,
     })
     if (detailsError) console.error('[widget/request] contact details not saved', detailsError)
+  }
+
+  // Guest address (218): on the request; copied to the booking's renter details and the client on
+  // approval. The database checks the token and the limits again; a failure never fails the request.
+  if (guestAddress) {
+    const { data: kept, error: addrError } = await supabase.rpc('set_booking_request_address', {
+      p_request_id: res.id, p_token: res.token, p_street: guestAddress.street, p_postal_code: guestAddress.postal_code || null,
+      p_city: guestAddress.city, p_country: guestAddress.country || null,
+    })
+    if (addrError || kept !== true) console.error('[widget/request] address not kept', addrError?.message ?? kept)
   }
 
   // Short-stay link (213): one use; this request closes it.

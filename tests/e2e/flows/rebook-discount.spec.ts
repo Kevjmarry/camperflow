@@ -146,6 +146,9 @@ test('the widget shows the offer and the request is sent with the discount', asy
   await page.locator('#wf-last-name').fill('Tester');
   await page.locator('#wf-email').fill(TEST_INBOX);
   await page.locator('#wf-phone').fill('+421 900 123 456');
+  // 218: the address is required (typed in; the search list is tested in guest-address.spec.ts).
+  await page.getByTestId('wf-address-street').fill('Hlavná 1');
+  await page.getByTestId('wf-address-city').fill('Bratislava');
   await page.getByTestId('request-adults').fill('2'); // required since migration 112
   await page.getByTestId('terms-accept').check();
   await page.waitForTimeout(3500); // the API ignores forms sent within 3 seconds (bot check)
