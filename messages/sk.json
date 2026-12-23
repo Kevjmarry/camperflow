@@ -571,31 +571,32 @@
       "operations": "Prevádzka",
       "bookings": "Rezervácie",
       "vehicles": "Vozidlá",
-      "checklists": "Stav",
+      "checklists": "Stav vozidiel",
       "guestContent": "Obsah pre hostí",
-      "team": "Tím personálu",
+      "team": "Tím",
       "customers": "Zákazníci",
       "pricing": "Ceny",
       "company": "Nastavenia spoločnosti",
-      "addons": "Doplnky",
+      "addons": "Nastavenia doplnkov",
       "billing": "Fakturácia",
       "language": "Jazyk",
       "more": "Viac",
-      "requests": "Žiadosti",
+      "requests": "Žiadosti o rezerváciu",
       "notifications": "Upozornenia",
       "terms": "Podmienky a zmluvy",
       "setup": "Nastavenie",
       "account": "Účet",
       "setupGuide": "Sprievodca nastavením",
       "reports": "Prehľady",
-      "availability": "Dostupnosť",
+      "availability": "Moja dostupnosť",
       "textSize": "Veľkosť písma",
       "textSmaller": "Menšie písmo",
       "textLarger": "Väčšie písmo",
       "textSizeNormal": "Normálne",
       "textSizeLarge": "Veľké",
       "textSizeXLarge": "Veľmi veľké",
-      "guestMessages": "Správy pre hostí"
+      "guestMessages": "Správy pre hostí",
+      "checklistsShort": "Stav"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -895,7 +896,8 @@
         "importLink": "Zrýchlite nastavenie: nahrajte VOP alebo zmluvu",
         "showDone": "Zobraziť hotové kroky ({count})",
         "hideDone": "Skryť hotové kroky",
-        "openGuide": "Otvoriť sprievodcu nastavením"
+        "openGuide": "Otvoriť sprievodcu nastavením",
+        "moreSteps": "{count, plural, one {Ešte # krok v sprievodcovi nastavením} few {Ešte # kroky v sprievodcovi nastavením} other {Ešte # krokov v sprievodcovi nastavením}}"
       },
       "arrange": {
         "open": "Usporiadať dlaždice",
@@ -3343,7 +3345,7 @@
     "fallbackHint": "Otvorte ponuku prehliadača a vyberte „Nainštalovať\" alebo „Pridať na domovskú obrazovku\""
   },
   "staffBilling": {
-    "title": "Fakturácia a predplatné",
+    "title": "Fakturácia",
     "backToCompany": "Späť",
     "loading": "Načítavajú sa fakturačné informácie…",
     "sections": {
@@ -5520,7 +5522,7 @@
   "widgetAnalyticsHelp": {
     "title": "Prepojenie s Google Analytics, Google Ads, Tag Managerom alebo Meta",
     "intro": "Rezervačný widget dá vášmu webu vedieť, keď ho hosť otvorí, vyberie dátumy a odošle žiadosť. Váš web môže tieto kroky posunúť do vašich analytických a reklamných nástrojov, takže uvidíte, ktoré reklamy a kampane prinášajú žiadosti o rezerváciu.\nZvoľte to v generátore kódu widgetu v časti Analytika: kód potom už obsahuje správne nastavenia.",
-    "builderLink": "Otvoriť generátor kódu widgetu (Doplnky → Rezervačný widget)",
+    "builderLink": "Otvoriť generátor kódu widgetu (Nastavenia doplnkov → Rezervačný widget)",
     "privacyTitle": "Súkromie a súhlas",
     "privacyText": "Udalosti nikdy neobsahujú meno, e-mail ani telefón hosťa. Widget nepridáva žiadny merací skript a nenastavuje cookies. Meranie beží na vašom vlastnom webe, takže ho váš cookie banner a Google Consent Mode riadia rovnako ako zvyšok webu.",
     "eventsTitle": "Udalosti",
@@ -5978,7 +5980,7 @@
     "step2": "Ak web beží s reklamami: nižšie zapnite sledovanie zdrojov a pridajte jednoriadkový kód do cookie lišty (po marketingovom súhlase).",
     "step3": "Test: otvorte stránku, pošlite testovací dopyt a skontrolujte, či udalosť dorazí do Tag Managera / Google Analytics.",
     "expires": "Tento odkaz platí do {date}.",
-    "widgetOff": "{company} ešte nezapla rezervačný widget. Požiadajte ich, aby ho zapli v CamperFlow (Doplnky → Rezervačný widget); dovtedy sú možnosti nižšie zamknuté.",
+    "widgetOff": "{company} ešte nezapla rezervačný widget. Požiadajte ich, aby ho zapli v CamperFlow (Nastavenia doplnkov → Rezervačný widget); dovtedy sú možnosti nižšie zamknuté.",
     "invalidTitle": "Tento odkaz už nefunguje",
     "invalidText": "Vypršal alebo bol zrušený. Požiadajte firmu o nový odkaz (CamperFlow → Sprievodca nastavením → Poslať správcovi webu).",
     "partSite": "Táto stránka ukazuje časť pre web: kód widgetu, riadok pre cookie lištu a sledovanie zdrojov. Tag Manager / Google Ads nastaví ich človek na reklamy.",
@@ -6028,7 +6030,7 @@
   },
   "addonsPage": {
     "back": "Späť na prehľad",
-    "title": "Doplnky",
+    "title": "Nastavenia doplnkov",
     "intro": "Rozšírte CamperFlow o voliteľné funkcie pre vašu firmu.",
     "enabled": "Zapnuté",
     "disabled": "Vypnuté",
@@ -7350,7 +7352,7 @@
     "needsTitle": "Okamžitá rezervácia potrebuje:",
     "needs": {
       "addon": "doplnok Online rezervácie",
-      "requests": "zapnuté žiadosti o rezerváciu vo widgete (stránka Doplnky)",
+      "requests": "zapnuté žiadosti o rezerváciu vo widgete (stránka Nastavenia doplnkov)",
       "payments": "zapnuté platby hostí (vyššie)",
       "card": "zapnutú platbu kartou (vyššie)",
       "connect": "pripojený váš Stripe účet (vyššie)"
@@ -7790,7 +7792,7 @@
         "words": "csv excel nahrať"
       },
       "requests": {
-        "title": "Žiadosti",
+        "title": "Žiadosti o rezerváciu",
         "words": "žiadosti o rezerváciu schváliť"
       },
       "vehicles": {
@@ -7802,7 +7804,7 @@
         "words": "klienti hostia nájomcovia kontakty"
       },
       "availability": {
-        "title": "Dostupnosť",
+        "title": "Moja dostupnosť",
         "words": "voľno dovolenka kalendár tímu"
       },
       "reports": {
@@ -7810,7 +7812,7 @@
         "words": "zárobky financie obsadenosť tržby"
       },
       "checklists": {
-        "title": "Kontrolné zoznamy",
+        "title": "Stav vozidiel",
         "words": "stav odovzdanie vrátenie kontrola"
       },
       "checklistTemplates": {

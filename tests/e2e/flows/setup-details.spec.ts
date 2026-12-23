@@ -177,7 +177,7 @@ test('checklists: walkthrough opens from the setup guide; elsewhere behind one l
   const box = page.getByTestId('checklists-walkthrough');
   await expect(box).toBeVisible({ timeout: 60_000 });
   for (const k of ['what', 'items', 'ready', 'own']) await expect(page.getByTestId(`checklists-walkthrough-${k}`)).toBeVisible();
-  await expect(page.getByTestId('checklists-walkthrough-back')).toHaveAttribute('href', `/${LOCALE}/staff/setup#checklists`);
+  await expect(page.getByTestId('checklists-walkthrough-back')).toHaveAttribute('href', `/${LOCALE}/staff/setup#step-checklists`);
 
   await page.goto(`/${LOCALE}/staff/checklists/templates`);
   await expect(page.getByTestId('checklists-walkthrough-open')).toBeVisible({ timeout: 60_000 });

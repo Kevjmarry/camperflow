@@ -571,31 +571,32 @@
       "operations": "Operacje",
       "bookings": "Rezerwacje",
       "vehicles": "Pojazdy",
-      "checklists": "Stan",
+      "checklists": "Stan pojazdów",
       "guestContent": "Treści dla gości",
       "team": "Zespół",
       "customers": "Klienci",
       "pricing": "Cennik",
       "company": "Ustawienia firmy",
-      "addons": "Dodatki",
-      "billing": "Płatności",
+      "addons": "Ustawienia dodatków",
+      "billing": "Rozliczenia",
       "language": "Język",
       "more": "Więcej",
-      "requests": "Prośby",
+      "requests": "Prośby o rezerwację",
       "notifications": "Powiadomienia",
       "terms": "Regulamin i umowy",
       "setup": "Konfiguracja",
       "account": "Konto",
       "setupGuide": "Kreator konfiguracji",
       "reports": "Raporty",
-      "availability": "Dostępność",
+      "availability": "Moja dostępność",
       "textSize": "Rozmiar tekstu",
       "textSmaller": "Mniejszy tekst",
       "textLarger": "Większy tekst",
       "textSizeNormal": "Normalny",
       "textSizeLarge": "Duży",
       "textSizeXLarge": "Bardzo duży",
-      "guestMessages": "Wiadomości dla gości"
+      "guestMessages": "Wiadomości dla gości",
+      "checklistsShort": "Stan"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -895,7 +896,8 @@
         "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę",
         "showDone": "Pokaż ukończone kroki ({count})",
         "hideDone": "Ukryj ukończone kroki",
-        "openGuide": "Otwórz kreator konfiguracji"
+        "openGuide": "Otwórz kreator konfiguracji",
+        "moreSteps": "{count, plural, one {Jeszcze # krok w przewodniku konfiguracji} few {Jeszcze # kroki w przewodniku konfiguracji} other {Jeszcze # kroków w przewodniku konfiguracji}}"
       },
       "arrange": {
         "open": "Ułóż kafelki",
@@ -3343,7 +3345,7 @@
     "fallbackHint": "Otwórz menu przeglądarki i wybierz \"Zainstaluj\" lub \"Dodaj do ekranu głównego\""
   },
   "staffBilling": {
-    "title": "Rozliczenia i subskrypcja",
+    "title": "Rozliczenia",
     "backToCompany": "Powrót",
     "loading": "Ładowanie informacji o rozliczeniach…",
     "sections": {
@@ -5520,7 +5522,7 @@
   "widgetAnalyticsHelp": {
     "title": "Połącz Google Analytics, Google Ads, Tag Manager lub Meta",
     "intro": "Widżet rezerwacji informuje Twoją stronę, gdy gość go otworzy, wybierze daty i wyśle zapytanie. Twoja strona może przekazać te kroki do narzędzi analitycznych i reklamowych, dzięki czemu zobaczysz, które reklamy i kampanie przynoszą zapytania o rezerwację.\nWybierz to w generatorze kodu widżetu w sekcji Analityka: kod zawiera wtedy już właściwe ustawienia.",
-    "builderLink": "Otwórz generator kodu widżetu (Dodatki → Widżet rezerwacji)",
+    "builderLink": "Otwórz generator kodu widżetu (Ustawienia dodatków → Widżet rezerwacji)",
     "privacyTitle": "Prywatność i zgoda",
     "privacyText": "Zdarzenia nigdy nie zawierają imienia, e-maila ani telefonu gościa. Widżet nie dodaje skryptu śledzącego i nie ustawia plików cookie. Śledzenie działa na Twojej własnej stronie, więc Twój baner cookies i Google Consent Mode sterują nim tak samo jak resztą strony.",
     "eventsTitle": "Zdarzenia",
@@ -5978,7 +5980,7 @@
     "step2": "Jeśli strona prowadzi reklamy: włącz poniżej śledzenie źródeł i dodaj jednolinijkowy kod do banera cookies (po zgodzie marketingowej).",
     "step3": "Test: otwórz stronę, wyślij testowe zapytanie i sprawdź, czy zdarzenie dociera do Tag Managera / Google Analytics.",
     "expires": "Ten link działa do {date}.",
-    "widgetOff": "{company} nie włączyła jeszcze widżetu rezerwacji. Poproś o włączenie go w CamperFlow (Dodatki → Widżet rezerwacji); do tego czasu opcje poniżej są zablokowane.",
+    "widgetOff": "{company} nie włączyła jeszcze widżetu rezerwacji. Poproś o włączenie go w CamperFlow (Ustawienia dodatków → Widżet rezerwacji); do tego czasu opcje poniżej są zablokowane.",
     "invalidTitle": "Ten link już nie działa",
     "invalidText": "Wygasł lub został anulowany. Poproś firmę o nowy link (CamperFlow → Przewodnik konfiguracji → Wyślij do mojego webmastera).",
     "partSite": "Ta strona pokazuje część dotyczącą witryny: kod widżetu, linię do banera cookies i śledzenie źródeł. Tag Manager / Google Ads konfiguruje osoba od reklam.",
@@ -6028,7 +6030,7 @@
   },
   "addonsPage": {
     "back": "Wróć do pulpitu",
-    "title": "Dodatki",
+    "title": "Ustawienia dodatków",
     "intro": "Rozszerz CamperFlow o opcjonalne funkcje dla swojej firmy.",
     "enabled": "Włączone",
     "disabled": "Wyłączone",
@@ -7350,7 +7352,7 @@
     "needsTitle": "Rezerwacja natychmiastowa wymaga:",
     "needs": {
       "addon": "dodatku Rezerwacje online",
-      "requests": "włączonych próśb o rezerwację w widżecie (strona Dodatki)",
+      "requests": "włączonych próśb o rezerwację w widżecie (strona Ustawienia dodatków)",
       "payments": "włączonych płatności gości (powyżej)",
       "card": "włączonej płatności kartą (powyżej)",
       "connect": "połączonego konta Stripe (powyżej)"
@@ -7790,7 +7792,7 @@
         "words": "csv excel wgraj"
       },
       "requests": {
-        "title": "Zapytania",
+        "title": "Prośby o rezerwację",
         "words": "prośby o rezerwację zatwierdź"
       },
       "vehicles": {
@@ -7802,7 +7804,7 @@
         "words": "goście najemcy kontakty"
       },
       "availability": {
-        "title": "Dostępność",
+        "title": "Moja dostępność",
         "words": "wolne urlop kalendarz zespołu"
       },
       "reports": {
@@ -7810,7 +7812,7 @@
         "words": "zarobki finanse obłożenie przychody"
       },
       "checklists": {
-        "title": "Listy kontrolne",
+        "title": "Stan pojazdów",
         "words": "stan wydanie zwrot kontrola"
       },
       "checklistTemplates": {

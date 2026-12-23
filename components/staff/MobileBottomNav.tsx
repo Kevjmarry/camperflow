@@ -319,6 +319,7 @@ export default function MobileBottomNav() {
               href={href}
               onClick={() => setMoreOpen(false)}
               data-active={isActive ? 'true' : undefined}
+              data-testid={`tab-link-${key}`}
               className="mobile-nav-tab"
               style={{
                 flex: 1,
@@ -335,7 +336,8 @@ export default function MobileBottomNav() {
               }}
             >
               <Icon active={isActive} />
-              {t(key)}
+              {/* Settings audit fix 8: the 5-tab bar keeps the short word; menus and the page say "Vehicle condition". */}
+              {t(key === 'checklists' ? 'checklistsShort' : key)}
             </Link>
           )
         })}

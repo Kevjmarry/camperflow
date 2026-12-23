@@ -48,7 +48,7 @@ export default function ChecklistsWalkthrough({ locale }: { locale: string }) {
       {fromGuide && (
         <p style={{ margin: 0, fontSize: 14 }}>
           {t('done')}{' '}
-          <Link href={`/${locale}/staff/setup#checklists`} data-testid="checklists-walkthrough-back" style={{ color: 'rgb(var(--brand))' }}>{t('back')}</Link>
+          <Link href={`/${locale}/staff/setup#step-checklists`} data-testid="checklists-walkthrough-back" style={{ color: 'rgb(var(--brand))' }}>{t('back')}</Link>
         </p>
       )}
     </section>

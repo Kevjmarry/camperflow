@@ -571,31 +571,32 @@
       "operations": "Operations",
       "bookings": "Bookings",
       "vehicles": "Vehicles",
-      "checklists": "Condition",
+      "checklists": "Vehicle condition",
       "guestContent": "Guest Content",
-      "team": "Staff Team",
+      "team": "Team",
       "customers": "Customers",
       "pricing": "Pricing",
       "company": "Company Settings",
-      "addons": "Add-ons",
+      "addons": "Add-on settings",
       "billing": "Billing",
       "language": "Language",
       "more": "More",
-      "requests": "Requests",
+      "requests": "Booking requests",
       "notifications": "Notifications",
       "terms": "Terms & contracts",
       "setup": "Setup",
       "account": "Account",
       "setupGuide": "Setup guide",
       "reports": "Reports",
-      "availability": "Availability",
+      "availability": "My availability",
       "textSize": "Text size",
       "textSmaller": "Smaller text",
       "textLarger": "Larger text",
       "textSizeNormal": "Normal",
       "textSizeLarge": "Large",
       "textSizeXLarge": "Extra large",
-      "guestMessages": "Guest messages"
+      "guestMessages": "Guest messages",
+      "checklistsShort": "Condition"
     },
     "operations": {
       "missedHandovers": {
@@ -895,7 +896,8 @@
         "importLink": "Speed up setup: upload your T&Cs or contract",
         "showDone": "Show finished steps ({count})",
         "hideDone": "Hide finished steps",
-        "openGuide": "Open the setup guide"
+        "openGuide": "Open the setup guide",
+        "moreSteps": "{count, plural, one {# more step in the setup guide} other {# more steps in the setup guide}}"
       },
       "arrange": {
         "open": "Arrange tiles",
@@ -3343,7 +3345,7 @@
     "fallbackHint": "Open your browser menu and choose \"Install\" or \"Add to Home Screen\""
   },
   "staffBilling": {
-    "title": "Billing & Subscription",
+    "title": "Billing",
     "backToCompany": "Back",
     "loading": "Loading billing information…",
     "sections": {
@@ -5520,7 +5522,7 @@
   "widgetAnalyticsHelp": {
     "title": "Connect Google Analytics, Google Ads, Tag Manager or Meta",
     "intro": "The booking widget tells your website when a guest opens it, picks dates and sends a request. Your website can pass these steps on to your analytics and ad tools, so you can see which ads and campaigns bring in booking requests.\nChoose this in the widget code builder under Analytics: the code then already contains the right settings.",
-    "builderLink": "Open the widget code builder (Add-ons → Booking widget)",
+    "builderLink": "Open the widget code builder (Add-on settings → Booking widget)",
     "privacyTitle": "Privacy and consent",
     "privacyText": "Events never contain the guest's name, e-mail or phone. The widget adds no tracking script and sets no cookies. Tracking runs on your own website, so your cookie banner and Google Consent Mode control it the same way as the rest of your site.",
     "eventsTitle": "Events",
@@ -5978,7 +5980,7 @@
     "step2": "If the site runs ads: turn on source tracking below and add the one-line code to the cookie banner (after marketing consent).",
     "step3": "Test: open the page, make a test request and check the event arrives in Tag Manager / Google Analytics.",
     "expires": "This link works until {date}.",
-    "widgetOff": "{company} has not switched the booking widget on yet. Ask them to turn it on in CamperFlow (Add-ons → Booking widget); until then the options below are locked.",
+    "widgetOff": "{company} has not switched the booking widget on yet. Ask them to turn it on in CamperFlow (Add-on settings → Booking widget); until then the options below are locked.",
     "invalidTitle": "This link no longer works",
     "invalidText": "It has expired or was cancelled. Ask the company for a new link (CamperFlow → Setup guide → Send to my webmaster).",
     "partSite": "This page shows the website part: the widget code, the cookie-banner line and source tracking. The Tag Manager / Google Ads setup is done by their ads person.",
@@ -6028,7 +6030,7 @@
   },
   "addonsPage": {
     "back": "Back to dashboard",
-    "title": "Add-ons",
+    "title": "Add-on settings",
     "intro": "Extend CamperFlow with optional features for your business.",
     "enabled": "Enabled",
     "disabled": "Disabled",
@@ -7350,7 +7352,7 @@
     "needsTitle": "Instant booking needs:",
     "needs": {
       "addon": "the Online booking add-on",
-      "requests": "booking requests switched on in the widget (Add-ons page)",
+      "requests": "booking requests switched on in the widget (Add-on settings page)",
       "payments": "guest payments switched on (above)",
       "card": "card payment switched on (above)",
       "connect": "your Stripe account connected (above)"
@@ -7790,7 +7792,7 @@
         "words": "csv excel upload bookingmood"
       },
       "requests": {
-        "title": "Requests",
+        "title": "Booking requests",
         "words": "booking requests widget inbox approve"
       },
       "vehicles": {
@@ -7802,7 +7804,7 @@
         "words": "clients guests renters contacts"
       },
       "availability": {
-        "title": "Availability",
+        "title": "My availability",
         "words": "time off holiday leave staff calendar"
       },
       "reports": {
@@ -7810,7 +7812,7 @@
         "words": "earnings finance occupancy revenue"
       },
       "checklists": {
-        "title": "Condition checklists",
+        "title": "Vehicle condition",
         "words": "checklists handover return inspection"
       },
       "checklistTemplates": {
@@ -7822,7 +7824,7 @@
         "words": "getting started onboarding steps"
       },
       "team": {
-        "title": "Staff team",
+        "title": "Team",
         "words": "invite staff users roles employees"
       },
       "billing": {

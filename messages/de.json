@@ -571,31 +571,32 @@
       "operations": "Betrieb",
       "bookings": "Buchungen",
       "vehicles": "Fahrzeuge",
-      "checklists": "Zustand",
+      "checklists": "Fahrzeugzustand",
       "guestContent": "Gastinhalt",
-      "team": "Mitarbeiterteam",
+      "team": "Team",
       "customers": "Kunden",
       "pricing": "Preise",
       "company": "Firmeneinstellungen",
-      "addons": "Add-ons",
+      "addons": "Add-on-Einstellungen",
       "billing": "Abrechnung",
       "language": "Sprache",
       "more": "Mehr",
-      "requests": "Anfragen",
+      "requests": "Buchungsanfragen",
       "notifications": "Benachrichtigungen",
       "terms": "AGB & Verträge",
       "setup": "Einrichtung",
       "account": "Konto",
       "setupGuide": "Einrichtungsassistent",
       "reports": "Berichte",
-      "availability": "Verfügbarkeit",
+      "availability": "Meine Verfügbarkeit",
       "textSize": "Schriftgröße",
       "textSmaller": "Kleinere Schrift",
       "textLarger": "Größere Schrift",
       "textSizeNormal": "Normal",
       "textSizeLarge": "Groß",
       "textSizeXLarge": "Sehr groß",
-      "guestMessages": "Gästenachrichten"
+      "guestMessages": "Gästenachrichten",
+      "checklistsShort": "Zustand"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -895,7 +896,8 @@
         "importLink": "Einrichtung beschleunigen: AGB oder Mietvertrag hochladen",
         "showDone": "Erledigte Schritte anzeigen ({count})",
         "hideDone": "Erledigte Schritte ausblenden",
-        "openGuide": "Einrichtungsassistent öffnen"
+        "openGuide": "Einrichtungsassistent öffnen",
+        "moreSteps": "{count, plural, one {Noch # Schritt im Einrichtungsassistenten} other {Noch # Schritte im Einrichtungsassistenten}}"
       },
       "arrange": {
         "open": "Kacheln anordnen",
@@ -3343,7 +3345,7 @@
     "fallbackHint": "Öffne das Browsermenü und wähle „Installieren” oder „Zum Startbildschirm hinzufügen”"
   },
   "staffBilling": {
-    "title": "Abrechnung & Abonnement",
+    "title": "Abrechnung",
     "backToCompany": "Zurück",
     "loading": "Abrechnungsdaten werden geladen…",
     "sections": {
@@ -5520,7 +5522,7 @@
   "widgetAnalyticsHelp": {
     "title": "Google Analytics, Google Ads, Tag Manager oder Meta verbinden",
     "intro": "Das Buchungs-Widget meldet Ihrer Website, wenn ein Gast es öffnet, Daten wählt und eine Anfrage sendet. Ihre Website kann diese Schritte an Ihre Analyse- und Werbetools weitergeben, so sehen Sie, welche Anzeigen und Kampagnen Buchungsanfragen bringen.\nWählen Sie das im Widget-Code-Generator unter Analyse: Der Code enthält dann bereits die richtigen Einstellungen.",
-    "builderLink": "Widget-Code-Generator öffnen (Add-ons → Buchungs-Widget)",
+    "builderLink": "Widget-Code-Generator öffnen (Add-on-Einstellungen → Buchungs-Widget)",
     "privacyTitle": "Datenschutz und Einwilligung",
     "privacyText": "Ereignisse enthalten nie Name, E-Mail oder Telefon des Gastes. Das Widget fügt kein Tracking-Skript hinzu und setzt keine Cookies. Das Tracking läuft auf Ihrer eigenen Website, Ihr Cookie-Banner und der Google Consent Mode steuern es also wie den Rest Ihrer Seite.",
     "eventsTitle": "Ereignisse",
@@ -5978,7 +5980,7 @@
     "step2": "Wenn die Website Anzeigen schaltet: unten die Herkunftserfassung einschalten und die eine Codezeile im Cookie-Banner ergänzen (nach Marketing-Einwilligung).",
     "step3": "Testen: Seite öffnen, eine Testanfrage senden und prüfen, ob das Ereignis in Tag Manager / Google Analytics ankommt.",
     "expires": "Dieser Link gilt bis {date}.",
-    "widgetOff": "{company} hat das Buchungs-Widget noch nicht eingeschaltet. Bitten Sie darum, es in CamperFlow einzuschalten (Add-ons → Buchungs-Widget); bis dahin sind die Optionen unten gesperrt.",
+    "widgetOff": "{company} hat das Buchungs-Widget noch nicht eingeschaltet. Bitten Sie darum, es in CamperFlow einzuschalten (Add-on-Einstellungen → Buchungs-Widget); bis dahin sind die Optionen unten gesperrt.",
     "invalidTitle": "Dieser Link funktioniert nicht mehr",
     "invalidText": "Er ist abgelaufen oder wurde widerrufen. Bitten Sie das Unternehmen um einen neuen Link (CamperFlow → Einrichtung → An meinen Webmaster senden).",
     "partSite": "Diese Seite zeigt den Website-Teil: Widget-Code, Cookie-Banner-Zeile und Herkunftserfassung. Tag Manager / Google Ads richtet die Person für Anzeigen ein.",
@@ -6028,7 +6030,7 @@
   },
   "addonsPage": {
     "back": "Zurück zum Dashboard",
-    "title": "Add-ons",
+    "title": "Add-on-Einstellungen",
     "intro": "Erweitern Sie CamperFlow mit optionalen Funktionen für Ihr Unternehmen.",
     "enabled": "Aktiv",
     "disabled": "Inaktiv",
@@ -7350,7 +7352,7 @@
     "needsTitle": "Für die Sofortbuchung brauchen Sie:",
     "needs": {
       "addon": "das Add-on Online-Buchung",
-      "requests": "Buchungsanfragen im Widget eingeschaltet (Seite Add-ons)",
+      "requests": "Buchungsanfragen im Widget eingeschaltet (Seite Add-on-Einstellungen)",
       "payments": "Gästezahlungen eingeschaltet (oben)",
       "card": "Kartenzahlung eingeschaltet (oben)",
       "connect": "Ihr Stripe-Konto verbunden (oben)"
@@ -7790,7 +7792,7 @@
         "words": "csv excel hochladen"
       },
       "requests": {
-        "title": "Anfragen",
+        "title": "Buchungsanfragen",
         "words": "Buchungsanfragen bestätigen"
       },
       "vehicles": {
@@ -7802,7 +7804,7 @@
         "words": "Gäste Mieter Kontakte"
       },
       "availability": {
-        "title": "Verfügbarkeit",
+        "title": "Meine Verfügbarkeit",
         "words": "frei Urlaub Teamkalender"
       },
       "reports": {
@@ -7810,7 +7812,7 @@
         "words": "Einnahmen Finanzen Auslastung Umsatz"
       },
       "checklists": {
-        "title": "Checklisten",
+        "title": "Fahrzeugzustand",
         "words": "Zustand Übergabe Rückgabe Prüfung"
       },
       "checklistTemplates": {

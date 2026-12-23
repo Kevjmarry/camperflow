@@ -22,7 +22,7 @@ import type { OpsWhatsAppTemplates } from '@/lib/staff/operations/getOpsWhatsApp
 import OperationsDemoControls from '@/components/staff/operations/OperationsDemoControls'
 import { getDemoToday } from '@/lib/helpers/demoDate'
 import SetupChecklist from '@/components/staff/operations/SetupChecklist'
-import { getSetupProgress, type SetupProgress } from '@/lib/staff/getSetupProgress'
+import { getSetupGuide, type SetupGuide } from '@/lib/staff/getSetupProgress'
 
 export const dynamic = 'force-dynamic'
 
@@ -92,7 +92,8 @@ export default async function OperationsPage({
   const [settled, whatsappTemplates, setupProgress] = await Promise.all([
     Promise.allSettled(loaders.map((l) => l.fn())),
     getOpsWhatsAppTemplates().catch((): OpsWhatsAppTemplates => ({ pre_arrival: null, return_prep: null, review_request: null, company_phone: '', map_link: '', google_review_url: null })),
-    getSetupProgress(locale).catch((): SetupProgress | null => null),
+    // Settings audit fix 8: the card shows the Setup guide's own list (same steps, same count).
+    getSetupGuide(locale).catch((): SetupGuide | null => null),
   ])
   // Setup guide (154): a new company's managers land on the guide once, the first time they come here.
   if (setupProgress && !setupProgress.state.seen) redirect(`/${locale}/staff/setup`)
@@ -414,7 +415,7 @@ export default async function OperationsPage({
             </p>
           </div>
 
-          {setupProgress && <SetupChecklist progress={setupProgress} />}
+          {setupProgress && <SetupChecklist guide={setupProgress} />}
 
           {/* Sections */}
           <div className="ops-sections" style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
