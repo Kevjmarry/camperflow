@@ -33,6 +33,8 @@ export interface VehicleFormData {
   lifecycle_status: string;
   retired_at: string;
   retired_note: string;
+  /** Settings audit fix 5: this van's own security deposit (vehicles.deposit_amount, migration 161); "" = the company default. */
+  deposit_amount: string;
 }
 
 export interface ComplianceTypeShape {
@@ -148,6 +150,8 @@ interface Props {
   lastSyncError?: string | null;
   syncResult?: { created: number; updated: number; blocked: number } | null;
   syncResultError?: string | null;
+  /** The company's deposit (Company settings → Payments), shown as the default for an empty van amount. */
+  companyDeposit?: { method: string; amount: number | null; currency: string } | null;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -189,6 +193,7 @@ export default function VehicleEditForm({
   lastSyncError = null,
   syncResult = null,
   syncResultError = null,
+  companyDeposit = null,
 }: Props) {
   const t = useTranslations("staffVehicleEdit");
   const tCal = useTranslations("vehicleDetail.vehicleCalendar");
@@ -398,6 +403,24 @@ export default function VehicleEditForm({
             id="child_berths" name="child_berths" type="number" step="1" min="0" max="10" data-testid="vehicle-child-berths"
             value={formData.child_berths} onChange={onChange} style={inputStyle}
           />
+        </div>
+      </div>
+
+      {/* Settings audit fix 5: the van's own security deposit; empty = the company's amount. */}
+      <div id="van-deposit" data-testid="vehicle-deposit">
+        <label htmlFor="deposit_amount" style={labelStyle}>{t("depositLabel")}</label>
+        <input
+          id="deposit_amount" name="deposit_amount" type="text" inputMode="decimal" data-testid="vehicle-deposit-amount"
+          value={formData.deposit_amount} onChange={onChange} style={{ ...inputStyle, maxWidth: 200 }}
+          placeholder={companyDeposit?.amount != null ? String(companyDeposit.amount) : ""}
+        />
+        <div style={{ fontSize: "12px", color: "rgb(var(--muted))", marginTop: "var(--space-2)" }} data-testid="vehicle-deposit-help">
+          {!companyDeposit ? null : companyDeposit.method === "none"
+            ? t("depositNoneHelp")
+            : companyDeposit.amount != null
+              ? t("depositDefaultHelp", { amount: `${companyDeposit.amount} ${companyDeposit.currency}` })
+              : t("depositNoDefaultHelp")}{" "}
+          <Link href={`/${locale}/staff/company#deposit-settings`} data-testid="vehicle-deposit-company-link">{t("depositCompanyLink")}</Link>
         </div>
       </div>
 

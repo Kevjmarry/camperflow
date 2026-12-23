@@ -176,7 +176,7 @@ export default async function GuestPickupPage({ params, searchParams }: PageProp
         important_before_pickup:  i18n.important_before_pickup  || (isSk ? raw.important_before_pickup  : null),
       };
       // Item 31: live placeholders ({pickup_time}, {address}, …) filled from the company's settings.
-      const fill = await guestTextFiller(supabase, booking.company_id, locale);
+      const fill = await guestTextFiller(supabase, booking.company_id, locale, { code, token });
       guestInfo.pickup_info = fill(guestInfo.pickup_info) || null;
       guestInfo.before_arrival_info = fill(guestInfo.before_arrival_info) || null;
       guestInfo.important_before_pickup = fill(guestInfo.important_before_pickup) || null;

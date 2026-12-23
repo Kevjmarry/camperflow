@@ -1756,7 +1756,13 @@
       "deleteBlocked": "This vehicle has bookings, so it can't be deleted: its booking history would lose the vehicle. Mark it as sold instead.",
       "markAsSold": "Mark as sold",
       "futureBookings": "This vehicle still has {n} upcoming booking(s). Move them to another vehicle (or cancel them) before marking it sold or archived:"
-    }
+    },
+    "depositLabel": "Security deposit for this van",
+    "depositNoneHelp": "Your company takes no deposit (Company settings → Payments). An amount here is used once a deposit method is set.",
+    "depositDefaultHelp": "Leave empty to use the company deposit ({amount}).",
+    "depositNoDefaultHelp": "Leave empty to use the company deposit (no amount set yet).",
+    "depositCompanyLink": "Company deposit settings",
+    "depositInvalid": "Deposit: enter an amount from 0 to 100,000, or leave it empty."
   },
   "staffTeamNew": {
     "checkingPermissions": "Checking permissions…",
@@ -4054,7 +4060,9 @@
       "change": "Change it in Company settings → Payments",
       "returnNotSet": "Return time not set.",
       "returnDays": "Returned within {n} days.",
-      "returnWorking": "Returned within {n} working days."
+      "returnWorking": "Returned within {n} working days.",
+      "vansNone": "No van has its own deposit.",
+      "vansLink": "Set one on the van"
     },
     "starter": {
       "title": "Add the usual items ({n} not added yet)",
@@ -6399,7 +6407,8 @@
     "depositReturnHelp": "Shown to guests in the return text. Leave empty if you don't say.",
     "depositForeign": "Deposit for guests from other countries",
     "depositHome": "Home countries (normal deposit)",
-    "depositHomeHelp": "Country codes, e.g. SK, CZ. Guests from other countries pay the higher deposit. The country comes from the guest's check-in form; if it is unknown, the normal deposit applies."
+    "depositHomeHelp": "Country codes, e.g. SK, CZ. Guests from other countries pay the higher deposit. The country comes from the guest's check-in form; if it is unknown, the normal deposit applies.",
+    "depositPerVan": "A van can have its own deposit: set it on the van's edit page in <vans>Vehicles</vans>."
   },
   "guestPayments": {
     "title": "Payments",
@@ -7855,8 +7864,8 @@
         "words": "from address own email reply verify"
       },
       "payments": {
-        "title": "Payments and deposit",
-        "words": "iban bank transfer qr deposit invoice pro forma balance"
+        "title": "Guest payments",
+        "words": "iban bank transfer qr invoice pro forma balance card"
       },
       "instantBooking": {
         "title": "Instant booking",
@@ -8053,6 +8062,14 @@
       "timeOffApproval": {
         "title": "Time off needs approval",
         "words": "approve staff holiday leave"
+      },
+      "deposit": {
+        "title": "Security deposit",
+        "words": "deposit amount handover transfer foreign guests return days refund"
+      },
+      "vanDeposit": {
+        "title": "A van's own deposit",
+        "words": "deposit per vehicle van edit security deposit"
       }
     }
   }

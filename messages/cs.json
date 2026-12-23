@@ -1756,7 +1756,13 @@
       "deleteBlocked": "Toto vozidlo má rezervace, a proto ho nelze smazat: historie rezervací by o vozidlo přišla. Označte ho raději jako prodané.",
       "markAsSold": "Označit jako prodané",
       "futureBookings": "Toto vozidlo má ještě {n} budoucích rezervací. Před označením jako prodané nebo archivované je přesuňte na jiné vozidlo (nebo zrušte):"
-    }
+    },
+    "depositLabel": "Vratná kauce pro toto vozidlo",
+    "depositNoneHelp": "Vaše firma nebere kauci (Nastavení firmy → Platby). Částka zde se použije, až nastavíte způsob kauce.",
+    "depositDefaultHelp": "Nechte prázdné pro kauci firmy ({amount}).",
+    "depositNoDefaultHelp": "Nechte prázdné pro kauci firmy (částka zatím není nastavena).",
+    "depositCompanyLink": "Nastavení kauce firmy",
+    "depositInvalid": "Kauce: zadejte částku od 0 do 100 000 nebo nechte prázdné."
   },
   "staffTeamNew": {
     "checkingPermissions": "Kontrola oprávnění…",
@@ -4054,7 +4060,9 @@
       "change": "Změnit v Nastavení firmy → Platby",
       "returnNotSet": "Lhůta vrácení není nastavena.",
       "returnDays": "Vrácena do {n} dnů.",
-      "returnWorking": "Vrácena do {n} pracovních dnů."
+      "returnWorking": "Vrácena do {n} pracovních dnů.",
+      "vansNone": "Žádné vozidlo nemá vlastní kauci.",
+      "vansLink": "Nastavit u vozidla"
     },
     "starter": {
       "title": "Přidat běžné položky ({n} ještě nemáte)",
@@ -6399,7 +6407,8 @@
     "depositReturnHelp": "Zobrazí se hostům v textu o vrácení. Nechte prázdné, pokud to neuvádíte.",
     "depositForeign": "Záloha pro hosty z jiných zemí",
     "depositHome": "Domácí země (běžná záloha)",
-    "depositHomeHelp": "Kódy zemí, např. SK, CZ. Hosté z jiných zemí platí vyšší zálohu. Země se bere z check-in formuláře hosta; pokud není známa, platí běžná záloha."
+    "depositHomeHelp": "Kódy zemí, např. SK, CZ. Hosté z jiných zemí platí vyšší zálohu. Země se bere z check-in formuláře hosta; pokud není známa, platí běžná záloha.",
+    "depositPerVan": "Vozidlo může mít vlastní kauci: nastavte ji při úpravě vozidla ve <vans>Vozidlech</vans>."
   },
   "guestPayments": {
     "title": "Platby",
@@ -7855,8 +7864,8 @@
         "words": "adresa vlastní e-mail ověřit"
       },
       "payments": {
-        "title": "Platby a záloha",
-        "words": "iban převod qr kauce faktura doplatek"
+        "title": "Platby od hostů",
+        "words": "iban převod qr faktura zálohová doplatek karta"
       },
       "instantBooking": {
         "title": "Okamžitá rezervace",
@@ -8053,6 +8062,14 @@
       "timeOffApproval": {
         "title": "Volno vyžaduje schválení",
         "words": "schválit dovolená"
+      },
+      "deposit": {
+        "title": "Vratná kauce",
+        "words": "kauce záloha částka předání převod zahraniční hosté vrácení dny"
+      },
+      "vanDeposit": {
+        "title": "Vlastní kauce vozidla",
+        "words": "kauce vozidlo úprava"
       }
     }
   }

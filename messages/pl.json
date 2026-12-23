@@ -1756,7 +1756,13 @@
       "deleteBlocked": "Ten pojazd ma rezerwacje, więc nie można go usunąć: historia rezerwacji straciłaby pojazd. Zamiast tego oznacz go jako sprzedany.",
       "markAsSold": "Oznacz jako sprzedany",
       "futureBookings": "Ten pojazd ma jeszcze {n} nadchodzących rezerwacji. Przed oznaczeniem jako sprzedany lub zarchiwizowany przenieś je na inny pojazd (lub anuluj):"
-    }
+    },
+    "depositLabel": "Kaucja zwrotna dla tego pojazdu",
+    "depositNoneHelp": "Twoja firma nie pobiera kaucji (Ustawienia firmy → Płatności). Kwota tutaj zostanie użyta po ustawieniu sposobu kaucji.",
+    "depositDefaultHelp": "Zostaw puste, aby użyć kaucji firmy ({amount}).",
+    "depositNoDefaultHelp": "Zostaw puste, aby użyć kaucji firmy (kwota jeszcze nieustawiona).",
+    "depositCompanyLink": "Ustawienia kaucji firmy",
+    "depositInvalid": "Kaucja: wpisz kwotę od 0 do 100 000 lub zostaw puste."
   },
   "staffTeamNew": {
     "checkingPermissions": "Sprawdzanie uprawnień…",
@@ -4054,7 +4060,9 @@
       "change": "Zmień w Ustawieniach firmy → Płatności",
       "returnNotSet": "Termin zwrotu nie jest ustawiony.",
       "returnDays": "Zwracana w ciągu {n} dni.",
-      "returnWorking": "Zwracana w ciągu {n} dni roboczych."
+      "returnWorking": "Zwracana w ciągu {n} dni roboczych.",
+      "vansNone": "Żaden pojazd nie ma własnej kaucji.",
+      "vansLink": "Ustaw przy pojeździe"
     },
     "starter": {
       "title": "Dodaj typowe pozycje (brakuje {n})",
@@ -6399,7 +6407,8 @@
     "depositReturnHelp": "Pokazywane gościom w tekście o zwrocie. Zostaw puste, jeśli tego nie podajesz.",
     "depositForeign": "Kaucja dla gości z innych krajów",
     "depositHome": "Kraje macierzyste (zwykła kaucja)",
-    "depositHomeHelp": "Kody krajów, np. SK, CZ. Goście z innych krajów płacą wyższą kaucję. Kraj pochodzi z formularza check-in gościa; jeśli jest nieznany, obowiązuje zwykła kaucja."
+    "depositHomeHelp": "Kody krajów, np. SK, CZ. Goście z innych krajów płacą wyższą kaucję. Kraj pochodzi z formularza check-in gościa; jeśli jest nieznany, obowiązuje zwykła kaucja.",
+    "depositPerVan": "Pojazd może mieć własną kaucję: ustaw ją w edycji pojazdu w <vans>Pojazdach</vans>."
   },
   "guestPayments": {
     "title": "Płatności",
@@ -7855,8 +7864,8 @@
         "words": "adres własny e-mail zweryfikuj"
       },
       "payments": {
-        "title": "Płatności i kaucja",
-        "words": "iban przelew qr depozyt faktura dopłata"
+        "title": "Płatności od gości",
+        "words": "iban przelew qr faktura proforma dopłata karta"
       },
       "instantBooking": {
         "title": "Natychmiastowa rezerwacja",
@@ -8053,6 +8062,14 @@
       "timeOffApproval": {
         "title": "Wolne wymaga zatwierdzenia",
         "words": "zatwierdź urlop"
+      },
+      "deposit": {
+        "title": "Kaucja zwrotna",
+        "words": "kaucja depozyt kwota wydanie przelew goście zagraniczni zwrot dni"
+      },
+      "vanDeposit": {
+        "title": "Własna kaucja pojazdu",
+        "words": "kaucja pojazd edycja"
       }
     }
   }

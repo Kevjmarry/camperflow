@@ -132,7 +132,7 @@ test('box 5 shows the deposit from Company settings with a link there, and the k
   const box = page.getByTestId('deposit-km');
   await expect(box).toBeVisible();
   await expect(box.getByTestId('deposit-km-deposit')).toHaveAttribute('data-loaded', 'true', { timeout: 20_000 });
-  await expect(box.getByTestId('deposit-km-change')).toHaveAttribute('href', `/${LOCALE}/staff/company#payments`);
+  await expect(box.getByTestId('deposit-km-change')).toHaveAttribute('href', `/${LOCALE}/staff/company#deposit-settings`);
   await expect(box.getByTestId('mileage-settings')).toHaveAttribute('data-loaded', 'true', { timeout: 20_000 });
   await expect(box.getByTestId('mileage-km-per-day')).toBeVisible();
 });

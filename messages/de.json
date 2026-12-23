@@ -1756,7 +1756,13 @@
       "deleteBlocked": "Dieses Fahrzeug hat Buchungen und kann nicht gelöscht werden, sonst verliert der Buchungsverlauf das Fahrzeug. Markieren Sie es stattdessen als verkauft.",
       "markAsSold": "Als verkauft markieren",
       "futureBookings": "Dieses Fahrzeug hat noch {n} kommende Buchung(en). Verschieben Sie sie auf ein anderes Fahrzeug (oder stornieren Sie sie), bevor Sie es als verkauft oder archiviert markieren:"
-    }
+    },
+    "depositLabel": "Kaution für dieses Fahrzeug",
+    "depositNoneHelp": "Ihre Firma nimmt keine Kaution (Firmeneinstellungen → Zahlungen). Ein Betrag hier gilt, sobald eine Kautionsart eingestellt ist.",
+    "depositDefaultHelp": "Leer lassen für die Firmenkaution ({amount}).",
+    "depositNoDefaultHelp": "Leer lassen für die Firmenkaution (noch kein Betrag festgelegt).",
+    "depositCompanyLink": "Kautionseinstellungen der Firma",
+    "depositInvalid": "Kaution: Betrag von 0 bis 100.000 eingeben oder leer lassen."
   },
   "staffTeamNew": {
     "checkingPermissions": "Berechtigungen werden geprüft…",
@@ -4054,7 +4060,9 @@
       "change": "In den Firmeneinstellungen → Zahlungen ändern",
       "returnNotSet": "Rückgabefrist nicht festgelegt.",
       "returnDays": "Zurück innerhalb von {n} Tagen.",
-      "returnWorking": "Zurück innerhalb von {n} Werktagen."
+      "returnWorking": "Zurück innerhalb von {n} Werktagen.",
+      "vansNone": "Kein Fahrzeug hat eine eigene Kaution.",
+      "vansLink": "Am Fahrzeug festlegen"
     },
     "starter": {
       "title": "Übliche Posten hinzufügen ({n} noch nicht vorhanden)",
@@ -6399,7 +6407,8 @@
     "depositReturnHelp": "Wird Gästen im Rückgabetext gezeigt. Leer lassen, wenn Sie es nicht angeben.",
     "depositForeign": "Kaution für Gäste aus anderen Ländern",
     "depositHome": "Heimatländer (normale Kaution)",
-    "depositHomeHelp": "Ländercodes, z. B. SK, CZ. Gäste aus anderen Ländern zahlen die höhere Kaution. Das Land stammt aus dem Check-in-Formular des Gastes; ist es unbekannt, gilt die normale Kaution."
+    "depositHomeHelp": "Ländercodes, z. B. SK, CZ. Gäste aus anderen Ländern zahlen die höhere Kaution. Das Land stammt aus dem Check-in-Formular des Gastes; ist es unbekannt, gilt die normale Kaution.",
+    "depositPerVan": "Ein Fahrzeug kann eine eigene Kaution haben: Sie legen sie beim Bearbeiten des Fahrzeugs unter <vans>Fahrzeuge</vans> fest."
   },
   "guestPayments": {
     "title": "Zahlungen",
@@ -7855,8 +7864,8 @@
         "words": "Adresse eigene E-Mail bestätigen"
       },
       "payments": {
-        "title": "Zahlungen und Kaution",
-        "words": "IBAN Überweisung QR Kaution Rechnung Restzahlung"
+        "title": "Zahlungen von Gästen",
+        "words": "IBAN Überweisung QR Rechnung Proforma Restzahlung Karte"
       },
       "instantBooking": {
         "title": "Sofortbuchung",
@@ -8053,6 +8062,14 @@
       "timeOffApproval": {
         "title": "Freie Tage brauchen Genehmigung",
         "words": "genehmigen Urlaub"
+      },
+      "deposit": {
+        "title": "Kaution",
+        "words": "Kaution Betrag Übergabe Überweisung ausländische Gäste Rückzahlung Tage"
+      },
+      "vanDeposit": {
+        "title": "Eigene Kaution eines Fahrzeugs",
+        "words": "Kaution Fahrzeug bearbeiten"
       }
     }
   }

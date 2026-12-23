@@ -59,7 +59,7 @@ export default async function GuestPackPage({ params, searchParams }: PageProps)
   ]);
   const pack = tripPack(settings as Record<string, unknown> | null, locale);
   // Item 31: live placeholders filled from the company's settings; a text left empty is dropped.
-  const fill = await guestTextFiller(supabase, booking.company_id, locale);
+  const fill = await guestTextFiller(supabase, booking.company_id, locale, { code, token });
   pack.texts = pack.texts.map((x) => ({ ...x, text: fill(x.text) })).filter((x) => x.text.trim());
   if (!hasPackContent(pack)) return notFound;
   const keyBox = (reportsRaw as { self_return_instructions?: string | null } | null)?.self_return_instructions ?? null;
