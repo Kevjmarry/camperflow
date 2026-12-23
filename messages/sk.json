@@ -4047,7 +4047,7 @@
   "bookingRequestEmail": {
     "subject": "Vaša žiadosť o rezerváciu – {company}",
     "greeting": "Dobrý deň, {name},",
-    "intro": "Ďakujeme za vašu žiadosť o rezerváciu u {company}. Prijali sme ju.",
+    "intro": "Ďakujeme za vašu žiadosť o rezerváciu v {company}. Prijali sme ju.",
     "vehicle": "Vozidlo",
     "pickup": "Vyzdvihnutie",
     "return": "Vrátenie",
@@ -4630,7 +4630,7 @@
   "checkinEmail": {
     "subject": "Váš online check-in – {company}",
     "greeting": "Dobrý deň {name},",
-    "intro": "Ďakujeme za rezerváciu u {company} (rezervácia {booking}).",
+    "intro": "Ďakujeme za rezerváciu v {company} (rezervácia {booking}).",
     "pickup": "Prevzatie: {date}",
     "cta": "Ušetrite čas pri prevzatí a vyplňte svoje údaje online:",
     "outro": "Pri prevzatí skontrolujeme už len váš doklad totožnosti a vodičský preukaz a podpíšete nájomnú zmluvu."
@@ -6088,10 +6088,10 @@
   "paymentEmail": {
     "greeting": "Dobrý deň, {name},",
     "intro": {
-      "first": "Ďakujeme za vašu rezerváciu {booking} u {company}. Na jej potvrdenie, prosím, uhraďte prvú platbu nižšie.",
+      "first": "Ďakujeme za vašu rezerváciu {booking} v {company}. Na jej potvrdenie, prosím, uhraďte prvú platbu nižšie.",
       "balance": "Vaša cesta s {company} sa blíži. Posielame výzvu na úhradu doplatku rezervácie {booking}.",
-      "full": "Ďakujeme za vašu rezerváciu {booking} u {company}. Na jej potvrdenie, prosím, uhraďte celú sumu nižšie.",
-      "deposit": "Posielame výzvu na úhradu kaucie k rezervácii {booking} u {company}.",
+      "full": "Ďakujeme za vašu rezerváciu {booking} v {company}. Na jej potvrdenie, prosím, uhraďte celú sumu nižšie.",
+      "deposit": "Posielame výzvu na úhradu kaucie k rezervácii {booking} v {company}.",
       "custom": "Posielame výzvu na úhradu od {company} k rezervácii {booking}."
     },
     "number": "Zálohová faktúra",
