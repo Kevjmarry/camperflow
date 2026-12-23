@@ -206,6 +206,16 @@ test('managers add, caption, reorder and remove gallery photos on the Pricing pa
   const langs = Object.entries((await read())[0].caption_i18n ?? {}).filter(([, v]) => !!v).map(([l]) => l);
   expect(langs.length).toBeGreaterThanOrEqual(1);
 
+  // Two captions typed straight after each other (each waits for its translation) both stay saved
+  // (Cowork lost captions this way, 2026-12-23).
+  const caps = ed.getByTestId('gallery-caption');
+  await caps.nth(1).fill(`Projector ${RUN}`);
+  await caps.nth(1).blur();
+  await caps.nth(0).fill(`Starlink dish ${RUN}`);
+  await caps.nth(0).blur();
+  await expect.poll(async () => (await read()).map((g) => g.caption_i18n?.en ?? ''), { timeout: 30_000 })
+    .toEqual([`Starlink dish ${RUN}`, `Projector ${RUN}`]);
+
   // Move the captioned photo down, then remove the other one.
   await ed.getByTestId('gallery-down').first().click();
   await expect.poll(async () => (await read())[1].path, { timeout: 20_000 }).toBe(first[0].path);

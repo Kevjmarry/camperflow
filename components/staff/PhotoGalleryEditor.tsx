@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import type { Locale } from '@/i18n'
@@ -25,21 +25,36 @@ export default function PhotoGalleryEditor({ companyId, ownerId, table, isAdmin,
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  // Saves run one after another, each built from the latest saved list, so quick caption edits
+  // (each waits for its translation) can't overwrite each other (Cowork, 2026-12-23).
+  const latest = useRef<GalleryPhoto[]>([])
+  const queue = useRef<Promise<unknown>>(Promise.resolve())
   const url = (path: string) => supabase.storage.from('extra-photos').getPublicUrl(path).data.publicUrl
 
   useEffect(() => {
     let alive = true
     void supabase.from(table).select('gallery').eq('company_id', companyId).eq('id', ownerId).maybeSingle()
-      .then(({ data }) => { if (alive) setGallery(Array.isArray(data?.gallery) ? (data.gallery as GalleryPhoto[]) : []) })
+      .then(({ data }) => {
+        if (!alive) return
+        const g = Array.isArray(data?.gallery) ? (data.gallery as GalleryPhoto[]) : []
+        latest.current = g
+        setGallery(g)
+      })
     return () => { alive = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- load once per item
   }, [companyId, ownerId, table])
 
-  const save = async (next: GalleryPhoto[], okText: string): Promise<boolean> => {
-    const { error } = await supabase.from(table).update({ gallery: next }).eq('company_id', companyId).eq('id', ownerId)
-    if (error) { setMsg({ ok: false, text: t('failed') }); return false }
-    setGallery(next); setMsg({ ok: true, text: okText })
-    return true
+  const save = (build: GalleryPhoto[] | ((current: GalleryPhoto[]) => GalleryPhoto[]), okText: string): Promise<boolean> => {
+    const run = queue.current.then(async () => {
+      const next = typeof build === 'function' ? build(latest.current) : build
+      const { error } = await supabase.from(table).update({ gallery: next }).eq('company_id', companyId).eq('id', ownerId)
+      if (error) { setMsg({ ok: false, text: t('failed') }); return false }
+      latest.current = next
+      setGallery(next); setMsg({ ok: true, text: okText })
+      return true
+    })
+    queue.current = run.catch(() => false)
+    return run
   }
 
   const add = async (files: FileList | null) => {
@@ -58,7 +73,7 @@ export default function PhotoGalleryEditor({ companyId, ownerId, table, isAdmin,
       added.push({ path, caption_i18n: null })
     }
     if (added.length) {
-      const ok = await save([...gallery, ...added], files.length > room ? t('full') : t('saved'))
+      const ok = await save((cur) => [...cur, ...added], files.length > room ? t('full') : t('saved'))
       if (!ok) await supabase.storage.from('extra-photos').remove(added.map((a) => a.path))
     }
     setBusy(false)
@@ -68,7 +83,7 @@ export default function PhotoGalleryEditor({ companyId, ownerId, table, isAdmin,
     if (!gallery) return
     setBusy(true); setMsg(null)
     const gone = gallery[i]
-    if (await save(gallery.filter((_, k) => k !== i), t('removed'))) await supabase.storage.from('extra-photos').remove([gone.path])
+    if (await save((cur) => cur.filter((p) => p.path !== gone.path), t('removed'))) await supabase.storage.from('extra-photos').remove([gone.path])
     setBusy(false)
   }
 
@@ -76,9 +91,14 @@ export default function PhotoGalleryEditor({ companyId, ownerId, table, isAdmin,
     if (!gallery) return
     const j = i + dir
     if (j < 0 || j >= gallery.length) return
-    const next = [...gallery]; [next[i], next[j]] = [next[j], next[i]]
+    const a = gallery[i].path, b = gallery[j].path
     setBusy(true); setMsg(null)
-    await save(next, t('saved'))
+    await save((cur) => {
+      const next = [...cur]
+      const x = next.findIndex((p) => p.path === a), y = next.findIndex((p) => p.path === b)
+      if (x >= 0 && y >= 0) [next[x], next[y]] = [next[y], next[x]]
+      return next
+    }, t('saved'))
     setBusy(false)
   }
 
@@ -96,8 +116,7 @@ export default function PhotoGalleryEditor({ companyId, ownerId, table, isAdmin,
       caption = Object.fromEntries(Object.entries(tr.error ? { [uiLang]: text } : tr.fields[0])
         .map(([l, v]) => [l, String(v ?? '').slice(0, CAPTION_MAX)]))
     }
-    const next = gallery.map((p, k) => (k === i ? { ...p, caption_i18n: caption } : p))
-    await save(next, !text ? t('saved') : failed ? t('translateFailed') : t('savedTranslated'))
+    await save((cur) => cur.map((p) => (p.path === photo.path ? { ...p, caption_i18n: caption } : p)), !text ? t('saved') : failed ? t('translateFailed') : t('savedTranslated'))
     setBusy(false)
   }
 
@@ -112,7 +131,7 @@ export default function PhotoGalleryEditor({ companyId, ownerId, table, isAdmin,
         <div key={p.path} data-testid="gallery-photo" style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage */}
           <img src={url(p.path)} alt="" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 6 }} />
-          <input className="input" style={{ flex: '1 1 160px', minWidth: 0 }} maxLength={CAPTION_MAX} disabled={!isAdmin || busy}
+          <input className="input" style={{ flex: '1 1 160px', minWidth: 0 }} maxLength={CAPTION_MAX} disabled={!isAdmin}
             data-testid="gallery-caption" placeholder={t('captionPlaceholder')} aria-label={t('captionPlaceholder')}
             value={drafts[p.path] ?? p.caption_i18n?.[uiLang] ?? ''}
             onChange={(e) => setDrafts((d) => ({ ...d, [p.path]: e.target.value }))}
