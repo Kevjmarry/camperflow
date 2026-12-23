@@ -3,7 +3,7 @@
 -- 1. company_email_senders: one row per company that wants its guest e-mails to come from its own
 --    address (e.g. info@epicvans.sk) instead of CamperFlow's. The address must be on the row's
 --    domain, and a domain belongs to one company only. Staff of the company read the row; managers
---    add, change or remove the address and domain. Only the server sets status / verified_at /
+--    add it and change the address. Only the server sets status / verified_at /
 --    resend_domain_id / records (service-role key in /api/staff/company/email-sender, approved by
 --    Kevin 2026-12-23), after Resend confirms the DNS records, so no company can mark a domain
 --    verified itself. Managers may change the address on the same domain; a new domain, or removing
@@ -37,8 +37,8 @@ CREATE TABLE public.company_email_senders (
 );
 CREATE UNIQUE INDEX company_email_senders_domain_key ON public.company_email_senders (domain);
 
--- Managers may only touch address / domain; anything else they send is reset. A new address or
--- domain always goes back to 'pending' until the server checks it again.
+-- Managers may only set the address (and the domain when adding the row); anything else they send
+-- is reset or kept as it was. A new row always starts 'pending' until the server checks it.
 CREATE OR REPLACE FUNCTION public.company_email_senders_guard()
 RETURNS trigger
 LANGUAGE plpgsql
