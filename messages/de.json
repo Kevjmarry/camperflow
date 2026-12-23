@@ -6121,6 +6121,14 @@
     "pastDue": "Ihre letzte Zahlung ist fehlgeschlagen. Bitte aktualisieren Sie Ihre Karte.",
     "cta": "Ihr Tarif"
   },
+  "paymentQr": {
+    "show": "Zahlungs-QR zeigen",
+    "title": "Zahlung per Überweisung",
+    "scan": "Scannen Sie den Code mit Ihrer Banking-App.",
+    "qrAlt": "Zahlungs-QR-Code für {number}",
+    "reference": "Verwendungszweck",
+    "close": "Schließen"
+  },
   "paymentEmail": {
     "billing": {
       "title": "Rechnungsempfänger",

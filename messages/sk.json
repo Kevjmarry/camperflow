@@ -6121,6 +6121,14 @@
     "pastDue": "Posledná platba zlyhala. Aktualizujte, prosím, kartu.",
     "cta": "Váš plán"
   },
+  "paymentQr": {
+    "show": "Zobraziť QR platbu",
+    "title": "Platba prevodom",
+    "scan": "Naskenujte kód vo svojej bankovej aplikácii.",
+    "qrAlt": "QR kód platby {number}",
+    "reference": "Variabilný údaj",
+    "close": "Zavrieť"
+  },
   "paymentEmail": {
     "billing": {
       "title": "Odberateľ",

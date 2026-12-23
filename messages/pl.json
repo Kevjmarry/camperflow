@@ -6121,6 +6121,14 @@
     "pastDue": "Ostatnia płatność się nie powiodła. Zaktualizuj kartę.",
     "cta": "Twój plan"
   },
+  "paymentQr": {
+    "show": "Pokaż kod QR płatności",
+    "title": "Płatność przelewem",
+    "scan": "Zeskanuj kod w aplikacji bankowej.",
+    "qrAlt": "Kod QR płatności {number}",
+    "reference": "Tytuł przelewu",
+    "close": "Zamknij"
+  },
   "paymentEmail": {
     "billing": {
       "title": "Nabywca",

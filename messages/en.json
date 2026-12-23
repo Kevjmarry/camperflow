@@ -6121,6 +6121,14 @@
     "pastDue": "Your last payment failed. Please update your card.",
     "cta": "Your plan"
   },
+  "paymentQr": {
+    "show": "Show payment QR",
+    "title": "Pay by bank transfer",
+    "scan": "Scan this code with your banking app.",
+    "qrAlt": "Payment QR code for {number}",
+    "reference": "Reference",
+    "close": "Close"
+  },
   "paymentEmail": {
     "billing": {
       "title": "Billed to",
