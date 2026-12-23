@@ -168,8 +168,11 @@ test('the end-of-form send button: not on the direct-link page, there inside a w
     document.body.appendChild(f);
   }, url);
   const frame = page.frameLocator('#embed');
-  await frame.getByRole('button', { name: 'Request booking' }).first().click({ timeout: 60_000 });
-  await expect(frame.getByTestId('request-form')).toBeVisible({ timeout: 60_000 });
+  // The framed page may still be starting up: click again until the form opens.
+  await expect(async () => {
+    await frame.getByRole('button', { name: 'Request booking' }).first().click({ timeout: 10_000 });
+    await expect(frame.getByTestId('request-form')).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 90_000 });
   await expect(frame.getByTestId('request-submit-end')).toBeVisible();
 });
 

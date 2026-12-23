@@ -228,6 +228,9 @@ test('managers add, caption, reorder and remove gallery photos on the Pricing pa
   // Move the captioned photo down, then remove the other one.
   await ed.getByTestId('gallery-down').first().click();
   await expect.poll(async () => (await read())[1].path, { timeout: 20_000 }).toBe(first[0].path);
+  // Wait until the editor shows the new order too (the other photo, with its caption, is first now).
+  await expect(ed.getByTestId('gallery-caption').first()).toHaveValue(`Projector ${RUN}`, { timeout: 20_000 });
+  await expect(ed.getByTestId('gallery-remove').first()).toBeEnabled();
   await ed.getByTestId('gallery-remove').first().click();
   await expect(ed).toHaveAttribute('data-count', '1', { timeout: 20_000 });
   expect((await read()).map((g) => g.path)).toEqual([first[0].path]);

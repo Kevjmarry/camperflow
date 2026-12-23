@@ -121,7 +121,8 @@ test.describe('editor (211)', () => {
 
     // Rewritten: shows in the e-mail at once, then saved and translated (the locked line kept).
     await box.fill('Ahoj {customer_name},\n\nžiaľ, termín je obsadený.\n\n⟦Your note⟧\n\nS pozdravom\n{company_name}');
-    await expect(body.getByTestId('gm-text')).toContainText('Ahoj Jana Nováková,');
+    // Slovak greeting (216): "p. {surname}" in place of the full name.
+    await expect(body.getByTestId('gm-text')).toContainText('Ahoj p. Nováková,');
     await expect(body.getByTestId('gm-text')).toContainText('S pozdravom');
     await expect.poll(row, { timeout: 30_000 }).toMatchObject({
       body_sk: 'Ahoj {customer_name},\n\nžiaľ, termín je obsadený.\n\n[[note]]\n\nS pozdravom\n{company_name}',
