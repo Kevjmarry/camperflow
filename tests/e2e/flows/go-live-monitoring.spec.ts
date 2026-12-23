@@ -60,8 +60,9 @@ test('pages load without Sentry traffic when no DSN is set', async ({ page }) =>
   const errors: string[] = [];
   page.on('request', (r) => { if (/sentry\.io|ingest\.(us|de)\.sentry/.test(r.url())) sentryCalls.push(r.url()); });
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/en/staff/login');
-  await expect(page.locator('input[type="email"]').first()).toBeVisible({ timeout: 30_000 });
+  // CI is signed in (staff storage state), so use a staff page and the public widget.
+  await page.goto('/en/staff/bookings');
+  await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
   await page.goto(`/en/widget/${DEMO_COMPANY_ID}`);
   await page.waitForLoadState('networkidle').catch(() => {});
   expect(sentryOptions.enabled).toBe(false); // previews/CI have no DSN
@@ -105,9 +106,12 @@ test('Sentry scrubber removes personal data', () => {
 
 // Next.js 16.5 needs a root layout for the redirect-only pages; they live in
 // app/(redirects)/ now. The URLs must still redirect into a locale.
+// Checked on the redirect response itself (a signed-in page load of / moves on to staff pages).
 test('/ and /guest still redirect into a locale', async ({ page }) => {
-  await page.goto('/');
-  await expect(page).toHaveURL(/\/(en|sk|cs|pl|de)(\/|$|\?)/);
-  await page.goto('/guest');
-  await expect(page).toHaveURL(/\/(en|sk|cs|pl|de)\/guest/);
+  const root = await page.request.get('/', { maxRedirects: 0 });
+  expect([301, 302, 303, 307, 308]).toContain(root.status());
+  expect(root.headers()['location']).toMatch(/\/(en|sk|cs|pl|de)(\/|$|\?)/);
+  const guest = await page.request.get('/guest', { maxRedirects: 0 });
+  expect([301, 302, 303, 307, 308]).toContain(guest.status());
+  expect(guest.headers()['location']).toMatch(/\/(en|sk|cs|pl|de)\/guest/);
 });

@@ -34,7 +34,7 @@ for (const p of PAGES) {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(p.path);
-    await page.waitForLoadState('networkidle').catch(() => { /* long-polling pages */ });
+    await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => { /* long-polling pages */ });
     if (p.ready) await p.ready(page);
     await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });
 

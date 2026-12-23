@@ -830,6 +830,7 @@ setDateFrom('');
                 <label style={filterLabelStyle}>{t("sort.label")}</label>
                 <select
                   className="input"
+                  aria-label={t("sort.label")}
                   value={sortBy}
                   onChange={e => setSortBy(e.target.value)}
                   style={selectStyle}
@@ -849,6 +850,7 @@ setDateFrom('');
                 <label style={filterLabelStyle}>{t("filter.statusLabel")}</label>
                 <select
                   className="input"
+                  aria-label={t("filter.statusLabel")}
                   value={statusFilter}
                   onChange={e => setStatusFilter(e.target.value)}
                   style={selectStyle}
@@ -867,6 +869,7 @@ setDateFrom('');
                   <label style={filterLabelStyle}>{t("filter.vehicleLabel")}</label>
                   <select
                     className="input"
+                    aria-label={t("filter.vehicleLabel")}
                     value={vehicleFilter}
                     onChange={e => setVehicleFilter(e.target.value)}
                     style={selectStyle}
