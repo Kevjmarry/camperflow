@@ -9,7 +9,7 @@ const LOCALE = 'en';
 test('extra balance settings fold away until asked for', async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch {} });
   await page.goto(`/${LOCALE}/staff/company#reminders`);
-  await expect(page.getByTestId('company-tab-reminders')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
+  await expect(page.getByTestId('company-tab-payments')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
   await expect(page.getByTestId('company-form-fields')).not.toHaveAttribute('disabled', { timeout: 60_000 });
 
   // The WhatsApp reminder texts moved to Guest messages (2026-12-23).

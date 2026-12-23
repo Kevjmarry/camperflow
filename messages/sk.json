@@ -2359,7 +2359,8 @@
     "tabs": {
       "company": "Spoločnosť",
       "rules": "Pravidlá prenájmu",
-      "reminders": "Pripomienky a správy",
+      "payments": "Platby",
+      "instant": "Okamžitá rezervácia",
       "documents": "Z vašich dokumentov",
       "advanced": "Rozšírené"
     },
@@ -4263,7 +4264,7 @@
     "noWhatsapp": "Bez WhatsAppu: e-mail alebo hovor",
     "address": "Adresa: {address}",
     "paymentNote": {
-      "own_invoice": "Výzva na úhradu nebola vytvorená: je zapnuté „Faktúry posielame sami“ (Nastavenia spoločnosti → Pripomienky a správy → Platby hostí).",
+      "own_invoice": "Výzva na úhradu nebola vytvorená: je zapnuté „Faktúry posielame sami“ (Nastavenia spoločnosti → Platby → Platby hostí).",
       "no_price": "Výzva na úhradu nebola vytvorená: rezervácia nemá cenu. Doplňte cenu v rezervácii a tam pošlite výzvu na prvú platbu.",
       "failed": "Výzvu na prvú platbu sa nepodarilo vytvoriť. Vytvorte ju v rezervácii (Platby).",
       "not_emailed": "Výzva na prvú platbu je vytvorená, ale nebola poslaná e-mailom (e-mail s výzvou na platbu je vypnutý alebo chýba e-mail hosťa)."
@@ -7862,8 +7863,8 @@
         "words": "bez schválenia"
       },
       "reminders": {
-        "title": "Pripomienky",
-        "words": "doplatok dni pred príchodom vrátenie whatsapp"
+        "title": "Termín doplatku",
+        "words": "doplatok dni pred vyzdvihnutím celá suma faktúra pripomienka"
       },
       "dataExport": {
         "title": "Export údajov",

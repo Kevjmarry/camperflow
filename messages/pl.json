@@ -2359,7 +2359,8 @@
     "tabs": {
       "company": "Firma",
       "rules": "Zasady wynajmu",
-      "reminders": "Przypomnienia i wiadomości",
+      "payments": "Płatności",
+      "instant": "Natychmiastowa rezerwacja",
       "documents": "Z Twoich dokumentów",
       "advanced": "Zaawansowane"
     },
@@ -4263,7 +4264,7 @@
     "noWhatsapp": "Bez WhatsAppa: e-mail lub telefon",
     "address": "Adres: {address}",
     "paymentNote": {
-      "own_invoice": "Nie utworzono wezwania do zapłaty: włączone jest „Wysyłamy własne faktury” (Ustawienia firmy → Przypomnienia i wiadomości → Płatności gości).",
+      "own_invoice": "Nie utworzono wezwania do zapłaty: włączone jest „Wysyłamy własne faktury” (Ustawienia firmy → Płatności → Płatności gości).",
       "no_price": "Nie utworzono wezwania do zapłaty: rezerwacja nie ma ceny. Dodaj cenę w rezerwacji i tam wyślij wezwanie do pierwszej płatności.",
       "failed": "Nie udało się utworzyć wezwania do pierwszej płatności. Utwórz je w rezerwacji (Płatności).",
       "not_emailed": "Wezwanie do pierwszej płatności zostało utworzone, ale nie wysłane e-mailem (e-mail z wezwaniem do zapłaty jest wyłączony albo brak e-maila gościa)."
@@ -7862,8 +7863,8 @@
         "words": "bez zatwierdzenia"
       },
       "reminders": {
-        "title": "Przypomnienia",
-        "words": "dopłata dni przed przyjazdem zwrot whatsapp"
+        "title": "Termin dopłaty",
+        "words": "dopłata dni przed odbiorem cała kwota faktura przypomnienie"
       },
       "dataExport": {
         "title": "Eksport danych",

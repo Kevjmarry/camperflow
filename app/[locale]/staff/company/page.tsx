@@ -13,14 +13,15 @@ import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection"
 import PaymentSettings from "@/components/staff/company/PaymentSettings";
 import InstantBookingSettings from "@/components/staff/company/InstantBookingSettings";
 import DataExportSection from "@/components/staff/company/DataExportSection";
-import EmailSenderSettings from "@/components/staff/company/EmailSenderSettings";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
 import LocationsSettings from "@/components/staff/LocationsSettings";
 import { useConfirm } from "@/components/ui/useConfirm";
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
-const COMPANY_TABS = ['company', 'rules', 'reminders', 'advanced'] as const; // documents live in Terms & contracts
+// Settings audit fix 4 (2026-12-23): Payments and Instant booking got their own tabs; the e-mail sender
+// moved to Guest messages and the old Reminders & messages tab is gone (#tab-reminders opens Payments).
+const COMPANY_TABS = ['company', 'rules', 'payments', 'instant', 'advanced'] as const; // documents live in Terms & contracts
 type CompanyTab = (typeof COMPANY_TABS)[number];
 
 // Everything the page's one Save writes (Epic setup items 10–12). Saving writes only what changed
@@ -56,10 +57,10 @@ const FIELD_TAB: Record<keyof CompanyForm | keyof CompanyFlags, CompanyTab> = {
   name: 'company', logo_url: 'company', primary_color: 'company', secondary_color: 'company', address: 'company',
   email: 'company', registration_id: 'company', vat_id: 'company', map_link: 'company',
   contract_pickup_place: 'rules', pickup_time: 'rules', dropoff_time: 'rules', company_timezone: 'rules',
-  final_payment_due_days: 'reminders', final_payment_urgent_days: 'reminders', custom_payment_reminder_days: 'reminders',
-  final_payment_reminders_enabled: 'reminders',
+  final_payment_due_days: 'payments', final_payment_urgent_days: 'payments', custom_payment_reminder_days: 'payments',
+  final_payment_reminders_enabled: 'payments',
 };
-const SECTION_TAB: Record<string, CompanyTab> = { payments: 'reminders', 'driver-requirements': 'rules', 'id-photos': 'rules', 'guest-slots': 'rules' };
+const SECTION_TAB: Record<string, CompanyTab> = { payments: 'payments', 'instant-booking': 'instant', 'driver-requirements': 'rules', 'id-photos': 'rules', 'guest-slots': 'rules' };
 
 export default function CompanySettingsPage() {
   const { locale } = useParams<{ locale: string }>();
@@ -295,6 +296,7 @@ export default function CompanySettingsPage() {
       // The old Documents tab (and #import) became Terms & contracts → Your documents.
       // In-app move, not a full reload: a reload while the sign-in is still restoring lost it on WebKit.
       if (id === 'import' || id === 'tab-documents') { router.replace(`/${locale}/staff/settings/terms#documents`); return; }
+      if (id === 'tab-reminders') { setTab('payments'); return; } // old tab (before 2026-12-23)
       const named = id.startsWith('tab-') ? id.slice(4) : '';
       if ((COMPANY_TABS as readonly string[]).includes(named)) { setTab(named as CompanyTab); return; }
       let tries = 0;
@@ -553,7 +555,7 @@ export default function CompanySettingsPage() {
             </a>
           </div>
 
-          {/* Tabs: company details, rental rules (incl. sites), reminders, advanced */}
+          {/* Tabs: company details, rental rules (incl. sites), payments, instant booking, advanced */}
           <div role="tablist" data-testid="company-tabs" style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", borderBottom: "1px solid rgb(var(--border))", paddingBottom: "var(--space-2)" }}>
             {COMPANY_TABS.filter((k) => k !== 'advanced' || isRealAdmin).map((k) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} data-testid={`company-tab-${k}`}
@@ -814,17 +816,17 @@ export default function CompanySettingsPage() {
 
             </div>
 
-            <div data-tab="reminders" style={tabStyle('reminders')}>
-            {/* E-mails from the company's own address (217): saves on its own */}
-            {company?.id && <EmailSenderSettings isAdmin={isAdmin} />}
-            {/* Guest payments (migrations 161/162): saves on its own */}
+            <div data-tab="instant" style={tabStyle('instant')}>
+            {/* Instant booking with a deposit (migration 189): joins the page's one Save */}
+            {company?.id && <InstantBookingSettings companyId={company.id} isAdmin={isAdmin} locale={locale} />}
+            </div>
+
+            <div data-tab="payments" style={tabStyle('payments')}>
+            {/* Guest payments (migrations 161/162): joins the page's one Save */}
             {company?.id && <PaymentSettings companyId={company.id} isAdmin={isAdmin} onEnabledChange={setPaymentsOn}
               balanceDays={/^\d+$/.test(formData.final_payment_due_days.trim()) ? parseInt(formData.final_payment_due_days, 10) : null}
               payInFullDays={/^\d+$/.test(formData.final_payment_urgent_days.trim()) ? parseInt(formData.final_payment_urgent_days, 10) : null} />}
-            {/* Instant booking with a deposit (migration 189): joins the page's one Save */}
-            {company?.id && <InstantBookingSettings companyId={company.id} isAdmin={isAdmin} locale={locale} />}
-
-            {/* Reminders */}
+            {/* Balance timing and the staff reminder to send the balance invoice */}
             <div id="reminders">
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
                 {t("reminders.title")}
@@ -935,7 +937,7 @@ export default function CompanySettingsPage() {
               </div>
             )}
 
-            {isAdmin && (tab === 'company' || tab === 'rules' || tab === 'reminders' || dirty) && (
+            {isAdmin && (tab === 'company' || tab === 'rules' || tab === 'payments' || tab === 'instant' || dirty) && (
               <div className="company-save-bar" data-testid="company-save-bar" data-dirty={dirty ? 'true' : 'false'}
                 style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-3)", padding: "var(--space-3) 0",
                   position: "sticky", zIndex: 5, background: "rgb(var(--surface))", borderTop: dirty ? "2px solid rgb(var(--brand))" : "1px solid rgb(var(--border))" }}>

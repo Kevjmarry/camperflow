@@ -14,7 +14,7 @@ test('Company page: no Billing section or extras pointer, and the balance-due se
   await expect(page.locator('#company-info')).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('a[href="/api/billing/portal"]')).toHaveCount(0);
   await expect(page.getByTestId('extras-pricing-link')).toHaveCount(0);
-  await page.getByTestId('company-tab-reminders').click();
+  await page.getByTestId('company-tab-payments').click();
   await expect(page.getByText('Balance due: days before pickup')).toBeVisible();
 });
 
@@ -76,7 +76,7 @@ test('the Company page is split into tabs; a change shows "Unsaved changes" and 
   await page.getByTestId('company-tab-rules').click();
   await expect(page.getByTestId('pickup-return')).toBeVisible();
   await expect(page.locator('#company-info')).toBeHidden();
-  await page.getByTestId('company-tab-reminders').click();
+  await page.getByTestId('company-tab-payments').click();
   await expect(page.locator('#reminders')).toBeVisible();
 
   await page.getByTestId('company-tab-company').click();

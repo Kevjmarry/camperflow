@@ -87,10 +87,10 @@ test('a wrong value on a hidden tab opens that tab and names the field', async (
 
 test('the open tab is kept in the address, so a reload stays on it', async ({ page }) => {
   await openCompany(page);
-  await page.getByTestId('company-tab-reminders').click();
-  await expect(page).toHaveURL(/#tab-reminders$/);
+  await page.getByTestId('company-tab-payments').click();
+  await expect(page).toHaveURL(/#tab-payments$/);
   await page.reload();
-  await expect(page.getByTestId('company-tab-reminders')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
+  await expect(page.getByTestId('company-tab-payments')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
 });
 
 test('leaving through a menu link with unsaved changes asks first', async ({ page }) => {

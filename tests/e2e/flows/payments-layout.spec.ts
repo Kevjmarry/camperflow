@@ -181,7 +181,7 @@ test('guest page: payments section fits the screen, matches the other sections, 
 test('company settings: payments section links, Enter key, card switch and layout', async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch {} });
   await page.goto(`/${LOCALE}/staff/company#payments`);
-  await expect(page.getByTestId('company-tab-reminders')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
+  await expect(page.getByTestId('company-tab-payments')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
   const s = page.getByTestId('payment-settings');
   await expect(s).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   await expect(s.getByTestId('pay-iban')).toHaveValue(IBAN);
@@ -200,7 +200,7 @@ test('company settings: payments section links, Enter key, card switch and layou
   await s.getByTestId('pay-first-due').fill('3');
   await s.getByTestId('pay-first-due').press('Enter');
   await expect(s.getByTestId('pay-msg')).toHaveText(/Saved/, { timeout: 15_000 });
-  await expect(page.getByTestId('company-tab-reminders')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('company-tab-payments')).toHaveAttribute('aria-selected', 'true');
 
   // Card switch (not saved): the staff-only cost warning and the Stripe button appear; the button is not pressed.
   await expect(s.getByTestId('pay-card-warning')).toBeVisible();
@@ -218,7 +218,7 @@ test('company settings: payments section links, Enter key, card switch and layou
   // "Change in Reminders" jumps to the Reminders section on the same tab.
   await s.getByTestId('pay-balance-note').getByRole('link').click();
   await expect(page.locator('#reminders')).toBeInViewport({ timeout: 10_000 });
-  await expect(page.getByTestId('company-tab-reminders')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByTestId('company-tab-payments')).toHaveAttribute('aria-selected', 'true');
   const v = await db.from('company_settings').select('payment_card_enabled').eq('id', DEMO_COMPANY_ID).single();
   expect(v.data!.payment_card_enabled).toBe(false);
 });

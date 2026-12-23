@@ -14,6 +14,7 @@ import { withOwnText, type EmailKey, type OwnTextValues } from '@/lib/guestMessa
 import { GUEST_MESSAGES, GUEST_MESSAGE_LOCALES, isGuestMessageLocale, type GuestMessageChannel, type GuestMessageKey, type GuestMessageLocale } from '@/lib/guestMessages/catalog'
 import { greetingName } from '@/lib/customers/names'
 import PickupReminderEmail from '@/components/staff/settings/PickupReminderEmail'
+import EmailSenderSettings from '@/components/staff/company/EmailSenderSettings'
 import { GuestPushSwitch, ReviewMessageSettings, WhatsAppReminderSettings, pushTypeOf, useMessageSettings } from '@/components/staff/guestMessages/MessageSettings'
 import { SWITCHABLE } from '@/lib/guestMessages/settings'
 
@@ -161,6 +162,9 @@ export default function GuestMessagesPage() {
                 </button>
               ))}
             </div>
+
+            {/* Who the guest e-mails come from (217; moved here from Company, 2026-12-23): saves on its own */}
+            {companyId && canEdit && <EmailSenderSettings isAdmin={canEdit} />}
 
             {CHANNELS.map((ch) => (
               <section key={ch} id={`messages-${ch}`} data-testid={`gm-group-${ch}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>

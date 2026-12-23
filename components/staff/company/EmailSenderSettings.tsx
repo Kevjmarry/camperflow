@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 
-// Company e-mail sender (migration 217), on Company settings → Reminders & messages: guest e-mails
+// Company e-mail sender (migration 217), at the top of Guest messages (moved 2026-12-23): guest e-mails
 // and offers can come from the company's own address once its domain is verified. Saves on its
 // own through /api/staff/company/email-sender (not the page's Save button).
 
