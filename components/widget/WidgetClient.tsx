@@ -263,7 +263,7 @@ export default function WidgetClient({
             setRangeSelection({ vehicleId, pickupDate, returnDate })
             setPrefill((p) => ({ vehicleId, pickupDate, returnDate, seq: (p?.seq ?? 0) + 1 }))
           }} />
-      ) : tlVehicles.length === 1 || phone ? (
+      ) : phone ? (
         <>
           {tlVehicles.length > 1 && (
             <label style={{ display: 'block', marginBottom: 12, fontSize: 13, fontWeight: 500, color: '#374151' }}>

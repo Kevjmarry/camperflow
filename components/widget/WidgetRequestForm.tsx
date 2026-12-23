@@ -312,19 +312,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           </button>
         )}
         {open && (
-          <span data-testid={testId} onClick={(e) => { e.preventDefault(); e.stopPropagation() }}
-            style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '6px 0', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', WebkitOverflowScrolling: 'touch' }}>
-            {list.map((g) => {
-              const caption = localName(g.caption_i18n ?? null, locale)
-              return (
-                <span key={g.path} data-testid={`${testId}-photo`} style={{ display: 'block', flex: '0 0 auto', width: 'min(260px, 75vw)', scrollSnapAlign: 'start' }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
-                  <img src={photoUrl(g.path)} alt={caption || ''} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 8, display: 'block' }} />
-                  {caption && <span data-testid={`${testId}-caption`} style={{ display: 'block', fontSize: 12, color: '#555', marginTop: 4 }}>{caption}</span>}
-                </span>
-              )
-            })}
-          </span>
+          <PhotoStrip list={list} testId={testId} photoUrl={photoUrl} locale={locale}
+            prevLabel={t('request.photoPrev')} nextLabel={t('request.photoNext')} />
         )}
       </span>
     )
@@ -1061,5 +1050,72 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       )}
       </aside>
     </form>
+  )
+}
+
+/** A swipeable photo row with visible ‹ › buttons and "2 / 6" (Cowork 2026-12-23: the scrollbar's
+ *  own arrows were easy to miss). Spans only, so it can sit inside a label. */
+function PhotoStrip({ list, testId, photoUrl, locale, prevLabel, nextLabel }: {
+  list: GalleryPhoto[]; testId: string; photoUrl: (path: string) => string; locale: string; prevLabel: string; nextLabel: string
+}) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [at, setAt] = useState(0)
+  // Controls only when some photos are out of view.
+  const [overflow, setOverflow] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const check = () => setOverflow(el.scrollWidth > el.clientWidth + 1)
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [list.length])
+  const step = (dir: 1 | -1) => {
+    const el = ref.current
+    if (!el) return
+    const item = el.firstElementChild as HTMLElement | null
+    const w = item ? item.getBoundingClientRect().width + 8 : el.clientWidth
+    el.scrollBy({ left: dir * w, behavior: 'smooth' })
+  }
+  const onScroll = () => {
+    const el = ref.current
+    const item = el?.firstElementChild as HTMLElement | null
+    if (!el || !item) return
+    const w = item.getBoundingClientRect().width + 8
+    const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2
+    setAt(atEnd ? list.length - 1 : Math.min(list.length - 1, Math.round(el.scrollLeft / w)))
+  }
+  const btn = (dir: 1 | -1, disabled: boolean, label: string, testSuffix: string) => (
+    <button type="button" aria-label={label} title={label} data-testid={`${testId}-${testSuffix}`} disabled={disabled}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); step(dir) }}
+      style={{ width: 32, height: 32, borderRadius: 999, border: '1px solid #d1d5db', background: '#fff', color: '#111827', fontSize: 18, lineHeight: 1,
+        cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.35 : 1, flexShrink: 0, fontFamily: 'inherit' }}>
+      {dir < 0 ? '‹' : '›'}
+    </button>
+  )
+  return (
+    <span style={{ display: 'block', minWidth: 0, width: '100%', maxWidth: '100%' }} onClick={(e) => { e.preventDefault(); e.stopPropagation() }}>
+      <span ref={ref} data-testid={testId} onScroll={onScroll}
+        style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '6px 0', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', WebkitOverflowScrolling: 'touch' }}>
+        {list.map((g) => {
+          const caption = localName(g.caption_i18n ?? null, locale)
+          return (
+            <span key={g.path} data-testid={`${testId}-photo`} style={{ display: 'block', flex: '0 0 auto', width: 'min(260px, 75vw)', scrollSnapAlign: 'start' }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
+              <img src={photoUrl(g.path)} alt={caption || ''} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+              {caption && <span data-testid={`${testId}-caption`} style={{ display: 'block', fontSize: 12, color: '#555', marginTop: 4 }}>{caption}</span>}
+            </span>
+          )
+        })}
+      </span>
+      {list.length > 1 && overflow && (
+        <span style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
+          {btn(-1, at <= 0, prevLabel, 'prev')}
+          <span data-testid={`${testId}-count`} aria-live="polite" style={{ fontSize: 13, color: '#374151', minWidth: 40, textAlign: 'center' }}>{at + 1} / {list.length}</span>
+          {btn(1, at >= list.length - 1, nextLabel, 'next')}
+        </span>
+      )}
+    </span>
   )
 }

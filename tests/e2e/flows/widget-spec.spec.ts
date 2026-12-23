@@ -127,6 +127,7 @@ test('the test link: banner, TEST request without e-mails, one-click delete', as
 });
 
 test('calendar pages month by month within the booking window', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); // the month calendar is the phone view (one van on desktop = timeline)
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleIds[0]}`);
   const months = page.getByTestId('widget-months');
   await expect(months).toBeVisible({ timeout: 60_000 });

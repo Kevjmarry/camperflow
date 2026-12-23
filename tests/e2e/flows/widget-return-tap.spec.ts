@@ -46,6 +46,7 @@ test.afterAll(async () => {
 });
 
 test('a pickup tap chooses the minimum stay and opens the form in place; later taps extend, never below the minimum', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); // month calendar (phone view)
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleId}`);
   await expect(page.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
   const run = await freeRun(page);
@@ -81,7 +82,7 @@ test('a pickup tap chooses the minimum stay and opens the form in place; later t
 
 test('mouse: hovering a later day previews the longer trip; the clear chip sits above the calendar', async ({ page, isMobile }) => {
   test.skip(isMobile, 'hover is for mouse screens');
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: 600, height: 900 }); // month calendar with a mouse (one van wider = timeline)
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleId}`);
   await expect(page.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('widget-clear-dates')).toHaveCount(0);

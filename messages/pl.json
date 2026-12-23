@@ -3553,7 +3553,9 @@
         "perWeek": "{amount} / tydzień"
       },
       "whatsIncludedPhotos": "Co jest w cenie · {count, plural, one {# zdjęcie} few {# zdjęcia} other {# zdjęć}}",
-      "onlyIn": "Tylko w pakiecie {name}"
+      "onlyIn": "Tylko w pakiecie {name}",
+      "photoPrev": "Poprzednie zdjęcie",
+      "photoNext": "Następne zdjęcie"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",

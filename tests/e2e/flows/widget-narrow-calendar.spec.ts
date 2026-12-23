@@ -99,12 +99,14 @@ test('phone width: one month at a time, paging works, and the next step is close
   await expect(page.locator('#wf-return')).toHaveValue(later);
 });
 
-test('desktop width: three months side by side, unchanged', async ({ page }) => {
-  await openWidget(page, 1280);
-  await expect(page.getByTestId('widget-calendar')).toHaveAttribute('data-shown', '3');
-  expect(await monthCount(page)).toBe(3);
-  // Side by side: all three month tops on one row.
-  const tops = await page.getByTestId('widget-months').evaluate((el) =>
-    Array.from(el.children).map((c) => Math.round(c.getBoundingClientRect().top)));
-  expect(new Set(tops).size).toBe(1);
+test('desktop width: a single van shows the timeline, like all vans (Kevin 2026-12-23)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleId}`);
+  await expect(page.getByTestId('widget-timeline')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('widget-calendar')).toHaveCount(0);
+});
+
+test('tablet width (600 px): still the month calendar, three months fit side by side only on wide screens', async ({ page }) => {
+  await openWidget(page, 600);
+  expect(await monthCount(page)).toBeGreaterThanOrEqual(1);
 });

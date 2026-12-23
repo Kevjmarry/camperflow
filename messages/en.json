@@ -3553,7 +3553,9 @@
         "perWeek": "{amount} / week"
       },
       "whatsIncludedPhotos": "What's included · {count, plural, one {# photo} other {# photos}}",
-      "onlyIn": "Only in {name}"
+      "onlyIn": "Only in {name}",
+      "photoPrev": "Previous photo",
+      "photoNext": "Next photo"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",

@@ -3553,7 +3553,9 @@
         "perWeek": "{amount} / týden"
       },
       "whatsIncludedPhotos": "Co je zahrnuto · {count, plural, one {# fotka} few {# fotky} other {# fotek}}",
-      "onlyIn": "Jen v balíčku {name}"
+      "onlyIn": "Jen v balíčku {name}",
+      "photoPrev": "Předchozí fotka",
+      "photoNext": "Další fotka"
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
     "pickReturn": "Teď klepněte na datum vrácení.",

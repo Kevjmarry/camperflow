@@ -86,7 +86,18 @@ test('timeline: hint, solid bar with the dates, bold day numbers, month in the c
   // The corner shows the month being looked at, which moved to the chosen dates.
   const month = new Date(`${from}T12:00:00Z`).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const monthBefore = new Date(Date.parse(`${from}T12:00:00Z`) - 5 * 86_400_000).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  await expect(page.getByTestId('timeline-month')).toHaveText(new RegExp(`^(${month}|${monthBefore})$`));
+  // The header names the month in the middle of the view (Cowork 2026-12-23), so up to ~3 weeks on.
+  const monthAfter = new Date(Date.parse(`${from}T12:00:00Z`) + 25 * 86_400_000).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  await expect(page.getByTestId('timeline-month')).toHaveText(new RegExp(`^(${month}|${monthBefore}|${monthAfter})$`));
+  // Month markers say "March 2027", never "Mar 27"; day numbers are big enough to read (14 px).
+  const markers = await page.getByTestId('timeline-month-marker').allTextContents();
+  expect(markers.length).toBeGreaterThan(0);
+  for (const m of markers) expect(m).toMatch(/^[A-Za-z]+ \d{4}$/);
+  await expect(page.getByTestId('timeline-day-number').first()).toHaveCSS('font-size', '14px');
+  // Chrome draws the thick custom scrollbar only when scrollbar-color is not set.
+  if (test.info().project.name.includes('chromium')) {
+    await expect(tl).toHaveCSS('scrollbar-color', 'auto');
+  }
 
   await expect(page.getByTestId('widget-pick-start')).toHaveCount(0);
   const chosen = page.getByTestId('widget-chosen');

@@ -67,11 +67,13 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   const [mounted, setMounted] = useState(false)
   // First day visible to the right of the van names: its month and year stay shown in the corner.
   const [firstVisible, setFirstVisible] = useState(DAYS_BACK)
+  const [visibleDays, setVisibleDays] = useState(21)
   // Where the scroll is, for the ‹ › week buttons (off at either end).
   const [atStart, setAtStart] = useState(false)
   const [atEnd, setAtEnd] = useState(false)
   const readScroll = (el: HTMLDivElement) => {
     setFirstVisible(Math.floor(el.scrollLeft / PX_PER_DAY))
+    setVisibleDays(Math.max(1, Math.floor((el.clientWidth - LEFT_COL_PX) / PX_PER_DAY)))
     setAtStart(el.scrollLeft <= 1)
     setAtEnd(el.scrollLeft >= el.scrollWidth - el.clientWidth - 1)
   }
@@ -150,7 +152,8 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
       if (off >= TOTAL_DAYS) break
       if (off >= 0) {
         monthMarkers.push({
-          label: new Date(firstMs).toLocaleDateString(locale, { month: 'short', year: '2-digit', timeZone: companyTimezone }),
+          // Month name and full year ("Mar 2027"), never "Mar 27" (read as 27 March, Cowork 2026-12-23).
+          label: new Date(firstMs).toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: companyTimezone }),
           leftPct: (off / TOTAL_DAYS) * 100,
         })
       }
@@ -188,7 +191,9 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   const selStart = rangeSelection ? findDayIndex(rangeSelection.pickupDate) : -1
   const selEnd = rangeSelection?.returnDate ? findDayIndex(rangeSelection.returnDate) : selStart
   const dayLabel = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
-  const visibleMonth = new Date(windowStart.getTime() + (Math.min(TOTAL_DAYS - 1, Math.max(0, firstVisible)) + 0.5) * 86_400_000)
+  // The month in the middle of the view (the one that fills most of it), not the first column's.
+  const midDay = firstVisible + Math.floor(visibleDays / 2)
+  const visibleMonth = new Date(windowStart.getTime() + (Math.min(TOTAL_DAYS - 1, Math.max(0, midDay)) + 0.5) * 86_400_000)
     .toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: companyTimezone })
 
   return (
@@ -203,10 +208,14 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
           color: rgb(var(--wt-text)); font-size: 22px; line-height: 1; cursor: pointer; padding: 0; }
         .wt-nav:hover:not(:disabled), .wt-nav:focus-visible { color: rgb(var(--wt-brand)); border-color: rgb(var(--wt-brand)); }
         .wt-nav:disabled { opacity: 0.35; cursor: default; }
-        .wt-scroll { scrollbar-width: auto; scrollbar-color: rgb(var(--wt-muted) / 0.55) transparent; }
-        .wt-scroll::-webkit-scrollbar { height: 12px; }
-        .wt-scroll::-webkit-scrollbar-track { background: rgb(var(--wt-muted) / 0.08); border-radius: 6px; }
-        .wt-scroll::-webkit-scrollbar-thumb { background: rgb(var(--wt-muted) / 0.55); border-radius: 6px; }
+        /* Chrome/Edge ignore the ::-webkit-scrollbar rules when scrollbar-color is set (thin pale bar,
+           Cowork 2026-12-23), so the standard properties are only for browsers without them (Firefox). */
+        @supports not selector(::-webkit-scrollbar) {
+          .wt-scroll { scrollbar-width: auto; scrollbar-color: rgb(var(--wt-muted) / 0.75) rgb(var(--wt-muted) / 0.10); }
+        }
+        .wt-scroll::-webkit-scrollbar { height: 14px; }
+        .wt-scroll::-webkit-scrollbar-track { background: rgb(var(--wt-muted) / 0.12); border-radius: 7px; }
+        .wt-scroll::-webkit-scrollbar-thumb { background: rgb(var(--wt-muted) / 0.75); border-radius: 7px; border: 2px solid transparent; background-clip: padding-box; min-width: 60px; }
         .wt-scroll::-webkit-scrollbar-thumb:hover { background: rgb(var(--wt-brand)); }
       `}</style>
       <div data-testid="timeline-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, padding: '6px 4px' }}>
@@ -237,13 +246,16 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
             {monthMarkers.map(({ label, leftPct }) => (
               <div
                 key={label}
+                data-testid="timeline-month-marker"
                 style={{
                   position: 'absolute',
                   left: `${leftPct}%`,
-                  fontSize: 11,
+                  fontSize: 12,
+                  fontWeight: 600,
                   color: 'rgb(var(--wt-muted))',
                   whiteSpace: 'nowrap',
                   userSelect: 'none',
+                  textTransform: 'capitalize',
                 }}
               >
                 {label}
@@ -255,19 +267,19 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
         {/* Day numbers row */}
         <div style={{ display: 'flex', marginBottom: 2 }}>
           <div style={{ width: LEFT_COL_PX, flexShrink: 0, position: 'sticky', left: 0, zIndex: 4, background: 'rgb(var(--wt-surface))' }} />
-          <div style={{ flex: 1, position: 'relative', height: 18 }}>
+          <div style={{ flex: 1, position: 'relative', height: 22 }}>
             {dayMarkers.map(({ label, leftPx, isToday, day }) => {
               const chosen = selStart >= 0 && (day === selStart || day === selEnd)
               return (
               <div
                 key={leftPx}
-                data-testid={chosen ? 'timeline-day-chosen' : undefined}
+                data-testid={chosen ? 'timeline-day-chosen' : isToday ? 'timeline-day-today' : 'timeline-day-number'}
                 style={{
                   position: 'absolute',
                   left: leftPx,
                   transform: 'translateX(-50%)',
-                  fontSize: isToday || chosen ? 13 : 12,
-                  lineHeight: '18px',
+                  fontSize: isToday || chosen ? 16 : 14,
+                  lineHeight: '22px',
                   fontWeight: isToday || chosen ? 700 : undefined,
                   color: chosen ? 'rgb(var(--wt-select, 15 23 42))' : isToday ? 'rgb(var(--wt-brand-text, var(--wt-brand)))' : 'rgb(var(--wt-muted))',
                   userSelect: 'none',
