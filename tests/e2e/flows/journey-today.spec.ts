@@ -29,6 +29,7 @@ const plus = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`)
 let db: SupabaseClient;
 let vehicleId = '';
 let from = '';
+let windowDays = 530; // the widget's booking window (176): later days show as taken
 let pkg = '';
 let part = '';
 let linkPath = '';
@@ -62,7 +63,8 @@ function png(): Buffer {
 test.beforeAll(async () => {
   ({ client: db } = await demoStaffClient()); // aborts unless the user is in a demo company
   const { data: s } = await db.from('company_settings')
-    .select('widget_public_enabled, booking_requests_enabled, widget_show_prices, widget_vehicle_ids').eq('id', DEMO_COMPANY_ID).single();
+    .select('widget_public_enabled, booking_requests_enabled, widget_show_prices, widget_vehicle_ids, widget_booking_months').eq('id', DEMO_COMPANY_ID).single();
+  windowDays = Number(s!.widget_booking_months ?? 18) * 30 - 10;
   original = { widget_public_enabled: s!.widget_public_enabled, booking_requests_enabled: s!.booking_requests_enabled, widget_show_prices: s!.widget_show_prices };
   const listed = (s!.widget_vehicle_ids ?? []) as string[];
   let q = db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).eq('lifecycle_status', 'active').order('name').limit(1);
@@ -108,8 +110,9 @@ test.beforeAll(async () => {
   // Dates where 2 nights are below the minimum, priced, and free.
   const { data: raw } = await db.rpc('get_widget_pricing', { p_company_id: DEMO_COMPANY_ID });
   const pricing = raw as PricingData;
-  const offset = 400 + (Math.floor(Date.now() / 60_000) % 120);
-  for (let day = offset; day < offset + 200 && !from; day += 3) {
+  // Inside the booking window (176): days after it show as taken and the request can't be sent.
+  const offset = Math.max(30, windowDays - 260) + (Math.floor(Date.now() / 60_000) % 60);
+  for (let day = offset; day + 6 < windowDays && !from; day += 3) {
     const short = quote(pricing, { vehicleId, pickupDate: ahead(day), returnDate: ahead(day + 2) });
     const long = quote(pricing, { vehicleId, pickupDate: ahead(day), returnDate: ahead(day + 6) });
     if (!short.ok && short.reason === 'min_stay' && long.ok) from = ahead(day);

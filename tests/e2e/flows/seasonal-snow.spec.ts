@@ -23,6 +23,11 @@ test('the dates, in Bratislava time, every year', () => {
   expect(snowSeasonActive(new Date(Date.UTC(2026, 11, 20, 22, 30)))).toBe(false);
 });
 
+// The install banner would cover the bottom navigation on phones: dismissed, as in the other staff tests.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } });
+});
+
 test('?snow=on shows one fixed canvas behind the content that never blocks clicks (staff page)', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/operations?snow=on`);
   const snow = page.getByTestId('seasonal-snow');

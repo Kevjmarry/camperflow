@@ -27,7 +27,7 @@
   --muted: 94 107 128; /* a11y: 4.5:1 on light tints */
   
   /* State Colors */
-  --success: 21 128 61; /* a11y: #15803d, readable as text on light tints */
+  --success: 22 101 52; /* a11y: #166534, 4.5:1+ as text on its own 0.12 tint (#15803d was 4.27) */
   --warning: 154 52 18; /* a11y: #9a3412, readable as text on its light tints too */
   --error: 185 28 28; /* a11y */
   --danger: 185 28 28; /* a11y */

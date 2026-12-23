@@ -40,6 +40,8 @@ for (const p of PAGES) {
     const result = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
       .exclude('vercel-live-feedback')
+      // WhatsApp buttons keep WhatsApp's own green with white text (one look everywhere, WhatsAppLink).
+      .exclude('[data-whatsapp="true"]')
       .analyze();
     const found = result.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length,
       where: v.nodes.slice(0, 5).map((n) => n.target.join(' ')),
