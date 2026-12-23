@@ -1821,6 +1821,8 @@
     "beforeYouArrive0": "Dajte nám vedieť váš odhadovaný čas príchodu",
     "beforeYouArrive1": "Doprajte si dostatok času; odovzdanie trvá približne 1 hodinu",
     "beforeYouArrive2": "Ak záloha nebola uhradená bankovým prevodom, musí byť zaplatená v hotovosti",
+    "beforeYouArriveDepositTransfer": "Kauciu prosím uhraďte bankovým prevodom pred prevzatím. Ak ešte nie je pripísaná, môžete ju zaplatiť pri prevzatí naskenovaním platobného QR kódu vo vašej bankovej aplikácii.",
+    "beforeYouArriveDepositHandover": "Kaucia sa platí pri prevzatí.",
     "navigate": "Navigovať",
     "stepsTitle": "Kroky prevzatia",
     "moreDetails": "Viac informácií"

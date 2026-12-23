@@ -1821,6 +1821,8 @@
     "beforeYouArrive0": "Teilen Sie uns Ihre voraussichtliche Ankunftszeit mit",
     "beforeYouArrive1": "Planen Sie ausreichend Zeit ein; die Übergabe dauert etwa 1 Stunde",
     "beforeYouArrive2": "Falls Ihre Kaution nicht per Überweisung beglichen wurde, ist sie in bar zu zahlen",
+    "beforeYouArriveDepositTransfer": "Bitte überweisen Sie die Kaution vor der Abholung. Ist sie noch nicht eingegangen, können Sie sie bei der Abholung bezahlen, indem Sie den Zahlungs-QR-Code mit Ihrer Banking-App scannen.",
+    "beforeYouArriveDepositHandover": "Die Kaution wird bei der Abholung bezahlt.",
     "navigate": "Navigieren",
     "stepsTitle": "Abholschritte",
     "moreDetails": "Weitere Details"

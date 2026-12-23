@@ -1821,6 +1821,8 @@
     "beforeYouArrive0": "Poinformuj nas o szacowanym czasie przyjazdu",
     "beforeYouArrive1": "Zaplanuj wystarczająco dużo czasu — przekazanie trwa około 1 godziny",
     "beforeYouArrive2": "Jeśli kaucja nie została wpłacona przelewem, musi być opłacona gotówką",
+    "beforeYouArriveDepositTransfer": "Prosimy wpłacić kaucję przelewem przed odbiorem. Jeśli jeszcze nie dotarła, można ją zapłacić przy odbiorze, skanując kod QR płatności w aplikacji bankowej.",
+    "beforeYouArriveDepositHandover": "Kaucję płaci się przy odbiorze.",
     "navigate": "Nawiguj",
     "stepsTitle": "Kroki odbioru",
     "moreDetails": "Więcej szczegółów"

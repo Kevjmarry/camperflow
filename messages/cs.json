@@ -1821,6 +1821,8 @@
     "beforeYouArrive0": "Dejte nám vědět svůj odhadovaný čas příjezdu",
     "beforeYouArrive1": "Vyhraďte si dostatek času; předání trvá přibližně 1 hodinu",
     "beforeYouArrive2": "Pokud záloha nebyla zaplacena bankovním převodem, musí být zaplacena v hotovosti",
+    "beforeYouArriveDepositTransfer": "Kauci prosím uhraďte bankovním převodem před převzetím. Pokud ještě nedorazila, můžete ji zaplatit při převzetí naskenováním platebního QR kódu ve své bankovní aplikaci.",
+    "beforeYouArriveDepositHandover": "Kauce se platí při převzetí.",
     "navigate": "Navigovat",
     "stepsTitle": "Kroky při vyzvednutí",
     "moreDetails": "Více informací"

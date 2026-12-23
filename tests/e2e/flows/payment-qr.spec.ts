@@ -11,13 +11,14 @@ import { createTestBooking, type TestBooking } from '../fixtures/checklist-data'
 
 const LOCALE = 'en';
 const IBAN = 'SK3112000000198742637541'; // a valid example IBAN (mod-97)
-const SETTINGS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, deposit_method, deposit_amount';
+const SETTINGS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, deposit_method, deposit_amount, before_arrival_info, guest_content_i18n';
 
 let db: SupabaseClient;
 let tb: TestBooking | null = null;
 let original: Record<string, unknown> | null = null;
 let depositNumber = '';
 let bookingNumber = '';
+let token = '';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -26,13 +27,18 @@ test.beforeAll(async () => {
   const { data: s, error } = await db.from('company_settings').select(SETTINGS).eq('id', DEMO_COMPANY_ID).single();
   expect(error).toBeNull();
   original = s as Record<string, unknown>;
+  // The guest pickup page's default "Before you arrive" list shows only without the company's own text.
+  const i18n = { ...((original.guest_content_i18n as Record<string, Record<string, unknown>>) ?? {}) };
+  for (const k of Object.keys(i18n)) i18n[k] = { ...i18n[k], before_arrival_info: null };
   expect((await db.from('company_settings').update({
+    before_arrival_info: null, guest_content_i18n: i18n,
     payments_enabled: true, payment_iban: IBAN, payment_bic: 'TATRSKBX', payment_account_name: 'Alpine Demo QR',
     deposit_method: 'transfer', deposit_amount: 1000,
   }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
   tb = await createTestBooking(db); // far-future, confirmed, with handover + return checklists
-  const b = await db.from('bookings').select('booking_number').eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID).single();
+  const b = await db.from('bookings').select('booking_number, guest_access_token').eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID).single();
   bookingNumber = b.data!.booking_number as string;
+  token = b.data!.guest_access_token as string;
   const dep = await db.rpc('create_payment_request', { p_booking_id: tb.bookingId, p_kind: 'deposit', p_amount: 1000, p_due_date: null, p_method: 'transfer', p_note: null });
   expect(dep.error).toBeNull();
   const row = await db.from('booking_payments').select('number').eq('booking_id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID).eq('kind', 'deposit').single();
@@ -94,4 +100,22 @@ test('booking page: the open transfer request has the button; once paid it is go
   await page.reload();
   await expect(row).toHaveAttribute('data-status', 'paid', { timeout: 60_000 });
   await expect(row.getByTestId(`payment-qr-${depositNumber}`)).toHaveCount(0);
+});
+
+test('guest pickup page: the default deposit line follows the deposit method (no "cash")', async ({ page }) => {
+  test.setTimeout(120_000);
+  const q = `code=${encodeURIComponent(bookingNumber)}&token=${token}`;
+  await page.goto(`/${LOCALE}/guest/pickup?${q}`);
+  await expect(page.getByText('Before you arrive', { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/scanning the payment QR code/)).toBeVisible();
+  await expect(page.getByText(/must be paid in cash/)).toHaveCount(0);
+  // Deposit at handover: the at-pickup line instead.
+  expect((await db.from('company_settings').update({ deposit_method: 'handover' }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  await page.reload();
+  await expect(page.getByText('The deposit is paid at pickup.', { exact: true })).toBeVisible({ timeout: 60_000 });
+  // No deposit: no line.
+  expect((await db.from('company_settings').update({ deposit_method: 'none' }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  await page.reload();
+  await expect(page.getByText('Before you arrive', { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/The deposit is paid at pickup|scanning the payment QR code/)).toHaveCount(0);
 });

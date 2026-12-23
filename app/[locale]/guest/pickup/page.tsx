@@ -227,9 +227,18 @@ export default async function GuestPickupPage({ params, searchParams }: PageProp
     ? guestInfo.important_before_pickup.split("\n").map((l) => l.trim()).filter(Boolean)
     : [];
 
+  // Default deposit line (2026-12-23): follows the company's deposit method (get_guest_payments, token-checked)
+  // instead of always saying "cash": transfer → before pickup or at pickup by payment QR; handover → at pickup; none → no line.
+  let depositMethod: string | null = null;
+  if (!guestInfo.before_arrival_info) {
+    const { data: gp } = await supabase.rpc("get_guest_payments", { p_code: code, p_token: token });
+    depositMethod = ((gp as { deposit?: { method?: string } | null } | null)?.deposit?.method) ?? null;
+  }
+  const depositLine = depositMethod === "transfer" ? t("beforeYouArriveDepositTransfer")
+    : depositMethod === "handover" ? t("beforeYouArriveDepositHandover") : null;
   const beforeArriveItems = guestInfo.before_arrival_info
     ? guestInfo.before_arrival_info.split("\n").map((l) => l.trim()).filter(Boolean)
-    : [t("beforeYouArrive0"), t("beforeYouArrive1"), t("beforeYouArrive2")];
+    : [t("beforeYouArrive0"), t("beforeYouArrive1"), ...(depositLine ? [depositLine] : [])];
 
   const parsed = guestInfo.pickup_info
     ? parsePickupInfo(guestInfo.pickup_info)
