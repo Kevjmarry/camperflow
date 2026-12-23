@@ -187,6 +187,8 @@ test('a custom request can be given more time and cancelled; the balance is requ
   await form.getByTestId('custom-send').click();
   const custom = box.locator('[data-testid="payment-row"][data-kind="custom"]');
   await expect(custom).toHaveCount(1, { timeout: 20_000 });
+  // The test booking has no guest e-mail: the box says the request was not e-mailed (Fejfar fix 2026-12-23).
+  await expect(box.getByTestId('payments-msg')).toContainText('not e-mailed');
 
   await custom.getByTestId('payment-edit').click();
   await box.getByTestId('payment-due').fill('2030-01-15');

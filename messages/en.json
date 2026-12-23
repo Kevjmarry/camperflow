@@ -6212,6 +6212,7 @@
     "customRequest": "Other amount…",
     "sendRequest": "Send request",
     "requestSent": "Payment request sent to the guest.",
+    "requestNotEmailed": "Payment request added. It was not e-mailed to the guest: the payment request e-mail is switched off, or the booking has no e-mail address. Share the payment details with the guest yourself.",
     "nothingNew": "Nothing new to request by your terms.",
     "saved": "Saved.",
     "receivedOk": "Marked received. The guest was thanked.",

@@ -6212,6 +6212,7 @@
     "customRequest": "Inna kwota…",
     "sendRequest": "Wyślij wezwanie",
     "requestSent": "Wezwanie do zapłaty wysłane do gościa.",
+    "requestNotEmailed": "Wezwanie do zapłaty dodane. Nie zostało wysłane gościowi e-mailem: e-mail z wezwaniem do zapłaty jest wyłączony albo rezerwacja nie ma adresu e-mail. Przekaż gościowi dane do płatności samodzielnie.",
     "nothingNew": "Według Twoich warunków nie ma nic nowego do wezwania.",
     "saved": "Zapisano.",
     "receivedOk": "Oznaczono jako otrzymane. Gość dostał podziękowanie.",

@@ -6212,6 +6212,7 @@
     "customRequest": "Jiná částka…",
     "sendRequest": "Poslat výzvu",
     "requestSent": "Výzva k úhradě byla poslána hostovi.",
+    "requestNotEmailed": "Výzva k úhradě je přidaná. Hostovi nebyla poslána e-mailem: e-mail s výzvou k platbě je vypnutý nebo rezervace nemá e-mailovou adresu. Platební údaje pošlete hostovi sami.",
     "nothingNew": "Podle vašich podmínek není co nového vyžádat.",
     "saved": "Uloženo.",
     "receivedOk": "Označeno jako přijaté. Host dostal poděkování.",

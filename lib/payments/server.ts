@@ -115,12 +115,14 @@ export async function requestNext(supabase: SupabaseClient, bookingId: string, s
     created.push(res.payment)
   }
   // One e-mail: the newest request lists every request still open (one total, one QR code).
+  // emailed: false when the payment request e-mail is switched off or the booking has no e-mail.
+  let emailed = false
   if (created.length) {
     const last = created[created.length - 1]
     const fresh = (await loadPaymentContext(supabase, bookingId)) ?? ctx
-    await emailPaymentRequest(supabase, fresh, fresh.payments.find((x) => x.id === last.id) ?? last, origin)
+    emailed = await emailPaymentRequest(supabase, fresh, fresh.payments.find((x) => x.id === last.id) ?? last, origin)
   }
-  return { ok: true as const, created }
+  return { ok: true as const, created, emailed }
 }
 
 export const guestPortalUrl = (origin: string, locale: string, code: string, token: string | null) =>

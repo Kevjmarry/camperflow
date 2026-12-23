@@ -6212,6 +6212,7 @@
     "customRequest": "Anderer Betrag…",
     "sendRequest": "Aufforderung senden",
     "requestSent": "Zahlungsaufforderung an den Gast gesendet.",
+    "requestNotEmailed": "Zahlungsaufforderung hinzugefügt. Sie wurde dem Gast nicht per E-Mail gesendet: Die E-Mail zur Zahlungsaufforderung ist ausgeschaltet oder die Buchung hat keine E-Mail-Adresse. Senden Sie dem Gast die Zahlungsdaten selbst.",
     "nothingNew": "Nach Ihren Bedingungen ist nichts Neues anzufordern.",
     "saved": "Gespeichert.",
     "receivedOk": "Als erhalten markiert. Der Gast hat eine Bestätigung bekommen.",

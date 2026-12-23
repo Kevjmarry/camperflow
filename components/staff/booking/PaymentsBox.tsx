@@ -73,7 +73,8 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   const money = (n: number, cur: string) => formatMoney(n, cur, lang)
   const errText = (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`) : t('errors.failed'))
 
-  const call = useCallback(async (url: string, body: unknown, okText: string) => {
+  // notEmailedText: shown instead of okText when the server says no e-mail went to the guest.
+  const call = useCallback(async (url: string, body: unknown, okText: string, notEmailedText?: string) => {
     setBusy(true); setMsg(null)
     try {
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -83,7 +84,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
         setMsg({ kind: 'error', text }); return false
       }
       if (Array.isArray(j.created) && j.created.length === 0) setMsg({ kind: 'ok', text: t('nothingNew') })
-      else setMsg({ kind: 'ok', text: okText })
+      else setMsg({ kind: 'ok', text: notEmailedText && j.emailed === false ? notEmailedText : okText })
       setOpen(null); setCustom(false); setVoucherForm(false); setVersion((v) => v + 1)
       return true
     } finally { setBusy(false) }
@@ -251,11 +252,11 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
         <div style={{ ...row, borderTop: live.length ? '1px solid rgb(var(--border))' : undefined, paddingTop: live.length ? 'var(--space-3)' : 0 }}>
           {enabled && !anyRequest && (
             <button type="button" className="btn btn-primary" disabled={busy} data-testid="payments-request-first"
-              onClick={() => void call('/api/staff/payments', { bookingId, stage: 'approval' }, t('requestSent'))}>{t('requestFirst')}</button>
+              onClick={() => void call('/api/staff/payments', { bookingId, stage: 'approval' }, t('requestSent'), t('requestNotEmailed'))}>{t('requestFirst')}</button>
           )}
           {enabled && anyRequest && !hasBalance && (
             <button type="button" className="btn" disabled={busy} data-testid="payments-request-balance"
-              onClick={() => void call('/api/staff/payments', { bookingId, stage: 'balance' }, t('requestSent'))}>{t('requestBalance')}</button>
+              onClick={() => void call('/api/staff/payments', { bookingId, stage: 'balance' }, t('requestSent'), t('requestNotEmailed'))}>{t('requestBalance')}</button>
           )}
           {enabled && (
             <button type="button" className="btn" disabled={busy} data-testid="payments-custom-toggle"
@@ -293,7 +294,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
       {custom && (
         <form style={{ ...row, alignItems: 'flex-end' }} data-testid="payments-custom-form" onSubmit={(e) => {
           e.preventDefault()
-          void call('/api/staff/payments', { bookingId, custom: { amount, dueDate: due || null, method, kind: customKind } }, t('requestSent'))
+          void call('/api/staff/payments', { bookingId, custom: { amount, dueDate: due || null, method, kind: customKind } }, t('requestSent'), t('requestNotEmailed'))
         }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
             {t('kindLabel')}
