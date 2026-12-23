@@ -1397,7 +1397,8 @@
           "waiting": "CamperFlow ju pošle automaticky {date}. Netreba nič robiť.",
           "firstUnpaid": "CamperFlow ju pošle {date}, keď bude prvá platba zaplatená. Ak bude vtedy ešte otvorená, dostanete upozornenie.",
           "notStarted": "Vyžiadajte prvú platbu pri tejto rezervácii (Platby vyššie); CamperFlow potom pošle žiadosť o doplatok sám."
-        }
+        },
+        "reviewEditLink": "Upraviť správu"
       },
       "payInFull": {
         "hint": "Rezervované {days} dní pred vyzdvihnutím. Vaše pravidlo: neskoré rezervácie platia celú sumu, takže nie je čo doplácať.",
@@ -6036,7 +6037,8 @@
     "notEnabledContact": "Tento doplnok nie je pre túto spoločnosť zapnutý. Ak ho chcete aktivovať, kontaktujte CamperFlow.",
     "reviewFunnel": {
       "title": "Získavanie recenzií",
-      "desc": "Po každom vrátení ukáže Prevádzka pripravenú správu cez WhatsApp so žiadosťou o spätnú väzbu, ktorú pošlete zo svojho telefónu. Spokojných hostí navedie k recenzii na Google."
+      "desc": "Po každom vrátení ukáže Prevádzka pripravenú správu cez WhatsApp so žiadosťou o spätnú väzbu, ktorú pošlete zo svojho telefónu. Spokojných hostí navedie k recenzii na Google.",
+      "editLink": "Text správy a odkaz na recenziu"
     },
     "widget": {
       "title": "Widget dostupnosti",

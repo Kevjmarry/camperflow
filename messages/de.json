@@ -1397,7 +1397,8 @@
           "waiting": "CamperFlow sendet sie automatisch am {date}. Nichts zu tun.",
           "firstUnpaid": "CamperFlow sendet sie am {date}, sobald die erste Zahlung bezahlt ist. Ist sie dann noch offen, erhalten Sie eine Benachrichtigung.",
           "notStarted": "Fordern Sie bei dieser Buchung die erste Zahlung an (Zahlungen oben); CamperFlow sendet die Restzahlungsanforderung dann selbst."
-        }
+        },
+        "reviewEditLink": "Nachricht bearbeiten"
       },
       "payInFull": {
         "hint": "{days} Tage vor der Abholung gebucht. Ihre Regel: Kurzfristige Buchungen zahlen den vollen Betrag, es gibt keinen Restbetrag.",
@@ -6036,7 +6037,8 @@
     "notEnabledContact": "Dieses Add-on ist für dieses Unternehmen nicht aktiviert. Kontaktieren Sie CamperFlow, um es zu aktivieren.",
     "reviewFunnel": {
       "title": "Bewertungs-Funnel",
-      "desc": "Nach jeder Rückgabe zeigt der Betrieb eine fertige WhatsApp-Nachricht mit der Bitte um Feedback, die Sie von Ihrem Handy senden. Zufriedene Gäste werden zu Ihrer Google-Bewertung geführt."
+      "desc": "Nach jeder Rückgabe zeigt der Betrieb eine fertige WhatsApp-Nachricht mit der Bitte um Feedback, die Sie von Ihrem Handy senden. Zufriedene Gäste werden zu Ihrer Google-Bewertung geführt.",
+      "editLink": "Nachrichtentext und Bewertungslink"
     },
     "widget": {
       "title": "Verfügbarkeits-Widget",

@@ -1397,7 +1397,8 @@
           "waiting": "CamperFlow wyśle ją automatycznie {date}. Nic nie trzeba robić.",
           "firstUnpaid": "CamperFlow wyśle ją {date}, gdy pierwsza płatność zostanie opłacona. Jeśli wtedy będzie jeszcze otwarta, dostaniesz powiadomienie.",
           "notStarted": "Poproś o pierwszą płatność przy tej rezerwacji (Płatności powyżej); CamperFlow wyśle potem prośbę o dopłatę sam."
-        }
+        },
+        "reviewEditLink": "Edytuj wiadomość"
       },
       "payInFull": {
         "hint": "Zarezerwowano {days} dni przed odbiorem. Twoja zasada: późne rezerwacje płacą całość, więc nie ma dopłaty do zafakturowania.",
@@ -6036,7 +6037,8 @@
     "notEnabledContact": "Ten dodatek nie jest włączony dla tej firmy. Skontaktuj się z CamperFlow, aby go aktywować.",
     "reviewFunnel": {
       "title": "Zbieranie opinii",
-      "desc": "Po każdym zwrocie Operacje pokazują gotową wiadomość WhatsApp z prośbą o opinię, którą wysyłasz ze swojego telefonu. Zadowolonych gości kieruje do wystawienia opinii w Google."
+      "desc": "Po każdym zwrocie Operacje pokazują gotową wiadomość WhatsApp z prośbą o opinię, którą wysyłasz ze swojego telefonu. Zadowolonych gości kieruje do wystawienia opinii w Google.",
+      "editLink": "Treść wiadomości i link do opinii"
     },
     "widget": {
       "title": "Widżet dostępności",

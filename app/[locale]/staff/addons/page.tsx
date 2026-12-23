@@ -224,6 +224,10 @@ export default function AddonsPage() {
                     <p style={{ fontSize: "14px", color: "rgb(var(--muted))", margin: 0, lineHeight: 1.5, maxWidth: "480px" }}>
                       {ta("reviewFunnel.desc")}
                     </p>
+                    {/* Settings audit fix 7: the text and review link are set in Guest messages. */}
+                    <a href={`/${locale}/staff/settings/messages#msg-wa_review_request`} data-testid="addons-review-messages-link" style={{ fontSize: "14px", color: "rgb(var(--brand))" }}>
+                      {ta("reviewFunnel.editLink")}
+                    </a>
                   </div>
                   <span style={{
                     flexShrink: 0,
