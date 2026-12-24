@@ -88,6 +88,7 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
 
   // "Make my contract template from this" (Your documents): open the draft made from the company's
   // own contract. Nothing is published until the manager previews it and clicks Publish.
+  const draftApplied = useRef(false)
   const applyDraft = useCallback((): boolean => {
     let draft: { body?: unknown; locale?: unknown; title?: unknown } | null = null
     try { draft = JSON.parse(sessionStorage.getItem('cf:contract-draft') ?? 'null'); sessionStorage.removeItem('cf:contract-draft') } catch { draft = null }
@@ -96,13 +97,15 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
     setVariant('individual'); setDocLocale(l)
     setTitle(typeof draft.title === 'string' ? draft.title.slice(0, 200) : '')
     setBody(draft.body); setProblems([]); setError(''); setMsg(t('draftLoaded'))
+    draftApplied.current = true
     requestAnimationFrame(() => document.getElementById('contracts')?.scrollIntoView({ block: 'start' }))
     return true
   }, [t])
 
   useEffect(() => {
     Promise.resolve().then(load).then((all) => {
-      if (!applyDraft()) openCurrent(all, 'individual', 'sk')
+      // A draft that arrived while this first load ran (same page) must not be wiped by it.
+      if (!applyDraft() && !draftApplied.current) openCurrent(all, 'individual', 'sk')
     })
   }, [load, openCurrent, applyDraft])
 
