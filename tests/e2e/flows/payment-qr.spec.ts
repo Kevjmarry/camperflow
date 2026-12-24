@@ -113,8 +113,8 @@ test('guest pickup page: the default deposit line follows the deposit method (no
   expect((await db.from('company_settings').update({ deposit_method: 'handover' }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
   await page.reload();
   await expect(page.getByText('The deposit is paid at pickup.', { exact: true })).toBeVisible({ timeout: 60_000 });
-  // No deposit: no line.
-  expect((await db.from('company_settings').update({ deposit_method: 'none' }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  // No deposit (no method and no amount): no line. A company amount with the method left at "none" still says "at pickup" (deposit-one-place.spec).
+  expect((await db.from('company_settings').update({ deposit_method: 'none', deposit_amount: null }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
   await page.reload();
   await expect(page.getByText('Before you arrive', { exact: true })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/The deposit is paid at pickup|scanning the payment QR code/)).toHaveCount(0);

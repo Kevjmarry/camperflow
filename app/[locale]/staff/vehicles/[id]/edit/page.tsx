@@ -705,7 +705,8 @@ export default function EditVehiclePage({
     );
   }
 
-  if (error || !vehicle) {
+  // Only a van that did not load replaces the page; a save error shows above the form, which stays.
+  if (!vehicle) {
     return (
       <PageContainer maxWidth="1400px">
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>

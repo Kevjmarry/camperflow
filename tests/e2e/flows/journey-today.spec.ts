@@ -112,7 +112,14 @@ test.beforeAll(async () => {
   const pricing = raw as PricingData;
   // Inside the booking window (176): days after it show as taken and the request can't be sent.
   const offset = Math.max(30, windowDays - 260) + (Math.floor(Date.now() / 60_000) % 60);
+  // Skip days the van is already booked (a day either side for turnaround): the busy demo company
+  // can have a booking there, and then the widget shows the dates as taken.
+  const { data: busy } = await db.from('bookings').select('pickup_at, return_at').eq('company_id', DEMO_COMPANY_ID)
+    .eq('vehicle_id', vehicleId).neq('status', 'cancelled').gte('return_at', new Date().toISOString());
+  const taken = (a: string, b: string) => (busy ?? []).some((x) =>
+    String(x.pickup_at).slice(0, 10) <= plus(b, 1) && String(x.return_at).slice(0, 10) >= plus(a, -1));
   for (let day = offset; day + 6 < windowDays && !from; day += 3) {
+    if (taken(ahead(day), ahead(day + 6))) continue;
     const short = quote(pricing, { vehicleId, pickupDate: ahead(day), returnDate: ahead(day + 2) });
     const long = quote(pricing, { vehicleId, pickupDate: ahead(day), returnDate: ahead(day + 6) });
     if (!short.ok && short.reason === 'min_stay' && long.ok) from = ahead(day);

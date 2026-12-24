@@ -109,6 +109,8 @@ export default function PricingPage() {
   const [tab, setTab] = useState<PricingTab>(() => (typeof window === "undefined" ? "seasons" : tabFromHash(window.location.hash)));
   useEffect(() => {
     const onHash = () => setTab(tabFromHash(window.location.hash));
+    // An in-app link (settings search) sets the #hash only after the first render: read it again.
+    if (window.location.hash) onHash();
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);

@@ -843,7 +843,7 @@ setDateFrom('');
 
             {/* Row 2: filters */}
             <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minWidth: 0, maxWidth: '100%' }}>
                 <label style={filterLabelStyle}>{t("filter.statusLabel")}</label>
                 <select
                   className="input"

@@ -31,6 +31,8 @@ const row: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: '
 const checkRow: React.CSSProperties = { display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)' }
 const summaryStyle: React.CSSProperties = { cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-2)', minHeight: 44, fontWeight: 600 }
 const cell: React.CSSProperties = { padding: '6px 2px', textAlign: 'center', borderTop: '1px solid rgb(var(--border))' }
+// The whole cell takes the tap: a bare 13 px tick box is too small on a phone (page-layout-sweep).
+const tickArea: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: 32, cursor: 'pointer' }
 
 const prefsKey = (p: Prefs) => JSON.stringify({ ...p, muted: [...p.muted].sort(), quietStart: p.quietOn ? p.quietStart : '', quietEnd: p.quietOn ? p.quietEnd : '' })
 const rowsKey = (r: Record<string, CompanyRow>) => JSON.stringify(NOTIFICATION_TYPES.map((x) => [x, r[x]?.enabled ?? true, [...(r[x]?.audience ?? [])].sort()]))
@@ -333,13 +335,13 @@ export default function NotificationSettingsPage() {
                           <tr key={type}>
                             <td style={{ ...cell, textAlign: 'left', overflowWrap: 'anywhere' }}>{name}</td>
                             <td style={cell}>
-                              <input type="checkbox" aria-label={`${name}: ${t('company.on')}`} data-testid={`company-type-${type}`} checked={on}
-                                onChange={(e) => setCompany(type, { enabled: e.target.checked })} />
+                              <label style={tickArea}><input type="checkbox" aria-label={`${name}: ${t('company.on')}`} data-testid={`company-type-${type}`} checked={on}
+                                onChange={(e) => setCompany(type, { enabled: e.target.checked })} /></label>
                             </td>
                             {AUDIENCES.map((aud) => (
                               <td key={aud} style={cell}>
-                                <input type="checkbox" aria-label={`${name}: ${t(`audiences.${aud}`)}`} data-testid={`company-audience-${type}-${aud}`} disabled={!on}
-                                  checked={r?.audience.includes(aud) ?? false} onChange={(e) => toggleAudience(type, aud, e.target.checked)} />
+                                <label style={tickArea}><input type="checkbox" aria-label={`${name}: ${t(`audiences.${aud}`)}`} data-testid={`company-audience-${type}-${aud}`} disabled={!on}
+                                  checked={r?.audience.includes(aud) ?? false} onChange={(e) => toggleAudience(type, aud, e.target.checked)} /></label>
                               </td>
                             ))}
                           </tr>
