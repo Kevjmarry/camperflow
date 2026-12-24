@@ -207,3 +207,23 @@ test('a page without a tour says so in the ? menu', async ({ page }) => {
   await helperButton(page).click();
   await expect(page.locator('[data-testid="helper-replay"]:visible')).toBeDisabled();
 });
+
+test('the menu buttons say what they do: "Tips" instead of "?", "Search" instead of "/" (Kevin 2026-12-24)', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff`);
+  await expect(helperButton(page)).toHaveText(/Tips/, { timeout: 60_000 });
+  await expect(helperButton(page)).not.toHaveText(/\?/);
+  const desktop = (page.viewportSize()?.width ?? 0) >= 768;
+  if (desktop) {
+    const search = page.getByTestId('settings-search-open-desktop');
+    await expect(search).toContainText('Search');
+    await expect(search.locator('kbd')).toHaveCount(0);
+    // The "/" key still opens the search.
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.keyboard.press('/');
+    await expect(page.getByTestId('settings-search-dialog')).toBeVisible({ timeout: 10_000 });
+  }
+  // The Tips button fits in the phone header without pushing anything off screen.
+  const box = await helperButton(page).boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.x + box!.width).toBeLessThanOrEqual((page.viewportSize()?.width ?? 0) + 1);
+});
