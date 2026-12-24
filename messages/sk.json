@@ -1087,7 +1087,7 @@
           "phoneCountryCode": "Zadajte telefónne číslo s predvoľbou krajiny, napr. +421 900 123 456."
         },
         "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“.",
-        "familyNote": "Priatelia a rodina: táto rezervácia bude osobitná dohoda (začína na 0; manažér môže nastaviť zníženú cenu; nič o platbe sa neposiela automaticky).",
+        "familyNote": "Priatelia, rodina a zamestnanci: táto rezervácia bude osobitná dohoda (začína na 0; manažér môže nastaviť zníženú cenu; nič o platbe sa neposiela automaticky).",
         "askDeposit": "Vyžiadať kauciu",
         "sites": {
           "pickup": "Miesto vyzdvihnutia",
@@ -2957,7 +2957,7 @@
         "incomplete": "Označte každé vybavenie ako OK, poškodené alebo chýbajúce."
       }
     },
-    "freeStayNoDeposit": "Bez zálohy: osobitná dohoda (priatelia a rodina)."
+    "freeStayNoDeposit": "Bez zálohy: osobitná dohoda (priatelia, rodina a zamestnanci)."
   },
   "bookingsImport": {
     "backToBookings": "Späť na rezervácie",
@@ -3098,7 +3098,7 @@
       "whatsapp": "WhatsApp",
       "doNotContact": "Nekontaktovať",
       "noMarketing": "Bez ponúk",
-      "family": "Priatelia a rodina",
+      "family": "Priatelia, rodina a zamestnanci",
       "noEmail": "Bez e-mailu"
     },
     "offer": {
@@ -3171,17 +3171,30 @@
       "noPhone": "Bez telefónu",
       "sharedPhone": "Rovnaké číslo",
       "blocked": "Nekontaktovať",
-      "family": "Priatelia a rodina",
+      "family": "Priatelia, rodina a zamestnanci",
       "empty": "Nikto. Všetko v poriadku.",
       "help": {
         "noEmail": "Klienti bez e-mailu, A–Z. Doplňte cez ✎.",
         "noPhone": "Klienti bez telefónneho čísla, A–Z. Doplňte cez ✎.",
         "sharedPhone": "Výplňové číslo (+421 000 000 000) alebo číslo, ktoré má viac klientov, vedľa seba. Opravte číslo cez ✎, alebo otvorte duplikát a zlúčte ho.",
         "blocked": "Klienti označení „neprenajímať / nekontaktovať“. Ich žiadosti sa nedajú potvrdiť.",
-        "family": "Priatelia a rodina: ich rezervácie sú osobitné dohody.",
+        "family": "Priatelia, rodina a zamestnanci: ich rezervácie sú osobitné dohody.",
         "checkNames": "Mená automaticky rozdelené na meno a priezvisko, ktoré môžu byť nesprávne: bez priezviska alebo štyri a viac slov. Opravte cez ✎."
       },
       "checkNames": "Skontrolovať mená"
+    },
+    "group": {
+      "start": "Zoskupiť klientov",
+      "cancel": "Zrušiť",
+      "help": "Zaškrtnite klientov (alebo pri filtri použite Vybrať všetkých) a pridajte ich medzi Priateľov, rodinu a zamestnancov alebo ich zablokujte. Ich existujúce rezervácie sa nemenia.",
+      "addFamily": "Pridať do Priatelia, rodina a zamestnanci",
+      "removeFamily": "Odobrať z Priatelia, rodina a zamestnanci",
+      "block": "Zablokovať (neprenajímať)",
+      "reason": "Dôvod (nepovinné, vidí ho len personál)",
+      "confirmBlock": "{n, plural, one {Zablokovať # klienta} few {Zablokovať # klientov} other {Zablokovať # klientov}}",
+      "unblock": "Odblokovať",
+      "done": "{n, plural, one {Upravený # klient.} few {Upravení # klienti.} other {Upravených # klientov.}}",
+      "error": "Niečo sa pokazilo. Nič sa nezmenilo; skúste znova."
     }
   },
   "staffCustomerDetail": {
@@ -3278,12 +3291,12 @@
       },
       "name": "Meno",
       "family": {
-        "badge": "Priatelia a rodina",
-        "manage": "Priatelia a rodina…",
-        "manageOn": "Priatelia a rodina je zapnuté",
+        "badge": "Priatelia, rodina a zamestnanci",
+        "manage": "Priatelia, rodina a zamestnanci…",
+        "manageOn": "Priatelia, rodina a zamestnanci je zapnuté",
         "help": "Ich rezervácie sa stanú osobitnými dohodami: začínajú na 0 a bez zálohy (o zálohu môžete stále požiadať pri rezervácii). Manažér môže nastaviť zníženú cenu a ručne pridať platbu, napríklad v hotovosti. CamperFlow im sám nikdy neposiela žiadosti o platbu, zálohové faktúry ani pripomienky faktúr. Stále dostanú aplikáciu pre hostí, zmluvu aj check-in.",
-        "on": "Označiť ako priatelia a rodina",
-        "off": "Zrušiť priatelia a rodina",
+        "on": "Pridať do: Priatelia, rodina a zamestnanci",
+        "off": "Odobrať z: Priatelia, rodina a zamestnanci",
         "applyUpcoming": "Urobiť osobitnou dohodou aj ich nadchádzajúce rezervácie"
       },
       "merge": {
@@ -4197,7 +4210,7 @@
       "deleteFailed": "Testovaciu žiadosť sa nepodarilo zmazať."
     },
     "blockedNoApprove": "Kým je klient označený, žiadosť sa nedá potvrdiť. Zamietnite ju, alebo manažér zruší označenie v profile klienta.",
-    "familyNote": "Priatelia a rodina: táto rezervácia bude osobitná dohoda (začína na 0, žiadne automatické žiadosti o platbu).",
+    "familyNote": "Priatelia, rodina a zamestnanci: táto rezervácia bude osobitná dohoda (začína na 0, žiadne automatické žiadosti o platbu).",
     "askDeposit": "Vyžiadať kauciu",
     "voucher": {
       "label": "Darčekový poukaz",
@@ -6941,9 +6954,9 @@
     }
   },
   "bookingFreeStay": {
-    "title": "Osobitná dohoda (priatelia a rodina)",
+    "title": "Osobitná dohoda (priatelia, rodina a zamestnanci)",
     "onHelp": "Začína na 0. Manažér môže nižšie nastaviť zníženú cenu a ručne pridať platbu (napríklad prijatú hotovosť). CamperFlow sám neposiela žiadosti o platbu, zálohové faktúry, pripomienky faktúr ani upozornenia o platbe. Hosť stále dostane aplikáciu, zmluvu aj check-in.",
-    "offHelp": "Zaškrtnite pre priateľov a rodinu: rezervácia začína na 0 a nič o platbe sa neposiela automaticky. Manažér môže stále nastaviť zníženú cenu.",
+    "offHelp": "Zaškrtnite pre priateľov, rodinu a zamestnancov: rezervácia začína na 0 a nič o platbe sa neposiela automaticky. Manažér môže stále nastaviť zníženú cenu.",
     "deposit": "Aj tak vyžiadať kauciu",
     "saved": "Uložené.",
     "saveFailed": "Nepodarilo sa uložiť. Meniť to môžu len manažéri."
@@ -7334,7 +7347,7 @@
         },
         "card": {
           "tip": "Jeden klient: jazdy, kontakt a poznámky.",
-          "more": "Otvorte klienta a uvidíte všetky jazdy, stav dodávky po nich a môžete ho označiť ako rodinu alebo nekontaktovať."
+          "more": "Otvorte klienta a uvidíte všetky jazdy, stav dodávky po nich a môžete ho označiť ako priateľa, rodinu či zamestnanca alebo nekontaktovať."
         },
         "offer": {
           "tip": "Pošlite ponuku vybraným klientom.",
@@ -7481,7 +7494,8 @@
           "more": "Hneď sa zobrazí v Prevádzke a v kalendári."
         }
       }
-    }
+    },
+    "button": "Tipy"
   },
   "occupancyReport": {
     "title": "Obsadenosť",
@@ -8250,6 +8264,7 @@
         "title": "Doba držania žiadosti",
         "words": "držať dátumy vypršanie žiadosť"
       }
-    }
+    },
+    "label": "Hľadať"
   }
 }

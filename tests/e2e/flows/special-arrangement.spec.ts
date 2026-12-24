@@ -41,7 +41,7 @@ test('booking page: "Special arrangement" starts at 0 and a manager can set a re
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
   const card = page.getByTestId('free-stay');
   await expect(card).toHaveAttribute('data-free', 'true', { timeout: 60_000 });
-  await expect(card).toContainText('Special arrangement (friends & family)');
+  await expect(card).toContainText('Special arrangement (friends, family & staff)');
   await expect(card).not.toContainText(/free stay/i);
 
   const price = page.getByTestId('booking-agreed-price');

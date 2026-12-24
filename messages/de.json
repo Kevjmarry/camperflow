@@ -1087,7 +1087,7 @@
           "phoneCountryCode": "Telefonnummer mit Ländervorwahl eingeben, z. B. +421 900 123 456."
         },
         "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert.",
-        "familyNote": "Freunde & Familie: Diese Buchung wird eine Sondervereinbarung (beginnt bei 0; ein Manager kann einen reduzierten Preis festlegen; zur Zahlung wird nichts automatisch verschickt).",
+        "familyNote": "Freunde, Familie & Team: Diese Buchung wird eine Sondervereinbarung (beginnt bei 0; ein Manager kann einen reduzierten Preis festlegen; zur Zahlung wird nichts automatisch verschickt).",
         "askDeposit": "Kaution anfordern",
         "sites": {
           "pickup": "Abholstation",
@@ -2957,7 +2957,7 @@
         "incomplete": "Markieren Sie jedes Ausrüstungsteil als OK, beschädigt oder fehlend."
       }
     },
-    "freeStayNoDeposit": "Keine Kaution: Sondervereinbarung (Freunde & Familie)."
+    "freeStayNoDeposit": "Keine Kaution: Sondervereinbarung (Freunde, Familie & Team)."
   },
   "bookingsImport": {
     "backToBookings": "Zurück zu Buchungen",
@@ -3098,7 +3098,7 @@
       "whatsapp": "WhatsApp",
       "doNotContact": "Nicht kontaktieren",
       "noMarketing": "Keine Angebote",
-      "family": "Freunde & Familie",
+      "family": "Freunde, Familie & Team",
       "noEmail": "Keine E-Mail"
     },
     "offer": {
@@ -3171,17 +3171,30 @@
       "noPhone": "Kein Telefon",
       "sharedPhone": "Gleiche Nummer",
       "blocked": "Nicht kontaktieren",
-      "family": "Freunde & Familie",
+      "family": "Freunde, Familie & Team",
       "empty": "Niemand hier. Alles ordentlich.",
       "help": {
         "noEmail": "Kunden ohne E-Mail, A–Z. Mit ✎ ergänzen.",
         "noPhone": "Kunden ohne Telefonnummer, A–Z. Mit ✎ ergänzen.",
         "sharedPhone": "Eine Platzhalter-Nummer (+421 000 000 000) oder eine Nummer, die mehrere Kunden haben, nebeneinander. Nummer mit ✎ korrigieren oder das Duplikat öffnen und zusammenführen.",
         "blocked": "Kunden mit „Nicht vermieten / nicht kontaktieren“. Ihre Anfragen können nicht bestätigt werden.",
-        "family": "Freunde & Familie: Ihre Buchungen sind Sondervereinbarungen.",
+        "family": "Freunde, Familie & Team: Ihre Buchungen sind Sondervereinbarungen.",
         "checkNames": "Automatisch in Vor- und Nachname geteilte Namen, die falsch sein können: ohne Nachnamen oder vier und mehr Wörter. Mit ✎ korrigieren."
       },
       "checkNames": "Namen prüfen"
+    },
+    "group": {
+      "start": "Kunden gruppieren",
+      "cancel": "Abbrechen",
+      "help": "Kunden ankreuzen (oder bei einem Filter Alle auswählen) und zu Freunde, Familie & Team hinzufügen oder sperren. Bestehende Buchungen bleiben unverändert.",
+      "addFamily": "Zu Freunde, Familie & Team hinzufügen",
+      "removeFamily": "Aus Freunde, Familie & Team entfernen",
+      "block": "Sperren (nicht vermieten)",
+      "reason": "Grund (optional, nur fürs Team sichtbar)",
+      "confirmBlock": "{n, plural, one {# Kunden sperren} other {# Kunden sperren}}",
+      "unblock": "Entsperren",
+      "done": "{n, plural, one {# Kunde aktualisiert.} other {# Kunden aktualisiert.}}",
+      "error": "Etwas ist schiefgelaufen. Nichts wurde geändert; bitte erneut versuchen."
     }
   },
   "staffCustomerDetail": {
@@ -3278,12 +3291,12 @@
       },
       "name": "Name",
       "family": {
-        "badge": "Freunde & Familie",
-        "manage": "Freunde & Familie…",
-        "manageOn": "Freunde & Familie ist an",
+        "badge": "Freunde, Familie & Team",
+        "manage": "Freunde, Familie & Team…",
+        "manageOn": "Freunde, Familie & Team ist an",
         "help": "Ihre Buchungen werden Sondervereinbarungen: Sie beginnen bei 0 und ohne Kaution (Sie können bei einer Buchung trotzdem eine verlangen). Ein Manager kann einen reduzierten Preis festlegen und eine Zahlung von Hand erfassen, zum Beispiel bar. CamperFlow schickt ihnen nie von selbst Zahlungsaufforderungen, Proforma-Rechnungen oder Rechnungserinnerungen. Sie bekommen weiterhin die Gäste-App, den Vertrag und den Check-in.",
-        "on": "Als Freunde & Familie markieren",
-        "off": "Freunde & Familie beenden",
+        "on": "Zu Freunde, Familie & Team hinzufügen",
+        "off": "Aus Freunde, Familie & Team entfernen",
         "applyUpcoming": "Auch ihre kommenden Buchungen zu Sondervereinbarungen machen"
       },
       "merge": {
@@ -4197,7 +4210,7 @@
       "deleteFailed": "Testanfrage konnte nicht gelöscht werden."
     },
     "blockedNoApprove": "Solange der Kunde markiert ist, kann die Anfrage nicht bestätigt werden. Ablehnen, oder ein Manager entfernt die Markierung im Kundenprofil.",
-    "familyNote": "Freunde & Familie: Diese Buchung wird eine Sondervereinbarung (beginnt bei 0, keine automatischen Zahlungsaufforderungen).",
+    "familyNote": "Freunde, Familie & Team: Diese Buchung wird eine Sondervereinbarung (beginnt bei 0, keine automatischen Zahlungsaufforderungen).",
     "askDeposit": "Kaution anfordern",
     "voucher": {
       "label": "Gutschein",
@@ -6941,9 +6954,9 @@
     }
   },
   "bookingFreeStay": {
-    "title": "Sondervereinbarung (Freunde & Familie)",
+    "title": "Sondervereinbarung (Freunde, Familie & Team)",
     "onHelp": "Beginnt bei 0. Ein Manager kann unten einen reduzierten Preis festlegen und eine Zahlung von Hand erfassen (zum Beispiel erhaltenes Bargeld). CamperFlow verschickt von selbst keine Zahlungsaufforderungen, Proforma-Rechnungen, Rechnungserinnerungen oder Zahlungs-Pushs. Der Gast bekommt weiterhin die App, den Vertrag und den Check-in.",
-    "offHelp": "Für Freunde & Familie ankreuzen: Die Buchung beginnt bei 0 und zur Zahlung geht nichts automatisch raus. Ein Manager kann trotzdem einen reduzierten Preis festlegen.",
+    "offHelp": "Für Freunde, Familie & Team ankreuzen: Die Buchung beginnt bei 0 und zur Zahlung geht nichts automatisch raus. Ein Manager kann trotzdem einen reduzierten Preis festlegen.",
     "deposit": "Trotzdem Kaution anfordern",
     "saved": "Gespeichert.",
     "saveFailed": "Speichern fehlgeschlagen. Nur Manager können das ändern."
@@ -7334,7 +7347,7 @@
         },
         "card": {
           "tip": "Ein Kunde: Reisen, Kontakt und Notizen.",
-          "more": "Öffnen Sie einen Kunden, um alle Reisen und den Zustand des Vans danach zu sehen und ihn als Familie oder „nicht kontaktieren“ zu markieren."
+          "more": "Öffnen Sie einen Kunden, um alle Reisen und den Zustand des Vans danach zu sehen und ihn zu Freunde, Familie & Team hinzuzufügen oder als „nicht kontaktieren“ zu markieren."
         },
         "offer": {
           "tip": "Senden Sie ausgewählten Kunden ein Angebot.",
@@ -7481,7 +7494,8 @@
           "more": "Sie erscheint sofort in Betrieb und im Kalender."
         }
       }
-    }
+    },
+    "button": "Tipps"
   },
   "occupancyReport": {
     "title": "Auslastung",
@@ -8250,6 +8264,7 @@
         "title": "Reservierungsdauer der Anfrage",
         "words": "Daten halten Ablauf Anfrage"
       }
-    }
+    },
+    "label": "Suchen"
   }
 }

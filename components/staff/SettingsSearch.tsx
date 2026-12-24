@@ -116,7 +116,8 @@ export default function SettingsSearch({ variant }: { variant: 'desktop' | 'mobi
           <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" strokeWidth="1.8" />
           <path d="M13 13l4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
-        {desktop && <kbd style={{ fontSize: 12, border: '1px solid rgb(var(--border))', borderRadius: 4, padding: '0 5px', fontFamily: 'inherit' }}>/</kbd>}
+        {/* Kevin 2026-12-24: a word, not the "/" shortcut (the key still works). */}
+        {desktop && <span data-testid="settings-search-label">{t('label')}</span>}
       </button>
 
       {open && (
