@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, Fragment, CSSProperties } from "react";
+import { useState, useEffect, useMemo, useRef, Fragment, CSSProperties } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -95,6 +95,9 @@ export default function BookingsPage() {
   const tBM = useTranslations("bookings.blockModal");
   const { company } = useTheme();
   const [bookings, setBookings] = useState<Booking[]>([]);
+  // Speed (Kevin 2026-12-24): the last 12 months and later load first; older ones on request.
+  const allRef = useRef(false);
+  const [olderHidden, setOlderHidden] = useState(false);
   const [vehicleBlocks, setVehicleBlocks] = useState<BlockRow[]>([]);
   const [timelineRequests, setTimelineRequests] = useState<TimelineRequest[]>([]);
   const [loading, setLoading] = useState(true);
@@ -249,14 +252,14 @@ const [dateFrom, setDateFrom] = useState<string>("");
     try {
       setLoading(true);
       setError('');
-      await fetch('/api/staff/bookings-snapshot', { method: 'POST' });
-      const res = await fetch('/api/staff/bookings-snapshot');
+      const res = await fetch(`/api/staff/bookings-snapshot${allRef.current ? '?all=1' : ''}`);
       if (res.status === 401) {
         setError(t('error.notAuthenticated'));
         return;
       }
       if (!res.ok) throw new Error(t('error.loadFailed'));
-      const { canManage: cm, isAdmin: ia, bookings: data, vehicleBlocks: blocks = [], requests: reqs = [], companyNow: cNow = null, companyTimezone: cTz = null } = await res.json();
+      const { canManage: cm, isAdmin: ia, bookings: data, vehicleBlocks: blocks = [], requests: reqs = [], companyNow: cNow = null, companyTimezone: cTz = null, olderHidden: oh = false } = await res.json();
+      setOlderHidden(!!oh);
       setCompanyNow(cNow);
       setCompanyTz(cTz);
       setCanManage(cm);
@@ -840,6 +843,16 @@ setDateFrom('');
                 </select>
               </div>
             </div>
+
+            {olderHidden && (
+              <p data-testid="bookings-older" style={{ margin: 0, fontSize: '13px', color: 'rgb(var(--muted))' }}>
+                {t("olderHidden")}{' '}
+                <button type="button" data-testid="bookings-load-older" onClick={() => { allRef.current = true; void fetchSnapshot(); }}
+                  style={{ all: 'unset', cursor: 'pointer', color: 'rgb(var(--brand))', textDecoration: 'underline', padding: '6px 0' }}>
+                  {t("loadOlder")}
+                </button>
+              </p>
+            )}
 
             {/* Row 2: filters */}
             <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>

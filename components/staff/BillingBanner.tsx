@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { daysLeft, type BillingStatus } from '@/lib/billing/catalog'
@@ -11,18 +10,21 @@ import { daysLeft, type BillingStatus } from '@/lib/billing/catalog'
 // ends within 7 days, during grace, when limited, or when a payment failed. Links to Your plan.
 // Nothing for paying or exempt companies, or earlier in the trial.
 
+// Speed (Kevin 2026-12-24): asked once per page load, not on every page change.
+let billingOnce: Promise<BillingStatus | null> | null = null
+
 export default function BillingBanner() {
   const t = useTranslations('billingBanner')
   const locale = useLocale()
-  const pathname = usePathname()
   const supabase = useMemo(() => createClient(), [])
   const [s, setS] = useState<BillingStatus | null>(null)
 
   useEffect(() => {
     let alive = true
-    supabase.rpc('my_billing_status').then(({ data }) => { if (alive) setS((data as BillingStatus | null) ?? null) })
+    billingOnce ??= Promise.resolve(supabase.rpc('my_billing_status')).then(({ data }) => (data as BillingStatus | null) ?? null, () => { billingOnce = null; return null })
+    billingOnce.then((v) => { if (alive) setS(v) })
     return () => { alive = false }
-  }, [supabase, pathname])
+  }, [supabase])
 
   if (!s || s.exempt) return null
   const trialDays = daysLeft(s.trial_ends_at)

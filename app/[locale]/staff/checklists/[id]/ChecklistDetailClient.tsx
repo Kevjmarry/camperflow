@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo, useLayoutEffect } from 'react';
 import KmSummary from '@/components/staff/booking/KmSummary';
 import { bucketForGroup, bucketForPath, evidenceUrl } from '@/lib/storage/evidence';
 import type { ComponentProps } from 'react';
@@ -1683,7 +1683,7 @@ export default function ChecklistDetailClient({
     return (bookings?.company_settings?.extras_catalog ?? []) as { id: string; name: string; name_i18n?: { en: string; de: string; sk: string; pl: string; cs: string } }[];
   })();
 
-  const sortedItems = [...localItems].sort((a, b) => a.template.sort_order - b.template.sort_order);
+  const sortedItems = useMemo(() => [...localItems].sort((a, b) => a.template.sort_order - b.template.sort_order), [localItems]);
   const checklistActionsSections: { name: string; items: ChecklistItemType[] }[] = (() => {
     const filtered = instance.checklist_type === 'return'
       ? sortedItems.filter((item) => item.template.ui_section === 'checklist_actions')
@@ -1748,6 +1748,18 @@ export default function ChecklistDetailClient({
   const templateItemIdToLabel = new Map(initialItems.map((it) => [it.template_item_id, it.template.label]));
   const templateItemIdToSortOrder = new Map(initialItems.map((it) => [it.template_item_id, it.template.sort_order]));
 
+  // Typing speed (Kevin 2026-12-24): rows are memoised (ChecklistItem only re-renders when its own
+  // data changes), so their callbacks must never call an old handler. Every row callback goes
+  // through this ref, which always holds the latest handlers. Saving logic is unchanged.
+  const rowHandlers = {
+    handleToggle, toggleNotes, openFlagPanel, closeFlagPanel, handleResolveFlag, handleFlagDraftChange,
+    handleFlagAddPhotos, handleFlagRemovePhoto, handleSaveFlag, promoteReturnToInProgress,
+    handleNotesChange, handleNotesBlur, saveNote, addSupplementaryNote,
+  };
+  const rowHandlersRef = useRef(rowHandlers);
+  useLayoutEffect(() => { rowHandlersRef.current = rowHandlers; });
+  const h = () => rowHandlersRef.current;
+
   /** Builds all props needed by a ChecklistItem row. */
   const renderItemProps = (item: ChecklistItemType): ComponentProps<typeof ChecklistItem> => ({
     item,
@@ -1758,26 +1770,26 @@ export default function ChecklistDetailClient({
     isResolvingFlag: !!resolvingFlagById[item.id],
     initialsByUserId,
     userId,
-    onToggle: () => handleToggle(item.id, item.checked),
-    onToggleNotes: () => toggleNotes(item.id),
-    onOpenFlagPanel: () => openFlagPanel(item.id),
-    onCloseFlagPanel: () => closeFlagPanel(item.id),
-    onResolveFlag: () => handleResolveFlag(item.id),
+    onToggle: () => h().handleToggle(item.id, item.checked),
+    onToggleNotes: () => h().toggleNotes(item.id),
+    onOpenFlagPanel: () => h().openFlagPanel(item.id),
+    onCloseFlagPanel: () => h().closeFlagPanel(item.id),
+    onResolveFlag: () => h().handleResolveFlag(item.id),
     onFlagDraftChange: (field: 'severity' | 'note', value: string) =>
-      handleFlagDraftChange(item.id, field, value),
-    onFlagAddPhotos: (files: FileList | null) => handleFlagAddPhotos(item.id, files),
-    onFlagRemovePhoto: (idx: number) => handleFlagRemovePhoto(item.id, idx),
-    onSaveFlag: () => { handleSaveFlag(item.id); promoteReturnToInProgress(); },
-    onNotesChange: (value: string) => handleNotesChange(item.id, value),
-    onNotesBlur: () => handleNotesBlur(item.id),
+      h().handleFlagDraftChange(item.id, field, value),
+    onFlagAddPhotos: (files: FileList | null) => h().handleFlagAddPhotos(item.id, files),
+    onFlagRemovePhoto: (idx: number) => h().handleFlagRemovePhoto(item.id, idx),
+    onSaveFlag: () => { h().handleSaveFlag(item.id); h().promoteReturnToInProgress(); },
+    onNotesChange: (value: string) => h().handleNotesChange(item.id, value),
+    onNotesBlur: () => h().handleNotesBlur(item.id),
     noteSaveState: saveStatus[`note:${item.id}`] ?? null,
-    onRetryNoteSave: () => { void saveNote(item.id); },
+    onRetryNoteSave: () => { void h().saveNote(item.id); },
     issuePhotoUrls: (item.issue_photo_paths ?? []).map(
       (p) => evidenceUrl(supabase, p)
     ),
     canAddSupplementaryNote: canAddSupplementaryEvidence,
     supplementaryNotes: activityLog.filter((a) => a.kind === 'note' && a.item_id === item.id),
-    onAddSupplementaryNote: (text: string) => addSupplementaryNote(item.id, text),
+    onAddSupplementaryNote: (text: string) => h().addSupplementaryNote(item.id, text),
   });
 
   // ── Render ────────────────────────────────────────────────────────────────────

@@ -448,6 +448,8 @@ export default function BookingDetailPage() {
     }
   }, [id, canManage]);
 
+  // The staff member's company: every list read here is scoped to it.
+  const companyIdRef = useRef<string | null>(null);
   const checkUserCapabilities = async () => {
     try {
       const user = await getEffectiveUser(supabase);
@@ -458,9 +460,10 @@ export default function BookingDetailPage() {
       }
       const { data: profile, error: profileError } = await supabase
         .from('staff_profiles')
-        .select('can_manage')
+        .select('can_manage, company_id')
         .eq('auth_user_id', user.id)
         .single();
+      companyIdRef.current = (profile?.company_id as string | undefined) ?? null;
       // On network failure (offline) fall back to true so an authenticated user
       // reaches fetchBooking rather than the unauthenticated-redacted RPC path.
       setCanManage(profileError ? true : (profile?.can_manage ?? false));
@@ -518,16 +521,12 @@ export default function BookingDetailPage() {
     try {
       setLoading(true);
       setError("");
-      const { data, error } = await supabase
+      let bq = supabase
         .from('bookings')
         .select('*')
-        .eq('id', id)
-        .single();
-      if (data?.company_id) {
-        const { data: renterRow } = await supabase.from('booking_renters').select('phone_on_whatsapp')
-          .eq('booking_id', id).eq('company_id', data.company_id).maybeSingle();
-        setCheckinWhatsApp(typeof renterRow?.phone_on_whatsapp === 'boolean' ? renterRow.phone_on_whatsapp : null);
-      }
+        .eq('id', id);
+      if (companyIdRef.current) bq = bq.eq('company_id', companyIdRef.current);
+      const { data, error } = await bq.single();
 
       if (error) {
         if (error.code === 'PGRST116') setNotFound(true);
@@ -576,55 +575,53 @@ export default function BookingDetailPage() {
 
         setInternalNotes(data.internal_notes || "");
 
-        const { data: langSettings } = await supabase
-          .from('company_settings')
-          .select('default_guest_language')
-          .eq('id', data.company_id)
-          .maybeSingle();
-        const lang = (langSettings as any)?.default_guest_language;
-        setGuestLocale(lang && (locales as readonly string[]).includes(lang) ? lang : 'sk');
-
-        let { data: reminderSettings, error: reminderError } = await supabase
-          .from('company_settings')
-          .select('final_payment_due_days, custom_payment_reminder_days, final_payment_urgent_days')
-          .eq('id', data.company_id)
-          .maybeSingle();
-        if (reminderError) {
-          // custom_payment_reminder_days column may not exist yet — retry without it
-          ({ data: reminderSettings } = await supabase
+        // Speed (Kevin 2026-12-24): everything below needs only the booking, so it loads at once
+        // (it used to be six reads one after another). The company settings row is read once.
+        const loadSettings = async () => {
+          const full = await supabase
             .from('company_settings')
-            .select('final_payment_due_days')
+            .select('default_guest_language, final_payment_due_days, custom_payment_reminder_days, final_payment_urgent_days')
             .eq('id', data.company_id)
-            .maybeSingle());
-        }
+            .maybeSingle();
+          if (!full.error) return full.data;
+          // custom_payment_reminder_days column may not exist yet — retry without it
+          const basic = await supabase
+            .from('company_settings')
+            .select('default_guest_language, final_payment_due_days')
+            .eq('id', data.company_id)
+            .maybeSingle();
+          return basic.data;
+        };
+        const [{ data: renterRow }, reminderSettings, custRes, , { data: opsRow }] = await Promise.all([
+          supabase.from('booking_renters').select('phone_on_whatsapp')
+            .eq('booking_id', id).eq('company_id', data.company_id).maybeSingle(),
+          loadSettings(),
+          data.customer_id
+            ? supabase
+                .from('customers')
+                .select('id, full_name, email, phone, do_not_contact_at, do_not_contact_reason')
+                .eq('id', data.customer_id)
+                .eq('company_id', data.company_id)
+                .maybeSingle()
+            : Promise.resolve({ data: null }),
+          fetchChecklistInstances(),
+          // operational_status from ops_bookings — the checklist-driven source of truth that may
+          // differ from booking.status when a status write failed after a checklist completion.
+          supabase
+            .from('ops_bookings')
+            .select('operational_status')
+            .eq('id', data.id)
+            .eq('company_id', data.company_id)
+            .maybeSingle(),
+        ]);
+        setCheckinWhatsApp(typeof renterRow?.phone_on_whatsapp === 'boolean' ? renterRow.phone_on_whatsapp : null);
+        const lang = (reminderSettings as any)?.default_guest_language;
+        setGuestLocale(lang && (locales as readonly string[]).includes(lang) ? lang : 'sk');
         const rawDueDays = (reminderSettings as any)?.final_payment_due_days;
         setFinalPaymentDueDays(rawDueDays != null ? Number(rawDueDays) : null);
         setPayInFullSetting(payInFullDays((reminderSettings as { final_payment_urgent_days?: unknown } | null)?.final_payment_urgent_days));
         setCustomPaymentReminderDays(typeof (reminderSettings as any)?.custom_payment_reminder_days === 'number' ? (reminderSettings as any).custom_payment_reminder_days : 1);
-
-        if (data.customer_id) {
-          const { data: custData } = await supabase
-            .from('customers')
-            .select('id, full_name, email, phone, do_not_contact_at, do_not_contact_reason')
-            .eq('id', data.customer_id)
-            .eq('company_id', data.company_id)
-            .maybeSingle();
-          setLinkedCustomer(custData ?? null);
-        } else {
-          setLinkedCustomer(null);
-        }
-
-        await fetchChecklistInstances();
-
-        // Fetch operational_status from ops_bookings — this is the checklist-driven
-        // source of truth that may differ from booking.status when a status write
-        // failed after handover/return checklist completion.
-        const { data: opsRow } = await supabase
-          .from('ops_bookings')
-          .select('operational_status')
-          .eq('id', data.id)
-          .eq('company_id', data.company_id)
-          .maybeSingle();
+        setLinkedCustomer((custRes.data as any) ?? null);
         setOperationalStatus((opsRow as any)?.operational_status ?? null);
       }
     } catch (err: any) {
@@ -667,10 +664,11 @@ export default function BookingDetailPage() {
 
   const fetchVehicles = async () => {
     try {
-      const { data, error } = await supabase
+      let vq = supabase
         .from('vehicles')
-        .select('id, name, registration_plate, status, lifecycle_status, seats')
-        .order('name', { ascending: true });
+        .select('id, name, registration_plate, status, lifecycle_status, seats');
+      if (companyIdRef.current) vq = vq.eq('company_id', companyIdRef.current);
+      const { data, error } = await vq.order('name', { ascending: true });
       if (error) throw error;
       setVehicles((data || []) as Vehicle[]);
     } catch (err: any) {

@@ -25,6 +25,11 @@ export async function proxy(request: NextRequest) {
   // 4) Force next-intl locale header from activeLocale
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-next-intl-locale", activeLocale);
+  // Speed (Kevin 2026-12-24): tells the root layout this is the booking widget, so it sends only the
+  // widget's texts and leaves out the app-only parts (install banner, offline worker).
+  const isWidget = /^\/(?:[a-z]{2}\/)?widget\//.test(pathname);
+  requestHeaders.delete("x-cf-zone");
+  if (isWidget) requestHeaders.set("x-cf-zone", "widget");
 
   let response = NextResponse.next({
     request: { headers: requestHeaders },
@@ -42,6 +47,9 @@ export async function proxy(request: NextRequest) {
     if (!basePath.startsWith("/")) basePath = "/" + basePath;
     if (basePath === "") basePath = "/";
   }
+
+  // Speed (Kevin 2026-12-24): the public booking widget needs no login check at all.
+  if (isWidget) return response;
 
   // Supabase server client in middleware context
   const supabase = createServerClient(
@@ -66,8 +74,14 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  // The staff check is needed only for staff pages, and not for the menu's link preloads (the page
+  // itself and the database still check when it is really opened). Speed, Kevin 2026-12-24.
+  const staffArea = basePath === "/staff" || basePath.startsWith("/staff/");
+  const prefetch = request.headers.get("next-router-prefetch") === "1" || request.headers.get("purpose") === "prefetch";
   let isStaff = false;
-  if (user) {
+  if (user && staffArea && prefetch && basePath !== "/staff/login") {
+    isStaff = true; // preload only: no redirect decision is made from it
+  } else if (user && staffArea) {
     const { data: staffProfile } = await supabase
       .from("staff_profiles")
       .select("role")

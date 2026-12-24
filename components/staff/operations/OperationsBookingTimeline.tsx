@@ -177,13 +177,16 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
     const mDay = +(wsParts.find(p => p.type === 'day')!.value)
     // If windowStart is not already the 1st, start from the next month
     if (mDay > 1) { if (++mMonth > 12) { mMonth = 1; mYear++ } }
+    // Speed (Kevin 2026-12-24): build each date formatter once, not once per month or day.
+    const timeFmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone: companyTimezone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+    })
+    const monthFmt = new Intl.DateTimeFormat('en-GB', { month: 'short', year: '2-digit', timeZone: companyTimezone })
     while (true) {
       // Noon UTC on the 1st is always the same calendar day in any timezone (offsets ≤ ±11 h),
       // so "noon minus elapsed hours/minutes/seconds in company tz" reliably gives that day's midnight.
       const noon = Date.UTC(mYear, mMonth - 1, 1, 12, 0, 0, 0)
-      const np = new Intl.DateTimeFormat('en-GB', {
-        timeZone: companyTimezone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
-      }).formatToParts(new Date(noon))
+      const np = timeFmt.formatToParts(new Date(noon))
       const nh = +(np.find(p => p.type === 'hour')!.value)
       const nm = +(np.find(p => p.type === 'minute')!.value)
       const ns = +(np.find(p => p.type === 'second')!.value)
@@ -192,7 +195,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
       if (off >= TOTAL_DAYS) break
       if (off >= 0) {
         monthMarkers.push({
-          label: new Date(firstMs).toLocaleDateString('en-GB', { month: 'short', year: '2-digit', timeZone: companyTimezone }),
+          label: monthFmt.format(new Date(firstMs)),
           leftPct: (off / TOTAL_DAYS) * 100,
         })
       }
@@ -206,9 +209,10 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
   const dayMarkers: { label: string; leftPx: number; isToday: boolean }[] = []
   const weekendOffsets: number[] = []
   const weekdayFmt = new Intl.DateTimeFormat('en-US', { timeZone: companyTimezone, weekday: 'short' })
+  const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: companyTimezone, day: 'numeric' })
   for (let d = 0; d < TOTAL_DAYS; d += 1) {
     const date = new Date(windowStart.getTime() + d * 86_400_000)
-    const dayNum = date.toLocaleDateString('en-CA', { timeZone: companyTimezone, day: 'numeric' })
+    const dayNum = dayFmt.format(date)
     dayMarkers.push({ label: dayNum, leftPx: (d + 0.5) * PX_PER_DAY, isToday: d === DAYS_BACK })
     if (weekdayFmt.format(date) === 'Sun') weekendOffsets.push(d * PX_PER_DAY)
   }

@@ -47,6 +47,12 @@ test('?snow=off creates nothing; reduced motion beats ?snow=on; the widget never
   await page.waitForTimeout(2500);
   await expect(page.getByTestId('seasonal-snow')).toHaveCount(0);
 
+  // Speed (Kevin 2026-12-24): staff pages don't snow unless ?snow=on.
+  await page.goto(`/${LOCALE}/staff/operations`);
+  await page.waitForLoadState('load');
+  await page.waitForTimeout(2500);
+  await expect(page.getByTestId('seasonal-snow')).toHaveCount(0);
+
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`/${LOCALE}/staff/operations?snow=on`);
   await page.waitForLoadState('load');

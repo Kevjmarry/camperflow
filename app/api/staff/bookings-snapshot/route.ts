@@ -16,17 +16,12 @@ async function resolveProfile(supabase: Awaited<ReturnType<typeof createClient>>
   }
 }
 
-export async function POST() {
-  const supabase = await createClient()
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
-  if (authError || !user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+// Speed (Kevin 2026-12-24): by default only bookings from the last 12 months and later are sent
+// (?all=1 sends every one); the slow parts run at the same time; every read is scoped to the company.
+const RECENT_MONTHS = 12
 
-  return NextResponse.json({ ok: true })
-}
-
-export async function GET() {
+export async function GET(req: Request) {
+  const all = new URL(req.url).searchParams.get('all') === '1'
   const supabase = await createClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) {
@@ -38,11 +33,15 @@ export async function GET() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let rawBookings: any[] = []
 
+  const since = new Date(Date.now() - RECENT_MONTHS * 31 * 86_400_000).toISOString()
   if (canManage) {
-    const { data, error } = await supabase
+    if (!companyId) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    let q = supabase
       .from('bookings')
       .select('*, vehicles(id, name, status)')
-      .order('pickup_at', { ascending: true })
+      .eq('company_id', companyId)
+    if (!all) q = q.or(`pickup_at.gte.${since},return_at.gte.${since}`)
+    const { data, error } = await q.order('pickup_at', { ascending: true })
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
     rawBookings = data ?? []
@@ -54,10 +53,12 @@ export async function GET() {
     const vehicleIds = [...new Set(filtered.map((b) => b.vehicle_id).filter(Boolean))] as string[]
 
     if (vehicleIds.length > 0) {
-      const { data: vehicles } = await supabase
+      let vq = supabase
         .from('vehicles')
         .select('id, name, status')
         .in('id', vehicleIds)
+      if (companyId) vq = vq.eq('company_id', companyId)
+      const { data: vehicles } = await vq
 
       const vehicleMap = new Map(vehicles?.map((v) => [v.id, { name: v.name, status: v.status }]) ?? [])
       rawBookings = filtered.map((b) => ({
@@ -73,28 +74,31 @@ export async function GET() {
   const bookingIds = rawBookings.map((b) => b.id as string)
   const checklistsByBooking: Record<string, any[]> = {}
 
-  if (bookingIds.length > 0) {
-    const { data: instances } = await supabase
-      .from('checklist_instances')
-      .select('id, booking_id, status, checklist_instance_items(checked)')
-      .in('booking_id', bookingIds)
-
-    for (const inst of instances ?? []) {
-      const bid = inst.booking_id as string
-      if (!checklistsByBooking[bid]) checklistsByBooking[bid] = []
-      checklistsByBooking[bid].push(inst)
+  const loadInstances = async () => {
+    if (bookingIds.length === 0) return
+    // In slices, so a long list doesn't make one huge request.
+    const slices: string[][] = []
+    for (let i = 0; i < bookingIds.length; i += 300) slices.push(bookingIds.slice(i, i + 300))
+    const results = await Promise.all(slices.map((ids) => {
+      let q = supabase
+        .from('checklist_instances')
+        .select('id, booking_id, status, checklist_instance_items(checked)')
+        .in('booking_id', ids)
+      if (companyId) q = q.eq('company_id', companyId)
+      return q
+    }))
+    for (const { data: instances } of results) {
+      for (const inst of instances ?? []) {
+        const bid = inst.booking_id as string
+        if (!checklistsByBooking[bid]) checklistsByBooking[bid] = []
+        checklistsByBooking[bid].push(inst)
+      }
     }
   }
 
-  const bookings = rawBookings.map((b) => ({
-    ...b,
-    checklists: checklistsByBooking[b.id] ?? [],
-  }))
-
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let vehicleBlocks: any[] = []
-  if (companyId) {
+  const loadBlocks = async (): Promise<any[]> => {
+    if (!companyId) return []
     const now = new Date().toISOString()
     const { data: blocks, error: blocksError } = await supabase
       .from('vehicle_blocks')
@@ -117,7 +121,7 @@ export async function GET() {
       rawBlocks = fallback
     }
 
-    vehicleBlocks = (rawBlocks ?? []).map((bl) => ({
+    return (rawBlocks ?? []).map((bl) => ({
       id: bl.id,
       vehicleId: bl.vehicle_id,
       vehicleName: (bl.vehicles as any)?.name ?? null,
@@ -131,14 +135,22 @@ export async function GET() {
     }))
   }
 
-  // The company's "now" (demo-aware: the demo company's frozen date) so the
-  // timeline is centred on the same day as Operations. Scoped by company_id.
-  const clock = companyId ? await getCompanyClock(supabase, companyId) : null
-  // Pending widget requests holding dates, shown as faded bars on the timeline.
-  const requests = companyId ? await loadTimelineRequests(supabase, companyId) : []
+  // The company's "now" (demo-aware: the demo company's frozen date) so the timeline is centred on
+  // the same day as Operations, and pending widget requests holding dates (faded bars). Scoped by company_id.
+  const [, vehicleBlocks, clock, requests] = await Promise.all([
+    loadInstances(),
+    loadBlocks(),
+    companyId ? getCompanyClock(supabase, companyId) : Promise.resolve(null),
+    companyId ? loadTimelineRequests(supabase, companyId) : Promise.resolve([]),
+  ])
+
+  const bookings = rawBookings.map((b) => ({
+    ...b,
+    checklists: checklistsByBooking[b.id] ?? [],
+  }))
 
   return NextResponse.json(
-    { canManage, isAdmin, bookings, vehicleBlocks, requests, companyNow: clock?.now ?? null, companyTimezone: clock?.timeZone ?? null },
+    { canManage, isAdmin, bookings, vehicleBlocks, requests, olderHidden: canManage && !all, companyNow: clock?.now ?? null, companyTimezone: clock?.timeZone ?? null },
     { headers: { 'Cache-Control': 'no-store' } },
   )
 }

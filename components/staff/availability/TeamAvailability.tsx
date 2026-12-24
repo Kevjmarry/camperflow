@@ -3,15 +3,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import { TIME_OFF_COLS, dayState, hhmm, monthDays, type TimeOff } from '@/lib/staff/availability'
+import { TIME_OFF_COLS, dayState, hhmm, monthDays, needsAvailability, type TimeOff } from '@/lib/staff/availability'
 import { Legend, STATE_COLORS } from './shared'
 
 // Staff availability (177), managers only: the company rule (time off needs approval, set on the Team page), the blocks
 // waiting for approval (approve / decline with a reason) and the team calendar (people × days),
-// filtered by job (the existing Cleaning / Mechanical capabilities, or managers).
+// filtered by job (the existing Cleaning / Mechanical capabilities). Admins and managers are not
+// listed unless they also do cleaning or mechanical jobs (Kevin 2026-12-24).
 
 type Person = { profile_id: string; name: string; email: string; role: string; can_manage: boolean; can_clean: boolean; can_mechanical: boolean }
-type Job = 'all' | 'cleaning' | 'mechanical' | 'managers'
+type Job = 'all' | 'cleaning' | 'mechanical'
 
 const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', border: '1px solid rgb(var(--border))', borderRadius: '12px', minWidth: 0 }
 const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: 14 }
@@ -66,9 +67,8 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
     const dates = b.start_date === b.end_date ? fmt(b.start_date) : `${fmt(b.start_date)} – ${fmt(b.end_date)}`
     return `${dates} · ${b.part === 'hours' ? `${hhmm(b.start_time)}–${hhmm(b.end_time)}` : t(`part.${b.part}`)}`
   }
-  const shown = people.filter((p) => job === 'all'
-    || (job === 'cleaning' && p.can_clean) || (job === 'mechanical' && p.can_mechanical)
-    || (job === 'managers' && (p.role === 'admin' || p.can_manage)))
+  const shown = people.filter(needsAvailability).filter((p) => job === 'all'
+    || (job === 'cleaning' && p.can_clean) || (job === 'mechanical' && p.can_mechanical))
   const days = monthDays(month.y, month.m)
   const today = new Date().toLocaleDateString('en-CA')
   const pending = blocks.filter((b) => b.status === 'pending' && b.end_date >= today).sort((a, b) => a.start_date.localeCompare(b.start_date))
@@ -117,7 +117,7 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
         </div>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, maxWidth: 260 }}>{t('team.job')}
           <select className="input" value={job} data-testid="avail-job" onChange={(e) => setJob(e.target.value as Job)}>
-            {(['all', 'cleaning', 'mechanical', 'managers'] as const).map((j) => <option key={j} value={j}>{t(`team.jobs.${j}`)}</option>)}
+            {(['all', 'cleaning', 'mechanical'] as const).map((j) => <option key={j} value={j}>{t(`team.jobs.${j}`)}</option>)}
           </select>
         </label>
         <div style={{ overflowX: 'auto' }}>

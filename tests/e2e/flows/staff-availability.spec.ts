@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID, ALPINE_DEMO_ID } from '../fixtures/demo-guard';
-import { dayState, blocksOn, monthDays } from '../../../lib/staff/availability';
+import { dayState, blocksOn, monthDays, needsAvailability } from '../../../lib/staff/availability';
 
 // Staff availability (migration 177, Kevin 2026-12-14): staff block whole or part days; with the
 // company switch on, blocks wait for a manager who approves or declines; off, they apply at once.
@@ -19,6 +19,8 @@ const NO_INSTALL_BANNER = () => { try { localStorage.setItem('camperflow:install
 let db: SupabaseClient;
 let original: boolean | null = null;
 let manager = false;
+// Kevin 2026-12-24: admins/managers have no availability unless they also clean or fix vans.
+let ownAvailability = true;
 
 test.describe.configure({ mode: 'serial' });
 
@@ -28,8 +30,9 @@ test.beforeAll(async () => {
   expect(error).toBeNull();
   original = data!.staff_time_off_approval as boolean;
   const { data: { user } } = await db.auth.getUser();
-  const { data: me } = await db.from('staff_profiles').select('role, can_manage').eq('auth_user_id', user!.id).single();
+  const { data: me } = await db.from('staff_profiles').select('role, can_manage, can_clean, can_mechanical').eq('auth_user_id', user!.id).single();
   manager = me!.role === 'admin' || me!.can_manage === true;
+  ownAvailability = needsAvailability(me!);
 });
 
 test.afterAll(async () => {
@@ -59,6 +62,36 @@ test('day states: whole day off, part day, waiting, free; declined and cancelled
     .toEqual(['off', 'off', 'part', 'pending', 'free', 'free', 'free']);
   expect(blocksOn(blocks, '2096-03-03')).toHaveLength(1);
   expect(monthDays(2096, 1)).toHaveLength(29); // leap year
+});
+
+test('who has availability: staff yes; admins and managers only if they also clean or fix vans', () => {
+  expect(needsAvailability({ role: 'staff', can_manage: false })).toBe(true);
+  expect(needsAvailability({ role: 'admin', can_manage: false })).toBe(false);
+  expect(needsAvailability({ role: 'staff', can_manage: true })).toBe(false);
+  expect(needsAvailability({ role: 'admin', can_clean: true })).toBe(true);
+  expect(needsAvailability({ role: 'staff', can_manage: true, can_mechanical: true })).toBe(true);
+});
+
+test('team calendar lists only people who do the jobs; a manager without jobs sees a note instead of the form', async ({ page }) => {
+  test.skip(!manager, 'the e2e login is not a manager');
+  const { data: people, error } = await db.from('staff_profiles').select('profile_id, role, can_manage, can_clean, can_mechanical')
+    .eq('company_id', DEMO_COMPANY_ID).eq('active', true);
+  expect(error).toBeNull();
+  await page.goto(`/${LOCALE}/staff/availability`);
+  await expect(page.getByTestId('avail-page')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+  await expect(page.getByTestId('avail-team-section')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
+  for (const p of people ?? []) {
+    await expect(page.getByTestId(`avail-team-row-${p.profile_id}`)).toHaveCount(needsAvailability(p) ? 1 : 0);
+  }
+  await expect(page.locator('[data-testid="avail-job"] option[value="managers"]')).toHaveCount(0);
+  if (ownAvailability) {
+    await expect(page.getByTestId('avail-form')).toBeVisible();
+    await expect(page.getByTestId('avail-not-needed')).toHaveCount(0);
+  } else {
+    await expect(page.getByTestId('avail-not-needed')).toBeVisible();
+    await expect(page.getByTestId('avail-form')).toHaveCount(0);
+    await expect(page.getByTestId('avail-mine')).toHaveCount(0);
+  }
 });
 
 test('approval off: a block applies at once; on: it waits, then a manager approves or declines', async () => {
@@ -166,18 +199,24 @@ test('page: block part of a day; with approval on it waits, the manager approves
   await expect(page.getByTestId('avail-approval-state')).toHaveAttribute('data-on', 'true');
   await expect(page.getByTestId('avail-approval-team-link')).toHaveAttribute('href', `/${LOCALE}/staff/team#time-off-approval`);
 
-  await page.getByTestId('avail-start').fill(day(70));
-  await page.getByTestId('avail-part').selectOption('hours');
-  await page.getByTestId('avail-from-time').fill('13:00');
-  await page.getByTestId('avail-to-time').fill('17:00');
-  await page.getByTestId('avail-note').fill(NOTE);
-  await page.getByTestId('avail-submit').click();
-  await expect(page.getByTestId('avail-msg')).toHaveAttribute('data-status', 'pending', { timeout: 30_000 });
+  if (ownAvailability) {
+    await page.getByTestId('avail-start').fill(day(70));
+    await page.getByTestId('avail-part').selectOption('hours');
+    await page.getByTestId('avail-from-time').fill('13:00');
+    await page.getByTestId('avail-to-time').fill('17:00');
+    await page.getByTestId('avail-note').fill(NOTE);
+    await page.getByTestId('avail-submit').click();
+    await expect(page.getByTestId('avail-msg')).toHaveAttribute('data-status', 'pending', { timeout: 30_000 });
+  } else {
+    // No form for a manager without jobs: the same block made directly still waits for approval.
+    await expect(page.getByTestId('avail-not-needed')).toBeVisible();
+    expect((await request(db, { p_start: day(70), p_end: day(70), p_part: 'hours', p_start_time: '13:00', p_end_time: '17:00' })).status).toBe('pending');
+  }
 
   const { data: row } = await db.from('staff_unavailability').select('id, status, start_date, end_date, part')
     .eq('company_id', DEMO_COMPANY_ID).eq('note', NOTE).eq('start_date', day(70)).single();
   expect(row).toMatchObject({ status: 'pending', end_date: day(70), part: 'hours' });
-  await expect(page.getByTestId(`avail-item-${row!.id}`)).toHaveAttribute('data-status', 'pending', { timeout: 30_000 });
+  if (ownAvailability) await expect(page.getByTestId(`avail-item-${row!.id}`)).toHaveAttribute('data-status', 'pending', { timeout: 30_000 });
 
   // The manager's list on the same page.
   await page.reload();
