@@ -116,8 +116,18 @@ test.beforeAll(async () => {
   // can have a booking there, and then the widget shows the dates as taken.
   const { data: busy } = await db.from('bookings').select('pickup_at, return_at').eq('company_id', DEMO_COMPANY_ID)
     .eq('vehicle_id', vehicleId).neq('status', 'cancelled').gte('return_at', new Date().toISOString());
-  const taken = (a: string, b: string) => (busy ?? []).some((x) =>
-    String(x.pickup_at).slice(0, 10) <= plus(b, 1) && String(x.return_at).slice(0, 10) >= plus(a, -1));
+  // The widget also treats blocked days and dates held by other requests as taken.
+  const { data: blocks } = await db.from('vehicle_blocks').select('start_at, end_at').eq('company_id', DEMO_COMPANY_ID)
+    .eq('vehicle_id', vehicleId).gte('end_at', new Date().toISOString());
+  const { data: opts } = await db.rpc('get_widget_request_options', { p_company_id: DEMO_COMPANY_ID });
+  const held = (((opts as { held?: { vehicle_id: string; pickup_date: string; return_date: string }[] } | null)?.held) ?? [])
+    .filter((h) => h.vehicle_id === vehicleId);
+  const spans = [
+    ...(busy ?? []).map((x) => [String(x.pickup_at), String(x.return_at)]),
+    ...(blocks ?? []).map((x) => [String(x.start_at), String(x.end_at)]),
+    ...held.map((h) => [h.pickup_date, h.return_date]),
+  ];
+  const taken = (a: string, b: string) => spans.some(([s, e]) => s.slice(0, 10) <= plus(b, 1) && e.slice(0, 10) >= plus(a, -1));
   for (let day = offset; day + 6 < windowDays && !from; day += 3) {
     if (taken(ahead(day), ahead(day + 6))) continue;
     const short = quote(pricing, { vehicleId, pickupDate: ahead(day), returnDate: ahead(day + 2) });
