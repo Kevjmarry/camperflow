@@ -100,3 +100,18 @@ test('booking widget: time to the calendar', async ({ page }) => {
   await timed(page, 'Widget', go(page, `/widget/${DEMO_COMPANY_ID}`), '[data-testid="widget-calendar"], [data-testid="timeline-month"]');
   await timed(page, 'Widget (search)', go(page, `/widget/${DEMO_COMPANY_ID}?mode=search`), '[data-testid="widget-root"]');
 });
+
+test('the widget page carries only the widget\'s texts and no app-only parts (S2)', async ({ page }) => {
+  await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
+  await expect(page.locator('[data-testid="widget-calendar"], [data-testid="timeline-month"]').first()).toBeVisible({ timeout: LIMIT_MS });
+  const html = await page.content();
+  // Staff texts (e.g. the Customers page's namespace) are not sent to a guest's browser any more.
+  expect(html).not.toContain('staffCustomers');
+  expect(html).not.toContain('staffAvailability');
+  // No offline worker is registered inside another company's website frame.
+  const workers = await page.evaluate(async () => ('serviceWorker' in navigator ? (await navigator.serviceWorker.getRegistrations()).length : 0));
+  expect(workers).toBe(0);
+  // Staff pages still get every text.
+  await page.goto(`/${LOCALE}/staff/customers`);
+  await expect(page.getByTestId('customers-filters')).toBeVisible({ timeout: LIMIT_MS });
+});

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useDeferredValue } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -236,7 +236,9 @@ export default function CustomersPage() {
     );
   };
 
-  const q = search.trim().toLowerCase();
+  // Speed (Kevin 2026-12-24): typing stays smooth; the long list catches up a moment later.
+  const deferredSearch = useDeferredValue(search);
+  const q = deferredSearch.trim().toLowerCase();
   const filtered = useMemo(() => q
     ? rows.filter(({ customer: c }) =>
         cleanName(c.full_name).toLowerCase().includes(q) ||

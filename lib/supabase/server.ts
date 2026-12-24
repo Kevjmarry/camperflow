@@ -1,12 +1,13 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
+import { cache } from 'react';
 
 /**
  * Create a Supabase client for use in Server Components, Server Actions, and Route Handlers
  * This replaces the deprecated @supabase/auth-helpers-nextjs
  */
-export async function createClient() {
+async function rawClient() {
   const cookieStore = await cookies();
 
   return createServerClient(
@@ -31,6 +32,21 @@ export async function createClient() {
       },
     }
   );
+}
+
+// Speed (Kevin 2026-12-24): a page render made up to ~10 login checks (each loader asks again).
+// Within one server render they now share one answer (React cache); in route handlers and server
+// actions cache() does nothing, so every call still checks for itself.
+const userOnce = cache(async () => (await rawClient()).auth.getUser());
+
+/**
+ * Create a Supabase client for use in Server Components, Server Actions, and Route Handlers
+ */
+export async function createClient() {
+  const client = await rawClient();
+  const own = client.auth.getUser.bind(client.auth);
+  client.auth.getUser = ((jwt?: string) => (jwt ? own(jwt) : userOnce())) as typeof client.auth.getUser;
+  return client;
 }
 
 /** Service-role client — bypasses RLS. Use only in server-side cron/internal routes. */
