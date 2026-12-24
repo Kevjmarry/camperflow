@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { ActivityLogEntry, EvidencePhoto } from './types';
 import SaveErrorNotice from './SaveErrorNotice';
@@ -85,7 +85,7 @@ type ChecklistItemProps = {
   onAddSupplementaryNote?: (text: string) => void;
 };
 
-export default function ChecklistItem({
+function ChecklistItem({
   item,
   displayLabel,
   isChecklistLocked,
@@ -750,3 +750,25 @@ export default function ChecklistItem({
     </div>
   );
 }
+
+// Typing speed (Kevin 2026-12-24): a row re-renders only when its own data changes, not on every
+// keystroke elsewhere in the checklist. Callbacks are skipped in the comparison: the parent's row
+// callbacks always call its latest handlers (rowHandlersRef in ChecklistDetailClient), so an
+// older callback is never stale. Lists built fresh each render are compared by their contents.
+function sameRow(a: ChecklistItemProps, b: ChecklistItemProps): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof ChecklistItemProps>
+  for (const k of keys) {
+    const x = a[k] as unknown, y = b[k] as unknown
+    if (typeof x === 'function' && typeof y === 'function') continue
+    if (k === 'issuePhotoUrls') { if ((a.issuePhotoUrls ?? []).join('|') !== (b.issuePhotoUrls ?? []).join('|')) return false; continue }
+    if (k === 'supplementaryNotes') {
+      const p = a.supplementaryNotes ?? [], q = b.supplementaryNotes ?? []
+      if (p.length !== q.length || p.some((e, i) => e !== q[i])) return false
+      continue
+    }
+    if (x !== y) return false
+  }
+  return true
+}
+
+export default memo(ChecklistItem, sameRow)
