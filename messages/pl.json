@@ -7481,7 +7481,8 @@
           "more": "Od razu pojawi się w Operacjach i w kalendarzu."
         }
       }
-    }
+    },
+    "button": "Wskazówki"
   },
   "occupancyReport": {
     "title": "Obłożenie",
@@ -8250,6 +8251,7 @@
         "title": "Czas trzymania prośby",
         "words": "trzymaj terminy wygaśnięcie prośba"
       }
-    }
+    },
+    "label": "Szukaj"
   }
 }

@@ -7481,7 +7481,8 @@
           "more": "It appears on Operations and in the calendar straight away."
         }
       }
-    }
+    },
+    "button": "Tips"
   },
   "occupancyReport": {
     "title": "Occupancy",
@@ -8250,6 +8251,7 @@
         "title": "Request hold time",
         "words": "hold dates expire request widget"
       }
-    }
+    },
+    "label": "Search"
   }
 }

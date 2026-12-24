@@ -7481,7 +7481,8 @@
           "more": "Hneď sa zobrazí v Prevádzke a v kalendári."
         }
       }
-    }
+    },
+    "button": "Tipy"
   },
   "occupancyReport": {
     "title": "Obsadenosť",
@@ -8250,6 +8251,7 @@
         "title": "Doba držania žiadosti",
         "words": "držať dátumy vypršanie žiadosť"
       }
-    }
+    },
+    "label": "Hľadať"
   }
 }

@@ -7481,7 +7481,8 @@
           "more": "Sie erscheint sofort in Betrieb und im Kalender."
         }
       }
-    }
+    },
+    "button": "Tipps"
   },
   "occupancyReport": {
     "title": "Auslastung",
@@ -8250,6 +8251,7 @@
         "title": "Reservierungsdauer der Anfrage",
         "words": "Daten halten Ablauf Anfrage"
       }
-    }
+    },
+    "label": "Suchen"
   }
 }

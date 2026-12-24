@@ -7481,7 +7481,8 @@
           "more": "Hned se zobrazí v Provozu a v kalendáři."
         }
       }
-    }
+    },
+    "button": "Tipy"
   },
   "occupancyReport": {
     "title": "Obsazenost",
@@ -8250,6 +8251,7 @@
         "title": "Doba držení žádosti",
         "words": "držet termíny vypršení žádost"
       }
-    }
+    },
+    "label": "Hledat"
   }
 }
