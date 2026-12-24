@@ -153,7 +153,7 @@ test('the form asks for the phone with its country code and offers the WhatsApp 
   await expect(page.getByTestId('wf-whatsapp')).toBeChecked();
 });
 
-test('the end-of-form send button: not on the direct-link page, there inside a website frame', async ({ page }) => {
+test('one send button under the price summary, on the direct-link page and inside a website frame (Kevin 2026-12-24)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const url = `/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleId}`;
   await page.goto(url);
@@ -175,7 +175,8 @@ test('the end-of-form send button: not on the direct-link page, there inside a w
     await frame.getByRole('button', { name: 'Request booking' }).first().click({ timeout: 10_000 });
     await expect(frame.getByTestId('request-form')).toBeVisible({ timeout: 5_000 });
   }).toPass({ timeout: 90_000 });
-  await expect(frame.getByTestId('request-submit-end')).toBeVisible();
+  await expect(frame.getByTestId('request-submit-end')).toHaveCount(0);
+  await expect(frame.getByTestId('wf-summary').getByTestId('request-submit')).toBeVisible();
 });
 
 // ---- First name + surname (Kevin 2026-12-23, also migration 216) ----
