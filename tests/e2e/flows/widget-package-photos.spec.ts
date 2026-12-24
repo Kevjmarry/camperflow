@@ -187,7 +187,7 @@ test('with photos: package and part thumbnails, "What\'s included?" with bigger 
   await more.click();
   const panel = page.getByTestId(`package-panel-${pkg}`);
   await expect(panel).toBeVisible();
-  await expect(panel.getByTestId(`package-panel-photo-${pkg}`)).toHaveAttribute('src', /extra-photos/);
+  await expect(panel.getByTestId(`package-panel-photo-${pkg}`).locator('img')).toHaveAttribute('src', /extra-photos/);
   await expect(panel.getByTestId(`package-panel-part-${bed}`)).toContainText(`E2E-PKGPHOTO-bed-${RUN}`);
   await expect(panel.getByTestId(`package-panel-part-${dev}`)).toContainText(`E2E-PKGPHOTO-dev-${RUN} × 2`);
   await panel.getByTestId(`package-panel-part-photo-${dev}`).click();
