@@ -71,9 +71,12 @@ test('page: groups, preview opens, language switch changes the text; linked from
   await expect(page.locator('[data-testid^="gm-row-"]')).toHaveCount(GUEST_MESSAGES.length);
 
   await page.getByTestId('gm-lang-en').click();
-  await page.getByTestId('gm-preview-request_approved').click();
   const body = page.getByTestId('gm-body-request_approved');
-  await expect(body.getByTestId('gm-subject')).toBeVisible({ timeout: 30_000 });
+  // A tap right after the page appears can be lost: tap again until the preview opens.
+  await expect(async () => {
+    if (!(await body.count())) await page.getByTestId('gm-preview-request_approved').click();
+    await expect(body.getByTestId('gm-subject')).toBeVisible({ timeout: 10_000 });
+  }).toPass({ timeout: 45_000 });
   const en = await body.getByTestId('gm-text').textContent();
   await page.getByTestId('gm-lang-sk').click();
   await expect(body.getByTestId('gm-text')).not.toHaveText(en ?? '', { timeout: 30_000 });

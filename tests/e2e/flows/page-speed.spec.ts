@@ -89,6 +89,8 @@ test('menu taps: time from tap to the next page', async ({ page }) => {
     const link = page.locator(`a[href="/${LOCALE}/staff/${key}"]:visible`).first();
     if (await link.count()) await link.click();
     else await page.goto(`/${LOCALE}/staff/${key}`, { waitUntil: 'commit' }); // phone: the item sits under "More"
+    // Bookings and Operations share a marker, so wait for the address too before the next tap.
+    await page.waitForURL(new RegExp(`/staff/${key}(?:[?#]|$)`), { timeout: LIMIT_MS });
   };
   await timed(page, 'Tap: Bookings', tap('bookings'), '[data-testid="timeline-row"]');
   await timed(page, 'Tap: Customers', tap('customers'), '[data-testid="customers-filters"]');
