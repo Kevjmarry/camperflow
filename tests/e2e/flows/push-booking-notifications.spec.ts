@@ -223,6 +223,7 @@ test('return today and overdue return are queued once each', async () => {
 test('the Notifications screen lists every notification type', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/settings/notifications`);
   await expect(page.getByTestId('push-prefs')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
+  await page.getByTestId('notif-expand-all').click(); // types sit in folded groups (2026-12-23)
   for (const type of [...TYPES, 'missed_handover']) {
     await expect(page.getByTestId(`pref-type-${type}`)).toBeVisible();
     await expect(page.getByTestId(`company-type-${type}`)).toBeVisible();

@@ -490,7 +490,7 @@ export default async function CustomerDetailPage({
                 <p style={{ margin: 0, fontSize: "14px", color: discount === "active" ? "rgb(var(--success))" : "rgb(var(--text))" }}>{discountText[discount]}</p>
                 {usedTimes > 0 && <p style={{ ...muted, margin: 0 }}>{t("profile.discount.usedTimes", { n: usedTimes })}</p>}
                 {discount === "off" && (
-                  <Link href={`/${locale}/staff/pricing#rebook`} style={{ fontSize: "13px" }}>{t("profile.discount.turnOn")}</Link>
+                  <Link href={`/${locale}/staff/pricing#rebook-settings`} style={{ fontSize: "13px" }}>{t("profile.discount.turnOn")}</Link>
                 )}
               </section>
 

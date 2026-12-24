@@ -119,7 +119,7 @@ export default function PaymentsTools() {
   }
 
   return (
-    <section className="surface" data-testid="payments-tools" style={{ ...box, marginTop: 'var(--space-5)' }}>
+    <section className="surface" id="payments-tools" data-testid="payments-tools" style={{ ...box, marginTop: 'var(--space-5)' }}>
       <h2 style={{ margin: 0, fontSize: 17 }}>{t('title')}</h2>
 
       <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'flex-end' }}>

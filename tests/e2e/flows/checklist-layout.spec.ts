@@ -104,7 +104,8 @@ async function expectTapAreas(page: Page): Promise<number> {
     let checked = 0;
     for (const el of Array.from(document.querySelectorAll<HTMLElement>('.tap-area'))) {
       const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0 || r.top < 30 || r.bottom > window.innerHeight - 30) continue;
+      // Leave out buttons next to the fixed bottom menu on phones (a tap below them lands on the menu).
+      if (r.width === 0 || r.height === 0 || r.top < 30 || r.bottom > window.innerHeight - 90) continue;
       const room = (44 - r.height) / 2;
       if (room < 3) continue; // already tall enough
       const dy = Math.min(8, room - 1);

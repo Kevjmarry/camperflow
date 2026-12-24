@@ -984,8 +984,8 @@ export default function BookingDetailPage() {
           notes: formData.notes.trim() || null,
           payment_type: (['split', 'full', 'custom'] as const).includes(staffMeta.payment_plan as never) ? staffMeta.payment_plan : null,
           internal_notes: internalNotes.trim() || null,
-          balance_invoice_sent: staffMeta.payment_plan === null ? null : opsSent.balance_invoice_sent,
-          balance_invoice_reminder_enabled: staffMeta.payment_plan === null ? false : opsEnabled.balance_invoice_reminder_enabled,
+          balance_invoice_sent: opsSent.balance_invoice_sent,
+          balance_invoice_reminder_enabled: opsEnabled.balance_invoice_reminder_enabled,
           prearrival_whatsapp_sent: opsSent.prearrival_whatsapp_sent,
           return_whatsapp_sent: opsSent.return_whatsapp_sent,
           review_request_whatsapp_sent: opsSent.review_request_whatsapp_sent,
@@ -1274,7 +1274,8 @@ export default function BookingDetailPage() {
     && isPayInFull(localDay(booking.created_at), localDay(booking.pickup_at), payInFullSetting, booking.source_type);
   const bookedDaysBefore = lateBooking ? daysBetween(localDay(booking!.created_at!), localDay(booking!.pickup_at)) : null;
   // A special arrangement (free_stay, 185) has no final-payment task: CamperFlow sends nothing for it.
-  const hasBalanceTask = (staffMeta.payment_plan === 'split' || staffMeta.payment_plan === 'custom') && !lateBooking && freeStay !== true;
+  // Settings audit fix 6: every booking with a balance to pay, "Not set" included; not for 100% upfront.
+  const hasBalanceTask = staffMeta.payment_plan !== 'full' && !lateBooking && freeStay !== true;
 
   if (notFound) {
     return (
@@ -1536,11 +1537,16 @@ export default function BookingDetailPage() {
           <div id="booking-contract" style={{ scrollMarginTop: 80, ...flashStyle('booking-contract') }}>
             <ContractCard bookingId={booking.id} showLocked />
           </div>
-          {/* Money: sites and one-way fee, extras, price, payments (Kevin 2026-12-17: grouped under one heading). */}
+          {/* Pickup & return (settings audit fix 10): the sites (194) and their one-way fee get their own heading above Money.
+              The group hides itself when the company has one site (BookingSites renders nothing). */}
+          <section className="booking-group" data-testid="booking-group-sites">
+          <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupSites")}</h2>
+          <BookingSites bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
+          </section>
+
+          {/* Money: extras, price, payments (Kevin 2026-12-17: grouped under one heading). */}
           <section className="booking-group" data-testid="booking-group-money">
           <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupMoney")}</h2>
-          {/* Locations (194): pickup and return sites; staff can change them here. */}
-          <BookingSites bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
           <FreeStayCard companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true}
@@ -1996,7 +2002,7 @@ export default function BookingDetailPage() {
                             <span style={{ fontSize: '12px', color: opsSent.balance_invoice_sent === true ? 'rgb(var(--success))' : opsSent.balance_invoice_sent === null ? 'rgb(var(--border))' : 'rgb(var(--muted))' }}>
                               {opsSent.balance_invoice_sent === true ? t("operations.task.sent") : t("operations.task.notSent")}
                             </span>
-                            {staffMeta.payment_plan === 'split' && finalPaymentDueDays != null && (
+                            {(staffMeta.payment_plan === 'split' || staffMeta.payment_plan === null) && finalPaymentDueDays != null && (
                               <span className="reminder-chip-mobile" style={{ fontSize: '11px', color: 'rgb(var(--muted))', background: 'rgb(var(--border) / 0.5)', borderRadius: '9999px', padding: '2px 8px', whiteSpace: 'nowrap' }}>
                                 {t("operations.task.balanceReminderTiming", { days: finalPaymentDueDays })}
                               </span>
@@ -2012,7 +2018,7 @@ export default function BookingDetailPage() {
                     </div>
                     {opsEnabled.balance_invoice_reminder_enabled === true && (
                       <div className="reminder-action" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', flexShrink: 0 }}>
-                        {staffMeta.payment_plan === 'split' && finalPaymentDueDays != null && (
+                        {(staffMeta.payment_plan === 'split' || staffMeta.payment_plan === null) && finalPaymentDueDays != null && (
                           <span className="reminder-chip-desktop" style={{ fontSize: '11px', color: 'rgb(var(--muted))', background: 'rgb(var(--border) / 0.5)', borderRadius: '9999px', padding: '2px 8px', whiteSpace: 'nowrap' }}>
                             {t("operations.task.balanceReminderTiming", { days: finalPaymentDueDays })}
                           </span>
@@ -2144,7 +2150,8 @@ export default function BookingDetailPage() {
                         <span style={{ width: 16, height: 16, borderRadius: '50%', background: '#fff', display: 'block', transform: opsEnabled.review_request_reminder_enabled === true ? 'translateX(16px)' : 'translateX(0)', transition: 'transform 0.15s' }} />
                       </button>
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: '14px', fontWeight: 500, color: 'rgb(var(--text))', opacity: 1 }}>{t("operations.task.reviewRequestReminder")}</div>
+                        <div style={{ fontSize: '14px', fontWeight: 500, color: 'rgb(var(--text))', opacity: 1 }}>{t("operations.task.reviewRequestReminder")}{' '}
+                          <a href={`/${locale}/staff/settings/messages#msg-wa_review_request`} data-testid="booking-review-message-link" style={{ fontSize: '12px', fontWeight: 400, color: 'rgb(var(--brand))' }}>{t("operations.task.reviewEditLink")}</a></div>
                         {opsEnabled.review_request_reminder_enabled === true && (
                           <div style={{ fontSize: '12px', color: opsSent.review_request_whatsapp_sent === true ? 'rgb(var(--success))' : opsSent.review_request_whatsapp_sent === null ? 'rgb(var(--border))' : 'rgb(var(--muted))', marginTop: '2px' }}>
                             {opsSent.review_request_whatsapp_sent === true ? t("operations.task.sent") : t("operations.task.notSent")}

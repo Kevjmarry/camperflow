@@ -134,7 +134,7 @@ export interface GuideStep {
 export interface GuideAddon { key: PaidAddon; state: 'on' | 'trial' | 'off'; days: number }
 /** A step hidden because its add-on is off; the guide shows it as locked with the reason. */
 export interface LockedStep { key: GuideStepKey; addon: PaidAddon }
-export interface SetupGuide { companyId: string; steps: GuideStep[]; state: SetupState; addons: GuideAddon[]; locked: LockedStep[] }
+export interface SetupGuide { companyId: string; steps: GuideStep[]; state: SetupState; addons: GuideAddon[]; locked: LockedStep[]; defaults: SetupDefaults }
 
 export async function getSetupGuide(locale: string): Promise<SetupGuide | null> {
   const progress = await getSetupProgress(locale)
@@ -207,5 +207,5 @@ export async function getSetupGuide(locale: string): Promise<SetupGuide | null> 
     ...(has.digital_contracts ? [] : (['terms', 'contract'] as GuideStepKey[]).map((key) => ({ key, addon: 'digital_contracts' as PaidAddon }))),
   ]
 
-  return { companyId, steps, state, addons, locked }
+  return { companyId, steps, state, addons, locked, defaults: progress.defaults }
 }

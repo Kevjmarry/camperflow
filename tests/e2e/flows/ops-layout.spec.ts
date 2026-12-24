@@ -26,14 +26,12 @@ test('timeline first on wide screens, last on phones; attention above next up', 
   }
 });
 
-test('the getting-started card hides finished steps until asked', async ({ page }) => {
+test('the getting-started card lists only the next steps to do (at most 3)', async ({ page }) => {
   const card = page.getByTestId('setup-checklist');
   test.skip((await card.count()) === 0, 'setup finished or hidden for this demo company');
-  const done = card.locator('[data-testid^="setup-step-"][data-done="true"]');
-  test.skip((await done.count()) === 0, 'no finished steps yet');
-  await expect(done.first()).toBeHidden();
-  await card.getByTestId('setup-show-done').click();
-  await expect(done.first()).toBeVisible();
+  const steps = card.locator('[data-testid^="setup-step-"]');
+  expect(await steps.count()).toBeLessThanOrEqual(3);
+  await expect(card.locator('[data-testid^="setup-step-"][data-done="true"]')).toHaveCount(0);
 });
 
 test('attention needed: one row per vehicle, nothing empty, counted documents, nothing spills out', async ({ page }) => {

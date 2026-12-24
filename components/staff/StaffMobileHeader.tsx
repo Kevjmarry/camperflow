@@ -3,6 +3,7 @@
 import LocaleSwitcher from '@/components/LocaleSwitcher'
 import { useTheme } from '@/contexts/ThemeContext'
 import HelperButton from '@/components/staff/helper/HelperButton'
+import SettingsSearch from '@/components/staff/SettingsSearch'
 
 export default function StaffMobileHeader() {
   const { company } = useTheme()
@@ -61,8 +62,9 @@ export default function StaffMobileHeader() {
         )}
       </div>
 
-      {/* Page helper (186) + locale switcher (right) — never shrink */}
-      <div style={{ display: 'flex', alignItems: 'center', padding: '0 var(--space-2)', flexShrink: 0 }}>
+      {/* Settings search (2026-12-23), page helper (186) + locale switcher (right) — never shrink */}
+      <div style={{ display: 'flex', alignItems: 'center', padding: '0 var(--space-2)', flexShrink: 0, marginLeft: 'auto' }}>
+        <SettingsSearch variant="mobile" />
         <HelperButton />
       </div>
       <div

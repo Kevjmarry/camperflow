@@ -123,7 +123,7 @@ export default async function GuestReturnPage({ params, searchParams }: PageProp
         return_nearby_places: raw.return_nearby_places ?? null,
         ...await (async () => {
           // Item 31: live placeholders ({return_time}, {deposit_return}, …) filled from the company's settings.
-          const fill = await guestTextFiller(supabase, booking.company_id, locale);
+          const fill = await guestTextFiller(supabase, booking.company_id, locale, { code, token });
           return {
             return_info: fill(i18n.return_info || (isSk ? raw.return_info : null)) || null,
             before_return_info: fill(i18n.before_return_info || (isSk ? raw.before_return_info : null)) || null,

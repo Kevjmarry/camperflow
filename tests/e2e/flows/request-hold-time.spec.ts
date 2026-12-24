@@ -80,15 +80,19 @@ test('only the listed hold times are accepted, and anon can read the value only'
   expect(write.error ?? (write.data?.length === 0 ? 'none' : null)).toBeTruthy();
 });
 
-test('a manager sets the hold time on the widget settings; Requests shows it', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/addons`);
-  const select = page.getByTestId('request-hold-hours');
+test('a manager sets the hold time on Requests; the widget settings show it read-only with a link', async ({ page }) => {
+  // Settings audit fix 10: the hold time is set where the requests are.
+  await page.goto(`/${LOCALE}/staff/requests#request-hold-time`);
+  const select = page.getByTestId('requests-hold-hours');
   await expect(select).toHaveValue('72', { timeout: 30_000 });
   await expect(select.locator('option')).toHaveText(['24 hours', '48 hours', '72 hours', '5 days', '7 days']);
   await select.selectOption('120');
-  await select.locator('xpath=ancestor::form').locator('button[type="submit"]').click();
+  await expect(page.getByTestId('requests-hold-msg')).toHaveText('Saved.', { timeout: 15_000 });
   await expect.poll(async () => (await db.from('company_settings').select('request_hold_hours').eq('id', DEMO_COMPANY_ID).single()).data?.request_hold_hours, { timeout: 15_000 }).toBe(120);
+  await expect(page.getByText('The dates are held for 5 days', { exact: false })).toBeVisible();
 
-  await page.goto(`/${LOCALE}/staff/requests`);
-  await expect(page.getByText('The dates are held for 5 days', { exact: false })).toBeVisible({ timeout: 30_000 });
+  await page.goto(`/${LOCALE}/staff/addons`);
+  await expect(page.getByTestId('request-hold-readonly')).toContainText('5 days', { timeout: 30_000 });
+  await expect(page.getByTestId('request-hold-hours')).toHaveCount(0);
+  await expect(page.getByTestId('request-hold-requests-link')).toHaveAttribute('href', `/${LOCALE}/staff/requests#request-hold-time`);
 });

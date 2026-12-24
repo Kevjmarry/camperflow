@@ -379,6 +379,7 @@
     "filter": {
       "statusLabel": "Status:",
       "all": "All",
+      "active": "Active (upcoming + on rent)",
       "pending": "Pending",
       "confirmed": "Confirmed",
       "onRent": "On rent",
@@ -392,8 +393,6 @@
       "dateToLabel": "To:",
       "searchPlaceholder": "Search by name, booking #…",
       "clearFilters": "Clear filters",
-      "activeOnly": "Active only",
-      "completedOnly": "Completed only",
       "hideCancelled": "Hide cancelled",
       "showBlocks": "Show blocked periods"
     },
@@ -571,30 +570,32 @@
       "operations": "Operations",
       "bookings": "Bookings",
       "vehicles": "Vehicles",
-      "checklists": "Condition",
+      "checklists": "Vehicle condition",
       "guestContent": "Guest Content",
-      "team": "Staff Team",
+      "team": "Team",
       "customers": "Customers",
       "pricing": "Pricing",
       "company": "Company Settings",
-      "addons": "Add-ons",
+      "addons": "Add-on settings",
       "billing": "Billing",
       "language": "Language",
       "more": "More",
-      "requests": "Requests",
+      "requests": "Booking requests",
       "notifications": "Notifications",
       "terms": "Terms & contracts",
       "setup": "Setup",
       "account": "Account",
       "setupGuide": "Setup guide",
       "reports": "Reports",
-      "availability": "Availability",
+      "availability": "My availability",
       "textSize": "Text size",
       "textSmaller": "Smaller text",
       "textLarger": "Larger text",
       "textSizeNormal": "Normal",
       "textSizeLarge": "Large",
-      "textSizeXLarge": "Extra large"
+      "textSizeXLarge": "Extra large",
+      "guestMessages": "Guest messages",
+      "checklistsShort": "Condition"
     },
     "operations": {
       "missedHandovers": {
@@ -894,7 +895,8 @@
         "importLink": "Speed up setup: upload your T&Cs or contract",
         "showDone": "Show finished steps ({count})",
         "hideDone": "Hide finished steps",
-        "openGuide": "Open the setup guide"
+        "openGuide": "Open the setup guide",
+        "moreSteps": "{count, plural, one {# more step in the setup guide} other {# more steps in the setup guide}}"
       },
       "arrange": {
         "open": "Arrange tiles",
@@ -1359,12 +1361,12 @@
     },
     "operations": {
       "invoiceSetupLabel": "Invoice setup",
-      "invoiceSetupHint": "Determines whether CamperFlow should remind staff to send the remaining balance invoice before pickup.",
+      "invoiceSetupHint": "CamperFlow reminds staff to send the balance invoice before pickup. Choose 100% upfront when the guest has already paid everything.",
       "tasksProgress": "Operational tasks: {done} / {total} completed",
       "tasksHint": "Tick tasks after they are done — ticked tasks stop appearing in Operations reminders.",
       "paymentPlan": {
-        "notSet": "Not set",
-        "split": "50% now + 50% later",
+        "notSet": "Not set (balance before pickup)",
+        "split": "Part now, balance before pickup",
         "full": "100% upfront",
         "custom": "Custom payment"
       },
@@ -1396,7 +1398,8 @@
           "waiting": "CamperFlow sends it automatically on {date}. Nothing to do.",
           "firstUnpaid": "CamperFlow sends it on {date} once the first payment is paid. If it is still open then, you get a notification.",
           "notStarted": "Request the first payment on this booking (Payments above); CamperFlow then sends the final payment request by itself."
-        }
+        },
+        "reviewEditLink": "Edit the message"
       },
       "payInFull": {
         "hint": "Booked {days} days before pickup. Your rule: late bookings pay in full, so there is no balance to invoice.",
@@ -1527,6 +1530,7 @@
       "more": "Reminders, payment & internal notes",
       "whatsappGreeting": "Hi {name}, about your booking {number}:",
       "actionsHint": "↓ jumps to that part of the page · ▾ opens a panel (tap again to close)",
+      "groupSites": "Pickup & return",
       "groupMoney": "Money",
       "groupGuest": "From the guest"
     }
@@ -1755,7 +1759,13 @@
       "deleteBlocked": "This vehicle has bookings, so it can't be deleted: its booking history would lose the vehicle. Mark it as sold instead.",
       "markAsSold": "Mark as sold",
       "futureBookings": "This vehicle still has {n} upcoming booking(s). Move them to another vehicle (or cancel them) before marking it sold or archived:"
-    }
+    },
+    "depositLabel": "Security deposit for this van",
+    "depositNoneHelp": "Your company takes no deposit (Company settings → Payments). An amount here is used once a deposit method is set.",
+    "depositDefaultHelp": "Leave empty to use the company deposit ({amount}).",
+    "depositNoDefaultHelp": "Leave empty to use the company deposit (no amount set yet).",
+    "depositCompanyLink": "Company deposit settings",
+    "depositInvalid": "Deposit: enter an amount from 0 to 100,000, or leave it empty."
   },
   "staffTeamNew": {
     "checkingPermissions": "Checking permissions…",
@@ -1821,6 +1831,8 @@
     "beforeYouArrive0": "Let us know your estimated arrival time",
     "beforeYouArrive1": "Please allow enough time; handover takes approximately 1 hour",
     "beforeYouArrive2": "If your deposit was not sent by bank transfer, it must be paid in cash",
+    "beforeYouArriveDepositTransfer": "Please pay the deposit by bank transfer before pickup. If it hasn't arrived yet, you can pay it at pickup by scanning the payment QR code with your banking app.",
+    "beforeYouArriveDepositHandover": "The deposit is paid at pickup.",
     "navigate": "Navigate",
     "stepsTitle": "Pick-up steps",
     "moreDetails": "More details"
@@ -2356,7 +2368,8 @@
     "tabs": {
       "company": "Company",
       "rules": "Rental rules",
-      "reminders": "Reminders & messages",
+      "payments": "Payments",
+      "instant": "Instant booking",
       "documents": "From your documents",
       "advanced": "Advanced"
     },
@@ -2371,8 +2384,8 @@
       "open": "Open Terms & contracts"
     },
     "seeAlsoPricing": {
-      "text": "Currency, showing prices and the cancellation scale are set in Pricing → Rules.",
-      "link": "Open Pricing → Rules"
+      "text": "Currency, showing prices and the cancellation scale are set in Pricing → Currency & cancellation.",
+      "link": "Open Pricing → Currency & cancellation"
     },
     "guestMessagesLink": "Guest messages: see everything guests get"
   },
@@ -3227,7 +3240,7 @@
       "discount": {
         "title": "Returning-guest discount",
         "off": "The returning-guest discount is switched off.",
-        "turnOn": "Set it up in Pricing → Rules",
+        "turnOn": "Set it up in Pricing → Discounts",
         "none": "{percent}% after their first finished trip.",
         "active": "{percent}% off their next booking, valid until {date}.",
         "used": "Their {percent}% discount from the last trip is already used.",
@@ -3332,7 +3345,7 @@
     "fallbackHint": "Open your browser menu and choose \"Install\" or \"Add to Home Screen\""
   },
   "staffBilling": {
-    "title": "Billing & Subscription",
+    "title": "Billing",
     "backToCompany": "Back",
     "loading": "Loading billing information…",
     "sections": {
@@ -4026,7 +4039,7 @@
     "tabs": {
       "prices": "Prices",
       "extras": "Extras & fees",
-      "rules": "Rules",
+      "rules": "Currency & cancellation",
       "seasons": "Seasons",
       "discounts": "Discounts",
       "vouchers": "Gift vouchers"
@@ -4050,7 +4063,9 @@
       "change": "Change it in Company settings → Payments",
       "returnNotSet": "Return time not set.",
       "returnDays": "Returned within {n} days.",
-      "returnWorking": "Returned within {n} working days."
+      "returnWorking": "Returned within {n} working days.",
+      "vansNone": "No van has its own deposit.",
+      "vansLink": "Set one on the van"
     },
     "starter": {
       "title": "Add the usual items ({n} not added yet)",
@@ -4260,10 +4275,16 @@
     "noWhatsapp": "No WhatsApp: e-mail or call",
     "address": "Address: {address}",
     "paymentNote": {
-      "own_invoice": "No payment request was created: “We send our own invoices” is on (Company settings → Reminders & messages → Guest payments).",
+      "own_invoice": "No payment request was created: “We send our own invoices” is on (Company settings → Payments → Guest payments).",
       "no_price": "No payment request was created: the booking has no price. Add the price on the booking, then request the first payment there.",
       "failed": "The first payment request could not be created. Create it on the booking (Payments).",
       "not_emailed": "The first payment request was created but not e-mailed (the payment request e-mail is switched off, or there is no guest e-mail)."
+    },
+    "hold": {
+      "label": "Hold dates for",
+      "help": "New requests block the van for this long; then they expire.",
+      "saved": "Saved.",
+      "saveFailed": "Could not save. Try again."
     }
   },
   "staffNotifications": {
@@ -4295,13 +4316,16 @@
       "quiet": "Quiet hours (no pushes during this time)",
       "from": "From",
       "to": "To",
-      "quietHelp": "Pushes that fall into your quiet hours arrive when they end. Times are in the company time zone."
+      "quietHelp": "Pushes that fall into your quiet hours arrive when they end. Times are in the company time zone.",
+      "help": "Untick what you don't want on your own devices."
     },
     "company": {
       "title": "Company settings",
       "help": "Switch each notification on or off for the whole company and choose who gets it.",
       "readOnly": "Only admins and managers can change these.",
-      "audience": "Who gets it:"
+      "audience": "Who gets it:",
+      "type": "Notification",
+      "on": "On"
     },
     "audiences": {
       "admins": "Admins",
@@ -4398,7 +4422,9 @@
     },
     "guest": {
       "title": "Guest notifications",
-      "help": "Guests can turn on trip reminders on their own phone from their trip page. Choose which ones your company sends. Emails are not affected."
+      "help": "Guests can turn on trip reminders on their own phone from their trip page. Choose which ones your company sends.",
+      "emailsElsewhere": "E-mails to guests, including the pickup reminder, are set on",
+      "emailsLink": "Guest messages"
     },
     "guestTypes": {
       "guest_checkin_reminder": {
@@ -4426,6 +4452,25 @@
       "save": "Save",
       "saved": "Saved",
       "error": "Could not save. Try again."
+    },
+    "groups": {
+      "bookings": "Bookings and requests",
+      "handovers": "Handovers and returns",
+      "payments": "Payments and vouchers",
+      "vans": "Vans and guests",
+      "team": "Team and account"
+    },
+    "countOn": "{on} of {total} on",
+    "openAll": "Open all",
+    "closeAll": "Close all",
+    "unsaved": "Unsaved changes",
+    "leaveConfirm": "You have unsaved changes. Leave without saving?",
+    "audiencesShort": {
+      "admins": "Admin",
+      "managers": "Mgr",
+      "cleaning": "Clean",
+      "mechanical": "Mech",
+      "everyone": "All"
     }
   },
   "push": {
@@ -5483,7 +5528,7 @@
   "widgetAnalyticsHelp": {
     "title": "Connect Google Analytics, Google Ads, Tag Manager or Meta",
     "intro": "The booking widget tells your website when a guest opens it, picks dates and sends a request. Your website can pass these steps on to your analytics and ad tools, so you can see which ads and campaigns bring in booking requests.\nChoose this in the widget code builder under Analytics: the code then already contains the right settings.",
-    "builderLink": "Open the widget code builder (Add-ons → Booking widget)",
+    "builderLink": "Open the widget code builder (Add-on settings → Booking widget)",
     "privacyTitle": "Privacy and consent",
     "privacyText": "Events never contain the guest's name, e-mail or phone. The widget adds no tracking script and sets no cookies. Tracking runs on your own website, so your cookie banner and Google Consent Mode control it the same way as the rest of your site.",
     "eventsTitle": "Events",
@@ -5941,7 +5986,7 @@
     "step2": "If the site runs ads: turn on source tracking below and add the one-line code to the cookie banner (after marketing consent).",
     "step3": "Test: open the page, make a test request and check the event arrives in Tag Manager / Google Analytics.",
     "expires": "This link works until {date}.",
-    "widgetOff": "{company} has not switched the booking widget on yet. Ask them to turn it on in CamperFlow (Add-ons → Booking widget); until then the options below are locked.",
+    "widgetOff": "{company} has not switched the booking widget on yet. Ask them to turn it on in CamperFlow (Add-on settings → Booking widget); until then the options below are locked.",
     "invalidTitle": "This link no longer works",
     "invalidText": "It has expired or was cancelled. Ask the company for a new link (CamperFlow → Setup guide → Send to my webmaster).",
     "partSite": "This page shows the website part: the widget code, the cookie-banner line and source tracking. The Tag Manager / Google Ads setup is done by their ads person.",
@@ -5991,7 +6036,7 @@
   },
   "addonsPage": {
     "back": "Back to dashboard",
-    "title": "Add-ons",
+    "title": "Add-on settings",
     "intro": "Extend CamperFlow with optional features for your business.",
     "enabled": "Enabled",
     "disabled": "Disabled",
@@ -6000,7 +6045,8 @@
     "notEnabledContact": "This add-on is not enabled for this company. Contact CamperFlow to activate it.",
     "reviewFunnel": {
       "title": "Review Funnel",
-      "desc": "Automatically send post-stay WhatsApp messages to guests and guide happy guests to leave a Google Review."
+      "desc": "After each return, Operations shows a ready WhatsApp message asking the guest for feedback, which you send from your phone. Happy guests are guided to your Google review page.",
+      "editLink": "Message text and review link"
     },
     "widget": {
       "title": "Availability Widget",
@@ -6022,7 +6068,8 @@
       "headerTitlePlaceholder": "Vehicle Availability",
       "headerSubtitlePlaceholder": "Select dates to request availability",
       "preview": "Preview widget",
-      "holdLabel": "Hold dates for"
+      "holdReadOnly": "Requests hold their dates for {hold}.",
+      "holdChange": "Change on Booking requests"
     },
     "online": {
       "title": "Online booking",
@@ -6121,7 +6168,21 @@
     "pastDue": "Your last payment failed. Please update your card.",
     "cta": "Your plan"
   },
+  "paymentQr": {
+    "show": "Show payment QR",
+    "title": "Pay by bank transfer",
+    "scan": "Scan this code with your banking app.",
+    "qrAlt": "Payment QR code for {number}",
+    "reference": "Reference",
+    "close": "Close"
+  },
   "paymentEmail": {
+    "billing": {
+      "title": "Billed to",
+      "ico": "Company ID",
+      "dic": "Tax ID",
+      "icDph": "VAT ID"
+    },
     "greeting": "Hello {name},",
     "intro": {
       "first": "Thank you for your booking {booking} with {company}. To secure it, please pay the first payment below.",
@@ -6357,7 +6418,8 @@
     "depositReturnHelp": "Shown to guests in the return text. Leave empty if you don't say.",
     "depositForeign": "Deposit for guests from other countries",
     "depositHome": "Home countries (normal deposit)",
-    "depositHomeHelp": "Country codes, e.g. SK, CZ. Guests from other countries pay the higher deposit. The country comes from the guest's check-in form; if it is unknown, the normal deposit applies."
+    "depositHomeHelp": "Country codes, e.g. SK, CZ. Guests from other countries pay the higher deposit. The country comes from the guest's check-in form; if it is unknown, the normal deposit applies.",
+    "depositPerVan": "A van can have its own deposit: set it on the van's edit page in <vans>Vehicles</vans>."
   },
   "guestPayments": {
     "title": "Payments",
@@ -6547,6 +6609,13 @@
         "contract": "Rental contract"
       },
       "alsoUpload": "Also upload your T&Cs and rental contract below: guests sign them, so where they and your website disagree, CamperFlow uses the documents and shows you the difference."
+    },
+    "changeLater": "Change it later in {place}",
+    "changeLaterPlace": {
+      "company": "Company settings → Company",
+      "rules": "Company settings → Rental rules",
+      "payments": "Company settings → Payments",
+      "pricing": "Pricing"
     }
   },
   "foundLists": {
@@ -6865,7 +6934,10 @@
         "cleaning": "Cleaning",
         "mechanical": "Mechanical",
         "managers": "Managers"
-      }
+      },
+      "approvalOn": "On",
+      "approvalOff": "Off",
+      "approvalChange": "Change it on the Team page"
     }
   },
   "bookingFreeStay": {
@@ -7254,6 +7326,160 @@
           "tip": "Gift vouchers: sold, used and still owed.",
           "more": "Two CSV files for your accountant: vouchers sold and vouchers used."
         }
+      },
+      "customers": {
+        "filters": {
+          "tip": "Filters: returning guests, families, people with no e-mail.",
+          "more": "Use a filter to find a group fast, for example everyone who rented twice."
+        },
+        "card": {
+          "tip": "One client: trips, contact details and notes.",
+          "more": "Open a client to see every trip, the van condition they left, and to mark them as family or do-not-contact."
+        },
+        "offer": {
+          "tip": "Send an offer to the clients you pick.",
+          "more": "Tick clients, write one e-mail (with a picture if you like) and CamperFlow sends it to each of them."
+        },
+        "import": {
+          "tip": "Import clients from a spreadsheet.",
+          "more": "Bring your old client list in once; duplicates are matched by e-mail and phone."
+        }
+      },
+      "vehicle": {
+        "status": {
+          "tip": "The van's status right now.",
+          "more": "Available, on rent, in service or sold. A van in service can't be booked."
+        },
+        "edit": {
+          "tip": "Edit the van: name, photos, price, deposit, calendar import.",
+          "more": "Everything about the van itself is changed on its edit page."
+        },
+        "compliance": {
+          "tip": "Documents and dates: inspection, insurance, vignette.",
+          "more": "CamperFlow reminds you before a date runs out."
+        },
+        "issues": {
+          "tip": "Damage and faults reported on this van.",
+          "more": "Issues from checklists land here; mark them fixed when the van is repaired."
+        },
+        "calendar": {
+          "tip": "Calendar link for other sites (iCal).",
+          "more": "Paste this link into Booking.com, Airbnb or Google Calendar so they see when the van is taken."
+        }
+      },
+      "availability": {
+        "form": {
+          "tip": "Add time when you can't work.",
+          "more": "Pick the days (or part of a day) and add a note. If your company asks for approval, a manager confirms it."
+        },
+        "mine": {
+          "tip": "Your time off.",
+          "more": "Cancel an entry here if your plans change."
+        },
+        "month": {
+          "tip": "The month at a glance.",
+          "more": "Managers see the whole team here, so jobs go to people who are free."
+        }
+      },
+      "team": {
+        "add": {
+          "tip": "Add a team member.",
+          "more": "They get an e-mail to set a password. Pick what they may do: manage, clean, mechanical jobs."
+        },
+        "approval": {
+          "tip": "Does time off need a manager's approval?",
+          "more": "On: new time off waits until a manager approves it. Off: it counts straight away."
+        },
+        "availability": {
+          "tip": "Who is free when.",
+          "more": "Opens the team calendar with everyone's time off."
+        }
+      },
+      "addons": {
+        "widget": {
+          "tip": "The booking widget for your website.",
+          "more": "Choose which vans it shows and whether guests can send a booking request."
+        },
+        "embed": {
+          "tip": "The code to put the widget on your website.",
+          "more": "Copy it to your web designer, or send them the website setup link."
+        },
+        "rules": {
+          "tip": "How far ahead guests can book, and the minimum stay.",
+          "more": "These rules apply to the widget only; staff can always book anything."
+        },
+        "review": {
+          "tip": "Review requests after a trip.",
+          "more": "Happy guests are sent to your Google review page. The message text is on Guest messages."
+        }
+      },
+      "notifications": {
+        "device": {
+          "tip": "Push on this phone or computer.",
+          "more": "Turn it on once per device; send a test to check it arrives."
+        },
+        "my": {
+          "tip": "What you want to hear about.",
+          "more": "Tick only what matters to you; each group folds away."
+        },
+        "quiet": {
+          "tip": "Quiet hours: no push at night.",
+          "more": "Pushes in this time wait until the quiet hours end."
+        },
+        "company": {
+          "tip": "Managers: who in the team gets each alert.",
+          "more": "One table per topic: tick which groups of people get each alert. One Save button at the bottom."
+        }
+      },
+      "messages": {
+        "sender": {
+          "tip": "The e-mail address guests see as the sender.",
+          "more": "Verify your own address once, so guest e-mails come from your company."
+        },
+        "langs": {
+          "tip": "See each message in every language.",
+          "more": "Guests get the message in their own language."
+        },
+        "row": {
+          "tip": "One guest message: on/off, timing and text together.",
+          "more": "Open it to change the words or switch it off; the preview shows what the guest gets."
+        }
+      },
+      "billing": {
+        "plan": {
+          "tip": "Your CamperFlow plan and trial.",
+          "more": "The plan follows how many vans you have. Pay monthly or yearly."
+        },
+        "addons": {
+          "tip": "Add-ons: Online booking and Digital contracts.",
+          "more": "Buy an add-on here; its settings are on Add-on settings."
+        },
+        "invoices": {
+          "tip": "Your invoices from CamperFlow.",
+          "more": "Download them for your accountant."
+        }
+      },
+      "newBooking": {
+        "dates": {
+          "tip": "Pickup and return dates and times.",
+          "more": "The price and free vans update as you pick the dates."
+        },
+        "van": {
+          "tip": "Which van.",
+          "more": "A warning shows if the van is already taken or blocked then."
+        },
+        "sites": {
+          "tip": "Pickup and return place.",
+          "more": "A different return place can add a one-way fee."
+        },
+        "guest": {
+          "tip": "The guest's name and contact.",
+          "more": "Type an e-mail or phone of a past client and their details fill in."
+        },
+        "submit": {
+          "tip": "Create the booking.",
+          "more": "It appears on Operations and in the calendar straight away."
+        }
       }
     }
   },
@@ -7297,7 +7523,7 @@
     "needsTitle": "Instant booking needs:",
     "needs": {
       "addon": "the Online booking add-on",
-      "requests": "booking requests switched on in the widget (Add-ons page)",
+      "requests": "booking requests switched on in the widget (Add-on settings page)",
       "payments": "guest payments switched on (above)",
       "card": "card payment switched on (above)",
       "connect": "your Stripe account connected (above)"
@@ -7523,7 +7749,7 @@
       },
       "pickup_reminder": {
         "title": "Pickup reminder",
-        "when": "A few days before pickup (Notifications settings)."
+        "when": "A few days before pickup."
       },
       "voucher_payment": {
         "title": "Gift voucher: payment details",
@@ -7630,6 +7856,23 @@
       "card": "Card payment link",
       "delivery": "How the voucher is delivered",
       "voucher": "Voucher value, expiry and code"
+    },
+    "cards": {
+      "chip": {
+        "on": "On",
+        "off": "Off",
+        "button": "Sent when you press a button",
+        "addon": "Reviews add-on is off"
+      },
+      "save": "Save",
+      "saved": "Saved",
+      "failed": "Could not save. Try again.",
+      "reviewLabel": "Remind me to ask for a review after the return",
+      "reviewHelp": "On the day of the return or the day after, Operations shows a button with this message. You send it from your own phone; CamperFlow doesn't send it.",
+      "addonOff": "Part of the Reviews add-on, which is off for your company.",
+      "addonLink": "Turn it on",
+      "pushLabel": "Send this to guests who turned on notifications",
+      "pushHelp": "Guests choose on their trip page whether they want notifications on their phone."
     }
   },
   "renewalReminderEmail": {
@@ -7693,5 +7936,320 @@
     "companyFound": "Filled in from the business register. Please check the details.",
     "companyNotFound": "We couldn't find this company ID. Please type the details in.",
     "icoInvalid": "The company ID has 8 digits."
+  },
+  "settingsSearch": {
+    "open": "Search settings",
+    "placeholder": "Search settings and pages…",
+    "hint": "Try “discount”, “deposit” or “logo”.",
+    "none": "Nothing found. Try another word.",
+    "page": "Page",
+    "close": "Close",
+    "results": "Results",
+    "items": {
+      "operations": {
+        "title": "Operations",
+        "words": "today dashboard handovers returns start"
+      },
+      "bookings": {
+        "title": "Bookings",
+        "words": "reservations rentals list"
+      },
+      "newBooking": {
+        "title": "New booking",
+        "words": "add create reservation"
+      },
+      "importBookings": {
+        "title": "Import bookings",
+        "words": "csv excel upload bookingmood"
+      },
+      "requests": {
+        "title": "Booking requests",
+        "words": "booking requests widget inbox approve"
+      },
+      "vehicles": {
+        "title": "Vehicles",
+        "words": "vans campers fleet ical calendar"
+      },
+      "customers": {
+        "title": "Customers",
+        "words": "clients guests renters contacts"
+      },
+      "availability": {
+        "title": "My availability",
+        "words": "time off holiday leave staff calendar"
+      },
+      "reports": {
+        "title": "Reports",
+        "words": "earnings finance occupancy revenue"
+      },
+      "checklists": {
+        "title": "Vehicle condition",
+        "words": "checklists handover return inspection"
+      },
+      "checklistTemplates": {
+        "title": "Checklist templates",
+        "words": "edit checklist items questions"
+      },
+      "setupGuide": {
+        "title": "Setup guide",
+        "words": "getting started onboarding steps"
+      },
+      "team": {
+        "title": "Team",
+        "words": "invite staff users roles employees"
+      },
+      "billing": {
+        "title": "Billing",
+        "words": "subscription plan pay camperflow"
+      },
+      "companyInfo": {
+        "title": "Company details",
+        "words": "name address email ico vat registration map"
+      },
+      "logo": {
+        "title": "Logo",
+        "words": "upload image brand"
+      },
+      "brandColors": {
+        "title": "Brand colours",
+        "words": "colors theme primary"
+      },
+      "pickupReturn": {
+        "title": "Pickup and return times",
+        "words": "time place hours timezone collect drop off"
+      },
+      "locations": {
+        "title": "Pickup locations",
+        "words": "sites places one-way fee"
+      },
+      "guestSlots": {
+        "title": "Guest time slots",
+        "words": "pickup slot return slot choose time"
+      },
+      "driverRequirements": {
+        "title": "Driver requirements",
+        "words": "age licence license years minimum driver"
+      },
+      "idPhotos": {
+        "title": "ID photos",
+        "words": "identity card passport keep delete days"
+      },
+      "emailSender": {
+        "title": "E-mail sender",
+        "words": "from address own email reply verify"
+      },
+      "payments": {
+        "title": "Guest payments",
+        "words": "iban bank transfer qr invoice pro forma balance card"
+      },
+      "instantBooking": {
+        "title": "Instant booking",
+        "words": "book now without approval"
+      },
+      "reminders": {
+        "title": "Balance payment timing",
+        "words": "balance due days before pickup pay in full invoice reminder"
+      },
+      "dataExport": {
+        "title": "Export your data",
+        "words": "download backup zip"
+      },
+      "recovery": {
+        "title": "Recovery tools",
+        "words": "overdue bookings fix close"
+      },
+      "priceUnit": {
+        "title": "Price per night or day",
+        "words": "nightly daily unit"
+      },
+      "seasons": {
+        "title": "Seasons",
+        "words": "high low season minimum nights stay dates"
+      },
+      "vehiclePrices": {
+        "title": "Vehicle prices",
+        "words": "price rate per van km"
+      },
+      "fees": {
+        "title": "Fees",
+        "words": "cleaning fee service charge"
+      },
+      "extras": {
+        "title": "Extras",
+        "words": "add-ons equipment bike rack chairs included"
+      },
+      "packages": {
+        "title": "Packages",
+        "words": "bundle vip insurance package"
+      },
+      "depositKm": {
+        "title": "Deposit and kilometres",
+        "words": "deposit km mileage limit extra km"
+      },
+      "discounts": {
+        "title": "Discounts",
+        "words": "discount code promo long stay early booking last minute"
+      },
+      "discountStack": {
+        "title": "Discount stacking",
+        "words": "combine discounts best one"
+      },
+      "rebook": {
+        "title": "Rebook discount",
+        "words": "returning guest loyalty discount"
+      },
+      "vouchers": {
+        "title": "Gift vouchers",
+        "words": "voucher gift card present"
+      },
+      "pricingGeneral": {
+        "title": "Currency and showing prices",
+        "words": "currency eur czk pln show prices"
+      },
+      "cancellation": {
+        "title": "Cancellation fees",
+        "words": "cancel refund storno"
+      },
+      "guestContacts": {
+        "title": "Guest contacts and emergency",
+        "words": "phone whatsapp emergency number"
+      },
+      "guestTrip": {
+        "title": "Pickup and return info for guests",
+        "words": "before arrival included items instructions"
+      },
+      "depositReturn": {
+        "title": "Deposit return days",
+        "words": "refund deposit back days"
+      },
+      "guestGuide": {
+        "title": "Guide and FAQ",
+        "words": "questions help videos rules tips"
+      },
+      "guestFeatures": {
+        "title": "Guest features",
+        "words": "self return photos park4night arrival form"
+      },
+      "guestLanguages": {
+        "title": "Guest languages",
+        "words": "translation language order default"
+      },
+      "documents": {
+        "title": "Your documents",
+        "words": "upload terms pdf import read documents"
+      },
+      "termsVersions": {
+        "title": "Terms and conditions",
+        "words": "t&c tos rental terms publish version"
+      },
+      "privacy": {
+        "title": "Privacy policy link",
+        "words": "gdpr privacy"
+      },
+      "contracts": {
+        "title": "Contract template",
+        "words": "rental agreement contract sign"
+      },
+      "lawyer": {
+        "title": "Lawyer review",
+        "words": "legal check pack"
+      },
+      "guestEmails": {
+        "title": "Guest e-mails",
+        "words": "email templates text confirmation payment request auto send"
+      },
+      "pickupEmail": {
+        "title": "Pickup reminder e-mail",
+        "words": "email before pickup days reminder"
+      },
+      "waPreArrival": {
+        "title": "WhatsApp before pickup",
+        "words": "whatsapp message days before pickup arrival reminder"
+      },
+      "waReturnPrep": {
+        "title": "WhatsApp before return",
+        "words": "whatsapp message days before return reminder"
+      },
+      "reviewMessage": {
+        "title": "Review request message",
+        "words": "google review link feedback whatsapp after return"
+      },
+      "guestPushTexts": {
+        "title": "Guest push messages",
+        "words": "push notifications on off trip reminders pickup tomorrow return tomorrow"
+      },
+      "pushDevice": {
+        "title": "Push on this device",
+        "words": "phone notifications turn on test"
+      },
+      "myNotifications": {
+        "title": "My notifications",
+        "words": "mute alerts push"
+      },
+      "quietHours": {
+        "title": "Quiet hours",
+        "words": "night do not disturb"
+      },
+      "companyNotifications": {
+        "title": "Who gets which notification",
+        "words": "company notifications staff alerts audience"
+      },
+      "reviewFunnel": {
+        "title": "Reviews add-on",
+        "words": "google reviews rating feedback add-on"
+      },
+      "widget": {
+        "title": "Booking widget",
+        "words": "website calendar availability"
+      },
+      "widgetEmbed": {
+        "title": "Widget code for your website",
+        "words": "embed code iframe link"
+      },
+      "bookingRules": {
+        "title": "Booking window and minimum stay",
+        "words": "months ahead minimum nights test link"
+      },
+      "websiteSetup": {
+        "title": "Website setup link",
+        "words": "webmaster web developer link"
+      },
+      "onlineBooking": {
+        "title": "Online booking",
+        "words": "request to book add-on"
+      },
+      "plan": {
+        "title": "Your plan",
+        "words": "subscription trial price"
+      },
+      "planAddons": {
+        "title": "Buy add-ons",
+        "words": "digital contracts online booking complete"
+      },
+      "invoices": {
+        "title": "CamperFlow invoices",
+        "words": "invoices payment method card"
+      },
+      "bankImport": {
+        "title": "Bank import and payments export",
+        "words": "bank statement import export csv received"
+      },
+      "timeOffApproval": {
+        "title": "Time off needs approval",
+        "words": "approve staff holiday leave"
+      },
+      "deposit": {
+        "title": "Security deposit",
+        "words": "deposit amount handover transfer foreign guests return days refund"
+      },
+      "vanDeposit": {
+        "title": "A van's own deposit",
+        "words": "deposit per vehicle van edit security deposit"
+      },
+      "requestHold": {
+        "title": "Request hold time",
+        "words": "hold dates expire request widget"
+      }
+    }
   }
 }

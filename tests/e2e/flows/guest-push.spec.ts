@@ -181,15 +181,12 @@ test('a staff reply to a guest report queues a push to the guest straight away',
   expect(rows[0].payload).toMatchObject({ link: 'report', report_id: report!.id });
 });
 
-test('managers switch guest pushes on the Notifications screen; the trip page shows the reminders card state', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/settings/notifications`);
-  const section = page.getByTestId('push-guest');
-  await expect(section).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
-  for (const type of GUEST_TYPES) await expect(page.getByTestId(`guest-type-${type}`)).toBeVisible();
-
+test('managers switch guest pushes on Guest messages; the trip page shows the reminders card state', async ({ page }) => {
+  // Each guest push has its switch in its card on Guest messages (2026-12-23); it saves on change.
+  await page.goto(`/${LOCALE}/staff/settings/messages#msg-push_return_tomorrow`);
+  await expect(page.getByTestId('guest-type-guest_return_tomorrow')).toBeVisible({ timeout: 60_000 });
   await page.getByTestId('guest-type-guest_return_tomorrow').uncheck();
-  await page.getByTestId('guest-save').click();
-  await expect(page.getByTestId('guest-saved')).toBeVisible();
+  await expect(page.getByTestId('guest-push-saved-guest_return_tomorrow')).toBeVisible({ timeout: 15_000 });
   const { data } = await db.from('company_notification_settings').select('enabled')
     .eq('company_id', DEMO_COMPANY_ID).eq('notification_type', 'guest_return_tomorrow').single();
   expect(data!.enabled).toBe(false);

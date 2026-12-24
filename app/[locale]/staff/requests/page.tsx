@@ -17,6 +17,7 @@ import { findFlaggedClient, type FlaggedClient } from "@/lib/customers/flagMatch
 import AddonLocked from "@/components/staff/billing/AddonLocked";
 import StayLinks from "@/components/staff/StayLinks";
 import { cleanHoldHours, holdPhrase } from "@/lib/booking/holdTime";
+import RequestHoldTime from "@/components/staff/requests/RequestHoldTime";
 
 // Booking system PR 6: the staff inbox for booking requests from the widget.
 // Everyone in the company can see requests; admins (or can_manage) confirm or decline them.
@@ -125,6 +126,9 @@ export default function RequestsPage() {
             <div>
               <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
               <p style={helper}>{t("subtitle", { hold: holdPhrase(tHold, holdHours) })}</p>
+              {isAdmin && company?.id && onlineBooking !== false && (
+                <RequestHoldTime companyId={company.id} hours={holdHours} onSaved={setHoldHours} />
+              )}
               {onlineBooking === false && (
                 <div style={{ marginTop: "var(--space-3)" }}><AddonLocked addon="online_booking" feature="requests" testId="requests-addon-off" /></div>
               )}

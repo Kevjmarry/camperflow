@@ -1,10 +1,10 @@
 'use client'
 
-import { useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import type { SetupProgress } from '@/lib/staff/getSetupProgress'
+import type { SetupGuide, GuideStep } from '@/lib/staff/getSetupProgress'
 
 const HIDE_EVENT = 'cf-setup-hidden'
 
@@ -18,20 +18,30 @@ function readHidden(key: string): 'hidden' | 'shown' {
   try { return window.localStorage.getItem(key) === '1' ? 'hidden' : 'shown' } catch { return 'shown' }
 }
 
-/** "Getting started" card on Operations (managers only). Hidden when everything is done, or
- *  after "Hide" (remembered in this browser per company). */
-export default function SetupChecklist({ progress }: { progress: SetupProgress }) {
+/** "Getting started" card on Operations (managers only). Settings audit fix 8: it shows the Setup
+ *  guide's own list (same steps and count as /staff/setup), with the next 3 steps to do. Hidden once
+ *  every required step is done (optional steps alone don't bring it back for set-up companies), when
+ *  nothing is left to do (done or put off for later), or after "Hide" (remembered per company). */
+export default function SetupChecklist({ guide }: { guide: SetupGuide }) {
   const t = useTranslations('staff.operations.setup')
+  const tg = useTranslations('staff.setupGuide')
   const { locale } = useParams<{ locale: string }>()
-  const storageKey = `cf-setup-hidden-${progress.companyId}`
+  const storageKey = `cf-setup-hidden-${guide.companyId}`
   // 'unknown' on the server and during hydration, so the card never flashes for hidden users.
   const state = useSyncExternalStore(subscribe, () => readHidden(storageKey), () => 'unknown' as const)
-  // Compact (density audit): finished steps stay in the list but hidden until "Show done".
-  const [showDone, setShowDone] = useState(false)
-
-  const { steps, defaults: d } = progress
-  const done = steps.filter((s) => s.done).length
-  if (state !== 'shown' || done === steps.length) return null
+  const { steps, defaults: d, state: guideState } = guide
+  const skipped = new Set(guideState.skipped)
+  const todo = steps.filter((s) => !s.done && !skipped.has(s.key))
+  const required = steps.filter((s) => s.required)
+  const done = required.filter((s) => s.done).length
+  if (state !== 'shown' || todo.length === 0 || done >= required.length) return null
+  const next = todo.slice(0, 3)
+  // Same link as the guide's "Open" button, so the page shows the "back to the setup guide" banner.
+  const guideHref = (s: GuideStep) => {
+    const [path, hash] = s.href.split('#')
+    const n = steps.findIndex((x) => x.key === s.key) + 1
+    return `${path}${path.includes('?') ? '&' : '?'}setup=${s.key}&step=${n}&of=${steps.length}${hash ? `#${hash}` : ''}`
+  }
 
   const hide = () => {
     try { window.localStorage.setItem(storageKey, '1') } catch { /* private mode */ }
@@ -59,16 +69,16 @@ export default function SetupChecklist({ progress }: { progress: SetupProgress }
   ]
 
   return (
-    <div className="surface" data-testid="setup-checklist" data-done={done} data-total={steps.length}
+    <div className="surface" data-testid="setup-checklist" data-done={done} data-total={required.length} data-todo={todo.length}
       style={{ padding: 'var(--space-6)', border: '1.5px solid rgb(var(--brand) / 0.5)' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--space-3)' }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h2 style={{ fontSize: '18px', fontWeight: 600, margin: 0, color: 'rgb(var(--text))' }}>{t('title')}</h2>
           <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'rgb(var(--muted))' }}>
-            {t('progress', { done, total: steps.length })}
+            {tg('progress', { done, total: required.length })}
           </p>
           <div aria-hidden data-testid="setup-progress-bar" style={{ marginTop: '8px', width: '220px', maxWidth: '100%', height: '6px', borderRadius: '3px', background: 'rgb(var(--border))' }}>
-            <div style={{ width: `${Math.round((done / steps.length) * 100)}%`, height: '100%', borderRadius: '3px', background: 'rgb(var(--success))' }} />
+            <div style={{ width: `${required.length ? Math.round((done / required.length) * 100) : 100}%`, height: '100%', borderRadius: '3px', background: 'rgb(var(--success))' }} />
           </div>
           <Link href={`${base}/setup`} data-testid="setup-open-guide"
             style={{ display: 'inline-block', marginTop: '6px', marginRight: '12px', fontSize: '13px', fontWeight: 600, color: 'rgb(var(--brand))' }}>{t('openGuide')}</Link>
@@ -80,32 +90,28 @@ export default function SetupChecklist({ progress }: { progress: SetupProgress }
       </div>
 
       <ol style={{ listStyle: 'none', padding: 0, margin: 'var(--space-4) 0 0', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-        {steps.map((s) => (
-          <li key={s.key} data-testid={`setup-step-${s.key}`} data-done={s.done ? 'true' : 'false'}
-            style={{ display: s.done && !showDone ? 'none' : 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3)',
+        {next.map((s) => (
+          <li key={s.key} data-testid={`setup-step-${s.key}`} data-done="false"
+            style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3)',
               border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)' }}>
             <span aria-hidden style={{ width: '22px', height: '22px', borderRadius: '50%', flexShrink: 0, display: 'inline-flex',
-              alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 700,
-              background: s.done ? 'rgb(var(--success))' : 'transparent', color: s.done ? '#fff' : 'rgb(var(--muted))',
-              border: s.done ? 'none' : '1.5px solid rgb(var(--border))' }}>{s.done ? '✓' : ''}</span>
+              border: '1.5px solid rgb(var(--border))' }} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 600, color: 'rgb(var(--text))', textDecoration: s.done ? 'line-through' : 'none' }}>
-                {t(`steps.${s.key}.title`)}
+              <div style={{ fontWeight: 600, color: 'rgb(var(--text))' }}>
+                {tg(`steps.${s.key}.title`)}
               </div>
-              {!s.done && <div style={{ fontSize: '13px', color: 'rgb(var(--muted))' }}>{t(`steps.${s.key}.help`)}</div>}
+              <div style={{ fontSize: '13px', color: 'rgb(var(--muted))' }}>{tg(`steps.${s.key}.help`)}</div>
             </div>
-            {!s.done && (
-              <Link href={s.href} className="btn btn-primary" data-testid={`setup-go-${s.key}`}
-                style={{ fontSize: '13px', padding: '6px 12px', flexShrink: 0, textDecoration: 'none' }}>{t('go')}</Link>
-            )}
+            <Link href={guideHref(s)} className="btn btn-primary" data-testid={`setup-go-${s.key}`}
+              style={{ fontSize: '13px', padding: '6px 12px', flexShrink: 0, textDecoration: 'none' }}>{t('go')}</Link>
           </li>
         ))}
       </ol>
-      {done > 0 && (
-        <button type="button" data-testid="setup-show-done" onClick={() => setShowDone((v) => !v)}
-          style={{ marginTop: 'var(--space-2)', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: '13px', color: 'rgb(var(--brand))' }}>
-          {showDone ? t('hideDone') : t('showDone', { count: done })}
-        </button>
+      {todo.length > next.length && (
+        <Link href={`/${locale}/staff/setup`} data-testid="setup-more"
+          style={{ display: 'inline-block', marginTop: 'var(--space-2)', fontSize: '13px', color: 'rgb(var(--brand))' }}>
+          {t('moreSteps', { count: todo.length - next.length })}
+        </Link>
       )}
 
       <details style={{ marginTop: 'var(--space-4)' }} data-testid="setup-optional">

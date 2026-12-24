@@ -42,7 +42,7 @@ export default function DepositKmSection({ companyId, currency, isAdmin, locale,
     : t(dep.method === "transfer" ? "depositTransfer" : "depositHandover", { amount: money(dep.amount) });
 
   return (
-    <section style={card} data-testid="deposit-km">
+    <section style={card} id="deposit-km" data-testid="deposit-km">
       <div style={cardHead}>
         <h2 style={h2}>{t("title")}</h2>
         <p style={helper}>{t("helper")}</p>
@@ -56,8 +56,13 @@ export default function DepositKmSection({ companyId, currency, isAdmin, locale,
               {dep.returnDays == null ? t("returnNotSet") : t(dep.returnWorking ? "returnWorking" : "returnDays", { n: dep.returnDays })}
             </p>
           )}
-          {dep && dep.vansOwn > 0 && <p style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))" }}>{t("vansOwn", { n: dep.vansOwn })}</p>}
-          <a href={`/${locale}/staff/company#payments`} data-testid="deposit-km-change" style={{ fontSize: "14px" }}>{t("change")}</a>
+          {dep && (
+            <p style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))" }} data-testid="deposit-km-vans">
+              {dep.vansOwn > 0 ? t("vansOwn", { n: dep.vansOwn }) : t("vansNone")}{" "}
+              <a href={`/${locale}/staff/vehicles`} data-testid="deposit-km-vans-link">{t("vansLink")}</a>
+            </p>
+          )}
+          <a href={`/${locale}/staff/company#deposit-settings`} data-testid="deposit-km-change" style={{ fontSize: "14px" }}>{t("change")}</a>
         </div>
         <MileageSettings companyId={companyId} currency={currency} isAdmin={isAdmin} bare />
       </div>

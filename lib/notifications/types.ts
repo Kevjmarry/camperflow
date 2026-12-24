@@ -27,6 +27,18 @@ export const NOTIFICATION_TYPES = [
 ] as const
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
+// Settings audit (2026-12-23): the Notifications page shows the types in these topic groups.
+// Every type is in exactly one group (checked by tests/e2e/flows/notifications-groups.spec.ts).
+export const NOTIFICATION_GROUPS = {
+  bookings: ['new_booking_request', 'request_expiring', 'booking_cancelled', 'contract_unsigned', 'checkin_done'],
+  handovers: ['handover_tomorrow', 'missed_handover', 'return_today', 'overdue_return'],
+  payments: ['balance_due', 'payment_received', 'payment_overdue', 'voucher_ordered', 'voucher_expiring'],
+  vans: ['compliance_due_soon', 'compliance_expired', 'vehicle_issue_reported', 'guest_report', 'guest_message'],
+  team: ['staff_time_off', 'plan_trial'],
+} as const satisfies Record<string, readonly NotificationType[]>
+export type NotificationGroup = keyof typeof NOTIFICATION_GROUPS
+export const NOTIFICATION_GROUP_KEYS = Object.keys(NOTIFICATION_GROUPS) as NotificationGroup[]
+
 export const AUDIENCES = ['admins', 'managers', 'cleaning', 'mechanical', 'everyone'] as const
 export type Audience = (typeof AUDIENCES)[number]
 

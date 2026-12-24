@@ -114,8 +114,6 @@ export default function BookingsPage() {
   const [sortBy, setSortBy] = useState<string>("nextPickup");
   const [hideCancelled, setHideCancelled] = useState<boolean>(true);
   const [showBlocks, setShowBlocks] = useState<boolean>(true);
-  const [activeOnly, setActiveOnly] = useState<boolean>(false);
-  const [completedOnly, setCompletedOnly] = useState<boolean>(false);
   const [vehicleFilter, setVehicleFilter] = useState<string>("all");
 const [dateFrom, setDateFrom] = useState<string>("");
   const [dateTo, setDateTo] = useState<string>("");
@@ -329,7 +327,10 @@ const [dateFrom, setDateFrom] = useState<string>("");
   const displayedBookings = useMemo(() => {
     let result = bookings;
 
-    if (statusFilter === 'pending') {
+    // Settings audit fix 10: "Active" lives in the Status menu (the old Active only / Completed only tick boxes could clash with it).
+    if (statusFilter === 'active') {
+      result = result.filter(b => ['confirmed', 'blocked', 'on_rent'].includes(b.status));
+    } else if (statusFilter === 'pending') {
       result = result.filter(b => b.status === 'draft');
     } else if (statusFilter === 'confirmed') {
       result = result.filter(b => ['confirmed', 'blocked'].includes(b.status) && !isEffectivelyOnRent(b));
@@ -342,8 +343,6 @@ const [dateFrom, setDateFrom] = useState<string>("");
     }
 
     if (hideCancelled && statusFilter !== 'cancelled') result = result.filter(b => b.status !== 'cancelled');
-    if (activeOnly) result = result.filter(b => ['confirmed', 'blocked', 'on_rent'].includes(b.status));
-    if (completedOnly) result = result.filter(b => b.status === 'completed');
 
     if (vehicleFilter !== 'all') {
       result = result.filter(b => {
@@ -395,10 +394,10 @@ const [dateFrom, setDateFrom] = useState<string>("");
     });
 
     return result;
-  }, [bookings, statusFilter, vehicleFilter, dateFrom, dateTo, searchQuery, sortBy, canManage, hideCancelled, activeOnly, completedOnly, company]);
+  }, [bookings, statusFilter, vehicleFilter, dateFrom, dateTo, searchQuery, sortBy, canManage, hideCancelled, company]);
 
   const displayedBlocks = useMemo(() => {
-    if (!showBlocks || statusFilter !== 'all') return []
+    if (!showBlocks || (statusFilter !== 'all' && statusFilter !== 'active')) return []
     let result = vehicleBlocks
     if (vehicleFilter !== 'all') {
       result = result.filter(bl => bl.vehicleName === vehicleFilter)
@@ -469,7 +468,7 @@ const [dateFrom, setDateFrom] = useState<string>("");
   const hasActiveFilters =
     statusFilter !== 'all' || vehicleFilter !== 'all' ||
     dateFrom !== '' || dateTo !== '' || searchQuery.trim() !== '' || sortBy !== 'nextPickup' ||
-    !hideCancelled || activeOnly || completedOnly || !showBlocks;
+    !hideCancelled || !showBlocks;
 
   const clearFilters = () => {
     setStatusFilter('all');
@@ -480,8 +479,6 @@ setDateFrom('');
     setSortBy('nextPickup');
     setHideCancelled(true);
     setShowBlocks(true);
-    setActiveOnly(false);
-    setCompletedOnly(false);
   };
 
   const getStatusLabel = (status: string) => {
@@ -846,16 +843,18 @@ setDateFrom('');
 
             {/* Row 2: filters */}
             <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', minWidth: 0, maxWidth: '100%' }}>
                 <label style={filterLabelStyle}>{t("filter.statusLabel")}</label>
                 <select
                   className="input"
                   aria-label={t("filter.statusLabel")}
+                  data-testid="bookings-status-filter"
                   value={statusFilter}
                   onChange={e => setStatusFilter(e.target.value)}
                   style={selectStyle}
                 >
                   <option value="all">{t("filter.all")}</option>
+                  <option value="active">{t("filter.active")}</option>
                   <option value="pending">{t("filter.pending")}</option>
                   <option value="confirmed">{t("filter.confirmed")}</option>
                   <option value="on_rent">{t("filter.onRent")}</option>
@@ -904,14 +903,6 @@ setDateFrom('');
                 />
               </div>
 
-              <label style={{ ...filterLabelStyle, display: 'flex', alignItems: 'center', gap: 'var(--space-1)', cursor: 'pointer' }}>
-                <input type="checkbox" checked={activeOnly} onChange={e => setActiveOnly(e.target.checked)} />
-                {t("filter.activeOnly")}
-              </label>
-              <label style={{ ...filterLabelStyle, display: 'flex', alignItems: 'center', gap: 'var(--space-1)', cursor: 'pointer' }}>
-                <input type="checkbox" checked={completedOnly} onChange={e => setCompletedOnly(e.target.checked)} />
-                {t("filter.completedOnly")}
-              </label>
               <label style={{ ...filterLabelStyle, display: 'flex', alignItems: 'center', gap: 'var(--space-1)', cursor: 'pointer' }}>
                 <input type="checkbox" checked={hideCancelled} onChange={e => setHideCancelled(e.target.checked)} />
                 {t("filter.hideCancelled")}

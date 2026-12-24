@@ -14,7 +14,7 @@ test('Company page: no Billing section or extras pointer, and the balance-due se
   await expect(page.locator('#company-info')).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('a[href="/api/billing/portal"]')).toHaveCount(0);
   await expect(page.getByTestId('extras-pricing-link')).toHaveCount(0);
-  await page.getByTestId('company-tab-reminders').click();
+  await page.getByTestId('company-tab-payments').click();
   await expect(page.getByText('Balance due: days before pickup')).toBeVisible();
 });
 
@@ -26,10 +26,9 @@ test('a link to a section opens the page at that section', async ({ page }) => {
   await expect(page.locator('#driver-requirements')).toBeInViewport({ timeout: 30_000 });
 });
 
-test('managers see the company and guest notification settings', async ({ page }) => {
+test('managers see the company notification settings', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/settings/notifications`);
   await expect(page.getByTestId('push-company')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
-  await expect(page.getByTestId('push-guest')).toBeVisible();
 });
 
 async function nonManagerPage(browser: Browser, baseURL: string, viewport: { width: number; height: number } | null) {
@@ -64,7 +63,6 @@ test('staff who are not managers only see their own notification settings', asyn
     await page.goto(`/${LOCALE}/staff/settings/notifications`);
     await expect(page.getByTestId('push-prefs')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
     await expect(page.getByTestId('push-company')).toHaveCount(0);
-    await expect(page.getByTestId('push-guest')).toHaveCount(0);
   } finally {
     await ctx.close();
   }
@@ -78,7 +76,7 @@ test('the Company page is split into tabs; a change shows "Unsaved changes" and 
   await page.getByTestId('company-tab-rules').click();
   await expect(page.getByTestId('pickup-return')).toBeVisible();
   await expect(page.locator('#company-info')).toBeHidden();
-  await page.getByTestId('company-tab-reminders').click();
+  await page.getByTestId('company-tab-payments').click();
   await expect(page.locator('#reminders')).toBeVisible();
 
   await page.getByTestId('company-tab-company').click();

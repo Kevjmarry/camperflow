@@ -3,6 +3,8 @@
 // element by CSS selector. Stops whose element isn't on screen (another tab, no rights, nothing yet)
 // are skipped. Texts live in messages under helper.tours.<tour>.<stop>.tip / .more.
 // H1: the setup-guide pages. H2: the daily pages (Operations, Bookings, a booking, Requests, Reports).
+// Settings audit fix 10 (2026-12-23): Customers, a van, My availability, Team, Add-on settings, Notifications,
+// Guest messages, Billing and New booking.
 
 export type TourStop = { key: string; target: string }
 export type Tour = { id: string; path: RegExp; stops: TourStop[] }
@@ -99,6 +101,76 @@ export const TOURS: Tour[] = [
       { key: 'occupancy', target: tid('occupancy-report') },
       { key: 'payments', target: tid('payments-tools') },
       { key: 'vouchers', target: tid('vouchers-report') },
+    ],
+  },
+  {
+    id: 'customers', path: /^\/staff\/customers\/?$/, stops: [
+      { key: 'filters', target: tid('customers-filters') },
+      { key: 'card', target: '[data-testid^="customer-card-"]' },
+      { key: 'offer', target: tid('offer-start') },
+      { key: 'import', target: tid('customers-import') },
+    ],
+  },
+  {
+    id: 'vehicle', path: /^\/staff\/vehicles\/[0-9a-f-]{36}\/?$/, stops: [
+      { key: 'status', target: tid('vehicle-detail-status') },
+      { key: 'edit', target: 'a[href*="/staff/vehicles/"][href$="/edit"]' },
+      { key: 'compliance', target: '#compliance' },
+      { key: 'issues', target: '#issues' },
+      { key: 'calendar', target: tid('ical-export') },
+    ],
+  },
+  {
+    id: 'availability', path: /^\/staff\/availability\/?$/, stops: [
+      { key: 'form', target: tid('avail-form') },
+      { key: 'mine', target: tid('avail-mine') },
+      { key: 'month', target: tid('avail-month') },
+    ],
+  },
+  {
+    id: 'team', path: /^\/staff\/team\/?$/, stops: [
+      { key: 'add', target: 'a[href$="/staff/team/new"]' },
+      { key: 'approval', target: '#time-off-approval' },
+      { key: 'availability', target: tid('team-availability-link') },
+    ],
+  },
+  {
+    id: 'addons', path: /^\/staff\/addons\/?$/, stops: [
+      { key: 'widget', target: '#addons-widget' },
+      { key: 'embed', target: '#addons-embed' },
+      { key: 'rules', target: '#addons-booking-rules' },
+      { key: 'review', target: '#addons-review' },
+    ],
+  },
+  {
+    id: 'notifications', path: /^\/staff\/settings\/notifications\/?$/, stops: [
+      { key: 'device', target: '#notifications-device' },
+      { key: 'my', target: '#notifications-my' },
+      { key: 'quiet', target: '#notifications-quiet' },
+      { key: 'company', target: '#notifications-company' },
+    ],
+  },
+  {
+    id: 'messages', path: /^\/staff\/settings\/messages\/?$/, stops: [
+      { key: 'sender', target: '#email-sender' },
+      { key: 'langs', target: tid('gm-langs') },
+      { key: 'row', target: '[data-testid^="gm-row-"]' },
+    ],
+  },
+  {
+    id: 'billing', path: /^\/staff\/settings\/billing\/?$/, stops: [
+      { key: 'plan', target: '#billing-plan' },
+      { key: 'addons', target: tid('your-plan-addons') },
+      { key: 'invoices', target: '#billing-invoices' },
+    ],
+  },
+  {
+    id: 'newBooking', path: /^\/staff\/bookings\/new\/?$/, stops: [
+      { key: 'dates', target: '#pickup_at' },
+      { key: 'van', target: '#vehicle_id' },
+      { key: 'sites', target: tid('booking-new-sites') },
+      { key: 'guest', target: '#customer_name' },
+      { key: 'submit', target: tid('booking-new-submit') },
     ],
   },
 ]

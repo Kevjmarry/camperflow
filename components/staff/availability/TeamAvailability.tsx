@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { TIME_OFF_COLS, dayState, hhmm, monthDays, type TimeOff } from '@/lib/staff/availability'
 import { Legend, STATE_COLORS } from './shared'
 
-// Staff availability (177), managers only: the company switch (time off needs approval), the blocks
+// Staff availability (177), managers only: the company rule (time off needs approval, set on the Team page), the blocks
 // waiting for approval (approve / decline with a reason) and the team calendar (people × days),
 // filtered by job (the existing Cleaning / Mechanical capabilities, or managers).
 
@@ -22,7 +22,6 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
   const [people, setPeople] = useState<Person[]>([])
   const [blocks, setBlocks] = useState<TimeOff[]>([])
   const [approval, setApproval] = useState<boolean | null>(null)
-  const [approvalMsg, setApprovalMsg] = useState('')
   const [job, setJob] = useState<Job>('all')
   const [month, setMonth] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() } })
   const [reasons, setReasons] = useState<Record<string, string>>({})
@@ -54,14 +53,6 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
 
   useEffect(() => { load() }, [load])
 
-  const saveApproval = async (on: boolean) => {
-    setApprovalMsg('')
-    setApproval(on) // show the change at once; put it back if the save fails
-    const { error } = await supabase.from('company_settings').update({ staff_time_off_approval: on }).eq('id', companyId)
-    if (error) { setApproval(!on); setApprovalMsg(t('team.saveFailed')); return }
-    setApprovalMsg(t('team.saved'))
-  }
-
   const decide = async (id: string, approve: boolean) => {
     setBusyId(id)
     const { data } = await supabase.rpc('decide_time_off', { p_id: id, p_approve: approve, p_reason: approve ? null : (reasons[id]?.trim() || null) })
@@ -91,14 +82,12 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
         <p style={muted}>{t('team.intro')}</p>
       </div>
 
-      {/* Company switch */}
-      <section style={card}>
-        <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)', fontSize: 14, cursor: 'pointer' }}>
-          <input type="checkbox" data-testid="avail-approval" checked={approval === true} disabled={approval === null}
-            onChange={(e) => saveApproval(e.target.checked)} style={{ marginTop: 3 }} />
-          <span><strong>{t('team.approval')}</strong><br /><span style={muted}>{t('team.approvalHelp')}</span></span>
-        </label>
-        {approvalMsg && <p role="status" data-testid="avail-approval-msg" style={muted}>{approvalMsg}</p>}
+      {/* Company rule (settings audit fix 9): shown here, set on the Team page. */}
+      <section id="availability-approval" data-testid="avail-approval-state" data-on={approval === null ? undefined : approval ? 'true' : 'false'} style={card}>
+        <p style={{ margin: 0, fontSize: 14 }}>
+          <strong>{t('team.approval')}:</strong> {approval === null ? '…' : approval ? t('team.approvalOn') : t('team.approvalOff')}{' · '}
+          <a href={`/${locale}/staff/team#time-off-approval`} data-testid="avail-approval-team-link">{t('team.approvalChange')}</a>
+        </p>
       </section>
 
       {/* Waiting for approval */}

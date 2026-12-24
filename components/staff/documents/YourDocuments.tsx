@@ -29,6 +29,18 @@ const SETTINGS_FIELDS: Partial<Record<ImportField, string>> = {
   price_unit: 'booking_price_unit',
   mileage_km_per_day: 'mileage_km_per_day', mileage_extra_km_price: 'mileage_extra_km_price',
 }
+// Settings audit fix 9: where each value is changed afterwards (its one editor).
+const EDITED_IN: Partial<Record<ImportField, { place: 'company' | 'rules' | 'payments' | 'pricing'; href: string }>> = {
+  company_name: { place: 'company', href: '/company#company-info' }, address: { place: 'company', href: '/company#company-info' },
+  email: { place: 'company', href: '/company#company-info' }, registration_id: { place: 'company', href: '/company#company-info' },
+  vat_id: { place: 'company', href: '/company#company-info' },
+  pickup_time: { place: 'rules', href: '/company#pickup-return' }, dropoff_time: { place: 'rules', href: '/company#pickup-return' },
+  driver_min_age: { place: 'rules', href: '/company#driver-requirements' }, driver_max_age: { place: 'rules', href: '/company#driver-requirements' },
+  driver_min_licence_years: { place: 'rules', href: '/company#driver-requirements' },
+  final_payment_due_days: { place: 'payments', href: '/company#reminders' },
+  price_unit: { place: 'pricing', href: '/pricing#price-unit-title' },
+  mileage_km_per_day: { place: 'pricing', href: '/pricing#deposit-km' }, mileage_extra_km_price: { place: 'pricing', href: '/pricing#deposit-km' },
+}
 const isNote = (f: ImportField) => f.startsWith('note_')
 const column = (f: ImportField) => COMPANY_FIELDS[f] ?? SETTINGS_FIELDS[f]!
 
@@ -540,6 +552,12 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
                 <blockquote style={{ margin: 0, fontSize: '12px', color: 'rgb(var(--muted))', borderLeft: '3px solid rgb(var(--border))', paddingLeft: 8, overflowWrap: 'anywhere' }}>
                   “{s.quote}” <span>({s.file})</span>
                 </blockquote>
+                {EDITED_IN[s.field] && (
+                  <a href={`/${uiLocale}/staff${EDITED_IN[s.field]!.href}`} data-testid={`your-docs-edited-in-${s.field}`}
+                    style={{ fontSize: '12px', color: 'rgb(var(--brand))' }}>
+                    {t('changeLater', { place: t(`changeLaterPlace.${EDITED_IN[s.field]!.place}`) })}
+                  </a>
+                )}
                 {s.alt && (
                   <div data-testid={`your-docs-alt-${s.field}`} role="note"
                     style={{ fontSize: 13, padding: '6px 8px', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--warning) / 0.5)', background: 'rgb(var(--warning) / 0.08)', display: 'flex', flexDirection: 'column', gap: 4 }}>

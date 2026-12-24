@@ -47,6 +47,7 @@ interface Vehicle {
   lifecycle_status?: string | null;
   retired_at?: string | null;
   retired_note?: string | null;
+  deposit_amount?: number | null;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -94,6 +95,8 @@ export default function EditVehiclePage({
   const [deleteBlocked, setDeleteBlocked] = useState(false);
   // Marking a van sold / archived is refused while it still has future bookings (Kevin 2026-12-13).
   const [futureBookings, setFutureBookings] = useState<{ id: string; booking_number: string | null; pickup_at: string | null }[]>([]);
+  // Settings audit fix 5: the company's deposit, shown as the default for this van.
+  const [companyDeposit, setCompanyDeposit] = useState<{ method: string; amount: number | null; currency: string } | null>(null);
 
   const [formData, setFormData] = useState<VehicleFormData>({
     name: "",
@@ -118,6 +121,7 @@ export default function EditVehiclePage({
     lifecycle_status: "active",
     retired_at: "",
     retired_note: "",
+    deposit_amount: "",
   });
 
   // ── Calendar sync state ────────────────────────────────────────────────────
@@ -213,7 +217,21 @@ export default function EditVehiclePage({
           lifecycle_status: vehicleData.lifecycle_status ?? "active",
           retired_at: vehicleData.retired_at ?? "",
           retired_note: vehicleData.retired_note ?? "",
+          deposit_amount: vehicleData.deposit_amount != null ? String(vehicleData.deposit_amount) : "",
         });
+        if (profile.company_id) {
+          const { data: dep } = await supabase
+            .from("company_settings")
+            .select("deposit_method, deposit_amount, booking_currency")
+            .eq("id", profile.company_id)
+            .maybeSingle();
+          const d = dep as { deposit_method?: string | null; deposit_amount?: number | string | null; booking_currency?: string | null } | null;
+          setCompanyDeposit({
+            method: d?.deposit_method ?? "none",
+            amount: d?.deposit_amount == null ? null : Number(d.deposit_amount),
+            currency: d?.booking_currency || "EUR",
+          });
+        }
       } catch {
         setError(t("loadFailed"));
       } finally {
@@ -487,6 +505,14 @@ export default function EditVehiclePage({
     setSaving(true);
     setError(null);
     setFutureBookings([]);
+    const depositText = formData.deposit_amount.trim().replace(",", ".");
+    const vanDeposit = depositText === "" ? null : Number(depositText);
+    if (vanDeposit !== null && !(Number.isFinite(vanDeposit) && vanDeposit >= 0 && vanDeposit <= 100000)) {
+      setError(t("depositInvalid"));
+      setSaving(false);
+      setTimeout(() => document.getElementById("van-deposit")?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+      return;
+    }
     try {
       if (formData.lifecycle_status !== "active") {
         const { data: future, error: futureError } = await supabase
@@ -535,6 +561,7 @@ export default function EditVehiclePage({
           retired_note: formData.lifecycle_status !== "active" && formData.retired_note.trim()
             ? formData.retired_note.trim().slice(0, 500)
             : null,
+          deposit_amount: vanDeposit,
         })
         .eq("id", vehicleId)
         .eq("company_id", companyId ?? "");
@@ -678,7 +705,8 @@ export default function EditVehiclePage({
     );
   }
 
-  if (error || !vehicle) {
+  // Only a van that did not load replaces the page; a save error shows above the form, which stays.
+  if (!vehicle) {
     return (
       <PageContainer maxWidth="1400px">
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
@@ -803,6 +831,7 @@ export default function EditVehiclePage({
             lastSyncError={calendarLastSyncError}
             syncResult={syncResult}
             syncResultError={syncError}
+            companyDeposit={companyDeposit}
           />
 
         </div>

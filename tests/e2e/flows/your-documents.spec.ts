@@ -116,6 +116,9 @@ test('upload two documents, read them, ✓ keeps, ✗ clears for the right value
     await expect(box.getByTestId('your-docs-value-driver_min_age')).toHaveValue('24');
     await box.getByTestId('your-docs-keep-driver_min_age').click();
     await expect(row('driver_min_age')).toHaveAttribute('data-decision', 'keep');
+    // Settings audit fix 9: each value says where it is changed later.
+    await expect(box.getByTestId('your-docs-edited-in-driver_min_age')).toHaveAttribute('href', `/${LOCALE}/staff/company#driver-requirements`);
+    await expect(box.getByTestId('your-docs-edited-in-pickup_time')).toHaveAttribute('href', `/${LOCALE}/staff/company#pickup-return`);
   }
   {
     await box.getByTestId('your-docs-wrong-pickup_time').click();

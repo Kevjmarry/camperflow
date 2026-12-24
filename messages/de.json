@@ -379,6 +379,7 @@
     "filter": {
       "statusLabel": "Status:",
       "all": "Alle",
+      "active": "Aktiv (bevorstehend + vermietet)",
       "pending": "Ausstehend",
       "confirmed": "Bestätigt",
       "onRent": "Vermietet",
@@ -392,8 +393,6 @@
       "dateToLabel": "Bis:",
       "searchPlaceholder": "Name, Buchungsnr. suchen…",
       "clearFilters": "Filter zurücksetzen",
-      "activeOnly": "Nur aktive",
-      "completedOnly": "Nur abgeschlossene",
       "hideCancelled": "Stornierte ausblenden",
       "showBlocks": "Gesperrte Zeiträume anzeigen"
     },
@@ -571,30 +570,32 @@
       "operations": "Betrieb",
       "bookings": "Buchungen",
       "vehicles": "Fahrzeuge",
-      "checklists": "Zustand",
+      "checklists": "Fahrzeugzustand",
       "guestContent": "Gastinhalt",
-      "team": "Mitarbeiterteam",
+      "team": "Team",
       "customers": "Kunden",
       "pricing": "Preise",
       "company": "Firmeneinstellungen",
-      "addons": "Add-ons",
+      "addons": "Add-on-Einstellungen",
       "billing": "Abrechnung",
       "language": "Sprache",
       "more": "Mehr",
-      "requests": "Anfragen",
+      "requests": "Buchungsanfragen",
       "notifications": "Benachrichtigungen",
       "terms": "AGB & Verträge",
       "setup": "Einrichtung",
       "account": "Konto",
       "setupGuide": "Einrichtungsassistent",
       "reports": "Berichte",
-      "availability": "Verfügbarkeit",
+      "availability": "Meine Verfügbarkeit",
       "textSize": "Schriftgröße",
       "textSmaller": "Kleinere Schrift",
       "textLarger": "Größere Schrift",
       "textSizeNormal": "Normal",
       "textSizeLarge": "Groß",
-      "textSizeXLarge": "Sehr groß"
+      "textSizeXLarge": "Sehr groß",
+      "guestMessages": "Gästenachrichten",
+      "checklistsShort": "Zustand"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -894,7 +895,8 @@
         "importLink": "Einrichtung beschleunigen: AGB oder Mietvertrag hochladen",
         "showDone": "Erledigte Schritte anzeigen ({count})",
         "hideDone": "Erledigte Schritte ausblenden",
-        "openGuide": "Einrichtungsassistent öffnen"
+        "openGuide": "Einrichtungsassistent öffnen",
+        "moreSteps": "{count, plural, one {Noch # Schritt im Einrichtungsassistenten} other {Noch # Schritte im Einrichtungsassistenten}}"
       },
       "arrange": {
         "open": "Kacheln anordnen",
@@ -1359,12 +1361,12 @@
     },
     "operations": {
       "invoiceSetupLabel": "Rechnungsaufstellung",
-      "invoiceSetupHint": "Legt fest, ob CamperFlow Mitarbeiter daran erinnern soll, die Restbetragsrechnung vor der Abholung zu versenden.",
+      "invoiceSetupHint": "CamperFlow erinnert Mitarbeiter, die Restbetragsrechnung vor der Abholung zu senden. Wählen Sie 100% im Voraus, wenn der Gast schon alles bezahlt hat.",
       "tasksProgress": "Operative Aufgaben: {done} / {total} abgeschlossen",
       "tasksHint": "Aufgaben nach Erledigung anhaken — angehakte Aufgaben erscheinen nicht mehr in den Operations-Erinnerungen.",
       "paymentPlan": {
-        "notSet": "Nicht gesetzt",
-        "split": "50% jetzt + 50% später",
+        "notSet": "Nicht gesetzt (Restzahlung vor Abholung)",
+        "split": "Teil jetzt, Rest vor Abholung",
         "full": "100% im Voraus",
         "custom": "Benutzerdefinierte Zahlung"
       },
@@ -1396,7 +1398,8 @@
           "waiting": "CamperFlow sendet sie automatisch am {date}. Nichts zu tun.",
           "firstUnpaid": "CamperFlow sendet sie am {date}, sobald die erste Zahlung bezahlt ist. Ist sie dann noch offen, erhalten Sie eine Benachrichtigung.",
           "notStarted": "Fordern Sie bei dieser Buchung die erste Zahlung an (Zahlungen oben); CamperFlow sendet die Restzahlungsanforderung dann selbst."
-        }
+        },
+        "reviewEditLink": "Nachricht bearbeiten"
       },
       "payInFull": {
         "hint": "{days} Tage vor der Abholung gebucht. Ihre Regel: Kurzfristige Buchungen zahlen den vollen Betrag, es gibt keinen Restbetrag.",
@@ -1527,6 +1530,7 @@
       "more": "Erinnerungen, Zahlung & interne Notizen",
       "whatsappGreeting": "Hallo {name}, zu Ihrer Buchung {number}:",
       "actionsHint": "↓ springt zu diesem Teil der Seite · ▾ öffnet ein Feld (nochmal tippen zum Schließen)",
+      "groupSites": "Abholung & Rückgabe",
       "groupMoney": "Geld",
       "groupGuest": "Vom Gast"
     }
@@ -1755,7 +1759,13 @@
       "deleteBlocked": "Dieses Fahrzeug hat Buchungen und kann nicht gelöscht werden, sonst verliert der Buchungsverlauf das Fahrzeug. Markieren Sie es stattdessen als verkauft.",
       "markAsSold": "Als verkauft markieren",
       "futureBookings": "Dieses Fahrzeug hat noch {n} kommende Buchung(en). Verschieben Sie sie auf ein anderes Fahrzeug (oder stornieren Sie sie), bevor Sie es als verkauft oder archiviert markieren:"
-    }
+    },
+    "depositLabel": "Kaution für dieses Fahrzeug",
+    "depositNoneHelp": "Ihre Firma nimmt keine Kaution (Firmeneinstellungen → Zahlungen). Ein Betrag hier gilt, sobald eine Kautionsart eingestellt ist.",
+    "depositDefaultHelp": "Leer lassen für die Firmenkaution ({amount}).",
+    "depositNoDefaultHelp": "Leer lassen für die Firmenkaution (noch kein Betrag festgelegt).",
+    "depositCompanyLink": "Kautionseinstellungen der Firma",
+    "depositInvalid": "Kaution: Betrag von 0 bis 100.000 eingeben oder leer lassen."
   },
   "staffTeamNew": {
     "checkingPermissions": "Berechtigungen werden geprüft…",
@@ -1821,6 +1831,8 @@
     "beforeYouArrive0": "Teilen Sie uns Ihre voraussichtliche Ankunftszeit mit",
     "beforeYouArrive1": "Planen Sie ausreichend Zeit ein; die Übergabe dauert etwa 1 Stunde",
     "beforeYouArrive2": "Falls Ihre Kaution nicht per Überweisung beglichen wurde, ist sie in bar zu zahlen",
+    "beforeYouArriveDepositTransfer": "Bitte überweisen Sie die Kaution vor der Abholung. Ist sie noch nicht eingegangen, können Sie sie bei der Abholung bezahlen, indem Sie den Zahlungs-QR-Code mit Ihrer Banking-App scannen.",
+    "beforeYouArriveDepositHandover": "Die Kaution wird bei der Abholung bezahlt.",
     "navigate": "Navigieren",
     "stepsTitle": "Abholschritte",
     "moreDetails": "Weitere Details"
@@ -2356,7 +2368,8 @@
     "tabs": {
       "company": "Firma",
       "rules": "Mietregeln",
-      "reminders": "Erinnerungen & Nachrichten",
+      "payments": "Zahlungen",
+      "instant": "Sofortbuchung",
       "documents": "Aus Ihren Dokumenten",
       "advanced": "Erweitert"
     },
@@ -2371,8 +2384,8 @@
       "open": "AGB & Mietverträge öffnen"
     },
     "seeAlsoPricing": {
-      "text": "Währung, Preisanzeige und Stornostaffel stellen Sie unter Preise → Regeln ein.",
-      "link": "Preise → Regeln öffnen"
+      "text": "Währung, Preisanzeige und Stornostaffel stellen Sie unter Preise → Währung & Storno ein.",
+      "link": "Preise → Währung & Storno öffnen"
     },
     "guestMessagesLink": "Gästenachrichten: alles, was Gäste erhalten"
   },
@@ -3227,7 +3240,7 @@
       "discount": {
         "title": "Rabatt für Stammgäste",
         "off": "Der Stammgast-Rabatt ist ausgeschaltet.",
-        "turnOn": "Unter Preise → Regeln einrichten",
+        "turnOn": "Unter Preise → Rabatte einrichten",
         "none": "{percent} % nach ihrer ersten abgeschlossenen Reise.",
         "active": "{percent} % auf die nächste Buchung, gültig bis {date}.",
         "used": "Ihr {percent}-%-Rabatt von der letzten Reise ist bereits eingelöst.",
@@ -3332,7 +3345,7 @@
     "fallbackHint": "Öffne das Browsermenü und wähle „Installieren” oder „Zum Startbildschirm hinzufügen”"
   },
   "staffBilling": {
-    "title": "Abrechnung & Abonnement",
+    "title": "Abrechnung",
     "backToCompany": "Zurück",
     "loading": "Abrechnungsdaten werden geladen…",
     "sections": {
@@ -4026,7 +4039,7 @@
     "tabs": {
       "prices": "Preise",
       "extras": "Extras & Gebühren",
-      "rules": "Regeln",
+      "rules": "Währung & Storno",
       "seasons": "Saisons",
       "discounts": "Rabatte",
       "vouchers": "Gutscheine"
@@ -4050,7 +4063,9 @@
       "change": "In den Firmeneinstellungen → Zahlungen ändern",
       "returnNotSet": "Rückgabefrist nicht festgelegt.",
       "returnDays": "Zurück innerhalb von {n} Tagen.",
-      "returnWorking": "Zurück innerhalb von {n} Werktagen."
+      "returnWorking": "Zurück innerhalb von {n} Werktagen.",
+      "vansNone": "Kein Fahrzeug hat eine eigene Kaution.",
+      "vansLink": "Am Fahrzeug festlegen"
     },
     "starter": {
       "title": "Übliche Posten hinzufügen ({n} noch nicht vorhanden)",
@@ -4260,10 +4275,16 @@
     "noWhatsapp": "Kein WhatsApp: E-Mail oder Anruf",
     "address": "Adresse: {address}",
     "paymentNote": {
-      "own_invoice": "Es wurde keine Zahlungsaufforderung erstellt: „Wir senden eigene Rechnungen“ ist eingeschaltet (Firmeneinstellungen → Erinnerungen & Nachrichten → Gastzahlungen).",
+      "own_invoice": "Es wurde keine Zahlungsaufforderung erstellt: „Wir senden eigene Rechnungen“ ist eingeschaltet (Firmeneinstellungen → Zahlungen → Gastzahlungen).",
       "no_price": "Es wurde keine Zahlungsaufforderung erstellt: Die Buchung hat keinen Preis. Tragen Sie den Preis in der Buchung ein und fordern Sie dort die erste Zahlung an.",
       "failed": "Die erste Zahlungsaufforderung konnte nicht erstellt werden. Erstellen Sie sie in der Buchung (Zahlungen).",
       "not_emailed": "Die erste Zahlungsaufforderung wurde erstellt, aber nicht per E-Mail gesendet (die E-Mail zur Zahlungsaufforderung ist ausgeschaltet oder es gibt keine Gast-E-Mail)."
+    },
+    "hold": {
+      "label": "Daten reservieren für",
+      "help": "Neue Anfragen blockieren den Van so lange, dann verfallen sie.",
+      "saved": "Gespeichert.",
+      "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
     }
   },
   "staffNotifications": {
@@ -4295,13 +4316,16 @@
       "quiet": "Ruhezeiten (keine Pushs in dieser Zeit)",
       "from": "Von",
       "to": "Bis",
-      "quietHelp": "Pushs während der Ruhezeit kommen, wenn sie endet. Zeiten in der Zeitzone des Betriebs."
+      "quietHelp": "Pushs während der Ruhezeit kommen, wenn sie endet. Zeiten in der Zeitzone des Betriebs.",
+      "help": "Entfernen Sie den Haken bei allem, was Sie auf Ihren Geräten nicht möchten."
     },
     "company": {
       "title": "Betriebseinstellungen",
       "help": "Jede Benachrichtigung für den ganzen Betrieb ein- oder ausschalten und festlegen, wer sie bekommt.",
       "readOnly": "Nur Admins und Manager können das ändern.",
-      "audience": "Wer bekommt sie:"
+      "audience": "Wer bekommt sie:",
+      "type": "Benachrichtigung",
+      "on": "An"
     },
     "audiences": {
       "admins": "Admins",
@@ -4398,7 +4422,9 @@
     },
     "guest": {
       "title": "Benachrichtigungen für Gäste",
-      "help": "Gäste können auf ihrer Reiseseite Erinnerungen auf dem eigenen Handy einschalten. Wählen Sie, welche Ihr Unternehmen sendet. E-Mails bleiben unverändert."
+      "help": "Gäste können Reiseerinnerungen auf ihrem eigenen Handy auf ihrer Reiseseite einschalten. Wählen Sie, welche Ihre Firma sendet.",
+      "emailsElsewhere": "E-Mails an Gäste, auch die Abholerinnerung, stellen Sie hier ein:",
+      "emailsLink": "Gästenachrichten"
     },
     "guestTypes": {
       "guest_checkin_reminder": {
@@ -4426,6 +4452,25 @@
       "save": "Speichern",
       "saved": "Gespeichert",
       "error": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+    },
+    "groups": {
+      "bookings": "Buchungen und Anfragen",
+      "handovers": "Übergaben und Rückgaben",
+      "payments": "Zahlungen und Gutscheine",
+      "vans": "Fahrzeuge und Gäste",
+      "team": "Team und Konto"
+    },
+    "countOn": "{on} von {total} an",
+    "openAll": "Alle öffnen",
+    "closeAll": "Alle schließen",
+    "unsaved": "Nicht gespeicherte Änderungen",
+    "leaveConfirm": "Sie haben ungespeicherte Änderungen. Ohne Speichern verlassen?",
+    "audiencesShort": {
+      "admins": "Admin",
+      "managers": "Mgr",
+      "cleaning": "Reinig.",
+      "mechanical": "Technik",
+      "everyone": "Alle"
     }
   },
   "push": {
@@ -5483,7 +5528,7 @@
   "widgetAnalyticsHelp": {
     "title": "Google Analytics, Google Ads, Tag Manager oder Meta verbinden",
     "intro": "Das Buchungs-Widget meldet Ihrer Website, wenn ein Gast es öffnet, Daten wählt und eine Anfrage sendet. Ihre Website kann diese Schritte an Ihre Analyse- und Werbetools weitergeben, so sehen Sie, welche Anzeigen und Kampagnen Buchungsanfragen bringen.\nWählen Sie das im Widget-Code-Generator unter Analyse: Der Code enthält dann bereits die richtigen Einstellungen.",
-    "builderLink": "Widget-Code-Generator öffnen (Add-ons → Buchungs-Widget)",
+    "builderLink": "Widget-Code-Generator öffnen (Add-on-Einstellungen → Buchungs-Widget)",
     "privacyTitle": "Datenschutz und Einwilligung",
     "privacyText": "Ereignisse enthalten nie Name, E-Mail oder Telefon des Gastes. Das Widget fügt kein Tracking-Skript hinzu und setzt keine Cookies. Das Tracking läuft auf Ihrer eigenen Website, Ihr Cookie-Banner und der Google Consent Mode steuern es also wie den Rest Ihrer Seite.",
     "eventsTitle": "Ereignisse",
@@ -5941,7 +5986,7 @@
     "step2": "Wenn die Website Anzeigen schaltet: unten die Herkunftserfassung einschalten und die eine Codezeile im Cookie-Banner ergänzen (nach Marketing-Einwilligung).",
     "step3": "Testen: Seite öffnen, eine Testanfrage senden und prüfen, ob das Ereignis in Tag Manager / Google Analytics ankommt.",
     "expires": "Dieser Link gilt bis {date}.",
-    "widgetOff": "{company} hat das Buchungs-Widget noch nicht eingeschaltet. Bitten Sie darum, es in CamperFlow einzuschalten (Add-ons → Buchungs-Widget); bis dahin sind die Optionen unten gesperrt.",
+    "widgetOff": "{company} hat das Buchungs-Widget noch nicht eingeschaltet. Bitten Sie darum, es in CamperFlow einzuschalten (Add-on-Einstellungen → Buchungs-Widget); bis dahin sind die Optionen unten gesperrt.",
     "invalidTitle": "Dieser Link funktioniert nicht mehr",
     "invalidText": "Er ist abgelaufen oder wurde widerrufen. Bitten Sie das Unternehmen um einen neuen Link (CamperFlow → Einrichtung → An meinen Webmaster senden).",
     "partSite": "Diese Seite zeigt den Website-Teil: Widget-Code, Cookie-Banner-Zeile und Herkunftserfassung. Tag Manager / Google Ads richtet die Person für Anzeigen ein.",
@@ -5991,7 +6036,7 @@
   },
   "addonsPage": {
     "back": "Zurück zum Dashboard",
-    "title": "Add-ons",
+    "title": "Add-on-Einstellungen",
     "intro": "Erweitern Sie CamperFlow mit optionalen Funktionen für Ihr Unternehmen.",
     "enabled": "Aktiv",
     "disabled": "Inaktiv",
@@ -6000,7 +6045,8 @@
     "notEnabledContact": "Dieses Add-on ist für dieses Unternehmen nicht aktiviert. Kontaktieren Sie CamperFlow, um es zu aktivieren.",
     "reviewFunnel": {
       "title": "Bewertungs-Funnel",
-      "desc": "Senden Sie Gästen nach dem Aufenthalt automatisch WhatsApp-Nachrichten und führen Sie zufriedene Gäste zu einer Google-Bewertung."
+      "desc": "Nach jeder Rückgabe zeigt der Betrieb eine fertige WhatsApp-Nachricht mit der Bitte um Feedback, die Sie von Ihrem Handy senden. Zufriedene Gäste werden zu Ihrer Google-Bewertung geführt.",
+      "editLink": "Nachrichtentext und Bewertungslink"
     },
     "widget": {
       "title": "Verfügbarkeits-Widget",
@@ -6022,7 +6068,8 @@
       "headerTitlePlaceholder": "Fahrzeugverfügbarkeit",
       "headerSubtitlePlaceholder": "Daten wählen, um die Verfügbarkeit anzufragen",
       "preview": "Widget-Vorschau",
-      "holdLabel": "Daten reservieren für"
+      "holdReadOnly": "Anfragen reservieren die Daten für {hold}.",
+      "holdChange": "In Buchungsanfragen ändern"
     },
     "online": {
       "title": "Online-Buchung",
@@ -6121,7 +6168,21 @@
     "pastDue": "Ihre letzte Zahlung ist fehlgeschlagen. Bitte aktualisieren Sie Ihre Karte.",
     "cta": "Ihr Tarif"
   },
+  "paymentQr": {
+    "show": "Zahlungs-QR zeigen",
+    "title": "Zahlung per Überweisung",
+    "scan": "Scannen Sie den Code mit Ihrer Banking-App.",
+    "qrAlt": "Zahlungs-QR-Code für {number}",
+    "reference": "Verwendungszweck",
+    "close": "Schließen"
+  },
   "paymentEmail": {
+    "billing": {
+      "title": "Rechnungsempfänger",
+      "ico": "Firmennr.",
+      "dic": "Steuernr.",
+      "icDph": "USt-IdNr."
+    },
     "greeting": "Hallo {name},",
     "intro": {
       "first": "Vielen Dank für Ihre Buchung {booking} bei {company}. Um sie zu sichern, zahlen Sie bitte die erste Zahlung unten.",
@@ -6357,7 +6418,8 @@
     "depositReturnHelp": "Wird Gästen im Rückgabetext gezeigt. Leer lassen, wenn Sie es nicht angeben.",
     "depositForeign": "Kaution für Gäste aus anderen Ländern",
     "depositHome": "Heimatländer (normale Kaution)",
-    "depositHomeHelp": "Ländercodes, z. B. SK, CZ. Gäste aus anderen Ländern zahlen die höhere Kaution. Das Land stammt aus dem Check-in-Formular des Gastes; ist es unbekannt, gilt die normale Kaution."
+    "depositHomeHelp": "Ländercodes, z. B. SK, CZ. Gäste aus anderen Ländern zahlen die höhere Kaution. Das Land stammt aus dem Check-in-Formular des Gastes; ist es unbekannt, gilt die normale Kaution.",
+    "depositPerVan": "Ein Fahrzeug kann eine eigene Kaution haben: Sie legen sie beim Bearbeiten des Fahrzeugs unter <vans>Fahrzeuge</vans> fest."
   },
   "guestPayments": {
     "title": "Zahlungen",
@@ -6547,6 +6609,13 @@
         "contract": "Mietvertrag"
       },
       "alsoUpload": "Laden Sie unten auch Ihre AGB und Ihren Mietvertrag hoch: Gäste unterschreiben sie. Wo sie und Ihre Website sich widersprechen, nutzt CamperFlow die Dokumente und zeigt Ihnen den Unterschied."
+    },
+    "changeLater": "Später ändern unter {place}",
+    "changeLaterPlace": {
+      "company": "Firmeneinstellungen → Firma",
+      "rules": "Firmeneinstellungen → Mietregeln",
+      "payments": "Firmeneinstellungen → Zahlungen",
+      "pricing": "Preise"
     }
   },
   "foundLists": {
@@ -6865,7 +6934,10 @@
         "cleaning": "Reinigung",
         "mechanical": "Technik",
         "managers": "Manager"
-      }
+      },
+      "approvalOn": "An",
+      "approvalOff": "Aus",
+      "approvalChange": "Auf der Team-Seite ändern"
     }
   },
   "bookingFreeStay": {
@@ -7254,6 +7326,160 @@
           "tip": "Geschenkgutscheine: verkauft, eingelöst und noch offen.",
           "more": "Zwei CSV-Dateien für die Buchhaltung: verkaufte und eingelöste Gutscheine."
         }
+      },
+      "customers": {
+        "filters": {
+          "tip": "Filter: Stammgäste, Familie, Personen ohne E-Mail.",
+          "more": "Mit einem Filter finden Sie schnell eine Gruppe, z. B. alle, die zweimal gemietet haben."
+        },
+        "card": {
+          "tip": "Ein Kunde: Reisen, Kontakt und Notizen.",
+          "more": "Öffnen Sie einen Kunden, um alle Reisen und den Zustand des Vans danach zu sehen und ihn als Familie oder „nicht kontaktieren“ zu markieren."
+        },
+        "offer": {
+          "tip": "Senden Sie ausgewählten Kunden ein Angebot.",
+          "more": "Kunden ankreuzen, eine E-Mail schreiben (gern mit Bild) und CamperFlow sendet sie an jeden."
+        },
+        "import": {
+          "tip": "Kunden aus einer Tabelle importieren.",
+          "more": "Laden Sie Ihre alte Kundenliste einmal hoch; Doppelte werden per E-Mail und Telefon erkannt."
+        }
+      },
+      "vehicle": {
+        "status": {
+          "tip": "Der aktuelle Status des Vans.",
+          "more": "Frei, vermietet, in Wartung oder verkauft. Ein Van in Wartung kann nicht gebucht werden."
+        },
+        "edit": {
+          "tip": "Van bearbeiten: Name, Fotos, Preis, Kaution, Kalenderimport.",
+          "more": "Alles zum Van selbst ändern Sie auf seiner Bearbeiten-Seite."
+        },
+        "compliance": {
+          "tip": "Dokumente und Fristen: TÜV, Versicherung, Vignette.",
+          "more": "CamperFlow erinnert Sie, bevor eine Frist abläuft."
+        },
+        "issues": {
+          "tip": "Schäden und Mängel an diesem Van.",
+          "more": "Mängel aus Checklisten landen hier; markieren Sie sie nach der Reparatur als erledigt."
+        },
+        "calendar": {
+          "tip": "Kalenderlink für andere Seiten (iCal).",
+          "more": "Fügen Sie diesen Link bei Booking.com, Airbnb oder Google Kalender ein, damit sie sehen, wann der Van belegt ist."
+        }
+      },
+      "availability": {
+        "form": {
+          "tip": "Tragen Sie Zeiten ein, in denen Sie nicht arbeiten können.",
+          "more": "Tage (oder Teil eines Tages) wählen und Notiz hinzufügen. Wenn Ihre Firma Genehmigung verlangt, bestätigt ein Manager."
+        },
+        "mine": {
+          "tip": "Ihre freien Tage.",
+          "more": "Ändern sich Ihre Pläne, stornieren Sie den Eintrag hier."
+        },
+        "month": {
+          "tip": "Der Monat auf einen Blick.",
+          "more": "Manager sehen hier das ganze Team, damit Aufgaben an freie Personen gehen."
+        }
+      },
+      "team": {
+        "add": {
+          "tip": "Teammitglied hinzufügen.",
+          "more": "Es bekommt eine E-Mail zum Passwort-Setzen. Wählen Sie, was es darf: verwalten, reinigen, Technik."
+        },
+        "approval": {
+          "tip": "Brauchen freie Tage die Genehmigung eines Managers?",
+          "more": "An: neue freie Tage warten auf Genehmigung. Aus: sie gelten sofort."
+        },
+        "availability": {
+          "tip": "Wer wann frei ist.",
+          "more": "Öffnet den Teamkalender mit allen freien Tagen."
+        }
+      },
+      "addons": {
+        "widget": {
+          "tip": "Das Buchungs-Widget für Ihre Website.",
+          "more": "Wählen Sie, welche Vans es zeigt und ob Gäste eine Buchungsanfrage senden können."
+        },
+        "embed": {
+          "tip": "Der Code, um das Widget auf Ihre Website zu setzen.",
+          "more": "Kopieren Sie ihn für Ihren Webdesigner oder senden Sie ihm den Website-Link."
+        },
+        "rules": {
+          "tip": "Wie weit im Voraus Gäste buchen können und Mindestaufenthalt.",
+          "more": "Diese Regeln gelten nur fürs Widget; das Team kann immer buchen."
+        },
+        "review": {
+          "tip": "Bewertungsanfragen nach der Reise.",
+          "more": "Zufriedene Gäste werden zu Ihrer Google-Bewertungsseite geschickt. Der Text steht unter Gästenachrichten."
+        }
+      },
+      "notifications": {
+        "device": {
+          "tip": "Push auf diesem Handy oder Computer.",
+          "more": "Einmal pro Gerät einschalten; einen Test senden, um zu prüfen."
+        },
+        "my": {
+          "tip": "Worüber Sie informiert werden wollen.",
+          "more": "Kreuzen Sie nur Wichtiges an; jede Gruppe lässt sich einklappen."
+        },
+        "quiet": {
+          "tip": "Ruhezeiten: nachts kein Push.",
+          "more": "Pushes in dieser Zeit warten, bis die Ruhezeit endet."
+        },
+        "company": {
+          "tip": "Manager: wer im Team welche Meldung bekommt.",
+          "more": "Eine Tabelle pro Thema: ankreuzen, welche Gruppen jede Meldung bekommen. Ein Speichern-Knopf unten."
+        }
+      },
+      "messages": {
+        "sender": {
+          "tip": "Die Absenderadresse, die Gäste sehen.",
+          "more": "Bestätigen Sie einmal Ihre eigene Adresse, damit Gäste-E-Mails von Ihrer Firma kommen."
+        },
+        "langs": {
+          "tip": "Jede Nachricht in jeder Sprache ansehen.",
+          "more": "Gäste erhalten die Nachricht in ihrer Sprache."
+        },
+        "row": {
+          "tip": "Eine Gästenachricht: an/aus, Zeitpunkt und Text zusammen.",
+          "more": "Öffnen, um den Text zu ändern oder sie auszuschalten; die Vorschau zeigt, was der Gast bekommt."
+        }
+      },
+      "billing": {
+        "plan": {
+          "tip": "Ihr CamperFlow-Plan und die Testphase.",
+          "more": "Der Plan richtet sich nach der Anzahl Vans. Monatlich oder jährlich zahlen."
+        },
+        "addons": {
+          "tip": "Add-ons: Online-Buchung und Digitale Verträge.",
+          "more": "Hier kaufen; die Einstellungen stehen unter Add-on-Einstellungen."
+        },
+        "invoices": {
+          "tip": "Ihre Rechnungen von CamperFlow.",
+          "more": "Für Ihren Steuerberater herunterladen."
+        }
+      },
+      "newBooking": {
+        "dates": {
+          "tip": "Abhol- und Rückgabedatum mit Uhrzeit.",
+          "more": "Preis und freie Vans aktualisieren sich bei der Datumswahl."
+        },
+        "van": {
+          "tip": "Welcher Van.",
+          "more": "Eine Warnung erscheint, wenn der Van dann belegt oder gesperrt ist."
+        },
+        "sites": {
+          "tip": "Abhol- und Rückgabeort.",
+          "more": "Ein anderer Rückgabeort kann eine Einweggebühr hinzufügen."
+        },
+        "guest": {
+          "tip": "Name und Kontakt des Gastes.",
+          "more": "Geben Sie E-Mail oder Telefon eines früheren Kunden ein, die Daten werden ergänzt."
+        },
+        "submit": {
+          "tip": "Buchung anlegen.",
+          "more": "Sie erscheint sofort in Betrieb und im Kalender."
+        }
       }
     }
   },
@@ -7297,7 +7523,7 @@
     "needsTitle": "Für die Sofortbuchung brauchen Sie:",
     "needs": {
       "addon": "das Add-on Online-Buchung",
-      "requests": "Buchungsanfragen im Widget eingeschaltet (Seite Add-ons)",
+      "requests": "Buchungsanfragen im Widget eingeschaltet (Seite Add-on-Einstellungen)",
       "payments": "Gästezahlungen eingeschaltet (oben)",
       "card": "Kartenzahlung eingeschaltet (oben)",
       "connect": "Ihr Stripe-Konto verbunden (oben)"
@@ -7523,7 +7749,7 @@
       },
       "pickup_reminder": {
         "title": "Abholerinnerung",
-        "when": "Einige Tage vor der Abholung (Benachrichtigungs-Einstellungen)."
+        "when": "Einige Tage vor der Abholung."
       },
       "voucher_payment": {
         "title": "Geschenkgutschein: Zahlungsdaten",
@@ -7630,6 +7856,23 @@
       "card": "Link zur Kartenzahlung",
       "delivery": "Wie der Gutschein zugestellt wird",
       "voucher": "Gutscheinwert, Gültigkeit und Code"
+    },
+    "cards": {
+      "chip": {
+        "on": "An",
+        "off": "Aus",
+        "button": "Wird per Knopfdruck gesendet",
+        "addon": "Zusatz Bewertungen ist aus"
+      },
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "reviewLabel": "Mich nach der Rückgabe an die Bewertungsanfrage erinnern",
+      "reviewHelp": "Am Tag der Rückgabe oder am Tag danach zeigt der Betrieb einen Knopf mit dieser Nachricht. Sie senden sie von Ihrem eigenen Handy; CamperFlow sendet sie nicht.",
+      "addonOff": "Teil des Zusatzes Bewertungen, der für Ihre Firma aus ist.",
+      "addonLink": "Einschalten",
+      "pushLabel": "An Gäste senden, die Benachrichtigungen eingeschaltet haben",
+      "pushHelp": "Gäste wählen auf ihrer Reiseseite, ob sie Benachrichtigungen auf dem Handy möchten."
     }
   },
   "renewalReminderEmail": {
@@ -7693,5 +7936,320 @@
     "companyFound": "Aus dem Handelsregister ausgefüllt. Bitte prüfen Sie die Angaben.",
     "companyNotFound": "Diese Firmennummer wurde nicht gefunden. Bitte geben Sie die Angaben ein.",
     "icoInvalid": "Die Firmennummer (IČO) hat 8 Ziffern."
+  },
+  "settingsSearch": {
+    "open": "Einstellungen suchen",
+    "placeholder": "Einstellungen und Seiten suchen…",
+    "hint": "Versuchen Sie „Rabatt“, „Kaution“ oder „Logo“.",
+    "none": "Nichts gefunden. Versuchen Sie ein anderes Wort.",
+    "page": "Seite",
+    "close": "Schließen",
+    "results": "Ergebnisse",
+    "items": {
+      "operations": {
+        "title": "Betrieb",
+        "words": "heute Übersicht Übergaben Rückgaben"
+      },
+      "bookings": {
+        "title": "Buchungen",
+        "words": "Reservierungen Mieten Liste"
+      },
+      "newBooking": {
+        "title": "Neue Buchung",
+        "words": "hinzufügen anlegen"
+      },
+      "importBookings": {
+        "title": "Buchungen importieren",
+        "words": "csv excel hochladen"
+      },
+      "requests": {
+        "title": "Buchungsanfragen",
+        "words": "Buchungsanfragen bestätigen"
+      },
+      "vehicles": {
+        "title": "Fahrzeuge",
+        "words": "Wohnmobile Camper Flotte Kalender"
+      },
+      "customers": {
+        "title": "Kunden",
+        "words": "Gäste Mieter Kontakte"
+      },
+      "availability": {
+        "title": "Meine Verfügbarkeit",
+        "words": "frei Urlaub Teamkalender"
+      },
+      "reports": {
+        "title": "Berichte",
+        "words": "Einnahmen Finanzen Auslastung Umsatz"
+      },
+      "checklists": {
+        "title": "Fahrzeugzustand",
+        "words": "Zustand Übergabe Rückgabe Prüfung"
+      },
+      "checklistTemplates": {
+        "title": "Checklisten-Vorlagen",
+        "words": "Punkte Fragen bearbeiten"
+      },
+      "setupGuide": {
+        "title": "Einrichtungsassistent",
+        "words": "erste Schritte"
+      },
+      "team": {
+        "title": "Team",
+        "words": "einladen Mitarbeiter Benutzer Rollen"
+      },
+      "billing": {
+        "title": "Abrechnung",
+        "words": "Abo Tarif Zahlung"
+      },
+      "companyInfo": {
+        "title": "Firmendaten",
+        "words": "Name Adresse E-Mail Steuernummer USt Karte"
+      },
+      "logo": {
+        "title": "Logo",
+        "words": "hochladen Bild Marke"
+      },
+      "brandColors": {
+        "title": "Markenfarben",
+        "words": "Farbe Design"
+      },
+      "pickupReturn": {
+        "title": "Abhol- und Rückgabezeiten",
+        "words": "Zeit Ort Uhrzeit Zeitzone"
+      },
+      "locations": {
+        "title": "Abholorte",
+        "words": "Standorte Einweg Gebühr"
+      },
+      "guestSlots": {
+        "title": "Zeitfenster für Gäste",
+        "words": "Abholung Rückgabe Uhrzeit wählen"
+      },
+      "driverRequirements": {
+        "title": "Fahreranforderungen",
+        "words": "Alter Führerschein Jahre"
+      },
+      "idPhotos": {
+        "title": "Ausweisfotos",
+        "words": "Personalausweis Pass aufbewahren löschen"
+      },
+      "emailSender": {
+        "title": "E-Mail-Absender",
+        "words": "Adresse eigene E-Mail bestätigen"
+      },
+      "payments": {
+        "title": "Zahlungen von Gästen",
+        "words": "IBAN Überweisung QR Rechnung Proforma Restzahlung Karte"
+      },
+      "instantBooking": {
+        "title": "Sofortbuchung",
+        "words": "ohne Bestätigung"
+      },
+      "reminders": {
+        "title": "Zeitpunkt der Restzahlung",
+        "words": "Restzahlung Tage vor Abholung Gesamtbetrag Rechnung Erinnerung"
+      },
+      "dataExport": {
+        "title": "Daten exportieren",
+        "words": "herunterladen Sicherung"
+      },
+      "recovery": {
+        "title": "Wiederherstellung",
+        "words": "überfällige Buchungen abschließen"
+      },
+      "priceUnit": {
+        "title": "Preis pro Nacht oder Tag",
+        "words": "Einheit"
+      },
+      "seasons": {
+        "title": "Saisons",
+        "words": "Hauptsaison Nebensaison Mindestnächte"
+      },
+      "vehiclePrices": {
+        "title": "Fahrzeugpreise",
+        "words": "Preis Tarif km"
+      },
+      "fees": {
+        "title": "Gebühren",
+        "words": "Reinigung Servicegebühr"
+      },
+      "extras": {
+        "title": "Extras",
+        "words": "Zubehör Fahrradträger Stühle inklusive"
+      },
+      "packages": {
+        "title": "Pakete",
+        "words": "Paket VIP Versicherung"
+      },
+      "depositKm": {
+        "title": "Kaution und Kilometer",
+        "words": "Kaution km Limit"
+      },
+      "discounts": {
+        "title": "Rabatte",
+        "words": "Rabatt Code Gutscheincode Langzeit Frühbucher"
+      },
+      "discountStack": {
+        "title": "Rabatte kombinieren",
+        "words": "Rabatte bester"
+      },
+      "rebook": {
+        "title": "Wiederbuchungsrabatt",
+        "words": "Stammgast Treuerabatt"
+      },
+      "vouchers": {
+        "title": "Geschenkgutscheine",
+        "words": "Gutschein Geschenk"
+      },
+      "pricingGeneral": {
+        "title": "Währung und Preisanzeige",
+        "words": "Währung EUR Preise anzeigen"
+      },
+      "cancellation": {
+        "title": "Stornogebühren",
+        "words": "Stornierung Erstattung"
+      },
+      "guestContacts": {
+        "title": "Kontakte und Notfall",
+        "words": "Telefon WhatsApp Notfallnummer"
+      },
+      "guestTrip": {
+        "title": "Infos zu Abholung und Rückgabe",
+        "words": "vor Ankunft inklusive Anleitung"
+      },
+      "depositReturn": {
+        "title": "Rückzahlung der Kaution",
+        "words": "Kaution zurück Tage"
+      },
+      "guestGuide": {
+        "title": "Anleitung und FAQ",
+        "words": "Fragen Hilfe Videos Regeln"
+      },
+      "guestFeatures": {
+        "title": "Gästefunktionen",
+        "words": "Selbstrückgabe Fotos Park4night"
+      },
+      "guestLanguages": {
+        "title": "Gästesprachen",
+        "words": "Übersetzung Reihenfolge"
+      },
+      "documents": {
+        "title": "Ihre Dokumente",
+        "words": "hochladen AGB PDF"
+      },
+      "termsVersions": {
+        "title": "Geschäftsbedingungen",
+        "words": "AGB Mietbedingungen veröffentlichen Version"
+      },
+      "privacy": {
+        "title": "Link zur Datenschutzerklärung",
+        "words": "DSGVO Datenschutz"
+      },
+      "contracts": {
+        "title": "Vertragsvorlage",
+        "words": "Mietvertrag unterschreiben"
+      },
+      "lawyer": {
+        "title": "Anwaltsprüfung",
+        "words": "rechtliche Prüfung Paket"
+      },
+      "guestEmails": {
+        "title": "Gäste-E-Mails",
+        "words": "Vorlagen Text Bestätigung Zahlungsaufforderung"
+      },
+      "pickupEmail": {
+        "title": "Abholerinnerung per E-Mail",
+        "words": "E-Mail vor Abholung Tage"
+      },
+      "waPreArrival": {
+        "title": "WhatsApp vor der Abholung",
+        "words": "Nachricht Tage vor Abholung Erinnerung"
+      },
+      "waReturnPrep": {
+        "title": "WhatsApp vor der Rückgabe",
+        "words": "Nachricht Tage vor Rückgabe Erinnerung"
+      },
+      "reviewMessage": {
+        "title": "Nachricht mit Bewertungsanfrage",
+        "words": "Google Bewertung Link Feedback nach Rückgabe"
+      },
+      "guestPushTexts": {
+        "title": "Push-Nachrichten für Gäste",
+        "words": "Push ein aus Erinnerungen morgen Abholung Rückgabe"
+      },
+      "pushDevice": {
+        "title": "Push auf diesem Gerät",
+        "words": "Telefon Benachrichtigungen einschalten Test"
+      },
+      "myNotifications": {
+        "title": "Meine Benachrichtigungen",
+        "words": "stummschalten Push"
+      },
+      "quietHours": {
+        "title": "Ruhezeiten",
+        "words": "Nacht nicht stören"
+      },
+      "companyNotifications": {
+        "title": "Wer welche Benachrichtigung erhält",
+        "words": "Firmenbenachrichtigungen Mitarbeiter"
+      },
+      "reviewFunnel": {
+        "title": "Bewertungsanfragen",
+        "words": "Google Bewertungen Feedback"
+      },
+      "widget": {
+        "title": "Buchungs-Widget",
+        "words": "Website Kalender Verfügbarkeit"
+      },
+      "widgetEmbed": {
+        "title": "Widget-Code für Ihre Website",
+        "words": "einbetten Code Link"
+      },
+      "bookingRules": {
+        "title": "Buchungsfenster und Mindestaufenthalt",
+        "words": "Monate im Voraus Mindestnächte"
+      },
+      "websiteSetup": {
+        "title": "Link zur Website-Einrichtung",
+        "words": "Webmaster"
+      },
+      "onlineBooking": {
+        "title": "Online-Buchung",
+        "words": "Buchungsanfrage Zusatz"
+      },
+      "plan": {
+        "title": "Ihr Tarif",
+        "words": "Abo Testphase Preis"
+      },
+      "planAddons": {
+        "title": "Zusätze kaufen",
+        "words": "digitale Verträge Online-Buchung"
+      },
+      "invoices": {
+        "title": "CamperFlow-Rechnungen",
+        "words": "Rechnungen Zahlungsmethode Karte"
+      },
+      "bankImport": {
+        "title": "Bankimport und Zahlungsexport",
+        "words": "Kontoauszug Import Export"
+      },
+      "timeOffApproval": {
+        "title": "Freie Tage brauchen Genehmigung",
+        "words": "genehmigen Urlaub"
+      },
+      "deposit": {
+        "title": "Kaution",
+        "words": "Kaution Betrag Übergabe Überweisung ausländische Gäste Rückzahlung Tage"
+      },
+      "vanDeposit": {
+        "title": "Eigene Kaution eines Fahrzeugs",
+        "words": "Kaution Fahrzeug bearbeiten"
+      },
+      "requestHold": {
+        "title": "Reservierungsdauer der Anfrage",
+        "words": "Daten halten Ablauf Anfrage"
+      }
+    }
   }
 }

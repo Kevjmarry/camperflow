@@ -83,11 +83,13 @@ test('empty texts start with the suggestion; deposit days and FAQ link save', as
   await expect(page.getByTestId('placeholder-legend')).toBeVisible();
   await expect(page.getByTestId('suggested-note')).toBeVisible();
 
-  const days = page.getByTestId('deposit-return-days');
+  // The deposit return days are shown read-only here; they are set in Company → Payments (settings audit fix 5).
+  const days = page.getByTestId('deposit-return-in-payments');
   await page.locator('details', { has: days }).locator('summary').click();
+  await expect(days).toContainText('not set');
+  await expect(page.getByTestId('deposit-return-days')).toHaveCount(0);
   // The help text shows the placeholder literally (it used to show the message key instead).
   await expect(page.getByText('Used in the return text ({deposit_return})')).toBeVisible();
-  await days.fill('3');
   await page.getByTestId('guest-content-tab-guide').click();
   const faq = page.getByTestId('faq-url-input');
   await page.locator('details', { has: faq }).locator('summary').click();
@@ -96,8 +98,7 @@ test('empty texts start with the suggestion; deposit days and FAQ link save', as
   await expect(page.getByTestId('suggested-note')).toHaveCount(0, { timeout: 30_000 });
 
   const { data } = await db.from('company_settings').select('deposit_return_days, deposit_return_working_days, faq_url, guest_content_i18n').eq('id', DEMO_COMPANY_ID).single();
-  expect(data?.deposit_return_days).toBe(3);
-  expect(data?.deposit_return_working_days).toBe(true);
+  expect(data?.deposit_return_days).toBeNull();
   expect(data?.faq_url).toBe('https://example.com/faq');
   expect(String((data?.guest_content_i18n as Record<string, Record<string, unknown>>)?.EN?.pickup_info ?? '')).toContain('{');
 });

@@ -72,7 +72,7 @@ test('Company → Reminders: balance days stay visible while payments are on and
   expect((await db.from('company_settings').update({ final_payment_reminders_enabled: false, final_payment_due_days: 30 }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
   await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch {} });
   await page.goto(`/${LOCALE}/staff/company#payments`);
-  await expect(page.getByTestId('company-tab-reminders')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
+  await expect(page.getByTestId('company-tab-payments')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
   const s = page.getByTestId('payment-settings');
   await expect(s).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   await expect(page.getByTestId('company-form-fields')).not.toHaveAttribute('disabled', { timeout: 60_000 });

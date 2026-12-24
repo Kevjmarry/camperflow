@@ -229,6 +229,7 @@ test('a guest asking for help queues a push; handling the report drops it', asyn
 test('the Notifications screen lists the new types', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/settings/notifications`);
   await expect(page.getByTestId('push-prefs')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
+  await page.getByTestId('notif-expand-all').click(); // types sit in folded groups (2026-12-23)
   for (const type of TYPES) {
     await expect(page.getByTestId(`pref-type-${type}`)).toBeVisible();
     await expect(page.getByTestId(`company-type-${type}`)).toBeVisible();

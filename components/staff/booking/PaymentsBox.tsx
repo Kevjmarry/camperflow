@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
 import { useBookingKmTerms } from '@/components/staff/booking/KmSummary'
 import { useConfirm } from "@/components/ui/useConfirm";
+import { PaymentQrButton, isOpenTransfer, type QrBank } from '@/components/staff/booking/PaymentQr'
 
 // Guest payments (migrations 161/162): the payment requests (pro formas) of one booking.
 // Reads under RLS (own company); every change goes through /api/staff/payments, which calls the
@@ -49,6 +50,9 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   const [voucherForm, setVoucherForm] = useState(false)
   const [voucherCode, setVoucherCode] = useState('')
   const [currency, setCurrency] = useState('EUR')
+  // Show payment QR (2026-12-23): bank details and booking number for the full-screen QR.
+  const [bank, setBank] = useState<QrBank | null>(null)
+  const [bookingNumber, setBookingNumber] = useState('')
   // Migration 192: km over the allowance, taken off the deposit refund suggestion.
   const kmTerms = useBookingKmTerms(bookingId, version)
   const overCost = kmTerms?.over_cost != null && kmTerms.over_cost > 0 ? kmTerms.over_cost : 0
@@ -56,15 +60,19 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   useEffect(() => {
     let alive = true
     void (async () => {
-      const [{ data: p }, { data: s }] = await Promise.all([
+      const [{ data: p }, { data: s }, { data: bk }] = await Promise.all([
         supabase.from('booking_payments').select('*').eq('booking_id', bookingId).eq('company_id', companyId).order('created_at'),
-        supabase.from('company_settings').select('payments_enabled, payment_own_invoice, vouchers_enabled, booking_currency').eq('id', companyId).maybeSingle(),
+        supabase.from('company_settings').select('payments_enabled, payment_own_invoice, vouchers_enabled, booking_currency, payment_iban, payment_bic, payment_account_name, name').eq('id', companyId).maybeSingle(),
+        supabase.from('bookings').select('booking_number').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
       ])
       if (!alive) return
       setPays(((p ?? []) as Record<string, unknown>[]).map((r) => ({ ...(r as unknown as Pay), amount: Number(r.amount), paid_amount: Number(r.paid_amount), refunded_amount: r.refunded_amount == null ? null : Number(r.refunded_amount) })))
       setEnabled(Boolean(s?.payments_enabled))
       setVouchersOn(Boolean(s?.vouchers_enabled))
       setCurrency(String(s?.booking_currency ?? 'EUR'))
+      const iban = String(s?.payment_iban ?? '').trim()
+      setBank(iban ? { iban, bic: (s?.payment_bic as string | null) || null, name: String(s?.payment_account_name ?? '').trim() || String(s?.name ?? '').trim() } : null)
+      setBookingNumber(String(bk?.booking_number ?? ''))
       setToday(new Date().toLocaleDateString('en-CA'))
     })()
     return () => { alive = false }
@@ -205,6 +213,9 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                 {isOpen && !cancelledBooking && (
                   <button type="button" className="btn btn-primary" disabled={busy} onClick={() => startForm(p, 'received')}
                     data-testid="payment-received">{p.method === 'cash' ? t('receivedCash') : t('received')}</button>
+                )}
+                {bank && bookingNumber && !cancelledBooking && isOpenTransfer(p) && (
+                  <PaymentQrButton payment={p} bank={bank} bookingNumber={bookingNumber} />
                 )}
                 {canManage && isOpen && !cancelledBooking && p.method !== 'cash' && (
                   <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'resend', {}, 'reminderSent')}

@@ -95,14 +95,12 @@ test('slots generator fills the ticked days from opening hours', async ({ page }
 test('reminder message starts ready-made; insert buttons and preview; Unfolding alone is no edit', async ({ page }) => {
   const up = await db.from('company_settings').update({ pre_arrival_whatsapp_template: null }).eq('id', DEMO_COMPANY_ID);
   expect(up.error).toBeNull();
-  await page.goto(`/${LOCALE}/staff/company#reminders`);
-  await expect(page.getByTestId('company-form-fields')).not.toHaveAttribute('disabled', { timeout: 60_000 });
-  await page.getByTestId('reminder-edit-pre-arrival').click();
+  // The text is edited in its card on Guest messages (2026-12-23).
+  await page.goto(`/${LOCALE}/staff/settings/messages#msg-wa_pre_arrival`);
   const box = page.locator('#pre_arrival_template');
+  await expect(box).toBeVisible({ timeout: 60_000 });
   await expect(box).toHaveValue(defaultReminderMessage('pre_arrival', 'en'));
   await expect(page.getByTestId('reminder-msg-ready-pre_arrival')).toBeVisible();
-  const bar = page.getByTestId('company-save-bar');
-  if (await bar.count()) await expect(bar).toHaveAttribute('data-dirty', 'false');
 
   await box.click();
   await box.press('End');
@@ -179,7 +177,7 @@ test('checklists: walkthrough opens from the setup guide; elsewhere behind one l
   const box = page.getByTestId('checklists-walkthrough');
   await expect(box).toBeVisible({ timeout: 60_000 });
   for (const k of ['what', 'items', 'ready', 'own']) await expect(page.getByTestId(`checklists-walkthrough-${k}`)).toBeVisible();
-  await expect(page.getByTestId('checklists-walkthrough-back')).toHaveAttribute('href', `/${LOCALE}/staff/setup#checklists`);
+  await expect(page.getByTestId('checklists-walkthrough-back')).toHaveAttribute('href', `/${LOCALE}/staff/setup#step-checklists`);
 
   await page.goto(`/${LOCALE}/staff/checklists/templates`);
   await expect(page.getByTestId('checklists-walkthrough-open')).toBeVisible({ timeout: 60_000 });

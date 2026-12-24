@@ -12,6 +12,7 @@ const BAR = ['operations', 'bookings', 'requests', 'vehicles', 'customers', 'ava
 const SETUP: Record<string, string> = {
   checklists: '/staff/checklists',
   guestContent: '/staff/guest-content',
+  guestMessages: '/staff/settings/messages',
   pricing: '/staff/pricing',
   terms: '/staff/settings/terms',
 };
@@ -71,8 +72,8 @@ test('phones: no top bar, and the page keeps its own Sign out button', async ({ 
 });
 
 // Manager-only pages (set-up and company pages) are left out of the menus for other staff.
-const MANAGER_ONLY_DESKTOP = ['guestContent', 'pricing', 'terms', 'company', 'team', 'addons', 'billing'];
-const MANAGER_ONLY_PHONE = ['team', 'pricing', 'terms', 'billing', 'addons', 'company'];
+const MANAGER_ONLY_DESKTOP = ['guestContent', 'guestMessages', 'pricing', 'terms', 'company', 'team', 'addons', 'billing'];
+const MANAGER_ONLY_PHONE = ['team', 'pricing', 'guestContent', 'guestMessages', 'terms', 'billing', 'addons', 'company'];
 // The "install the app" banner sits over the bottom bar on phones; dismiss it as a user would have.
 const NO_INSTALL_BANNER = () => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } };
 

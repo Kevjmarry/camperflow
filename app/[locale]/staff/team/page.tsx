@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import TimeOffApprovalSwitch from "@/components/staff/team/TimeOffApprovalSwitch";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import BackLink from "@/components/staff/BackLink";
@@ -40,6 +41,7 @@ export default function StaffTeamPage() {
   const [showOverLimitBanner, setShowOverLimitBanner] = useState(false);
   const [excessStaffIds, setExcessStaffIds] = useState<Set<string>>(new Set());
   const [myProfileId, setMyProfileId] = useState<string | null>(null);
+  const [companyId, setCompanyId] = useState<string | null>(null);
 
   useEffect(() => {
     const run = async () => {
@@ -69,6 +71,7 @@ export default function StaffTeamPage() {
         }
 
         setCanManageTeam(currentProfile.role === "admin" || currentProfile.can_manage === true);
+        setCompanyId(currentProfile.company_id as string);
         setMyProfileId(currentProfile.role === "admin" ? (currentProfile.profile_id as string) : null);
 
         const [staffRes, billingRes] = await Promise.all([
@@ -184,6 +187,12 @@ export default function StaffTeamPage() {
                   {t("availabilityLink")}
                 </Link>
               </p>
+            )}
+            {/* Settings audit fix 9: the company's time-off rule lives here, next to the team. */}
+            {canManageTeam && companyId && (
+              <div style={{ marginTop: "var(--space-3)" }}>
+                <TimeOffApprovalSwitch companyId={companyId} />
+              </div>
             )}
           </div>
 

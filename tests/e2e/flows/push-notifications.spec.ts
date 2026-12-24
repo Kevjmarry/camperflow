@@ -188,6 +188,7 @@ test('the Notifications screen saves personal and company settings', async ({ pa
   await expect(page.getByTestId('push-device-status')).toBeVisible({ timeout: 30_000 });
   // Wait until the saved settings are loaded before changing anything.
   await expect(page.getByTestId('push-prefs')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
+  await page.getByTestId('notif-expand-all').click(); // types sit in folded groups (2026-12-23)
   await expect(page.getByTestId(`pref-type-${TYPE}`)).toBeChecked({ timeout: 15_000 });
 
   // Personal: mute the type and set quiet hours.
@@ -195,8 +196,8 @@ test('the Notifications screen saves personal and company settings', async ({ pa
   await page.getByTestId('pref-quiet').check();
   await page.getByTestId('pref-quiet-start').fill('21:30');
   await page.getByTestId('pref-quiet-end').fill('06:45');
-  await page.getByTestId('prefs-save').click();
-  await expect(page.getByTestId('prefs-saved')).toBeVisible();
+  await page.getByTestId('notif-save').click(); // one Save for the page (2026-12-23)
+  await expect(page.getByTestId('notif-saved')).toBeVisible();
 
   const { data: prefs } = await db.from('staff_notification_prefs').select('muted_types, quiet_start, quiet_end')
     .eq('company_id', DEMO_COMPANY_ID).eq('profile_id', profileId).single();
@@ -206,8 +207,8 @@ test('the Notifications screen saves personal and company settings', async ({ pa
 
   // Company: add the Cleaning team to the audience.
   await page.getByTestId(`company-audience-${TYPE}-cleaning`).check();
-  await page.getByTestId('company-save').click();
-  await expect(page.getByTestId('company-saved')).toBeVisible();
+  await page.getByTestId('notif-save').click();
+  await expect(page.getByTestId('notif-saved')).toBeVisible();
 
   const { data: company } = await db.from('company_notification_settings').select('enabled, audience')
     .eq('company_id', DEMO_COMPANY_ID).eq('notification_type', TYPE).single();

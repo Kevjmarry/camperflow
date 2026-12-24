@@ -379,6 +379,7 @@
     "filter": {
       "statusLabel": "Status:",
       "all": "Wszystkie",
+      "active": "Aktywne (nadchodzące + w wynajmie)",
       "pending": "Oczekujące",
       "confirmed": "Potwierdzone",
       "onRent": "W wynajmie",
@@ -392,8 +393,6 @@
       "dateToLabel": "Do:",
       "searchPlaceholder": "Szukaj po nazwie, nr rez.…",
       "clearFilters": "Wyczyść filtry",
-      "activeOnly": "Tylko aktywne",
-      "completedOnly": "Tylko zakończone",
       "hideCancelled": "Ukryj anulowane",
       "showBlocks": "Pokaż okresy blokady"
     },
@@ -571,30 +570,32 @@
       "operations": "Operacje",
       "bookings": "Rezerwacje",
       "vehicles": "Pojazdy",
-      "checklists": "Stan",
+      "checklists": "Stan pojazdów",
       "guestContent": "Treści dla gości",
       "team": "Zespół",
       "customers": "Klienci",
       "pricing": "Cennik",
       "company": "Ustawienia firmy",
-      "addons": "Dodatki",
-      "billing": "Płatności",
+      "addons": "Ustawienia dodatków",
+      "billing": "Rozliczenia",
       "language": "Język",
       "more": "Więcej",
-      "requests": "Prośby",
+      "requests": "Prośby o rezerwację",
       "notifications": "Powiadomienia",
       "terms": "Regulamin i umowy",
       "setup": "Konfiguracja",
       "account": "Konto",
       "setupGuide": "Kreator konfiguracji",
       "reports": "Raporty",
-      "availability": "Dostępność",
+      "availability": "Moja dostępność",
       "textSize": "Rozmiar tekstu",
       "textSmaller": "Mniejszy tekst",
       "textLarger": "Większy tekst",
       "textSizeNormal": "Normalny",
       "textSizeLarge": "Duży",
-      "textSizeXLarge": "Bardzo duży"
+      "textSizeXLarge": "Bardzo duży",
+      "guestMessages": "Wiadomości dla gości",
+      "checklistsShort": "Stan"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -894,7 +895,8 @@
         "importLink": "Przyspiesz konfigurację: prześlij regulamin lub umowę",
         "showDone": "Pokaż ukończone kroki ({count})",
         "hideDone": "Ukryj ukończone kroki",
-        "openGuide": "Otwórz kreator konfiguracji"
+        "openGuide": "Otwórz kreator konfiguracji",
+        "moreSteps": "{count, plural, one {Jeszcze # krok w przewodniku konfiguracji} few {Jeszcze # kroki w przewodniku konfiguracji} other {Jeszcze # kroków w przewodniku konfiguracji}}"
       },
       "arrange": {
         "open": "Ułóż kafelki",
@@ -1359,12 +1361,12 @@
     },
     "operations": {
       "invoiceSetupLabel": "Konfiguracja faktury",
-      "invoiceSetupHint": "Określa, czy CamperFlow ma przypominać personelowi o wysłaniu faktury za pozostałe saldo przed odbiorem.",
+      "invoiceSetupHint": "CamperFlow przypomni personelowi o wysłaniu faktury za dopłatę przed odbiorem. Jeśli gość zapłacił już wszystko, wybierz 100% z góry.",
       "tasksProgress": "Zadania operacyjne: {done} / {total} ukończonych",
       "tasksHint": "Zaznacz zadania po ich wykonaniu — zaznaczone zadania przestają pojawiać się w przypomnieniach w Operacjach.",
       "paymentPlan": {
-        "notSet": "Nie ustawiono",
-        "split": "50% teraz + 50% później",
+        "notSet": "Nie ustawiono (dopłata przed odbiorem)",
+        "split": "Część teraz, dopłata przed odbiorem",
         "full": "100% z góry",
         "custom": "Płatność niestandardowa"
       },
@@ -1396,7 +1398,8 @@
           "waiting": "CamperFlow wyśle ją automatycznie {date}. Nic nie trzeba robić.",
           "firstUnpaid": "CamperFlow wyśle ją {date}, gdy pierwsza płatność zostanie opłacona. Jeśli wtedy będzie jeszcze otwarta, dostaniesz powiadomienie.",
           "notStarted": "Poproś o pierwszą płatność przy tej rezerwacji (Płatności powyżej); CamperFlow wyśle potem prośbę o dopłatę sam."
-        }
+        },
+        "reviewEditLink": "Edytuj wiadomość"
       },
       "payInFull": {
         "hint": "Zarezerwowano {days} dni przed odbiorem. Twoja zasada: późne rezerwacje płacą całość, więc nie ma dopłaty do zafakturowania.",
@@ -1527,6 +1530,7 @@
       "more": "Przypomnienia, płatność i notatki wewnętrzne",
       "whatsappGreeting": "Dzień dobry {name}, w sprawie rezerwacji {number}:",
       "actionsHint": "↓ przechodzi do tej części strony · ▾ otwiera panel (stuknij ponownie, aby zamknąć)",
+      "groupSites": "Odbiór i zwrot",
       "groupMoney": "Pieniądze",
       "groupGuest": "Od gościa"
     }
@@ -1755,7 +1759,13 @@
       "deleteBlocked": "Ten pojazd ma rezerwacje, więc nie można go usunąć: historia rezerwacji straciłaby pojazd. Zamiast tego oznacz go jako sprzedany.",
       "markAsSold": "Oznacz jako sprzedany",
       "futureBookings": "Ten pojazd ma jeszcze {n} nadchodzących rezerwacji. Przed oznaczeniem jako sprzedany lub zarchiwizowany przenieś je na inny pojazd (lub anuluj):"
-    }
+    },
+    "depositLabel": "Kaucja zwrotna dla tego pojazdu",
+    "depositNoneHelp": "Twoja firma nie pobiera kaucji (Ustawienia firmy → Płatności). Kwota tutaj zostanie użyta po ustawieniu sposobu kaucji.",
+    "depositDefaultHelp": "Zostaw puste, aby użyć kaucji firmy ({amount}).",
+    "depositNoDefaultHelp": "Zostaw puste, aby użyć kaucji firmy (kwota jeszcze nieustawiona).",
+    "depositCompanyLink": "Ustawienia kaucji firmy",
+    "depositInvalid": "Kaucja: wpisz kwotę od 0 do 100 000 lub zostaw puste."
   },
   "staffTeamNew": {
     "checkingPermissions": "Sprawdzanie uprawnień…",
@@ -1821,6 +1831,8 @@
     "beforeYouArrive0": "Poinformuj nas o szacowanym czasie przyjazdu",
     "beforeYouArrive1": "Zaplanuj wystarczająco dużo czasu — przekazanie trwa około 1 godziny",
     "beforeYouArrive2": "Jeśli kaucja nie została wpłacona przelewem, musi być opłacona gotówką",
+    "beforeYouArriveDepositTransfer": "Prosimy wpłacić kaucję przelewem przed odbiorem. Jeśli jeszcze nie dotarła, można ją zapłacić przy odbiorze, skanując kod QR płatności w aplikacji bankowej.",
+    "beforeYouArriveDepositHandover": "Kaucję płaci się przy odbiorze.",
     "navigate": "Nawiguj",
     "stepsTitle": "Kroki odbioru",
     "moreDetails": "Więcej szczegółów"
@@ -2356,7 +2368,8 @@
     "tabs": {
       "company": "Firma",
       "rules": "Zasady wynajmu",
-      "reminders": "Przypomnienia i wiadomości",
+      "payments": "Płatności",
+      "instant": "Natychmiastowa rezerwacja",
       "documents": "Z Twoich dokumentów",
       "advanced": "Zaawansowane"
     },
@@ -2371,8 +2384,8 @@
       "open": "Otwórz Regulamin i umowy najmu"
     },
     "seeAlsoPricing": {
-      "text": "Walutę, pokazywanie cen i skalę anulacji ustawisz w Cennik → Zasady.",
-      "link": "Otwórz Cennik → Zasady"
+      "text": "Walutę, pokazywanie cen i skalę anulacji ustawisz w Cennik → Waluta i anulacja.",
+      "link": "Otwórz Cennik → Waluta i anulacja"
     },
     "guestMessagesLink": "Wiadomości dla gości: wszystko, co dostają goście"
   },
@@ -3227,7 +3240,7 @@
       "discount": {
         "title": "Rabat dla powracających gości",
         "off": "Rabat dla powracających gości jest wyłączony.",
-        "turnOn": "Ustaw go w Cennik → Zasady",
+        "turnOn": "Ustaw go w Cennik → Rabaty",
         "none": "{percent}% po ich pierwszej zakończonej podróży.",
         "active": "{percent}% na następną rezerwację, ważny do {date}.",
         "used": "Ich rabat {percent}% z ostatniej podróży został już wykorzystany.",
@@ -3332,7 +3345,7 @@
     "fallbackHint": "Otwórz menu przeglądarki i wybierz \"Zainstaluj\" lub \"Dodaj do ekranu głównego\""
   },
   "staffBilling": {
-    "title": "Rozliczenia i subskrypcja",
+    "title": "Rozliczenia",
     "backToCompany": "Powrót",
     "loading": "Ładowanie informacji o rozliczeniach…",
     "sections": {
@@ -4026,7 +4039,7 @@
     "tabs": {
       "prices": "Ceny",
       "extras": "Dodatki i opłaty",
-      "rules": "Zasady",
+      "rules": "Waluta i anulacja",
       "seasons": "Sezony",
       "discounts": "Rabaty",
       "vouchers": "Bony podarunkowe"
@@ -4050,7 +4063,9 @@
       "change": "Zmień w Ustawieniach firmy → Płatności",
       "returnNotSet": "Termin zwrotu nie jest ustawiony.",
       "returnDays": "Zwracana w ciągu {n} dni.",
-      "returnWorking": "Zwracana w ciągu {n} dni roboczych."
+      "returnWorking": "Zwracana w ciągu {n} dni roboczych.",
+      "vansNone": "Żaden pojazd nie ma własnej kaucji.",
+      "vansLink": "Ustaw przy pojeździe"
     },
     "starter": {
       "title": "Dodaj typowe pozycje (brakuje {n})",
@@ -4260,10 +4275,16 @@
     "noWhatsapp": "Bez WhatsAppa: e-mail lub telefon",
     "address": "Adres: {address}",
     "paymentNote": {
-      "own_invoice": "Nie utworzono wezwania do zapłaty: włączone jest „Wysyłamy własne faktury” (Ustawienia firmy → Przypomnienia i wiadomości → Płatności gości).",
+      "own_invoice": "Nie utworzono wezwania do zapłaty: włączone jest „Wysyłamy własne faktury” (Ustawienia firmy → Płatności → Płatności gości).",
       "no_price": "Nie utworzono wezwania do zapłaty: rezerwacja nie ma ceny. Dodaj cenę w rezerwacji i tam wyślij wezwanie do pierwszej płatności.",
       "failed": "Nie udało się utworzyć wezwania do pierwszej płatności. Utwórz je w rezerwacji (Płatności).",
       "not_emailed": "Wezwanie do pierwszej płatności zostało utworzone, ale nie wysłane e-mailem (e-mail z wezwaniem do zapłaty jest wyłączony albo brak e-maila gościa)."
+    },
+    "hold": {
+      "label": "Trzymaj terminy przez",
+      "help": "Nowe prośby blokują kampera na tyle czasu, potem wygasają.",
+      "saved": "Zapisano.",
+      "saveFailed": "Nie udało się zapisać. Spróbuj ponownie."
     }
   },
   "staffNotifications": {
@@ -4295,13 +4316,16 @@
       "quiet": "Godziny ciszy (bez powiadomień w tym czasie)",
       "from": "Od",
       "to": "Do",
-      "quietHelp": "Powiadomienia w godzinach ciszy przyjdą po ich zakończeniu. Godziny w strefie czasowej firmy."
+      "quietHelp": "Powiadomienia w godzinach ciszy przyjdą po ich zakończeniu. Godziny w strefie czasowej firmy.",
+      "help": "Odznacz to, czego nie chcesz dostawać na swoje urządzenia."
     },
     "company": {
       "title": "Ustawienia firmy",
       "help": "Włącz lub wyłącz każde powiadomienie dla całej firmy i wybierz, kto je dostaje.",
       "readOnly": "Zmieniać to mogą tylko administratorzy i menedżerowie.",
-      "audience": "Kto je dostaje:"
+      "audience": "Kto je dostaje:",
+      "type": "Powiadomienie",
+      "on": "Wł."
     },
     "audiences": {
       "admins": "Administratorzy",
@@ -4398,7 +4422,9 @@
     },
     "guest": {
       "title": "Powiadomienia dla gości",
-      "help": "Goście mogą włączyć przypomnienia o podróży na własnym telefonie na stronie podróży. Wybierz, które wysyła Twoja firma. E-maile się nie zmieniają."
+      "help": "Goście mogą włączyć przypomnienia na swoim telefonie na stronie swojej podróży. Wybierz, które wysyła Twoja firma.",
+      "emailsElsewhere": "E-maile do gości, w tym przypomnienie o odbiorze, ustawisz na stronie",
+      "emailsLink": "Wiadomości dla gości"
     },
     "guestTypes": {
       "guest_checkin_reminder": {
@@ -4426,6 +4452,25 @@
       "save": "Zapisz",
       "saved": "Zapisano",
       "error": "Nie udało się zapisać. Spróbuj ponownie."
+    },
+    "groups": {
+      "bookings": "Rezerwacje i zapytania",
+      "handovers": "Wydania i zwroty",
+      "payments": "Płatności i bony",
+      "vans": "Pojazdy i goście",
+      "team": "Zespół i konto"
+    },
+    "countOn": "{on} z {total} włączone",
+    "openAll": "Rozwiń wszystko",
+    "closeAll": "Zwiń wszystko",
+    "unsaved": "Niezapisane zmiany",
+    "leaveConfirm": "Masz niezapisane zmiany. Wyjść bez zapisywania?",
+    "audiencesShort": {
+      "admins": "Admin",
+      "managers": "Kier.",
+      "cleaning": "Sprz.",
+      "mechanical": "Mech.",
+      "everyone": "Wszyscy"
     }
   },
   "push": {
@@ -5483,7 +5528,7 @@
   "widgetAnalyticsHelp": {
     "title": "Połącz Google Analytics, Google Ads, Tag Manager lub Meta",
     "intro": "Widżet rezerwacji informuje Twoją stronę, gdy gość go otworzy, wybierze daty i wyśle zapytanie. Twoja strona może przekazać te kroki do narzędzi analitycznych i reklamowych, dzięki czemu zobaczysz, które reklamy i kampanie przynoszą zapytania o rezerwację.\nWybierz to w generatorze kodu widżetu w sekcji Analityka: kod zawiera wtedy już właściwe ustawienia.",
-    "builderLink": "Otwórz generator kodu widżetu (Dodatki → Widżet rezerwacji)",
+    "builderLink": "Otwórz generator kodu widżetu (Ustawienia dodatków → Widżet rezerwacji)",
     "privacyTitle": "Prywatność i zgoda",
     "privacyText": "Zdarzenia nigdy nie zawierają imienia, e-maila ani telefonu gościa. Widżet nie dodaje skryptu śledzącego i nie ustawia plików cookie. Śledzenie działa na Twojej własnej stronie, więc Twój baner cookies i Google Consent Mode sterują nim tak samo jak resztą strony.",
     "eventsTitle": "Zdarzenia",
@@ -5941,7 +5986,7 @@
     "step2": "Jeśli strona prowadzi reklamy: włącz poniżej śledzenie źródeł i dodaj jednolinijkowy kod do banera cookies (po zgodzie marketingowej).",
     "step3": "Test: otwórz stronę, wyślij testowe zapytanie i sprawdź, czy zdarzenie dociera do Tag Managera / Google Analytics.",
     "expires": "Ten link działa do {date}.",
-    "widgetOff": "{company} nie włączyła jeszcze widżetu rezerwacji. Poproś o włączenie go w CamperFlow (Dodatki → Widżet rezerwacji); do tego czasu opcje poniżej są zablokowane.",
+    "widgetOff": "{company} nie włączyła jeszcze widżetu rezerwacji. Poproś o włączenie go w CamperFlow (Ustawienia dodatków → Widżet rezerwacji); do tego czasu opcje poniżej są zablokowane.",
     "invalidTitle": "Ten link już nie działa",
     "invalidText": "Wygasł lub został anulowany. Poproś firmę o nowy link (CamperFlow → Przewodnik konfiguracji → Wyślij do mojego webmastera).",
     "partSite": "Ta strona pokazuje część dotyczącą witryny: kod widżetu, linię do banera cookies i śledzenie źródeł. Tag Manager / Google Ads konfiguruje osoba od reklam.",
@@ -5991,7 +6036,7 @@
   },
   "addonsPage": {
     "back": "Wróć do pulpitu",
-    "title": "Dodatki",
+    "title": "Ustawienia dodatków",
     "intro": "Rozszerz CamperFlow o opcjonalne funkcje dla swojej firmy.",
     "enabled": "Włączone",
     "disabled": "Wyłączone",
@@ -6000,7 +6045,8 @@
     "notEnabledContact": "Ten dodatek nie jest włączony dla tej firmy. Skontaktuj się z CamperFlow, aby go aktywować.",
     "reviewFunnel": {
       "title": "Zbieranie opinii",
-      "desc": "Po pobycie automatycznie wysyła gościom wiadomości WhatsApp i kieruje zadowolonych gości do wystawienia opinii w Google."
+      "desc": "Po każdym zwrocie Operacje pokazują gotową wiadomość WhatsApp z prośbą o opinię, którą wysyłasz ze swojego telefonu. Zadowolonych gości kieruje do wystawienia opinii w Google.",
+      "editLink": "Treść wiadomości i link do opinii"
     },
     "widget": {
       "title": "Widżet dostępności",
@@ -6022,7 +6068,8 @@
       "headerTitlePlaceholder": "Dostępność pojazdów",
       "headerSubtitlePlaceholder": "Wybierz daty, aby sprawdzić dostępność",
       "preview": "Podgląd widżetu",
-      "holdLabel": "Trzymaj terminy przez"
+      "holdReadOnly": "Prośby trzymają terminy przez {hold}.",
+      "holdChange": "Zmień w Prośbach o rezerwację"
     },
     "online": {
       "title": "Rezerwacje online",
@@ -6121,7 +6168,21 @@
     "pastDue": "Ostatnia płatność się nie powiodła. Zaktualizuj kartę.",
     "cta": "Twój plan"
   },
+  "paymentQr": {
+    "show": "Pokaż kod QR płatności",
+    "title": "Płatność przelewem",
+    "scan": "Zeskanuj kod w aplikacji bankowej.",
+    "qrAlt": "Kod QR płatności {number}",
+    "reference": "Tytuł przelewu",
+    "close": "Zamknij"
+  },
   "paymentEmail": {
+    "billing": {
+      "title": "Nabywca",
+      "ico": "Nr rej.",
+      "dic": "NIP",
+      "icDph": "NIP UE"
+    },
     "greeting": "Dzień dobry {name},",
     "intro": {
       "first": "Dziękujemy za rezerwację {booking} w {company}. Aby ją potwierdzić, prosimy o wpłatę pierwszej płatności poniżej.",
@@ -6357,7 +6418,8 @@
     "depositReturnHelp": "Pokazywane gościom w tekście o zwrocie. Zostaw puste, jeśli tego nie podajesz.",
     "depositForeign": "Kaucja dla gości z innych krajów",
     "depositHome": "Kraje macierzyste (zwykła kaucja)",
-    "depositHomeHelp": "Kody krajów, np. SK, CZ. Goście z innych krajów płacą wyższą kaucję. Kraj pochodzi z formularza check-in gościa; jeśli jest nieznany, obowiązuje zwykła kaucja."
+    "depositHomeHelp": "Kody krajów, np. SK, CZ. Goście z innych krajów płacą wyższą kaucję. Kraj pochodzi z formularza check-in gościa; jeśli jest nieznany, obowiązuje zwykła kaucja.",
+    "depositPerVan": "Pojazd może mieć własną kaucję: ustaw ją w edycji pojazdu w <vans>Pojazdach</vans>."
   },
   "guestPayments": {
     "title": "Płatności",
@@ -6547,6 +6609,13 @@
         "contract": "Umowa najmu"
       },
       "alsoUpload": "Prześlij poniżej także regulamin i umowę najmu: goście je podpisują, więc gdy różnią się od strony, CamperFlow użyje dokumentów i pokaże Ci różnicę."
+    },
+    "changeLater": "Później zmienisz to w {place}",
+    "changeLaterPlace": {
+      "company": "Ustawienia firmy → Firma",
+      "rules": "Ustawienia firmy → Zasady wynajmu",
+      "payments": "Ustawienia firmy → Płatności",
+      "pricing": "Cennik"
     }
   },
   "foundLists": {
@@ -6865,7 +6934,10 @@
         "cleaning": "Sprzątanie",
         "mechanical": "Technika",
         "managers": "Menedżerowie"
-      }
+      },
+      "approvalOn": "Włączone",
+      "approvalOff": "Wyłączone",
+      "approvalChange": "Zmień na stronie Zespół"
     }
   },
   "bookingFreeStay": {
@@ -7254,6 +7326,160 @@
           "tip": "Bony podarunkowe: sprzedane, wykorzystane i jeszcze należne.",
           "more": "Dwa pliki CSV dla księgowej: bony sprzedane i bony wykorzystane."
         }
+      },
+      "customers": {
+        "filters": {
+          "tip": "Filtry: powracający goście, rodzina, osoby bez e-maila.",
+          "more": "Filtrem szybko znajdziesz grupę, np. wszystkich, którzy wynajęli dwa razy."
+        },
+        "card": {
+          "tip": "Jeden klient: podróże, kontakt i notatki.",
+          "more": "Otwórz klienta, aby zobaczyć wszystkie podróże, stan kampera po nich i oznaczyć go jako rodzinę lub „nie kontaktować”."
+        },
+        "offer": {
+          "tip": "Wyślij ofertę wybranym klientom.",
+          "more": "Zaznacz klientów, napisz jeden e-mail (także ze zdjęciem), a CamperFlow wyśle go każdemu z nich."
+        },
+        "import": {
+          "tip": "Import klientów z arkusza.",
+          "more": "Wgraj starą listę klientów raz; duplikaty są łączone po e-mailu i telefonie."
+        }
+      },
+      "vehicle": {
+        "status": {
+          "tip": "Obecny stan kampera.",
+          "more": "Wolny, w wynajmie, w serwisie lub sprzedany. Kampera w serwisie nie da się zarezerwować."
+        },
+        "edit": {
+          "tip": "Edytuj kampera: nazwa, zdjęcia, cena, kaucja, import kalendarza.",
+          "more": "Wszystko o samym kamperze zmienia się na jego stronie edycji."
+        },
+        "compliance": {
+          "tip": "Dokumenty i terminy: przegląd, ubezpieczenie, winieta.",
+          "more": "CamperFlow przypomni, zanim termin minie."
+        },
+        "issues": {
+          "tip": "Uszkodzenia i usterki zgłoszone w tym kamperze.",
+          "more": "Problemy z checklist trafiają tutaj; po naprawie oznacz je jako naprawione."
+        },
+        "calendar": {
+          "tip": "Link do kalendarza dla innych stron (iCal).",
+          "more": "Wklej ten link w Booking.com, Airbnb lub Kalendarzu Google, aby widziały, kiedy kamper jest zajęty."
+        }
+      },
+      "availability": {
+        "form": {
+          "tip": "Dodaj czas, kiedy nie możesz pracować.",
+          "more": "Wybierz dni (lub część dnia) i dodaj notatkę. Jeśli firma wymaga zatwierdzenia, potwierdzi to menedżer."
+        },
+        "mine": {
+          "tip": "Twoje wolne.",
+          "more": "Jeśli plany się zmienią, anuluj wpis tutaj."
+        },
+        "month": {
+          "tip": "Miesiąc w skrócie.",
+          "more": "Menedżerowie widzą tu cały zespół, żeby zadania trafiały do wolnych osób."
+        }
+      },
+      "team": {
+        "add": {
+          "tip": "Dodaj członka zespołu.",
+          "more": "Dostanie e-mail do ustawienia hasła. Wybierz, co może robić: zarządzać, sprzątać, prace mechaniczne."
+        },
+        "approval": {
+          "tip": "Czy wolne wymaga zgody menedżera?",
+          "more": "Włączone: nowe wolne czeka na zatwierdzenie. Wyłączone: liczy się od razu."
+        },
+        "availability": {
+          "tip": "Kto kiedy jest wolny.",
+          "more": "Otwiera kalendarz zespołu z wolnym wszystkich."
+        }
+      },
+      "addons": {
+        "widget": {
+          "tip": "Widget rezerwacji na Twoją stronę.",
+          "more": "Wybierz, które kampery pokazuje i czy goście mogą wysłać prośbę o rezerwację."
+        },
+        "embed": {
+          "tip": "Kod do wstawienia widgetu na stronę.",
+          "more": "Skopiuj go dla webmastera albo wyślij mu link do ustawienia strony."
+        },
+        "rules": {
+          "tip": "Jak daleko naprzód goście mogą rezerwować i minimalny pobyt.",
+          "more": "Te zasady dotyczą tylko widgetu; personel zawsze może zarezerwować."
+        },
+        "review": {
+          "tip": "Prośby o opinię po podróży.",
+          "more": "Zadowoleni goście trafiają na Twoją stronę opinii Google. Tekst wiadomości jest w Wiadomościach dla gości."
+        }
+      },
+      "notifications": {
+        "device": {
+          "tip": "Push na tym telefonie lub komputerze.",
+          "more": "Włącz raz na każdym urządzeniu; wyślij test, by sprawdzić."
+        },
+        "my": {
+          "tip": "O czym chcesz dostawać powiadomienia.",
+          "more": "Zaznacz tylko to, co ważne; każdą grupę można zwinąć."
+        },
+        "quiet": {
+          "tip": "Godziny ciszy: brak push w nocy.",
+          "more": "Powiadomienia w tym czasie poczekają do końca ciszy."
+        },
+        "company": {
+          "tip": "Menedżerowie: kto w zespole dostaje które powiadomienie.",
+          "more": "Jedna tabela na temat: zaznacz, które grupy osób dostają każde powiadomienie. Jeden przycisk Zapisz na dole."
+        }
+      },
+      "messages": {
+        "sender": {
+          "tip": "Adres e-mail, który goście widzą jako nadawcę.",
+          "more": "Zweryfikuj raz własny adres, by e-maile do gości przychodziły od Twojej firmy."
+        },
+        "langs": {
+          "tip": "Zobacz każdą wiadomość w każdym języku.",
+          "more": "Goście dostają wiadomość w swoim języku."
+        },
+        "row": {
+          "tip": "Jedna wiadomość dla gościa: wł./wył., czas i tekst razem.",
+          "more": "Otwórz ją, by zmienić tekst lub ją wyłączyć; podgląd pokazuje, co dostanie gość."
+        }
+      },
+      "billing": {
+        "plan": {
+          "tip": "Twój plan CamperFlow i okres próbny.",
+          "more": "Plan zależy od liczby kamperów. Płać miesięcznie lub rocznie."
+        },
+        "addons": {
+          "tip": "Dodatki: Rezerwacje online i Umowy cyfrowe.",
+          "more": "Dodatek kupisz tutaj; jego ustawienia są w Ustawieniach dodatków."
+        },
+        "invoices": {
+          "tip": "Twoje faktury od CamperFlow.",
+          "more": "Pobierz je dla księgowego."
+        }
+      },
+      "newBooking": {
+        "dates": {
+          "tip": "Daty i godziny odbioru i zwrotu.",
+          "more": "Cena i wolne kampery aktualizują się przy wyborze dat."
+        },
+        "van": {
+          "tip": "Który kamper.",
+          "more": "Jeśli kamper jest wtedy zajęty lub zablokowany, pojawi się ostrzeżenie."
+        },
+        "sites": {
+          "tip": "Miejsce odbioru i zwrotu.",
+          "more": "Inne miejsce zwrotu może dodać opłatę za podróż w jedną stronę."
+        },
+        "guest": {
+          "tip": "Imię i kontakt gościa.",
+          "more": "Wpisz e-mail lub telefon byłego klienta, a dane się uzupełnią."
+        },
+        "submit": {
+          "tip": "Utwórz rezerwację.",
+          "more": "Od razu pojawi się w Operacjach i w kalendarzu."
+        }
       }
     }
   },
@@ -7297,7 +7523,7 @@
     "needsTitle": "Rezerwacja natychmiastowa wymaga:",
     "needs": {
       "addon": "dodatku Rezerwacje online",
-      "requests": "włączonych próśb o rezerwację w widżecie (strona Dodatki)",
+      "requests": "włączonych próśb o rezerwację w widżecie (strona Ustawienia dodatków)",
       "payments": "włączonych płatności gości (powyżej)",
       "card": "włączonej płatności kartą (powyżej)",
       "connect": "połączonego konta Stripe (powyżej)"
@@ -7523,7 +7749,7 @@
       },
       "pickup_reminder": {
         "title": "Przypomnienie o odbiorze",
-        "when": "Kilka dni przed odbiorem (ustawienia Powiadomień)."
+        "when": "Kilka dni przed odbiorem."
       },
       "voucher_payment": {
         "title": "Bon podarunkowy: dane do płatności",
@@ -7630,6 +7856,23 @@
       "card": "Link do płatności kartą",
       "delivery": "Jak dotrze voucher",
       "voucher": "Wartość, ważność i kod vouchera"
+    },
+    "cards": {
+      "chip": {
+        "on": "Włączone",
+        "off": "Wyłączone",
+        "button": "Wysyłane po naciśnięciu przycisku",
+        "addon": "Dodatek Opinie jest wyłączony"
+      },
+      "save": "Zapisz",
+      "saved": "Zapisano",
+      "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+      "reviewLabel": "Przypomnij mi o prośbie o opinię po zwrocie",
+      "reviewHelp": "W dniu zwrotu lub dzień później Operacje pokażą przycisk z tą wiadomością. Wysyłasz ją ze swojego telefonu; CamperFlow jej nie wysyła.",
+      "addonOff": "Część dodatku Opinie, który Twoja firma ma wyłączony.",
+      "addonLink": "Włącz",
+      "pushLabel": "Wysyłaj gościom, którzy włączyli powiadomienia",
+      "pushHelp": "Goście wybierają na stronie podróży, czy chcą powiadomienia na telefonie."
     }
   },
   "renewalReminderEmail": {
@@ -7693,5 +7936,320 @@
     "companyFound": "Uzupełniono z rejestru firm. Sprawdź dane.",
     "companyNotFound": "Nie znaleźliśmy tego numeru firmy. Wpisz dane ręcznie.",
     "icoInvalid": "Numer firmy (IČO) ma 8 cyfr."
+  },
+  "settingsSearch": {
+    "open": "Szukaj ustawień",
+    "placeholder": "Szukaj ustawień i stron…",
+    "hint": "Spróbuj „rabat”, „kaucja” lub „logo”.",
+    "none": "Nic nie znaleziono. Spróbuj innego słowa.",
+    "page": "Strona",
+    "close": "Zamknij",
+    "results": "Wyniki",
+    "items": {
+      "operations": {
+        "title": "Operacje",
+        "words": "dziś pulpit wydania zwroty"
+      },
+      "bookings": {
+        "title": "Rezerwacje",
+        "words": "wynajmy lista"
+      },
+      "newBooking": {
+        "title": "Nowa rezerwacja",
+        "words": "dodaj utwórz"
+      },
+      "importBookings": {
+        "title": "Import rezerwacji",
+        "words": "csv excel wgraj"
+      },
+      "requests": {
+        "title": "Prośby o rezerwację",
+        "words": "prośby o rezerwację zatwierdź"
+      },
+      "vehicles": {
+        "title": "Pojazdy",
+        "words": "kampery flota kalendarz"
+      },
+      "customers": {
+        "title": "Klienci",
+        "words": "goście najemcy kontakty"
+      },
+      "availability": {
+        "title": "Moja dostępność",
+        "words": "wolne urlop kalendarz zespołu"
+      },
+      "reports": {
+        "title": "Raporty",
+        "words": "zarobki finanse obłożenie przychody"
+      },
+      "checklists": {
+        "title": "Stan pojazdów",
+        "words": "stan wydanie zwrot kontrola"
+      },
+      "checklistTemplates": {
+        "title": "Szablony list kontrolnych",
+        "words": "edytuj pozycje pytania"
+      },
+      "setupGuide": {
+        "title": "Przewodnik konfiguracji",
+        "words": "pierwsze kroki"
+      },
+      "team": {
+        "title": "Zespół",
+        "words": "zaproś pracownicy użytkownicy role"
+      },
+      "billing": {
+        "title": "Rozliczenia",
+        "words": "subskrypcja plan płatność"
+      },
+      "companyInfo": {
+        "title": "Dane firmy",
+        "words": "nazwa adres e-mail nip regon mapa"
+      },
+      "logo": {
+        "title": "Logo",
+        "words": "wgraj obraz marka"
+      },
+      "brandColors": {
+        "title": "Kolory marki",
+        "words": "kolor motyw"
+      },
+      "pickupReturn": {
+        "title": "Godziny odbioru i zwrotu",
+        "words": "czas miejsce strefa czasowa"
+      },
+      "locations": {
+        "title": "Miejsca odbioru",
+        "words": "oddziały miejsca w jedną stronę opłata"
+      },
+      "guestSlots": {
+        "title": "Przedziały czasowe dla gości",
+        "words": "termin odbiór zwrot"
+      },
+      "driverRequirements": {
+        "title": "Wymagania wobec kierowcy",
+        "words": "wiek prawo jazdy lata"
+      },
+      "idPhotos": {
+        "title": "Zdjęcia dokumentów",
+        "words": "dowód paszport przechowywać usunąć"
+      },
+      "emailSender": {
+        "title": "Nadawca e-maili",
+        "words": "adres własny e-mail zweryfikuj"
+      },
+      "payments": {
+        "title": "Płatności od gości",
+        "words": "iban przelew qr faktura proforma dopłata karta"
+      },
+      "instantBooking": {
+        "title": "Natychmiastowa rezerwacja",
+        "words": "bez zatwierdzenia"
+      },
+      "reminders": {
+        "title": "Termin dopłaty",
+        "words": "dopłata dni przed odbiorem cała kwota faktura przypomnienie"
+      },
+      "dataExport": {
+        "title": "Eksport danych",
+        "words": "pobierz kopia"
+      },
+      "recovery": {
+        "title": "Narzędzia naprawy",
+        "words": "zaległe rezerwacje zamknij"
+      },
+      "priceUnit": {
+        "title": "Cena za noc lub dzień",
+        "words": "jednostka"
+      },
+      "seasons": {
+        "title": "Sezony",
+        "words": "wysoki niski sezon minimalna liczba nocy"
+      },
+      "vehiclePrices": {
+        "title": "Ceny pojazdów",
+        "words": "cena stawka km"
+      },
+      "fees": {
+        "title": "Opłaty",
+        "words": "sprzątanie opłata serwisowa"
+      },
+      "extras": {
+        "title": "Dodatki",
+        "words": "wyposażenie bagażnik rowerowy krzesła w cenie"
+      },
+      "packages": {
+        "title": "Pakiety",
+        "words": "pakiet vip ubezpieczenie"
+      },
+      "depositKm": {
+        "title": "Kaucja i kilometry",
+        "words": "depozyt km limit"
+      },
+      "discounts": {
+        "title": "Rabaty",
+        "words": "zniżka kod promo długi pobyt wczesna rezerwacja"
+      },
+      "discountStack": {
+        "title": "Łączenie rabatów",
+        "words": "łączyć zniżki najlepsza"
+      },
+      "rebook": {
+        "title": "Rabat za ponowną rezerwację",
+        "words": "powracający gość lojalność zniżka"
+      },
+      "vouchers": {
+        "title": "Bony podarunkowe",
+        "words": "bon prezent"
+      },
+      "pricingGeneral": {
+        "title": "Waluta i pokazywanie cen",
+        "words": "waluta pln pokaż ceny"
+      },
+      "cancellation": {
+        "title": "Opłaty za anulowanie",
+        "words": "anulowanie zwrot pieniędzy"
+      },
+      "guestContacts": {
+        "title": "Kontakty i awaria",
+        "words": "telefon whatsapp numer alarmowy"
+      },
+      "guestTrip": {
+        "title": "Informacje o odbiorze i zwrocie",
+        "words": "przed przyjazdem w cenie instrukcje"
+      },
+      "depositReturn": {
+        "title": "Zwrot kaucji",
+        "words": "zwrot depozytu dni"
+      },
+      "guestGuide": {
+        "title": "Przewodnik i FAQ",
+        "words": "pytania pomoc filmy zasady"
+      },
+      "guestFeatures": {
+        "title": "Funkcje dla gości",
+        "words": "samodzielny zwrot zdjęcia park4night"
+      },
+      "guestLanguages": {
+        "title": "Języki dla gości",
+        "words": "tłumaczenie kolejność języków"
+      },
+      "documents": {
+        "title": "Twoje dokumenty",
+        "words": "wgraj regulamin pdf"
+      },
+      "termsVersions": {
+        "title": "Regulamin",
+        "words": "ogólne warunki opublikuj wersja"
+      },
+      "privacy": {
+        "title": "Link do polityki prywatności",
+        "words": "rodo dane osobowe"
+      },
+      "contracts": {
+        "title": "Szablon umowy",
+        "words": "umowa najmu podpis"
+      },
+      "lawyer": {
+        "title": "Przegląd prawnika",
+        "words": "kontrola prawna pakiet"
+      },
+      "guestEmails": {
+        "title": "E-maile do gości",
+        "words": "szablony tekst potwierdzenie prośba o płatność"
+      },
+      "pickupEmail": {
+        "title": "Przypomnienie o odbiorze e-mailem",
+        "words": "e-mail przed odbiorem dni"
+      },
+      "waPreArrival": {
+        "title": "WhatsApp przed odbiorem",
+        "words": "wiadomość dni przed odbiorem przypomnienie"
+      },
+      "waReturnPrep": {
+        "title": "WhatsApp przed zwrotem",
+        "words": "wiadomość dni przed zwrotem przypomnienie"
+      },
+      "reviewMessage": {
+        "title": "Wiadomość z prośbą o opinię",
+        "words": "google opinia link ocena po zwrocie"
+      },
+      "guestPushTexts": {
+        "title": "Powiadomienia push dla gości",
+        "words": "push włącz wyłącz przypomnienia jutro odbiór zwrot"
+      },
+      "pushDevice": {
+        "title": "Push na tym urządzeniu",
+        "words": "telefon powiadomienia włącz test"
+      },
+      "myNotifications": {
+        "title": "Moje powiadomienia",
+        "words": "wycisz push"
+      },
+      "quietHours": {
+        "title": "Godziny ciszy",
+        "words": "noc nie przeszkadzać"
+      },
+      "companyNotifications": {
+        "title": "Kto dostaje które powiadomienie",
+        "words": "powiadomienia firmy pracownicy"
+      },
+      "reviewFunnel": {
+        "title": "Prośby o opinię",
+        "words": "google opinie ocena"
+      },
+      "widget": {
+        "title": "Widget rezerwacji",
+        "words": "strona kalendarz dostępność"
+      },
+      "widgetEmbed": {
+        "title": "Kod widgetu na stronę",
+        "words": "osadź kod link"
+      },
+      "bookingRules": {
+        "title": "Okno rezerwacji i minimalny pobyt",
+        "words": "miesiące naprzód minimalna liczba nocy"
+      },
+      "websiteSetup": {
+        "title": "Link do konfiguracji strony",
+        "words": "webmaster"
+      },
+      "onlineBooking": {
+        "title": "Rezerwacje online",
+        "words": "prośba o rezerwację dodatek"
+      },
+      "plan": {
+        "title": "Twój plan",
+        "words": "subskrypcja okres próbny cena"
+      },
+      "planAddons": {
+        "title": "Kup dodatki",
+        "words": "umowy cyfrowe rezerwacje online"
+      },
+      "invoices": {
+        "title": "Faktury CamperFlow",
+        "words": "faktury metoda płatności karta"
+      },
+      "bankImport": {
+        "title": "Import z banku i eksport płatności",
+        "words": "wyciąg bankowy import eksport"
+      },
+      "timeOffApproval": {
+        "title": "Wolne wymaga zatwierdzenia",
+        "words": "zatwierdź urlop"
+      },
+      "deposit": {
+        "title": "Kaucja zwrotna",
+        "words": "kaucja depozyt kwota wydanie przelew goście zagraniczni zwrot dni"
+      },
+      "vanDeposit": {
+        "title": "Własna kaucja pojazdu",
+        "words": "kaucja pojazd edycja"
+      },
+      "requestHold": {
+        "title": "Czas trzymania prośby",
+        "words": "trzymaj terminy wygaśnięcie prośba"
+      }
+    }
   }
 }

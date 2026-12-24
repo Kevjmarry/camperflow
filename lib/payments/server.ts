@@ -9,6 +9,7 @@ import { TERMS_COLUMNS, nextPayments, openAmount, termsFrom, type PaymentKind, t
 import { formatIban, paymentQrPayload } from './qr'
 import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
 import { blockToken, renderParts, type EmailParts, type OwnTemplate, type TemplateValues } from '@/lib/guestMessages/templates'
+import { billedToLines, type BillingRenter } from '@/lib/payments/billedTo'
 
 // Guest payments part 1 (migration 161): everything the staff payment routes share. Runs with the
 // staff member's session: reads are under RLS (own company), changes go through the 161 functions
@@ -35,6 +36,8 @@ export interface PaymentContext {
   invoiceEmail: string | null
   vanDeposit: number | null
   payments: PaymentRow[]
+  /** Renter details for the "Billed to" block (booking_renters); absent in older callers. */
+  billing?: BillingRenter | null
 }
 
 const LOCALES = ['en', 'de', 'sk', 'cs', 'pl']
@@ -53,7 +56,7 @@ export async function loadPaymentContext(supabase: SupabaseClient, bookingId: st
     b.vehicle_id ? supabase.from('vehicles').select('deposit_amount').eq('id', b.vehicle_id).eq('company_id', companyId).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from('booking_payments').select('*').eq('booking_id', bookingId).eq('company_id', companyId).order('created_at'),
     supabase.from('booking_requests').select('locale').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
-    supabase.from('booking_renters').select('email, country').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
+    supabase.from('booking_renters').select('email, country, renter_type, full_name, street, postal_code, city, company_name, company_ico, company_dic, company_ic_dph').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
     loadEarnings(supabase, companyId, '', '', bookingId).catch(() => null),
   ])
   const s = (settings ?? {}) as Record<string, unknown>
@@ -79,6 +82,7 @@ export async function loadPaymentContext(supabase: SupabaseClient, bookingId: st
       Array.isArray(s.deposit_home_countries) ? (s.deposit_home_countries as string[]) : [],
       (renter?.country as string | null | undefined) ?? null),
     payments: ((pays ?? []) as Record<string, unknown>[]).map(toPayment),
+    billing: (renter as BillingRenter | null) ?? null,
   }
 }
 
@@ -171,8 +175,11 @@ export function paymentRequestParts(
   ])
   // Whole-e-mail editor (211, PR 2): the request's opening line depends on the payment's kind, so
   // it is part of the locked payment list; the reminder's opening line is the company's to rewrite.
+  // Billed to (2026-12-23): inside the locked payment list, so companies' own e-mail texts keep it.
+  const billing = billedToLines(ctx.billing, ctx.booking.customer_name, { ico: t('billing.ico'), dic: t('billing.dic'), icDph: t('billing.icDph') })
+  const listWithBilling = billing ? `${list}\n\n${t('billing.title')}\n${billing.join('\n')}` : list
   const blocks = {
-    payments: opts.reminder ? list : `${t(`intro.${p.kind}`, { company: ctx.companyName, booking: ctx.booking.booking_number })}\n\n${list}`,
+    payments: opts.reminder ? listWithBilling : `${t(`intro.${p.kind}`, { company: ctx.companyName, booking: ctx.booking.booking_number })}\n\n${listWithBilling}`,
     bank: p.method === 'cash' ? t('cash') : join([
       t('bankTitle'), `${t('accountName')}: ${name}`, `IBAN: ${formatIban(iban)}`, bic ? `BIC: ${bic}` : null,
       `${t('amount')}: ${money(total)}`, `${t('reference')}: ${reference}`, qr ? t('qr') : null,
@@ -282,6 +289,10 @@ export async function emailReceived(ctx: PaymentContext, p: PaymentRow, received
         '',
         `Pro forma:   ${p.number} (${en(p.amount)}${paidInFull ? ', paid in full' : `, ${en(openAmount(p))} still open`})`,
         `Guest email: ${ctx.booking.customer_email ?? '—'}`,
+        ...(() => {
+          const bill = billedToLines(ctx.billing, ctx.booking.customer_name, { ico: 'IČO', dic: 'DIČ', icDph: 'IČ DPH' })
+          return bill ? ['', 'Bill to:', ...bill.map((l) => `  ${l}`)] : []
+        })(),
         '',
         'Please issue the tax invoice in your accounting software, referencing the pro forma, then mark it sent',
         'on the booking in CamperFlow (or upload the PDF there and CamperFlow e-mails it to the guest).',

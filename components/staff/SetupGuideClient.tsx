@@ -147,7 +147,7 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
       {todo.length > 0 && (
         <section data-testid="guide-todo" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           {todo.map((s, i) => (
-            <div key={s.key} data-testid={`guide-step-${s.key}`} data-next={i === 0 ? 'true' : 'false'}
+            <div key={s.key} id={`step-${s.key}`} data-testid={`guide-step-${s.key}`} data-next={i === 0 ? 'true' : 'false'}
               style={{ ...card, ...(i === 0 ? { border: '1.5px solid rgb(var(--brand) / 0.6)' } : {}) }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
                 <strong style={{ fontSize: '16px' }}>{i === 0 && <span style={{ color: 'rgb(var(--brand))' }}>{t('next')} · </span>}{t(`steps.${s.key}.title`)}</strong>

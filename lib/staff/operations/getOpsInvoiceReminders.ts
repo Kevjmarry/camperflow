@@ -89,6 +89,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
         created_at,
         source_type,
         payment_type,
+        free_stay,
         balance_invoice_sent,
         prearrival_whatsapp_sent,
         return_whatsapp_sent,
@@ -150,13 +151,16 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
       : null
     const daysUntilPickup = daysFromToday(b.pickup_at)
 
-    // Final payment check: split or custom payment, not yet sent
+    // Final payment check (settings audit fix 6): every booking with a balance to pay, so not only
+    // split or custom: "Not set" (new, widget, imported bookings) counts too. Not for 100% upfront
+    // or a special arrangement. Not yet sent.
     if (
       b.status === 'confirmed' &&
       daysUntilPickup <= ((settings as any)?.final_payment_due_days ?? 30) &&
       settings?.final_payment_reminders_enabled &&
       b.balance_invoice_reminder_enabled !== false &&
-      (b.payment_type === 'split' || b.payment_type === 'custom') &&
+      b.payment_type !== 'full' &&
+      b.free_stay !== true &&
       b.balance_invoice_sent !== true &&
       !balanceHandledByCamperFlow(balanceAutoState(terms, paymentsByBooking.get(b.id) ?? [])) &&
       // Booked inside the "late bookings pay in full" window: nothing left to invoice.

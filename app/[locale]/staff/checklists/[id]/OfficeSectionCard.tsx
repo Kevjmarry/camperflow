@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import type { ChecklistInstanceType, HandoverField } from './types';
 import { noDepositNeeded } from '@/lib/checklists/freeStayDeposit';
+import { DepositQrButton } from '@/components/staff/booking/PaymentQr';
 
 type OfficeSectionCardProps = {
   localInstance: ChecklistInstanceType;
@@ -62,7 +63,7 @@ export default function OfficeSectionCard({
               );
             }
             const checked = !!(localInstance as Record<string, unknown>)[dbField];
-            return (
+            const box = (
               <label
                 key={dbField}
                 style={{
@@ -114,6 +115,14 @@ export default function OfficeSectionCard({
                   {t(labelKey as Parameters<typeof t>[0])}
                 </span>
               </label>
+            );
+            // No cash at pickup (2026-12-23): an open bank-transfer deposit can be shown as a QR for the guest to scan.
+            if (dbField !== 'office_deposit_collected' || !localInstance.booking_id || isChecklistLocked) return box;
+            return (
+              <div key={dbField} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                {box}
+                <DepositQrButton bookingId={localInstance.booking_id} />
+              </div>
             );
           })}
         </div>

@@ -171,7 +171,7 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
   const set = (patch: Partial<Draft>) => { setDraft((d) => (d ? { ...d, ...patch } : d)); setMsg(null) }
 
   return (
-    <section data-testid="discounts-section" data-loaded={loaded ? 'true' : 'false'}
+    <section id="discounts-section" data-testid="discounts-section" data-loaded={loaded ? 'true' : 'false'}
       style={{ border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)' }}>
       <div style={{ padding: 'var(--space-5) var(--space-6)', borderBottom: '1px solid rgb(var(--border))' }}>
         <h2 style={{ fontSize: 16, fontWeight: 600, color: 'rgb(var(--text))', margin: 0 }}>{t('title')}</h2>

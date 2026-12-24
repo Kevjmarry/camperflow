@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { cleanIban, isValidIban } from '@/lib/payments/qr'
 import { useSectionSave } from './SaveRegistry'
 
-// Guest payments (migrations 161/162), on the Company page (Reminders tab, #payments): the
+// Guest payments (migrations 161/162), on the Company page (Payments tab, #payments): the
 // company's own payment terms. Saves only these company_settings columns, scoped to the company
 // (RLS lets managers write company_settings). The connected Stripe account is set only by the
 // server after Stripe onboarding (/api/staff/payments/connect). The card cost warning is for staff
@@ -37,6 +37,7 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
   onEnabledChange?: (on: boolean) => void
 }) {
   const t = useTranslations('paymentSettings')
+  const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [f, setF] = useState<Form | null>(null)
   // The form as last loaded or saved: anything different is an unsaved change.
@@ -115,20 +116,25 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
     if ((foreign !== null && !(foreign >= 0 && foreign <= 100000)) || home.some((c) => !/^[A-Z]{2}$/.test(c)) || (foreign !== null && !home.length)) {
       setMsg({ ok: false, text: t('errors.depositCountry') }); return false
     }
+    // A deposit "by bank transfer" needs guest payments on (no IBAN or payment request reaches the guest
+    // otherwise): with payments off it is saved as "at handover" (settings audit fix 5 follow-up).
+    const depositMethod = !f.enabled && f.depositMethod === 'transfer' ? 'handover' : f.depositMethod
+    const next = depositMethod === f.depositMethod ? f : { ...f, depositMethod }
     setBusy(true)
-    const saved = JSON.stringify(f)
+    const saved = JSON.stringify(next)
     const { data, error } = await supabase.from('company_settings').update({
       payments_enabled: f.enabled, payment_iban: iban || null, payment_bic: f.bic.trim().toUpperCase() || null,
       payment_account_name: f.accountName.trim() || null,
       payment_first_kind: f.firstKind, payment_first_value: f.firstKind === 'full' ? (firstValue > 0 ? firstValue : 50) : firstValue, payment_first_due_days: firstDue,
       payment_default_method: f.defaultMethod, payment_own_invoice: f.ownInvoice, payment_invoice_email: f.invoiceEmail.trim() || null,
-      deposit_method: f.depositMethod, deposit_amount: deposit, deposit_due_days: depositDue,
+      deposit_method: depositMethod, deposit_amount: deposit, deposit_due_days: depositDue,
       deposit_foreign_amount: foreign, deposit_home_countries: home,
       deposit_return_days: returnDays, deposit_return_working_days: f.depositReturnWorking,
       payment_auto_balance: f.autoBalance, payment_card_enabled: f.cardEnabled, payment_card_scope: f.cardScope, voucher_card_enabled: f.voucherCard,
     }).eq('id', companyId).select('id')
     setBusy(false)
     if (error || !data?.length) { setMsg({ ok: false, text: t('errors.save') }); return false }
+    if (next !== f) setF(next)
     setBase(saved)
     setMsg({ ok: true, text: t('saved') })
     return true
@@ -199,53 +205,6 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
               <span>{t('autoBalance')}<br /><span className="helper-text">{t('autoBalanceHelp')}</span></span>
             </label>
 
-            <h3 style={{ fontSize: 16, margin: 0 }}>{t('depositTitle')}</h3>
-            <div style={grid}>
-              <label style={label}>{t('depositMethod')}
-                <select className="input" value={f.depositMethod} data-testid="pay-deposit-method" onChange={(e) => set({ depositMethod: e.target.value })}>
-                  <option value="none">{t('depositMethods.none')}</option>
-                  <option value="handover">{t('depositMethods.handover')}</option>
-                  <option value="transfer">{t('depositMethods.transfer')}</option>
-                </select>
-              </label>
-              {f.depositMethod !== 'none' && (
-                <label style={label}>{t('depositAmount')}
-                  <input className="input" inputMode="decimal" value={f.depositAmount} data-testid="pay-deposit-amount" onChange={(e) => set({ depositAmount: e.target.value })} />
-                </label>
-              )}
-              {f.depositMethod !== 'none' && (
-                <label style={label}>{t('depositForeign')}
-                  <input className="input" inputMode="decimal" value={f.depositForeign} data-testid="pay-deposit-foreign" placeholder="—"
-                    onChange={(e) => set({ depositForeign: e.target.value })} />
-                </label>
-              )}
-              {f.depositMethod !== 'none' && f.depositForeign.trim() !== '' && (
-                <label style={label}>{t('depositHome')}
-                  <input className="input" value={f.depositHome} data-testid="pay-deposit-home" placeholder="SK, AT" autoCapitalize="characters"
-                    onChange={(e) => set({ depositHome: e.target.value })} />
-                  <span style={{ fontSize: 12, color: 'rgb(var(--muted))' }}>{t('depositHomeHelp')}</span>
-                </label>
-              )}
-              {f.depositMethod === 'transfer' && (
-                <label style={label}>{t('depositDueDays')}
-                  <input className="input" type="number" min={0} max={60} value={f.depositDueDays} data-testid="pay-deposit-due" onChange={(e) => set({ depositDueDays: e.target.value })} />
-                </label>
-              )}
-              {f.depositMethod !== 'none' && (
-                <div style={label} data-testid="pay-deposit-return">
-                  <label style={label}>{t('depositReturnDays')}
-                    <input className="input" type="number" min={0} max={90} step={1} inputMode="numeric" value={f.depositReturnDays} data-testid="pay-deposit-return-days"
-                      onChange={(e) => set({ depositReturnDays: e.target.value })} />
-                  </label>
-                  <label style={check}>
-                    <input type="checkbox" checked={f.depositReturnWorking} data-testid="pay-deposit-return-working" onChange={(e) => set({ depositReturnWorking: e.target.checked })} />
-                    <span>{t('depositReturnWorking')}</span>
-                  </label>
-                  <span className="helper-text">{t('depositReturnHelp')}</span>
-                </div>
-              )}
-            </div>
-
             <h3 style={{ fontSize: 16, margin: 0 }}>{t('invoiceTitle')}</h3>
             <label style={check}>
               <input type="checkbox" checked={f.ownInvoice} data-testid="pay-own-invoice" onChange={(e) => set({ ownInvoice: e.target.checked })} />
@@ -313,6 +272,58 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
           )}
         </>
       )}
+      {/* Settings audit fix 5: the deposit is set here even with guest payments off (it was inside
+          the payments block, so Guest content kept a second editor). Bank transfer needs payments on. */}
+      <fieldset disabled={ro} data-testid="pay-deposit" id="deposit-settings" style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+      <h3 style={{ fontSize: 16, margin: 0 }}>{t('depositTitle')}</h3>
+      <div style={grid}>
+        <label style={label}>{t('depositMethod')}
+          <select className="input" value={f.depositMethod} data-testid="pay-deposit-method" onChange={(e) => set({ depositMethod: e.target.value })}>
+            <option value="none">{t('depositMethods.none')}</option>
+            <option value="handover">{t('depositMethods.handover')}</option>
+            {(f.enabled || f.depositMethod === 'transfer') && <option value="transfer">{t('depositMethods.transfer')}</option>}
+          </select>
+        </label>
+        {f.depositMethod !== 'none' && (
+          <label style={label}>{t('depositAmount')}
+            <input className="input" inputMode="decimal" value={f.depositAmount} data-testid="pay-deposit-amount" onChange={(e) => set({ depositAmount: e.target.value })} />
+          </label>
+        )}
+        {f.depositMethod !== 'none' && (
+          <label style={label}>{t('depositForeign')}
+            <input className="input" inputMode="decimal" value={f.depositForeign} data-testid="pay-deposit-foreign" placeholder="—"
+              onChange={(e) => set({ depositForeign: e.target.value })} />
+          </label>
+        )}
+        {f.depositMethod !== 'none' && f.depositForeign.trim() !== '' && (
+          <label style={label}>{t('depositHome')}
+            <input className="input" value={f.depositHome} data-testid="pay-deposit-home" placeholder="SK, AT" autoCapitalize="characters"
+              onChange={(e) => set({ depositHome: e.target.value })} />
+            <span style={{ fontSize: 12, color: 'rgb(var(--muted))' }}>{t('depositHomeHelp')}</span>
+          </label>
+        )}
+        {f.depositMethod === 'transfer' && (
+          <label style={label}>{t('depositDueDays')}
+            <input className="input" type="number" min={0} max={60} value={f.depositDueDays} data-testid="pay-deposit-due" onChange={(e) => set({ depositDueDays: e.target.value })} />
+          </label>
+        )}
+        {f.depositMethod !== 'none' && (
+          <div style={label} data-testid="pay-deposit-return">
+            <label style={label}>{t('depositReturnDays')}
+              <input className="input" type="number" min={0} max={90} step={1} inputMode="numeric" value={f.depositReturnDays} data-testid="pay-deposit-return-days"
+                onChange={(e) => set({ depositReturnDays: e.target.value })} />
+            </label>
+            <label style={check}>
+              <input type="checkbox" checked={f.depositReturnWorking} data-testid="pay-deposit-return-working" onChange={(e) => set({ depositReturnWorking: e.target.checked })} />
+              <span>{t('depositReturnWorking')}</span>
+            </label>
+            <span className="helper-text">{t('depositReturnHelp')}</span>
+          </div>
+        )}
+      </div>
+        <p className="helper-text" data-testid="pay-deposit-per-van" style={{ margin: 0 }}>{t.rich('depositPerVan', { vans: (chunks) => <a href={`/${locale}/staff/vehicles`} data-testid="pay-deposit-vans-link">{chunks}</a> })}</p>
+      </fieldset>
+
 
       {msg && <span role="status" data-testid="pay-msg" style={{ fontSize: 14, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</span>}
     </div>

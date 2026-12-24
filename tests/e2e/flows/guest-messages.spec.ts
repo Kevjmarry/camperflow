@@ -78,9 +78,10 @@ test('page: groups, preview opens, language switch changes the text; linked from
   await page.getByTestId('gm-lang-sk').click();
   await expect(body.getByTestId('gm-text')).not.toHaveText(en ?? '', { timeout: 30_000 });
 
-  // WhatsApp: says whether it is the company's own text or the ready one, with the place to edit it.
+  // WhatsApp: says whether it is the company's own text or the ready one; the editor is in the card (2026-12-23).
   await page.getByTestId('gm-preview-wa_pre_arrival').click();
-  await expect(page.getByTestId('gm-body-wa_pre_arrival').getByTestId('gm-wa-note')).toContainText('Company → Reminders', { timeout: 30_000 });
+  await expect(page.getByTestId('gm-body-wa_pre_arrival').getByTestId('gm-wa-note')).toContainText('text', { timeout: 30_000 });
+  await expect(page.getByTestId('wa-pre_arrival-settings')).toBeVisible();
   // Opening one closes the other.
   await expect(page.getByTestId('gm-body-request_approved')).toHaveCount(0);
 });

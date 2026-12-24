@@ -80,7 +80,7 @@ test('Guest content shows it read-only with a link to Payments', async ({ page }
   if (!(await ro.isVisible())) await page.locator('details', { has: ro }).locator('summary').first().click();
   await expect(ro).toContainText('5 days');
   await expect(page.getByTestId('deposit-return-days')).toHaveCount(0);
-  await expect(page.getByTestId('deposit-return-payments-link')).toHaveAttribute('href', `/${LOCALE}/staff/company#payments`);
+  await expect(page.getByTestId('deposit-return-payments-link')).toHaveAttribute('href', `/${LOCALE}/staff/company#deposit-settings`);
 });
 
 test('Pricing → Deposit and kilometres repeats it', async ({ page }) => {

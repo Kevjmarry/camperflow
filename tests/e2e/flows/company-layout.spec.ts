@@ -6,18 +6,14 @@ import { test, expect } from '@playwright/test';
 
 const LOCALE = 'en';
 
-test('reminder message templates and extra balance settings fold away until asked for', async ({ page }) => {
+test('extra balance settings fold away until asked for', async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch {} });
   await page.goto(`/${LOCALE}/staff/company#reminders`);
-  await expect(page.getByTestId('company-tab-reminders')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
+  await expect(page.getByTestId('company-tab-payments')).toHaveAttribute('aria-selected', 'true', { timeout: 60_000 });
   await expect(page.getByTestId('company-form-fields')).not.toHaveAttribute('disabled', { timeout: 60_000 });
 
-  for (const [btn, field] of [['reminder-edit-pre-arrival', '#pre_arrival_template'], ['reminder-edit-return-prep', '#return_prep_template']]) {
-    await expect(page.locator(field)).toHaveCount(0);
-    await page.getByTestId(btn).click();
-    await expect(page.locator(field)).toBeVisible();
-    await expect(page.getByTestId(btn)).toHaveAttribute('aria-expanded', 'true');
-  }
+  // The WhatsApp reminder texts moved to Guest messages (2026-12-23).
+  await expect(page.locator('#pre_arrival_template')).toHaveCount(0);
 
   // Balance reminders: only when switched on for the demo company.
   const more = page.getByTestId('reminder-balance-more');

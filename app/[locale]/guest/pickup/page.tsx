@@ -176,7 +176,7 @@ export default async function GuestPickupPage({ params, searchParams }: PageProp
         important_before_pickup:  i18n.important_before_pickup  || (isSk ? raw.important_before_pickup  : null),
       };
       // Item 31: live placeholders ({pickup_time}, {address}, …) filled from the company's settings.
-      const fill = await guestTextFiller(supabase, booking.company_id, locale);
+      const fill = await guestTextFiller(supabase, booking.company_id, locale, { code, token });
       guestInfo.pickup_info = fill(guestInfo.pickup_info) || null;
       guestInfo.before_arrival_info = fill(guestInfo.before_arrival_info) || null;
       guestInfo.important_before_pickup = fill(guestInfo.important_before_pickup) || null;
@@ -227,9 +227,24 @@ export default async function GuestPickupPage({ params, searchParams }: PageProp
     ? guestInfo.important_before_pickup.split("\n").map((l) => l.trim()).filter(Boolean)
     : [];
 
+  // Default deposit line (2026-12-23): follows the company's deposit method (get_guest_payments, token-checked)
+  // instead of always saying "cash": transfer → before pickup or at pickup by payment QR; handover → at pickup; none → no line.
+  let depositMethod: string | null = null;
+  if (!guestInfo.before_arrival_info) {
+    const { data: gp } = await supabase.rpc("get_guest_payments", { p_code: code, p_token: token });
+    depositMethod = ((gp as { deposit?: { method?: string } | null } | null)?.deposit?.method) ?? null;
+    // Most companies with guest payments off still have the method at its default "none" but take a
+    // deposit at handover: a set deposit amount then keeps the "at pickup" line (as before 2026-12-23).
+    if (!depositMethod || depositMethod === "none") {
+      const { data: cs } = await supabase.from("company_settings").select("deposit_amount").eq("id", booking.company_id).maybeSingle();
+      if (Number((cs as { deposit_amount?: number | null } | null)?.deposit_amount ?? 0) > 0) depositMethod = "handover";
+    }
+  }
+  const depositLine = depositMethod === "transfer" ? t("beforeYouArriveDepositTransfer")
+    : depositMethod === "handover" ? t("beforeYouArriveDepositHandover") : null;
   const beforeArriveItems = guestInfo.before_arrival_info
     ? guestInfo.before_arrival_info.split("\n").map((l) => l.trim()).filter(Boolean)
-    : [t("beforeYouArrive0"), t("beforeYouArrive1"), t("beforeYouArrive2")];
+    : [t("beforeYouArrive0"), t("beforeYouArrive1"), ...(depositLine ? [depositLine] : [])];
 
   const parsed = guestInfo.pickup_info
     ? parsePickupInfo(guestInfo.pickup_info)

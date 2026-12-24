@@ -253,9 +253,11 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                     ) : null
                   })()}
                   {r.type === 'review_request' && !whatsappTemplates.google_review_url && (
-                    <span style={{ fontSize: '12px', color: 'rgb(var(--warning, 161 98 7))', flexShrink: 0 }}>
+                    // Settings audit fix 7: a link to where the review link is set (Guest messages review card).
+                    <Link href={`/${locale}/staff/settings/messages#msg-wa_review_request`} data-testid="ops-no-review-link"
+                      style={{ fontSize: '12px', color: 'rgb(var(--warning, 161 98 7))', flexShrink: 0, textDecoration: 'underline' }}>
                       {t('noReviewLink')}
-                    </span>
+                    </Link>
                   )}
                   {/* Timing shown here only on mobile */}
                   <span className="ops-reminder-timing-mobile" style={{ fontSize: '12px', color: 'rgb(var(--muted))' }}>

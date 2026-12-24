@@ -49,11 +49,10 @@ test('the sender API: login needed, own domain only', async ({ page, playwright,
 });
 
 test('set an address, see the DNS records, verify, then go back to CamperFlow\'s address', async ({ page }) => {
-  await page.goto(`/${LOCALE}/staff/company`);
+  await page.goto(`/${LOCALE}/staff/settings/messages`);
   try {
-  await page.getByTestId('company-tab-reminders').click({ timeout: 60_000 });
   const section = page.getByTestId('email-sender');
-  await expect(section).toBeVisible();
+  await expect(section).toBeVisible({ timeout: 60_000 });
   await section.getByTestId('email-sender-address').fill(`Info@${DOMAIN}`);
   await section.getByTestId('email-sender-save').click();
   await expect(section.getByTestId('email-sender-status')).toHaveAttribute('data-status', 'pending', { timeout: 30_000 });
