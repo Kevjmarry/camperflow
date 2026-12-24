@@ -29,7 +29,7 @@ export default function HelperButton() {
 
   return (
     <div ref={ref} style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-      <button type="button" data-testid="helper-button" aria-haspopup="menu" aria-expanded={open} aria-label={t('menuLabel')} title={t('menuLabel')}
+      <button type="button" data-testid="helper-button" aria-haspopup="menu" aria-expanded={open} aria-label={`${t('button')}: ${t('menuLabel')}`} title={t('menuLabel')}
         onClick={() => setOpen((o) => !o)}
         style={{ height: 32, padding: '0 10px', borderRadius: 999, border: '2px solid #e11d48', background: open ? '#e11d48' : 'transparent', color: open ? 'white' : '#e11d48', fontWeight: 700, fontSize: 13, cursor: 'pointer', lineHeight: 1, display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap', flexShrink: 0 }}>
         {/* Kevin 2026-12-24: says "Tips" instead of a bare "?". */}
