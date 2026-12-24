@@ -112,19 +112,25 @@ test('van page: tap pickup, tap it again to unselect, choose both days, clear da
   const [from, to] = await freeDays(w);
   const day = (d: string) => w.locator(`[data-testid="widget-day"][data-date="${d}"]`);
 
+  // One tap picks the minimum stay (#212, Kevin 2026-12-23), or only the pickup day when those days aren't free.
   await day(from).click();
-  await expect(w.getByTestId('widget-pick-return')).toBeVisible();
   await expect(w.getByTestId('widget-clear-dates')).toBeVisible();
-  await day(from).click(); // second tap on the same day: unselected
+  await expect(w.getByTestId('widget-chosen').or(w.getByTestId('widget-pick-return')).first()).toBeVisible();
+  await day(from).click(); // second tap on the pickup day: unselected
   await expect(w.getByTestId('widget-pick-start')).toBeVisible();
+  await expect(w.getByTestId('widget-chosen')).toHaveCount(0);
   await expect(w.getByTestId('widget-pick-return')).toHaveCount(0);
 
   await day(from).click();
-  await day(to).click();
+  await expect(w.locator('#wf-pickup')).toHaveValue(from, { timeout: 30_000 });
+  await expect(w.getByTestId('widget-chosen').or(w.getByTestId('widget-pick-return')).first()).toBeVisible();
+  if (await w.getByTestId('widget-chosen').isVisible()) await expect(w.locator('#wf-return')).not.toHaveValue('', { timeout: 30_000 });
+  const minReturn = await w.locator('#wf-return').inputValue();
+  await day(to).click(); // a later day extends the stay; a day inside the minimum keeps the minimum
   await expect(w.getByTestId('widget-chosen')).toBeVisible();
   await expect(w.getByTestId('widget-start-again')).toBeVisible();
-  await expect(w.locator('#wf-pickup')).toHaveValue(from, { timeout: 30_000 });
-  await expect(w.locator('#wf-return')).toHaveValue(to);
+  await expect(w.locator('#wf-pickup')).toHaveValue(from);
+  await expect(w.locator('#wf-return')).toHaveValue(minReturn && to < minReturn ? minReturn : to, { timeout: 30_000 });
   await w.getByTestId('widget-clear-dates').click();
   await expect(w.getByTestId('widget-chosen')).toHaveCount(0);
   await expect(w.locator('#wf-pickup')).toHaveValue('');
