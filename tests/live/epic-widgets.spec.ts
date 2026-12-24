@@ -134,7 +134,9 @@ test('van page: tap pickup, tap it again to unselect, choose both days, clear da
   await expect(w.locator('#wf-pickup')).toHaveValue(from);
   await expect(w.locator('#wf-return')).toHaveValue(minReturn && to < minReturn ? minReturn : to, { timeout: 30_000 });
   // The site's sticky "Overiť dostupnosť" bar can cover the chip at the screen's edge: bring it to the middle first.
-  await w.getByTestId('widget-clear-dates').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  // (The iframe has no scroll of its own, so scroll the site's page.)
+  const chip = await w.getByTestId('widget-clear-dates').boundingBox();
+  if (chip) await page.evaluate((y) => window.scrollBy(0, y - window.innerHeight / 2), chip.y);
   await w.getByTestId('widget-clear-dates').click();
   await expect(w.getByTestId('widget-chosen')).toHaveCount(0);
   await expect(w.locator('#wf-pickup')).toHaveValue('');
