@@ -365,7 +365,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                 border: 'none',
                 cursor: 'pointer',
                 background: viewMode === mode ? 'rgb(var(--brand-light))' : 'none',
-                color: viewMode === mode ? 'rgb(var(--brand))' : 'rgb(var(--muted))',
+                color: viewMode === mode ? 'rgb(var(--brand-hover))' : 'rgb(var(--muted))', // a11y: --brand on --brand-light was 4.23
                 transition: 'background 0.15s, color 0.15s',
                 lineHeight: '1.5',
               }}

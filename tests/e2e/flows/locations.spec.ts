@@ -150,7 +150,7 @@ test.describe('with the demo company', () => {
 
   test('a request keeps its sites and one-way fee, and the booking copies them with the site times', async ({ request }) => {
     // The API refuses a request without sites (before anything is saved or e-mailed).
-    const form = { companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: d(10), returnDate: d(14), name: GUEST, email: `e2e+${RUN}@example.com`, locale: 'en', startedAt: Date.now() - 60_000 };
+    const form = { companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: d(10), returnDate: d(14), name: GUEST, email: `e2e+${RUN}@example.com`, phone: '+421900123456', locale: 'en', startedAt: Date.now() - 60_000 };
     const noSite = await request.post('/api/widget/request', { data: form });
     expect(noSite.status()).toBe(400);
     expect(await noSite.json()).toEqual({ error: 'location_invalid' });

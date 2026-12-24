@@ -16,6 +16,9 @@ import { postWidgetEvent } from '@/lib/widget/events'
 import { getAttribution } from '@/lib/widget/attribution'
 import { depositFor, instantApplies } from '@/lib/booking/instant'
 import { cleanHoldHours, holdPhrase } from '@/lib/booking/holdTime'
+import { cleanPhone } from '@/lib/customers/whatsapp'
+import AddressFields, { withDefaultCountry } from '@/components/address/AddressFields'
+import { EMPTY_ADDRESS, addressComplete, cleanIco, countryFromPhone, type AddressParts, type CompanyHit } from '@/lib/address/lookup'
 
 // Booking system PR 5: the request-to-book form, shown instead of the enquiry form when the
 // company has booking requests switched on. Sends to /api/widget/request (PR 4), which
@@ -67,6 +70,7 @@ const DAY_MS = 86_400_000
 export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange, followVehicleId }: Props) {
   const t = useTranslations('widget')
   const tHold = useTranslations('holdTime')
+  const tAddr = useTranslations('address')
   const locale = useLocale()
   const brandRgb = hexToRgb(primaryColor)
 
@@ -83,14 +87,23 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [packageSkip, setPackageSkip] = useState<string[]>([])
   const [adults, setAdults] = useState('')
   const [children, setChildren] = useState('0')
-  const [name, setName] = useState('')
+  const [name, setName] = useState('') // first name (216: first name + surname)
+  const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
+  const [whatsapp, setWhatsapp] = useState(false) // 216: "I use WhatsApp on this number"
   const [message, setMessage] = useState('')
-  const [showContact, setShowContact] = useState(false) // phone + message folded away (optional)
+  const [showContact, setShowContact] = useState(false) // message folded away (optional)
+  // The end-of-form send button is only for widgets inside a website frame: there the frame grows to
+  // full height, so the sticky summary can't follow the scroll. The direct-link page relies on it.
+  const [embedded, setEmbedded] = useState(false)
+  useEffect(() => { try { setEmbedded(window.self !== window.top) } catch { setEmbedded(true) } }, [])
   // Booking for a company (migration 188): copied to the renter details when the company approves.
   const [forCompany, setForCompany] = useState(false)
   const [company, setCompany] = useState({ name: '', ico: '', dic: '', ic_dph: '' })
+  // Guest address (218): everyone; for a company booking, the company's registered address.
+  const [address, setAddress] = useState<AddressParts>(EMPTY_ADDRESS)
+  const [icoState, setIcoState] = useState<'' | 'finding' | 'found' | 'not_found' | 'invalid'>('')
   const [website, setWebsite] = useState('') // honeypot: people never see or fill this
   const [termsAccepted, setTermsAccepted] = useState(false) // T&C (migration 105): never pre-ticked
   const [submitting, setSubmitting] = useState(false)
@@ -199,6 +212,25 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     .filter((i) => !chosenSkip.includes(i.catalog_extra_id) && !(chosenExtras[i.catalog_extra_id] > 0))
     .map((i) => ({ id: i.catalog_extra_id, qty: i.quantity * (i.per_person ? Math.max(1, guests) : 1) }))
   const money = (n: number) => (pricing ? formatMoney(n, pricing.currency, locale) : '')
+  // Kevin 2026-12-23: each extra and package shows its price (this van's price when it has its own).
+  const priceLabel = (find: (c: PricingData['charges'][number]) => boolean): string => {
+    const c = pricing?.charges.find(find)
+    if (!c || c.active === false) return ''
+    const o = vehicleId ? pricing!.overrides.find((x) => x.charge_id === c.id && x.vehicle_id === vehicleId) : undefined
+    if (o?.disabled) return ''
+    const amount = o?.amount != null ? Number(o.amount) : Number(c.amount)
+    if (c.calc === 'free' || amount === 0) return t('request.price.free')
+    if (c.calc === 'per_booking') return money(amount)
+    if (c.calc === 'per_unit') return t(pricing!.unit === 'day' ? 'request.price.perDay' : 'request.price.perNight', { amount: money(amount) })
+    if (c.calc === 'per_week') return t('request.price.perWeek', { amount: money(amount) })
+    return ''
+  }
+  const extraPrice = (id: string) => priceLabel((c) => c.kind === 'extra' && c.catalog_extra_id === id)
+  // Parts that come only in a package (not booked on their own): listed in Extras too, ticked when
+  // their package is chosen; ticking one picks the package.
+  const packageOnlyParts = Array.from(new Set(visiblePackages.flatMap((p) => p.items.map((i) => i.catalog_extra_id))))
+    .filter((id) => !options.extras.some((x) => x.catalog_extra_id === id))
+    .map((id) => ({ id, pkg: visiblePackages.find((p) => p.items.some((i) => i.catalog_extra_id === id))! }))
 
   // Extras phase 6 (migration 119): "needs" / "not with" rules over everything booked (standalone
   // extras and the package's parts). Picking an extra adds what it needs; anything that can't go
@@ -272,31 +304,22 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // Migration 212: "See photos (n)" opens a swipeable row of the item's gallery right here in the
   // step (no pop-up: the widget sits in a website frame). Spans only, so it can sit inside a label.
   const [openGallery, setOpenGallery] = useState<string | null>(null)
-  const gallery = (key: string, list: GalleryPhoto[] | undefined, testId: string) => {
+  const gallery = (key: string, list: GalleryPhoto[] | undefined, testId: string, alwaysOpen = false) => {
     if (!list?.length) return null
-    const open = openGallery === key
+    const open = alwaysOpen || openGallery === key
     return (
       // minWidth 0 / width 100%: the photo row scrolls inside the form instead of widening it (iPhone).
       <span style={{ display: 'block', minWidth: 0, width: '100%', maxWidth: '100%' }}>
-        <button type="button" data-testid={`${testId}-toggle`} aria-expanded={open}
-          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpenGallery(open ? null : key) }}
-          style={{ padding: 0, border: 'none', background: 'none', color: `rgb(${brandRgb})`, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
-          {open ? t('request.hidePhotos') : t('request.seePhotos', { count: list.length })}
-        </button>
+        {!alwaysOpen && (
+          <button type="button" data-testid={`${testId}-toggle`} aria-expanded={open}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpenGallery(open ? null : key) }}
+            style={{ padding: 0, border: 'none', background: 'none', color: `rgb(${brandRgb})`, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
+            {open ? t('request.hidePhotos') : t('request.seePhotos', { count: list.length })}
+          </button>
+        )}
         {open && (
-          <span data-testid={testId} onClick={(e) => { e.preventDefault(); e.stopPropagation() }}
-            style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '6px 0', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', WebkitOverflowScrolling: 'touch' }}>
-            {list.map((g) => {
-              const caption = localName(g.caption_i18n ?? null, locale)
-              return (
-                <span key={g.path} data-testid={`${testId}-photo`} style={{ display: 'block', flex: '0 0 auto', width: 'min(260px, 75vw)', scrollSnapAlign: 'start' }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
-                  <img src={photoUrl(g.path)} alt={caption || ''} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 8, display: 'block' }} />
-                  {caption && <span data-testid={`${testId}-caption`} style={{ display: 'block', fontSize: 12, color: '#555', marginTop: 4 }}>{caption}</span>}
-                </span>
-              )
-            })}
-          </span>
+          <PhotoStrip list={list} testId={testId} photoUrl={photoUrl} locale={locale}
+            prevLabel={t('request.photoPrev')} nextLabel={t('request.photoNext')} />
         )}
       </span>
     )
@@ -391,11 +414,28 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     else setVoucherState(d?.error === 'rate_limited' ? 'limited' : 'invalid')
   }
 
+  // Guest address (218): the company's name and registered address from its IČO (SK RPO / CZ ARES).
+  const findCompany = async () => {
+    const ico = cleanIco(company.ico)
+    if (!ico) { setIcoState('invalid'); return }
+    setIcoState('finding')
+    try {
+      const res = await fetch(`/api/widget/company?ico=${ico}&cc=${countryFromPhone(phone)}`)
+      const data = await res.json().catch(() => ({}))
+      const c = data.company as CompanyHit | undefined
+      if (!res.ok || !c) { setIcoState('not_found'); return }
+      setCompany(prev => ({ ...prev, name: c.name, ico: c.ico, dic: prev.dic || c.dic }))
+      setAddress({ street: c.street, postal_code: c.postal_code, city: c.city, country: c.country })
+      setIcoState('found')
+    } catch { setIcoState('not_found') }
+  }
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setError('')
     if (vehicles.length > 1 && !vehicleId) { setError(t('enquiry.errorVehicle')); return }
-    if (!name.trim() || !email.trim() || !pickupDate || !returnDate) { setError(t('enquiry.errorRequired')); return }
+    if (!name.trim() || !lastName.trim() || !email.trim() || !phone.trim() || !pickupDate || !returnDate) { setError(t('enquiry.errorRequired')); return }
+    if (!cleanPhone(phone)) { setError(t('request.errors.invalid_phone')); return }
     if (returnDate <= pickupDate) { setError(t('enquiry.errorReturnDate')); return }
     if (datesTaken) { setError(t('request.errors.dates_taken')); return }
     if (nAdults < 1) { setError(t('request.errors.adults')); return }
@@ -403,6 +443,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (ruleProblems(rules, booked, ruleActive).length > 0) { setError(t('request.errors.extras_rules')); return }
     if (seats != null && guests > seats) { setError(t('request.errors.seats', { n: seats })); return }
     if (forCompany && !company.name.trim()) { setError(t('request.company.nameRequired')); return }
+    if (!addressComplete(address)) { setError(tAddr('required')); return }
     if (options.terms && !termsAccepted) { setError(t('request.terms.required')); return }
     if (pricing) {
       const q = quote(pricing, { vehicleId, pickupDate, returnDate })
@@ -420,8 +461,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           companyId, vehicleId, pickupDate, returnDate,
-          name: name.trim(), email: email.trim(), phone: phone.trim(), message: message.trim(),
+          name: `${name.trim()} ${lastName.trim()}`, firstName: name.trim(), lastName: lastName.trim(),
+          email: email.trim(), phone: phone.trim(), whatsapp, message: message.trim(),
           company: forCompany && company.name.trim() ? company : null, // booking for a company (188)
+          address: withDefaultCountry(address, phone, locale), // guest address (218)
           locale, extras: chosenExtras, packageId: chosenPackage || null,
           adults: nAdults, children: nChildren, packageSkip: chosenPackage ? chosenSkip : [],
           website, startedAt: startedAt.current,
@@ -497,7 +540,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // summary and the send button kept in view. All fields stay on one page (nothing hidden behind "Next").
   const hasExtrasStep = visiblePackages.length > 0 || visibleExtras.length > 0
   const tripDone = !!(vehicleId && pickupDate && returnDate > pickupDate && nAdults >= 1)
-  const detailsDone = !!(name.trim() && email.trim() && (!options.terms || termsAccepted))
+  const detailsDone = !!(name.trim() && lastName.trim() && email.trim() && cleanPhone(phone) && addressComplete(address) && (!options.terms || termsAccepted))
   const stepList = [
     { key: 'trip', done: tripDone },
     ...(hasExtrasStep ? [{ key: 'extras', done: tripDone }] : []),
@@ -596,7 +639,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
               value={children} onChange={e => setChildren(e.target.value)} style={INPUT_STYLE} />
           </div>
         </div>
-        {seats != null && <p style={{ margin: '4px 0 0', fontSize: 12, color: '#888' }}>{t('request.seatsNote', { n: seats })}</p>}
+        {seats != null && <p style={{ margin: '4px 0 0', fontSize: 12, color: '#666' }}>{t('request.seatsNote', { n: seats })}</p>}
       </fieldset>
       </section>
 
@@ -615,8 +658,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             {visiblePackages.map(p => {
               const perks = localName(p.description_i18n, locale)
               const items = p.items.map(i => `${extraName(i.catalog_extra_id)}${i.quantity > 1 ? ` × ${i.quantity}` : ''}`).filter(Boolean)
-              const hasPhotos = !!p.photo_path || p.items.some(i => partPhoto(i.catalog_extra_id))
+              // One "What's included" link (Kevin 2026-12-23): the package's photos and its parts together.
+              const galleryCount = p.gallery?.length ?? 0
+              const hasPanel = galleryCount > 0 || !!p.photo_path || p.items.some(i => partPhoto(i.catalog_extra_id))
               const panelOpen = openIncluded === p.id
+              const pkgPrice = priceLabel((c) => c.kind === 'package' && c.id === p.id)
               return (
                 <div key={p.id} style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
                 <label data-unavailable={packageOut(p.id) ? 'true' : 'false'}
@@ -627,25 +673,26 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                   {p.photo_path && thumb(`p:${p.id}`, p.photo_path, 48, `package-photo-${p.id}`)}
                   <span>
                     <span style={{ fontWeight: 500 }}>{localName(p.name_i18n, locale)}</span>
+                    {pkgPrice && <span data-testid={`package-price-${p.id}`} style={{ fontSize: 13, color: '#374151' }}> · {pkgPrice}</span>}
                     {perks && <span style={{ display: 'block', fontSize: 13, color: '#666' }}>{perks}</span>}
                     {items.length > 0 && (
-                      <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{t('request.packageIncludes', { items: items.join(', ') })}</span>
+                      <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{t('request.packageIncludes', { items: items.join(', ') })}</span>
                     )}
                     {packageOut(p.id) && unavailableNote}
                   </span>
                 </label>
                 {p.photo_path && bigPhoto(`p:${p.id}`, p.photo_path)}
-                {p.gallery?.length ? <span style={{ display: 'block', marginLeft: 26, minWidth: 0, maxWidth: 'calc(100% - 26px)' }}>{gallery(`gp:${p.id}`, p.gallery, `package-gallery-${p.id}`)}</span> : null}
-                {hasPhotos && (
+                {hasPanel && (
                   <button type="button" data-testid={`package-included-${p.id}`} aria-expanded={panelOpen}
                     onClick={() => setOpenIncluded(panelOpen ? null : p.id)}
                     style={{ alignSelf: 'flex-start', marginLeft: 26, padding: 0, border: 'none', background: 'none', color: `rgb(${brandRgb})`, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
-                    {panelOpen ? t('request.whatsIncludedHide') : t('request.whatsIncluded')}
+                    {panelOpen ? t('request.whatsIncludedHide') : galleryCount > 0 ? t('request.whatsIncludedPhotos', { count: galleryCount }) : t('request.whatsIncluded')}
                   </button>
                 )}
-                {hasPhotos && panelOpen && (
-                  <div data-testid={`package-panel-${p.id}`} style={{ marginLeft: 26, padding: '10px 12px', border: '1px solid #e5e5e5', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    {p.photo_path && (
+                {hasPanel && panelOpen && (
+                  <div data-testid={`package-panel-${p.id}`} style={{ marginLeft: 26, padding: '10px 12px', border: '1px solid #e5e5e5', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0, maxWidth: 'calc(100% - 26px)', boxSizing: 'border-box' }}>
+                    {galleryCount > 0 && gallery(`gp:${p.id}`, p.gallery, `package-gallery-${p.id}`, true)}
+                    {galleryCount === 0 && p.photo_path && (
                       // eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size
                       <img src={photoUrl(p.photo_path)} alt="" data-testid={`package-panel-photo-${p.id}`} loading="lazy"
                         style={{ width: '100%', maxWidth: 420, height: 'auto', borderRadius: 8 }} />
@@ -685,7 +732,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                       {extraName(i.catalog_extra_id)}
                       {partPhoto(i.catalog_extra_id) && bigPhoto(`pc:${i.catalog_extra_id}`, partPhoto(i.catalog_extra_id)!)}
                       {extraUnits > 0 && i.included_units != null && (
-                        <span style={{ display: 'block', fontSize: 12, color: '#888' }}>
+                        <span style={{ display: 'block', fontSize: 12, color: '#666' }}>
                           {t(pricing?.unit === 'day' ? 'request.extendNoteDays' : 'request.extendNote', { included: i.included_units, extra: extraUnits })}{cost > 0 && pricing ? ` · +${money(cost)}` : ''}
                         </span>
                       )}
@@ -698,7 +745,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </fieldset>
       )}
 
-      {visibleExtras.length > 0 && (
+      {(visibleExtras.length > 0 || packageOnlyParts.length > 0) && (
         <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
           <legend style={sectionTitle}>{t('request.extrasTitle')}</legend>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -718,8 +765,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                       {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 48, `extra-photo-${x.catalog_extra_id}`)}
                       <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14, flex: 1, minWidth: 0 }}>
                         {extraNames[x.catalog_extra_id]}
-                        {x.per_person && <span style={{ fontSize: 12, color: '#888' }}> · {t('request.perGuest')}</span>}
-                        {desc && <span style={{ display: 'block', fontSize: 12, color: '#888' }}>{desc}</span>}
+                        {extraPrice(x.catalog_extra_id) && <span data-testid={`extra-price-${x.catalog_extra_id}`} style={{ fontSize: 13, color: '#374151' }}> · {extraPrice(x.catalog_extra_id)}</span>}
+                        {x.per_person && <span style={{ fontSize: 12, color: '#666' }}> · {t('request.perGuest')}</span>}
+                        {desc && <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{desc}</span>}
                         {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
                         {gallery(`gx:${x.catalog_extra_id}`, x.gallery, `extra-gallery-${x.catalog_extra_id}`)}
                         {inc > 0 && chosenPackageRow && (
@@ -727,7 +775,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                             {t('request.includedIn', { name: localName(chosenPackageRow.name_i18n, locale) })}
                           </span>
                         )}
-                        {x.needs_approval && <span data-testid="extra-on-request" style={{ display: 'block', fontSize: 12, color: '#888' }}>{t('request.rules.onRequest')}</span>}
+                        {x.needs_approval && <span data-testid="extra-on-request" style={{ display: 'block', fontSize: 12, color: '#666' }}>{t('request.rules.onRequest')}</span>}
                         {blocked && <span data-testid="extra-blocked-note" style={{ display: 'block', fontSize: 12, color: '#b45309' }}>{blocked}</span>}
                         {(extraOut(x.catalog_extra_id) || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))) && unavailableNote}
                       </label>
@@ -760,6 +808,28 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 })}
               </div>
             ))}
+            {packageOnlyParts.map(({ id, pkg }) => {
+              const included = chosenPackage === pkg.id && !chosenSkip.includes(id)
+              const ph = partPhoto(id)
+              const pkgName = localName(pkg.name_i18n, locale)
+              return (
+                <div key={id} data-testid={`extra-pkgpart-row-${id}`} data-included={included ? 'true' : 'false'}
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                  {ph && thumb(`xp:${id}`, ph, 48, `extra-pkgpart-photo-${id}`)}
+                  <label htmlFor={`wf-pkgpart-${id}`} style={{ fontSize: 14, flex: 1, minWidth: 0 }}>
+                    {extraName(id)}
+                    {ph && bigPhoto(`xp:${id}`, ph)}
+                    <span data-testid={`extra-pkgpart-note-${id}`} style={{ display: 'block', fontSize: 12, color: included ? '#15803d' : '#666', fontWeight: included ? 600 : 400 }}>
+                      {included ? t('request.includedIn', { name: pkgName }) : t('request.onlyIn', { name: pkgName })}
+                    </span>
+                  </label>
+                  <input id={`wf-pkgpart-${id}`} data-testid={`extra-pkgpart-${id}`} type="checkbox"
+                    checked={included} disabled={included || packageOut(pkg.id)}
+                    onChange={(e) => { if (e.target.checked) choosePackage(pkg.id) }}
+                    style={{ width: 18, height: 18 }} />
+                </div>
+              )
+            })}
           </div>
         </fieldset>
       )}
@@ -768,10 +838,18 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
 
       <section style={stepBox} data-testid="wf-section-details">
       {stepHead('details')}
-      <div>
-        <label htmlFor="wf-name" style={LABEL_STYLE}>{t('enquiry.nameLabel')} <span style={{ color: '#ef4444' }}>*</span></label>
-        <input id="wf-name" type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('enquiry.namePlaceholder')}
-          style={INPUT_STYLE} required autoComplete="name" />
+      {/* 216: first name and surname (e-mails greet "Dobrý deň, p. {surname}," in SK/CS). */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+        <div style={{ minWidth: 0 }}>
+          <label htmlFor="wf-name" style={LABEL_STYLE}>{t('request.firstName')} <span style={{ color: '#ef4444' }}>*</span></label>
+          <input id="wf-name" data-testid="wf-first-name" type="text" value={name} onChange={e => setName(e.target.value)} maxLength={200}
+            style={INPUT_STYLE} required autoComplete="given-name" />
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <label htmlFor="wf-last-name" style={LABEL_STYLE}>{t('request.lastName')} <span style={{ color: '#ef4444' }}>*</span></label>
+          <input id="wf-last-name" data-testid="wf-last-name" type="text" value={lastName} onChange={e => setLastName(e.target.value)} maxLength={200}
+            style={INPUT_STYLE} required autoComplete="family-name" />
+        </div>
       </div>
 
       <div>
@@ -779,6 +857,21 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         <input id="wf-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('enquiry.emailPlaceholder')}
           style={INPUT_STYLE} required autoComplete="email" />
       </div>
+
+      {/* 216: phone with country code (required) and the WhatsApp answer. */}
+      <div>
+        <label htmlFor="wf-phone" style={LABEL_STYLE}>{t('request.phoneLabel')} <span style={{ color: '#dc2626' }}>*</span></label>
+        <input id="wf-phone" data-testid="wf-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+421 900 123 456"
+          style={INPUT_STYLE} required autoComplete="tel" inputMode="tel" aria-describedby="wf-phone-help"
+          aria-invalid={phone.trim() !== '' && !cleanPhone(phone)} />
+        <span id="wf-phone-help" data-testid="wf-phone-help" style={{ display: 'block', fontSize: 12, marginTop: 4, color: phone.trim() !== '' && !cleanPhone(phone) ? '#b91c1c' : '#6b7280' }}>
+          {t('request.phoneHelp')}
+        </span>
+      </div>
+      <label htmlFor="wf-whatsapp" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#374151', cursor: 'pointer' }}>
+        <input id="wf-whatsapp" data-testid="wf-whatsapp" type="checkbox" checked={whatsapp} onChange={e => setWhatsapp(e.target.checked)} />
+        {t('request.whatsapp')}
+      </label>
 
       <label htmlFor="wf-for-company" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#374151', cursor: 'pointer' }}>
         <input id="wf-for-company" type="checkbox" data-testid="wf-for-company" checked={forCompany} onChange={e => setForCompany(e.target.checked)} />
@@ -798,17 +891,27 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 onChange={e => setCompany(c => ({ ...c, [k]: e.target.value }))} style={INPUT_STYLE} />
             </div>
           ))}
+          {/* 218: name and registered address from the business register. */}
+          <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <button type="button" data-testid="wf-company-find" onClick={findCompany} disabled={icoState === 'finding' || !company.ico.trim()}
+              style={{ padding: '8px 14px', minHeight: 40, borderRadius: 8, border: `1px solid ${primaryColor}`, background: '#fff', color: '#111827', fontSize: 13, fontWeight: 600, cursor: 'pointer', opacity: !company.ico.trim() ? 0.6 : 1 }}>
+              {icoState === 'finding' ? tAddr('companyFinding') : tAddr('companyFind')}
+            </button>
+            {icoState && icoState !== 'finding' && (
+              <span data-testid="wf-company-find-status" data-state={icoState} aria-live="polite"
+                style={{ fontSize: 12, color: icoState === 'found' ? '#15803d' : '#b91c1c' }}>
+                {tAddr(icoState === 'found' ? 'companyFound' : icoState === 'invalid' ? 'icoInvalid' : 'companyNotFound')}
+              </span>
+            )}
+          </div>
         </div>
       )}
 
-      {showContact || phone || message ? (
-        <>
-          <div>
-            <label htmlFor="wf-phone" style={LABEL_STYLE}>{t('enquiry.phoneLabel')}</label>
-            <input id="wf-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('enquiry.phonePlaceholder')}
-              style={INPUT_STYLE} autoComplete="tel" />
-          </div>
+      <AddressFields value={address} onChange={setAddress} phone={phone} required company={forCompany} testIdPrefix="wf-address"
+        inputStyle={INPUT_STYLE} labelStyle={LABEL_STYLE} headingStyle={{ fontSize: 14, color: '#111827' }} />
 
+      {showContact || message ? (
+        <>
           <div>
             <label htmlFor="wf-message" style={LABEL_STYLE}>{t('enquiry.messageLabel')}</label>
             <textarea id="wf-message" value={message} onChange={e => setMessage(e.target.value)} placeholder={t('enquiry.messagePlaceholder')}
@@ -858,7 +961,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       {/* Wide screens: the summary sits beside the form, and inside a website's frame it can't
           follow the scroll, so the send button is repeated where the form ends (Epic, 2026-12-21).
           Phones show the summary after the form, so it's hidden there. */}
-      <div className="wf-end-submit" data-testid="wf-end-submit">
+      {embedded && <div className="wf-end-submit" data-testid="wf-end-submit">
         {error && (
           <div role="alert" style={{ padding: '8px 12px', background: 'rgb(239 68 68 / 0.08)', border: '1px solid rgb(239 68 68 / 0.35)', borderRadius: 6, fontSize: 13, color: '#b91c1c' }}>
             {error}
@@ -872,7 +975,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         }}>
           {submitting ? t('request.submitting') : instantOn ? t('instant.bookNow') : t('request.submit')}
         </button>
-      </div>
+      </div>}
       </div>
 
       <aside className="wf-summary" data-testid="wf-summary">
@@ -987,5 +1090,72 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       )}
       </aside>
     </form>
+  )
+}
+
+/** A swipeable photo row with visible ‹ › buttons and "2 / 6" (Cowork 2026-12-23: the scrollbar's
+ *  own arrows were easy to miss). Spans only, so it can sit inside a label. */
+function PhotoStrip({ list, testId, photoUrl, locale, prevLabel, nextLabel }: {
+  list: GalleryPhoto[]; testId: string; photoUrl: (path: string) => string; locale: string; prevLabel: string; nextLabel: string
+}) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [at, setAt] = useState(0)
+  // Controls only when some photos are out of view.
+  const [overflow, setOverflow] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const check = () => setOverflow(el.scrollWidth > el.clientWidth + 1)
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [list.length])
+  const step = (dir: 1 | -1) => {
+    const el = ref.current
+    if (!el) return
+    const item = el.firstElementChild as HTMLElement | null
+    const w = item ? item.getBoundingClientRect().width + 8 : el.clientWidth
+    el.scrollBy({ left: dir * w, behavior: 'smooth' })
+  }
+  const onScroll = () => {
+    const el = ref.current
+    const item = el?.firstElementChild as HTMLElement | null
+    if (!el || !item) return
+    const w = item.getBoundingClientRect().width + 8
+    const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2
+    setAt(atEnd ? list.length - 1 : Math.min(list.length - 1, Math.round(el.scrollLeft / w)))
+  }
+  const btn = (dir: 1 | -1, disabled: boolean, label: string, testSuffix: string) => (
+    <button type="button" aria-label={label} title={label} data-testid={`${testId}-${testSuffix}`} disabled={disabled}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); step(dir) }}
+      style={{ width: 32, height: 32, borderRadius: 999, border: '1px solid #d1d5db', background: '#fff', color: '#111827', fontSize: 18, lineHeight: 1,
+        cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.35 : 1, flexShrink: 0, fontFamily: 'inherit' }}>
+      {dir < 0 ? '‹' : '›'}
+    </button>
+  )
+  return (
+    <span style={{ display: 'block', minWidth: 0, width: '100%', maxWidth: '100%' }} onClick={(e) => { e.preventDefault(); e.stopPropagation() }}>
+      <span ref={ref} data-testid={testId} onScroll={onScroll}
+        style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '6px 0', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', WebkitOverflowScrolling: 'touch' }}>
+        {list.map((g) => {
+          const caption = localName(g.caption_i18n ?? null, locale)
+          return (
+            <span key={g.path} data-testid={`${testId}-photo`} style={{ display: 'block', flex: '0 0 auto', width: 'min(260px, 75vw)', scrollSnapAlign: 'start' }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
+              <img src={photoUrl(g.path)} alt={caption || ''} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+              {caption && <span data-testid={`${testId}-caption`} style={{ display: 'block', fontSize: 12, color: '#555', marginTop: 4 }}>{caption}</span>}
+            </span>
+          )
+        })}
+      </span>
+      {list.length > 1 && overflow && (
+        <span style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
+          {btn(-1, at <= 0, prevLabel, 'prev')}
+          <span data-testid={`${testId}-count`} aria-live="polite" style={{ fontSize: 13, color: '#374151', minWidth: 40, textAlign: 'center' }}>{at + 1} / {list.length}</span>
+          {btn(1, at >= list.length - 1, nextLabel, 'next')}
+        </span>
+      )}
+    </span>
   )
 }

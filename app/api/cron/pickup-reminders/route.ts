@@ -110,6 +110,7 @@ async function run(request: NextRequest) {
         const own = await loadGuestMessageSetting(sb, companyId, 'pickup_reminder', locale) // Guest messages (203): own text
         const pickupDate = at.toLocaleDateString(locale, { timeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
         const { subject, text } = pickupReminderEmail((k, v) => t(k, v), {
+          locale,
           guestName: String(b.customer_name ?? ''),
           companyName,
           vehicleName: String(van?.name ?? ''),
@@ -122,7 +123,7 @@ async function run(request: NextRequest) {
           checkinUrl: addon === true && !renter?.submitted_at ? checkinUrl(origin, locale, String(b.booking_number), token) : null,
           bookingNumber: String(b.booking_number),
         }, { subject: own.subject, body: own.body, text: own.text }) // Guest messages (203/211)
-        const r = await emailClient().emails.send({ from, to, ...(replyTo ? { replyTo } : {}), subject, text })
+        const r = await emailClient(companyId).emails.send({ from, to, ...(replyTo ? { replyTo } : {}), subject, text })
         if (r.error) throw new Error(String(r.error.message ?? r.error))
         held = false
         result.sent++

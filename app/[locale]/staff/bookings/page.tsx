@@ -585,7 +585,7 @@ setDateFrom('');
     const colors: Record<string, { bg: string; text: string }> = {
       ready: { bg: 'rgb(var(--success) / 0.12)', text: 'rgb(var(--success))' },
       preparing: { bg: 'rgb(var(--warning) / 0.12)', text: 'rgb(var(--warning))' },
-      on_rent: { bg: 'rgb(var(--brand) / 0.12)', text: 'rgb(var(--brand))' },
+      on_rent: { bg: 'rgb(var(--brand) / 0.12)', text: 'color-mix(in srgb, rgb(var(--brand)) 72%, black)' }, // a11y: darker than the brand tint
     };
     const style = colors[vStatus] ?? { bg: 'rgb(var(--muted) / 0.12)', text: 'rgb(var(--muted))' };
 

@@ -12,7 +12,6 @@ const LOCALE = 'en';
 const DAY = 86_400_000;
 const RUN = Date.now();
 const EMAIL = `e2e-tz-${RUN}@example.com`;
-const NAME = `E2E Timezone ${RUN}`;
 
 let db: SupabaseClient;
 
@@ -45,7 +44,8 @@ test('a booking typed as 10:00 in Slovakia is saved as 10:00 Slovak time', async
   const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
   await page.locator('input[name="pickup_at"]').fill(`${day(pickup)}T10:00`);
   await page.locator('input[name="return_at"]').fill(`${day(ret)}T17:00`);
-  await page.locator('input[name="customer_name"]').fill(NAME);
+  await page.locator('input[name="customer_name"]').fill('E2E Timezone');
+  await page.locator('input[name="customer_last_name"]').fill(String(RUN));
   await page.locator('input[name="customer_phone"]').fill('+421900555777');
   await page.locator('input[name="customer_email"]').fill(EMAIL);
   if (await page.getByTestId('block-overlap-accept').count()) await page.getByTestId('block-overlap-accept').check();

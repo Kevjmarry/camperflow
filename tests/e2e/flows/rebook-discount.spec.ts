@@ -14,7 +14,7 @@ test.describe.configure({ mode: 'serial' });
 
 const LOCALE = 'en';
 const RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-const GUEST = `E2E-Rebook-${RUN}`;
+const GUEST = `E2E-Rebook-${RUN} Tester`; // first name + surname (216)
 const TEST_INBOX = 'delivered@resend.dev';
 const WRONG_TOKEN = '11111111-1111-4111-8111-111111111111';
 const ALPINE = 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2';
@@ -142,8 +142,13 @@ test('the widget shows the offer and the request is sent with the discount', asy
 
   await openRequestForm(page, `/${LOCALE}/widget/${DEMO_COMPANY_ID}?rebook=${code}`);
   await expect(page.getByTestId('widget-rebook')).toHaveAttribute('data-percent', '15');
-  await page.locator('#wf-name').fill(GUEST);
+  await page.locator('#wf-name').fill(GUEST.split(' ')[0]);
+  await page.locator('#wf-last-name').fill('Tester');
   await page.locator('#wf-email').fill(TEST_INBOX);
+  await page.locator('#wf-phone').fill('+421 900 123 456');
+  // 218: the address is required (typed in; the search list is tested in guest-address.spec.ts).
+  await page.getByTestId('wf-address-street').fill('Hlavná 1');
+  await page.getByTestId('wf-address-city').fill('Bratislava');
   await page.getByTestId('request-adults').fill('2'); // required since migration 112
   await page.getByTestId('terms-accept').check();
   await page.waitForTimeout(3500); // the API ignores forms sent within 3 seconds (bot check)

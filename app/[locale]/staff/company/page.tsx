@@ -13,6 +13,7 @@ import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection"
 import PaymentSettings from "@/components/staff/company/PaymentSettings";
 import InstantBookingSettings from "@/components/staff/company/InstantBookingSettings";
 import DataExportSection from "@/components/staff/company/DataExportSection";
+import EmailSenderSettings from "@/components/staff/company/EmailSenderSettings";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
 import ReminderMessageEditor from "@/components/staff/company/ReminderMessageEditor";
 import LocationsSettings from "@/components/staff/LocationsSettings";
@@ -837,6 +838,8 @@ export default function CompanySettingsPage() {
             </div>
 
             <div data-tab="reminders" style={tabStyle('reminders')}>
+            {/* E-mails from the company's own address (217): saves on its own */}
+            {company?.id && <EmailSenderSettings isAdmin={isAdmin} />}
             {/* Guest payments (migrations 161/162): saves on its own */}
             {company?.id && <PaymentSettings companyId={company.id} isAdmin={isAdmin} onEnabledChange={setPaymentsOn}
               balanceDays={/^\d+$/.test(formData.final_payment_due_days.trim()) ? parseInt(formData.final_payment_due_days, 10) : null}

@@ -22,6 +22,11 @@ interface Props {
   rangeSelection?: RangeSelection
   /** Booking window in months (176): guests can move month by month up to it. Default 2 (3 months shown, no paging). */
   bookingMonths?: number
+  /** Mouse preview (Kevin 2026-12-23): days after the chosen ones up to this day are lightly marked. */
+  previewTo?: string
+  onDayHover?: (vehicleId: string, dateStr: string | null) => void
+  /** Set while days are chosen: the "× Clear dates" chip in the bar above the months. */
+  onClear?: () => void
 }
 
 const DOW_MAP: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }
@@ -50,6 +55,7 @@ function buildMonthGrid(year: number, month: number, tz: string): (string | null
 
 export default function WidgetCalendar({
   vehicle, bookings, vehicleBlocks, companyTimezone, onDayClick, rangeSelection, bookingMonths = 2,
+  previewTo, onDayHover, onClear,
 }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
@@ -165,19 +171,26 @@ export default function WidgetCalendar({
         </div>
       )}
 
-      {maxOffset > 0 && (
+      {(maxOffset > 0 || onClear) && (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 8 }}>
-          <button type="button" data-testid="widget-month-prev" disabled={shownFrom <= 0} onClick={() => setOffset(Math.max(0, shownFrom - 1))}
+          {maxOffset > 0 ? <button type="button" data-testid="widget-month-prev" disabled={shownFrom <= 0} onClick={() => setOffset(Math.max(0, shownFrom - 1))}
             aria-label={t('calendar.prev')}
             style={{ padding: '6px 12px', fontSize: 14, border: '1px solid rgb(var(--wt-border))', borderRadius: 6, background: '#fff',
-              cursor: shownFrom <= 0 ? 'default' : 'pointer', opacity: shownFrom <= 0 ? 0.4 : 1, fontFamily: 'inherit' }}>‹ {t('calendar.prev')}</button>
-          <button type="button" data-testid="widget-month-next" disabled={shownFrom >= maxOffset} onClick={() => setOffset(Math.min(maxOffset, shownFrom + 1))}
+              cursor: shownFrom <= 0 ? 'default' : 'pointer', opacity: shownFrom <= 0 ? 0.4 : 1, fontFamily: 'inherit' }}>‹ {t('calendar.prev')}</button> : <span />}
+          {onClear && (
+            <button type="button" data-testid="widget-clear-dates" onClick={onClear}
+              style={{ padding: '4px 10px', fontSize: 13, fontWeight: 500, border: '1px solid rgb(var(--wt-border))', borderRadius: 999,
+                background: '#fff', color: 'rgb(var(--wt-text))', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
+              <span aria-hidden="true">× </span>{t('clearDates')}
+            </button>
+          )}
+          {maxOffset > 0 ? <button type="button" data-testid="widget-month-next" disabled={shownFrom >= maxOffset} onClick={() => setOffset(Math.min(maxOffset, shownFrom + 1))}
             aria-label={t('calendar.next')}
             style={{ padding: '6px 12px', fontSize: 14, border: '1px solid rgb(var(--wt-border))', borderRadius: 6, background: '#fff',
-              cursor: shownFrom >= maxOffset ? 'default' : 'pointer', opacity: shownFrom >= maxOffset ? 0.4 : 1, fontFamily: 'inherit' }}>{t('calendar.next')} ›</button>
+              cursor: shownFrom >= maxOffset ? 'default' : 'pointer', opacity: shownFrom >= maxOffset ? 0.4 : 1, fontFamily: 'inherit' }}>{t('calendar.next')} ›</button> : <span />}
         </div>
       )}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28 }} data-testid="widget-months" data-from={`${months[0].year}-${String(months[0].month).padStart(2, '0')}`}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28 }} onMouseLeave={onDayHover ? () => onDayHover(vehicle.id, null) : undefined} data-testid="widget-months" data-from={`${months[0].year}-${String(months[0].month).padStart(2, '0')}`}>
         {months.map(({ year, month }) => {
           const grid = buildMonthGrid(year, month, companyTimezone)
           return (
@@ -225,6 +238,8 @@ export default function WidgetCalendar({
                     const isPickup = dateStr === pickupStr
                     const isReturn = dateStr === returnStr
                     const inRange  = !!(pickupStr && returnStr && dateStr > pickupStr && dateStr < returnStr)
+                    const lastChosen = returnStr ?? pickupStr
+                    const inPreview = !!(previewTo && lastChosen && dateStr > lastChosen && dateStr <= previewTo)
                     const isWeekend = di === 5 || di === 6
 
                     let cellBg      = isWeekend ? 'rgb(var(--wt-muted) / 0.05)' : 'transparent'
@@ -232,7 +247,6 @@ export default function WidgetCalendar({
                     let cellBorder  = '1.5px solid transparent'
                     let cellCursor  = 'default'
                     let cellFw: number | undefined = undefined
-                    let cellOpacity = 1
 
                     if (isPickup || isReturn) {
                       // The guest's own dates: dark ink, never the brand colour that means "Booked".
@@ -243,9 +257,13 @@ export default function WidgetCalendar({
                     } else if (inRange) {
                       cellBg     = 'rgb(var(--wt-select, 15 23 42) / 0.10)'
                       cellBorder = '1.5px solid rgb(var(--wt-select, 15 23 42) / 0.35)'
+                    } else if (inPreview) {
+                      cellBg     = 'rgb(var(--wt-select, 15 23 42) / 0.06)'
+                      cellBorder = '1.5px dashed rgb(var(--wt-select, 15 23 42) / 0.45)'
+                      cellCursor = 'pointer'
                     } else if (booked) {
-                      cellBg     = 'rgb(var(--wt-brand) / 0.72)'
-                      cellColor  = '#fff'
+                      cellBg     = 'rgb(var(--wt-brand))'
+                      cellColor  = 'rgb(var(--wt-on-brand, 255 255 255))'
                       cellBorder = '1.5px solid rgb(var(--wt-brand) / 0.90)'
                       cellCursor = 'not-allowed'
                     } else if (blocked) {
@@ -254,10 +272,12 @@ export default function WidgetCalendar({
                       cellColor  = 'rgb(var(--wt-muted))'
                       cellCursor = 'not-allowed'
                     } else if (isPast) {
-                      cellOpacity = 0.28
+                      // Readable grey (WCAG), still clearly not choosable.
+                      cellColor  = 'rgb(var(--wt-muted))'
+                      cellBg     = 'transparent'
                     } else if (isToday) {
                       cellBorder = '2px solid rgb(var(--wt-brand) / 0.70)'
-                      cellColor  = 'rgb(var(--wt-brand))'
+                      cellColor  = 'rgb(var(--wt-brand-text, var(--wt-brand)))'
                       cellFw     = 700
                       cellCursor = 'pointer'
                     } else {
@@ -268,9 +288,10 @@ export default function WidgetCalendar({
                       <div
                         key={dateStr}
                         onClick={() => handleClick(dateStr)}
+                        onMouseEnter={onDayHover && !isPast && !booked && !blocked ? () => onDayHover(vehicle.id, dateStr) : undefined}
                         data-testid="widget-day"
                         data-date={dateStr}
-                        data-selected={isPickup ? 'pickup' : isReturn ? 'return' : inRange ? 'range' : undefined}
+                        data-selected={isPickup ? 'pickup' : isReturn ? 'return' : inRange ? 'range' : inPreview ? 'preview' : undefined}
                         data-state={booked ? 'booked' : blocked ? 'unavailable' : isPast ? 'past' : 'free'}
                         title={booked ? t('legend.booked') : blocked ? t('legend.unavailable') : undefined}
                         style={{
@@ -285,7 +306,6 @@ export default function WidgetCalendar({
                           border: cellBorder,
                           borderRadius: 6,
                           cursor: cellCursor,
-                          opacity: cellOpacity,
                           userSelect: 'none',
                         }}
                       >

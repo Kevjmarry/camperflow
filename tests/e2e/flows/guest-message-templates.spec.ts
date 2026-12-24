@@ -121,7 +121,8 @@ test.describe('editor (211)', () => {
 
     // Rewritten: shows in the e-mail at once, then saved and translated (the locked line kept).
     await box.fill('Ahoj {customer_name},\n\nžiaľ, termín je obsadený.\n\n⟦Your note⟧\n\nS pozdravom\n{company_name}');
-    await expect(body.getByTestId('gm-text')).toContainText('Ahoj Jana Nováková,');
+    // Slovak greeting (216): "p. {surname}" in place of the full name.
+    await expect(body.getByTestId('gm-text')).toContainText('Ahoj p. Nováková,');
     await expect(body.getByTestId('gm-text')).toContainText('S pozdravom');
     await expect.poll(row, { timeout: 30_000 }).toMatchObject({
       body_sk: 'Ahoj {customer_name},\n\nžiaľ, termín je obsadený.\n\n[[note]]\n\nS pozdravom\n{company_name}',
@@ -160,8 +161,9 @@ test.describe('editor (211)', () => {
     await page.getByTestId(`gm-reset-${KEY}`).click();
     await expect.poll(row, { timeout: 30_000 }).toMatchObject({ subject_sk: null, body_sk: null, body_en: null, body_de: null, auto_langs: [] });
     // CamperFlow's own Slovak text also opens with "Dobrý deň," (with a comma): check the own line is gone.
-    await expect(body.getByTestId('gm-text')).not.toContainText('Dobrý deň Jana', { timeout: 30_000 });
-    await expect(body.getByTestId('gm-text')).toContainText('Jana Nováková,');
+    // Slovak greeting (216): the own line read "Dobrý deň p. Nováková" (no comma).
+    await expect(body.getByTestId('gm-text')).not.toContainText('Dobrý deň p. Nováková\n', { timeout: 30_000 });
+    await expect(body.getByTestId('gm-text')).toContainText('Dobrý deň, p. Nováková,', { timeout: 30_000 });
     await expect(box).toHaveValue(/⟦Your note⟧/, { timeout: 30_000 });
   });
 });

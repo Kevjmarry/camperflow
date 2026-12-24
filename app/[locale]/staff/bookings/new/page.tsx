@@ -13,6 +13,10 @@ import { findFlaggedClient, type FlaggedClient } from "@/lib/customers/flagMatch
 import { findBlockOverlap, type BlockOverlap } from "@/lib/booking/vehicleBlockOverlap";
 import BlockOverlapWarning from "@/components/staff/BlockOverlapWarning";
 import { findOrCreateCustomer } from "@/lib/customers/findOrCreateCustomer";
+import { joinName } from "@/lib/customers/names";
+import { cleanPhone } from "@/lib/customers/whatsapp";
+import AddressFields, { withDefaultCountry } from "@/components/address/AddressFields";
+import { EMPTY_ADDRESS, addressComplete, type AddressParts } from "@/lib/address/lookup";
 
 interface Vehicle {
   id: string;
@@ -65,14 +69,18 @@ export default function NewBookingPage() {
     pickup_at: "",
     return_at: "",
     vehicle_id: searchParams.get('vehicleId') ?? "",
-    customer_name: "",
+    customer_name: "", // first name (216: first name + surname)
+    customer_last_name: "",
     customer_phone: "",
+    customer_whatsapp: false, // 216: same tick as the widget
     customer_email: "",
     notes: "",
     status: "confirmed",
     agreed_price: "", // migration 157: optional price agreed with the guest
   });
   const [extras, setExtras] = useState<ExtrasData>(EMPTY_EXTRAS);
+  // Guest address (218): optional here; same search as the widget. Saved to the renter details and the client.
+  const [address, setAddress] = useState<AddressParts>(EMPTY_ADDRESS);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [conflictWarning, setConflictWarning] = useState("");
@@ -339,8 +347,14 @@ export default function NewBookingPage() {
     const normalizedStatus = normalizeStatus(formData.status);
     const isBlocked = normalizedStatus === "blocked";
 
-    if (!isBlocked && !formData.customer_name.trim()) {
+    const fullName = joinName(formData.customer_name, formData.customer_last_name);
+    if (!isBlocked && !fullName) {
       setError(t("errors.customerNameRequired"));
+      return;
+    }
+    // 216: like the widget, a guest booking needs the surname and a phone with its country code.
+    if (!isBlocked && !formData.customer_last_name.trim()) {
+      setError(t("errors.customerLastNameRequired"));
       return;
     }
 
@@ -348,6 +362,12 @@ export default function NewBookingPage() {
       setError(t("errors.customerPhoneRequired"));
       return;
     }
+    const phoneClean = cleanPhone(formData.customer_phone);
+    if (!isBlocked && !phoneClean) {
+      setError(t("errors.phoneCountryCode"));
+      return;
+    }
+    const phoneToSave = phoneClean ?? formData.customer_phone.trim();
 
     if (!formData.pickup_at || !formData.return_at) {
       setError(t("errors.datesRequired"));
@@ -379,7 +399,8 @@ export default function NewBookingPage() {
     try {
       const bookingNumber = generateBookingNumber();
       // Link the guest's client record (found by e-mail or name + phone, else created).
-      const customerId = await findOrCreateCustomer(supabase, companyId, formData.customer_name, formData.customer_phone, formData.customer_email);
+      const customerId = await findOrCreateCustomer(supabase, companyId, fullName, phoneToSave, formData.customer_email,
+        { first: formData.customer_name, last: formData.customer_last_name });
 
       const { data, error: insertError } = await supabase
         .from("bookings")
@@ -392,11 +413,11 @@ export default function NewBookingPage() {
             pickup_at: new Date(formData.pickup_at).toISOString(),
             return_at: new Date(formData.return_at).toISOString(),
             vehicle_id: formData.vehicle_id || null,
-            customer_name: formData.customer_name.trim() || null,
-            customer_phone: formData.customer_phone.trim() || null,
+            customer_name: fullName || null,
+            customer_phone: phoneToSave || null,
             customer_email: formData.customer_email.trim() || null,
             notes: formData.notes.trim() || null,
-            staff_metadata: { extras },
+            staff_metadata: isBlocked ? { extras } : { extras, whatsapp_optin: formData.customer_whatsapp },
             customer_id: customerId,
             agreed_price: agreedPrice === null ? null : Math.round(agreedPrice * 100) / 100,
             ...(sitesOn && pickupSite ? {
@@ -432,6 +453,23 @@ export default function NewBookingPage() {
         setError(msg);
         setLoading(false);
         return;
+      }
+
+      // Guest address (218): the booking's renter details, and the client when it has no address yet.
+      // A failure is logged, never fatal (the booking exists).
+      if (data?.id && !isBlocked && addressComplete(address)) {
+        const a = withDefaultCountry(address, phoneToSave, locale);
+        const parts = { street: a.street.trim(), postal_code: a.postal_code.trim() || null, city: a.city.trim(), country: a.country.trim() || null };
+        const { error: rErr } = await supabase.from("booking_renters").upsert({
+          booking_id: data.id, company_id: companyId, renter_type: "individual", full_name: fullName || null,
+          phone: phoneToSave || null, email: formData.customer_email.trim().toLowerCase() || null, ...parts,
+        }, { onConflict: "booking_id", ignoreDuplicates: true });
+        if (rErr) console.error("renter address failed", rErr);
+        if (customerId) {
+          const { error: cErr } = await supabase.from("customers").update(parts)
+            .eq("id", customerId).eq("company_id", companyId).is("street", null).is("city", null);
+          if (cErr) console.error("client address failed", cErr);
+        }
       }
 
       if (data?.id) {
@@ -639,21 +677,45 @@ export default function NewBookingPage() {
                 }}
               >
                 <div>
-                  <label htmlFor="customer_name" className="label">
-                    {t("fields.customerName")}{" "}
-                    {!isBlocked && <span style={{ color: "rgb(var(--error))" }}>*</span>}
-                  </label>
-                  <input
-                    id="customer_name"
-                    name="customer_name"
-                    type="text"
-                    className="input"
-                    placeholder={t("placeholders.fullName")}
-                    value={formData.customer_name}
-                    onChange={handleChange}
-                    required={!isBlocked}
-                    style={{ width: "100%" }}
-                  />
+                  {/* 216: first name + surname (the booking keeps the full name). */}
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "var(--space-2)" }}>
+                    <div style={{ minWidth: 0 }}>
+                      <label htmlFor="customer_name" className="label">
+                        {t("fields.firstName")}{" "}
+                        {!isBlocked && <span style={{ color: "rgb(var(--error))" }}>*</span>}
+                      </label>
+                      <input
+                        id="customer_name"
+                        name="customer_name"
+                        type="text"
+                        className="input"
+                        value={formData.customer_name}
+                        onChange={handleChange}
+                        required={!isBlocked}
+                        autoComplete="off"
+                        maxLength={200}
+                        style={{ width: "100%" }}
+                      />
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <label htmlFor="customer_last_name" className="label">
+                        {t("fields.lastName")}{" "}
+                        {!isBlocked && <span style={{ color: "rgb(var(--error))" }}>*</span>}
+                      </label>
+                      <input
+                        id="customer_last_name"
+                        name="customer_last_name"
+                        type="text"
+                        className="input"
+                        value={formData.customer_last_name}
+                        onChange={handleChange}
+                        required={!isBlocked}
+                        autoComplete="off"
+                        maxLength={200}
+                        style={{ width: "100%" }}
+                      />
+                    </div>
+                  </div>
                   {isBlocked && <p className="helper-text">{t("blockedOptionalHelper")}</p>}
                 </div>
 
@@ -671,9 +733,26 @@ export default function NewBookingPage() {
                     value={formData.customer_phone}
                     onChange={handleChange}
                     required={!isBlocked}
+                    aria-describedby="customer_phone_help"
+                    aria-invalid={!isBlocked && !!formData.customer_phone.trim() && !cleanPhone(formData.customer_phone)}
                     style={{ width: "100%" }}
                   />
-                  {isBlocked && <p className="helper-text">{t("blockedOptionalHelper")}</p>}
+                  {isBlocked
+                    ? <p className="helper-text">{t("blockedOptionalHelper")}</p>
+                    : (
+                      <>
+                        <p id="customer_phone_help" className="helper-text" data-testid="new-booking-phone-help">{t("fields.phoneHelp")}</p>
+                        <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", marginTop: "var(--space-2)", cursor: "pointer" }}>
+                          <input
+                            type="checkbox"
+                            data-testid="new-booking-whatsapp"
+                            checked={formData.customer_whatsapp}
+                            onChange={(e) => setFormData({ ...formData, customer_whatsapp: e.target.checked })}
+                          />
+                          <span>{t("fields.whatsapp")}</span>
+                        </label>
+                      </>
+                    )}
                 </div>
 
                 <div>
@@ -692,6 +771,12 @@ export default function NewBookingPage() {
                   />
                 </div>
               </div>
+              {!isBlocked && (
+                <div style={{ marginTop: "var(--space-4)" }}>
+                  <AddressFields value={address} onChange={setAddress} phone={formData.customer_phone} optional testIdPrefix="new-booking-address"
+                    inputClassName="input" labelClassName="label" helpStyle={{ color: "rgb(var(--text-secondary))" }} />
+                </div>
+              )}
               {flaggedMatch && (
                 <p data-testid="new-booking-dnc-warning" role="alert"
                   style={{ margin: "var(--space-3) 0 0", padding: "var(--space-2) var(--space-3)", borderRadius: "var(--radius)", border: "1px solid rgb(var(--danger) / 0.4)", background: "rgb(var(--danger) / 0.08)", fontSize: "14px" }}>

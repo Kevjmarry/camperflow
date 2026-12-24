@@ -50,9 +50,9 @@ export async function loadVoucherCompany(supabase: SupabaseClient, companyId: st
 const formatDate = (d: string, locale: string) =>
   new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`))
 
-const send = async (payload: Parameters<ReturnType<typeof emailClient>['emails']['send']>[0]) => {
+const send = async (payload: Parameters<ReturnType<typeof emailClient>['emails']['send']>[0], companyId?: string) => {
   try {
-    const r = await emailClient().emails.send(payload)
+    const r = await emailClient(companyId).emails.send(payload)
     if (r.error) { console.error('[vouchers] email failed', r.error); return false }
     return true
   } catch (e) { console.error('[vouchers] email failed', e); return false }
@@ -94,7 +94,7 @@ export function voucherPaymentParts(t: Tr, v: VoucherRow, co: VoucherCompany, ca
   return {
     qr,
     parts: {
-      key: 'voucher_payment',
+      key: 'voucher_payment', locale: v.locale,
       subject: t('paySubject', { company: '{company_name}', number: '{voucher_number}' }),
       body: [t('greeting', { name: '{customer_name}' }), blockToken('voucher_pay'), blockToken('bank'), blockToken('card'), blockToken('delivery'), '{company_name}'].join('\n\n'),
       values: voucherValues(v, co),
@@ -117,7 +117,7 @@ export function voucherPaymentMail(t: Tr, v: VoucherRow, co: VoucherCompany, car
 /** The voucher e-mail as a template (211): the amount, expiry and code are locked. */
 export function voucherParts(t: Tr, v: VoucherRow, co: VoucherCompany): EmailParts {
   return {
-    key: 'voucher_sent',
+    key: 'voucher_sent', locale: v.locale,
     subject: t('voucherSubject', { company: '{company_name}' }),
     body: [t('greeting', { name: '{customer_name}' }), blockToken('voucher'), '{company_name}'].join('\n\n'),
     values: voucherValues(v, co),
@@ -149,7 +149,7 @@ export async function emailVoucherPayment(v: VoucherRow, co: VoucherCompany, car
     subject,
     text,
     ...(attachments ? { attachments } : {}),
-  })
+  }, v.company_id)
 }
 
 /** To the buyer: the voucher PDF (after it is paid, for e-mail delivery, or on "send again"). */
@@ -162,7 +162,7 @@ export async function emailVoucher(v: VoucherRow, co: VoucherCompany, own: OwnTe
     ...(co.replyTo ? { replyTo: co.replyTo } : {}),
     ...voucherMail(t, v, co, asOwn(own)),
     attachments: [{ filename: `voucher-${v.number}.pdf`, content: Buffer.from(pdf) }],
-  })
+  }, v.company_id)
 }
 
 /** Single-purpose vouchers: tell the company to issue the tax invoice for the sale (English, like other company e-mails). */

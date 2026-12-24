@@ -41,5 +41,5 @@ export async function POST(request: NextRequest) {
   const stage = body.stage === 'balance' ? 'balance' : 'approval'
   const res = await requestNext(supabase, bookingId, stage, origin)
   if (!res.ok) { const c = codeOf(res.error); return NextResponse.json({ error: c, created: res.created }, { status: STATUS[c] ?? 500 }) }
-  return NextResponse.json({ ok: true, created: res.created, skipped: 'skipped' in res ? res.skipped : undefined })
+  return NextResponse.json({ ok: true, created: res.created, emailed: 'emailed' in res ? res.emailed : undefined, skipped: 'skipped' in res ? res.skipped : undefined })
 }

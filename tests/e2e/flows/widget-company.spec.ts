@@ -11,7 +11,7 @@ import { demoTermsId } from '../fixtures/terms';
 
 const LOCALE = 'en';
 const RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-const GUEST = `E2E-Company-${RUN}`;
+const GUEST = `E2E-Company-${RUN} Tester`; // first name + surname (216)
 const TEST_INBOX = 'delivered@resend.dev';
 const BASE = Date.UTC(2097, 0, 1) + (Math.floor(Date.now() / 1024) % 250) * 86_400_000;
 const d = (offset: number) => new Date(BASE + offset * 86_400_000).toISOString().slice(0, 10);
@@ -95,8 +95,13 @@ test('the widget asks for the company name when "booking for a company" is ticke
   await page.locator('#wf-pickup').fill(d(10));
   await page.locator('#wf-return').fill(d(24)); // 14 nights: longer than any season's minimum stay
   await page.getByTestId('request-adults').fill('2');
-  await page.locator('#wf-name').fill(GUEST);
+  await page.locator('#wf-name').fill(GUEST.split(' ')[0]);
+  await page.locator('#wf-last-name').fill('Tester');
   await page.locator('#wf-email').fill(inbox('ui'));
+  await page.locator('#wf-phone').fill('+421 900 123 456');
+  // 218: the address is required (typed in; the search list is tested in guest-address.spec.ts).
+  await page.getByTestId('wf-address-street').fill('Hlavná 1');
+  await page.getByTestId('wf-address-city').fill('Bratislava');
   await expect(page.getByTestId('wf-company')).toHaveCount(0);
   await page.getByTestId('wf-for-company').check();
   await expect(page.getByTestId('wf-company')).toBeVisible();

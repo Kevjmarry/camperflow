@@ -130,9 +130,15 @@ test('dates typed in the request form are highlighted in the calendar', async ({
   if (await select.count()) await select.selectOption(vehicleId);
   await page.locator('#wf-pickup').fill(from);
   await page.locator('#wf-return').fill(to);
-  // A single-van widget is the month calendar on every screen: it moves to the typed month and marks the days.
-  await expect(page.locator(`[data-testid="widget-day"][data-date="${from}"]`)).toHaveAttribute('data-selected', 'pickup', { timeout: 15_000 });
-  await expect(page.locator(`[data-testid="widget-day"][data-date="${to}"]`)).toHaveAttribute('data-selected', 'return');
+  // One van: the month calendar on phones, the timeline on wider screens (Kevin 2026-12-23); both mark the typed days.
+  if (await page.getByTestId('widget-timeline').count()) {
+    const one = page.locator(`[data-testid="timeline-selection"][data-vehicle="${vehicleId}"]`);
+    await expect(one).toHaveAttribute('data-from', from, { timeout: 15_000 });
+    await expect(one).toHaveAttribute('data-to', to);
+  } else {
+    await expect(page.locator(`[data-testid="widget-day"][data-date="${from}"]`)).toHaveAttribute('data-selected', 'pickup', { timeout: 15_000 });
+    await expect(page.locator(`[data-testid="widget-day"][data-date="${to}"]`)).toHaveAttribute('data-selected', 'return');
+  }
   if (isMobile) return;
   // Desktop, all vans: the timeline marks the typed range (only when the company shows 2+ vans).
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);

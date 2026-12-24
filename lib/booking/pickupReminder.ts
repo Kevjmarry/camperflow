@@ -36,6 +36,8 @@ export interface PickupReminderInput {
   checkinUrl: string | null
   /** For {booking_code} in the company's own text. */
   bookingNumber?: string | null
+  /** 216: the guest's language, for the greeting's name. */
+  locale?: string | null
 }
 
 type T = (key: string, values?: Record<string, string>) => string
@@ -47,7 +49,7 @@ export function pickupReminderParts(t: T, i: PickupReminderInput): EmailParts {
     ? t('introTime', { company: i.companyName, vehicle: i.vehicleName, date: i.pickupDate, time: i.pickupTime })
     : t('intro', { company: i.companyName, vehicle: i.vehicleName, date: i.pickupDate })
   return {
-    key: 'pickup_reminder',
+    key: 'pickup_reminder', locale: i.locale ?? null,
     subject: t('subject', { company: '{company_name}', date: '{pickup_date}' }),
     body: [t('greeting', { name: '{customer_name}' }), blockToken('when'), blockToken('checkin'), blockToken('trip'), blockToken('contact'), '{company_name}'].join('\n\n'),
     values: { customer_name: i.guestName, company_name: i.companyName, vehicle_name: i.vehicleName, pickup_date: i.pickupDate, booking_code: i.bookingNumber ?? null },

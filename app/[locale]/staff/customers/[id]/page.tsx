@@ -9,6 +9,7 @@ import ConfirmSubmitButton from "@/components/staff/customers/ConfirmSubmitButto
 import WhatsAppLink from "@/components/WhatsAppLink";
 import { isPlaceholderName, isPlaceholderPhone } from "@/lib/customers/placeholders";
 import MergeDeleteClient from "@/components/staff/customers/MergeDeleteClient";
+import { splitName } from "@/lib/customers/names";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,8 @@ export const dynamic = "force-dynamic";
 interface Customer {
   id: string;
   full_name: string | null;
+  first_name?: string | null; // 216
+  last_name?: string | null;
   email: string | null;
   phone: string | null;
   marketing_opt_out_at?: string | null;
@@ -119,7 +122,7 @@ export default async function CustomerDetailPage({
   if (companyId) {
     const { data } = await supabase
       .from("customers")
-      .select("id, full_name, email, phone, created_at, google_review_url, staff_notes, marketing_opt_out_at, do_not_contact_at, do_not_contact_reason, friends_family_at")
+      .select("id, full_name, first_name, last_name, email, phone, created_at, google_review_url, staff_notes, marketing_opt_out_at, do_not_contact_at, do_not_contact_reason, friends_family_at")
       .eq("id", id)
       .eq("company_id", companyId)
       .maybeSingle();
@@ -143,7 +146,9 @@ export default async function CustomerDetailPage({
 
   async function saveContactInfo(fd: FormData) {
     "use server";
-    const fullName = (fd.get("full_name") as string | null)?.trim() || null;
+    // 216: first name + surname; the database rebuilds the one-field name from them.
+    const firstName = (fd.get("first_name") as string | null)?.trim() || null;
+    const lastName = (fd.get("last_name") as string | null)?.trim() || null;
     const email = (fd.get("email") as string | null)?.trim() || null;
     const phone = (fd.get("phone") as string | null)?.trim() || null;
     const reviewUrl = (fd.get("google_review_url") as string | null)?.trim() || null;
@@ -153,7 +158,7 @@ export default async function CustomerDetailPage({
       redirect(`/${locale}/staff/customers/${id}?error=review`);
     }
     if (notes && notes.length > 2000) redirect(`/${locale}/staff/customers/${id}?error=1`);
-    if (fullName && fullName.length > 200) redirect(`/${locale}/staff/customers/${id}?error=1`);
+    if ((firstName && firstName.length > 200) || (lastName && lastName.length > 200)) redirect(`/${locale}/staff/customers/${id}?error=1`);
 
     const supa = await createClient();
     const { data: { user } } = await supa.auth.getUser();
@@ -169,15 +174,16 @@ export default async function CustomerDetailPage({
 
     const { error: custErr } = await supa
       .from("customers")
-      .update({ ...(fullName ? { full_name: fullName } : {}), email, phone, google_review_url: reviewUrl, staff_notes: notes })
+      .update({ ...(firstName || lastName ? { first_name: firstName, last_name: lastName } : {}), email, phone, google_review_url: reviewUrl, staff_notes: notes })
       .eq("id", id)
       .eq("company_id", prof.company_id);
 
     if (custErr) redirect(`/${locale}/staff/customers/${id}?error=1`);
+    const fullName = firstName || lastName ? [firstName, lastName].filter(Boolean).join(" ") : null;
 
     await supa
       .from("bookings")
-      .update({ ...(fullName ? { customer_name: fullName } : {}), customer_email: email, customer_phone: phone ?? "" })
+      .update({ ...(fullName ? { customer_name: fullName } : {}), customer_email: email, customer_phone: phone ?? "" }) // fullName: as the database rebuilt it
       .eq("customer_id", id)
       .eq("company_id", prof.company_id)
       .neq("status", "completed");
@@ -562,9 +568,15 @@ export default async function CustomerDetailPage({
             </summary>
             {/* Contact, review link, notes */}
             <form action={saveContactInfo} style={{ ...card, border: 0, padding: "var(--space-3) 0 0" }} data-testid="customer-contact">
-              <div>
-                <label htmlFor="customer_full_name" style={label}>{t("profile.name")}</label>
-                <input id="customer_full_name" name="full_name" maxLength={200} defaultValue={(customer.full_name ?? "").replace(/^(\[\?\]|\?)\s*/, "")} className="input" data-testid="customer-name-input" style={{ width: "100%" }} />
+              <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
+                <div style={{ flex: "1 1 200px" }}>
+                  <label htmlFor="customer_first_name" style={label}>{t("profile.firstName")}</label>
+                  <input id="customer_first_name" name="first_name" maxLength={200} defaultValue={customer.first_name ?? splitName(customer.full_name).first} className="input" data-testid="customer-first-name" style={{ width: "100%" }} />
+                </div>
+                <div style={{ flex: "1 1 200px" }}>
+                  <label htmlFor="customer_last_name" style={label}>{t("profile.lastName")}</label>
+                  <input id="customer_last_name" name="last_name" maxLength={200} defaultValue={customer.last_name ?? splitName(customer.full_name).last} className="input" data-testid="customer-last-name" style={{ width: "100%" }} />
+                </div>
               </div>
               <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
                 <div style={{ flex: "1 1 200px" }}>

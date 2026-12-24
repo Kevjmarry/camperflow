@@ -21,7 +21,7 @@ test.describe.configure({ mode: 'serial' });
 
 const LOCALE = 'en';
 const RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-const GUEST = `E2E-JOURNEY-${RUN}`;
+const GUEST = `E2E-JOURNEY-${RUN} Tester`; // first name + surname (216)
 const PRICE = 777;
 const ahead = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 const plus = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -29,6 +29,7 @@ const plus = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`)
 let db: SupabaseClient;
 let vehicleId = '';
 let from = '';
+let windowDays = 530; // the widget's booking window (176): later days show as taken
 let pkg = '';
 let part = '';
 let linkPath = '';
@@ -62,7 +63,8 @@ function png(): Buffer {
 test.beforeAll(async () => {
   ({ client: db } = await demoStaffClient()); // aborts unless the user is in a demo company
   const { data: s } = await db.from('company_settings')
-    .select('widget_public_enabled, booking_requests_enabled, widget_show_prices, widget_vehicle_ids').eq('id', DEMO_COMPANY_ID).single();
+    .select('widget_public_enabled, booking_requests_enabled, widget_show_prices, widget_vehicle_ids, widget_booking_months').eq('id', DEMO_COMPANY_ID).single();
+  windowDays = Number(s!.widget_booking_months ?? 18) * 30 - 10;
   original = { widget_public_enabled: s!.widget_public_enabled, booking_requests_enabled: s!.booking_requests_enabled, widget_show_prices: s!.widget_show_prices };
   const listed = (s!.widget_vehicle_ids ?? []) as string[];
   let q = db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).eq('lifecycle_status', 'active').order('name').limit(1);
@@ -108,8 +110,9 @@ test.beforeAll(async () => {
   // Dates where 2 nights are below the minimum, priced, and free.
   const { data: raw } = await db.rpc('get_widget_pricing', { p_company_id: DEMO_COMPANY_ID });
   const pricing = raw as PricingData;
-  const offset = 400 + (Math.floor(Date.now() / 60_000) % 120);
-  for (let day = offset; day < offset + 200 && !from; day += 3) {
+  // Inside the booking window (176): days after it show as taken and the request can't be sent.
+  const offset = Math.max(30, windowDays - 260) + (Math.floor(Date.now() / 60_000) % 60);
+  for (let day = offset; day + 6 < windowDays && !from; day += 3) {
     const short = quote(pricing, { vehicleId, pickupDate: ahead(day), returnDate: ahead(day + 2) });
     const long = quote(pricing, { vehicleId, pickupDate: ahead(day), returnDate: ahead(day + 6) });
     if (!short.ok && short.reason === 'min_stay' && long.ok) from = ahead(day);
@@ -174,13 +177,18 @@ test('4. the guest opens the link, looks at the package photos, picks it and sen
   await expect(page.getByTestId('stay-offer')).toContainText('2 nights at');
   await page.getByTestId('request-adults').fill('2');
   // The package's gallery opens inside the step and doesn't pick the package.
-  await page.getByTestId(`package-gallery-${pkg}-toggle`).click();
+  await page.getByTestId(`package-included-${pkg}`).click();
   await expect(page.getByTestId(`package-gallery-${pkg}-photo`)).toHaveCount(2);
   await expect(page.getByTestId(`package-gallery-${pkg}-caption`)).toHaveText(`Evening ${RUN}`);
   await expect(page.getByTestId(`package-${pkg}`)).not.toBeChecked();
   await page.getByTestId(`package-${pkg}`).check();
-  await page.locator('#wf-name').fill(GUEST);
+  await page.locator('#wf-name').fill(GUEST.split(' ')[0]);
+  await page.locator('#wf-last-name').fill('Tester');
   await page.locator('#wf-email').fill(`delivered+journey-${RUN}@resend.dev`);
+  await page.locator('#wf-phone').fill('+421 900 123 456');
+  // 218: the address is required (typed in; the search list is tested in guest-address.spec.ts).
+  await page.getByTestId('wf-address-street').fill('Hlavná 1');
+  await page.getByTestId('wf-address-city').fill('Bratislava');
   const terms = page.getByTestId('terms-accept');
   if (await terms.count()) await terms.check();
   await page.waitForTimeout(3500); // the API ignores forms sent within 3 seconds (bot check)

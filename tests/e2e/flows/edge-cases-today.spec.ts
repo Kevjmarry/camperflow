@@ -96,7 +96,7 @@ test('links: used for other dates the link is not applied and stays open; a forg
   const res = await page.request.post('/api/widget/request', {
     data: {
       companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: ahead(day + 20), returnDate: ahead(day + 30),
-      name: `${NAME}-other`, email: `delivered+edge-${RUN}@resend.dev`, phone: '', message: '', locale: LOCALE,
+      name: `${NAME}-other`, email: `delivered+edge-${RUN}@resend.dev`, phone: '+421900123456', message: '', locale: LOCALE,
       extras: {}, packageId: null, adults: 2, children: 0, packageSkip: [], website: '', startedAt: Date.now() - 10_000,
       termsDocumentId, rebookCode: null, discountCode: null, attribution: null, stayToken: o.token,
     },
@@ -154,7 +154,7 @@ test('galleries: code in a caption is shown as text; emoji and 120 characters ke
   await page.locator('#wf-pickup').fill(ahead(800));
   await page.locator('#wf-return').fill(ahead(807));
   await page.getByTestId('request-adults').fill('2');
-  await page.getByTestId(`package-gallery-${pkg}-toggle`).click({ timeout: 30_000 });
+  await page.getByTestId(`package-included-${pkg}`).click({ timeout: 30_000 });
   await expect(page.getByTestId(`package-gallery-${pkg}-caption`)).toHaveText(XSS.slice(0, 120));
   expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss ?? 0)).toBe(0);
   expect(errors).toEqual([]);

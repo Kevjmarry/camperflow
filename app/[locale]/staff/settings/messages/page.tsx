@@ -12,6 +12,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
 import { withOwnText, type EmailKey, type OwnTextValues } from '@/lib/guestMessages/settings'
 import { GUEST_MESSAGES, GUEST_MESSAGE_LOCALES, isGuestMessageLocale, type GuestMessageChannel, type GuestMessageKey, type GuestMessageLocale } from '@/lib/guestMessages/catalog'
+import { greetingName } from '@/lib/customers/names'
 
 // Guest messages page (Kevin, 2026-12-21): everything a guest gets from CamperFlow, by channel,
 // each with a preview in any guest language. The preview comes from the same code that sends the
@@ -67,7 +68,8 @@ export default function GuestMessagesPage() {
   const [whole, setWhole] = useState<Record<string, { subject: string | null; body: string | null }>>({})
   const shown = (key: string, l: string, pv: Preview) => {
     const w = whole[`${key}:${l}`]
-    if (w && pv.template) return renderBody(pv.template.key, w.body ?? pv.template.defaultBody, pv.template.values, pv.template.blocks)
+    if (w && pv.template) return renderBody(pv.template.key, w.body ?? pv.template.defaultBody,
+      { ...pv.template.values, greeting_name: greetingName(l, pv.template.values.customer_name) }, pv.template.blocks) // 216
     const draft = drafts[`${key}:${l}`]
     return draft !== undefined && pv.baseText !== undefined ? withOwnText({ text: pv.baseText }, draft, pv.ownValues).text : pv.text
   }

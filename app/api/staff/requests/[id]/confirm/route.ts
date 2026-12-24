@@ -72,7 +72,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   let companyRenter = false
   if (res.booking_id) {
     const { data: req } = await supabase.from('booking_requests')
-      .select('company_id, guest_company, guest_name, guest_email, guest_phone').eq('id', id).maybeSingle()
+      .select('company_id, guest_company, guest_name, guest_email, guest_phone, guest_street, guest_postal_code, guest_city, guest_country').eq('id', id).maybeSingle()
     const gc = (req?.guest_company ?? null) as Record<string, string> | null
     if (req?.company_id && gc?.name) {
       const { error: rErr } = await supabase.from('booking_renters').upsert({
@@ -81,6 +81,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         represented_by: String(req.guest_name ?? '').trim().slice(0, 200) || null,
         email: String(req.guest_email ?? '').trim().toLowerCase() || null,
         phone: String(req.guest_phone ?? '').trim().slice(0, 50) || null,
+        // 218: the company's registered address from the widget (filled in from its IČO or typed).
+        street: req.guest_street ?? null, postal_code: req.guest_postal_code ?? null,
+        city: req.guest_city ?? null, country: req.guest_country ?? null,
       }, { onConflict: 'booking_id', ignoreDuplicates: true })
       companyRenter = !rErr
       if (rErr) console.error('[requests/confirm] company renter failed', rErr)
@@ -108,13 +111,20 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   // Guest payments (migration 161): the first payment request (or 100% for a late booking) by the
   // company's terms, as its own e-mail. Nothing when payments are off; a failure is reported only.
+  // paymentNote (Kevin 2026-12-23): why no first payment went out, for the staff message. None when
+  // payments are off for the company or the stay is free (expected), or when it was created and e-mailed.
   let paymentRequested = false
+  let paymentNote: 'own_invoice' | 'no_price' | 'failed' | 'not_emailed' | null = null
   if (res.booking_id) {
     try {
       const pay = await requestNext(supabase, res.booking_id, 'approval', request.nextUrl.origin)
       paymentRequested = pay.ok && pay.created.length > 0
-      if (!pay.ok) console.error('[requests/confirm] payment request failed', pay.error)
-    } catch (e) { console.error('[requests/confirm] payment request failed', e) }
+      if (!pay.ok) {
+        console.error('[requests/confirm] payment request failed', pay.error)
+        paymentNote = pay.error === 'no_price' ? 'no_price' : 'failed'
+      } else if ('skipped' in pay && pay.skipped === 'own_invoice') paymentNote = 'own_invoice'
+      else if (paymentRequested && 'emailed' in pay && pay.emailed === false) paymentNote = 'not_emailed'
+    } catch (e) { console.error('[requests/confirm] payment request failed', e); paymentNote = 'failed' }
   }
-  return NextResponse.json({ ok: true, bookingId: res.booking_id, bookingNumber: res.booking_number, emailed, extrasSaved, paymentRequested, voucher, companyRenter })
+  return NextResponse.json({ ok: true, bookingId: res.booking_id, bookingNumber: res.booking_number, emailed, extrasSaved, paymentRequested, paymentNote, voucher, companyRenter })
 }

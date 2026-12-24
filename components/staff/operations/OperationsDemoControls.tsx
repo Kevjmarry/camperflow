@@ -135,7 +135,7 @@ export default function OperationsDemoControls() {
     cursor: 'pointer',
     whiteSpace: 'nowrap',
     flexShrink: 0,
-    opacity: 0.75,
+    opacity: 1,
   }
 
   return (
@@ -261,7 +261,7 @@ export default function OperationsDemoControls() {
                 style={{
                   ...sharedBtnStyle,
                   cursor: (resetting || confirming) ? 'not-allowed' : 'pointer',
-                  opacity: (resetting || confirming) ? 0.4 : 0.75,
+                  opacity: (resetting || confirming) ? 0.4 : 1,
                 }}
               >
                 {resetting ? 'Checking…' : restored ? 'Restored!' : 'Reset demo data'}
@@ -349,7 +349,7 @@ export default function OperationsDemoControls() {
                     </>
                   ) : (
                     <>
-                      <span style={{ fontSize: '12px', color: '#059669' }}>
+                      <span style={{ fontSize: '12px', color: '#047857' }}>
                         All counts match snapshot
                       </span>
                       <button

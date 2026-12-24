@@ -150,7 +150,7 @@ async function buildBase(
       const t = await getTranslations({ locale, namespace: 'pickupReminderEmail' })
       const time = str(settings.pickup_time).slice(0, 5) || null
       const parts = pickupReminderParts((k, v) => t(k, v), {
-        guestName, companyName, vehicleName,
+        locale, guestName, companyName, vehicleName,
         pickupDate: new Date(`${pickup}T12:00:00Z`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
         pickupTime: time, address: str(c?.address) || null, phone: str(settings.contact_phone) || null,
         tripUrl, checkinUrl: checkinUrl(origin, locale, SAMPLE_CODE, SAMPLE_TOKEN), bookingNumber: SAMPLE_CODE,

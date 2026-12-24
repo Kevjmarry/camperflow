@@ -829,7 +829,8 @@
         "noneInWindow": "V tomto období nejsou žádné rezervace.",
         "openNearest": "Otevřít rezervaci {number} ({date}) →",
         "requestLabel": "Žádost · {name}",
-        "requestTitle": "{name}\n{from} → {to}\nŽádost drží termín ještě {hours} h. Klikněte pro Žádosti."
+        "requestTitle": "{name}\n{from} → {to}\nŽádost drží termín ještě {hours} h. Klikněte pro Žádosti.",
+        "scrollLabel": "Časová osa vozidel (posouvejte do strany)"
       },
       "demoMode": {
         "banner": "Demo režim — pouze ukázková data"
@@ -1043,7 +1044,11 @@
             "electricPaddleBoardPump": "Elektrická pumpa na paddleboard"
           },
           "agreedPriceOptional": "Dohodnutá cena (volitelné)",
-          "agreedPriceHelp": "Cena dohodnutá s hostem za celou rezervaci. Nechte prázdné a použije se váš ceník."
+          "agreedPriceHelp": "Cena dohodnutá s hostem za celou rezervaci. Nechte prázdné a použije se váš ceník.",
+          "firstName": "Jméno",
+          "lastName": "Příjmení",
+          "phoneHelp": "Uveďte předvolbu země, např. +421 900 123 456.",
+          "whatsapp": "Host používá WhatsApp na tomto čísle"
         },
         "vehicle": {
           "unassigned": "Nepřiřazeno",
@@ -1057,7 +1062,7 @@
         "statusHelper": "Vyberte počáteční stav rezervace",
         "placeholders": {
           "fullName": "Celé jméno",
-          "phone": "+420 123 456 789",
+          "phone": "+421 900 123 456",
           "email": "email@example.com",
           "notes": "Přidejte jakékoli další informace..."
         },
@@ -1075,7 +1080,9 @@
           "returnAfterPickup": "Datum vrácení musí být po datu vyzvednutí",
           "vehicleUnavailable": "Nelze vytvořit rezervaci: Vozidlo není dostupné pro vybraná data",
           "createFailed": "Nepodařilo se vytvořit rezervaci",
-          "agreedPriceInvalid": "Zadejte dohodnutou cenu jako číslo, např. 1250 nebo 1250,50."
+          "agreedPriceInvalid": "Zadejte dohodnutou cenu jako číslo, např. 1250 nebo 1250,50.",
+          "customerLastNameRequired": "Příjmení je povinné",
+          "phoneCountryCode": "Zadejte telefonní číslo s předvolbou země, např. +421 900 123 456."
         },
         "dncWarning": "Klient s tímto e-mailem nebo telefonem je označen „nepronajímat / nekontaktovat“.",
         "familyNote": "Přátelé a rodina: tato rezervace bude zvláštní dohoda (začíná na 0; manažer může nastavit sníženou cenu; nic o platbě se neposílá automaticky).",
@@ -3113,7 +3120,18 @@
         "invalid": "Vyplňte předmět a zprávu.",
         "failed": "Něco se pokazilo. Nic nebylo odesláno; zkuste znovu."
       },
-      "cannotPick": "Odhlásil(a) se z nabídek nebo je označen(a) „nekontaktovat“"
+      "cannotPick": "Odhlásil(a) se z nabídek nebo je označen(a) „nekontaktovat“",
+      "language": "Jazyk e-mailu",
+      "image": "Obrázek (nepovinné)",
+      "imageAdd": "Přidat obrázek",
+      "imageRemove": "Odstranit obrázek",
+      "imageUploading": "Nahrávám…",
+      "imageHint": "Zobrazí se nahoře v e-mailu. JPG nebo PNG, automaticky na šířku 1200 px.",
+      "imageError": "Obrázek se nepodařilo nahrát. Zkuste JPG nebo PNG.",
+      "code": "Slevový kód (nepovinné)",
+      "codeNone": "Bez kódu",
+      "codeHint": "Zobrazí se v e-mailu jako zvýrazněný rámeček se slevou a datem platnosti.",
+      "codesNone": "Zatím žádné aktivní kódy: vytvořte je v Ceník → Slevy."
     },
     "importButton": "Importovat klienty",
     "edit": {
@@ -3129,7 +3147,9 @@
         "email_invalid": "Tento e-mail nevypadá správně.",
         "too_long": "Některé pole je příliš dlouhé.",
         "failed": "Nepodařilo se uložit. Zkuste to znovu."
-      }
+      },
+      "firstName": "Jméno",
+      "lastName": "Příjmení"
     },
     "filter": {
       "label": "Zobrazit",
@@ -3145,8 +3165,10 @@
         "noPhone": "Klienti bez telefonního čísla, A–Z. Doplňte přes ✎.",
         "sharedPhone": "Výplňové číslo (+421 000 000 000) nebo číslo, které má více klientů, vedle sebe. Opravte číslo přes ✎, nebo otevřete duplikát a slučte ho.",
         "blocked": "Klienti označení „nepronajímat / nekontaktovat“. Jejich žádosti nelze potvrdit.",
-        "family": "Přátelé a rodina: jejich rezervace jsou zvláštní dohody."
-      }
+        "family": "Přátelé a rodina: jejich rezervace jsou zvláštní dohody.",
+        "checkNames": "Jména automaticky rozdělená na jméno a příjmení, která mohou být špatně: bez příjmení nebo čtyři a více slov. Opravte přes ✎."
+      },
+      "checkNames": "Zkontrolovat jména"
     }
   },
   "staffCustomerDetail": {
@@ -3270,7 +3292,9 @@
           "invalid_input": "Vyberte jiného klienta.",
           "has_bookings": "Tento klient má rezervace: slučte ho."
         }
-      }
+      },
+      "firstName": "Jméno",
+      "lastName": "Příjmení"
     }
   },
   "guestFeedback": {
@@ -3455,7 +3479,8 @@
         "extras_rules": "Některé zvolené doplňky nelze rezervovat společně. Zkontrolujte výběr.",
         "min_stay": "Termín je kratší než minimální pobyt. Vyberte prosím delší termín.",
         "payment_unavailable": "Online platba teď není dostupná. Termíny vám držíme 30 minut: zkuste to pak znovu, nebo rezervujte přímo u půjčovny.",
-        "location_invalid": "Vyberte prosím znovu místo převzetí a vrácení."
+        "location_invalid": "Vyberte prosím znovu místo převzetí a vrácení.",
+        "invalid_phone": "Zadejte telefonní číslo s předvolbou země, např. +420 601 123 456."
       },
       "terms": {
         "accept": "Přečetl(a) jsem si a souhlasím s <link>obchodními podmínkami</link>.",
@@ -3500,7 +3525,7 @@
         "extras": "Doplňky",
         "details": "Vaše údaje"
       },
-      "addContact": "+ Přidat telefon nebo zprávu (volitelné)",
+      "addContact": "+ Přidat zprávu (nepovinné)",
       "testSuccess": "Testovací žádost uložena. V Žádostech je označena TEST a neodeslaly se žádné e-maily.",
       "voucher": {
         "label": "Kód dárkového poukazu",
@@ -3526,7 +3551,22 @@
         "plain": "tento termín si můžete vyžádat jen vy."
       },
       "seePhotos": "Zobrazit fotky ({count})",
-      "hidePhotos": "Skrýt fotky"
+      "hidePhotos": "Skrýt fotky",
+      "phoneLabel": "Telefon (s předvolbou země)",
+      "phoneHelp": "Uveďte předvolbu země, např. +420 601 123 456.",
+      "whatsapp": "Na tomto čísle používám WhatsApp",
+      "firstName": "Jméno",
+      "lastName": "Příjmení",
+      "price": {
+        "free": "Zdarma",
+        "perNight": "{amount} / noc",
+        "perDay": "{amount} / den",
+        "perWeek": "{amount} / týden"
+      },
+      "whatsIncludedPhotos": "Co je zahrnuto · {count, plural, one {# fotka} few {# fotky} other {# fotek}}",
+      "onlyIn": "Jen v balíčku {name}",
+      "photoPrev": "Předchozí fotka",
+      "photoNext": "Další fotka"
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
     "pickReturn": "Teď klepněte na datum vrácení.",
@@ -3598,13 +3638,16 @@
       "pickup": "Převzetí v",
       "return": "Vrácení v"
     },
-    "pickStart": "Klepněte na den vyzvednutí a pak na den vrácení.",
+    "pickStart": "Klepněte na den vyzvednutí: vybereme nejkratší možný pobyt. Klepnutím na pozdější den ho prodloužíte.",
     "clearDates": "Zrušit data",
     "startAgain": "Nebo klepněte na libovolný den a začněte znovu.",
     "chosenNights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
     "chosenDays": "{count, plural, one {# den} few {# dny} other {# dní}}",
     "timelinePrevWeek": "Předchozí týden",
-    "timelineNextWeek": "Další týden"
+    "timelineNextWeek": "Další týden",
+    "timelineScrollLabel": "Časová osa obsazenosti (posouvejte do strany)",
+    "autoMinHint": "Vybrali jsme nejkratší možný pobyt. Klepnutím na pozdější den ho prodloužíte.",
+    "changeHint": "Klepnutím na jiný pozdější den změníte den vrácení, klepnutím na den vyzvednutí výběr zrušíte."
   },
   "staffPricing": {
     "title": "Ceník",
@@ -4212,6 +4255,15 @@
       "perNight": "{price} za noc (nastaveno v odkazu)",
       "perDay": "{price} za den (nastaveno v odkazu)",
       "normal": "běžná cena, bez minimálního pobytu"
+    },
+    "whatsapp": "WhatsApp",
+    "noWhatsapp": "Bez WhatsAppu: e-mail nebo hovor",
+    "address": "Adresa: {address}",
+    "paymentNote": {
+      "own_invoice": "Výzva k úhradě nebyla vytvořena: je zapnuté „Faktury posíláme sami“ (Nastavení společnosti → Připomínky a zprávy → Platby hostů).",
+      "no_price": "Výzva k úhradě nebyla vytvořena: rezervace nemá cenu. Doplňte cenu v rezervaci a tam pošlete výzvu k první platbě.",
+      "failed": "Výzvu k první platbě se nepodařilo vytvořit. Vytvořte ji v rezervaci (Platby).",
+      "not_emailed": "Výzva k první platbě je vytvořená, ale nebyla poslána e-mailem (e-mail s výzvou k platbě je vypnutý nebo chybí e-mail hosta)."
     }
   },
   "staffNotifications": {
@@ -5728,7 +5780,11 @@
   },
   "offerEmail": {
     "footer": "Tento e-mail dostáváte, protože jste si pronajali obytný vůz od {company}.",
-    "unsubscribe": "Odhlásit se z nabídek"
+    "unsubscribe": "Odhlásit se z nabídek",
+    "codeLabel": "Váš slevový kód",
+    "codePercent": "Sleva {value} % z pronájmu",
+    "codeAmount": "Sleva {amount} z pronájmu",
+    "codeUntil": "Platí do {date}"
   },
   "unsubscribe": {
     "title": "Odhlásit se z nabídek?",
@@ -6162,6 +6218,7 @@
     "customRequest": "Jiná částka…",
     "sendRequest": "Poslat výzvu",
     "requestSent": "Výzva k úhradě byla poslána hostovi.",
+    "requestNotEmailed": "Výzva k úhradě je přidaná. Hostovi nebyla poslána e-mailem: e-mail s výzvou k platbě je vypnutý nebo rezervace nemá e-mailovou adresu. Platební údaje pošlete hostovi sami.",
     "nothingNew": "Podle vašich podmínek není co nového vyžádat.",
     "saved": "Uloženo.",
     "receivedOk": "Označeno jako přijaté. Host dostal poděkování.",
@@ -7588,5 +7645,53 @@
   "holdTime": {
     "hours": "{n} hodin",
     "days": "{n} dní"
+  },
+  "emailSender": {
+    "title": "Posílat e-maily z vlastní adresy",
+    "help": "E-maily hostům a nabídky chodí z adresy {platform} s názvem vaší firmy, dokud zde nenastavíte vlastní adresu. Po ověření domény budou chodit z vaší adresy.",
+    "address": "Vaše e-mailová adresa",
+    "save": "Uložit adresu",
+    "status": {
+      "pending": "Čeká se na doménu: přidejte záznamy níže u firmy, která spravuje {domain}, a klikněte na Ověřit. Může to trvat od pár minut po pár hodin.",
+      "verified": "Ověřeno: e-maily hostům a nabídky nyní chodí z adresy {address}.",
+      "failed": "Ověření selhalo: porovnejte záznamy níže s těmi, které jste přidali pro {domain}, opravte rozdíly a klikněte znovu na Ověřit."
+    },
+    "recordsHelp": "Přidejte tyto DNS záznamy pro {domain} (váš běžný e-mail funguje dál: přidávají jen subdoménu pro odesílání).",
+    "type": "Typ",
+    "name": "Název / host",
+    "value": "Hodnota",
+    "priority": "Priorita",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "verify": "Ověřit",
+    "checking": "Ověřuji…",
+    "remove": "Znovu používat {platform}",
+    "error": {
+      "invalid_address": "Zadejte celou e-mailovou adresu na vaší doméně, např. info@vasefirma.cz.",
+      "domain_taken": "Tuto doménu už používá jiný účet. Kontaktujte podporu CamperFlow.",
+      "resend_failed": "E-mailová služba neodpověděla. Zkuste to za minutu znovu.",
+      "forbidden": "Toto mohou měnit jen manažeři.",
+      "failed": "Něco se pokazilo. Zkuste to znovu."
+    }
+  },
+  "address": {
+    "heading": "Adresa",
+    "companyHeading": "Adresa firmy (sídlo)",
+    "optional": "(nepovinné)",
+    "search": "Najděte svou adresu",
+    "searchPlaceholder": "Začněte PSČ, např. 110 00",
+    "searchHelp": "Vyberte adresu ze seznamu nebo ji napište níže.",
+    "searching": "Hledáme…",
+    "noHits": "Nic jsme nenašli. Napište adresu níže.",
+    "street": "Ulice a číslo",
+    "postalCode": "PSČ",
+    "city": "Obec / město",
+    "country": "Země",
+    "required": "Zadejte prosím adresu (ulici a obec).",
+    "companyFind": "Vyplnit podle IČO",
+    "companyFinding": "Hledáme…",
+    "companyFound": "Vyplněno z obchodního rejstříku. Zkontrolujte prosím údaje.",
+    "companyNotFound": "Toto IČO jsme nenašli. Napište prosím údaje.",
+    "icoInvalid": "IČO má 8 číslic."
   }
 }

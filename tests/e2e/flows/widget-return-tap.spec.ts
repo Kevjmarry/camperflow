@@ -1,10 +1,11 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { freeRun } from '../fixtures/widget-days';
 
-// Widget (Epic, 2026-12-13): tapping a day no longer scrolls away from the calendar. The first tap
-// fills the pickup date quietly and says "Now tap your return date"; the second tap fills the
-// return date and opens the form. Nothing is sent. Alpine demo companies only; the widget
+// Widget calendar taps (Epic 2026-12-13, Kevin 2026-12-23): tapping never scrolls away from the
+// calendar. A pickup tap chooses the minimum stay at once and opens the form in place; later taps
+// extend the trip; a mouse previews it. Nothing is sent. Alpine demo companies only; the widget
 // settings it switches on are put back afterwards.
 
 const LOCALE = 'en';
@@ -44,55 +45,64 @@ test.afterAll(async () => {
   if (seededRateId) await db.from('vehicle_rates').delete().eq('id', seededRateId).eq('company_id', DEMO_COMPANY_ID);
 });
 
-/** Two free future days (three months shown at once; pages forward past closed or booked months). */
-async function freeDays(page: Page): Promise<[string, string]> {
-  const shown = () => page.getByTestId('widget-day').evaluateAll((els) => {
-    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-    return els.filter((e) => (e as HTMLElement).style.cursor === 'pointer' && (e.getAttribute('data-date') ?? '') > tomorrow)
-      .map((e) => e.getAttribute('data-date')!);
-  });
-  let days = await shown();
-  const next = page.getByTestId('widget-month-next');
-  for (let i = 0; i < 12 && days.length < 2 && (await next.count()) && (await next.isEnabled()); i++) {
-    await next.click();
-    days = await shown();
-  }
-  expect(days.length, 'two free days within the booking window').toBeGreaterThanOrEqual(2);
-  return [days[0], days[1]];
-}
-
-test('first tap fills the pickup date without scrolling; second tap fills the return date and opens the form', async ({ page }) => {
+test('a pickup tap chooses the minimum stay and opens the form in place; later taps extend, never below the minimum', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); // month calendar (phone view)
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleId}`);
   await expect(page.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
-  const [from, to] = await freeDays(page);
+  const run = await freeRun(page);
+  const from = run[0];
 
   const day = (d: string) => page.locator(`[data-testid="widget-day"][data-date="${d}"]`);
   await day(from).scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
   await day(from).click();
-  await expect(page.getByTestId('widget-pick-return')).toBeVisible();
-  await expect(page.getByTestId('widget-pick-return')).toHaveText('Now tap your return date.');
-  await expect(page.locator('#wf-pickup')).toBeHidden(); // form still closed: the calendar stays in view
+  // Both days chosen at once: the shortest stay the price list allows; the form opens with the price.
+  await expect(page.locator('#wf-pickup')).toBeVisible();
   await expect(page.locator('#wf-pickup')).toHaveValue(from);
+  const minReturn = await page.locator('#wf-return').inputValue();
+  expect(minReturn > from, `return ${minReturn} after pickup ${from}`).toBe(true);
+  await expect(day(minReturn)).toHaveAttribute('data-selected', 'return');
+  await expect(page.getByTestId('widget-start-again')).toHaveText('Shortest stay chosen. Tap a later day for a longer trip.');
+  await expect(page.getByTestId('widget-pick-return')).toHaveCount(0);
   await page.waitForTimeout(400); // a smooth scroll would have started by now
   expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(5);
-  await expect(day(to)).toBeInViewport();
 
-  await day(to).click();
-  await expect(page.getByTestId('widget-pick-return')).toHaveCount(0);
-  await expect(page.locator('#wf-pickup')).toBeVisible();
-  await expect(page.locator('#wf-pickup')).toHaveValue(from);
-  await expect(page.locator('#wf-return')).toHaveValue(to);
+  // A later day extends the trip.
+  const later = run.find((d) => d > minReturn)!;
+  await day(later).click();
+  await expect(page.locator('#wf-return')).toHaveValue(later);
+  await expect(page.getByTestId('widget-start-again')).toHaveText('Tap another later day to change the return day, or the pickup day to clear.');
+
+  // A day inside the minimum gives the minimum back, not a shorter stay.
+  if (run[1] < minReturn) {
+    await day(run[1]).click();
+    await expect(page.locator('#wf-return')).toHaveValue(minReturn);
+  }
 });
 
-test('"Request booking" after the first tap opens the form with the pickup date filled in', async ({ page }) => {
+test('mouse: hovering a later day previews the longer trip; the clear chip sits above the calendar', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'hover is for mouse screens');
+  await page.setViewportSize({ width: 600, height: 900 }); // month calendar with a mouse (one van wider = timeline)
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleId}`);
   await expect(page.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
-  const [from] = await freeDays(page);
-  await page.locator(`[data-testid="widget-day"][data-date="${from}"]`).click();
-  await page.getByRole('button', { name: 'Request booking' }).first().click();
-  await expect(page.locator('#wf-pickup')).toBeVisible();
-  await expect(page.locator('#wf-pickup')).toHaveValue(from);
+  await expect(page.getByTestId('widget-clear-dates')).toHaveCount(0);
+  const run = await freeRun(page);
+  const day = (d: string) => page.locator(`[data-testid="widget-day"][data-date="${d}"]`);
+  await day(run[0]).click();
+  const minReturn = await page.locator('#wf-return').inputValue();
+  const later = run.find((d) => d > minReturn)!;
+  await day(later).hover();
+  await expect(day(later)).toHaveAttribute('data-selected', 'preview');
+  await page.mouse.move(0, 0);
+  await expect(day(later)).not.toHaveAttribute('data-selected', 'preview');
+
+  const chip = page.getByTestId('widget-clear-dates');
+  await expect(chip).toContainText('Clear dates');
+  const chipBox = (await chip.boundingBox())!;
+  const monthsBox = (await page.getByTestId('widget-months').boundingBox())!;
+  expect(chipBox.y + chipBox.height).toBeLessThanOrEqual(monthsBox.y + 1); // in the bar above the months
+  await chip.click();
+  await expect(page.getByTestId('widget-clear-dates')).toHaveCount(0);
   await expect(page.locator('#wf-return')).toHaveValue('');
 });
 

@@ -24,13 +24,13 @@
   /* Text Colors */
   --text: 15 23 42;
   --text-secondary: 71 85 105;
-  --muted: 100 116 139;
+  --muted: 94 107 128; /* a11y: 4.5:1 on light tints */
   
   /* State Colors */
-  --success: 34 197 94;
-  --warning: 251 146 60;
-  --error: 239 68 68;
-  --danger: 220 38 38;
+  --success: 22 101 52; /* a11y: #166534, 4.5:1+ as text on its own 0.12 tint (#15803d was 4.27) */
+  --warning: 154 52 18; /* a11y: #9a3412, readable as text on its light tints too */
+  --error: 185 28 28; /* a11y */
+  --danger: 185 28 28; /* a11y */
   
   /* Spacing */
   --space-1: 4px;
@@ -61,8 +61,8 @@
 
 /* Staff zone: CamperFlow brand always fixed, tenant theme cannot bleed in */
 [data-zone="staff"] {
-  --brand: 59 130 246;        /* #3b82f6 */
-  --brand-hover: 39 110 226;  /* adjustBrightness(primary, -20) */
+  --brand: 37 99 235;         /* #2563eb (blue-600: white text passes WCAG AA) */
+  --brand-hover: 29 78 216;   /* #1d4ed8 */
   --brand-light: 219 234 254; /* blue-100 #dbeafe */
   --brand-2: 139 92 246;      /* #8b5cf6 */
   --accent: 16 185 129;       /* #10b981 */

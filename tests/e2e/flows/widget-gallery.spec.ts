@@ -62,6 +62,16 @@ test.beforeAll(async () => {
   vehicleId = (await vq).data![0].id as string;
   expect((await db.from('company_settings').update({ widget_public_enabled: true, booking_requests_enabled: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
 
+  // Leftovers of an earlier run that stopped before its clean-up (Kevin saw one in the demo widget,
+  // 2026-12-23): remove them first. Runs in one company are serial, so none of these is live.
+  const oldCharges = ((await db.from('booking_charges').select('id').eq('company_id', DEMO_COMPANY_ID)
+    .like('name_i18n->>en', 'E2E-GALLERY-%')).data ?? []).map((r) => r.id as string);
+  if (oldCharges.length) {
+    await db.from('booking_package_items').delete().eq('company_id', DEMO_COMPANY_ID).in('package_id', oldCharges);
+    await db.from('booking_charges').delete().eq('company_id', DEMO_COMPANY_ID).in('id', oldCharges);
+  }
+  await db.from('extras').delete().eq('company_id', DEMO_COMPANY_ID).like('name_i18n->>en', 'E2E-GALLERY-%');
+
   const b = await db.from('extras').insert({
     company_id: DEMO_COMPANY_ID, item_type: 'counted', name_i18n: { en: `E2E-GALLERY-bed-${RUN}` }, on_checklist: false,
   }).select('id').single();
@@ -125,7 +135,7 @@ test('database: gallery limits (8 photos, own folder, caption languages and leng
   expect((await upd('booking_charges', pkg, [])).error).toBeNull();
 });
 
-test('widget: no gallery shows nothing new; with one, "See photos" opens a row with captions', async ({ page }) => {
+test('widget: no gallery shows nothing new; a package gallery is inside its one "What\'s included" link; an extra\'s opens with "See photos"', async ({ page }) => {
   const { data, error } = await db.rpc('get_widget_request_options', { p_company_id: DEMO_COMPANY_ID });
   expect(error).toBeNull();
   type Opts = { packages: { id: string; gallery?: unknown[] }[]; extras: { catalog_extra_id: string; gallery?: unknown[] }[] };
@@ -134,7 +144,7 @@ test('widget: no gallery shows nothing new; with one, "See photos" opens a row w
   expect(before.extras.find((x) => x.catalog_extra_id === bed)!.gallery).toEqual([]);
 
   await openExtrasStep(page);
-  await expect(page.getByTestId(`package-gallery-${pkg}-toggle`)).toHaveCount(0);
+  await expect(page.getByTestId(`package-included-${pkg}`)).toHaveCount(0);
   await expect(page.getByTestId(`extra-gallery-${bed}-toggle`)).toHaveCount(0);
 
   const p1 = await addPhoto('p1'), p2 = await addPhoto('p2'), x1 = await addPhoto('x1');
@@ -143,18 +153,27 @@ test('widget: no gallery shows nothing new; with one, "See photos" opens a row w
   ] }).eq('company_id', DEMO_COMPANY_ID).eq('id', pkg)).error).toBeNull();
   expect((await db.from('extras').update({ gallery: [{ path: x1 }] }).eq('company_id', DEMO_COMPANY_ID).eq('id', bed)).error).toBeNull();
 
+  await page.setViewportSize({ width: 390, height: 844 }); // phone width: the photos don't all fit, so the ‹ › buttons show
   await openExtrasStep(page);
-  const toggle = page.getByTestId(`package-gallery-${pkg}-toggle`);
-  await expect(toggle).toHaveText('See photos (2)');
+  // Kevin 2026-12-23: one link for the package, "What's included · 2 photos" (no separate "See photos").
+  await expect(page.getByTestId(`package-gallery-${pkg}-toggle`)).toHaveCount(0);
+  const toggle = page.getByTestId(`package-included-${pkg}`);
+  await expect(toggle).toHaveText("What's included · 2 photos");
   await toggle.click();
   const row = page.getByTestId(`package-gallery-${pkg}`);
   await expect(row.getByTestId(`package-gallery-${pkg}-photo`)).toHaveCount(2);
   await expect(row.locator('img').first()).toHaveAttribute('src', /extra-photos/);
   await expect(row.getByTestId(`package-gallery-${pkg}-caption`)).toHaveText(`Lake view ${RUN}`);
+  // Visible ‹ › buttons and a count (Cowork 2026-12-23).
+  await expect(page.getByTestId(`package-gallery-${pkg}-count`)).toHaveText('1 / 2');
+  await expect(page.getByTestId(`package-gallery-${pkg}-prev`)).toBeDisabled();
+  await page.getByTestId(`package-gallery-${pkg}-next`).click();
+  await expect(page.getByTestId(`package-gallery-${pkg}-count`)).toHaveText('2 / 2', { timeout: 10_000 });
+  await expect(page.getByTestId(`package-gallery-${pkg}-next`)).toBeDisabled();
   await expect(page.getByTestId(`package-${pkg}`)).not.toBeChecked();
   // The row stays inside the form: no sideways page scroll.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-  await expect(toggle).toHaveText('Hide photos');
+  await expect(toggle).toHaveText('Hide what’s included');
   await toggle.click();
   await expect(row).toHaveCount(0);
 
@@ -196,9 +215,22 @@ test('managers add, caption, reorder and remove gallery photos on the Pricing pa
   const langs = Object.entries((await read())[0].caption_i18n ?? {}).filter(([, v]) => !!v).map(([l]) => l);
   expect(langs.length).toBeGreaterThanOrEqual(1);
 
+  // Two captions typed straight after each other (each waits for its translation) both stay saved
+  // (Cowork lost captions this way, 2026-12-23).
+  const caps = ed.getByTestId('gallery-caption');
+  await caps.nth(1).fill(`Projector ${RUN}`);
+  await caps.nth(1).blur();
+  await caps.nth(0).fill(`Starlink dish ${RUN}`);
+  await caps.nth(0).blur();
+  await expect.poll(async () => (await read()).map((g) => g.caption_i18n?.en ?? ''), { timeout: 30_000 })
+    .toEqual([`Starlink dish ${RUN}`, `Projector ${RUN}`]);
+
   // Move the captioned photo down, then remove the other one.
   await ed.getByTestId('gallery-down').first().click();
   await expect.poll(async () => (await read())[1].path, { timeout: 20_000 }).toBe(first[0].path);
+  // Wait until the editor shows the new order too (the other photo, with its caption, is first now).
+  await expect(ed.getByTestId('gallery-caption').first()).toHaveValue(`Projector ${RUN}`, { timeout: 20_000 });
+  await expect(ed.getByTestId('gallery-remove').first()).toBeEnabled();
   await ed.getByTestId('gallery-remove').first().click();
   await expect(ed).toHaveAttribute('data-count', '1', { timeout: 20_000 });
   expect((await read()).map((g) => g.path)).toEqual([first[0].path]);

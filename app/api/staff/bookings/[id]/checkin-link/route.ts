@@ -59,7 +59,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     pickupDate,
     url: checkinUrl(request.nextUrl.origin, locale, booking.booking_number, booking.guest_access_token),
   }, { subject: own.subject, body: own.body, text: own.text })
-  const resend = emailClient()
+  const resend = emailClient(booking.company_id)
   const result = await resend.emails.send({
     from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io',
     to: booking.customer_email,

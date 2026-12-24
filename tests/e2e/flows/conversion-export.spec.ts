@@ -115,7 +115,7 @@ test('a confirmed request from a Google ad click lands in the Google Ads file; t
   const res = await page.request.post('/api/widget/request', {
     data: {
       companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: iso(BASE), returnDate: iso(BASE + 4 * DAY),
-      name: GUEST, email: `delivered+export-${RUN}@resend.dev`, phone: '', message: '', locale: LOCALE,
+      name: GUEST, email: `delivered+export-${RUN}@resend.dev`, phone: '+421900123456', message: '', locale: LOCALE,
       extras: {}, packageId: null, adults: 2, children: 0, packageSkip: [], website: '', startedAt: Date.now() - 10_000,
       termsDocumentId: await demoTermsId(db), rebookCode: null, attribution: { gclid: GCLID, utm_source: 'google', utm_campaign: 'e2e' },
     },

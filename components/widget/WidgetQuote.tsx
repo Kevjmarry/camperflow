@@ -103,7 +103,7 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
           </div>
         ) : null
       })()}
-      <div style={{ fontSize: 12, color: '#888' }}>{t('note')}</div>
+      <div style={{ fontSize: 12, color: '#666' }}>{t('note')}</div>
     </div>
   )
 }

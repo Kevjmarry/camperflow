@@ -59,11 +59,11 @@ test('month centred and bigger, week buttons move 7 days and switch off at the e
   await expect(prev).toHaveAttribute('aria-label', 'Previous week');
   await expect(next).toHaveAttribute('aria-label', 'Next week');
 
-  // Day numbers: 12 px (13 px for today / chosen).
+  // Day numbers: 14 px (16 px for today / chosen), made bigger after the Cowork check (b79ab42).
   const sizes = await page.getByTestId('widget-timeline').evaluate((el) =>
     [...el.querySelectorAll('div')].filter((d) => /^\d{1,2}$/.test(d.textContent ?? '') && d.children.length === 0).slice(0, 20).map((d) => getComputedStyle(d).fontSize));
   expect(sizes.length).toBeGreaterThan(5);
-  for (const s of sizes) expect(['12px', '13px']).toContain(s);
+  for (const s of sizes) expect(['14px', '16px']).toContain(s);
 
   // One week forward and back.
   const before = await scrollLeft(page);

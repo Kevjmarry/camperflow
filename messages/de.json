@@ -829,7 +829,8 @@
         "noneInWindow": "Keine Buchungen in diesem Zeitraum.",
         "openNearest": "Buchung {number} öffnen ({date}) →",
         "requestLabel": "Anfrage · {name}",
-        "requestTitle": "{name}\n{from} → {to}\nAnfrage hält die Daten noch {hours} Std. Klicken öffnet Anfragen."
+        "requestTitle": "{name}\n{from} → {to}\nAnfrage hält die Daten noch {hours} Std. Klicken öffnet Anfragen.",
+        "scrollLabel": "Fahrzeug-Zeitleiste (seitlich scrollen)"
       },
       "demoMode": {
         "banner": "Demo-Modus – nur Beispieldaten"
@@ -1043,7 +1044,11 @@
             "electricPaddleBoardPump": "Elektrische Paddleboard-Pumpe"
           },
           "agreedPriceOptional": "Vereinbarter Preis (optional)",
-          "agreedPriceHelp": "Der mit dem Gast vereinbarte Preis für die ganze Buchung. Leer lassen, um Ihre Preisliste zu verwenden."
+          "agreedPriceHelp": "Der mit dem Gast vereinbarte Preis für die ganze Buchung. Leer lassen, um Ihre Preisliste zu verwenden.",
+          "firstName": "Vorname",
+          "lastName": "Nachname",
+          "phoneHelp": "Mit Ländervorwahl, z. B. +421 900 123 456.",
+          "whatsapp": "Der Gast nutzt WhatsApp unter dieser Nummer"
         },
         "vehicle": {
           "unassigned": "Nicht zugewiesen",
@@ -1057,7 +1062,7 @@
         "statusHelper": "Anfangsstatus der Buchung wählen",
         "placeholders": {
           "fullName": "Vollständiger Name",
-          "phone": "+49 123 4567890",
+          "phone": "+421 900 123 456",
           "email": "email@beispiel.de",
           "notes": "Zusätzliche Informationen hinzufügen..."
         },
@@ -1075,7 +1080,9 @@
           "returnAfterPickup": "Das Rückgabedatum muss nach dem Abholdatum liegen",
           "vehicleUnavailable": "Buchung kann nicht erstellt werden: Fahrzeug ist für den ausgewählten Zeitraum nicht verfügbar",
           "createFailed": "Buchung konnte nicht erstellt werden",
-          "agreedPriceInvalid": "Geben Sie den vereinbarten Preis als Zahl ein, z. B. 1250 oder 1250,50."
+          "agreedPriceInvalid": "Geben Sie den vereinbarten Preis als Zahl ein, z. B. 1250 oder 1250,50.",
+          "customerLastNameRequired": "Nachname ist erforderlich",
+          "phoneCountryCode": "Telefonnummer mit Ländervorwahl eingeben, z. B. +421 900 123 456."
         },
         "dncWarning": "Ein Kunde mit dieser E-Mail oder Telefonnummer ist als „nicht vermieten / nicht kontaktieren“ markiert.",
         "familyNote": "Freunde & Familie: Diese Buchung wird eine Sondervereinbarung (beginnt bei 0; ein Manager kann einen reduzierten Preis festlegen; zur Zahlung wird nichts automatisch verschickt).",
@@ -3113,7 +3120,18 @@
         "invalid": "Bitte Betreff und Nachricht ausfüllen.",
         "failed": "Etwas ist schiefgelaufen. Es wurde nichts gesendet; bitte erneut versuchen."
       },
-      "cannotPick": "Hat Angebote abbestellt oder ist als „nicht kontaktieren“ markiert"
+      "cannotPick": "Hat Angebote abbestellt oder ist als „nicht kontaktieren“ markiert",
+      "language": "Sprache der E-Mail",
+      "image": "Bild (optional)",
+      "imageAdd": "Bild hinzufügen",
+      "imageRemove": "Bild entfernen",
+      "imageUploading": "Wird hochgeladen…",
+      "imageHint": "Wird oben in der E-Mail angezeigt. JPG oder PNG, automatisch 1200 px breit.",
+      "imageError": "Das Bild konnte nicht hochgeladen werden. Versuchen Sie JPG oder PNG.",
+      "code": "Rabattcode (optional)",
+      "codeNone": "Kein Code",
+      "codeHint": "Wird in der E-Mail als hervorgehobenes Feld mit Rabatt und Ablaufdatum angezeigt.",
+      "codesNone": "Noch keine aktiven Codes: Legen Sie einen unter Preise → Rabatte an."
     },
     "importButton": "Kunden importieren",
     "edit": {
@@ -3129,7 +3147,9 @@
         "email_invalid": "Diese E-Mail sieht nicht richtig aus.",
         "too_long": "Ein Feld ist zu lang.",
         "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
-      }
+      },
+      "firstName": "Vorname",
+      "lastName": "Nachname"
     },
     "filter": {
       "label": "Anzeigen",
@@ -3145,8 +3165,10 @@
         "noPhone": "Kunden ohne Telefonnummer, A–Z. Mit ✎ ergänzen.",
         "sharedPhone": "Eine Platzhalter-Nummer (+421 000 000 000) oder eine Nummer, die mehrere Kunden haben, nebeneinander. Nummer mit ✎ korrigieren oder das Duplikat öffnen und zusammenführen.",
         "blocked": "Kunden mit „Nicht vermieten / nicht kontaktieren“. Ihre Anfragen können nicht bestätigt werden.",
-        "family": "Freunde & Familie: Ihre Buchungen sind Sondervereinbarungen."
-      }
+        "family": "Freunde & Familie: Ihre Buchungen sind Sondervereinbarungen.",
+        "checkNames": "Automatisch in Vor- und Nachname geteilte Namen, die falsch sein können: ohne Nachnamen oder vier und mehr Wörter. Mit ✎ korrigieren."
+      },
+      "checkNames": "Namen prüfen"
     }
   },
   "staffCustomerDetail": {
@@ -3270,7 +3292,9 @@
           "invalid_input": "Bitte einen anderen Kunden wählen.",
           "has_bookings": "Dieser Kunde hat Buchungen: bitte zusammenführen."
         }
-      }
+      },
+      "firstName": "Vorname",
+      "lastName": "Nachname"
     }
   },
   "guestFeedback": {
@@ -3455,7 +3479,8 @@
         "extras_rules": "Einige gewählte Extras können nicht zusammen gebucht werden. Bitte prüfen Sie Ihre Auswahl.",
         "min_stay": "Der Zeitraum ist kürzer als der Mindestaufenthalt. Bitte wählen Sie einen längeren Zeitraum.",
         "payment_unavailable": "Online-Zahlung ist gerade nicht verfügbar. Ihre Termine bleiben 30 Minuten für Sie reserviert: Versuchen Sie es danach erneut oder buchen Sie direkt beim Vermieter.",
-        "location_invalid": "Bitte wählen Sie Abhol- und Rückgabeort erneut."
+        "location_invalid": "Bitte wählen Sie Abhol- und Rückgabeort erneut.",
+        "invalid_phone": "Bitte geben Sie Ihre Telefonnummer mit Ländervorwahl an, z. B. +49 151 1234567."
       },
       "terms": {
         "accept": "Ich habe die <link>AGB</link> gelesen und akzeptiere sie.",
@@ -3500,7 +3525,7 @@
         "extras": "Extras",
         "details": "Ihre Angaben"
       },
-      "addContact": "+ Telefonnummer oder Nachricht hinzufügen (optional)",
+      "addContact": "+ Nachricht hinzufügen (optional)",
       "testSuccess": "Testanfrage gespeichert. Sie ist in Anfragen als TEST markiert, es wurden keine E-Mails gesendet.",
       "voucher": {
         "label": "Gutscheincode",
@@ -3526,7 +3551,22 @@
         "plain": "diese Daten können nur Sie anfragen."
       },
       "seePhotos": "Fotos ansehen ({count})",
-      "hidePhotos": "Fotos ausblenden"
+      "hidePhotos": "Fotos ausblenden",
+      "phoneLabel": "Telefon (mit Ländervorwahl)",
+      "phoneHelp": "Bitte mit Ländervorwahl, z. B. +49 151 1234567.",
+      "whatsapp": "Ich nutze WhatsApp unter dieser Nummer",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "price": {
+        "free": "Kostenlos",
+        "perNight": "{amount} / Nacht",
+        "perDay": "{amount} / Tag",
+        "perWeek": "{amount} / Woche"
+      },
+      "whatsIncludedPhotos": "Was ist enthalten · {count, plural, one {# Foto} other {# Fotos}}",
+      "onlyIn": "Nur in {name}",
+      "photoPrev": "Vorheriges Foto",
+      "photoNext": "Nächstes Foto"
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",
@@ -3598,13 +3638,16 @@
       "pickup": "Abholung in",
       "return": "Rückgabe in"
     },
-    "pickStart": "Tippen Sie auf den Abholtag und dann auf den Rückgabetag.",
+    "pickStart": "Tippen Sie auf den Abholtag: Der kürzeste Aufenthalt wird für Sie gewählt. Ein späterer Tag verlängert die Reise.",
     "clearDates": "Daten löschen",
     "startAgain": "Oder tippen Sie auf einen beliebigen Tag, um neu zu beginnen.",
     "chosenNights": "{count, plural, one {# Nacht} other {# Nächte}}",
     "chosenDays": "{count, plural, one {# Tag} other {# Tage}}",
     "timelinePrevWeek": "Vorherige Woche",
-    "timelineNextWeek": "Nächste Woche"
+    "timelineNextWeek": "Nächste Woche",
+    "timelineScrollLabel": "Verfügbarkeits-Zeitleiste (seitlich scrollen)",
+    "autoMinHint": "Kürzester Aufenthalt gewählt. Tippen Sie auf einen späteren Tag für eine längere Reise.",
+    "changeHint": "Tippen Sie auf einen anderen späteren Tag, um den Rückgabetag zu ändern, oder auf den Abholtag, um die Auswahl zu löschen."
   },
   "staffPricing": {
     "title": "Preise",
@@ -4212,6 +4255,15 @@
       "perNight": "{price} pro Nacht (im Link festgelegt)",
       "perDay": "{price} pro Tag (im Link festgelegt)",
       "normal": "normaler Preis, ohne Mindestaufenthalt"
+    },
+    "whatsapp": "WhatsApp",
+    "noWhatsapp": "Kein WhatsApp: E-Mail oder Anruf",
+    "address": "Adresse: {address}",
+    "paymentNote": {
+      "own_invoice": "Es wurde keine Zahlungsaufforderung erstellt: „Wir senden eigene Rechnungen“ ist eingeschaltet (Firmeneinstellungen → Erinnerungen & Nachrichten → Gastzahlungen).",
+      "no_price": "Es wurde keine Zahlungsaufforderung erstellt: Die Buchung hat keinen Preis. Tragen Sie den Preis in der Buchung ein und fordern Sie dort die erste Zahlung an.",
+      "failed": "Die erste Zahlungsaufforderung konnte nicht erstellt werden. Erstellen Sie sie in der Buchung (Zahlungen).",
+      "not_emailed": "Die erste Zahlungsaufforderung wurde erstellt, aber nicht per E-Mail gesendet (die E-Mail zur Zahlungsaufforderung ist ausgeschaltet oder es gibt keine Gast-E-Mail)."
     }
   },
   "staffNotifications": {
@@ -5728,7 +5780,11 @@
   },
   "offerEmail": {
     "footer": "Sie erhalten diese E-Mail, weil Sie bei {company} ein Wohnmobil gemietet haben.",
-    "unsubscribe": "Von Angeboten abmelden"
+    "unsubscribe": "Von Angeboten abmelden",
+    "codeLabel": "Ihr Rabattcode",
+    "codePercent": "{value} % Rabatt auf Ihre Miete",
+    "codeAmount": "{amount} Rabatt auf Ihre Miete",
+    "codeUntil": "Gültig bis {date}"
   },
   "unsubscribe": {
     "title": "Von Angeboten abmelden?",
@@ -6162,6 +6218,7 @@
     "customRequest": "Anderer Betrag…",
     "sendRequest": "Aufforderung senden",
     "requestSent": "Zahlungsaufforderung an den Gast gesendet.",
+    "requestNotEmailed": "Zahlungsaufforderung hinzugefügt. Sie wurde dem Gast nicht per E-Mail gesendet: Die E-Mail zur Zahlungsaufforderung ist ausgeschaltet oder die Buchung hat keine E-Mail-Adresse. Senden Sie dem Gast die Zahlungsdaten selbst.",
     "nothingNew": "Nach Ihren Bedingungen ist nichts Neues anzufordern.",
     "saved": "Gespeichert.",
     "receivedOk": "Als erhalten markiert. Der Gast hat eine Bestätigung bekommen.",
@@ -7588,5 +7645,53 @@
   "holdTime": {
     "hours": "{n} Stunden",
     "days": "{n} Tage"
+  },
+  "emailSender": {
+    "title": "E-Mails von der eigenen Adresse senden",
+    "help": "Gäste-E-Mails und Angebote kommen von {platform} mit Ihrem Firmennamen, bis Sie hier Ihre eigene Adresse einrichten. Sobald Ihre Domain bestätigt ist, kommen sie von Ihrer Adresse.",
+    "address": "Ihre E-Mail-Adresse",
+    "save": "Adresse speichern",
+    "status": {
+      "pending": "Warten auf Ihre Domain: Fügen Sie die Einträge unten beim Anbieter von {domain} hinzu und klicken Sie auf Prüfen. Das kann einige Minuten bis einige Stunden dauern.",
+      "verified": "Bestätigt: Gäste-E-Mails und Angebote kommen jetzt von {address}.",
+      "failed": "Die Prüfung ist fehlgeschlagen: Vergleichen Sie die Einträge unten mit denen für {domain}, korrigieren Sie Abweichungen und klicken Sie erneut auf Prüfen."
+    },
+    "recordsHelp": "Fügen Sie diese DNS-Einträge für {domain} hinzu (Ihre normale E-Mail funktioniert weiter: sie ergänzen nur eine Versand-Subdomain).",
+    "type": "Typ",
+    "name": "Name / Host",
+    "value": "Wert",
+    "priority": "Priorität",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "verify": "Prüfen",
+    "checking": "Prüfe…",
+    "remove": "Wieder {platform} verwenden",
+    "error": {
+      "invalid_address": "Geben Sie eine vollständige E-Mail-Adresse Ihrer eigenen Domain ein, z. B. info@ihrefirma.de.",
+      "domain_taken": "Diese Domain wird bereits von einem anderen Konto verwendet. Kontaktieren Sie den CamperFlow-Support.",
+      "resend_failed": "Der E-Mail-Dienst hat nicht geantwortet. Versuchen Sie es in einer Minute erneut.",
+      "forbidden": "Nur Manager können das ändern.",
+      "failed": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+    }
+  },
+  "address": {
+    "heading": "Adresse",
+    "companyHeading": "Firmenadresse (Sitz)",
+    "optional": "(optional)",
+    "search": "Adresse suchen",
+    "searchPlaceholder": "Mit der Postleitzahl beginnen, z. B. 1010",
+    "searchHelp": "Wählen Sie Ihre Adresse aus der Liste oder geben Sie sie unten ein.",
+    "searching": "Suche…",
+    "noHits": "Nichts gefunden. Bitte geben Sie die Adresse unten ein.",
+    "street": "Straße und Hausnummer",
+    "postalCode": "Postleitzahl",
+    "city": "Ort",
+    "country": "Land",
+    "required": "Bitte geben Sie Ihre Adresse ein (Straße und Ort).",
+    "companyFind": "Aus Firmennummer (IČO) ausfüllen",
+    "companyFinding": "Suche…",
+    "companyFound": "Aus dem Handelsregister ausgefüllt. Bitte prüfen Sie die Angaben.",
+    "companyNotFound": "Diese Firmennummer wurde nicht gefunden. Bitte geben Sie die Angaben ein.",
+    "icoInvalid": "Die Firmennummer (IČO) hat 8 Ziffern."
   }
 }

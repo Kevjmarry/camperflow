@@ -154,7 +154,7 @@ async function send(page: Page, stayToken: string | null, tag: string) {
   return page.request.post('/api/widget/request', {
     data: {
       companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: from, returnDate: plus(from, 2),
-      name: `${GUEST}-${tag}`, email: `delivered+stay-${tag}-${RUN}@resend.dev`, phone: '', message: '', locale: LOCALE,
+      name: `${GUEST}-${tag}`, email: `delivered+stay-${tag}-${RUN}@resend.dev`, phone: '+421900123456', message: '', locale: LOCALE,
       extras: {}, packageId: null, adults: 2, children: 0, packageSkip: [], website: '', startedAt: Date.now() - 10_000,
       termsDocumentId, rebookCode: null, discountCode: null, attribution: null, stayToken,
     },

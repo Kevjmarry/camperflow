@@ -829,7 +829,8 @@
         "noneInWindow": "V tomto období nie sú žiadne rezervácie.",
         "openNearest": "Otvoriť rezerváciu {number} ({date}) →",
         "requestLabel": "Žiadosť · {name}",
-        "requestTitle": "{name}\n{from} → {to}\nŽiadosť drží dátumy ešte {hours} h. Kliknite pre Žiadosti."
+        "requestTitle": "{name}\n{from} → {to}\nŽiadosť drží dátumy ešte {hours} h. Kliknite pre Žiadosti.",
+        "scrollLabel": "Časová os vozidiel (posúvajte do strany)"
       },
       "demoMode": {
         "banner": "Demo mód – iba vzorové dáta"
@@ -1043,7 +1044,11 @@
             "electricPaddleBoardPump": "Elektrická pumpa na paddleboard"
           },
           "agreedPriceOptional": "Dohodnutá cena (voliteľné)",
-          "agreedPriceHelp": "Cena dohodnutá s hosťom za celú rezerváciu. Nechajte prázdne a použije sa váš cenník."
+          "agreedPriceHelp": "Cena dohodnutá s hosťom za celú rezerváciu. Nechajte prázdne a použije sa váš cenník.",
+          "firstName": "Meno",
+          "lastName": "Priezvisko",
+          "phoneHelp": "Uveďte predvoľbu krajiny, napr. +421 900 123 456.",
+          "whatsapp": "Hosť používa WhatsApp na tomto čísle"
         },
         "vehicle": {
           "unassigned": "Nepriradené",
@@ -1057,7 +1062,7 @@
         "statusHelper": "Vyberte počiatočný stav rezervácie",
         "placeholders": {
           "fullName": "Celé meno",
-          "phone": "+421 900 000 000",
+          "phone": "+421 900 123 456",
           "email": "email@example.com",
           "notes": "Pridajte akékoľvek doplňujúce informácie..."
         },
@@ -1075,7 +1080,9 @@
           "returnAfterPickup": "Dátum vrátenia musí byť po dátume prevzatia",
           "vehicleUnavailable": "Vytvorenie rezervácie zlyhalo: Vozidlo nie je dostupné pre vybrané dátumy",
           "createFailed": "Vytvorenie rezervácie zlyhalo",
-          "agreedPriceInvalid": "Zadajte dohodnutú cenu ako číslo, napr. 1250 alebo 1250,50."
+          "agreedPriceInvalid": "Zadajte dohodnutú cenu ako číslo, napr. 1250 alebo 1250,50.",
+          "customerLastNameRequired": "Priezvisko je povinné",
+          "phoneCountryCode": "Zadajte telefónne číslo s predvoľbou krajiny, napr. +421 900 123 456."
         },
         "dncWarning": "Klient s týmto e-mailom alebo telefónom je označený „neprenajímať / nekontaktovať“.",
         "familyNote": "Priatelia a rodina: táto rezervácia bude osobitná dohoda (začína na 0; manažér môže nastaviť zníženú cenu; nič o platbe sa neposiela automaticky).",
@@ -3113,7 +3120,18 @@
         "invalid": "Vyplňte predmet a správu.",
         "failed": "Niečo sa pokazilo. Nič sa neodoslalo; skúste znova."
       },
-      "cannotPick": "Odhlásil(a) sa z ponúk alebo je označený(á) „nekontaktovať“"
+      "cannotPick": "Odhlásil(a) sa z ponúk alebo je označený(á) „nekontaktovať“",
+      "language": "Jazyk e-mailu",
+      "image": "Obrázok (nepovinné)",
+      "imageAdd": "Pridať obrázok",
+      "imageRemove": "Odstrániť obrázok",
+      "imageUploading": "Nahrávam…",
+      "imageHint": "Zobrazí sa navrchu e-mailu. JPG alebo PNG, automaticky na šírku 1200 px.",
+      "imageError": "Obrázok sa nepodarilo nahrať. Skúste JPG alebo PNG.",
+      "code": "Zľavový kód (nepovinné)",
+      "codeNone": "Bez kódu",
+      "codeHint": "Zobrazí sa v e-maile ako zvýraznený rámček so zľavou a dátumom platnosti.",
+      "codesNone": "Zatiaľ žiadne aktívne kódy: vytvorte ich v Cenník → Zľavy."
     },
     "importButton": "Importovať klientov",
     "edit": {
@@ -3129,7 +3147,9 @@
         "email_invalid": "Tento e-mail nevyzerá správne.",
         "too_long": "Niektoré pole je príliš dlhé.",
         "failed": "Nepodarilo sa uložiť. Skúste znova."
-      }
+      },
+      "firstName": "Meno",
+      "lastName": "Priezvisko"
     },
     "filter": {
       "label": "Zobraziť",
@@ -3145,8 +3165,10 @@
         "noPhone": "Klienti bez telefónneho čísla, A–Z. Doplňte cez ✎.",
         "sharedPhone": "Výplňové číslo (+421 000 000 000) alebo číslo, ktoré má viac klientov, vedľa seba. Opravte číslo cez ✎, alebo otvorte duplikát a zlúčte ho.",
         "blocked": "Klienti označení „neprenajímať / nekontaktovať“. Ich žiadosti sa nedajú potvrdiť.",
-        "family": "Priatelia a rodina: ich rezervácie sú osobitné dohody."
-      }
+        "family": "Priatelia a rodina: ich rezervácie sú osobitné dohody.",
+        "checkNames": "Mená automaticky rozdelené na meno a priezvisko, ktoré môžu byť nesprávne: bez priezviska alebo štyri a viac slov. Opravte cez ✎."
+      },
+      "checkNames": "Skontrolovať mená"
     }
   },
   "staffCustomerDetail": {
@@ -3270,7 +3292,9 @@
           "invalid_input": "Vyberte iného klienta.",
           "has_bookings": "Tento klient má rezervácie: zlúčte ho."
         }
-      }
+      },
+      "firstName": "Meno",
+      "lastName": "Priezvisko"
     }
   },
   "guestFeedback": {
@@ -3455,7 +3479,8 @@
         "extras_rules": "Niektoré zvolené doplnky sa nedajú rezervovať spolu. Skontrolujte výber.",
         "min_stay": "Termín je kratší ako minimálny pobyt. Vyberte prosím dlhší termín.",
         "payment_unavailable": "Online platba teraz nie je dostupná. Termíny vám držíme 30 minút: skúste to potom znova alebo rezervujte priamo u požičovne.",
-        "location_invalid": "Vyberte prosím znova miesto prevzatia a vrátenia."
+        "location_invalid": "Vyberte prosím znova miesto prevzatia a vrátenia.",
+        "invalid_phone": "Zadajte telefónne číslo s predvoľbou krajiny, napr. +421 900 123 456."
       },
       "terms": {
         "accept": "Prečítal(a) som si a súhlasím s <link>obchodnými podmienkami</link>.",
@@ -3500,7 +3525,7 @@
         "extras": "Doplnky",
         "details": "Vaše údaje"
       },
-      "addContact": "+ Pridať telefón alebo správu (voliteľné)",
+      "addContact": "+ Pridať správu (nepovinné)",
       "testSuccess": "Testovacia žiadosť uložená. V Žiadostiach je označená TEST a neodoslali sa žiadne e-maily.",
       "voucher": {
         "label": "Kód darčekového poukazu",
@@ -3526,7 +3551,22 @@
         "plain": "tento termín si môžete vyžiadať len vy."
       },
       "seePhotos": "Pozrieť fotky ({count})",
-      "hidePhotos": "Skryť fotky"
+      "hidePhotos": "Skryť fotky",
+      "phoneLabel": "Telefón (s predvoľbou krajiny)",
+      "phoneHelp": "Uveďte predvoľbu krajiny, napr. +421 900 123 456.",
+      "whatsapp": "Na tomto čísle používam WhatsApp",
+      "firstName": "Meno",
+      "lastName": "Priezvisko",
+      "price": {
+        "free": "Zadarmo",
+        "perNight": "{amount} / noc",
+        "perDay": "{amount} / deň",
+        "perWeek": "{amount} / týždeň"
+      },
+      "whatsIncludedPhotos": "Čo je zahrnuté · {count, plural, one {# fotka} few {# fotky} other {# fotiek}}",
+      "onlyIn": "Len v balíku {name}",
+      "photoPrev": "Predchádzajúca fotka",
+      "photoNext": "Ďalšia fotka"
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",
     "pickReturn": "Teraz ťuknite na dátum vrátenia.",
@@ -3598,13 +3638,16 @@
       "pickup": "Prevzatie v",
       "return": "Vrátenie v"
     },
-    "pickStart": "Ťuknite na deň vyzdvihnutia a potom na deň vrátenia.",
+    "pickStart": "Ťuknite na deň vyzdvihnutia: vyberieme najkratší možný pobyt. Ťuknutím na neskorší deň ho predĺžite.",
     "clearDates": "Zrušiť dátumy",
     "startAgain": "Alebo ťuknite na ľubovoľný deň a začnite znova.",
     "chosenNights": "{count, plural, one {# noc} few {# noci} other {# nocí}}",
     "chosenDays": "{count, plural, one {# deň} few {# dni} other {# dní}}",
     "timelinePrevWeek": "Predchádzajúci týždeň",
-    "timelineNextWeek": "Ďalší týždeň"
+    "timelineNextWeek": "Ďalší týždeň",
+    "timelineScrollLabel": "Časová os obsadenosti (posúvajte do strany)",
+    "autoMinHint": "Vybrali sme najkratší možný pobyt. Ťuknutím na neskorší deň ho predĺžite.",
+    "changeHint": "Ťuknutím na iný neskorší deň zmeníte deň vrátenia, ťuknutím na deň vyzdvihnutia výber zrušíte."
   },
   "staffPricing": {
     "title": "Ceny",
@@ -4029,7 +4072,7 @@
   "bookingRequestEmail": {
     "subject": "Vaša žiadosť o rezerváciu – {company}",
     "greeting": "Dobrý deň, {name},",
-    "intro": "Ďakujeme za vašu žiadosť o rezerváciu u {company}. Prijali sme ju.",
+    "intro": "Ďakujeme za vašu žiadosť o rezerváciu v {company}. Prijali sme ju.",
     "vehicle": "Vozidlo",
     "pickup": "Vyzdvihnutie",
     "return": "Vrátenie",
@@ -4212,6 +4255,15 @@
       "perNight": "{price} za noc (nastavené v odkaze)",
       "perDay": "{price} za deň (nastavené v odkaze)",
       "normal": "bežná cena, bez minimálneho pobytu"
+    },
+    "whatsapp": "WhatsApp",
+    "noWhatsapp": "Bez WhatsAppu: e-mail alebo hovor",
+    "address": "Adresa: {address}",
+    "paymentNote": {
+      "own_invoice": "Výzva na úhradu nebola vytvorená: je zapnuté „Faktúry posielame sami“ (Nastavenia spoločnosti → Pripomienky a správy → Platby hostí).",
+      "no_price": "Výzva na úhradu nebola vytvorená: rezervácia nemá cenu. Doplňte cenu v rezervácii a tam pošlite výzvu na prvú platbu.",
+      "failed": "Výzvu na prvú platbu sa nepodarilo vytvoriť. Vytvorte ju v rezervácii (Platby).",
+      "not_emailed": "Výzva na prvú platbu je vytvorená, ale nebola poslaná e-mailom (e-mail s výzvou na platbu je vypnutý alebo chýba e-mail hosťa)."
     }
   },
   "staffNotifications": {
@@ -4610,7 +4662,7 @@
   "checkinEmail": {
     "subject": "Váš online check-in – {company}",
     "greeting": "Dobrý deň {name},",
-    "intro": "Ďakujeme za rezerváciu u {company} (rezervácia {booking}).",
+    "intro": "Ďakujeme za rezerváciu v {company} (rezervácia {booking}).",
     "pickup": "Prevzatie: {date}",
     "cta": "Ušetrite čas pri prevzatí a vyplňte svoje údaje online:",
     "outro": "Pri prevzatí skontrolujeme už len váš doklad totožnosti a vodičský preukaz a podpíšete nájomnú zmluvu."
@@ -5728,7 +5780,11 @@
   },
   "offerEmail": {
     "footer": "Tento e-mail dostávate, pretože ste si prenajali obytné auto od {company}.",
-    "unsubscribe": "Odhlásiť sa z ponúk"
+    "unsubscribe": "Odhlásiť sa z ponúk",
+    "codeLabel": "Váš zľavový kód",
+    "codePercent": "{value} % zľava z prenájmu",
+    "codeAmount": "{amount} zľava z prenájmu",
+    "codeUntil": "Platí do {date}"
   },
   "unsubscribe": {
     "title": "Odhlásiť sa z ponúk?",
@@ -6068,10 +6124,10 @@
   "paymentEmail": {
     "greeting": "Dobrý deň, {name},",
     "intro": {
-      "first": "Ďakujeme za vašu rezerváciu {booking} u {company}. Na jej potvrdenie, prosím, uhraďte prvú platbu nižšie.",
+      "first": "Ďakujeme za vašu rezerváciu {booking} v {company}. Na jej potvrdenie, prosím, uhraďte prvú platbu nižšie.",
       "balance": "Vaša cesta s {company} sa blíži. Posielame výzvu na úhradu doplatku rezervácie {booking}.",
-      "full": "Ďakujeme za vašu rezerváciu {booking} u {company}. Na jej potvrdenie, prosím, uhraďte celú sumu nižšie.",
-      "deposit": "Posielame výzvu na úhradu kaucie k rezervácii {booking} u {company}.",
+      "full": "Ďakujeme za vašu rezerváciu {booking} v {company}. Na jej potvrdenie, prosím, uhraďte celú sumu nižšie.",
+      "deposit": "Posielame výzvu na úhradu kaucie k rezervácii {booking} v {company}.",
       "custom": "Posielame výzvu na úhradu od {company} k rezervácii {booking}."
     },
     "number": "Zálohová faktúra",
@@ -6162,6 +6218,7 @@
     "customRequest": "Iná suma…",
     "sendRequest": "Poslať výzvu",
     "requestSent": "Výzva na úhradu bola poslaná hosťovi.",
+    "requestNotEmailed": "Výzva na úhradu je pridaná. Hosťovi nebola poslaná e-mailom: e-mail s výzvou na platbu je vypnutý alebo rezervácia nemá e-mailovú adresu. Platobné údaje pošlite hosťovi sami.",
     "nothingNew": "Podľa vašich podmienok nie je čo nové vyžiadať.",
     "saved": "Uložené.",
     "receivedOk": "Označené ako prijaté. Hosť dostal poďakovanie.",
@@ -7229,7 +7286,7 @@
     "intro": "Vaša cesta s {company} sa blíži: {vehicle} je pre vás pripravené {date}.",
     "introTime": "Vaša cesta s {company} sa blíži: {vehicle} je pre vás pripravené {date} o {time}.",
     "address": "Adresa vyzdvihnutia",
-    "checkin": "Ušetrite čas pri odovzdaní: vyplňte údaje nájomcu a vodičov online ešte pred príchodom:",
+    "checkin": "Ušetrite čas pri prevzatí vozidla: vyplňte údaje nájomcu a vodičov online ešte pred príchodom:",
     "trip": "Všetko o vašej ceste (časy, cesta k nám, čo si vziať):",
     "questions": "Máte otázky? Stačí odpovedať na tento e-mail.",
     "questionsPhone": "Máte otázky? Odpovedzte na tento e-mail alebo nám zavolajte: {phone}"
@@ -7588,5 +7645,53 @@
   "holdTime": {
     "hours": "{n} hodín",
     "days": "{n} dní"
+  },
+  "emailSender": {
+    "title": "Posielať e-maily z vlastnej adresy",
+    "help": "E-maily hosťom a ponuky chodia z adresy {platform} s názvom vašej firmy, kým tu nenastavíte vlastnú adresu. Po overení domény budú chodiť z vašej adresy.",
+    "address": "Vaša e-mailová adresa",
+    "save": "Uložiť adresu",
+    "status": {
+      "pending": "Čaká sa na doménu: pridajte záznamy nižšie u firmy, ktorá spravuje {domain}, a kliknite na Overiť. Môže to trvať od pár minút po pár hodín.",
+      "verified": "Overené: e-maily hosťom a ponuky teraz chodia z adresy {address}.",
+      "failed": "Overenie zlyhalo: porovnajte záznamy nižšie s tými, ktoré ste pridali pre {domain}, opravte rozdiely a kliknite znova na Overiť."
+    },
+    "recordsHelp": "Pridajte tieto DNS záznamy pre {domain} (váš bežný e-mail funguje ďalej: pridávajú len subdoménu na odosielanie).",
+    "type": "Typ",
+    "name": "Názov / host",
+    "value": "Hodnota",
+    "priority": "Priorita",
+    "copy": "Kopírovať",
+    "copied": "Skopírované",
+    "verify": "Overiť",
+    "checking": "Overujem…",
+    "remove": "Znova používať {platform}",
+    "error": {
+      "invalid_address": "Zadajte celú e-mailovú adresu na vašej doméne, napr. info@vasafirma.sk.",
+      "domain_taken": "Túto doménu už používa iný účet. Kontaktujte podporu CamperFlow.",
+      "resend_failed": "E-mailová služba neodpovedala. Skúste to o minútu znova.",
+      "forbidden": "Toto môžu meniť len manažéri.",
+      "failed": "Niečo sa pokazilo. Skúste to znova."
+    }
+  },
+  "address": {
+    "heading": "Adresa",
+    "companyHeading": "Adresa firmy (sídlo)",
+    "optional": "(nepovinné)",
+    "search": "Nájdite svoju adresu",
+    "searchPlaceholder": "Začnite PSČ, napr. 811 01",
+    "searchHelp": "Vyberte adresu zo zoznamu alebo ju napíšte nižšie.",
+    "searching": "Hľadáme…",
+    "noHits": "Nič sme nenašli. Napíšte adresu nižšie.",
+    "street": "Ulica a číslo",
+    "postalCode": "PSČ",
+    "city": "Obec / mesto",
+    "country": "Krajina",
+    "required": "Zadajte prosím adresu (ulicu a obec).",
+    "companyFind": "Vyplniť podľa IČO",
+    "companyFinding": "Hľadáme…",
+    "companyFound": "Vyplnené z obchodného registra. Skontrolujte prosím údaje.",
+    "companyNotFound": "Toto IČO sme nenašli. Napíšte prosím údaje.",
+    "icoInvalid": "IČO má 8 číslic."
   }
 }

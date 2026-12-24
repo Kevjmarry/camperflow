@@ -458,6 +458,16 @@ export default async function OperationsPage({
                             ))}
                           </div>
                         )
+                        // Inside <summary> nothing may be a link (axe nested-interactive): plain name and
+                        // plain tags there; the vehicle link and linked tags are in the unfolded list.
+                        const plainName = <span style={{ fontSize: '13px', fontWeight: 500, color: 'rgb(var(--text))', overflowWrap: 'anywhere' }}>{item.line1}</span>
+                        const plainSummary = (
+                          <div className="ops-attention-chips" style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', minWidth: 0 }}>
+                            {item.summary.map((chip, i) => (
+                              <StatusChip key={`${chip.label}-${i}`} label={chip.label} severity={chip.severity} />
+                            ))}
+                          </div>
+                        )
                         const rowStyle: React.CSSProperties = {
                           display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2) var(--space-4)', flexWrap: 'wrap',
                         }
@@ -468,13 +478,14 @@ export default async function OperationsPage({
                               // The full list of documents unfolds under the row.
                               <details className="ops-attention-details">
                                 <summary style={{ ...rowStyle, cursor: 'pointer', listStyle: 'none' }}>
-                                  {name}
+                                  {plainName}
                                   <span style={{ display: 'flex', gap: '6px', alignItems: 'center', minWidth: 0 }}>
-                                    {summary}
+                                    {plainSummary}
                                     <span aria-hidden className="ops-attention-caret" style={{ fontSize: '12px', color: 'rgb(var(--muted))' }}>▸</span>
                                   </span>
                                 </summary>
-                                <div data-testid="ops-attention-all" style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '6px' }}>
+                                <div data-testid="ops-attention-all" style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', alignItems: 'center', marginTop: '6px' }}>
+                                  {item.vehicleId && <span style={{ flexBasis: '100%' }}>{name}</span>}
                                   {item.chips.map((chip, i) => (
                                     <StatusChip key={`${chip.label}-${i}`} label={chip.label} severity={chip.severity} href={chip.href} />
                                   ))}

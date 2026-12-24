@@ -829,7 +829,8 @@
         "noneInWindow": "Brak rezerwacji w tym okresie.",
         "openNearest": "Otwórz rezerwację {number} ({date}) →",
         "requestLabel": "Zapytanie · {name}",
-        "requestTitle": "{name}\n{from} → {to}\nZapytanie trzyma daty jeszcze {hours} godz. Kliknij, aby otworzyć Zapytania."
+        "requestTitle": "{name}\n{from} → {to}\nZapytanie trzyma daty jeszcze {hours} godz. Kliknij, aby otworzyć Zapytania.",
+        "scrollLabel": "Oś czasu pojazdów (przewiń w bok)"
       },
       "demoMode": {
         "banner": "Tryb demo — tylko przykładowe dane"
@@ -1043,7 +1044,11 @@
             "electricPaddleBoardPump": "Elektryczna pompa do deski paddle"
           },
           "agreedPriceOptional": "Uzgodniona cena (opcjonalnie)",
-          "agreedPriceHelp": "Cena uzgodniona z gościem za całą rezerwację. Zostaw puste, aby użyć cennika."
+          "agreedPriceHelp": "Cena uzgodniona z gościem za całą rezerwację. Zostaw puste, aby użyć cennika.",
+          "firstName": "Imię",
+          "lastName": "Nazwisko",
+          "phoneHelp": "Podaj numer kierunkowy kraju, np. +421 900 123 456.",
+          "whatsapp": "Gość używa WhatsApp pod tym numerem"
         },
         "vehicle": {
           "unassigned": "Nieprzypisany",
@@ -1057,7 +1062,7 @@
         "statusHelper": "Wybierz początkowy status rezerwacji",
         "placeholders": {
           "fullName": "Imię i nazwisko",
-          "phone": "+48 123 456 789",
+          "phone": "+421 900 123 456",
           "email": "email@example.com",
           "notes": "Dodaj dodatkowe informacje..."
         },
@@ -1075,7 +1080,9 @@
           "returnAfterPickup": "Data zwrotu musi być późniejsza niż data odbioru",
           "vehicleUnavailable": "Nie można utworzyć rezerwacji: pojazd jest niedostępny w wybranych terminach",
           "createFailed": "Nie udało się utworzyć rezerwacji",
-          "agreedPriceInvalid": "Wpisz uzgodnioną cenę jako liczbę, np. 1250 lub 1250,50."
+          "agreedPriceInvalid": "Wpisz uzgodnioną cenę jako liczbę, np. 1250 lub 1250,50.",
+          "customerLastNameRequired": "Nazwisko jest wymagane",
+          "phoneCountryCode": "Wpisz numer telefonu z numerem kierunkowym kraju, np. +421 900 123 456."
         },
         "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”.",
         "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie specjalnym porozumieniem (zaczyna się od 0; menedżer może ustawić obniżoną cenę; nic dotyczącego płatności nie jest wysyłane automatycznie).",
@@ -3113,7 +3120,18 @@
         "invalid": "Uzupełnij temat i wiadomość.",
         "failed": "Coś poszło nie tak. Nic nie wysłano; spróbuj ponownie."
       },
-      "cannotPick": "Wypisał(a) się z ofert lub oznaczony(a) „nie kontaktować”"
+      "cannotPick": "Wypisał(a) się z ofert lub oznaczony(a) „nie kontaktować”",
+      "language": "Język e-maila",
+      "image": "Obraz (opcjonalnie)",
+      "imageAdd": "Dodaj obraz",
+      "imageRemove": "Usuń obraz",
+      "imageUploading": "Przesyłanie…",
+      "imageHint": "Wyświetlany na górze e-maila. JPG lub PNG, automatycznie szerokość 1200 px.",
+      "imageError": "Nie udało się przesłać obrazu. Spróbuj JPG lub PNG.",
+      "code": "Kod rabatowy (opcjonalnie)",
+      "codeNone": "Bez kodu",
+      "codeHint": "Wyświetlany w e-mailu jako wyróżnione pole z rabatem i datą ważności.",
+      "codesNone": "Brak aktywnych kodów: utwórz je w Cennik → Rabaty."
     },
     "importButton": "Importuj klientów",
     "edit": {
@@ -3129,7 +3147,9 @@
         "email_invalid": "Ten e-mail nie wygląda poprawnie.",
         "too_long": "Któreś pole jest za długie.",
         "failed": "Nie udało się zapisać. Spróbuj ponownie."
-      }
+      },
+      "firstName": "Imię",
+      "lastName": "Nazwisko"
     },
     "filter": {
       "label": "Pokaż",
@@ -3145,8 +3165,10 @@
         "noPhone": "Klienci bez numeru telefonu, A–Z. Uzupełnij przez ✎.",
         "sharedPhone": "Numer zastępczy (+421 000 000 000) lub numer, który ma kilku klientów, obok siebie. Popraw numer przez ✎ albo otwórz duplikat i scal go.",
         "blocked": "Klienci oznaczeni „nie wynajmować / nie kontaktować”. Ich zapytań nie można potwierdzić.",
-        "family": "Przyjaciele i rodzina: ich rezerwacje są specjalnymi porozumieniami."
-      }
+        "family": "Przyjaciele i rodzina: ich rezerwacje są specjalnymi porozumieniami.",
+        "checkNames": "Imiona i nazwiska podzielone automatycznie, które mogą być błędne: bez nazwiska albo cztery i więcej słów. Popraw przez ✎."
+      },
+      "checkNames": "Sprawdź nazwiska"
     }
   },
   "staffCustomerDetail": {
@@ -3270,7 +3292,9 @@
           "invalid_input": "Wybierz innego klienta.",
           "has_bookings": "Ten klient ma rezerwacje: scal go."
         }
-      }
+      },
+      "firstName": "Imię",
+      "lastName": "Nazwisko"
     }
   },
   "guestFeedback": {
@@ -3455,7 +3479,8 @@
         "extras_rules": "Niektórych wybranych dodatków nie można zarezerwować razem. Sprawdź wybór.",
         "min_stay": "Termin jest krótszy niż minimalny pobyt. Wybierz dłuższy termin.",
         "payment_unavailable": "Płatność online jest teraz niedostępna. Terminy trzymamy dla Ciebie 30 minut: spróbuj ponownie później albo zarezerwuj bezpośrednio u wypożyczalni.",
-        "location_invalid": "Wybierz ponownie miejsce odbioru i zwrotu."
+        "location_invalid": "Wybierz ponownie miejsce odbioru i zwrotu.",
+        "invalid_phone": "Podaj numer telefonu z numerem kierunkowym kraju, np. +48 600 123 456."
       },
       "terms": {
         "accept": "Przeczytałem(-am) i akceptuję <link>regulamin</link>.",
@@ -3500,7 +3525,7 @@
         "extras": "Dodatki",
         "details": "Twoje dane"
       },
-      "addContact": "+ Dodaj telefon lub wiadomość (opcjonalnie)",
+      "addContact": "+ Dodaj wiadomość (opcjonalnie)",
       "testSuccess": "Prośba testowa zapisana. W Prośbach jest oznaczona TEST, nie wysłano e-maili.",
       "voucher": {
         "label": "Kod bonu podarunkowego",
@@ -3526,7 +3551,22 @@
         "plain": "ten termin możesz zamówić tylko Ty."
       },
       "seePhotos": "Zobacz zdjęcia ({count})",
-      "hidePhotos": "Ukryj zdjęcia"
+      "hidePhotos": "Ukryj zdjęcia",
+      "phoneLabel": "Telefon (z numerem kierunkowym kraju)",
+      "phoneHelp": "Podaj numer kierunkowy kraju, np. +48 600 123 456.",
+      "whatsapp": "Używam WhatsApp pod tym numerem",
+      "firstName": "Imię",
+      "lastName": "Nazwisko",
+      "price": {
+        "free": "Bezpłatnie",
+        "perNight": "{amount} / noc",
+        "perDay": "{amount} / dzień",
+        "perWeek": "{amount} / tydzień"
+      },
+      "whatsIncludedPhotos": "Co jest w cenie · {count, plural, one {# zdjęcie} few {# zdjęcia} other {# zdjęć}}",
+      "onlyIn": "Tylko w pakiecie {name}",
+      "photoPrev": "Poprzednie zdjęcie",
+      "photoNext": "Następne zdjęcie"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",
@@ -3598,13 +3638,16 @@
       "pickup": "Odbiór w",
       "return": "Zwrot w"
     },
-    "pickStart": "Kliknij dzień odbioru, a potem dzień zwrotu.",
+    "pickStart": "Dotknij dnia odbioru: wybierzemy najkrótszy możliwy pobyt. Dotknij późniejszego dnia, aby go wydłużyć.",
     "clearDates": "Wyczyść daty",
     "startAgain": "Albo kliknij dowolny dzień, aby zacząć od nowa.",
     "chosenNights": "{count, plural, one {# noc} few {# noce} other {# nocy}}",
     "chosenDays": "{count, plural, one {# dzień} other {# dni}}",
     "timelinePrevWeek": "Poprzedni tydzień",
-    "timelineNextWeek": "Następny tydzień"
+    "timelineNextWeek": "Następny tydzień",
+    "timelineScrollLabel": "Oś dostępności (przewiń w bok)",
+    "autoMinHint": "Wybraliśmy najkrótszy możliwy pobyt. Dotknij późniejszego dnia, aby go wydłużyć.",
+    "changeHint": "Dotknij innego późniejszego dnia, aby zmienić dzień zwrotu, lub dnia odbioru, aby wyczyścić wybór."
   },
   "staffPricing": {
     "title": "Cennik",
@@ -4212,6 +4255,15 @@
       "perNight": "{price} za noc (ustawione w linku)",
       "perDay": "{price} za dzień (ustawione w linku)",
       "normal": "zwykła cena, bez minimalnego pobytu"
+    },
+    "whatsapp": "WhatsApp",
+    "noWhatsapp": "Bez WhatsAppa: e-mail lub telefon",
+    "address": "Adres: {address}",
+    "paymentNote": {
+      "own_invoice": "Nie utworzono wezwania do zapłaty: włączone jest „Wysyłamy własne faktury” (Ustawienia firmy → Przypomnienia i wiadomości → Płatności gości).",
+      "no_price": "Nie utworzono wezwania do zapłaty: rezerwacja nie ma ceny. Dodaj cenę w rezerwacji i tam wyślij wezwanie do pierwszej płatności.",
+      "failed": "Nie udało się utworzyć wezwania do pierwszej płatności. Utwórz je w rezerwacji (Płatności).",
+      "not_emailed": "Wezwanie do pierwszej płatności zostało utworzone, ale nie wysłane e-mailem (e-mail z wezwaniem do zapłaty jest wyłączony albo brak e-maila gościa)."
     }
   },
   "staffNotifications": {
@@ -5728,7 +5780,11 @@
   },
   "offerEmail": {
     "footer": "Otrzymujesz ten e-mail, ponieważ wynająłeś kampera w {company}.",
-    "unsubscribe": "Wypisz się z ofert"
+    "unsubscribe": "Wypisz się z ofert",
+    "codeLabel": "Twój kod rabatowy",
+    "codePercent": "{value} % zniżki na wynajem",
+    "codeAmount": "{amount} zniżki na wynajem",
+    "codeUntil": "Ważny do {date}"
   },
   "unsubscribe": {
     "title": "Wypisać się z ofert?",
@@ -6162,6 +6218,7 @@
     "customRequest": "Inna kwota…",
     "sendRequest": "Wyślij wezwanie",
     "requestSent": "Wezwanie do zapłaty wysłane do gościa.",
+    "requestNotEmailed": "Wezwanie do zapłaty dodane. Nie zostało wysłane gościowi e-mailem: e-mail z wezwaniem do zapłaty jest wyłączony albo rezerwacja nie ma adresu e-mail. Przekaż gościowi dane do płatności samodzielnie.",
     "nothingNew": "Według Twoich warunków nie ma nic nowego do wezwania.",
     "saved": "Zapisano.",
     "receivedOk": "Oznaczono jako otrzymane. Gość dostał podziękowanie.",
@@ -7588,5 +7645,53 @@
   "holdTime": {
     "hours": "{n} godzin",
     "days": "{n} dni"
+  },
+  "emailSender": {
+    "title": "Wysyłaj e-maile z własnego adresu",
+    "help": "E-maile do gości i oferty są wysyłane z adresu {platform} z nazwą Twojej firmy, dopóki nie ustawisz tutaj własnego adresu. Po weryfikacji domeny będą wysyłane z Twojego adresu.",
+    "address": "Twój adres e-mail",
+    "save": "Zapisz adres",
+    "status": {
+      "pending": "Czekamy na domenę: dodaj poniższe rekordy u firmy, która obsługuje {domain}, i kliknij Zweryfikuj. Może to potrwać od kilku minut do kilku godzin.",
+      "verified": "Zweryfikowano: e-maile do gości i oferty są teraz wysyłane z adresu {address}.",
+      "failed": "Weryfikacja nie powiodła się: porównaj poniższe rekordy z tymi dodanymi dla {domain}, popraw różnice i kliknij ponownie Zweryfikuj."
+    },
+    "recordsHelp": "Dodaj te rekordy DNS dla {domain} (zwykła poczta działa dalej: dodają tylko subdomenę do wysyłki).",
+    "type": "Typ",
+    "name": "Nazwa / host",
+    "value": "Wartość",
+    "priority": "Priorytet",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "verify": "Zweryfikuj",
+    "checking": "Sprawdzam…",
+    "remove": "Używaj znowu {platform}",
+    "error": {
+      "invalid_address": "Wpisz pełny adres e-mail we własnej domenie, np. info@twojafirma.pl.",
+      "domain_taken": "Ta domena jest już używana przez inne konto. Skontaktuj się z pomocą CamperFlow.",
+      "resend_failed": "Usługa e-mail nie odpowiedziała. Spróbuj ponownie za minutę.",
+      "forbidden": "Tylko menedżerowie mogą to zmienić.",
+      "failed": "Coś poszło nie tak. Spróbuj ponownie."
+    }
+  },
+  "address": {
+    "heading": "Adres",
+    "companyHeading": "Adres firmy (siedziba)",
+    "optional": "(opcjonalnie)",
+    "search": "Znajdź swój adres",
+    "searchPlaceholder": "Zacznij od kodu pocztowego, np. 00-001",
+    "searchHelp": "Wybierz adres z listy albo wpisz go poniżej.",
+    "searching": "Szukamy…",
+    "noHits": "Nic nie znaleziono. Wpisz adres poniżej.",
+    "street": "Ulica i numer",
+    "postalCode": "Kod pocztowy",
+    "city": "Miejscowość",
+    "country": "Kraj",
+    "required": "Podaj adres (ulicę i miejscowość).",
+    "companyFind": "Uzupełnij z numeru firmy (IČO)",
+    "companyFinding": "Szukamy…",
+    "companyFound": "Uzupełniono z rejestru firm. Sprawdź dane.",
+    "companyNotFound": "Nie znaleźliśmy tego numeru firmy. Wpisz dane ręcznie.",
+    "icoInvalid": "Numer firmy (IČO) ma 8 cyfr."
   }
 }

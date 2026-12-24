@@ -131,6 +131,27 @@ test('no photos: the package looks as before (no thumbnail, no "What\'s included
   await expect(page.getByTestId(`extra-photo-${bed}`)).toHaveCount(0);
 });
 
+test('Extras list (Kevin 2026-12-23): prices shown; package-only parts listed, ticked with their package, a tick picks it', async ({ page }) => {
+  await openExtrasStep(page);
+  await expect(page.getByTestId(`extra-price-${bed}`)).toContainText('20');
+  await expect(page.getByTestId(`package-price-${pkg}`)).toContainText('149');
+  // The package-only part is in the Extras list, not ticked, "Only in …" until the package is picked.
+  const part = page.getByTestId(`extra-pkgpart-${dev}`);
+  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toContainText(`E2E-PKGPHOTO-dev-${RUN}`);
+  await expect(part).not.toBeChecked();
+  await expect(page.getByTestId(`extra-pkgpart-note-${dev}`)).toHaveText(`Only in E2E-PKGPHOTO-pkg-${RUN}`);
+  await part.check();
+  await expect(page.getByTestId(`package-${pkg}`)).toBeChecked();
+  await expect(part).toBeChecked();
+  await expect(part).toBeDisabled();
+  await expect(page.getByTestId(`extra-pkgpart-note-${dev}`)).toHaveText(`Included in E2E-PKGPHOTO-pkg-${RUN}`);
+  // A sellable part shows as included too.
+  await expect(page.getByTestId(`extra-qty-${bed}`)).toBeChecked();
+  // No package: back to "Only in …".
+  await page.locator('#wf-package-none').check();
+  await expect(part).not.toBeChecked();
+});
+
 test('a package photo must sit in the company\'s own folder', async () => {
   const bad = await db.from('booking_charges').update({ photo_path: `00000000-0000-4000-8000-000000000000/x.jpg` })
     .eq('id', pkg).eq('company_id', DEMO_COMPANY_ID);

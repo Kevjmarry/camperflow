@@ -12,6 +12,13 @@ export function whatsappLink(phone: string | null | undefined, text?: string): s
   return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
+/** 216: a full international phone number, stored clean as "+<digits>" (8 to 15 digits).
+ *  Accepts spaces, dots, dashes, brackets and a leading 00. Anything else (no country code) is null. */
+export function cleanPhone(phone: string | null | undefined): string | null {
+  const link = whatsappLink(phone);
+  return link ? `+${link.slice("https://wa.me/".length)}` : null;
+}
+
 /** 153: what CamperFlow knows about a booking's WhatsApp. Staff's "WhatsApp opt-in" on the booking
  *  wins; otherwise the guest's online check-in answer; otherwise unknown (null). When the guest
  *  confirmed WhatsApp in check-in, chats go to the check-in phone number they confirmed. */

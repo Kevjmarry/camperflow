@@ -100,7 +100,7 @@ test('(a) dates that are not available: the send button is grey and disabled', a
 });
 
 test('(c) the guest\'s own dates are not the "Booked" colour, and the legend says "Your dates"', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: 390, height: 844 }); // month calendar (phone view)
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleIds[0]}`);
   await expect(page.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('legend-selected')).toContainText('Your dates');

@@ -98,7 +98,8 @@ export async function createRequest(supabase: SupabaseClient, bookingId: string,
 export async function requestNext(supabase: SupabaseClient, bookingId: string, stage: 'approval' | 'balance', origin: string) {
   const ctx = await loadPaymentContext(supabase, bookingId)
   if (!ctx) return { ok: false as const, error: 'not_found', created: [] as PaymentRow[] }
-  if (!ctx.terms.enabled || ctx.terms.ownInvoice) return { ok: true as const, created: [] as PaymentRow[], skipped: 'off' }
+  if (!ctx.terms.enabled) return { ok: true as const, created: [] as PaymentRow[], skipped: 'off' }
+  if (ctx.terms.ownInvoice) return { ok: true as const, created: [] as PaymentRow[], skipped: 'own_invoice' }
   if (!ctx.pickupDate) return { ok: false as const, error: 'no_pickup', created: [] as PaymentRow[] }
   const plan = nextPayments({
     terms: ctx.terms, total: ctx.total, today: ctx.today, pickup: ctx.pickupDate, stage,
@@ -115,20 +116,22 @@ export async function requestNext(supabase: SupabaseClient, bookingId: string, s
     created.push(res.payment)
   }
   // One e-mail: the newest request lists every request still open (one total, one QR code).
+  // emailed: false when the payment request e-mail is switched off or the booking has no e-mail.
+  let emailed = false
   if (created.length) {
     const last = created[created.length - 1]
     const fresh = (await loadPaymentContext(supabase, bookingId)) ?? ctx
-    await emailPaymentRequest(supabase, fresh, fresh.payments.find((x) => x.id === last.id) ?? last, origin)
+    emailed = await emailPaymentRequest(supabase, fresh, fresh.payments.find((x) => x.id === last.id) ?? last, origin)
   }
-  return { ok: true as const, created }
+  return { ok: true as const, created, emailed }
 }
 
 export const guestPortalUrl = (origin: string, locale: string, code: string, token: string | null) =>
   `${origin}/${locale}/guest/bookings/${encodeURIComponent(code)}${token ? `?token=${encodeURIComponent(token)}` : ''}`
 
-const send = async (payload: Parameters<ReturnType<typeof emailClient>['emails']['send']>[0]) => {
+const send = async (payload: Parameters<ReturnType<typeof emailClient>['emails']['send']>[0], companyId?: string) => {
   try {
-    const r = await emailClient().emails.send(payload)
+    const r = await emailClient(companyId).emails.send(payload)
     if (r.error) { console.error('[payments] email failed', r.error); return false }
     return true
   } catch (e) { console.error('[payments] email failed', e); return false }
@@ -184,7 +187,7 @@ export function paymentRequestParts(
     blockToken('payments'), blockToken('bank'), blockToken('notes'), blockToken('portal'), '{company_name}',
   ].filter((l): l is string => l !== null).join('\n\n')
   const subject = opts.reminder ? t('reminderSubject', { company: '{company_name}', booking: '{booking_code}' }) : t('subject', { number: '{payment_number}', company: '{company_name}' })
-  return { parts: { key: opts.reminder ? 'payment_reminder' : 'payment_request', subject, body, values: paymentValues(ctx, p), blocks }, qr, all }
+  return { parts: { key: opts.reminder ? 'payment_reminder' : 'payment_request', locale: ctx.locale, subject, body, values: paymentValues(ctx, p), blocks }, qr, all }
 }
 
 /**
@@ -223,7 +226,7 @@ export async function emailPaymentRequest(
     subject,
     text,
     ...(attachments ? { attachments } : {}),
-  })
+  }, ctx.companyId)
   if (ok) {
     const action = opts.reminder ? 'reminded' : 'emailed'
     for (const o of opts.reminder ? all : [p]) {
@@ -239,7 +242,7 @@ export function paymentReceivedParts(t: Tr, ctx: PaymentContext, p: PaymentRow, 
   const money = (n: number) => formatMoney(n, p.currency, ctx.locale)
   const paidInFull = p.status === 'paid'
   return {
-    key: 'payment_received',
+    key: 'payment_received', locale: ctx.locale,
     subject: t('receivedSubject', { company: '{company_name}' }),
     body: [t('greeting', { name: '{customer_name}' }), blockToken('received'), blockToken('invoice'), '{company_name}'].join('\n\n'),
     values: paymentValues(ctx, p),
@@ -266,7 +269,7 @@ export async function emailReceived(ctx: PaymentContext, p: PaymentRow, received
       from: process.env.EMAIL_FROM ?? 'noreply@camperflow.io', to: ctx.booking.customer_email,
       ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}),
       ...paymentReceivedMail(t, ctx, p, received, ownOf(setting)),
-    })
+    }, ctx.companyId)
   }
   let company = false
   if (p.kind !== 'deposit' && !ctx.terms.ownInvoice && ctx.invoiceEmail) {
@@ -293,7 +296,7 @@ export async function emailReceived(ctx: PaymentContext, p: PaymentRow, received
 /** The guest's tax-invoice e-mail text (the PDF is attached by emailInvoice). */
 export function invoiceParts(t: Tr, ctx: PaymentContext, p: PaymentRow): EmailParts {
   return {
-    key: 'invoice',
+    key: 'invoice', locale: ctx.locale,
     subject: t('invoiceSubject', { company: '{company_name}', booking: '{booking_code}' }),
     body: [t('greeting', { name: '{customer_name}' }), blockToken('invoice'), '{company_name}'].join('\n\n'),
     values: paymentValues(ctx, p),
@@ -315,5 +318,5 @@ export async function emailInvoice(ctx: PaymentContext, p: PaymentRow, pdf: Buff
     ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}),
     ...invoiceMail(t, ctx, p, ownOf(setting)),
     attachments: [{ filename, content: pdf }],
-  })
+  }, ctx.companyId)
 }

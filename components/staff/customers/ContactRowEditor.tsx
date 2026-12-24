@@ -4,11 +4,12 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { saveContact } from '@/lib/customers/saveContact'
+import { joinName, splitName } from '@/lib/customers/names'
 
 // Edit a client's name, e-mail and phone right in the Contacts list (Kevin 2026-12-14). Same rights
 // as the profile; upcoming bookings get the new details too (lib/customers/saveContact.ts).
 
-export interface EditableContact { id: string; full_name: string | null; email: string | null; phone: string | null }
+export interface EditableContact { id: string; full_name: string | null; email: string | null; phone: string | null; first_name?: string | null; last_name?: string | null }
 
 export default function ContactRowEditor({ supabase, companyId, contact, onSaved, onCancel }: {
   supabase: SupabaseClient
@@ -18,7 +19,9 @@ export default function ContactRowEditor({ supabase, companyId, contact, onSaved
   onCancel: () => void
 }) {
   const t = useTranslations('staffCustomers.edit')
-  const [name, setName] = useState((contact.full_name ?? '').replace(/^(\[\?\]|\?)\s*/, ''))
+  // 216: first name + surname (the one-field name is split the same way as the database does).
+  const [name, setName] = useState(contact.first_name ?? splitName(contact.full_name).first)
+  const [lastName, setLastName] = useState(contact.last_name ?? splitName(contact.full_name).last)
   const [email, setEmail] = useState(contact.email ?? '')
   const [phone, setPhone] = useState(contact.phone ?? '')
   const [busy, setBusy] = useState(false)
@@ -27,7 +30,7 @@ export default function ContactRowEditor({ supabase, companyId, contact, onSaved
   const save = async () => {
     setErr('')
     setBusy(true)
-    const res = await saveContact(supabase, companyId, contact.id, { full_name: name, email, phone })
+    const res = await saveContact(supabase, companyId, contact.id, { full_name: joinName(name, lastName), first_name: name, last_name: lastName, email, phone })
     setBusy(false)
     if (!res.ok) { setErr(t(`errors.${res.error}`)); return }
     onSaved(res.saved)
@@ -40,8 +43,11 @@ export default function ContactRowEditor({ supabase, companyId, contact, onSaved
     <div data-testid={`customer-editor-${id}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', width: '100%' }}
       onKeyDown={(e) => { if (e.key === 'Escape') onCancel(); if (e.key === 'Enter') { e.preventDefault(); save() } }}>
       <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-        <label style={field}><span style={lbl}>{t('name')}</span>
-          <input className="input" data-testid={`customer-edit-name-${id}`} value={name} maxLength={200} onChange={(e) => setName(e.target.value)} disabled={busy} autoFocus />
+        <label style={field}><span style={lbl}>{t('firstName')}</span>
+          <input className="input" data-testid={`customer-edit-name-${id}`} value={name} maxLength={200} onChange={(e) => setName(e.target.value)} disabled={busy} autoFocus autoComplete="given-name" />
+        </label>
+        <label style={field}><span style={lbl}>{t('lastName')}</span>
+          <input className="input" data-testid={`customer-edit-last-${id}`} value={lastName} maxLength={200} onChange={(e) => setLastName(e.target.value)} disabled={busy} autoComplete="family-name" />
         </label>
         <label style={field}><span style={lbl}>{t('email')}</span>
           <input className="input" type="email" data-testid={`customer-edit-email-${id}`} value={email} maxLength={254} onChange={(e) => setEmail(e.target.value)} disabled={busy} />

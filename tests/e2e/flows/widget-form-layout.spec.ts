@@ -36,10 +36,10 @@ test('numbered steps, folded contact fields and the summary column', async ({ pa
   await expect(page.getByTestId('wf-step-trip')).toHaveAttribute('data-done', 'false');
   await expect(page.getByTestId('wf-step-details')).toBeVisible();
 
-  // Phone and message are folded away until asked for.
-  await expect(page.locator('#wf-phone')).toHaveCount(0);
-  await page.getByTestId('wf-add-contact').click();
+  // Phone is always shown (216, required); the message is folded away until asked for.
   await expect(page.locator('#wf-phone')).toBeVisible();
+  await expect(page.locator('#wf-message')).toHaveCount(0);
+  await page.getByTestId('wf-add-contact').click();
   await expect(page.locator('#wf-message')).toBeVisible();
 
   // Filling the trip ticks step 1.

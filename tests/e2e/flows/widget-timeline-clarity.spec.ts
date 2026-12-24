@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { freeRun } from '../fixtures/widget-days';
 
 // Widget clarity (Epic, 2026-12-21): which dates are chosen is never a guess, and the send button
 // is where the form ends.
-//  - before any tap: "Tap your pickup day, then your return day.";
+//  - before any tap: "Tap your pickup day: the shortest stay is chosen for you…";
 //  - all-vans timeline: the chosen dates are a solid bar with "May 10 → May 15" in it (pickup and
 //    return day both covered), the two day numbers are bold, the month and year stay in the corner;
 //  - a line under the legend names the van, both dates and the length;
@@ -61,7 +62,7 @@ test('timeline: hint, solid bar with the dates, bold day numbers, month in the c
   const tl = page.getByTestId('widget-timeline');
   await expect(tl).toBeVisible({ timeout: 60_000 });
 
-  await expect(page.getByTestId('widget-pick-start')).toHaveText('Tap your pickup day, then your return day.');
+  await expect(page.getByTestId('widget-pick-start')).toHaveText('Tap your pickup day: the shortest stay is chosen for you. Tap a later day for a longer trip.');
   await expect(page.getByTestId('timeline-month')).toHaveText(/^[A-Za-z]+ \d{4}$/);
 
   await page.getByRole('button', { name: 'Request booking' }).first().click();
@@ -85,7 +86,18 @@ test('timeline: hint, solid bar with the dates, bold day numbers, month in the c
   // The corner shows the month being looked at, which moved to the chosen dates.
   const month = new Date(`${from}T12:00:00Z`).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const monthBefore = new Date(Date.parse(`${from}T12:00:00Z`) - 5 * 86_400_000).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  await expect(page.getByTestId('timeline-month')).toHaveText(new RegExp(`^(${month}|${monthBefore})$`));
+  // The header names the month in the middle of the view (Cowork 2026-12-23), so up to ~3 weeks on.
+  const monthAfter = new Date(Date.parse(`${from}T12:00:00Z`) + 25 * 86_400_000).toLocaleDateString(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  await expect(page.getByTestId('timeline-month')).toHaveText(new RegExp(`^(${month}|${monthBefore}|${monthAfter})$`));
+  // Month markers say "March 2027", never "Mar 27"; day numbers are big enough to read (14 px).
+  const markers = await page.getByTestId('timeline-month-marker').allTextContents();
+  expect(markers.length).toBeGreaterThan(0);
+  for (const m of markers) expect(m).toMatch(/^[A-Za-z]+ \d{4}$/);
+  await expect(page.getByTestId('timeline-day-number').first()).toHaveCSS('font-size', '14px');
+  // Chrome draws the thick custom scrollbar only when scrollbar-color is not set.
+  if (test.info().project.name.includes('chromium')) {
+    await expect(tl).toHaveCSS('scrollbar-color', 'auto');
+  }
 
   await expect(page.getByTestId('widget-pick-start')).toHaveCount(0);
   const chosen = page.getByTestId('widget-chosen');
@@ -95,59 +107,53 @@ test('timeline: hint, solid bar with the dates, bold day numbers, month in the c
   await expect(chosen).toContainText(`${from.slice(0, 4)} → `);
   await expect(chosen).toContainText(/(5 nights|6 days)$/);
 
-  // Send button at the end of the form too, same words as the one in the summary.
-  const end = page.getByTestId('request-submit-end');
-  await expect(end).toBeVisible();
-  await expect(end).toHaveText((await page.getByTestId('request-submit').textContent())!.trim());
+  // The direct-link page relies on the sticky summary's send button; the end-of-form button is only
+  // for widgets inside a website frame (216, see widget-phone-whatsapp.spec.ts).
+  await expect(page.getByTestId('request-submit')).toBeVisible();
+  await expect(page.getByTestId('request-submit-end')).toHaveCount(0);
 });
 
 test('phone: hint before the first tap; no second send button', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleIds[0]}`);
   await expect(page.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('widget-pick-start')).toHaveText('Tap your pickup day, then your return day.');
+  await expect(page.getByTestId('widget-pick-start')).toHaveText('Tap your pickup day: the shortest stay is chosen for you. Tap a later day for a longer trip.');
   await page.getByRole('button', { name: 'Request booking' }).first().click();
   await expect(page.getByTestId('request-form')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('request-submit')).toBeVisible();
   await expect(page.getByTestId('request-submit-end')).toBeHidden();
 });
 
-// A wrong tap can be undone (Epic, 2026-12-21): "Clear dates" empties the calendar and the form;
-// tapping the chosen pickup day again unselects it.
-test('phone: clear dates after both taps; tapping the pickup day again unselects it', async ({ page }) => {
+// A wrong tap can be undone (Epic 2026-12-21, Kevin 2026-12-23): the "× Clear dates" chip above the
+// calendar empties the calendar and the form; tapping the pickup day again clears too.
+test('phone: clear chip and a second tap on the pickup day both clear the dates', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleIds[0]}`);
   await expect(page.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
-  const free = () => page.getByTestId('widget-day').evaluateAll((els) => {
-    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-    return els.filter((e) => (e as HTMLElement).style.cursor === 'pointer' && (e.getAttribute('data-date') ?? '') > tomorrow)
-      .map((e) => e.getAttribute('data-date')!);
-  });
-  let days = await free();
-  const next = page.getByTestId('widget-month-next');
-  for (let i = 0; i < 12 && days.length < 2 && (await next.count()) && (await next.isEnabled()); i++) {
-    await next.click();
-    days = await free();
-  }
-  expect(days.length, 'two free days within the booking window').toBeGreaterThanOrEqual(2);
-  const [from, to] = days;
+  const run = await freeRun(page);
+  const from = run[0];
   const day = (d: string) => page.locator(`[data-testid="widget-day"][data-date="${d}"]`);
 
-  // Pickup tapped, then tapped again: unselected, the start hint is back.
+  // Pickup tapped (minimum stay chosen), then tapped again: cleared, the start hint is back.
   await day(from).click();
-  await expect(page.getByTestId('widget-pick-return')).toBeVisible();
-  await expect(page.getByTestId('widget-clear-dates')).toHaveText('Clear dates');
+  await expect(page.getByTestId('widget-chosen')).toBeVisible();
+  await expect(page.getByTestId('widget-clear-dates')).toContainText('Clear dates');
   await day(from).click();
-  await expect(page.getByTestId('widget-pick-return')).toBeHidden();
+  await expect(page.getByTestId('widget-chosen')).toBeHidden();
   await expect(page.getByTestId('widget-pick-start')).toBeVisible();
   await expect(page.getByTestId('widget-clear-dates')).toBeHidden();
 
-  // Both days, then "Clear dates": calendar and form dates empty.
+  // Pickup, a later day, then the chip: calendar and form dates empty.
   await day(from).click();
-  await day(to).click();
+  // Wait for the minimum-stay return day to reach the form before reading it (a too-early read gave ''
+  // and the test tapped the pickup day again, which clears the dates).
+  await expect(page.getByTestId('widget-chosen')).toBeVisible();
+  await expect(page.locator('#wf-return')).not.toHaveValue('', { timeout: 30_000 });
+  const minReturn = await page.locator('#wf-return').inputValue();
+  await day(run.find((d) => d > minReturn)!).click();
   await expect(page.getByTestId('widget-chosen')).toBeVisible();
   await expect(page.locator('#wf-pickup')).toHaveValue(from, { timeout: 30_000 });
-  await expect(page.getByTestId('widget-start-again')).toHaveText('Or tap any day to start again.');
+  await expect(page.getByTestId('widget-start-again')).toHaveText('Tap another later day to change the return day, or the pickup day to clear.');
   await page.getByTestId('widget-clear-dates').click();
   await expect(page.getByTestId('widget-chosen')).toBeHidden();
   await expect(page.getByTestId('widget-pick-start')).toBeVisible();
@@ -156,5 +162,5 @@ test('phone: clear dates after both taps; tapping the pickup day again unselects
 
   // A new choice works straight away.
   await day(from).click();
-  await expect(page.getByTestId('widget-pick-return')).toBeVisible();
+  await expect(page.getByTestId('widget-chosen')).toBeVisible();
 });

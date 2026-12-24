@@ -8,7 +8,10 @@ import { quote, seasonUnits, formatMoney, localName, type PricingData } from "@/
 import ExtraApprovals from "@/components/staff/ExtraApprovals";
 import { createClient } from "@/lib/supabase/client";
 import { useConfirm } from "@/components/ui/useConfirm";
+import WhatsAppLink from "@/components/WhatsAppLink";
+import { whatsappLink } from "@/lib/customers/whatsapp";
 import { REQUESTS_CHANGED } from "@/components/staff/usePendingRequestCount";
+import { addressLine } from "@/lib/address/lookup";
 
 // Booking system PR 6: one booking request on the staff Requests page.
 
@@ -21,8 +24,14 @@ export interface RequestRow {
   guest_name: string;
   guest_email: string;
   guest_phone: string | null;
+  guest_whatsapp?: boolean | null; // 216: the guest's widget answer
   /** Migration 188: booking for a company, typed by the guest in the widget. */
   guest_company?: { name?: string; ico?: string; dic?: string; ic_dph?: string } | null;
+  /** Migration 218: the guest's address (a company booking: the company's address). */
+  guest_street?: string | null;
+  guest_postal_code?: string | null;
+  guest_city?: string | null;
+  guest_country?: string | null;
   /** Migration 194: pickup and return sites, and the one-way fee for the pair. */
   pickup_site?: { name: string } | null;
   return_site?: { name: string } | null;
@@ -158,6 +167,8 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         const v = data.voucher as { status?: string; amount?: number; number?: string; error?: string } | undefined;
         if (v?.status === "used") text = `${text} ${t("voucher.used", { amount: money(v.amount ?? 0), number: v.number ?? "" })}`;
         if (v?.status === "failed") text = `${text} ${t("voucher.failed", { number: v.number ?? "" })}`;
+        // Why no first payment request went out (own invoices on, no price, failed, not e-mailed).
+        if (kind === "confirm" && ["own_invoice", "no_price", "failed", "not_emailed"].includes(data.paymentNote)) text = `${text} ${t(`paymentNote.${data.paymentNote}`)}`;
         window.dispatchEvent(new Event(REQUESTS_CHANGED)); // the menu badge recounts
         onDone(data.emailed === false ? `${text} ${t("emailFailed")}` : text);
       }
@@ -229,11 +240,25 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
           <div style={{ ...muted, fontSize: "13px" }}>
             <a href={`mailto:${req.guest_email}`}>{req.guest_email}</a>{req.guest_phone ? ` · ${req.guest_phone}` : ""} · {req.locale.toUpperCase()}
           </div>
+          {/* 216: WhatsApp answer from the widget: a chat button, or a note to e-mail / call instead. */}
+          {req.guest_whatsapp === true && whatsappLink(req.guest_phone) && (
+            <div style={{ marginTop: 4 }}>
+              <WhatsAppLink href={whatsappLink(req.guest_phone)!} size="sm" testId="request-whatsapp">{t("whatsapp")}</WhatsAppLink>
+            </div>
+          )}
+          {req.guest_whatsapp === false && (
+            <div data-testid="request-no-whatsapp" style={{ ...muted, fontSize: "12px", marginTop: 2 }}>{t("noWhatsapp")}</div>
+          )}
           {req.guest_company?.name && (
             <div data-testid="request-company" style={{ ...muted, fontSize: "13px" }}>
               {t("company", { name: req.guest_company.name })}
               {[req.guest_company.ico, req.guest_company.dic, req.guest_company.ic_dph].filter(Boolean).length > 0
                 ? ` · ${[req.guest_company.ico, req.guest_company.dic, req.guest_company.ic_dph].filter(Boolean).join(" · ")}` : ""}
+            </div>
+          )}
+          {req.guest_street && (
+            <div data-testid="request-address" style={{ ...muted, fontSize: "13px" }}>
+              {t("address", { address: addressLine({ street: req.guest_street, postal_code: req.guest_postal_code ?? "", city: req.guest_city ?? "", country: req.guest_country ?? "" }) })}
             </div>
           )}
         </div>

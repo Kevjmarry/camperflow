@@ -1,10 +1,11 @@
 import { isPlaceholderPhone } from './placeholders'
+import { nameNeedsCheck } from './names'
 
 // Contacts list filters (Kevin 2026-12-14): find clients to clean up. "Shared phone" = a filler
 // number (+421 000 000 000) or a number two or more clients have (same last 9 digits, as
 // flagMatch compares phones), so duplicates sit next to each other.
 
-export const CONTACT_FILTERS = ['all', 'noEmail', 'noPhone', 'sharedPhone', 'blocked', 'family'] as const
+export const CONTACT_FILTERS = ['all', 'noEmail', 'noPhone', 'sharedPhone', 'checkNames', 'blocked', 'family'] as const
 export type ContactFilter = (typeof CONTACT_FILTERS)[number]
 
 export interface FilterableContact {
@@ -14,6 +15,7 @@ export interface FilterableContact {
   phone: string | null
   do_not_contact_at?: string | null
   friends_family_at?: string | null
+  last_name?: string | null // 216
 }
 
 /** Last 9 digits of a phone with at least 8 digits; '' otherwise. */
@@ -29,6 +31,8 @@ export function filterContacts<T extends FilterableContact>(list: T[], filter: C
   const byName = (a: T, b: T) => nameOf(a).localeCompare(nameOf(b))
   if (filter === 'noEmail') return list.filter((c) => !(c.email ?? '').trim()).sort(byName)
   if (filter === 'noPhone') return list.filter((c) => !hasPhone(c.phone)).sort(byName)
+  // 216: names the automatic first name / surname split may have got wrong (no surname, 4+ words).
+  if (filter === 'checkNames') return list.filter((c) => nameNeedsCheck(c.full_name, c.last_name)).sort(byName)
   if (filter === 'blocked') return list.filter((c) => !!c.do_not_contact_at).sort(byName)
   if (filter === 'family') return list.filter((c) => !!c.friends_family_at).sort(byName)
   if (filter === 'sharedPhone') {

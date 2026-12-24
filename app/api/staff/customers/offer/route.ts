@@ -5,7 +5,9 @@ import { createClient } from '@/lib/supabase/server'
 import { guestLocale } from '@/lib/guest/checkin'
 import {
   OFFER_BODY_MAX, OFFER_MAX_RECIPIENTS, OFFER_SUBJECT_MAX, firstName, isEmail, personalise, unsubscribePath,
+  offerHtml, offerImageOk, offerText, type OfferCode,
 } from '@/lib/customers/offer'
+import { formatMoney } from '@/lib/booking/pricing'
 
 // Offer broadcast (migration 143). Managers email one offer to the clients they picked.
 // preview: true → only counts who would get it. Otherwise logs the send (the database caps a
@@ -17,7 +19,7 @@ export const maxDuration = 60
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-type Body = { customerIds?: unknown; subject?: unknown; message?: unknown; locale?: unknown; preview?: unknown }
+type Body = { customerIds?: unknown; subject?: unknown; message?: unknown; locale?: unknown; preview?: unknown; imageUrl?: unknown; discountId?: unknown }
 type Row = { id: string; full_name: string | null; email: string | null; marketing_opt_out_at: string | null; do_not_contact_at: string | null; unsubscribe_token: string; source_type: string | null; marketing_opt_in: boolean | null }
 
 export async function POST(request: NextRequest) {
@@ -44,6 +46,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'invalid' }, { status: 400 })
   }
   const locale = guestLocale(body.locale)
+  // 217: an image from the company's own offer-images folder, and one of its active discount codes.
+  const imageUrl = typeof body.imageUrl === 'string' && body.imageUrl ? body.imageUrl : null
+  if (imageUrl && !offerImageOk(imageUrl, process.env.NEXT_PUBLIC_SUPABASE_URL ?? '', companyId)) {
+    return NextResponse.json({ error: 'invalid' }, { status: 400 })
+  }
+  const discountId = typeof body.discountId === 'string' && UUID_RE.test(body.discountId) ? body.discountId : null
 
   const { data: rows, error } = await supabase
     .from('customers')
@@ -63,8 +71,27 @@ export async function POST(request: NextRequest) {
   if (preview) return NextResponse.json(counts)
   if (recipients.length === 0) return NextResponse.json({ error: 'no_recipients', ...counts }, { status: 400 })
 
+  let code: OfferCode | null = null
+  let untilDate: string | null = null
+  if (discountId) {
+    const [{ data: d }, { data: cur }] = await Promise.all([
+      supabase.from('discounts').select('code, value_type, value, valid_to')
+        .eq('company_id', companyId).eq('id', discountId).eq('kind', 'code').eq('active', true).maybeSingle(),
+      supabase.from('company_settings').select('booking_currency').eq('id', companyId).maybeSingle(),
+    ])
+    if (!d?.code) return NextResponse.json({ error: 'invalid' }, { status: 400 })
+    const tc = await getTranslations({ locale, namespace: 'offerEmail' })
+    const value = d.value_type === 'percent'
+      ? tc('codePercent', { value: Number(d.value) })
+      : tc('codeAmount', { amount: formatMoney(Number(d.value), cur?.booking_currency ?? 'EUR', locale) })
+    untilDate = d.valid_to
+      ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${d.valid_to}T00:00:00Z`))
+      : null
+    code = { code: d.code, value, until: untilDate }
+  }
+
   const { error: logError } = await supabase.from('customer_offer_sends').insert({
-    company_id: companyId, subject, body: message, recipient_count: recipients.length,
+    company_id: companyId, subject, body: message, recipient_count: recipients.length, image_url: imageUrl,
   })
   if (logError) {
     if (logError.hint === 'daily_limit') return NextResponse.json({ error: 'daily_limit' }, { status: 429 })
@@ -81,7 +108,7 @@ export async function POST(request: NextRequest) {
   const t = await getTranslations({ locale, namespace: 'offerEmail' })
   const origin = request.nextUrl.origin
   const from = process.env.EMAIL_FROM ?? 'noreply@camperflow.io'
-  const resend = emailClient()
+  const resend = emailClient(companyId)
 
   let sent = 0
   let failed = 0
@@ -89,13 +116,21 @@ export async function POST(request: NextRequest) {
     const results = await Promise.all(recipients.slice(i, i + 10).map(async (c) => {
       const page = `${origin}${unsubscribePath(locale, c.unsubscribe_token)}`
       const oneClick = `${origin}/api/unsubscribe?t=${encodeURIComponent(c.unsubscribe_token)}`
-      const text = `${personalise(message, firstName(c.full_name))}\n\n--\n${companyName}\n\n${t('footer', { company: companyName })}\n${t('unsubscribe')}: ${page}`
+      const parts = {
+        message: personalise(message, firstName(c.full_name)), companyName,
+        footer: t('footer', { company: companyName }), unsubscribeLabel: t('unsubscribe'), unsubscribeUrl: page,
+        imageUrl, imageAlt: companyName, code, codeLabel: t('codeLabel'),
+        untilLabel: untilDate ? t('codeUntil', { date: untilDate }) : null,
+      }
+      const text = offerText(parts)
+      const html = imageUrl || code ? offerHtml(parts) : undefined
       const r = await resend.emails.send({
         from: companyName ? `${companyName.replace(/["<>]/g, '')} <${from.replace(/^.*<|>.*$/g, '')}>` : from,
         to: c.email!.trim(),
         ...(replyTo ? { replyTo } : {}),
         subject: personalise(subject, firstName(c.full_name)),
         text,
+        ...(html ? { html } : {}),
         headers: { 'List-Unsubscribe': `<${oneClick}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
       }).catch((e: unknown) => ({ error: e }))
       return !r.error

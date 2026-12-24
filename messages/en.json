@@ -836,7 +836,8 @@
         "noneInWindow": "No bookings in this period.",
         "openNearest": "Open booking {number} ({date}) →",
         "requestLabel": "Request · {name}",
-        "requestTitle": "{name}\n{from} → {to}\nRequest on hold, {hours} h left. Click to open Requests."
+        "requestTitle": "{name}\n{from} → {to}\nRequest on hold, {hours} h left. Click to open Requests.",
+        "scrollLabel": "Vehicle timeline (scroll sideways)"
       },
       "demoMode": {
         "banner": "Demo mode — sample data only"
@@ -1043,7 +1044,11 @@
             "electricPaddleBoardPump": "Electric paddle board pump"
           },
           "agreedPriceOptional": "Agreed price (optional)",
-          "agreedPriceHelp": "The price agreed with the guest for the whole booking. Leave empty to use your price list."
+          "agreedPriceHelp": "The price agreed with the guest for the whole booking. Leave empty to use your price list.",
+          "firstName": "First name",
+          "lastName": "Surname",
+          "phoneHelp": "Include the country code, e.g. +421 900 123 456.",
+          "whatsapp": "The guest uses WhatsApp on this number"
         },
         "vehicle": {
           "unassigned": "Unassigned",
@@ -1057,7 +1062,7 @@
         "statusHelper": "Choose initial booking status",
         "placeholders": {
           "fullName": "Full name",
-          "phone": "+1 234 567 8900",
+          "phone": "+421 900 123 456",
           "email": "email@example.com",
           "notes": "Add any additional information..."
         },
@@ -1075,7 +1080,9 @@
           "returnAfterPickup": "Return date must be after pickup date",
           "vehicleUnavailable": "Cannot create booking: Vehicle is not available for the selected dates",
           "createFailed": "Failed to create booking",
-          "agreedPriceInvalid": "Enter the agreed price as a number, e.g. 1250 or 1250.50."
+          "agreedPriceInvalid": "Enter the agreed price as a number, e.g. 1250 or 1250.50.",
+          "customerLastNameRequired": "Surname is required",
+          "phoneCountryCode": "Enter the phone number with its country code, e.g. +421 900 123 456."
         },
         "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\".",
         "familyNote": "Friends & family: this booking will be a special arrangement (starts at 0; a manager can set a reduced price; nothing about payment is sent automatically).",
@@ -3113,7 +3120,18 @@
         "invalid": "Fill in the subject and the message.",
         "failed": "Something went wrong. Nothing was sent; try again."
       },
-      "cannotPick": "Opted out of offers or flagged \"don't contact\""
+      "cannotPick": "Opted out of offers or flagged \"don't contact\"",
+      "language": "Language of the e-mail",
+      "image": "Picture (optional)",
+      "imageAdd": "Add a picture",
+      "imageRemove": "Remove picture",
+      "imageUploading": "Uploading…",
+      "imageHint": "Shown at the top of the e-mail. JPG or PNG, made 1200 px wide automatically.",
+      "imageError": "The picture could not be uploaded. Try a JPG or PNG.",
+      "code": "Discount code (optional)",
+      "codeNone": "No code",
+      "codeHint": "Shown as a highlighted box in the e-mail, with the discount and its end date.",
+      "codesNone": "No active codes yet: create one in Pricing → Discounts."
     },
     "importButton": "Import customers",
     "edit": {
@@ -3129,7 +3147,9 @@
         "email_invalid": "That e-mail doesn't look right.",
         "too_long": "One of the fields is too long.",
         "failed": "Couldn't save. Please try again."
-      }
+      },
+      "firstName": "First name",
+      "lastName": "Surname"
     },
     "filter": {
       "label": "Show",
@@ -3145,8 +3165,10 @@
         "noPhone": "Clients without a phone number, A–Z. Tap ✎ to add one.",
         "sharedPhone": "A filler number (+421 000 000 000) or a number more than one client has, side by side. Fix the number with ✎, or open a duplicate and merge it.",
         "blocked": "Clients marked \"don't rent / don't contact\". Their requests can't be approved.",
-        "family": "Friends & family: their bookings are special arrangements."
-      }
+        "family": "Friends & family: their bookings are special arrangements.",
+        "checkNames": "Names split automatically into first name and surname that may be wrong: no surname, or four or more words. Tap ✎ to fix."
+      },
+      "checkNames": "Check names"
     }
   },
   "staffCustomerDetail": {
@@ -3270,7 +3292,9 @@
           "invalid_input": "Pick another client.",
           "has_bookings": "This client has bookings: merge it instead."
         }
-      }
+      },
+      "firstName": "First name",
+      "lastName": "Surname"
     }
   },
   "guestFeedback": {
@@ -3455,7 +3479,8 @@
         "extras_rules": "Some of the chosen extras can't be booked together. Please check your selection.",
         "min_stay": "These dates are shorter than the minimum stay. Please choose a longer stay.",
         "payment_unavailable": "Online payment isn't available right now. Your dates are kept for you for 30 minutes: try again after that, or contact the company to book.",
-        "location_invalid": "Please choose the pickup and return place again."
+        "location_invalid": "Please choose the pickup and return place again.",
+        "invalid_phone": "Please enter your phone number with its country code, e.g. +421 900 123 456."
       },
       "terms": {
         "accept": "I have read and accept the <link>terms & conditions</link>.",
@@ -3500,7 +3525,7 @@
         "extras": "Extras",
         "details": "Your details"
       },
-      "addContact": "+ Add a phone number or a message (optional)",
+      "addContact": "+ Add a message (optional)",
       "testSuccess": "Test request saved. It's marked TEST in Requests and no e-mails were sent.",
       "voucher": {
         "label": "Gift voucher code",
@@ -3526,7 +3551,22 @@
         "plain": "these dates are reserved for you to request."
       },
       "seePhotos": "See photos ({count})",
-      "hidePhotos": "Hide photos"
+      "hidePhotos": "Hide photos",
+      "phoneLabel": "Phone (with country code)",
+      "phoneHelp": "Include your country code, e.g. +421 900 123 456.",
+      "whatsapp": "I use WhatsApp on this number",
+      "firstName": "First name",
+      "lastName": "Surname",
+      "price": {
+        "free": "Free",
+        "perNight": "{amount} / night",
+        "perDay": "{amount} / day",
+        "perWeek": "{amount} / week"
+      },
+      "whatsIncludedPhotos": "What's included · {count, plural, one {# photo} other {# photos}}",
+      "onlyIn": "Only in {name}",
+      "photoPrev": "Previous photo",
+      "photoNext": "Next photo"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",
@@ -3598,13 +3638,16 @@
       "pickup": "Pickup at",
       "return": "Return at"
     },
-    "pickStart": "Tap your pickup day, then your return day.",
+    "pickStart": "Tap your pickup day: the shortest stay is chosen for you. Tap a later day for a longer trip.",
     "clearDates": "Clear dates",
     "startAgain": "Or tap any day to start again.",
     "chosenNights": "{count, plural, one {# night} other {# nights}}",
     "chosenDays": "{count, plural, one {# day} other {# days}}",
     "timelinePrevWeek": "Previous week",
-    "timelineNextWeek": "Next week"
+    "timelineNextWeek": "Next week",
+    "timelineScrollLabel": "Availability timeline (scroll sideways)",
+    "autoMinHint": "Shortest stay chosen. Tap a later day for a longer trip.",
+    "changeHint": "Tap another later day to change the return day, or the pickup day to clear."
   },
   "staffPricing": {
     "title": "Pricing",
@@ -4212,6 +4255,15 @@
       "perNight": "{price} per night (set on the link)",
       "perDay": "{price} per day (set on the link)",
       "normal": "normal price, minimum stay waived"
+    },
+    "whatsapp": "WhatsApp",
+    "noWhatsapp": "No WhatsApp: e-mail or call",
+    "address": "Address: {address}",
+    "paymentNote": {
+      "own_invoice": "No payment request was created: “We send our own invoices” is on (Company settings → Reminders & messages → Guest payments).",
+      "no_price": "No payment request was created: the booking has no price. Add the price on the booking, then request the first payment there.",
+      "failed": "The first payment request could not be created. Create it on the booking (Payments).",
+      "not_emailed": "The first payment request was created but not e-mailed (the payment request e-mail is switched off, or there is no guest e-mail)."
     }
   },
   "staffNotifications": {
@@ -5728,7 +5780,11 @@
   },
   "offerEmail": {
     "footer": "You get this email because you rented a camper from {company}.",
-    "unsubscribe": "Unsubscribe from offers"
+    "unsubscribe": "Unsubscribe from offers",
+    "codeLabel": "Your discount code",
+    "codePercent": "{value} % off your rental",
+    "codeAmount": "{amount} off your rental",
+    "codeUntil": "Valid until {date}"
   },
   "unsubscribe": {
     "title": "Unsubscribe from offers?",
@@ -6162,6 +6218,7 @@
     "customRequest": "Other amount…",
     "sendRequest": "Send request",
     "requestSent": "Payment request sent to the guest.",
+    "requestNotEmailed": "Payment request added. It was not e-mailed to the guest: the payment request e-mail is switched off, or the booking has no e-mail address. Share the payment details with the guest yourself.",
     "nothingNew": "Nothing new to request by your terms.",
     "saved": "Saved.",
     "receivedOk": "Marked received. The guest was thanked.",
@@ -7588,5 +7645,53 @@
   "holdTime": {
     "hours": "{n} hours",
     "days": "{n} days"
+  },
+  "emailSender": {
+    "title": "Send e-mails from your own address",
+    "help": "Guest e-mails and offers come from {platform} with your company name until you set your own address here. Once your domain is verified, they come from your address.",
+    "address": "Your e-mail address",
+    "save": "Save address",
+    "status": {
+      "pending": "Waiting for your domain: add the records below at the company that hosts {domain}, then click Verify. It can take from a few minutes to a few hours.",
+      "verified": "Verified: guest e-mails and offers now come from {address}.",
+      "failed": "The check failed: compare the records below with what you added for {domain}, fix any difference, then click Verify again."
+    },
+    "recordsHelp": "Add these DNS records for {domain} (your normal e-mail keeps working: they only add a sending sub-domain).",
+    "type": "Type",
+    "name": "Name / host",
+    "value": "Value",
+    "priority": "Priority",
+    "copy": "Copy",
+    "copied": "Copied",
+    "verify": "Verify",
+    "checking": "Checking…",
+    "remove": "Use {platform} again",
+    "error": {
+      "invalid_address": "Enter a full e-mail address on your own domain, e.g. info@yourcompany.com.",
+      "domain_taken": "This domain is already used by another account. Contact CamperFlow support.",
+      "resend_failed": "The e-mail service did not answer. Try again in a minute.",
+      "forbidden": "Only managers can change this.",
+      "failed": "Something went wrong. Try again."
+    }
+  },
+  "address": {
+    "heading": "Address",
+    "companyHeading": "Company address (registered office)",
+    "optional": "(optional)",
+    "search": "Find your address",
+    "searchPlaceholder": "Start with your postcode, e.g. 811 01",
+    "searchHelp": "Pick your address from the list, or type it in below.",
+    "searching": "Searching…",
+    "noHits": "Nothing found. Type the address in below.",
+    "street": "Street and number",
+    "postalCode": "Postcode",
+    "city": "Town / city",
+    "country": "Country",
+    "required": "Please enter your address (street and town).",
+    "companyFind": "Fill in from company ID",
+    "companyFinding": "Looking up…",
+    "companyFound": "Filled in from the business register. Please check the details.",
+    "companyNotFound": "We couldn't find this company ID. Please type the details in.",
+    "icoInvalid": "The company ID has 8 digits."
   }
 }

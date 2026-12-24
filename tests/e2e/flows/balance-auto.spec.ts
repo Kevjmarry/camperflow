@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { openBookingMore } from '../fixtures/booking-page';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
 import { balanceAutoState, balanceHandledByCamperFlow, balanceSendDay } from '../../../lib/payments/balanceTask';
 
@@ -52,7 +53,7 @@ const createRequest = async (kind: string, amount: number) => {
 };
 const openTasks = async (page: import('@playwright/test').Page) => {
   await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
-  await page.getByTestId('booking-more-toggle').click({ timeout: 60_000 }); // reminders are folded
+  await openBookingMore(page); // reminders are folded
 };
 
 test('the rule: who sends the final payment request', () => {

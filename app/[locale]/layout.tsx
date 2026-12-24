@@ -8,12 +8,13 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { InstallBanner } from "@/components/InstallBanner";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import { OfflineBadge } from "@/components/OfflineBadge";
+import SeasonalSnow from "@/components/SeasonalSnow";
 import { locales } from "@/i18n";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const viewport: Viewport = {
-  themeColor: "#3b82f6",
+  themeColor: "#2563eb",
 };
 
 export const metadata: Metadata = {
@@ -56,6 +57,7 @@ export default async function RootLayout({
           <InstallBanner />
           <ServiceWorkerRegistration />
           <OfflineBadge />
+          <SeasonalSnow />
         </NextIntlClientProvider>
       </body>
     </html>

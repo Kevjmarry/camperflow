@@ -11,7 +11,7 @@ import { demoTermsId } from '../fixtures/terms';
 
 const LOCALE = 'en';
 const RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-const GUEST = `E2E-Widget-${RUN}`;
+const GUEST = `E2E-Widget-${RUN} Tester`; // first name + surname (216)
 const TEST_INBOX = 'delivered@resend.dev';
 // Per-run dates in 2098, so leftovers of a crashed run never collide with this one.
 const BASE = Date.UTC(2098, 0, 1) + (Math.floor(Date.now() / 1024) % 300) * 86_400_000;
@@ -110,8 +110,13 @@ async function openRequestForm(page: Page) {
 }
 
 async function fillGuest(page: Page, email: string) {
-  await page.locator('#wf-name').fill(GUEST);
+  await page.locator('#wf-name').fill(GUEST.split(' ')[0]);
+  await page.locator('#wf-last-name').fill('Tester');
   await page.locator('#wf-email').fill(email);
+  await page.locator('#wf-phone').fill('+421 900 123 456');
+  // 218: the address is required (typed in; the search list is tested in guest-address.spec.ts).
+  await page.getByTestId('wf-address-street').fill('Hlavná 1');
+  await page.getByTestId('wf-address-city').fill('Bratislava');
   await page.getByTestId('terms-accept').check();
   // The API ignores forms sent within 3 seconds of opening (bot check).
   await page.waitForTimeout(3500);
