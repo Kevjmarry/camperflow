@@ -108,6 +108,8 @@ for (const p of PAGES) {
 test('van page: tap pickup, tap it again to unselect, choose both days, clear dates, choose again; the form opens with a price', async ({ page }) => {
   const { sent, errors } = await guard(page);
   const { iframe, w } = await openSite(page, '/prenajom-karavanu/fiat-ducato-250');
+  await expect(w.getByTestId('widget-calendar').or(w.getByTestId('widget-timeline')).first()).toBeVisible({ timeout: 60_000 });
+  test.skip(await w.getByTestId('widget-timeline').isVisible(), 'desktop: one van shows the timeline (#212); the all-vans test covers it');
   await expect(w.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
   const [from, to] = await freeDays(w);
   const day = (d: string) => w.locator(`[data-testid="widget-day"][data-date="${d}"]`);
@@ -131,6 +133,8 @@ test('van page: tap pickup, tap it again to unselect, choose both days, clear da
   await expect(w.getByTestId('widget-start-again')).toBeVisible();
   await expect(w.locator('#wf-pickup')).toHaveValue(from);
   await expect(w.locator('#wf-return')).toHaveValue(minReturn && to < minReturn ? minReturn : to, { timeout: 30_000 });
+  // The site's sticky "Overiť dostupnosť" bar can cover the chip at the screen's edge: bring it to the middle first.
+  await w.getByTestId('widget-clear-dates').evaluate((e) => e.scrollIntoView({ block: 'center' }));
   await w.getByTestId('widget-clear-dates').click();
   await expect(w.getByTestId('widget-chosen')).toHaveCount(0);
   await expect(w.locator('#wf-pickup')).toHaveValue('');
