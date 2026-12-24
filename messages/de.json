@@ -480,7 +480,9 @@
       "ready": "Bereit",
       "preparing": "Wird vorbereitet",
       "onRent": "Vermietet"
-    }
+    },
+    "olderHidden": "Buchungen der letzten 12 Monate und später werden angezeigt.",
+    "loadOlder": "Ältere Buchungen anzeigen"
   },
   "guestBooking": {
     "title": "Ihre Buchung",

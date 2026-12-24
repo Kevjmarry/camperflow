@@ -480,7 +480,9 @@
       "ready": "Pripravené",
       "preparing": "Pripravuje sa",
       "onRent": "V prenájme"
-    }
+    },
+    "olderHidden": "Zobrazené sú rezervácie za posledných 12 mesiacov a novšie.",
+    "loadOlder": "Zobraziť staršie rezervácie"
   },
   "guestBooking": {
     "title": "Vaša rezervácia",

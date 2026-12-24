@@ -480,7 +480,9 @@
       "ready": "Gotowy",
       "preparing": "W przygotowaniu",
       "onRent": "W wynajmie"
-    }
+    },
+    "olderHidden": "Widoczne są rezerwacje z ostatnich 12 miesięcy i nowsze.",
+    "loadOlder": "Pokaż starsze rezerwacje"
   },
   "guestBooking": {
     "title": "Twoja rezerwacja",

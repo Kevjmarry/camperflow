@@ -81,6 +81,8 @@ function startSnow(): () => void {
   let last = performance.now()
   let checked = last
   const tick = (now: number) => {
+    // About 30 frames a second is plenty for slow snow and halves the work.
+    if (now - last < 30) { raf = requestAnimationFrame(tick); return }
     const dt = Math.min(50, now - last) / 16.7 // frames at 60 fps; capped after a pause
     last = now
     // Page left open past 3 January: switch off by itself (unless forced on).
@@ -150,6 +152,9 @@ export default function SeasonalSnow() {
     if (window.location.pathname.includes('/widget/')) return
     const param = new URLSearchParams(window.location.search).get('snow')
     if (param === 'off') return
+    // Speed (Kevin 2026-12-24): staff pages don't snow (a full-screen redraw made the app laggy on
+    // slower computers); ?snow=on still shows it there. Public and guest pages keep it.
+    if (param !== 'on' && window.location.pathname.includes('/staff')) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (param !== 'on' && !snowSeasonActive()) return
     // After the main content: start once the page has loaded and the browser is idle.

@@ -182,7 +182,8 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     return <Unavailable name={companyRow?.name} message={t("unavailable")} />;
   }
 
-  // Load vehicles
+  // Speed (Kevin 2026-12-24): everything that needs only the company is asked for at the same time
+  // (it used to be about 14 calls one after another); only the bookings wait for the vans and window.
   let vQuery = supabase
     .from("vehicles")
     .select("id, name, registration")
@@ -194,15 +195,46 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     vQuery = vQuery.in("id", settings.widget_vehicle_ids);
   }
 
-  const { data: vehicleRows } = await vQuery;
-  const allVehicles: VehicleRow[] = (vehicleRows ?? []) as VehicleRow[];
   const publicClient = await createClient();
+  const requestsOn = !!settings.booking_requests_enabled;
+  const none = Promise.resolve({ data: null as unknown });
+  const [
+    { data: vehicleRows }, { data: stayRaw }, { data: rulesRaw }, { data: pricingRaw }, { data: discountsRaw },
+    { data: optionsRaw }, { data: termsRaw }, { data: privacyRaw }, { data: offerRaw }, { data: voucherRaw },
+    { data: locationsRaw }, { data: testOk }, { data: instantRaw },
+  ] = await Promise.all([
+    vQuery,
+    // Short-stay link (migration 213).
+    embed.stay && requestsOn ? publicClient.rpc("get_stay_offer", { p_company_id: companyId, p_token: embed.stay }) : none,
+    // Booking window (176).
+    publicClient.rpc("get_widget_rules", { p_company_id: companyId }),
+    // Prices (096): null unless the company switched widget prices on.
+    publicClient.rpc("get_widget_pricing", { p_company_id: companyId }),
+    // Company discounts (172): used only when prices are shown.
+    publicClient.rpc("get_widget_discounts", { p_company_id: companyId }),
+    // Booking requests (098): NULL = the company doesn't take requests (enquiry form).
+    requestsOn ? publicClient.rpc("get_widget_request_options", { p_company_id: companyId }) : none,
+    // T&C (105) and privacy-policy link (198).
+    requestsOn ? publicClient.rpc("get_widget_terms", { p_company_id: companyId, p_locale: locale }) : none,
+    requestsOn ? publicClient.rpc("get_widget_privacy_url", { p_company_id: companyId, p_locale: locale }) : none,
+    // Returning-guest discount (125): invalid codes are ignored.
+    requestsOn && UUID_RE.test(embed.rebook) ? publicClient.rpc("get_rebook_offer", { p_company_id: companyId, p_rebook_code: embed.rebook }) : none,
+    // Gift vouchers (182).
+    publicClient.rpc("get_widget_voucher_options", { p_company_id: companyId }),
+    // Locations (194).
+    publicClient.rpc("get_widget_locations", { p_company_id: companyId }),
+    // Test your widget (176).
+    embed.test && requestsOn ? publicClient.rpc("check_widget_test", { p_company_id: companyId, p_token: embed.test }) : none,
+    // Instant booking (189).
+    requestsOn ? publicClient.rpc("get_widget_instant", { p_company_id: companyId }) : none,
+  ]);
+
+  const allVehicles: VehicleRow[] = (vehicleRows ?? []) as VehicleRow[];
   // Short-stay link (migration 213): an open link shows only its van (even one not listed in the
   // widget) with its dates fixed. Unknown, used, cancelled or expired links are ignored.
   let stayOffer: NonNullable<RequestOptions["stayOffer"]> | null = null;
   let stayVehicle: VehicleRow | null = null;
-  if (embed.stay && settings.booking_requests_enabled) {
-    const { data: stayRaw } = await publicClient.rpc("get_stay_offer", { p_company_id: companyId, p_token: embed.stay });
+  if (embed.stay && requestsOn) {
     const o = stayRaw as { vehicle_id?: string; vehicle_name?: string; pickup_date?: string; return_date?: string; unit_price?: number | null } | null;
     if (o?.vehicle_id && o.pickup_date && o.return_date) {
       stayVehicle = allVehicles.find((v) => v.id === o.vehicle_id) ?? { id: o.vehicle_id, name: o.vehicle_name ?? "", registration: "" };
@@ -218,7 +250,6 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
 
   // Booking window (176): how many months ahead guests can browse and book (company setting,
   // default 18). Bookings and blocks are loaded for the whole window.
-  const { data: rulesRaw } = await publicClient.rpc("get_widget_rules", { p_company_id: companyId });
   const rules = rulesRaw as { booking_months?: number; min_stay_rule?: string } | null;
   const bookingMonths = Math.min(36, Math.max(1, Number(rules?.booking_months) || 18));
   const minStayRule = rules?.min_stay_rule === "longest" ? "longest" as const : "pickup" as const;
@@ -230,6 +261,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
         supabase
           .from("bookings")
           .select("vehicle_id, pickup_at, return_at")
+          .eq("company_id", companyId)
           .in("vehicle_id", vehicleIds)
           .not("status", "eq", "cancelled")
           .not("return_at", "is", null)
@@ -245,42 +277,27 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
       ])
     : [{ data: [] as BookingRow[] }, { data: [] as BlockRow[] }];
 
-  // Prices (booking PR 3): read through the narrow public function from migration 096, not the
-  // service-role client. Returns null unless the company switched widget prices on.
-  const { data: pricingRaw } = await publicClient.rpc("get_widget_pricing", { p_company_id: companyId });
   let pricing = (pricingRaw ?? null) as PricingData | null;
   if (pricing) pricing = { ...pricing, minStayRule };
   if (pricing && stayOffer) pricing = { ...pricing, stayOffer: { vehicleId: stayOffer.vehicleId, pickupDate: stayOffer.pickupDate, returnDate: stayOffer.returnDate, unitPrice: stayOffer.unitPrice } };
   // Company discounts (migration 172): active ones and the company's date; the calculator picks the
   // biggest that fits. Empty unless prices are shown and the Online booking add-on is on.
   if (pricing) {
-    const { data: discountsRaw } = await publicClient.rpc("get_widget_discounts", { p_company_id: companyId });
     const d = discountsRaw as { today?: string; has_codes?: boolean; discounts?: PricingData["discounts"]; stack?: PricingData["stack"] } | null;
     if (d?.today) pricing = { ...pricing, today: d.today, hasCodes: !!d.has_codes, stack: d.stack ?? null, discounts: (d.discounts ?? []).map((x) => ({ ...x, value: Number(x.value) })) };
   }
 
-  // Booking requests (booking PR 5): extras, packages and held dates through the narrow public
-  // function from migration 098. NULL = the company doesn't take requests (enquiry form).
   let requestOptions: RequestOptions | null = null;
-  if (settings.booking_requests_enabled) {
-    const { data: optionsRaw } = await publicClient.rpc("get_widget_request_options", { p_company_id: companyId });
+  if (requestsOn) {
     requestOptions = (optionsRaw ?? null) as RequestOptions | null;
-    // T&C (migration 105): the current version in the guest's language, or the company default.
     if (requestOptions) {
-      // Privacy-policy link (migration 198), shown next to the T&C checkbox.
-      const [{ data: termsRaw }, { data: privacyRaw }] = await Promise.all([
-        publicClient.rpc("get_widget_terms", { p_company_id: companyId, p_locale: locale }),
-        publicClient.rpc("get_widget_privacy_url", { p_company_id: companyId, p_locale: locale }),
-      ]);
       requestOptions = { ...requestOptions, stayOffer, terms: (termsRaw ?? null) as RequestTerms | null, privacy_url: typeof privacyRaw === "string" && privacyRaw.startsWith("https://") ? privacyRaw : null, pay_in_full_days: settings.final_payment_urgent_days ?? null };
     }
   }
 
-  // Returning-guest discount (migration 125): ?rebook=<code> from the guest's trip page. Checked by
-  // get_rebook_offer (company, finished trip, still valid, not used); invalid codes are ignored.
+  // Returning-guest discount (migration 125): ?rebook=<code> from the guest's trip page.
   let rebookPercent: number | null = null;
   if (requestOptions && UUID_RE.test(embed.rebook)) {
-    const { data: offerRaw } = await publicClient.rpc("get_rebook_offer", { p_company_id: companyId, p_rebook_code: embed.rebook });
     const offer = offerRaw as { percent?: number } | null;
     if (offer?.percent) {
       rebookPercent = Number(offer.percent);
@@ -291,29 +308,23 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   }
 
   // Gift vouchers (migration 182): NULL unless the company sells vouchers in the widget.
-  const { data: voucherRaw } = await publicClient.rpc("get_widget_voucher_options", { p_company_id: companyId });
   const voucherOptions: VoucherOptions | null = voucherRaw
     ? { ...(voucherRaw as VoucherOptions), min: Number((voucherRaw as VoucherOptions).min), months: Number((voucherRaw as VoucherOptions).months) }
     : null;
   if (voucherOptions && requestOptions) requestOptions = { ...requestOptions, vouchers: true };
 
   // Locations (migration 194): pickup and return site pickers, only with 2 or more active sites.
-  const { data: locationsRaw } = await publicClient.rpc("get_widget_locations", { p_company_id: companyId });
   const locations = toWidgetLocations(locationsRaw);
 
   const tlVehicles: WidgetVehicle[] = vehicles.map(v => ({ id: v.id, name: v.name }));
 
   // Test your widget (176): only a valid, unexpired staff link turns test mode on.
   let testToken: string | null = null;
-  if (embed.test && requestOptions) {
-    const { data: ok } = await publicClient.rpc("check_widget_test", { p_company_id: companyId, p_token: embed.test });
-    if (ok === true) testToken = embed.test;
-  }
+  if (embed.test && requestOptions && testOk === true) testToken = embed.test;
 
   // Instant booking (migration 189): "Book now" with a deposit, only where prices are shown (the
   // deposit is part of the price) and never through a staff test link (no real payments there).
   if (requestOptions && pricing && !testToken && !stayOffer) {
-    const { data: instantRaw } = await publicClient.rpc("get_widget_instant", { p_company_id: companyId });
     const instant = toInstantConfig(instantRaw);
     if (instant) requestOptions = { ...requestOptions, instant };
   }
