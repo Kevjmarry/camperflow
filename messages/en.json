@@ -1087,7 +1087,7 @@
           "phoneCountryCode": "Enter the phone number with its country code, e.g. +421 900 123 456."
         },
         "dncWarning": "A client with this e-mail or phone is flagged \"don't rent / don't contact\".",
-        "familyNote": "Friends & family: this booking will be a special arrangement (starts at 0; a manager can set a reduced price; nothing about payment is sent automatically).",
+        "familyNote": "Friends, family & staff: this booking will be a special arrangement (starts at 0; a manager can set a reduced price; nothing about payment is sent automatically).",
         "askDeposit": "Ask for the deposit",
         "sites": {
           "pickup": "Pickup site",
@@ -2957,7 +2957,7 @@
         "incomplete": "Mark every piece of equipment as OK, damaged or missing."
       }
     },
-    "freeStayNoDeposit": "No deposit: special arrangement (friends & family)."
+    "freeStayNoDeposit": "No deposit: special arrangement (friends, family & staff)."
   },
   "bookingsImport": {
     "backToBookings": "Back to bookings",
@@ -3098,7 +3098,7 @@
       "whatsapp": "WhatsApp",
       "doNotContact": "Don't contact",
       "noMarketing": "No offers",
-      "family": "Friends & family",
+      "family": "Friends, family & staff",
       "noEmail": "No e-mail"
     },
     "offer": {
@@ -3171,17 +3171,30 @@
       "noPhone": "No phone",
       "sharedPhone": "Shared phone",
       "blocked": "Don't contact",
-      "family": "Friends & family",
+      "family": "Friends, family & staff",
       "empty": "Nobody here. Nice and tidy.",
       "help": {
         "noEmail": "Clients without an e-mail, A–Z. Tap ✎ to add one.",
         "noPhone": "Clients without a phone number, A–Z. Tap ✎ to add one.",
         "sharedPhone": "A filler number (+421 000 000 000) or a number more than one client has, side by side. Fix the number with ✎, or open a duplicate and merge it.",
         "blocked": "Clients marked \"don't rent / don't contact\". Their requests can't be approved.",
-        "family": "Friends & family: their bookings are special arrangements.",
+        "family": "Friends, family & staff: their bookings are special arrangements.",
         "checkNames": "Names split automatically into first name and surname that may be wrong: no surname, or four or more words. Tap ✎ to fix."
       },
       "checkNames": "Check names"
+    },
+    "group": {
+      "start": "Group clients",
+      "cancel": "Cancel",
+      "help": "Tick clients (or use Select all on a filter), then add them to Friends, family & staff or block them. Their existing bookings stay as they are.",
+      "addFamily": "Add to Friends, family & staff",
+      "removeFamily": "Remove from Friends, family & staff",
+      "block": "Block (don't rent)",
+      "reason": "Reason (optional, only staff see it)",
+      "confirmBlock": "{n, plural, one {Block # client} other {Block # clients}}",
+      "unblock": "Unblock",
+      "done": "{n, plural, one {# client updated.} other {# clients updated.}}",
+      "error": "Something went wrong. Nothing changed; try again."
     }
   },
   "staffCustomerDetail": {
@@ -3278,12 +3291,12 @@
       },
       "name": "Name",
       "family": {
-        "badge": "Friends & family",
-        "manage": "Friends & family…",
-        "manageOn": "Friends & family is on",
+        "badge": "Friends, family & staff",
+        "manage": "Friends, family & staff…",
+        "manageOn": "Friends, family & staff is on",
         "help": "Their bookings become special arrangements: they start at 0 with no deposit (you can still ask for one on a booking). A manager can set a reduced price and add a payment by hand, for example cash. CamperFlow never sends payment requests, pro formas or invoice reminders for them by itself. They still get the guest app, the contract and check-in.",
-        "on": "Mark as friends & family",
-        "off": "Stop friends & family",
+        "on": "Add to friends, family & staff",
+        "off": "Remove from friends, family & staff",
         "applyUpcoming": "Also make their upcoming bookings special arrangements"
       },
       "merge": {
@@ -4197,7 +4210,7 @@
       "deleteFailed": "Couldn't delete the test request."
     },
     "blockedNoApprove": "It can't be approved while the client is marked. Decline it, or a manager clears the mark on the client's profile.",
-    "familyNote": "Friends & family: this booking will be a special arrangement (starts at 0, no automatic payment requests).",
+    "familyNote": "Friends, family & staff: this booking will be a special arrangement (starts at 0, no automatic payment requests).",
     "askDeposit": "Ask for the deposit",
     "voucher": {
       "label": "Gift voucher",
@@ -6941,9 +6954,9 @@
     }
   },
   "bookingFreeStay": {
-    "title": "Special arrangement (friends & family)",
+    "title": "Special arrangement (friends, family & staff)",
     "onHelp": "Starts at 0. A manager can set a reduced price below and add a payment by hand (for example cash received). CamperFlow sends no payment requests, pro formas, invoice reminders or payment pushes by itself. The guest still gets the app, the contract and check-in.",
-    "offHelp": "Tick for friends & family: the booking starts at 0 and nothing about payment goes out automatically. A manager can still set a reduced price.",
+    "offHelp": "Tick for friends, family & staff: the booking starts at 0 and nothing about payment goes out automatically. A manager can still set a reduced price.",
     "deposit": "Ask for the deposit anyway",
     "saved": "Saved.",
     "saveFailed": "Couldn't save. Only managers can change this."
@@ -7334,7 +7347,7 @@
         },
         "card": {
           "tip": "One client: trips, contact details and notes.",
-          "more": "Open a client to see every trip, the van condition they left, and to mark them as family or do-not-contact."
+          "more": "Open a client to see every trip, the van condition they left, and to mark them as friends, family & staff or do-not-contact."
         },
         "offer": {
           "tip": "Send an offer to the clients you pick.",

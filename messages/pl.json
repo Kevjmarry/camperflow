@@ -1087,7 +1087,7 @@
           "phoneCountryCode": "Wpisz numer telefonu z numerem kierunkowym kraju, np. +421 900 123 456."
         },
         "dncWarning": "Klient z tym e-mailem lub telefonem jest oznaczony „nie wynajmować / nie kontaktować”.",
-        "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie specjalnym porozumieniem (zaczyna się od 0; menedżer może ustawić obniżoną cenę; nic dotyczącego płatności nie jest wysyłane automatycznie).",
+        "familyNote": "Przyjaciele, rodzina i pracownicy: ta rezerwacja będzie specjalnym porozumieniem (zaczyna się od 0; menedżer może ustawić obniżoną cenę; nic dotyczącego płatności nie jest wysyłane automatycznie).",
         "askDeposit": "Zażądaj kaucji",
         "sites": {
           "pickup": "Miejsce odbioru",
@@ -2957,7 +2957,7 @@
         "incomplete": "Oznacz każde wyposażenie jako OK, uszkodzone lub brak."
       }
     },
-    "freeStayNoDeposit": "Bez kaucji: specjalne porozumienie (przyjaciele i rodzina)."
+    "freeStayNoDeposit": "Bez kaucji: specjalne porozumienie (przyjaciele, rodzina i pracownicy)."
   },
   "bookingsImport": {
     "backToBookings": "Powrót do rezerwacji",
@@ -3098,7 +3098,7 @@
       "whatsapp": "WhatsApp",
       "doNotContact": "Nie kontaktować",
       "noMarketing": "Bez ofert",
-      "family": "Przyjaciele i rodzina",
+      "family": "Przyjaciele, rodzina i pracownicy",
       "noEmail": "Brak e-maila"
     },
     "offer": {
@@ -3171,17 +3171,30 @@
       "noPhone": "Brak telefonu",
       "sharedPhone": "Ten sam numer",
       "blocked": "Nie kontaktować",
-      "family": "Przyjaciele i rodzina",
+      "family": "Przyjaciele, rodzina i pracownicy",
       "empty": "Nikogo. Wszystko w porządku.",
       "help": {
         "noEmail": "Klienci bez e-maila, A–Z. Uzupełnij przez ✎.",
         "noPhone": "Klienci bez numeru telefonu, A–Z. Uzupełnij przez ✎.",
         "sharedPhone": "Numer zastępczy (+421 000 000 000) lub numer, który ma kilku klientów, obok siebie. Popraw numer przez ✎ albo otwórz duplikat i scal go.",
         "blocked": "Klienci oznaczeni „nie wynajmować / nie kontaktować”. Ich zapytań nie można potwierdzić.",
-        "family": "Przyjaciele i rodzina: ich rezerwacje są specjalnymi porozumieniami.",
+        "family": "Przyjaciele, rodzina i pracownicy: ich rezerwacje są specjalnymi porozumieniami.",
         "checkNames": "Imiona i nazwiska podzielone automatycznie, które mogą być błędne: bez nazwiska albo cztery i więcej słów. Popraw przez ✎."
       },
       "checkNames": "Sprawdź nazwiska"
+    },
+    "group": {
+      "start": "Grupuj klientów",
+      "cancel": "Anuluj",
+      "help": "Zaznacz klientów (lub przy filtrze użyj Zaznacz wszystkich), a potem dodaj ich do grupy Przyjaciele, rodzina i pracownicy albo zablokuj. Ich istniejące rezerwacje się nie zmieniają.",
+      "addFamily": "Dodaj do: Przyjaciele, rodzina i pracownicy",
+      "removeFamily": "Usuń z: Przyjaciele, rodzina i pracownicy",
+      "block": "Zablokuj (nie wynajmować)",
+      "reason": "Powód (opcjonalnie, widzi go tylko personel)",
+      "confirmBlock": "{n, plural, one {Zablokuj # klienta} few {Zablokuj # klientów} many {Zablokuj # klientów} other {Zablokuj # klienta}}",
+      "unblock": "Odblokuj",
+      "done": "{n, plural, one {Zaktualizowano # klienta.} few {Zaktualizowano # klientów.} many {Zaktualizowano # klientów.} other {Zaktualizowano # klienta.}}",
+      "error": "Coś poszło nie tak. Nic się nie zmieniło; spróbuj ponownie."
     }
   },
   "staffCustomerDetail": {
@@ -3278,12 +3291,12 @@
       },
       "name": "Imię i nazwisko",
       "family": {
-        "badge": "Przyjaciele i rodzina",
-        "manage": "Przyjaciele i rodzina…",
-        "manageOn": "Przyjaciele i rodzina włączone",
+        "badge": "Przyjaciele, rodzina i pracownicy",
+        "manage": "Przyjaciele, rodzina i pracownicy…",
+        "manageOn": "Przyjaciele, rodzina i pracownicy włączone",
         "help": "Ich rezerwacje stają się specjalnymi porozumieniami: zaczynają się od 0 i bez kaucji (nadal możesz poprosić o nią przy rezerwacji). Menedżer może ustawić obniżoną cenę i ręcznie dodać płatność, np. gotówką. CamperFlow sam nigdy nie wysyła im próśb o płatność, faktur pro forma ani przypomnień o fakturach. Nadal dostają aplikację dla gości, umowę i odprawę.",
-        "on": "Oznacz jako przyjaciele i rodzina",
-        "off": "Wyłącz przyjaciele i rodzina",
+        "on": "Dodaj do: Przyjaciele, rodzina i pracownicy",
+        "off": "Usuń z: Przyjaciele, rodzina i pracownicy",
         "applyUpcoming": "Ustaw też ich nadchodzące rezerwacje jako specjalne porozumienie"
       },
       "merge": {
@@ -4197,7 +4210,7 @@
       "deleteFailed": "Nie udało się usunąć prośby testowej."
     },
     "blockedNoApprove": "Dopóki klient jest oznaczony, zapytania nie można potwierdzić. Odrzuć je albo menedżer usunie oznaczenie w profilu klienta.",
-    "familyNote": "Przyjaciele i rodzina: ta rezerwacja będzie specjalnym porozumieniem (zaczyna się od 0, bez automatycznych próśb o płatność).",
+    "familyNote": "Przyjaciele, rodzina i pracownicy: ta rezerwacja będzie specjalnym porozumieniem (zaczyna się od 0, bez automatycznych próśb o płatność).",
     "askDeposit": "Zażądaj kaucji",
     "voucher": {
       "label": "Bon podarunkowy",
@@ -6941,9 +6954,9 @@
     }
   },
   "bookingFreeStay": {
-    "title": "Specjalne porozumienie (przyjaciele i rodzina)",
+    "title": "Specjalne porozumienie (przyjaciele, rodzina i pracownicy)",
     "onHelp": "Zaczyna się od 0. Menedżer może poniżej ustawić obniżoną cenę i ręcznie dodać płatność (np. otrzymaną gotówkę). CamperFlow sam nie wysyła próśb o płatność, faktur pro forma, przypomnień o fakturach ani powiadomień o płatności. Gość nadal dostaje aplikację, umowę i odprawę.",
-    "offHelp": "Zaznacz dla przyjaciół i rodziny: rezerwacja zaczyna się od 0 i nic dotyczącego płatności nie jest wysyłane automatycznie. Menedżer nadal może ustawić obniżoną cenę.",
+    "offHelp": "Zaznacz dla przyjaciół, rodziny i pracowników: rezerwacja zaczyna się od 0 i nic dotyczącego płatności nie jest wysyłane automatycznie. Menedżer nadal może ustawić obniżoną cenę.",
     "deposit": "Mimo to zażądaj kaucji",
     "saved": "Zapisano.",
     "saveFailed": "Nie udało się zapisać. Zmieniać to mogą tylko menedżerowie."
@@ -7334,7 +7347,7 @@
         },
         "card": {
           "tip": "Jeden klient: podróże, kontakt i notatki.",
-          "more": "Otwórz klienta, aby zobaczyć wszystkie podróże, stan kampera po nich i oznaczyć go jako rodzinę lub „nie kontaktować”."
+          "more": "Otwórz klienta, aby zobaczyć wszystkie podróże, stan kampera po nich i dodać go do grupy Przyjaciele, rodzina i pracownicy albo oznaczyć jako „nie kontaktować”."
         },
         "offer": {
           "tip": "Wyślij ofertę wybranym klientom.",
