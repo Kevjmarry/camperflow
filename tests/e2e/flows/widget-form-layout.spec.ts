@@ -51,12 +51,15 @@ test('numbered steps, folded contact fields and the summary column', async ({ pa
   await page.getByTestId('request-adults').fill('2');
   await expect(page.getByTestId('wf-step-trip')).toHaveAttribute('data-done', 'true');
 
-  // Wide screens: the summary sits to the right of the steps; narrow: below them.
+  // Kevin 2026-12-24: one column on every screen; the summary and the send button come after the
+  // steps, and on wide screens the form uses the width (up to 920 px).
   const main = await page.getByTestId('wf-section-trip').boundingBox();
   const summary = await page.getByTestId('wf-summary').boundingBox();
   expect(main && summary).toBeTruthy();
-  const wide = (page.viewportSize()?.width ?? 0) >= 760;
-  if (wide) expect(summary!.x).toBeGreaterThan(main!.x + main!.width - 1);
-  else expect(summary!.y).toBeGreaterThan(main!.y + main!.height - 1);
+  expect(summary!.y).toBeGreaterThan(main!.y + main!.height - 1);
+  const formBox = await page.getByTestId('request-form').boundingBox();
+  const vw = page.viewportSize()?.width ?? 0;
+  if (vw >= 1000) expect(formBox!.width).toBeGreaterThan(700);
   await expect(page.getByTestId('wf-summary').getByTestId('request-submit')).toBeVisible();
+  await expect(page.getByTestId('request-submit-end')).toHaveCount(0);
 });

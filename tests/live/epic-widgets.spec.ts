@@ -228,7 +228,8 @@ test('all vans (Rezervácia): the van chosen in the form is highlighted with its
     test.skip(!free, 'no free week in April 2027 on the Ducato');
     await expect(w.locator(`[data-testid="timeline-selection"][data-vehicle="${DUCATO}"]`)).toBeVisible({ timeout: 15_000 });
     await expect(w.getByTestId('widget-chosen')).toBeVisible();
-    await expect(w.getByTestId('request-submit-end')).toBeVisible(); // second send button at the end of the form
+    // Kevin 2026-12-24: the price summary and the one send button sit after the form.
+    await expect(w.getByTestId('wf-summary').getByTestId('request-submit')).toBeVisible();
   }
   expect(sent).toEqual([]);
   expect(errors, `page errors: ${errors.join(' | ')}`).toEqual([]);

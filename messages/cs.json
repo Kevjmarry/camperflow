@@ -6940,7 +6940,8 @@
       "approvalOn": "Zapnuto",
       "approvalOff": "Vypnuto",
       "approvalChange": "Změnit na stránce Tým"
-    }
+    },
+    "notNeeded": "Administrátoři a manažeři dostupnost nepotřebují: volno si blokují jen uklízeči, mechanici a ostatní zaměstnanci. Zde vidíte kalendář týmu a schvalujete jejich žádosti. Pokud také uklízíte nebo opravujete dodávky, na stránce Tým si zaškrtněte Úklid nebo Mechanik."
   },
   "bookingFreeStay": {
     "title": "Zvláštní dohoda (přátelé a rodina)",

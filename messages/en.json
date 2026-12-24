@@ -6940,7 +6940,8 @@
       "approvalOn": "On",
       "approvalOff": "Off",
       "approvalChange": "Change it on the Team page"
-    }
+    },
+    "notNeeded": "Admins and managers don't need availability: only cleaners, mechanics and other staff block their time off. Here you see the team calendar and approve their requests. If you also clean or fix vans, tick Cleaning or Mechanical for yourself on the Team page."
   },
   "bookingFreeStay": {
     "title": "Special arrangement (friends & family)",

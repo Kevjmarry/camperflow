@@ -56,12 +56,12 @@ function hexToRgb(hex: string): string {
 }
 
 const INPUT_STYLE: React.CSSProperties = {
-  width: '100%', padding: '8px 10px', fontSize: 14, border: '1px solid #d1d5db', borderRadius: 6,
+  width: '100%', padding: '9px 11px', fontSize: 15, border: '1px solid #d1d5db', borderRadius: 6,
   outline: 'none', fontFamily: 'inherit', color: '#282828', background: '#fff', boxSizing: 'border-box',
 }
 
 const LABEL_STYLE: React.CSSProperties = {
-  display: 'block', fontSize: 13, fontWeight: 500, color: '#374151', marginBottom: 4,
+  display: 'block', fontSize: 14, fontWeight: 500, color: '#374151', marginBottom: 4,
 }
 
 const SERVER_ERRORS = ['payment_unavailable', 'dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules', 'min_stay', 'location_invalid'] as const
@@ -94,10 +94,6 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const [whatsapp, setWhatsapp] = useState(false) // 216: "I use WhatsApp on this number"
   const [message, setMessage] = useState('')
   const [showContact, setShowContact] = useState(false) // message folded away (optional)
-  // The end-of-form send button is only for widgets inside a website frame: there the frame grows to
-  // full height, so the sticky summary can't follow the scroll. The direct-link page relies on it.
-  const [embedded, setEmbedded] = useState(false)
-  useEffect(() => { try { setEmbedded(window.self !== window.top) } catch { setEmbedded(true) } }, [])
   // Booking for a company (migration 188): copied to the renter details when the company approves.
   const [forCompany, setForCompany] = useState(false)
   const [company, setCompany] = useState({ name: '', ico: '', dic: '', ic_dph: '' })
@@ -562,15 +558,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   return (
     <form onSubmit={handleSubmit} className="wf-grid" noValidate data-testid="request-form">
       <style>{`
-        .wf-grid { display: flex; flex-direction: column; gap: 16px; max-width: 520px; }
+        /* Kevin 2026-12-24: one wide column; the price summary and the send button come last. */
+        .wf-grid { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 920px; font-size: 15px; }
         .wf-main, .wf-summary { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-        /* Base rule first: the wide-screen rule below must come after it to win. */
-        .wf-end-submit { display: none; flex-direction: column; gap: 8px; align-items: flex-start; }
-        @media (min-width: 760px) {
-          .wf-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; gap: 24px; max-width: 920px; }
-          .wf-summary { position: sticky; top: 12px; }
-          .wf-end-submit { display: flex; }
-        }
       `}</style>
       <div className="wf-main">
       <ol data-testid="wf-steps" aria-label={t('request.steps.label')}
@@ -691,24 +681,44 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 )}
                 {hasPanel && panelOpen && (
                   <div data-testid={`package-panel-${p.id}`} style={{ marginLeft: 26, padding: '10px 12px', border: '1px solid #e5e5e5', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0, maxWidth: 'calc(100% - 26px)', boxSizing: 'border-box' }}>
-                    {galleryCount > 0 && gallery(`gp:${p.id}`, p.gallery, `package-gallery-${p.id}`, true)}
-                    {galleryCount === 0 && p.photo_path && (
-                      // eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size
-                      <img src={photoUrl(p.photo_path)} alt="" data-testid={`package-panel-photo-${p.id}`} loading="lazy"
-                        style={{ width: '100%', maxWidth: 420, height: 'auto', borderRadius: 8 }} />
-                    )}
-                    {p.items.map(i => {
-                      const ph = partPhoto(i.catalog_extra_id)
-                      return (
-                        <div key={i.catalog_extra_id} data-testid={`package-panel-part-${i.catalog_extra_id}`} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
-                            {ph && thumb(`pp:${p.id}:${i.catalog_extra_id}`, ph, 72, `package-panel-part-photo-${i.catalog_extra_id}`)}
-                            <span>{extraName(i.catalog_extra_id)}{i.quantity > 1 ? ` × ${i.quantity}` : ''}</span>
+                    {/* Kevin 2026-12-24: one grid of every photo (the package's gallery, or its own photo,
+                        then each part's photo), side by side with names; tap to enlarge. No sideways strip. */}
+                    {(() => {
+                      const partName = (i: { catalog_extra_id: string; quantity: number }) => `${extraName(i.catalog_extra_id)}${i.quantity > 1 ? ` × ${i.quantity}` : ''}`
+                      const tiles: { key: string; path: string; caption: string; tid: string; wrap?: string; captionTid?: string }[] = [
+                        ...(galleryCount > 0
+                          ? (p.gallery ?? []).map((g, n) => ({ key: `gp:${p.id}:${n}`, path: g.path, caption: localName(g.caption_i18n ?? null, locale), tid: `package-gallery-${p.id}-photo`, captionTid: `package-gallery-${p.id}-caption` }))
+                          : p.photo_path ? [{ key: `pk:${p.id}`, path: p.photo_path, caption: '', tid: `package-panel-photo-${p.id}` }] : []),
+                        ...p.items.filter((i) => partPhoto(i.catalog_extra_id)).map((i) => ({
+                          key: `pp:${p.id}:${i.catalog_extra_id}`, path: partPhoto(i.catalog_extra_id)!, caption: partName(i),
+                          tid: `package-panel-part-photo-${i.catalog_extra_id}`, wrap: `package-panel-part-${i.catalog_extra_id}`,
+                        })),
+                      ]
+                      const plain = p.items.filter((i) => !partPhoto(i.catalog_extra_id))
+                      return (<>
+                        {tiles.length > 0 && (
+                          <div data-testid={`package-gallery-${p.id}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 10, minWidth: 0 }}>
+                            {tiles.map((x) => (
+                              <div key={x.key} data-testid={x.wrap} style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                                <button type="button" data-testid={x.tid} aria-label={t('request.photoEnlarge')} aria-expanded={enlarged === x.key}
+                                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEnlarged(enlarged === x.key ? null : x.key) }}
+                                  style={{ padding: 0, border: 'none', background: 'none', cursor: 'zoom-in', display: 'block', width: '100%', lineHeight: 0 }}>
+                                  {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
+                                  <img src={photoUrl(x.path)} alt={x.caption} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+                                </button>
+                                {x.caption && <span data-testid={x.captionTid} style={{ fontSize: 13, color: '#374151', overflowWrap: 'anywhere' }}>{x.caption}</span>}
+                              </div>
+                            ))}
                           </div>
-                          {ph && bigPhoto(`pp:${p.id}:${i.catalog_extra_id}`, ph)}
-                        </div>
-                      )
-                    })}
+                        )}
+                        {tiles.map((x) => <span key={`big-${x.key}`} style={{ display: 'contents' }}>{bigPhoto(x.key, x.path)}</span>)}
+                        {plain.length > 0 && (
+                          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            {plain.map((i) => <li key={i.catalog_extra_id} data-testid={`package-panel-part-${i.catalog_extra_id}`}>{partName(i)}</li>)}
+                          </ul>
+                        )}
+                      </>)
+                    })()}
                   </div>
                 )}
                 </div>
@@ -958,24 +968,6 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       )}
       </section>
 
-      {/* Wide screens: the summary sits beside the form, and inside a website's frame it can't
-          follow the scroll, so the send button is repeated where the form ends (Epic, 2026-12-21).
-          Phones show the summary after the form, so it's hidden there. */}
-      {embedded && <div className="wf-end-submit" data-testid="wf-end-submit">
-        {error && (
-          <div role="alert" style={{ padding: '8px 12px', background: 'rgb(239 68 68 / 0.08)', border: '1px solid rgb(239 68 68 / 0.35)', borderRadius: 6, fontSize: 13, color: '#b91c1c' }}>
-            {error}
-          </div>
-        )}
-        <button type="submit" disabled={submitting || cannotSend} data-testid="request-submit-end" style={{
-          padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff',
-          background: cannotSend ? '#d1d5db' : submitting ? `rgb(${brandRgb} / 0.60)` : `rgb(${brandRgb})`,
-          ...(cannotSend ? { color: '#6b7280' } : {}),
-          border: 'none', borderRadius: 6, cursor: submitting || cannotSend ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
-        }}>
-          {submitting ? t('request.submitting') : instantOn ? t('instant.bookNow') : t('request.submit')}
-        </button>
-      </div>}
       </div>
 
       <aside className="wf-summary" data-testid="wf-summary">

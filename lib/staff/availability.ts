@@ -50,3 +50,10 @@ export function monthDays(year: number, month0: number): string[] {
 
 /** HH:MM from a Postgres time (HH:MM:SS). */
 export const hhmm = (t: string | null) => (t ? t.slice(0, 5) : '')
+
+/** Kevin 2026-12-24: availability is for people who do the jobs. Admins and managers have none,
+ *  unless they are also ticked for cleaning or mechanical work. */
+export function needsAvailability(p: { role?: string | null; can_manage?: boolean | null; can_clean?: boolean | null; can_mechanical?: boolean | null }): boolean {
+  const manager = p.role === 'admin' || p.can_manage === true
+  return !manager || p.can_clean === true || p.can_mechanical === true
+}

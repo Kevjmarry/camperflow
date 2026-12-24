@@ -153,7 +153,7 @@ test('widget: no gallery shows nothing new; a package gallery is inside its one 
   ] }).eq('company_id', DEMO_COMPANY_ID).eq('id', pkg)).error).toBeNull();
   expect((await db.from('extras').update({ gallery: [{ path: x1 }] }).eq('company_id', DEMO_COMPANY_ID).eq('id', bed)).error).toBeNull();
 
-  await page.setViewportSize({ width: 390, height: 844 }); // phone width: the photos don't all fit, so the ‹ › buttons show
+  await page.setViewportSize({ width: 390, height: 844 }); // phone width: the grid still fits, nothing scrolls sideways
   await openExtrasStep(page);
   // Kevin 2026-12-23: one link for the package, "What's included · 2 photos" (no separate "See photos").
   await expect(page.getByTestId(`package-gallery-${pkg}-toggle`)).toHaveCount(0);
@@ -164,12 +164,17 @@ test('widget: no gallery shows nothing new; a package gallery is inside its one 
   await expect(row.getByTestId(`package-gallery-${pkg}-photo`)).toHaveCount(2);
   await expect(row.locator('img').first()).toHaveAttribute('src', /extra-photos/);
   await expect(row.getByTestId(`package-gallery-${pkg}-caption`)).toHaveText(`Lake view ${RUN}`);
-  // Visible ‹ › buttons and a count (Cowork 2026-12-23).
-  await expect(page.getByTestId(`package-gallery-${pkg}-count`)).toHaveText('1 / 2');
-  await expect(page.getByTestId(`package-gallery-${pkg}-prev`)).toBeDisabled();
-  await page.getByTestId(`package-gallery-${pkg}-next`).click();
-  await expect(page.getByTestId(`package-gallery-${pkg}-count`)).toHaveText('2 / 2', { timeout: 10_000 });
-  await expect(page.getByTestId(`package-gallery-${pkg}-next`)).toBeDisabled();
+  // Kevin 2026-12-24: one grid, every photo whole and side by side (no ‹ › strip); tap to enlarge.
+  await expect(page.getByTestId(`package-gallery-${pkg}-count`)).toHaveCount(0);
+  const photos = row.getByTestId(`package-gallery-${pkg}-photo`);
+  await row.scrollIntoViewIfNeeded();
+  const [a, b, r] = [await photos.nth(0).boundingBox(), await photos.nth(1).boundingBox(), await row.boundingBox()];
+  expect(Math.abs(a!.y - b!.y)).toBeLessThan(2); // side by side
+  expect(b!.x + b!.width).toBeLessThanOrEqual(r!.x + r!.width + 1); // whole, not cut off
+  await photos.nth(1).click();
+  await expect(page.getByTestId('wf-photo-large')).toBeVisible();
+  await page.getByTestId('wf-photo-large').click();
+  await expect(page.getByTestId('wf-photo-large')).toHaveCount(0);
   await expect(page.getByTestId(`package-${pkg}`)).not.toBeChecked();
   // The row stays inside the form: no sideways page scroll.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);

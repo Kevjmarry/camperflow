@@ -6940,7 +6940,8 @@
       "approvalOn": "Zapnuté",
       "approvalOff": "Vypnuté",
       "approvalChange": "Zmeniť na stránke Tím"
-    }
+    },
+    "notNeeded": "Administrátori a manažéri dostupnosť nepotrebujú: voľno si blokujú len upratovači, mechanici a ostatní zamestnanci. Tu vidíte kalendár tímu a schvaľujete ich žiadosti. Ak aj upratujete alebo opravujete dodávky, na stránke Tím si zaškrtnite Upratovanie alebo Mechanik."
   },
   "bookingFreeStay": {
     "title": "Osobitná dohoda (priatelia a rodina)",
