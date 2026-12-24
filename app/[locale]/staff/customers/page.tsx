@@ -104,6 +104,12 @@ export default function CustomersPage() {
   const [companyId, setCompanyId] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [filter, setFilter] = useState<ContactFilter>("all");
+  // Client groups (Kevin 2026-12-24): tick clients, then add them to Friends, family & staff or block them.
+  const [grouping, setGrouping] = useState(false);
+  const [blocking, setBlocking] = useState(false);
+  const [blockReason, setBlockReason] = useState("");
+  const [groupBusy, setGroupBusy] = useState(false);
+  const [groupMsg, setGroupMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -212,10 +218,12 @@ export default function CustomersPage() {
     for (const id of ids) { if (on) next.add(id); else next.delete(id); }
     return next;
   });
+  // Ticking is on while choosing offer recipients or grouping clients; only offers skip flagged ones.
+  const picking = selecting || grouping;
   const pick = (id: string, name: string) => {
-    if (!selecting) return null;
+    if (!picking) return null;
     const c = byId.get(id);
-    const blocked = !!c && noOffers(c);
+    const blocked = selecting && !!c && noOffers(c);
     return (
       <input type="checkbox" data-testid={`offer-pick-${id}`} aria-label={t("offer.pick", { name })}
         checked={!blocked && selected.has(id)} disabled={blocked} title={blocked ? t("offer.cannotPick") : undefined}
@@ -223,9 +231,9 @@ export default function CustomersPage() {
         style={{ width: 18, height: 18, flexShrink: 0, margin: 0 }} />
     );
   };
-  const pickAll = (g: Group, list: Row[]) => {
-    if (!selecting) return null;
-    const ids = list.filter((r) => !noOffers(r.customer)).map((r) => r.customer.id);
+  const pickAll = (g: Group | "filtered", list: Row[]) => {
+    if (!picking) return null;
+    const ids = list.filter((r) => grouping || !noOffers(r.customer)).map((r) => r.customer.id);
     const all = ids.every((id) => selected.has(id));
     return (
       <button type="button" className="btn btn-secondary" data-testid={`offer-pick-all-${g}`}
@@ -337,7 +345,7 @@ export default function CustomersPage() {
                   </td>
                 ) : (<>
                 <td style={td}>
-                  {pick(r.customer.id, cleanName(r.customer.full_name))}{selecting && " "}
+                  {pick(r.customer.id, cleanName(r.customer.full_name))}{picking && " "}
                   <Link href={`/${locale}/staff/customers/${r.customer.id}`} style={{ color: "rgb(var(--accent))", textDecoration: "none", fontWeight: 500 }}>
                     {cleanName(r.customer.full_name) || "—"}
                   </Link>{" "}
@@ -361,12 +369,65 @@ export default function CustomersPage() {
 
   const h2: React.CSSProperties = { fontSize: "16px", fontWeight: 600, margin: 0, color: "rgb(var(--text))" };
 
+  // Group change for every ticked client, scoped to the company (the database lets only managers
+  // change Friends, family & staff). Existing bookings stay as they are.
+  async function applyGroup(action: "familyAdd" | "familyRemove" | "block" | "unblock") {
+    const ids = [...selected];
+    if (!ids.length || !companyId) return;
+    const stamp = new Date().toISOString();
+    const patch: Partial<Customer> & { do_not_contact_reason?: string | null } =
+      action === "familyAdd" ? { friends_family_at: stamp }
+      : action === "familyRemove" ? { friends_family_at: null }
+      : action === "block" ? { do_not_contact_at: stamp, do_not_contact_reason: blockReason.trim().slice(0, 500) || null }
+      : { do_not_contact_at: null, do_not_contact_reason: null };
+    setGroupBusy(true);
+    setGroupMsg(null);
+    let failed = false;
+    for (let i = 0; i < ids.length; i += 200) {
+      const { error } = await supabase.from("customers").update(patch).eq("company_id", companyId).in("id", ids.slice(i, i + 200));
+      if (error) { failed = true; break; }
+    }
+    setGroupBusy(false);
+    if (failed) { setGroupMsg({ ok: false, text: t("group.error") }); return; }
+    const local: Partial<Customer> = { ...patch };
+    delete (local as { do_not_contact_reason?: unknown }).do_not_contact_reason;
+    const set = new Set(ids);
+    setCustomers((prev) => prev.map((c) => (set.has(c.id) ? { ...c, ...local } : c)));
+    setGroupMsg({ ok: true, text: t("group.done", { n: ids.length }) });
+    setSelected(new Set());
+    setBlocking(false);
+    setBlockReason("");
+  }
+
   return (
     <PageContainer maxWidth="1400px">
       {selecting && selected.size > 0 && (
         <div data-testid="offer-bar" className="offer-bar" style={{ position: "fixed", left: 0, right: 0, zIndex: 60, display: "flex", justifyContent: "center", gap: "var(--space-3)", alignItems: "center", padding: "var(--space-3)", background: "rgb(var(--surface))", borderTop: "1px solid rgb(var(--border))", boxShadow: "0 -4px 12px rgb(0 0 0 / 0.08)" }}>
           <span data-testid="offer-count" data-count={selected.size} style={{ fontSize: "14px" }}>{t("offer.selected", { n: selected.size })}</span>
           <button type="button" className="btn btn-primary" data-testid="offer-write" onClick={() => setComposing(true)}>{t("offer.write")}</button>
+        </div>
+      )}
+      {grouping && (selected.size > 0 || groupMsg) && (
+        <div data-testid="group-bar" className="offer-bar" style={{ position: "fixed", left: 0, right: 0, zIndex: 60, display: "flex", justifyContent: "center", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap", padding: "var(--space-3)", background: "rgb(var(--surface))", borderTop: "1px solid rgb(var(--border))", boxShadow: "0 -4px 12px rgb(0 0 0 / 0.08)" }}>
+          {groupMsg && selected.size === 0 ? (
+            <span data-testid="group-result" role={groupMsg.ok ? "status" : "alert"} style={{ fontSize: "14px", color: groupMsg.ok ? "rgb(var(--success))" : "rgb(var(--error))" }}>{groupMsg.text}</span>
+          ) : blocking ? (<>
+            <input type="text" className="input" data-testid="group-block-reason" value={blockReason} maxLength={500}
+              onChange={(e) => setBlockReason(e.target.value)} placeholder={t("group.reason")} aria-label={t("group.reason")}
+              style={{ minHeight: 36, minWidth: 0, flex: "1 1 220px", maxWidth: 420 }} />
+            <button type="button" className="btn btn-primary" data-testid="group-block-confirm" disabled={groupBusy}
+              onClick={() => applyGroup("block")} style={{ background: "rgb(var(--danger))", borderColor: "rgb(var(--danger))" }}>
+              {t("group.confirmBlock", { n: selected.size })}
+            </button>
+            <button type="button" className="btn btn-secondary" data-testid="group-block-cancel" onClick={() => setBlocking(false)}>{t("group.cancel")}</button>
+          </>) : (<>
+            <span data-testid="group-count" data-count={selected.size} style={{ fontSize: "14px" }}>{t("offer.selected", { n: selected.size })}</span>
+            <button type="button" className="btn btn-primary" data-testid="group-family-add" disabled={groupBusy} onClick={() => applyGroup("familyAdd")}>{t("group.addFamily")}</button>
+            <button type="button" className="btn btn-secondary" data-testid="group-family-remove" disabled={groupBusy} onClick={() => applyGroup("familyRemove")}>{t("group.removeFamily")}</button>
+            <button type="button" className="btn btn-secondary" data-testid="group-block" disabled={groupBusy} onClick={() => setBlocking(true)} style={{ color: "rgb(var(--danger))" }}>{t("group.block")}</button>
+            <button type="button" className="btn btn-secondary" data-testid="group-unblock" disabled={groupBusy} onClick={() => applyGroup("unblock")}>{t("group.unblock")}</button>
+            {groupMsg && !groupMsg.ok && <span data-testid="group-result" role="alert" style={{ fontSize: "14px", color: "rgb(var(--error))" }}>{groupMsg.text}</span>}
+          </>)}
         </div>
       )}
       {composing && (
@@ -398,8 +459,14 @@ export default function CustomersPage() {
               </Link>
             )}
             {canManage && customers.length > 0 && (
+              <button type="button" data-testid="group-start" className="btn btn-secondary"
+                onClick={() => { setGrouping(!grouping); setSelecting(false); setSelected(new Set()); setBlocking(false); setGroupMsg(null); }}>
+                {grouping ? t("group.cancel") : t("group.start")}
+              </button>
+            )}
+            {canManage && customers.length > 0 && (
               <button type="button" data-testid="offer-start" className={selecting ? "btn btn-secondary" : "btn btn-primary"}
-                onClick={() => { setSelecting(!selecting); setSelected(new Set()); }}>
+                onClick={() => { setSelecting(!selecting); setGrouping(false); setSelected(new Set()); setGroupMsg(null); }}>
                 {selecting ? t("offer.cancel") : t("offer.start")}
               </button>
             )}
@@ -407,6 +474,9 @@ export default function CustomersPage() {
           </div>
           {selecting && (
             <p data-testid="offer-help" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("offer.help")}</p>
+          )}
+          {grouping && (
+            <p data-testid="group-help" style={{ margin: 0, fontSize: "14px", color: "rgb(var(--muted))" }}>{t("group.help")}</p>
           )}
 
           <input
@@ -443,7 +513,10 @@ export default function CustomersPage() {
           ) : filter !== "all" ? (
             filteredFlat.length === 0
               ? <div data-testid="customers-filter-empty" style={{ padding: "var(--space-8)", textAlign: "center", color: "rgb(var(--muted))" }}>{t("filter.empty")}</div>
-              : renderGroup("filtered", filteredFlat)
+              : (<div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                  {picking && <div>{pickAll("filtered", filteredFlat)}</div>}
+                  {renderGroup("filtered", filteredFlat)}
+                </div>)
           ) : filtered.length === 0 ? (
             <div style={{ padding: "var(--space-8)", textAlign: "center", color: "rgb(var(--muted))" }}>{t("noResults")}</div>
           ) : (
