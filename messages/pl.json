@@ -6938,7 +6938,8 @@
       "approvalOn": "Włączone",
       "approvalOff": "Wyłączone",
       "approvalChange": "Zmień na stronie Zespół"
-    }
+    },
+    "notNeeded": "Administratorzy i menedżerowie nie potrzebują dostępności: czas wolny blokują tylko sprzątający, mechanicy i pozostali pracownicy. Tu widzisz kalendarz zespołu i zatwierdzasz ich prośby. Jeśli sam też sprzątasz lub naprawiasz kampery, zaznacz u siebie Sprzątanie lub Mechanik na stronie Zespół."
   },
   "bookingFreeStay": {
     "title": "Specjalne porozumienie (przyjaciele i rodzina)",

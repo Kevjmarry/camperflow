@@ -6,13 +6,14 @@ import { useTranslations } from 'next-intl'
 import PageContainer from '@/components/PageContainer'
 import { createClient } from '@/lib/supabase/client'
 import { useTheme } from '@/contexts/ThemeContext'
-import { TIME_OFF_COLS, TIME_OFF_PARTS, dayState, hhmm, monthDays, type TimeOff, type TimeOffPart } from '@/lib/staff/availability'
+import { TIME_OFF_COLS, TIME_OFF_PARTS, dayState, hhmm, monthDays, needsAvailability, type TimeOff, type TimeOffPart } from '@/lib/staff/availability'
 import TeamAvailability from '@/components/staff/availability/TeamAvailability'
 import { Legend, STATE_COLORS } from '@/components/staff/availability/shared'
 import { useConfirm } from "@/components/ui/useConfirm";
 
 // Staff availability (migration 177): every staff member blocks the days or part days they can't
 // work. Managers also see the team calendar, the blocks waiting for approval and the company switch.
+// Admins and managers have no availability of their own unless they also clean or fix vans (Kevin 2026-12-24).
 
 const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', border: '1px solid rgb(var(--border))', borderRadius: '12px', minWidth: 0 }
 const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: 14 }
@@ -27,7 +28,7 @@ export default function AvailabilityPage() {
   const { company } = useTheme()
   const companyId = company?.id
 
-  const [me, setMe] = useState<{ profileId: string; manager: boolean } | null>(null)
+  const [me, setMe] = useState<{ profileId: string; manager: boolean; needs: boolean } | null>(null)
   const [mine, setMine] = useState<TimeOff[]>([])
   const [loaded, setLoaded] = useState(false)
   const today = new Date().toLocaleDateString('en-CA')
@@ -46,10 +47,10 @@ export default function AvailabilityPage() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { router.replace(`/${locale}/staff/login`); return }
     if (!companyId) return
-    const { data: profile } = await supabase.from('staff_profiles').select('profile_id, role, can_manage')
+    const { data: profile } = await supabase.from('staff_profiles').select('profile_id, role, can_manage, can_clean, can_mechanical')
       .eq('auth_user_id', user.id).eq('company_id', companyId).maybeSingle()
     if (!profile) return
-    setMe({ profileId: profile.profile_id, manager: profile.role === 'admin' || profile.can_manage === true })
+    setMe({ profileId: profile.profile_id, manager: profile.role === 'admin' || profile.can_manage === true, needs: needsAvailability(profile) })
     const { data } = await supabase.from('staff_unavailability').select(TIME_OFF_COLS)
       .eq('company_id', companyId).eq('profile_id', profile.profile_id)
       .order('start_date', { ascending: false }).limit(200)
@@ -107,9 +108,12 @@ export default function AvailabilityPage() {
         <div className="surface page-surface" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
           <div>
             <h1 style={{ margin: 0, fontSize: 22 }}>{t('title')}</h1>
-            <p style={muted}>{t('intro')}</p>
+            {me && !me.needs
+              ? <p data-testid="avail-not-needed" style={muted}>{t('notNeeded')}</p>
+              : <p style={muted}>{t('intro')}</p>}
           </div>
 
+          {(!me || me.needs) && (<>
           {/* Block time */}
           <section data-testid="avail-form" style={card}>
             <strong>{t('form.title')}</strong>
@@ -199,6 +203,7 @@ export default function AvailabilityPage() {
               </details>
             )}
           </section>
+          </>)}
         </div>
 
         {me?.manager && companyId && <TeamAvailability companyId={companyId} locale={locale} />}

@@ -6938,7 +6938,8 @@
       "approvalOn": "An",
       "approvalOff": "Aus",
       "approvalChange": "Auf der Team-Seite ändern"
-    }
+    },
+    "notNeeded": "Admins und Manager brauchen keine Verfügbarkeit: Nur Reinigungskräfte, Mechaniker und anderes Personal tragen ihre freie Zeit ein. Hier sehen Sie den Teamkalender und genehmigen Anfragen. Wenn Sie selbst auch reinigen oder Vans reparieren, kreuzen Sie auf der Team-Seite Reinigung oder Mechanik für sich an."
   },
   "bookingFreeStay": {
     "title": "Sondervereinbarung (Freunde & Familie)",
