@@ -49,4 +49,8 @@ test('the embedded widget grows and shrinks its iframe', async ({ page, baseURL 
   const widget = page.frameLocator('iframe[data-camperflow-widget]');
   await widget.getByRole('button', { name: /Request availability \/ Enquire|Request booking/ }).first().click();
   await expect.poll(height, { timeout: 15_000 }).toBeGreaterThan(closed + 100);
+
+  // EpicVans 2026-12-25: the frame is tall enough for the whole page, so no inner scrollbar.
+  const frame = page.frames().find((f) => f.url().includes('/widget/'))!;
+  await expect.poll(() => frame.evaluate(() => document.documentElement.scrollHeight - window.innerHeight), { timeout: 15_000 }).toBeLessThanOrEqual(1);
 });
