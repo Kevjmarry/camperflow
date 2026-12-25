@@ -1,0 +1,138 @@
+import { test, expect } from '@playwright/test';
+import { type SupabaseClient } from '@supabase/supabase-js';
+import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+
+// Widget Extras step (Kevin 2026-12-25, EpicVans check):
+// 1. "Included free" items (Pricing box 2, e.g. paddleboard, coffee maker, grill) come with every
+//    rental: a green "Included in every rental" list at the top of Extras, no tick box, no price.
+// 2. A device left out of the chosen package shows only in the package's choices, not a second
+//    time greyed out under Extras.
+// 3. An extra that needs approval and costs 0 says only "price on request", not "Free".
+// Demo companies only. Everything is named "E2E-INCFREE-…" and deleted afterwards; settings put back.
+
+test.describe.configure({ mode: 'serial' });
+
+const LOCALE = 'en';
+const RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+const BASE = Date.UTC(2097, 2, 1) + (Math.floor(Date.now() / 4096) % 300) * 86_400_000;
+const d = (offset: number) => new Date(BASE + offset * 86_400_000).toISOString().slice(0, 10);
+
+let db: SupabaseClient;
+let vehicleId = '';
+let original: { widget_public_enabled: boolean; booking_requests_enabled: boolean } | null = null;
+let freeItem = '';
+let onRequest = '';
+let dev = '';
+let pkg = '';
+const charges: string[] = [];
+const extras: string[] = [];
+
+async function addExtra(tag: string, more: Record<string, unknown> = {}): Promise<string> {
+  const r = await db.from('extras').insert({
+    company_id: DEMO_COMPANY_ID, item_type: 'counted', name_i18n: { en: `E2E-INCFREE-${tag}-${RUN}` }, on_checklist: false, ...more,
+  }).select('id').single();
+  expect(r.error).toBeNull();
+  extras.push(r.data!.id as string);
+  return r.data!.id as string;
+}
+async function addCharge(row: Record<string, unknown>): Promise<string> {
+  const r = await db.from('booking_charges').insert({ company_id: DEMO_COMPANY_ID, active: true, ...row }).select('id').single();
+  expect(r.error).toBeNull();
+  charges.push(r.data!.id as string);
+  return r.data!.id as string;
+}
+
+test.beforeAll(async () => {
+  ({ client: db } = await demoStaffClient()); // aborts unless the user is in a demo company
+  const { data: s } = await db.from('company_settings')
+    .select('widget_public_enabled, booking_requests_enabled, widget_vehicle_ids').eq('id', DEMO_COMPANY_ID).single();
+  original = { widget_public_enabled: s!.widget_public_enabled, booking_requests_enabled: s!.booking_requests_enabled };
+  const listed = (s!.widget_vehicle_ids ?? []) as string[];
+  let vq = db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).eq('lifecycle_status', 'active').order('name').limit(1);
+  if (listed.length) vq = vq.in('id', listed);
+  vehicleId = (await vq).data![0].id as string;
+  expect((await db.from('company_settings').update({ widget_public_enabled: true, booking_requests_enabled: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+
+  // 1. Included free (like a paddleboard): calc "free".
+  freeItem = await addExtra('paddle');
+  await addCharge({ kind: 'extra', catalog_extra_id: freeItem, name_i18n: { en: `E2E-INCFREE-paddle-${RUN}` }, calc: 'free', amount: 0, max_quantity: 1 });
+  // 3. Needs approval, price 0 (like EpicVans' airport transfer).
+  onRequest = await addExtra('airport', { needs_approval: true });
+  await addCharge({ kind: 'extra', catalog_extra_id: onRequest, name_i18n: { en: `E2E-INCFREE-airport-${RUN}` }, calc: 'per_booking', amount: 0, max_quantity: 1 });
+  // 2. A package-only device the guest may leave out (like Starlink).
+  dev = await addExtra('dev');
+  pkg = await addCharge({ kind: 'package', name_i18n: { en: `E2E-INCFREE-pkg-${RUN}` }, calc: 'per_booking', amount: 99 });
+  expect((await db.from('booking_package_items').insert([
+    { company_id: DEMO_COMPANY_ID, package_id: pkg, catalog_extra_id: dev, quantity: 1, optional: true },
+  ])).error).toBeNull();
+});
+
+test.afterAll(async () => {
+  if (!db) return;
+  if (charges.length) {
+    await db.from('booking_package_items').delete().eq('company_id', DEMO_COMPANY_ID).in('package_id', charges);
+    await db.from('booking_charges').delete().eq('company_id', DEMO_COMPANY_ID).in('id', charges);
+  }
+  if (extras.length) await db.from('extras').delete().eq('company_id', DEMO_COMPANY_ID).in('id', extras);
+  if (original) await db.from('company_settings').update(original).eq('id', DEMO_COMPANY_ID);
+});
+
+async function openExtrasStep(page: import('@playwright/test').Page) {
+  await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
+  await page.getByRole('button', { name: 'Request booking' }).first().click();
+  await expect(page.getByTestId('request-form')).toBeVisible({ timeout: 60_000 });
+  const select = page.locator('#wf-vehicle');
+  if (await select.count()) await select.selectOption(vehicleId);
+  await page.locator('#wf-pickup').fill(d(30));
+  await page.locator('#wf-return').fill(d(37));
+  await page.getByTestId('request-adults').fill('2');
+  await expect(page.getByTestId(`package-${pkg}`)).toBeVisible({ timeout: 30_000 });
+}
+
+test('included-free items: "Included in every rental" with a tick mark, no tick box, no price', async ({ page }) => {
+  await openExtrasStep(page);
+  const box = page.getByTestId('extras-included-free');
+  await expect(box).toContainText('Included in every rental');
+  const row = page.getByTestId(`included-free-${freeItem}`);
+  await expect(row).toContainText(`E2E-INCFREE-paddle-${RUN}`);
+  await expect(row.locator('input')).toHaveCount(0); // nothing to click
+  await expect(row).not.toContainText('Free');
+  // Not repeated as a normal extra row.
+  await expect(page.getByTestId(`extra-row-${freeItem}`)).toHaveCount(0);
+  await expect(page.getByTestId(`extra-qty-${freeItem}`)).toHaveCount(0);
+  // Sits at the top of Extras, above the other extras.
+  const boxY = (await box.boundingBox())!.y;
+  const otherY = (await page.getByTestId(`extra-row-${onRequest}`).boundingBox())!.y;
+  expect(boxY).toBeLessThan(otherY);
+  await page.screenshot({ path: test.info().outputPath('included-free.png'), fullPage: true });
+  await test.info().attach(`included free (${test.info().project.name})`, { path: test.info().outputPath('included-free.png'), contentType: 'image/png' });
+});
+
+test('needs approval at price 0: "price on request" only, no "Free"', async ({ page }) => {
+  await openExtrasStep(page);
+  const row = page.getByTestId(`extra-row-${onRequest}`);
+  await expect(row).toContainText(`E2E-INCFREE-airport-${RUN}`);
+  await expect(row.getByTestId('extra-on-request')).toBeVisible();
+  await expect(page.getByTestId(`extra-price-${onRequest}`)).toHaveCount(0);
+  await expect(row).not.toContainText('Free');
+  // Still a tick box the guest can choose.
+  await page.getByTestId(`extra-qty-${onRequest}`).check();
+  await expect(page.getByTestId(`extra-qty-${onRequest}`)).toBeChecked();
+});
+
+test('a device left out of the chosen package shows only in the package choices, not again under Extras', async ({ page }) => {
+  await openExtrasStep(page);
+  // Without the package: greyed out "Only in …".
+  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toContainText(`Only in E2E-INCFREE-pkg-${RUN}`);
+  await page.getByTestId(`package-${pkg}`).check();
+  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
+  // Left out: still only in the package's choices.
+  const take = page.getByTestId(`package-take-${dev}`);
+  await expect(take).toBeChecked();
+  await take.uncheck();
+  await expect(take).not.toBeChecked();
+  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
+  // No package: back under Extras, greyed out.
+  await page.locator('#wf-package-none').check();
+  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toContainText(`Only in E2E-INCFREE-pkg-${RUN}`);
+});

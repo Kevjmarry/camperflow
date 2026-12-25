@@ -222,6 +222,17 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     return ''
   }
   const extraPrice = (id: string) => priceLabel((c) => c.kind === 'extra' && c.catalog_extra_id === id)
+  // Kevin 2026-12-25: an extra that needs approval and has no price says only "price on request",
+  // not "Free" next to it.
+  const extraPriceShown = (x: { catalog_extra_id: string; needs_approval?: boolean | null }) =>
+    x.needs_approval && extraPrice(x.catalog_extra_id) === t('request.price.free') ? '' : extraPrice(x.catalog_extra_id)
+  // "Included free" items (Pricing box 2) come with every rental (Kevin 2026-12-25): listed as
+  // included with a green tick at the top of Extras, never a tick box.
+  const isIncludedFree = (id: string) => {
+    const c = pricing?.charges.find((x) => x.kind === 'extra' && x.catalog_extra_id === id)
+    return !!c && c.active !== false && c.calc === 'free'
+  }
+  const includedFree = visibleExtras.filter((x) => isIncludedFree(x.catalog_extra_id) && !x.needs_approval)
   // Parts that come only in a package (not booked on their own): listed in Extras too, ticked when
   // their package is chosen; ticking one picks the package.
   const packageOnlyParts = Array.from(new Set(visiblePackages.flatMap((p) => p.items.map((i) => i.catalog_extra_id))))
@@ -229,7 +240,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     .map((id) => ({ id, pkg: visiblePackages.find((p) => p.items.some((i) => i.catalog_extra_id === id))! }))
   // Kevin 2026-12-25: once a package is picked, what it includes is not listed again in Extras
   // (only extras the guest could still add more of stay, e.g. a counted item).
-  const shownPkgParts = packageOnlyParts.filter(({ id, pkg }) => !(chosenPackage === pkg.id && !chosenSkip.includes(id)))
+  // A part the guest left out of the chosen package is shown only in the package's choices, not
+  // again here greyed out (Kevin 2026-12-25).
+  const shownPkgParts = packageOnlyParts.filter(({ pkg }) => chosenPackage !== pkg.id)
 
   // Extras phase 6 (migration 119): "needs" / "not with" rules over everything booked (standalone
   // extras and the package's parts). Picking an extra adds what it needs; anything that can't go
@@ -351,7 +364,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const extraGroups = [
     ...categories.map((c) => ({ id: c.id as string | null, name: localName(c.name_i18n, locale), items: visibleExtras.filter((x) => x.category_id === c.id) })),
     { id: null, name: categories.length ? t('request.otherExtras') : '', items: visibleExtras.filter((x) => !x.category_id || !categories.some((c) => c.id === x.category_id)) },
-  ].map((g) => ({ ...g, items: g.items.filter((x) => !(chosenPackageRow && (coveredBy[x.catalog_extra_id] ?? 0) > 0
+  ].map((g) => ({ ...g, items: g.items.filter((x) => !includedFree.includes(x) && !(chosenPackageRow && (coveredBy[x.catalog_extra_id] ?? 0) > 0
       && (x.per_person || x.required || x.max_quantity <= 1))) }))
     .filter((g) => g.items.length > 0)
 
@@ -774,10 +787,31 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </fieldset>
       )}
 
-      {(extraGroups.length > 0 || shownPkgParts.length > 0) && (
+      {(extraGroups.length > 0 || shownPkgParts.length > 0 || includedFree.length > 0) && (
         <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
           <legend style={sectionTitle}>{t('request.extrasTitle')}</legend>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {includedFree.length > 0 && (
+              <div data-testid="extras-included-free" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '10px 12px', borderRadius: 8, background: 'rgb(21 128 61 / 0.06)', border: '1px solid rgb(21 128 61 / 0.25)' }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: '#15803d', textTransform: 'uppercase', letterSpacing: 0.4 }}>{t('request.includedEveryRental')}</span>
+                <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {includedFree.map((x) => {
+                    const desc = localName(x.description_i18n ?? null, locale)
+                    return (
+                      <li key={x.catalog_extra_id} data-testid={`included-free-${x.catalog_extra_id}`} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
+                        <span aria-hidden="true" style={{ color: '#15803d', fontWeight: 700, width: 18, textAlign: 'center' }}>✓</span>
+                        {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 40, `included-free-photo-${x.catalog_extra_id}`)}
+                        <span style={{ flex: 1, minWidth: 0 }}>
+                          {extraNames[x.catalog_extra_id]}
+                          {desc && <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{desc}</span>}
+                          {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )}
             {extraGroups.map(g => (
               <div key={g.id ?? 'none'} style={{ display: 'flex', flexDirection: 'column', gap: 8 }} data-testid={`extra-group-${g.id ?? 'none'}`}>
                 {g.name && <span style={{ fontSize: 12, fontWeight: 600, color: '#666', textTransform: 'uppercase', letterSpacing: 0.4 }}>{g.name}</span>}
@@ -794,7 +828,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                       {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 56, `extra-photo-${x.catalog_extra_id}`)}
                       <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14, flex: 1, minWidth: 0 }}>
                         {extraNames[x.catalog_extra_id]}
-                        {extraPrice(x.catalog_extra_id) && <span data-testid={`extra-price-${x.catalog_extra_id}`} style={{ fontSize: 13, color: '#374151' }}> · {extraPrice(x.catalog_extra_id)}</span>}
+                        {extraPriceShown(x) && <span data-testid={`extra-price-${x.catalog_extra_id}`} style={{ fontSize: 13, color: '#374151' }}> · {extraPriceShown(x)}</span>}
                         {x.per_person && <span style={{ fontSize: 12, color: '#666' }}> · {t('request.perGuest')}</span>}
                         {desc && <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{desc}</span>}
                         {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
