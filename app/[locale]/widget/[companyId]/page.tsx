@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { CLOSED_LABEL } from "@/lib/booking/closedDays";
 import { getTranslations } from "next-intl/server";
 import WidgetClient from "@/components/widget/WidgetClient";
 import WidgetAutoHeight from "@/components/widget/WidgetAutoHeight";
@@ -42,7 +43,7 @@ function embedOptions(sp: Record<string, string | string[] | undefined>) {
 
 interface VehicleRow { id: string; name: string; registration: string; }
 interface BookingRow { vehicle_id: string; pickup_at: string; return_at: string; }
-interface BlockRow  { vehicle_id: string; start_at: string; end_at: string; }
+interface BlockRow  { vehicle_id: string; start_at: string; end_at: string; label?: string | null; source_type?: string | null; }
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
 
@@ -283,7 +284,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           .lte("pickup_at", windowEnd.toISOString()),
         supabase
           .from("vehicle_blocks")
-          .select("vehicle_id, start_at, end_at")
+          .select("vehicle_id, start_at, end_at, label, source_type")
           .eq("company_id", companyId)
           .in("vehicle_id", vehicleIds)
           .gte("end_at", now.toISOString())
@@ -359,6 +360,8 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     vehicleId: (bl as BlockRow).vehicle_id,
     startAt:   (bl as BlockRow).start_at,
     endAt:     (bl as BlockRow).end_at,
+    // Closed season (Pricing → Season calendar → Closed): shown as "Closed", not "Unavailable".
+    closed:    (bl as BlockRow).label === CLOSED_LABEL && ((bl as BlockRow).source_type ?? "manual") === "manual",
   }));
 
   // Brand colours from `companies`; timezone and widget config from `company_settings`.

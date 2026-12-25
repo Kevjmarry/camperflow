@@ -814,7 +814,8 @@
           "completed": "Abgeschlossen",
           "vehicleBlock": "Gesperrter Zeitraum",
           "staleBlock": "Veraltete Sperre (Buchung vorhanden): {label}",
-          "request": "Anfrage (reserviert)"
+          "request": "Anfrage (reserviert)",
+          "closed": "Geschlossen (Nebensaison)"
         },
         "modal": {
           "from": "Von",
@@ -3419,7 +3420,8 @@
       "available": "Verfügbar",
       "booked": "Gebucht",
       "unavailable": "Nicht verfügbar",
-      "selected": "Ihre Daten"
+      "selected": "Ihre Daten",
+      "closed": "Geschlossen"
     },
     "calendar": {
       "pickupSelected": "Abholdatum gewählt — jetzt Rückgabedatum auswählen",
@@ -3675,7 +3677,9 @@
     "timelineNextWeek": "Nächste Woche",
     "timelineScrollLabel": "Verfügbarkeits-Zeitleiste (seitlich scrollen)",
     "autoMinHint": "→ Kürzester Aufenthalt gewählt. Tippen Sie auf einen späteren Tag für eine längere Reise.",
-    "changeHint": "Tippen Sie auf einen anderen späteren Tag, um den Rückgabetag zu ändern, oder auf den Abholtag, um die Auswahl zu löschen."
+    "changeHint": "Tippen Sie auf einen anderen späteren Tag, um den Rückgabetag zu ändern, oder auf den Abholtag, um die Auswahl zu löschen.",
+    "timelinePrevMonth": "Vorheriger Monat",
+    "timelineNextMonth": "Nächster Monat"
   },
   "staffPricing": {
     "title": "Preise",

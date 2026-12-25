@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import type { WidgetVehicle, WidgetBookingSlot, WidgetBlockSlot } from './WidgetTimeline'
+import { CLOSED_BG } from './WidgetTimeline'
 
 // Under this width only one month fits per row (months are 220–340 px wide with a 28 px gap).
 const NARROW_PX = 560
@@ -99,7 +100,13 @@ export default function WidgetCalendar({
     .map(bl => ({
       start: toLocalDateStr(bl.startAt, companyTimezone),
       end:   toLocalDateStr(bl.endAt, companyTimezone),
+      closed: !!bl.closed,
     }))
+  // Closed season only (no other block that day): grey stripes and "Closed".
+  const isClosedOnly = (d: string) => {
+    const hits = blockedRanges.filter(r => d >= r.start && d < r.end)
+    return hits.length > 0 && hits.every(r => r.closed)
+  }
 
   const isBooked  = (d: string) => bookedRanges.some(r => d >= r.start && d < r.end)
   const isBlocked = (d: string) => blockedRanges.some(r => d >= r.start && d < r.end)
@@ -270,6 +277,11 @@ export default function WidgetCalendar({
                       cellColor  = 'rgb(var(--wt-on-brand, 255 255 255))'
                       cellBorder = '1.5px solid rgb(var(--wt-brand) / 0.90)'
                       cellCursor = 'not-allowed'
+                    } else if (blocked && isClosedOnly(dateStr)) {
+                      cellBg     = CLOSED_BG
+                      cellBorder = '1.5px dashed rgb(var(--wt-muted) / 0.55)'
+                      cellColor  = 'rgb(var(--wt-muted))'
+                      cellCursor = 'not-allowed'
                     } else if (blocked) {
                       cellBg     = 'rgb(220 38 38 / 0.18)'
                       cellBorder = '1.5px solid rgb(220 38 38 / 0.50)'
@@ -296,8 +308,8 @@ export default function WidgetCalendar({
                         data-testid="widget-day"
                         data-date={dateStr}
                         data-selected={isPickup ? 'pickup' : isReturn ? 'return' : inRange ? 'range' : inPreview ? 'preview' : undefined}
-                        data-state={booked ? 'booked' : blocked ? 'unavailable' : isPast ? 'past' : 'free'}
-                        title={booked ? t('legend.booked') : blocked ? t('legend.unavailable') : undefined}
+                        data-state={booked ? 'booked' : blocked ? (isClosedOnly(dateStr) ? 'closed' : 'unavailable') : isPast ? 'past' : 'free'}
+                        title={booked ? t('legend.booked') : blocked ? (isClosedOnly(dateStr) ? t('legend.closed') : t('legend.unavailable')) : undefined}
                         style={{
                           aspectRatio: '1',
                           display: 'flex',

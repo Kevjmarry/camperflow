@@ -821,7 +821,8 @@
           "completed": "Completed",
           "vehicleBlock": "Blocked period",
           "staleBlock": "Stale block (booking exists): {label}",
-          "request": "Request (on hold)"
+          "request": "Request (on hold)",
+          "closed": "Closed (off season)"
         },
         "modal": {
           "from": "From",
@@ -3419,7 +3420,8 @@
       "available": "Available",
       "booked": "Booked",
       "unavailable": "Unavailable",
-      "selected": "Your dates"
+      "selected": "Your dates",
+      "closed": "Closed"
     },
     "calendar": {
       "pickupSelected": "Pickup selected — now click your return date",
@@ -3675,7 +3677,9 @@
     "timelineNextWeek": "Next week",
     "timelineScrollLabel": "Availability timeline (scroll sideways)",
     "autoMinHint": "→ Shortest stay chosen. Tap a later day for a longer trip.",
-    "changeHint": "Tap another later day to change the return day, or the pickup day to clear."
+    "changeHint": "Tap another later day to change the return day, or the pickup day to clear.",
+    "timelinePrevMonth": "Previous month",
+    "timelineNextMonth": "Next month"
   },
   "staffPricing": {
     "title": "Pricing",

@@ -143,7 +143,8 @@ test('(b) dates typed in the form move the all-vans timeline to them', async ({ 
   await page.locator('#wf-pickup').fill(from);
   await page.locator('#wf-return').fill(to);
   const max = await tl.evaluate((el) => el.scrollWidth - el.clientWidth);
-  const expected = Math.min((5 + days) * 32, max);
+  // Month by month (Kevin 2026-12-25): the view starts on the 1st of the pickup day's month.
+  const expected = Math.min(Math.max(0, 7 + days - (Number(from.slice(8, 10)) - 1)) * 32, max);
   await expect.poll(async () => Math.abs((await tl.evaluate((el) => el.scrollLeft)) - expected), { timeout: 15_000 }).toBeLessThanOrEqual(64);
   // Van chosen: the typed range is marked on that van's row.
   await page.locator('#wf-vehicle').selectOption(vehicleIds[1]);

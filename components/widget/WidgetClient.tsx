@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
-import WidgetTimeline, { type WidgetVehicle, type WidgetBookingSlot, type WidgetBlockSlot } from './WidgetTimeline'
+import WidgetTimeline, { CLOSED_BG, CLOSED_BORDER, type WidgetVehicle, type WidgetBookingSlot, type WidgetBlockSlot } from './WidgetTimeline'
 import WidgetCalendar from './WidgetCalendar'
 import WidgetEnquirySection from './WidgetEnquirySection'
 import WidgetSearch from './WidgetSearch'
@@ -329,6 +329,12 @@ export default function WidgetClient({
             <div style={{ width: 16, height: 16, borderRadius: 4, flexShrink: 0, background: 'rgb(220 38 38 / 0.22)', border: '1px solid rgb(220 38 38 / 0.55)' }} />
             {t('legend.unavailable')}
           </div>
+          {tlBlocks.some((b) => b.closed) && (
+            <div data-testid="legend-closed" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#555' }}>
+              <div style={{ width: 16, height: 16, borderRadius: 4, flexShrink: 0, background: CLOSED_BG, border: CLOSED_BORDER }} />
+              {t('legend.closed')}
+            </div>
+          )}
           <div data-testid="legend-selected" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#555' }}>
             <div style={{ width: 16, height: 16, borderRadius: 4, flexShrink: 0, background: 'rgb(var(--wt-select, 21 128 61))' }} />
             {t('legend.selected')}

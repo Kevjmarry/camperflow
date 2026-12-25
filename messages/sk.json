@@ -814,7 +814,8 @@
           "completed": "Dokončená",
           "vehicleBlock": "Blokované obdobie",
           "staleBlock": "Zastaraná blokácia (existuje rezervácia): {label}",
-          "request": "Žiadosť (držané)"
+          "request": "Žiadosť (držané)",
+          "closed": "Zatvorené (mimo sezóny)"
         },
         "modal": {
           "from": "Od",
@@ -3419,7 +3420,8 @@
       "available": "Dostupné",
       "booked": "Rezervované",
       "unavailable": "Nedostupné",
-      "selected": "Vaše termíny"
+      "selected": "Vaše termíny",
+      "closed": "Zatvorené"
     },
     "calendar": {
       "pickupSelected": "Dátum vyzdvihnutia zvolený — teraz kliknite na dátum vrátenia",
@@ -3675,7 +3677,9 @@
     "timelineNextWeek": "Ďalší týždeň",
     "timelineScrollLabel": "Časová os obsadenosti (posúvajte do strany)",
     "autoMinHint": "→ Vybrali sme najkratší možný pobyt. Ťuknutím na neskorší deň ho predĺžite.",
-    "changeHint": "Ťuknutím na iný neskorší deň zmeníte deň vrátenia, ťuknutím na deň vyzdvihnutia výber zrušíte."
+    "changeHint": "Ťuknutím na iný neskorší deň zmeníte deň vrátenia, ťuknutím na deň vyzdvihnutia výber zrušíte.",
+    "timelinePrevMonth": "Predchádzajúci mesiac",
+    "timelineNextMonth": "Nasledujúci mesiac"
   },
   "staffPricing": {
     "title": "Ceny",
