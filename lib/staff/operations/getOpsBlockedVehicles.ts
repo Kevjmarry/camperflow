@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { getDemoToday } from '@/lib/helpers/demoDate'
+import { opsProfile, opsTimezoneRow } from './opsLookups'
 
 export interface OpsBlockedVehicle {
   id: string
@@ -39,11 +40,7 @@ export async function getOpsBlockedVehicles(): Promise<OpsBlockedVehicle[]> {
   // Guard: user.id must be a valid UUID before using it in a UUID-typed filter.
   if (!user?.id || !isUUID(user.id)) return []
 
-  const { data: profile } = await supabase
-    .from('staff_profiles')
-    .select('company_id')
-    .eq('auth_user_id', user.id)
-    .maybeSingle()
+  const profile = await opsProfile(supabase, user.id)
   const companyId = profile?.company_id
 
   // Guard: company_id must be a valid UUID before using it in a UUID-typed filter.
@@ -69,11 +66,7 @@ export async function getOpsBlockedVehicles(): Promise<OpsBlockedVehicle[]> {
 
   const today = await getDemoToday(companyId)
 
-  const { data: companySettings } = await supabase
-    .from('company_settings')
-    .select('company_timezone')
-    .eq('id', companyId)
-    .maybeSingle()
+  const { data: companySettings } = await opsTimezoneRow(supabase, companyId)
   const companyTimezone: string = (companySettings as any)?.company_timezone ?? 'UTC'
   const dateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: companyTimezone, year: 'numeric', month: '2-digit', day: '2-digit' })
   const todayStr = dateFmt.format(today)

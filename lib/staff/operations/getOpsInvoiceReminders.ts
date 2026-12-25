@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { getDemoToday } from '@/lib/helpers/demoDate'
+import { opsProfile } from './opsLookups'
 import { isPayInFull } from '@/lib/booking/payInFull'
 import { bookingWhatsApp } from '@/lib/customers/whatsapp'
 import { termsFrom } from '@/lib/payments/terms'
@@ -45,11 +46,7 @@ export async function getOpsInvoiceReminders(): Promise<OpsInvoiceReminder[]> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user?.id || !isUUID(user.id)) return []
-  const { data: profile } = await supabase
-    .from('staff_profiles')
-    .select('company_id')
-    .eq('auth_user_id', user.id)
-    .maybeSingle()
+  const profile = await opsProfile(supabase, user.id)
   const companyId = profile?.company_id
 
   if (!isUUID(companyId)) return []

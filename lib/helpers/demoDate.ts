@@ -1,5 +1,6 @@
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
+import { requestOnce } from '@/lib/server/requestOnce'
 
 // The company's "now" for Operations, from the database clock (get_company_now, migration 063):
 // company_settings.demo_frozen_date for the demo companies, the real time for everyone else.
@@ -10,7 +11,7 @@ import { createClient } from '@/lib/supabase/server'
 // Then derive todayStr, todayStart, todayEnd etc. from `today` instead of new Date().
 
 /** Read once per request (React cache). */
-const companyNowIso = cache(async (companyId: string): Promise<string | null> => {
+const companyNowIso = cache((companyId: string): Promise<string | null> => requestOnce(`now:${companyId}`, async () => {
   try {
     const supabase = await createClient()
     const { data, error } = await supabase.rpc('get_company_now', { p_company_id: companyId })
@@ -19,7 +20,7 @@ const companyNowIso = cache(async (companyId: string): Promise<string | null> =>
   } catch {
     return null
   }
-})
+}))
 
 /** A fresh Date each call: callers shift it with setHours / setDate. */
 export async function getDemoToday(companyId: string): Promise<Date> {

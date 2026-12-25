@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { loadTimelineRequests } from '@/lib/staff/timelineRequests'
 import type { TimelineRequest } from '@/components/staff/operations/OperationsBookingTimeline'
 import { getDemoToday } from '@/lib/helpers/demoDate'
+import { opsProfile, opsTimezoneRow } from './opsLookups'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 function isUUID(v: unknown): v is string { return typeof v === 'string' && UUID_RE.test(v) }
@@ -48,19 +49,11 @@ export async function getOpsBookingTimeline(): Promise<OpsTimelineData> {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user?.id || !isUUID(user.id)) return { vehicles: [], bookings: [], vehicleBlocks: [], companyTimezone: 'UTC', today: new Date().toISOString(), companyId: '' }
 
-  const { data: profile } = await supabase
-    .from('staff_profiles')
-    .select('company_id')
-    .eq('auth_user_id', user.id)
-    .maybeSingle()
+  const profile = await opsProfile(supabase, user.id)
   const companyId = profile?.company_id
   if (!isUUID(companyId)) return { vehicles: [], bookings: [], vehicleBlocks: [], companyTimezone: 'UTC', today: new Date().toISOString(), companyId: '' }
 
-  const { data: companySettings } = await supabase
-    .from('company_settings')
-    .select('company_timezone')
-    .eq('id', companyId)
-    .maybeSingle()
+  const { data: companySettings } = await opsTimezoneRow(supabase, companyId)
   const companyTimezone: string = (companySettings as any)?.company_timezone ?? 'UTC'
 
   const now = await getDemoToday(companyId)

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { getDemoToday } from '@/lib/helpers/demoDate'
+import { opsProfile, opsTimezoneRow } from './opsLookups'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 function isUUID(v: unknown): v is string { return typeof v === 'string' && UUID_RE.test(v) }
@@ -20,11 +21,7 @@ export async function getOpsCompletedBookings(): Promise<OpsCompletedBooking[]> 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user?.id || !isUUID(user.id)) return []
-  const { data: profile } = await supabase
-    .from('staff_profiles')
-    .select('company_id')
-    .eq('auth_user_id', user.id)
-    .maybeSingle()
+  const profile = await opsProfile(supabase, user.id)
   const companyId = profile?.company_id
 
   if (!isUUID(companyId)) return []
@@ -41,11 +38,7 @@ export async function getOpsCompletedBookings(): Promise<OpsCompletedBooking[]> 
 
   const vehicleIds = (data ?? []).map((b) => b.vehicle_id).filter(isUUID)
 
-  const { data: companySettings } = await supabase
-    .from('company_settings')
-    .select('company_timezone')
-    .eq('id', companyId)
-    .maybeSingle()
+  const { data: companySettings } = await opsTimezoneRow(supabase, companyId)
   const companyTimezone: string = (companySettings as any)?.company_timezone ?? 'UTC'
   const dateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: companyTimezone, year: 'numeric', month: '2-digit', day: '2-digit' })
   const todayStr = dateFmt.format(await getDemoToday(companyId))
