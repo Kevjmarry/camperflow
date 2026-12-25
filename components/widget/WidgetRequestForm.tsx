@@ -293,12 +293,36 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       <img src={photoUrl(path)} alt="" loading="lazy" style={{ width: size, height: size, objectFit: 'cover', borderRadius: 6 }} />
     </button>
   )
+  // Kevin 2026-12-25, one photo style: an opened photo is always the same frame (max 480 px wide,
+  // 4:3, the whole photo shown on a light background, never cropped), right where it was tapped.
   const bigPhoto = (key: string, path: string) => enlarged === key && (
     <button type="button" data-testid="wf-photo-large" aria-label={t('request.photoClose')} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEnlarged(null) }}
-      style={{ padding: 0, border: 'none', background: 'none', cursor: 'zoom-out', display: 'block', width: '100%', maxWidth: 420 }}>
+      style={{ padding: 0, border: 'none', background: '#f3f4f6', borderRadius: 8, cursor: 'zoom-out', display: 'block', width: '100%', maxWidth: 480, aspectRatio: '4 / 3', overflow: 'hidden', marginTop: 6 }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
-      <img src={photoUrl(path)} alt="" style={{ width: '100%', height: 'auto', borderRadius: 8, display: 'block' }} />
+      <img src={photoUrl(path)} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
     </button>
+  )
+  type Tile = { key: string; path: string; caption: string; tid: string; wrap?: string; captionTid?: string }
+  // Every group of photos (a package's "What's included", an extra's "See photos") is this one grid:
+  // equal 4:3 tiles with names, at least 2 per row on phones, about 6 on a computer; tap to open.
+  // Spans only, so it can sit inside a label.
+  const photoGrid = (gridTid: string, tiles: Tile[]) => (
+    <span style={{ display: 'block', width: '100%', minWidth: 0 }}>
+      <span data-testid={gridTid} style={{ display: 'grid', width: '100%', gridTemplateColumns: 'repeat(auto-fill, minmax(min(130px, calc(50% - 5px)), 1fr))', gap: 10, minWidth: 0, boxSizing: 'border-box' }}>
+        {tiles.map((x) => (
+          <span key={x.key} data-testid={x.wrap} style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+            <button type="button" data-testid={x.tid} aria-label={t('request.photoEnlarge')} aria-expanded={enlarged === x.key}
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEnlarged(enlarged === x.key ? null : x.key) }}
+              style={{ padding: 0, border: 'none', background: 'none', cursor: 'zoom-in', display: 'block', width: '100%', lineHeight: 0 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
+              <img src={photoUrl(x.path)} alt={x.caption} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+            </button>
+            {x.caption && <span data-testid={x.captionTid} style={{ fontSize: 13, color: '#374151', overflowWrap: 'anywhere' }}>{x.caption}</span>}
+          </span>
+        ))}
+      </span>
+      {tiles.map((x) => <span key={`big-${x.key}`} style={{ display: 'contents' }}>{bigPhoto(x.key, x.path)}</span>)}
+    </span>
   )
   // Migration 212: "See photos (n)" opens a swipeable row of the item's gallery right here in the
   // step (no pop-up: the widget sits in a website frame). Spans only, so it can sit inside a label.
@@ -316,10 +340,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             {open ? t('request.hidePhotos') : t('request.seePhotos', { count: list.length })}
           </button>
         )}
-        {open && (
-          <PhotoStrip list={list} testId={testId} photoUrl={photoUrl} locale={locale}
-            prevLabel={t('request.photoPrev')} nextLabel={t('request.photoNext')} />
-        )}
+        {open && photoGrid(testId, list.map((g, n) => ({
+          key: `${key}:${n}`, path: g.path, caption: localName(g.caption_i18n ?? null, locale), tid: `${testId}-photo`, captionTid: `${testId}-caption`,
+        })))}
       </span>
     )
   }
@@ -364,7 +387,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     const q = quote(pricing, { vehicleId, pickupDate, returnDate })
     return !q.ok && q.reason === 'min_stay'
   })())
-  const cannotSend = datesTaken || belowMinStay
+  const tooManyGuests = seats != null && guests > seats
+  const cannotSend = datesTaken || belowMinStay || tooManyGuests
   // The code's discount joins the company's discounts; the calculator picks the biggest that fits.
   const quotePricing = pricing && codeDiscount ? { ...pricing, discounts: [...(pricing.discounts ?? []), codeDiscount] } : pricing
   const codeQuote = quotePricing && codeDiscount && vehicleId && pickupDate && returnDate > pickupDate
@@ -625,16 +649,19 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ flex: '1 1 120px' }}>
             <label htmlFor="wf-adults" style={LABEL_STYLE}>{t('request.adults')} <span style={{ color: '#ef4444' }}>*</span></label>
-            <input id="wf-adults" data-testid="request-adults" type="number" inputMode="numeric" min={1} max={seats ?? 99}
+            <input id="wf-adults" data-testid="request-adults" type="number" inputMode="numeric" min={1} max={seats != null ? Math.max(1, seats - nChildren) : 99}
               value={adults} onChange={e => setAdults(e.target.value)} style={INPUT_STYLE} required />
           </div>
           <div style={{ flex: '1 1 120px' }}>
             <label htmlFor="wf-children" style={LABEL_STYLE}>{t('request.children')}</label>
-            <input id="wf-children" data-testid="request-children" type="number" inputMode="numeric" min={0} max={seats ?? 99}
+            <input id="wf-children" data-testid="request-children" type="number" inputMode="numeric" min={0} max={seats != null ? Math.max(0, seats - Math.max(1, nAdults)) : 99}
               value={children} onChange={e => setChildren(e.target.value)} style={INPUT_STYLE} />
           </div>
         </div>
-        {seats != null && <p style={{ margin: '4px 0 0', fontSize: 12, color: '#666' }}>{t('request.seatsNote', { n: seats })}</p>}
+        {/* Adults and children together, said straight away (Kevin 2026-12-25), not only on Send. */}
+        {seats != null && guests > seats
+          ? <p role="alert" data-testid="request-seats-over" style={{ margin: '4px 0 0', fontSize: 12, color: '#b91c1c', fontWeight: 600 }}>{t('request.errors.seats', { n: seats })}</p>
+          : seats != null && <p data-testid="request-seats-note" style={{ margin: '4px 0 0', fontSize: 12, color: '#666' }}>{t('request.seatsNote', { n: seats })}</p>}
       </fieldset>
       </section>
 
@@ -665,13 +692,14 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                   <input type="radio" name="wf-package" id={`wf-package-${p.id}`} data-testid={`package-${p.id}`}
                     disabled={packageOut(p.id) && chosenPackage !== p.id}
                     checked={chosenPackage === p.id} onChange={() => choosePackage(p.id)} style={{ marginTop: 3 }} />
-                  {p.photo_path && thumb(`p:${p.id}`, p.photo_path, 48, `package-photo-${p.id}`)}
+                  {p.photo_path && thumb(`p:${p.id}`, p.photo_path, 56, `package-photo-${p.id}`)}
                   <span>
                     <span style={{ fontWeight: 500 }}>{localName(p.name_i18n, locale)}</span>
                     {pkgPrice && <span data-testid={`package-price-${p.id}`} style={{ fontSize: 13, color: '#374151' }}> · {pkgPrice}</span>}
                     {perks && <span style={{ display: 'block', fontSize: 13, color: '#666' }}>{perks}</span>}
-                    {items.length > 0 && (
-                      <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{t('request.packageIncludes', { items: items.join(', ') })}</span>
+                    {/* Kevin 2026-12-25: with a "What's included" panel the contents are not listed a third time. */}
+                    {items.length > 0 && !hasPanel && (
+                      <span data-testid={`package-includes-${p.id}`} style={{ display: 'block', fontSize: 12, color: '#666' }}>{t('request.packageIncludes', { items: items.join(', ') })}</span>
                     )}
                     {packageOut(p.id) && unavailableNote}
                   </span>
@@ -690,7 +718,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                         then each part's photo), side by side with names; tap to enlarge. No sideways strip. */}
                     {(() => {
                       const partName = (i: { catalog_extra_id: string; quantity: number }) => `${extraName(i.catalog_extra_id)}${i.quantity > 1 ? ` × ${i.quantity}` : ''}`
-                      const tiles: { key: string; path: string; caption: string; tid: string; wrap?: string; captionTid?: string }[] = [
+                      const tiles: Tile[] = [
                         ...(galleryCount > 0
                           ? (p.gallery ?? []).map((g, n) => ({ key: `gp:${p.id}:${n}`, path: g.path, caption: localName(g.caption_i18n ?? null, locale), tid: `package-gallery-${p.id}-photo`, captionTid: `package-gallery-${p.id}-caption` }))
                           : p.photo_path ? [{ key: `pk:${p.id}`, path: p.photo_path, caption: '', tid: `package-panel-photo-${p.id}` }] : []),
@@ -702,22 +730,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                       ]
                       const plain = p.items.filter((i) => galleryCount > 0 || !partPhoto(i.catalog_extra_id))
                       return (<>
-                        {tiles.length > 0 && (
-                          <div data-testid={`package-gallery-${p.id}`} style={{ display: 'grid', width: '100%', gridTemplateColumns: 'repeat(auto-fill, minmax(min(140px, calc(50% - 5px)), 1fr))', gap: 10, minWidth: 0 }}>
-                            {tiles.map((x) => (
-                              <div key={x.key} data-testid={x.wrap} style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
-                                <button type="button" data-testid={x.tid} aria-label={t('request.photoEnlarge')} aria-expanded={enlarged === x.key}
-                                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEnlarged(enlarged === x.key ? null : x.key) }}
-                                  style={{ padding: 0, border: 'none', background: 'none', cursor: 'zoom-in', display: 'block', width: '100%', lineHeight: 0 }}>
-                                  {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
-                                  <img src={photoUrl(x.path)} alt={x.caption} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 8, display: 'block' }} />
-                                </button>
-                                {x.caption && <span data-testid={x.captionTid} style={{ fontSize: 13, color: '#374151', overflowWrap: 'anywhere' }}>{x.caption}</span>}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        {tiles.map((x) => <span key={`big-${x.key}`} style={{ display: 'contents' }}>{bigPhoto(x.key, x.path)}</span>)}
+                        {tiles.length > 0 && photoGrid(`package-gallery-${p.id}`, tiles)}
                         {plain.length > 0 && (
                           <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
                             {plain.map((i) => <li key={i.catalog_extra_id} data-testid={`package-panel-part-${i.catalog_extra_id}`}>{partName(i)}</li>)}
@@ -778,7 +791,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                       data-unavailable={extraOut(x.catalog_extra_id) ? 'true' : 'false'} data-full={extraFull(x.catalog_extra_id) ? 'true' : 'false'}
                       data-blocked={blocked ? 'true' : 'false'} data-included={inc > 0 ? String(inc) : undefined}
                       style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, opacity: blocked ? 0.6 : 1 }}>
-                      {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 48, `extra-photo-${x.catalog_extra_id}`)}
+                      {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 56, `extra-photo-${x.catalog_extra_id}`)}
                       <label htmlFor={`wf-extra-${x.catalog_extra_id}`} style={{ fontSize: 14, flex: 1, minWidth: 0 }}>
                         {extraNames[x.catalog_extra_id]}
                         {extraPrice(x.catalog_extra_id) && <span data-testid={`extra-price-${x.catalog_extra_id}`} style={{ fontSize: 13, color: '#374151' }}> · {extraPrice(x.catalog_extra_id)}</span>}
@@ -831,7 +844,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
               return (
                 <div key={id} data-testid={`extra-pkgpart-row-${id}`} data-included={included ? 'true' : 'false'}
                   style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                  {ph && thumb(`xp:${id}`, ph, 48, `extra-pkgpart-photo-${id}`)}
+                  {ph && thumb(`xp:${id}`, ph, 56, `extra-pkgpart-photo-${id}`)}
                   <label htmlFor={`wf-pkgpart-${id}`} style={{ fontSize: 14, flex: 1, minWidth: 0 }}>
                     {extraName(id)}
                     {ph && bigPhoto(`xp:${id}`, ph)}
@@ -1088,72 +1101,5 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       )}
       </aside>
     </form>
-  )
-}
-
-/** A swipeable photo row with visible ‹ › buttons and "2 / 6" (Cowork 2026-12-23: the scrollbar's
- *  own arrows were easy to miss). Spans only, so it can sit inside a label. */
-function PhotoStrip({ list, testId, photoUrl, locale, prevLabel, nextLabel }: {
-  list: GalleryPhoto[]; testId: string; photoUrl: (path: string) => string; locale: string; prevLabel: string; nextLabel: string
-}) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const [at, setAt] = useState(0)
-  // Controls only when some photos are out of view.
-  const [overflow, setOverflow] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const check = () => setOverflow(el.scrollWidth > el.clientWidth + 1)
-    check()
-    const ro = new ResizeObserver(check)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [list.length])
-  const step = (dir: 1 | -1) => {
-    const el = ref.current
-    if (!el) return
-    const item = el.firstElementChild as HTMLElement | null
-    const w = item ? item.getBoundingClientRect().width + 8 : el.clientWidth
-    el.scrollBy({ left: dir * w, behavior: 'smooth' })
-  }
-  const onScroll = () => {
-    const el = ref.current
-    const item = el?.firstElementChild as HTMLElement | null
-    if (!el || !item) return
-    const w = item.getBoundingClientRect().width + 8
-    const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2
-    setAt(atEnd ? list.length - 1 : Math.min(list.length - 1, Math.round(el.scrollLeft / w)))
-  }
-  const btn = (dir: 1 | -1, disabled: boolean, label: string, testSuffix: string) => (
-    <button type="button" aria-label={label} title={label} data-testid={`${testId}-${testSuffix}`} disabled={disabled}
-      onClick={(e) => { e.preventDefault(); e.stopPropagation(); step(dir) }}
-      style={{ width: 32, height: 32, borderRadius: 999, border: '1px solid #d1d5db', background: '#fff', color: '#111827', fontSize: 18, lineHeight: 1,
-        cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.35 : 1, flexShrink: 0, fontFamily: 'inherit' }}>
-      {dir < 0 ? '‹' : '›'}
-    </button>
-  )
-  return (
-    <span style={{ display: 'block', minWidth: 0, width: '100%', maxWidth: '100%' }} onClick={(e) => { e.preventDefault(); e.stopPropagation() }}>
-      <span ref={ref} data-testid={testId} onScroll={onScroll}
-        style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollSnapType: 'x mandatory', padding: '6px 0', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', WebkitOverflowScrolling: 'touch' }}>
-        {list.map((g) => {
-          const caption = localName(g.caption_i18n ?? null, locale)
-          return (
-            <span key={g.path} data-testid={`${testId}-photo`} style={{ display: 'block', flex: '0 0 auto', width: 'min(260px, 75vw)', scrollSnapAlign: 'start' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
-              <img src={photoUrl(g.path)} alt={caption || ''} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', borderRadius: 8, display: 'block' }} />
-              {caption && <span data-testid={`${testId}-caption`} style={{ display: 'block', fontSize: 12, color: '#555', marginTop: 4 }}>{caption}</span>}
-            </span>
-          )
-        })}
-      </span>
-      {list.length > 1 && overflow && (
-        <span style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
-          {btn(-1, at <= 0, prevLabel, 'prev')}
-          <span data-testid={`${testId}-count`} aria-live="polite" style={{ fontSize: 13, color: '#374151', minWidth: 40, textAlign: 'center' }}>{at + 1} / {list.length}</span>
-          {btn(1, at >= list.length - 1, nextLabel, 'next')}
-        </span>
-      )}
-    </span>
   )
 }

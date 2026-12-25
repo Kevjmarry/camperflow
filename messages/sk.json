@@ -3674,7 +3674,7 @@
     "timelinePrevWeek": "Predchádzajúci týždeň",
     "timelineNextWeek": "Ďalší týždeň",
     "timelineScrollLabel": "Časová os obsadenosti (posúvajte do strany)",
-    "autoMinHint": "Vybrali sme najkratší možný pobyt. Ťuknutím na neskorší deň ho predĺžite.",
+    "autoMinHint": "→ Vybrali sme najkratší možný pobyt. Ťuknutím na neskorší deň ho predĺžite.",
     "changeHint": "Ťuknutím na iný neskorší deň zmeníte deň vrátenia, ťuknutím na deň vyzdvihnutia výber zrušíte."
   },
   "staffPricing": {

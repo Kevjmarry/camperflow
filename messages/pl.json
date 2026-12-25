@@ -3674,7 +3674,7 @@
     "timelinePrevWeek": "Poprzedni tydzień",
     "timelineNextWeek": "Następny tydzień",
     "timelineScrollLabel": "Oś dostępności (przewiń w bok)",
-    "autoMinHint": "Wybraliśmy najkrótszy możliwy pobyt. Dotknij późniejszego dnia, aby go wydłużyć.",
+    "autoMinHint": "→ Wybraliśmy najkrótszy możliwy pobyt. Dotknij późniejszego dnia, aby go wydłużyć.",
     "changeHint": "Dotknij innego późniejszego dnia, aby zmienić dzień zwrotu, lub dnia odbioru, aby wyczyścić wybór."
   },
   "staffPricing": {

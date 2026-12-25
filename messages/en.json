@@ -3674,7 +3674,7 @@
     "timelinePrevWeek": "Previous week",
     "timelineNextWeek": "Next week",
     "timelineScrollLabel": "Availability timeline (scroll sideways)",
-    "autoMinHint": "Shortest stay chosen. Tap a later day for a longer trip.",
+    "autoMinHint": "→ Shortest stay chosen. Tap a later day for a longer trip.",
     "changeHint": "Tap another later day to change the return day, or the pickup day to clear."
   },
   "staffPricing": {

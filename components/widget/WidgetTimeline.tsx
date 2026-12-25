@@ -24,6 +24,8 @@ interface RangeSelection {
   vehicleId: string
   pickupDate: string
   returnDate?: string
+  /** At the shortest stay with the next day free: a green arrow invites a longer trip. */
+  canExtend?: boolean
 }
 
 interface Props {
@@ -281,7 +283,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                   fontSize: isToday || chosen ? 16 : 14,
                   lineHeight: '22px',
                   fontWeight: isToday || chosen ? 700 : undefined,
-                  color: chosen ? 'rgb(var(--wt-select, 15 23 42))' : isToday ? 'rgb(var(--wt-brand-text, var(--wt-brand)))' : 'rgb(var(--wt-muted))',
+                  color: chosen ? 'rgb(var(--wt-select, 21 128 61))' : isToday ? 'rgb(var(--wt-brand-text, var(--wt-brand)))' : 'rgb(var(--wt-muted))',
                   userSelect: 'none',
                 }}
               >
@@ -413,7 +415,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                           width: (cEnd - cStart) * PX_PER_DAY - 2,
                           top: 6,
                           height: ROW_H - 12,
-                          background: 'rgb(var(--wt-select, 15 23 42) / 0.88)',
+                          background: 'rgb(var(--wt-select, 21 128 61) / 0.88)',
                           borderRadius: 4,
                           color: '#fff',
                           fontSize: 11,
@@ -432,6 +434,20 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                     )
                   })()}
 
+                  {/* Shortest stay chosen and the next day free: a green arrow invites a longer trip. */}
+                  {(() => {
+                    if (!rangeSelection?.canExtend || rangeSelection.vehicleId !== v.id || !rangeSelection.returnDate) return null
+                    const at = findDayIndex(rangeSelection.returnDate) + 1
+                    if (at < 0 || at >= TOTAL_DAYS) return null
+                    return (
+                      <div data-testid="timeline-extend" aria-hidden="true" className="wt-nudge"
+                        style={{ position: 'absolute', left: at * PX_PER_DAY + 2, top: '50%', width: PX_PER_DAY - 4, textAlign: 'center',
+                          color: 'rgb(var(--wt-select, 21 128 61))', fontSize: 16, fontWeight: 800, lineHeight: 1, zIndex: 1, pointerEvents: 'none' }}>
+                        →
+                      </div>
+                    )
+                  })()}
+
                   {/* Mouse preview: from the day after the chosen ones up to the day under the pointer. */}
                   {(() => {
                     if (!previewTo || !rangeSelection || rangeSelection.vehicleId !== v.id) return null
@@ -443,7 +459,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                     return (
                       <div data-testid="timeline-preview" data-to={previewTo}
                         style={{ position: 'absolute', left: cStart * PX_PER_DAY + 1, width: (cEnd - cStart) * PX_PER_DAY - 2, top: 6, height: ROW_H - 12,
-                          background: 'rgb(var(--wt-select, 15 23 42) / 0.08)', border: '1.5px dashed rgb(var(--wt-select, 15 23 42) / 0.45)',
+                          background: 'rgb(var(--wt-select, 21 128 61) / 0.08)', border: '1.5px dashed rgb(var(--wt-select, 21 128 61) / 0.45)',
                           borderRadius: 4, zIndex: 1, pointerEvents: 'none' }} />
                     )
                   })()}

@@ -3674,7 +3674,7 @@
     "timelinePrevWeek": "Vorherige Woche",
     "timelineNextWeek": "Nächste Woche",
     "timelineScrollLabel": "Verfügbarkeits-Zeitleiste (seitlich scrollen)",
-    "autoMinHint": "Kürzester Aufenthalt gewählt. Tippen Sie auf einen späteren Tag für eine längere Reise.",
+    "autoMinHint": "→ Kürzester Aufenthalt gewählt. Tippen Sie auf einen späteren Tag für eine längere Reise.",
     "changeHint": "Tippen Sie auf einen anderen späteren Tag, um den Rückgabetag zu ändern, oder auf den Abholtag, um die Auswahl zu löschen."
   },
   "staffPricing": {

@@ -114,11 +114,15 @@ test('(c) the guest\'s own dates are not the "Booked" colour, and the legend say
   await pickup.click();
   await expect(pickup).toHaveAttribute('data-selected', 'pickup');
   const picked = await pickup.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(picked).toBe('rgb(15, 23, 42)');
   // The "Booked" legend swatch is the brand colour: different from the guest's dates.
   const bookedSwatch = await page.getByText('Booked', { exact: true }).first().locator('div').first()
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(bookedSwatch).not.toBe(picked);
+  // Kevin 2026-12-25: the guest's dates are green; dark slate only when the brand itself is green.
+  const [r, g, b] = (bookedSwatch.match(/[\d.]+/g) ?? []).slice(0, 3).map((v) => Number(v) / 255);
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  const hue = d < 0.15 ? -1 : max === r ? (60 * ((g - b) / d) + 360) % 360 : max === g ? 60 * ((b - r) / d) + 120 : 60 * ((r - g) / d) + 240;
+  expect(picked).toBe(hue >= 85 && hue <= 165 ? 'rgb(15, 23, 42)' : 'rgb(21, 128, 61)');
 });
 
 test('(b) dates typed in the form move the all-vans timeline to them', async ({ page, isMobile }) => {

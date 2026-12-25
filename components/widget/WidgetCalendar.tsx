@@ -11,6 +11,8 @@ interface RangeSelection {
   vehicleId: string
   pickupDate: string
   returnDate?: string
+  /** At the shortest stay with the next day free: a green arrow invites a longer trip. */
+  canExtend?: boolean
 }
 
 interface Props {
@@ -106,6 +108,8 @@ export default function WidgetCalendar({
   const pickupStr   = activeRange?.pickupDate
   const returnStr   = activeRange?.returnDate
   const awaitingReturn = pickupStr !== undefined && returnStr === undefined
+  const extendDay = activeRange?.canExtend && returnStr
+    ? new Date(Date.parse(`${returnStr}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10) : undefined
 
   // 3 rolling months starting from current month in company timezone
   const nowParts = new Date().toLocaleDateString('en-CA', {
@@ -249,17 +253,17 @@ export default function WidgetCalendar({
                     let cellFw: number | undefined = undefined
 
                     if (isPickup || isReturn) {
-                      // The guest's own dates: dark ink, never the brand colour that means "Booked".
-                      cellBg     = 'rgb(var(--wt-select, 15 23 42))'
+                      // The guest's own dates: green (dark slate if the brand is green), never "Booked"'s colour.
+                      cellBg     = 'rgb(var(--wt-select, 21 128 61))'
                       cellColor  = '#fff'
                       cellFw     = 700
                       cellCursor = 'default'
                     } else if (inRange) {
-                      cellBg     = 'rgb(var(--wt-select, 15 23 42) / 0.10)'
-                      cellBorder = '1.5px solid rgb(var(--wt-select, 15 23 42) / 0.35)'
+                      cellBg     = 'rgb(var(--wt-select, 21 128 61) / 0.10)'
+                      cellBorder = '1.5px solid rgb(var(--wt-select, 21 128 61) / 0.35)'
                     } else if (inPreview) {
-                      cellBg     = 'rgb(var(--wt-select, 15 23 42) / 0.06)'
-                      cellBorder = '1.5px dashed rgb(var(--wt-select, 15 23 42) / 0.45)'
+                      cellBg     = 'rgb(var(--wt-select, 21 128 61) / 0.06)'
+                      cellBorder = '1.5px dashed rgb(var(--wt-select, 21 128 61) / 0.45)'
                       cellCursor = 'pointer'
                     } else if (booked) {
                       cellBg     = 'rgb(var(--wt-brand))'
@@ -307,9 +311,14 @@ export default function WidgetCalendar({
                           borderRadius: 6,
                           cursor: cellCursor,
                           userSelect: 'none',
+                          position: 'relative',
                         }}
                       >
                         {parseInt(dateStr.split('-')[2], 10)}
+                        {dateStr === extendDay && (
+                          <span data-testid="widget-extend-arrow" aria-hidden="true" className="wt-nudge"
+                            style={{ position: 'absolute', left: 1, top: '50%', fontSize: 12, fontWeight: 800, lineHeight: 1, color: 'rgb(var(--wt-select, 21 128 61))', pointerEvents: 'none' }}>→</span>
+                        )}
                       </div>
                     )
                   })}

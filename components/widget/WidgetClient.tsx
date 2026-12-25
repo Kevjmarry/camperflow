@@ -199,6 +199,12 @@ export default function WidgetClient({
     setPrefill(p => ({ vehicleId, pickupDate: dateStr, returnDate: undefined, seq: (p?.seq ?? 0) + 1, quiet: true }))
   }, [rangeSelection, clearDates, minNightsFor, isStayFree])
 
+  // Kevin 2026-12-25: at the shortest stay, a green arrow after the chosen days says it can be longer
+  // (only when the next day is free too).
+  const viewSelection = rangeSelection
+    ? { ...rangeSelection, canExtend: !!(rangeSelection.returnDate && rangeSelection.minReturn && rangeSelection.returnDate === rangeSelection.minReturn
+        && isStayFree(rangeSelection.vehicleId, rangeSelection.pickupDate, addDays(rangeSelection.returnDate, 1))) }
+    : undefined
   // Hover (mouse): a light preview from the chosen days up to the day under the pointer.
   const [hover, setHover] = useState<{ vehicleId: string; date: string } | null>(null)
   const onDayHover = useCallback((vehicleId: string, date: string | null) => {
@@ -281,7 +287,7 @@ export default function WidgetClient({
             vehicleBlocks={allBlocks}
             companyTimezone={companyTimezone}
             onDayClick={handleDayClick}
-            rangeSelection={rangeSelection ?? undefined}
+            rangeSelection={viewSelection}
             bookingMonths={bookingMonths}
             previewTo={previewTo}
             onDayHover={onDayHover}
@@ -295,7 +301,7 @@ export default function WidgetClient({
           vehicleBlocks={allBlocks}
           companyTimezone={companyTimezone}
           onDayClick={handleDayClick}
-          rangeSelection={rangeSelection ?? undefined}
+          rangeSelection={viewSelection}
           daysForward={daysForward}
           scrollToDate={typedFrom ?? firstFreeDay}
           previewTo={previewTo}
@@ -324,7 +330,7 @@ export default function WidgetClient({
             {t('legend.unavailable')}
           </div>
           <div data-testid="legend-selected" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#555' }}>
-            <div style={{ width: 16, height: 16, borderRadius: 4, flexShrink: 0, background: 'rgb(var(--wt-select, 15 23 42))' }} />
+            <div style={{ width: 16, height: 16, borderRadius: 4, flexShrink: 0, background: 'rgb(var(--wt-select, 21 128 61))' }} />
             {t('legend.selected')}
           </div>
         </div>
