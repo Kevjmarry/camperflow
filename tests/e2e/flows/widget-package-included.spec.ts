@@ -98,12 +98,9 @@ test('a package\'s extras show as included, ticked, locked and at 0; no package 
   await expect(bedBox).not.toBeChecked();
   await expect(page.getByTestId(`extra-included-${bed}`)).toHaveCount(0);
 
-  // The package includes bed: ticked, locked, "Included in …"; the other extra stays free to pick.
+  // The package includes bed: not listed again in Extras (Kevin 2026-12-25); the other extra stays free to pick.
   await page.getByTestId(`package-${pkg}`).check();
-  await expect(page.getByTestId(`extra-included-${bed}`)).toContainText(`Included in E2E-PKGINC-pkg-${RUN}`);
-  await expect(bedBox).toBeChecked();
-  await expect(bedBox).toBeDisabled();
-  await expect(page.getByTestId(`extra-row-${bed}`)).toHaveAttribute('data-included', '2');
+  await expect(page.getByTestId(`extra-row-${bed}`)).toHaveCount(0);
   await expect(page.getByTestId(`extra-qty-${other}`)).toBeEnabled();
   await expect(page.getByTestId(`extra-included-${other}`)).toHaveCount(0);
 

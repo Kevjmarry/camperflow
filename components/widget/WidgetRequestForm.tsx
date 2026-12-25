@@ -227,6 +227,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const packageOnlyParts = Array.from(new Set(visiblePackages.flatMap((p) => p.items.map((i) => i.catalog_extra_id))))
     .filter((id) => !options.extras.some((x) => x.catalog_extra_id === id))
     .map((id) => ({ id, pkg: visiblePackages.find((p) => p.items.some((i) => i.catalog_extra_id === id))! }))
+  // Kevin 2026-12-25: once a package is picked, what it includes is not listed again in Extras
+  // (only extras the guest could still add more of stay, e.g. a counted item).
+  const shownPkgParts = packageOnlyParts.filter(({ id, pkg }) => !(chosenPackage === pkg.id && !chosenSkip.includes(id)))
 
   // Extras phase 6 (migration 119): "needs" / "not with" rules over everything booked (standalone
   // extras and the package's parts). Picking an extra adds what it needs; anything that can't go
@@ -325,7 +328,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const extraGroups = [
     ...categories.map((c) => ({ id: c.id as string | null, name: localName(c.name_i18n, locale), items: visibleExtras.filter((x) => x.category_id === c.id) })),
     { id: null, name: categories.length ? t('request.otherExtras') : '', items: visibleExtras.filter((x) => !x.category_id || !categories.some((c) => c.id === x.category_id)) },
-  ].filter((g) => g.items.length > 0)
+  ].map((g) => ({ ...g, items: g.items.filter((x) => !(chosenPackageRow && (coveredBy[x.catalog_extra_id] ?? 0) > 0
+      && (x.per_person || x.required || x.max_quantity <= 1))) }))
+    .filter((g) => g.items.length > 0)
 
   // Equipment availability (migration 116), checked straight against the database as anon:
   // yes/no answers only (no stock numbers). Re-checked shortly after dates, guests or choices change.
@@ -680,7 +685,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                   </button>
                 )}
                 {hasPanel && panelOpen && (
-                  <div data-testid={`package-panel-${p.id}`} style={{ marginLeft: 26, padding: '10px 12px', border: '1px solid #e5e5e5', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0, maxWidth: 'calc(100% - 26px)', boxSizing: 'border-box' }}>
+                  <div data-testid={`package-panel-${p.id}`} style={{ alignSelf: 'stretch', marginLeft: 26, padding: '10px 12px', border: '1px solid #e5e5e5', borderRadius: 8, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0, maxWidth: 'calc(100% - 26px)', boxSizing: 'border-box' }}>
                     {/* Kevin 2026-12-24: one grid of every photo (the package's gallery, or its own photo,
                         then each part's photo), side by side with names; tap to enlarge. No sideways strip. */}
                     {(() => {
@@ -689,15 +694,16 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                         ...(galleryCount > 0
                           ? (p.gallery ?? []).map((g, n) => ({ key: `gp:${p.id}:${n}`, path: g.path, caption: localName(g.caption_i18n ?? null, locale), tid: `package-gallery-${p.id}-photo`, captionTid: `package-gallery-${p.id}-caption` }))
                           : p.photo_path ? [{ key: `pk:${p.id}`, path: p.photo_path, caption: '', tid: `package-panel-photo-${p.id}` }] : []),
-                        ...p.items.filter((i) => partPhoto(i.catalog_extra_id)).map((i) => ({
+                        // A package with its own gallery shows only that (Kevin 2026-12-25: the parts' photos repeated it).
+                        ...p.items.filter((i) => galleryCount === 0 && partPhoto(i.catalog_extra_id)).map((i) => ({
                           key: `pp:${p.id}:${i.catalog_extra_id}`, path: partPhoto(i.catalog_extra_id)!, caption: partName(i),
                           tid: `package-panel-part-photo-${i.catalog_extra_id}`, wrap: `package-panel-part-${i.catalog_extra_id}`,
                         })),
                       ]
-                      const plain = p.items.filter((i) => !partPhoto(i.catalog_extra_id))
+                      const plain = p.items.filter((i) => galleryCount > 0 || !partPhoto(i.catalog_extra_id))
                       return (<>
                         {tiles.length > 0 && (
-                          <div data-testid={`package-gallery-${p.id}`} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 10, minWidth: 0 }}>
+                          <div data-testid={`package-gallery-${p.id}`} style={{ display: 'grid', width: '100%', gridTemplateColumns: 'repeat(auto-fill, minmax(min(140px, calc(50% - 5px)), 1fr))', gap: 10, minWidth: 0 }}>
                             {tiles.map((x) => (
                               <div key={x.key} data-testid={x.wrap} style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
                                 <button type="button" data-testid={x.tid} aria-label={t('request.photoEnlarge')} aria-expanded={enlarged === x.key}
@@ -755,7 +761,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         </fieldset>
       )}
 
-      {(visibleExtras.length > 0 || packageOnlyParts.length > 0) && (
+      {(extraGroups.length > 0 || shownPkgParts.length > 0) && (
         <fieldset style={{ border: 'none', padding: 0, margin: 0, minWidth: 0 }}>
           <legend style={sectionTitle}>{t('request.extrasTitle')}</legend>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -818,7 +824,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 })}
               </div>
             ))}
-            {packageOnlyParts.map(({ id, pkg }) => {
+            {shownPkgParts.map(({ id, pkg }) => {
               const included = chosenPackage === pkg.id && !chosenSkip.includes(id)
               const ph = partPhoto(id)
               const pkgName = localName(pkg.name_i18n, locale)

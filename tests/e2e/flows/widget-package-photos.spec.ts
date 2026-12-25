@@ -142,14 +142,13 @@ test('Extras list (Kevin 2026-12-23): prices shown; package-only parts listed, t
   await expect(page.getByTestId(`extra-pkgpart-note-${dev}`)).toHaveText(`Only in E2E-PKGPHOTO-pkg-${RUN}`);
   await part.check();
   await expect(page.getByTestId(`package-${pkg}`)).toBeChecked();
-  await expect(part).toBeChecked();
-  await expect(part).toBeDisabled();
-  await expect(page.getByTestId(`extra-pkgpart-note-${dev}`)).toHaveText(`Included in E2E-PKGPHOTO-pkg-${RUN}`);
-  // A sellable part shows as included too.
-  await expect(page.getByTestId(`extra-qty-${bed}`)).toBeChecked();
-  // No package: back to "Only in …".
+  // Kevin 2026-12-25: what the picked package includes is not listed again in Extras.
+  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
+  await expect(page.getByTestId(`extra-row-${bed}`)).toHaveCount(0);
+  // No package: back in the list, "Only in …".
   await page.locator('#wf-package-none').check();
   await expect(part).not.toBeChecked();
+  await expect(page.getByTestId(`extra-pkgpart-note-${dev}`)).toHaveText(`Only in E2E-PKGPHOTO-pkg-${RUN}`);
 });
 
 test('a package photo must sit in the company\'s own folder', async () => {
