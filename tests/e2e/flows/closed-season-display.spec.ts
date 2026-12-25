@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { sharedSpans } from '../../../lib/booking/closedDays';
+import { withoutClosed } from '../../../lib/widget/availability';
 
 // Closed season (Kevin 2026-12-25): days closed in Pricing → Season calendar → Closed are saved as a
 // "Closed" block per van, as before, but they are shown as grey striped "Closed" days, not a red
@@ -79,6 +80,17 @@ test('closed days are grey "Closed" on the staff timeline and in the widget, and
   await expect(page.getByTestId('legend-closed')).toContainText('Closed');
   await day.click();
   await expect(day).not.toHaveAttribute('data-selected', /.+/);
+});
+
+test('closed days with no price still show "Closed": the no-price block is cut around them', () => {
+  const unpriced = [{ vehicleId: 'v', startAt: '2027-01-01T12:00:00Z', endAt: '2027-02-01T12:00:00Z' }];
+  const closed = [{ vehicleId: 'v', startAt: '2027-01-14T00:00:00Z', endAt: '2027-01-17T00:00:00Z' },
+    { vehicleId: 'other', startAt: '2027-01-02T00:00:00Z', endAt: '2027-01-05T00:00:00Z' }];
+  expect(withoutClosed(unpriced, closed)).toEqual([
+    { vehicleId: 'v', startAt: '2027-01-01T12:00:00.000Z', endAt: '2027-01-14T00:00:00.000Z' },
+    { vehicleId: 'v', startAt: '2027-01-17T00:00:00.000Z', endAt: '2027-02-01T12:00:00.000Z' },
+  ]);
+  expect(withoutClosed(unpriced, [])).toEqual([{ vehicleId: 'v', startAt: '2027-01-01T12:00:00.000Z', endAt: '2027-02-01T12:00:00.000Z' }]);
 });
 
 test('the company\'s shared closed days: only days closed on every van count (used for new vans and the one band)', () => {

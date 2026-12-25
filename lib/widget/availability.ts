@@ -40,6 +40,23 @@ export function windowBlocks(vehicleIds: string[], today: string, lastDate: stri
   return out
 }
 
+/** Window/unpriced blocks minus the van's closed-season days, so closed days still show "Closed"
+ *  when they have no price either (closed winter season usually has none; Kevin 2026-12-25). */
+export function withoutClosed(blocks: DayBlock[], closed: DayBlock[]): DayBlock[] {
+  const out: DayBlock[] = []
+  for (const b of blocks) {
+    let pieces: [number, number][] = [[Date.parse(b.startAt), Date.parse(b.endAt)]]
+    for (const c of closed) {
+      if (c.vehicleId !== b.vehicleId) continue
+      const cs = Date.parse(c.startAt), ce = Date.parse(c.endAt)
+      pieces = pieces.flatMap(([s, e]): [number, number][] => (ce <= s || cs >= e) ? [[s, e]]
+        : ([[s, Math.min(e, cs)], [Math.max(s, ce), e]] as [number, number][]).filter(([a, z]) => z > a))
+    }
+    for (const [s, e] of pieces) out.push({ vehicleId: b.vehicleId, startAt: new Date(s).toISOString(), endAt: new Date(e).toISOString() })
+  }
+  return out
+}
+
 /** Are all nights of this stay free of bookings and blocks? (local dates, end exclusive) */
 export function stayIsFree(
   ranges: { start: string; end: string }[], pickup: string, ret: string,

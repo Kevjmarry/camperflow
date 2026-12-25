@@ -6,7 +6,7 @@ import WidgetTimeline, { CLOSED_BG, CLOSED_BORDER, type WidgetVehicle, type Widg
 import WidgetCalendar from './WidgetCalendar'
 import WidgetEnquirySection from './WidgetEnquirySection'
 import WidgetSearch from './WidgetSearch'
-import { lastBookableDate, stayIsFree, windowBlocks } from '@/lib/widget/availability'
+import { lastBookableDate, stayIsFree, windowBlocks, withoutClosed } from '@/lib/widget/availability'
 import { quote, type PricingData } from '@/lib/booking/pricing'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import { postWidgetEvent } from '@/lib/widget/events'
@@ -86,7 +86,7 @@ export default function WidgetClient({
   const today = useMemo(() => new Date().toLocaleDateString('en-CA', { timeZone: companyTimezone }), [companyTimezone])
   const lastDate = useMemo(() => lastBookableDate(today, bookingMonths), [today, bookingMonths])
   const allBlocks = useMemo(
-    () => [...tlBlocks, ...windowBlocks(tlVehicles.map((v) => v.id), today, lastDate, pricing)],
+    () => [...tlBlocks, ...withoutClosed(windowBlocks(tlVehicles.map((v) => v.id), today, lastDate, pricing), tlBlocks.filter((b) => b.closed))],
     [tlBlocks, tlVehicles, today, lastDate, pricing],
   )
   // The request form asks this before it shows a price: booked, blocked or closed dates get no estimate.
