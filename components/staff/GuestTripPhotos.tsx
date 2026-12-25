@@ -29,15 +29,12 @@ export default function GuestTripPhotos({ bookingId, companyId }: { bookingId: s
       setRows(list)
       const usable = list.filter((r) => !r.withdrawn_at).map((r) => r.path)
       if (usable.length === 0) return
-      const bucket = supabase.storage.from(GUEST_REPORT_BUCKET)
-      const [view, dl] = await Promise.all([
-        bucket.createSignedUrls(usable, 3600),
-        bucket.createSignedUrls(usable, 3600, { download: true }),
-      ])
+      // Speed (Kevin 2026-12-25): one signing call; the download link is the same signed URL plus
+      // "&download=", exactly what createSignedUrls(..., { download: true }) appends.
+      const view = await supabase.storage.from(GUEST_REPORT_BUCKET).createSignedUrls(usable, 3600)
       if (!alive) return
       const map: Record<string, { view: string; download: string }> = {}
-      for (const v of view.data ?? []) if (v.path && v.signedUrl) map[v.path] = { view: v.signedUrl, download: '' }
-      for (const d of dl.data ?? []) if (d.path && d.signedUrl && map[d.path]) map[d.path].download = d.signedUrl
+      for (const v of view.data ?? []) if (v.path && v.signedUrl) map[v.path] = { view: v.signedUrl, download: `${v.signedUrl}&download=` }
       setUrls(map)
     })()
     return () => { alive = false }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
@@ -28,7 +28,12 @@ const muted: React.CSSProperties = { color: 'rgb(var(--muted))', fontSize: 13 }
 const grid: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 'var(--space-3)' }
 const lbl: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }
 
-export default function BookingRenterDetails({ bookingId, companyId, guestLocale }: { bookingId: string; companyId: string; guestLocale: string }) {
+export default function BookingRenterDetails({ bookingId, companyId, guestLocale, preload }: {
+  bookingId: string; companyId: string; guestLocale: string
+  /** Speed (Kevin 2026-12-25): from the booking page: the van (null = no van) and, for the first load,
+   *  the booking_renters row (null = none; undefined = read it here). Without it the card reads them. */
+  preload?: { vehicle: { max_weight_kg: number | null; seats: number | null } | null; renter?: Record<string, unknown> | null }
+}) {
   const t = useTranslations('bookingRenter')
   const tf = useTranslations('guestCheckin.fields')
   const tw = useTranslations('guestCheckin.whatsapp')
@@ -51,11 +56,19 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
   const [cap, setCap] = useState(MAX_DRIVERS)
   const [paidExtraDrivers, setPaidExtraDrivers] = useState<number | null>(null)
 
+  // The page's renter row is used once (the first load); after a save the card reads it again.
+  const preloadRenterUsed = useRef(false)
   const load = useCallback(async () => {
+    const renterFromPage = !preloadRenterUsed.current && preload?.renter !== undefined
+    preloadRenterUsed.current = true
     const [r, d, b, cat, lines] = await Promise.all([
-      supabase.from('booking_renters').select('*').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
+      renterFromPage
+        ? Promise.resolve({ data: preload!.renter ?? null })
+        : supabase.from('booking_renters').select('*').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
       supabase.from('booking_drivers').select('position, full_name, licence_number, date_of_birth, licence_issued_on, licence_categories').eq('booking_id', bookingId).eq('company_id', companyId).order('position'),
-      supabase.from('bookings').select('vehicle_id').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
+      preload
+        ? Promise.resolve({ data: null })
+        : supabase.from('bookings').select('vehicle_id').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
       supabase.from('extras').select('id, name, name_i18n').eq('company_id', companyId),
       supabase.from('booking_extras').select('catalog_extra_id, quantity').eq('booking_id', bookingId).eq('company_id', companyId).eq('kind', 'extra'),
     ])
@@ -65,10 +78,12 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
       ? ((lines.data ?? []) as { catalog_extra_id: string | null; quantity: number | null }[])
         .filter((l) => l.catalog_extra_id && driverExtras.has(l.catalog_extra_id)).reduce((a, l) => a + Number(l.quantity ?? 0), 0)
       : null)
-    const vehicleId = (b.data?.vehicle_id as string | null) ?? null
-    const v = vehicleId
-      ? (await supabase.from('vehicles').select('max_weight_kg, seats').eq('id', vehicleId).eq('company_id', companyId).maybeSingle()).data
-      : null
+    const vehicleId = ((b.data as { vehicle_id?: string | null } | null)?.vehicle_id as string | null) ?? null
+    const v = preload
+      ? preload.vehicle
+      : vehicleId
+        ? (await supabase.from('vehicles').select('max_weight_kg, seats').eq('id', vehicleId).eq('company_id', companyId).maybeSingle()).data
+        : null
     setNeedLicence(requiredLicence((v?.max_weight_kg as number | null) ?? null))
     setCap(driverCap((v?.seats as number | null) ?? null))
     const row = (r.data ?? null) as Record<string, unknown> | null
@@ -80,6 +95,7 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
     setOnWhatsApp(typeof row?.phone_on_whatsapp === 'boolean' ? row.phone_on_whatsapp : null)
     setMeta({ submitted_at: (row?.submitted_at as string) ?? null, verified_at: (row?.verified_at as string) ?? null, exists: !!row })
     setLoaded(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- preload: the page's data from the first render
   }, [supabase, bookingId, companyId])
 
   useEffect(() => {

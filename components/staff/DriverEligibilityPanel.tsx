@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { getStaffProfileShared, getUserShared } from '@/lib/supabase/staffMe'
 import {
   DRIVER_RULE_COLUMNS, blocksHandover, checkDriver, effectiveRules, hasRules, pickupDate,
   type DriverCheck, type DriverRuleSettings,
@@ -22,8 +23,12 @@ type DriverRow = {
   override_reason: string | null; override_at: string | null
 }
 
-export default function DriverEligibilityPanel({ bookingId, onBlockedChange }: {
-  bookingId: string; onBlockedChange?: (blocked: boolean) => void
+/** Speed (Kevin 2026-12-25): what the booking page already read (company settings row, pickup time,
+ *  the van's weight); without it the panel reads them. The drivers are always read here. */
+export type DriverPanelPreload = { settings: Record<string, unknown>; pickupAt: string | null; maxWeightKg: number | null }
+
+export default function DriverEligibilityPanel({ bookingId, onBlockedChange, preload }: {
+  bookingId: string; onBlockedChange?: (blocked: boolean) => void; preload?: DriverPanelPreload
 }) {
   const t = useTranslations('driverEligibility')
   const supabase = useMemo(() => createClient(), [])
@@ -36,22 +41,29 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange }: {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   const load = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser()
+    // Speed (Kevin 2026-12-25): the signed-in user and profile the staff shell already read.
+    const { data: { user } } = await getUserShared()
     if (!user) return
-    const { data: me } = await supabase.from('staff_profiles').select('company_id, role, can_manage').eq('auth_user_id', user.id).maybeSingle()
+    const { data: me } = await getStaffProfileShared(user.id)
     if (!me?.company_id) return
     const companyId = me.company_id as string
     const [s, b, d] = await Promise.all([
-      supabase.from('company_settings').select(`company_timezone, ${DRIVER_RULE_COLUMNS.join(', ')}`).eq('id', companyId).maybeSingle(),
-      supabase.from('bookings').select('pickup_at, vehicle_id').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
+      preload
+        ? Promise.resolve({ data: preload.settings })
+        : supabase.from('company_settings').select(`company_timezone, ${DRIVER_RULE_COLUMNS.join(', ')}`).eq('id', companyId).maybeSingle(),
+      preload
+        ? Promise.resolve({ data: { pickup_at: preload.pickupAt, vehicle_id: null } })
+        : supabase.from('bookings').select('pickup_at, vehicle_id').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
       supabase.from('booking_drivers').select('id, position, full_name, date_of_birth, licence_issued_on, licence_categories, override_reason, override_at')
         .eq('booking_id', bookingId).eq('company_id', companyId).order('position'),
     ])
     const settings = (s.data ?? {}) as Partial<DriverRuleSettings> & { company_timezone?: string | null }
     const vehicleId = (b.data?.vehicle_id as string | null) ?? null
-    const v = vehicleId
-      ? (await supabase.from('vehicles').select('max_weight_kg').eq('id', vehicleId).eq('company_id', companyId).maybeSingle()).data
-      : null
+    const v = preload
+      ? { max_weight_kg: preload.maxWeightKg }
+      : vehicleId
+        ? (await supabase.from('vehicles').select('max_weight_kg').eq('id', vehicleId).eq('company_id', companyId).maybeSingle()).data
+        : null
     setState({
       companyId,
       canManage: me.role === 'admin' || !!me.can_manage,
@@ -60,6 +72,7 @@ export default function DriverEligibilityPanel({ bookingId, onBlockedChange }: {
       drivers: (d.data ?? []) as DriverRow[],
       maxWeightKg: (v?.max_weight_kg as number | null) ?? null,
     })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- preload: the page's data from the first render
   }, [supabase, bookingId])
 
   useEffect(() => {

@@ -14,11 +14,16 @@ import { BOOKING_TOTAL_CHANGED, loadEarnings } from '@/lib/finance/bookingTotal'
 // when the price is fixed (confirmed from a request or agreed), the new one-way fee is offered as
 // "Add to the price" (managers) instead of being left out silently.
 
-interface Props { bookingId: string; companyId: string; canManage?: boolean }
+interface Props {
+  bookingId: string; companyId: string; canManage?: boolean
+  /** Speed (Kevin 2026-12-25): what the booking page already read (booking sites, the van's home site,
+   *  currency); without it the card reads them. The site list and fees are always read here. */
+  preload?: { pickupLocationId: string | null; returnLocationId: string | null; oneWayFee: number | null; vanHome: string | null; currency: string | null }
+}
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 
-export default function BookingSites({ bookingId, companyId, canManage = false }: Props) {
+export default function BookingSites({ bookingId, companyId, canManage = false, preload }: Props) {
   const t = useTranslations('locations.booking')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
@@ -41,8 +46,12 @@ export default function BookingSites({ bookingId, companyId, canManage = false }
     Promise.all([
       supabase.from('company_locations').select('id, name').eq('company_id', companyId).order('sort_order').order('name'),
       supabase.from('company_location_fees').select('from_location_id, to_location_id, fee').eq('company_id', companyId),
-      supabase.from('bookings').select('pickup_location_id, return_location_id, one_way_fee, vehicle:vehicles(home_location_id)').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
-      supabase.from('company_settings').select('booking_currency').eq('id', companyId).maybeSingle(),
+      preload
+        ? Promise.resolve({ data: { pickup_location_id: preload.pickupLocationId, return_location_id: preload.returnLocationId, one_way_fee: preload.oneWayFee, vehicle: { home_location_id: preload.vanHome } } })
+        : supabase.from('bookings').select('pickup_location_id, return_location_id, one_way_fee, vehicle:vehicles(home_location_id)').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
+      preload
+        ? Promise.resolve({ data: { booking_currency: preload.currency } })
+        : supabase.from('company_settings').select('booking_currency').eq('id', companyId).maybeSingle(),
     ]).then(([{ data: s }, { data: f }, { data: b }, { data: cs }]) => {
       if (!alive) return
       setCurrency((cs as { booking_currency?: string | null } | null)?.booking_currency || 'EUR')
@@ -56,6 +65,7 @@ export default function BookingSites({ bookingId, companyId, canManage = false }
       setLoaded(true)
     })
     return () => { alive = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the page's data is for the first load only
   }, [supabase, companyId, bookingId])
 
   if (!loaded || (sites.length < 2 && !saved.pickup && !saved.ret)) return null

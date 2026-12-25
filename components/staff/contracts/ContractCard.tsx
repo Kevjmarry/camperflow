@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import ContractSigningFlow from './ContractSigningFlow'
-import DriverEligibilityPanel from '@/components/staff/DriverEligibilityPanel'
+import DriverEligibilityPanel, { type DriverPanelPreload } from '@/components/staff/DriverEligibilityPanel'
 import AddonLocked from '@/components/staff/billing/AddonLocked'
 import { createClient } from '@/lib/supabase/client'
 
@@ -34,7 +34,7 @@ interface Status {
 
 const LOCALE_NAMES: Record<string, string> = { sk: 'Slovenčina', cs: 'Čeština', en: 'English', de: 'Deutsch', pl: 'Polski' }
 
-export default function ContractCard({ bookingId, onDriversBlocked, showLocked = false }: { bookingId: string; onDriversBlocked?: (blocked: boolean) => void; /** Booking page: show what the add-on gives when it is off. */ showLocked?: boolean }) {
+export default function ContractCard({ bookingId, onDriversBlocked, showLocked = false, driverPanel }: { bookingId: string; onDriversBlocked?: (blocked: boolean) => void; /** Booking page: show what the add-on gives when it is off. */ showLocked?: boolean; /** Booking page: data the drivers' check reuses (Speed, Kevin 2026-12-25). */ driverPanel?: DriverPanelPreload }) {
   const t = useTranslations('contractSigning')
   const enabled = useCompanyAddon('digital_contracts')
   const [s, setS] = useState<Status | null>(null)
@@ -108,7 +108,7 @@ export default function ContractCard({ bookingId, onDriversBlocked, showLocked =
         </span>
       </div>
 
-      {s && s.status !== 'signed' && <DriverEligibilityPanel bookingId={bookingId} onBlockedChange={onBlocked} />}
+      {s && s.status !== 'signed' && <DriverEligibilityPanel bookingId={bookingId} onBlockedChange={onBlocked} preload={driverPanel} />}
 
       {s && s.status === 'signed' && (
         <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>

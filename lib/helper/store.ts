@@ -6,6 +6,7 @@
 
 import { useSyncExternalStore } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { getStaffProfileShared, getUserShared } from '@/lib/supabase/staffMe'
 
 export type HelperRun = { tour: string; step: number; manual: boolean }
 export type HelperState = {
@@ -32,9 +33,10 @@ export function loadHelper(): Promise<void> {
   if (state.loaded) return Promise.resolve()
   loading ??= (async () => {
     const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    // Speed (Kevin 2026-12-25): the user and profile come from the shell's shared answer (lib/supabase/staffMe).
+    const { data: { user } } = await getUserShared()
     if (!user) { loading = null; return }
-    const { data: me } = await supabase.from('staff_profiles').select('profile_id, company_id').eq('auth_user_id', user.id).maybeSingle()
+    const { data: me } = await getStaffProfileShared(user.id)
     if (!me?.profile_id || !me.company_id) { loading = null; return }
     const { data: row } = await supabase.from('staff_helper_state').select('enabled, seen')
       .eq('profile_id', me.profile_id).eq('company_id', me.company_id).maybeSingle()

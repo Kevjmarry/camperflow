@@ -10,6 +10,8 @@ import QRCode from "qrcode";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import { getEffectiveUser } from "@/lib/supabase/getEffectiveUser";
+import { getStaffProfileShared } from "@/lib/supabase/staffMe";
+import { DRIVER_RULE_COLUMNS } from "@/lib/booking/driverEligibility";
 import { getStatusChipStyle } from "@/lib/statusChip";
 import { BookingChecklistsSection, ChecklistInstance } from "@/components/bookings/BookingChecklistsSection";
 import { BookingSummaryCard } from "@/components/bookings/BookingSummaryCard";
@@ -49,6 +51,8 @@ interface Vehicle {
   status: VehicleStatus | null;
   lifecycle_status?: string | null;
   seats?: number | null;
+  home_location_id?: string | null; // Speed (Kevin 2026-12-25): handed to the sites / renter / driver cards
+  max_weight_kg?: number | null;
 }
 
 // Staff-owned overrides — separate from source_metadata (import-owned).
@@ -112,6 +116,12 @@ interface Booking {
   review_request_reminder_enabled: boolean | null;
   guest_access_token: string;
   created_at?: string;
+  // Read with select('*'); handed to the cards below (Speed, Kevin 2026-12-25).
+  free_stay?: boolean | null;
+  free_stay_deposit?: boolean | null;
+  pickup_location_id?: string | null;
+  return_location_id?: string | null;
+  one_way_fee?: number | null;
 }
 
 interface LinkedCustomer {
@@ -440,8 +450,8 @@ export default function BookingDetailPage() {
   useEffect(() => {
     if (canManage !== null) {
       if (canManage) {
+        fetchVehicles(); // started first: fetchBooking waits for the vans so the cards get theirs (Speed, Kevin 2026-12-25)
         fetchBooking();
-        fetchVehicles();
       } else {
         fetchRedactedBooking();
       }
@@ -450,6 +460,12 @@ export default function BookingDetailPage() {
 
   // The staff member's company: every list read here is scoped to it.
   const companyIdRef = useRef<string | null>(null);
+  // Speed (Kevin 2026-12-25): the page reads the company settings row once (all the columns this page
+  // and its cards need) and the vans once; the cards get them as props instead of reading them again.
+  const settingsLoadRef = useRef<{ companyId: string; p: Promise<Record<string, unknown> | null | undefined> } | null>(null);
+  const vehiclesLoadRef = useRef<Promise<void> | null>(null);
+  const [settingsRow, setSettingsRow] = useState<Record<string, unknown> | null>(null);
+  const [renterRow, setRenterRow] = useState<Record<string, unknown> | null | undefined>(undefined); // undefined = card reads it
   const checkUserCapabilities = async () => {
     try {
       const user = await getEffectiveUser(supabase);
@@ -458,15 +474,13 @@ export default function BookingDetailPage() {
         setLoading(false);
         return;
       }
-      const { data: profile, error: profileError } = await supabase
-        .from('staff_profiles')
-        .select('can_manage, company_id')
-        .eq('auth_user_id', user.id)
-        .single();
+      // Speed (Kevin 2026-12-25): the staff profile the shell already read (lib/supabase/staffMe).
+      const { data: profile, error: profileError } = await getStaffProfileShared(user.id);
       companyIdRef.current = (profile?.company_id as string | undefined) ?? null;
       // On network failure (offline) fall back to true so an authenticated user
       // reaches fetchBooking rather than the unauthenticated-redacted RPC path.
-      setCanManage(profileError ? true : (profile?.can_manage ?? false));
+      // No profile row counts as a failure too (it was .single() before).
+      setCanManage(profileError || !profile ? true : (profile.can_manage ?? false));
     } catch (err: any) {
       setError(err.message || t("error.permissionsFailed"));
       setLoading(false);
@@ -521,6 +535,8 @@ export default function BookingDetailPage() {
     try {
       setLoading(true);
       setError("");
+      setSettingsRow(null);
+      setRenterRow(undefined);
       let bq = supabase
         .from('bookings')
         .select('*')
@@ -535,6 +551,16 @@ export default function BookingDetailPage() {
       }
 
       if (data) {
+        // Speed (Kevin 2026-12-25): one company settings read for the page, the final-payment task
+        // and the cards (payments, sites, drivers). undefined = the read failed (older columns retried below).
+        const merged = (async () => {
+          const r = await supabase.from('company_settings')
+            .select(`default_guest_language, final_payment_due_days, custom_payment_reminder_days, final_payment_urgent_days, payments_enabled, payment_own_invoice, payment_auto_balance, vouchers_enabled, booking_currency, payment_iban, payment_bic, payment_account_name, name, company_timezone, ${DRIVER_RULE_COLUMNS.join(', ')}`)
+            .eq('id', data.company_id)
+            .maybeSingle();
+          return r.error ? undefined : ((r.data ?? null) as unknown as Record<string, unknown> | null);
+        })();
+        settingsLoadRef.current = { companyId: data.company_id, p: merged };
         setBooking(data);
         setFormData({
           status: data.status,
@@ -578,6 +604,8 @@ export default function BookingDetailPage() {
         // Speed (Kevin 2026-12-24): everything below needs only the booking, so it loads at once
         // (it used to be six reads one after another). The company settings row is read once.
         const loadSettings = async () => {
+          const all = await merged;
+          if (all !== undefined) return all;
           const full = await supabase
             .from('company_settings')
             .select('default_guest_language, final_payment_due_days, custom_payment_reminder_days, final_payment_urgent_days')
@@ -592,8 +620,9 @@ export default function BookingDetailPage() {
             .maybeSingle();
           return basic.data;
         };
-        const [{ data: renterRow }, reminderSettings, custRes, , { data: opsRow }] = await Promise.all([
-          supabase.from('booking_renters').select('phone_on_whatsapp')
+        const [renterRes, reminderSettings, custRes, , { data: opsRow }] = await Promise.all([
+          // The whole row: the renter card uses it too (Speed, Kevin 2026-12-25).
+          supabase.from('booking_renters').select('*')
             .eq('booking_id', id).eq('company_id', data.company_id).maybeSingle(),
           loadSettings(),
           data.customer_id
@@ -613,8 +642,12 @@ export default function BookingDetailPage() {
             .eq('id', data.id)
             .eq('company_id', data.company_id)
             .maybeSingle(),
+          vehiclesLoadRef.current, // the vans (with weight and home site) are there before the cards show
         ]);
+        const renterRow = renterRes.data as Record<string, unknown> | null;
         setCheckinWhatsApp(typeof renterRow?.phone_on_whatsapp === 'boolean' ? renterRow.phone_on_whatsapp : null);
+        setRenterRow(renterRes.error ? undefined : renterRow ?? null);
+        setSettingsRow((await merged) ?? null);
         const lang = (reminderSettings as any)?.default_guest_language;
         setGuestLocale(lang && (locales as readonly string[]).includes(lang) ? lang : 'sk');
         const rawDueDays = (reminderSettings as any)?.final_payment_due_days;
@@ -662,18 +695,22 @@ export default function BookingDetailPage() {
     }
   };
 
-  const fetchVehicles = async () => {
-    try {
-      let vq = supabase
-        .from('vehicles')
-        .select('id, name, registration_plate, status, lifecycle_status, seats');
-      if (companyIdRef.current) vq = vq.eq('company_id', companyIdRef.current);
-      const { data, error } = await vq.order('name', { ascending: true });
-      if (error) throw error;
-      setVehicles((data || []) as Vehicle[]);
-    } catch (err: any) {
-      console.error('Failed to fetch vehicles:', err?.message);
-    }
+  const fetchVehicles = () => {
+    const run = (async () => {
+      try {
+        let vq = supabase
+          .from('vehicles')
+          .select('id, name, registration_plate, status, lifecycle_status, seats, home_location_id, max_weight_kg');
+        if (companyIdRef.current) vq = vq.eq('company_id', companyIdRef.current);
+        const { data, error } = await vq.order('name', { ascending: true });
+        if (error) throw error;
+        setVehicles((data || []) as Vehicle[]);
+      } catch (err: any) {
+        console.error('Failed to fetch vehicles:', err?.message);
+      }
+    })();
+    vehiclesLoadRef.current = run;
+    return run;
   };
 
   const fetchAllCustomers = async (companyId: string) => {
@@ -874,9 +911,15 @@ export default function BookingDetailPage() {
   useEffect(() => {
     if (!booking?.id || !booking.company_id) return;
     let stale = false;
+    // Speed (Kevin 2026-12-25): the settings row the page already reads (only these 4 columns are used).
+    const shared = settingsLoadRef.current?.companyId === booking.company_id ? settingsLoadRef.current.p : null;
     (async () => {
       const [s, p] = await Promise.all([
-        supabase.from('company_settings').select('payments_enabled, payment_own_invoice, payment_auto_balance, final_payment_due_days').eq('id', booking.company_id).maybeSingle(),
+        (async () => {
+          const row = shared ? await shared : undefined;
+          if (row !== undefined) return { data: row && { payments_enabled: row.payments_enabled, payment_own_invoice: row.payment_own_invoice, payment_auto_balance: row.payment_auto_balance, final_payment_due_days: row.final_payment_due_days } };
+          return supabase.from('company_settings').select('payments_enabled, payment_own_invoice, payment_auto_balance, final_payment_due_days').eq('id', booking.company_id).maybeSingle();
+        })(),
         supabase.from('booking_payments').select('kind, status, created_at').eq('booking_id', booking.id).eq('company_id', booking.company_id),
       ]);
       if (stale) return;
@@ -1420,6 +1463,9 @@ export default function BookingDetailPage() {
   }
 
   if (!booking) return null;
+  // Speed (Kevin 2026-12-25): the booking's van from the page's list (null = no van; undefined = not
+  // in the list, the cards then read it themselves).
+  const van = booking.vehicle_id ? vehicles.find((v) => v.id === booking.vehicle_id) : null;
 
   // ── Manager view ──────────────────────────────────────────────────────────
 
@@ -1533,13 +1579,15 @@ export default function BookingDetailPage() {
           </div>
 
           <div id="booking-contract" style={{ scrollMarginTop: 80, ...flashStyle('booking-contract') }}>
-            <ContractCard bookingId={booking.id} showLocked />
+            <ContractCard bookingId={booking.id} showLocked
+              driverPanel={settingsRow && van !== undefined ? { settings: settingsRow, pickupAt: booking.pickup_at ?? null, maxWeightKg: van?.max_weight_kg ?? null } : undefined} />
           </div>
           {/* Pickup & return (settings audit fix 10): the sites (194) and their one-way fee get their own heading above Money.
               The group hides itself when the company has one site (BookingSites renders nothing). */}
           <section className="booking-group" data-testid="booking-group-sites">
           <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupSites")}</h2>
-          <BookingSites bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} />
+          <BookingSites bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true}
+            preload={settingsRow && van !== undefined ? { pickupLocationId: booking.pickup_location_id ?? null, returnLocationId: booking.return_location_id ?? null, oneWayFee: booking.one_way_fee ?? null, vanHome: van?.home_location_id ?? null, currency: (settingsRow.booking_currency as string | null) ?? null } : undefined} />
           </section>
 
           {/* Money: extras, price, payments (Kevin 2026-12-17: grouped under one heading). */}
@@ -1548,9 +1596,11 @@ export default function BookingDetailPage() {
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
           <FreeStayCard companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true}
+            initial={{ free_stay: booking.free_stay ?? null, free_stay_deposit: booking.free_stay_deposit ?? null }}
             onChange={(free) => { if (freeStay !== null && free !== freeStay) setExtrasKey((k) => k + 1); setFreeStay(free); }} />
           <BookingAgreedPriceCard key={`price-${extrasKey}`} companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true} /* 185: a manager may set a reduced price on a special arrangement */ />
-          <PaymentsBox key={`pay-${extrasKey}`} bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} bookingStatus={booking.status} />
+          <PaymentsBox key={`pay-${extrasKey}`} bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} bookingStatus={booking.status}
+            preload={settingsRow ? { settings: settingsRow, bookingNumber: booking.booking_number ?? null } : undefined} />
           <BookingSourceNote companyId={booking.company_id} requestId={((booking.staff_metadata as { booking_request?: { request_id?: unknown } } | null)?.booking_request?.request_id as string | undefined) ?? null} />
           </section>
 
@@ -1638,7 +1688,8 @@ export default function BookingDetailPage() {
 
           {/* Renter & drivers sit with the customer they belong to (Kevin #4). */}
           <div id="booking-renter" style={{ scrollMarginTop: 80, ...flashStyle('booking-renter') }}>
-            <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale} />
+            <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale}
+              preload={van !== undefined ? { vehicle: van ? { max_weight_kg: van.max_weight_kg ?? null, seats: van.seats ?? null } : null, renter: renterRow } : undefined} />
           </div>
 
           {/*

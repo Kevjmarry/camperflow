@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { getStaffProfileShared, getUserShared, resetStaffMe } from "@/lib/supabase/staffMe";
 
 export interface ExtraCatalogItem {
   id: string;
@@ -99,15 +100,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       const supabase = createClient();
 
+      // Speed (Kevin 2026-12-25): the user and staff profile are shared with the menus, the page helper
+      // and the booking page (lib/supabase/staffMe); an empty answer isn't kept, so the retry asks again.
       let {
         data: { user },
-      } = await supabase.auth.getUser();
+      } = await getUserShared();
       // On staff pages the user is signed in (the middleware checked). A brief failure of this check
       // (network blip, the login cookie being rewritten) used to fall back to the placeholder company
       // below, so the page showed an empty inbox and locked features until reloaded: try once more.
       if (!user && typeof window !== "undefined" && /^\/[a-z]{2}\/staff\/(?!login|reset|signup|invite)/.test(window.location.pathname)) {
         await new Promise((r) => setTimeout(r, 1000));
-        ({ data: { user } } = await supabase.auth.getUser());
+        ({ data: { user } } = await getUserShared());
       }
       loadedUserIdRef.current = user?.id ?? null;
 
@@ -126,11 +129,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
       userIsAuthenticated = true;
 
-      const { data: staffProfile } = await supabase
-        .from("staff_profiles")
-        .select("company_id")
-        .eq("auth_user_id", user.id)
-        .maybeSingle();
+      const { data: staffProfile } = await getStaffProfileShared(user.id);
 
       if (!staffProfile?.company_id) {
         // Authenticated user with no company link — never show stale cached company data
@@ -197,6 +196,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       if (event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") return;
       const userId = session?.user?.id ?? null;
       if (event !== "USER_UPDATED" && loadedUserIdRef.current !== undefined && userId === loadedUserIdRef.current) return;
+      resetStaffMe();
       refreshCompany();
     });
 
