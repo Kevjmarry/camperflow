@@ -842,8 +842,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
               const ph = partPhoto(id)
               const pkgName = localName(pkg.name_i18n, locale)
               return (
+                // Kevin 2026-12-25: without its package the item is greyed out ("Only in …"), not a
+                // tick that silently picks the package.
                 <div key={id} data-testid={`extra-pkgpart-row-${id}`} data-included={included ? 'true' : 'false'}
-                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, opacity: included ? 1 : 0.6 }}>
                   {ph && thumb(`xp:${id}`, ph, 56, `extra-pkgpart-photo-${id}`)}
                   <label htmlFor={`wf-pkgpart-${id}`} style={{ fontSize: 14, flex: 1, minWidth: 0 }}>
                     {extraName(id)}
@@ -853,8 +855,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                     </span>
                   </label>
                   <input id={`wf-pkgpart-${id}`} data-testid={`extra-pkgpart-${id}`} type="checkbox"
-                    checked={included} disabled={included || packageOut(pkg.id)}
-                    onChange={(e) => { if (e.target.checked) choosePackage(pkg.id) }}
+                    checked={included} disabled readOnly aria-disabled="true"
                     style={{ width: 18, height: 18 }} />
                 </div>
               )

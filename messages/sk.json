@@ -2390,7 +2390,15 @@
       "text": "Mena, zobrazovanie cien a storno podmienky sa nastavujú v Ceny → Mena a storno.",
       "link": "Otvoriť Ceny → Mena a storno"
     },
-    "guestMessagesLink": "Správy pre hostí: všetko, čo hostia dostávajú"
+    "guestMessagesLink": "Správy pre hostí: všetko, čo hostia dostávajú",
+    "errorTest": {
+      "title": "Upozornenia na chyby",
+      "description": "Pošlite jednu testovaciu chybu a overte, že upozornenia na chyby vám prídu e-mailom. Neposielajú sa žiadne údaje o vašej firme ani hosťoch.",
+      "button": "Poslať testovaciu chybu",
+      "sent": "Testovacia chyba odoslaná. E-mail s upozornením by mal prísť do pár minút.",
+      "off": "Upozornenia na chyby sú tu vypnuté; fungujú len na živej stránke.",
+      "failed": "Testovaciu chybu sa nepodarilo odoslať. Skúste to znova."
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "Žiadny kód rezervácie",

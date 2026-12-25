@@ -52,6 +52,9 @@ for (const p of PAGES) {
       }) : undefined }));
     await test.info().attach(`axe ${p.name} (${test.info().project.name})`, { body: JSON.stringify(found, null, 2), contentType: 'application/json' });
     for (const v of found) test.info().annotations.push({ type: `axe ${v.impact}`, description: `${p.name}: ${v.id} (${v.nodes}) ${v.help}` });
+    // 2026-12-25: the minor/moderate notes are also printed in the run log (the stored report drops
+    // attachment bodies), so they can be read and fixed.
+    for (const v of found) console.log(`[axe ${v.impact}] ${test.info().project.name} ${p.name}: ${v.id} x${v.nodes} ${v.help} @ ${v.where.join(' | ')}${v.colours ? ` colours: ${v.colours.join('; ')}` : ''}`);
 
     // 2026-12-23: the "serious" findings (contrast, nested links, keyboard scrolling) were fixed, so
     // serious now fails too. Minor/moderate findings stay as notes in the report.

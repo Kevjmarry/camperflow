@@ -131,7 +131,7 @@ test('no photos: the package looks as before (no thumbnail, no "What\'s included
   await expect(page.getByTestId(`extra-photo-${bed}`)).toHaveCount(0);
 });
 
-test('Extras list (Kevin 2026-12-23): prices shown; package-only parts listed, ticked with their package, a tick picks it', async ({ page }) => {
+test('Extras list: prices shown; package-only parts listed greyed out "Only in …" (Kevin 2026-12-25), gone from the list once the package is picked', async ({ page }) => {
   await openExtrasStep(page);
   await expect(page.getByTestId(`extra-price-${bed}`)).toContainText('20');
   await expect(page.getByTestId(`package-price-${pkg}`)).toContainText('149');
@@ -140,8 +140,8 @@ test('Extras list (Kevin 2026-12-23): prices shown; package-only parts listed, t
   await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toContainText(`E2E-PKGPHOTO-dev-${RUN}`);
   await expect(part).not.toBeChecked();
   await expect(page.getByTestId(`extra-pkgpart-note-${dev}`)).toHaveText(`Only in E2E-PKGPHOTO-pkg-${RUN}`);
-  await part.check();
-  await expect(page.getByTestId(`package-${pkg}`)).toBeChecked();
+  await expect(part).toBeDisabled(); // greyed out: no tick without the package
+  await page.getByTestId(`package-${pkg}`).check();
   // Kevin 2026-12-25: what the picked package includes is not listed again in Extras.
   await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
   await expect(page.getByTestId(`extra-row-${bed}`)).toHaveCount(0);

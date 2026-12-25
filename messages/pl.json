@@ -2390,7 +2390,15 @@
       "text": "Walutę, pokazywanie cen i skalę anulacji ustawisz w Cennik → Waluta i anulacja.",
       "link": "Otwórz Cennik → Waluta i anulacja"
     },
-    "guestMessagesLink": "Wiadomości dla gości: wszystko, co dostają goście"
+    "guestMessagesLink": "Wiadomości dla gości: wszystko, co dostają goście",
+    "errorTest": {
+      "title": "Powiadomienia o błędach",
+      "description": "Wyślij jeden testowy błąd, aby sprawdzić, czy powiadomienia o błędach docierają e-mailem. Nie są wysyłane żadne dane o firmie ani gościach.",
+      "button": "Wyślij testowy błąd",
+      "sent": "Testowy błąd wysłany. E-mail z powiadomieniem powinien dotrzeć w ciągu kilku minut.",
+      "off": "Powiadomienia o błędach są tu wyłączone; działają tylko na stronie na żywo.",
+      "failed": "Nie udało się wysłać testowego błędu. Spróbuj ponownie."
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "Brak kodu rezerwacji",

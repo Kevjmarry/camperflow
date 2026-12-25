@@ -2390,7 +2390,15 @@
       "text": "Měna, zobrazování cen a storno podmínky se nastavují v Ceník → Měna a storno.",
       "link": "Otevřít Ceník → Měna a storno"
     },
-    "guestMessagesLink": "Zprávy pro hosty: vše, co hosté dostávají"
+    "guestMessagesLink": "Zprávy pro hosty: vše, co hosté dostávají",
+    "errorTest": {
+      "title": "Upozornění na chyby",
+      "description": "Pošlete jednu testovací chybu a ověřte, že upozornění na chyby vám přijdou e-mailem. Neposílají se žádné údaje o vaší firmě ani hostech.",
+      "button": "Poslat testovací chybu",
+      "sent": "Testovací chyba odeslána. E-mail s upozorněním by měl přijít během pár minut.",
+      "off": "Upozornění na chyby jsou zde vypnutá; fungují jen na živém webu.",
+      "failed": "Testovací chybu se nepodařilo odeslat. Zkuste to znovu."
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "Žádný kód rezervace",

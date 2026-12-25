@@ -2390,7 +2390,15 @@
       "text": "Währung, Preisanzeige und Stornostaffel stellen Sie unter Preise → Währung & Storno ein.",
       "link": "Preise → Währung & Storno öffnen"
     },
-    "guestMessagesLink": "Gästenachrichten: alles, was Gäste erhalten"
+    "guestMessagesLink": "Gästenachrichten: alles, was Gäste erhalten",
+    "errorTest": {
+      "title": "Fehlerwarnungen",
+      "description": "Senden Sie einen Testfehler, um zu prüfen, ob Fehlerwarnungen per E-Mail ankommen. Es werden keine Daten zu Ihrer Firma oder Gästen gesendet.",
+      "button": "Testfehler senden",
+      "sent": "Testfehler gesendet. Die Warn-E-Mail sollte in wenigen Minuten ankommen.",
+      "off": "Fehlerwarnungen sind hier aus; sie laufen nur auf der Live-Seite.",
+      "failed": "Der Testfehler konnte nicht gesendet werden. Bitte erneut versuchen."
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "Kein Buchungscode",

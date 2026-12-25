@@ -2390,7 +2390,15 @@
       "text": "Currency, showing prices and the cancellation scale are set in Pricing → Currency & cancellation.",
       "link": "Open Pricing → Currency & cancellation"
     },
-    "guestMessagesLink": "Guest messages: see everything guests get"
+    "guestMessagesLink": "Guest messages: see everything guests get",
+    "errorTest": {
+      "title": "Error alerts",
+      "description": "Send one test error to check that error alerts reach you by e-mail. Nothing about your company or guests is sent.",
+      "button": "Send a test error",
+      "sent": "Test error sent. The alert e-mail should arrive within a few minutes.",
+      "off": "Error alerts are off here; they run on the live site only.",
+      "failed": "Could not send the test error. Please try again."
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "No Booking Code",
