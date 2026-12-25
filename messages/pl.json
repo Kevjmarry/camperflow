@@ -3604,7 +3604,8 @@
       "whatsIncludedPhotos": "Co jest w cenie · {count, plural, one {# zdjęcie} few {# zdjęcia} other {# zdjęć}}",
       "onlyIn": "Tylko w pakiecie {name}",
       "photoPrev": "Poprzednie zdjęcie",
-      "photoNext": "Następne zdjęcie"
+      "photoNext": "Następne zdjęcie",
+      "includedEveryRental": "W cenie każdego wynajmu"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",

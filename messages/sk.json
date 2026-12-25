@@ -3604,7 +3604,8 @@
       "whatsIncludedPhotos": "Čo je zahrnuté · {count, plural, one {# fotka} few {# fotky} other {# fotiek}}",
       "onlyIn": "Len v balíku {name}",
       "photoPrev": "Predchádzajúca fotka",
-      "photoNext": "Ďalšia fotka"
+      "photoNext": "Ďalšia fotka",
+      "includedEveryRental": "V cene každého prenájmu"
     },
     "rebookBanner": "Vitajte späť! Ako vracajúci sa hosť máte zľavu {percent} % z ceny prenájmu.",
     "pickReturn": "Teraz ťuknite na dátum vrátenia.",
