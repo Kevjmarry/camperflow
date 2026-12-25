@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { OpsTimelineVehicle, OpsTimelineBooking } from '@/lib/staff/operations/getOpsBookingTimeline'
-import { CLOSED_LABEL } from '@/lib/booking/closedDays'
+import { CLOSED_LABEL, sharedSpans } from '@/lib/booking/closedDays'
 
 export interface TimelineVehicleBlock {
   id: string
@@ -242,6 +242,15 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
     blocksByVehicle.get(bl.vehicleId)!.push(bl)
   }
 
+  // Closed for every van at once (the company's closed season): one grey band across all rows
+  // instead of a "Closed" bar on each van (Kevin 2026-12-25).
+  const companyClosed = vehicles.length >= 2
+    ? sharedSpans(vehicles.map((v) => (blocksByVehicle.get(v.id) ?? []).filter(isClosed)
+        .map((bl) => [new Date(bl.startAt).getTime(), new Date(bl.endAt).getTime()] as [number, number])))
+    : []
+  const inCompanyClosed = (bl: TimelineVehicleBlock) => isClosed(bl) && companyClosed.some(([a, b]) =>
+    a <= new Date(bl.startAt).getTime() && b >= new Date(bl.endAt).getTime())
+
   // When nothing falls inside the window, say so and point to the nearest booking.
   const windowEndMs = windowStart.getTime() + TOTAL_DAYS * 86_400_000
   const overlapsWindow = (a: string, b: string) => new Date(b).getTime() > windowStart.getTime() && new Date(a).getTime() < windowEndMs
@@ -408,9 +417,24 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
               {/* Today column highlight — separate overlay so it never breaks row background layers */}
               <div style={{ position: 'absolute', top: 0, bottom: 0, left: TODAY_L, width: PX_PER_DAY, background: 'rgb(var(--brand) / 0.18)', pointerEvents: 'none', zIndex: 0 }} />
 
+              {companyClosed.map(([a, b]) => {
+                const cStart = Math.max(0, dayOffset(new Date(a)))
+                const cEnd = Math.min(TOTAL_DAYS, dayOffset(new Date(b)))
+                if (cStart >= cEnd) return null
+                return (
+                  <div key={`cc-${a}`} data-testid="ops-tl-company-closed" title={t('legend.closed')}
+                    style={{ position: 'absolute', top: 0, bottom: 0, left: cStart * PX_PER_DAY, width: (cEnd - cStart) * PX_PER_DAY,
+                      background: CLOSED_BG, borderLeft: '1px dashed rgb(var(--muted) / 0.6)', borderRight: '1px dashed rgb(var(--muted) / 0.6)',
+                      zIndex: 1, pointerEvents: 'none', overflow: 'hidden' }}>
+                    <span style={{ position: 'sticky', left: 4, display: 'inline-block', marginTop: 4, padding: '0 6px', fontSize: 11, fontWeight: 600,
+                      color: 'rgb(var(--text))', background: 'rgb(var(--surface) / 0.85)', borderRadius: 4, whiteSpace: 'nowrap' }}>{t('legend.closed')}</span>
+                  </div>
+                )
+              })}
+
               {vehicles.map((v, i) => {
                 const vBookings = bookingsByVehicle.get(v.id) ?? []
-                const vBlocks = blocksByVehicle.get(v.id) ?? []
+                const vBlocks = (blocksByVehicle.get(v.id) ?? []).filter((bl) => !inCompanyClosed(bl))
                 return (
                   <div
                     key={v.id}

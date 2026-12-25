@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { sharedSpans } from '../../../lib/booking/closedDays';
 
 // Closed season (Kevin 2026-12-25): days closed in Pricing → Season calendar → Closed are saved as a
 // "Closed" block per van, as before, but they are shown as grey striped "Closed" days, not a red
@@ -78,4 +79,40 @@ test('closed days are grey "Closed" on the staff timeline and in the widget, and
   await expect(page.getByTestId('legend-closed')).toContainText('Closed');
   await day.click();
   await expect(day).not.toHaveAttribute('data-selected', /.+/);
+});
+
+test('the company\'s shared closed days: only days closed on every van count (used for new vans and the one band)', () => {
+  expect(sharedSpans([[[0, 10]], [[5, 20]], [[2, 8], [9, 30]]])).toEqual([[5, 8], [9, 10]]);
+  expect(sharedSpans([[[0, 10]], []])).toEqual([]);
+  expect(sharedSpans([[[0, 5], [5, 9]]])).toEqual([[0, 9]]); // touching blocks join
+  expect(sharedSpans([])).toEqual([]);
+});
+
+test('closed on every van: one grey "Closed" band across all vans on the staff timeline and the widget timeline', async ({ page, isMobile }) => {
+  test.skip(!from, 'no free days on the demo van');
+  const { data: vans } = await db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).eq('lifecycle_status', 'active');
+  test.skip((vans?.length ?? 0) < 2, 'needs 2+ vans');
+  const start = new Date(`${from}T00:00:00Z`).toISOString(), end = new Date(`${to}T00:00:00Z`).toISOString();
+  const ids: string[] = [];
+  try {
+    for (const v of vans!) {
+      const r = await db.from('vehicle_blocks').insert({ company_id: DEMO_COMPANY_ID, vehicle_id: v.id, source_type: 'manual',
+        source_booking_id: `manual_e2e_cc_${crypto.randomUUID()}`, source_reference: null, label: 'Closed', block_type: 'unavailable',
+        start_at: start, end_at: end }).select('id').single();
+      expect(r.error).toBeNull();
+      ids.push(r.data!.id as string);
+    }
+    await page.goto(`/${LOCALE}/staff/operations`);
+    await expect(page.getByTestId('ops-tl-company-closed').first()).toBeAttached({ timeout: 60_000 });
+    await expect(page.getByTestId('ops-tl-company-closed').first()).toContainText('Closed');
+    if (!isMobile) {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
+      const tl = page.getByTestId('widget-timeline');
+      await expect(tl.or(page.getByTestId('widget-day').first())).toBeVisible({ timeout: 60_000 });
+      if (await tl.count()) await expect(page.getByTestId('timeline-company-closed').first()).toBeAttached();
+    }
+  } finally {
+    if (ids.length) await db.from('vehicle_blocks').delete().eq('company_id', DEMO_COMPANY_ID).in('id', ids);
+  }
 });

@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useEffect, useState } from 'react'
+import { sharedSpans } from '@/lib/booking/closedDays'
 import { useTranslations, useLocale } from 'next-intl'
 
 export interface WidgetVehicle {
@@ -195,6 +196,14 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
     blocksByVehicle.get(bl.vehicleId)!.push(bl)
   }
 
+  // Closed for every van at once (closed season): one grey "Closed" band across all rows (Kevin 2026-12-25).
+  const companyClosed = vehicles.length >= 2
+    ? sharedSpans(vehicles.map((v) => (blocksByVehicle.get(v.id) ?? []).filter((bl) => bl.closed)
+        .map((bl) => [new Date(bl.startAt).getTime(), new Date(bl.endAt).getTime()] as [number, number])))
+    : []
+  const inCompanyClosed = (bl: WidgetBlockSlot) => !!bl.closed && companyClosed.some(([a, b]) =>
+    a <= new Date(bl.startAt).getTime() && b >= new Date(bl.endAt).getTime())
+
   // True when we're waiting for the user to click a return date on the pending vehicle
   const awaitingReturn = rangeSelection !== undefined && rangeSelection.returnDate === undefined
 
@@ -351,6 +360,20 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
           {/* Bar area */}
           <div style={{ flex: 1, position: 'relative', zIndex: 0 }}>
 
+            {companyClosed.map(([a, b]) => {
+              const cStart = Math.max(0, dayOffset(new Date(a)))
+              const cEnd = Math.min(TOTAL_DAYS, dayOffset(new Date(b)))
+              if (cStart >= cEnd) return null
+              return (
+                <div key={`cc-${a}`} data-testid="timeline-company-closed" title={t('legend.closed')}
+                  style={{ position: 'absolute', top: 0, bottom: 0, left: cStart * PX_PER_DAY, width: (cEnd - cStart) * PX_PER_DAY,
+                    background: CLOSED_BG, borderLeft: CLOSED_BORDER, borderRight: CLOSED_BORDER, zIndex: 1, pointerEvents: 'none', overflow: 'hidden' }}>
+                  <span style={{ position: 'sticky', left: 4, display: 'inline-block', marginTop: 4, padding: '0 6px', fontSize: 11, fontWeight: 600,
+                    color: 'rgb(var(--wt-text))', background: 'rgb(var(--wt-surface) / 0.85)', borderRadius: 4, whiteSpace: 'nowrap' }}>{t('legend.closed')}</span>
+                </div>
+              )
+            })}
+
             {/* A clear line where each month starts. */}
             {monthStartDays.map((d) => (
               <div key={`ml-${d}`} data-testid="timeline-month-line" style={{ position: 'absolute', top: 0, bottom: 0, left: d * PX_PER_DAY - 1, width: 2, background: 'rgb(var(--wt-muted) / 0.45)', pointerEvents: 'none', zIndex: 2 }} />
@@ -362,6 +385,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
             {vehicles.map((v, i) => {
               const vBookings = bookingsByVehicle.get(v.id) ?? []
               const vBlocks = blocksByVehicle.get(v.id) ?? []
+              const vBlocksShown = vBlocks.filter((bl) => !inCompanyClosed(bl)) // closed season: drawn once as the band
 
               // Cursor: crosshair on the active vehicle while awaiting return date
               const rowCursor = onDayClick
@@ -488,7 +512,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                   })()}
 
                   {/* Vehicle block bars */}
-                  {vBlocks.map((bl, idx) => {
+                  {vBlocksShown.map((bl, idx) => {
                     const startDay = dayOffset(new Date(bl.startAt))
                     const endDay = dayOffset(new Date(bl.endAt))
                     const cStart = Math.max(0, startDay)
