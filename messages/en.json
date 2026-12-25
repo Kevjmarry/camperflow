@@ -821,7 +821,8 @@
           "completed": "Completed",
           "vehicleBlock": "Blocked period",
           "staleBlock": "Stale block (booking exists): {label}",
-          "request": "Request (on hold)"
+          "request": "Request (on hold)",
+          "closed": "Closed (off season)"
         },
         "modal": {
           "from": "From",
@@ -2389,7 +2390,15 @@
       "text": "Currency, showing prices and the cancellation scale are set in Pricing → Currency & cancellation.",
       "link": "Open Pricing → Currency & cancellation"
     },
-    "guestMessagesLink": "Guest messages: see everything guests get"
+    "guestMessagesLink": "Guest messages: see everything guests get",
+    "errorTest": {
+      "title": "Error alerts",
+      "description": "Send one test error to check that error alerts reach you by e-mail. Nothing about your company or guests is sent.",
+      "button": "Send a test error",
+      "sent": "Test error sent. The alert e-mail should arrive within a few minutes.",
+      "off": "Error alerts are off here; they run on the live site only.",
+      "failed": "Could not send the test error. Please try again."
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "No Booking Code",
@@ -3419,7 +3428,8 @@
       "available": "Available",
       "booked": "Booked",
       "unavailable": "Unavailable",
-      "selected": "Your dates"
+      "selected": "Your dates",
+      "closed": "Closed"
     },
     "calendar": {
       "pickupSelected": "Pickup selected — now click your return date",
@@ -3674,8 +3684,10 @@
     "timelinePrevWeek": "Previous week",
     "timelineNextWeek": "Next week",
     "timelineScrollLabel": "Availability timeline (scroll sideways)",
-    "autoMinHint": "Shortest stay chosen. Tap a later day for a longer trip.",
-    "changeHint": "Tap another later day to change the return day, or the pickup day to clear."
+    "autoMinHint": "→ Shortest stay chosen. Tap a later day for a longer trip.",
+    "changeHint": "Tap another later day to change the return day, or the pickup day to clear.",
+    "timelinePrevMonth": "Previous month",
+    "timelineNextMonth": "Next month"
   },
   "staffPricing": {
     "title": "Pricing",

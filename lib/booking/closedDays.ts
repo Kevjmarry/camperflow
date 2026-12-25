@@ -54,3 +54,30 @@ export function rangeTimes(r: DateRange): { startAt: string; endAt: string } {
     endAt: new Date(`${addDays(r.end_date, 1)}T00:00:00`).toISOString(),
   };
 }
+
+/** Time spans [start, end) (ms) covered in every one of the lists: the company's shared closed
+ *  periods, when each list is one van's "Closed" blocks. Empty when a list is empty. */
+export function sharedSpans(lists: [number, number][][]): [number, number][] {
+  if (lists.length === 0) return [];
+  const norm = (l: [number, number][]) => {
+    const s = [...l].sort((a, b) => a[0] - b[0]);
+    const out: [number, number][] = [];
+    for (const [a, b] of s) {
+      const last = out[out.length - 1];
+      if (last && a <= last[1]) last[1] = Math.max(last[1], b); else out.push([a, b]);
+    }
+    return out;
+  };
+  let acc = norm(lists[0]);
+  for (const l of lists.slice(1)) {
+    const n = norm(l); const next: [number, number][] = [];
+    let i = 0, j = 0;
+    while (i < acc.length && j < n.length) {
+      const a = Math.max(acc[i][0], n[j][0]), b = Math.min(acc[i][1], n[j][1]);
+      if (a < b) next.push([a, b]);
+      if (acc[i][1] < n[j][1]) i++; else j++;
+    }
+    acc = next;
+  }
+  return acc;
+}

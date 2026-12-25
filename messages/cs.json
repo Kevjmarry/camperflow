@@ -814,7 +814,8 @@
           "completed": "Dokončeno",
           "vehicleBlock": "Zablokované období",
           "staleBlock": "Zastaralá blokace (rezervace existuje): {label}",
-          "request": "Žádost (drženo)"
+          "request": "Žádost (drženo)",
+          "closed": "Zavřeno (mimo sezónu)"
         },
         "modal": {
           "from": "Od",
@@ -2389,7 +2390,15 @@
       "text": "Měna, zobrazování cen a storno podmínky se nastavují v Ceník → Měna a storno.",
       "link": "Otevřít Ceník → Měna a storno"
     },
-    "guestMessagesLink": "Zprávy pro hosty: vše, co hosté dostávají"
+    "guestMessagesLink": "Zprávy pro hosty: vše, co hosté dostávají",
+    "errorTest": {
+      "title": "Upozornění na chyby",
+      "description": "Pošlete jednu testovací chybu a ověřte, že upozornění na chyby vám přijdou e-mailem. Neposílají se žádné údaje o vaší firmě ani hostech.",
+      "button": "Poslat testovací chybu",
+      "sent": "Testovací chyba odeslána. E-mail s upozorněním by měl přijít během pár minut.",
+      "off": "Upozornění na chyby jsou zde vypnutá; fungují jen na živém webu.",
+      "failed": "Testovací chybu se nepodařilo odeslat. Zkuste to znovu."
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "Žádný kód rezervace",
@@ -3419,7 +3428,8 @@
       "available": "Dostupné",
       "booked": "Rezervované",
       "unavailable": "Nedostupné",
-      "selected": "Vaše termíny"
+      "selected": "Vaše termíny",
+      "closed": "Zavřeno"
     },
     "calendar": {
       "pickupSelected": "Datum vyzvednutí vybráno — nyní klikněte na datum vrácení",
@@ -3674,8 +3684,10 @@
     "timelinePrevWeek": "Předchozí týden",
     "timelineNextWeek": "Další týden",
     "timelineScrollLabel": "Časová osa obsazenosti (posouvejte do strany)",
-    "autoMinHint": "Vybrali jsme nejkratší možný pobyt. Klepnutím na pozdější den ho prodloužíte.",
-    "changeHint": "Klepnutím na jiný pozdější den změníte den vrácení, klepnutím na den vyzvednutí výběr zrušíte."
+    "autoMinHint": "→ Vybrali jsme nejkratší možný pobyt. Klepnutím na pozdější den ho prodloužíte.",
+    "changeHint": "Klepnutím na jiný pozdější den změníte den vrácení, klepnutím na den vyzvednutí výběr zrušíte.",
+    "timelinePrevMonth": "Předchozí měsíc",
+    "timelineNextMonth": "Další měsíc"
   },
   "staffPricing": {
     "title": "Ceník",

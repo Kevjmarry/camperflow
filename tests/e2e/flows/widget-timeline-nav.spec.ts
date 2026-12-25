@@ -39,7 +39,7 @@ async function open(page: Page, locale: string, width: number) {
 }
 const scrollLeft = (page: Page) => page.getByTestId('widget-timeline').evaluate((el) => Math.round(el.scrollLeft));
 
-test('month centred and bigger, week buttons move 7 days and switch off at the ends', async ({ page }) => {
+test('month centred and bigger, month buttons go to the 1st of the next / previous month and switch off at the ends', async ({ page }) => {
   test.skip(vans < 2, 'the timeline needs 2+ vans in the widget');
   await open(page, 'en', 1280);
 
@@ -56,8 +56,8 @@ test('month centred and bigger, week buttons move 7 days and switch off at the e
     expect(box!.width).toBeGreaterThanOrEqual(36);
     expect(box!.height).toBeGreaterThanOrEqual(36);
   }
-  await expect(prev).toHaveAttribute('aria-label', 'Previous week');
-  await expect(next).toHaveAttribute('aria-label', 'Next week');
+  await expect(prev).toHaveAttribute('aria-label', 'Previous month');
+  await expect(next).toHaveAttribute('aria-label', 'Next month');
 
   // Day numbers: 14 px (16 px for today / chosen), made bigger after the Cowork check (b79ab42).
   const sizes = await page.getByTestId('widget-timeline').evaluate((el) =>
@@ -65,12 +65,20 @@ test('month centred and bigger, week buttons move 7 days and switch off at the e
   expect(sizes.length).toBeGreaterThan(5);
   for (const s of sizes) expect(['14px', '16px']).toContain(s);
 
-  // One week forward and back.
+  // Kevin 2026-12-25, month by month: › goes to the 1st of the next month and the header names it;
+  // ‹ comes back. Each month start has a dividing line.
   const before = await scrollLeft(page);
+  const monthBefore = await month.textContent();
   await next.click();
-  await expect.poll(() => scrollLeft(page), { timeout: 5_000 }).toBe(before + 7 * PX_PER_DAY);
+  await expect.poll(() => scrollLeft(page), { timeout: 5_000 }).toBeGreaterThan(before);
+  await expect(month).not.toHaveText(monthBefore ?? '');
+  const atFirst = await page.getByTestId('widget-timeline').evaluate((el) => Math.round(el.scrollLeft));
+  expect(atFirst % PX_PER_DAY).toBe(0);
+  expect(atFirst - before).toBeLessThanOrEqual(31 * PX_PER_DAY);
+  await expect(page.getByTestId('timeline-month-line').first()).toBeAttached();
   await prev.click();
   await expect.poll(() => scrollLeft(page), { timeout: 5_000 }).toBe(before);
+  await expect(month).toHaveText(monthBefore ?? '');
 
   // The ends.
   await page.getByTestId('widget-timeline').evaluate((el) => { el.scrollLeft = 0; el.dispatchEvent(new Event('scroll')); });

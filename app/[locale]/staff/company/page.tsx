@@ -13,6 +13,7 @@ import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection"
 import PaymentSettings from "@/components/staff/company/PaymentSettings";
 import InstantBookingSettings from "@/components/staff/company/InstantBookingSettings";
 import DataExportSection from "@/components/staff/company/DataExportSection";
+import ErrorAlertTest from "@/components/staff/ErrorAlertTest";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
 import LocationsSettings from "@/components/staff/LocationsSettings";
 import { useConfirm } from "@/components/ui/useConfirm";
@@ -965,6 +966,7 @@ export default function CompanySettingsPage() {
             <div id="recovery" data-tab="advanced" style={tabStyle('advanced')}>
               {/* Export my data (165): company admins only; the component checks the role itself */}
               {company?.id && <DataExportSection companyId={company.id} />}
+              <ErrorAlertTest />
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
                 {t("systemRecovery.title")}
               </h2>

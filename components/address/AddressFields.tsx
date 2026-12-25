@@ -119,7 +119,8 @@ export default function AddressFields({
           </div>
         )}
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
+      {/* Postcode + town share one full row (EpicVans 2026-12-25: auto-fit left half of a wide row empty). */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2fr)', gap: 10 }}>
         {field('street', t('street'), 'street-address', 200, { span: true })}
         {field('postal_code', t('postalCode'), 'postal-code', 20)}
         {field('city', t('city'), 'address-level2', 100)}

@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { createClient, createServiceClient } from "@/lib/supabase/server";
+import { CLOSED_LABEL } from "@/lib/booking/closedDays";
 import { getTranslations } from "next-intl/server";
 import WidgetClient from "@/components/widget/WidgetClient";
 import WidgetAutoHeight from "@/components/widget/WidgetAutoHeight";
@@ -42,7 +43,7 @@ function embedOptions(sp: Record<string, string | string[] | undefined>) {
 
 interface VehicleRow { id: string; name: string; registration: string; }
 interface BookingRow { vehicle_id: string; pickup_at: string; return_at: string; }
-interface BlockRow  { vehicle_id: string; start_at: string; end_at: string; }
+interface BlockRow  { vehicle_id: string; start_at: string; end_at: string; label?: string | null; source_type?: string | null; }
 
 // ── Color helpers ─────────────────────────────────────────────────────────────
 
@@ -85,6 +86,16 @@ function onBrandRgb(hex: string): string {
   return contrast(c, [255, 255, 255]) >= contrast(c, [17, 17, 17]) ? '255 255 255' : '17 17 17';
 }
 
+// The guest's chosen days are green (Kevin 2026-12-25), unless the company's own colour (used for
+// "Booked") is itself green: then dark slate, so chosen and booked never look alike.
+function selectRgb(hex: string): string {
+  const [r, g, b] = rgbList(hex).map((v) => v / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  if (d < 0.15) return '21 128 61'; // grey-ish brand: green is fine
+  const h = max === r ? (60 * ((g - b) / d) + 360) % 360 : max === g ? 60 * ((b - r) / d) + 120 : 60 * ((r - g) / d) + 240;
+  return h >= 85 && h <= 165 ? '15 23 42' : '21 128 61';
+}
+
 function buildThemeCss(primary: string, secondary: string): string {
   return `
     :root {
@@ -97,8 +108,12 @@ function buildThemeCss(primary: string, secondary: string): string {
       --wt-text: 40 40 40;
       --wt-surface: 255 255 255;
       --wt-border: 220 220 220;
-      --wt-select: 15 23 42;
+      --wt-select: ${selectRgb(primary)};
     }
+    /* The "stay longer" arrow after the shortest stay: a gentle nudge to the right. */
+    .wt-nudge { transform: translateY(-50%); animation: wt-nudge 1.4s ease-in-out infinite; }
+    @keyframes wt-nudge { 0%, 100% { transform: translate(0, -50%); } 50% { transform: translate(3px, -50%); } }
+    @media (prefers-reduced-motion: reduce) { .wt-nudge { animation: none; } }
   `;
 }
 
@@ -269,7 +284,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           .lte("pickup_at", windowEnd.toISOString()),
         supabase
           .from("vehicle_blocks")
-          .select("vehicle_id, start_at, end_at")
+          .select("vehicle_id, start_at, end_at, label, source_type")
           .eq("company_id", companyId)
           .in("vehicle_id", vehicleIds)
           .gte("end_at", now.toISOString())
@@ -345,6 +360,8 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     vehicleId: (bl as BlockRow).vehicle_id,
     startAt:   (bl as BlockRow).start_at,
     endAt:     (bl as BlockRow).end_at,
+    // Closed season (Pricing → Season calendar → Closed): shown as "Closed", not "Unavailable".
+    closed:    (bl as BlockRow).label === CLOSED_LABEL && ((bl as BlockRow).source_type ?? "manual") === "manual",
   }));
 
   // Brand colours from `companies`; timezone and widget config from `company_settings`.

@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useEffect, useState } from 'react'
+import { sharedSpans } from '@/lib/booking/closedDays'
 import { useTranslations, useLocale } from 'next-intl'
 
 export interface WidgetVehicle {
@@ -18,12 +19,16 @@ export interface WidgetBlockSlot {
   vehicleId: string
   startAt: string
   endAt: string
+  /** Closed season (Kevin 2026-12-25): grey stripes and "Closed", not red "Unavailable". */
+  closed?: boolean
 }
 
 interface RangeSelection {
   vehicleId: string
   pickupDate: string
   returnDate?: string
+  /** At the shortest stay with the next day free: a green arrow invites a longer trip. */
+  canExtend?: boolean
 }
 
 interface Props {
@@ -57,6 +62,8 @@ const BOOKED_BG = 'rgb(var(--wt-brand) / 0.65)'
 const BOOKED_BORDER = 'rgb(var(--wt-brand) / 0.90)'
 const BLOCK_BG = 'rgb(220 38 38 / 0.20)'
 const BLOCK_BORDER = 'rgb(220 38 38 / 0.55)'
+export const CLOSED_BG = 'repeating-linear-gradient(135deg, rgb(var(--wt-muted) / 0.18) 0 6px, rgb(var(--wt-muted) / 0.06) 6px 12px)'
+export const CLOSED_BORDER = '1px dashed rgb(var(--wt-muted) / 0.55)'
 
 export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, companyTimezone = 'UTC', onDayClick, rangeSelection, daysForward = 90, scrollToDate, previewTo, onDayHover, onClear }: Props) {
   const TOTAL_DAYS = DAYS_BACK + daysForward
@@ -67,25 +74,28 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   const [mounted, setMounted] = useState(false)
   // First day visible to the right of the van names: its month and year stay shown in the corner.
   const [firstVisible, setFirstVisible] = useState(DAYS_BACK)
-  const [visibleDays, setVisibleDays] = useState(21)
+  const [, setVisibleDays] = useState(21)
   // Where the scroll is, for the ‹ › week buttons (off at either end).
   const [atStart, setAtStart] = useState(false)
   const [atEnd, setAtEnd] = useState(false)
   const readScroll = (el: HTMLDivElement) => {
-    setFirstVisible(Math.floor(el.scrollLeft / PX_PER_DAY))
+    setFirstVisible(Math.round(el.scrollLeft / PX_PER_DAY))
     setVisibleDays(Math.max(1, Math.floor((el.clientWidth - LEFT_COL_PX) / PX_PER_DAY)))
     setAtStart(el.scrollLeft <= 1)
     setAtEnd(el.scrollLeft >= el.scrollWidth - el.clientWidth - 1)
   }
-  const scrollWeek = (dir: 1 | -1) => scrollRef.current?.scrollBy({ left: dir * 7 * PX_PER_DAY, behavior: 'smooth' })
 
   useEffect(() => { setMounted(true) }, [])
 
   useEffect(() => {
     if (mounted && scrollRef.current) {
       // Open on the first bookable day (176), else today.
-      const target = scrollToDate ? Math.round((Date.parse(`${scrollToDate}T00:00:00Z`) - Date.parse(`${new Date().toLocaleDateString('en-CA', { timeZone: companyTimezone })}T00:00:00Z`)) / 86_400_000) : 0
-      scrollRef.current.scrollLeft = (DAYS_BACK - 2 + Math.max(0, target)) * PX_PER_DAY
+      const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: companyTimezone })
+      const goal = scrollToDate && scrollToDate > todayStr ? scrollToDate : todayStr
+      const target = Math.round((Date.parse(`${goal}T00:00:00Z`) - Date.parse(`${todayStr}T00:00:00Z`)) / 86_400_000)
+      // Kevin 2026-12-25, month by month: the view starts on the 1st of that day's month.
+      const dayOfMonth = Number(goal.slice(8, 10))
+      scrollRef.current.scrollLeft = Math.max(0, DAYS_BACK + target - (dayOfMonth - 1)) * PX_PER_DAY
       readScroll(scrollRef.current)
     }
   }, [mounted, scrollToDate, companyTimezone])
@@ -131,6 +141,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
 
   // Month markers
   const monthMarkers: { label: string; leftPct: number }[] = []
+  const monthStartDays: number[] = []
   {
     const wsParts = new Intl.DateTimeFormat('en-CA', {
       timeZone: companyTimezone, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -151,6 +162,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
       const off = (firstMs - windowStart.getTime()) / 86_400_000
       if (off >= TOTAL_DAYS) break
       if (off >= 0) {
+        monthStartDays.push(Math.round(off))
         monthMarkers.push({
           // Month name and full year ("Mar 2027"), never "Mar 27" (read as 27 March, Cowork 2026-12-23).
           label: new Date(firstMs).toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: companyTimezone }),
@@ -184,6 +196,14 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
     blocksByVehicle.get(bl.vehicleId)!.push(bl)
   }
 
+  // Closed for every van at once (closed season): one grey "Closed" band across all rows (Kevin 2026-12-25).
+  const companyClosed = vehicles.length >= 2
+    ? sharedSpans(vehicles.map((v) => (blocksByVehicle.get(v.id) ?? []).filter((bl) => bl.closed)
+        .map((bl) => [new Date(bl.startAt).getTime(), new Date(bl.endAt).getTime()] as [number, number])))
+    : []
+  const inCompanyClosed = (bl: WidgetBlockSlot) => !!bl.closed && companyClosed.some(([a, b]) =>
+    a <= new Date(bl.startAt).getTime() && b >= new Date(bl.endAt).getTime())
+
   // True when we're waiting for the user to click a return date on the pending vehicle
   const awaitingReturn = rangeSelection !== undefined && rangeSelection.returnDate === undefined
 
@@ -191,10 +211,19 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   const selStart = rangeSelection ? findDayIndex(rangeSelection.pickupDate) : -1
   const selEnd = rangeSelection?.returnDate ? findDayIndex(rangeSelection.returnDate) : selStart
   const dayLabel = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
-  // The month in the middle of the view (the one that fills most of it), not the first column's.
-  const midDay = firstVisible + Math.floor(visibleDays / 2)
-  const visibleMonth = new Date(windowStart.getTime() + (Math.min(TOTAL_DAYS - 1, Math.max(0, midDay)) + 0.5) * 86_400_000)
+  // Kevin 2026-12-25, month by month: the header names the month the view starts in (‹ › go to the
+  // 1st of the previous / next month). The days of the next month after it sit past a dividing line.
+  const visibleMonth = new Date(windowStart.getTime() + (Math.min(TOTAL_DAYS - 1, Math.max(0, firstVisible)) + 0.5) * 86_400_000)
     .toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: companyTimezone })
+  const scrollMonth = (dir: 1 | -1) => {
+    const el = scrollRef.current
+    if (!el) return
+    const cur = Math.round(el.scrollLeft / PX_PER_DAY)
+    const target = dir > 0
+      ? (monthStartDays.find((d) => d > cur) ?? TOTAL_DAYS)
+      : ([...monthStartDays].reverse().find((d) => d < cur) ?? 0)
+    el.scrollTo({ left: target * PX_PER_DAY, behavior: 'smooth' })
+  }
 
   return (
     // One white surface for the whole timeline, header included: on a tinted host page the sticky
@@ -219,14 +248,14 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
         .wt-scroll::-webkit-scrollbar-thumb:hover { background: rgb(var(--wt-brand)); }
       `}</style>
       <div data-testid="timeline-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, padding: '6px 4px' }}>
-        <button type="button" className="wt-nav" data-testid="timeline-prev" aria-label={t('timelinePrevWeek')} title={t('timelinePrevWeek')}
-          disabled={atStart} onClick={() => scrollWeek(-1)}>‹</button>
+        <button type="button" className="wt-nav" data-testid="timeline-prev" aria-label={t('timelinePrevMonth')} title={t('timelinePrevMonth')}
+          disabled={atStart} onClick={() => scrollMonth(-1)}>‹</button>
         <span data-testid="timeline-month" aria-live="polite" style={{ fontSize: 16, fontWeight: 700, color: 'rgb(var(--wt-text))', whiteSpace: 'nowrap',
           textTransform: 'capitalize', minWidth: 0, textAlign: 'center', flex: '0 1 auto', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {visibleMonth}
         </span>
-        <button type="button" className="wt-nav" data-testid="timeline-next" aria-label={t('timelineNextWeek')} title={t('timelineNextWeek')}
-          disabled={atEnd} onClick={() => scrollWeek(1)}>›</button>
+        <button type="button" className="wt-nav" data-testid="timeline-next" aria-label={t('timelineNextMonth')} title={t('timelineNextMonth')}
+          disabled={atEnd} onClick={() => scrollMonth(1)}>›</button>
         {onClear && (
           <button type="button" data-testid="widget-clear-dates" onClick={onClear}
             style={{ padding: '4px 10px', fontSize: 13, fontWeight: 500, border: '1px solid rgb(var(--wt-border))', borderRadius: 999,
@@ -281,7 +310,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                   fontSize: isToday || chosen ? 16 : 14,
                   lineHeight: '22px',
                   fontWeight: isToday || chosen ? 700 : undefined,
-                  color: chosen ? 'rgb(var(--wt-select, 15 23 42))' : isToday ? 'rgb(var(--wt-brand-text, var(--wt-brand)))' : 'rgb(var(--wt-muted))',
+                  color: chosen ? 'rgb(var(--wt-select, 21 128 61))' : isToday ? 'rgb(var(--wt-brand-text, var(--wt-brand)))' : 'rgb(var(--wt-muted))',
                   userSelect: 'none',
                 }}
               >
@@ -331,12 +360,32 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
           {/* Bar area */}
           <div style={{ flex: 1, position: 'relative', zIndex: 0 }}>
 
+            {companyClosed.map(([a, b]) => {
+              const cStart = Math.max(0, dayOffset(new Date(a)))
+              const cEnd = Math.min(TOTAL_DAYS, dayOffset(new Date(b)))
+              if (cStart >= cEnd) return null
+              return (
+                <div key={`cc-${a}`} data-testid="timeline-company-closed" title={t('legend.closed')}
+                  style={{ position: 'absolute', top: 0, bottom: 0, left: cStart * PX_PER_DAY, width: (cEnd - cStart) * PX_PER_DAY,
+                    background: CLOSED_BG, borderLeft: CLOSED_BORDER, borderRight: CLOSED_BORDER, zIndex: 1, pointerEvents: 'none', overflow: 'hidden' }}>
+                  <span style={{ position: 'sticky', left: 4, display: 'inline-block', marginTop: 4, padding: '0 6px', fontSize: 11, fontWeight: 600,
+                    color: 'rgb(var(--wt-text))', background: 'rgb(var(--wt-surface) / 0.85)', borderRadius: 4, whiteSpace: 'nowrap' }}>{t('legend.closed')}</span>
+                </div>
+              )
+            })}
+
+            {/* A clear line where each month starts. */}
+            {monthStartDays.map((d) => (
+              <div key={`ml-${d}`} data-testid="timeline-month-line" style={{ position: 'absolute', top: 0, bottom: 0, left: d * PX_PER_DAY - 1, width: 2, background: 'rgb(var(--wt-muted) / 0.45)', pointerEvents: 'none', zIndex: 2 }} />
+            ))}
+
             {/* Today highlight */}
             <div style={{ position: 'absolute', top: 0, bottom: 0, left: TODAY_L, width: PX_PER_DAY, background: 'rgb(var(--wt-brand) / 0.18)', pointerEvents: 'none', zIndex: 0 }} />
 
             {vehicles.map((v, i) => {
               const vBookings = bookingsByVehicle.get(v.id) ?? []
               const vBlocks = blocksByVehicle.get(v.id) ?? []
+              const vBlocksShown = vBlocks.filter((bl) => !inCompanyClosed(bl)) // closed season: drawn once as the band
 
               // Cursor: crosshair on the active vehicle while awaiting return date
               const rowCursor = onDayClick
@@ -413,7 +462,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                           width: (cEnd - cStart) * PX_PER_DAY - 2,
                           top: 6,
                           height: ROW_H - 12,
-                          background: 'rgb(var(--wt-select, 15 23 42) / 0.88)',
+                          background: 'rgb(var(--wt-select, 21 128 61) / 0.88)',
                           borderRadius: 4,
                           color: '#fff',
                           fontSize: 11,
@@ -432,6 +481,20 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                     )
                   })()}
 
+                  {/* Shortest stay chosen and the next day free: a green arrow invites a longer trip. */}
+                  {(() => {
+                    if (!rangeSelection?.canExtend || rangeSelection.vehicleId !== v.id || !rangeSelection.returnDate) return null
+                    const at = findDayIndex(rangeSelection.returnDate) + 1
+                    if (at < 0 || at >= TOTAL_DAYS) return null
+                    return (
+                      <div data-testid="timeline-extend" aria-hidden="true" className="wt-nudge"
+                        style={{ position: 'absolute', left: at * PX_PER_DAY + 2, top: '50%', width: PX_PER_DAY - 4, textAlign: 'center',
+                          color: 'rgb(var(--wt-select, 21 128 61))', fontSize: 16, fontWeight: 800, lineHeight: 1, zIndex: 1, pointerEvents: 'none' }}>
+                        →
+                      </div>
+                    )
+                  })()}
+
                   {/* Mouse preview: from the day after the chosen ones up to the day under the pointer. */}
                   {(() => {
                     if (!previewTo || !rangeSelection || rangeSelection.vehicleId !== v.id) return null
@@ -443,13 +506,13 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                     return (
                       <div data-testid="timeline-preview" data-to={previewTo}
                         style={{ position: 'absolute', left: cStart * PX_PER_DAY + 1, width: (cEnd - cStart) * PX_PER_DAY - 2, top: 6, height: ROW_H - 12,
-                          background: 'rgb(var(--wt-select, 15 23 42) / 0.08)', border: '1.5px dashed rgb(var(--wt-select, 15 23 42) / 0.45)',
+                          background: 'rgb(var(--wt-select, 21 128 61) / 0.08)', border: '1.5px dashed rgb(var(--wt-select, 21 128 61) / 0.45)',
                           borderRadius: 4, zIndex: 1, pointerEvents: 'none' }} />
                     )
                   })()}
 
                   {/* Vehicle block bars */}
-                  {vBlocks.map((bl, idx) => {
+                  {vBlocksShown.map((bl, idx) => {
                     const startDay = dayOffset(new Date(bl.startAt))
                     const endDay = dayOffset(new Date(bl.endAt))
                     const cStart = Math.max(0, startDay)
@@ -458,15 +521,16 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                     return (
                       <div
                         key={`bl-${idx}`}
-                        title={t('legend.unavailable')}
+                        data-testid={bl.closed ? 'timeline-closed' : undefined}
+                        title={bl.closed ? t('legend.closed') : t('legend.unavailable')}
                         style={{
                           position: 'absolute',
                           left: cStart * PX_PER_DAY,
                           width: (cEnd - cStart) * PX_PER_DAY,
                           top: 6,
                           height: ROW_H - 12,
-                          background: BLOCK_BG,
-                          border: `1px solid ${BLOCK_BORDER}`,
+                          background: bl.closed ? CLOSED_BG : BLOCK_BG,
+                          border: bl.closed ? CLOSED_BORDER : `1px solid ${BLOCK_BORDER}`,
                           borderRadius: 3,
                           zIndex: 1,
                           pointerEvents: 'none',

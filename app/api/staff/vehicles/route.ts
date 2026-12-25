@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createServerClient } from '@/lib/supabase/server'
+import { CLOSED_LABEL, sharedSpans } from '@/lib/booking/closedDays'
 
 export async function POST(request: NextRequest) {
   try {
@@ -84,6 +85,32 @@ export async function POST(request: NextRequest) {
 
     if (insertError) {
       return NextResponse.json({ error: insertError.message }, { status: 500 })
+    }
+
+    // Kevin 2026-12-25: a new van gets the company's closed season, i.e. the future "Closed" days
+    // every other active van has (Pricing → Season calendar → Closed). Best effort: the van is
+    // created even if this copy fails.
+    try {
+      const companyId = callerProfile.company_id as string
+      const { data: vans } = await supabase.from('vehicles').select('id')
+        .eq('company_id', companyId).eq('lifecycle_status', 'active').neq('id', vehicle.id)
+      const ids = (vans ?? []).map((v) => v.id as string)
+      if (ids.length) {
+        const nowIso = new Date().toISOString()
+        const { data: closed } = await supabase.from('vehicle_blocks').select('vehicle_id, start_at, end_at')
+          .eq('company_id', companyId).in('vehicle_id', ids).eq('source_type', 'manual').eq('label', CLOSED_LABEL).gt('end_at', nowIso)
+        const spans = sharedSpans(ids.map((id) => (closed ?? []).filter((b) => b.vehicle_id === id)
+          .map((b) => [Date.parse(b.start_at as string), Date.parse(b.end_at as string)] as [number, number])))
+        if (spans.length) {
+          await supabase.from('vehicle_blocks').insert(spans.map(([a, b]) => ({
+            company_id: companyId, vehicle_id: vehicle.id, source_type: 'manual', source_booking_id: `manual_${crypto.randomUUID()}`,
+            source_reference: null, label: CLOSED_LABEL, block_type: 'unavailable',
+            start_at: new Date(a).toISOString(), end_at: new Date(b).toISOString(),
+          })))
+        }
+      }
+    } catch (e) {
+      console.error('[vehicles POST] closed season copy failed:', e)
     }
 
     return NextResponse.json(vehicle, { status: 201 })

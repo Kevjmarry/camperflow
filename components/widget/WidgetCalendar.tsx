@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import type { WidgetVehicle, WidgetBookingSlot, WidgetBlockSlot } from './WidgetTimeline'
+import { CLOSED_BG } from './WidgetTimeline'
 
 // Under this width only one month fits per row (months are 220–340 px wide with a 28 px gap).
 const NARROW_PX = 560
@@ -11,6 +12,8 @@ interface RangeSelection {
   vehicleId: string
   pickupDate: string
   returnDate?: string
+  /** At the shortest stay with the next day free: a green arrow invites a longer trip. */
+  canExtend?: boolean
 }
 
 interface Props {
@@ -97,7 +100,13 @@ export default function WidgetCalendar({
     .map(bl => ({
       start: toLocalDateStr(bl.startAt, companyTimezone),
       end:   toLocalDateStr(bl.endAt, companyTimezone),
+      closed: !!bl.closed,
     }))
+  // Closed season only (no other block that day): grey stripes and "Closed".
+  const isClosedOnly = (d: string) => {
+    const hits = blockedRanges.filter(r => d >= r.start && d < r.end)
+    return hits.length > 0 && hits.every(r => r.closed)
+  }
 
   const isBooked  = (d: string) => bookedRanges.some(r => d >= r.start && d < r.end)
   const isBlocked = (d: string) => blockedRanges.some(r => d >= r.start && d < r.end)
@@ -106,6 +115,8 @@ export default function WidgetCalendar({
   const pickupStr   = activeRange?.pickupDate
   const returnStr   = activeRange?.returnDate
   const awaitingReturn = pickupStr !== undefined && returnStr === undefined
+  const extendDay = activeRange?.canExtend && returnStr
+    ? new Date(Date.parse(`${returnStr}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10) : undefined
 
   // 3 rolling months starting from current month in company timezone
   const nowParts = new Date().toLocaleDateString('en-CA', {
@@ -249,22 +260,27 @@ export default function WidgetCalendar({
                     let cellFw: number | undefined = undefined
 
                     if (isPickup || isReturn) {
-                      // The guest's own dates: dark ink, never the brand colour that means "Booked".
-                      cellBg     = 'rgb(var(--wt-select, 15 23 42))'
+                      // The guest's own dates: green (dark slate if the brand is green), never "Booked"'s colour.
+                      cellBg     = 'rgb(var(--wt-select, 21 128 61))'
                       cellColor  = '#fff'
                       cellFw     = 700
                       cellCursor = 'default'
                     } else if (inRange) {
-                      cellBg     = 'rgb(var(--wt-select, 15 23 42) / 0.10)'
-                      cellBorder = '1.5px solid rgb(var(--wt-select, 15 23 42) / 0.35)'
+                      cellBg     = 'rgb(var(--wt-select, 21 128 61) / 0.10)'
+                      cellBorder = '1.5px solid rgb(var(--wt-select, 21 128 61) / 0.35)'
                     } else if (inPreview) {
-                      cellBg     = 'rgb(var(--wt-select, 15 23 42) / 0.06)'
-                      cellBorder = '1.5px dashed rgb(var(--wt-select, 15 23 42) / 0.45)'
+                      cellBg     = 'rgb(var(--wt-select, 21 128 61) / 0.06)'
+                      cellBorder = '1.5px dashed rgb(var(--wt-select, 21 128 61) / 0.45)'
                       cellCursor = 'pointer'
                     } else if (booked) {
                       cellBg     = 'rgb(var(--wt-brand))'
                       cellColor  = 'rgb(var(--wt-on-brand, 255 255 255))'
                       cellBorder = '1.5px solid rgb(var(--wt-brand) / 0.90)'
+                      cellCursor = 'not-allowed'
+                    } else if (blocked && isClosedOnly(dateStr)) {
+                      cellBg     = CLOSED_BG
+                      cellBorder = '1.5px dashed rgb(var(--wt-muted) / 0.55)'
+                      cellColor  = 'rgb(var(--wt-muted))'
                       cellCursor = 'not-allowed'
                     } else if (blocked) {
                       cellBg     = 'rgb(220 38 38 / 0.18)'
@@ -292,8 +308,8 @@ export default function WidgetCalendar({
                         data-testid="widget-day"
                         data-date={dateStr}
                         data-selected={isPickup ? 'pickup' : isReturn ? 'return' : inRange ? 'range' : inPreview ? 'preview' : undefined}
-                        data-state={booked ? 'booked' : blocked ? 'unavailable' : isPast ? 'past' : 'free'}
-                        title={booked ? t('legend.booked') : blocked ? t('legend.unavailable') : undefined}
+                        data-state={booked ? 'booked' : blocked ? (isClosedOnly(dateStr) ? 'closed' : 'unavailable') : isPast ? 'past' : 'free'}
+                        title={booked ? t('legend.booked') : blocked ? (isClosedOnly(dateStr) ? t('legend.closed') : t('legend.unavailable')) : undefined}
                         style={{
                           aspectRatio: '1',
                           display: 'flex',
@@ -307,9 +323,14 @@ export default function WidgetCalendar({
                           borderRadius: 6,
                           cursor: cellCursor,
                           userSelect: 'none',
+                          position: 'relative',
                         }}
                       >
                         {parseInt(dateStr.split('-')[2], 10)}
+                        {dateStr === extendDay && (
+                          <span data-testid="widget-extend-arrow" aria-hidden="true" className="wt-nudge"
+                            style={{ position: 'absolute', left: 1, top: '50%', fontSize: 12, fontWeight: 800, lineHeight: 1, color: 'rgb(var(--wt-select, 21 128 61))', pointerEvents: 'none' }}>→</span>
+                        )}
                       </div>
                     )
                   })}

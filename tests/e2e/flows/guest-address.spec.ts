@@ -147,6 +147,10 @@ test('widget: the address search fills the fields; a company fills from its IČO
   await expect(page.getByTestId('wf-address-postal')).toHaveValue('811 01');
   await expect(page.getByTestId('wf-address-city')).toHaveValue('Bratislava');
   await expect(page.getByTestId('wf-address-street')).toBeFocused();
+  // EpicVans 2026-12-25: postcode + town fill their row together (town ends where the street ends).
+  const [st, pc, ct] = [await page.getByTestId('wf-address-street').boundingBox(), await page.getByTestId('wf-address-postal').boundingBox(), await page.getByTestId('wf-address-city').boundingBox()];
+  expect(Math.abs(pc!.y - ct!.y)).toBeLessThan(2);
+  expect(Math.abs((ct!.x + ct!.width) - (st!.x + st!.width))).toBeLessThan(3);
   // A full address from the list fills the street too.
   await page.getByTestId('wf-address-search').fill('Zámocká');
   await page.getByTestId('wf-address-hit').nth(1).click();

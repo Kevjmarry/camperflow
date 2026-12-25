@@ -151,7 +151,8 @@ test('widget: no gallery shows nothing new; a package gallery is inside its one 
   expect((await db.from('booking_charges').update({ gallery: [
     { path: p1, caption_i18n: { en: `Lake view ${RUN}`, de: `Seeblick ${RUN}` } }, { path: p2, caption_i18n: null },
   ] }).eq('company_id', DEMO_COMPANY_ID).eq('id', pkg)).error).toBeNull();
-  expect((await db.from('extras').update({ gallery: [{ path: x1 }] }).eq('company_id', DEMO_COMPANY_ID).eq('id', bed)).error).toBeNull();
+  // The part has its own photo too: with a package gallery it must not be shown a second time (Kevin 2026-12-25).
+  expect((await db.from('extras').update({ gallery: [{ path: x1 }], photo_path: x1 }).eq('company_id', DEMO_COMPANY_ID).eq('id', bed)).error).toBeNull();
 
   await page.setViewportSize({ width: 390, height: 844 }); // phone width: the grid still fits, nothing scrolls sideways
   await openExtrasStep(page);
@@ -176,6 +177,11 @@ test('widget: no gallery shows nothing new; a package gallery is inside its one 
   await page.getByTestId('wf-photo-large').click();
   await expect(page.getByTestId('wf-photo-large')).toHaveCount(0);
   await expect(page.getByTestId(`package-${pkg}`)).not.toBeChecked();
+  // Only the gallery's photos; the part is named below, without its photo again.
+  await expect(row.locator('img')).toHaveCount(2);
+  await expect(page.getByTestId(`package-panel-part-photo-${bed}`)).toHaveCount(0);
+  await expect(page.getByTestId(`package-panel-${pkg}`).locator(`li[data-testid="package-panel-part-${bed}"]`)).toContainText(`E2E-GALLERY-bed-${RUN}`);
+  await test.info().attach('package panel (phone 390)', { body: await page.getByTestId(`package-panel-${pkg}`).screenshot(), contentType: 'image/png' });
   // The row stays inside the form: no sideways page scroll.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   await expect(toggle).toHaveText('Hide what’s included');
@@ -189,8 +195,29 @@ test('widget: no gallery shows nothing new; a package gallery is inside its one 
   await expect(page.getByTestId(`extra-gallery-${bed}-photo`)).toHaveCount(1);
   await expect(box).not.toBeChecked();
 
+  // A narrow frame (a website's sidebar, big phone text): still two photos per row.
+  await page.setViewportSize({ width: 300, height: 700 });
+  await toggle.click();
+  await row.scrollIntoViewIfNeeded();
+  const [n1, n2] = [await photos.nth(0).boundingBox(), await photos.nth(1).boundingBox()];
+  expect(Math.abs(n1!.y - n2!.y)).toBeLessThan(2);
+  await toggle.click();
+
+  // Computer width: how it looks there (screenshot in the report).
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await toggle.click();
+  await test.info().attach('package panel (computer 1280)', { body: await page.getByTestId(`package-panel-${pkg}`).screenshot(), contentType: 'image/png' });
+  await toggle.click();
+
+  // Kevin 2026-12-25: once the package is picked, its parts are not listed again in Extras.
+  await expect(page.getByTestId(`extra-row-${bed}`)).toBeVisible();
+  await page.getByTestId(`package-${pkg}`).check();
+  await expect(page.getByTestId(`extra-row-${bed}`)).toHaveCount(0);
+  await page.locator('#wf-package-none').check();
+  await expect(page.getByTestId(`extra-row-${bed}`)).toBeVisible();
+
   await db.from('booking_charges').update({ gallery: [] }).eq('company_id', DEMO_COMPANY_ID).eq('id', pkg);
-  await db.from('extras').update({ gallery: [] }).eq('company_id', DEMO_COMPANY_ID).eq('id', bed);
+  await db.from('extras').update({ gallery: [], photo_path: null }).eq('company_id', DEMO_COMPANY_ID).eq('id', bed);
 });
 
 test('managers add, caption, reorder and remove gallery photos on the Pricing page', async ({ page }) => {

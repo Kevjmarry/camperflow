@@ -814,7 +814,8 @@
           "completed": "Abgeschlossen",
           "vehicleBlock": "Gesperrter Zeitraum",
           "staleBlock": "Veraltete Sperre (Buchung vorhanden): {label}",
-          "request": "Anfrage (reserviert)"
+          "request": "Anfrage (reserviert)",
+          "closed": "Geschlossen (Nebensaison)"
         },
         "modal": {
           "from": "Von",
@@ -2389,7 +2390,15 @@
       "text": "Währung, Preisanzeige und Stornostaffel stellen Sie unter Preise → Währung & Storno ein.",
       "link": "Preise → Währung & Storno öffnen"
     },
-    "guestMessagesLink": "Gästenachrichten: alles, was Gäste erhalten"
+    "guestMessagesLink": "Gästenachrichten: alles, was Gäste erhalten",
+    "errorTest": {
+      "title": "Fehlerwarnungen",
+      "description": "Senden Sie einen Testfehler, um zu prüfen, ob Fehlerwarnungen per E-Mail ankommen. Es werden keine Daten zu Ihrer Firma oder Gästen gesendet.",
+      "button": "Testfehler senden",
+      "sent": "Testfehler gesendet. Die Warn-E-Mail sollte in wenigen Minuten ankommen.",
+      "off": "Fehlerwarnungen sind hier aus; sie laufen nur auf der Live-Seite.",
+      "failed": "Der Testfehler konnte nicht gesendet werden. Bitte erneut versuchen."
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "Kein Buchungscode",
@@ -3419,7 +3428,8 @@
       "available": "Verfügbar",
       "booked": "Gebucht",
       "unavailable": "Nicht verfügbar",
-      "selected": "Ihre Daten"
+      "selected": "Ihre Daten",
+      "closed": "Geschlossen"
     },
     "calendar": {
       "pickupSelected": "Abholdatum gewählt — jetzt Rückgabedatum auswählen",
@@ -3674,8 +3684,10 @@
     "timelinePrevWeek": "Vorherige Woche",
     "timelineNextWeek": "Nächste Woche",
     "timelineScrollLabel": "Verfügbarkeits-Zeitleiste (seitlich scrollen)",
-    "autoMinHint": "Kürzester Aufenthalt gewählt. Tippen Sie auf einen späteren Tag für eine längere Reise.",
-    "changeHint": "Tippen Sie auf einen anderen späteren Tag, um den Rückgabetag zu ändern, oder auf den Abholtag, um die Auswahl zu löschen."
+    "autoMinHint": "→ Kürzester Aufenthalt gewählt. Tippen Sie auf einen späteren Tag für eine längere Reise.",
+    "changeHint": "Tippen Sie auf einen anderen späteren Tag, um den Rückgabetag zu ändern, oder auf den Abholtag, um die Auswahl zu löschen.",
+    "timelinePrevMonth": "Vorheriger Monat",
+    "timelineNextMonth": "Nächster Monat"
   },
   "staffPricing": {
     "title": "Preise",

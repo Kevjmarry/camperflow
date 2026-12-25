@@ -62,15 +62,22 @@ test('a pickup tap chooses the minimum stay and opens the form in place; later t
   const minReturn = await page.locator('#wf-return').inputValue();
   expect(minReturn > from, `return ${minReturn} after pickup ${from}`).toBe(true);
   await expect(day(minReturn)).toHaveAttribute('data-selected', 'return');
-  await expect(page.getByTestId('widget-start-again')).toHaveText('Shortest stay chosen. Tap a later day for a longer trip.');
+  await expect(page.getByTestId('widget-start-again')).toHaveText('→ Shortest stay chosen. Tap a later day for a longer trip.');
   await expect(page.getByTestId('widget-pick-return')).toHaveCount(0);
   await page.waitForTimeout(400); // a smooth scroll would have started by now
   expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(5);
+
+  // Kevin 2026-12-25: a green arrow on the day after says the trip can be longer; chosen days are green.
+  const next = new Date(Date.parse(`${minReturn}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  if (run.includes(next)) await expect(day(next).getByTestId('widget-extend-arrow')).toBeVisible();
+  await expect(page.getByTestId('widget-extend-arrow')).toHaveCount(run.includes(next) ? 1 : 0);
+  await test.info().attach('shortest stay with the arrow (phone)', { body: await page.screenshot(), contentType: 'image/png' });
 
   // A later day extends the trip.
   const later = run.find((d) => d > minReturn)!;
   await day(later).click();
   await expect(page.locator('#wf-return')).toHaveValue(later);
+  await expect(page.getByTestId('widget-extend-arrow')).toHaveCount(0);
   await expect(page.getByTestId('widget-start-again')).toHaveText('Tap another later day to change the return day, or the pickup day to clear.');
 
   // A day inside the minimum gives the minimum back, not a shorter stay.
@@ -112,4 +119,29 @@ test('the timeline is one white surface, so its top-left corner never stands out
   await expect(tl.or(page.getByTestId('widget-day').first())).toBeVisible({ timeout: 60_000 });
   test.skip((await tl.count()) === 0, 'only one van in the demo widget (month calendar)');
   await expect(tl).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
+
+test('guests (Kevin 2026-12-25): adults + children together stop at the van\'s seats, said straight away and the request can\'t be sent', async ({ page }) => {
+  const { data: v } = await db.from('vehicles').select('seats').eq('id', vehicleId).eq('company_id', DEMO_COMPANY_ID).single();
+  const before = (v?.seats ?? null) as number | null;
+  expect((await db.from('vehicles').update({ seats: 4 }).eq('id', vehicleId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleId}`);
+    await expect(page.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
+    const run = await freeRun(page);
+    await page.locator(`[data-testid="widget-day"][data-date="${run[0]}"]`).click();
+    const adults = page.getByTestId('request-adults'), children = page.getByTestId('request-children');
+    await adults.fill('3');
+    await expect(children).toHaveAttribute('max', '1'); // the box stops at the seats left
+    await children.fill('2');
+    await expect(page.getByTestId('request-seats-over')).toBeVisible();
+    await expect(page.getByTestId('request-submit')).toBeDisabled();
+    await children.fill('1');
+    await expect(page.getByTestId('request-seats-over')).toHaveCount(0);
+    await expect(page.getByTestId('request-seats-note')).toBeVisible();
+    await expect(adults).toHaveAttribute('max', '3');
+  } finally {
+    await db.from('vehicles').update({ seats: before }).eq('id', vehicleId).eq('company_id', DEMO_COMPANY_ID);
+  }
 });

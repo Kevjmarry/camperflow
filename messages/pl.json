@@ -814,7 +814,8 @@
           "completed": "Zakończony",
           "vehicleBlock": "Zablokowany okres",
           "staleBlock": "Nieaktualna blokada (rezerwacja istnieje): {label}",
-          "request": "Zapytanie (wstrzymane)"
+          "request": "Zapytanie (wstrzymane)",
+          "closed": "Zamknięte (poza sezonem)"
         },
         "modal": {
           "from": "Od",
@@ -2389,7 +2390,15 @@
       "text": "Walutę, pokazywanie cen i skalę anulacji ustawisz w Cennik → Waluta i anulacja.",
       "link": "Otwórz Cennik → Waluta i anulacja"
     },
-    "guestMessagesLink": "Wiadomości dla gości: wszystko, co dostają goście"
+    "guestMessagesLink": "Wiadomości dla gości: wszystko, co dostają goście",
+    "errorTest": {
+      "title": "Powiadomienia o błędach",
+      "description": "Wyślij jeden testowy błąd, aby sprawdzić, czy powiadomienia o błędach docierają e-mailem. Nie są wysyłane żadne dane o firmie ani gościach.",
+      "button": "Wyślij testowy błąd",
+      "sent": "Testowy błąd wysłany. E-mail z powiadomieniem powinien dotrzeć w ciągu kilku minut.",
+      "off": "Powiadomienia o błędach są tu wyłączone; działają tylko na stronie na żywo.",
+      "failed": "Nie udało się wysłać testowego błędu. Spróbuj ponownie."
+    }
   },
   "guestEmergency": {
     "noCodeTitle": "Brak kodu rezerwacji",
@@ -3419,7 +3428,8 @@
       "available": "Dostępny",
       "booked": "Zarezerwowany",
       "unavailable": "Niedostępny",
-      "selected": "Twoje terminy"
+      "selected": "Twoje terminy",
+      "closed": "Zamknięte"
     },
     "calendar": {
       "pickupSelected": "Data odbioru wybrana — teraz kliknij datę zwrotu",
@@ -3674,8 +3684,10 @@
     "timelinePrevWeek": "Poprzedni tydzień",
     "timelineNextWeek": "Następny tydzień",
     "timelineScrollLabel": "Oś dostępności (przewiń w bok)",
-    "autoMinHint": "Wybraliśmy najkrótszy możliwy pobyt. Dotknij późniejszego dnia, aby go wydłużyć.",
-    "changeHint": "Dotknij innego późniejszego dnia, aby zmienić dzień zwrotu, lub dnia odbioru, aby wyczyścić wybór."
+    "autoMinHint": "→ Wybraliśmy najkrótszy możliwy pobyt. Dotknij późniejszego dnia, aby go wydłużyć.",
+    "changeHint": "Dotknij innego późniejszego dnia, aby zmienić dzień zwrotu, lub dnia odbioru, aby wyczyścić wybór.",
+    "timelinePrevMonth": "Poprzedni miesiąc",
+    "timelineNextMonth": "Następny miesiąc"
   },
   "staffPricing": {
     "title": "Cennik",

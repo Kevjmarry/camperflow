@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { OpsTimelineVehicle, OpsTimelineBooking } from '@/lib/staff/operations/getOpsBookingTimeline'
+import { CLOSED_LABEL, sharedSpans } from '@/lib/booking/closedDays'
 
 export interface TimelineVehicleBlock {
   id: string
@@ -83,6 +84,8 @@ const FALLBACK_STYLE = STATUS_STYLE.draft
 
 
 const LEGEND_STATUSES = ['confirmed', 'on_rent', 'blocked', 'draft', 'completed'] as const
+// Closed season: soft grey stripes (not a booking or a repair).
+const CLOSED_BG = 'repeating-linear-gradient(135deg, rgb(var(--muted) / 0.16) 0 6px, rgb(var(--muted) / 0.05) 6px 12px)'
 
 export default function OperationsBookingTimeline({ vehicles, bookings, vehicleBlocks = [], requests = [], companyTimezone = 'UTC', today, onEditBlock, onDeleteBlock, onCellClick }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -91,6 +94,10 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
   const locale = params.locale as string
   const t = useTranslations('staff.operations.bookingTimeline')
   const tTypes = useTranslations('staff.operations.blockTypes')
+  // Closed season (Pricing → Season calendar → Closed) is saved as a "Closed" block per van; it is
+  // drawn as a grey striped band, not a red block that looks like a booking (Kevin 2026-12-25).
+  const isClosed = (bl: TimelineVehicleBlock) => bl.label === CLOSED_LABEL && (bl.sourceType ?? 'manual') === 'manual'
+  const anyClosed = vehicleBlocks.some(isClosed)
   const [selectedBlock, setSelectedBlock] = useState<(TimelineVehicleBlock & { vehicleName: string }) | null>(null)
   const [deleteConfirming, setDeleteConfirming] = useState(false)
 
@@ -235,6 +242,15 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
     blocksByVehicle.get(bl.vehicleId)!.push(bl)
   }
 
+  // Closed for every van at once (the company's closed season): one grey band across all rows
+  // instead of a "Closed" bar on each van (Kevin 2026-12-25).
+  const companyClosed = vehicles.length >= 2
+    ? sharedSpans(vehicles.map((v) => (blocksByVehicle.get(v.id) ?? []).filter(isClosed)
+        .map((bl) => [new Date(bl.startAt).getTime(), new Date(bl.endAt).getTime()] as [number, number])))
+    : []
+  const inCompanyClosed = (bl: TimelineVehicleBlock) => isClosed(bl) && companyClosed.some(([a, b]) =>
+    a <= new Date(bl.startAt).getTime() && b >= new Date(bl.endAt).getTime())
+
   // When nothing falls inside the window, say so and point to the nearest booking.
   const windowEndMs = windowStart.getTime() + TOTAL_DAYS * 86_400_000
   const overlapsWindow = (a: string, b: string) => new Date(b).getTime() > windowStart.getTime() && new Date(a).getTime() < windowEndMs
@@ -285,6 +301,12 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
               </span>
             )
           })}
+          {anyClosed && (
+            <span data-testid="timeline-legend-closed" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'rgb(var(--muted))' }}>
+              <span style={{ width: 10, height: 10, borderRadius: 2, flexShrink: 0, background: CLOSED_BG, border: '1px dashed rgb(var(--muted) / 0.6)', display: 'inline-block' }} />
+              {t('legend.closed')}
+            </span>
+          )}
           {liveRequests.length > 0 && (
             <span data-testid="timeline-legend-request" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: 'rgb(var(--muted))' }}>
               <span style={{ width: 10, height: 10, borderRadius: 2, flexShrink: 0, backgroundColor: REQUEST_STYLE.bg, border: `1px dashed ${REQUEST_STYLE.border}`, display: 'inline-block' }} />
@@ -395,9 +417,24 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
               {/* Today column highlight — separate overlay so it never breaks row background layers */}
               <div style={{ position: 'absolute', top: 0, bottom: 0, left: TODAY_L, width: PX_PER_DAY, background: 'rgb(var(--brand) / 0.18)', pointerEvents: 'none', zIndex: 0 }} />
 
+              {companyClosed.map(([a, b]) => {
+                const cStart = Math.max(0, dayOffset(new Date(a)))
+                const cEnd = Math.min(TOTAL_DAYS, dayOffset(new Date(b)))
+                if (cStart >= cEnd) return null
+                return (
+                  <div key={`cc-${a}`} data-testid="ops-tl-company-closed" title={t('legend.closed')}
+                    style={{ position: 'absolute', top: 0, bottom: 0, left: cStart * PX_PER_DAY, width: (cEnd - cStart) * PX_PER_DAY,
+                      background: CLOSED_BG, borderLeft: '1px dashed rgb(var(--muted) / 0.6)', borderRight: '1px dashed rgb(var(--muted) / 0.6)',
+                      zIndex: 1, pointerEvents: 'none', overflow: 'hidden' }}>
+                    <span style={{ position: 'sticky', left: 4, display: 'inline-block', marginTop: 4, padding: '0 6px', fontSize: 11, fontWeight: 600,
+                      color: 'rgb(var(--text))', background: 'rgb(var(--surface) / 0.85)', borderRadius: 4, whiteSpace: 'nowrap' }}>{t('legend.closed')}</span>
+                  </div>
+                )
+              })}
+
               {vehicles.map((v, i) => {
                 const vBookings = bookingsByVehicle.get(v.id) ?? []
-                const vBlocks = blocksByVehicle.get(v.id) ?? []
+                const vBlocks = (blocksByVehicle.get(v.id) ?? []).filter((bl) => !inCompanyClosed(bl))
                 return (
                   <div
                     key={v.id}
@@ -437,7 +474,8 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                         ? tTypes(bl.blockType as Parameters<typeof tTypes>[0])
                         : t('legend.vehicleBlock')
                       const typeIcon = BLOCK_TYPE_ICON[bl.blockType ?? ''] ?? '⛔'
-                      const displayLabel = bl.label
+                      const closed = isClosed(bl)
+                      const displayLabel = closed ? t('legend.closed') : bl.label
                         ? `${typeIcon} ${bl.label}`
                         : `${typeIcon} ${typeLabel}`
                       const tooltipText = hasBookingOverlap
@@ -446,7 +484,8 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                       return (
                         <div
                           key={bl.id}
-                          title={tooltipText}
+                          data-testid={closed ? 'ops-tl-closed' : 'ops-tl-block'}
+                          title={closed ? t('legend.closed') : tooltipText}
                           onClick={hasBookingOverlap ? undefined : () => setSelectedBlock({ ...bl, vehicleName: v.name })}
                           style={{
                             position: 'absolute',
@@ -454,8 +493,8 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                             width: `${(cEnd - cStart) * PX_PER_DAY}px`,
                             top: '5px',
                             height: `${ROW_H - 10}px`,
-                            background: STATUS_STYLE.blocked.bg,
-                            border: `1px solid ${STATUS_STYLE.blocked.border}`,
+                            background: closed ? CLOSED_BG : STATUS_STYLE.blocked.bg,
+                            border: closed ? '1px dashed rgb(var(--muted) / 0.6)' : `1px solid ${STATUS_STYLE.blocked.border}`,
                             borderRadius: '3px',
                             overflow: 'hidden',
                             zIndex: 1,
@@ -469,7 +508,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
                               display: 'block',
                               fontSize: '11px',
                               fontWeight: 500,
-                              color: STATUS_STYLE.blocked.text,
+                              color: closed ? 'rgb(var(--text))' : STATUS_STYLE.blocked.text,
                               paddingLeft: `${labelPad(cStart * PX_PER_DAY, (cEnd - cStart) * PX_PER_DAY)}px`,
                               paddingTop: '2px',
                               whiteSpace: 'nowrap',
