@@ -157,3 +157,22 @@ test('phones: small text links have a 44 px tap area', async ({ page }) => {
     expect(h, id).toBeGreaterThanOrEqual(44);
   }
 });
+
+test('phone: a van picked in the form moves the van picker above the calendar (Cowork 2026-12-26)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
+  const picker = page.getByTestId('widget-phone-van');
+  await expect(picker).toBeVisible({ timeout: 60_000 });
+  await page.getByRole('button', { name: 'Request booking' }).first().click();
+  const formVan = page.locator('#wf-vehicle');
+  await expect(formVan).toBeVisible({ timeout: 30_000 });
+  const ids = (await formVan.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))).filter(Boolean);
+  test.skip(ids.length < 2, 'needs two vans in the widget');
+  const current = await picker.inputValue();
+  const other = ids.find((id) => id !== current) ?? ids[1];
+  await formVan.selectOption(other);
+  await expect(picker).toHaveValue(other);
+  // And back the other way: the picker still moves the form.
+  await picker.selectOption(ids[0] === other ? ids[1] : ids[0]);
+  await expect(formVan).toHaveValue(ids[0] === other ? ids[1] : ids[0]);
+});

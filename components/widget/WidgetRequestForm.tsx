@@ -47,6 +47,8 @@ interface Props {
   onDatesChange?: (vehicleId: string, from: string, to: string) => void
   /** Phone with several vans: the van chosen above the calendar. */
   followVehicleId?: string
+  /** The van chosen in the form (phone: keeps the van picker above the calendar in step). */
+  onVehicleChange?: (vehicleId: string) => void
 }
 
 function hexToRgb(hex: string): string {
@@ -81,7 +83,7 @@ function scrollToTestId(testId: string) {
   el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }
 
-export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange, followVehicleId }: Props) {
+export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange, followVehicleId, onVehicleChange }: Props) {
   const t = useTranslations('widget')
   const tHold = useTranslations('holdTime')
   const tAddr = useTranslations('address')
@@ -157,6 +159,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
 
   // Phone, several vans: the van picked above the calendar is the form's van too.
   useEffect(() => { if (followVehicleId && !hasStay) setVehicleId(followVehicleId) }, [followVehicleId, hasStay])
+
 
   useEffect(() => {
     if (prefill == null || hasStay) return
@@ -318,12 +321,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const partPhoto = (id: string) => options.extras.find((x) => x.catalog_extra_id === id)?.photo_path ?? options.rule_names?.[id]?.photo_path ?? null
   const [enlarged, setEnlarged] = useState<string | null>(null)
   const [openIncluded, setOpenIncluded] = useState<string | null>(null)
-  const thumb = (key: string, path: string, size: number, testId: string) => (
+  const thumb = (key: string, path: string, size: number, testId: string, fit: 'cover' | 'contain' = 'cover') => (
     <button type="button" data-testid={testId} aria-label={t('request.photoEnlarge')} aria-expanded={enlarged === key}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEnlarged(enlarged === key ? null : key) }}
       style={{ padding: 0, border: 'none', background: 'none', cursor: 'zoom-in', flex: '0 0 auto', lineHeight: 0 }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
-      <img src={photoUrl(path)} alt="" loading="lazy" style={{ width: size, height: size, objectFit: 'cover', borderRadius: 6 }} />
+      <img src={photoUrl(path)} alt="" loading="lazy" style={{ width: size, height: size, objectFit: fit, borderRadius: 6, background: fit === 'contain' ? '#fff' : undefined }} />
     </button>
   )
   // Kevin 2026-12-25, one photo style: an opened photo is always the same frame (max 480 px wide,
@@ -691,7 +694,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           <label htmlFor="wf-vehicle" style={LABEL_STYLE}>
             {t('enquiry.vehicleLabel')} <span style={{ color: '#ef4444' }}>*</span>
           </label>
-          <select id="wf-vehicle" value={vehicleId} onChange={e => setVehicleId(e.target.value)} style={{ ...INPUT_STYLE, cursor: 'pointer' }} required disabled={!!stay}>
+          <select id="wf-vehicle" value={vehicleId} onChange={e => { setVehicleId(e.target.value); /* Cowork 2026-12-26: the calendar's van picker follows */ if (e.target.value) onVehicleChange?.(e.target.value) }} style={{ ...INPUT_STYLE, cursor: 'pointer' }} required disabled={!!stay}>
             <option value="">{t('enquiry.vehiclePlaceholder')}</option>
             {vehicles.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
@@ -859,7 +862,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                     return (
                       <li key={x.catalog_extra_id} data-testid={`included-free-${x.catalog_extra_id}`} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
                         <span aria-hidden="true" style={{ color: '#15803d', fontWeight: 700, width: 18, textAlign: 'center' }}>✓</span>
-                        {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 40, `included-free-photo-${x.catalog_extra_id}`)}
+                        {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 40, `included-free-photo-${x.catalog_extra_id}`, 'contain')}
                         <span style={{ flex: 1, minWidth: 0 }}>
                           {extraNames[x.catalog_extra_id]}
                           {desc && <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{desc}</span>}

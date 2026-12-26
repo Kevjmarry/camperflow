@@ -222,6 +222,11 @@ export default function WidgetClient({
   const rangeRef = useRef(rangeSelection)
   useEffect(() => { rangeRef.current = rangeSelection }, [rangeSelection])
   const [typedFrom, setTypedFrom] = useState<string | null>(null)
+  // Phone: a van picked in the form moves the van picker above the calendar (Cowork 2026-12-26).
+  const onFormVehicle = useCallback((vehicleId: string) => {
+    if (tlVehicles.some((v) => v.id === vehicleId)) setPhoneVan((cur) => (cur === vehicleId ? cur : vehicleId))
+  }, [tlVehicles])
+
   const onFormDates = useCallback((vehicleId: string, pickupDate: string, returnDate: string) => {
     const r = rangeRef.current
     if (r && r.pickupDate === pickupDate && r.returnDate === returnDate && (!vehicleId || r.vehicleId === vehicleId)) return
@@ -390,6 +395,7 @@ export default function WidgetClient({
         isStayFree={isStayFree}
         onDatesChange={onFormDates}
         followVehicleId={phone && tlVehicles.length > 1 && mode !== 'search' ? phoneVan : undefined}
+        onVehicleChange={phone && tlVehicles.length > 1 && mode !== 'search' ? onFormVehicle : undefined}
       />
     </>
   )
