@@ -474,7 +474,7 @@ try{
         )}
 
         {/* Guest payments (migrations 161/162) */}
-        <GuestPayments locale={locale} code={code} token={token} cardResult={sp.card ?? null} />
+        <GuestPayments locale={locale} code={code} token={token} cardResult={sp.card ?? null} timeZone={companyTimezone} />
 
         {/* Customer */}
         {(booking.customer_name || booking.customer_email || booking.customer_phone) && (
