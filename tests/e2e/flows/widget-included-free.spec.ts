@@ -23,6 +23,7 @@ let original: { widget_public_enabled: boolean; booking_requests_enabled: boolea
 let freeItem = '';
 let onRequest = '';
 let freeAsk = '';
+let prep = '';
 let dev = '';
 let pkg = '';
 const charges: string[] = [];
@@ -60,6 +61,9 @@ test.beforeAll(async () => {
   // 3. Needs approval, price 0 (like EpicVans' airport transfer).
   onRequest = await addExtra('airport', { needs_approval: true });
   await addCharge({ kind: 'extra', catalog_extra_id: onRequest, name_i18n: { en: `E2E-INCFREE-airport-${RUN}` }, calc: 'per_booking', amount: 0, max_quantity: 1 });
+  // 5. Included free, starts ticked (like EpicVans' grill / parking, 2026-12-26): the guest may untick.
+  prep = await addExtra('grill', { default_selected: true });
+  await addCharge({ kind: 'extra', catalog_extra_id: prep, name_i18n: { en: `E2E-INCFREE-grill-${RUN}` }, calc: 'free', amount: 0, max_quantity: 1 });
   // 4. Set as Free but needs approval (like EpicVans' Púchov station pickup, 2026-12-26).
   freeAsk = await addExtra('station', { needs_approval: true });
   await addCharge({ kind: 'extra', catalog_extra_id: freeAsk, name_i18n: { en: `E2E-INCFREE-station-${RUN}` }, calc: 'free', amount: 0, max_quantity: 1 });
@@ -154,4 +158,21 @@ test('staff Pricing: a free item that needs approval sits under "Guests can add"
   await expect(page.getByTestId('extras-box-paid').locator(`[data-extra-id="${freeAsk}"]`)).toHaveCount(1, { timeout: 60_000 });
   await expect(page.getByTestId('extras-box-free').locator(`[data-extra-id="${freeAsk}"]`)).toHaveCount(0);
   await expect(page.getByTestId('extras-box-free').locator(`[data-extra-id="${freeItem}"]`)).toHaveCount(1);
+});
+
+test('included free + starts ticked: a ticked box the guest can untick; no €0 line in the estimate', async ({ page }) => {
+  await openExtrasStep(page);
+  const row = page.getByTestId(`included-free-${prep}`);
+  await expect(row).toHaveAttribute('data-tickable', 'true');
+  const tick = page.getByTestId(`included-free-tick-${prep}`);
+  await expect(tick).toBeChecked();
+  // The plain included item has no box.
+  await expect(page.getByTestId(`included-free-${freeItem}`)).toHaveAttribute('data-tickable', 'false');
+  // Not a priced line in the estimate.
+  await expect(page.getByTestId('widget-quote')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('widget-quote')).not.toContainText(`E2E-INCFREE-grill-${RUN}`);
+  await tick.uncheck();
+  await expect(tick).not.toBeChecked();
+  await page.getByText(`E2E-INCFREE-grill-${RUN}`).click(); // the name ticks it again
+  await expect(tick).toBeChecked();
 });

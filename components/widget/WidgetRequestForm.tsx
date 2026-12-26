@@ -859,12 +859,20 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
                   {includedFree.map((x) => {
                     const desc = localName(x.description_i18n ?? null, locale)
+                    // Kevin 2026-12-26: items set to start ticked (e.g. paddleboard, grill, parking) are a
+                    // ticked box the guest can untick; ticked ones go on the request, so staff know what to prepare.
+                    const tickable = !!(x.default_selected || x.required)
                     return (
-                      <li key={x.catalog_extra_id} data-testid={`included-free-${x.catalog_extra_id}`} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
-                        <span aria-hidden="true" style={{ color: '#15803d', fontWeight: 700, width: 18, textAlign: 'center' }}>✓</span>
+                      <li key={x.catalog_extra_id} data-testid={`included-free-${x.catalog_extra_id}`} data-tickable={tickable ? 'true' : 'false'} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
+                        {tickable
+                          ? <input id={`wf-incfree-${x.catalog_extra_id}`} data-testid={`included-free-tick-${x.catalog_extra_id}`} type="checkbox"
+                              checked={(extras[x.catalog_extra_id] ?? 0) > 0} disabled={!!x.required}
+                              onChange={(e) => setExtra(x.catalog_extra_id, e.target.checked ? 1 : 0)}
+                              style={{ width: 18, height: 18, margin: 0, accentColor: '#15803d', flex: '0 0 auto' }} />
+                          : <span aria-hidden="true" style={{ color: '#15803d', fontWeight: 700, width: 18, textAlign: 'center' }}>✓</span>}
                         {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 40, `included-free-photo-${x.catalog_extra_id}`, 'contain')}
                         <span style={{ flex: 1, minWidth: 0 }}>
-                          {extraNames[x.catalog_extra_id]}
+                          {tickable ? <label htmlFor={`wf-incfree-${x.catalog_extra_id}`} style={{ cursor: x.required ? 'default' : 'pointer' }}>{extraNames[x.catalog_extra_id]}</label> : extraNames[x.catalog_extra_id]}
                           {desc && <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{desc}</span>}
                           {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
                         </span>
