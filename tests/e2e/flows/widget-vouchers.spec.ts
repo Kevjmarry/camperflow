@@ -17,7 +17,7 @@ const DAY = 86_400_000;
 const BASE = Date.UTC(2096, 0, 1) + (Math.floor(Date.now() / 1024) % 300) * DAY;
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const NO_INSTALL_BANNER = () => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } };
-const SETTINGS = 'widget_public_enabled, booking_requests_enabled, widget_request_email, widget_show_prices, vouchers_enabled, voucher_widget_enabled, voucher_min_amount, voucher_validity_months, voucher_vat_mode, voucher_terms, payment_iban, payments_enabled';
+const SETTINGS = 'widget_public_enabled, booking_requests_enabled, widget_request_email, widget_show_prices, vouchers_enabled, voucher_widget_enabled, voucher_min_amount, voucher_validity_months, voucher_vat_mode, voucher_terms, voucher_terms_i18n, payment_iban, payments_enabled';
 
 let db: SupabaseClient;
 let anon: SupabaseClient;
@@ -42,7 +42,7 @@ test.beforeAll(async () => {
   expect((await db.from('company_settings').update({
     widget_public_enabled: true, booking_requests_enabled: true, widget_request_email: 'delivered@resend.dev', widget_show_prices: true,
     vouchers_enabled: true, voucher_widget_enabled: false, voucher_min_amount: 100, voucher_validity_months: 12,
-    voucher_vat_mode: 'multi', voucher_terms: 'E2E voucher terms.', payment_iban: rest.payment_iban || IBAN, payments_enabled: false,
+    voucher_vat_mode: 'multi', voucher_terms: 'E2E voucher terms.', voucher_terms_i18n: null, payment_iban: rest.payment_iban || IBAN, payments_enabled: false,
   }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
 
   // A widget van with a base price.
@@ -95,6 +95,7 @@ test('the voucher used on approval: the lowest of balance, rental and what is st
 });
 
 test('switched off (the default): nothing in the widget, codes not checked', async ({ page }) => {
+  expect((await db.from('company_settings').update({ vouchers_enabled: false }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
   expect((await anon.rpc('get_widget_voucher_options', { p_company_id: DEMO_COMPANY_ID })).data).toBeNull();
   expect((await anon.rpc('check_voucher_code', { p_company_id: DEMO_COMPANY_ID, p_code: code })).data).toEqual({ ok: false });
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
@@ -106,16 +107,18 @@ test('switched off (the default): nothing in the widget, codes not checked', asy
   expect(order.data).toMatchObject({ ok: false, error: 'disabled' });
 });
 
-test('Pricing → Vouchers: a manager switches vouchers on in the widget', async ({ page }) => {
+test('Pricing → Vouchers: a manager switches vouchers on; the widget sells them (222: no separate widget switch)', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
   const settings = page.getByTestId('vouchers-settings');
   await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
-  await expect(settings.getByTestId('vouchers-in-widget')).not.toBeChecked();
-  await settings.getByTestId('vouchers-in-widget').check();
+  await expect(settings.getByTestId('vouchers-in-widget')).toHaveCount(0);
+  await expect(settings.getByTestId('vouchers-enabled')).not.toBeChecked();
+  await settings.getByTestId('vouchers-enabled').check();
   await settings.getByTestId('vouchers-save').click();
   await expect(settings.getByTestId('vouchers-settings-msg')).toHaveAttribute('data-ok', 'true', { timeout: 15_000 });
-  const s = await db.from('company_settings').select('voucher_widget_enabled').eq('id', DEMO_COMPANY_ID).single();
-  expect(s.data!.voucher_widget_enabled).toBe(true);
+  const s = await db.from('company_settings').select('vouchers_enabled, voucher_widget_enabled').eq('id', DEMO_COMPANY_ID).single();
+  expect(s.data!.vouchers_enabled).toBe(true);
+  expect(s.data!.voucher_widget_enabled).toBe(false); // not needed any more
   const opts = await anon.rpc('get_widget_voucher_options', { p_company_id: DEMO_COMPANY_ID });
   expect(opts.data).toMatchObject({ months: 12, terms: 'E2E voucher terms.' });
   expect(Number((opts.data as { min: number }).min)).toBe(100);
@@ -123,7 +126,16 @@ test('Pricing → Vouchers: a manager switches vouchers on in the widget', async
 
 test('widget: a guest orders a voucher; it waits for payment', async ({ page }) => {
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
-  await page.getByTestId('widget-voucher-link').click({ timeout: 60_000 });
+  // Kevin 2026-12-26: computer/tablet = in the timeline's top bar on the right; phone = above the calendar.
+  const wide = (page.viewportSize()?.width ?? 0) > 640;
+  const link = page.getByTestId('widget-voucher-link');
+  await expect(link).toHaveCount(1, { timeout: 60_000 });
+  await expect(page.getByTestId('timeline-nav').getByTestId('widget-voucher-link')).toHaveCount(wide ? 1 : 0, { timeout: 30_000 });
+  if (wide) {
+    const [l, nav] = [await link.boundingBox(), await page.getByTestId('timeline-nav').boundingBox()];
+    expect(l!.x + l!.width).toBeGreaterThan(nav!.x + nav!.width * 0.6); // right-hand side
+  }
+  await link.click({ timeout: 60_000 });
   const form = page.getByTestId('voucher-order-form');
   await expect(form).toBeVisible({ timeout: 60_000 });
   await expect(form).toHaveAttribute('data-ready', 'true', { timeout: 30_000 }); // typing before hydration is lost
@@ -195,4 +207,62 @@ test('a request with the code keeps the voucher; approving it uses the voucher o
     .eq('booking_id', out.bookingId).eq('company_id', DEMO_COMPANY_ID).eq('kind', 'voucher').single();
   expect(pay).toMatchObject({ status: 'paid', voucher_id: voucherId });
   expect(Number(pay!.amount)).toBe(expected);
+});
+
+test('no minimum (223, Kevin 2026-12-26): the tick saves 0; the widget says "Any amount" and offers 50 / 100 / 200', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+  const settings = page.getByTestId('vouchers-settings');
+  await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+  await settings.getByTestId('vouchers-no-min').check();
+  await expect(settings.getByTestId('vouchers-min')).toBeDisabled();
+  await settings.getByTestId('vouchers-save').click();
+  await expect(settings.getByTestId('vouchers-settings-msg')).toHaveAttribute('data-ok', 'true', { timeout: 15_000 });
+  try {
+    const s = await db.from('company_settings').select('voucher_min_amount').eq('id', DEMO_COMPANY_ID).single();
+    expect(Number(s.data!.voucher_min_amount)).toBe(0);
+    expect(Number(((await anon.rpc('get_widget_voucher_options', { p_company_id: DEMO_COMPANY_ID })).data as { min: number }).min)).toBe(0);
+    await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?view=voucher`);
+    const form = page.getByTestId('voucher-order-form');
+    await expect(form).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
+    await expect(page.getByText(/^Any amount, valid for 12 months/)).toBeVisible();
+    for (const p of [50, 100, 200]) await expect(form.getByTestId(`voucher-preset-${p}`)).toBeVisible();
+    // Zero is still refused in the form.
+    await form.getByTestId('voucher-order-amount').fill('0');
+    await form.getByTestId('voucher-order-name').fill(`${WHO}-nomin`);
+    await form.getByTestId('voucher-order-email').fill('delivered@resend.dev');
+    await form.getByTestId('voucher-order-submit').click();
+    await expect(form.getByTestId('voucher-order-error')).toContainText('Enter an amount');
+  } finally {
+    await db.from('company_settings').update({ voucher_min_amount: 100 }).eq('id', DEMO_COMPANY_ID);
+  }
+});
+
+test('translated terms (224, Kevin 2026-12-26): written in Slovak, saved, the English widget shows them in English', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+  const settings = page.getByTestId('vouchers-settings');
+  await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+  const sk = `E2E podmienky ${WHO}.`;
+  await settings.getByTestId('vouchers-terms').fill(sk);
+  await settings.getByTestId('vouchers-terms-lang').selectOption('sk');
+  await expect(settings.getByTestId('vouchers-terms-help')).toBeVisible();
+  await settings.getByTestId('vouchers-save').click();
+  await expect(settings.getByTestId('vouchers-settings-msg')).toHaveAttribute('data-ok', 'true', { timeout: 30_000 });
+  try {
+    const s = await db.from('company_settings').select('voucher_terms, voucher_terms_i18n').eq('id', DEMO_COMPANY_ID).single();
+    const i18n = s.data!.voucher_terms_i18n as Record<string, string>;
+    expect(s.data!.voucher_terms).toBe(sk);
+    expect(i18n.sk).toBe(sk);
+    for (const l of ['en', 'de', 'pl', 'cs']) expect(i18n[l], l).toBeTruthy(); // previews translate as "[en] …" (dry run)
+    expect(i18n.en).not.toBe(sk);
+    await page.goto(`/en/widget/${DEMO_COMPANY_ID}?view=voucher`);
+    await expect(page.getByTestId('voucher-order-terms')).toContainText(i18n.en, { timeout: 60_000 });
+    await page.goto(`/sk/widget/${DEMO_COMPANY_ID}?view=voucher`);
+    await expect(page.getByTestId('voucher-order-terms')).toContainText(sk, { timeout: 60_000 });
+    // Back in the staff screen the language is remembered.
+    await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+    await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+    await expect(settings.getByTestId('vouchers-terms-lang')).toHaveValue('sk');
+  } finally {
+    await db.from('company_settings').update({ voucher_terms: 'E2E voucher terms.', voucher_terms_i18n: null }).eq('id', DEMO_COMPANY_ID);
+  }
 });

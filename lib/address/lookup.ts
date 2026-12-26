@@ -145,6 +145,41 @@ export function parseAres(json: unknown, ico: string): CompanyHit | null {
   }
 }
 
+// ── Company search by name (2026-12-26) ─────────────────────────────────────
+const fold = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+/** SK RPO name search (?fullName=…&onlyActive=true): companies whose CURRENT name has the words
+ *  (the register also matches old names), at most `max`. */
+export function parseRpoList(json: unknown, query: string, max = 8): CompanyHit[] {
+  const results = (json as { results?: unknown[] } | null)?.results
+  if (!Array.isArray(results)) return []
+  const words = fold(query).split(/\s+/).filter(Boolean)
+  const out: CompanyHit[] = []
+  for (const r of results as Record<string, unknown>[]) {
+    const ico = cleanIco(s(current<Dated & { value?: string }>(r.identifiers)?.value))
+    if (!ico) continue
+    const hit = parseRpo({ results: [r] }, ico)
+    if (!hit || !words.every((w) => fold(hit.name).includes(w))) continue
+    out.push(hit)
+    if (out.length >= max) break
+  }
+  return out
+}
+
+/** CZ ARES name search (POST …/ekonomicke-subjekty/vyhledat { obchodniJmeno }). */
+export function parseAresList(json: unknown, max = 8): CompanyHit[] {
+  const list = (json as { ekonomickeSubjekty?: unknown[] } | null)?.ekonomickeSubjekty
+  if (!Array.isArray(list)) return []
+  const out: CompanyHit[] = []
+  for (const e of list as Record<string, unknown>[]) {
+    const ico = cleanIco(s(e.ico))
+    const hit = ico ? parseAres(e, ico) : null
+    if (hit) out.push(hit)
+    if (out.length >= max) break
+  }
+  return out
+}
+
 // ── Country from the phone number ────────────────────────────────────────────
 const PREFIXES: [string, string][] = [
   ['421', 'SK'], ['420', 'CZ'], ['43', 'AT'], ['49', 'DE'], ['48', 'PL'], ['36', 'HU'], ['380', 'UA'],

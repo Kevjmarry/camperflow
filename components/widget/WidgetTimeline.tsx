@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { sharedSpans } from '@/lib/booking/closedDays'
 import { useTranslations, useLocale } from 'next-intl'
 
@@ -47,15 +47,27 @@ interface Props {
   onDayHover?: (vehicleId: string, dateStr: string | null) => void
   /** Set while days are chosen: the "× Clear dates" chip next to the week arrows. */
   onClear?: () => void
+  /** A link on the right of the top bar, e.g. "Buy a gift voucher" (Kevin 2026-12-26). */
+  headerLink?: ReactNode
 }
 
 const DAYS_BACK = 7
-const PX_PER_DAY = 32
+// Kevin 2026-12-26: a computer shows the whole month (day width fits the space, 26–48 px); narrower
+// screens (tablet) keep 32 px days, about 2 weeks in view, and the arrows move half a month.
+const SCROLL_PX_PER_DAY = 32
+const MIN_FIT_PX = 26
+const MAX_FIT_PX = 48
+const FIT_DAYS = 31
+const HALF_MONTH_DAYS = 14
 const LEFT_COL_PX = 164
 const ROW_H = 42
 
-const DAY_BG = `repeating-linear-gradient(to right, rgb(var(--wt-muted) / 0.03) 0, rgb(var(--wt-muted) / 0.03) ${PX_PER_DAY}px, transparent ${PX_PER_DAY}px, transparent ${PX_PER_DAY * 2}px)`
-const TODAY_L = DAYS_BACK * PX_PER_DAY
+/** Day width and mode for a scroll area this wide. */
+function dayWidthFor(containerPx: number): { px: number; fit: 'month' | 'scroll' } {
+  const px = Math.min(MAX_FIT_PX, Math.floor((containerPx - LEFT_COL_PX) / FIT_DAYS))
+  return px >= MIN_FIT_PX ? { px, fit: 'month' } : { px: SCROLL_PX_PER_DAY, fit: 'scroll' }
+}
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 // Bars: brand color for booked, muted red for vehicle blocks
 const BOOKED_BG = 'rgb(var(--wt-brand) / 0.65)'
@@ -65,13 +77,20 @@ const BLOCK_BORDER = 'rgb(220 38 38 / 0.55)'
 export const CLOSED_BG = 'repeating-linear-gradient(135deg, rgb(var(--wt-muted) / 0.18) 0 6px, rgb(var(--wt-muted) / 0.06) 6px 12px)'
 export const CLOSED_BORDER = '1px dashed rgb(var(--wt-muted) / 0.55)'
 
-export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, companyTimezone = 'UTC', onDayClick, rangeSelection, daysForward = 90, scrollToDate, previewTo, onDayHover, onClear }: Props) {
-  const TOTAL_DAYS = DAYS_BACK + daysForward
-  const TIMELINE_PX = TOTAL_DAYS * PX_PER_DAY
+export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, companyTimezone = 'UTC', onDayClick, rangeSelection, daysForward = 90, scrollToDate, previewTo, onDayHover, onClear, headerLink }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [mounted, setMounted] = useState(false)
+  // Day width follows the scroll area's width (ResizeObserver below).
+  const [{ px: PX_PER_DAY, fit }, setDayWidth] = useState<{ px: number; fit: 'month' | 'scroll' }>({ px: SCROLL_PX_PER_DAY, fit: 'scroll' })
+  const pxRef = useRef(SCROLL_PX_PER_DAY)
+  // The day at the left edge, so a new day width keeps the same days in view.
+  const anchorDay = useRef(DAYS_BACK)
+  const TOTAL_DAYS = DAYS_BACK + daysForward
+  const TIMELINE_PX = TOTAL_DAYS * PX_PER_DAY
+  const DAY_BG = `repeating-linear-gradient(to right, rgb(var(--wt-muted) / 0.03) 0, rgb(var(--wt-muted) / 0.03) ${PX_PER_DAY}px, transparent ${PX_PER_DAY}px, transparent ${PX_PER_DAY * 2}px)`
+  const TODAY_L = DAYS_BACK * PX_PER_DAY
   // First day visible to the right of the van names: its month and year stay shown in the corner.
   const [firstVisible, setFirstVisible] = useState(DAYS_BACK)
   const [, setVisibleDays] = useState(21)
@@ -79,13 +98,43 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   const [atStart, setAtStart] = useState(false)
   const [atEnd, setAtEnd] = useState(false)
   const readScroll = (el: HTMLDivElement) => {
-    setFirstVisible(Math.round(el.scrollLeft / PX_PER_DAY))
-    setVisibleDays(Math.max(1, Math.floor((el.clientWidth - LEFT_COL_PX) / PX_PER_DAY)))
+    const px = pxRef.current
+    anchorDay.current = Math.round(el.scrollLeft / px)
+    setFirstVisible(anchorDay.current)
+    setVisibleDays(Math.max(1, Math.floor((el.clientWidth - LEFT_COL_PX) / px)))
     setAtStart(el.scrollLeft <= 1)
     setAtEnd(el.scrollLeft >= el.scrollWidth - el.clientWidth - 1)
   }
 
   useEffect(() => { setMounted(true) }, [])
+
+  // Measure the scroll area: on mount and whenever it changes size.
+  useLayoutEffect(() => {
+    const el = scrollRef.current
+    if (!mounted || !el) return
+    const measure = () => {
+      const next = dayWidthFor(el.clientWidth)
+      setDayWidth((cur) => (cur.px === next.px && cur.fit === next.fit ? cur : next))
+      readScroll(el)
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted])
+
+  // A new day width: keep the same first day at the left edge.
+  useLayoutEffect(() => {
+    if (pxRef.current === PX_PER_DAY) return
+    pxRef.current = PX_PER_DAY
+    const el = scrollRef.current
+    if (!el) return
+    el.scrollLeft = anchorDay.current * PX_PER_DAY
+    readScroll(el)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [PX_PER_DAY])
 
   useEffect(() => {
     if (mounted && scrollRef.current) {
@@ -95,18 +144,10 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
       const target = Math.round((Date.parse(`${goal}T00:00:00Z`) - Date.parse(`${todayStr}T00:00:00Z`)) / 86_400_000)
       // Kevin 2026-12-25, month by month: the view starts on the 1st of that day's month.
       const dayOfMonth = Number(goal.slice(8, 10))
-      scrollRef.current.scrollLeft = Math.max(0, DAYS_BACK + target - (dayOfMonth - 1)) * PX_PER_DAY
+      scrollRef.current.scrollLeft = Math.max(0, DAYS_BACK + target - (dayOfMonth - 1)) * pxRef.current
       readScroll(scrollRef.current)
     }
   }, [mounted, scrollToDate, companyTimezone])
-
-  // A wider or narrower window changes where the end is.
-  useEffect(() => {
-    if (!mounted) return
-    const onResize = () => { if (scrollRef.current) readScroll(scrollRef.current) }
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [mounted])
 
   if (!mounted) return null
 
@@ -219,11 +260,15 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
     const el = scrollRef.current
     if (!el) return
     const cur = Math.round(el.scrollLeft / PX_PER_DAY)
-    const target = dir > 0
-      ? (monthStartDays.find((d) => d > cur) ?? TOTAL_DAYS)
-      : ([...monthStartDays].reverse().find((d) => d < cur) ?? 0)
-    el.scrollTo({ left: target * PX_PER_DAY, behavior: 'smooth' })
+    // Whole month in view: to the 1st of the next / previous month. About 2 weeks in view: half a month.
+    const target = fit === 'scroll'
+      ? Math.min(TOTAL_DAYS, Math.max(0, cur + dir * HALF_MONTH_DAYS))
+      : dir > 0
+        ? (monthStartDays.find((d) => d > cur) ?? TOTAL_DAYS)
+        : ([...monthStartDays].reverse().find((d) => d < cur) ?? 0)
+    el.scrollTo({ left: target * PX_PER_DAY, behavior: reducedMotion() ? 'auto' : 'smooth' })
   }
+  const showFades = fit === 'scroll'
 
   return (
     // One white surface for the whole timeline, header included: on a tinted host page the sticky
@@ -237,6 +282,16 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
           color: rgb(var(--wt-text)); font-size: 22px; line-height: 1; cursor: pointer; padding: 0; }
         .wt-nav:hover:not(:disabled), .wt-nav:focus-visible { color: rgb(var(--wt-brand)); border-color: rgb(var(--wt-brand)); }
         .wt-nav:disabled { opacity: 0.35; cursor: default; }
+        /* "× Clear dates": the button is the tap area, the pill inside is what shows. */
+        .wt-clear { min-height: 36px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none;
+          cursor: pointer; font-family: inherit; }
+        /* Touch screens: 44 px tap targets (the row height stays the same with or without the chip). */
+        @media (pointer: coarse) {
+          .wt-nav { width: 44px; height: 44px; }
+          .wt-clear { min-height: 44px; }
+        }
+        .wt-fade { transition: opacity 0.2s ease; }
+        @media (prefers-reduced-motion: reduce) { .wt-fade { transition: none; } }
         /* Chrome/Edge ignore the ::-webkit-scrollbar rules when scrollbar-color is set (thin pale bar,
            Cowork 2026-12-23), so the standard properties are only for browsers without them (Firefox). */
         @supports not selector(::-webkit-scrollbar) {
@@ -247,24 +302,41 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
         .wt-scroll::-webkit-scrollbar-thumb { background: rgb(var(--wt-muted) / 0.75); border-radius: 7px; border: 2px solid transparent; background-clip: padding-box; min-width: 60px; }
         .wt-scroll::-webkit-scrollbar-thumb:hover { background: rgb(var(--wt-brand)); }
       `}</style>
-      <div data-testid="timeline-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, padding: '6px 4px' }}>
-        <button type="button" className="wt-nav" data-testid="timeline-prev" aria-label={t('timelinePrevMonth')} title={t('timelinePrevMonth')}
-          disabled={atStart} onClick={() => scrollMonth(-1)}>‹</button>
-        <span data-testid="timeline-month" aria-live="polite" style={{ fontSize: 16, fontWeight: 700, color: 'rgb(var(--wt-text))', whiteSpace: 'nowrap',
-          textTransform: 'capitalize', minWidth: 0, textAlign: 'center', flex: '0 1 auto', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {visibleMonth}
-        </span>
-        <button type="button" className="wt-nav" data-testid="timeline-next" aria-label={t('timelineNextMonth')} title={t('timelineNextMonth')}
-          disabled={atEnd} onClick={() => scrollMonth(1)}>›</button>
-        {onClear && (
-          <button type="button" data-testid="widget-clear-dates" onClick={onClear}
-            style={{ padding: '4px 10px', fontSize: 13, fontWeight: 500, border: '1px solid rgb(var(--wt-border))', borderRadius: 999,
-              background: '#fff', color: 'rgb(var(--wt-text))', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
-            <span aria-hidden="true">× </span>{t('clearDates')}
-          </button>
-        )}
+      {/* Kevin 2026-12-26: the arrows never move. Three columns: the arrows and month sit in the
+          middle one (the month a fixed width), "× Clear dates" has its own spot on the right. */}
+      <div data-testid="timeline-nav" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', alignItems: 'center', columnGap: 12, padding: '6px 4px' }}>
+        <span aria-hidden="true" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+          <button type="button" className="wt-nav" data-testid="timeline-prev" aria-label={t('timelinePrevMonth')} title={t('timelinePrevMonth')}
+            disabled={atStart} onClick={() => scrollMonth(-1)}>‹</button>
+          <span data-testid="timeline-month" aria-live="polite" style={{ fontSize: 16, fontWeight: 700, color: 'rgb(var(--wt-text))', whiteSpace: 'nowrap',
+            textTransform: 'capitalize', width: '11em', textAlign: 'center', flex: '0 1 auto', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {visibleMonth}
+          </span>
+          <button type="button" className="wt-nav" data-testid="timeline-next" aria-label={t('timelineNextMonth')} title={t('timelineNextMonth')}
+            disabled={atEnd} onClick={() => scrollMonth(1)}>›</button>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', columnGap: 12, rowGap: 4, minWidth: 0 }}>
+          {headerLink}
+          {onClear && (
+            <button type="button" className="wt-clear" data-testid="widget-clear-dates" onClick={onClear}>
+              <span style={{ padding: '4px 10px', fontSize: 13, fontWeight: 500, border: '1px solid rgb(var(--wt-border))', borderRadius: 999,
+                background: '#fff', color: 'rgb(var(--wt-text))', whiteSpace: 'nowrap' }}>
+                <span aria-hidden="true">× </span>{t('clearDates')}
+              </span>
+            </button>
+          )}
+        </div>
       </div>
-    <div data-testid="widget-timeline" className="wt-scroll" tabIndex={0} role="region" aria-label={t('timelineScrollLabel')} style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain', background: 'rgb(var(--wt-surface))', borderRadius: 8 }} ref={scrollRef}
+    <div style={{ position: 'relative' }}>
+    {/* About 2 weeks in view (tablet): a soft fade says there is more to either side. */}
+    <div data-testid="timeline-fade-left" data-shown={showFades && !atStart ? 'true' : 'false'} aria-hidden="true" className="wt-fade"
+      style={{ position: 'absolute', top: 0, bottom: 0, left: LEFT_COL_PX, width: 28, zIndex: 5, pointerEvents: 'none',
+        background: 'linear-gradient(to right, rgb(var(--wt-surface)), rgb(var(--wt-surface) / 0))', opacity: showFades && !atStart ? 1 : 0 }} />
+    <div data-testid="timeline-fade-right" data-shown={showFades && !atEnd ? 'true' : 'false'} aria-hidden="true" className="wt-fade"
+      style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: 36, zIndex: 5, pointerEvents: 'none', borderRadius: '0 8px 8px 0',
+        background: 'linear-gradient(to left, rgb(var(--wt-surface)), rgb(var(--wt-surface) / 0))', opacity: showFades && !atEnd ? 1 : 0 }} />
+    <div data-testid="widget-timeline" data-day-px={PX_PER_DAY} data-fit={fit} className="wt-scroll" tabIndex={0} role="region" aria-label={t('timelineScrollLabel')} style={{ overflowX: 'auto', width: '100%', overscrollBehaviorX: 'contain', background: 'rgb(var(--wt-surface))', borderRadius: 8 }} ref={scrollRef}
       onScroll={(e) => readScroll(e.currentTarget)}>
       <div style={{ minWidth: `${LEFT_COL_PX + TIMELINE_PX}px` }}>
 
@@ -572,6 +644,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
           </div>
         </div>
       </div>
+    </div>
     </div>
     </div>
   )

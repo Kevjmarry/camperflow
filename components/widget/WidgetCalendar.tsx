@@ -167,11 +167,36 @@ export default function WidgetCalendar({
 
   return (
     <div ref={rootRef} data-testid="widget-calendar" data-shown={SHOWN}>
+      {/* Kevin 2026-12-26: the arrows never move. ‹ › sit at the two ends of the bar, "× Clear dates"
+          in the middle; every button is a 44 px tap target (the pill is what shows), so the bar is
+          the same height with or without the chip. The bar comes before the "now tap the return day"
+          note, so that note can't push it down either. */}
+      {(maxOffset > 0 || onClear) && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 8 }}>
+          {maxOffset > 0 ? <button type="button" data-testid="widget-month-prev" disabled={shownFrom <= 0} onClick={() => setOffset(Math.max(0, shownFrom - 1))}
+            aria-label={t('calendar.prev')}
+            style={{ minHeight: 44, padding: '6px 12px', fontSize: 14, border: '1px solid rgb(var(--wt-border))', borderRadius: 6, background: '#fff',
+              cursor: shownFrom <= 0 ? 'default' : 'pointer', opacity: shownFrom <= 0 ? 0.4 : 1, fontFamily: 'inherit' }}>‹ {t('calendar.prev')}</button> : <span />}
+          {onClear && (
+            <button type="button" data-testid="widget-clear-dates" onClick={onClear}
+              style={{ minHeight: 44, minWidth: 0, display: 'inline-flex', alignItems: 'center', padding: 0, border: 0, background: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
+              <span style={{ padding: '4px 10px', fontSize: 13, fontWeight: 500, border: '1px solid rgb(var(--wt-border))', borderRadius: 999,
+                background: '#fff', color: 'rgb(var(--wt-text))', whiteSpace: 'nowrap' }}>
+                <span aria-hidden="true">× </span>{t('clearDates')}
+              </span>
+            </button>
+          )}
+          {maxOffset > 0 ? <button type="button" data-testid="widget-month-next" disabled={shownFrom >= maxOffset} onClick={() => setOffset(Math.min(maxOffset, shownFrom + 1))}
+            aria-label={t('calendar.next')}
+            style={{ minHeight: 44, padding: '6px 12px', fontSize: 14, border: '1px solid rgb(var(--wt-border))', borderRadius: 6, background: '#fff',
+              cursor: shownFrom >= maxOffset ? 'default' : 'pointer', opacity: shownFrom >= maxOffset ? 0.4 : 1, fontFamily: 'inherit' }}>{t('calendar.next')} ›</button> : <span />}
+        </div>
+      )}
       {awaitingReturn && (
         <div style={{
           marginBottom: 14,
           fontSize: 13,
-          color: 'rgb(var(--wt-brand))',
+          color: 'rgb(var(--wt-brand-text))',
           fontWeight: 500,
           padding: '8px 14px',
           background: 'rgb(var(--wt-brand) / 0.07)',
@@ -182,30 +207,12 @@ export default function WidgetCalendar({
         </div>
       )}
 
-      {(maxOffset > 0 || onClear) && (
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 8 }}>
-          {maxOffset > 0 ? <button type="button" data-testid="widget-month-prev" disabled={shownFrom <= 0} onClick={() => setOffset(Math.max(0, shownFrom - 1))}
-            aria-label={t('calendar.prev')}
-            style={{ padding: '6px 12px', fontSize: 14, border: '1px solid rgb(var(--wt-border))', borderRadius: 6, background: '#fff',
-              cursor: shownFrom <= 0 ? 'default' : 'pointer', opacity: shownFrom <= 0 ? 0.4 : 1, fontFamily: 'inherit' }}>‹ {t('calendar.prev')}</button> : <span />}
-          {onClear && (
-            <button type="button" data-testid="widget-clear-dates" onClick={onClear}
-              style={{ padding: '4px 10px', fontSize: 13, fontWeight: 500, border: '1px solid rgb(var(--wt-border))', borderRadius: 999,
-                background: '#fff', color: 'rgb(var(--wt-text))', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
-              <span aria-hidden="true">× </span>{t('clearDates')}
-            </button>
-          )}
-          {maxOffset > 0 ? <button type="button" data-testid="widget-month-next" disabled={shownFrom >= maxOffset} onClick={() => setOffset(Math.min(maxOffset, shownFrom + 1))}
-            aria-label={t('calendar.next')}
-            style={{ padding: '6px 12px', fontSize: 14, border: '1px solid rgb(var(--wt-border))', borderRadius: 6, background: '#fff',
-              cursor: shownFrom >= maxOffset ? 'default' : 'pointer', opacity: shownFrom >= maxOffset ? 0.4 : 1, fontFamily: 'inherit' }}>{t('calendar.next')} ›</button> : <span />}
-        </div>
-      )}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 28 }} onMouseLeave={onDayHover ? () => onDayHover(vehicle.id, null) : undefined} data-testid="widget-months" data-from={`${months[0].year}-${String(months[0].month).padStart(2, '0')}`}>
         {months.map(({ year, month }) => {
           const grid = buildMonthGrid(year, month, companyTimezone)
           return (
-            <div key={`${year}-${month}`} style={{ flex: '1 1 220px', minWidth: 220, maxWidth: 340 }}>
+            // One month (narrow): centred once it stops growing (wider phones), same size rules.
+            <div key={`${year}-${month}`} style={{ flex: '1 1 220px', minWidth: 220, maxWidth: 340, marginInline: narrow ? 'auto' : undefined }}>
 
               {/* Month title */}
               <div style={{

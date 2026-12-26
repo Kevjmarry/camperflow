@@ -170,6 +170,23 @@
         }
       }
     });
+    // 2026-12-26: the frame is as tall as the widget, so the page scrolls, not the widget. A link
+    // inside it ("See details", "Back to dates") asks the page to scroll to a point in the frame.
+    window.addEventListener('message', function (e) {
+      if (!e.data || e.data.type !== 'camperflow-widget-scroll') return;
+      var frames = document.querySelectorAll('iframe[data-camperflow-widget="inline"]');
+      for (var i = 0; i < frames.length; i++) {
+        var f = frames[i];
+        if (f.contentWindow === e.source && f.getAttribute('data-cf-origin') === e.origin) {
+          var top = Number(e.data.top);
+          if (!(top >= 0 && top < 20000)) return;
+          var y = f.getBoundingClientRect().top + window.pageYOffset + top - 16;
+          var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          try { window.scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' }); } catch (err) { window.scrollTo(0, Math.max(0, y)); }
+          try { e.source.postMessage({ type: 'camperflow-widget-scroll-ack' }, e.origin); } catch (err) { /* frame gone */ }
+        }
+      }
+    });
   }
 
   function makeFrame(kind) {

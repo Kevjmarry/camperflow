@@ -1535,7 +1535,8 @@
       "actionsHint": "↓ przechodzi do tej części strony · ▾ otwiera panel (stuknij ponownie, aby zamknąć)",
       "groupSites": "Odbiór i zwrot",
       "groupMoney": "Pieniądze",
-      "groupGuest": "Od gościa"
+      "groupGuest": "Od gościa",
+      "stickyBackToTop": "Wróć na początek rezerwacji"
     }
   },
   "staffTeamMember": {
@@ -3599,13 +3600,19 @@
         "free": "Bezpłatnie",
         "perNight": "{amount} / noc",
         "perDay": "{amount} / dzień",
-        "perWeek": "{amount} / tydzień"
+        "perWeek": "{amount} / tydzień",
+        "freeOnRequest": "Bezpłatnie · na życzenie"
       },
       "whatsIncludedPhotos": "Co jest w cenie · {count, plural, one {# zdjęcie} few {# zdjęcia} other {# zdjęć}}",
       "onlyIn": "Tylko w pakiecie {name}",
       "photoPrev": "Poprzednie zdjęcie",
       "photoNext": "Następne zdjęcie",
-      "includedEveryRental": "W cenie każdego wynajmu"
+      "includedEveryRental": "W cenie każdego wynajmu",
+      "inlineTotal": "Szacowana cena: {amount}",
+      "seeDetails": "Zobacz szczegóły",
+      "backToDates": "Wróć do dat",
+      "backToTop": "Do góry",
+      "includedPrepare": "Przygotujemy je – odznacz, czego nie potrzebujesz"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",
@@ -3656,8 +3663,10 @@
         "terms": "Zaakceptuj warunki bonu.",
         "rate_limited": "Za dużo zamówień. Spróbuj później.",
         "disabled": "Bonów nie można teraz tu zamówić.",
-        "generic": "Coś poszło nie tak. Spróbuj ponownie."
-      }
+        "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+        "amount": "Wpisz kwotę."
+      },
+      "subtitleNoMin": "Dowolna kwota, ważny {months} miesięcy. Płatność przelewem; bon przyjdzie po otrzymaniu płatności."
     },
     "instant": {
       "bookNow": "Zarezerwuj teraz",
@@ -7009,7 +7018,8 @@
       "note": "Notatka wewnętrzna (opcjonalnie)",
       "help": "Kupujący dostanie dane do płatności e-mailem. Bon jest ważny, gdy oznaczysz go jako opłacony.",
       "create": "Utwórz bon",
-      "cancel": "Anuluj"
+      "cancel": "Anuluj",
+      "amountAny": "Kwota ({currency})"
     },
     "delivery": {
       "email": "E-mailem",
@@ -7071,7 +7081,12 @@
     "inWidgetHelp": "Goście mogą zamówić bon w widżecie i wpisać kod bonu w formularzu rezerwacji. Wyłączone: widżet wygląda jak dotąd.",
     "inWidgetAddon": "Wymaga dodatku Rezerwacje online.",
     "online": "online",
-    "expiresSoon": "Wkrótce wygasa"
+    "expiresSoon": "Wkrótce wygasa",
+    "inWidgetAuto": "Gdy bony są włączone, każdy widżet rezerwacji pokazuje „Kup bon podarunkowy”, a goście mogą wpisać kod bonu w formularzu rezerwacji.",
+    "noMinimum": "Bez minimum",
+    "termsLang": "Język, w którym napisano warunki",
+    "termsTranslateHelp": "Przy zapisie tłumaczymy je na wszystkie języki widżetu, aby goście czytali je w swoim języku.",
+    "termsTranslateFailed": "Zapisano, ale nie udało się przetłumaczyć warunków. Zapisz ponownie."
   },
   "voucherPdf": {
     "title": "Bon podarunkowy",
@@ -7965,7 +7980,9 @@
     "companyFinding": "Szukamy…",
     "companyFound": "Uzupełniono z rejestru firm. Sprawdź dane.",
     "companyNotFound": "Nie znaleźliśmy tego numeru firmy. Wpisz dane ręcznie.",
-    "icoInvalid": "Numer firmy (IČO) ma 8 cyfr."
+    "icoInvalid": "Numer firmy (IČO) ma 8 cyfr.",
+    "companyHitLine": "Numer firmy (IČO) {ico} · {city}",
+    "companySearchHelp": "Wpisz nazwę firmy i wybierz ją z listy albo wpisz 8-cyfrowy numer firmy (IČO). Resztę uzupełnimy."
   },
   "settingsSearch": {
     "open": "Szukaj ustawień",

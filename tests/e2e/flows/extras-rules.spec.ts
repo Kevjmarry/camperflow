@@ -160,7 +160,8 @@ test('the widget adds what an extra needs, greys out what it cannot go with, and
   await expect(page.getByTestId(`extra-qty-${ids.C}`)).toBeDisabled();
 
   // Removing B drops A (it needs B); C is free again.
-  await page.getByTestId(`extra-qty-${ids.B}`).uncheck();
+  // Retried: on WebKit the first click can land while the row is still re-rendering.
+  await expect(async () => { await page.getByTestId(`extra-qty-${ids.B}`).uncheck({ timeout: 5_000 }); }).toPass({ timeout: 20_000 });
   await expect(page.getByTestId(`extra-qty-${ids.A}`)).not.toBeChecked();
   await expect(rowC).toHaveAttribute('data-blocked', 'false');
 

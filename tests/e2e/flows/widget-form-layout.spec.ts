@@ -52,7 +52,7 @@ test('numbered steps, folded contact fields and the summary column', async ({ pa
   await expect(page.getByTestId('wf-step-trip')).toHaveAttribute('data-done', 'true');
 
   // Kevin 2026-12-24: one column on every screen; the summary and the send button come after the
-  // steps, and on wide screens the form uses the width (up to 920 px).
+  // steps, and on wide screens the form uses the width. Kevin 2026-12-26: the whole width, like the calendar.
   const main = await page.getByTestId('wf-section-trip').boundingBox();
   const summary = await page.getByTestId('wf-summary').boundingBox();
   expect(main && summary).toBeTruthy();
@@ -60,6 +60,8 @@ test('numbered steps, folded contact fields and the summary column', async ({ pa
   const formBox = await page.getByTestId('request-form').boundingBox();
   const vw = page.viewportSize()?.width ?? 0;
   if (vw >= 1000) expect(formBox!.width).toBeGreaterThan(700);
+  const parentBox = await page.getByTestId('request-form').locator('xpath=..').boundingBox();
+  expect(formBox!.width).toBeGreaterThanOrEqual(parentBox!.width - 1);
   await expect(page.getByTestId('wf-summary').getByTestId('request-submit')).toBeVisible();
   await expect(page.getByTestId('request-submit-end')).toHaveCount(0);
 });

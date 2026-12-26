@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { type SupabaseClient } from '@supabase/supabase-js';
 import { deflateSync } from 'node:zlib';
+import { balancedColumns } from '../../../lib/widget/balancedColumns';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 
 // Photo galleries (migration 212): up to 8 more photos with translated captions per extra and per
@@ -85,7 +86,7 @@ test.beforeAll(async () => {
   expect(c.error).toBeNull();
   charges.push(c.data!.id);
   const p = await db.from('booking_charges').insert({
-    company_id: DEMO_COMPANY_ID, kind: 'package', name_i18n: { en: `E2E-GALLERY-pkg-${RUN}` }, calc: 'per_booking', amount: 149, active: true,
+    company_id: DEMO_COMPANY_ID, kind: 'package', name_i18n: { en: `E2E-GALLERY-pkg-${RUN}` }, description_i18n: { en: 'Line one\n• Line two' }, calc: 'per_booking', amount: 149, active: true,
   }).select('id').single();
   expect(p.error).toBeNull();
   pkg = p.data!.id;
@@ -177,10 +178,12 @@ test('widget: no gallery shows nothing new; a package gallery is inside its one 
   await page.getByTestId('wf-photo-large').click();
   await expect(page.getByTestId('wf-photo-large')).toHaveCount(0);
   await expect(page.getByTestId(`package-${pkg}`)).not.toBeChecked();
-  // Only the gallery's photos; the part is named below, without its photo again.
+  // Line breaks in the description show as line breaks (Kevin 2026-12-26).
+  await expect(page.getByTestId(`package-desc-${pkg}`)).toHaveCSS('white-space', 'pre-line');
+  // Only the gallery's photos; no part list under a gallery (Kevin 2026-12-26).
   await expect(row.locator('img')).toHaveCount(2);
   await expect(page.getByTestId(`package-panel-part-photo-${bed}`)).toHaveCount(0);
-  await expect(page.getByTestId(`package-panel-${pkg}`).locator(`li[data-testid="package-panel-part-${bed}"]`)).toContainText(`E2E-GALLERY-bed-${RUN}`);
+  await expect(page.getByTestId(`package-panel-${pkg}`).locator(`li[data-testid="package-panel-part-${bed}"]`)).toHaveCount(0);
   await test.info().attach('package panel (phone 390)', { body: await page.getByTestId(`package-panel-${pkg}`).screenshot(), contentType: 'image/png' });
   // The row stays inside the form: no sideways page scroll.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
@@ -266,4 +269,13 @@ test('managers add, caption, reorder and remove gallery photos on the Pricing pa
   await ed.getByTestId('gallery-remove').first().click();
   await expect(ed).toHaveAttribute('data-count', '1', { timeout: 20_000 });
   expect((await read()).map((g) => g.path)).toEqual([first[0].path]);
+});
+
+test('photo groups split into even rows (Kevin 2026-12-26): 8 → 4 + 4, 6 → 3 + 3', () => {
+  expect(balancedColumns(8, 7)).toBe(4);
+  expect(balancedColumns(6, 5)).toBe(3);
+  expect(balancedColumns(6, 4)).toBe(3);
+  expect(balancedColumns(9, 7)).toBe(5);
+  expect(balancedColumns(3, 7)).toBe(7); // fits on one row: unchanged
+  expect(balancedColumns(8, 2)).toBe(2); // phone: 2 per row
 });

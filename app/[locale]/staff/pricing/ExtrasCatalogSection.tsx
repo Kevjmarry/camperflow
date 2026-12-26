@@ -401,7 +401,12 @@ export default function ExtrasCatalogSection(props: Props) {
 
   // Extras & fees redesign: box 2 = included free, box 3 = what guests pay for (extras without a price
   // yet on top, so they're not forgotten). A card that's saved remounts closed, in its new box.
-  const groupFor = (x: ExtraRow) => (groupOf ? groupOf(x.id) : "paid");
+  // 2026-12-26: a free item that needs approval (e.g. a station pickup) is something guests ask for,
+  // not part of every rental: it sits with what guests can add, as the widget shows it.
+  const groupFor = (x: ExtraRow) => {
+    const g = groupOf ? groupOf(x.id) : "paid";
+    return g === "free" && x.needs_approval ? "paid" : g;
+  };
   const cardFor = (x: ExtraRow) => (
     <div key={x.id} data-group={groupFor(x)}>
       <ExtraCard key={`${x.id}-${version}`} initial={x} categories={categories} others={extras.filter((o) => o.id !== x.id)} props={props} onChanged={reload}

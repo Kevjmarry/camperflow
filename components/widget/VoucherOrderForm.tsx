@@ -21,7 +21,8 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
   const t = useTranslations('widget.voucher')
   const locale = useLocale()
   const money = (n: number) => formatMoney(n, options.currency, locale)
-  const presets = [options.min, options.min * 2, options.min * 5].map((n) => Math.round(n))
+  // 223: no minimum (0): fixed quick picks, any amount above 0.
+  const presets = options.min > 0 ? [options.min, options.min * 2, options.min * 5].map((n) => Math.round(n)) : [50, 100, 200]
   const [amount, setAmount] = useState(String(presets[0]))
   const [buyerName, setBuyerName] = useState('')
   const [buyerEmail, setBuyerEmail] = useState('')
@@ -44,7 +45,7 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
     e.preventDefault()
     setError('')
     const n = Math.round(Number(amount.replace(',', '.')) * 100) / 100
-    if (!(n >= options.min)) { setError(t('errors.below_min', { min: money(options.min) })); return }
+    if (!(n > 0) || !(n >= options.min)) { setError(options.min > 0 ? t('errors.below_min', { min: money(options.min) }) : t('errors.amount')); return }
     if (!buyerName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail.trim())) { setError(t('errors.required')); return }
     if (delivery === 'post' && !postalAddress.trim()) { setError(t('errors.address_required')); return }
     if (!termsAccepted) { setError(t('errors.terms')); return }
@@ -81,7 +82,7 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
           <div style={{ marginTop: 14 }}>
             {/* Stripe's card page can't open inside the website's frame: a new tab. */}
             <a href={done.cardUrl} target="_blank" rel="noopener noreferrer" data-testid="voucher-order-card"
-              style={{ display: 'inline-block', padding: '10px 18px', borderRadius: 8, fontWeight: 600, textDecoration: 'none', background: 'rgb(var(--wt-brand))', color: '#fff' }}>
+              style={{ display: 'inline-block', padding: '10px 18px', borderRadius: 8, fontWeight: 600, textDecoration: 'none', background: 'rgb(var(--wt-brand))', color: 'rgb(var(--wt-on-brand))' }}>
               {t('done.payByCard')}
             </a>
             <p style={{ margin: '6px 0 0', color: '#6b7280', fontSize: 13 }}>{t('done.payByCardHelp')}</p>
@@ -95,7 +96,7 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
     <form data-testid="voucher-order-form" data-ready={ready ? 'true' : 'false'} onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 560 }}>
       <div>
         <div style={{ fontSize: 18, fontWeight: 700, color: 'rgb(var(--wt-text))' }}>{t('title')}</div>
-        <p style={{ fontSize: 13, color: '#6b7280', margin: '4px 0 0' }}>{t('subtitle', { months: options.months, min: money(options.min) })}</p>
+        <p style={{ fontSize: 13, color: '#6b7280', margin: '4px 0 0' }}>{options.min > 0 ? t('subtitle', { months: options.months, min: money(options.min) }) : t('subtitleNoMin', { months: options.months })}</p>
       </div>
 
       <div>
@@ -165,12 +166,12 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
       )}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
         <button type="submit" disabled={busy} data-testid="voucher-order-submit" style={{
-          padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff', border: 'none', borderRadius: 6, fontFamily: 'inherit',
+          padding: '10px 24px', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-on-brand))', border: 'none', borderRadius: 6, fontFamily: 'inherit',
           background: busy ? 'rgb(var(--wt-brand) / 0.6)' : 'rgb(var(--wt-brand))', cursor: busy ? 'not-allowed' : 'pointer',
         }}>
           {busy ? t('sending') : t('submit')}
         </button>
-        <a href={bookingHref} data-testid="voucher-back" style={{ fontSize: 13, color: 'rgb(var(--wt-brand))' }}>{t('back')}</a>
+        <a href={bookingHref} data-testid="voucher-back" style={{ fontSize: 13, color: 'rgb(var(--wt-brand-text))' }}>{t('back')}</a>
       </div>
     </form>
   )
