@@ -85,7 +85,7 @@ test.beforeAll(async () => {
   expect(c.error).toBeNull();
   charges.push(c.data!.id);
   const p = await db.from('booking_charges').insert({
-    company_id: DEMO_COMPANY_ID, kind: 'package', name_i18n: { en: `E2E-GALLERY-pkg-${RUN}` }, calc: 'per_booking', amount: 149, active: true,
+    company_id: DEMO_COMPANY_ID, kind: 'package', name_i18n: { en: `E2E-GALLERY-pkg-${RUN}` }, description_i18n: { en: 'Line one\n• Line two' }, calc: 'per_booking', amount: 149, active: true,
   }).select('id').single();
   expect(p.error).toBeNull();
   pkg = p.data!.id;
@@ -177,6 +177,8 @@ test('widget: no gallery shows nothing new; a package gallery is inside its one 
   await page.getByTestId('wf-photo-large').click();
   await expect(page.getByTestId('wf-photo-large')).toHaveCount(0);
   await expect(page.getByTestId(`package-${pkg}`)).not.toBeChecked();
+  // Line breaks in the description show as line breaks (Kevin 2026-12-26).
+  await expect(page.getByTestId(`package-desc-${pkg}`)).toHaveCSS('white-space', 'pre-line');
   // Only the gallery's photos; no part list under a gallery (Kevin 2026-12-26).
   await expect(row.locator('img')).toHaveCount(2);
   await expect(page.getByTestId(`package-panel-part-photo-${bed}`)).toHaveCount(0);

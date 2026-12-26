@@ -26,12 +26,14 @@ export const toVoucher = (r: Record<string, unknown>): VoucherRow => ({ ...(r as
 export interface VoucherCompany {
   name: string; logoUrl: string | null; accent: string | null; replyTo: string | null; invoiceEmail: string | null
   iban: string; bic: string; accountName: string; terms: string | null; contact: string | null
+  /** 224: the terms per language. */
+  termsI18n: Record<string, string> | null
 }
 
 export async function loadVoucherCompany(supabase: SupabaseClient, companyId: string): Promise<VoucherCompany> {
   const [{ data: s }, { data: c }] = await Promise.all([
     supabase.from('company_settings')
-      .select('name, logo_url, primary_color, widget_request_email, payment_invoice_email, payment_iban, payment_bic, payment_account_name, voucher_terms')
+      .select('name, logo_url, primary_color, widget_request_email, payment_invoice_email, payment_iban, payment_bic, payment_account_name, voucher_terms, voucher_terms_i18n')
       .eq('id', companyId).maybeSingle(),
     supabase.from('companies').select('name, email').eq('id', companyId).maybeSingle(),
   ])
@@ -44,6 +46,7 @@ export async function loadVoucherCompany(supabase: SupabaseClient, companyId: st
     invoiceEmail: str(r.payment_invoice_email) || replyTo,
     iban: str(r.payment_iban), bic: str(r.payment_bic), accountName: str(r.payment_account_name) || name,
     terms: str(r.voucher_terms) || null, contact: replyTo,
+    termsI18n: r.voucher_terms_i18n && typeof r.voucher_terms_i18n === 'object' ? r.voucher_terms_i18n as Record<string, string> : null,
   }
 }
 
@@ -67,7 +70,7 @@ export async function voucherPdf(v: VoucherRow, co: VoucherCompany): Promise<Uin
     amount: formatMoney(v.amount, v.currency, v.locale), code: v.code, number: v.number,
     recipient: v.recipient_name, buyer: v.buyer_name, message: v.message,
     validUntil: v.expires_at ? formatDate(v.expires_at, v.locale) : '—',
-    howTo: t('howToText', { company: co.name }), terms: co.terms, contact: co.contact,
+    howTo: t('howToText', { company: co.name }), terms: co.termsI18n?.[v.locale]?.trim() || co.terms, contact: co.contact,
   })
 }
 

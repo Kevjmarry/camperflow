@@ -7083,7 +7083,10 @@
     "online": "online",
     "expiresSoon": "Läuft bald ab",
     "inWidgetAuto": "Wenn Gutscheine aktiv sind, zeigt jedes Buchungs-Widget „Gutschein kaufen“, und Gäste können im Buchungsformular einen Gutscheincode eingeben.",
-    "noMinimum": "Kein Mindestbetrag"
+    "noMinimum": "Kein Mindestbetrag",
+    "termsLang": "Sprache, in der die Bedingungen geschrieben sind",
+    "termsTranslateHelp": "Beim Speichern werden sie in alle Widget-Sprachen übersetzt, damit Gäste sie in ihrer Sprache lesen.",
+    "termsTranslateFailed": "Gespeichert, aber die Bedingungen konnten nicht übersetzt werden. Bitte erneut speichern."
   },
   "voucherPdf": {
     "title": "Gutschein",

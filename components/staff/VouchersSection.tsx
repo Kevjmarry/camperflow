@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
 import { expiresSoon, voucherState, type VoucherState } from '@/lib/vouchers/state'
 import { useConfirm } from "@/components/ui/useConfirm";
+import { locales, localeNames, type Locale } from '@/i18n'
+import { fillTranslations, type I18nText } from '@/lib/i18n/autoTranslate'
 
 // Gift vouchers V1 (migration 181), on Pricing → Vouchers. Settings (on/off, minimum amount,
 // months valid, VAT handling, terms printed on the voucher), then the vouchers sold: create one,
@@ -45,6 +47,9 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
   const [months, setMonths] = useState('12')
   const [vatMode, setVatMode] = useState<'single' | 'multi'>('multi')
   const [terms, setTerms] = useState('')
+  // 224 (Kevin 2026-12-26): the terms in every widget language, translated on save from the language they are written in.
+  const [termsLang, setTermsLang] = useState<Locale>('en')
+  const [termsI18n, setTermsI18n] = useState<I18nText>({})
   const [settingsMsg, setSettingsMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [list, setList] = useState<Voucher[]>([])
   const [used, setUsed] = useState<Record<string, number>>({})
@@ -58,7 +63,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
 
   const load = useCallback(async () => {
     const [{ data: s }, { data: v }, { data: p }] = await Promise.all([
-      supabase.from('company_settings').select('vouchers_enabled, voucher_widget_enabled, voucher_min_amount, voucher_validity_months, voucher_vat_mode, voucher_terms').eq('id', companyId).maybeSingle(),
+      supabase.from('company_settings').select('vouchers_enabled, voucher_widget_enabled, voucher_min_amount, voucher_validity_months, voucher_vat_mode, voucher_terms, voucher_terms_i18n, default_guest_language').eq('id', companyId).maybeSingle(),
       supabase.from('vouchers').select(COLS).eq('company_id', companyId).order('created_at', { ascending: false }).limit(500),
       supabase.from('booking_payments').select('voucher_id, amount').eq('company_id', companyId).eq('kind', 'voucher').neq('status', 'cancelled'),
     ])
@@ -70,6 +75,11 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
       setMonths(String(s.voucher_validity_months ?? 12))
       setVatMode(s.voucher_vat_mode === 'single' ? 'single' : 'multi')
       setTerms(String(s.voucher_terms ?? ''))
+      const i18n = (s.voucher_terms_i18n && typeof s.voucher_terms_i18n === 'object' ? s.voucher_terms_i18n : {}) as I18nText
+      setTermsI18n(i18n)
+      const guest = String(s.default_guest_language ?? '').toLowerCase()
+      const written = locales.find((l) => i18n[l] && i18n[l] === s.voucher_terms)
+      setTermsLang(written ?? ((locales as readonly string[]).includes(guest) ? guest as Locale : 'en'))
     }
     setList(((v ?? []) as Record<string, unknown>[]).map((r) => ({ ...(r as unknown as Voucher), amount: Number(r.amount) })))
     const u: Record<string, number> = {}
@@ -88,12 +98,25 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
     const m = Math.floor(Number(months))
     if ((!noMin && !(min > 0)) || !(m >= 1 && m <= 60)) { setSettingsMsg({ ok: false, text: t('errors.values') }); return }
     setBusy(true); setSettingsMsg(null)
+    const text = terms.trim().slice(0, 2000)
+    // Translate when the text or its language changed, or a language is still missing.
+    let i18n: I18nText | null = null
+    let translateFailed = false
+    if (text) {
+      const fresh = termsI18n[termsLang] !== text || locales.some((l) => !termsI18n[l]?.trim())
+      if (fresh) {
+        const tr = await fillTranslations([{ [termsLang]: text }], termsLang, true)
+        i18n = tr.fields[0]
+        translateFailed = !!tr.error
+      } else i18n = termsI18n
+    }
     const { data, error } = await supabase.from('company_settings')
       .update({ vouchers_enabled: enabled, voucher_widget_enabled: inWidget, voucher_min_amount: noMin ? 0 : Math.round(min * 100) / 100, voucher_validity_months: m,
-                voucher_vat_mode: vatMode, voucher_terms: terms.trim().slice(0, 2000) || null })
+                voucher_vat_mode: vatMode, voucher_terms: text || null, voucher_terms_i18n: i18n })
       .eq('id', companyId).select('id')
     setBusy(false)
-    setSettingsMsg(error || !data?.length ? { ok: false, text: t('errors.save') } : { ok: true, text: t('saved') })
+    if (!error && data?.length) setTermsI18n(i18n ?? {})
+    setSettingsMsg(error || !data?.length ? { ok: false, text: t('errors.save') } : { ok: true, text: translateFailed ? t('termsTranslateFailed') : t('saved') })
   }
 
   const errText = (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`, { min: money(Number(minAmount) || 0) }) : t('errors.failed'))
@@ -174,6 +197,13 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
             <textarea className="input" rows={4} maxLength={2000} value={terms} disabled={disabled}
               onChange={(e) => { setTerms(e.target.value); setSettingsMsg(null) }} placeholder={t('termsPlaceholder')} data-testid="vouchers-terms" />
           </label>
+          <label style={field}>{t('termsLang')}
+            <select className="input" value={termsLang} disabled={disabled} data-testid="vouchers-terms-lang"
+              onChange={(e) => { setTermsLang(e.target.value as Locale); setSettingsMsg(null) }}>
+              {locales.map((l) => <option key={l} value={l}>{localeNames[l]}</option>)}
+            </select>
+          </label>
+          <p className="helper-text" style={{ margin: 0 }} data-testid="vouchers-terms-help">{t('termsTranslateHelp')}</p>
           {isAdmin && (
             <div><button type="button" className="btn btn-secondary" disabled={disabled} onClick={saveSettings} data-testid="vouchers-save">{t('save')}</button></div>
           )}

@@ -17,7 +17,7 @@ const DAY = 86_400_000;
 const BASE = Date.UTC(2096, 0, 1) + (Math.floor(Date.now() / 1024) % 300) * DAY;
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const NO_INSTALL_BANNER = () => { try { localStorage.setItem('camperflow:install-dismissed', '1'); } catch { /* storage blocked */ } };
-const SETTINGS = 'widget_public_enabled, booking_requests_enabled, widget_request_email, widget_show_prices, vouchers_enabled, voucher_widget_enabled, voucher_min_amount, voucher_validity_months, voucher_vat_mode, voucher_terms, payment_iban, payments_enabled';
+const SETTINGS = 'widget_public_enabled, booking_requests_enabled, widget_request_email, widget_show_prices, vouchers_enabled, voucher_widget_enabled, voucher_min_amount, voucher_validity_months, voucher_vat_mode, voucher_terms, voucher_terms_i18n, payment_iban, payments_enabled';
 
 let db: SupabaseClient;
 let anon: SupabaseClient;
@@ -42,7 +42,7 @@ test.beforeAll(async () => {
   expect((await db.from('company_settings').update({
     widget_public_enabled: true, booking_requests_enabled: true, widget_request_email: 'delivered@resend.dev', widget_show_prices: true,
     vouchers_enabled: true, voucher_widget_enabled: false, voucher_min_amount: 100, voucher_validity_months: 12,
-    voucher_vat_mode: 'multi', voucher_terms: 'E2E voucher terms.', payment_iban: rest.payment_iban || IBAN, payments_enabled: false,
+    voucher_vat_mode: 'multi', voucher_terms: 'E2E voucher terms.', voucher_terms_i18n: null, payment_iban: rest.payment_iban || IBAN, payments_enabled: false,
   }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
 
   // A widget van with a base price.
@@ -234,5 +234,35 @@ test('no minimum (223, Kevin 2026-12-26): the tick saves 0; the widget says "Any
     await expect(form.getByTestId('voucher-order-error')).toContainText('Enter an amount');
   } finally {
     await db.from('company_settings').update({ voucher_min_amount: 100 }).eq('id', DEMO_COMPANY_ID);
+  }
+});
+
+test('translated terms (224, Kevin 2026-12-26): written in Slovak, saved, the English widget shows them in English', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+  const settings = page.getByTestId('vouchers-settings');
+  await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+  const sk = `E2E podmienky ${WHO}.`;
+  await settings.getByTestId('vouchers-terms').fill(sk);
+  await settings.getByTestId('vouchers-terms-lang').selectOption('sk');
+  await expect(settings.getByTestId('vouchers-terms-help')).toBeVisible();
+  await settings.getByTestId('vouchers-save').click();
+  await expect(settings.getByTestId('vouchers-settings-msg')).toHaveAttribute('data-ok', 'true', { timeout: 30_000 });
+  try {
+    const s = await db.from('company_settings').select('voucher_terms, voucher_terms_i18n').eq('id', DEMO_COMPANY_ID).single();
+    const i18n = s.data!.voucher_terms_i18n as Record<string, string>;
+    expect(s.data!.voucher_terms).toBe(sk);
+    expect(i18n.sk).toBe(sk);
+    for (const l of ['en', 'de', 'pl', 'cs']) expect(i18n[l], l).toBeTruthy(); // previews translate as "[en] …" (dry run)
+    expect(i18n.en).not.toBe(sk);
+    await page.goto(`/en/widget/${DEMO_COMPANY_ID}?view=voucher`);
+    await expect(page.getByTestId('voucher-order-terms')).toContainText(i18n.en, { timeout: 60_000 });
+    await page.goto(`/sk/widget/${DEMO_COMPANY_ID}?view=voucher`);
+    await expect(page.getByTestId('voucher-order-terms')).toContainText(sk, { timeout: 60_000 });
+    // Back in the staff screen the language is remembered.
+    await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+    await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+    await expect(settings.getByTestId('vouchers-terms-lang')).toHaveValue('sk');
+  } finally {
+    await db.from('company_settings').update({ voucher_terms: 'E2E voucher terms.', voucher_terms_i18n: null }).eq('id', DEMO_COMPANY_ID);
   }
 });

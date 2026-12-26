@@ -814,7 +814,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                   <span>
                     <span style={{ fontWeight: 500 }}>{localName(p.name_i18n, locale)}</span>
                     {pkgPrice && <span data-testid={`package-price-${p.id}`} style={{ fontSize: 13, color: '#374151' }}> · {pkgPrice}</span>}
-                    {perks && <span style={{ display: 'block', fontSize: 13, color: '#666' }}>{perks}</span>}
+                    {perks && <span data-testid={`package-desc-${p.id}`} style={{ display: 'block', fontSize: 13, color: '#666', whiteSpace: 'pre-line' }}>{perks}</span>}
                     {/* Kevin 2026-12-25: with a "What's included" panel the contents are not listed a third time. */}
                     {items.length > 0 && !hasPanel && (
                       <span data-testid={`package-includes-${p.id}`} style={{ display: 'block', fontSize: 12, color: '#666' }}>{t('request.packageIncludes', { items: items.join(', ') })}</span>
@@ -914,7 +914,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                         {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 40, `included-free-photo-${x.catalog_extra_id}`, 'contain')}
                         <span style={{ flex: 1, minWidth: 0 }}>
                           {tickable ? <label htmlFor={`wf-incfree-${x.catalog_extra_id}`} style={{ cursor: x.required ? 'default' : 'pointer' }}>{extraNames[x.catalog_extra_id]}</label> : extraNames[x.catalog_extra_id]}
-                          {desc && <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{desc}</span>}
+                          {desc && <span style={{ display: 'block', fontSize: 12, color: '#666', whiteSpace: 'pre-line' }}>{desc}</span>}
                           {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
                         </span>
                         {tickable && <input id={`wf-incfree-${x.catalog_extra_id}`} data-testid={`included-free-tick-${x.catalog_extra_id}`} type="checkbox"
@@ -947,7 +947,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                         {extraNames[x.catalog_extra_id]}
                         {extraPriceShown(x) && <span data-testid={`extra-price-${x.catalog_extra_id}`} style={{ fontSize: 13, color: '#374151' }}> · {extraPriceShown(x)}</span>}
                         {x.per_person && <span style={{ fontSize: 12, color: '#666' }}> · {t('request.perGuest')}</span>}
-                        {desc && <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{desc}</span>}
+                        {desc && <span style={{ display: 'block', fontSize: 12, color: '#666', whiteSpace: 'pre-line' }}>{desc}</span>}
                         {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
                         {gallery(`gx:${x.catalog_extra_id}`, x.gallery, `extra-gallery-${x.catalog_extra_id}`)}
                         {inc > 0 && chosenPackageRow && (

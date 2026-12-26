@@ -7083,7 +7083,10 @@
     "online": "online",
     "expiresSoon": "Čoskoro vyprší",
     "inWidgetAuto": "Keď sú poukazy zapnuté, každý rezervačný widget zobrazí „Kúpiť darčekový poukaz“ a hostia môžu zadať kód poukazu v rezervačnom formulári.",
-    "noMinimum": "Bez minima"
+    "noMinimum": "Bez minima",
+    "termsLang": "Jazyk, v ktorom sú podmienky napísané",
+    "termsTranslateHelp": "Pri uložení ich preložíme do všetkých jazykov widgetu, aby ich hostia čítali vo svojom jazyku.",
+    "termsTranslateFailed": "Uložené, ale podmienky sa nepodarilo preložiť. Uložte znova."
   },
   "voucherPdf": {
     "title": "Darčekový poukaz",

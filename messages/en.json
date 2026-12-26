@@ -7083,7 +7083,10 @@
     "online": "online",
     "expiresSoon": "Expires soon",
     "inWidgetAuto": "With vouchers on, every booking widget shows “Buy a gift voucher”, and guests can type a voucher code in the booking form.",
-    "noMinimum": "No minimum"
+    "noMinimum": "No minimum",
+    "termsLang": "Language these terms are written in",
+    "termsTranslateHelp": "Saving translates them into every widget language, so guests read them in their own language.",
+    "termsTranslateFailed": "Saved, but the terms couldn't be translated. Save again to retry."
   },
   "voucherPdf": {
     "title": "Gift voucher",

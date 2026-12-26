@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
       const co: VoucherCompany = {
         name: pay.company_name ?? '', logoUrl: null, accent: null, replyTo: pay.reply_to ?? null, invoiceEmail: null,
         iban: String(pay.iban ?? '').trim(), bic: String(pay.bic ?? '').trim(), accountName: pay.account_name ?? pay.company_name ?? '',
-        terms: null, contact: pay.reply_to ?? null,
+        terms: null, contact: pay.reply_to ?? null, termsI18n: null,
       }
       if (pay.card) cardUrl = voucherCardUrl(process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin, res.voucher.id)
       // Guest messages (203): the company's own text, or no e-mail when it switched this one off.

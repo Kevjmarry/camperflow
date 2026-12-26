@@ -323,8 +323,11 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   }
 
   // Gift vouchers (migration 182): NULL unless the company sells vouchers in the widget.
+  // 224: the terms in the guest's language when translated, else as the company wrote them.
+  const voucherI18n = (voucherRaw as { terms_i18n?: Record<string, string> | null } | null)?.terms_i18n ?? null;
   const voucherOptions: VoucherOptions | null = voucherRaw
-    ? { ...(voucherRaw as VoucherOptions), min: Number((voucherRaw as VoucherOptions).min), months: Number((voucherRaw as VoucherOptions).months) }
+    ? { ...(voucherRaw as VoucherOptions), min: Number((voucherRaw as VoucherOptions).min), months: Number((voucherRaw as VoucherOptions).months),
+        terms: voucherI18n?.[locale]?.trim() || (voucherRaw as VoucherOptions).terms }
     : null;
   if (voucherOptions && requestOptions) requestOptions = { ...requestOptions, vouchers: true };
 

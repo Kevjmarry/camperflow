@@ -7083,7 +7083,10 @@
     "online": "online",
     "expiresSoon": "Wkrótce wygasa",
     "inWidgetAuto": "Gdy bony są włączone, każdy widżet rezerwacji pokazuje „Kup bon podarunkowy”, a goście mogą wpisać kod bonu w formularzu rezerwacji.",
-    "noMinimum": "Bez minimum"
+    "noMinimum": "Bez minimum",
+    "termsLang": "Język, w którym napisano warunki",
+    "termsTranslateHelp": "Przy zapisie tłumaczymy je na wszystkie języki widżetu, aby goście czytali je w swoim języku.",
+    "termsTranslateFailed": "Zapisano, ale nie udało się przetłumaczyć warunków. Zapisz ponownie."
   },
   "voucherPdf": {
     "title": "Bon podarunkowy",
