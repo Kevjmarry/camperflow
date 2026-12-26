@@ -50,7 +50,9 @@ test('the booking page shows every card, with far fewer database calls', async (
   await expect(page.getByTestId('booking-actions')).toBeVisible({ timeout: 60_000 });
   // The cards that now use the page's data still appear.
   await expect(page.getByTestId('booking-agreed-price')).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByTestId('booking-payments')).toBeVisible({ timeout: 30_000 });
+  // Payments box shows only when the company has payments or vouchers on (Demo B has them off).
+  const { data: s } = await db.from('company_settings').select('payments_enabled, vouchers_enabled').eq('company_id', DEMO_COMPANY_ID).maybeSingle();
+  if (s?.payments_enabled || s?.vouchers_enabled) await expect(page.getByTestId('booking-payments')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('renter-details')).toBeAttached({ timeout: 30_000 });
   await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => { /* long polling */ });
   const counts = calls.reduce<Record<string, number>>((m, c) => { m[c] = (m[c] ?? 0) + 1; return m; }, {});
