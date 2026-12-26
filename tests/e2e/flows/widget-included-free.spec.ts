@@ -148,3 +148,10 @@ test('a device left out of the chosen package shows only in the package choices,
   await page.locator('#wf-package-none').check();
   await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toContainText(`Only in E2E-INCFREE-pkg-${RUN}`);
 });
+
+test('staff Pricing: a free item that needs approval sits under "Guests can add", not "Included free"', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/pricing`);
+  await expect(page.getByTestId('extras-box-paid').locator(`[data-extra-id="${freeAsk}"]`)).toHaveCount(1, { timeout: 60_000 });
+  await expect(page.getByTestId('extras-box-free').locator(`[data-extra-id="${freeAsk}"]`)).toHaveCount(0);
+  await expect(page.getByTestId('extras-box-free').locator(`[data-extra-id="${freeItem}"]`)).toHaveCount(1);
+});
