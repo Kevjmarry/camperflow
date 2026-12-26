@@ -7972,7 +7972,9 @@
     "companyFinding": "Hledáme…",
     "companyFound": "Vyplněno z obchodního rejstříku. Zkontrolujte prosím údaje.",
     "companyNotFound": "Toto IČO jsme nenašli. Napište prosím údaje.",
-    "icoInvalid": "IČO má 8 číslic."
+    "icoInvalid": "IČO má 8 číslic.",
+    "companyHitLine": "IČO {ico} · {city}",
+    "companySearchHelp": "Napište název firmy a vyberte ji ze seznamu, nebo zadejte 8místné IČO. Zbytek doplníme."
   },
   "settingsSearch": {
     "open": "Hledat nastavení",

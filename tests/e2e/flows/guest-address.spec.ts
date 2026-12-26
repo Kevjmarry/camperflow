@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID, E2E_BOOKING_PREFIX } from '../fixtures/demo-guard';
 import { demoTermsId } from '../fixtures/terms';
-import { parsePhoton, parseAres, parseRpo, countryFromPhone, cleanIco, cleanAddress, looksLikePostcode } from '../../../lib/address/lookup';
+import { parsePhoton, parseAres, parseRpo, parseRpoList, parseAresList, countryFromPhone, cleanIco, cleanAddress, looksLikePostcode } from '../../../lib/address/lookup';
 
 // Guest address (migration 218): the booking form asks every guest for an address. One search box
 // (postcode or street → pick from the list; Photon via /api/widget/address) fills the fields; a
@@ -112,8 +112,12 @@ test('widget: the address search fills the fields; a company fills from its IČO
       { street: 'Zámocká 1', postal_code: '811 01', city: 'Bratislava', country: 'Slovensko', countrycode: 'SK', label: 'Zámocká 1, 811 01 Bratislava, Slovensko' },
     ] } });
   });
+  const SLOVNAFT = { name: 'SLOVNAFT, a.s.', ico: '31322832', dic: '', street: 'Vlčie hrdlo 1', postal_code: '824 12', city: 'Bratislava', country: 'Slovenská republika' };
   await page.route('**/api/widget/company?**', async (route) => {
-    const ico = new URL(route.request().url()).searchParams.get('ico');
+    const sp = new URL(route.request().url()).searchParams;
+    // 2026-12-26: search by name gives a list to pick from.
+    if (sp.get('q')) return route.fulfill({ json: { companies: /slovn/i.test(sp.get('q')!) ? [SLOVNAFT, { ...SLOVNAFT, name: 'SLOVNAFT TRADE s.r.o.', ico: '12345678', city: 'Žilina' }] : [] } });
+    const ico = sp.get('ico');
     if (ico !== '31322832') return route.fulfill({ status: 404, json: { error: 'not_found' } });
     await route.fulfill({ json: { company: { name: 'SLOVNAFT, a.s.', ico: '31322832', dic: '', street: 'Vlčie hrdlo 1', postal_code: '824 12', city: 'Bratislava', country: 'Slovenská republika' } } });
   });
@@ -157,16 +161,22 @@ test('widget: the address search fills the fields; a company fills from its IČO
   await expect(page.getByTestId('wf-address-street')).toHaveValue('Zámocká 1');
   expect(asked).toContain('811 01');
 
-  // Booking for a company: an unknown IČO says so; a known one fills the name and the address.
+  // Booking for a company (2026-12-26): no button. A full unknown IČO says so by itself; the name
+  // finds the company in a list, and picking it fills the IČO and the address.
   await page.getByTestId('wf-for-company').check();
   await expect(page.getByTestId('wf-address')).toContainText('Company address');
+  await expect(page.getByTestId('wf-company-find')).toHaveCount(0);
   await page.getByTestId('wf-company-ico').fill('99999999');
-  await page.getByTestId('wf-company-find').click();
   await expect(page.getByTestId('wf-company-find-status')).toHaveAttribute('data-state', 'not_found');
-  await page.getByTestId('wf-company-ico').fill('31322832');
-  await page.getByTestId('wf-company-find').click();
+  await page.getByTestId('wf-company-ico').fill('');
+  await page.getByTestId('wf-company-name').fill('Slovn');
+  await expect(page.getByTestId('wf-company-hit')).toHaveCount(2);
+  await expect(page.getByTestId('wf-company-hit').first()).toContainText('31322832');
+  await page.getByTestId('wf-company-hit').first().click();
+  await expect(page.getByTestId('wf-company-hits')).toHaveCount(0);
   await expect(page.getByTestId('wf-company-find-status')).toHaveAttribute('data-state', 'found');
   await expect(page.getByTestId('wf-company-name')).toHaveValue('SLOVNAFT, a.s.');
+  await expect(page.getByTestId('wf-company-ico')).toHaveValue('31322832');
   await expect(page.getByTestId('wf-address-street')).toHaveValue('Vlčie hrdlo 1');
   await expect(page.getByTestId('wf-address-postal')).toHaveValue('824 12');
 
@@ -229,4 +239,15 @@ test('staff New booking: the same address search, optional', async ({ page }) =>
   await expect(page.getByTestId('new-booking-address-city')).toHaveValue('Košice');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test('company search by name: SK keeps only current names with the words; CZ list parsed', () => {
+  const sk = parseRpoList({ results: [
+    { identifiers: [{ value: '31385940' }], fullNames: [{ value: 'SLOVNAFT SERVIS spol. s r.o', validTo: '2002-12-15' }, { value: 'SENES, spol. s r.o.' }], addresses: [{ street: 'Vlčie hrdlo', regNumber: 0, postalCodes: ['82410'], municipality: { value: 'Bratislava' } }] },
+    { identifiers: [{ value: '31322832' }], fullNames: [{ value: 'SLOVNAFT, a.s.' }], addresses: [{ street: 'Vlčie hrdlo', buildingNumber: '1', postalCodes: ['82412'], municipality: { value: 'Bratislava' } }] },
+  ] }, 'slovnaft');
+  expect(sk.map((h) => h.ico)).toEqual(['31322832']); // the old name only: left out
+  expect(sk[0]).toMatchObject({ name: 'SLOVNAFT, a.s.', street: 'Vlčie hrdlo 1', postal_code: '824 12', city: 'Bratislava' });
+  const cz = parseAresList({ ekonomickeSubjekty: [{ ico: '00177041', obchodniJmeno: 'Škoda Auto a.s.', dic: 'CZ00177041', sidlo: { nazevUlice: 'tř. Václava Klementa', cisloDomovni: 869, psc: 29301, nazevObce: 'Mladá Boleslav', nazevStatu: 'Česká republika' } }] });
+  expect(cz[0]).toMatchObject({ ico: '00177041', name: 'Škoda Auto a.s.', dic: 'CZ00177041', postal_code: '293 01', city: 'Mladá Boleslav' });
 });

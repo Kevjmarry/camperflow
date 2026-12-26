@@ -7972,7 +7972,9 @@
     "companyFinding": "Looking up…",
     "companyFound": "Filled in from the business register. Please check the details.",
     "companyNotFound": "We couldn't find this company ID. Please type the details in.",
-    "icoInvalid": "The company ID has 8 digits."
+    "icoInvalid": "The company ID has 8 digits.",
+    "companyHitLine": "Company ID {ico} · {city}",
+    "companySearchHelp": "Type the company name and pick it from the list, or type its 8-digit company ID. We fill in the rest."
   },
   "settingsSearch": {
     "open": "Search settings",

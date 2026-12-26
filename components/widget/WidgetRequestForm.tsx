@@ -116,6 +116,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // Guest address (218): everyone; for a company booking, the company's registered address.
   const [address, setAddress] = useState<AddressParts>(EMPTY_ADDRESS)
   const [icoState, setIcoState] = useState<'' | 'finding' | 'found' | 'not_found' | 'invalid'>('')
+  // 2026-12-26: find the company by name (dropdown from the SK/CZ registers) instead of a button.
+  const [coHits, setCoHits] = useState<CompanyHit[]>([])
+  const [coOpen, setCoOpen] = useState(false)
+  const [coActive, setCoActive] = useState(-1)
+  const coPicked = useRef('')
   const [website, setWebsite] = useState('') // honeypot: people never see or fill this
   const [termsAccepted, setTermsAccepted] = useState(false) // T&C (migration 105): never pre-ticked
   const [submitting, setSubmitting] = useState(false)
@@ -394,7 +399,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       && (x.per_person || x.required || x.max_quantity <= 1))
       // Kevin 2026-12-26: an extra that needs something only a package has (e.g. Starlink unlimited data
       // needs Starlink) shows only while that part is booked.
-      && !(x.requires ?? []).some((r) => pkgOnlyIds.has(r) && !booked.has(r))) }))
+      && !(x.requires ?? []).some((r) => pkgOnlyIds.has(r) && !booked.has(r)))
+      // Kevin 2026-12-26: extras with a photo sit together, before the ones without (order kept otherwise).
+      .sort((p, q) => (q.photo_path ? 1 : 0) - (p.photo_path ? 1 : 0)) }))
     .filter((g) => g.items.length > 0)
 
   // Equipment availability (migration 116), checked straight against the database as anon:
@@ -509,20 +516,50 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   }
 
   // Guest address (218): the company's name and registered address from its IČO (SK RPO / CZ ARES).
-  const findCompany = async () => {
-    const ico = cleanIco(company.ico)
-    if (!ico) { setIcoState('invalid'); return }
-    setIcoState('finding')
-    try {
-      const res = await fetch(`/api/widget/company?ico=${ico}&cc=${countryFromPhone(phone)}`)
-      const data = await res.json().catch(() => ({}))
-      const c = data.company as CompanyHit | undefined
-      if (!res.ok || !c) { setIcoState('not_found'); return }
-      setCompany(prev => ({ ...prev, name: c.name, ico: c.ico, dic: prev.dic || c.dic }))
-      setAddress({ street: c.street, postal_code: c.postal_code, city: c.city, country: c.country })
-      setIcoState('found')
-    } catch { setIcoState('not_found') }
+  const pickCompany = (c: CompanyHit) => {
+    coPicked.current = c.ico
+    setCompany(prev => ({ ...prev, name: c.name, ico: c.ico, dic: c.dic || prev.dic }))
+    setAddress({ street: c.street, postal_code: c.postal_code, city: c.city, country: c.country })
+    setIcoState('found'); setCoOpen(false); setCoHits([]); setCoActive(-1)
   }
+  // Name typed (3+ letters): matching companies from the registers, after a short pause.
+  useEffect(() => {
+    if (!forCompany) return
+    const q = company.name.trim()
+    if (q.length < 3 || coPicked.current) { setCoHits([]); return }
+    let stale = false
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/widget/company?q=${encodeURIComponent(q)}&cc=${countryFromPhone(phone)}`)
+        const data = await res.json().catch(() => ({}))
+        if (stale) return
+        setCoHits(Array.isArray(data.companies) ? data.companies as CompanyHit[] : [])
+        setCoActive(-1)
+      } catch { if (!stale) setCoHits([]) }
+    }, 400)
+    return () => { stale = true; clearTimeout(timer) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- phone only picks the register order
+  }, [company.name, forCompany])
+  // A full IČO typed: looked up by itself (no button).
+  useEffect(() => {
+    if (!forCompany) return
+    const ico = cleanIco(company.ico)
+    if (!ico || ico.length !== 8 || company.ico.replace(/\s+/g, '').length < 8 || ico === coPicked.current) { if (icoState === 'not_found') setIcoState(''); return }
+    let stale = false
+    const timer = setTimeout(async () => {
+      setIcoState('finding')
+      try {
+        const res = await fetch(`/api/widget/company?ico=${ico}&cc=${countryFromPhone(phone)}`)
+        const data = await res.json().catch(() => ({}))
+        if (stale) return
+        const c = data.company as CompanyHit | undefined
+        if (!res.ok || !c) { setIcoState('not_found'); return }
+        pickCompany(c)
+      } catch { if (!stale) setIcoState('not_found') }
+    }, 500)
+    return () => { stale = true; clearTimeout(timer) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the IČO changes
+  }, [company.ico, forCompany])
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -1026,8 +1063,36 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         <div data-testid="wf-company" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
           <div style={{ gridColumn: '1 / -1' }}>
             <label htmlFor="wf-company-name" style={LABEL_STYLE}>{t('request.company.name')} <span style={{ color: '#ef4444' }}>*</span></label>
-            <input id="wf-company-name" data-testid="wf-company-name" type="text" value={company.name} maxLength={200} autoComplete="organization"
-              onChange={e => setCompany(c => ({ ...c, name: e.target.value }))} style={INPUT_STYLE} />
+            <div style={{ position: 'relative' }}>
+              <input id="wf-company-name" data-testid="wf-company-name" type="text" value={company.name} maxLength={200} autoComplete="off"
+                role="combobox" aria-expanded={coOpen && coHits.length > 0} aria-controls="wf-company-hits" aria-autocomplete="list"
+                aria-activedescendant={coActive >= 0 ? `wf-company-hit-${coActive}` : undefined}
+                onChange={e => { coPicked.current = ''; setIcoState(''); setCompany(c => ({ ...c, name: e.target.value })); setCoOpen(true) }}
+                onFocus={() => setCoOpen(true)}
+                onBlur={() => setTimeout(() => setCoOpen(false), 150)}
+                onKeyDown={(e) => {
+                  if (!coOpen || coHits.length === 0) return
+                  if (e.key === 'ArrowDown') { e.preventDefault(); setCoActive(i => Math.min(coHits.length - 1, i + 1)) }
+                  else if (e.key === 'ArrowUp') { e.preventDefault(); setCoActive(i => Math.max(0, i - 1)) }
+                  else if (e.key === 'Enter' && coActive >= 0) { e.preventDefault(); pickCompany(coHits[coActive]) }
+                  else if (e.key === 'Escape') setCoOpen(false)
+                }}
+                style={INPUT_STYLE} />
+              {coOpen && coHits.length > 0 && (
+                <ul id="wf-company-hits" role="listbox" data-testid="wf-company-hits" style={{ position: 'absolute', zIndex: 20, left: 0, right: 0, top: '100%', margin: '4px 0 0', padding: 4, listStyle: 'none',
+                  background: '#fff', border: '1px solid #d1d5db', borderRadius: 8, boxShadow: '0 6px 20px rgb(0 0 0 / 0.12)', maxHeight: 300, overflowY: 'auto' }}>
+                  {coHits.map((c, i) => (
+                    <li key={c.ico} id={`wf-company-hit-${i}`} role="option" aria-selected={i === coActive} data-testid="wf-company-hit"
+                      onMouseDown={(e) => { e.preventDefault(); pickCompany(c) }}
+                      style={{ padding: '10px 10px', minHeight: 44, borderRadius: 6, cursor: 'pointer', background: i === coActive ? '#f3f4f6' : 'transparent', fontSize: 14 }}>
+                      <span style={{ display: 'block', fontWeight: 600, color: '#111827' }}>{c.name}</span>
+                      <span style={{ display: 'block', fontSize: 12, color: '#6b7280' }}>{tAddr('companyHitLine', { ico: c.ico, city: c.city || c.country })}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <span style={{ display: 'block', fontSize: 12, marginTop: 4, color: '#6b7280' }}>{tAddr('companySearchHelp')}</span>
           </div>
           {(['ico', 'dic', 'ic_dph'] as const).map((k) => (
             <div key={k} style={{ minWidth: 0 }}>
@@ -1036,12 +1101,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 onChange={e => setCompany(c => ({ ...c, [k]: e.target.value }))} style={INPUT_STYLE} />
             </div>
           ))}
-          {/* 218: name and registered address from the business register. */}
+          {/* 218: name and registered address from the business register (2026-12-26: by name or a full IČO, no button). */}
           <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" data-testid="wf-company-find" onClick={findCompany} disabled={icoState === 'finding' || !company.ico.trim()}
-              style={{ padding: '8px 14px', minHeight: 40, borderRadius: 8, border: `1px solid ${primaryColor}`, background: '#fff', color: '#111827', fontSize: 13, fontWeight: 600, cursor: 'pointer', opacity: !company.ico.trim() ? 0.6 : 1 }}>
-              {icoState === 'finding' ? tAddr('companyFinding') : tAddr('companyFind')}
-            </button>
+            {icoState === 'finding' && <span data-testid="wf-company-finding" style={{ fontSize: 12, color: '#6b7280' }}>{tAddr('companyFinding')}</span>}
             {icoState && icoState !== 'finding' && (
               <span data-testid="wf-company-find-status" data-state={icoState} aria-live="polite"
                 style={{ fontSize: 12, color: icoState === 'found' ? '#15803d' : '#b91c1c' }}>

@@ -7972,7 +7972,9 @@
     "companyFinding": "Szukamy…",
     "companyFound": "Uzupełniono z rejestru firm. Sprawdź dane.",
     "companyNotFound": "Nie znaleźliśmy tego numeru firmy. Wpisz dane ręcznie.",
-    "icoInvalid": "Numer firmy (IČO) ma 8 cyfr."
+    "icoInvalid": "Numer firmy (IČO) ma 8 cyfr.",
+    "companyHitLine": "Numer firmy (IČO) {ico} · {city}",
+    "companySearchHelp": "Wpisz nazwę firmy i wybierz ją z listy albo wpisz 8-cyfrowy numer firmy (IČO). Resztę uzupełnimy."
   },
   "settingsSearch": {
     "open": "Szukaj ustawień",
