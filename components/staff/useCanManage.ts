@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
+import { getStaffProfileShared, getUserShared } from '@/lib/supabase/staffMe'
 
 // Whether the signed-in staff member is a manager (admin role or can_manage). Used only to decide
 // which menu links to show; the pages and the database enforce the real permissions.
@@ -11,11 +11,11 @@ import { createClient } from '@/lib/supabase/client'
 let shared: { at: number; answer: Promise<boolean> } | null = null
 function askCanManage(): Promise<boolean> {
   if (shared && Date.now() - shared.at < 15_000) return shared.answer
-  const supabase = createClient()
+  // Speed (Kevin 2026-12-25): the user and profile come from the shell's shared answer (lib/supabase/staffMe).
   const answer = (async () => {
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getUserShared()
     if (!user) return false
-    const { data } = await supabase.from('staff_profiles').select('role, can_manage').eq('auth_user_id', user.id).maybeSingle()
+    const { data } = await getStaffProfileShared(user.id)
     return !!data && (data.role === 'admin' || data.can_manage === true)
   })()
   answer.catch(() => { shared = null })

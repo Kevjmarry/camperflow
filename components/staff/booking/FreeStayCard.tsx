@@ -9,8 +9,10 @@ import { createClient } from '@/lib/supabase/client'
 // payment goes out by itself. A manager may set a reduced price and add payments by hand; other
 // staff only a deposit, asked for only when "Ask for the deposit" is on. Managers switch it.
 
-export default function FreeStayCard({ companyId, bookingId, canEdit, onChange }: {
+export default function FreeStayCard({ companyId, bookingId, canEdit, onChange, initial }: {
   companyId: string; bookingId: string; canEdit: boolean; onChange: (free: boolean) => void
+  /** Speed (Kevin 2026-12-25): the booking row the page already has; without it the card reads it. */
+  initial?: { free_stay?: boolean | null; free_stay_deposit?: boolean | null }
 }) {
   const t = useTranslations('bookingFreeStay')
   const supabase = useMemo(() => createClient(), [])
@@ -23,6 +25,15 @@ export default function FreeStayCard({ companyId, bookingId, canEdit, onChange }
 
   useEffect(() => {
     let alive = true
+    if (initial) {
+      Promise.resolve().then(() => {
+        if (!alive) return
+        setFree(initial.free_stay === true)
+        setDeposit(initial.free_stay_deposit === true)
+        changed.current(initial.free_stay === true)
+      })
+      return () => { alive = false }
+    }
     supabase.from('bookings').select('free_stay, free_stay_deposit').eq('id', bookingId).eq('company_id', companyId).maybeSingle()
       .then(({ data }) => {
         if (!alive || !data) return
@@ -31,6 +42,7 @@ export default function FreeStayCard({ companyId, bookingId, canEdit, onChange }
         changed.current(data.free_stay === true)
       })
     return () => { alive = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the page's row is for the first load only
   }, [supabase, companyId, bookingId])
 
   const save = async (patch: { free_stay?: boolean; free_stay_deposit?: boolean }) => {

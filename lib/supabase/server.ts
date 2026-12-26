@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
+import { requestOnce } from '@/lib/server/requestOnce';
 
 /**
  * Create a Supabase client for use in Server Components, Server Actions, and Route Handlers
@@ -36,8 +37,9 @@ async function rawClient() {
 
 // Speed (Kevin 2026-12-24): a page render made up to ~10 login checks (each loader asks again).
 // Within one server render they now share one answer (React cache); in route handlers and server
-// actions cache() does nothing, so every call still checks for itself.
-const userOnce = cache(async () => (await rawClient()).auth.getUser());
+// actions cache() does nothing, so every call still checks for itself, unless the route wraps its
+// work in withRequestOnce() (2026-12-25: /api/staff/ops-snapshot), then it is checked once.
+const userOnce = cache(() => requestOnce('auth:getUser', async () => (await rawClient()).auth.getUser()));
 
 /**
  * Create a Supabase client for use in Server Components, Server Actions, and Route Handlers

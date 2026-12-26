@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { withRequestOnce } from '@/lib/server/requestOnce'
 import { getOpsPickupsToday } from '@/lib/staff/operations/getOpsPickupsToday'
 import { getOpsUpcomingPickups } from '@/lib/staff/operations/getOpsUpcomingPickups'
 import { getOpsUpcomingReturns } from '@/lib/staff/operations/getOpsUpcomingReturns'
@@ -9,7 +10,12 @@ import { getOpsBlockedVehicles } from '@/lib/staff/operations/getOpsBlockedVehic
 import { getOpsOnRentNow } from '@/lib/staff/operations/getOpsOnRentNow'
 import { getOpsBookingTimeline } from '@/lib/staff/operations/getOpsBookingTimeline'
 
+// Speed (Kevin 2026-12-25): the 8 loaders share one sign-in check, company, date and time zone.
 export async function GET() {
+  return withRequestOnce(snapshot)
+}
+
+async function snapshot() {
   const supabase = await createClient()
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) {

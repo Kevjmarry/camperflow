@@ -27,8 +27,11 @@ const box: React.CSSProperties = { padding: 'var(--space-4)', display: 'flex', f
 const muted: React.CSSProperties = { fontSize: 13, color: 'rgb(var(--muted))', margin: 0 }
 const row: React.CSSProperties = { display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }
 
-export default function PaymentsBox({ bookingId, companyId, canManage, bookingStatus }: {
+export default function PaymentsBox({ bookingId, companyId, canManage, bookingStatus, preload }: {
   bookingId: string; companyId: string; canManage: boolean; bookingStatus: string
+  /** Speed (Kevin 2026-12-25): the company settings row and booking number the page already read, for
+   *  the first load (the payments are always read here; after a change everything is read again). */
+  preload?: { settings: Record<string, unknown>; bookingNumber: string | null }
 }) {
   const t = useTranslations('bookingPayments')
   const [confirmDialog, askConfirm] = useConfirm()
@@ -60,10 +63,15 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   useEffect(() => {
     let alive = true
     void (async () => {
+      const first = version === 0 ? preload : undefined
       const [{ data: p }, { data: s }, { data: bk }] = await Promise.all([
         supabase.from('booking_payments').select('*').eq('booking_id', bookingId).eq('company_id', companyId).order('created_at'),
-        supabase.from('company_settings').select('payments_enabled, payment_own_invoice, vouchers_enabled, booking_currency, payment_iban, payment_bic, payment_account_name, name').eq('id', companyId).maybeSingle(),
-        supabase.from('bookings').select('booking_number').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
+        first
+          ? Promise.resolve({ data: first.settings })
+          : supabase.from('company_settings').select('payments_enabled, payment_own_invoice, vouchers_enabled, booking_currency, payment_iban, payment_bic, payment_account_name, name').eq('id', companyId).maybeSingle(),
+        first
+          ? Promise.resolve({ data: { booking_number: first.bookingNumber } })
+          : supabase.from('bookings').select('booking_number').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
       ])
       if (!alive) return
       setPays(((p ?? []) as Record<string, unknown>[]).map((r) => ({ ...(r as unknown as Pay), amount: Number(r.amount), paid_amount: Number(r.paid_amount), refunded_amount: r.refunded_amount == null ? null : Number(r.refunded_amount) })))
@@ -76,6 +84,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
       setToday(new Date().toLocaleDateString('en-CA'))
     })()
     return () => { alive = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the page's data is for the first load only
   }, [supabase, bookingId, companyId, version])
 
   const money = (n: number, cur: string) => formatMoney(n, cur, lang)

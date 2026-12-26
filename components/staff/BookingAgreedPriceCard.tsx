@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
-import { loadEarnings, BOOKING_TOTAL_CHANGED, type EarningRow } from '@/lib/finance/bookingTotal'
+import { BOOKING_TOTAL_CHANGED, type EarningRow } from '@/lib/finance/bookingTotal'
 
 // Agreed price (migration 157): the price staff agreed with the guest for the whole booking.
 // Shown next to what CamperFlow would otherwise count (the same rule as the contract and the
@@ -35,9 +35,13 @@ export default function BookingAgreedPriceCard({ companyId, bookingId, canEdit }
 
   useEffect(() => {
     let alive = true
-    loadEarnings(supabase, companyId, '', '', bookingId).then((e) => {
+    // Speed (Kevin 2026-12-25): one call; the server works the same total out (loadEarnings for this booking).
+    fetch(`/api/staff/bookings/${bookingId}/price`, { cache: 'no-store' }).then(async (res) => {
+      if (!res.ok) throw new Error(String(res.status))
+      return (await res.json()) as { currency: string; row: EarningRow | null }
+    }).then((e) => {
       if (!alive) return
-      const r = e.rows[0] ?? null
+      const r = e.row ?? null
       setCurrency(e.currency)
       setRow(r)
       setValue(r?.source === 'agreed' && r.amount != null ? String(r.amount) : '')
