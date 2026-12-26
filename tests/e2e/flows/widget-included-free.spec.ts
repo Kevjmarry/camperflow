@@ -125,7 +125,7 @@ test('needs approval: price 0 says "price on request" only; set as Free says "Fr
   // Set as Free + needs approval: an extra to ask for, not in the included box, not ticked.
   const ask = page.getByTestId(`extra-row-${freeAsk}`);
   await expect(ask).toContainText(`E2E-INCFREE-station-${RUN}`);
-  await expect(page.getByTestId(`extra-price-${freeAsk}`)).toHaveText('Free · on request');
+  await expect(page.getByTestId(`extra-price-${freeAsk}`)).toHaveText(/^\s*(·\s*)?Free · on request$/); // after the name's " · "
   await expect(ask.getByTestId('extra-on-request')).toHaveCount(0); // said once, not twice
   await expect(page.getByTestId(`included-free-${freeAsk}`)).toHaveCount(0);
   await expect(page.getByTestId(`extra-qty-${freeAsk}`)).not.toBeChecked();

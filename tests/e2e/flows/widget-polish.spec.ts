@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { widgetEmbedSnippet } from '../../../lib/widget/embedSnippet';
+import { ensureBaseRates, removeRates } from '../fixtures/widget-rates';
 
 // Widget polish (Kevin 2026-12-26, Cowork EpicVans device check):
 // 1. Readable colours: text on the brand colour turns dark or white, whichever reads (Epic gold
@@ -21,6 +22,7 @@ const d = (offset: number) => new Date(BASE + offset * 86_400_000).toISOString()
 
 let db: SupabaseClient;
 let vehicleId = '';
+let seededRates: string[] = [];
 let original: { widget_public_enabled: boolean; booking_requests_enabled: boolean } | null = null;
 
 test.beforeAll(async () => {
@@ -33,9 +35,11 @@ test.beforeAll(async () => {
   if (listed.length) vq = vq.in('id', listed);
   vehicleId = (await vq).data![0].id as string;
   expect((await db.from('company_settings').update({ widget_public_enabled: true, booking_requests_enabled: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  seededRates = await ensureBaseRates(db); // Demo B has no prices: no estimate without them
 });
 
 test.afterAll(async () => {
+  if (db) await removeRates(db, seededRates);
   if (db && original) await db.from('company_settings').update(original).eq('id', DEMO_COMPANY_ID);
 });
 

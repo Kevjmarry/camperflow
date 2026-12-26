@@ -2,6 +2,7 @@ import { test, expect, type Page, type Locator } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { freeRun } from '../fixtures/widget-days';
+import { ensureBaseRates, removeRates } from '../fixtures/widget-rates';
 
 // Widget layout polish (Kevin 2026-12-26):
 // 1. The month arrows never move: "× Clear dates" has its own spot, so a second click where "Later"
@@ -20,6 +21,7 @@ test.describe.configure({ mode: 'serial' });
 
 let db: SupabaseClient;
 let original: { widget_public_enabled: boolean } | null = null;
+let seededRates: string[] = [];
 
 test.beforeAll(async () => {
   db = (await demoStaffClient()).client; // aborts unless the user is in a demo company
@@ -27,9 +29,11 @@ test.beforeAll(async () => {
   expect(error).toBeNull();
   original = { widget_public_enabled: s!.widget_public_enabled };
   await db.from('company_settings').update({ widget_public_enabled: true }).eq('id', DEMO_COMPANY_ID);
+  seededRates = await ensureBaseRates(db); // Demo B has no prices: every day would be closed
 });
 
 test.afterAll(async () => {
+  if (db) await removeRates(db, seededRates);
   if (original) await db.from('company_settings').update(original).eq('id', DEMO_COMPANY_ID);
 });
 
@@ -66,12 +70,12 @@ async function pickTimelineDates(page: Page, tl: Locator) {
   const px = Number(await tl.getAttribute('data-day-px'));
   const rows = await tl.evaluate((el) => [...el.querySelectorAll('div')]
     .filter((d) => d.offsetHeight === 42 && ['pointer', 'crosshair'].includes((d as HTMLElement).style.cursor))
-    .slice(0, 3).map((d) => { const r = d.getBoundingClientRect(); return r.top + r.height / 2; }));
+    .slice(0, 6).map((d) => { const r = d.getBoundingClientRect(); return r.top + r.height / 2; }));
   expect(rows.length, 'van rows in the timeline').toBeGreaterThan(0);
   const tlBox = (await tl.boundingBox())!;
   const clear = page.getByTestId('widget-clear-dates');
   for (const y of rows) {
-    for (let k = 1; k < 12; k++) {
+    for (let k = 1; k < 20; k++) {
       await page.mouse.click(tlBox.x + LEFT_COL_PX + (k + 0.5) * px, y);
       if (await clear.isVisible()) return;
     }

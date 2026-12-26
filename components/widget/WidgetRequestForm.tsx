@@ -79,7 +79,17 @@ function scrollToTestId(testId: string) {
   if (!el) return
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   if (window.parent !== window) {
+    // In a website's frame: ask the website (widget.js) to scroll. It answers; only without an
+    // answer (an own iframe without widget.js) the frame scrolls itself, so the two never fight.
+    let answered = false
+    const onAck = (e: MessageEvent) => { if (e.source === window.parent && e.data?.type === `${SCROLL_MESSAGE}-ack`) answered = true }
+    window.addEventListener('message', onAck)
     window.parent.postMessage({ type: SCROLL_MESSAGE, top: Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY)) }, '*')
+    window.setTimeout(() => {
+      window.removeEventListener('message', onAck)
+      if (!answered) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    }, 250)
+    return
   }
   el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }

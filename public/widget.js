@@ -183,6 +183,7 @@
           var y = f.getBoundingClientRect().top + window.pageYOffset + top - 16;
           var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           try { window.scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' }); } catch (err) { window.scrollTo(0, Math.max(0, y)); }
+          try { e.source.postMessage({ type: 'camperflow-widget-scroll-ack' }, e.origin); } catch (err) { /* frame gone */ }
         }
       }
     });

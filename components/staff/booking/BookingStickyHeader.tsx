@@ -76,7 +76,8 @@ export default function BookingStickyHeader({ targetRef, bookingNumber, guestNam
           .booking-sticky-header { display: none; }
         }
       `}</style>
-      <button
+      {/* Only while shown, so the hidden bar never doubles the booking number on the page. */}
+      {visible && <button
         type="button"
         onClick={backToTop}
         tabIndex={visible ? 0 : -1}
@@ -108,7 +109,7 @@ export default function BookingStickyHeader({ targetRef, bookingNumber, guestNam
         <span style={{ ...getStatusChipStyle(status), fontSize: "12px", marginLeft: "auto", flexShrink: 0, whiteSpace: "nowrap" }}>
           {statusLabel}
         </span>
-      </button>
+      </button>}
     </div>
   );
 }
