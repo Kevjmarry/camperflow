@@ -265,7 +265,13 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (chosenSkip.includes(i.catalog_extra_id) || !visibleExtras.some((x) => x.catalog_extra_id === i.catalog_extra_id)) continue
     coveredBy[i.catalog_extra_id] = (coveredBy[i.catalog_extra_id] ?? 0) + i.quantity * (i.per_person ? Math.max(1, guests) : 1)
   }
-  const chosenExtras = Object.fromEntries(Object.entries(ownExtras).filter(([id, n]) => !(coveredBy[id] && n <= coveredBy[id])))
+  // An extra that needs a part only a package has (e.g. Starlink unlimited data needs Starlink) is
+  // hidden while that part isn't booked (package changed or part left out); it is then not chosen
+  // either, so it is never charged or sent without the guest seeing it.
+  const pkgOnlyNow = new Set(visiblePackages.flatMap((p) => p.items.map((i) => i.catalog_extra_id)).filter((id) => !options.extras.some((x) => x.catalog_extra_id === id)))
+  const pkgPartsNow = new Set((chosenPackageRow?.items ?? []).map((i) => i.catalog_extra_id).filter((id) => !chosenSkip.includes(id)))
+  const needsMissingPart = (id: string) => (visibleExtras.find((x) => x.catalog_extra_id === id)?.requires ?? []).some((r) => pkgOnlyNow.has(r) && !pkgPartsNow.has(r))
+  const chosenExtras = Object.fromEntries(Object.entries(ownExtras).filter(([id, n]) => !(coveredBy[id] && n <= coveredBy[id]) && !needsMissingPart(id)))
   // Price summary: every part of the chosen package (left-out ones excluded) is listed under it,
   // package-only ones too; a part the guest added more of shows as its own extra line instead.
   const packagePartsInQuote = (chosenPackageRow?.items ?? [])
@@ -586,7 +592,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   useEffect(() => {
     if (!forCompany) return
     const ico = cleanIco(company.ico)
-    if (!ico || ico.length !== 8 || company.ico.replace(/\s+/g, '').length < 8 || ico === coPicked.current) { if (icoState === 'not_found') setIcoState(''); return }
+    if (!ico || ico.length !== 8 || company.ico.replace(/\s+/g, '').length < 8 || ico === coPicked.current) { if (icoState === 'not_found' || icoState === 'finding') setIcoState(''); return }
     let stale = false
     const timer = setTimeout(async () => {
       setIcoState('finding')

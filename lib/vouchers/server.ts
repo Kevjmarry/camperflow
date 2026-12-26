@@ -70,7 +70,7 @@ export async function voucherPdf(v: VoucherRow, co: VoucherCompany): Promise<Uin
     amount: formatMoney(v.amount, v.currency, v.locale), code: v.code, number: v.number,
     recipient: v.recipient_name, buyer: v.buyer_name, message: v.message,
     validUntil: v.expires_at ? formatDate(v.expires_at, v.locale) : '—',
-    howTo: t('howToText', { company: co.name }), terms: co.termsI18n?.[v.locale]?.trim() || co.terms, contact: co.contact,
+    howTo: t('howToText', { company: co.name }), terms: (typeof co.termsI18n?.[v.locale] === 'string' ? co.termsI18n[v.locale].trim() : '') || co.terms, contact: co.contact,
   })
 }
 

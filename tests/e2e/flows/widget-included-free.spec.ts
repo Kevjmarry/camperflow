@@ -153,6 +153,9 @@ test('package-only devices: not listed without the package (Kevin 2026-12-26); l
   // With the package (device taken): the extra that needs it shows.
   await expect(page.getByTestId(`extra-row-${needsDev}`)).toBeVisible();
   await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
+  // Ticked, then the device is left out: the hidden extra is dropped from the price too (review 2026-12-26).
+  await page.getByTestId(`extra-qty-${needsDev}`).check();
+  await expect(page.getByTestId('widget-quote')).toContainText(`E2E-INCFREE-unlim-${RUN}`, { timeout: 30_000 });
   // Left out: still only in the package's choices.
   const take = page.getByTestId(`package-take-${dev}`);
   await expect(take).toBeChecked();
@@ -160,6 +163,7 @@ test('package-only devices: not listed without the package (Kevin 2026-12-26); l
   await expect(take).not.toBeChecked();
   await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
   await expect(page.getByTestId(`extra-row-${needsDev}`)).toHaveCount(0); // device left out: hidden again
+  await expect(page.getByTestId('widget-quote')).not.toContainText(`E2E-INCFREE-unlim-${RUN}`);
   // The package's tick boxes sit on the right of the name.
   const takeBox = (await take.boundingBox())!;
   const nameBox = (await page.getByTestId('package-choices').getByText(`E2E-INCFREE-dev-${RUN}`).boundingBox())!;

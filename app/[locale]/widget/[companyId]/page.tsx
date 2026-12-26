@@ -327,7 +327,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   const voucherI18n = (voucherRaw as { terms_i18n?: Record<string, string> | null } | null)?.terms_i18n ?? null;
   const voucherOptions: VoucherOptions | null = voucherRaw
     ? { ...(voucherRaw as VoucherOptions), min: Number((voucherRaw as VoucherOptions).min), months: Number((voucherRaw as VoucherOptions).months),
-        terms: voucherI18n?.[locale]?.trim() || (voucherRaw as VoucherOptions).terms }
+        terms: (typeof voucherI18n?.[locale] === 'string' ? voucherI18n[locale].trim() : '') || (voucherRaw as VoucherOptions).terms }
     : null;
   if (voucherOptions && requestOptions) requestOptions = { ...requestOptions, vouchers: true };
 
