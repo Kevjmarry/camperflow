@@ -703,7 +703,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     <form onSubmit={handleSubmit} className="wf-grid" noValidate data-testid="request-form">
       <style>{`
         /* Kevin 2026-12-24: one wide column; the price summary and the send button come last. */
-        .wf-grid { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 920px; font-size: 15px; }
+        .wf-grid { display: flex; flex-direction: column; gap: 16px; width: 100%; font-size: 15px; } /* full width, like the calendar (Kevin 2026-12-26) */
         .wf-main, .wf-summary { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
         /* 2026-12-26: small text links get a finger-sized tap area on phones. */
         @media (max-width: 640px) { .wf-tap { min-height: 44px; display: inline-flex; align-items: center; } }
