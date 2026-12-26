@@ -3663,8 +3663,10 @@
         "terms": "Please accept the voucher terms.",
         "rate_limited": "Too many orders. Please try again later.",
         "disabled": "Vouchers can't be ordered here right now.",
-        "generic": "Something went wrong. Please try again."
-      }
+        "generic": "Something went wrong. Please try again.",
+        "amount": "Enter an amount."
+      },
+      "subtitleNoMin": "Any amount, valid for {months} months. Pay by bank transfer; the voucher comes once we receive the payment."
     },
     "instant": {
       "bookNow": "Book now",
@@ -7016,7 +7018,8 @@
       "note": "Internal note (optional)",
       "help": "The buyer gets the payment details by e-mail. The voucher is valid once you mark it paid.",
       "create": "Create voucher",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "amountAny": "Amount ({currency})"
     },
     "delivery": {
       "email": "By e-mail",
@@ -7079,7 +7082,8 @@
     "inWidgetAddon": "Needs the Online booking add-on.",
     "online": "online",
     "expiresSoon": "Expires soon",
-    "inWidgetAuto": "With vouchers on, every booking widget shows “Buy a gift voucher”, and guests can type a voucher code in the booking form."
+    "inWidgetAuto": "With vouchers on, every booking widget shows “Buy a gift voucher”, and guests can type a voucher code in the booking form.",
+    "noMinimum": "No minimum"
   },
   "voucherPdf": {
     "title": "Gift voucher",

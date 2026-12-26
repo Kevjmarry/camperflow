@@ -3663,8 +3663,10 @@
         "terms": "Zaakceptuj warunki bonu.",
         "rate_limited": "Za dużo zamówień. Spróbuj później.",
         "disabled": "Bonów nie można teraz tu zamówić.",
-        "generic": "Coś poszło nie tak. Spróbuj ponownie."
-      }
+        "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+        "amount": "Wpisz kwotę."
+      },
+      "subtitleNoMin": "Dowolna kwota, ważny {months} miesięcy. Płatność przelewem; bon przyjdzie po otrzymaniu płatności."
     },
     "instant": {
       "bookNow": "Zarezerwuj teraz",
@@ -7016,7 +7018,8 @@
       "note": "Notatka wewnętrzna (opcjonalnie)",
       "help": "Kupujący dostanie dane do płatności e-mailem. Bon jest ważny, gdy oznaczysz go jako opłacony.",
       "create": "Utwórz bon",
-      "cancel": "Anuluj"
+      "cancel": "Anuluj",
+      "amountAny": "Kwota ({currency})"
     },
     "delivery": {
       "email": "E-mailem",
@@ -7079,7 +7082,8 @@
     "inWidgetAddon": "Wymaga dodatku Rezerwacje online.",
     "online": "online",
     "expiresSoon": "Wkrótce wygasa",
-    "inWidgetAuto": "Gdy bony są włączone, każdy widżet rezerwacji pokazuje „Kup bon podarunkowy”, a goście mogą wpisać kod bonu w formularzu rezerwacji."
+    "inWidgetAuto": "Gdy bony są włączone, każdy widżet rezerwacji pokazuje „Kup bon podarunkowy”, a goście mogą wpisać kod bonu w formularzu rezerwacji.",
+    "noMinimum": "Bez minimum"
   },
   "voucherPdf": {
     "title": "Bon podarunkowy",

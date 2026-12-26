@@ -3663,8 +3663,10 @@
         "terms": "Bitte die Gutscheinbedingungen akzeptieren.",
         "rate_limited": "Zu viele Bestellungen. Bitte später erneut versuchen.",
         "disabled": "Gutscheine können hier gerade nicht bestellt werden.",
-        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
-      }
+        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+        "amount": "Geben Sie einen Betrag ein."
+      },
+      "subtitleNoMin": "Beliebiger Betrag, {months} Monate gültig. Zahlung per Überweisung; der Gutschein kommt nach Zahlungseingang."
     },
     "instant": {
       "bookNow": "Jetzt buchen",
@@ -7016,7 +7018,8 @@
       "note": "Interne Notiz (optional)",
       "help": "Der Käufer erhält die Zahlungsdaten per E-Mail. Der Gutschein gilt, sobald Sie ihn als bezahlt markieren.",
       "create": "Gutschein anlegen",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "amountAny": "Betrag ({currency})"
     },
     "delivery": {
       "email": "Per E-Mail",
@@ -7079,7 +7082,8 @@
     "inWidgetAddon": "Benötigt das Add-on Online-Buchung.",
     "online": "online",
     "expiresSoon": "Läuft bald ab",
-    "inWidgetAuto": "Wenn Gutscheine aktiv sind, zeigt jedes Buchungs-Widget „Gutschein kaufen“, und Gäste können im Buchungsformular einen Gutscheincode eingeben."
+    "inWidgetAuto": "Wenn Gutscheine aktiv sind, zeigt jedes Buchungs-Widget „Gutschein kaufen“, und Gäste können im Buchungsformular einen Gutscheincode eingeben.",
+    "noMinimum": "Kein Mindestbetrag"
   },
   "voucherPdf": {
     "title": "Gutschein",

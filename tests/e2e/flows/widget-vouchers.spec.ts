@@ -199,3 +199,31 @@ test('a request with the code keeps the voucher; approving it uses the voucher o
   expect(pay).toMatchObject({ status: 'paid', voucher_id: voucherId });
   expect(Number(pay!.amount)).toBe(expected);
 });
+
+test('no minimum (223, Kevin 2026-12-26): the tick saves 0; the widget says "Any amount" and offers 50 / 100 / 200', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+  const settings = page.getByTestId('vouchers-settings');
+  await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
+  await settings.getByTestId('vouchers-no-min').check();
+  await expect(settings.getByTestId('vouchers-min')).toBeDisabled();
+  await settings.getByTestId('vouchers-save').click();
+  await expect(settings.getByTestId('vouchers-settings-msg')).toHaveAttribute('data-ok', 'true', { timeout: 15_000 });
+  try {
+    const s = await db.from('company_settings').select('voucher_min_amount').eq('id', DEMO_COMPANY_ID).single();
+    expect(Number(s.data!.voucher_min_amount)).toBe(0);
+    expect(Number(((await anon.rpc('get_widget_voucher_options', { p_company_id: DEMO_COMPANY_ID })).data as { min: number }).min)).toBe(0);
+    await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?view=voucher`);
+    const form = page.getByTestId('voucher-order-form');
+    await expect(form).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
+    await expect(page.getByText(/^Any amount, valid for 12 months/)).toBeVisible();
+    for (const p of [50, 100, 200]) await expect(form.getByTestId(`voucher-preset-${p}`)).toBeVisible();
+    // Zero is still refused in the form.
+    await form.getByTestId('voucher-order-amount').fill('0');
+    await form.getByTestId('voucher-order-name').fill(`${WHO}-nomin`);
+    await form.getByTestId('voucher-order-email').fill('delivered@resend.dev');
+    await form.getByTestId('voucher-order-submit').click();
+    await expect(form.getByTestId('voucher-order-error')).toContainText('Enter an amount');
+  } finally {
+    await db.from('company_settings').update({ voucher_min_amount: 100 }).eq('id', DEMO_COMPANY_ID);
+  }
+});

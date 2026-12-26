@@ -40,6 +40,8 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
   const [enabled, setEnabled] = useState(false)
   const [inWidget, setInWidget] = useState(false)
   const [minAmount, setMinAmount] = useState('100')
+  // 223 (Kevin 2026-12-26): no minimum = 0 in the database.
+  const [noMin, setNoMin] = useState(false)
   const [months, setMonths] = useState('12')
   const [vatMode, setVatMode] = useState<'single' | 'multi'>('multi')
   const [terms, setTerms] = useState('')
@@ -63,7 +65,8 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
     if (s) {
       setEnabled(Boolean(s.vouchers_enabled))
       setInWidget(Boolean(s.voucher_widget_enabled))
-      setMinAmount(String(Number(s.voucher_min_amount ?? 100)))
+      setMinAmount(String(Number(s.voucher_min_amount ?? 100) || 100))
+      setNoMin(Number(s.voucher_min_amount) === 0)
       setMonths(String(s.voucher_validity_months ?? 12))
       setVatMode(s.voucher_vat_mode === 'single' ? 'single' : 'multi')
       setTerms(String(s.voucher_terms ?? ''))
@@ -83,10 +86,10 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
   const saveSettings = async () => {
     const min = Number(minAmount.replace(',', '.'))
     const m = Math.floor(Number(months))
-    if (!(min > 0) || !(m >= 1 && m <= 60)) { setSettingsMsg({ ok: false, text: t('errors.values') }); return }
+    if ((!noMin && !(min > 0)) || !(m >= 1 && m <= 60)) { setSettingsMsg({ ok: false, text: t('errors.values') }); return }
     setBusy(true); setSettingsMsg(null)
     const { data, error } = await supabase.from('company_settings')
-      .update({ vouchers_enabled: enabled, voucher_widget_enabled: inWidget, voucher_min_amount: Math.round(min * 100) / 100, voucher_validity_months: m,
+      .update({ vouchers_enabled: enabled, voucher_widget_enabled: inWidget, voucher_min_amount: noMin ? 0 : Math.round(min * 100) / 100, voucher_validity_months: m,
                 voucher_vat_mode: vatMode, voucher_terms: terms.trim().slice(0, 2000) || null })
       .eq('id', companyId).select('id')
     setBusy(false)
@@ -144,10 +147,16 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
           {/* 222 (Kevin 2026-12-26): no separate widget switch: with vouchers on, every widget sells them. */}
           <p className="helper-text" data-testid="vouchers-in-widget-note" style={{ margin: 0 }}>{onlineBooking ? t('inWidgetAuto') : t('inWidgetAddon')}</p>
           <div style={{ display: 'flex', gap: 'var(--space-5)', flexWrap: 'wrap' }}>
-            <label style={field}>{t('minAmount', { currency })}
-              <input className="input" type="number" min={1} step={1} value={minAmount} disabled={disabled} style={{ width: 120 }}
-                onChange={(e) => { setMinAmount(e.target.value); setSettingsMsg(null) }} data-testid="vouchers-min" />
-            </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <label style={field}>{t('minAmount', { currency })}
+                <input className="input" type="number" min={1} step={1} value={noMin ? '' : minAmount} disabled={disabled || noMin} style={{ width: 120 }}
+                  onChange={(e) => { setMinAmount(e.target.value); setSettingsMsg(null) }} data-testid="vouchers-min" />
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+                <input type="checkbox" checked={noMin} disabled={disabled} onChange={(e) => { setNoMin(e.target.checked); setSettingsMsg(null) }} data-testid="vouchers-no-min" />
+                {t('noMinimum')}
+              </label>
+            </div>
             <label style={field}>{t('months')}
               <input className="input" type="number" min={1} max={60} value={months} disabled={disabled} style={{ width: 120 }}
                 onChange={(e) => { setMonths(e.target.value); setSettingsMsg(null) }} data-testid="vouchers-months" />
@@ -190,7 +199,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
             <form data-testid="voucher-form" onSubmit={(e) => { e.preventDefault(); void create() }}
               style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', background: 'rgb(var(--surface-2, var(--surface)))', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))' }}>
               <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
-                <label style={field}>{t('form.amount', { currency, min: money(Number(minAmount) || 0) })}
+                <label style={field}>{noMin ? t('form.amountAny', { currency }) : t('form.amount', { currency, min: money(Number(minAmount) || 0) })}
                   <input className="input" inputMode="decimal" required value={draft.amount} style={{ width: 140 }}
                     onChange={(e) => setDraft({ ...draft, amount: e.target.value })} data-testid="voucher-amount" />
                 </label>
