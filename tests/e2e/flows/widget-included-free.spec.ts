@@ -167,6 +167,7 @@ test('package-only devices: not listed without the package (Kevin 2026-12-26); l
 
 test('staff Pricing: a free item that needs approval sits under "Guests can add", not "Included free"', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/pricing`);
+  await page.getByTestId('pricing-tab-extras').click({ timeout: 60_000 }); // the page opens on Seasons
   await expect(page.getByTestId('extras-box-paid').locator(`[data-extra-id="${freeAsk}"]`)).toHaveCount(1, { timeout: 60_000 });
   await expect(page.getByTestId('extras-box-free').locator(`[data-extra-id="${freeAsk}"]`)).toHaveCount(0);
   await expect(page.getByTestId('extras-box-free').locator(`[data-extra-id="${freeItem}"]`)).toHaveCount(1);

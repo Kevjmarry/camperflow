@@ -124,7 +124,9 @@ test("inside a website's frame (real embed code): no floating bar; See details s
   const hostUrl = `${origin}/__e2e-widget-polish-host`;
   await page.route(hostUrl, (route) => route.fulfill({
     contentType: 'text/html',
-    body: `<!doctype html><html><body style="margin:0"><div style="height:400px">Website header</div>${widgetEmbedSnippet(origin, LOCALE, DEMO_COMPANY_ID)}
+    // A real website's phone viewport tag (without it the phone shows the page zoomed out, and the
+    // on-screen check below measures in unzoomed pixels); a footer so the page can scroll that far.
+    body: `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0"><div style="height:400px">Website header</div>${widgetEmbedSnippet(origin, LOCALE, DEMO_COMPANY_ID)}<div style="height:1200px">Website footer</div>
       <script>window.__msgs = []; addEventListener('message', (e) => { if (e.data && e.data.type === 'camperflow-widget-scroll') window.__msgs.push(e.data); });</script></body></html>`,
   }));
   await page.goto(hostUrl);
