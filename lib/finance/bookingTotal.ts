@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { quote, round2, discountValue, type PricingData } from '../booking/pricing'
+import { quote, round2, discountValue, type PricingData, type QuoteInput } from '../booking/pricing'
 import { loadPricingData } from '../booking/loadPricing'
 
 // One rule for "what is this booking worth" (finance reports, migration 157), shared with the
@@ -69,6 +69,28 @@ export function bookingTotal(p: TotalParts): { amount: number | null; source: To
   const calculated = money(p.calculated)
   if (calculated != null) return { amount: round2(Math.max(0, calculated - discount) + oneWay), source: 'calculated', ...d }
   return { amount: null, source: 'none' }
+}
+
+/** The widget request's own answers that change its price (guests, package parts left out, its
+ *  saved discount). Read with REQUEST_QUOTE_COLUMNS; the contract and loadEarnings both pass them to
+ *  quote(), so per-person extras and the request's discount come out the same everywhere. */
+export const REQUEST_QUOTE_COLUMNS = 'adults, children, package_skip, discount_id, discount_name, discount_percent, discount_amount'
+
+export type RequestQuoteRow = {
+  adults?: number | null; children?: number | null; package_skip?: string[] | null
+  discount_id?: string | null; discount_name?: string | null; discount_percent?: unknown; discount_amount?: unknown
+} | null | undefined
+
+export function requestQuoteInput(r: RequestQuoteRow): Pick<QuoteInput, 'adults' | 'children' | 'packageSkip' | 'discountPercent' | 'discountAmount'> {
+  if (!r) return {}
+  return {
+    adults: r.adults ?? null,
+    children: r.children ?? null,
+    packageSkip: r.package_skip ?? [],
+    discountPercent: r.discount_percent != null ? Number(r.discount_percent) : null,
+    // A fixed-amount company discount (172) keeps its amount; a % one is in discount_percent (as on the Requests card).
+    discountAmount: r.discount_id && r.discount_percent == null && r.discount_amount != null ? Number(r.discount_amount) : null,
+  }
 }
 
 /** Statuses that count as earnings: confirmed, on the road, completed (not draft, not cancelled). */
@@ -156,12 +178,14 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
 
   // The widget requests these bookings were confirmed from: source (158) and confirmation time.
   const requests = new Map<string, NonNullable<EarningRow['request']>>()
+  const guests = new Map<string, RequestQuoteRow>()
   const requestIds = Array.from(new Set(bookings.map((b) => b.request?.request_id).filter((x): x is string => typeof x === 'string')))
   for (let i = 0; i < requestIds.length; i += 100) {
-    const { data } = await supabase.from('booking_requests').select('id, attribution, decided_at, created_at')
+    const { data } = await supabase.from('booking_requests').select(`id, attribution, decided_at, created_at, ${REQUEST_QUOTE_COLUMNS}`)
       .eq('company_id', companyId).in('id', requestIds.slice(i, i + 100))
-    for (const r of (data ?? []) as { id: string; attribution: Record<string, string> | null; decided_at: string | null; created_at: string }[]) {
+    for (const r of (data ?? []) as unknown as ({ id: string; attribution: Record<string, string> | null; decided_at: string | null; created_at: string } & NonNullable<RequestQuoteRow>)[]) {
       requests.set(r.id, { id: r.id, attribution: r.attribution ?? null, decidedAt: r.decided_at, createdAt: r.created_at })
+      guests.set(r.id, r)
     }
   }
 
@@ -177,6 +201,7 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
         vehicleId: b.vehicle_id, pickupDate, returnDate,
         extras: saved != null ? {} : ((req?.extras ?? {}) as Record<string, number>),
         packageId: saved != null ? null : ((req?.package_id as string | null) ?? null),
+        ...requestQuoteInput(typeof req?.request_id === 'string' ? guests.get(req.request_id) : null),
       })
       if (q.ok) {
         rental = q.lines.find((l) => l.kind === 'rental')?.amount ?? null
