@@ -111,7 +111,8 @@
     "error": {
       "unexpected": "Vyskytla sa neočakávaná chyba. Skúste to znova.",
       "passwordTooShort": "Heslo musí mať aspoň 8 znakov.",
-      "emailTaken": "Tento e-mail je už zaregistrovaný. Prihláste sa namiesto toho."
+      "emailTaken": "Tento e-mail je už zaregistrovaný. Prihláste sa namiesto toho.",
+      "rateLimited": "Príliš veľa pokusov o registráciu. Počkajte niekoľko minút a skúste to znova."
     }
   },
   "pageContainer": {
@@ -1631,7 +1632,8 @@
     "reactivating": "Reaktivuje sa...",
     "reactivateConfirm": "Reaktivovať tohto člena personálu?",
     "reactivateFailed": "Reaktivácia člena personálu zlyhala.",
-    "notAllowedToggleActive": "Iba správcovia môžu aktivovať alebo deaktivovať členov personálu."
+    "notAllowedToggleActive": "Iba správcovia môžu aktivovať alebo deaktivovať členov personálu.",
+    "deactivateSelfNotAllowed": "Nemôžete deaktivovať vlastný profil. Požiadajte iného administrátora."
   },
   "staffVehicles": {
     "errors": {
@@ -3460,7 +3462,8 @@
       "errorReturnDate": "Dátum vrátenia musí byť po dátume vyzdvihnutia.",
       "errorVehicle": "Prosím vyberte vozidlo.",
       "errorGeneric": "Niečo sa pokazilo. Skúste to prosím znovu.",
-      "errorNetwork": "Chyba siete. Skúste to prosím znovu."
+      "errorNetwork": "Chyba siete. Skúste to prosím znovu.",
+      "errorRateLimited": "Odoslali ste príliš veľa dopytov. Chvíľu počkajte a skúste to znova."
     },
     "quote": {
       "title": "Odhadovaná cena",

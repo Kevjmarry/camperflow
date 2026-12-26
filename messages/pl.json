@@ -111,7 +111,8 @@
     "error": {
       "unexpected": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie.",
       "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków.",
-      "emailTaken": "Ten adres e-mail jest już zarejestrowany. Zaloguj się."
+      "emailTaken": "Ten adres e-mail jest już zarejestrowany. Zaloguj się.",
+      "rateLimited": "Zbyt wiele prób rejestracji. Odczekaj kilka minut i spróbuj ponownie."
     }
   },
   "pageContainer": {
@@ -1631,7 +1632,8 @@
     "reactivating": "Reaktywowanie...",
     "reactivateConfirm": "Reaktywować tego pracownika?",
     "reactivateFailed": "Nie udało się reaktywować pracownika.",
-    "notAllowedToggleActive": "Tylko administratorzy mogą aktywować lub dezaktywować pracowników."
+    "notAllowedToggleActive": "Tylko administratorzy mogą aktywować lub dezaktywować pracowników.",
+    "deactivateSelfNotAllowed": "Nie możesz dezaktywować własnego profilu. Poproś innego administratora."
   },
   "staffVehicles": {
     "errors": {
@@ -3460,7 +3462,8 @@
       "errorReturnDate": "Data zwrotu musi być późniejsza niż data odbioru.",
       "errorVehicle": "Proszę wybrać pojazd.",
       "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie.",
-      "errorNetwork": "Błąd sieci. Spróbuj ponownie."
+      "errorNetwork": "Błąd sieci. Spróbuj ponownie.",
+      "errorRateLimited": "Wysłano zbyt wiele zapytań. Odczekaj chwilę i spróbuj ponownie."
     },
     "quote": {
       "title": "Szacunkowa cena",
