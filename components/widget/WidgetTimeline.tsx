@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useEffect, useLayoutEffect, useState } from 'react'
+import { useRef, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { sharedSpans } from '@/lib/booking/closedDays'
 import { useTranslations, useLocale } from 'next-intl'
 
@@ -47,6 +47,8 @@ interface Props {
   onDayHover?: (vehicleId: string, dateStr: string | null) => void
   /** Set while days are chosen: the "× Clear dates" chip next to the week arrows. */
   onClear?: () => void
+  /** A link on the right of the top bar, e.g. "Buy a gift voucher" (Kevin 2026-12-26). */
+  headerLink?: ReactNode
 }
 
 const DAYS_BACK = 7
@@ -75,7 +77,7 @@ const BLOCK_BORDER = 'rgb(220 38 38 / 0.55)'
 export const CLOSED_BG = 'repeating-linear-gradient(135deg, rgb(var(--wt-muted) / 0.18) 0 6px, rgb(var(--wt-muted) / 0.06) 6px 12px)'
 export const CLOSED_BORDER = '1px dashed rgb(var(--wt-muted) / 0.55)'
 
-export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, companyTimezone = 'UTC', onDayClick, rangeSelection, daysForward = 90, scrollToDate, previewTo, onDayHover, onClear }: Props) {
+export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, companyTimezone = 'UTC', onDayClick, rangeSelection, daysForward = 90, scrollToDate, previewTo, onDayHover, onClear, headerLink }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -314,7 +316,8 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
           <button type="button" className="wt-nav" data-testid="timeline-next" aria-label={t('timelineNextMonth')} title={t('timelineNextMonth')}
             disabled={atEnd} onClick={() => scrollMonth(1)}>›</button>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', minWidth: 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap', columnGap: 12, rowGap: 4, minWidth: 0 }}>
+          {headerLink}
           {onClear && (
             <button type="button" className="wt-clear" data-testid="widget-clear-dates" onClick={onClear}>
               <span style={{ padding: '4px 10px', fontSize: 13, fontWeight: 500, border: '1px solid rgb(var(--wt-border))', borderRadius: 999,

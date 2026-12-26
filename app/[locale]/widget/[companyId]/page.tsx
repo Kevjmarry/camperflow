@@ -433,15 +433,6 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           </div>
         )}
 
-        {voucherOptions && !voucherView && (
-          <div style={{ marginBottom: 16, textAlign: "right" }}>
-            <a href={viewHref("voucher")} data-testid="widget-voucher-link"
-              style={{ fontSize: 14, fontWeight: 600, color: "rgb(var(--wt-brand-text))", textDecoration: "none" }}>
-              🎁 {t("voucher.link")}
-            </a>
-          </div>
-        )}
-
         {voucherOptions && voucherView ? (
           <VoucherOrderForm companyId={companyId} options={voucherOptions} bookingHref={viewHref(null)} />
         ) : (
@@ -461,6 +452,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           mode={stayOffer ? "calendar" : embed.mode}
           testToken={testToken}
           locations={locations}
+          voucherHref={voucherOptions ? viewHref("voucher") : null}
         />
         )}
 

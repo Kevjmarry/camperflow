@@ -52,6 +52,8 @@ interface Props {
   testToken?: string | null
   /** Locations (194): set when the company has 2 or more active sites. */
   locations?: WidgetLocations | null
+  /** Gift vouchers on: the "Buy a gift voucher" link (in the timeline's top bar, else above the calendar). */
+  voucherHref?: string | null
 }
 
 /** The guest's chosen sites, passed to the request form. */
@@ -60,7 +62,7 @@ export interface SiteChoice { pickupId: string; returnId: string }
 export default function WidgetClient({
   tlVehicles: allTlVehicles, tlBookings, tlBlocks, companyTimezone,
   companyId, formVehicles: allFormVehicles, primaryColor, pricing: basePricing = null, requestOptions = null, initialDates = null,
-  bookingMonths = 18, mode = 'calendar', testToken = null, locations = null,
+  bookingMonths = 18, mode = 'calendar', testToken = null, locations = null, voucherHref = null,
 }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
@@ -238,8 +240,18 @@ export default function WidgetClient({
   const pickupRow = locations?.locations.find((l) => l.id === pickupSite)
   const returnRow = locations?.locations.find((l) => l.id === returnSite)
 
+  // Kevin 2026-12-26: on the computer the link sits in the timeline's top bar, on the right.
+  const timelineShown = tlVehicles.length > 0 && mode !== 'search' && !phone
+  const voucherLink = voucherHref ? (
+    <a href={voucherHref} data-testid="widget-voucher-link"
+      style={{ fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-brand-text))', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+      🎁 {t('voucher.link')}
+    </a>
+  ) : null
+
   return (
     <>
+      {voucherLink && !timelineShown && <div style={{ marginBottom: 16, textAlign: 'right' }}>{voucherLink}</div>}
       {locations && (
         <div data-testid="widget-sites" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 16 }}>
           <label style={{ fontSize: 13, fontWeight: 500, color: '#374151' }}>
@@ -312,6 +324,7 @@ export default function WidgetClient({
           previewTo={previewTo}
           onDayHover={onDayHover}
           onClear={rangeSelection ? clearDates : undefined}
+          headerLink={voucherLink}
         />
       )}
 

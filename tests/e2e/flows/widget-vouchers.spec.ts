@@ -126,7 +126,16 @@ test('Pricing → Vouchers: a manager switches vouchers on; the widget sells the
 
 test('widget: a guest orders a voucher; it waits for payment', async ({ page }) => {
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
-  await page.getByTestId('widget-voucher-link').click({ timeout: 60_000 });
+  // Kevin 2026-12-26: computer/tablet = in the timeline's top bar on the right; phone = above the calendar.
+  const wide = (page.viewportSize()?.width ?? 0) > 640;
+  const link = page.getByTestId('widget-voucher-link');
+  await expect(link).toHaveCount(1, { timeout: 60_000 });
+  await expect(page.getByTestId('timeline-nav').getByTestId('widget-voucher-link')).toHaveCount(wide ? 1 : 0, { timeout: 30_000 });
+  if (wide) {
+    const [l, nav] = [await link.boundingBox(), await page.getByTestId('timeline-nav').boundingBox()];
+    expect(l!.x + l!.width).toBeGreaterThan(nav!.x + nav!.width * 0.6); // right-hand side
+  }
+  await link.click({ timeout: 60_000 });
   const form = page.getByTestId('voucher-order-form');
   await expect(form).toBeVisible({ timeout: 60_000 });
   await expect(form).toHaveAttribute('data-ready', 'true', { timeout: 30_000 }); // typing before hydration is lost
