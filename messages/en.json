@@ -1535,7 +1535,8 @@
       "actionsHint": "↓ jumps to that part of the page · ▾ opens a panel (tap again to close)",
       "groupSites": "Pickup & return",
       "groupMoney": "Money",
-      "groupGuest": "From the guest"
+      "groupGuest": "From the guest",
+      "stickyBackToTop": "Back to top of booking"
     }
   },
   "staffTeamMember": {
@@ -3599,13 +3600,18 @@
         "free": "Free",
         "perNight": "{amount} / night",
         "perDay": "{amount} / day",
-        "perWeek": "{amount} / week"
+        "perWeek": "{amount} / week",
+        "freeOnRequest": "Free · on request"
       },
       "whatsIncludedPhotos": "What's included · {count, plural, one {# photo} other {# photos}}",
       "onlyIn": "Only in {name}",
       "photoPrev": "Previous photo",
       "photoNext": "Next photo",
-      "includedEveryRental": "Included in every rental"
+      "includedEveryRental": "Included in every rental",
+      "inlineTotal": "Estimated total: {amount}",
+      "seeDetails": "See details",
+      "backToDates": "Back to dates",
+      "backToTop": "Back to top"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",

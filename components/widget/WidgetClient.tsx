@@ -373,7 +373,7 @@ export default function WidgetClient({
       {/* After the first tap: say what to do next instead of scrolling away from the calendar. */}
       {rangeSelection && !rangeSelection.returnDate && (
         <p role="status" aria-live="polite" data-testid="widget-pick-return"
-          style={{ margin: '12px 0 0', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-brand))' }}>
+          style={{ margin: '12px 0 0', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-brand-text))' }}>
           {t('pickReturn')}
         </p>
       )}

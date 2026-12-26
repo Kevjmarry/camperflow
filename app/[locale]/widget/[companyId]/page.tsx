@@ -380,7 +380,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
       <div style={{
         fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
         padding: "20px 16px",
-        maxWidth: "960px",
+        maxWidth: "1200px",
         margin: "0 auto",
         color: "#282828",
         boxSizing: "border-box",
@@ -436,7 +436,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
         {voucherOptions && !voucherView && (
           <div style={{ marginBottom: 16, textAlign: "right" }}>
             <a href={viewHref("voucher")} data-testid="widget-voucher-link"
-              style={{ fontSize: 14, fontWeight: 600, color: "rgb(var(--wt-brand))", textDecoration: "none" }}>
+              style={{ fontSize: 14, fontWeight: 600, color: "rgb(var(--wt-brand-text))", textDecoration: "none" }}>
               🎁 {t("voucher.link")}
             </a>
           </div>

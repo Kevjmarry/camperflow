@@ -7,7 +7,7 @@ import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 //    rental: a green "Included in every rental" list at the top of Extras, no tick box, no price.
 // 2. A device left out of the chosen package shows only in the package's choices, not a second
 //    time greyed out under Extras.
-// 3. An extra that needs approval and costs 0 says only "price on request", not "Free".
+// 3. An extra that needs approval and costs 0 says "Free · on request" (changed 2026-12-26).
 // Demo companies only. Everything is named "E2E-INCFREE-…" and deleted afterwards; settings put back.
 
 test.describe.configure({ mode: 'serial' });
@@ -108,13 +108,13 @@ test('included-free items: "Included in every rental" with a tick mark, no tick 
   await test.info().attach(`included free (${test.info().project.name})`, { path: test.info().outputPath('included-free.png'), contentType: 'image/png' });
 });
 
-test('needs approval at price 0: "price on request" only, no "Free"', async ({ page }) => {
+test('needs approval at price 0: "Free · on request" (Kevin 2026-12-26), not ticked', async ({ page }) => {
   await openExtrasStep(page);
   const row = page.getByTestId(`extra-row-${onRequest}`);
   await expect(row).toContainText(`E2E-INCFREE-airport-${RUN}`);
-  await expect(row.getByTestId('extra-on-request')).toBeVisible();
-  await expect(page.getByTestId(`extra-price-${onRequest}`)).toHaveCount(0);
-  await expect(row).not.toContainText('Free');
+  await expect(page.getByTestId(`extra-price-${onRequest}`)).toHaveText('Free · on request');
+  await expect(row.getByTestId('extra-on-request')).toHaveCount(0); // said once, not twice
+  await expect(page.getByTestId(`extra-qty-${onRequest}`)).not.toBeChecked();
   // Still a tick box the guest can choose.
   await page.getByTestId(`extra-qty-${onRequest}`).check();
   await expect(page.getByTestId(`extra-qty-${onRequest}`)).toBeChecked();

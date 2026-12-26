@@ -92,7 +92,7 @@ export default function WidgetEnquirySection({ companyId, vehicles, primaryColor
           padding: '10px 22px',
           fontSize: 14,
           fontWeight: 600,
-          color: '#fff',
+          color: 'rgb(var(--wt-on-brand))',
           background: `rgb(${brandRgb})`,
           border: 'none',
           borderRadius: 7,

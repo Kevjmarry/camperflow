@@ -1535,7 +1535,8 @@
       "actionsHint": "↓ przechodzi do tej części strony · ▾ otwiera panel (stuknij ponownie, aby zamknąć)",
       "groupSites": "Odbiór i zwrot",
       "groupMoney": "Pieniądze",
-      "groupGuest": "Od gościa"
+      "groupGuest": "Od gościa",
+      "stickyBackToTop": "Wróć na początek rezerwacji"
     }
   },
   "staffTeamMember": {
@@ -3599,13 +3600,18 @@
         "free": "Bezpłatnie",
         "perNight": "{amount} / noc",
         "perDay": "{amount} / dzień",
-        "perWeek": "{amount} / tydzień"
+        "perWeek": "{amount} / tydzień",
+        "freeOnRequest": "Bezpłatnie · na życzenie"
       },
       "whatsIncludedPhotos": "Co jest w cenie · {count, plural, one {# zdjęcie} few {# zdjęcia} other {# zdjęć}}",
       "onlyIn": "Tylko w pakiecie {name}",
       "photoPrev": "Poprzednie zdjęcie",
       "photoNext": "Następne zdjęcie",
-      "includedEveryRental": "W cenie każdego wynajmu"
+      "includedEveryRental": "W cenie każdego wynajmu",
+      "inlineTotal": "Szacowana cena: {amount}",
+      "seeDetails": "Zobacz szczegóły",
+      "backToDates": "Wróć do dat",
+      "backToTop": "Do góry"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",

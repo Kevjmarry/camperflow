@@ -1535,7 +1535,8 @@
       "actionsHint": "↓ springt zu diesem Teil der Seite · ▾ öffnet ein Feld (nochmal tippen zum Schließen)",
       "groupSites": "Abholung & Rückgabe",
       "groupMoney": "Geld",
-      "groupGuest": "Vom Gast"
+      "groupGuest": "Vom Gast",
+      "stickyBackToTop": "Zurück zum Anfang der Buchung"
     }
   },
   "staffTeamMember": {
@@ -3599,13 +3600,18 @@
         "free": "Kostenlos",
         "perNight": "{amount} / Nacht",
         "perDay": "{amount} / Tag",
-        "perWeek": "{amount} / Woche"
+        "perWeek": "{amount} / Woche",
+        "freeOnRequest": "Kostenlos · auf Anfrage"
       },
       "whatsIncludedPhotos": "Was ist enthalten · {count, plural, one {# Foto} other {# Fotos}}",
       "onlyIn": "Nur in {name}",
       "photoPrev": "Vorheriges Foto",
       "photoNext": "Nächstes Foto",
-      "includedEveryRental": "Bei jeder Miete inklusive"
+      "includedEveryRental": "Bei jeder Miete inklusive",
+      "inlineTotal": "Geschätzter Gesamtpreis: {amount}",
+      "seeDetails": "Details ansehen",
+      "backToDates": "Zurück zu den Daten",
+      "backToTop": "Nach oben"
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",

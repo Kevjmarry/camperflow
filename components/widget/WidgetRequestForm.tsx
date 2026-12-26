@@ -67,6 +67,20 @@ const LABEL_STYLE: React.CSSProperties = {
 const SERVER_ERRORS = ['payment_unavailable', 'dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules', 'min_stay', 'location_invalid'] as const
 const DAY_MS = 86_400_000
 
+// 2026-12-26: jump to a part of the widget (the estimate, or back to the dates). Inside a website's
+// frame the website scrolls, not the widget: ask it to (public/widget.js listens; a website with its
+// own frame can listen for the same message), and also try the browser's own scroll.
+export const SCROLL_MESSAGE = 'camperflow-widget-scroll'
+function scrollToTestId(testId: string) {
+  const el = document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
+  if (!el) return
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: SCROLL_MESSAGE, top: Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY)) }, '*')
+  }
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+}
+
 export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange, followVehicleId }: Props) {
   const t = useTranslations('widget')
   const tHold = useTranslations('holdTime')
@@ -222,10 +236,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     return ''
   }
   const extraPrice = (id: string) => priceLabel((c) => c.kind === 'extra' && c.catalog_extra_id === id)
-  // Kevin 2026-12-25: an extra that needs approval and has no price says only "price on request",
-  // not "Free" next to it.
+  // Kevin 2026-12-26: an extra that needs approval and costs nothing says "Free · on request"
+  // (e.g. a station transfer the company arranges), so it's clear it's free but must be asked for.
+  const freeOnRequest = (x: { catalog_extra_id: string; needs_approval?: boolean | null }) =>
+    !!x.needs_approval && extraPrice(x.catalog_extra_id) === t('request.price.free')
   const extraPriceShown = (x: { catalog_extra_id: string; needs_approval?: boolean | null }) =>
-    x.needs_approval && extraPrice(x.catalog_extra_id) === t('request.price.free') ? '' : extraPrice(x.catalog_extra_id)
+    freeOnRequest(x) ? t('request.price.freeOnRequest') : extraPrice(x.catalog_extra_id)
   // "Included free" items (Pricing box 2) come with every rental (Kevin 2026-12-25): listed as
   // included with a green tick at the top of Extras, never a tick box.
   const isIncludedFree = (id: string) => {
@@ -347,9 +363,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       // minWidth 0 / width 100%: the photo row scrolls inside the form instead of widening it (iPhone).
       <span style={{ display: 'block', minWidth: 0, width: '100%', maxWidth: '100%' }}>
         {!alwaysOpen && (
-          <button type="button" data-testid={`${testId}-toggle`} aria-expanded={open}
+          <button type="button" className="wf-tap" data-testid={`${testId}-toggle`} aria-expanded={open}
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpenGallery(open ? null : key) }}
-            style={{ padding: 0, border: 'none', background: 'none', color: `rgb(${brandRgb})`, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
+            style={{ padding: 0, border: 'none', background: 'none', color: 'rgb(var(--wt-brand-text))', fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
             {open ? t('request.hidePhotos') : t('request.seePhotos', { count: list.length })}
           </button>
         )}
@@ -428,6 +444,33 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const instantQuote = options.instant && quotePricing && vehicleId && pickupDate && returnDate > pickupDate
     ? quote(quotePricing, { vehicleId, pickupDate, returnDate, extras: chosenExtras, packageId: chosenPackage || null, adults: nAdults || null, children: nChildren, packageSkip: chosenSkip, discountPercent: pricing?.rebook?.percent ?? null, autoDiscounts: true })
     : null
+  // The running total (2026-12-26): shown under the trip and the extras, and on the direct link as a
+  // bar that stays on screen, so the price isn't only at the very bottom on phones.
+  const liveQuote = !datesTaken && quotePricing && vehicleId && pickupDate && returnDate > pickupDate
+    ? quote(quotePricing, { vehicleId, pickupDate, returnDate, extras: chosenExtras, packageId: chosenPackage || null, adults: nAdults || null, children: nChildren, packageSkip: chosenSkip, discountPercent: pricing?.rebook?.percent ?? null, autoDiscounts: true })
+    : null
+  const liveTotal = liveQuote?.ok ? formatMoney(liveQuote.total, liveQuote.currency, locale) : null
+  // Opened by its own link (not inside a website's frame): the page scrolls itself, so a bar and a
+  // back-to-top button can stay on screen. Inside a frame the website scrolls; see scrollToTestId.
+  const [standalone, setStandalone] = useState(false)
+  const [quoteInView, setQuoteInView] = useState(false)
+  const [scrolledFar, setScrolledFar] = useState(false)
+  useEffect(() => {
+    if (window.parent !== window) return
+    setStandalone(true)
+    const onScroll = () => setScrolledFar(window.scrollY > 700)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  useEffect(() => {
+    if (!standalone || !liveTotal) return
+    const el = document.querySelector('[data-testid="widget-quote"]')
+    if (!el) { setQuoteInView(false); return }
+    const io = new IntersectionObserver(([e]) => setQuoteInView(e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [standalone, liveTotal])
   const instantOn = !voucher && !!instantQuote?.ok && instantQuote.total > 0 && instantApplies(options.instant, vehicleId, pickupDate)
   const instantDeposit = instantOn && instantQuote?.ok ? depositFor(options.instant!, instantQuote.total) : 0
   const applyCode = async () => {
@@ -551,7 +594,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         <div>{t('instant.payText', { amount: formatMoney(payment.amount, payment.currency, locale) })}</div>
         <div>
           <a href={payment.url} target="_blank" rel="noopener noreferrer" data-testid="instant-pay" style={{
-            display: 'inline-block', padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff', textDecoration: 'none',
+            display: 'inline-block', padding: '10px 24px', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-on-brand))', textDecoration: 'none',
             background: `rgb(${brandRgb})`, borderRadius: 6,
           }}>{t('instant.payButton', { amount: formatMoney(payment.amount, payment.currency, locale) })}</a>
         </div>
@@ -589,13 +632,22 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     <h3 data-testid={`wf-step-${key}`} data-done={stepList.find((x) => x.key === key)?.done ? 'true' : 'false'}
       style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, color: '#282828', margin: 0 }}>
       <span aria-hidden style={{ width: 22, height: 22, borderRadius: 11, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12,
-        color: '#fff', background: stepList.find((x) => x.key === key)?.done ? '#15803d' : `rgb(${brandRgb})` }}>
+        color: stepList.find((x) => x.key === key)?.done ? '#fff' : 'rgb(var(--wt-on-brand))', background: stepList.find((x) => x.key === key)?.done ? '#15803d' : `rgb(${brandRgb})` }}>
         {stepList.find((x) => x.key === key)?.done ? '✓' : stepNo(key)}
       </span>
       {t(`request.steps.${key}`)}
     </h3>
   )
   const stepBox: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 16, padding: 16, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fff', minWidth: 0 }
+  const linkBtn: React.CSSProperties = { background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 13, color: 'rgb(var(--wt-brand-text))', textDecoration: 'underline', fontFamily: 'inherit' }
+  const inlineTotal = (where: string) => liveTotal && (
+    <p data-testid={`wf-inline-total-${where}`} style={{ margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, fontSize: 14, color: '#282828', borderTop: '1px solid #f0f0f0', paddingTop: 10 }}>
+      <strong>{t('request.inlineTotal', { amount: liveTotal })}</strong>
+      <button type="button" className="wf-tap" data-testid={`wf-inline-total-${where}-details`} onClick={() => scrollToTestId('widget-quote')} style={linkBtn}>
+        {t('request.seeDetails')}
+      </button>
+    </p>
+  )
 
   return (
     <form onSubmit={handleSubmit} className="wf-grid" noValidate data-testid="request-form">
@@ -603,6 +655,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         /* Kevin 2026-12-24: one wide column; the price summary and the send button come last. */
         .wf-grid { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 920px; font-size: 15px; }
         .wf-main, .wf-summary { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        /* 2026-12-26: small text links get a finger-sized tap area on phones. */
+        @media (max-width: 640px) { .wf-tap { min-height: 44px; display: inline-flex; align-items: center; } }
       `}</style>
       <div className="wf-main">
       <ol data-testid="wf-steps" aria-label={t('request.steps.label')}
@@ -676,6 +730,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           ? <p role="alert" data-testid="request-seats-over" style={{ margin: '4px 0 0', fontSize: 12, color: '#b91c1c', fontWeight: 600 }}>{t('request.errors.seats', { n: seats })}</p>
           : seats != null && <p data-testid="request-seats-note" style={{ margin: '4px 0 0', fontSize: 12, color: '#666' }}>{t('request.seatsNote', { n: seats })}</p>}
       </fieldset>
+      {inlineTotal('trip')}
       </section>
 
       {hasExtrasStep && (
@@ -719,9 +774,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 </label>
                 {p.photo_path && bigPhoto(`p:${p.id}`, p.photo_path)}
                 {hasPanel && (
-                  <button type="button" data-testid={`package-included-${p.id}`} aria-expanded={panelOpen}
+                  <button type="button" className="wf-tap" data-testid={`package-included-${p.id}`} aria-expanded={panelOpen}
                     onClick={() => setOpenIncluded(panelOpen ? null : p.id)}
-                    style={{ alignSelf: 'flex-start', marginLeft: 26, padding: 0, border: 'none', background: 'none', color: `rgb(${brandRgb})`, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
+                    style={{ alignSelf: 'flex-start', marginLeft: 26, padding: 0, border: 'none', background: 'none', color: 'rgb(var(--wt-brand-text))', fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
                     {panelOpen ? t('request.whatsIncludedHide') : galleryCount > 0 ? t('request.whatsIncludedPhotos', { count: galleryCount }) : t('request.whatsIncluded')}
                   </button>
                 )}
@@ -838,7 +893,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                             {t('request.includedIn', { name: localName(chosenPackageRow.name_i18n, locale) })}
                           </span>
                         )}
-                        {x.needs_approval && <span data-testid="extra-on-request" style={{ display: 'block', fontSize: 12, color: '#666' }}>{t('request.rules.onRequest')}</span>}
+                        {x.needs_approval && !freeOnRequest(x) && <span data-testid="extra-on-request" style={{ display: 'block', fontSize: 12, color: '#666' }}>{t('request.rules.onRequest')}</span>}
                         {blocked && <span data-testid="extra-blocked-note" style={{ display: 'block', fontSize: 12, color: '#b45309' }}>{blocked}</span>}
                         {(extraOut(x.catalog_extra_id) || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))) && unavailableNote}
                       </label>
@@ -897,6 +952,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           </div>
         </fieldset>
       )}
+      {inlineTotal('extras')}
       </section>
       )}
 
@@ -983,8 +1039,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           </div>
         </>
       ) : (
-        <button type="button" data-testid="wf-add-contact" onClick={() => setShowContact(true)}
-          style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 13, color: `rgb(${brandRgb})`, textDecoration: 'underline', fontFamily: 'inherit' }}>
+        <button type="button" className="wf-tap" data-testid="wf-add-contact" onClick={() => setShowContact(true)}
+          style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 13, color: 'rgb(var(--wt-brand-text))', textDecoration: 'underline', fontFamily: 'inherit' }}>
           {t('request.addContact')}
         </button>
       )}
@@ -1003,7 +1059,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             {t.rich('request.terms.accept', {
               link: (chunks) => (
                 <a href={termsPublicUrl(options.terms!.storage_path)} target="_blank" rel="noopener noreferrer"
-                  data-testid="terms-link" style={{ color: `rgb(${brandRgb})`, textDecoration: 'underline' }}>{chunks}</a>
+                  data-testid="terms-link" style={{ color: 'rgb(var(--wt-brand-text))', textDecoration: 'underline' }}>{chunks}</a>
               ),
             })}
             {' '}<span style={{ color: '#ef4444' }}>*</span>
@@ -1015,7 +1071,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           {t.rich('request.terms.privacy', {
             link: (chunks) => (
               <a href={options.privacy_url!} target="_blank" rel="noopener noreferrer"
-                data-testid="privacy-link" style={{ color: `rgb(${brandRgb})`, textDecoration: 'underline' }}>{chunks}</a>
+                data-testid="privacy-link" style={{ color: 'rgb(var(--wt-brand-text))', textDecoration: 'underline' }}>{chunks}</a>
             ),
           })}
         </p>
@@ -1118,7 +1174,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
 
       <div>
         <button type="submit" disabled={submitting || cannotSend} data-testid="request-submit" style={{
-          padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff',
+          padding: '10px 24px', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-on-brand))',
           // Dates not available or too short: plainly grey and inactive, not the live brand colour.
           background: cannotSend ? '#d1d5db' : submitting ? `rgb(${brandRgb} / 0.60)` : `rgb(${brandRgb})`,
           ...(cannotSend ? { color: '#6b7280' } : {}),
@@ -1127,6 +1183,27 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           {submitting ? t('request.submitting') : instantOn ? t('instant.bookNow') : t('request.submit')}
         </button>
       </div>
+      <button type="button" className="wf-tap" data-testid="wf-back-to-dates" onClick={() => scrollToTestId('widget-root')} style={{ ...linkBtn, alignSelf: 'flex-start' }}>
+        ↑ {t('request.backToDates')}
+      </button>
+      {standalone && liveTotal && !quoteInView && (
+        <button type="button" data-testid="wf-float-total" onClick={() => scrollToTestId('widget-quote')} style={{
+          position: 'fixed', left: 12, right: 12, bottom: 'calc(12px + env(safe-area-inset-bottom))', zIndex: 40, maxWidth: 560, margin: '0 auto',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, minHeight: 48, padding: '10px 16px',
+          border: 'none', borderRadius: 10, background: `rgb(${brandRgb})`, color: 'rgb(var(--wt-on-brand))', fontSize: 15, fontWeight: 600,
+          boxShadow: '0 4px 16px rgb(0 0 0 / 0.18)', cursor: 'pointer', fontFamily: 'inherit' }}>
+          <span>{t('request.inlineTotal', { amount: liveTotal })}</span>
+          <span style={{ fontSize: 13 }}>{t('request.seeDetails')} ↓</span>
+        </button>
+      )}
+      {standalone && scrolledFar && (
+        <button type="button" data-testid="wf-back-to-top" aria-label={t('request.backToTop')} title={t('request.backToTop')} onClick={() => scrollToTestId('widget-root')} style={{
+          position: 'fixed', right: 16, bottom: liveTotal && !quoteInView ? 'calc(72px + env(safe-area-inset-bottom))' : 'calc(16px + env(safe-area-inset-bottom))', zIndex: 41,
+          width: 44, height: 44, borderRadius: 22, border: '1px solid #d1d5db', background: '#fff', color: '#282828', fontSize: 20, lineHeight: 1,
+          boxShadow: '0 2px 10px rgb(0 0 0 / 0.15)', cursor: 'pointer', fontFamily: 'inherit' }}>
+          ↑
+        </button>
+      )}
       {instantOn && instantQuote?.ok && (
         <p data-testid="instant-deposit" data-amount={instantDeposit.toFixed(2)} style={{ margin: 0, fontSize: 13, color: '#374151' }}>
           {instantDeposit >= instantQuote.total

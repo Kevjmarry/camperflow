@@ -1535,7 +1535,8 @@
       "actionsHint": "↓ přejde na danou část stránky · ▾ otevře panel (dalším klepnutím se zavře)",
       "groupSites": "Převzetí a vrácení",
       "groupMoney": "Peníze",
-      "groupGuest": "Od hosta"
+      "groupGuest": "Od hosta",
+      "stickyBackToTop": "Zpět na začátek rezervace"
     }
   },
   "staffTeamMember": {
@@ -3599,13 +3600,18 @@
         "free": "Zdarma",
         "perNight": "{amount} / noc",
         "perDay": "{amount} / den",
-        "perWeek": "{amount} / týden"
+        "perWeek": "{amount} / týden",
+        "freeOnRequest": "Zdarma · na vyžádání"
       },
       "whatsIncludedPhotos": "Co je zahrnuto · {count, plural, one {# fotka} few {# fotky} other {# fotek}}",
       "onlyIn": "Jen v balíčku {name}",
       "photoPrev": "Předchozí fotka",
       "photoNext": "Další fotka",
-      "includedEveryRental": "V ceně každého pronájmu"
+      "includedEveryRental": "V ceně každého pronájmu",
+      "inlineTotal": "Odhadovaná cena: {amount}",
+      "seeDetails": "Zobrazit rozpis",
+      "backToDates": "Zpět na data",
+      "backToTop": "Zpět nahoru"
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
     "pickReturn": "Teď klepněte na datum vrácení.",

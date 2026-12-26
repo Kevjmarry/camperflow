@@ -81,7 +81,7 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
           <div style={{ marginTop: 14 }}>
             {/* Stripe's card page can't open inside the website's frame: a new tab. */}
             <a href={done.cardUrl} target="_blank" rel="noopener noreferrer" data-testid="voucher-order-card"
-              style={{ display: 'inline-block', padding: '10px 18px', borderRadius: 8, fontWeight: 600, textDecoration: 'none', background: 'rgb(var(--wt-brand))', color: '#fff' }}>
+              style={{ display: 'inline-block', padding: '10px 18px', borderRadius: 8, fontWeight: 600, textDecoration: 'none', background: 'rgb(var(--wt-brand))', color: 'rgb(var(--wt-on-brand))' }}>
               {t('done.payByCard')}
             </a>
             <p style={{ margin: '6px 0 0', color: '#6b7280', fontSize: 13 }}>{t('done.payByCardHelp')}</p>
@@ -165,12 +165,12 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
       )}
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
         <button type="submit" disabled={busy} data-testid="voucher-order-submit" style={{
-          padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff', border: 'none', borderRadius: 6, fontFamily: 'inherit',
+          padding: '10px 24px', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-on-brand))', border: 'none', borderRadius: 6, fontFamily: 'inherit',
           background: busy ? 'rgb(var(--wt-brand) / 0.6)' : 'rgb(var(--wt-brand))', cursor: busy ? 'not-allowed' : 'pointer',
         }}>
           {busy ? t('sending') : t('submit')}
         </button>
-        <a href={bookingHref} data-testid="voucher-back" style={{ fontSize: 13, color: 'rgb(var(--wt-brand))' }}>{t('back')}</a>
+        <a href={bookingHref} data-testid="voucher-back" style={{ fontSize: 13, color: 'rgb(var(--wt-brand-text))' }}>{t('back')}</a>
       </div>
     </form>
   )

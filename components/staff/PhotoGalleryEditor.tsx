@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
-import type { Locale } from '@/i18n'
+import { locales, type Locale } from '@/i18n'
 import { fillTranslations } from '@/lib/i18n/autoTranslate'
 import type { GalleryPhoto } from '@/lib/booking/requestOptions'
 import { shrink } from './ExtraPhotoEditor'
@@ -106,7 +106,9 @@ export default function PhotoGalleryEditor({ companyId, ownerId, table, isAdmin,
     if (!gallery) return
     const photo = gallery[i]
     const text = (drafts[photo.path] ?? '').trim().slice(0, CAPTION_MAX)
-    if (text === (photo.caption_i18n?.[uiLang] ?? '').trim()) return
+    // Same text: nothing to save, unless a language is missing (a translation failed earlier), then try again.
+    const allThere = !text || locales.every((l) => (photo.caption_i18n?.[l] ?? '').trim())
+    if (text === (photo.caption_i18n?.[uiLang] ?? '').trim() && allThere) return
     setBusy(true); setMsg(null)
     let caption: GalleryPhoto['caption_i18n'] = null
     let failed = false
