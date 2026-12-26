@@ -84,6 +84,8 @@ export async function POST(request: NextRequest) {
       .single()
 
     if (insertError) {
+      // Migration 225 checks the limit again in the database (two vans added at once).
+      if (insertError.hint === 'vehicle_limit') return NextResponse.json({ error: 'vehicle_limit_reached' }, { status: 402 })
       return NextResponse.json({ error: insertError.message }, { status: 500 })
     }
 

@@ -1729,6 +1729,7 @@
     "vehicleNotFound": "Fahrzeug nicht gefunden.",
     "loadFailed": "Fehler beim Laden des Fahrzeugs.",
     "saveFailed": "Fehler beim Speichern der Änderungen.",
+    "vehicleLimitReached": "Ihr Tarif erlaubt keine weiteren aktiven Fahrzeuge. Archivieren oder verkaufen Sie zuerst ein anderes Fahrzeug oder wählen Sie unter Ihr Tarif einen größeren Tarif.",
     "deleteFailed": "Fehler beim Löschen des Fahrzeugs.",
     "createdBanner": "Fahrzeug erfolgreich erstellt. Sie können nun unten Fahrzeug-Compliance-Einträge hinzufügen.",
     "operationalHoldLabel": "Betriebssperre",
@@ -6178,8 +6179,10 @@
       "no_subscription": "Kein aktives Abo gefunden. Laden Sie die Seite neu und abonnieren Sie.",
       "managers_only": "Nur Admins oder Manager können den Tarif ändern.",
       "failed": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
-      "prices_missing_yearly": "Jährliche Abrechnung ist noch nicht verfügbar. Wählen Sie Monatlich oder schreiben Sie an info@camperflow.io."
+      "prices_missing_yearly": "Jährliche Abrechnung ist noch nicht verfügbar. Wählen Sie Monatlich oder schreiben Sie an info@camperflow.io.",
+      "payment_failed": "Ihre Bank hat die Zahlung nicht angenommen, daher wurde Ihr Tarif nicht geändert."
     },
+    "payInvoice": "Rechnung bezahlen, um die Änderung abzuschließen",
     "perYear": "/ Jahr",
     "totalYear": "Gesamt: {total} / Jahr (statt {monthly} bei monatlicher Zahlung)",
     "interval": {

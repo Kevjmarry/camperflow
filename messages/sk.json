@@ -1729,6 +1729,7 @@
     "vehicleNotFound": "Vozidlo nenájdené.",
     "loadFailed": "Načítanie vozidla zlyhalo.",
     "saveFailed": "Uloženie zmien zlyhalo.",
+    "vehicleLimitReached": "Váš plán už nedovoľuje ďalšie aktívne vozidlá. Najprv archivujte alebo predajte iné vozidlo, alebo si v časti Váš plán vyberte väčší plán.",
     "deleteFailed": "Vymazanie vozidla zlyhalo.",
     "createdBanner": "Vozidlo bolo úspešne vytvorené. Teraz môžete pridať záznamy o súlade vozidla nižšie.",
     "operationalHoldLabel": "Prevádzkové pozastavenie",
@@ -6178,8 +6179,10 @@
       "no_subscription": "Nenašli sme aktívne predplatné. Obnovte stránku a predplaťte si.",
       "managers_only": "Plán môže meniť len admin alebo manažér.",
       "failed": "Niečo sa pokazilo. Skúste to znova.",
-      "prices_missing_yearly": "Ročná platba ešte nie je dostupná. Zvoľte Mesačne alebo nám napíšte na info@camperflow.io."
+      "prices_missing_yearly": "Ročná platba ešte nie je dostupná. Zvoľte Mesačne alebo nám napíšte na info@camperflow.io.",
+      "payment_failed": "Banka platbu neprijala, preto sa váš plán nezmenil."
     },
+    "payInvoice": "Zaplaťte faktúru a zmena sa dokončí",
     "perYear": "/ rok",
     "totalYear": "Spolu: {total} / rok (namiesto {monthly} pri mesačnej platbe)",
     "interval": {
