@@ -3,8 +3,17 @@ import { createClient as createServerClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { isPlanKey } from '@/lib/billing/catalog'
 import { addStarterItems } from '@/lib/pricing/starterItems'
+import { overLimit, visitorKey } from '@/lib/address/limit'
+
+// Launch security (226 pass): at most 10 sign-up attempts per visitor per 15 minutes (per server
+// instance, a brake against scripted sign-ups; a person retrying a few times is never stopped).
+const SIGNUP_MAX = 10
+const SIGNUP_WINDOW_MS = 15 * 60_000
 
 export async function POST(request: NextRequest) {
+  if (overLimit(`signup:${visitorKey(request.headers)}`, SIGNUP_MAX, SIGNUP_WINDOW_MS)) {
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
+  }
   try {
     const body = await request.json()
     const { full_name: rawName, company_name: rawCompany, email: rawEmail, password } = body
