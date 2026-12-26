@@ -146,6 +146,14 @@ test('guest page: payments section fits the screen, matches the other sections, 
   const gp = page.getByTestId('guest-payments');
   await expect(gp).toBeVisible({ timeout: 30_000 });
   await expect(gp.getByTestId('guest-payment-row')).toHaveCount(2);
+  // Due dates read as dates in the guest's language (en-GB here), never as raw ISO dates.
+  for (const st of await gp.getByTestId('guest-payment-status').all()) {
+    const due = ((await st.getAttribute('data-due')) ?? '').slice(0, 10);
+    if (!due) continue;
+    const text = (await st.textContent()) ?? '';
+    expect(text).not.toContain(due);
+    if (/due/.test(text)) expect(text).toContain(new Date(`${due}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }));
+  }
   await expect(gp.getByTestId('guest-iban')).toContainText('SK31 1200');
   await expect(gp.getByTestId('guest-pay-qr').locator('svg')).toBeVisible();
   await expect(gp.getByTestId('guest-pay-card')).toHaveCount(0); // card is off for this test

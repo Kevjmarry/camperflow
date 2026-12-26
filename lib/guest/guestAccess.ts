@@ -9,7 +9,8 @@ const NIL_UUID = '00000000-0000-0000-0000-000000000000';
 /** Normalises the token from the query string (null when missing or malformed). */
 export function readGuestToken(raw: string | string[] | undefined): string | null {
   const v = Array.isArray(raw) ? raw[0] : raw;
-  const t = decodeURIComponent(v ?? '').trim();
+  let t: string;
+  try { t = decodeURIComponent(v ?? '').trim(); } catch { return null; } // malformed % → no booking
   return UUID_RE.test(t) ? t : null;
 }
 
