@@ -177,10 +177,10 @@ test('widget: no gallery shows nothing new; a package gallery is inside its one 
   await page.getByTestId('wf-photo-large').click();
   await expect(page.getByTestId('wf-photo-large')).toHaveCount(0);
   await expect(page.getByTestId(`package-${pkg}`)).not.toBeChecked();
-  // Only the gallery's photos; the part is named below, without its photo again.
+  // Only the gallery's photos; no part list under a gallery (Kevin 2026-12-26).
   await expect(row.locator('img')).toHaveCount(2);
   await expect(page.getByTestId(`package-panel-part-photo-${bed}`)).toHaveCount(0);
-  await expect(page.getByTestId(`package-panel-${pkg}`).locator(`li[data-testid="package-panel-part-${bed}"]`)).toContainText(`E2E-GALLERY-bed-${RUN}`);
+  await expect(page.getByTestId(`package-panel-${pkg}`).locator(`li[data-testid="package-panel-part-${bed}"]`)).toHaveCount(0);
   await test.info().attach('package panel (phone 390)', { body: await page.getByTestId(`package-panel-${pkg}`).screenshot(), contentType: 'image/png' });
   // The row stays inside the form: no sideways page scroll.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);

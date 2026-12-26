@@ -846,7 +846,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                           tid: `package-panel-part-photo-${i.catalog_extra_id}`, wrap: `package-panel-part-${i.catalog_extra_id}`,
                         })),
                       ]
-                      const plain = p.items.filter((i) => galleryCount > 0 || !partPhoto(i.catalog_extra_id))
+                      const plain = galleryCount > 0 ? [] : p.items.filter((i) => !partPhoto(i.catalog_extra_id)) // with a gallery the description says it all (Kevin 2026-12-26)
                       return (<>
                         {tiles.length > 0 && photoGrid(`package-gallery-${p.id}`, tiles)}
                         {plain.length > 0 && (
