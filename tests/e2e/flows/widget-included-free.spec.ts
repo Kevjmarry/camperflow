@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { ensureBaseRates, removeRates } from '../fixtures/widget-rates';
 
 // Widget Extras step (Kevin 2026-12-25, EpicVans check):
 // 1. "Included free" items (Pricing box 2, e.g. paddleboard, coffee maker, grill) come with every
@@ -29,6 +30,7 @@ let dev = '';
 let pkg = '';
 const charges: string[] = [];
 const extras: string[] = [];
+let seededRates: string[] = [];
 
 async function addExtra(tag: string, more: Record<string, unknown> = {}): Promise<string> {
   const r = await db.from('extras').insert({
@@ -54,6 +56,7 @@ test.beforeAll(async () => {
   let vq = db.from('vehicles').select('id').eq('company_id', DEMO_COMPANY_ID).eq('lifecycle_status', 'active').order('name').limit(1);
   if (listed.length) vq = vq.in('id', listed);
   vehicleId = (await vq).data![0].id as string;
+  seededRates = await ensureBaseRates(db); // Demo B has no prices: no estimate without them
   expect((await db.from('company_settings').update({ widget_public_enabled: true, booking_requests_enabled: true }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
 
   // 1. Included free (like a paddleboard): calc "free".
@@ -87,6 +90,7 @@ test.afterAll(async () => {
   }
   if (extras.length) await db.from('extras').delete().eq('company_id', DEMO_COMPANY_ID).in('id', extras);
   if (original) await db.from('company_settings').update(original).eq('id', DEMO_COMPANY_ID);
+  await removeRates(db, seededRates);
 });
 
 async function openExtrasStep(page: import('@playwright/test').Page) {

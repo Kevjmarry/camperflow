@@ -271,6 +271,9 @@ test('widget: a code for another season says which seasons it is for', async ({ 
   await page.locator('#wf-pickup').fill(OUT_FROM);
   await page.locator('#wf-return').fill(OUT_TO);
   await page.getByTestId('wf-code-input').fill(CODE);
+  // Mid-screen first: at the screen's edge the floating "Back to top" button or the preview's
+  // Vercel toolbar can sit over Apply.
+  await page.getByTestId('wf-code-apply').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await page.getByTestId('wf-code-apply').click();
   const msg = page.getByTestId('wf-code-msg');
   await expect(msg).toHaveAttribute('data-miss', 'season', { timeout: 30_000 });
