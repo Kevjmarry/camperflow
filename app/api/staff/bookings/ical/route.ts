@@ -31,81 +31,25 @@ import { NextRequest, NextResponse } from "next/server";
 import { parseICalEvents } from "@/lib/bookings/import/parseICalEvents";
 import { normalizeICalEvent } from "@/lib/bookings/import/normalizeICalEvent";
 import type { ImportPreviewRow } from "@/lib/bookings/import/types";
+import { checkUrl, fetchPublic, type PageError } from "@/lib/onboarding/fetchPage";
 
 // ── constants ─────────────────────────────────────────────────────────────────
 
 /** Maximum size of a fetched iCal feed (2 MB). Prevents memory abuse. */
 const MAX_FEED_BYTES = 2 * 1024 * 1024;
 
-/** Fetch timeout in milliseconds. */
-const FETCH_TIMEOUT_MS = 15_000;
-
-// ── helpers ───────────────────────────────────────────────────────────────────
-
-/** Validate that the URL is http/https and structurally valid. */
-function validateFeedUrl(raw: string): URL | null {
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== "http:" && u.protocol !== "https:") return null;
-    return u;
-  } catch {
-    return null;
-  }
-}
-
-/** Fetch an iCal feed with a timeout and a size cap. */
-async function fetchICalFeed(url: URL): Promise<string> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-
-  try {
-    const response = await fetch(url.toString(), {
-      signal: controller.signal,
-      headers: {
-        // Identify ourselves to iCal-serving platforms
-        "User-Agent": "CamperFlow-iCal-Sync/1.0",
-        Accept: "text/calendar, */*",
-      },
-      // Next.js: never cache iCal fetches — always fresh
-      cache: "no-store",
-    });
-
-    if (!response.ok) {
-      throw new Error(`Feed responded with HTTP ${response.status}`);
-    }
-
-    // Stream with a size cap to avoid pulling huge files into memory
-    const reader = response.body?.getReader();
-    if (!reader) throw new Error("No response body");
-
-    const chunks: Uint8Array[] = [];
-    let totalBytes = 0;
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      totalBytes += value.byteLength;
-      if (totalBytes > MAX_FEED_BYTES) {
-        reader.cancel();
-        throw new Error(
-          `Feed exceeds the ${MAX_FEED_BYTES / 1024 / 1024} MB limit`
-        );
-      }
-      chunks.push(value);
-    }
-
-    const merged = new Uint8Array(totalBytes);
-    let offset = 0;
-    for (const chunk of chunks) {
-      merged.set(chunk, offset);
-      offset += chunk.byteLength;
-    }
-
-    return new TextDecoder("utf-8").decode(merged);
-  } finally {
-    clearTimeout(timer);
-  }
-}
+// Launch security (226 pass): the feed is fetched with fetchPublic (lib/onboarding/fetchPage.ts),
+// like "photo from URL": public addresses only (no localhost / private / cloud-metadata
+// addresses, checked on every redirect and inside the connection's own DNS lookup), default
+// ports, at most 3 redirects, 10 s timeout, size cap. The answer carries only a short error
+// code, never the other server's status text or content.
+const FEED_ERRORS: Record<PageError, string> = {
+  bad_url: "url must be a public http or https URL",
+  blocked_url: "url must be a public http or https URL",
+  unreachable: "The calendar feed could not be fetched",
+  too_large: `Feed exceeds the ${MAX_FEED_BYTES / 1024 / 1024} MB limit`,
+  not_html: "The calendar feed could not be fetched",
+};
 
 // ── route handler ─────────────────────────────────────────────────────────────
 
@@ -154,23 +98,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Missing url" }, { status: 400 });
     }
 
-    const feedUrl = validateFeedUrl(rawUrl.trim());
+    const feedUrl = checkUrl(rawUrl.trim());
     if (!feedUrl) {
-      return NextResponse.json(
-        { error: "url must be a valid http or https URL" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: FEED_ERRORS.bad_url }, { status: 400 });
     }
 
     // ── fetch feed ────────────────────────────────────────────────────────────
-    let icsText: string;
-    try {
-      icsText = await fetchICalFeed(feedUrl);
-    } catch (fetchErr) {
-      const msg =
-        fetchErr instanceof Error ? fetchErr.message : "Failed to fetch feed";
-      return NextResponse.json({ error: msg }, { status: 502 });
+    const fetched = await fetchPublic(feedUrl.toString(), "ical", MAX_FEED_BYTES);
+    if ("error" in fetched) {
+      const status = fetched.error === "bad_url" || fetched.error === "blocked_url" ? 400 : 502;
+      return NextResponse.json({ error: FEED_ERRORS[fetched.error] }, { status });
     }
+    const icsText = fetched.body.toString("utf-8");
 
     // ── parse ─────────────────────────────────────────────────────────────────
     const rawEvents = parseICalEvents(icsText);

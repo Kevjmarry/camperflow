@@ -111,7 +111,8 @@
     "error": {
       "unexpected": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.",
       "passwordTooShort": "Das Passwort muss mindestens 8 Zeichen lang sein.",
-      "emailTaken": "Diese E-Mail ist bereits registriert. Melde dich stattdessen an."
+      "emailTaken": "Diese E-Mail ist bereits registriert. Melde dich stattdessen an.",
+      "rateLimited": "Zu viele Registrierungsversuche. Bitte warte ein paar Minuten und versuche es erneut."
     }
   },
   "pageContainer": {
@@ -1631,7 +1632,8 @@
     "reactivating": "Wird reaktiviert...",
     "reactivateConfirm": "Diesen Mitarbeiter reaktivieren?",
     "reactivateFailed": "Mitarbeiter konnte nicht reaktiviert werden.",
-    "notAllowedToggleActive": "Nur Administratoren können Mitarbeiter aktivieren oder deaktivieren."
+    "notAllowedToggleActive": "Nur Administratoren können Mitarbeiter aktivieren oder deaktivieren.",
+    "deactivateSelfNotAllowed": "Sie können Ihr eigenes Profil nicht deaktivieren. Bitten Sie einen anderen Admin."
   },
   "staffVehicles": {
     "errors": {
@@ -3461,7 +3463,8 @@
       "errorReturnDate": "Das Rückgabedatum muss nach dem Abholdatum liegen.",
       "errorVehicle": "Bitte ein Fahrzeug auswählen.",
       "errorGeneric": "Etwas ist schief gelaufen. Bitte versuche es erneut.",
-      "errorNetwork": "Netzwerkfehler. Bitte versuche es erneut."
+      "errorNetwork": "Netzwerkfehler. Bitte versuche es erneut.",
+      "errorRateLimited": "Zu viele Anfragen gesendet. Bitte warte eine Weile und versuche es erneut."
     },
     "quote": {
       "title": "Geschätzter Preis",

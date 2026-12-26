@@ -111,7 +111,8 @@
     "error": {
       "unexpected": "An unexpected error occurred. Please try again.",
       "passwordTooShort": "Password must be at least 8 characters.",
-      "emailTaken": "This email is already registered. Sign in instead."
+      "emailTaken": "This email is already registered. Sign in instead.",
+      "rateLimited": "Too many sign-up attempts. Please wait a few minutes and try again."
     }
   },
   "pageContainer": {
@@ -1631,7 +1632,8 @@
     "reactivating": "Reactivating...",
     "reactivateConfirm": "Reactivate this staff member?",
     "reactivateFailed": "Failed to reactivate staff member.",
-    "notAllowedToggleActive": "Only administrators can activate or deactivate staff members."
+    "notAllowedToggleActive": "Only administrators can activate or deactivate staff members.",
+    "deactivateSelfNotAllowed": "You cannot deactivate your own profile. Ask another admin."
   },
   "staffVehicles": {
     "errors": {
@@ -3461,7 +3463,8 @@
       "errorReturnDate": "Return date must be after the pickup date.",
       "errorVehicle": "Please select a vehicle.",
       "errorGeneric": "Something went wrong. Please try again.",
-      "errorNetwork": "Network error. Please try again."
+      "errorNetwork": "Network error. Please try again.",
+      "errorRateLimited": "Too many enquiries sent. Please wait a while and try again."
     },
     "quote": {
       "title": "Estimated price",

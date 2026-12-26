@@ -73,11 +73,14 @@ const safeLookup = (hostname: string, options: dns.LookupOptions, cb: LookupCb) 
 
 // What a fetch may bring back: a page (HTML / plain text), a PDF (T&Cs or price list linked on the
 // company's site) or a photo (a van's picture, copied into CamperFlow). Anything else is refused.
-export type FetchMode = 'page' | 'pdf' | 'image'
-const ACCEPT: Record<FetchMode, { header: string; ok: RegExp }> = {
+// An iCal feed (vehicle calendar sync) is served with many content types (text/calendar,
+// text/plain, application/octet-stream...), so any type is taken; the iCal parser reads it.
+export type FetchMode = 'page' | 'pdf' | 'image' | 'ical'
+const ACCEPT: Record<FetchMode, { header: string; ok: RegExp; ua?: string }> = {
   page: { header: 'text/html,text/plain;q=0.9', ok: /text\/html|text\/plain|application\/xhtml/ },
   pdf: { header: 'application/pdf', ok: /application\/pdf/ },
   image: { header: 'image/jpeg,image/png,image/webp', ok: /image\/(jpeg|png|webp)/ },
+  ical: { header: 'text/calendar, */*', ok: /(?:)/, ua: 'CamperFlow-iCal-Sync/1.0' },
 }
 
 function getOnce(u: URL, mode: FetchMode = 'page', maxBytes: number = PAGE_LIMITS.maxBytes): Promise<{ status: number; location?: string; type: string; body?: Buffer; error?: PageError }> {
@@ -85,7 +88,7 @@ function getOnce(u: URL, mode: FetchMode = 'page', maxBytes: number = PAGE_LIMIT
     const mod = u.protocol === 'https:' ? https : http
     const req = mod.request(u, {
       method: 'GET', lookup: safeLookup as unknown as typeof dns.lookup, timeout: PAGE_LIMITS.timeoutMs,
-      headers: { 'User-Agent': 'CamperFlow-setup/1.0 (company website import)', Accept: ACCEPT[mode].header },
+      headers: { 'User-Agent': ACCEPT[mode].ua ?? 'CamperFlow-setup/1.0 (company website import)', Accept: ACCEPT[mode].header },
     }, (res) => {
       const status = res.statusCode ?? 0
       const type = String(res.headers['content-type'] ?? '').toLowerCase()
