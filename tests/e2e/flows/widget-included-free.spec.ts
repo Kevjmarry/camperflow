@@ -7,7 +7,7 @@ import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 //    rental: a green "Included in every rental" list at the top of Extras, no tick box, no price.
 // 2. A device left out of the chosen package shows only in the package's choices, not a second
 //    time greyed out under Extras.
-// 3. An extra that needs approval and costs 0 says "Free · on request" (changed 2026-12-26).
+// 3. Needs approval: set as Free says "Free · on request"; price 0 (by arrangement) says only "price on request".
 // Demo companies only. Everything is named "E2E-INCFREE-…" and deleted afterwards; settings put back.
 
 test.describe.configure({ mode: 'serial' });
@@ -22,6 +22,7 @@ let vehicleId = '';
 let original: { widget_public_enabled: boolean; booking_requests_enabled: boolean } | null = null;
 let freeItem = '';
 let onRequest = '';
+let freeAsk = '';
 let dev = '';
 let pkg = '';
 const charges: string[] = [];
@@ -59,6 +60,9 @@ test.beforeAll(async () => {
   // 3. Needs approval, price 0 (like EpicVans' airport transfer).
   onRequest = await addExtra('airport', { needs_approval: true });
   await addCharge({ kind: 'extra', catalog_extra_id: onRequest, name_i18n: { en: `E2E-INCFREE-airport-${RUN}` }, calc: 'per_booking', amount: 0, max_quantity: 1 });
+  // 4. Set as Free but needs approval (like EpicVans' Púchov station pickup, 2026-12-26).
+  freeAsk = await addExtra('station', { needs_approval: true });
+  await addCharge({ kind: 'extra', catalog_extra_id: freeAsk, name_i18n: { en: `E2E-INCFREE-station-${RUN}` }, calc: 'free', amount: 0, max_quantity: 1 });
   // 2. A package-only device the guest may leave out (like Starlink).
   dev = await addExtra('dev');
   pkg = await addCharge({ kind: 'package', name_i18n: { en: `E2E-INCFREE-pkg-${RUN}` }, calc: 'per_booking', amount: 99 });
@@ -108,13 +112,21 @@ test('included-free items: "Included in every rental" with a tick mark, no tick 
   await test.info().attach(`included free (${test.info().project.name})`, { path: test.info().outputPath('included-free.png'), contentType: 'image/png' });
 });
 
-test('needs approval at price 0: "Free · on request" (Kevin 2026-12-26), not ticked', async ({ page }) => {
+test('needs approval: price 0 says "price on request" only; set as Free says "Free · on request", not ticked', async ({ page }) => {
   await openExtrasStep(page);
+  // Set as Free + needs approval: an extra to ask for, not in the included box, not ticked.
+  const ask = page.getByTestId(`extra-row-${freeAsk}`);
+  await expect(ask).toContainText(`E2E-INCFREE-station-${RUN}`);
+  await expect(page.getByTestId(`extra-price-${freeAsk}`)).toHaveText('Free · on request');
+  await expect(ask.getByTestId('extra-on-request')).toHaveCount(0); // said once, not twice
+  await expect(page.getByTestId(`included-free-${freeAsk}`)).toHaveCount(0);
+  await expect(page.getByTestId(`extra-qty-${freeAsk}`)).not.toBeChecked();
+  // Price 0, not set as Free (airport by arrangement): no "Free".
   const row = page.getByTestId(`extra-row-${onRequest}`);
   await expect(row).toContainText(`E2E-INCFREE-airport-${RUN}`);
-  await expect(page.getByTestId(`extra-price-${onRequest}`)).toHaveText('Free · on request');
-  await expect(row.getByTestId('extra-on-request')).toHaveCount(0); // said once, not twice
-  await expect(page.getByTestId(`extra-qty-${onRequest}`)).not.toBeChecked();
+  await expect(row.getByTestId('extra-on-request')).toBeVisible();
+  await expect(page.getByTestId(`extra-price-${onRequest}`)).toHaveCount(0);
+  await expect(row).not.toContainText('Free');
   // Still a tick box the guest can choose.
   await page.getByTestId(`extra-qty-${onRequest}`).check();
   await expect(page.getByTestId(`extra-qty-${onRequest}`)).toBeChecked();

@@ -236,12 +236,16 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     return ''
   }
   const extraPrice = (id: string) => priceLabel((c) => c.kind === 'extra' && c.catalog_extra_id === id)
-  // Kevin 2026-12-26: an extra that needs approval and costs nothing says "Free · on request"
-  // (e.g. a station transfer the company arranges), so it's clear it's free but must be asked for.
+  // Kevin 2026-12-26: an extra set as "Free" that needs approval says "Free · on request" (e.g. a
+  // station pickup: free, but asked for). One at price 0 that isn't set as free (e.g. an airport
+  // transfer by arrangement) says only "price on request", not "Free".
+  const isFreeCalc = (id: string) => !!pricing?.charges.some((c) => c.kind === 'extra' && c.catalog_extra_id === id && c.active !== false && c.calc === 'free')
   const freeOnRequest = (x: { catalog_extra_id: string; needs_approval?: boolean | null }) =>
-    !!x.needs_approval && extraPrice(x.catalog_extra_id) === t('request.price.free')
+    !!x.needs_approval && isFreeCalc(x.catalog_extra_id) && extraPrice(x.catalog_extra_id) === t('request.price.free')
   const extraPriceShown = (x: { catalog_extra_id: string; needs_approval?: boolean | null }) =>
-    freeOnRequest(x) ? t('request.price.freeOnRequest') : extraPrice(x.catalog_extra_id)
+    freeOnRequest(x) ? t('request.price.freeOnRequest')
+      : x.needs_approval && extraPrice(x.catalog_extra_id) === t('request.price.free') ? ''
+      : extraPrice(x.catalog_extra_id)
   // "Included free" items (Pricing box 2) come with every rental (Kevin 2026-12-25): listed as
   // included with a green tick at the top of Extras, never a tick box.
   const isIncludedFree = (id: string) => {
