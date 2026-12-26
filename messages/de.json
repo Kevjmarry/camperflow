@@ -7078,7 +7078,8 @@
     "inWidgetHelp": "Gäste können im Widget einen Gutschein bestellen und im Buchungsformular einen Gutscheincode eingeben. Aus: Ihr Widget bleibt wie bisher.",
     "inWidgetAddon": "Benötigt das Add-on Online-Buchung.",
     "online": "online",
-    "expiresSoon": "Läuft bald ab"
+    "expiresSoon": "Läuft bald ab",
+    "inWidgetAuto": "Wenn Gutscheine aktiv sind, zeigt jedes Buchungs-Widget „Gutschein kaufen“, und Gäste können im Buchungsformular einen Gutscheincode eingeben."
   },
   "voucherPdf": {
     "title": "Gutschein",

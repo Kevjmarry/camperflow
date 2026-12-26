@@ -7078,7 +7078,8 @@
     "inWidgetHelp": "Hostia si môžu vo widgete objednať poukaz a v rezervačnom formulári zadať kód poukazu. Vypnuté: widget vyzerá ako doteraz.",
     "inWidgetAddon": "Vyžaduje doplnok Online rezervácie.",
     "online": "online",
-    "expiresSoon": "Čoskoro vyprší"
+    "expiresSoon": "Čoskoro vyprší",
+    "inWidgetAuto": "Keď sú poukazy zapnuté, každý rezervačný widget zobrazí „Kúpiť darčekový poukaz“ a hostia môžu zadať kód poukazu v rezervačnom formulári."
   },
   "voucherPdf": {
     "title": "Darčekový poukaz",

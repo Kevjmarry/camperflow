@@ -95,6 +95,7 @@ test('the voucher used on approval: the lowest of balance, rental and what is st
 });
 
 test('switched off (the default): nothing in the widget, codes not checked', async ({ page }) => {
+  expect((await db.from('company_settings').update({ vouchers_enabled: false }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
   expect((await anon.rpc('get_widget_voucher_options', { p_company_id: DEMO_COMPANY_ID })).data).toBeNull();
   expect((await anon.rpc('check_voucher_code', { p_company_id: DEMO_COMPANY_ID, p_code: code })).data).toEqual({ ok: false });
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}`);
@@ -106,16 +107,18 @@ test('switched off (the default): nothing in the widget, codes not checked', asy
   expect(order.data).toMatchObject({ ok: false, error: 'disabled' });
 });
 
-test('Pricing → Vouchers: a manager switches vouchers on in the widget', async ({ page }) => {
+test('Pricing → Vouchers: a manager switches vouchers on; the widget sells them (222: no separate widget switch)', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
   const settings = page.getByTestId('vouchers-settings');
   await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
-  await expect(settings.getByTestId('vouchers-in-widget')).not.toBeChecked();
-  await settings.getByTestId('vouchers-in-widget').check();
+  await expect(settings.getByTestId('vouchers-in-widget')).toHaveCount(0);
+  await expect(settings.getByTestId('vouchers-enabled')).not.toBeChecked();
+  await settings.getByTestId('vouchers-enabled').check();
   await settings.getByTestId('vouchers-save').click();
   await expect(settings.getByTestId('vouchers-settings-msg')).toHaveAttribute('data-ok', 'true', { timeout: 15_000 });
-  const s = await db.from('company_settings').select('voucher_widget_enabled').eq('id', DEMO_COMPANY_ID).single();
-  expect(s.data!.voucher_widget_enabled).toBe(true);
+  const s = await db.from('company_settings').select('vouchers_enabled, voucher_widget_enabled').eq('id', DEMO_COMPANY_ID).single();
+  expect(s.data!.vouchers_enabled).toBe(true);
+  expect(s.data!.voucher_widget_enabled).toBe(false); // not needed any more
   const opts = await anon.rpc('get_widget_voucher_options', { p_company_id: DEMO_COMPANY_ID });
   expect(opts.data).toMatchObject({ months: 12, terms: 'E2E voucher terms.' });
   expect(Number((opts.data as { min: number }).min)).toBe(100);

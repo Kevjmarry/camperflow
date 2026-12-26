@@ -7078,7 +7078,8 @@
     "inWidgetHelp": "Goście mogą zamówić bon w widżecie i wpisać kod bonu w formularzu rezerwacji. Wyłączone: widżet wygląda jak dotąd.",
     "inWidgetAddon": "Wymaga dodatku Rezerwacje online.",
     "online": "online",
-    "expiresSoon": "Wkrótce wygasa"
+    "expiresSoon": "Wkrótce wygasa",
+    "inWidgetAuto": "Gdy bony są włączone, każdy widżet rezerwacji pokazuje „Kup bon podarunkowy”, a goście mogą wpisać kod bonu w formularzu rezerwacji."
   },
   "voucherPdf": {
     "title": "Bon podarunkowy",

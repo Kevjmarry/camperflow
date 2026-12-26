@@ -7078,7 +7078,8 @@
     "inWidgetHelp": "Guests can order a voucher from your widget and type a voucher code in the booking form. Off: your widget looks as before.",
     "inWidgetAddon": "Needs the Online booking add-on.",
     "online": "online",
-    "expiresSoon": "Expires soon"
+    "expiresSoon": "Expires soon",
+    "inWidgetAuto": "With vouchers on, every booking widget shows “Buy a gift voucher”, and guests can type a voucher code in the booking form."
   },
   "voucherPdf": {
     "title": "Gift voucher",

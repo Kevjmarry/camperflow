@@ -141,14 +141,8 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
             <input type="checkbox" checked={enabled} disabled={disabled} onChange={(e) => { setEnabled(e.target.checked); setSettingsMsg(null) }} data-testid="vouchers-enabled" />
             {t('enabled')}
           </label>
-          <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)', fontSize: 14 }}>
-            <input type="checkbox" checked={inWidget} disabled={disabled || !onlineBooking} style={{ marginTop: 3 }}
-              onChange={(e) => { setInWidget(e.target.checked); setSettingsMsg(null) }} data-testid="vouchers-in-widget" />
-            <span>
-              <span style={{ fontWeight: 500 }}>{t('inWidget')}</span>
-              <span className="helper-text" style={{ display: 'block', margin: 0 }}>{onlineBooking ? t('inWidgetHelp') : t('inWidgetAddon')}</span>
-            </span>
-          </label>
+          {/* 222 (Kevin 2026-12-26): no separate widget switch: with vouchers on, every widget sells them. */}
+          <p className="helper-text" data-testid="vouchers-in-widget-note" style={{ margin: 0 }}>{onlineBooking ? t('inWidgetAuto') : t('inWidgetAddon')}</p>
           <div style={{ display: 'flex', gap: 'var(--space-5)', flexWrap: 'wrap' }}>
             <label style={field}>{t('minAmount', { currency })}
               <input className="input" type="number" min={1} step={1} value={minAmount} disabled={disabled} style={{ width: 120 }}
