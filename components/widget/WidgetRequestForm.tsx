@@ -265,7 +265,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // (only extras the guest could still add more of stay, e.g. a counted item).
   // A part the guest left out of the chosen package is shown only in the package's choices, not
   // again here greyed out (Kevin 2026-12-25).
-  const shownPkgParts = packageOnlyParts.filter(({ pkg }) => chosenPackage !== pkg.id)
+  // Kevin 2026-12-26: without the package they aren't listed at all (no greyed-out "Only in …" rows);
+  // with it they're in the package's own choices.
+  const shownPkgParts = packageOnlyParts.filter(() => false)
+  const pkgOnlyIds = new Set(packageOnlyParts.map((p) => p.id))
 
   // Extras phase 6 (migration 119): "needs" / "not with" rules over everything booked (standalone
   // extras and the package's parts). Picking an extra adds what it needs; anything that can't go
@@ -388,7 +391,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     ...categories.map((c) => ({ id: c.id as string | null, name: localName(c.name_i18n, locale), items: visibleExtras.filter((x) => x.category_id === c.id) })),
     { id: null, name: categories.length ? t('request.otherExtras') : '', items: visibleExtras.filter((x) => !x.category_id || !categories.some((c) => c.id === x.category_id)) },
   ].map((g) => ({ ...g, items: g.items.filter((x) => !includedFree.includes(x) && !(chosenPackageRow && (coveredBy[x.catalog_extra_id] ?? 0) > 0
-      && (x.per_person || x.required || x.max_quantity <= 1))) }))
+      && (x.per_person || x.required || x.max_quantity <= 1))
+      // Kevin 2026-12-26: an extra that needs something only a package has (e.g. Starlink unlimited data
+      // needs Starlink) shows only while that part is booked.
+      && !(x.requires ?? []).some((r) => pkgOnlyIds.has(r) && !booked.has(r))) }))
     .filter((g) => g.items.length > 0)
 
   // Equipment availability (migration 116), checked straight against the database as anon:
@@ -828,11 +834,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 const cost = extraUnits > 0 && i.extension_amount != null ? Number(i.extension_amount) * extraUnits * pieces : 0
                 return (
                   <label key={i.catalog_extra_id} style={{ display: 'flex', gap: 8, fontSize: 14, cursor: 'pointer', alignItems: 'flex-start' }}>
-                    <input type="checkbox" data-testid={`package-take-${i.catalog_extra_id}`} checked={!chosenSkip.includes(i.catalog_extra_id)}
-                      onChange={e => setPackageSkip(prev => e.target.checked ? prev.filter(x => x !== i.catalog_extra_id) : [...prev, i.catalog_extra_id])}
-                      style={{ marginTop: 3 }} />
                     {partPhoto(i.catalog_extra_id) && thumb(`pc:${i.catalog_extra_id}`, partPhoto(i.catalog_extra_id)!, 32, `package-take-photo-${i.catalog_extra_id}`)}
-                    <span>
+                    <span style={{ flex: 1, minWidth: 0 }}>
                       {extraName(i.catalog_extra_id)}
                       {partPhoto(i.catalog_extra_id) && bigPhoto(`pc:${i.catalog_extra_id}`, partPhoto(i.catalog_extra_id)!)}
                       {extraUnits > 0 && i.included_units != null && (
@@ -841,6 +844,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                         </span>
                       )}
                     </span>
+                    {/* Kevin 2026-12-26: every tick box on the right, like the extras. */}
+                    <input type="checkbox" data-testid={`package-take-${i.catalog_extra_id}`} checked={!chosenSkip.includes(i.catalog_extra_id)}
+                      onChange={e => setPackageSkip(prev => e.target.checked ? prev.filter(x => x !== i.catalog_extra_id) : [...prev, i.catalog_extra_id])}
+                      style={{ width: 18, height: 18, marginTop: 3, flex: '0 0 auto' }} />
                   </label>
                 )
               })}
@@ -856,30 +863,33 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             {includedFree.length > 0 && (
               <div data-testid="extras-included-free" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '10px 12px', borderRadius: 8, background: 'rgb(21 128 61 / 0.06)', border: '1px solid rgb(21 128 61 / 0.25)' }}>
                 <span style={{ fontSize: 12, fontWeight: 600, color: '#15803d', textTransform: 'uppercase', letterSpacing: 0.4 }}>{t('request.includedEveryRental')}</span>
-                <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {includedFree.map((x) => {
+                {[includedFree.filter((x) => !(x.default_selected || x.required)), includedFree.filter((x) => x.default_selected || x.required)].map((list, gi) => list.length > 0 && (
+                  <div key={gi} data-testid={gi ? 'included-free-prepare' : 'included-free-plain'} style={{ display: 'flex', flexDirection: 'column', gap: 6, ...(gi ? { marginTop: 4, paddingTop: 8, borderTop: '1px solid rgb(21 128 61 / 0.2)' } : {}) }}>
+                    {/* Kevin 2026-12-26: items set to start ticked are grouped together: ticked = we prepare it. */}
+                    {gi === 1 && <span style={{ fontSize: 13, color: '#374151' }}>{t('request.includedPrepare')}</span>}
+                    <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {list.map((x) => {
                     const desc = localName(x.description_i18n ?? null, locale)
-                    // Kevin 2026-12-26: items set to start ticked (e.g. paddleboard, grill, parking) are a
-                    // ticked box the guest can untick; ticked ones go on the request, so staff know what to prepare.
-                    const tickable = !!(x.default_selected || x.required)
+                    const tickable = gi === 1
                     return (
                       <li key={x.catalog_extra_id} data-testid={`included-free-${x.catalog_extra_id}`} data-tickable={tickable ? 'true' : 'false'} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
-                        {tickable
-                          ? <input id={`wf-incfree-${x.catalog_extra_id}`} data-testid={`included-free-tick-${x.catalog_extra_id}`} type="checkbox"
-                              checked={(extras[x.catalog_extra_id] ?? 0) > 0} disabled={!!x.required}
-                              onChange={(e) => setExtra(x.catalog_extra_id, e.target.checked ? 1 : 0)}
-                              style={{ width: 18, height: 18, margin: 0, accentColor: '#15803d', flex: '0 0 auto' }} />
-                          : <span aria-hidden="true" style={{ color: '#15803d', fontWeight: 700, width: 18, textAlign: 'center' }}>✓</span>}
+                        {!tickable && <span aria-hidden="true" style={{ color: '#15803d', fontWeight: 700, width: 18, textAlign: 'center' }}>✓</span>}
                         {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 40, `included-free-photo-${x.catalog_extra_id}`, 'contain')}
                         <span style={{ flex: 1, minWidth: 0 }}>
                           {tickable ? <label htmlFor={`wf-incfree-${x.catalog_extra_id}`} style={{ cursor: x.required ? 'default' : 'pointer' }}>{extraNames[x.catalog_extra_id]}</label> : extraNames[x.catalog_extra_id]}
                           {desc && <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{desc}</span>}
                           {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
                         </span>
+                        {tickable && <input id={`wf-incfree-${x.catalog_extra_id}`} data-testid={`included-free-tick-${x.catalog_extra_id}`} type="checkbox"
+                          checked={(extras[x.catalog_extra_id] ?? 0) > 0} disabled={!!x.required}
+                          onChange={(e) => setExtra(x.catalog_extra_id, e.target.checked ? 1 : 0)}
+                          style={{ width: 18, height: 18, margin: 0, accentColor: '#15803d', flex: '0 0 auto' }} />}
                       </li>
                     )
                   })}
-                </ul>
+                    </ul>
+                  </div>
+                ))}
               </div>
             )}
             {extraGroups.map(g => (

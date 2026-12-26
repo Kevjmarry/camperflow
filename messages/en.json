@@ -3611,7 +3611,8 @@
       "inlineTotal": "Estimated total: {amount}",
       "seeDetails": "See details",
       "backToDates": "Back to dates",
-      "backToTop": "Back to top"
+      "backToTop": "Back to top",
+      "includedPrepare": "We'll have these ready – untick anything you don't need"
     },
     "rebookBanner": "Welcome back! As a returning guest you get {percent}% off the rental price.",
     "pickReturn": "Now tap your return date.",

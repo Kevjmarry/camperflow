@@ -3611,7 +3611,8 @@
       "inlineTotal": "Szacowana cena: {amount}",
       "seeDetails": "Zobacz szczegóły",
       "backToDates": "Wróć do dat",
-      "backToTop": "Do góry"
+      "backToTop": "Do góry",
+      "includedPrepare": "Przygotujemy je – odznacz, czego nie potrzebujesz"
     },
     "rebookBanner": "Witamy ponownie! Jako powracający gość masz {percent}% rabatu na cenę wynajmu.",
     "pickReturn": "Teraz stuknij datę zwrotu.",

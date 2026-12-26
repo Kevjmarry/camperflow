@@ -24,6 +24,7 @@ let freeItem = '';
 let onRequest = '';
 let freeAsk = '';
 let prep = '';
+let needsDev = '';
 let dev = '';
 let pkg = '';
 const charges: string[] = [];
@@ -73,6 +74,9 @@ test.beforeAll(async () => {
   expect((await db.from('booking_package_items').insert([
     { company_id: DEMO_COMPANY_ID, package_id: pkg, catalog_extra_id: dev, quantity: 1, optional: true },
   ])).error).toBeNull();
+  // 6. An extra that needs the package-only device (like Starlink unlimited data needs Starlink).
+  needsDev = await addExtra('unlim', { requires: [dev] });
+  await addCharge({ kind: 'extra', catalog_extra_id: needsDev, name_i18n: { en: `E2E-INCFREE-unlim-${RUN}` }, calc: 'per_booking', amount: 50, max_quantity: 1 });
 });
 
 test.afterAll(async () => {
@@ -136,11 +140,14 @@ test('needs approval: price 0 says "price on request" only; set as Free says "Fr
   await expect(page.getByTestId(`extra-qty-${onRequest}`)).toBeChecked();
 });
 
-test('a device left out of the chosen package shows only in the package choices, not again under Extras', async ({ page }) => {
+test('package-only devices: not listed without the package (Kevin 2026-12-26); left out = only in the package choices', async ({ page }) => {
   await openExtrasStep(page);
-  // Without the package: greyed out "Only in …".
-  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toContainText(`Only in E2E-INCFREE-pkg-${RUN}`);
+  // Without the package: not listed at all, and an extra that needs the device is hidden too.
+  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
+  await expect(page.getByTestId(`extra-row-${needsDev}`)).toHaveCount(0);
   await page.getByTestId(`package-${pkg}`).check();
+  // With the package (device taken): the extra that needs it shows.
+  await expect(page.getByTestId(`extra-row-${needsDev}`)).toBeVisible();
   await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
   // Left out: still only in the package's choices.
   const take = page.getByTestId(`package-take-${dev}`);
@@ -148,9 +155,14 @@ test('a device left out of the chosen package shows only in the package choices,
   await take.uncheck();
   await expect(take).not.toBeChecked();
   await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
-  // No package: back under Extras, greyed out.
+  await expect(page.getByTestId(`extra-row-${needsDev}`)).toHaveCount(0); // device left out: hidden again
+  // The package's tick boxes sit on the right of the name.
+  const takeBox = (await take.boundingBox())!;
+  const nameBox = (await page.getByTestId('package-choices').getByText(`E2E-INCFREE-dev-${RUN}`).boundingBox())!;
+  expect(takeBox.x).toBeGreaterThan(nameBox.x);
+  // No package: not listed.
   await page.locator('#wf-package-none').check();
-  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toContainText(`Only in E2E-INCFREE-pkg-${RUN}`);
+  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
 });
 
 test('staff Pricing: a free item that needs approval sits under "Guests can add", not "Included free"', async ({ page }) => {
@@ -166,6 +178,12 @@ test('included free + starts ticked: a ticked box the guest can untick; no €0 
   await expect(row).toHaveAttribute('data-tickable', 'true');
   const tick = page.getByTestId(`included-free-tick-${prep}`);
   await expect(tick).toBeChecked();
+  // Grouped with the other start-ticked items, box on the right.
+  await expect(page.getByTestId('included-free-prepare').getByTestId(`included-free-${prep}`)).toHaveCount(1);
+  await expect(page.getByTestId('included-free-plain').getByTestId(`included-free-${freeItem}`)).toHaveCount(1);
+  const tb = (await tick.boundingBox())!;
+  const nb = (await row.getByText(`E2E-INCFREE-grill-${RUN}`).boundingBox())!;
+  expect(tb.x).toBeGreaterThan(nb.x);
   // The plain included item has no box.
   await expect(page.getByTestId(`included-free-${freeItem}`)).toHaveAttribute('data-tickable', 'false');
   // Not a priced line in the estimate.

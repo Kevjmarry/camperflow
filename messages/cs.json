@@ -3611,7 +3611,8 @@
       "inlineTotal": "Odhadovaná cena: {amount}",
       "seeDetails": "Zobrazit rozpis",
       "backToDates": "Zpět na data",
-      "backToTop": "Zpět nahoru"
+      "backToTop": "Zpět nahoru",
+      "includedPrepare": "Připravíme vám je – odškrtněte, co nepotřebujete"
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
     "pickReturn": "Teď klepněte na datum vrácení.",

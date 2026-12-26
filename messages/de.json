@@ -3611,7 +3611,8 @@
       "inlineTotal": "Geschätzter Gesamtpreis: {amount}",
       "seeDetails": "Details ansehen",
       "backToDates": "Zurück zu den Daten",
-      "backToTop": "Nach oben"
+      "backToTop": "Nach oben",
+      "includedPrepare": "Wir legen sie bereit – Haken entfernen, wenn Sie etwas nicht brauchen"
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",
