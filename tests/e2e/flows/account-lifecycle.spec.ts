@@ -93,7 +93,7 @@ test('trial ended, no plan: warned 30 days before 12 months, deleted at 12 month
 test('Stripe status → company status; cancelled_at set once, cleared when paying again', () => {
   const map: [string, boolean, string][] = [
     ['active', false, 'active'], ['trialing', false, 'trialing'], ['past_due', false, 'past_due'],
-    ['unpaid', false, 'past_due'], ['canceled', false, 'cancelled'], ['incomplete_expired', false, 'cancelled'],
+    ['unpaid', false, 'cancelled'], ['canceled', false, 'cancelled'], ['incomplete_expired', false, 'cancelled'],
     ['incomplete', false, 'none'], ['paused', false, 'none'], ['active', true, 'none'], ['something_new', false, 'none'],
   ];
   for (const [s, paused, want] of map) expect(companyStatusFromStripe(s, paused), `${s} ${paused}`).toBe(want);
