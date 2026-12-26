@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { type SupabaseClient } from '@supabase/supabase-js';
 import { deflateSync } from 'node:zlib';
+import { balancedColumns } from '../../../lib/widget/balancedColumns';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 
 // Photo galleries (migration 212): up to 8 more photos with translated captions per extra and per
@@ -268,4 +269,13 @@ test('managers add, caption, reorder and remove gallery photos on the Pricing pa
   await ed.getByTestId('gallery-remove').first().click();
   await expect(ed).toHaveAttribute('data-count', '1', { timeout: 20_000 });
   expect((await read()).map((g) => g.path)).toEqual([first[0].path]);
+});
+
+test('photo groups split into even rows (Kevin 2026-12-26): 8 → 4 + 4, 6 → 3 + 3', () => {
+  expect(balancedColumns(8, 7)).toBe(4);
+  expect(balancedColumns(6, 5)).toBe(3);
+  expect(balancedColumns(6, 4)).toBe(3);
+  expect(balancedColumns(9, 7)).toBe(5);
+  expect(balancedColumns(3, 7)).toBe(7); // fits on one row: unchanged
+  expect(balancedColumns(8, 2)).toBe(2); // phone: 2 per row
 });

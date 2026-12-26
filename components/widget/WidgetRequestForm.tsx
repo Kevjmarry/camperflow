@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, FormEvent } from 'react'
+import { useState, useEffect, useRef, FormEvent, type ReactNode } from 'react'
 import { useLocalToday } from '@/lib/hooks/useLocalToday'
 import { useLocale, useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
@@ -14,6 +14,7 @@ import { conflictWith, ruleProblems, type ExtraRule } from '@/lib/booking/extraR
 import { isPayInFull } from '@/lib/booking/payInFull'
 import { postWidgetEvent } from '@/lib/widget/events'
 import { getAttribution } from '@/lib/widget/attribution'
+import { balancedColumns } from '@/lib/widget/balancedColumns'
 import { depositFor, instantApplies } from '@/lib/booking/instant'
 import { cleanHoldHours, holdPhrase } from '@/lib/booking/holdTime'
 import { cleanPhone } from '@/lib/customers/whatsapp'
@@ -81,6 +82,37 @@ function scrollToTestId(testId: string) {
     window.parent.postMessage({ type: SCROLL_MESSAGE, top: Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY)) }, '*')
   }
   el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+}
+
+// Kevin 2026-12-26: photo groups split into even rows (8 → 4 + 4, 6 → 3 + 3) when they don't fit
+// on one row, at the same tile size. Before it is measured (server render) it is the plain grid.
+const TILE_MIN = 130
+const TILE_GAP = 10
+function BalancedGrid({ count, testId, children }: { count: number; testId: string; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [width, setWidth] = useState(0)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth))
+    ro.observe(el)
+    setWidth(el.clientWidth)
+    return () => ro.disconnect()
+  }, [])
+  let columns = 'repeat(auto-fill, minmax(min(130px, calc(50% - 5px)), 1fr))'
+  let cols = 0
+  if (width > 0) {
+    const maxCols = Math.max(2, Math.floor((width + TILE_GAP) / (TILE_MIN + TILE_GAP)))
+    const tile = (width - TILE_GAP * (maxCols - 1)) / maxCols
+    cols = balancedColumns(count, maxCols)
+    columns = `repeat(${cols}, ${Math.floor(tile)}px)`
+  }
+  return (
+    <span ref={ref} data-testid={testId} data-cols={cols || undefined}
+      style={{ display: 'grid', width: '100%', gridTemplateColumns: columns, gap: TILE_GAP, minWidth: 0, boxSizing: 'border-box' }}>
+      {children}
+    </span>
+  )
 }
 
 export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange, followVehicleId, onVehicleChange }: Props) {
@@ -352,7 +384,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // Spans only, so it can sit inside a label.
   const photoGrid = (gridTid: string, tiles: Tile[]) => (
     <span style={{ display: 'block', width: '100%', minWidth: 0 }}>
-      <span data-testid={gridTid} style={{ display: 'grid', width: '100%', gridTemplateColumns: 'repeat(auto-fill, minmax(min(130px, calc(50% - 5px)), 1fr))', gap: 10, minWidth: 0, boxSizing: 'border-box' }}>
+      <BalancedGrid testId={gridTid} count={tiles.length}>
         {tiles.map((x) => (
           <span key={x.key} data-testid={x.wrap} style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
             <button type="button" data-testid={x.tid} aria-label={t('request.photoEnlarge')} aria-expanded={enlarged === x.key}
@@ -364,7 +396,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             {x.caption && <span data-testid={x.captionTid} style={{ fontSize: 13, color: '#374151', overflowWrap: 'anywhere' }}>{x.caption}</span>}
           </span>
         ))}
-      </span>
+      </BalancedGrid>
       {tiles.map((x) => <span key={`big-${x.key}`} style={{ display: 'contents' }}>{bigPhoto(x.key, x.path)}</span>)}
     </span>
   )
