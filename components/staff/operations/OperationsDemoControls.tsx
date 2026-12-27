@@ -22,7 +22,7 @@ const SHORTCUTS = [
 // (ids from lib/demo/alpine-snapshot.ts and lib/demo/story.ts; "Reset demo data" restores them).
 const TOUR: { title: string; hint: string; href?: string; section?: string }[] = [
   { title: "Today's pickup: Lukas", hint: 'Online check-in done: renter form, 2 drivers, arrival time, extras.', href: '/staff/bookings/9a739596-ac2e-4be9-a613-375fef743743' },
-  { title: 'Return today: Thomas', hint: 'Contract signed on the tablet at pickup; he reported a stiff awning crank, staff replied.', href: '/staff/bookings/1fd6155e-f621-4e73-a642-381a2d4da734' },
+  { title: 'Back today: Thomas', hint: 'Return check under way. Contract signed on the tablet at pickup; he reported a stiff awning crank, staff replied.', href: '/staff/bookings/1fd6155e-f621-4e73-a642-381a2d4da734' },
   { title: 'Young driver: Petra', hint: 'Her second driver is 21, allowed by a manager with a reason.', href: '/staff/bookings/38851cee-b898-4c02-8cac-8ceed50c0158' },
   { title: 'Requests inbox', hint: 'A new website request, a returning guest with 15% off, one confirmed.', href: '/staff/requests' },
   { title: 'What needs attention', hint: 'Expired insurance blocks the Laika; vignette due today; service by km.', section: 'ops-section-attention' },
@@ -30,6 +30,13 @@ const TOUR: { title: string; hint: string; href?: string; section?: string }[] =
   { title: 'Client profile: Claudia', hint: 'Flagged do-not-contact: staff are warned on new bookings and requests.', href: '/staff/customers/d724eb98-eba3-4a5b-a29a-ef9a757f8b17' },
   { title: 'T&C and contracts', hint: 'Sample terms PDF and the contract template staff fill in at pickup.', href: '/staff/settings/terms' },
   { title: 'Paper contract: Matteo', hint: 'Printed, signed on paper and photographed; the signed PDF and the scan are kept.', href: '/staff/bookings/46d490f1-111d-4bc7-91b9-d4751b24bb36' },
+  { title: 'Payments: Laura', hint: 'Half paid by transfer, the balance and the €1,000 deposit requested with a QR code.', href: '/staff/bookings/f2fc310b-2e14-4b72-969d-a34a8af6d006' },
+  { title: 'Deposit back, minus damage: Martin', hint: '€850 of the deposit returned, €150 kept with the reason.', href: '/staff/bookings/e81ad1fa-7a9e-4a63-9aaa-40015ea0cce3' },
+  { title: 'Gift voucher used: Sophie', hint: '€200 of her trip paid with a voucher bought for her.', href: '/staff/bookings/e843f2e4-f0dd-4ee8-86c7-d41cdc1169b4' },
+  { title: 'Discount code: Markus', hint: 'Newsletter code ALPS50 took €50 off; paid in full.', href: '/staff/bookings/b756104f-63a9-44b7-a52b-6962bda96479' },
+  { title: 'Instant booking: Hannah', hint: 'Booked and paid online in one go, no request to approve.', href: '/staff/bookings/37d194c4-33a4-4290-b6e8-6df1cd8d37b0' },
+  { title: 'Special arrangement: Stefan', hint: 'Friends, family & staff: the booking starts at €0, the deposit is still asked.', href: '/staff/bookings/21a73bce-c260-471a-bfb4-5b74c83d875f' },
+  { title: 'Reports', hint: 'Earnings per van, occupancy, where requests come from, gift vouchers.', href: '/staff/reports' },
 ]
 
 export default function OperationsDemoControls() {

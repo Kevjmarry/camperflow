@@ -9,6 +9,7 @@ import { demoSnapshotPayload } from '../../../lib/demo/snapshotPayload';
 // Read-only: payload checks and a dry run that is rolled back. Alpine demo company only.
 
 const ALPINE = 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2';
+const LOCALE = 'en';
 type Rows = Record<string, Record<string, unknown>[]>;
 
 test('the demo story switches on and fills every showcase feature', () => {
@@ -50,7 +51,7 @@ test('the demo story switches on and fills every showcase feature', () => {
 
   // Discounts (one by code), a sold voucher, payments with a received and an open one.
   expect(p.discounts.map((d) => d.kind).sort()).toEqual(['code', 'early_booking', 'long_stay']);
-  expect(p.vouchers).toHaveLength(1);
+  expect(p.vouchers).toHaveLength(2); // one sold at Christmas, one used on Sophie's trip (part 4)
   expect(p.vouchers[0]).toMatchObject({ status: 'active', paid_method: 'transfer' });
   const statuses = p.booking_payments.map((x) => x.status);
   expect(statuses).toContain('paid');
@@ -115,4 +116,102 @@ test('the demo has staff days off: one approved, one waiting for the manager (20
   const approved = days.find((d) => d.status === 'approved')!;
   expect(approved.decided_by).toBeTruthy();
   expect(approved.part).toBe('full');
+});
+
+// ── Demo audit (Kevin 2026-12-27): every feature shown once, the story consistent ─────────────
+const DEMO_NOW = Date.parse('2026-05-31T12:00:00+00:00');
+const nights = (b: Record<string, unknown>) => Math.round((Date.parse(String(b.return_at)) - Date.parse(String(b.pickup_at))) / 86_400_000);
+const bySuffix = (p: Rows, s: string) => p.bookings.find((b) => String(b.booking_number).endsWith(s))!;
+
+test('demo audit: 12:00 pick-up and return, 7 nights in high season, nothing done after the demo moment', () => {
+  const p = demoSnapshotPayload() as Rows;
+  for (const b of p.bookings) {
+    // 12:00 in Bratislava (summer time), like the company settings and the contract.
+    expect(String(b.pickup_at), String(b.booking_number)).toMatch(/T10:00:00\+00:00$/);
+    expect(String(b.return_at), String(b.booking_number)).toMatch(/T10:00:00\+00:00$/);
+    const start = String(b.pickup_at).slice(5, 10);
+    if (start >= '06-21' && start <= '08-31') expect(nights(b), String(b.booking_number)).toBeGreaterThanOrEqual(7);
+  }
+  for (const ci of p.checklist_instances) {
+    for (const k of ['started_at', 'completed_at']) {
+      if (ci[k]) expect(Date.parse(String(ci[k])), `${ci.checklist_type} ${k}`).toBeLessThanOrEqual(DEMO_NOW);
+    }
+  }
+  for (const it of p.checklist_instance_items) {
+    if (it.checked_at) expect(Date.parse(String(it.checked_at))).toBeLessThanOrEqual(DEMO_NOW);
+  }
+  // Vans still on rent have no finished cleaning or workshop check yet.
+  const onRent = new Set(p.bookings.filter((b) => b.status === 'on_rent').map((b) => b.id));
+  for (const ci of p.checklist_instances.filter((c) => onRent.has(c.booking_id) && ['cleaning', 'mechanical'].includes(String(c.checklist_type)))) {
+    expect(ci.status).not.toBe('completed');
+  }
+  // Thomas is back: his return check is under way.
+  const thomas = bySuffix(p, '9KN6');
+  const ret = p.checklist_instances.find((c) => c.booking_id === thomas.id && c.checklist_type === 'return')!;
+  expect(ret.started_at).toBeTruthy();
+  expect(p.checklist_instance_items.filter((i) => i.instance_id === ret.id && i.checked).length).toBeGreaterThan(0);
+});
+
+test('demo audit: payments, refunds, a used voucher, a discount code, instant booking, special arrangement', () => {
+  const p = demoSnapshotPayload() as Rows;
+  const paysOf = (s: string) => p.booking_payments.filter((x) => x.booking_id === bySuffix(p, s).id);
+  // Paid trips have their payments; numbers are unique.
+  for (const s of ['RIYQ', '9KN6', '3LPV', '44UY', 'RPR6', 'PCJ4', 'SDI0']) {
+    expect(paysOf(s).some((x) => x.status === 'paid' && x.kind !== 'deposit'), s).toBe(true);
+  }
+  expect(new Set(p.booking_payments.map((x) => x.number)).size).toBe(p.booking_payments.length);
+  // Laura: 7 nights × €170 + €50 = €1,240, half paid.
+  expect(paysOf('WVHD').filter((x) => x.kind !== 'deposit').reduce((n, x) => n + Number(x.amount), 0)).toBe(1240);
+  // Martin: deposit back minus €150; Andreas: cancellation fee kept.
+  expect(paysOf('3LPV').find((x) => x.kind === 'deposit')).toMatchObject({ refund_status: 'refunded', refunded_amount: 850 });
+  expect(String(paysOf('37KA')[0].note)).toContain('30%');
+  // Sophie paid €200 with the second voucher.
+  const used = p.vouchers.find((v) => v.number === 'V-2026-0002')!;
+  expect(paysOf('RPR6').find((x) => x.kind === 'voucher')).toMatchObject({ voucher_id: used.id, amount: 200, method: 'voucher' });
+  // Markus: newsletter code; Daniel: agreed price; Stefan: friends & family, special arrangement.
+  expect(bySuffix(p, 'PCJ4')).toMatchObject({ discount_type: 'amount', discount_value: 50 });
+  expect(bySuffix(p, 'XGRI').agreed_price).toBe(1200);
+  const stefan = bySuffix(p, 'BDDG');
+  expect(stefan).toMatchObject({ free_stay: true, free_stay_deposit: true });
+  expect(p.customers.find((c) => c.id === stefan.customer_id || c.full_name === 'Stefan Bauer')!.friends_family_at).toBeTruthy();
+  // Requests: an instant booking, sources on three, a dog waiting for approval.
+  expect(p.booking_requests.find((r) => r.instant === true)).toMatchObject({ status: 'confirmed', booking_id: bySuffix(p, 'SDI0').id });
+  expect(p.booking_requests.filter((r) => r.attribution).length).toBeGreaterThanOrEqual(3);
+  const dog = p.extras.find((e) => (e.name_i18n as { en?: string })?.en === 'Travelling with a dog')!;
+  expect(p.booking_requests.find((r) => r.status === 'pending' && (r.extras as Record<string, number>)[String(dog.id)])).toBeTruthy();
+  expect(p.company_settings[0].attribution_enabled).toBe(true);
+  // An "Included free" item and an offer with a picture.
+  expect(p.booking_charges.some((c) => c.kind === 'extra' && c.calc === 'free')).toBe(true);
+  expect(String(p.customer_offer_sends[0].image_url)).toMatch(/^https:\/\//);
+});
+
+test('demo audit: made-up plates, every van in the widget, no placeholder links or real names', () => {
+  const p = demoSnapshotPayload() as Rows;
+  const s = p.company_settings[0];
+  for (const v of p.vehicles) {
+    expect(String(v.registration_plate), String(v.name)).toMatch(/DM$/);
+    expect(String(v.vin), String(v.name)).toMatch(/^DEMO/);
+    expect(String(v.notes), String(v.name)).not.toMatch(/demo vehicle|currently|tomorrow/i);
+    expect(s.widget_vehicle_ids as string[], String(v.name)).toContain(v.id);
+  }
+  const all = JSON.stringify(p);
+  expect(all).not.toContain('watch?v=demo-');
+  expect(all).not.toContain('Viktória');
+  expect(all).not.toContain('Personal USE');
+  expect(p.customers.every((c) => c.country)).toBe(true);
+});
+
+test('demo audit: Reports open on the company\'s today (the demo day in the demo)', async ({ page }) => {
+  const db = (await demoStaffClient()).client;
+  const [{ data: now }, { data: s }] = await Promise.all([
+    db.rpc('get_company_now', { p_company_id: DEMO_COMPANY_ID }),
+    db.from('company_settings').select('company_timezone').eq('id', DEMO_COMPANY_ID).single(),
+  ]);
+  const today = new Date(String(now)).toLocaleDateString('en-CA', { timeZone: String(s?.company_timezone || 'UTC') });
+  await page.goto(`/${LOCALE}/staff/reports`);
+  await expect(page.getByTestId('earnings-report')).toHaveAttribute('data-state', 'ready', { timeout: 60_000 });
+  await expect(page.getByTestId('reports-period')).toHaveValue(today.slice(0, 4));
+  await expect(page.getByTestId('occ-from')).toHaveValue(`${today.slice(0, 4)}-01-01`, { timeout: 30_000 });
+  const tools = page.getByTestId('payments-tools');
+  if (await tools.count()) await expect(tools.getByTestId('payments-export-month')).toHaveValue(today.slice(0, 7));
 });
