@@ -3,7 +3,7 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 import WidgetEnquiryForm from './WidgetEnquiryForm'
-import WidgetRequestForm from './WidgetRequestForm'
+import WidgetRequestForm, { scrollIntoFrameView } from './WidgetRequestForm'
 import type { RequestOptions } from '@/lib/booking/requestOptions'
 import type { PricingData } from '@/lib/booking/pricing'
 import type { SiteChoice } from './WidgetClient'
@@ -67,7 +67,8 @@ export default function WidgetEnquirySection({ companyId, vehicles, primaryColor
     // Allow React to apply display:block before scrolling/focusing
     setTimeout(() => {
       if (formRef.current) {
-        formRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        // Through the website (widget.js / its own frame) like Back to dates, so a sticky menu is allowed for.
+        scrollIntoFrameView(formRef.current)
         const first = formRef.current.querySelector<HTMLElement>('select, input, textarea')
         first?.focus({ preventScroll: true })
       }

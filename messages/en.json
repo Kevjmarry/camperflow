@@ -40,6 +40,9 @@
     "signingIn": "Signing in…",
     "backToHome": "Back to home",
     "rememberEmail": "Remember email on this device",
+    "newCompany": "New company?",
+    "startTrial": "Start a free trial",
+    "staffInvite": "Team members get an invitation from their manager.",
     "inviteOnly": "Accounts are created by invitation only. Contact your manager.",
     "error": {
       "accessDenied": "Access denied. This account does not have staff privileges.",
@@ -86,6 +89,9 @@
   },
   "signup": {
     "title": "Create your account",
+    "planLine": "{plan} plan · {days}-day free trial, no card needed",
+    "trialLine": "{days}-day free trial, no card needed",
+    "agree": "By creating an account you agree to the CamperFlow <terms>Terms</terms> and <privacy>Privacy policy</privacy>.",
     "subtitle": "Start managing your camper fleet with CamperFlow",
     "nameLabel": "Full name",
     "namePlaceholder": "Your full name",
@@ -492,6 +498,7 @@
     "bookingNumber": "Booking Number",
     "status": "Status",
     "statusValues": {
+      "draft": "Awaiting confirmation",
       "confirmed": "Confirmed",
       "pending": "Pending",
       "completed": "Completed",
@@ -7068,6 +7075,7 @@
     "paidEmailed": "Marked paid: the voucher PDF was e-mailed to the buyer.",
     "resent": "E-mail sent.",
     "errors": {
+      "presets": "Quick amounts: up to 4 positive amounts, e.g. 100, 250, 500.",
       "values": "Check the amount and the months (1–60).",
       "save": "Could not save. Try again.",
       "failed": "Something went wrong. Try again.",
@@ -7089,6 +7097,7 @@
     "online": "online",
     "expiresSoon": "Expires soon",
     "inWidgetAuto": "With vouchers on, every booking widget shows “Buy a gift voucher”, and guests can type a voucher code in the booking form.",
+    "presets": "Quick amounts ({currency})",
     "noMinimum": "No minimum",
     "termsLang": "Language these terms are written in",
     "termsTranslateHelp": "Saving translates them into every widget language, so guests read them in their own language.",

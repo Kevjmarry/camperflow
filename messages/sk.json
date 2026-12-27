@@ -40,6 +40,9 @@
     "signingIn": "Prihlasovanie…",
     "backToHome": "Späť na úvodnú stránku",
     "rememberEmail": "Zapamätať e-mail na tomto zariadení",
+    "newCompany": "Nová firma?",
+    "startTrial": "Vyskúšajte zadarmo",
+    "staffInvite": "Členovia tímu dostanú pozvánku od svojho manažéra.",
     "inviteOnly": "Účty sa vytvárajú iba na pozvanie. Kontaktujte svojho manažéra.",
     "error": {
       "accessDenied": "Prístup zamietnutý. Tento účet nemá oprávnenia personálu.",
@@ -86,6 +89,9 @@
   },
   "signup": {
     "title": "Vytvoriť účet",
+    "planLine": "Plán {plan} · {days} dní zadarmo, bez platobnej karty",
+    "trialLine": "{days} dní zadarmo, bez platobnej karty",
+    "agree": "Vytvorením účtu súhlasíte s <terms>Obchodnými podmienkami</terms> a <privacy>Zásadami ochrany osobných údajov</privacy> CamperFlow.",
     "subtitle": "Spravujte svoju flotilu karavanov s CamperFlow",
     "nameLabel": "Celé meno",
     "namePlaceholder": "Vaše celé meno",
@@ -492,6 +498,7 @@
     "bookingNumber": "Číslo rezervácie",
     "status": "Stav",
     "statusValues": {
+      "draft": "Čaká na potvrdenie",
       "confirmed": "Potvrdená",
       "pending": "Čakajúca",
       "completed": "Dokončená",
@@ -7068,6 +7075,7 @@
     "paidEmailed": "Označený ako zaplatený: PDF poukazu odišlo kupujúcemu.",
     "resent": "E-mail odoslaný.",
     "errors": {
+      "presets": "Rýchle sumy: najviac 4 kladné sumy, napr. 100, 250, 500.",
       "values": "Skontrolujte sumu a mesiace (1–60).",
       "save": "Nepodarilo sa uložiť. Skúste znova.",
       "failed": "Niečo sa pokazilo. Skúste znova.",
@@ -7089,6 +7097,7 @@
     "online": "online",
     "expiresSoon": "Čoskoro vyprší",
     "inWidgetAuto": "Keď sú poukazy zapnuté, každý rezervačný widget zobrazí „Kúpiť darčekový poukaz“ a hostia môžu zadať kód poukazu v rezervačnom formulári.",
+    "presets": "Rýchle sumy ({currency})",
     "noMinimum": "Bez minima",
     "termsLang": "Jazyk, v ktorom sú podmienky napísané",
     "termsTranslateHelp": "Pri uložení ich preložíme do všetkých jazykov widgetu, aby ich hostia čítali vo svojom jazyku.",

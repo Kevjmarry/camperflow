@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { demoTermsId } from '../fixtures/terms';
 import { voucherAmount } from '../../../lib/vouchers/redeemRequest';
+import { voucherPresets } from '../../../lib/vouchers/presets';
 
 // Gift vouchers V2 (migration 182): the company switch (off by default), ordering a voucher in
 // the widget, the voucher code field, a request sent with a code, and the voucher used when a
@@ -140,6 +141,9 @@ test('widget: a guest orders a voucher; it waits for payment', async ({ page }) 
   await expect(form).toBeVisible({ timeout: 60_000 });
   await expect(form).toHaveAttribute('data-ready', 'true', { timeout: 30_000 }); // typing before hydration is lost
   await expect(form.getByTestId('voucher-order-terms')).toContainText('E2E voucher terms.');
+  // Opened from the widget's own link: the way back to the booking calendar is offered (EpicVans 2026-12-27).
+  await expect(page.getByTestId('voucher-back')).toBeVisible();
+  expect(new URL(await page.getByTestId('voucher-back').getAttribute('href') ?? '', 'http://x').searchParams.get('view')).toBeNull();
   await form.getByTestId('voucher-order-amount').fill('50');
   await form.getByTestId('voucher-order-name').fill(`${WHO}-buyer`);
   await form.getByTestId('voucher-order-email').fill(`delivered+wvb${RUN}@resend.dev`);
@@ -209,23 +213,36 @@ test('a request with the code keeps the voucher; approving it uses the voucher o
   expect(Number(pay!.amount)).toBe(expected);
 });
 
-test('no minimum (223, Kevin 2026-12-26): the tick saves 0; the widget says "Any amount" and offers 50 / 100 / 200', async ({ page }) => {
+test('no minimum (223) + quick amounts (228, Kevin 2026-12-27): the tick saves 0; the widget says "Any amount", offers the company\'s amounts, none picked', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
   const settings = page.getByTestId('vouchers-settings');
   await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await settings.getByTestId('vouchers-no-min').check();
   await expect(settings.getByTestId('vouchers-min')).toBeDisabled();
+  // Up to 4 amounts; more is refused.
+  await settings.getByTestId('vouchers-presets').fill('75, 150, 300, 600, 900');
+  await settings.getByTestId('vouchers-save').click();
+  await expect(settings.getByTestId('vouchers-settings-msg')).toHaveAttribute('data-ok', 'false', { timeout: 15_000 });
+  await settings.getByTestId('vouchers-presets').fill('75, 150, 300, 600');
   await settings.getByTestId('vouchers-save').click();
   await expect(settings.getByTestId('vouchers-settings-msg')).toHaveAttribute('data-ok', 'true', { timeout: 15_000 });
   try {
     const s = await db.from('company_settings').select('voucher_min_amount').eq('id', DEMO_COMPANY_ID).single();
     expect(Number(s.data!.voucher_min_amount)).toBe(0);
+    const presets = (await db.from('company_settings').select('voucher_presets').eq('id', DEMO_COMPANY_ID).single()).data!.voucher_presets as number[];
+    expect(presets.map(Number)).toEqual([75, 150, 300, 600]);
     expect(Number(((await anon.rpc('get_widget_voucher_options', { p_company_id: DEMO_COMPANY_ID })).data as { min: number }).min)).toBe(0);
     await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?view=voucher`);
     const form = page.getByTestId('voucher-order-form');
     await expect(form).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
     await expect(page.getByText(/^Any amount, valid for 12 months/)).toBeVisible();
-    for (const p of [50, 100, 200]) await expect(form.getByTestId(`voucher-preset-${p}`)).toBeVisible();
+    // Opened straight on view=voucher (a website's own voucher page): no "Back to booking" (EpicVans 2026-12-27).
+    await expect(page.getByTestId('voucher-back')).toHaveCount(0);
+    for (const p of [75, 150, 300, 600]) await expect(form.getByTestId(`voucher-preset-${p}`)).toBeVisible();
+    await expect(form.getByTestId('voucher-preset-50')).toHaveCount(0);
+    await expect(form.getByTestId('voucher-order-amount')).toHaveValue(''); // nothing picked at the start
+    await form.getByTestId('voucher-preset-300').click();
+    await expect(form.getByTestId('voucher-order-amount')).toHaveValue('300');
     // Zero is still refused in the form.
     await form.getByTestId('voucher-order-amount').fill('0');
     await form.getByTestId('voucher-order-name').fill(`${WHO}-nomin`);
@@ -233,8 +250,15 @@ test('no minimum (223, Kevin 2026-12-26): the tick saves 0; the widget says "Any
     await form.getByTestId('voucher-order-submit').click();
     await expect(form.getByTestId('voucher-order-error')).toContainText('Enter an amount');
   } finally {
-    await db.from('company_settings').update({ voucher_min_amount: 100 }).eq('id', DEMO_COMPANY_ID);
+    await db.from('company_settings').update({ voucher_min_amount: 100, voucher_presets: null }).eq('id', DEMO_COMPANY_ID);
   }
+});
+
+test('quick amounts default (228): no own amounts = 100 / 250 / 500 at or above the minimum', async () => {
+  expect(voucherPresets({ min: 0, presets: null })).toEqual([100, 250, 500]);
+  expect(voucherPresets({ min: 200, presets: null })).toEqual([250, 500]);
+  expect(voucherPresets({ min: 1000, presets: null })).toEqual([1000, 2000, 5000]);
+  expect(voucherPresets({ min: 50, presets: [20, 100, 250] })).toEqual([100, 250]);
 });
 
 test('translated terms (224, Kevin 2026-12-26): written in Slovak, saved, the English widget shows them in English', async ({ page }) => {

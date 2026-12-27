@@ -131,8 +131,13 @@ test("inside a website's frame (real embed code): no floating bar; See details s
   }));
   await page.goto(hostUrl);
   const frame = page.frameLocator('iframe[data-camperflow-widget]');
+  type W = { __msgs: { top: number }[] };
+  const sentCount = () => page.evaluate(() => (window as unknown as W).__msgs.length);
   await frame.getByRole('button', { name: 'Request booking' }).first().click();
   await expect(frame.getByTestId('request-form')).toBeVisible({ timeout: 60_000 });
+  // EpicVans 2026-12-27: "Request booking" also asks the website to scroll (so a sticky menu is allowed for).
+  await expect.poll(sentCount, { timeout: 10_000 }).toBeGreaterThan(0);
+  const afterOpen = await sentCount();
   const select = frame.locator('#wf-vehicle');
   if (await select.count()) await select.selectOption(vehicleId);
   await frame.locator('#wf-pickup').fill(d(30));
@@ -142,9 +147,8 @@ test("inside a website's frame (real embed code): no floating bar; See details s
   await expect(frame.getByTestId('wf-float-total')).toHaveCount(0);
   await expect(frame.getByTestId('wf-back-to-top')).toHaveCount(0);
   await frame.getByTestId('wf-inline-total-trip-details').click();
-  type W = { __msgs: { top: number }[] };
-  await expect.poll(() => page.evaluate(() => (window as unknown as W).__msgs.length), { timeout: 10_000 }).toBeGreaterThan(0);
-  expect(await page.evaluate(() => (window as unknown as W).__msgs[0].top)).toBeGreaterThan(0);
+  await expect.poll(sentCount, { timeout: 10_000 }).toBeGreaterThan(afterOpen);
+  expect(await page.evaluate((i) => (window as unknown as W).__msgs[i].top, afterOpen)).toBeGreaterThan(0);
   // The embed script scrolls the website so the estimate is on screen.
   const quoteOnScreen = async () => {
     const box = await frame.getByTestId('widget-quote').boundingBox();

@@ -148,8 +148,11 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   // Links between the booking view and the voucher form keep the other embed settings.
   const viewHref = (view: string | null) => {
     const q = new URLSearchParams();
-    for (const [k, v] of Object.entries(sp)) if (k !== "view" && typeof v === "string") q.set(k, v);
+    for (const [k, v] of Object.entries(sp)) if (k !== "view" && k !== "back" && typeof v === "string") q.set(k, v);
     if (view) q.set("view", view);
+    // EpicVans 2026-12-27: the widget's own gift link marks where it came from, so the voucher form
+    // offers "Back to booking" only then (a website page that opens view=voucher directly has no way back).
+    if (view === "voucher") q.set("back", "1");
     const s = q.toString();
     return `/${locale}/widget/${companyId}${s ? `?${s}` : ""}`;
   };
@@ -327,6 +330,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   const voucherI18n = (voucherRaw as { terms_i18n?: Record<string, string> | null } | null)?.terms_i18n ?? null;
   const voucherOptions: VoucherOptions | null = voucherRaw
     ? { ...(voucherRaw as VoucherOptions), min: Number((voucherRaw as VoucherOptions).min), months: Number((voucherRaw as VoucherOptions).months),
+        presets: Array.isArray((voucherRaw as VoucherOptions).presets) ? (voucherRaw as VoucherOptions).presets!.map(Number) : null,
         terms: (typeof voucherI18n?.[locale] === 'string' ? voucherI18n[locale].trim() : '') || (voucherRaw as VoucherOptions).terms }
     : null;
   if (voucherOptions && requestOptions) requestOptions = { ...requestOptions, vouchers: true };
@@ -437,7 +441,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
         )}
 
         {voucherOptions && voucherView ? (
-          <VoucherOrderForm companyId={companyId} options={voucherOptions} bookingHref={viewHref(null)} />
+          <VoucherOrderForm companyId={companyId} options={voucherOptions} bookingHref={first(sp.back) === "1" ? viewHref(null) : null} />
         ) : (
         /* Calendar (single vehicle) or Timeline (multiple vehicles) + enquiry form */
         <WidgetClient

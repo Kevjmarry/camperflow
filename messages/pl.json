@@ -40,6 +40,9 @@
     "signingIn": "Logowanie…",
     "backToHome": "Powrót do strony głównej",
     "rememberEmail": "Zapamiętaj e-mail na tym urządzeniu",
+    "newCompany": "Nowa firma?",
+    "startTrial": "Wypróbuj za darmo",
+    "staffInvite": "Członkowie zespołu otrzymują zaproszenie od swojego menedżera.",
     "inviteOnly": "Konta tworzone są wyłącznie na zaproszenie. Skontaktuj się z przełożonym.",
     "error": {
       "accessDenied": "Odmowa dostępu. To konto nie ma uprawnień personelu.",
@@ -86,6 +89,9 @@
   },
   "signup": {
     "title": "Utwórz konto",
+    "planLine": "Plan {plan} · {days} dni za darmo, bez karty",
+    "trialLine": "{days} dni za darmo, bez karty",
+    "agree": "Tworząc konto, akceptujesz <terms>Regulamin</terms> i <privacy>Politykę prywatności</privacy> CamperFlow.",
     "subtitle": "Zacznij zarządzać flotą kamperów w CamperFlow",
     "nameLabel": "Imię i nazwisko",
     "namePlaceholder": "Twoje imię i nazwisko",
@@ -492,6 +498,7 @@
     "bookingNumber": "Numer rezerwacji",
     "status": "Status",
     "statusValues": {
+      "draft": "Oczekuje na potwierdzenie",
       "confirmed": "Potwierdzona",
       "pending": "Oczekująca",
       "completed": "Zakończona",
@@ -7068,6 +7075,7 @@
     "paidEmailed": "Oznaczono jako opłacony: PDF bonu wysłano kupującemu.",
     "resent": "E-mail wysłany.",
     "errors": {
+      "presets": "Szybkie kwoty: maksymalnie 4 dodatnie kwoty, np. 100, 250, 500.",
       "values": "Sprawdź kwotę i miesiące (1–60).",
       "save": "Nie udało się zapisać. Spróbuj ponownie.",
       "failed": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -7089,6 +7097,7 @@
     "online": "online",
     "expiresSoon": "Wkrótce wygasa",
     "inWidgetAuto": "Gdy bony są włączone, każdy widżet rezerwacji pokazuje „Kup bon podarunkowy”, a goście mogą wpisać kod bonu w formularzu rezerwacji.",
+    "presets": "Szybkie kwoty ({currency})",
     "noMinimum": "Bez minimum",
     "termsLang": "Język, w którym napisano warunki",
     "termsTranslateHelp": "Przy zapisie tłumaczymy je na wszystkie języki widżetu, aby goście czytali je w swoim języku.",
