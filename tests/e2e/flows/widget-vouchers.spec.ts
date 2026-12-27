@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { demoTermsId } from '../fixtures/terms';
 import { voucherAmount } from '../../../lib/vouchers/redeemRequest';
+import { voucherPresets } from '../../../lib/vouchers/presets';
 
 // Gift vouchers V2 (migration 182): the company switch (off by default), ordering a voucher in
 // the widget, the voucher code field, a request sent with a code, and the voucher used when a
@@ -254,7 +255,6 @@ test('no minimum (223) + quick amounts (228, Kevin 2026-12-27): the tick saves 0
 });
 
 test('quick amounts default (228): no own amounts = 100 / 250 / 500 at or above the minimum', async () => {
-  const { voucherPresets } = await import('../../../lib/vouchers/presets');
   expect(voucherPresets({ min: 0, presets: null })).toEqual([100, 250, 500]);
   expect(voucherPresets({ min: 200, presets: null })).toEqual([250, 500]);
   expect(voucherPresets({ min: 1000, presets: null })).toEqual([1000, 2000, 5000]);

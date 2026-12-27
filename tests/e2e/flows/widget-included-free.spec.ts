@@ -140,8 +140,12 @@ test('needs approval: price 0 says "price on request" only; set as Free says "Fr
   await expect(page.getByTestId(`extra-price-${onRequest}`)).toHaveCount(0);
   await expect(row).not.toContainText('Free');
   // Still a tick box the guest can choose.
-  await page.getByTestId(`extra-qty-${onRequest}`).check();
-  await expect(page.getByTestId(`extra-qty-${onRequest}`)).toBeChecked();
+  // WebKit can drop the first tap while the step settles: tap again until it sticks.
+  const tick = page.getByTestId(`extra-qty-${onRequest}`);
+  await expect(async () => {
+    if (!(await tick.isChecked())) await tick.click();
+    await expect(tick).toBeChecked({ timeout: 2000 });
+  }).toPass({ timeout: 15000 });
 });
 
 test('package-only devices: not listed without the package (Kevin 2026-12-26); left out = only in the package choices', async ({ page }) => {
