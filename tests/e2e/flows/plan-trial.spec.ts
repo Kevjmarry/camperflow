@@ -148,8 +148,16 @@ test('sign-up remembers the plan from the website link', async ({ page }) => {
   await expect(page.getByTestId('signup-plan-line')).toHaveText('60-day free trial, no card needed');
 });
 
-test('login page: new companies are sent to sign-up, staff told about invitations (not "invitation only")', async ({ browser }) => {
-  const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+test('login page: new companies are sent to sign-up, staff told about invitations (not "invitation only")', async ({ browser, baseURL }) => {
+  // Signed out, but with the preview's protection bypass (see action-sweep.spec.ts).
+  const use = test.info().project.use;
+  const ctx = await browser.newContext({
+    baseURL, storageState: { cookies: [], origins: [] },
+    viewport: use.viewport ?? undefined, userAgent: use.userAgent, deviceScaleFactor: use.deviceScaleFactor,
+    isMobile: use.isMobile, hasTouch: use.hasTouch,
+  });
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  if (bypass) await ctx.request.get('/', { headers: { 'x-vercel-protection-bypass': bypass, 'x-vercel-set-bypass-cookie': 'true' }, maxRedirects: 0 });
   const page = await ctx.newPage();
   try {
     await page.goto(`/${LOCALE}/staff/login`);
