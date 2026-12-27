@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import StaffAuthShell from "@/components/staff/StaffAuthShell";
+import { TRIAL_DAYS } from "@/lib/billing/catalog";
 
 export default function SignupClient({ plan = null }: { plan?: string | null }) {
   const { locale } = useParams<{ locale: string }>();
@@ -101,6 +102,12 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
               }}
             >
               {t("subtitle")}
+            </p>
+            {/* Launch check 2026-12-27: say which plan was picked on the website and that the trial needs no card. */}
+            <p data-testid="signup-plan-line" style={{ marginTop: "var(--space-2)", fontSize: "15px", fontWeight: 600, color: "rgb(var(--brand))" }}>
+              {plan
+                ? t("planLine", { plan: plan.charAt(0).toUpperCase() + plan.slice(1), days: TRIAL_DAYS })
+                : t("trialLine", { days: TRIAL_DAYS })}
             </p>
           </div>
 
@@ -253,6 +260,13 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
               >
                 {loading ? t("submitting") : t("submit")}
               </button>
+              {/* Launch check 2026-12-27: CamperFlow's own terms and privacy policy (on the website, in this language). */}
+              <p data-testid="signup-legal" style={{ margin: 0, fontSize: "13px", color: "rgb(var(--muted))", textAlign: "center" }}>
+                {t.rich("agree", {
+                  terms: (c) => <a href={`https://www.camperflow.io/${locale}/terms`} target="_blank" rel="noopener noreferrer" data-testid="signup-terms-link" style={{ color: "rgb(var(--brand))" }}>{c}</a>,
+                  privacy: (c) => <a href={`https://www.camperflow.io/${locale}/privacy`} target="_blank" rel="noopener noreferrer" data-testid="signup-privacy-link" style={{ color: "rgb(var(--brand))" }}>{c}</a>,
+                })}
+              </p>
             </form>
           )}
 

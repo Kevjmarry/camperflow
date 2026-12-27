@@ -45,6 +45,9 @@ test('Your plan: the Yearly switch shows yearly prices, sends interval "year" an
   await page.goto(`/${LOCALE}/staff/settings/billing`);
   await expect(page.getByTestId('your-plan')).toHaveAttribute('data-state', 'trial', { timeout: 60_000 });
   await expect(page.getByTestId('your-plan-interval')).toHaveAttribute('data-interval', 'month');
+  // Add-ons start unticked (Kevin 2026-12-27); tick both for the Complete price: 79 + 54.
+  await page.getByTestId('your-plan-pick-online_booking').check();
+  await page.getByTestId('your-plan-pick-digital_contracts').check();
   await expect(page.getByTestId('your-plan-total')).toHaveAttribute('data-total', '133');
 
   await page.getByTestId('your-plan-interval-year').click();

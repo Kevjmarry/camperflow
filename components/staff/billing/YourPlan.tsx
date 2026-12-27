@@ -35,7 +35,7 @@ export default function YourPlan() {
   const [status, setStatus] = useState<BillingStatus | null>(null)
   const [addons, setAddons] = useState<AddonRow[]>([])
   const [plan, setPlan] = useState<PlanKey>('core')
-  const [pick, setPick] = useState<Record<PaidAddon, boolean>>({ online_booking: true, digital_contracts: true })
+  const [pick, setPick] = useState<Record<PaidAddon, boolean>>({ online_booking: false, digital_contracts: false }) // Kevin 2026-12-27: plan price first, add-ons ticked by choice
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)

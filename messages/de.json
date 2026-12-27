@@ -40,6 +40,9 @@
     "signingIn": "Anmeldung…",
     "backToHome": "Zurück zur Startseite",
     "rememberEmail": "E-Mail auf diesem Gerät merken",
+    "newCompany": "Neues Unternehmen?",
+    "startTrial": "Kostenlos testen",
+    "staffInvite": "Teammitglieder erhalten eine Einladung von ihrer Führungskraft.",
     "inviteOnly": "Konten werden nur per Einladung erstellt. Bitte kontaktiere deinen Administrator.",
     "error": {
       "accessDenied": "Zugriff verweigert. Dieses Konto hat keine Mitarbeiterrechte.",
@@ -86,6 +89,9 @@
   },
   "signup": {
     "title": "Konto erstellen",
+    "planLine": "Tarif {plan} · {days} Tage kostenlos testen, keine Karte nötig",
+    "trialLine": "{days} Tage kostenlos testen, keine Karte nötig",
+    "agree": "Mit dem Erstellen eines Kontos stimmen Sie den <terms>AGB</terms> und der <privacy>Datenschutzerklärung</privacy> von CamperFlow zu.",
     "subtitle": "Verwalte deine Camper-Flotte mit CamperFlow",
     "nameLabel": "Vollständiger Name",
     "namePlaceholder": "Dein vollständiger Name",
