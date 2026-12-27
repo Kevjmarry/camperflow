@@ -72,8 +72,9 @@ test('month centred and bigger, month buttons go to the 1st of the next / previo
   await next.click();
   await expect.poll(() => scrollLeft(page), { timeout: 5_000 }).toBeGreaterThan(before);
   await expect(month).not.toHaveText(monthBefore ?? '');
+  // The scroll is smooth: wait until it lands on a whole day.
+  await expect.poll(async () => (await page.getByTestId('widget-timeline').evaluate((el) => Math.round(el.scrollLeft))) % PX_PER_DAY, { timeout: 5_000 }).toBe(0);
   const atFirst = await page.getByTestId('widget-timeline').evaluate((el) => Math.round(el.scrollLeft));
-  expect(atFirst % PX_PER_DAY).toBe(0);
   expect(atFirst - before).toBeLessThanOrEqual(31 * PX_PER_DAY);
   await expect(page.getByTestId('timeline-month-line').first()).toBeAttached();
   await prev.click();

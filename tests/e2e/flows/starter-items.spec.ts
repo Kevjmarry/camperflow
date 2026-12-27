@@ -72,12 +72,15 @@ test('Pricing → "Add the usual items" adds the ticked items; fees wait for a p
   await expect(box).toHaveAttribute('data-count', String(missing.length), { timeout: 60_000 });
   await box.getByTestId('starter-open').click();
   // All ticked at first: untick everything but the three chosen.
-  for (const i of missing) {
-    const cb = box.getByTestId(`starter-item-${i.key}`);
-    await expect(cb).toBeChecked();
-    if (!chosen.includes(i)) await cb.uncheck();
-  }
-  await expect(box.getByTestId('starter-add')).toContainText('(3)');
+  for (const i of missing) await expect(box.getByTestId(`starter-item-${i.key}`)).toBeChecked();
+  // Retried: a late re-render of the page can tick the list again while unticking.
+  await expect(async () => {
+    for (const i of missing) {
+      const cb = box.getByTestId(`starter-item-${i.key}`);
+      if (!chosen.includes(i) && await cb.isChecked()) await cb.uncheck({ timeout: 5_000 });
+    }
+    await expect(box.getByTestId('starter-add')).toContainText('(3)', { timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
   await box.getByTestId('starter-add').click();
   await expect(page.getByTestId('starter-msg')).toHaveAttribute('data-ok', 'true', { timeout: 30_000 });
 

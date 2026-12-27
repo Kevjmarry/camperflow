@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, FormEvent } from 'react'
+import { useState, useEffect, useRef, FormEvent, type ReactNode } from 'react'
 import { useLocalToday } from '@/lib/hooks/useLocalToday'
 import { useLocale, useTranslations } from 'next-intl'
 import type { DayPrefill } from './WidgetEnquirySection'
@@ -14,6 +14,7 @@ import { conflictWith, ruleProblems, type ExtraRule } from '@/lib/booking/extraR
 import { isPayInFull } from '@/lib/booking/payInFull'
 import { postWidgetEvent } from '@/lib/widget/events'
 import { getAttribution } from '@/lib/widget/attribution'
+import { balancedColumns } from '@/lib/widget/balancedColumns'
 import { depositFor, instantApplies } from '@/lib/booking/instant'
 import { cleanHoldHours, holdPhrase } from '@/lib/booking/holdTime'
 import { cleanPhone } from '@/lib/customers/whatsapp'
@@ -47,6 +48,8 @@ interface Props {
   onDatesChange?: (vehicleId: string, from: string, to: string) => void
   /** Phone with several vans: the van chosen above the calendar. */
   followVehicleId?: string
+  /** The van chosen in the form (phone: keeps the van picker above the calendar in step). */
+  onVehicleChange?: (vehicleId: string) => void
 }
 
 function hexToRgb(hex: string): string {
@@ -67,7 +70,62 @@ const LABEL_STYLE: React.CSSProperties = {
 const SERVER_ERRORS = ['payment_unavailable', 'dates_taken', 'too_many', 'rate_limited', 'disabled', 'invalid_dates', 'terms_required', 'terms_outdated', 'too_many_guests', 'equipment_unavailable', 'extras_rules', 'min_stay', 'location_invalid'] as const
 const DAY_MS = 86_400_000
 
-export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange, followVehicleId }: Props) {
+// 2026-12-26: jump to a part of the widget (the estimate, or back to the dates). Inside a website's
+// frame the website scrolls, not the widget: ask it to (public/widget.js listens; a website with its
+// own frame can listen for the same message), and also try the browser's own scroll.
+export const SCROLL_MESSAGE = 'camperflow-widget-scroll'
+function scrollToTestId(testId: string) {
+  const el = document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
+  if (!el) return
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (window.parent !== window) {
+    // In a website's frame: ask the website (widget.js) to scroll. It answers; only without an
+    // answer (an own iframe without widget.js) the frame scrolls itself, so the two never fight.
+    let answered = false
+    const onAck = (e: MessageEvent) => { if (e.source === window.parent && e.data?.type === `${SCROLL_MESSAGE}-ack`) answered = true }
+    window.addEventListener('message', onAck)
+    window.parent.postMessage({ type: SCROLL_MESSAGE, top: Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY)) }, '*')
+    window.setTimeout(() => {
+      window.removeEventListener('message', onAck)
+      if (!answered) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    }, 250)
+    return
+  }
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+}
+
+// Kevin 2026-12-26: photo groups split into even rows (8 → 4 + 4, 6 → 3 + 3) when they don't fit
+// on one row, at the same tile size. Before it is measured (server render) it is the plain grid.
+const TILE_MIN = 130
+const TILE_GAP = 10
+function BalancedGrid({ count, testId, children }: { count: number; testId: string; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [width, setWidth] = useState(0)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth))
+    ro.observe(el)
+    setWidth(el.clientWidth)
+    return () => ro.disconnect()
+  }, [])
+  let columns = 'repeat(auto-fill, minmax(min(130px, calc(50% - 5px)), 1fr))'
+  let cols = 0
+  if (width > 0) {
+    const maxCols = Math.max(2, Math.floor((width + TILE_GAP) / (TILE_MIN + TILE_GAP)))
+    const tile = (width - TILE_GAP * (maxCols - 1)) / maxCols
+    cols = balancedColumns(count, maxCols)
+    columns = `repeat(${cols}, ${Math.floor(tile)}px)`
+  }
+  return (
+    <span ref={ref} data-testid={testId} data-cols={cols || undefined}
+      style={{ display: 'grid', width: '100%', gridTemplateColumns: columns, gap: TILE_GAP, minWidth: 0, boxSizing: 'border-box' }}>
+      {children}
+    </span>
+  )
+}
+
+export default function WidgetRequestForm({ companyId, vehicles, primaryColor, prefill, pricing, options, testToken = null, siteChoice = null, isStayFree, onDatesChange, followVehicleId, onVehicleChange }: Props) {
   const t = useTranslations('widget')
   const tHold = useTranslations('holdTime')
   const tAddr = useTranslations('address')
@@ -100,6 +158,11 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // Guest address (218): everyone; for a company booking, the company's registered address.
   const [address, setAddress] = useState<AddressParts>(EMPTY_ADDRESS)
   const [icoState, setIcoState] = useState<'' | 'finding' | 'found' | 'not_found' | 'invalid'>('')
+  // 2026-12-26: find the company by name (dropdown from the SK/CZ registers) instead of a button.
+  const [coHits, setCoHits] = useState<CompanyHit[]>([])
+  const [coOpen, setCoOpen] = useState(false)
+  const [coActive, setCoActive] = useState(-1)
+  const coPicked = useRef('')
   const [website, setWebsite] = useState('') // honeypot: people never see or fill this
   const [termsAccepted, setTermsAccepted] = useState(false) // T&C (migration 105): never pre-ticked
   const [submitting, setSubmitting] = useState(false)
@@ -143,6 +206,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
 
   // Phone, several vans: the van picked above the calendar is the form's van too.
   useEffect(() => { if (followVehicleId && !hasStay) setVehicleId(followVehicleId) }, [followVehicleId, hasStay])
+
 
   useEffect(() => {
     if (prefill == null || hasStay) return
@@ -201,7 +265,13 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     if (chosenSkip.includes(i.catalog_extra_id) || !visibleExtras.some((x) => x.catalog_extra_id === i.catalog_extra_id)) continue
     coveredBy[i.catalog_extra_id] = (coveredBy[i.catalog_extra_id] ?? 0) + i.quantity * (i.per_person ? Math.max(1, guests) : 1)
   }
-  const chosenExtras = Object.fromEntries(Object.entries(ownExtras).filter(([id, n]) => !(coveredBy[id] && n <= coveredBy[id])))
+  // An extra that needs a part only a package has (e.g. Starlink unlimited data needs Starlink) is
+  // hidden while that part isn't booked (package changed or part left out); it is then not chosen
+  // either, so it is never charged or sent without the guest seeing it.
+  const pkgOnlyNow = new Set(visiblePackages.flatMap((p) => p.items.map((i) => i.catalog_extra_id)).filter((id) => !options.extras.some((x) => x.catalog_extra_id === id)))
+  const pkgPartsNow = new Set((chosenPackageRow?.items ?? []).map((i) => i.catalog_extra_id).filter((id) => !chosenSkip.includes(id)))
+  const needsMissingPart = (id: string) => (visibleExtras.find((x) => x.catalog_extra_id === id)?.requires ?? []).some((r) => pkgOnlyNow.has(r) && !pkgPartsNow.has(r))
+  const chosenExtras = Object.fromEntries(Object.entries(ownExtras).filter(([id, n]) => !(coveredBy[id] && n <= coveredBy[id]) && !needsMissingPart(id)))
   // Price summary: every part of the chosen package (left-out ones excluded) is listed under it,
   // package-only ones too; a part the guest added more of shows as its own extra line instead.
   const packagePartsInQuote = (chosenPackageRow?.items ?? [])
@@ -222,10 +292,16 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     return ''
   }
   const extraPrice = (id: string) => priceLabel((c) => c.kind === 'extra' && c.catalog_extra_id === id)
-  // Kevin 2026-12-25: an extra that needs approval and has no price says only "price on request",
-  // not "Free" next to it.
+  // Kevin 2026-12-26: an extra set as "Free" that needs approval says "Free · on request" (e.g. a
+  // station pickup: free, but asked for). One at price 0 that isn't set as free (e.g. an airport
+  // transfer by arrangement) says only "price on request", not "Free".
+  const isFreeCalc = (id: string) => !!pricing?.charges.some((c) => c.kind === 'extra' && c.catalog_extra_id === id && c.active !== false && c.calc === 'free')
+  const freeOnRequest = (x: { catalog_extra_id: string; needs_approval?: boolean | null }) =>
+    !!x.needs_approval && isFreeCalc(x.catalog_extra_id) && extraPrice(x.catalog_extra_id) === t('request.price.free')
   const extraPriceShown = (x: { catalog_extra_id: string; needs_approval?: boolean | null }) =>
-    x.needs_approval && extraPrice(x.catalog_extra_id) === t('request.price.free') ? '' : extraPrice(x.catalog_extra_id)
+    freeOnRequest(x) ? t('request.price.freeOnRequest')
+      : x.needs_approval && extraPrice(x.catalog_extra_id) === t('request.price.free') ? ''
+      : extraPrice(x.catalog_extra_id)
   // "Included free" items (Pricing box 2) come with every rental (Kevin 2026-12-25): listed as
   // included with a green tick at the top of Extras, never a tick box.
   const isIncludedFree = (id: string) => {
@@ -242,7 +318,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // (only extras the guest could still add more of stay, e.g. a counted item).
   // A part the guest left out of the chosen package is shown only in the package's choices, not
   // again here greyed out (Kevin 2026-12-25).
-  const shownPkgParts = packageOnlyParts.filter(({ pkg }) => chosenPackage !== pkg.id)
+  // Kevin 2026-12-26: without the package they aren't listed at all (no greyed-out "Only in …" rows);
+  // with it they're in the package's own choices.
+  const shownPkgParts = packageOnlyParts.filter(() => false)
+  const pkgOnlyIds = new Set(packageOnlyParts.map((p) => p.id))
 
   // Extras phase 6 (migration 119): "needs" / "not with" rules over everything booked (standalone
   // extras and the package's parts). Picking an extra adds what it needs; anything that can't go
@@ -298,12 +377,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const partPhoto = (id: string) => options.extras.find((x) => x.catalog_extra_id === id)?.photo_path ?? options.rule_names?.[id]?.photo_path ?? null
   const [enlarged, setEnlarged] = useState<string | null>(null)
   const [openIncluded, setOpenIncluded] = useState<string | null>(null)
-  const thumb = (key: string, path: string, size: number, testId: string) => (
+  const thumb = (key: string, path: string, size: number, testId: string, fit: 'cover' | 'contain' = 'cover') => (
     <button type="button" data-testid={testId} aria-label={t('request.photoEnlarge')} aria-expanded={enlarged === key}
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); setEnlarged(enlarged === key ? null : key) }}
       style={{ padding: 0, border: 'none', background: 'none', cursor: 'zoom-in', flex: '0 0 auto', lineHeight: 0 }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- company photo from storage, any size */}
-      <img src={photoUrl(path)} alt="" loading="lazy" style={{ width: size, height: size, objectFit: 'cover', borderRadius: 6 }} />
+      <img src={photoUrl(path)} alt="" loading="lazy" style={{ width: size, height: size, objectFit: fit, borderRadius: 6, background: fit === 'contain' ? '#fff' : undefined }} />
     </button>
   )
   // Kevin 2026-12-25, one photo style: an opened photo is always the same frame (max 480 px wide,
@@ -321,7 +400,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   // Spans only, so it can sit inside a label.
   const photoGrid = (gridTid: string, tiles: Tile[]) => (
     <span style={{ display: 'block', width: '100%', minWidth: 0 }}>
-      <span data-testid={gridTid} style={{ display: 'grid', width: '100%', gridTemplateColumns: 'repeat(auto-fill, minmax(min(130px, calc(50% - 5px)), 1fr))', gap: 10, minWidth: 0, boxSizing: 'border-box' }}>
+      <BalancedGrid testId={gridTid} count={tiles.length}>
         {tiles.map((x) => (
           <span key={x.key} data-testid={x.wrap} style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
             <button type="button" data-testid={x.tid} aria-label={t('request.photoEnlarge')} aria-expanded={enlarged === x.key}
@@ -333,7 +412,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             {x.caption && <span data-testid={x.captionTid} style={{ fontSize: 13, color: '#374151', overflowWrap: 'anywhere' }}>{x.caption}</span>}
           </span>
         ))}
-      </span>
+      </BalancedGrid>
       {tiles.map((x) => <span key={`big-${x.key}`} style={{ display: 'contents' }}>{bigPhoto(x.key, x.path)}</span>)}
     </span>
   )
@@ -347,9 +426,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
       // minWidth 0 / width 100%: the photo row scrolls inside the form instead of widening it (iPhone).
       <span style={{ display: 'block', minWidth: 0, width: '100%', maxWidth: '100%' }}>
         {!alwaysOpen && (
-          <button type="button" data-testid={`${testId}-toggle`} aria-expanded={open}
+          <button type="button" className="wf-tap" data-testid={`${testId}-toggle`} aria-expanded={open}
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpenGallery(open ? null : key) }}
-            style={{ padding: 0, border: 'none', background: 'none', color: `rgb(${brandRgb})`, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
+            style={{ padding: 0, border: 'none', background: 'none', color: 'rgb(var(--wt-brand-text))', fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
             {open ? t('request.hidePhotos') : t('request.seePhotos', { count: list.length })}
           </button>
         )}
@@ -365,7 +444,12 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     ...categories.map((c) => ({ id: c.id as string | null, name: localName(c.name_i18n, locale), items: visibleExtras.filter((x) => x.category_id === c.id) })),
     { id: null, name: categories.length ? t('request.otherExtras') : '', items: visibleExtras.filter((x) => !x.category_id || !categories.some((c) => c.id === x.category_id)) },
   ].map((g) => ({ ...g, items: g.items.filter((x) => !includedFree.includes(x) && !(chosenPackageRow && (coveredBy[x.catalog_extra_id] ?? 0) > 0
-      && (x.per_person || x.required || x.max_quantity <= 1))) }))
+      && (x.per_person || x.required || x.max_quantity <= 1))
+      // Kevin 2026-12-26: an extra that needs something only a package has (e.g. Starlink unlimited data
+      // needs Starlink) shows only while that part is booked.
+      && !(x.requires ?? []).some((r) => pkgOnlyIds.has(r) && !booked.has(r)))
+      // Kevin 2026-12-26: extras with a photo sit together, before the ones without (order kept otherwise).
+      .sort((p, q) => (q.photo_path ? 1 : 0) - (p.photo_path ? 1 : 0)) }))
     .filter((g) => g.items.length > 0)
 
   // Equipment availability (migration 116), checked straight against the database as anon:
@@ -428,6 +512,33 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   const instantQuote = options.instant && quotePricing && vehicleId && pickupDate && returnDate > pickupDate
     ? quote(quotePricing, { vehicleId, pickupDate, returnDate, extras: chosenExtras, packageId: chosenPackage || null, adults: nAdults || null, children: nChildren, packageSkip: chosenSkip, discountPercent: pricing?.rebook?.percent ?? null, autoDiscounts: true })
     : null
+  // The running total (2026-12-26): shown under the trip and the extras, and on the direct link as a
+  // bar that stays on screen, so the price isn't only at the very bottom on phones.
+  const liveQuote = !datesTaken && quotePricing && vehicleId && pickupDate && returnDate > pickupDate
+    ? quote(quotePricing, { vehicleId, pickupDate, returnDate, extras: chosenExtras, packageId: chosenPackage || null, adults: nAdults || null, children: nChildren, packageSkip: chosenSkip, discountPercent: pricing?.rebook?.percent ?? null, autoDiscounts: true })
+    : null
+  const liveTotal = liveQuote?.ok ? formatMoney(liveQuote.total, liveQuote.currency, locale) : null
+  // Opened by its own link (not inside a website's frame): the page scrolls itself, so a bar and a
+  // back-to-top button can stay on screen. Inside a frame the website scrolls; see scrollToTestId.
+  const [standalone, setStandalone] = useState(false)
+  const [quoteInView, setQuoteInView] = useState(false)
+  const [scrolledFar, setScrolledFar] = useState(false)
+  useEffect(() => {
+    if (window.parent !== window) return
+    setStandalone(true)
+    const onScroll = () => setScrolledFar(window.scrollY > 700)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  useEffect(() => {
+    if (!standalone || !liveTotal) return
+    const el = document.querySelector('[data-testid="widget-quote"]')
+    if (!el) { setQuoteInView(false); return }
+    const io = new IntersectionObserver(([e]) => setQuoteInView(e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [standalone, liveTotal])
   const instantOn = !voucher && !!instantQuote?.ok && instantQuote.total > 0 && instantApplies(options.instant, vehicleId, pickupDate)
   const instantDeposit = instantOn && instantQuote?.ok ? depositFor(options.instant!, instantQuote.total) : 0
   const applyCode = async () => {
@@ -453,20 +564,50 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
   }
 
   // Guest address (218): the company's name and registered address from its IČO (SK RPO / CZ ARES).
-  const findCompany = async () => {
-    const ico = cleanIco(company.ico)
-    if (!ico) { setIcoState('invalid'); return }
-    setIcoState('finding')
-    try {
-      const res = await fetch(`/api/widget/company?ico=${ico}&cc=${countryFromPhone(phone)}`)
-      const data = await res.json().catch(() => ({}))
-      const c = data.company as CompanyHit | undefined
-      if (!res.ok || !c) { setIcoState('not_found'); return }
-      setCompany(prev => ({ ...prev, name: c.name, ico: c.ico, dic: prev.dic || c.dic }))
-      setAddress({ street: c.street, postal_code: c.postal_code, city: c.city, country: c.country })
-      setIcoState('found')
-    } catch { setIcoState('not_found') }
+  const pickCompany = (c: CompanyHit) => {
+    coPicked.current = c.ico
+    setCompany(prev => ({ ...prev, name: c.name, ico: c.ico, dic: c.dic || prev.dic }))
+    setAddress({ street: c.street, postal_code: c.postal_code, city: c.city, country: c.country })
+    setIcoState('found'); setCoOpen(false); setCoHits([]); setCoActive(-1)
   }
+  // Name typed (3+ letters): matching companies from the registers, after a short pause.
+  useEffect(() => {
+    if (!forCompany) return
+    const q = company.name.trim()
+    if (q.length < 3 || coPicked.current) { setCoHits([]); return }
+    let stale = false
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/widget/company?q=${encodeURIComponent(q)}&cc=${countryFromPhone(phone)}`)
+        const data = await res.json().catch(() => ({}))
+        if (stale) return
+        setCoHits(Array.isArray(data.companies) ? data.companies as CompanyHit[] : [])
+        setCoActive(-1)
+      } catch { if (!stale) setCoHits([]) }
+    }, 400)
+    return () => { stale = true; clearTimeout(timer) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- phone only picks the register order
+  }, [company.name, forCompany])
+  // A full IČO typed: looked up by itself (no button).
+  useEffect(() => {
+    if (!forCompany) return
+    const ico = cleanIco(company.ico)
+    if (!ico || ico.length !== 8 || company.ico.replace(/\s+/g, '').length < 8 || ico === coPicked.current) { if (icoState === 'not_found' || icoState === 'finding') setIcoState(''); return }
+    let stale = false
+    const timer = setTimeout(async () => {
+      setIcoState('finding')
+      try {
+        const res = await fetch(`/api/widget/company?ico=${ico}&cc=${countryFromPhone(phone)}`)
+        const data = await res.json().catch(() => ({}))
+        if (stale) return
+        const c = data.company as CompanyHit | undefined
+        if (!res.ok || !c) { setIcoState('not_found'); return }
+        pickCompany(c)
+      } catch { if (!stale) setIcoState('not_found') }
+    }, 500)
+    return () => { stale = true; clearTimeout(timer) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the IČO changes
+  }, [company.ico, forCompany])
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -551,7 +692,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         <div>{t('instant.payText', { amount: formatMoney(payment.amount, payment.currency, locale) })}</div>
         <div>
           <a href={payment.url} target="_blank" rel="noopener noreferrer" data-testid="instant-pay" style={{
-            display: 'inline-block', padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff', textDecoration: 'none',
+            display: 'inline-block', padding: '10px 24px', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-on-brand))', textDecoration: 'none',
             background: `rgb(${brandRgb})`, borderRadius: 6,
           }}>{t('instant.payButton', { amount: formatMoney(payment.amount, payment.currency, locale) })}</a>
         </div>
@@ -589,20 +730,31 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
     <h3 data-testid={`wf-step-${key}`} data-done={stepList.find((x) => x.key === key)?.done ? 'true' : 'false'}
       style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600, color: '#282828', margin: 0 }}>
       <span aria-hidden style={{ width: 22, height: 22, borderRadius: 11, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12,
-        color: '#fff', background: stepList.find((x) => x.key === key)?.done ? '#15803d' : `rgb(${brandRgb})` }}>
+        color: stepList.find((x) => x.key === key)?.done ? '#fff' : 'rgb(var(--wt-on-brand))', background: stepList.find((x) => x.key === key)?.done ? '#15803d' : `rgb(${brandRgb})` }}>
         {stepList.find((x) => x.key === key)?.done ? '✓' : stepNo(key)}
       </span>
       {t(`request.steps.${key}`)}
     </h3>
   )
   const stepBox: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 16, padding: 16, border: '1px solid #e5e7eb', borderRadius: 10, background: '#fff', minWidth: 0 }
+  const linkBtn: React.CSSProperties = { background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 13, color: 'rgb(var(--wt-brand-text))', textDecoration: 'underline', fontFamily: 'inherit' }
+  const inlineTotal = (where: string) => liveTotal && (
+    <p data-testid={`wf-inline-total-${where}`} style={{ margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, fontSize: 14, color: '#282828', borderTop: '1px solid #f0f0f0', paddingTop: 10 }}>
+      <strong>{t('request.inlineTotal', { amount: liveTotal })}</strong>
+      <button type="button" className="wf-tap" data-testid={`wf-inline-total-${where}-details`} onClick={() => scrollToTestId('widget-quote')} style={linkBtn}>
+        {t('request.seeDetails')}
+      </button>
+    </p>
+  )
 
   return (
     <form onSubmit={handleSubmit} className="wf-grid" noValidate data-testid="request-form">
       <style>{`
         /* Kevin 2026-12-24: one wide column; the price summary and the send button come last. */
-        .wf-grid { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 920px; font-size: 15px; }
+        .wf-grid { display: flex; flex-direction: column; gap: 16px; width: 100%; font-size: 15px; } /* full width, like the calendar (Kevin 2026-12-26) */
         .wf-main, .wf-summary { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        /* 2026-12-26: small text links get a finger-sized tap area on phones. */
+        @media (max-width: 640px) { .wf-tap { min-height: 44px; display: inline-flex; align-items: center; } }
       `}</style>
       <div className="wf-main">
       <ol data-testid="wf-steps" aria-label={t('request.steps.label')}
@@ -633,7 +785,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           <label htmlFor="wf-vehicle" style={LABEL_STYLE}>
             {t('enquiry.vehicleLabel')} <span style={{ color: '#ef4444' }}>*</span>
           </label>
-          <select id="wf-vehicle" value={vehicleId} onChange={e => setVehicleId(e.target.value)} style={{ ...INPUT_STYLE, cursor: 'pointer' }} required disabled={!!stay}>
+          <select id="wf-vehicle" value={vehicleId} onChange={e => { setVehicleId(e.target.value); /* Cowork 2026-12-26: the calendar's van picker follows */ if (e.target.value) onVehicleChange?.(e.target.value) }} style={{ ...INPUT_STYLE, cursor: 'pointer' }} required disabled={!!stay}>
             <option value="">{t('enquiry.vehiclePlaceholder')}</option>
             {vehicles.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
@@ -676,6 +828,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           ? <p role="alert" data-testid="request-seats-over" style={{ margin: '4px 0 0', fontSize: 12, color: '#b91c1c', fontWeight: 600 }}>{t('request.errors.seats', { n: seats })}</p>
           : seats != null && <p data-testid="request-seats-note" style={{ margin: '4px 0 0', fontSize: 12, color: '#666' }}>{t('request.seatsNote', { n: seats })}</p>}
       </fieldset>
+      {inlineTotal('trip')}
       </section>
 
       {hasExtrasStep && (
@@ -709,7 +862,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                   <span>
                     <span style={{ fontWeight: 500 }}>{localName(p.name_i18n, locale)}</span>
                     {pkgPrice && <span data-testid={`package-price-${p.id}`} style={{ fontSize: 13, color: '#374151' }}> · {pkgPrice}</span>}
-                    {perks && <span style={{ display: 'block', fontSize: 13, color: '#666' }}>{perks}</span>}
+                    {perks && <span data-testid={`package-desc-${p.id}`} style={{ display: 'block', fontSize: 13, color: '#666', whiteSpace: 'pre-line' }}>{perks}</span>}
                     {/* Kevin 2026-12-25: with a "What's included" panel the contents are not listed a third time. */}
                     {items.length > 0 && !hasPanel && (
                       <span data-testid={`package-includes-${p.id}`} style={{ display: 'block', fontSize: 12, color: '#666' }}>{t('request.packageIncludes', { items: items.join(', ') })}</span>
@@ -719,9 +872,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 </label>
                 {p.photo_path && bigPhoto(`p:${p.id}`, p.photo_path)}
                 {hasPanel && (
-                  <button type="button" data-testid={`package-included-${p.id}`} aria-expanded={panelOpen}
+                  <button type="button" className="wf-tap" data-testid={`package-included-${p.id}`} aria-expanded={panelOpen}
                     onClick={() => setOpenIncluded(panelOpen ? null : p.id)}
-                    style={{ alignSelf: 'flex-start', marginLeft: 26, padding: 0, border: 'none', background: 'none', color: `rgb(${brandRgb})`, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
+                    style={{ alignSelf: 'flex-start', marginLeft: 26, padding: 0, border: 'none', background: 'none', color: 'rgb(var(--wt-brand-text))', fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}>
                     {panelOpen ? t('request.whatsIncludedHide') : galleryCount > 0 ? t('request.whatsIncludedPhotos', { count: galleryCount }) : t('request.whatsIncluded')}
                   </button>
                 )}
@@ -741,7 +894,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                           tid: `package-panel-part-photo-${i.catalog_extra_id}`, wrap: `package-panel-part-${i.catalog_extra_id}`,
                         })),
                       ]
-                      const plain = p.items.filter((i) => galleryCount > 0 || !partPhoto(i.catalog_extra_id))
+                      const plain = galleryCount > 0 ? [] : p.items.filter((i) => !partPhoto(i.catalog_extra_id)) // with a gallery the description says it all (Kevin 2026-12-26)
                       return (<>
                         {tiles.length > 0 && photoGrid(`package-gallery-${p.id}`, tiles)}
                         {plain.length > 0 && (
@@ -766,11 +919,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 const cost = extraUnits > 0 && i.extension_amount != null ? Number(i.extension_amount) * extraUnits * pieces : 0
                 return (
                   <label key={i.catalog_extra_id} style={{ display: 'flex', gap: 8, fontSize: 14, cursor: 'pointer', alignItems: 'flex-start' }}>
-                    <input type="checkbox" data-testid={`package-take-${i.catalog_extra_id}`} checked={!chosenSkip.includes(i.catalog_extra_id)}
-                      onChange={e => setPackageSkip(prev => e.target.checked ? prev.filter(x => x !== i.catalog_extra_id) : [...prev, i.catalog_extra_id])}
-                      style={{ marginTop: 3 }} />
                     {partPhoto(i.catalog_extra_id) && thumb(`pc:${i.catalog_extra_id}`, partPhoto(i.catalog_extra_id)!, 32, `package-take-photo-${i.catalog_extra_id}`)}
-                    <span>
+                    <span style={{ flex: 1, minWidth: 0 }}>
                       {extraName(i.catalog_extra_id)}
                       {partPhoto(i.catalog_extra_id) && bigPhoto(`pc:${i.catalog_extra_id}`, partPhoto(i.catalog_extra_id)!)}
                       {extraUnits > 0 && i.included_units != null && (
@@ -779,6 +929,10 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                         </span>
                       )}
                     </span>
+                    {/* Kevin 2026-12-26: every tick box on the right, like the extras. */}
+                    <input type="checkbox" data-testid={`package-take-${i.catalog_extra_id}`} checked={!chosenSkip.includes(i.catalog_extra_id)}
+                      onChange={e => setPackageSkip(prev => e.target.checked ? prev.filter(x => x !== i.catalog_extra_id) : [...prev, i.catalog_extra_id])}
+                      style={{ width: 18, height: 18, marginTop: 3, flex: '0 0 auto' }} />
                   </label>
                 )
               })}
@@ -794,22 +948,33 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             {includedFree.length > 0 && (
               <div data-testid="extras-included-free" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '10px 12px', borderRadius: 8, background: 'rgb(21 128 61 / 0.06)', border: '1px solid rgb(21 128 61 / 0.25)' }}>
                 <span style={{ fontSize: 12, fontWeight: 600, color: '#15803d', textTransform: 'uppercase', letterSpacing: 0.4 }}>{t('request.includedEveryRental')}</span>
-                <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {includedFree.map((x) => {
+                {[includedFree.filter((x) => !(x.default_selected || x.required)), includedFree.filter((x) => x.default_selected || x.required)].map((list, gi) => list.length > 0 && (
+                  <div key={gi} data-testid={gi ? 'included-free-prepare' : 'included-free-plain'} style={{ display: 'flex', flexDirection: 'column', gap: 6, ...(gi ? { marginTop: 4, paddingTop: 8, borderTop: '1px solid rgb(21 128 61 / 0.2)' } : {}) }}>
+                    {/* Kevin 2026-12-26: items set to start ticked are grouped together: ticked = we prepare it. */}
+                    {gi === 1 && <span style={{ fontSize: 13, color: '#374151' }}>{t('request.includedPrepare')}</span>}
+                    <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {list.map((x) => {
                     const desc = localName(x.description_i18n ?? null, locale)
+                    const tickable = gi === 1
                     return (
-                      <li key={x.catalog_extra_id} data-testid={`included-free-${x.catalog_extra_id}`} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
-                        <span aria-hidden="true" style={{ color: '#15803d', fontWeight: 700, width: 18, textAlign: 'center' }}>✓</span>
-                        {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 40, `included-free-photo-${x.catalog_extra_id}`)}
+                      <li key={x.catalog_extra_id} data-testid={`included-free-${x.catalog_extra_id}`} data-tickable={tickable ? 'true' : 'false'} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
+                        {!tickable && <span aria-hidden="true" style={{ color: '#15803d', fontWeight: 700, width: 18, textAlign: 'center' }}>✓</span>}
+                        {x.photo_path && thumb(`x:${x.catalog_extra_id}`, x.photo_path, 40, `included-free-photo-${x.catalog_extra_id}`, 'contain')}
                         <span style={{ flex: 1, minWidth: 0 }}>
-                          {extraNames[x.catalog_extra_id]}
-                          {desc && <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{desc}</span>}
+                          {tickable ? <label htmlFor={`wf-incfree-${x.catalog_extra_id}`} style={{ cursor: x.required ? 'default' : 'pointer' }}>{extraNames[x.catalog_extra_id]}</label> : extraNames[x.catalog_extra_id]}
+                          {desc && <span style={{ display: 'block', fontSize: 12, color: '#666', whiteSpace: 'pre-line' }}>{desc}</span>}
                           {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
                         </span>
+                        {tickable && <input id={`wf-incfree-${x.catalog_extra_id}`} data-testid={`included-free-tick-${x.catalog_extra_id}`} type="checkbox"
+                          checked={(extras[x.catalog_extra_id] ?? 0) > 0} disabled={!!x.required}
+                          onChange={(e) => setExtra(x.catalog_extra_id, e.target.checked ? 1 : 0)}
+                          style={{ width: 18, height: 18, margin: 0, accentColor: '#15803d', flex: '0 0 auto' }} />}
                       </li>
                     )
                   })}
-                </ul>
+                    </ul>
+                  </div>
+                ))}
               </div>
             )}
             {extraGroups.map(g => (
@@ -830,7 +995,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                         {extraNames[x.catalog_extra_id]}
                         {extraPriceShown(x) && <span data-testid={`extra-price-${x.catalog_extra_id}`} style={{ fontSize: 13, color: '#374151' }}> · {extraPriceShown(x)}</span>}
                         {x.per_person && <span style={{ fontSize: 12, color: '#666' }}> · {t('request.perGuest')}</span>}
-                        {desc && <span style={{ display: 'block', fontSize: 12, color: '#666' }}>{desc}</span>}
+                        {desc && <span style={{ display: 'block', fontSize: 12, color: '#666', whiteSpace: 'pre-line' }}>{desc}</span>}
                         {x.photo_path && bigPhoto(`x:${x.catalog_extra_id}`, x.photo_path)}
                         {gallery(`gx:${x.catalog_extra_id}`, x.gallery, `extra-gallery-${x.catalog_extra_id}`)}
                         {inc > 0 && chosenPackageRow && (
@@ -838,7 +1003,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                             {t('request.includedIn', { name: localName(chosenPackageRow.name_i18n, locale) })}
                           </span>
                         )}
-                        {x.needs_approval && <span data-testid="extra-on-request" style={{ display: 'block', fontSize: 12, color: '#666' }}>{t('request.rules.onRequest')}</span>}
+                        {x.needs_approval && !freeOnRequest(x) && <span data-testid="extra-on-request" style={{ display: 'block', fontSize: 12, color: '#666' }}>{t('request.rules.onRequest')}</span>}
                         {blocked && <span data-testid="extra-blocked-note" style={{ display: 'block', fontSize: 12, color: '#b45309' }}>{blocked}</span>}
                         {(extraOut(x.catalog_extra_id) || (extraFull(x.catalog_extra_id) && !(chosenExtras[x.catalog_extra_id] > 0))) && unavailableNote}
                       </label>
@@ -897,6 +1062,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           </div>
         </fieldset>
       )}
+      {inlineTotal('extras')}
       </section>
       )}
 
@@ -945,8 +1111,36 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
         <div data-testid="wf-company" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
           <div style={{ gridColumn: '1 / -1' }}>
             <label htmlFor="wf-company-name" style={LABEL_STYLE}>{t('request.company.name')} <span style={{ color: '#ef4444' }}>*</span></label>
-            <input id="wf-company-name" data-testid="wf-company-name" type="text" value={company.name} maxLength={200} autoComplete="organization"
-              onChange={e => setCompany(c => ({ ...c, name: e.target.value }))} style={INPUT_STYLE} />
+            <div style={{ position: 'relative' }}>
+              <input id="wf-company-name" data-testid="wf-company-name" type="text" value={company.name} maxLength={200} autoComplete="off"
+                role="combobox" aria-expanded={coOpen && coHits.length > 0} aria-controls="wf-company-hits" aria-autocomplete="list"
+                aria-activedescendant={coActive >= 0 ? `wf-company-hit-${coActive}` : undefined}
+                onChange={e => { coPicked.current = ''; setIcoState(''); setCompany(c => ({ ...c, name: e.target.value })); setCoOpen(true) }}
+                onFocus={() => setCoOpen(true)}
+                onBlur={() => setTimeout(() => setCoOpen(false), 150)}
+                onKeyDown={(e) => {
+                  if (!coOpen || coHits.length === 0) return
+                  if (e.key === 'ArrowDown') { e.preventDefault(); setCoActive(i => Math.min(coHits.length - 1, i + 1)) }
+                  else if (e.key === 'ArrowUp') { e.preventDefault(); setCoActive(i => Math.max(0, i - 1)) }
+                  else if (e.key === 'Enter' && coActive >= 0) { e.preventDefault(); pickCompany(coHits[coActive]) }
+                  else if (e.key === 'Escape') setCoOpen(false)
+                }}
+                style={INPUT_STYLE} />
+              {coOpen && coHits.length > 0 && (
+                <ul id="wf-company-hits" role="listbox" data-testid="wf-company-hits" style={{ position: 'absolute', zIndex: 20, left: 0, right: 0, top: '100%', margin: '4px 0 0', padding: 4, listStyle: 'none',
+                  background: '#fff', border: '1px solid #d1d5db', borderRadius: 8, boxShadow: '0 6px 20px rgb(0 0 0 / 0.12)', maxHeight: 300, overflowY: 'auto' }}>
+                  {coHits.map((c, i) => (
+                    <li key={c.ico} id={`wf-company-hit-${i}`} role="option" aria-selected={i === coActive} data-testid="wf-company-hit"
+                      onMouseDown={(e) => { e.preventDefault(); pickCompany(c) }}
+                      style={{ padding: '10px 10px', minHeight: 44, borderRadius: 6, cursor: 'pointer', background: i === coActive ? '#f3f4f6' : 'transparent', fontSize: 14 }}>
+                      <span style={{ display: 'block', fontWeight: 600, color: '#111827' }}>{c.name}</span>
+                      <span style={{ display: 'block', fontSize: 12, color: '#6b7280' }}>{tAddr('companyHitLine', { ico: c.ico, city: c.city || c.country })}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <span style={{ display: 'block', fontSize: 12, marginTop: 4, color: '#6b7280' }}>{tAddr('companySearchHelp')}</span>
           </div>
           {(['ico', 'dic', 'ic_dph'] as const).map((k) => (
             <div key={k} style={{ minWidth: 0 }}>
@@ -955,12 +1149,9 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
                 onChange={e => setCompany(c => ({ ...c, [k]: e.target.value }))} style={INPUT_STYLE} />
             </div>
           ))}
-          {/* 218: name and registered address from the business register. */}
+          {/* 218: name and registered address from the business register (2026-12-26: by name or a full IČO, no button). */}
           <div style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <button type="button" data-testid="wf-company-find" onClick={findCompany} disabled={icoState === 'finding' || !company.ico.trim()}
-              style={{ padding: '8px 14px', minHeight: 40, borderRadius: 8, border: `1px solid ${primaryColor}`, background: '#fff', color: '#111827', fontSize: 13, fontWeight: 600, cursor: 'pointer', opacity: !company.ico.trim() ? 0.6 : 1 }}>
-              {icoState === 'finding' ? tAddr('companyFinding') : tAddr('companyFind')}
-            </button>
+            {icoState === 'finding' && <span data-testid="wf-company-finding" style={{ fontSize: 12, color: '#6b7280' }}>{tAddr('companyFinding')}</span>}
             {icoState && icoState !== 'finding' && (
               <span data-testid="wf-company-find-status" data-state={icoState} aria-live="polite"
                 style={{ fontSize: 12, color: icoState === 'found' ? '#15803d' : '#b91c1c' }}>
@@ -983,8 +1174,8 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           </div>
         </>
       ) : (
-        <button type="button" data-testid="wf-add-contact" onClick={() => setShowContact(true)}
-          style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 13, color: `rgb(${brandRgb})`, textDecoration: 'underline', fontFamily: 'inherit' }}>
+        <button type="button" className="wf-tap" data-testid="wf-add-contact" onClick={() => setShowContact(true)}
+          style={{ alignSelf: 'flex-start', background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 13, color: 'rgb(var(--wt-brand-text))', textDecoration: 'underline', fontFamily: 'inherit' }}>
           {t('request.addContact')}
         </button>
       )}
@@ -1003,7 +1194,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
             {t.rich('request.terms.accept', {
               link: (chunks) => (
                 <a href={termsPublicUrl(options.terms!.storage_path)} target="_blank" rel="noopener noreferrer"
-                  data-testid="terms-link" style={{ color: `rgb(${brandRgb})`, textDecoration: 'underline' }}>{chunks}</a>
+                  data-testid="terms-link" style={{ color: 'rgb(var(--wt-brand-text))', textDecoration: 'underline' }}>{chunks}</a>
               ),
             })}
             {' '}<span style={{ color: '#ef4444' }}>*</span>
@@ -1015,7 +1206,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           {t.rich('request.terms.privacy', {
             link: (chunks) => (
               <a href={options.privacy_url!} target="_blank" rel="noopener noreferrer"
-                data-testid="privacy-link" style={{ color: `rgb(${brandRgb})`, textDecoration: 'underline' }}>{chunks}</a>
+                data-testid="privacy-link" style={{ color: 'rgb(var(--wt-brand-text))', textDecoration: 'underline' }}>{chunks}</a>
             ),
           })}
         </p>
@@ -1118,7 +1309,7 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
 
       <div>
         <button type="submit" disabled={submitting || cannotSend} data-testid="request-submit" style={{
-          padding: '10px 24px', fontSize: 14, fontWeight: 600, color: '#fff',
+          padding: '10px 24px', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-on-brand))',
           // Dates not available or too short: plainly grey and inactive, not the live brand colour.
           background: cannotSend ? '#d1d5db' : submitting ? `rgb(${brandRgb} / 0.60)` : `rgb(${brandRgb})`,
           ...(cannotSend ? { color: '#6b7280' } : {}),
@@ -1127,6 +1318,27 @@ export default function WidgetRequestForm({ companyId, vehicles, primaryColor, p
           {submitting ? t('request.submitting') : instantOn ? t('instant.bookNow') : t('request.submit')}
         </button>
       </div>
+      <button type="button" className="wf-tap" data-testid="wf-back-to-dates" onClick={() => scrollToTestId('widget-root')} style={{ ...linkBtn, alignSelf: 'flex-start' }}>
+        ↑ {t('request.backToDates')}
+      </button>
+      {standalone && liveTotal && !quoteInView && (
+        <button type="button" data-testid="wf-float-total" onClick={() => scrollToTestId('widget-quote')} style={{
+          position: 'fixed', left: 12, right: 12, bottom: 'calc(12px + env(safe-area-inset-bottom))', zIndex: 40, maxWidth: 560, margin: '0 auto',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, minHeight: 48, padding: '10px 16px',
+          border: 'none', borderRadius: 10, background: `rgb(${brandRgb})`, color: 'rgb(var(--wt-on-brand))', fontSize: 15, fontWeight: 600,
+          boxShadow: '0 4px 16px rgb(0 0 0 / 0.18)', cursor: 'pointer', fontFamily: 'inherit' }}>
+          <span>{t('request.inlineTotal', { amount: liveTotal })}</span>
+          <span style={{ fontSize: 13 }}>{t('request.seeDetails')} ↓</span>
+        </button>
+      )}
+      {standalone && scrolledFar && (
+        <button type="button" data-testid="wf-back-to-top" aria-label={t('request.backToTop')} title={t('request.backToTop')} onClick={() => scrollToTestId('widget-root')} style={{
+          position: 'fixed', right: 16, bottom: liveTotal && !quoteInView ? 'calc(72px + env(safe-area-inset-bottom))' : 'calc(16px + env(safe-area-inset-bottom))', zIndex: 41,
+          width: 44, height: 44, borderRadius: 22, border: '1px solid #d1d5db', background: '#fff', color: '#282828', fontSize: 20, lineHeight: 1,
+          boxShadow: '0 2px 10px rgb(0 0 0 / 0.15)', cursor: 'pointer', fontFamily: 'inherit' }}>
+          ↑
+        </button>
+      )}
       {instantOn && instantQuote?.ok && (
         <p data-testid="instant-deposit" data-amount={instantDeposit.toFixed(2)} style={{ margin: 0, fontSize: 13, color: '#374151' }}>
           {instantDeposit >= instantQuote.total

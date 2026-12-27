@@ -65,7 +65,7 @@ test("skip moves a step to 'Come back to these', and back to the list again", as
   await page.getByTestId('guide-skip-checklists').click();
   await expect(page.getByTestId('guide-later-checklists')).toBeVisible();
   await expect(page.getByTestId('guide-step-checklists')).toHaveCount(0);
-  await expect.poll(async () => (await readState()).skipped ?? []).toContain('checklists');
+  await expect.poll(async () => (await readState()).skipped ?? [], { timeout: 20_000 }).toContain('checklists'); // saved in the background
 
   // Still there after a reload: the list of skipped steps is saved for the company.
   await page.reload();

@@ -321,7 +321,7 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
             padding: '10px 24px',
             fontSize: 14,
             fontWeight: 600,
-            color: '#fff',
+            color: 'rgb(var(--wt-on-brand))',
             background: submitting ? `rgb(${brandRgb} / 0.60)` : `rgb(${brandRgb})`,
             border: 'none',
             borderRadius: 6,

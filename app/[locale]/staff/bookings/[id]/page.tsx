@@ -24,6 +24,7 @@ import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import BookingAgreedPriceCard from "@/components/staff/BookingAgreedPriceCard";
 import PaymentsBox from "@/components/staff/booking/PaymentsBox";
+import BookingStickyHeader from "@/components/staff/booking/BookingStickyHeader";
 import CancellationFee from "@/components/staff/booking/CancellationFee";
 import BookingSites from "@/components/staff/booking/BookingSites";
 import FreeStayCard from "@/components/staff/booking/FreeStayCard";
@@ -428,6 +429,8 @@ export default function BookingDetailPage() {
   const [payInFullSetting, setPayInFullSetting] = useState<number | null>(null);
   const [operationalStatus, setOperationalStatus] = useState<string | null>(null);
   const [statusSyncFailed, setStatusSyncFailed] = useState(false);
+  // Sticky booking bar: watches the summary heading (BookingStickyHeader).
+  const summaryRef = useRef<HTMLDivElement>(null);
 
   const selectedStatus = normalizeStatus(formData.status);
   const isNoCustomerRequired = selectedStatus === 'blocked' || selectedStatus === 'cancelled';
@@ -1495,7 +1498,15 @@ export default function BookingDetailPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
 
           {/* Summary card */}
-          <div>
+          <BookingStickyHeader
+            targetRef={summaryRef}
+            bookingNumber={booking.booking_number}
+            guestName={booking.customer_name ?? ''}
+            status={operationalStatus ?? booking.status}
+            statusLabel={getStatusLabel((operationalStatus as BookingStatus | null) ?? booking.status) ?? ''}
+            backToTopLabel={t("layout.stickyBackToTop")}
+          />
+          <div ref={summaryRef}>
             <BookingSummaryCard
               booking={booking}
               selectedVehicle={getSelectedVehicle()}

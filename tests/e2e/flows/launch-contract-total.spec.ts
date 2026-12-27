@@ -43,7 +43,11 @@ const update = async (patch: Record<string, unknown>) => {
   expect(error).toBeNull();
 };
 const earnings = async () => (await loadEarnings(db, DEMO_COMPANY_ID, '', '', tb.bookingId)).rows[0];
-const num = (s: string) => Number(s.replace(/,/g, ''));
+// "1,330.00" (en) or "1 330,00" / "1.330,00" (sk/de: Demo B on webkit may use another language).
+const num = (s: string) => {
+  const t = s.replace(/[^\d,.-]/g, '');
+  return Number(/,\d{1,2}$/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, ''));
+};
 
 /** The contract values for the test booking (skips when the demo company has no contract template). */
 async function contract(page: Page) {
@@ -111,7 +115,8 @@ test('imported booking: the contract total is the import file total, like Earnin
   const row = await earnings();
   expect(row).toMatchObject({ source: 'imported', amount: 1330 });
   const c = await contract(page);
-  expect(c.v['price.total']).toBe(money(1330, LOCALE));
+  // Webkit's Demo B can format in another language ("1 330,00"): compare the digits only.
+  expect(c.v['price.total'].replace(/\D/g, '')).toBe(money(1330, LOCALE).replace(/\D/g, ''));
   if (c.v['price.rental']) linesAddUp(c);
 });
 

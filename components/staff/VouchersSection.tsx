@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
 import { expiresSoon, voucherState, type VoucherState } from '@/lib/vouchers/state'
 import { useConfirm } from "@/components/ui/useConfirm";
+import { locales, localeNames, type Locale } from '@/i18n'
+import { fillTranslations, type I18nText } from '@/lib/i18n/autoTranslate'
 
 // Gift vouchers V1 (migration 181), on Pricing → Vouchers. Settings (on/off, minimum amount,
 // months valid, VAT handling, terms printed on the voucher), then the vouchers sold: create one,
@@ -40,9 +42,14 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
   const [enabled, setEnabled] = useState(false)
   const [inWidget, setInWidget] = useState(false)
   const [minAmount, setMinAmount] = useState('100')
+  // 223 (Kevin 2026-12-26): no minimum = 0 in the database.
+  const [noMin, setNoMin] = useState(false)
   const [months, setMonths] = useState('12')
   const [vatMode, setVatMode] = useState<'single' | 'multi'>('multi')
   const [terms, setTerms] = useState('')
+  // 224 (Kevin 2026-12-26): the terms in every widget language, translated on save from the language they are written in.
+  const [termsLang, setTermsLang] = useState<Locale>('en')
+  const [termsI18n, setTermsI18n] = useState<I18nText>({})
   const [settingsMsg, setSettingsMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [list, setList] = useState<Voucher[]>([])
   const [used, setUsed] = useState<Record<string, number>>({})
@@ -56,17 +63,23 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
 
   const load = useCallback(async () => {
     const [{ data: s }, { data: v }, { data: p }] = await Promise.all([
-      supabase.from('company_settings').select('vouchers_enabled, voucher_widget_enabled, voucher_min_amount, voucher_validity_months, voucher_vat_mode, voucher_terms').eq('id', companyId).maybeSingle(),
+      supabase.from('company_settings').select('vouchers_enabled, voucher_widget_enabled, voucher_min_amount, voucher_validity_months, voucher_vat_mode, voucher_terms, voucher_terms_i18n, default_guest_language').eq('id', companyId).maybeSingle(),
       supabase.from('vouchers').select(COLS).eq('company_id', companyId).order('created_at', { ascending: false }).limit(500),
       supabase.from('booking_payments').select('voucher_id, amount').eq('company_id', companyId).eq('kind', 'voucher').neq('status', 'cancelled'),
     ])
     if (s) {
       setEnabled(Boolean(s.vouchers_enabled))
       setInWidget(Boolean(s.voucher_widget_enabled))
-      setMinAmount(String(Number(s.voucher_min_amount ?? 100)))
+      setMinAmount(String(Number(s.voucher_min_amount ?? 100) || 100))
+      setNoMin(Number(s.voucher_min_amount) === 0)
       setMonths(String(s.voucher_validity_months ?? 12))
       setVatMode(s.voucher_vat_mode === 'single' ? 'single' : 'multi')
       setTerms(String(s.voucher_terms ?? ''))
+      const i18n = (s.voucher_terms_i18n && typeof s.voucher_terms_i18n === 'object' ? s.voucher_terms_i18n : {}) as I18nText
+      setTermsI18n(i18n)
+      const guest = String(s.default_guest_language ?? '').toLowerCase()
+      const written = locales.find((l) => i18n[l] && i18n[l] === s.voucher_terms)
+      setTermsLang(written ?? ((locales as readonly string[]).includes(guest) ? guest as Locale : 'en'))
     }
     setList(((v ?? []) as Record<string, unknown>[]).map((r) => ({ ...(r as unknown as Voucher), amount: Number(r.amount) })))
     const u: Record<string, number> = {}
@@ -83,14 +96,27 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
   const saveSettings = async () => {
     const min = Number(minAmount.replace(',', '.'))
     const m = Math.floor(Number(months))
-    if (!(min > 0) || !(m >= 1 && m <= 60)) { setSettingsMsg({ ok: false, text: t('errors.values') }); return }
+    if ((!noMin && !(min > 0)) || !(m >= 1 && m <= 60)) { setSettingsMsg({ ok: false, text: t('errors.values') }); return }
     setBusy(true); setSettingsMsg(null)
+    const text = terms.trim().slice(0, 2000)
+    // Translate when the text or its language changed, or a language is still missing.
+    let i18n: I18nText | null = null
+    let translateFailed = false
+    if (text) {
+      const fresh = termsI18n[termsLang] !== text || locales.some((l) => !termsI18n[l]?.trim())
+      if (fresh) {
+        const tr = await fillTranslations([{ [termsLang]: text }], termsLang, true)
+        i18n = tr.fields[0]
+        translateFailed = !!tr.error
+      } else i18n = termsI18n
+    }
     const { data, error } = await supabase.from('company_settings')
-      .update({ vouchers_enabled: enabled, voucher_widget_enabled: inWidget, voucher_min_amount: Math.round(min * 100) / 100, voucher_validity_months: m,
-                voucher_vat_mode: vatMode, voucher_terms: terms.trim().slice(0, 2000) || null })
+      .update({ vouchers_enabled: enabled, voucher_widget_enabled: inWidget, voucher_min_amount: noMin ? 0 : Math.round(min * 100) / 100, voucher_validity_months: m,
+                voucher_vat_mode: vatMode, voucher_terms: text || null, voucher_terms_i18n: i18n })
       .eq('id', companyId).select('id')
     setBusy(false)
-    setSettingsMsg(error || !data?.length ? { ok: false, text: t('errors.save') } : { ok: true, text: t('saved') })
+    if (!error && data?.length) setTermsI18n(i18n ?? {})
+    setSettingsMsg(error || !data?.length ? { ok: false, text: t('errors.save') } : { ok: true, text: translateFailed ? t('termsTranslateFailed') : t('saved') })
   }
 
   const errText = (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`, { min: money(Number(minAmount) || 0) }) : t('errors.failed'))
@@ -141,19 +167,19 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
             <input type="checkbox" checked={enabled} disabled={disabled} onChange={(e) => { setEnabled(e.target.checked); setSettingsMsg(null) }} data-testid="vouchers-enabled" />
             {t('enabled')}
           </label>
-          <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)', fontSize: 14 }}>
-            <input type="checkbox" checked={inWidget} disabled={disabled || !onlineBooking} style={{ marginTop: 3 }}
-              onChange={(e) => { setInWidget(e.target.checked); setSettingsMsg(null) }} data-testid="vouchers-in-widget" />
-            <span>
-              <span style={{ fontWeight: 500 }}>{t('inWidget')}</span>
-              <span className="helper-text" style={{ display: 'block', margin: 0 }}>{onlineBooking ? t('inWidgetHelp') : t('inWidgetAddon')}</span>
-            </span>
-          </label>
+          {/* 222 (Kevin 2026-12-26): no separate widget switch: with vouchers on, every widget sells them. */}
+          <p className="helper-text" data-testid="vouchers-in-widget-note" style={{ margin: 0 }}>{onlineBooking ? t('inWidgetAuto') : t('inWidgetAddon')}</p>
           <div style={{ display: 'flex', gap: 'var(--space-5)', flexWrap: 'wrap' }}>
-            <label style={field}>{t('minAmount', { currency })}
-              <input className="input" type="number" min={1} step={1} value={minAmount} disabled={disabled} style={{ width: 120 }}
-                onChange={(e) => { setMinAmount(e.target.value); setSettingsMsg(null) }} data-testid="vouchers-min" />
-            </label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <label style={field}>{t('minAmount', { currency })}
+                <input className="input" type="number" min={1} step={1} value={noMin ? '' : minAmount} disabled={disabled || noMin} style={{ width: 120 }}
+                  onChange={(e) => { setMinAmount(e.target.value); setSettingsMsg(null) }} data-testid="vouchers-min" />
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+                <input type="checkbox" checked={noMin} disabled={disabled} onChange={(e) => { setNoMin(e.target.checked); setSettingsMsg(null) }} data-testid="vouchers-no-min" />
+                {t('noMinimum')}
+              </label>
+            </div>
             <label style={field}>{t('months')}
               <input className="input" type="number" min={1} max={60} value={months} disabled={disabled} style={{ width: 120 }}
                 onChange={(e) => { setMonths(e.target.value); setSettingsMsg(null) }} data-testid="vouchers-months" />
@@ -171,6 +197,13 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
             <textarea className="input" rows={4} maxLength={2000} value={terms} disabled={disabled}
               onChange={(e) => { setTerms(e.target.value); setSettingsMsg(null) }} placeholder={t('termsPlaceholder')} data-testid="vouchers-terms" />
           </label>
+          <label style={field}>{t('termsLang')}
+            <select className="input" value={termsLang} disabled={disabled} data-testid="vouchers-terms-lang"
+              onChange={(e) => { setTermsLang(e.target.value as Locale); setSettingsMsg(null) }}>
+              {locales.map((l) => <option key={l} value={l}>{localeNames[l]}</option>)}
+            </select>
+          </label>
+          <p className="helper-text" style={{ margin: 0 }} data-testid="vouchers-terms-help">{t('termsTranslateHelp')}</p>
           {isAdmin && (
             <div><button type="button" className="btn btn-secondary" disabled={disabled} onClick={saveSettings} data-testid="vouchers-save">{t('save')}</button></div>
           )}
@@ -196,7 +229,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
             <form data-testid="voucher-form" onSubmit={(e) => { e.preventDefault(); void create() }}
               style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', padding: 'var(--space-4)', background: 'rgb(var(--surface-2, var(--surface)))', borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))' }}>
               <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap' }}>
-                <label style={field}>{t('form.amount', { currency, min: money(Number(minAmount) || 0) })}
+                <label style={field}>{noMin ? t('form.amountAny', { currency }) : t('form.amount', { currency, min: money(Number(minAmount) || 0) })}
                   <input className="input" inputMode="decimal" required value={draft.amount} style={{ width: 140 }}
                     onChange={(e) => setDraft({ ...draft, amount: e.target.value })} data-testid="voucher-amount" />
                 </label>
