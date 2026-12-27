@@ -492,6 +492,7 @@
     "bookingNumber": "Buchungsnummer",
     "status": "Status",
     "statusValues": {
+      "draft": "Wartet auf Bestätigung",
       "confirmed": "Bestätigt",
       "pending": "Ausstehend",
       "completed": "Abgeschlossen",

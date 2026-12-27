@@ -492,6 +492,7 @@
     "bookingNumber": "Numer rezerwacji",
     "status": "Status",
     "statusValues": {
+      "draft": "Oczekuje na potwierdzenie",
       "confirmed": "Potwierdzona",
       "pending": "Oczekująca",
       "completed": "Zakończona",

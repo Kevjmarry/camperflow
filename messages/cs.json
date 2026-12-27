@@ -492,6 +492,7 @@
     "bookingNumber": "Číslo rezervace",
     "status": "Stav",
     "statusValues": {
+      "draft": "Čeká na potvrzení",
       "confirmed": "Potvrzená",
       "pending": "Čekající",
       "completed": "Dokončená",

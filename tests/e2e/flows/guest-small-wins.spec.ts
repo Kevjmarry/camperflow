@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
@@ -39,6 +41,17 @@ test.afterAll(async () => {
 });
 
 const guestUrl = (tk: string) => `/${LOCALE}/guest?code=${encodeURIComponent(tb.bookingNumber)}&token=${tk}`;
+
+test('guest booking page: every booking status has its text in all 5 languages (draft was missing, 2026-12-27)', () => {
+  // booking_status enum: draft, confirmed, on_rent, completed, cancelled; the page falls back to "pending".
+  for (const locale of ['en', 'sk', 'cs', 'de', 'pl']) {
+    const m = JSON.parse(readFileSync(join(process.cwd(), 'messages', `${locale}.json`), 'utf8'));
+    for (const s of ['draft', 'confirmed', 'on_rent', 'completed', 'cancelled', 'pending']) {
+      expect(typeof m.guestBooking.statusValues[s], `${locale}: guestBooking.statusValues.${s}`).toBe('string');
+    }
+  }
+  expect(JSON.parse(readFileSync(join(process.cwd(), 'messages', 'en.json'), 'utf8')).guestBooking.statusValues.draft).toBe('Awaiting confirmation');
+});
 
 test('staff set the packing list and the Park4night card on the Guest content page', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/guest-content#trip`); // opens that tab
