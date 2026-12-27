@@ -864,6 +864,34 @@ export function applyStoryPart4(p: Record<string, any[]>): Record<string, any[]>
     return it
   })
 
+  // ── Thomas is back: his return photos on the guest page (uploaded through the guest photo ticket,
+  //    files in guest-report-photos) and the equipment check under way (VIP package parts) ──
+  const RETURN_PHOTOS = ['37908f41-f142-44bc-a701-9d698731bd07', '057a538f-57f2-410f-a3a6-5eb05b5c9409', '04b999e8-21e0-4ad3-893c-f0a2a8e04593']
+  const guest_reports: Row[] = [...p.guest_reports, {
+    ...p.guest_reports[p.guest_reports.length - 1], id: sid('report:thomas-return'), booking_id: thomas.id, kind: 'return_photos',
+    details: { note: 'Back at the base, tank full. Thank you, we had a great week!' },
+    photos: RETURN_PHOTOS.map((f) => `${ALPINE}/${thomas.id}/return_photos/${f}.jpg`),
+    status: 'handled', staff_reply: null, handled_by: null, handled_at: null, created_at: plus(thomas.return_at, 2),
+  }]
+  const MAREK = '21b26578-b4a3-42aa-9449-c302186faf4a' // demo manager's staff profile
+  const starlinkUnit = (p.extra_units as Row[]).find((u) => u.extra_id === extraId('Starlink internet') && u.sort_order === 0)
+  const period = `[${String(thomas.pickup_at).replace('T', ' ')},${String(thomas.return_at).replace('T', ' ')})`
+  const hold = (key: string, en: string, unit: Row | undefined): Row => ({
+    id: sid(`hold:thomas:${key}`), company_id: ALPINE, extra_id: extraId(en), booking_id: thomas.id, request_id: null,
+    unit_id: unit?.id ?? null, quantity: 1, source: 'package', period, override_reason: null, override_by: null, created_at: thomas.created_at,
+  })
+  const equipment_holds: Row[] = [hold('starlink', 'Starlink internet', starlinkUnit), hold('wifi', 'Wifi Router', undefined), hold('coffee', 'Coffee Machine', undefined)]
+  const check = (h: Row, stage: 'handover' | 'return', at: string): Row => ({
+    id: sid(`eqcheck:${h.id}:${stage}`), company_id: ALPINE, booking_id: thomas.id, stage, item_key: `hold:${h.id}`, extra_id: h.extra_id,
+    unit_id: h.unit_id, status: 'ok', missing_quantity: null, note: null, auto_blocked: false, checked_by: MAREK, checked_at: at,
+  })
+  const booking_equipment_checks: Row[] = [
+    ...equipment_holds.map((h) => check(h, 'handover', plus(thomas.pickup_at, -10))),
+    // Back today: Starlink and the coffee machine checked, the router still to check.
+    check(equipment_holds[0], 'return', plus(thomas.return_at, 12)),
+    check(equipment_holds[2], 'return', plus(thomas.return_at, 14)),
+  ]
+
   // ── Thomas's second driver ──
   const booking_drivers: Row[] = [...p.booking_drivers, {
     ...p.booking_drivers[0], id: sid(`driver:${thomas.id}:2`), booking_id: thomas.id, position: 2, full_name: 'Julia Wagner',
@@ -890,5 +918,6 @@ export function applyStoryPart4(p: Record<string, any[]>): Record<string, any[]>
   return {
     ...p, bookings, customers, vehicles, vehicle_blocks, extras: extrasWithGallery, booking_charges, vouchers, booking_payments,
     booking_requests, customer_offer_sends, checklist_instances, checklist_instance_items, booking_drivers, company_settings,
+    guest_reports, equipment_holds, booking_equipment_checks,
   }
 }

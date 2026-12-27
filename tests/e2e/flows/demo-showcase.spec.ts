@@ -244,3 +244,23 @@ test('demo audit: photo galleries on the extras and the VIP package, every photo
     expect(res.status(), path).toBe(200);
   }
 });
+
+test('demo audit: Thomas is back today: return photos from the guest page and the equipment check under way', () => {
+  const p = demoSnapshotPayload() as Rows;
+  const thomas = p.bookings.find((b) => b.id === '1fd6155e-f621-4e73-a642-381a2d4da734')!;
+  const report = p.guest_reports.find((r) => r.booking_id === thomas.id && r.kind === 'return_photos')!;
+  expect(report).toBeTruthy();
+  expect(report.photos as string[]).toHaveLength(3);
+  for (const path of report.photos as string[]) expect(path).toMatch(new RegExp(`^${ALPINE}/${thomas.id}/return_photos/[0-9a-f-]+\\.jpg$`));
+  // Every guest report row carries the same columns (jsonb_populate_recordset would insert a missing one as NULL).
+  const keys = Object.keys(p.guest_reports[0]).sort();
+  for (const r of p.guest_reports) expect(Object.keys(r).sort()).toEqual(keys);
+  // The VIP package parts are held for his trip, all checked out at handover; two of three checked back in.
+  const holds = p.equipment_holds.filter((h) => h.booking_id === thomas.id);
+  expect(holds).toHaveLength(3);
+  for (const h of holds) expect(p.extras.some((e) => e.id === h.extra_id)).toBe(true);
+  const checks = p.booking_equipment_checks.filter((c) => c.booking_id === thomas.id);
+  expect(checks.filter((c) => c.stage === 'handover')).toHaveLength(3);
+  expect(checks.filter((c) => c.stage === 'return')).toHaveLength(2);
+  for (const c of checks) expect(holds.map((h) => `hold:${h.id}`)).toContain(c.item_key);
+});
