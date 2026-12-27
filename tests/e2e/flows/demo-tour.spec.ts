@@ -19,12 +19,12 @@ test('"What to try" lists the demo steps and each one opens its screen', async (
   await page.getByTestId('demo-tour-button').click();
   const tour = page.getByTestId('demo-tour');
   await expect(tour).toBeVisible();
-  await expect(tour.locator('li')).toHaveCount(9);
+  await expect(tour.locator('li')).toHaveCount(16);
 
   // Every link step points at a page that loads.
   const links = tour.locator('a[data-testid^="demo-tour-step-"]');
   const hrefs = await links.evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).getAttribute('href')!));
-  expect(hrefs.length).toBe(8);
+  expect(hrefs.length).toBe(15);
   for (const href of hrefs) {
     expect(href.startsWith(`/${LOCALE}/staff/`), href).toBeTruthy();
     const res = await page.request.get(href);
@@ -54,13 +54,14 @@ test('the demo photos exist: the Laika and the pickup ID photos', async ({ reque
   const paths = [...new Set([...JSON.stringify(payload).matchAll(/"(aa8c5a35-8c06-4dee-8c13-7b3523f549d2\/[^"]+\.(?:jpe?g|png|webp))"/g)].map((m) => m[1]))]
     .filter((p) => !p.includes('/contracts/')) // contract files: booking-documents, checked in demo-reset.spec
     .filter((p) => !payload.extras.some((e) => e.photo_path === p)) // extras photos: extra-photos bucket, checked below
-    .filter((p) => !(payload.booking_charges ?? []).some((c) => c.photo_path === p)); // package photos (208): extra-photos too
+    .filter((p) => !(payload.booking_charges ?? []).some((c) => c.photo_path === p)) // package photos (208): extra-photos too
+    .filter((p) => !p.includes('/demo-gallery-')); // gallery photos (extra-photos): checked in demo-showcase.spec
   expect(paths.length).toBeGreaterThan(10);
   const ids = paths.filter((p) => p.includes('/pickup/id/'));
   expect(ids.length).toBe(4);
   for (const p of paths) {
     // Guest trip and pickup photos (story): guest-report-photos; checklist photos: evidence buckets.
-    const bucket = /\/(trip_photo|pickup_photos)\//.test(p) ? 'guest-report-photos' : bucketForPath(p);
+    const bucket = /\/(trip_photo|pickup_photos|return_photos)\//.test(p) ? 'guest-report-photos' : bucketForPath(p);
     const { data, error } = await db.storage.from(bucket).createSignedUrl(p, 60);
     expect(error, p).toBeNull();
     expect((await request.head(data!.signedUrl)).status(), p).toBe(200);

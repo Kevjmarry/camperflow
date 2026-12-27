@@ -591,3 +591,333 @@ export function applyStoryPart3(p: Record<string, any[]>): Record<string, any[]>
 
   return { ...p, vehicles, booking_drivers, extras, extra_units, company_locations, company_location_fees, discounts, vouchers, booking_payments, company_settings, staff_unavailability }
 }
+
+// ── Part 4: demo audit (Kevin 2026-12-27) ───────────────────────────────────────────────
+// One clear example of every feature the demo did not show yet, and the story made consistent:
+// pick-up and return at 12:00 like the company settings, every high-season trip at the 7-night
+// minimum, checklists done before the demo moment (31 May 2026, 14:00 Bratislava), payments on
+// the trips that are paid, made-up plates, no placeholder links.
+const DEMO_NOW = '2026-05-31T12:00:00+00:00'
+const STAFF_SNAPSHOT = '55fadb2e-9ddf-445b-ae96-ea7d7cffa500' // staff profile that ticked the snapshot checklists
+
+/** 12:00 Bratislava (summer time) on the booking's own day. */
+const noon = (iso: string, addDays = 0): string => {
+  const d = new Date(`${String(iso).slice(0, 10)}T10:00:00+00:00`)
+  d.setUTCDate(d.getUTCDate() + addDays)
+  return d.toISOString().replace('.000Z', '+00:00')
+}
+const plus = (iso: string, minutes: number): string => new Date(Date.parse(iso) + minutes * 60_000).toISOString().replace('.000Z', '+00:00')
+
+export function applyStoryPart4(p: Record<string, any[]>): Record<string, any[]> {
+  const vid = (name: string) => p.vehicles.find((v: Row) => v.name === name)!.id as string
+  const extraId = (en: string) => p.extras.find((e: Row) => e.name_i18n?.en === en)!.id as string
+
+  // ── Bookings: 12:00 pick-up and return; 7 nights in high season; new columns on every row ──
+  const LONGER = new Set(['WVHD', 'UYYQ', 'GSBC', '42FO']) // were 6 nights in high season
+  const bookings: Row[] = p.bookings.map((b0: Row) => {
+    const key = String(b0.booking_number).slice(-4)
+    return {
+      ...b0,
+      pickup_at: noon(b0.pickup_at),
+      return_at: noon(b0.return_at, LONGER.has(key) ? 1 : 0),
+      agreed_price: key === 'XGRI' ? 1200 : null, // Daniel: all-in price agreed by phone
+      discount_type: key === 'PCJ4' ? 'amount' : null, discount_value: key === 'PCJ4' ? 50 : null,
+      discount_note: key === 'PCJ4' ? 'Newsletter code ALPS50' : null,
+      // Stefan is friends & family: his booking is a special arrangement (starts at 0, deposit still asked).
+      free_stay: key === 'BDDG', free_stay_deposit: key === 'BDDG',
+    }
+  })
+  const bk = (suffix: string) => bookings.find((b) => String(b.booking_number).endsWith(suffix))!
+  const thomas = bk('9KN6'), lukas = bk('RIYQ'), martin = bk('3LPV'), jan = bk('44UY'), laura = bk('WVHD')
+  const sophie = bk('RPR6'), markus = bk('PCJ4'), andreas = bk('37KA'), hannah = bk('SDI0'), stefan = bk('BDDG')
+  // Thomas has a second driver on his trip (his booking says so).
+  thomas.staff_metadata = { ...(thomas.staff_metadata ?? {}), extra_driver: true }
+
+  // ── Clients: a country for everyone, Stefan in Friends, family & staff, notes that fit ──
+  const COUNTRY: [string, string][] = [['+421', 'Slovakia'], ['+420', 'Czechia'], ['+49', 'Germany'], ['+43', 'Austria'], ['+48', 'Poland'], ['+39', 'Italy'], ['+33', 'France']]
+  const customers: Row[] = p.customers.map((c: Row) => {
+    const out: Row = {
+      ...c,
+      country: c.country ?? COUNTRY.find(([pre]) => String(c.phone ?? '').startsWith(pre))?.[1] ?? null,
+      friends_family_at: c.full_name === 'Stefan Bauer' ? '2026-03-20T10:00:00+00:00' : null,
+      // No real company's review page on a client card.
+      google_review_url: /g\.page\/r\/CRMj/.test(String(c.google_review_url ?? '')) ? 'https://alpine-campers.example/reviews' : c.google_review_url,
+    }
+    if (c.full_name === 'Jan Novotný') out.staff_notes = 'Returning guest. Travels with two kids; wants to try the Etrusco next time.'
+    if (c.full_name === 'Stefan Bauer') out.staff_notes = 'Our workshop partner in Žilina. Friends & family rate, deposit as usual.'
+    if (c.full_name === 'Claudia Weiss') out.do_not_contact_reason = 'Did not show up for her September 2025 rental and never answered our calls. Do not rent again.'
+    return out
+  })
+
+  // ── Vans: tidy notes, made-up plates and VINs ──
+  const VAN: Record<string, [string, string, string]> = {
+    'Etrusco CV 600 DB': ['ZA-101DM', 'DEMO0ETRUSCO0001', 'Campervan, automatic, 4 seats / 4 beds. Our most booked van for couples and small families.'],
+    'Giottiline 395': ['ZA-102DM', 'DEMO0GIOTTI00002', 'Compact campervan, manual, 4 seats / 4 beds. Easy to park in town; instant booking on.'],
+    'Sunlight T 68': ['ZA-103DM', 'DEMO0SUNLIGHT003', 'Half-integrated motorhome, manual, 5 seats / 5 beds. Big rear lounge.'],
+    'Rimor Seal 695': ['ZA-104DM', 'DEMO0RIMOR000004', 'Alcove motorhome, manual, 5 seats / 5 beds. The family favourite: bunk beds and a garage for bikes.'],
+    'Laika Ecovip 690': ['ZA-105DM', 'DEMO0LAIKA000005', 'Fully integrated motorhome, 5 seats / 5 beds. The only van that takes dogs (with approval).'],
+    'Carthago Chic C-Line I 4.9': ['ZA-106DM', 'DEMO0CARTHAGO006', 'Fully integrated luxury motorhome, automatic, 5 seats / 5 beds. 4.25 t: needs a C1 licence.'],
+  }
+  const vehicles: Row[] = p.vehicles.map((v: Row) => {
+    const t = VAN[v.name]
+    return t ? { ...v, registration_plate: t[0], registration: t[0], vin: t[1], notes: t[2] } : v
+  })
+
+  const vehicle_blocks: Row[] = p.vehicle_blocks.map((b: Row) => ({
+    ...b,
+    label: b.label === 'Personal USE' ? 'Owner holiday' : b.label === 'Gas, Habitual and General' ? 'Gas and habitation check' : b.label,
+  }))
+
+  // ── Extras: an "Included free" item in every rental ──
+  const chairs = sid('extra:chairs')
+  const extras: Row[] = [...p.extras, {
+    ...p.extras[p.extras.length - 1], id: chairs, item_type: 'service', stock_quantity: null, needs_approval: false, on_checklist: true,
+    photo_path: null, sort_order: p.extras.length, requires: [], excludes: [],
+    name_i18n: i18n('Camping table and chairs', 'Campingtisch und Stühle', 'Kempingový stôl a stoličky', 'Kempinkový stůl a židle', 'Stół i krzesła kempingowe'),
+    description_i18n: null,
+  }]
+  const booking_charges0: Row[] = [...p.booking_charges, {
+    ...p.booking_charges[p.booking_charges.length - 1], id: sid('charge:chairs'), kind: 'extra', catalog_extra_id: chairs,
+    calc: 'free', amount: 0, max_quantity: 1, sort_order: p.booking_charges.length, contract_code: null, photo_path: null,
+  }]
+
+  // ── Photo galleries (212): stock photos Kevin made for the demo, in the extra-photos bucket ──
+  const pic = (name: string) => `${ALPINE}/demo-gallery-${name}.jpg`
+  const shot = (name: string, caption: Row) => ({ path: pic(name), caption_i18n: caption })
+  const GALLERY: Record<string, Row[]> = {
+    'Paddle Board': [
+      shot('paddle-1', i18n('Two boards with paddles, ready at the lake', 'Zwei Boards mit Paddeln, bereit am See', 'Dva paddleboardy s pádlami pri jazere', 'Dva paddleboardy s pádly u jezera', 'Dwie deski z wiosłami nad jeziorem')),
+      shot('paddle-2', i18n('Calm alpine water, perfect for beginners', 'Ruhiges Bergwasser, ideal für Anfänger', 'Pokojná horská voda, ideálna pre začiatočníkov', 'Klidná horská voda, ideální pro začátečníky', 'Spokojna górska woda, idealna dla początkujących')),
+    ],
+    'Coffee Machine': [
+      shot('coffee-1', i18n('Espresso in the van, capsules included', 'Espresso im Camper, Kapseln inklusive', 'Espresso v aute, kapsuly v cene', 'Espresso v autě, kapsle v ceně', 'Espresso w kamperze, kapsułki w cenie')),
+      shot('coffee-2', i18n('Morning coffee with a view', 'Morgenkaffee mit Aussicht', 'Ranná káva s výhľadom', 'Ranní káva s výhledem', 'Poranna kawa z widokiem')),
+    ],
+    'Starlink internet': [
+      shot('starlink-1', i18n('Set up in two minutes, works almost anywhere', 'In zwei Minuten aufgebaut, funktioniert fast überall', 'Pripravený za dve minúty, funguje takmer všade', 'Připravený za dvě minuty, funguje téměř všude', 'Gotowy w dwie minuty, działa prawie wszędzie')),
+      shot('starlink-2', i18n('Fast enough for video calls', 'Schnell genug für Videoanrufe', 'Dosť rýchly na videohovory', 'Dost rychlý na videohovory', 'Wystarczająco szybki na wideorozmowy')),
+    ],
+    'Bike rack (4 bikes)': [
+      shot('bikerack-2', i18n('Park the van, ride the valley', 'Camper parken, Tal erkunden', 'Zaparkujte a vyrazte do doliny', 'Zaparkujte a vyrazte do údolí', 'Zaparkuj i ruszaj w dolinę')),
+    ],
+    'Travelling with a dog': [
+      shot('dog-1', i18n('Dogs welcome in the Laika', 'Hunde willkommen im Laika', 'Psy vítané v Laike', 'Psi vítáni v Laice', 'Psy mile widziane w Laice')),
+      shot('dog-2', i18n('Bring the blanket, we do the cleaning', 'Decke mitbringen, wir reinigen', 'Deku si prineste, upraceme my', 'Deku si vezměte, uklidíme my', 'Weź koc, my posprzątamy')),
+    ],
+  }
+  const COVER: Record<string, string> = { 'Bike rack (4 bikes)': pic('bikerack-1'), 'Camping table and chairs': pic('chairs-1') }
+  const extrasWithGallery: Row[] = extras.map((e) => {
+    const en = e.name_i18n?.en as string
+    return { ...e, photo_path: COVER[en] ?? e.photo_path ?? null, gallery: GALLERY[en] ?? [] }
+  })
+  const VIP_GALLERY: Row[] = [
+    shot('vip-1', i18n('Evenings by the lake, lights on', 'Abende am See, Licht an', 'Večery pri jazere', 'Večery u jezera', 'Wieczory nad jeziorem')),
+    shot('vip-2', i18n('Films and Wi-Fi on rainy days', 'Filme und WLAN an Regentagen', 'Filmy a Wi-Fi v daždivých dňoch', 'Filmy a Wi-Fi v deštivých dnech', 'Filmy i Wi-Fi w deszczowe dni')),
+    shot('vip-3', i18n('Slow mornings, fresh coffee', 'Entspannte Morgen, frischer Kaffee', 'Pomalé rána, čerstvá káva', 'Pomalá rána, čerstvá káva', 'Spokojne poranki, świeża kawa')),
+  ]
+  const booking_charges: Row[] = booking_charges0.map((c) => ({ ...c, gallery: c.kind === 'package' && c.contract_code === 'vip' ? VIP_GALLERY : [] }))
+
+  // ── Gift vouchers: a second one, used on Sophie's trip ──
+  const usedVoucher = sid('voucher:used')
+  const vouchers: Row[] = [...p.vouchers, {
+    ...p.vouchers[0], id: usedVoucher, number: 'V-2026-0002', code: 'R4TP-W8HN', amount: 200, buyer_name: 'Claire Laurent',
+    buyer_email: 'claire.laurent@example.com', recipient_name: 'Sophie Laurent', message: 'For your first camper trip!',
+    locale: 'en', paid_at: '2026-01-05T10:00:00+00:00', issued_at: '2026-01-05T10:01:00+00:00', expires_at: '2027-01-05',
+    emailed_at: '2026-01-05T10:01:00+00:00', invoice_sent_at: '2026-01-06T08:00:00+00:00', created_at: '2026-01-04T18:22:00+00:00',
+  }]
+
+  // ── Payments on the trips that are paid ──
+  const pay0 = p.booking_payments[0]
+  let n = p.booking_payments.length
+  const pay = (key: string, b: Row, more: Row): Row => {
+    n += 1
+    return {
+      ...pay0, id: sid(`payment:${key}`), booking_id: b.id, number: `PF-2026-${String(n).padStart(4, '0')}`, method: 'transfer',
+      status: 'paid', invoice_status: 'sent', refund_status: null, refunded_at: null, refunded_amount: null, note: null,
+      reminded_at: null, reminder_count: 0, voucher_id: null, stripe_session_id: null, stripe_payment_ref: null, cancelled_at: null, ...more,
+      paid_amount: more.paid_amount ?? (more.status === 'requested' ? 0 : more.amount),
+    }
+  }
+  const paidOn = (amount: number, at: string, more: Row = {}): Row => ({
+    amount, due_date: at.slice(0, 10), paid_at: at, paid_by: KEVIN, invoice_sent_at: plus(at, 60), emailed_at: plus(at, -2880), created_at: plus(at, -2880), ...more,
+  })
+  const booking_payments: Row[] = [
+    // Laura: 7 nights × €170 + €50 = €1,240, half paid, the balance and deposit requested.
+    ...p.booking_payments.map((x: Row) => x.booking_id !== laura.id ? x
+      : x.kind === 'deposit' ? x : { ...x, amount: 620, paid_amount: x.status === 'paid' ? 620 : 0 }),
+    // Lukas: €1,120 (5 nights × €180 + fee + 2 paddle boards + coffee machine), paid in two parts.
+    pay('lukas-first', lukas, { kind: 'first', ...paidOn(560, '2026-03-05T09:10:00+00:00') }),
+    pay('lukas-balance', lukas, { kind: 'balance', ...paidOn(560, '2026-04-30T16:20:00+00:00') }),
+    // Thomas: €1,299 (7 nights × €150 + fee + VIP), deposit paid before pick-up.
+    pay('thomas-first', thomas, { kind: 'first', ...paidOn(650, '2026-02-13T08:40:00+00:00') }),
+    pay('thomas-balance', thomas, { kind: 'balance', ...paidOn(649, '2026-04-23T19:05:00+00:00') }),
+    pay('thomas-deposit', thomas, { kind: 'deposit', invoice_status: 'none', invoice_sent_at: null, ...paidOn(1000, '2026-05-20T07:30:00+00:00', { invoice_sent_at: null }) }),
+    // Martin: €1,400, deposit back minus €150 (partial refund, 191).
+    pay('martin-first', martin, { kind: 'first', ...paidOn(700, '2026-02-05T12:00:00+00:00') }),
+    pay('martin-balance', martin, { kind: 'balance', ...paidOn(700, '2026-04-20T10:15:00+00:00') }),
+    pay('martin-deposit', martin, { kind: 'deposit', ...paidOn(1000, '2026-05-18T08:00:00+00:00', { invoice_sent_at: null }), invoice_status: 'none',
+      refund_status: 'refunded', refunded_at: '2026-05-31T09:30:00+00:00', refunded_amount: 850,
+      note: '€150 kept for the broken entry-step cover (photos in the return check).' }),
+    // Jan: €1,130, deposit returned in full.
+    pay('jan-first', jan, { kind: 'first', ...paidOn(565, '2026-01-20T18:00:00+00:00') }),
+    pay('jan-balance', jan, { kind: 'balance', ...paidOn(565, '2026-04-14T09:00:00+00:00') }),
+    pay('jan-deposit', jan, { kind: 'deposit', ...paidOn(1000, '2026-05-13T08:00:00+00:00', { invoice_sent_at: null }), invoice_status: 'none',
+      refund_status: 'refunded', refunded_at: '2026-05-25T08:00:00+00:00', refunded_amount: 1000 }),
+    // Sophie: €710, €200 of it with a gift voucher.
+    pay('sophie-voucher', sophie, { kind: 'voucher', method: 'voucher', voucher_id: usedVoucher, invoice_status: 'none',
+      note: 'V-2026-0002', ...paidOn(200, '2026-04-02T08:10:00+00:00', { invoice_sent_at: null }) }),
+    pay('sophie-first', sophie, { kind: 'first', ...paidOn(155, '2026-04-03T11:00:00+00:00') }),
+    pay('sophie-balance', sophie, { kind: 'balance', ...paidOn(355, '2026-05-12T09:30:00+00:00') }),
+    // Markus booked 17 days ahead with the newsletter code: €950 − €50, paid in full.
+    pay('markus-full', markus, { kind: 'full', ...paidOn(900, '2026-05-21T10:00:00+00:00') }),
+    // Hannah booked instantly online and paid in full by card.
+    pay('hannah-full', hannah, { kind: 'full', method: 'card', ...paidOn(930, '2026-03-12T09:20:00+00:00') }),
+    // Andreas cancelled 37 days before: 30% of €710 kept, the rest refunded.
+    pay('andreas-first', andreas, { kind: 'first', ...paidOn(355, '2026-04-01T08:00:00+00:00'),
+      refund_status: 'refunded', refunded_at: '2026-05-06T09:00:00+00:00', refunded_amount: 142,
+      note: 'Cancelled on 5 May, 37 days before pick-up: cancellation fee 30% (€213) kept, €142 refunded.' }),
+    // Stefan (special arrangement): only the deposit.
+    pay('stefan-deposit', stefan, { kind: 'deposit', status: 'requested', invoice_status: 'none', amount: 1000, due_date: '2026-06-06',
+      paid_at: null, paid_by: null, invoice_sent_at: null, emailed_at: '2026-05-25T08:00:00+00:00', created_at: '2026-05-25T08:00:00+00:00' }),
+  ]
+
+  // ── Requests: instant booking, where requests come from, a dog waiting for approval ──
+  const EXTRA_COLS = { attribution: null, discount_name: null, instant: false, instant_total: null, instant_amount: null, instant_paid_at: null }
+  const booking_requests: Row[] = [
+    ...p.booking_requests.map((r: Row) => {
+      const base = { ...r, ...EXTRA_COLS }
+      if (r.guest_name === 'Anna Kowalska') return { ...base, attribution: { utm_source: 'google', utm_medium: 'cpc', utm_campaign: 'summer-2027', gclid: 'demo-gclid-anna' } }
+      if (r.guest_name === laura.customer_name) {
+        return { ...base, return_date: '2026-07-12', estimated_total: 7 * 170 + 50, final_price: 7 * 170 + 50, attribution: { utm_source: 'newsletter', utm_medium: 'email', utm_campaign: 'march' } }
+      }
+      if (r.rebook_booking_id) return { ...base, message: 'We loved the Laika! This time we would like to try the Etrusco, a week in May. Thank you for the returning-guest offer!' }
+      return base
+    }),
+    { ...p.booking_requests[0], ...EXTRA_COLS, id: sid('request:hannah'), vehicle_id: hannah.vehicle_id, pickup_date: '2026-06-01', return_date: '2026-06-09',
+      guest_name: hannah.customer_name, guest_email: hannah.customer_email, guest_phone: hannah.customer_phone, locale: 'de', adults: 2, children: 1,
+      message: null, extras: {}, status: 'confirmed', booking_id: hannah.id, estimated_total: 930, final_price: 930,
+      instant: true, instant_total: 930, instant_amount: 930, instant_paid_at: '2026-03-12T09:20:00+00:00',
+      decided_at: '2026-03-12T09:20:00+00:00', created_at: '2026-03-12T09:14:00+00:00', updated_at: '2026-03-12T09:20:00+00:00' },
+    { ...p.booking_requests[0], ...EXTRA_COLS, id: sid('request:max'), vehicle_id: vid('Laika Ecovip 690'), pickup_date: '2027-06-05', return_date: '2027-06-12',
+      guest_name: 'Maximilian Huber', guest_email: 'max.huber@example.com', guest_phone: '+43 664 123 4567', locale: 'de', adults: 2, children: 0,
+      message: 'Can we bring our labrador Bella? She is calm and used to travelling in a motorhome.',
+      extras: { [extraId('Travelling with a dog')]: 1 }, estimated_total: 7 * 180 + 50 + 30,
+      attribution: { utm_source: 'facebook', utm_medium: 'social', fbclid: 'demo-fbclid-max' },
+      created_at: '2026-05-31T09:12:00+00:00', updated_at: '2026-05-31T09:12:00+00:00' },
+  ]
+
+  // ── Offers: the autumn offer went out with a picture ──
+  const customer_offer_sends: Row[] = p.customer_offer_sends.map((o: Row) => ({ ...o, image_url: LAIKA_PHOTO_URL }))
+
+  // ── Checklists: everything done happened before the demo moment ──
+  const B = new Map(bookings.map((b) => [b.id, b]))
+  const anchor = (ci: Row): string | null => {
+    const b = B.get(ci.booking_id)
+    if (!b) return null
+    if (ci.checklist_type === 'handover' || ci.checklist_type === 'pickup') return plus(b.pickup_at, -20)
+    if (ci.checklist_type === 'return') return plus(b.return_at, 5)
+    if (ci.checklist_type === 'cleaning') return plus(b.return_at, 120)
+    if (ci.checklist_type === 'mechanical') return plus(b.return_at, 180)
+    return null
+  }
+  const onRent = new Set(bookings.filter((b) => b.status === 'on_rent').map((b) => b.id))
+  const reopen = new Set<string>() // turnaround jobs of vans still on rent: not done yet
+  const retime = new Map<string, string>()
+  const checklist_instances: Row[] = p.checklist_instances.map((ci0: Row) => {
+    const ci = { ...ci0 }
+    if (!ci.booking_id) return ci
+    if (onRent.has(ci.booking_id) && (ci.checklist_type === 'cleaning' || ci.checklist_type === 'mechanical')) {
+      reopen.add(ci.id)
+      return { ...ci, status: 'pending', started_at: null, completed_at: null, started_by: null, completed_by: null }
+    }
+    if (ci.status === 'completed') {
+      const a = anchor(ci)
+      if (a) {
+        retime.set(ci.id, a)
+        return { ...ci, started_at: a, completed_at: plus(a, 15), created_at: Date.parse(ci.created_at) > Date.parse(a) ? plus(a, -4320) : ci.created_at }
+      }
+    }
+    if (ci.started_at && Date.parse(ci.started_at) > Date.parse(DEMO_NOW)) return { ...ci, started_at: null, started_by: null }
+    return ci
+  })
+  // Thomas is back: his return check is under way (started 12:05, a third ticked).
+  const thomasReturn = checklist_instances.find((ci) => ci.booking_id === thomas.id && ci.checklist_type === 'return')
+  const returnStart = plus(thomas.return_at, 5)
+  if (thomasReturn) Object.assign(thomasReturn, { started_at: returnStart, started_by: STAFF_SNAPSHOT })
+  const thomasItems = new Set(p.checklist_instance_items.filter((it: Row) => it.instance_id === thomasReturn?.id).slice(0, 6).map((it: Row) => it.id))
+  const idx = new Map<string, number>()
+  const checklist_instance_items: Row[] = p.checklist_instance_items.map((it0: Row) => {
+    const it = { ...it0 }
+    if (reopen.has(it.instance_id)) return { ...it, checked: false, checked_at: null, checked_by: null }
+    const a = retime.get(it.instance_id)
+    if (a && it.checked) {
+      const i = idx.get(it.instance_id) ?? 0
+      idx.set(it.instance_id, i + 1)
+      const at = plus(a, Math.min(i, 14))
+      return { ...it, checked_at: at, created_at: Date.parse(it.created_at) > Date.parse(at) ? plus(a, -4320) : it.created_at }
+    }
+    if (thomasItems.has(it.id)) {
+      const i = idx.get(it.instance_id) ?? 0
+      idx.set(it.instance_id, i + 1)
+      return { ...it, checked: true, checked_at: plus(returnStart, 2 + i * 3), checked_by: STAFF_SNAPSHOT }
+    }
+    return it
+  })
+
+  // ── Thomas is back: his return photos on the guest page (uploaded through the guest photo ticket,
+  //    files in guest-report-photos) and the equipment check under way (VIP package parts) ──
+  const RETURN_PHOTOS = ['37908f41-f142-44bc-a701-9d698731bd07', '057a538f-57f2-410f-a3a6-5eb05b5c9409', '04b999e8-21e0-4ad3-893c-f0a2a8e04593']
+  const guest_reports: Row[] = [...p.guest_reports, {
+    ...p.guest_reports[p.guest_reports.length - 1], id: sid('report:thomas-return'), booking_id: thomas.id, kind: 'return_photos',
+    details: { note: 'Back at the base, tank full. Thank you, we had a great week!' },
+    photos: RETURN_PHOTOS.map((f) => `${ALPINE}/${thomas.id}/return_photos/${f}.jpg`),
+    status: 'handled', staff_reply: null, handled_by: null, handled_at: null, created_at: plus(thomas.return_at, 2),
+  }]
+  const MAREK = '21b26578-b4a3-42aa-9449-c302186faf4a' // demo manager's staff profile
+  const starlinkUnit = (p.extra_units as Row[]).find((u) => u.extra_id === extraId('Starlink internet') && u.sort_order === 0)
+  const period = `[${String(thomas.pickup_at).replace('T', ' ')},${String(thomas.return_at).replace('T', ' ')})`
+  const hold = (key: string, en: string, unit: Row | undefined): Row => ({
+    id: sid(`hold:thomas:${key}`), company_id: ALPINE, extra_id: extraId(en), booking_id: thomas.id, request_id: null,
+    unit_id: unit?.id ?? null, quantity: 1, source: 'package', period, override_reason: null, override_by: null, created_at: thomas.created_at,
+  })
+  const equipment_holds: Row[] = [hold('starlink', 'Starlink internet', starlinkUnit), hold('wifi', 'Wifi Router', undefined), hold('coffee', 'Coffee Machine', undefined)]
+  const check = (h: Row, stage: 'handover' | 'return', at: string): Row => ({
+    id: sid(`eqcheck:${h.id}:${stage}`), company_id: ALPINE, booking_id: thomas.id, stage, item_key: `hold:${h.id}`, extra_id: h.extra_id,
+    unit_id: h.unit_id, status: 'ok', missing_quantity: null, note: null, auto_blocked: false, checked_by: MAREK, checked_at: at,
+  })
+  const booking_equipment_checks: Row[] = [
+    ...equipment_holds.map((h) => check(h, 'handover', plus(thomas.pickup_at, -10))),
+    // Back today: Starlink and the coffee machine checked, the router still to check.
+    check(equipment_holds[0], 'return', plus(thomas.return_at, 12)),
+    check(equipment_holds[2], 'return', plus(thomas.return_at, 14)),
+  ]
+
+  // ── Thomas's second driver ──
+  const booking_drivers: Row[] = [...p.booking_drivers, {
+    ...p.booking_drivers[0], id: sid(`driver:${thomas.id}:2`), booking_id: thomas.id, position: 2, full_name: 'Julia Wagner',
+    date_of_birth: '1979-04-17', licence_issued_on: '1997-08-01', licence_number: 'J0417WAG79', licence_categories: ['B'],
+    override_reason: null, override_by: null, override_at: null, created_at: thomas.created_at, updated_at: thomas.created_at,
+  }]
+
+  // ── Company settings: all six vans in the widget, source tracking on, no placeholder links ──
+  const company_settings = p.company_settings.map((s: Row) => {
+    const content: Row = {}
+    for (const [lang, c] of Object.entries((s.guest_content_i18n ?? {}) as Row)) content[lang] = { ...(c as Row), help_videos: null }
+    return {
+      ...s,
+      widget_vehicle_ids: Array.from(new Set([...(s.widget_vehicle_ids ?? []), ...vehicles.map((v) => v.id)])),
+      attribution_enabled: true,
+      guest_content_i18n: content,
+      // A neutral review page: the snapshot pointed at a real company's Google reviews.
+      google_review_url: 'https://alpine-campers.example/reviews',
+      review_request_whatsapp_template: typeof s.review_request_whatsapp_template === 'string'
+        ? s.review_request_whatsapp_template.replace('Viktória Marry', 'Váš tím Alpine Campers') : s.review_request_whatsapp_template,
+    }
+  })
+
+  return {
+    ...p, bookings, customers, vehicles, vehicle_blocks, extras: extrasWithGallery, booking_charges, vouchers, booking_payments,
+    booking_requests, customer_offer_sends, checklist_instances, checklist_instance_items, booking_drivers, company_settings,
+    guest_reports, equipment_holds, booking_equipment_checks,
+  }
+}

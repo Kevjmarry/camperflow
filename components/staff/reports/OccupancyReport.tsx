@@ -31,15 +31,16 @@ function Bar({ value }: { value: number }) {
   )
 }
 
-export default function OccupancyReport() {
+export default function OccupancyReport({ today: companyToday }: { today?: string } = {}) {
   const t = useTranslations('occupancyReport')
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [companyId, setCompanyId] = useState<string | null>(null)
   const [timeZone, setTimeZone] = useState('UTC')
-  const [today, setToday] = useState(() => new Date().toISOString().slice(0, 10))
-  const [from, setFrom] = useState(() => `${new Date().toISOString().slice(0, 4)}-01-01`)
-  const [to, setTo] = useState(() => `${new Date().toISOString().slice(0, 4)}-12-31`)
+  const startDay = companyToday ?? new Date().toISOString().slice(0, 10)
+  const [today, setToday] = useState(startDay)
+  const [from, setFrom] = useState(`${startDay.slice(0, 4)}-01-01`)
+  const [to, setTo] = useState(`${startDay.slice(0, 4)}-12-31`)
   const [vehicles, setVehicles] = useState<OccVehicle[]>([])
   const [bookings, setBookings] = useState<OccBooking[]>([])
   const [loaded, setLoaded] = useState(false)
@@ -56,7 +57,7 @@ export default function OccupancyReport() {
       const { data: s } = await supabase.from('company_settings').select('company_timezone').eq('id', company).maybeSingle()
       if (!alive) return
       const tz = validTz(s?.company_timezone)
-      const localToday = new Date().toLocaleDateString('en-CA', { timeZone: tz })
+      const localToday = companyToday ?? new Date().toLocaleDateString('en-CA', { timeZone: tz })
       setTimeZone(tz)
       setToday(localToday)
       setFrom(`${localToday.slice(0, 4)}-01-01`)
@@ -64,7 +65,7 @@ export default function OccupancyReport() {
       setCompanyId(company)
     })()
     return () => { alive = false }
-  }, [supabase])
+  }, [supabase, companyToday])
 
   const valid = isDay(from) && isDay(to) && from <= to && Date.parse(to) - Date.parse(from) <= 3 * 366 * 86_400_000
 

@@ -58,12 +58,12 @@ function monthsBetween(from: string, to: string): string[] {
   return out
 }
 
-export default function EarningsReport() {
+export default function EarningsReport({ today }: { today?: string } = {}) {
   const t = useTranslations('reports')
   const lang = useLocale()
   const canManage = useCanManage()
   const supabase = useMemo(() => createClient(), [])
-  const thisYear = new Date().getFullYear()
+  const thisYear = today ? Number(today.slice(0, 4)) : new Date().getFullYear()
   const [period, setPeriod] = useState<Period>({ kind: 'year', year: thisYear })
   const [customFrom, setCustomFrom] = useState(`${thisYear}-01-01`)
   const [customTo, setCustomTo] = useState(`${thisYear}-12-31`)

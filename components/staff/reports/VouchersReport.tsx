@@ -30,15 +30,17 @@ function download(name: string, text: string) {
 
 const todayIso = () => new Date().toLocaleDateString('en-CA')
 
-export default function VouchersReport() {
+export default function VouchersReport({ today: companyToday }: { today?: string } = {}) {
   const t = useTranslations('voucherReport')
   const tv = useTranslations('vouchers')
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [companyId, setCompanyId] = useState<string | null>(null)
   const [show, setShow] = useState(false)
-  const [from, setFrom] = useState(() => `${todayIso().slice(0, 4)}-01-01`)
-  const [to, setTo] = useState(todayIso)
+  // The demo opens on its demo year; the period still runs to the real today so new sales show.
+  const startDay = companyToday ?? todayIso()
+  const [from, setFrom] = useState(`${startDay.slice(0, 4)}-01-01`)
+  const [to, setTo] = useState(() => (todayIso() > startDay ? todayIso() : startDay))
   const [vouchers, setVouchers] = useState<ReportVoucher[]>([])
   const [uses, setUses] = useState<ReportUse[]>([])
   const [loaded, setLoaded] = useState(false)
@@ -95,7 +97,7 @@ export default function VouchersReport() {
   }, [supabase, load])
 
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from <= to
-  const today = todayIso()
+  const today = companyToday ?? todayIso()
   const rep = useMemo(() => buildVoucherReport(vouchers, uses, valid ? from : '9999-12-31', valid ? to : '0000-01-01', today), [vouchers, uses, from, to, valid, today])
 
   if (!companyId || !show) return null
