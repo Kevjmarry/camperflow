@@ -131,24 +131,19 @@ test('no photos: the package looks as before (no thumbnail, no "What\'s included
   await expect(page.getByTestId(`extra-photo-${bed}`)).toHaveCount(0);
 });
 
-test('Extras list: prices shown; package-only parts listed greyed out "Only in …" (Kevin 2026-12-25), gone from the list once the package is picked', async ({ page }) => {
+test('Extras list: prices shown; package-only parts not listed in Extras (Kevin 2026-12-26: no greyed-out rows)', async ({ page }) => {
   await openExtrasStep(page);
   await expect(page.getByTestId(`extra-price-${bed}`)).toContainText('20');
   await expect(page.getByTestId(`package-price-${pkg}`)).toContainText('149');
-  // The package-only part is in the Extras list, not ticked, "Only in …" until the package is picked.
-  const part = page.getByTestId(`extra-pkgpart-${dev}`);
-  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toContainText(`E2E-PKGPHOTO-dev-${RUN}`);
-  await expect(part).not.toBeChecked();
-  await expect(page.getByTestId(`extra-pkgpart-note-${dev}`)).toHaveText(`Only in E2E-PKGPHOTO-pkg-${RUN}`);
-  await expect(part).toBeDisabled(); // greyed out: no tick without the package
+  // The package-only part is not in the Extras list without the package.
+  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
   await page.getByTestId(`package-${pkg}`).check();
   // Kevin 2026-12-25: what the picked package includes is not listed again in Extras.
   await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
   await expect(page.getByTestId(`extra-row-${bed}`)).toHaveCount(0);
-  // No package: back in the list, "Only in …".
+  // No package: still not listed.
   await page.locator('#wf-package-none').check();
-  await expect(part).not.toBeChecked();
-  await expect(page.getByTestId(`extra-pkgpart-note-${dev}`)).toHaveText(`Only in E2E-PKGPHOTO-pkg-${RUN}`);
+  await expect(page.getByTestId(`extra-pkgpart-row-${dev}`)).toHaveCount(0);
 });
 
 test('a package photo must sit in the company\'s own folder', async () => {

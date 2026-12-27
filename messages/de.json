@@ -1535,7 +1535,8 @@
       "actionsHint": "↓ springt zu diesem Teil der Seite · ▾ öffnet ein Feld (nochmal tippen zum Schließen)",
       "groupSites": "Abholung & Rückgabe",
       "groupMoney": "Geld",
-      "groupGuest": "Vom Gast"
+      "groupGuest": "Vom Gast",
+      "stickyBackToTop": "Zurück zum Anfang der Buchung"
     }
   },
   "staffTeamMember": {
@@ -3599,13 +3600,19 @@
         "free": "Kostenlos",
         "perNight": "{amount} / Nacht",
         "perDay": "{amount} / Tag",
-        "perWeek": "{amount} / Woche"
+        "perWeek": "{amount} / Woche",
+        "freeOnRequest": "Kostenlos · auf Anfrage"
       },
       "whatsIncludedPhotos": "Was ist enthalten · {count, plural, one {# Foto} other {# Fotos}}",
       "onlyIn": "Nur in {name}",
       "photoPrev": "Vorheriges Foto",
       "photoNext": "Nächstes Foto",
-      "includedEveryRental": "Bei jeder Miete inklusive"
+      "includedEveryRental": "Bei jeder Miete inklusive",
+      "inlineTotal": "Geschätzter Gesamtpreis: {amount}",
+      "seeDetails": "Details ansehen",
+      "backToDates": "Zurück zu den Daten",
+      "backToTop": "Nach oben",
+      "includedPrepare": "Wir legen sie bereit – Haken entfernen, wenn Sie etwas nicht brauchen"
     },
     "rebookBanner": "Willkommen zurück! Als wiederkehrender Gast erhalten Sie {percent} % Rabatt auf den Mietpreis.",
     "pickReturn": "Tippen Sie jetzt auf Ihr Rückgabedatum.",
@@ -3656,8 +3663,10 @@
         "terms": "Bitte die Gutscheinbedingungen akzeptieren.",
         "rate_limited": "Zu viele Bestellungen. Bitte später erneut versuchen.",
         "disabled": "Gutscheine können hier gerade nicht bestellt werden.",
-        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
-      }
+        "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+        "amount": "Geben Sie einen Betrag ein."
+      },
+      "subtitleNoMin": "Beliebiger Betrag, {months} Monate gültig. Zahlung per Überweisung; der Gutschein kommt nach Zahlungseingang."
     },
     "instant": {
       "bookNow": "Jetzt buchen",
@@ -7009,7 +7018,8 @@
       "note": "Interne Notiz (optional)",
       "help": "Der Käufer erhält die Zahlungsdaten per E-Mail. Der Gutschein gilt, sobald Sie ihn als bezahlt markieren.",
       "create": "Gutschein anlegen",
-      "cancel": "Abbrechen"
+      "cancel": "Abbrechen",
+      "amountAny": "Betrag ({currency})"
     },
     "delivery": {
       "email": "Per E-Mail",
@@ -7071,7 +7081,12 @@
     "inWidgetHelp": "Gäste können im Widget einen Gutschein bestellen und im Buchungsformular einen Gutscheincode eingeben. Aus: Ihr Widget bleibt wie bisher.",
     "inWidgetAddon": "Benötigt das Add-on Online-Buchung.",
     "online": "online",
-    "expiresSoon": "Läuft bald ab"
+    "expiresSoon": "Läuft bald ab",
+    "inWidgetAuto": "Wenn Gutscheine aktiv sind, zeigt jedes Buchungs-Widget „Gutschein kaufen“, und Gäste können im Buchungsformular einen Gutscheincode eingeben.",
+    "noMinimum": "Kein Mindestbetrag",
+    "termsLang": "Sprache, in der die Bedingungen geschrieben sind",
+    "termsTranslateHelp": "Beim Speichern werden sie in alle Widget-Sprachen übersetzt, damit Gäste sie in ihrer Sprache lesen.",
+    "termsTranslateFailed": "Gespeichert, aber die Bedingungen konnten nicht übersetzt werden. Bitte erneut speichern."
   },
   "voucherPdf": {
     "title": "Gutschein",
@@ -7965,7 +7980,9 @@
     "companyFinding": "Suche…",
     "companyFound": "Aus dem Handelsregister ausgefüllt. Bitte prüfen Sie die Angaben.",
     "companyNotFound": "Diese Firmennummer wurde nicht gefunden. Bitte geben Sie die Angaben ein.",
-    "icoInvalid": "Die Firmennummer (IČO) hat 8 Ziffern."
+    "icoInvalid": "Die Firmennummer (IČO) hat 8 Ziffern.",
+    "companyHitLine": "Firmennummer (IČO) {ico} · {city}",
+    "companySearchHelp": "Geben Sie den Firmennamen ein und wählen Sie ihn aus der Liste, oder die 8-stellige Firmennummer (IČO). Den Rest füllen wir aus."
   },
   "settingsSearch": {
     "open": "Einstellungen suchen",

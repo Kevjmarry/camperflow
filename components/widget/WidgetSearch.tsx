@@ -73,7 +73,7 @@ export default function WidgetSearch({ vehicles, bookings, blocks, companyTimezo
           <input type="date" data-testid="widget-search-to" min={from || today} value={to} style={INPUT} onChange={(e) => setTo(e.target.value)} />
         </label>
         <button type="button" data-testid="widget-search-go" onClick={search}
-          style={{ padding: '9px 20px', fontSize: 14, fontWeight: 600, color: '#fff', background: 'rgb(var(--wt-brand))', border: 'none', borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit' }}>
+          style={{ padding: '9px 20px', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-on-brand))', background: 'rgb(var(--wt-brand))', border: 'none', borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit' }}>
           {t('search.go')}
         </button>
       </div>
@@ -93,7 +93,7 @@ export default function WidgetSearch({ vehicles, bookings, blocks, companyTimezo
               </div>
               {free && (
                 <button type="button" data-testid={`widget-search-choose-${v.id}`} onClick={() => onChoose(v.id, searched.from, searched.to)}
-                  style={{ padding: '8px 16px', fontSize: 14, fontWeight: 600, color: '#fff', background: 'rgb(var(--wt-brand))', border: 'none', borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  style={{ padding: '8px 16px', fontSize: 14, fontWeight: 600, color: 'rgb(var(--wt-on-brand))', background: 'rgb(var(--wt-brand))', border: 'none', borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit' }}>
                   {t('search.choose')}
                 </button>
               )}

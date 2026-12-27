@@ -56,7 +56,8 @@ export default function WidgetQuote({ pricing, vehicleId, pickupDate, returnDate
   return (
     <div data-testid="widget-quote" data-state="ok" data-total={q.total.toFixed(2)} role="status" style={box}>
       <div style={{ fontWeight: 600 }}>{t('title')}</div>
-      {q.lines.map((l, i) => (
+      {/* Kevin 2026-12-26: free items ticked for preparation (calc "free") aren't priced lines. */}
+      {q.lines.filter((l) => !(l.kind === 'extra' && l.amount === 0 && pricing.charges.some((c) => c.id === l.chargeId && c.calc === 'free'))).map((l, i) => (
         <Fragment key={i}>
         <div style={row} data-testid={`quote-line-${l.kind}`}>
           <span>

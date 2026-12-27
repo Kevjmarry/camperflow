@@ -323,8 +323,11 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   }
 
   // Gift vouchers (migration 182): NULL unless the company sells vouchers in the widget.
+  // 224: the terms in the guest's language when translated, else as the company wrote them.
+  const voucherI18n = (voucherRaw as { terms_i18n?: Record<string, string> | null } | null)?.terms_i18n ?? null;
   const voucherOptions: VoucherOptions | null = voucherRaw
-    ? { ...(voucherRaw as VoucherOptions), min: Number((voucherRaw as VoucherOptions).min), months: Number((voucherRaw as VoucherOptions).months) }
+    ? { ...(voucherRaw as VoucherOptions), min: Number((voucherRaw as VoucherOptions).min), months: Number((voucherRaw as VoucherOptions).months),
+        terms: (typeof voucherI18n?.[locale] === 'string' ? voucherI18n[locale].trim() : '') || (voucherRaw as VoucherOptions).terms }
     : null;
   if (voucherOptions && requestOptions) requestOptions = { ...requestOptions, vouchers: true };
 
@@ -380,7 +383,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
       <div style={{
         fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
         padding: "20px 16px",
-        maxWidth: "960px",
+        maxWidth: "1200px",
         margin: "0 auto",
         color: "#282828",
         boxSizing: "border-box",
@@ -433,15 +436,6 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           </div>
         )}
 
-        {voucherOptions && !voucherView && (
-          <div style={{ marginBottom: 16, textAlign: "right" }}>
-            <a href={viewHref("voucher")} data-testid="widget-voucher-link"
-              style={{ fontSize: 14, fontWeight: 600, color: "rgb(var(--wt-brand))", textDecoration: "none" }}>
-              🎁 {t("voucher.link")}
-            </a>
-          </div>
-        )}
-
         {voucherOptions && voucherView ? (
           <VoucherOrderForm companyId={companyId} options={voucherOptions} bookingHref={viewHref(null)} />
         ) : (
@@ -461,6 +455,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           mode={stayOffer ? "calendar" : embed.mode}
           testToken={testToken}
           locations={locations}
+          voucherHref={voucherOptions ? viewHref("voucher") : null}
         />
         )}
 

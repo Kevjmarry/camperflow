@@ -1535,7 +1535,8 @@
       "actionsHint": "↓ přejde na danou část stránky · ▾ otevře panel (dalším klepnutím se zavře)",
       "groupSites": "Převzetí a vrácení",
       "groupMoney": "Peníze",
-      "groupGuest": "Od hosta"
+      "groupGuest": "Od hosta",
+      "stickyBackToTop": "Zpět na začátek rezervace"
     }
   },
   "staffTeamMember": {
@@ -3599,13 +3600,19 @@
         "free": "Zdarma",
         "perNight": "{amount} / noc",
         "perDay": "{amount} / den",
-        "perWeek": "{amount} / týden"
+        "perWeek": "{amount} / týden",
+        "freeOnRequest": "Zdarma · na vyžádání"
       },
       "whatsIncludedPhotos": "Co je zahrnuto · {count, plural, one {# fotka} few {# fotky} other {# fotek}}",
       "onlyIn": "Jen v balíčku {name}",
       "photoPrev": "Předchozí fotka",
       "photoNext": "Další fotka",
-      "includedEveryRental": "V ceně každého pronájmu"
+      "includedEveryRental": "V ceně každého pronájmu",
+      "inlineTotal": "Odhadovaná cena: {amount}",
+      "seeDetails": "Zobrazit rozpis",
+      "backToDates": "Zpět na data",
+      "backToTop": "Zpět nahoru",
+      "includedPrepare": "Připravíme vám je – odškrtněte, co nepotřebujete"
     },
     "rebookBanner": "Vítejte zpět! Jako vracející se host máte slevu {percent} % z ceny pronájmu.",
     "pickReturn": "Teď klepněte na datum vrácení.",
@@ -3656,8 +3663,10 @@
         "terms": "Potvrďte souhlas s podmínkami poukazu.",
         "rate_limited": "Příliš mnoho objednávek. Zkuste to později.",
         "disabled": "Poukazy zde teď nelze objednat.",
-        "generic": "Něco se pokazilo. Zkuste to znovu."
-      }
+        "generic": "Něco se pokazilo. Zkuste to znovu.",
+        "amount": "Zadejte částku."
+      },
+      "subtitleNoMin": "Libovolná částka, platnost {months} měsíců. Platba převodem; poukaz přijde po přijetí platby."
     },
     "instant": {
       "bookNow": "Rezervovat teď",
@@ -7009,7 +7018,8 @@
       "note": "Interní poznámka (nepovinné)",
       "help": "Kupující dostane platební údaje e-mailem. Poukaz platí, jakmile ho označíte jako zaplacený.",
       "create": "Vytvořit poukaz",
-      "cancel": "Zrušit"
+      "cancel": "Zrušit",
+      "amountAny": "Částka ({currency})"
     },
     "delivery": {
       "email": "E-mailem",
@@ -7071,7 +7081,12 @@
     "inWidgetHelp": "Hosté si mohou ve widgetu objednat poukaz a v rezervačním formuláři zadat kód poukazu. Vypnuto: widget vypadá jako dosud.",
     "inWidgetAddon": "Vyžaduje doplněk Online rezervace.",
     "online": "online",
-    "expiresSoon": "Brzy vyprší"
+    "expiresSoon": "Brzy vyprší",
+    "inWidgetAuto": "Když jsou poukazy zapnuté, každý rezervační widget zobrazí „Koupit dárkový poukaz“ a hosté mohou zadat kód poukazu v rezervačním formuláři.",
+    "noMinimum": "Bez minima",
+    "termsLang": "Jazyk, ve kterém jsou podmínky napsané",
+    "termsTranslateHelp": "Při uložení je přeložíme do všech jazyků widgetu, aby je hosté četli ve svém jazyce.",
+    "termsTranslateFailed": "Uloženo, ale podmínky se nepodařilo přeložit. Uložte znovu."
   },
   "voucherPdf": {
     "title": "Dárkový poukaz",
@@ -7965,7 +7980,9 @@
     "companyFinding": "Hledáme…",
     "companyFound": "Vyplněno z obchodního rejstříku. Zkontrolujte prosím údaje.",
     "companyNotFound": "Toto IČO jsme nenašli. Napište prosím údaje.",
-    "icoInvalid": "IČO má 8 číslic."
+    "icoInvalid": "IČO má 8 číslic.",
+    "companyHitLine": "IČO {ico} · {city}",
+    "companySearchHelp": "Napište název firmy a vyberte ji ze seznamu, nebo zadejte 8místné IČO. Zbytek doplníme."
   },
   "settingsSearch": {
     "open": "Hledat nastavení",

@@ -425,3 +425,42 @@
 @media (prefers-reduced-motion: reduce) {
   [data-search-flash="true"] { transition: none; }
 }
+/* Computers only (mouse or trackpad, 2026-12-26): the same subtle hover on clickable things across
+   the staff app. Touch screens never get it (no "stuck" hover after a tap). Scoped to the staff app
+   (StaffShell's data-zone="staff"), so the public widget and guest pages are not affected. Only hover
+   colours change: no sizes, no layout. Buttons .btn-primary / -secondary / -ghost already have theirs. */
+@media (hover: hover) and (pointer: fine) {
+  /* List rows that open something (e.g. Bookings list): a light brand tint. */
+  [data-zone="staff"] tbody tr:has(a[href*="/staff/"]) {
+    transition: background-color 120ms ease;
+  }
+  [data-zone="staff"] tbody tr:has(a[href*="/staff/"]):hover {
+    background-color: rgb(var(--brand) / 0.05);
+  }
+  /* Cards that are links: the border takes the brand colour. */
+  [data-zone="staff"] a.surface,
+  [data-zone="staff"] a.ops-section-card {
+    transition: border-color 120ms ease;
+  }
+  [data-zone="staff"] a.surface:hover,
+  [data-zone="staff"] a.ops-section-card:hover {
+    border-color: rgb(var(--brand) / 0.6);
+    cursor: pointer;
+  }
+  /* Red buttons had no hover: a touch darker, like the others. */
+  [data-zone="staff"] .btn-danger:not(:disabled):hover {
+    filter: brightness(0.92);
+  }
+  /* A button that can't be pressed shows it. */
+  [data-zone="staff"] .btn:disabled {
+    cursor: not-allowed;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  [data-zone="staff"] tbody tr:has(a[href*="/staff/"]),
+  [data-zone="staff"] a.surface,
+  [data-zone="staff"] a.ops-section-card,
+  [data-zone="staff"] .btn {
+    transition: none;
+  }
+}
