@@ -44,6 +44,8 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
   const [minAmount, setMinAmount] = useState('100')
   // 223 (Kevin 2026-12-26): no minimum = 0 in the database.
   const [noMin, setNoMin] = useState(false)
+  // 228: quick amounts on the widget's voucher form, as typed ("100, 250, 500"); empty = the default.
+  const [presets, setPresets] = useState('')
   const [months, setMonths] = useState('12')
   const [vatMode, setVatMode] = useState<'single' | 'multi'>('multi')
   const [terms, setTerms] = useState('')
@@ -63,7 +65,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
 
   const load = useCallback(async () => {
     const [{ data: s }, { data: v }, { data: p }] = await Promise.all([
-      supabase.from('company_settings').select('vouchers_enabled, voucher_widget_enabled, voucher_min_amount, voucher_validity_months, voucher_vat_mode, voucher_terms, voucher_terms_i18n, default_guest_language').eq('id', companyId).maybeSingle(),
+      supabase.from('company_settings').select('vouchers_enabled, voucher_widget_enabled, voucher_min_amount, voucher_validity_months, voucher_vat_mode, voucher_terms, voucher_terms_i18n, voucher_presets, default_guest_language').eq('id', companyId).maybeSingle(),
       supabase.from('vouchers').select(COLS).eq('company_id', companyId).order('created_at', { ascending: false }).limit(500),
       supabase.from('booking_payments').select('voucher_id, amount').eq('company_id', companyId).eq('kind', 'voucher').neq('status', 'cancelled'),
     ])
@@ -72,6 +74,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
       setInWidget(Boolean(s.voucher_widget_enabled))
       setMinAmount(String(Number(s.voucher_min_amount ?? 100) || 100))
       setNoMin(Number(s.voucher_min_amount) === 0)
+      setPresets(Array.isArray(s.voucher_presets) ? (s.voucher_presets as number[]).map(Number).join(', ') : '')
       setMonths(String(s.voucher_validity_months ?? 12))
       setVatMode(s.voucher_vat_mode === 'single' ? 'single' : 'multi')
       setTerms(String(s.voucher_terms ?? ''))
@@ -97,6 +100,9 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
     const min = Number(minAmount.replace(',', '.'))
     const m = Math.floor(Number(months))
     if ((!noMin && !(min > 0)) || !(m >= 1 && m <= 60)) { setSettingsMsg({ ok: false, text: t('errors.values') }); return }
+    const presetParts = presets.split(/[,;\s]+/).map((x) => x.trim()).filter(Boolean)
+    const presetList = presetParts.map((x) => Math.round(Number(x.replace(',', '.')) * 100) / 100)
+    if (presetList.length > 4 || presetList.some((n) => !(n > 0 && n <= 100000))) { setSettingsMsg({ ok: false, text: t('errors.presets') }); return }
     setBusy(true); setSettingsMsg(null)
     const text = terms.trim().slice(0, 2000)
     // Translate when the text or its language changed, or a language is still missing.
@@ -112,7 +118,8 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
     }
     const { data, error } = await supabase.from('company_settings')
       .update({ vouchers_enabled: enabled, voucher_widget_enabled: inWidget, voucher_min_amount: noMin ? 0 : Math.round(min * 100) / 100, voucher_validity_months: m,
-                voucher_vat_mode: vatMode, voucher_terms: text || null, voucher_terms_i18n: i18n })
+                voucher_vat_mode: vatMode, voucher_terms: text || null, voucher_terms_i18n: i18n,
+                voucher_presets: presetList.length ? presetList : null })
       .eq('id', companyId).select('id')
     setBusy(false)
     if (!error && data?.length) setTermsI18n(i18n ?? {})
@@ -180,6 +187,10 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
                 {t('noMinimum')}
               </label>
             </div>
+            <label style={field}>{t('presets', { currency })}
+              <input className="input" inputMode="decimal" value={presets} disabled={disabled} placeholder="100, 250, 500" style={{ width: 180 }}
+                onChange={(e) => { setPresets(e.target.value); setSettingsMsg(null) }} data-testid="vouchers-presets" />
+            </label>
             <label style={field}>{t('months')}
               <input className="input" type="number" min={1} max={60} value={months} disabled={disabled} style={{ width: 120 }}
                 onChange={(e) => { setMonths(e.target.value); setSettingsMsg(null) }} data-testid="vouchers-months" />

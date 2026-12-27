@@ -209,23 +209,34 @@ test('a request with the code keeps the voucher; approving it uses the voucher o
   expect(Number(pay!.amount)).toBe(expected);
 });
 
-test('no minimum (223, Kevin 2026-12-26): the tick saves 0; the widget says "Any amount" and offers 50 / 100 / 200', async ({ page }) => {
+test('no minimum (223) + quick amounts (228, Kevin 2026-12-27): the tick saves 0; the widget says "Any amount", offers the company\'s amounts, none picked', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
   const settings = page.getByTestId('vouchers-settings');
   await expect(settings).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   await settings.getByTestId('vouchers-no-min').check();
   await expect(settings.getByTestId('vouchers-min')).toBeDisabled();
+  // Up to 4 amounts; more is refused.
+  await settings.getByTestId('vouchers-presets').fill('75, 150, 300, 600, 900');
+  await settings.getByTestId('vouchers-save').click();
+  await expect(settings.getByTestId('vouchers-settings-msg')).toHaveAttribute('data-ok', 'false', { timeout: 15_000 });
+  await settings.getByTestId('vouchers-presets').fill('75, 150, 300, 600');
   await settings.getByTestId('vouchers-save').click();
   await expect(settings.getByTestId('vouchers-settings-msg')).toHaveAttribute('data-ok', 'true', { timeout: 15_000 });
   try {
     const s = await db.from('company_settings').select('voucher_min_amount').eq('id', DEMO_COMPANY_ID).single();
     expect(Number(s.data!.voucher_min_amount)).toBe(0);
+    const presets = (await db.from('company_settings').select('voucher_presets').eq('id', DEMO_COMPANY_ID).single()).data!.voucher_presets as number[];
+    expect(presets.map(Number)).toEqual([75, 150, 300, 600]);
     expect(Number(((await anon.rpc('get_widget_voucher_options', { p_company_id: DEMO_COMPANY_ID })).data as { min: number }).min)).toBe(0);
     await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?view=voucher`);
     const form = page.getByTestId('voucher-order-form');
     await expect(form).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
     await expect(page.getByText(/^Any amount, valid for 12 months/)).toBeVisible();
-    for (const p of [50, 100, 200]) await expect(form.getByTestId(`voucher-preset-${p}`)).toBeVisible();
+    for (const p of [75, 150, 300, 600]) await expect(form.getByTestId(`voucher-preset-${p}`)).toBeVisible();
+    await expect(form.getByTestId('voucher-preset-50')).toHaveCount(0);
+    await expect(form.getByTestId('voucher-order-amount')).toHaveValue(''); // nothing picked at the start
+    await form.getByTestId('voucher-preset-300').click();
+    await expect(form.getByTestId('voucher-order-amount')).toHaveValue('300');
     // Zero is still refused in the form.
     await form.getByTestId('voucher-order-amount').fill('0');
     await form.getByTestId('voucher-order-name').fill(`${WHO}-nomin`);
@@ -233,8 +244,16 @@ test('no minimum (223, Kevin 2026-12-26): the tick saves 0; the widget says "Any
     await form.getByTestId('voucher-order-submit').click();
     await expect(form.getByTestId('voucher-order-error')).toContainText('Enter an amount');
   } finally {
-    await db.from('company_settings').update({ voucher_min_amount: 100 }).eq('id', DEMO_COMPANY_ID);
+    await db.from('company_settings').update({ voucher_min_amount: 100, voucher_presets: null }).eq('id', DEMO_COMPANY_ID);
   }
+});
+
+test('quick amounts default (228): no own amounts = 100 / 250 / 500 at or above the minimum', async () => {
+  const { voucherPresets } = await import('../../../lib/vouchers/presets');
+  expect(voucherPresets({ min: 0, presets: null })).toEqual([100, 250, 500]);
+  expect(voucherPresets({ min: 200, presets: null })).toEqual([250, 500]);
+  expect(voucherPresets({ min: 1000, presets: null })).toEqual([1000, 2000, 5000]);
+  expect(voucherPresets({ min: 50, presets: [20, 100, 250] })).toEqual([100, 250]);
 });
 
 test('translated terms (224, Kevin 2026-12-26): written in Slovak, saved, the English widget shows them in English', async ({ page }) => {

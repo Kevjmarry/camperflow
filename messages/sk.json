@@ -7069,6 +7069,7 @@
     "paidEmailed": "Označený ako zaplatený: PDF poukazu odišlo kupujúcemu.",
     "resent": "E-mail odoslaný.",
     "errors": {
+      "presets": "Rýchle sumy: najviac 4 kladné sumy, napr. 100, 250, 500.",
       "values": "Skontrolujte sumu a mesiace (1–60).",
       "save": "Nepodarilo sa uložiť. Skúste znova.",
       "failed": "Niečo sa pokazilo. Skúste znova.",
@@ -7090,6 +7091,7 @@
     "online": "online",
     "expiresSoon": "Čoskoro vyprší",
     "inWidgetAuto": "Keď sú poukazy zapnuté, každý rezervačný widget zobrazí „Kúpiť darčekový poukaz“ a hostia môžu zadať kód poukazu v rezervačnom formulári.",
+    "presets": "Rýchle sumy ({currency})",
     "noMinimum": "Bez minima",
     "termsLang": "Jazyk, v ktorom sú podmienky napísané",
     "termsTranslateHelp": "Pri uložení ich preložíme do všetkých jazykov widgetu, aby ich hostia čítali vo svojom jazyku.",
