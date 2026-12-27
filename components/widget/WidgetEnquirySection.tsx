@@ -49,6 +49,9 @@ function hexToRgb(hex: string): string {
   return `${parseInt(m[1], 16)} ${parseInt(m[2], 16)} ${parseInt(m[3], 16)}`
 }
 
+/** How long the chosen dates must stay unchanged before the form scrolls into view. */
+export const SETTLE_MS = 1500
+
 export default function WidgetEnquirySection({ companyId, vehicles, primaryColor, prefill, pricing = null, requestOptions = null, testToken = null, siteChoice = null, isStayFree, onDatesChange, followVehicleId, onVehicleChange }: Props) {
   const t = useTranslations('widget')
   // URL preselection on load (?from=&to=) starts with the form open, without scrolling the host page.
@@ -80,6 +83,37 @@ export default function WidgetEnquirySection({ companyId, vehicles, primaryColor
     if (prefill.quiet) return
     handleOpen()
   }, [prefill, handleOpen])
+
+  // Kevin 2026-12-27 (EpicVans): once calendar taps have chosen both days and the guest stops
+  // changing them for SETTLE_MS, bring the form's heading into view (through the website, like
+  // "Request booking"). Another day tap starts the wait again; any other tap or the guest's own
+  // scrolling cancels it, and hovering days with a mouse keeps it waiting. Once per settled choice.
+  useEffect(() => {
+    if (!prefill?.reveal || !prefill.returnDate) return
+    let timer = 0
+    const onDay = (e: Event) => !!(e.target as Element | null)?.closest?.('[data-testid="widget-day"]')
+    const detach = () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pointerdown', onDown, true)
+      window.removeEventListener('pointerover', onOver, true)
+      window.removeEventListener('wheel', detach)
+      window.removeEventListener('touchmove', detach)
+    }
+    const fire = () => {
+      detach()
+      const el = formRef.current
+      if (el && el.offsetParent !== null) scrollIntoFrameView(el)
+    }
+    const arm = () => { window.clearTimeout(timer); timer = window.setTimeout(fire, SETTLE_MS) }
+    function onDown(e: Event) { if (onDay(e)) arm(); else detach() }
+    function onOver(e: Event) { if (onDay(e)) arm() }
+    window.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('pointerover', onOver, true)
+    window.addEventListener('wheel', detach, { passive: true })
+    window.addEventListener('touchmove', detach, { passive: true })
+    arm()
+    return detach
+  }, [prefill])
 
   return (
     <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid #e5e5e5' }}>

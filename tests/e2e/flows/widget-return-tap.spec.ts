@@ -2,9 +2,10 @@ import { test, expect } from '@playwright/test';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { freeRun } from '../fixtures/widget-days';
+import { widgetEmbedSnippet } from '../../../lib/widget/embedSnippet';
 
-// Widget calendar taps (Epic 2026-12-13, Kevin 2026-12-23): tapping never scrolls away from the
-// calendar. A pickup tap chooses the minimum stay at once and opens the form in place; later taps
+// Widget calendar taps (Epic 2026-12-13, Kevin 2026-12-23): a tap never scrolls straight away from
+// the calendar (only once the dates have settled for 1.5 s, Kevin 2026-12-27; tests at the end). A pickup tap chooses the minimum stay at once and opens the form in place; later taps
 // extend the trip; a mouse previews it. Nothing is sent. Alpine demo companies only; the widget
 // settings it switches on are put back afterwards.
 
@@ -144,4 +145,68 @@ test('guests (Kevin 2026-12-25): adults + children together stop at the van\'s s
   } finally {
     await db.from('vehicles').update({ seats: before }).eq('id', vehicleId).eq('company_id', DEMO_COMPANY_ID);
   }
+});
+
+// Kevin 2026-12-27 (EpicVans): once both days are chosen and stay unchanged for 1.5 s, the form's
+// heading comes into view; inside a website the widget asks the website to scroll (same message
+// as "Request booking"). A quick second tap restarts the wait, so it scrolls once per choice.
+test('own page: after the dates settle, the form heading scrolls into view (not straight away)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleId}`);
+  await expect(page.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
+  const run = await freeRun(page);
+  const day = (d: string) => page.locator(`[data-testid="widget-day"][data-date="${d}"]`);
+  await day(run[0]).scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  await day(run[0]).click();
+  await expect(page.locator('#wf-pickup')).toHaveValue(run[0]);
+  await page.waitForTimeout(700); // still choosing: nothing moves yet
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(5);
+  // The form's heading (the h2 just above the trip fields).
+  const formTop = () => page.locator('#wf-pickup').evaluate((el) => {
+    let n: Element | null = el
+    while (n && !n.querySelector(':scope > h2')) n = n.parentElement
+    return (n?.querySelector(':scope > h2') ?? el).getBoundingClientRect().top
+  });
+  await expect.poll(formTop, { timeout: 8_000 }).toBeLessThan(120);
+  expect(await formTop()).toBeGreaterThan(-40);
+});
+
+test("inside a website's frame: one scroll message per settled choice, none after a pickup tap alone", async ({ page, baseURL }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); // month calendar inside the frame
+  const origin = new URL(baseURL!).origin;
+  const hostUrl = `${origin}/__e2e-widget-dates-scroll-host`;
+  const snippet = widgetEmbedSnippet(origin, LOCALE, DEMO_COMPANY_ID).replace(`/widget/${DEMO_COMPANY_ID}"`, `/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleId}"`);
+  await page.route(hostUrl, (route) => route.fulfill({
+    contentType: 'text/html',
+    body: `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0"><div style="height:200px">Website header</div>${snippet}<div style="height:1200px">Website footer</div>
+      <script>window.__msgs = []; addEventListener('message', (e) => { if (e.data && e.data.type === 'camperflow-widget-scroll') window.__msgs.push(e.data); });</script></body></html>`,
+  }));
+  await page.goto(hostUrl);
+  const frame = page.frameLocator('iframe[data-camperflow-widget]');
+  await expect(frame.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
+  type W = { __msgs: { top: number }[] };
+  const sent = () => page.evaluate(() => (window as unknown as W).__msgs.length);
+  const run = await freeRun(frame as unknown as Parameters<typeof freeRun>[0]);
+  const day = (d: string) => frame.locator(`[data-testid="widget-day"][data-date="${d}"]`);
+  await day(run[0]).click();
+  await expect(frame.locator('#wf-pickup')).toHaveValue(run[0]);
+  const minReturn = await frame.locator('#wf-return').inputValue();
+  // A quick second tap (still choosing) restarts the wait: no message in between.
+  await page.waitForTimeout(600);
+  const later = run.find((d) => d > minReturn)!;
+  await day(later).click();
+  await expect(frame.locator('#wf-return')).toHaveValue(later);
+  await page.waitForTimeout(900);
+  expect(await sent()).toBe(0);
+  // Settled: exactly one message, pointing at the form inside the frame.
+  await expect.poll(sent, { timeout: 8_000 }).toBe(1);
+  expect(await page.evaluate(() => (window as unknown as W).__msgs[0].top)).toBeGreaterThan(0);
+  await page.waitForTimeout(2_000);
+  expect(await sent()).toBe(1);
+  // Tapping the pickup day clears the dates: nothing more is sent.
+  await day(run[0]).click();
+  await expect(frame.locator('#wf-return')).toHaveValue('');
+  await page.waitForTimeout(2_500);
+  expect(await sent()).toBe(1);
 });
