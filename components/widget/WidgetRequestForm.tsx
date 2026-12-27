@@ -76,7 +76,11 @@ const DAY_MS = 86_400_000
 export const SCROLL_MESSAGE = 'camperflow-widget-scroll'
 function scrollToTestId(testId: string) {
   const el = document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)
-  if (!el) return
+  if (el) scrollIntoFrameView(el)
+}
+/** Every in-widget jump (Back to dates, See details, Request booking) goes through here, so a website
+ *  with a sticky menu can place the target below it (EpicVans 2026-12-27). */
+export function scrollIntoFrameView(el: HTMLElement) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   if (window.parent !== window) {
     // In a website's frame: ask the website (widget.js) to scroll. It answers; only without an

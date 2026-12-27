@@ -17,7 +17,7 @@ const INPUT: React.CSSProperties = {
 const LABEL: React.CSSProperties = { display: 'block', fontSize: 13, fontWeight: 500, color: '#374151', marginBottom: 4 }
 const ERRORS = ['below_min', 'address_required', 'rate_limited', 'disabled'] as const
 
-export default function VoucherOrderForm({ companyId, options, bookingHref }: { companyId: string; options: VoucherOptions; bookingHref: string }) {
+export default function VoucherOrderForm({ companyId, options, bookingHref }: { companyId: string; options: VoucherOptions; bookingHref: string | null }) {
   const t = useTranslations('widget.voucher')
   const locale = useLocale()
   const money = (n: number) => formatMoney(n, options.currency, locale)
@@ -171,7 +171,7 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
         }}>
           {busy ? t('sending') : t('submit')}
         </button>
-        <a href={bookingHref} data-testid="voucher-back" style={{ fontSize: 13, color: 'rgb(var(--wt-brand-text))' }}>{t('back')}</a>
+        {bookingHref && <a href={bookingHref} data-testid="voucher-back" style={{ fontSize: 13, color: 'rgb(var(--wt-brand-text))' }}>{t('back')}</a>}
       </div>
     </form>
   )

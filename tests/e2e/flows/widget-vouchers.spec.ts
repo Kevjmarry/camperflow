@@ -140,6 +140,9 @@ test('widget: a guest orders a voucher; it waits for payment', async ({ page }) 
   await expect(form).toBeVisible({ timeout: 60_000 });
   await expect(form).toHaveAttribute('data-ready', 'true', { timeout: 30_000 }); // typing before hydration is lost
   await expect(form.getByTestId('voucher-order-terms')).toContainText('E2E voucher terms.');
+  // Opened from the widget's own link: the way back to the booking calendar is offered (EpicVans 2026-12-27).
+  await expect(page.getByTestId('voucher-back')).toBeVisible();
+  expect(new URL(await page.getByTestId('voucher-back').getAttribute('href') ?? '', 'http://x').searchParams.get('view')).toBeNull();
   await form.getByTestId('voucher-order-amount').fill('50');
   await form.getByTestId('voucher-order-name').fill(`${WHO}-buyer`);
   await form.getByTestId('voucher-order-email').fill(`delivered+wvb${RUN}@resend.dev`);
@@ -225,6 +228,8 @@ test('no minimum (223, Kevin 2026-12-26): the tick saves 0; the widget says "Any
     const form = page.getByTestId('voucher-order-form');
     await expect(form).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
     await expect(page.getByText(/^Any amount, valid for 12 months/)).toBeVisible();
+    // Opened straight on view=voucher (a website's own voucher page): no "Back to booking" (EpicVans 2026-12-27).
+    await expect(page.getByTestId('voucher-back')).toHaveCount(0);
     for (const p of [50, 100, 200]) await expect(form.getByTestId(`voucher-preset-${p}`)).toBeVisible();
     // Zero is still refused in the form.
     await form.getByTestId('voucher-order-amount').fill('0');
