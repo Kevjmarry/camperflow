@@ -492,6 +492,7 @@
     "bookingNumber": "Booking Number",
     "status": "Status",
     "statusValues": {
+      "draft": "Awaiting confirmation",
       "confirmed": "Confirmed",
       "pending": "Pending",
       "completed": "Completed",
