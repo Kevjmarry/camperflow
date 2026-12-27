@@ -40,6 +40,9 @@
     "signingIn": "Prihlasovanie…",
     "backToHome": "Späť na úvodnú stránku",
     "rememberEmail": "Zapamätať e-mail na tomto zariadení",
+    "newCompany": "Nová firma?",
+    "startTrial": "Vyskúšajte zadarmo",
+    "staffInvite": "Členovia tímu dostanú pozvánku od svojho manažéra.",
     "inviteOnly": "Účty sa vytvárajú iba na pozvanie. Kontaktujte svojho manažéra.",
     "error": {
       "accessDenied": "Prístup zamietnutý. Tento účet nemá oprávnenia personálu.",
@@ -86,6 +89,9 @@
   },
   "signup": {
     "title": "Vytvoriť účet",
+    "planLine": "Plán {plan} · {days} dní zadarmo, bez platobnej karty",
+    "trialLine": "{days} dní zadarmo, bez platobnej karty",
+    "agree": "Vytvorením účtu súhlasíte s <terms>Obchodnými podmienkami</terms> a <privacy>Zásadami ochrany osobných údajov</privacy> CamperFlow.",
     "subtitle": "Spravujte svoju flotilu karavanov s CamperFlow",
     "nameLabel": "Celé meno",
     "namePlaceholder": "Vaše celé meno",

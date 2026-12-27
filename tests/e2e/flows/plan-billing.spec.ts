@@ -83,7 +83,8 @@ test('Your plan: Subscribe sends the choice to checkout and shows why it could n
   await expect(page.getByTestId('your-plan')).toHaveAttribute('data-state', 'trial', { timeout: 60_000 });
   // The trial continues after paying: the note names the date of the first charge.
   await expect(page.getByTestId('your-plan-pay-note')).toContainText('first charge');
-  await page.getByTestId('your-plan-pick-digital_contracts').uncheck();
+  await expect(page.getByTestId('your-plan-pick-digital_contracts')).not.toBeChecked(); // add-ons start unticked (Kevin 2026-12-27)
+  await page.getByTestId('your-plan-pick-online_booking').check();
   await page.getByTestId('your-plan-subscribe').click();
   await expect(page.getByTestId('your-plan-error')).toHaveAttribute('data-error', 'prices_missing');
   expect(sent).toEqual({ plan: 'growth', addons: { online_booking: true, digital_contracts: false }, interval: 'month', locale: LOCALE });

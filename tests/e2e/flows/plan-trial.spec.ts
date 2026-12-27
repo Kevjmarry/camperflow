@@ -117,8 +117,14 @@ test('Your plan: the exempt demo looks like day 1 of a trial (no payment); in a 
   await page.reload();
   await expect(page.getByTestId('your-plan')).toHaveAttribute('data-state', 'trial', { timeout: 60_000 });
   await expect(page.getByTestId('your-plan-state')).toContainText('12 days');
-  // Starts on the plan from sign-up, both add-ons ticked: 79 + 54 (Complete).
+  // Starts on the plan from sign-up with no add-ons ticked (Kevin 2026-12-27): the plan price alone.
   await expect(page.getByTestId('your-plan-option-growth').locator('input')).toBeChecked();
+  await expect(page.getByTestId('your-plan-pick-online_booking')).not.toBeChecked();
+  await expect(page.getByTestId('your-plan-pick-digital_contracts')).not.toBeChecked();
+  await expect(page.getByTestId('your-plan-total')).toHaveAttribute('data-total', '79');
+  // Both ticked: 79 + 54 (Complete).
+  await page.getByTestId('your-plan-pick-online_booking').check();
+  await page.getByTestId('your-plan-pick-digital_contracts').check();
   await expect(page.getByTestId('your-plan-total')).toHaveAttribute('data-total', '133');
   await expect(page.getByTestId('your-plan-complete')).toBeVisible();
   await page.getByTestId('your-plan-pick-digital_contracts').uncheck();
@@ -132,6 +138,29 @@ test('Your plan: the exempt demo looks like day 1 of a trial (no payment); in a 
 test('sign-up remembers the plan from the website link', async ({ page }) => {
   await page.goto(`/${LOCALE}/signup?plan=core`);
   await expect(page.locator('form')).toBeVisible({ timeout: 60_000 });
+  // Launch check 2026-12-27: the plan and the card-free trial are named; CamperFlow's terms + privacy linked.
+  await expect(page.getByTestId('signup-plan-line')).toHaveText('Core plan · 60-day free trial, no card needed');
+  await expect(page.getByTestId('signup-terms-link')).toHaveAttribute('href', `https://www.camperflow.io/${LOCALE}/terms`);
+  await expect(page.getByTestId('signup-privacy-link')).toHaveAttribute('href', `https://www.camperflow.io/${LOCALE}/privacy`);
+  await expect(page.getByTestId('signup-legal')).toContainText('By creating an account you agree');
   await page.goto(`/${LOCALE}/signup?plan=nonsense`);
   await expect(page.locator('form')).toBeVisible();
+  await expect(page.getByTestId('signup-plan-line')).toHaveText('60-day free trial, no card needed');
+});
+
+test('login page: new companies are sent to sign-up, staff told about invitations (not "invitation only")', async ({ browser }) => {
+  const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const page = await ctx.newPage();
+  try {
+    await page.goto(`/${LOCALE}/staff/login`);
+    const hint = page.getByTestId('login-signup-hint');
+    await expect(hint).toBeVisible({ timeout: 60_000 });
+    await expect(hint).not.toContainText('invitation only');
+    await expect(hint).toContainText('invitation from their manager');
+    await page.getByTestId('login-signup-link').click();
+    await expect(page).toHaveURL(new RegExp(`/${LOCALE}/signup`), { timeout: 30_000 });
+    await expect(page.getByTestId('signup-plan-line')).toBeVisible({ timeout: 30_000 });
+  } finally {
+    await ctx.close();
+  }
 });
