@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { demoStaffClient, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
+import { demoStaffClient, DEMO_COMPANY_ID, requireEnv } from '../fixtures/demo-guard';
 import { demoSnapshotPayload } from '../../../lib/demo/snapshotPayload';
 
 // Demo showcase (2026-12-19): "Reset demo" brings back every newer feature with believable data,
@@ -214,4 +214,30 @@ test('demo audit: Reports open on the company\'s today (the demo day in the demo
   await expect(page.getByTestId('occ-from')).toHaveValue(`${today.slice(0, 4)}-01-01`, { timeout: 30_000 });
   const tools = page.getByTestId('payments-tools');
   if (await tools.count()) await expect(tools.getByTestId('payments-export-month')).toHaveValue(today.slice(0, 7));
+});
+
+test('demo audit: photo galleries on the extras and the VIP package, every photo in storage', async ({ request }) => {
+  const p = demoSnapshotPayload() as Rows;
+  const en = (r: Record<string, unknown>) => (r.name_i18n as { en?: string } | null)?.en;
+  const galleries = [
+    ...p.extras.filter((e) => (e.gallery as unknown[]).length).map((e) => [en(e), e.gallery] as const),
+    ...p.booking_charges.filter((c) => (c.gallery as unknown[]).length).map((c) => [en(c), c.gallery] as const),
+  ];
+  expect(galleries.map(([n]) => n)).toEqual(expect.arrayContaining(['Paddle Board', 'Coffee Machine', 'Starlink internet', 'Travelling with a dog', 'VIP Experience']));
+  // Every row carries the column (else it would go in as NULL), and every caption is in all five languages.
+  for (const r of [...p.extras, ...p.booking_charges]) expect(Array.isArray(r.gallery)).toBe(true);
+  const paths = new Set<string>();
+  for (const [name, g] of galleries) {
+    for (const shot of g as { path: string; caption_i18n: Record<string, string> }[]) {
+      expect(shot.path, String(name)).toMatch(new RegExp(`^${ALPINE}/demo-gallery-.+\\.jpg$`));
+      expect(Object.keys(shot.caption_i18n).sort(), String(name)).toEqual(['cs', 'de', 'en', 'pl', 'sk']);
+      paths.add(shot.path);
+    }
+  }
+  for (const e of p.extras) if (e.photo_path) paths.add(String(e.photo_path));
+  const base = requireEnv('NEXT_PUBLIC_SUPABASE_URL').replace(/\/$/, '');
+  for (const path of paths) {
+    const res = await request.head(`${base}/storage/v1/object/public/extra-photos/${path}`);
+    expect(res.status(), path).toBe(200);
+  }
 });

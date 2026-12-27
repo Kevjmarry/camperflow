@@ -674,10 +674,46 @@ export function applyStoryPart4(p: Record<string, any[]>): Record<string, any[]>
     name_i18n: i18n('Camping table and chairs', 'Campingtisch und Stühle', 'Kempingový stôl a stoličky', 'Kempinkový stůl a židle', 'Stół i krzesła kempingowe'),
     description_i18n: null,
   }]
-  const booking_charges: Row[] = [...p.booking_charges, {
+  const booking_charges0: Row[] = [...p.booking_charges, {
     ...p.booking_charges[p.booking_charges.length - 1], id: sid('charge:chairs'), kind: 'extra', catalog_extra_id: chairs,
     calc: 'free', amount: 0, max_quantity: 1, sort_order: p.booking_charges.length, contract_code: null, photo_path: null,
   }]
+
+  // ── Photo galleries (212): stock photos Kevin made for the demo, in the extra-photos bucket ──
+  const pic = (name: string) => `${ALPINE}/demo-gallery-${name}.jpg`
+  const shot = (name: string, caption: Row) => ({ path: pic(name), caption_i18n: caption })
+  const GALLERY: Record<string, Row[]> = {
+    'Paddle Board': [
+      shot('paddle-1', i18n('Two boards with paddles, ready at the lake', 'Zwei Boards mit Paddeln, bereit am See', 'Dva paddleboardy s pádlami pri jazere', 'Dva paddleboardy s pádly u jezera', 'Dwie deski z wiosłami nad jeziorem')),
+      shot('paddle-2', i18n('Calm alpine water, perfect for beginners', 'Ruhiges Bergwasser, ideal für Anfänger', 'Pokojná horská voda, ideálna pre začiatočníkov', 'Klidná horská voda, ideální pro začátečníky', 'Spokojna górska woda, idealna dla początkujących')),
+    ],
+    'Coffee Machine': [
+      shot('coffee-1', i18n('Espresso in the van, capsules included', 'Espresso im Camper, Kapseln inklusive', 'Espresso v aute, kapsuly v cene', 'Espresso v autě, kapsle v ceně', 'Espresso w kamperze, kapsułki w cenie')),
+      shot('coffee-2', i18n('Morning coffee with a view', 'Morgenkaffee mit Aussicht', 'Ranná káva s výhľadom', 'Ranní káva s výhledem', 'Poranna kawa z widokiem')),
+    ],
+    'Starlink internet': [
+      shot('starlink-1', i18n('Set up in two minutes, works almost anywhere', 'In zwei Minuten aufgebaut, funktioniert fast überall', 'Pripravený za dve minúty, funguje takmer všade', 'Připravený za dvě minuty, funguje téměř všude', 'Gotowy w dwie minuty, działa prawie wszędzie')),
+      shot('starlink-2', i18n('Fast enough for video calls', 'Schnell genug für Videoanrufe', 'Dosť rýchly na videohovory', 'Dost rychlý na videohovory', 'Wystarczająco szybki na wideorozmowy')),
+    ],
+    'Bike rack (4 bikes)': [
+      shot('bikerack-2', i18n('Park the van, ride the valley', 'Camper parken, Tal erkunden', 'Zaparkujte a vyrazte do doliny', 'Zaparkujte a vyrazte do údolí', 'Zaparkuj i ruszaj w dolinę')),
+    ],
+    'Travelling with a dog': [
+      shot('dog-1', i18n('Dogs welcome in the Laika', 'Hunde willkommen im Laika', 'Psy vítané v Laike', 'Psi vítáni v Laice', 'Psy mile widziane w Laice')),
+      shot('dog-2', i18n('Bring the blanket, we do the cleaning', 'Decke mitbringen, wir reinigen', 'Deku si prineste, upraceme my', 'Deku si vezměte, uklidíme my', 'Weź koc, my posprzątamy')),
+    ],
+  }
+  const COVER: Record<string, string> = { 'Bike rack (4 bikes)': pic('bikerack-1'), 'Camping table and chairs': pic('chairs-1') }
+  const extrasWithGallery: Row[] = extras.map((e) => {
+    const en = e.name_i18n?.en as string
+    return { ...e, photo_path: COVER[en] ?? e.photo_path ?? null, gallery: GALLERY[en] ?? [] }
+  })
+  const VIP_GALLERY: Row[] = [
+    shot('vip-1', i18n('Evenings by the lake, lights on', 'Abende am See, Licht an', 'Večery pri jazere', 'Večery u jezera', 'Wieczory nad jeziorem')),
+    shot('vip-2', i18n('Films and Wi-Fi on rainy days', 'Filme und WLAN an Regentagen', 'Filmy a Wi-Fi v daždivých dňoch', 'Filmy a Wi-Fi v deštivých dnech', 'Filmy i Wi-Fi w deszczowe dni')),
+    shot('vip-3', i18n('Slow mornings, fresh coffee', 'Entspannte Morgen, frischer Kaffee', 'Pomalé rána, čerstvá káva', 'Pomalá rána, čerstvá káva', 'Spokojne poranki, świeża kawa')),
+  ]
+  const booking_charges: Row[] = booking_charges0.map((c) => ({ ...c, gallery: c.kind === 'package' && c.contract_code === 'vip' ? VIP_GALLERY : [] }))
 
   // ── Gift vouchers: a second one, used on Sophie's trip ──
   const usedVoucher = sid('voucher:used')
@@ -848,7 +884,7 @@ export function applyStoryPart4(p: Record<string, any[]>): Record<string, any[]>
   })
 
   return {
-    ...p, bookings, customers, vehicles, vehicle_blocks, extras, booking_charges, vouchers, booking_payments,
+    ...p, bookings, customers, vehicles, vehicle_blocks, extras: extrasWithGallery, booking_charges, vouchers, booking_payments,
     booking_requests, customer_offer_sends, checklist_instances, checklist_instance_items, booking_drivers, company_settings,
   }
 }
