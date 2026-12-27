@@ -124,6 +124,21 @@ test('only the server can delete a company, set the lifecycle dates or read the 
   expect(data?.cancelled_at ?? null).toBeNull();
 });
 
+test('227: standard (system) checklists still can\'t be deleted or renamed by staff, even with the delete marker set', async () => {
+  const { data: tpl } = await db.from('checklist_templates').select('id, name')
+    .eq('company_id', DEMO_COMPANY_ID).eq('is_system', true).limit(1).maybeSingle();
+  test.skip(!tpl, 'the demo company has no system checklist template');
+  // Delete: refused (guard trigger or RLS); the template is still there.
+  await db.from('checklist_templates').delete().eq('id', tpl!.id);
+  // Rename: refused or ignored; the name stays.
+  await db.from('checklist_templates').update({ name: `${tpl!.name} (renamed by e2e)` }).eq('id', tpl!.id);
+  const { data: after } = await db.from('checklist_templates').select('id, name').eq('id', tpl!.id).single();
+  expect(after).toEqual({ id: tpl!.id, name: tpl!.name });
+  // The marker only lives inside delete_company_data()'s own transaction; a client can't set it
+  // through the API (set_config is not exposed), so the call fails.
+  expect((await db.rpc('set_config', { setting_name: 'camperflow.deleting_company', new_value: DEMO_COMPANY_ID, is_local: false })).error).not.toBeNull();
+});
+
 test('the nightly cleanup job refuses callers without the cron secret', async ({ playwright, baseURL }) => {
   const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
   const ctx = await playwright.request.newContext({
