@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
     const { data: profile, error: profileError } = await supabase
       .from('staff_profiles')
       .select('role, company_id')
-      .eq('auth_user_id', user.id)
+      .eq('auth_user_id', user.id).eq('active', true) /* switched-off staff can't use this (audit 2026-12-27) */
       .single();
 
     if (profileError || !profile || profile.role !== 'admin') {

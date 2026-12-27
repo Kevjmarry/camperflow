@@ -956,8 +956,14 @@ export default function BookingDetailPage() {
 
     const normalizedStatus = normalizeStatus(formData.status);
     // on_rent and completed are owned by automated transitions; manual saves must not override them.
-    const savedStatus: BookingStatus = booking && ['on_rent', 'completed'].includes(booking.status)
-      ? booking.status as BookingStatus
+    // Audit 2026-12-27: read the status as it is now, not as it was when the page opened (a handover
+    // done on another device meanwhile must not be turned back to confirmed).
+    let liveQ = supabase.from('bookings').select('status').eq('id', id);
+    if (companyIdRef.current) liveQ = liveQ.eq('company_id', companyIdRef.current);
+    const { data: live } = await liveQ.maybeSingle();
+    const currentStatus = (live?.status as string | undefined) ?? booking?.status;
+    const savedStatus: BookingStatus = currentStatus && ['on_rent', 'completed'].includes(currentStatus)
+      ? currentStatus as BookingStatus
       : normalizedStatus === 'completed'
         ? (booking?.status as BookingStatus ?? 'confirmed')
         : normalizedStatus;
@@ -1028,11 +1034,8 @@ export default function BookingDetailPage() {
           notes: formData.notes.trim() || null,
           payment_type: (['split', 'full', 'custom'] as const).includes(staffMeta.payment_plan as never) ? staffMeta.payment_plan : null,
           internal_notes: internalNotes.trim() || null,
-          balance_invoice_sent: opsSent.balance_invoice_sent,
-          balance_invoice_reminder_enabled: opsEnabled.balance_invoice_reminder_enabled,
-          prearrival_whatsapp_sent: opsSent.prearrival_whatsapp_sent,
-          return_whatsapp_sent: opsSent.return_whatsapp_sent,
-          review_request_whatsapp_sent: opsSent.review_request_whatsapp_sent,
+          // The sent / reminder switches save themselves (handleOpsSentToggle, handleReminderEnabledToggle)
+          // and the payment requests set balance_invoice_sent (163): the form never writes them back.
         })
         .eq('id', id)
         .select('id')
@@ -1146,7 +1149,7 @@ export default function BookingDetailPage() {
       });
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));
-        throw new Error(json?.error || t("revert.errorFailed"));
+        throw new Error(json?.error && json.error !== 'not_on_rent' ? json.error : t("revert.errorFailed"));
       }
       setRevertModalOpen(false);
       setRevertReason("");

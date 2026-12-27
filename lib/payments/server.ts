@@ -55,7 +55,7 @@ export async function loadPaymentContext(supabase: SupabaseClient, bookingId: st
   if (!b) return null
   const companyId = b.company_id as string
   const [{ data: settings }, { data: company }, { data: van }, { data: pays }, { data: req }, { data: renter }, earnings] = await Promise.all([
-    supabase.from('company_settings').select(`${TERMS_COLUMNS}, company_timezone`).eq('id', companyId).maybeSingle(),
+    supabase.from('company_settings').select(`${TERMS_COLUMNS}, company_timezone, default_guest_language`).eq('id', companyId).maybeSingle(),
     supabase.from('companies').select('name, email').eq('id', companyId).maybeSingle(),
     b.vehicle_id ? supabase.from('vehicles').select('deposit_amount').eq('id', b.vehicle_id).eq('company_id', companyId).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from('booking_payments').select('*').eq('booking_id', bookingId).eq('company_id', companyId).order('created_at'),
@@ -65,7 +65,10 @@ export async function loadPaymentContext(supabase: SupabaseClient, bookingId: st
   ])
   const s = (settings ?? {}) as Record<string, unknown>
   const row = earnings?.rows.find((r) => r.id === bookingId)
-  const locale = LOCALES.includes(String(req?.locale ?? '')) ? String(req!.locale) : 'en'
+  // Audit 2026-12-27: staff-made and imported bookings have no request: the company's guest language
+  // (as the pickup reminder does), then English.
+  const locale = LOCALES.includes(String(req?.locale ?? '')) ? String(req!.locale)
+    : LOCALES.includes(String(s.default_guest_language ?? '')) ? String(s.default_guest_language) : 'en'
   const companyName = String(s.name ?? '').trim() || String(company?.name ?? '')
   const replyTo = String(s.widget_request_email ?? '').trim() || (company?.email as string | null) || null
   return {
@@ -103,7 +106,10 @@ export async function createRequest(supabase: SupabaseClient, bookingId: string,
  * The next request(s) by the company's terms (approval: first / full + an early deposit;
  * balance: the rest + the deposit), created and e-mailed. Nothing when payments are off.
  */
-export async function requestNext(supabase: SupabaseClient, bookingId: string, stage: 'approval' | 'balance', origin: string) {
+/** opts.system: called without a signed-in user (the Stripe webhook, service role): the requests go
+ *  through payment_system_create and are e-mailed as the system, like the payments cron (audit
+ *  2026-12-27: create_payment_request needs a staff login, so the webhook's follow-up never ran). */
+export async function requestNext(supabase: SupabaseClient, bookingId: string, stage: 'approval' | 'balance', origin: string, opts: { system?: boolean } = {}) {
   const ctx = await loadPaymentContext(supabase, bookingId)
   if (!ctx) return { ok: false as const, error: 'not_found', created: [] as PaymentRow[] }
   if (!ctx.terms.enabled) return { ok: true as const, created: [] as PaymentRow[], skipped: 'off' }
@@ -119,6 +125,14 @@ export async function requestNext(supabase: SupabaseClient, bookingId: string, s
   if (ctx.total == null && !plan.length) return { ok: false as const, error: 'no_price', created: [] as PaymentRow[] }
   const created: PaymentRow[] = []
   for (const p of plan) {
+    if (opts.system) {
+      const { data, error } = await supabase.rpc('payment_system_create', {
+        p_company_id: ctx.companyId, p_booking_id: bookingId, p_kind: p.kind, p_amount: p.amount, p_due_date: p.dueDate, p_method: null,
+      })
+      if (error) return { ok: false as const, error: error.message, created }
+      created.push(toPayment(data as Record<string, unknown>))
+      continue
+    }
     const res = await createRequest(supabase, bookingId, p.kind, p.amount, p.dueDate)
     if (!res.ok) return { ok: false as const, error: res.error, created }
     created.push(res.payment)
@@ -129,7 +143,7 @@ export async function requestNext(supabase: SupabaseClient, bookingId: string, s
   if (created.length) {
     const last = created[created.length - 1]
     const fresh = (await loadPaymentContext(supabase, bookingId)) ?? ctx
-    emailed = await emailPaymentRequest(supabase, fresh, fresh.payments.find((x) => x.id === last.id) ?? last, origin)
+    emailed = await emailPaymentRequest(supabase, fresh, fresh.payments.find((x) => x.id === last.id) ?? last, origin, opts.system ? { system: true } : undefined)
   }
   return { ok: true as const, created, emailed }
 }

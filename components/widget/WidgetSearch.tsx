@@ -43,7 +43,8 @@ export default function WidgetSearch({ vehicles, bookings, blocks, companyTimezo
 
   const results = searched ? vehicles.map((v) => {
     const free = stayIsFree(rangesFor(v.id), searched.from, searched.to)
-    const q = pricing ? quote(pricing, { vehicleId: v.id, pickupDate: searched.from, returnDate: searched.to, autoDiscounts: true }) : null
+    // Same price as the form: the returning-guest % too (audit 2026-12-27).
+    const q = pricing ? quote(pricing, { vehicleId: v.id, pickupDate: searched.from, returnDate: searched.to, discountPercent: pricing.rebook?.percent ?? null, autoDiscounts: true }) : null
     const minStay = q && !q.ok && q.reason === 'min_stay' ? q.minNights ?? null : null
     return { v, free: free && (!q || q.ok), total: q?.ok ? q.total : null, minStay }
   }) : []

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
+import { localDay } from '@/lib/vouchers/report'
 import { matchStatement, parseStatement, paymentsCsv, type Match, type OpenPayment } from '@/lib/payments/bankImport'
 
 // Guest payments parts 4 + 5-lite, on Reports (managers and admins):
@@ -33,6 +34,7 @@ export default function PaymentsTools({ today }: { today?: string } = {}) {
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [companyId, setCompanyId] = useState<string | null>(null)
+  const [timeZone, setTimeZone] = useState('UTC')
   const [show, setShow] = useState(false)
   const [month, setMonth] = useState(() => (today ?? new Date().toISOString()).slice(0, 7))
   const [matches, setMatches] = useState<Match[] | null>(null)
@@ -48,11 +50,12 @@ export default function PaymentsTools({ today }: { today?: string } = {}) {
       const { data: profile } = await supabase.from('staff_profiles').select('company_id, role, can_manage').eq('auth_user_id', user.id).maybeSingle()
       if (!alive || !profile?.company_id || (profile.role !== 'admin' && !profile.can_manage)) return
       const [{ data: s }, { count }] = await Promise.all([
-        supabase.from('company_settings').select('payments_enabled').eq('id', profile.company_id).maybeSingle(),
+        supabase.from('company_settings').select('payments_enabled, company_timezone').eq('id', profile.company_id).maybeSingle(),
         supabase.from('booking_payments').select('id', { count: 'exact', head: true }).eq('company_id', profile.company_id),
       ])
       if (!alive) return
       setCompanyId(profile.company_id as string)
+      setTimeZone((s?.company_timezone as string | null) || 'UTC')
       setShow(Boolean(s?.payments_enabled) || (count ?? 0) > 0)
     })()
     return () => { alive = false }
@@ -64,14 +67,17 @@ export default function PaymentsTools({ today }: { today?: string } = {}) {
     if (!companyId || !/^\d{4}-\d{2}$/.test(month)) return
     setBusy(true); setMsg(null)
     const [y, m] = month.split('-').map(Number)
-    const from = `${month}-01`
-    const to = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10)
+    // Audit 2026-12-27: the month is the company's month. Fetch a day either side (UTC), then keep the
+    // payments whose company day is in the month (00:30 on the 1st belongs to the new month).
+    const from = new Date(Date.UTC(y, m - 1, 0)).toISOString().slice(0, 10)
+    const to = new Date(Date.UTC(y, m, 2)).toISOString().slice(0, 10)
     const { data, error } = await supabase.from('booking_payments')
       .select('number, kind, method, amount, paid_amount, currency, paid_at, invoice_status, due_date, bookings(booking_number, customer_name)')
       .eq('company_id', companyId).gt('paid_amount', 0).gte('paid_at', from).lt('paid_at', to).order('paid_at')
     setBusy(false)
     if (error) { setMsg({ ok: false, text: t('failed') }); return }
-    const rows = ((data ?? []) as Row[]).map((r) => ({
+    const inMonth = ((data ?? []) as Row[]).filter((r) => r.paid_at && localDay(String(r.paid_at), timeZone).slice(0, 7) === month)
+    const rows = inMonth.map((r) => ({
       number: String(r.number), bookingNumber: String(r.bookings?.booking_number ?? ''), customer: String(r.bookings?.customer_name ?? ''),
       kind: String(r.kind), method: String(r.method), amount: Number(r.amount), paid: Number(r.paid_amount), currency: String(r.currency),
       paidAt: (r.paid_at as string | null) ?? null, dueDate: (r.due_date as string | null) ?? null,

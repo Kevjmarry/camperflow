@@ -136,7 +136,8 @@ export function autoBalanceDecision(input: {
   if (!terms.enabled || terms.ownInvoice || !terms.autoBalance) return 'skip'
   const lead = daysBetween(today, pickup)
   if (lead < 0 || lead > terms.balanceDueDays) return 'skip'
-  const live = input.existing.filter((p) => p.status !== 'cancelled' && p.kind !== 'deposit')
+  // A redeemed voucher is not a request anyone started (audit 2026-12-27): it doesn't count here.
+  const live = input.existing.filter((p) => p.status !== 'cancelled' && p.kind !== 'deposit' && p.kind !== 'voucher')
   if (!live.length) return 'skip' // never requested: the manager starts it from the booking
   if (live.some((p) => p.kind === 'balance' || p.kind === 'full')) return 'skip'
   if (live.some((p) => p.status === 'requested' || p.status === 'partly_paid')) return 'manager'

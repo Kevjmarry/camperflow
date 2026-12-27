@@ -148,15 +148,23 @@ async function execute(sb: SupabaseClient, a: GuestAction, replay: boolean): Pro
   }
 }
 
+// Audit 2026-12-27: a call that timed out may still finish (slow upload). It is remembered here and
+// the outbox waits for it before replaying, so a report or feedback is never sent twice.
+let inFlight: { createdAt: number; done: Promise<Exec | null> } | null = null;
+
 /** Runs an action; with no signal (or no answer) it is kept on the phone. Network = the server can't be reached. */
 async function attempt(sb: SupabaseClient, a: GuestAction, replay: boolean): Promise<Exec & { network: boolean }> {
   const limit = a.files.length > 0 ? 90_000 : 20_000;
   try {
+    const run = execute(sb, a, replay);
     const r = await Promise.race([
-      execute(sb, a, replay),
+      run,
       new Promise<null>((res) => setTimeout(() => res(null), limit)),
     ]);
-    if (r === null) return { ok: false, error: 'timeout', network: true };
+    if (r === null) {
+      inFlight = { createdAt: a.createdAt, done: run.catch(() => null) };
+      return { ok: false, error: 'timeout', network: true };
+    }
     if (r.ok) return { ...r, network: false };
     return { ...r, network: !(await reachable()) };
   } catch {
@@ -194,8 +202,18 @@ async function doFlush(sb: SupabaseClient) {
     for (;;) {
       const next = state.actions[0];
       if (!next || next.seq === undefined) return;
+      if (inFlight) {
+        // The earlier, timed-out call for this action ended meanwhile: done = nothing to replay.
+        const late = inFlight;
+        const res = await Promise.race([late.done, new Promise<null>((r) => setTimeout(() => r(null), 180_000))]);
+        if (inFlight === late) inFlight = null;
+        if (res?.ok && late.createdAt === next.createdAt) { await remove(next.seq); continue; }
+      }
       const r = await attempt(sb, next, true);
       if (!r.ok && r.network) return;
+      // Photo tickets are capped per hour (130) and an upload can fail on a weak signal: try again
+      // later instead of dropping the report (an out-of-hours return must not be lost).
+      if (!r.ok && (r.error === 'too_many' || r.error === 'upload')) return;
       if (!r.ok) {
         console.error('[guest outbox] refused by the server, dropped', next.kind, r.error);
         emit({ failed: state.failed + 1 });

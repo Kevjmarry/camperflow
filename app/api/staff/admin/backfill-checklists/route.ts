@@ -10,7 +10,7 @@ async function resolveAdmin() {
   const { data: staffProfile, error: profileError } = await supabase
     .from('staff_profiles')
     .select('company_id, role')
-    .eq('auth_user_id', user.id)
+    .eq('auth_user_id', user.id).eq('active', true) /* switched-off staff can't use this (audit 2026-12-27) */
     .single();
 
   if (profileError || !staffProfile) return { error: 'Staff profile not found', status: 403 as const };

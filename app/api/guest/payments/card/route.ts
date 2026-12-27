@@ -50,7 +50,12 @@ export async function POST(request: NextRequest) {
       client_reference_id: c.payment_id,
       success_url: back('&card=paid'),
       cancel_url: back('&card=cancelled'),
-    }, { stripeAccount: c.account })
+    }, {
+      stripeAccount: c.account,
+      // Audit 2026-12-27: a second click or a second tab within 24 h gets the same Checkout page,
+      // so one request can't be paid twice by card (a changed amount or language makes a new one).
+      idempotencyKey: `cf-card:${c.payment_id}:${Math.round(Number(c.amount) * 100)}:${locale}`,
+    })
     if (!session.url) throw new Error('no session url')
     return NextResponse.redirect(session.url, 303)
   } catch (e) {

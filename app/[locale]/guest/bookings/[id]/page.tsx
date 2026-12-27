@@ -464,7 +464,8 @@ try{
             <div>
               <h2 style={{ margin: 0 }}>{tCheckin("cardTitle")}</h2>
               <p data-testid="guest-checkin-status" style={{ margin: "var(--space-2) 0 0", color: "rgb(var(--text-secondary))" }}>
-                {checkin.locked ? tCheckin("cardVerified") : checkin.submitted_at ? tCheckin("cardDone") : tCheckin("cardTodo")}
+                {/* Audit 2026-12-27: "checked by our staff" only when staff checked them (230 lock_reason). */}
+                {checkin.locked ? ((checkin as { lock_reason?: string | null }).lock_reason && (checkin as { lock_reason?: string | null }).lock_reason !== "verified" ? tCheckin("cardClosed") : tCheckin("cardVerified")) : checkin.submitted_at ? tCheckin("cardDone") : tCheckin("cardTodo")}
               </p>
             </div>
             <Link href={checkinPath(locale, code, token)} className="btn btn-primary" data-testid="guest-checkin-link">

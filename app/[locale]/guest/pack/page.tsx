@@ -5,6 +5,7 @@ import { guestTextFiller } from "@/lib/guest/guestTextFill";
 import PrintButton from "@/components/guest/PrintButton";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { guestCompanyContacts } from "@/lib/guest/companyContacts";
 
 // Guest portal PR 6a: the trip pack. Everything the company wrote for this trip on one page, laid
 // out for printing or "Save as PDF", so guests have it without signal. No service-worker cache.
@@ -52,9 +53,8 @@ export default async function GuestPackPage({ params, searchParams }: PageProps)
 
   const [{ data: settings }, { data: emergencyRaw }, { data: reportsRaw }] = await Promise.all([
     supabase.from("company_settings").select(`${PACK_SELECT}, company_timezone`).eq("id", booking.company_id).maybeSingle(),
-    supabase.from("companies")
-      .select("emergency_accident_phone_primary, emergency_accident_phone_secondary, emergency_breakdown_phone_primary, emergency_breakdown_phone_secondary")
-      .eq("id", booking.company_id).maybeSingle<Emergency>(),
+    // Audit 2026-12-27: phones come with the booking's secret token (migration 230), no longer public.
+    guestCompanyContacts(supabase, booking.company_id, code, token).then((data) => ({ data: data as Emergency | null })),
     token ? supabase.rpc("get_guest_reports", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
   ]);
   const pack = tripPack(settings as Record<string, unknown> | null, locale);

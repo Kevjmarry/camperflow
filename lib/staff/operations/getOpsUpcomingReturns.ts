@@ -100,10 +100,14 @@ export async function getOpsUpcomingReturns(): Promise<OpsUpcomingReturnsResult>
   const companyTimezone: string = (companySettings as any)?.company_timezone ?? 'UTC'
   const dateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: companyTimezone, year: 'numeric', month: '2-digit', day: '2-digit' })
 
+  // Audit 2026-12-27: "today" is the company's day. The server runs UTC, so fetch from a day before
+  // and keep the returns whose company date is today or later (00:30 local = 23:30 UTC yesterday).
+  const localToday = dateFmt.format(new Date(today))
   const startOfToday = new Date(today)
-  startOfToday.setHours(0, 0, 0, 0)
+  startOfToday.setUTCHours(0, 0, 0, 0)
+  startOfToday.setUTCDate(startOfToday.getUTCDate() - 1)
 
-  const { data, error } = await supabase
+  const { data: fetched, error } = await supabase
     .from('ops_bookings')
     .select('id, booking_number, customer_name, pickup_at, return_at, vehicle_name, vehicle_id, vehicle_blocked')
     .eq('company_id', companyId)
@@ -113,8 +117,9 @@ export async function getOpsUpcomingReturns(): Promise<OpsUpcomingReturnsResult>
     .limit(20)
 
   if (error) throw error
+  const data = (fetched ?? []).filter((b) => !b.return_at || dateFmt.format(new Date(b.return_at)) >= localToday)
 
-  const bookingIds = (data ?? []).map((b) => b.id)
+  const bookingIds = data.map((b) => b.id)
 
   const { data: completedReturnChecklists } = bookingIds.length
     ? await supabase

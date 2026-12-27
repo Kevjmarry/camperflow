@@ -41,6 +41,7 @@ export default function RequestsPage() {
   const [tab, setTab] = useState<Tab>("pending");
   const [requests, setRequests] = useState<RequestRow[]>([]);
   const [vehicles, setVehicles] = useState<{ id: string; name: string; registration: string | null }[]>([]);
+  const [stayVehicles, setStayVehicles] = useState<{ id: string; name: string; registration: string | null }[]>([]);
   const [catalog, setCatalog] = useState<ExtraCatalogItem[]>([]);
   const [currency, setCurrency] = useState("EUR");
   const [holdHours, setHoldHours] = useState(48); // company hold time (215)
@@ -70,7 +71,7 @@ export default function RequestsPage() {
     const [reqRes, vehRes, setRes, pricingData, dncRes, famRes, stayRes] = await Promise.all([
       supabase.from("booking_requests").select("*, terms_acceptances(accepted_at, emailed_at, legal_documents(version, locale, title)), rebook_booking:bookings!rebook_booking_id(booking_number), voucher:vouchers!voucher_id(number), pickup_site:company_locations!pickup_location_id(name), return_site:company_locations!return_location_id(name), discount:discounts!discount_id(season_ids)").eq("company_id", company.id).order("created_at", { ascending: false }).limit(300),
       supabase.from("vehicles").select("id, name, registration").eq("company_id", company.id),
-      supabase.from("company_settings").select("extras_catalog, booking_currency, request_hold_hours").eq("id", company.id).maybeSingle(),
+      supabase.from("company_settings").select("extras_catalog, booking_currency, request_hold_hours, widget_vehicle_ids").eq("id", company.id).maybeSingle(),
       loadPricingData(supabase, company.id),
       // Kevin #7: clients a manager flagged "don't rent / don't contact" (migration 145).
       supabase.from("customers").select("email, phone, do_not_contact_reason").eq("company_id", company.id).not("do_not_contact_at", "is", null),
@@ -80,6 +81,10 @@ export default function RequestsPage() {
     if (reqRes.error) setError(reqRes.error.message);
     setRequests((reqRes.data ?? []) as RequestRow[]);
     setVehicles(vehRes.data ?? []);
+    // Audit 2026-12-27: a short-stay link works only for a van the widget lists (its prices and the
+    // request check are the widget's); none chosen = every van.
+    const listed = ((setRes.data as { widget_vehicle_ids?: string[] | null } | null)?.widget_vehicle_ids ?? []) as string[];
+    setStayVehicles(listed.length ? (vehRes.data ?? []).filter((v) => listed.includes(v.id)) : (vehRes.data ?? []));
     setCatalog(((setRes.data?.extras_catalog ?? []) as ExtraCatalogItem[]) || []);
     setCurrency(setRes.data?.booking_currency ?? "EUR");
     setHoldHours(cleanHoldHours((setRes.data as { request_hold_hours?: number } | null)?.request_hold_hours));
@@ -139,7 +144,7 @@ export default function RequestsPage() {
 
             {/* Short-stay links (migration 213): one guest, set dates below the minimum stay. */}
             {company?.id && onlineBooking !== false && (
-              <StayLinks companyId={company.id} isAdmin={isAdmin} vehicles={vehicles} pricing={pricing} locale={locale} />
+              <StayLinks companyId={company.id} isAdmin={isAdmin} vehicles={stayVehicles} pricing={pricing} locale={locale} />
             )}
 
             <div role="tablist" style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>

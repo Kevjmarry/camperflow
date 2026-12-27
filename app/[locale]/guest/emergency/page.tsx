@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import GuestSignOutButton from "@/components/guest/GuestSignOutButton";
 import { MarkdownContent } from "@/components/guest/MarkdownContent";
 import { insuranceSummary } from "@/lib/guest/tripInfo";
+import { guestCompanyContacts } from "@/lib/guest/companyContacts";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -187,14 +188,14 @@ export default async function EmergencyPage({ params, searchParams }: PageProps)
     .maybeSingle<GuestBooking>();
 
   if (booking?.company_id) {
-    const { data } = await supabase
-      .from("companies")
-      .select(
-        "emergency_accident_phone_primary, emergency_accident_phone_secondary, emergency_breakdown_phone_primary, emergency_breakdown_phone_secondary"
-      )
-      .eq("id", booking.company_id)
-      .maybeSingle<CompanyEmergency>();
-    if (data) emergency = data;
+    // Audit 2026-12-27: phones come with the booking's secret token (migration 230), no longer public.
+    const data = await guestCompanyContacts(supabase, booking.company_id, code, token);
+    if (data) emergency = {
+      emergency_accident_phone_primary: data.emergency_accident_phone_primary,
+      emergency_accident_phone_secondary: data.emergency_accident_phone_secondary,
+      emergency_breakdown_phone_primary: data.emergency_breakdown_phone_primary,
+      emergency_breakdown_phone_secondary: data.emergency_breakdown_phone_secondary,
+    };
   }
 
   // Guest portal PR 2: the company's insurance summary (Guest content page), hidden when empty.

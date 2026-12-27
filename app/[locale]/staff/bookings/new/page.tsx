@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, FormEvent } from "react";
+import { useState, useEffect, useRef, FormEvent } from "react";
 import type { ExtrasData } from "@/components/bookings/BookingEditForm";
 import { EMPTY_EXTRAS } from "@/components/bookings/BookingEditForm";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
@@ -329,7 +329,16 @@ export default function NewBookingPage() {
     });
   };
 
+  // Audit 2026-12-27: a double tap must not create two bookings (the button only disables after
+  // the availability check). One submit at a time.
+  const submittingRef = useRef(false);
   const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    try { await submitBooking(e); } finally { submittingRef.current = false; }
+  };
+  const submitBooking = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
 
