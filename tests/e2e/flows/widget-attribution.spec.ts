@@ -86,7 +86,8 @@ test('switch on: the request keeps the cleaned source, and staff see it', async 
   expect(await sendRequest(page, 2)).toEqual({ gclid: 'TeSt-Gclid_123', utm_source: 'google', utm_campaign: 'summer' });
 
   await page.goto(`/${LOCALE}/staff/requests`);
-  const card = page.locator('div', { hasText: `${GUEST}-2` }).filter({ has: page.getByTestId('request-source') }).last();
+  // The request's own card (the demo story's requests carry sources too, 2026-12-27).
+  const card = page.locator('[data-testid^="request-card-"]', { hasText: `${GUEST}-2` });
   await expect(card.getByTestId('request-source')).toHaveText('Google Ads · summer', { timeout: 60_000 });
 });
 

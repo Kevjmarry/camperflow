@@ -238,7 +238,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         <div>
           <div style={{ fontWeight: 600, fontSize: "16px", color: "rgb(var(--text))" }}>{req.guest_name}</div>
           <div style={{ ...muted, fontSize: "13px" }}>
-            <a href={`mailto:${req.guest_email}`}>{req.guest_email}</a>{req.guest_phone ? ` · ${req.guest_phone}` : ""} · {req.locale.toUpperCase()}
+            <a href={`mailto:${req.guest_email}`} style={{ textDecoration: "underline" }}>{req.guest_email}</a>{req.guest_phone ? ` · ${req.guest_phone}` : ""} · {req.locale.toUpperCase()}
           </div>
           {/* 216: WhatsApp answer from the widget: a chat button, or a note to e-mail / call instead. */}
           {req.guest_whatsapp === true && whatsappLink(req.guest_phone) && (
