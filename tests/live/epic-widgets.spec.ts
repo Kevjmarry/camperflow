@@ -182,13 +182,15 @@ test('VIP and "Starlink bez limitu": offered with VIP + Starlink in March, not o
   // March 2027 (Nízka sezóna).
   test.skip(!(await datesIn(w, 3)), 'no free week in March 2027 on the Ducato');
   const unlimited = w.getByTestId(`extra-row-${STARLINK_UNLIMITED}`);
-  await expect(unlimited, 'offered in March').toBeVisible({ timeout: 30_000 });
-  await expect(unlimited).toHaveAttribute('data-blocked', 'true'); // needs Starlink: not without VIP
+  // Kevin 2026-12-26 (#225): it needs Starlink, which only VIP has, so it is not listed until VIP is chosen.
+  await expect(w.getByTestId(`package-${VIP}`)).toBeVisible({ timeout: 30_000 });
+  await expect(unlimited, 'hidden without VIP').toHaveCount(0);
   const totalNoVip = await w.getByTestId('quote-total').first().textContent();
 
   await w.getByTestId(`package-${VIP}`).check();
   const take = w.getByTestId(`package-take-${STARLINK}`);
   if (await take.count()) await take.check();
+  await expect(unlimited, 'offered in March with VIP + Starlink').toBeVisible({ timeout: 30_000 });
   await expect(unlimited).toHaveAttribute('data-blocked', 'false', { timeout: 15_000 });
   await expect(w.getByTestId('quote-total').first()).not.toHaveText(totalNoVip ?? '', { timeout: 15_000 }); // VIP priced
   const withVip = await w.getByTestId('quote-total').first().textContent();
