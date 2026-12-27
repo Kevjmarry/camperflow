@@ -384,6 +384,12 @@ export default function StaffMemberPage() {
       return;
     }
 
+    // Launch security (226): switching yourself off ends your own access at once.
+    if (!newActiveState && isViewingOwnProfile) {
+      setDeleteError(t('deactivateSelfNotAllowed'));
+      return;
+    }
+
     const confirmMessage = newActiveState
       ? t('reactivateConfirm')
       : t('confirmDeactivate');
@@ -609,8 +615,9 @@ export default function StaffMemberPage() {
                   >
                     {t('edit')}
                   </button>
-                  {member.active ? (
+                  {member.active ? (isViewingOwnProfile ? null : (
                     <button
+                      data-testid="team-member-deactivate"
                       onClick={() => handleToggleActive(false)}
                       disabled={isTogglingActive}
                       style={{
@@ -626,7 +633,7 @@ export default function StaffMemberPage() {
                     >
                       {isTogglingActive ? t('deactivating') : t('deactivate')}
                     </button>
-                  ) : (
+                  )) : (
                     <button
                       onClick={() => handleToggleActive(true)}
                       disabled={isTogglingActive}

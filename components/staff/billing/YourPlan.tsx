@@ -39,6 +39,7 @@ export default function YourPlan() {
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null)
   const [notice, setNotice] = useState<'activating' | 'activated' | 'cancelled' | 'updating' | 'updated' | null>(null)
   const [reload, setReload] = useState(0)
   const [demo, setDemo] = useState(false)
@@ -134,19 +135,19 @@ export default function YourPlan() {
   const paying = isPaying(status.subscription_status)
   const keepsTrial = !paying && status.state === 'trial' && daysLeft(status.trial_ends_at) > 2
   const submit = async () => {
-    setBusy(true); setError(null)
+    setBusy(true); setError(null); setInvoiceUrl(null)
     try {
       const res = await fetch(paying ? '/api/billing/change' : '/api/billing/checkout', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ plan, addons: pick, interval, locale }),
       })
-      const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string }
-      if (!res.ok) { setError(json.error ?? 'failed'); setBusy(false); return }
+      const json = (await res.json().catch(() => ({}))) as { url?: string; error?: string; invoice_url?: string | null }
+      if (!res.ok) { setError(json.error ?? 'failed'); setInvoiceUrl(json.invoice_url ?? null); setBusy(false); return }
       if (json.url) { window.location.assign(json.url); return }
       setNotice('updated'); setBusy(false); setReload((n) => n + 1)
     } catch { setError('failed'); setBusy(false) }
   }
-  const errorText = (code: string) => (['exempt', 'prices_missing', 'prices_missing_yearly', 'already_subscribed', 'no_subscription', 'managers_only'].includes(code) ? t(`errors.${code}`) : t('errors.failed'))
+  const errorText = (code: string) => (['exempt', 'prices_missing', 'prices_missing_yearly', 'already_subscribed', 'no_subscription', 'managers_only', 'payment_failed'].includes(code) ? t(`errors.${code}`) : t('errors.failed'))
 
   return (
     <section data-testid="your-plan" data-state={status.state} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
@@ -234,7 +235,7 @@ export default function YourPlan() {
               {busy ? t('working') : paying ? t('update') : t('choose')}
             </button>
           </div>
-          {error && <p role="alert" data-testid="your-plan-error" data-error={error} style={{ ...muted, color: 'rgb(var(--danger))' }}>{errorText(error)}</p>}
+          {error && <p role="alert" data-testid="your-plan-error" data-error={error} style={{ ...muted, color: 'rgb(var(--danger))' }}>{errorText(error)}{invoiceUrl && <> <a href={invoiceUrl} target="_blank" rel="noopener noreferrer" data-testid="your-plan-invoice-link">{t('payInvoice')}</a></>}</p>}
           <p style={muted} data-testid="your-plan-pay-note">{demo ? t('demo.noPayment') : paying ? t('updateNote') : keepsTrial ? t('keepTrial', { date: date(status.trial_ends_at) }) : t('payNow')}</p>
         </div>
       )}

@@ -7,7 +7,7 @@ import { isUuid } from '@/lib/contracts/signing'
 import { loadPricingData } from '@/lib/booking/loadPricing'
 import { chargeBookable, localName, quote } from '@/lib/booking/pricing'
 import { loadLines } from '@/lib/booking/bookingExtras'
-import { bookingTotal } from '@/lib/finance/bookingTotal'
+import { REQUEST_QUOTE_COLUMNS, bookingTotal, importedTotalOf, requestQuoteInput, type RequestQuoteRow } from '@/lib/finance/bookingTotal'
 import { DRIVER_RULE_COLUMNS, blocksHandover, checkDriver, effectiveRules, hasRules, pickupDate } from '@/lib/booking/driverEligibility'
 import { siteLabel } from '@/lib/locations/locations'
 
@@ -40,6 +40,7 @@ interface Ctx {
     agreed_price: number | string | null
     discount_type: string | null; discount_value: number | string | null; discount_note: string | null
     one_way_fee?: number | string | null
+    source_type?: string | null; import_total?: unknown
   }
   variant: 'individual' | 'company'
   renter: Record<string, unknown> | null
@@ -60,7 +61,7 @@ async function context(id: string): Promise<Ctx | NextResponse> {
 
   const [{ data: booking }, { data: renter }, { data: settings }] = await Promise.all([
     supabase.from('bookings')
-      .select('id, booking_number, status, pickup_at, return_at, vehicle_id, customer_name, customer_email, customer_phone, staff_metadata, agreed_price, discount_type, discount_value, discount_note, one_way_fee, pickup_site:company_locations!pickup_location_id(name, address), return_site:company_locations!return_location_id(name, address)')
+      .select('id, booking_number, status, pickup_at, return_at, vehicle_id, customer_name, customer_email, customer_phone, staff_metadata, agreed_price, discount_type, discount_value, discount_note, one_way_fee, source_type, import_total:source_metadata->raw->>total, pickup_site:company_locations!pickup_location_id(name, address), return_site:company_locations!return_location_id(name, address)')
       .eq('id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('booking_renters').select('*').eq('booking_id', id).eq('company_id', companyId).maybeSingle(),
     supabase.from('company_settings')
@@ -207,6 +208,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
 /** Builds the contract source from the booking and fills in the standard values. */
 const DISCOUNT_LABEL: Record<string, string> = { en: 'Discount', de: 'Rabatt', sk: 'Zľava', pl: 'Rabat', cs: 'Sleva' }
+const ADJUSTMENT_LABEL: Record<string, string> = { en: 'Price adjustment', de: 'Preisanpassung', sk: 'Úprava ceny', pl: 'Korekta ceny', cs: 'Úprava ceny' }
 const ONE_WAY_LABEL: Record<string, string> = { en: 'One-way', de: 'Einweg', sk: 'Jednosmerný prenájom', pl: 'W jedną stronę', cs: 'Jednosměrný pronájem' }
 
 async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unknown> | null): Promise<ContractValues> {
@@ -227,8 +229,10 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     supabase.rpc('booking_equipment_items', { p_booking_id: booking.id }),
     supabase.from('companies').select('name, address, email, registration_id, vat_id').eq('id', companyId).maybeSingle(),
   ])
-  // Booked extras saved on the booking (migration 114) replace the request's extras.
-  const pricing = req || saved.length ? await loadPricingData(supabase, companyId) : null
+  // Booked extras saved on the booking (migration 114) replace the request's extras. Today's price
+  // list is loaded for every booking with a van and dates, so a phone booking without an agreed
+  // price gets the same price-list total as the pro forma and Earnings (lib/finance/bookingTotal.ts).
+  const pricing = booking.vehicle_id && booking.pickup_at && booking.return_at ? await loadPricingData(supabase, companyId) : null
   const codeOf = new Map((coded ?? []).map((c) => [c.id as string, c.contract_code as string]))
   // Migration 202: coded charges that could be booked for this van and these dates
   // ({{if:extra.CODE.available}}): active, not off for the van, stay length, pickup season.
@@ -245,86 +249,90 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
 
   // What was booked: the request's extras and package, priced with the shared calculator.
   const lines: ContractLine[] = []
-  let total: number | null = null
-  if ((req || saved.length) && pricing && booking.vehicle_id && booking.pickup_at && booking.return_at) {
-    const day = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone })
-    // Guests and package choices (migration 112) live on the request itself.
-    const [{ data: guests }, { data: extraRows }] = await Promise.all([
-      typeof req?.request_id === 'string'
-        ? supabase.from('booking_requests').select('adults, children, package_skip')
-            .eq('id', req.request_id).eq('company_id', companyId).maybeSingle()
-        : Promise.resolve({ data: null }),
-      supabase.from('extras').select('id, name, name_i18n').eq('company_id', companyId),
-    ])
+  const savedLinesTotal = saved.length ? saved.reduce((a, l) => a + l.amount, 0) : null
+  // Guests, package choices (migration 112) and the request's saved discount live on the request itself.
+  const { data: guests } = typeof req?.request_id === 'string'
+    ? await supabase.from('booking_requests').select(REQUEST_QUOTE_COLUMNS)
+        .eq('id', req.request_id).eq('company_id', companyId).maybeSingle()
+    : { data: null }
+  const guestRow = guests as RequestQuoteRow
+  const day = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone })
+  const q = pricing && booking.vehicle_id && booking.pickup_at && booking.return_at
+    ? quote(pricing, {
+        vehicleId: booking.vehicle_id,
+        pickupDate: day(booking.pickup_at),
+        returnDate: day(booking.return_at),
+        extras: saved.length ? {} : (req?.extras ?? {}) as Record<string, number>,
+        packageId: saved.length ? null : (req?.package_id as string | null) ?? null,
+        ...requestQuoteInput(guestRow),
+      })
+    : null
+  // The total: one rule with the finance reports, pro forma and balance (lib/finance/bookingTotal.ts):
+  // agreed price → confirmed request price → rental + saved lines → import file total → today's
+  // price list. Never the request's own estimate: a caller can send any number there.
+  const rentalLine = q?.ok ? q.lines.find((l) => l.kind === 'rental') : undefined
+  const worth = bookingTotal({
+    agreedPrice: booking.agreed_price,
+    confirmedPrice: req?.final_price,
+    savedLinesTotal,
+    rental: rentalLine?.amount ?? null,
+    calculated: q?.ok ? q.total : null,
+    importedTotal: importedTotalOf(booking.source_type, booking.import_total),
+    manualDiscount: booking.discount_type ? { type: booking.discount_type, value: booking.discount_value } : null,
+    oneWayFee: booking.one_way_fee,
+  })
+  const total: number | null = worth.amount
+  const discountLabel = DISCOUNT_LABEL[locale] ?? DISCOUNT_LABEL.en
+  if (q?.ok && pricing) {
+    const { data: extraRows } = await supabase.from('extras').select('id, name, name_i18n').eq('company_id', companyId)
     const extraName = (id: string | undefined) => {
       const x = (extraRows ?? []).find((e) => e.id === id)
       return (x && (localName(x.name_i18n, locale) || x.name)) || id || ''
     }
-    const q = quote(pricing, {
-      vehicleId: booking.vehicle_id,
-      pickupDate: day(booking.pickup_at),
-      returnDate: day(booking.return_at),
-      extras: saved.length ? {} : (req?.extras ?? {}) as Record<string, number>,
-      packageId: saved.length ? null : (req?.package_id as string | null) ?? null,
-      adults: guests?.adults ?? null,
-      children: guests?.children ?? null,
-      packageSkip: (guests?.package_skip ?? []) as string[],
-    })
-    if (q.ok) {
-      for (const l of q.lines) {
-        if (l.kind === 'discount' || l.kind === 'one_way') continue // one-way (194): shown with the sites; discount not requested here (no discountPercent); the agreed total below is what counts
-        if (saved.length && l.kind !== 'rental') continue
-        const charge = l.chargeId ? pricing.charges.find((c) => c.id === l.chargeId) : undefined
-        // A package part's extension (e.g. Starlink after the included nights) belongs to the package.
-        if (l.kind === 'extension') {
-          lines.push({ kind: 'package', code: null, name: `${extraName(l.catalogExtraId)} +${l.extraUnits ?? 0}`, qty: l.quantity, amount: l.amount })
-          continue
+    // The request's discount (code, returning guest) is part of a confirmed or price-list total.
+    const requestDiscount = worth.source === 'confirmed' || worth.source === 'calculated'
+    for (const l of q.lines) {
+      if (l.kind === 'one_way') continue // one-way (194): shown with the sites below
+      if (l.kind === 'discount') {
+        if (requestDiscount && l.amount < 0) {
+          const name = guestRow?.discount_name ? `${discountLabel}: ${guestRow.discount_name}` : discountLabel
+          lines.push({ kind: 'discount', code: null, name, qty: 1, amount: l.amount })
         }
-        lines.push({
-          kind: l.kind,
-          code: l.chargeId ? codeOf.get(l.chargeId) ?? null : null,
-          name: l.kind === 'rental' ? '' : l.kind === 'extra' ? extraName(l.catalogExtraId) : localName(charge?.name_i18n ?? l.name, locale) || charge?.catalog_extra_id || '',
-          qty: l.kind === 'extra' ? l.quantity + (l.included ?? 0) : l.quantity,
-          amount: l.amount,
-        })
+        continue
       }
-    }
-    for (const l of saved) {
-      const name = localName(l.name_i18n, locale) || l.catalog_extra_id || ''
+      if (saved.length && l.kind !== 'rental') continue
+      const charge = l.chargeId ? pricing.charges.find((c) => c.id === l.chargeId) : undefined
+      // A package part's extension (e.g. Starlink after the included nights) belongs to the package.
       if (l.kind === 'extension') {
-        lines.push({ kind: 'package', code: null, name: `${name} +${l.extra_units ?? 0}`, qty: l.quantity, amount: l.amount })
+        lines.push({ kind: 'package', code: null, name: `${extraName(l.catalogExtraId)} +${l.extraUnits ?? 0}`, qty: l.quantity, amount: l.amount })
         continue
       }
       lines.push({
         kind: l.kind,
-        code: l.charge_id ? codeOf.get(l.charge_id) ?? null : null,
-        name,
-        qty: l.kind === 'extra' ? l.quantity + l.included_quantity : l.quantity,
+        code: l.chargeId ? codeOf.get(l.chargeId) ?? null : null,
+        name: l.kind === 'rental' ? '' : l.kind === 'extra' ? extraName(l.catalogExtraId) : localName(charge?.name_i18n ?? l.name, locale) || charge?.catalog_extra_id || '',
+        qty: l.kind === 'extra' ? l.quantity + (l.included ?? 0) : l.quantity,
         amount: l.amount,
       })
     }
-    // The total: a price agreed when the request was confirmed; with saved lines and no agreed
-    // price, the rental plus the saved lines; otherwise today's price from the calculator. Never
-    // the request's own estimate: a caller can send any number there.
-    // One rule with the finance reports (lib/finance/bookingTotal.ts); the agreed price (157) wins.
-    const rental = q.ok ? q.lines.find((l) => l.kind === 'rental') : undefined
-    const worth = bookingTotal({
-      agreedPrice: booking.agreed_price,
-      confirmedPrice: req?.final_price,
-      savedLinesTotal: saved.length ? saved.reduce((a, l) => a + l.amount, 0) : null,
-      rental: rental?.amount ?? null,
-      calculated: q.ok ? q.total : null,
-      manualDiscount: booking.discount_type ? { type: booking.discount_type, value: booking.discount_value } : null,
-      oneWayFee: booking.one_way_fee,
-    })
-    total = worth.amount
-    // Manual booking discount (174): a line when it counted in the total.
-    if (worth.discount && worth.discount > 0) {
-      const label = DISCOUNT_LABEL[locale] ?? DISCOUNT_LABEL.en
-      lines.push({ kind: 'discount', code: null, name: booking.discount_note ? `${label}: ${booking.discount_note}` : label, qty: 1, amount: -worth.discount })
+  }
+  for (const l of saved) {
+    const name = localName(l.name_i18n, locale) || l.catalog_extra_id || ''
+    if (l.kind === 'extension') {
+      lines.push({ kind: 'package', code: null, name: `${name} +${l.extra_units ?? 0}`, qty: l.quantity, amount: l.amount })
+      continue
     }
-  } else {
-    total = bookingTotal({ agreedPrice: booking.agreed_price }).amount
+    lines.push({
+      kind: l.kind,
+      code: l.charge_id ? codeOf.get(l.charge_id) ?? null : null,
+      name,
+      qty: l.kind === 'extra' ? l.quantity + l.included_quantity : l.quantity,
+      amount: l.amount,
+    })
+  }
+  // Manual booking discount (174): a line when it counted in the total.
+  if (worth.discount && worth.discount > 0) {
+    lines.push({ kind: 'discount', code: null, name: booking.discount_note ? `${discountLabel}: ${booking.discount_note}` : discountLabel, qty: 1, amount: -worth.discount })
   }
   // One-way fee (194/195): its own line, "One-way: A → B"; the total above already counts it.
   const oneWayFee = Number(booking.one_way_fee)
@@ -333,6 +341,15 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     const sites = [siteName('pickup_site'), siteName('return_site')].filter(Boolean).join(' → ')
     const label = ONE_WAY_LABEL[locale] ?? ONE_WAY_LABEL.en
     lines.push({ kind: 'one_way', code: null, name: sites ? `${label}: ${sites}` : label, qty: 1, amount: Math.round(oneWayFee * 100) / 100 })
+  }
+  // The listed lines always add up to the total: when the total is an agreed / confirmed / imported
+  // price that differs from today's lines (staff-edited price, price list changed since), the
+  // difference is its own line, "Discount" when the total is lower, "Price adjustment" when higher.
+  if (total != null && lines.some((l) => l.kind === 'rental')) {
+    const diff = Math.round((total - lines.reduce((a, l) => a + l.amount, 0)) * 100) / 100
+    if (Math.abs(diff) >= 0.01) {
+      lines.push({ kind: 'discount', code: null, name: diff < 0 ? discountLabel : (ADJUSTMENT_LABEL[locale] ?? ADJUSTMENT_LABEL.en), qty: 1, amount: diff })
+    }
   }
 
   // Terms: the version the guest accepted with the request, else the current one.

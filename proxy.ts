@@ -84,13 +84,20 @@ export async function proxy(request: NextRequest) {
   } else if (user && staffArea) {
     const { data: staffProfile } = await supabase
       .from("staff_profiles")
-      .select("role")
+      .select("role, active")
       .eq("auth_user_id", user.id)
       .maybeSingle();
 
     isStaff =
       staffProfile !== null &&
+      staffProfile.active === true &&
       (staffProfile.role === "staff" || staffProfile.role === "admin");
+
+    // Launch security (226): a member switched off on the Team page is signed out on their next
+    // staff page (ends their login's refresh tokens; the database already refuses them).
+    if (staffProfile && staffProfile.active !== true) {
+      await supabase.auth.signOut().catch(() => undefined);
+    }
   }
 
   // A redirect must carry the cookies Supabase set or cleared above: when a stale login's refresh

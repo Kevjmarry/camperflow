@@ -568,8 +568,10 @@ export default function EditVehiclePage({
       if (updateError) throw updateError;
       router.push(`/${locale}/staff/vehicles`);
       router.refresh();
-    } catch {
-      setError(t("saveFailed"));
+    } catch (err) {
+      // Migration 225: making a van active again past the plan's van limit is refused.
+      const e = err as { hint?: string; message?: string } | null;
+      setError(e?.hint === "vehicle_limit" || e?.message?.startsWith("vehicle_limit") ? t("vehicleLimitReached") : t("saveFailed"));
     } finally {
       setSaving(false);
     }

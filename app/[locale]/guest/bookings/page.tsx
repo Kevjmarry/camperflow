@@ -1,23 +1,27 @@
 'use client'
 
-import { useEffect } from 'react'
+import { use, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { guestTokenQuery, readGuestToken } from '@/lib/guest/guestAccess'
 
 interface PageProps {
-  params: { locale: string }
+  params: Promise<{ locale: string }>
 }
 
 export default function GuestBookingsPage({ params }: PageProps) {
+  const { locale } = use(params) // Next 16: params is a promise
   const t = useTranslations('guestBookings')
   const searchParams = useSearchParams()
   const code = searchParams.get('code')
+  // The secret token goes along, or the booking page cannot open the booking.
+  const token = readGuestToken(searchParams.get('token') ?? undefined)
 
   useEffect(() => {
     if (code) {
-      window.location.href = `/${params.locale}/guest/bookings/${code}`
+      window.location.href = `/${locale}/guest/bookings/${encodeURIComponent(code)}${guestTokenQuery(token)}`
     }
-  }, [code, params.locale])
+  }, [code, token, locale])
 
   if (code) {
     return (

@@ -51,27 +51,89 @@ export interface SubscriptionAccess {
   interval: BillingInterval
 }
 
-/** What a subscription's items give: the plan (by lookup key, or a legacy plan price id) and the paid add-ons. */
+/**
+ * What a subscription's items give: the plan (by lookup key, or a legacy plan price id) and the paid add-ons.
+ * An add-on priced for another plan size than the plan line (e.g. left behind by a plan switch) gives
+ * nothing: it is listed as unknown, so a wrong-size price never turns an add-on on.
+ */
 export function accessFromItems(items: { lookupKey: string | null; priceId: string | null }[]): SubscriptionAccess {
   const out: SubscriptionAccess = { plan: null, addons: { online_booking: false, digital_contracts: false }, unknown: [], interval: 'month' }
+  const addonLines: { key: string; plan: PlanKey; addon: string }[] = []
   for (const it of items) {
     const key = it.lookupKey ?? ''
     const plan = /^plan_([a-z]+?)(_yearly)?$/.exec(key)
     const addon = /^addon_([a-z]+)_(online_booking|digital_contracts|complete)(_yearly)?$/.exec(key)
     if (plan && isPlanKey(plan[1])) { out.plan = plan[1]; if (plan[2]) out.interval = 'year' }
-    else if (addon && isPlanKey(addon[1])) {
-      if (addon[2] === 'complete') { for (const a of PAID_ADDONS) out.addons[a] = true }
-      else out.addons[addon[2] as PaidAddon] = true
-    } else if (it.priceId && PRICE_PLAN_MAP[it.priceId] && isPlanKey(PRICE_PLAN_MAP[it.priceId].plan)) {
+    else if (addon && isPlanKey(addon[1])) addonLines.push({ key, plan: addon[1], addon: addon[2] })
+    else if (it.priceId && PRICE_PLAN_MAP[it.priceId] && isPlanKey(PRICE_PLAN_MAP[it.priceId].plan)) {
       out.plan = PRICE_PLAN_MAP[it.priceId].plan as PlanKey
     } else out.unknown.push(key || it.priceId || '?')
   }
+  for (const a of addonLines) {
+    if (a.plan !== out.plan) { out.unknown.push(a.key); continue }
+    if (a.addon === 'complete') { for (const k of PAID_ADDONS) out.addons[k] = true }
+    else out.addons[a.addon as PaidAddon] = true
+  }
   return out
+}
+
+/**
+ * How to turn a subscription's lines into the wanted prices (plan change). Stripe's pending updates
+ * (payment_behavior pending_if_incomplete) accept a new price or quantity on a line, or a new line,
+ * but not removing a line, so: a line whose price is no longer wanted gets a wanted price (plan line
+ * to the new plan price, add-on line to the new add-on price), extra wanted prices become new lines,
+ * and lines left over are removed afterwards in a separate call (removing only ever lowers the price).
+ */
+export function planItemChanges(have: { id: string; price: string; lookupKey: string | null }[], wanted: string[]):
+  { swaps: { id: string; price: string }[]; adds: string[]; removes: string[] } {
+  const isPlan = (k: string | null) => (k ?? '').startsWith('plan_')
+  const old = have.filter((h) => !wanted.includes(h.price)).sort((a, b) => Number(isPlan(b.lookupKey)) - Number(isPlan(a.lookupKey)))
+  const fresh = wanted.filter((p) => !have.some((h) => h.price === p))
+  const n = Math.min(old.length, fresh.length)
+  return {
+    swaps: old.slice(0, n).map((h, i) => ({ id: h.id, price: fresh[i] })),
+    adds: fresh.slice(n),
+    removes: old.slice(n).map((h) => h.id),
+  }
+}
+
+/**
+ * What the subscription costs per period: all lines added up (plan + add-on), not only the first.
+ * Currency and interval come from the lines; null amount when any line has no fixed price.
+ */
+export function subscriptionAmount(lines: { unitAmount: number | null; quantity: number | null; currency: string | null; interval: string | null }[]):
+  { amount: number | null; currency: string | null; interval: string | null } {
+  if (lines.length === 0 || lines.some((l) => l.unitAmount === null)) return { amount: null, currency: lines[0]?.currency ?? null, interval: lines[0]?.interval ?? null }
+  return {
+    amount: lines.reduce((sum, l) => sum + (l.unitAmount ?? 0) * (l.quantity ?? 1), 0),
+    currency: lines[0].currency,
+    interval: lines[0].interval,
+  }
 }
 
 /** Stripe statuses that mean "paying" (the app's billing_state_for treats these as active / past due). */
 export const PAYING_STATUSES = ['active', 'trialing', 'past_due'] as const
 export const isPaying = (status: string | null | undefined) => (PAYING_STATUSES as readonly string[]).includes(status ?? '')
+
+/**
+ * Stripe statuses of a subscription that is over (or that Stripe gave up collecting): another
+ * subscription of the same customer may take its place on the company.
+ */
+export const REPLACEABLE_STRIPE_STATUSES = ['canceled', 'incomplete_expired', 'unpaid'] as const
+
+/**
+ * Webhook guard: may an event for subscription `incomingId` change the company? Yes when the company
+ * has no subscription stored, when it is the stored one, or when the stored one is over (its Stripe
+ * status is canceled / incomplete_expired / unpaid, or Stripe no longer has it: null). A late event
+ * from an old subscription, or a second subscription while the stored one still runs, is ignored.
+ */
+export function shouldApplySubscription(storedId: string | null, storedStripeStatus: string | null, incomingId: string): boolean {
+  if (!storedId || storedId === incomingId) return true
+  return storedStripeStatus === null || (REPLACEABLE_STRIPE_STATUSES as readonly string[]).includes(storedStripeStatus)
+}
+
+/** Stripe statuses of a subscription that still runs (a new checkout must not start a second one). */
+export const isLiveStripeSubscription = (status: string) => status === 'active' || status === 'trialing' || status === 'past_due'
 
 /** Stripe needs a trial end at least 48 hours ahead; returns unix seconds or null (charge now). */
 export function keepTrialUntil(trialEndsAt: string | null, now = Date.now()): number | null {

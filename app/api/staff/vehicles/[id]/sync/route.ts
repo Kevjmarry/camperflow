@@ -15,6 +15,7 @@
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { NextRequest, NextResponse } from "next/server";
 import type { ImportPreviewRow } from "@/lib/bookings/import/types";
+import { appOrigin } from "@/lib/server/appOrigin";
 
 export async function POST(
   request: NextRequest,
@@ -112,7 +113,8 @@ export async function POST(
       // body is optional
     }
 
-    const origin = new URL(request.url).origin;
+    // This app's own address only (never a forged Host): the call below carries CRON_SECRET or the cookie.
+    const origin = appOrigin(request.url);
     const cookie = request.headers.get("cookie") ?? "";
     const forwardAuth: Record<string, string> = isInternalCronCall
       ? { authorization: `Bearer ${cronSecret as string}` }

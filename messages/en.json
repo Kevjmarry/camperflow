@@ -111,7 +111,8 @@
     "error": {
       "unexpected": "An unexpected error occurred. Please try again.",
       "passwordTooShort": "Password must be at least 8 characters.",
-      "emailTaken": "This email is already registered. Sign in instead."
+      "emailTaken": "This email is already registered. Sign in instead.",
+      "rateLimited": "Too many sign-up attempts. Please wait a few minutes and try again."
     }
   },
   "pageContainer": {
@@ -1632,7 +1633,8 @@
     "reactivating": "Reactivating...",
     "reactivateConfirm": "Reactivate this staff member?",
     "reactivateFailed": "Failed to reactivate staff member.",
-    "notAllowedToggleActive": "Only administrators can activate or deactivate staff members."
+    "notAllowedToggleActive": "Only administrators can activate or deactivate staff members.",
+    "deactivateSelfNotAllowed": "You cannot deactivate your own profile. Ask another admin."
   },
   "staffVehicles": {
     "errors": {
@@ -1733,6 +1735,7 @@
     "vehicleNotFound": "Vehicle not found.",
     "loadFailed": "Failed to load vehicle.",
     "saveFailed": "Failed to save changes.",
+    "vehicleLimitReached": "Your plan allows no more active vans. Archive or sell another van first, or choose a bigger plan in Your plan.",
     "deleteFailed": "Failed to delete vehicle.",
     "createdBanner": "Vehicle created successfully. You can now add vehicle compliance records below.",
     "operationalHoldLabel": "Operational hold",
@@ -3461,7 +3464,8 @@
       "errorReturnDate": "Return date must be after the pickup date.",
       "errorVehicle": "Please select a vehicle.",
       "errorGeneric": "Something went wrong. Please try again.",
-      "errorNetwork": "Network error. Please try again."
+      "errorNetwork": "Network error. Please try again.",
+      "errorRateLimited": "Too many enquiries sent. Please wait a while and try again."
     },
     "quote": {
       "title": "Estimated price",
@@ -6187,8 +6191,10 @@
       "no_subscription": "No active subscription found. Reload the page and subscribe.",
       "managers_only": "Only an admin or manager can change the plan.",
       "failed": "Something went wrong. Please try again.",
-      "prices_missing_yearly": "Yearly billing is not available yet. Choose Monthly, or write to info@camperflow.io."
+      "prices_missing_yearly": "Yearly billing is not available yet. Choose Monthly, or write to info@camperflow.io.",
+      "payment_failed": "Your bank did not accept the payment, so your plan was not changed."
     },
+    "payInvoice": "Pay the invoice to finish the change",
     "perYear": "/ year",
     "totalYear": "Total: {total} / year (instead of {monthly} paid monthly)",
     "interval": {

@@ -56,10 +56,14 @@ test('token lookup matches only the booking number + its email', async () => {
 
 test('start page: booking code + email opens the booking', async ({ page }) => {
   await page.goto(`/${LOCALE}`);
-  await page.locator('#bookingCode').fill(tb.bookingNumber);
-  await page.locator('#guestEmail').fill(email);
-  await page.locator('form button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/guest\?code=.*&token=/, { timeout: 60_000 });
+  // WebKit: a tap before the form hydrates reloads the start page, so fill + tap again until it moves on.
+  await expect(async () => {
+    if (/\/guest\?/.test(page.url())) return;
+    await page.locator('#bookingCode').fill(tb.bookingNumber);
+    await page.locator('#guestEmail').fill(email);
+    await page.locator('form button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/guest\?code=.*&token=/, { timeout: 15_000 });
+  }).toPass({ timeout: 75_000 });
   await expect(page.getByText(tb.bookingNumber).first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText('Booking Not Found')).toHaveCount(0);
 });

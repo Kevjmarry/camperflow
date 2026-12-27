@@ -42,6 +42,10 @@ export interface PaymentContext {
 
 const LOCALES = ['en', 'de', 'sk', 'cs', 'pl']
 const num = (v: unknown) => Number(v ?? 0)
+/** YYYY-MM-DD of an instant in the company's time zone (the server runs in UTC). */
+const companyDay = (iso: string, tz: unknown) => {
+  try { return new Date(iso).toLocaleDateString('en-CA', { timeZone: typeof tz === 'string' && tz ? tz : 'UTC' }) } catch { return iso.slice(0, 10) }
+}
 export const toPayment = (r: Record<string, unknown>): PaymentRow => ({ ...(r as unknown as PaymentRow), amount: num(r.amount), paid_amount: num(r.paid_amount), refunded_amount: r.refunded_amount == null ? null : num(r.refunded_amount) })
 
 export async function loadPaymentContext(supabase: SupabaseClient, bookingId: string): Promise<PaymentContext | null> {
@@ -51,7 +55,7 @@ export async function loadPaymentContext(supabase: SupabaseClient, bookingId: st
   if (!b) return null
   const companyId = b.company_id as string
   const [{ data: settings }, { data: company }, { data: van }, { data: pays }, { data: req }, { data: renter }, earnings] = await Promise.all([
-    supabase.from('company_settings').select(TERMS_COLUMNS).eq('id', companyId).maybeSingle(),
+    supabase.from('company_settings').select(`${TERMS_COLUMNS}, company_timezone`).eq('id', companyId).maybeSingle(),
     supabase.from('companies').select('name, email').eq('id', companyId).maybeSingle(),
     b.vehicle_id ? supabase.from('vehicles').select('deposit_amount').eq('id', b.vehicle_id).eq('company_id', companyId).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from('booking_payments').select('*').eq('booking_id', bookingId).eq('company_id', companyId).order('created_at'),
@@ -70,8 +74,8 @@ export async function loadPaymentContext(supabase: SupabaseClient, bookingId: st
     settings: s,
     terms: termsFrom(s),
     total: row?.amount ?? null,
-    today: earnings?.today ?? new Date().toISOString().slice(0, 10),
-    pickupDate: row?.pickupDate ?? (b.pickup_at ? String(b.pickup_at).slice(0, 10) : null),
+    today: earnings?.today ?? companyDay(new Date().toISOString(), s.company_timezone),
+    pickupDate: row?.pickupDate ?? (b.pickup_at ? companyDay(String(b.pickup_at), s.company_timezone) : null),
     locale,
     companyName,
     replyTo,

@@ -111,7 +111,8 @@
     "error": {
       "unexpected": "Wystąpił nieoczekiwany błąd. Spróbuj ponownie.",
       "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków.",
-      "emailTaken": "Ten adres e-mail jest już zarejestrowany. Zaloguj się."
+      "emailTaken": "Ten adres e-mail jest już zarejestrowany. Zaloguj się.",
+      "rateLimited": "Zbyt wiele prób rejestracji. Odczekaj kilka minut i spróbuj ponownie."
     }
   },
   "pageContainer": {
@@ -1632,7 +1633,8 @@
     "reactivating": "Reaktywowanie...",
     "reactivateConfirm": "Reaktywować tego pracownika?",
     "reactivateFailed": "Nie udało się reaktywować pracownika.",
-    "notAllowedToggleActive": "Tylko administratorzy mogą aktywować lub dezaktywować pracowników."
+    "notAllowedToggleActive": "Tylko administratorzy mogą aktywować lub dezaktywować pracowników.",
+    "deactivateSelfNotAllowed": "Nie możesz dezaktywować własnego profilu. Poproś innego administratora."
   },
   "staffVehicles": {
     "errors": {
@@ -1730,6 +1732,7 @@
     "vehicleNotFound": "Nie znaleziono pojazdu.",
     "loadFailed": "Nie udało się załadować pojazdu.",
     "saveFailed": "Nie udało się zapisać zmian.",
+    "vehicleLimitReached": "Twój plan nie pozwala na więcej aktywnych pojazdów. Najpierw zarchiwizuj lub sprzedaj inny pojazd albo wybierz większy plan w sekcji Twój plan.",
     "deleteFailed": "Nie udało się usunąć pojazdu.",
     "createdBanner": "Pojazd został pomyślnie utworzony. Możesz teraz dodać wpisy przeglądów i dokumentów poniżej.",
     "operationalHoldLabel": "Blokada operacyjna",
@@ -3461,7 +3464,8 @@
       "errorReturnDate": "Data zwrotu musi być późniejsza niż data odbioru.",
       "errorVehicle": "Proszę wybrać pojazd.",
       "errorGeneric": "Coś poszło nie tak. Spróbuj ponownie.",
-      "errorNetwork": "Błąd sieci. Spróbuj ponownie."
+      "errorNetwork": "Błąd sieci. Spróbuj ponownie.",
+      "errorRateLimited": "Wysłano zbyt wiele zapytań. Odczekaj chwilę i spróbuj ponownie."
     },
     "quote": {
       "title": "Szacunkowa cena",
@@ -6187,8 +6191,10 @@
       "no_subscription": "Nie znaleziono aktywnej subskrypcji. Odśwież stronę i zasubskrybuj.",
       "managers_only": "Plan może zmienić tylko admin lub menedżer.",
       "failed": "Coś poszło nie tak. Spróbuj ponownie.",
-      "prices_missing_yearly": "Płatność roczna nie jest jeszcze dostępna. Wybierz Miesięcznie albo napisz na info@camperflow.io."
+      "prices_missing_yearly": "Płatność roczna nie jest jeszcze dostępna. Wybierz Miesięcznie albo napisz na info@camperflow.io.",
+      "payment_failed": "Bank nie przyjął płatności, więc Twój plan nie został zmieniony."
     },
+    "payInvoice": "Opłać fakturę, aby dokończyć zmianę",
     "perYear": "/ rok",
     "totalYear": "Razem: {total} / rok (zamiast {monthly} przy płatności miesięcznej)",
     "interval": {

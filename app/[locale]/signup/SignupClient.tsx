@@ -49,6 +49,8 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
         const data = await res.json();
         if (data.error === "email_taken") {
           setError(t("error.emailTaken"));
+        } else if (data.error === "rate_limited") {
+          setError(t("error.rateLimited"));
         } else {
           setError(data.error || t("error.unexpected"));
         }

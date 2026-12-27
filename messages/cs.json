@@ -111,7 +111,8 @@
     "error": {
       "unexpected": "Došlo k neočekávané chybě. Zkuste to prosím znovu.",
       "passwordTooShort": "Heslo musí mít alespoň 8 znaků.",
-      "emailTaken": "Tento e-mail je již zaregistrován. Místo toho se přihlaste."
+      "emailTaken": "Tento e-mail je již zaregistrován. Místo toho se přihlaste.",
+      "rateLimited": "Příliš mnoho pokusů o registraci. Počkejte několik minut a zkuste to znovu."
     }
   },
   "pageContainer": {
@@ -1632,7 +1633,8 @@
     "reactivating": "Reaktivace...",
     "reactivateConfirm": "Reaktivovat tohoto zaměstnance?",
     "reactivateFailed": "Nepodařilo se reaktivovat zaměstnance.",
-    "notAllowedToggleActive": "Zaměstnance mohou aktivovat nebo deaktivovat pouze správci."
+    "notAllowedToggleActive": "Zaměstnance mohou aktivovat nebo deaktivovat pouze správci.",
+    "deactivateSelfNotAllowed": "Vlastní profil nelze deaktivovat. Požádejte jiného administrátora."
   },
   "staffVehicles": {
     "errors": {
@@ -1730,6 +1732,7 @@
     "vehicleNotFound": "Vozidlo nenalezeno.",
     "loadFailed": "Nepodařilo se načíst vozidlo.",
     "saveFailed": "Nepodařilo se uložit změny.",
+    "vehicleLimitReached": "Váš plán už nedovoluje další aktivní vozidla. Nejprve archivujte nebo prodejte jiné vozidlo, nebo si v části Váš plán vyberte větší plán.",
     "deleteFailed": "Nepodařilo se smazat vozidlo.",
     "createdBanner": "Vozidlo bylo úspěšně vytvořeno. Nyní můžete níže přidat záznamy shody vozidla.",
     "operationalHoldLabel": "Provozní blokace",
@@ -3461,7 +3464,8 @@
       "errorReturnDate": "Datum vrácení musí být po datu vyzvednutí.",
       "errorVehicle": "Vyberte prosím vozidlo.",
       "errorGeneric": "Něco se pokazilo. Zkuste to prosím znovu.",
-      "errorNetwork": "Chyba sítě. Zkuste to prosím znovu."
+      "errorNetwork": "Chyba sítě. Zkuste to prosím znovu.",
+      "errorRateLimited": "Odeslali jste příliš mnoho poptávek. Chvíli počkejte a zkuste to znovu."
     },
     "quote": {
       "title": "Odhadovaná cena",
@@ -6187,8 +6191,10 @@
       "no_subscription": "Nenašli jsme aktivní předplatné. Obnovte stránku a předplaťte si.",
       "managers_only": "Plán může měnit jen admin nebo manažer.",
       "failed": "Něco se pokazilo. Zkuste to znovu.",
-      "prices_missing_yearly": "Roční platba zatím není dostupná. Zvolte Měsíčně nebo nám napište na info@camperflow.io."
+      "prices_missing_yearly": "Roční platba zatím není dostupná. Zvolte Měsíčně nebo nám napište na info@camperflow.io.",
+      "payment_failed": "Banka platbu nepřijala, proto se váš plán nezměnil."
     },
+    "payInvoice": "Zaplaťte fakturu a změna se dokončí",
     "perYear": "/ rok",
     "totalYear": "Celkem: {total} / rok (místo {monthly} při měsíční platbě)",
     "interval": {

@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { checkinUrl, guestLocale } from '@/lib/guest/checkin'
 import { checkinLinkEmail } from '@/lib/guest/checkinEmail'
 import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
+import { appOrigin } from '@/lib/server/appOrigin'
 
 // Online check-in (migration 106): staff email the guest their check-in link.
 // Runs with the staff member's own session: RLS only returns bookings of their own company.
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     companyName,
     bookingNumber: booking.booking_number,
     pickupDate,
-    url: checkinUrl(request.nextUrl.origin, locale, booking.booking_number, booking.guest_access_token),
+    url: checkinUrl(appOrigin(request.nextUrl), locale, booking.booking_number, booking.guest_access_token),
   }, { subject: own.subject, body: own.body, text: own.text })
   const resend = emailClient(booking.company_id)
   const result = await resend.emails.send({

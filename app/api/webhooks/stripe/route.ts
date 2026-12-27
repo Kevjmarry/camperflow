@@ -2,22 +2,37 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createServiceClient } from '@/lib/supabase/server'
 import { PLAN_CATALOG, PAID_ADDONS } from '@/lib/billing/catalog'
-import { accessFromItems, isPaying } from '@/lib/billing/stripePrices'
+import { accessFromItems, isPaying, shouldApplySubscription } from '@/lib/billing/stripePrices'
 import { periodEndOf } from '@/lib/billing/renewal'
 import { companyStatusFromStripe, lifecycleUpdate, PAST_DUE_FROM } from '@/lib/accounts/lifecycle'
 
 type Service = ReturnType<typeof createServiceClient>
 
+/** Stripe status of a subscription; null when Stripe no longer has it. */
+async function stripeStatusOf(stripe: Stripe, id: string): Promise<string | null> {
+  try { return (await stripe.subscriptions.retrieve(id)).status }
+  catch (e) { if ((e as { code?: string })?.code === 'resource_missing') return null; throw e }
+}
+
 /**
  * A subscription's state → the company: status, plan and limits, and the paid add-ons
  * (on while paying and in the subscription; off when removed, cancelled or paused — a running
  * trial is left alone). Free add-ons and billing-exempt (demo) companies are never touched.
+ * The subscription is read fresh from Stripe (events can arrive late and out of order), and only
+ * the company's own live subscription may change it: an old or second subscription is ignored.
  */
-async function syncSubscription(supabase: Service, sub: Stripe.Subscription): Promise<string | null> {
+async function syncSubscription(supabase: Service, stripe: Stripe, subId: string): Promise<string | null> {
+  const sub = await stripe.subscriptions.retrieve(subId)
   const customerId = typeof sub.customer === 'string' ? sub.customer : sub.customer.id
   const { data: company } = await supabase.from('companies')
-    .select('id, billing_exempt, cancelled_at').eq('stripe_customer_id', customerId).maybeSingle()
+    .select('id, billing_exempt, cancelled_at, stripe_subscription_id').eq('stripe_customer_id', customerId).maybeSingle()
   if (!company) return null // e.g. a website checkout before its company exists (stripe-signup links it)
+
+  const storedId = (company.stripe_subscription_id as string | null) ?? null
+  if (storedId && storedId !== sub.id && !shouldApplySubscription(storedId, await stripeStatusOf(stripe, storedId), sub.id)) {
+    console.warn('[webhooks/stripe] ignored subscription %s (%s) for company %s: its live subscription is %s', sub.id, sub.status, company.id, storedId)
+    return null
+  }
 
   // Stripe's words (canceled, unpaid, incomplete, paused …) → what the database accepts (165).
   const status = companyStatusFromStripe(sub.status, !!sub.pause_collection)
@@ -104,13 +119,16 @@ export async function POST(request: NextRequest) {
       const { data: company } = await supabase.from('companies')
         .select('id, billing_exempt, stripe_customer_id').eq('id', companyId).maybeSingle()
       if (company && !company.billing_exempt && (!company.stripe_customer_id || company.stripe_customer_id === customerId)) {
-        const { error } = await supabase.from('companies')
-          .update({ stripe_customer_id: customerId, stripe_subscription_id: subId }).eq('id', company.id)
-        if (error) {
-          console.error('[webhooks/stripe] link failed company=%s error=%s', companyId, error.message)
-          return NextResponse.json({ error: 'DB update failed' }, { status: 500 })
+        // The customer only; syncSubscription stores the subscription unless the company already
+        // has another live one (e.g. a second checkout from another tab).
+        if (!company.stripe_customer_id) {
+          const { error } = await supabase.from('companies').update({ stripe_customer_id: customerId }).eq('id', company.id)
+          if (error) {
+            console.error('[webhooks/stripe] link failed company=%s error=%s', companyId, error.message)
+            return NextResponse.json({ error: 'DB update failed' }, { status: 500 })
+          }
         }
-        const failed = await syncSubscription(supabase, await stripe.subscriptions.retrieve(subId))
+        const failed = await syncSubscription(supabase, stripe, subId)
         if (failed) {
           console.error('[webhooks/stripe] sync failed event=%s company=%s error=%s', event.type, companyId, failed)
           return NextResponse.json({ error: 'DB update failed' }, { status: 500 })
@@ -125,7 +143,7 @@ export async function POST(request: NextRequest) {
     event.type === 'customer.subscription.deleted'
   ) {
     const sub = event.data.object as Stripe.Subscription
-    const failed = await syncSubscription(supabase, sub)
+    const failed = await syncSubscription(supabase, stripe, sub.id)
     if (failed) {
       console.error('[webhooks/stripe] update failed event=%s subscription=%s error=%s', event.type, sub.id, failed)
       return NextResponse.json({ error: 'DB update failed' }, { status: 500 })

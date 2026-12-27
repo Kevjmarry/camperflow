@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@/lib/supabase/server'
+import { appOrigin } from '@/lib/server/appOrigin'
 
 // Guest payments part 3 (migration 162): the guest's "Pay by card" button (a plain form post from
 // the guest booking page). Only with the booking's secret token: get_guest_card_checkout() returns
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest) {
   const token = String(form?.get('token') ?? '').trim()
   const paymentId = String(form?.get('payment') ?? '').trim()
   const locale = LOCALES.includes(String(form?.get('locale'))) ? String(form?.get('locale')) : 'en'
-  const origin = request.nextUrl.origin
+  const origin = appOrigin(request.nextUrl)
   const back = (q: string) => `${origin}/${locale}/guest/bookings/${encodeURIComponent(code)}?token=${encodeURIComponent(token)}${q}`
   if (!code || !UUID_RE.test(token) || !UUID_RE.test(paymentId)) return NextResponse.json({ error: 'not_found' }, { status: 404 })
 

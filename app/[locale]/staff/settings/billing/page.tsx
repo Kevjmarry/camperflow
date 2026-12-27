@@ -122,10 +122,9 @@ export default function BillingPage() {
     return map[status] ?? 'rgb(var(--muted))'
   }
 
-  const openPortal = (flow?: string) => {
+  const openPortal = () => {
     setPortalLoading(true)
-    const base = `/api/billing/portal?returnPath=/${locale}/staff/settings/billing`
-    window.location.href = flow ? `${base}&flow=${flow}` : base
+    window.location.href = `/api/billing/portal?returnPath=/${locale}/staff/settings/billing`
   }
 
   if (loading) {
@@ -348,12 +347,13 @@ export default function BillingPage() {
                 >
                   {portalLoading ? t('actions.opening') : t('actions.manageBilling')}
                 </button>
+                {/* The plan picker above (/api/billing/change), not Stripe's portal: the portal's plan
+                    switch handles one line only and would leave the add-on at the old plan size. */}
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  disabled={portalLoading}
-                  onClick={() => openPortal('subscription_update')}
-                  style={{ opacity: portalLoading ? 0.6 : 1, cursor: portalLoading ? 'not-allowed' : 'pointer' }}
+                  data-testid="billing-change-plan"
+                  onClick={() => document.querySelector('[data-testid="your-plan-picker"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                 >
                   {t('actions.changePlan')}
                 </button>

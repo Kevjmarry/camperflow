@@ -25,7 +25,7 @@ interface GuestPaymentsData {
 
 const muted: React.CSSProperties = { margin: 0, fontSize: 14, color: 'rgb(var(--text-secondary))' }
 
-export default async function GuestPayments({ locale, code, token, cardResult }: { locale: string; code: string; token: string | null; cardResult?: string | null }) {
+export default async function GuestPayments({ locale, code, token, cardResult, timeZone }: { locale: string; code: string; token: string | null; cardResult?: string | null; timeZone?: string | null }) {
   if (!token) return null
   const supabase = await createClient()
   const { data } = await supabase.rpc('get_guest_payments', { p_code: code, p_token: token })
@@ -44,7 +44,15 @@ export default async function GuestPayments({ locale, code, token, cardResult }:
     ? paymentQrPayload({ iban, bic: d.bank?.bic ?? '', name: d.bank?.name ?? '', amount: transferTotal, currency, reference })
     : null
   const qrSvg = qrText ? await QRCode.toString(qrText, { type: 'svg', margin: 1, width: 200 }) : null
-  const today = new Date().toISOString().slice(0, 10)
+  // "Today" and due dates in the company's time zone (the server runs in UTC); dates in the guest's language.
+  let tz = timeZone || 'UTC'
+  try { new Intl.DateTimeFormat('en', { timeZone: tz }) } catch { tz = 'UTC' }
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: tz })
+  const dateLocale = locale === 'de' ? 'de-DE' : locale === 'sk' ? 'sk-SK' : locale === 'pl' ? 'pl-PL' : locale === 'cs' ? 'cs-CZ' : 'en-GB'
+  const dueText = (ymd: string) => {
+    const d = new Date(`${ymd.slice(0, 10)}T12:00:00Z`)
+    return Number.isNaN(d.getTime()) ? ymd : d.toLocaleDateString(dateLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  }
 
   return (
     <div className="surface gbooking-sp" data-testid="guest-payments" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
@@ -60,9 +68,9 @@ export default async function GuestPayments({ locale, code, token, cardResult }:
             style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', ...(i > 0 ? { borderTop: '1px solid rgb(var(--border-light))', paddingTop: 'var(--space-3)' } : {}) }}>
             <div>
               <strong>{t(`kind.${p.kind}`)}</strong> <span style={muted}>· {p.number}</span>
-              <p style={muted}>
+              <p style={muted} data-testid="guest-payment-status" data-due={p.due_date ?? ''}>
                 {p.status === 'paid' ? t('paid') : p.status === 'partly_paid' ? t('partlyPaid', { paid: money(p.paid_amount, p.currency) }) : t('open')}
-                {isOpen && p.due_date ? ` · ${p.due_date < today ? t('overdue', { date: p.due_date }) : t('due', { date: p.due_date })}` : ''}
+                {isOpen && p.due_date ? ` · ${p.due_date.slice(0, 10) < today ? t('overdue', { date: dueText(p.due_date) }) : t('due', { date: dueText(p.due_date) })}` : ''}
                 {isOpen && p.method === 'cash' ? ` · ${t('cashAtPickup')}` : ''}
                 {p.invoice_sent ? ` · ${t('invoiceSent')}` : ''}
                 {p.refund_status === 'refunded'

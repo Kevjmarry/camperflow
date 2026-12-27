@@ -1,12 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { emailClient } from '@/lib/email/send'
 import { createServiceClient } from '@/lib/supabase/server'
+import { overLimit, visitorKey } from '@/lib/address/limit'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const MIN_FILL_MS = 3000
 // Field limits, so the form can't be used to mail large blocks of text.
 const MAX = { name: 200, email: 254, phone: 50, vehicleName: 200, message: 5000 }
+// Launch security (226 pass): each enquiry sends an e-mail, so at most 5 per visitor per 10 minutes
+// and 30 per company per hour (per server instance; a brake against scripted mail floods).
+const VISITOR_MAX = 5
+const VISITOR_WINDOW_MS = 10 * 60_000
+const COMPANY_MAX = 30
+const COMPANY_WINDOW_MS = 60 * 60_000
 
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown>
@@ -52,6 +59,11 @@ export async function POST(request: NextRequest) {
   }
   if (returnDate <= pickupDate) {
     return NextResponse.json({ error: 'Return date must be after pickup date' }, { status: 400 })
+  }
+  // Counted only for complete, person-speed submissions (the ones that would send an e-mail).
+  if (overLimit(`enquiry:${visitorKey(request.headers)}`, VISITOR_MAX, VISITOR_WINDOW_MS)
+      || overLimit(`enquiry-company:${companyId.toLowerCase()}`, COMPANY_MAX, COMPANY_WINDOW_MS)) {
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
 
   const supabase = createServiceClient()

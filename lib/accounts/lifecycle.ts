@@ -16,7 +16,10 @@ export function companyStatusFromStripe(stripeStatus: string, paused = false): C
     case 'active': return 'active'
     case 'trialing': return 'trialing'
     case 'past_due': return 'past_due'
-    case 'unpaid': return 'past_due'
+    // unpaid = Stripe gave up after all retries: not paying any more. 'cancelled' (not 'none') so the
+    // add-ons switch off, the company is limited after its trial, and the cleanup keeps the data the
+    // full 90 days from now (as 'none' it could be warned at once, 12 months after an old trial).
+    case 'unpaid':
     case 'canceled':
     case 'cancelled':
     case 'incomplete_expired': return 'cancelled'

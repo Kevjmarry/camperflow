@@ -137,7 +137,7 @@ export default function WidgetEnquiryForm({ companyId, vehicles, primaryColor, p
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.error ?? t('enquiry.errorGeneric'))
+        setError(data.error === 'rate_limited' ? t('enquiry.errorRateLimited') : (data.error ?? t('enquiry.errorGeneric')))
       } else {
         setSubmitted(true)
         postWidgetEvent('enquiry_sent', { vehicleId: vehicleId || undefined, from: pickupDate, to: returnDate })
