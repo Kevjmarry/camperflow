@@ -7068,6 +7068,7 @@
     "paidEmailed": "Als bezahlt markiert: Das Gutschein-PDF wurde an den Käufer gesendet.",
     "resent": "E-Mail gesendet.",
     "errors": {
+      "presets": "Schnellbeträge: höchstens 4 positive Beträge, z. B. 100, 250, 500.",
       "values": "Betrag und Monate (1–60) prüfen.",
       "save": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "failed": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
@@ -7089,6 +7090,7 @@
     "online": "online",
     "expiresSoon": "Läuft bald ab",
     "inWidgetAuto": "Wenn Gutscheine aktiv sind, zeigt jedes Buchungs-Widget „Gutschein kaufen“, und Gäste können im Buchungsformular einen Gutscheincode eingeben.",
+    "presets": "Schnellbeträge ({currency})",
     "noMinimum": "Kein Mindestbetrag",
     "termsLang": "Sprache, in der die Bedingungen geschrieben sind",
     "termsTranslateHelp": "Beim Speichern werden sie in alle Widget-Sprachen übersetzt, damit Gäste sie in ihrer Sprache lesen.",

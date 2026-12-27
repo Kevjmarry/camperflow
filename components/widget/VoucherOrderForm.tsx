@@ -8,7 +8,9 @@ import { formatMoney } from '@/lib/booking/pricing'
 // Sends to /api/widget/voucher; the database checks the switches, the minimum and the limits.
 // The buyer gets the payment details by e-mail; the voucher (with its code) comes after payment.
 
-export interface VoucherOptions { min: number; months: number; currency: string; terms: string | null }
+import { voucherPresets } from '@/lib/vouchers/presets'
+
+export interface VoucherOptions { min: number; months: number; currency: string; terms: string | null; presets?: number[] | null }
 
 const INPUT: React.CSSProperties = {
   width: '100%', padding: '8px 10px', fontSize: 14, border: '1px solid #d1d5db', borderRadius: 6,
@@ -21,9 +23,9 @@ export default function VoucherOrderForm({ companyId, options, bookingHref }: { 
   const t = useTranslations('widget.voucher')
   const locale = useLocale()
   const money = (n: number) => formatMoney(n, options.currency, locale)
-  // 223: no minimum (0): fixed quick picks, any amount above 0.
-  const presets = options.min > 0 ? [options.min, options.min * 2, options.min * 5].map((n) => Math.round(n)) : [50, 100, 200]
-  const [amount, setAmount] = useState(String(presets[0]))
+  // 228 (Kevin 2026-12-27): the company's quick amounts; nothing picked at the start.
+  const presets = voucherPresets(options)
+  const [amount, setAmount] = useState('')
   const [buyerName, setBuyerName] = useState('')
   const [buyerEmail, setBuyerEmail] = useState('')
   const [buyerPhone, setBuyerPhone] = useState('')
