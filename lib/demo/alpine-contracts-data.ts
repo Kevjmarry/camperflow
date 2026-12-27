@@ -15,18 +15,18 @@ export const storyContracts: Record<string, unknown>[] = [
     "field_values": {
       "ask.paid": true,
       "extra.vip": true,
-      "sign.date": "12/09/2026",
+      "sign.date": "05/24/2026",
       "ask.excess": "€1,000",
       "price.fees": "50.00",
-      "sign.place": "",
-      "staff.name": "John Doe",
+      "sign.place": "Žilina",
+      "staff.name": "Marek Šimko",
       "price.total": "1,299.00",
       "rental.days": "7",
       "vehicle.gps": true,
       "vehicle.vin": "WF0T68SUNLIGHT22",
       "company.name": "Alpine Campers",
-      "driver1.name": "",
-      "driver2.name": "—",
+      "driver1.name": "Thomas Wagner",
+      "driver2.name": "Julia Wagner",
       "extras.table": "\t1\t50.00\n\t1\t199.00",
       "price.extras": "",
       "price.rental": "1,050.00",
@@ -73,7 +73,7 @@ export const storyContracts: Record<string, unknown>[] = [
       "ask.driver_exception": false,
       "extra.starlink.price": "—",
       "renter.date_of_birth": "09/02/1976",
-      "terms.effective_date": "12/09/2026",
+      "terms.effective_date": "03/01/2026",
       "extra.preparation.qty": "1",
       "renter.company_ic_dph": "",
       "renter.represented_by": "",
@@ -83,8 +83,8 @@ export const storyContracts: Record<string, unknown>[] = [
       "extra.preparation.price": "50.00",
       "renter.id_document_number": "L22K91M04"
     },
-    "pdf_path": "aa8c5a35-8c06-4dee-8c13-7b3523f549d2/1fd6155e-f621-4e73-a642-381a2d4da734/contracts/06f6510e-bec9-495d-b310-7d3f90bfc61e/contract-1779616800000.pdf",
-    "pdf_sha256": "996740954cee9ffef60dd45fd4dbd61e43c6ced583c76794fbb31ff9f08d4fd6",
+    "pdf_path": "aa8c5a35-8c06-4dee-8c13-7b3523f549d2/1fd6155e-f621-4e73-a642-381a2d4da734/contracts/06f6510e-bec9-495d-b310-7d3f90bfc61e/contract-1779616800000-2b8ff73d.pdf",
+    "pdf_sha256": "2b8ff73ddf063f90b8c33e2cefee72aefe702b3b1f756cffd125631e0afc7ac2",
     "signed_at": "2026-05-24T10:00:00.000Z",
     "voided_at": null,
     "voided_by": null,
@@ -104,17 +104,17 @@ export const storyContracts: Record<string, unknown>[] = [
     "field_values": {
       "ask.paid": true,
       "extra.vip": false,
-      "sign.date": "12/09/2026",
+      "sign.date": "05/25/2026",
       "ask.excess": "€1,000",
       "price.fees": "",
-      "sign.place": "",
-      "staff.name": "John Doe",
+      "sign.place": "Žilina",
+      "staff.name": "Marek Šimko",
       "price.total": "",
       "rental.days": "7",
       "vehicle.gps": true,
       "vehicle.vin": "",
       "company.name": "Alpine Campers",
-      "driver1.name": "",
+      "driver1.name": "Matteo Rossi",
       "driver2.name": "—",
       "extras.table": "",
       "price.extras": "",
@@ -162,7 +162,7 @@ export const storyContracts: Record<string, unknown>[] = [
       "ask.driver_exception": false,
       "extra.starlink.price": "—",
       "renter.date_of_birth": "",
-      "terms.effective_date": "12/09/2026",
+      "terms.effective_date": "03/01/2026",
       "extra.preparation.qty": "—",
       "renter.company_ic_dph": "",
       "renter.represented_by": "",
@@ -172,8 +172,8 @@ export const storyContracts: Record<string, unknown>[] = [
       "extra.preparation.price": "—",
       "renter.id_document_number": ""
     },
-    "pdf_path": "aa8c5a35-8c06-4dee-8c13-7b3523f549d2/46d490f1-111d-4bc7-91b9-d4751b24bb36/contracts/174de127-7d80-4fbe-a8fa-2138f17324e1/contract-paper-1779703200000.pdf",
-    "pdf_sha256": "9bb04b023633e2c977c1307c2cc07783400ba8f42c9d0401582610532abc6938",
+    "pdf_path": "aa8c5a35-8c06-4dee-8c13-7b3523f549d2/46d490f1-111d-4bc7-91b9-d4751b24bb36/contracts/174de127-7d80-4fbe-a8fa-2138f17324e1/contract-paper-1779703200000-01558659.pdf",
+    "pdf_sha256": "01558659998b0c18cddc30e72a589b702ff8dd99411f897c8a2d20ca769f83f3",
     "signed_at": "2026-05-25T10:00:00.000Z",
     "voided_at": null,
     "voided_by": null,
@@ -199,7 +199,7 @@ export const storyContractSignatures: Record<string, unknown>[] = [
     "method": "tablet",
     "consent_text": "I have read the rental contract \"Camper van rental contract (sample)\" (version 1) for booking BK-20260531-9KN6, including the rental terms, and I agree to sign it electronically. I understand that my signature on this device has the same effect as a handwritten signature, and that I will receive the signed contract by e-mail.",
     "consent_at": "2026-05-24T10:00:00.000Z",
-    "presign_sha256": "acc436fad85cc565d2828411bf03e9e05b739fc9fbac4e6fec5fe1d8d941728d",
+    "presign_sha256": "8b86cb76f74def838d78e7946f2c0cf8a5c22d0a6b1bd4414b8e6846a9e7d157",
     "id_document_type": "passport",
     "id_document_last4": "4821",
     "id_checked_by": "21b26578-b4a3-42aa-9449-c302186faf4a"
@@ -209,7 +209,7 @@ export const storyContractSignatures: Record<string, unknown>[] = [
     "company_id": "aa8c5a35-8c06-4dee-8c13-7b3523f549d2",
     "contract_id": "06f6510e-bec9-495d-b310-7d3f90bfc61e",
     "signer_role": "staff",
-    "signer_name": "John Doe",
+    "signer_name": "Marek Šimko",
     "staff_profile_id": "21b26578-b4a3-42aa-9449-c302186faf4a",
     "image_path": "aa8c5a35-8c06-4dee-8c13-7b3523f549d2/1fd6155e-f621-4e73-a642-381a2d4da734/contracts/06f6510e-bec9-495d-b310-7d3f90bfc61e/staff-signature-1779609600000.png",
     "ip": "192.0.2.24",
@@ -247,7 +247,7 @@ export const storyContractSignatures: Record<string, unknown>[] = [
     "company_id": "aa8c5a35-8c06-4dee-8c13-7b3523f549d2",
     "contract_id": "174de127-7d80-4fbe-a8fa-2138f17324e1",
     "signer_role": "staff",
-    "signer_name": "John Doe",
+    "signer_name": "Marek Šimko",
     "staff_profile_id": "21b26578-b4a3-42aa-9449-c302186faf4a",
     "image_path": "aa8c5a35-8c06-4dee-8c13-7b3523f549d2/46d490f1-111d-4bc7-91b9-d4751b24bb36/contracts/174de127-7d80-4fbe-a8fa-2138f17324e1/scan-1-1779696000000.jpg",
     "ip": "192.0.2.24",
@@ -287,7 +287,7 @@ export const storyContractEvents: Record<string, unknown>[] = [
     "ip": null,
     "user_agent": null,
     "detail": {
-      "presign_sha256": "acc436fad85cc565d2828411bf03e9e05b739fc9fbac4e6fec5fe1d8d941728d"
+      "presign_sha256": "8b86cb76f74def838d78e7946f2c0cf8a5c22d0a6b1bd4414b8e6846a9e7d157"
     }
   },
   {
@@ -301,8 +301,8 @@ export const storyContractEvents: Record<string, unknown>[] = [
     "user_agent": "Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
     "detail": {
       "method": "tablet",
-      "pdf_sha256": "996740954cee9ffef60dd45fd4dbd61e43c6ced583c76794fbb31ff9f08d4fd6",
-      "presign_sha256": "acc436fad85cc565d2828411bf03e9e05b739fc9fbac4e6fec5fe1d8d941728d"
+      "pdf_sha256": "2b8ff73ddf063f90b8c33e2cefee72aefe702b3b1f756cffd125631e0afc7ac2",
+      "presign_sha256": "8b86cb76f74def838d78e7946f2c0cf8a5c22d0a6b1bd4414b8e6846a9e7d157"
     }
   },
   {
@@ -328,7 +328,7 @@ export const storyContractEvents: Record<string, unknown>[] = [
     "ip": null,
     "user_agent": null,
     "detail": {
-      "presign_sha256": "9bb04b023633e2c977c1307c2cc07783400ba8f42c9d0401582610532abc6938"
+      "presign_sha256": "01558659998b0c18cddc30e72a589b702ff8dd99411f897c8a2d20ca769f83f3"
     }
   },
   {
@@ -343,7 +343,7 @@ export const storyContractEvents: Record<string, unknown>[] = [
     "detail": {
       "pages": 1,
       "method": "paper",
-      "pdf_sha256": "9bb04b023633e2c977c1307c2cc07783400ba8f42c9d0401582610532abc6938"
+      "pdf_sha256": "01558659998b0c18cddc30e72a589b702ff8dd99411f897c8a2d20ca769f83f3"
     }
   }
 ]

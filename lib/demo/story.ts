@@ -640,6 +640,8 @@ export function applyStoryPart4(p: Record<string, any[]>): Record<string, any[]>
       ...c,
       country: c.country ?? COUNTRY.find(([pre]) => String(c.phone ?? '').startsWith(pre))?.[1] ?? null,
       friends_family_at: c.full_name === 'Stefan Bauer' ? '2026-03-20T10:00:00+00:00' : null,
+      // No real company's review page on a client card.
+      google_review_url: /g\.page\/r\/CRMj/.test(String(c.google_review_url ?? '')) ? 'https://alpine-campers.example/reviews' : c.google_review_url,
     }
     if (c.full_name === 'Jan Novotný') out.staff_notes = 'Returning guest. Travels with two kids; wants to try the Etrusco next time.'
     if (c.full_name === 'Stefan Bauer') out.staff_notes = 'Our workshop partner in Žilina. Friends & family rate, deposit as usual.'
@@ -878,6 +880,8 @@ export function applyStoryPart4(p: Record<string, any[]>): Record<string, any[]>
       widget_vehicle_ids: Array.from(new Set([...(s.widget_vehicle_ids ?? []), ...vehicles.map((v) => v.id)])),
       attribution_enabled: true,
       guest_content_i18n: content,
+      // A neutral review page: the snapshot pointed at a real company's Google reviews.
+      google_review_url: 'https://alpine-campers.example/reviews',
       review_request_whatsapp_template: typeof s.review_request_whatsapp_template === 'string'
         ? s.review_request_whatsapp_template.replace('Viktória Marry', 'Váš tím Alpine Campers') : s.review_request_whatsapp_template,
     }

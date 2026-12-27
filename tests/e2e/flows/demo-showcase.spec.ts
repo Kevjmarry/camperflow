@@ -198,6 +198,9 @@ test('demo audit: made-up plates, every van in the widget, no placeholder links 
   expect(all).not.toContain('watch?v=demo-');
   expect(all).not.toContain('Viktória');
   expect(all).not.toContain('Personal USE');
+  expect(all).not.toContain('g.page/r/CRMj'); // a real company's review page
+  expect(all).not.toContain('John Doe'); // the demo manager has a believable name, on the contracts too
+  expect(String(s.google_review_url)).toMatch(/alpine-campers\.example/);
   expect(p.customers.every((c) => c.country)).toBe(true);
 });
 

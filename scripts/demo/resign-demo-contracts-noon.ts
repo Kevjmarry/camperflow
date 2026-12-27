@@ -1,7 +1,8 @@
 // Re-renders the Alpine demo's two signed contracts with the story's 12:00 pick-up and return
 // (demo audit, Kevin 2026-12-27; the first signing used 10:00 / 17:00). Same contracts, same ids,
-// same signatures and scan: only the contract values, the PDFs and the times change (signed at
-// 12:00 on the pickup day instead of 10:00). New PDFs go to new paths (storage is insert-only);
+// same signatures and scan: only the contract values, the PDFs, the staff name (read from the
+// staff profile) and the times change (signed at 12:00 Bratislava on the pickup day). Safe to run
+// again: times are set to 12:00 of the signing day, not moved. New PDFs go to new paths (storage is insert-only);
 // lib/demo/alpine-contracts-data.ts is rewritten so "Reset demo data" restores the new versions.
 // Writes no database rows. Staff login from .env.local / .env.e2e.local (anon key + password,
 // no service-role key); refuses any company but the Alpine demo.
@@ -18,14 +19,14 @@ import { storyContracts, storyContractSignatures, storyContractEvents, storyCont
 const ALPINE = 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2'
 const root = process.cwd()
 const OUT = path.join(root, 'lib', 'demo', 'alpine-contracts-data.ts')
-const SHIFT_MS = 2 * 3600_000 // 10:00 → 12:00 Bratislava
+// Second drivers in the demo story (lib/demo/story.ts): Thomas travels with Julia.
+const DRIVER2: Record<string, string> = { '1fd6155e-f621-4e73-a642-381a2d4da734': 'Julia Wagner' }
 const BOOKING_NUMBER: Record<string, string> = {
   '1fd6155e-f621-4e73-a642-381a2d4da734': 'BK-20260531-9KN6',
   '46d490f1-111d-4bc7-91b9-d4751b24bb36': 'BK-20260531-EZVH',
 }
 type Row = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
 const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex')
-const later = (iso: unknown) => new Date(new Date(String(iso)).getTime() + SHIFT_MS).toISOString()
 
 function loadEnv(): Record<string, string> {
   const env: Record<string, string> = {}
@@ -51,10 +52,18 @@ async function download(db: SupabaseClient, p: string): Promise<Uint8Array> {
   return new Uint8Array(await data.arrayBuffer())
 }
 
-/** Every *_at time two hours later. */
-function shiftTimes(r: Row): Row {
+/** Every *_at time moved by the contract's shift (so it is signed at 12:00 Bratislava, 10:00 UTC in summer). */
+const shiftOf = new Map<string, number>()
+for (const c of storyContracts as Row[]) {
+  const signed = new Date(String(c.signed_at)).getTime()
+  shiftOf.set(String(c.id), new Date(`${String(c.signed_at).slice(0, 10)}T10:00:00.000Z`).getTime() - signed)
+}
+function shiftTimes(r: Row, contractId: string): Row {
   const out: Row = { ...r }
-  for (const k of Object.keys(out)) if (/(^|_)at$/.test(k) && typeof out[k] === 'string') out[k] = later(out[k])
+  const ms = shiftOf.get(contractId) ?? 0
+  for (const k of Object.keys(out)) {
+    if (/(^|_)at$/.test(k) && typeof out[k] === 'string') out[k] = new Date(new Date(out[k]).getTime() + ms).toISOString()
+  }
   return out
 }
 
@@ -67,16 +76,35 @@ async function main() {
   if (me?.company_id !== ALPINE) throw new Error('refusing: the login is not in the Alpine demo company')
 
   const contracts: Row[] = []
-  let signatures: Row[] = storyContractSignatures.map((s) => shiftTimes(s as Row))
-  let events: Row[] = storyContractEvents.map((e) => shiftTimes(e as Row))
-  const scans: Row[] = storyContractPaperScans.map((s) => shiftTimes(s as Row))
+  // Staff signers carry the staff profile's current name.
+  const staffIds = [...new Set(storyContractSignatures.map((s) => (s as Row).staff_profile_id).filter(Boolean))]
+  const { data: staffRows } = await db.from('staff_profiles').select('profile_id, name').eq('company_id', ALPINE).in('profile_id', staffIds)
+  const staffName = new Map((staffRows ?? []).map((s) => [s.profile_id as string, s.name as string]))
+  let signatures: Row[] = storyContractSignatures.map((s0) => {
+    const s = shiftTimes(s0 as Row, (s0 as Row).contract_id)
+    return s.staff_profile_id && staffName.get(s.staff_profile_id) ? { ...s, signer_name: staffName.get(s.staff_profile_id) } : s
+  })
+  let events: Row[] = storyContractEvents.map((e) => shiftTimes(e as Row, (e as Row).contract_id))
+  const scans: Row[] = storyContractPaperScans.map((s) => shiftTimes(s as Row, (s as Row).contract_id))
 
   for (const c0 of storyContracts as Row[]) {
-    const c = shiftTimes(c0)
+    const c = shiftTimes(c0, c0.id)
     const { data: doc, error } = await db.from('legal_documents').select('title, version, template_body')
       .eq('id', c.legal_document_id).eq('company_id', ALPINE).single()
     if (error || !doc?.template_body) throw new Error(`template ${c.legal_document_id}: ${error?.message}`)
-    const values: ContractValues = { ...(c.field_values as ContractValues), 'rental.pickup_time': '12:00', 'rental.return_time': '12:00' }
+    // Values as on the signing day: 12:00 times, the staff member's current name, the signing date and
+    // place, drivers as in the demo story, terms in force before the trip.
+    const day = String(c.signed_at).slice(0, 10)
+    const usDate = `${day.slice(5, 7)}/${day.slice(8, 10)}/${day.slice(0, 4)}`
+    const staffSigner = signatures.find((s) => s.contract_id === c.id && s.signer_role === 'staff')
+    const renter = String((c.field_values as Row)['renter.full_name'] ?? '')
+    const values: ContractValues = {
+      ...(c.field_values as ContractValues),
+      'rental.pickup_time': '12:00', 'rental.return_time': '12:00',
+      'staff.name': staffSigner?.signer_name ?? (c.field_values as Row)['staff.name'],
+      'sign.date': usDate, 'sign.place': 'Žilina', 'terms.effective_date': '03/01/2026',
+      'driver1.name': renter, 'driver2.name': DRIVER2[c.booking_id] ?? '—',
+    }
     const sc: SigningContract = {
       id: c.id, companyId: ALPINE, bookingId: c.booking_id, bookingNumber: BOOKING_NUMBER[c.booking_id],
       status: 'signed', variant: c.variant, locale: c.locale, createdAt: new Date(c.created_at),
@@ -107,14 +135,16 @@ async function main() {
           signedAt, ip: guest.ip, userAgent: guest.user_agent, presignSha256: presign,
         }),
       })
-      pdfPath = `${prefix}contract-${signedAt.getTime()}.pdf`
+      pdfPath = `${prefix}contract-${signedAt.getTime()}`
       signatures = signatures.map((s) => s.contract_id === c.id ? { ...s, presign_sha256: s.signer_role === 'guest' ? presign : s.presign_sha256 } : s)
     } else {
       pdf = presignPdf // paper: the printed page is the signed contract
-      pdfPath = `${prefix}contract-paper-${signedAt.getTime()}.pdf`
+      pdfPath = `${prefix}contract-paper-${signedAt.getTime()}`
     }
     const hash = sha256(pdf)
-    await upload(db, pdfPath, pdf, 'application/pdf')
+    // The content hash in the name: a re-run with the same content finds its file already there.
+    pdfPath = `${pdfPath}-${hash.slice(0, 8)}.pdf`
+    await upload(db, pdfPath, pdf, 'application/pdf').catch((e: Error) => { if (!/exists|duplicate/i.test(e.message)) throw e })
     events = events.map((e) => {
       if (e.contract_id !== c.id) return e
       const d = { ...(e.detail ?? {}) }
