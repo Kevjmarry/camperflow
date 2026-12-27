@@ -398,9 +398,10 @@ export default function StaffLoginPage() {
               </form>
             )}
 
-            {/* Invite-only notice */}
+            {/* Launch check 2026-12-27: companies sign up themselves; staff still come by invitation. */}
             {mode === "login" && (
               <p
+                data-testid="login-signup-hint"
                 style={{
                   textAlign: "center",
                   fontSize: "14px",
@@ -408,7 +409,10 @@ export default function StaffLoginPage() {
                   marginTop: "var(--space-2)",
                 }}
               >
-                {t("inviteOnly")}
+                {t("newCompany")}{" "}
+                <Link href={`/${locale}/signup`} data-testid="login-signup-link" style={{ color: "rgb(var(--brand))", fontWeight: 600 }}>{t("startTrial")}</Link>
+                <br />
+                {t("staffInvite")}
               </p>
             )}
         </div>

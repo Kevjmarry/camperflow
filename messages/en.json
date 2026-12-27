@@ -40,6 +40,9 @@
     "signingIn": "Signing in…",
     "backToHome": "Back to home",
     "rememberEmail": "Remember email on this device",
+    "newCompany": "New company?",
+    "startTrial": "Start a free trial",
+    "staffInvite": "Team members get an invitation from their manager.",
     "inviteOnly": "Accounts are created by invitation only. Contact your manager.",
     "error": {
       "accessDenied": "Access denied. This account does not have staff privileges.",
@@ -86,6 +89,9 @@
   },
   "signup": {
     "title": "Create your account",
+    "planLine": "{plan} plan · {days}-day free trial, no card needed",
+    "trialLine": "{days}-day free trial, no card needed",
+    "agree": "By creating an account you agree to the CamperFlow <terms>Terms</terms> and <privacy>Privacy policy</privacy>.",
     "subtitle": "Start managing your camper fleet with CamperFlow",
     "nameLabel": "Full name",
     "namePlaceholder": "Your full name",

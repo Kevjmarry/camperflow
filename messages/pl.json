@@ -40,6 +40,9 @@
     "signingIn": "Logowanie…",
     "backToHome": "Powrót do strony głównej",
     "rememberEmail": "Zapamiętaj e-mail na tym urządzeniu",
+    "newCompany": "Nowa firma?",
+    "startTrial": "Wypróbuj za darmo",
+    "staffInvite": "Członkowie zespołu otrzymują zaproszenie od swojego menedżera.",
     "inviteOnly": "Konta tworzone są wyłącznie na zaproszenie. Skontaktuj się z przełożonym.",
     "error": {
       "accessDenied": "Odmowa dostępu. To konto nie ma uprawnień personelu.",
@@ -86,6 +89,9 @@
   },
   "signup": {
     "title": "Utwórz konto",
+    "planLine": "Plan {plan} · {days} dni za darmo, bez karty",
+    "trialLine": "{days} dni za darmo, bez karty",
+    "agree": "Tworząc konto, akceptujesz <terms>Regulamin</terms> i <privacy>Politykę prywatności</privacy> CamperFlow.",
     "subtitle": "Zacznij zarządzać flotą kamperów w CamperFlow",
     "nameLabel": "Imię i nazwisko",
     "namePlaceholder": "Twoje imię i nazwisko",
