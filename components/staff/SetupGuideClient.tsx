@@ -127,6 +127,8 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
       <div>
         <h1 style={{ fontSize: '28px', margin: 0 }}>{t('title')}</h1>
         <p style={{ ...muted, fontSize: '14px', marginTop: 6 }}>{t('intro')}</p>
+        {/* Onboarding call checklist (support access PR 2): the same setup on one page, for a call. */}
+        <p style={{ fontSize: '14px', marginTop: 6 }}><Link href={`/${locale}/staff/setup/call`} data-testid="guide-call-link">{t('callLink')}</Link></p>
         <p data-testid="guide-progress" data-done={requiredDone} data-total={required.length} style={{ ...muted, marginTop: 'var(--space-3)' }}>
           {t('progress', { done: requiredDone, total: required.length })}
         </p>

@@ -1287,7 +1287,8 @@
       "lockedTitle": "Braucht ein Zusatzmodul",
       "lockedHelp": "Diese Schritte erscheinen, sobald ihr Zusatzmodul an ist.",
       "lockedReason": "Teil von {addon}. Schalten Sie es unter Ihr Tarif ein, um dies einzurichten.",
-      "lockedOpen": "Ihr Tarif ansehen"
+      "lockedOpen": "Ihr Tarif ansehen",
+      "callLink": "Gehen Sie das in einem Gespräch durch? Checkliste für das Einrichtungsgespräch öffnen"
     },
     "bookingBlockWarning": {
       "message": "Dieses Fahrzeug ist vom {from} bis {to} geschlossen oder gesperrt ({reason}). Sie können trotzdem speichern, wenn Sie das möchten.",
@@ -8450,5 +8451,104 @@
       }
     },
     "setup": "Einrichtung {pct} % ({done} von {total})"
+  },
+  "callChecklist": {
+    "title": "Checkliste für das Einrichtungsgespräch",
+    "intro": "Alles, was die Firma braucht, bevor sie Buchungen annimmt. Gehen Sie es mit dem Kunden durch: Tippen Sie auf eine Antwort, um sie zu speichern, oder markieren Sie eine Zeile als gefragt und fügen Sie eine Notiz hinzu.",
+    "progress": "{done} von {total} erledigt",
+    "openPage": "Seite öffnen",
+    "asked": "Gefragt, Kunde antwortet noch",
+    "notePlaceholder": "Notiz (z. B. schickt die Preisliste am Freitag)",
+    "saveFailed": "Das wurde nicht gespeichert. Bitte versuchen Sie es erneut.",
+    "state": {
+      "done": "Erledigt",
+      "missing": "Fehlt",
+      "asked": "Wartet"
+    },
+    "answers": {
+      "noDeposit": "Keine Kaution",
+      "fullUpfront": "Alles bei der Buchung",
+      "percentFirst": "{n} % bei der Buchung, Rest später",
+      "save": "Speichern",
+      "ibanInvalid": "Diese IBAN sieht nicht richtig aus. Bitte prüfen Sie sie."
+    },
+    "lines": {
+      "documents": {
+        "label": "Website, Preisliste und AGB",
+        "ask": "Fragen Sie nach Website, Preisliste und AGB (oder laden Sie sie unter Ihre Dokumente hoch)."
+      },
+      "company": {
+        "label": "Firmendaten",
+        "ask": "Name, Adresse und E-Mail für Gäste und Verträge."
+      },
+      "vehicles": {
+        "label": "Fahrzeuge",
+        "ask": "Welche Fahrzeuge vermieten sie? Legen Sie jedes an."
+      },
+      "photos": {
+        "label": "Fahrzeugfotos",
+        "ask": "Hat jedes Fahrzeug ein Foto? Fragen Sie nach guten Außenaufnahmen."
+      },
+      "seasons": {
+        "label": "Saisons",
+        "ask": "Welche Saisons nutzen sie (Neben-, Zwischen-, Hauptsaison) und wann?"
+      },
+      "prices": {
+        "label": "Preise",
+        "ask": "Preis pro Nacht oder Tag für jedes Fahrzeug und jede Saison."
+      },
+      "minNights": {
+        "label": "Mindestnächte",
+        "ask": "Wie kurz darf eine Miete sein, und ändert sich das je Saison?"
+      },
+      "extras": {
+        "label": "Extras und Gebühren",
+        "ask": "Welche Extras (Fahrräder, Stühle…) und Gebühren (Reinigung, Haustiere…) zu welchen Preisen?"
+      },
+      "pickupTime": {
+        "label": "Abholzeit",
+        "ask": "Ab wann können Gäste das Fahrzeug abholen?"
+      },
+      "returnTime": {
+        "label": "Rückgabezeit",
+        "ask": "Bis wann müssen Gäste das Fahrzeug zurückbringen?"
+      },
+      "deposit": {
+        "label": "Kaution",
+        "ask": "Wie hoch ist die Kaution?"
+      },
+      "paymentSplit": {
+        "label": "Zahlungen",
+        "ask": "Wie zahlen Gäste: einen Teil bei der Buchung und den Rest später, oder alles auf einmal?"
+      },
+      "bank": {
+        "label": "Bankkonto (IBAN)",
+        "ask": "Auf welches Konto sollen Gäste zahlen?"
+      },
+      "sites": {
+        "label": "Abhol- und Rückgabeorte",
+        "ask": "Wo holen Gäste das Fahrzeug ab und geben es zurück? Weitere Standorte?"
+      },
+      "terms": {
+        "label": "AGB",
+        "ask": "Haben sie Mietbedingungen? Veröffentlichen Sie sie unter AGB & Verträge."
+      },
+      "contract": {
+        "label": "Mietvertrag",
+        "ask": "Haben sie einen Vertrag, der bei der Abholung unterschrieben wird?"
+      },
+      "guest": {
+        "label": "Gästeinformationen",
+        "ask": "Kontaktnummer, Notfallnummer und Abholhinweise für Gäste."
+      },
+      "sender": {
+        "label": "E-Mails von der eigenen Adresse",
+        "ask": "Sollen Gäste-E-Mails von ihrer eigenen Adresse kommen (braucht ihre Domain)?"
+      },
+      "widget": {
+        "label": "Buchungs-Widget auf ihrer Website",
+        "ask": "Wer betreut ihre Website? Schicken Sie ihm den Webmaster-Link."
+      }
+    }
   }
 }

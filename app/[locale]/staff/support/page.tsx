@@ -49,7 +49,7 @@ export default function SupportPage() {
       setError(r.error === "unsynced" ? t("unsynced") : r.error === "no_access" ? t("noAccess") : t("failed"));
       return;
     }
-    window.location.href = "open" in to ? `/${locale}/staff/operations` : `/${locale}/staff/support`;
+    window.location.href = "open" in to ? `/${locale}/staff/setup/call` : `/${locale}/staff/support`;
   };
 
   return (

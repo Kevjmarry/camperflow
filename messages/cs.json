@@ -1287,7 +1287,8 @@
       "lockedTitle": "Potřebuje doplněk",
       "lockedHelp": "Tyto kroky se zobrazí, jakmile bude jejich doplněk zapnutý.",
       "lockedReason": "Součást doplňku {addon}. Zapněte ho ve Vašem tarifu, abyste to mohli nastavit.",
-      "lockedOpen": "Zobrazit Váš tarif"
+      "lockedOpen": "Zobrazit Váš tarif",
+      "callLink": "Procházíte to na hovoru? Otevřete kontrolní seznam pro hovor"
     },
     "bookingBlockWarning": {
       "message": "Toto vozidlo je zavřené nebo blokované od {from} do {to} ({reason}). Pokud to tak chcete, můžete přesto uložit.",
@@ -8450,5 +8451,104 @@
       }
     },
     "setup": "Nastavení {pct} % ({done} z {total})"
+  },
+  "callChecklist": {
+    "title": "Kontrolní seznam pro hovor o nastavení",
+    "intro": "Vše, co firma potřebuje, než začne přijímat rezervace. Projděte to se zákazníkem: klepnutím na odpověď ji uložíte, nebo řádek označte jako dotázaný a přidejte poznámku.",
+    "progress": "Hotovo {done} z {total}",
+    "openPage": "Otevřít stránku",
+    "asked": "Dotázáno, čeká se na zákazníka",
+    "notePlaceholder": "Poznámka (např. pošle ceník v pátek)",
+    "saveFailed": "Neuložilo se. Zkuste to znovu.",
+    "state": {
+      "done": "Hotovo",
+      "missing": "Chybí",
+      "asked": "Čeká se"
+    },
+    "answers": {
+      "noDeposit": "Bez kauce",
+      "fullUpfront": "Vše při rezervaci",
+      "percentFirst": "{n} % při rezervaci, zbytek později",
+      "save": "Uložit",
+      "ibanInvalid": "Tento IBAN nevypadá správně. Zkontrolujte ho."
+    },
+    "lines": {
+      "documents": {
+        "label": "Web, ceník a obchodní podmínky",
+        "ask": "Vyžádejte si adresu webu, ceník a podmínky (nebo je nahrajte ve Vaše dokumenty)."
+      },
+      "company": {
+        "label": "Údaje o firmě",
+        "ask": "Název, adresa a e-mail pro hosty a smlouvy."
+      },
+      "vehicles": {
+        "label": "Vozy",
+        "ask": "Které vozy pronajímají? Přidejte každý."
+      },
+      "photos": {
+        "label": "Fotky vozů",
+        "ask": "Má každý vůz fotku? Vyžádejte si dobré fotky zvenku."
+      },
+      "seasons": {
+        "label": "Sezóny",
+        "ask": "Jaké sezóny používají (nízká, střední, vysoká) a kdy?"
+      },
+      "prices": {
+        "label": "Ceny",
+        "ask": "Cena za noc nebo den pro každý vůz a sezónu."
+      },
+      "minNights": {
+        "label": "Minimální počet nocí",
+        "ask": "Jaký je nejkratší pronájem a mění se podle sezóny?"
+      },
+      "extras": {
+        "label": "Doplňky a poplatky",
+        "ask": "Jaké doplňky (kola, židle…) a poplatky (úklid, zvířata…) a za kolik?"
+      },
+      "pickupTime": {
+        "label": "Čas převzetí",
+        "ask": "Od kolika si hosté mohou vůz převzít?"
+      },
+      "returnTime": {
+        "label": "Čas vrácení",
+        "ask": "Do kolika musí hosté vůz vrátit?"
+      },
+      "deposit": {
+        "label": "Kauce",
+        "ask": "Jak vysoká je kauce?"
+      },
+      "paymentSplit": {
+        "label": "Platby",
+        "ask": "Jak hosté platí: část při rezervaci a zbytek později, nebo vše najednou?"
+      },
+      "bank": {
+        "label": "Bankovní účet (IBAN)",
+        "ask": "Na který účet mají hosté platit?"
+      },
+      "sites": {
+        "label": "Místa převzetí a vrácení",
+        "ask": "Kde hosté vůz přebírají a vracejí? Další místa?"
+      },
+      "terms": {
+        "label": "Obchodní podmínky",
+        "ask": "Mají podmínky pronájmu? Zveřejněte je v Podmínky a smlouvy."
+      },
+      "contract": {
+        "label": "Nájemní smlouva",
+        "ask": "Mají smlouvu, která se podepisuje při převzetí?"
+      },
+      "guest": {
+        "label": "Informace pro hosty",
+        "ask": "Kontaktní číslo, nouzové číslo a pokyny k převzetí pro hosty."
+      },
+      "sender": {
+        "label": "E-maily z vlastní adresy",
+        "ask": "Mají e-maily hostům chodit z jejich vlastní adresy (je potřeba jejich doména)?"
+      },
+      "widget": {
+        "label": "Rezervační widget na jejich webu",
+        "ask": "Kdo se stará o jejich web? Pošlete mu odkaz pro webmastera."
+      }
+    }
   }
 }

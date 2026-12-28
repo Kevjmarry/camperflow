@@ -1287,7 +1287,8 @@
       "lockedTitle": "Needs an add-on",
       "lockedHelp": "These steps appear once their add-on is on.",
       "lockedReason": "Part of {addon}. Turn it on in Your plan to set this up.",
-      "lockedOpen": "See Your plan"
+      "lockedOpen": "See Your plan",
+      "callLink": "Going through this on a call? Open the onboarding call checklist"
     },
     "bookingBlockWarning": {
       "message": "This van is closed or blocked from {from} to {to} ({reason}). You can still save if you mean to.",
@@ -8450,5 +8451,104 @@
       }
     },
     "setup": "Setup {pct}% ({done} of {total})"
+  },
+  "callChecklist": {
+    "title": "Onboarding call checklist",
+    "intro": "Everything the company needs before it takes bookings. Go through it with the customer: tap an answer to save it, or mark a line as asked and add a note.",
+    "progress": "{done} of {total} done",
+    "openPage": "Open page",
+    "asked": "Asked, waiting for the customer",
+    "notePlaceholder": "Note (e.g. sends price list on Friday)",
+    "saveFailed": "That didn't save. Please try again.",
+    "state": {
+      "done": "Done",
+      "missing": "Missing",
+      "asked": "Waiting"
+    },
+    "answers": {
+      "noDeposit": "No deposit",
+      "fullUpfront": "Everything at booking",
+      "percentFirst": "{n}% at booking, rest later",
+      "save": "Save",
+      "ibanInvalid": "That IBAN doesn't look right. Please check it."
+    },
+    "lines": {
+      "documents": {
+        "label": "Website, price list and terms",
+        "ask": "Ask for the website address, price list and terms (or upload them in Your documents)."
+      },
+      "company": {
+        "label": "Company details",
+        "ask": "Name, address and e-mail for guests and contracts."
+      },
+      "vehicles": {
+        "label": "Vans",
+        "ask": "Which vans do they rent out? Add each one."
+      },
+      "photos": {
+        "label": "Van photos",
+        "ask": "Does every van have a photo? Ask for good outside pictures."
+      },
+      "seasons": {
+        "label": "Seasons",
+        "ask": "Which seasons do they use (low, mid, high) and when?"
+      },
+      "prices": {
+        "label": "Prices",
+        "ask": "Price per night or day for every van, and per season."
+      },
+      "minNights": {
+        "label": "Minimum nights",
+        "ask": "What's the shortest rental, and does it change by season?"
+      },
+      "extras": {
+        "label": "Extras and fees",
+        "ask": "Which extras (bikes, chairs…) and fees (cleaning, pets…) and their prices?"
+      },
+      "pickupTime": {
+        "label": "Pickup time",
+        "ask": "From what time can guests pick up the van?"
+      },
+      "returnTime": {
+        "label": "Return time",
+        "ask": "By what time must guests bring the van back?"
+      },
+      "deposit": {
+        "label": "Deposit",
+        "ask": "How much is the security deposit?"
+      },
+      "paymentSplit": {
+        "label": "Payments",
+        "ask": "How do guests pay: part at booking and the rest later, or everything at once?"
+      },
+      "bank": {
+        "label": "Bank account (IBAN)",
+        "ask": "Which account should guests pay into?"
+      },
+      "sites": {
+        "label": "Pickup and return places",
+        "ask": "Where do guests pick up and return the van? Any other sites?"
+      },
+      "terms": {
+        "label": "Terms and conditions",
+        "ask": "Do they have rental terms? Publish them in Terms & contracts."
+      },
+      "contract": {
+        "label": "Rental contract",
+        "ask": "Do they have a contract to sign at pickup?"
+      },
+      "guest": {
+        "label": "Guest information",
+        "ask": "Contact number, emergency number and pickup instructions for guests."
+      },
+      "sender": {
+        "label": "E-mails from their own address",
+        "ask": "Should guest e-mails come from their own address (needs their domain)?"
+      },
+      "widget": {
+        "label": "Booking widget on their website",
+        "ask": "Who looks after their website? Send them the webmaster link."
+      }
+    }
   }
 }

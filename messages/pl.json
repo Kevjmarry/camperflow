@@ -1287,7 +1287,8 @@
       "lockedTitle": "Wymaga dodatku",
       "lockedHelp": "Te kroki pojawią się, gdy ich dodatek zostanie włączony.",
       "lockedReason": "Część dodatku {addon}. Włącz go w Twoim planie, aby to skonfigurować.",
-      "lockedOpen": "Zobacz Twój plan"
+      "lockedOpen": "Zobacz Twój plan",
+      "callLink": "Przechodzisz przez to podczas rozmowy? Otwórz listę do rozmowy"
     },
     "bookingBlockWarning": {
       "message": "Ten pojazd jest zamknięty lub zablokowany od {from} do {to} ({reason}). Jeśli tak chcesz, możesz mimo to zapisać.",
@@ -8450,5 +8451,104 @@
       }
     },
     "setup": "Konfiguracja {pct}% ({done} z {total})"
+  },
+  "callChecklist": {
+    "title": "Lista do rozmowy o konfiguracji",
+    "intro": "Wszystko, czego firma potrzebuje, zanim zacznie przyjmować rezerwacje. Przejdź przez nią z klientem: dotknij odpowiedzi, aby ją zapisać, albo oznacz wiersz jako zapytany i dodaj notatkę.",
+    "progress": "Gotowe {done} z {total}",
+    "openPage": "Otwórz stronę",
+    "asked": "Zapytano, czekamy na klienta",
+    "notePlaceholder": "Notatka (np. wyśle cennik w piątek)",
+    "saveFailed": "Nie zapisano. Spróbuj ponownie.",
+    "state": {
+      "done": "Gotowe",
+      "missing": "Brak",
+      "asked": "Czeka"
+    },
+    "answers": {
+      "noDeposit": "Bez kaucji",
+      "fullUpfront": "Całość przy rezerwacji",
+      "percentFirst": "{n}% przy rezerwacji, reszta później",
+      "save": "Zapisz",
+      "ibanInvalid": "Ten IBAN wygląda na niepoprawny. Sprawdź go."
+    },
+    "lines": {
+      "documents": {
+        "label": "Strona, cennik i regulamin",
+        "ask": "Poproś o adres strony, cennik i regulamin (albo wgraj je w Twoich dokumentach)."
+      },
+      "company": {
+        "label": "Dane firmy",
+        "ask": "Nazwa, adres i e-mail dla gości i umów."
+      },
+      "vehicles": {
+        "label": "Pojazdy",
+        "ask": "Jakie pojazdy wynajmują? Dodaj każdy."
+      },
+      "photos": {
+        "label": "Zdjęcia pojazdów",
+        "ask": "Czy każdy pojazd ma zdjęcie? Poproś o dobre zdjęcia z zewnątrz."
+      },
+      "seasons": {
+        "label": "Sezony",
+        "ask": "Jakie sezony stosują (niski, średni, wysoki) i kiedy?"
+      },
+      "prices": {
+        "label": "Ceny",
+        "ask": "Cena za noc lub dzień dla każdego pojazdu i sezonu."
+      },
+      "minNights": {
+        "label": "Minimalna liczba nocy",
+        "ask": "Jaki jest najkrótszy wynajem i czy zmienia się w zależności od sezonu?"
+      },
+      "extras": {
+        "label": "Dodatki i opłaty",
+        "ask": "Jakie dodatki (rowery, krzesła…) i opłaty (sprzątanie, zwierzęta…) i w jakiej cenie?"
+      },
+      "pickupTime": {
+        "label": "Godzina odbioru",
+        "ask": "Od której goście mogą odebrać pojazd?"
+      },
+      "returnTime": {
+        "label": "Godzina zwrotu",
+        "ask": "Do której goście muszą oddać pojazd?"
+      },
+      "deposit": {
+        "label": "Kaucja",
+        "ask": "Jak wysoka jest kaucja?"
+      },
+      "paymentSplit": {
+        "label": "Płatności",
+        "ask": "Jak płacą goście: część przy rezerwacji, a resztę później, czy całość od razu?"
+      },
+      "bank": {
+        "label": "Konto bankowe (IBAN)",
+        "ask": "Na które konto goście mają płacić?"
+      },
+      "sites": {
+        "label": "Miejsca odbioru i zwrotu",
+        "ask": "Gdzie goście odbierają i oddają pojazd? Inne miejsca?"
+      },
+      "terms": {
+        "label": "Regulamin",
+        "ask": "Czy mają warunki wynajmu? Opublikuj je w Regulamin i umowy."
+      },
+      "contract": {
+        "label": "Umowa najmu",
+        "ask": "Czy mają umowę podpisywaną przy odbiorze?"
+      },
+      "guest": {
+        "label": "Informacje dla gości",
+        "ask": "Numer kontaktowy, numer alarmowy i wskazówki dotyczące odbioru dla gości."
+      },
+      "sender": {
+        "label": "E-maile z własnego adresu",
+        "ask": "Czy e-maile do gości mają przychodzić z ich własnego adresu (potrzebna ich domena)?"
+      },
+      "widget": {
+        "label": "Widget rezerwacji na ich stronie",
+        "ask": "Kto zajmuje się ich stroną? Wyślij mu link dla webmastera."
+      }
+    }
   }
 }
