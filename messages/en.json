@@ -633,7 +633,8 @@
         "guests": "{count} guests",
         "pets": "Pets",
         "airportPickup": "Airport pickup",
-        "extraDriver": "Extra driver"
+        "extraDriver": "Extra driver",
+        "checkinSent": "Check-in sent"
       },
       "nextUp": {
         "nextPickup": "Next pickup",
@@ -8338,5 +8339,70 @@
       }
     },
     "label": "Search"
+  },
+  "bookingSteps": {
+    "title": "Booking steps",
+    "next": "Next step",
+    "optional": "optional",
+    "toPayments": "Go to payments",
+    "paid": "Paid",
+    "paidOn": "Paid {date}",
+    "requestedOn": "Requested {date}",
+    "requestedNotEmailed": "Requested (not e-mailed)",
+    "notPaid": "not paid yet",
+    "partlyPaid": "partly paid",
+    "remindedOn": "reminder sent {date}",
+    "notRequested": "Not requested yet",
+    "paymentsOff": "Not tracked here: guest payments are off in Settings.",
+    "balanceNotNeeded": "Not needed: the guest pays in full.",
+    "confirmed": {
+      "name": "Confirmed",
+      "done": "The booking is confirmed.",
+      "todo": "Not confirmed yet. Set the status to Confirmed in Edit booking.",
+      "action": "Edit booking"
+    },
+    "first": {
+      "name": "First payment"
+    },
+    "checkin": {
+      "name": "Online check-in",
+      "sent": "The guest sent their check-in on {date}. Compare it with their ID and licence at handover.",
+      "verified": "Checked against ID and licence on {date}.",
+      "notSent": "Not sent yet. It's optional: if the guest skips it, fill in the details at handover.",
+      "open": "Open renter details",
+      "sendLink": "Send check-in link",
+      "renter": "Renter",
+      "address": "Address",
+      "born": "Date of birth",
+      "idNumber": "ID number",
+      "contact": "Phone / e-mail",
+      "drivers": "Drivers",
+      "licence": "licence {number}",
+      "noLicence": "no licence number",
+      "missing": "not given"
+    },
+    "balance": {
+      "name": "Balance"
+    },
+    "deposit": {
+      "name": "Deposit",
+      "none": "No deposit for this special arrangement.",
+      "atHandover": "Taken at handover."
+    },
+    "handover": {
+      "name": "Contract + handover",
+      "contractSigned": "Contract signed {date}",
+      "contractNot": "Contract not signed yet",
+      "checklistDone": "handover checklist done",
+      "checklistStarted": "handover checklist started",
+      "checklistNot": "handover checklist not started",
+      "openChecklist": "Open checklists",
+      "openContract": "Open contract"
+    },
+    "return": {
+      "name": "Return",
+      "done": "The van is back.",
+      "todo": "Not returned yet."
+    }
   }
 }

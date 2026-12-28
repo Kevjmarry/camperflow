@@ -626,7 +626,8 @@
         "guests": "{count} Personen",
         "pets": "Haustier",
         "airportPickup": "Flughafentransfer",
-        "extraDriver": "Zusatzfahrer"
+        "extraDriver": "Zusatzfahrer",
+        "checkinSent": "Check-in gesendet"
       },
       "nextUp": {
         "nextPickup": "Nächste Abholung",
@@ -8338,5 +8339,70 @@
       }
     },
     "label": "Suchen"
+  },
+  "bookingSteps": {
+    "title": "Buchungsschritte",
+    "next": "Nächster Schritt",
+    "optional": "optional",
+    "toPayments": "Zu den Zahlungen",
+    "paid": "Bezahlt",
+    "paidOn": "Bezahlt am {date}",
+    "requestedOn": "Angefordert am {date}",
+    "requestedNotEmailed": "Angefordert (nicht per E-Mail)",
+    "notPaid": "noch nicht bezahlt",
+    "partlyPaid": "teilweise bezahlt",
+    "remindedOn": "Erinnerung am {date}",
+    "notRequested": "Noch nicht angefordert",
+    "paymentsOff": "Hier nicht erfasst: Gastzahlungen sind in den Einstellungen aus.",
+    "balanceNotNeeded": "Nicht nötig: Der Gast zahlt alles auf einmal.",
+    "confirmed": {
+      "name": "Bestätigt",
+      "done": "Die Buchung ist bestätigt.",
+      "todo": "Noch nicht bestätigt. Setzen Sie unter Buchung bearbeiten den Status auf Bestätigt.",
+      "action": "Buchung bearbeiten"
+    },
+    "first": {
+      "name": "Erste Zahlung"
+    },
+    "checkin": {
+      "name": "Online-Check-in",
+      "sent": "Der Gast hat den Check-in am {date} gesendet. Vergleichen Sie ihn bei der Übergabe mit Ausweis und Führerschein.",
+      "verified": "Am {date} mit Ausweis und Führerschein geprüft.",
+      "notSent": "Noch nicht gesendet. Er ist optional: Lässt der Gast ihn aus, tragen Sie die Daten bei der Übergabe ein.",
+      "open": "Mieterdaten öffnen",
+      "sendLink": "Check-in-Link senden",
+      "renter": "Mieter",
+      "address": "Adresse",
+      "born": "Geburtsdatum",
+      "idNumber": "Ausweisnummer",
+      "contact": "Telefon / E-Mail",
+      "drivers": "Fahrer",
+      "licence": "Führerschein {number}",
+      "noLicence": "keine Führerscheinnummer",
+      "missing": "nicht angegeben"
+    },
+    "balance": {
+      "name": "Restzahlung"
+    },
+    "deposit": {
+      "name": "Kaution",
+      "none": "Keine Kaution bei dieser Sondervereinbarung.",
+      "atHandover": "Wird bei der Übergabe genommen."
+    },
+    "handover": {
+      "name": "Vertrag + Übergabe",
+      "contractSigned": "Vertrag unterschrieben am {date}",
+      "contractNot": "Vertrag noch nicht unterschrieben",
+      "checklistDone": "Übergabe-Checkliste erledigt",
+      "checklistStarted": "Übergabe-Checkliste begonnen",
+      "checklistNot": "Übergabe-Checkliste nicht begonnen",
+      "openChecklist": "Checklisten öffnen",
+      "openContract": "Vertrag öffnen"
+    },
+    "return": {
+      "name": "Rückgabe",
+      "done": "Das Fahrzeug ist zurück.",
+      "todo": "Noch nicht zurück."
+    }
   }
 }

@@ -97,9 +97,15 @@ test('jump buttons scroll to their section; Share opens right under the buttons 
 // Kevin #4: renter & drivers sit with the customer; "Extra driver" shows the drivers on the form.
 test('renter & drivers explain themselves and the extra-driver field links to them', async ({ page }) => {
   await expect(page.getByTestId('renter-helper')).toBeVisible({ timeout: 30_000 });
-  const renter = await page.locator('#booking-renter').boundingBox();
-  const contract = await page.locator('#booking-contract').boundingBox();
-  expect(renter && contract && renter.y > contract.y, 'renter section below the contract, next to the customer').toBe(true);
+  await expect(page.getByTestId('booking-steps')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
+  // Booking steps (2026-12-28): until the booking is ready for handover, the check-in (renter) comes
+  // before the contract and checklists; from then on it sits below them, next to the customer.
+  const ready = (await page.getByTestId('booking-steps').getAttribute('data-ready')) === 'true';
+  await expect.poll(async () => {
+    const renter = await page.locator('#booking-renter').boundingBox();
+    const contract = await page.locator('#booking-contract').boundingBox();
+    return !!renter && !!contract && (ready ? renter.y > contract.y : renter.y < contract.y);
+  }, { message: 'renter section placed by the booking stage', timeout: 10_000 }).toBe(true);
 
   await page.getByTestId('booking-action-edit').click();
   const hint = page.getByTestId('trip-drivers-hint');

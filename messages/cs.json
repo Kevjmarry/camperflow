@@ -626,7 +626,8 @@
         "guests": "{count} hostů",
         "pets": "Domácí mazlíčci",
         "airportPickup": "Vyzvednutí na letišti",
-        "extraDriver": "Přidatný řidič"
+        "extraDriver": "Přidatný řidič",
+        "checkinSent": "Check-in poslán"
       },
       "nextUp": {
         "nextPickup": "Příští vyzvednutí",
@@ -8338,5 +8339,70 @@
       }
     },
     "label": "Hledat"
+  },
+  "bookingSteps": {
+    "title": "Kroky rezervace",
+    "next": "Další krok",
+    "optional": "nepovinné",
+    "toPayments": "Přejít na platby",
+    "paid": "Zaplaceno",
+    "paidOn": "Zaplaceno {date}",
+    "requestedOn": "Vyžádáno {date}",
+    "requestedNotEmailed": "Vyžádáno (neodesláno e-mailem)",
+    "notPaid": "zatím nezaplaceno",
+    "partlyPaid": "částečně zaplaceno",
+    "remindedOn": "připomínka odeslána {date}",
+    "notRequested": "Zatím nevyžádáno",
+    "paymentsOff": "Nesleduje se zde: platby hostů jsou v Nastavení vypnuté.",
+    "balanceNotNeeded": "Není potřeba: host platí celou částku najednou.",
+    "confirmed": {
+      "name": "Potvrzena",
+      "done": "Rezervace je potvrzená.",
+      "todo": "Zatím nepotvrzená. V Upravit rezervaci nastavte stav Potvrzena.",
+      "action": "Upravit rezervaci"
+    },
+    "first": {
+      "name": "První platba"
+    },
+    "checkin": {
+      "name": "Online check-in",
+      "sent": "Host poslal check-in {date}. Při předání ho porovnejte s dokladem a řidičským průkazem.",
+      "verified": "Ověřeno s dokladem a řidičským průkazem {date}.",
+      "notSent": "Zatím neposlán. Je nepovinný: pokud ho host vynechá, vyplňte údaje při předání.",
+      "open": "Otevřít údaje nájemce",
+      "sendLink": "Poslat odkaz na check-in",
+      "renter": "Nájemce",
+      "address": "Adresa",
+      "born": "Datum narození",
+      "idNumber": "Číslo dokladu",
+      "contact": "Telefon / e-mail",
+      "drivers": "Řidiči",
+      "licence": "průkaz {number}",
+      "noLicence": "bez čísla průkazu",
+      "missing": "neuvedeno"
+    },
+    "balance": {
+      "name": "Doplatek"
+    },
+    "deposit": {
+      "name": "Kauce",
+      "none": "U této zvláštní dohody bez kauce.",
+      "atHandover": "Přebírá se při předání."
+    },
+    "handover": {
+      "name": "Smlouva + předání",
+      "contractSigned": "Smlouva podepsána {date}",
+      "contractNot": "Smlouva zatím nepodepsána",
+      "checklistDone": "kontrolní seznam předání hotový",
+      "checklistStarted": "kontrolní seznam předání rozpracovaný",
+      "checklistNot": "kontrolní seznam předání nezahájen",
+      "openChecklist": "Otevřít kontrolní seznamy",
+      "openContract": "Otevřít smlouvu"
+    },
+    "return": {
+      "name": "Vrácení",
+      "done": "Vozidlo je zpět.",
+      "todo": "Zatím nevráceno."
+    }
   }
 }

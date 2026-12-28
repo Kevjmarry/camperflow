@@ -40,6 +40,8 @@ export interface OpsUpcomingPickup {
   hasPets: boolean
   hasAirportPickup: boolean
   hasExtraDriver: boolean
+  /** Online check-in (106): the guest sent it and staff haven't verified it at handover yet. */
+  checkinSent?: boolean
 }
 
 function parseExtras(meta: Record<string, unknown> | null | undefined) {
@@ -122,7 +124,7 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
   const bookingIds = (data ?? []).map((b) => b.id)
 
   const { data: bookingsData, error: bookingsError } = bookingIds.length
-    ? await supabase.from('bookings').select('id, source_metadata, staff_metadata, site:company_locations!pickup_location_id(name)').in('id', bookingIds)
+    ? await supabase.from('bookings').select('id, source_metadata, staff_metadata, site:company_locations!pickup_location_id(name), booking_renters(submitted_at, verified_at)').in('id', bookingIds)
     : { data: [], error: null }
 
   if (bookingsError) throw bookingsError
@@ -133,6 +135,11 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
       staff: b.staff_metadata as Record<string, unknown> | null,
       // Locations (194): the site's name, shown when the company has sites.
       site: ((b as { site?: { name?: string } | { name?: string }[] | null }).site as { name?: string } | null)?.name ?? null,
+      checkinSent: (() => {
+        const raw = (b as { booking_renters?: unknown }).booking_renters
+        const r = (Array.isArray(raw) ? raw[0] : raw) as { submitted_at?: string | null; verified_at?: string | null } | null | undefined
+        return !!r?.submitted_at && !r?.verified_at
+      })(),
     }])
   )
 
@@ -295,7 +302,7 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
       nights = Math.round(ms / (1000 * 60 * 60 * 24))
     }
 
-    const { source, staff, site } = metaByBooking.get(b.id) ?? { source: null, staff: null, site: null }
+    const { source, staff, site, checkinSent } = metaByBooking.get(b.id) ?? { source: null, staff: null, site: null, checkinSent: false }
     const extras = resolveExtras(source, staff)
 
     return {
@@ -304,6 +311,7 @@ export async function getOpsUpcomingPickups(): Promise<OpsUpcomingPickup[]> {
       customerName: b.customer_name ?? '',
       vehicleName: b.vehicle_name ?? '',
       siteName: site,
+      checkinSent,
       pickupAt: b.pickup_at,
       returnAt: b.return_at ?? null,
       nights,

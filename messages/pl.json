@@ -626,7 +626,8 @@
         "guests": "{count} gości",
         "pets": "Zwierzęta",
         "airportPickup": "Odbiór z lotniska",
-        "extraDriver": "Dodatkowy kierowca"
+        "extraDriver": "Dodatkowy kierowca",
+        "checkinSent": "Odprawa wysłana"
       },
       "nextUp": {
         "nextPickup": "Następny odbiór",
@@ -8338,5 +8339,70 @@
       }
     },
     "label": "Szukaj"
+  },
+  "bookingSteps": {
+    "title": "Kroki rezerwacji",
+    "next": "Następny krok",
+    "optional": "opcjonalne",
+    "toPayments": "Przejdź do płatności",
+    "paid": "Zapłacone",
+    "paidOn": "Zapłacone {date}",
+    "requestedOn": "Wysłano prośbę {date}",
+    "requestedNotEmailed": "Prośba utworzona (bez e-maila)",
+    "notPaid": "jeszcze niezapłacone",
+    "partlyPaid": "częściowo zapłacone",
+    "remindedOn": "przypomnienie {date}",
+    "notRequested": "Jeszcze nie wysłano prośby",
+    "paymentsOff": "Nie jest tu śledzone: płatności gości są wyłączone w Ustawieniach.",
+    "balanceNotNeeded": "Niepotrzebne: gość płaci całość od razu.",
+    "confirmed": {
+      "name": "Potwierdzona",
+      "done": "Rezerwacja jest potwierdzona.",
+      "todo": "Jeszcze niepotwierdzona. W Edytuj rezerwację ustaw status Potwierdzona.",
+      "action": "Edytuj rezerwację"
+    },
+    "first": {
+      "name": "Pierwsza płatność"
+    },
+    "checkin": {
+      "name": "Odprawa online",
+      "sent": "Gość wysłał odprawę {date}. Przy wydaniu porównaj ją z dowodem i prawem jazdy.",
+      "verified": "Sprawdzone z dowodem i prawem jazdy {date}.",
+      "notSent": "Jeszcze niewysłana. Jest opcjonalna: jeśli gość ją pominie, uzupełnij dane przy wydaniu.",
+      "open": "Otwórz dane najemcy",
+      "sendLink": "Wyślij link do odprawy",
+      "renter": "Najemca",
+      "address": "Adres",
+      "born": "Data urodzenia",
+      "idNumber": "Numer dokumentu",
+      "contact": "Telefon / e-mail",
+      "drivers": "Kierowcy",
+      "licence": "prawo jazdy {number}",
+      "noLicence": "brak numeru prawa jazdy",
+      "missing": "nie podano"
+    },
+    "balance": {
+      "name": "Dopłata"
+    },
+    "deposit": {
+      "name": "Kaucja",
+      "none": "Bez kaucji przy tej specjalnej umowie.",
+      "atHandover": "Pobierana przy wydaniu."
+    },
+    "handover": {
+      "name": "Umowa + wydanie",
+      "contractSigned": "Umowa podpisana {date}",
+      "contractNot": "Umowa jeszcze niepodpisana",
+      "checklistDone": "lista wydania gotowa",
+      "checklistStarted": "lista wydania rozpoczęta",
+      "checklistNot": "lista wydania nierozpoczęta",
+      "openChecklist": "Otwórz listy kontrolne",
+      "openContract": "Otwórz umowę"
+    },
+    "return": {
+      "name": "Zwrot",
+      "done": "Pojazd wrócił.",
+      "todo": "Jeszcze nie zwrócony."
+    }
   }
 }

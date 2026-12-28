@@ -25,6 +25,7 @@ import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import BookingAgreedPriceCard from "@/components/staff/BookingAgreedPriceCard";
 import PaymentsBox from "@/components/staff/booking/PaymentsBox";
+import BookingSteps from "@/components/staff/booking/BookingSteps";
 import BookingStickyHeader from "@/components/staff/booking/BookingStickyHeader";
 import CancellationFee from "@/components/staff/booking/CancellationFee";
 import BookingSites from "@/components/staff/booking/BookingSites";
@@ -361,6 +362,9 @@ export default function BookingDetailPage() {
 
   const [canManage, setCanManage] = useState<boolean | null>(null);
   const [freeStay, setFreeStay] = useState<boolean | null>(null); // migration 179
+  // Booking steps (Kevin 2026-12-28): until the booking is ready for handover, money, check-in and
+  // contract come before the checklists.
+  const [stepsReady, setStepsReady] = useState(true);
   const [extrasKey, setExtrasKey] = useState(0); // guest portal PR 3: reload the extras card after an approved add-on request
   const [booking, setBooking] = useState<Booking | null>(null);
   const [linkedCustomer, setLinkedCustomer] = useState<LinkedCustomer | null>(null);
@@ -1559,6 +1563,11 @@ export default function BookingDetailPage() {
             {t("layout.actionsHint")}
           </p>
 
+          <BookingSteps bookingId={booking.id} companyId={booking.company_id} status={booking.status} pickupAt={booking.pickup_at ?? null}
+            freeStay={freeStay ?? booking.free_stay ?? null} freeStayDeposit={booking.free_stay_deposit ?? null}
+            checklists={checklistInstances} reloadKey={extrasKey} onReady={setStepsReady}
+            onJump={(id) => { if (id === 'booking-edit') setEditOpen(true); jumpTo(id); }} />
+
           {/* ── Guest Access: opened by "Share with guest", right under the buttons ── */}
           {shareOpen && (
           <div id="booking-share" style={{ scrollMarginTop: 80, ...flashStyle('booking-share') }}>
@@ -1572,7 +1581,7 @@ export default function BookingDetailPage() {
           )}
 
           {/* Checklists first: the main job on handover and return days. */}
-          <div id="booking-checklists" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', scrollMarginTop: 80, ...flashStyle('booking-checklists') }}>
+          <div id="booking-checklists" data-testid="booking-checklists-block" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', scrollMarginTop: 80, order: stepsReady ? undefined : 1, ...flashStyle('booking-checklists') }}>
           {booking.status === 'confirmed' && handoverCompleted && selectedVehicle?.status !== 'preparing' && (
             <div style={{
               padding: 'var(--space-3) var(--space-4)',
@@ -1594,7 +1603,7 @@ export default function BookingDetailPage() {
           </div>
           </div>
 
-          <div id="booking-contract" style={{ scrollMarginTop: 80, ...flashStyle('booking-contract') }}>
+          <div id="booking-contract" style={{ scrollMarginTop: 80, order: stepsReady ? undefined : 1, ...flashStyle('booking-contract') }}>
             <ContractCard bookingId={booking.id} showLocked closed={booking.status === 'completed' || booking.status === 'cancelled'}
               driverPanel={settingsRow && van !== undefined ? { settings: settingsRow, pickupAt: booking.pickup_at ?? null, maxWeightKg: van?.max_weight_kg ?? null } : undefined} />
           </div>
@@ -1607,7 +1616,7 @@ export default function BookingDetailPage() {
           </section>
 
           {/* Money: extras, price, payments (Kevin 2026-12-17: grouped under one heading). */}
-          <section className="booking-group" data-testid="booking-group-money">
+          <section className="booking-group" id="booking-money" data-testid="booking-group-money" style={{ scrollMarginTop: 80, ...flashStyle('booking-money') }}>
           <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupMoney")}</h2>
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
           <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
@@ -1715,7 +1724,7 @@ export default function BookingDetailPage() {
            */}
           <form
             onSubmit={handleSubmit}
-            style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', order: stepsReady ? undefined : 2 }}
           >
             {/* Booking, customer and trip fields: shown when "Edit booking" is open. */}
             {editOpen && (
