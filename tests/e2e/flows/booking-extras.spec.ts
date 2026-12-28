@@ -239,6 +239,8 @@ test('the booking page shows the saved lines and staff add an extra', async ({ p
 
   await card.getByTestId('bx-edit').locator('summary').click();
   await expect(card.getByTestId('bx-adults')).toHaveValue('3');
+  // The editor lists only the booking's extras; others come from the picker.
+  if (!(await card.getByTestId(`bx-extra-${extraA}`).isVisible())) await card.getByTestId('bx-add-extra').selectOption(extraA);
   await card.getByTestId(`bx-extra-${extraA}`).fill('1');
   await card.getByTestId('bx-save').click();
   await expect(card.getByTestId('bx-msg')).toHaveAttribute('data-kind', 'ok');

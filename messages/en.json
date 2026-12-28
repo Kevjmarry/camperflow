@@ -5434,7 +5434,8 @@
       "change": "Changed: {name}",
       "remove": "Removed: {name}",
       "override": "Price changed: {name}",
-      "override_removed": "Price change removed: {name}"
+      "override_removed": "Price change removed: {name}",
+      "start": "Booking started with: {names}"
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -5493,7 +5494,9 @@
       "declineConfirm": "Don't allow",
       "onlyExtra": "This is only about the extra. Accept or decline the request itself below."
     },
-    "onRequest": "On request – the rental company confirms it"
+    "onRequest": "On request – the rental company confirms it",
+    "addExtra": "Add an extra or fee…",
+    "noExtrasYet": "No extras on this booking yet."
   },
   "widgetEmbed": {
     "modeLabel": "How it appears on your website",

@@ -5434,7 +5434,8 @@
       "change": "Geändert: {name}",
       "remove": "Entfernt: {name}",
       "override": "Preis geändert: {name}",
-      "override_removed": "Preisänderung entfernt: {name}"
+      "override_removed": "Preisänderung entfernt: {name}",
+      "start": "Buchung begann mit: {names}"
     },
     "errors": {
       "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
@@ -5493,7 +5494,9 @@
       "declineConfirm": "Nicht erlauben",
       "onlyExtra": "Das betrifft nur das Extra. Die Anfrage selbst nehmen Sie unten an oder lehnen sie ab."
     },
-    "onRequest": "Auf Anfrage – der Vermieter bestätigt es"
+    "onRequest": "Auf Anfrage – der Vermieter bestätigt es",
+    "addExtra": "Extra oder Gebühr hinzufügen…",
+    "noExtrasYet": "Noch keine Extras bei dieser Buchung."
   },
   "widgetEmbed": {
     "modeLabel": "Wie es auf Ihrer Website erscheint",

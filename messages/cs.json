@@ -5434,7 +5434,8 @@
       "change": "Změněno: {name}",
       "remove": "Odebráno: {name}",
       "override": "Cena změněna: {name}",
-      "override_removed": "Změna ceny zrušena: {name}"
+      "override_removed": "Změna ceny zrušena: {name}",
+      "start": "Rezervace začala s: {names}"
     },
     "errors": {
       "generic": "Něco se pokazilo. Zkuste to znovu.",
@@ -5493,7 +5494,9 @@
       "declineConfirm": "Nepovolit",
       "onlyExtra": "Týká se to jen doplňku. Samotnou žádost přijmete nebo zamítnete níže."
     },
-    "onRequest": "Na vyžádání – půjčovna to potvrdí"
+    "onRequest": "Na vyžádání – půjčovna to potvrdí",
+    "addExtra": "Přidat doplněk nebo poplatek…",
+    "noExtrasYet": "Tato rezervace zatím nemá žádné doplňky."
   },
   "widgetEmbed": {
     "modeLabel": "Jak se zobrazí na vašem webu",

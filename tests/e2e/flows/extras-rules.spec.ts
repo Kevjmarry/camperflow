@@ -276,6 +276,8 @@ test('the staff editor warns about broken rules but still saves', async ({ page 
   await expect(card).toHaveAttribute('data-state', 'ready', { timeout: 30_000 });
   await card.getByTestId('bx-edit').locator('summary').click();
   await card.getByTestId('bx-adults').fill('1');
+  // The editor lists only the booking's extras; others come from the picker.
+  if (!(await card.getByTestId(`bx-extra-${ids.A}`).isVisible())) await card.getByTestId('bx-add-extra').selectOption(ids.A);
   await card.getByTestId(`bx-extra-${ids.A}`).fill('1');
   await expect(card.getByTestId('bx-rules-warning')).toContainText(`E2E-RULES-B-${RUN}`);
   await card.getByTestId('bx-save').click();

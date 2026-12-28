@@ -5434,7 +5434,8 @@
       "change": "Zmieniono: {name}",
       "remove": "Usunięto: {name}",
       "override": "Cena zmieniona: {name}",
-      "override_removed": "Zmiana ceny usunięta: {name}"
+      "override_removed": "Zmiana ceny usunięta: {name}",
+      "start": "Rezerwacja zaczęła się od: {names}"
     },
     "errors": {
       "generic": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -5493,7 +5494,9 @@
       "declineConfirm": "Nie zezwalaj",
       "onlyExtra": "Dotyczy to tylko dodatku. Samą prośbę przyjmiesz lub odrzucisz poniżej."
     },
-    "onRequest": "Na życzenie – wypożyczalnia to potwierdzi"
+    "onRequest": "Na życzenie – wypożyczalnia to potwierdzi",
+    "addExtra": "Dodaj dodatek lub opłatę…",
+    "noExtrasYet": "Ta rezerwacja nie ma jeszcze dodatków."
   },
   "widgetEmbed": {
     "modeLabel": "Jak wygląda na Twojej stronie",

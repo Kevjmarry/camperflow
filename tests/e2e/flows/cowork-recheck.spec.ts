@@ -199,6 +199,8 @@ test('(d) staff Booking → Extras shows the extra\'s note and "On request"', as
   const card = page.getByTestId('booking-extras');
   await expect(card).toHaveAttribute('data-state', 'ready', { timeout: 30_000 });
   await card.getByTestId('bx-edit').locator('summary').click();
+  // The editor lists only the booking's extras; others come from the picker.
+  if (!(await card.getByTestId(`bx-extra-${extraId}`).isVisible())) await card.getByTestId('bx-add-extra').selectOption(extraId);
   await expect(card.getByTestId(`bx-extra-note-${extraId}`)).toHaveText(NOTE);
   await expect(card.getByTestId(`bx-extra-on-request-${extraId}`)).toBeVisible();
 });

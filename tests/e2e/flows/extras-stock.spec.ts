@@ -332,6 +332,8 @@ test('the booking page shows reserved equipment; staff swap a unit and see short
 
   // Asking for more units than exist: the card lists the shortage.
   await card.getByTestId('bx-edit').locator('summary').click();
+  // The editor lists only the booking's extras; others come from the picker.
+  if (!(await card.getByTestId(`bx-extra-${extraT}`).isVisible())) await card.getByTestId('bx-add-extra').selectOption(extraT);
   await card.getByTestId(`bx-extra-${extraT}`).fill('3');
   await card.getByTestId('bx-save').click();
   await expect(card.locator(`[data-testid="bx-short-item"][data-extra="${extraT}"]`)).toHaveAttribute('data-reason', 'no_stock');
