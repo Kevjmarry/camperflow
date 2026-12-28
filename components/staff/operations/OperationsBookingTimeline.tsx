@@ -79,7 +79,7 @@ const STATUS_STYLE: Record<string, { bg: string; border: string; text: string; b
   confirmed: { bg: 'rgb(var(--success) / 0.65)', border: 'rgb(var(--success) / 0.90)', text: '#fff' },
   blocked:   { bg: 'rgb(var(--danger) / 0.22)',  border: 'rgb(var(--danger) / 0.65)',  text: '#fff' },
   on_rent:   { bg: 'rgb(var(--success) / 0.85)', border: 'rgb(var(--success))',        text: '#fff' },
-  completed: { bg: 'rgb(134 155 140 / 0.13)',    border: 'rgb(134 155 140 / 0.35)',    text: '#fff' },
+  completed: { bg: 'rgb(134 155 140 / 0.13)',    border: 'rgb(134 155 140 / 0.35)',    text: 'rgb(var(--text-secondary))' }, // readable on the pale bar (demo audit)
 }
 const FALLBACK_STYLE = STATUS_STYLE.draft
 
