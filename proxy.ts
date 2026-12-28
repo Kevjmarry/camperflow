@@ -111,7 +111,10 @@ export async function proxy(request: NextRequest) {
 
   // Staff login page logic (locale-safe)
   if (basePath === "/staff/login") {
-    if (user && isStaff) {
+    // Back from a sign-up confirmation link (?confirmed / ?confirm): stay, even when another account
+    // is still signed in on this device, so the page can say so and offer to sign out.
+    const fromConfirm = request.nextUrl.searchParams.has("confirmed") || request.nextUrl.searchParams.has("confirm");
+    if (user && isStaff && !fromConfirm) {
       return redirectTo(`/${activeLocale}/staff`);
     }
     return response;

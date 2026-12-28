@@ -85,6 +85,12 @@
       "settingUp": "Setting up…",
       "success": "Account set up! Redirecting you to sign in…",
       "unexpected": "An unexpected error occurred."
+    },
+    "confirm": {
+      "ok": "Your email is confirmed. Sign in with your new account.",
+      "failed": "This confirmation link didn't work: it may have been used already or expired. Try signing in; if it says your email isn't confirmed, sign up again.",
+      "otherSignedIn": "Another account is still signed in on this device ({email}).",
+      "signOut": "Sign it out"
     }
   },
   "signup": {

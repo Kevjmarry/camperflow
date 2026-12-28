@@ -85,6 +85,12 @@
       "settingUp": "Wird eingerichtet…",
       "success": "Konto eingerichtet! Du wirst zur Anmeldung weitergeleitet…",
       "unexpected": "Ein unerwarteter Fehler ist aufgetreten."
+    },
+    "confirm": {
+      "ok": "Ihre E-Mail ist bestätigt. Melden Sie sich mit Ihrem neuen Konto an.",
+      "failed": "Dieser Bestätigungslink hat nicht funktioniert: Er wurde vielleicht schon verwendet oder ist abgelaufen. Versuchen Sie sich anzumelden; heißt es, die E-Mail sei nicht bestätigt, registrieren Sie sich erneut.",
+      "otherSignedIn": "Auf diesem Gerät ist noch ein anderes Konto angemeldet ({email}).",
+      "signOut": "Abmelden"
     }
   },
   "signup": {

@@ -85,6 +85,12 @@
       "settingUp": "Nastavuje sa…",
       "success": "Účet bol nastavený! Presmerujeme vás na prihlásenie…",
       "unexpected": "Vyskytla sa neočakávaná chyba."
+    },
+    "confirm": {
+      "ok": "Váš e-mail je potvrdený. Prihláste sa novým účtom.",
+      "failed": "Tento potvrdzovací odkaz nefungoval: možno už bol použitý alebo vypršal. Skúste sa prihlásiť; ak sa zobrazí, že e-mail nie je potvrdený, zaregistrujte sa znova.",
+      "otherSignedIn": "Na tomto zariadení je stále prihlásený iný účet ({email}).",
+      "signOut": "Odhlásiť ho"
     }
   },
   "signup": {

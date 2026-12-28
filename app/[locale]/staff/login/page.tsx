@@ -31,6 +31,23 @@ export default function StaffLoginPage() {
     }
   }, []);
 
+  // Back from the sign-up confirmation link (app/api/auth/confirm): say whether it worked, and if
+  // another account is still signed in on this device, offer to sign it out first.
+  const [confirmState, setConfirmState] = useState<"ok" | "failed" | null>(null);
+  const [otherEmail, setOtherEmail] = useState<string | null>(null);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const state = q.has("confirmed") ? "ok" : q.get("confirm") === "failed" ? "failed" : null;
+    if (!state) return;
+    setConfirmState(state);
+    supabase.auth.getUser().then(({ data }) => setOtherEmail(data.user?.email ?? null), () => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
+  const signOutOther = async () => {
+    await supabase.auth.signOut({ scope: "local" });
+    setOtherEmail(null);
+  };
+
   const [mode, setMode] = useState<Mode>("login");
   const [resetSuccess, setResetSuccess] = useState(false);
 
@@ -204,6 +221,23 @@ export default function StaffLoginPage() {
                   : t("resetRequest.subtitle")}
               </p>
             </div>
+
+            {mode === "login" && confirmState && (
+              <div data-testid="login-confirm-notice" data-state={confirmState} role="status"
+                style={{ padding: "var(--space-3) var(--space-4)", borderRadius: "var(--radius)", fontSize: "14px",
+                  border: `1px solid rgb(var(${confirmState === "ok" ? "--success" : "--warning"}) / 0.4)`,
+                  background: `rgb(var(${confirmState === "ok" ? "--success" : "--warning"}) / 0.1)`,
+                  display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                <span>{confirmState === "ok" ? t("confirm.ok") : t("confirm.failed")}</span>
+                {otherEmail && (
+                  <span data-testid="login-confirm-other">
+                    {t("confirm.otherSignedIn", { email: otherEmail })}{" "}
+                    <button type="button" className="btn btn-secondary" data-testid="login-confirm-signout" onClick={signOutOther}
+                      style={{ fontSize: "13px", padding: "4px 10px", marginLeft: 4 }}>{t("confirm.signOut")}</button>
+                  </span>
+                )}
+              </div>
+            )}
 
             {/* ── LOGIN FORM ── */}
             {mode === "login" && (

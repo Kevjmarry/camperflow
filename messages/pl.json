@@ -85,6 +85,12 @@
       "settingUp": "Konfigurowanie…",
       "success": "Konto zostało skonfigurowane! Przekierowujemy Cię do logowania…",
       "unexpected": "Wystąpił nieoczekiwany błąd."
+    },
+    "confirm": {
+      "ok": "Twój e-mail jest potwierdzony. Zaloguj się nowym kontem.",
+      "failed": "Ten link potwierdzający nie zadziałał: mógł zostać już użyty lub wygasnąć. Spróbuj się zalogować; jeśli e-mail nie jest potwierdzony, zarejestruj się ponownie.",
+      "otherSignedIn": "Na tym urządzeniu nadal jest zalogowane inne konto ({email}).",
+      "signOut": "Wyloguj je"
     }
   },
   "signup": {
