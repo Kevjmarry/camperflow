@@ -466,7 +466,7 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                     // return day of a stay picked up earlier on this van (Kevin 2026-12-28).
                     const days = vBookings.map(b => ({ s: Math.floor(dayOffset(new Date(b.pickupAt))), e: Math.floor(dayOffset(new Date(b.returnAt))) }))
                     const pick = rangeSelection?.vehicleId === v.id ? rangeSelection.pickupDate : undefined
-                    const dayStr = new Date(windowStart.getTime() + d * 86_400_000).toLocaleDateString('en-CA', { timeZone: companyTimezone })
+                    const dayStr = columnIso(d)
                     const returnOk = sameDayChangeover && !!pick && dayStr > pick
                       && days.some(x => x.s === d) && !days.some(x => d > x.s && d < x.e)
                     const isOccupied =
