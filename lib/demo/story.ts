@@ -36,6 +36,14 @@ const KIND_BY_NAME: Record<string, Kind> = {
 }
 // Kevin's Laika photo (number plate blurred), uploaded by scripts/demo/upload-sample-photos.mjs.
 const LAIKA_PHOTO_URL = 'https://wcagbocahogggzxpkhnr.supabase.co/storage/v1/object/public/vehicle-photos/0c8ce1c8-7aa7-4a99-9a3b-bdac7aef8c38/laika-ecovip-690.jpg'
+// The other five vans: AI-made stock pictures (no logos, blank plates), same upload script.
+const VAN_PHOTO: Record<string, string> = {
+  'Sunlight T 68': '72a6df17-9c4c-426e-a377-08825071d1b7/sunlight-t-68.jpg',
+  'Carthago Chic C-Line I 4.9': '56d44ea9-1ead-47c7-ba59-a0e7becd2a1d/carthago-chic-c-line.jpg',
+  'Rimor Seal 695': '89163a50-b5d3-40ae-85a2-bc52808a7afc/rimor-seal-695.jpg',
+  'Giottiline 395': '904844f6-77ad-40a3-b47d-101641a10272/giottiline-395.jpg',
+  'Etrusco CV 600 DB': '638c58e8-3656-492a-9cbd-b5ed425c6d35/etrusco-cv-600.jpg',
+}
 
 
 // ── Seasons: one rate season each, repeated every year as date ranges (migration 141) ──
@@ -75,6 +83,7 @@ export function applyStoryPart1(p: Record<string, any[]>): Record<string, any[]>
     v.vehicle_category = kind === 'van' ? 'campervan' : 'motorhome'
     v.has_gps = true
     v.status = v.status === 'on_rent' ? 'on_rent' : 'ready'
+    if (VAN_PHOTO[v.name]) v.photo_url = `https://wcagbocahogggzxpkhnr.supabase.co/storage/v1/object/public/vehicle-photos/${VAN_PHOTO[v.name]}`
     if (v.name === 'Hobby Excellent 560') {
       Object.assign(v, {
         name: 'Laika Ecovip 690', make: 'Laika', model: 'Ecovip 690', year: 2022, latest_odometer: 61300,
