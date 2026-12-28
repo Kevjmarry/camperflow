@@ -4327,7 +4327,8 @@
       "own_invoice": "Nie utworzono wezwania do zapłaty: włączone jest „Wysyłamy własne faktury” (Ustawienia firmy → Płatności → Płatności gości).",
       "no_price": "Nie utworzono wezwania do zapłaty: rezerwacja nie ma ceny. Dodaj cenę w rezerwacji i tam wyślij wezwanie do pierwszej płatności.",
       "failed": "Nie udało się utworzyć wezwania do pierwszej płatności. Utwórz je w rezerwacji (Płatności).",
-      "not_emailed": "Wezwanie do pierwszej płatności zostało utworzone, ale nie wysłane e-mailem (e-mail z wezwaniem do zapłaty jest wyłączony albo brak e-maila gościa)."
+      "not_emailed": "Wezwanie do pierwszej płatności zostało utworzone, ale nie wysłane e-mailem (e-mail z wezwaniem do zapłaty jest wyłączony albo brak e-maila gościa).",
+      "sent": "Pierwsza prośba o płatność została wysłana gościowi e-mailem."
     },
     "hold": {
       "label": "Trzymaj terminy przez",
@@ -6377,7 +6378,20 @@
     "voucherReleased": "Bon zwolniony: kwota wróciła na niego.",
     "partlyRefunded": "kaucja zwrócona częściowo: {refunded} z {paid}, {kept} zatrzymano",
     "refundAmount": "Zwrócona kwota ({currency})",
-    "refundKmNote": "Minus {amount} za {km} km ponad limit."
+    "refundKmNote": "Minus {amount} za {km} km ponad limit.",
+    "confirmTo": "Trafi do {name} ({email}).",
+    "confirmToNoEmail": "{name} nie ma adresu e-mail, więc nic nie zostanie wysłane.",
+    "theGuest": "Gość",
+    "confirmRemind": "Wysłać przypomnienie o zapłacie {number} ({amount}, termin {due})?",
+    "remindAgain": "Wyślij kolejne przypomnienie",
+    "sentOn": "Wysłano e-mailem {when}",
+    "notEmailed": "Nie wysłano e-mailem",
+    "remindedOn": "{count, plural, one {przypomnienie wysłane {when}} few {# przypomnienia, ostatnie {when}} many {# przypomnień, ostatnie {when}} other {# przypomnienia, ostatnie {when}}}",
+    "withdraw": "Wycofaj prośbę",
+    "withdrawConfirm": "Wycofać prośbę o płatność {number} ({amount})? Nie będzie już należna: zniknie z otwartej kwoty i ze strony gościa. Gość nie dostanie e-maila. Nową prośbę możesz wysłać później.",
+    "confirmFirst": "Wysłać prośbę o płatność e-mailem?",
+    "confirmBalance": "Poprosić o dopłatę e-mailem? Jeśli Twoje warunki płatności wymagają kaucji, prośba o nią trafi w tym samym e-mailu.",
+    "confirmCustom": "Wysłać prośbę o płatność {amount} e-mailem?"
   },
   "paymentSettings": {
     "title": "Płatności gości",

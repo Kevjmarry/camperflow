@@ -57,6 +57,8 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   // Show payment QR (2026-12-23): bank details and booking number for the full-screen QR.
   const [bank, setBank] = useState<QrBank | null>(null)
   const [bookingNumber, setBookingNumber] = useState('')
+  // Kevin 2026-12-28: every guest e-mail from this box is confirmed first, naming who gets it.
+  const [guest, setGuest] = useState<{ name: string; email: string | null }>({ name: '', email: null })
   // Migration 192: km over the allowance, taken off the deposit refund suggestion.
   const kmTerms = useBookingKmTerms(bookingId, version)
   const overCost = kmTerms?.over_cost != null && kmTerms.over_cost > 0 ? kmTerms.over_cost : 0
@@ -65,7 +67,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
     let alive = true
     void (async () => {
       const first = version === 0 ? preload : undefined
-      const [{ data: p }, { data: s }, { data: bk }] = await Promise.all([
+      const [{ data: p }, { data: s }, { data: bk }, { data: g }, { data: rn }] = await Promise.all([
         supabase.from('booking_payments').select('*').eq('booking_id', bookingId).eq('company_id', companyId).order('created_at'),
         first
           ? Promise.resolve({ data: first.settings })
@@ -73,6 +75,9 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
         first
           ? Promise.resolve({ data: { booking_number: first.bookingNumber } })
           : supabase.from('bookings').select('booking_number').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
+        // Who the payment e-mails go to: the renter's e-mail first, as the server sends them.
+        supabase.from('bookings').select('customer_name, customer_email').eq('id', bookingId).eq('company_id', companyId).maybeSingle(),
+        supabase.from('booking_renters').select('email').eq('booking_id', bookingId).eq('company_id', companyId).maybeSingle(),
       ])
       if (!alive) return
       setPays(((p ?? []) as Record<string, unknown>[]).map((r) => ({ ...(r as unknown as Pay), amount: Number(r.amount), paid_amount: Number(r.paid_amount), refunded_amount: r.refunded_amount == null ? null : Number(r.refunded_amount) })))
@@ -82,6 +87,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
       const iban = String(s?.payment_iban ?? '').trim()
       setBank(iban ? { iban, bic: (s?.payment_bic as string | null) || null, name: String(s?.payment_account_name ?? '').trim() || String(s?.name ?? '').trim() } : null)
       setBookingNumber(String(bk?.booking_number ?? ''))
+      setGuest({ name: String(g?.customer_name ?? '').trim(), email: ((rn?.email as string | null) || (g?.customer_email as string | null) || '').trim() || null })
       setToday(appNow().toLocaleDateString('en-CA'))
     })()
     return () => { alive = false }
@@ -89,6 +95,10 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   }, [supabase, bookingId, companyId, version])
 
   const money = (n: number, cur: string) => formatMoney(n, cur, lang)
+  const when = (iso: string) => new Date(iso).toLocaleString(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  const to = guest.email ? t('confirmTo', { name: guest.name || guest.email, email: guest.email }) : t('confirmToNoEmail', { name: guest.name || t('theGuest') })
+  /** Asks before any e-mail to the guest; false = stop. */
+  const okToSend = (what: string) => askConfirm(`${what} ${to}`)
   const errText = (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`) : t('errors.failed'))
 
   // notEmailedText: shown instead of okText when the server says no e-mail went to the guest.
@@ -167,7 +177,6 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
             <p style={muted}>
               {t(`status.${p.status}`, { paid: money(p.paid_amount, p.currency) })}
               {p.due_date ? ` · ${t('due', { date: p.due_date })}` : ''}
-              {p.reminder_count > 0 ? ` · ${t('reminded', { count: p.reminder_count })}` : ''}
               {p.kind !== 'deposit' && p.invoice_status === 'to_send' ? ` · ${t('invoiceToSend')}` : ''}
               {p.invoice_status === 'sent' ? ` · ${t('invoiceSent')}` : ''}
               {p.refund_status === 'to_refund' ? ` · ${t('refundDue')}` : ''}
@@ -177,6 +186,13 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   : ` · ${t('refunded')}`
                 : ''}
             </p>
+            {/* Kevin 2026-12-28: what went to the guest, and when. */}
+            {p.kind !== 'voucher' && (
+              <p style={muted} data-testid="payment-sent">
+                {p.emailed_at ? t('sentOn', { when: when(p.emailed_at) }) : t('notEmailed')}
+                {p.reminder_count > 0 && p.reminded_at ? ` · ${t('remindedOn', { count: p.reminder_count, when: when(p.reminded_at) })}` : ''}
+              </p>
+            )}
             {overdue && (
               <p role="alert" data-testid="payment-overdue" style={{ ...muted, color: 'rgb(var(--danger))' }}>
                 {t('overdueHelp')}
@@ -228,8 +244,11 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   <PaymentQrButton payment={p} bank={bank} bookingNumber={bookingNumber} />
                 )}
                 {canManage && isOpen && !cancelledBooking && p.method !== 'cash' && (
-                  <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'resend', {}, 'reminderSent')}
-                    data-testid="payment-remind">{t('remind')}</button>
+                  <button type="button" className={p.reminder_count > 0 ? 'btn btn-secondary' : 'btn'} disabled={busy} data-reminded={p.reminder_count > 0 ? '1' : '0'}
+                    onClick={async () => {
+                      if (await okToSend(t('confirmRemind', { number: p.number, amount: money(p.amount - p.paid_amount, p.currency), due: p.due_date ?? '–' }))) void act(p, 'resend', {}, 'reminderSent')
+                    }}
+                    data-testid="payment-remind">{p.reminder_count > 0 ? t('remindAgain') : t('remind')}</button>
                 )}
                 {canManage && p.status === 'requested' && p.paid_amount === 0 && (
                   <button type="button" className="btn" disabled={busy} onClick={() => startForm(p, 'edit')}
@@ -237,8 +256,8 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                 )}
                 {canManage && p.status === 'requested' && p.paid_amount === 0 && (
                   <button type="button" className="btn" disabled={busy}
-                    onClick={async () => { if (await askConfirm(t('cancelConfirm', { number: p.number }), { danger: true })) void act(p, 'cancel', {}, 'cancelled') }}
-                    data-testid="payment-cancel">{t('cancelRequest')}</button>
+                    onClick={async () => { if (await askConfirm(t('withdrawConfirm', { number: p.number, amount: money(p.amount, p.currency) }), { danger: true })) void act(p, 'cancel', {}, 'cancelled') }}
+                    data-testid="payment-cancel">{t('withdraw')}</button>
                 )}
                 {canManage && p.kind === 'voucher' && p.status === 'paid' && p.invoice_status !== 'sent' && (
                   <button type="button" className="btn" disabled={busy}
@@ -278,11 +297,11 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
         <div style={{ ...row, borderTop: live.length ? '1px solid rgb(var(--border))' : undefined, paddingTop: live.length ? 'var(--space-3)' : 0 }}>
           {enabled && !anyRequest && (
             <button type="button" className="btn btn-primary" disabled={busy} data-testid="payments-request-first"
-              onClick={() => void call('/api/staff/payments', { bookingId, stage: 'approval' }, t('requestSent'), t('requestNotEmailed'))}>{t('requestFirst')}</button>
+              onClick={async () => { if (await okToSend(t('confirmFirst'))) void call('/api/staff/payments', { bookingId, stage: 'approval' }, t('requestSent'), t('requestNotEmailed')) }}>{t('requestFirst')}</button>
           )}
           {enabled && anyRequest && !hasBalance && (
             <button type="button" className="btn" disabled={busy} data-testid="payments-request-balance"
-              onClick={() => void call('/api/staff/payments', { bookingId, stage: 'balance' }, t('requestSent'), t('requestNotEmailed'))}>{t('requestBalance')}</button>
+              onClick={async () => { if (await okToSend(t('confirmBalance'))) void call('/api/staff/payments', { bookingId, stage: 'balance' }, t('requestSent'), t('requestNotEmailed')) }}>{t('requestBalance')}</button>
           )}
           {enabled && (
             <button type="button" className="btn" disabled={busy} data-testid="payments-custom-toggle"
@@ -320,7 +339,11 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
       {custom && (
         <form style={{ ...row, alignItems: 'flex-end' }} data-testid="payments-custom-form" onSubmit={(e) => {
           e.preventDefault()
-          void call('/api/staff/payments', { bookingId, custom: { amount, dueDate: due || null, method, kind: customKind } }, t('requestSent'), t('requestNotEmailed'))
+          void (async () => {
+            const n = Number(amount)
+            if (!(await okToSend(t('confirmCustom', { amount: Number.isFinite(n) ? money(n, currency) : amount })))) return
+            void call('/api/staff/payments', { bookingId, custom: { amount, dueDate: due || null, method, kind: customKind } }, t('requestSent'), t('requestNotEmailed'))
+          })()
         }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
             {t('kindLabel')}

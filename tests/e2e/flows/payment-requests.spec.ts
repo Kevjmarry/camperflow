@@ -140,6 +140,7 @@ test('the manager sends the first payment request, the guest sees bank details a
   const box = page.getByTestId('booking-payments');
   await expect(box).toBeVisible({ timeout: 30_000 });
   await box.getByTestId('payments-request-first').click();
+  await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   const row = box.getByTestId('payment-row').first();
   await expect(row).toHaveAttribute('data-kind', 'first', { timeout: 20_000 });
   await expect(row).toHaveAttribute('data-status', 'requested');
@@ -185,6 +186,7 @@ test('a custom request can be given more time and cancelled; the balance is requ
   const form = box.getByTestId('payments-custom-form');
   await form.getByTestId('custom-amount').fill('42');
   await form.getByTestId('custom-send').click();
+  await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   const custom = box.locator('[data-testid="payment-row"][data-kind="custom"]');
   await expect(custom).toHaveCount(1, { timeout: 20_000 });
   // The test booking has no guest e-mail: the box says the request was not e-mailed (Fejfar fix 2026-12-23).
@@ -200,6 +202,7 @@ test('a custom request can be given more time and cancelled; the balance is requ
   await expect(box.locator('[data-testid="payment-row"][data-kind="custom"]')).toHaveCount(0, { timeout: 20_000 });
 
   await box.getByTestId('payments-request-balance').click();
+  await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   await expect(box.locator('[data-testid="payment-row"][data-kind="balance"]')).toHaveCount(1, { timeout: 20_000 });
   const bal = await db.from('booking_payments').select('amount').eq('booking_id', tb.bookingId).eq('kind', 'balance').single();
   expect(Number(bal.data!.amount)).toBe(500);

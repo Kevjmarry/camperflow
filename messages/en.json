@@ -4327,7 +4327,8 @@
       "own_invoice": "No payment request was created: “We send our own invoices” is on (Company settings → Payments → Guest payments).",
       "no_price": "No payment request was created: the booking has no price. Add the price on the booking, then request the first payment there.",
       "failed": "The first payment request could not be created. Create it on the booking (Payments).",
-      "not_emailed": "The first payment request was created but not e-mailed (the payment request e-mail is switched off, or there is no guest e-mail)."
+      "not_emailed": "The first payment request was created but not e-mailed (the payment request e-mail is switched off, or there is no guest e-mail).",
+      "sent": "The first payment request was e-mailed to the guest."
     },
     "hold": {
       "label": "Hold dates for",
@@ -6377,7 +6378,20 @@
     "voucherReleased": "Voucher released: the amount is back on it.",
     "partlyRefunded": "deposit partly refunded: {refunded} of {paid}, {kept} kept",
     "refundAmount": "Amount given back ({currency})",
-    "refundKmNote": "Minus {amount} for {km} km over the limit."
+    "refundKmNote": "Minus {amount} for {km} km over the limit.",
+    "confirmTo": "It goes to {name} ({email}).",
+    "confirmToNoEmail": "{name} has no e-mail address, so nothing is e-mailed.",
+    "theGuest": "The guest",
+    "confirmRemind": "Send a reminder to pay {number} ({amount}, due {due})?",
+    "remindAgain": "Send another reminder",
+    "sentOn": "E-mailed {when}",
+    "notEmailed": "Not e-mailed",
+    "remindedOn": "{count, plural, one {reminder sent {when}} other {# reminders, last {when}}}",
+    "withdraw": "Withdraw request",
+    "withdrawConfirm": "Withdraw payment request {number} ({amount})? It's no longer due: it leaves the open total and the guest's page. The guest isn't e-mailed. You can send a new request later.",
+    "confirmFirst": "Send the payment request by e-mail?",
+    "confirmBalance": "Request the balance by e-mail? If your payment terms ask for a deposit, it is requested in the same e-mail.",
+    "confirmCustom": "Send a payment request for {amount} by e-mail?"
   },
   "paymentSettings": {
     "title": "Guest payments",

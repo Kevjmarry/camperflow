@@ -4327,7 +4327,8 @@
       "own_invoice": "Výzva k úhradě nebyla vytvořena: je zapnuté „Faktury posíláme sami“ (Nastavení společnosti → Platby → Platby hostů).",
       "no_price": "Výzva k úhradě nebyla vytvořena: rezervace nemá cenu. Doplňte cenu v rezervaci a tam pošlete výzvu k první platbě.",
       "failed": "Výzvu k první platbě se nepodařilo vytvořit. Vytvořte ji v rezervaci (Platby).",
-      "not_emailed": "Výzva k první platbě je vytvořená, ale nebyla poslána e-mailem (e-mail s výzvou k platbě je vypnutý nebo chybí e-mail hosta)."
+      "not_emailed": "Výzva k první platbě je vytvořená, ale nebyla poslána e-mailem (e-mail s výzvou k platbě je vypnutý nebo chybí e-mail hosta).",
+      "sent": "První výzva k platbě byla hostovi odeslána e-mailem."
     },
     "hold": {
       "label": "Držet termíny",
@@ -6377,7 +6378,20 @@
     "voucherReleased": "Poukaz uvolněn: částka je zpět na něm.",
     "partlyRefunded": "kauce částečně vrácena: {refunded} z {paid}, {kept} ponecháno",
     "refundAmount": "Vrácená částka ({currency})",
-    "refundKmNote": "Mínus {amount} za {km} km nad limit."
+    "refundKmNote": "Mínus {amount} za {km} km nad limit.",
+    "confirmTo": "Půjde na {name} ({email}).",
+    "confirmToNoEmail": "{name} nemá e-mailovou adresu, takže se nic neodešle.",
+    "theGuest": "Host",
+    "confirmRemind": "Poslat připomínku k zaplacení {number} ({amount}, splatné {due})?",
+    "remindAgain": "Poslat další připomínku",
+    "sentOn": "Odesláno e-mailem {when}",
+    "notEmailed": "Neodesláno e-mailem",
+    "remindedOn": "{count, plural, one {připomínka odeslána {when}} few {# připomínky, poslední {when}} other {# připomínek, poslední {when}}}",
+    "withdraw": "Stáhnout výzvu",
+    "withdrawConfirm": "Stáhnout výzvu k platbě {number} ({amount})? Už nebude splatná: zmizí z otevřené částky i ze stránky hosta. Host nedostane e-mail. Novou výzvu můžete poslat později.",
+    "confirmFirst": "Poslat výzvu k platbě e-mailem?",
+    "confirmBalance": "Vyžádat doplatek e-mailem? Pokud vaše platební podmínky vyžadují kauci, vyžádá se ve stejném e-mailu.",
+    "confirmCustom": "Poslat výzvu k platbě {amount} e-mailem?"
   },
   "paymentSettings": {
     "title": "Platby hostů",

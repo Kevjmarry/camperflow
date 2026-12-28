@@ -89,6 +89,7 @@ test('booking page: every payments button works and matches the other buttons', 
   await expect(box).toContainText('No payment requests');
 
   await box.getByTestId('payments-request-first').click();
+  await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   const first = box.locator('[data-testid="payment-row"][data-kind="first"]');
   await expect(first).toHaveAttribute('data-status', 'requested', { timeout: 20_000 });
   await expect(box.getByTestId('payments-open-total')).toBeVisible();
@@ -102,6 +103,7 @@ test('booking page: every payments button works and matches the other buttons', 
   await form.getByTestId('custom-amount').fill('25');
   await form.getByTestId('custom-method').selectOption('cash');
   await form.getByTestId('custom-send').click();
+  await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   const cash = box.locator('[data-testid="payment-row"][data-kind="custom"]');
   await expect(cash).toHaveCount(1, { timeout: 20_000 });
   await expect(cash.getByTestId('payment-received')).toHaveText(/cash/i);
@@ -127,7 +129,12 @@ test('booking page: every payments button works and matches the other buttons', 
 
   // Reminder: the button answers (the test booking has no guest e-mail, so nothing is delivered).
   await first.getByTestId('payment-remind').click();
+  await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   await expect(box.getByTestId('payments-msg')).toHaveText('Reminder sent.', { timeout: 15_000 });
+  // Kevin 2026-12-28: each request says what went to the guest; 'Cancel request' is 'Withdraw request'.
+  await expect(first.getByTestId('payment-sent')).toBeVisible();
+  await expect(first.getByTestId('payment-sent')).toContainText(/E-mailed|Not e-mailed/);
+  await expect(first.getByTestId('payment-cancel')).toHaveText('Withdraw request');
 
   // Balance on demand appears once a first request exists.
   await expect(box.getByTestId('payments-request-balance')).toBeVisible();

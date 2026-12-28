@@ -4327,7 +4327,8 @@
       "own_invoice": "Výzva na úhradu nebola vytvorená: je zapnuté „Faktúry posielame sami“ (Nastavenia spoločnosti → Platby → Platby hostí).",
       "no_price": "Výzva na úhradu nebola vytvorená: rezervácia nemá cenu. Doplňte cenu v rezervácii a tam pošlite výzvu na prvú platbu.",
       "failed": "Výzvu na prvú platbu sa nepodarilo vytvoriť. Vytvorte ju v rezervácii (Platby).",
-      "not_emailed": "Výzva na prvú platbu je vytvorená, ale nebola poslaná e-mailom (e-mail s výzvou na platbu je vypnutý alebo chýba e-mail hosťa)."
+      "not_emailed": "Výzva na prvú platbu je vytvorená, ale nebola poslaná e-mailom (e-mail s výzvou na platbu je vypnutý alebo chýba e-mail hosťa).",
+      "sent": "Prvá výzva na platbu bola hosťovi odoslaná e-mailom."
     },
     "hold": {
       "label": "Držať dátumy",
@@ -6377,7 +6378,20 @@
     "voucherReleased": "Poukaz uvoľnený: suma je späť na ňom.",
     "partlyRefunded": "kaucia čiastočne vrátená: {refunded} z {paid}, {kept} ponechané",
     "refundAmount": "Vrátená suma ({currency})",
-    "refundKmNote": "Mínus {amount} za {km} km nad limit."
+    "refundKmNote": "Mínus {amount} za {km} km nad limit.",
+    "confirmTo": "Pôjde na {name} ({email}).",
+    "confirmToNoEmail": "{name} nemá e-mailovú adresu, takže sa nič neodošle.",
+    "theGuest": "Hosť",
+    "confirmRemind": "Poslať pripomienku na zaplatenie {number} ({amount}, splatné {due})?",
+    "remindAgain": "Poslať ďalšiu pripomienku",
+    "sentOn": "Odoslané e-mailom {when}",
+    "notEmailed": "Neodoslané e-mailom",
+    "remindedOn": "{count, plural, one {pripomienka odoslaná {when}} few {# pripomienky, posledná {when}} other {# pripomienok, posledná {when}}}",
+    "withdraw": "Stiahnuť výzvu",
+    "withdrawConfirm": "Stiahnuť výzvu na platbu {number} ({amount})? Už nebude splatná: zmizne z otvorenej sumy aj zo stránky hosťa. Hosť nedostane e-mail. Novú výzvu môžete poslať neskôr.",
+    "confirmFirst": "Poslať výzvu na platbu e-mailom?",
+    "confirmBalance": "Vyžiadať doplatok e-mailom? Ak vaše platobné podmienky vyžadujú kauciu, vyžiada sa v tom istom e-maile.",
+    "confirmCustom": "Poslať výzvu na platbu {amount} e-mailom?"
   },
   "paymentSettings": {
     "title": "Platby hostí",
