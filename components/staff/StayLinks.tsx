@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { appNow, appNowMs } from '@/lib/time/appNow'
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { locales } from "@/i18n";
@@ -18,7 +19,7 @@ interface StayLinkRow {
 
 const DAY = 86_400_000;
 // The staff member's own calendar day (was the UTC day: yesterday could be picked before 01:00).
-const todayIso = () => new Date().toLocaleDateString('en-CA');
+const todayIso = () => appNow().toLocaleDateString('en-CA');
 
 export function stayLinkUrl(origin: string, lang: string, companyId: string, token: string) {
   return `${origin}/${lang}/widget/${companyId}?stay=${token}`;
@@ -73,7 +74,7 @@ export default function StayLinks({ companyId, isAdmin, vehicles, pricing, local
   useEffect(() => { if (!priceTouched) setPrice(normal ? String(normal.unit) : ""); }, [normal, priceTouched]);
 
   const status = (r: StayLinkRow): "used" | "cancelled" | "expired" | "open" =>
-    r.used_at ? "used" : r.cancelled_at ? "cancelled" : Date.parse(r.expires_at) <= Date.now() ? "expired" : "open";
+    r.used_at ? "used" : r.cancelled_at ? "cancelled" : Date.parse(r.expires_at) <= appNowMs() ? "expired" : "open";
 
   const create = async () => {
     setMsg(null);

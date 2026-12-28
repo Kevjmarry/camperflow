@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useCanManage } from '@/components/staff/useCanManage'
@@ -63,7 +64,7 @@ export default function EarningsReport({ today }: { today?: string } = {}) {
   const lang = useLocale()
   const canManage = useCanManage()
   const supabase = useMemo(() => createClient(), [])
-  const thisYear = today ? Number(today.slice(0, 4)) : new Date().getFullYear()
+  const thisYear = today ? Number(today.slice(0, 4)) : appNow().getFullYear()
   const [period, setPeriod] = useState<Period>({ kind: 'year', year: thisYear })
   const [customFrom, setCustomFrom] = useState(`${thisYear}-01-01`)
   const [customTo, setCustomTo] = useState(`${thisYear}-12-31`)

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
@@ -61,7 +62,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [payFor, setPayFor] = useState<string | null>(null)
   const [payMethod, setPayMethod] = useState('transfer')
-  const [today, setToday] = useState(new Date().toLocaleDateString('en-CA'))
+  const [today, setToday] = useState(appNow().toLocaleDateString('en-CA'))
 
   const load = useCallback(async () => {
     const [{ data: s }, { data: v }, { data: p }] = await Promise.all([
@@ -88,7 +89,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
     const u: Record<string, number> = {}
     for (const r of (p ?? []) as { voucher_id: string; amount: number }[]) u[r.voucher_id] = (u[r.voucher_id] ?? 0) + Number(r.amount)
     setUsed(u)
-    setToday(new Date().toLocaleDateString('en-CA'))
+    setToday(appNow().toLocaleDateString('en-CA'))
     setLoaded(true)
   }, [supabase, companyId])
 

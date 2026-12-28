@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, FormEvent, ChangeEvent } from "react";
+import { appNow } from '@/lib/time/appNow'
 import { useConfirm } from "@/components/ui/useConfirm";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
@@ -928,7 +929,7 @@ export default function BookingDetailPage() {
       if (stale) return;
       const terms = termsFrom(s.data as Record<string, unknown> | null);
       const auto = balanceAutoState(terms, (p.data ?? []) as { kind: string; status: string; created_at: string | null }[]);
-      const today = new Date().toLocaleDateString('en-CA');
+      const today = appNow().toLocaleDateString('en-CA');
       const pickupDay = booking.pickup_at ? new Date(booking.pickup_at).toLocaleDateString('en-CA') : null;
       setBalanceAuto(auto ? { ...auto, sendDay: pickupDay ? balanceSendDay(pickupDay, terms.balanceDueDays, today) : null } : null);
     })();

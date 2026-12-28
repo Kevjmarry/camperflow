@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { appNow } from '@/lib/time/appNow'
 import EditComplianceModal from "@/components/vehicles/EditComplianceModal";
 import AddComplianceModal from "@/components/vehicles/AddComplianceModal";
 
@@ -69,7 +70,7 @@ function getComplianceStatus(
 ): ComplianceStatus {
   let dateStatus: ComplianceStatus = "ok";
   if (expiryDate) {
-    const today = new Date();
+    const today = appNow();
     today.setHours(0, 0, 0, 0);
     const [ey, em, ed] = expiryDate.split('-').map(Number)
     const expiry = new Date(ey, em - 1, ed);

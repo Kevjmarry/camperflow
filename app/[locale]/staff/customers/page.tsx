@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useDeferredValue } from "react";
+import { appNowMs } from '@/lib/time/appNow'
 import { createClient } from "@/lib/supabase/client";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -154,7 +155,7 @@ export default function CustomersPage() {
         setBookings(bs);
         setVehicles(Object.fromEntries(((vs.data ?? []) as { id: string; name: string | null }[]).map((v) => [v.id, v.name ?? ""])));
       }
-      setNow(Date.now());
+      setNow(appNowMs());
       setLoading(false);
     }
     load();

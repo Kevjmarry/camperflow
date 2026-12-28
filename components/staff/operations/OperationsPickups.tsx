@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { appNowMs } from '@/lib/time/appNow'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { OpsPickup } from '@/lib/staff/operations/getOpsPickupsToday'
@@ -31,7 +32,7 @@ function formatNextAction(action: string | null | undefined, labels: Record<stri
 }
 
 function getUrgencyStyle(pickupAt: string): React.CSSProperties {
-  const minutesUntilPickup = (new Date(pickupAt).getTime() - Date.now()) / 60000
+  const minutesUntilPickup = (new Date(pickupAt).getTime() - appNowMs()) / 60000
   if (minutesUntilPickup <= 60) {
     return { border: '1px solid rgb(var(--danger))', background: 'rgb(var(--danger-light))' }
   }

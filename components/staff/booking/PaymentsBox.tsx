@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
@@ -39,7 +40,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   const supabase = useMemo(() => createClient(), [])
   const [pays, setPays] = useState<Pay[]>([])
   const [enabled, setEnabled] = useState<boolean | null>(null)
-  const [today, setToday] = useState(new Date().toLocaleDateString('en-CA'))
+  const [today, setToday] = useState(appNow().toLocaleDateString('en-CA'))
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
   const [open, setOpen] = useState<{ id: string; mode: 'received' | 'edit' | 'refund' } | null>(null)
@@ -81,7 +82,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
       const iban = String(s?.payment_iban ?? '').trim()
       setBank(iban ? { iban, bic: (s?.payment_bic as string | null) || null, name: String(s?.payment_account_name ?? '').trim() || String(s?.name ?? '').trim() } : null)
       setBookingNumber(String(bk?.booking_number ?? ''))
-      setToday(new Date().toLocaleDateString('en-CA'))
+      setToday(appNow().toLocaleDateString('en-CA'))
     })()
     return () => { alive = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the page's data is for the first load only

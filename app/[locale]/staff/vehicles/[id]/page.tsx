@@ -2,6 +2,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import { appNow } from '@/lib/time/appNow'
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -123,7 +124,7 @@ function getComplianceStatus(
 ): ComplianceStatus {
   let dateStatus: ComplianceStatus = "ok";
   if (expiryDate) {
-    const today = new Date();
+    const today = appNow();
     today.setHours(0, 0, 0, 0);
     const expiry = new Date(expiryDate);
     expiry.setHours(0, 0, 0, 0);

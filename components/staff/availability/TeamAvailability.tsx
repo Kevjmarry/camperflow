@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { TIME_OFF_COLS, dayState, hhmm, monthDays, needsAvailability, type TimeOff } from '@/lib/staff/availability'
@@ -24,13 +25,13 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
   const [blocks, setBlocks] = useState<TimeOff[]>([])
   const [approval, setApproval] = useState<boolean | null>(null)
   const [job, setJob] = useState<Job>('all')
-  const [month, setMonth] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() } })
+  const [month, setMonth] = useState(() => { const d = appNow(); return { y: d.getFullYear(), m: d.getMonth() } })
   const [reasons, setReasons] = useState<Record<string, string>>({})
   const [busyId, setBusyId] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
 
   const load = useCallback(async () => {
-    const today = new Date().toLocaleDateString('en-CA')
+    const today = appNow().toLocaleDateString('en-CA')
     const from = new Date(Date.UTC(month.y, month.m, 1)).toISOString().slice(0, 10)
     const to = new Date(Date.UTC(month.y, month.m + 1, 0)).toISOString().slice(0, 10)
     const [pRes, bRes, pendRes, sRes] = await Promise.all([
@@ -70,7 +71,7 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
   const shown = people.filter(needsAvailability).filter((p) => job === 'all'
     || (job === 'cleaning' && p.can_clean) || (job === 'mechanical' && p.can_mechanical))
   const days = monthDays(month.y, month.m)
-  const today = new Date().toLocaleDateString('en-CA')
+  const today = appNow().toLocaleDateString('en-CA')
   const pending = blocks.filter((b) => b.status === 'pending' && b.end_date >= today).sort((a, b) => a.start_date.localeCompare(b.start_date))
   const monthLabel = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(month.y, month.m, 1)))
   const shift = (n: number) => setMonth(({ y, m }) => { const d = new Date(Date.UTC(y, m + n, 1)); return { y: d.getUTCFullYear(), m: d.getUTCMonth() } })

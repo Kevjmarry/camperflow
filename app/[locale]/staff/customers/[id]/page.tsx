@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { appNow, appNowMs } from '@/lib/time/appNow'
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
@@ -70,7 +71,7 @@ function formatDate(value: string | null, locale: string): string {
 }
 
 // Server-rendered once per request, so reading the clock here is fine.
-const currentTime = () => Date.now();
+const currentTime = () => appNowMs();
 
 const addMonths = (iso: string, months: number) => {
   const d = new Date(iso);
@@ -225,7 +226,7 @@ export default async function CustomerDetailPage({
     if (!famErr && on && applyUpcoming) {
       await supa.from("bookings").update({ free_stay: true })
         .eq("customer_id", id).eq("company_id", prof.company_id)
-        .in("status", ["draft", "confirmed"]).gte("pickup_at", new Date().toISOString());
+        .in("status", ["draft", "confirmed"]).gte("pickup_at", appNow().toISOString());
     }
     redirect(`/${locale}/staff/customers/${id}${famErr ? "?error=1" : "?saved=1"}`);
   }

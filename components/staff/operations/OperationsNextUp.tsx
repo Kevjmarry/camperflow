@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -229,7 +230,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
   const { locale } = useParams<{ locale: string }>()
   const t = useTranslations('staff.operations.nextUp')
   const tOps = useTranslations('staff.operations')
-  const effectiveToday = today ? new Date(today) : new Date()
+  const effectiveToday = today ? new Date(today) : appNow()
 
   const vehicleStatusLabels: Record<string, string> = {
     ready: tOps('vehicleStatus.ready'),

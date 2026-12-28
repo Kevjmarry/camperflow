@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
@@ -36,7 +37,7 @@ export default function PaymentsTools({ today }: { today?: string } = {}) {
   const [companyId, setCompanyId] = useState<string | null>(null)
   const [timeZone, setTimeZone] = useState('UTC')
   const [show, setShow] = useState(false)
-  const [month, setMonth] = useState(() => (today ?? new Date().toISOString()).slice(0, 7))
+  const [month, setMonth] = useState(() => (today ?? appNow().toISOString()).slice(0, 7))
   const [matches, setMatches] = useState<Match[] | null>(null)
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [busy, setBusy] = useState(false)

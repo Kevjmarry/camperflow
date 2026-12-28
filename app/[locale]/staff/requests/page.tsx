@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { appNowMs } from '@/lib/time/appNow'
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
@@ -100,7 +101,7 @@ export default function RequestsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the company changes
   }, [company?.id]);
 
-  const isExpired = (r: RequestRow) => r.status === "expired" || (r.status === "pending" && Date.parse(r.expires_at) <= Date.now());
+  const isExpired = (r: RequestRow) => r.status === "expired" || (r.status === "pending" && Date.parse(r.expires_at) <= appNowMs());
   const inTab = (r: RequestRow, tb: Tab) => (tb === "expired" ? isExpired(r) : !isExpired(r) && r.status === tb);
   const counts = Object.fromEntries(TABS.map((tb) => [tb, requests.filter((r) => inTab(r, tb)).length])) as Record<Tab, number>;
   const shown = requests

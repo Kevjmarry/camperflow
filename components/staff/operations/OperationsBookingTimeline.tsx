@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useEffect, useState } from 'react'
+import { appNow, appNowMs } from '@/lib/time/appNow'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -129,7 +130,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
 
   if (!mounted) return null
 
-  const now = today ? new Date(today) : new Date()
+  const now = today ? new Date(today) : appNow()
 
   // Compute company-local midnight for today by subtracting elapsed time since
   // midnight in the company timezone (no library needed — Intl gives us hh/mm/ss).
@@ -163,7 +164,7 @@ export default function OperationsBookingTimeline({ vehicles, bookings, vehicleB
     const g = (k: string) => +(p.find(x => x.type === k)!.value)
     return new Date(noon - ((g('hour') % 24) * 3600 + g('minute') * 60 + g('second')) * 1000)
   }
-  const nowMs = Date.now()
+  const nowMs = appNowMs()
   const liveRequests = requests.filter((r) => Date.parse(r.expiresAt) > nowMs)
 
   function dayOffset(date: Date): number {

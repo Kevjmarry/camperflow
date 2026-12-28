@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { setCompanyFrozenNow } from "@/lib/time/appNow";
 import { createClient } from "@/lib/supabase/client";
 import { getStaffProfileShared, getUserShared, resetStaffMe } from "@/lib/supabase/staffMe";
 
@@ -77,6 +78,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {}
+    setCompanyFrozenNow(null);
   };
 
   const loadCompanySettings = async (): Promise<void> => {
@@ -155,6 +157,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
       safeSetCompany(companyData);
       applyAndCacheTheme(companyData);
+      // Demo companies run on a frozen date (get_company_now): browser day counts use it too (lib/time/appNow).
+      void Promise.resolve(supabase.rpc("get_company_now", { p_company_id: companyData.id })).then(({ data }) => {
+        if (requestIdRef.current !== requestId || typeof data !== "string") return;
+        const ms = Date.parse(data);
+        setCompanyFrozenNow(!Number.isNaN(ms) && Math.abs(ms - Date.now()) > 6 * 3_600_000 ? data : null);
+      }).catch(() => {});
     } catch {
       if (userIsAuthenticated) {
         // Auth was confirmed but a subsequent query failed — don't fall back to stale cache

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { appNowMs } from '@/lib/time/appNow'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 
@@ -65,7 +66,7 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
     if (codeIds.length) {
       const { data: reqs } = await supabase.from('booking_requests').select('discount_id, status, expires_at')
         .eq('company_id', companyId).in('discount_id', codeIds).in('status', ['pending', 'confirmed'])
-      const now = Date.now()
+      const now = appNowMs()
       const counts: Record<string, number> = {}
       for (const r of (reqs ?? []) as { discount_id: string; status: string; expires_at: string }[]) {
         if (r.status === 'confirmed' || new Date(r.expires_at).getTime() > now) counts[r.discount_id] = (counts[r.discount_id] ?? 0) + 1

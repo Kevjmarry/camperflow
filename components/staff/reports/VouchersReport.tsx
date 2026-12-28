@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
@@ -28,7 +29,7 @@ function download(name: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000)
 }
 
-const todayIso = () => new Date().toLocaleDateString('en-CA')
+const todayIso = () => appNow().toLocaleDateString('en-CA')
 
 export default function VouchersReport({ today: companyToday }: { today?: string } = {}) {
   const t = useTranslations('voucherReport')

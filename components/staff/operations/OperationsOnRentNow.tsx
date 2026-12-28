@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { appNow, appNowMs } from '@/lib/time/appNow'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -79,7 +80,7 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
   function formatDateShort(iso: string) {
     const d = new Date(iso)
     if (mounted) {
-      const now = new Date()
+      const now = appNow()
       if (d.toDateString() === now.toDateString()) return tOps('countdown.today')
       if (d.toDateString() === new Date(now.getTime() + 86_400_000).toDateString()) return tOps('countdown.tomorrow')
       if (d.getFullYear() !== now.getFullYear()) return d.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })
@@ -102,7 +103,7 @@ export default function OperationsOnRentNow({ rows, companyTimezone }: Props) {
     setMounted(true)
     const suffixes: Record<string, string> = {}
     rows.forEach((r) => {
-      const diffMs = new Date(r.returnAt).getTime() - Date.now()
+      const diffMs = new Date(r.returnAt).getTime() - appNowMs()
       const absDiffMs = Math.abs(diffMs)
       const absDiffH = Math.round(absDiffMs / (1000 * 60 * 60))
       const absDiffD = Math.round(absDiffMs / (1000 * 60 * 60 * 24))

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { appNowMs } from '@/lib/time/appNow'
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { sourceLabel } from "@/lib/widget/attribution";
@@ -134,9 +135,9 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const money = (n: number | null) => (n == null ? "–" : formatMoney(Number(n), req.currency ?? currency, locale));
-  const expired = req.status === "expired" || (req.status === "pending" && Date.parse(req.expires_at) <= Date.now());
+  const expired = req.status === "expired" || (req.status === "pending" && Date.parse(req.expires_at) <= appNowMs());
   const status = expired ? "expired" : req.status;
-  const hoursLeft = Math.max(0, Math.round((Date.parse(req.expires_at) - Date.now()) / 3_600_000));
+  const hoursLeft = Math.max(0, Math.round((Date.parse(req.expires_at) - appNowMs()) / 3_600_000));
   const packageName = req.package_id ? localName(pricing?.charges.find((c) => c.id === req.package_id)?.name_i18n, locale) : "";
   const extras = Object.entries(req.extras ?? {}).filter(([, n]) => n > 0);
 
