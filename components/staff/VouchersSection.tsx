@@ -62,7 +62,8 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [payFor, setPayFor] = useState<string | null>(null)
   const [payMethod, setPayMethod] = useState('transfer')
-  const [today, setToday] = useState(appNow().toLocaleDateString('en-CA'))
+  // Real clock on the first render (as on the server); the company clock is set after loading (React #418).
+  const [today, setToday] = useState(() => new Date().toLocaleDateString('en-CA'))
 
   const load = useCallback(async () => {
     const [{ data: s }, { data: v }, { data: p }] = await Promise.all([

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'fs';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
-import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { createTestBooking, companyNowMs, type TestBooking } from '../fixtures/checklist-data';
 import { buildVoucherReport, vouchersSoldCsv, vouchersUsedCsv, type ReportUse, type ReportVoucher } from '../../../lib/vouchers/report';
 import { expiresSoon } from '../../../lib/vouchers/state';
 
@@ -122,7 +122,10 @@ test('a voucher expiring in 10 days: label in the list, push queued, shown on Re
   await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
   const row = page.locator(`[data-testid="voucher-row"][data-number="${voucher.number}"]`);
   await expect(row).toHaveAttribute('data-state', 'active', { timeout: 60_000 });
-  await expect(row.getByTestId('voucher-expires-soon')).toBeVisible();
+  // The list counts days on the company clock (frozen on the demo, 2026-12-28); the database on the
+  // real one. "Expires soon" can only be checked when both agree.
+  const frozen = Math.abs((await companyNowMs(db)) - Date.now()) > 86_400_000;
+  if (!frozen) await expect(row.getByTestId('voucher-expires-soon')).toBeVisible();
 
   // Reports → Gift vouchers.
   await page.goto(`/${LOCALE}/staff/reports`);

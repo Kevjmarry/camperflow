@@ -32,8 +32,15 @@ export default function AvailabilityPage() {
   const [me, setMe] = useState<{ profileId: string; manager: boolean; needs: boolean } | null>(null)
   const [mine, setMine] = useState<TimeOff[]>([])
   const [loaded, setLoaded] = useState(false)
-  const today = appNow().toLocaleDateString('en-CA')
-  const [month, setMonth] = useState(() => { const d = appNow(); return { y: d.getFullYear(), m: d.getMonth() } })
+  // The first render uses the real clock, like the server; the company clock (frozen demo date)
+  // follows right after mounting. Reading it during render broke hydration (React #418).
+  const [today, setToday] = useState(() => new Date().toLocaleDateString('en-CA'))
+  const [month, setMonth] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() } })
+  useEffect(() => {
+    const d = appNow()
+    setToday(d.toLocaleDateString('en-CA'))
+    setMonth({ y: d.getFullYear(), m: d.getMonth() })
+  }, [])
 
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')

@@ -83,7 +83,7 @@ test('the booking warns staff, and the flag can be removed again', async ({ page
   await page.goto(`/${LOCALE}/staff/bookings/${tb!.bookingId}`);
   await expect(page.getByTestId('booking-dnc-warning')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('booking-dnc-warning')).toContainText(REASON);
-  await expect(page.getByTestId('booking-action-whatsapp')).toBeVisible(); // the booking's own phone still works
+  await expect(page.getByTestId('booking-action-whatsapp')).toHaveCount(0); // demo audit 2026-12-28: no WhatsApp button for a don't-contact client
 
   await page.goto(`/${LOCALE}/staff/customers/${customerId}`);
   await expect(page.getByTestId('customer-dnc-banner')).toBeVisible({ timeout: 60_000 });

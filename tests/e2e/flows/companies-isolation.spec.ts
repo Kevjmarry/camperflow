@@ -30,13 +30,11 @@ test.beforeAll(async () => {
   demoExtraVehicles = data.purchased_extra_vehicles;
 });
 
-test('anon can read guest-facing columns (emergency page)', async () => {
-  const { error } = await anon
-    .from('companies')
-    .select('name, emergency_accident_phone_primary, emergency_breakdown_phone_primary')
-    .eq('id', DEMO_COMPANY_ID)
-    .maybeSingle();
+test('anon can read the company name, but no longer its phones (231: guest pages use get_guest_company_contacts with the token)', async () => {
+  const { error } = await anon.from('companies').select('name').eq('id', DEMO_COMPANY_ID).maybeSingle();
   expect(error).toBeNull();
+  const phones = await anon.from('companies').select('emergency_accident_phone_primary, emergency_breakdown_phone_primary').eq('id', DEMO_COMPANY_ID).maybeSingle();
+  expect(phones.error, 'anon SELECT of the emergency phones should be refused (231)').not.toBeNull();
 });
 
 test('anon cannot read billing columns', async () => {

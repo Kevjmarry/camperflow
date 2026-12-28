@@ -40,7 +40,9 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved, onNewRange, 
   const saved = useMemo(() => toDates(seasons), [seasons]);
   const [draft, setDraft] = useState<SeasonDates | null>(null); // null = no unsaved changes
   const dates = draft ?? saved;
-  const [year, setYear] = useState(() => appNow().getFullYear());
+  // Real year on the first render (as on the server), the company clock's right after (React #418).
+  const [year, setYear] = useState(() => new Date().getFullYear());
+  useEffect(() => { setYear(appNow().getFullYear()); }, []);
   const [brush, setBrush] = useState<string>(seasons[0]?.id ?? (onNewRange ? NEW : ERASE));
   const [anchor, setAnchor] = useState<string | null>(null); // first day of a tap-tap selection
   const [drag, setDrag] = useState<{ from: string; to: string } | null>(null);

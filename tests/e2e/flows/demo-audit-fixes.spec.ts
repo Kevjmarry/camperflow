@@ -102,7 +102,7 @@ test('Prices tab: each season\'s dates once, without the year', async ({ page })
   await expect(row).toBeVisible({ timeout: 60_000 });
   const text = (await row.innerText()).replace(/\s+/g, ' ');
   expect(text, 'no year in the season dates').not.toMatch(/\b20\d\d\b/);
-  const ranges = text.match(/\d{1,2} \w{3}\.? – \d{1,2} \w{3}\.?/g) ?? [];
+  const ranges = text.match(/\d{1,2} \p{L}{3,5}\.? – \d{1,2} \p{L}{3,5}\.?/gu) ?? []; // en-GB writes "Sept"
   expect(ranges.length).toBeGreaterThan(0);
   expect(new Set(ranges).size, 'each range once').toBe(ranges.length);
 });
