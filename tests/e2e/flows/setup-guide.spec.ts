@@ -152,7 +152,11 @@ test('a page opened from the guide says which step it is and links back', async 
   await expect(page.getByTestId('setup-guide')).toBeVisible();
 
   // Without the guide's link, or with an unknown step, there is no banner.
-  await page.goto(`/${LOCALE}/staff/checklists/templates?setup=nonsense`);
+  // The guide may still be refreshing after the back link; let that settle, then open the page.
+  await page.waitForLoadState('networkidle').catch(() => {});
+  await page.goto(`/${LOCALE}/staff/checklists/templates?setup=nonsense`).catch(async () => {
+    await page.goto(`/${LOCALE}/staff/checklists/templates?setup=nonsense`);
+  });
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('setup-step-banner')).toHaveCount(0);
 });

@@ -40,7 +40,10 @@ export default function CallChecklistClient({ data }: { data: CallChecklist }) {
     const clean: Notes = Object.fromEntries(Object.entries(all)
       .filter(([, v]) => v.asked || (v.note ?? '').trim())
       .map(([k, v]) => [k, { asked: v.asked === true, note: (v.note ?? '').trim().slice(0, 500) }]))
-    if (await save(`${key}:note`, { onboarding_call: clean })) setNotes(all)
+    // Shown at once (the tick changes when tapped); put back if the save fails.
+    const before = notes
+    setNotes(all)
+    if (!(await save(`${key}:note`, { onboarding_call: clean }))) setNotes(before)
   }
 
   const answer = (l: CallLine) => {

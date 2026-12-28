@@ -401,6 +401,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                       {pickup.vehicleName}
                     </span>
                     {pickup.siteName && <span data-testid="ops-site" style={{ fontSize: '12px', color: 'rgb(var(--text-secondary))' }}>📍 {pickup.siteName}</span>}
+                    {pickup.checkinSent && <span data-testid="ops-checkin-sent" style={{ fontSize: '12px', fontWeight: 600, color: 'rgb(var(--success))' }}>✓ {tOps('extras.checkinSent')}</span>}
                     {pickup.handoverDone
                       ? <span style={getStatusChipStyle('completed')}>{tOps('status.handoverComplete')}</span>
                       : pickup.prepDone
@@ -592,6 +593,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                         <span style={{ fontSize: '13px', fontWeight: 600, color: 'rgb(var(--text))' }}>{p.vehicleName}</span>
                         {p.siteName && <span data-testid="ops-site" style={{ fontSize: '12px', color: 'rgb(var(--text-secondary))' }}>📍 {p.siteName}</span>}
+                        {p.checkinSent && <span data-testid="ops-checkin-sent" style={{ fontSize: '12px', fontWeight: 600, color: 'rgb(var(--success))' }}>✓ {tOps('extras.checkinSent')}</span>}
                         {p.handoverDone
                           ? <span style={getStatusChipStyle('completed')}>{tOps('status.handoverComplete')}</span>
                           : p.prepDone

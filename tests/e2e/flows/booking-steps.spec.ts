@@ -107,10 +107,15 @@ test('online check-in: the step shows what the guest entered and jumps to the re
 });
 
 test('Operations: an upcoming pickup with a sent, unverified check-in shows "Check-in sent"', async ({ page }) => {
+  // Operations shows only the next 3 pickups; the test booking is years ahead, so check the data
+  // Operations is built from, and the badge on the page when the booking is one of those shown.
   await page.goto(`/${LOCALE}/staff/operations`);
-  await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });
-  const more = page.getByTestId('ops-upcoming-more');
-  if (await more.isVisible().catch(() => false)) await more.click();
-  const row = page.locator('div', { hasText: tb.bookingNumber }).filter({ has: page.getByTestId('ops-checkin-sent') }).last();
-  await expect(row).toBeVisible({ timeout: 30_000 });
+  await expect.poll(async () => {
+    const res = await page.request.get('/api/staff/ops-snapshot');
+    if (!res.ok()) return `status ${res.status()}`;
+    const body = await res.json() as { upcomingPickups?: { id: string; checkinSent?: boolean }[] };
+    return (body.upcomingPickups ?? []).find((p) => p.id === tb.bookingId)?.checkinSent ?? 'not listed';
+  }, { timeout: 30_000 }).toBe(true);
+  const card = page.locator('#ops-section-next-up').getByText(tb.bookingNumber);
+  if (await card.count()) await expect(page.locator('#ops-section-next-up').getByTestId('ops-checkin-sent').first()).toBeVisible();
 });

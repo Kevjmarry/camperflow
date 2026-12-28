@@ -41,7 +41,8 @@ export default function VouchersReport({ today: companyToday }: { today?: string
   // The demo opens on its demo year; the period still runs to the real today so new sales show.
   const startDay = companyToday ?? todayIso()
   const [from, setFrom] = useState(`${startDay.slice(0, 4)}-01-01`)
-  const [to, setTo] = useState(() => (todayIso() > startDay ? todayIso() : startDay))
+  // The real date here, not the company clock (frozen on the demo), or today's sales drop out.
+  const [to, setTo] = useState(() => { const real = new Date().toLocaleDateString('en-CA'); return real > startDay ? real : startDay })
   const [vouchers, setVouchers] = useState<ReportVoucher[]>([])
   const [uses, setUses] = useState<ReportUse[]>([])
   const [loaded, setLoaded] = useState(false)
