@@ -119,6 +119,10 @@
       "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków.",
       "emailTaken": "Ten adres e-mail jest już zarejestrowany. Zaloguj się.",
       "rateLimited": "Zbyt wiele prób rejestracji. Odczekaj kilka minut i spróbuj ponownie."
+    },
+    "setupHelp": {
+      "label": "Pozwól CamperFlow skonfigurować moje konto",
+      "help": "Nasza bezpłatna usługa konfiguracji: wsparcie CamperFlow może przez 7 dni od Twojego pierwszego logowania pracować w Twoim koncie i dodać Twoje pojazdy, ceny i dokumenty. Możesz to w każdej chwili wyłączyć w ustawieniach firmy."
     }
   },
   "pageContainer": {

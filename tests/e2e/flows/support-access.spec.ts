@@ -111,3 +111,42 @@ test('Support page and banner: for CamperFlow support only', async ({ page }) =>
   await expect(page.getByTestId('support-open')).toHaveCount(0);
   await expect(page.getByTestId('support-banner')).toHaveCount(0);
 });
+
+test('sign-up: the setup-help tick is off by default and goes with the sign-up', async ({ page }) => {
+  await page.goto(`/${LOCALE}/signup`);
+  await expect(page.locator('form')).toBeVisible({ timeout: 60_000 });
+  const box = page.getByTestId('signup-setup-help-box');
+  await expect(box).not.toBeChecked();
+  await expect(page.getByTestId('signup-setup-help')).toContainText('Let CamperFlow set up my account');
+  // No real account: the sign-up call is answered here and only its body is checked.
+  let sent: Record<string, unknown> | null = null;
+  await page.route('**/api/signup', async (route) => {
+    sent = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: 'E2E stop' }) });
+  });
+  await page.locator('#name').fill('E2E Person');
+  await page.locator('#companyName').fill('E2E Company');
+  await page.locator('#email').fill('e2e-setup-help@example.com');
+  await page.locator('#password').fill('e2e-password-123');
+  await box.check();
+  await page.locator('form button[type="submit"]').click();
+  await expect.poll(() => sent?.setup_help ?? null, { timeout: 30_000 }).toBe(true);
+});
+
+test('first sign-in after ticking it: the admin turns setup help on, once', async ({ page }) => {
+  test.skip(!isAdmin, 'only an admin can grant access');
+  await db.rpc('set_support_access', { p_days: 0 });
+  // As if this login had ticked the box when signing up.
+  expect((await db.auth.updateUser({ data: { setup_help: true } })).error).toBeNull();
+  try {
+    await page.goto(`/${LOCALE}/staff/operations`);
+    await expect.poll(async () => {
+      const { data } = await db.from('company_support_access').select('until').eq('company_id', DEMO_COMPANY_ID);
+      return (data ?? []).length;
+    }, { timeout: 60_000 }).toBe(1);
+    await expect.poll(async () => (await db.auth.getUser()).data.user?.user_metadata?.setup_help ?? null, { timeout: 30_000 }).toBeNull();
+  } finally {
+    await db.auth.updateUser({ data: { setup_help: null } });
+    await db.rpc('set_support_access', { p_days: 0 });
+  }
+});

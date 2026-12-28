@@ -18,6 +18,8 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
   const [companyEmail, setCompanyEmail] = useState("");
   const [companyEmailEdited, setCompanyEmailEdited] = useState(false);
   const [password, setPassword] = useState("");
+  // Support access (232): "Let CamperFlow set up my account"; turned on at the first sign-in.
+  const [setupHelp, setSetupHelp] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -43,6 +45,7 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
           company_email: (companyEmailEdited ? companyEmail : email).trim(),
           password,
           plan,
+          setup_help: setupHelp,
         }),
       });
 
@@ -245,6 +248,14 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
                   {error}
                 </div>
               )}
+
+              <label data-testid="signup-setup-help" style={{ display: "flex", gap: "var(--space-2)", alignItems: "flex-start", fontSize: "14px", color: "rgb(var(--text))", cursor: "pointer" }}>
+                <input type="checkbox" checked={setupHelp} onChange={(e) => setSetupHelp(e.target.checked)} data-testid="signup-setup-help-box" style={{ marginTop: 3, flexShrink: 0 }} />
+                <span>
+                  <strong>{t("setupHelp.label")}</strong>
+                  <span style={{ display: "block", fontSize: "13px", color: "rgb(var(--muted))", marginTop: 2 }}>{t("setupHelp.help")}</span>
+                </span>
+              </label>
 
               <button
                 type="submit"

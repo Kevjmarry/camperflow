@@ -119,6 +119,10 @@
       "passwordTooShort": "Password must be at least 8 characters.",
       "emailTaken": "This email is already registered. Sign in instead.",
       "rateLimited": "Too many sign-up attempts. Please wait a few minutes and try again."
+    },
+    "setupHelp": {
+      "label": "Let CamperFlow set up my account",
+      "help": "Our free setup service: CamperFlow support may work in your account for 7 days from your first sign-in to add your vans, prices and documents. You can turn it off at any time in Company settings."
     }
   },
   "pageContainer": {

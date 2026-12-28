@@ -119,6 +119,10 @@
       "passwordTooShort": "Heslo musí mít alespoň 8 znaků.",
       "emailTaken": "Tento e-mail je již zaregistrován. Místo toho se přihlaste.",
       "rateLimited": "Příliš mnoho pokusů o registraci. Počkejte několik minut a zkuste to znovu."
+    },
+    "setupHelp": {
+      "label": "Nechat CamperFlow nastavit můj účet",
+      "help": "Naše bezplatná služba nastavení: podpora CamperFlow může 7 dní od vašeho prvního přihlášení pracovat ve vašem účtu a přidat vaše vozy, ceny a dokumenty. V nastavení firmy to můžete kdykoli vypnout."
     }
   },
   "pageContainer": {
