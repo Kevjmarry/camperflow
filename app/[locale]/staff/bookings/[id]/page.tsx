@@ -1538,7 +1538,8 @@ export default function BookingDetailPage() {
               // WhatsApp the renter (needs a country code on the number); opens the staff member's own WhatsApp.
               const first = (booking.customer_name ?? '').replace(/^(\[\?\]|\?)\s*/, '').trim().split(/\s+/)[0] ?? '';
               const href = whatsappLink(booking.customer_phone, t("layout.whatsappGreeting", { name: first, number: booking.booking_number }));
-              return href && (
+              // Don't-contact clients get no WhatsApp button (demo audit 2026-12-28).
+              return href && !linkedCustomer?.do_not_contact_at && (
                 <WhatsAppLink href={href} testId="booking-action-whatsapp">WhatsApp</WhatsAppLink>
               );
             })()}

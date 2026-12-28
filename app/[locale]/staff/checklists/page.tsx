@@ -20,7 +20,7 @@ type Severity = 'low' | 'medium' | 'high';
 interface Vehicle { id: string; name: string; plate: string | null }
 interface Issue {
   id: string; checklist_instance_id: string; note: string; severity: Severity | null; created_at: string;
-  vehicle_id: string | null; booking_number: string | null;
+  vehicle_id: string | null; booking_number: string | null; href?: string;
 }
 interface Check {
   id: string; type: string; template_name: string | null; status: 'not_started' | 'in_progress' | 'completed';
@@ -74,7 +74,7 @@ export default function VehicleConditionPage() {
       if (cancelled) return;
       setCanManage(profile.can_manage === true || profile.role === 'admin');
 
-      const [vRes, ciRes, flagRes, tplRes, vciRes] = await Promise.all([
+      const [vRes, ciRes, flagRes, tplRes, vciRes, viRes] = await Promise.all([
         supabase.from('vehicles').select('id, name, registration_plate, lifecycle_status').eq('company_id', companyId).order('name'),
         supabase.from('checklist_instances')
           .select('id, checklist_type, status, created_at, completed_at, completed_by, booking_id, template:checklist_templates!checklist_instances_template_id_fkey(name, title)')
@@ -90,6 +90,10 @@ export default function VehicleConditionPage() {
         supabase.from('checklist_instances')
           .select('id, template_id, checklist_type, status, completed_at, vehicle_id')
           .eq('company_id', companyId).is('booking_id', null).not('vehicle_id', 'is', null),
+        // Open vehicle issues (the ones Operations shows), so both pages agree (demo audit 2026-12-28).
+        supabase.from('vehicle_issues')
+          .select('id, vehicle_id, title, severity, blocking, created_at, checklist_instance_id, source_checklist_instance_id')
+          .eq('company_id', companyId).eq('resolved', false),
       ]);
 
       type CiRow = { id: string; checklist_type: string; status: string; created_at: string; completed_at: string | null; completed_by: string | null; booking_id: string;
@@ -159,6 +163,14 @@ export default function VehicleConditionPage() {
           return { id: f.id, checklist_instance_id: f.checklist_instance_id!, note: f.note || t('condition.issue'), severity: f.severity,
             created_at: f.created_at, vehicle_id: b?.vehicle_id ?? vehicleOf.get(f.checklist_instance_id!) ?? null, booking_number: b?.booking_number ?? null };
         });
+      const flaggedChecklists = new Set(issueRows.map((i) => i.checklist_instance_id));
+      for (const vi of (viRes.data ?? []) as { id: string; vehicle_id: string; title: string | null; severity: string | null; blocking: boolean | null; created_at: string; checklist_instance_id: string | null; source_checklist_instance_id: string | null }[]) {
+        const ci = vi.checklist_instance_id ?? vi.source_checklist_instance_id;
+        if (ci && flaggedChecklists.has(ci)) continue; // the same problem, already listed from its checklist flag
+        issueRows.push({ id: vi.id, checklist_instance_id: ci ?? '', note: vi.title || t('condition.issue'), severity: (['low', 'medium', 'high'].includes(vi.severity ?? '') ? vi.severity as Severity : vi.blocking ? 'high' : null),
+          created_at: vi.created_at, vehicle_id: vi.vehicle_id, booking_number: null,
+          href: ci ? undefined : `/${locale}/staff/vehicles/${vi.vehicle_id}` });
+      }
 
       // Season block: every active vehicle template for every vehicle, with its checklist if started.
       const templates = (tplRes.data ?? []) as { id: string; name: string | null; type: string }[];
@@ -306,7 +318,7 @@ export default function VehicleConditionPage() {
                     {c.issues.length > 0 && (
                       <div data-testid="condition-issues">
                         {c.issues.map((i) => (
-                          <Link key={i.id} href={issueHref(i.checklist_instance_id)} style={rowLink} data-testid={`condition-issue-${i.id}`}>
+                          <Link key={i.id} href={i.href ?? issueHref(i.checklist_instance_id)} style={rowLink} data-testid={`condition-issue-${i.id}`}>
                             <span style={{ display: 'flex', gap: 6, alignItems: 'baseline', minWidth: 0 }}>
                               {i.severity && (
                                 <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: `rgb(${SEV_COLOR[i.severity]})` }}>{t(`severity.${i.severity}`)}</span>

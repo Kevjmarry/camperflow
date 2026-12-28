@@ -907,6 +907,8 @@ export function applyStoryPart4(p: Record<string, any[]>): Record<string, any[]>
       ...s,
       widget_vehicle_ids: Array.from(new Set([...(s.widget_vehicle_ids ?? []), ...vehicles.map((v) => v.id)])),
       attribution_enabled: true,
+      // Guest links open in English (the demo is shown in English; demo audit 2026-12-28).
+      default_guest_language: 'en',
       guest_content_i18n: content,
       // A neutral review page: the snapshot pointed at a real company's Google reviews.
       google_review_url: 'https://alpine-campers.example/reviews',
