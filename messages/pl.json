@@ -4201,7 +4201,7 @@
     },
     "decline": {
       "reason": "Powód (opcjonalnie, wysłany do gościa)",
-      "button": "Odrzuć",
+      "button": "Odrzuć prośbę",
       "confirmPrompt": "Odrzucić prośbę od {name}? Gość otrzyma e-mail.",
       "done": "Odrzucono – terminy są znów wolne, a gość został powiadomiony.",
       "doneNoEmail": "Odrzucono – termin jest znowu wolny. Gość nie dostał e-maila (wyłączone w Wiadomościach dla gości): poinformuj go sam."
@@ -4334,7 +4334,8 @@
       "help": "Nowe prośby blokują kampera na tyle czasu, potem wygasają.",
       "saved": "Zapisano.",
       "saveFailed": "Nie udało się zapisać. Spróbuj ponownie."
-    }
+    },
+    "actionsTitle": "Przyjmij lub odrzuć tę prośbę"
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -5476,18 +5477,20 @@
       "conflicts": "{extra} nie można zarezerwować z {other}"
     },
     "approvals": {
-      "title": "Wymaga zatwierdzenia",
+      "title": "Dodatki, które wymagają Twojej zgody",
       "status": {
         "pending": "Oczekuje",
         "approved": "Zatwierdzone",
         "declined": "Odrzucone"
       },
-      "approve": "Zatwierdź",
-      "decline": "Odrzuć",
+      "approve": "Zezwól",
+      "decline": "Nie zezwalaj",
       "reason": "Powód (widoczny dla personelu)",
       "cancel": "Anuluj",
       "error": "Nie udało się zapisać decyzji.",
-      "declinedHint": "Jeśli odrzucony dodatek był płatny, usuń go w „Zmień dodatki”."
+      "declinedHint": "Jeśli odrzucony dodatek był płatny, usuń go w „Zmień dodatki”.",
+      "declineConfirm": "Nie zezwalaj",
+      "onlyExtra": "Dotyczy to tylko dodatku. Samą prośbę przyjmiesz lub odrzucisz poniżej."
     },
     "onRequest": "Na życzenie – wypożyczalnia to potwierdzi"
   },

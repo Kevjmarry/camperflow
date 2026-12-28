@@ -372,6 +372,8 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
 
       {status === "pending" && isAdmin && (
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", borderTop: "1px solid rgb(var(--border))", paddingTop: "var(--space-3)" }}>
+          {/* Kevin 2026-12-28: the request's own decision, apart from approving single extras above. */}
+          <strong data-testid="request-actions-title" style={{ fontSize: 15 }}>{t("actionsTitle")}</strong>
           <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "flex-end" }}>
             <div>
               <label htmlFor={`price-${req.id}`} className="label">{t("confirm.price", { currency: req.currency ?? currency })}</label>

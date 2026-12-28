@@ -4206,7 +4206,7 @@
     },
     "decline": {
       "reason": "Reason (optional, sent to the guest)",
-      "button": "Decline",
+      "button": "Decline request",
       "confirmPrompt": "Decline the request from {name}? The guest will be emailed.",
       "done": "Declined – the dates are free again and the guest emailed.",
       "doneNoEmail": "Declined – the dates are free again. No e-mail went to the guest (switched off in Guest messages): please tell them yourself."
@@ -4334,7 +4334,8 @@
       "help": "New requests block the van for this long; then they expire.",
       "saved": "Saved.",
       "saveFailed": "Could not save. Try again."
-    }
+    },
+    "actionsTitle": "Accept or decline this request"
   },
   "staffNotifications": {
     "back": "Back",
@@ -5476,18 +5477,20 @@
       "conflicts": "{extra} can't be booked with {other}"
     },
     "approvals": {
-      "title": "Needs approval",
+      "title": "Extras that need your OK",
       "status": {
         "pending": "Waiting",
         "approved": "Approved",
         "declined": "Declined"
       },
-      "approve": "Approve",
-      "decline": "Decline",
+      "approve": "Allow",
+      "decline": "Don't allow",
       "reason": "Reason (shown to staff)",
       "cancel": "Cancel",
       "error": "The decision could not be saved.",
-      "declinedHint": "If a declined extra was paid for, remove it under “Change extras”."
+      "declinedHint": "If a declined extra was paid for, remove it under “Change extras”.",
+      "declineConfirm": "Don't allow",
+      "onlyExtra": "This is only about the extra. Accept or decline the request itself below."
     },
     "onRequest": "On request – the rental company confirms it"
   },

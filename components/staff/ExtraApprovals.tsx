@@ -50,6 +50,8 @@ export default function ExtraApprovals({ bookingId, requestId }: { bookingId?: s
   return (
     <div data-testid="extra-approvals" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)', padding: 'var(--space-3)' }}>
       <strong style={{ fontSize: 14 }}>{t('title')}</strong>
+      {/* Kevin 2026-12-28: on a request, say this box is only about the extra; the request is accepted below. */}
+      {requestId && <p data-testid="extra-approvals-only" style={{ margin: 0, fontSize: 13, color: 'rgb(var(--muted))' }}>{t('onlyExtra')}</p>}
       {items.map((i) => (
         <div key={i.extra_id} data-testid="extra-approval" data-extra={i.extra_id} data-status={i.status}
           style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14 }}>
@@ -76,7 +78,7 @@ export default function ExtraApprovals({ bookingId, requestId }: { bookingId?: s
               <input className="input" data-testid="extra-decline-note" value={note} maxLength={500} placeholder={t('reason')}
                 onChange={(e) => setNote(e.target.value)} style={{ flex: '1 1 200px' }} />
               <button type="button" className="btn btn-primary" data-testid="extra-decline-confirm" disabled={busy || note.trim().length < 3}
-                onClick={() => decide(i.extra_id, 'declined')}>{t('decline')}</button>
+                onClick={() => decide(i.extra_id, 'declined')}>{t('declineConfirm')}</button>
               <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => setDeclining(null)}>{t('cancel')}</button>
             </div>
           )}

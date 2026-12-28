@@ -229,6 +229,13 @@ test('approvals: decided on the request, carried to the booking, changed there w
   await page.goto(`/${LOCALE}/staff/requests`);
   const reqCard = page.getByTestId(`request-card-${requestId}`);
   await expect(reqCard.getByTestId('extra-approval')).toHaveAttribute('data-status', 'approved', { timeout: 30_000 });
+  // Kevin 2026-12-28: the box says it's only about the extra; the request has its own 'Accept or decline' part.
+  await expect(reqCard.getByTestId('extra-approvals-only')).toContainText('only about the extra');
+  await expect(reqCard.getByTestId('extra-decline')).toHaveText("Don't allow");
+  if (await reqCard.getByTestId('confirm-request').count()) {
+    await expect(reqCard.getByTestId('request-actions-title')).toHaveText('Accept or decline this request');
+    await expect(reqCard.getByTestId('decline-request')).toHaveText('Decline request');
+  }
 
   // A booking made from the request carries the decision; staff decline it there.
   const b = await db.from('bookings').insert({

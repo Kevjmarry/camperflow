@@ -4201,7 +4201,7 @@
     },
     "decline": {
       "reason": "Grund (optional, wird an den Gast gesendet)",
-      "button": "Ablehnen",
+      "button": "Anfrage ablehnen",
       "confirmPrompt": "Anfrage von {name} ablehnen? Der Gast erhält eine E-Mail.",
       "done": "Abgelehnt – die Daten sind wieder frei und der Gast wurde benachrichtigt.",
       "doneNoEmail": "Abgelehnt – die Termine sind wieder frei. Der Gast hat keine E-Mail erhalten (in Gästenachrichten ausgeschaltet): bitte informieren Sie ihn selbst."
@@ -4334,7 +4334,8 @@
       "help": "Neue Anfragen blockieren den Van so lange, dann verfallen sie.",
       "saved": "Gespeichert.",
       "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
-    }
+    },
+    "actionsTitle": "Diese Anfrage annehmen oder ablehnen"
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -5476,18 +5477,20 @@
       "conflicts": "{extra} ist nicht mit {other} buchbar"
     },
     "approvals": {
-      "title": "Genehmigung nötig",
+      "title": "Extras, die Ihr OK brauchen",
       "status": {
         "pending": "Offen",
         "approved": "Genehmigt",
         "declined": "Abgelehnt"
       },
-      "approve": "Genehmigen",
-      "decline": "Ablehnen",
+      "approve": "Erlauben",
+      "decline": "Nicht erlauben",
       "reason": "Grund (für Mitarbeiter sichtbar)",
       "cancel": "Abbrechen",
       "error": "Die Entscheidung konnte nicht gespeichert werden.",
-      "declinedHint": "Wurde ein abgelehntes Extra bezahlt, entfernen Sie es unter „Extras ändern“."
+      "declinedHint": "Wurde ein abgelehntes Extra bezahlt, entfernen Sie es unter „Extras ändern“.",
+      "declineConfirm": "Nicht erlauben",
+      "onlyExtra": "Das betrifft nur das Extra. Die Anfrage selbst nehmen Sie unten an oder lehnen sie ab."
     },
     "onRequest": "Auf Anfrage – der Vermieter bestätigt es"
   },

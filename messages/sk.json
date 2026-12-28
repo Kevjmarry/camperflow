@@ -4201,7 +4201,7 @@
     },
     "decline": {
       "reason": "Dôvod (nepovinné, pošle sa hosťovi)",
-      "button": "Zamietnuť",
+      "button": "Zamietnuť žiadosť",
       "confirmPrompt": "Zamietnuť žiadosť od {name}? Hosť dostane e-mail.",
       "done": "Zamietnuté – dátumy sú opäť voľné a hosť informovaný.",
       "doneNoEmail": "Zamietnuté – termín je opäť voľný. Hosťovi neodišiel e-mail (vypnuté v Správach pre hostí): dajte mu vedieť sami."
@@ -4334,7 +4334,8 @@
       "help": "Nové žiadosti blokujú dodávku takto dlho, potom vypršia.",
       "saved": "Uložené.",
       "saveFailed": "Nepodarilo sa uložiť. Skúste znova."
-    }
+    },
+    "actionsTitle": "Prijať alebo zamietnuť túto žiadosť"
   },
   "staffNotifications": {
     "back": "Späť",
@@ -5476,18 +5477,20 @@
       "conflicts": "{extra} sa nedá rezervovať s {other}"
     },
     "approvals": {
-      "title": "Čaká na schválenie",
+      "title": "Doplnky, ktoré potrebujú váš súhlas",
       "status": {
         "pending": "Čaká",
         "approved": "Schválené",
         "declined": "Zamietnuté"
       },
-      "approve": "Schváliť",
-      "decline": "Zamietnuť",
+      "approve": "Povoliť",
+      "decline": "Nepovoliť",
       "reason": "Dôvod (vidia ho zamestnanci)",
       "cancel": "Zrušiť",
       "error": "Rozhodnutie sa nepodarilo uložiť.",
-      "declinedHint": "Ak bol zamietnutý doplnok platený, odstráňte ho v časti „Upraviť doplnky“."
+      "declinedHint": "Ak bol zamietnutý doplnok platený, odstráňte ho v časti „Upraviť doplnky“.",
+      "declineConfirm": "Nepovoliť",
+      "onlyExtra": "Týka sa to len doplnku. Samotnú žiadosť prijmete alebo zamietnete nižšie."
     },
     "onRequest": "Na požiadanie – požičovňa to potvrdí"
   },
