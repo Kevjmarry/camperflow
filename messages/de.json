@@ -159,7 +159,8 @@
     "loginEmailHint": "Mit einer gemeinsamen Adresse registriert?",
     "changeLoginEmail": "Meine Anmelde-E-Mail ändern",
     "availabilityHint": "Freie Zeiten und Verfügbarkeit des Teams:",
-    "availabilityLink": "Verfügbarkeit des Teams"
+    "availabilityLink": "Verfügbarkeit des Teams",
+    "supportBadge": "CamperFlow-Support"
   },
   "vehicleDetail": {
     "notFound": {
@@ -8403,6 +8404,46 @@
       "name": "Rückgabe",
       "done": "Das Fahrzeug ist zurück.",
       "todo": "Noch nicht zurück."
+    }
+  },
+  "support": {
+    "title": "Support",
+    "loading": "Wird geladen…",
+    "intro": "Firmen, die CamperFlow ihr Konto einrichten lassen. Öffnen Sie eine, um darin zu arbeiten; verlassen Sie sie, wenn Sie fertig sind.",
+    "notAgent": "Diese Seite ist nur für den CamperFlow-Support.",
+    "empty": "Gerade hat keine Firma die Einrichtungshilfe eingeschaltet.",
+    "until": "Erlaubt bis {date}",
+    "since": "Kunde seit {date}",
+    "open": "Öffnen",
+    "opening": "Wird geöffnet…",
+    "youAreHere": "Sie sind in dieser Firma",
+    "unsynced": "Einige Änderungen auf diesem Gerät wurden noch nicht gesendet. Warten Sie, bis sie gespeichert sind, und versuchen Sie es dann erneut.",
+    "noAccess": "Diese Firma hat die Einrichtungshilfe ausgeschaltet.",
+    "failed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
+    "banner": {
+      "inside": "Sie sind als CamperFlow-Support in {company}.",
+      "home": "CamperFlow-Support · {name}",
+      "leave": "Verlassen",
+      "open": "Support-Seite"
+    },
+    "settings": {
+      "title": "CamperFlow mein Konto einrichten lassen",
+      "intro": "Unser kostenloser Einrichtungsservice: Solange dies eingeschaltet ist, kann der CamperFlow-Support in Ihrem Konto Ihre Fahrzeuge, Fotos, Saisons, Preise, Extras und Dokumente anlegen. Er erscheint auf Ihrer Team-Seite als „CamperFlow-Support“, und alle Änderungen tragen seinen Namen.",
+      "limits": "Der Zugang gilt 7 Tage; Sie können ihn jederzeit verlängern oder ausschalten. Der Support kann weder die Abrechnung nutzen noch Ihre Daten exportieren oder Mitarbeiter einladen.",
+      "on": "Eingeschaltet bis {date}",
+      "off": "Aus",
+      "turnOn": "Für 7 Tage erlauben",
+      "extend": "Um 7 Tage verlängern",
+      "turnOff": "Ausschalten",
+      "failed": "Das wurde nicht gespeichert. Bitte versuchen Sie es erneut.",
+      "log": {
+        "grant": "Einrichtungshilfe eingeschaltet bis {date}",
+        "extend": "Einrichtungshilfe verlängert bis {date}",
+        "revoke": "Einrichtungshilfe ausgeschaltet",
+        "expire": "Einrichtungshilfe beendet",
+        "open": "{name} (CamperFlow-Support) hat Ihr Konto geöffnet",
+        "leave": "{name} (CamperFlow-Support) hat Ihr Konto verlassen"
+      }
     }
   }
 }

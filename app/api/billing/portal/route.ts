@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@/lib/supabase/server'
+import { isSupportSession } from '@/lib/staff/supportGuard'
 
 export async function GET(request: NextRequest) {
   try {
@@ -15,6 +16,9 @@ export async function GET(request: NextRequest) {
 
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+    if (await isSupportSession(supabase, user.id)) {
+      return NextResponse.json({ error: 'support_not_allowed' }, { status: 403 })
     }
 
     const { data: profile } = await supabase

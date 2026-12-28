@@ -24,6 +24,8 @@ interface StaffProfile {
   photo_url: string | null;
   active: boolean;
   created_at: string;
+  /** Support access (232): a "CamperFlow support" person, managed by CamperFlow. */
+  is_support?: boolean;
 }
 
 export default function StaffTeamPage() {
@@ -78,7 +80,7 @@ export default function StaffTeamPage() {
           supabase
             .from("staff_profiles")
             .select(
-              "profile_id, id, auth_user_id, company_id, role, name, can_manage, can_clean, can_mechanical, photo_url, active, created_at"
+              "profile_id, id, auth_user_id, company_id, role, name, can_manage, can_clean, can_mechanical, photo_url, active, created_at, is_support"
             )
             .eq("company_id", currentProfile.company_id)
             .order("role", { ascending: false })
@@ -98,7 +100,7 @@ export default function StaffTeamPage() {
         }
 
         if (includedStaff > 0) {
-          const active = profiles.filter(p => p.active);
+          const active = profiles.filter(p => p.active && !p.is_support);
           const excessCount = Math.max(0, active.length - includedStaff);
           if (excessCount > 0) {
             const newest = [...active]
@@ -333,6 +335,7 @@ function StaffCard({
   isExcess?: boolean;
 }) {
   const getTypeLabel = (): string => {
+    if (member.is_support) return t("supportBadge");
     if (member.can_manage) {
       return t("roleManager");
     }
@@ -456,6 +459,15 @@ function StaffCard({
       </div>
     </>
   );
+
+  // Support access (232): CamperFlow support isn't edited here (CamperFlow manages it).
+  if (member.is_support) {
+    return (
+      <div className="surface" data-testid="team-support-member" style={{ padding: "var(--space-5)", display: "block" }}>
+        {cardBody}
+      </div>
+    );
+  }
 
   return (
     <Link

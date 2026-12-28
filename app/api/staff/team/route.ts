@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createServerClient } from '@/lib/supabase/server'
+import { isSupportSession } from '@/lib/staff/supportGuard'
 
 export async function POST(request: NextRequest) {
   try {
@@ -8,6 +9,9 @@ export async function POST(request: NextRequest) {
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+    if (await isSupportSession(supabase, user.id)) {
+      return NextResponse.json({ error: 'support_not_allowed' }, { status: 403 })
     }
 
     const { data: callerProfile, error: callerError } = await supabase
@@ -45,6 +49,7 @@ export async function POST(request: NextRequest) {
         .select('id', { count: 'exact', head: true })
         .eq('company_id', callerProfile.company_id)
         .eq('active', true)
+        .eq('is_support', false)
 
       if ((staffCount ?? 0) >= staffLimit) {
         return NextResponse.json({ error: 'staff_limit_reached' }, { status: 402 })

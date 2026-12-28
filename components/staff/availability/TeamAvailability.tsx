@@ -43,7 +43,7 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
     const to = new Date(Date.UTC(month.y, month.m + 1, 0)).toISOString().slice(0, 10)
     const [pRes, bRes, pendRes, sRes] = await Promise.all([
       supabase.from('staff_profiles').select('profile_id, name, email, role, can_manage, can_clean, can_mechanical')
-        .eq('company_id', companyId).eq('active', true).order('name'),
+        .eq('company_id', companyId).eq('active', true).eq('is_support', false).order('name'),
       supabase.from('staff_unavailability').select(TIME_OFF_COLS).eq('company_id', companyId)
         .lte('start_date', to).gte('end_date', from).in('status', ['approved', 'pending']),
       supabase.from('staff_unavailability').select(TIME_OFF_COLS).eq('company_id', companyId)

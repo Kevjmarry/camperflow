@@ -159,7 +159,8 @@
     "loginEmailHint": "Signed up with a shared address?",
     "changeLoginEmail": "Change my login email",
     "availabilityHint": "Time off and availability of the team:",
-    "availabilityLink": "Team availability"
+    "availabilityLink": "Team availability",
+    "supportBadge": "CamperFlow support"
   },
   "vehicleDetail": {
     "notFound": {
@@ -8403,6 +8404,46 @@
       "name": "Return",
       "done": "The van is back.",
       "todo": "Not returned yet."
+    }
+  },
+  "support": {
+    "title": "Support",
+    "loading": "Loading…",
+    "intro": "Companies that let CamperFlow set up their account. Open one to work inside it; leave when you're done.",
+    "notAgent": "This page is for CamperFlow support only.",
+    "empty": "No company has turned on setup help right now.",
+    "until": "Allowed until {date}",
+    "since": "customer since {date}",
+    "open": "Open",
+    "opening": "Opening…",
+    "youAreHere": "You're in this company",
+    "unsynced": "Some changes on this device haven't been sent yet. Wait until they're saved, then try again.",
+    "noAccess": "This company has turned setup help off.",
+    "failed": "That didn't work. Please try again.",
+    "banner": {
+      "inside": "You're in {company} as CamperFlow support.",
+      "home": "CamperFlow support · {name}",
+      "leave": "Leave",
+      "open": "Support page"
+    },
+    "settings": {
+      "title": "Let CamperFlow set up my account",
+      "intro": "Our free setup service: while this is on, CamperFlow support can work in your account to add your vans, photos, seasons, prices, extras and documents. They appear on your Team page as “CamperFlow support”, and everything they change shows their name.",
+      "limits": "Access lasts 7 days and you can extend it or turn it off at any time. Support can't use billing, export your data or invite staff.",
+      "on": "On until {date}",
+      "off": "Off",
+      "turnOn": "Allow for 7 days",
+      "extend": "Extend by 7 days",
+      "turnOff": "Turn off",
+      "failed": "That didn't save. Please try again.",
+      "log": {
+        "grant": "Setup help turned on until {date}",
+        "extend": "Setup help extended until {date}",
+        "revoke": "Setup help turned off",
+        "expire": "Setup help ended",
+        "open": "{name} (CamperFlow support) opened your account",
+        "leave": "{name} (CamperFlow support) left your account"
+      }
     }
   }
 }

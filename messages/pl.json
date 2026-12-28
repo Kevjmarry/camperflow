@@ -159,7 +159,8 @@
     "loginEmailHint": "Zarejestrowano się wspólnym adresem?",
     "changeLoginEmail": "Zmień mój e-mail logowania",
     "availabilityHint": "Wolne i dostępność zespołu:",
-    "availabilityLink": "Dostępność zespołu"
+    "availabilityLink": "Dostępność zespołu",
+    "supportBadge": "Wsparcie CamperFlow"
   },
   "vehicleDetail": {
     "notFound": {
@@ -8403,6 +8404,46 @@
       "name": "Zwrot",
       "done": "Pojazd wrócił.",
       "todo": "Jeszcze nie zwrócony."
+    }
+  },
+  "support": {
+    "title": "Wsparcie",
+    "loading": "Ładowanie…",
+    "intro": "Firmy, które pozwalają CamperFlow skonfigurować swoje konto. Otwórz jedną, aby w niej pracować; wyjdź, gdy skończysz.",
+    "notAgent": "Ta strona jest tylko dla wsparcia CamperFlow.",
+    "empty": "Żadna firma nie ma teraz włączonej pomocy w konfiguracji.",
+    "until": "Dozwolone do {date}",
+    "since": "klient od {date}",
+    "open": "Otwórz",
+    "opening": "Otwieranie…",
+    "youAreHere": "Jesteś w tej firmie",
+    "unsynced": "Niektóre zmiany na tym urządzeniu nie zostały jeszcze wysłane. Poczekaj, aż się zapiszą, i spróbuj ponownie.",
+    "noAccess": "Ta firma wyłączyła pomoc w konfiguracji.",
+    "failed": "Nie udało się. Spróbuj ponownie.",
+    "banner": {
+      "inside": "Jesteś w firmie {company} jako wsparcie CamperFlow.",
+      "home": "Wsparcie CamperFlow · {name}",
+      "leave": "Wyjdź",
+      "open": "Strona wsparcia"
+    },
+    "settings": {
+      "title": "Pozwól CamperFlow skonfigurować moje konto",
+      "intro": "Nasza bezpłatna usługa konfiguracji: gdy to jest włączone, wsparcie CamperFlow może w Twoim koncie dodać Twoje pojazdy, zdjęcia, sezony, ceny, dodatki i dokumenty. Na stronie Zespół pojawi się jako „Wsparcie CamperFlow”, a wszystko, co zmieni, będzie opisane jego nazwą.",
+      "limits": "Dostęp trwa 7 dni i możesz go w każdej chwili przedłużyć lub wyłączyć. Wsparcie nie może korzystać z rozliczeń, eksportować Twoich danych ani zapraszać pracowników.",
+      "on": "Włączone do {date}",
+      "off": "Wyłączone",
+      "turnOn": "Zezwól na 7 dni",
+      "extend": "Przedłuż o 7 dni",
+      "turnOff": "Wyłącz",
+      "failed": "Nie zapisano. Spróbuj ponownie.",
+      "log": {
+        "grant": "Pomoc w konfiguracji włączona do {date}",
+        "extend": "Pomoc w konfiguracji przedłużona do {date}",
+        "revoke": "Pomoc w konfiguracji wyłączona",
+        "expire": "Pomoc w konfiguracji zakończona",
+        "open": "{name} (wsparcie CamperFlow) otworzył(a) Twoje konto",
+        "leave": "{name} (wsparcie CamperFlow) opuścił(a) Twoje konto"
+      }
     }
   }
 }

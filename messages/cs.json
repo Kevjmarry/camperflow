@@ -159,7 +159,8 @@
     "loginEmailHint": "Registrovali jste se se sdílenou adresou?",
     "changeLoginEmail": "Změnit můj přihlašovací e-mail",
     "availabilityHint": "Volno a dostupnost týmu:",
-    "availabilityLink": "Dostupnost týmu"
+    "availabilityLink": "Dostupnost týmu",
+    "supportBadge": "Podpora CamperFlow"
   },
   "vehicleDetail": {
     "notFound": {
@@ -8403,6 +8404,46 @@
       "name": "Vrácení",
       "done": "Vozidlo je zpět.",
       "todo": "Zatím nevráceno."
+    }
+  },
+  "support": {
+    "title": "Podpora",
+    "loading": "Načítá se…",
+    "intro": "Firmy, které nechají CamperFlow nastavit svůj účet. Otevřete jednu a pracujte v ní; až skončíte, odejděte.",
+    "notAgent": "Tato stránka je jen pro podporu CamperFlow.",
+    "empty": "Momentálně žádná firma nemá zapnutou pomoc s nastavením.",
+    "until": "Povoleno do {date}",
+    "since": "zákazník od {date}",
+    "open": "Otevřít",
+    "opening": "Otevírá se…",
+    "youAreHere": "Jste v této firmě",
+    "unsynced": "Některé změny na tomto zařízení ještě nebyly odeslány. Počkejte, až se uloží, a zkuste to znovu.",
+    "noAccess": "Tato firma vypnula pomoc s nastavením.",
+    "failed": "Nepodařilo se. Zkuste to znovu.",
+    "banner": {
+      "inside": "Jste ve firmě {company} jako podpora CamperFlow.",
+      "home": "Podpora CamperFlow · {name}",
+      "leave": "Odejít",
+      "open": "Stránka podpory"
+    },
+    "settings": {
+      "title": "Nechat CamperFlow nastavit můj účet",
+      "intro": "Naše bezplatná služba nastavení: dokud je to zapnuté, podpora CamperFlow může ve vašem účtu přidat vaše vozy, fotky, sezóny, ceny, doplňky a dokumenty. Na stránce Tým se zobrazí jako „Podpora CamperFlow“ a vše, co změní, nese její jméno.",
+      "limits": "Přístup platí 7 dní a můžete ho kdykoli prodloužit nebo vypnout. Podpora nemůže používat fakturaci, exportovat vaše data ani zvát zaměstnance.",
+      "on": "Zapnuto do {date}",
+      "off": "Vypnuto",
+      "turnOn": "Povolit na 7 dní",
+      "extend": "Prodloužit o 7 dní",
+      "turnOff": "Vypnout",
+      "failed": "Neuložilo se. Zkuste to znovu.",
+      "log": {
+        "grant": "Pomoc s nastavením zapnuta do {date}",
+        "extend": "Pomoc s nastavením prodloužena do {date}",
+        "revoke": "Pomoc s nastavením vypnuta",
+        "expire": "Pomoc s nastavením skončila",
+        "open": "{name} (podpora CamperFlow) otevřel(a) váš účet",
+        "leave": "{name} (podpora CamperFlow) opustil(a) váš účet"
+      }
     }
   }
 }

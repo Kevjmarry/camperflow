@@ -22,8 +22,9 @@ export default function DataExportSection({ companyId }: { companyId: string }) 
     void (async () => {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
-      const { data } = await supabase.from('staff_profiles').select('role').eq('auth_user_id', user.id).eq('company_id', companyId).maybeSingle()
-      if (alive) setAdmin(data?.role === 'admin')
+      const { data } = await supabase.from('staff_profiles').select('role, is_support').eq('auth_user_id', user.id).eq('company_id', companyId).maybeSingle()
+      // Support access (232): CamperFlow support can't export the company's data.
+      if (alive) setAdmin(data?.role === 'admin' && data?.is_support !== true)
     })()
     return () => { alive = false }
   }, [supabase, companyId])

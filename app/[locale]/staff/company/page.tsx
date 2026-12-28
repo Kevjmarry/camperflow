@@ -13,6 +13,7 @@ import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection"
 import PaymentSettings from "@/components/staff/company/PaymentSettings";
 import InstantBookingSettings from "@/components/staff/company/InstantBookingSettings";
 import DataExportSection from "@/components/staff/company/DataExportSection";
+import SupportAccessSection from "@/components/staff/company/SupportAccessSection";
 import ErrorAlertTest from "@/components/staff/ErrorAlertTest";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
 import LocationsSettings from "@/components/staff/LocationsSettings";
@@ -965,6 +966,8 @@ export default function CompanySettingsPage() {
           {isRealAdmin && (
             <div id="recovery" data-tab="advanced" style={tabStyle('advanced')}>
               {/* Export my data (165): company admins only; the component checks the role itself */}
+              {/* Support access (232): "Let CamperFlow set up my account" (own admins only) */}
+              {company?.id && <SupportAccessSection companyId={company.id} />}
               {company?.id && <DataExportSection companyId={company.id} />}
               <ErrorAlertTest />
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>

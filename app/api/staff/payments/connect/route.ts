@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@/lib/supabase/server'
+import { isSupportSession } from '@/lib/staff/supportGuard'
 
 // Guest payments part 3 (migration 162): connect the company's OWN Stripe account (Standard type:
 // the company has its own Stripe dashboard and pays its own Stripe fees; card money goes straight
@@ -17,6 +18,7 @@ async function staffCompany() {
     .select('company_id, role, can_manage').eq('auth_user_id', user.id).maybeSingle()
   if (!profile?.company_id) return { error: 'no_profile', status: 403 } as const
   if (profile.role !== 'admin' && !profile.can_manage) return { error: 'managers_only', status: 403 } as const
+  if (await isSupportSession(supabase, user.id)) return { error: 'support_not_allowed', status: 403 } as const
   const key = process.env.STRIPE_SECRET_KEY
   if (!key) return { error: 'not_configured', status: 503 } as const
   const { data: company } = await supabase.from('companies')
