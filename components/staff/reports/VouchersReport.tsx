@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
-import { buildVoucherReport, vouchersSoldCsv, vouchersUsedCsv, type Money, type ReportUse, type ReportVoucher } from '@/lib/vouchers/report'
+import { buildVoucherReport, localDay, vouchersSoldCsv, vouchersUsedCsv, type Money, type ReportUse, type ReportVoucher } from '@/lib/vouchers/report'
 
 // Gift vouchers V3, on Reports (managers and admins): totals for a period, what the company still
 // owes on valid vouchers, and two CSV files for the accountant (vouchers sold, vouchers used).
@@ -46,7 +46,9 @@ export default function VouchersReport({ today: companyToday }: { today?: string
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
 
-  const load = useCallback(async (company: string) => {
+  const load = useCallback(async (company: string, timeZone: string) => {
+    // Audit 2026-12-27: periods are company days (a voucher sold at 00:30 on the 1st belongs to the 1st).
+    const day = (ts: string) => localDay(ts, timeZone)
     const [{ data: vs, error: e1 }, { data: ps, error: e2 }] = await Promise.all([
       supabase.from('vouchers')
         .select('id, number, amount, currency, status, buyer_name, recipient_name, created_at, paid_at, paid_method, vat_mode, invoice_status, expires_at, source')
@@ -58,8 +60,8 @@ export default function VouchersReport({ today: companyToday }: { today?: string
     if (e1 || e2) { setFailed(true); setLoaded(true); return }
     setVouchers(((vs ?? []) as Row[]).map((v) => ({
       id: String(v.id), number: String(v.number), amount: Number(v.amount), currency: String(v.currency), status: String(v.status),
-      buyerName: String(v.buyer_name ?? ''), recipientName: (v.recipient_name as string | null) ?? null, createdAt: String(v.created_at),
-      paidAt: (v.paid_at as string | null) ?? null, paidMethod: (v.paid_method as string | null) ?? null, vatMode: (v.vat_mode as string | null) ?? null,
+      buyerName: String(v.buyer_name ?? ''), recipientName: (v.recipient_name as string | null) ?? null, createdAt: day(String(v.created_at)),
+      paidAt: v.paid_at ? day(String(v.paid_at)) : null, paidMethod: (v.paid_method as string | null) ?? null, vatMode: (v.vat_mode as string | null) ?? null,
       invoiceStatus: (v.invoice_status as string | null) ?? null, expiresAt: (v.expires_at as string | null) ?? null, source: (v.source as string | null) ?? null,
     })))
     setUses(((ps ?? []) as Row[]).map((p) => {
@@ -68,7 +70,7 @@ export default function VouchersReport({ today: companyToday }: { today?: string
       return {
         id: String(p.id), voucherId: String(p.voucher_id), voucherNumber: String(v?.number ?? ''),
         bookingNumber: String(b?.booking_number ?? ''), customer: String(b?.customer_name ?? ''),
-        amount: Number(p.amount), currency: String(p.currency), date: String(p.paid_at ?? p.created_at),
+        amount: Number(p.amount), currency: String(p.currency), date: day(String(p.paid_at ?? p.created_at)),
         invoiceStatus: (p.invoice_status as string | null) ?? null,
       }
     }))
@@ -84,14 +86,14 @@ export default function VouchersReport({ today: companyToday }: { today?: string
       if (!alive || !profile?.company_id || (profile.role !== 'admin' && !profile.can_manage)) return
       const company = profile.company_id as string
       const [{ data: s }, { count }] = await Promise.all([
-        supabase.from('company_settings').select('vouchers_enabled').eq('id', company).maybeSingle(),
+        supabase.from('company_settings').select('vouchers_enabled, company_timezone').eq('id', company).maybeSingle(),
         supabase.from('vouchers').select('id', { count: 'exact', head: true }).eq('company_id', company),
       ])
       if (!alive) return
       if (!s?.vouchers_enabled && !(count ?? 0)) return
       setCompanyId(company)
       setShow(true)
-      await load(company)
+      await load(company, (s?.company_timezone as string | null) || 'UTC')
     })()
     return () => { alive = false }
   }, [supabase, load])

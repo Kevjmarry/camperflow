@@ -138,13 +138,12 @@ export default async function GuestPickupPage({ params, searchParams }: PageProp
   }
 
   let vehicle: VehicleRow | null = null;
-  if (booking.vehicle_id) {
-    const { data } = await supabase
-      .from("vehicles")
-      .select("id, name")
-      .eq("id", booking.vehicle_id)
-      .maybeSingle<VehicleRow>();
-    vehicle = data || null;
+  if (booking.vehicle_id && token) {
+    // Audit 2026-12-27: guests can't read vehicles (no anon access), so the name never showed; it
+    // comes with the booking's secret token now (get_guest_trip_info, migration 230).
+    const { data } = await supabase.rpc("get_guest_trip_info", { p_code: code, p_token: token });
+    const name = (data as { vehicle_name?: string | null } | null)?.vehicle_name ?? null;
+    vehicle = name ? { id: booking.vehicle_id, name } as VehicleRow : null;
   }
 
   let guestInfo: CompanyGuestInfo = {

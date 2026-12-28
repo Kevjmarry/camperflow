@@ -18,5 +18,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { data: me } = await supabase.from('staff_profiles').select('company_id').eq('auth_user_id', user.id).maybeSingle()
   if (!me?.company_id) return NextResponse.json({ error: 'forbidden' }, { status: 403 })
   const e = await loadEarnings(supabase, me.company_id as string, '', '', id)
+  if (!e.rows.length) {
+    // Unknown id, or another company's booking: 404 (not an empty 200).
+    const { data: b } = await supabase.from('bookings').select('id').eq('id', id).eq('company_id', me.company_id).maybeSingle()
+    if (!b) return NextResponse.json({ error: 'not_found' }, { status: 404 })
+  }
   return NextResponse.json({ currency: e.currency, row: e.rows[0] ?? null }, { headers: { 'Cache-Control': 'no-store' } })
 }

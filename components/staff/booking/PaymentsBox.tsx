@@ -255,6 +255,11 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                       data-testid="payment-invoice-sent">{t('markInvoiceSent')}</button>
                   </>
                 )}
+                {/* Audit 2026-12-27: a card payment made twice (230) waits for a refund too. */}
+                {canManage && p.kind !== 'deposit' && p.refund_status === 'to_refund' && p.paid_amount > 0 && (
+                  <button type="button" className="btn" disabled={busy} onClick={() => startForm(p, 'refund')}
+                    data-testid="payment-refunded">{t('markRefunded')}</button>
+                )}
                 {canManage && p.kind === 'deposit' && p.paid_amount > 0 && p.refund_status !== 'refunded' && (
                   p.refund_status === 'to_refund'
                     ? <button type="button" className="btn" disabled={busy} onClick={() => startForm(p, 'refund')}

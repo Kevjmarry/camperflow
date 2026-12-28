@@ -105,6 +105,10 @@ type SaveState = 'saving' | 'error';
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
+// Audit 2026-12-27: the km field saves on every keystroke; the van's odometer is written once per van,
+// 1.2 s after typing stops, with the last value only (4, 45, 452 … never land out of order).
+const odometerTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
 export default function ChecklistDetailClient({
   instance,
   items: initialItems,
@@ -1113,6 +1117,17 @@ export default function ChecklistDetailClient({
     await writeOffline({ kind: 'update', table: 'checklist_instances', id: instance.id, patch: statusUpdate });
   };
 
+  const queueOdometer = (vehicleId: string, km: number) => {
+    const prev = odometerTimers.get(vehicleId);
+    if (prev) clearTimeout(prev);
+    odometerTimers.set(vehicleId, setTimeout(() => {
+      odometerTimers.delete(vehicleId);
+      void supabase.from('vehicles').update({ latest_odometer: km }).eq('id', vehicleId).then(({ error }) => {
+        if (error) console.error('odometer update failed', { code: error.code, message: error.message });
+      });
+    }, 1200));
+  };
+
   // ── Return: save vehicle intake field into bookings.staff_metadata.return_vehicle_data ──
   const saveReturnVehicleField = async (field: 'km' | 'fuel' | 'adblue', value: string) => {
     if (instance.checklist_type !== 'return') return;
@@ -1125,8 +1140,7 @@ export default function ChecklistDetailClient({
     if (field === 'km' && value && returnVehicleId) {
       const kmNum = parseInt(value, 10);
       if (!isNaN(kmNum)) {
-        const { error: odometerError } = await supabase.from('vehicles').update({ latest_odometer: kmNum }).eq('id', returnVehicleId);
-        if (odometerError) console.error('saveReturnVehicleField: odometer update failed', { code: odometerError?.code, message: odometerError?.message });
+        queueOdometer(returnVehicleId, kmNum);
       }
     }
   };
@@ -1163,8 +1177,7 @@ export default function ChecklistDetailClient({
     if (field === 'km' && value && handoverVehicleId) {
       const kmNum = parseInt(value, 10);
       if (!isNaN(kmNum)) {
-        const { error: odometerError } = await supabase.from('vehicles').update({ latest_odometer: kmNum }).eq('id', handoverVehicleId);
-        if (odometerError) console.error('saveHandoverVehicleField: odometer update failed', { code: odometerError?.code, message: odometerError?.message });
+        queueOdometer(handoverVehicleId, kmNum);
       }
     }
   };

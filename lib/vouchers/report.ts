@@ -30,6 +30,13 @@ export interface VoucherReport {
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100
+
+/** A timestamp as the company's calendar day (YYYY-MM-DD); an unknown time zone counts as UTC. */
+export function localDay(ts: string, timeZone: string): string {
+  const d = new Date(ts)
+  if (Number.isNaN(d.getTime())) return ts.slice(0, 10)
+  try { return d.toLocaleDateString('en-CA', { timeZone }) } catch { return d.toISOString().slice(0, 10) }
+}
 const empty = (): Total => ({ count: 0, money: {} })
 function add(t: Total, currency: string, amount: number) {
   t.count += 1

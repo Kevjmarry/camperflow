@@ -153,60 +153,49 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
 
   const now = new Date()
 
-  // Compute company-local today midnight (same pattern as OperationsBookingTimeline)
-  const tzParts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: companyTimezone,
-    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
-  }).formatToParts(now)
-  const tzH = +(tzParts.find(p => p.type === 'hour')!.value)
-  const tzM = +(tzParts.find(p => p.type === 'minute')!.value)
-  const tzS = +(tzParts.find(p => p.type === 'second')!.value)
-  const todayMidnight = new Date(now.getTime() - (tzH * 3600 + tzM * 60 + tzS) * 1000 - now.getMilliseconds())
-
-  const windowStart = new Date(todayMidnight.getTime() - DAYS_BACK * 86_400_000)
+  // Audit 2026-12-27: columns are calendar days. Times are measured on the company's wall clock
+  // (as if it were UTC), so the October / March clock change can't shift a column by an hour (a
+  // booking on 2 Nov used to sit in the "1 Nov" column when viewed in summer).
+  const wallFmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: companyTimezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  })
+  const wallMs = (date: Date) => {
+    const p = Object.fromEntries(wallFmt.formatToParts(date).map((x) => [x.type, +x.value]))
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second)
+  }
+  const wsWall = Math.floor(wallMs(now) / 86_400_000) * 86_400_000 - DAYS_BACK * 86_400_000
+  /** Column d's calendar day (a UTC date standing for the company's local date). */
+  const columnDay = (d: number) => new Date(wsWall + d * 86_400_000)
+  const columnIso = (d: number) => columnDay(d).toISOString().slice(0, 10)
 
   function dayOffset(date: Date): number {
-    return (date.getTime() - windowStart.getTime()) / 86_400_000
+    return (wallMs(date) - wsWall) / 86_400_000
   }
 
   // Find the day-index for a YYYY-MM-DD string (company-timezone local date)
   function findDayIndex(dateStr: string): number {
-    for (let d = 0; d < TOTAL_DAYS; d++) {
-      if (new Date(windowStart.getTime() + d * 86_400_000)
-          .toLocaleDateString('en-CA', { timeZone: companyTimezone }) === dateStr) {
-        return d
-      }
-    }
-    return -1
+    const d = Math.round((Date.parse(`${dateStr}T00:00:00Z`) - wsWall) / 86_400_000)
+    return Number.isFinite(d) && d >= 0 && d < TOTAL_DAYS ? d : -1
   }
 
   // Month markers
   const monthMarkers: { label: string; leftPct: number }[] = []
   const monthStartDays: number[] = []
   {
-    const wsParts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: companyTimezone, year: 'numeric', month: '2-digit', day: '2-digit',
-    }).formatToParts(windowStart)
-    let mYear  = +(wsParts.find(p => p.type === 'year')!.value)
-    let mMonth = +(wsParts.find(p => p.type === 'month')!.value)
-    const mDay = +(wsParts.find(p => p.type === 'day')!.value)
+    const ws = columnDay(0)
+    let mYear  = ws.getUTCFullYear()
+    let mMonth = ws.getUTCMonth() + 1
+    const mDay = ws.getUTCDate()
     if (mDay > 1) { if (++mMonth > 12) { mMonth = 1; mYear++ } }
     while (true) {
-      const noon = Date.UTC(mYear, mMonth - 1, 1, 12, 0, 0, 0)
-      const np = new Intl.DateTimeFormat('en-GB', {
-        timeZone: companyTimezone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
-      }).formatToParts(new Date(noon))
-      const nh = +(np.find(p => p.type === 'hour')!.value)
-      const nm = +(np.find(p => p.type === 'minute')!.value)
-      const ns = +(np.find(p => p.type === 'second')!.value)
-      const firstMs = noon - (nh * 3600 + nm * 60 + ns) * 1000
-      const off = (firstMs - windowStart.getTime()) / 86_400_000
+      const firstMs = Date.UTC(mYear, mMonth - 1, 1)
+      const off = (firstMs - wsWall) / 86_400_000
       if (off >= TOTAL_DAYS) break
       if (off >= 0) {
         monthStartDays.push(Math.round(off))
         monthMarkers.push({
           // Month name and full year ("Mar 2027"), never "Mar 27" (read as 27 March, Cowork 2026-12-23).
-          label: new Date(firstMs).toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: companyTimezone }),
+          label: new Date(firstMs).toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }),
           leftPct: (off / TOTAL_DAYS) * 100,
         })
       }
@@ -217,12 +206,11 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   // Day markers
   const dayMarkers: { label: string; leftPx: number; isToday: boolean; day: number }[] = []
   const weekendOffsets: number[] = []
-  const weekdayFmt = new Intl.DateTimeFormat('en-US', { timeZone: companyTimezone, weekday: 'short' })
   for (let d = 0; d < TOTAL_DAYS; d++) {
-    const date = new Date(windowStart.getTime() + d * 86_400_000)
-    const dayNum = date.toLocaleDateString('en-CA', { timeZone: companyTimezone, day: 'numeric' })
+    const date = columnDay(d)
+    const dayNum = String(date.getUTCDate())
     dayMarkers.push({ label: dayNum, leftPx: (d + 0.5) * PX_PER_DAY, isToday: d === DAYS_BACK, day: d })
-    if (weekdayFmt.format(date) === 'Sun') weekendOffsets.push(d * PX_PER_DAY)
+    if (date.getUTCDay() === 0) weekendOffsets.push(d * PX_PER_DAY)
   }
 
   // Group by vehicle
@@ -254,8 +242,8 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
   const dayLabel = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
   // Kevin 2026-12-25, month by month: the header names the month the view starts in (‹ › go to the
   // 1st of the previous / next month). The days of the next month after it sit past a dividing line.
-  const visibleMonth = new Date(windowStart.getTime() + (Math.min(TOTAL_DAYS - 1, Math.max(0, firstVisible)) + 0.5) * 86_400_000)
-    .toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: companyTimezone })
+  const visibleMonth = columnDay(Math.min(TOTAL_DAYS - 1, Math.max(0, firstVisible)))
+    .toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
   const scrollMonth = (dir: 1 | -1) => {
     const el = scrollRef.current
     if (!el) return
@@ -483,15 +471,14 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                         return s < d + 1 && en > d
                       })
                     if (isOccupied) return
-                    const dateStr = new Date(windowStart.getTime() + d * 86_400_000)
-                      .toLocaleDateString('en-CA', { timeZone: companyTimezone })
+                    const dateStr = columnIso(d)
                     onDayClick(v.id, dateStr)
                   } : undefined}
                   onMouseMove={onDayHover ? (e) => {
                     const rect = e.currentTarget.getBoundingClientRect()
                     const d = Math.floor((e.clientX - rect.left) / PX_PER_DAY)
                     if (d < DAYS_BACK || d >= TOTAL_DAYS) return
-                    onDayHover(v.id, new Date(windowStart.getTime() + d * 86_400_000).toLocaleDateString('en-CA', { timeZone: companyTimezone }))
+                    onDayHover(v.id, columnIso(d))
                   } : undefined}
                   onMouseLeave={onDayHover ? () => onDayHover(v.id, null) : undefined}
                   style={{

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { fillGuestText, guestTextValues } from '@/lib/guest/guestTexts'
+import { guestCompanyContacts } from '@/lib/guest/companyContacts'
 
 // Guest pages (pickup, return, trip pack): fill the live placeholders of the company's guest texts
 // (item 31). Reads only columns anon may read (migrations 085, 091, 169); scoped to one company.
@@ -12,7 +13,7 @@ export async function guestTextFiller(supabase: SupabaseClient, companyId: strin
     supabase.from('company_settings')
       .select('pickup_time, dropoff_time, map_link, contact_phone, driver_min_licence_years, deposit_amount, booking_currency, deposit_return_days, deposit_return_working_days')
       .eq('id', companyId).maybeSingle(),
-    supabase.from('companies').select('address, contact_phone').eq('id', companyId).maybeSingle(),
+    guestCompanyContacts(supabase, companyId, access?.code, access?.token).then((data) => ({ data })),
     access?.token ? supabase.rpc('get_guest_payments', { p_code: access.code, p_token: access.token }) : Promise.resolve({ data: null }),
   ])
   const vanDeposit = (gp.data as { deposit?: { amount?: number | string | null } | null } | null)?.deposit?.amount

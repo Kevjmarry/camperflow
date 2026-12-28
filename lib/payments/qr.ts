@@ -63,7 +63,8 @@ export function paymentQrPayload(i: QrInput): string | null {
   const c = i.currency.toUpperCase()
   if (c === 'EUR') return epcPayload(i)
   if (c === 'CZK') return spaydPayload(i)
-  if (c === 'PLN' && cleanIban(i.iban).startsWith('PL')) return plPayload(i)
+  // ZBP's amount field holds 6 digits of grosze: 9 999,99 zł at most; above that, no QR (IBAN only).
+  if (c === 'PLN' && cleanIban(i.iban).startsWith('PL')) return Math.round(i.amount * 100) < 1_000_000 ? plPayload(i) : null
   return null
 }
 

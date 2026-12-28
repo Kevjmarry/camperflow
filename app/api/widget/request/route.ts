@@ -23,6 +23,8 @@ import { cleanAddress } from '@/lib/address/lookup'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+// A real calendar day (audit 2026-12-27: 2099-02-30 passed the pattern and failed in the database as a 500).
+const isDay = (d: string) => DATE_RE.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d
 const CODE_RE = /^[A-Z0-9_-]{3,30}$/
 const LOCALES = ['en', 'de', 'sk', 'pl', 'cs']
 const MIN_FILL_MS = 3000
@@ -50,6 +52,10 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json()
   } catch {
+    return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
+  }
+  // A JSON string, number or array is not a request form.
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
   }
 
@@ -119,7 +125,7 @@ export async function POST(request: NextRequest) {
       || (termsDocumentId && !UUID_RE.test(termsDocumentId))) {
     return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
   }
-  if (!DATE_RE.test(pickupDate) || !DATE_RE.test(returnDate) || returnDate <= pickupDate) {
+  if (!isDay(pickupDate) || !isDay(returnDate) || returnDate <= pickupDate) {
     return NextResponse.json({ error: 'invalid_dates' }, { status: 400 })
   }
   if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -151,6 +157,11 @@ export async function POST(request: NextRequest) {
       const { data: codeRaw } = await supabase.rpc('check_discount_code', { p_company_id: companyId, p_code: discountCode })
       const c = codeRaw as NonNullable<PricingData['discounts']>[number] | null
       if (c?.id) pricing = { ...pricing, discounts: [...(pricing.discounts ?? []), { ...c, value: Number(c.value) }] }
+      // Audit 2026-12-27: never drop a code the guest was shown silently; when the check is
+      // rate-limited, say so (the guest can try again or send without the code).
+      else if ((codeRaw as { error?: string } | null)?.error === 'rate_limited') {
+        return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
+      }
     }
   }
   // Short-stay link (migration 213): checked in the database; it counts only for its own van and
@@ -199,6 +210,20 @@ export async function POST(request: NextRequest) {
   // 176: with the "longest minimum" rule the stay must meet it here too (the widget checks first).
   if (pricing?.minStayRule === 'longest' && q && !q.ok && q.reason === 'min_stay') {
     return NextResponse.json({ error: 'min_stay', minNights: q.minNights ?? null }, { status: 400 })
+  }
+  // Audit 2026-12-27: keep only what the price includes: extras with a bookable charge, at most their
+  // max quantity (package-only parts posted as extras, or 10 bike racks, would hold stock unpriced),
+  // and the package only when it is priced for this van.
+  if (q?.ok) {
+    const priced: Record<string, number> = {}
+    for (const l of q.lines) {
+      if (l.kind === 'extra' && l.catalogExtraId) priced[l.catalogExtraId] = (l.quantity ?? 0) + (l.included ?? 0)
+    }
+    for (const id of Object.keys(extras)) {
+      if (priced[id] > 0) extras[id] = Math.min(extras[id], priced[id])
+      else delete extras[id]
+    }
+    if (packageId && !q.lines.some((l) => l.kind === 'package')) packageId = null
   }
   const estimatedTotal = q?.ok ? q.total : null
   const discountLine = q?.ok ? q.lines.find((l) => l.kind === 'discount') : undefined

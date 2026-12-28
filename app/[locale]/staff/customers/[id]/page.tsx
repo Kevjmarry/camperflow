@@ -225,7 +225,7 @@ export default async function CustomerDetailPage({
     if (!famErr && on && applyUpcoming) {
       await supa.from("bookings").update({ free_stay: true })
         .eq("customer_id", id).eq("company_id", prof.company_id)
-        .in("status", ["pending", "confirmed"]).gte("pickup_at", new Date().toISOString());
+        .in("status", ["draft", "confirmed"]).gte("pickup_at", new Date().toISOString());
     }
     redirect(`/${locale}/staff/customers/${id}${famErr ? "?error=1" : "?saved=1"}`);
   }

@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
         if (ctx && p) await emailReceived(ctx, p, Math.round(Number(s.amount_total ?? 0)) / 100, origin, sb)
         // The rest by the company's terms (the balance now for a late booking, the security deposit).
         try {
-          const next = await requestNext(sb, res.booking_id, 'approval', origin)
+          const next = await requestNext(sb, res.booking_id, 'approval', origin, { system: true })
           if (!next.ok) console.error('[webhooks/stripe-connect] instant next payment failed', next.error)
         } catch (e) { console.error('[webhooks/stripe-connect] instant next payment failed', e) }
         return NextResponse.json({ received: true })

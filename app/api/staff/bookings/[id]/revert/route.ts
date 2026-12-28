@@ -50,6 +50,12 @@ export async function POST(
       return NextResponse.json({ error: 'Booking not found' }, { status: 404 });
     }
 
+    // Audit 2026-12-27: only an on-rent booking is reverted (confirmed = a retry, idempotent). A stale
+    // tab must never reset the checklists of a completed or cancelled trip.
+    if (booking.status !== 'on_rent' && booking.status !== 'confirmed') {
+      return NextResponse.json({ error: 'not_on_rent', status: booking.status }, { status: 409 });
+    }
+
     // Only write booking row if it needs flipping; if already confirmed, skip (idempotent)
     let updated = booking;
     if (booking.status === 'on_rent') {

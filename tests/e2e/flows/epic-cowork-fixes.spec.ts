@@ -122,7 +122,8 @@ test('a per-person extra counts its pieces per guest (bedding for 2 adults = × 
 
 test('dates typed in the request form are highlighted in the calendar', async ({ page, isMobile }) => {
   test.skip(!vehicleId, 'the demo company has no active van');
-  const from = ahead(150), to = ahead(155);
+  // Both days in one month (the phone calendar shows one month): the 10th and 15th, ~5 months ahead.
+  const from = `${ahead(150).slice(0, 8)}10`, to = `${ahead(150).slice(0, 8)}15`;
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleId}`);
   await page.getByRole('button', { name: 'Request booking' }).first().click();
   await expect(page.getByTestId('request-form')).toBeVisible({ timeout: 60_000 });

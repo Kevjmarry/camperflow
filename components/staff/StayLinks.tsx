@@ -17,7 +17,8 @@ interface StayLinkRow {
 }
 
 const DAY = 86_400_000;
-const todayIso = () => new Date().toISOString().slice(0, 10);
+// The staff member's own calendar day (was the UTC day: yesterday could be picked before 01:00).
+const todayIso = () => new Date().toLocaleDateString('en-CA');
 
 export function stayLinkUrl(origin: string, lang: string, companyId: string, token: string) {
   return `${origin}/${lang}/widget/${companyId}?stay=${token}`;

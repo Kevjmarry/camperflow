@@ -431,7 +431,15 @@ try{
         )}
       </div>
 
-      {trip && (
+      {/* Audit 2026-12-27: a cancelled booking says so; no trip steps or actions to take. */}
+      {booking.status === "cancelled" && (
+        <div className="surface" data-testid="guest-cancelled-banner" role="status"
+          style={{ padding: "var(--space-4)", marginBottom: "var(--space-4)", borderLeft: "4px solid rgb(var(--danger))", color: "rgb(var(--text))" }}>
+          {t("cancelledBanner")}
+        </div>
+      )}
+
+      {trip && booking.status !== "cancelled" && (
         <TripTimeline
           status={trip}
           labels={{
@@ -450,10 +458,10 @@ try{
       )}
 
       {/* Push notifications PR 4: trip reminders on this device (main guest link only). */}
-      {token && <GuestPushCard code={code} token={token} locale={locale} />}
+      {token && booking.status !== "cancelled" && <GuestPushCard code={code} token={token} locale={locale} />}
 
       {/* Card grid */}
-      <div className="gp-grid">
+      {booking.status !== "cancelled" && <div className="gp-grid">
         {cards.map(({ key, functional, href }) => {
           if (functional) {
             return (
@@ -517,7 +525,7 @@ try{
             </div>
           );
         })}
-      </div>
+      </div>}
 
       {rebook?.available && (
         <section className="surface" data-testid="guest-rebook" data-used={rebook.used ? "true" : "false"} style={{ padding: "var(--space-4)", marginTop: "var(--space-5)" }}>
