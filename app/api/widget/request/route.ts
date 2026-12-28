@@ -54,6 +54,10 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
   }
+  // A JSON string, number or array is not a request form.
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
+  }
 
   // Bot checks: a hidden field people never fill in, and a minimum time on the form.
   // Bots get a normal-looking success so they don't learn what tripped them.

@@ -122,7 +122,7 @@ test('bad requests get a 4xx with an error code and nothing is stored', async ({
     // With 2+ pickup sites the site check answers first (location_invalid): still a refusal.
     const allowed = c.db && sitesOn ? [c.error, 'location_invalid'] : [c.error];
     const res = await request.post('/api/widget/request', {
-      ...(typeof c.body === 'string' ? { data: c.body, headers: { 'content-type': 'application/json' } } : { data: c.body }),
+      ...(typeof c.body === 'string' ? { data: Buffer.from(c.body), headers: { 'content-type': 'application/json' } } : { data: c.body }),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: string };
     if (res.status() >= 500 || res.status() < 400 || !allowed.includes(json.error ?? '')) wrong.push(`${c.name}: ${res.status()} ${JSON.stringify(json)}`);

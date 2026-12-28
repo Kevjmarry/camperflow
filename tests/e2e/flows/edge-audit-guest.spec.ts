@@ -16,6 +16,7 @@ test.describe.configure({ mode: 'serial' });
 
 const RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 const MARK = `E2E-AUDIT-G-${RUN}`;
+const WMARK = `E2E-WRITE-${RUN}`; // written by a wrong token; never the guest's own name
 const EMAIL_A = `e2e-audit-${RUN}@example.com`;
 const NIL = '00000000-0000-0000-0000-000000000000';
 const LOCALES = ['en', 'sk', 'cs', 'pl', 'de'] as const;
@@ -131,9 +132,9 @@ test('the co-driver link sees the trip but not payments, check-in, reports or ph
     expect(nothing(await anon.rpc(fn, { p_code: A.bookingNumber, p_token: groupA })), fn).toBe(true);
   }
   const base = { p_code: A.bookingNumber, p_token: groupA };
-  expect(okFalse(await anon.rpc('guest_save_checkin', { ...base, p_renter: { first_name: MARK }, p_drivers: [] }))).toBe(true);
+  expect(okFalse(await anon.rpc('guest_save_checkin', { ...base, p_renter: { first_name: WMARK }, p_drivers: [] }))).toBe(true);
   expect(okFalse(await anon.rpc('guest_choose_slot', { ...base, p_kind: 'return', p_time: '10:00' }))).toBe(true);
-  expect(okFalse(await anon.rpc('guest_submit_report', { ...base, p_kind: 'problem', p_details: { note: MARK }, p_photos: [] }))).toBe(true);
+  expect(okFalse(await anon.rpc('guest_submit_report', { ...base, p_kind: 'problem', p_details: { note: WMARK }, p_photos: [] }))).toBe(true);
   expect(okFalse(await anon.rpc('guest_cancel_addon_request', base))).toBe(true);
   expect(okFalse(await anon.rpc('guest_withdraw_trip_photo_consent', base))).toBe(true);
 });
@@ -143,15 +144,15 @@ test('another booking\'s real link changes nothing: check-in, arrival, times, re
   expect(before.error).toBeNull();
   const base = { p_code: A.bookingNumber, p_token: tok[B.bookingNumber] };
   const writes: [string, Record<string, unknown>][] = [
-    ['guest_save_arrival', { p_details: { arrival_time: '10:00', note: MARK } }],
+    ['guest_save_arrival', { p_details: { arrival_time: '10:00', note: WMARK } }],
     ['guest_choose_slot', { p_kind: 'pickup', p_time: '10:00' }],
-    ['guest_save_checkin', { p_renter: { first_name: MARK, last_name: MARK }, p_drivers: [] }],
+    ['guest_save_checkin', { p_renter: { first_name: WMARK, last_name: WMARK }, p_drivers: [] }],
     ['guest_group_link', { p_reset: true }],
     ['guest_withdraw_trip_photo_consent', {}],
     ['guest_cancel_addon_request', {}],
     ['guest_photo_ticket', { p_kind: 'problem', p_count: 1 }],
-    ['guest_submit_report', { p_kind: 'problem', p_details: { note: MARK }, p_photos: [] }],
-    ['guest_add_trip_photos', { p_paths: [], p_consent_text: MARK, p_locale: 'en' }],
+    ['guest_submit_report', { p_kind: 'problem', p_details: { note: WMARK }, p_photos: [] }],
+    ['guest_add_trip_photos', { p_paths: [], p_consent_text: WMARK, p_locale: 'en' }],
   ];
   for (const [fn, args] of writes) {
     const r = await anon.rpc(fn, { ...base, ...args });
@@ -160,9 +161,9 @@ test('another booking\'s real link changes nothing: check-in, arrival, times, re
   const after = await db.from('bookings').select('pickup_at, return_at, guest_group_token').eq('id', A.bookingId).single();
   expect(after.data).toEqual(before.data);
   const checkin = (await anon.rpc('guest_get_checkin', { p_code: A.bookingNumber, p_token: tok[A.bookingNumber] })).data;
-  expect(JSON.stringify(checkin ?? null)).not.toContain(MARK);
+  expect(JSON.stringify(checkin ?? null)).not.toContain(WMARK);
   const reports = (await anon.rpc('get_guest_reports', { p_code: A.bookingNumber, p_token: tok[A.bookingNumber] })).data;
-  expect(JSON.stringify(reports ?? null)).not.toContain(MARK);
+  expect(JSON.stringify(reports ?? null)).not.toContain(WMARK);
   // The co-driver link still works (it was not reset by the stranger).
   expect(((await anon.rpc('get_guest_booking', { p_code: A.bookingNumber, p_token: groupA })).data ?? []) as unknown[]).toHaveLength(1);
 });
