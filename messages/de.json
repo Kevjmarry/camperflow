@@ -5298,6 +5298,7 @@
     "card": {
       "title": "Mietvertrag",
       "none": "Noch nicht unterschrieben",
+      "noneClosed": "Für diese Miete wurde kein Vertrag unterschrieben.",
       "draft": "Begonnen – noch nicht unterschrieben",
       "signed": "Unterschrieben {at}",
       "sign": "Auf dem Tablet unterschreiben",

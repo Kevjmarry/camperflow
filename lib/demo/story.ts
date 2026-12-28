@@ -367,7 +367,7 @@ export function applyStoryPart2(p: Record<string, any[]>): Record<string, any[]>
 
   // Martin's feedback after his trip.
   const guest_feedback: Row[] = [{
-    id: sid('feedback:martin'), booking_code: martin.booking_code, company_id: ALPINE, created_at: at('2026-05-30T19:30:00+00:00'),
+    id: sid('feedback:martin'), booking_code: martin.booking_number /* keyed by booking number (demo audit) */, company_id: ALPINE, created_at: at('2026-05-30T19:30:00+00:00'),
     message: 'Fantastic trip through the Dolomites! The Rimor was spotless and the handover took 20 minutes. We will be back next summer.',
   }]
 
@@ -570,6 +570,7 @@ export function applyStoryPart3(p: Record<string, any[]>): Record<string, any[]>
     // Gift vouchers, sold in the widget too.
     vouchers_enabled: true, voucher_widget_enabled: true,
     voucher_terms: 'Valid for 12 months for any Alpine Campers rental. Not exchangeable for cash. Can be combined with other offers.',
+    voucher_terms_i18n: { en: 'Valid for 12 months for any Alpine Campers rental. Not exchangeable for cash. Can be combined with other offers.' }, // written in English (demo audit)
     // Instant booking on the two campervans; the rest stay request-to-book.
     instant_booking_enabled: true, instant_booking_vehicle_ids: [vid('Etrusco CV 600 DB'), vid('Giottiline 395')],
     // Guest page extras and the pickup reminder e-mail.
@@ -823,9 +824,22 @@ export function applyStoryPart4(p: Record<string, any[]>): Record<string, any[]>
   const onRent = new Set(bookings.filter((b) => b.status === 'on_rent').map((b) => b.id))
   const reopen = new Set<string>() // turnaround jobs of vans still on rent: not done yet
   const retime = new Map<string, string>()
+  // Finished trips have every checklist done (demo audit 2026-12-28: Martin's and Jan's returns were
+  // still "in progress"). Their items are ticked below and go in last, like part 2's (the 080 lock).
+  const doneTrips = new Set(bookings.filter((b) => b.status === 'completed').map((b) => b.id))
+  const finish = new Set<string>()
   const checklist_instances: Row[] = p.checklist_instances.map((ci0: Row) => {
     const ci = { ...ci0 }
     if (!ci.booking_id) return ci
+    if (doneTrips.has(ci.booking_id) && ci.status !== 'completed') {
+      const a = anchor(ci)
+      if (a) {
+        finish.add(ci.id)
+        retime.set(ci.id, a)
+        return { ...ci, status: 'completed', started_at: a, completed_at: plus(a, 15), started_by: ci.started_by ?? STAFF_SNAPSHOT,
+          completed_by: ci.completed_by ?? STAFF_SNAPSHOT, created_at: Date.parse(ci.created_at) > Date.parse(a) ? plus(a, -4320) : ci.created_at }
+      }
+    }
     if (onRent.has(ci.booking_id) && (ci.checklist_type === 'cleaning' || ci.checklist_type === 'mechanical')) {
       reopen.add(ci.id)
       return { ...ci, status: 'pending', started_at: null, completed_at: null, started_by: null, completed_by: null }
@@ -846,10 +860,12 @@ export function applyStoryPart4(p: Record<string, any[]>): Record<string, any[]>
   if (thomasReturn) Object.assign(thomasReturn, { started_at: returnStart, started_by: STAFF_SNAPSHOT })
   const thomasItems = new Set(p.checklist_instance_items.filter((it: Row) => it.instance_id === thomasReturn?.id).slice(0, 6).map((it: Row) => it.id))
   const idx = new Map<string, number>()
-  const checklist_instance_items: Row[] = p.checklist_instance_items.map((it0: Row) => {
+  const ordered = [...p.checklist_instance_items.filter((it: Row) => !finish.has(it.instance_id)), ...p.checklist_instance_items.filter((it: Row) => finish.has(it.instance_id))]
+  const checklist_instance_items: Row[] = ordered.map((it0: Row) => {
     const it = { ...it0 }
     if (reopen.has(it.instance_id)) return { ...it, checked: false, checked_at: null, checked_by: null }
     const a = retime.get(it.instance_id)
+    if (a && finish.has(it.instance_id) && !it.checked) Object.assign(it, { checked: true, checked_by: STAFF_SNAPSHOT })
     if (a && it.checked) {
       const i = idx.get(it.instance_id) ?? 0
       idx.set(it.instance_id, i + 1)

@@ -5298,6 +5298,7 @@
     "card": {
       "title": "Rental contract",
       "none": "Not signed yet",
+      "noneClosed": "No contract was signed for this rental.",
       "draft": "Started – not signed yet",
       "signed": "Signed {at}",
       "sign": "Sign on the tablet",

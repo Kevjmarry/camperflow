@@ -34,7 +34,7 @@ interface Status {
 
 const LOCALE_NAMES: Record<string, string> = { sk: 'Slovenčina', cs: 'Čeština', en: 'English', de: 'Deutsch', pl: 'Polski' }
 
-export default function ContractCard({ bookingId, onDriversBlocked, showLocked = false, driverPanel }: { bookingId: string; onDriversBlocked?: (blocked: boolean) => void; /** Booking page: show what the add-on gives when it is off. */ showLocked?: boolean; /** Booking page: data the drivers' check reuses (Speed, Kevin 2026-12-25). */ driverPanel?: DriverPanelPreload }) {
+export default function ContractCard({ bookingId, onDriversBlocked, showLocked = false, driverPanel, closed = false }: { bookingId: string; /** The rental is finished or cancelled: nothing left to sign (demo audit 2026-12-28). */ closed?: boolean; onDriversBlocked?: (blocked: boolean) => void; /** Booking page: show what the add-on gives when it is off. */ showLocked?: boolean; /** Booking page: data the drivers' check reuses (Speed, Kevin 2026-12-25). */ driverPanel?: DriverPanelPreload }) {
   const t = useTranslations('contractSigning')
   const enabled = useCompanyAddon('digital_contracts')
   const [s, setS] = useState<Status | null>(null)
@@ -95,6 +95,7 @@ export default function ContractCard({ bookingId, onDriversBlocked, showLocked =
   const fmt = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
   const statusText = !s ? (failed ? t('errors.generic') : t('loading'))
     : s.status === 'signed' ? t(s.method === 'paper' ? 'card.signedPaper' : 'card.signed', { at: s.signedAt ? fmt(s.signedAt) : '' })
+    : closed ? t('card.noneClosed')
     : s.status === 'draft' ? t('card.draft')
     : t('card.none')
 
@@ -108,7 +109,7 @@ export default function ContractCard({ bookingId, onDriversBlocked, showLocked =
         </span>
       </div>
 
-      {s && s.status !== 'signed' && <DriverEligibilityPanel bookingId={bookingId} onBlockedChange={onBlocked} preload={driverPanel} />}
+      {s && s.status !== 'signed' && !closed && <DriverEligibilityPanel bookingId={bookingId} onBlockedChange={onBlocked} preload={driverPanel} />}
 
       {s && s.status === 'signed' && (
         <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -136,15 +137,15 @@ export default function ContractCard({ bookingId, onDriversBlocked, showLocked =
       {mail && <p data-testid="contract-card-msg" data-ok={mail.ok ? 'true' : 'false'} role="status"
         style={{ margin: 0, fontSize: 14, color: mail.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{mail.text}</p>}
 
-      {s && s.status !== 'signed' && s.locales.length === 0 && (
+      {s && s.status !== 'signed' && !closed && s.locales.length === 0 && (
         <p data-testid="contract-card-no-template" style={{ margin: 0, fontSize: 14, color: 'rgb(var(--muted))' }}>{t('card.noTemplate')}</p>
       )}
 
-      {s && s.status !== 'signed' && s.locales.length > 0 && s.mode === 'paper' && (
+      {s && s.status !== 'signed' && !closed && s.locales.length > 0 && s.mode === 'paper' && (
         <p data-testid="contract-card-paper" style={{ margin: 0, fontSize: 14, color: 'rgb(var(--muted))' }}>{t('card.paper')}</p>
       )}
 
-      {s && s.status !== 'signed' && s.locales.length > 0 && (
+      {s && s.status !== 'signed' && !closed && s.locales.length > 0 && (
         <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'flex-end' }}>
           {s.locales.length > 1 && (
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>

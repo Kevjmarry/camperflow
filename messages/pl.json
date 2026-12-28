@@ -5298,6 +5298,7 @@
     "card": {
       "title": "Umowa najmu",
       "none": "Jeszcze niepodpisana",
+      "noneClosed": "Do tego wynajmu nie podpisano umowy.",
       "draft": "Rozpoczęta – jeszcze niepodpisana",
       "signed": "Podpisana {at}",
       "sign": "Podpisz na tablecie",

@@ -5298,6 +5298,7 @@
     "card": {
       "title": "Nájemní smlouva",
       "none": "Zatím nepodepsaná",
+      "noneClosed": "K tomuto pronájmu nebyla podepsána smlouva.",
       "draft": "Zahájená – zatím nepodepsaná",
       "signed": "Podepsaná {at}",
       "sign": "Podepsat na tabletu",

@@ -1595,7 +1595,7 @@ export default function BookingDetailPage() {
           </div>
 
           <div id="booking-contract" style={{ scrollMarginTop: 80, ...flashStyle('booking-contract') }}>
-            <ContractCard bookingId={booking.id} showLocked
+            <ContractCard bookingId={booking.id} showLocked closed={booking.status === 'completed' || booking.status === 'cancelled'}
               driverPanel={settingsRow && van !== undefined ? { settings: settingsRow, pickupAt: booking.pickup_at ?? null, maxWeightKg: van?.max_weight_kg ?? null } : undefined} />
           </div>
           {/* Pickup & return (settings audit fix 10): the sites (194) and their one-way fee get their own heading above Money.
