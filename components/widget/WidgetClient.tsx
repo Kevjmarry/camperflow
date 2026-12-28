@@ -54,6 +54,8 @@ interface Props {
   locations?: WidgetLocations | null
   /** Gift vouchers on: the "Buy a gift voucher" link (in the timeline's top bar, else above the calendar). */
   voucherHref?: string | null
+  /** Same-day changeover (return time before pickup time, Kevin 2026-12-28). */
+  sameDayChangeover?: boolean
 }
 
 /** The guest's chosen sites, passed to the request form. */
@@ -63,6 +65,7 @@ export default function WidgetClient({
   tlVehicles: allTlVehicles, tlBookings, tlBlocks, companyTimezone,
   companyId, formVehicles: allFormVehicles, primaryColor, pricing: basePricing = null, requestOptions = null, initialDates = null,
   bookingMonths = 18, mode = 'calendar', testToken = null, locations = null, voucherHref = null,
+  sameDayChangeover: changeover = true,
 }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
@@ -95,10 +98,10 @@ export default function WidgetClient({
   const isStayFree = useCallback((vehicleId: string, from: string, to: string) => {
     const local = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: companyTimezone })
     return stayIsFree([
-      ...tlBookings.filter((b) => b.vehicleId === vehicleId).map((b) => ({ start: local(b.pickupAt), end: local(b.returnAt) })),
+      ...tlBookings.filter((b) => b.vehicleId === vehicleId).map((b) => ({ start: local(b.pickupAt), end: local(b.returnAt), booking: true })),
       ...allBlocks.filter((b) => b.vehicleId === vehicleId).map((b) => ({ start: local(b.startAt), end: local(b.endAt) })),
-    ], from, to)
-  }, [tlBookings, allBlocks, companyTimezone])
+    ], from, to, changeover)
+  }, [tlBookings, allBlocks, companyTimezone, changeover])
   const daysForward = Math.round((Date.parse(`${lastDate}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000) + 2
   // Phones: one van at a time in a month calendar instead of the wide timeline.
   const [phone, setPhone] = useState(false)
@@ -280,7 +283,7 @@ export default function WidgetClient({
       {tlVehicles.length === 0 ? (
         <p style={{ fontSize: 14, color: '#666' }}>{t('noVehicles')}</p>
       ) : mode === 'search' ? (
-        <WidgetSearch vehicles={tlVehicles} bookings={tlBookings} blocks={allBlocks} companyTimezone={companyTimezone}
+        <WidgetSearch vehicles={tlVehicles} bookings={tlBookings} blocks={allBlocks} companyTimezone={companyTimezone} sameDayChangeover={changeover}
           today={today} lastDate={lastDate} pricing={pricing}
           onChoose={(vehicleId, pickupDate, returnDate) => {
             setRangeSelection({ vehicleId, pickupDate, returnDate })
@@ -301,6 +304,7 @@ export default function WidgetClient({
             key={tlVehicles.length === 1 ? tlVehicles[0].id : phoneVan}
             vehicle={tlVehicles.find((v) => v.id === phoneVan) ?? tlVehicles[0]}
             bookings={tlBookings}
+            sameDayChangeover={changeover}
             vehicleBlocks={allBlocks}
             companyTimezone={companyTimezone}
             onDayClick={handleDayClick}
@@ -315,6 +319,7 @@ export default function WidgetClient({
         <WidgetTimeline
           vehicles={tlVehicles}
           bookings={tlBookings}
+          sameDayChangeover={changeover}
           vehicleBlocks={allBlocks}
           companyTimezone={companyTimezone}
           onDayClick={handleDayClick}

@@ -20,6 +20,8 @@ interface Props {
   lastDate: string
   pricing: PricingData | null
   onChoose: (vehicleId: string, pickupDate: string, returnDate: string) => void
+  /** Same-day changeover (Kevin 2026-12-28); see sameDayChangeover() in lib/widget/availability. */
+  sameDayChangeover?: boolean
 }
 
 const INPUT: React.CSSProperties = {
@@ -27,7 +29,7 @@ const INPUT: React.CSSProperties = {
   fontFamily: 'inherit', color: '#282828', background: '#fff', boxSizing: 'border-box',
 }
 
-export default function WidgetSearch({ vehicles, bookings, blocks, companyTimezone, today, lastDate, pricing, onChoose }: Props) {
+export default function WidgetSearch({ vehicles, bookings, blocks, companyTimezone, today, lastDate, pricing, onChoose, sameDayChangeover = true }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
   const [from, setFrom] = useState('')
@@ -37,12 +39,12 @@ export default function WidgetSearch({ vehicles, bookings, blocks, companyTimezo
   const local = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: companyTimezone })
 
   const rangesFor = (vehicleId: string) => [
-    ...bookings.filter((b) => b.vehicleId === vehicleId).map((b) => ({ start: local(b.pickupAt), end: local(b.returnAt) })),
+    ...bookings.filter((b) => b.vehicleId === vehicleId).map((b) => ({ start: local(b.pickupAt), end: local(b.returnAt), booking: true })),
     ...blocks.filter((b) => b.vehicleId === vehicleId).map((b) => ({ start: local(b.startAt), end: local(b.endAt) })),
   ]
 
   const results = searched ? vehicles.map((v) => {
-    const free = stayIsFree(rangesFor(v.id), searched.from, searched.to)
+    const free = stayIsFree(rangesFor(v.id), searched.from, searched.to, sameDayChangeover)
     // Same price as the form: the returning-guest % too (audit 2026-12-27).
     const q = pricing ? quote(pricing, { vehicleId: v.id, pickupDate: searched.from, returnDate: searched.to, discountPercent: pricing.rebook?.percent ?? null, autoDiscounts: true }) : null
     const minStay = q && !q.ok && q.reason === 'min_stay' ? q.minNights ?? null : null
@@ -56,7 +58,7 @@ export default function WidgetSearch({ vehicles, bookings, blocks, companyTimezo
     setSearched({ from, to })
     const n = vehicles.filter((v) => {
       const q = pricing ? quote(pricing, { vehicleId: v.id, pickupDate: from, returnDate: to }) : null
-      return stayIsFree(rangesFor(v.id), from, to) && (!q || q.ok)
+      return stayIsFree(rangesFor(v.id), from, to, sameDayChangeover) && (!q || q.ok)
     }).length
     postWidgetEvent('search_done', { from, to, results: n })
   }

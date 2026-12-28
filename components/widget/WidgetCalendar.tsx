@@ -30,6 +30,9 @@ interface Props {
   onDayHover?: (vehicleId: string, dateStr: string | null) => void
   /** Set while days are chosen: the "× Clear dates" chip in the bar above the months. */
   onClear?: () => void
+  /** Same-day changeover (Kevin 2026-12-28): return on the day the next guest picks up, pick up on
+   *  the day the last guest returns. Off: both days count as booked. */
+  sameDayChangeover?: boolean
 }
 
 const DOW_MAP: Record<string, number> = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }
@@ -58,7 +61,7 @@ function buildMonthGrid(year: number, month: number, tz: string): (string | null
 
 export default function WidgetCalendar({
   vehicle, bookings, vehicleBlocks, companyTimezone, onDayClick, rangeSelection, bookingMonths = 2,
-  previewTo, onDayHover, onClear,
+  previewTo, onDayHover, onClear, sameDayChangeover = true,
 }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
@@ -108,13 +111,16 @@ export default function WidgetCalendar({
     return hits.length > 0 && hits.every(r => r.closed)
   }
 
-  const isBooked  = (d: string) => bookedRanges.some(r => d >= r.start && d < r.end)
+  const isBooked  = (d: string) => bookedRanges.some(r => d >= r.start && (d < r.end || (!sameDayChangeover && d === r.end)))
   const isBlocked = (d: string) => blockedRanges.some(r => d >= r.start && d < r.end)
 
   const activeRange = rangeSelection?.vehicleId === vehicle.id ? rangeSelection : undefined
   const pickupStr   = activeRange?.pickupDate
   const returnStr   = activeRange?.returnDate
   const awaitingReturn = pickupStr !== undefined && returnStr === undefined
+  // Same-day changeover: the first day of the next booking can be the guest's return day.
+  const returnOk = (d: string) => sameDayChangeover && pickupStr !== undefined && d > pickupStr
+    && bookedRanges.some(r => r.start === d) && !bookedRanges.some(r => d > r.start && d < r.end) && !isBlocked(d)
   const extendDay = activeRange?.canExtend && returnStr
     ? new Date(Date.parse(`${returnStr}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10) : undefined
 
@@ -160,7 +166,7 @@ export default function WidgetCalendar({
   function handleClick(dateStr: string) {
     if (!onDayClick) return
     if (dateStr < todayStr) return
-    if (isBooked(dateStr) || isBlocked(dateStr)) return
+    if ((isBooked(dateStr) || isBlocked(dateStr)) && !returnOk(dateStr)) return
     if (awaitingReturn && dateStr < pickupStr!) return // the pickup day itself: unselects it
     onDayClick(vehicle.id, dateStr)
   }
@@ -283,7 +289,7 @@ export default function WidgetCalendar({
                       cellBg     = 'rgb(var(--wt-brand))'
                       cellColor  = 'rgb(var(--wt-on-brand, 255 255 255))'
                       cellBorder = '1.5px solid rgb(var(--wt-brand) / 0.90)'
-                      cellCursor = 'not-allowed'
+                      cellCursor = returnOk(dateStr) ? 'pointer' : 'not-allowed'
                     } else if (blocked && isClosedOnly(dateStr)) {
                       cellBg     = CLOSED_BG
                       cellBorder = '1.5px dashed rgb(var(--wt-muted) / 0.55)'
@@ -311,9 +317,10 @@ export default function WidgetCalendar({
                       <div
                         key={dateStr}
                         onClick={() => handleClick(dateStr)}
-                        onMouseEnter={onDayHover && !isPast && !booked && !blocked ? () => onDayHover(vehicle.id, dateStr) : undefined}
+                        onMouseEnter={onDayHover && !isPast && ((!booked && !blocked) || returnOk(dateStr)) ? () => onDayHover(vehicle.id, dateStr) : undefined}
                         data-testid="widget-day"
                         data-date={dateStr}
+                        data-return-ok={returnOk(dateStr) ? 'true' : undefined}
                         data-selected={isPickup ? 'pickup' : isReturn ? 'return' : inRange ? 'range' : inPreview ? 'preview' : undefined}
                         data-state={booked ? 'booked' : blocked ? (isClosedOnly(dateStr) ? 'closed' : 'unavailable') : isPast ? 'past' : 'free'}
                         title={booked ? t('legend.booked') : blocked ? (isClosedOnly(dateStr) ? t('legend.closed') : t('legend.unavailable')) : undefined}

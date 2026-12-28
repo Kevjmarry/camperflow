@@ -59,7 +59,20 @@ export function withoutClosed(blocks: DayBlock[], closed: DayBlock[]): DayBlock[
 
 /** Are all nights of this stay free of bookings and blocks? (local dates, end exclusive) */
 export function stayIsFree(
-  ranges: { start: string; end: string }[], pickup: string, ret: string,
+  ranges: { start: string; end: string; booking?: boolean }[], pickup: string, ret: string,
+  changeover = true,
 ): boolean {
-  return !ranges.some((r) => pickup < r.end && r.start < ret)
+  // Without same-day changeover a booking's first and last day are both taken: no return on the
+  // day the next guest picks up, no pickup on the day the last guest returns (Kevin 2026-12-28).
+  return !ranges.some((r) => (r.booking && !changeover)
+    ? pickup <= r.end && r.start <= ret
+    : pickup < r.end && r.start < ret)
+}
+
+/** Same-day changeover (Kevin 2026-12-28): one guest can return and the next pick up on the same
+ *  day only when the company's return time is earlier than its pickup time (e.g. 10:00 / 15:00).
+ *  Times not set: the defaults bookings are made with (pickup 15:00, return 10:00). */
+export function sameDayChangeover(pickupTime?: string | null, returnTime?: string | null): boolean {
+  const hhmm = (v: string | null | undefined, d: string) => (/^\d{2}:\d{2}/.test(v ?? '') ? (v as string).slice(0, 5) : d)
+  return hhmm(returnTime, '10:00') < hhmm(pickupTime, '15:00')
 }
