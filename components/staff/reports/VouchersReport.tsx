@@ -95,7 +95,12 @@ export default function VouchersReport({ today: companyToday }: { today?: string
       if (!s?.vouchers_enabled && !(count ?? 0)) return
       setCompanyId(company)
       setShow(true)
-      await load(company, (s?.company_timezone as string | null) || 'UTC')
+      const tz = (s?.company_timezone as string | null) || 'UTC'
+      // The real today in the company's time zone (just after midnight there it's already tomorrow).
+      let realToday = ''
+      try { realToday = new Date().toLocaleDateString('en-CA', { timeZone: tz }) } catch { /* unknown zone: keep the default */ }
+      if (realToday) setTo((cur) => (realToday > cur ? realToday : cur))
+      await load(company, tz)
     })()
     return () => { alive = false }
   }, [supabase, load])
