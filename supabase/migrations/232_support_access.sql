@@ -179,9 +179,12 @@ END $$;
 REVOKE ALL ON FUNCTION public.support_status() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.support_status() TO authenticated;
 
--- Companies that let support in right now (support people only).
+-- Companies that let support in right now (support people only), with how far their setup is:
+-- setup_done of setup_total checks (company details, vans, van photos, prices, seasons, priced
+-- extras, pickup and return times, deposit, bank account, T&C, guest contact, sites), the same
+-- things the onboarding call checklist asks about.
 CREATE FUNCTION public.support_list_companies()
-RETURNS TABLE (company_id uuid, name text, until timestamptz, created_at timestamptz)
+RETURNS TABLE (company_id uuid, name text, until timestamptz, created_at timestamptz, setup_done integer, setup_total integer)
 LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
@@ -192,8 +195,30 @@ BEGIN
     RAISE EXCEPTION 'not_support_agent' USING ERRCODE = '42501';
   END IF;
   RETURN QUERY
-    SELECT c.id, c.name::text, s.until, c.created_at
-      FROM public.company_support_access s JOIN public.companies c ON c.id = s.company_id
+    SELECT c.id, c.name::text, s.until, c.created_at,
+      ( (nullif(btrim(c.name), '') IS NOT NULL AND nullif(btrim(c.address), '') IS NOT NULL AND nullif(btrim(c.email), '') IS NOT NULL)::int
+      + EXISTS (SELECT 1 FROM public.vehicles v WHERE v.company_id = c.id AND v.lifecycle_status = 'active')::int
+      + (EXISTS (SELECT 1 FROM public.vehicles v WHERE v.company_id = c.id AND v.lifecycle_status = 'active')
+         AND NOT EXISTS (SELECT 1 FROM public.vehicles v WHERE v.company_id = c.id AND v.lifecycle_status = 'active'
+                           AND nullif(btrim(v.photo_url), '') IS NULL))::int
+      + (EXISTS (SELECT 1 FROM public.vehicles v WHERE v.company_id = c.id AND v.lifecycle_status = 'active')
+         AND NOT EXISTS (SELECT 1 FROM public.vehicles v WHERE v.company_id = c.id AND v.lifecycle_status = 'active'
+                           AND NOT EXISTS (SELECT 1 FROM public.vehicle_rates r
+                                            WHERE r.company_id = c.id AND r.vehicle_id = v.id AND r.season_id IS NULL)))::int
+      + EXISTS (SELECT 1 FROM public.rate_seasons rs WHERE rs.company_id = c.id)::int
+      + EXISTS (SELECT 1 FROM public.booking_charges b WHERE b.company_id = c.id AND b.active
+                  AND b.kind IN ('fee', 'extra') AND b.amount > 0)::int
+      + (nullif(cs.pickup_time::text, '') IS NOT NULL AND nullif(cs.dropoff_time::text, '') IS NOT NULL)::int
+      + (cs.deposit_method = 'none' OR coalesce(cs.deposit_amount, 0) > 0)::int
+      + (nullif(btrim(cs.payment_iban), '') IS NOT NULL)::int
+      + EXISTS (SELECT 1 FROM public.legal_documents d WHERE d.company_id = c.id AND d.kind = 'terms' AND d.retired_at IS NULL)::int
+      + (nullif(btrim(cs.contact_phone), '') IS NOT NULL OR nullif(btrim(cs.contact_whatsapp), '') IS NOT NULL)::int
+      + EXISTS (SELECT 1 FROM public.company_locations l WHERE l.company_id = c.id)::int
+      )::integer,
+      12
+      FROM public.company_support_access s
+      JOIN public.companies c ON c.id = s.company_id
+      LEFT JOIN public.company_settings cs ON cs.id = c.id
      WHERE s.until > now()
      ORDER BY s.until;
 END $$;

@@ -11,7 +11,7 @@ import { supportSwitch, type SupportStatus } from "@/lib/staff/supportSwitch";
 // companies that let support in right now (support_list_companies checks the caller is on the
 // support list). Open moves the login into that company; everyone else sees "not for you".
 
-type Row = { company_id: string; name: string; until: string; created_at: string };
+type Row = { company_id: string; name: string; until: string; created_at: string; setup_done: number; setup_total: number };
 
 export default function SupportPage() {
   const { locale } = useParams<{ locale: string }>();
@@ -82,6 +82,13 @@ export default function SupportPage() {
                     <div style={{ flex: "1 1 220px", minWidth: 0 }}>
                       <div style={{ fontWeight: 600, overflowWrap: "anywhere" }}>{r.name}</div>
                       <div className="helper-text" style={{ fontSize: 13 }}>{t("until", { date: fmt(r.until) })} · {t("since", { date: fmt(r.created_at) })}</div>
+                      {/* How far the company's setup is (the onboarding call checklist's main checks). */}
+                      <div data-testid="support-setup" data-done={r.setup_done} data-total={r.setup_total} style={{ marginTop: 6, display: "flex", gap: "var(--space-2)", alignItems: "center", fontSize: 13 }}>
+                        <div aria-hidden style={{ width: 120, height: 6, borderRadius: 3, background: "rgb(var(--border))", flexShrink: 0 }}>
+                          <div style={{ width: `${r.setup_total ? Math.round((r.setup_done / r.setup_total) * 100) : 0}%`, height: "100%", borderRadius: 3, background: "rgb(var(--success))" }} />
+                        </div>
+                        <span>{t("setup", { pct: r.setup_total ? Math.round((r.setup_done / r.setup_total) * 100) : 0, done: r.setup_done, total: r.setup_total })}</span>
+                      </div>
                     </div>
                     {status.in_company_id === r.company_id ? (
                       <span className="helper-text">{t("youAreHere")}</span>

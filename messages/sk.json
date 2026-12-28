@@ -8444,6 +8444,7 @@
         "open": "{name} (podpora CamperFlow) otvoril(a) váš účet",
         "leave": "{name} (podpora CamperFlow) opustil(a) váš účet"
       }
-    }
+    },
+    "setup": "Nastavenie {pct} % ({done} z {total})"
   }
 }
