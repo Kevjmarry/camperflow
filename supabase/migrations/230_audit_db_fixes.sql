@@ -73,7 +73,7 @@
 --   UNION ALL SELECT 'apply_rebook_discount', pg_get_functiondef('public.apply_rebook_discount(uuid, uuid, uuid, numeric)'::regprocedure) LIKE '%discount_amount = round(p_amount, 2)%'
 --   UNION ALL SELECT 'guest_save_checkin', pg_get_functiondef('public.guest_save_checkin(text, uuid, jsonb, jsonb)'::regprocedure) LIKE '%IF v_b.status = ''cancelled'' OR v_b.return_at < public.get_company_now(v_b.company_id)%'
 --   UNION ALL SELECT 'start_instant_request', pg_get_functiondef('public.start_instant_request(uuid, uuid, numeric, numeric)'::regprocedure) LIKE '%now() + interval ''30 minutes''%'
---   UNION ALL SELECT 'confirm_instant_request', pg_get_functiondef('public.confirm_instant_request(uuid, uuid, numeric, numeric, text, text)'::regprocedure) LIKE '%-- Still free? (The hold may have run out while the guest paid.)%'
+--   UNION ALL SELECT 'confirm_instant_request', pg_get_functiondef('public.confirm_instant_request(uuid, uuid, numeric, numeric, text, text)'::regprocedure) LIKE '%SELECT 1 FROM public.bookings b%'
 --   UNION ALL SELECT 'get_guest_trip_info', pg_get_functiondef('public.get_guest_trip_info(text, uuid)'::regprocedure) LIKE '%''access'', CASE WHEN b.guest_access_token = p_token THEN ''owner'' ELSE ''group'' END,%'
 --   UNION ALL SELECT p.proname::text, p.prolang = (SELECT oid FROM pg_language WHERE lanname = 'plpgsql')
 --     FROM pg_proc p WHERE p.oid IN ('public.recompute_vehicle_readiness(uuid)'::regprocedure,
@@ -174,19 +174,16 @@ BEGIN
        $a$now() + interval '30 minutes'$a$,
        $r$now() + interval '35 minutes' /* [230] Stripe page expires after 31 */$r$),
       (6, 'public.confirm_instant_request(uuid, uuid, numeric, numeric, text, text)', 1,
-       $a$-- Still free? (The hold may have run out while the guest paid.)$a$,
-       '-- [230] Dates blocked on the van (closed dates, iCal import) while the guest paid: taken too, as in submit_booking_request.'
-       || E'\n  IF EXISTS ('
-       || E'\n    SELECT 1 FROM public.vehicle_blocks k'
-       || E'\n     WHERE k.company_id = v_req.company_id AND k.vehicle_id = v_req.vehicle_id'
-       || E'\n       AND daterange((k.start_at AT TIME ZONE v_tz)::date,'
-       || E'\n                     ((k.end_at - interval ''1 microsecond'') AT TIME ZONE v_tz)::date + 1, ''[)'')'
-       || E'\n           && daterange(v_req.pickup_date, v_req.return_date, ''[)'')'
-       || E'\n  ) THEN'
-       || E'\n    UPDATE public.booking_requests SET instant_issue = ''dates_taken'' WHERE id = v_req.id;'
-       || E'\n    RETURN jsonb_build_object(''ok'', false, ''error'', ''dates_taken'');'
-       || E'\n  END IF;'
-       || E'\n  -- Still free? (The hold may have run out while the guest paid.)'),
+       $a$SELECT 1 FROM public.bookings b$a$,
+       -- [230] dates blocked on the van (closed dates, iCal import) while the guest paid count as taken too,
+       -- as in submit_booking_request: one more row source inside the existing "still free?" check.
+       $r$SELECT 1 FROM public.vehicle_blocks k /* [230] blocked dates count as taken */
+     WHERE k.company_id = v_req.company_id AND k.vehicle_id = v_req.vehicle_id
+       AND daterange((k.start_at AT TIME ZONE v_tz)::date,
+                     ((k.end_at - interval '1 microsecond') AT TIME ZONE v_tz)::date + 1, '[)')
+           && daterange(v_req.pickup_date, v_req.return_date, '[)')
+    UNION ALL
+    SELECT 1 FROM public.bookings b$r$),
       (7, 'public.get_guest_trip_info(text, uuid)', 1,
        $a$'access', CASE WHEN b.guest_access_token = p_token THEN 'owner' ELSE 'group' END,$a$,
        $r$'vehicle_name', (SELECT vh.name FROM public.vehicles vh WHERE vh.id = b.vehicle_id AND vh.company_id = b.company_id) /* [230] */, 'access', CASE WHEN b.guest_access_token = p_token THEN 'owner' ELSE 'group' END,$r$)
