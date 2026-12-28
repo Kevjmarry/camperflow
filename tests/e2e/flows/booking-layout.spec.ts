@@ -71,6 +71,8 @@ test('a link from an Operations reminder (#reminders) opens the reminders', asyn
 // Kevin #3: clear quick actions. ↓ jumps to a section, ▾ opens a panel that stays pressed.
 test('jump buttons scroll to their section; Share opens right under the buttons and stays pressed', async ({ page }) => {
   await expect(page.getByTestId('booking-actions-hint')).toBeVisible();
+  // The steps bar puts the sections in stage order once it has loaded; jump after that.
+  await expect(page.getByTestId('booking-steps')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   await page.getByTestId('booking-action-contract').click();
   await expect(page.locator('#booking-contract')).toBeInViewport({ timeout: 10_000 });
 

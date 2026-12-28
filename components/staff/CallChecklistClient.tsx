@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -35,15 +35,24 @@ export default function CallChecklistClient({ data }: { data: CallChecklist }) {
     return true
   }
 
-  const saveNotes = async (key: string, next: { asked?: boolean; note?: string }) => {
-    const all: Notes = { ...notes, [key]: { ...notes[key], ...next } }
-    const clean: Notes = Object.fromEntries(Object.entries(all)
-      .filter(([, v]) => v.asked || (v.note ?? '').trim())
-      .map(([k, v]) => [k, { asked: v.asked === true, note: (v.note ?? '').trim().slice(0, 500) }]))
-    // Shown at once (the tick changes when tapped); put back if the save fails.
-    const before = notes
+  // Ticks and notes show at once and are saved one after another, each with everything known so
+  // far (a note typed while the tick is still saving is not lost); put back if a save fails.
+  const notesRef = useRef(notes)
+  const savedRef = useRef(notes)
+  const queue = useRef<Promise<void>>(Promise.resolve())
+  const saveNotes = (key: string, next: { asked?: boolean; note?: string }) => {
+    const all: Notes = { ...notesRef.current, [key]: { ...notesRef.current[key], ...next } }
+    notesRef.current = all
     setNotes(all)
-    if (!(await save(`${key}:note`, { onboarding_call: clean }))) setNotes(before)
+    queue.current = queue.current.then(async () => {
+      const latest = notesRef.current
+      const clean: Notes = Object.fromEntries(Object.entries(latest)
+        .filter(([, v]) => v.asked || (v.note ?? '').trim())
+        .map(([k, v]) => [k, { asked: v.asked === true, note: (v.note ?? '').trim().slice(0, 500) }]))
+      if (await save(`${key}:note`, { onboarding_call: clean })) savedRef.current = latest
+      else { notesRef.current = savedRef.current; setNotes(savedRef.current) }
+    })
+    return queue.current
   }
 
   const answer = (l: CallLine) => {
