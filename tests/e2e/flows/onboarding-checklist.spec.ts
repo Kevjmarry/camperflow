@@ -84,7 +84,7 @@ test('bank account: a wrong IBAN is refused and nothing is saved', async ({ page
   await page.goto(`/${LOCALE}/staff/setup/call`);
   await page.getByTestId('call-iban').fill('SK00 1234');
   await page.getByTestId('call-iban-save').click();
-  await expect(page.getByRole('alert')).toContainText(/IBAN/);
+  await expect(page.getByRole('alert').filter({ hasText: 'IBAN' })).toBeVisible(); // not Next's empty route announcer
   const { data: after } = await db.from('company_settings').select('payment_iban').eq('id', DEMO_COMPANY_ID).single();
   expect(after?.payment_iban ?? null).toBe(before?.payment_iban ?? null);
 });
