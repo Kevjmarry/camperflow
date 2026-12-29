@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { activeLocales, localeNames, type Locale } from "@/i18n";
+import CopyrightLine from "@/components/legal/CopyrightLine";
 
 function AuthLocaleSwitcher() {
   const pathname = usePathname();
@@ -191,6 +192,7 @@ export default function StaffAuthShell({
           {children}
         </div>
       </div>
+      <CopyrightLine />
     </div>
   );
 }

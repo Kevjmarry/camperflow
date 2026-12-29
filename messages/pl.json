@@ -8816,5 +8816,8 @@
   "passwordField": {
     "show": "Pokaż hasło",
     "hide": "Ukryj hasło"
+  },
+  "copyright": {
+    "notice": "© {year} Kevin Marry. Wszelkie prawa zastrzeżone."
   }
 }

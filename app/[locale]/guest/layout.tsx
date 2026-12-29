@@ -2,6 +2,7 @@ import GuestHeader from '@/components/guest/GuestHeader'
 import GuestPageContainer from '@/components/guest/GuestPageContainer'
 import GuestOfflineSync from '@/components/guest/GuestOfflineSync'
 import GuestOfflineBar from '@/components/guest/GuestOfflineBar'
+import CopyrightLine from '@/components/legal/CopyrightLine'
 
 export const metadata = {
   title: 'Guest Portal',
@@ -21,6 +22,7 @@ export default function GuestLayout({
         <GuestOfflineBar />
         {children}
       </GuestPageContainer>
+      <CopyrightLine />
     </>
   )
 }
