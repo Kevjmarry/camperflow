@@ -959,12 +959,18 @@ export default function BookingDetailPage() {
     if (!loading && window.location.hash === '#reminders') {
       document.getElementById('reminders')?.scrollIntoView({ behavior: 'smooth' });
     }
-    // Opened from the Operations To do list (…#booking-money etc.): go to that box.
-    const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
-    if (!loading && ['booking-money', 'booking-renter', 'booking-contract'].includes(hash)) {
-      setTimeout(() => jumpTo(hash), 400);
-    }
   }, [loading]);
+
+  // Opened from the Operations To do list (…#booking-money etc.): go to that box once the sections
+  // are ordered by the stage (they move when it arrives), or after 3 s if it never does. Once only.
+  const hashJumped = useRef(false);
+  useEffect(() => {
+    const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
+    if (loading || hashJumped.current || !['booking-money', 'booking-renter', 'booking-contract'].includes(hash)) return;
+    const go = () => { if (!hashJumped.current) { hashJumped.current = true; jumpTo(hash); } };
+    const timer = setTimeout(go, stage ? 400 : 3000);
+    return () => clearTimeout(timer);
+  }, [loading, stage]);
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
