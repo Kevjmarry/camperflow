@@ -5509,7 +5509,8 @@
     },
     "onRequest": "Auf Anfrage – der Vermieter bestätigt es",
     "addExtra": "Extra oder Gebühr hinzufügen…",
-    "noExtrasYet": "Noch keine Extras bei dieser Buchung."
+    "noExtrasYet": "Noch keine Extras bei dieser Buchung.",
+    "itemCount": "{count, plural, =0 {keine Posten} one {# Posten} other {# Posten}}"
   },
   "widgetEmbed": {
     "modeLabel": "Wie es auf Ihrer Website erscheint",
@@ -6453,8 +6454,7 @@
       "reminder": "Erinnerung",
       "invoice": "Rechnung",
       "emailedOn": "gesendet {when}",
-      "emailedAuto": "automatisch gesendet {when}",
-      "reminderNotYet": "noch nicht gesendet (keine automatische Erinnerung: tippen Sie auf Erinnerung senden, wenn sie überfällig ist)",
+      "reminderNotYet": "noch keine. CamperFlow sendet nie selbst Erinnerungen: tippen Sie auf Erinnerung senden, wenn die Zahlung überfällig ist",
       "invoiceEmailed": "per E-Mail gesendet {when}",
       "invoiceSavedOnly": "gespeichert {when}, nicht per E-Mail gesendet",
       "invoiceSelf": "von Ihnen selbst gesendet ({when})",
@@ -6462,12 +6462,15 @@
       "view": "Ansehen",
       "preview": "Vorschau",
       "pdf": "PDF",
-      "auto": "Automatisch",
       "manual": "Senden Sie",
       "received": "Zahlung erhalten (Dankeschön)",
-      "receivedAuto": "automatisch gesendet, als die Zahlung als erhalten markiert wurde ({when})",
+      "receivedAuto": "gesendet, als die Zahlung als erhalten markiert wurde ({when})",
       "receivedOff": "nicht gesendet: die E-Mail „Zahlung erhalten“ ist ausgeschaltet (Einstellungen → Gästenachrichten)",
-      "receivedNoAddress": "nicht gesendet: die Buchung hat keine E-Mail-Adresse"
+      "receivedNoAddress": "nicht gesendet: die Buchung hat keine E-Mail-Adresse",
+      "sentAuto": "Automatisch gesendet",
+      "sentByYou": "Von Ihnen gesendet",
+      "goesAuto": "Geht automatisch",
+      "together": "(eine E-Mail zusammen mit {list})"
     }
   },
   "paymentSettings": {

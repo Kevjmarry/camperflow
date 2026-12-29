@@ -119,10 +119,20 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
     return pays.find((o) => o.id !== p.id && o.emailed_at && o.status !== 'cancelled' && Math.abs(Date.parse(o.emailed_at) - made) < 120_000) ?? null
   }
   /** Kevin 2026-12-29: every e-mail line says whether CamperFlow sends it by itself or you do. */
-  const kindTag = (auto: boolean) => (
-    <span data-testid="email-kind" data-auto={auto ? '1' : '0'} style={{ fontSize: 11, fontWeight: 600, padding: '1px 6px', borderRadius: 9999, whiteSpace: 'nowrap',
-      background: auto ? 'rgb(var(--success) / 0.12)' : 'rgb(var(--muted) / 0.12)', color: 'rgb(var(--text))' }}>{auto ? t('emails.auto') : t('emails.manual')}</span>
+  // Past tense once sent ("Sent automatically" / "Sent by you"), future before ("Goes automatically" / "You send it").
+  const kindTag = (auto: boolean, sent: boolean) => (
+    <span data-testid="email-kind" data-auto={auto ? '1' : '0'} data-sent={sent ? '1' : '0'} style={{ fontSize: 11, fontWeight: 600, padding: '1px 6px', borderRadius: 9999, whiteSpace: 'nowrap',
+      background: auto ? 'rgb(var(--success) / 0.12)' : 'rgb(var(--muted) / 0.12)', color: 'rgb(var(--text))' }}>
+      {t(sent ? (auto ? 'emails.sentAuto' : 'emails.sentByYou') : (auto ? 'emails.goesAuto' : 'emails.manual'))}
+    </span>
   )
+  /** Requests that went out in one e-mail (e.g. the balance and a transfer deposit): this one's partners. */
+  const together = (p: Pay): Pay[] => {
+    const owner = p.emailed_at ? p : sentWith(p)
+    if (!owner?.emailed_at) return []
+    const at = Date.parse(owner.emailed_at)
+    return pays.filter((o) => o.id !== p.id && o.status !== 'cancelled' && (o.id === owner.id || (!o.emailed_at && Math.abs(Date.parse(o.created_at) - at) < 120_000)))
+  }
   /** The uploaded tax invoice PDF (booking-documents, own company: storage rules 107). */
   const openPdf = async (path: string) => {
     const w = window.open('', '_blank')
@@ -206,7 +216,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
       {/* Kevin 2026-12-29: the balance request CamperFlow sends by itself, and when. */}
       {plan?.balance && !cancelledBooking && (
         <p style={{ ...muted, color: 'rgb(var(--text))' }} data-testid="payments-planned" data-auto={plan.balance.auto ? '1' : '0'}>
-          {kindTag(plan.balance.auto)}{' '}
+          {kindTag(plan.balance.auto, false)}{' '}
           {plan.balance.auto
             ? t(plan.balance.withDeposit ? 'plannedBalanceDeposit' : 'plannedBalance', { date: dayText(plan.balance.date) })
               + (plan.balance.ifPaid ? ` ${t('plannedIfPaid')}` : '')
@@ -243,16 +253,19 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
               <div data-testid="payment-emails" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span style={{ ...muted, fontWeight: 600 }}>{t('emails.title')}</span>
                 <p style={muted} data-testid="payment-sent" data-state={p.emailed_at ? (p.created_by ? 'sent' : 'auto') : sentWith(p) ? 'with' : 'not'}>
-                  {t('emails.request')} {kindTag(!p.created_by)} · {p.emailed_at
-                    ? t(p.created_by ? 'emails.emailedOn' : 'emails.emailedAuto', { when: when(p.emailed_at) })
-                    : sentWith(p)
-                      ? t('sentWith', { number: sentWith(p)!.number })
-                      : notEmailedText(p)}
+                  {t('emails.request')}{' '}
+                  {(() => {
+                    const owner = p.emailed_at ? p : sentWith(p)
+                    if (!owner?.emailed_at) return <>· {notEmailedText(p)}</>
+                    const with_ = together(p)
+                    return <>{kindTag(!owner.created_by, true)} · {t('emails.emailedOn', { when: when(owner.emailed_at) })}
+                      {with_.length > 0 && <span data-testid="payment-email-together"> {t('emails.together', { list: with_.map((o) => `${o.number} (${t(`kind.${o.kind}`)})`).join(', ') })}</span>}</>
+                  })()}
                   {p.method !== 'cash' && <>{' · '}<PaymentEmailLink paymentId={p.id} type="request" label={p.emailed_at || sentWith(p) ? t('emails.view') : t('emails.preview')} /></>}
                 </p>
                 {p.paid_amount > 0 && p.paid_at && (
                   <p style={muted} data-testid="payment-email-received" data-state={guest.email && plan?.receivedEmailOn !== false ? 'auto' : 'not'}>
-                    {t('emails.received')} {kindTag(true)} · {!guest.email
+                    {t('emails.received')} {guest.email && plan?.receivedEmailOn !== false && <>{kindTag(true, true)} · </>}{!guest.email
                       ? t('emails.receivedNoAddress')
                       : plan?.receivedEmailOn === false
                         ? t('emails.receivedOff')
@@ -262,7 +275,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                 )}
                 {p.method !== 'cash' && (p.reminder_count > 0 || (isOpen && !cancelledBooking)) && (
                   <p style={muted} data-testid="payment-email-reminder" data-state={p.reminder_count > 0 ? 'sent' : 'not'}>
-                    {t('emails.reminder')} {kindTag(false)} · {p.reminder_count > 0 && p.reminded_at
+                    {t('emails.reminder')} {kindTag(false, p.reminder_count > 0)} · {p.reminder_count > 0 && p.reminded_at
                       ? t('remindedOn', { count: p.reminder_count, when: when(p.reminded_at) })
                       : t('emails.reminderNotYet')}
                     {' · '}<PaymentEmailLink paymentId={p.id} type="reminder" label={p.reminder_count > 0 ? t('emails.view') : t('emails.preview')} />
@@ -271,7 +284,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                 {p.kind !== 'deposit' && p.invoice_status === 'sent' && (
                   <p style={muted} data-testid="payment-email-invoice"
                     data-state={p.invoice_emailed_at ? 'emailed' : !p.invoice_path ? 'self' : (p.invoice_sent_at ?? '') < INVOICE_EMAIL_RECORDED_FROM ? 'unknown' : 'saved'}>
-                    {t('emails.invoice')} {kindTag(false)} · {p.invoice_emailed_at
+                    {t('emails.invoice')} {p.invoice_emailed_at && <>{kindTag(false, true)} · </>}{p.invoice_emailed_at
                       ? t('emails.invoiceEmailed', { when: when(p.invoice_emailed_at) })
                       : !p.invoice_path
                         ? t('emails.invoiceSelf', { when: p.invoice_sent_at ? when(p.invoice_sent_at) : '–' })

@@ -5509,7 +5509,8 @@
     },
     "onRequest": "Na požiadanie – požičovňa to potvrdí",
     "addExtra": "Pridať doplnok alebo poplatok…",
-    "noExtrasYet": "Táto rezervácia zatiaľ nemá žiadne doplnky."
+    "noExtrasYet": "Táto rezervácia zatiaľ nemá žiadne doplnky.",
+    "itemCount": "{count, plural, =0 {žiadne položky} one {# položka} few {# položky} other {# položiek}}"
   },
   "widgetEmbed": {
     "modeLabel": "Ako sa zobrazí na vašom webe",
@@ -6453,8 +6454,7 @@
       "reminder": "Pripomienka",
       "invoice": "Daňová faktúra",
       "emailedOn": "poslané {when}",
-      "emailedAuto": "poslané automaticky {when}",
-      "reminderNotYet": "zatiaľ neposlaná (žiadna automatická pripomienka: ak mešká, ťuknite na Poslať pripomienku)",
+      "reminderNotYet": "zatiaľ žiadna. CamperFlow nikdy neposiela pripomienky sám: ak platba mešká, ťuknite na Poslať pripomienku",
       "invoiceEmailed": "poslaná e-mailom {when}",
       "invoiceSavedOnly": "uložená {when}, neposlaná e-mailom",
       "invoiceSelf": "poslali ste ju sami ({when})",
@@ -6462,12 +6462,15 @@
       "view": "Zobraziť",
       "preview": "Ukážka",
       "pdf": "PDF",
-      "auto": "Automaticky",
       "manual": "Posielate vy",
       "received": "Platba prijatá (poďakovanie)",
-      "receivedAuto": "poslané automaticky po označení platby ako prijatej ({when})",
+      "receivedAuto": "poslané po označení platby ako prijatej ({when})",
       "receivedOff": "neposlané: e-mail o prijatí platby je vypnutý (Nastavenia → Správy hosťom)",
-      "receivedNoAddress": "neposlané: rezervácia nemá e-mailovú adresu"
+      "receivedNoAddress": "neposlané: rezervácia nemá e-mailovú adresu",
+      "sentAuto": "Poslané automaticky",
+      "sentByYou": "Poslali ste vy",
+      "goesAuto": "Pôjde automaticky",
+      "together": "(jeden e-mail spolu s {list})"
     }
   },
   "paymentSettings": {

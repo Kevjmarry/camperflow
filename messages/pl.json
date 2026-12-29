@@ -5509,7 +5509,8 @@
     },
     "onRequest": "Na życzenie – wypożyczalnia to potwierdzi",
     "addExtra": "Dodaj dodatek lub opłatę…",
-    "noExtrasYet": "Ta rezerwacja nie ma jeszcze dodatków."
+    "noExtrasYet": "Ta rezerwacja nie ma jeszcze dodatków.",
+    "itemCount": "{count, plural, =0 {brak pozycji} one {# pozycja} few {# pozycje} many {# pozycji} other {# pozycji}}"
   },
   "widgetEmbed": {
     "modeLabel": "Jak wygląda na Twojej stronie",
@@ -6453,8 +6454,7 @@
       "reminder": "Przypomnienie",
       "invoice": "Faktura VAT",
       "emailedOn": "wysłano {when}",
-      "emailedAuto": "wysłano automatycznie {when}",
-      "reminderNotYet": "jeszcze nie wysłano (brak automatycznego przypomnienia: jeśli się spóźnia, stuknij Wyślij przypomnienie)",
+      "reminderNotYet": "jeszcze żadnego. CamperFlow nigdy nie wysyła przypomnień sam: jeśli płatność się spóźnia, stuknij Wyślij przypomnienie",
       "invoiceEmailed": "wysłana e-mailem {when}",
       "invoiceSavedOnly": "zapisana {when}, nie wysłana e-mailem",
       "invoiceSelf": "wysłałeś/aś ją sam/a ({when})",
@@ -6462,12 +6462,15 @@
       "view": "Zobacz",
       "preview": "Podgląd",
       "pdf": "PDF",
-      "auto": "Automatycznie",
       "manual": "Wysyłasz Ty",
       "received": "Płatność otrzymana (podziękowanie)",
-      "receivedAuto": "wysłano automatycznie po oznaczeniu płatności jako otrzymanej ({when})",
+      "receivedAuto": "wysłano po oznaczeniu płatności jako otrzymanej ({when})",
       "receivedOff": "nie wysłano: e-mail o otrzymaniu płatności jest wyłączony (Ustawienia → Wiadomości dla gości)",
-      "receivedNoAddress": "nie wysłano: rezerwacja nie ma adresu e-mail"
+      "receivedNoAddress": "nie wysłano: rezerwacja nie ma adresu e-mail",
+      "sentAuto": "Wysłano automatycznie",
+      "sentByYou": "Wysłane przez Ciebie",
+      "goesAuto": "Pójdzie automatycznie",
+      "together": "(jeden e-mail razem z {list})"
     }
   },
   "paymentSettings": {

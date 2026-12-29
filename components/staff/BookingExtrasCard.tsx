@@ -62,8 +62,12 @@ const row: React.CSSProperties = { display: 'flex', gap: 'var(--space-3)', flexW
 const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }
 const muted: React.CSSProperties = { fontSize: 13, color: 'rgb(var(--muted))', margin: 0 }
 
-export default function BookingExtrasCard({ bookingId }: { bookingId: string }) {
+/** defaultOpen (Kevin 2026-12-29): closed while payments are still being taken (the booking page's steps
+ *  say when it's ready for handover); follows the page until staff open or close it themselves. */
+export default function BookingExtrasCard({ bookingId, defaultOpen = true }: { bookingId: string; defaultOpen?: boolean }) {
   const t = useTranslations('bookingExtras')
+  const [openState, setOpenState] = useState<boolean | null>(null)
+  const open = openState ?? defaultOpen
   const lang = useLocale()
   const [data, setData] = useState<Payload | null>(null)
   const [failed, setFailed] = useState(false)
@@ -189,14 +193,22 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
   const noOptions = data.options.extras.length === 0 && data.options.packages.length === 0
 
   return (
-    <div className="surface" data-testid="booking-extras" data-state="ready" data-count={data.lines.length} style={box}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'baseline' }}>
-        <strong>{t('title')}</strong>
-        <span data-testid="bx-total" data-amount={total.toFixed(2)} style={{ fontSize: 14 }}>{t('total', { amount: money(total) })}</span>
-      </div>
-      <p style={muted}>{t('helper')}</p>
+    <div className="surface" data-testid="booking-extras" data-state="ready" data-count={data.lines.length} data-open={open ? 'true' : 'false'} style={box}>
+      <button type="button" onClick={() => setOpenState(!open)} aria-expanded={open} data-testid="bx-toggle"
+        style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'baseline', width: '100%',
+          background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', textAlign: 'left' }}>
+        <strong>{open ? '▾' : '▸'} {t('title')}</strong>
+        <span style={{ fontSize: 14 }}>
+          {!open && <span style={muted} data-testid="bx-count">{t('itemCount', { count: data.lines.length })} · </span>}
+          <span data-testid="bx-total" data-amount={total.toFixed(2)}>{t('total', { amount: money(total) })}</span>
+        </span>
+      </button>
 
+      {/* Extras waiting for a decision stay visible when the section is closed. */}
       <ExtraApprovals bookingId={bookingId} />
+
+      {open && (<>
+      <p style={muted}>{t('helper')}</p>
 
       {/* Booked lines (the saved snapshot) */}
       {data.lines.length === 0 ? (
@@ -429,6 +441,7 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
           </ul>
         </details>
       )}
+      </>)}
     </div>
   )
 }

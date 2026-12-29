@@ -5509,7 +5509,8 @@
     },
     "onRequest": "On request – the rental company confirms it",
     "addExtra": "Add an extra or fee…",
-    "noExtrasYet": "No extras on this booking yet."
+    "noExtrasYet": "No extras on this booking yet.",
+    "itemCount": "{count, plural, =0 {no items} one {# item} other {# items}}"
   },
   "widgetEmbed": {
     "modeLabel": "How it appears on your website",
@@ -6453,8 +6454,7 @@
       "reminder": "Reminder",
       "invoice": "Tax invoice",
       "emailedOn": "e-mailed {when}",
-      "emailedAuto": "e-mailed automatically {when}",
-      "reminderNotYet": "not sent yet (no automatic reminder: tap Send reminder if it's late)",
+      "reminderNotYet": "none sent yet. CamperFlow never sends reminders by itself: tap Send reminder if it's late",
       "invoiceEmailed": "e-mailed {when}",
       "invoiceSavedOnly": "saved {when}, not e-mailed",
       "invoiceSelf": "you sent it yourself ({when})",
@@ -6462,12 +6462,15 @@
       "view": "View",
       "preview": "Preview",
       "pdf": "PDF",
-      "auto": "Automatic",
       "manual": "You send it",
       "received": "Payment received (thank-you)",
-      "receivedAuto": "e-mailed automatically when it was marked received ({when})",
+      "receivedAuto": "e-mailed when it was marked received ({when})",
       "receivedOff": "not e-mailed: the payment received e-mail is switched off (Settings → Guest messages)",
-      "receivedNoAddress": "not e-mailed: the booking has no e-mail address"
+      "receivedNoAddress": "not e-mailed: the booking has no e-mail address",
+      "sentAuto": "Sent automatically",
+      "sentByYou": "Sent by you",
+      "goesAuto": "Goes automatically",
+      "together": "(one e-mail together with {list})"
     }
   },
   "paymentSettings": {

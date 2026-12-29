@@ -106,6 +106,23 @@ test('online check-in: the step shows what the guest entered and jumps to the re
   await expect(page.getByTestId('renter-status')).toHaveAttribute('data-status', 'submitted');
 });
 
+test('Extras & packages is closed while payments are still being taken, and opens on a tap', async ({ page }) => {
+  const steps = await openBooking(page);
+  const card = page.getByTestId('booking-extras');
+  await expect(card).toHaveAttribute('data-state', 'ready', { timeout: 30_000 });
+  const ready = await steps.getAttribute('data-ready');
+  await expect(card).toHaveAttribute('data-open', ready === 'true' ? 'true' : 'false');
+  if (ready !== 'true') {
+    await expect(card.getByTestId('bx-count')).toBeVisible();
+    await expect(card.getByTestId('bx-total')).toBeVisible();
+    await expect(card.getByTestId('bx-edit')).toHaveCount(0);
+  }
+  await card.getByTestId('bx-toggle').click();
+  await expect(card).toHaveAttribute('data-open', ready === 'true' ? 'false' : 'true');
+  await card.getByTestId('bx-toggle').click();
+  await expect(card).toHaveAttribute('data-open', ready === 'true' ? 'true' : 'false');
+});
+
 test('Operations: an upcoming pickup with a sent, unverified check-in shows "Check-in sent"', async ({ page }) => {
   // Operations shows only the next 3 pickups; the test booking is years ahead, so check the data
   // Operations is built from, and the badge on the page when the booking is one of those shown.

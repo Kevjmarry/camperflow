@@ -1619,7 +1619,7 @@ export default function BookingDetailPage() {
           <section className="booking-group" id="booking-money" data-testid="booking-group-money" style={{ scrollMarginTop: 80, ...flashStyle('booking-money') }}>
           <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupMoney")}</h2>
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
-          <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
+          <BookingExtrasCard key={extrasKey} bookingId={booking.id} defaultOpen={stepsReady} />
           <FreeStayCard companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true}
             initial={{ free_stay: booking.free_stay ?? null, free_stay_deposit: booking.free_stay_deposit ?? null }}
             onChange={(free) => { if (freeStay !== null && free !== freeStay) setExtrasKey((k) => k + 1); setFreeStay(free); }} />

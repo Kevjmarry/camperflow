@@ -208,6 +208,7 @@ test('(d) staff Booking → Extras shows the extra\'s note and "On request"', as
   await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });
   const card = page.getByTestId('booking-extras');
   await expect(card).toHaveAttribute('data-state', 'ready', { timeout: 30_000 });
+  await openExtras(page, card);
   await card.getByTestId('bx-edit').locator('summary').click();
   // The editor lists only the booking's extras; others come from the picker.
   if (!(await card.getByTestId(`bx-extra-${extraId}`).isVisible())) await card.getByTestId('bx-add-extra').selectOption(extraId);
@@ -242,3 +243,12 @@ test('Locations: the first extra place saves (the current address becomes place 
     await db.from('company_locations').delete().eq('company_id', DEMO_COMPANY_ID);
   }
 });
+
+/** Extras & packages is closed while payments are still being taken (Kevin 2026-12-29): open it. */
+async function openExtras(page: import('@playwright/test').Page, card: import('@playwright/test').Locator) {
+  await expect(page.getByTestId('booking-steps')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 }).catch(() => {});
+  await expect(async () => {
+    if (await card.getAttribute('data-open') !== 'true') await card.getByTestId('bx-toggle').click();
+    await expect(card).toHaveAttribute('data-open', 'true', { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+}

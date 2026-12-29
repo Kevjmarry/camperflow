@@ -156,16 +156,16 @@ test('booking page: payment e-mails explained, automatic balance date shown, e-m
   await expect(first).toHaveAttribute('data-status', 'requested', { timeout: 30_000 });
   // The test booking has no e-mail address (yet).
   await expect(first.getByTestId('payment-sent')).toContainText('the booking has no e-mail address');
-  await expect(first.getByTestId('payment-email-reminder')).toContainText('no automatic reminder');
+  await expect(first.getByTestId('payment-email-reminder')).toContainText('CamperFlow never sends reminders by itself');
   // Each e-mail says whether CamperFlow sends it by itself or you do.
-  await expect(first.getByTestId('payment-sent').getByTestId('email-kind')).toHaveText('You send it');
+  await expect(first.getByTestId('payment-sent').getByTestId('email-kind')).toHaveCount(0); // not sent: the reason says why
   await expect(first.getByTestId('payment-email-reminder').getByTestId('email-kind')).toHaveText('You send it');
   await expect(box.locator('[data-testid="payment-row"][data-kind="custom"]').getByTestId('payment-sent')).toContainText('Cash: not e-mailed');
 
   // Automatic balance is on (beforeAll) and the first payment is unpaid: the date and the condition.
   const planned = box.getByTestId('payments-planned');
   await expect(planned).toHaveAttribute('data-auto', '1', { timeout: 20_000 });
-  await expect(planned.getByTestId('email-kind')).toHaveText('Automatic');
+  await expect(planned.getByTestId('email-kind')).toHaveText('Goes automatically');
   await expect(planned).toContainText('automatically on the morning of');
   await expect(planned).toContainText('Only if the payment above is paid by then');
   await expect(planned).toContainText('no e-mail address yet');
@@ -204,7 +204,7 @@ test('booking page: tax invoice explains itself, and e-mailing the uploaded PDF 
   // The thank-you e-mail went automatically when it was marked received.
   const thanks = cash.getByTestId('payment-email-received');
   await expect(thanks).toHaveAttribute('data-state', 'auto');
-  await expect(thanks.getByTestId('email-kind')).toHaveText('Automatic');
+  await expect(thanks.getByTestId('email-kind')).toHaveText('Sent automatically');
   await thanks.getByTestId('payment-email-view-received').click();
   await expect(page.getByTestId('payment-preview-dialog').getByTestId('payment-preview-subject')).toContainText('Payment received', { timeout: 20_000 });
   await page.getByTestId('payment-preview-close').click();
