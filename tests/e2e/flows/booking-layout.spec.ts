@@ -109,14 +109,13 @@ test('jump buttons scroll to their section; Share opens right under the buttons 
 test('renter & drivers explain themselves and the extra-driver field links to them', async ({ page }) => {
   await expect(page.getByTestId('renter-helper')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('booking-steps')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
-  // Booking steps (2026-12-28): until the booking is ready for handover, the check-in (renter) comes
-  // before the contract and checklists; from then on it sits below them, next to the customer.
-  const ready = (await page.getByTestId('booking-steps').getAttribute('data-ready')) === 'true';
+  // Sections follow the stage (Kevin 2026-12-29): the check-in (renter) comes before the contract at
+  // every stage: money (renter, contract, checklists), handover (renter first: check the ID), return.
   await expect.poll(async () => {
     const renter = await page.locator('#booking-renter').boundingBox();
     const contract = await page.locator('#booking-contract').boundingBox();
-    return !!renter && !!contract && (ready ? renter.y > contract.y : renter.y < contract.y);
-  }, { message: 'renter section placed by the booking stage', timeout: 10_000 }).toBe(true);
+    return !!renter && !!contract && renter.y < contract.y;
+  }, { message: 'renter section above the contract', timeout: 10_000 }).toBe(true);
 
   await page.getByTestId('booking-action-edit').click();
   const hint = page.getByTestId('trip-drivers-hint');
