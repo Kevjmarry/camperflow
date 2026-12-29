@@ -140,10 +140,15 @@ test('calendar pages month by month within the booking window', async ({ page })
     await page.getByTestId('widget-month-prev').click();
     await expect(months).toHaveAttribute('data-from', before ?? '');
   }
-  // Days after the window are unavailable.
+  // Days after the window are unavailable. When the window ends on a month's last day
+  // (e.g. 30 Dec + 6 months = 30 Jun), the last page has no days after it: then it ends exactly there.
   while (await next.isEnabled()) await next.click();
-  const states = await page.getByTestId('widget-day').evaluateAll((els) => els.map((e) => e.getAttribute('data-state')));
-  expect(states).toContain('unavailable');
+  const days = await page.getByTestId('widget-day').evaluateAll((els) => els.map((e) => [e.getAttribute('data-date') ?? '', e.getAttribute('data-state') ?? ''] as const));
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Bratislava' });
+  const last = lastBookableDate(today, 6);
+  const after = days.filter(([d]) => d > last);
+  if (after.length) expect(after.map(([, s]) => s).every((s) => s === 'unavailable' || s === 'closed')).toBe(true);
+  else expect(days.map(([d]) => d).sort().at(-1)).toBe(last);
 });
 
 test('search embed lists the vans for the dates and opens the form for one', async ({ page }) => {
