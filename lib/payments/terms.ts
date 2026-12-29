@@ -120,6 +120,10 @@ export function nextPayments(input: {
   return out
 }
 
+/** The first payment (or the full payment) is requested but not fully paid yet. */
+export const firstUnpaid = (live: { kind: PaymentKind; status: string }[]) =>
+  live.some((p) => (p.kind === 'first' || p.kind === 'full') && (p.status === 'requested' || p.status === 'partly_paid'))
+
 /** The day the deposit request goes out (first_due_days before it's due, never before today). */
 export const depositRequestDay = (terms: PaymentTerms, pickup: string) => addDays(pickup, -(terms.depositDueDays + terms.firstDueDays))
 
@@ -127,6 +131,8 @@ export const depositRequestDay = (terms: PaymentTerms, pickup: string) => addDay
  * Morning job (Kevin 2026-12-29): the transfer deposit is requested on its own, close to pickup.
  *   'send' → deposit by transfer, automatic balance switched on, something already requested on the
  *            booking, no deposit request yet, and its request day has come (pickup not passed).
+ * It waits while the first payment (or the full payment) is unpaid (Kevin 2026-12-29); once that is
+ * paid it goes the next morning (the request day has passed by then).
  */
 export function autoDepositDecision(input: {
   terms: PaymentTerms; today: string; pickup: string; existing: ExistingPayment[]; deposit: number | null
@@ -138,6 +144,7 @@ export function autoDepositDecision(input: {
   const live = input.existing.filter((p) => p.status !== 'cancelled')
   if (live.some((p) => p.kind === 'deposit')) return 'skip'
   if (!live.some((p) => p.kind !== 'deposit' && p.kind !== 'voucher')) return 'skip' // the manager starts every booking
+  if (firstUnpaid(live)) return 'skip'
   return today >= depositRequestDay(terms, pickup) ? 'send' : 'skip'
 }
 

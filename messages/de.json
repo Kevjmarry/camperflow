@@ -6494,6 +6494,7 @@
       "together": "(eine E-Mail zusammen mit {list})"
     },
     "plannedDeposit": "Kaution: CamperFlow sendet die Aufforderung am Morgen des {date} automatisch in einer eigenen E-Mail an den Gast, fällig am {due}.",
+    "plannedDepositIfPaid": "Sie wartet, bis die erste Zahlung bezahlt ist, und geht dann am nächsten Morgen raus.",
     "plannedDepositManual": "Kaution (fällig am {due}): bei Ihrer Firma nicht automatisch. Senden Sie die Aufforderung selbst, wenn es so weit ist."
   },
   "paymentSettings": {

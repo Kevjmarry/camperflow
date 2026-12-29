@@ -178,6 +178,8 @@ test('booking page: payment e-mails explained, automatic balance date shown, e-m
     const dep = box.getByTestId('payments-planned-deposit');
     await expect(dep).toHaveAttribute('data-auto', '1', { timeout: 30_000 });
     await expect(dep).toContainText('on its own e-mail');
+    // The first payment above is unpaid: the deposit waits for it (Kevin 2026-12-29).
+    await expect(dep).toContainText('It waits until the first payment is paid');
     await expect(dep.getByTestId('email-kind')).toHaveText('Goes automatically');
     const { data: b } = await db.from('bookings').select('pickup_at').eq('id', tb.bookingId).single();
     const pickup = new Date(String(b!.pickup_at));

@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import { emailClient } from '@/lib/email/send'
 import { formatMoney } from '@/lib/booking/pricing'
 import { loadEarnings } from '@/lib/finance/bookingTotal'
-import { TERMS_COLUMNS, depositRequestDay, dueBeforePickup, nextPayments, openAmount, termsFrom, type PaymentKind, type PaymentTerms } from './terms'
+import { TERMS_COLUMNS, depositRequestDay, dueBeforePickup, firstUnpaid, nextPayments, openAmount, termsFrom, type PaymentKind, type PaymentTerms } from './terms'
 import { formatIban, paymentQrPayload } from './qr'
 import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
 import { blockToken, renderParts, type EmailParts, type OwnTemplate, type TemplateValues } from '@/lib/guestMessages/templates'
@@ -368,7 +368,7 @@ export interface PaymentEmailPlan {
     | null
   /** The transfer deposit request, on its own e-mail close to pickup (Kevin 2026-12-29). */
   deposit:
-    | { auto: true; date: string; due: string; withBalance: boolean }
+    | { auto: true; date: string; due: string; withBalance: boolean; ifFirstPaid: boolean }
     | { auto: false; due: string }
     | null
 }
@@ -390,7 +390,9 @@ export async function paymentEmailPlan(supabase: SupabaseClient, ctx: PaymentCon
   if (t.enabled && !t.ownInvoice && upcoming && live.length && t.depositMethod === 'transfer' && depositAmount && depositAmount > 0
     && !ctx.payments.some((p) => p.kind === 'deposit' && p.status !== 'cancelled')) {
     const due = dueBeforePickup(addDaysIso(ctx.pickupDate!, -t.depositDueDays), ctx.today, ctx.pickupDate!)
-    deposit = t.autoBalance ? { auto: true, date: onOrAfterTomorrow(depositRequestDay(t, ctx.pickupDate!)), due, withBalance: false } : { auto: false, due }
+    deposit = t.autoBalance
+      ? { auto: true, date: onOrAfterTomorrow(depositRequestDay(t, ctx.pickupDate!)), due, withBalance: false, ifFirstPaid: firstUnpaid(live) }
+      : { auto: false, due }
   }
   if (t.enabled && !t.ownInvoice && upcoming && live.length && !live.some((p) => p.kind === 'balance' || p.kind === 'full')) {
     if (!t.autoBalance) balance = { auto: false }

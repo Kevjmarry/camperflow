@@ -12,11 +12,14 @@ export interface Sent { day: string; kinds: PaymentKind[]; due: string[] }
 export function replayPayments(i: {
   terms: PaymentTerms; total: number; bookedOn: string; pickup: string; existing: ExistingPayment[];
   depositAmount?: number | null; freeStay?: boolean; payOnRequest?: boolean;
+  /** The guest pays the open first payment on this day (before that morning's run). */
+  payFirstOn?: string;
 }): { sent: Sent[]; managerDays: string[] } {
   const existing = i.existing.map((p) => ({ ...p }));
   const sent: Sent[] = [];
   const managerDays: string[] = [];
   for (let day = addDay(i.bookedOn, 1); day <= i.pickup; day = addDay(day, 1)) {
+    if (day === i.payFirstOn) for (const p of existing) if (p.kind === 'first' || p.kind === 'full') p.status = 'paid';
     const plan = planMorningPayments({ terms: i.terms, total: i.total, today: day, pickup: i.pickup, existing, depositAmount: i.depositAmount ?? null, freeStay: i.freeStay });
     if (plan.decision === 'manager') managerDays.push(day);
     const all = [...plan.balance, ...plan.deposit];

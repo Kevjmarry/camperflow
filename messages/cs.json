@@ -6494,6 +6494,7 @@
       "together": "(jeden e-mail spolu s {list})"
     },
     "plannedDeposit": "Žádost o kauci: CamperFlow ji pošle hostovi automaticky ráno {date} v samostatném e-mailu, splatná {due}.",
+    "plannedDepositIfPaid": "Počká, až bude zaplacena první platba, a pak odejde další ráno.",
     "plannedDepositManual": "Žádost o kauci (splatná {due}): ve vaší firmě není automatická. Až přijde čas, pošlete ji sami."
   },
   "paymentSettings": {

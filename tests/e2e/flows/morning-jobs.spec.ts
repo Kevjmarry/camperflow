@@ -31,14 +31,22 @@ test('payments: balance and deposit on the same morning share one e-mail', () =>
     .toEqual([{ day: '2027-05-22', kinds: ['balance', 'deposit'], due: ['2027-05-22', '2027-05-25'] }]);
 });
 
-test('payments: an unpaid first payment leaves the balance to the manager', () => {
-  const { sent, managerDays } = replayPayments({ ...base, terms: withDeposit, existing: [{ kind: 'first', amount: 500, status: 'requested' }] });
-  expect(sent.some((s) => s.kinds.includes('balance'))).toBe(false);
+test('payments: an unpaid first payment holds the balance and the deposit', () => {
+  const unpaid = [{ kind: 'first' as const, amount: 500, status: 'requested' }];
+  const { sent, managerDays } = replayPayments({ ...base, terms: withDeposit, existing: unpaid });
+  expect(sent).toEqual([]); // Kevin 2026-12-29: the deposit waits for the first payment too
   expect(managerDays[0]).toBe('2027-05-02'); // from the balance day on, the manager is told every morning
   expect(managerDays.at(-1)).toBe('2027-06-01');
-  // Current rule (autoDepositDecision): the transfer deposit still goes on its own day once anything
-  // was requested on the booking, paid or not.
-  expect(sent).toEqual([{ day: '2027-05-22', kinds: ['deposit'], due: ['2027-05-25'] }]);
+  // Paid late (after both days): balance and deposit go together the next morning.
+  expect(replayPayments({ ...base, terms: withDeposit, existing: unpaid, payFirstOn: '2027-05-24' }).sent)
+    .toEqual([{ day: '2027-05-24', kinds: ['balance', 'deposit'], due: ['2027-05-24', '2027-05-25'] }]);
+  // Paid between the balance day and the deposit day: each on its own day as usual.
+  expect(replayPayments({ ...base, terms: withDeposit, existing: unpaid, payFirstOn: '2027-05-10' }).sent).toEqual([
+    { day: '2027-05-10', kinds: ['balance'], due: ['2027-05-10'] },
+    { day: '2027-05-22', kinds: ['deposit'], due: ['2027-05-25'] },
+  ]);
+  // A part-paid first payment still holds them.
+  expect(replayPayments({ ...base, terms: withDeposit, existing: [{ kind: 'first', amount: 500, status: 'partly_paid' }] }).sent).toEqual([]);
 });
 
 test('payments: nothing automatic when switched off, for a free stay, or before the manager starts', () => {

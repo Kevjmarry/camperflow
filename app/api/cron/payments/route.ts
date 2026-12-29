@@ -10,7 +10,8 @@
  *
  * Deposit by bank transfer (Kevin 2026-12-29): no longer in the balance e-mail. It is requested on its
  * own, automatically, first_due_days before it is due (deposit_due_days before pickup), under the same
- * switch, once something has been requested on the booking (autoDepositDecision).
+ * switch, once something has been requested on the booking and the first payment is paid
+ * (autoDepositDecision).
  *
  * Uses the service-role key (approved by Kevin 2026-12-11 for this job): there is no signed-in
  * user. It writes only through payment_system_create / payment_system_mark (service role only),

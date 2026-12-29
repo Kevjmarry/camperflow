@@ -241,6 +241,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
           {kindTag(plan.deposit.auto, false)}{' '}
           {plan.deposit.auto
             ? t('plannedDeposit', { date: dayText(plan.deposit.date), due: dayText(plan.deposit.due) })
+              + (plan.deposit.ifFirstPaid ? ` ${t('plannedDepositIfPaid')}` : '')
               + (!plan.to ? ` ${t('plannedNoAddress')}` : !plan.requestEmailOn ? ` ${t('plannedEmailOff')}` : '')
             : t('plannedDepositManual', { due: dayText(plan.deposit.due) })}
         </p>
