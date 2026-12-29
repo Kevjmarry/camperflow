@@ -204,9 +204,10 @@ test('booking page: payment e-mails explained, automatic balance date shown, e-m
   await dialog.getByTestId('payment-preview-close').click();
   await expect(dialog).toHaveCount(0);
   await first.getByTestId('payment-email-view-reminder').click();
-  // The preview is in the guest's language (Demo B writes Slovak), so check the type and booking number.
+  // The preview is in the guest's language (Demo B writes Slovak), so check the type and the booking
+  // number (a reminder's subject names the booking, not the payment).
   await expect(dialog).toHaveAttribute('data-type', 'reminder');
-  await expect(dialog.getByTestId('payment-preview-subject')).toContainText(await first.getAttribute('data-number') as string, { timeout: 20_000 });
+  await expect(dialog.getByTestId('payment-preview-subject')).toContainText(tb.bookingNumber, { timeout: 20_000 });
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   const { data } = await db.from('booking_payments').select('reminder_count').eq('booking_id', tb.bookingId).eq('kind', 'first').single();
