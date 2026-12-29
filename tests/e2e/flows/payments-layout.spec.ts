@@ -201,7 +201,7 @@ test('booking page: tax invoice explains itself, and e-mailing the uploaded PDF 
   await cash.getByTestId('payment-received').click();
   await box.getByTestId('payment-save').click();
   await expect(cash).toHaveAttribute('data-status', 'paid', { timeout: 20_000 });
-  // The thank-you e-mail went automatically when it was marked received.
+  // The payment confirmation e-mail went automatically when it was marked received.
   const thanks = cash.getByTestId('payment-email-received');
   await expect(thanks).toHaveAttribute('data-state', 'auto');
   await expect(thanks.getByTestId('email-kind')).toHaveText('Sent automatically');

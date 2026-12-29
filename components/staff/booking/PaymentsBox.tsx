@@ -126,6 +126,16 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
       {t(sent ? (auto ? 'emails.sentAuto' : 'emails.sentByYou') : (auto ? 'emails.goesAuto' : 'emails.manual'))}
     </span>
   )
+  /** Kevin 2026-12-29: the e-mail lines in the order they happened (not sent yet = last), as CSS order values. */
+  const emailOrder = (p: Pay): Record<'req' | 'rec' | 'rem' | 'inv', number> => {
+    const t0 = (iso: string | null | undefined) => (iso ? Date.parse(iso) : Number.POSITIVE_INFINITY)
+    const items: ['req' | 'rec' | 'rem' | 'inv', number][] = [
+      ['req', t0(p.emailed_at ?? sentWith(p)?.emailed_at ?? p.created_at)], ['rec', t0(p.paid_at)],
+      ['rem', p.reminder_count > 0 ? t0(p.reminded_at) : Number.POSITIVE_INFINITY], ['inv', t0(p.invoice_sent_at)],
+    ]
+    items.sort((a, b) => a[1] - b[1])
+    return Object.fromEntries(items.map(([k], i) => [k, i + 1])) as Record<'req' | 'rec' | 'rem' | 'inv', number>
+  }
   /** Requests that went out in one e-mail (e.g. the balance and a transfer deposit): this one's partners. */
   const together = (p: Pay): Pay[] => {
     const owner = p.emailed_at ? p : sentWith(p)
@@ -252,7 +262,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
             {p.kind !== 'voucher' && (
               <div data-testid="payment-emails" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <span style={{ ...muted, fontWeight: 600 }}>{t('emails.title')}</span>
-                <p style={muted} data-testid="payment-sent" data-state={p.emailed_at ? (p.created_by ? 'sent' : 'auto') : sentWith(p) ? 'with' : 'not'}>
+                <p style={{ ...muted, order: emailOrder(p).req }} data-testid="payment-sent" data-state={p.emailed_at ? (p.created_by ? 'sent' : 'auto') : sentWith(p) ? 'with' : 'not'}>
                   {t('emails.request')}{' '}
                   {(() => {
                     const owner = p.emailed_at ? p : sentWith(p)
@@ -264,7 +274,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   {p.method !== 'cash' && <>{' · '}<PaymentEmailLink paymentId={p.id} type="request" label={p.emailed_at || sentWith(p) ? t('emails.view') : t('emails.preview')} /></>}
                 </p>
                 {p.paid_amount > 0 && p.paid_at && (
-                  <p style={muted} data-testid="payment-email-received" data-state={guest.email && plan?.receivedEmailOn !== false ? 'auto' : 'not'}>
+                  <p style={{ ...muted, order: emailOrder(p).rec }} data-testid="payment-email-received" data-state={guest.email && plan?.receivedEmailOn !== false ? 'auto' : 'not'}>
                     {t('emails.received')} {guest.email && plan?.receivedEmailOn !== false && <>{kindTag(true, true)} · </>}{!guest.email
                       ? t('emails.receivedNoAddress')
                       : plan?.receivedEmailOn === false
@@ -274,7 +284,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   </p>
                 )}
                 {p.method !== 'cash' && (p.reminder_count > 0 || (isOpen && !cancelledBooking)) && (
-                  <p style={muted} data-testid="payment-email-reminder" data-state={p.reminder_count > 0 ? 'sent' : 'not'}>
+                  <p style={{ ...muted, order: emailOrder(p).rem }} data-testid="payment-email-reminder" data-state={p.reminder_count > 0 ? 'sent' : 'not'}>
                     {t('emails.reminder')} {kindTag(false, p.reminder_count > 0)} · {p.reminder_count > 0 && p.reminded_at
                       ? t('remindedOn', { count: p.reminder_count, when: when(p.reminded_at) })
                       : t('emails.reminderNotYet')}
@@ -282,7 +292,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   </p>
                 )}
                 {p.kind !== 'deposit' && p.invoice_status === 'sent' && (
-                  <p style={muted} data-testid="payment-email-invoice"
+                  <p style={{ ...muted, order: emailOrder(p).inv }} data-testid="payment-email-invoice"
                     data-state={p.invoice_emailed_at ? 'emailed' : !p.invoice_path ? 'self' : (p.invoice_sent_at ?? '') < INVOICE_EMAIL_RECORDED_FROM ? 'unknown' : 'saved'}>
                     {t('emails.invoice')} {p.invoice_emailed_at && <>{kindTag(false, true)} · </>}{p.invoice_emailed_at
                       ? t('emails.invoiceEmailed', { when: when(p.invoice_emailed_at) })

@@ -6434,13 +6434,13 @@
         "request": "E-Mail mit der Zahlungsaufforderung",
         "reminder": "Erinnerungs-E-Mail",
         "invoice": "E-Mail mit der Rechnung",
-        "received": "E-Mail „Zahlung erhalten“"
+        "received": "E-Mail mit der Zahlungsbestätigung"
       },
       "note": {
         "request": "Was der Gast mit dieser Zahlungsaufforderung bekommt (oder bekommen hat). Von hier wird nichts gesendet.",
         "reminder": "Was der Gast bekommt, wenn Sie auf Erinnerung senden tippen. Von hier wird nichts gesendet.",
         "invoice": "Was der Gast mit der Rechnung (PDF) im Anhang bekommen hat. Von hier wird nichts gesendet.",
-        "received": "Was der Gast automatisch bekommen hat, als die Zahlung als erhalten markiert wurde. Von hier wird nichts gesendet."
+        "received": "Was der Gast automatisch bekommen hat, als die Zahlung als erhalten markiert wurde: den erhaltenen Betrag und was noch offen ist. Von hier wird nichts gesendet."
       },
       "to": "An:",
       "noAddress": "keine E-Mail-Adresse in der Buchung",
@@ -6463,7 +6463,7 @@
       "preview": "Vorschau",
       "pdf": "PDF",
       "manual": "Senden Sie",
-      "received": "Zahlung erhalten (Dankeschön)",
+      "received": "Zahlungsbestätigung",
       "receivedAuto": "gesendet, als die Zahlung als erhalten markiert wurde ({when})",
       "receivedOff": "nicht gesendet: die E-Mail „Zahlung erhalten“ ist ausgeschaltet (Einstellungen → Gästenachrichten)",
       "receivedNoAddress": "nicht gesendet: die Buchung hat keine E-Mail-Adresse",

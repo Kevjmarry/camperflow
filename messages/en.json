@@ -6434,13 +6434,13 @@
         "request": "Payment request e-mail",
         "reminder": "Reminder e-mail",
         "invoice": "Tax invoice e-mail",
-        "received": "Payment received e-mail"
+        "received": "Payment confirmation e-mail"
       },
       "note": {
         "request": "What the guest gets (or got) with this payment request. Nothing is sent from here.",
         "reminder": "What the guest gets when you tap Send reminder. Nothing is sent from here.",
         "invoice": "What the guest got with the tax invoice PDF attached. Nothing is sent from here.",
-        "received": "What the guest got automatically when the payment was marked received. Nothing is sent from here."
+        "received": "What the guest got automatically when the payment was marked received: the amount received and what's left to pay. Nothing is sent from here."
       },
       "to": "To:",
       "noAddress": "no e-mail address on the booking",
@@ -6463,7 +6463,7 @@
       "preview": "Preview",
       "pdf": "PDF",
       "manual": "You send it",
-      "received": "Payment received (thank-you)",
+      "received": "Payment confirmation",
       "receivedAuto": "e-mailed when it was marked received ({when})",
       "receivedOff": "not e-mailed: the payment received e-mail is switched off (Settings → Guest messages)",
       "receivedNoAddress": "not e-mailed: the booking has no e-mail address",

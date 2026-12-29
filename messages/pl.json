@@ -6434,13 +6434,13 @@
         "request": "E-mail z prośbą o płatność",
         "reminder": "E-mail z przypomnieniem",
         "invoice": "E-mail z fakturą",
-        "received": "E-mail o otrzymaniu płatności"
+        "received": "E-mail z potwierdzeniem płatności"
       },
       "note": {
         "request": "Co gość dostaje (lub dostał) z tą prośbą o płatność. Stąd nic nie jest wysyłane.",
         "reminder": "Co gość dostaje, gdy stukniesz Wyślij przypomnienie. Stąd nic nie jest wysyłane.",
         "invoice": "Co gość dostał z załączoną fakturą (PDF). Stąd nic nie jest wysyłane.",
-        "received": "Co gość dostał automatycznie po oznaczeniu płatności jako otrzymanej. Stąd nic nie jest wysyłane."
+        "received": "Co gość dostał automatycznie po oznaczeniu płatności jako otrzymanej: otrzymaną kwotę i ile zostało do zapłaty. Stąd nic nie jest wysyłane."
       },
       "to": "Do:",
       "noAddress": "brak adresu e-mail w rezerwacji",
@@ -6463,7 +6463,7 @@
       "preview": "Podgląd",
       "pdf": "PDF",
       "manual": "Wysyłasz Ty",
-      "received": "Płatność otrzymana (podziękowanie)",
+      "received": "Potwierdzenie płatności",
       "receivedAuto": "wysłano po oznaczeniu płatności jako otrzymanej ({when})",
       "receivedOff": "nie wysłano: e-mail o otrzymaniu płatności jest wyłączony (Ustawienia → Wiadomości dla gości)",
       "receivedNoAddress": "nie wysłano: rezerwacja nie ma adresu e-mail",

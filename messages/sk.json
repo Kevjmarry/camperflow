@@ -6434,13 +6434,13 @@
         "request": "E-mail so žiadosťou o platbu",
         "reminder": "E-mail s pripomienkou",
         "invoice": "E-mail s daňovou faktúrou",
-        "received": "E-mail o prijatí platby"
+        "received": "E-mail s potvrdením platby"
       },
       "note": {
         "request": "Čo hosť dostane (alebo dostal) s touto žiadosťou o platbu. Odtiaľto sa nič neposiela.",
         "reminder": "Čo hosť dostane, keď ťuknete na Poslať pripomienku. Odtiaľto sa nič neposiela.",
         "invoice": "Čo hosť dostal s priloženou daňovou faktúrou (PDF). Odtiaľto sa nič neposiela.",
-        "received": "Čo hosť dostal automaticky, keď bola platba označená ako prijatá. Odtiaľto sa nič neposiela."
+        "received": "Čo hosť dostal automaticky, keď bola platba označená ako prijatá: prijatú sumu a čo zostáva zaplatiť. Odtiaľto sa nič neposiela."
       },
       "to": "Komu:",
       "noAddress": "rezervácia nemá e-mailovú adresu",
@@ -6463,7 +6463,7 @@
       "preview": "Ukážka",
       "pdf": "PDF",
       "manual": "Posielate vy",
-      "received": "Platba prijatá (poďakovanie)",
+      "received": "Potvrdenie platby",
       "receivedAuto": "poslané po označení platby ako prijatej ({when})",
       "receivedOff": "neposlané: e-mail o prijatí platby je vypnutý (Nastavenia → Správy hosťom)",
       "receivedNoAddress": "neposlané: rezervácia nemá e-mailovú adresu",
