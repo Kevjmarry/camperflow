@@ -6422,7 +6422,6 @@
     "notEmailedCash": "Bar: keine E-Mail",
     "notEmailedNoAddress": "Nicht per E-Mail gesendet: die Buchung hat keine E-Mail-Adresse",
     "notEmailedOff": "Nicht per E-Mail gesendet: die Zahlungsaufforderungs-E-Mail ist ausgeschaltet (Einstellungen → Gästenachrichten)",
-    "noAutoReminder": "keine automatische Erinnerung: tippen Sie auf Erinnerung senden, wenn sie überfällig ist",
     "plannedBalance": "Restzahlung: CamperFlow sendet die Aufforderung am Morgen des {date} automatisch per E-Mail an den Gast.",
     "plannedBalanceDeposit": "Restzahlung + Kaution: CamperFlow sendet die Aufforderung am Morgen des {date} automatisch per E-Mail an den Gast.",
     "plannedIfPaid": "Nur wenn die Zahlung oben bis dahin bezahlt ist; sonst geht nichts raus und Sie entscheiden.",
@@ -6430,17 +6429,45 @@
     "plannedEmailOff": "Die Zahlungsaufforderungs-E-Mail ist ausgeschaltet; die Aufforderung wird nur angelegt, nicht gesendet.",
     "plannedManual": "Restzahlung: bei Ihrer Firma nicht automatisch. Senden Sie sie zur richtigen Zeit mit „Restzahlung anfordern“.",
     "preview": {
-      "button": "E-Mail-Vorschau",
-      "title": "E-Mail zu {number}",
-      "request": "Zahlungsaufforderung",
-      "reminder": "Erinnerung",
-      "requestNote": "Was der Gast mit dieser Zahlungsaufforderung bekommt (oder bekommen hat). Von hier wird nichts gesendet.",
-      "reminderNote": "Was der Gast bekommt, wenn Sie auf Erinnerung senden tippen. Von hier wird nichts gesendet.",
+      "title": {
+        "request": "E-Mail mit der Zahlungsaufforderung",
+        "reminder": "Erinnerungs-E-Mail",
+        "invoice": "E-Mail mit der Rechnung",
+        "received": "E-Mail „Zahlung erhalten“"
+      },
+      "note": {
+        "request": "Was der Gast mit dieser Zahlungsaufforderung bekommt (oder bekommen hat). Von hier wird nichts gesendet.",
+        "reminder": "Was der Gast bekommt, wenn Sie auf Erinnerung senden tippen. Von hier wird nichts gesendet.",
+        "invoice": "Was der Gast mit der Rechnung (PDF) im Anhang bekommen hat. Von hier wird nichts gesendet.",
+        "received": "Was der Gast automatisch bekommen hat, als die Zahlung als erhalten markiert wurde. Von hier wird nichts gesendet."
+      },
       "to": "An:",
       "noAddress": "keine E-Mail-Adresse in der Buchung",
       "loading": "Wird geladen…",
-      "failed": "Die Vorschau konnte nicht geladen werden.",
+      "failed": "Die E-Mail konnte nicht geladen werden.",
       "close": "Schließen"
+    },
+    "emails": {
+      "title": "E-Mails an den Gast",
+      "request": "Zahlungsaufforderung",
+      "reminder": "Erinnerung",
+      "invoice": "Rechnung",
+      "emailedOn": "gesendet {when}",
+      "emailedAuto": "automatisch gesendet {when}",
+      "reminderNotYet": "noch nicht gesendet (keine automatische Erinnerung: tippen Sie auf Erinnerung senden, wenn sie überfällig ist)",
+      "invoiceEmailed": "per E-Mail gesendet {when}",
+      "invoiceSavedOnly": "gespeichert {when}, nicht per E-Mail gesendet",
+      "invoiceSelf": "von Ihnen selbst gesendet ({when})",
+      "invoiceUnknown": "gespeichert {when}",
+      "view": "Ansehen",
+      "preview": "Vorschau",
+      "pdf": "PDF",
+      "auto": "Automatisch",
+      "manual": "Senden Sie",
+      "received": "Zahlung erhalten (Dankeschön)",
+      "receivedAuto": "automatisch gesendet, als die Zahlung als erhalten markiert wurde ({when})",
+      "receivedOff": "nicht gesendet: die E-Mail „Zahlung erhalten“ ist ausgeschaltet (Einstellungen → Gästenachrichten)",
+      "receivedNoAddress": "nicht gesendet: die Buchung hat keine E-Mail-Adresse"
     }
   },
   "paymentSettings": {

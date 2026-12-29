@@ -6422,7 +6422,6 @@
     "notEmailedCash": "Cash: not e-mailed",
     "notEmailedNoAddress": "Not e-mailed: the booking has no e-mail address",
     "notEmailedOff": "Not e-mailed: the payment request e-mail is switched off (Settings → Guest messages)",
-    "noAutoReminder": "no automatic reminder: tap Send reminder if it's late",
     "plannedBalance": "Balance request: CamperFlow e-mails it to the guest automatically on the morning of {date}.",
     "plannedBalanceDeposit": "Balance + deposit request: CamperFlow e-mails it to the guest automatically on the morning of {date}.",
     "plannedIfPaid": "Only if the payment above is paid by then; if not, nothing goes out and you decide.",
@@ -6430,17 +6429,45 @@
     "plannedEmailOff": "The payment request e-mail is switched off, so the request is only added, not e-mailed.",
     "plannedManual": "Balance request: not automatic for your company. Send it with \"Request balance\" when it's time.",
     "preview": {
-      "button": "Preview e-mail",
-      "title": "E-mail for {number}",
-      "request": "Payment request",
-      "reminder": "Reminder",
-      "requestNote": "What the guest gets (or got) with this payment request. Nothing is sent from here.",
-      "reminderNote": "What the guest gets when you tap Send reminder. Nothing is sent from here.",
+      "title": {
+        "request": "Payment request e-mail",
+        "reminder": "Reminder e-mail",
+        "invoice": "Tax invoice e-mail",
+        "received": "Payment received e-mail"
+      },
+      "note": {
+        "request": "What the guest gets (or got) with this payment request. Nothing is sent from here.",
+        "reminder": "What the guest gets when you tap Send reminder. Nothing is sent from here.",
+        "invoice": "What the guest got with the tax invoice PDF attached. Nothing is sent from here.",
+        "received": "What the guest got automatically when the payment was marked received. Nothing is sent from here."
+      },
       "to": "To:",
       "noAddress": "no e-mail address on the booking",
       "loading": "Loading…",
-      "failed": "The preview could not be loaded.",
+      "failed": "The e-mail could not be loaded.",
       "close": "Close"
+    },
+    "emails": {
+      "title": "E-mails to the guest",
+      "request": "Payment request",
+      "reminder": "Reminder",
+      "invoice": "Tax invoice",
+      "emailedOn": "e-mailed {when}",
+      "emailedAuto": "e-mailed automatically {when}",
+      "reminderNotYet": "not sent yet (no automatic reminder: tap Send reminder if it's late)",
+      "invoiceEmailed": "e-mailed {when}",
+      "invoiceSavedOnly": "saved {when}, not e-mailed",
+      "invoiceSelf": "you sent it yourself ({when})",
+      "invoiceUnknown": "saved {when}",
+      "view": "View",
+      "preview": "Preview",
+      "pdf": "PDF",
+      "auto": "Automatic",
+      "manual": "You send it",
+      "received": "Payment received (thank-you)",
+      "receivedAuto": "e-mailed automatically when it was marked received ({when})",
+      "receivedOff": "not e-mailed: the payment received e-mail is switched off (Settings → Guest messages)",
+      "receivedNoAddress": "not e-mailed: the booking has no e-mail address"
     }
   },
   "paymentSettings": {

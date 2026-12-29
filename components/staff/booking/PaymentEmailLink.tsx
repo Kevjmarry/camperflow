@@ -3,16 +3,16 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 
-// Kevin 2026-12-29: "Preview e-mail" on a payment: the request (and, while it's unpaid, the reminder)
-// exactly as the guest gets it, for this booking. Read from /api/staff/payments/[id]/preview; nothing
-// is sent.
+// Kevin 2026-12-29: each e-mail line on a payment ("Payment request", "Reminder", "Tax invoice") has a
+// View link: the e-mail exactly as the guest gets (or got) it, for this booking, built by the sending
+// code (/api/staff/payments/[id]/preview). Nothing is sent from here.
 
 type Mail = { subject: string; text: string; to: string | null }
+export type EmailType = 'request' | 'reminder' | 'invoice' | 'received'
 
-export default function PaymentEmailPreview({ paymentId, number, canRemind }: { paymentId: string; number: string; canRemind: boolean }) {
+export default function PaymentEmailLink({ paymentId, type, label }: { paymentId: string; type: EmailType; label: string }) {
   const t = useTranslations('bookingPayments.preview')
   const [open, setOpen] = useState(false)
-  const [type, setType] = useState<'request' | 'reminder'>('request')
   const [mail, setMail] = useState<Mail | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -20,39 +20,31 @@ export default function PaymentEmailPreview({ paymentId, number, canRemind }: { 
     if (!open) return
     let alive = true
     setMail(null); setFailed(false)
-    void fetch(`/api/staff/payments/${paymentId}/preview${type === 'reminder' ? '?type=reminder' : ''}`, { cache: 'no-store' })
+    void fetch(`/api/staff/payments/${paymentId}/preview?type=${type}`, { cache: 'no-store' })
       .then(async (r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Mail> })
       .then((m) => { if (alive) setMail(m) })
       .catch(() => { if (alive) setFailed(true) })
-    return () => { alive = false }
-  }, [open, type, paymentId])
-
-  useEffect(() => {
-    if (!open) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open])
-
-  const tab = (k: 'request' | 'reminder') => (
-    <button type="button" className={type === k ? 'btn btn-primary' : 'btn'} aria-pressed={type === k} onClick={() => setType(k)}
-      data-testid={`payment-preview-tab-${k}`}>{t(k)}</button>
-  )
+    return () => { alive = false; window.removeEventListener('keydown', onKey) }
+  }, [open, type, paymentId])
 
   return (
     <>
-      <button type="button" className="btn" onClick={() => { setType('request'); setOpen(true) }} data-testid="payment-preview">{t('button')}</button>
+      <button type="button" onClick={() => setOpen(true)} data-testid={`payment-email-view-${type}`}
+        style={{ background: 'none', border: 'none', padding: 0, color: 'rgb(var(--brand))', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>
+        {label}
+      </button>
       {open && (
-        <div role="dialog" aria-modal="true" aria-label={t('title', { number })} data-testid="payment-preview-dialog"
+        <div role="dialog" aria-modal="true" aria-label={t(`title.${type}`)} data-testid="payment-preview-dialog" data-type={type}
           onClick={(e) => { if (e.target === e.currentTarget) setOpen(false) }}
           style={{ position: 'fixed', inset: 0, zIndex: 1000, background: 'rgb(0 0 0 / 0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-          <div className="surface" style={{ width: 'min(640px, 100%)', maxHeight: '90vh', overflowY: 'auto', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+          <div className="surface" style={{ width: 'min(640px, 100%)', maxHeight: '90vh', overflowY: 'auto', padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', textAlign: 'left' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-2)', alignItems: 'baseline', flexWrap: 'wrap' }}>
-              <strong>{t('title', { number })}</strong>
+              <strong>{t(`title.${type}`)}</strong>
               <button type="button" className="btn" onClick={() => setOpen(false)} data-testid="payment-preview-close">{t('close')}</button>
             </div>
-            {canRemind && <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>{tab('request')}{tab('reminder')}</div>}
-            <p className="helper-text" style={{ margin: 0, fontSize: 13 }}>{t(type === 'reminder' ? 'reminderNote' : 'requestNote')}</p>
+            <p className="helper-text" style={{ margin: 0, fontSize: 13 }}>{t(`note.${type}`)}</p>
             {failed && <p role="alert" style={{ margin: 0, color: 'rgb(var(--error))' }}>{t('failed')}</p>}
             {!mail && !failed && <p style={{ margin: 0, fontSize: 13 }}>{t('loading')}</p>}
             {mail && (

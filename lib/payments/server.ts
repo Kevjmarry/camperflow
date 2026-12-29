@@ -361,6 +361,8 @@ export interface PaymentEmailPlan {
   to: string | null
   /** The "payment request" e-mail is switched on in Guest messages. */
   requestEmailOn: boolean
+  /** The automatic "payment received" thank-you e-mail is switched on. */
+  receivedEmailOn: boolean
   /** The balance request CamperFlow sends by itself, if one is still to come. */
   balance:
     | { auto: true; date: string; withDeposit: boolean; ifPaid: boolean }
@@ -369,7 +371,10 @@ export interface PaymentEmailPlan {
 }
 
 export async function paymentEmailPlan(supabase: SupabaseClient, ctx: PaymentContext): Promise<PaymentEmailPlan> {
-  const setting = await loadGuestMessageSetting(supabase, ctx.companyId, 'payment_request', ctx.locale)
+  const [setting, received] = await Promise.all([
+    loadGuestMessageSetting(supabase, ctx.companyId, 'payment_request', ctx.locale),
+    loadGuestMessageSetting(supabase, ctx.companyId, 'payment_received', ctx.locale),
+  ])
   const to = ctx.booking.customer_email || null
   const t = ctx.terms
   let balance: PaymentEmailPlan['balance'] = null
@@ -390,16 +395,23 @@ export async function paymentEmailPlan(supabase: SupabaseClient, ctx: PaymentCon
       }
     }
   }
-  return { to, requestEmailOn: setting.autoSend, balance }
+  return { to, requestEmailOn: setting.autoSend, receivedEmailOn: received.autoSend, balance }
 }
 
-/** A payment e-mail exactly as the guest gets it (the request, or the reminder), built by the sending code. */
+export type PaymentEmailType = 'request' | 'reminder' | 'invoice' | 'received'
+
+/** A payment e-mail exactly as the guest gets it (request, reminder or tax invoice), built by the sending code. */
 export async function paymentEmailPreview(
-  supabase: SupabaseClient, ctx: PaymentContext, p: PaymentRow, origin: string, reminder: boolean,
+  supabase: SupabaseClient, ctx: PaymentContext, p: PaymentRow, origin: string, type: PaymentEmailType,
 ): Promise<{ subject: string; text: string; to: string | null }> {
-  const setting = await loadGuestMessageSetting(supabase, ctx.companyId, reminder ? 'payment_reminder' : 'payment_request', ctx.locale)
+  const key = type === 'reminder' ? 'payment_reminder' : type === 'invoice' ? 'invoice' : type === 'received' ? 'payment_received' : 'payment_request'
+  const setting = await loadGuestMessageSetting(supabase, ctx.companyId, key, ctx.locale)
   const t = await getTranslations({ locale: ctx.locale, namespace: 'paymentEmail' })
-  const { subject, text } = paymentRequestMail(t, ctx, p, origin, { reminder }, ownOf(setting))
+  const { subject, text } = type === 'invoice'
+    ? invoiceMail(t, ctx, p, ownOf(setting))
+    : type === 'received'
+      ? paymentReceivedMail(t, ctx, p, p.paid_amount, ownOf(setting))
+    : paymentRequestMail(t, ctx, p, origin, { reminder: type === 'reminder' }, ownOf(setting))
   return { subject, text, to: ctx.booking.customer_email || null }
 }
 

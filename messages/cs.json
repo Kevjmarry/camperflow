@@ -6422,7 +6422,6 @@
     "notEmailedCash": "Hotovost: neposílá se e-mailem",
     "notEmailedNoAddress": "Neposláno e-mailem: rezervace nemá e-mailovou adresu",
     "notEmailedOff": "Neposláno e-mailem: e-mail se žádostí o platbu je vypnutý (Nastavení → Zprávy hostům)",
-    "noAutoReminder": "žádná automatická připomínka: pokud se zpožďuje, klepněte na Poslat připomínku",
     "plannedBalance": "Žádost o doplatek: CamperFlow ji pošle hostovi automaticky ráno {date}.",
     "plannedBalanceDeposit": "Žádost o doplatek + kauci: CamperFlow ji pošle hostovi automaticky ráno {date}.",
     "plannedIfPaid": "Jen pokud je platba výše do té doby zaplacená; jinak se nic nepošle a rozhodnete vy.",
@@ -6430,17 +6429,45 @@
     "plannedEmailOff": "E-mail se žádostí o platbu je vypnutý, žádost se jen přidá, nepošle se.",
     "plannedManual": "Žádost o doplatek: ve vaší firmě není automatická. Až přijde čas, pošlete ji přes „Vyžádat doplatek“.",
     "preview": {
-      "button": "Náhled e-mailu",
-      "title": "E-mail k {number}",
-      "request": "Žádost o platbu",
-      "reminder": "Připomínka",
-      "requestNote": "Co host dostane (nebo dostal) s touto žádostí o platbu. Odsud se nic neposílá.",
-      "reminderNote": "Co host dostane, když klepnete na Poslat připomínku. Odsud se nic neposílá.",
+      "title": {
+        "request": "E-mail se žádostí o platbu",
+        "reminder": "E-mail s připomínkou",
+        "invoice": "E-mail s daňovým dokladem",
+        "received": "E-mail o přijetí platby"
+      },
+      "note": {
+        "request": "Co host dostane (nebo dostal) s touto žádostí o platbu. Odsud se nic neposílá.",
+        "reminder": "Co host dostane, když klepnete na Poslat připomínku. Odsud se nic neposílá.",
+        "invoice": "Co host dostal s přiloženým daňovým dokladem (PDF). Odsud se nic neposílá.",
+        "received": "Co host dostal automaticky, když byla platba označena jako přijatá. Odsud se nic neposílá."
+      },
       "to": "Komu:",
       "noAddress": "rezervace nemá e-mailovou adresu",
       "loading": "Načítá se…",
-      "failed": "Náhled se nepodařilo načíst.",
+      "failed": "E-mail se nepodařilo načíst.",
       "close": "Zavřít"
+    },
+    "emails": {
+      "title": "E-maily hostovi",
+      "request": "Žádost o platbu",
+      "reminder": "Připomínka",
+      "invoice": "Daňový doklad",
+      "emailedOn": "posláno {when}",
+      "emailedAuto": "posláno automaticky {when}",
+      "reminderNotYet": "zatím neposláno (žádná automatická připomínka: pokud se zpožďuje, klepněte na Poslat připomínku)",
+      "invoiceEmailed": "poslán e-mailem {when}",
+      "invoiceSavedOnly": "uložen {when}, neposlán e-mailem",
+      "invoiceSelf": "poslali jste ho sami ({when})",
+      "invoiceUnknown": "uložen {when}",
+      "view": "Zobrazit",
+      "preview": "Náhled",
+      "pdf": "PDF",
+      "auto": "Automaticky",
+      "manual": "Posíláte vy",
+      "received": "Platba přijata (poděkování)",
+      "receivedAuto": "posláno automaticky po označení platby jako přijaté ({when})",
+      "receivedOff": "neposláno: e-mail o přijetí platby je vypnutý (Nastavení → Zprávy hostům)",
+      "receivedNoAddress": "neposláno: rezervace nemá e-mailovou adresu"
     }
   },
   "paymentSettings": {

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { loadPaymentContext, paymentEmailPreview } from '@/lib/payments/server'
+import { loadPaymentContext, paymentEmailPreview, type PaymentEmailType } from '@/lib/payments/server'
 
-// Kevin 2026-12-29: "Preview e-mail" on a payment shows the request (or ?type=reminder) exactly as
+// Kevin 2026-12-29: the View links on a payment show the request (or ?type=reminder / invoice) exactly as
 // the guest gets it, built by the sending code for this booking. Nothing is sent or stored. Staff
 // of the payment's own company only (RLS reads, plus the company check below).
 
@@ -24,8 +24,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const p = ctx?.payments.find((x) => x.id === id)
   if (!ctx || ctx.companyId !== companyId || !p) return NextResponse.json({ error: 'not_found' }, { status: 404 })
 
-  const reminder = new URL(request.url).searchParams.get('type') === 'reminder'
+  const q = new URL(request.url).searchParams.get('type')
+  const type: PaymentEmailType = q === 'reminder' || q === 'invoice' || q === 'received' ? q : 'request'
   const origin = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/+$/, '')
-  const mail = await paymentEmailPreview(supabase, ctx, p, origin, reminder)
+  const mail = await paymentEmailPreview(supabase, ctx, p, origin, type)
   return NextResponse.json(mail, { headers: { 'Cache-Control': 'no-store' } })
 }

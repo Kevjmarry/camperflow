@@ -133,7 +133,7 @@ test('booking page: every payments button works and matches the other buttons', 
   await expect(box.getByTestId('payments-msg')).toHaveText('Reminder sent.', { timeout: 15_000 });
   // Kevin 2026-12-28: each request says what went to the guest; 'Cancel request' is 'Withdraw request'.
   await expect(first.getByTestId('payment-sent')).toBeVisible();
-  await expect(first.getByTestId('payment-sent')).toContainText(/E-mailed|Not e-mailed/);
+  await expect(first.getByTestId('payment-sent')).toContainText(/e-mailed/i);
   await expect(first.getByTestId('payment-cancel')).toHaveText('Withdraw request');
 
   // Balance on demand appears once a first request exists.
@@ -156,26 +156,34 @@ test('booking page: payment e-mails explained, automatic balance date shown, e-m
   await expect(first).toHaveAttribute('data-status', 'requested', { timeout: 30_000 });
   // The test booking has no e-mail address (yet).
   await expect(first.getByTestId('payment-sent')).toContainText('the booking has no e-mail address');
-  await expect(first.getByTestId('payment-sent')).toContainText('no automatic reminder');
+  await expect(first.getByTestId('payment-email-reminder')).toContainText('no automatic reminder');
+  // Each e-mail says whether CamperFlow sends it by itself or you do.
+  await expect(first.getByTestId('payment-sent').getByTestId('email-kind')).toHaveText('You send it');
+  await expect(first.getByTestId('payment-email-reminder').getByTestId('email-kind')).toHaveText('You send it');
   await expect(box.locator('[data-testid="payment-row"][data-kind="custom"]').getByTestId('payment-sent')).toContainText('Cash: not e-mailed');
 
   // Automatic balance is on (beforeAll) and the first payment is unpaid: the date and the condition.
   const planned = box.getByTestId('payments-planned');
   await expect(planned).toHaveAttribute('data-auto', '1', { timeout: 20_000 });
+  await expect(planned.getByTestId('email-kind')).toHaveText('Automatic');
   await expect(planned).toContainText('automatically on the morning of');
   await expect(planned).toContainText('Only if the payment above is paid by then');
   await expect(planned).toContainText('no e-mail address yet');
 
-  // Preview: the request, then the reminder; nothing is sent.
-  await first.getByTestId('payment-preview').click();
+  // Each e-mail line has its own link: the request, then the reminder; nothing is sent.
+  await expect(first.getByTestId('payment-emails')).toContainText('E-mails to the guest');
+  await first.getByTestId('payment-email-view-request').click();
   const dialog = page.getByTestId('payment-preview-dialog');
+  await expect(dialog).toHaveAttribute('data-type', 'request');
   await expect(dialog.getByTestId('payment-preview-subject')).toContainText(await first.getAttribute('data-number') as string, { timeout: 20_000 });
   await expect(dialog.getByTestId('payment-preview-text')).not.toBeEmpty();
   await fitsWidth(page, dialog.locator('button, strong, pre'));
   await shot(page, dialog, 'booking payments – e-mail preview');
-  await dialog.getByTestId('payment-preview-tab-reminder').click();
-  await expect(dialog.getByTestId('payment-preview-subject')).toContainText('Payment reminder', { timeout: 20_000 });
   await dialog.getByTestId('payment-preview-close').click();
+  await expect(dialog).toHaveCount(0);
+  await first.getByTestId('payment-email-view-reminder').click();
+  await expect(dialog.getByTestId('payment-preview-subject')).toContainText('Payment reminder', { timeout: 20_000 });
+  await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   const { data } = await db.from('booking_payments').select('reminder_count').eq('booking_id', tb.bookingId).eq('kind', 'first').single();
   expect(data?.reminder_count ?? 0).toBeLessThanOrEqual(1); // the earlier test's one reminder; the preview sent none
@@ -193,6 +201,13 @@ test('booking page: tax invoice explains itself, and e-mailing the uploaded PDF 
   await cash.getByTestId('payment-received').click();
   await box.getByTestId('payment-save').click();
   await expect(cash).toHaveAttribute('data-status', 'paid', { timeout: 20_000 });
+  // The thank-you e-mail went automatically when it was marked received.
+  const thanks = cash.getByTestId('payment-email-received');
+  await expect(thanks).toHaveAttribute('data-state', 'auto');
+  await expect(thanks.getByTestId('email-kind')).toHaveText('Automatic');
+  await thanks.getByTestId('payment-email-view-received').click();
+  await expect(page.getByTestId('payment-preview-dialog').getByTestId('payment-preview-subject')).toContainText('Payment received', { timeout: 20_000 });
+  await page.getByTestId('payment-preview-close').click();
 
   const inv = cash.getByTestId('payment-invoice');
   await expect(inv.getByTestId('payment-invoice-why')).toContainText("CamperFlow doesn't issue it");
@@ -211,8 +226,14 @@ test('booking page: tax invoice explains itself, and e-mailing the uploaded PDF 
   const { data } = await db.from('booking_payments').select('invoice_status, invoice_path').eq('booking_id', tb.bookingId).eq('kind', 'custom').single();
   expect(data?.invoice_status).toBe('sent');
   expect(data?.invoice_path).toContain('tax-invoice-');
-  if (data?.invoice_path) await db.storage.from('booking-documents').remove([data.invoice_path as string]);
   await expect(cash.getByTestId('payment-invoice')).toHaveCount(0);
+  // The e-mail list says it was saved and not e-mailed, with the PDF.
+  const line = cash.getByTestId('payment-email-invoice');
+  await expect(line).toHaveAttribute('data-state', 'saved');
+  await expect(line).toContainText('not e-mailed');
+  await expect(line.getByTestId('payment-invoice-pdf')).toBeVisible();
+  await expect(line.getByTestId('payment-email-view-invoice')).toHaveCount(0);
+  if (data?.invoice_path) await db.storage.from('booking-documents').remove([data.invoice_path as string]);
 });
 
 // ── Guest page ──────────────────────────────────────────────────────────────

@@ -8,7 +8,7 @@ import { formatMoney } from '@/lib/booking/pricing'
 import { useBookingKmTerms } from '@/components/staff/booking/KmSummary'
 import { useConfirm } from "@/components/ui/useConfirm";
 import { PaymentQrButton, isOpenTransfer, type QrBank } from '@/components/staff/booking/PaymentQr'
-import PaymentEmailPreview from '@/components/staff/booking/PaymentEmailPreview'
+import PaymentEmailLink from '@/components/staff/booking/PaymentEmailLink'
 import type { PaymentEmailPlan } from '@/lib/payments/server'
 
 // Guest payments (migrations 161/162): the payment requests (pro formas) of one booking.
@@ -23,8 +23,12 @@ interface Pay {
   id: string; number: string; kind: string; method: string; amount: number; paid_amount: number; currency: string
   due_date: string | null; status: string; invoice_status: string; invoice_path: string | null
   refund_status: string | null; refunded_amount: number | null; emailed_at: string | null; reminded_at: string | null; reminder_count: number
-  note: string | null; created_by: string | null; created_at: string
+  note: string | null; created_by: string | null; created_at: string; paid_at: string | null
+  invoice_sent_at: string | null; invoice_emailed_at?: string | null
 }
+
+// Migration 234 records whether the tax invoice PDF was e-mailed; for older rows it isn't known.
+const INVOICE_EMAIL_RECORDED_FROM = '2026-12-29T12:00:00Z'
 
 const box: React.CSSProperties = { padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }
 const muted: React.CSSProperties = { fontSize: 13, color: 'rgb(var(--muted))', margin: 0 }
@@ -114,6 +118,18 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
     const made = Date.parse(p.created_at)
     return pays.find((o) => o.id !== p.id && o.emailed_at && o.status !== 'cancelled' && Math.abs(Date.parse(o.emailed_at) - made) < 120_000) ?? null
   }
+  /** Kevin 2026-12-29: every e-mail line says whether CamperFlow sends it by itself or you do. */
+  const kindTag = (auto: boolean) => (
+    <span data-testid="email-kind" data-auto={auto ? '1' : '0'} style={{ fontSize: 11, fontWeight: 600, padding: '1px 6px', borderRadius: 9999, whiteSpace: 'nowrap',
+      background: auto ? 'rgb(var(--success) / 0.12)' : 'rgb(var(--muted) / 0.12)', color: 'rgb(var(--text))' }}>{auto ? t('emails.auto') : t('emails.manual')}</span>
+  )
+  /** The uploaded tax invoice PDF (booking-documents, own company: storage rules 107). */
+  const openPdf = async (path: string) => {
+    const w = window.open('', '_blank')
+    const { data } = await supabase.storage.from('booking-documents').createSignedUrl(path, 300)
+    if (data?.signedUrl && w) w.location.href = data.signedUrl
+    else { w?.close(); setMsg({ kind: 'error', text: t('errors.failed') }) }
+  }
   const notEmailedText = (p: Pay) =>
     p.method === 'cash' ? t('notEmailedCash')
       : !guest.email ? t('notEmailedNoAddress')
@@ -190,6 +206,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
       {/* Kevin 2026-12-29: the balance request CamperFlow sends by itself, and when. */}
       {plan?.balance && !cancelledBooking && (
         <p style={{ ...muted, color: 'rgb(var(--text))' }} data-testid="payments-planned" data-auto={plan.balance.auto ? '1' : '0'}>
+          {kindTag(plan.balance.auto)}{' '}
           {plan.balance.auto
             ? t(plan.balance.withDeposit ? 'plannedBalanceDeposit' : 'plannedBalance', { date: dayText(plan.balance.date) })
               + (plan.balance.ifPaid ? ` ${t('plannedIfPaid')}` : '')
@@ -221,17 +238,52 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   : ` · ${t('refunded')}`
                 : ''}
             </p>
-            {/* Kevin 2026-12-28/29: what went to the guest, when, by whom, and why not; reminders are a button. */}
+            {/* Kevin 2026-12-28/29: every e-mail this payment sent (or will send), one line each, with a View link. */}
             {p.kind !== 'voucher' && (
-              <p style={muted} data-testid="payment-sent" data-state={p.emailed_at ? (p.created_by ? 'sent' : 'auto') : sentWith(p) ? 'with' : 'not'}>
-                {p.emailed_at
-                  ? t(p.created_by ? 'sentOn' : 'sentAuto', { when: when(p.emailed_at) })
-                  : sentWith(p)
-                    ? t('sentWith', { number: sentWith(p)!.number })
-                    : notEmailedText(p)}
-                {p.reminder_count > 0 && p.reminded_at ? ` · ${t('remindedOn', { count: p.reminder_count, when: when(p.reminded_at) })}` : ''}
-                {isOpen && p.method !== 'cash' && !cancelledBooking ? ` · ${t('noAutoReminder')}` : ''}
-              </p>
+              <div data-testid="payment-emails" style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <span style={{ ...muted, fontWeight: 600 }}>{t('emails.title')}</span>
+                <p style={muted} data-testid="payment-sent" data-state={p.emailed_at ? (p.created_by ? 'sent' : 'auto') : sentWith(p) ? 'with' : 'not'}>
+                  {t('emails.request')} {kindTag(!p.created_by)} · {p.emailed_at
+                    ? t(p.created_by ? 'emails.emailedOn' : 'emails.emailedAuto', { when: when(p.emailed_at) })
+                    : sentWith(p)
+                      ? t('sentWith', { number: sentWith(p)!.number })
+                      : notEmailedText(p)}
+                  {p.method !== 'cash' && <>{' · '}<PaymentEmailLink paymentId={p.id} type="request" label={p.emailed_at || sentWith(p) ? t('emails.view') : t('emails.preview')} /></>}
+                </p>
+                {p.paid_amount > 0 && p.paid_at && (
+                  <p style={muted} data-testid="payment-email-received" data-state={guest.email && plan?.receivedEmailOn !== false ? 'auto' : 'not'}>
+                    {t('emails.received')} {kindTag(true)} · {!guest.email
+                      ? t('emails.receivedNoAddress')
+                      : plan?.receivedEmailOn === false
+                        ? t('emails.receivedOff')
+                        : t('emails.receivedAuto', { when: when(p.paid_at) })}
+                    {guest.email && plan?.receivedEmailOn !== false && <>{' · '}<PaymentEmailLink paymentId={p.id} type="received" label={t('emails.view')} /></>}
+                  </p>
+                )}
+                {p.method !== 'cash' && (p.reminder_count > 0 || (isOpen && !cancelledBooking)) && (
+                  <p style={muted} data-testid="payment-email-reminder" data-state={p.reminder_count > 0 ? 'sent' : 'not'}>
+                    {t('emails.reminder')} {kindTag(false)} · {p.reminder_count > 0 && p.reminded_at
+                      ? t('remindedOn', { count: p.reminder_count, when: when(p.reminded_at) })
+                      : t('emails.reminderNotYet')}
+                    {' · '}<PaymentEmailLink paymentId={p.id} type="reminder" label={p.reminder_count > 0 ? t('emails.view') : t('emails.preview')} />
+                  </p>
+                )}
+                {p.kind !== 'deposit' && p.invoice_status === 'sent' && (
+                  <p style={muted} data-testid="payment-email-invoice"
+                    data-state={p.invoice_emailed_at ? 'emailed' : !p.invoice_path ? 'self' : (p.invoice_sent_at ?? '') < INVOICE_EMAIL_RECORDED_FROM ? 'unknown' : 'saved'}>
+                    {t('emails.invoice')} {kindTag(false)} · {p.invoice_emailed_at
+                      ? t('emails.invoiceEmailed', { when: when(p.invoice_emailed_at) })
+                      : !p.invoice_path
+                        ? t('emails.invoiceSelf', { when: p.invoice_sent_at ? when(p.invoice_sent_at) : '–' })
+                        : (p.invoice_sent_at ?? '') < INVOICE_EMAIL_RECORDED_FROM
+                          ? t('emails.invoiceUnknown', { when: p.invoice_sent_at ? when(p.invoice_sent_at) : '–' })
+                          : t('emails.invoiceSavedOnly', { when: p.invoice_sent_at ? when(p.invoice_sent_at) : '–' })}
+                    {p.invoice_emailed_at && <>{' · '}<PaymentEmailLink paymentId={p.id} type="invoice" label={t('emails.view')} /></>}
+                    {p.invoice_path && <>{' · '}<button type="button" onClick={() => void openPdf(p.invoice_path!)} data-testid="payment-invoice-pdf"
+                      style={{ background: 'none', border: 'none', padding: 0, color: 'rgb(var(--brand))', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t('emails.pdf')}</button></>}
+                  </p>
+                )}
+              </div>
             )}
             {overdue && (
               <p role="alert" data-testid="payment-overdue" style={{ ...muted, color: 'rgb(var(--danger))' }}>
@@ -282,9 +334,6 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                 )}
                 {bank && bookingNumber && !cancelledBooking && isOpenTransfer(p) && (
                   <PaymentQrButton payment={p} bank={bank} bookingNumber={bookingNumber} />
-                )}
-                {p.kind !== 'voucher' && p.method !== 'cash' && (
-                  <PaymentEmailPreview paymentId={p.id} number={p.number} canRemind={isOpen && !cancelledBooking} />
                 )}
                 {canManage && isOpen && !cancelledBooking && p.method !== 'cash' && (
                   <button type="button" className={p.reminder_count > 0 ? 'btn btn-secondary' : 'btn'} disabled={busy} data-reminded={p.reminder_count > 0 ? '1' : '0'}

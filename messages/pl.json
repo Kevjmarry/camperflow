@@ -6422,7 +6422,6 @@
     "notEmailedCash": "Gotówka: bez e-maila",
     "notEmailedNoAddress": "Nie wysłano e-mailem: rezerwacja nie ma adresu e-mail",
     "notEmailedOff": "Nie wysłano e-mailem: e-mail z prośbą o płatność jest wyłączony (Ustawienia → Wiadomości dla gości)",
-    "noAutoReminder": "brak automatycznego przypomnienia: jeśli się spóźnia, stuknij Wyślij przypomnienie",
     "plannedBalance": "Prośba o dopłatę: CamperFlow wyśle ją gościowi automatycznie rano {date}.",
     "plannedBalanceDeposit": "Prośba o dopłatę + kaucję: CamperFlow wyśle ją gościowi automatycznie rano {date}.",
     "plannedIfPaid": "Tylko jeśli płatność powyżej zostanie do tego czasu opłacona; inaczej nic nie wyjdzie i decydujesz Ty.",
@@ -6430,17 +6429,45 @@
     "plannedEmailOff": "E-mail z prośbą o płatność jest wyłączony, więc prośba zostanie tylko dodana, nie wysłana.",
     "plannedManual": "Prośba o dopłatę: w Twojej firmie nie jest automatyczna. Wyślij ją w odpowiednim czasie przez „Poproś o dopłatę”.",
     "preview": {
-      "button": "Podgląd e-maila",
-      "title": "E-mail do {number}",
-      "request": "Prośba o płatność",
-      "reminder": "Przypomnienie",
-      "requestNote": "Co gość dostaje (lub dostał) z tą prośbą o płatność. Stąd nic nie jest wysyłane.",
-      "reminderNote": "Co gość dostaje, gdy stukniesz Wyślij przypomnienie. Stąd nic nie jest wysyłane.",
+      "title": {
+        "request": "E-mail z prośbą o płatność",
+        "reminder": "E-mail z przypomnieniem",
+        "invoice": "E-mail z fakturą",
+        "received": "E-mail o otrzymaniu płatności"
+      },
+      "note": {
+        "request": "Co gość dostaje (lub dostał) z tą prośbą o płatność. Stąd nic nie jest wysyłane.",
+        "reminder": "Co gość dostaje, gdy stukniesz Wyślij przypomnienie. Stąd nic nie jest wysyłane.",
+        "invoice": "Co gość dostał z załączoną fakturą (PDF). Stąd nic nie jest wysyłane.",
+        "received": "Co gość dostał automatycznie po oznaczeniu płatności jako otrzymanej. Stąd nic nie jest wysyłane."
+      },
       "to": "Do:",
       "noAddress": "brak adresu e-mail w rezerwacji",
       "loading": "Ładowanie…",
-      "failed": "Nie udało się wczytać podglądu.",
+      "failed": "Nie udało się wczytać e-maila.",
       "close": "Zamknij"
+    },
+    "emails": {
+      "title": "E-maile do gościa",
+      "request": "Prośba o płatność",
+      "reminder": "Przypomnienie",
+      "invoice": "Faktura VAT",
+      "emailedOn": "wysłano {when}",
+      "emailedAuto": "wysłano automatycznie {when}",
+      "reminderNotYet": "jeszcze nie wysłano (brak automatycznego przypomnienia: jeśli się spóźnia, stuknij Wyślij przypomnienie)",
+      "invoiceEmailed": "wysłana e-mailem {when}",
+      "invoiceSavedOnly": "zapisana {when}, nie wysłana e-mailem",
+      "invoiceSelf": "wysłałeś/aś ją sam/a ({when})",
+      "invoiceUnknown": "zapisana {when}",
+      "view": "Zobacz",
+      "preview": "Podgląd",
+      "pdf": "PDF",
+      "auto": "Automatycznie",
+      "manual": "Wysyłasz Ty",
+      "received": "Płatność otrzymana (podziękowanie)",
+      "receivedAuto": "wysłano automatycznie po oznaczeniu płatności jako otrzymanej ({when})",
+      "receivedOff": "nie wysłano: e-mail o otrzymaniu płatności jest wyłączony (Ustawienia → Wiadomości dla gości)",
+      "receivedNoAddress": "nie wysłano: rezerwacja nie ma adresu e-mail"
     }
   },
   "paymentSettings": {
