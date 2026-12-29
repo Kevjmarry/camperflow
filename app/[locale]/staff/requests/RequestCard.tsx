@@ -13,6 +13,7 @@ import WhatsAppLink from "@/components/WhatsAppLink";
 import { whatsappLink } from "@/lib/customers/whatsapp";
 import { REQUESTS_CHANGED } from "@/components/staff/usePendingRequestCount";
 import { addressLine } from "@/lib/address/lookup";
+import { hint } from '@/lib/ui/hint'
 
 // Booking system PR 6: one booking request on the staff Requests page.
 
@@ -104,6 +105,7 @@ const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date
 
 export default function RequestCard({ req, locale, isAdmin, vehicleName, extraName, pricing, currency, onDone, flagged, family, stay }: Props) {
   const t = useTranslations("staffRequests");
+  const th = useTranslations('hints')
   const [confirmDialog, askConfirm] = useConfirm();
   const src = sourceLabel(req.attribution);
 
@@ -393,7 +395,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
                 {t("askDeposit")}
               </label>
             )}
-            <button type="button" className="btn btn-primary" data-testid="confirm-request" disabled={busy || !!flagged} title={flagged ? t("blockedNoApprove") : undefined} onClick={() => act("confirm")}>
+            <button type="button" className="btn btn-primary" data-testid="confirm-request" {...hint(th('requestConfirm'))} disabled={busy || !!flagged} title={flagged ? t("blockedNoApprove") : undefined} onClick={() => act("confirm")}>
               {t("confirm.button")}
             </button>
           </div>
@@ -402,7 +404,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
               <label htmlFor={`reason-${req.id}`} className="label">{t("decline.reason")}</label>
               <input id={`reason-${req.id}`} data-testid="decline-reason" className="input" value={reason} onChange={(e) => setReason(e.target.value)} disabled={busy} />
             </div>
-            <button type="button" className="btn btn-secondary" data-testid="decline-request" disabled={busy} onClick={() => act("decline")}>
+            <button type="button" className="btn btn-secondary" data-testid="decline-request" {...hint(th('requestDecline'))} disabled={busy} onClick={() => act("decline")}>
               {t("decline.button")}
             </button>
           </div>

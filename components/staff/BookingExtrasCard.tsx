@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { formatMoney, localName, type I18n } from '@/lib/booking/pricing'
 import { ruleProblems } from '@/lib/booking/extraRules'
 import ExtraApprovals from './ExtraApprovals'
+import { hint } from '@/lib/ui/hint'
 
 // Extras phase 3 (migration 114): the booking's booked package, extras and fees, saved as a price
 // snapshot. Staff change passengers, package and extra quantities; only changed lines are priced
@@ -66,6 +67,7 @@ const muted: React.CSSProperties = { fontSize: 13, color: 'rgb(var(--muted))', m
  *  say when it's ready for handover); follows the page until staff open or close it themselves. */
 export default function BookingExtrasCard({ bookingId, defaultOpen = true }: { bookingId: string; defaultOpen?: boolean }) {
   const t = useTranslations('bookingExtras')
+  const th = useTranslations('hints')
   const [openState, setOpenState] = useState<boolean | null>(null)
   const open = openState ?? defaultOpen
   const lang = useLocale()
@@ -236,12 +238,12 @@ export default function BookingExtrasCard({ bookingId, defaultOpen = true }: { b
               )}
               {data.canOverride && ovLine !== l.id && (
                 <div style={row}>
-                  <button type="button" className="btn btn-secondary" data-testid="bx-override-open" disabled={busy}
+                  <button type="button" className="btn btn-secondary" data-testid="bx-override-open" {...hint(th('extraPrice'))} disabled={busy}
                     onClick={() => { setOvLine(l.id); setOvAmount(String(l.override_amount ?? l.calculated_amount)); setOvReason(l.override_reason ?? '') }}>
                     {t('override.open')}
                   </button>
                   {l.override_amount != null && (
-                    <button type="button" className="btn btn-secondary" data-testid="bx-override-remove" disabled={busy}
+                    <button type="button" className="btn btn-secondary" data-testid="bx-override-remove" {...hint(th('extraPriceRemove'))} disabled={busy}
                       onClick={() => saveOverride(l.id, null)}>{t('override.remove')}</button>
                   )}
                 </div>
@@ -375,7 +377,7 @@ export default function BookingExtrasCard({ bookingId, defaultOpen = true }: { b
               <label style={{ ...label, flex: '1 1 220px' }}>{t('equipment.overrideReason')}
                 <input type="text" maxLength={500} className="input" data-testid="bx-eq-reason" value={eqReason} onChange={(e) => setEqReason(e.target.value)} />
               </label>
-              <button type="button" className="btn btn-secondary" data-testid="bx-eq-override" disabled={busy || eqReason.trim().length < 5}
+              <button type="button" className="btn btn-secondary" data-testid="bx-eq-override" {...hint(th('equipmentAnyway'))} disabled={busy || eqReason.trim().length < 5}
                 onClick={() => save(eqReason)}>{t('equipment.saveAnyway')}</button>
             </div>
           )}

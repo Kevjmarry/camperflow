@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 
 // Kevin #1: staff can put the Operations tiles in the order they like ("Arrange tiles": ↑/↓ on
 // phones, drag on desktop). Getting started is not a tile: it stays on top. The order is kept per
@@ -14,6 +15,7 @@ const key = (companyId: string) => `camperflow:ops-order:${companyId}`
 
 export default function OpsTileOrder({ companyId, tiles, children }: { companyId: string; tiles: OpsTile[]; children: ReactNode }) {
   const t = useTranslations('staff.operations.arrange')
+  const th = useTranslations('hints')
   const [order, setOrder] = useState<string[] | null>(null)
   const [open, setOpen] = useState(false)
   const [dragId, setDragId] = useState<string | null>(null)
@@ -64,7 +66,7 @@ export default function OpsTileOrder({ companyId, tiles, children }: { companyId
         <style>{current.map((id, i) => `.ops-tiles.ops-tiles-custom > #${id} { order: ${i} !important; }`).join('\n')}</style>
       )}
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: open ? 'var(--space-3)' : 0 }}>
-        <button type="button" className={open ? 'btn btn-primary' : 'btn btn-secondary'} data-testid="ops-arrange"
+        <button type="button" className={open ? 'btn btn-primary' : 'btn btn-secondary'} data-testid="ops-arrange" {...hint(th('arrange'))}
           aria-expanded={open} onClick={() => setOpen((o) => !o)} style={small}>
           {open ? t('done') : t('open')}
         </button>

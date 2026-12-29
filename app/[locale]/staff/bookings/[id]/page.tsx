@@ -43,6 +43,7 @@ import { balanceAutoState, balanceSendDay, type BalanceAutoState } from "@/lib/p
 import WhatsAppLink from "@/components/WhatsAppLink";
 import { findBlockOverlap, type BlockOverlap } from "@/lib/booking/vehicleBlockOverlap";
 import BlockOverlapWarning from "@/components/staff/BlockOverlapWarning";
+import { hint } from '@/lib/ui/hint'
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -170,6 +171,7 @@ function GuestAccessBlock({
 }) {
   const guestUrl = `https://app.camperflow.io/${guestLocale}/guest?code=${bookingNumber}&token=${guestAccessToken}`;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const th = useTranslations('hints')
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -280,7 +282,7 @@ function GuestAccessBlock({
               >
                 {bookingNumber}
               </code>
-              <button onClick={() => copy(bookingNumber, setCopiedCode)} style={chipBtn(copiedCode)}>
+              <button {...hint(th('copyCode'))} onClick={() => copy(bookingNumber, setCopiedCode)} style={chipBtn(copiedCode)}>
                 {copiedCode ? t("guestAccess.copied") : t("guestAccess.copy")}
               </button>
             </div>
@@ -306,7 +308,7 @@ function GuestAccessBlock({
               {guestUrl}
             </div>
             <div>
-              <button onClick={() => copy(guestUrl, setCopiedLink)} style={chipBtn(copiedLink)}>
+              <button {...hint(th('copyLink'))} onClick={() => copy(guestUrl, setCopiedLink)} style={chipBtn(copiedLink)}>
                 {copiedLink ? t("guestAccess.copied") : t("guestAccess.copyLink")}
               </button>
             </div>
@@ -328,14 +330,14 @@ function GuestAccessBlock({
         >
           <canvas ref={canvasRef} style={{ display: "block" }} />
           <div style={{ display: "flex", gap: "var(--space-2)", width: "100%", marginTop: "var(--space-1)" }}>
-            <button
+            <button {...hint(th('downloadQr'))}
               className="btn btn-secondary"
               onClick={downloadPng}
               style={{ flex: 1, fontSize: "12px", padding: "5px 8px", minHeight: "unset" }}
             >
               {t("guestAccess.downloadQr")}
             </button>
-            <button
+            <button {...hint(th('share'))}
               className="btn btn-secondary"
               onClick={share}
               style={{ flex: 1, fontSize: "12px", padding: "5px 8px", minHeight: "unset" }}
@@ -357,6 +359,7 @@ export default function BookingDetailPage() {
   const { locale, id } = useParams<{ locale: string; id: string }>();
   const router = useRouter();
   const t = useTranslations("bookingDetail");
+  const th = useTranslations('hints')
   const [confirmDialog, askConfirm] = useConfirm();
   const supabase = createClient();
 
@@ -2024,7 +2027,7 @@ export default function BookingDetailPage() {
                     <div data-testid="pay-in-full-hint" style={{ marginTop: 'var(--space-2)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-2)', fontSize: '13px', color: 'rgb(var(--text))' }}>
                       <span>{t("operations.payInFull.hint", { days: bookedDaysBefore ?? 0 })}</span>
                       {staffMeta.payment_plan !== 'full' && (
-                        <button type="button" className="btn btn-secondary" data-testid="pay-in-full-set" style={{ fontSize: '13px', padding: '4px 10px' }}
+                        <button type="button" className="btn btn-secondary" data-testid="pay-in-full-set" {...hint(th('payInFull'))} style={{ fontSize: '13px', padding: '4px 10px' }}
                           onClick={() => setStaffMeta(prev => ({ ...prev, payment_plan: 'full' }))}>
                           {t("operations.payInFull.setFull")}
                         </button>
@@ -2367,7 +2370,7 @@ export default function BookingDetailPage() {
               <button
                 type="button"
                 onClick={handleDelete}
-                data-testid="booking-delete"
+                data-testid="booking-delete" {...hint(th('deleteBooking'))}
                 className="btn btn-secondary"
                 disabled={saving}
                 style={{
@@ -2399,7 +2402,7 @@ export default function BookingDetailPage() {
               </a>
 
               {booking.status === 'on_rent' && (
-                <button
+                <button {...hint(th('revert'))}
                   type="button"
                   onClick={() => { setRevertError(""); setRevertModalOpen(true); }}
                   className="btn btn-secondary"

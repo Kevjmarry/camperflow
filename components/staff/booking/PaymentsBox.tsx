@@ -10,6 +10,7 @@ import { useConfirm } from "@/components/ui/useConfirm";
 import { PaymentQrButton, isOpenTransfer, type QrBank } from '@/components/staff/booking/PaymentQr'
 import PaymentEmailLink from '@/components/staff/booking/PaymentEmailLink'
 import type { PaymentEmailPlan } from '@/lib/payments/server'
+import { hint } from '@/lib/ui/hint'
 
 // Guest payments (migrations 161/162): the payment requests (pro formas) of one booking.
 // Reads under RLS (own company); every change goes through /api/staff/payments, which calls the
@@ -41,6 +42,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   preload?: { settings: Record<string, unknown>; bookingNumber: string | null }
 }) {
   const t = useTranslations('bookingPayments')
+  const th = useTranslations('hints')
   const [confirmDialog, askConfirm] = useConfirm()
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
@@ -362,7 +364,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
               <div style={row}>
                 {isOpen && !cancelledBooking && (
                   <button type="button" className="btn btn-primary" disabled={busy} onClick={() => startForm(p, 'received')}
-                    data-testid="payment-received">{p.method === 'cash' ? t('receivedCash') : t('received')}</button>
+                    data-testid="payment-received" {...hint(th('received'))}>{p.method === 'cash' ? t('receivedCash') : t('received')}</button>
                 )}
                 {bank && bookingNumber && !cancelledBooking && isOpenTransfer(p) && (
                   <PaymentQrButton payment={p} bank={bank} bookingNumber={bookingNumber} />
@@ -372,21 +374,21 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                     onClick={async () => {
                       if (await okToSend(t('confirmRemind', { number: p.number, amount: money(p.amount - p.paid_amount, p.currency), due: p.due_date ?? '–' }))) void act(p, 'resend', {}, 'reminderSent')
                     }}
-                    data-testid="payment-remind">{p.reminder_count > 0 ? t('remindAgain') : t('remind')}</button>
+                    data-testid="payment-remind" {...hint(th('remind'))}>{p.reminder_count > 0 ? t('remindAgain') : t('remind')}</button>
                 )}
                 {canManage && p.status === 'requested' && p.paid_amount === 0 && (
                   <button type="button" className="btn" disabled={busy} onClick={() => startForm(p, 'edit')}
-                    data-testid="payment-edit">{overdue ? t('moreTime') : t('edit')}</button>
+                    data-testid="payment-edit" {...hint(th(overdue ? 'moreTime' : 'edit'))}>{overdue ? t('moreTime') : t('edit')}</button>
                 )}
                 {canManage && p.status === 'requested' && p.paid_amount === 0 && (
                   <button type="button" className="btn" disabled={busy}
                     onClick={async () => { if (await askConfirm(t('withdrawConfirm', { number: p.number, amount: money(p.amount, p.currency) }), { danger: true })) void act(p, 'cancel', {}, 'cancelled') }}
-                    data-testid="payment-cancel">{t('withdraw')}</button>
+                    data-testid="payment-cancel" {...hint(th('withdraw'))}>{t('withdraw')}</button>
                 )}
                 {canManage && p.kind === 'voucher' && p.status === 'paid' && p.invoice_status !== 'sent' && (
                   <button type="button" className="btn" disabled={busy}
                     onClick={async () => { if (await askConfirm(t('releaseConfirm', { number: p.note ?? p.number }))) void act(p, 'release_voucher', {}, 'voucherReleased') }}
-                    data-testid="payment-voucher-release">{t('releaseVoucher')}</button>
+                    data-testid="payment-voucher-release" {...hint(th('releaseVoucher'))}>{t('releaseVoucher')}</button>
                 )}
                 {canManage && p.kind !== 'deposit' && p.paid_amount > 0 && p.invoice_status !== 'sent' && (p.kind !== 'voucher' || p.invoice_status === 'to_send') && (
                   <div data-testid="payment-invoice" style={{ flexBasis: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
@@ -404,7 +406,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                           <span style={{ fontSize: 13, color: 'rgb(var(--text-secondary))' }} data-testid="payment-invoice-noemail">{t('invoiceNoEmail')}</span>
                         )}
                         <div style={row}>
-                          <button type="button" className="btn btn-primary" disabled={busy} data-testid="payment-invoice-save"
+                          <button type="button" className="btn btn-primary" disabled={busy} data-testid="payment-invoice-save" {...hint(th('invoiceSave'))}
                             onClick={() => void uploadInvoice(p, invoiceFile.file, invoiceSend && !!guest.email)}>{t('invoiceSave')}</button>
                           <button type="button" className="btn" disabled={busy} onClick={() => setInvoiceFile(null)} data-testid="payment-invoice-cancel">{t('invoiceCancel')}</button>
                         </div>
@@ -417,7 +419,7 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { setInvoiceSend(true); setInvoiceFile({ id: p.id, file: f }) } }} />
                         </label>
                         <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'invoice_sent', {}, 'invoiceMarkedSent')}
-                          data-testid="payment-invoice-sent">{t('markInvoiceSent')}</button>
+                          data-testid="payment-invoice-sent" {...hint(th('invoiceSent'))}>{t('markInvoiceSent')}</button>
                       </div>
                     )}
                   </div>
@@ -425,14 +427,14 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                 {/* Audit 2026-12-27: a card payment made twice (230) waits for a refund too. */}
                 {canManage && p.kind !== 'deposit' && p.refund_status === 'to_refund' && p.paid_amount > 0 && (
                   <button type="button" className="btn" disabled={busy} onClick={() => startForm(p, 'refund')}
-                    data-testid="payment-refunded">{t('markRefunded')}</button>
+                    data-testid="payment-refunded" {...hint(th('refunded'))}>{t('markRefunded')}</button>
                 )}
                 {canManage && p.kind === 'deposit' && p.paid_amount > 0 && p.refund_status !== 'refunded' && (
                   p.refund_status === 'to_refund'
                     ? <button type="button" className="btn" disabled={busy} onClick={() => startForm(p, 'refund')}
-                        data-testid="payment-refunded">{t('markRefunded')}</button>
+                        data-testid="payment-refunded" {...hint(th('refunded'))}>{t('markRefunded')}</button>
                     : <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'refund_due', {}, 'saved')}
-                        data-testid="payment-refund-due">{t('markRefundDue')}</button>
+                        data-testid="payment-refund-due" {...hint(th('refundDue'))}>{t('markRefundDue')}</button>
                 )}
               </div>
             )}
@@ -443,19 +445,19 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
       {canManage && (enabled || vouchersOn) && !cancelledBooking && (
         <div style={{ ...row, borderTop: live.length ? '1px solid rgb(var(--border))' : undefined, paddingTop: live.length ? 'var(--space-3)' : 0 }}>
           {enabled && !anyRequest && (
-            <button type="button" className="btn btn-primary" disabled={busy} data-testid="payments-request-first"
+            <button type="button" className="btn btn-primary" disabled={busy} data-testid="payments-request-first" {...hint(th('requestFirst'))}
               onClick={async () => { if (await okToSend(t('confirmFirst'))) void call('/api/staff/payments', { bookingId, stage: 'approval' }, t('requestSent'), t('requestNotEmailed')) }}>{t('requestFirst')}</button>
           )}
           {enabled && anyRequest && !hasBalance && (
-            <button type="button" className="btn" disabled={busy} data-testid="payments-request-balance"
+            <button type="button" className="btn" disabled={busy} data-testid="payments-request-balance" {...hint(th('requestBalance'))}
               onClick={async () => { if (await okToSend(t('confirmBalance'))) void call('/api/staff/payments', { bookingId, stage: 'balance' }, t('requestSent'), t('requestNotEmailed')) }}>{t('requestBalance')}</button>
           )}
           {enabled && (
-            <button type="button" className="btn" disabled={busy} data-testid="payments-custom-toggle"
+            <button type="button" className="btn" disabled={busy} data-testid="payments-custom-toggle" {...hint(th('customRequest'))}
               onClick={() => { setCustom((c) => !c); setVoucherForm(false); setAmount(''); setDue(''); setMethod('transfer'); setCustomKind('custom') }}>{t('customRequest')}</button>
           )}
           {vouchersOn && (
-            <button type="button" className="btn" disabled={busy} data-testid="payments-voucher-toggle"
+            <button type="button" className="btn" disabled={busy} data-testid="payments-voucher-toggle" {...hint(th('useVoucher'))}
               onClick={() => { setVoucherForm((c) => !c); setCustom(false); setAmount(''); setVoucherCode('') }}>{t('useVoucher')}</button>
           )}
         </div>

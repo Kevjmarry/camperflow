@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
 import { BOOKING_TOTAL_CHANGED, type EarningRow } from '@/lib/finance/bookingTotal'
+import { hint } from '@/lib/ui/hint'
 
 // Agreed price (migration 157): the price staff agreed with the guest for the whole booking.
 // Shown next to what CamperFlow would otherwise count (the same rule as the contract and the
@@ -18,6 +19,7 @@ const muted: React.CSSProperties = { fontSize: 13, color: 'rgb(var(--muted))', m
 
 export default function BookingAgreedPriceCard({ companyId, bookingId, canEdit }: { companyId: string; bookingId: string; canEdit: boolean }) {
   const t = useTranslations('bookingAgreedPrice')
+  const th = useTranslations('hints')
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [row, setRow] = useState<EarningRow | null>(null)
@@ -113,9 +115,9 @@ export default function BookingAgreedPriceCard({ companyId, bookingId, canEdit }
             <input className="input" inputMode="decimal" value={value} disabled={busy} placeholder={fallback.amount != null ? String(fallback.amount) : ''}
               data-testid="agreed-price-input" onChange={(e) => setValue(e.target.value)} style={{ width: 160 }} />
           </label>
-          <button type="submit" className="btn btn-primary" disabled={busy} data-testid="agreed-price-save">{t('save')}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy} data-testid="agreed-price-save" {...hint(th('agreedSave'))}>{t('save')}</button>
           {row.source === 'agreed' && (
-            <button type="button" className="btn" disabled={busy} data-testid="agreed-price-clear" onClick={() => { setValue(''); void save('') }}>{t('clear')}</button>
+            <button type="button" className="btn" disabled={busy} data-testid="agreed-price-clear" {...hint(th('agreedClear'))} onClick={() => { setValue(''); void save('') }}>{t('clear')}</button>
           )}
         </form>
       ) : row.source === 'agreed' ? <p style={muted}>{t('setByManager')}</p> : null}
@@ -158,9 +160,9 @@ export default function BookingAgreedPriceCard({ companyId, bookingId, canEdit }
                       {td('note')}
                       <input className="input" value={dNote} maxLength={200} disabled={busy} data-testid="booking-discount-note" onChange={(e) => setDNote(e.target.value)} />
                     </label>
-                    <button type="submit" className="btn btn-primary" disabled={busy} data-testid="booking-discount-save">{t('save')}</button>
+                    <button type="submit" className="btn btn-primary" disabled={busy} data-testid="booking-discount-save" {...hint(th('discountSave'))}>{t('save')}</button>
                     {md && (
-                      <button type="button" className="btn" disabled={busy} data-testid="booking-discount-clear" onClick={() => void saveDiscount(true)}>{t('clear')}</button>
+                      <button type="button" className="btn" disabled={busy} data-testid="booking-discount-clear" {...hint(th('discountClear'))} onClick={() => void saveDiscount(true)}>{t('clear')}</button>
                     )}
                   </form>
                 ) : !md ? <p style={muted}>{td('none')}</p> : null}

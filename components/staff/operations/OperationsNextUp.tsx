@@ -14,6 +14,7 @@ import { whatsappLink, reminderButtons } from '@/lib/customers/whatsapp'
 import { getStatusChipStyle } from '@/lib/statusChip'
 import WhatsAppLink from '@/components/WhatsAppLink'
 import { reminderMessage } from '@/lib/whatsapp/reminderDefaults'
+import { hint } from '@/lib/ui/hint'
 
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://app.camperflow.io'
@@ -229,6 +230,7 @@ function NextCard({
 export default function OperationsNextUp({ pickups, returns, companyTimezone, preArrivalReminders = [], returnPrepReminders = [], whatsappTemplates, today }: Props) {
   const { locale } = useParams<{ locale: string }>()
   const t = useTranslations('staff.operations.nextUp')
+  const th = useTranslations('hints')
   const tOps = useTranslations('staff.operations')
   const effectiveToday = today ? new Date(today) : appNow()
 
@@ -439,7 +441,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         {t('preArrivalMessage')}
                       </span>
                       {preArrivalMsg && reminderButtons(preArrivalReminder.customerPhone, preArrivalReminder.whatsapp).copy && (
-                        <button className="tap-area"
+                        <button {...hint(th('copyMessage'))} className="tap-area"
                           type="button"
                           onClick={() => handleCopy(preArrivalReminder.id, preArrivalMsg)}
                           style={{ padding: '2px 8px', fontSize: '12px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === preArrivalReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === preArrivalReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
@@ -448,7 +450,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         </button>
                       )}
                       {preArrivalMsg && <ReminderWhatsApp reminder={preArrivalReminder} message={preArrivalMsg} label={t('sendWhatsApp')} />}
-                      <button className="tap-area"
+                      <button {...hint(th('markSent'))} className="tap-area"
                         type="button"
                         disabled={handlingIds.has(preArrivalReminder.id)}
                         onClick={() => handleMarkSent(preArrivalReminder)}
@@ -526,7 +528,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         {t('returnPrepMessage')}
                       </span>
                       {returnPrepMsg && reminderButtons(returnPrepReminder.customerPhone, returnPrepReminder.whatsapp).copy && (
-                        <button className="tap-area"
+                        <button {...hint(th('copyMessage'))} className="tap-area"
                           type="button"
                           onClick={() => handleCopy(returnPrepReminder.id, returnPrepMsg)}
                           style={{ padding: '2px 8px', fontSize: '12px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === returnPrepReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === returnPrepReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
@@ -535,7 +537,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                         </button>
                       )}
                       {returnPrepMsg && <ReminderWhatsApp reminder={returnPrepReminder} message={returnPrepMsg} label={t('sendWhatsApp')} />}
-                      <button className="tap-area"
+                      <button {...hint(th('markSent'))} className="tap-area"
                         type="button"
                         disabled={handlingIds.has(returnPrepReminder.id)}
                         onClick={() => handleMarkSent(returnPrepReminder)}
@@ -630,7 +632,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                           <>
                             <span style={{ fontSize: '12px', fontWeight: 500, color: 'rgb(var(--muted))' }}>{t('preArrivalMessage')}</span>
                             {preArrivalMsg && reminderButtons(preArrivalReminder.customerPhone, preArrivalReminder.whatsapp).copy && (
-                              <button className="tap-area"
+                              <button {...hint(th('copyMessage'))} className="tap-area"
                                 type="button"
                                 onClick={() => handleCopy(preArrivalReminder.id, preArrivalMsg)}
                                 style={{ padding: '1px 6px', fontSize: '12px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === preArrivalReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === preArrivalReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
@@ -639,7 +641,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                               </button>
                             )}
                             {preArrivalMsg && <ReminderWhatsApp reminder={preArrivalReminder} message={preArrivalMsg} label={t('sendWhatsApp')} />}
-                            <button className="tap-area"
+                            <button {...hint(th('markSent'))} className="tap-area"
                               type="button"
                               disabled={handlingIds.has(preArrivalReminder.id)}
                               onClick={() => handleMarkSent(preArrivalReminder)}
@@ -721,7 +723,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                           <>
                             <span style={{ fontSize: '12px', fontWeight: 500, color: 'rgb(var(--muted))' }}>{t('returnPrepMessage')}</span>
                             {returnPrepMsg && reminderButtons(returnPrepReminder.customerPhone, returnPrepReminder.whatsapp).copy && (
-                              <button className="tap-area"
+                              <button {...hint(th('copyMessage'))} className="tap-area"
                                 type="button"
                                 onClick={() => handleCopy(returnPrepReminder.id, returnPrepMsg)}
                                 style={{ padding: '1px 6px', fontSize: '12px', fontWeight: 500, borderRadius: 'var(--radius)', border: '1px solid rgb(var(--border))', background: copiedId === returnPrepReminder.id ? 'rgb(var(--success) / 0.12)' : 'none', color: copiedId === returnPrepReminder.id ? 'rgb(var(--success))' : 'rgb(var(--muted))', cursor: 'pointer', lineHeight: '1.4' }}
@@ -730,7 +732,7 @@ export default function OperationsNextUp({ pickups, returns, companyTimezone, pr
                               </button>
                             )}
                             {returnPrepMsg && <ReminderWhatsApp reminder={returnPrepReminder} message={returnPrepMsg} label={t('sendWhatsApp')} />}
-                            <button className="tap-area"
+                            <button {...hint(th('markSent'))} className="tap-area"
                               type="button"
                               disabled={handlingIds.has(returnPrepReminder.id)}
                               onClick={() => handleMarkSent(returnPrepReminder)}
