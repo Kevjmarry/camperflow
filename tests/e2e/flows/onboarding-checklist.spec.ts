@@ -82,7 +82,11 @@ test('asked + note: kept on the line after a reload', async ({ page }) => {
 test('bank account: a wrong IBAN is refused and nothing is saved', async ({ page }) => {
   const { data: before } = await db.from('company_settings').select('payment_iban').eq('id', DEMO_COMPANY_ID).single();
   await page.goto(`/${LOCALE}/staff/setup/call`);
-  await page.getByTestId('call-iban').fill('SK00 1234');
+  // Typed before the page is ready, the text is dropped and Save stays off: type again until it's on.
+  await expect(async () => {
+    await page.getByTestId('call-iban').fill('SK00 1234');
+    await expect(page.getByTestId('call-iban-save')).toBeEnabled({ timeout: 2_000 });
+  }).toPass({ timeout: 60_000 });
   await page.getByTestId('call-iban-save').click();
   await expect(page.getByRole('alert').filter({ hasText: 'IBAN' })).toBeVisible(); // not Next's empty route announcer
   const { data: after } = await db.from('company_settings').select('payment_iban').eq('id', DEMO_COMPANY_ID).single();
