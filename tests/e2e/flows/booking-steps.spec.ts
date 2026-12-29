@@ -136,3 +136,23 @@ test('Operations: an upcoming pickup with a sent, unverified check-in shows "Che
   const card = page.locator('#ops-section-next-up').getByText(tb.bookingNumber);
   if (await card.count()) await expect(page.locator('#ops-section-next-up').getByTestId('ops-checkin-sent').first()).toBeVisible();
 });
+
+test('sections follow the stage: payments first while money is open, renter/contract/checklists at handover', async ({ page }) => {
+  const steps = await openBooking(page);
+  await expect(steps).toHaveAttribute('data-stage', /money|handover|return/);
+  const stage = await steps.getAttribute('data-stage');
+  const y = async (sel: string) => (await page.locator(sel).first().boundingBox())?.y ?? -1;
+  const inOrder = async (sels: string[]) => {
+    const ys = await Promise.all(sels.map(y));
+    return ys.every((v) => v >= 0) && ys.every((v, i) => i === 0 || ys[i - 1] <= v);
+  };
+  if (stage === 'money') {
+    await expect.poll(() => inOrder(['#booking-money', '#booking-renter', '#booking-contract', '#booking-checklists']), { timeout: 10_000 }).toBe(true);
+    // Payments come first inside Money, above extras and the price.
+    await expect.poll(() => inOrder(['[data-testid="booking-payments-slot"]', '[data-testid="booking-extras"]']), { timeout: 10_000 }).toBe(true);
+  } else if (stage === 'handover') {
+    await expect.poll(() => inOrder(['#booking-renter', '#booking-contract', '#booking-checklists', '#booking-money']), { timeout: 10_000 }).toBe(true);
+  } else {
+    await expect.poll(() => inOrder(['#booking-checklists', '#booking-money', '#booking-renter']), { timeout: 10_000 }).toBe(true);
+  }
+});

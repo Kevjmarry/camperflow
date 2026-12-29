@@ -33,7 +33,12 @@ export interface BookingStepsProps {
   onJump: (id: string) => void
   /** Ready for handover: the page then shows the checklists first. */
   onReady?: (ready: boolean) => void
+  /** The stage the booking is in, once loaded: the page orders its sections by it (Kevin 2026-12-29). */
+  onStage?: (stage: BookingStage) => void
 }
+
+/** money: payments still to take · handover: contract, renter check and handover checklist · return: return and close-out. */
+export type BookingStage = 'money' | 'handover' | 'return'
 
 interface Step {
   key: 'confirmed' | 'first' | 'checkin' | 'balance' | 'deposit' | 'handover' | 'return'
@@ -97,7 +102,9 @@ export default function BookingSteps(p: BookingStepsProps) {
       return { state: 'done', text: last ? t('paidOn', { date: day(last) }) : t('paid') }
     }
     const r = rows.find((x) => x.status !== 'paid')!
-    const parts = [r.emailed_at ? t('requestedOn', { date: day(r.emailed_at) }) : t('requestedNotEmailed'),
+    // Requests sent in one e-mail: only the last one carries the e-mail time (as in the payments box).
+    const emailedAt = r.emailed_at ?? pays.find((o) => o.emailed_at && Math.abs(Date.parse(o.emailed_at) - Date.parse(r.created_at)) < 120_000)?.emailed_at ?? null
+    const parts = [emailedAt ? t('requestedOn', { date: day(emailedAt) }) : t('requestedNotEmailed'),
       r.status === 'partly_paid' ? t('partlyPaid') : t('notPaid')]
     if (r.reminded_at) parts.push(t('remindedOn', { date: day(r.reminded_at) }))
     return { state: 'todo', text: parts.join(' · ') }
@@ -163,14 +170,16 @@ export default function BookingSteps(p: BookingStepsProps) {
   const hoursToPickup = p.pickupAt ? (new Date(p.pickupAt).getTime() - appNow().getTime()) / 3_600_000 : Infinity
   const ready = !loaded || moneyDone || handoverStarted || hoursToPickup <= 24 || p.status === 'on_rent' || p.status === 'completed'
 
-  const { onReady } = p
+  const { onReady, onStage } = p
   useEffect(() => { onReady?.(ready) }, [ready, onReady])
+  const stage: BookingStage | null = !loaded ? null : (current === 'return' || current === null) ? 'return' : ready ? 'handover' : 'money'
+  useEffect(() => { if (stage) onStage?.(stage) }, [stage, onStage])
 
   if (p.status === 'cancelled' || p.status === 'blocked') return null
   const shown = steps.find((s) => s.key === (picked ?? current)) ?? null
 
   return (
-    <section className="surface" data-testid="booking-steps" data-loaded={loaded ? 'true' : 'false'} data-current={current ?? 'none'} data-ready={ready ? 'true' : 'false'}
+    <section className="surface" data-testid="booking-steps" data-loaded={loaded ? 'true' : 'false'} data-current={current ?? 'none'} data-ready={ready ? 'true' : 'false'} data-stage={stage ?? ''}
       aria-label={t('title')} style={{ padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
       <h2 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'rgb(var(--muted))', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t('title')}</h2>
       <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
