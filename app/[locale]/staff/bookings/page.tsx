@@ -531,7 +531,7 @@ setDateFrom('');
         lineHeight: '18px',
         whiteSpace: 'nowrap',
         background: 'rgb(var(--muted) / 0.12)',
-        color: 'rgb(var(--muted))',
+        color: 'rgb(var(--text))', // a11y: muted text fell below 4.5:1 on tinted rows
       }}>
         {label}
       </span>
@@ -563,7 +563,7 @@ setDateFrom('');
         lineHeight: '18px',
         whiteSpace: 'nowrap',
         background: urgent ? 'rgb(var(--error) / 0.12)' : 'rgb(var(--muted) / 0.12)',
-        color: urgent ? 'rgb(var(--error))' : 'rgb(var(--muted))',
+        color: urgent ? 'rgb(var(--error))' : 'rgb(var(--text))', // a11y: muted fell below 4.5:1 on tinted rows
       }}>
         {label}
       </span>
