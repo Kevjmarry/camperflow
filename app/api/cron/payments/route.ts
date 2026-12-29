@@ -22,7 +22,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { withCronRun } from '@/lib/cron/recordRun'
 import { emailPaymentRequest, loadPaymentContext, toPayment } from '@/lib/payments/server'
-import { autoBalanceDecision, autoDepositDecision, nextPayments } from '@/lib/payments/terms'
+import { planMorningPayments } from '@/lib/payments/terms'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
@@ -69,16 +69,11 @@ async function run(request: NextRequest) {
         if (!ctx || ctx.companyId !== companyId || !ctx.pickupDate) continue
         if (ctx.booking.free_stay) continue // free stay (migration 179): nothing to request
         const existing = ctx.payments.map((p) => ({ kind: p.kind, amount: p.amount, status: p.status }))
-        const decision = autoBalanceDecision({ terms: ctx.terms, today: ctx.today, pickup: ctx.pickupDate, existing })
+        // The balance, and the deposit on its own day (same morning as the balance = one e-mail).
+        const { decision, balance: balancePlan, deposit: depositPlan } = planMorningPayments({
+          terms: ctx.terms, total: ctx.total, today: ctx.today, pickup: ctx.pickupDate, existing, depositAmount: ctx.vanDeposit,
+        })
         if (decision === 'manager') result.manager++
-        const balancePlan = decision === 'send'
-          ? nextPayments({ terms: ctx.terms, total: ctx.total, today: ctx.today, pickup: ctx.pickupDate, existing, depositAmount: ctx.vanDeposit, stage: 'balance' })
-          : []
-        // The deposit on its own day (if that is the same morning as the balance, they share one e-mail).
-        const depositPlan = !balancePlan.some((p) => p.kind === 'deposit')
-          && autoDepositDecision({ terms: ctx.terms, today: ctx.today, pickup: ctx.pickupDate, existing, deposit: ctx.vanDeposit }) === 'send'
-          ? nextPayments({ terms: ctx.terms, total: null, today: ctx.today, pickup: ctx.pickupDate, existing, depositAmount: ctx.vanDeposit, stage: 'balance' }).filter((p) => p.kind === 'deposit')
-          : []
         const plan = [...balancePlan, ...depositPlan]
         if (!plan.length) continue
         let lastId: string | null = null

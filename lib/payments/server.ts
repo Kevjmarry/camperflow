@@ -40,12 +40,10 @@ export interface PaymentContext {
   billing?: BillingRenter | null
 }
 
+import { companyDay } from '@/lib/time/companyDay'
+
 const LOCALES = ['en', 'de', 'sk', 'cs', 'pl']
 const num = (v: unknown) => Number(v ?? 0)
-/** YYYY-MM-DD of an instant in the company's time zone (the server runs in UTC). */
-const companyDay = (iso: string, tz: unknown) => {
-  try { return new Date(iso).toLocaleDateString('en-CA', { timeZone: typeof tz === 'string' && tz ? tz : 'UTC' }) } catch { return iso.slice(0, 10) }
-}
 export const toPayment = (r: Record<string, unknown>): PaymentRow => ({ ...(r as unknown as PaymentRow), amount: num(r.amount), paid_amount: num(r.paid_amount), refunded_amount: r.refunded_amount == null ? null : num(r.refunded_amount) })
 
 export async function loadPaymentContext(supabase: SupabaseClient, bookingId: string): Promise<PaymentContext | null> {

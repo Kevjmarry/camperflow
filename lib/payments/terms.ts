@@ -165,3 +165,26 @@ export function autoBalanceDecision(input: {
   if (live.some((p) => p.status === 'requested' || p.status === 'partly_paid')) return 'manager'
   return 'send'
 }
+
+/**
+ * What the morning job (/api/cron/payments) requests for one booking today: the balance (when
+ * autoBalanceDecision says 'send'), and the transfer deposit on its own request day (if that is the
+ * same morning as the balance, both go in one e-mail). Shared by the cron and the e2e day-by-day
+ * replay (morning-jobs.spec), so the test runs the job's real rules. Pure; nothing is sent here.
+ */
+export function planMorningPayments(input: {
+  terms: PaymentTerms; total: number | null; today: string; pickup: string; existing: ExistingPayment[]
+  depositAmount: number | null; freeStay?: boolean
+}): { decision: ReturnType<typeof autoBalanceDecision>; balance: PlannedPayment[]; deposit: PlannedPayment[] } {
+  const { terms, total, today, pickup, existing, depositAmount } = input
+  if (input.freeStay) return { decision: 'skip', balance: [], deposit: [] }
+  const decision = autoBalanceDecision({ terms, today, pickup, existing })
+  const balance = decision === 'send'
+    ? nextPayments({ terms, total, today, pickup, existing, depositAmount, stage: 'balance' })
+    : []
+  const deposit = !balance.some((p) => p.kind === 'deposit')
+    && autoDepositDecision({ terms, today, pickup, existing, deposit: depositAmount }) === 'send'
+    ? nextPayments({ terms, total: null, today, pickup, existing, depositAmount, stage: 'balance' }).filter((p) => p.kind === 'deposit')
+    : []
+  return { decision, balance, deposit }
+}
