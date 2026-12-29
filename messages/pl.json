@@ -6471,7 +6471,9 @@
       "sentByYou": "Wysłane przez Ciebie",
       "goesAuto": "Pójdzie automatycznie",
       "together": "(jeden e-mail razem z {list})"
-    }
+    },
+    "plannedDeposit": "Prośba o kaucję: CamperFlow wyśle ją gościowi automatycznie rano {date} w osobnym e-mailu, z terminem {due}.",
+    "plannedDepositManual": "Prośba o kaucję (termin {due}): w Twojej firmie nie jest automatyczna. Wyślij ją sam/a, gdy przyjdzie czas."
   },
   "paymentSettings": {
     "title": "Płatności gości",

@@ -4,7 +4,8 @@
 //   First payment: a % of the total, a fixed amount, or 100% ("full"). Due X days after approval.
 //   Late bookings (pickup within final_payment_urgent_days) pay 100% at once.
 //   Balance: the rest, due final_payment_due_days before pickup.
-//   Deposit (by bank transfer only): due deposit_due_days before pickup; no tax invoice.
+//   Deposit (by bank transfer only): due deposit_due_days before pickup; no tax invoice. Requested on
+//   its own, first_due_days before it's due (Kevin 2026-12-29: not a month early with the balance).
 //   A payment is always due before pickup: a due date on or after pickup moves to the day
 //   before (or today, when that has passed too).
 
@@ -113,10 +114,31 @@ export function nextPayments(input: {
   const hasDeposit = live.some((p) => p.kind === 'deposit')
   if (terms.depositMethod === 'transfer' && deposit && deposit > 0 && !hasDeposit) {
     const due = addDays(pickup, -terms.depositDueDays)
-    const sendNow = stage === 'balance' || late || daysBetween(today, due) <= terms.firstDueDays
+    const sendNow = late || daysBetween(today, due) <= terms.firstDueDays
     if (sendNow) out.push({ kind: 'deposit', amount: round2(deposit), dueDate: dueBeforePickup(daysBetween(today, due) < 0 ? today : due, today, pickup) })
   }
   return out
+}
+
+/** The day the deposit request goes out (first_due_days before it's due, never before today). */
+export const depositRequestDay = (terms: PaymentTerms, pickup: string) => addDays(pickup, -(terms.depositDueDays + terms.firstDueDays))
+
+/**
+ * Morning job (Kevin 2026-12-29): the transfer deposit is requested on its own, close to pickup.
+ *   'send' → deposit by transfer, automatic balance switched on, something already requested on the
+ *            booking, no deposit request yet, and its request day has come (pickup not passed).
+ */
+export function autoDepositDecision(input: {
+  terms: PaymentTerms; today: string; pickup: string; existing: ExistingPayment[]; deposit: number | null
+}): 'send' | 'skip' {
+  const { terms, today, pickup } = input
+  if (!terms.enabled || terms.ownInvoice || !terms.autoBalance || terms.depositMethod !== 'transfer') return 'skip'
+  if (!input.deposit || input.deposit <= 0) return 'skip'
+  if (daysBetween(today, pickup) < 0) return 'skip'
+  const live = input.existing.filter((p) => p.status !== 'cancelled')
+  if (live.some((p) => p.kind === 'deposit')) return 'skip'
+  if (!live.some((p) => p.kind !== 'deposit' && p.kind !== 'voucher')) return 'skip' // the manager starts every booking
+  return today >= depositRequestDay(terms, pickup) ? 'send' : 'skip'
 }
 
 /** Amount still open on a request. */

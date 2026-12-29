@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import { emailClient } from '@/lib/email/send'
 import { formatMoney } from '@/lib/booking/pricing'
 import { loadEarnings } from '@/lib/finance/bookingTotal'
-import { TERMS_COLUMNS, nextPayments, openAmount, termsFrom, type PaymentKind, type PaymentTerms } from './terms'
+import { TERMS_COLUMNS, depositRequestDay, dueBeforePickup, nextPayments, openAmount, termsFrom, type PaymentKind, type PaymentTerms } from './terms'
 import { formatIban, paymentQrPayload } from './qr'
 import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
 import { blockToken, renderParts, type EmailParts, type OwnTemplate, type TemplateValues } from '@/lib/guestMessages/templates'
@@ -368,6 +368,11 @@ export interface PaymentEmailPlan {
     | { auto: true; date: string; withDeposit: boolean; ifPaid: boolean }
     | { auto: false }
     | null
+  /** The transfer deposit request, on its own e-mail close to pickup (Kevin 2026-12-29). */
+  deposit:
+    | { auto: true; date: string; due: string; withBalance: boolean }
+    | { auto: false; due: string }
+    | null
 }
 
 export async function paymentEmailPlan(supabase: SupabaseClient, ctx: PaymentContext): Promise<PaymentEmailPlan> {
@@ -380,22 +385,26 @@ export async function paymentEmailPlan(supabase: SupabaseClient, ctx: PaymentCon
   let balance: PaymentEmailPlan['balance'] = null
   const live = ctx.payments.filter((p) => p.status !== 'cancelled' && p.kind !== 'deposit' && p.kind !== 'voucher')
   const upcoming = ctx.booking.status === 'confirmed' && !!ctx.pickupDate && ctx.pickupDate >= ctx.today && !ctx.booking.free_stay
+  // Already inside a window: the next morning's run sends it.
+  const onOrAfterTomorrow = (day: string) => (day > ctx.today ? day : addDaysIso(ctx.today, 1))
+  let deposit: PaymentEmailPlan['deposit'] = null
+  const depositAmount = ctx.vanDeposit ?? t.depositAmount
+  if (t.enabled && !t.ownInvoice && upcoming && live.length && t.depositMethod === 'transfer' && depositAmount && depositAmount > 0
+    && !ctx.payments.some((p) => p.kind === 'deposit' && p.status !== 'cancelled')) {
+    const due = dueBeforePickup(addDaysIso(ctx.pickupDate!, -t.depositDueDays), ctx.today, ctx.pickupDate!)
+    deposit = t.autoBalance ? { auto: true, date: onOrAfterTomorrow(depositRequestDay(t, ctx.pickupDate!)), due, withBalance: false } : { auto: false, due }
+  }
   if (t.enabled && !t.ownInvoice && upcoming && live.length && !live.some((p) => p.kind === 'balance' || p.kind === 'full')) {
     if (!t.autoBalance) balance = { auto: false }
     else {
-      const start = addDaysIso(ctx.pickupDate!, -t.balanceDueDays)
-      const existing = ctx.payments.map((p) => ({ kind: p.kind, amount: p.amount, status: p.status }))
-      const plan = nextPayments({ terms: t, total: ctx.total, today: ctx.today, pickup: ctx.pickupDate!, existing, depositAmount: ctx.vanDeposit, stage: 'balance' })
-      // Already inside the window: the next morning's run sends it.
-      const date = start > ctx.today ? start : addDaysIso(ctx.today, 1)
-      balance = {
-        auto: true, date,
-        withDeposit: plan.some((p) => p.kind === 'deposit'),
-        ifPaid: live.some((p) => p.status === 'requested' || p.status === 'partly_paid'),
-      }
+      const date = onOrAfterTomorrow(addDaysIso(ctx.pickupDate!, -t.balanceDueDays))
+      // Same morning (or the deposit's day has already come): one e-mail for both.
+      const together = deposit?.auto === true && deposit.date <= date
+      if (together && deposit?.auto) deposit = { ...deposit, date, withBalance: true }
+      balance = { auto: true, date, withDeposit: together, ifPaid: live.some((p) => p.status === 'requested' || p.status === 'partly_paid') }
     }
   }
-  return { to, requestEmailOn: setting.autoSend, receivedEmailOn: received.autoSend, balance }
+  return { to, requestEmailOn: setting.autoSend, receivedEmailOn: received.autoSend, balance, deposit }
 }
 
 export type PaymentEmailType = 'request' | 'reminder' | 'invoice' | 'received'

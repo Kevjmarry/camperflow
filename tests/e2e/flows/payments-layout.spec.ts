@@ -12,7 +12,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 const LOCALE = 'en';
 const IBAN = 'SK3112000000198742637541';
-const SETTINGS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, payment_first_kind, payment_first_value, payment_first_due_days, payment_default_method, payment_own_invoice, deposit_method, deposit_amount, payment_auto_balance, payment_card_enabled, payment_card_scope';
+const SETTINGS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, payment_first_kind, payment_first_value, payment_first_due_days, payment_default_method, payment_own_invoice, deposit_method, deposit_amount, deposit_due_days, payment_auto_balance, payment_card_enabled, payment_card_scope';
 
 let db: SupabaseClient;
 let tb: TestBooking;
@@ -169,6 +169,27 @@ test('booking page: payment e-mails explained, automatic balance date shown, e-m
   await expect(planned).toContainText('automatically on the morning of');
   await expect(planned).toContainText('Only if the payment above is paid by then');
   await expect(planned).toContainText('no e-mail address yet');
+
+  // Deposit by transfer (Kevin 2026-12-29): its own e-mail, close to pickup, not with the balance.
+  expect((await db.from('company_settings').update({ deposit_method: 'transfer', deposit_due_days: 7, payment_first_due_days: 3 }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  try {
+    await page.reload();
+    const dep = box.getByTestId('payments-planned-deposit');
+    await expect(dep).toHaveAttribute('data-auto', '1', { timeout: 30_000 });
+    await expect(dep).toContainText('on its own e-mail');
+    await expect(dep.getByTestId('email-kind')).toHaveText('Goes automatically');
+    const { data: b } = await db.from('bookings').select('pickup_at').eq('id', tb.bookingId).single();
+    const pickup = new Date(String(b!.pickup_at));
+    const day = (n: number) => new Date(Date.UTC(pickup.getUTCFullYear(), pickup.getUTCMonth(), pickup.getUTCDate() - n, 12))
+      .toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    await expect(dep).toContainText(`morning of ${day(10)}`); // 7 + 3 days before pickup
+    await expect(dep).toContainText(`due ${day(7)}`);
+    await expect(box.getByTestId('payments-planned')).not.toContainText('deposit');
+  } finally {
+    await db.from('company_settings').update({ deposit_method: 'handover' }).eq('id', DEMO_COMPANY_ID);
+  }
+  await page.reload();
+  await expect(first).toHaveAttribute('data-status', 'requested', { timeout: 30_000 });
 
   // Each e-mail line has its own link: the request, then the reminder; nothing is sent.
   await expect(first.getByTestId('payment-emails')).toContainText('E-mails to the guest');

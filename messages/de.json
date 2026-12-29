@@ -6471,7 +6471,9 @@
       "sentByYou": "Von Ihnen gesendet",
       "goesAuto": "Geht automatisch",
       "together": "(eine E-Mail zusammen mit {list})"
-    }
+    },
+    "plannedDeposit": "Kaution: CamperFlow sendet die Aufforderung am Morgen des {date} automatisch in einer eigenen E-Mail an den Gast, fällig am {due}.",
+    "plannedDepositManual": "Kaution (fällig am {due}): bei Ihrer Firma nicht automatisch. Senden Sie die Aufforderung selbst, wenn es so weit ist."
   },
   "paymentSettings": {
     "title": "Gastzahlungen",

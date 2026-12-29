@@ -234,6 +234,15 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
             : t('plannedManual')}
         </p>
       )}
+      {plan?.deposit && !(plan.deposit.auto && plan.deposit.withBalance) && !cancelledBooking && (
+        <p style={{ ...muted, color: 'rgb(var(--text))' }} data-testid="payments-planned-deposit" data-auto={plan.deposit.auto ? '1' : '0'}>
+          {kindTag(plan.deposit.auto, false)}{' '}
+          {plan.deposit.auto
+            ? t('plannedDeposit', { date: dayText(plan.deposit.date), due: dayText(plan.deposit.due) })
+              + (!plan.to ? ` ${t('plannedNoAddress')}` : !plan.requestEmailOn ? ` ${t('plannedEmailOff')}` : '')
+            : t('plannedDepositManual', { due: dayText(plan.deposit.due) })}
+        </p>
+      )}
 
       {live.map((p) => {
         const overdue = (p.status === 'requested' || p.status === 'partly_paid') && !!p.due_date && p.due_date < today && !cancelledBooking

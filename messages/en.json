@@ -6471,7 +6471,9 @@
       "sentByYou": "Sent by you",
       "goesAuto": "Goes automatically",
       "together": "(one e-mail together with {list})"
-    }
+    },
+    "plannedDeposit": "Deposit request: CamperFlow e-mails it to the guest automatically on the morning of {date}, on its own e-mail, due {due}.",
+    "plannedDepositManual": "Deposit request (due {due}): not automatic for your company. Send it yourself when it's time."
   },
   "paymentSettings": {
     "title": "Guest payments",

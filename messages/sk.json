@@ -6471,7 +6471,9 @@
       "sentByYou": "Poslali ste vy",
       "goesAuto": "Pôjde automaticky",
       "together": "(jeden e-mail spolu s {list})"
-    }
+    },
+    "plannedDeposit": "Žiadosť o zálohu (depozit): CamperFlow ju pošle hosťovi automaticky ráno {date} v samostatnom e-maile, splatná {due}.",
+    "plannedDepositManual": "Žiadosť o zálohu (depozit, splatná {due}): vo vašej firme nie je automatická. Keď príde čas, pošlite ju sami."
   },
   "paymentSettings": {
     "title": "Platby hostí",
