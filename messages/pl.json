@@ -6416,7 +6416,32 @@
     "invoiceCancel": "Anuluj",
     "invoiceSavedOnly": "Faktura zapisana przy rezerwacji (nie wysłana e-mailem).",
     "invoiceNotEmailed": "Faktura zapisana przy rezerwacji, ale e-mail nie został wysłany (e-mail z fakturą jest wyłączony albo wysyłka się nie udała). Wyślij ją gościowi sam/a.",
-    "invoiceMarkedSent": "Oznaczono jako wysłaną. Nic nie wysłano e-mailem."
+    "invoiceMarkedSent": "Oznaczono jako wysłaną. Nic nie wysłano e-mailem.",
+    "sentAuto": "Wysłano automatycznie e-mailem {when}",
+    "sentWith": "Wysłano w tym samym e-mailu co {number}",
+    "notEmailedCash": "Gotówka: bez e-maila",
+    "notEmailedNoAddress": "Nie wysłano e-mailem: rezerwacja nie ma adresu e-mail",
+    "notEmailedOff": "Nie wysłano e-mailem: e-mail z prośbą o płatność jest wyłączony (Ustawienia → Wiadomości dla gości)",
+    "noAutoReminder": "brak automatycznego przypomnienia: jeśli się spóźnia, stuknij Wyślij przypomnienie",
+    "plannedBalance": "Prośba o dopłatę: CamperFlow wyśle ją gościowi automatycznie rano {date}.",
+    "plannedBalanceDeposit": "Prośba o dopłatę + kaucję: CamperFlow wyśle ją gościowi automatycznie rano {date}.",
+    "plannedIfPaid": "Tylko jeśli płatność powyżej zostanie do tego czasu opłacona; inaczej nic nie wyjdzie i decydujesz Ty.",
+    "plannedNoAddress": "Rezerwacja nie ma jeszcze adresu e-mail, dodaj go do tego czasu.",
+    "plannedEmailOff": "E-mail z prośbą o płatność jest wyłączony, więc prośba zostanie tylko dodana, nie wysłana.",
+    "plannedManual": "Prośba o dopłatę: w Twojej firmie nie jest automatyczna. Wyślij ją w odpowiednim czasie przez „Poproś o dopłatę”.",
+    "preview": {
+      "button": "Podgląd e-maila",
+      "title": "E-mail do {number}",
+      "request": "Prośba o płatność",
+      "reminder": "Przypomnienie",
+      "requestNote": "Co gość dostaje (lub dostał) z tą prośbą o płatność. Stąd nic nie jest wysyłane.",
+      "reminderNote": "Co gość dostaje, gdy stukniesz Wyślij przypomnienie. Stąd nic nie jest wysyłane.",
+      "to": "Do:",
+      "noAddress": "brak adresu e-mail w rezerwacji",
+      "loading": "Ładowanie…",
+      "failed": "Nie udało się wczytać podglądu.",
+      "close": "Zamknij"
+    }
   },
   "paymentSettings": {
     "title": "Płatności gości",

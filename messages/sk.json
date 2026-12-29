@@ -6416,7 +6416,32 @@
     "invoiceCancel": "Zrušiť",
     "invoiceSavedOnly": "Daňová faktúra je uložená k rezervácii (neposlaná e-mailom).",
     "invoiceNotEmailed": "Daňová faktúra je uložená k rezervácii, ale e-mail sa neposlal (e-mail s daňovou faktúrou je vypnutý alebo odoslanie zlyhalo). Pošlite ju hosťovi sami.",
-    "invoiceMarkedSent": "Označené ako poslané. Nič sa neposlalo e-mailom."
+    "invoiceMarkedSent": "Označené ako poslané. Nič sa neposlalo e-mailom.",
+    "sentAuto": "Poslané automaticky e-mailom {when}",
+    "sentWith": "Poslané v tom istom e-maile ako {number}",
+    "notEmailedCash": "Hotovosť: neposiela sa e-mailom",
+    "notEmailedNoAddress": "Neposlané e-mailom: rezervácia nemá e-mailovú adresu",
+    "notEmailedOff": "Neposlané e-mailom: e-mail so žiadosťou o platbu je vypnutý (Nastavenia → Správy hosťom)",
+    "noAutoReminder": "žiadna automatická pripomienka: ak mešká, ťuknite na Poslať pripomienku",
+    "plannedBalance": "Žiadosť o doplatok: CamperFlow ju pošle hosťovi automaticky ráno {date}.",
+    "plannedBalanceDeposit": "Žiadosť o doplatok + zálohu (depozit): CamperFlow ju pošle hosťovi automaticky ráno {date}.",
+    "plannedIfPaid": "Len ak je platba vyššie dovtedy zaplatená; inak sa nič nepošle a rozhodnete vy.",
+    "plannedNoAddress": "Rezervácia zatiaľ nemá e-mailovú adresu, doplňte ju dovtedy.",
+    "plannedEmailOff": "E-mail so žiadosťou o platbu je vypnutý, žiadosť sa iba pridá, nepošle sa.",
+    "plannedManual": "Žiadosť o doplatok: vo vašej firme nie je automatická. Keď príde čas, pošlite ju cez „Vyžiadať doplatok“.",
+    "preview": {
+      "button": "Ukážka e-mailu",
+      "title": "E-mail k {number}",
+      "request": "Žiadosť o platbu",
+      "reminder": "Pripomienka",
+      "requestNote": "Čo hosť dostane (alebo dostal) s touto žiadosťou o platbu. Odtiaľto sa nič neposiela.",
+      "reminderNote": "Čo hosť dostane, keď ťuknete na Poslať pripomienku. Odtiaľto sa nič neposiela.",
+      "to": "Komu:",
+      "noAddress": "rezervácia nemá e-mailovú adresu",
+      "loading": "Načítava sa…",
+      "failed": "Ukážku sa nepodarilo načítať.",
+      "close": "Zavrieť"
+    }
   },
   "paymentSettings": {
     "title": "Platby hostí",

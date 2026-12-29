@@ -6416,7 +6416,32 @@
     "invoiceCancel": "Abbrechen",
     "invoiceSavedOnly": "Rechnung bei der Buchung gespeichert (nicht per E-Mail gesendet).",
     "invoiceNotEmailed": "Rechnung bei der Buchung gespeichert, aber die E-Mail wurde nicht gesendet (die Rechnungs-E-Mail ist ausgeschaltet oder der Versand ist fehlgeschlagen). Senden Sie sie dem Gast selbst.",
-    "invoiceMarkedSent": "Als gesendet markiert. Es wurde nichts per E-Mail gesendet."
+    "invoiceMarkedSent": "Als gesendet markiert. Es wurde nichts per E-Mail gesendet.",
+    "sentAuto": "Automatisch per E-Mail gesendet {when}",
+    "sentWith": "In derselben E-Mail wie {number} gesendet",
+    "notEmailedCash": "Bar: keine E-Mail",
+    "notEmailedNoAddress": "Nicht per E-Mail gesendet: die Buchung hat keine E-Mail-Adresse",
+    "notEmailedOff": "Nicht per E-Mail gesendet: die Zahlungsaufforderungs-E-Mail ist ausgeschaltet (Einstellungen → Gästenachrichten)",
+    "noAutoReminder": "keine automatische Erinnerung: tippen Sie auf Erinnerung senden, wenn sie überfällig ist",
+    "plannedBalance": "Restzahlung: CamperFlow sendet die Aufforderung am Morgen des {date} automatisch per E-Mail an den Gast.",
+    "plannedBalanceDeposit": "Restzahlung + Kaution: CamperFlow sendet die Aufforderung am Morgen des {date} automatisch per E-Mail an den Gast.",
+    "plannedIfPaid": "Nur wenn die Zahlung oben bis dahin bezahlt ist; sonst geht nichts raus und Sie entscheiden.",
+    "plannedNoAddress": "Die Buchung hat noch keine E-Mail-Adresse; tragen Sie bis dahin eine ein.",
+    "plannedEmailOff": "Die Zahlungsaufforderungs-E-Mail ist ausgeschaltet; die Aufforderung wird nur angelegt, nicht gesendet.",
+    "plannedManual": "Restzahlung: bei Ihrer Firma nicht automatisch. Senden Sie sie zur richtigen Zeit mit „Restzahlung anfordern“.",
+    "preview": {
+      "button": "E-Mail-Vorschau",
+      "title": "E-Mail zu {number}",
+      "request": "Zahlungsaufforderung",
+      "reminder": "Erinnerung",
+      "requestNote": "Was der Gast mit dieser Zahlungsaufforderung bekommt (oder bekommen hat). Von hier wird nichts gesendet.",
+      "reminderNote": "Was der Gast bekommt, wenn Sie auf Erinnerung senden tippen. Von hier wird nichts gesendet.",
+      "to": "An:",
+      "noAddress": "keine E-Mail-Adresse in der Buchung",
+      "loading": "Wird geladen…",
+      "failed": "Die Vorschau konnte nicht geladen werden.",
+      "close": "Schließen"
+    }
   },
   "paymentSettings": {
     "title": "Gastzahlungen",

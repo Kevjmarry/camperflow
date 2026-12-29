@@ -8,6 +8,8 @@ import { formatMoney } from '@/lib/booking/pricing'
 import { useBookingKmTerms } from '@/components/staff/booking/KmSummary'
 import { useConfirm } from "@/components/ui/useConfirm";
 import { PaymentQrButton, isOpenTransfer, type QrBank } from '@/components/staff/booking/PaymentQr'
+import PaymentEmailPreview from '@/components/staff/booking/PaymentEmailPreview'
+import type { PaymentEmailPlan } from '@/lib/payments/server'
 
 // Guest payments (migrations 161/162): the payment requests (pro formas) of one booking.
 // Reads under RLS (own company); every change goes through /api/staff/payments, which calls the
@@ -21,7 +23,7 @@ interface Pay {
   id: string; number: string; kind: string; method: string; amount: number; paid_amount: number; currency: string
   due_date: string | null; status: string; invoice_status: string; invoice_path: string | null
   refund_status: string | null; refunded_amount: number | null; emailed_at: string | null; reminded_at: string | null; reminder_count: number
-  note: string | null
+  note: string | null; created_by: string | null; created_at: string
 }
 
 const box: React.CSSProperties = { padding: 'var(--space-4)', display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }
@@ -62,6 +64,8 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   // Tax invoice (Kevin 2026-12-29): the chosen PDF waits here until Save; e-mailing it is a tick (on by default).
   const [invoiceFile, setInvoiceFile] = useState<{ id: string; file: File } | null>(null)
   const [invoiceSend, setInvoiceSend] = useState(true)
+  // Kevin 2026-12-29: where payment e-mails go, whether the request e-mail is on, and the automatic balance request.
+  const [plan, setPlan] = useState<PaymentEmailPlan | null>(null)
   // Migration 192: km over the allowance, taken off the deposit refund suggestion.
   const kmTerms = useBookingKmTerms(bookingId, version)
   const overCost = kmTerms?.over_cost != null && kmTerms.over_cost > 0 ? kmTerms.over_cost : 0
@@ -92,6 +96,11 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
       setBookingNumber(String(bk?.booking_number ?? ''))
       setGuest({ name: String(g?.customer_name ?? '').trim(), email: ((rn?.email as string | null) || (g?.customer_email as string | null) || '').trim() || null })
       setToday(appNow().toLocaleDateString('en-CA'))
+      if (s?.payments_enabled) {
+        const r = await fetch(`/api/staff/payments/plan?booking=${bookingId}`, { cache: 'no-store' }).catch(() => null)
+        const j = r?.ok ? ((await r.json().catch(() => null)) as PaymentEmailPlan | null) : null
+        if (alive) setPlan(j)
+      }
     })()
     return () => { alive = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the page's data is for the first load only
@@ -99,6 +108,17 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
 
   const money = (n: number, cur: string) => formatMoney(n, cur, lang)
   const when = (iso: string) => new Date(iso).toLocaleString(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  const dayText = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+  /** A request made together with another (e.g. a transfer deposit with the balance) goes out in that one's e-mail. */
+  const sentWith = (p: Pay) => {
+    const made = Date.parse(p.created_at)
+    return pays.find((o) => o.id !== p.id && o.emailed_at && o.status !== 'cancelled' && Math.abs(Date.parse(o.emailed_at) - made) < 120_000) ?? null
+  }
+  const notEmailedText = (p: Pay) =>
+    p.method === 'cash' ? t('notEmailedCash')
+      : !guest.email ? t('notEmailedNoAddress')
+        : plan && !plan.requestEmailOn ? t('notEmailedOff')
+          : t('notEmailed')
   const to = guest.email ? t('confirmTo', { name: guest.name || guest.email, email: guest.email }) : t('confirmToNoEmail', { name: guest.name || t('theGuest') })
   /** Asks before any e-mail to the guest; false = stop. */
   const okToSend = (what: string) => askConfirm(`${what} ${to}`)
@@ -167,6 +187,17 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
 
       {!live.length && <p style={muted}>{t('none')}</p>}
 
+      {/* Kevin 2026-12-29: the balance request CamperFlow sends by itself, and when. */}
+      {plan?.balance && !cancelledBooking && (
+        <p style={{ ...muted, color: 'rgb(var(--text))' }} data-testid="payments-planned" data-auto={plan.balance.auto ? '1' : '0'}>
+          {plan.balance.auto
+            ? t(plan.balance.withDeposit ? 'plannedBalanceDeposit' : 'plannedBalance', { date: dayText(plan.balance.date) })
+              + (plan.balance.ifPaid ? ` ${t('plannedIfPaid')}` : '')
+              + (!plan.to ? ` ${t('plannedNoAddress')}` : !plan.requestEmailOn ? ` ${t('plannedEmailOff')}` : '')
+            : t('plannedManual')}
+        </p>
+      )}
+
       {live.map((p) => {
         const overdue = (p.status === 'requested' || p.status === 'partly_paid') && !!p.due_date && p.due_date < today && !cancelledBooking
         const isOpen = p.status === 'requested' || p.status === 'partly_paid'
@@ -190,11 +221,16 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   : ` · ${t('refunded')}`
                 : ''}
             </p>
-            {/* Kevin 2026-12-28: what went to the guest, and when. */}
+            {/* Kevin 2026-12-28/29: what went to the guest, when, by whom, and why not; reminders are a button. */}
             {p.kind !== 'voucher' && (
-              <p style={muted} data-testid="payment-sent">
-                {p.emailed_at ? t('sentOn', { when: when(p.emailed_at) }) : t('notEmailed')}
+              <p style={muted} data-testid="payment-sent" data-state={p.emailed_at ? (p.created_by ? 'sent' : 'auto') : sentWith(p) ? 'with' : 'not'}>
+                {p.emailed_at
+                  ? t(p.created_by ? 'sentOn' : 'sentAuto', { when: when(p.emailed_at) })
+                  : sentWith(p)
+                    ? t('sentWith', { number: sentWith(p)!.number })
+                    : notEmailedText(p)}
                 {p.reminder_count > 0 && p.reminded_at ? ` · ${t('remindedOn', { count: p.reminder_count, when: when(p.reminded_at) })}` : ''}
+                {isOpen && p.method !== 'cash' && !cancelledBooking ? ` · ${t('noAutoReminder')}` : ''}
               </p>
             )}
             {overdue && (
@@ -246,6 +282,9 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                 )}
                 {bank && bookingNumber && !cancelledBooking && isOpenTransfer(p) && (
                   <PaymentQrButton payment={p} bank={bank} bookingNumber={bookingNumber} />
+                )}
+                {p.kind !== 'voucher' && p.method !== 'cash' && (
+                  <PaymentEmailPreview paymentId={p.id} number={p.number} canRemind={isOpen && !cancelledBooking} />
                 )}
                 {canManage && isOpen && !cancelledBooking && p.method !== 'cash' && (
                   <button type="button" className={p.reminder_count > 0 ? 'btn btn-secondary' : 'btn'} disabled={busy} data-reminded={p.reminder_count > 0 ? '1' : '0'}

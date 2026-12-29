@@ -147,6 +147,40 @@ test('booking page: every payments button works and matches the other buttons', 
   await shot(page, box, 'booking payments');
 });
 
+// Kevin 2026-12-29: each payment says what was e-mailed (or why not), that reminders are a button, when
+// the automatic balance request goes out, and "Preview e-mail" shows the request and the reminder.
+test('booking page: payment e-mails explained, automatic balance date shown, e-mail preview', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
+  const box = page.getByTestId('booking-payments');
+  const first = box.locator('[data-testid="payment-row"][data-kind="first"]');
+  await expect(first).toHaveAttribute('data-status', 'requested', { timeout: 30_000 });
+  // The test booking has no e-mail address (yet).
+  await expect(first.getByTestId('payment-sent')).toContainText('the booking has no e-mail address');
+  await expect(first.getByTestId('payment-sent')).toContainText('no automatic reminder');
+  await expect(box.locator('[data-testid="payment-row"][data-kind="custom"]').getByTestId('payment-sent')).toContainText('Cash: not e-mailed');
+
+  // Automatic balance is on (beforeAll) and the first payment is unpaid: the date and the condition.
+  const planned = box.getByTestId('payments-planned');
+  await expect(planned).toHaveAttribute('data-auto', '1', { timeout: 20_000 });
+  await expect(planned).toContainText('automatically on the morning of');
+  await expect(planned).toContainText('Only if the payment above is paid by then');
+  await expect(planned).toContainText('no e-mail address yet');
+
+  // Preview: the request, then the reminder; nothing is sent.
+  await first.getByTestId('payment-preview').click();
+  const dialog = page.getByTestId('payment-preview-dialog');
+  await expect(dialog.getByTestId('payment-preview-subject')).toContainText(await first.getAttribute('data-number') as string, { timeout: 20_000 });
+  await expect(dialog.getByTestId('payment-preview-text')).not.toBeEmpty();
+  await fitsWidth(page, dialog.locator('button, strong, pre'));
+  await shot(page, dialog, 'booking payments – e-mail preview');
+  await dialog.getByTestId('payment-preview-tab-reminder').click();
+  await expect(dialog.getByTestId('payment-preview-subject')).toContainText('Payment reminder', { timeout: 20_000 });
+  await dialog.getByTestId('payment-preview-close').click();
+  await expect(dialog).toHaveCount(0);
+  const { data } = await db.from('booking_payments').select('reminder_count').eq('booking_id', tb.bookingId).eq('kind', 'first').single();
+  expect(data?.reminder_count ?? 0).toBeLessThanOrEqual(1); // the earlier test's one reminder; the preview sent none
+});
+
 // Kevin 2026-12-29: the tax invoice says why it's there; upload and "I sent it myself" are a choice;
 // the upload asks whether to e-mail the guest (ticked by default) and says what happened.
 test('booking page: tax invoice explains itself, and e-mailing the uploaded PDF is a tick', async ({ page }) => {

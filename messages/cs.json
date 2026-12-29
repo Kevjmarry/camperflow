@@ -6416,7 +6416,32 @@
     "invoiceCancel": "Zrušit",
     "invoiceSavedOnly": "Daňový doklad je uložen k rezervaci (neposlán e-mailem).",
     "invoiceNotEmailed": "Daňový doklad je uložen k rezervaci, ale e-mail se neodeslal (e-mail s daňovým dokladem je vypnutý nebo odeslání selhalo). Pošlete ho hostovi sami.",
-    "invoiceMarkedSent": "Označeno jako odesláno. Nic se neposlalo e-mailem."
+    "invoiceMarkedSent": "Označeno jako odesláno. Nic se neposlalo e-mailem.",
+    "sentAuto": "Posláno automaticky e-mailem {when}",
+    "sentWith": "Posláno ve stejném e-mailu jako {number}",
+    "notEmailedCash": "Hotovost: neposílá se e-mailem",
+    "notEmailedNoAddress": "Neposláno e-mailem: rezervace nemá e-mailovou adresu",
+    "notEmailedOff": "Neposláno e-mailem: e-mail se žádostí o platbu je vypnutý (Nastavení → Zprávy hostům)",
+    "noAutoReminder": "žádná automatická připomínka: pokud se zpožďuje, klepněte na Poslat připomínku",
+    "plannedBalance": "Žádost o doplatek: CamperFlow ji pošle hostovi automaticky ráno {date}.",
+    "plannedBalanceDeposit": "Žádost o doplatek + kauci: CamperFlow ji pošle hostovi automaticky ráno {date}.",
+    "plannedIfPaid": "Jen pokud je platba výše do té doby zaplacená; jinak se nic nepošle a rozhodnete vy.",
+    "plannedNoAddress": "Rezervace zatím nemá e-mailovou adresu, doplňte ji do té doby.",
+    "plannedEmailOff": "E-mail se žádostí o platbu je vypnutý, žádost se jen přidá, nepošle se.",
+    "plannedManual": "Žádost o doplatek: ve vaší firmě není automatická. Až přijde čas, pošlete ji přes „Vyžádat doplatek“.",
+    "preview": {
+      "button": "Náhled e-mailu",
+      "title": "E-mail k {number}",
+      "request": "Žádost o platbu",
+      "reminder": "Připomínka",
+      "requestNote": "Co host dostane (nebo dostal) s touto žádostí o platbu. Odsud se nic neposílá.",
+      "reminderNote": "Co host dostane, když klepnete na Poslat připomínku. Odsud se nic neposílá.",
+      "to": "Komu:",
+      "noAddress": "rezervace nemá e-mailovou adresu",
+      "loading": "Načítá se…",
+      "failed": "Náhled se nepodařilo načíst.",
+      "close": "Zavřít"
+    }
   },
   "paymentSettings": {
     "title": "Platby hostů",

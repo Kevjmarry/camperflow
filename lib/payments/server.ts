@@ -349,3 +349,62 @@ export async function emailInvoice(ctx: PaymentContext, p: PaymentRow, pdf: Buff
     attachments: [{ filename, content: pdf }],
   }, ctx.companyId)
 }
+
+// ── What the booking page shows about payment e-mails (Kevin 2026-12-29) ─────────────────────
+// Read with the staff session (RLS: own company only); nothing is sent or stored.
+
+/** The morning job (vercel.json /api/cron/payments) runs at 07:00 UTC. */
+export const AUTO_BALANCE_HOUR_UTC = 7
+
+export interface PaymentEmailPlan {
+  /** Where payment e-mails go (none = nothing can be e-mailed). */
+  to: string | null
+  /** The "payment request" e-mail is switched on in Guest messages. */
+  requestEmailOn: boolean
+  /** The balance request CamperFlow sends by itself, if one is still to come. */
+  balance:
+    | { auto: true; date: string; withDeposit: boolean; ifPaid: boolean }
+    | { auto: false }
+    | null
+}
+
+export async function paymentEmailPlan(supabase: SupabaseClient, ctx: PaymentContext): Promise<PaymentEmailPlan> {
+  const setting = await loadGuestMessageSetting(supabase, ctx.companyId, 'payment_request', ctx.locale)
+  const to = ctx.booking.customer_email || null
+  const t = ctx.terms
+  let balance: PaymentEmailPlan['balance'] = null
+  const live = ctx.payments.filter((p) => p.status !== 'cancelled' && p.kind !== 'deposit' && p.kind !== 'voucher')
+  const upcoming = ctx.booking.status === 'confirmed' && !!ctx.pickupDate && ctx.pickupDate >= ctx.today && !ctx.booking.free_stay
+  if (t.enabled && !t.ownInvoice && upcoming && live.length && !live.some((p) => p.kind === 'balance' || p.kind === 'full')) {
+    if (!t.autoBalance) balance = { auto: false }
+    else {
+      const start = addDaysIso(ctx.pickupDate!, -t.balanceDueDays)
+      const existing = ctx.payments.map((p) => ({ kind: p.kind, amount: p.amount, status: p.status }))
+      const plan = nextPayments({ terms: t, total: ctx.total, today: ctx.today, pickup: ctx.pickupDate!, existing, depositAmount: ctx.vanDeposit, stage: 'balance' })
+      // Already inside the window: the next morning's run sends it.
+      const date = start > ctx.today ? start : addDaysIso(ctx.today, 1)
+      balance = {
+        auto: true, date,
+        withDeposit: plan.some((p) => p.kind === 'deposit'),
+        ifPaid: live.some((p) => p.status === 'requested' || p.status === 'partly_paid'),
+      }
+    }
+  }
+  return { to, requestEmailOn: setting.autoSend, balance }
+}
+
+/** A payment e-mail exactly as the guest gets it (the request, or the reminder), built by the sending code. */
+export async function paymentEmailPreview(
+  supabase: SupabaseClient, ctx: PaymentContext, p: PaymentRow, origin: string, reminder: boolean,
+): Promise<{ subject: string; text: string; to: string | null }> {
+  const setting = await loadGuestMessageSetting(supabase, ctx.companyId, reminder ? 'payment_reminder' : 'payment_request', ctx.locale)
+  const t = await getTranslations({ locale: ctx.locale, namespace: 'paymentEmail' })
+  const { subject, text } = paymentRequestMail(t, ctx, p, origin, { reminder }, ownOf(setting))
+  return { subject, text, to: ctx.booking.customer_email || null }
+}
+
+function addDaysIso(day: string, n: number): string {
+  const d = new Date(`${day}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}

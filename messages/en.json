@@ -6416,7 +6416,32 @@
     "invoiceCancel": "Cancel",
     "invoiceSavedOnly": "Tax invoice saved with the booking (not e-mailed).",
     "invoiceNotEmailed": "Tax invoice saved with the booking, but the e-mail was not sent (the tax invoice e-mail is switched off, or sending failed). Send it to the guest yourself.",
-    "invoiceMarkedSent": "Marked as sent. Nothing was e-mailed."
+    "invoiceMarkedSent": "Marked as sent. Nothing was e-mailed.",
+    "sentAuto": "E-mailed automatically {when}",
+    "sentWith": "Sent in the same e-mail as {number}",
+    "notEmailedCash": "Cash: not e-mailed",
+    "notEmailedNoAddress": "Not e-mailed: the booking has no e-mail address",
+    "notEmailedOff": "Not e-mailed: the payment request e-mail is switched off (Settings → Guest messages)",
+    "noAutoReminder": "no automatic reminder: tap Send reminder if it's late",
+    "plannedBalance": "Balance request: CamperFlow e-mails it to the guest automatically on the morning of {date}.",
+    "plannedBalanceDeposit": "Balance + deposit request: CamperFlow e-mails it to the guest automatically on the morning of {date}.",
+    "plannedIfPaid": "Only if the payment above is paid by then; if not, nothing goes out and you decide.",
+    "plannedNoAddress": "The booking has no e-mail address yet, so add one before then.",
+    "plannedEmailOff": "The payment request e-mail is switched off, so the request is only added, not e-mailed.",
+    "plannedManual": "Balance request: not automatic for your company. Send it with \"Request balance\" when it's time.",
+    "preview": {
+      "button": "Preview e-mail",
+      "title": "E-mail for {number}",
+      "request": "Payment request",
+      "reminder": "Reminder",
+      "requestNote": "What the guest gets (or got) with this payment request. Nothing is sent from here.",
+      "reminderNote": "What the guest gets when you tap Send reminder. Nothing is sent from here.",
+      "to": "To:",
+      "noAddress": "no e-mail address on the booking",
+      "loading": "Loading…",
+      "failed": "The preview could not be loaded.",
+      "close": "Close"
+    }
   },
   "paymentSettings": {
     "title": "Guest payments",
