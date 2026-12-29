@@ -934,7 +934,28 @@
           "attention": "Attention needed",
           "nextUp": "Next pickup & return",
           "reminders": "Reminders",
-          "onRent": "On rent now"
+          "onRent": "On rent now",
+          "todo": "To do"
+        }
+      },
+      "todo": {
+        "title": "To do",
+        "empty": "Nothing waiting on you.",
+        "pickupToday": "Pickup today",
+        "pickupTomorrow": "Pickup tomorrow",
+        "pickupIn": "Pickup in {count, plural, one {# day} other {# days}}",
+        "daysLate": "{count, plural, one {# day late} other {# days late}}",
+        "kind": {
+          "late": "Payment late: {number}",
+          "contract": "Contract not signed",
+          "requests": "{count, plural, one {# new booking request} other {# new booking requests}}",
+          "balance_held": "Balance waiting: first payment not paid",
+          "first": "Request the first payment",
+          "balance": "Request the balance",
+          "deposit": "Request the deposit",
+          "checkin": "Check the online check-in",
+          "invoice": "Tax invoice to send: {number}",
+          "refund": "Deposit to refund: {number}"
         }
       }
     },

@@ -945,6 +945,11 @@ export default function BookingDetailPage() {
     if (!loading && window.location.hash === '#reminders') {
       document.getElementById('reminders')?.scrollIntoView({ behavior: 'smooth' });
     }
+    // Opened from the Operations To do list (…#booking-money etc.): go to that box.
+    const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
+    if (!loading && ['booking-money', 'booking-renter', 'booking-contract'].includes(hash)) {
+      setTimeout(() => jumpTo(hash), 400);
+    }
   }, [loading]);
 
   const handleChange = (

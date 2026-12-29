@@ -934,7 +934,28 @@
           "attention": "Achtung",
           "nextUp": "Nächste Abholung & Rückgabe",
           "reminders": "Erinnerungen",
-          "onRent": "Gerade vermietet"
+          "onRent": "Gerade vermietet",
+          "todo": "Zu erledigen"
+        }
+      },
+      "todo": {
+        "title": "Zu erledigen",
+        "empty": "Nichts wartet auf Sie.",
+        "pickupToday": "Abholung heute",
+        "pickupTomorrow": "Abholung morgen",
+        "pickupIn": "Abholung in {count, plural, one {# Tag} other {# Tagen}}",
+        "daysLate": "{count, plural, one {# Tag überfällig} other {# Tage überfällig}}",
+        "kind": {
+          "late": "Zahlung überfällig: {number}",
+          "contract": "Vertrag nicht unterschrieben",
+          "requests": "{count, plural, one {# neue Buchungsanfrage} other {# neue Buchungsanfragen}}",
+          "balance_held": "Restzahlung wartet: erste Zahlung offen",
+          "first": "Erste Zahlung anfordern",
+          "balance": "Restzahlung anfordern",
+          "deposit": "Kaution anfordern",
+          "checkin": "Online-Check-in prüfen",
+          "invoice": "Steuerrechnung senden: {number}",
+          "refund": "Kaution zurückzahlen: {number}"
         }
       }
     },

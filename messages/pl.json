@@ -934,7 +934,28 @@
           "attention": "Wymaga uwagi",
           "nextUp": "Najbliższe wydanie i zwrot",
           "reminders": "Przypomnienia",
-          "onRent": "Obecnie wynajęte"
+          "onRent": "Obecnie wynajęte",
+          "todo": "Do zrobienia"
+        }
+      },
+      "todo": {
+        "title": "Do zrobienia",
+        "empty": "Nic na Ciebie nie czeka.",
+        "pickupToday": "Odbiór dziś",
+        "pickupTomorrow": "Odbiór jutro",
+        "pickupIn": "Odbiór za {count, plural, one {# dzień} other {# dni}}",
+        "daysLate": "{count, plural, one {# dzień po terminie} other {# dni po terminie}}",
+        "kind": {
+          "late": "Płatność po terminie: {number}",
+          "contract": "Umowa niepodpisana",
+          "requests": "{count, plural, one {# nowa prośba o rezerwację} few {# nowe prośby o rezerwację} other {# nowych próśb o rezerwację}}",
+          "balance_held": "Dopłata czeka: pierwsza płatność nieopłacona",
+          "first": "Poproś o pierwszą płatność",
+          "balance": "Poproś o dopłatę",
+          "deposit": "Poproś o kaucję",
+          "checkin": "Sprawdź odprawę online",
+          "invoice": "Faktura do wysłania: {number}",
+          "refund": "Kaucja do zwrotu: {number}"
         }
       }
     },

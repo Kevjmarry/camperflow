@@ -934,7 +934,28 @@
           "attention": "Vyžaduje pozornosť",
           "nextUp": "Najbližšie vyzdvihnutie a vrátenie",
           "reminders": "Pripomienky",
-          "onRent": "Práve prenajaté"
+          "onRent": "Práve prenajaté",
+          "todo": "Úlohy"
+        }
+      },
+      "todo": {
+        "title": "Úlohy",
+        "empty": "Nič na vás nečaká.",
+        "pickupToday": "Vyzdvihnutie dnes",
+        "pickupTomorrow": "Vyzdvihnutie zajtra",
+        "pickupIn": "Vyzdvihnutie o {count, plural, one {# deň} few {# dni} other {# dní}}",
+        "daysLate": "{count, plural, one {# deň po splatnosti} few {# dni po splatnosti} other {# dní po splatnosti}}",
+        "kind": {
+          "late": "Platba po splatnosti: {number}",
+          "contract": "Zmluva nie je podpísaná",
+          "requests": "{count, plural, one {# nová žiadosť o rezerváciu} few {# nové žiadosti o rezerváciu} other {# nových žiadostí o rezerváciu}}",
+          "balance_held": "Doplatok čaká: prvá platba nie je zaplatená",
+          "first": "Vyžiadať prvú platbu",
+          "balance": "Vyžiadať doplatok",
+          "deposit": "Vyžiadať zálohu (kauciu)",
+          "checkin": "Skontrolovať online check-in",
+          "invoice": "Poslať daňovú faktúru: {number}",
+          "refund": "Vrátiť kauciu: {number}"
         }
       }
     },
