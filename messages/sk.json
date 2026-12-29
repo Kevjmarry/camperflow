@@ -8688,5 +8688,9 @@
     "revert": "Vráti rezerváciu zo stavu Prenajatá na Potvrdená, napr. ak sa odovzdanie začalo omylom. Vozidlo bude znova dostupné.",
     "payInFull": "Zmení rezerváciu na jednu platbu 100 % vopred, takže nie je čo doplácať.",
     "arrange": "Usporiadajte dlaždice Prehľadu podľa seba. Uloží sa v tomto zariadení."
+  },
+  "passwordField": {
+    "show": "Zobraziť heslo",
+    "hide": "Skryť heslo"
   }
 }

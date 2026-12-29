@@ -8688,5 +8688,9 @@
     "revert": "Setzt die Buchung von Vermietet zurück auf Bestätigt, z. B. wenn die Übergabe versehentlich begonnen wurde. Das Fahrzeug ist wieder verfügbar.",
     "payInFull": "Macht aus der Buchung eine Zahlung von 100 % im Voraus, sodass keine Restzahlung bleibt.",
     "arrange": "Ordnen Sie die Kacheln auf Operations nach Ihrem Wunsch. Auf diesem Gerät gespeichert."
+  },
+  "passwordField": {
+    "show": "Passwort anzeigen",
+    "hide": "Passwort verbergen"
   }
 }

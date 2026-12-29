@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import StaffAuthShell from "@/components/staff/StaffAuthShell";
 import { TRIAL_DAYS } from "@/lib/billing/catalog";
+import PasswordInput from '@/components/PasswordInput'
 
 export default function SignupClient({ plan = null }: { plan?: string | null }) {
   const { locale } = useParams<{ locale: string }>();
@@ -218,10 +219,9 @@ export default function SignupClient({ plan = null }: { plan?: string | null }) 
                 <label htmlFor="password" className="label">
                   {t("passwordLabel")}
                 </label>
-                <input
+                <PasswordInput
                   id="password"
                   name="password"
-                  type="password"
                   className="input"
                   placeholder={t("passwordPlaceholder")}
                   value={password}

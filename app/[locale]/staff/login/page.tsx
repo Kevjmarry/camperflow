@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import StaffAuthShell from "@/components/staff/StaffAuthShell";
+import PasswordInput from '@/components/PasswordInput'
 
 const REMEMBER_EMAIL_KEY = "staff_remembered_email";
 
@@ -271,10 +272,9 @@ export default function StaffLoginPage() {
                   <label htmlFor="password" className="label">
                     {t("passwordLabel")}
                   </label>
-                  <input
+                  <PasswordInput
                     id="password"
                     name="password"
-                    type="password"
                     className="input"
                     placeholder={t("passwordPlaceholder")}
                     value={password}

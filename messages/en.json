@@ -8688,5 +8688,9 @@
     "revert": "Moves the booking from On rent back to Confirmed, e.g. if the handover was started by mistake. The vehicle shows as available again.",
     "payInFull": "Turns this booking into one payment of 100% up front, so there is no balance to request.",
     "arrange": "Put the Operations tiles in the order you like. Saved on this device."
+  },
+  "passwordField": {
+    "show": "Show password",
+    "hide": "Hide password"
   }
 }

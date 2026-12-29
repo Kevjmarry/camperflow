@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from 'react'
 import { useParams } from 'next/navigation'
+import PasswordInput from '@/components/PasswordInput'
 
 interface Props {
   email: string
@@ -151,10 +152,9 @@ export default function SignupForm({ email, sessionId, plan }: Props) {
 
       <div>
         <label htmlFor="password" className="label">Password</label>
-        <input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           className="input"
           placeholder="At least 8 characters"
           value={password}

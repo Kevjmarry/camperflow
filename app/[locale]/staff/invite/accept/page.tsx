@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import StaffAuthShell from "@/components/staff/StaffAuthShell";
 import { createClient } from "@/lib/supabase/client";
+import PasswordInput from '@/components/PasswordInput'
 
 export default function StaffInviteAcceptPage() {
   const router = useRouter();
@@ -193,10 +194,9 @@ export default function StaffInviteAcceptPage() {
                 <label htmlFor="password" className="label">
                   {t("invite.passwordLabel")}
                 </label>
-                <input
+                <PasswordInput
                   id="password"
                   name="password"
-                  type="password"
                   className="input"
                   placeholder={t("passwordMinPlaceholder")}
                   value={password}
@@ -211,10 +211,9 @@ export default function StaffInviteAcceptPage() {
                 <label htmlFor="confirm-password" className="label">
                   {t("invite.confirmPasswordLabel")}
                 </label>
-                <input
+                <PasswordInput
                   id="confirm-password"
                   name="confirmPassword"
-                  type="password"
                   className="input"
                   placeholder={t("invite.confirmPasswordPlaceholder")}
                   value={confirmPassword}
