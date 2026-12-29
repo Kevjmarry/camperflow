@@ -28,9 +28,18 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('checklists come first; guest link, edit fields and reminders are folded', async ({ page }) => {
+  // Kevin 2026-12-29: the sections follow the stage. Checklists lead only at the return; before
+  // that the contract comes first (handover: renter, contract, checklists; money: contract, checklists).
+  const steps = page.getByTestId('booking-steps');
+  await expect(steps).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
+  const stage = await steps.getAttribute('data-stage');
   const checklists = await page.locator('#booking-checklists').boundingBox();
   const contract = await page.locator('#booking-contract').boundingBox();
-  expect(checklists && contract && checklists.y < contract.y, 'checklists above the contract').toBe(true);
+  if (stage === 'return') {
+    expect(checklists && contract && checklists.y < contract.y, 'return: checklists above the contract').toBe(true);
+  } else {
+    expect(checklists && contract && contract.y < checklists.y, `${stage}: contract above the checklists`).toBe(true);
+  }
 
   await expect(page.getByRole('button', { name: 'Copy link' })).toHaveCount(0);
   await expect(page.locator('#customer_name')).toHaveCount(0);

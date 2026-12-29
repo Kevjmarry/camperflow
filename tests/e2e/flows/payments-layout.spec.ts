@@ -143,7 +143,8 @@ test('booking page: every payments button works and matches the other buttons', 
   await fitsWidth(page, box.locator('button, label.btn, strong, span'));
   const ref = page.getByTestId('agreed-price-save');
   await expect(ref).toBeVisible();
-  await sameButtonLook(box.locator('button'), ref);
+  // The e-mail 'View' / 'Preview' links are text links (inherit the line's size), not buttons.
+  await sameButtonLook(box.locator('button:not([data-testid^="payment-email-view-"])'), ref);
   await shot(page, box, 'booking payments');
 });
 

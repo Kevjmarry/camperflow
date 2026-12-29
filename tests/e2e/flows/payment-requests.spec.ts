@@ -64,11 +64,15 @@ test('payment terms: first payment, late booking in full, balance later, transfe
   // Booked 10 days before pickup: 100% at once.
   expect(nextPayments({ terms: t, total: 1000, today: '2027-05-22', pickup: '2027-06-01', existing: [], stage: 'approval' }))
     .toEqual([{ kind: 'full', amount: 1000, dueDate: '2027-05-25' }]);
-  // Balance 30 days before pickup, plus a transfer deposit.
+  // Balance 30 days before pickup; the transfer deposit (due 7 days before pickup) is not asked a
+  // month early with it (Kevin 2026-12-29), only once it is due within first_due_days.
   const withDeposit = terms({ balanceDueDays: 30, depositMethod: 'transfer', depositAmount: 800, depositDueDays: 7 });
   expect(nextPayments({ terms: withDeposit, total: 1000, today: '2027-05-01', pickup: '2027-06-01',
     existing: [{ kind: 'first', amount: 500, status: 'paid' }], stage: 'balance' }))
-    .toEqual([{ kind: 'balance', amount: 500, dueDate: '2027-05-02' }, { kind: 'deposit', amount: 800, dueDate: '2027-05-25' }]);
+    .toEqual([{ kind: 'balance', amount: 500, dueDate: '2027-05-02' }]);
+  expect(nextPayments({ terms: withDeposit, total: 1000, today: '2027-05-23', pickup: '2027-06-01',
+    existing: [{ kind: 'first', amount: 500, status: 'paid' }], stage: 'balance' }))
+    .toEqual([{ kind: 'balance', amount: 500, dueDate: '2027-05-23' }, { kind: 'deposit', amount: 800, dueDate: '2027-05-25' }]);
   // Everything requested: nothing new.
   expect(nextPayments({ terms: t, total: 1000, today: '2027-05-01', pickup: '2027-06-01',
     existing: [{ kind: 'first', amount: 500, status: 'paid' }, { kind: 'balance', amount: 500, status: 'requested' }], stage: 'balance' })).toEqual([]);
