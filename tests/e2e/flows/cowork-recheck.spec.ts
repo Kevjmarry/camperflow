@@ -104,11 +104,21 @@ test('(c) the guest\'s own dates are not the "Booked" colour, and the legend say
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleIds[0]}`);
   await expect(page.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('legend-selected')).toContainText('Your dates');
-  const free = await page.getByTestId('widget-day').evaluateAll((els) => {
+  const freeDays = () => page.getByTestId('widget-day').evaluateAll((els) => {
     const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
     return els.filter((e) => (e as HTMLElement).style.cursor === 'pointer' && (e.getAttribute('data-date') ?? '') > tomorrow)
       .map((e) => e.getAttribute('data-date')!);
   });
+  let free = await freeDays();
+  // Late in a month (or a closed season) the shown month may have too few free days: go forward.
+  for (let i = 0; i < 6 && free.length < 2; i++) {
+    const next = page.getByTestId('widget-month-next');
+    if (!(await next.isVisible().catch(() => false)) || await next.isDisabled()) break;
+    const from = await page.getByTestId('widget-months').getAttribute('data-from');
+    await next.click();
+    await expect(page.getByTestId('widget-months')).not.toHaveAttribute('data-from', from ?? '');
+    free = await freeDays();
+  }
   expect(free.length, 'two free days in the shown months').toBeGreaterThanOrEqual(2);
   const pickup = page.locator(`[data-testid="widget-day"][data-date="${free[0]}"]`);
   await pickup.click();
