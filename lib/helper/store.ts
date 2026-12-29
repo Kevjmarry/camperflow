@@ -12,13 +12,15 @@ export type HelperRun = { tour: string; step: number; manual: boolean }
 export type HelperState = {
   loaded: boolean
   enabled: boolean
+  /** Button hints (HintLayer), migration 235: on unless the person switched them off. */
+  hints: boolean
   seen: string[]
   profileId: string | null
   companyId: string | null
   run: HelperRun | null
 }
 
-let state: HelperState = { loaded: false, enabled: false, seen: [], profileId: null, companyId: null, run: null }
+let state: HelperState = { loaded: false, enabled: false, hints: true, seen: [], profileId: null, companyId: null, run: null }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<HelperState>) => { state = { ...state, ...patch }; listeners.forEach((l) => l()) }
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
@@ -38,11 +40,13 @@ export function loadHelper(): Promise<void> {
     if (!user) { loading = null; return }
     const { data: me } = await getStaffProfileShared(user.id)
     if (!me?.profile_id || !me.company_id) { loading = null; return }
-    const { data: row } = await supabase.from('staff_helper_state').select('enabled, seen')
+    // select('*'): works before and after 235 (hints_enabled missing = on).
+    const { data: row } = await supabase.from('staff_helper_state').select('*')
       .eq('profile_id', me.profile_id).eq('company_id', me.company_id).maybeSingle()
     set({
       loaded: true, profileId: me.profile_id as string, companyId: me.company_id as string,
       enabled: row ? row.enabled === true : true,
+      hints: row ? (row as { hints_enabled?: boolean | null }).hints_enabled !== false : true,
       seen: row ? ((row.seen as string[] | null) ?? []) : [],
     })
   })()
@@ -51,10 +55,13 @@ export function loadHelper(): Promise<void> {
 
 async function persist() {
   if (!state.profileId || !state.companyId) return
-  await createClient().from('staff_helper_state').upsert({
+  const row = {
     profile_id: state.profileId, company_id: state.companyId, enabled: state.enabled,
     seen: state.seen.slice(-200), updated_at: new Date().toISOString(),
-  }, { onConflict: 'profile_id' })
+  }
+  const { error } = await createClient().from('staff_helper_state').upsert({ ...row, hints_enabled: state.hints }, { onConflict: 'profile_id' })
+  // Before migration 235 the column doesn't exist: keep saving the tours.
+  if (error && /hints_enabled/.test(error.message)) await createClient().from('staff_helper_state').upsert(row, { onConflict: 'profile_id' })
 }
 
 export const helperActions = {
@@ -66,6 +73,10 @@ export const helperActions = {
   async finish() {
     const tour = state.run?.tour
     set({ run: null, seen: tour && !state.seen.includes(tour) ? [...state.seen, tour] : state.seen })
+    await persist()
+  },
+  async setHints(hints: boolean) {
+    set({ hints })
     await persist()
   },
   async setEnabled(enabled: boolean) {

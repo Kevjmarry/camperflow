@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import WhatsAppLink from '@/components/WhatsAppLink'
+import { hint } from '@/lib/ui/hint'
 
 // "Send to my webmaster" (159): makes a secret link to the website-setup page (embed code,
 // analytics options, cookie-banner line, source-tracking switch). The link is shown once, works
@@ -19,6 +20,7 @@ const muted: React.CSSProperties = { fontSize: '13px', color: 'rgb(var(--muted))
 
 export default function WebmasterLinkButton() {
   const t = useTranslations('webmasterLink')
+  const tHint = useTranslations('hints')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [url, setUrl] = useState<string | null>(null)
@@ -64,7 +66,7 @@ export default function WebmasterLinkButton() {
   return (
     <div data-testid="webmaster-link" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
       <div>
-        <button type="button" className="btn btn-primary" disabled={busy} data-testid="webmaster-link-create" onClick={() => void create()} style={small}>
+        <button type="button" className="btn btn-primary" disabled={busy} data-testid="webmaster-link-create" {...hint(tHint('webmasterCreate'))} onClick={() => void create()} style={small}>
           {t('button')}
         </button>
       </div>
@@ -80,7 +82,7 @@ export default function WebmasterLinkButton() {
           </label>
           <input className="input" readOnly value={shareUrl} data-testid="webmaster-link-url" onFocus={(e) => e.currentTarget.select()} style={{ fontFamily: 'monospace', fontSize: 12 }} />
           <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
-            <button type="button" className="btn btn-secondary" data-testid="webmaster-link-copy" onClick={() => void copy()} style={small}>{t('copy')}</button>
+            <button type="button" className="btn btn-secondary" data-testid="webmaster-link-copy" {...hint(tHint('webmasterCopy'))} onClick={() => void copy()} style={small}>{t('copy')}</button>
             <a className="btn btn-secondary" data-testid="webmaster-link-email" style={{ ...small, textDecoration: 'none' }}
               href={`mailto:?subject=${encodeURIComponent(t('subject'))}&body=${encodeURIComponent(message)}`}>{t('email')}</a>
             <WhatsAppLink href={`https://wa.me/?text=${encodeURIComponent(message)}`} testId="webmaster-link-whatsapp">{t('whatsapp')}</WhatsAppLink>
@@ -97,7 +99,7 @@ export default function WebmasterLinkButton() {
                 {t('liveLine', { created: date(l.created_at), expires: date(l.expires_at) })}
                 {l.last_used_at ? ` · ${t('opened', { date: date(l.last_used_at) })}` : ` · ${t('notOpened')}`}
               </span>
-              <button type="button" className="btn btn-secondary" disabled={busy} data-testid="webmaster-link-revoke" onClick={() => void revoke(l.id)} style={small}>{t('revoke')}</button>
+              <button type="button" className="btn btn-secondary" disabled={busy} data-testid="webmaster-link-revoke" {...hint(tHint('webmasterRevoke'))} onClick={() => void revoke(l.id)} style={small}>{t('revoke')}</button>
             </div>
           ))}
         </div>

@@ -8,6 +8,7 @@ import {
   LEGAL_BUCKET, MAX_TERMS_TITLE, MAX_TERMS_UPLOAD_BYTES, isPdfBytes, termsEffectiveDate, termsPath,
   type LegalDocument, type TermsLocale,
 } from '@/lib/legal/terms'
+import { hint } from '@/lib/ui/hint'
 
 // "Publish a new version" (Setup → Terms & contracts, Versions). The title is exactly what
 // {{terms.version}} prints in contracts. The PDF goes straight to storage under its fingerprint,
@@ -31,6 +32,7 @@ export default function TermsPublishForm({ companyId, languages, defaultLanguage
   onPublished: () => void
 }) {
   const t = useTranslations('staffTerms')
+  const tHint = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const [confirmDialog, askConfirm] = useConfirm()
   const fileRef = useRef<HTMLInputElement>(null)
@@ -106,7 +108,7 @@ export default function TermsPublishForm({ companyId, languages, defaultLanguage
           onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </label>
       <div>
-        <button type="button" className="btn btn-primary" data-testid="terms-publish-submit" disabled={busy} onClick={() => void publish()}>
+        <button type="button" className="btn btn-primary" data-testid="terms-publish-submit" {...hint(tHint('termsPublish'))} disabled={busy} onClick={() => void publish()}>
           {busy ? t('publish.publishing') : t('publish.button')}
         </button>
       </div>

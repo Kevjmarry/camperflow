@@ -8,6 +8,7 @@ import { useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { defaultReminderMessage, REMINDER_PLACEHOLDERS, type ReminderKind } from "@/lib/whatsapp/reminderDefaults";
 import { replaceTemplatePlaceholders } from "@/lib/whatsapp/replaceTemplatePlaceholders";
+import { hint } from '@/lib/ui/hint'
 
 type Props = {
   id: string;
@@ -20,6 +21,7 @@ type Props = {
 
 export default function ReminderMessageEditor({ id, kind, label, value, onChange, disabled }: Props) {
   const t = useTranslations("staffCompany.reminders.msg");
+  const tHint = useTranslations('hints');
   const locale = useLocale();
   const ref = useRef<HTMLTextAreaElement>(null);
   const ready = defaultReminderMessage(kind, locale);
@@ -69,7 +71,7 @@ export default function ReminderMessageEditor({ id, kind, label, value, onChange
           </button>
         ))}
         {!isReady && (
-          <button type="button" className="btn btn-secondary" disabled={disabled} data-testid={`reminder-reset-${kind}`}
+          <button {...hint(tHint('reminderReset'))} type="button" className="btn btn-secondary" disabled={disabled} data-testid={`reminder-reset-${kind}`}
             onClick={() => onChange("")} style={{ fontSize: "12px", padding: "2px 8px", minHeight: 28 }}>
             {t("reset")}
           </button>

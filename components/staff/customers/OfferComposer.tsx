@@ -6,6 +6,7 @@ import { OFFER_BODY_MAX, OFFER_MAX_RECIPIENTS, OFFER_SUBJECT_MAX } from "@/lib/c
 import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
 import { activeLocales } from "@/i18n";
+import { hint } from '@/lib/ui/hint'
 
 // Offer broadcast (migration 143): write one offer for the ticked clients, check who gets it,
 // then send. Each client gets their own email ({name} becomes their first name) with an
@@ -37,6 +38,7 @@ type Props = { customerIds: string[]; returningPercent: number | null; onClose: 
 
 export default function OfferComposer({ customerIds, returningPercent, onClose }: Props) {
   const t = useTranslations("staffCustomers.offer");
+  const tHint = useTranslations('hints');
   const locale = useLocale();
   const [subject, setSubject] = useState(() => t("defaultSubject"));
   const [message, setMessage] = useState(() =>
@@ -191,12 +193,12 @@ export default function OfferComposer({ customerIds, returningPercent, onClose }
 
             <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
               {counts && counts.recipients > 0 ? (
-                <button type="button" className="btn btn-primary" data-testid="offer-send" disabled={busy || !subject.trim() || !message.trim()}
+                <button type="button" className="btn btn-primary" data-testid="offer-send" {...hint(tHint('offerSend'))} disabled={busy || !subject.trim() || !message.trim()}
                   onClick={() => call(false)}>
                   {t("send", { n: counts.recipients })}
                 </button>
               ) : (
-                <button type="button" className="btn btn-primary" data-testid="offer-preview" disabled={busy || imageBusy || tooMany || !subject.trim() || !message.trim()}
+                <button type="button" className="btn btn-primary" data-testid="offer-preview" {...hint(tHint('offerCheck'))} disabled={busy || imageBusy || tooMany || !subject.trim() || !message.trim()}
                   onClick={() => call(true)}>
                   {t("checkButton")}
                 </button>

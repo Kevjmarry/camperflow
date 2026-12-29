@@ -6,6 +6,7 @@ import WidgetAttributionSetting from './WidgetAttributionSetting'
 import { useTranslations } from 'next-intl'
 import { ADS_CONVERSION_RE, widgetAnalyticsSnippet, widgetDirectLink, widgetEmbedSnippet, widgetLoaderSnippet, type WidgetAnalyticsMode, type WidgetMode } from '@/lib/widget/embedSnippet'
 import { parseDatePreselect } from '@/lib/widget/events'
+import { hint } from '@/lib/ui/hint'
 
 // Widget embed options: staff choose how the booking widget appears on their website (inline,
 // popup button, side tab, floating button), which vehicles, language, colour and header, and get
@@ -32,6 +33,7 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
   webmaster?: { token: string; attributionOn: boolean; helpHref: string }
 }) {
   const t = useTranslations('widgetEmbed')
+  const tHint = useTranslations('hints')
   const [mode, setMode] = useState<WidgetMode>('inline')
   const [lang, setLang] = useState<string>((LANGS as readonly string[]).includes(uiLocale) ? uiLocale : 'en')
   const [picked, setPicked] = useState<string[]>([])
@@ -171,7 +173,7 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
         <pre style={pre} data-testid="embed-code">{code}</pre>
         {enabled && (
           <div style={{ ...row, marginTop: 'var(--space-2)' }}>
-            <button type="button" className="btn" style={small} data-testid="embed-copy-code" onClick={() => copy('code', code)}>
+            <button type="button" className="btn" style={small} data-testid="embed-copy-code" {...hint(tHint('embedCopyCode'))} onClick={() => copy('code', code)}>
               {copied === 'code' ? t('copied') : t('copy')}
             </button>
             <a className="btn" style={small} href={mailto} data-testid="embed-email">{t('emailDeveloper')}</a>
@@ -199,7 +201,7 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
             onFocus={(e) => e.target.select()} />
           {enabled && (
             <>
-              <button type="button" className="btn" style={small} data-testid="embed-copy-link" onClick={() => copy('link', link)}>
+              <button type="button" className="btn" style={small} data-testid="embed-copy-link" {...hint(tHint('embedCopyLink'))} onClick={() => copy('link', link)}>
                 {copied === 'link' ? t('copied') : t('copy')}
               </button>
               <a className="btn" style={small} href={link} target="_blank" rel="noopener noreferrer" data-testid="embed-open-link">{t('open')}</a>
@@ -240,7 +242,7 @@ export default function WidgetEmbedBuilder({ origin, companyId, uiLocale, vehicl
             <p style={{ margin: '4px 0', fontSize: 13, whiteSpace: 'pre-line' }}>{t('devAnalyticsHelp')}</p>
             <pre style={pre} data-testid="embed-analytics-code">{analytics}</pre>
             {enabled && (
-              <button type="button" className="btn" style={{ ...small, marginTop: 'var(--space-2)' }} data-testid="embed-copy-analytics" onClick={() => copy('analytics', analytics)}>
+              <button type="button" className="btn" style={{ ...small, marginTop: 'var(--space-2)' }} data-testid="embed-copy-analytics" {...hint(tHint('embedCopyAnalytics'))} onClick={() => copy('analytics', analytics)}>
                 {copied === 'analytics' ? t('copied') : t('copy')}
               </button>
             )}

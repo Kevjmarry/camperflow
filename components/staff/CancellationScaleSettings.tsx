@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { cancellationTexts, type CancellationTier } from '@/lib/booking/cancellation'
 import { formatMoney } from '@/lib/booking/pricing'
+import { hint } from '@/lib/ui/hint'
 
 // Migration 193, on Pricing → Rules: the cancellation scale. Each row: cancelled D or more days
 // before pickup → P % of the price is kept, or a fixed amount (migration 199). The last row
@@ -19,6 +20,7 @@ const EXAMPLE: Row[] = [row('60', '0'), row('30', '30'), row('0', '100')]
 
 export default function CancellationScaleSettings({ companyId, isAdmin }: { companyId: string; isAdmin: boolean }) {
   const t = useTranslations('cancellationScale')
+  const tHint = useTranslations('hints')
   const tq = useTranslations('widget.quote')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
@@ -113,7 +115,7 @@ export default function CancellationScaleSettings({ companyId, isAdmin }: { comp
                 onClick={() => { setRows((rs) => [...rs, row('', '')]); setMsg(null) }}>{t('add')}</button>
             )}
             {rows.length === 0 && (
-              <button type="button" className="btn btn-secondary" disabled={disabled} data-testid="cancel-example"
+              <button type="button" className="btn btn-secondary" disabled={disabled} data-testid="cancel-example" {...hint(tHint('cancellationExample'))}
                 onClick={() => { setRows(EXAMPLE); setMsg(null) }}>{t('example')}</button>
             )}
           </div>

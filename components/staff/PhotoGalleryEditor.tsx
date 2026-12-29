@@ -7,6 +7,7 @@ import { locales, type Locale } from '@/i18n'
 import { fillTranslations } from '@/lib/i18n/autoTranslate'
 import type { GalleryPhoto } from '@/lib/booking/requestOptions'
 import { shrink } from './ExtraPhotoEditor'
+import { hint } from '@/lib/ui/hint'
 
 // Migration 212: up to 8 more photos per extra or package ("See photos" in the booking widget).
 // The cover photo stays in ExtraPhotoEditor. Same public extra-photos bucket and company folder;
@@ -20,6 +21,7 @@ export default function PhotoGalleryEditor({ companyId, ownerId, table, isAdmin,
   companyId: string; ownerId: string; table: 'extras' | 'booking_charges'; isAdmin: boolean; uiLang: Locale
 }) {
   const t = useTranslations('staffPricing.catalog.gallery')
+  const tHint = useTranslations('hints')
   const supabase = createClient()
   const [gallery, setGallery] = useState<GalleryPhoto[] | null>(null)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
@@ -144,7 +146,7 @@ export default function PhotoGalleryEditor({ companyId, ownerId, table, isAdmin,
                 data-testid="gallery-up" onClick={() => void move(i, -1)}>↑</button>
               <button type="button" className="btn btn-secondary" disabled={busy || i === gallery.length - 1} aria-label={t('down')} title={t('down')}
                 data-testid="gallery-down" onClick={() => void move(i, 1)}>↓</button>
-              <button type="button" className="btn btn-secondary" disabled={busy} data-testid="gallery-remove"
+              <button type="button" className="btn btn-secondary" disabled={busy} data-testid="gallery-remove" {...hint(tHint('galleryRemove'))}
                 onClick={() => void remove(i)}>{t('remove')}</button>
             </span>
           )}

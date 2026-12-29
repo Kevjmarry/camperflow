@@ -13,6 +13,7 @@ import { screenPxPerCssPx } from "@/lib/ui/textSize";
 import { useTheme } from "@/contexts/ThemeContext";
 import OperationsBookingTimeline, { TimelineVehicleBlock, TimelineRequest } from "@/components/staff/operations/OperationsBookingTimeline";
 import type { OpsTimelineVehicle, OpsTimelineBooking } from "@/lib/staff/operations/getOpsBookingTimeline";
+import { hint } from '@/lib/ui/hint'
 
 interface CellMenu {
   vehicleId: string
@@ -92,6 +93,7 @@ export default function BookingsPage() {
   const { locale } = useParams<{ locale: string }>();
   const router = useRouter();
   const t = useTranslations("bookings");
+  const tHint = useTranslations('hints');
   const tBlockTypes = useTranslations("staff.operations.blockTypes");
   const tBM = useTranslations("bookings.blockModal");
   const { company } = useTheme();
@@ -792,7 +794,7 @@ setDateFrom('');
                 >
                   {t("action.importBookings")}
                 </Link>
-                <button
+                <button {...hint(tHint('blockAdd'))}
                   type="button"
                   className="btn btn-secondary"
                   onClick={openCreateModal}
@@ -1460,7 +1462,7 @@ setDateFrom('');
             }}
             onClick={e => e.stopPropagation()}
           >
-            <button
+            <button {...hint(tHint('blockAddCell'))}
               style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '7px 10px', fontSize: '13px', color: 'rgb(var(--text))', borderRadius: 'var(--radius-sm)' }}
               onMouseEnter={e => (e.currentTarget.style.background = 'rgb(var(--muted) / 0.1)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'none')}
@@ -1573,7 +1575,7 @@ setDateFrom('');
                   {blockSaving ? '…' : tBM('save')}
                 </button>
                 {blockModal.mode === 'edit' && (!blockModal.sourceType || blockModal.sourceType === 'manual' || blockModal.syncLocked === true) && (
-                  <button
+                  <button {...hint(tHint('blockDelete'))}
                     type="button"
                     className="btn btn-danger"
                     onClick={async () => {

@@ -11,6 +11,7 @@ import { TIME_OFF_COLS, TIME_OFF_PARTS, dayState, hhmm, monthDays, needsAvailabi
 import TeamAvailability from '@/components/staff/availability/TeamAvailability'
 import { Legend, STATE_COLORS } from '@/components/staff/availability/shared'
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 // Staff availability (migration 177): every staff member blocks the days or part days they can't
 // work. Managers also see the team calendar, the blocks waiting for approval and the company switch.
@@ -22,6 +23,7 @@ const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', g
 
 export default function AvailabilityPage() {
   const t = useTranslations('staffAvailability')
+  const tHint = useTranslations('hints')
   const [confirmDialog, askConfirm] = useConfirm()
   const { locale } = useParams<{ locale: string }>()
   const router = useRouter()
@@ -154,7 +156,7 @@ export default function AvailabilityPage() {
             </label>
             <p style={muted}>{t('form.help')}</p>
             <div>
-              <button type="button" className="btn btn-primary" disabled={busy || !start} data-testid="avail-submit" onClick={submit}>{t('form.submit')}</button>
+              <button type="button" className="btn btn-primary" disabled={busy || !start} data-testid="avail-submit" {...hint(tHint('timeOffRequest'))} onClick={submit}>{t('form.submit')}</button>
             </div>
             {msg && (
               <p role="status" data-testid="avail-msg" data-ok={msg.ok ? 'true' : 'false'} data-status={msg.status ?? ''}
@@ -200,7 +202,7 @@ export default function AvailabilityPage() {
                 </div>
                 <span style={{ fontSize: 12, fontWeight: 600, padding: '2px 8px', borderRadius: 999, background: 'rgb(var(--muted) / 0.12)' }}>{t(`status.${b.status}`)}</span>
                 {(b.status === 'pending' || b.status === 'approved') && (
-                  <button type="button" className="btn btn-secondary" data-testid={`avail-cancel-${b.id}`} onClick={() => cancel(b.id)}>{t('mine.cancel')}</button>
+                  <button {...hint(tHint('timeOffCancel'))} type="button" className="btn btn-secondary" data-testid={`avail-cancel-${b.id}`} onClick={() => cancel(b.id)}>{t('mine.cancel')}</button>
                 )}
               </div>
             ))}

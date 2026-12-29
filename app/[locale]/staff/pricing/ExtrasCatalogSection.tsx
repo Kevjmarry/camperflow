@@ -12,6 +12,7 @@ import ExtraPhotoEditor from "@/components/staff/ExtraPhotoEditor";
 import PhotoGalleryEditor from "@/components/staff/PhotoGalleryEditor";
 import type { PriceSaver } from "./ChargesSection";
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 // Extras system phase 1 (migration 112): the company's extras catalogue and its categories.
 // Replaces the JSON list on the Company page; prices stay in the Extras section below (ChargesSection).
@@ -97,6 +98,7 @@ function ExtraCard({ initial, categories, others, props, onChanged, preset, just
   const mainLang = uiLang;
   const otherLangs = locales.filter((l) => l !== mainLang);
   const tAuto = useTranslations("autoTranslate");
+  const tHint = useTranslations('hints');
   const [confirmDialog, askConfirm] = useConfirm();
   const [autoLangs, setAutoLangs] = useState<Locale[]>([]);
   const [trFailed, setTrFailed] = useState(false);
@@ -306,7 +308,7 @@ function ExtraCard({ initial, categories, others, props, onChanged, preset, just
                 </div>
                 {isAdmin && (
                   <button type="button" className="btn btn-secondary" style={{ marginTop: "var(--space-2)" }} disabled={busy}
-                    onClick={translateAgain} data-testid="catalog-translate-again">{tAuto("again")}</button>
+                    onClick={translateAgain} data-testid="catalog-translate-again" {...hint(tHint('extraTranslateAgain'))}>{tAuto("again")}</button>
                 )}
               </details>
             </div>
@@ -315,7 +317,7 @@ function ExtraCard({ initial, categories, others, props, onChanged, preset, just
           {isAdmin && (
             <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
               <button type="button" className="btn btn-primary" disabled={busy} onClick={save} data-testid="catalog-save">{t("save")}</button>
-              <button type="button" className="btn btn-secondary" disabled={busy} onClick={remove} data-testid="catalog-delete">{t("delete")}</button>
+              <button type="button" className="btn btn-secondary" disabled={busy} onClick={remove} data-testid="catalog-delete" {...hint(tHint('extraDelete'))}>{t("delete")}</button>
               {msg && <span data-testid="catalog-msg" role="status" style={{ fontSize: "14px", color: msg.ok ? "rgb(var(--success))" : "rgb(var(--danger))" }}>{msg.text}</span>}
             </div>
           )}

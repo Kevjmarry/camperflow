@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'r
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 // Migration 194, on Company settings → Company: the company's pickup sites and the one-way price for
 // each pair. With one site nothing changes anywhere; adding a second one first saves the company's
@@ -29,6 +30,7 @@ interface Props {
 export default function LocationsSettings({ companyId, isAdmin, companyName, companyAddress, pickupPlace = '', companyMapLink }: Props) {
   const place = pickupPlace.trim() || companyAddress.trim()
   const t = useTranslations('locations')
+  const tHint = useTranslations('hints')
   const [confirmDialog, askConfirm] = useConfirm()
   const supabase = useMemo(() => createClient(), [])
   const [sites, setSites] = useState<Site[]>([])
@@ -186,7 +188,7 @@ export default function LocationsSettings({ companyId, isAdmin, companyName, com
               {t('fields.active')}
             </label>
             <button type="button" className="btn btn-secondary" data-testid="location-save" disabled={disabled} onClick={() => void saveSite(s)}>{t('save')}</button>
-            <button type="button" className="btn btn-secondary" data-testid="location-remove" disabled={disabled} onClick={() => void removeSite(s)}>{t('remove')}</button>
+            <button type="button" className="btn btn-secondary" data-testid="location-remove" {...hint(tHint('locationRemove'))} disabled={disabled} onClick={() => void removeSite(s)}>{t('remove')}</button>
           </div>
         </div>
       ))}

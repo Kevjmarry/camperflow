@@ -7,6 +7,7 @@ import { TERMS_LOCALES, isTermsLocale, type TermsLocale } from '@/lib/legal/term
 import LegalVersionActions from '@/components/staff/LegalVersionActions'
 import { CONTRACT_BOXES, CONTRACT_FIELDS, FIELD_GROUPS } from '@/lib/contracts/fields'
 import { checkTemplate, EXTRAS_TABLE, EQUIPMENT_TABLE, type TemplateProblem } from '@/lib/contracts/template'
+import { hint } from '@/lib/ui/hint'
 
 // Digital contracts (migrations 107/108): managers write the contract template per type (individual /
 // company) and language, preview it as a PDF with a made-up booking, and publish it as a new
@@ -31,6 +32,7 @@ const chip: React.CSSProperties = { fontFamily: 'monospace', fontSize: '12px', p
 
 export default function ContractTemplateEditor({ companyId, canManage, locale }: { companyId: string; canManage: boolean; locale: string }) {
   const t = useTranslations('staffContracts')
+  const tHint = useTranslations('hints')
   const tl = useTranslations('staffTerms')
   const supabase = useMemo(() => createClient(), [])
   const area = useRef<HTMLTextAreaElement>(null)
@@ -313,10 +315,10 @@ export default function ContractTemplateEditor({ companyId, canManage, locale }:
           )}
           <p style={helper}>{t('warning')}</p>
           <div style={row}>
-            <button type="button" className="btn btn-secondary" data-testid="contract-preview" disabled={busy !== '' || !body.trim()} onClick={preview}>
+            <button type="button" className="btn btn-secondary" data-testid="contract-preview" {...hint(tHint('contractPreview'))} disabled={busy !== '' || !body.trim()} onClick={preview}>
               {busy === 'preview' ? '…' : t('preview')}
             </button>
-            <button type="button" className="btn btn-primary" data-testid="contract-publish" disabled={busy !== ''} onClick={publish}>
+            <button type="button" className="btn btn-primary" data-testid="contract-publish" {...hint(tHint('contractPublish'))} disabled={busy !== ''} onClick={publish}>
               {busy === 'publish' ? t('publishing') : t('publish')}
             </button>
             {msg && <span role="status" data-testid="contract-msg" style={{ color: 'rgb(var(--success))' }}>{msg}</span>}

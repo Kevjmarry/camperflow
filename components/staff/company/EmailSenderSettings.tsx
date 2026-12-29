@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { hint } from '@/lib/ui/hint'
 
 // Company e-mail sender (migration 217), at the top of Guest messages (moved 2026-12-23): guest e-mails
 // and offers can come from the company's own address once its domain is verified. Saves on its
@@ -14,6 +15,7 @@ const box: React.CSSProperties = { padding: 'var(--space-3)', borderRadius: 'var
 
 export default function EmailSenderSettings({ isAdmin }: { isAdmin: boolean }) {
   const t = useTranslations('emailSender')
+  const tHint = useTranslations('hints')
   const [sender, setSender] = useState<Sender | null>(null)
   const [platform, setPlatform] = useState('noreply@camperflow.io')
   const [address, setAddress] = useState('')
@@ -75,7 +77,7 @@ export default function EmailSenderSettings({ isAdmin }: { isAdmin: boolean }) {
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (address.trim()) void call('POST', { action: 'save', address }) } }} />
             </div>
             {isAdmin && (
-              <button type="button" className="btn btn-primary" data-testid="email-sender-save"
+              <button type="button" className="btn btn-primary" data-testid="email-sender-save" {...hint(tHint('emailSenderSave'))}
                 disabled={busy || !address.trim() || address.trim().toLowerCase() === sender?.address}
                 onClick={() => call('POST', { action: 'save', address })}>{t('save')}</button>
             )}
@@ -110,7 +112,7 @@ export default function EmailSenderSettings({ isAdmin }: { isAdmin: boolean }) {
                             <td style={{ padding: '6px 8px', wordBreak: 'break-all', fontFamily: 'monospace' }}>{r.value}</td>
                             <td style={{ padding: '6px 8px' }}>{r.priority ?? ''}</td>
                             <td style={{ padding: '6px 8px' }}>
-                              <button type="button" className="btn btn-secondary" style={{ fontSize: '12px', padding: '4px 10px' }}
+                              <button {...hint(tHint('emailSenderCopyRecord'))} type="button" className="btn btn-secondary" style={{ fontSize: '12px', padding: '4px 10px' }}
                                 onClick={() => copy(i, r.value)}>{copied === i ? t('copied') : t('copy')}</button>
                             </td>
                           </tr>
@@ -124,10 +126,10 @@ export default function EmailSenderSettings({ isAdmin }: { isAdmin: boolean }) {
               {isAdmin && (
                 <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
                   {sender.status !== 'verified' && (
-                    <button type="button" className="btn btn-primary" data-testid="email-sender-verify" disabled={busy}
+                    <button type="button" className="btn btn-primary" data-testid="email-sender-verify" {...hint(tHint('emailSenderVerify'))} disabled={busy}
                       onClick={() => call('POST', { action: 'verify' })}>{busy ? t('checking') : t('verify')}</button>
                   )}
-                  <button type="button" className="btn btn-secondary" data-testid="email-sender-remove" disabled={busy}
+                  <button type="button" className="btn btn-secondary" data-testid="email-sender-remove" {...hint(tHint('emailSenderRemove'))} disabled={busy}
                     onClick={() => call('DELETE')}>{t('remove', { platform })}</button>
                 </div>
               )}

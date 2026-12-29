@@ -22,6 +22,7 @@ import StarterItemsPicker from "@/components/staff/pricing/StarterItemsPicker";
 import SeasonCalendar from "./SeasonCalendar";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 import AddonLocked from "@/components/staff/billing/AddonLocked";
+import { hint } from '@/lib/ui/hint'
 
 // Booking system PR 1: rental prices per vehicle, with seasons (migration 093).
 
@@ -85,6 +86,7 @@ export default function PricingPage() {
   const { company, loading: themeLoading } = useTheme();
   const onlineBooking = useCompanyAddon("online_booking");
   const t = useTranslations("staffPricing");
+  const tHint = useTranslations('hints');
   const [confirmDialog, askConfirm] = useConfirm();
 
   const [isAdmin, setIsAdmin] = useState(false);
@@ -474,7 +476,7 @@ export default function PricingPage() {
                               onClick={() => setSeasonForm({ id: s.id, name: s.name, ranges: (s.ranges.length ? s.ranges : [s]).map((r) => ({ start: r.start_date, end: r.end_date })), minNights: s.min_nights ? String(s.min_nights) : "" })}>
                               {t("edit")}
                             </button>
-                            <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => deleteSeason(s)}>{t("delete")}</button>
+                            <button {...hint(tHint('seasonDelete'))} type="button" className="btn btn-secondary" disabled={busy} onClick={() => deleteSeason(s)}>{t("delete")}</button>
                           </div>
                         )}
                       </li>
@@ -626,7 +628,7 @@ export default function PricingPage() {
                             {v.registration && <span style={{ color: "rgb(var(--muted))", fontSize: "12px" }}> · {v.registration}</span>}
                           </div>
                           {isAdmin && vehicles.length > 1 && (
-                            <button type="button" data-testid={`copy-prices-${v.id}`} onClick={() => copyToAll(v)} disabled={disabled}
+                            <button {...hint(tHint('pricesCopyAll'))} type="button" data-testid={`copy-prices-${v.id}`} onClick={() => copyToAll(v)} disabled={disabled}
                               style={{ background: "none", border: "none", padding: 0, color: "rgb(var(--brand))", cursor: "pointer", textDecoration: "underline", fontSize: "13px" }}>
                               {t("prices.copyAll")}
                             </button>

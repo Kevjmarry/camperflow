@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { screenPxPerCssPx } from '@/lib/ui/textSize'
+import { loadHelper, useHelper } from '@/lib/helper/store'
 
 // Button hints (Kevin 2026-12-29): any element with data-hint="…" explains what it does.
 //   computer: hover ~0.5 s (or keyboard focus) shows the hint
@@ -25,12 +26,19 @@ export default function HintLayer() {
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const swallowClick = useRef<Element | null>(null)
   const press = useRef<{ x: number; y: number } | null>(null)
+  // The person's own switch (Tips menu, migration 235): off = no bubbles (screen readers still read the text).
+  const helper = useHelper()
+  const hintsOn = useRef(true)
+  hintsOn.current = helper.hints
+  useEffect(() => { void loadHelper() }, [])
+  useEffect(() => { if (!helper.hints) setShown(null) }, [helper.hints])
 
   useEffect(() => {
     const target = (e: Event) => (e.target instanceof Element ? e.target.closest('[data-hint]') : null)
     const clear = () => { if (timer.current) clearTimeout(timer.current); timer.current = null }
     const hide = () => { clear(); setShown(null) }
     const show = (el: Element) => {
+      if (!hintsOn.current) return
       const text = el.getAttribute('data-hint')
       if (!text) return
       const r = el.getBoundingClientRect()
@@ -61,6 +69,7 @@ export default function HintLayer() {
       setShown(null)
       swallowClick.current = null
       press.current = { x: e.clientX, y: e.clientY }
+      if (!hintsOn.current) return
       timer.current = setTimeout(() => {
         show(el)
         swallowClick.current = el

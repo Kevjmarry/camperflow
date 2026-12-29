@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { WEEKDAYS, generateSlotTimes } from '@/lib/guest/slots'
 import { useSectionSave } from '@/components/staff/company/SaveRegistry'
 import { useConfirm } from '@/components/ui/useConfirm'
+import { hint } from '@/lib/ui/hint'
 
 // Guest portal PR 4 (migration 122): the company's pickup and return slots, on the Company settings
 // page. Guests choose from them on their trip page. Managers edit (RLS); everyone else reads.
@@ -44,6 +45,7 @@ function genFromSlots(all: Slot[]): { pickupFrom?: string; pickupTo?: string; re
 
 export default function BookingSlotsSection({ companyId, isAdmin }: { companyId: string; isAdmin: boolean }) {
   const t = useTranslations('bookingSlots')
+  const tHint = useTranslations('hints')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [confirmDialog, askConfirm] = useConfirm()
@@ -178,10 +180,10 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
                     {s.start_time.slice(0, 5)} · {t('places', { count: s.capacity })}
                     {isAdmin && (
                       <>
-                        <button type="button" disabled={disabled} onClick={() => toggle(s)} data-testid="slot-toggle" style={linkBtn}>
+                        <button type="button" disabled={disabled} onClick={() => toggle(s)} data-testid="slot-toggle" {...hint(tHint('slotToggle'))} style={linkBtn}>
                           {s.active ? t('pause') : t('resume')}
                         </button>
-                        <button type="button" disabled={disabled} onClick={() => remove(s)} data-testid="slot-remove" aria-label={t('remove')} style={linkBtn}>×</button>
+                        <button type="button" disabled={disabled} onClick={() => remove(s)} data-testid="slot-remove" {...hint(tHint('slotRemove'))} aria-label={t('remove')} style={linkBtn}>×</button>
                       </>
                     )}
                   </span>
@@ -231,7 +233,7 @@ export default function BookingSlotsSection({ companyId, isAdmin }: { companyId:
               onChange={(e) => setGen((g) => ({ ...g, replace: e.target.checked }))} />
             {t('gen.replace')}
           </label>
-          <div><button type="button" className="btn btn-primary" disabled={disabled} onClick={generate} data-testid="slots-gen-create">{t('gen.create')}</button></div>
+          <div><button type="button" className="btn btn-primary" disabled={disabled} onClick={generate} data-testid="slots-gen-create" {...hint(tHint('slotsGenerate'))}>{t('gen.create')}</button></div>
         </div>
       )}
 

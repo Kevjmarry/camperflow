@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { Locale } from "@/i18n";
 import { STARTER_ITEMS, addStarterItems, alreadyHas, loadExistingNames, type StarterGroup, type StarterItem } from "@/lib/pricing/starterItems";
+import { hint } from '@/lib/ui/hint'
 
 // "Add the usual items" (Kevin 2026-12-15): the starter list of fees, included items and extras for
 // companies that signed up before it existed. Shows only what the company doesn't have yet (same
@@ -20,6 +21,7 @@ export default function StarterItemsPicker({ companyId, uiLang, version, onAdded
   onAdded: () => void;
 }) {
   const t = useTranslations("staffPricing.starter");
+  const tHint = useTranslations('hints');
   const supabase = useMemo(() => createClient(), []);
   const [missing, setMissing] = useState<StarterItem[] | null>(null);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
@@ -83,7 +85,7 @@ export default function StarterItemsPicker({ companyId, uiLang, version, onAdded
           );
         })}
         <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-3)", alignItems: "center" }}>
-          <button type="button" className="btn btn-primary" disabled={busy || !ticked.size} onClick={add} data-testid="starter-add">
+          <button type="button" className="btn btn-primary" disabled={busy || !ticked.size} onClick={add} data-testid="starter-add" {...hint(tHint('starterAdd'))}>
             {t("add", { n: ticked.size })}
           </button>
           {msg && <span role="status" data-testid="starter-msg" data-ok={msg.ok ? "true" : "false"}

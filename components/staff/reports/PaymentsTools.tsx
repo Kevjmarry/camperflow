@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
 import { localDay } from '@/lib/vouchers/report'
 import { matchStatement, parseStatement, paymentsCsv, type Match, type OpenPayment } from '@/lib/payments/bankImport'
+import { hint } from '@/lib/ui/hint'
 
 // Guest payments parts 4 + 5-lite, on Reports (managers and admins):
 //  * Bank statement import: upload the bank's CAMT.053 (XML) or CSV export; credits are matched
@@ -32,6 +33,7 @@ function download(name: string, text: string) {
 
 export default function PaymentsTools({ today }: { today?: string } = {}) {
   const t = useTranslations('paymentTools')
+  const tHint = useTranslations('hints')
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [companyId, setCompanyId] = useState<string | null>(null)
@@ -134,7 +136,7 @@ export default function PaymentsTools({ today }: { today?: string } = {}) {
           {t('month')}
           <input className="input" type="month" value={month} onChange={(e) => setMonth(e.target.value)} data-testid="payments-export-month" />
         </label>
-        <button type="button" className="btn" disabled={busy} onClick={exportMonth} data-testid="payments-export">{t('export')}</button>
+        <button type="button" className="btn" disabled={busy} onClick={exportMonth} data-testid="payments-export" {...hint(tHint('exportPayments'))}>{t('export')}</button>
       </div>
       <p style={muted}>{t('exportHelp')}</p>
 
@@ -163,7 +165,7 @@ export default function PaymentsTools({ today }: { today?: string } = {}) {
               </span>
             </label>
           ))}
-          <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={busy || picked.size === 0} onClick={confirm} data-testid="bank-confirm">
+          <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={busy || picked.size === 0} onClick={confirm} data-testid="bank-confirm" {...hint(tHint('bankConfirm'))}>
             {t('confirm', { count: picked.size })}
           </button>
         </div>

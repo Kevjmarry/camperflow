@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import { supportSwitch, type SupportStatus } from "@/lib/staff/supportSwitch";
+import { hint } from '@/lib/ui/hint'
 
 // Support access (migration 232): the Support page for CamperFlow support people. Lists only the
 // companies that let support in right now (support_list_companies checks the caller is on the
@@ -16,6 +17,7 @@ type Row = { company_id: string; name: string; until: string; created_at: string
 export default function SupportPage() {
   const { locale } = useParams<{ locale: string }>();
   const t = useTranslations("support");
+  const tHint = useTranslations('hints');
   const supabase = useMemo(() => createClient(), []);
   const [status, setStatus] = useState<SupportStatus | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
@@ -66,7 +68,7 @@ export default function SupportPage() {
             {status.in_company_id && (
               <div style={{ marginBottom: "var(--space-4)", display: "flex", gap: "var(--space-3)", alignItems: "center", flexWrap: "wrap" }}>
                 <span>{t("banner.inside", { company: status.in_company_name ?? "" })}</span>
-                <button type="button" className="btn btn-secondary" disabled={!!busy} onClick={() => go({ leave: true }, "leave")} data-testid="support-page-leave">
+                <button type="button" className="btn btn-secondary" disabled={!!busy} onClick={() => go({ leave: true }, "leave")} data-testid="support-page-leave" {...hint(tHint('supportPageLeave'))}>
                   {t("banner.leave")}
                 </button>
               </div>
@@ -93,7 +95,7 @@ export default function SupportPage() {
                     {status.in_company_id === r.company_id ? (
                       <span className="helper-text">{t("youAreHere")}</span>
                     ) : (
-                      <button type="button" className="btn btn-primary" disabled={!!busy} onClick={() => go({ open: r.company_id }, r.company_id)} data-testid="support-open">
+                      <button type="button" className="btn btn-primary" disabled={!!busy} onClick={() => go({ open: r.company_id }, r.company_id)} data-testid="support-open" {...hint(tHint('supportOpen'))}>
                         {busy === r.company_id ? t("opening") : t("open")}
                       </button>
                     )}

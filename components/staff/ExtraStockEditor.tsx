@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { hint } from '@/lib/ui/hint'
 
 // Extras phase 4 (migration 116): stock for one catalogue extra, under its card on the Pricing page.
 // Counted items: a stock number (empty = unlimited). Tracked items: one row per unit (no units =
@@ -21,6 +22,7 @@ export default function ExtraStockEditor({ companyId, extraId, itemType, isAdmin
   companyId: string; extraId: string; itemType: 'tracked' | 'counted'; isAdmin: boolean
 }) {
   const t = useTranslations('staffPricing.stock')
+  const tHint = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const [loaded, setLoaded] = useState(false)
   const [units, setUnits] = useState<Unit[]>([])
@@ -147,7 +149,7 @@ export default function ExtraStockEditor({ companyId, extraId, itemType, isAdmin
                 placeholder={t('serial')} onBlur={(e) => setSerial(u, e.target.value)} />
               {u.status === 'blocked' && <span style={{ fontSize: 13, color: 'rgb(var(--warning))' }} data-testid="stock-unit-blocked">{t('blockedWith', { reason: u.block_reason ?? '' })}</span>}
               {isAdmin && u.status === 'available' && blocking !== u.id && (
-                <button type="button" className="btn btn-secondary" disabled={disabled} data-testid="stock-unit-block" onClick={() => { setBlocking(u.id); setBlockReason('') }}>{t('block')}</button>
+                <button type="button" className="btn btn-secondary" disabled={disabled} data-testid="stock-unit-block" {...hint(tHint('stockBlock'))} onClick={() => { setBlocking(u.id); setBlockReason('') }}>{t('block')}</button>
               )}
               {isAdmin && blocking === u.id && (
                 <>
@@ -157,10 +159,10 @@ export default function ExtraStockEditor({ companyId, extraId, itemType, isAdmin
                 </>
               )}
               {isAdmin && u.status === 'blocked' && (
-                <button type="button" className="btn btn-secondary" disabled={disabled} data-testid="stock-unit-unblock" onClick={() => unblock(u)}>{t('unblock')}</button>
+                <button type="button" className="btn btn-secondary" disabled={disabled} data-testid="stock-unit-unblock" {...hint(tHint('stockUnblock'))} onClick={() => unblock(u)}>{t('unblock')}</button>
               )}
               {isAdmin && (
-                <button type="button" className="btn btn-secondary" disabled={disabled} data-testid="stock-unit-delete" onClick={() => remove(u)}>{t('deleteUnit')}</button>
+                <button type="button" className="btn btn-secondary" disabled={disabled} data-testid="stock-unit-delete" {...hint(tHint('stockDelete'))} onClick={() => remove(u)}>{t('deleteUnit')}</button>
               )}
             </div>
           ))}
@@ -170,7 +172,7 @@ export default function ExtraStockEditor({ companyId, extraId, itemType, isAdmin
                 <input type="number" min={1} max={50} inputMode="numeric" className="input" data-testid="stock-add-count" value={addCount}
                   disabled={disabled} style={{ width: 90 }} onChange={(e) => setAddCount(e.target.value)} />
               </label>
-              <button type="button" className="btn btn-secondary" disabled={disabled} data-testid="stock-add-units" onClick={addUnits}>{t('addUnits')}</button>
+              <button type="button" className="btn btn-secondary" disabled={disabled} data-testid="stock-add-units" {...hint(tHint('stockAddUnits'))} onClick={addUnits}>{t('addUnits')}</button>
             </div>
           )}
         </div>

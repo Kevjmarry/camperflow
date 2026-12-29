@@ -1,4 +1,5 @@
 "use client";
+import { hint } from '@/lib/ui/hint'
 
 // Import customers (CSV), migration 171. Upload → parsed and checked in the browser → preview with
 // one action per row (create / update / skip / error), rows can be ticked or unticked → "Apply N
@@ -23,6 +24,7 @@ type ApplyResult = { created: number; updated: number; unchanged: number; errors
 export default function ImportCustomersPage() {
   const { locale } = useParams<{ locale: string }>();
   const t = useTranslations("customerImport");
+  const tHint = useTranslations('hints');
   const [supabase] = useState(() => createClient());
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [canManage, setCanManage] = useState<boolean | null>(null);
@@ -218,7 +220,7 @@ export default function ImportCustomersPage() {
                     </tbody>
                   </table>
                 </div>
-                <button type="button" className="btn btn-primary" data-testid="cimp-apply" disabled={busy || toApply.length === 0}
+                <button type="button" className="btn btn-primary" data-testid="cimp-apply" {...hint(tHint('customerImportApply'))} disabled={busy || toApply.length === 0}
                   onClick={apply} style={{ alignSelf: "flex-start", minHeight: 44 }}>
                   {busy ? t("working") : t("apply", { n: toApply.length })}
                 </button>

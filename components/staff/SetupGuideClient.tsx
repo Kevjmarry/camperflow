@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import type { GuideStep, GuideAddon, SetupGuide, SetupState } from '@/lib/staff/getSetupProgress'
 import WebmasterLinkButton from '@/components/staff/WebmasterLinkButton'
+import { hint } from '@/lib/ui/hint'
 
 // Setup guide (154). Progress lives in company_settings.setup_state (own company, manager session):
 // skipped steps move to "Come back to these"; steps CamperFlow can't detect are ticked by hand.
@@ -17,6 +18,7 @@ const muted: React.CSSProperties = { fontSize: '13px', color: 'rgb(var(--muted))
 
 export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
   const t = useTranslations('staff.setupGuide')
+  const tHint = useTranslations('hints')
   const locale = useLocale()
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
@@ -170,12 +172,12 @@ export default function SetupGuideClient({ guide }: { guide: SetupGuide }) {
               <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
                 <Link href={guideHref(s)} className="btn btn-primary" data-testid={`guide-open-${s.key}`} style={{ ...small, textDecoration: 'none' }}>{t('open')}</Link>
                 {s.manual && (
-                  <button type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-done-${s.key}`} onClick={() => markDone(s.key)} style={small}>{t('markDone')}</button>
+                  <button {...hint(tHint('setupMarkDone'))} type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-done-${s.key}`} onClick={() => markDone(s.key)} style={small}>{t('markDone')}</button>
                 )}
                 {s.canMarkDone && (
-                  <button type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-just-me-${s.key}`} onClick={() => markDone(s.key)} style={small}>{t('justMe')}</button>
+                  <button {...hint(tHint('setupJustMe'))} type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-just-me-${s.key}`} onClick={() => markDone(s.key)} style={small}>{t('justMe')}</button>
                 )}
-                <button type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-skip-${s.key}`} onClick={() => skip(s.key)} style={small}>{t('skip')}</button>
+                <button {...hint(tHint('setupSkip'))} type="button" className="btn btn-secondary" disabled={busy} data-testid={`guide-skip-${s.key}`} onClick={() => skip(s.key)} style={small}>{t('skip')}</button>
               </div>
             </div>
           ))}

@@ -10,6 +10,7 @@ import TranslationStatus from "@/components/staff/TranslationStatus";
 import ExtraPhotoEditor from "@/components/staff/ExtraPhotoEditor";
 import PhotoGalleryEditor from "@/components/staff/PhotoGalleryEditor";
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 // Booking system PR 2: fees, priced extras and packages (migration 094).
 // Extras system phase 2 (migration 112): free, per passenger, VAT rate, min/max per line;
@@ -192,6 +193,7 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
   const [autoLangs, setAutoLangs] = useState<Locale[]>([]);
   const [trFailed, setTrFailed] = useState(false);
   const tAuto = useTranslations("autoTranslate");
+  const tHint = useTranslations('hints');
   const [confirmDialog, askConfirm] = useConfirm();
   const set = (patch: Partial<Draft>) => setD((prev) => ({ ...prev, ...patch }));
   // A new price on an extra is offered online as soon as it gets one.
@@ -399,7 +401,7 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
             </div>
             {isAdmin && (
               <button type="button" className="btn btn-secondary" style={{ marginTop: "var(--space-2)" }} disabled={busy}
-                onClick={translateAgain} data-testid="charge-translate-again">{tAuto("again")}</button>
+                onClick={translateAgain} data-testid="charge-translate-again" {...hint(tHint('chargeTranslateAgain'))}>{tAuto("again")}</button>
             )}
           </details>
         </>
@@ -620,7 +622,7 @@ function ChargeCard({ initial, title, shared, onChanged, embedded, register, sta
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
           <button type="button" className="btn btn-primary" disabled={busy} onClick={() => { void save(); }} data-testid="charge-save">{t("save")}</button>
           {d.id && <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => setOpen(false)} data-testid="charge-close">{t("close")}</button>}
-          <button type="button" className="btn btn-secondary" disabled={busy} onClick={remove} data-testid="charge-delete">{t("delete")}</button>
+          <button type="button" className="btn btn-secondary" disabled={busy} onClick={remove} data-testid="charge-delete" {...hint(tHint('chargeDelete'))}>{t("delete")}</button>
           {msg && (
             <span data-testid="charge-msg" role="status" style={{ fontSize: "14px", color: msg.ok ? "rgb(var(--success))" : "rgb(var(--danger))" }}>{msg.text}</span>
           )}

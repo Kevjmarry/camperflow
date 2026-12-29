@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 // Booking system PR 7: the vehicle's iCal export link, on the vehicle page.
 // Everyone sees the link; admins (or can_manage) create it or replace it with a new one.
@@ -16,6 +17,7 @@ interface Props {
 
 export default function VehicleIcalExport({ vehicleId, companyId, canManage }: Props) {
   const t = useTranslations('vehicleDetail.icalExport')
+  const tHint = useTranslations('hints')
   const [confirmDialog, askConfirm] = useConfirm()
   const [token, setToken] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
@@ -76,13 +78,13 @@ export default function VehicleIcalExport({ vehicleId, companyId, canManage }: P
         <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center', marginBottom: 'var(--space-3)' }}>
           <input readOnly className="input" value={url} data-testid="ical-url" onFocus={(e) => e.currentTarget.select()}
             style={{ flex: '1 1 260px', fontFamily: 'monospace', fontSize: '12px' }} />
-          <button type="button" className="btn btn-secondary" onClick={copy} data-testid="ical-copy">{t('copy')}</button>
+          <button type="button" className="btn btn-secondary" onClick={copy} data-testid="ical-copy" {...hint(tHint('icalCopy'))}>{t('copy')}</button>
         </div>
       )}
       {loaded && !token && !canManage && <p className="helper-text" style={{ margin: 0 }}>{t('none')}</p>}
 
       {canManage && loaded && (
-        <button type="button" className={token ? 'btn btn-secondary' : 'btn btn-primary'} disabled={busy} onClick={createLink} data-testid="ical-create">
+        <button type="button" className={token ? 'btn btn-secondary' : 'btn btn-primary'} disabled={busy} onClick={createLink} data-testid="ical-create" {...hint(tHint('icalCreate'))}>
           {token ? t('replace') : t('create')}
         </button>
       )}

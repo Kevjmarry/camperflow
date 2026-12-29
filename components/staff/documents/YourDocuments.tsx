@@ -11,6 +11,7 @@ import {
   type CompanyDocument, type DocKind, type DocLocale,
 } from '@/lib/onboarding/documents'
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 // "Your documents" (migration 168), setup step 1 (Epic setup items 6–9, 13, 19–23): the manager
 // uploads their T&Cs and/or contract (one or more files, per language), CamperFlow keeps them
@@ -60,6 +61,7 @@ function twelveHour(v: string, locale: string): string {
 
 export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { companyId: string; onSaved?: () => void; onTermsChanged?: () => void }) {
   const t = useTranslations('yourDocuments')
+  const tHint = useTranslations('hints')
   const tf = useTranslations('documentImport.fields')
   const [confirmDialog, askConfirm] = useConfirm()
   const uiLocale = useLocale()
@@ -347,7 +349,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
             data-testid="your-docs-website-url" aria-label={t('website.title')}
             onChange={(e) => setSite(e.target.value)} style={{ flex: '1 1 220px', minWidth: 0 }} />
           <button type="button" className="btn btn-secondary" disabled={!!busy || site.trim().length < 4} onClick={() => void readWebsite()}
-            data-testid="your-docs-website-read">
+            data-testid="your-docs-website-read" {...hint(tHint('docsReadWebsite'))}>
             {busy === 'doc' && !docMsg ? t('website.reading') : t('website.read')}
           </button>
         </div>
@@ -409,7 +411,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
         )}
         {pending.length > 0 && (
           <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-primary" onClick={upload} disabled={!!busy} data-testid="your-docs-upload">
+            <button type="button" className="btn btn-primary" onClick={upload} disabled={!!busy} data-testid="your-docs-upload" {...hint(tHint('docsUpload'))}>
               {busy === 'upload' ? t('uploading') : t('upload', { count: pending.length })}
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => setPending([])} disabled={!!busy} data-testid="your-docs-clear">{t('startAgain')}</button>
@@ -443,16 +445,16 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
                   {d.kind === 'terms' && d.mime_type === 'application/pdf' && (
-                    <button type="button" className="btn btn-secondary" disabled={!!busy} onClick={() => void showToGuests(d)} data-testid="your-docs-terms" style={{ fontSize: 13 }}>
+                    <button type="button" className="btn btn-secondary" disabled={!!busy} onClick={() => void showToGuests(d)} data-testid="your-docs-terms" {...hint(tHint('docsUseAsTerms'))} style={{ fontSize: 13 }}>
                       {t('useAsTerms')}
                     </button>
                   )}
                   {d.kind === 'contract' && (
-                    <button type="button" className="btn btn-secondary" disabled={!!busy} onClick={() => void makeContract(d)} data-testid="your-docs-contract" style={{ fontSize: 13 }}>
+                    <button type="button" className="btn btn-secondary" disabled={!!busy} onClick={() => void makeContract(d)} data-testid="your-docs-contract" {...hint(tHint('docsMakeContract'))} style={{ fontSize: 13 }}>
                       {t('makeContract')}
                     </button>
                   )}
-                  <button type="button" className="btn btn-secondary" disabled={!!busy} onClick={() => void removeDoc(d)} data-testid="your-docs-remove" style={{ fontSize: 13, color: 'rgb(var(--danger))' }}>
+                  <button type="button" className="btn btn-secondary" disabled={!!busy} onClick={() => void removeDoc(d)} data-testid="your-docs-remove" {...hint(tHint('docsRemove'))} style={{ fontSize: 13, color: 'rgb(var(--danger))' }}>
                     {t('remove')}
                   </button>
                 </div>
@@ -464,7 +466,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
             ))}
           </ul>
           <div>
-            <button type="button" className="btn btn-primary" onClick={read} disabled={!!busy || readIds.length === 0 || readIds.length > DOC_MAX_READ} data-testid="your-docs-read">
+            <button type="button" className="btn btn-primary" onClick={read} disabled={!!busy || readIds.length === 0 || readIds.length > DOC_MAX_READ} data-testid="your-docs-read" {...hint(tHint('docsRead'))}>
               {busy === 'read' ? t('reading') : found ? t('readAgain') : t('read')}
             </button>
             {readIds.length > DOC_MAX_READ && <p style={{ ...small, color: 'rgb(var(--danger))' }}>{t('errors.tooMany', { max: DOC_MAX_READ })}</p>}
@@ -513,7 +515,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)', alignItems: 'center' }}>
               <p style={{ margin: 0, fontSize: 14 }}>{t('checkHelp')}</p>
               <span data-testid="your-docs-count" style={{ fontSize: 14, fontWeight: 600 }}>{t('checkedCount', { done: checkedCount, total: toCheck.length })}</span>
-              <button type="button" className="btn btn-secondary" onClick={acceptAll} disabled={!!busy || checkedCount === toCheck.length} data-testid="your-docs-accept-all" style={{ fontSize: 13 }}>{t('acceptAll')}</button>
+              <button type="button" className="btn btn-secondary" onClick={acceptAll} disabled={!!busy || checkedCount === toCheck.length} data-testid="your-docs-accept-all" {...hint(tHint('docsAcceptAll'))} style={{ fontSize: 13 }}>{t('acceptAll')}</button>
             </div>
           )}
           {toCheck.map((s) => {
@@ -597,7 +599,7 @@ export default function YourDocuments({ companyId, onSaved, onTermsChanged }: { 
 
           {toCheck.length > 0 && (
             <div>
-              <button type="button" className="btn btn-primary" onClick={save} disabled={!!busy || checkedCount === 0} data-testid="your-docs-save">
+              <button type="button" className="btn btn-primary" onClick={save} disabled={!!busy || checkedCount === 0} data-testid="your-docs-save" {...hint(tHint('docsSave'))}>
                 {busy === 'save' ? t('saving') : t('save')}
               </button>
             </div>

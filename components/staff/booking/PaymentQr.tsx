@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
 import { formatIban, paymentQrPayload } from '@/lib/payments/qr'
+import { hint } from '@/lib/ui/hint'
 
 // "Show payment QR" (Kevin 2026-12-23, no cash at pickup): staff show an open bank-transfer request
 // full-screen so the guest scans it with their banking app at the camper. Same QR format and
@@ -20,6 +21,7 @@ export const isOpenTransfer = (p: QrPayment) => p.method === 'transfer' && (p.st
 
 export function PaymentQrButton({ payment, bank, bookingNumber }: { payment: QrPayment; bank: QrBank; bookingNumber: string }) {
   const t = useTranslations('paymentQr')
+  const tHint = useTranslations('hints')
   const lang = useLocale()
   const [show, setShow] = useState(false)
   const [img, setImg] = useState<string | null>(null)
@@ -42,7 +44,7 @@ export function PaymentQrButton({ payment, bank, bookingNumber }: { payment: QrP
   if (!payload) return null
   return (
     <>
-      <button type="button" className="btn" onClick={() => setShow(true)} data-testid={`payment-qr-${payment.number}`}>{t('show')}</button>
+      <button {...hint(tHint('paymentQrShow'))} type="button" className="btn" onClick={() => setShow(true)} data-testid={`payment-qr-${payment.number}`}>{t('show')}</button>
       {show && (
         <div role="dialog" aria-modal="true" aria-label={t('title')} data-testid="payment-qr-dialog"
           style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#fff', color: '#111', display: 'flex', flexDirection: 'column',

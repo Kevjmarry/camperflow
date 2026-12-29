@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { TIME_OFF_COLS, dayState, hhmm, monthDays, needsAvailability, type TimeOff } from '@/lib/staff/availability'
 import { Legend, STATE_COLORS } from './shared'
+import { hint } from '@/lib/ui/hint'
 
 // Staff availability (177), managers only: the company rule (time off needs approval, set on the Team page), the blocks
 // waiting for approval (approve / decline with a reason) and the team calendar (people × days),
@@ -20,6 +21,7 @@ const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', font
 
 export default function TeamAvailability({ companyId, locale }: { companyId: string; locale: string }) {
   const t = useTranslations('staffAvailability')
+  const tHint = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const [people, setPeople] = useState<Person[]>([])
   const [blocks, setBlocks] = useState<TimeOff[]>([])
@@ -106,10 +108,10 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
             <div style={{ fontSize: 14 }}><strong>{nameOf(b.profile_id)}</strong> · {when(b)}</div>
             {b.note && <div style={{ ...muted, fontSize: 13 }}>{b.note}</div>}
             <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
-              <button type="button" className="btn btn-primary" disabled={busyId === b.id} data-testid={`avail-approve-${b.id}`} onClick={() => decide(b.id, true)}>{t('team.approve')}</button>
+              <button {...hint(tHint('timeOffApprove'))} type="button" className="btn btn-primary" disabled={busyId === b.id} data-testid={`avail-approve-${b.id}`} onClick={() => decide(b.id, true)}>{t('team.approve')}</button>
               <input className="input" type="text" maxLength={200} placeholder={t('team.reasonPlaceholder')} value={reasons[b.id] ?? ''}
                 data-testid={`avail-reason-${b.id}`} onChange={(e) => setReasons((r) => ({ ...r, [b.id]: e.target.value }))} style={{ flex: '1 1 160px', width: 'auto', minWidth: 0 }} />
-              <button type="button" className="btn btn-secondary" disabled={busyId === b.id} data-testid={`avail-decline-${b.id}`} onClick={() => decide(b.id, false)}>{t('team.decline')}</button>
+              <button {...hint(tHint('timeOffDecline'))} type="button" className="btn btn-secondary" disabled={busyId === b.id} data-testid={`avail-decline-${b.id}`} onClick={() => decide(b.id, false)}>{t('team.decline')}</button>
             </div>
           </div>
         ))}

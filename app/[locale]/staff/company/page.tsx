@@ -18,6 +18,7 @@ import ErrorAlertTest from "@/components/staff/ErrorAlertTest";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
 import LocationsSettings from "@/components/staff/LocationsSettings";
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -70,6 +71,7 @@ export default function CompanySettingsPage() {
   const supabase = createClient();
   const { company, loading: themeLoading, refreshCompany } = useTheme();
   const t = useTranslations("staffCompany");
+  const tHint = useTranslations('hints');
 
   // ── Company form ───────────────────────────────────────────────────────────
 
@@ -950,7 +952,7 @@ export default function CompanySettingsPage() {
                 {dirty ? (
                   <>
                     <span data-testid="company-unsaved" style={{ fontSize: "14px", fontWeight: 600, color: "rgb(var(--brand))" }}>{t("unsaved")}</span>
-                    <button type="button" className="btn btn-secondary" onClick={() => { skipLeaveWarning.current = true; window.location.reload(); }} data-testid="company-discard">{t("discard")}</button>
+                    <button type="button" className="btn btn-secondary" onClick={() => { skipLeaveWarning.current = true; window.location.reload(); }} data-testid="company-discard" {...hint(tHint('companyDiscard'))}>{t("discard")}</button>
                   </>
                 ) : (
                   <span style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("saveAllHint")}</span>
@@ -988,7 +990,7 @@ export default function CompanySettingsPage() {
                 <p style={{ fontSize: "14px", color: "rgb(var(--muted))", marginBottom: "var(--space-4)", lineHeight: "1.5" }}>
                   {t("systemRecovery.backlogReview.description")}
                 </p>
-                <button
+                <button {...hint(tHint('backlogOpen'))}
                   type="button"
                   onClick={openBacklogReview}
                   style={{
@@ -1220,7 +1222,7 @@ export default function CompanySettingsPage() {
               </button>
               {!backlogResult && backlogBookings.length > 0 &&
                Object.values(backlogDecisions).some((a) => a !== 'skip') && (
-                <button
+                <button {...hint(tHint('backlogApply'))}
                   type="button"
                   onClick={executeBacklogReview}
                   disabled={backlogExecuting || backlogReason.trim().length < 10}

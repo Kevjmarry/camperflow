@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { supportSwitch, type SupportStatus } from '@/lib/staff/supportSwitch'
+import { hint } from '@/lib/ui/hint'
 
 // Support access (migration 232). Only CamperFlow support people see this:
 // - inside a customer company: a yellow line "You're in Alpine as CamperFlow support · Leave";
@@ -16,6 +17,7 @@ let statusOnce: Promise<SupportStatus | null> | null = null
 
 export default function SupportBanner() {
   const t = useTranslations('support')
+  const tHint = useTranslations('hints')
   const locale = useLocale()
   const pathname = usePathname()
   const supabase = useMemo(() => createClient(), [])
@@ -51,7 +53,7 @@ export default function SupportBanner() {
       </span>
       {error && <span role="alert" style={{ color: 'rgb(var(--error))', fontSize: 13 }}>{error}</span>}
       {inside ? (
-        <button type="button" className="btn btn-secondary" onClick={leave} disabled={busy} data-testid="support-leave" style={{ fontSize: 13, padding: '6px 12px' }}>
+        <button type="button" className="btn btn-secondary" onClick={leave} disabled={busy} data-testid="support-leave" {...hint(tHint('supportLeave'))} style={{ fontSize: 13, padding: '6px 12px' }}>
           {t('banner.leave')}
         </button>
       ) : (

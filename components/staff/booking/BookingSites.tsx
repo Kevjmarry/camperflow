@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
 import { BOOKING_TOTAL_CHANGED, loadEarnings } from '@/lib/finance/bookingTotal'
+import { hint } from '@/lib/ui/hint'
 
 // Migration 194, on the booking page: the pickup and return sites. Staff can change them; the
 // one-way fee for the new pair is suggested and stored with the booking, but the booking price is
@@ -25,6 +26,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100
 
 export default function BookingSites({ bookingId, companyId, canManage = false, preload }: Props) {
   const t = useTranslations('locations.booking')
+  const tHint = useTranslations('hints')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [sites, setSites] = useState<{ id: string; name: string }[]>([])
@@ -164,7 +166,7 @@ export default function BookingSites({ bookingId, companyId, canManage = false, 
             : <>
                 <span>{t('feeNotInPrice', { price: money(offer.price), fee: money(offer.fee) })}</span>
                 {canManage && (
-                  <button type="button" className="btn btn-secondary" data-testid="booking-sites-add-fee" disabled={offerState === 'saving'}
+                  <button {...hint(tHint('sitesAddFee'))} type="button" className="btn btn-secondary" data-testid="booking-sites-add-fee" disabled={offerState === 'saving'}
                     onClick={() => void addFee()}>{t('addFee', { fee: money(offer.fee) })}</button>
                 )}
                 {offerState === 'error' && <span role="status" style={{ color: 'rgb(var(--danger))' }}>{t('addFeeFailed')}</span>}

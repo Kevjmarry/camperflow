@@ -16,6 +16,7 @@ import VehiclePhotosSettings from "@/components/staff/VehiclePhotosSettings";
 import TripPhotosSettings from "@/components/staff/TripPhotosSettings";
 import { localeNames, type Locale } from "@/i18n";
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -187,6 +188,7 @@ export default function GuestContentPage() {
     return () => window.removeEventListener("hashchange", pick);
   }, []);
   const t = useTranslations("staffGuestContent");
+  const tHint = useTranslations('hints');
   const [confirmDialog, askConfirm] = useConfirm();
 
   const [sharedData, setSharedData] = useState<SharedFields>(EMPTY_SHARED);
@@ -702,7 +704,7 @@ export default function GuestContentPage() {
                     <LangTabs active={activeLang} onChange={handleLangChange} langs={visibleLangs} />
                     {isAdmin && originalLang && originalLang !== activeLang && (
                       <div style={{ paddingBottom: "1px", display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
-                        <button
+                        <button {...hint(tHint('copyFromOriginal'))}
                           type="button"
                           onClick={handleCopyFrom}
                           style={{
@@ -718,7 +720,7 @@ export default function GuestContentPage() {
                         >
                           {t("copyFrom.button", { lang: originalLang })}
                         </button>
-                        <button
+                        <button {...hint(tHint('aiTranslate'))}
                           type="button"
                           onClick={handleAiTranslate}
                           disabled={translating || generating}
@@ -740,7 +742,7 @@ export default function GuestContentPage() {
                     )}
                     {isAdmin && configuredOriginalLang && activeLang === configuredOriginalLang && (
                       <div style={{ paddingBottom: "1px" }}>
-                        <button
+                        <button {...hint(tHint('aiGenerate'))}
                           type="button"
                           onClick={handleAiGenerate}
                           disabled={generating || translating}
@@ -901,7 +903,7 @@ export default function GuestContentPage() {
                             <div data-testid="included-free-extras" style={{ fontSize: "13px", marginTop: "var(--space-2)", color: "rgb(var(--muted))", display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
                               <span>{suggested.has(`${activeLang}:included_items`) ? t("included.fromExtras") : t("included.yourFree", { names: names.join(", ") })}</span>
                               {isAdmin && missing.length > 0 && (
-                                <button type="button" className="btn btn-secondary" data-testid="included-add-free" style={{ fontSize: "12px", padding: "2px 8px", minHeight: 28 }}
+                                <button type="button" className="btn btn-secondary" data-testid="included-add-free" {...hint(tHint('includedAddFree'))} style={{ fontSize: "12px", padding: "2px 8px", minHeight: 28 }}
                                   onClick={() => setI18nByLang((prev) => {
                                     const cur = prev[activeLang].included_items.trim();
                                     return { ...prev, [activeLang]: { ...prev[activeLang], included_items: [cur, ...missing].filter(Boolean).join("\n") } };
@@ -1591,7 +1593,7 @@ export default function GuestContentPage() {
               >
                 {isGenerationPreview ? t("aiGenerate.cancel") : t("aiTranslate.cancel")}
               </button>
-              <button
+              <button {...hint(tHint('aiApplySave'))}
                 type="button"
                 className="btn btn-primary"
                 onClick={handleApplyAndSave}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { TERMS_LOCALES, isTermsLocale, type TermsLocale } from '@/lib/legal/terms'
+import { hint } from '@/lib/ui/hint'
 
 // "Get your documents checked by a lawyer" on Terms & contracts: downloads the review pack (ZIP)
 // and shows an email to copy and send from the manager's own address. CamperFlow sends nothing.
@@ -24,6 +25,7 @@ const today = () => new Date().toLocaleDateString('sv-SE') // YYYY-MM-DD in loca
 
 export default function LawyerReviewPack({ companyId, locale }: { companyId: string; locale: string }) {
   const t = useTranslations('lawyerPack')
+  const tHint = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const [lang, setLang] = useState<TermsLocale>(isTermsLocale(locale) ? locale : 'en')
   const [email, setEmail] = useState<{ subject: string; body: string } | null>(null)
@@ -144,7 +146,7 @@ export default function LawyerReviewPack({ companyId, locale }: { companyId: str
             {TERMS_LOCALES.map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}
           </select>
         </label>
-        <button type="button" className="btn btn-primary" onClick={download} disabled={busy} data-testid="lawyer-pack-download">
+        <button type="button" className="btn btn-primary" onClick={download} disabled={busy} data-testid="lawyer-pack-download" {...hint(tHint('lawyerDownload'))}>
           {busy ? t('downloading') : t('download')}
         </button>
       </div>
@@ -155,7 +157,7 @@ export default function LawyerReviewPack({ companyId, locale }: { companyId: str
           <div style={{ fontSize: '14px' }} data-testid="lawyer-pack-subject"><span style={{ color: 'rgb(var(--muted))' }}>{t('subjectLabel')}:</span> {email.subject}</div>
           <textarea readOnly value={email.body} rows={14} data-testid="lawyer-pack-body"
             style={{ width: '100%', fontSize: '13px', fontFamily: 'inherit', padding: 'var(--space-2)', borderRadius: '8px', border: '1px solid rgb(var(--border))', background: 'rgb(var(--surface))', color: 'rgb(var(--text))', resize: 'vertical' }} />
-          <div><button type="button" className="btn btn-secondary" onClick={copy} data-testid="lawyer-pack-copy">{t('copy')}</button></div>
+          <div><button type="button" className="btn btn-secondary" onClick={copy} data-testid="lawyer-pack-copy" {...hint(tHint('lawyerCopy'))}>{t('copy')}</button></div>
         </div>
       )}
 
@@ -192,7 +194,7 @@ export default function LawyerReviewPack({ companyId, locale }: { companyId: str
               {t('record.date')}
               <input type="date" value={reviewedOn} max={today()} onChange={(e) => setReviewedOn(e.target.value)} data-testid="lawyer-check-date" className="input" />
             </label>
-            <button type="button" className="btn btn-primary" onClick={saveRecord} disabled={busy} data-testid="lawyer-check-save" style={{ alignSelf: 'flex-end' }}>
+            <button type="button" className="btn btn-primary" onClick={saveRecord} disabled={busy} data-testid="lawyer-check-save" {...hint(tHint('lawyerRecord'))} style={{ alignSelf: 'flex-end' }}>
               {t('record.save')}
             </button>
           </div>

@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import BackLink from "@/components/staff/BackLink";
 import EditComplianceModal, { type ComplianceRow } from "@/components/vehicles/EditComplianceModal";
 import AddComplianceModal, { type ComplianceType } from "@/components/vehicles/AddComplianceModal";
+import { hint } from '@/lib/ui/hint'
 
 interface Vehicle {
   id: string;
@@ -170,6 +171,7 @@ export default function VehicleDetailPage({
   const router = useRouter();
   const supabase = createClient();
   const t = useTranslations("vehicleDetail");
+  const tHint = useTranslations('hints');
   const tSlug = useTranslations("vehicleDetail.compliance.systemTypes");
   const tCal = useTranslations("vehicleDetail.vehicleCalendar");
 
@@ -1170,7 +1172,7 @@ export default function VehicleDetailPage({
                             </Link>
                           )}
                         </div>
-                        <button
+                        <button {...hint(tHint('issueResolved'))}
                           className="btn btn-secondary"
                           style={{ fontSize: "13px", padding: "4px 12px", flexShrink: 0, opacity: isResolving ? 0.6 : 1 }}
                           disabled={isResolving}

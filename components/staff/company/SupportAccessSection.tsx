@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { hint } from '@/lib/ui/hint'
 
 // Support access (migration 232): "Let CamperFlow set up my account". The company's own admins
 // turn it on for 7 days, extend it, or turn it off (support leaves at once). Hidden for support
@@ -12,6 +13,7 @@ type LogRow = { id: string; action: string; agent_name: string | null; until: st
 
 export default function SupportAccessSection({ companyId }: { companyId: string }) {
   const t = useTranslations('support.settings')
+  const tHint = useTranslations('hints')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [show, setShow] = useState(false)
@@ -61,11 +63,11 @@ export default function SupportAccessSection({ companyId }: { companyId: string 
         {until ? t('on', { date: fmt(until) }) : t('off')}
       </p>
       <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', marginBottom: 'var(--space-3)' }}>
-        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => set(7)} data-testid="support-access-on">
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => set(7)} data-testid="support-access-on" {...hint(tHint('supportAccessOn'))}>
           {until ? t('extend') : t('turnOn')}
         </button>
         {until && (
-          <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => set(0)} data-testid="support-access-off">
+          <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => set(0)} data-testid="support-access-off" {...hint(tHint('supportAccessOff'))}>
             {t('turnOff')}
           </button>
         )}

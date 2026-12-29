@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
 import { buildVoucherReport, localDay, vouchersSoldCsv, vouchersUsedCsv, type Money, type ReportUse, type ReportVoucher } from '@/lib/vouchers/report'
+import { hint } from '@/lib/ui/hint'
 
 // Gift vouchers V3, on Reports (managers and admins): totals for a period, what the company still
 // owes on valid vouchers, and two CSV files for the accountant (vouchers sold, vouchers used).
@@ -33,6 +34,7 @@ const todayIso = () => appNow().toLocaleDateString('en-CA')
 
 export default function VouchersReport({ today: companyToday }: { today?: string } = {}) {
   const t = useTranslations('voucherReport')
+  const tHint = useTranslations('hints')
   const tv = useTranslations('vouchers')
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
@@ -152,9 +154,9 @@ export default function VouchersReport({ today: companyToday }: { today?: string
       <p style={muted}>{t('owedHelp')}</p>
 
       <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-        <button type="button" className="btn" disabled={!valid || !loaded} data-testid="vr-export-sold"
+        <button type="button" className="btn" disabled={!valid || !loaded} data-testid="vr-export-sold" {...hint(tHint('exportVouchersSold'))}
           onClick={() => download(`vouchers-sold-${from}-${to}.csv`, vouchersSoldCsv(vouchers, rep, from, to))}>{t('exportSold')}</button>
-        <button type="button" className="btn" disabled={!valid || !loaded} data-testid="vr-export-used"
+        <button type="button" className="btn" disabled={!valid || !loaded} data-testid="vr-export-used" {...hint(tHint('exportVouchersUsed'))}
           onClick={() => download(`vouchers-used-${from}-${to}.csv`, vouchersUsedCsv(uses, vouchers, from, to))}>{t('exportUsed')}</button>
       </div>
       <p style={muted}>{t('exportHelp')}</p>
