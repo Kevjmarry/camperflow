@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { screenPxPerCssPx } from '@/lib/ui/textSize'
 
 // Button hints (Kevin 2026-12-29): any element with data-hint="…" explains what it does.
 //   computer: hover ~0.5 s (or keyboard focus) shows the hint
@@ -11,10 +12,15 @@ import { useEffect, useRef, useState } from 'react'
 const DELAY = 500
 const MOVE_CANCEL = 10
 
-type Shown = { text: string; x: number; y: number; below: boolean }
+// The bubble sits fully above the button (or below when there's no room above), never over it.
+type Rect = { left: number; top: number; right: number; bottom: number }
+type Shown = { text: string; rect: Rect }
+const GAP = 8
 
 export default function HintLayer() {
   const [shown, setShown] = useState<Shown | null>(null)
+  const [pos, setPos] = useState<{ left: number; top: number; below: boolean } | null>(null)
+  const bubble = useRef<HTMLDivElement | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const swallowClick = useRef<Element | null>(null)
@@ -28,8 +34,8 @@ export default function HintLayer() {
       const text = el.getAttribute('data-hint')
       if (!text) return
       const r = el.getBoundingClientRect()
-      const below = r.top < 90
-      setShown({ text, x: r.left + r.width / 2, y: below ? r.bottom + 8 : r.top - 8, below })
+      setPos(null)
+      setShown({ text, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } })
     }
 
     const over = (e: PointerEvent) => {
@@ -117,16 +123,30 @@ export default function HintLayer() {
     }
   }, [])
 
+  // Place once the bubble's size is known. Rectangles are in screen px; the staff app may be zoomed
+  // (text size), so fixed positions are divided by the measured scale.
+  useLayoutEffect(() => {
+    if (!shown || !bubble.current) return
+    const k = screenPxPerCssPx()
+    const b = bubble.current.getBoundingClientRect()
+    const vw = window.innerWidth, vh = window.innerHeight
+    const r = shown.rect
+    const below = r.top - GAP - b.height < GAP && r.bottom + GAP + b.height <= vh - GAP
+    const top = below ? r.bottom + GAP : Math.max(GAP, r.top - GAP - b.height)
+    const center = (r.left + r.right) / 2
+    const left = Math.min(Math.max(GAP, center - b.width / 2), Math.max(GAP, vw - GAP - b.width))
+    setPos({ left: left / k, top: top / k, below })
+  }, [shown])
+
   return (
     <>
       {/* No text-selection / callout menu on press-and-hold. */}
       <style>{'[data-hint]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}'}</style>
       {shown && (
-        <div role="tooltip" data-testid="hint-bubble"
+        <div role="tooltip" data-testid="hint-bubble" ref={bubble} data-placement={pos ? (pos.below ? 'below' : 'above') : undefined}
           style={{
             position: 'fixed', zIndex: 10000, pointerEvents: 'none',
-            left: `clamp(8px, ${shown.x}px - 140px, calc(100vw - 288px))`,
-            top: shown.y, transform: shown.below ? undefined : 'translateY(-100%)',
+            left: pos?.left ?? 0, top: pos?.top ?? 0, visibility: pos ? 'visible' : 'hidden',
             width: 280, maxWidth: 'calc(100vw - 16px)', boxSizing: 'border-box',
             padding: '8px 10px', borderRadius: 8, fontSize: 13, lineHeight: 1.4,
             background: 'rgb(var(--text))', color: 'rgb(var(--surface))',

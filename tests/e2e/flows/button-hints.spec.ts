@@ -26,12 +26,20 @@ test('Operations: the Arrange tiles button explains itself (hover on computer, h
   const pairs = await page.locator('[data-hint]').evaluateAll((els) => els.map((e) => [e.getAttribute('data-hint'), e.getAttribute('aria-description')]));
   for (const [h, d] of pairs) expect(d).toBe(h);
   const bubble = page.getByTestId('hint-bubble');
+  // The bubble sits above or below the button, never over it.
+  const clearOfButton = async () => {
+    await expect(bubble).toHaveAttribute('data-placement', /above|below/);
+    const b = (await bubble.boundingBox())!;
+    const r = (await btn.boundingBox())!;
+    expect(b.y + b.height <= r.y + 1 || b.y >= r.y + r.height - 1, `bubble ${JSON.stringify(b)} overlaps button ${JSON.stringify(r)}`).toBe(true);
+  };
 
   const touch = !!testInfo.project.use.hasTouch;
   if (!touch) {
     await btn.hover();
     await expect(bubble).toBeVisible({ timeout: 3_000 });
     await expect(bubble).toContainText('Saved on this device');
+    await clearOfButton();
     await page.mouse.move(0, 0);
     await expect(bubble).toBeHidden({ timeout: 3_000 });
     return;
@@ -48,6 +56,7 @@ test('Operations: the Arrange tiles button explains itself (hover on computer, h
     await expect(bubble).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
   await expect(bubble).toContainText('Saved on this device');
+  await clearOfButton();
   await expect(btn).toHaveAttribute('aria-expanded', 'false');
   await expect(page.getByTestId('ops-arrange-panel')).toHaveCount(0);
 
