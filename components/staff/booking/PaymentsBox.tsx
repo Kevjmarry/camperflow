@@ -59,6 +59,9 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   const [bookingNumber, setBookingNumber] = useState('')
   // Kevin 2026-12-28: every guest e-mail from this box is confirmed first, naming who gets it.
   const [guest, setGuest] = useState<{ name: string; email: string | null }>({ name: '', email: null })
+  // Tax invoice (Kevin 2026-12-29): the chosen PDF waits here until Save; e-mailing it is a tick (on by default).
+  const [invoiceFile, setInvoiceFile] = useState<{ id: string; file: File } | null>(null)
+  const [invoiceSend, setInvoiceSend] = useState(true)
   // Migration 192: km over the allowance, taken off the deposit refund suggestion.
   const kmTerms = useBookingKmTerms(bookingId, version)
   const overCost = kmTerms?.over_cost != null && kmTerms.over_cost > 0 ? kmTerms.over_cost : 0
@@ -122,14 +125,15 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
   const act = (p: Pay, action: string, extra: Record<string, unknown> = {}, okKey = 'saved') =>
     call(`/api/staff/payments/${p.id}`, { action, ...extra }, t(okKey))
 
-  const uploadInvoice = async (p: Pay, file: File) => {
+  const uploadInvoice = async (p: Pay, file: File, send: boolean) => {
     setBusy(true); setMsg(null)
     try {
-      const fd = new FormData(); fd.append('file', file)
+      const fd = new FormData(); fd.append('file', file); fd.append('send', send ? '1' : '0')
       const res = await fetch(`/api/staff/payments/${p.id}/invoice`, { method: 'POST', body: fd })
-      const j = (await res.json().catch(() => ({}))) as { error?: string }
+      const j = (await res.json().catch(() => ({}))) as { error?: string; emailed?: boolean }
       if (!res.ok) { setMsg({ kind: 'error', text: errText(j.error ?? 'failed') }); return }
-      setMsg({ kind: 'ok', text: t('invoiceEmailed') }); setVersion((v) => v + 1)
+      setInvoiceFile(null)
+      setMsg({ kind: 'ok', text: t(!send ? 'invoiceSavedOnly' : j.emailed ? 'invoiceEmailed' : 'invoiceNotEmailed') }); setVersion((v) => v + 1)
     } finally { setBusy(false) }
   }
 
@@ -265,15 +269,38 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                     data-testid="payment-voucher-release">{t('releaseVoucher')}</button>
                 )}
                 {canManage && p.kind !== 'deposit' && p.paid_amount > 0 && p.invoice_status !== 'sent' && (p.kind !== 'voucher' || p.invoice_status === 'to_send') && (
-                  <>
-                    <label className="btn" style={{ cursor: busy ? 'default' : 'pointer' }} data-testid="payment-invoice-upload">
-                      {t('uploadInvoice')}
-                      <input type="file" accept="application/pdf" hidden disabled={busy}
-                        onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void uploadInvoice(p, f) }} />
-                    </label>
-                    <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'invoice_sent', {}, 'saved')}
-                      data-testid="payment-invoice-sent">{t('markInvoiceSent')}</button>
-                  </>
+                  <div data-testid="payment-invoice" style={{ flexBasis: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+                    <p className="helper-text" style={{ margin: 0, fontSize: 13 }} data-testid="payment-invoice-why">{t('invoiceWhy')}</p>
+                    {invoiceFile?.id === p.id ? (
+                      <div data-testid="payment-invoice-panel" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', padding: 'var(--space-2) var(--space-3)', border: '1px solid rgb(var(--border))', borderRadius: 'var(--radius)' }}>
+                        <span style={{ fontSize: 13, overflowWrap: 'anywhere' }} data-testid="payment-invoice-file">📄 {invoiceFile.file.name}</span>
+                        <span style={{ fontSize: 13, color: 'rgb(var(--text-secondary))' }}>{t('invoiceKept')}</span>
+                        {guest.email ? (
+                          <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 13, overflowWrap: 'anywhere' }}>
+                            <input type="checkbox" checked={invoiceSend} disabled={busy} onChange={(e) => setInvoiceSend(e.target.checked)} data-testid="payment-invoice-email" />
+                            {t('invoiceEmailTick', { email: guest.email })}
+                          </label>
+                        ) : (
+                          <span style={{ fontSize: 13, color: 'rgb(var(--text-secondary))' }} data-testid="payment-invoice-noemail">{t('invoiceNoEmail')}</span>
+                        )}
+                        <div style={row}>
+                          <button type="button" className="btn btn-primary" disabled={busy} data-testid="payment-invoice-save"
+                            onClick={() => void uploadInvoice(p, invoiceFile.file, invoiceSend && !!guest.email)}>{t('invoiceSave')}</button>
+                          <button type="button" className="btn" disabled={busy} onClick={() => setInvoiceFile(null)} data-testid="payment-invoice-cancel">{t('invoiceCancel')}</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div style={row}>
+                        <label className="btn" style={{ cursor: busy ? 'default' : 'pointer' }} data-testid="payment-invoice-upload">
+                          {t('uploadInvoice')}
+                          <input type="file" accept="application/pdf" hidden disabled={busy} data-testid="payment-invoice-input"
+                            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { setInvoiceSend(true); setInvoiceFile({ id: p.id, file: f }) } }} />
+                        </label>
+                        <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'invoice_sent', {}, 'invoiceMarkedSent')}
+                          data-testid="payment-invoice-sent">{t('markInvoiceSent')}</button>
+                      </div>
+                    )}
+                  </div>
                 )}
                 {/* Audit 2026-12-27: a card payment made twice (230) waits for a refund too. */}
                 {canManage && p.kind !== 'deposit' && p.refund_status === 'to_refund' && p.paid_amount > 0 && (

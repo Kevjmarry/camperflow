@@ -36,6 +36,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (error) return NextResponse.json({ error: error.message.includes('no_permission') ? 'no_permission' : 'failed' }, { status: error.message.includes('no_permission') ? 403 : 500 })
 
   const ctx = await loadPaymentContext(supabase, p.booking_id)
-  const emailed = ctx ? await emailInvoice(ctx, p, bytes, `tax-invoice-${ctx.booking.booking_number}.pdf`, supabase) : false
+  // Kevin 2026-12-29: e-mailing the guest is a choice (the tick in the booking page); off = only kept.
+  const send = form?.get('send') !== '0'
+  const emailed = ctx && send ? await emailInvoice(ctx, p, bytes, `tax-invoice-${ctx.booking.booking_number}.pdf`, supabase) : false
   return NextResponse.json({ ok: true, payment: toPayment(data as Record<string, unknown>), emailed })
 }

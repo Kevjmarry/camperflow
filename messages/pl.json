@@ -6344,7 +6344,7 @@
     "cancelRequest": "Anuluj wezwanie",
     "cancelConfirm": "Anulować wezwanie do zapłaty {number}? Gość nie dostanie e-maila.",
     "uploadInvoice": "Prześlij fakturę (PDF)",
-    "markInvoiceSent": "Faktura wysłana",
+    "markInvoiceSent": "Wysłałem/am sam/a",
     "markRefundDue": "Zwrócić kaucję",
     "markRefunded": "Kaucja zwrócona",
     "requestFirst": "Wyślij wezwanie do zapłaty",
@@ -6358,7 +6358,7 @@
     "receivedOk": "Oznaczono jako otrzymane. Gość dostał podziękowanie.",
     "reminderSent": "Przypomnienie wysłane.",
     "cancelled": "Wezwanie anulowane.",
-    "invoiceEmailed": "Faktura wysłana do gościa e-mailem.",
+    "invoiceEmailed": "Faktura zapisana przy rezerwacji i wysłana gościowi e-mailem.",
     "errors": {
       "failed": "Nie udało się. Spróbuj ponownie.",
       "no_permission": "Tylko menedżerowie mogą to zrobić.",
@@ -6407,7 +6407,16 @@
     "withdrawConfirm": "Wycofać prośbę o płatność {number} ({amount})? Nie będzie już należna: zniknie z otwartej kwoty i ze strony gościa. Gość nie dostanie e-maila. Nową prośbę możesz wysłać później.",
     "confirmFirst": "Wysłać prośbę o płatność e-mailem?",
     "confirmBalance": "Poprosić o dopłatę e-mailem? Jeśli Twoje warunki płatności wymagają kaucji, prośba o nią trafi w tym samym e-mailu.",
-    "confirmCustom": "Wysłać prośbę o płatność {amount} e-mailem?"
+    "confirmCustom": "Wysłać prośbę o płatność {amount} e-mailem?",
+    "invoiceWhy": "Faktura VAT: wystaw ją w swoim programie księgowym (CamperFlow nie wystawia faktur). Potem prześlij tu PDF albo stuknij „Wysłałem/am sam/a”, jeśli program już wysłał ją gościowi.",
+    "invoiceKept": "PDF zostanie zapisany przy tej rezerwacji.",
+    "invoiceEmailTick": "Wyślij ją gościowi e-mailem ({email})",
+    "invoiceNoEmail": "Rezerwacja nie ma adresu e-mail, więc PDF zostanie tylko zapisany przy rezerwacji.",
+    "invoiceSave": "Zapisz fakturę",
+    "invoiceCancel": "Anuluj",
+    "invoiceSavedOnly": "Faktura zapisana przy rezerwacji (nie wysłana e-mailem).",
+    "invoiceNotEmailed": "Faktura zapisana przy rezerwacji, ale e-mail nie został wysłany (e-mail z fakturą jest wyłączony albo wysyłka się nie udała). Wyślij ją gościowi sam/a.",
+    "invoiceMarkedSent": "Oznaczono jako wysłaną. Nic nie wysłano e-mailem."
   },
   "paymentSettings": {
     "title": "Płatności gości",

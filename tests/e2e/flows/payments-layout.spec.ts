@@ -147,6 +147,40 @@ test('booking page: every payments button works and matches the other buttons', 
   await shot(page, box, 'booking payments');
 });
 
+// Kevin 2026-12-29: the tax invoice says why it's there; upload and "I sent it myself" are a choice;
+// the upload asks whether to e-mail the guest (ticked by default) and says what happened.
+test('booking page: tax invoice explains itself, and e-mailing the uploaded PDF is a tick', async ({ page }) => {
+  // A guest address so the tick shows (Resend's test inbox; the tick is turned off, so nothing is sent).
+  expect((await db.from('bookings').update({ customer_email: 'delivered@resend.dev' }).eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
+  await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
+  const box = page.getByTestId('booking-payments');
+  const cash = box.locator('[data-testid="payment-row"][data-kind="custom"]');
+  await expect(cash).toHaveCount(1, { timeout: 30_000 });
+  await cash.getByTestId('payment-received').click();
+  await box.getByTestId('payment-save').click();
+  await expect(cash).toHaveAttribute('data-status', 'paid', { timeout: 20_000 });
+
+  const inv = cash.getByTestId('payment-invoice');
+  await expect(inv.getByTestId('payment-invoice-why')).toContainText("CamperFlow doesn't issue it");
+  await expect(inv.getByTestId('payment-invoice-sent')).toHaveText('I sent it myself');
+  await inv.getByTestId('payment-invoice-input').setInputFiles({ name: 'invoice-e2e.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') });
+  const panel = inv.getByTestId('payment-invoice-panel');
+  await expect(panel.getByTestId('payment-invoice-file')).toContainText('invoice-e2e.pdf');
+  const tick = panel.getByTestId('payment-invoice-email');
+  await expect(tick).toBeChecked(); // on by default
+  await expect(panel).toContainText('delivered@resend.dev');
+  await fitsWidth(page, panel.locator('label, button, span'));
+  await shot(page, cash, 'booking payments – tax invoice upload');
+  await tick.uncheck();
+  await panel.getByTestId('payment-invoice-save').click();
+  await expect(box.getByTestId('payments-msg')).toHaveText('Tax invoice saved with the booking (not e-mailed).', { timeout: 20_000 });
+  const { data } = await db.from('booking_payments').select('invoice_status, invoice_path').eq('booking_id', tb.bookingId).eq('kind', 'custom').single();
+  expect(data?.invoice_status).toBe('sent');
+  expect(data?.invoice_path).toContain('tax-invoice-');
+  if (data?.invoice_path) await db.storage.from('booking-documents').remove([data.invoice_path as string]);
+  await expect(cash.getByTestId('payment-invoice')).toHaveCount(0);
+});
+
 // ── Guest page ──────────────────────────────────────────────────────────────
 test('guest page: payments section fits the screen, matches the other sections, card messages show', async ({ page }) => {
   await page.goto(guestUrl());

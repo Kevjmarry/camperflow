@@ -6344,7 +6344,7 @@
     "cancelRequest": "Cancel request",
     "cancelConfirm": "Cancel payment request {number}? The guest is not e-mailed.",
     "uploadInvoice": "Upload tax invoice (PDF)",
-    "markInvoiceSent": "Tax invoice sent",
+    "markInvoiceSent": "I sent it myself",
     "markRefundDue": "Deposit to refund",
     "markRefunded": "Deposit refunded",
     "requestFirst": "Send payment request",
@@ -6358,7 +6358,7 @@
     "receivedOk": "Marked received. The guest was thanked.",
     "reminderSent": "Reminder sent.",
     "cancelled": "Request cancelled.",
-    "invoiceEmailed": "Tax invoice e-mailed to the guest.",
+    "invoiceEmailed": "Tax invoice saved with the booking and e-mailed to the guest.",
     "errors": {
       "failed": "That didn't work. Please try again.",
       "no_permission": "Only managers can do this.",
@@ -6407,7 +6407,16 @@
     "withdrawConfirm": "Withdraw payment request {number} ({amount})? It's no longer due: it leaves the open total and the guest's page. The guest isn't e-mailed. You can send a new request later.",
     "confirmFirst": "Send the payment request by e-mail?",
     "confirmBalance": "Request the balance by e-mail? If your payment terms ask for a deposit, it is requested in the same e-mail.",
-    "confirmCustom": "Send a payment request for {amount} by e-mail?"
+    "confirmCustom": "Send a payment request for {amount} by e-mail?",
+    "invoiceWhy": "Tax invoice: issue it in your accounting software (CamperFlow doesn't issue it). Then either upload the PDF here, or tap \"I sent it myself\" if your software already sent it to the guest.",
+    "invoiceKept": "The PDF is kept with this booking.",
+    "invoiceEmailTick": "E-mail it to the guest ({email})",
+    "invoiceNoEmail": "The booking has no e-mail address, so the PDF is only kept with the booking.",
+    "invoiceSave": "Save tax invoice",
+    "invoiceCancel": "Cancel",
+    "invoiceSavedOnly": "Tax invoice saved with the booking (not e-mailed).",
+    "invoiceNotEmailed": "Tax invoice saved with the booking, but the e-mail was not sent (the tax invoice e-mail is switched off, or sending failed). Send it to the guest yourself.",
+    "invoiceMarkedSent": "Marked as sent. Nothing was e-mailed."
   },
   "paymentSettings": {
     "title": "Guest payments",

@@ -6344,7 +6344,7 @@
     "cancelRequest": "Aufforderung stornieren",
     "cancelConfirm": "Zahlungsaufforderung {number} stornieren? Der Gast erhält keine E-Mail.",
     "uploadInvoice": "Rechnung hochladen (PDF)",
-    "markInvoiceSent": "Rechnung gesendet",
+    "markInvoiceSent": "Selbst gesendet",
     "markRefundDue": "Kaution zurückzahlen",
     "markRefunded": "Kaution zurückgezahlt",
     "requestFirst": "Zahlungsaufforderung senden",
@@ -6358,7 +6358,7 @@
     "receivedOk": "Als erhalten markiert. Der Gast hat eine Bestätigung bekommen.",
     "reminderSent": "Erinnerung gesendet.",
     "cancelled": "Aufforderung storniert.",
-    "invoiceEmailed": "Rechnung per E-Mail an den Gast gesendet.",
+    "invoiceEmailed": "Rechnung bei der Buchung gespeichert und per E-Mail an den Gast gesendet.",
     "errors": {
       "failed": "Das hat nicht geklappt. Bitte erneut versuchen.",
       "no_permission": "Nur Manager können das.",
@@ -6407,7 +6407,16 @@
     "withdrawConfirm": "Zahlungsanforderung {number} ({amount}) zurückziehen? Sie ist dann nicht mehr fällig: Sie verschwindet aus der offenen Summe und von der Gästeseite. Der Gast bekommt keine E-Mail. Sie können später eine neue Anforderung senden.",
     "confirmFirst": "Die Zahlungsanforderung per E-Mail senden?",
     "confirmBalance": "Den Restbetrag per E-Mail anfordern? Wenn Ihre Zahlungsbedingungen eine Kaution vorsehen, wird sie in derselben E-Mail angefordert.",
-    "confirmCustom": "Eine Zahlungsanforderung über {amount} per E-Mail senden?"
+    "confirmCustom": "Eine Zahlungsanforderung über {amount} per E-Mail senden?",
+    "invoiceWhy": "Rechnung: Erstellen Sie sie in Ihrer Buchhaltungssoftware (CamperFlow erstellt keine Rechnungen). Laden Sie dann das PDF hier hoch oder tippen Sie auf „Selbst gesendet“, wenn Ihre Software sie dem Gast schon geschickt hat.",
+    "invoiceKept": "Das PDF wird bei dieser Buchung gespeichert.",
+    "invoiceEmailTick": "Per E-Mail an den Gast senden ({email})",
+    "invoiceNoEmail": "Die Buchung hat keine E-Mail-Adresse, das PDF wird nur bei der Buchung gespeichert.",
+    "invoiceSave": "Rechnung speichern",
+    "invoiceCancel": "Abbrechen",
+    "invoiceSavedOnly": "Rechnung bei der Buchung gespeichert (nicht per E-Mail gesendet).",
+    "invoiceNotEmailed": "Rechnung bei der Buchung gespeichert, aber die E-Mail wurde nicht gesendet (die Rechnungs-E-Mail ist ausgeschaltet oder der Versand ist fehlgeschlagen). Senden Sie sie dem Gast selbst.",
+    "invoiceMarkedSent": "Als gesendet markiert. Es wurde nichts per E-Mail gesendet."
   },
   "paymentSettings": {
     "title": "Gastzahlungen",

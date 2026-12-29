@@ -6344,7 +6344,7 @@
     "cancelRequest": "Zrušiť výzvu",
     "cancelConfirm": "Zrušiť výzvu na úhradu {number}? Hosťovi sa e-mail neposiela.",
     "uploadInvoice": "Nahrať daňový doklad (PDF)",
-    "markInvoiceSent": "Daňový doklad odoslaný",
+    "markInvoiceSent": "Poslal(a) som ju sám/sama",
     "markRefundDue": "Vrátiť kauciu",
     "markRefunded": "Kaucia vrátená",
     "requestFirst": "Poslať výzvu na úhradu",
@@ -6358,7 +6358,7 @@
     "receivedOk": "Označené ako prijaté. Hosť dostal poďakovanie.",
     "reminderSent": "Pripomienka odoslaná.",
     "cancelled": "Výzva zrušená.",
-    "invoiceEmailed": "Daňový doklad bol poslaný hosťovi e-mailom.",
+    "invoiceEmailed": "Daňová faktúra je uložená k rezervácii a poslaná hosťovi e-mailom.",
     "errors": {
       "failed": "Nepodarilo sa. Skúste to znova.",
       "no_permission": "Toto môžu robiť len manažéri.",
@@ -6407,7 +6407,16 @@
     "withdrawConfirm": "Stiahnuť výzvu na platbu {number} ({amount})? Už nebude splatná: zmizne z otvorenej sumy aj zo stránky hosťa. Hosť nedostane e-mail. Novú výzvu môžete poslať neskôr.",
     "confirmFirst": "Poslať výzvu na platbu e-mailom?",
     "confirmBalance": "Vyžiadať doplatok e-mailom? Ak vaše platobné podmienky vyžadujú kauciu, vyžiada sa v tom istom e-maile.",
-    "confirmCustom": "Poslať výzvu na platbu {amount} e-mailom?"
+    "confirmCustom": "Poslať výzvu na platbu {amount} e-mailom?",
+    "invoiceWhy": "Daňová faktúra: vystavte ju vo svojom účtovnom programe (CamperFlow ju nevystavuje). Potom buď sem nahrajte PDF, alebo ťuknite na „Poslal(a) som ju sám/sama“, ak ju váš program už hosťovi poslal.",
+    "invoiceKept": "PDF sa uloží k tejto rezervácii.",
+    "invoiceEmailTick": "Poslať ju hosťovi e-mailom ({email})",
+    "invoiceNoEmail": "Rezervácia nemá e-mailovú adresu, PDF sa iba uloží k rezervácii.",
+    "invoiceSave": "Uložiť daňovú faktúru",
+    "invoiceCancel": "Zrušiť",
+    "invoiceSavedOnly": "Daňová faktúra je uložená k rezervácii (neposlaná e-mailom).",
+    "invoiceNotEmailed": "Daňová faktúra je uložená k rezervácii, ale e-mail sa neposlal (e-mail s daňovou faktúrou je vypnutý alebo odoslanie zlyhalo). Pošlite ju hosťovi sami.",
+    "invoiceMarkedSent": "Označené ako poslané. Nič sa neposlalo e-mailom."
   },
   "paymentSettings": {
     "title": "Platby hostí",

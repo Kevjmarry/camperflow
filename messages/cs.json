@@ -6344,7 +6344,7 @@
     "cancelRequest": "Zrušit výzvu",
     "cancelConfirm": "Zrušit výzvu k úhradě {number}? Host nedostane e-mail.",
     "uploadInvoice": "Nahrát daňový doklad (PDF)",
-    "markInvoiceSent": "Daňový doklad odeslán",
+    "markInvoiceSent": "Poslal(a) jsem ho sám/sama",
     "markRefundDue": "Vrátit kauci",
     "markRefunded": "Kauce vrácena",
     "requestFirst": "Poslat výzvu k úhradě",
@@ -6358,7 +6358,7 @@
     "receivedOk": "Označeno jako přijaté. Host dostal poděkování.",
     "reminderSent": "Připomínka odeslána.",
     "cancelled": "Výzva zrušena.",
-    "invoiceEmailed": "Daňový doklad byl poslán hostovi e-mailem.",
+    "invoiceEmailed": "Daňový doklad je uložen k rezervaci a poslán hostovi e-mailem.",
     "errors": {
       "failed": "Nepodařilo se. Zkuste to znovu.",
       "no_permission": "Toto mohou dělat jen manažeři.",
@@ -6407,7 +6407,16 @@
     "withdrawConfirm": "Stáhnout výzvu k platbě {number} ({amount})? Už nebude splatná: zmizí z otevřené částky i ze stránky hosta. Host nedostane e-mail. Novou výzvu můžete poslat později.",
     "confirmFirst": "Poslat výzvu k platbě e-mailem?",
     "confirmBalance": "Vyžádat doplatek e-mailem? Pokud vaše platební podmínky vyžadují kauci, vyžádá se ve stejném e-mailu.",
-    "confirmCustom": "Poslat výzvu k platbě {amount} e-mailem?"
+    "confirmCustom": "Poslat výzvu k platbě {amount} e-mailem?",
+    "invoiceWhy": "Daňový doklad: vystavte ho ve svém účetním programu (CamperFlow ho nevystavuje). Pak buď sem nahrajte PDF, nebo klepněte na „Poslal(a) jsem ho sám/sama“, pokud ho váš program už hostovi poslal.",
+    "invoiceKept": "PDF se uloží k této rezervaci.",
+    "invoiceEmailTick": "Poslat ho hostovi e-mailem ({email})",
+    "invoiceNoEmail": "Rezervace nemá e-mailovou adresu, PDF se jen uloží k rezervaci.",
+    "invoiceSave": "Uložit daňový doklad",
+    "invoiceCancel": "Zrušit",
+    "invoiceSavedOnly": "Daňový doklad je uložen k rezervaci (neposlán e-mailem).",
+    "invoiceNotEmailed": "Daňový doklad je uložen k rezervaci, ale e-mail se neodeslal (e-mail s daňovým dokladem je vypnutý nebo odeslání selhalo). Pošlete ho hostovi sami.",
+    "invoiceMarkedSent": "Označeno jako odesláno. Nic se neposlalo e-mailem."
   },
   "paymentSettings": {
     "title": "Platby hostů",
