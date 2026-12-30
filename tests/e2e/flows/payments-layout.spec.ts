@@ -233,7 +233,9 @@ test('booking page: tax invoice explains itself, and e-mailing the uploaded PDF 
   await expect(thanks).toHaveAttribute('data-state', 'auto');
   await expect(thanks.getByTestId('email-kind')).toHaveText('Sent automatically');
   await thanks.getByTestId('payment-email-view-received').click();
-  await expect(page.getByTestId('payment-preview-dialog').getByTestId('payment-preview-subject')).toContainText('Payment received', { timeout: 20_000 });
+  // The preview is in the guest's language (Demo B guests are Slovak).
+  await expect(page.getByTestId('payment-preview-dialog')).toHaveAttribute('data-type', 'received');
+  await expect(page.getByTestId('payment-preview-dialog').getByTestId('payment-preview-subject')).toContainText(/Payment received|Platba prijatá/, { timeout: 20_000 });
   await page.getByTestId('payment-preview-close').click();
 
   const inv = cash.getByTestId('payment-invoice');

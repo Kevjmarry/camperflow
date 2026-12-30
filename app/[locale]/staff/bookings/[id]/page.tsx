@@ -967,10 +967,33 @@ export default function BookingDetailPage() {
   useEffect(() => {
     const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
     if (loading || hashJumped.current || !['booking-money', 'booking-renter', 'booking-contract'].includes(hash)) return;
-    const go = () => { if (!hashJumped.current) { hashJumped.current = true; jumpTo(hash); } };
+    const go = () => { if (!hashJumped.current) { hashJumped.current = true; jumpTo(hash); keepInView(hash); } };
     const timer = setTimeout(go, stage ? 400 : 3000);
     return () => clearTimeout(timer);
   }, [loading, stage]);
+  // Boxes above it (payments, extras) can still be loading and push the target down after the jump:
+  // for 4 s, put it back at the top if it moved, unless the person scrolls or taps themselves.
+  const keepInView = (id: string) => {
+    let stop = false;
+    const quit = () => { stop = true; };
+    const opts = { passive: true, once: true } as const;
+    window.addEventListener('wheel', quit, opts);
+    window.addEventListener('touchstart', quit, opts);
+    window.addEventListener('keydown', quit, { once: true });
+    const started = Date.now();
+    const tick = () => {
+      if (stop || Date.now() - started > 4000) {
+        window.removeEventListener('wheel', quit); window.removeEventListener('touchstart', quit); window.removeEventListener('keydown', quit);
+        return;
+      }
+      const el = document.getElementById(id);
+      const top = el?.getBoundingClientRect().top;
+      // Settled after the smooth scroll (~1 s) and off the top area: snap back without animation.
+      if (el && top !== undefined && Date.now() - started > 1000 && (top < 0 || top > window.innerHeight / 3)) el.scrollIntoView({ block: 'start' });
+      setTimeout(tick, 250);
+    };
+    setTimeout(tick, 250);
+  };
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
