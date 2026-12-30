@@ -242,7 +242,12 @@ export default function NewBookingPage() {
     return `BK-${year}${month}${day}-${randomPart}`;
   };
 
+  // Only the newest check may change the form: an older, slower answer (e.g. for the default
+  // dates the form starts with) must not clear the warning for the dates typed since.
+  const availabilitySeq = useRef(0);
   const checkVehicleAvailability = async () => {
+    const seq = ++availabilitySeq.current;
+    const latest = () => seq === availabilitySeq.current;
     if (!formData.vehicle_id || !formData.pickup_at || !formData.return_at) {
       setConflictWarning("");
       return true;
@@ -277,17 +282,19 @@ export default function NewBookingPage() {
           // Auto-snap: force pickup_at to the exact return time of the preceding booking
           const pad = (n: number) => String(n).padStart(2, "0");
           const snapped = `${er.getFullYear()}-${pad(er.getMonth() + 1)}-${pad(er.getDate())}T${pad(er.getHours())}:${pad(er.getMinutes())}`;
-          setFormData((prev) => ({ ...prev, pickup_at: snapped }));
-          setConflictWarning("");
+          if (latest()) {
+            setFormData((prev) => ({ ...prev, pickup_at: snapped }));
+            setConflictWarning("");
+          }
           return true;
         }
-        setConflictWarning(
+        if (latest()) setConflictWarning(
           t("conflictWarning", { bookingNumber: conflictBooking.booking_number })
         );
         return false;
       }
 
-      setConflictWarning("");
+      if (latest()) setConflictWarning("");
       return true;
     } catch (err: any) {
       console.error("Error checking availability:", err);
