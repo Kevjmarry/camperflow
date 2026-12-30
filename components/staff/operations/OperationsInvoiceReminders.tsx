@@ -116,6 +116,13 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
           .ops-reminder-code {
             display: none !important;
           }
+          /* A long task name wraps inside its column instead of running under "View" (demo audit 2026-12-28). */
+          .ops-reminder-type {
+            flex-shrink: 1 !important;
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+          }
           /* Hide the standalone end-of-row timing on mobile */
           .ops-reminder-timing-desktop {
             display: none !important;
@@ -215,7 +222,7 @@ export default function OperationsInvoiceReminders({ reminders, whatsappTemplate
                   className="ops-reminder-mid"
                   style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'baseline', gap: 'var(--space-2)', flexWrap: 'wrap' }}
                 >
-                  <span style={{ fontSize: '12px', fontWeight: 500, color: 'rgb(var(--brand))', flexShrink: 0 }}>
+                  <span className="ops-reminder-type" style={{ fontSize: '12px', fontWeight: 500, color: 'rgb(var(--brand))', flexShrink: 0 }}>
                     {t(`type.${r.type}`)}
                   </span>
                   <span style={{ fontSize: '14px', fontWeight: 500, color: 'rgb(var(--text))' }}>

@@ -1,5 +1,7 @@
 'use client'
 
+import { hint } from '@/lib/ui/hint'
+
 import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
@@ -30,6 +32,7 @@ const muted: React.CSSProperties = { fontSize: 13, color: 'rgb(var(--muted))', m
 
 export default function YourPlan() {
   const t = useTranslations('yourPlan')
+  const tHint = useTranslations('hints')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [status, setStatus] = useState<BillingStatus | null>(null)
@@ -59,7 +62,7 @@ export default function YourPlan() {
       const [a, v, p] = await Promise.all([
         supabase.from('company_addons').select('addon_key, enabled, trial_ends_at').eq('company_id', companyId ?? '').in('addon_key', PAID_ADDONS as unknown as string[]),
         companyId ? supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('lifecycle_status', 'active') : Promise.resolve({ count: 0 }),
-        companyId ? supabase.from('staff_profiles').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('active', true) : Promise.resolve({ count: 0 }),
+        companyId ? supabase.from('staff_profiles').select('id', { count: 'exact', head: true }).eq('company_id', companyId).eq('active', true).eq('is_support', false) : Promise.resolve({ count: 0 }),
       ])
       if (!alive) return
       const rows = ((a as { data: AddonRow[] | null }).data ?? [])
@@ -230,7 +233,7 @@ export default function YourPlan() {
           </p>
           <p style={muted}>{t('vatNote')}</p>
           <div>
-            <button type="button" className="btn btn-primary" disabled={busy || demo} onClick={submit}
+            <button {...hint(tHint('planSubmit'))} type="button" className="btn btn-primary" disabled={busy || demo} onClick={submit}
               data-testid={paying ? 'your-plan-update' : 'your-plan-subscribe'}>
               {busy ? t('working') : paying ? t('update') : t('choose')}
             </button>

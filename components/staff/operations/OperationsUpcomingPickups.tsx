@@ -155,6 +155,13 @@ function MetaBadges({
       </span>
     )
   }
+  if (p.checkinSent) {
+    badges.push(
+      <span key="checkin" data-testid="ops-checkin-sent" style={{ ...badgeStyle, color: 'rgb(var(--success))' }}>
+        ✓ {t('extras.checkinSent')}
+      </span>
+    )
+  }
   if (p.hasPets) {
     badges.push(
       <span key="pets" style={badgeStyle}>
@@ -349,6 +356,7 @@ export default function OperationsUpcomingPickups({ pickups, companyTimezone }: 
 
           {pickups.length > LIMIT && (
             <button
+              data-testid="ops-upcoming-more"
               onClick={() => setExpanded(!expanded)}
               style={{
                 background: 'none',

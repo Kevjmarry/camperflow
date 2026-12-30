@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, FormEvent, ChangeEvent } from "react";
+import { appNow } from '@/lib/time/appNow'
 import { useConfirm } from "@/components/ui/useConfirm";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
@@ -24,6 +25,7 @@ import ContractCard from "@/components/staff/contracts/ContractCard";
 import BookingExtrasCard from "@/components/staff/BookingExtrasCard";
 import BookingAgreedPriceCard from "@/components/staff/BookingAgreedPriceCard";
 import PaymentsBox from "@/components/staff/booking/PaymentsBox";
+import BookingSteps, { type BookingStage } from "@/components/staff/booking/BookingSteps";
 import BookingStickyHeader from "@/components/staff/booking/BookingStickyHeader";
 import CancellationFee from "@/components/staff/booking/CancellationFee";
 import BookingSites from "@/components/staff/booking/BookingSites";
@@ -41,6 +43,7 @@ import { balanceAutoState, balanceSendDay, type BalanceAutoState } from "@/lib/p
 import WhatsAppLink from "@/components/WhatsAppLink";
 import { findBlockOverlap, type BlockOverlap } from "@/lib/booking/vehicleBlockOverlap";
 import BlockOverlapWarning from "@/components/staff/BlockOverlapWarning";
+import { hint } from '@/lib/ui/hint'
 
 type BookingStatus = 'draft' | 'confirmed' | 'blocked' | 'on_rent' | 'completed' | 'cancelled';
 type VehicleStatus = 'ready' | 'preparing' | 'on_rent';
@@ -168,6 +171,7 @@ function GuestAccessBlock({
 }) {
   const guestUrl = `https://app.camperflow.io/${guestLocale}/guest?code=${bookingNumber}&token=${guestAccessToken}`;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const th = useTranslations('hints')
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -278,7 +282,7 @@ function GuestAccessBlock({
               >
                 {bookingNumber}
               </code>
-              <button onClick={() => copy(bookingNumber, setCopiedCode)} style={chipBtn(copiedCode)}>
+              <button {...hint(th('copyCode'))} onClick={() => copy(bookingNumber, setCopiedCode)} style={chipBtn(copiedCode)}>
                 {copiedCode ? t("guestAccess.copied") : t("guestAccess.copy")}
               </button>
             </div>
@@ -304,7 +308,7 @@ function GuestAccessBlock({
               {guestUrl}
             </div>
             <div>
-              <button onClick={() => copy(guestUrl, setCopiedLink)} style={chipBtn(copiedLink)}>
+              <button {...hint(th('copyLink'))} onClick={() => copy(guestUrl, setCopiedLink)} style={chipBtn(copiedLink)}>
                 {copiedLink ? t("guestAccess.copied") : t("guestAccess.copyLink")}
               </button>
             </div>
@@ -326,14 +330,14 @@ function GuestAccessBlock({
         >
           <canvas ref={canvasRef} style={{ display: "block" }} />
           <div style={{ display: "flex", gap: "var(--space-2)", width: "100%", marginTop: "var(--space-1)" }}>
-            <button
+            <button {...hint(th('downloadQr'))}
               className="btn btn-secondary"
               onClick={downloadPng}
               style={{ flex: 1, fontSize: "12px", padding: "5px 8px", minHeight: "unset" }}
             >
               {t("guestAccess.downloadQr")}
             </button>
-            <button
+            <button {...hint(th('share'))}
               className="btn btn-secondary"
               onClick={share}
               style={{ flex: 1, fontSize: "12px", padding: "5px 8px", minHeight: "unset" }}
@@ -355,11 +359,26 @@ export default function BookingDetailPage() {
   const { locale, id } = useParams<{ locale: string; id: string }>();
   const router = useRouter();
   const t = useTranslations("bookingDetail");
+  const th = useTranslations('hints')
   const [confirmDialog, askConfirm] = useConfirm();
   const supabase = createClient();
 
   const [canManage, setCanManage] = useState<boolean | null>(null);
   const [freeStay, setFreeStay] = useState<boolean | null>(null); // migration 179
+  // Booking steps (Kevin 2026-12-28): until the booking is ready for handover, money, check-in and
+  // contract come before the checklists.
+  const [stepsReady, setStepsReady] = useState(true);
+  // Kevin 2026-12-29: the page's sections follow the booking's stage (from the steps bar):
+  // money → payments first; handover → renter check, contract, checklists; return → checklists.
+  // CSS order only, so nothing re-mounts; DOM order until the steps have loaded.
+  const [stage, setStage] = useState<BookingStage | null>(null);
+  const STAGE_ORDER: Record<BookingStage, Record<'sites' | 'money' | 'customer' | 'renter' | 'guest' | 'contract' | 'checklists' | 'form', number>> = {
+    money:    { sites: 1, money: 1, customer: 2, renter: 3, guest: 4, contract: 5, checklists: 6, form: 8 },
+    handover: { renter: 1, contract: 2, checklists: 3, money: 4, customer: 5, sites: 6, guest: 7, form: 8 },
+    return:   { checklists: 1, money: 2, guest: 3, renter: 4, contract: 5, customer: 6, sites: 7, form: 8 },
+  };
+  const ord = (k: keyof typeof STAGE_ORDER['money']) => (stage ? STAGE_ORDER[stage][k] : undefined);
+  const paymentsFirst = stage === 'money' || stage === 'return';
   const [extrasKey, setExtrasKey] = useState(0); // guest portal PR 3: reload the extras card after an approved add-on request
   const [booking, setBooking] = useState<Booking | null>(null);
   const [linkedCustomer, setLinkedCustomer] = useState<LinkedCustomer | null>(null);
@@ -928,7 +947,7 @@ export default function BookingDetailPage() {
       if (stale) return;
       const terms = termsFrom(s.data as Record<string, unknown> | null);
       const auto = balanceAutoState(terms, (p.data ?? []) as { kind: string; status: string; created_at: string | null }[]);
-      const today = new Date().toLocaleDateString('en-CA');
+      const today = appNow().toLocaleDateString('en-CA');
       const pickupDay = booking.pickup_at ? new Date(booking.pickup_at).toLocaleDateString('en-CA') : null;
       setBalanceAuto(auto ? { ...auto, sendDay: pickupDay ? balanceSendDay(pickupDay, terms.balanceDueDays, today) : null } : null);
     })();
@@ -941,6 +960,40 @@ export default function BookingDetailPage() {
       document.getElementById('reminders')?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [loading]);
+
+  // Opened from the Operations To do list (…#booking-money etc.): go to that box once the sections
+  // are ordered by the stage (they move when it arrives), or after 3 s if it never does. Once only.
+  const hashJumped = useRef(false);
+  useEffect(() => {
+    const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
+    if (loading || hashJumped.current || !['booking-money', 'booking-renter', 'booking-contract'].includes(hash)) return;
+    const go = () => { if (!hashJumped.current) { hashJumped.current = true; jumpTo(hash); keepInView(hash); } };
+    const timer = setTimeout(go, stage ? 400 : 3000);
+    return () => clearTimeout(timer);
+  }, [loading, stage]);
+  // Boxes above it (payments, extras) can still be loading and push the target down after the jump:
+  // for 4 s, put it back at the top if it moved, unless the person scrolls or taps themselves.
+  const keepInView = (id: string) => {
+    let stop = false;
+    const quit = () => { stop = true; };
+    const opts = { passive: true, once: true } as const;
+    window.addEventListener('wheel', quit, opts);
+    window.addEventListener('touchstart', quit, opts);
+    window.addEventListener('keydown', quit, { once: true });
+    const started = Date.now();
+    const tick = () => {
+      if (stop || Date.now() - started > 4000) {
+        window.removeEventListener('wheel', quit); window.removeEventListener('touchstart', quit); window.removeEventListener('keydown', quit);
+        return;
+      }
+      const el = document.getElementById(id);
+      const top = el?.getBoundingClientRect().top;
+      // Settled after the smooth scroll (~1 s) and off the top area: snap back without animation.
+      if (el && top !== undefined && Date.now() - started > 1000 && (top < 0 || top > window.innerHeight / 3)) el.scrollIntoView({ block: 'start' });
+      setTimeout(tick, 250);
+    };
+    setTimeout(tick, 250);
+  };
 
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -1537,7 +1590,8 @@ export default function BookingDetailPage() {
               // WhatsApp the renter (needs a country code on the number); opens the staff member's own WhatsApp.
               const first = (booking.customer_name ?? '').replace(/^(\[\?\]|\?)\s*/, '').trim().split(/\s+/)[0] ?? '';
               const href = whatsappLink(booking.customer_phone, t("layout.whatsappGreeting", { name: first, number: booking.booking_number }));
-              return href && (
+              // Don't-contact clients get no WhatsApp button (demo audit 2026-12-28).
+              return href && !linkedCustomer?.do_not_contact_at && (
                 <WhatsAppLink href={href} testId="booking-action-whatsapp">WhatsApp</WhatsAppLink>
               );
             })()}
@@ -1557,6 +1611,11 @@ export default function BookingDetailPage() {
             {t("layout.actionsHint")}
           </p>
 
+          <BookingSteps bookingId={booking.id} companyId={booking.company_id} status={booking.status} pickupAt={booking.pickup_at ?? null}
+            freeStay={freeStay ?? booking.free_stay ?? null} freeStayDeposit={booking.free_stay_deposit ?? null}
+            checklists={checklistInstances} reloadKey={extrasKey} onReady={setStepsReady} onStage={setStage}
+            onJump={(id) => { if (id === 'booking-edit') setEditOpen(true); jumpTo(id); }} />
+
           {/* ── Guest Access: opened by "Share with guest", right under the buttons ── */}
           {shareOpen && (
           <div id="booking-share" style={{ scrollMarginTop: 80, ...flashStyle('booking-share') }}>
@@ -1570,7 +1629,7 @@ export default function BookingDetailPage() {
           )}
 
           {/* Checklists first: the main job on handover and return days. */}
-          <div id="booking-checklists" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', scrollMarginTop: 80, ...flashStyle('booking-checklists') }}>
+          <div id="booking-checklists" data-testid="booking-checklists-block" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', scrollMarginTop: 80, order: ord('checklists'), ...flashStyle('booking-checklists') }}>
           {booking.status === 'confirmed' && handoverCompleted && selectedVehicle?.status !== 'preparing' && (
             <div style={{
               padding: 'var(--space-3) var(--space-4)',
@@ -1592,34 +1651,37 @@ export default function BookingDetailPage() {
           </div>
           </div>
 
-          <div id="booking-contract" style={{ scrollMarginTop: 80, ...flashStyle('booking-contract') }}>
-            <ContractCard bookingId={booking.id} showLocked
+          <div id="booking-contract" style={{ scrollMarginTop: 80, order: ord('contract'), ...flashStyle('booking-contract') }}>
+            <ContractCard bookingId={booking.id} showLocked closed={booking.status === 'completed' || booking.status === 'cancelled'}
               driverPanel={settingsRow && van !== undefined ? { settings: settingsRow, pickupAt: booking.pickup_at ?? null, maxWeightKg: van?.max_weight_kg ?? null } : undefined} />
           </div>
           {/* Pickup & return (settings audit fix 10): the sites (194) and their one-way fee get their own heading above Money.
               The group hides itself when the company has one site (BookingSites renders nothing). */}
-          <section className="booking-group" data-testid="booking-group-sites">
+          <section className="booking-group" data-testid="booking-group-sites" style={{ order: ord('sites') }}>
           <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupSites")}</h2>
           <BookingSites bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true}
             preload={settingsRow && van !== undefined ? { pickupLocationId: booking.pickup_location_id ?? null, returnLocationId: booking.return_location_id ?? null, oneWayFee: booking.one_way_fee ?? null, vanHome: van?.home_location_id ?? null, currency: (settingsRow.booking_currency as string | null) ?? null } : undefined} />
           </section>
 
           {/* Money: extras, price, payments (Kevin 2026-12-17: grouped under one heading). */}
-          <section className="booking-group" data-testid="booking-group-money">
-          <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupMoney")}</h2>
+          <section className="booking-group" id="booking-money" data-testid="booking-group-money" style={{ scrollMarginTop: 80, order: ord('money'), ...flashStyle('booking-money') }}>
+          <h2 className="booking-group-title" style={{ ...groupTitleStyle, order: -2 }}>{t("layout.groupMoney")}</h2>
           <AddonRequestsList companyId={booking.company_id} bookingId={booking.id} canDecide={canManage === true} onChanged={() => setExtrasKey((k) => k + 1)} />
-          <BookingExtrasCard key={extrasKey} bookingId={booking.id} />
+          <BookingExtrasCard key={extrasKey} bookingId={booking.id} defaultOpen={stepsReady} />
           <FreeStayCard companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true}
             initial={{ free_stay: booking.free_stay ?? null, free_stay_deposit: booking.free_stay_deposit ?? null }}
             onChange={(free) => { if (freeStay !== null && free !== freeStay) setExtrasKey((k) => k + 1); setFreeStay(free); }} />
           <BookingAgreedPriceCard key={`price-${extrasKey}`} companyId={booking.company_id} bookingId={booking.id} canEdit={canManage === true} /* 185: a manager may set a reduced price on a special arrangement */ />
+          {/* While payments are being taken they come first in Money. */}
+          <div data-testid="booking-payments-slot" style={{ order: paymentsFirst ? -1 : undefined }}>
           <PaymentsBox key={`pay-${extrasKey}`} bookingId={booking.id} companyId={booking.company_id} canManage={canManage === true} bookingStatus={booking.status}
             preload={settingsRow ? { settings: settingsRow, bookingNumber: booking.booking_number ?? null } : undefined} />
+          </div>
           <BookingSourceNote companyId={booking.company_id} requestId={((booking.staff_metadata as { booking_request?: { request_id?: unknown } } | null)?.booking_request?.request_id as string | undefined) ?? null} />
           </section>
 
           {/* From the guest: chosen times, trip reports, shared photos, arrival (grouped 2026-12-17). */}
-          <section className="booking-group" data-testid="booking-group-guest">
+          <section className="booking-group" data-testid="booking-group-guest" style={{ order: ord('guest') }}>
           <h2 className="booking-group-title" style={groupTitleStyle}>{t("layout.groupGuest")}</h2>
           {/* Times the guest chose from the company's slots (migration 122) */}
           <BookingSlotNote pickupAt={booking.pickup_at} returnAt={booking.return_at}
@@ -1632,14 +1694,14 @@ export default function BookingDetailPage() {
           <BookingArrivalCard bookingId={booking.id} companyId={booking.company_id} />
           </section>
           {(booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at && (
-            <p data-testid="id-photos-deleted" className="helper-text" style={{ margin: 0 }}>
+            <p data-testid="id-photos-deleted" className="helper-text" style={{ margin: 0, order: ord('guest') }}>
               {t("idPhotosDeleted", { date: new Date((booking as { id_photos_deleted_at?: string | null }).id_photos_deleted_at!).toLocaleDateString(locale) })}
             </p>
           )}
           {/* ── Booked package, extras and fees (migration 114) ─────────── */}
 
           {/* ── Linked Customer ─────────────────────────────────────────── */}
-          <div className="surface" style={{ padding: 'var(--space-5)', background: 'rgb(var(--border) / 0.15)' }}>
+          <div className="surface" data-testid="booking-customer-block" style={{ padding: 'var(--space-5)', background: 'rgb(var(--border) / 0.15)', order: ord('customer') }}>
             <h3 style={{ fontSize: '14px', fontWeight: 600, color: 'rgb(var(--muted))', marginBottom: 'var(--space-3)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               {t("customer.title")}
             </h3>
@@ -1701,7 +1763,7 @@ export default function BookingDetailPage() {
           </div>
 
           {/* Renter & drivers sit with the customer they belong to (Kevin #4). */}
-          <div id="booking-renter" style={{ scrollMarginTop: 80, ...flashStyle('booking-renter') }}>
+          <div id="booking-renter" style={{ scrollMarginTop: 80, order: ord('renter'), ...flashStyle('booking-renter') }}>
             <BookingRenterDetails bookingId={booking.id} companyId={booking.company_id} guestLocale={guestLocale}
               preload={van !== undefined ? { vehicle: van ? { max_weight_kg: van.max_weight_kg ?? null, seats: van.seats ?? null } : null, renter: renterRow } : undefined} />
           </div>
@@ -1713,7 +1775,7 @@ export default function BookingDetailPage() {
            */}
           <form
             onSubmit={handleSubmit}
-            style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)', order: ord('form') }}
           >
             {/* Booking, customer and trip fields: shown when "Edit booking" is open. */}
             {editOpen && (
@@ -2008,7 +2070,7 @@ export default function BookingDetailPage() {
                     <div data-testid="pay-in-full-hint" style={{ marginTop: 'var(--space-2)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-2)', fontSize: '13px', color: 'rgb(var(--text))' }}>
                       <span>{t("operations.payInFull.hint", { days: bookedDaysBefore ?? 0 })}</span>
                       {staffMeta.payment_plan !== 'full' && (
-                        <button type="button" className="btn btn-secondary" data-testid="pay-in-full-set" style={{ fontSize: '13px', padding: '4px 10px' }}
+                        <button type="button" className="btn btn-secondary" data-testid="pay-in-full-set" {...hint(th('payInFull'))} style={{ fontSize: '13px', padding: '4px 10px' }}
                           onClick={() => setStaffMeta(prev => ({ ...prev, payment_plan: 'full' }))}>
                           {t("operations.payInFull.setFull")}
                         </button>
@@ -2351,7 +2413,7 @@ export default function BookingDetailPage() {
               <button
                 type="button"
                 onClick={handleDelete}
-                data-testid="booking-delete"
+                data-testid="booking-delete" {...hint(th('deleteBooking'))}
                 className="btn btn-secondary"
                 disabled={saving}
                 style={{
@@ -2383,7 +2445,7 @@ export default function BookingDetailPage() {
               </a>
 
               {booking.status === 'on_rent' && (
-                <button
+                <button {...hint(th('revert'))}
                   type="button"
                   onClick={() => { setRevertError(""); setRevertModalOpen(true); }}
                   className="btn btn-secondary"

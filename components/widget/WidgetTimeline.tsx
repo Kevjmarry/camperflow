@@ -49,6 +49,8 @@ interface Props {
   onClear?: () => void
   /** A link on the right of the top bar, e.g. "Buy a gift voucher" (Kevin 2026-12-26). */
   headerLink?: ReactNode
+  /** Same-day changeover (Kevin 2026-12-28): see sameDayChangeover() in lib/widget/availability. */
+  sameDayChangeover?: boolean
 }
 
 const DAYS_BACK = 7
@@ -77,7 +79,7 @@ const BLOCK_BORDER = 'rgb(220 38 38 / 0.55)'
 export const CLOSED_BG = 'repeating-linear-gradient(135deg, rgb(var(--wt-muted) / 0.18) 0 6px, rgb(var(--wt-muted) / 0.06) 6px 12px)'
 export const CLOSED_BORDER = '1px dashed rgb(var(--wt-muted) / 0.55)'
 
-export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, companyTimezone = 'UTC', onDayClick, rangeSelection, daysForward = 90, scrollToDate, previewTo, onDayHover, onClear, headerLink }: Props) {
+export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, companyTimezone = 'UTC', onDayClick, rangeSelection, daysForward = 90, scrollToDate, previewTo, onDayHover, onClear, headerLink, sameDayChangeover = true }: Props) {
   const t = useTranslations('widget')
   const locale = useLocale()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -459,12 +461,16 @@ export default function WidgetTimeline({ vehicles, bookings, vehicleBlocks, comp
                     const rect = e.currentTarget.getBoundingClientRect()
                     const d = Math.floor((e.clientX - rect.left) / PX_PER_DAY)
                     if (d < DAYS_BACK || d >= TOTAL_DAYS) return
+                    // Bookings by calendar day: first day up to the return day, which is free for the
+                    // next pickup only with same-day changeover; then the first day can also be the
+                    // return day of a stay picked up earlier on this van (Kevin 2026-12-28).
+                    const days = vBookings.map(b => ({ s: Math.floor(dayOffset(new Date(b.pickupAt))), e: Math.floor(dayOffset(new Date(b.returnAt))) }))
+                    const pick = rangeSelection?.vehicleId === v.id ? rangeSelection.pickupDate : undefined
+                    const dayStr = columnIso(d)
+                    const returnOk = sameDayChangeover && !!pick && dayStr > pick
+                      && days.some(x => x.s === d) && !days.some(x => d > x.s && d < x.e)
                     const isOccupied =
-                      vBookings.some(b => {
-                        const s = dayOffset(new Date(b.pickupAt))
-                        const en = dayOffset(new Date(b.returnAt))
-                        return s < d + 1 && en > d
-                      }) ||
+                      days.some(x => !(returnOk && x.s === d) && d >= x.s && (d < x.e || (!sameDayChangeover && d === x.e))) ||
                       vBlocks.some(bl => {
                         const s = dayOffset(new Date(bl.startAt))
                         const en = dayOffset(new Date(bl.endAt))

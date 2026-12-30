@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { formatMoney, localName, type I18n } from '@/lib/booking/pricing'
 import { ruleProblems } from '@/lib/booking/extraRules'
 import ExtraApprovals from './ExtraApprovals'
+import { hint } from '@/lib/ui/hint'
 
 // Extras phase 3 (migration 114): the booking's booked package, extras and fees, saved as a price
 // snapshot. Staff change passengers, package and extra quantities; only changed lines are priced
@@ -62,8 +63,13 @@ const row: React.CSSProperties = { display: 'flex', gap: 'var(--space-3)', flexW
 const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }
 const muted: React.CSSProperties = { fontSize: 13, color: 'rgb(var(--muted))', margin: 0 }
 
-export default function BookingExtrasCard({ bookingId }: { bookingId: string }) {
+/** defaultOpen (Kevin 2026-12-29): closed while payments are still being taken (the booking page's steps
+ *  say when it's ready for handover); follows the page until staff open or close it themselves. */
+export default function BookingExtrasCard({ bookingId, defaultOpen = true }: { bookingId: string; defaultOpen?: boolean }) {
   const t = useTranslations('bookingExtras')
+  const th = useTranslations('hints')
+  const [openState, setOpenState] = useState<boolean | null>(null)
+  const open = openState ?? defaultOpen
   const lang = useLocale()
   const [data, setData] = useState<Payload | null>(null)
   const [failed, setFailed] = useState(false)
@@ -74,6 +80,8 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
   const [packageId, setPackageId] = useState('')
   const [skip, setSkip] = useState<string[]>([])
   const [qty, setQty] = useState<Record<string, string>>({})
+  // Extras shown in the editor: the booking's own ones plus any picked from "Add an extra or fee".
+  const [added, setAdded] = useState<string[]>([])
   const [ovLine, setOvLine] = useState<string | null>(null)
   const [ovAmount, setOvAmount] = useState('')
   const [ovReason, setOvReason] = useState('')
@@ -88,6 +96,7 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
     setPackageId(p.selection.packageId ?? '')
     setSkip(p.packageSkip)
     setQty(Object.fromEntries(Object.entries(p.selection.extras).map(([k, v]) => [k, String(v)])))
+    setAdded([])
   }, [])
 
   const load = useCallback(async () => {
@@ -168,17 +177,40 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
     )
   }
 
+  // Only the booking's extras are listed; the rest sit in the "Add an extra or fee" picker.
+  const isShown = (id: string) => added.includes(id) || (data.selection.extras[id] ?? 0) > 0 || Number(qty[id] || 0) > 0
+  const shownExtras = data.options.extras.filter((x) => isShown(x.catalog_extra_id))
+  const hiddenExtras = data.options.extras.filter((x) => !isShown(x.catalog_extra_id))
+  // History: lines saved together (same change, same person, same minute) read as one line.
+  // The first batch of additions is what the booking started with (e.g. the guest's request).
+  const minute = (iso: string) => iso.slice(0, 16)
+  const groups: { first: LogEntry; names: string[]; reasons: string[] }[] = []
+  for (const e of data.log) {
+    const g = groups[groups.length - 1]
+    if (g && g.first.action === e.action && g.first.staff_name === e.staff_name && minute(g.first.created_at) === minute(e.created_at)) {
+      g.names.push(nameOf(e.name_i18n)); if (e.reason) g.reasons.push(e.reason)
+    } else groups.push({ first: e, names: [nameOf(e.name_i18n)], reasons: e.reason ? [e.reason] : [] })
+  }
+  const oldest = groups.reduce<typeof groups[number] | null>((o, g) => (!o || g.first.created_at < o.first.created_at ? g : o), null)
   const noOptions = data.options.extras.length === 0 && data.options.packages.length === 0
 
   return (
-    <div className="surface" data-testid="booking-extras" data-state="ready" data-count={data.lines.length} style={box}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'baseline' }}>
-        <strong>{t('title')}</strong>
-        <span data-testid="bx-total" data-amount={total.toFixed(2)} style={{ fontSize: 14 }}>{t('total', { amount: money(total) })}</span>
-      </div>
-      <p style={muted}>{t('helper')}</p>
+    <div className="surface" data-testid="booking-extras" data-state="ready" data-count={data.lines.length} data-open={open ? 'true' : 'false'} style={box}>
+      <button type="button" onClick={() => setOpenState(!open)} aria-expanded={open} data-testid="bx-toggle"
+        style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'baseline', width: '100%',
+          background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', textAlign: 'left' }}>
+        <strong>{open ? '▾' : '▸'} {t('title')}</strong>
+        <span style={{ fontSize: 14 }}>
+          {!open && <span style={muted} data-testid="bx-count">{t('itemCount', { count: data.lines.length })} · </span>}
+          <span data-testid="bx-total" data-amount={total.toFixed(2)}>{t('total', { amount: money(total) })}</span>
+        </span>
+      </button>
 
+      {/* Extras waiting for a decision stay visible when the section is closed. */}
       <ExtraApprovals bookingId={bookingId} />
+
+      {open && (<>
+      <p style={muted}>{t('helper')}</p>
 
       {/* Booked lines (the saved snapshot) */}
       {data.lines.length === 0 ? (
@@ -206,12 +238,12 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
               )}
               {data.canOverride && ovLine !== l.id && (
                 <div style={row}>
-                  <button type="button" className="btn btn-secondary" data-testid="bx-override-open" disabled={busy}
+                  <button type="button" className="btn btn-secondary" data-testid="bx-override-open" {...hint(th('extraPrice'))} disabled={busy}
                     onClick={() => { setOvLine(l.id); setOvAmount(String(l.override_amount ?? l.calculated_amount)); setOvReason(l.override_reason ?? '') }}>
                     {t('override.open')}
                   </button>
                   {l.override_amount != null && (
-                    <button type="button" className="btn btn-secondary" data-testid="bx-override-remove" disabled={busy}
+                    <button type="button" className="btn btn-secondary" data-testid="bx-override-remove" {...hint(th('extraPriceRemove'))} disabled={busy}
                       onClick={() => saveOverride(l.id, null)}>{t('override.remove')}</button>
                   )}
                 </div>
@@ -280,7 +312,8 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
           {data.options.extras.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
               <span style={{ fontSize: 13 }}>{t('extras')}</span>
-              {data.options.extras.map((x) => (
+              {shownExtras.length === 0 && <p data-testid="bx-no-extras" style={muted}>{t('noExtrasYet')}</p>}
+              {shownExtras.map((x) => (
                 <label key={x.catalog_extra_id} style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', fontSize: 14 }}>
                   <input type="number" min={0} max={x.max_quantity ?? 999} inputMode="numeric" className="input"
                     data-testid={`bx-extra-${x.catalog_extra_id}`} value={qty[x.catalog_extra_id] ?? ''} placeholder="0"
@@ -297,6 +330,18 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
                   </span>
                 </label>
               ))}
+              {hiddenExtras.length > 0 && (
+                <select className="input" data-testid="bx-add-extra" value="" aria-label={t('addExtra')}
+                  onChange={(e) => {
+                    const id = e.target.value
+                    if (!id) return
+                    setAdded((a) => [...a, id])
+                    setQty((q) => ({ ...q, [id]: '1' }))
+                  }} style={{ maxWidth: 320 }}>
+                  <option value="">{t('addExtra')}</option>
+                  {hiddenExtras.map((x) => <option key={x.catalog_extra_id} value={x.catalog_extra_id}>{nameOf(x.name_i18n)}</option>)}
+                </select>
+              )}
             </div>
           )}
 
@@ -332,7 +377,7 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
               <label style={{ ...label, flex: '1 1 220px' }}>{t('equipment.overrideReason')}
                 <input type="text" maxLength={500} className="input" data-testid="bx-eq-reason" value={eqReason} onChange={(e) => setEqReason(e.target.value)} />
               </label>
-              <button type="button" className="btn btn-secondary" data-testid="bx-eq-override" disabled={busy || eqReason.trim().length < 5}
+              <button type="button" className="btn btn-secondary" data-testid="bx-eq-override" {...hint(th('equipmentAnyway'))} disabled={busy || eqReason.trim().length < 5}
                 onClick={() => save(eqReason)}>{t('equipment.saveAnyway')}</button>
             </div>
           )}
@@ -380,18 +425,25 @@ export default function BookingExtrasCard({ bookingId }: { bookingId: string }) 
       {/* Change log */}
       {data.log.length > 0 && (
         <details data-testid="bx-log">
-          <summary style={{ cursor: 'pointer', fontSize: 14 }}>{t('history.title', { count: data.log.length })}</summary>
+          <summary style={{ cursor: 'pointer', fontSize: 14 }}>{t('history.title', { count: groups.length })}</summary>
           <ul style={{ margin: 'var(--space-2) 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {data.log.map((e) => (
-              <li key={e.id} data-testid="bx-log-entry" data-action={e.action} style={{ fontSize: 13 }}>
-                {new Date(e.created_at).toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' })} · {t(`history.${e.action}`, { name: nameOf(e.name_i18n) })}
-                {e.staff_name && <> · {e.staff_name}</>}
-                {e.reason && <span style={muted}> · {e.reason}</span>}
-              </li>
-            ))}
+            {groups.map((g) => {
+              const e = g.first
+              const start = g === oldest && e.action === 'add' && g.names.length > 1
+              return (
+                <li key={e.id} data-testid="bx-log-entry" data-action={e.action} data-count={g.names.length} data-start={start ? '1' : undefined} style={{ fontSize: 13 }}>
+                  {new Date(e.created_at).toLocaleString(lang, { dateStyle: 'short', timeStyle: 'short' })} · {start
+                    ? t('history.start', { names: g.names.join(', ') })
+                    : t(`history.${e.action}`, { name: g.names.join(', ') })}
+                  {e.staff_name && <> · {e.staff_name}</>}
+                  {g.reasons.length > 0 && <span style={muted}> · {g.reasons.join('; ')}</span>}
+                </li>
+              )
+            })}
           </ul>
         </details>
       )}
+      </>)}
     </div>
   )
 }

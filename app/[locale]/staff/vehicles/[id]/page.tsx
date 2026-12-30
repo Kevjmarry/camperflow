@@ -2,6 +2,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import { appNow } from '@/lib/time/appNow'
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -11,6 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import BackLink from "@/components/staff/BackLink";
 import EditComplianceModal, { type ComplianceRow } from "@/components/vehicles/EditComplianceModal";
 import AddComplianceModal, { type ComplianceType } from "@/components/vehicles/AddComplianceModal";
+import { hint } from '@/lib/ui/hint'
 
 interface Vehicle {
   id: string;
@@ -123,7 +125,7 @@ function getComplianceStatus(
 ): ComplianceStatus {
   let dateStatus: ComplianceStatus = "ok";
   if (expiryDate) {
-    const today = new Date();
+    const today = appNow();
     today.setHours(0, 0, 0, 0);
     const expiry = new Date(expiryDate);
     expiry.setHours(0, 0, 0, 0);
@@ -169,6 +171,7 @@ export default function VehicleDetailPage({
   const router = useRouter();
   const supabase = createClient();
   const t = useTranslations("vehicleDetail");
+  const tHint = useTranslations('hints');
   const tSlug = useTranslations("vehicleDetail.compliance.systemTypes");
   const tCal = useTranslations("vehicleDetail.vehicleCalendar");
 
@@ -1169,7 +1172,7 @@ export default function VehicleDetailPage({
                             </Link>
                           )}
                         </div>
-                        <button
+                        <button {...hint(tHint('issueResolved'))}
                           className="btn btn-secondary"
                           style={{ fontSize: "13px", padding: "4px 12px", flexShrink: 0, opacity: isResolving ? 0.6 : 1 }}
                           disabled={isResolving}

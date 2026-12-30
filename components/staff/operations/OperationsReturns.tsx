@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { appNowMs } from '@/lib/time/appNow'
 import { useParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { OpsReturn } from '@/lib/staff/operations/getOpsReturnsToday'
@@ -31,7 +32,7 @@ function formatNextAction(action: string | null | undefined, labels: Record<stri
 }
 
 function getUrgencyStyle(returnAt: string): React.CSSProperties {
-  const minutesUntilReturn = (new Date(returnAt).getTime() - Date.now()) / 60000
+  const minutesUntilReturn = (new Date(returnAt).getTime() - appNowMs()) / 60000
   if (minutesUntilReturn <= 0) {
     return {
       border: '1px solid rgb(var(--danger))',

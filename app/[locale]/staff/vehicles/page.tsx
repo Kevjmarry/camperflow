@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { appNow } from '@/lib/time/appNow'
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -129,7 +130,7 @@ export default function VehiclesPage() {
       }
 
       // Local date, not UTC: a document expiring today is still valid until local midnight.
-      const today = new Date().toLocaleDateString('en-CA');
+      const today = appNow().toLocaleDateString('en-CA');
 
       // ── Enrichment queries ─────────────────────────────────────────────────
       // Run across all preparing+ready vehicles.

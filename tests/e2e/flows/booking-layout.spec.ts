@@ -28,9 +28,18 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('checklists come first; guest link, edit fields and reminders are folded', async ({ page }) => {
+  // Kevin 2026-12-29: the sections follow the stage. Checklists lead only at the return; before
+  // that the contract comes first (handover: renter, contract, checklists; money: contract, checklists).
+  const steps = page.getByTestId('booking-steps');
+  await expect(steps).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
+  const stage = await steps.getAttribute('data-stage');
   const checklists = await page.locator('#booking-checklists').boundingBox();
   const contract = await page.locator('#booking-contract').boundingBox();
-  expect(checklists && contract && checklists.y < contract.y, 'checklists above the contract').toBe(true);
+  if (stage === 'return') {
+    expect(checklists && contract && checklists.y < contract.y, 'return: checklists above the contract').toBe(true);
+  } else {
+    expect(checklists && contract && contract.y < checklists.y, `${stage}: contract above the checklists`).toBe(true);
+  }
 
   await expect(page.getByRole('button', { name: 'Copy link' })).toHaveCount(0);
   await expect(page.locator('#customer_name')).toHaveCount(0);
@@ -71,6 +80,8 @@ test('a link from an Operations reminder (#reminders) opens the reminders', asyn
 // Kevin #3: clear quick actions. ↓ jumps to a section, ▾ opens a panel that stays pressed.
 test('jump buttons scroll to their section; Share opens right under the buttons and stays pressed', async ({ page }) => {
   await expect(page.getByTestId('booking-actions-hint')).toBeVisible();
+  // The steps bar puts the sections in stage order once it has loaded; jump after that.
+  await expect(page.getByTestId('booking-steps')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   await page.getByTestId('booking-action-contract').click();
   await expect(page.locator('#booking-contract')).toBeInViewport({ timeout: 10_000 });
 
@@ -97,9 +108,14 @@ test('jump buttons scroll to their section; Share opens right under the buttons 
 // Kevin #4: renter & drivers sit with the customer; "Extra driver" shows the drivers on the form.
 test('renter & drivers explain themselves and the extra-driver field links to them', async ({ page }) => {
   await expect(page.getByTestId('renter-helper')).toBeVisible({ timeout: 30_000 });
-  const renter = await page.locator('#booking-renter').boundingBox();
-  const contract = await page.locator('#booking-contract').boundingBox();
-  expect(renter && contract && renter.y > contract.y, 'renter section below the contract, next to the customer').toBe(true);
+  await expect(page.getByTestId('booking-steps')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
+  // Sections follow the stage (Kevin 2026-12-29): the check-in (renter) comes before the contract at
+  // every stage: money (renter, contract, checklists), handover (renter first: check the ID), return.
+  await expect.poll(async () => {
+    const renter = await page.locator('#booking-renter').boundingBox();
+    const contract = await page.locator('#booking-contract').boundingBox();
+    return !!renter && !!contract && renter.y < contract.y;
+  }, { message: 'renter section above the contract', timeout: 10_000 }).toBe(true);
 
   await page.getByTestId('booking-action-edit').click();
   const hint = page.getByTestId('trip-drivers-hint');

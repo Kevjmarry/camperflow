@@ -229,6 +229,13 @@ test('approvals: decided on the request, carried to the booking, changed there w
   await page.goto(`/${LOCALE}/staff/requests`);
   const reqCard = page.getByTestId(`request-card-${requestId}`);
   await expect(reqCard.getByTestId('extra-approval')).toHaveAttribute('data-status', 'approved', { timeout: 30_000 });
+  // Kevin 2026-12-28: the box says it's only about the extra; the request has its own 'Accept or decline' part.
+  await expect(reqCard.getByTestId('extra-approvals-only')).toContainText('only about the extra');
+  await expect(reqCard.getByTestId('extra-decline')).toHaveText("Don't allow");
+  if (await reqCard.getByTestId('confirm-request').count()) {
+    await expect(reqCard.getByTestId('request-actions-title')).toHaveText('Accept or decline this request');
+    await expect(reqCard.getByTestId('decline-request')).toHaveText('Decline request');
+  }
 
   // A booking made from the request carries the decision; staff decline it there.
   const b = await db.from('bookings').insert({
@@ -267,11 +274,23 @@ test('the staff editor warns about broken rules but still saves', async ({ page 
   await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });
   const card = page.getByTestId('booking-extras');
   await expect(card).toHaveAttribute('data-state', 'ready', { timeout: 30_000 });
+  await openExtras(page, card);
   await card.getByTestId('bx-edit').locator('summary').click();
   await card.getByTestId('bx-adults').fill('1');
+  // The editor lists only the booking's extras; others come from the picker.
+  if (!(await card.getByTestId(`bx-extra-${ids.A}`).isVisible())) await card.getByTestId('bx-add-extra').selectOption(ids.A);
   await card.getByTestId(`bx-extra-${ids.A}`).fill('1');
   await expect(card.getByTestId('bx-rules-warning')).toContainText(`E2E-RULES-B-${RUN}`);
   await card.getByTestId('bx-save').click();
   await expect(card.getByTestId('bx-msg')).toHaveAttribute('data-kind', 'ok', { timeout: 20_000 });
   await expect(card.locator(`[data-testid="bx-line"][data-catalog="${ids.A}"]`)).toHaveCount(1);
 });
+
+/** Extras & packages is closed while payments are still being taken (Kevin 2026-12-29): open it. */
+async function openExtras(page: import('@playwright/test').Page, card: import('@playwright/test').Locator) {
+  await expect(page.getByTestId('booking-steps')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 }).catch(() => {});
+  await expect(async () => {
+    if (await card.getAttribute('data-open') !== 'true') await card.getByTestId('bx-toggle').click();
+    await expect(card).toHaveAttribute('data-open', 'true', { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+}

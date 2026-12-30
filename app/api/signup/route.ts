@@ -41,7 +41,9 @@ export async function POST(request: NextRequest) {
       email,
       password,
       options: {
-        data: { full_name },
+        // setup_help: the "Let CamperFlow set up my account" tick (232); the app turns support
+        // access on at the first sign-in, as the company's own admin (SetupHelpConsent).
+        data: { full_name, ...(body?.setup_help === true ? { setup_help: true } : {}) },
         emailRedirectTo: `${siteUrl}/api/auth/confirm`,
       },
     })

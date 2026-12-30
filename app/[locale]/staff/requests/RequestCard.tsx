@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { appNowMs } from '@/lib/time/appNow'
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { sourceLabel } from "@/lib/widget/attribution";
@@ -12,6 +13,7 @@ import WhatsAppLink from "@/components/WhatsAppLink";
 import { whatsappLink } from "@/lib/customers/whatsapp";
 import { REQUESTS_CHANGED } from "@/components/staff/usePendingRequestCount";
 import { addressLine } from "@/lib/address/lookup";
+import { hint } from '@/lib/ui/hint'
 
 // Booking system PR 6: one booking request on the staff Requests page.
 
@@ -103,6 +105,7 @@ const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date
 
 export default function RequestCard({ req, locale, isAdmin, vehicleName, extraName, pricing, currency, onDone, flagged, family, stay }: Props) {
   const t = useTranslations("staffRequests");
+  const th = useTranslations('hints')
   const [confirmDialog, askConfirm] = useConfirm();
   const src = sourceLabel(req.attribution);
 
@@ -134,9 +137,9 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const money = (n: number | null) => (n == null ? "–" : formatMoney(Number(n), req.currency ?? currency, locale));
-  const expired = req.status === "expired" || (req.status === "pending" && Date.parse(req.expires_at) <= Date.now());
+  const expired = req.status === "expired" || (req.status === "pending" && Date.parse(req.expires_at) <= appNowMs());
   const status = expired ? "expired" : req.status;
-  const hoursLeft = Math.max(0, Math.round((Date.parse(req.expires_at) - Date.now()) / 3_600_000));
+  const hoursLeft = Math.max(0, Math.round((Date.parse(req.expires_at) - appNowMs()) / 3_600_000));
   const packageName = req.package_id ? localName(pricing?.charges.find((c) => c.id === req.package_id)?.name_i18n, locale) : "";
   const extras = Object.entries(req.extras ?? {}).filter(([, n]) => n > 0);
 
@@ -169,6 +172,8 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
         if (v?.status === "failed") text = `${text} ${t("voucher.failed", { number: v.number ?? "" })}`;
         // Why no first payment request went out (own invoices on, no price, failed, not e-mailed).
         if (kind === "confirm" && ["own_invoice", "no_price", "failed", "not_emailed"].includes(data.paymentNote)) text = `${text} ${t(`paymentNote.${data.paymentNote}`)}`;
+        // Kevin 2026-12-28: say that the first payment request went out by e-mail too.
+        if (kind === "confirm" && data.paymentRequested && !data.paymentNote) text = `${text} ${t("paymentNote.sent")}`;
         window.dispatchEvent(new Event(REQUESTS_CHANGED)); // the menu badge recounts
         onDone(data.emailed === false ? `${text} ${t("emailFailed")}` : text);
       }
@@ -371,6 +376,8 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
 
       {status === "pending" && isAdmin && (
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", borderTop: "1px solid rgb(var(--border))", paddingTop: "var(--space-3)" }}>
+          {/* Kevin 2026-12-28: the request's own decision, apart from approving single extras above. */}
+          <strong data-testid="request-actions-title" style={{ fontSize: 15 }}>{t("actionsTitle")}</strong>
           <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "flex-end" }}>
             <div>
               <label htmlFor={`price-${req.id}`} className="label">{t("confirm.price", { currency: req.currency ?? currency })}</label>
@@ -388,7 +395,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
                 {t("askDeposit")}
               </label>
             )}
-            <button type="button" className="btn btn-primary" data-testid="confirm-request" disabled={busy || !!flagged} title={flagged ? t("blockedNoApprove") : undefined} onClick={() => act("confirm")}>
+            <button type="button" className="btn btn-primary" data-testid="confirm-request" {...hint(th('requestConfirm'))} disabled={busy || !!flagged} title={flagged ? t("blockedNoApprove") : undefined} onClick={() => act("confirm")}>
               {t("confirm.button")}
             </button>
           </div>
@@ -397,7 +404,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
               <label htmlFor={`reason-${req.id}`} className="label">{t("decline.reason")}</label>
               <input id={`reason-${req.id}`} data-testid="decline-reason" className="input" value={reason} onChange={(e) => setReason(e.target.value)} disabled={busy} />
             </div>
-            <button type="button" className="btn btn-secondary" data-testid="decline-request" disabled={busy} onClick={() => act("decline")}>
+            <button type="button" className="btn btn-secondary" data-testid="decline-request" {...hint(th('requestDecline'))} disabled={busy} onClick={() => act("decline")}>
               {t("decline.button")}
             </button>
           </div>

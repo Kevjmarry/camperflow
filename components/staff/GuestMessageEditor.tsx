@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { OWN_TEXT_LOCALES, OWN_TEXT_MAX, OWN_TEXT_PLACEHOLDERS, SWITCHABLE, type EmailKey } from '@/lib/guestMessages/settings'
+import { hint } from '@/lib/ui/hint'
 
 // Guest messages page, part 2 (migration 203): one e-mail's "Send automatically" switch and the
 // company's own text in each guest language. Managers edit (RLS lets only them write); other
@@ -26,6 +27,7 @@ export default function GuestMessageEditor({ companyId, messageKey, lang, canEdi
   onDraft?: (lang: Lang, text: string) => void
 }) {
   const t = useTranslations('guestMessages.edit')
+  const tHint = useTranslations('hints')
   const switchable = SWITCHABLE.includes(messageKey)
   const fromRow = (r: SettingRow | null): Texts => Object.fromEntries(OWN_TEXT_LOCALES.map((l) => [l, r?.[`text_${l}`] ?? ''])) as Texts
   const autoFromRow = (r: SettingRow | null) => new Set<Lang>((r?.auto_langs ?? []).filter((l): l is Lang => (OWN_TEXT_LOCALES as readonly string[]).includes(l)))
@@ -202,7 +204,7 @@ export default function GuestMessageEditor({ companyId, messageKey, lang, canEdi
       <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center', minHeight: '24px' }}>
         {tag && <span style={helper} data-testid={`gm-tag-${messageKey}`} data-tag={tag}>{t(`tag.${tag}`)}</span>}
         {tag === 'hand' && againFrom && (
-          <button type="button" className="btn btn-secondary" data-testid={`gm-again-${messageKey}`} disabled={busy !== ''} onClick={translateAgain} style={{ padding: '4px 10px', fontSize: '13px' }}>
+          <button {...hint(tHint('gmTranslateAgainOwn'))} type="button" className="btn btn-secondary" data-testid={`gm-again-${messageKey}`} disabled={busy !== ''} onClick={translateAgain} style={{ padding: '4px 10px', fontSize: '13px' }}>
             {t('translateAgain', { lang: againFrom.toUpperCase() })}
           </button>
         )}

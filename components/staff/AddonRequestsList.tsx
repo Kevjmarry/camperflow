@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney, localName, type I18n } from '@/lib/booking/pricing'
+import { hint } from '@/lib/ui/hint'
 
 // Guest portal PR 3 (migration 121): guests' add-on requests. On a booking: that booking's waiting
 // request (and the last decision). In the Requests inbox: every waiting request of the company.
@@ -22,6 +23,7 @@ export default function AddonRequestsList({ companyId, bookingId, canDecide, onC
   companyId: string; bookingId?: string; canDecide: boolean; onChanged?: () => void
 }) {
   const t = useTranslations('addonRequests')
+  const th = useTranslations('hints')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [rows, setRows] = useState<Row[]>([])
@@ -100,8 +102,8 @@ export default function AddonRequestsList({ companyId, bookingId, canDecide, onC
               </div>
             ) : (
               <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-                <button type="button" className="btn btn-primary" disabled={busy === r.id} data-testid="addon-approve" onClick={() => decide(r, 'approve')}>{t('approve')}</button>
-                <button type="button" className="btn btn-secondary" disabled={busy === r.id} data-testid="addon-decline" onClick={() => { setDeclining(r.id); setReason('') }}>{t('decline')}</button>
+                <button type="button" className="btn btn-primary" disabled={busy === r.id} data-testid="addon-approve" {...hint(th('addonApprove'))} onClick={() => decide(r, 'approve')}>{t('approve')}</button>
+                <button type="button" className="btn btn-secondary" disabled={busy === r.id} data-testid="addon-decline" {...hint(th('addonDecline'))} onClick={() => { setDeclining(r.id); setReason('') }}>{t('decline')}</button>
               </div>
             )
           )}

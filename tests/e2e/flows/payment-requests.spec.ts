@@ -64,11 +64,15 @@ test('payment terms: first payment, late booking in full, balance later, transfe
   // Booked 10 days before pickup: 100% at once.
   expect(nextPayments({ terms: t, total: 1000, today: '2027-05-22', pickup: '2027-06-01', existing: [], stage: 'approval' }))
     .toEqual([{ kind: 'full', amount: 1000, dueDate: '2027-05-25' }]);
-  // Balance 30 days before pickup, plus a transfer deposit.
+  // Balance 30 days before pickup; the transfer deposit (due 7 days before pickup) is not asked a
+  // month early with it (Kevin 2026-12-29), only once it is due within first_due_days.
   const withDeposit = terms({ balanceDueDays: 30, depositMethod: 'transfer', depositAmount: 800, depositDueDays: 7 });
   expect(nextPayments({ terms: withDeposit, total: 1000, today: '2027-05-01', pickup: '2027-06-01',
     existing: [{ kind: 'first', amount: 500, status: 'paid' }], stage: 'balance' }))
-    .toEqual([{ kind: 'balance', amount: 500, dueDate: '2027-05-02' }, { kind: 'deposit', amount: 800, dueDate: '2027-05-25' }]);
+    .toEqual([{ kind: 'balance', amount: 500, dueDate: '2027-05-02' }]);
+  expect(nextPayments({ terms: withDeposit, total: 1000, today: '2027-05-23', pickup: '2027-06-01',
+    existing: [{ kind: 'first', amount: 500, status: 'paid' }], stage: 'balance' }))
+    .toEqual([{ kind: 'balance', amount: 500, dueDate: '2027-05-23' }, { kind: 'deposit', amount: 800, dueDate: '2027-05-25' }]);
   // Everything requested: nothing new.
   expect(nextPayments({ terms: t, total: 1000, today: '2027-05-01', pickup: '2027-06-01',
     existing: [{ kind: 'first', amount: 500, status: 'paid' }, { kind: 'balance', amount: 500, status: 'requested' }], stage: 'balance' })).toEqual([]);
@@ -140,6 +144,7 @@ test('the manager sends the first payment request, the guest sees bank details a
   const box = page.getByTestId('booking-payments');
   await expect(box).toBeVisible({ timeout: 30_000 });
   await box.getByTestId('payments-request-first').click();
+  await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   const row = box.getByTestId('payment-row').first();
   await expect(row).toHaveAttribute('data-kind', 'first', { timeout: 20_000 });
   await expect(row).toHaveAttribute('data-status', 'requested');
@@ -185,6 +190,7 @@ test('a custom request can be given more time and cancelled; the balance is requ
   const form = box.getByTestId('payments-custom-form');
   await form.getByTestId('custom-amount').fill('42');
   await form.getByTestId('custom-send').click();
+  await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   const custom = box.locator('[data-testid="payment-row"][data-kind="custom"]');
   await expect(custom).toHaveCount(1, { timeout: 20_000 });
   // The test booking has no guest e-mail: the box says the request was not e-mailed (Fejfar fix 2026-12-23).
@@ -200,6 +206,7 @@ test('a custom request can be given more time and cancelled; the balance is requ
   await expect(box.locator('[data-testid="payment-row"][data-kind="custom"]')).toHaveCount(0, { timeout: 20_000 });
 
   await box.getByTestId('payments-request-balance').click();
+  await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   await expect(box.locator('[data-testid="payment-row"][data-kind="balance"]')).toHaveCount(1, { timeout: 20_000 });
   const bal = await db.from('booking_payments').select('amount').eq('booking_id', tb.bookingId).eq('kind', 'balance').single();
   expect(Number(bal.data!.amount)).toBe(500);

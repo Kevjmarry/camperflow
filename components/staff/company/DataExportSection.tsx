@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { buildCompanyExport, type ExportProgress } from '@/lib/accounts/exportData'
+import { hint } from '@/lib/ui/hint'
 
 // "Export my data" (Company → Advanced; account data lifecycle, Terms "Ending the service"):
 // company admins only. The ZIP is built in this browser from the company's own records and
@@ -11,6 +12,7 @@ import { buildCompanyExport, type ExportProgress } from '@/lib/accounts/exportDa
 
 export default function DataExportSection({ companyId }: { companyId: string }) {
   const t = useTranslations('dataExport')
+  const tHint = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const [admin, setAdmin] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -22,8 +24,9 @@ export default function DataExportSection({ companyId }: { companyId: string }) 
     void (async () => {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
-      const { data } = await supabase.from('staff_profiles').select('role').eq('auth_user_id', user.id).eq('company_id', companyId).maybeSingle()
-      if (alive) setAdmin(data?.role === 'admin')
+      const { data } = await supabase.from('staff_profiles').select('role, is_support').eq('auth_user_id', user.id).eq('company_id', companyId).maybeSingle()
+      // Support access (232): CamperFlow support can't export the company's data.
+      if (alive) setAdmin(data?.role === 'admin' && data?.is_support !== true)
     })()
     return () => { alive = false }
   }, [supabase, companyId])
@@ -53,7 +56,7 @@ export default function DataExportSection({ companyId }: { companyId: string }) 
       <h2 style={{ fontSize: '20px', marginBottom: 'var(--space-2)', color: 'rgb(var(--text))' }}>{t('title')}</h2>
       <p className="helper-text" style={{ marginBottom: 'var(--space-4)' }}>{t('helper')}</p>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-        <button type="button" className="btn btn-secondary" data-testid="data-export-start" disabled={busy} onClick={() => void run()}>
+        <button type="button" className="btn btn-secondary" data-testid="data-export-start" {...hint(tHint('dataExport'))} disabled={busy} onClick={() => void run()}>
           {busy ? t('working') : t('button')}
         </button>
         {progress && (

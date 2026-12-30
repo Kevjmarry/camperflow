@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { cleanIban, isValidIban } from '@/lib/payments/qr'
 import { useSectionSave } from './SaveRegistry'
+import { hint } from '@/lib/ui/hint'
 
 // Guest payments (migrations 161/162), on the Company page (Payments tab, #payments): the
 // company's own payment terms. Saves only these company_settings columns, scoped to the company
@@ -37,6 +38,7 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
   onEnabledChange?: (on: boolean) => void
 }) {
   const t = useTranslations('paymentSettings')
+  const tHint = useTranslations('hints')
   const locale = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [f, setF] = useState<Form | null>(null)
@@ -244,7 +246,7 @@ export default function PaymentSettings({ companyId, isAdmin, balanceDays, payIn
             <div style={{ display: 'flex', gap: 'var(--space-3)', alignItems: 'center', flexWrap: 'wrap' }} data-testid="pay-connect" data-status={connect}>
               <span style={{ fontSize: 14 }}>{t(`connect.${connect === 'active' || connect === 'pending' ? connect : 'none'}`)}</span>
               {isAdmin && connect !== 'active' && (
-                <button type="button" className="btn btn-secondary" disabled={busy} onClick={startConnect} data-testid="pay-connect-start">
+                <button type="button" className="btn btn-secondary" disabled={busy} onClick={startConnect} data-testid="pay-connect-start" {...hint(tHint('stripeConnect'))}>
                   {connect === 'pending' ? t('connect.continue') : t('connect.start')}
                 </button>
               )}

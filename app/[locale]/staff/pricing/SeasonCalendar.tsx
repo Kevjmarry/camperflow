@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { appNow } from '@/lib/time/appNow'
 import { useLocale, useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { addDays, changedSeasons, paint, seasonOn, type DateRange, type SeasonDates } from "@/lib/booking/seasonPaint";
@@ -39,7 +40,9 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved, onNewRange, 
   const saved = useMemo(() => toDates(seasons), [seasons]);
   const [draft, setDraft] = useState<SeasonDates | null>(null); // null = no unsaved changes
   const dates = draft ?? saved;
+  // Real year on the first render (as on the server), the company clock's right after (React #418).
   const [year, setYear] = useState(() => new Date().getFullYear());
+  useEffect(() => { setYear(appNow().getFullYear()); }, []);
   const [brush, setBrush] = useState<string>(seasons[0]?.id ?? (onNewRange ? NEW : ERASE));
   const [anchor, setAnchor] = useState<string | null>(null); // first day of a tap-tap selection
   const [drag, setDrag] = useState<{ from: string; to: string } | null>(null);
@@ -106,7 +109,7 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved, onNewRange, 
   const changed = draft ? changedSeasons(saved, draft) : [];
 
   const years = useMemo(() => {
-    const now = new Date().getFullYear();
+    const now = appNow().getFullYear();
     const set = new Set<number>([year]);
     for (let y = now - 1; y <= now + 5; y++) set.add(y);
     for (const rs of Object.values(saved)) for (const r of rs) {

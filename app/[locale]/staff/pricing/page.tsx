@@ -22,6 +22,7 @@ import StarterItemsPicker from "@/components/staff/pricing/StarterItemsPicker";
 import SeasonCalendar from "./SeasonCalendar";
 import { useCompanyAddon } from "@/components/staff/useCompanyAddon";
 import AddonLocked from "@/components/staff/billing/AddonLocked";
+import { hint } from '@/lib/ui/hint'
 
 // Booking system PR 1: rental prices per vehicle, with seasons (migration 093).
 
@@ -85,6 +86,7 @@ export default function PricingPage() {
   const { company, loading: themeLoading } = useTheme();
   const onlineBooking = useCompanyAddon("online_booking");
   const t = useTranslations("staffPricing");
+  const tHint = useTranslations('hints');
   const [confirmDialog, askConfirm] = useConfirm();
 
   const [isAdmin, setIsAdmin] = useState(false);
@@ -474,7 +476,7 @@ export default function PricingPage() {
                               onClick={() => setSeasonForm({ id: s.id, name: s.name, ranges: (s.ranges.length ? s.ranges : [s]).map((r) => ({ start: r.start_date, end: r.end_date })), minNights: s.min_nights ? String(s.min_nights) : "" })}>
                               {t("edit")}
                             </button>
-                            <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => deleteSeason(s)}>{t("delete")}</button>
+                            <button {...hint(tHint('seasonDelete'))} type="button" className="btn btn-secondary" disabled={busy} onClick={() => deleteSeason(s)}>{t("delete")}</button>
                           </div>
                         )}
                       </li>
@@ -617,7 +619,7 @@ export default function PricingPage() {
                     const kmLabel = t("prices.kmPerDay");
                     // The km placeholder: what an empty cell means (the van's default row, then the company setting).
                     const kmFallback = cells[baseKey]?.km?.trim() || (companyKm != null ? String(companyKm) : UNLIMITED);
-                    const row: React.CSSProperties = { display: "grid", gridTemplateColumns: "minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 0.7fr)", gap: "var(--space-2)", alignItems: "center" };
+                    const row: React.CSSProperties = { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "var(--space-2)", alignItems: "center" };
                     return (
                       <div key={v.id} data-testid={`vehicle-prices-${v.id}`} style={{ border: "1px solid rgb(var(--border))", borderRadius: "var(--radius)", padding: "var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
                         <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-2)", alignItems: "baseline", flexWrap: "wrap" }}>
@@ -626,21 +628,23 @@ export default function PricingPage() {
                             {v.registration && <span style={{ color: "rgb(var(--muted))", fontSize: "12px" }}> · {v.registration}</span>}
                           </div>
                           {isAdmin && vehicles.length > 1 && (
-                            <button type="button" data-testid={`copy-prices-${v.id}`} onClick={() => copyToAll(v)} disabled={disabled}
+                            <button {...hint(tHint('pricesCopyAll'))} type="button" data-testid={`copy-prices-${v.id}`} onClick={() => copyToAll(v)} disabled={disabled}
                               style={{ background: "none", border: "none", padding: 0, color: "rgb(var(--brand))", cursor: "pointer", textDecoration: "underline", fontSize: "13px" }}>
                               {t("prices.copyAll")}
                             </button>
                           )}
                         </div>
                         <div style={{ ...row, fontSize: "12px", color: "rgb(var(--muted))" }}>
-                          <span>{t("prices.when")}</span><span>{t("prices.price", { unit: unitLabel })}</span><span>{minLabel}</span><span>{kmLabel}</span>
+                          <span>{t("prices.price", { unit: unitLabel })}</span><span>{minLabel}</span><span>{kmLabel}</span>
                         </div>
                         {seasons.map((s) => {
                           const key = cellKey(v.id, s.id);
-                          const dates = (s.ranges.length ? s.ranges : [s]).map((rg) => `${rg.start_date.slice(5)}–${rg.end_date.slice(5)}`).join(", ");
+                          // Each date range once, without the year (seasons repeat every year; demo audit 2026-12-28).
+                          const md = (iso: string) => new Date(`2000-${iso.slice(5)}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+                          const dates = [...new Set((s.ranges.length ? s.ranges : [s]).map((rg) => `${md(rg.start_date)} – ${md(rg.end_date)}`))].join(", ");
                           return (
                             <div key={s.id} style={row} data-testid={`season-row-prices-${v.id}-${s.id}`}>
-                              <div style={{ fontSize: "14px", minWidth: 0 }}>
+                              <div style={{ fontSize: "14px", minWidth: 0, gridColumn: "1 / -1" }}>
                                 <div style={{ fontWeight: 600 }}>{s.name}</div>
                                 <div style={{ fontSize: "12px", color: "rgb(var(--muted))", overflowWrap: "anywhere" }}>{dates}</div>
                               </div>
@@ -654,7 +658,7 @@ export default function PricingPage() {
                         })}
                         {!allYearCovered && (
                           <div style={row}>
-                            <div style={{ fontSize: "14px", fontWeight: 600 }}>{seasons.length ? t("prices.outside") : t("prices.allDates")}</div>
+                            <div style={{ fontSize: "14px", fontWeight: 600, gridColumn: "1 / -1" }}>{seasons.length ? t("prices.outside") : t("prices.allDates")}</div>
                             {priceInput(baseKey, `base-price-${v.id}`, `${v.name}: ${t("prices.base", { unit: unitLabel })}`)}
                             {minInput(baseKey, `base-min-${v.id}`, `${v.name}: ${minLabel}`)}
                             {kmInput(baseKey, `base-km-${v.id}`, `${v.name}: ${kmLabel}`, companyKm != null ? String(companyKm) : UNLIMITED)}

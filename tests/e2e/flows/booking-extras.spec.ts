@@ -232,6 +232,7 @@ test('the booking page shows the saved lines and staff add an extra', async ({ p
   await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });
   const card = page.getByTestId('booking-extras');
   await expect(card).toHaveAttribute('data-state', 'ready', { timeout: 30_000 });
+  await openExtras(page, card);
   const towels = card.locator(`[data-testid="bx-line"][data-catalog="${extraP}"]`);
   await expect(towels).toHaveAttribute('data-overridden', 'true');
   await expect(towels.getByTestId('bx-line-amount')).toHaveAttribute('data-amount', '9.50');
@@ -239,6 +240,8 @@ test('the booking page shows the saved lines and staff add an extra', async ({ p
 
   await card.getByTestId('bx-edit').locator('summary').click();
   await expect(card.getByTestId('bx-adults')).toHaveValue('3');
+  // The editor lists only the booking's extras; others come from the picker.
+  if (!(await card.getByTestId(`bx-extra-${extraA}`).isVisible())) await card.getByTestId('bx-add-extra').selectOption(extraA);
   await card.getByTestId(`bx-extra-${extraA}`).fill('1');
   await card.getByTestId('bx-save').click();
   await expect(card.getByTestId('bx-msg')).toHaveAttribute('data-kind', 'ok');
@@ -249,3 +252,12 @@ test('the booking page shows the saved lines and staff add an extra', async ({ p
   await card.getByTestId('bx-log').locator('summary').click();
   await expect(card.getByTestId('bx-log-entry').first()).toBeVisible();
 });
+
+/** Extras & packages is closed while payments are still being taken (Kevin 2026-12-29): open it. */
+async function openExtras(page: import('@playwright/test').Page, card: import('@playwright/test').Locator) {
+  await expect(page.getByTestId('booking-steps')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 }).catch(() => {});
+  await expect(async () => {
+    if (await card.getAttribute('data-open') !== 'true') await card.getByTestId('bx-toggle').click();
+    await expect(card).toHaveAttribute('data-open', 'true', { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+}

@@ -18,6 +18,7 @@ import type {
   ComplianceTypeShape,
 } from "@/components/vehicles/VehicleEditForm";
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 // ─── Vehicle ────────────────────────────────────────────────────────────────
 
@@ -78,6 +79,7 @@ export default function EditVehiclePage({
   const searchParams = useSearchParams();
   const supabase = createClient();
   const t = useTranslations("staffVehicleEdit");
+  const tHint = useTranslations('hints');
   const [confirmDialog, askConfirm] = useConfirm();
 
   const justCreated = searchParams.get("created") === "1";
@@ -784,7 +786,7 @@ export default function EditVehiclePage({
               <p style={{ margin: 0 }}>{t("lifecycle.deleteBlocked")}</p>
               <button
                 type="button"
-                data-testid="vehicle-mark-sold"
+                data-testid="vehicle-mark-sold" {...hint(tHint('vehicleMarkSold'))}
                 className="btn btn-secondary"
                 onClick={markAsSold}
                 style={{ marginTop: "var(--space-2)", minHeight: "40px" }}

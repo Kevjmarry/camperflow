@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
@@ -8,6 +9,7 @@ import { expiresSoon, voucherState, type VoucherState } from '@/lib/vouchers/sta
 import { useConfirm } from "@/components/ui/useConfirm";
 import { locales, localeNames, type Locale } from '@/i18n'
 import { fillTranslations, type I18nText } from '@/lib/i18n/autoTranslate'
+import { hint } from '@/lib/ui/hint'
 
 // Gift vouchers V1 (migration 181), on Pricing → Vouchers. Settings (on/off, minimum amount,
 // months valid, VAT handling, terms printed on the voucher), then the vouchers sold: create one,
@@ -35,6 +37,7 @@ const row: React.CSSProperties = { display: 'flex', gap: 'var(--space-2)', flexW
 
 export default function VouchersSection({ companyId, isAdmin, currency, onlineBooking = true }: { companyId: string; isAdmin: boolean; currency: string; onlineBooking?: boolean }) {
   const t = useTranslations('vouchers')
+  const tHint = useTranslations('hints')
   const [confirmDialog, askConfirm] = useConfirm()
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
@@ -61,7 +64,8 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [payFor, setPayFor] = useState<string | null>(null)
   const [payMethod, setPayMethod] = useState('transfer')
-  const [today, setToday] = useState(new Date().toLocaleDateString('en-CA'))
+  // Real clock on the first render (as on the server); the company clock is set after loading (React #418).
+  const [today, setToday] = useState(() => new Date().toLocaleDateString('en-CA'))
 
   const load = useCallback(async () => {
     const [{ data: s }, { data: v }, { data: p }] = await Promise.all([
@@ -88,7 +92,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
     const u: Record<string, number> = {}
     for (const r of (p ?? []) as { voucher_id: string; amount: number }[]) u[r.voucher_id] = (u[r.voucher_id] ?? 0) + Number(r.amount)
     setUsed(u)
-    setToday(new Date().toLocaleDateString('en-CA'))
+    setToday(appNow().toLocaleDateString('en-CA'))
     setLoaded(true)
   }, [supabase, companyId])
 
@@ -290,7 +294,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
               </label>
               <p style={muted}>{t('form.help')}</p>
               <div style={row}>
-                <button type="submit" className="btn btn-primary" disabled={busy} data-testid="voucher-create">{t('form.create')}</button>
+                <button type="submit" className="btn btn-primary" disabled={busy} data-testid="voucher-create" {...hint(tHint('voucherCreate'))}>{t('form.create')}</button>
                 <button type="button" className="btn" disabled={busy} onClick={() => setDraft(null)}>{t('form.cancel')}</button>
               </div>
             </form>
@@ -336,7 +340,7 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
                           <option value="card">{t('method.card')}</option>
                         </select>
                       </label>
-                      <button type="submit" className="btn btn-primary" disabled={busy} data-testid="voucher-pay-confirm">{t('confirmPaid')}</button>
+                      <button type="submit" className="btn btn-primary" disabled={busy} data-testid="voucher-pay-confirm" {...hint(tHint('voucherPaid'))}>{t('confirmPaid')}</button>
                       <button type="button" className="btn" onClick={() => setPayFor(null)}>{t('form.cancel')}</button>
                     </form>
                   ) : (
@@ -349,18 +353,18 @@ export default function VouchersSection({ companyId, isAdmin, currency, onlineBo
                         <a className="btn" href={`/api/staff/vouchers/${v.id}/pdf`} target="_blank" rel="noopener noreferrer" data-testid="voucher-pdf">{t('pdf')}</a>
                       )}
                       {v.status !== 'cancelled' && v.buyer_email && (
-                        <button type="button" className="btn" disabled={busy} onClick={() => void act(v, 'resend')} data-testid="voucher-resend">
+                        <button type="button" className="btn" disabled={busy} onClick={() => void act(v, 'resend')} data-testid="voucher-resend" {...hint(tHint('voucherResend'))}>
                           {v.status === 'active' ? t('resendVoucher') : t('resendPayment')}
                         </button>
                       )}
                       {v.status === 'active' && v.delivery === 'post' && !v.sent_at && (
-                        <button type="button" className="btn" disabled={busy} onClick={() => void act(v, 'sent')} data-testid="voucher-mark-posted">{t('markPosted')}</button>
+                        <button type="button" className="btn" disabled={busy} onClick={() => void act(v, 'sent')} data-testid="voucher-mark-posted" {...hint(tHint('voucherPosted'))}>{t('markPosted')}</button>
                       )}
                       {v.invoice_status === 'to_send' && (
-                        <button type="button" className="btn" disabled={busy} onClick={() => void act(v, 'invoice_sent')} data-testid="voucher-invoice-sent">{t('markInvoiceSent')}</button>
+                        <button type="button" className="btn" disabled={busy} onClick={() => void act(v, 'invoice_sent')} data-testid="voucher-invoice-sent" {...hint(tHint('voucherInvoiceSent'))}>{t('markInvoiceSent')}</button>
                       )}
                       {v.status !== 'cancelled' && !(used[v.id] > 0) && (
-                        <button type="button" className="btn" disabled={busy} data-testid="voucher-cancel"
+                        <button type="button" className="btn" disabled={busy} data-testid="voucher-cancel" {...hint(tHint('voucherCancel'))}
                           onClick={async () => { if (await askConfirm(t('cancelConfirm', { number: v.number }), { danger: true })) void act(v, 'cancel') }}>{t('cancel')}</button>
                       )}
                     </div>

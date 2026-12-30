@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { appNow, appNowMs } from '@/lib/time/appNow'
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { locales } from "@/i18n";
 import { quote, formatMoney, type PricingData } from "@/lib/booking/pricing";
 import WhatsAppLink from "@/components/WhatsAppLink";
+import { hint } from '@/lib/ui/hint'
 
 // Personal short-stay links (migration 213): one guest may request one van for set dates below the
 // minimum stay, at the normal price or a price per night/day the manager sets. One use, 7 days by
@@ -18,7 +20,7 @@ interface StayLinkRow {
 
 const DAY = 86_400_000;
 // The staff member's own calendar day (was the UTC day: yesterday could be picked before 01:00).
-const todayIso = () => new Date().toLocaleDateString('en-CA');
+const todayIso = () => appNow().toLocaleDateString('en-CA');
 
 export function stayLinkUrl(origin: string, lang: string, companyId: string, token: string) {
   return `${origin}/${lang}/widget/${companyId}?stay=${token}`;
@@ -30,6 +32,7 @@ export default function StayLinks({ companyId, isAdmin, vehicles, pricing, local
   pricing: PricingData | null;
 }) {
   const t = useTranslations("staffRequests.stayLinks");
+  const tHint = useTranslations('hints');
   const supabase = createClient();
   const [rows, setRows] = useState<StayLinkRow[]>([]);
   const [open, setOpen] = useState(false);
@@ -73,7 +76,7 @@ export default function StayLinks({ companyId, isAdmin, vehicles, pricing, local
   useEffect(() => { if (!priceTouched) setPrice(normal ? String(normal.unit) : ""); }, [normal, priceTouched]);
 
   const status = (r: StayLinkRow): "used" | "cancelled" | "expired" | "open" =>
-    r.used_at ? "used" : r.cancelled_at ? "cancelled" : Date.parse(r.expires_at) <= Date.now() ? "expired" : "open";
+    r.used_at ? "used" : r.cancelled_at ? "cancelled" : Date.parse(r.expires_at) <= appNowMs() ? "expired" : "open";
 
   const create = async () => {
     setMsg(null);
@@ -131,7 +134,7 @@ export default function StayLinks({ companyId, isAdmin, vehicles, pricing, local
             <div style={{ display: "grid", gap: "var(--space-2)" }}>
               <input className="input" readOnly value={made} data-testid="stay-made-url" onFocus={(e) => e.target.select()} />
               <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
-                <button type="button" className="btn btn-primary" data-testid="stay-copy" onClick={() => void copy(made)}>
+                <button {...hint(tHint('stayLinkCopy'))} type="button" className="btn btn-primary" data-testid="stay-copy" onClick={() => void copy(made)}>
                   {copied === made ? t("copied") : t("copy")}
                 </button>
                 <WhatsAppLink href={`https://wa.me/?text=${encodeURIComponent(shareText(made))}`} testId="stay-whatsapp">{t("whatsapp")}</WhatsAppLink>
@@ -179,7 +182,7 @@ export default function StayLinks({ companyId, isAdmin, vehicles, pricing, local
                 </p>
               )}
               <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
-                <button type="button" className="btn btn-primary" data-testid="stay-create" disabled={busy} onClick={() => void create()}>{t("create")}</button>
+                <button type="button" className="btn btn-primary" data-testid="stay-create" {...hint(tHint('stayLinkCreate'))} disabled={busy} onClick={() => void create()}>{t("create")}</button>
                 <button type="button" className="btn btn-secondary" onClick={reset}>{t("cancelForm")}</button>
               </div>
             </>
@@ -202,12 +205,12 @@ export default function StayLinks({ companyId, isAdmin, vehicles, pricing, local
                 </span>
                 <span className="badge" data-testid="stay-status">{t(`status.${s}`)}</span>
                 {s === "open" && (
-                  <button type="button" className="btn btn-secondary" data-testid="stay-row-copy" onClick={() => void copy(linkFor(r))}>
+                  <button {...hint(tHint('stayLinkCopy'))} type="button" className="btn btn-secondary" data-testid="stay-row-copy" onClick={() => void copy(linkFor(r))}>
                     {copied === linkFor(r) ? t("copied") : t("copy")}
                   </button>
                 )}
                 {s === "open" && isAdmin && (
-                  <button type="button" className="btn btn-secondary" data-testid="stay-row-cancel" onClick={() => void cancel(r.id)}>{t("cancel")}</button>
+                  <button type="button" className="btn btn-secondary" data-testid="stay-row-cancel" {...hint(tHint('stayLinkCancel'))} onClick={() => void cancel(r.id)}>{t("cancel")}</button>
                 )}
               </li>
             );

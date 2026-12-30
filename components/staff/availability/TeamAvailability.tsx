@@ -1,10 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { TIME_OFF_COLS, dayState, hhmm, monthDays, needsAvailability, type TimeOff } from '@/lib/staff/availability'
 import { Legend, STATE_COLORS } from './shared'
+import { hint } from '@/lib/ui/hint'
 
 // Staff availability (177), managers only: the company rule (time off needs approval, set on the Team page), the blocks
 // waiting for approval (approve / decline with a reason) and the team calendar (people × days),
@@ -19,23 +21,31 @@ const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', font
 
 export default function TeamAvailability({ companyId, locale }: { companyId: string; locale: string }) {
   const t = useTranslations('staffAvailability')
+  const tHint = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const [people, setPeople] = useState<Person[]>([])
   const [blocks, setBlocks] = useState<TimeOff[]>([])
   const [approval, setApproval] = useState<boolean | null>(null)
   const [job, setJob] = useState<Job>('all')
+  // Real clock on the first render (as on the server), the company clock right after (React #418).
   const [month, setMonth] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() } })
+  const [today, setToday] = useState(() => new Date().toLocaleDateString('en-CA'))
+  useEffect(() => {
+    const d = appNow()
+    setToday(d.toLocaleDateString('en-CA'))
+    setMonth({ y: d.getFullYear(), m: d.getMonth() })
+  }, [])
   const [reasons, setReasons] = useState<Record<string, string>>({})
   const [busyId, setBusyId] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
 
   const load = useCallback(async () => {
-    const today = new Date().toLocaleDateString('en-CA')
+    const today = appNow().toLocaleDateString('en-CA')
     const from = new Date(Date.UTC(month.y, month.m, 1)).toISOString().slice(0, 10)
     const to = new Date(Date.UTC(month.y, month.m + 1, 0)).toISOString().slice(0, 10)
     const [pRes, bRes, pendRes, sRes] = await Promise.all([
       supabase.from('staff_profiles').select('profile_id, name, email, role, can_manage, can_clean, can_mechanical')
-        .eq('company_id', companyId).eq('active', true).order('name'),
+        .eq('company_id', companyId).eq('active', true).eq('is_support', false).order('name'),
       supabase.from('staff_unavailability').select(TIME_OFF_COLS).eq('company_id', companyId)
         .lte('start_date', to).gte('end_date', from).in('status', ['approved', 'pending']),
       supabase.from('staff_unavailability').select(TIME_OFF_COLS).eq('company_id', companyId)
@@ -70,7 +80,6 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
   const shown = people.filter(needsAvailability).filter((p) => job === 'all'
     || (job === 'cleaning' && p.can_clean) || (job === 'mechanical' && p.can_mechanical))
   const days = monthDays(month.y, month.m)
-  const today = new Date().toLocaleDateString('en-CA')
   const pending = blocks.filter((b) => b.status === 'pending' && b.end_date >= today).sort((a, b) => a.start_date.localeCompare(b.start_date))
   const monthLabel = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(month.y, month.m, 1)))
   const shift = (n: number) => setMonth(({ y, m }) => { const d = new Date(Date.UTC(y, m + n, 1)); return { y: d.getUTCFullYear(), m: d.getUTCMonth() } })
@@ -99,10 +108,10 @@ export default function TeamAvailability({ companyId, locale }: { companyId: str
             <div style={{ fontSize: 14 }}><strong>{nameOf(b.profile_id)}</strong> · {when(b)}</div>
             {b.note && <div style={{ ...muted, fontSize: 13 }}>{b.note}</div>}
             <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
-              <button type="button" className="btn btn-primary" disabled={busyId === b.id} data-testid={`avail-approve-${b.id}`} onClick={() => decide(b.id, true)}>{t('team.approve')}</button>
+              <button {...hint(tHint('timeOffApprove'))} type="button" className="btn btn-primary" disabled={busyId === b.id} data-testid={`avail-approve-${b.id}`} onClick={() => decide(b.id, true)}>{t('team.approve')}</button>
               <input className="input" type="text" maxLength={200} placeholder={t('team.reasonPlaceholder')} value={reasons[b.id] ?? ''}
                 data-testid={`avail-reason-${b.id}`} onChange={(e) => setReasons((r) => ({ ...r, [b.id]: e.target.value }))} style={{ flex: '1 1 160px', width: 'auto', minWidth: 0 }} />
-              <button type="button" className="btn btn-secondary" disabled={busyId === b.id} data-testid={`avail-decline-${b.id}`} onClick={() => decide(b.id, false)}>{t('team.decline')}</button>
+              <button {...hint(tHint('timeOffDecline'))} type="button" className="btn btn-secondary" disabled={busyId === b.id} data-testid={`avail-decline-${b.id}`} onClick={() => decide(b.id, false)}>{t('team.decline')}</button>
             </div>
           </div>
         ))}

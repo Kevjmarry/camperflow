@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useDeferredValue } from "react";
+import { appNowMs } from '@/lib/time/appNow'
 import { createClient } from "@/lib/supabase/client";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import WhatsAppLink from "@/components/WhatsAppLink";
 import { isPlaceholderName, isPlaceholderPhone } from "@/lib/customers/placeholders";
 import { CONTACT_FILTERS, filterContacts, type ContactFilter } from "@/lib/customers/contactFilters";
 import ContactRowEditor from "@/components/staff/customers/ContactRowEditor";
+import { hint } from '@/lib/ui/hint'
 
 // Clients list (density audit, Kevin 2026-12-07): grouped by what matters today — on rent now,
 // coming up, recent guests, everyone else (folded). Phones get a card per client, wide screens a
@@ -84,6 +86,7 @@ function buildRows(customers: Customer[], bookings: BookingRow[], now: number): 
 export default function CustomersPage() {
   const { locale } = useParams<{ locale: string }>();
   const t = useTranslations("staffCustomers");
+  const tHint = useTranslations('hints');
   const router = useRouter();
   const [supabase] = useState(() => createClient());
 
@@ -154,7 +157,7 @@ export default function CustomersPage() {
         setBookings(bs);
         setVehicles(Object.fromEntries(((vs.data ?? []) as { id: string; name: string | null }[]).map((v) => [v.id, v.name ?? ""])));
       }
-      setNow(Date.now());
+      setNow(appNowMs());
       setLoading(false);
     }
     load();
@@ -417,17 +420,17 @@ export default function CustomersPage() {
             <input type="text" className="input" data-testid="group-block-reason" value={blockReason} maxLength={500}
               onChange={(e) => setBlockReason(e.target.value)} placeholder={t("group.reason")} aria-label={t("group.reason")}
               style={{ minHeight: 36, minWidth: 0, flex: "1 1 220px", maxWidth: 420 }} />
-            <button type="button" className="btn btn-primary" data-testid="group-block-confirm" disabled={groupBusy}
+            <button type="button" className="btn btn-primary" data-testid="group-block-confirm" {...hint(tHint('groupBlockConfirm'))} disabled={groupBusy}
               onClick={() => applyGroup("block")} style={{ background: "rgb(var(--danger))", borderColor: "rgb(var(--danger))" }}>
               {t("group.confirmBlock", { n: selected.size })}
             </button>
             <button type="button" className="btn btn-secondary" data-testid="group-block-cancel" onClick={() => setBlocking(false)}>{t("group.cancel")}</button>
           </>) : (<>
             <span data-testid="group-count" data-count={selected.size} style={{ fontSize: "14px" }}>{t("offer.selected", { n: selected.size })}</span>
-            <button type="button" className="btn btn-primary" data-testid="group-family-add" disabled={groupBusy} onClick={() => applyGroup("familyAdd")}>{t("group.addFamily")}</button>
-            <button type="button" className="btn btn-secondary" data-testid="group-family-remove" disabled={groupBusy} onClick={() => applyGroup("familyRemove")}>{t("group.removeFamily")}</button>
-            <button type="button" className="btn btn-secondary" data-testid="group-block" disabled={groupBusy} onClick={() => setBlocking(true)} style={{ color: "rgb(var(--danger))" }}>{t("group.block")}</button>
-            <button type="button" className="btn btn-secondary" data-testid="group-unblock" disabled={groupBusy} onClick={() => applyGroup("unblock")}>{t("group.unblock")}</button>
+            <button type="button" className="btn btn-primary" data-testid="group-family-add" {...hint(tHint('groupFamilyAdd'))} disabled={groupBusy} onClick={() => applyGroup("familyAdd")}>{t("group.addFamily")}</button>
+            <button type="button" className="btn btn-secondary" data-testid="group-family-remove" {...hint(tHint('groupFamilyRemove'))} disabled={groupBusy} onClick={() => applyGroup("familyRemove")}>{t("group.removeFamily")}</button>
+            <button type="button" className="btn btn-secondary" data-testid="group-block" {...hint(tHint('groupBlock'))} disabled={groupBusy} onClick={() => setBlocking(true)} style={{ color: "rgb(var(--danger))" }}>{t("group.block")}</button>
+            <button type="button" className="btn btn-secondary" data-testid="group-unblock" {...hint(tHint('groupUnblock'))} disabled={groupBusy} onClick={() => applyGroup("unblock")}>{t("group.unblock")}</button>
             {groupMsg && !groupMsg.ok && <span data-testid="group-result" role="alert" style={{ fontSize: "14px", color: "rgb(var(--error))" }}>{groupMsg.text}</span>}
           </>)}
         </div>
@@ -461,13 +464,13 @@ export default function CustomersPage() {
               </Link>
             )}
             {canManage && customers.length > 0 && (
-              <button type="button" data-testid="group-start" className="btn btn-secondary"
+              <button type="button" data-testid="group-start" {...hint(tHint('groupStart'))} className="btn btn-secondary"
                 onClick={() => { setGrouping(!grouping); setSelecting(false); setSelected(new Set()); setBlocking(false); setGroupMsg(null); }}>
                 {grouping ? t("group.cancel") : t("group.start")}
               </button>
             )}
             {canManage && customers.length > 0 && (
-              <button type="button" data-testid="offer-start" className={selecting ? "btn btn-secondary" : "btn btn-primary"}
+              <button type="button" data-testid="offer-start" {...hint(tHint('offerStart'))} className={selecting ? "btn btn-secondary" : "btn btn-primary"}
                 onClick={() => { setSelecting(!selecting); setGrouping(false); setSelected(new Set()); setGroupMsg(null); }}>
                 {selecting ? t("offer.cancel") : t("offer.start")}
               </button>

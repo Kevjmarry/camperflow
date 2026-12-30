@@ -15642,7 +15642,7 @@ export const vehicleCompliance: any[] = [
     "compliance_type_id": "8ef6d9a7-c2c5-4695-b591-e5aa625bcb8b",
     "expiry_date": "2026-05-31",
     "last_completed_at": null,
-    "notes": "Slovkia Vignette",
+    "notes": "Slovakia Vignette",
     "created_at": "2026-06-01T11:32:10.160507+00:00",
     "updated_at": "2026-06-01T11:35:18.475914+00:00",
     "service_due_odometer_km": null,

@@ -85,6 +85,12 @@
       "settingUp": "Setting up…",
       "success": "Account set up! Redirecting you to sign in…",
       "unexpected": "An unexpected error occurred."
+    },
+    "confirm": {
+      "ok": "Your email is confirmed. Sign in with your new account.",
+      "failed": "This confirmation link didn't work: it may have been used already or expired. Try signing in; if it says your email isn't confirmed, sign up again.",
+      "otherSignedIn": "Another account is still signed in on this device ({email}).",
+      "signOut": "Sign it out"
     }
   },
   "signup": {
@@ -119,6 +125,10 @@
       "passwordTooShort": "Password must be at least 8 characters.",
       "emailTaken": "This email is already registered. Sign in instead.",
       "rateLimited": "Too many sign-up attempts. Please wait a few minutes and try again."
+    },
+    "setupHelp": {
+      "label": "Let CamperFlow set up my account",
+      "help": "Our free setup service: CamperFlow support may work in your account for 7 days from your first sign-in to add your vans, prices and documents. You can turn it off at any time in Company settings."
     }
   },
   "pageContainer": {
@@ -159,7 +169,8 @@
     "loginEmailHint": "Signed up with a shared address?",
     "changeLoginEmail": "Change my login email",
     "availabilityHint": "Time off and availability of the team:",
-    "availabilityLink": "Team availability"
+    "availabilityLink": "Team availability",
+    "supportBadge": "CamperFlow support"
   },
   "vehicleDetail": {
     "notFound": {
@@ -633,7 +644,8 @@
         "guests": "{count} guests",
         "pets": "Pets",
         "airportPickup": "Airport pickup",
-        "extraDriver": "Extra driver"
+        "extraDriver": "Extra driver",
+        "checkinSent": "Check-in sent"
       },
       "nextUp": {
         "nextPickup": "Next pickup",
@@ -922,7 +934,28 @@
           "attention": "Attention needed",
           "nextUp": "Next pickup & return",
           "reminders": "Reminders",
-          "onRent": "On rent now"
+          "onRent": "On rent now",
+          "todo": "To do"
+        }
+      },
+      "todo": {
+        "title": "To do",
+        "empty": "Nothing waiting on you.",
+        "pickupToday": "Pickup today",
+        "pickupTomorrow": "Pickup tomorrow",
+        "pickupIn": "Pickup in {count, plural, one {# day} other {# days}}",
+        "daysLate": "{count, plural, one {# day late} other {# days late}}",
+        "kind": {
+          "late": "Payment late: {number}",
+          "contract": "Contract not signed",
+          "requests": "{count, plural, one {# new booking request} other {# new booking requests}}",
+          "balance_held": "Balance waiting: first payment not paid",
+          "first": "Request the first payment",
+          "balance": "Request the balance",
+          "deposit": "Request the deposit",
+          "checkin": "Check the online check-in",
+          "invoice": "Tax invoice to send: {number}",
+          "refund": "Deposit to refund: {number}"
         }
       }
     },
@@ -1281,7 +1314,8 @@
       "lockedTitle": "Needs an add-on",
       "lockedHelp": "These steps appear once their add-on is on.",
       "lockedReason": "Part of {addon}. Turn it on in Your plan to set this up.",
-      "lockedOpen": "See Your plan"
+      "lockedOpen": "See Your plan",
+      "callLink": "Going through this on a call? Open the onboarding call checklist"
     },
     "bookingBlockWarning": {
       "message": "This van is closed or blocked from {from} to {to} ({reason}). You can still save if you mean to.",
@@ -4206,7 +4240,7 @@
     },
     "decline": {
       "reason": "Reason (optional, sent to the guest)",
-      "button": "Decline",
+      "button": "Decline request",
       "confirmPrompt": "Decline the request from {name}? The guest will be emailed.",
       "done": "Declined – the dates are free again and the guest emailed.",
       "doneNoEmail": "Declined – the dates are free again. No e-mail went to the guest (switched off in Guest messages): please tell them yourself."
@@ -4327,14 +4361,16 @@
       "own_invoice": "No payment request was created: “We send our own invoices” is on (Company settings → Payments → Guest payments).",
       "no_price": "No payment request was created: the booking has no price. Add the price on the booking, then request the first payment there.",
       "failed": "The first payment request could not be created. Create it on the booking (Payments).",
-      "not_emailed": "The first payment request was created but not e-mailed (the payment request e-mail is switched off, or there is no guest e-mail)."
+      "not_emailed": "The first payment request was created but not e-mailed (the payment request e-mail is switched off, or there is no guest e-mail).",
+      "sent": "The first payment request was e-mailed to the guest."
     },
     "hold": {
       "label": "Hold dates for",
       "help": "New requests block the van for this long; then they expire.",
       "saved": "Saved.",
       "saveFailed": "Could not save. Try again."
-    }
+    },
+    "actionsTitle": "Accept or decline this request"
   },
   "staffNotifications": {
     "back": "Back",
@@ -5298,6 +5334,7 @@
     "card": {
       "title": "Rental contract",
       "none": "Not signed yet",
+      "noneClosed": "No contract was signed for this rental.",
       "draft": "Started – not signed yet",
       "signed": "Signed {at}",
       "sign": "Sign on the tablet",
@@ -5431,7 +5468,8 @@
       "change": "Changed: {name}",
       "remove": "Removed: {name}",
       "override": "Price changed: {name}",
-      "override_removed": "Price change removed: {name}"
+      "override_removed": "Price change removed: {name}",
+      "start": "Booking started with: {names}"
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
@@ -5475,20 +5513,25 @@
       "conflicts": "{extra} can't be booked with {other}"
     },
     "approvals": {
-      "title": "Needs approval",
+      "title": "Extras that need your OK",
       "status": {
         "pending": "Waiting",
         "approved": "Approved",
         "declined": "Declined"
       },
-      "approve": "Approve",
-      "decline": "Decline",
+      "approve": "Allow",
+      "decline": "Don't allow",
       "reason": "Reason (shown to staff)",
       "cancel": "Cancel",
       "error": "The decision could not be saved.",
-      "declinedHint": "If a declined extra was paid for, remove it under “Change extras”."
+      "declinedHint": "If a declined extra was paid for, remove it under “Change extras”.",
+      "declineConfirm": "Don't allow",
+      "onlyExtra": "This is only about the extra. Accept or decline the request itself below."
     },
-    "onRequest": "On request – the rental company confirms it"
+    "onRequest": "On request – the rental company confirms it",
+    "addExtra": "Add an extra or fee…",
+    "noExtrasYet": "No extras on this booking yet.",
+    "itemCount": "{count, plural, =0 {no items} one {# item} other {# items}}"
   },
   "widgetEmbed": {
     "modeLabel": "How it appears on your website",
@@ -6323,7 +6366,7 @@
     "cancelRequest": "Cancel request",
     "cancelConfirm": "Cancel payment request {number}? The guest is not e-mailed.",
     "uploadInvoice": "Upload tax invoice (PDF)",
-    "markInvoiceSent": "Tax invoice sent",
+    "markInvoiceSent": "I sent it myself",
     "markRefundDue": "Deposit to refund",
     "markRefunded": "Deposit refunded",
     "requestFirst": "Send payment request",
@@ -6337,7 +6380,7 @@
     "receivedOk": "Marked received. The guest was thanked.",
     "reminderSent": "Reminder sent.",
     "cancelled": "Request cancelled.",
-    "invoiceEmailed": "Tax invoice e-mailed to the guest.",
+    "invoiceEmailed": "Tax invoice saved with the booking and e-mailed to the guest.",
     "errors": {
       "failed": "That didn't work. Please try again.",
       "no_permission": "Only managers can do this.",
@@ -6373,7 +6416,86 @@
     "voucherReleased": "Voucher released: the amount is back on it.",
     "partlyRefunded": "deposit partly refunded: {refunded} of {paid}, {kept} kept",
     "refundAmount": "Amount given back ({currency})",
-    "refundKmNote": "Minus {amount} for {km} km over the limit."
+    "refundKmNote": "Minus {amount} for {km} km over the limit.",
+    "confirmTo": "It goes to {name} ({email}).",
+    "confirmToNoEmail": "{name} has no e-mail address, so nothing is e-mailed.",
+    "theGuest": "The guest",
+    "confirmRemind": "Send a reminder to pay {number} ({amount}, due {due})?",
+    "remindAgain": "Send another reminder",
+    "sentOn": "E-mailed {when}",
+    "notEmailed": "Not e-mailed",
+    "remindedOn": "{count, plural, one {reminder sent {when}} other {# reminders, last {when}}}",
+    "withdraw": "Withdraw request",
+    "withdrawConfirm": "Withdraw payment request {number} ({amount})? It's no longer due: it leaves the open total and the guest's page. The guest isn't e-mailed. You can send a new request later.",
+    "confirmFirst": "Send the payment request by e-mail?",
+    "confirmBalance": "Request the balance by e-mail? A deposit by bank transfer is added only if it's due by then; otherwise it goes on its own e-mail closer to pickup.",
+    "confirmCustom": "Send a payment request for {amount} by e-mail?",
+    "invoiceWhy": "Tax invoice: issue it in your accounting software (CamperFlow doesn't issue it). Then either upload the PDF here, or tap \"I sent it myself\" if your software already sent it to the guest.",
+    "invoiceKept": "The PDF is kept with this booking.",
+    "invoiceEmailTick": "E-mail it to the guest ({email})",
+    "invoiceNoEmail": "The booking has no e-mail address, so the PDF is only kept with the booking.",
+    "invoiceSave": "Save tax invoice",
+    "invoiceCancel": "Cancel",
+    "invoiceSavedOnly": "Tax invoice saved with the booking (not e-mailed).",
+    "invoiceNotEmailed": "Tax invoice saved with the booking, but the e-mail was not sent (the tax invoice e-mail is switched off, or sending failed). Send it to the guest yourself.",
+    "invoiceMarkedSent": "Marked as sent. Nothing was e-mailed.",
+    "sentAuto": "E-mailed automatically {when}",
+    "sentWith": "Sent in the same e-mail as {number}",
+    "notEmailedCash": "Cash: not e-mailed",
+    "notEmailedNoAddress": "Not e-mailed: the booking has no e-mail address",
+    "notEmailedOff": "Not e-mailed: the payment request e-mail is switched off (Settings → Guest messages)",
+    "plannedBalance": "Balance request: CamperFlow e-mails it to the guest automatically on the morning of {date}.",
+    "plannedBalanceDeposit": "Balance + deposit request: CamperFlow e-mails it to the guest automatically on the morning of {date}.",
+    "plannedIfPaid": "Only if the payment above is paid by then; if not, nothing goes out and you decide.",
+    "plannedNoAddress": "The booking has no e-mail address yet, so add one before then.",
+    "plannedEmailOff": "The payment request e-mail is switched off, so the request is only added, not e-mailed.",
+    "plannedManual": "Balance request: not automatic for your company. Send it with \"Request balance\" when it's time.",
+    "preview": {
+      "title": {
+        "request": "Payment request e-mail",
+        "reminder": "Reminder e-mail",
+        "invoice": "Tax invoice e-mail",
+        "received": "Payment confirmation e-mail"
+      },
+      "note": {
+        "request": "What the guest gets (or got) with this payment request. Nothing is sent from here.",
+        "reminder": "What the guest gets when you tap Send reminder. Nothing is sent from here.",
+        "invoice": "What the guest got with the tax invoice PDF attached. Nothing is sent from here.",
+        "received": "What the guest got automatically when the payment was marked received: the amount received and what's left to pay. Nothing is sent from here."
+      },
+      "to": "To:",
+      "noAddress": "no e-mail address on the booking",
+      "loading": "Loading…",
+      "failed": "The e-mail could not be loaded.",
+      "close": "Close"
+    },
+    "emails": {
+      "title": "E-mails to the guest",
+      "request": "Payment request",
+      "reminder": "Reminder",
+      "invoice": "Tax invoice",
+      "emailedOn": "e-mailed {when}",
+      "reminderNotYet": "none sent yet. CamperFlow never sends reminders by itself: tap Send reminder if it's late",
+      "invoiceEmailed": "e-mailed {when}",
+      "invoiceSavedOnly": "saved {when}, not e-mailed",
+      "invoiceSelf": "you sent it yourself ({when})",
+      "invoiceUnknown": "saved {when}",
+      "view": "View",
+      "preview": "Preview",
+      "pdf": "PDF",
+      "manual": "You send it",
+      "received": "Payment confirmation",
+      "receivedAuto": "e-mailed when it was marked received ({when})",
+      "receivedOff": "not e-mailed: the payment received e-mail is switched off (Settings → Guest messages)",
+      "receivedNoAddress": "not e-mailed: the booking has no e-mail address",
+      "sentAuto": "Sent automatically",
+      "sentByYou": "Sent by you",
+      "goesAuto": "Goes automatically",
+      "together": "(one e-mail together with {list})"
+    },
+    "plannedDeposit": "Deposit request: CamperFlow e-mails it to the guest automatically on the morning of {date}, on its own e-mail, due {due}.",
+    "plannedDepositIfPaid": "It waits until the first payment is paid, then goes the next morning.",
+    "plannedDepositManual": "Deposit request (due {due}): not automatic for your company. Send it yourself when it's time."
   },
   "paymentSettings": {
     "title": "Guest payments",
@@ -7544,7 +7666,9 @@
         }
       }
     },
-    "button": "Tips"
+    "button": "Tips",
+    "hintsSwitch": "Button hints",
+    "hintsSwitchHelp": "Hover over a button (or press and hold on a phone) to see what it does. Saved for you on every device."
   },
   "occupancyReport": {
     "title": "Occupancy",
@@ -8317,5 +8441,384 @@
       }
     },
     "label": "Search"
+  },
+  "bookingSteps": {
+    "title": "Booking steps",
+    "next": "Next step",
+    "optional": "optional",
+    "toPayments": "Go to payments",
+    "paid": "Paid",
+    "paidOn": "Paid {date}",
+    "requestedOn": "Requested {date}",
+    "requestedNotEmailed": "Requested (not e-mailed)",
+    "notPaid": "not paid yet",
+    "partlyPaid": "partly paid",
+    "remindedOn": "reminder sent {date}",
+    "notRequested": "Not requested yet",
+    "paymentsOff": "Not tracked here: guest payments are off in Settings.",
+    "balanceNotNeeded": "Not needed: the guest pays in full.",
+    "confirmed": {
+      "name": "Confirmed",
+      "done": "The booking is confirmed.",
+      "todo": "Not confirmed yet. Set the status to Confirmed in Edit booking.",
+      "action": "Edit booking"
+    },
+    "first": {
+      "name": "First payment"
+    },
+    "checkin": {
+      "name": "Online check-in",
+      "sent": "The guest sent their check-in on {date}. Compare it with their ID and licence at handover.",
+      "verified": "Checked against ID and licence on {date}.",
+      "notSent": "Not sent yet. It's optional: if the guest skips it, fill in the details at handover.",
+      "open": "Open renter details",
+      "sendLink": "Send check-in link",
+      "renter": "Renter",
+      "address": "Address",
+      "born": "Date of birth",
+      "idNumber": "ID number",
+      "contact": "Phone / e-mail",
+      "drivers": "Drivers",
+      "licence": "licence {number}",
+      "noLicence": "no licence number",
+      "missing": "not given"
+    },
+    "balance": {
+      "name": "Balance"
+    },
+    "deposit": {
+      "name": "Deposit",
+      "none": "No deposit for this special arrangement.",
+      "atHandover": "Taken at handover."
+    },
+    "handover": {
+      "name": "Contract + handover",
+      "contractSigned": "Contract signed {date}",
+      "contractNot": "Contract not signed yet",
+      "checklistDone": "handover checklist done",
+      "checklistStarted": "handover checklist started",
+      "checklistNot": "handover checklist not started",
+      "openChecklist": "Open checklists",
+      "openContract": "Open contract"
+    },
+    "return": {
+      "name": "Return",
+      "done": "The van is back.",
+      "todo": "Not returned yet."
+    }
+  },
+  "support": {
+    "title": "Support",
+    "loading": "Loading…",
+    "intro": "Companies that let CamperFlow set up their account. Open one to work inside it; leave when you're done.",
+    "notAgent": "This page is for CamperFlow support only.",
+    "empty": "No company has turned on setup help right now.",
+    "until": "Allowed until {date}",
+    "since": "customer since {date}",
+    "open": "Open",
+    "opening": "Opening…",
+    "youAreHere": "You're in this company",
+    "unsynced": "Some changes on this device haven't been sent yet. Wait until they're saved, then try again.",
+    "noAccess": "This company has turned setup help off.",
+    "failed": "That didn't work. Please try again.",
+    "banner": {
+      "inside": "You're in {company} as CamperFlow support.",
+      "home": "CamperFlow support · {name}",
+      "leave": "Leave",
+      "open": "Support page"
+    },
+    "settings": {
+      "title": "Let CamperFlow set up my account",
+      "intro": "Our free setup service: while this is on, CamperFlow support can work in your account to add your vans, photos, seasons, prices, extras and documents. They appear on your Team page as “CamperFlow support”, and everything they change shows their name.",
+      "limits": "Access lasts 7 days and you can extend it or turn it off at any time. Support can't use billing, export your data or invite staff.",
+      "on": "On until {date}",
+      "off": "Off",
+      "turnOn": "Allow for 7 days",
+      "extend": "Extend by 7 days",
+      "turnOff": "Turn off",
+      "failed": "That didn't save. Please try again.",
+      "log": {
+        "grant": "Setup help turned on until {date}",
+        "extend": "Setup help extended until {date}",
+        "revoke": "Setup help turned off",
+        "expire": "Setup help ended",
+        "open": "{name} (CamperFlow support) opened your account",
+        "leave": "{name} (CamperFlow support) left your account"
+      }
+    },
+    "setup": "Setup {pct}% ({done} of {total})"
+  },
+  "callChecklist": {
+    "title": "Onboarding call checklist",
+    "intro": "Everything the company needs before it takes bookings. Go through it with the customer: tap an answer to save it, or mark a line as asked and add a note.",
+    "progress": "{done} of {total} done",
+    "openPage": "Open page",
+    "asked": "Asked, waiting for the customer",
+    "notePlaceholder": "Note (e.g. sends price list on Friday)",
+    "saveFailed": "That didn't save. Please try again.",
+    "state": {
+      "done": "Done",
+      "missing": "Missing",
+      "asked": "Waiting"
+    },
+    "answers": {
+      "noDeposit": "No deposit",
+      "fullUpfront": "Everything at booking",
+      "percentFirst": "{n}% at booking, rest later",
+      "save": "Save",
+      "ibanInvalid": "That IBAN doesn't look right. Please check it."
+    },
+    "lines": {
+      "documents": {
+        "label": "Website, price list and terms",
+        "ask": "Ask for the website address, price list and terms (or upload them in Your documents)."
+      },
+      "company": {
+        "label": "Company details",
+        "ask": "Name, address and e-mail for guests and contracts."
+      },
+      "vehicles": {
+        "label": "Vans",
+        "ask": "Which vans do they rent out? Add each one."
+      },
+      "photos": {
+        "label": "Van photos",
+        "ask": "Does every van have a photo? Ask for good outside pictures."
+      },
+      "seasons": {
+        "label": "Seasons",
+        "ask": "Which seasons do they use (low, mid, high) and when?"
+      },
+      "prices": {
+        "label": "Prices",
+        "ask": "Price per night or day for every van, and per season."
+      },
+      "minNights": {
+        "label": "Minimum nights",
+        "ask": "What's the shortest rental, and does it change by season?"
+      },
+      "extras": {
+        "label": "Extras and fees",
+        "ask": "Which extras (bikes, chairs…) and fees (cleaning, pets…) and their prices?"
+      },
+      "pickupTime": {
+        "label": "Pickup time",
+        "ask": "From what time can guests pick up the van?"
+      },
+      "returnTime": {
+        "label": "Return time",
+        "ask": "By what time must guests bring the van back?"
+      },
+      "deposit": {
+        "label": "Deposit",
+        "ask": "How much is the security deposit?"
+      },
+      "paymentSplit": {
+        "label": "Payments",
+        "ask": "How do guests pay: part at booking and the rest later, or everything at once?"
+      },
+      "bank": {
+        "label": "Bank account (IBAN)",
+        "ask": "Which account should guests pay into?"
+      },
+      "sites": {
+        "label": "Pickup and return places",
+        "ask": "Where do guests pick up and return the van? Any other sites?"
+      },
+      "terms": {
+        "label": "Terms and conditions",
+        "ask": "Do they have rental terms? Publish them in Terms & contracts."
+      },
+      "contract": {
+        "label": "Rental contract",
+        "ask": "Do they have a contract to sign at pickup?"
+      },
+      "guest": {
+        "label": "Guest information",
+        "ask": "Contact number, emergency number and pickup instructions for guests."
+      },
+      "sender": {
+        "label": "E-mails from their own address",
+        "ask": "Should guest e-mails come from their own address (needs their domain)?"
+      },
+      "widget": {
+        "label": "Booking widget on their website",
+        "ask": "Who looks after their website? Send them the webmaster link."
+      }
+    }
+  },
+  "hints": {
+    "received": "Marks the money as received. If \"Payment confirmation\" is on in Guest messages, the guest gets a thank-you e-mail.",
+    "remind": "E-mails the guest a reminder to pay this request, with the payment details again.",
+    "edit": "Change the amount, due date or method. The guest isn't e-mailed; their page shows the new details.",
+    "moreTime": "Give a later due date. The guest isn't e-mailed; their page shows the new date.",
+    "withdraw": "Cancels this request: it leaves the open total and the guest's page. The guest isn't e-mailed. You can send a new one later.",
+    "releaseVoucher": "Takes the gift voucher off this booking. The amount goes back on the voucher.",
+    "invoiceSave": "Keeps the tax invoice PDF with the booking and, if ticked, e-mails it to the guest.",
+    "invoiceSent": "Use this when your accounting software already sent the tax invoice. Nothing is e-mailed.",
+    "refunded": "Records that the deposit went back to the guest. Nothing is e-mailed.",
+    "refundDue": "Marks the deposit as to refund: it shows on the Operations To do list until you record the refund.",
+    "requestFirst": "E-mails the guest a payment request: amount, due date and how to pay (bank details and QR code).",
+    "requestBalance": "E-mails the guest the balance request. A deposit by bank transfer is added only if it's due by then; otherwise it goes on its own e-mail closer to pickup.",
+    "customRequest": "Request any amount you type, e.g. a damage charge or an extra night. Sent by e-mail.",
+    "useVoucher": "Take a gift voucher the guest gives you off what they still have to pay.",
+    "contractEmail": "E-mails the contract PDF to the renter.",
+    "contractVoid": "Cancels this contract. The signed copy stays on record and you can then sign a new one.",
+    "contractSign": "Opens the contract for the renter to read and sign on this screen.",
+    "contractPrint": "Prints the contract for signing on paper. Afterwards, upload the signed pages.",
+    "contractUpload": "Upload photos or a scan of the contract signed on paper. They're kept with the booking.",
+    "renterFillIn": "Type in the renter's details yourself, e.g. from their ID at pickup.",
+    "renterSendLink": "E-mails the guest a link to fill in their details and drivers online (online check-in).",
+    "renterVerify": "Saves and marks the details as checked against the ID. The check-in leaves the To do list.",
+    "addonApprove": "Adds the requested extras to the booking and its total. The guest sees it on their page.",
+    "addonDecline": "Turns the request down. The guest sees your reason on their page.",
+    "requestConfirm": "Creates the booking at this price and e-mails the guest (unless that e-mail is switched off in Guest messages).",
+    "requestDecline": "Declines the request, frees the dates and e-mails the guest (unless that e-mail is switched off in Guest messages).",
+    "agreedSave": "Sets a fixed total for this booking in place of the calculated price.",
+    "agreedClear": "Removes the fixed total: the calculated price applies again.",
+    "discountSave": "Takes this discount off the booking total.",
+    "discountClear": "Removes the discount from this booking.",
+    "extraPrice": "Change the price of extras for this booking only. A reason is required.",
+    "extraPriceRemove": "Goes back to the normal price.",
+    "equipmentAnyway": "Saves even though the item isn't free for these dates. Give a reason.",
+    "copyMessage": "Copies the message so you can paste it to the guest (e.g. in WhatsApp). CamperFlow sends nothing.",
+    "markSent": "Records that you sent this message yourself. CamperFlow sends nothing.",
+    "copyCode": "Copies the booking code. With the guest's e-mail it opens their guest page.",
+    "copyLink": "Copies the guest's personal page link. It includes their secret key: send it only to the guest.",
+    "downloadQr": "Downloads a QR code of the guest's page link, e.g. to print.",
+    "share": "Opens your phone's share menu with the guest's page link.",
+    "deleteBooking": "Deletes the booking for good (not possible once a contract is signed or a checklist completed). To keep a record, set the status to Cancelled instead.",
+    "revert": "Moves the booking from On rent back to Confirmed, e.g. if the handover was started by mistake. The vehicle shows as available again.",
+    "payInFull": "Turns this booking into one payment of 100% up front, so there is no balance to request.",
+    "arrange": "Put the Operations tiles in the order you like. Saved on this device.",
+    "voucherCreate": "Creates the voucher as waiting for payment. If you entered the buyer's e-mail, they're e-mailed the payment details at once.",
+    "voucherPaid": "Activates the voucher so it can be used. With e-mail delivery the buyer gets the voucher PDF (if that e-mail is on in Guest messages).",
+    "voucherResend": "E-mails the buyer again: the voucher PDF if it's paid, or the payment details if it's still waiting for payment.",
+    "voucherPosted": "Records that you posted the printed voucher to the buyer. Nothing is e-mailed.",
+    "voucherInvoiceSent": "Records that you issued the tax invoice for this voucher in your accounting software. Nothing is e-mailed.",
+    "voucherCancel": "Cancels the voucher: its code can no longer be used. Only possible before any of it is used. The buyer isn't e-mailed.",
+    "offerCheck": "Counts who will get this offer and who is skipped (no e-mail or unsubscribed). Nothing is sent yet.",
+    "offerSend": "E-mails the offer now: each client gets their own copy with an unsubscribe link. It can't be undone. Max 500 offer e-mails a day.",
+    "exportGoogleAds": "Downloads a CSV of bookings that came from Google ad clicks (last 90 days), to upload in Google Ads as conversions. Nothing is sent.",
+    "exportBookings": "Downloads a CSV of the confirmed bookings in the period shown, e.g. for your accountant.",
+    "exportPayments": "Downloads a CSV of every payment received in the chosen month, with its invoice state, for your accountant.",
+    "bankConfirm": "Marks the ticked payments as received by bank transfer. If \"Payment confirmation\" is on in Guest messages, each guest gets a thank-you e-mail.",
+    "exportVouchersSold": "Downloads a CSV of vouchers sold in this period, with payment, VAT type and tax-invoice state, for your accountant.",
+    "exportVouchersUsed": "Downloads a CSV of voucher amounts used on bookings in this period, with the booking, for your accountant.",
+    "planSubmit": "Subscribe opens Stripe's secure card page. Update changes your plan now: a bigger plan or new add-on is charged today for the rest of the period.",
+    "billingPortal": "Opens Stripe's secure billing page, where you can change your card and see your invoices.",
+    "billingInvoices": "Opens Stripe's secure billing page with your CamperFlow invoices and card details.",
+    "setupMarkDone": "Ticks this step off in the guide for your whole company. Nothing else changes; you can undo it in the done list.",
+    "setupJustMe": "Ticks off the team step without inviting anyone. You can invite staff later on the Team page.",
+    "setupSkip": "Moves this step to \"Come back to these\" at the bottom. Nothing in your settings changes; you can bring it back any time.",
+    "webmasterCreate": "Makes a private link (no login, works 14 days) to a page with only your website setup. You copy or send it yourself; CamperFlow e-mails nobody.",
+    "webmasterRevoke": "Stops this link at once: whoever has it can no longer open your website setup page.",
+    "foundFromDocs": "Reads your uploaded documents (their text goes to OpenAI) and lists what it finds. Nothing is added until you tick rows and press Add.",
+    "foundFromUrl": "Reads the web page at this address and lists what it finds. Nothing is added until you tick rows and press Add.",
+    "docsReadWebsite": "Reads your public website once (home page, up to 14 pages and 3 linked PDFs) and keeps it in Your documents. Up to 3 reads a day.",
+    "docsUpload": "Stores the chosen files privately for your company (only managers can open them). Nothing is read until you press Read.",
+    "docsUseAsTerms": "Publishes this PDF as a new version of your T&Cs. Guests see it from now on.",
+    "docsMakeContract": "Turns this document into a draft contract template (its text goes to OpenAI) and opens it in Terms & contracts for you to check and save.",
+    "docsRemove": "Deletes this file from Your documents. Settings already saved from it stay. You can upload it again any time.",
+    "docsRead": "Reads the ticked documents (their text goes to OpenAI) and suggests settings, each with the sentence it came from. Nothing changes until you save.",
+    "docsAcceptAll": "Marks every value still open as correct (✓). Nothing is saved until you press Save.",
+    "docsSave": "Writes the values you ticked or corrected into your company settings. Values still open are left as they are.",
+    "supportAccessOn": "Lets CamperFlow support work in your account for 7 days (or 7 more). Their changes show their name; no billing, data export or staff invites.",
+    "supportAccessOff": "Ends CamperFlow support's access now. They can't open your account until you allow it again.",
+    "supportOpen": "Opens this company's account as CamperFlow support. The company's access log shows that you opened it.",
+    "supportPageLeave": "Leaves the company's account you're in and returns to your own. The company's access log shows that you left.",
+    "supportLeave": "Leaves this company's account and goes back to the Support page. The company's access log shows that you left.",
+    "blockAdd": "Blocks a vehicle for dates with no booking (e.g. service or private use). Those dates can't be booked in your booking widget.",
+    "blockAddCell": "Blocks this vehicle from this date with no booking (e.g. service). Those dates can't be booked in your booking widget.",
+    "blockDelete": "Deletes this blocked period at once (no second question). The vehicle can be booked again for those dates.",
+    "sitesAddFee": "Adds the one-way fee by setting a fixed total for this booking (current price + fee). The guest isn't e-mailed.",
+    "paymentQrShow": "Shows the bank-transfer QR code full screen, so the guest can scan it with their banking app and pay on the spot.",
+    "vehicleMarkSold": "Sets the status below to Sold: the van leaves Operations, the widget, new bookings and your plan count. Past bookings stay. Press Save to keep it.",
+    "issueResolved": "Marks this checklist flag as fixed: it leaves this list and the Vehicles page stops warning about it. Do this only once the problem is really sorted.",
+    "icalCopy": "Copies this van's calendar link to paste into Bookingmood, Airbnb or Google Calendar. It shows busy dates only, no guest details.",
+    "icalCreate": "Makes a calendar link for this van (busy dates only). If one exists, the new link replaces it and the old one stops working wherever you pasted it.",
+    "customerImportApply": "Saves the ticked rows: new clients are created, existing ones only get their empty fields filled. No one is e-mailed.",
+    "offerStart": "Lets you tick clients for an offer e-mail. Nothing is sent until you write it, check the recipients and press Send.",
+    "groupStart": "Lets you tick clients to add them to Friends, family & staff or block them. Nothing changes until you press one of those buttons.",
+    "groupFamilyAdd": "Their new bookings become special arrangements: start at 0, no deposit, no automatic payment e-mails. Existing bookings stay as they are. They aren't told.",
+    "groupFamilyRemove": "Takes the ticked clients out of Friends, family & staff: their new bookings are priced and paid as normal. Existing bookings stay as they are.",
+    "groupBlock": "Flags the ticked clients as don't rent / don't contact: no offers, no WhatsApp link, and their bookings and requests show a warning. You confirm next.",
+    "groupBlockConfirm": "Blocks the ticked clients now. The reason is for staff only. The clients aren't told, and their existing bookings stay as they are.",
+    "groupUnblock": "Removes the don't rent / don't contact flag from the ticked clients: they can get offers again unless they unsubscribed. They aren't told.",
+    "customerMerge": "Moves this client's bookings to the chosen client, fills their empty details, keeps the notes, then deletes this duplicate. Can't be undone.",
+    "customerDelete": "Deletes this client for good. Only possible without bookings; otherwise merge it into the right client or flag it don't rent / don't contact.",
+    "staffInvite": "E-mails this person: an invite to create their login if they have none yet, or a link to set a new password if they already do.",
+    "staffDeactivate": "Switches this person off: they lose access to the app at once and no longer show as active staff. Their past work stays. You can reactivate them later.",
+    "staffReactivate": "Switches this person back on: they can sign in and work in the app again with their existing login.",
+    "staffDelete": "Deletes this staff member for good, and their login if they have one. Only for switched-off staff. To keep their history, just leave them deactivated.",
+    "timeOffRequest": "Blocks this time as days or hours you can't work. If your company needs approval, managers get a notification and it waits; otherwise it applies at once.",
+    "timeOffCancel": "Takes back this block, waiting or approved: you show as available again for that time. Your manager isn't notified.",
+    "timeOffApprove": "Approves this time off: it shows as Off in the team calendar, and the person sees Approved on their availability page. No message is sent.",
+    "timeOffDecline": "Declines this time off: the person sees Declined and the reason you typed on their availability page. No message is sent.",
+    "copyFromOriginal": "Copies all texts from your original language into this tab, replacing what's here. Nothing is saved until you press Save; translate it first.",
+    "aiTranslate": "Translates your original-language texts into this language with AI. You see a preview first; nothing changes until you apply it.",
+    "aiGenerate": "Writes a draft of your guest texts with AI from your company info, improving what you already have. You see a preview first; nothing changes until you apply it.",
+    "aiApplySave": "Puts the AI text into the form and saves it straight away, so guests see it in this language. You can still edit it afterwards.",
+    "includedAddFree": "Adds your free extras (Pricing → Extras) that are missing to this list of what's included. Saved when you press Save.",
+    "stockAddUnits": "Adds that many separate units, each booked on its own and never in two bookings at once. With units the extra is no longer unlimited.",
+    "stockBlock": "Takes this unit out of use (damaged, missing, maintenance) after you give a reason: it can't be booked until you unblock it. Existing bookings aren't changed.",
+    "stockUnblock": "Puts this unit back in use: it can be booked again.",
+    "stockDelete": "Deletes this unit for good. Not possible once it has bookings: block it instead.",
+    "extraPhotoRemove": "Removes this photo at once and deletes the file: guests no longer see it in the booking widget.",
+    "galleryRemove": "Removes this photo from the gallery at once and deletes the file: guests no longer see it in the booking widget.",
+    "slotToggle": "Pause hides this time from guests on their trip page; resume shows it again. Times guests already chose stay as they are.",
+    "slotRemove": "Deletes this slot: guests can no longer pick it. Bookings that already have this time keep it.",
+    "slotsGenerate": "Creates pickup and return slots from these times for the ticked days. With Replace ticked, your current slots are deleted first; guests' chosen times stay.",
+    "webmasterCopy": "Copies the private link so you can send it yourself. Anyone with it can open your website setup page until it expires or you cancel it.",
+    "termsPublish": "Publishes this PDF as your T&Cs in this language from today (asks first). New requests accept it; the old version is kept as used. Guests aren't e-mailed.",
+    "legalDelete": "Deletes this version, only if no guest accepted it and no contract uses it (e.g. a wrong upload). If it was current, the previous one returns.",
+    "legalStop": "Retires this version with no replacement: guests (or staff, for contracts) see none in this language until you publish a new one. It's kept as proof.",
+    "lawyerDownload": "Downloads a ZIP with your current documents in this language for your lawyer to check. CamperFlow sends nothing; you send it yourself.",
+    "lawyerCopy": "Copies the ready-made e-mail to your lawyer, to paste into your own e-mail with the ZIP attached. CamperFlow sends nothing.",
+    "lawyerRecord": "Records that your lawyer checked your current documents on this date. This page then warns you when a document or key setting changes.",
+    "errorTest": "Sends one test error so you can check the error-alert e-mail arrives. Nothing about your company or guests is sent. Works on the live site only.",
+    "stayLinkCreate": "Makes a one-use link for this van and these dates, even below your minimum stay. Nothing is sent: copy it to the guest yourself.",
+    "stayLinkCopy": "Copies the guest's personal booking link so you can send it (e.g. by WhatsApp). CamperFlow sends nothing.",
+    "stayLinkCancel": "Closes this personal link at once: the guest can no longer use it to request these dates. The guest isn't e-mailed.",
+    "dataExport": "Downloads a ZIP of all your company's records and files (photos, IDs, contracts). Built in this browser; can take a few minutes. Nothing is deleted.",
+    "emailSenderSave": "Sets this as your sender address and shows the DNS records to add for its domain. E-mails still come from CamperFlow until it's verified.",
+    "emailSenderVerify": "Checks whether the DNS records for your domain are in place. Once verified, guest e-mails and offers come from your address.",
+    "emailSenderRemove": "Stops using your own address: guest e-mails and offers come from CamperFlow's address again, and your domain setup is removed.",
+    "emailSenderCopyRecord": "Copies this value to paste into the DNS settings at the company that hosts your domain.",
+    "locationRemove": "Removes this place (asks first). Vans at it are then offered at every place. To keep it on past bookings, untick Active instead.",
+    "discountDelete": "Deletes this discount for good: the widget stops offering it. Requests already sent keep their price.",
+    "cancellationExample": "Fills in a sample scale (60+ days: 0% kept, 30+ days: 30%, later: 100%) for you to change. Press Save scale to keep it.",
+    "embedCopyCode": "Copies the widget code to paste into your website or send to your webmaster. Your site doesn't change until it's pasted.",
+    "embedCopyLink": "Copies the direct link to your booking calendar as its own page, for e-mails, social media or a link on your website.",
+    "embedCopyAnalytics": "Copies the code that passes widget steps (opened, dates picked, request sent) to Google Analytics on your page. No guest personal data is sent.",
+    "contractPreview": "Opens this template as a PDF filled with a made-up booking, in a new tab. Nothing is published or sent.",
+    "contractPublish": "Publishes this text as a new contract version for this renter type and language; new contracts use it. Published versions never change.",
+    "widgetTestLink": "Makes a private 24-hour link to try the widget as a guest. Test requests are marked TEST and send no e-mails. Replaces any earlier test link.",
+    "stripeConnect": "Opens Stripe to connect (or finish connecting) your own Stripe account for card payments. The money goes straight to you.",
+    "starterAdd": "Adds the ticked items to your fees and extras in all languages, without prices. Fees stay off and extras aren't offered until they have a price.",
+    "chargeDelete": "Deletes this item and its per-van settings (asks first). New bookings and widget prices no longer include it.",
+    "chargeTranslateAgain": "Replaces all other languages with a new translation from the main one (asks first). Edits made there are lost. Press Save to keep it.",
+    "extraDelete": "Deletes this extra (asks first): it's no longer offered to guests.",
+    "extraTranslateAgain": "Replaces all other languages of the name and description with a new translation from the main one (asks first). Press Save to keep it.",
+    "pricesCopyAll": "Copies this van's prices, minimum stays and km for every season to all other vans. Nothing is saved until you press Save prices.",
+    "seasonDelete": "Deletes this season and the van prices set for it (asks first).",
+    "gmTranslateAgainOwn": "Replaces your text in this language with a new translation of your hand-written text, and saves it at once.",
+    "gmTranslateAgainWhole": "Replaces this language's e-mail with a new translation of your hand-written version, and saves it at once.",
+    "gmPutBack": "Adds the missing filled-in part back at the end of the e-mail; move it where it belongs. It saves by itself.",
+    "gmReset": "Click twice: this e-mail goes back to CamperFlow's text in all languages, and your own wording is deleted.",
+    "reminderReset": "Goes back to CamperFlow's ready-made WhatsApp message for this reminder. Press Save to keep it.",
+    "companyDiscard": "Throws away all unsaved changes on every tab and reloads the page. Nothing is saved.",
+    "backlogOpen": "Opens the list of overdue bookings still open, to pick Complete, Cancel or Skip for each. Nothing changes until you apply.",
+    "backlogApply": "Closes the chosen bookings as Completed or Cancelled and force-closes their open checklists. Skipped ones stay as they are. Guests aren't e-mailed.",
+    "pushOn": "Asks the browser for permission and turns on notifications for you on this device only.",
+    "pushOff": "Stops notifications on this device. Your other devices and the settings below stay as they are.",
+    "pushTest": "Sends a test notification to every device where you turned notifications on. Only you get it."
+  },
+  "passwordField": {
+    "show": "Show password",
+    "hide": "Hide password"
+  },
+  "copyright": {
+    "notice": "© {year} Kevin Marry. All rights reserved."
   }
 }

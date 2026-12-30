@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import StaffAuthShell from "@/components/staff/StaffAuthShell";
 import { createClient } from "@/lib/supabase/client";
+import PasswordInput from '@/components/PasswordInput'
 
 export default function StaffResetPage() {
   const router = useRouter();
@@ -181,10 +182,9 @@ export default function StaffResetPage() {
                 <label htmlFor="password" className="label">
                   {t("reset.newPasswordLabel")}
                 </label>
-                <input
+                <PasswordInput
                   id="password"
                   name="password"
-                  type="password"
                   className="input"
                   placeholder={t("passwordMinPlaceholder")}
                   value={password}
@@ -199,10 +199,9 @@ export default function StaffResetPage() {
                 <label htmlFor="confirm-password" className="label">
                   {t("reset.confirmPasswordLabel")}
                 </label>
-                <input
+                <PasswordInput
                   id="confirm-password"
                   name="confirmPassword"
-                  type="password"
                   className="input"
                   placeholder={t("reset.confirmPasswordPlaceholder")}
                   value={confirmPassword}

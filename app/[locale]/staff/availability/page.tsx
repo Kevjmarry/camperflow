@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useParams, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import PageContainer from '@/components/PageContainer'
@@ -10,6 +11,7 @@ import { TIME_OFF_COLS, TIME_OFF_PARTS, dayState, hhmm, monthDays, needsAvailabi
 import TeamAvailability from '@/components/staff/availability/TeamAvailability'
 import { Legend, STATE_COLORS } from '@/components/staff/availability/shared'
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 // Staff availability (migration 177): every staff member blocks the days or part days they can't
 // work. Managers also see the team calendar, the blocks waiting for approval and the company switch.
@@ -21,6 +23,7 @@ const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', g
 
 export default function AvailabilityPage() {
   const t = useTranslations('staffAvailability')
+  const tHint = useTranslations('hints')
   const [confirmDialog, askConfirm] = useConfirm()
   const { locale } = useParams<{ locale: string }>()
   const router = useRouter()
@@ -31,8 +34,15 @@ export default function AvailabilityPage() {
   const [me, setMe] = useState<{ profileId: string; manager: boolean; needs: boolean } | null>(null)
   const [mine, setMine] = useState<TimeOff[]>([])
   const [loaded, setLoaded] = useState(false)
-  const today = new Date().toLocaleDateString('en-CA')
+  // The first render uses the real clock, like the server; the company clock (frozen demo date)
+  // follows right after mounting. Reading it during render broke hydration (React #418).
+  const [today, setToday] = useState(() => new Date().toLocaleDateString('en-CA'))
   const [month, setMonth] = useState(() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() } })
+  useEffect(() => {
+    const d = appNow()
+    setToday(d.toLocaleDateString('en-CA'))
+    setMonth({ y: d.getFullYear(), m: d.getMonth() })
+  }, [])
 
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
@@ -146,7 +156,7 @@ export default function AvailabilityPage() {
             </label>
             <p style={muted}>{t('form.help')}</p>
             <div>
-              <button type="button" className="btn btn-primary" disabled={busy || !start} data-testid="avail-submit" onClick={submit}>{t('form.submit')}</button>
+              <button type="button" className="btn btn-primary" disabled={busy || !start} data-testid="avail-submit" {...hint(tHint('timeOffRequest'))} onClick={submit}>{t('form.submit')}</button>
             </div>
             {msg && (
               <p role="status" data-testid="avail-msg" data-ok={msg.ok ? 'true' : 'false'} data-status={msg.status ?? ''}
@@ -192,7 +202,7 @@ export default function AvailabilityPage() {
                 </div>
                 <span style={{ fontSize: 12, fontWeight: 600, padding: '2px 8px', borderRadius: 999, background: 'rgb(var(--muted) / 0.12)' }}>{t(`status.${b.status}`)}</span>
                 {(b.status === 'pending' || b.status === 'approved') && (
-                  <button type="button" className="btn btn-secondary" data-testid={`avail-cancel-${b.id}`} onClick={() => cancel(b.id)}>{t('mine.cancel')}</button>
+                  <button {...hint(tHint('timeOffCancel'))} type="button" className="btn btn-secondary" data-testid={`avail-cancel-${b.id}`} onClick={() => cancel(b.id)}>{t('mine.cancel')}</button>
                 )}
               </div>
             ))}

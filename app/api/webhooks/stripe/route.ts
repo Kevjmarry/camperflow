@@ -52,7 +52,7 @@ async function syncSubscription(supabase: Service, stripe: Stripe, subId: string
     update.max_extra_staff = 0
     const [vehiclesRes, staffRes] = await Promise.all([
       supabase.from('vehicles').select('id', { count: 'exact', head: true }).eq('company_id', company.id).eq('lifecycle_status', 'active'),
-      supabase.from('staff_profiles').select('id', { count: 'exact', head: true }).eq('company_id', company.id).eq('active', true),
+      supabase.from('staff_profiles').select('id', { count: 'exact', head: true }).eq('company_id', company.id).eq('active', true).eq('is_support', false),
     ])
     update.over_limit = (vehiclesRes.count ?? 0) > p.vehicles || (staffRes.count ?? 0) > p.staff
     // Migration 210: monthly or yearly, and when it renews (for the app's yearly reminder).

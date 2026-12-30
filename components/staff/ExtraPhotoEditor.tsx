@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { hint } from '@/lib/ui/hint'
 
 // Extras phase 6 (migration 119): one photo per catalogue extra, shown to guests in the widget.
 // Stored in the public extra-photos bucket under {company}/; managers upload (storage rules check
@@ -39,6 +40,7 @@ export default function ExtraPhotoEditor({ companyId, extraId, photoPath, isAdmi
   table?: 'extras' | 'booking_charges'
 }) {
   const t = useTranslations('staffPricing.catalog.photo')
+  const tHint = useTranslations('hints')
   const supabase = createClient()
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -83,7 +85,7 @@ export default function ExtraPhotoEditor({ companyId, extraId, photoPath, isAdmi
             <input type="file" accept="image/jpeg,image/png,image/webp" data-testid="catalog-photo-file" disabled={busy}
               style={{ display: 'none' }} onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = '' }} />
           </label>
-          {photoPath && <button type="button" className="btn btn-secondary" data-testid="catalog-photo-remove" disabled={busy} onClick={remove}>{t('remove')}</button>}
+          {photoPath && <button type="button" className="btn btn-secondary" data-testid="catalog-photo-remove" {...hint(tHint('extraPhotoRemove'))} disabled={busy} onClick={remove}>{t('remove')}</button>}
         </>
       )}
       {msg && <span data-testid="catalog-photo-msg" role="status" style={{ fontSize: 13, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</span>}

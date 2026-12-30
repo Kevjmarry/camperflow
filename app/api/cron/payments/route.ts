@@ -8,6 +8,11 @@
  * get the balance_due and payment_overdue pushes and act on the booking). Nothing is ever
  * cancelled here. Bookings with no request yet are left to the manager too.
  *
+ * Deposit by bank transfer (Kevin 2026-12-29): no longer in the balance e-mail. It is requested on its
+ * own, automatically, first_due_days before it is due (deposit_due_days before pickup), under the same
+ * switch, once something has been requested on the booking and the first payment is paid
+ * (autoDepositDecision).
+ *
  * Uses the service-role key (approved by Kevin 2026-12-11 for this job): there is no signed-in
  * user. It writes only through payment_system_create / payment_system_mark (service role only),
  * and every read is scoped by the booking's company. Secured by CRON_SECRET like the other crons.
@@ -18,7 +23,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { withCronRun } from '@/lib/cron/recordRun'
 import { emailPaymentRequest, loadPaymentContext, toPayment } from '@/lib/payments/server'
-import { autoBalanceDecision, nextPayments } from '@/lib/payments/terms'
+import { planMorningPayments } from '@/lib/payments/terms'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300
@@ -37,17 +42,18 @@ async function run(request: NextRequest) {
   const origin = (process.env.NEXT_PUBLIC_APP_URL || 'https://app.camperflow.io').replace(/\/+$/, '')
 
   const { data: companies, error: cErr } = await sb.from('company_settings')
-    .select('id, final_payment_due_days, demo_frozen_date')
+    .select('id, final_payment_due_days, deposit_due_days, payment_first_due_days, demo_frozen_date')
     .eq('payments_enabled', true).eq('payment_auto_balance', true).eq('payment_own_invoice', false)
   if (cErr) return NextResponse.json({ error: cErr.message }, { status: 500 })
 
-  const result = { companies: 0, checked: 0, sent: 0, manager: 0, failed: 0 }
+  const result = { companies: 0, checked: 0, sent: 0, deposits: 0, manager: 0, failed: 0 }
   const now = Date.now()
   for (const c of companies ?? []) {
     const companyId = c.id as string
     if (!UUID_RE.test(companyId) || c.demo_frozen_date) continue
     result.companies++
-    const windowDays = Math.max(0, Number(c.final_payment_due_days ?? 30))
+    // The balance window, or the deposit's request day if that is earlier (further from pickup).
+    const windowDays = Math.max(0, Number(c.final_payment_due_days ?? 30), Number(c.deposit_due_days ?? 7) + Number(c.payment_first_due_days ?? 3))
     // Confirmed bookings picking up within the window (a day of slack each side for time zones).
     const { data: bookings, error: bErr } = await sb.from('bookings')
       .select('id').eq('company_id', companyId).eq('status', 'confirmed')
@@ -64,10 +70,12 @@ async function run(request: NextRequest) {
         if (!ctx || ctx.companyId !== companyId || !ctx.pickupDate) continue
         if (ctx.booking.free_stay) continue // free stay (migration 179): nothing to request
         const existing = ctx.payments.map((p) => ({ kind: p.kind, amount: p.amount, status: p.status }))
-        const decision = autoBalanceDecision({ terms: ctx.terms, today: ctx.today, pickup: ctx.pickupDate, existing })
-        if (decision === 'manager') { result.manager++; continue }
-        if (decision !== 'send') continue
-        const plan = nextPayments({ terms: ctx.terms, total: ctx.total, today: ctx.today, pickup: ctx.pickupDate, existing, depositAmount: ctx.vanDeposit, stage: 'balance' })
+        // The balance, and the deposit on its own day (same morning as the balance = one e-mail).
+        const { decision, balance: balancePlan, deposit: depositPlan } = planMorningPayments({
+          terms: ctx.terms, total: ctx.total, today: ctx.today, pickup: ctx.pickupDate, existing, depositAmount: ctx.vanDeposit,
+        })
+        if (decision === 'manager') result.manager++
+        const plan = [...balancePlan, ...depositPlan]
         if (!plan.length) continue
         let lastId: string | null = null
         for (const p of plan) {
@@ -80,7 +88,8 @@ async function run(request: NextRequest) {
         const fresh = await loadPaymentContext(sb, ctx.booking.id)
         const last = fresh?.payments.find((x) => x.id === lastId)
         if (fresh && last) await emailPaymentRequest(sb, fresh, last, origin, { system: true })
-        result.sent++
+        if (balancePlan.length) result.sent++
+        if (depositPlan.length) result.deposits++
       } catch (e) {
         result.failed++
         console.error('[cron/payments] booking', b.id, e instanceof Error ? e.message : e)

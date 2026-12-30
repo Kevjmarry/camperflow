@@ -303,7 +303,7 @@ try{
   // Guest portal PR 6a: trip pack (company content) and trip photos (migration 124) cards.
   // Guest portal PR 6b (migration 125): "book again" offer after a finished trip.
   // Guest portal PRs 2 and 3 (migrations 120, 121): trip info, and the "Add extras" card when offered.
-  const [{ data: tripRaw }, { data: contentRaw }, { data: slotsRaw }, { data: reportsRaw }, { data: photosRaw }, { data: rebookRaw }, { data: addonsRaw }, { data: infoRaw }] = await Promise.all([
+  const [{ data: tripRaw }, { data: contentRaw }, { data: slotsRaw }, { data: reportsRaw }, { data: photosRaw }, { data: rebookRaw }, { data: addonsRaw }, { data: infoRaw }, { data: paysRaw }] = await Promise.all([
     supabase.rpc("get_guest_trip_status", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
     booking.company_id
       ? supabase.from("company_settings").select(`${PACK_SELECT}, company_timezone`).eq("id", booking.company_id).maybeSingle()
@@ -314,6 +314,7 @@ try{
     token ? supabase.rpc("get_guest_rebook", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
     token ? supabase.rpc("get_guest_addon_options", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
     supabase.rpc("get_guest_trip_info", { p_code: code, p_token: token ?? "00000000-0000-0000-0000-000000000000" }),
+    token ? supabase.rpc("get_guest_payments", { p_code: code, p_token: token }) : Promise.resolve({ data: null }),
   ]);
   const rebook = rebookRaw as { available?: boolean; company_id?: string; percent?: number; valid_until?: string; used?: boolean; rebook_code?: string } | null;
   const photos = photosRaw as { enabled?: boolean; open?: boolean; photos?: unknown[] } | null;
@@ -326,7 +327,11 @@ try{
   const info = (infoRaw ?? null) as TripInfo | null;
   const isOwner = info?.access === "owner";
   const hasInsurance = insuranceSummary(contentRaw as Parameters<typeof insuranceSummary>[0], locale).length > 0;
-  const trip = tripRaw as (TripStatus & { park4night: boolean }) | null;
+  const tripStatus = tripRaw as (TripStatus & { park4night: boolean }) | null;
+  // "Balance invoice sent" only while the balance is still open: not once it is paid (demo audit 2026-12-28).
+  const balanceRows = (((paysRaw as { payments?: { kind?: string; status?: string }[] } | null)?.payments) ?? []).filter((p) => p.kind === "balance" || p.kind === "full");
+  const balancePaid = balanceRows.length > 0 && balanceRows.every((p) => p.status === "paid");
+  const trip = tripStatus && balancePaid ? { ...tripStatus, invoice_sent: false } : tripStatus;
   const packing = packingLists(contentRaw as Parameters<typeof packingLists>[0], locale);
   const hasPacking = packing.inVan.length > 0 || packing.bring.length > 0;
 

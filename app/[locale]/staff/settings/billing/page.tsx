@@ -7,6 +7,7 @@ import PageContainer from '@/components/PageContainer'
 import BackLink from '@/components/staff/BackLink'
 import { createClient } from '@/lib/supabase/client'
 import YourPlan from '@/components/staff/billing/YourPlan'
+import { hint } from '@/lib/ui/hint'
 
 interface BillingInfo {
   subscription_status: string
@@ -56,6 +57,7 @@ export default function BillingPage() {
   const { locale } = useParams<{ locale: string }>()
   const router = useRouter()
   const t = useTranslations('staffBilling')
+  const tHint = useTranslations('hints')
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -338,7 +340,7 @@ export default function BillingPage() {
                 {t('sections.billingActions')}
               </h2>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
-                <button
+                <button {...hint(tHint('billingPortal'))}
                   type="button"
                   className="btn btn-primary"
                   disabled={portalLoading}
@@ -365,7 +367,7 @@ export default function BillingPage() {
               <h2 style={{ fontSize: '18px', fontWeight: 600, color: 'rgb(var(--text))', marginBottom: 'var(--space-4)' }}>
                 {t('sections.invoicesPayments')}
               </h2>
-              <button
+              <button {...hint(tHint('billingInvoices'))}
                 type="button"
                 className="btn btn-secondary"
                 disabled={portalLoading}

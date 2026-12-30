@@ -7,6 +7,7 @@ import { useCompanyAddon } from '@/components/staff/useCompanyAddon'
 import { DRIVER_DETAILS_SAVED_EVENT } from '@/components/staff/DriverEligibilityPanel'
 import { LICENCE_CATEGORIES, requiredLicence, type RequiredLicence } from '@/lib/booking/driverEligibility'
 import { FREE_DRIVERS, MAX_DRIVERS, driverCap, isExtraDriverExtra, unpaidExtraDrivers } from '@/lib/booking/drivers'
+import { hint } from '@/lib/ui/hint'
 
 // Digital contracts, Phase 2 PR A (migration 106): renter and driver details on the booking.
 // The guest may have filled them in online (check-in link); staff complete them, compare them
@@ -35,6 +36,7 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
   preload?: { vehicle: { max_weight_kg: number | null; seats: number | null } | null; renter?: Record<string, unknown> | null }
 }) {
   const t = useTranslations('bookingRenter')
+  const th = useTranslations('hints')
   const tf = useTranslations('guestCheckin.fields')
   const tw = useTranslations('guestCheckin.whatsapp')
   const supabase = useMemo(() => createClient(), [])
@@ -174,8 +176,8 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
 
       {loaded && !opened && !meta.exists && !meta.submitted_at && (
         <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn-secondary" data-testid="renter-open" onClick={() => setOpened(true)}>{t('fillIn')}</button>
-          <button type="button" className="btn btn-secondary" data-testid="renter-send-link" disabled={busy} onClick={sendLink}>{t('sendLink')}</button>
+          <button type="button" className="btn btn-secondary" data-testid="renter-open" {...hint(th('renterFillIn'))} onClick={() => setOpened(true)}>{t('fillIn')}</button>
+          <button type="button" className="btn btn-secondary" data-testid="renter-send-link" {...hint(th('renterSendLink'))} disabled={busy} onClick={sendLink}>{t('sendLink')}</button>
         </div>
       )}
       {loaded && !opened && !meta.exists && !meta.submitted_at && msg && (
@@ -265,11 +267,11 @@ export default function BookingRenterDetails({ bookingId, companyId, guestLocale
         <p style={{ ...muted, margin: 0 }}>{t('verifyHelp')}</p>
         <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-secondary" data-testid="renter-save" disabled={busy} onClick={() => save(false)}>{t('save')}</button>
-          <button type="button" className="btn btn-primary" data-testid="renter-verify" disabled={busy} onClick={() => save(true)}>
+          <button type="button" className="btn btn-primary" data-testid="renter-verify" {...hint(th('renterVerify'))} disabled={busy} onClick={() => save(true)}>
             {verified ? t('verifyAgain') : t('verify')}
           </button>
           {!verified && (
-            <button type="button" className="btn btn-secondary" data-testid="renter-send-link" disabled={busy} onClick={sendLink}>{t('sendLink')}</button>
+            <button type="button" className="btn btn-secondary" data-testid="renter-send-link" {...hint(th('renterSendLink'))} disabled={busy} onClick={sendLink}>{t('sendLink')}</button>
           )}
         </div>
         {msg && <p role="status" data-testid="renter-msg" style={{ margin: 0, fontSize: 14, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</p>}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef, Fragment, CSSProperties } from "react";
+import { appNow } from '@/lib/time/appNow'
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -12,6 +13,7 @@ import { screenPxPerCssPx } from "@/lib/ui/textSize";
 import { useTheme } from "@/contexts/ThemeContext";
 import OperationsBookingTimeline, { TimelineVehicleBlock, TimelineRequest } from "@/components/staff/operations/OperationsBookingTimeline";
 import type { OpsTimelineVehicle, OpsTimelineBooking } from "@/lib/staff/operations/getOpsBookingTimeline";
+import { hint } from '@/lib/ui/hint'
 
 interface CellMenu {
   vehicleId: string
@@ -91,6 +93,7 @@ export default function BookingsPage() {
   const { locale } = useParams<{ locale: string }>();
   const router = useRouter();
   const t = useTranslations("bookings");
+  const tHint = useTranslations('hints');
   const tBlockTypes = useTranslations("staff.operations.blockTypes");
   const tBM = useTranslations("bookings.blockModal");
   const { company } = useTheme();
@@ -121,7 +124,7 @@ export default function BookingsPage() {
 const [dateFrom, setDateFrom] = useState<string>("");
   const [dateTo, setDateTo] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [expandedYears, setExpandedYears] = useState<Set<number>>(() => new Set([new Date().getFullYear()]));
+  const [expandedYears, setExpandedYears] = useState<Set<number>>(() => new Set([appNow().getFullYear()]));
 
   useEffect(() => {
     fetchSnapshot();
@@ -137,7 +140,7 @@ const [dateFrom, setDateFrom] = useState<string>("");
 
   const openCreateModal = () => {
     setBlockError('');
-    const now = new Date();
+    const now = appNow();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0);
     const tomorrowEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 23, 59);
     setBlockModal({
@@ -322,7 +325,7 @@ const [dateFrom, setDateFrom] = useState<string>("");
   // True when pickup_at has passed but return_at hasn't — regardless of DB status
   const isEffectivelyOnRent = (booking: Booking): boolean => {
     if (booking.status === 'cancelled' || booking.status === 'completed') return false;
-    const now = new Date().toISOString();
+    const now = appNow().toISOString();
     return booking.pickup_at <= now && booking.return_at > now;
   };
 
@@ -373,7 +376,7 @@ const [dateFrom, setDateFrom] = useState<string>("");
     result = [...result].sort((a, b) => {
       switch (sortBy) {
         case 'nextPickup': {
-          const now = new Date().toISOString();
+          const now = appNow().toISOString();
           const aOnRent = a.status === 'on_rent' || isEffectivelyOnRent(a);
           const bOnRent = b.status === 'on_rent' || isEffectivelyOnRent(b);
           if (aOnRent !== bOnRent) return aOnRent ? -1 : 1;
@@ -426,7 +429,7 @@ const [dateFrom, setDateFrom] = useState<string>("");
       if (!map.has(year)) map.set(year, [])
       map.get(year)!.push(row)
     }
-    const now = new Date().toISOString()
+    const now = appNow().toISOString()
     for (const [, items] of map) {
       items.sort((a, b) => {
         const ad = a.kind === 'booking' ? a.item.pickup_at : a.item.startAt
@@ -508,7 +511,7 @@ setDateFrom('');
 
   const getTimeToReturn = (returnAt: string) => {
     const toYMD = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: tz });
-    const todayYMD = toYMD(new Date());
+    const todayYMD = toYMD(appNow());
     const retYMD = toYMD(new Date(returnAt));
 
     if (retYMD < todayYMD) return null;
@@ -530,7 +533,7 @@ setDateFrom('');
         lineHeight: '18px',
         whiteSpace: 'nowrap',
         background: 'rgb(var(--muted) / 0.12)',
-        color: 'rgb(var(--muted))',
+        color: 'rgb(var(--text))', // a11y: muted text fell below 4.5:1 on tinted rows
       }}>
         {label}
       </span>
@@ -539,7 +542,7 @@ setDateFrom('');
 
   const getTimeToPickup = (pickupAt: string) => {
     const toYMD = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: tz });
-    const todayYMD = toYMD(new Date());
+    const todayYMD = toYMD(appNow());
     const pickupYMD = toYMD(new Date(pickupAt));
 
     if (pickupYMD < todayYMD) return null;
@@ -562,7 +565,7 @@ setDateFrom('');
         lineHeight: '18px',
         whiteSpace: 'nowrap',
         background: urgent ? 'rgb(var(--error) / 0.12)' : 'rgb(var(--muted) / 0.12)',
-        color: urgent ? 'rgb(var(--error))' : 'rgb(var(--muted))',
+        color: urgent ? 'rgb(var(--error))' : 'rgb(var(--text))', // a11y: muted fell below 4.5:1 on tinted rows
       }}>
         {label}
       </span>
@@ -571,7 +574,7 @@ setDateFrom('');
 
   const getVehicleReadinessChip = (booking: Booking) => {
     // Hide live vehicle status for future bookings — it reflects garage state, not booking readiness
-    const now = new Date().toISOString();
+    const now = appNow().toISOString();
     if (['draft', 'confirmed', 'blocked'].includes(booking.status) && booking.pickup_at > now) {
       return null;
     }
@@ -791,7 +794,7 @@ setDateFrom('');
                 >
                   {t("action.importBookings")}
                 </Link>
-                <button
+                <button {...hint(tHint('blockAdd'))}
                   type="button"
                   className="btn btn-secondary"
                   onClick={openCreateModal}
@@ -1459,7 +1462,7 @@ setDateFrom('');
             }}
             onClick={e => e.stopPropagation()}
           >
-            <button
+            <button {...hint(tHint('blockAddCell'))}
               style={{ display: 'block', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer', padding: '7px 10px', fontSize: '13px', color: 'rgb(var(--text))', borderRadius: 'var(--radius-sm)' }}
               onMouseEnter={e => (e.currentTarget.style.background = 'rgb(var(--muted) / 0.1)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'none')}
@@ -1572,7 +1575,7 @@ setDateFrom('');
                   {blockSaving ? '…' : tBM('save')}
                 </button>
                 {blockModal.mode === 'edit' && (!blockModal.sourceType || blockModal.sourceType === 'manual' || blockModal.syncLocked === true) && (
-                  <button
+                  <button {...hint(tHint('blockDelete'))}
                     type="button"
                     className="btn btn-danger"
                     onClick={async () => {

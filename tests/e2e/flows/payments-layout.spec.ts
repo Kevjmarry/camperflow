@@ -12,7 +12,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 const LOCALE = 'en';
 const IBAN = 'SK3112000000198742637541';
-const SETTINGS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, payment_first_kind, payment_first_value, payment_first_due_days, payment_default_method, payment_own_invoice, deposit_method, deposit_amount, payment_auto_balance, payment_card_enabled, payment_card_scope';
+const SETTINGS = 'payments_enabled, payment_iban, payment_bic, payment_account_name, payment_first_kind, payment_first_value, payment_first_due_days, payment_default_method, payment_own_invoice, deposit_method, deposit_amount, deposit_due_days, payment_auto_balance, payment_card_enabled, payment_card_scope';
 
 let db: SupabaseClient;
 let tb: TestBooking;
@@ -89,6 +89,7 @@ test('booking page: every payments button works and matches the other buttons', 
   await expect(box).toContainText('No payment requests');
 
   await box.getByTestId('payments-request-first').click();
+  await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   const first = box.locator('[data-testid="payment-row"][data-kind="first"]');
   await expect(first).toHaveAttribute('data-status', 'requested', { timeout: 20_000 });
   await expect(box.getByTestId('payments-open-total')).toBeVisible();
@@ -102,6 +103,7 @@ test('booking page: every payments button works and matches the other buttons', 
   await form.getByTestId('custom-amount').fill('25');
   await form.getByTestId('custom-method').selectOption('cash');
   await form.getByTestId('custom-send').click();
+  await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   const cash = box.locator('[data-testid="payment-row"][data-kind="custom"]');
   await expect(cash).toHaveCount(1, { timeout: 20_000 });
   await expect(cash.getByTestId('payment-received')).toHaveText(/cash/i);
@@ -127,7 +129,12 @@ test('booking page: every payments button works and matches the other buttons', 
 
   // Reminder: the button answers (the test booking has no guest e-mail, so nothing is delivered).
   await first.getByTestId('payment-remind').click();
+  await page.getByTestId('confirm-ok').click(); // Kevin 2026-12-28: every guest e-mail is confirmed first
   await expect(box.getByTestId('payments-msg')).toHaveText('Reminder sent.', { timeout: 15_000 });
+  // Kevin 2026-12-28: each request says what went to the guest; 'Cancel request' is 'Withdraw request'.
+  await expect(first.getByTestId('payment-sent')).toBeVisible();
+  await expect(first.getByTestId('payment-sent')).toContainText(/e-mailed/i);
+  await expect(first.getByTestId('payment-cancel')).toHaveText('Withdraw request');
 
   // Balance on demand appears once a first request exists.
   await expect(box.getByTestId('payments-request-balance')).toBeVisible();
@@ -136,8 +143,126 @@ test('booking page: every payments button works and matches the other buttons', 
   await fitsWidth(page, box.locator('button, label.btn, strong, span'));
   const ref = page.getByTestId('agreed-price-save');
   await expect(ref).toBeVisible();
-  await sameButtonLook(box.locator('button'), ref);
+  // The e-mail 'View' / 'Preview' links are text links (inherit the line's size), not buttons.
+  await sameButtonLook(box.locator('button:not([data-testid^="payment-email-view-"])'), ref);
   await shot(page, box, 'booking payments');
+});
+
+// Kevin 2026-12-29: each payment says what was e-mailed (or why not), that reminders are a button, when
+// the automatic balance request goes out, and "Preview e-mail" shows the request and the reminder.
+test('booking page: payment e-mails explained, automatic balance date shown, e-mail preview', async ({ page }) => {
+  await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
+  const box = page.getByTestId('booking-payments');
+  const first = box.locator('[data-testid="payment-row"][data-kind="first"]');
+  await expect(first).toHaveAttribute('data-status', 'requested', { timeout: 30_000 });
+  // The test booking has no e-mail address (yet).
+  await expect(first.getByTestId('payment-sent')).toContainText('the booking has no e-mail address');
+  await expect(first.getByTestId('payment-email-reminder')).toContainText('CamperFlow never sends reminders by itself');
+  // Each e-mail says whether CamperFlow sends it by itself or you do.
+  await expect(first.getByTestId('payment-sent').getByTestId('email-kind')).toHaveCount(0); // not sent: the reason says why
+  await expect(first.getByTestId('payment-email-reminder').getByTestId('email-kind')).toHaveText('You send it');
+  await expect(box.locator('[data-testid="payment-row"][data-kind="custom"]').getByTestId('payment-sent')).toContainText('Cash: not e-mailed');
+
+  // Automatic balance is on (beforeAll) and the first payment is unpaid: the date and the condition.
+  const planned = box.getByTestId('payments-planned');
+  await expect(planned).toHaveAttribute('data-auto', '1', { timeout: 20_000 });
+  await expect(planned.getByTestId('email-kind')).toHaveText('Goes automatically');
+  await expect(planned).toContainText('automatically on the morning of');
+  await expect(planned).toContainText('Only if the payment above is paid by then');
+  await expect(planned).toContainText('no e-mail address yet');
+
+  // Deposit by transfer (Kevin 2026-12-29): its own e-mail, close to pickup, not with the balance.
+  expect((await db.from('company_settings').update({ deposit_method: 'transfer', deposit_due_days: 7, payment_first_due_days: 3 }).eq('id', DEMO_COMPANY_ID)).error).toBeNull();
+  try {
+    await page.reload();
+    const dep = box.getByTestId('payments-planned-deposit');
+    await expect(dep).toHaveAttribute('data-auto', '1', { timeout: 30_000 });
+    await expect(dep).toContainText('on its own e-mail');
+    // The first payment above is unpaid: the deposit waits for it (Kevin 2026-12-29).
+    await expect(dep).toContainText('It waits until the first payment is paid');
+    await expect(dep.getByTestId('email-kind')).toHaveText('Goes automatically');
+    const { data: b } = await db.from('bookings').select('pickup_at').eq('id', tb.bookingId).single();
+    const pickup = new Date(String(b!.pickup_at));
+    const day = (n: number) => new Date(Date.UTC(pickup.getUTCFullYear(), pickup.getUTCMonth(), pickup.getUTCDate() - n, 12))
+      .toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    await expect(dep).toContainText(`morning of ${day(10)}`); // 7 + 3 days before pickup
+    await expect(dep).toContainText(`due ${day(7)}`);
+    await expect(box.getByTestId('payments-planned')).not.toContainText('deposit');
+  } finally {
+    await db.from('company_settings').update({ deposit_method: 'handover' }).eq('id', DEMO_COMPANY_ID);
+  }
+  await page.reload();
+  await expect(first).toHaveAttribute('data-status', 'requested', { timeout: 30_000 });
+
+  // Each e-mail line has its own link: the request, then the reminder; nothing is sent.
+  await expect(first.getByTestId('payment-emails')).toContainText('E-mails to the guest');
+  await first.getByTestId('payment-email-view-request').click();
+  const dialog = page.getByTestId('payment-preview-dialog');
+  await expect(dialog).toHaveAttribute('data-type', 'request');
+  await expect(dialog.getByTestId('payment-preview-subject')).toContainText(await first.getAttribute('data-number') as string, { timeout: 20_000 });
+  await expect(dialog.getByTestId('payment-preview-text')).not.toBeEmpty();
+  await fitsWidth(page, dialog.locator('button, strong, pre'));
+  await shot(page, dialog, 'booking payments – e-mail preview');
+  await dialog.getByTestId('payment-preview-close').click();
+  await expect(dialog).toHaveCount(0);
+  await first.getByTestId('payment-email-view-reminder').click();
+  // The preview is in the guest's language (Demo B writes Slovak), so check the type and the booking
+  // number (a reminder's subject names the booking, not the payment).
+  await expect(dialog).toHaveAttribute('data-type', 'reminder');
+  await expect(dialog.getByTestId('payment-preview-subject')).toContainText(tb.bookingNumber, { timeout: 20_000 });
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  const { data } = await db.from('booking_payments').select('reminder_count').eq('booking_id', tb.bookingId).eq('kind', 'first').single();
+  expect(data?.reminder_count ?? 0).toBeLessThanOrEqual(1); // the earlier test's one reminder; the preview sent none
+});
+
+// Kevin 2026-12-29: the tax invoice says why it's there; upload and "I sent it myself" are a choice;
+// the upload asks whether to e-mail the guest (ticked by default) and says what happened.
+test('booking page: tax invoice explains itself, and e-mailing the uploaded PDF is a tick', async ({ page }) => {
+  // A guest address so the tick shows (Resend's test inbox; the tick is turned off, so nothing is sent).
+  expect((await db.from('bookings').update({ customer_email: 'delivered@resend.dev' }).eq('id', tb.bookingId).eq('company_id', DEMO_COMPANY_ID)).error).toBeNull();
+  await page.goto(`/${LOCALE}/staff/bookings/${tb.bookingId}`);
+  const box = page.getByTestId('booking-payments');
+  const cash = box.locator('[data-testid="payment-row"][data-kind="custom"]');
+  await expect(cash).toHaveCount(1, { timeout: 30_000 });
+  await cash.getByTestId('payment-received').click();
+  await box.getByTestId('payment-save').click();
+  await expect(cash).toHaveAttribute('data-status', 'paid', { timeout: 20_000 });
+  // The payment confirmation e-mail went automatically when it was marked received.
+  const thanks = cash.getByTestId('payment-email-received');
+  await expect(thanks).toHaveAttribute('data-state', 'auto');
+  await expect(thanks.getByTestId('email-kind')).toHaveText('Sent automatically');
+  await thanks.getByTestId('payment-email-view-received').click();
+  // The preview is in the guest's language (Demo B guests are Slovak).
+  await expect(page.getByTestId('payment-preview-dialog')).toHaveAttribute('data-type', 'received');
+  await expect(page.getByTestId('payment-preview-dialog').getByTestId('payment-preview-subject')).toContainText(/Payment received|Platba prijatá/, { timeout: 20_000 });
+  await page.getByTestId('payment-preview-close').click();
+
+  const inv = cash.getByTestId('payment-invoice');
+  await expect(inv.getByTestId('payment-invoice-why')).toContainText("CamperFlow doesn't issue it");
+  await expect(inv.getByTestId('payment-invoice-sent')).toHaveText('I sent it myself');
+  await inv.getByTestId('payment-invoice-input').setInputFiles({ name: 'invoice-e2e.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') });
+  const panel = inv.getByTestId('payment-invoice-panel');
+  await expect(panel.getByTestId('payment-invoice-file')).toContainText('invoice-e2e.pdf');
+  const tick = panel.getByTestId('payment-invoice-email');
+  await expect(tick).toBeChecked(); // on by default
+  await expect(panel).toContainText('delivered@resend.dev');
+  await fitsWidth(page, panel.locator('label, button, span'));
+  await shot(page, cash, 'booking payments – tax invoice upload');
+  await tick.uncheck();
+  await panel.getByTestId('payment-invoice-save').click();
+  await expect(box.getByTestId('payments-msg')).toHaveText('Tax invoice saved with the booking (not e-mailed).', { timeout: 20_000 });
+  const { data } = await db.from('booking_payments').select('invoice_status, invoice_path').eq('booking_id', tb.bookingId).eq('kind', 'custom').single();
+  expect(data?.invoice_status).toBe('sent');
+  expect(data?.invoice_path).toContain('tax-invoice-');
+  await expect(cash.getByTestId('payment-invoice')).toHaveCount(0);
+  // The e-mail list says it was saved and not e-mailed, with the PDF.
+  const line = cash.getByTestId('payment-email-invoice');
+  await expect(line).toHaveAttribute('data-state', 'saved');
+  await expect(line).toContainText('not e-mailed');
+  await expect(line.getByTestId('payment-invoice-pdf')).toBeVisible();
+  await expect(line.getByTestId('payment-email-view-invoice')).toHaveCount(0);
+  if (data?.invoice_path) await db.storage.from('booking-documents').remove([data.invoice_path as string]);
 });
 
 // ── Guest page ──────────────────────────────────────────────────────────────

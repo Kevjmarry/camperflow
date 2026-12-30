@@ -13,10 +13,12 @@ import IdPhotoRetentionSection from "@/components/staff/IdPhotoRetentionSection"
 import PaymentSettings from "@/components/staff/company/PaymentSettings";
 import InstantBookingSettings from "@/components/staff/company/InstantBookingSettings";
 import DataExportSection from "@/components/staff/company/DataExportSection";
+import SupportAccessSection from "@/components/staff/company/SupportAccessSection";
 import ErrorAlertTest from "@/components/staff/ErrorAlertTest";
 import { SaveRegistryProvider, type SaveRegistry, type SectionSave } from "@/components/staff/company/SaveRegistry";
 import LocationsSettings from "@/components/staff/LocationsSettings";
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
@@ -69,6 +71,7 @@ export default function CompanySettingsPage() {
   const supabase = createClient();
   const { company, loading: themeLoading, refreshCompany } = useTheme();
   const t = useTranslations("staffCompany");
+  const tHint = useTranslations('hints');
 
   // ── Company form ───────────────────────────────────────────────────────────
 
@@ -949,7 +952,7 @@ export default function CompanySettingsPage() {
                 {dirty ? (
                   <>
                     <span data-testid="company-unsaved" style={{ fontSize: "14px", fontWeight: 600, color: "rgb(var(--brand))" }}>{t("unsaved")}</span>
-                    <button type="button" className="btn btn-secondary" onClick={() => { skipLeaveWarning.current = true; window.location.reload(); }} data-testid="company-discard">{t("discard")}</button>
+                    <button type="button" className="btn btn-secondary" onClick={() => { skipLeaveWarning.current = true; window.location.reload(); }} data-testid="company-discard" {...hint(tHint('companyDiscard'))}>{t("discard")}</button>
                   </>
                 ) : (
                   <span style={{ fontSize: "13px", color: "rgb(var(--muted))" }}>{t("saveAllHint")}</span>
@@ -965,6 +968,8 @@ export default function CompanySettingsPage() {
           {isRealAdmin && (
             <div id="recovery" data-tab="advanced" style={tabStyle('advanced')}>
               {/* Export my data (165): company admins only; the component checks the role itself */}
+              {/* Support access (232): "Let CamperFlow set up my account" (own admins only) */}
+              {company?.id && <SupportAccessSection companyId={company.id} />}
               {company?.id && <DataExportSection companyId={company.id} />}
               <ErrorAlertTest />
               <h2 style={{ fontSize: "20px", marginBottom: "var(--space-2)", color: "rgb(var(--text))" }}>
@@ -985,7 +990,7 @@ export default function CompanySettingsPage() {
                 <p style={{ fontSize: "14px", color: "rgb(var(--muted))", marginBottom: "var(--space-4)", lineHeight: "1.5" }}>
                   {t("systemRecovery.backlogReview.description")}
                 </p>
-                <button
+                <button {...hint(tHint('backlogOpen'))}
                   type="button"
                   onClick={openBacklogReview}
                   style={{
@@ -1217,7 +1222,7 @@ export default function CompanySettingsPage() {
               </button>
               {!backlogResult && backlogBookings.length > 0 &&
                Object.values(backlogDecisions).some((a) => a !== 'skip') && (
-                <button
+                <button {...hint(tHint('backlogApply'))}
                   type="button"
                   onClick={executeBacklogReview}
                   disabled={backlogExecuting || backlogReason.trim().length < 10}

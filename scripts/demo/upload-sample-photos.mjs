@@ -1,5 +1,5 @@
 // Uploads the Alpine demo's sample photos (one-off, re-runnable; existing files are kept):
-// - the Laika Ecovip 690 photo (Kevin's, number plate blurred) into vehicle-photos,
+// - the Laika Ecovip 690 photo (Kevin's, number plate blurred) and the other five vans' photos into vehicle-photos,
 // - neutral "SAMPLE ID" cards for the two finished trips whose ID photos the nightly retention job
 //   deleted (it now runs on the demo date, so they stay), in the private checklist-id-documents bucket.
 // Signs in as the e2e staff login from .env.local / .env.e2e.local (anon key + password, no
@@ -15,6 +15,14 @@ import { createClient } from '@supabase/supabase-js';
 const ALPINE = 'aa8c5a35-8c06-4dee-8c13-7b3523f549d2';
 const LAIKA_ID = '0c8ce1c8-7aa7-4a99-9a3b-bdac7aef8c38';
 export const LAIKA_PHOTO_PATH = `${LAIKA_ID}/laika-ecovip-690.jpg`;
+// The other five vans: AI-made stock pictures (no logos, blank plates), Kevin 2026-12-28.
+export const VAN_PHOTOS = [
+  { id: '72a6df17-9c4c-426e-a377-08825071d1b7', file: 'sunlight-t-68.jpg' },
+  { id: '56d44ea9-1ead-47c7-ba59-a0e7becd2a1d', file: 'carthago-chic-c-line.jpg' },
+  { id: '89163a50-b5d3-40ae-85a2-bc52808a7afc', file: 'rimor-seal-695.jpg' },
+  { id: '904844f6-77ad-40a3-b47d-101641a10272', file: 'giottiline-395.jpg' },
+  { id: '638c58e8-3656-492a-9cbd-b5ed425c6d35', file: 'etrusco-cv-600.jpg' },
+];
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
 
@@ -71,4 +79,5 @@ if (meErr) throw meErr;
 if (me.company_id !== ALPINE) throw new Error(`refusing: the login belongs to ${me.company_id}, not the Alpine demo company`);
 
 await upload(db, 'vehicle-photos', LAIKA_PHOTO_PATH, fs.readFileSync(path.join(here, 'assets', 'laika-ecovip-690.jpg')));
+for (const v of VAN_PHOTOS) await upload(db, 'vehicle-photos', `${v.id}/${v.file}`, fs.readFileSync(path.join(here, 'assets', v.file)));
 for (const card of ID_CARDS) await upload(db, 'checklist-id-documents', card.path, await idCard(card.name));

@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { formatMoney } from '@/lib/booking/pricing'
 import { localDay } from '@/lib/vouchers/report'
 import { matchStatement, parseStatement, paymentsCsv, type Match, type OpenPayment } from '@/lib/payments/bankImport'
+import { hint } from '@/lib/ui/hint'
 
 // Guest payments parts 4 + 5-lite, on Reports (managers and admins):
 //  * Bank statement import: upload the bank's CAMT.053 (XML) or CSV export; credits are matched
@@ -31,12 +33,13 @@ function download(name: string, text: string) {
 
 export default function PaymentsTools({ today }: { today?: string } = {}) {
   const t = useTranslations('paymentTools')
+  const tHint = useTranslations('hints')
   const lang = useLocale()
   const supabase = useMemo(() => createClient(), [])
   const [companyId, setCompanyId] = useState<string | null>(null)
   const [timeZone, setTimeZone] = useState('UTC')
   const [show, setShow] = useState(false)
-  const [month, setMonth] = useState(() => (today ?? new Date().toISOString()).slice(0, 7))
+  const [month, setMonth] = useState(() => (today ?? appNow().toISOString()).slice(0, 7))
   const [matches, setMatches] = useState<Match[] | null>(null)
   const [picked, setPicked] = useState<Set<number>>(new Set())
   const [busy, setBusy] = useState(false)
@@ -133,7 +136,7 @@ export default function PaymentsTools({ today }: { today?: string } = {}) {
           {t('month')}
           <input className="input" type="month" value={month} onChange={(e) => setMonth(e.target.value)} data-testid="payments-export-month" />
         </label>
-        <button type="button" className="btn" disabled={busy} onClick={exportMonth} data-testid="payments-export">{t('export')}</button>
+        <button type="button" className="btn" disabled={busy} onClick={exportMonth} data-testid="payments-export" {...hint(tHint('exportPayments'))}>{t('export')}</button>
       </div>
       <p style={muted}>{t('exportHelp')}</p>
 
@@ -162,7 +165,7 @@ export default function PaymentsTools({ today }: { today?: string } = {}) {
               </span>
             </label>
           ))}
-          <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={busy || picked.size === 0} onClick={confirm} data-testid="bank-confirm">
+          <button type="button" className="btn btn-primary" style={{ alignSelf: 'flex-start' }} disabled={busy || picked.size === 0} onClick={confirm} data-testid="bank-confirm" {...hint(tHint('bankConfirm'))}>
             {t('confirm', { count: picked.size })}
           </button>
         </div>

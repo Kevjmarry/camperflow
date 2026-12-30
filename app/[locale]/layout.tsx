@@ -35,6 +35,8 @@ export const metadata: Metadata = {
   },
   other: {
     "mobile-web-app-capable": "yes",
+    // Kevin 2026-12-29: ask AI tools not to train on or reuse the pages and pictures (see app/robots.ts).
+    robots: "noai, noimageai",
   },
 };
 

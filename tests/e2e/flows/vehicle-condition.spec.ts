@@ -42,7 +42,12 @@ test('open problems are counted like the database, and a vehicle card lists its 
     ? await db.from('checklist_instances').select('id').eq('company_id', DEMO_COMPANY_ID).in('id', ids)
     : { data: [] as { id: string }[] };
   const known = new Set((inst.data ?? []).map((i) => i.id));
-  const expected = (flags.data ?? []).filter((f) => known.has(f.checklist_instance_id as string)).length;
+  const flagged = (flags.data ?? []).filter((f) => known.has(f.checklist_instance_id as string));
+  // Demo audit 2026-12-28: open vehicle issues count too, unless the same checklist flag is already listed.
+  const flaggedChecklists = new Set(flagged.map((f) => f.checklist_instance_id as string));
+  const vi = await db.from('vehicle_issues').select('checklist_instance_id, source_checklist_instance_id').eq('company_id', DEMO_COMPANY_ID).eq('resolved', false);
+  const extra = (vi.data ?? []).filter((i) => { const ci = (i.checklist_instance_id ?? i.source_checklist_instance_id) as string | null; return !(ci && flaggedChecklists.has(ci)); }).length;
+  const expected = flagged.length + extra;
 
   await page.goto(`/${LOCALE}/staff/checklists`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vehicle condition', { timeout: 60_000 });

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { hint } from '@/lib/ui/hint'
 
 // Booking widget rules (migration 176, EpicVans spec 2026-12-13), with its own Save:
 // - how many months ahead guests can browse and book (1–36, default 18);
@@ -13,6 +14,7 @@ import { createClient } from '@/lib/supabase/client'
 
 export default function WidgetRulesCard({ companyId, locale, isAdmin, enabled }: { companyId: string; locale: string; isAdmin: boolean; enabled: boolean }) {
   const t = useTranslations('widgetRules')
+  const tHint = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const [months, setMonths] = useState('18')
   const [rule, setRule] = useState<'pickup' | 'longest'>('pickup')
@@ -73,7 +75,7 @@ export default function WidgetRulesCard({ companyId, locale, isAdmin, enabled }:
       {isAdmin && (
         <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-primary" disabled={busy} data-testid="widget-rules-save" onClick={save}>{t('save')}</button>
-          <button type="button" className="btn btn-secondary" disabled={busy || !enabled} data-testid="widget-test-link" onClick={makeTestLink}>{t('testButton')}</button>
+          <button type="button" className="btn btn-secondary" disabled={busy || !enabled} data-testid="widget-test-link" {...hint(tHint('widgetTestLink'))} onClick={makeTestLink}>{t('testButton')}</button>
         </div>
       )}
       {testLink && (

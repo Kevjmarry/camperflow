@@ -7,6 +7,8 @@ import OperationsInvoiceReminders from '@/components/staff/operations/Operations
 import OperationsNextUp from '@/components/staff/operations/OperationsNextUp'
 import OperationsOnRentNow from '@/components/staff/operations/OperationsOnRentNow'
 import OperationsMissedHandovers from '@/components/staff/operations/OperationsMissedHandovers'
+import OperationsTodo from '@/components/staff/operations/OperationsTodo'
+import { getOpsTodo } from '@/lib/staff/operations/getOpsTodo'
 import { getOpsMissedHandovers } from '@/lib/staff/operations/getOpsMissedHandovers'
 import { getOpsPickupsToday } from '@/lib/staff/operations/getOpsPickupsToday'
 import { getOpsUpcomingPickups } from '@/lib/staff/operations/getOpsUpcomingPickups'
@@ -88,6 +90,7 @@ export default async function OperationsPage({
     { name: 'getOpsOnRentNow',         fn: getOpsOnRentNow },
     { name: 'getOpsBookingTimeline',   fn: getOpsBookingTimeline },
     { name: 'getOpsMissedHandovers',   fn: getOpsMissedHandovers },
+    { name: 'getOpsTodo',              fn: getOpsTodo },
   ] as const
   const [settled, whatsappTemplates, setupProgress] = await Promise.all([
     Promise.allSettled(loaders.map((l) => l.fn())),
@@ -110,6 +113,7 @@ export default async function OperationsPage({
     onRentNow,
     timelineData,
     missedHandovers,
+    todoItems,
   ] = settled.map((r) => (r as PromiseFulfilledResult<unknown>).value) as [
     Awaited<ReturnType<typeof getOpsPickupsToday>>,
     Awaited<ReturnType<typeof getOpsUpcomingPickups>>,
@@ -119,6 +123,7 @@ export default async function OperationsPage({
     Awaited<ReturnType<typeof getOpsOnRentNow>>,
     Awaited<ReturnType<typeof getOpsBookingTimeline>>,
     Awaited<ReturnType<typeof getOpsMissedHandovers>>,
+    Awaited<ReturnType<typeof getOpsTodo>>,
   ]
   const upcomingReturns: OpsUpcomingReturn[] = upcomingReturnsResult.rows
   const returnsTimezone: string = upcomingReturnsResult.companyTimezone
@@ -423,6 +428,7 @@ export default async function OperationsPage({
             {/* Mobile: this div IS the card. Desktop: transparent passthrough. */}
             <div className="surface page-surface ops-inner-card">
               <OpsTileOrder companyId={timelineData.companyId} tiles={[
+                { id: 'ops-section-todo', label: t('arrange.tiles.todo') },
                 { id: 'ops-section-timeline', label: t('arrange.tiles.timeline') },
                 { id: 'ops-section-missed-handovers', label: t('arrange.tiles.missed') },
                 { id: 'ops-section-attention', label: t('arrange.tiles.attention') },
@@ -430,6 +436,9 @@ export default async function OperationsPage({
                 { id: 'ops-section-reminders', label: t('arrange.tiles.reminders') },
                 { id: 'ops-section-on-rent', label: t('arrange.tiles.onRent') },
               ]}>
+                <div id="ops-section-todo">
+                  <OperationsTodo items={todoItems} />
+                </div>
                 {missedHandovers.length > 0 && (
                   <div id="ops-section-missed-handovers">
                     <OperationsMissedHandovers rows={missedHandovers} companyTimezone={timelineData.companyTimezone} />

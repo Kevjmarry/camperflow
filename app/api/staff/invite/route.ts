@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createServerClient } from '@/lib/supabase/server'
+import { isSupportSession } from '@/lib/staff/supportGuard'
 
 export async function POST(request: NextRequest) {
   try {
@@ -42,6 +43,9 @@ export async function POST(request: NextRequest) {
 
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+    if (await isSupportSession(supabase, user.id)) {
+      return NextResponse.json({ error: 'support_not_allowed' }, { status: 403 })
     }
 
     // Get caller's profile to check permissions

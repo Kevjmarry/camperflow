@@ -64,8 +64,9 @@ test('anon may read only the guest-needed settings columns', async () => {
     .select('pickup_time, dropoff_time, map_link, driver_min_licence_years, deposit_amount, booking_currency, deposit_return_days, deposit_return_working_days, faq_url')
     .eq('id', DEMO_COMPANY_ID).maybeSingle();
   expect(ok.error).toBeNull();
+  // 231: the company address is no longer public (guest pages read it with the booking token).
   const addr = await anon.from('companies').select('address').eq('id', DEMO_COMPANY_ID).maybeSingle();
-  expect(addr.error).toBeNull();
+  expect(addr.error).not.toBeNull();
   const denied = await anon.from('company_settings').select('mileage_extra_km_price').eq('id', DEMO_COMPANY_ID).maybeSingle();
   expect(denied.error).not.toBeNull();
 });

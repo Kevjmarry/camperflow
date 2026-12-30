@@ -44,6 +44,7 @@ export default function OperationsDemoControls() {
   const [tourOpen, setTourOpen] = useState(false)
   const tourRef = useRef<HTMLDivElement>(null)
   const [screenshotMode, setScreenshotMode] = useState(false)
+  useEffect(() => { try { if (sessionStorage.getItem('cf-screenshot-mode') === '1') setScreenshotMode(true) } catch { /* ignore */ } }, [])
   const [resetting, setResetting] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [restored, setRestored] = useState(false)
@@ -54,6 +55,8 @@ export default function OperationsDemoControls() {
 
   useEffect(() => {
     document.body.classList.toggle('demo-screenshot-mode', screenshotMode)
+    // Kept for this tab across reloads (demo audit 2026-12-28: it switched off when Operations reloaded).
+    try { if (screenshotMode) sessionStorage.setItem('cf-screenshot-mode', '1'); else sessionStorage.removeItem('cf-screenshot-mode') } catch { /* ignore */ }
     return () => { document.body.classList.remove('demo-screenshot-mode') }
   }, [screenshotMode])
 

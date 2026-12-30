@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 // Contacts cleanup (migration 179), managers only: merge a duplicate into the right client
 // (merge_customers moves the bookings, fills empty fields, then deletes the duplicate) or delete a
@@ -18,6 +19,7 @@ export default function MergeDeleteClient({ locale, companyId, customerId, name,
   locale: string; companyId: string; customerId: string; name: string; bookings: number
 }) {
   const t = useTranslations('staffCustomerDetail.profile.merge')
+  const tHint = useTranslations('hints')
   const [confirmDialog, askConfirm] = useConfirm()
   const router = useRouter()
   const supabase = useMemo(() => createClient(), [])
@@ -87,7 +89,7 @@ export default function MergeDeleteClient({ locale, companyId, customerId, name,
           <p data-testid="customer-merge-into" data-id={into.id} style={{ margin: 0, fontSize: 14 }}>
             {t('willMerge', { from: name, into: clean(into.full_name) || '—', n: bookings })}
           </p>
-          <button type="button" className="btn btn-primary" data-testid="customer-merge-go" disabled={busy} onClick={merge} style={{ alignSelf: 'flex-start' }}>
+          <button type="button" className="btn btn-primary" data-testid="customer-merge-go" {...hint(tHint('customerMerge'))} disabled={busy} onClick={merge} style={{ alignSelf: 'flex-start' }}>
             {t('button')}
           </button>
         </div>
@@ -96,7 +98,7 @@ export default function MergeDeleteClient({ locale, companyId, customerId, name,
       {bookings > 0 ? (
         <p data-testid="customer-delete-blocked" style={muted}>{t('deleteHasBookings', { n: bookings })}</p>
       ) : (
-        <button type="button" className="btn btn-secondary" data-testid="customer-delete" disabled={busy} onClick={remove}
+        <button type="button" className="btn btn-secondary" data-testid="customer-delete" {...hint(tHint('customerDelete'))} disabled={busy} onClick={remove}
           style={{ alignSelf: 'flex-start', color: 'rgb(var(--danger))', borderColor: 'rgb(var(--danger) / 0.5)' }}>
           {t('delete')}
         </button>

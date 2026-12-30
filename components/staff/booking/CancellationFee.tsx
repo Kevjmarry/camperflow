@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { loadEarnings, BOOKING_TOTAL_CHANGED } from '@/lib/finance/bookingTotal'
@@ -44,7 +45,7 @@ export default function CancellationFee({ bookingId, companyId }: { bookingId: s
         currency: String((s as { booking_currency?: string } | null)?.booking_currency ?? 'EUR'),
         total: row?.amount ?? null,
         feesAndPackages: round2(((lines ?? []) as { amount: unknown }[]).reduce((a, l) => a + Number(l.amount ?? 0), 0)),
-        today: earnings?.today ?? new Date().toISOString().slice(0, 10),
+        today: earnings?.today ?? appNow().toISOString().slice(0, 10),
         pickupDate: row?.pickupDate ?? null,
         paid: round2(Math.max(0, paid)),
       })

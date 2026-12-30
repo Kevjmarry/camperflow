@@ -322,6 +322,7 @@ test('the booking page shows reserved equipment; staff swap a unit and see short
   await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });
   const card = page.getByTestId('booking-extras');
   await expect(card).toHaveAttribute('data-state', 'ready', { timeout: 30_000 });
+  await openExtras(page, card);
   const hold = card.locator(`[data-testid="bx-hold"][data-extra="${extraT}"]`);
   await expect(hold).toHaveCount(1);
   const before = await hold.getAttribute('data-unit');
@@ -332,6 +333,8 @@ test('the booking page shows reserved equipment; staff swap a unit and see short
 
   // Asking for more units than exist: the card lists the shortage.
   await card.getByTestId('bx-edit').locator('summary').click();
+  // The editor lists only the booking's extras; others come from the picker.
+  if (!(await card.getByTestId(`bx-extra-${extraT}`).isVisible())) await card.getByTestId('bx-add-extra').selectOption(extraT);
   await card.getByTestId(`bx-extra-${extraT}`).fill('3');
   await card.getByTestId('bx-save').click();
   await expect(card.locator(`[data-testid="bx-short-item"][data-extra="${extraT}"]`)).toHaveAttribute('data-reason', 'no_stock');
@@ -355,3 +358,12 @@ test('the widget marks equipment that is unavailable for the dates', async ({ pa
   // extraC is free on these dates.
   await expect(page.getByTestId(`extra-row-${extraC}`)).toHaveAttribute('data-full', 'false');
 });
+
+/** Extras & packages is closed while payments are still being taken (Kevin 2026-12-29): open it. */
+async function openExtras(page: import('@playwright/test').Page, card: import('@playwright/test').Locator) {
+  await expect(page.getByTestId('booking-steps')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 }).catch(() => {});
+  await expect(async () => {
+    if (await card.getAttribute('data-open') !== 'true') await card.getByTestId('bx-toggle').click();
+    await expect(card).toHaveAttribute('data-open', 'true', { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+}

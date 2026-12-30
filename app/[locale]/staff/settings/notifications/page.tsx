@@ -13,6 +13,7 @@ import {
   type Audience, type NotificationGroup, type NotificationType,
 } from '@/lib/notifications/types'
 import { currentSubscription, disablePush, enablePush, pushSupport, type PushSupport } from '@/lib/notifications/pushClient'
+import { hint } from '@/lib/ui/hint'
 
 // Push notifications PR 1: "My notifications".
 //   This device:  turn push on/off for this browser or phone, send a test.
@@ -39,6 +40,7 @@ const rowsKey = (r: Record<string, CompanyRow>) => JSON.stringify(NOTIFICATION_T
 
 export default function NotificationSettingsPage() {
   const t = useTranslations('staffNotifications')
+  const tHint = useTranslations('hints')
   const params = useParams()
   const locale = (params.locale as string) || 'en'
   const router = useRouter()
@@ -262,11 +264,11 @@ export default function NotificationSettingsPage() {
                 <div style={row}>
                   {deviceOn ? (
                     <>
-                      <button type="button" className="btn btn-secondary" data-testid="push-disable" disabled={busy} onClick={turnOff}>{t('device.turnOff')}</button>
-                      <button type="button" className="btn btn-secondary" data-testid="push-test" disabled={busy} onClick={sendTest}>{t('device.test')}</button>
+                      <button type="button" className="btn btn-secondary" data-testid="push-disable" {...hint(tHint('pushOff'))} disabled={busy} onClick={turnOff}>{t('device.turnOff')}</button>
+                      <button type="button" className="btn btn-secondary" data-testid="push-test" {...hint(tHint('pushTest'))} disabled={busy} onClick={sendTest}>{t('device.test')}</button>
                     </>
                   ) : (
-                    <button type="button" className="btn btn-primary" data-testid="push-enable" disabled={busy} onClick={turnOn}>{t('device.turnOn')}</button>
+                    <button type="button" className="btn btn-primary" data-testid="push-enable" {...hint(tHint('pushOn'))} disabled={busy} onClick={turnOn}>{t('device.turnOn')}</button>
                   )}
                 </div>
               )}

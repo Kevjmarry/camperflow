@@ -85,6 +85,12 @@
       "settingUp": "Wird eingerichtet…",
       "success": "Konto eingerichtet! Du wirst zur Anmeldung weitergeleitet…",
       "unexpected": "Ein unerwarteter Fehler ist aufgetreten."
+    },
+    "confirm": {
+      "ok": "Ihre E-Mail ist bestätigt. Melden Sie sich mit Ihrem neuen Konto an.",
+      "failed": "Dieser Bestätigungslink hat nicht funktioniert: Er wurde vielleicht schon verwendet oder ist abgelaufen. Versuchen Sie sich anzumelden; heißt es, die E-Mail sei nicht bestätigt, registrieren Sie sich erneut.",
+      "otherSignedIn": "Auf diesem Gerät ist noch ein anderes Konto angemeldet ({email}).",
+      "signOut": "Abmelden"
     }
   },
   "signup": {
@@ -119,6 +125,10 @@
       "passwordTooShort": "Das Passwort muss mindestens 8 Zeichen lang sein.",
       "emailTaken": "Diese E-Mail ist bereits registriert. Melde dich stattdessen an.",
       "rateLimited": "Zu viele Registrierungsversuche. Bitte warte ein paar Minuten und versuche es erneut."
+    },
+    "setupHelp": {
+      "label": "CamperFlow mein Konto einrichten lassen",
+      "help": "Unser kostenloser Einrichtungsservice: Der CamperFlow-Support darf ab Ihrer ersten Anmeldung 7 Tage lang in Ihrem Konto Ihre Fahrzeuge, Preise und Dokumente anlegen. Sie können das jederzeit in den Firmeneinstellungen ausschalten."
     }
   },
   "pageContainer": {
@@ -159,7 +169,8 @@
     "loginEmailHint": "Mit einer gemeinsamen Adresse registriert?",
     "changeLoginEmail": "Meine Anmelde-E-Mail ändern",
     "availabilityHint": "Freie Zeiten und Verfügbarkeit des Teams:",
-    "availabilityLink": "Verfügbarkeit des Teams"
+    "availabilityLink": "Verfügbarkeit des Teams",
+    "supportBadge": "CamperFlow-Support"
   },
   "vehicleDetail": {
     "notFound": {
@@ -626,7 +637,8 @@
         "guests": "{count} Personen",
         "pets": "Haustier",
         "airportPickup": "Flughafentransfer",
-        "extraDriver": "Zusatzfahrer"
+        "extraDriver": "Zusatzfahrer",
+        "checkinSent": "Check-in gesendet"
       },
       "nextUp": {
         "nextPickup": "Nächste Abholung",
@@ -922,7 +934,28 @@
           "attention": "Achtung",
           "nextUp": "Nächste Abholung & Rückgabe",
           "reminders": "Erinnerungen",
-          "onRent": "Gerade vermietet"
+          "onRent": "Gerade vermietet",
+          "todo": "Zu erledigen"
+        }
+      },
+      "todo": {
+        "title": "Zu erledigen",
+        "empty": "Nichts wartet auf Sie.",
+        "pickupToday": "Abholung heute",
+        "pickupTomorrow": "Abholung morgen",
+        "pickupIn": "Abholung in {count, plural, one {# Tag} other {# Tagen}}",
+        "daysLate": "{count, plural, one {# Tag überfällig} other {# Tage überfällig}}",
+        "kind": {
+          "late": "Zahlung überfällig: {number}",
+          "contract": "Vertrag nicht unterschrieben",
+          "requests": "{count, plural, one {# neue Buchungsanfrage} other {# neue Buchungsanfragen}}",
+          "balance_held": "Restzahlung wartet: erste Zahlung offen",
+          "first": "Erste Zahlung anfordern",
+          "balance": "Restzahlung anfordern",
+          "deposit": "Kaution anfordern",
+          "checkin": "Online-Check-in prüfen",
+          "invoice": "Steuerrechnung senden: {number}",
+          "refund": "Kaution zurückzahlen: {number}"
         }
       }
     },
@@ -1281,7 +1314,8 @@
       "lockedTitle": "Braucht ein Zusatzmodul",
       "lockedHelp": "Diese Schritte erscheinen, sobald ihr Zusatzmodul an ist.",
       "lockedReason": "Teil von {addon}. Schalten Sie es unter Ihr Tarif ein, um dies einzurichten.",
-      "lockedOpen": "Ihr Tarif ansehen"
+      "lockedOpen": "Ihr Tarif ansehen",
+      "callLink": "Gehen Sie das in einem Gespräch durch? Checkliste für das Einrichtungsgespräch öffnen"
     },
     "bookingBlockWarning": {
       "message": "Dieses Fahrzeug ist vom {from} bis {to} geschlossen oder gesperrt ({reason}). Sie können trotzdem speichern, wenn Sie das möchten.",
@@ -4201,7 +4235,7 @@
     },
     "decline": {
       "reason": "Grund (optional, wird an den Gast gesendet)",
-      "button": "Ablehnen",
+      "button": "Anfrage ablehnen",
       "confirmPrompt": "Anfrage von {name} ablehnen? Der Gast erhält eine E-Mail.",
       "done": "Abgelehnt – die Daten sind wieder frei und der Gast wurde benachrichtigt.",
       "doneNoEmail": "Abgelehnt – die Termine sind wieder frei. Der Gast hat keine E-Mail erhalten (in Gästenachrichten ausgeschaltet): bitte informieren Sie ihn selbst."
@@ -4327,14 +4361,16 @@
       "own_invoice": "Es wurde keine Zahlungsaufforderung erstellt: „Wir senden eigene Rechnungen“ ist eingeschaltet (Firmeneinstellungen → Zahlungen → Gastzahlungen).",
       "no_price": "Es wurde keine Zahlungsaufforderung erstellt: Die Buchung hat keinen Preis. Tragen Sie den Preis in der Buchung ein und fordern Sie dort die erste Zahlung an.",
       "failed": "Die erste Zahlungsaufforderung konnte nicht erstellt werden. Erstellen Sie sie in der Buchung (Zahlungen).",
-      "not_emailed": "Die erste Zahlungsaufforderung wurde erstellt, aber nicht per E-Mail gesendet (die E-Mail zur Zahlungsaufforderung ist ausgeschaltet oder es gibt keine Gast-E-Mail)."
+      "not_emailed": "Die erste Zahlungsaufforderung wurde erstellt, aber nicht per E-Mail gesendet (die E-Mail zur Zahlungsaufforderung ist ausgeschaltet oder es gibt keine Gast-E-Mail).",
+      "sent": "Die erste Zahlungsanforderung wurde dem Gast per E-Mail gesendet."
     },
     "hold": {
       "label": "Daten reservieren für",
       "help": "Neue Anfragen blockieren den Van so lange, dann verfallen sie.",
       "saved": "Gespeichert.",
       "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
-    }
+    },
+    "actionsTitle": "Diese Anfrage annehmen oder ablehnen"
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -5298,6 +5334,7 @@
     "card": {
       "title": "Mietvertrag",
       "none": "Noch nicht unterschrieben",
+      "noneClosed": "Für diese Miete wurde kein Vertrag unterschrieben.",
       "draft": "Begonnen – noch nicht unterschrieben",
       "signed": "Unterschrieben {at}",
       "sign": "Auf dem Tablet unterschreiben",
@@ -5431,7 +5468,8 @@
       "change": "Geändert: {name}",
       "remove": "Entfernt: {name}",
       "override": "Preis geändert: {name}",
-      "override_removed": "Preisänderung entfernt: {name}"
+      "override_removed": "Preisänderung entfernt: {name}",
+      "start": "Buchung begann mit: {names}"
     },
     "errors": {
       "generic": "Etwas ist schiefgelaufen. Bitte erneut versuchen.",
@@ -5475,20 +5513,25 @@
       "conflicts": "{extra} ist nicht mit {other} buchbar"
     },
     "approvals": {
-      "title": "Genehmigung nötig",
+      "title": "Extras, die Ihr OK brauchen",
       "status": {
         "pending": "Offen",
         "approved": "Genehmigt",
         "declined": "Abgelehnt"
       },
-      "approve": "Genehmigen",
-      "decline": "Ablehnen",
+      "approve": "Erlauben",
+      "decline": "Nicht erlauben",
       "reason": "Grund (für Mitarbeiter sichtbar)",
       "cancel": "Abbrechen",
       "error": "Die Entscheidung konnte nicht gespeichert werden.",
-      "declinedHint": "Wurde ein abgelehntes Extra bezahlt, entfernen Sie es unter „Extras ändern“."
+      "declinedHint": "Wurde ein abgelehntes Extra bezahlt, entfernen Sie es unter „Extras ändern“.",
+      "declineConfirm": "Nicht erlauben",
+      "onlyExtra": "Das betrifft nur das Extra. Die Anfrage selbst nehmen Sie unten an oder lehnen sie ab."
     },
-    "onRequest": "Auf Anfrage – der Vermieter bestätigt es"
+    "onRequest": "Auf Anfrage – der Vermieter bestätigt es",
+    "addExtra": "Extra oder Gebühr hinzufügen…",
+    "noExtrasYet": "Noch keine Extras bei dieser Buchung.",
+    "itemCount": "{count, plural, =0 {keine Posten} one {# Posten} other {# Posten}}"
   },
   "widgetEmbed": {
     "modeLabel": "Wie es auf Ihrer Website erscheint",
@@ -6323,7 +6366,7 @@
     "cancelRequest": "Aufforderung stornieren",
     "cancelConfirm": "Zahlungsaufforderung {number} stornieren? Der Gast erhält keine E-Mail.",
     "uploadInvoice": "Rechnung hochladen (PDF)",
-    "markInvoiceSent": "Rechnung gesendet",
+    "markInvoiceSent": "Selbst gesendet",
     "markRefundDue": "Kaution zurückzahlen",
     "markRefunded": "Kaution zurückgezahlt",
     "requestFirst": "Zahlungsaufforderung senden",
@@ -6337,7 +6380,7 @@
     "receivedOk": "Als erhalten markiert. Der Gast hat eine Bestätigung bekommen.",
     "reminderSent": "Erinnerung gesendet.",
     "cancelled": "Aufforderung storniert.",
-    "invoiceEmailed": "Rechnung per E-Mail an den Gast gesendet.",
+    "invoiceEmailed": "Rechnung bei der Buchung gespeichert und per E-Mail an den Gast gesendet.",
     "errors": {
       "failed": "Das hat nicht geklappt. Bitte erneut versuchen.",
       "no_permission": "Nur Manager können das.",
@@ -6373,7 +6416,86 @@
     "voucherReleased": "Gutschein freigegeben: Der Betrag ist wieder darauf.",
     "partlyRefunded": "Kaution teilweise zurückgezahlt: {refunded} von {paid}, {kept} einbehalten",
     "refundAmount": "Zurückgezahlter Betrag ({currency})",
-    "refundKmNote": "Abzüglich {amount} für {km} km über dem Limit."
+    "refundKmNote": "Abzüglich {amount} für {km} km über dem Limit.",
+    "confirmTo": "Sie geht an {name} ({email}).",
+    "confirmToNoEmail": "{name} hat keine E-Mail-Adresse, daher wird nichts gesendet.",
+    "theGuest": "Der Gast",
+    "confirmRemind": "Eine Erinnerung zur Zahlung von {number} ({amount}, fällig {due}) senden?",
+    "remindAgain": "Weitere Erinnerung senden",
+    "sentOn": "Per E-Mail gesendet {when}",
+    "notEmailed": "Nicht per E-Mail gesendet",
+    "remindedOn": "{count, plural, one {Erinnerung gesendet {when}} other {# Erinnerungen, zuletzt {when}}}",
+    "withdraw": "Anforderung zurückziehen",
+    "withdrawConfirm": "Zahlungsanforderung {number} ({amount}) zurückziehen? Sie ist dann nicht mehr fällig: Sie verschwindet aus der offenen Summe und von der Gästeseite. Der Gast bekommt keine E-Mail. Sie können später eine neue Anforderung senden.",
+    "confirmFirst": "Die Zahlungsanforderung per E-Mail senden?",
+    "confirmBalance": "Restzahlung per E-Mail anfordern? Eine Kaution per Überweisung kommt nur dazu, wenn sie bis dahin fällig ist; sonst folgt sie in einer eigenen E-Mail kurz vor der Abholung.",
+    "confirmCustom": "Eine Zahlungsanforderung über {amount} per E-Mail senden?",
+    "invoiceWhy": "Rechnung: Erstellen Sie sie in Ihrer Buchhaltungssoftware (CamperFlow erstellt keine Rechnungen). Laden Sie dann das PDF hier hoch oder tippen Sie auf „Selbst gesendet“, wenn Ihre Software sie dem Gast schon geschickt hat.",
+    "invoiceKept": "Das PDF wird bei dieser Buchung gespeichert.",
+    "invoiceEmailTick": "Per E-Mail an den Gast senden ({email})",
+    "invoiceNoEmail": "Die Buchung hat keine E-Mail-Adresse, das PDF wird nur bei der Buchung gespeichert.",
+    "invoiceSave": "Rechnung speichern",
+    "invoiceCancel": "Abbrechen",
+    "invoiceSavedOnly": "Rechnung bei der Buchung gespeichert (nicht per E-Mail gesendet).",
+    "invoiceNotEmailed": "Rechnung bei der Buchung gespeichert, aber die E-Mail wurde nicht gesendet (die Rechnungs-E-Mail ist ausgeschaltet oder der Versand ist fehlgeschlagen). Senden Sie sie dem Gast selbst.",
+    "invoiceMarkedSent": "Als gesendet markiert. Es wurde nichts per E-Mail gesendet.",
+    "sentAuto": "Automatisch per E-Mail gesendet {when}",
+    "sentWith": "In derselben E-Mail wie {number} gesendet",
+    "notEmailedCash": "Bar: keine E-Mail",
+    "notEmailedNoAddress": "Nicht per E-Mail gesendet: die Buchung hat keine E-Mail-Adresse",
+    "notEmailedOff": "Nicht per E-Mail gesendet: die Zahlungsaufforderungs-E-Mail ist ausgeschaltet (Einstellungen → Gästenachrichten)",
+    "plannedBalance": "Restzahlung: CamperFlow sendet die Aufforderung am Morgen des {date} automatisch per E-Mail an den Gast.",
+    "plannedBalanceDeposit": "Restzahlung + Kaution: CamperFlow sendet die Aufforderung am Morgen des {date} automatisch per E-Mail an den Gast.",
+    "plannedIfPaid": "Nur wenn die Zahlung oben bis dahin bezahlt ist; sonst geht nichts raus und Sie entscheiden.",
+    "plannedNoAddress": "Die Buchung hat noch keine E-Mail-Adresse; tragen Sie bis dahin eine ein.",
+    "plannedEmailOff": "Die Zahlungsaufforderungs-E-Mail ist ausgeschaltet; die Aufforderung wird nur angelegt, nicht gesendet.",
+    "plannedManual": "Restzahlung: bei Ihrer Firma nicht automatisch. Senden Sie sie zur richtigen Zeit mit „Restzahlung anfordern“.",
+    "preview": {
+      "title": {
+        "request": "E-Mail mit der Zahlungsaufforderung",
+        "reminder": "Erinnerungs-E-Mail",
+        "invoice": "E-Mail mit der Rechnung",
+        "received": "E-Mail mit der Zahlungsbestätigung"
+      },
+      "note": {
+        "request": "Was der Gast mit dieser Zahlungsaufforderung bekommt (oder bekommen hat). Von hier wird nichts gesendet.",
+        "reminder": "Was der Gast bekommt, wenn Sie auf Erinnerung senden tippen. Von hier wird nichts gesendet.",
+        "invoice": "Was der Gast mit der Rechnung (PDF) im Anhang bekommen hat. Von hier wird nichts gesendet.",
+        "received": "Was der Gast automatisch bekommen hat, als die Zahlung als erhalten markiert wurde: den erhaltenen Betrag und was noch offen ist. Von hier wird nichts gesendet."
+      },
+      "to": "An:",
+      "noAddress": "keine E-Mail-Adresse in der Buchung",
+      "loading": "Wird geladen…",
+      "failed": "Die E-Mail konnte nicht geladen werden.",
+      "close": "Schließen"
+    },
+    "emails": {
+      "title": "E-Mails an den Gast",
+      "request": "Zahlungsaufforderung",
+      "reminder": "Erinnerung",
+      "invoice": "Rechnung",
+      "emailedOn": "gesendet {when}",
+      "reminderNotYet": "noch keine. CamperFlow sendet nie selbst Erinnerungen: tippen Sie auf Erinnerung senden, wenn die Zahlung überfällig ist",
+      "invoiceEmailed": "per E-Mail gesendet {when}",
+      "invoiceSavedOnly": "gespeichert {when}, nicht per E-Mail gesendet",
+      "invoiceSelf": "von Ihnen selbst gesendet ({when})",
+      "invoiceUnknown": "gespeichert {when}",
+      "view": "Ansehen",
+      "preview": "Vorschau",
+      "pdf": "PDF",
+      "manual": "Senden Sie",
+      "received": "Zahlungsbestätigung",
+      "receivedAuto": "gesendet, als die Zahlung als erhalten markiert wurde ({when})",
+      "receivedOff": "nicht gesendet: die E-Mail „Zahlung erhalten“ ist ausgeschaltet (Einstellungen → Gästenachrichten)",
+      "receivedNoAddress": "nicht gesendet: die Buchung hat keine E-Mail-Adresse",
+      "sentAuto": "Automatisch gesendet",
+      "sentByYou": "Von Ihnen gesendet",
+      "goesAuto": "Geht automatisch",
+      "together": "(eine E-Mail zusammen mit {list})"
+    },
+    "plannedDeposit": "Kaution: CamperFlow sendet die Aufforderung am Morgen des {date} automatisch in einer eigenen E-Mail an den Gast, fällig am {due}.",
+    "plannedDepositIfPaid": "Sie wartet, bis die erste Zahlung bezahlt ist, und geht dann am nächsten Morgen raus.",
+    "plannedDepositManual": "Kaution (fällig am {due}): bei Ihrer Firma nicht automatisch. Senden Sie die Aufforderung selbst, wenn es so weit ist."
   },
   "paymentSettings": {
     "title": "Gastzahlungen",
@@ -7544,7 +7666,9 @@
         }
       }
     },
-    "button": "Tipps"
+    "button": "Tipps",
+    "hintsSwitch": "Schaltflächen-Hinweise",
+    "hintsSwitchHelp": "Fahren Sie über eine Schaltfläche (oder halten Sie sie am Telefon gedrückt), um zu sehen, was sie tut. Für Sie auf allen Geräten gespeichert."
   },
   "occupancyReport": {
     "title": "Auslastung",
@@ -8317,5 +8441,384 @@
       }
     },
     "label": "Suchen"
+  },
+  "bookingSteps": {
+    "title": "Buchungsschritte",
+    "next": "Nächster Schritt",
+    "optional": "optional",
+    "toPayments": "Zu den Zahlungen",
+    "paid": "Bezahlt",
+    "paidOn": "Bezahlt am {date}",
+    "requestedOn": "Angefordert am {date}",
+    "requestedNotEmailed": "Angefordert (nicht per E-Mail)",
+    "notPaid": "noch nicht bezahlt",
+    "partlyPaid": "teilweise bezahlt",
+    "remindedOn": "Erinnerung am {date}",
+    "notRequested": "Noch nicht angefordert",
+    "paymentsOff": "Hier nicht erfasst: Gastzahlungen sind in den Einstellungen aus.",
+    "balanceNotNeeded": "Nicht nötig: Der Gast zahlt alles auf einmal.",
+    "confirmed": {
+      "name": "Bestätigt",
+      "done": "Die Buchung ist bestätigt.",
+      "todo": "Noch nicht bestätigt. Setzen Sie unter Buchung bearbeiten den Status auf Bestätigt.",
+      "action": "Buchung bearbeiten"
+    },
+    "first": {
+      "name": "Erste Zahlung"
+    },
+    "checkin": {
+      "name": "Online-Check-in",
+      "sent": "Der Gast hat den Check-in am {date} gesendet. Vergleichen Sie ihn bei der Übergabe mit Ausweis und Führerschein.",
+      "verified": "Am {date} mit Ausweis und Führerschein geprüft.",
+      "notSent": "Noch nicht gesendet. Er ist optional: Lässt der Gast ihn aus, tragen Sie die Daten bei der Übergabe ein.",
+      "open": "Mieterdaten öffnen",
+      "sendLink": "Check-in-Link senden",
+      "renter": "Mieter",
+      "address": "Adresse",
+      "born": "Geburtsdatum",
+      "idNumber": "Ausweisnummer",
+      "contact": "Telefon / E-Mail",
+      "drivers": "Fahrer",
+      "licence": "Führerschein {number}",
+      "noLicence": "keine Führerscheinnummer",
+      "missing": "nicht angegeben"
+    },
+    "balance": {
+      "name": "Restzahlung"
+    },
+    "deposit": {
+      "name": "Kaution",
+      "none": "Keine Kaution bei dieser Sondervereinbarung.",
+      "atHandover": "Wird bei der Übergabe genommen."
+    },
+    "handover": {
+      "name": "Vertrag + Übergabe",
+      "contractSigned": "Vertrag unterschrieben am {date}",
+      "contractNot": "Vertrag noch nicht unterschrieben",
+      "checklistDone": "Übergabe-Checkliste erledigt",
+      "checklistStarted": "Übergabe-Checkliste begonnen",
+      "checklistNot": "Übergabe-Checkliste nicht begonnen",
+      "openChecklist": "Checklisten öffnen",
+      "openContract": "Vertrag öffnen"
+    },
+    "return": {
+      "name": "Rückgabe",
+      "done": "Das Fahrzeug ist zurück.",
+      "todo": "Noch nicht zurück."
+    }
+  },
+  "support": {
+    "title": "Support",
+    "loading": "Wird geladen…",
+    "intro": "Firmen, die CamperFlow ihr Konto einrichten lassen. Öffnen Sie eine, um darin zu arbeiten; verlassen Sie sie, wenn Sie fertig sind.",
+    "notAgent": "Diese Seite ist nur für den CamperFlow-Support.",
+    "empty": "Gerade hat keine Firma die Einrichtungshilfe eingeschaltet.",
+    "until": "Erlaubt bis {date}",
+    "since": "Kunde seit {date}",
+    "open": "Öffnen",
+    "opening": "Wird geöffnet…",
+    "youAreHere": "Sie sind in dieser Firma",
+    "unsynced": "Einige Änderungen auf diesem Gerät wurden noch nicht gesendet. Warten Sie, bis sie gespeichert sind, und versuchen Sie es dann erneut.",
+    "noAccess": "Diese Firma hat die Einrichtungshilfe ausgeschaltet.",
+    "failed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
+    "banner": {
+      "inside": "Sie sind als CamperFlow-Support in {company}.",
+      "home": "CamperFlow-Support · {name}",
+      "leave": "Verlassen",
+      "open": "Support-Seite"
+    },
+    "settings": {
+      "title": "CamperFlow mein Konto einrichten lassen",
+      "intro": "Unser kostenloser Einrichtungsservice: Solange dies eingeschaltet ist, kann der CamperFlow-Support in Ihrem Konto Ihre Fahrzeuge, Fotos, Saisons, Preise, Extras und Dokumente anlegen. Er erscheint auf Ihrer Team-Seite als „CamperFlow-Support“, und alle Änderungen tragen seinen Namen.",
+      "limits": "Der Zugang gilt 7 Tage; Sie können ihn jederzeit verlängern oder ausschalten. Der Support kann weder die Abrechnung nutzen noch Ihre Daten exportieren oder Mitarbeiter einladen.",
+      "on": "Eingeschaltet bis {date}",
+      "off": "Aus",
+      "turnOn": "Für 7 Tage erlauben",
+      "extend": "Um 7 Tage verlängern",
+      "turnOff": "Ausschalten",
+      "failed": "Das wurde nicht gespeichert. Bitte versuchen Sie es erneut.",
+      "log": {
+        "grant": "Einrichtungshilfe eingeschaltet bis {date}",
+        "extend": "Einrichtungshilfe verlängert bis {date}",
+        "revoke": "Einrichtungshilfe ausgeschaltet",
+        "expire": "Einrichtungshilfe beendet",
+        "open": "{name} (CamperFlow-Support) hat Ihr Konto geöffnet",
+        "leave": "{name} (CamperFlow-Support) hat Ihr Konto verlassen"
+      }
+    },
+    "setup": "Einrichtung {pct} % ({done} von {total})"
+  },
+  "callChecklist": {
+    "title": "Checkliste für das Einrichtungsgespräch",
+    "intro": "Alles, was die Firma braucht, bevor sie Buchungen annimmt. Gehen Sie es mit dem Kunden durch: Tippen Sie auf eine Antwort, um sie zu speichern, oder markieren Sie eine Zeile als gefragt und fügen Sie eine Notiz hinzu.",
+    "progress": "{done} von {total} erledigt",
+    "openPage": "Seite öffnen",
+    "asked": "Gefragt, Kunde antwortet noch",
+    "notePlaceholder": "Notiz (z. B. schickt die Preisliste am Freitag)",
+    "saveFailed": "Das wurde nicht gespeichert. Bitte versuchen Sie es erneut.",
+    "state": {
+      "done": "Erledigt",
+      "missing": "Fehlt",
+      "asked": "Wartet"
+    },
+    "answers": {
+      "noDeposit": "Keine Kaution",
+      "fullUpfront": "Alles bei der Buchung",
+      "percentFirst": "{n} % bei der Buchung, Rest später",
+      "save": "Speichern",
+      "ibanInvalid": "Diese IBAN sieht nicht richtig aus. Bitte prüfen Sie sie."
+    },
+    "lines": {
+      "documents": {
+        "label": "Website, Preisliste und AGB",
+        "ask": "Fragen Sie nach Website, Preisliste und AGB (oder laden Sie sie unter Ihre Dokumente hoch)."
+      },
+      "company": {
+        "label": "Firmendaten",
+        "ask": "Name, Adresse und E-Mail für Gäste und Verträge."
+      },
+      "vehicles": {
+        "label": "Fahrzeuge",
+        "ask": "Welche Fahrzeuge vermieten sie? Legen Sie jedes an."
+      },
+      "photos": {
+        "label": "Fahrzeugfotos",
+        "ask": "Hat jedes Fahrzeug ein Foto? Fragen Sie nach guten Außenaufnahmen."
+      },
+      "seasons": {
+        "label": "Saisons",
+        "ask": "Welche Saisons nutzen sie (Neben-, Zwischen-, Hauptsaison) und wann?"
+      },
+      "prices": {
+        "label": "Preise",
+        "ask": "Preis pro Nacht oder Tag für jedes Fahrzeug und jede Saison."
+      },
+      "minNights": {
+        "label": "Mindestnächte",
+        "ask": "Wie kurz darf eine Miete sein, und ändert sich das je Saison?"
+      },
+      "extras": {
+        "label": "Extras und Gebühren",
+        "ask": "Welche Extras (Fahrräder, Stühle…) und Gebühren (Reinigung, Haustiere…) zu welchen Preisen?"
+      },
+      "pickupTime": {
+        "label": "Abholzeit",
+        "ask": "Ab wann können Gäste das Fahrzeug abholen?"
+      },
+      "returnTime": {
+        "label": "Rückgabezeit",
+        "ask": "Bis wann müssen Gäste das Fahrzeug zurückbringen?"
+      },
+      "deposit": {
+        "label": "Kaution",
+        "ask": "Wie hoch ist die Kaution?"
+      },
+      "paymentSplit": {
+        "label": "Zahlungen",
+        "ask": "Wie zahlen Gäste: einen Teil bei der Buchung und den Rest später, oder alles auf einmal?"
+      },
+      "bank": {
+        "label": "Bankkonto (IBAN)",
+        "ask": "Auf welches Konto sollen Gäste zahlen?"
+      },
+      "sites": {
+        "label": "Abhol- und Rückgabeorte",
+        "ask": "Wo holen Gäste das Fahrzeug ab und geben es zurück? Weitere Standorte?"
+      },
+      "terms": {
+        "label": "AGB",
+        "ask": "Haben sie Mietbedingungen? Veröffentlichen Sie sie unter AGB & Verträge."
+      },
+      "contract": {
+        "label": "Mietvertrag",
+        "ask": "Haben sie einen Vertrag, der bei der Abholung unterschrieben wird?"
+      },
+      "guest": {
+        "label": "Gästeinformationen",
+        "ask": "Kontaktnummer, Notfallnummer und Abholhinweise für Gäste."
+      },
+      "sender": {
+        "label": "E-Mails von der eigenen Adresse",
+        "ask": "Sollen Gäste-E-Mails von ihrer eigenen Adresse kommen (braucht ihre Domain)?"
+      },
+      "widget": {
+        "label": "Buchungs-Widget auf ihrer Website",
+        "ask": "Wer betreut ihre Website? Schicken Sie ihm den Webmaster-Link."
+      }
+    }
+  },
+  "hints": {
+    "received": "Markiert das Geld als erhalten. Ist „Zahlungsbestätigung“ in den Gästenachrichten an, bekommt der Gast eine Dankes-E-Mail.",
+    "remind": "Schickt dem Gast per E-Mail eine Zahlungserinnerung für diese Anforderung, mit den Zahlungsdaten.",
+    "edit": "Betrag, Fälligkeit oder Zahlungsart ändern. Der Gast bekommt keine E-Mail; seine Seite zeigt die neuen Angaben.",
+    "moreTime": "Ein späteres Fälligkeitsdatum. Der Gast bekommt keine E-Mail; seine Seite zeigt das neue Datum.",
+    "withdraw": "Storniert diese Anforderung: Sie verschwindet aus dem offenen Betrag und von der Gastseite. Der Gast bekommt keine E-Mail. Sie können später eine neue senden.",
+    "releaseVoucher": "Nimmt den Gutschein von dieser Buchung. Der Betrag geht zurück auf den Gutschein.",
+    "invoiceSave": "Speichert die Steuerrechnung (PDF) bei der Buchung und schickt sie, wenn angehakt, per E-Mail an den Gast.",
+    "invoiceSent": "Wenn Ihre Buchhaltungssoftware die Rechnung schon verschickt hat. Es wird nichts gesendet.",
+    "refunded": "Hält fest, dass die Kaution zurückgezahlt wurde. Es wird nichts gesendet.",
+    "refundDue": "Markiert die Kaution zur Rückzahlung: Sie steht in „Zu erledigen“ auf Operations, bis Sie die Rückzahlung erfassen.",
+    "requestFirst": "Schickt dem Gast per E-Mail eine Zahlungsanforderung: Betrag, Fälligkeit und Zahlungsweg (Bankdaten und QR-Code).",
+    "requestBalance": "Schickt dem Gast per E-Mail die Restzahlungsanforderung. Eine Kaution per Überweisung kommt nur dazu, wenn sie bis dahin fällig ist; sonst folgt sie in einer eigenen E-Mail kurz vor der Abholung.",
+    "customRequest": "Einen beliebigen Betrag anfordern, z. B. für einen Schaden oder eine Extranacht. Per E-Mail.",
+    "useVoucher": "Zieht einen Gutschein des Gastes vom noch offenen Betrag ab.",
+    "contractEmail": "Schickt den Vertrag als PDF per E-Mail an den Mieter.",
+    "contractVoid": "Storniert diesen Vertrag. Die unterschriebene Fassung bleibt gespeichert, danach können Sie einen neuen unterschreiben.",
+    "contractSign": "Öffnet den Vertrag, damit der Mieter ihn auf diesem Bildschirm liest und unterschreibt.",
+    "contractPrint": "Druckt den Vertrag zum Unterschreiben auf Papier. Danach die unterschriebenen Seiten hochladen.",
+    "contractUpload": "Fotos oder Scan des auf Papier unterschriebenen Vertrags hochladen. Sie werden bei der Buchung gespeichert.",
+    "renterFillIn": "Die Mieterdaten selbst eintragen, z. B. vom Ausweis bei der Abholung.",
+    "renterSendLink": "Schickt dem Gast per E-Mail einen Link, um seine Daten und Fahrer online einzutragen (Online-Check-in).",
+    "renterVerify": "Speichert und markiert die Daten als mit dem Ausweis geprüft. Der Check-in verschwindet aus „Zu erledigen“.",
+    "addonApprove": "Fügt die gewünschten Extras der Buchung und dem Gesamtbetrag hinzu. Der Gast sieht es auf seiner Seite.",
+    "addonDecline": "Lehnt die Anfrage ab. Der Gast sieht Ihren Grund auf seiner Seite.",
+    "requestConfirm": "Legt die Buchung zu diesem Preis an und schickt dem Gast eine E-Mail (außer diese E-Mail ist in den Gästenachrichten ausgeschaltet).",
+    "requestDecline": "Lehnt die Anfrage ab, gibt die Termine frei und schickt dem Gast eine E-Mail (außer diese E-Mail ist in den Gästenachrichten ausgeschaltet).",
+    "agreedSave": "Legt einen festen Gesamtbetrag für diese Buchung statt des berechneten Preises fest.",
+    "agreedClear": "Entfernt den festen Betrag: Der berechnete Preis gilt wieder.",
+    "discountSave": "Zieht diesen Rabatt vom Buchungsbetrag ab.",
+    "discountClear": "Entfernt den Rabatt von dieser Buchung.",
+    "extraPrice": "Den Preis von Extras nur für diese Buchung ändern. Ein Grund ist Pflicht.",
+    "extraPriceRemove": "Zurück zum normalen Preis.",
+    "equipmentAnyway": "Speichert, obwohl der Artikel an diesen Tagen nicht frei ist. Grund angeben.",
+    "copyMessage": "Kopiert die Nachricht zum Einfügen beim Gast (z. B. in WhatsApp). CamperFlow sendet nichts.",
+    "markSent": "Hält fest, dass Sie die Nachricht selbst gesendet haben. CamperFlow sendet nichts.",
+    "copyCode": "Kopiert den Buchungscode. Mit der E-Mail des Gastes öffnet er seine Gastseite.",
+    "copyLink": "Kopiert den persönlichen Link zur Gastseite. Er enthält den geheimen Schlüssel: nur an den Gast senden.",
+    "downloadQr": "Lädt einen QR-Code des Gastseiten-Links herunter, z. B. zum Drucken.",
+    "share": "Öffnet das Teilen-Menü des Telefons mit dem Link zur Gastseite.",
+    "deleteBooking": "Löscht die Buchung endgültig (nicht möglich nach unterschriebenem Vertrag oder abgeschlossener Checkliste). Um sie zu behalten, den Status auf Storniert setzen.",
+    "revert": "Setzt die Buchung von Vermietet zurück auf Bestätigt, z. B. wenn die Übergabe versehentlich begonnen wurde. Das Fahrzeug ist wieder verfügbar.",
+    "payInFull": "Macht aus der Buchung eine Zahlung von 100 % im Voraus, sodass keine Restzahlung bleibt.",
+    "arrange": "Ordnen Sie die Kacheln auf Operations nach Ihrem Wunsch. Auf diesem Gerät gespeichert.",
+    "voucherCreate": "Erstellt den Gutschein als „wartet auf Zahlung“. Haben Sie die E-Mail des Käufers eingegeben, bekommt er sofort die Zahlungsdaten.",
+    "voucherPaid": "Aktiviert den Gutschein, damit er eingelöst werden kann. Bei Versand per E-Mail bekommt der Käufer das Gutschein-PDF (wenn diese E-Mail in den Gästenachrichten an ist).",
+    "voucherResend": "Schickt dem Käufer erneut eine E-Mail: das Gutschein-PDF, wenn bezahlt, sonst die Zahlungsdaten.",
+    "voucherPosted": "Hält fest, dass Sie den gedruckten Gutschein per Post verschickt haben. Es wird keine E-Mail gesendet.",
+    "voucherInvoiceSent": "Hält fest, dass Sie die Steuerrechnung für diesen Gutschein in Ihrer Buchhaltung ausgestellt haben. Es wird keine E-Mail gesendet.",
+    "voucherCancel": "Storniert den Gutschein: Sein Code ist nicht mehr einlösbar. Nur möglich, solange nichts davon eingelöst wurde. Der Käufer bekommt keine E-Mail.",
+    "offerCheck": "Zählt, wer das Angebot bekommt und wer übersprungen wird (ohne E-Mail oder abgemeldet). Noch wird nichts gesendet.",
+    "offerSend": "Sendet das Angebot sofort per E-Mail: Jeder Kunde bekommt eine eigene Kopie mit Abmeldelink. Nicht rückgängig zu machen. Höchstens 500 Angebots-E-Mails pro Tag.",
+    "exportGoogleAds": "Lädt eine CSV der Buchungen aus Google-Anzeigenklicks (letzte 90 Tage) herunter, zum Hochladen in Google Ads als Conversions. Es wird nichts gesendet.",
+    "exportBookings": "Lädt eine CSV der bestätigten Buchungen im angezeigten Zeitraum herunter, z. B. für Ihre Buchhaltung.",
+    "exportPayments": "Lädt eine CSV aller im gewählten Monat erhaltenen Zahlungen mit Rechnungsstatus herunter, für Ihre Buchhaltung.",
+    "bankConfirm": "Markiert die angehakten Zahlungen als per Überweisung erhalten. Ist „Zahlungsbestätigung“ in den Gästenachrichten an, bekommt jeder Gast eine Dankes-E-Mail.",
+    "exportVouchersSold": "Lädt eine CSV der in diesem Zeitraum verkauften Gutscheine mit Zahlung, MwSt.-Art und Rechnungsstatus herunter, für Ihre Buchhaltung.",
+    "exportVouchersUsed": "Lädt eine CSV der in diesem Zeitraum für Buchungen eingelösten Gutscheinbeträge mit Buchung herunter, für Ihre Buchhaltung.",
+    "planSubmit": "Abonnieren öffnet die sichere Kartenseite von Stripe. Aktualisieren ändert Ihren Plan sofort: Ein größerer Plan oder neues Add-on wird heute für den Rest des Zeitraums berechnet.",
+    "billingPortal": "Öffnet die sichere Abrechnungsseite von Stripe, wo Sie Ihre Karte ändern und Ihre Rechnungen sehen.",
+    "billingInvoices": "Öffnet die sichere Abrechnungsseite von Stripe mit Ihren CamperFlow-Rechnungen und Kartendaten.",
+    "setupMarkDone": "Hakt diesen Schritt im Leitfaden für Ihre ganze Firma ab. Sonst ändert sich nichts; in der Erledigt-Liste können Sie es rückgängig machen.",
+    "setupJustMe": "Hakt den Team-Schritt ab, ohne jemanden einzuladen. Mitarbeiter können Sie später auf der Team-Seite einladen.",
+    "setupSkip": "Verschiebt den Schritt nach unten zu den späteren Schritten. An Ihren Einstellungen ändert sich nichts; Sie können ihn jederzeit zurückholen.",
+    "webmasterCreate": "Erstellt einen privaten Link (ohne Login, 14 Tage gültig) zu einer Seite nur mit Ihrer Website-Einrichtung. Sie kopieren oder senden ihn selbst; CamperFlow mailt niemandem.",
+    "webmasterRevoke": "Sperrt diesen Link sofort: Wer ihn hat, kann Ihre Website-Einrichtungsseite nicht mehr öffnen.",
+    "foundFromDocs": "Liest Ihre hochgeladenen Dokumente (ihr Text geht an OpenAI) und listet die Funde auf. Nichts wird hinzugefügt, bis Sie Zeilen abhaken und auf Hinzufügen tippen.",
+    "foundFromUrl": "Liest die Webseite unter dieser Adresse und listet die Funde auf. Nichts wird hinzugefügt, bis Sie Zeilen abhaken und auf Hinzufügen tippen.",
+    "docsReadWebsite": "Liest Ihre öffentliche Website einmal (Startseite, bis zu 14 Seiten und 3 verlinkte PDFs) und speichert sie unter Ihre Dokumente. Höchstens 3-mal pro Tag.",
+    "docsUpload": "Speichert die gewählten Dateien privat für Ihre Firma (nur Manager können sie öffnen). Gelesen wird erst, wenn Sie auf Lesen tippen.",
+    "docsUseAsTerms": "Veröffentlicht dieses PDF als neue Version Ihrer AGB. Gäste sehen sie ab sofort.",
+    "docsMakeContract": "Macht aus dem Dokument einen Entwurf Ihrer Vertragsvorlage (der Text geht an OpenAI) und öffnet ihn unter AGB & Verträge zum Prüfen und Speichern.",
+    "docsRemove": "Löscht die Datei aus Ihre Dokumente. Bereits daraus gespeicherte Einstellungen bleiben. Sie können sie jederzeit erneut hochladen.",
+    "docsRead": "Liest die angehakten Dokumente (der Text geht an OpenAI) und schlägt Einstellungen vor, jeweils mit dem Satz, aus dem sie stammen. Nichts ändert sich, bis Sie speichern.",
+    "docsAcceptAll": "Markiert alle noch offenen Werte als richtig (✓). Gespeichert wird erst, wenn Sie auf Speichern tippen.",
+    "docsSave": "Übernimmt die abgehakten oder korrigierten Werte in Ihre Firmeneinstellungen. Noch offene Werte bleiben unverändert.",
+    "supportAccessOn": "Lässt den CamperFlow-Support 7 Tage (oder 7 weitere) in Ihrem Konto arbeiten. Änderungen tragen seinen Namen; keine Abrechnung, kein Datenexport, keine Einladungen.",
+    "supportAccessOff": "Beendet den Zugang des CamperFlow-Supports sofort. Er kann Ihr Konto erst wieder öffnen, wenn Sie es erneut erlauben.",
+    "supportOpen": "Öffnet das Konto dieser Firma als CamperFlow-Support. Im Zugriffsprotokoll der Firma steht, dass Sie es geöffnet haben.",
+    "supportPageLeave": "Verlässt das Firmenkonto, in dem Sie sind, und bringt Sie zurück in Ihr eigenes. Im Zugriffsprotokoll der Firma steht, dass Sie gegangen sind.",
+    "supportLeave": "Verlässt das Konto dieser Firma und kehrt zur Support-Seite zurück. Im Zugriffsprotokoll der Firma steht, dass Sie gegangen sind.",
+    "blockAdd": "Sperrt ein Fahrzeug für Tage ohne Buchung (z. B. Service oder Privatnutzung). Diese Tage sind im Buchungs-Widget nicht buchbar.",
+    "blockAddCell": "Sperrt dieses Fahrzeug ab diesem Tag ohne Buchung (z. B. Service). Diese Tage sind im Buchungs-Widget nicht buchbar.",
+    "blockDelete": "Löscht diesen Sperrzeitraum sofort (ohne Rückfrage). Das Fahrzeug ist für diese Tage wieder buchbar.",
+    "sitesAddFee": "Fügt die Einweggebühr hinzu, indem ein Festpreis für die Buchung gesetzt wird (aktueller Preis + Gebühr). Der Gast bekommt keine E-Mail.",
+    "paymentQrShow": "Zeigt den Überweisungs-QR-Code im Vollbild, damit der Gast ihn mit seiner Banking-App scannt und sofort zahlt.",
+    "vehicleMarkSold": "Setzt den Status unten auf Verkauft: Das Fahrzeug verschwindet aus Betrieb, Widget, neuen Buchungen und Ihrer Tarif-Zählung. Vergangene Buchungen bleiben. Mit Speichern übernehmen.",
+    "issueResolved": "Markiert diesen Checklisten-Hinweis als erledigt: Er verschwindet aus dieser Liste und die Fahrzeugseite warnt nicht mehr. Erst nutzen, wenn das Problem wirklich behoben ist.",
+    "icalCopy": "Kopiert den Kalender-Link dieses Fahrzeugs zum Einfügen in Bookingmood, Airbnb oder Google Kalender. Er zeigt nur belegte Tage, keine Gastdaten.",
+    "icalCreate": "Erstellt einen Kalender-Link für dieses Fahrzeug (nur belegte Tage). Gibt es schon einen, ersetzt ihn der neue und der alte funktioniert überall nicht mehr.",
+    "customerImportApply": "Speichert die angehakten Zeilen: Neue Kunden werden angelegt, bei bestehenden werden nur leere Felder ergänzt. Niemand bekommt eine E-Mail.",
+    "offerStart": "Hier haken Sie Kunden für eine Angebots-E-Mail an. Nichts wird gesendet, bevor Sie sie schreiben, die Empfänger prüfen und auf Senden drücken.",
+    "groupStart": "Hier haken Sie Kunden an, um sie zu Freunde, Familie & Team hinzuzufügen oder zu sperren. Nichts ändert sich, bevor Sie einen dieser Buttons drücken.",
+    "groupFamilyAdd": "Ihre neuen Buchungen werden Sondervereinbarungen: ab 0, ohne Kaution, ohne automatische Zahlungs-E-Mails. Bestehende Buchungen bleiben. Die Kunden werden nicht informiert.",
+    "groupFamilyRemove": "Nimmt die angehakten Kunden aus Freunde, Familie & Team: Ihre neuen Buchungen werden normal berechnet und bezahlt. Bestehende Buchungen bleiben.",
+    "groupBlock": "Markiert die angehakten Kunden als nicht vermieten / nicht kontaktieren: keine Angebote, kein WhatsApp-Link, ihre Buchungen und Anfragen zeigen eine Warnung. Danach bestätigen Sie.",
+    "groupBlockConfirm": "Sperrt die angehakten Kunden jetzt. Den Grund sieht nur das Team. Die Kunden werden nicht informiert, ihre bestehenden Buchungen bleiben.",
+    "groupUnblock": "Entfernt bei den angehakten Kunden die Markierung nicht vermieten / nicht kontaktieren: Sie können wieder Angebote bekommen, außer sie haben sich abgemeldet. Sie werden nicht informiert.",
+    "customerMerge": "Verschiebt die Buchungen dieses Kunden zum gewählten Kunden, ergänzt dort leere Angaben, behält die Notizen und löscht dann dieses Duplikat. Nicht rückgängig zu machen.",
+    "customerDelete": "Löscht diesen Kunden endgültig. Nur ohne Buchungen möglich; sonst mit dem richtigen Kunden zusammenführen oder als nicht vermieten / nicht kontaktieren markieren.",
+    "staffInvite": "Sendet dieser Person eine E-Mail: eine Einladung zum Anlegen des Logins, falls sie noch keins hat, oder einen Link für ein neues Passwort, falls doch.",
+    "staffDeactivate": "Schaltet diese Person ab: Sie verliert sofort den Zugang zur App und erscheint nicht mehr als aktiv. Ihre bisherige Arbeit bleibt. Sie können sie später wieder aktivieren.",
+    "staffReactivate": "Schaltet diese Person wieder ein: Sie kann sich mit ihrem bisherigen Login wieder anmelden und in der App arbeiten.",
+    "staffDelete": "Löscht dieses Teammitglied endgültig, samt Login, falls vorhanden. Nur für abgeschaltete Mitglieder. Um die Historie zu behalten, lassen Sie es einfach deaktiviert.",
+    "timeOffRequest": "Blockiert diese Zeit als Tage oder Stunden, an denen Sie nicht arbeiten können. Braucht Ihre Firma eine Freigabe, werden Manager benachrichtigt und es wartet; sonst gilt es sofort.",
+    "timeOffCancel": "Nimmt diese Blockierung zurück, ob wartend oder freigegeben: Sie gelten für diese Zeit wieder als verfügbar. Ihr Manager wird nicht benachrichtigt.",
+    "timeOffApprove": "Genehmigt diese Abwesenheit: Sie erscheint im Teamkalender als frei, und die Person sieht Freigegeben auf ihrer Verfügbarkeitsseite. Es wird keine Nachricht gesendet.",
+    "timeOffDecline": "Lehnt diese Abwesenheit ab: Die Person sieht Abgelehnt und den eingegebenen Grund auf ihrer Verfügbarkeitsseite. Es wird keine Nachricht gesendet.",
+    "copyFromOriginal": "Kopiert alle Texte aus Ihrer Originalsprache in diesen Tab und ersetzt, was hier steht. Gespeichert wird erst mit Speichern; übersetzen Sie sie vorher.",
+    "aiTranslate": "Übersetzt Ihre Texte aus der Originalsprache mit KI in diese Sprache. Sie sehen zuerst eine Vorschau; nichts ändert sich, bevor Sie sie übernehmen.",
+    "aiGenerate": "Schreibt mit KI einen Entwurf Ihrer Gasttexte aus Ihren Firmendaten und verbessert Vorhandenes. Sie sehen zuerst eine Vorschau; nichts ändert sich, bevor Sie ihn übernehmen.",
+    "aiApplySave": "Übernimmt den KI-Text ins Formular und speichert sofort, sodass Gäste ihn in dieser Sprache sehen. Sie können ihn danach noch bearbeiten.",
+    "includedAddFree": "Ergänzt diese Liste der Inklusivleistungen um fehlende kostenlose Extras (Preise → Extras). Gespeichert wird mit Speichern.",
+    "stockAddUnits": "Fügt so viele einzelne Stücke hinzu, jedes wird separat gebucht und nie doppelt gleichzeitig. Mit Stücken ist das Extra nicht mehr unbegrenzt.",
+    "stockBlock": "Nimmt dieses Stück nach Angabe eines Grundes aus dem Einsatz (beschädigt, fehlt, Wartung): Es ist nicht buchbar, bis Sie es entsperren. Bestehende Buchungen bleiben unverändert.",
+    "stockUnblock": "Nimmt dieses Stück wieder in Einsatz: Es ist wieder buchbar.",
+    "stockDelete": "Löscht dieses Stück endgültig. Nicht möglich, sobald es Buchungen hat: sperren Sie es dann stattdessen.",
+    "extraPhotoRemove": "Entfernt dieses Foto sofort und löscht die Datei: Gäste sehen es im Buchungs-Widget nicht mehr.",
+    "galleryRemove": "Entfernt dieses Foto sofort aus der Galerie und löscht die Datei: Gäste sehen es im Buchungs-Widget nicht mehr.",
+    "slotToggle": "Pausieren blendet diese Zeit für Gäste auf ihrer Reiseseite aus; Fortsetzen zeigt sie wieder. Von Gästen schon gewählte Zeiten bleiben.",
+    "slotRemove": "Löscht diesen Zeitslot: Gäste können ihn nicht mehr wählen. Buchungen mit dieser Zeit behalten sie.",
+    "slotsGenerate": "Erstellt Abhol- und Rückgabeslots aus diesen Zeiten für die angehakten Tage. Mit Ersetzen werden Ihre aktuellen Slots zuerst gelöscht; von Gästen gewählte Zeiten bleiben.",
+    "webmasterCopy": "Kopiert den privaten Link, damit Sie ihn selbst senden. Wer ihn hat, kann Ihre Website-Einrichtung öffnen, bis er abläuft oder Sie ihn widerrufen.",
+    "termsPublish": "Veröffentlicht dieses PDF ab heute als Ihre AGB in dieser Sprache (fragt vorher). Neue Anfragen akzeptieren sie; die alte Version bleibt als verwendet. Gäste erhalten keine E-Mail.",
+    "legalDelete": "Löscht diese Version, nur wenn kein Gast sie akzeptiert hat und kein Vertrag sie nutzt (z. B. falscher Upload). War sie aktuell, gilt wieder die vorherige.",
+    "legalStop": "Nimmt diese Version ohne Ersatz außer Gebrauch: Gäste (bei Verträgen das Personal) sehen in dieser Sprache keine, bis Sie eine neue veröffentlichen. Bleibt als Nachweis.",
+    "lawyerDownload": "Lädt ein ZIP mit Ihren aktuellen Dokumenten in dieser Sprache zur Prüfung durch Ihren Anwalt herunter. CamperFlow sendet nichts; Sie senden es selbst.",
+    "lawyerCopy": "Kopiert die fertige E-Mail an Ihren Anwalt zum Einfügen in Ihre eigene E-Mail mit dem ZIP im Anhang. CamperFlow sendet nichts.",
+    "lawyerRecord": "Hält fest, dass Ihr Anwalt Ihre aktuellen Dokumente an diesem Datum geprüft hat. Die Seite warnt Sie dann, wenn sich ein Dokument oder eine wichtige Einstellung ändert.",
+    "errorTest": "Sendet einen Testfehler, damit Sie prüfen können, ob die Fehleralarm-E-Mail ankommt. Keine Firmen- oder Gästedaten werden gesendet. Nur auf der Live-Seite.",
+    "stayLinkCreate": "Erstellt einen Einmal-Link für dieses Fahrzeug und diese Daten, auch unter dem Mindestaufenthalt. Nichts wird gesendet: Geben Sie ihn dem Gast selbst.",
+    "stayLinkCopy": "Kopiert den persönlichen Buchungslink des Gastes zum Senden (z. B. per WhatsApp). CamperFlow sendet nichts.",
+    "stayLinkCancel": "Schließt diesen persönlichen Link sofort: Der Gast kann damit diese Daten nicht mehr anfragen. Der Gast erhält keine E-Mail.",
+    "dataExport": "Lädt ein ZIP mit allen Daten und Dateien Ihrer Firma herunter (Fotos, Ausweise, Verträge). Wird in diesem Browser erstellt, kann einige Minuten dauern. Nichts wird gelöscht.",
+    "emailSenderSave": "Legt diese Adresse als Absender fest und zeigt die DNS-Einträge für ihre Domain. Bis zur Verifizierung kommen E-Mails weiter von CamperFlow.",
+    "emailSenderVerify": "Prüft, ob die DNS-Einträge Ihrer Domain gesetzt sind. Nach der Verifizierung kommen Gäste-E-Mails und Angebote von Ihrer Adresse.",
+    "emailSenderRemove": "Beendet die Nutzung Ihrer Adresse: Gäste-E-Mails und Angebote kommen wieder von der CamperFlow-Adresse, die Domain-Einrichtung wird entfernt.",
+    "emailSenderCopyRecord": "Kopiert diesen Wert zum Einfügen in die DNS-Einstellungen beim Anbieter Ihrer Domain.",
+    "locationRemove": "Entfernt diesen Standort (fragt vorher). Seine Fahrzeuge werden dann an allen Standorten angeboten. Um ihn bei alten Buchungen zu behalten, entfernen Sie stattdessen den Haken bei Aktiv.",
+    "discountDelete": "Löscht diesen Rabatt endgültig: Das Widget bietet ihn nicht mehr an. Bereits gesendete Anfragen behalten ihren Preis.",
+    "cancellationExample": "Füllt eine Beispielstaffel aus (60+ Tage: 0 % einbehalten, 30+ Tage: 30 %, später: 100 %) zum Anpassen. Mit „Staffel speichern“ übernehmen.",
+    "embedCopyCode": "Kopiert den Widget-Code zum Einfügen in Ihre Website oder zum Senden an Ihren Webmaster. Die Website ändert sich erst nach dem Einfügen.",
+    "embedCopyLink": "Kopiert den direkten Link zu Ihrem Buchungskalender als eigene Seite, für E-Mails, soziale Medien oder einen Link auf Ihrer Website.",
+    "embedCopyAnalytics": "Kopiert den Code, der Widget-Schritte (geöffnet, Daten gewählt, Anfrage gesendet) an Google Analytics auf Ihrer Seite meldet. Keine personenbezogenen Gästedaten.",
+    "contractPreview": "Öffnet diese Vorlage als PDF mit einer erfundenen Buchung in einem neuen Tab. Nichts wird veröffentlicht oder gesendet.",
+    "contractPublish": "Veröffentlicht diesen Text als neue Vertragsversion für diesen Mietertyp und diese Sprache; neue Verträge nutzen sie. Veröffentlichte Versionen ändern sich nie.",
+    "widgetTestLink": "Erstellt einen privaten Link, um das Widget 24 Stunden als Gast zu testen. Testanfragen sind als TEST markiert und senden keine E-Mails. Ersetzt einen früheren Testlink.",
+    "stripeConnect": "Öffnet Stripe, um Ihr eigenes Stripe-Konto für Kartenzahlungen zu verbinden (oder die Verbindung abzuschließen). Das Geld geht direkt an Sie.",
+    "starterAdd": "Fügt die angehakten Posten in allen Sprachen ohne Preise zu Ihren Gebühren und Extras hinzu. Gebühren bleiben aus, Extras werden erst mit Preis angeboten.",
+    "chargeDelete": "Löscht diesen Posten samt Einstellungen pro Fahrzeug (fragt vorher). Neue Buchungen und Widget-Preise enthalten ihn nicht mehr.",
+    "chargeTranslateAgain": "Ersetzt alle anderen Sprachen durch eine neue Übersetzung aus der Hauptsprache (fragt vorher). Änderungen dort gehen verloren. Mit Speichern übernehmen.",
+    "extraDelete": "Löscht dieses Extra (fragt vorher): Es wird Gästen nicht mehr angeboten.",
+    "extraTranslateAgain": "Ersetzt die anderen Sprachen von Name und Beschreibung durch eine neue Übersetzung aus der Hauptsprache (fragt vorher). Mit Speichern übernehmen.",
+    "pricesCopyAll": "Kopiert Preise, Mindestaufenthalte und km dieses Fahrzeugs für alle Saisons auf alle anderen Fahrzeuge. Gespeichert wird erst mit „Preise speichern“.",
+    "seasonDelete": "Löscht diese Saison und die dafür gesetzten Fahrzeugpreise (fragt vorher).",
+    "gmTranslateAgainOwn": "Ersetzt Ihren Text in dieser Sprache durch eine neue Übersetzung Ihres selbst geschriebenen Textes und speichert ihn sofort.",
+    "gmTranslateAgainWhole": "Ersetzt die E-Mail in dieser Sprache durch eine neue Übersetzung Ihrer selbst geschriebenen Fassung und speichert sie sofort.",
+    "gmPutBack": "Fügt den fehlenden automatisch ausgefüllten Teil am Ende der E-Mail wieder ein; verschieben Sie ihn an die richtige Stelle. Speichert sich selbst.",
+    "gmReset": "Zweimal klicken: Diese E-Mail wird in allen Sprachen auf den CamperFlow-Text zurückgesetzt, Ihr eigener Wortlaut wird gelöscht.",
+    "reminderReset": "Stellt die fertige WhatsApp-Nachricht von CamperFlow für diese Erinnerung wieder her. Mit Speichern übernehmen.",
+    "companyDiscard": "Verwirft alle ungespeicherten Änderungen auf allen Reitern und lädt die Seite neu. Nichts wird gespeichert.",
+    "backlogOpen": "Öffnet die Liste überfälliger, noch offener Buchungen, um je Abschließen, Stornieren oder Überspringen zu wählen. Nichts ändert sich vor dem Anwenden.",
+    "backlogApply": "Schließt die gewählten Buchungen als Abgeschlossen oder Storniert und schließt ihre offenen Checklisten zwangsweise. Übersprungene bleiben. Gäste erhalten keine E-Mail.",
+    "pushOn": "Fragt den Browser um Erlaubnis und schaltet Benachrichtigungen für Sie nur auf diesem Gerät ein.",
+    "pushOff": "Beendet Benachrichtigungen auf diesem Gerät. Ihre anderen Geräte und die Einstellungen unten bleiben unverändert.",
+    "pushTest": "Sendet eine Testbenachrichtigung an jedes Gerät, auf dem Sie Benachrichtigungen eingeschaltet haben. Nur Sie erhalten sie."
+  },
+  "passwordField": {
+    "show": "Passwort anzeigen",
+    "hide": "Passwort verbergen"
+  },
+  "copyright": {
+    "notice": "© {year} Kevin Marry. Alle Rechte vorbehalten."
   }
 }

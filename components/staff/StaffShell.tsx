@@ -8,6 +8,8 @@ import MobileBottomNav from "@/components/staff/MobileBottomNav";
 import { useTheme } from "@/contexts/ThemeContext";
 import SecureIdPhotos from "@/components/staff/SecureIdPhotos";
 import BillingBanner from "@/components/staff/BillingBanner";
+import SupportBanner from "@/components/staff/SupportBanner";
+import SetupHelpConsent from "@/components/staff/SetupHelpConsent";
 import SetupStepBanner from "@/components/staff/SetupStepBanner";
 import PageHelper from "@/components/staff/helper/PageHelper";
 import { applyTextSize, readTextSize } from "@/lib/ui/textSize";
@@ -49,6 +51,8 @@ export default function StaffShell({ children }: { children: React.ReactNode }) 
       {!isAuthPage && <StaffMobileHeader />}
       {!isAuthPage && <StaffNav />}
       {!isAuthPage && <SecureIdPhotos />}
+      {!isAuthPage && <SupportBanner />}
+      {!isAuthPage && <SetupHelpConsent />}
       {!isAuthPage && <BillingBanner />}
       {!isAuthPage && <Suspense fallback={null}><SetupStepBanner /></Suspense>}
       {children}

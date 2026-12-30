@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import { emailClient } from '@/lib/email/send'
 import { formatMoney } from '@/lib/booking/pricing'
 import { loadEarnings } from '@/lib/finance/bookingTotal'
-import { TERMS_COLUMNS, nextPayments, openAmount, termsFrom, type PaymentKind, type PaymentTerms } from './terms'
+import { TERMS_COLUMNS, depositRequestDay, dueBeforePickup, firstUnpaid, nextPayments, openAmount, termsFrom, type PaymentKind, type PaymentTerms } from './terms'
 import { formatIban, paymentQrPayload } from './qr'
 import { loadGuestMessageSetting } from '@/lib/guestMessages/settings'
 import { blockToken, renderParts, type EmailParts, type OwnTemplate, type TemplateValues } from '@/lib/guestMessages/templates'
@@ -40,12 +40,10 @@ export interface PaymentContext {
   billing?: BillingRenter | null
 }
 
+import { companyDay } from '@/lib/time/companyDay'
+
 const LOCALES = ['en', 'de', 'sk', 'cs', 'pl']
 const num = (v: unknown) => Number(v ?? 0)
-/** YYYY-MM-DD of an instant in the company's time zone (the server runs in UTC). */
-const companyDay = (iso: string, tz: unknown) => {
-  try { return new Date(iso).toLocaleDateString('en-CA', { timeZone: typeof tz === 'string' && tz ? tz : 'UTC' }) } catch { return iso.slice(0, 10) }
-}
 export const toPayment = (r: Record<string, unknown>): PaymentRow => ({ ...(r as unknown as PaymentRow), amount: num(r.amount), paid_amount: num(r.paid_amount), refunded_amount: r.refunded_amount == null ? null : num(r.refunded_amount) })
 
 export async function loadPaymentContext(supabase: SupabaseClient, bookingId: string): Promise<PaymentContext | null> {
@@ -348,4 +346,86 @@ export async function emailInvoice(ctx: PaymentContext, p: PaymentRow, pdf: Buff
     ...invoiceMail(t, ctx, p, ownOf(setting)),
     attachments: [{ filename, content: pdf }],
   }, ctx.companyId)
+}
+
+// ── What the booking page shows about payment e-mails (Kevin 2026-12-29) ─────────────────────
+// Read with the staff session (RLS: own company only); nothing is sent or stored.
+
+/** The morning job (vercel.json /api/cron/payments) runs at 07:00 UTC. */
+export const AUTO_BALANCE_HOUR_UTC = 7
+
+export interface PaymentEmailPlan {
+  /** Where payment e-mails go (none = nothing can be e-mailed). */
+  to: string | null
+  /** The "payment request" e-mail is switched on in Guest messages. */
+  requestEmailOn: boolean
+  /** The automatic "payment received" thank-you e-mail is switched on. */
+  receivedEmailOn: boolean
+  /** The balance request CamperFlow sends by itself, if one is still to come. */
+  balance:
+    | { auto: true; date: string; withDeposit: boolean; ifPaid: boolean }
+    | { auto: false }
+    | null
+  /** The transfer deposit request, on its own e-mail close to pickup (Kevin 2026-12-29). */
+  deposit:
+    | { auto: true; date: string; due: string; withBalance: boolean; ifFirstPaid: boolean }
+    | { auto: false; due: string }
+    | null
+}
+
+export async function paymentEmailPlan(supabase: SupabaseClient, ctx: PaymentContext): Promise<PaymentEmailPlan> {
+  const [setting, received] = await Promise.all([
+    loadGuestMessageSetting(supabase, ctx.companyId, 'payment_request', ctx.locale),
+    loadGuestMessageSetting(supabase, ctx.companyId, 'payment_received', ctx.locale),
+  ])
+  const to = ctx.booking.customer_email || null
+  const t = ctx.terms
+  let balance: PaymentEmailPlan['balance'] = null
+  const live = ctx.payments.filter((p) => p.status !== 'cancelled' && p.kind !== 'deposit' && p.kind !== 'voucher')
+  const upcoming = ctx.booking.status === 'confirmed' && !!ctx.pickupDate && ctx.pickupDate >= ctx.today && !ctx.booking.free_stay
+  // Already inside a window: the next morning's run sends it.
+  const onOrAfterTomorrow = (day: string) => (day > ctx.today ? day : addDaysIso(ctx.today, 1))
+  let deposit: PaymentEmailPlan['deposit'] = null
+  const depositAmount = ctx.vanDeposit ?? t.depositAmount
+  if (t.enabled && !t.ownInvoice && upcoming && live.length && t.depositMethod === 'transfer' && depositAmount && depositAmount > 0
+    && !ctx.payments.some((p) => p.kind === 'deposit' && p.status !== 'cancelled')) {
+    const due = dueBeforePickup(addDaysIso(ctx.pickupDate!, -t.depositDueDays), ctx.today, ctx.pickupDate!)
+    deposit = t.autoBalance
+      ? { auto: true, date: onOrAfterTomorrow(depositRequestDay(t, ctx.pickupDate!)), due, withBalance: false, ifFirstPaid: firstUnpaid(live) }
+      : { auto: false, due }
+  }
+  if (t.enabled && !t.ownInvoice && upcoming && live.length && !live.some((p) => p.kind === 'balance' || p.kind === 'full')) {
+    if (!t.autoBalance) balance = { auto: false }
+    else {
+      const date = onOrAfterTomorrow(addDaysIso(ctx.pickupDate!, -t.balanceDueDays))
+      // Same morning (or the deposit's day has already come): one e-mail for both.
+      const together = deposit?.auto === true && deposit.date <= date
+      if (together && deposit?.auto) deposit = { ...deposit, date, withBalance: true }
+      balance = { auto: true, date, withDeposit: together, ifPaid: live.some((p) => p.status === 'requested' || p.status === 'partly_paid') }
+    }
+  }
+  return { to, requestEmailOn: setting.autoSend, receivedEmailOn: received.autoSend, balance, deposit }
+}
+
+export type PaymentEmailType = 'request' | 'reminder' | 'invoice' | 'received'
+
+/** A payment e-mail exactly as the guest gets it (request, reminder or tax invoice), built by the sending code. */
+export async function paymentEmailPreview(
+  supabase: SupabaseClient, ctx: PaymentContext, p: PaymentRow, origin: string, type: PaymentEmailType,
+): Promise<{ subject: string; text: string; to: string | null }> {
+  const key = type === 'reminder' ? 'payment_reminder' : type === 'invoice' ? 'invoice' : type === 'received' ? 'payment_received' : 'payment_request'
+  const setting = await loadGuestMessageSetting(supabase, ctx.companyId, key, ctx.locale)
+  const t = await getTranslations({ locale: ctx.locale, namespace: 'paymentEmail' })
+  const { subject, text } = type === 'invoice'
+    ? invoiceMail(t, ctx, p, ownOf(setting))
+    : type === 'received'
+      ? paymentReceivedMail(t, ctx, p, p.paid_amount, ownOf(setting))
+    : paymentRequestMail(t, ctx, p, origin, { reminder: type === 'reminder' }, ownOf(setting))
+  return { subject, text, to: ctx.booking.customer_email || null }
+}
+
+function addDaysIso(day: string, n: number): string {
+  const d = new Date(`${day}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
 }

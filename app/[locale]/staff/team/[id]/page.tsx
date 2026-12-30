@@ -9,6 +9,7 @@ import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import StaffMemberEditForm from "@/components/team/StaffMemberEditForm";
 import { useConfirm } from "@/components/ui/useConfirm";
+import { hint } from '@/lib/ui/hint'
 
 interface StaffProfile {
   profile_id: string;
@@ -47,6 +48,7 @@ interface StaffFormData {
 
 export default function StaffMemberPage() {
   const t = useTranslations('staffTeamMember');
+  const tHint = useTranslations('hints');
   const [confirmDialog, askConfirm] = useConfirm();
   const router = useRouter();
   const { id: staffId, locale } = useParams<{ id: string; locale: string }>();
@@ -617,7 +619,7 @@ export default function StaffMemberPage() {
                   </button>
                   {member.active ? (isViewingOwnProfile ? null : (
                     <button
-                      data-testid="team-member-deactivate"
+                      data-testid="team-member-deactivate" {...hint(tHint('staffDeactivate'))}
                       onClick={() => handleToggleActive(false)}
                       disabled={isTogglingActive}
                       style={{
@@ -634,7 +636,7 @@ export default function StaffMemberPage() {
                       {isTogglingActive ? t('deactivating') : t('deactivate')}
                     </button>
                   )) : (
-                    <button
+                    <button {...hint(tHint('staffReactivate'))}
                       onClick={() => handleToggleActive(true)}
                       disabled={isTogglingActive}
                       style={{
@@ -652,7 +654,7 @@ export default function StaffMemberPage() {
                     </button>
                   )}
                   {!isViewingOwnProfile && member.active === false && (
-                    <button
+                    <button {...hint(tHint('staffDelete'))}
                       onClick={handleDelete}
                       disabled={isDeleting}
                       style={{
@@ -773,7 +775,7 @@ export default function StaffMemberPage() {
                     ) : (
                       <>
                         <div>
-                          <button
+                          <button {...hint(tHint('staffInvite'))}
                             onClick={handleInvite}
                             disabled={isInviting}
                             style={{

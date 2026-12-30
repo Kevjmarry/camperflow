@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { EARNING_STATUSES } from '@/lib/finance/bookingTotal'
@@ -37,7 +38,7 @@ export default function OccupancyReport({ today: companyToday }: { today?: strin
   const supabase = useMemo(() => createClient(), [])
   const [companyId, setCompanyId] = useState<string | null>(null)
   const [timeZone, setTimeZone] = useState('UTC')
-  const startDay = companyToday ?? new Date().toISOString().slice(0, 10)
+  const startDay = companyToday ?? appNow().toISOString().slice(0, 10)
   const [today, setToday] = useState(startDay)
   const [from, setFrom] = useState(`${startDay.slice(0, 4)}-01-01`)
   const [to, setTo] = useState(`${startDay.slice(0, 4)}-12-31`)
@@ -57,7 +58,7 @@ export default function OccupancyReport({ today: companyToday }: { today?: strin
       const { data: s } = await supabase.from('company_settings').select('company_timezone').eq('id', company).maybeSingle()
       if (!alive) return
       const tz = validTz(s?.company_timezone)
-      const localToday = companyToday ?? new Date().toLocaleDateString('en-CA', { timeZone: tz })
+      const localToday = companyToday ?? appNow().toLocaleDateString('en-CA', { timeZone: tz })
       setTimeZone(tz)
       setToday(localToday)
       setFrom(`${localToday.slice(0, 4)}-01-01`)

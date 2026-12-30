@@ -104,11 +104,21 @@ test('(c) the guest\'s own dates are not the "Booked" colour, and the legend say
   await page.goto(`/${LOCALE}/widget/${DEMO_COMPANY_ID}?vehicles=${vehicleIds[0]}`);
   await expect(page.getByTestId('widget-day').first()).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('legend-selected')).toContainText('Your dates');
-  const free = await page.getByTestId('widget-day').evaluateAll((els) => {
+  const freeDays = () => page.getByTestId('widget-day').evaluateAll((els) => {
     const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
     return els.filter((e) => (e as HTMLElement).style.cursor === 'pointer' && (e.getAttribute('data-date') ?? '') > tomorrow)
       .map((e) => e.getAttribute('data-date')!);
   });
+  let free = await freeDays();
+  // Late in a month (or a closed season) the shown month may have too few free days: go forward.
+  for (let i = 0; i < 6 && free.length < 2; i++) {
+    const next = page.getByTestId('widget-month-next');
+    if (!(await next.isVisible().catch(() => false)) || await next.isDisabled()) break;
+    const from = await page.getByTestId('widget-months').getAttribute('data-from');
+    await next.click();
+    await expect(page.getByTestId('widget-months')).not.toHaveAttribute('data-from', from ?? '');
+    free = await freeDays();
+  }
   expect(free.length, 'two free days in the shown months').toBeGreaterThanOrEqual(2);
   const pickup = page.locator(`[data-testid="widget-day"][data-date="${free[0]}"]`);
   await pickup.click();
@@ -198,7 +208,10 @@ test('(d) staff Booking → Extras shows the extra\'s note and "On request"', as
   await page.addStyleTag({ content: 'vercel-live-feedback { display: none !important; }' });
   const card = page.getByTestId('booking-extras');
   await expect(card).toHaveAttribute('data-state', 'ready', { timeout: 30_000 });
+  await openExtras(page, card);
   await card.getByTestId('bx-edit').locator('summary').click();
+  // The editor lists only the booking's extras; others come from the picker.
+  if (!(await card.getByTestId(`bx-extra-${extraId}`).isVisible())) await card.getByTestId('bx-add-extra').selectOption(extraId);
   await expect(card.getByTestId(`bx-extra-note-${extraId}`)).toHaveText(NOTE);
   await expect(card.getByTestId(`bx-extra-on-request-${extraId}`)).toBeVisible();
 });
@@ -230,3 +243,12 @@ test('Locations: the first extra place saves (the current address becomes place 
     await db.from('company_locations').delete().eq('company_id', DEMO_COMPANY_ID);
   }
 });
+
+/** Extras & packages is closed while payments are still being taken (Kevin 2026-12-29): open it. */
+async function openExtras(page: import('@playwright/test').Page, card: import('@playwright/test').Locator) {
+  await expect(page.getByTestId('booking-steps')).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 }).catch(() => {});
+  await expect(async () => {
+    if (await card.getAttribute('data-open') !== 'true') await card.getByTestId('bx-toggle').click();
+    await expect(card).toHaveAttribute('data-open', 'true', { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+}

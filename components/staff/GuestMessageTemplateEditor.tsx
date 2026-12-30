@@ -9,6 +9,7 @@ import {
   type BlockKey, type TemplateKey,
 } from '@/lib/guestMessages/templates'
 import type { SettingRow } from './GuestMessageEditor'
+import { hint } from '@/lib/ui/hint'
 
 // Whole-e-mail editor (Kevin, 2026-12-22; migration 211): the guest e-mail's subject and text in one
 // box, ready to rewrite. Locked lines (⟦Booking details⟧ …) can be moved but not removed or changed.
@@ -30,6 +31,7 @@ export default function GuestMessageTemplateEditor({ companyId, messageKey, lang
   onDraft?: (lang: Lang, pair: Pair) => void
 }) {
   const t = useTranslations('guestMessages.edit')
+  const tHint = useTranslations('hints')
   const tb = useTranslations('guestMessages.blocks')
   const switchable = SWITCHABLE.includes(messageKey as EmailKey)
   const blocks = TEMPLATE_BLOCKS[messageKey]
@@ -251,7 +253,7 @@ export default function GuestMessageTemplateEditor({ companyId, messageKey, lang
               {problems.missing.map((b) => (
                 <div key={b} style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
                   <span style={{ fontSize: '13px', color: 'rgb(var(--danger))' }}>{t('blockMissing', { block: label(b) })}</span>
-                  <button type="button" className="btn btn-secondary" data-testid={`gm-putback-${messageKey}-${b}`} onClick={() => putBack(b)} style={{ padding: '4px 10px', fontSize: '13px' }}>
+                  <button {...hint(tHint('gmPutBack'))} type="button" className="btn btn-secondary" data-testid={`gm-putback-${messageKey}-${b}`} onClick={() => putBack(b)} style={{ padding: '4px 10px', fontSize: '13px' }}>
                     {t('putBack')}
                   </button>
                 </div>
@@ -264,14 +266,14 @@ export default function GuestMessageTemplateEditor({ companyId, messageKey, lang
       <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center', minHeight: '24px' }}>
         {tag && <span style={helper} data-testid={`gm-tag-${messageKey}`} data-tag={tag}>{t(`tag.${tag}`)}</span>}
         {tag === 'hand' && againFrom && (
-          <button type="button" className="btn btn-secondary" data-testid={`gm-again-${messageKey}`} disabled={busy !== ''} onClick={translateAgain} style={{ padding: '4px 10px', fontSize: '13px' }}>
+          <button {...hint(tHint('gmTranslateAgainWhole'))} type="button" className="btn btn-secondary" data-testid={`gm-again-${messageKey}`} disabled={busy !== ''} onClick={translateAgain} style={{ padding: '4px 10px', fontSize: '13px' }}>
             {t('translateAgain', { lang: againFrom.toUpperCase() })}
           </button>
         )}
         {busy !== '' && <span role="status" data-testid={`gm-busy-${messageKey}`} style={helper}>{busy === 'save' ? t('saving') : t('translating')}</span>}
         {busy === '' && msg && <span role="status" data-testid={`gm-msg-${messageKey}`} style={{ fontSize: '13px', color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--danger))' }}>{msg.text}</span>}
         {custom && (
-          <button type="button" className="btn btn-secondary" data-testid={`gm-reset-${messageKey}`} disabled={busy !== ''} onClick={reset} style={{ padding: '4px 10px', fontSize: '13px', marginLeft: 'auto' }}>
+          <button {...hint(tHint('gmReset'))} type="button" className="btn btn-secondary" data-testid={`gm-reset-${messageKey}`} disabled={busy !== ''} onClick={reset} style={{ padding: '4px 10px', fontSize: '13px', marginLeft: 'auto' }}>
             {confirmReset ? t('resetConfirm') : t('reset')}
           </button>
         )}

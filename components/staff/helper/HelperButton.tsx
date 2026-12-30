@@ -48,6 +48,12 @@ export default function HelperButton() {
             {t('switch')}
           </label>
           <span style={{ fontSize: 12, color: 'rgb(var(--muted))', padding: '0 6px' }}>{t('switchHelp')}</span>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '4px 6px', cursor: 'pointer', borderTop: '1px solid rgb(var(--border) / 0.6)', marginTop: 2, paddingTop: 8 }}>
+            <input type="checkbox" data-testid="hints-toggle" checked={h.hints} disabled={!h.loaded}
+              onChange={(e) => void helperActions.setHints(e.target.checked)} />
+            {t('hintsSwitch')}
+          </label>
+          <span style={{ fontSize: 12, color: 'rgb(var(--muted))', padding: '0 6px' }}>{t('hintsSwitchHelp')}</span>
         </div>
       )}
     </div>

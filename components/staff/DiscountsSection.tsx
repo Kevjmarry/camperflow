@@ -1,8 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { appNowMs } from '@/lib/time/appNow'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { hint } from '@/lib/ui/hint'
 
 // Company discounts, PR D1 (migration 172), on Pricing → Discounts. Each company adds its own:
 // long stay (min nights), early booking (booked X+ days ahead), last minute (pickup within X days)
@@ -44,6 +46,7 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
   companyId: string; isAdmin: boolean; currency: string; vehicles: { id: string; name: string }[]; onlineBooking: boolean
 }) {
   const t = useTranslations('discounts')
+  const tHint = useTranslations('hints')
   const supabase = useMemo(() => createClient(), [])
   const [list, setList] = useState<Discount[]>([])
   const [loaded, setLoaded] = useState(false)
@@ -65,7 +68,7 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
     if (codeIds.length) {
       const { data: reqs } = await supabase.from('booking_requests').select('discount_id, status, expires_at')
         .eq('company_id', companyId).in('discount_id', codeIds).in('status', ['pending', 'confirmed'])
-      const now = Date.now()
+      const now = appNowMs()
       const counts: Record<string, number> = {}
       for (const r of (reqs ?? []) as { discount_id: string; status: string; expires_at: string }[]) {
         if (r.status === 'confirmed' || new Date(r.expires_at).getTime() > now) counts[r.discount_id] = (counts[r.discount_id] ?? 0) + 1
@@ -198,7 +201,7 @@ export default function DiscountsSection({ companyId, isAdmin, currency, vehicle
               <>
                 <button type="button" className="btn btn-secondary" data-testid={`discount-edit-${d.id}`} onClick={() => { edit(d); setMsg(null) }} style={{ minHeight: 40 }}>{t('edit')}</button>
                 {confirmDelete === d.id
-                  ? <button type="button" className="btn btn-secondary" data-testid={`discount-delete-confirm-${d.id}`} onClick={() => remove(d.id)} style={{ minHeight: 40, color: 'rgb(var(--danger))' }}>{t('confirmDelete')}</button>
+                  ? <button {...hint(tHint('discountDelete'))} type="button" className="btn btn-secondary" data-testid={`discount-delete-confirm-${d.id}`} onClick={() => remove(d.id)} style={{ minHeight: 40, color: 'rgb(var(--danger))' }}>{t('confirmDelete')}</button>
                   : <button type="button" className="btn btn-secondary" data-testid={`discount-delete-${d.id}`} onClick={() => setConfirmDelete(d.id)} style={{ minHeight: 40 }}>{t('delete')}</button>}
               </>
             )}

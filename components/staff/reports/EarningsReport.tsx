@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { appNow } from '@/lib/time/appNow'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useCanManage } from '@/components/staff/useCanManage'
@@ -8,6 +9,7 @@ import { loadEarnings, type Earnings, type EarningRow } from '@/lib/finance/book
 import { bookingsCsv, googleAdsCsv, googleAdsRows } from '@/lib/finance/conversionExport'
 import RequestsReport from '@/components/staff/reports/RequestsReport'
 import AddonLocked from '@/components/staff/billing/AddonLocked'
+import { hint } from '@/lib/ui/hint'
 
 // Earnings report: earned (trip ended) and upcoming (still to come) for the chosen period, by
 // month and by van, with tiles, a stacked month chart (tap a month to read it) and tables.
@@ -60,10 +62,11 @@ function monthsBetween(from: string, to: string): string[] {
 
 export default function EarningsReport({ today }: { today?: string } = {}) {
   const t = useTranslations('reports')
+  const tHint = useTranslations('hints')
   const lang = useLocale()
   const canManage = useCanManage()
   const supabase = useMemo(() => createClient(), [])
-  const thisYear = today ? Number(today.slice(0, 4)) : new Date().getFullYear()
+  const thisYear = today ? Number(today.slice(0, 4)) : appNow().getFullYear()
   const [period, setPeriod] = useState<Period>({ kind: 'year', year: thisYear })
   const [customFrom, setCustomFrom] = useState(`${thisYear}-01-01`)
   const [customTo, setCustomTo] = useState(`${thisYear}-12-31`)
@@ -352,10 +355,10 @@ export default function EarningsReport({ today }: { today?: string } = {}) {
                   <input className="input" value={convName} maxLength={100} data-testid="reports-conversion-name"
                     onChange={(e) => setConvName(e.target.value)} style={{ width: 220 }} />
                 </label>
-                <button type="button" className="btn btn-primary" disabled={exporting} data-testid="reports-export-google" onClick={() => void exportGoogle()}>
+                <button type="button" className="btn btn-primary" disabled={exporting} data-testid="reports-export-google" {...hint(tHint('exportGoogleAds'))} onClick={() => void exportGoogle()}>
                   {t('export.google')}
                 </button>
-                <button type="button" className="btn" disabled={exporting || !fresh} data-testid="reports-export-bookings" onClick={exportBookings}>
+                <button type="button" className="btn" disabled={exporting || !fresh} data-testid="reports-export-bookings" {...hint(tHint('exportBookings'))} onClick={exportBookings}>
                   {t('export.bookings')}
                 </button>
               </div>

@@ -85,6 +85,12 @@
       "settingUp": "Nastavování…",
       "success": "Účet nastaven! Přesměrování na přihlášení…",
       "unexpected": "Došlo k neočekávané chybě."
+    },
+    "confirm": {
+      "ok": "Váš e-mail je potvrzený. Přihlaste se novým účtem.",
+      "failed": "Tento potvrzovací odkaz nefungoval: možná už byl použit nebo vypršel. Zkuste se přihlásit; pokud se zobrazí, že e-mail není potvrzený, zaregistrujte se znovu.",
+      "otherSignedIn": "Na tomto zařízení je stále přihlášený jiný účet ({email}).",
+      "signOut": "Odhlásit ho"
     }
   },
   "signup": {
@@ -119,6 +125,10 @@
       "passwordTooShort": "Heslo musí mít alespoň 8 znaků.",
       "emailTaken": "Tento e-mail je již zaregistrován. Místo toho se přihlaste.",
       "rateLimited": "Příliš mnoho pokusů o registraci. Počkejte několik minut a zkuste to znovu."
+    },
+    "setupHelp": {
+      "label": "Nechat CamperFlow nastavit můj účet",
+      "help": "Naše bezplatná služba nastavení: podpora CamperFlow může 7 dní od vašeho prvního přihlášení pracovat ve vašem účtu a přidat vaše vozy, ceny a dokumenty. V nastavení firmy to můžete kdykoli vypnout."
     }
   },
   "pageContainer": {
@@ -159,7 +169,8 @@
     "loginEmailHint": "Registrovali jste se se sdílenou adresou?",
     "changeLoginEmail": "Změnit můj přihlašovací e-mail",
     "availabilityHint": "Volno a dostupnost týmu:",
-    "availabilityLink": "Dostupnost týmu"
+    "availabilityLink": "Dostupnost týmu",
+    "supportBadge": "Podpora CamperFlow"
   },
   "vehicleDetail": {
     "notFound": {
@@ -626,7 +637,8 @@
         "guests": "{count} hostů",
         "pets": "Domácí mazlíčci",
         "airportPickup": "Vyzvednutí na letišti",
-        "extraDriver": "Přidatný řidič"
+        "extraDriver": "Přidatný řidič",
+        "checkinSent": "Check-in poslán"
       },
       "nextUp": {
         "nextPickup": "Příští vyzvednutí",
@@ -922,7 +934,28 @@
           "attention": "Vyžaduje pozornost",
           "nextUp": "Nejbližší vyzvednutí a vrácení",
           "reminders": "Připomínky",
-          "onRent": "Právě pronajato"
+          "onRent": "Právě pronajato",
+          "todo": "Úkoly"
+        }
+      },
+      "todo": {
+        "title": "Úkoly",
+        "empty": "Nic na vás nečeká.",
+        "pickupToday": "Vyzvednutí dnes",
+        "pickupTomorrow": "Vyzvednutí zítra",
+        "pickupIn": "Vyzvednutí za {count, plural, one {# den} few {# dny} other {# dní}}",
+        "daysLate": "{count, plural, one {# den po splatnosti} few {# dny po splatnosti} other {# dní po splatnosti}}",
+        "kind": {
+          "late": "Platba po splatnosti: {number}",
+          "contract": "Smlouva není podepsaná",
+          "requests": "{count, plural, one {# nová žádost o rezervaci} few {# nové žádosti o rezervaci} other {# nových žádostí o rezervaci}}",
+          "balance_held": "Doplatek čeká: první platba není zaplacená",
+          "first": "Vyžádat první platbu",
+          "balance": "Vyžádat doplatek",
+          "deposit": "Vyžádat kauci",
+          "checkin": "Zkontrolovat online check-in",
+          "invoice": "Poslat daňový doklad: {number}",
+          "refund": "Vrátit kauci: {number}"
         }
       }
     },
@@ -1281,7 +1314,8 @@
       "lockedTitle": "Potřebuje doplněk",
       "lockedHelp": "Tyto kroky se zobrazí, jakmile bude jejich doplněk zapnutý.",
       "lockedReason": "Součást doplňku {addon}. Zapněte ho ve Vašem tarifu, abyste to mohli nastavit.",
-      "lockedOpen": "Zobrazit Váš tarif"
+      "lockedOpen": "Zobrazit Váš tarif",
+      "callLink": "Procházíte to na hovoru? Otevřete kontrolní seznam pro hovor"
     },
     "bookingBlockWarning": {
       "message": "Toto vozidlo je zavřené nebo blokované od {from} do {to} ({reason}). Pokud to tak chcete, můžete přesto uložit.",
@@ -4201,7 +4235,7 @@
     },
     "decline": {
       "reason": "Důvod (nepovinné, pošle se hostovi)",
-      "button": "Zamítnout",
+      "button": "Zamítnout žádost",
       "confirmPrompt": "Zamítnout žádost od {name}? Host dostane e-mail.",
       "done": "Zamítnuto – termíny jsou opět volné a host informován.",
       "doneNoEmail": "Zamítnuto – termín je opět volný. Hostovi neodešel e-mail (vypnuto ve Zprávách pro hosty): dejte mu vědět sami."
@@ -4327,14 +4361,16 @@
       "own_invoice": "Výzva k úhradě nebyla vytvořena: je zapnuté „Faktury posíláme sami“ (Nastavení společnosti → Platby → Platby hostů).",
       "no_price": "Výzva k úhradě nebyla vytvořena: rezervace nemá cenu. Doplňte cenu v rezervaci a tam pošlete výzvu k první platbě.",
       "failed": "Výzvu k první platbě se nepodařilo vytvořit. Vytvořte ji v rezervaci (Platby).",
-      "not_emailed": "Výzva k první platbě je vytvořená, ale nebyla poslána e-mailem (e-mail s výzvou k platbě je vypnutý nebo chybí e-mail hosta)."
+      "not_emailed": "Výzva k první platbě je vytvořená, ale nebyla poslána e-mailem (e-mail s výzvou k platbě je vypnutý nebo chybí e-mail hosta).",
+      "sent": "První výzva k platbě byla hostovi odeslána e-mailem."
     },
     "hold": {
       "label": "Držet termíny",
       "help": "Nové žádosti blokují dodávku takto dlouho, pak vyprší.",
       "saved": "Uloženo.",
       "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
-    }
+    },
+    "actionsTitle": "Přijmout nebo zamítnout tuto žádost"
   },
   "staffNotifications": {
     "back": "Zpět",
@@ -5298,6 +5334,7 @@
     "card": {
       "title": "Nájemní smlouva",
       "none": "Zatím nepodepsaná",
+      "noneClosed": "K tomuto pronájmu nebyla podepsána smlouva.",
       "draft": "Zahájená – zatím nepodepsaná",
       "signed": "Podepsaná {at}",
       "sign": "Podepsat na tabletu",
@@ -5431,7 +5468,8 @@
       "change": "Změněno: {name}",
       "remove": "Odebráno: {name}",
       "override": "Cena změněna: {name}",
-      "override_removed": "Změna ceny zrušena: {name}"
+      "override_removed": "Změna ceny zrušena: {name}",
+      "start": "Rezervace začala s: {names}"
     },
     "errors": {
       "generic": "Něco se pokazilo. Zkuste to znovu.",
@@ -5475,20 +5513,25 @@
       "conflicts": "{extra} nelze rezervovat s {other}"
     },
     "approvals": {
-      "title": "Čeká na schválení",
+      "title": "Doplňky, které potřebují váš souhlas",
       "status": {
         "pending": "Čeká",
         "approved": "Schváleno",
         "declined": "Zamítnuto"
       },
-      "approve": "Schválit",
-      "decline": "Zamítnout",
+      "approve": "Povolit",
+      "decline": "Nepovolit",
       "reason": "Důvod (vidí ho zaměstnanci)",
       "cancel": "Zrušit",
       "error": "Rozhodnutí se nepodařilo uložit.",
-      "declinedHint": "Pokud byl zamítnutý doplněk placený, odstraňte ho v části „Upravit doplňky“."
+      "declinedHint": "Pokud byl zamítnutý doplněk placený, odstraňte ho v části „Upravit doplňky“.",
+      "declineConfirm": "Nepovolit",
+      "onlyExtra": "Týká se to jen doplňku. Samotnou žádost přijmete nebo zamítnete níže."
     },
-    "onRequest": "Na vyžádání – půjčovna to potvrdí"
+    "onRequest": "Na vyžádání – půjčovna to potvrdí",
+    "addExtra": "Přidat doplněk nebo poplatek…",
+    "noExtrasYet": "Tato rezervace zatím nemá žádné doplňky.",
+    "itemCount": "{count, plural, =0 {žádné položky} one {# položka} few {# položky} other {# položek}}"
   },
   "widgetEmbed": {
     "modeLabel": "Jak se zobrazí na vašem webu",
@@ -6323,7 +6366,7 @@
     "cancelRequest": "Zrušit výzvu",
     "cancelConfirm": "Zrušit výzvu k úhradě {number}? Host nedostane e-mail.",
     "uploadInvoice": "Nahrát daňový doklad (PDF)",
-    "markInvoiceSent": "Daňový doklad odeslán",
+    "markInvoiceSent": "Poslal(a) jsem ho sám/sama",
     "markRefundDue": "Vrátit kauci",
     "markRefunded": "Kauce vrácena",
     "requestFirst": "Poslat výzvu k úhradě",
@@ -6337,7 +6380,7 @@
     "receivedOk": "Označeno jako přijaté. Host dostal poděkování.",
     "reminderSent": "Připomínka odeslána.",
     "cancelled": "Výzva zrušena.",
-    "invoiceEmailed": "Daňový doklad byl poslán hostovi e-mailem.",
+    "invoiceEmailed": "Daňový doklad je uložen k rezervaci a poslán hostovi e-mailem.",
     "errors": {
       "failed": "Nepodařilo se. Zkuste to znovu.",
       "no_permission": "Toto mohou dělat jen manažeři.",
@@ -6373,7 +6416,86 @@
     "voucherReleased": "Poukaz uvolněn: částka je zpět na něm.",
     "partlyRefunded": "kauce částečně vrácena: {refunded} z {paid}, {kept} ponecháno",
     "refundAmount": "Vrácená částka ({currency})",
-    "refundKmNote": "Mínus {amount} za {km} km nad limit."
+    "refundKmNote": "Mínus {amount} za {km} km nad limit.",
+    "confirmTo": "Půjde na {name} ({email}).",
+    "confirmToNoEmail": "{name} nemá e-mailovou adresu, takže se nic neodešle.",
+    "theGuest": "Host",
+    "confirmRemind": "Poslat připomínku k zaplacení {number} ({amount}, splatné {due})?",
+    "remindAgain": "Poslat další připomínku",
+    "sentOn": "Odesláno e-mailem {when}",
+    "notEmailed": "Neodesláno e-mailem",
+    "remindedOn": "{count, plural, one {připomínka odeslána {when}} few {# připomínky, poslední {when}} other {# připomínek, poslední {when}}}",
+    "withdraw": "Stáhnout výzvu",
+    "withdrawConfirm": "Stáhnout výzvu k platbě {number} ({amount})? Už nebude splatná: zmizí z otevřené částky i ze stránky hosta. Host nedostane e-mail. Novou výzvu můžete poslat později.",
+    "confirmFirst": "Poslat výzvu k platbě e-mailem?",
+    "confirmBalance": "Vyžádat doplatek e-mailem? Kauce převodem se přidá, jen pokud je do té doby splatná; jinak jde samostatným e-mailem blíže k vyzvednutí.",
+    "confirmCustom": "Poslat výzvu k platbě {amount} e-mailem?",
+    "invoiceWhy": "Daňový doklad: vystavte ho ve svém účetním programu (CamperFlow ho nevystavuje). Pak buď sem nahrajte PDF, nebo klepněte na „Poslal(a) jsem ho sám/sama“, pokud ho váš program už hostovi poslal.",
+    "invoiceKept": "PDF se uloží k této rezervaci.",
+    "invoiceEmailTick": "Poslat ho hostovi e-mailem ({email})",
+    "invoiceNoEmail": "Rezervace nemá e-mailovou adresu, PDF se jen uloží k rezervaci.",
+    "invoiceSave": "Uložit daňový doklad",
+    "invoiceCancel": "Zrušit",
+    "invoiceSavedOnly": "Daňový doklad je uložen k rezervaci (neposlán e-mailem).",
+    "invoiceNotEmailed": "Daňový doklad je uložen k rezervaci, ale e-mail se neodeslal (e-mail s daňovým dokladem je vypnutý nebo odeslání selhalo). Pošlete ho hostovi sami.",
+    "invoiceMarkedSent": "Označeno jako odesláno. Nic se neposlalo e-mailem.",
+    "sentAuto": "Posláno automaticky e-mailem {when}",
+    "sentWith": "Posláno ve stejném e-mailu jako {number}",
+    "notEmailedCash": "Hotovost: neposílá se e-mailem",
+    "notEmailedNoAddress": "Neposláno e-mailem: rezervace nemá e-mailovou adresu",
+    "notEmailedOff": "Neposláno e-mailem: e-mail se žádostí o platbu je vypnutý (Nastavení → Zprávy hostům)",
+    "plannedBalance": "Žádost o doplatek: CamperFlow ji pošle hostovi automaticky ráno {date}.",
+    "plannedBalanceDeposit": "Žádost o doplatek + kauci: CamperFlow ji pošle hostovi automaticky ráno {date}.",
+    "plannedIfPaid": "Jen pokud je platba výše do té doby zaplacená; jinak se nic nepošle a rozhodnete vy.",
+    "plannedNoAddress": "Rezervace zatím nemá e-mailovou adresu, doplňte ji do té doby.",
+    "plannedEmailOff": "E-mail se žádostí o platbu je vypnutý, žádost se jen přidá, nepošle se.",
+    "plannedManual": "Žádost o doplatek: ve vaší firmě není automatická. Až přijde čas, pošlete ji přes „Vyžádat doplatek“.",
+    "preview": {
+      "title": {
+        "request": "E-mail se žádostí o platbu",
+        "reminder": "E-mail s připomínkou",
+        "invoice": "E-mail s daňovým dokladem",
+        "received": "E-mail s potvrzením platby"
+      },
+      "note": {
+        "request": "Co host dostane (nebo dostal) s touto žádostí o platbu. Odsud se nic neposílá.",
+        "reminder": "Co host dostane, když klepnete na Poslat připomínku. Odsud se nic neposílá.",
+        "invoice": "Co host dostal s přiloženým daňovým dokladem (PDF). Odsud se nic neposílá.",
+        "received": "Co host dostal automaticky, když byla platba označena jako přijatá: přijatou částku a co zbývá zaplatit. Odsud se nic neposílá."
+      },
+      "to": "Komu:",
+      "noAddress": "rezervace nemá e-mailovou adresu",
+      "loading": "Načítá se…",
+      "failed": "E-mail se nepodařilo načíst.",
+      "close": "Zavřít"
+    },
+    "emails": {
+      "title": "E-maily hostovi",
+      "request": "Žádost o platbu",
+      "reminder": "Připomínka",
+      "invoice": "Daňový doklad",
+      "emailedOn": "posláno {when}",
+      "reminderNotYet": "zatím žádná. CamperFlow nikdy neposílá připomínky sám: pokud se platba zpožďuje, klepněte na Poslat připomínku",
+      "invoiceEmailed": "poslán e-mailem {when}",
+      "invoiceSavedOnly": "uložen {when}, neposlán e-mailem",
+      "invoiceSelf": "poslali jste ho sami ({when})",
+      "invoiceUnknown": "uložen {when}",
+      "view": "Zobrazit",
+      "preview": "Náhled",
+      "pdf": "PDF",
+      "manual": "Posíláte vy",
+      "received": "Potvrzení platby",
+      "receivedAuto": "posláno po označení platby jako přijaté ({when})",
+      "receivedOff": "neposláno: e-mail o přijetí platby je vypnutý (Nastavení → Zprávy hostům)",
+      "receivedNoAddress": "neposláno: rezervace nemá e-mailovou adresu",
+      "sentAuto": "Posláno automaticky",
+      "sentByYou": "Poslali jste vy",
+      "goesAuto": "Půjde automaticky",
+      "together": "(jeden e-mail spolu s {list})"
+    },
+    "plannedDeposit": "Žádost o kauci: CamperFlow ji pošle hostovi automaticky ráno {date} v samostatném e-mailu, splatná {due}.",
+    "plannedDepositIfPaid": "Počká, až bude zaplacena první platba, a pak odejde další ráno.",
+    "plannedDepositManual": "Žádost o kauci (splatná {due}): ve vaší firmě není automatická. Až přijde čas, pošlete ji sami."
   },
   "paymentSettings": {
     "title": "Platby hostů",
@@ -7544,7 +7666,9 @@
         }
       }
     },
-    "button": "Tipy"
+    "button": "Tipy",
+    "hintsSwitch": "Vysvětlivky tlačítek",
+    "hintsSwitchHelp": "Podržte myš nad tlačítkem (nebo na telefonu podržte prst) a uvidíte, co dělá. Uloží se pro vás na všech zařízeních."
   },
   "occupancyReport": {
     "title": "Obsazenost",
@@ -8317,5 +8441,384 @@
       }
     },
     "label": "Hledat"
+  },
+  "bookingSteps": {
+    "title": "Kroky rezervace",
+    "next": "Další krok",
+    "optional": "nepovinné",
+    "toPayments": "Přejít na platby",
+    "paid": "Zaplaceno",
+    "paidOn": "Zaplaceno {date}",
+    "requestedOn": "Vyžádáno {date}",
+    "requestedNotEmailed": "Vyžádáno (neodesláno e-mailem)",
+    "notPaid": "zatím nezaplaceno",
+    "partlyPaid": "částečně zaplaceno",
+    "remindedOn": "připomínka odeslána {date}",
+    "notRequested": "Zatím nevyžádáno",
+    "paymentsOff": "Nesleduje se zde: platby hostů jsou v Nastavení vypnuté.",
+    "balanceNotNeeded": "Není potřeba: host platí celou částku najednou.",
+    "confirmed": {
+      "name": "Potvrzena",
+      "done": "Rezervace je potvrzená.",
+      "todo": "Zatím nepotvrzená. V Upravit rezervaci nastavte stav Potvrzena.",
+      "action": "Upravit rezervaci"
+    },
+    "first": {
+      "name": "První platba"
+    },
+    "checkin": {
+      "name": "Online check-in",
+      "sent": "Host poslal check-in {date}. Při předání ho porovnejte s dokladem a řidičským průkazem.",
+      "verified": "Ověřeno s dokladem a řidičským průkazem {date}.",
+      "notSent": "Zatím neposlán. Je nepovinný: pokud ho host vynechá, vyplňte údaje při předání.",
+      "open": "Otevřít údaje nájemce",
+      "sendLink": "Poslat odkaz na check-in",
+      "renter": "Nájemce",
+      "address": "Adresa",
+      "born": "Datum narození",
+      "idNumber": "Číslo dokladu",
+      "contact": "Telefon / e-mail",
+      "drivers": "Řidiči",
+      "licence": "průkaz {number}",
+      "noLicence": "bez čísla průkazu",
+      "missing": "neuvedeno"
+    },
+    "balance": {
+      "name": "Doplatek"
+    },
+    "deposit": {
+      "name": "Kauce",
+      "none": "U této zvláštní dohody bez kauce.",
+      "atHandover": "Přebírá se při předání."
+    },
+    "handover": {
+      "name": "Smlouva + předání",
+      "contractSigned": "Smlouva podepsána {date}",
+      "contractNot": "Smlouva zatím nepodepsána",
+      "checklistDone": "kontrolní seznam předání hotový",
+      "checklistStarted": "kontrolní seznam předání rozpracovaný",
+      "checklistNot": "kontrolní seznam předání nezahájen",
+      "openChecklist": "Otevřít kontrolní seznamy",
+      "openContract": "Otevřít smlouvu"
+    },
+    "return": {
+      "name": "Vrácení",
+      "done": "Vozidlo je zpět.",
+      "todo": "Zatím nevráceno."
+    }
+  },
+  "support": {
+    "title": "Podpora",
+    "loading": "Načítá se…",
+    "intro": "Firmy, které nechají CamperFlow nastavit svůj účet. Otevřete jednu a pracujte v ní; až skončíte, odejděte.",
+    "notAgent": "Tato stránka je jen pro podporu CamperFlow.",
+    "empty": "Momentálně žádná firma nemá zapnutou pomoc s nastavením.",
+    "until": "Povoleno do {date}",
+    "since": "zákazník od {date}",
+    "open": "Otevřít",
+    "opening": "Otevírá se…",
+    "youAreHere": "Jste v této firmě",
+    "unsynced": "Některé změny na tomto zařízení ještě nebyly odeslány. Počkejte, až se uloží, a zkuste to znovu.",
+    "noAccess": "Tato firma vypnula pomoc s nastavením.",
+    "failed": "Nepodařilo se. Zkuste to znovu.",
+    "banner": {
+      "inside": "Jste ve firmě {company} jako podpora CamperFlow.",
+      "home": "Podpora CamperFlow · {name}",
+      "leave": "Odejít",
+      "open": "Stránka podpory"
+    },
+    "settings": {
+      "title": "Nechat CamperFlow nastavit můj účet",
+      "intro": "Naše bezplatná služba nastavení: dokud je to zapnuté, podpora CamperFlow může ve vašem účtu přidat vaše vozy, fotky, sezóny, ceny, doplňky a dokumenty. Na stránce Tým se zobrazí jako „Podpora CamperFlow“ a vše, co změní, nese její jméno.",
+      "limits": "Přístup platí 7 dní a můžete ho kdykoli prodloužit nebo vypnout. Podpora nemůže používat fakturaci, exportovat vaše data ani zvát zaměstnance.",
+      "on": "Zapnuto do {date}",
+      "off": "Vypnuto",
+      "turnOn": "Povolit na 7 dní",
+      "extend": "Prodloužit o 7 dní",
+      "turnOff": "Vypnout",
+      "failed": "Neuložilo se. Zkuste to znovu.",
+      "log": {
+        "grant": "Pomoc s nastavením zapnuta do {date}",
+        "extend": "Pomoc s nastavením prodloužena do {date}",
+        "revoke": "Pomoc s nastavením vypnuta",
+        "expire": "Pomoc s nastavením skončila",
+        "open": "{name} (podpora CamperFlow) otevřel(a) váš účet",
+        "leave": "{name} (podpora CamperFlow) opustil(a) váš účet"
+      }
+    },
+    "setup": "Nastavení {pct} % ({done} z {total})"
+  },
+  "callChecklist": {
+    "title": "Kontrolní seznam pro hovor o nastavení",
+    "intro": "Vše, co firma potřebuje, než začne přijímat rezervace. Projděte to se zákazníkem: klepnutím na odpověď ji uložíte, nebo řádek označte jako dotázaný a přidejte poznámku.",
+    "progress": "Hotovo {done} z {total}",
+    "openPage": "Otevřít stránku",
+    "asked": "Dotázáno, čeká se na zákazníka",
+    "notePlaceholder": "Poznámka (např. pošle ceník v pátek)",
+    "saveFailed": "Neuložilo se. Zkuste to znovu.",
+    "state": {
+      "done": "Hotovo",
+      "missing": "Chybí",
+      "asked": "Čeká se"
+    },
+    "answers": {
+      "noDeposit": "Bez kauce",
+      "fullUpfront": "Vše při rezervaci",
+      "percentFirst": "{n} % při rezervaci, zbytek později",
+      "save": "Uložit",
+      "ibanInvalid": "Tento IBAN nevypadá správně. Zkontrolujte ho."
+    },
+    "lines": {
+      "documents": {
+        "label": "Web, ceník a obchodní podmínky",
+        "ask": "Vyžádejte si adresu webu, ceník a podmínky (nebo je nahrajte ve Vaše dokumenty)."
+      },
+      "company": {
+        "label": "Údaje o firmě",
+        "ask": "Název, adresa a e-mail pro hosty a smlouvy."
+      },
+      "vehicles": {
+        "label": "Vozy",
+        "ask": "Které vozy pronajímají? Přidejte každý."
+      },
+      "photos": {
+        "label": "Fotky vozů",
+        "ask": "Má každý vůz fotku? Vyžádejte si dobré fotky zvenku."
+      },
+      "seasons": {
+        "label": "Sezóny",
+        "ask": "Jaké sezóny používají (nízká, střední, vysoká) a kdy?"
+      },
+      "prices": {
+        "label": "Ceny",
+        "ask": "Cena za noc nebo den pro každý vůz a sezónu."
+      },
+      "minNights": {
+        "label": "Minimální počet nocí",
+        "ask": "Jaký je nejkratší pronájem a mění se podle sezóny?"
+      },
+      "extras": {
+        "label": "Doplňky a poplatky",
+        "ask": "Jaké doplňky (kola, židle…) a poplatky (úklid, zvířata…) a za kolik?"
+      },
+      "pickupTime": {
+        "label": "Čas převzetí",
+        "ask": "Od kolika si hosté mohou vůz převzít?"
+      },
+      "returnTime": {
+        "label": "Čas vrácení",
+        "ask": "Do kolika musí hosté vůz vrátit?"
+      },
+      "deposit": {
+        "label": "Kauce",
+        "ask": "Jak vysoká je kauce?"
+      },
+      "paymentSplit": {
+        "label": "Platby",
+        "ask": "Jak hosté platí: část při rezervaci a zbytek později, nebo vše najednou?"
+      },
+      "bank": {
+        "label": "Bankovní účet (IBAN)",
+        "ask": "Na který účet mají hosté platit?"
+      },
+      "sites": {
+        "label": "Místa převzetí a vrácení",
+        "ask": "Kde hosté vůz přebírají a vracejí? Další místa?"
+      },
+      "terms": {
+        "label": "Obchodní podmínky",
+        "ask": "Mají podmínky pronájmu? Zveřejněte je v Podmínky a smlouvy."
+      },
+      "contract": {
+        "label": "Nájemní smlouva",
+        "ask": "Mají smlouvu, která se podepisuje při převzetí?"
+      },
+      "guest": {
+        "label": "Informace pro hosty",
+        "ask": "Kontaktní číslo, nouzové číslo a pokyny k převzetí pro hosty."
+      },
+      "sender": {
+        "label": "E-maily z vlastní adresy",
+        "ask": "Mají e-maily hostům chodit z jejich vlastní adresy (je potřeba jejich doména)?"
+      },
+      "widget": {
+        "label": "Rezervační widget na jejich webu",
+        "ask": "Kdo se stará o jejich web? Pošlete mu odkaz pro webmastera."
+      }
+    }
+  },
+  "hints": {
+    "received": "Označí peníze jako přijaté. Pokud je ve Zprávách pro hosty zapnuté „Potvrzení platby“, host dostane děkovný e-mail.",
+    "remind": "Pošle hostovi e-mailem připomínku k této platbě, znovu s platebními údaji.",
+    "edit": "Změna částky, splatnosti nebo způsobu platby. Hostovi nejde e-mail; na jeho stránce se zobrazí nové údaje.",
+    "moreTime": "Pozdější datum splatnosti. Hostovi nejde e-mail; na jeho stránce se zobrazí nové datum.",
+    "withdraw": "Zruší tuto žádost: zmizí z otevřené částky i ze stránky hosta. Hostovi nejde e-mail. Novou můžete poslat později.",
+    "releaseVoucher": "Odebere dárkový poukaz z této rezervace. Částka se vrátí na poukaz.",
+    "invoiceSave": "Uloží PDF daňového dokladu k rezervaci a pokud je zaškrtnuto, pošle ho hostovi e-mailem.",
+    "invoiceSent": "Použijte, když doklad hostovi už poslal váš účetní program. Nic se neposílá.",
+    "refunded": "Zaznamená, že kauce byla hostovi vrácena. Nic se neposílá.",
+    "refundDue": "Označí kauci k vrácení: zobrazí se v Úkolech na Přehledu, dokud nezaznamenáte vrácení.",
+    "requestFirst": "Pošle hostovi e-mailem žádost o platbu: částka, splatnost a jak zaplatit (bankovní údaje a QR kód).",
+    "requestBalance": "Pošle hostovi e-mailem žádost o doplatek. Kauce převodem se přidá, jen pokud je do té doby splatná; jinak jde samostatným e-mailem blíže k vyzvednutí.",
+    "customRequest": "Vyžádejte libovolnou částku, např. za škodu nebo noc navíc. Posílá se e-mailem.",
+    "useVoucher": "Odečte dárkový poukaz hosta od částky, kterou ještě má zaplatit.",
+    "contractEmail": "Pošle PDF smlouvy nájemci e-mailem.",
+    "contractVoid": "Zruší tuto smlouvu. Podepsaná kopie zůstane v záznamech a pak můžete podepsat novou.",
+    "contractSign": "Otevře smlouvu, aby si ji nájemce přečetl a podepsal na této obrazovce.",
+    "contractPrint": "Vytiskne smlouvu k podpisu na papíře. Potom nahrajte podepsané strany.",
+    "contractUpload": "Nahrajte fotky nebo sken smlouvy podepsané na papíře. Uloží se k rezervaci.",
+    "renterFillIn": "Údaje nájemce zadáte sami, např. z dokladu při vyzvednutí.",
+    "renterSendLink": "Pošle hostovi e-mailem odkaz k vyplnění údajů a řidičů online (online check-in).",
+    "renterVerify": "Uloží a označí údaje jako zkontrolované podle dokladu. Check-in zmizí z Úkolů.",
+    "addonApprove": "Přidá požadované doplňky k rezervaci a do celkové částky. Host to uvidí na své stránce.",
+    "addonDecline": "Zamítne žádost. Host uvidí váš důvod na své stránce.",
+    "requestConfirm": "Vytvoří rezervaci za tuto cenu a pošle hostovi e-mail (pokud tento e-mail není vypnutý ve Zprávách pro hosty).",
+    "requestDecline": "Zamítne žádost, uvolní termín a pošle hostovi e-mail (pokud tento e-mail není vypnutý ve Zprávách pro hosty).",
+    "agreedSave": "Nastaví pevnou celkovou částku této rezervace místo vypočtené ceny.",
+    "agreedClear": "Odstraní pevnou částku: znovu platí vypočtená cena.",
+    "discountSave": "Odečte tuto slevu od celkové částky rezervace.",
+    "discountClear": "Odstraní slevu z této rezervace.",
+    "extraPrice": "Změna ceny doplňků jen pro tuto rezervaci. Důvod je povinný.",
+    "extraPriceRemove": "Vrátí běžnou cenu.",
+    "equipmentAnyway": "Uloží, i když položka v těchto dnech není volná. Uveďte důvod.",
+    "copyMessage": "Zkopíruje zprávu, abyste ji vložili hostovi (např. ve WhatsAppu). CamperFlow nic neposílá.",
+    "markSent": "Zaznamená, že jste zprávu poslali sami. CamperFlow nic neposílá.",
+    "copyCode": "Zkopíruje kód rezervace. S e-mailem hosta otevírá jeho stránku.",
+    "copyLink": "Zkopíruje osobní odkaz na stránku hosta. Obsahuje jeho tajný klíč: pošlete ho jen hostovi.",
+    "downloadQr": "Stáhne QR kód odkazu na stránku hosta, např. k tisku.",
+    "share": "Otevře nabídku sdílení v telefonu s odkazem na stránku hosta.",
+    "deleteBooking": "Trvale smaže rezervaci (nejde po podpisu smlouvy nebo dokončení checklistu). Chcete-li záznam zachovat, nastavte stav Zrušená.",
+    "revert": "Vrátí rezervaci ze stavu Pronajatá na Potvrzená, např. pokud se předání začalo omylem. Vozidlo bude znovu dostupné.",
+    "payInFull": "Změní rezervaci na jednu platbu 100 % předem, takže není co doplácet.",
+    "arrange": "Uspořádejte dlaždice Přehledu podle sebe. Uloží se v tomto zařízení.",
+    "voucherCreate": "Vytvoří poukaz čekající na platbu. Pokud jste zadali e-mail kupujícího, hned mu pošle platební údaje.",
+    "voucherPaid": "Aktivuje poukaz, aby šel použít. Při doručení e-mailem dostane kupující PDF poukazu (pokud je tento e-mail zapnutý ve Zprávách pro hosty).",
+    "voucherResend": "Znovu pošle kupujícímu e-mail: PDF poukazu, pokud je zaplacený, nebo platební údaje, pokud ještě čeká na platbu.",
+    "voucherPosted": "Zaznamená, že jste vytištěný poukaz poslali kupujícímu poštou. Nic se neposílá e-mailem.",
+    "voucherInvoiceSent": "Zaznamená, že jste daňový doklad k poukazu vystavili ve svém účetním programu. Nic se neposílá e-mailem.",
+    "voucherCancel": "Zruší poukaz: jeho kód už nejde použít. Možné jen, dokud z něj nic nebylo čerpáno. Kupujícímu nejde e-mail.",
+    "offerCheck": "Spočítá, kdo nabídku dostane a kdo se přeskočí (bez e-mailu nebo odhlášení). Zatím se nic neposílá.",
+    "offerSend": "Hned pošle nabídku e-mailem: každý klient dostane vlastní kopii s odkazem na odhlášení. Nejde vrátit. Nejvýše 500 e-mailů s nabídkou denně.",
+    "exportGoogleAds": "Stáhne CSV rezervací z kliknutí na reklamy Google (posledních 90 dní) k nahrání do Google Ads jako konverze. Nic se neposílá.",
+    "exportBookings": "Stáhne CSV potvrzených rezervací za zobrazené období, např. pro vašeho účetního.",
+    "exportPayments": "Stáhne CSV všech plateb přijatých ve vybraném měsíci i se stavem dokladu, pro vašeho účetního.",
+    "bankConfirm": "Označí zaškrtnuté platby jako přijaté převodem. Pokud je ve Zprávách pro hosty zapnuté „Potvrzení platby“, každý host dostane děkovný e-mail.",
+    "exportVouchersSold": "Stáhne CSV poukazů prodaných v tomto období s platbou, typem DPH a stavem dokladu, pro vašeho účetního.",
+    "exportVouchersUsed": "Stáhne CSV částek z poukazů použitých na rezervace v tomto období i s rezervací, pro vašeho účetního.",
+    "planSubmit": "Předplatit otevře zabezpečenou platební stránku Stripe. Aktualizovat změní plán hned: větší plán nebo nový doplněk se účtuje dnes za zbytek období.",
+    "billingPortal": "Otevře zabezpečenou fakturační stránku Stripe, kde změníte kartu a najdete své faktury.",
+    "billingInvoices": "Otevře zabezpečenou fakturační stránku Stripe s vašimi fakturami za CamperFlow a údaji o kartě.",
+    "setupMarkDone": "Odškrtne tento krok v průvodci pro celou firmu. Nic jiného se nemění; v seznamu hotových to můžete vrátit.",
+    "setupJustMe": "Odškrtne krok týmu bez pozvání kohokoli. Kolegy můžete pozvat později na stránce Tým.",
+    "setupSkip": "Přesune krok dolů mezi ty, ke kterým se vrátíte. Nastavení se nemění; kdykoli ho můžete vrátit zpět.",
+    "webmasterCreate": "Vytvoří soukromý odkaz (bez přihlášení, platí 14 dní) na stránku jen s nastavením webu. Zkopírujete nebo pošlete ho sami; CamperFlow nikomu nepíše.",
+    "webmasterRevoke": "Odkaz hned přestane fungovat: kdo ho má, už stránku s nastavením webu neotevře.",
+    "foundFromDocs": "Přečte nahrané dokumenty (jejich text jde do OpenAI) a vypíše, co najde. Nic se nepřidá, dokud neoznačíte řádky a nestisknete Přidat.",
+    "foundFromUrl": "Přečte webovou stránku na této adrese a vypíše, co najde. Nic se nepřidá, dokud neoznačíte řádky a nestisknete Přidat.",
+    "docsReadWebsite": "Jednou přečte váš veřejný web (úvod, až 14 stránek a 3 odkazovaná PDF) a uloží ho do Vašich dokumentů. Nejvýše 3× denně.",
+    "docsUpload": "Uloží vybrané soubory soukromě pro vaši firmu (otevřou je jen manažeři). Nic se nečte, dokud nestisknete Přečíst.",
+    "docsUseAsTerms": "Zveřejní toto PDF jako novou verzi vašich obchodních podmínek. Hosté ji uvidí od teď.",
+    "docsMakeContract": "Z dokumentu udělá návrh šablony smlouvy (text jde do OpenAI) a otevře ho v Podmínkách a smlouvách ke kontrole a uložení.",
+    "docsRemove": "Smaže soubor z Vašich dokumentů. Nastavení z něj už uložená zůstanou. Kdykoli ho můžete nahrát znovu.",
+    "docsRead": "Přečte označené dokumenty (text jde do OpenAI) a navrhne nastavení, každé s větou, ze které pochází. Nic se nezmění, dokud neuložíte.",
+    "docsAcceptAll": "Označí všechny ještě otevřené hodnoty jako správné (✓). Nic se neuloží, dokud nestisknete Uložit.",
+    "docsSave": "Zapíše označené nebo opravené hodnoty do nastavení firmy. Ještě otevřené hodnoty zůstanou, jak jsou.",
+    "supportAccessOn": "Umožní podpoře CamperFlow pracovat ve vašem účtu 7 dní (nebo o 7 déle). Změny nesou jejich jméno; bez fakturace, exportu dat a zvaní.",
+    "supportAccessOff": "Hned ukončí přístup podpory CamperFlow. Váš účet neotevřou, dokud to znovu nepovolíte.",
+    "supportOpen": "Otevře účet této firmy jako podpora CamperFlow. V jejím záznamu přístupů se zobrazí, že jste ho otevřeli.",
+    "supportPageLeave": "Opustí účet firmy, ve kterém jste, a vrátí vás do vlastního. V záznamu přístupů firmy se zobrazí, že jste odešli.",
+    "supportLeave": "Opustí účet této firmy a vrátí se na stránku Podpora. V záznamu přístupů firmy se zobrazí, že jste odešli.",
+    "blockAdd": "Zablokuje vozidlo na dny bez rezervace (např. servis či soukromé použití). Tyto dny nejde v rezervačním widgetu rezervovat.",
+    "blockAddCell": "Zablokuje toto vozidlo od tohoto dne bez rezervace (např. servis). Tyto dny nejde v rezervačním widgetu rezervovat.",
+    "blockDelete": "Hned smaže toto blokované období (bez další otázky). Vozidlo jde na ty dny znovu rezervovat.",
+    "sitesAddFee": "Přidá poplatek za jednosměrnou jízdu nastavením pevné částky rezervace (aktuální cena + poplatek). Hostovi nejde e-mail.",
+    "paymentQrShow": "Zobrazí QR kód pro převod přes celou obrazovku, aby ho host naskenoval v bankovní aplikaci a zaplatil hned.",
+    "vehicleMarkSold": "Nastaví stav níže na Prodáno: vozidlo zmizí z Provozu, widgetu, nových rezervací a z počtu ve vašem tarifu. Minulé rezervace zůstanou. Potvrďte tlačítkem Uložit.",
+    "issueResolved": "Označí toto upozornění z checklistu jako vyřešené: zmizí z tohoto seznamu a stránka Vozidla na něj přestane upozorňovat. Použijte, až když je problém opravdu vyřešený.",
+    "icalCopy": "Zkopíruje odkaz na kalendář tohoto vozidla pro vložení do Bookingmood, Airbnb nebo Google Kalendáře. Ukazuje jen obsazené dny, žádné údaje o hostech.",
+    "icalCreate": "Vytvoří odkaz na kalendář tohoto vozidla (jen obsazené dny). Pokud už existuje, nový ho nahradí a starý přestane fungovat všude, kam jste ho vložili.",
+    "customerImportApply": "Uloží zaškrtnuté řádky: noví klienti se vytvoří, stávajícím se doplní jen prázdné údaje. Nikomu nejde e-mail.",
+    "offerStart": "Umožní zaškrtnout klienty pro e-mail s nabídkou. Nic se neodešle, dokud ho nenapíšete, nezkontrolujete příjemce a nestisknete Odeslat.",
+    "groupStart": "Umožní zaškrtnout klienty a přidat je do skupiny Přátelé, rodina a zaměstnanci nebo je zablokovat. Nic se nezmění, dokud nestisknete jedno z těch tlačítek.",
+    "groupFamilyAdd": "Jejich nové rezervace budou zvláštní dohody: začínají na 0, bez zálohy, bez automatických e-mailů o platbě. Stávající rezervace zůstanou. Klienti nedostanou zprávu.",
+    "groupFamilyRemove": "Vyřadí zaškrtnuté klienty ze skupiny Přátelé, rodina a zaměstnanci: jejich nové rezervace se nacení a platí běžně. Stávající rezervace zůstanou.",
+    "groupBlock": "Označí zaškrtnuté klienty jako nepronajímat / nekontaktovat: žádné nabídky, žádný odkaz na WhatsApp a jejich rezervace a žádosti ukážou varování. Pak potvrdíte.",
+    "groupBlockConfirm": "Teď zablokuje zaškrtnuté klienty. Důvod vidí jen zaměstnanci. Klienti nedostanou zprávu a jejich stávající rezervace zůstanou.",
+    "groupUnblock": "Odstraní zaškrtnutým klientům označení nepronajímat / nekontaktovat: mohou znovu dostávat nabídky, pokud se neodhlásili. Nedostanou zprávu.",
+    "customerMerge": "Přesune rezervace tohoto klienta k vybranému klientovi, doplní mu prázdné údaje, ponechá poznámky a pak tento duplikát smaže. Nelze vrátit.",
+    "customerDelete": "Natrvalo smaže tohoto klienta. Jde jen bez rezervací; jinak ho slučte se správným klientem nebo ho označte nepronajímat / nekontaktovat.",
+    "staffInvite": "Pošle této osobě e-mail: pozvánku k vytvoření přihlášení, pokud ho ještě nemá, nebo odkaz na nastavení nového hesla, pokud ho už má.",
+    "staffDeactivate": "Vypne tuto osobu: hned ztratí přístup do aplikace a už se nezobrazuje jako aktivní zaměstnanec. Její dosavadní práce zůstane. Později ji můžete znovu aktivovat.",
+    "staffReactivate": "Znovu zapne tuto osobu: může se opět přihlásit a pracovat v aplikaci se svým dosavadním přihlášením.",
+    "staffDelete": "Natrvalo smaže tohoto zaměstnance i jeho přihlášení, pokud ho má. Jen pro vypnuté zaměstnance. Chcete-li zachovat historii, nechte ho jen deaktivovaného.",
+    "timeOffRequest": "Zablokuje tento čas jako dny nebo hodiny, kdy nemůžete pracovat. Pokud firma vyžaduje schválení, manažeři dostanou upozornění a čeká se; jinak platí hned.",
+    "timeOffCancel": "Zruší tento blok, čekající i schválený: na ten čas budete opět vedeni jako dostupní. Manažer nedostane upozornění.",
+    "timeOffApprove": "Schválí toto volno: v kalendáři týmu se zobrazí jako volno a osoba uvidí Schváleno na své stránce dostupnosti. Neposílá se žádná zpráva.",
+    "timeOffDecline": "Zamítne toto volno: osoba uvidí Zamítnuto a důvod, který jste napsali, na své stránce dostupnosti. Neposílá se žádná zpráva.",
+    "copyFromOriginal": "Zkopíruje všechny texty z původního jazyka do této karty a přepíše, co tu je. Nic se neuloží, dokud nestisknete Uložit; nejprve je přeložte.",
+    "aiTranslate": "Přeloží texty z původního jazyka do tohoto jazyka pomocí AI. Nejprve uvidíte náhled; nic se nezmění, dokud ho nepoužijete.",
+    "aiGenerate": "Pomocí AI napíše návrh textů pro hosty z údajů o firmě a vylepší, co už máte. Nejprve uvidíte náhled; nic se nezmění, dokud ho nepoužijete.",
+    "aiApplySave": "Vloží text z AI do formuláře a hned ho uloží, takže ho hosté uvidí v tomto jazyce. Později ho můžete ještě upravit.",
+    "includedAddFree": "Doplní do tohoto seznamu, co je v ceně, chybějící bezplatné doplňky (Ceny → Doplňky). Uloží se tlačítkem Uložit.",
+    "stockAddUnits": "Přidá tolik samostatných kusů; každý se rezervuje zvlášť a nikdy ne ve dvou rezervacích najednou. S kusy už doplněk není neomezený.",
+    "stockBlock": "Po zadání důvodu vyřadí tento kus z používání (poškozený, chybí, údržba): nelze ho rezervovat, dokud ho neodblokujete. Stávající rezervace se nemění.",
+    "stockUnblock": "Vrátí tento kus do používání: lze ho znovu rezervovat.",
+    "stockDelete": "Natrvalo smaže tento kus. Nejde, pokud už má rezervace: pak ho zablokujte.",
+    "extraPhotoRemove": "Hned odstraní tuto fotku a smaže soubor: hosté ji už v rezervačním widgetu neuvidí.",
+    "galleryRemove": "Hned odstraní tuto fotku z galerie a smaže soubor: hosté ji už v rezervačním widgetu neuvidí.",
+    "slotToggle": "Pozastavení skryje tento čas hostům na stránce jejich cesty; obnovení ho znovu ukáže. Časy, které si hosté už vybrali, zůstanou.",
+    "slotRemove": "Smaže tento termín: hosté si ho už nemohou vybrat. Rezervace, které tento čas už mají, si ho ponechají.",
+    "slotsGenerate": "Vytvoří termíny převzetí a vrácení z těchto časů pro zaškrtnuté dny. Pokud je zaškrtnuto Nahradit, současné termíny se nejprve smažou; časy zvolené hosty zůstanou.",
+    "webmasterCopy": "Zkopíruje soukromý odkaz, abyste ho poslali sami. Kdokoli ho má, otevře stránku nastavení webu, dokud nevyprší nebo ho nezrušíte.",
+    "termsPublish": "Zveřejní toto PDF jako vaše obchodní podmínky v tomto jazyce od dnes (nejdřív se zeptá). Nové žádosti je přijímají; stará verze zůstane jako použitá. Hosté nedostanou e-mail.",
+    "legalDelete": "Smaže tuto verzi, jen pokud ji nepřijal žádný host a nepoužívá ji žádná smlouva (např. chybné nahrání). Pokud byla aktuální, aktuální je znovu předchozí.",
+    "legalStop": "Vyřadí tuto verzi bez náhrady: hosté (u smluv personál) v tomto jazyce neuvidí žádnou, dokud nezveřejníte novou. Zůstává jako doklad.",
+    "lawyerDownload": "Stáhne ZIP s vašimi aktuálními dokumenty v tomto jazyce ke kontrole právníkem. CamperFlow nic neposílá; pošlete ho sami.",
+    "lawyerCopy": "Zkopíruje připravený e-mail pro právníka k vložení do vašeho vlastního e-mailu s přiloženým ZIP. CamperFlow nic neposílá.",
+    "lawyerRecord": "Zaznamená, že váš právník k tomuto datu zkontroloval aktuální dokumenty. Stránka vás pak upozorní, když se dokument nebo důležité nastavení změní.",
+    "errorTest": "Pošle jednu testovací chybu, abyste ověřili, že dorazí e-mail s upozorněním na chyby. Neposílají se žádné údaje o firmě ani hostech. Funguje jen na živém webu.",
+    "stayLinkCreate": "Vytvoří jednorázový odkaz pro toto vozidlo a tato data, i pod minimálním pobytem. Nic se neodešle: zkopírujte ho hostovi sami.",
+    "stayLinkCopy": "Zkopíruje osobní rezervační odkaz hosta, abyste ho mohli poslat (např. přes WhatsApp). CamperFlow nic neposílá.",
+    "stayLinkCancel": "Osobní odkaz okamžitě uzavře: host jím už nemůže požádat o tato data. Host nedostane e-mail.",
+    "dataExport": "Stáhne ZIP se všemi záznamy a soubory vaší firmy (fotky, doklady, smlouvy). Vytváří se v tomto prohlížeči a může trvat pár minut. Nic se nesmaže.",
+    "emailSenderSave": "Nastaví tuto adresu jako odesílatele a zobrazí DNS záznamy, které je třeba přidat pro její doménu. Dokud není ověřená, e-maily chodí z CamperFlow.",
+    "emailSenderVerify": "Zkontroluje, zda jsou DNS záznamy vaší domény nastavené. Po ověření chodí e-maily hostům a nabídky z vaší adresy.",
+    "emailSenderRemove": "Přestane používat vaši adresu: e-maily hostům a nabídky budou znovu chodit z adresy CamperFlow a nastavení domény se odstraní.",
+    "emailSenderCopyRecord": "Zkopíruje tuto hodnotu pro vložení do nastavení DNS u firmy, která spravuje vaši doménu.",
+    "locationRemove": "Odstraní toto místo (nejdřív se zeptá). Vozidla z něj se pak nabídnou na všech místech. Chcete-li ho ponechat u starých rezervací, zrušte raději Aktivní.",
+    "discountDelete": "Natrvalo smaže tuto slevu: widget ji přestane nabízet. Už odeslané žádosti si cenu ponechají.",
+    "cancellationExample": "Vyplní vzorovou stupnici (60+ dní: ponechá se 0 %, 30+ dní: 30 %, později: 100 %), kterou můžete upravit. Uložte ji tlačítkem Uložit podmínky.",
+    "embedCopyCode": "Zkopíruje kód widgetu pro vložení na váš web nebo k poslání správci webu. Web se nezmění, dokud ho nevložíte.",
+    "embedCopyLink": "Zkopíruje přímý odkaz na váš rezervační kalendář jako samostatnou stránku, pro e-maily, sociální sítě nebo odkaz na webu.",
+    "embedCopyAnalytics": "Zkopíruje kód, který předá kroky widgetu (otevření, výběr dat, odeslaná žádost) do Google Analytics na vaší stránce. Neposílají se osobní údaje hostů.",
+    "contractPreview": "Otevře tuto šablonu jako PDF vyplněné smyšlenou rezervací na nové kartě. Nic se nezveřejní ani neodešle.",
+    "contractPublish": "Zveřejní tento text jako novou verzi smlouvy pro tento typ nájemce a jazyk; nové smlouvy ji použijí. Zveřejněné verze se nikdy nemění.",
+    "widgetTestLink": "Vytvoří soukromý odkaz k vyzkoušení widgetu jako host na 24 hodin. Testovací žádosti jsou označené TEST a neposílají e-maily. Nahradí předchozí testovací odkaz.",
+    "stripeConnect": "Otevře Stripe k připojení (nebo dokončení připojení) vašeho vlastního účtu Stripe pro platby kartou. Peníze jdou přímo vám.",
+    "starterAdd": "Přidá zaškrtnuté položky k vašim poplatkům a doplňkům ve všech jazycích, bez cen. Poplatky zůstanou vypnuté a doplňky se nenabízejí, dokud nemají cenu.",
+    "chargeDelete": "Smaže tuto položku i její nastavení pro jednotlivá vozidla (nejdřív se zeptá). Nové rezervace a ceny ve widgetu ji už nezahrnují.",
+    "chargeTranslateAgain": "Nahradí všechny ostatní jazyky novým překladem z hlavního (nejdřív se zeptá). Úpravy v nich se ztratí. Uložte tlačítkem Uložit.",
+    "extraDelete": "Smaže tento doplněk (nejdřív se zeptá): hostům se už nenabízí.",
+    "extraTranslateAgain": "Nahradí ostatní jazyky názvu a popisu novým překladem z hlavního (nejdřív se zeptá). Uložte tlačítkem Uložit.",
+    "pricesCopyAll": "Zkopíruje ceny, minimální pobyty a km tohoto vozidla pro všechny sezóny na všechna ostatní vozidla. Nic se neuloží, dokud nestisknete Uložit ceny.",
+    "seasonDelete": "Smaže tuto sezónu i ceny vozidel nastavené pro ni (nejdřív se zeptá).",
+    "gmTranslateAgainOwn": "Nahradí váš text v tomto jazyce novým překladem vašeho ručně psaného textu a hned ho uloží.",
+    "gmTranslateAgainWhole": "Nahradí e-mail v tomto jazyce novým překladem vaší ručně psané verze a hned ho uloží.",
+    "gmPutBack": "Vrátí chybějící automaticky vyplňovanou část na konec e-mailu; přesuňte ji, kam patří. Uloží se sama.",
+    "gmReset": "Klikněte dvakrát: tento e-mail se ve všech jazycích vrátí na text CamperFlow a vaše vlastní znění se smaže.",
+    "reminderReset": "Vrátí připravenou zprávu CamperFlow pro WhatsApp pro tuto připomínku. Uložte tlačítkem Uložit.",
+    "companyDiscard": "Zahodí všechny neuložené změny na všech kartách a znovu načte stránku. Nic se neuloží.",
+    "backlogOpen": "Otevře seznam stále otevřených rezervací po termínu, u každé zvolíte Dokončit, Zrušit nebo Přeskočit. Nic se nezmění, dokud to nepotvrdíte.",
+    "backlogApply": "Uzavře zvolené rezervace jako Dokončené nebo Zrušené a násilně uzavře jejich otevřené checklisty. Přeskočené zůstanou beze změny. Hosté nedostanou e-mail.",
+    "pushOn": "Požádá prohlížeč o povolení a zapne upozornění pro vás jen na tomto zařízení.",
+    "pushOff": "Vypne upozornění na tomto zařízení. Vaše další zařízení a nastavení níže zůstanou beze změny.",
+    "pushTest": "Pošle testovací upozornění na každé zařízení, kde jste upozornění zapnuli. Dostanete ho jen vy."
+  },
+  "passwordField": {
+    "show": "Zobrazit heslo",
+    "hide": "Skrýt heslo"
+  },
+  "copyright": {
+    "notice": "© {year} Kevin Marry. Všechna práva vyhrazena."
   }
 }

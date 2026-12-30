@@ -7,6 +7,7 @@ import WidgetClient from "@/components/widget/WidgetClient";
 import WidgetAutoHeight from "@/components/widget/WidgetAutoHeight";
 import VoucherOrderForm, { type VoucherOptions } from "@/components/widget/VoucherOrderForm";
 import { parseDatePreselect } from "@/lib/widget/events";
+import { sameDayChangeover } from "@/lib/widget/availability";
 import type { PricingData } from "@/lib/booking/pricing";
 import type { RequestOptions, RequestTerms } from "@/lib/booking/requestOptions";
 import { toInstantConfig } from "@/lib/booking/instant";
@@ -169,7 +170,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
   const [{ data: rawSettings }, { data: rawCompany }] = await Promise.all([
     supabase
       .from("company_settings")
-      .select("company_timezone, widget_public_enabled, widget_vehicle_ids, widget_show_header, widget_header_title, widget_header_subtitle, booking_requests_enabled, final_payment_urgent_days")
+      .select("company_timezone, widget_public_enabled, widget_vehicle_ids, widget_show_header, widget_header_title, widget_header_subtitle, booking_requests_enabled, final_payment_urgent_days, pickup_time, dropoff_time")
       .eq("id", companyId)
       .maybeSingle(),
     supabase
@@ -188,6 +189,8 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
     widget_header_subtitle: string | null;
     booking_requests_enabled: boolean | null;
     final_payment_urgent_days: number | null;
+    pickup_time: string | null;
+    dropoff_time: string | null;
   } | null;
 
   const companyRow = rawCompany as {
@@ -460,6 +463,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps) {
           testToken={testToken}
           locations={locations}
           voucherHref={voucherOptions ? viewHref("voucher") : null}
+          sameDayChangeover={sameDayChangeover(settings.pickup_time, settings.dropoff_time)}
         />
         )}
 
