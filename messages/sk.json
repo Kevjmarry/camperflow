@@ -9114,6 +9114,27 @@
       "job_done": "Táto úloha je už hotová.",
       "booking_not_active": "Rezervácia je zrušená.",
       "too_late": "Neskoro: čas na odpoveď uplynul a miesto dostal niekto iný.",
+      "failed": "Nepodarilo sa uložiť. Skúste znova.",
+      "trainee_full": "Táto úloha už má zaškoľovaného."
+    },
+    "manageAdd": "Pridať",
+    "managePick": "Pridať človeka…",
+    "manageRemove": "Odobrať",
+    "manageSwap": "Vymeniť za…",
+    "manageConfirmAdd": "Pridať {name} na túto úlohu?",
+    "manageConfirmRemove": "Odobrať {name} z tejto úlohy?",
+    "manageConfirmSwap": "Vymeniť {from} za {to}?",
+    "manageDoneNote": "Úloha je hotová: zmeny tu menia aj výplatu.",
+    "manageNobody": "Na tejto úlohe zatiaľ nikto nie je.",
+    "manageSaved": "Uložené.",
+    "traineeTag": "zaškoľovaný",
+    "manageErrors": {
+      "full": "Všetky miesta sú obsadené: najprv niekoho odoberte alebo vymeňte.",
+      "trainee_full": "Táto úloha už má zaškoľovaného.",
+      "already_on": "Tento človek už je na tejto úlohe.",
+      "cannot_do": "Tento človek takú úlohu nerobí (zaškrtnite ju v jeho profile v Tíme).",
+      "not_allowed": "Kto je na úlohe, môžu meniť len manažéri.",
+      "not_found": "Medzitým sa to zmenilo. Obnovte stránku.",
       "failed": "Nepodarilo sa uložiť. Skúste znova."
     }
   },

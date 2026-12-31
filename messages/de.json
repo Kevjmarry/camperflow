@@ -9114,7 +9114,28 @@
       "job_done": "Dieser Auftrag ist schon erledigt.",
       "booking_not_active": "Die Buchung ist storniert.",
       "too_late": "Zu spät: die Antwortzeit ist vorbei und dein Platz ging an jemand anderen.",
-      "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+      "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+      "trainee_full": "Dieser Auftrag hat schon seinen Azubi."
+    },
+    "manageAdd": "Hinzufügen",
+    "managePick": "Person hinzufügen…",
+    "manageRemove": "Entfernen",
+    "manageSwap": "Tauschen gegen…",
+    "manageConfirmAdd": "{name} für diesen Auftrag eintragen?",
+    "manageConfirmRemove": "{name} von diesem Auftrag nehmen?",
+    "manageConfirmSwap": "{from} gegen {to} tauschen?",
+    "manageDoneNote": "Dieser Auftrag ist erledigt: Änderungen hier ändern auch die Bezahlung.",
+    "manageNobody": "Noch niemand bei diesem Auftrag.",
+    "manageSaved": "Gespeichert.",
+    "traineeTag": "Azubi",
+    "manageErrors": {
+      "full": "Alle Plätze sind belegt: erst jemanden entfernen oder tauschen.",
+      "trainee_full": "Dieser Auftrag hat schon seinen Azubi.",
+      "already_on": "Diese Person ist schon bei diesem Auftrag.",
+      "cannot_do": "Diese Person macht diese Art Auftrag nicht (im Team-Profil ankreuzen).",
+      "not_allowed": "Nur Manager können ändern, wer bei einem Auftrag ist.",
+      "not_found": "Das hat sich inzwischen geändert. Seite neu laden.",
+      "failed": "Konnte nicht speichern. Bitte erneut versuchen."
     }
   },
   "jobPay": {

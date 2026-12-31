@@ -9114,6 +9114,27 @@
       "job_done": "To zadanie jest już zrobione.",
       "booking_not_active": "Rezerwacja jest anulowana.",
       "too_late": "Za późno: czas na odpowiedź minął i miejsce dostał ktoś inny.",
+      "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+      "trainee_full": "To zadanie ma już praktykanta."
+    },
+    "manageAdd": "Dodaj",
+    "managePick": "Dodaj osobę…",
+    "manageRemove": "Usuń",
+    "manageSwap": "Zamień na…",
+    "manageConfirmAdd": "Dodać {name} do tego zadania?",
+    "manageConfirmRemove": "Usunąć {name} z tego zadania?",
+    "manageConfirmSwap": "Zamienić {from} na {to}?",
+    "manageDoneNote": "To zadanie jest wykonane: zmiany tutaj zmieniają też wypłatę.",
+    "manageNobody": "Nikt jeszcze nie jest przy tym zadaniu.",
+    "manageSaved": "Zapisano.",
+    "traineeTag": "praktykant",
+    "manageErrors": {
+      "full": "Wszystkie miejsca są zajęte: najpierw usuń lub zamień kogoś.",
+      "trainee_full": "To zadanie ma już praktykanta.",
+      "already_on": "Ta osoba jest już przy tym zadaniu.",
+      "cannot_do": "Ta osoba nie wykonuje takich zadań (zaznacz to w jej profilu w Zespole).",
+      "not_allowed": "Tylko menedżerowie mogą zmieniać, kto jest przy zadaniu.",
+      "not_found": "W międzyczasie coś się zmieniło. Odśwież stronę.",
       "failed": "Nie udało się zapisać. Spróbuj ponownie."
     }
   },

@@ -9114,6 +9114,27 @@
       "job_done": "This job is already done.",
       "booking_not_active": "The booking is cancelled.",
       "too_late": "Too late: the answer time has passed and your place went to someone else.",
+      "failed": "Could not save. Try again.",
+      "trainee_full": "This job already has its trainee."
+    },
+    "manageAdd": "Add",
+    "managePick": "Add a person…",
+    "manageRemove": "Remove",
+    "manageSwap": "Swap for…",
+    "manageConfirmAdd": "Put {name} on this job?",
+    "manageConfirmRemove": "Take {name} off this job?",
+    "manageConfirmSwap": "Swap {from} for {to}?",
+    "manageDoneNote": "This job is done: changes here also change pay.",
+    "manageNobody": "Nobody on this job yet.",
+    "manageSaved": "Saved.",
+    "traineeTag": "trainee",
+    "manageErrors": {
+      "full": "All places are taken: remove or swap someone first.",
+      "trainee_full": "This job already has its trainee.",
+      "already_on": "That person is already on this job.",
+      "cannot_do": "That person doesn't do this kind of job (tick it on their Team profile).",
+      "not_allowed": "Only managers can change who is on a job.",
+      "not_found": "That changed meanwhile. Reload the page.",
       "failed": "Could not save. Try again."
     }
   },

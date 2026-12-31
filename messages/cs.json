@@ -9114,6 +9114,27 @@
       "job_done": "Tento úkol je už hotový.",
       "booking_not_active": "Rezervace je zrušena.",
       "too_late": "Pozdě: čas na odpověď uplynul a místo dostal někdo jiný.",
+      "failed": "Nepodařilo se uložit. Zkuste to znovu.",
+      "trainee_full": "Tento úkol už má zaučovaného."
+    },
+    "manageAdd": "Přidat",
+    "managePick": "Přidat člověka…",
+    "manageRemove": "Odebrat",
+    "manageSwap": "Vyměnit za…",
+    "manageConfirmAdd": "Přidat {name} na tento úkol?",
+    "manageConfirmRemove": "Odebrat {name} z tohoto úkolu?",
+    "manageConfirmSwap": "Vyměnit {from} za {to}?",
+    "manageDoneNote": "Úkol je hotový: změny tady mění i výplatu.",
+    "manageNobody": "Na tomto úkolu zatím nikdo není.",
+    "manageSaved": "Uloženo.",
+    "traineeTag": "zaučovaný",
+    "manageErrors": {
+      "full": "Všechna místa jsou obsazená: nejdřív někoho odeberte nebo vyměňte.",
+      "trainee_full": "Tento úkol už má zaučovaného.",
+      "already_on": "Tento člověk už je na tomto úkolu.",
+      "cannot_do": "Tento člověk takový úkol nedělá (zaškrtněte ho v jeho profilu v Týmu).",
+      "not_allowed": "Kdo je na úkolu, mohou měnit jen manažeři.",
+      "not_found": "Mezitím se to změnilo. Obnovte stránku.",
       "failed": "Nepodařilo se uložit. Zkuste to znovu."
     }
   },

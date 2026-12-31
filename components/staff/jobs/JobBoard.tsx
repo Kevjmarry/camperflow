@@ -77,7 +77,7 @@ export default function JobBoard({ locale }: { locale: string }) {
     setBusy(null)
     const res = data as { id?: string; error?: string } | null
     if (error || !res?.id) {
-      const code = res?.error && ['outside_window', 'time_off', 'full', 'already_claimed', 'not_allowed', 'job_done', 'booking_not_active'].includes(res.error) ? res.error : 'failed'
+      const code = res?.error && ['outside_window', 'time_off', 'full', 'trainee_full', 'already_claimed', 'not_allowed', 'job_done', 'booking_not_active'].includes(res.error) ? res.error : 'failed'
       setMsg({ id: job.instance_id, ok: false, text: t(`errors.${code}`) })
       return
     }
