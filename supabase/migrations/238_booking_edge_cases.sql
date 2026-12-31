@@ -70,12 +70,12 @@ BEGIN
   END IF;
   v_number := 'BK-'$r$),
       (3, 'confirm_instant_request', 1,
-       $a$-- Still free? (The hold may have run out while the guest paid.)$a$,
+       $a$IF v_req.status <> 'pending' THEN$a$,
        $r$IF NOT EXISTS (SELECT 1 FROM public.vehicles vv WHERE vv.id = v_req.vehicle_id AND vv.company_id = v_req.company_id AND vv.lifecycle_status = 'active') THEN
     UPDATE public.booking_requests SET instant_issue = 'vehicle_inactive' WHERE id = v_req.id; /* [238] sold or archived van: paid, staff refund */
     RETURN jsonb_build_object('ok', false, 'error', 'vehicle_inactive');
   END IF;
-  -- Still free? (The hold may have run out while the guest paid.)$r$),
+  IF v_req.status <> 'pending' THEN$r$),
       (4, 'update_payment', 1,
        $a$IF (v_p.kind <> 'deposit' AND v_p.refund_status IS NULL) OR v_p.paid_amount <= 0 THEN$a$,
        $r$IF (v_p.kind <> 'deposit' AND v_p.refund_status IS NULL AND NOT EXISTS (SELECT 1 FROM public.bookings bx WHERE bx.id = v_p.booking_id AND bx.company_id = v_p.company_id AND bx.status = 'cancelled')) OR v_p.kind = 'voucher' OR v_p.paid_amount <= 0 THEN /* [238] any paid row of a cancelled booking */$r$),
@@ -92,8 +92,8 @@ BEGIN
        $a$IF v_b.status IN ('cancelled', 'completed') OR (p_kind = 'pickup'$a$,
        $r$IF v_b.status IN ('cancelled', 'completed', 'draft') /* [238] */ OR (p_kind = 'pickup'$r$),
       (9, 'guest_save_checkin', 1,
-       $a$IF v_b.status = 'cancelled' OR v_b.return_at <$a$,
-       $r$IF v_b.status IN ('cancelled', 'draft') /* [238] */ OR v_b.return_at <$r$),
+       $a$IF v_b.status IN ('cancelled', 'on_rent', 'completed') OR$a$,
+       $r$IF v_b.status IN ('cancelled', 'on_rent', 'completed', 'draft') /* [238] */ OR$r$),
       (10, 'submit_booking_request', 1,
        $a$  -- Dates free? Bookings: pickup day up to (not including) the return day.$a$,
        $r$  -- [238] the exact times too (a booking returned later than the company's usual time).
