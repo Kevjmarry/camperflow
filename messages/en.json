@@ -6231,7 +6231,8 @@
       "earnings": "Earnings",
       "occupancy": "Occupancy",
       "payments": "Payments",
-      "vouchers": "Vouchers"
+      "vouchers": "Vouchers",
+      "pay": "Cleaning pay"
     }
   },
   "webmasterLink": {
@@ -9094,5 +9095,65 @@
       "too_late": "Too late: the answer time has passed and your place went to someone else.",
       "failed": "Could not save. Try again."
     }
+  },
+  "jobPay": {
+    "periodLabel": "Period",
+    "period": {
+      "week": "Week",
+      "month": "Month",
+      "season": "Season",
+      "custom": "Custom"
+    },
+    "previous": "Previous period",
+    "next": "Next period",
+    "from": "From",
+    "to": "To",
+    "seasonNote": "Season = 1 April to 31 October.",
+    "myTitle": "My earnings",
+    "myHelp": "A job counts once its checklist is finished and you ticked at least one item on it.",
+    "jobs": "Jobs",
+    "owed": "Owed",
+    "paid": "Paid",
+    "left": "Still to pay",
+    "balance": "All time still to pay: {amount}",
+    "noJobs": "No counted jobs in this period.",
+    "rateMissing": "no rate was set when it was done (current rate used)",
+    "type": {
+      "cleaning": "Cleaning",
+      "mechanical": "Mechanical job"
+    },
+    "reportTitle": "Cleaning pay",
+    "reportHelp": "Counted jobs per person, what they are owed, what was paid and what is still to pay. Set each person's rate on their Team profile. \"Mark paid\" only records the payment; CamperFlow never moves money.",
+    "reportEmpty": "Nobody has a pay rate or counted jobs yet. Set rates on the Team profiles of your cleaners and mechanics.",
+    "col": {
+      "person": "Person",
+      "cleanings": "Cleanings",
+      "mechanicalJobs": "Mechanical",
+      "owed": "Owed",
+      "paid": "Paid",
+      "left": "Still to pay",
+      "balanceCol": "All time"
+    },
+    "trainee": "trainee",
+    "noRate": "no rate set",
+    "markPaid": "Mark paid",
+    "markPaidFor": "Payment to {name} for {from} – {to}",
+    "amount": "Amount",
+    "paidOn": "Paid on",
+    "note": "Note (optional)",
+    "save": "Save",
+    "cancel": "Cancel",
+    "badAmount": "Enter an amount like 25 or 25.50.",
+    "saveFailed": "Could not save. Please try again.",
+    "paidSaved": "Payment to {name} recorded.",
+    "jobsOf": "Jobs of {name} in this period",
+    "payoutsTitle": "Payments recorded for this period",
+    "remove": "Remove",
+    "removeConfirm": "Remove this recorded payment? The amount counts as unpaid again.",
+    "ratesTitle": "Pay per job",
+    "ratesHelp": "Only managers and this person see these amounts. A finished job keeps the rate it was counted with.",
+    "perCleaning": "Per cleaning",
+    "perMechanical": "Per mechanical job",
+    "ratesSaved": "Rates saved."
   }
 }

@@ -13,6 +13,7 @@ const TABS = [
   { key: 'occupancy', target: 'occupancy-report' },
   { key: 'payments', target: 'payments-tools' },
   { key: 'vouchers', target: 'vouchers-report' },
+  { key: 'pay', target: 'job-pay-report' },
 ] as const
 
 export default function ReportsJump() {

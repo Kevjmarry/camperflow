@@ -4,6 +4,7 @@ import PaymentsTools from '@/components/staff/reports/PaymentsTools'
 import VouchersReport from '@/components/staff/reports/VouchersReport'
 import OccupancyReport from '@/components/staff/reports/OccupancyReport'
 import MoneyToDo from '@/components/staff/reports/MoneyToDo'
+import JobPayReport from '@/components/staff/reports/JobPayReport'
 import ReportsJump from '@/components/staff/reports/ReportsJump'
 import { createClient } from '@/lib/supabase/server'
 
@@ -43,6 +44,7 @@ export default async function ReportsPage() {
       <OccupancyReport today={today} />
       <PaymentsTools today={today} />
       <VouchersReport today={today} />
+      <JobPayReport today={today} />
     </PageContainer>
   )
 }

@@ -6231,7 +6231,8 @@
       "earnings": "Zarobki",
       "occupancy": "Obłożenie",
       "payments": "Płatności",
-      "vouchers": "Vouchery"
+      "vouchers": "Vouchery",
+      "pay": "Wynagrodzenie za sprzątanie"
     }
   },
   "webmasterLink": {
@@ -9094,5 +9095,65 @@
       "too_late": "Za późno: czas na odpowiedź minął i miejsce dostał ktoś inny.",
       "failed": "Nie udało się zapisać. Spróbuj ponownie."
     }
+  },
+  "jobPay": {
+    "periodLabel": "Okres",
+    "period": {
+      "week": "Tydzień",
+      "month": "Miesiąc",
+      "season": "Sezon",
+      "custom": "Własny"
+    },
+    "previous": "Poprzedni okres",
+    "next": "Następny okres",
+    "from": "Od",
+    "to": "Do",
+    "seasonNote": "Sezon = od 1 kwietnia do 31 października.",
+    "myTitle": "Moje zarobki",
+    "myHelp": "Zadanie się liczy, gdy jego lista kontrolna jest ukończona, a Ty odhaczyłeś(-aś) na niej co najmniej jedną pozycję.",
+    "jobs": "Zadania",
+    "owed": "Należne",
+    "paid": "Wypłacone",
+    "left": "Do wypłaty",
+    "balance": "Łącznie do wypłaty: {amount}",
+    "noJobs": "Brak policzonych zadań w tym okresie.",
+    "rateMissing": "przy wykonaniu nie było stawki (użyto obecnej)",
+    "type": {
+      "cleaning": "Sprzątanie",
+      "mechanical": "Zadanie mechaniczne"
+    },
+    "reportTitle": "Wynagrodzenie za sprzątanie",
+    "reportHelp": "Policzone zadania na osobę, ile się należy, ile wypłacono i ile zostało. Stawkę ustawisz w profilu osoby w Zespole. „Oznacz jako wypłacone\" tylko zapisuje płatność; CamperFlow nigdy nie przesyła pieniędzy.",
+    "reportEmpty": "Nikt nie ma jeszcze stawki ani policzonych zadań. Ustaw stawki w profilach sprzątających i mechaników w Zespole.",
+    "col": {
+      "person": "Osoba",
+      "cleanings": "Sprzątania",
+      "mechanicalJobs": "Mechaniczne",
+      "owed": "Należne",
+      "paid": "Wypłacone",
+      "left": "Zostało",
+      "balanceCol": "Łącznie"
+    },
+    "trainee": "praktykant",
+    "noRate": "brak stawki",
+    "markPaid": "Oznacz jako wypłacone",
+    "markPaidFor": "Wypłata dla {name} za {from} – {to}",
+    "amount": "Kwota",
+    "paidOn": "Data wypłaty",
+    "note": "Notatka (opcjonalnie)",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "badAmount": "Wpisz kwotę, np. 25 lub 25,50.",
+    "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "paidSaved": "Wypłata dla {name} zapisana.",
+    "jobsOf": "Zadania osoby {name} w tym okresie",
+    "payoutsTitle": "Wypłaty zapisane za ten okres",
+    "remove": "Usuń",
+    "removeConfirm": "Usunąć tę zapisaną wypłatę? Kwota znów będzie liczona jako niewypłacona.",
+    "ratesTitle": "Stawka za zadanie",
+    "ratesHelp": "Te kwoty widzą tylko menedżerowie i ta osoba. Ukończone zadanie zachowuje stawkę, z którą zostało policzone.",
+    "perCleaning": "Za sprzątanie",
+    "perMechanical": "Za zadanie mechaniczne",
+    "ratesSaved": "Stawki zapisane."
   }
 }

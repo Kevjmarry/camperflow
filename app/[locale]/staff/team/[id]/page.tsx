@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import StaffMemberEditForm from "@/components/team/StaffMemberEditForm";
+import StaffPayRates from '@/components/team/StaffPayRates';
 import { useConfirm } from "@/components/ui/useConfirm";
 import { hint } from '@/lib/ui/hint'
 
@@ -705,6 +706,11 @@ export default function StaffMemberPage() {
                       ))}
                     </div>
                   </div>
+                )}
+
+                {/* Pay per job (240): managers set it for cleaners, mechanics and trainees. */}
+                {isAdmin && companyId && (member.can_clean || member.can_mechanical || member.is_trainee) && (
+                  <StaffPayRates profileId={member.profile_id} companyId={companyId} />
                 )}
 
                 {isAdmin && (member.phone || member.email) && (

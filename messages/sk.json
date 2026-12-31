@@ -6231,7 +6231,8 @@
       "earnings": "Zárobky",
       "occupancy": "Obsadenosť",
       "payments": "Platby",
-      "vouchers": "Poukážky"
+      "vouchers": "Poukážky",
+      "pay": "Odmeny za upratovanie"
     }
   },
   "webmasterLink": {
@@ -9094,5 +9095,65 @@
       "too_late": "Neskoro: čas na odpoveď uplynul a miesto dostal niekto iný.",
       "failed": "Nepodarilo sa uložiť. Skúste znova."
     }
+  },
+  "jobPay": {
+    "periodLabel": "Obdobie",
+    "period": {
+      "week": "Týždeň",
+      "month": "Mesiac",
+      "season": "Sezóna",
+      "custom": "Vlastné"
+    },
+    "previous": "Predchádzajúce obdobie",
+    "next": "Ďalšie obdobie",
+    "from": "Od",
+    "to": "Do",
+    "seasonNote": "Sezóna = 1. apríl až 31. október.",
+    "myTitle": "Moje zárobky",
+    "myHelp": "Práca sa započíta, keď je jej kontrolný zoznam dokončený a odškrtli ste v ňom aspoň jednu položku.",
+    "jobs": "Práce",
+    "owed": "Na vyplatenie",
+    "paid": "Vyplatené",
+    "left": "Zostáva vyplatiť",
+    "balance": "Celkovo zostáva vyplatiť: {amount}",
+    "noJobs": "V tomto období žiadne započítané práce.",
+    "rateMissing": "pri dokončení nebola nastavená sadzba (použitá aktuálna)",
+    "type": {
+      "cleaning": "Upratovanie",
+      "mechanical": "Technická práca"
+    },
+    "reportTitle": "Odmeny za upratovanie",
+    "reportHelp": "Započítané práce podľa osoby, čo im patrí, čo bolo vyplatené a čo zostáva. Sadzbu nastavíte v profile osoby v Tíme. „Označiť ako vyplatené\" platbu len zaznamená; CamperFlow nikdy neposiela peniaze.",
+    "reportEmpty": "Zatiaľ nikto nemá sadzbu ani započítané práce. Nastavte sadzby v profiloch upratovačov a mechanikov v Tíme.",
+    "col": {
+      "person": "Osoba",
+      "cleanings": "Upratovania",
+      "mechanicalJobs": "Technické",
+      "owed": "Patrí",
+      "paid": "Vyplatené",
+      "left": "Zostáva",
+      "balanceCol": "Celkovo"
+    },
+    "trainee": "zaučenie",
+    "noRate": "bez sadzby",
+    "markPaid": "Označiť ako vyplatené",
+    "markPaidFor": "Platba pre {name} za {from} – {to}",
+    "amount": "Suma",
+    "paidOn": "Vyplatené dňa",
+    "note": "Poznámka (nepovinné)",
+    "save": "Uložiť",
+    "cancel": "Zrušiť",
+    "badAmount": "Zadajte sumu, napr. 25 alebo 25,50.",
+    "saveFailed": "Nepodarilo sa uložiť. Skúste to znova.",
+    "paidSaved": "Platba pre {name} zaznamenaná.",
+    "jobsOf": "Práce osoby {name} v tomto období",
+    "payoutsTitle": "Platby zaznamenané za toto obdobie",
+    "remove": "Odstrániť",
+    "removeConfirm": "Odstrániť túto zaznamenanú platbu? Suma sa opäť bude počítať ako nevyplatená.",
+    "ratesTitle": "Odmena za prácu",
+    "ratesHelp": "Tieto sumy vidia len manažéri a táto osoba. Dokončená práca si ponechá sadzbu, s ktorou bola započítaná.",
+    "perCleaning": "Za upratovanie",
+    "perMechanical": "Za technickú prácu",
+    "ratesSaved": "Sadzby uložené."
   }
 }

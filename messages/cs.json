@@ -6231,7 +6231,8 @@
       "earnings": "Výdělky",
       "occupancy": "Obsazenost",
       "payments": "Platby",
-      "vouchers": "Poukázky"
+      "vouchers": "Poukázky",
+      "pay": "Odměny za úklid"
     }
   },
   "webmasterLink": {
@@ -9094,5 +9095,65 @@
       "too_late": "Pozdě: čas na odpověď uplynul a místo dostal někdo jiný.",
       "failed": "Nepodařilo se uložit. Zkuste to znovu."
     }
+  },
+  "jobPay": {
+    "periodLabel": "Období",
+    "period": {
+      "week": "Týden",
+      "month": "Měsíc",
+      "season": "Sezóna",
+      "custom": "Vlastní"
+    },
+    "previous": "Předchozí období",
+    "next": "Další období",
+    "from": "Od",
+    "to": "Do",
+    "seasonNote": "Sezóna = 1. dubna až 31. října.",
+    "myTitle": "Moje výdělky",
+    "myHelp": "Práce se započítá, když je její kontrolní seznam dokončen a odškrtli jste v něm alespoň jednu položku.",
+    "jobs": "Práce",
+    "owed": "K vyplacení",
+    "paid": "Vyplaceno",
+    "left": "Zbývá vyplatit",
+    "balance": "Celkem zbývá vyplatit: {amount}",
+    "noJobs": "V tomto období žádné započítané práce.",
+    "rateMissing": "při dokončení nebyla nastavena sazba (použita aktuální)",
+    "type": {
+      "cleaning": "Úklid",
+      "mechanical": "Technická práce"
+    },
+    "reportTitle": "Odměny za úklid",
+    "reportHelp": "Započítané práce podle osoby, co jim náleží, co bylo vyplaceno a co zbývá. Sazbu nastavíte v profilu osoby v Týmu. „Označit jako vyplacené\" platbu jen zaznamená; CamperFlow nikdy neposílá peníze.",
+    "reportEmpty": "Zatím nikdo nemá sazbu ani započítané práce. Nastavte sazby v profilech uklízečů a mechaniků v Týmu.",
+    "col": {
+      "person": "Osoba",
+      "cleanings": "Úklidy",
+      "mechanicalJobs": "Technické",
+      "owed": "Náleží",
+      "paid": "Vyplaceno",
+      "left": "Zbývá",
+      "balanceCol": "Celkem"
+    },
+    "trainee": "zaučení",
+    "noRate": "bez sazby",
+    "markPaid": "Označit jako vyplacené",
+    "markPaidFor": "Platba pro {name} za {from} – {to}",
+    "amount": "Částka",
+    "paidOn": "Vyplaceno dne",
+    "note": "Poznámka (nepovinné)",
+    "save": "Uložit",
+    "cancel": "Zrušit",
+    "badAmount": "Zadejte částku, např. 25 nebo 25,50.",
+    "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+    "paidSaved": "Platba pro {name} zaznamenána.",
+    "jobsOf": "Práce osoby {name} v tomto období",
+    "payoutsTitle": "Platby zaznamenané za toto období",
+    "remove": "Odstranit",
+    "removeConfirm": "Odstranit tuto zaznamenanou platbu? Částka se opět bude počítat jako nevyplacená.",
+    "ratesTitle": "Odměna za práci",
+    "ratesHelp": "Tyto částky vidí jen manažeři a tato osoba. Dokončená práce si ponechá sazbu, se kterou byla započítána.",
+    "perCleaning": "Za úklid",
+    "perMechanical": "Za technickou práci",
+    "ratesSaved": "Sazby uloženy."
   }
 }

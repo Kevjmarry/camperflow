@@ -10,6 +10,7 @@ import { useTheme } from '@/contexts/ThemeContext'
 import { TIME_OFF_COLS, TIME_OFF_PARTS, dayState, hhmm, monthDays, needsAvailability, type TimeOff, type TimeOffPart } from '@/lib/staff/availability'
 import TeamAvailability from '@/components/staff/availability/TeamAvailability'
 import JobBoard from '@/components/staff/jobs/JobBoard'
+import MyEarnings from '@/components/staff/jobs/MyEarnings'
 import { Legend, STATE_COLORS } from '@/components/staff/availability/shared'
 import { useConfirm } from "@/components/ui/useConfirm";
 import { hint } from '@/lib/ui/hint'
@@ -126,6 +127,9 @@ export default function AvailabilityPage() {
 
           {/* My jobs (239): claim cleanings and mechanical jobs; time off follows below. */}
           <JobBoard locale={locale} />
+
+          {/* My earnings (240): own counted jobs, owed, paid, still to pay. */}
+          <MyEarnings />
 
           {(!me || me.needs) && (<>
           {/* Block time */}

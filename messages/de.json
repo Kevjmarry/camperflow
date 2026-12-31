@@ -6231,7 +6231,8 @@
       "earnings": "Einnahmen",
       "occupancy": "Auslastung",
       "payments": "Zahlungen",
-      "vouchers": "Gutscheine"
+      "vouchers": "Gutscheine",
+      "pay": "Reinigungslohn"
     }
   },
   "webmasterLink": {
@@ -9094,5 +9095,65 @@
       "too_late": "Zu spät: die Antwortzeit ist vorbei und dein Platz ging an jemand anderen.",
       "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
     }
+  },
+  "jobPay": {
+    "periodLabel": "Zeitraum",
+    "period": {
+      "week": "Woche",
+      "month": "Monat",
+      "season": "Saison",
+      "custom": "Eigener"
+    },
+    "previous": "Vorheriger Zeitraum",
+    "next": "Nächster Zeitraum",
+    "from": "Von",
+    "to": "Bis",
+    "seasonNote": "Saison = 1. April bis 31. Oktober.",
+    "myTitle": "Mein Verdienst",
+    "myHelp": "Ein Auftrag zählt, sobald seine Checkliste fertig ist und Sie mindestens einen Punkt darauf abgehakt haben.",
+    "jobs": "Aufträge",
+    "owed": "Verdient",
+    "paid": "Bezahlt",
+    "left": "Noch offen",
+    "balance": "Insgesamt noch offen: {amount}",
+    "noJobs": "Keine gezählten Aufträge in diesem Zeitraum.",
+    "rateMissing": "beim Erledigen war kein Satz gesetzt (aktueller Satz verwendet)",
+    "type": {
+      "cleaning": "Reinigung",
+      "mechanical": "Technischer Auftrag"
+    },
+    "reportTitle": "Reinigungslohn",
+    "reportHelp": "Gezählte Aufträge pro Person, was ihnen zusteht, was bezahlt wurde und was noch offen ist. Den Satz legen Sie im Teamprofil der Person fest. „Als bezahlt markieren\" hält die Zahlung nur fest; CamperFlow bewegt nie Geld.",
+    "reportEmpty": "Noch niemand hat einen Satz oder gezählte Aufträge. Legen Sie die Sätze in den Teamprofilen Ihrer Reinigungskräfte und Mechaniker fest.",
+    "col": {
+      "person": "Person",
+      "cleanings": "Reinigungen",
+      "mechanicalJobs": "Technisch",
+      "owed": "Verdient",
+      "paid": "Bezahlt",
+      "left": "Offen",
+      "balanceCol": "Insgesamt"
+    },
+    "trainee": "in Einarbeitung",
+    "noRate": "kein Satz",
+    "markPaid": "Als bezahlt markieren",
+    "markPaidFor": "Zahlung an {name} für {from} – {to}",
+    "amount": "Betrag",
+    "paidOn": "Bezahlt am",
+    "note": "Notiz (optional)",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "badAmount": "Geben Sie einen Betrag wie 25 oder 25,50 ein.",
+    "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
+    "paidSaved": "Zahlung an {name} festgehalten.",
+    "jobsOf": "Aufträge von {name} in diesem Zeitraum",
+    "payoutsTitle": "Für diesen Zeitraum festgehaltene Zahlungen",
+    "remove": "Entfernen",
+    "removeConfirm": "Diese festgehaltene Zahlung entfernen? Der Betrag gilt dann wieder als offen.",
+    "ratesTitle": "Lohn pro Auftrag",
+    "ratesHelp": "Nur Manager und diese Person sehen diese Beträge. Ein erledigter Auftrag behält den Satz, mit dem er gezählt wurde.",
+    "perCleaning": "Pro Reinigung",
+    "perMechanical": "Pro technischem Auftrag",
+    "ratesSaved": "Sätze gespeichert."
   }
 }
