@@ -112,8 +112,8 @@ test('a manager sets the rate; a claimed, ticked and completed cleaning is count
   }
 
   await expect.poll(async () => {
-    const { data } = await db.from('job_claims').select('counted_at, pay_amount').eq('id', claimId).single();
-    return data?.counted_at ? Number(data.pay_amount) : null;
+    const { data } = await db.from('job_pay_lines').select('pay_amount').eq('claim_id', claimId).maybeSingle();
+    return data ? Number(data.pay_amount) : null;
   }, { timeout: 15_000 }).toBe(RATE);
 
   const after = await myRow();
@@ -126,7 +126,7 @@ test('a later rate change does not rewrite a counted job', async () => {
   test.skip(!me.manager, 'needs the counted job above');
   const up = await db.from('staff_pay_rates').update({ per_cleaning: RATE + 10 }).eq('profile_id', me.profile_id).eq('company_id', DEMO_COMPANY_ID);
   expect(up.error).toBeNull();
-  const { data } = await db.from('job_claims').select('pay_amount').eq('id', claimId).single();
+  const { data } = await db.from('job_pay_lines').select('pay_amount').eq('claim_id', claimId).single();
   expect(Number(data!.pay_amount)).toBe(RATE);
   await db.from('staff_pay_rates').update({ per_cleaning: RATE }).eq('profile_id', me.profile_id).eq('company_id', DEMO_COMPANY_ID);
 });

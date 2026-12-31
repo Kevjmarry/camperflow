@@ -3,7 +3,8 @@
 --   1. staff_pay_rates: a manager sets each person's price per cleaning and per mechanical job
 --      (trainees too). A separate table, not staff_profiles columns, so colleagues never see each
 --      other's pay: a person reads only their own rate, managers read and change the company's.
---   2. job_claims.pay_amount / counted_at: when a cleaning or mechanical checklist is completed, every
+--   2. job_claims.counted_at + job_pay_lines (the amount, readable only by managers and the person,
+--      because every colleague can read job_claims): when a cleaning or mechanical checklist is completed, every
 --      live claim (status active, trainees included) whose person ticked at least one item on it is
 --      counted, with that person's rate at that moment (later rate changes never rewrite history).
 --      No rate set yet: counted with pay_amount NULL, and the report uses the person's current rate.
@@ -72,9 +73,28 @@ CREATE POLICY staff_pay_rates_delete ON public.staff_pay_rates
 
 -- ── 2. Counted jobs on job_claims ────────────────────────────────────────────
 ALTER TABLE public.job_claims
-  ADD COLUMN IF NOT EXISTS pay_amount numeric(10,2),
   ADD COLUMN IF NOT EXISTS counted_at timestamptz;
 CREATE INDEX IF NOT EXISTS idx_job_claims_counted ON public.job_claims (company_id, counted_at) WHERE counted_at IS NOT NULL;
+
+-- The amount of a counted job (the rate at that moment; NULL = no rate set then). Colleagues can read
+-- job_claims, so pay lives here: managers of the company and the person only; written by the trigger.
+CREATE TABLE public.job_pay_lines (
+  claim_id    uuid          PRIMARY KEY REFERENCES public.job_claims(id) ON DELETE CASCADE,
+  company_id  uuid          NOT NULL REFERENCES public.companies(id) ON DELETE CASCADE,
+  profile_id  uuid          NOT NULL REFERENCES public.staff_profiles(profile_id) ON DELETE CASCADE,
+  pay_amount  numeric(10,2),
+  created_at  timestamptz   NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_job_pay_lines_company_profile ON public.job_pay_lines (company_id, profile_id);
+ALTER TABLE public.job_pay_lines ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.job_pay_lines FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.job_pay_lines TO authenticated;
+CREATE POLICY job_pay_lines_select ON public.job_pay_lines
+  FOR SELECT TO authenticated
+  USING (public.job_pay_is_manager(company_id)
+         OR EXISTS (SELECT 1 FROM public.staff_profiles sp
+                     WHERE sp.profile_id = job_pay_lines.profile_id AND sp.company_id = job_pay_lines.company_id
+                       AND sp.auth_user_id = auth.uid()));
 
 CREATE FUNCTION public.job_pay_count_on_complete()
 RETURNS trigger
@@ -85,11 +105,9 @@ AS $$
 BEGIN
   IF NEW.status = 'completed' AND OLD.status IS DISTINCT FROM 'completed'
      AND NEW.checklist_type IN ('cleaning', 'mechanical') THEN
+    WITH counted AS (
     UPDATE public.job_claims jc
        SET counted_at = now(),
-           pay_amount = (SELECT CASE WHEN jc.job_type = 'mechanical' THEN r.per_mechanical ELSE r.per_cleaning END
-                           FROM public.staff_pay_rates r
-                          WHERE r.profile_id = jc.profile_id AND r.company_id = jc.company_id),
            updated_at = now()
      WHERE jc.checklist_instance_id = NEW.id
        AND jc.company_id = NEW.company_id
@@ -99,7 +117,16 @@ BEGIN
          SELECT 1 FROM public.checklist_instance_items it
          JOIN public.staff_profiles sp ON sp.profile_id = jc.profile_id
          WHERE it.instance_id = NEW.id AND it.checked
-           AND it.checked_by IS NOT NULL AND it.checked_by IN (sp.auth_user_id, sp.profile_id));
+           AND it.checked_by IS NOT NULL AND it.checked_by IN (sp.auth_user_id, sp.profile_id))
+    RETURNING jc.id, jc.company_id, jc.profile_id, jc.job_type
+    )
+    INSERT INTO public.job_pay_lines (claim_id, company_id, profile_id, pay_amount)
+    SELECT c.id, c.company_id, c.profile_id,
+           (SELECT CASE WHEN c.job_type = 'mechanical' THEN r.per_mechanical ELSE r.per_cleaning END
+              FROM public.staff_pay_rates r
+             WHERE r.profile_id = c.profile_id AND r.company_id = c.company_id)
+    FROM counted c
+    ON CONFLICT (claim_id) DO NOTHING;
   END IF;
   RETURN NEW;
 EXCEPTION WHEN OTHERS THEN
@@ -194,9 +221,10 @@ BEGIN
   jobs AS (
     SELECT jc.profile_id, jc.job_type,
            (jc.counted_at AT TIME ZONE v_tz)::date AS day,
-           COALESCE(jc.pay_amount, CASE WHEN jc.job_type = 'mechanical' THEN p.per_mechanical ELSE p.per_cleaning END, 0) AS amount
+           COALESCE(pl.pay_amount, CASE WHEN jc.job_type = 'mechanical' THEN p.per_mechanical ELSE p.per_cleaning END, 0) AS amount
     FROM public.job_claims jc
     JOIN people p ON p.profile_id = jc.profile_id
+    LEFT JOIN public.job_pay_lines pl ON pl.claim_id = jc.id
     WHERE jc.company_id = v_me.company_id AND jc.counted_at IS NOT NULL
   ),
   pays AS (
@@ -234,14 +262,15 @@ BEGIN
              'claim_id', jc.id, 'job_type', jc.job_type, 'booking_id', jc.booking_id,
              'booking_number', b.booking_number, 'vehicle_name', v.name,
              'counted_at', jc.counted_at, 'is_trainee', jc.is_trainee,
-             'amount', COALESCE(jc.pay_amount, CASE WHEN jc.job_type = 'mechanical' THEN r.per_mechanical ELSE r.per_cleaning END, 0),
-             'rate_missing', jc.pay_amount IS NULL)
+             'amount', COALESCE(pl.pay_amount, CASE WHEN jc.job_type = 'mechanical' THEN r.per_mechanical ELSE r.per_cleaning END, 0),
+             'rate_missing', pl.pay_amount IS NULL)
            ORDER BY jc.counted_at DESC), '[]'::jsonb)
       INTO v_jobs
     FROM public.job_claims jc
     LEFT JOIN public.bookings b ON b.id = jc.booking_id AND b.company_id = jc.company_id
     LEFT JOIN public.vehicles v ON v.id = b.vehicle_id
     LEFT JOIN public.staff_pay_rates r ON r.profile_id = jc.profile_id AND r.company_id = jc.company_id
+    LEFT JOIN public.job_pay_lines pl ON pl.claim_id = jc.id
     WHERE jc.company_id = v_me.company_id AND jc.profile_id = v_detail AND jc.counted_at IS NOT NULL
       AND (jc.counted_at AT TIME ZONE v_tz)::date BETWEEN p_from AND p_to;
   END IF;

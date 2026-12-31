@@ -11,9 +11,9 @@ DROP TABLE IF EXISTS public.staff_payouts;
 DROP TRIGGER IF EXISTS trg_job_pay_count_on_complete ON public.checklist_instances;
 DROP FUNCTION IF EXISTS public.job_pay_count_on_complete();
 
+DROP TABLE IF EXISTS public.job_pay_lines;
 DROP INDEX IF EXISTS public.idx_job_claims_counted;
 ALTER TABLE public.job_claims
-  DROP COLUMN IF EXISTS pay_amount,
   DROP COLUMN IF EXISTS counted_at;
 
 DROP TABLE IF EXISTS public.staff_pay_rates;
