@@ -42,7 +42,7 @@ export interface RequestRow {
   instant?: boolean;
   instant_amount?: number | null;
   instant_paid_at?: string | null;
-  instant_issue?: "dates_taken" | "not_pending" | "blocked_client" | "currency" | null;
+  instant_issue?: "dates_taken" | "not_pending" | "blocked_client" | "currency" | "vehicle_inactive" | null;
   message: string | null;
   locale: string;
   extras: Record<string, number>;
@@ -144,7 +144,7 @@ export default function RequestCard({ req, locale, isAdmin, vehicleName, extraNa
   const extras = Object.entries(req.extras ?? {}).filter(([, n]) => n > 0);
 
   const errorText = (code: string | undefined) => {
-    const known = ["no_permission", "not_pending", "expired", "dates_taken", "invalid_price", "blocked_client"];
+    const known = ["no_permission", "not_pending", "expired", "dates_taken", "invalid_price", "blocked_client", "vehicle_inactive"];
     return code && known.includes(code) ? t(`errors.${code}`) : t("errors.generic");
   };
 

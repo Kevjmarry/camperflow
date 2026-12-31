@@ -73,6 +73,21 @@ export function useHandoverCompletion({
     setHandoverCompleting(true);
     setHandoverBlockedError(null);
 
+    // 238: the office may have cancelled the booking (or set it back to draft) while this phone
+    // had the checklist open or offline. Re-read it first: no handover on a booking that isn't live.
+    if (instance.booking_id) {
+      const companyId = (instance.bookings as { company_id?: string } | null)?.company_id ?? null;
+      let q = supabase.from('bookings').select('status').eq('id', instance.booking_id);
+      if (companyId) q = q.eq('company_id', companyId);
+      const { data: live } = await q.maybeSingle();
+      const liveStatus = (live as { status?: string } | null)?.status;
+      if (liveStatus === 'cancelled' || liveStatus === 'draft') {
+        setHandoverCompleting(false);
+        setHandoverBlockedError(t('bookingNotActive'));
+        return;
+      }
+    }
+
     const now = new Date().toISOString();
     const completionUpdate = {
       status: 'completed',
@@ -94,7 +109,9 @@ export function useHandoverCompletion({
     if (error) {
       setLocalInstance(localInstance);
       setHandoverCompleting(false);
-      if (isLockError(error)) {
+      if (String(error.message ?? '').includes('booking_not_active')) {
+        setHandoverBlockedError(t('bookingNotActive'));
+      } else if (isLockError(error)) {
         setLockNotice(lockMessageFromError(error));
       } else {
         setSyncError(parseSyncError(error, 'status_sync_failed'));
@@ -110,31 +127,43 @@ export function useHandoverCompletion({
     // rejection can never block the on_rent transition itself.
     // The DB trigger on bookings (migration 011) will recompute vehicle readiness.
     // Guarded by .eq('status', 'confirmed') so we never downgrade an already-on-rent booking.
+    let stayOnPage = false;
     if (isHandoverStage(instance.checklist_type) && instance.booking_id) {
       const handedOverIds = Object.entries(pickupExtrasCheckedRef.current)
         .filter(([, v]) => v)
         .map(([k]) => k);
 
-      const { error: statusSyncError } = await supabase
+      const { data: movedRows, error: statusSyncError } = await supabase
         .from('bookings')
         .update({ status: 'on_rent' })
         .eq('id', instance.booking_id)
-        .eq('status', 'confirmed');
+        .eq('status', 'confirmed')
+        .select('id');
 
-      if (statusSyncError) {
-        // Checklist is already saved — do not block navigation. Surface a visible
-        // warning on the booking detail page so staff can correct the status manually.
+      // 238: no row changed and no error = the booking was not 'confirmed'. Fine when it is
+      // already on rent; otherwise say so here instead of moving on as if all went well.
+      let notOnRent = false;
+      if (!statusSyncError && (movedRows ?? []).length === 0) {
+        const { data: now2 } = await supabase.from('bookings').select('status').eq('id', instance.booking_id).maybeSingle();
+        notOnRent = (now2 as { status?: string } | null)?.status !== 'on_rent';
+      }
+
+      if (statusSyncError || notOnRent) {
+        // Checklist is already saved. 238: stay on this page and say so (the booking page also
+        // shows the warning), so staff can correct the status instead of moving on unaware.
+        const reason = statusSyncError?.message ?? 'booking_not_confirmed';
         console.error(
           '[CamperFlow] Handover status sync failed for booking',
           instance.booking_id,
           '—',
-          statusSyncError.message,
-          statusSyncError.code,
+          reason,
+          statusSyncError?.code,
         );
+        stayOnPage = true;
         try {
           sessionStorage.setItem(
             `cf_status_sync_failed_${instance.booking_id}`,
-            JSON.stringify({ at: new Date().toISOString(), error: statusSyncError.message }),
+            JSON.stringify({ at: new Date().toISOString(), error: reason }),
           );
         } catch {
           // sessionStorage unavailable (e.g. private mode) — failure already logged above.
@@ -156,6 +185,11 @@ export function useHandoverCompletion({
       }
     }
 
+    if (stayOnPage) {
+      setHandoverCompleting(false);
+      setHandoverBlockedError(t('handoverStatusNotUpdated'));
+      return;
+    }
     navigateAfterCompletion();
   };
 

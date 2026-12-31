@@ -1174,7 +1174,8 @@
           "none": "Nie wybrano",
           "fee": "Cena w jedną stronę dla tej pary: {fee}. Doliczana do kwoty rezerwacji.",
           "feeWithAgreed": "Cena w jedną stronę dla tej pary: {fee}. Uzgodniona cena to pełna kwota, więc opłata nie jest doliczana."
-        }
+        },
+        "requestHoldWarning": "Na te daty i ten pojazd czeka prośba o rezerwację od {name}. Jeśli utworzysz rezerwację w tym terminie, tej prośby nie będzie można już zatwierdzić."
       }
     },
     "vehicles": {
@@ -1562,7 +1563,10 @@
       "customerLoadFailed": "Nie udało się wczytać danych klienta",
       "reminderMarkFailed": "Nie udało się oznaczyć przypomnienia",
       "overlap": "Pojazd jest już zarezerwowany w tym czasie (rezerwacja {bookingNumber}). Wybierz inne daty lub inny pojazd.",
-      "deleteHasRecords": "Ta rezerwacja ma podpisaną umowę lub ukończoną checklistę, które muszą zostać zachowane jako dokumentacja. Zamiast usuwać rezerwację, anuluj ją."
+      "deleteHasRecords": "Ta rezerwacja ma podpisaną umowę albo rozpoczętą lub ukończoną listę kontrolną, które trzeba zachować jako zapis. Zamiast usuwać, anuluj rezerwację.",
+      "deleteHasMoney": "Ta rezerwacja ma otrzymane płatności lub zgłoszenia gościa, które trzeba zachować jako dowód. Zamiast usuwać, anuluj rezerwację.",
+      "cancelOnRent": "Ta rezerwacja jest w wynajmie: pojazd jest wydany. Najpierw cofnij wydanie, potem anuluj.",
+      "vehicleInactive": "Ten pojazd jest oznaczony jako sprzedany lub zarchiwizowany i nie może mieć aktywnej rezerwacji. Wybierz inny pojazd."
     },
     "warning": {
       "vehicleConflict": "Uwaga: pojazd jest już zarezerwowany w tym okresie (rezerwacja {bookingNumber}). Wybierz inny pojazd lub termin.",
@@ -1574,7 +1578,8 @@
     },
     "confirm": {
       "cancelBooking": "Anulować tę rezerwację? Status zostanie zmieniony na Anulowana.",
-      "deleteBooking": "Czy na pewno chcesz usunąć tę rezerwację? Tej operacji nie można cofnąć."
+      "deleteBooking": "Czy na pewno chcesz usunąć tę rezerwację? Tej operacji nie można cofnąć.",
+      "vanAfterHandover": "Wydanie odbyło się już z obecnym pojazdem. Jego listy kontrolne, przebieg i zdjęcia zostaną przy tym pojeździe. Mimo to zmienić pojazd?"
     },
     "pickupChecklistReopenHint": "Lista kontrolna przekazania została poprzednio ukończona. Możesz ją edytować i ponownie ukończyć.",
     "revert": {
@@ -1614,6 +1619,18 @@
       "groupMoney": "Pieniądze",
       "groupGuest": "Od gościa",
       "stickyBackToTop": "Wróć na początek rezerwacji"
+    },
+    "afterChange": {
+      "priceCleared": "Zatwierdzona cena prośby ({price}) dotyczyła poprzednich dat lub pojazdu, więc nie ustala już sumy. Wpisz uzgodnioną cenę, jeśli chcesz ją zachować.",
+      "checkPayments": "Ta rezerwacja ma otwarte wezwania do zapłaty. Ich kwoty i terminy nie zmieniają się same: sprawdź je w sekcji Płatności.",
+      "extrasFailed": "Nie udało się przeliczyć dodatków dla nowych dat. Otwórz Dodatki i zapisz je ponownie.",
+      "agreedPrice": "Uzgodniona cena ({price}) dotyczyła poprzednich dat lub pojazdu i sama się nie zmieni. Sprawdź ją.",
+      "signedContract": "Podpisana umowa zawiera poprzednie daty lub pojazd. Anuluj ją i podpisz nową.",
+      "depositDiffers": "Kaucja nowego pojazdu wynosi {amount}. Sprawdź prośbę o kaucję w Płatnościach.",
+      "paymentsAfterUncancel": "Prośby o płatność anulowane razem z rezerwacją pozostają anulowane. Poproś o płatności ponownie w Płatnościach.",
+      "discountUsedUp": "Kod rabatowy tej rezerwacji wyczerpał się, gdy była anulowana, więc nie liczy się ponownie. Cena pozostaje bez zmian.",
+      "tooManyGuests": "Nowy pojazd ma mniej miejsc niż gości w rezerwacji, więc nie udało się przeliczyć dodatków. Sprawdź pojazd i gości.",
+      "extrasUnavailable": "Brak zapasu na nowe daty dla: {names}. Te dodatki nie są już zarezerwowane; zmień je w Dodatkach."
     }
   },
   "staffTeamMember": {
@@ -1994,7 +2011,8 @@
       "arrival": "Szczegóły przyjazdu",
       "insurance": "Ubezpieczenie",
       "addons": "Dodaj dodatki"
-    }
+    },
+    "cancelledBack": "Wróć do rezerwacji"
   },
   "staffGuestContent": {
     "navigation": {
@@ -3063,7 +3081,10 @@
     "returnDepositKeepLink": "Otwórz płatności",
     "returnDoneTitle": "Zwrot zakończony",
     "returnDoneNext": "Teraz trzeba posprzątać pojazd.",
-    "returnDoneStartCleaning": "Rozpocznij sprzątanie"
+    "returnDoneStartCleaning": "Rozpocznij sprzątanie",
+    "bookingNotActive": "Ta rezerwacja jest anulowana lub jest wersją roboczą, więc tej listy kontrolnej nie można zakończyć. Najpierw sprawdź rezerwację.",
+    "handoverStatusNotUpdated": "Wydanie zostało zapisane, ale rezerwacji nie udało się ustawić jako wynajętej. Otwórz rezerwację i sprawdź jej status.",
+    "returnStatusNotUpdated": "Zwrot został zapisany, ale rezerwacji nie udało się zamknąć. Otwórz rezerwację i sprawdź jej status."
   },
   "bookingsImport": {
     "backToBookings": "Powrót do rezerwacji",
@@ -3870,7 +3891,8 @@
       "endBeforeStart": "Ostatni dzień musi być taki sam lub późniejszy niż pierwszy dzień.",
       "minNeedsPrice": "{vehicle}, {season}: wpisz cenę, aby ustawić minimalny pobyt dla tego sezonu.",
       "kmNeedsPrice": "{vehicle}, {season}: wpisz cenę, aby ustawić km dla tego sezonu.",
-      "kmInvalid": "{vehicle}: km na dobę muszą być liczbą całkowitą od 1 do 5000 lub ∞."
+      "kmInvalid": "{vehicle}: km na dobę muszą być liczbą całkowitą od 1 do 5000 lub ∞.",
+      "currencyLocked": "Nie można zmienić waluty, dopóki są otwarte prośby o płatność lub vouchery w obecnej walucie czekają albo są aktywne."
     },
     "charges": {
       "save": "Zapisz",
@@ -4299,7 +4321,8 @@
       "dates_taken": "Te terminy są już zajęte przez inną rezerwację.",
       "invalid_price": "Podaj prawidłową cenę.",
       "generic": "Coś poszło nie tak. Spróbuj ponownie.",
-      "blocked_client": "Ten klient jest oznaczony „nie wynajmować / nie kontaktować”. Zapytanie można tylko odrzucić."
+      "blocked_client": "Ten klient jest oznaczony „nie wynajmować / nie kontaktować”. Zapytanie można tylko odrzucić.",
+      "vehicle_inactive": "Ten pojazd jest sprzedany lub zarchiwizowany, więc zapytania nie można zatwierdzić. Odrzuć je lub zaproponuj inny pojazd."
     },
     "addonOff": "Dodatek Rezerwacje online nie jest aktywny dla Twojej firmy, więc widżet nie przyjmuje próśb o rezerwację. Aby go aktywować, skontaktuj się z CamperFlow.",
     "terms": {
@@ -4348,7 +4371,8 @@
         "dates_taken": "Terminy zostały w międzyczasie zajęte.",
         "not_pending": "Gdy przyszła płatność, zapytanie było już rozpatrzone lub wygasło.",
         "blocked_client": "Ten klient jest oznaczony „nie wynajmować”.",
-        "currency": "Płatność była w innej walucie niż waluta firmy."
+        "currency": "Płatność była w innej walucie niż waluta firmy.",
+        "vehicle_inactive": "Pojazd został sprzedany lub zarchiwizowany, zanim wpłynęła płatność."
       },
       "refund": "Zwróć płatność w panelu Stripe albo skontaktuj się z gościem i zarezerwuj ręcznie."
     },
@@ -6547,7 +6571,8 @@
     },
     "plannedDeposit": "Prośba o kaucję: CamperFlow wyśle ją gościowi automatycznie rano {date} w osobnym e-mailu, z terminem {due}.",
     "plannedDepositIfPaid": "Czeka, aż pierwsza płatność zostanie opłacona, i wychodzi następnego ranka.",
-    "plannedDepositManual": "Prośba o kaucję (termin {due}): w Twojej firmie nie jest automatyczna. Wyślij ją sam/a, gdy przyjdzie czas."
+    "plannedDepositManual": "Prośba o kaucję (termin {due}): w Twojej firmie nie jest automatyczna. Wyślij ją sam/a, gdy przyjdzie czas.",
+    "voucherKeptOnCancel": "Faktura za voucher została już wysłana, więc voucher nie został zwrócony. Zwolnij go tutaj, jeśli gość ma zachować wartość."
   },
   "paymentSettings": {
     "title": "Płatności gości",
@@ -7909,7 +7934,8 @@
       "feeNotInPrice": "Cena tej rezerwacji jest stała ({price}), więc opłata za wynajem w jedną stronę {fee} nie dolicza się sama.",
       "addFee": "Dolicz {fee} do ceny",
       "feeAdded": "Doliczono: cena wynosi teraz {price}.",
-      "addFeeFailed": "Nie udało się zmienić ceny. Spróbuj ponownie."
+      "addFeeFailed": "Nie udało się zmienić ceny. Spróbuj ponownie.",
+      "checkPayments": "Ta rezerwacja ma otwarte prośby o płatność utworzone przed zmianą opłaty. Sprawdź je w Płatnościach."
     },
     "guest": {
       "title": "Gdzie",

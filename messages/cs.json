@@ -1174,7 +1174,8 @@
           "none": "Nevybráno",
           "fee": "Cena za jednosměrnou cestu pro tuto dvojici: {fee}. Připočte se k ceně rezervace.",
           "feeWithAgreed": "Cena za jednosměrnou cestu pro tuto dvojici: {fee}. Dohodnutá cena je celková částka, poplatek se k ní nepřipočítá."
-        }
+        },
+        "requestHoldWarning": "Na tyto termíny a toto vozidlo čeká žádost o rezervaci od {name}. Pokud přes ni vytvoříte rezervaci, žádost už nepůjde schválit."
       }
     },
     "vehicles": {
@@ -1562,7 +1563,10 @@
       "customerLoadFailed": "Nepodařilo se načíst záznam zákazníka",
       "reminderMarkFailed": "Nepodařilo se označit připomínku",
       "overlap": "Vozidlo je v tuto dobu už rezervované (rezervace {bookingNumber}). Vyberte jiné termíny nebo jiné vozidlo.",
-      "deleteHasRecords": "Tato rezervace má podepsanou smlouvu nebo dokončený checklist, které se musí uchovat jako záznam. Rezervaci místo smazání zrušte."
+      "deleteHasRecords": "Tato rezervace má podepsanou smlouvu nebo zahájený či dokončený checklist, které je třeba uchovat jako záznam. Rezervaci místo smazání zrušte.",
+      "deleteHasMoney": "Tato rezervace má přijaté platby nebo hlášení hosta, které je nutné uchovat jako záznam. Rezervaci místo smazání zrušte.",
+      "cancelOnRent": "Tato rezervace je v pronájmu: vozidlo je venku. Nejprve vraťte předání zpět, pak ji zrušte.",
+      "vehicleInactive": "Toto vozidlo je označeno jako prodané nebo archivované, nemůže mít aktivní rezervaci. Vyberte jiné vozidlo."
     },
     "warning": {
       "vehicleConflict": "Upozornění: Vozidlo je již rezervováno v tomto období (Rezervace {bookingNumber}). Vyberte prosím jiné vozidlo nebo data.",
@@ -1574,7 +1578,8 @@
     },
     "confirm": {
       "cancelBooking": "Zrušit tuto rezervaci? Stav bude nastaven na zrušeno.",
-      "deleteBooking": "Opravdu chcete smazat tuto rezervaci? Tuto akci nelze vrátit zpět."
+      "deleteBooking": "Opravdu chcete smazat tuto rezervaci? Tuto akci nelze vrátit zpět.",
+      "vanAfterHandover": "Předání už proběhlo s aktuálním vozidlem. Jeho checklisty, kilometry a fotky zůstanou u tohoto vozidla. Přesto změnit vozidlo?"
     },
     "pickupChecklistReopenHint": "Kontrolní seznam předání byl dříve dokončen. Můžete ho upravit a znovu dokončit.",
     "revert": {
@@ -1614,6 +1619,18 @@
       "groupMoney": "Peníze",
       "groupGuest": "Od hosta",
       "stickyBackToTop": "Zpět na začátek rezervace"
+    },
+    "afterChange": {
+      "priceCleared": "Schválená cena žádosti ({price}) platila pro původní termín nebo vozidlo, proto už neurčuje celkovou částku. Pokud ji chcete zachovat, zadejte dohodnutou cenu.",
+      "checkPayments": "Tato rezervace má otevřené platební výzvy. Jejich částky a splatnost se samy nezmění: zkontrolujte je v části Platby.",
+      "extrasFailed": "Doplňky se nepodařilo přepočítat pro nový termín. Otevřete Doplňky a uložte je znovu.",
+      "agreedPrice": "Dohodnutá cena ({price}) byla pro původní data nebo vozidlo a sama se nezmění. Zkontrolujte ji.",
+      "signedContract": "Podepsaná smlouva uvádí původní data nebo vozidlo. Zrušte ji a podepište novou.",
+      "depositDiffers": "Záloha nového vozidla je {amount}. Zkontrolujte žádost o zálohu v Platbách.",
+      "paymentsAfterUncancel": "Žádosti o platbu zrušené spolu s rezervací zůstávají zrušené. Vyžádejte platby znovu v Platbách.",
+      "discountUsedUp": "Slevový kód této rezervace se během zrušení vyčerpal, proto se znovu nepočítá. Cena zůstává stejná.",
+      "tooManyGuests": "Nové vozidlo má méně míst než hostů v rezervaci, doplňky nešlo přecenit. Zkontrolujte vozidlo a hosty.",
+      "extrasUnavailable": "Na nová data už není sklad pro: {names}. Tyto doplňky už nejsou rezervované; změňte je v Doplňcích."
     }
   },
   "staffTeamMember": {
@@ -1994,7 +2011,8 @@
       "arrival": "Údaje o příjezdu",
       "insurance": "Pojištění",
       "addons": "Přidat doplňky"
-    }
+    },
+    "cancelledBack": "Zpět na vaši rezervaci"
   },
   "staffGuestContent": {
     "navigation": {
@@ -3063,7 +3081,10 @@
     "returnDepositKeepLink": "Otevřít platby",
     "returnDoneTitle": "Vrácení dokončeno",
     "returnDoneNext": "Teď je potřeba vůz uklidit.",
-    "returnDoneStartCleaning": "Začít úklid"
+    "returnDoneStartCleaning": "Začít úklid",
+    "bookingNotActive": "Tato rezervace je zrušená nebo je koncept, proto tento checklist nelze dokončit. Nejprve zkontrolujte rezervaci.",
+    "handoverStatusNotUpdated": "Předání je uloženo, ale rezervaci se nepodařilo nastavit na pronajatou. Otevřete rezervaci a zkontrolujte její stav.",
+    "returnStatusNotUpdated": "Vrácení je uloženo, ale rezervaci se nepodařilo uzavřít. Otevřete rezervaci a zkontrolujte její stav."
   },
   "bookingsImport": {
     "backToBookings": "Zpět na rezervace",
@@ -3870,7 +3891,8 @@
       "endBeforeStart": "Poslední den musí být stejný nebo pozdější než první den.",
       "minNeedsPrice": "{vehicle}, {season}: zadejte cenu, abyste mohli nastavit minimální pobyt pro tuto sezónu.",
       "kmNeedsPrice": "{vehicle}, {season}: zadejte cenu, abyste mohli nastavit km pro tuto sezónu.",
-      "kmInvalid": "{vehicle}: km za den musí být celé číslo od 1 do 5000 nebo ∞."
+      "kmInvalid": "{vehicle}: km za den musí být celé číslo od 1 do 5000 nebo ∞.",
+      "currencyLocked": "Měnu nelze změnit, dokud jsou otevřené žádosti o platbu nebo čekají či platí poukázky v aktuální měně."
     },
     "charges": {
       "save": "Uložit",
@@ -4299,7 +4321,8 @@
       "dates_taken": "Tento termín je už obsazen jinou rezervací.",
       "invalid_price": "Zadejte platnou cenu.",
       "generic": "Něco se pokazilo. Zkuste to znovu.",
-      "blocked_client": "Tento klient je označen „nepronajímat / nekontaktovat“. Žádost lze jen zamítnout."
+      "blocked_client": "Tento klient je označen „nepronajímat / nekontaktovat“. Žádost lze jen zamítnout.",
+      "vehicle_inactive": "Toto vozidlo je prodané nebo archivované, žádost proto nelze schválit. Zamítněte ji nebo nabídněte jiné vozidlo."
     },
     "addonOff": "Doplněk Online rezervace není pro vaši firmu aktivní, takže widget nepřijímá žádosti o rezervaci. Pro aktivaci kontaktujte CamperFlow.",
     "terms": {
@@ -4348,7 +4371,8 @@
         "dates_taken": "Termíny mezitím obsadil někdo jiný.",
         "not_pending": "Když přišla platba, žádost už byla vyřízená nebo vypršela.",
         "blocked_client": "Tento klient je označen „nepronajímat“.",
-        "currency": "Platba byla v jiné měně, než má firma."
+        "currency": "Platba byla v jiné měně, než má firma.",
+        "vehicle_inactive": "Vozidlo bylo prodáno nebo archivováno dříve, než dorazila platba."
       },
       "refund": "Vraťte platbu ve svém Stripe dashboardu, nebo kontaktujte hosta a rezervujte ručně."
     },
@@ -6547,7 +6571,8 @@
     },
     "plannedDeposit": "Žádost o kauci: CamperFlow ji pošle hostovi automaticky ráno {date} v samostatném e-mailu, splatná {due}.",
     "plannedDepositIfPaid": "Počká, až bude zaplacena první platba, a pak odejde další ráno.",
-    "plannedDepositManual": "Žádost o kauci (splatná {due}): ve vaší firmě není automatická. Až přijde čas, pošlete ji sami."
+    "plannedDepositManual": "Žádost o kauci (splatná {due}): ve vaší firmě není automatická. Až přijde čas, pošlete ji sami.",
+    "voucherKeptOnCancel": "Faktura k poukazu už byla odeslána, poukaz se proto nevrátil. Uvolněte ho zde, pokud má host hodnotu ponechat."
   },
   "paymentSettings": {
     "title": "Platby hostů",
@@ -7909,7 +7934,8 @@
       "feeNotInPrice": "Cena této rezervace je pevná ({price}), proto se poplatek za jednosměrný pronájem {fee} nepřičte sám.",
       "addFee": "Přičíst {fee} k ceně",
       "feeAdded": "Přičteno: cena je nyní {price}.",
-      "addFeeFailed": "Cenu se nepodařilo změnit. Zkuste to znovu."
+      "addFeeFailed": "Cenu se nepodařilo změnit. Zkuste to znovu.",
+      "checkPayments": "Tato rezervace má otevřené žádosti o platbu vytvořené před změnou poplatku. Zkontrolujte je v Platbách."
     },
     "guest": {
       "title": "Kde",

@@ -32,7 +32,7 @@ export default function CancellationFee({ bookingId, companyId }: { bookingId: s
       const [{ data: s }, earnings, { data: pays }, { data: lines }] = await Promise.all([
         supabase.from('company_settings').select('cancellation_tiers, booking_currency').eq('id', companyId).maybeSingle(),
         loadEarnings(supabase, companyId, '', '', bookingId).catch(() => null),
-        supabase.from('booking_payments').select('kind, paid_amount, refunded_amount').eq('booking_id', bookingId).eq('company_id', companyId),
+        supabase.from('booking_payments').select('kind, paid_amount, refunded_amount').eq('booking_id', bookingId).eq('company_id', companyId).neq('status', 'cancelled'), // 238: a released voucher is not paid
         supabase.from('booking_extras').select('amount').eq('booking_id', bookingId).eq('company_id', companyId).in('kind', ['fee', 'package']),
       ])
       if (!alive) return

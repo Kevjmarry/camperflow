@@ -107,7 +107,6 @@ type SaveState = 'saving' | 'error';
 
 // Audit 2026-12-27: the km field saves on every keystroke; the van's odometer is written once per van,
 // 1.2 s after typing stops, with the last value only (4, 45, 452 … never land out of order).
-const odometerTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 export default function ChecklistDetailClient({
   instance,
@@ -199,6 +198,7 @@ export default function ChecklistDetailClient({
 
   // ── Return km validation ──────────────────────────────────────────────────────
   const [returnKmError, setReturnKmError] = useState<string | null>(null);
+  const pendingOdometerRef = useRef<number | null>(null);
   const lastSavedReturnKmRef = useRef<string>(
     instance.checklist_type === 'return'
       ? ((instance.bookings as any)?.staff_metadata?.return_vehicle_data?.km ?? '')
@@ -1241,15 +1241,30 @@ export default function ChecklistDetailClient({
     await writeOffline({ kind: 'update', table: 'checklist_instances', id: instance.id, patch: statusUpdate });
   };
 
-  const queueOdometer = (vehicleId: string, km: number) => {
-    const prev = odometerTimers.get(vehicleId);
-    if (prev) clearTimeout(prev);
-    odometerTimers.set(vehicleId, setTimeout(() => {
-      odometerTimers.delete(vehicleId);
-      void supabase.from('vehicles').update({ latest_odometer: km }).eq('id', vehicleId).then(({ error }) => {
-        if (error) console.error('odometer update failed', { code: error.code, message: error.message });
-      });
-    }, 1200));
+  // 238: the van's odometer is written when the km field is left (or before completion), not
+  // while typing: only a higher reading, to the booking's CURRENT van, in the booking's company.
+  // (A pause while typing "6" of 61300, or a page loaded before a van swap, lowered it before.)
+  const queueOdometer = (_vehicleId: string, km: number) => {
+    pendingOdometerRef.current = km;
+  };
+  const flushOdometer = async () => {
+    const km = pendingOdometerRef.current;
+    if (km == null || !Number.isFinite(km) || km < 0) return;
+    pendingOdometerRef.current = null;
+    const companyId = (instance.bookings as { company_id?: string } | null)?.company_id ?? null;
+    let vehicleId: string | null = localInstanceRef.current.vehicle_id ?? instance.vehicle_id ?? instance.bookings?.vehicle_id ?? null;
+    if (instance.booking_id) {
+      let bq = supabase.from('bookings').select('vehicle_id').eq('id', instance.booking_id);
+      if (companyId) bq = bq.eq('company_id', companyId);
+      const { data: b } = await bq.maybeSingle();
+      vehicleId = (b as { vehicle_id?: string | null } | null)?.vehicle_id ?? vehicleId;
+    }
+    if (!vehicleId) return;
+    let uq = supabase.from('vehicles').update({ latest_odometer: km }).eq('id', vehicleId)
+      .or(`latest_odometer.is.null,latest_odometer.lt.${Math.floor(km)}`);
+    if (companyId) uq = uq.eq('company_id', companyId);
+    const { error } = await uq;
+    if (error) console.error('odometer update failed', { code: error.code, message: error.message });
   };
 
   // ── Return: save vehicle intake field into bookings.staff_metadata.return_vehicle_data ──
@@ -1706,6 +1721,7 @@ export default function ChecklistDetailClient({
 
   const withSavesFlushed = async (proceed: () => Promise<void>) => {
     completedWithUnsavedRef.current = false;
+    await flushOdometer();
     const ok = await flushPendingSaves();
     if (!ok) { setUnsavedWarning({ proceed }); return; }
     if (!(await flushScope(supabase, instance.id))) { setOfflineHold({ proceed }); return; }
@@ -2050,6 +2066,7 @@ export default function ChecklistDetailClient({
                     setVehicleData((prev) => ({ ...prev, [field]: value }));
                     saveHandoverVehicleField(field as 'km' | 'fuel' | 'adblue', value);
                   }}
+                  onKmBlur={() => { void flushOdometer(); }}
                   isLocked={isReadOnly}
                   highlight={validationHighlights.missingVehicleData}
                   fuelOptions={localItems.find((i) => i.template.ui_section === 'vehicle_data' && i.template.label === 'Fuel level')?.template.options ?? undefined}
@@ -2310,25 +2327,29 @@ export default function ChecklistDetailClient({
                     promoteReturnToInProgress();
                   }}
                   onKmBlur={async () => {
-                    const retKm = vehicleData.km !== '' ? parseFloat(vehicleData.km) : NaN;
-                    const hvdKmStr: string = (instance.bookings as any)?.staff_metadata?.handover_vehicle_data?.km ?? '';
-                    const hvdKm = hvdKmStr !== '' ? parseFloat(hvdKmStr) : NaN;
-                    if (!isNaN(retKm) && !isNaN(hvdKm) && retKm < hvdKm) {
-                      setVehicleData((prev) => ({ ...prev, km: lastSavedReturnKmRef.current }));
-                      return;
-                    }
-                    setReturnKmError(null);
-                    if (!isNaN(retKm) && !isNaN(hvdKm) && retKm >= hvdKm && (retKm - hvdKm) > 10000) {
-                      const confirmed = await askConfirm(
-                        t('returnKmHighJumpConfirm', { returnKm: retKm, handoverKm: hvdKm, diff: Math.round(retKm - hvdKm) })
-                      );
-                      if (!confirmed) {
+                    try {
+                      const retKm = vehicleData.km !== '' ? parseFloat(vehicleData.km) : NaN;
+                      const hvdKmStr: string = (instance.bookings as any)?.staff_metadata?.handover_vehicle_data?.km ?? '';
+                      const hvdKm = hvdKmStr !== '' ? parseFloat(hvdKmStr) : NaN;
+                      if (!isNaN(retKm) && !isNaN(hvdKm) && retKm < hvdKm) {
                         setVehicleData((prev) => ({ ...prev, km: lastSavedReturnKmRef.current }));
                         return;
                       }
-                      saveReturnVehicleField('km', vehicleData.km);
-                      lastSavedReturnKmRef.current = vehicleData.km;
-                      promoteReturnToInProgress();
+                      setReturnKmError(null);
+                      if (!isNaN(retKm) && !isNaN(hvdKm) && retKm >= hvdKm && (retKm - hvdKm) > 10000) {
+                        const confirmed = await askConfirm(
+                          t('returnKmHighJumpConfirm', { returnKm: retKm, handoverKm: hvdKm, diff: Math.round(retKm - hvdKm) })
+                        );
+                        if (!confirmed) {
+                          setVehicleData((prev) => ({ ...prev, km: lastSavedReturnKmRef.current }));
+                          return;
+                        }
+                        saveReturnVehicleField('km', vehicleData.km);
+                        lastSavedReturnKmRef.current = vehicleData.km;
+                        promoteReturnToInProgress();
+                      }
+                    } finally {
+                      void flushOdometer();
                     }
                   }}
                   kmError={returnKmError ?? undefined}

@@ -1174,7 +1174,8 @@
           "none": "Not chosen",
           "fee": "One-way price for this pair: {fee}. It is added to the booking total.",
           "feeWithAgreed": "One-way price for this pair: {fee}. The agreed price is the full amount, so the fee is not added on top."
-        }
+        },
+        "requestHoldWarning": "A booking request from {name} is waiting for these dates on this van. If you book over it, that request can no longer be approved."
       }
     },
     "vehicles": {
@@ -1562,7 +1563,10 @@
       "customerLoadFailed": "Failed to load customer record",
       "reminderMarkFailed": "Failed to mark reminder",
       "overlap": "The vehicle is already booked at this time (booking {bookingNumber}). Choose other dates or another vehicle.",
-      "deleteHasRecords": "This booking has a signed contract or a completed checklist, which must be kept as a record. Cancel the booking instead of deleting it."
+      "deleteHasRecords": "This booking has a signed contract or a started or completed checklist, which must be kept as a record. Cancel the booking instead of deleting it.",
+      "deleteHasMoney": "This booking has payments received or guest reports, which must be kept as a record. Cancel the booking instead of deleting it.",
+      "cancelOnRent": "This booking is on rent: the van is out. Revert the handover first, then cancel.",
+      "vehicleInactive": "This van is marked sold or archived, so it can't have an active booking. Choose another van."
     },
     "warning": {
       "vehicleConflict": "Warning: Vehicle is already booked during this period (Booking {bookingNumber}). Please choose a different vehicle or dates.",
@@ -1574,7 +1578,8 @@
     },
     "confirm": {
       "cancelBooking": "Cancel this booking? This will set status to cancelled.",
-      "deleteBooking": "Are you sure you want to delete this booking? This cannot be undone."
+      "deleteBooking": "Are you sure you want to delete this booking? This cannot be undone.",
+      "vanAfterHandover": "The handover is already done with the current van. Its checklists, mileage and photos stay with that van. Change the van anyway?"
     },
     "pickupChecklistReopenHint": "The handover checklist was previously completed. You can edit it and complete again.",
     "revert": {
@@ -1614,6 +1619,18 @@
       "groupMoney": "Money",
       "groupGuest": "From the guest",
       "stickyBackToTop": "Back to top of booking"
+    },
+    "afterChange": {
+      "priceCleared": "The approved request price ({price}) was made for the old dates or van, so it no longer sets the total. Enter an agreed price if you want to keep it.",
+      "checkPayments": "This booking has open payment requests. Their amounts and due dates don't change by themselves: check them in Payments.",
+      "extrasFailed": "The extras could not be re-priced for the new dates. Open Extras and save them again.",
+      "agreedPrice": "The agreed price ({price}) was set for the old dates or van and doesn't change by itself. Check it.",
+      "signedContract": "The signed contract shows the old dates or van. Cancel it and sign a new one.",
+      "depositDiffers": "The new van's deposit is {amount}. Check the deposit request in Payments.",
+      "paymentsAfterUncancel": "Payment requests cancelled with the booking stay cancelled. Request the payments again in Payments.",
+      "discountUsedUp": "The discount code on this booking was used up while it was cancelled, so it doesn't count again. The price stays as it was.",
+      "tooManyGuests": "The new van has fewer seats than this booking's guests, so the extras could not be re-priced. Check the van and guests.",
+      "extrasUnavailable": "No stock left on the new dates for: {names}. These extras are no longer reserved; open Extras to change them."
     }
   },
   "staffTeamMember": {
@@ -1994,7 +2011,8 @@
       "arrival": "Arrival details",
       "insurance": "Insurance",
       "addons": "Add extras"
-    }
+    },
+    "cancelledBack": "Back to your booking"
   },
   "staffGuestContent": {
     "navigation": {
@@ -3063,7 +3081,10 @@
     "returnDepositKeepLink": "Open payments",
     "returnDoneTitle": "Return finished",
     "returnDoneNext": "Van needs cleaning next.",
-    "returnDoneStartCleaning": "Start cleaning"
+    "returnDoneStartCleaning": "Start cleaning",
+    "bookingNotActive": "This booking is cancelled or a draft, so this checklist can't be completed. Check the booking first.",
+    "handoverStatusNotUpdated": "The handover is saved, but the booking could not be set to on rent. Open the booking and check its status.",
+    "returnStatusNotUpdated": "The return is saved, but the booking could not be closed. Open the booking and check its status."
   },
   "bookingsImport": {
     "backToBookings": "Back to bookings",
@@ -3870,7 +3891,8 @@
       "endBeforeStart": "The last day must be on or after the first day.",
       "minNeedsPrice": "{vehicle}, {season}: enter a price to set a minimum stay for this season.",
       "kmNeedsPrice": "{vehicle}, {season}: enter a price to set km for this season.",
-      "kmInvalid": "{vehicle}: km per day must be a whole number from 1 to 5000, or ∞."
+      "kmInvalid": "{vehicle}: km per day must be a whole number from 1 to 5000, or ∞.",
+      "currencyLocked": "The currency can't be changed while payment requests are open or vouchers in the current currency are waiting or active."
     },
     "charges": {
       "save": "Save",
@@ -4304,7 +4326,8 @@
       "dates_taken": "These dates are now taken by another booking.",
       "invalid_price": "Please enter a valid price.",
       "generic": "Something went wrong. Please try again.",
-      "blocked_client": "This client is marked \"don't rent / don't contact\". The request can only be declined."
+      "blocked_client": "This client is marked \"don't rent / don't contact\". The request can only be declined.",
+      "vehicle_inactive": "This van is sold or archived, so the request can't be approved. Decline it or offer another van."
     },
     "addonOff": "The Online booking add-on is not active for your company, so the widget does not take booking requests. Contact CamperFlow to activate it.",
     "guests": "Travellers",
@@ -4348,7 +4371,8 @@
         "dates_taken": "The dates were taken in the meantime.",
         "not_pending": "The request was already answered or had expired when the payment arrived.",
         "blocked_client": "This client is marked \"don't rent\".",
-        "currency": "The payment was in a different currency than the company's."
+        "currency": "The payment was in a different currency than the company's.",
+        "vehicle_inactive": "The van was sold or archived before the payment arrived."
       },
       "refund": "Refund the payment in your Stripe dashboard, or contact the guest and book them by hand."
     },
@@ -6547,7 +6571,8 @@
     },
     "plannedDeposit": "Deposit request: CamperFlow e-mails it to the guest automatically on the morning of {date}, on its own e-mail, due {due}.",
     "plannedDepositIfPaid": "It waits until the first payment is paid, then goes the next morning.",
-    "plannedDepositManual": "Deposit request (due {due}): not automatic for your company. Send it yourself when it's time."
+    "plannedDepositManual": "Deposit request (due {due}): not automatic for your company. Send it yourself when it's time.",
+    "voucherKeptOnCancel": "The voucher's invoice was already sent, so the voucher was not given back. Release it here if the guest should keep the value."
   },
   "paymentSettings": {
     "title": "Guest payments",
@@ -7909,7 +7934,8 @@
       "feeNotInPrice": "The price of this booking is fixed ({price}), so the one-way fee of {fee} isn't added by itself.",
       "addFee": "Add {fee} to the price",
       "feeAdded": "Added: the price is now {price}.",
-      "addFeeFailed": "The price couldn't be changed. Try again."
+      "addFeeFailed": "The price couldn't be changed. Try again.",
+      "checkPayments": "This booking has open payment requests made before the fee changed. Check them in Payments."
     },
     "guest": {
       "title": "Where",

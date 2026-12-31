@@ -86,6 +86,8 @@ export default function NewBookingPage() {
   const [conflictWarning, setConflictWarning] = useState("");
   // Closed / blocked period of the van on these dates: a warning; saving needs "Book anyway".
   const [blockOverlap, setBlockOverlap] = useState<BlockOverlap | null>(null);
+  // 237: a guest's request waiting on these dates (only a warning: staff may still book).
+  const [requestHold, setRequestHold] = useState<string | null>(null);
   const [bookAnyway, setBookAnyway] = useState(false);
   // Kevin #7 (migration 145): clients a manager flagged "don't rent / don't contact".
   const [flaggedClients, setFlaggedClients] = useState<FlaggedClient[]>([]);
@@ -318,6 +320,25 @@ export default function NewBookingPage() {
       if (stale) return;
       setBlockOverlap(b);
       setBookAnyway(false);
+    };
+    void run();
+    return () => { stale = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [companyId, formData.vehicle_id, formData.pickup_at, formData.return_at]);
+
+  useEffect(() => {
+    let stale = false;
+    const run = async () => {
+      const from = formData.pickup_at.slice(0, 10);
+      const to = formData.return_at.slice(0, 10);
+      let name: string | null = null;
+      if (companyId && formData.vehicle_id && from && to && to > from) {
+        const { data } = await supabase.from("booking_requests").select("guest_name")
+          .eq("company_id", companyId).eq("vehicle_id", formData.vehicle_id).eq("status", "pending")
+          .gt("expires_at", new Date().toISOString()).lt("pickup_date", to).gt("return_date", from).limit(1);
+        name = data?.[0] ? ((data[0] as { guest_name: string | null }).guest_name || "?") : null;
+      }
+      if (!stale) setRequestHold(name);
     };
     void run();
     return () => { stale = true; };
@@ -884,6 +905,13 @@ export default function NewBookingPage() {
 
             {blockOverlap && !conflictWarning && (
               <BlockOverlapWarning block={blockOverlap} accepted={bookAnyway} onAccept={setBookAnyway} />
+            )}
+
+            {requestHold && !conflictWarning && (
+              <div role="status" data-testid="booking-new-request-hold"
+                style={{ padding: "var(--space-3) var(--space-4)", background: "rgb(var(--warning) / 0.1)", border: "1px solid rgb(var(--warning) / 0.3)", borderRadius: "var(--radius)", color: "rgb(var(--warning))", fontSize: "14px" }}>
+                {t("requestHoldWarning", { name: requestHold })}
+              </div>
             )}
 
             {conflictWarning && (

@@ -47,8 +47,12 @@ test('planning: closing merges touching days, opening splits, no-ops change noth
     .toEqual({ remove: ['x'], add: [r('2096-02-01', '2096-02-03'), r('2096-02-06', '2096-02-10')] });
   expect(planClosed([{ id: 'x', range: r('2096-02-01', '2096-02-10') }], '2096-03-01', '2096-03-02', false)).toEqual({ remove: [], add: [] });
   // Day ranges round-trip through block timestamps.
-  const t = rangeTimes(r('2096-02-03', '2096-02-05'));
-  expect(blockDays(t.startAt, t.endAt)).toEqual(r('2096-02-03', '2096-02-05'));
+  const t = rangeTimes(r('2096-02-03', '2096-02-05'), 'Europe/Bratislava');
+  expect(blockDays(t.startAt, t.endAt, 'Europe/Bratislava')).toEqual(r('2096-02-03', '2096-02-05'));
+  // 238: the company's midnight, not the browser's (staff working from another time zone).
+  expect(t).toEqual({ startAt: '2096-02-02T23:00:00.000Z', endAt: '2096-02-05T23:00:00.000Z' });
+  const summer = rangeTimes(r('2096-07-01', '2096-07-01'), 'Europe/Bratislava');
+  expect(summer).toEqual({ startAt: '2096-06-30T22:00:00.000Z', endAt: '2096-07-01T22:00:00.000Z' });
 });
 
 test('close days for one vehicle, then open one day again', async ({ page }) => {
