@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { isUuid } from '@/lib/contracts/signing'
-import { applySelection, loadLines, selectionFromLines } from '@/lib/booking/bookingExtras'
+import { applySelection, loadLines, selectionFromLines, repriceBooking } from '@/lib/booking/bookingExtras'
 import { loadPricingData } from '@/lib/booking/loadPricing'
 
 // Extras phase 3 (migration 114): the booking's booked extras for the staff booking page.
@@ -108,15 +108,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (body.action === 'reprice') {
     // 237: after a date / van change or an un-cancel, the same selection is priced and reserved again
     // for the booking as it is now (lines made for other dates follow; equipment is held again).
-    const { data: bk } = await c.supabase.from('bookings').select('adults, children, package_skip')
-      .eq('id', c.booking.id).eq('company_id', c.companyId).maybeSingle()
-    const current = selectionFromLines(await loadLines(c.supabase, c.companyId, c.booking.id))
-    const res = await applySelection(c.supabase, c.companyId, c.booking.id, {
-      adults: (bk?.adults as number | null) ?? null, children: (bk?.children as number | null) ?? null,
-      packageId: current.packageId, extras: current.extras,
-      packageSkip: Array.isArray(bk?.package_skip) ? (bk!.package_skip as unknown[]).filter((x): x is string => typeof x === 'string') : [],
-      overrideReason: null,
-    })
+    const res = await repriceBooking(c.supabase, c.companyId, c.booking.id)
     if (!res.ok) {
       return NextResponse.json({ error: res.error, unavailable: 'unavailable' in res ? res.unavailable : undefined }, { status: STATUS[res.error] ?? 400 })
     }

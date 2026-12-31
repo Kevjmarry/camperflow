@@ -116,15 +116,16 @@ export default function VehicleConditionPage() {
       const bookingOf = new Map<string, string | null>([...ciRows.map((c) => [c.id, c.booking_id] as const), ...extra.map((c) => [c.id, c.booking_id] as const)]);
 
       const bookingIds = [...new Set([...bookingOf.values()].filter((b): b is string => !!b))];
-      const bookings = new Map<string, { booking_number: string | null; customer_name: string | null; pickup_at: string | null; return_at: string | null; vehicle_id: string | null }>();
+      const bookings = new Map<string, { booking_number: string | null; customer_name: string | null; pickup_at: string | null; return_at: string | null; vehicle_id: string | null; status: string | null }>();
       for (let i = 0; i < bookingIds.length; i += 200) {
         const { data } = await supabase.from('bookings')
-          .select('id, booking_number, customer_name, pickup_at, return_at, vehicle_id')
+          .select('id, booking_number, customer_name, pickup_at, return_at, vehicle_id, status')
           .eq('company_id', companyId).in('id', bookingIds.slice(i, i + 200));
         for (const b of data ?? []) bookings.set(b.id as string, b as never);
       }
 
-      const checkRows: Check[] = ciRows.map((c) => {
+      // 238: a cancelled booking's checklists are no work for anyone: not listed.
+      const checkRows: Check[] = ciRows.filter((c) => bookings.get(c.booking_id)?.status !== 'cancelled').map((c) => {
         const b = bookings.get(c.booking_id);
         const tpl = Array.isArray(c.template) ? c.template[0] : c.template;
         return {

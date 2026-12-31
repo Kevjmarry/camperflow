@@ -24,6 +24,9 @@ export interface TotalParts {
   /** One-way fee (194/195): added where the total is worked out here (lines / calculated); an agreed
    *  price is the full amount, and a confirmed request already includes it. */
   oneWayFee?: unknown
+  /** [238] The request's own discount (code, returning guest; the calculator's discount line, as a
+   *  positive amount): off the rental in the lines total too, as it is in a confirmed or calculated one. */
+  requestDiscount?: number | null
 }
 
 /** Money the manual booking discount takes off this rental (0 when none or not valid). */
@@ -63,7 +66,8 @@ export function bookingTotal(p: TotalParts): { amount: number | null; source: To
   const discount = manualDiscountAmount(p.manualDiscount, rental)
   const d = discount > 0 ? { discount } : {}
   const oneWay = money(p.oneWayFee) ?? 0
-  if (p.savedLinesTotal != null && rental != null) return { amount: round2(rental + p.savedLinesTotal - discount + oneWay), source: 'lines', ...d }
+  const reqDiscount = Math.max(0, Math.min(money(p.requestDiscount) ?? 0, Math.max(0, (rental ?? 0) - discount)))
+  if (p.savedLinesTotal != null && rental != null) return { amount: round2(rental + p.savedLinesTotal - discount - reqDiscount + oneWay), source: 'lines', ...d }
   const imported = money(p.importedTotal)
   if (imported != null && imported > 0) return { amount: imported, source: 'imported' }
   const calculated = money(p.calculated)
@@ -196,6 +200,7 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
     const saved = linesTotal.has(b.id) ? linesTotal.get(b.id)! : null
     let rental: number | null = null
     let calculated: number | null = null
+    let reqDiscount: number | null = null
     if (pricing && b.vehicle_id) {
       const q = quote(pricing as PricingData, {
         vehicleId: b.vehicle_id, pickupDate, returnDate,
@@ -206,11 +211,12 @@ export async function loadEarnings(supabase: SupabaseClient, companyId: string, 
       if (q.ok) {
         rental = q.lines.find((l) => l.kind === 'rental')?.amount ?? null
         calculated = q.total
+        reqDiscount = -(q.lines.filter((l) => l.kind === 'discount').reduce((a, l) => a + l.amount, 0))
       }
     }
     const manual = (b.discount_type === 'percent' || b.discount_type === 'amount') && Number(b.discount_value) > 0
       ? { type: b.discount_type as 'percent' | 'amount', value: Number(b.discount_value), note: b.discount_note ?? null } : null
-    const parts: TotalParts = { confirmedPrice: req?.final_price, savedLinesTotal: saved, rental, calculated, importedTotal: importedTotalOf(b.source_type, b.import_total), manualDiscount: manual, oneWayFee: b.one_way_fee }
+    const parts: TotalParts = { confirmedPrice: req?.final_price, savedLinesTotal: saved, rental, calculated, importedTotal: importedTotalOf(b.source_type, b.import_total), manualDiscount: manual, oneWayFee: b.one_way_fee, requestDiscount: reqDiscount }
     const t = bookingTotal({ ...parts, agreedPrice: b.agreed_price })
     const nights = Math.max(0, Math.round((Date.parse(`${returnDate}T00:00:00Z`) - Date.parse(`${pickupDate}T00:00:00Z`)) / 86_400_000))
     return {

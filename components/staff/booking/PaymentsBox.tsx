@@ -430,6 +430,15 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   <button type="button" className="btn" disabled={busy} onClick={() => startForm(p, 'refund')}
                     data-testid="payment-refunded" {...hint(th('refunded'))}>{t('markRefunded')}</button>
                 )}
+                {/* 238: a cancelled booking's paid rental money can be refunded too. */}
+                {canManage && cancelledBooking && p.kind !== 'deposit' && p.kind !== 'voucher' && p.status !== 'cancelled' && p.paid_amount > 0 && !p.refund_status && (
+                  <button type="button" className="btn" disabled={busy} onClick={() => void act(p, 'refund_due', {}, 'saved')}
+                    data-testid="payment-refund-due" {...hint(th('refundDue'))}>{t('markRefundDue')}</button>
+                )}
+                {/* 238: a voucher whose invoice was sent is not given back by itself on cancel. */}
+                {cancelledBooking && p.kind === 'voucher' && p.status !== 'cancelled' && (
+                  <p style={muted} data-testid="payment-voucher-kept">{t('voucherKeptOnCancel')}</p>
+                )}
                 {canManage && p.kind === 'deposit' && p.paid_amount > 0 && p.refund_status !== 'refunded' && (
                   p.refund_status === 'to_refund'
                     ? <button type="button" className="btn" disabled={busy} onClick={() => startForm(p, 'refund')}

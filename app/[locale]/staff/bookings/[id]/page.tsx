@@ -122,6 +122,8 @@ interface Booking {
   created_at?: string;
   // Read with select('*'); handed to the cards below (Speed, Kevin 2026-12-25).
   free_stay?: boolean | null;
+  adults?: number | null;
+  children?: number | null;
   free_stay_deposit?: boolean | null;
   pickup_location_id?: string | null;
   return_location_id?: string | null;
@@ -1023,6 +1025,13 @@ export default function BookingDetailPage() {
         : normalizedStatus;
     const noCustomer = savedStatus === 'blocked' || savedStatus === 'cancelled';
 
+    // 238: an on-rent booking is not cancelled from the form (the van is out): revert the handover first.
+    if (currentStatus === 'on_rent' && normalizedStatus === 'cancelled') {
+      setError(t("error.cancelOnRent"));
+      setSaving(false);
+      return;
+    }
+
     if (!noCustomer && !formData.customer_name.trim()) {
       setError(t("error.customerNameRequired"));
       setSaving(false);
@@ -1041,15 +1050,26 @@ export default function BookingDetailPage() {
       if (veh && veh.seats != null) {
         const cap = veh.seats;
         const sm = booking?.source_metadata ?? {};
+        // 238: a widget booking keeps its guests in adults / children.
+        const widgetGuests = booking?.adults != null ? (booking.adults ?? 0) + (booking.children ?? 0) : null;
         const effGuests =
           staffMeta.guest_count !== null
             ? staffMeta.guest_count
-            : typeof sm.guest_count === 'number' ? sm.guest_count : null;
+            : typeof sm.guest_count === 'number' ? sm.guest_count : widgetGuests;
         if (effGuests !== null && effGuests > cap) {
           setError(t("tripDetails.guestExceedsCapacity", { max: cap }));
           setSaving(false);
           return;
         }
+      }
+    }
+
+    // 238: after the handover, the checklists and readings belong to the van that went out.
+    if (booking && currentStatus && ['on_rent', 'completed'].includes(currentStatus)
+        && (formData.vehicle_id || null) !== (booking.vehicle_id || null)) {
+      if (!(await askConfirm(t("confirm.vanAfterHandover")))) {
+        setSaving(false);
+        return;
       }
     }
 
@@ -1099,6 +1119,12 @@ export default function BookingDetailPage() {
         // Migration 134: the database refuses a change that overlaps another booking on this vehicle.
         const num = /\(booking ([^)]+)\)/.exec(String(updateError.message ?? ''))?.[1] ?? '?';
         setError(t("error.overlap", { bookingNumber: num }));
+        setSaving(false);
+        return;
+      }
+      if (updateError && String(updateError.message ?? '').includes('vehicle_inactive')) {
+        // 238: a sold or archived van gets no active booking.
+        setError(t("error.vehicleInactive"));
         setSaving(false);
         return;
       }
@@ -1174,22 +1200,64 @@ export default function BookingDetailPage() {
         });
         if (!e) out.push(t('afterChange.priceCleared', { price: String(req.final_price) }));
       }
+      // 238: an agreed price (staff, or paid online as an instant booking) was for the old dates or van.
+      if (agreed != null) out.push(t('afterChange.agreedPrice', { price: String(agreed) }));
       const { count } = await supabase.from('booking_payments').select('id', { count: 'exact', head: true })
         .eq('booking_id', id).eq('company_id', booking.company_id).in('status', ['requested', 'partly_paid']);
       if ((count ?? 0) > 0) out.push(t('afterChange.checkPayments'));
-      // A draft contract's saved values (e.g. after printing it on paper) were for the old dates or
-      // van: clear them so the contract shows the booking as it is now.
-      const { data: drafts } = await supabase.from('contracts').select('id')
-        .eq('booking_id', id).eq('company_id', booking.company_id).eq('status', 'draft');
-      for (const c of (drafts ?? []) as { id: string }[]) {
-        await supabase.rpc('save_contract_draft', { p_contract_id: c.id, p_values: {} });
+      // Draft contracts follow by themselves (238 trigger); a signed one shows the old dates or van.
+      const { count: signed } = await supabase.from('contracts').select('id', { count: 'exact', head: true })
+        .eq('booking_id', id).eq('company_id', booking.company_id).eq('status', 'signed');
+      if ((signed ?? 0) > 0) out.push(t('afterChange.signedContract'));
+      // 238: another van may ask for another deposit.
+      if (vanChanged && formData.vehicle_id) {
+        const [vans, cs, deps] = await Promise.all([
+          supabase.from('vehicles').select('id, deposit_amount').eq('company_id', booking.company_id)
+            .in('id', [formData.vehicle_id, booking.vehicle_id].filter((v): v is string => !!v)),
+          supabase.from('company_settings').select('deposit_amount').eq('id', booking.company_id).maybeSingle(),
+          supabase.from('booking_payments').select('id', { count: 'exact', head: true })
+            .eq('booking_id', id).eq('company_id', booking.company_id).eq('kind', 'deposit').neq('status', 'cancelled'),
+        ]);
+        const fallback = cs.data?.deposit_amount != null ? Number(cs.data.deposit_amount) : null;
+        const depOf = (vid: string | null) => {
+          const v = (vans.data ?? []).find((x) => x.id === vid) as { deposit_amount?: number | null } | undefined;
+          return v?.deposit_amount != null ? Number(v.deposit_amount) : fallback;
+        };
+        const before = depOf(booking.vehicle_id ?? null);
+        const after = depOf(formData.vehicle_id);
+        if ((deps.count ?? 0) > 0 && after != null && before !== after) {
+          out.push(t('afterChange.depositDiffers', { amount: String(after) }));
+        }
       }
+    }
+    if (uncancelled) {
+      // 238: requests cancelled with the booking stay cancelled; a used-up discount code is not counted again.
+      const [cancelledPays, req] = await Promise.all([
+        supabase.from('booking_payments').select('id', { count: 'exact', head: true })
+          .eq('booking_id', id).eq('company_id', booking.company_id).eq('status', 'cancelled'),
+        supabase.from('booking_requests').select('status').eq('booking_id', id).eq('company_id', booking.company_id).maybeSingle(),
+      ]);
+      if ((cancelledPays.count ?? 0) > 0) out.push(t('afterChange.paymentsAfterUncancel'));
+      if (req.data?.status === 'cancelled') out.push(t('afterChange.discountUsedUp'));
     }
     if (formData.vehicle_id) {
       const res = await fetch(`/api/staff/bookings/${id}/extras`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reprice' }),
       }).catch(() => null);
-      if (!res || !res.ok) out.push(t('afterChange.extrasFailed'));
+      if (!res || !res.ok) {
+        // 238: name what is no longer reserved (stock taken on the new dates) or why.
+        const body = res ? await res.json().catch(() => null) as { error?: string; unavailable?: { extra_id?: string }[] } | null : null;
+        const ids = (body?.unavailable ?? []).map((u) => u.extra_id).filter((x): x is string => !!x);
+        if (body?.error === 'too_many_guests') {
+          out.push(t('afterChange.tooManyGuests'));
+        } else if (ids.length) {
+          const { data: ex } = await supabase.from('extras').select('id, name').eq('company_id', booking.company_id).in('id', ids);
+          const names = ids.map((x) => (ex ?? []).find((e) => e.id === x)?.name ?? x).join(', ');
+          out.push(t('afterChange.extrasUnavailable', { names }));
+        } else {
+          out.push(t('afterChange.extrasFailed'));
+        }
+      }
     }
     return out;
   };
@@ -1202,7 +1270,7 @@ export default function BookingDetailPage() {
         supabase.from('contracts').select('id', { count: 'exact', head: true })
           .eq('booking_id', id).eq('company_id', booking.company_id).eq('status', 'signed'),
         supabase.from('checklist_instances').select('id', { count: 'exact', head: true })
-          .eq('booking_id', id).eq('company_id', booking.company_id).eq('status', 'completed'),
+          .eq('booking_id', id).eq('company_id', booking.company_id).neq('status', 'pending'), // 238: started ones too (photos)
       ]);
       if (signed.error || completed.error) {
         setError(t("error.deleteFailed"));
@@ -1216,7 +1284,7 @@ export default function BookingDetailPage() {
       // guest reports (photos) are records too: cancel instead (Kevin 2026-12-31).
       const [paid, reports] = await Promise.all([
         supabase.from('booking_payments').select('id', { count: 'exact', head: true })
-          .eq('booking_id', id).eq('company_id', booking.company_id).gt('paid_amount', 0),
+          .eq('booking_id', id).eq('company_id', booking.company_id).gt('paid_amount', 0).neq('status', 'cancelled'), // 238: a released voucher is no money
         supabase.from('guest_reports').select('id', { count: 'exact', head: true })
           .eq('booking_id', id).eq('company_id', booking.company_id),
       ]);

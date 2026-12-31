@@ -75,8 +75,9 @@ export default function PaymentsTools({ today }: { today?: string } = {}) {
     const from = new Date(Date.UTC(y, m - 1, 0)).toISOString().slice(0, 10)
     const to = new Date(Date.UTC(y, m, 2)).toISOString().slice(0, 10)
     const { data, error } = await supabase.from('booking_payments')
-      .select('number, kind, method, amount, paid_amount, currency, paid_at, invoice_status, due_date, bookings(booking_number, customer_name)')
-      .eq('company_id', companyId).gt('paid_amount', 0).gte('paid_at', from).lt('paid_at', to).order('paid_at')
+      .select('number, kind, method, amount, paid_amount, refunded_amount, currency, paid_at, invoice_status, due_date, bookings(booking_number, customer_name)')
+      // 238: a released voucher (cancelled) was never money received.
+      .eq('company_id', companyId).gt('paid_amount', 0).neq('status', 'cancelled').gte('paid_at', from).lt('paid_at', to).order('paid_at')
     setBusy(false)
     if (error) { setMsg({ ok: false, text: t('failed') }); return }
     const inMonth = ((data ?? []) as Row[]).filter((r) => r.paid_at && localDay(String(r.paid_at), timeZone).slice(0, 7) === month)
@@ -84,6 +85,7 @@ export default function PaymentsTools({ today }: { today?: string } = {}) {
       number: String(r.number), bookingNumber: String(r.bookings?.booking_number ?? ''), customer: String(r.bookings?.customer_name ?? ''),
       kind: String(r.kind), method: String(r.method), amount: Number(r.amount), paid: Number(r.paid_amount), currency: String(r.currency),
       paidAt: (r.paid_at as string | null) ?? null, dueDate: (r.due_date as string | null) ?? null,
+      paidDay: r.paid_at ? localDay(String(r.paid_at), timeZone) : null, refunded: Number(r.refunded_amount ?? 0) || null,
       invoice: r.kind === 'deposit' ? 'deposit (no invoice)' : r.invoice_status === 'sent' ? 'sent' : r.invoice_status === 'to_send' ? 'to issue' : '',
     }))
     download(`payments-${month}.csv`, paymentsCsv(rows))

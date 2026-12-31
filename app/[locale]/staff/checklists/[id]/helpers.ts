@@ -128,7 +128,9 @@ export function isLockError(error: any): boolean {
     msg.includes('Cannot modify checklist after completion.') ||
     msg.includes('Cannot modify checklist item after completion.') ||
     msg.includes('Cannot remove existing evidence photos after checklist completion.') ||
-    msg.includes('Cannot complete return checklist: handover must be completed first')
+    msg.includes('Cannot complete return checklist: handover must be completed first') ||
+    // the live text (082) says handover/pickup
+    msg.includes('Cannot complete return checklist: handover/pickup must be completed first')
   );
 }
 

@@ -1528,8 +1528,10 @@
       "customerLoadFailed": "Kundendatensatz konnte nicht geladen werden",
       "reminderMarkFailed": "Erinnerung konnte nicht markiert werden",
       "overlap": "Das Fahrzeug ist zu dieser Zeit bereits gebucht (Buchung {bookingNumber}). Wählen Sie andere Daten oder ein anderes Fahrzeug.",
-      "deleteHasRecords": "Diese Buchung hat einen unterschriebenen Vertrag oder eine abgeschlossene Checkliste, die als Nachweis aufbewahrt werden müssen. Stornieren Sie die Buchung, statt sie zu löschen.",
-      "deleteHasMoney": "Diese Buchung hat eingegangene Zahlungen oder Gastberichte, die als Nachweis aufbewahrt werden müssen. Stornieren Sie die Buchung, statt sie zu löschen."
+      "deleteHasRecords": "Diese Buchung hat einen unterschriebenen Vertrag oder eine begonnene bzw. abgeschlossene Checkliste, die als Nachweis bleiben müssen. Stornieren Sie die Buchung, statt sie zu löschen.",
+      "deleteHasMoney": "Diese Buchung hat eingegangene Zahlungen oder Gastberichte, die als Nachweis aufbewahrt werden müssen. Stornieren Sie die Buchung, statt sie zu löschen.",
+      "cancelOnRent": "Diese Buchung ist in Vermietung: das Fahrzeug ist unterwegs. Machen Sie zuerst die Übergabe rückgängig, dann stornieren.",
+      "vehicleInactive": "Dieses Fahrzeug ist als verkauft oder archiviert markiert und kann keine aktive Buchung haben. Wählen Sie ein anderes Fahrzeug."
     },
     "warning": {
       "vehicleConflict": "Warnung: Fahrzeug ist bereits für diesen Zeitraum gebucht (Buchung {bookingNumber}). Bitte wählen Sie ein anderes Fahrzeug oder andere Termine.",
@@ -1541,7 +1543,8 @@
     },
     "confirm": {
       "cancelBooking": "Diese Buchung stornieren? Dies wird den Status auf storniert setzen.",
-      "deleteBooking": "Sind Sie sicher, dass Sie diese Buchung löschen möchten? Dies kann nicht rückgängig gemacht werden."
+      "deleteBooking": "Sind Sie sicher, dass Sie diese Buchung löschen möchten? Dies kann nicht rückgängig gemacht werden.",
+      "vanAfterHandover": "Die Übergabe ist mit dem aktuellen Fahrzeug bereits erfolgt. Checklisten, Kilometerstand und Fotos bleiben bei diesem Fahrzeug. Fahrzeug trotzdem ändern?"
     },
     "pickupChecklistReopenHint": "Die Übergabe-Checkliste wurde bereits abgeschlossen. Sie können sie bearbeiten und erneut abschließen.",
     "revert": {
@@ -1585,7 +1588,14 @@
     "afterChange": {
       "priceCleared": "Der bestätigte Anfragepreis ({price}) galt für die alten Daten oder das alte Fahrzeug und bestimmt die Summe nicht mehr. Geben Sie einen vereinbarten Preis ein, wenn Sie ihn behalten möchten.",
       "checkPayments": "Diese Buchung hat offene Zahlungsanforderungen. Beträge und Fälligkeiten ändern sich nicht von selbst: Prüfen Sie sie unter Zahlungen.",
-      "extrasFailed": "Die Extras konnten für die neuen Daten nicht neu berechnet werden. Öffnen Sie Extras und speichern Sie sie erneut."
+      "extrasFailed": "Die Extras konnten für die neuen Daten nicht neu berechnet werden. Öffnen Sie Extras und speichern Sie sie erneut.",
+      "agreedPrice": "Der vereinbarte Preis ({price}) galt für die alten Daten oder das alte Fahrzeug und ändert sich nicht von selbst. Bitte prüfen.",
+      "signedContract": "Der unterschriebene Vertrag nennt die alten Daten oder das alte Fahrzeug. Stornieren Sie ihn und lassen Sie einen neuen unterschreiben.",
+      "depositDiffers": "Die Kaution des neuen Fahrzeugs beträgt {amount}. Prüfen Sie die Kautionsanforderung unter Zahlungen.",
+      "paymentsAfterUncancel": "Mit der Buchung stornierte Zahlungsanforderungen bleiben storniert. Fordern Sie die Zahlungen unter Zahlungen erneut an.",
+      "discountUsedUp": "Der Rabattcode dieser Buchung wurde während der Stornierung aufgebraucht und zählt daher nicht erneut. Der Preis bleibt unverändert.",
+      "tooManyGuests": "Das neue Fahrzeug hat weniger Plätze als Gäste in der Buchung, daher konnten die Extras nicht neu berechnet werden. Prüfen Sie Fahrzeug und Gäste.",
+      "extrasUnavailable": "Kein Bestand an den neuen Daten für: {names}. Diese Extras sind nicht mehr reserviert; ändern Sie sie unter Extras."
     }
   },
   "staffTeamMember": {
@@ -1964,7 +1974,8 @@
       "arrival": "Anreisedetails",
       "insurance": "Versicherung",
       "addons": "Extras hinzufügen"
-    }
+    },
+    "cancelledBack": "Zurück zu Ihrer Buchung"
   },
   "staffGuestContent": {
     "navigation": {
@@ -3021,7 +3032,10 @@
         "incomplete": "Markieren Sie jedes Ausrüstungsteil als OK, beschädigt oder fehlend."
       }
     },
-    "freeStayNoDeposit": "Keine Kaution: Sondervereinbarung (Freunde, Familie & Team)."
+    "freeStayNoDeposit": "Keine Kaution: Sondervereinbarung (Freunde, Familie & Team).",
+    "bookingNotActive": "Diese Buchung ist storniert oder ein Entwurf, daher kann diese Checkliste nicht abgeschlossen werden. Prüfen Sie zuerst die Buchung.",
+    "handoverStatusNotUpdated": "Die Übergabe ist gespeichert, aber die Buchung konnte nicht auf vermietet gesetzt werden. Öffnen Sie die Buchung und prüfen Sie ihren Status.",
+    "returnStatusNotUpdated": "Die Rückgabe ist gespeichert, aber die Buchung konnte nicht abgeschlossen werden. Öffnen Sie die Buchung und prüfen Sie ihren Status."
   },
   "bookingsImport": {
     "backToBookings": "Zurück zu Buchungen",
@@ -3826,7 +3840,8 @@
       "endBeforeStart": "Der letzte Tag muss am oder nach dem ersten Tag liegen.",
       "minNeedsPrice": "{vehicle}, {season}: Geben Sie einen Preis ein, um für diese Saison einen Mindestaufenthalt festzulegen.",
       "kmNeedsPrice": "{vehicle}, {season}: Geben Sie einen Preis ein, um km für diese Saison festzulegen.",
-      "kmInvalid": "{vehicle}: km pro Tag muss eine ganze Zahl von 1 bis 5000 oder ∞ sein."
+      "kmInvalid": "{vehicle}: km pro Tag muss eine ganze Zahl von 1 bis 5000 oder ∞ sein.",
+      "currencyLocked": "Die Währung kann nicht geändert werden, solange Zahlungsanforderungen offen sind oder Gutscheine in der aktuellen Währung warten oder aktiv sind."
     },
     "charges": {
       "save": "Speichern",
@@ -4255,7 +4270,8 @@
       "dates_taken": "Diese Daten sind inzwischen durch eine andere Buchung belegt.",
       "invalid_price": "Bitte geben Sie einen gültigen Preis ein.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
-      "blocked_client": "Dieser Kunde ist als „Nicht vermieten / nicht kontaktieren“ markiert. Die Anfrage kann nur abgelehnt werden."
+      "blocked_client": "Dieser Kunde ist als „Nicht vermieten / nicht kontaktieren“ markiert. Die Anfrage kann nur abgelehnt werden.",
+      "vehicle_inactive": "Dieses Fahrzeug ist verkauft oder archiviert, daher kann die Anfrage nicht bestätigt werden. Lehnen Sie sie ab oder bieten Sie ein anderes Fahrzeug an."
     },
     "addonOff": "Das Add-on Online-Buchung ist für Ihre Firma nicht aktiv, daher nimmt das Widget keine Buchungsanfragen an. Wenden Sie sich zur Aktivierung an CamperFlow.",
     "terms": {
@@ -4304,7 +4320,8 @@
         "dates_taken": "Die Termine wurden inzwischen vergeben.",
         "not_pending": "Die Anfrage war beim Zahlungseingang schon beantwortet oder abgelaufen.",
         "blocked_client": "Dieser Kunde ist als \"nicht vermieten\" markiert.",
-        "currency": "Die Zahlung war in einer anderen Währung als der des Unternehmens."
+        "currency": "Die Zahlung war in einer anderen Währung als der des Unternehmens.",
+        "vehicle_inactive": "Das Fahrzeug wurde verkauft oder archiviert, bevor die Zahlung einging."
       },
       "refund": "Erstatten Sie die Zahlung in Ihrem Stripe-Dashboard oder kontaktieren Sie den Gast und buchen Sie von Hand."
     },
@@ -6502,7 +6519,8 @@
     },
     "plannedDeposit": "Kaution: CamperFlow sendet die Aufforderung am Morgen des {date} automatisch in einer eigenen E-Mail an den Gast, fällig am {due}.",
     "plannedDepositIfPaid": "Sie wartet, bis die erste Zahlung bezahlt ist, und geht dann am nächsten Morgen raus.",
-    "plannedDepositManual": "Kaution (fällig am {due}): bei Ihrer Firma nicht automatisch. Senden Sie die Aufforderung selbst, wenn es so weit ist."
+    "plannedDepositManual": "Kaution (fällig am {due}): bei Ihrer Firma nicht automatisch. Senden Sie die Aufforderung selbst, wenn es so weit ist.",
+    "voucherKeptOnCancel": "Die Rechnung zum Gutschein wurde bereits versendet, daher wurde der Gutschein nicht zurückgegeben. Geben Sie ihn hier frei, wenn der Gast den Wert behalten soll."
   },
   "paymentSettings": {
     "title": "Gastzahlungen",
@@ -7860,7 +7878,8 @@
       "feeNotInPrice": "Der Preis dieser Buchung ist fest ({price}), daher wird die Einweggebühr von {fee} nicht automatisch addiert.",
       "addFee": "{fee} zum Preis hinzufügen",
       "feeAdded": "Hinzugefügt: Der Preis beträgt jetzt {price}.",
-      "addFeeFailed": "Der Preis konnte nicht geändert werden. Bitte erneut versuchen."
+      "addFeeFailed": "Der Preis konnte nicht geändert werden. Bitte erneut versuchen.",
+      "checkPayments": "Diese Buchung hat offene Zahlungsanforderungen, die vor der Gebührenänderung erstellt wurden. Prüfen Sie sie unter Zahlungen."
     },
     "guest": {
       "title": "Wo",

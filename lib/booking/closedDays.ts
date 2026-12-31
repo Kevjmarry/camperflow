@@ -36,22 +36,50 @@ export function daysIn(ranges: DateRange[]): Set<string> {
   return out;
 }
 
-/** Local calendar day of a timestamp (the staff member's browser time zone). */
-export function localDay(t: string | number | Date): string {
+/** Calendar day of a timestamp: in `timeZone` (the company's) when given, else the browser's. */
+export function localDay(t: string | number | Date, timeZone?: string | null): string {
   const d = new Date(t);
+  if (timeZone) {
+    try {
+      const p = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+      const get = (k: string) => p.find((x) => x.type === k)?.value ?? '';
+      return `${get('year')}-${get('month')}-${get('day')}`;
+    } catch { /* unknown zone: browser day below */ }
+  }
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 /** A block's start/end timestamps as the whole days it covers (end is exclusive). */
-export function blockDays(startAt: string, endAt: string): DateRange {
-  return { start_date: localDay(startAt), end_date: localDay(new Date(endAt).getTime() - 1) };
+export function blockDays(startAt: string, endAt: string, timeZone?: string | null): DateRange {
+  return { start_date: localDay(startAt, timeZone), end_date: localDay(new Date(endAt).getTime() - 1, timeZone) };
 }
 
-/** Day range → start/end timestamps for vehicle_blocks: local midnight to the next midnight. */
-export function rangeTimes(r: DateRange): { startAt: string; endAt: string } {
+/** Offset (ms) of `timeZone` from UTC at instant `at`. */
+function zoneOffset(timeZone: string, at: Date): number {
+  const p = new Intl.DateTimeFormat('en-US', {
+    timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).formatToParts(at);
+  const n = (k: string) => Number(p.find((x) => x.type === k)?.value ?? 0);
+  return Date.UTC(n('year'), n('month') - 1, n('day'), n('hour') % 24, n('minute'), n('second')) - Math.floor(at.getTime() / 1000) * 1000;
+}
+
+/** Midnight of a YYYY-MM-DD day in `timeZone` as an ISO timestamp (two lookups for clock changes). */
+export function zonedMidnightIso(day: string, timeZone: string): string {
+  const rough = Date.parse(`${day}T00:00:00Z`);
+  try {
+    const first = rough - zoneOffset(timeZone, new Date(rough));
+    return new Date(rough - zoneOffset(timeZone, new Date(first))).toISOString();
+  } catch {
+    return new Date(rough).toISOString();
+  }
+}
+
+/** Day range → start/end timestamps for vehicle_blocks: midnight to the next midnight in the
+ *  company's time zone (238: not the browser's, so staff elsewhere close the right days). */
+export function rangeTimes(r: DateRange, timeZone: string): { startAt: string; endAt: string } {
   return {
-    startAt: new Date(`${r.start_date}T00:00:00`).toISOString(),
-    endAt: new Date(`${addDays(r.end_date, 1)}T00:00:00`).toISOString(),
+    startAt: zonedMidnightIso(r.start_date, timeZone),
+    endAt: zonedMidnightIso(addDays(r.end_date, 1), timeZone),
   };
 }
 

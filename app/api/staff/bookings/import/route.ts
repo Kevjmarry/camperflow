@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ImportPreviewRow, NormalizedImportBooking } from '@/lib/bookings/import/types';
 import { provisionBookingChecklists } from '@/lib/checklists/provisionBookingChecklists';
 import { HANDOVER_STAGE_TYPES } from '@/lib/checklists/handoverStage';
+import { repriceBooking } from '@/lib/booking/bookingExtras';
 import { isPlaceholderName, isPlaceholderPhone } from '@/lib/customers/placeholders';
 
 // ── internal helpers ──────────────────────────────────────────────────────────
@@ -49,6 +50,17 @@ function tzOffsetMs(tz: string, utcDate: Date): number {
     get('second'),
   );
   return localAsUtcMs - utcDate.getTime();
+}
+
+/** 238: an import that moved a booking (dates or van) re-prices its extras as a staff edit does. */
+function movedBooking(
+  before: { pickup_at?: string | null; return_at?: string | null; vehicle_id?: string | null } | null | undefined,
+  after: { pickup_at: string | null; return_at: string | null; vehicle_id: string | null },
+): boolean {
+  if (!before) return false;
+  const t = (v: string | null | undefined) => (v ? Date.parse(v) : null);
+  return t(before.pickup_at) !== t(after.pickup_at) || t(before.return_at) !== t(after.return_at)
+    || (before.vehicle_id ?? null) !== (after.vehicle_id ?? null);
 }
 
 /**
@@ -769,6 +781,10 @@ export async function POST(request: NextRequest) {
           } else {
             updated++;
             updatedBookingIds.push(existingId);
+            if (row.matchedVehicleId && movedBooking(existing, { pickup_at: mergedPickupAt, return_at: mergedReturnAt, vehicle_id: row.matchedVehicleId })) {
+              const rp = await repriceBooking(supabase, companyId, existingId);
+              if (!rp.ok) console.error('[import] extras re-price failed', existingId, rp.error);
+            }
           }
         } else {
           // Standard update: preserve existing non-empty operational fields;
@@ -830,6 +846,10 @@ export async function POST(request: NextRequest) {
           } else {
             updated++;
             updatedBookingIds.push(existingId);
+            if (mergedVehicleId && movedBooking(existing, { pickup_at: resolvedPickupAt, return_at: resolvedReturnAt, vehicle_id: mergedVehicleId })) {
+              const rp = await repriceBooking(supabase, companyId, existingId);
+              if (!rp.ok) console.error('[import] extras re-price failed', existingId, rp.error);
+            }
           }
         }
       } else {

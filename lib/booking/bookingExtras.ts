@@ -238,3 +238,20 @@ export async function applySelection(
   }
   return { ok: true }
 }
+
+/** 237 / 238: the booking's current selection priced and reserved again for the booking as it is
+ *  now (after a date / van change, an un-cancel or an import). Company-scoped. A booking with no
+ *  lines has nothing to re-price. */
+export async function repriceBooking(supabase: SupabaseClient, companyId: string, bookingId: string): Promise<ApplyResult> {
+  const lines = await loadLines(supabase, companyId, bookingId)
+  if (lines.length === 0) return { ok: true }
+  const { data: bk } = await supabase.from('bookings').select('adults, children, package_skip')
+    .eq('id', bookingId).eq('company_id', companyId).maybeSingle()
+  const current = selectionFromLines(lines)
+  return applySelection(supabase, companyId, bookingId, {
+    adults: (bk?.adults as number | null) ?? null, children: (bk?.children as number | null) ?? null,
+    packageId: current.packageId, extras: current.extras,
+    packageSkip: Array.isArray(bk?.package_skip) ? (bk!.package_skip as unknown[]).filter((x): x is string => typeof x === 'string') : [],
+    overrideReason: null,
+  })
+}

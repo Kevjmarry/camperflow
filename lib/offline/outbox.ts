@@ -312,9 +312,16 @@ async function doFlush(sb: SupabaseClient<any>): Promise<void> {
       }
       emit({ online: true });
       const noRows = next.op.kind === 'update' && !r.error && Array.isArray(r.data) && r.data.length === 0;
-      if (r.error || noRows) {
-        console.error('[outbox] write refused by the server, dropped', describeOp(next.op), r.error);
-        await addFailure(next, r.error?.message ?? 'not saved');
+      // 238: the queued functions answer NULL (booking gone) or {ok: false} (locked, not found)
+      // without an error; that is a refusal too, not a success.
+      const rpcData = r.data as { ok?: unknown; error?: unknown } | null | undefined;
+      const rpcRefused = next.op.kind === 'rpc' && !r.error
+        && (rpcData == null || (typeof rpcData === 'object' && !Array.isArray(rpcData) && rpcData.ok === false));
+      if (r.error || noRows || rpcRefused) {
+        console.error('[outbox] write refused by the server, dropped', describeOp(next.op), r.error ?? rpcData);
+        const why = r.error?.message
+          ?? (rpcRefused && rpcData && typeof rpcData.error === 'string' ? rpcData.error : 'not saved');
+        await addFailure(next, why);
       }
       await removeEntry(next.seq);
     }
