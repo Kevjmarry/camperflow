@@ -4639,6 +4639,14 @@
         "name": "Zaproponowano wcześniejszy czas",
         "description": "Do Ciebie, gdy ktoś zaproponuje wcześniejszy czas dla Twojego zadania: przyjmij go lub zrezygnuj."
       },
+      "job_replaced": {
+        "name": "Straciłeś miejsce przy zadaniu",
+        "description": "Do Ciebie, gdy wcześniejszy czas zajmie Twoje miejsce przy zadaniu albo minął czas na odpowiedź na wcześniejszy czas."
+      },
+      "job_back": {
+        "name": "Znów przy zadaniu",
+        "description": "Do Ciebie, gdy osoba z wcześniejszym czasem zrezygnuje i Twoje miejsce przy zadaniu wróci."
+      },
       "job_unclaimed": {
         "name": "Zadanie wciąż bez nikogo",
         "description": "24 godziny przed następnym wydaniem, jeśli nikt jeszcze nie wziął sprzątania."
@@ -4840,6 +4848,14 @@
     "jobTimeBeaten": {
       "title": "Zaproponowano wcześniejszy czas",
       "body": "{guest} może zrobić {vehicle} wcześniej. Przyjmij nowy czas lub zrezygnuj."
+    },
+    "jobReplaced": {
+      "title": "Nie jesteś już przy tym zadaniu",
+      "body": "{vehicle}: wcześniejszy czas zajął Twoje miejsce. Inne zadania są otwarte w Moje zadania."
+    },
+    "jobBack": {
+      "title": "Wracasz do zadania",
+      "body": "{vehicle}: wcześniejszy czas został wycofany, zadanie znów jest Twoje. Sprawdź czas w Moje zadania."
     },
     "jobUnclaimed": {
       "title": "Nikt jeszcze nie sprząta",

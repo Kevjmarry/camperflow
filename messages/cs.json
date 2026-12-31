@@ -4639,6 +4639,14 @@
         "name": "Nabídnut dřívější čas",
         "description": "Vám, když někdo nabídne dřívější čas pro váš úkol: přijměte ho, nebo odstupte."
       },
+      "job_replaced": {
+        "name": "Přišli jste o místo na úkolu",
+        "description": "Vám, když vaše místo na úkolu zabere dřívější čas nebo vypršel čas na odpověď na dřívější čas."
+      },
+      "job_back": {
+        "name": "Znovu na úkolu",
+        "description": "Vám, když člověk s dřívějším časem odstoupí a vaše místo na úkolu se vrátí."
+      },
       "job_unclaimed": {
         "name": "Úkol stále bez nikoho",
         "description": "24 hodin před dalším předáním, pokud úklid ještě nikdo nepřevzal."
@@ -4840,6 +4848,14 @@
     "jobTimeBeaten": {
       "title": "Nabídnut dřívější čas",
       "body": "{guest} může {vehicle} udělat dřív. Přijměte nový čas, nebo odstupte."
+    },
+    "jobReplaced": {
+      "title": "Už nejste na tomto úkolu",
+      "body": "{vehicle}: vaše místo zabral dřívější čas. Další úkoly jsou otevřené v Moje úkoly."
+    },
+    "jobBack": {
+      "title": "Jste zpět na úkolu",
+      "body": "{vehicle}: dřívější čas byl zrušen, úkol je opět váš. Zkontrolujte čas v Moje úkoly."
     },
     "jobUnclaimed": {
       "title": "Na úklidu zatím nikdo",
