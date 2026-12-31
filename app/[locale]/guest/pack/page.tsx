@@ -4,6 +4,7 @@ import { tripPack, hasPackContent, PACK_SELECT } from "@/lib/guest/tripPack";
 import { guestTextFiller } from "@/lib/guest/guestTextFill";
 import PrintButton from "@/components/guest/PrintButton";
 import { getTranslations } from "next-intl/server";
+import GuestCancelledNotice from "@/components/guest/GuestCancelledNotice";
 import Link from "next/link";
 import { guestCompanyContacts } from "@/lib/guest/companyContacts";
 
@@ -22,6 +23,7 @@ interface GuestBooking {
   company_name: string | null;
   pickup_at: string | null;
   return_at: string | null;
+  status?: string | null;
 }
 
 interface Emergency {
@@ -50,6 +52,7 @@ export default async function GuestPackPage({ params, searchParams }: PageProps)
   const supabase = await createClient();
   const { data: booking } = await supabase.rpc("get_guest_booking", guestBookingArgs(code, token)).maybeSingle<GuestBooking>();
   if (!booking?.company_id) return notFound;
+  if (booking.status === "cancelled") return <GuestCancelledNotice locale={locale} code={code} token={token} />;
 
   const [{ data: settings }, { data: emergencyRaw }, { data: reportsRaw }] = await Promise.all([
     supabase.from("company_settings").select(`${PACK_SELECT}, company_timezone`).eq("id", booking.company_id).maybeSingle(),

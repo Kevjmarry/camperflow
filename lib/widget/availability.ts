@@ -76,3 +76,28 @@ export function sameDayChangeover(pickupTime?: string | null, returnTime?: strin
   const hhmm = (v: string | null | undefined, d: string) => (/^\d{2}:\d{2}/.test(v ?? '') ? (v as string).slice(0, 5) : d)
   return hhmm(returnTime, '10:00') < hhmm(pickupTime, '15:00')
 }
+
+/** Milliseconds a time zone is ahead of UTC at a moment (e.g. +3_600_000 for Bratislava in winter). */
+function zoneOffsetMs(ms: number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).formatToParts(new Date(ms))
+  const n = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0)
+  return Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second')) - Math.floor(ms / 1000) * 1000
+}
+
+/** A block covers every day it touches, as the database counts it when a guest asks (116):
+ *  its end moves to the next local midnight (a repair block until 12:00 takes that whole day).
+ *  Ends already at local midnight stay as they are. (Kevin 2026-12-31) */
+export function blockEndToDay(endIso: string, timeZone: string): string {
+  const end = Date.parse(endIso)
+  if (Number.isNaN(end)) return endIso
+  let tz = timeZone || 'UTC'
+  try { new Intl.DateTimeFormat('en', { timeZone: tz }) } catch { tz = 'UTC' }
+  const lastDay = new Date(end - 1).toLocaleDateString('en-CA', { timeZone: tz })
+  const nextDay = new Date(Date.parse(`${lastDay}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
+  const guess = Date.parse(`${nextDay}T00:00:00Z`)
+  let at = guess - zoneOffsetMs(guess, tz)
+  at = guess - zoneOffsetMs(at, tz) // the offset can differ on a clock-change day
+  return new Date(at).toISOString()
+}

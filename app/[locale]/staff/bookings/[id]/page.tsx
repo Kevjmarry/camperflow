@@ -123,6 +123,8 @@ interface Booking {
   created_at?: string;
   // Read with select('*'); handed to the cards below (Speed, Kevin 2026-12-25).
   free_stay?: boolean | null;
+  adults?: number | null;
+  children?: number | null;
   free_stay_deposit?: boolean | null;
   pickup_location_id?: string | null;
   return_location_id?: string | null;
@@ -978,6 +980,7 @@ export default function BookingDetailPage() {
 
   // Opened from the Operations To do list (…#booking-money etc.): go to that box once the sections
   // are ordered by the stage (they move when it arrives), or after 3 s if it never does. Once only.
+  const [afterChangeNotes, setAfterChangeNotes] = useState<string[]>([]);
   const hashJumped = useRef(false);
   useEffect(() => {
     const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
@@ -1037,6 +1040,13 @@ export default function BookingDetailPage() {
         : normalizedStatus;
     const noCustomer = savedStatus === 'blocked' || savedStatus === 'cancelled';
 
+    // 238: an on-rent booking is not cancelled from the form (the van is out): revert the handover first.
+    if (currentStatus === 'on_rent' && normalizedStatus === 'cancelled') {
+      setError(t("error.cancelOnRent"));
+      setSaving(false);
+      return;
+    }
+
     if (!noCustomer && !formData.customer_name.trim()) {
       setError(t("error.customerNameRequired"));
       setSaving(false);
@@ -1055,15 +1065,26 @@ export default function BookingDetailPage() {
       if (veh && veh.seats != null) {
         const cap = veh.seats;
         const sm = booking?.source_metadata ?? {};
+        // 238: a widget booking keeps its guests in adults / children.
+        const widgetGuests = booking?.adults != null ? (booking.adults ?? 0) + (booking.children ?? 0) : null;
         const effGuests =
           staffMeta.guest_count !== null
             ? staffMeta.guest_count
-            : typeof sm.guest_count === 'number' ? sm.guest_count : null;
+            : typeof sm.guest_count === 'number' ? sm.guest_count : widgetGuests;
         if (effGuests !== null && effGuests > cap) {
           setError(t("tripDetails.guestExceedsCapacity", { max: cap }));
           setSaving(false);
           return;
         }
+      }
+    }
+
+    // 238: after the handover, the checklists and readings belong to the van that went out.
+    if (booking && currentStatus && ['on_rent', 'completed'].includes(currentStatus)
+        && (formData.vehicle_id || null) !== (booking.vehicle_id || null)) {
+      if (!(await askConfirm(t("confirm.vanAfterHandover")))) {
+        setSaving(false);
+        return;
       }
     }
 
@@ -1116,6 +1137,12 @@ export default function BookingDetailPage() {
         setSaving(false);
         return;
       }
+      if (updateError && String(updateError.message ?? '').includes('vehicle_inactive')) {
+        // 238: a sold or archived van gets no active booking.
+        setError(t("error.vehicleInactive"));
+        setSaving(false);
+        return;
+      }
       if (updateError) {
         console.error('Update booking error:', 'message:', updateError.message, 'code:', updateError.code, 'details:', updateError.details, 'hint:', updateError.hint);
         const detail = [
@@ -1146,6 +1173,10 @@ export default function BookingDetailPage() {
         return;
       }
 
+      // 237: what was made for the old dates or van follows the change (Kevin 2026-12-31).
+      const notes = await followBookingChange(pickupAtToSave, savedStatus);
+      setAfterChangeNotes(notes);
+
       setSameDayConflictWarning("");
       await fetchBooking();
       setSaved(true);
@@ -1157,6 +1188,95 @@ export default function BookingDetailPage() {
     }
   };
 
+  // 237: after dates, van or un-cancel are saved: extras re-priced (and equipment re-reserved),
+  // an approved request price made for the old dates stops setting the total, open payment
+  // requests flagged for a check. Returns the notes to show; never blocks the save.
+  const followBookingChange = async (pickupAtSaved: string, statusSaved: string): Promise<string[]> => {
+    if (!booking) return [];
+    const ms = (v: string | null | undefined) => (v ? Date.parse(v) : NaN);
+    const datesChanged = ms(toISOString(pickupAtSaved)) !== ms(booking.pickup_at) || ms(toISOString(formData.return_at)) !== ms(booking.return_at);
+    const vanChanged = (formData.vehicle_id || null) !== (booking.vehicle_id || null);
+    const uncancelled = booking.status === 'cancelled' && statusSaved !== 'cancelled' && statusSaved !== 'draft';
+    const out: string[] = [];
+    // The automatic e-mails use the check-in e-mail first: a new booking e-mail goes there too.
+    const newEmail = formData.customer_email.trim();
+    if (newEmail && newEmail.toLowerCase() !== (booking.customer_email ?? '').trim().toLowerCase()) {
+      await supabase.from('booking_renters').update({ email: newEmail })
+        .eq('booking_id', id).eq('company_id', booking.company_id);
+    }
+    if (!datesChanged && !vanChanged && !uncancelled) return out;
+    if (datesChanged || vanChanged) {
+      const req = (booking.staff_metadata?.booking_request ?? null) as Record<string, unknown> | null;
+      const agreed = (booking as unknown as { agreed_price?: number | null }).agreed_price;
+      if (req && req.final_price != null && agreed == null) {
+        const { error: e } = await supabase.rpc('patch_booking_staff_meta_keys', {
+          p_booking_id: id,
+          p_patch: { booking_request: { ...req, final_price: null, final_price_before_change: req.final_price } },
+        });
+        if (!e) out.push(t('afterChange.priceCleared', { price: String(req.final_price) }));
+      }
+      // 238: an agreed price (staff, or paid online as an instant booking) was for the old dates or van.
+      if (agreed != null) out.push(t('afterChange.agreedPrice', { price: String(agreed) }));
+      const { count } = await supabase.from('booking_payments').select('id', { count: 'exact', head: true })
+        .eq('booking_id', id).eq('company_id', booking.company_id).in('status', ['requested', 'partly_paid']);
+      if ((count ?? 0) > 0) out.push(t('afterChange.checkPayments'));
+      // Draft contracts follow by themselves (238 trigger); a signed one shows the old dates or van.
+      const { count: signed } = await supabase.from('contracts').select('id', { count: 'exact', head: true })
+        .eq('booking_id', id).eq('company_id', booking.company_id).eq('status', 'signed');
+      if ((signed ?? 0) > 0) out.push(t('afterChange.signedContract'));
+      // 238: another van may ask for another deposit.
+      if (vanChanged && formData.vehicle_id) {
+        const [vans, cs, deps] = await Promise.all([
+          supabase.from('vehicles').select('id, deposit_amount').eq('company_id', booking.company_id)
+            .in('id', [formData.vehicle_id, booking.vehicle_id].filter((v): v is string => !!v)),
+          supabase.from('company_settings').select('deposit_amount').eq('id', booking.company_id).maybeSingle(),
+          supabase.from('booking_payments').select('id', { count: 'exact', head: true })
+            .eq('booking_id', id).eq('company_id', booking.company_id).eq('kind', 'deposit').neq('status', 'cancelled'),
+        ]);
+        const fallback = cs.data?.deposit_amount != null ? Number(cs.data.deposit_amount) : null;
+        const depOf = (vid: string | null) => {
+          const v = (vans.data ?? []).find((x) => x.id === vid) as { deposit_amount?: number | null } | undefined;
+          return v?.deposit_amount != null ? Number(v.deposit_amount) : fallback;
+        };
+        const before = depOf(booking.vehicle_id ?? null);
+        const after = depOf(formData.vehicle_id);
+        if ((deps.count ?? 0) > 0 && after != null && before !== after) {
+          out.push(t('afterChange.depositDiffers', { amount: String(after) }));
+        }
+      }
+    }
+    if (uncancelled) {
+      // 238: requests cancelled with the booking stay cancelled; a used-up discount code is not counted again.
+      const [cancelledPays, req] = await Promise.all([
+        supabase.from('booking_payments').select('id', { count: 'exact', head: true })
+          .eq('booking_id', id).eq('company_id', booking.company_id).eq('status', 'cancelled'),
+        supabase.from('booking_requests').select('status').eq('booking_id', id).eq('company_id', booking.company_id).maybeSingle(),
+      ]);
+      if ((cancelledPays.count ?? 0) > 0) out.push(t('afterChange.paymentsAfterUncancel'));
+      if (req.data?.status === 'cancelled') out.push(t('afterChange.discountUsedUp'));
+    }
+    if (formData.vehicle_id) {
+      const res = await fetch(`/api/staff/bookings/${id}/extras`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reprice' }),
+      }).catch(() => null);
+      if (!res || !res.ok) {
+        // 238: name what is no longer reserved (stock taken on the new dates) or why.
+        const body = res ? await res.json().catch(() => null) as { error?: string; unavailable?: { extra_id?: string }[] } | null : null;
+        const ids = (body?.unavailable ?? []).map((u) => u.extra_id).filter((x): x is string => !!x);
+        if (body?.error === 'too_many_guests') {
+          out.push(t('afterChange.tooManyGuests'));
+        } else if (ids.length) {
+          const { data: ex } = await supabase.from('extras').select('id, name').eq('company_id', booking.company_id).in('id', ids);
+          const names = ids.map((x) => (ex ?? []).find((e) => e.id === x)?.name ?? x).join(', ');
+          out.push(t('afterChange.extrasUnavailable', { names }));
+        } else {
+          out.push(t('afterChange.extrasFailed'));
+        }
+      }
+    }
+    return out;
+  };
+
   const handleDelete = async () => {
     // A signed contract or a completed checklist is evidence: deleting the booking would delete it
     // too (contracts cascade; checklists lose their booking). Cancel the booking instead.
@@ -1165,7 +1285,7 @@ export default function BookingDetailPage() {
         supabase.from('contracts').select('id', { count: 'exact', head: true })
           .eq('booking_id', id).eq('company_id', booking.company_id).eq('status', 'signed'),
         supabase.from('checklist_instances').select('id', { count: 'exact', head: true })
-          .eq('booking_id', id).eq('company_id', booking.company_id).eq('status', 'completed'),
+          .eq('booking_id', id).eq('company_id', booking.company_id).neq('status', 'pending'), // 238: started ones too (photos)
       ]);
       if (signed.error || completed.error) {
         setError(t("error.deleteFailed"));
@@ -1173,6 +1293,22 @@ export default function BookingDetailPage() {
       }
       if ((signed.count ?? 0) > 0 || (completed.count ?? 0) > 0) {
         setError(t("error.deleteHasRecords"));
+        return;
+      }
+      // Money received (payments cascade with the booking, a voucher would get its money back) and
+      // guest reports (photos) are records too: cancel instead (Kevin 2026-12-31).
+      const [paid, reports] = await Promise.all([
+        supabase.from('booking_payments').select('id', { count: 'exact', head: true })
+          .eq('booking_id', id).eq('company_id', booking.company_id).gt('paid_amount', 0).neq('status', 'cancelled'), // 238: a released voucher is no money
+        supabase.from('guest_reports').select('id', { count: 'exact', head: true })
+          .eq('booking_id', id).eq('company_id', booking.company_id),
+      ]);
+      if (paid.error || reports.error) {
+        setError(t("error.deleteFailed"));
+        return;
+      }
+      if ((paid.count ?? 0) > 0 || (reports.count ?? 0) > 0) {
+        setError(t("error.deleteHasMoney"));
         return;
       }
     }
@@ -2446,6 +2582,13 @@ export default function BookingDetailPage() {
                 {t("success.bookingUpdated")}
               </div>
             )}
+            {saved && !error && afterChangeNotes.map((n) => (
+              <div key={n} data-testid="booking-after-change" role="status" style={{
+                padding: 'var(--space-3) var(--space-4)', background: 'rgb(var(--warning) / 0.1)',
+                border: '1px solid rgb(var(--warning) / 0.3)', borderRadius: 'var(--radius)',
+                color: 'rgb(var(--warning))', fontSize: '14px',
+              }}>{n}</div>
+            ))}
 
             <div style={{
               display: 'flex',

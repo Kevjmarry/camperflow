@@ -20,6 +20,8 @@ type Props = {
   onNewRange?: (start: string, end: string) => void; pending?: DateRange[];
   // Closed dates per vehicle: saved right away as the vehicle's blocked periods ("Closed").
   closed?: { companyId: string; vehicles: { id: string; name: string }[] };
+  // 238: closed days are whole days in the company's time zone, not the browser's.
+  timeZone?: string;
 };
 
 type BlockRow = { id: string; vehicle_id: string; label: string | null; source_type: string | null; start_at: string; end_at: string };
@@ -32,7 +34,7 @@ const NEW = "__new__";
 const toDates = (seasons: CalSeason[]): SeasonDates =>
   Object.fromEntries(seasons.map((s) => [s.id, s.ranges.map((r) => ({ start_date: r.start_date, end_date: r.end_date }))]));
 
-export default function SeasonCalendar({ seasons, canEdit, onSaved, onNewRange, pending = [], closed }: Props) {
+export default function SeasonCalendar({ seasons, canEdit, onSaved, onNewRange, pending = [], closed, timeZone = "UTC" }: Props) {
   const t = useTranslations("staffPricing.calendar");
   const locale = useLocale();
   const supabase = useMemo(() => createClient(), []);
@@ -66,7 +68,7 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved, onNewRange, 
 
   const isClosedBlock = (b: BlockRow) => b.source_type === "manual" && b.label === CLOSED_LABEL;
   const closedOf = (vid: string): ClosedBlock[] =>
-    blocks.filter((b) => b.vehicle_id === vid && isClosedBlock(b)).map((b) => ({ id: b.id, range: blockDays(b.start_at, b.end_at) }));
+    blocks.filter((b) => b.vehicle_id === vid && isClosedBlock(b)).map((b) => ({ id: b.id, range: blockDays(b.start_at, b.end_at, timeZone) }));
   const closedVehicles = closed?.vehicles ?? [];
   const targetIds = closedVehicle === ALL ? closedVehicles.map((v) => v.id) : [closedVehicle];
   const closedDays = useMemo(() => {
@@ -74,12 +76,12 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved, onNewRange, 
     const sets = targetIds.map((vid) => daysIn(closedOf(vid).map((k) => k.range)));
     return new Set([...sets[0]].filter((d) => sets.every((x) => x.has(d))));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, blocks, closedVehicle, closedVehicles.length]);
+  }, [mode, blocks, closedVehicle, closedVehicles.length, timeZone]);
   // Other blocked periods (maintenance, imported calendars): shown, not changed here.
   const otherDays = useMemo(() => {
     if (mode !== "closed" || closedVehicle === ALL) return new Set<string>();
-    return daysIn(blocks.filter((b) => b.vehicle_id === closedVehicle && !isClosedBlock(b)).map((b) => blockDays(b.start_at, b.end_at)));
-  }, [mode, blocks, closedVehicle]);
+    return daysIn(blocks.filter((b) => b.vehicle_id === closedVehicle && !isClosedBlock(b)).map((b) => blockDays(b.start_at, b.end_at, timeZone)));
+  }, [mode, blocks, closedVehicle, timeZone]);
 
   const applyClosed = async (a: string, b: string) => {
     setBusy(true); setMsg(null);
@@ -91,7 +93,7 @@ export default function SeasonCalendar({ seasons, canEdit, onSaved, onNewRange, 
         if (!r.ok) failed = true;
       }
       for (const range of plan.add) {
-        const { startAt, endAt } = rangeTimes(range);
+        const { startAt, endAt } = rangeTimes(range, timeZone);
         const r = await fetch("/api/staff/vehicle-blocks", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ vehicleId: vid, blockType: "unavailable", label: CLOSED_LABEL, startAt, endAt }),

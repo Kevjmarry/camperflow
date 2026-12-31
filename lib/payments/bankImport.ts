@@ -136,13 +136,15 @@ export function matchStatement(entries: StatementEntry[], open: OpenPayment[]): 
 export interface ExportRow {
   number: string; bookingNumber: string; customer: string; kind: string; method: string
   amount: number; paid: number; currency: string; paidAt: string | null; invoice: string; dueDate: string | null
+  /** 238: the company day of paidAt (else its UTC day), and the amount given back. */
+  paidDay?: string | null; refunded?: number | null
 }
 export function paymentsCsv(rows: ExportRow[]): string {
   const esc = (v: string | number | null) => {
     const s = v == null ? '' : String(v)
     return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }
-  const head = ['Pro forma', 'Booking', 'Customer', 'Type', 'Method', 'Requested', 'Received', 'Currency', 'Received on', 'Tax invoice', 'Due']
-  return [head, ...rows.map((r) => [r.number, r.bookingNumber, r.customer, r.kind, r.method, r.amount.toFixed(2), r.paid.toFixed(2), r.currency, r.paidAt ? r.paidAt.slice(0, 10) : '', r.invoice, r.dueDate ?? ''])]
+  const head = ['Pro forma', 'Booking', 'Customer', 'Type', 'Method', 'Requested', 'Received', 'Currency', 'Received on', 'Tax invoice', 'Due', 'Refunded']
+  return [head, ...rows.map((r) => [r.number, r.bookingNumber, r.customer, r.kind, r.method, r.amount.toFixed(2), r.paid.toFixed(2), r.currency, r.paidDay ?? (r.paidAt ? r.paidAt.slice(0, 10) : ''), r.invoice, r.dueDate ?? '', r.refunded ? r.refunded.toFixed(2) : ''])]
     .map((r) => r.map(esc).join(';')).join('\r\n') + '\r\n'
 }

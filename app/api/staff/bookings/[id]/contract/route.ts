@@ -280,6 +280,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
     importedTotal: importedTotalOf(booking.source_type, booking.import_total),
     manualDiscount: booking.discount_type ? { type: booking.discount_type, value: booking.discount_value } : null,
     oneWayFee: booking.one_way_fee,
+    requestDiscount: q?.ok ? -(q.lines.filter((l) => l.kind === 'discount').reduce((a, l) => a + l.amount, 0)) : null,
   })
   const total: number | null = worth.amount
   const discountLabel = DISCOUNT_LABEL[locale] ?? DISCOUNT_LABEL.en
@@ -290,7 +291,7 @@ async function bookingValues(ctx: Ctx, locale: string, req: Record<string, unkno
       return (x && (localName(x.name_i18n, locale) || x.name)) || id || ''
     }
     // The request's discount (code, returning guest) is part of a confirmed or price-list total.
-    const requestDiscount = worth.source === 'confirmed' || worth.source === 'calculated'
+    const requestDiscount = worth.source === 'confirmed' || worth.source === 'calculated' || worth.source === 'lines' // [238]
     for (const l of q.lines) {
       if (l.kind === 'one_way') continue // one-way (194): shown with the sites below
       if (l.kind === 'discount') {

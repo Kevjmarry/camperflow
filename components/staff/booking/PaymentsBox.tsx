@@ -441,6 +441,10 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                   if (canManage && p.kind === 'deposit' && p.paid_amount > 0 && !p.refund_status) more.push(
                     <button key="due" type="button" className="btn" disabled={busy} onClick={() => void act(p, 'refund_due', {}, 'saved')}
                       data-testid="payment-refund-due" {...hint(th('refundDue'))}>{t('markRefundDue')}</button>)
+                  // 238: a cancelled booking's paid rental money can be refunded too.
+                  if (canManage && cancelledBooking && p.kind !== 'deposit' && p.kind !== 'voucher' && p.status !== 'cancelled' && p.paid_amount > 0 && !p.refund_status) more.push(
+                    <button key="due-cancel" type="button" className="btn" disabled={busy} onClick={() => void act(p, 'refund_due', {}, 'saved')}
+                      data-testid="payment-refund-due" {...hint(th('refundDue'))}>{t('markRefundDue')}</button>)
                   if (!more.length) return null
                   const isMore = moreOpen.has(p.id)
                   return (
@@ -486,6 +490,10 @@ export default function PaymentsBox({ bookingId, companyId, canManage, bookingSt
                       </div>
                     )}
                   </div>
+                )}
+                {/* 238: a voucher whose invoice was sent is not given back by itself on cancel. */}
+                {cancelledBooking && p.kind === 'voucher' && p.status !== 'cancelled' && (
+                  <p style={muted} data-testid="payment-voucher-kept">{t('voucherKeptOnCancel')}</p>
                 )}
               </div>
             )}

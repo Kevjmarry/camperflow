@@ -119,7 +119,7 @@ test('bank statement: CAMT and CSV credits are matched by pro forma or booking n
   expect(m[1].by).toBe('booking');
   expect(m[1].payments).toEqual([{ id: 'b', number: 'PF-2027-0006', amount: 500 }, { id: 'c', number: 'PF-2027-0007', amount: 200 }]);
   const out = paymentsCsv([{ number: 'PF-2027-0005', bookingNumber: 'AC-77', customer: 'A; B', kind: 'first', method: 'transfer', amount: 500, paid: 500, currency: 'EUR', paidAt: '2027-01-03T10:00:00Z', invoice: 'to issue', dueDate: '2027-01-05' }]);
-  expect(out.split('\r\n')[1]).toBe('PF-2027-0005;AC-77;"A; B";first;transfer;500.00;500.00;EUR;2027-01-03;to issue;2027-01-05');
+  expect(out.split('\r\n')[1]).toBe('PF-2027-0005;AC-77;"A; B";first;transfer;500.00;500.00;EUR;2027-01-03;to issue;2027-01-05;');
 });
 
 // ── Database: who may do what ────────────────────────────────────────────────

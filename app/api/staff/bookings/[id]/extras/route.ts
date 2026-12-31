@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { isUuid } from '@/lib/contracts/signing'
-import { applySelection, loadLines, selectionFromLines } from '@/lib/booking/bookingExtras'
+import { applySelection, loadLines, selectionFromLines, repriceBooking } from '@/lib/booking/bookingExtras'
 import { loadPricingData } from '@/lib/booking/loadPricing'
 
 // Extras phase 3 (migration 114): the booking's booked extras for the staff booking page.
@@ -105,7 +105,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null
   if (!body) return NextResponse.json({ error: 'invalid_input' }, { status: 400 })
 
-  if (body.action === 'apply') {
+  if (body.action === 'reprice') {
+    // 237: after a date / van change or an un-cancel, the same selection is priced and reserved again
+    // for the booking as it is now (lines made for other dates follow; equipment is held again).
+    const res = await repriceBooking(c.supabase, c.companyId, c.booking.id)
+    if (!res.ok) {
+      return NextResponse.json({ error: res.error, unavailable: 'unavailable' in res ? res.unavailable : undefined }, { status: STATUS[res.error] ?? 400 })
+    }
+  } else if (body.action === 'apply') {
     const toNum = (v: unknown) => (v === null || v === undefined || v === '' ? null : Number(v))
     const extras = body.extras && typeof body.extras === 'object' && !Array.isArray(body.extras) ? body.extras as Record<string, number> : {}
     const packageId = typeof body.packageId === 'string' && isUuid(body.packageId) ? body.packageId : null

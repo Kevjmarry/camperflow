@@ -31,6 +31,7 @@ export default function BookingSites({ bookingId, companyId, canManage = false, 
   const supabase = useMemo(() => createClient(), [])
   const [sites, setSites] = useState<{ id: string; name: string }[]>([])
   const [fees, setFees] = useState<{ from_location_id: string; to_location_id: string; fee: number }[]>([])
+  const [payNote, setPayNote] = useState(false) // 238: open payment requests were made before a fee change
   const [saved, setSaved] = useState<{ pickup: string; ret: string; fee: number | null }>({ pickup: '', ret: '', fee: null })
   const [pickup, setPickup] = useState('')
   const [ret, setRet] = useState('')
@@ -92,6 +93,13 @@ export default function BookingSites({ bookingId, companyId, canManage = false, 
     setSaved({ pickup, ret, fee: oneWay ? suggested : null })
     setState('saved'); setEditing(false)
     window.dispatchEvent(new Event(BOOKING_TOTAL_CHANGED)) // the one-way fee can change the total
+    // 238: the draft contract follows by itself (database); open payment requests don't.
+    const feeChanged = (oneWay ? suggested : null) !== saved.fee
+    if (feeChanged) {
+      const { count } = await supabase.from('booking_payments').select('id', { count: 'exact', head: true })
+        .eq('booking_id', bookingId).eq('company_id', companyId).in('status', ['requested', 'partly_paid'])
+      setPayNote((count ?? 0) > 0)
+    } else setPayNote(false)
     // A fixed price (confirmed from a request, or agreed) doesn't take the fee by itself: offer it.
     if (oneWay && suggested != null && suggested > 0 && pairChanged) {
       const e = await loadEarnings(supabase, companyId, '', '', bookingId).catch(() => null)
@@ -158,6 +166,7 @@ export default function BookingSites({ bookingId, companyId, canManage = false, 
         </>
       )}
       {state === 'saved' && <p role="status" data-testid="booking-sites-msg" style={{ margin: 0, fontSize: 13 }}>{t('saved')}</p>}
+      {state === 'saved' && payNote && <p role="note" data-testid="booking-sites-check-payments" style={{ margin: 0, fontSize: 13, padding: '6px 10px', borderRadius: 'var(--radius-sm)', background: 'rgb(var(--warning) / 0.12)', color: 'rgb(var(--text))' }}>{t('checkPayments')}</p>}
       {offer && (
         <div data-testid="booking-sites-fee-offer" data-fee={offer.fee} data-state={offerState}
           style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-3)', fontSize: 13 }}>
