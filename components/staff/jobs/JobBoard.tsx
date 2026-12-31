@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { appNowMs } from '@/lib/time/appNow'
+import { zonedInput, zonedInputToIso } from '@/lib/time/zonedInput'
+import { useTheme } from '@/contexts/ThemeContext'
 
 // My jobs (migration 239, Kevin 2026-12-31): cleaners and mechanics claim a booking's cleaning or
 // mechanical job and say when they will do it, after the return and before the van's next handover.
@@ -24,15 +26,20 @@ const card: React.CSSProperties = { display: 'flex', flexDirection: 'column', ga
 const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', fontSize: 13 }
 const DAY = 86_400_000
 
-/** datetime-local value (device time) for an instant. */
-function toLocalInput(ms: number): string {
-  const d = new Date(ms)
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
-}
-
 export default function JobBoard({ locale }: { locale: string }) {
   const t = useTranslations('staffJobs')
+  // Times in the company's zone, like Operations (not the phone's).
+  const tz = useTheme().company?.company_timezone || undefined
+  const toLocalInput = (ms: number) => zonedInput(ms, tz)
+  // Default time: the time already planned (joining it bumps nobody); else the earliest allowed.
+  // An earlier time than the planned one is a deliberate choice: the others are asked to match it.
+  const earliest = (j: Job) => toLocalInput(Math.max(Date.parse(j.return_at), appNowMs()))
+  const defaultTime = (j: Job) => {
+    const min = earliest(j)
+    if (!j.job_time) return min
+    const planned = toLocalInput(Date.parse(j.job_time))
+    return planned > min ? planned : min
+  }
   const supabase = useMemo(() => createClient(), [])
   const [board, setBoard] = useState<Board | null>(null)
   const [loaded, setLoaded] = useState(false)
@@ -58,16 +65,15 @@ export default function JobBoard({ locale }: { locale: string }) {
     return () => { off = true }
   }, [supabase, tick])
 
-  const fmt = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso))
-  const dayKey = (iso: string) => new Date(iso).toLocaleDateString('en-CA')
-  const dayLabel = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso))
+  const fmt = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date(iso))
+  const dayKey = (iso: string) => toLocalInput(Date.parse(iso)).slice(0, 10)
+  const dayLabel = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: tz }).format(new Date(iso))
+  const beatsPlanned = (j: Job, value: string) => !!j.job_time && value < toLocalInput(Date.parse(j.job_time))
 
   const claim = async (job: Job) => {
-    const now = appNowMs()
-    const def = toLocalInput(Math.max(Date.parse(job.return_at), now))
-    const value = picked[job.instance_id] || def
+    const value = picked[job.instance_id] || defaultTime(job)
     setBusy(job.instance_id); setMsg(null)
-    const { data, error } = await supabase.rpc('claim_job', { p_instance_id: job.instance_id, p_planned_at: new Date(value).toISOString() })
+    const { data, error } = await supabase.rpc('claim_job', { p_instance_id: job.instance_id, p_planned_at: zonedInputToIso(value, tz) })
     setBusy(null)
     const res = data as { id?: string; error?: string } | null
     if (error || !res?.id) {
@@ -168,8 +174,10 @@ export default function JobBoard({ locale }: { locale: string }) {
               const regular = j.claims.filter((c) => !c.is_trainee).length
               const canDo = j.job_type === 'cleaning' ? (me.can_clean || me.is_trainee) : me.can_mechanical
               const full = regular >= j.places
-              const min = toLocalInput(Math.max(Date.parse(j.return_at), appNowMs()))
+              const min = earliest(j)
               const max = j.next_pickup_at ? toLocalInput(Date.parse(j.next_pickup_at) - 60_000) : undefined
+              const value = picked[j.instance_id] ?? defaultTime(j)
+              const earlier = !me.is_trainee && beatsPlanned(j, value)
               return (
                 <div key={j.instance_id} data-testid="jobs-open-row" data-job-type={j.job_type} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 'var(--space-3)', borderRadius: 10, border: '1px solid rgb(var(--border))' }}>
                   <span style={{ fontSize: 14 }}><strong>{typeLabel(j)}</strong> · {van(j)}</span>
@@ -178,14 +186,19 @@ export default function JobBoard({ locale }: { locale: string }) {
                   {canDo && (
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                       <input type="datetime-local" className="input" aria-label={t('whenLabel')} data-testid="jobs-when"
-                        min={min} max={max} value={picked[j.instance_id] ?? min}
+                        min={min} max={max} value={value}
                         onChange={(e) => setPicked((all) => ({ ...all, [j.instance_id]: e.target.value }))} style={{ maxWidth: 230 }} />
                       <button type="button" className="btn btn-primary" disabled={busy === j.instance_id} data-testid="jobs-claim"
-                        onClick={() => claim(j)}>
-                        {j.job_type === 'mechanical' ? t('claimMechanical') : t('claimCleaning')}
+                        data-earlier={earlier ? 'true' : 'false'} onClick={() => claim(j)}>
+                        {earlier ? t('claimEarlier') : j.job_type === 'mechanical' ? t('claimMechanical') : t('claimCleaning')}
                       </button>
-                      {full && !me.is_trainee && <span style={muted}>{t('fullHint')}</span>}
+                      {full && !me.is_trainee && !earlier && <span style={muted}>{t('fullHint')}</span>}
                     </div>
+                  )}
+                  {canDo && earlier && (
+                    <span data-testid="jobs-earlier-note" style={{ fontSize: 13, color: 'rgb(var(--warning))' }}>
+                      {t(j.job_type === 'mechanical' ? 'earlierNoteMechanical' : 'earlierNote')}
+                    </span>
                   )}
                   {msg?.id === j.instance_id && (
                     <span data-testid="jobs-msg" role="status" style={{ fontSize: 13, color: msg.ok ? 'rgb(var(--success))' : 'rgb(var(--error))' }}>{msg.text}</span>

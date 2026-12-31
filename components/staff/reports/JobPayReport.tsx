@@ -7,6 +7,7 @@ import { useCanManage } from '@/components/staff/useCanManage'
 import { payMoney, payPeriod, parseRate, type JobPayAnswer, type JobPayRow } from '@/lib/staff/jobPay'
 import PayPeriodPicker, { type PayRange } from '@/components/staff/jobs/PayPeriodPicker'
 import { useConfirm } from '@/components/ui/useConfirm'
+import { useTheme } from '@/contexts/ThemeContext'
 
 // Reports → Cleaning pay (migration 240, Kevin 2026-12-31), managers only: per person the counted
 // cleanings and mechanical jobs of the period, what they are owed, what was paid and what is still to
@@ -22,6 +23,9 @@ type Payout = { id: string; profile_id: string; amount: number; paid_on: string;
 export default function JobPayReport({ today: companyToday }: { today?: string } = {}) {
   const t = useTranslations('jobPay')
   const lang = useLocale()
+  const { company } = useTheme()
+  const tz = company?.company_timezone || undefined
+  const companyId = company?.id
   const canManage = useCanManage()
   const [confirmDialog, askConfirm] = useConfirm()
   const supabase = useMemo(() => createClient(), [])
@@ -37,12 +41,12 @@ export default function JobPayReport({ today: companyToday }: { today?: string }
   const reload = useCallback(() => setTick((n) => n + 1), [])
 
   useEffect(() => {
-    if (canManage !== true) return
+    if (canManage !== true || !companyId) return
     let off = false
     Promise.all([
       supabase.rpc('list_job_pay', { p_from: range.from, p_to: range.to, p_profile: open }),
       supabase.from('staff_payouts').select('id, profile_id, amount, paid_on, period_from, period_to, note')
-        .gte('period_from', range.from).lte('period_to', range.to).order('paid_on', { ascending: false }).limit(500),
+        .eq('company_id', companyId).gte('period_from', range.from).lte('period_to', range.to).order('paid_on', { ascending: false }).limit(500),
     ]).then(([{ data: res }, { data: pays }]) => {
       if (off) return
       const a = res as (JobPayAnswer & { error?: string }) | null
@@ -50,7 +54,7 @@ export default function JobPayReport({ today: companyToday }: { today?: string }
       setPayouts(((pays ?? []) as Payout[]).map((p) => ({ ...p, amount: Number(p.amount) })))
     })
     return () => { off = true }
-  }, [canManage, supabase, range.from, range.to, open, tick])
+  }, [canManage, companyId, supabase, range.from, range.to, open, tick])
 
   if (canManage !== true || !data) return null
   const money = (n: number) => payMoney(Number(n), data.currency, lang)
@@ -171,7 +175,7 @@ export default function JobPayReport({ today: companyToday }: { today?: string }
             <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, display: 'flex', flexDirection: 'column', gap: 4 }}>
               {data.jobs.map((j) => (
                 <li key={j.claim_id}>
-                  {new Date(j.counted_at).toLocaleDateString(lang)} · {t(`type.${j.job_type}`)} · {j.vehicle_name ?? '–'}
+                  {new Date(j.counted_at).toLocaleDateString(lang, tz ? { timeZone: tz } : undefined)} · {t(`type.${j.job_type}`)} · {j.vehicle_name ?? '–'}
                   {j.booking_number ? ` (${j.booking_number})` : ''} · {money(j.amount)}{j.rate_missing ? ` · ${t('rateMissing')}` : ''}
                 </li>
               ))}

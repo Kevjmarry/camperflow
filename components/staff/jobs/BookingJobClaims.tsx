@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
+import { useTheme } from '@/contexts/ThemeContext'
 
 // Booking page (migration 239): who is on this booking's cleaning / mechanical job, and when.
 // One line per job, e.g. "Cleaning: Anna 10:00, Ben 10:00 (+1 trainee)". Nothing when nobody is on it.
@@ -12,6 +13,7 @@ type Row = { job_type: 'cleaning' | 'mechanical'; planned_at: string; status: st
 
 export default function BookingJobClaims({ bookingId, companyId, locale }: { bookingId: string; companyId: string; locale: string }) {
   const t = useTranslations('staffJobs')
+  const tz = useTheme().company?.company_timezone || undefined
   const supabase = useMemo(() => createClient(), [])
   const [rows, setRows] = useState<Row[] | null>(null)
 
@@ -26,7 +28,7 @@ export default function BookingJobClaims({ bookingId, companyId, locale }: { boo
   }, [supabase, bookingId, companyId])
 
   if (!rows || rows.length === 0) return null
-  const time = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso))
+  const time = (iso: string) => new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: tz }).format(new Date(iso))
   const line = (type: 'cleaning' | 'mechanical') => {
     const mine = rows.filter((r) => r.job_type === type)
     if (!mine.length) return null

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { demoStaffClient, requireEnv, DEMO_COMPANY_ID } from '../fixtures/demo-guard';
 import { createTestBooking, type TestBooking } from '../fixtures/checklist-data';
+import { zonedInput, zonedInputToIso } from '../../../lib/time/zonedInput';
 
 // My jobs (migration 239, Kevin 2026-12-31): cleaners and mechanics claim a booking's cleaning or
 // mechanical job with a time after the return and before the van's next handover. Checked with the
@@ -165,4 +166,16 @@ test('My jobs page: the board loads under the new name', async ({ page }) => {
   if (me.manager || me.can_clean || me.can_mechanical) {
     await expect(page.getByTestId('jobs-board')).toHaveAttribute('data-loaded', 'true', { timeout: 60_000 });
   }
+});
+
+test('job times are the company clock, not the phone or server clock (clock changes too)', async () => {
+  const tz = 'Europe/Bratislava';
+  // Winter (UTC+1), summer (UTC+2) and both clock-change days of 2027.
+  expect(zonedInputToIso('2027-01-15T10:00', tz)).toBe('2027-01-15T09:00:00.000Z');
+  expect(zonedInputToIso('2027-07-15T10:00', tz)).toBe('2027-07-15T08:00:00.000Z');
+  expect(zonedInputToIso('2027-03-28T12:00', tz)).toBe('2027-03-28T10:00:00.000Z');
+  expect(zonedInputToIso('2027-10-31T12:00', tz)).toBe('2027-10-31T11:00:00.000Z');
+  expect(zonedInput(Date.parse('2027-07-15T08:00:00Z'), tz)).toBe('2027-07-15T10:00');
+  expect(zonedInput(Date.parse('2027-12-31T23:30:00Z'), tz)).toBe('2028-01-01T00:30');
+  for (const v of ['2027-02-01T07:45', '2027-08-20T18:05']) expect(zonedInput(Date.parse(zonedInputToIso(v, tz)), tz)).toBe(v);
 });

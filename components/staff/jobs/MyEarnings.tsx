@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { appNow } from '@/lib/time/appNow'
+import { useTheme } from '@/contexts/ThemeContext'
 import { payMoney, payPeriod, type JobPayAnswer } from '@/lib/staff/jobPay'
 import PayPeriodPicker, { type PayRange } from './PayPeriodPicker'
 
@@ -18,18 +19,19 @@ const muted: React.CSSProperties = { margin: 0, color: 'rgb(var(--muted))', font
 export default function MyEarnings() {
   const t = useTranslations('jobPay')
   const lang = useLocale()
+  const tz = useTheme().company?.company_timezone || undefined
   const supabase = useMemo(() => createClient(), [])
   // Real clock on the first render (like the server); the company clock right after mounting.
   const [today, setToday] = useState(() => new Date().toISOString().slice(0, 10))
   const [range, setRange] = useState<PayRange>(() => ({ kind: 'month', ...payPeriod('month', new Date().toISOString().slice(0, 10)) }))
   useEffect(() => {
     const id = window.setTimeout(() => {
-      const d = appNow().toLocaleDateString('en-CA')
+      const d = appNow().toLocaleDateString('en-CA', tz ? { timeZone: tz } : undefined)
       setToday(d)
       setRange({ kind: 'month', ...payPeriod('month', d) })
     }, 0)
     return () => window.clearTimeout(id)
-  }, [])
+  }, [tz])
   const [data, setData] = useState<JobPayAnswer | null>(null)
 
   useEffect(() => {
@@ -64,7 +66,7 @@ export default function MyEarnings() {
         <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14 }} data-testid="my-earnings-list">
           {data.jobs.map((j) => (
             <li key={j.claim_id}>
-              {new Date(j.counted_at).toLocaleDateString(lang)} · {t(`type.${j.job_type}`)} · {j.vehicle_name ?? '–'}
+              {new Date(j.counted_at).toLocaleDateString(lang, tz ? { timeZone: tz } : undefined)} · {t(`type.${j.job_type}`)} · {j.vehicle_name ?? '–'}
               {j.booking_number ? ` (${j.booking_number})` : ''} · {money(j.amount)}{j.rate_missing ? ` · ${t('rateMissing')}` : ''}
             </li>
           ))}
