@@ -10,7 +10,7 @@ export default async function CallChecklistPage({ params }: { params: Promise<{ 
   const data = await getCallChecklist(locale)
   if (!data) redirect(`/${locale}/staff/operations`)
   return (
-    <PageContainer maxWidth="900px">
+    <PageContainer maxWidth="1400px">
       <CallChecklistClient data={data} />
     </PageContainer>
   )

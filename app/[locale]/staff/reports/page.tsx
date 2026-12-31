@@ -33,7 +33,7 @@ async function companyToday(): Promise<string | undefined> {
 export default async function ReportsPage() {
   const today = await companyToday()
   return (
-    <PageContainer maxWidth="1100px">
+    <PageContainer maxWidth="1400px">
       <EarningsReport today={today} />
       <OccupancyReport today={today} />
       <PaymentsTools today={today} />
