@@ -234,7 +234,7 @@ export default function NotificationSettingsPage() {
   }
 
   return (
-    <PageContainer maxWidth="800px">
+    <PageContainer maxWidth="1400px">
       {confirmDialog}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div><BackLink href={`/${locale}/staff`}>{t('back')}</BackLink></div>

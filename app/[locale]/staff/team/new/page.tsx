@@ -354,7 +354,7 @@ export default function NewTeamMemberPage() {
 
   if (loading) {
     return (
-      <PageContainer maxWidth="800px">
+      <PageContainer maxWidth="1400px">
         <div
           className="surface"
           style={{ padding: "var(--space-8)", textAlign: "center" }}
@@ -369,7 +369,7 @@ export default function NewTeamMemberPage() {
 
   if (error) {
     return (
-      <PageContainer maxWidth="800px">
+      <PageContainer maxWidth="1400px">
         <BackLink href={`/${locale}/staff/team`}>{t("backToTeam")}</BackLink>
         <div className="surface page-surface">
           <div
@@ -391,7 +391,7 @@ export default function NewTeamMemberPage() {
 
   if (!isAllowed) {
     return (
-      <PageContainer maxWidth="800px">
+      <PageContainer maxWidth="1400px">
         <BackLink href={`/${locale}/staff/team`}>{t("backToTeam")}</BackLink>
         <div className="surface page-surface">
           <h1
@@ -421,7 +421,7 @@ export default function NewTeamMemberPage() {
   }
 
   return (
-    <PageContainer maxWidth="800px">
+    <PageContainer maxWidth="1400px">
       <BackLink href={`/${locale}/staff/team`}>{t("backToTeam")}</BackLink>
       <div className="surface page-surface">
         <div

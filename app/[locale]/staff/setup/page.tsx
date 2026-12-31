@@ -10,7 +10,7 @@ export default async function SetupGuidePage({ params }: { params: Promise<{ loc
   const guide = await getSetupGuide(locale)
   if (!guide) redirect(`/${locale}/staff/operations`)
   return (
-    <PageContainer maxWidth="900px">
+    <PageContainer maxWidth="1400px">
       <SetupGuideClient guide={guide} />
     </PageContainer>
   )
