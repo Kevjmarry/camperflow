@@ -5,7 +5,6 @@ import { useConfirm } from "@/components/ui/useConfirm";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
-import BackLink from "@/components/staff/BackLink";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { locales, type Locale } from "@/i18n";
@@ -407,7 +406,6 @@ export default function PricingPage() {
     <PageContainer maxWidth="1400px">
       {confirmDialog}
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-        <div><BackLink href={`/${locale}/staff`}>{t("back")}</BackLink></div>
         <div className="surface page-surface">
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
 

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { clearOfflinePages } from '@/lib/offline/pagesCache'
 import { useTheme } from '@/contexts/ThemeContext'
@@ -111,7 +111,8 @@ export default function MobileBottomNav() {
     ] : []),
   ]
 
-  const moreLinks = [
+  // Quick tidy (usability audit 2026-12-31): daily pages first, set-up pages under their own heading.
+  const moreLinksAll: { key: string; href: string }[] = [
     ...(coreAccess ? [
       { key: 'requests',  href: `/${locale}/staff/requests`        },
       { key: 'availability', href: `/${locale}/staff/availability` },
@@ -136,6 +137,13 @@ export default function MobileBottomNav() {
     ] : []),
     { key: 'notifications', href: `/${locale}/staff/settings/notifications` },
   ]
+  const DAILY = new Set(['requests', 'availability', 'customers', 'reports'])
+  const moreLinks = [...moreLinksAll.filter(l => DAILY.has(l.key)), ...moreLinksAll.filter(l => !DAILY.has(l.key))]
+  const firstSetup = moreLinks.find(l => !DAILY.has(l.key))?.key
+  const hasDaily = moreLinks.some(l => DAILY.has(l.key))
+  const groupHeading = (text: string, testId: string) => (
+    <div data-testid={testId} style={{ padding: 'var(--space-2) var(--space-4) var(--space-1)', fontSize: '12px', fontWeight: 600, color: 'rgb(var(--muted))' }}>{text}</div>
+  )
 
   const handleSignOut = async () => {
     setMoreOpen(false)
@@ -230,13 +238,17 @@ export default function MobileBottomNav() {
             zIndex: 50,
             padding: 'var(--space-3) var(--space-3) var(--space-2)',
             boxShadow: '0 -4px 24px rgba(0,0,0,0.12)',
+            maxHeight: 'calc(100dvh - 120px - env(safe-area-inset-bottom))',
+            overflowY: 'auto',
           }}
         >
-          {moreLinks.map(({ key, href }) => {
+          {moreLinks.map(({ key, href }, i) => {
             const isActive = pathname === href || pathname.startsWith(href + '/')
             return (
+              <Fragment key={key}>
+              {i === 0 && hasDaily && firstSetup !== key && groupHeading(t('groupDaily'), 'more-group-daily')}
+              {key === firstSetup && hasDaily && groupHeading(t('groupSetup'), 'more-group-setup')}
               <Link
-                key={key}
                 href={href}
                 onClick={() => setMoreOpen(false)}
                 data-testid={`more-link-${key}`}
@@ -263,6 +275,7 @@ export default function MobileBottomNav() {
                   <span data-testid="nav-availability-count" style={{ marginLeft: 8, padding: '0 7px', borderRadius: 999, fontSize: '12px', fontWeight: 700, color: '#fff', background: 'rgb(var(--brand))' }}>{pendingTimeOff}</span>
                 )}
               </Link>
+              </Fragment>
             )
           })}
           <div style={{ height: '1px', background: 'rgb(var(--border))', margin: 'var(--space-2) var(--space-4)' }} />
@@ -271,6 +284,7 @@ export default function MobileBottomNav() {
           <button
             type="button"
             onClick={handleSignOut}
+            data-testid="more-signout"
             className="more-sign-out-btn"
             style={{
               display: 'flex',

@@ -9,7 +9,6 @@ import Link from "next/link";
 import PageContainer from "@/components/PageContainer";
 import { createClient } from "@/lib/supabase/client";
 import { getStatusChipStyle } from "@/lib/statusChip";
-import BackLink from "@/components/staff/BackLink";
 import FoundVans from "@/components/staff/vehicles/FoundVans";
 
 interface Vehicle {
@@ -257,9 +256,6 @@ export default function VehiclesPage() {
   return (
     <PageContainer maxWidth="1400px">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-        <div>
-          <BackLink href={`/${locale}/staff`}>{t("navigation.backToDashboard")}</BackLink>
-        </div>
       <div className="surface page-surface">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
           {/* Header */}
@@ -335,9 +331,17 @@ export default function VehiclesPage() {
           )}
 
           {/* "Set up from your website": vans found on the site or in the documents. */}
-          {!loading && !error && canManage && companyIdRef.current && (
+          {/* Quick tidy (usability audit 2026-12-31): once the fleet exists it folds into one line. */}
+          {!loading && !error && canManage && companyIdRef.current && (vehicles.length === 0 ? (
             <FoundVans companyId={companyIdRef.current} existing={[...vehicles, ...retired].map((v) => v.name)} onAdded={() => { void fetchVehicles(); }} />
-          )}
+          ) : (
+            <details data-testid="found-vans-fold">
+              <summary style={{ cursor: 'pointer', fontSize: '14px', color: 'rgb(var(--brand))', fontWeight: 600 }}>{t("foundFold")}</summary>
+              <div style={{ marginTop: 'var(--space-2)' }}>
+                <FoundVans companyId={companyIdRef.current} existing={[...vehicles, ...retired].map((v) => v.name)} onAdded={() => { void fetchVehicles(); }} />
+              </div>
+            </details>
+          ))}
 
           {/* Active / Sold & archived tabs (only once a van has been retired) */}
           {!loading && !error && (retired.length > 0 || tab === 'retired') && (

@@ -68,22 +68,25 @@ export default function SetupChecklist({ guide }: { guide: SetupGuide }) {
     ] : []),
   ]
 
+  // Quick tidy (usability audit 2026-12-31): one line on Operations; tap it to see the next steps.
   return (
     <div className="surface" data-testid="setup-checklist" data-done={done} data-total={required.length} data-todo={todo.length}
-      style={{ padding: 'var(--space-6)', border: '1.5px solid rgb(var(--brand) / 0.5)' }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 'var(--space-3)' }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <h2 style={{ fontSize: '18px', fontWeight: 600, margin: 0, color: 'rgb(var(--text))' }}>{t('title')}</h2>
-          <p style={{ margin: '6px 0 0', fontSize: '13px', color: 'rgb(var(--muted))' }}>
-            {tg('progress', { done, total: required.length })}
-          </p>
-          <div aria-hidden data-testid="setup-progress-bar" style={{ marginTop: '8px', width: '220px', maxWidth: '100%', height: '6px', borderRadius: '3px', background: 'rgb(var(--border))' }}>
-            <div style={{ width: `${required.length ? Math.round((done / required.length) * 100) : 100}%`, height: '100%', borderRadius: '3px', background: 'rgb(var(--success))' }} />
-          </div>
+      style={{ padding: 'var(--space-3) var(--space-4)', border: '1px solid rgb(var(--brand) / 0.4)' }}>
+      <details data-testid="setup-expand">
+        <summary data-testid="setup-summary" style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 'var(--space-3)', listStyle: 'none', minHeight: '32px' }}>
+          <span style={{ fontWeight: 600, color: 'rgb(var(--text))' }}>{t('title')}</span>
+          <span style={{ fontSize: '13px', color: 'rgb(var(--muted))' }}>{tg('progress', { done, total: required.length })}</span>
+          <span aria-hidden data-testid="setup-progress-bar" style={{ flex: '1 1 60px', maxWidth: '160px', height: '6px', borderRadius: '3px', background: 'rgb(var(--border))' }}>
+            <span style={{ display: 'block', width: `${required.length ? Math.round((done / required.length) * 100) : 100}%`, height: '100%', borderRadius: '3px', background: 'rgb(var(--success))' }} />
+          </span>
+          <span style={{ marginLeft: 'auto', fontSize: '13px', fontWeight: 600, color: 'rgb(var(--brand))', whiteSpace: 'nowrap' }}>{t('continue')} ›</span>
+        </summary>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--space-3)', marginTop: 'var(--space-3)', flexWrap: 'wrap' }}>
+        <div>
           <Link href={`${base}/setup`} data-testid="setup-open-guide"
-            style={{ display: 'inline-block', marginTop: '6px', marginRight: '12px', fontSize: '13px', fontWeight: 600, color: 'rgb(var(--brand))' }}>{t('openGuide')}</Link>
+            style={{ display: 'inline-block', marginRight: '12px', fontSize: '13px', fontWeight: 600, color: 'rgb(var(--brand))' }}>{t('openGuide')}</Link>
           <Link href={`${base}/settings/terms#documents`} data-testid="setup-import"
-            style={{ display: 'inline-block', marginTop: '6px', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t('importLink')}</Link>
+            style={{ display: 'inline-block', fontSize: '13px', color: 'rgb(var(--brand))' }}>{t('importLink')}</Link>
         </div>
         <button type="button" className="btn btn-secondary" onClick={hide} data-testid="setup-hide"
           style={{ fontSize: '13px', padding: '4px 10px', flexShrink: 0 }}>{t('hide')}</button>
@@ -125,6 +128,7 @@ export default function SetupChecklist({ guide }: { guide: SetupGuide }) {
             </li>
           ))}
         </ul>
+      </details>
       </details>
     </div>
   )

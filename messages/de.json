@@ -238,7 +238,7 @@
     },
     "photoAlt": "Fahrzeug",
     "compliance": {
-      "title": "Fahrzeugprüfungen & Zulassungen",
+      "title": "Dokumente & Servicetermine",
       "addButton": "Eintrag hinzufügen",
       "loading": "Prüfungen & Zulassungen werden geladen...",
       "empty": "Keine Prüf- oder Zulassungseinträge gefunden.",
@@ -616,7 +616,9 @@
       "textSizeLarge": "Groß",
       "textSizeXLarge": "Sehr groß",
       "guestMessages": "Gästenachrichten",
-      "checklistsShort": "Zustand"
+      "checklistsShort": "Zustand",
+      "groupDaily": "Täglich",
+      "groupSetup": "Einrichtung"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -919,7 +921,8 @@
         "showDone": "Erledigte Schritte anzeigen ({count})",
         "hideDone": "Erledigte Schritte ausblenden",
         "openGuide": "Einrichtungsassistent öffnen",
-        "moreSteps": "{count, plural, one {Noch # Schritt im Einrichtungsassistenten} other {Noch # Schritte im Einrichtungsassistenten}}"
+        "moreSteps": "{count, plural, one {Noch # Schritt im Einrichtungsassistenten} other {Noch # Schritte im Einrichtungsassistenten}}",
+        "continue": "Weiter"
       },
       "arrange": {
         "open": "Kacheln anordnen",
@@ -1728,7 +1731,8 @@
       "tabActive": "Aktiv ({count})",
       "tabRetired": "Verkauft & archiviert ({count})",
       "noneRetired": "Keine verkauften oder archivierten Fahrzeuge."
-    }
+    },
+    "foundFold": "Fahrzeuge von Website oder Dokumenten hinzufügen"
   },
   "staffVehicleEdit": {
     "title": "Fahrzeug bearbeiten",
@@ -2858,12 +2862,12 @@
     "handoverModeIntro": "Diese Übergabe folgt drei Phasen: zuerst eine gastgebende Hospitality-Tour, dann eine Überprüfung mit Belegen, und zuletzt die Büropapiere zum Abschluss.",
     "phase1Label": "Hospitality-Tour",
     "phase1Desc": "Führe den Gast gemeinsam durchs Fahrzeug — Bedienung, Ausstattung, Notfallausrüstung und alles Wichtige. Hier gibt es nichts abzuhaken; das ist die geführte, freihändige Übergabe.",
-    "phase2Label": "Überprüfung",
+    "phase2Label": "Fahrzeug prüfen",
     "phase2Desc": "Arbeite jeden Punkt der Checkliste durch. Markiere Schäden, fehlendes Zubehör oder andere Probleme, bevor du die Schlüssel übergibst.",
     "auditVehicleDataTitle": "Fahrzeugdaten",
     "auditVehicleDataDesc": "Notiere den aktuellen Kilometerstand, den Kraftstoffstand und den AdBlue-Stand an der Fahrertür, bevor du mit der Kontrolle beginnst.",
     "distanceDriven": "Zurückgelegte Kilometer",
-    "auditEvidenceTitle": "Belege",
+    "auditEvidenceTitle": "Fotos",
     "auditEvidenceDesc": "Fotografiere den Fahrzeugzustand gründlich — vorne, hinten, seitlich und innen. Diese Fotos sind bei jeder Übergabe Pflicht und müssen vor Abschluss der Checkliste hochgeladen werden.",
     "evidenceRequiredBadge": "Pflicht",
     "evidenceRequiredHint": "Mindestens ein Foto ist erforderlich. Ohne Beweisfotos kann keine Übergabe abgeschlossen werden.",
@@ -2885,11 +2889,11 @@
     "unsavedFieldNote": "Notiz zu „{item}“",
     "unsavedLogEntry": "Abgeschlossen mit {count, plural, one {# nicht gespeicherten Änderung} other {# nicht gespeicherten Änderungen}}: {fields}",
     "evidenceNoPhotos": "Noch keine Fotos hinzugefügt",
-    "auditChecklistTitle": "Checkliste",
+    "auditChecklistTitle": "Prüfpunkte",
     "auditChecklistDesc": "Arbeite jeden Abschnitt sorgfältig durch. Nutze den Markier-Button nur für neu entdeckte Probleme oder Schäden. Alle Felder und Schritte auf dieser Seite müssen vor der Übergabe ausgefüllt sein.",
     "phase3Label": "Büro",
     "phase3Desc": "Abschluss der Papiere: Mietvertrag unterschreiben, Ausweis prüfen, Kaution einsammeln und Schlüssel übergeben. Keine digitalen Schritte erforderlich.",
-    "officeConfirmationsTitle": "Büro-Bestätigungen",
+    "officeConfirmationsTitle": "Unterlagen",
     "officeContractSigned": "Mietvertrag unterschrieben",
     "officeIdVerified": "Ausweis geprüft",
     "officeDepositCollected": "Kaution eingezogen",
@@ -2928,7 +2932,7 @@
     "returnVehicleDataDesc": "Erfasse den Kilometerstand und die Fahrzeugstände bei der Rückgabe.",
     "returnEvidenceTitle": "Fotodokumentation",
     "returnEvidenceDesc": "Erfasse Fotos des allgemeinen Zustands und aller neuen Schäden bei der Rückgabe.",
-    "returnChecklistActionsTitle": "Checklisten-Aktionen",
+    "returnChecklistActionsTitle": "Prüfpunkte",
     "returnChecklistActionsDesc": "Erledige alle erforderlichen Rückgabeprüfungen vor dem Abschluss der Miete.",
     "returnCloseOutTitle": "Rückgabe-Abschluss",
     "returnCloseOutDesc": "Bestätige Schlüssel, Dokumente und Abschluss-Punkte des Vertrags.",
@@ -3238,7 +3242,8 @@
         "family": "Freunde, Familie & Team: Ihre Buchungen sind Sondervereinbarungen.",
         "checkNames": "Automatisch in Vor- und Nachname geteilte Namen, die falsch sein können: ohne Nachnamen oder vier und mehr Wörter. Mit ✎ korrigieren."
       },
-      "checkNames": "Namen prüfen"
+      "checkNames": "Namen prüfen",
+      "tidy": "Liste aufräumen"
     },
     "group": {
       "start": "Kunden gruppieren",
@@ -3252,7 +3257,8 @@
       "unblock": "Entsperren",
       "done": "{n, plural, one {# Kunde aktualisiert.} other {# Kunden aktualisiert.}}",
       "error": "Etwas ist schiefgelaufen. Nichts wurde geändert; bitte erneut versuchen."
-    }
+    },
+    "moreMenu": "Weitere Aktionen"
   },
   "staffCustomerDetail": {
     "notFound": "Kunde nicht gefunden.",
@@ -4370,7 +4376,8 @@
       "saved": "Gespeichert.",
       "saveFailed": "Speichern fehlgeschlagen. Bitte erneut versuchen."
     },
-    "actionsTitle": "Diese Anfrage annehmen oder ablehnen"
+    "actionsTitle": "Diese Anfrage annehmen oder ablehnen",
+    "settingsTitle": "Anfrage-Einstellungen"
   },
   "staffNotifications": {
     "back": "Zurück",
@@ -7525,7 +7532,7 @@
           "more": "Kunden ankreuzen, eine E-Mail schreiben (gern mit Bild) und CamperFlow sendet sie an jeden."
         },
         "import": {
-          "tip": "Kunden aus einer Tabelle importieren.",
+          "tip": "Kunden aus einer Tabelle importieren (⋯).",
           "more": "Laden Sie Ihre alte Kundenliste einmal hoch; Doppelte werden per E-Mail und Telefon erkannt."
         }
       },

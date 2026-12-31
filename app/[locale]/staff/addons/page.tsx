@@ -8,7 +8,6 @@ import WidgetRulesCard from "@/components/staff/WidgetRulesCard";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
-import BackLink from "@/components/staff/BackLink";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/contexts/ThemeContext";
 import { holdPhrase } from "@/lib/booking/holdTime";
@@ -184,9 +183,6 @@ export default function AddonsPage() {
   return (
     <PageContainer maxWidth="1400px">
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-        <div>
-          <BackLink href={`/${locale}/staff`}>{ta("back")}</BackLink>
-        </div>
         <div className="surface page-surface">
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-8)" }}>
 

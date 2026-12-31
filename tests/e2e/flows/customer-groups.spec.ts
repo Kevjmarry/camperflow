@@ -48,7 +48,7 @@ async function flags(id: string) {
 
 async function openList(page: Page) {
   await page.goto(`/${LOCALE}/staff/customers`);
-  await expect(page.getByTestId('group-start')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('customers-more')).toBeVisible({ timeout: 60_000 });
   await page.locator('input[type="text"]').first().fill(RUN); // only this run's three clients
   await expect(page.locator(`[data-testid="customer-row-${ids.c}"]:visible, [data-testid="customer-card-${ids.c}"]:visible`)).toBeVisible({ timeout: 30_000 });
 }
@@ -56,6 +56,8 @@ async function openList(page: Page) {
 test('group clients: add to and remove from Friends, family & staff, block with a reason and unblock', async ({ page }) => {
   test.skip(!manager, 'the e2e login is not a manager');
   await openList(page);
+  // Quick tidy (2026-12-31): Group clients sits under the "⋯" menu.
+  await page.getByTestId('customers-more').locator('summary').click();
   await page.getByTestId('group-start').click();
   await expect(page.getByTestId('group-help')).toBeVisible();
 

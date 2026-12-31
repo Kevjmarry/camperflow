@@ -108,7 +108,7 @@ export const TOURS: Tour[] = [
       { key: 'filters', target: tid('customers-filters') },
       { key: 'card', target: '[data-testid^="customer-card-"]' },
       { key: 'offer', target: tid('offer-start') },
-      { key: 'import', target: tid('customers-import') },
+      { key: 'import', target: tid('customers-more') }, // Import sits under "⋯" (quick tidy 2026-12-31)
     ],
   },
   {

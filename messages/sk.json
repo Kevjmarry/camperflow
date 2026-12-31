@@ -238,7 +238,7 @@
     },
     "photoAlt": "Vozidlo",
     "compliance": {
-      "title": "Platnosti a kontroly vozidla",
+      "title": "Doklady a termíny servisu",
       "addButton": "Pridať záznam",
       "loading": "Načítavanie platností a kontrol...",
       "empty": "Žiadne záznamy o platnostiach a kontrolách.",
@@ -616,7 +616,9 @@
       "textSizeLarge": "Veľké",
       "textSizeXLarge": "Veľmi veľké",
       "guestMessages": "Správy pre hostí",
-      "checklistsShort": "Stav"
+      "checklistsShort": "Stav",
+      "groupDaily": "Každý deň",
+      "groupSetup": "Nastavenie"
     },
     "operations": {
       "showMore": "Zobraziť {count} ďalších",
@@ -919,7 +921,8 @@
         "showDone": "Zobraziť hotové kroky ({count})",
         "hideDone": "Skryť hotové kroky",
         "openGuide": "Otvoriť sprievodcu nastavením",
-        "moreSteps": "{count, plural, one {Ešte # krok v sprievodcovi nastavením} few {Ešte # kroky v sprievodcovi nastavením} other {Ešte # krokov v sprievodcovi nastavením}}"
+        "moreSteps": "{count, plural, one {Ešte # krok v sprievodcovi nastavením} few {Ešte # kroky v sprievodcovi nastavením} other {Ešte # krokov v sprievodcovi nastavením}}",
+        "continue": "Pokračovať"
       },
       "arrange": {
         "open": "Usporiadať dlaždice",
@@ -1728,7 +1731,8 @@
       "tabActive": "Aktívne ({count})",
       "tabRetired": "Predané a archivované ({count})",
       "noneRetired": "Žiadne predané ani archivované vozidlá."
-    }
+    },
+    "foundFold": "Pridať vozidlá z webu alebo dokumentov"
   },
   "staffVehicleEdit": {
     "title": "Upraviť vozidlo",
@@ -2858,12 +2862,12 @@
     "handoverModeIntro": "Toto odovzdanie prebieha v troch fázach: najprv prehliadka vozidla s hosťom, potom evidenčný audit a nakoniec kancelárske papierovanie.",
     "phase1Label": "Prehliadka vozidla",
     "phase1Desc": "Prejdite s hosťom vozidlo spoločne — ovládanie, funkcie, núdzová sada a všetko, čo potrebuje vedieť. Tu nie sú žiadne položky na zaškrtnutie; toto je váš sprevádzaný, bezpapierový prehľad.",
-    "phase2Label": "Audit",
+    "phase2Label": "Kontrola vozidla",
     "phase2Desc": "Prejdite každou položkou kontrolného zoznamu nižšie. Označte akékoľvek poškodenie, chýbajúce vybavenie alebo problémy pred odovzdaním kľúčov.",
     "auditVehicleDataTitle": "Údaje vozidla",
     "auditVehicleDataDesc": "Pred začatím obhliadky zaznamenajte aktuálny stav tachometra, hladinu paliva a hladinu AdBlue pri dverách vodiča.",
     "distanceDriven": "Prejazdené kilometre",
-    "auditEvidenceTitle": "Dôkazy",
+    "auditEvidenceTitle": "Fotky",
     "auditEvidenceDesc": "Dôkladne odfotografujte stav vozidla — predok, zadok, boky a interiér. Tieto fotografie sú povinné pri každom odovzdaní a musia byť dokončené pred uzavretím tohto kontrolného zoznamu.",
     "evidenceRequiredBadge": "Povinné",
     "evidenceRequiredHint": "Vyžaduje sa aspoň jedna fotografia. Žiadne odovzdanie nemožno dokončiť bez fotografických dôkazov.",
@@ -2885,11 +2889,11 @@
     "unsavedFieldNote": "Poznámka k „{item}“",
     "unsavedLogEntry": "Dokončené s {count, plural, one {# neuloženou zmenou} other {# neuloženými zmenami}}: {fields}",
     "evidenceNoPhotos": "Zatiaľ neboli pridané žiadne fotografie",
-    "auditChecklistTitle": "Akcie kontrolného zoznamu",
+    "auditChecklistTitle": "Kontroly",
     "auditChecklistDesc": "Starostlivo prejdite každú sekciu. Tlačidlo označenia použite iba pre novo objavené problémy alebo poškodenia. Pred odovzdaním musia byť vyplnené všetky polia a kroky na tejto stránke.",
     "phase3Label": "Kancelária",
     "phase3Desc": "Dokončite papierovanie: podpíšte nájomnú zmluvu, overte OP, vyberte bezpečnostnú zálohu a odovzdajte kľúče. Tu nie sú potrebné žiadne digitálne kroky.",
-    "officeConfirmationsTitle": "Kancelárske potvrdenia",
+    "officeConfirmationsTitle": "Doklady",
     "officeContractSigned": "Nájomná zmluva podpísaná",
     "officeIdVerified": "OP overený",
     "officeDepositCollected": "Bezpečnostná záloha vybraná",
@@ -2928,7 +2932,7 @@
     "returnVehicleDataDesc": "Zaznamenajte tachometer pri vrátení a hladiny vozidla.",
     "returnEvidenceTitle": "Fotografické dôkazy",
     "returnEvidenceDesc": "Odfotografujte celkový stav vozidla a akékoľvek nové poškodenia zistené pri vrátení.",
-    "returnChecklistActionsTitle": "Akcie kontrolného zoznamu",
+    "returnChecklistActionsTitle": "Kontroly",
     "returnChecklistActionsDesc": "Pred uzavretím nájmu dokončite všetky požadované kontroly pri vrátení.",
     "returnCloseOutTitle": "Uzavretie pri vrátení",
     "returnCloseOutDesc": "Potvrďte kľúče, doklady a položky uzavretia zmluvy.",
@@ -3238,7 +3242,8 @@
         "family": "Priatelia, rodina a zamestnanci: ich rezervácie sú osobitné dohody.",
         "checkNames": "Mená automaticky rozdelené na meno a priezvisko, ktoré môžu byť nesprávne: bez priezviska alebo štyri a viac slov. Opravte cez ✎."
       },
-      "checkNames": "Skontrolovať mená"
+      "checkNames": "Skontrolovať mená",
+      "tidy": "Upratať zoznam"
     },
     "group": {
       "start": "Zoskupiť klientov",
@@ -3252,7 +3257,8 @@
       "unblock": "Odblokovať",
       "done": "{n, plural, one {Upravený # klient.} few {Upravení # klienti.} other {Upravených # klientov.}}",
       "error": "Niečo sa pokazilo. Nič sa nezmenilo; skúste znova."
-    }
+    },
+    "moreMenu": "Ďalšie akcie"
   },
   "staffCustomerDetail": {
     "notFound": "Zákazník nenájdený.",
@@ -4370,7 +4376,8 @@
       "saved": "Uložené.",
       "saveFailed": "Nepodarilo sa uložiť. Skúste znova."
     },
-    "actionsTitle": "Prijať alebo zamietnuť túto žiadosť"
+    "actionsTitle": "Prijať alebo zamietnuť túto žiadosť",
+    "settingsTitle": "Nastavenia dopytov"
   },
   "staffNotifications": {
     "back": "Späť",
@@ -7525,7 +7532,7 @@
           "more": "Označte klientov, napíšte jeden e-mail (aj s obrázkom) a CamperFlow ho pošle každému z nich."
         },
         "import": {
-          "tip": "Import klientov z tabuľky.",
+          "tip": "Import klientov z tabuľky (⋯).",
           "more": "Starý zoznam klientov nahrajte raz; duplicity sa spárujú podľa e-mailu a telefónu."
         }
       },

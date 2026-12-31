@@ -6,7 +6,6 @@ import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import PageContainer from '@/components/PageContainer';
-import BackLink from '@/components/staff/BackLink';
 import { isHandoverStage } from '@/lib/checklists/handoverStage';
 
 // Vehicle condition (was "Checklists", Kevin 2026-12-07; redesign Kevin #6 2026-12-08): one card per
@@ -273,7 +272,6 @@ export default function VehicleConditionPage() {
   return (
     <PageContainer maxWidth="1400px">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
-        <div><BackLink href={`/${locale}/staff`}>{t('backToDashboard')}</BackLink></div>
         <div className="surface page-surface">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-4)', flexWrap: 'wrap' }}>

@@ -238,7 +238,7 @@
     },
     "photoAlt": "Vozidlo",
     "compliance": {
-      "title": "Shoda vozidla",
+      "title": "Doklady a termíny servisu",
       "addButton": "Přidat záznam shody",
       "loading": "Načítání záznamů shody...",
       "empty": "Žádné záznamy shody nenalezeny.",
@@ -616,7 +616,9 @@
       "textSizeLarge": "Velké",
       "textSizeXLarge": "Velmi velké",
       "guestMessages": "Zprávy pro hosty",
-      "checklistsShort": "Stav"
+      "checklistsShort": "Stav",
+      "groupDaily": "Každý den",
+      "groupSetup": "Nastavení"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -919,7 +921,8 @@
         "showDone": "Zobrazit hotové kroky ({count})",
         "hideDone": "Skrýt hotové kroky",
         "openGuide": "Otevřít průvodce nastavením",
-        "moreSteps": "{count, plural, one {Ještě # krok v průvodci nastavením} few {Ještě # kroky v průvodci nastavením} other {Ještě # kroků v průvodci nastavením}}"
+        "moreSteps": "{count, plural, one {Ještě # krok v průvodci nastavením} few {Ještě # kroky v průvodci nastavením} other {Ještě # kroků v průvodci nastavením}}",
+        "continue": "Pokračovat"
       },
       "arrange": {
         "open": "Uspořádat dlaždice",
@@ -1728,7 +1731,8 @@
       "tabActive": "Aktivní ({count})",
       "tabRetired": "Prodané a archivované ({count})",
       "noneRetired": "Žádná prodaná ani archivovaná vozidla."
-    }
+    },
+    "foundFold": "Přidat vozy z webu nebo dokumentů"
   },
   "staffVehicleEdit": {
     "title": "Upravit vozidlo",
@@ -2858,12 +2862,12 @@
     "handoverModeIntro": "Toto předání probíhá ve třech fázích: nejprve prohlídka vedená hostitelem, poté kontrola důkazů a nakonec kancelářské papírování k uzavření.",
     "phase1Label": "Prohlídka vozidla",
     "phase1Desc": "Proveďte hosta vozidlem — ovládání, funkce, nouzová výbava a vše, co potřebuje vědět. Zde nejsou žádné položky k zaškrtnutí; jde o vaši řízenou prohlídku bez nutnosti psát.",
-    "phase2Label": "Audit",
+    "phase2Label": "Kontrola vozu",
     "phase2Desc": "Projděte každou položku kontrolního seznamu. Označte veškeré poškození, chybějící vybavení nebo problémy před předáním klíčů.",
     "auditVehicleDataTitle": "Data vozidla",
     "auditVehicleDataDesc": "Zaznamenejte aktuální stav odometru, hladinu paliva a hladinu AdBlue u dveří řidiče před prohlídkou.",
     "distanceDriven": "Ujetá vzdálenost",
-    "auditEvidenceTitle": "Důkazy",
+    "auditEvidenceTitle": "Fotky",
     "auditEvidenceDesc": "Důkladně vyfotografujte stav vozidla — přední část, zadní část, boky a interiér. Tyto fotografie jsou povinné pro každé předání a musí být dokončeny před ukončením tohoto kontrolního seznamu.",
     "evidenceRequiredBadge": "Povinné",
     "evidenceRequiredHint": "Je vyžadována alespoň jedna fotografie. Žádné předání nelze dokončit bez fotografických důkazů.",
@@ -2885,11 +2889,11 @@
     "unsavedFieldNote": "Poznámka k „{item}“",
     "unsavedLogEntry": "Dokončeno s {count, plural, one {# neuloženou změnou} other {# neuloženými změnami}}: {fields}",
     "evidenceNoPhotos": "Zatím žádné fotografie",
-    "auditChecklistTitle": "Akce kontrolního seznamu",
+    "auditChecklistTitle": "Kontroly",
     "auditChecklistDesc": "Pečlivě projděte každou sekci. Tlačítko označení používejte pouze pro nově zjištěné problémy nebo poškození. Před předáním musí být dokončena všechna pole a kroky na této stránce.",
     "phase3Label": "Kancelář",
     "phase3Desc": "Dokončete papírování: podepište nájemní smlouvu, ověřte totožnost, vyberte bezpečnostní zálohu a předejte klíče. Zde nejsou vyžadovány žádné digitální kroky.",
-    "officeConfirmationsTitle": "Kancelářská potvrzení",
+    "officeConfirmationsTitle": "Doklady",
     "officeContractSigned": "Nájemní smlouva podepsána",
     "officeIdVerified": "Totožnost ověřena",
     "officeDepositCollected": "Bezpečnostní záloha vybrána",
@@ -2928,7 +2932,7 @@
     "returnVehicleDataDesc": "Zaznamenejte odometr při vrácení a hladiny vozidla.",
     "returnEvidenceTitle": "Fotografické důkazy",
     "returnEvidenceDesc": "Zachyťte fotografie celkového stavu a veškeré nové poškození zjištěné při vrácení.",
-    "returnChecklistActionsTitle": "Akce kontrolního seznamu",
+    "returnChecklistActionsTitle": "Kontroly",
     "returnChecklistActionsDesc": "Dokončete všechny požadované kontroly vrácení před uzavřením pronájmu.",
     "returnCloseOutTitle": "Uzavření vrácení",
     "returnCloseOutDesc": "Potvrďte klíče, doklady a položky uzavření smlouvy.",
@@ -3238,7 +3242,8 @@
         "family": "Přátelé, rodina a zaměstnanci: jejich rezervace jsou zvláštní dohody.",
         "checkNames": "Jména automaticky rozdělená na jméno a příjmení, která mohou být špatně: bez příjmení nebo čtyři a více slov. Opravte přes ✎."
       },
-      "checkNames": "Zkontrolovat jména"
+      "checkNames": "Zkontrolovat jména",
+      "tidy": "Uklidit seznam"
     },
     "group": {
       "start": "Seskupit klienty",
@@ -3252,7 +3257,8 @@
       "unblock": "Odblokovat",
       "done": "{n, plural, one {Upraven # klient.} few {Upraveni # klienti.} other {Upraveno # klientů.}}",
       "error": "Něco se pokazilo. Nic se nezměnilo; zkuste to znovu."
-    }
+    },
+    "moreMenu": "Další akce"
   },
   "staffCustomerDetail": {
     "notFound": "Zákazník nenalezen.",
@@ -4370,7 +4376,8 @@
       "saved": "Uloženo.",
       "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
     },
-    "actionsTitle": "Přijmout nebo zamítnout tuto žádost"
+    "actionsTitle": "Přijmout nebo zamítnout tuto žádost",
+    "settingsTitle": "Nastavení poptávek"
   },
   "staffNotifications": {
     "back": "Zpět",
@@ -7525,7 +7532,7 @@
           "more": "Označte klienty, napište jeden e-mail (i s obrázkem) a CamperFlow ho pošle každému z nich."
         },
         "import": {
-          "tip": "Import klientů z tabulky.",
+          "tip": "Import klientů z tabulky (⋯).",
           "more": "Starý seznam klientů nahrajte jednou; duplicity se spárují podle e-mailu a telefonu."
         }
       },

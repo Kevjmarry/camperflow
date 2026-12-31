@@ -238,7 +238,7 @@
     },
     "photoAlt": "Pojazd",
     "compliance": {
-      "title": "Przeglądy i dokumenty pojazdu",
+      "title": "Dokumenty i terminy serwisu",
       "addButton": "Dodaj wpis",
       "loading": "Ładowanie przeglądów i dokumentów...",
       "empty": "Nie znaleziono żadnych wpisów.",
@@ -616,7 +616,9 @@
       "textSizeLarge": "Duży",
       "textSizeXLarge": "Bardzo duży",
       "guestMessages": "Wiadomości dla gości",
-      "checklistsShort": "Stan"
+      "checklistsShort": "Stan",
+      "groupDaily": "Na co dzień",
+      "groupSetup": "Konfiguracja"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -919,7 +921,8 @@
         "showDone": "Pokaż ukończone kroki ({count})",
         "hideDone": "Ukryj ukończone kroki",
         "openGuide": "Otwórz kreator konfiguracji",
-        "moreSteps": "{count, plural, one {Jeszcze # krok w przewodniku konfiguracji} few {Jeszcze # kroki w przewodniku konfiguracji} other {Jeszcze # kroków w przewodniku konfiguracji}}"
+        "moreSteps": "{count, plural, one {Jeszcze # krok w przewodniku konfiguracji} few {Jeszcze # kroki w przewodniku konfiguracji} other {Jeszcze # kroków w przewodniku konfiguracji}}",
+        "continue": "Kontynuuj"
       },
       "arrange": {
         "open": "Ułóż kafelki",
@@ -1728,7 +1731,8 @@
       "tabActive": "Aktywne ({count})",
       "tabRetired": "Sprzedane i zarchiwizowane ({count})",
       "noneRetired": "Brak sprzedanych ani zarchiwizowanych pojazdów."
-    }
+    },
+    "foundFold": "Dodaj pojazdy ze strony lub dokumentów"
   },
   "staffVehicleEdit": {
     "title": "Edytuj pojazd",
@@ -2858,12 +2862,12 @@
     "handoverModeIntro": "To przekazanie przebiega w trzech fazach: najpierw oprowadzenie gościa po pojeździe, następnie audyt dokumentacyjny, a na końcu formalności biurowe.",
     "phase1Label": "Oprowadzenie",
     "phase1Desc": "Oprowadź gościa po pojeździe — sterowanie, wyposażenie, zestaw awaryjny i wszystko, co powinien wiedzieć. Nie ma tu pozycji do zaznaczenia; to Twoje prowadzone, wolne od formalności oprowadzenie.",
-    "phase2Label": "Audyt",
+    "phase2Label": "Sprawdzenie pojazdu",
     "phase2Desc": "Przejdź przez każdą pozycję listy kontrolnej. Oznacz wszelkie uszkodzenia, brakujące wyposażenie lub problemy przed wręczeniem kluczy.",
     "auditVehicleDataTitle": "Dane pojazdu",
     "auditVehicleDataDesc": "Zarejestruj aktualny stan licznika, poziom paliwa i poziom AdBlue przy drzwiach kierowcy przed rozpoczęciem inspekcji.",
     "distanceDriven": "Przejechany dystans",
-    "auditEvidenceTitle": "Dokumentacja",
+    "auditEvidenceTitle": "Zdjęcia",
     "auditEvidenceDesc": "Sfotografuj dokładnie stan pojazdu — przód, tył, boki i wnętrze. Zdjęcia są obowiązkowe przy każdym przekazaniu i muszą być wykonane przed zakończeniem tej listy kontrolnej.",
     "evidenceRequiredBadge": "Obowiązkowe",
     "evidenceRequiredHint": "Wymagane jest co najmniej jedno zdjęcie. Żadne przekazanie nie może zostać zakończone bez dokumentacji zdjęciowej.",
@@ -2885,11 +2889,11 @@
     "unsavedFieldNote": "Notatka do „{item}”",
     "unsavedLogEntry": "Zakończono z {count, plural, one {# niezapisaną zmianą} other {# niezapisanymi zmianami}}: {fields}",
     "evidenceNoPhotos": "Nie dodano jeszcze żadnych zdjęć",
-    "auditChecklistTitle": "Akcje listy kontrolnej",
+    "auditChecklistTitle": "Kontrole",
     "auditChecklistDesc": "Dokładnie przejdź przez każdą sekcję. Przycisku oznaczania używaj tylko do nowo wykrytych usterek lub uszkodzeń. Wszystkie pola i kroki na tej stronie muszą być wypełnione przed przekazaniem.",
     "phase3Label": "Biuro",
     "phase3Desc": "Sfinalizuj formalności: podpisz umowę wynajmu, zweryfikuj tożsamość, pobierz kaucję i wręcz klucze. Nie są wymagane żadne kroki cyfrowe.",
-    "officeConfirmationsTitle": "Potwierdzenia biurowe",
+    "officeConfirmationsTitle": "Dokumenty",
     "officeContractSigned": "Umowa wynajmu podpisana",
     "officeIdVerified": "Tożsamość zweryfikowana",
     "officeDepositCollected": "Kaucja pobrana",
@@ -2928,7 +2932,7 @@
     "returnVehicleDataDesc": "Zarejestruj stan licznika przy zwrocie i poziomy pojazdu.",
     "returnEvidenceTitle": "Dokumentacja zdjęciowa",
     "returnEvidenceDesc": "Zrób zdjęcia ogólnego stanu pojazdu oraz wszelkich nowych uszkodzeń stwierdzonych przy zwrocie.",
-    "returnChecklistActionsTitle": "Akcje listy kontrolnej",
+    "returnChecklistActionsTitle": "Kontrole",
     "returnChecklistActionsDesc": "Wykonaj wszystkie wymagane kontrole zwrotu przed zamknięciem wynajmu.",
     "returnCloseOutTitle": "Zamknięcie zwrotu",
     "returnCloseOutDesc": "Potwierdź klucze, dokumenty i pozycje zamknięcia umowy.",
@@ -3238,7 +3242,8 @@
         "family": "Przyjaciele, rodzina i pracownicy: ich rezerwacje są specjalnymi porozumieniami.",
         "checkNames": "Imiona i nazwiska podzielone automatycznie, które mogą być błędne: bez nazwiska albo cztery i więcej słów. Popraw przez ✎."
       },
-      "checkNames": "Sprawdź nazwiska"
+      "checkNames": "Sprawdź nazwiska",
+      "tidy": "Uporządkuj listę"
     },
     "group": {
       "start": "Grupuj klientów",
@@ -3252,7 +3257,8 @@
       "unblock": "Odblokuj",
       "done": "{n, plural, one {Zaktualizowano # klienta.} few {Zaktualizowano # klientów.} many {Zaktualizowano # klientów.} other {Zaktualizowano # klienta.}}",
       "error": "Coś poszło nie tak. Nic się nie zmieniło; spróbuj ponownie."
-    }
+    },
+    "moreMenu": "Więcej działań"
   },
   "staffCustomerDetail": {
     "notFound": "Nie znaleziono klienta.",
@@ -4370,7 +4376,8 @@
       "saved": "Zapisano.",
       "saveFailed": "Nie udało się zapisać. Spróbuj ponownie."
     },
-    "actionsTitle": "Przyjmij lub odrzuć tę prośbę"
+    "actionsTitle": "Przyjmij lub odrzuć tę prośbę",
+    "settingsTitle": "Ustawienia zapytań"
   },
   "staffNotifications": {
     "back": "Wstecz",
@@ -7525,7 +7532,7 @@
           "more": "Zaznacz klientów, napisz jeden e-mail (także ze zdjęciem), a CamperFlow wyśle go każdemu z nich."
         },
         "import": {
-          "tip": "Import klientów z arkusza.",
+          "tip": "Import klientów z arkusza (⋯).",
           "more": "Wgraj starą listę klientów raz; duplikaty są łączone po e-mailu i telefonie."
         }
       },

@@ -5,7 +5,6 @@ import { appNowMs } from '@/lib/time/appNow'
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import PageContainer from "@/components/PageContainer";
-import BackLink from "@/components/staff/BackLink";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme, type ExtraCatalogItem } from "@/contexts/ThemeContext";
 import { loadPricingData } from "@/lib/booking/loadPricing";
@@ -126,15 +125,11 @@ export default function RequestsPage() {
   return (
     <PageContainer maxWidth="1400px">
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-        <div><BackLink href={`/${locale}/staff`}>{t("back")}</BackLink></div>
         <div className="surface page-surface">
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
             <div>
               <h1 style={{ fontSize: "28px", color: "rgb(var(--text))", margin: 0 }}>{t("title")}</h1>
               <p style={helper}>{t("subtitle", { hold: holdPhrase(tHold, holdHours) })}</p>
-              {isAdmin && company?.id && onlineBooking !== false && (
-                <RequestHoldTime companyId={company.id} hours={holdHours} onSaved={setHoldHours} />
-              )}
               {onlineBooking === false && (
                 <div style={{ marginTop: "var(--space-3)" }}><AddonLocked addon="online_booking" feature="requests" testId="requests-addon-off" /></div>
               )}
@@ -142,11 +137,6 @@ export default function RequestsPage() {
             </div>
 
             {company?.id && <GuestReportsInbox companyId={company.id} locale={locale} />}
-
-            {/* Short-stay links (migration 213): one guest, set dates below the minimum stay. */}
-            {company?.id && onlineBooking !== false && (
-              <StayLinks companyId={company.id} isAdmin={isAdmin} vehicles={stayVehicles} pricing={pricing} locale={locale} />
-            )}
 
             <div role="tablist" style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
               {TABS.map((tb) => (
@@ -169,6 +159,16 @@ export default function RequestsPage() {
                 extraName={extraName} pricing={pricing} currency={currency} onDone={(text) => { setFlash(text); load(); }}
                 flagged={flagFor(r)} family={familyFor(r)} stay={stays[r.id] ?? null} />
             ))}
+
+            {/* Quick tidy (usability audit 2026-12-31): set-up below the requests, not above them. */}
+            {company?.id && onlineBooking !== false && (
+              <section data-testid="requests-settings" style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", borderTop: "1px solid rgb(var(--border))", paddingTop: "var(--space-4)" }}>
+                <h2 style={{ fontSize: "16px", fontWeight: 600, margin: 0, color: "rgb(var(--text))" }}>{t("settingsTitle")}</h2>
+                {isAdmin && <RequestHoldTime companyId={company.id} hours={holdHours} onSaved={setHoldHours} />}
+                {/* Short-stay links (migration 213): one guest, set dates below the minimum stay. */}
+                <StayLinks companyId={company.id} isAdmin={isAdmin} vehicles={stayVehicles} pricing={pricing} locale={locale} />
+              </section>
+            )}
           </div>
         </div>
       </div>

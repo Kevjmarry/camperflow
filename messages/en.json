@@ -238,7 +238,7 @@
     },
     "photoAlt": "Vehicle",
     "compliance": {
-      "title": "Vehicle Compliance",
+      "title": "Documents & service dates",
       "addButton": "Add compliance record",
       "loading": "Loading compliance records...",
       "empty": "No compliance records found.",
@@ -616,7 +616,9 @@
       "textSizeLarge": "Large",
       "textSizeXLarge": "Extra large",
       "guestMessages": "Guest messages",
-      "checklistsShort": "Condition"
+      "checklistsShort": "Condition",
+      "groupDaily": "Daily",
+      "groupSetup": "Set-up"
     },
     "operations": {
       "missedHandovers": {
@@ -919,7 +921,8 @@
         "showDone": "Show finished steps ({count})",
         "hideDone": "Hide finished steps",
         "openGuide": "Open the setup guide",
-        "moreSteps": "{count, plural, one {# more step in the setup guide} other {# more steps in the setup guide}}"
+        "moreSteps": "{count, plural, one {# more step in the setup guide} other {# more steps in the setup guide}}",
+        "continue": "Continue"
       },
       "arrange": {
         "open": "Arrange tiles",
@@ -1728,7 +1731,8 @@
       "tabActive": "Active ({count})",
       "tabRetired": "Sold & archived ({count})",
       "noneRetired": "No sold or archived vehicles."
-    }
+    },
+    "foundFold": "Add vans from your website or documents"
   },
   "staffVehicleEdit": {
     "title": "Edit vehicle",
@@ -2870,12 +2874,12 @@
     "handoverModeIntro": "This handover follows three phases: a host-led hospitality tour first, then an evidence audit, and finally office paperwork to close.",
     "phase1Label": "Hospitality Tour",
     "phase1Desc": "Walk the guest through the vehicle together — controls, features, emergency kit, and anything they need to know. No items to tick here; this is your guided, hands-free walkthrough.",
-    "phase2Label": "Audit",
+    "phase2Label": "Check the van",
     "phase2Desc": "Work through each checklist item below. Flag any damage, missing equipment, or issues before handing over the keys.",
     "auditVehicleDataTitle": "Vehicle Data",
     "auditVehicleDataDesc": "Record the current odometer reading, fuel level, and AdBlue level at the driver's door before starting the walkaround.",
     "distanceDriven": "Distance driven",
-    "auditEvidenceTitle": "Evidence",
+    "auditEvidenceTitle": "Photos",
     "auditEvidenceDesc": "Photograph the vehicle condition thoroughly — front, rear, sides, and interior. These photos are mandatory for every handover and must be completed before you can finish this checklist.",
     "evidenceRequiredBadge": "Mandatory",
     "evidenceRequiredHint": "At least one photo is required. No handover can be completed without evidence photos.",
@@ -2897,11 +2901,11 @@
     "unsavedFieldNote": "Note on \"{item}\"",
     "unsavedLogEntry": "Completed with {count, plural, one {# unsaved change} other {# unsaved changes}}: {fields}",
     "evidenceNoPhotos": "No photos added yet",
-    "auditChecklistTitle": "Checklist Actions",
+    "auditChecklistTitle": "Checks",
     "auditChecklistDesc": "Work through each section carefully. Use the flag button only for newly discovered issues or damage. All fields and steps on this page must be completed before handover.",
     "phase3Label": "Office",
     "phase3Desc": "Finalise the paperwork: sign the rental contract, verify ID, collect the security deposit, and hand over the keys. No digital steps required here.",
-    "officeConfirmationsTitle": "Office confirmations",
+    "officeConfirmationsTitle": "Paperwork",
     "officeContractSigned": "Rental contract signed",
     "officeIdVerified": "ID verified",
     "officeDepositCollected": "Security deposit collected",
@@ -2940,7 +2944,7 @@
     "returnVehicleDataDesc": "Record the return odometer and vehicle levels.",
     "returnEvidenceTitle": "Photo evidence",
     "returnEvidenceDesc": "Capture general condition photos and any new damage found on return.",
-    "returnChecklistActionsTitle": "Checklist actions",
+    "returnChecklistActionsTitle": "Checks",
     "returnChecklistActionsDesc": "Complete all required return checks before closing the rental.",
     "returnCloseOutTitle": "Return close-out",
     "returnCloseOutDesc": "Confirm keys, documents, and contract close-out items.",
@@ -3238,7 +3242,8 @@
         "family": "Friends, family & staff: their bookings are special arrangements.",
         "checkNames": "Names split automatically into first name and surname that may be wrong: no surname, or four or more words. Tap ✎ to fix."
       },
-      "checkNames": "Check names"
+      "checkNames": "Check names",
+      "tidy": "Tidy list"
     },
     "group": {
       "start": "Group clients",
@@ -3252,7 +3257,8 @@
       "unblock": "Unblock",
       "done": "{n, plural, one {# client updated.} other {# clients updated.}}",
       "error": "Something went wrong. Nothing changed; try again."
-    }
+    },
+    "moreMenu": "More actions"
   },
   "staffCustomerDetail": {
     "notFound": "Customer not found.",
@@ -4370,7 +4376,8 @@
       "saved": "Saved.",
       "saveFailed": "Could not save. Try again."
     },
-    "actionsTitle": "Accept or decline this request"
+    "actionsTitle": "Accept or decline this request",
+    "settingsTitle": "Request settings"
   },
   "staffNotifications": {
     "back": "Back",
@@ -7525,7 +7532,7 @@
           "more": "Tick clients, write one e-mail (with a picture if you like) and CamperFlow sends it to each of them."
         },
         "import": {
-          "tip": "Import clients from a spreadsheet.",
+          "tip": "Import clients from a spreadsheet (⋯).",
           "more": "Bring your old client list in once; duplicates are matched by e-mail and phone."
         }
       },

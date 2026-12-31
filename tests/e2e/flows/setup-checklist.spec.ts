@@ -35,6 +35,10 @@ test('managers see the getting-started card with the Setup guide\'s own list and
   await expect(card).toHaveAttribute('data-done', doneN ?? '');
   await expect(card).toHaveAttribute('data-total', totalN ?? '');
   await expect(card).toHaveAttribute('data-todo', String(todo.length));
+  // Quick tidy (2026-12-31): one line until tapped; the steps are inside.
+  await expect(card.getByTestId('setup-summary')).toBeVisible();
+  await expect(card.getByTestId('setup-step-' + todo[0])).toBeHidden();
+  await card.getByTestId('setup-summary').click();
   const shown = todo.slice(0, 3);
   await expect(card.locator('[data-testid^="setup-step-"]')).toHaveCount(shown.length);
   for (const k of shown) {
@@ -56,6 +60,7 @@ test('"Hide" removes the card and it stays hidden after a reload', async ({ page
   await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
   test.skip((await card.count()) === 0, 'nothing left in the setup guide, so the card is not shown');
   await expect(card).toBeVisible();
+  await card.getByTestId('setup-summary').click();
   await card.getByTestId('setup-hide').click();
   await expect(card).toHaveCount(0);
   await page.reload();

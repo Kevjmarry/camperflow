@@ -46,7 +46,7 @@ test('handover and return show "No deposit" for a free stay; asking for the depo
   test.skip(!manager, 'the e2e login is not a manager');
   await page.goto(`/${LOCALE}/staff/checklists/${tb!.handoverId}`);
   await expect(page.getByTestId('handover-no-deposit')).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText('Office confirmations', { exact: true })).toBeVisible();
+  await expect(page.getByText('Paperwork', { exact: true })).toBeVisible();
 
   await page.goto(`/${LOCALE}/staff/checklists/${tb!.returnId}`);
   await expect(page.getByTestId('return-no-deposit')).toBeVisible({ timeout: 60_000 });
@@ -54,7 +54,7 @@ test('handover and return show "No deposit" for a free stay; asking for the depo
   const u = await db.from('bookings').update({ free_stay_deposit: true }).eq('id', tb!.bookingId).eq('company_id', DEMO_COMPANY_ID);
   expect(u.error).toBeNull();
   await page.goto(`/${LOCALE}/staff/checklists/${tb!.handoverId}`);
-  await expect(page.getByText('Office confirmations', { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Paperwork', { exact: true })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('handover-no-deposit')).toHaveCount(0);
   await page.goto(`/${LOCALE}/staff/checklists/${tb!.returnId}`);
   await expect(page.getByText('Deposit status', { exact: true })).toBeVisible({ timeout: 60_000 });
