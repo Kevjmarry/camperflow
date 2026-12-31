@@ -323,9 +323,9 @@
       "completed": "Dokončeno"
     },
     "issues": {
-      "title": "Označení v kontrolních seznamech",
+      "title": "Problémy",
       "loading": "Načítání…",
-      "empty": "Žádná označení v kontrolních seznamech",
+      "empty": "Žádné otevřené problémy",
       "fallbackTitle": "Označení v kontrolním seznamu",
       "blocking": "Blokující",
       "attention": "Pozornost",
@@ -378,7 +378,26 @@
       "none": "Zatím žádný odkaz pro export. Admin ho může vytvořit.",
       "error": "Uložení se nezdařilo. Zkuste to znovu."
     },
-    "plateToFollow": "SPZ bude doplněna"
+    "plateToFollow": "SPZ bude doplněna",
+    "attention": {
+      "title": "Potřebuje pozornost",
+      "none": "U této dodávky není nic k vyřízení.",
+      "problems": "{n, plural, one {# otevřený problém} few {# otevřené problémy} other {# otevřených problémů}}",
+      "documents": "{n, plural, one {# doklad nebo servis na řadě} few {# doklady nebo servisy na řadě} other {# dokladů nebo servisů na řadě}}",
+      "reportProblem": "Nahlásit problém",
+      "closeDates": "Zavřít termín",
+      "problemTitle": "Co je špatně?",
+      "problemDetails": "Podrobnosti (nepovinné)",
+      "problemBlocking": "Dodávku nelze pronajmout, dokud se to neopraví",
+      "save": "Uložit",
+      "problemSaved": "Problém uložen.",
+      "problemFailed": "Problém se nepodařilo uložit. Zkuste to znovu.",
+      "closeFrom": "Od",
+      "closeTo": "Do",
+      "closeSaved": "Termín zavřen.",
+      "closeFailed": "Termín se nepodařilo zavřít. Zkuste to znovu."
+    },
+    "specsFold": "Údaje o dodávce"
   },
   "bookings": {
     "backToDashboardArrow": "Zpět na přehled",
@@ -618,7 +637,8 @@
       "guestMessages": "Zprávy pro hosty",
       "checklistsShort": "Stav",
       "groupDaily": "Každý den",
-      "groupSetup": "Nastavení"
+      "groupSetup": "Nastavení",
+      "vouchers": "Poukázky"
     },
     "operations": {
       "showMore": "Zobrazit dalších {count}",
@@ -1133,7 +1153,8 @@
         },
         "vehicle": {
           "unassigned": "Nepřiřazeno",
-          "helper": "Lze přiřadit později"
+          "helper": "Lze přiřadit později",
+          "bookedGroup": "V tomto termínu obsazené"
         },
         "statusOptions": {
           "pending": "Čekající",
@@ -1175,7 +1196,9 @@
           "fee": "Cena za jednosměrnou cestu pro tuto dvojici: {fee}. Připočte se k ceně rezervace.",
           "feeWithAgreed": "Cena za jednosměrnou cestu pro tuto dvojici: {fee}. Dohodnutá cena je celková částka, poplatek se k ní nepřipočítá."
         },
-        "requestHoldWarning": "Na tyto termíny a toto vozidlo čeká žádost o rezervaci od {name}. Pokud přes ni vytvoříte rezervaci, žádost už nepůjde schválit."
+        "requestHoldWarning": "Na tyto termíny a toto vozidlo čeká žádost o rezervaci od {name}. Pokud přes ni vytvoříte rezervaci, žádost už nepůjde schválit.",
+        "blockDates": "Blokovat termín (bez hosta)",
+        "blockDatesHelper": "Dodávka bude v těchto dnech nedostupná, bez údajů o hostovi."
       }
     },
     "vehicles": {
@@ -3274,7 +3297,14 @@
       "code": "Slevový kód (nepovinné)",
       "codeNone": "Bez kódu",
       "codeHint": "Zobrazí se v e-mailu jako zvýrazněný rámeček se slevou a datem platnosti.",
-      "codesNone": "Zatím žádné aktivní kódy: vytvořte je v Ceník → Slevy."
+      "codesNone": "Zatím žádné aktivní kódy: vytvořte je v Ceník → Slevy.",
+      "reach": "Dostane {n} · {m} vynecháno",
+      "presets": "Rychlý výběr:",
+      "preset": {
+        "pastGuests": "Bývalí hosté",
+        "returning": "Přišli 2+ krát",
+        "everyone": "Všichni"
+      }
     },
     "importButton": "Importovat klienty",
     "edit": {
@@ -6101,9 +6131,12 @@
       "conversionName": "Název konverze Google Ads",
       "google": "Konverze Google Ads (CSV)",
       "bookings": "Potvrzené rezervace (CSV)",
-      "googleHelp": "Soubor pro Google Ads obsahuje rezervace potvrzené z žádostí z widgetu za posledních 90 dní, které přišly z kliknutí na reklamu Google. V Google Ads ho nahrajte v části Cíle → Konverze → Nahrávání. Název konverze se musí přesně shodovat s vaší konverzní akcí. Soubor rezervací pokrývá období výše.",
+      "googleHelp": "Obsahuje rezervace potvrzené z žádostí z widgetu za posledních 90 dní, které přišly z kliknutí na reklamu Google. V Google Ads jej nahrajte v části Cíle → Konverze → Nahrávání. Název konverze se musí přesně shodovat s vaší konverzní akcí.",
       "done": "{n, plural, =0 {Žádné řádky k exportu: soubor obsahuje jen záhlaví.} one {Exportován # řádek.} few {Exportovány # řádky.} other {Exportováno # řádků.}}",
-      "failed": "Soubor se nepodařilo vytvořit. Zkuste to znovu."
+      "failed": "Soubor se nepodařilo vytvořit. Zkuste to znovu.",
+      "googleTitle": "Soubor konverzí Google Ads",
+      "googleMoved": "Soubor konverzí Google Ads je nyní v nastavení widgetu.",
+      "googleMovedLink": "Otevřít"
     },
     "tabs": {
       "label": "Přehled",
@@ -6147,6 +6180,22 @@
         "expired": "Vypršelé",
         "cancelled": "Zrušené"
       }
+    },
+    "moneyToDo": {
+      "title": "Peníze k vyřízení",
+      "loading": "Načítám…",
+      "none": "Nic k vyřízení: žádné platby po splatnosti, faktury ani vrácení.",
+      "late": "{n, plural, one {# platba po splatnosti} few {# platby po splatnosti} other {# plateb po splatnosti}}",
+      "invoice": "{n, plural, one {# daňová faktura k odeslání} few {# daňové faktury k odeslání} other {# daňových faktur k odeslání}}",
+      "refund": "{n, plural, one {# částka k vrácení} few {# částky k vrácení} other {# částek k vrácení}}"
+    },
+    "jump": {
+      "label": "Přehledy",
+      "money": "Peníze k vyřízení",
+      "earnings": "Výdělky",
+      "occupancy": "Obsazenost",
+      "payments": "Platby",
+      "vouchers": "Poukázky"
     }
   },
   "webmasterLink": {
@@ -8553,6 +8602,10 @@
       "requestHold": {
         "title": "Doba držení žádosti",
         "words": "držet termíny vypršení žádost"
+      },
+      "googleAdsExport": {
+        "title": "Soubor konverzí Google Ads",
+        "words": "google ads konverze nahrát export csv reklama"
       }
     },
     "label": "Hledat"
@@ -8945,5 +8998,25 @@
   },
   "copyright": {
     "notice": "© {year} Kevin Marry. Všechna práva vyhrazena."
+  },
+  "staffCheckDates": {
+    "title": "Zkontrolovat termín",
+    "hint": "volné dodávky a ceny",
+    "from": "Převzetí",
+    "to": "Vrácení",
+    "badDates": "Vrácení musí být po převzetí.",
+    "loading": "Kontroluji…",
+    "count": "Volné: {free} z {all} dodávek",
+    "minStay": "Minimálně {n} nocí",
+    "noPrice": "Cena není nastavena",
+    "use": "Použít",
+    "book": "Rezervovat",
+    "taken": "Nejsou volné: {vans}",
+    "closed": "zavřeno",
+    "booked": "obsazeno"
+  },
+  "staffVouchersPage": {
+    "title": "Dárkové poukázky",
+    "subtitle": "Prodávejte a sledujte dárkové poukázky a podívejte se, co je ještě otevřené."
   }
 }

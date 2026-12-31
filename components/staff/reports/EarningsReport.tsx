@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { useCanManage } from '@/components/staff/useCanManage'
 import { loadEarnings, type Earnings, type EarningRow } from '@/lib/finance/bookingTotal'
-import { bookingsCsv, googleAdsCsv, googleAdsRows } from '@/lib/finance/conversionExport'
+import { bookingsCsv } from '@/lib/finance/conversionExport'
 import RequestsReport from '@/components/staff/reports/RequestsReport'
 import AddonLocked from '@/components/staff/billing/AddonLocked'
 import { hint } from '@/lib/ui/hint'
@@ -28,10 +28,10 @@ const num: React.CSSProperties = { ...td, textAlign: 'right', fontVariantNumeric
 
 type Period = { kind: 'year'; year: number } | { kind: 'custom'; from: string; to: string }
 
-const CONV_NAME_KEY = 'camperflow_conversion_name'
+export const CONV_NAME_KEY = 'camperflow_conversion_name'
 
 /** Saves a CSV in the browser. bom: for Excel (the bookings file); never for Google's file. */
-function downloadCsv(name: string, text: string, bom: boolean) {
+export function downloadCsv(name: string, text: string, bom: boolean) {
   const blob = new Blob([bom ? '\ufeff' + text : text], { type: 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -79,9 +79,6 @@ export default function EarningsReport({ today }: { today?: string } = {}) {
   // Exports (widget analytics step 3): online_booking add-on; the conversion name is remembered here.
   const [companyId, setCompanyId] = useState<string | null>(null)
   const [hasAddon, setHasAddon] = useState(false)
-  const [convName, setConvName] = useState(() =>
-    (typeof window !== 'undefined' && window.localStorage.getItem(CONV_NAME_KEY)) || 'Confirmed booking')
-  const [exporting, setExporting] = useState(false)
   const [exportMsg, setExportMsg] = useState<string | null>(null)
   // Step 4: Requests & sources tab (online_booking add-on), same period as the earnings.
   const [tab, setTab] = useState<'earnings' | 'requests'>('earnings')
@@ -119,26 +116,6 @@ export default function EarningsReport({ today }: { today?: string } = {}) {
   const monthLabel = (key: string, style: 'short' | 'long' = 'short') =>
     new Date(`${key}-15T12:00:00Z`).toLocaleDateString(lang, { month: style, ...(style === 'long' ? { year: 'numeric' } : {}), timeZone: 'UTC' })
 
-  // Google Ads: bookings confirmed from widget requests in the last 90 days that carry a Google click id.
-  const exportGoogle = async () => {
-    if (!companyId || !data) return
-    setExporting(true); setExportMsg(null)
-    try {
-      window.localStorage.setItem(CONV_NAME_KEY, convName.trim() || 'Confirmed booking')
-      const since = new Date(Date.parse(data.now) - 90 * 86_400_000).toISOString()
-      const { data: reqs } = await supabase.from('booking_requests').select('booking_id')
-        .eq('company_id', companyId).eq('status', 'confirmed').gte('created_at', since)
-        .not('booking_id', 'is', null).not('attribution', 'is', null).limit(1000)
-      const ids = ((reqs ?? []) as { booking_id: string }[]).map((r) => r.booking_id)
-      const loaded = ids.length ? await loadEarnings(supabase, companyId, '', '', ids) : { ...data, rows: [] }
-      // A booking cancelled after it was confirmed is no conversion.
-      const e = { ...loaded, rows: loaded.rows.filter((r) => r.status !== 'cancelled') }
-      const n = googleAdsRows(e.rows, data.now).length
-      downloadCsv(`google-ads-conversions-${data.today}.csv`, googleAdsCsv(e.rows, { conversionName: convName, timeZone: data.timeZone, currency: data.currency, now: data.now }), false)
-      setExportMsg(t('export.done', { n }))
-    } catch { setExportMsg(t('export.failed')) }
-    setExporting(false)
-  }
   const exportBookings = () => {
     if (!data || !fresh) return
     downloadCsv(`confirmed-bookings-${range.from}-${range.to}.csv`, bookingsCsv(data.rows, { vehicles: data.vehicles, currency: data.currency, timeZone: data.timeZone }), true)
@@ -350,19 +327,14 @@ export default function EarningsReport({ today }: { today?: string } = {}) {
               <h2 style={{ margin: 0, fontSize: 17 }}>{t('export.title')}</h2>
               <p style={muted}>{t('export.help')}</p>
               <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'flex-end' }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 13 }}>
-                  {t('export.conversionName')}
-                  <input className="input" value={convName} maxLength={100} data-testid="reports-conversion-name"
-                    onChange={(e) => setConvName(e.target.value)} style={{ width: 220 }} />
-                </label>
-                <button type="button" className="btn btn-primary" disabled={exporting} data-testid="reports-export-google" {...hint(tHint('exportGoogleAds'))} onClick={() => void exportGoogle()}>
-                  {t('export.google')}
-                </button>
-                <button type="button" className="btn" disabled={exporting || !fresh} data-testid="reports-export-bookings" {...hint(tHint('exportBookings'))} onClick={exportBookings}>
+                <button type="button" className="btn" disabled={!fresh} data-testid="reports-export-bookings" {...hint(tHint('exportBookings'))} onClick={exportBookings}>
                   {t('export.bookings')}
                 </button>
               </div>
-              <p style={muted}>{t('export.googleHelp')}</p>
+              {/* Usability PR 5: the Google Ads file moved to the widget settings (set up once). */}
+              <p style={muted} data-testid="reports-google-moved">
+                {t('export.googleMoved')} <a href={`/${lang}/staff/addons#google-ads-export`} style={{ color: 'rgb(var(--brand))' }}>{t('export.googleMovedLink')}</a>
+              </p>
               {exportMsg && <p role="status" style={muted} data-testid="reports-export-msg">{exportMsg}</p>}
             </section>
           )}

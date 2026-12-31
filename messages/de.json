@@ -323,9 +323,9 @@
       "completed": "Abgeschlossen"
     },
     "issues": {
-      "title": "Checklisten-Markierungen",
+      "title": "Probleme",
       "loading": "Wird geladen…",
-      "empty": "Keine Checklisten-Markierungen",
+      "empty": "Keine offenen Probleme",
       "fallbackTitle": "Checklisten-Markierung",
       "blocking": "Blockierend",
       "attention": "Achtung",
@@ -378,7 +378,26 @@
       "none": "Noch kein Export-Link. Ein Admin kann einen erstellen.",
       "error": "Speichern fehlgeschlagen. Bitte versuchen Sie es erneut."
     },
-    "plateToFollow": "Kennzeichen folgt"
+    "plateToFollow": "Kennzeichen folgt",
+    "attention": {
+      "title": "Zu erledigen",
+      "none": "Bei diesem Camper ist nichts zu tun.",
+      "problems": "{n, plural, one {# offenes Problem} other {# offene Probleme}}",
+      "documents": "{n, plural, one {# Dokument oder Service fällig} other {# Dokumente oder Services fällig}}",
+      "reportProblem": "Problem melden",
+      "closeDates": "Termin schließen",
+      "problemTitle": "Was ist kaputt?",
+      "problemDetails": "Details (optional)",
+      "problemBlocking": "Der Camper kann erst nach der Reparatur vermietet werden",
+      "save": "Speichern",
+      "problemSaved": "Problem gespeichert.",
+      "problemFailed": "Das Problem konnte nicht gespeichert werden. Bitte erneut versuchen.",
+      "closeFrom": "Von",
+      "closeTo": "Bis",
+      "closeSaved": "Termin geschlossen.",
+      "closeFailed": "Der Termin konnte nicht geschlossen werden. Bitte erneut versuchen."
+    },
+    "specsFold": "Camper-Daten"
   },
   "bookings": {
     "backToDashboardArrow": "Zurück zum Dashboard",
@@ -618,7 +637,8 @@
       "guestMessages": "Gästenachrichten",
       "checklistsShort": "Zustand",
       "groupDaily": "Täglich",
-      "groupSetup": "Einrichtung"
+      "groupSetup": "Einrichtung",
+      "vouchers": "Gutscheine"
     },
     "operations": {
       "showMore": "{count} weitere anzeigen",
@@ -1133,7 +1153,8 @@
         },
         "vehicle": {
           "unassigned": "Nicht zugewiesen",
-          "helper": "Kann später zugewiesen werden"
+          "helper": "Kann später zugewiesen werden",
+          "bookedGroup": "In diesem Zeitraum gebucht"
         },
         "statusOptions": {
           "pending": "Ausstehend",
@@ -1175,7 +1196,9 @@
           "fee": "Einwegpreis für dieses Paar: {fee}. Er wird zum Buchungsbetrag addiert.",
           "feeWithAgreed": "Einwegpreis für dieses Paar: {fee}. Der vereinbarte Preis ist der Gesamtbetrag, daher wird die Gebühr nicht zusätzlich addiert."
         },
-        "requestHoldWarning": "Für diese Daten und dieses Fahrzeug wartet eine Buchungsanfrage von {name}. Wenn Sie darüber buchen, kann diese Anfrage nicht mehr bestätigt werden."
+        "requestHoldWarning": "Für diese Daten und dieses Fahrzeug wartet eine Buchungsanfrage von {name}. Wenn Sie darüber buchen, kann diese Anfrage nicht mehr bestätigt werden.",
+        "blockDates": "Termin sperren (ohne Gast)",
+        "blockDatesHelper": "Der Camper ist an diesen Tagen nicht verfügbar, ohne Gastdaten."
       }
     },
     "vehicles": {
@@ -3274,7 +3297,14 @@
       "code": "Rabattcode (optional)",
       "codeNone": "Kein Code",
       "codeHint": "Wird in der E-Mail als hervorgehobenes Feld mit Rabatt und Ablaufdatum angezeigt.",
-      "codesNone": "Noch keine aktiven Codes: Legen Sie einen unter Preise → Rabatte an."
+      "codesNone": "Noch keine aktiven Codes: Legen Sie einen unter Preise → Rabatte an.",
+      "reach": "Geht an {n} · {m} übersprungen",
+      "presets": "Schnellauswahl:",
+      "preset": {
+        "pastGuests": "Frühere Gäste",
+        "returning": "2+ Mal da",
+        "everyone": "Alle"
+      }
     },
     "importButton": "Kunden importieren",
     "edit": {
@@ -6101,9 +6131,12 @@
       "conversionName": "Name der Google-Ads-Conversion",
       "google": "Google-Ads-Conversions (CSV)",
       "bookings": "Bestätigte Buchungen (CSV)",
-      "googleHelp": "Die Google-Ads-Datei enthält Buchungen aus Widget-Anfragen der letzten 90 Tage, die über einen Google-Anzeigenklick kamen. Laden Sie sie in Google Ads unter Ziele → Conversions → Uploads hoch. Der Conversion-Name muss genau Ihrer Conversion-Aktion entsprechen. Die Buchungsdatei umfasst den Zeitraum oben.",
+      "googleHelp": "Enthält Buchungen aus Widget-Anfragen der letzten 90 Tage, die von einem Klick auf eine Google-Anzeige kamen. Laden Sie sie in Google Ads unter Zielvorhaben → Conversions → Uploads hoch. Der Conversion-Name muss genau mit Ihrer Conversion-Aktion übereinstimmen.",
       "done": "{n, plural, =0 {Keine Zeilen zum Exportieren: Die Datei enthält nur die Überschriften.} one {# Zeile exportiert.} other {# Zeilen exportiert.}}",
-      "failed": "Die Datei konnte nicht erstellt werden. Bitte erneut versuchen."
+      "failed": "Die Datei konnte nicht erstellt werden. Bitte erneut versuchen.",
+      "googleTitle": "Google-Ads-Conversion-Datei",
+      "googleMoved": "Die Google-Ads-Conversion-Datei ist jetzt in den Widget-Einstellungen.",
+      "googleMovedLink": "Öffnen"
     },
     "tabs": {
       "label": "Bericht",
@@ -6147,6 +6180,22 @@
         "expired": "Abgelaufen",
         "cancelled": "Storniert"
       }
+    },
+    "moneyToDo": {
+      "title": "Offene Geldaufgaben",
+      "loading": "Wird geladen…",
+      "none": "Nichts zu tun: keine überfälligen Zahlungen, Rechnungen oder Erstattungen.",
+      "late": "{n, plural, one {# überfällige Zahlung} other {# überfällige Zahlungen}}",
+      "invoice": "{n, plural, one {# Steuerrechnung zu senden} other {# Steuerrechnungen zu senden}}",
+      "refund": "{n, plural, one {# Erstattung offen} other {# Erstattungen offen}}"
+    },
+    "jump": {
+      "label": "Berichte",
+      "money": "Geldaufgaben",
+      "earnings": "Einnahmen",
+      "occupancy": "Auslastung",
+      "payments": "Zahlungen",
+      "vouchers": "Gutscheine"
     }
   },
   "webmasterLink": {
@@ -8553,6 +8602,10 @@
       "requestHold": {
         "title": "Reservierungsdauer der Anfrage",
         "words": "Daten halten Ablauf Anfrage"
+      },
+      "googleAdsExport": {
+        "title": "Google-Ads-Conversion-Datei",
+        "words": "google ads conversions hochladen export csv anzeige"
       }
     },
     "label": "Suchen"
@@ -8945,5 +8998,25 @@
   },
   "copyright": {
     "notice": "© {year} Kevin Marry. Alle Rechte vorbehalten."
+  },
+  "staffCheckDates": {
+    "title": "Termin prüfen",
+    "hint": "freie Camper und Preise",
+    "from": "Abholung",
+    "to": "Rückgabe",
+    "badDates": "Die Rückgabe muss nach der Abholung liegen.",
+    "loading": "Prüfe…",
+    "count": "{free} von {all} Campern frei",
+    "minStay": "Mindestens {n} Nächte",
+    "noPrice": "Kein Preis festgelegt",
+    "use": "Übernehmen",
+    "book": "Buchen",
+    "taken": "Nicht frei: {vans}",
+    "closed": "geschlossen",
+    "booked": "gebucht"
+  },
+  "staffVouchersPage": {
+    "title": "Geschenkgutscheine",
+    "subtitle": "Geschenkgutscheine verkaufen und verfolgen und sehen, was noch offen ist."
   }
 }

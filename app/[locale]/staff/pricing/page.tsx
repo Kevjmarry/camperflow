@@ -14,7 +14,6 @@ import RebookDiscountSettings from "@/components/staff/RebookDiscountSettings";
 import DiscountsSection from "@/components/staff/DiscountsSection";
 import DiscountStackSettings from "@/components/staff/DiscountStackSettings";
 import CancellationScaleSettings from "@/components/staff/CancellationScaleSettings";
-import VouchersSection from "@/components/staff/VouchersSection";
 import ExtrasCatalogSection from "./ExtrasCatalogSection";
 import FoundListPanel from "@/components/staff/setup/FoundListPanel";
 import StarterItemsPicker from "@/components/staff/pricing/StarterItemsPicker";
@@ -53,17 +52,16 @@ const cellKey = (vehicleId: string, seasonId: string | null) => `${vehicleId}:${
 // Density audit: three tabs, chosen by the address hash so links (and the setup checklist) land
 // on the right one. #extras… / #fees / #charges / #packages / #mileage / #found-extras → extras,
 // #rules / #pricing-general → rules, #found-prices → prices, #discounts / #rebook → discounts (migration 172), #prices / #vehicle-prices → prices,
-// #vouchers → vouchers (migration 181),
+// #vouchers → the Vouchers page (usability PR 5: vouchers have their own page now),
 // anything else → seasons (first tab).
-type PricingTab = "seasons" | "prices" | "extras" | "discounts" | "vouchers" | "rules";
-const PRICING_TABS: PricingTab[] = ["seasons", "prices", "extras", "discounts", "vouchers", "rules"];
+type PricingTab = "seasons" | "prices" | "extras" | "discounts" | "rules";
+const PRICING_TABS: PricingTab[] = ["seasons", "prices", "extras", "discounts", "rules"];
 function tabFromHash(hash: string): PricingTab {
   const h = hash.replace(/^#/, "");
   // "found-*" = the "Found in your documents" boxes (links from Your documents and the setup guide).
   if (/^(extras|fees|charges|packages|found-extras|deposit-km|mileage)/.test(h)) return "extras";
   if (/^found-prices/.test(h)) return "prices";
   if (/^(discounts|discount-stack|rebook)/.test(h)) return "discounts";
-  if (/^vouchers/.test(h)) return "vouchers";
   if (/^(rules|pricing-general|cancellation)/.test(h)) return "rules";
   if (/^(prices|vehicle-prices)/.test(h)) return "prices";
   return "seasons";
@@ -110,11 +108,16 @@ export default function PricingPage() {
   const [seasonMsg, setSeasonMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [tab, setTab] = useState<PricingTab>(() => (typeof window === "undefined" ? "seasons" : tabFromHash(window.location.hash)));
   useEffect(() => {
-    const onHash = () => setTab(tabFromHash(window.location.hash));
+    const onHash = () => {
+      // Old links (e-mails, bookmarks) to #vouchers… open the Vouchers page.
+      if (/^#vouchers/.test(window.location.hash)) { router.replace(`/${locale}/staff/vouchers${window.location.hash}`); return; }
+      setTab(tabFromHash(window.location.hash));
+    };
     // An in-app link (settings search) sets the #hash only after the first render: read it again.
     if (window.location.hash) onHash();
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const openTab = (k: PricingTab) => {
     setTab(k);
@@ -804,11 +807,6 @@ export default function PricingPage() {
               <DiscountStackSettings companyId={company.id} isAdmin={isAdmin} />
               <RebookDiscountSettings companyId={company.id} isAdmin={isAdmin} />
             </>)}
-
-            {/* ── Gift vouchers (migration 181) ── */}
-            {tab === "vouchers" && company?.id && (
-              <VouchersSection companyId={company.id} isAdmin={isAdmin} currency={currency} onlineBooking={onlineBooking !== false} />
-            )}
 
           </div>
         </div>

@@ -60,7 +60,9 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
   { id: 'discounts', path: '/pricing', hash: 'discounts-section', kind: 'setting', manager: true, where: ['staff.nav.pricing', 'staffPricing.tabs.discounts'], en: 'discounts discount code promo long stay early booking last minute' },
   { id: 'discountStack', path: '/pricing', hash: 'discount-stack', kind: 'setting', manager: true, where: ['staff.nav.pricing', 'staffPricing.tabs.discounts'], en: 'discount stacking combine discounts best one' },
   { id: 'rebook', path: '/pricing', hash: 'rebook-settings', kind: 'setting', manager: true, where: ['staff.nav.pricing', 'staffPricing.tabs.discounts'], en: 'rebook discount returning guest loyalty discount' },
-  { id: 'vouchers', path: '/pricing', hash: 'vouchers-settings', kind: 'setting', manager: true, where: ['staff.nav.pricing', 'staffPricing.tabs.vouchers'], en: 'gift vouchers voucher gift card present' },
+  // Usability PR 5: vouchers have their own page; the Google Ads file sits with the widget settings.
+  { id: 'vouchers', path: '/vouchers', hash: 'vouchers-settings', kind: 'setting', manager: true, where: ['staff.nav.vouchers'], en: 'gift vouchers voucher gift card present' },
+  { id: 'googleAdsExport', path: '/addons', hash: 'google-ads-export', kind: 'setting', manager: true, where: ['staff.nav.addons'], en: 'google ads conversions export upload csv click id gclid' },
   { id: 'pricingGeneral', path: '/pricing', hash: 'pricing-general', kind: 'setting', manager: true, where: ['staff.nav.pricing', 'staffPricing.tabs.rules'], en: 'currency and showing prices currency eur czk pln show prices' },
   { id: 'cancellation', path: '/pricing', hash: 'cancellation', kind: 'setting', manager: true, where: ['staff.nav.pricing', 'staffPricing.tabs.rules'], en: 'cancellation fees cancel refund storno' },
   { id: 'guestContacts', path: '/guest-content', hash: 'contacts', kind: 'setting', manager: true, where: ['staff.nav.guestContent', 'staffGuestContent.tabs.contacts'], en: 'guest contacts and emergency phone whatsapp emergency number' },

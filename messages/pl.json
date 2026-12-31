@@ -323,9 +323,9 @@
       "completed": "Ukończono"
     },
     "issues": {
-      "title": "Oznaczenia z list kontrolnych",
+      "title": "Problemy",
       "loading": "Ładowanie…",
-      "empty": "Brak oznaczeń z list kontrolnych",
+      "empty": "Brak otwartych problemów",
       "fallbackTitle": "Oznaczenie z listy kontrolnej",
       "blocking": "Blokujące",
       "attention": "Wymaga uwagi",
@@ -378,7 +378,26 @@
       "none": "Brak linku eksportu. Administrator może go utworzyć.",
       "error": "Nie udało się zapisać. Spróbuj ponownie."
     },
-    "plateToFollow": "Numer wkrótce"
+    "plateToFollow": "Numer wkrótce",
+    "attention": {
+      "title": "Wymaga uwagi",
+      "none": "Przy tym kamperze nie ma nic do zrobienia.",
+      "problems": "{n, plural, one {# otwarty problem} few {# otwarte problemy} many {# otwartych problemów} other {# otwartego problemu}}",
+      "documents": "{n, plural, one {# dokument lub serwis do zrobienia} few {# dokumenty lub serwisy do zrobienia} many {# dokumentów lub serwisów do zrobienia} other {# dokumentu lub serwisu do zrobienia}}",
+      "reportProblem": "Zgłoś problem",
+      "closeDates": "Zamknij termin",
+      "problemTitle": "Co jest nie tak?",
+      "problemDetails": "Szczegóły (opcjonalnie)",
+      "problemBlocking": "Kampera nie można wynająć, dopóki nie zostanie naprawiony",
+      "save": "Zapisz",
+      "problemSaved": "Problem zapisany.",
+      "problemFailed": "Nie udało się zapisać problemu. Spróbuj ponownie.",
+      "closeFrom": "Od",
+      "closeTo": "Do",
+      "closeSaved": "Termin zamknięty.",
+      "closeFailed": "Nie udało się zamknąć terminu. Spróbuj ponownie."
+    },
+    "specsFold": "Dane kampera"
   },
   "bookings": {
     "backToDashboardArrow": "Powrót do panelu",
@@ -618,7 +637,8 @@
       "guestMessages": "Wiadomości dla gości",
       "checklistsShort": "Stan",
       "groupDaily": "Na co dzień",
-      "groupSetup": "Konfiguracja"
+      "groupSetup": "Konfiguracja",
+      "vouchers": "Vouchery"
     },
     "operations": {
       "showMore": "Pokaż {count} więcej",
@@ -1133,7 +1153,8 @@
         },
         "vehicle": {
           "unassigned": "Nieprzypisany",
-          "helper": "Można przypisać później"
+          "helper": "Można przypisać później",
+          "bookedGroup": "Zajęte w tym terminie"
         },
         "statusOptions": {
           "pending": "Oczekująca",
@@ -1175,7 +1196,9 @@
           "fee": "Cena w jedną stronę dla tej pary: {fee}. Doliczana do kwoty rezerwacji.",
           "feeWithAgreed": "Cena w jedną stronę dla tej pary: {fee}. Uzgodniona cena to pełna kwota, więc opłata nie jest doliczana."
         },
-        "requestHoldWarning": "Na te daty i ten pojazd czeka prośba o rezerwację od {name}. Jeśli utworzysz rezerwację w tym terminie, tej prośby nie będzie można już zatwierdzić."
+        "requestHoldWarning": "Na te daty i ten pojazd czeka prośba o rezerwację od {name}. Jeśli utworzysz rezerwację w tym terminie, tej prośby nie będzie można już zatwierdzić.",
+        "blockDates": "Zablokuj termin (bez gościa)",
+        "blockDatesHelper": "Kamper będzie niedostępny w tych dniach, bez danych gościa."
       }
     },
     "vehicles": {
@@ -3274,7 +3297,14 @@
       "code": "Kod rabatowy (opcjonalnie)",
       "codeNone": "Bez kodu",
       "codeHint": "Wyświetlany w e-mailu jako wyróżnione pole z rabatem i datą ważności.",
-      "codesNone": "Brak aktywnych kodów: utwórz je w Cennik → Rabaty."
+      "codesNone": "Brak aktywnych kodów: utwórz je w Cennik → Rabaty.",
+      "reach": "Trafi do {n} · {m} pominiętych",
+      "presets": "Szybki wybór:",
+      "preset": {
+        "pastGuests": "Byli goście",
+        "returning": "Byli 2+ razy",
+        "everyone": "Wszyscy"
+      }
     },
     "importButton": "Importuj klientów",
     "edit": {
@@ -6101,9 +6131,12 @@
       "conversionName": "Nazwa konwersji Google Ads",
       "google": "Konwersje Google Ads (CSV)",
       "bookings": "Potwierdzone rezerwacje (CSV)",
-      "googleHelp": "Plik Google Ads zawiera rezerwacje potwierdzone z zapytań z widżetu z ostatnich 90 dni, które pochodziły z kliknięcia reklamy Google. W Google Ads prześlij go w sekcji Cele → Konwersje → Przesłane pliki. Nazwa konwersji musi dokładnie odpowiadać Twojemu działaniu konwersji. Plik rezerwacji obejmuje okres powyżej.",
+      "googleHelp": "Zawiera rezerwacje potwierdzone z zapytań z widżetu z ostatnich 90 dni, które przyszły z kliknięcia reklamy Google. W Google Ads prześlij go w sekcji Cele → Konwersje → Przesyłanie. Nazwa konwersji musi dokładnie odpowiadać Twojemu działaniu powodującemu konwersję.",
       "done": "{n, plural, =0 {Brak wierszy do eksportu: plik zawiera tylko nagłówki.} one {Wyeksportowano # wiersz.} few {Wyeksportowano # wiersze.} many {Wyeksportowano # wierszy.} other {Wyeksportowano # wierszy.}}",
-      "failed": "Nie udało się utworzyć pliku. Spróbuj ponownie."
+      "failed": "Nie udało się utworzyć pliku. Spróbuj ponownie.",
+      "googleTitle": "Plik konwersji Google Ads",
+      "googleMoved": "Plik konwersji Google Ads jest teraz w ustawieniach widżetu.",
+      "googleMovedLink": "Otwórz"
     },
     "tabs": {
       "label": "Raport",
@@ -6147,6 +6180,22 @@
         "expired": "Wygasłe",
         "cancelled": "Anulowane"
       }
+    },
+    "moneyToDo": {
+      "title": "Pieniądze do załatwienia",
+      "loading": "Ładowanie…",
+      "none": "Nic do zrobienia: brak zaległych płatności, faktur i zwrotów.",
+      "late": "{n, plural, one {# zaległa płatność} few {# zaległe płatności} many {# zaległych płatności} other {# zaległej płatności}}",
+      "invoice": "{n, plural, one {# faktura VAT do wysłania} few {# faktury VAT do wysłania} many {# faktur VAT do wysłania} other {# faktury VAT do wysłania}}",
+      "refund": "{n, plural, one {# zwrot do oddania} few {# zwroty do oddania} many {# zwrotów do oddania} other {# zwrotu do oddania}}"
+    },
+    "jump": {
+      "label": "Raporty",
+      "money": "Pieniądze do załatwienia",
+      "earnings": "Zarobki",
+      "occupancy": "Obłożenie",
+      "payments": "Płatności",
+      "vouchers": "Vouchery"
     }
   },
   "webmasterLink": {
@@ -8553,6 +8602,10 @@
       "requestHold": {
         "title": "Czas trzymania prośby",
         "words": "trzymaj terminy wygaśnięcie prośba"
+      },
+      "googleAdsExport": {
+        "title": "Plik konwersji Google Ads",
+        "words": "google ads konwersje prześlij eksport csv reklama"
       }
     },
     "label": "Szukaj"
@@ -8945,5 +8998,25 @@
   },
   "copyright": {
     "notice": "© {year} Kevin Marry. Wszelkie prawa zastrzeżone."
+  },
+  "staffCheckDates": {
+    "title": "Sprawdź termin",
+    "hint": "wolne kampery i ceny",
+    "from": "Odbiór",
+    "to": "Zwrot",
+    "badDates": "Zwrot musi być po odbiorze.",
+    "loading": "Sprawdzam…",
+    "count": "Wolne: {free} z {all} kamperów",
+    "minStay": "Minimum {n} nocy",
+    "noPrice": "Brak ustawionej ceny",
+    "use": "Użyj",
+    "book": "Zarezerwuj",
+    "taken": "Niedostępne: {vans}",
+    "closed": "zamknięty",
+    "booked": "zajęty"
+  },
+  "staffVouchersPage": {
+    "title": "Vouchery podarunkowe",
+    "subtitle": "Sprzedawaj i śledź vouchery podarunkowe oraz sprawdzaj, co jest jeszcze otwarte."
   }
 }

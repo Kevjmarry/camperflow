@@ -3,6 +3,7 @@
 import { useState, useEffect, FormEvent } from "react";
 import Link from "next/link";
 import WidgetEmbedBuilder from "@/components/staff/WidgetEmbedBuilder";
+import GoogleAdsExport from "@/components/staff/reports/GoogleAdsExport";
 import WebmasterLinkButton from "@/components/staff/WebmasterLinkButton";
 import WidgetRulesCard from "@/components/staff/WidgetRulesCard";
 import { useParams, useRouter } from "next/navigation";
@@ -470,6 +471,13 @@ export default function AddonsPage() {
                   {company?.id && onlineBookingEnabled && (
                     <div id="addons-booking-rules" style={{ marginLeft: "calc(16px + var(--space-3))", minWidth: 0 }}>
                       <WidgetRulesCard companyId={company.id} locale={locale} isAdmin={isAdmin} enabled={availabilityWidgetEnabled && bookingRequestsEnabled} />
+                    </div>
+                  )}
+
+                  {/* Usability PR 5: the Google Ads conversions file (moved here from Reports). */}
+                  {company?.id && onlineBookingEnabled && (
+                    <div id="google-ads-export" style={{ marginLeft: "calc(16px + var(--space-3))", minWidth: 0 }}>
+                      <GoogleAdsExport companyId={company.id} />
                     </div>
                   )}
 

@@ -323,9 +323,9 @@
       "completed": "Completed"
     },
     "issues": {
-      "title": "Checklist flags",
+      "title": "Problems",
       "loading": "Loading…",
-      "empty": "No checklist flags",
+      "empty": "No open problems",
       "fallbackTitle": "Checklist flag",
       "blocking": "Blocking",
       "attention": "Attention",
@@ -378,7 +378,26 @@
       "none": "No export link yet. An admin can create one.",
       "error": "Could not save. Please try again."
     },
-    "plateToFollow": "Plate to follow"
+    "plateToFollow": "Plate to follow",
+    "attention": {
+      "title": "Needs attention",
+      "none": "Nothing to do on this van.",
+      "problems": "{n, plural, one {# open problem} other {# open problems}}",
+      "documents": "{n, plural, one {# document or service due} other {# documents or services due}}",
+      "reportProblem": "Report a problem",
+      "closeDates": "Close dates",
+      "problemTitle": "What is wrong?",
+      "problemDetails": "Details (optional)",
+      "problemBlocking": "The van can't be rented until this is fixed",
+      "save": "Save",
+      "problemSaved": "Problem saved.",
+      "problemFailed": "Couldn't save the problem. Please try again.",
+      "closeFrom": "From",
+      "closeTo": "To",
+      "closeSaved": "Dates closed.",
+      "closeFailed": "Couldn't close the dates. Please try again."
+    },
+    "specsFold": "Van details"
   },
   "bookings": {
     "backToDashboardArrow": "Back to dashboard",
@@ -618,7 +637,8 @@
       "guestMessages": "Guest messages",
       "checklistsShort": "Condition",
       "groupDaily": "Daily",
-      "groupSetup": "Set-up"
+      "groupSetup": "Set-up",
+      "vouchers": "Vouchers"
     },
     "operations": {
       "missedHandovers": {
@@ -1133,7 +1153,8 @@
         },
         "vehicle": {
           "unassigned": "Unassigned",
-          "helper": "Can be assigned later"
+          "helper": "Can be assigned later",
+          "bookedGroup": "Booked on these dates"
         },
         "statusOptions": {
           "pending": "Pending",
@@ -1175,7 +1196,9 @@
           "fee": "One-way price for this pair: {fee}. It is added to the booking total.",
           "feeWithAgreed": "One-way price for this pair: {fee}. The agreed price is the full amount, so the fee is not added on top."
         },
-        "requestHoldWarning": "A booking request from {name} is waiting for these dates on this van. If you book over it, that request can no longer be approved."
+        "requestHoldWarning": "A booking request from {name} is waiting for these dates on this van. If you book over it, that request can no longer be approved.",
+        "blockDates": "Block dates (no guest)",
+        "blockDatesHelper": "Keeps the van off the calendar for these dates, with no guest details."
       }
     },
     "vehicles": {
@@ -3274,7 +3297,14 @@
       "code": "Discount code (optional)",
       "codeNone": "No code",
       "codeHint": "Shown as a highlighted box in the e-mail, with the discount and its end date.",
-      "codesNone": "No active codes yet: create one in Pricing → Discounts."
+      "codesNone": "No active codes yet: create one in Pricing → Discounts.",
+      "reach": "Goes to {n} · {m} skipped",
+      "presets": "Quick pick:",
+      "preset": {
+        "pastGuests": "Past guests",
+        "returning": "Came 2+ times",
+        "everyone": "Everyone"
+      }
     },
     "importButton": "Import customers",
     "edit": {
@@ -6101,9 +6131,12 @@
       "conversionName": "Google Ads conversion name",
       "google": "Google Ads conversions (CSV)",
       "bookings": "Confirmed bookings (CSV)",
-      "googleHelp": "The Google Ads file lists bookings confirmed from widget requests in the last 90 days that came from a Google ad click. In Google Ads, upload it under Goals → Conversions → Uploads. The conversion name must match your conversion action exactly. The bookings file covers the period above.",
+      "googleHelp": "Lists bookings confirmed from widget requests in the last 90 days that came from a Google ad click. In Google Ads, upload it under Goals → Conversions → Uploads. The conversion name must match your conversion action exactly.",
       "done": "{n, plural, =0 {No rows to export: the file has only the headers.} one {# row exported.} other {# rows exported.}}",
-      "failed": "Couldn't create the file. Please try again."
+      "failed": "Couldn't create the file. Please try again.",
+      "googleTitle": "Google Ads conversions file",
+      "googleMoved": "The Google Ads conversions file is now in the widget settings.",
+      "googleMovedLink": "Open it"
     },
     "tabs": {
       "label": "Report",
@@ -6147,6 +6180,22 @@
         "expired": "Expired",
         "cancelled": "Cancelled"
       }
+    },
+    "moneyToDo": {
+      "title": "Money to do",
+      "loading": "Loading…",
+      "none": "Nothing to do: no late payments, invoices or refunds waiting.",
+      "late": "{n, plural, one {# late payment} other {# late payments}}",
+      "invoice": "{n, plural, one {# tax invoice to send} other {# tax invoices to send}}",
+      "refund": "{n, plural, one {# refund to give back} other {# refunds to give back}}"
+    },
+    "jump": {
+      "label": "Reports",
+      "money": "Money to do",
+      "earnings": "Earnings",
+      "occupancy": "Occupancy",
+      "payments": "Payments",
+      "vouchers": "Vouchers"
     }
   },
   "webmasterLink": {
@@ -8553,6 +8602,10 @@
       "requestHold": {
         "title": "Request hold time",
         "words": "hold dates expire request widget"
+      },
+      "googleAdsExport": {
+        "title": "Google Ads conversions file",
+        "words": "google ads conversions upload export csv"
       }
     },
     "label": "Search"
@@ -8945,5 +8998,25 @@
   },
   "copyright": {
     "notice": "© {year} Kevin Marry. All rights reserved."
+  },
+  "staffCheckDates": {
+    "title": "Check dates",
+    "hint": "free vans and prices",
+    "from": "Pickup",
+    "to": "Return",
+    "badDates": "The return must be after the pickup.",
+    "loading": "Checking…",
+    "count": "{free} of {all} vans free",
+    "minStay": "Minimum {n} nights",
+    "noPrice": "No price set",
+    "use": "Use",
+    "book": "Book",
+    "taken": "Not free: {vans}",
+    "closed": "closed",
+    "booked": "booked"
+  },
+  "staffVouchersPage": {
+    "title": "Gift vouchers",
+    "subtitle": "Sell and track gift vouchers, and see what is still open."
   }
 }

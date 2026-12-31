@@ -118,8 +118,8 @@ test('a voucher expiring in 10 days: label in the list, push queued, shown on Re
   expect(queued.error).toBeNull();
   expect(typeof queued.data).toBe('number'); // 0 when no manager has a push device
 
-  // Pricing → Vouchers: "Expires soon".
-  await page.goto(`/${LOCALE}/staff/pricing#vouchers`);
+  // Vouchers page: "Expires soon".
+  await page.goto(`/${LOCALE}/staff/vouchers`);
   const row = page.locator(`[data-testid="voucher-row"][data-number="${voucher.number}"]`);
   await expect(row).toHaveAttribute('data-state', 'active', { timeout: 60_000 });
   // The list counts days on the company clock (frozen on the demo, 2026-12-28); the database on the
