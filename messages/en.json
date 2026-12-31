@@ -71,7 +71,9 @@
       "confirmPasswordPlaceholder": "Repeat your new password",
       "updatePassword": "Update password",
       "updating": "Updating…",
-      "success": "Password updated! Redirecting you to sign in…"
+      "success": "Password updated! Redirecting you to sign in…",
+      "linkUsed": "This link was already used or has expired.",
+      "newLink": "Send me a new link"
     },
     "invite": {
       "title": "Set your password",
