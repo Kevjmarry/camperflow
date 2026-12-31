@@ -34,13 +34,13 @@ test('checklists come first; guest link, edit fields and reminders are folded', 
   const steps = page.getByTestId('booking-steps');
   await expect(steps).toHaveAttribute('data-loaded', 'true', { timeout: 30_000 });
   const stage = await steps.getAttribute('data-stage');
-  const checklists = await page.locator('#booking-checklists').boundingBox();
-  const contract = await page.locator('#booking-contract').boundingBox();
-  if (stage === 'return') {
-    expect(checklists && contract && checklists.y < contract.y, 'return: checklists above the contract').toBe(true);
-  } else {
-    expect(checklists && contract && contract.y < checklists.y, `${stage}: contract above the checklists`).toBe(true);
-  }
+  // The sections take their stage order a moment after the steps bar loads: wait for it.
+  await expect.poll(async () => {
+    const checklists = await page.locator('#booking-checklists').boundingBox();
+    const contract = await page.locator('#booking-contract').boundingBox();
+    if (!checklists || !contract) return false;
+    return stage === 'return' ? checklists.y < contract.y : contract.y < checklists.y;
+  }, { message: stage === 'return' ? 'return: checklists above the contract' : `${stage}: contract above the checklists`, timeout: 10_000 }).toBe(true);
 
   await expect(page.getByRole('button', { name: 'Copy link' })).toHaveCount(0);
   await expect(page.locator('#customer_name')).toHaveCount(0);

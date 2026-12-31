@@ -25,6 +25,8 @@ export function InstallBanner() {
 
   // Never on the public booking widget: it is embedded in companies' own websites.
   if ((pathname ?? "").split("/")[2] === "widget") return null;
+  // Never over a checklist: its Finish bar sits at the bottom of the phone screen (usability PR 3).
+  if (/\/staff\/checklists\/[^/]+/.test(pathname ?? "")) return null;
   if (!ready || isInstalled || dismissed) return null;
 
   return (

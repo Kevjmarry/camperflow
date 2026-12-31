@@ -41,7 +41,7 @@ export default function VouchersPage() {
   }, [company?.id, locale, router]);
 
   return (
-    <PageContainer maxWidth="1100px">
+    <PageContainer maxWidth="1400px">
       <div className="surface page-surface" data-testid="vouchers-page" style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
         <div>
           <h1 style={{ margin: 0, fontSize: "28px", color: "rgb(var(--text))" }}>{t("title")}</h1>

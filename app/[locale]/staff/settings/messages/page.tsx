@@ -143,7 +143,7 @@ export default function GuestMessagesPage() {
 
 
   return (
-    <PageContainer maxWidth="860px">
+    <PageContainer maxWidth="1400px">
       <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div><BackLink href={`/${locale}/staff/company`}>{t('back')}</BackLink></div>
         <div className="surface page-surface">

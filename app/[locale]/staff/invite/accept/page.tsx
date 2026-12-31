@@ -50,7 +50,7 @@ export default function StaffInviteAcceptPage() {
           const { error: signInError } = accessToken && refreshToken
             ? await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
             : tokenHash
-              ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "invite" })
+              ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type: params.get("type") === "recovery" ? "recovery" : "invite" })
               : await supabase.auth.exchangeCodeForSession(code!);
           if (signInError) {
             setError(signInError.message);

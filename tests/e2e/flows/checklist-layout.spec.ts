@@ -132,7 +132,8 @@ async function expectTapAreas(page: Page): Promise<number> {
 test('Operations and booking page: small buttons take a tap just above or below them', async ({ page }) => {
   await page.goto(`/${LOCALE}/staff/operations`);
   test.skip(!(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)), 'not a touch screen');
-  await expect(page.locator('#ops-section-next-up')).toBeVisible({ timeout: 60_000 });
+  // The Today list is always there (Next up hides itself when nothing is coming up).
+  await expect(page.getByTestId('ops-today')).toBeVisible({ timeout: 60_000 });
   let checked = 0;
   for (const el of await page.locator('.tap-area').all()) {
     if (!(await el.isVisible())) continue;

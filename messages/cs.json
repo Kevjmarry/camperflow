@@ -71,7 +71,9 @@
       "confirmPasswordPlaceholder": "Opakujte nové heslo",
       "updatePassword": "Aktualizovat heslo",
       "updating": "Aktualizace…",
-      "success": "Heslo bylo aktualizováno! Přesměrování na přihlášení…"
+      "success": "Heslo bylo aktualizováno! Přesměrování na přihlášení…",
+      "linkUsed": "Tento odkaz už byl použit nebo vypršela jeho platnost.",
+      "newLink": "Poslat nový odkaz"
     },
     "invite": {
       "title": "Nastavte si heslo",

@@ -36,7 +36,7 @@ async function companyToday(): Promise<string | undefined> {
 export default async function ReportsPage() {
   const today = await companyToday()
   return (
-    <PageContainer maxWidth="1100px">
+    <PageContainer maxWidth="1400px">
       {/* Usability PR 5: the money jobs first, then one row of tabs to jump to each report. */}
       <MoneyToDo today={today} />
       <ReportsJump />

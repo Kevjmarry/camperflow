@@ -199,6 +199,9 @@ test('B2: moving an approved booking stops its old request price setting the tot
   const current = await ret.inputValue();
   const later = new Date(Date.parse(`${current.slice(0, 10)}T00:00:00Z`) + 2 * DAY).toISOString().slice(0, 10);
   await ret.fill(`${later}${current.slice(10)}`);
+  // The edit form needs a phone; a test request may have come without one.
+  const phone = page.locator('#customer_phone');
+  if (await phone.count() && !(await phone.inputValue())) await phone.fill('+421900123456');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByTestId('booking-after-change').filter({ hasText: 'approved request price' })).toBeVisible({ timeout: 30_000 });
   const { data } = await db.from('bookings').select('staff_metadata').eq('id', bookingId).single();

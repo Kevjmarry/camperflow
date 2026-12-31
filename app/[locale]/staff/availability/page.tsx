@@ -114,7 +114,7 @@ export default function AvailabilityPage() {
   const past = mine.filter((b) => b.end_date < today).slice(0, 10)
 
   return (
-    <PageContainer maxWidth="900px">
+    <PageContainer maxWidth="1400px">
       {confirmDialog}
       <div data-testid="avail-page" data-loaded={loaded ? 'true' : 'false'} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
         <div className="surface page-surface" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>

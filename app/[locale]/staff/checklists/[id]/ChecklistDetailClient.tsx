@@ -1995,6 +1995,15 @@ export default function ChecklistDetailClient({
         isOffline={isOffline}
         isReturn={instance.checklist_type === 'return'}
       />
+      {/* The return itself saved but the booking could not move on: the finish bar is gone (locked),
+          so say it here, where staff can see it. */}
+      {isReadOnly && instance.checklist_type === 'return' && returnBlockedError && (
+        <div role="alert" data-testid="return-blocked-after-complete"
+          style={{ marginBottom: '12px', padding: '12px 14px', borderRadius: '10px', fontSize: '14px',
+            background: 'rgb(var(--error) / 0.08)', border: '1px solid rgb(var(--error) / 0.4)', color: 'rgb(var(--text))' }}>
+          {returnBlockedError}
+        </div>
+      )}
       {hasSaveErrors && (
         <div style={{ marginBottom: '12px' }}>
           <SaveErrorNotice message={t('unsavedBanner')} onRetry={retryAllFailedSaves} />

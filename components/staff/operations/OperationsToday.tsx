@@ -98,7 +98,7 @@ export default async function OperationsToday({
       ) : (
         <div>
           {all.map((r) => (
-            <div key={r.key} className="ops-today-row" data-testid={`ops-today-${r.kind}`} data-urgent={r.urgent ? 'true' : 'false'}>
+            <div key={r.key} className="ops-today-row" data-testid={`ops-today-${r.kind}`} data-at={r.at ?? ''} data-urgent={r.urgent ? 'true' : 'false'}>
               <span className="ops-today-when" style={{ color: r.urgent ? 'rgb(var(--danger))' : 'rgb(var(--text))' }}>
                 {r.at ? time(r.at) : '—'}
               </span>

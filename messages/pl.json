@@ -71,7 +71,9 @@
       "confirmPasswordPlaceholder": "Powtórz nowe hasło",
       "updatePassword": "Zaktualizuj hasło",
       "updating": "Aktualizowanie…",
-      "success": "Hasło zostało zaktualizowane! Przekierowujemy Cię do logowania…"
+      "success": "Hasło zostało zaktualizowane! Przekierowujemy Cię do logowania…",
+      "linkUsed": "Ten link został już użyty lub wygasł.",
+      "newLink": "Wyślij mi nowy link"
     },
     "invite": {
       "title": "Ustaw hasło",

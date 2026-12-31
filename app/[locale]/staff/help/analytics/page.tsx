@@ -12,7 +12,7 @@ export default async function WidgetAnalyticsHelpPage({ params }: { params: Prom
   const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
   const origin = `${proto}://${host}`
   return (
-    <PageContainer maxWidth="900px">
+    <PageContainer maxWidth="1400px">
       <AnalyticsHelpSections locale={locale} origin={origin} builderHref={`/${locale}/staff/addons`} />
     </PageContainer>
   )

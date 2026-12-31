@@ -198,7 +198,7 @@ test('nothing is accepted while the company has requests switched off', async ()
 
 test('the API route ignores bots and checks the form', async ({ request }) => {
   const form = {
-    companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: d(170), returnDate: d(172),
+    companyId: DEMO_COMPANY_ID, vehicleId, pickupDate: d(170), returnDate: d(180), // 238: the route checks the minimum stay under every rule
     name: GUEST, email: mail('j'), phone: '+421900123456', locale: 'en', startedAt: Date.now() - 60_000,
   };
   const count = async () =>

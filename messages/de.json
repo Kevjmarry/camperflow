@@ -71,7 +71,9 @@
       "confirmPasswordPlaceholder": "Neues Passwort wiederholen",
       "updatePassword": "Passwort aktualisieren",
       "updating": "Wird aktualisiert…",
-      "success": "Passwort aktualisiert! Du wirst zur Anmeldung weitergeleitet…"
+      "success": "Passwort aktualisiert! Du wirst zur Anmeldung weitergeleitet…",
+      "linkUsed": "Dieser Link wurde bereits verwendet oder ist abgelaufen.",
+      "newLink": "Neuen Link senden"
     },
     "invite": {
       "title": "Passwort festlegen",
